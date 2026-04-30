@@ -1,0 +1,9 @@
+model_name: dscnn
+hidden_channels: 32
+num_classes: 13
+in_channels: 9  # 3 nodes × 3 channels (wrist/chest/ankle)
+window_size: 500
+dataset: synthetic
+seed: 42
+export_format: torchscript
+output_dir: swarm_sense/export/model/

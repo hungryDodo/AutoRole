@@ -1,0 +1,42 @@
+dataset: pamap2
+node_view: pamap2_3node
+
+model: dscnn
+num_nodes: 3
+epochs: 3
+
+representations:
+  - label_only
+  - topk_logits
+  - full_logits
+
+bits:
+  - 4
+  - 8
+  - 16
+
+top_k: 1
+
+rounds:
+  - 0
+  - 1
+  - 2
+  - 4
+  - 8
+
+topologies:
+  - line
+  - ring
+  - full
+
+limit_train_samples: 2048
+limit_test_samples: 1024
+
+normalize: zscore
+split_mode: window_random
+class_weight: balanced
+seed: 0
+
+data_path: /tmp/swarm_sense_pamap2_phase2_8/pamap2_windowed.npz
+
+out_dir: /tmp/phase2_11c_pamap2_fixed_gossip

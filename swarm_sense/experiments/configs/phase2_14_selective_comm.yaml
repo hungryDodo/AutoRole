@@ -1,0 +1,24 @@
+experiment:
+  data_path: /tmp/swarm_sense_pamap2_phase2_8/pamap2_windowed.npz
+  model: dscnn
+  num_nodes: 3
+  epochs: 5
+  representation: full_logits
+  limit_train_samples: 2048
+  limit_test_samples: 1024
+  normalize: zscore
+  split_mode: window_random
+  class_weight: balanced
+  seed: 0
+  policies:
+    - no_comm
+    - always_fuse
+    - confidence_router
+    - disagreement_trigger
+    - specialist_router
+    - oracle_best_node
+    - oracle_comm_decision
+  confidence_thresholds: [0.6, 0.8]
+  margin_thresholds: [0.1, 0.5]
+  fusion_methods: [logit_average]
+  out_dir: /tmp/phase2_14_selective_comm

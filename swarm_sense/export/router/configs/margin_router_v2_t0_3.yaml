@@ -1,0 +1,85 @@
+# Margin Router v2 t0.3 Hardware Configuration
+# Phase 3.0 - ESP32-S3 Deployment
+
+router_name: margin_router_v2_t0.3
+router_type: margin_based
+threshold_float: 0.3
+threshold_q: 307
+quantization_dtype: int16
+scale: 1024
+
+# Node configuration
+num_nodes: 3
+nodes:
+  - id: 0
+    name: wrist
+    channels: "15-24"
+    position: wrist
+  - id: 1
+    name: chest
+    channels: "1-4"
+    position: chest
+  - id: 2
+    name: ankle
+    channels: "6-15"
+    position: ankle
+
+# Message schema for inter-node communication
+message_schema:
+  fields:
+    - name: node_id
+      type: uint8
+      offset: 0
+    - name: predicted_label
+      type: uint8
+      offset: 1
+    - name: confidence_q
+      type: int16
+      offset: 2
+    - name: margin_q
+      type: int16
+      offset: 4
+    - name: seq_id
+      type: uint16
+      offset: 6
+    - name: timestamp_ms
+      type: uint32
+      offset: 8
+  total_size_bytes: 12
+
+# Fallback behavior
+fallback_policy: highest_confidence
+# Fallback triggers when all margins < threshold_q
+# Policy: "highest_confidence" selects node with max(confidence_q)
+# Alternative: "node_0" always selects wrist
+
+# Source experiment results
+source_results:
+  pamap2_phase: phase2_16/2.17b
+  mhealth_phase: phase2_18f
+
+# Expected performance (from Phase 2.18f)
+expected_performance:
+  pamap2:
+    f1_score: 0.851
+    std: 0.032
+  mhealth:
+    f1_score: 0.770
+    std: 0.014
+
+# MCU constraints
+mcu_target: ESP32-S3
+memory_budget_bytes: 40
+no_dynamic_allocation: true
+
+# Algorithm parameters
+algorithm:
+  name: margin_router_v2
+  description: >
+    Select specialist node with maximum margin (max_prob - second_max_prob).
+    If best_margin < threshold, fallback to highest confidence node.
+  fixed_point: true
+  compute_per_window:
+    comparisons: 6
+    additions: 3
+    branches: 1

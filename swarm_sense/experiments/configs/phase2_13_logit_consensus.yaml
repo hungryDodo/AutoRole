@@ -1,0 +1,32 @@
+dataset: pamap2
+node_view: pamap2_3node
+model: dscnn
+num_nodes: 3
+epochs: 5
+representations:
+  - label_only
+  - full_logits
+bits:
+  - 8
+top_k: 1
+rounds:
+  - 0
+  - 1
+  - 2
+  - 4
+topologies:
+  - line
+  - ring
+  - full
+consensus_policies:
+  - naive_average
+  - logit_average
+  - self_residual_average
+limit_train_samples: 2048
+limit_test_samples: 1024
+normalize: zscore
+split_mode: window_random
+class_weight: balanced
+seed: 0
+data_path: /tmp/swarm_sense_pamap2_phase2_8/pamap2_windowed.npz
+out_dir: /tmp/phase2_13_logit_consensus

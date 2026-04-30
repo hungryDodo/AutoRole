@@ -1,0 +1,54 @@
+# Phase 2.1 small config — UCI HAR profiling with real data
+# Used for: real dataset profiling runs with full sweep matrix
+#
+# Prerequisites:
+#   1. Download UCI HAR from https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones
+#   2. Preprocess:
+#      python -m swarm_sense.datasets.preprocess --dataset uci_har \
+#          --input /path/to/UCI_HAR_Dataset --out /tmp/uci_real
+#   3. Run batch:
+#      python -m swarm_sense.experiments.profiling_batch.run \
+#          --config swarm_sense/experiments/configs/phase2_1_small.yaml \
+#          --out /tmp/phase2_1_uci --dry-run
+#      python -m swarm_sense.experiments.profiling_batch.run \
+#          --config swarm_sense/experiments/configs/phase2_1_small.yaml \
+#          --out /tmp/phase2_1_uci --execute
+#
+# NOTE: Set npz_path to your preprocessed UCI HAR NPZ path before running.
+
+experiment:
+  name: phase2_1_uci_small
+  seed: 42
+
+dataset:
+  # TODO: Set this to your preprocessed UCI HAR NPZ path
+  # Example: npz_path: /tmp/uci_real/uci_har_windowed.npz
+  npz_path: null
+
+models:
+  - mlp
+  - cnn1d
+  - dscnn
+
+representations:
+  - label_only
+  - topk_logits
+  - full_logits
+
+bit_budgets:
+  - 2
+  - 4
+  - 8
+  - 16
+  - 32
+  - 64
+  - 128
+  - 192
+
+training:
+  epochs: 10
+  batch_size: 32
+  lr: 0.001
+
+output:
+  base_dir: /tmp/phase2_1_uci

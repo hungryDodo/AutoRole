@@ -1,0 +1,38 @@
+experiment:
+  name: phase2_6_dscnn_multinode_rd
+  seed: 0
+
+dataset:
+  npz_path: "${SWARM_SENSE_UCI_HAR_NPZ_PATH}"
+  fallback_candidates:
+    - "/tmp/uci_har_phase2_4/uci_har_windowed.npz"
+
+node_view:
+  layout: "uci_har_3node"
+  num_nodes: 3
+
+models:
+  - mlp
+  - dscnn
+
+training:
+  epochs: 1
+  batch_size: 32
+  lr: 0.001
+
+representations:
+  - label_only
+  - topk_logits
+  - full_logits
+
+bits:
+  - 2
+  - 4
+  - 8
+  - 16
+
+top_k:
+  - 1
+
+output:
+  base_dir: "${SWARM_SENSE_ARTIFACTS_DIR:-/tmp}/phase2_6_dscnn_multinode_rd"
