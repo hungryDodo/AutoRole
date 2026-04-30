@@ -28,7 +28,7 @@ def test_comm_rounds_dry_run():
         ],
         capture_output=True,
         text=True,
-        cwd=Path("/home/appuser/projects/swarm_research"),
+        cwd=Path(__file__).parent.parent,
     )
     assert result.returncode == 0
     assert "--config" in result.stdout or "--model" in result.stdout
