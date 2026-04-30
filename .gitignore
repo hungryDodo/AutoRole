@@ -85,8 +85,8 @@ wandb/
 !swarm_sense/datasets/fixtures/**
 
 # External read-only data assets
-/datasets/
-/llms/
+datasets/
+llms/
 
 # Legacy generated results (archived)
 legacy/**/results/
