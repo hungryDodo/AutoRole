@@ -2,7 +2,9 @@
 
 **What this is**: Communication-budget-aware collective TinyML sensing on HAR/IMU time-series, using MCU swarms with ESP32-S3 nodes.
 
-**Current phase**: Phase 2.06 complete. Phase 2.1 (real dataset profiling) is next.
+**Current phase**: Phase 3.5 (ESP-IDF task pipeline smoke tested; Phase 3.6 real ESP-NOW hardware testing pending 2× ESP32-S3 boards).
+
+For full repository structure, see **[docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)**.
 
 ## Quick Start
 
@@ -28,20 +30,17 @@ pytest tests/test_dataset_pipeline.py tests/test_dataset_parsers.py \
 ## Project Structure
 
 ```
-swarm_sense/         # Active mainline implementation
-  datasets/          # Phase 1: data pipeline, parsers, fixtures
-  experiments/       # Phase 2+: model/representation profiling CLIs
-  models/            # PyTorch model implementations
-  protocols/         # Communication protocol experiments
-  firmware/          # ESP32-S3 firmware (Phase 4+)
-  tools/             # Profiling and reporting tools
-tests/               # Active smoke tests
+swarm_sense/         # Python research package
+  datasets/          # Parser code + tiny fixtures (NOT real datasets)
+  experiments/       # Model/representation profiling experiment CLIs
+  models/            # PyTorch model definitions (flat .py files)
+  protocols/gossip/  # Gossip consensus protocol (baseline)
+  export/            # TorchScript export + C array generation
+tests/               # Unit and smoke tests (47 test files)
+firmware/esp32s3_swarmsense/  # ESP-IDF ESP32-S3 firmware (Phase 3.4+)
 docs/
-  planning/          # Active planning authority
-  archive/          # Historical reference only
-legacy/              # Deprecated code (no active references)
-  python_sim/        # Old ARGoS/Python simulation
-  integration_tests/ # Old sim-to-real pipeline
+  planning/          # Active planning authority (worklogs, findings)
+  PROJECT_STRUCTURE.md  # Full repository layout guide
 ```
 
 ## Documentation Hierarchy
@@ -66,18 +65,18 @@ For full documentation navigation, see **[docs/DOCS_MAP.md](docs/DOCS_MAP.md)**.
 
 ## Legacy Boundaries
 
-The following directories are **deprecated** and not active algorithm-development mainline:
+The following are **excluded from this repo** (present in source but not in clean export):
 
-- `legacy/` — migrated deprecated code (python_sim, integration_tests)
-  - These directories have no active references and are kept for historical reference only
-  - **All experimental results from these directories are NOT credible for the new mainline**
-- `edge_gateway/` — deferred (potential future logging/orchestration use)
-- `esp32_firmware/` — deferred (Phase 4+ hardware profiling)
-- `swarm_firmware/` — deferred (Phase 4+ hardware baseline)
-- `datasets/` — external data mount (not our code)
-- `llms/` — external model assets (not our code)
+- `legacy/` — archived argos_sim, python_sim, integration_tests (not credible for current mainline)
+- `esp32_firmware/` — legacy Arduino prototype (superseded by `firmware/esp32s3_swarmsense/`)
+- `swarm_firmware/` — legacy host_sim/QEMU (superseded by `firmware/esp32s3_swarmsense/`)
+- `edge_gateway/` — deferred orchestration concept (removed — had no active imports)
+- `datasets/` — external data mount, not in git (13GB+)
+- `llms/` — external model assets, not in git (395GB+)
 
-ARGoS was removed from the active tree in Phase 1.5; historical context is in `docs/archive/` and git history.
+ARGoS was removed from the active tree in Phase 1.5. Legacy archived materials are in git history.
+
+**All experimental results must come from `swarm_sense/` pipeline.**
 
 ## Results Policy
 
