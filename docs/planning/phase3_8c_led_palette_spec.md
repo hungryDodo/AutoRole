@@ -1,5 +1,8 @@
 # Phase 3.8c -- LED Colour Palette Specification
 
+> **Superseded by simplified palette in Phase 3.9.**  
+> See current `swarmsense_status_led.c` for authoritative mapping.
+
 ## 1. Design Principles
 
 ### Colour = identity/family, Pattern = state

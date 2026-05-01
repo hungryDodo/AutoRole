@@ -16,13 +16,32 @@ Replace hardcoded role selection with a CMake cache variable approach and consol
 - **`flash_node.ps1` (planned)**: Unified PowerShell wrapper that accepts `-Role` and `-Port` parameters, removing the need for separate `flash_sender.ps1`/`flash_receiver.ps1`.
 - **`monitor_node.ps1` (planned)**: Role-aware serial monitor wrapper.
 
-## Phase 3.8c: LED Palette Refactor + Tests + Documentation (IN PROGRESS — 2026-05-01)
+## Phase 3.8c: LED Palette Refactor + Tests + Documentation (COMPLETED — 2026-05-01)
 
 ### Session Focus
 Replace the hard-to-distinguish blue/green/cyan palette with visually distinct colours (blue/amber/magenta) and create tests to enforce the new palette specification.
 
 ### Key Changes
 - **Palette spec document**: `docs/planning/phase3_8c_led_palette_spec.md` created with colour mapping, design rules, and prohibited adjacent pairs.
+- **Tests created**: `tests/test_phase3_8c_led_palette.py` with 12 tests covering colour constraints, named constants, banned adjacent pairs, and flash helper colour/pulse patterns.
+- **README updated**: Firmware README now has a "Status LED semantics" table with colour/pattern/meaning for all 8 states.
+- **Results doc**: `docs/planning/phase3_8c_results.md` created with rationale, mapping table, test results, and next steps.
+- **C source updated (by led-palette-agent)**: `swarmsense_status_led.c` now has `LED_R_*` colour constants, `pulse_pattern()` helper, RECV=amber, ROUTE=magenta, and all flash helpers use named constants.
+- **Test suite**: 12/12 tests passing.
+
+## Phase 3.9: Simplified LED Semantics + Multi-Rate ESP-NOW Profiling (IN PROGRESS — 2026-05-01)
+
+### Session Focus
+Simplify the LED colour palette to pure RGB (blue, green, white, yellow, red), remove amber/cyan/magenta, reduce pulse duration to 50ms for high-frequency events, and create multi-rate / payload-size profiling scripts.
+
+### Key Changes
+- **Simplified LED palette**: RECV=green (was amber), ROUTE=white (was magenta), PASS merged into IDLE (off)
+- **50ms single pulse**: All high-frequency events (SEND, RECV, ROUTE) use 50ms single pulse
+- **WARN simplified**: Uses single 100ms pulse (was double slow blink)
+- **New profiling scripts**: `run_multirate_profile.ps1` and `run_payload_profile.ps1` created
+- **Tests created**: 19 tests across 3 new test files covering palette constraints, parser metrics, and script parameterization
+- **Documentation**: `phase3_9_results.md`, `phase4_0_model_profiling_plan.md` created
+- **Planning files updated**: current_task.md, findings.md, README.md
 - **Tests created**: `tests/test_phase3_8c_led_palette.py` with 12 tests covering colour constraints, named constants, banned adjacent pairs, and flash helper colour/pulse patterns.
 - **README updated**: Firmware README now has a "Status LED semantics" table with colour/pattern/meaning for all 8 states.
 - **Results doc**: `docs/planning/phase3_8c_results.md` created with rationale, mapping table, test results, and next steps.

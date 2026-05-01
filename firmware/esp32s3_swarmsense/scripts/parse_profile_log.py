@@ -9,19 +9,24 @@ Accepts both raw CSV lines and ESP-IDF log-prefixed lines (e.g.
 """
 
 import argparse
+import csv
 import json
 import math
 import sys
 from pathlib import Path
 
 
+_KNOWN_PREFIXES = ["CSV_", "BOOT_METRICS", "TASK_METRICS", "TIMING_METRICS"]
+
+
 def strip_prefix(line: str) -> str:
-    """Strip ESP-IDF log prefix so that lines starting with CSV_ are returned
-    as-is, while ``I (12345) swarmsense: CSV_RECV,...`` is reduced to
-    ``CSV_RECV,...``."""
-    idx = line.find("CSV_")
-    if idx >= 0:
-        return line[idx:]
+    """Strip ESP-IDF log prefix so that known metric lines
+    (CSV_*, BOOT_METRICS, TASK_METRICS, TIMING_METRICS) are returned
+    without the leading timestamp/tag noise."""
+    for prefix in _KNOWN_PREFIXES:
+        idx = line.find(prefix)
+        if idx >= 0:
+            return line[idx:]
     return line
 
 
@@ -106,7 +111,7 @@ def parse_sender_stats(line: str):
     if not line.startswith("CSV_SENDER_STATS"):
         return None
     parts = line.split(",")
-    if len(parts) < 8:
+    if len(parts) < 7:
         return None
     try:
         return {
@@ -116,6 +121,58 @@ def parse_sender_stats(line: str):
             "bytes_sent": int(parts[4]),
             "last_seq": int(parts[5]),
             "uptime_ms": int(parts[6]),
+        }
+    except (ValueError, IndexError):
+        return None
+
+
+def parse_boot_metrics(line: str):
+    """BOOT_METRICS,free_heap,min_free_heap,role,node_id"""
+    line = strip_prefix(line.strip())
+    if not line.startswith("BOOT_METRICS"):
+        return None
+    parts = line.split(",")
+    if len(parts) < 5:
+        return None
+    try:
+        return {
+            "free_heap": int(parts[1]),
+            "min_free_heap": int(parts[2]),
+            "role": parts[3],
+            "node_id": int(parts[4]),
+        }
+    except (ValueError, IndexError):
+        return None
+
+
+def parse_task_metrics(line: str):
+    """TASK_METRICS,task_name,stack_hwm"""
+    line = strip_prefix(line.strip())
+    if not line.startswith("TASK_METRICS"):
+        return None
+    parts = line.split(",")
+    if len(parts) < 3:
+        return None
+    try:
+        return {"task_name": parts[1], "stack_hwm": int(parts[2])}
+    except (ValueError, IndexError):
+        return None
+
+
+def parse_timing_metrics(line: str):
+    """TIMING_METRICS,encode_us,decode_us,router_us,send_call_us,total_us"""
+    line = strip_prefix(line.strip())
+    if not line.startswith("TIMING_METRICS"):
+        return None
+    parts = line.split(",")
+    if len(parts) < 5:
+        return None
+    try:
+        return {
+            "encode_us": int(parts[1]),
+            "decode_us": int(parts[2]),
+            "router_us": int(parts[3]),
+            "send_call_us": int(parts[4]),
         }
     except (ValueError, IndexError):
         return None
@@ -145,6 +202,9 @@ def analyse(recv_path: str, sender_path: str | None = None) -> dict:
 
     rows = []
     receiver_stats = None
+    boot_metrics = None
+    task_metrics_list = []
+    timing_list = []
 
     with open(recv_path, "r", encoding="utf-8", errors="replace") as fh:
         for line in fh:
@@ -155,6 +215,18 @@ def analyse(recv_path: str, sender_path: str | None = None) -> dict:
             rs = parse_receiver_stats(line)
             if rs is not None:
                 receiver_stats = rs
+                continue
+            bm = parse_boot_metrics(line)
+            if bm is not None:
+                boot_metrics = bm
+                continue
+            tm = parse_task_metrics(line)
+            if tm is not None:
+                task_metrics_list.append(tm)
+                continue
+            tmm = parse_timing_metrics(line)
+            if tmm is not None:
+                timing_list.append(tmm)
 
     sender_stats = None
     if sender_path:
@@ -268,7 +340,113 @@ def analyse(recv_path: str, sender_path: str | None = None) -> dict:
     if sender_stats is not None:
         result["sender_stats_raw"] = sender_stats
 
+    # --- multi-rate profiling metrics (Phase 3.9) --------------------------------
+    if boot_metrics is not None:
+        result["boot_metrics"] = boot_metrics
+    if task_metrics_list:
+        result["task_metrics"] = task_metrics_list
+    if timing_list:
+        result["timing_summary"] = {
+            "encode_us": _stats(
+                [t["encode_us"] for t in timing_list if t["encode_us"] > 0]
+            ),
+            "decode_us": _stats(
+                [t["decode_us"] for t in timing_list if t["decode_us"] > 0]
+            ),
+            "router_us": _stats(
+                [t["router_us"] for t in timing_list if t["router_us"] > 0]
+            ),
+            "send_call_us": _stats(
+                [t["send_call_us"] for t in timing_list if t["send_call_us"] > 0]
+            ),
+        }
+
     return result
+
+
+def export_summary_csv(results: list[dict], out_path: str):
+    """Write aggregated profiling results to a CSV file.
+
+    Each dict in *results* is the return value of ``analyse()``, optionally
+    enriched with ``interval_ms`` and ``payload_bytes`` keys by the caller.
+
+    CSV columns
+    -----------
+    interval_ms,payload_bytes,duration_s,received,decode_ok,decode_fail,
+    seq_gaps,loss_estimate,inter_arrival_mean_ms,inter_arrival_std_ms,
+    router_new_seq,mean_encode_us,mean_decode_us,mean_router_us,
+    mean_send_call_us,free_heap_min
+    """
+    fieldnames = [
+        "interval_ms",
+        "payload_bytes",
+        "duration_s",
+        "received",
+        "decode_ok",
+        "decode_fail",
+        "seq_gaps",
+        "loss_estimate",
+        "inter_arrival_mean_ms",
+        "inter_arrival_std_ms",
+        "router_new_seq",
+        "mean_encode_us",
+        "mean_decode_us",
+        "mean_router_us",
+        "mean_send_call_us",
+        "free_heap_min",
+    ]
+
+    def _r(result: dict, key: str, default=""):
+        """Safely extract a value from the result dict."""
+        return result.get(key, default)
+
+    def _ts(result: dict, key: str):
+        """Extract a timing summary mean value."""
+        ts = result.get("timing_summary")
+        if ts is None:
+            return ""
+        stat = ts.get(key)
+        if stat is None:
+            return ""
+        return stat.get("mean", "")
+
+    def _bm(result: dict, key: str):
+        """Extract a boot_metrics value."""
+        bm = result.get("boot_metrics")
+        if bm is None:
+            return ""
+        return bm.get(key, "")
+
+    with open(out_path, "w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=fieldnames)
+        writer.writeheader()
+
+        for r in results:
+            duration_ms = _r(r, "duration_ms", 0)
+            try:
+                duration_s = round(float(duration_ms) / 1000.0, 3)
+            except (ValueError, TypeError):
+                duration_s = ""
+
+            row = {
+                "interval_ms": _r(r, "interval_ms", ""),
+                "payload_bytes": _r(r, "payload_bytes", ""),
+                "duration_s": duration_s,
+                "received": _r(r, "total_recv", ""),
+                "decode_ok": _r(r, "decode_ok", ""),
+                "decode_fail": _r(r, "decode_fail", ""),
+                "seq_gaps": _r(r, "seq_gaps", ""),
+                "loss_estimate": _r(r, "packet_loss_estimate", ""),
+                "inter_arrival_mean_ms": _r(r.get("inter_arrival_ms", {}), "mean", ""),
+                "inter_arrival_std_ms": _r(r.get("inter_arrival_ms", {}), "std", ""),
+                "router_new_seq": _r(r, "router_decisions_new_seq", ""),
+                "mean_encode_us": _ts(r, "encode_us"),
+                "mean_decode_us": _ts(r, "decode_us"),
+                "mean_router_us": _ts(r, "router_us"),
+                "mean_send_call_us": _ts(r, "send_call_us"),
+                "free_heap_min": _bm(r, "min_free_heap"),
+            }
+            writer.writerow(row)
 
 
 def main():

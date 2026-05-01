@@ -12,4 +12,8 @@ endif()
 # Store in cache so it persists in the build dir
 set(AUTOROE_NODE_ROLE "${AUTOROE_NODE_ROLE_UPPER}" CACHE STRING "Node role: SENDER or RECEIVER" FORCE)
 
+if(NOT SEND_INTERVAL_MS)
+    set(SEND_INTERVAL_MS "1000" CACHE STRING "Send interval in milliseconds")
+endif()
+
 project(swarmsense)

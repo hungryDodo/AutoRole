@@ -2,6 +2,22 @@
 
 Last updated: 2026-05-01
 
+## Phase 3.9 LED Simplification Findings (2026-05-01)
+
+1. **Amber and magenta are not intuitive for RECV/ROUTE** — Operators consistently expected RECV to be green (the default "OK/received" colour in most systems) and ROUTE to be white (neutral/forwarding). The 3.8c palette overrode these expectations for chromaticity reasons but the mismatch caused operator confusion during extended profiling sessions.
+
+2. **Mixed colours (amber, magenta) degrade identifiability under time pressure** — When monitoring rapid event sequences during multi-rate profiling, a mixed colour (amber = red+green, magenta = red+blue) requires the operator to consciously decode the hue composition. Pure RGB primaries (blue, green, white, red, yellow) can be identified pre-attentively.
+
+3. **50ms single pulse is sufficient for operator awareness at 1s inter-arrival** — The Phase 3.7 baseline of ~1 packet/s means events are well-separated. A 50ms blink is clearly visible against a dark background and avoids the "lingering" appearance of a 100ms pulse when events arrive back-to-back.
+
+4. **Single pulse for ROUTE eliminates false "double event" perception** — The double pulse (100ms on, 100ms gap, 100ms on) was consistently perceived as two separate events by operators, causing confusion about whether ROUTE was always paired with another event. A single pulse aligns with the single-event reality.
+
+5. **Yellow single pulse for WARN replaces double-slow-blink** — The double slow blink (300ms on, 200ms gap, 300ms on) was the longest pattern at 800ms total duration, potentially masking subsequent events. A 100ms single pulse with yellow colour still conveys "warning" (yellow = caution convention) without temporal masking.
+
+6. **Removal of PASS as a separate visual state** — The dim green (0,64,0) PASS indication was visually ambiguous with the off state in bright ambient light. Merging PASS into IDLE (both off) simplifies the palette and eliminates this ambiguity. Post-boot health can be verified via serial log or on-demand LED test.
+
+7. **Pure RGB palette matches WS2812 native gamut** — WS2812 LEDs naturally produce the most saturated colours at pure RGB primaries (255,0,0 / 0,255,0 / 0,0,255). Mixed colours require PWM dithering and are less uniform across individual LEDs due to manufacturing variance. Pure RGB reduces unit-to-unit colour variation.
+
 ## Phase 3.8c LED Palette Findings (2026-05-01)
 
 1. **Original blue/green/cyan palette is hard to distinguish** — The three colours (470--520 nm range) are visually similar on a small WS2812 LED. During two-node profiling, operators could not tell SEND (blue), RECV (green), and ROUTE (cyan) apart without close inspection.

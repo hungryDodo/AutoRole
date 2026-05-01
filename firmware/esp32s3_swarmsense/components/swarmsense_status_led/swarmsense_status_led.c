@@ -6,15 +6,15 @@
  * Compile-time guard: set CONFIG_AUTOROE_STATUS_LED_ENABLE=n to strip out
  * all LED code so the firmware still builds without hardware LED support.
  *
- * Colour palette (Phase 3.8c):
- *   BOOT    = white
+ * Colour palette (Phase 3.9 — simplified RGB primary colours):
+ *   BOOT    = white         (solid)
  *   IDLE    = off
- *   SEND    = blue          (single pulse)
- *   RECV    = amber         (single pulse)
- *   ROUTE   = magenta       (double pulse)
+ *   SEND    = blue          (50 ms single pulse)
+ *   RECV    = green         (50 ms single pulse)
+ *   ROUTE   = white         (50 ms single pulse)
+ *   WARN    = yellow        (100 ms single pulse, rate-limited)
  *   ERROR   = red           (solid)
- *   WARN    = yellow        (double slow blink)
- *   PASS    = dim green     (solid)
+ *   PASS    = off
  */
 
 #include "swarmsense_status_led.h"
@@ -30,7 +30,7 @@
 
 static const char *TAG = "status_led";
 
-/* ── Colour palette constants ── */
+/* ── Colour palette constants (simple RGB primary colours) ── */
 #define LED_R_WHITE    255
 #define LED_G_WHITE    255
 #define LED_B_WHITE    255
@@ -39,20 +39,16 @@ static const char *TAG = "status_led";
 #define LED_G_BLUE     0
 #define LED_B_BLUE     255
 
-#define LED_R_AMBER    255
-#define LED_G_AMBER    128
-#define LED_B_AMBER    0
-
-#define LED_R_MAGENTA  255
-#define LED_G_MAGENTA  0
-#define LED_B_MAGENTA  255
+#define LED_R_GREEN    0
+#define LED_G_GREEN    255
+#define LED_B_GREEN    0
 
 #define LED_R_RED       255
 #define LED_G_RED       0
 #define LED_B_RED       0
 
 #define LED_R_YELLOW    255
-#define LED_G_YELLOW    180
+#define LED_G_YELLOW    255
 #define LED_B_YELLOW    0
 
 #define LED_R_DIM_GREEN 0
@@ -115,10 +111,10 @@ static void apply_state(status_state_t state)
         set_color(LED_R_BLUE, LED_G_BLUE, LED_B_BLUE);
         break;
     case STATE_RECV:
-        set_color(LED_R_AMBER, LED_G_AMBER, LED_B_AMBER);
+        set_color(LED_R_GREEN, LED_G_GREEN, LED_B_GREEN);
         break;
     case STATE_ROUTING:
-        set_color(LED_R_MAGENTA, LED_G_MAGENTA, LED_B_MAGENTA);
+        set_color(LED_R_WHITE, LED_G_WHITE, LED_B_WHITE);
         break;
     case STATE_ERROR:
         set_color(LED_R_RED, LED_G_RED, LED_B_RED);
@@ -127,10 +123,10 @@ static void apply_state(status_state_t state)
         set_color(LED_R_YELLOW, LED_G_YELLOW, LED_B_YELLOW);
         break;
     case STATE_PASS:
-        set_color(LED_R_DIM_GREEN, LED_G_DIM_GREEN, LED_B_DIM_GREEN);
+        set_color(LED_R_OFF, LED_G_OFF, LED_B_OFF);
         break;
     case STATE_PURPLE:
-        set_color(LED_R_MAGENTA, LED_G_MAGENTA, LED_B_MAGENTA);
+        set_color(LED_R_WHITE, LED_G_WHITE, LED_B_WHITE);
         break;
     }
 }
@@ -198,34 +194,32 @@ void swarmsense_status_led_set_state(status_state_t state)
 void swarmsense_status_led_on_send(void)
 {
     if (!s_available) return;
-    pulse_pattern(LED_R_BLUE, LED_G_BLUE, LED_B_BLUE, 1, 100, 0);
+    pulse_pattern(LED_R_BLUE, LED_G_BLUE, LED_B_BLUE, 1, 50, 0);
 }
 
 void swarmsense_status_led_on_recv(void)
 {
     if (!s_available) return;
-    pulse_pattern(LED_R_AMBER, LED_G_AMBER, LED_B_AMBER, 1, 100, 0);
+    pulse_pattern(LED_R_GREEN, LED_G_GREEN, LED_B_GREEN, 1, 50, 0);
 }
 
 void swarmsense_status_led_on_router_select(void)
 {
     if (!s_available) return;
-    pulse_pattern(LED_R_MAGENTA, LED_G_MAGENTA, LED_B_MAGENTA, 2, 100, 100);
+    pulse_pattern(LED_R_WHITE, LED_G_WHITE, LED_B_WHITE, 1, 50, 0);
 }
 
 void swarmsense_status_led_on_error(void)
 {
     if (!s_available) return;
     s_state = STATE_ERROR;
-    pulse_pattern(LED_R_RED, LED_G_RED, LED_B_RED, 3, 100, 80);
-    set_color(LED_R_RED, LED_G_RED, LED_B_RED); /* stay on after triple flash */
+    set_color(LED_R_RED, LED_G_RED, LED_B_RED);
 }
 
-/* NEW: warning event (seq gap, congestion, degraded operation) */
 void swarmsense_status_led_on_warn(void)
 {
     if (!s_available) return;
-    pulse_pattern(LED_R_YELLOW, LED_G_YELLOW, LED_B_YELLOW, 2, 300, 200);
+    pulse_pattern(LED_R_YELLOW, LED_G_YELLOW, LED_B_YELLOW, 1, 100, 0);
 }
 
 void swarmsense_status_led_deinit(void)

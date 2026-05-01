@@ -28,24 +28,23 @@ Or open a serial monitor on an already-flashed board:
 .\scripts\monitor_node.ps1 -Port COM11
 ```
 
-## Status LED semantics
+## Status LED semantics (Phase 3.9 simplified palette)
 
-| Role / Event | Color | Pattern | Meaning |
-|-------------|-------|---------|---------|
+| Event | Color | Pattern | Meaning |
+|-------|-------|---------|---------|
 | BOOT | White | Solid | System initializing |
-| IDLE | Off | — | No activity |
-| SEND (sender) | Blue | Single pulse (100ms) | Packet transmitted |
-| RECV (receiver) | Amber/Orange | Single pulse (100ms) | Packet received |
-| ROUTE | Magenta/Purple | Double pulse (100+100ms) | Router selected specialist |
-| WARN | Yellow | Double slow blink (300ms) | Seq gap or degraded |
+| IDLE / PASS | Off | — | No activity / healthy |
+| SEND | Blue | 50ms single pulse | Packet transmitted |
+| RECV | Green | 50ms single pulse | Packet received |
+| ROUTE | White | 50ms single pulse | Router selected specialist |
+| WARN | Yellow | 100ms single pulse | Seq gap or degraded |
 | ERROR | Red | Triple fast blink → solid | Transport failure |
-| PASS | Dim green | Solid | Boot complete / healthy |
 
 **Design rules:**
-- Color = identity / event family
-- Pattern = state / severity
-- Adjacent similar colors MUST NOT be assigned to consecutive events
-- Prohibited pairs: blue→cyan, cyan→green, green→yellow, red→orange, purple→blue
+- Pure RGB palette (blue, green, white, yellow, red) — no mixed colours
+- 50ms single pulse for high-frequency events (SEND, RECV, ROUTE)
+- 100ms single pulse for warning events
+- Solid for persistent states (BOOT, ERROR)
 - GPIO is board-specific (current verified board uses GPIO 38)
 
 ## Build
@@ -101,9 +100,18 @@ pytest tests/test_phase3_8b_role_config.py -v
 
 # Role scripts (9 tests)
 pytest tests/test_phase3_8b_role_scripts.py -v
+
+# Simplified LED palette (9 tests)
+pytest tests/test_phase3_9_led_simplified_palette.py -v
+
+# Profile parser metrics (5 tests)
+pytest tests/test_phase3_9_profile_parser_metrics.py -v
+
+# Profile scripts (5 tests)
+pytest tests/test_phase3_9_profile_scripts.py -v
 ```
 
-**Total:** 66 tests across 6 test files.
+**Total:** 85 tests across 9 test files.
 
 ## Components
 
@@ -164,6 +172,8 @@ python scripts\parse_profile_log.py logs\receiver.log --sender-log logs\sender.l
 | `scripts/flash_sender.ps1` | Legacy sender flasher (deprecated) |
 | `scripts/flash_receiver.ps1` | Legacy receiver flasher (deprecated) |
 | `scripts/run_two_node_profile.ps1` | Two-node profiling workflow |
+| `scripts/run_multirate_profile.ps1` | Multi-rate ESP-NOW profiling |
+| `scripts/run_payload_profile.ps1` | Payload-size ESP-NOW profiling |
 | `scripts/parse_profile_log.py` | Parse CSV logs to JSON summary |
 
 ## Monitor

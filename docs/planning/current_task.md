@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-01
-Phase focus: Phase 3.8c IN PROGRESS — LED Palette Refactor + Tests + Documentation
+Phase focus: Phase 3.9 IN PROGRESS — Simplified LED Semantics + Multi-Rate ESP-NOW Profiling + Documentation
 
 ## Status
 
@@ -37,7 +37,8 @@ Phase focus: Phase 3.8c IN PROGRESS — LED Palette Refactor + Tests + Documenta
 - **Phase 2.18d: IN PROGRESS** — MHEALTH oracle gap diagnosis + router failure analysis; hygiene fixes applied; diagnosis pending from mhealth-oracle-gap-agent and router-failure-agent
 - **Phase 2.18e: IN PROGRESS** — MHEALTH class-balanced router validation; class_balanced limit mode implementation; [TBD agents pending]
 - **Phase 3.8b: COMPLETED** ✅ — Role Selection Ergonomics + Phase 3.8 Result Consolidation
-- **Phase 3.8c: IN PROGRESS** — LED Palette Refactor + Tests + Documentation
+- **Phase 3.8c: COMPLETED** ✅ — LED Palette Refactor + Tests + Documentation
+- **Phase 3.9: IN PROGRESS** — Simplified LED Semantics + Multi-Rate ESP-NOW Profiling + Tests + Documentation
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke
@@ -47,6 +48,29 @@ Phase focus: Phase 3.8c IN PROGRESS — LED Palette Refactor + Tests + Documenta
 - **Phase 3.6: COMPLETED** ✅ — Real ESP32-S3 two-node ESP-NOW metadata smoke; sender/receiver firmware, ESP-NOW transport, 100% decode success, router verified
 - **Phase 3.7: COMPLETED** ✅ — Two-Node ESP-NOW Reliability + Latency Profiling; CSV metrics, log parser, 60s profile run; 64 packets, 100% decode, 1.54% loss, 1017ms inter-arrival mean
 - **Phase 3.8: COMPLETED** ✅ — RGB Status Indicator + Profiling Sanity Cleanup; swarmsense_status_led component (WS2812 via RMT, GPIO 48), LED integration in app_main.c, profiling stats fixed (router_total/router_new_seq, first_seq_seen), 51 tests pass, real board verified
+
+## Phase 3.9: Simplified LED Semantics + Multi-Rate ESP-NOW Profiling (2026-05-01)
+
+### Tasks G+H+I: Tests + Documentation + Planning Updates
+
+**LED Simplification**:
+- Removed amber, cyan, magenta from core event palette
+- RECV uses green (was amber), ROUTE uses white (was magenta)
+- All high-frequency events use 50ms single pulse (was 100ms)
+- WARN uses 100ms single pulse (was double slow blink)
+- PASS merged into IDLE (both off)
+
+**Scripts**:
+- `run_multirate_profile.ps1` — multi-rate ESP-NOW profiling workflow
+- `run_payload_profile.ps1` — payload-size ESP-NOW profiling workflow
+
+**Tests Created** (19 tests across 3 files):
+- `tests/test_phase3_9_led_simplified_palette.py` — 9 tests for palette constraints
+- `tests/test_phase3_9_profile_parser_metrics.py` — 5 tests for parser metrics
+- `tests/test_phase3_9_profile_scripts.py` — 5 tests for script existence and port parameterization
+
+### Verification
+- pytest: 19/19 passed ✅
 
 ## Phase 2.18: MHEALTH Parser + Cross-Dataset Router Validation (2026-04-28)
 

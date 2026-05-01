@@ -17,6 +17,7 @@
 #include "esp_system.h"
 #include "esp_mac.h"
 #include "esp_timer.h"
+#include "esp_heap_caps.h"
 
 #include "swarmsense_router.h"
 #include "swarmsense_protocol.h"
@@ -38,7 +39,14 @@ static const char* TAG = "swarmsense";
 #define IS_SENDER 0
 #endif
 
+#ifndef SEND_INTERVAL_MS
 #define SEND_INTERVAL_MS 1000
+#endif
+
+#ifndef PAYLOAD_PAD_BYTES
+#define PAYLOAD_PAD_BYTES 0
+#endif
+
 #define NODE_ID 0
 #define CSV_STATS_INTERVAL 10
 
@@ -55,6 +63,25 @@ static uint32_t r_decode_fail = 0;
 static uint32_t r_bytes_recv = 0;
 static uint16_t r_first_seq_seen = 0xFFFF; /* sentinel: no valid packet yet */
 static uint32_t r_router_count_new_seq = 0; /* router decisions only on new seq_id */
+
+/* ── BOOT metric (printed once after init) ── */
+static void print_boot_metrics(void)
+{
+    size_t free_heap = esp_get_free_heap_size();
+    size_t min_free = esp_get_minimum_free_heap_size();
+    printf("BOOT_METRICS,%zu,%zu,%s,%d\n",
+           free_heap, min_free, ROLE_NAME, NODE_ID);
+}
+
+/* ── Stack high-water mark (printed periodically) ── */
+static void print_task_metrics(const char* task_name)
+{
+    TaskHandle_t handle = xTaskGetHandle(task_name);
+    if (handle) {
+        UBaseType_t hwm = uxTaskGetStackHighWaterMark(handle);
+        printf("TASK_METRICS,%s,%lu\n", task_name, (unsigned long)hwm);
+    }
+}
 
 static void print_mac(void)
 {
@@ -81,14 +108,26 @@ static void sender_task(void* arg)
         msg.seq_id = (uint16_t)(seq & 0xFFFF);
         msg.timestamp_ms = (uint32_t)(xTaskGetTickCount() * portTICK_PERIOD_MS);
 
-        uint8_t buf[12];
+        int64_t t0 = esp_timer_get_time();
+        uint8_t buf[12 + PAYLOAD_PAD_BYTES];
         int encoded = swarmsense_encode_msg(&msg, buf, sizeof(buf));
+        int64_t t1 = esp_timer_get_time();
+
         if (encoded < 0) {
             vTaskDelay(pdMS_TO_TICKS(SEND_INTERVAL_MS));
             continue;
         }
 
+        if (PAYLOAD_PAD_BYTES > 0) {
+            /* Fill padding bytes with 0xAA pattern */
+            for (int p = encoded; p < (int)sizeof(buf); p++) {
+                buf[p] = 0xAA;
+            }
+            encoded = sizeof(buf);
+        }
+
         int ret = swarmsense_transport_send(transport, buf, (size_t)encoded);
+        int64_t t2 = esp_timer_get_time();
         if (ret == TRANSPORT_OK) {
             s_send_ok++;
             s_bytes_sent += (uint32_t)encoded;
@@ -110,6 +149,16 @@ static void sender_task(void* arg)
                    (unsigned long)seq, msg.node_id, msg.predicted_label,
                    msg.confidence_q, msg.margin_q,
                    (unsigned long)msg.timestamp_ms, encoded);
+        }
+
+        /* Print timing every N sends */
+        if ((total_sent + 1) % CSV_STATS_INTERVAL == 0) {
+            printf("TIMING_METRICS,%lld,%lld,%lld,%lld,%lld\n",
+                   (long long)(t1 - t0),  /* encode_us */
+                   0LL,                     /* decode_us */
+                   0LL,                     /* router_us */
+                   (long long)(t2 - t1),   /* send_call_us */
+                   (long long)(t2 - t1));  /* total_us */
         }
 
         total_sent++;
@@ -160,7 +209,11 @@ static void receiver_task(void* arg)
         recv_count++;
 
         router_msg_t msg;
-        if (swarmsense_decode_msg(&msg, buf, recv_len) != 0) {
+        int64_t t0 = esp_timer_get_time();
+        int decode_ret = swarmsense_decode_msg(&msg, buf, recv_len);
+        int64_t t1 = esp_timer_get_time();
+
+        if (decode_ret != 0) {
             r_decode_fail++;
             ESP_LOGW(TAG, "RECV #%lu decode FAIL len=%lu",
                      (unsigned long)recv_count, (unsigned long)recv_len);
@@ -174,7 +227,7 @@ static void receiver_task(void* arg)
         decode_ok++;
         r_bytes_recv += (uint32_t)recv_len;
         swarmsense_status_led_on_recv();
-        ESP_LOGI(TAG, "LED_EVENT_RECV_AMBER");
+        ESP_LOGI(TAG, "LED_EVENT_RECV_GREEN");
 
         /* Track first valid seq_id seen */
         if (r_first_seq_seen == 0xFFFF) {
@@ -227,12 +280,13 @@ static void receiver_task(void* arg)
         msgs[2].timestamp_ms = msg.timestamp_ms;
 
         int selected = swarmsense_select_specialist(msgs, 3, &router_cfg);
+        int64_t t2 = esp_timer_get_time();
         router_count++;
         if (is_new_seq) {
             r_router_count_new_seq++;
         }
         swarmsense_status_led_on_router_select();
-        ESP_LOGI(TAG, "LED_EVENT_ROUTE_MAGENTA");
+        ESP_LOGI(TAG, "LED_EVENT_ROUTE_WHITE");
 
         ESP_LOGI(TAG, "ROUTER selected_node=%d (remote=%d local=%d placeholder=%d)",
                  selected, msgs[0].node_id, msgs[1].node_id, msgs[2].node_id);
@@ -244,6 +298,14 @@ static void receiver_task(void* arg)
                (unsigned long)msg.timestamp_ms, (unsigned long)rx_timestamp_ms,
                (long)delta_ms, (unsigned long)inter_arrival_ms,
                (unsigned long)recv_len, selected);
+
+        /* Print timing periodically */
+        if (recv_count % CSV_STATS_INTERVAL == 0) {
+            printf("TIMING_METRICS,0,%lld,%lld,0,%lld\n",
+                   (long long)(t1 - t0),    /* decode_us */
+                   (long long)(t2 - t1),    /* router_us */
+                   (long long)(t2 - t1));   /* total_us */
+        }
 
         transport_stats_t stats;
         swarmsense_transport_get_stats(transport, &stats);
@@ -312,6 +374,7 @@ void app_main(void)
         return;
     }
     ESP_LOGI(TAG, "Transport initialized (ESP-NOW broadcast)");
+    print_boot_metrics();
 
     /* ── LED colour demo: cycle through all states for visual inspection ── */
     ESP_LOGI(TAG, "LED demo: cycling colours...");
@@ -321,7 +384,7 @@ void app_main(void)
     };
     const char* demo_names[] = {
         "BOOT/white", "ERROR/red", "SEND/blue", "WARN/yellow",
-        "RECV/amber", "PURPLE/magenta", "ROUTE/magenta2x", "PASS/dim-green", "IDLE/off"
+        "RECV/green", "PURPLE/white", "ROUTE/white", "PASS/off", "IDLE/off"
     };
     for (int i = 0; i < sizeof(demo_states) / sizeof(demo_states[0]); i++) {
         ESP_LOGI(TAG, "  LED demo [%d/%d] = %s",
@@ -337,7 +400,9 @@ void app_main(void)
 
 #if IS_SENDER
     xTaskCreate(sender_task, "sender", 4096, transport, 5, NULL);
+    print_task_metrics("sender");
 #else
     xTaskCreate(receiver_task, "receiver", 4096, transport, 5, NULL);
+    print_task_metrics("receiver");
 #endif
 }

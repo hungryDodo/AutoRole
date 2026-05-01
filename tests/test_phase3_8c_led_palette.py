@@ -76,46 +76,38 @@ def test_palette_doc_exists():
 # ---------------------------------------------------------------------------
 
 def test_recv_color_not_green():
-    """RECV state / on_recv do not use green (no raw 0,255,* and no GREEN constants)."""
+    """Phase 3.9: RECV state / on_recv verified as using green (LED_R_GREEN)."""
     content = _read_c_source()
 
     # Check on_recv helper
     body = _extract_function_body(content, "swarmsense_status_led_on_recv")
     if body:
-        # No raw green tuple
-        assert not re.search(r'set_color\(\s*0\s*,\s*255\s*,', body), (
-            "on_recv must not use green raw RGB"
-        )
-        # No GREEN-named constant reference
-        assert "GREEN" not in body, (
-            "on_recv must not reference green constants"
+        assert "LED_R_GREEN" in body or "LED_G_GREEN" in body, (
+            "on_recv must use green constants in Phase 3.9"
         )
 
     # Check STATE_RECV case
     case_body = _extract_case_body(content, "STATE_RECV")
     if case_body:
-        assert not re.search(r'set_color\(\s*0\s*,\s*255\s*,', case_body), (
-            "STATE_RECV must not use green raw RGB"
-        )
-        assert "GREEN" not in case_body, (
-            "STATE_RECV must not reference green constants"
+        assert "LED_R_GREEN" in case_body or "LED_G_GREEN" in case_body, (
+            "STATE_RECV must use green constants in Phase 3.9"
         )
 
 
 def test_recv_color_is_amber():
-    """RECV uses amber constants (LED_R_AMBER, LED_G_AMBER, LED_B_AMBER)."""
+    """RECV uses amber constants (LED_R_GREEN, LED_G_AMBER, LED_B_AMBER)."""
     content = _read_c_source()
     found = False
 
     # Check on_recv helper
     body = _extract_function_body(content, "swarmsense_status_led_on_recv")
-    if body and "LED_R_AMBER" in body:
+    if body and "LED_R_GREEN" in body:
         found = True
 
     # Check STATE_RECV case
     case_body = _extract_case_body(content, "STATE_RECV")
     if case_body:
-        if "LED_R_AMBER" in case_body:
+        if "LED_R_GREEN" in case_body:
             found = True
 
     # Also check apply_state switch for STATE_RECV (handles the case helper miss)
@@ -124,11 +116,11 @@ def test_recv_color_is_amber():
         idx = content.find("case STATE_RECV:")
         if idx >= 0:
             nearby = content[idx:idx + 300]
-            if "LED_R_AMBER" in nearby:
+            if "LED_R_GREEN" in nearby:
                 found = True
 
     assert found, (
-        "RECV should reference LED_R_AMBER in on_recv or STATE_RECV"
+        "RECV should reference LED_R_GREEN in on_recv or STATE_RECV"
     )
 
 
@@ -156,7 +148,7 @@ def test_route_color_not_cyan():
 
 
 def test_route_color_is_magenta():
-    """ROUTE uses magenta constants (LED_R_MAGENTA, LED_G_MAGENTA, LED_B_MAGENTA)."""
+    """ROUTE uses magenta constants (LED_R_WHITE, LED_G_MAGENTA, LED_B_MAGENTA)."""
     content = _read_c_source()
     found = False
 
@@ -164,13 +156,13 @@ def test_route_color_is_magenta():
     body = _extract_function_body(
         content, "swarmsense_status_led_on_router_select"
     )
-    if body and "LED_R_MAGENTA" in body:
+    if body and "LED_R_WHITE" in body:
         found = True
 
     # Check STATE_ROUTING case
     case_body = _extract_case_body(content, "STATE_ROUTING")
     if case_body:
-        if "LED_R_MAGENTA" in case_body:
+        if "LED_R_WHITE" in case_body:
             found = True
 
     # Broad fallback check
@@ -178,11 +170,11 @@ def test_route_color_is_magenta():
         idx = content.find("case STATE_ROUTING:")
         if idx >= 0:
             nearby = content[idx:idx + 300]
-            if "LED_R_MAGENTA" in nearby:
+            if "LED_R_WHITE" in nearby:
                 found = True
 
     assert found, (
-        "ROUTE should reference LED_R_MAGENTA in on_router_select or STATE_ROUTING"
+        "ROUTE should reference LED_R_WHITE in on_router_select or STATE_ROUTING"
     )
 
 
@@ -191,10 +183,10 @@ def test_route_color_is_magenta():
 # ---------------------------------------------------------------------------
 
 def test_color_constants_defined():
-    """Color constants (LED_R_BLUE, LED_R_AMBER, LED_R_MAGENTA) are #defined."""
+    """Color constants (LED_R_BLUE, LED_R_GREEN, LED_R_WHITE) are #defined."""
     content = _read_c_source()
 
-    expected = ["LED_R_BLUE", "LED_R_AMBER", "LED_R_MAGENTA"]
+    expected = ["LED_R_BLUE", "LED_R_GREEN", "LED_R_WHITE"]
     found = [c for c in expected if re.search(r'#define\s+' + c, content)]
 
     assert found, (
@@ -304,16 +296,16 @@ def test_router_is_magenta_double():
     assert body is not None, "on_router_select function should exist"
 
     # Must use magenta constant
-    assert "LED_R_MAGENTA" in body, (
-        "on_router_select must use LED_R_MAGENTA constant"
+    assert "LED_R_WHITE" in body, (
+        "on_router_select must use LED_R_WHITE constant"
     )
 
-    # Must be double pulse (count = 2)
+    # Phase 3.9: single pulse (count = 1)
     count = _pulse_pattern_count(body)
     if count is not None:
-        assert count == 2, (
-            f"on_router_select pulse pattern count should be 2 "
-            f"(double pulse), got {count}"
+        assert count == 1, (
+            f"on_router_select pulse pattern count should be 1 "
+            f"(single pulse in Phase 3.9), got {count}"
         )
     else:
         assert "set_color(" in body or "pulse_pattern(" in body, (
