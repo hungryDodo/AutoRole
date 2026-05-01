@@ -1,0 +1,8 @@
+{
+  "model_name": "cnn1d_random",
+  "array_symbol": "g_model_data",
+  "size_bytes": 19564,
+  "sha256": "8ed15aec96a78beea7d2760ba82ea018eb3c021e0734aef0cc4729a2456a087e",
+  "output_dir": "/home/appuser/AutoRole/artifacts/phase4_1/c_arrays/cnn1d_random",
+  "status": "success"
+}

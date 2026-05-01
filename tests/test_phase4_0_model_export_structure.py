@@ -41,7 +41,9 @@ def test_model_profiler_header():
     )
 
 def test_model_profiler_stub():
-    """Model profiler stub .c exists."""
-    assert os.path.isfile(
-        'firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler_stub.c'
-    )
+    """Model profiler stub .c or dual-path .c exists."""
+    # Phase 4.1 added swarmsense_model_profiler.c (dual-path)
+    # Either the old stub or the new dual-path file is acceptable
+    stub = 'firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler_stub.c'
+    dual = 'firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.c'
+    assert os.path.isfile(stub) or os.path.isfile(dual)

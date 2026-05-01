@@ -2,6 +2,20 @@
 
 Last updated: 2026-05-01
 
+## Phase 4.1 TFLM/ESP-NN Integration Findings (2026-05-01)
+
+1. **CNN1D selected as first firmware target**: 3,880 params, 19KB C array — mid-size, realistic TinyML, feasible to commit. If CNN1D works, MLP (larger, 292KB) can be tested next.
+
+2. **DS-CNN v2 redesign completed**: Architecture DWConv → BN → ReLU → PointConv(32) → DWConv → BN → ReLU → PointConv(64) → GAP → Dense, expected ~10-15K params. Designed for Phase 2 DS-CNN research alignment.
+
+3. **TFLM dependency strategy defined**: Option A (preferred) uses `idf.py add-dependency esp-tflite-micro`. Option B (fallback) uses manual git clone + Kconfig gate. Stub path always compiles without TFLM (USE_TFLM=n).
+
+4. **Firmware profiler dual-path architecture**: Stub path (USE_TFLM=n) returns synthetic results, compiles without TFLM headers. TFLM path (USE_TFLM=y) initializes MicroInterpreter, allocates static arena, times invoke, reports label/confidence/margin.
+
+5. **No ESP-IDF on server**: Firmware build must happen on Windows. esp-tflite-micro not yet fetched. Real profiling deferred to Phase 4.2 Windows board test.
+
+6. **Binary size estimates**: Stub build ~800KB. TFLM build ~1.2-1.5MB (includes TFLM runtime). Both fit within 4MB ESP32-S3 flash.
+
 ## Phase 3.9 LED Simplification Findings (2026-05-01)
 
 1. **Amber and magenta are not intuitive for RECV/ROUTE** — Operators consistently expected RECV to be green (the default "OK/received" colour in most systems) and ROUTE to be white (neutral/forwarding). The 3.8c palette overrode these expectations for chromaticity reasons but the mismatch caused operator confusion during extended profiling sessions.

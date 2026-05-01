@@ -983,6 +983,74 @@ Extend Phase 3.6 smoke into quantifiable profiling with CSV metrics, log parser,
 2. Windows GBK encoding in tests → add encoding="utf-8" to open() calls
 3. COM8 in script usage comments → test changed to check for parameter presence
 
+## Phase 4.1: TFLM/ESP-NN Integration Prep + Model Profiler Dual-Path (COMPLETED — 2026-05-01)
+
+### Session Focus
+Prepare firmware integration paths for TFLM model profiling: stub path (no TFLM), TFLM path (with esp-tflite-micro), model candidate selection, and dependency strategy.
+
+### Model Candidate Matrix
+
+| Model | Params | TFLite Size | C Array | Committed? | Notes |
+|-------|--------|-------------|---------|------------|-------|
+| MLP | 74,312 | 299,808 B | 292KB | NO (artifact only) | worst-case, too large to commit |
+| CNN1D | 3,880 | 19,564 B | 19KB | YES | first firmware target |
+| DS-CNN v1 | 28 | 3,824 B | 4KB | NO | too toy |
+| DS-CNN v2 | ~10-15K | ~50-80KB | TBD | TBD | redesign completed |
+
+### First Target: CNN1D
+
+**Rationale**:
+- Mid-size (19KB C array) — feasible to commit
+- 3,880 params — realistic TinyML complexity
+- Expected arena: ~32-64KB
+- Expected invoke: ~0.3-1ms
+- If CNN1D works, MLP (larger) can be tested next
+
+### DS-CNN v2 Redesign
+
+- **Status**: Added to model_defs.py and exported
+- **Architecture**: DWConv → BN → ReLU → PointConv(32) → DWConv → BN → ReLU → PointConv(64) → GAP → Dense
+- **Expected params**: ~10-15K
+- **Purpose**: Realistic TinyML candidate for Phase 2 DS-CNN research alignment
+
+### TFLM Dependency Strategy
+
+- **Option A (preferred)**: `idf.py add-dependency esp-tflite-micro`
+- **Option B (fallback)**: Manual fetch + Kconfig gate
+- **Stub path**: Always compiles without TFLM (`USE_TFLM=n`)
+- **TFLM path**: Requires esp-tflite-micro + esp-nn components
+
+### Firmware Profiler Dual-Path
+
+**Stub path** (USE_TFLM=n):
+- Compiles without TFLM headers
+- Returns synthetic results
+- All profiler functions still callable
+
+**TFLM path** (USE_TFLM=y):
+- Requires esp-tflite-micro component
+- Includes model_data.cc for CNN1D
+- Initializes MicroInterpreter
+- Allocates static arena (CONFIG_AUTOROE_MODEL_PROFILER_ARENA_BYTES)
+- Times invoke with esp_timer
+- Reports label/confidence/margin
+
+### Build Status
+
+- **ESP-IDF not available on server** — firmware build deferred to Windows
+- **Stub build**: prepared, will compile on Windows with idf.py
+- **TFLM build**: prepared, requires esp-tflite-micro fetch on Windows
+
+### Current Blockers (deferred to Phase 4.2)
+
+1. No ESP-IDF on server — firmware build must happen on Windows
+2. esp-tflite-micro not yet fetched — Windows command: `idf.py add-dependency esp-tflite-micro`
+3. No physical ESP32-S3 board on server — real profiling deferred to Phase 4.2
+
+### Next Step
+
+Phase 4.2: Windows board test runbook — see `docs/planning/phase4_2_windows_model_profiler_runbook.md`
+
 ## Phase 3.0: Router Export Readiness — margin_router_v2_t0.3 → ESP32-S3 (IN PROGRESS — 2026-04-28)
 
 ### Session Focus

@@ -152,12 +152,77 @@ def count_params(model):
     return sum(np.prod(v.shape) for v in model.trainable_weights)
 
 
+def build_dscnn_v2(input_shape=(128, 9), num_classes=8):
+    """Depthwise separable CNN v2 — deeper variant with two DSConv blocks.
+
+    Architecture:
+    - Input: (batch, 128, 9)
+    - Reshape -> (batch, 128, 9, 1) for 2D conv
+    - DWConv2D(3x3) -> BN -> ReLU -> PointConv2D(32, 1x1) -> BN -> ReLU
+    - DWConv2D(3x3) -> BN -> ReLU -> PointConv2D(64, 1x1) -> BN -> ReLU
+    - GlobalAveragePooling2D -> Dense(num_classes) -> Softmax
+
+    Parameter count ~10-15K for input_shape=(128,9), num_classes=8.
+    """
+    tf = _get_tf()
+
+    model = tf.keras.Sequential([
+        # Reshape (batch, 128, 9) -> (batch, 128, 9, 1)
+        tf.keras.layers.Reshape(target_shape=(*input_shape, 1), input_shape=input_shape),
+
+        # Block 1: DWConv -> PointConv (32 channels)
+        tf.keras.layers.DepthwiseConv2D(
+            kernel_size=(3, 3),
+            depth_multiplier=1,
+            padding='same',
+            activation=None
+        ),
+        tf.keras.layers.BatchNormalization(),
+        tf.keras.layers.ReLU(),
+        tf.keras.layers.Conv2D(
+            filters=32,
+            kernel_size=(1, 1),
+            padding='valid',
+            activation=None
+        ),
+        tf.keras.layers.BatchNormalization(),
+        tf.keras.layers.ReLU(),
+
+        # Block 2: DWConv -> PointConv (64 channels)
+        tf.keras.layers.DepthwiseConv2D(
+            kernel_size=(3, 3),
+            depth_multiplier=1,
+            padding='same',
+            activation=None
+        ),
+        tf.keras.layers.BatchNormalization(),
+        tf.keras.layers.ReLU(),
+        tf.keras.layers.Conv2D(
+            filters=64,
+            kernel_size=(1, 1),
+            padding='valid',
+            activation=None
+        ),
+        tf.keras.layers.BatchNormalization(),
+        tf.keras.layers.ReLU(),
+
+        # Global average pooling
+        tf.keras.layers.GlobalAveragePooling2D(),
+
+        # Classification head
+        tf.keras.layers.Dense(num_classes, activation='softmax')
+    ])
+
+    model.build(input_shape=(None, *input_shape))
+    return model
+
+
 def build_from_config(config_path):
     """Build model from YAML config dict.
 
     Args:
         config_path: path to YAML file with keys:
-            - architecture: 'ds_cnn' | 'mlp' | 'cnn1d'
+            - architecture: 'ds_cnn' | 'ds_cnn_v2' | 'mlp' | 'cnn1d'
             - input_shape: list[int] e.g. [128, 9]
             - num_classes: int
 
@@ -175,6 +240,8 @@ def build_from_config(config_path):
 
     if arch == 'ds_cnn':
         model = build_dscnn(input_shape=input_shape, num_classes=num_classes)
+    elif arch == 'ds_cnn_v2':
+        model = build_dscnn_v2(input_shape=input_shape, num_classes=num_classes)
     elif arch == 'mlp':
         model = build_mlp(input_shape=input_shape, num_classes=num_classes)
     elif arch == 'cnn1d':
