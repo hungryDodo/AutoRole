@@ -105,6 +105,7 @@ build_receiver/
 sdkconfig
 sdkconfig.old
 managed_components/
+dependencies.lock
 deps/
 firmware/**/build/
 firmware/**/managed_components/
