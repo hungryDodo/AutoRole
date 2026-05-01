@@ -5,6 +5,16 @@
  * Uses WS2812 (NeoPixel) via led_strip component with RMT backend.
  * Compile-time guard: set CONFIG_AUTOROE_STATUS_LED_ENABLE=n to strip out
  * all LED code so the firmware still builds without hardware LED support.
+ *
+ * Colour palette (Phase 3.8c):
+ *   BOOT    = white
+ *   IDLE    = off
+ *   SEND    = blue          (single pulse)
+ *   RECV    = amber         (single pulse)
+ *   ROUTE   = magenta       (double pulse)
+ *   ERROR   = red           (solid)
+ *   WARN    = yellow        (double slow blink)
+ *   PASS    = dim green     (solid)
  */
 
 #include "swarmsense_status_led.h"
@@ -20,12 +30,44 @@
 
 static const char *TAG = "status_led";
 
+/* ── Colour palette constants ── */
+#define LED_R_WHITE    255
+#define LED_G_WHITE    255
+#define LED_B_WHITE    255
+
+#define LED_R_BLUE     0
+#define LED_G_BLUE     0
+#define LED_B_BLUE     255
+
+#define LED_R_AMBER    255
+#define LED_G_AMBER    128
+#define LED_B_AMBER    0
+
+#define LED_R_MAGENTA  255
+#define LED_G_MAGENTA  0
+#define LED_B_MAGENTA  255
+
+#define LED_R_RED       255
+#define LED_G_RED       0
+#define LED_B_RED       0
+
+#define LED_R_YELLOW    255
+#define LED_G_YELLOW    180
+#define LED_B_YELLOW    0
+
+#define LED_R_DIM_GREEN 0
+#define LED_G_DIM_GREEN 64
+#define LED_B_DIM_GREEN 0
+
+#define LED_R_OFF       0
+#define LED_G_OFF       0
+#define LED_B_OFF       0
+
 /* ── state ── */
 static led_strip_handle_t s_strip = NULL;
 static bool               s_available = false;
-static status_role_t      s_role = ROLE_SENDER;
+static status_role_t      s_role = ROLE_SENDER;   /* role affects colour selection */
 static status_state_t     s_state = STATE_BOOT;
-static status_state_t     s_prev_state = STATE_IDLE; /* for flash restore */
 
 /* ── brightness helper ── */
 static inline uint8_t apply_brightness(uint8_t c)
@@ -45,42 +87,50 @@ static void set_color(uint8_t r, uint8_t g, uint8_t b)
     led_strip_refresh(s_strip);
 }
 
+/* Run a pulse pattern: N blinks of on_ms each, separated by off_ms */
+static void pulse_pattern(uint8_t r, uint8_t g, uint8_t b,
+                          int count, int on_ms, int off_ms)
+{
+    for (int i = 0; i < count; i++) {
+        set_color(r, g, b);
+        vTaskDelay(pdMS_TO_TICKS(on_ms));
+        set_color(LED_R_OFF, LED_G_OFF, LED_B_OFF);
+        if (i < count - 1) {
+            vTaskDelay(pdMS_TO_TICKS(off_ms));
+        }
+    }
+}
+
 /* ── state -> colour mapping ── */
 static void apply_state(status_state_t state)
 {
     switch (state) {
     case STATE_BOOT:
-        set_color(255, 255, 255);   /* white */
+        set_color(LED_R_WHITE, LED_G_WHITE, LED_B_WHITE);
         break;
     case STATE_IDLE:
-        set_color(0, 0, 0);         /* off */
+        set_color(LED_R_OFF, LED_G_OFF, LED_B_OFF);
         break;
     case STATE_SENDING:
-        if (s_role == ROLE_SENDER)
-            set_color(0, 0, 255);   /* blue */
-        else
-            set_color(0, 0, 128);   /* dim blue for non-sender */
+        set_color(LED_R_BLUE, LED_G_BLUE, LED_B_BLUE);
         break;
     case STATE_RECV:
-        if (s_role == ROLE_RECEIVER)
-            set_color(0, 255, 0);   /* green */
-        else
-            set_color(0, 128, 0);   /* dim green */
+        set_color(LED_R_AMBER, LED_G_AMBER, LED_B_AMBER);
         break;
     case STATE_ROUTING:
-        set_color(0, 255, 255);     /* cyan */
+        set_color(LED_R_MAGENTA, LED_G_MAGENTA, LED_B_MAGENTA);
         break;
     case STATE_ERROR:
-        set_color(255, 0, 0);       /* red */
+        set_color(LED_R_RED, LED_G_RED, LED_B_RED);
         break;
     case STATE_WARN:
-        set_color(255, 255, 0);     /* yellow */
+        set_color(LED_R_YELLOW, LED_G_YELLOW, LED_B_YELLOW);
         break;
     case STATE_PASS:
-        set_color(0, 255, 0);       /* green — boot complete */
+        set_color(LED_R_DIM_GREEN, LED_G_DIM_GREEN, LED_B_DIM_GREEN);
         break;
     case STATE_PURPLE:
-        set_color(255, 0, 255);     /* purple / magenta */
+        set_color(LED_R_MAGENTA, LED_G_MAGENTA, LED_B_MAGENTA);
         break;
     }
 }
@@ -143,41 +193,39 @@ void swarmsense_status_led_set_state(status_state_t state)
 }
 
 /* Flash helpers — called from tasks (NOT from ESP-NOW callbacks).
- * They briefly show a colour, then restore the previous state. */
+ * Each briefly shows a colour pattern and returns. */
 
 void swarmsense_status_led_on_send(void)
 {
     if (!s_available) return;
-    s_prev_state = s_state;
-    set_color(0, 0, 255);           /* brief blue flash */
-    vTaskDelay(pdMS_TO_TICKS(100));
-    apply_state(s_prev_state);
+    pulse_pattern(LED_R_BLUE, LED_G_BLUE, LED_B_BLUE, 1, 100, 0);
 }
 
 void swarmsense_status_led_on_recv(void)
 {
     if (!s_available) return;
-    s_prev_state = s_state;
-    set_color(0, 255, 0);           /* brief green flash */
-    vTaskDelay(pdMS_TO_TICKS(100));
-    apply_state(s_prev_state);
+    pulse_pattern(LED_R_AMBER, LED_G_AMBER, LED_B_AMBER, 1, 100, 0);
 }
 
 void swarmsense_status_led_on_router_select(void)
 {
     if (!s_available) return;
-    s_prev_state = s_state;
-    set_color(0, 255, 255);         /* brief cyan flash */
-    vTaskDelay(pdMS_TO_TICKS(100));
-    apply_state(s_prev_state);
+    pulse_pattern(LED_R_MAGENTA, LED_G_MAGENTA, LED_B_MAGENTA, 2, 100, 100);
 }
 
 void swarmsense_status_led_on_error(void)
 {
     if (!s_available) return;
-    s_prev_state = s_state;
-    set_color(255, 0, 0);           /* red, stays until next state change */
     s_state = STATE_ERROR;
+    pulse_pattern(LED_R_RED, LED_G_RED, LED_B_RED, 3, 100, 80);
+    set_color(LED_R_RED, LED_G_RED, LED_B_RED); /* stay on after triple flash */
+}
+
+/* NEW: warning event (seq gap, congestion, degraded operation) */
+void swarmsense_status_led_on_warn(void)
+{
+    if (!s_available) return;
+    pulse_pattern(LED_R_YELLOW, LED_G_YELLOW, LED_B_YELLOW, 2, 300, 200);
 }
 
 void swarmsense_status_led_deinit(void)
@@ -211,10 +259,11 @@ void swarmsense_status_led_set_state(status_state_t state)
     (void)state;
 }
 
-void swarmsense_status_led_on_send(void)    {}
-void swarmsense_status_led_on_recv(void)    {}
-void swarmsense_status_led_on_router_select(void) {}
-void swarmsense_status_led_on_error(void)   {}
-void swarmsense_status_led_deinit(void)     {}
+void swarmsense_status_led_on_send(void)            {}
+void swarmsense_status_led_on_recv(void)            {}
+void swarmsense_status_led_on_router_select(void)   {}
+void swarmsense_status_led_on_error(void)           {}
+void swarmsense_status_led_on_warn(void)            {}
+void swarmsense_status_led_deinit(void)             {}
 
 #endif /* CONFIG_AUTOROE_STATUS_LED_ENABLE */

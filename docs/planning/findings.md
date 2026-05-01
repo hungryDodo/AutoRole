@@ -2,6 +2,26 @@
 
 Last updated: 2026-05-01
 
+## Phase 3.8c LED Palette Findings (2026-05-01)
+
+1. **Original blue/green/cyan palette is hard to distinguish** — The three colours (470--520 nm range) are visually similar on a small WS2812 LED. During two-node profiling, operators could not tell SEND (blue), RECV (green), and ROUTE (cyan) apart without close inspection.
+
+2. **Hue separation of 120 degrees is the design target** — The new palette uses blue (SEND), amber (RECV), and magenta (ROUTE), achieving roughly 120-degree hue separation. This ensures unambiguous identification at a glance.
+
+3. **Amber (R=255, G=128, B=0) provides luminance + chromaticity contrast** — Amber contains both red and green components, making it visible to individuals with red/green colourblindness (deuteranopia/protanopia) via luminance contrast alone.
+
+4. **Pattern encodes urgency, colour encodes identity** — The design rule that "colour = identity/event family" and "pattern = state/severity" provides a two-dimensional encoding: the operator first identifies WHAT (by colour), then assesses URGENCY (by blink pattern).
+
+5. **Banned adjacent pairs prevent confusion** — Five adjacent transitions are banned: blue→cyan, cyan→green, green→yellow, red→orange, purple→blue. These ensure no two consecutive events share a similar hue, which is critical when events occur rapidly (e.g., RECV immediately followed by ROUTE).
+
+6. **Named colour constants improve maintainability** — Defining `LED_R_BLUE`, `LED_R_AMBER`, `LED_R_MAGENTA` etc. as `#define` macros in the C source makes the colour mapping explicit and auditable. Raw RGB literals scattered across `apply_state()` and flash helpers are brittle and hard to review.
+
+7. **Double pulse for ROUTE distinguishes it from SEND/RECV single pulse** — ROUTE uses a double pulse (100ms on, 100ms gap, 100ms on) while SEND and RECV use a single 100ms pulse. This provides a pattern-based distinction even if the operator cannot see the colour.
+
+8. **Dim green for PASS reduces visual noise** — Full-brightness green (255) for a steady "all OK" signal is unnecessarily bright. Dim green (0,64,0) provides the same semantic information without visual distraction.
+
+9. **Flash helpers must use constants, not raw RGB** — The three flash helpers (`on_send`, `on_recv`, `on_router_select`) currently embed raw RGB literals (`set_color(0, 0, 255)`, etc.). After the palette update, they should use the same `LED_R_*` constants as `apply_state()` to ensure a single source of truth for colour values.
+
 ## Phase 3.8b Role Selection Ergonomics Findings (2026-05-01)
 
 1. **Role selection was hardcoded** — main/CMakeLists.txt previously had `-DAUTOROE_ROLE_SENDER` hardcoded, requiring manual edits to switch roles. CMake cache variable approach (`${AUTOROE_NODE_ROLE}`) is cleaner: users pass `-DAUTOROE_NODE_ROLE=SENDER` or `RECEIVER` at build time, no file edits needed.

@@ -28,16 +28,25 @@ Or open a serial monitor on an already-flashed board:
 .\scripts\monitor_node.ps1 -Port COM11
 ```
 
-## LED Status
+## Status LED semantics
 
-- **GPIO:** Configurable via Kconfig (`CONFIG_AUTOROE_STATUS_LED_GPIO`, default **38**)
-- **Backend:** WS2812 (NeoPixel) via `led_strip` component with RMT driver
-- **Brightness:** Configurable (`CONFIG_AUTOROE_STATUS_LED_BRIGHTNESS`, default **64**)
-- **Sender:** Blue flash (100 ms) on each packet send; LED off otherwise
-- **Receiver:** Green flash (100 ms) on each packet receive, cyan flash (100 ms) on each routing decision; LED off otherwise
-- **Boot:** White flash, then colour demo cycling through all states (white -> red -> blue -> yellow -> green -> purple -> cyan -> green -> off)
-- **Error:** Red (persistent until next state change)
-- **Disable:** Set `CONFIG_AUTOROE_STATUS_LED_ENABLE=n` to strip all LED code (no hardware dependency)
+| Role / Event | Color | Pattern | Meaning |
+|-------------|-------|---------|---------|
+| BOOT | White | Solid | System initializing |
+| IDLE | Off | — | No activity |
+| SEND (sender) | Blue | Single pulse (100ms) | Packet transmitted |
+| RECV (receiver) | Amber/Orange | Single pulse (100ms) | Packet received |
+| ROUTE | Magenta/Purple | Double pulse (100+100ms) | Router selected specialist |
+| WARN | Yellow | Double slow blink (300ms) | Seq gap or degraded |
+| ERROR | Red | Triple fast blink → solid | Transport failure |
+| PASS | Dim green | Solid | Boot complete / healthy |
+
+**Design rules:**
+- Color = identity / event family
+- Pattern = state / severity
+- Adjacent similar colors MUST NOT be assigned to consecutive events
+- Prohibited pairs: blue→cyan, cyan→green, green→yellow, red→orange, purple→blue
+- GPIO is board-specific (current verified board uses GPIO 38)
 
 ## Build
 

@@ -1,9 +1,33 @@
 # progress.md
 
 Last updated: 2026-05-01
-Current phase: Phase 3.8b IN PROGRESS — Role Selection Ergonomics + Phase 3.8 Result Consolidation
+Current phase: Phase 3.8c IN PROGRESS — LED Palette Refactor
 
-## Phase 3.8b: Role Selection Ergonomics + Phase 3.8 Result Consolidation (IN PROGRESS — 2026-05-01)
+## Phase 3.8b: Role Selection Ergonomics + Phase 3.8 Result Consolidation (COMPLETED — 2026-05-01)
+
+### Session Focus
+Replace hardcoded role selection with a CMake cache variable approach and consolidate Phase 3.8 results.
+
+### Key Changes
+- **Parameterized role via CMake variable**: `main/CMakeLists.txt` now uses `target_compile_options(${COMPONENT_LIB} PRIVATE -DAUTOROE_ROLE_${AUTOROE_NODE_ROLE})` instead of hardcoded `-DAUTOROE_ROLE_SENDER`.
+- **Root CMakeLists.txt validates role**: `AUTOROE_NODE_ROLE` defaults to `RECEIVER`, validated to be `SENDER` or `RECEIVER`, stored in cache.
+- **Separate build directories**: `build_sender/` and `build_receiver/` added to `.gitignore`; users can use `idf.py -B build_sender` to keep configs separate.
+- **LED results consolidation**: `phase3_8_results.md` updated with LED visual verification info (boot=white, sender=blue, receiver=green, error=red).
+- **`flash_node.ps1` (planned)**: Unified PowerShell wrapper that accepts `-Role` and `-Port` parameters, removing the need for separate `flash_sender.ps1`/`flash_receiver.ps1`.
+- **`monitor_node.ps1` (planned)**: Role-aware serial monitor wrapper.
+
+## Phase 3.8c: LED Palette Refactor + Tests + Documentation (IN PROGRESS — 2026-05-01)
+
+### Session Focus
+Replace the hard-to-distinguish blue/green/cyan palette with visually distinct colours (blue/amber/magenta) and create tests to enforce the new palette specification.
+
+### Key Changes
+- **Palette spec document**: `docs/planning/phase3_8c_led_palette_spec.md` created with colour mapping, design rules, and prohibited adjacent pairs.
+- **Tests created**: `tests/test_phase3_8c_led_palette.py` with 12 tests covering colour constraints, named constants, banned adjacent pairs, and flash helper colour/pulse patterns.
+- **README updated**: Firmware README now has a "Status LED semantics" table with colour/pattern/meaning for all 8 states.
+- **Results doc**: `docs/planning/phase3_8c_results.md` created with rationale, mapping table, test results, and next steps.
+- **C source updated (by led-palette-agent)**: `swarmsense_status_led.c` now has `LED_R_*` colour constants, `pulse_pattern()` helper, RECV=amber, ROUTE=magenta, and all flash helpers use named constants.
+- **Test suite**: 12/12 tests passing.
 
 ### Session Focus
 Replace hardcoded role selection with a CMake cache variable approach and consolidate Phase 3.8 results.

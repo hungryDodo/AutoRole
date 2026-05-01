@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-01
-Phase focus: Phase 3.8b IN PROGRESS — Role Selection Ergonomics + Phase 3.8 Result Consolidation
+Phase focus: Phase 3.8c IN PROGRESS — LED Palette Refactor + Tests + Documentation
 
 ## Status
 
@@ -36,7 +36,8 @@ Phase focus: Phase 3.8b IN PROGRESS — Role Selection Ergonomics + Phase 3.8 Re
 - **Phase 2.18: COMPLETED** ✅ — MHEALTH parser implemented; cross-dataset router validation documented; calibrated_confidence_router_t0.5 confirmed as best deployable router; learned_linear_router remains non-viable; PAMAP2 conclusions preliminarily generalize to MHEALTH; MHEALTH stable sweep + ESP32-S3 hardware projection recommended as next steps
 - **Phase 2.18d: IN PROGRESS** — MHEALTH oracle gap diagnosis + router failure analysis; hygiene fixes applied; diagnosis pending from mhealth-oracle-gap-agent and router-failure-agent
 - **Phase 2.18e: IN PROGRESS** — MHEALTH class-balanced router validation; class_balanced limit mode implementation; [TBD agents pending]
-- **Phase 3.8b: IN PROGRESS** — Role Selection Ergonomics + Phase 3.8 Result Consolidation
+- **Phase 3.8b: COMPLETED** ✅ — Role Selection Ergonomics + Phase 3.8 Result Consolidation
+- **Phase 3.8c: IN PROGRESS** — LED Palette Refactor + Tests + Documentation
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke

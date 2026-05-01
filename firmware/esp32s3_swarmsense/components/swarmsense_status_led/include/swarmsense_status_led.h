@@ -40,5 +40,8 @@ void swarmsense_status_led_on_router_select(void);
 // Convenience: notify error
 void swarmsense_status_led_on_error(void);
 
+// Convenience: notify warning (seq gap, degraded, etc.)
+void swarmsense_status_led_on_warn(void);
+
 // Deinitialize
 void swarmsense_status_led_deinit(void);

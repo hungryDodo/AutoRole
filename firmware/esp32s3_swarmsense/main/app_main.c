@@ -93,6 +93,7 @@ static void sender_task(void* arg)
             s_send_ok++;
             s_bytes_sent += (uint32_t)encoded;
             swarmsense_status_led_on_send();
+            ESP_LOGI(TAG, "LED_EVENT_SEND_BLUE");
             ESP_LOGI(TAG, "SEND seq=%lu label=%d conf=%d margin=%d len=%d",
                      (unsigned long)seq, msg.predicted_label,
                      msg.confidence_q, msg.margin_q, encoded);
@@ -173,6 +174,7 @@ static void receiver_task(void* arg)
         decode_ok++;
         r_bytes_recv += (uint32_t)recv_len;
         swarmsense_status_led_on_recv();
+        ESP_LOGI(TAG, "LED_EVENT_RECV_AMBER");
 
         /* Track first valid seq_id seen */
         if (r_first_seq_seen == 0xFFFF) {
@@ -194,6 +196,8 @@ static void receiver_task(void* arg)
         uint16_t gap = (uint16_t)((seq - r_last_seq - 1) & 0xFFFF);
         if (r_last_seq != 0xFFFF && gap > 0 && gap < 1000) {
             r_seq_gap_count += (uint32_t)gap;
+            swarmsense_status_led_on_warn();
+            ESP_LOGW(TAG, "LED_EVENT_WARN_YELLOW seq_gap=%lu", (unsigned long)gap);
         }
         r_last_seq = seq;
 
@@ -228,6 +232,7 @@ static void receiver_task(void* arg)
             r_router_count_new_seq++;
         }
         swarmsense_status_led_on_router_select();
+        ESP_LOGI(TAG, "LED_EVENT_ROUTE_MAGENTA");
 
         ESP_LOGI(TAG, "ROUTER selected_node=%d (remote=%d local=%d placeholder=%d)",
                  selected, msgs[0].node_id, msgs[1].node_id, msgs[2].node_id);
@@ -303,6 +308,7 @@ void app_main(void)
     if (ret != TRANSPORT_OK) {
         ESP_LOGE(TAG, "Transport init failed: %d", ret);
         swarmsense_status_led_on_error();
+        ESP_LOGI(TAG, "LED_EVENT_ERROR_RED");
         return;
     }
     ESP_LOGI(TAG, "Transport initialized (ESP-NOW broadcast)");
@@ -315,7 +321,7 @@ void app_main(void)
     };
     const char* demo_names[] = {
         "BOOT/white", "ERROR/red", "SEND/blue", "WARN/yellow",
-        "RECV/green", "PURPLE", "ROUTE/cyan", "PASS/green", "IDLE/off"
+        "RECV/amber", "PURPLE/magenta", "ROUTE/magenta2x", "PASS/dim-green", "IDLE/off"
     };
     for (int i = 0; i < sizeof(demo_states) / sizeof(demo_states[0]); i++) {
         ESP_LOGI(TAG, "  LED demo [%d/%d] = %s",
@@ -326,6 +332,7 @@ void app_main(void)
     }
     ESP_LOGI(TAG, "LED demo complete — entering IDLE");
 
+    ESP_LOGI(TAG, "LED_EVENT_PASS_GREEN");
     swarmsense_status_led_set_state(STATE_IDLE);
 
 #if IS_SENDER
