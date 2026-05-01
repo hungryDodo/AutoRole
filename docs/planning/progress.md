@@ -1,7 +1,7 @@
 # progress.md
 
-Last updated: 2026-04-28
-Current phase: Phase 3.5 COMPLETED — Mock Transport + ESP-IDF Task Pipeline Smoke
+Last updated: 2026-05-01
+Current phase: Phase 3.6 COMPLETED — Real ESP32-S3 Two-Node ESP-NOW Metadata Smoke
 
 ## Completed In Phase 0
 
@@ -850,6 +850,35 @@ Docs-test-agent verification of transport-abstraction-agent and task-pipeline-ag
 
 ### Phase 3.6 Recommendation
 ESP-NOW two-node metadata exchange on real hardware (2 ESP32-S3 boards needed)
+
+## Phase 3.6: Real ESP32-S3 Two-Node ESP-NOW Metadata Smoke (COMPLETED — 2026-05-01)
+
+### Session Focus
+Replace mock transport with real ESP-NOW transport, verify two-node wireless metadata exchange.
+
+### Hardware
+| Board | Role | COM Ports | MAC |
+|-------|------|-----------|-----|
+| Board A | Sender | COM8 | 50:78:7D:14:49:CC |
+| Board B | Receiver | COM11 | 30:ED:A0:AB:A1:84 |
+
+### Components Created
+- `swarmsense_transport_espnow.c` — real ESP-NOW transport (broadcast, mutex queue, ESP-IDF v6.0 callbacks)
+- `app_main.c` — sender/receiver tasks with compile-time role selection
+- `scripts/` — list_ports.ps1, flash_sender.ps1, flash_receiver.ps1, monitor.ps1
+
+### Verification
+- ESP-NOW init: PASS on both boards
+- Sender: broadcasts 12-byte metadata every 1000ms (seq 1155+)
+- Receiver: 100% decode success, router selects node, PASS printed
+- Binary size: ~759KB, 28% free in 1MB partition
+- Tests: 20/20 passed (test_phase3_6_scripts.py + test_espnow_transport_structure.py)
+
+### Issues Resolved
+1. CFLAGS in idf_component_register → use target_compile_options()
+2. ESP-IDF v6.0 callback signature → esp_now_send_info_t*
+3. cmake PATH → version 4.0.3 not 3.30.5
+4. .gitignore *.c rule blocking source files → removed
 
 ## Phase 3.0: Router Export Readiness — margin_router_v2_t0.3 → ESP32-S3 (IN PROGRESS — 2026-04-28)
 

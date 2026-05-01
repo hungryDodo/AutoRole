@@ -1,6 +1,6 @@
 # findings.md
 
-Last updated: 2026-04-28
+Last updated: 2026-05-01
 
 ## Confirmed Directional Findings
 
@@ -523,4 +523,26 @@ Proceed to learned router (MLP-based selector), per-class specialization scaling
 6. **No dataset dependency**: router works with any num_classes, not hardcoded to 13
 
 7. **Fallback deterministic**: When all margins < threshold, fallback selects highest confidence node (always node 2 in synthetic tests)
+
+## Phase 3.6 ESP-NOW Hardware Findings (2026-05-01)
+
+1. **ESP-NOW broadcast works reliably for two-node metadata exchange**: 100% decode success over 20+ consecutive packets, no packet loss observed at 1s interval.
+
+2. **ESP-IDF v6.0 breaking change**: `esp_now_register_send_cb` callback signature changed from `void (*)(const uint8_t* mac_addr, esp_now_send_status_t)` to `void (*)(const esp_now_send_info_t*, esp_now_send_status_t)`. Existing code must be updated.
+
+3. **idf_component_register does not support CFLAGS**: Must use `target_compile_options(${COMPONENT_LIB} PRIVATE -DFLAG)` after registration. CFLAGS keyword is parsed as a dependency name, causing cmake configuration failure.
+
+4. **MSYSTEM blocks idf.py in Git Bash**: Git Bash forces MSYSTEM=MINGW64, which triggers idf.py's shell check. Workaround: wrapper script that removes MSYS/MINGW env vars before calling idf.py.
+
+5. **.gitignore *.c rule blocks all C source files**: The "C extensions" section in .gitignore had `*.c` which prevented tracking all C source files. Must use specific patterns instead.
+
+6. **Binary size**: ~759KB for sender/receiver firmware with ESP-NOW + WiFi stack. 28% free in 1MB partition. Acceptable for development.
+
+7. **ESP-NOW max payload**: 16 bytes (ESPNOW_MAX_PAYLOAD). Our 12-byte protocol fits with room for 4-byte header if needed.
+
+8. **Receive queue**: 8-entry ring buffer with FreeRTOS mutex. Sufficient for 1s send interval; may need enlargement for higher rates.
+
+9. **Channel 1 broadcast**: Both nodes must be on the same WiFi channel. Hardcoded to channel 1 for broadcast consistency.
+
+10. **Kconfig approach failed for role selection**: Kconfig.projbuild not being picked up by ESP-IDF build system. Compile-time #define via CMakeLists.txt target_compile_options is the working alternative.
 

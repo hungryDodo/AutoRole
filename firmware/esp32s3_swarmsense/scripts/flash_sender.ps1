@@ -1,0 +1,51 @@
+# Build and flash sender firmware to specified COM port
+# Usage: .\scripts\flash_sender.ps1 -Port COM8
+# Prerequisite: Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+param(
+    [Parameter(Mandatory=$true)]
+    [string]$Port
+)
+
+$ErrorActionPreference = "Stop"
+$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ProjectDir = Split-Path -Parent $ScriptDir
+
+Write-Host "=== Building and Flashing SENDER to $Port ===" -ForegroundColor Cyan
+Write-Host "Project: $ProjectDir" -ForegroundColor Gray
+
+Push-Location $ProjectDir
+
+try {
+    # Set sdkconfig for sender role
+    Write-Host "[1/3] Configuring sender role..." -ForegroundColor Yellow
+    $sdkconfigContent = Get-Content sdkconfig -ErrorAction SilentlyContinue
+    if ($sdkconfigContent) {
+        $sdkconfigContent = $sdkconfigContent -replace 'CONFIG_AUTOROE_ROLE_SENDER=n', 'CONFIG_AUTOROE_ROLE_SENDER=y'
+        $sdkconfigContent = $sdkconfigContent -replace 'CONFIG_AUTOROE_ROLE_RECEIVER=y', 'CONFIG_AUTOROE_ROLE_RECEIVER=n'
+        $sdkconfigContent | Set-Content sdkconfig
+    }
+
+    # Build
+    Write-Host "[2/3] Building..." -ForegroundColor Yellow
+    idf.py build
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Build failed!" -ForegroundColor Red
+        exit 1
+    }
+
+    # Flash
+    Write-Host "[3/3] Flashing to $Port..." -ForegroundColor Yellow
+    idf.py -p $Port flash
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "Flash failed!" -ForegroundColor Red
+        exit 1
+    }
+
+    Write-Host ""
+    Write-Host "=== Sender flashed successfully to $Port ===" -ForegroundColor Green
+    Write-Host "To monitor: idf.py -p $Port monitor" -ForegroundColor Gray
+}
+finally {
+    Pop-Location
+}

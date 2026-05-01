@@ -1,0 +1,17 @@
+import os
+import sys
+
+# Remove MSYS/MINGW env vars that block idf.py
+for key in list(os.environ.keys()):
+    if 'MSYS' in key or 'MINGW' in key.upper():
+        del os.environ[key]
+
+os.environ['IDF_PATH'] = r'C:\ProgramData\esp\v6.0.1\esp-idf'
+os.environ['IDF_PYTHON_ENV_PATH'] = r'C:\Users\grwn\.espressif\python_env\idf6.0_py3.11_env'
+os.environ['ESP_IDF_VERSION'] = '6.0.1'
+
+sys.path.insert(0, os.path.join(os.environ['IDF_PATH'], 'tools'))
+sys.argv = ['idf.py'] + sys.argv[1:]
+
+from idf import main
+main()

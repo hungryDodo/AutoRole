@@ -1,0 +1,61 @@
+menu "AutoRole Configuration"
+
+    choice AUTOROE_ROLE
+        prompt "Board role"
+        default AUTOROE_ROLE_SENDER
+        help
+            Select whether this board acts as sender or receiver
+            for the ESP-NOW two-node metadata smoke test.
+
+        config AUTOROE_ROLE_SENDER
+            bool "Sender"
+            help
+                Sender generates synthetic metadata and broadcasts via ESP-NOW.
+
+        config AUTOROE_ROLE_RECEIVER
+            bool "Receiver"
+            help
+                Receiver listens for ESP-NOW packets, decodes metadata,
+                runs router decision, and prints results.
+    endchoice
+
+    config AUTOROE_ESPNOW_BROADCAST
+        bool "Use ESP-NOW broadcast (FF:FF:FF:FF:FF:FF)"
+        default y
+        help
+            Use broadcast peer for two-node smoke. No manual peer
+            MAC registration needed.
+
+    config AUTOROE_NODE_ID
+        int "Node ID (0-2)"
+        range 0 2
+        default 0
+        help
+            This node's identifier. Sender includes it in metadata.
+
+    config AUTOROE_SEND_INTERVAL_MS
+        int "Send interval (ms)"
+        range 100 10000
+        default 1000
+        help
+            Interval between sender broadcasts in milliseconds.
+
+    choice AUTOROE_TRANSPORT
+        prompt "Transport backend"
+        default AUTOROE_TRANSPORT_ESPNOW
+        help
+            Select transport backend. ESP-NOW for real hardware,
+            mock for host-side testing.
+
+        config AUTOROE_TRANSPORT_ESPNOW
+            bool "ESP-NOW (real hardware)"
+            help
+                Use ESP-NOW broadcast for wireless metadata exchange.
+
+        config AUTOROE_TRANSPORT_MOCK
+            bool "Mock (ring buffer, for testing)"
+            help
+                Use mock transport with ring buffer. No wireless.
+    endchoice
+
+endmenu

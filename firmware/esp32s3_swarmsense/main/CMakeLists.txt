@@ -3,3 +3,5 @@ idf_component_register(
     INCLUDE_DIRS ""
     REQUIRES swarmsense_router swarmsense_protocol swarmsense_model swarmsense_transport
 )
+
+target_compile_options(${COMPONENT_LIB} PRIVATE -DAUTOROE_ROLE_RECEIVER)

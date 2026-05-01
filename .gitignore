@@ -4,10 +4,8 @@ __pycache__/
 *$py.class
 *.so
 
-# C extensions
-*.c
+# Compiled objects
 *.o
-*.so
 
 # Distribution / packaging
 .Python
