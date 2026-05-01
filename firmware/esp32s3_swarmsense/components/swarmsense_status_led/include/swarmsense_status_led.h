@@ -1,0 +1,44 @@
+#pragma once
+#include <stdint.h>
+#include <stdbool.h>
+
+typedef enum {
+    ROLE_SENDER = 0,
+    ROLE_RECEIVER,
+} status_role_t;
+
+typedef enum {
+    STATE_BOOT = 0,
+    STATE_IDLE,
+    STATE_SENDING,
+    STATE_RECV,
+    STATE_ROUTING,
+    STATE_ERROR,
+    STATE_WARN,
+    STATE_PASS,
+    STATE_PURPLE,
+} status_state_t;
+
+// Initialize LED hardware. Returns true if LED is available.
+bool swarmsense_status_led_init(void);
+
+// Set the current role (affects color mapping).
+void swarmsense_status_led_set_role(status_role_t role);
+
+// Set current state (triggers color change).
+void swarmsense_status_led_set_state(status_state_t state);
+
+// Convenience: notify send event (brief flash)
+void swarmsense_status_led_on_send(void);
+
+// Convenience: notify receive event (brief flash)
+void swarmsense_status_led_on_recv(void);
+
+// Convenience: notify router selection event
+void swarmsense_status_led_on_router_select(void);
+
+// Convenience: notify error
+void swarmsense_status_led_on_error(void);
+
+// Deinitialize
+void swarmsense_status_led_deinit(void);

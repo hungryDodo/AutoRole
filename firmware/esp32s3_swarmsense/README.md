@@ -1,6 +1,100 @@
-# ESP32-S3 SwarmSense Firmware
+# SwarmSense ESP32-S3 Firmware
 
-ESP-IDF firmware for two-node ESP-NOW metadata exchange and profiling (Phase 3.6-3.7).
+ESP-IDF firmware for two-node ESP-NOW metadata exchange, profiling, and RGB status indication.
+
+## Flash roles without editing source
+
+Role is selected via command line. No source file edits required.
+
+```powershell
+# List available COM ports
+.\scripts\list_ports.ps1
+
+# Flash and monitor a Sender board
+.\scripts\flash_node.ps1 -Port COM8 -Role Sender -Monitor
+
+# Flash and monitor a Receiver board
+.\scripts\flash_node.ps1 -Port COM11 -Role Receiver -Monitor
+
+# Additional options
+.\scripts\flash_node.ps1 -Port COM8 -Role Sender -Clean -Monitor   # clean build + flash + monitor
+.\scripts\flash_node.ps1 -Port COM8 -Role Sender -BuildOnly         # build only
+.\scripts\flash_node.ps1 -Port COM8 -Role Sender -FlashOnly         # flash only
+```
+
+Or open a serial monitor on an already-flashed board:
+```powershell
+.\scripts\monitor_node.ps1 -Port COM8
+.\scripts\monitor_node.ps1 -Port COM11
+```
+
+## LED Status
+
+- **GPIO:** Configurable via Kconfig (`CONFIG_AUTOROE_STATUS_LED_GPIO`, default **38**)
+- **Backend:** WS2812 (NeoPixel) via `led_strip` component with RMT driver
+- **Brightness:** Configurable (`CONFIG_AUTOROE_STATUS_LED_BRIGHTNESS`, default **64**)
+- **Sender:** Blue flash (100 ms) on each packet send; LED off otherwise
+- **Receiver:** Green flash (100 ms) on each packet receive, cyan flash (100 ms) on each routing decision; LED off otherwise
+- **Boot:** White flash, then colour demo cycling through all states (white -> red -> blue -> yellow -> green -> purple -> cyan -> green -> off)
+- **Error:** Red (persistent until next state change)
+- **Disable:** Set `CONFIG_AUTOROE_STATUS_LED_ENABLE=n` to strip all LED code (no hardware dependency)
+
+## Build
+
+Role is selected via CMake cache variable. Separate build directories keep artifacts isolated.
+
+```bash
+cd firmware/esp32s3_swarmsense
+
+# Sender (set target once)
+idf.py -B build_sender -DAUTOROE_NODE_ROLE=SENDER set-target esp32s3
+idf.py -B build_sender -DAUTOROE_NODE_ROLE=SENDER build
+idf.py -B build_sender -p COM8 flash
+
+# Receiver
+idf.py -B build_receiver -DAUTOROE_NODE_ROLE=RECEIVER set-target esp32s3
+idf.py -B build_receiver -DAUTOROE_NODE_ROLE=RECEIVER build
+idf.py -B build_receiver -p COM11 flash
+```
+
+Or use the Python wrapper (avoids MSYS/MINGW conflicts in Git Bash):
+
+```bash
+python run_build.py build_sender SENDER
+python run_build.py build_receiver RECEIVER
+```
+
+## Tests
+
+Run all tests from the repo root:
+
+```bash
+pytest tests/ -q
+```
+
+Or run specific test groups:
+
+```bash
+# LED component structure (15 tests)
+pytest tests/test_status_led_component_structure.py -v
+
+# LED Kconfig integration (10 tests)
+pytest tests/test_phase3_8_led_config.py -v
+
+# Profiling parser sanity (11 tests)
+pytest tests/test_phase3_8_profile_parser_sanity.py -v
+
+# Core CSV parser (15 tests)
+pytest tests/test_phase3_7_profile_log_parser.py -v
+
+# Role configuration (6 tests)
+pytest tests/test_phase3_8b_role_config.py -v
+
+# Role scripts (9 tests)
+pytest tests/test_phase3_8b_role_scripts.py -v
+```
+
+**Total:** 66 tests across 6 test files.
 
 ## Components
 
@@ -20,38 +114,12 @@ ESP-IDF firmware for two-node ESP-NOW metadata exchange and profiling (Phase 3.6
 - Mock transport: `swarmsense_transport.c` (ring buffer, host testing)
 - ESP-NOW transport: `swarmsense_transport_espnow.c` (broadcast, mutex queue)
 
-## Build & Flash
+### swarmsense_status_led
+- RGB status LED driver (WS2812 via led_strip/RMT)
+- API: init, set_role, set_state, on_send, on_recv, on_router_select, on_error, deinit
+- Kconfig: ENABLE, GPIO (default 38), BRIGHTNESS (default 64), USE_STRIP
 
-Requires ESP-IDF v6.0.1. Use `run_idf.py` wrapper in repo root to bypass MSYSTEM check in Git Bash.
-
-### Sender
-
-Edit `main/CMakeLists.txt`:
-```cmake
-target_compile_options(${COMPONENT_LIB} PRIVATE -DAUTOROE_ROLE_SENDER)
-```
-
-```bash
-cd firmware/esp32s3_swarmsense
-idf.py set-target esp32s3
-idf.py build
-idf.py -p <PORT> flash
-```
-
-### Receiver
-
-Edit `main/CMakeLists.txt`:
-```cmake
-target_compile_options(${COMPONENT_LIB} PRIVATE -DAUTOROE_ROLE_RECEIVER)
-```
-
-```bash
-idf.py set-target esp32s3
-idf.py build
-idf.py -p <PORT> flash
-```
-
-## Profiling CSV Output (Phase 3.7)
+## Profiling CSV Output
 
 ### Sender CSV Lines
 ```
@@ -62,7 +130,7 @@ CSV_SENDER_STATS,total_sent,send_ok,send_fail,bytes_sent,last_seq,uptime_ms
 ### Receiver CSV Lines
 ```
 CSV_RECV,seq,node_id,label,confidence_q,margin_q,tx_timestamp_ms,rx_timestamp_ms,delta_ms,inter_arrival_ms,payload_len,ok/fail,selected_node
-CSV_RECEIVER_STATS,total_recv,decode_ok,decode_fail,seq_gap_count,router_count,bytes_recv,last_seq,uptime_ms
+CSV_RECEIVER_STATS,total_recv,decode_ok,decode_fail,seq_gap_count,router_count,router_new_seq,bytes_recv,last_seq,uptime_ms
 ```
 
 Note: `delta_ms` = rx_timestamp_ms - tx_timestamp_ms is NOT true one-way latency (clocks unsynchronized). `inter_arrival_ms` is more reliable.
@@ -79,15 +147,28 @@ python scripts\parse_profile_log.py logs\receiver.log --sender-log logs\sender.l
 
 ## PowerShell Scripts
 
-- `scripts/list_ports.ps1` — enumerate COM ports
-- `scripts/flash_sender.ps1 -Port <PORT>` — flash sender
-- `scripts/flash_receiver.ps1 -Port <PORT>` — flash receiver
-- `scripts/monitor.ps1 -Port <PORT>` — serial monitor
-- `scripts/run_two_node_profile.ps1` — two-node profiling workflow
-- `scripts/parse_profile_log.py` — parse CSV logs to JSON summary
+| Script | Purpose |
+|--------|---------|
+| `scripts/list_ports.ps1` | Enumerate COM ports |
+| `scripts/flash_node.ps1` | Unified build+flash for Sender or Receiver |
+| `scripts/monitor_node.ps1` | Serial monitor wrapper |
+| `scripts/flash_sender.ps1` | Legacy sender flasher (deprecated) |
+| `scripts/flash_receiver.ps1` | Legacy receiver flasher (deprecated) |
+| `scripts/run_two_node_profile.ps1` | Two-node profiling workflow |
+| `scripts/parse_profile_log.py` | Parse CSV logs to JSON summary |
 
 ## Monitor
 
 ```bash
-idf.py -p <PORT> monitor
+# Direct ESP-IDF monitor
+idf.py -p COM8 monitor
+
+# Or using the wrapper script
+.\scripts\monitor_node.ps1 -Port COM8
 ```
+
+## Requirements
+
+- ESP-IDF v6.0.1
+- Use `run_build.py` or `flash_node.ps1` to bypass MSYSTEM check in Git Bash
+- Python 3.10+ for test suite (pytest, pyserial)

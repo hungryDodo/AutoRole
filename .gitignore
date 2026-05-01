@@ -100,14 +100,20 @@ Makefile
 
 # ESP-IDF
 build/
+build_sender/
+build_receiver/
 sdkconfig
 sdkconfig.old
+managed_components/
 deps/
 firmware/**/build/
 firmware/**/managed_components/
 firmware/**/*.bin
 firmware/**/*.elf
 firmware/**/*.map
+*.bin
+*.elf
+*.map
 
 # ARGoS (if ever restored)
 argos_sim/build/
@@ -119,3 +125,4 @@ argos_sim/build/
 *.tmp
 *.log
 *.bak
+logs/

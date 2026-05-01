@@ -56,26 +56,46 @@ def parse_csv_recv_fields(line: str):
 
 
 def parse_receiver_stats(line: str):
-    """Return a dict of CSV_RECEIVER_STATS fields, or None."""
+    """Return a dict of CSV_RECEIVER_STATS fields, or None.
+
+    Supports both old format (8 fields) and new format (9 fields with
+    router_total + router_new_seq).
+    """
     line = strip_prefix(line.strip())
     if not line.startswith("CSV_RECEIVER_STATS"):
         return None
     parts = line.split(",")
-    # CSV_RECEIVER_STATS,total_recv,decode_ok,decode_fail,seq_gap_count,
-    #                     router_count,bytes_recv,last_seq,uptime_ms
-    if len(parts) < 9:
-        return None
     try:
-        return {
-            "total_recv": int(parts[1]),
-            "decode_ok": int(parts[2]),
-            "decode_fail": int(parts[3]),
-            "seq_gap_count": int(parts[4]),
-            "router_count": int(parts[5]),
-            "bytes_recv": int(parts[6]),
-            "last_seq": int(parts[7]),
-            "uptime_ms": int(parts[8]),
-        }
+        if len(parts) >= 10:
+            # New format: CSV_RECEIVER_STATS,total_recv,decode_ok,decode_fail,
+            #   seq_gap_count,router_total,router_new_seq,bytes_recv,last_seq,uptime_ms
+            return {
+                "total_recv": int(parts[1]),
+                "decode_ok": int(parts[2]),
+                "decode_fail": int(parts[3]),
+                "seq_gap_count": int(parts[4]),
+                "router_total": int(parts[5]),
+                "router_new_seq": int(parts[6]),
+                "bytes_recv": int(parts[7]),
+                "last_seq": int(parts[8]),
+                "uptime_ms": int(parts[9]),
+            }
+        elif len(parts) >= 9:
+            # Old format: CSV_RECEIVER_STATS,total_recv,decode_ok,decode_fail,
+            #   seq_gap_count,router_count,bytes_recv,last_seq,uptime_ms
+            return {
+                "total_recv": int(parts[1]),
+                "decode_ok": int(parts[2]),
+                "decode_fail": int(parts[3]),
+                "seq_gap_count": int(parts[4]),
+                "router_total": int(parts[5]),
+                "router_new_seq": int(parts[5]),  # same as total for old format
+                "bytes_recv": int(parts[6]),
+                "last_seq": int(parts[7]),
+                "uptime_ms": int(parts[8]),
+            }
+        else:
+            return None
     except (ValueError, IndexError):
         return None
 
@@ -149,6 +169,10 @@ def analyse(recv_path: str, sender_path: str | None = None) -> dict:
     decode_ok = sum(1 for r in rows if r["decode_status"] == "ok")
     decode_fail = total_recv - decode_ok
 
+    # Track first/last seq_id from CSV_RECV rows
+    first_seq_seen = rows[0]["seq"] if rows else None
+    last_seq_seen = rows[-1]["seq"] if rows else None
+
     # seq gaps: count missing sequence numbers between consecutive rows
     seq_gaps = 0
     if len(rows) >= 2:
@@ -157,9 +181,27 @@ def analyse(recv_path: str, sender_path: str | None = None) -> dict:
             if diff > 1:
                 seq_gaps += diff - 1
 
-    packet_loss_estimate = (
-        seq_gaps / (seq_gaps + total_recv) if (seq_gaps + total_recv) > 0 else 0.0
-    )
+    # Improved packet loss: use expected range if we have first/last seq
+    if first_seq_seen is not None and last_seq_seen is not None:
+        # Handle 16-bit wrap: if last >= first, simple; otherwise wrap occurred
+        if last_seq_seen >= first_seq_seen:
+            expected_packets = last_seq_seen - first_seq_seen + 1
+        else:
+            # Wrap around 65535 -> 0
+            expected_packets = (65536 - first_seq_seen) + last_seq_seen + 1
+        if expected_packets > 0:
+            packet_loss_estimate = 1.0 - (total_recv / expected_packets)
+        else:
+            packet_loss_estimate = 0.0
+    else:
+        expected_packets = 0
+        packet_loss_estimate = (
+            seq_gaps / (seq_gaps + total_recv) if (seq_gaps + total_recv) > 0 else 0.0
+        )
+
+    # Clamp to [0, 1] — can go negative if we received more than expected
+    # (e.g. boards running before capture started)
+    packet_loss_estimate = max(0.0, min(1.0, packet_loss_estimate))
 
     inter_arrivals = [r["inter_arrival_ms"] for r in rows if r["inter_arrival_ms"] > 0]
     deltas = [r["delta_ms"] for r in rows]
@@ -175,13 +217,32 @@ def analyse(recv_path: str, sender_path: str | None = None) -> dict:
 
     # router_decisions: use receiver_stats if available, else count selected_node changes
     if receiver_stats is not None:
-        router_decisions = receiver_stats["router_count"]
+        router_decisions_total = receiver_stats["router_total"]
+        router_decisions_new_seq = receiver_stats["router_new_seq"]
     else:
-        router_decisions = 0
+        router_decisions_total = 0
+        router_decisions_new_seq = 0
         if len(rows) >= 2:
             for i in range(1, len(rows)):
                 if rows[i]["selected_node"] != rows[i - 1]["selected_node"]:
-                    router_decisions += 1
+                    router_decisions_total += 1
+                    router_decisions_new_seq += 1
+
+    # startup_grace_note: explain if total_recv != expected_packets
+    startup_grace_note = ""
+    if expected_packets > 0 and total_recv != expected_packets:
+        if total_recv > expected_packets:
+            startup_grace_note = (
+                f"total_recv ({total_recv}) > expected_packets ({expected_packets}); "
+                "boards likely started before log capture began"
+            )
+        else:
+            startup_grace_note = (
+                f"total_recv ({total_recv}) < expected_packets ({expected_packets}); "
+                "some packets were lost or not captured"
+            )
+    elif expected_packets > 0:
+        startup_grace_note = "total_recv matches expected_packets"
 
     result = {
         "total_recv": total_recv,
@@ -189,7 +250,13 @@ def analyse(recv_path: str, sender_path: str | None = None) -> dict:
         "decode_fail": decode_fail,
         "seq_gaps": seq_gaps,
         "packet_loss_estimate": round(packet_loss_estimate, 4),
-        "router_decisions": router_decisions,
+        "router_decisions": router_decisions_total,  # backward compat alias
+        "router_decisions_total": router_decisions_total,
+        "router_decisions_new_seq": router_decisions_new_seq,
+        "first_seq_seen": first_seq_seen,
+        "last_seq_seen": last_seq_seen,
+        "expected_packets": expected_packets,
+        "startup_grace_note": startup_grace_note,
         "inter_arrival_ms": _stats(inter_arrivals),
         "delta_ms": _stats(deltas),
         "duration_ms": round(duration_ms, 1),

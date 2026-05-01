@@ -1,7 +1,32 @@
 # progress.md
 
 Last updated: 2026-05-01
-Current phase: Phase 3.7 COMPLETED — Two-Node ESP-NOW Reliability + Latency Profiling
+Current phase: Phase 3.8b IN PROGRESS — Role Selection Ergonomics + Phase 3.8 Result Consolidation
+
+## Phase 3.8b: Role Selection Ergonomics + Phase 3.8 Result Consolidation (IN PROGRESS — 2026-05-01)
+
+### Session Focus
+Replace hardcoded role selection with a CMake cache variable approach and consolidate Phase 3.8 results.
+
+### Key Changes
+- **Parameterized role via CMake variable**: `main/CMakeLists.txt` now uses `target_compile_options(${COMPONENT_LIB} PRIVATE -DAUTOROE_ROLE_${AUTOROE_NODE_ROLE})` instead of hardcoded `-DAUTOROE_ROLE_SENDER`.
+- **Root CMakeLists.txt validates role**: `AUTOROE_NODE_ROLE` defaults to `RECEIVER`, validated to be `SENDER` or `RECEIVER`, stored in cache.
+- **Separate build directories**: `build_sender/` and `build_receiver/` added to `.gitignore`; users can use `idf.py -B build_sender` to keep configs separate.
+- **LED results consolidation**: `phase3_8_results.md` updated with LED visual verification info (boot=white, sender=blue, receiver=green, error=red).
+- **`flash_node.ps1` (planned)**: Unified PowerShell wrapper that accepts `-Role` and `-Port` parameters, removing the need for separate `flash_sender.ps1`/`flash_receiver.ps1`.
+- **`monitor_node.ps1` (planned)**: Role-aware serial monitor wrapper.
+
+## Phase 3.8: RGB Status Indicator + Profiling Sanity Cleanup (IN PROGRESS — 2026-05-01)
+
+### Session Focus
+Add RGB LED status indication for sender/receiver roles and fix profiling statistics.
+
+### Components
+- swarmsense_status_led component: CMakeLists.txt, Kconfig, header, implementation
+- LED integration in app_main.c
+- Profiling stats fixes (router_total vs router_new_seq, first_seq_seen)
+- Parser updates + backward compatibility
+- Tests: structure, config, parser sanity
 
 ## Completed In Phase 0
 

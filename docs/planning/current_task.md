@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-01
-Phase focus: Phase 3.7 COMPLETED — Two-Node ESP-NOW Reliability + Latency Profiling
+Phase focus: Phase 3.8b IN PROGRESS — Role Selection Ergonomics + Phase 3.8 Result Consolidation
 
 ## Status
 
@@ -36,6 +36,7 @@ Phase focus: Phase 3.7 COMPLETED — Two-Node ESP-NOW Reliability + Latency Prof
 - **Phase 2.18: COMPLETED** ✅ — MHEALTH parser implemented; cross-dataset router validation documented; calibrated_confidence_router_t0.5 confirmed as best deployable router; learned_linear_router remains non-viable; PAMAP2 conclusions preliminarily generalize to MHEALTH; MHEALTH stable sweep + ESP32-S3 hardware projection recommended as next steps
 - **Phase 2.18d: IN PROGRESS** — MHEALTH oracle gap diagnosis + router failure analysis; hygiene fixes applied; diagnosis pending from mhealth-oracle-gap-agent and router-failure-agent
 - **Phase 2.18e: IN PROGRESS** — MHEALTH class-balanced router validation; class_balanced limit mode implementation; [TBD agents pending]
+- **Phase 3.8b: IN PROGRESS** — Role Selection Ergonomics + Phase 3.8 Result Consolidation
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke
@@ -44,6 +45,7 @@ Phase focus: Phase 3.7 COMPLETED — Two-Node ESP-NOW Reliability + Latency Prof
 - **Phase 3.5: COMPLETED** ✅ — Mock transport + ESP-IDF task pipeline smoke; transport component, host replay smoke, ESP-IDF build all verified
 - **Phase 3.6: COMPLETED** ✅ — Real ESP32-S3 two-node ESP-NOW metadata smoke; sender/receiver firmware, ESP-NOW transport, 100% decode success, router verified
 - **Phase 3.7: COMPLETED** ✅ — Two-Node ESP-NOW Reliability + Latency Profiling; CSV metrics, log parser, 60s profile run; 64 packets, 100% decode, 1.54% loss, 1017ms inter-arrival mean
+- **Phase 3.8: COMPLETED** ✅ — RGB Status Indicator + Profiling Sanity Cleanup; swarmsense_status_led component (WS2812 via RMT, GPIO 48), LED integration in app_main.c, profiling stats fixed (router_total/router_new_seq, first_seq_seen), 51 tests pass, real board verified
 
 ## Phase 2.18: MHEALTH Parser + Cross-Dataset Router Validation (2026-04-28)
 

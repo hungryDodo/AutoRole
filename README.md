@@ -2,7 +2,7 @@
 
 **What this is**: Communication-budget-aware collective TinyML sensing on HAR/IMU time-series, using MCU swarms with ESP32-S3 nodes.
 
-**Current phase**: Phase 3.5 (ESP-IDF task pipeline smoke tested; Phase 3.6 real ESP-NOW hardware testing pending 2× ESP32-S3 boards).
+**Current phase**: Phase 3.8b (Role Selection Ergonomics + Phase 3.8 Result Consolidation).
 
 For full repository structure, see **[docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)**.
 
@@ -38,6 +38,7 @@ swarm_sense/         # Python research package
   export/            # TorchScript export + C array generation
 tests/               # Unit and smoke tests (47 test files)
 firmware/esp32s3_swarmsense/  # ESP-IDF ESP32-S3 firmware (Phase 3.4+)
+                              # Status LED: swarmsense_status_led component (Phase 3.8)
 docs/
   planning/          # Active planning authority (worklogs, findings)
   PROJECT_STRUCTURE.md  # Full repository layout guide

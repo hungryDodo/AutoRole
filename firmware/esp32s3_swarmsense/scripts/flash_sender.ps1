@@ -1,55 +1,21 @@
-# Build and flash sender firmware to specified COM port
-# Usage: .\scripts\flash_sender.ps1 -Port COM8
+# Thin wrapper: build and flash Sender firmware
+# Usage: .\scripts\flash_sender.ps1 -Port COM8 [-Monitor] [-Clean] [-BuildOnly] [-FlashOnly]
 # Prerequisite: Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 param(
     [Parameter(Mandatory=$true)]
-    [string]$Port
+    [string]$Port,
+
+    [switch]$Monitor,
+    [switch]$Clean,
+    [switch]$BuildOnly,
+    [switch]$FlashOnly,
+
+    [int]$SendIntervalMs = 1000,
+    [int]$NodeId = 0,
+    [int]$LedGpio = 38,
+    [bool]$LedEnable = $true
 )
 
-$ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ProjectDir = Split-Path -Parent $ScriptDir
-
-Write-Host "=== Building and Flashing SENDER to $Port ===" -ForegroundColor Cyan
-Write-Host "Project: $ProjectDir" -ForegroundColor Gray
-
-Push-Location $ProjectDir
-
-try {
-    # Set sdkconfig for sender role
-    # NOTE: This sdkconfig approach is a legacy fallback. The project now uses compile-time
-    # #defines set via CMakeLists.txt (e.g., add_compile_definitions(AUTOROLE_SENDER)).
-    # If sdkconfig does not contain these keys, the sed below is a no-op and that is fine.
-    # Prefer building with `idf.py build` directly — the CMakeLists.txt handles the role.
-    Write-Host "[1/3] Configuring sender role..." -ForegroundColor Yellow
-    $sdkconfigContent = Get-Content sdkconfig -ErrorAction SilentlyContinue
-    if ($sdkconfigContent) {
-        $sdkconfigContent = $sdkconfigContent -replace 'CONFIG_AUTOROE_ROLE_SENDER=n', 'CONFIG_AUTOROE_ROLE_SENDER=y'
-        $sdkconfigContent = $sdkconfigContent -replace 'CONFIG_AUTOROE_ROLE_RECEIVER=y', 'CONFIG_AUTOROE_ROLE_RECEIVER=n'
-        $sdkconfigContent | Set-Content sdkconfig
-    }
-
-    # Build
-    Write-Host "[2/3] Building..." -ForegroundColor Yellow
-    idf.py build
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "Build failed!" -ForegroundColor Red
-        exit 1
-    }
-
-    # Flash
-    Write-Host "[3/3] Flashing to $Port..." -ForegroundColor Yellow
-    idf.py -p $Port flash
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "Flash failed!" -ForegroundColor Red
-        exit 1
-    }
-
-    Write-Host ""
-    Write-Host "=== Sender flashed successfully to $Port ===" -ForegroundColor Green
-    Write-Host "To monitor: idf.py -p $Port monitor" -ForegroundColor Gray
-}
-finally {
-    Pop-Location
-}
+& (Join-Path $ScriptDir "flash_node.ps1") @PSBoundParameters -Role Sender

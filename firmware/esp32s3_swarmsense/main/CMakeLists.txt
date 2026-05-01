@@ -1,7 +1,7 @@
 idf_component_register(
     SRCS "app_main.c"
     INCLUDE_DIRS ""
-    REQUIRES swarmsense_router swarmsense_protocol swarmsense_model swarmsense_transport esp_timer
+    REQUIRES swarmsense_router swarmsense_protocol swarmsense_model swarmsense_transport swarmsense_status_led esp_timer
 )
 
-target_compile_options(${COMPONENT_LIB} PRIVATE -DAUTOROE_ROLE_RECEIVER)
+target_compile_options(${COMPONENT_LIB} PRIVATE -DAUTOROE_ROLE_${AUTOROE_NODE_ROLE})

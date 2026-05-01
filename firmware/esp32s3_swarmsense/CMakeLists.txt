@@ -1,3 +1,15 @@
 cmake_minimum_required(VERSION 3.5)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+
+# Accept role from command line: idf.py -B build_sender -DAUTOROE_NODE_ROLE=SENDER
+if(NOT AUTOROE_NODE_ROLE)
+    set(AUTOROE_NODE_ROLE "RECEIVER" CACHE STRING "Node role: SENDER or RECEIVER")
+endif()
+string(TOUPPER "${AUTOROE_NODE_ROLE}" AUTOROE_NODE_ROLE_UPPER)
+if(NOT AUTOROE_NODE_ROLE_UPPER STREQUAL "SENDER" AND NOT AUTOROE_NODE_ROLE_UPPER STREQUAL "RECEIVER")
+    message(FATAL_ERROR "AUTOROE_NODE_ROLE must be SENDER or RECEIVER, got: ${AUTOROE_NODE_ROLE}")
+endif()
+# Store in cache so it persists in the build dir
+set(AUTOROE_NODE_ROLE "${AUTOROE_NODE_ROLE_UPPER}" CACHE STRING "Node role: SENDER or RECEIVER" FORCE)
+
 project(swarmsense)

@@ -34,35 +34,18 @@ if (-not (Test-Path $OutDir)) {
     Write-Host "Created output directory: $OutDir" -ForegroundColor Green
 }
 
-# Detect whether idf.py is available (prefer it over miniterm)
-$UseIdfMonitor = $false
-try {
-    $null = Get-Command idf.py -ErrorAction Stop
-    $UseIdfMonitor = $true
-}
-catch {
-    $UseIdfMonitor = $false
-}
+# ── Script paths for printing instructions ──────────────────────────────────
 
-# Build the monitor commands based on available tooling
-if ($UseIdfMonitor) {
-    $MonitorCmdReceiver = "idf.py -p $ReceiverPort monitor"
-    $MonitorCmdSender   = "idf.py -p $SenderPort monitor"
-    $MonitorNote = "Using idf.py monitor (detected on PATH)."
-}
-else {
-    $MonitorCmdReceiver = "python -m serial.tools.miniterm $ReceiverPort 115200 --raw"
-    $MonitorCmdSender   = "python -m serial.tools.miniterm $SenderPort 115200 --raw"
-    $MonitorNote = "idf.py not found on PATH; falling back to miniterm."
-}
+$FlashNodeScript  = Join-Path $ScriptDir "flash_node.ps1"
+$MonitorNodeScript = Join-Path $ScriptDir "monitor_node.ps1"
 
 # Flash commands
-$FlashCmdReceiver = Join-Path $ScriptDir "flash_receiver.ps1 -Port $ReceiverPort"
-$FlashCmdSender   = Join-Path $ScriptDir "flash_sender.ps1 -Port $SenderPort"
+$FlashCmdReceiver = "$FlashNodeScript -Port $ReceiverPort -Role Receiver"
+$FlashCmdSender   = "$FlashNodeScript -Port $SenderPort -Role Sender"
 
-# Tee-pipe variants for log capture
-$TeeCmdReceiver = "$MonitorCmdReceiver | Tee-Object -FilePath `"$ReceiverLog`""
-$TeeCmdSender   = "$MonitorCmdSender | Tee-Object -FilePath `"$SenderLog`""
+# Monitor commands with Tee-Object log capture
+$TeeCmdReceiver = "$MonitorNodeScript -Port $ReceiverPort | Tee-Object -FilePath `"$ReceiverLog`""
+$TeeCmdSender   = "$MonitorNodeScript -Port $SenderPort | Tee-Object -FilePath `"$SenderLog`""
 
 # ── Print instructions ───────────────────────────────────────────────────────
 
@@ -73,7 +56,6 @@ Write-Host "================================================================" -F
 Write-Host ""
 Write-Host "Duration : $DurationSec seconds" -ForegroundColor White
 Write-Host "Logs dir : $OutDir" -ForegroundColor White
-Write-Host "Monitor  : $MonitorNote" -ForegroundColor Gray
 Write-Host ""
 
 Write-Host "─────────────────────────────────────────────────────────────────" -ForegroundColor DarkGray
@@ -104,6 +86,9 @@ Write-Host ""
 Write-Host "  # Terminal 2 (Sender):" -ForegroundColor Green
 Write-Host "  cd $ProjectDir" -ForegroundColor White
 Write-Host "  $TeeCmdSender" -ForegroundColor White
+Write-Host ""
+Write-Host "  (Each monitor_node.ps1 command captures serial output to a log file"
+Write-Host "   via Tee-Object. Press Ctrl+C to stop capture.)"
 Write-Host ""
 
 Write-Host "─────────────────────────────────────────────────────────────────" -ForegroundColor DarkGray

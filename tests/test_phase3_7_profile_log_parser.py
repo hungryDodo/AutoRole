@@ -106,8 +106,68 @@ def test_parser_json_output_file():
             capture_output=True, text=True, timeout=10
         )
         assert result.returncode == 0
-        with open(out_path) as f:
+        with open(out_path, encoding="utf-8") as f:
             data = json.load(f)
         assert "total_recv" in data
     finally:
         os.unlink(out_path)
+
+
+def test_parser_outputs_first_seq_seen():
+    """Parser should output first_seq_seen field."""
+    receiver_log = os.path.join(FIXTURE_DIR, "sample_receiver.log")
+    result = subprocess.run(
+        [sys.executable, PARSER, receiver_log],
+        capture_output=True, text=True, timeout=10
+    )
+    data = json.loads(result.stdout)
+    assert "first_seq_seen" in data
+    assert data["first_seq_seen"] is not None
+
+
+def test_parser_outputs_last_seq_seen():
+    """Parser should output last_seq_seen field."""
+    receiver_log = os.path.join(FIXTURE_DIR, "sample_receiver.log")
+    result = subprocess.run(
+        [sys.executable, PARSER, receiver_log],
+        capture_output=True, text=True, timeout=10
+    )
+    data = json.loads(result.stdout)
+    assert "last_seq_seen" in data
+    assert data["last_seq_seen"] is not None
+
+
+def test_parser_outputs_expected_packets():
+    """Parser should output expected_packets field."""
+    receiver_log = os.path.join(FIXTURE_DIR, "sample_receiver.log")
+    result = subprocess.run(
+        [sys.executable, PARSER, receiver_log],
+        capture_output=True, text=True, timeout=10
+    )
+    data = json.loads(result.stdout)
+    assert "expected_packets" in data
+    assert data["expected_packets"] > 0
+
+
+def test_parser_outputs_router_decisions_total():
+    """Parser should output router_decisions_total field."""
+    receiver_log = os.path.join(FIXTURE_DIR, "sample_receiver.log")
+    result = subprocess.run(
+        [sys.executable, PARSER, receiver_log],
+        capture_output=True, text=True, timeout=10
+    )
+    data = json.loads(result.stdout)
+    assert "router_decisions_total" in data
+    assert "router_decisions_new_seq" in data
+
+
+def test_parser_outputs_startup_grace_note():
+    """Parser should output startup_grace_note field."""
+    receiver_log = os.path.join(FIXTURE_DIR, "sample_receiver.log")
+    result = subprocess.run(
+        [sys.executable, PARSER, receiver_log],
+        capture_output=True, text=True, timeout=10
+    )
+    data = json.loads(result.stdout)
+    assert "startup_grace_note" in data
+    assert isinstance(data["startup_grace_note"], str)

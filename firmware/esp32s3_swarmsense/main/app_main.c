@@ -22,6 +22,7 @@
 #include "swarmsense_protocol.h"
 #include "swarmsense_model.h"
 #include "swarmsense_transport.h"
+#include "swarmsense_status_led.h"
 
 static const char* TAG = "swarmsense";
 
@@ -52,6 +53,8 @@ static uint32_t r_seq_gap_count = 0;
 static int64_t  r_last_rx_time_us = 0;    /* microseconds from esp_timer */
 static uint32_t r_decode_fail = 0;
 static uint32_t r_bytes_recv = 0;
+static uint16_t r_first_seq_seen = 0xFFFF; /* sentinel: no valid packet yet */
+static uint32_t r_router_count_new_seq = 0; /* router decisions only on new seq_id */
 
 static void print_mac(void)
 {
@@ -89,6 +92,7 @@ static void sender_task(void* arg)
         if (ret == TRANSPORT_OK) {
             s_send_ok++;
             s_bytes_sent += (uint32_t)encoded;
+            swarmsense_status_led_on_send();
             ESP_LOGI(TAG, "SEND seq=%lu label=%d conf=%d margin=%d len=%d",
                      (unsigned long)seq, msg.predicted_label,
                      msg.confidence_q, msg.margin_q, encoded);
@@ -168,6 +172,12 @@ static void receiver_task(void* arg)
         }
         decode_ok++;
         r_bytes_recv += (uint32_t)recv_len;
+        swarmsense_status_led_on_recv();
+
+        /* Track first valid seq_id seen */
+        if (r_first_seq_seen == 0xFFFF) {
+            r_first_seq_seen = msg.seq_id;
+        }
 
         /* Compute delta_ms = rx_timestamp_ms - tx_timestamp_ms (rough proxy) */
         int32_t delta_ms = (int32_t)(rx_timestamp_ms - msg.timestamp_ms);
@@ -180,6 +190,7 @@ static void receiver_task(void* arg)
 
         /* Compute seq gap */
         uint16_t seq = msg.seq_id;
+        bool is_new_seq = (r_last_seq == 0xFFFF || seq != r_last_seq);
         uint16_t gap = (uint16_t)((seq - r_last_seq - 1) & 0xFFFF);
         if (r_last_seq != 0xFFFF && gap > 0 && gap < 1000) {
             r_seq_gap_count += (uint32_t)gap;
@@ -213,6 +224,10 @@ static void receiver_task(void* arg)
 
         int selected = swarmsense_select_specialist(msgs, 3, &router_cfg);
         router_count++;
+        if (is_new_seq) {
+            r_router_count_new_seq++;
+        }
+        swarmsense_status_led_on_router_select();
 
         ESP_LOGI(TAG, "ROUTER selected_node=%d (remote=%d local=%d placeholder=%d)",
                  selected, msgs[0].node_id, msgs[1].node_id, msgs[2].node_id);
@@ -227,20 +242,22 @@ static void receiver_task(void* arg)
 
         transport_stats_t stats;
         swarmsense_transport_get_stats(transport, &stats);
-        ESP_LOGI(TAG, "STATS recv=%lu decode_ok=%lu router=%lu sent=%lu dropped=%lu",
+        ESP_LOGI(TAG, "STATS recv=%lu decode_ok=%lu router=%lu router_new_seq=%lu sent=%lu dropped=%lu",
                  (unsigned long)stats.recv_count, (unsigned long)decode_ok,
-                 (unsigned long)router_count, (unsigned long)stats.sent_count,
+                 (unsigned long)router_count, (unsigned long)r_router_count_new_seq,
+                 (unsigned long)stats.sent_count,
                  (unsigned long)stats.dropped_count);
 
         /* Periodic summary every CSV_STATS_INTERVAL packets */
         if ((recv_count % CSV_STATS_INTERVAL) == 0) {
             uint32_t uptime_ms = (uint32_t)(esp_timer_get_time() / 1000);
-            printf("CSV_RECEIVER_STATS,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu\n",
+            printf("CSV_RECEIVER_STATS,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu\n",
                    (unsigned long)recv_count,
                    (unsigned long)decode_ok,
                    (unsigned long)r_decode_fail,
                    (unsigned long)r_seq_gap_count,
                    (unsigned long)router_count,
+                   (unsigned long)r_router_count_new_seq,
                    (unsigned long)r_bytes_recv,
                    (unsigned long)seq,
                    (unsigned long)uptime_ms);
@@ -264,6 +281,15 @@ void app_main(void)
 
     print_mac();
 
+    /* ── Status LED init ── */
+    swarmsense_status_led_init();
+#if IS_SENDER
+    swarmsense_status_led_set_role(ROLE_SENDER);
+#else
+    swarmsense_status_led_set_role(ROLE_RECEIVER);
+#endif
+    swarmsense_status_led_set_state(STATE_BOOT);
+
     swarmsense_model_init();
     ESP_LOGI(TAG, "Model stub initialized");
 
@@ -276,9 +302,31 @@ void app_main(void)
     int ret = swarmsense_transport_init(&tcfg, &transport);
     if (ret != TRANSPORT_OK) {
         ESP_LOGE(TAG, "Transport init failed: %d", ret);
+        swarmsense_status_led_on_error();
         return;
     }
     ESP_LOGI(TAG, "Transport initialized (ESP-NOW broadcast)");
+
+    /* ── LED colour demo: cycle through all states for visual inspection ── */
+    ESP_LOGI(TAG, "LED demo: cycling colours...");
+    status_state_t demo_states[] = {
+        STATE_BOOT, STATE_ERROR, STATE_SENDING, STATE_WARN,
+        STATE_RECV, STATE_PURPLE, STATE_ROUTING, STATE_PASS, STATE_IDLE
+    };
+    const char* demo_names[] = {
+        "BOOT/white", "ERROR/red", "SEND/blue", "WARN/yellow",
+        "RECV/green", "PURPLE", "ROUTE/cyan", "PASS/green", "IDLE/off"
+    };
+    for (int i = 0; i < sizeof(demo_states) / sizeof(demo_states[0]); i++) {
+        ESP_LOGI(TAG, "  LED demo [%d/%d] = %s",
+                 i + 1, (int)(sizeof(demo_states) / sizeof(demo_states[0])),
+                 demo_names[i]);
+        swarmsense_status_led_set_state(demo_states[i]);
+        vTaskDelay(pdMS_TO_TICKS(400));
+    }
+    ESP_LOGI(TAG, "LED demo complete — entering IDLE");
+
+    swarmsense_status_led_set_state(STATE_IDLE);
 
 #if IS_SENDER
     xTaskCreate(sender_task, "sender", 4096, transport, 5, NULL);

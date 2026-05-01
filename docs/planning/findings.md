@@ -2,6 +2,25 @@
 
 Last updated: 2026-05-01
 
+## Phase 3.8b Role Selection Ergonomics Findings (2026-05-01)
+
+1. **Role selection was hardcoded** — main/CMakeLists.txt previously had `-DAUTOROE_ROLE_SENDER` hardcoded, requiring manual edits to switch roles. CMake cache variable approach (`${AUTOROE_NODE_ROLE}`) is cleaner: users pass `-DAUTOROE_NODE_ROLE=SENDER` or `RECEIVER` at build time, no file edits needed.
+
+2. **Separate build dirs prevent config pollution** — Using `idf.py -B build_sender` and `idf.py -B build_receiver` keeps sdkconfig and build artifacts separate. This prevents the common pitfall where a SENDER sdkconfig leaks into a RECEIVER build (or vice versa). Added `build_sender/` and `build_receiver/` to `.gitignore`.
+
+3. **PowerShell wrapper needed for MSYS/MINGW env var blocking** — Git Bash forces `MSYSTEM=MINGW64`, which triggers idf.py's shell check and blocks building. A wrapper script (`flash_node.ps1`) that clears MSYS/MINGW env vars before calling idf.py is the most reliable workaround on Windows.
+
+4. **LED GPIO varies by board** — ESP32-S3 DevKitC has WS2812 RGB LED on GPIO 48. Some user boards (e.g., user's board) have the LED on GPIO 38. The Kconfig default is 48, but GPIO should be configurable per-board.
+
+5. **Root CMakeLists.txt role validation essential** — With the new variable-based approach, the root CMakeLists.txt validates `AUTOROE_NODE_ROLE` is `SENDER` or `RECEIVER` at configure time and emits `FATAL_ERROR` for invalid values. This gives early feedback instead of cryptic build errors.
+
+## Phase 3.8 LED Findings (2026-05-01)
+
+1. ESP32-S3 DevKitC has onboard WS2812 RGB LED on GPIO 48 (default).
+2. led_strip component with RMT backend is the standard ESP-IDF v6.x approach for WS2812.
+3. LED brightness control via software scaling (color * brightness / 255).
+4. FreeRTOS event queue pattern required for LED updates from ESP-NOW callbacks (callbacks run in WiFi task context).
+
 ## Confirmed Directional Findings
 
 1. ARGoS is not the primary track; keep as legacy/optional reference.
