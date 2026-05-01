@@ -18,6 +18,18 @@ Last updated: 2026-05-01
 
 7. **Pure RGB palette matches WS2812 native gamut** — WS2812 LEDs naturally produce the most saturated colours at pure RGB primaries (255,0,0 / 0,255,0 / 0,0,255). Mixed colours require PWM dithering and are less uniform across individual LEDs due to manufacturing variance. Pure RGB reduces unit-to-unit colour variation.
 
+## Server Re-Entry Findings (2026-05-01)
+
+1. **Binaries tracked, sources missing** — AutoRole had compiled binaries (multinode_smoke, test_margin_router, transport_replay_smoke) in git but no .c source files. This happened because the C sources were added to git on a different machine/branch but never reached AutoRole. Fixed by restoring from SwarmSense_clean reference.
+
+2. **Makefile .gitignore rule too broad** — `Makefile` in .gitignore blocked all Makefiles including those in export/router subdirectories (host_smoke/, host_multinode/). Changed to `*.make` + negation pattern `!swarm_sense/export/router/host_*/Makefile`.
+
+3. **Phase 3.9b board results independent of server repo state** — Board profiling results (multi-rate/payload scripts, LED semantics, router timing) were generated on Windows hardware and pushed to AutoRole separately. Server reconciliation is about C source parity, not about re-running board experiments.
+
+4. **TensorFlow NOT available on server** — Phase 4.0 model generation requires TensorFlow to create TFLite models. Available: PyTorch 2.11.0, ESP-IDF project, existing model export scripts. Docker approach needed to install TensorFlow without polluting existing environment.
+
+5. **SwarmSense_clean is lagging AutoRole** — AutoRole is ahead of SwarmSense_clean by multiple commits (Phase 3.9b results, server reconciliation). SwarmSense_clean cannot be modified and is a read-only reference. Don't copy from SwarmSense_clean into AutoRole.
+
 ## Phase 3.8c LED Palette Findings (2026-05-01)
 
 1. **Original blue/green/cyan palette is hard to distinguish** — The three colours (470--520 nm range) are visually similar on a small WS2812 LED. During two-node profiling, operators could not tell SEND (blue), RECV (green), and ROUTE (cyan) apart without close inspection.

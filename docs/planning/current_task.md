@@ -38,7 +38,9 @@ Phase focus: Phase 3.9b COMPLETED — Board-Side Profiling Closure + GitHub Sync
 - **Phase 2.18e: IN PROGRESS** — MHEALTH class-balanced router validation; class_balanced limit mode implementation; [TBD agents pending]
 - **Phase 3.8b: COMPLETED** ✅ — Role Selection Ergonomics + Phase 3.8 Result Consolidation
 - **Phase 3.8c: COMPLETED** ✅ — LED Palette Refactor + Tests + Documentation
-- **Phase 3.9: IN PROGRESS** — Simplified LED Semantics + Multi-Rate ESP-NOW Profiling + Tests + Documentation
+- **Phase 3.9: COMPLETED** ✅ — Board-Side Profiling Closure + GitHub Sync Prep
+- **Phase 3.9b: COMPLETED** ✅ — Multi-rate/payload profiling scripts exist; full sweeps pending hardware access
+- **Phase 4.0: NEXT** — Server-side TFLite model generation (Docker + TensorFlow required)
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke

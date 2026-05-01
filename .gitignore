@@ -95,8 +95,17 @@ CMakeLists.txt.user
 CMakeCache.txt
 CMakeFiles/
 cmake_install.cmake
-Makefile
 *.make
+
+# ESP-IDF CMake (scoped to firmware/)
+CMakeLists.txt.user
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+
+# Host-side smoke test Makefiles (these are source, not build output)
+!swarm_sense/export/router/host_*/Makefile
+!swarm_sense/export/router/host_*/*.make
 
 # ESP-IDF
 build/

@@ -1,7 +1,7 @@
 # progress.md
 
 Last updated: 2026-05-01
-Current phase: Phase 3.8c IN PROGRESS — LED Palette Refactor
+Current phase: Phase 4.0 IN PROGRESS — Server-side TFLite model generation (Docker + TensorFlow)
 
 ## Phase 3.8b: Role Selection Ergonomics + Phase 3.8 Result Consolidation (COMPLETED — 2026-05-01)
 
