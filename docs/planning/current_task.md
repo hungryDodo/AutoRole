@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-01
-Phase focus: Phase 3.6 COMPLETED — Real ESP32-S3 Two-Node ESP-NOW Metadata Smoke
+Phase focus: Phase 3.7 COMPLETED — Two-Node ESP-NOW Reliability + Latency Profiling
 
 ## Status
 
@@ -43,6 +43,7 @@ Phase focus: Phase 3.6 COMPLETED — Real ESP32-S3 Two-Node ESP-NOW Metadata Smo
 - **Phase 3.4: COMPLETED** ✅ — ESP-IDF build + QEMU smoke verification (Phase 3.4b clean build confirmed)
 - **Phase 3.5: COMPLETED** ✅ — Mock transport + ESP-IDF task pipeline smoke; transport component, host replay smoke, ESP-IDF build all verified
 - **Phase 3.6: COMPLETED** ✅ — Real ESP32-S3 two-node ESP-NOW metadata smoke; sender/receiver firmware, ESP-NOW transport, 100% decode success, router verified
+- **Phase 3.7: COMPLETED** ✅ — Two-Node ESP-NOW Reliability + Latency Profiling; CSV metrics, log parser, 60s profile run; 64 packets, 100% decode, 1.54% loss, 1017ms inter-arrival mean
 
 ## Phase 2.18: MHEALTH Parser + Cross-Dataset Router Validation (2026-04-28)
 

@@ -18,6 +18,10 @@ Push-Location $ProjectDir
 
 try {
     # Set sdkconfig for receiver role
+    # NOTE: This sdkconfig approach is a legacy fallback. The project now uses compile-time
+    # #defines set via CMakeLists.txt (e.g., add_compile_definitions(AUTOROLE_RECEIVER)).
+    # If sdkconfig does not contain these keys, the sed below is a no-op and that is fine.
+    # Prefer building with `idf.py build` directly — the CMakeLists.txt handles the role.
     Write-Host "[1/3] Configuring receiver role..." -ForegroundColor Yellow
     $sdkconfigContent = Get-Content sdkconfig -ErrorAction SilentlyContinue
     if ($sdkconfigContent) {

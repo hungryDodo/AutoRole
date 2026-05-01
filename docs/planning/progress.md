@@ -1,7 +1,7 @@
 # progress.md
 
 Last updated: 2026-05-01
-Current phase: Phase 3.6 COMPLETED — Real ESP32-S3 Two-Node ESP-NOW Metadata Smoke
+Current phase: Phase 3.7 COMPLETED — Two-Node ESP-NOW Reliability + Latency Profiling
 
 ## Completed In Phase 0
 
@@ -879,6 +879,41 @@ Replace mock transport with real ESP-NOW transport, verify two-node wireless met
 2. ESP-IDF v6.0 callback signature → esp_now_send_info_t*
 3. cmake PATH → version 4.0.3 not 3.30.5
 4. .gitignore *.c rule blocking source files → removed
+
+## Phase 3.7: Two-Node ESP-NOW Reliability + Latency Profiling (COMPLETED — 2026-05-01)
+
+### Session Focus
+Extend Phase 3.6 smoke into quantifiable profiling with CSV metrics, log parser, and 60s real hardware profile.
+
+### Components Added
+- CSV profiling output in app_main.c (CSV_SEND, CSV_RECV, CSV_SENDER_STATS, CSV_RECEIVER_STATS)
+- esp_timer_get_time() for accurate local timing
+- Inter-arrival time tracking on receiver
+- Seq gap detection with wrap-safe logic (gap < 1000)
+- parse_profile_log.py — stdlib-only log parser, outputs JSON summary
+- run_two_node_profile.ps1 — guided two-node profiling workflow
+- Test fixtures: sample_receiver.log, sample_sender.log
+
+### Profile Run Results
+| Metric | Value |
+|--------|-------|
+| Duration | 64.1s |
+| Packets received | 64 |
+| Decode success | 100% |
+| Seq gaps | 1 |
+| Packet loss estimate | 1.54% |
+| Inter-arrival mean | 1016.9ms |
+| Inter-arrival std | 123.1ms |
+| Packets/second | 1.0 |
+
+### Tests
+- test_phase3_7_profile_log_parser.py: 10/10 passed
+- test_phase3_7_espnow_metrics_structure.py: 11/11 passed
+
+### Issues Resolved
+1. esp_timer.h not found → add esp_timer to REQUIRES in main/CMakeLists.txt
+2. Windows GBK encoding in tests → add encoding="utf-8" to open() calls
+3. COM8 in script usage comments → test changed to check for parameter presence
 
 ## Phase 3.0: Router Export Readiness — margin_router_v2_t0.3 → ESP32-S3 (IN PROGRESS — 2026-04-28)
 

@@ -16,6 +16,7 @@
 #include "esp_log.h"
 #include "esp_system.h"
 #include "esp_mac.h"
+#include "esp_timer.h"
 
 #include "swarmsense_router.h"
 #include "swarmsense_protocol.h"
@@ -38,6 +39,19 @@ static const char* TAG = "swarmsense";
 
 #define SEND_INTERVAL_MS 1000
 #define NODE_ID 0
+#define CSV_STATS_INTERVAL 10
+
+/* ── Sender profiling counters ── */
+static uint32_t s_send_ok = 0;
+static uint32_t s_send_fail = 0;
+static uint32_t s_bytes_sent = 0;
+
+/* ── Receiver profiling counters ── */
+static uint16_t r_last_seq = 0xFFFF;      /* sentinel: first packet never matches */
+static uint32_t r_seq_gap_count = 0;
+static int64_t  r_last_rx_time_us = 0;    /* microseconds from esp_timer */
+static uint32_t r_decode_fail = 0;
+static uint32_t r_bytes_recv = 0;
 
 static void print_mac(void)
 {
@@ -51,6 +65,7 @@ static void sender_task(void* arg)
 {
     swarmsense_transport_t* transport = (swarmsense_transport_t*)arg;
     uint32_t seq = 0;
+    uint32_t total_sent = 0;
 
     ESP_LOGI(TAG, "Sender started, interval=%dms", SEND_INTERVAL_MS);
 
@@ -72,11 +87,38 @@ static void sender_task(void* arg)
 
         int ret = swarmsense_transport_send(transport, buf, (size_t)encoded);
         if (ret == TRANSPORT_OK) {
+            s_send_ok++;
+            s_bytes_sent += (uint32_t)encoded;
             ESP_LOGI(TAG, "SEND seq=%lu label=%d conf=%d margin=%d len=%d",
                      (unsigned long)seq, msg.predicted_label,
                      msg.confidence_q, msg.margin_q, encoded);
+            /* CSV per-packet line */
+            printf("CSV_SEND,%lu,%d,%d,%d,%d,%lu,%d,ok\n",
+                   (unsigned long)seq, msg.node_id, msg.predicted_label,
+                   msg.confidence_q, msg.margin_q,
+                   (unsigned long)msg.timestamp_ms, encoded);
         } else {
+            s_send_fail++;
             ESP_LOGW(TAG, "SEND FAIL seq=%lu ret=%d", (unsigned long)seq, ret);
+            /* CSV per-packet line (fail) */
+            printf("CSV_SEND,%lu,%d,%d,%d,%d,%lu,%d,fail\n",
+                   (unsigned long)seq, msg.node_id, msg.predicted_label,
+                   msg.confidence_q, msg.margin_q,
+                   (unsigned long)msg.timestamp_ms, encoded);
+        }
+
+        total_sent++;
+
+        /* Periodic summary every CSV_STATS_INTERVAL packets */
+        if ((total_sent % CSV_STATS_INTERVAL) == 0) {
+            uint32_t uptime_ms = (uint32_t)(esp_timer_get_time() / 1000);
+            printf("CSV_SENDER_STATS,%lu,%lu,%lu,%lu,%lu,%lu\n",
+                   (unsigned long)total_sent,
+                   (unsigned long)s_send_ok,
+                   (unsigned long)s_send_fail,
+                   (unsigned long)s_bytes_sent,
+                   (unsigned long)seq,
+                   (unsigned long)uptime_ms);
         }
 
         seq++;
@@ -106,19 +148,49 @@ static void receiver_task(void* arg)
             continue;
         }
 
+        /* Capture rx timestamp as early as possible */
+        int64_t rx_time_us = esp_timer_get_time();
+        uint32_t rx_timestamp_ms = (uint32_t)(rx_time_us / 1000);
+
         recv_count++;
 
         router_msg_t msg;
         if (swarmsense_decode_msg(&msg, buf, recv_len) != 0) {
+            r_decode_fail++;
             ESP_LOGW(TAG, "RECV #%lu decode FAIL len=%lu",
                      (unsigned long)recv_count, (unsigned long)recv_len);
+            /* CSV per-packet line (decode fail) */
+            printf("CSV_RECV,%d,%d,%d,%d,%d,%lu,%lu,0,0,%lu,fail,-1\n",
+                   -1, 0, 0, 0, 0,
+                   (unsigned long)0, (unsigned long)rx_timestamp_ms,
+                   (unsigned long)recv_len);
             continue;
         }
         decode_ok++;
+        r_bytes_recv += (uint32_t)recv_len;
+
+        /* Compute delta_ms = rx_timestamp_ms - tx_timestamp_ms (rough proxy) */
+        int32_t delta_ms = (int32_t)(rx_timestamp_ms - msg.timestamp_ms);
+
+        /* Compute inter-arrival_ms */
+        int64_t inter_arrival_us = (r_last_rx_time_us == 0)
+                                   ? 0
+                                   : (rx_time_us - r_last_rx_time_us);
+        uint32_t inter_arrival_ms = (uint32_t)(inter_arrival_us / 1000);
+
+        /* Compute seq gap */
+        uint16_t seq = msg.seq_id;
+        uint16_t gap = (uint16_t)((seq - r_last_seq - 1) & 0xFFFF);
+        if (r_last_seq != 0xFFFF && gap > 0 && gap < 1000) {
+            r_seq_gap_count += (uint32_t)gap;
+        }
+        r_last_seq = seq;
 
         ESP_LOGI(TAG, "RECV #%lu node=%d label=%d conf=%d margin=%d seq=%d len=%lu",
                  (unsigned long)recv_count, msg.node_id, msg.predicted_label,
                  msg.confidence_q, msg.margin_q, msg.seq_id, (unsigned long)recv_len);
+
+        r_last_rx_time_us = rx_time_us;
 
         /* Build 3-node message array: remote + local synthetic + placeholder */
         router_msg_t msgs[3];
@@ -145,12 +217,34 @@ static void receiver_task(void* arg)
         ESP_LOGI(TAG, "ROUTER selected_node=%d (remote=%d local=%d placeholder=%d)",
                  selected, msgs[0].node_id, msgs[1].node_id, msgs[2].node_id);
 
+        /* CSV per-packet line (successful decode) — after router so selected_node is known */
+        printf("CSV_RECV,%d,%d,%d,%d,%d,%lu,%lu,%ld,%lu,%lu,ok,%d\n",
+               msg.seq_id, msg.node_id, msg.predicted_label,
+               msg.confidence_q, msg.margin_q,
+               (unsigned long)msg.timestamp_ms, (unsigned long)rx_timestamp_ms,
+               (long)delta_ms, (unsigned long)inter_arrival_ms,
+               (unsigned long)recv_len, selected);
+
         transport_stats_t stats;
         swarmsense_transport_get_stats(transport, &stats);
         ESP_LOGI(TAG, "STATS recv=%lu decode_ok=%lu router=%lu sent=%lu dropped=%lu",
                  (unsigned long)stats.recv_count, (unsigned long)decode_ok,
                  (unsigned long)router_count, (unsigned long)stats.sent_count,
                  (unsigned long)stats.dropped_count);
+
+        /* Periodic summary every CSV_STATS_INTERVAL packets */
+        if ((recv_count % CSV_STATS_INTERVAL) == 0) {
+            uint32_t uptime_ms = (uint32_t)(esp_timer_get_time() / 1000);
+            printf("CSV_RECEIVER_STATS,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu\n",
+                   (unsigned long)recv_count,
+                   (unsigned long)decode_ok,
+                   (unsigned long)r_decode_fail,
+                   (unsigned long)r_seq_gap_count,
+                   (unsigned long)router_count,
+                   (unsigned long)r_bytes_recv,
+                   (unsigned long)seq,
+                   (unsigned long)uptime_ms);
+        }
 
         if (!pass_printed && router_count >= 1) {
             ESP_LOGI(TAG, "*** PASS — ESP-NOW metadata smoke test succeeded ***");

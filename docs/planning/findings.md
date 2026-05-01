@@ -546,3 +546,21 @@ Proceed to learned router (MLP-based selector), per-class specialization scaling
 
 10. **Kconfig approach failed for role selection**: Kconfig.projbuild not being picked up by ESP-IDF build system. Compile-time #define via CMakeLists.txt target_compile_options is the working alternative.
 
+## Phase 3.7 Profiling Findings (2026-05-01)
+
+1. **ESP-NOW packet loss is very low at 1s interval**: 1 seq gap in 64 packets (1.54%) at ~1m indoor distance. Reliable for metadata exchange.
+
+2. **Inter-arrival time is stable**: mean=1017ms, std=123ms, min=915ms, max=1965ms. The 123ms jitter is acceptable for non-real-time metadata exchange.
+
+3. **delta_ms is NOT comparable across boards**: Sender uses xTaskGetTickCount (FreeRTOS tick-based, resets on task creation), receiver uses esp_timer_get_time (monotonic microsecond timer). The large negative delta (~-571s) reflects different time bases, not actual latency. For true one-way latency, both boards need synchronized clocks (e.g., NTP or PTP).
+
+4. **Inter-arrival time is the reliable metric**: Since it's measured on a single board with a single clock, inter-arrival jitter accurately reflects ESP-NOW delivery stability.
+
+5. **esp_timer.h must be in REQUIRES**: The main component's CMakeLists.txt must list `esp_timer` in REQUIRES, otherwise the header is not found during compilation.
+
+6. **Windows GBK encoding breaks file reading tests**: On Chinese Windows, `open(file, "r")` defaults to GBK encoding. C source files with UTF-8 comments (e.g., arrows →) cause UnicodeDecodeError. Fix: always use `encoding="utf-8"`.
+
+7. **Receiver processes more router decisions than received packets**: 90 router decisions vs 64 CSV_RECV lines parsed. This is because the receiver was running before capture started (uptime 90.5s vs capture 64.1s). The CSV_RECV lines only represent the captured window.
+
+8. **CSV printf approach works well**: Using `printf()` instead of `ESP_LOGI()` for CSV lines makes parsing much easier — no log level prefix to strip. The parser handles both formats (raw CSV and ESP-IDF prefixed).
+
