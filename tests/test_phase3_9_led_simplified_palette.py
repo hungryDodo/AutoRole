@@ -93,18 +93,20 @@ def test_no_amber_in_core_events():
 
 
 def test_no_magenta_in_core_events():
-    """on_router_select() does NOT use magenta (LED_R_MAGENTA or 255,0,255)."""
+    """Phase 3.9b: ROUTE uses magenta (allowed). Verify on_send/on_recv do NOT use magenta."""
     source = _read_source()
-    body = _get_function_body(source, "swarmsense_status_led_on_router_select")
-    assert body is not None, "on_router_select function not found"
-    assert "LED_R_MAGENTA" not in body, "on_router_select should not reference LED_R_MAGENTA"
-    assert "255, 0, 255" not in body, "on_router_select should not use magenta RGB"
+    body_s = _get_function_body(source, "swarmsense_status_led_on_send")
+    assert body_s is not None, "on_send function not found"
+    assert "LED_R_MAGENTA" not in body_s, "on_send should not reference LED_R_MAGENTA"
+
+    body_r = _get_function_body(source, "swarmsense_status_led_on_recv")
+    assert body_r is not None, "on_recv function not found"
+    assert "LED_R_MAGENTA" not in body_r, "on_recv should not reference LED_R_MAGENTA"
 
 
 def test_no_cyan_in_core_events():
     """No cyan color (0,255,255) used anywhere in the LED source."""
     source = _read_source()
-    # Cyan could appear as a named constant or raw RGB
     assert "LED_R_CYAN" not in source, "no cyan constant should be defined"
     assert "0, 255, 255" not in source, "no cyan RGB should be present"
 
@@ -117,12 +119,12 @@ def test_recv_is_green():
     assert "GREEN" in body, "on_recv should use a green color constant"
 
 
-def test_route_is_white():
-    """on_router_select() uses white."""
+def test_route_is_magenta():
+    """Phase 3.9b: on_router_select() uses magenta (LED_R_MAGENTA)."""
     source = _read_source()
     body = _get_function_body(source, "swarmsense_status_led_on_router_select")
     assert body is not None, "on_router_select function not found"
-    assert "WHITE" in body, "on_router_select should use a white color constant"
+    assert "MAGENTA" in body, "on_router_select should use a magenta color constant"
 
 
 def test_single_pulse_50ms_for_high_freq():

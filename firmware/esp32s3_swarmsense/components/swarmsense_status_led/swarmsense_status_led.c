@@ -59,6 +59,10 @@ static const char *TAG = "status_led";
 #define LED_G_OFF       0
 #define LED_B_OFF       0
 
+#define LED_R_MAGENTA  255
+#define LED_G_MAGENTA  0
+#define LED_B_MAGENTA  200
+
 /* ── state ── */
 static led_strip_handle_t s_strip = NULL;
 static bool               s_available = false;
@@ -114,7 +118,7 @@ static void apply_state(status_state_t state)
         set_color(LED_R_GREEN, LED_G_GREEN, LED_B_GREEN);
         break;
     case STATE_ROUTING:
-        set_color(LED_R_WHITE, LED_G_WHITE, LED_B_WHITE);
+        set_color(LED_R_MAGENTA, LED_G_MAGENTA, LED_B_MAGENTA);
         break;
     case STATE_ERROR:
         set_color(LED_R_RED, LED_G_RED, LED_B_RED);
@@ -206,7 +210,7 @@ void swarmsense_status_led_on_recv(void)
 void swarmsense_status_led_on_router_select(void)
 {
     if (!s_available) return;
-    pulse_pattern(LED_R_WHITE, LED_G_WHITE, LED_B_WHITE, 1, 50, 0);
+    pulse_pattern(LED_R_MAGENTA, LED_G_MAGENTA, LED_B_MAGENTA, 1, 50, 0);
 }
 
 void swarmsense_status_led_on_error(void)

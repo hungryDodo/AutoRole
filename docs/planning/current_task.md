@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-01
-Phase focus: Phase 3.9 IN PROGRESS — Simplified LED Semantics + Multi-Rate ESP-NOW Profiling + Documentation
+Phase focus: Phase 3.9b COMPLETED — Board-Side Profiling Closure + GitHub Sync Preparation
 
 ## Status
 

@@ -148,7 +148,7 @@ def test_route_color_not_cyan():
 
 
 def test_route_color_is_magenta():
-    """ROUTE uses magenta constants (LED_R_WHITE, LED_G_MAGENTA, LED_B_MAGENTA)."""
+    """ROUTE uses magenta constants (LED_R_MAGENTA, LED_G_MAGENTA, LED_B_MAGENTA)."""
     content = _read_c_source()
     found = False
 
@@ -156,13 +156,13 @@ def test_route_color_is_magenta():
     body = _extract_function_body(
         content, "swarmsense_status_led_on_router_select"
     )
-    if body and "LED_R_WHITE" in body:
+    if body and "LED_R_MAGENTA" in body:
         found = True
 
     # Check STATE_ROUTING case
     case_body = _extract_case_body(content, "STATE_ROUTING")
     if case_body:
-        if "LED_R_WHITE" in case_body:
+        if "LED_R_MAGENTA" in case_body:
             found = True
 
     # Broad fallback check
@@ -170,11 +170,11 @@ def test_route_color_is_magenta():
         idx = content.find("case STATE_ROUTING:")
         if idx >= 0:
             nearby = content[idx:idx + 300]
-            if "LED_R_WHITE" in nearby:
+            if "LED_R_MAGENTA" in nearby:
                 found = True
 
     assert found, (
-        "ROUTE should reference LED_R_WHITE in on_router_select or STATE_ROUTING"
+        "ROUTE should reference LED_R_MAGENTA in on_router_select or STATE_ROUTING"
     )
 
 
@@ -183,10 +183,10 @@ def test_route_color_is_magenta():
 # ---------------------------------------------------------------------------
 
 def test_color_constants_defined():
-    """Color constants (LED_R_BLUE, LED_R_GREEN, LED_R_WHITE) are #defined."""
+    """Color constants (LED_R_BLUE, LED_R_GREEN, LED_R_MAGENTA) are #defined."""
     content = _read_c_source()
 
-    expected = ["LED_R_BLUE", "LED_R_GREEN", "LED_R_WHITE"]
+    expected = ["LED_R_BLUE", "LED_R_GREEN", "LED_R_MAGENTA"]
     found = [c for c in expected if re.search(r'#define\s+' + c, content)]
 
     assert found, (
@@ -296,8 +296,8 @@ def test_router_is_magenta_double():
     assert body is not None, "on_router_select function should exist"
 
     # Must use magenta constant
-    assert "LED_R_WHITE" in body, (
-        "on_router_select must use LED_R_WHITE constant"
+    assert "LED_R_MAGENTA" in body, (
+        "on_router_select must use LED_R_MAGENTA constant"
     )
 
     # Phase 3.9: single pulse (count = 1)

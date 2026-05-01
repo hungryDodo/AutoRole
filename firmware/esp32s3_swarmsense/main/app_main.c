@@ -286,7 +286,7 @@ static void receiver_task(void* arg)
             r_router_count_new_seq++;
         }
         swarmsense_status_led_on_router_select();
-        ESP_LOGI(TAG, "LED_EVENT_ROUTE_WHITE");
+        ESP_LOGI(TAG, "LED_EVENT_ROUTE_MAGENTA");
 
         ESP_LOGI(TAG, "ROUTER selected_node=%d (remote=%d local=%d placeholder=%d)",
                  selected, msgs[0].node_id, msgs[1].node_id, msgs[2].node_id);
@@ -384,7 +384,7 @@ void app_main(void)
     };
     const char* demo_names[] = {
         "BOOT/white", "ERROR/red", "SEND/blue", "WARN/yellow",
-        "RECV/green", "PURPLE/white", "ROUTE/white", "PASS/off", "IDLE/off"
+        "RECV/green", "MAGENTA", "ROUTE/magenta", "PASS/off", "IDLE/off"
     };
     for (int i = 0; i < sizeof(demo_states) / sizeof(demo_states[0]); i++) {
         ESP_LOGI(TAG, "  LED demo [%d/%d] = %s",
