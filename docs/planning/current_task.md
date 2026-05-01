@@ -1,7 +1,7 @@
 # current_task.md
 
-Last updated: 2026-05-01
-Phase focus: Phase 3.9b COMPLETED — Board-Side Profiling Closure + GitHub Sync Preparation
+Last updated: 2026-05-02
+Phase focus: Phase 4.2 IN PROGRESS — ESP32-S3 TFLM Model Profiler Docs + Phase 4.1 Hardware Execution Pending
 
 ## Status
 
@@ -34,17 +34,14 @@ Phase focus: Phase 3.9b COMPLETED — Board-Side Profiling Closure + GitHub Sync
 - **Phase 2.16: COMPLETED** ✅ — Router stability sweep module + Phase 2.16 config; 8 sweep tests pass; compileall clean
 - **Phase 2.17: COMPLETED** ✅ — Literature-Guided Router Zoo + Learned Specialist Router; calibrated_confidence_router_t0.5 best (F1=0.8817); learned routers failed; MHEALTH cross-dataset validation recommended as next step
 - **Phase 2.18: COMPLETED** ✅ — MHEALTH parser implemented; cross-dataset router validation documented; calibrated_confidence_router_t0.5 confirmed as best deployable router; learned_linear_router remains non-viable; PAMAP2 conclusions preliminarily generalize to MHEALTH; MHEALTH stable sweep + ESP32-S3 hardware projection recommended as next steps
-- **Phase 2.18d: IN PROGRESS** — MHEALTH oracle gap diagnosis + router failure analysis; hygiene fixes applied; diagnosis pending from mhealth-oracle-gap-agent and router-failure-agent
-- **Phase 2.18e: IN PROGRESS** — MHEALTH class-balanced router validation; class_balanced limit mode implementation; [TBD agents pending]
+- **Phase 2.18d: COMPLETED** ✅ — MHEALTH oracle gap diagnosis; label column bug identified and fixed; diagnosis supersedes Phase 2.18b/c invalidation
+- **Phase 2.18e: COMPLETED** ✅ — MHEALTH class-balanced sampling results; supersedes all prior MHEALTH phase results
 - **Phase 3.8b: COMPLETED** ✅ — Role Selection Ergonomics + Phase 3.8 Result Consolidation
 - **Phase 3.8c: COMPLETED** ✅ — LED Palette Refactor + Tests + Documentation
-- **Phase 3.9: COMPLETED** ✅ — Board-Side Profiling Closure + GitHub Sync Prep
-- **Phase 3.9b: COMPLETED** ✅ — Multi-rate/payload profiling scripts exist; full sweeps pending hardware access
-- **Phase 4.0: COMPLETED** ✅ — Server-side TFLite model export pipeline; DS-CNN/MLP/CNN1D exported; C arrays generated; host smoke PASS
-- **Phase 4.0b: COMPLETED** ✅ — Energy model and power measurement plan; swarmsense_profiler component with GPIO markers (39/40/41); energy claim risk note; power measurement plan; 17/17 tests pass
-- **Phase 4.1: COMPLETED** ✅ — TFLM/ESP-NN integration prep; model profiler dual-path; CNN1D selected as first target; DS-CNN v2 redesigned; esp-tflite-micro dependency strategy defined; build deferred to Windows (no ESP-IDF on server)
-- **Phase 4.2: NEXT** — Windows board test: build + flash + verify TFLM invoke on ESP32-S3
-- **Phase 4.1b: IN PROGRESS** — Server-to-Windows Handoff Preflight
+- **Phase 3.9: COMPLETED** ✅ — Simplified LED Semantics + Multi-Rate ESP-NOW Profiling + Tests + Documentation
+- **Phase 4.0: COMPLETED** ✅ — Model Profiling Plan (phase4_0_model_profiling_plan.md)
+- **Phase 4.1: IN PROGRESS** — ESP32-S3 TFLM Model Profiler Hardware Execution (BLOCKED: windows-sync-agent pending phase4_2_windows_file_check.md; tflm-build-agent pending model generation)
+- **Phase 4.2: IN PROGRESS** — ESP32-S3 TFLM Model Profiler Docs + Windows Sync (this session; phase4_2_results.md created)
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke

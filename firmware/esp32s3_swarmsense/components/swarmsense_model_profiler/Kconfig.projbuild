@@ -1,82 +1,27 @@
-# Model Profiler Component Configuration
-# Phase 4.1: TFLM/esp-tflite-micro dependency integration
-
-menu "Model Profiler Configuration"
+menu "SwarmSense Model Profiler"
 
     config AUTOROE_MODEL_PROFILER_ENABLE
-        bool "Enable model profiler component"
-        default y
+        bool "Enable model profiler"
+        default n
         help
             Enable the swarmsense_model_profiler component.
-            Disable to exclude all profiler code from build.
+            Provides init/invoke profiling API for DS-CNN v2 model.
 
-    if AUTOROE_MODEL_PROFILER_ENABLE
+    config AUTOROE_MODEL_PROFILER_USE_TFLM
+        bool "Use TensorFlow Lite Micro (TFLM)"
+        default n
+        depends on AUTOROE_MODEL_PROFILER_ENABLE
+        help
+            Use real TFLM inference instead of stub mode.
+            Requires esp-tflite-micro component.
 
-        choice AUTOROE_MODEL_PROFILER_MODE
-            bool "Model profiler mode"
-            default AUTOROE_MODEL_PROFILER_STUB
-            help
-                Choose whether to use stub or real TFLM profiler.
-
-            config AUTOROE_MODEL_PROFILER_STUB
-                bool "Stub (no TFLM)"
-
-            config AUTOROE_MODEL_PROFILER_TFLM
-                bool "Real TFLM"
-                select AUTOROE_MODEL_PROFILER_USE_TFLM
-        endmenu
-
-        config AUTOROE_MODEL_PROFILER_USE_TFLM
-            bool "Use TFLite Micro (requires esp-tflite-micro component)"
-            default n
-            help
-                When enabled, require esp-tflite-micro for real model inference.
-                When disabled (default), use a stub that returns synthetic results
-                and does not require any TFLM headers or esp-tflite-micro.
-                Set to y on Windows after fetching esp-tflite-micro via:
-                    idf.py add-dependency "esp-tflite-micro"
-
-        config AUTOROE_MODEL_PROFILER_ARENA_BYTES
-            int "Tensor arena size in bytes"
-            default 65536
-            range 8192 524288
-            help
-                Size of the TFLM tensor arena scratch buffer.
-                64KB (65536) is sufficient for CNN1D-scale models (~19KB flatbuffer).
-                Increase to 128KB+ for MLP (300KB) or DS-CNN v2 (60KB).
-                Only used when AUTOROE_MODEL_PROFILER_USE_TFLM=y.
-
-        config AUTOROE_MODEL_PROFILER_MODEL_CNN1D
-            bool "Profile CNN1D model"
-            default y if AUTOROE_MODEL_PROFILER_USE_TFLM
-            default n if !AUTOROE_MODEL_PROFILER_USE_TFLM
-            help
-                Include CNN1D model data for profiling (19KB flatbuffer, ~12K params).
-                CNN1D is the primary profiling target.
-
-        config AUTOROE_MODEL_PROFILER_MODEL_MLP
-            bool "Profile MLP model"
-            default n
-            help
-                Include MLP model data for profiling (~299KB flatbuffer, ~148K params).
-                MLP is the largest model; use as worst-case latency/arena benchmark.
-
-        config AUTOROE_MODEL_PROFILER_MODEL_DSCNN_V2
-            bool "Profile DS-CNN v2 model"
-            default n
-            help
-                Include DS-CNN v2 model data for profiling (~60KB flatbuffer, ~10-15K params).
-                DS-CNN v2 uses depthwise separable convolutions.
-
-        config AUTOROE_MODEL_PROFILER_SYNTHETIC_INPUT
-            bool "Use synthetic (random) input data"
-            default y
-            help
-                When y, generate random input tensors for profiling.
-                When n, use real sensor data if available.
-                Synthetic input is sufficient for latency benchmarking since
-                inference time depends on model architecture, not input data.
-
-    endif
+    config AUTOROE_MODEL_PROFILER_ARENA_BYTES
+        int "TFLM arena size (bytes)"
+        default 4096
+        range 1024 65536
+        depends on AUTOROE_MODEL_PROFILER_USE_TFLM
+        help
+            Micro-allocation arena size passed to TFLM interpreter.
+            DS-CNN v2 typically needs 2-4 KB.
 
 endmenu

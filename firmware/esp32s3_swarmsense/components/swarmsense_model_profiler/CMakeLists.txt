@@ -1,11 +1,9 @@
 idf_component_register(
-    SRCS "swarmsense_model_profiler.c"
-    INCLUDE_DIRS "include"
-    REQUIRES log esp_timer
+    SRCS "swarmsense_model_profiler.cpp" "model_data/model_data.cc"
+    INCLUDE_DIRS "include" "model_data"
+    REQUIRES
+        esp_timer
+        heap
+        freertos
+        esp-tflite-micro
 )
-
-if(CONFIG_AUTOROE_MODEL_PROFILER_USE_TFLM)
-    # Link TFLM and esp-nn libraries when real TFLM path is enabled
-    # These come from esp-tflite-micro component
-    target_link_libraries(${COMPONENT_LIB} esp-tflite-micro esp-nn)
-endif()

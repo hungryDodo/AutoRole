@@ -1,7 +1,7 @@
 # progress.md
 
-Last updated: 2026-05-01
-Current phase: Phase 4.1b IN PROGRESS — Server-to-Windows Handoff Preflight
+Last updated: 2026-05-02
+Current phase: Phase 4.2 IN PROGRESS — ESP32-S3 TFLM Model Profiler Docs + Phase 4.1 Hardware Execution Pending
 
 ## Phase 3.8b: Role Selection Ergonomics + Phase 3.8 Result Consolidation (COMPLETED — 2026-05-01)
 
@@ -70,6 +70,43 @@ Add RGB LED status indication for sender/receiver roles and fix profiling statis
 - Profiling stats fixes (router_total vs router_new_seq, first_seq_seen)
 - Parser updates + backward compatibility
 - Tests: structure, config, parser sanity
+
+## Phase 4.1: ESP32-S3 TFLM Model Profiler Hardware Execution (IN PROGRESS — 2026-05-02)
+
+### Session Focus
+Execute TFLM model profiler on real ESP32-S3 hardware. First target: DS-CNN v2.
+
+### Blockers
+1. **windows-sync-agent** has not yet created `phase4_2_windows_file_check.md` — required context
+2. **tflm-build-agent** has not yet generated DS-CNN v2 tflite model and model_data.h
+3. **board-run-agent** has not yet executed stub build / TFLM dependency / TFLM build / flash / monitor
+
+### Expected Artifacts
+- `firmware/esp32s3_swarmsense/components/swarmsense_model/` (model_data.h + model_profiler.c)
+- `firmware/esp32s3_swarmsense/components/swarmsense_model_tflm/` (TFLM integration)
+- `build_profiler_stub/` — stub model build
+- `build_profiler_tflm/` — real TFLM model build
+- `docs/planning/phase4_2_results.md` — hardware execution results (this session created structural doc)
+
+## Phase 4.0: Model Profiling Plan (COMPLETED — 2026-05-01)
+
+### Session Focus
+Create plan for ESP32-S3 TFLM model profiling on real hardware.
+
+### Plan Document
+- `docs/planning/phase4_0_model_profiling_plan.md` created
+- Three models: DS-CNN (~10K params), MLP (~148K), CNN1D (~12K)
+- Random-weight models sufficient (architecture determines latency/memory, not weights)
+- Step 1: Generate random-weight TFLite models
+- Step 2: Export as C arrays for ESP-IDF
+- Step 3: Flash model profiling firmware (N iterations, CSV output)
+- Step 4: Compare latency vs ESP-NOW baseline (~1017ms inter-arrival)
+
+### Key Question
+Compute or communication bottleneck? Phase 3.7 showed ~1 packet/s ESP-NOW rate. Phase 4.0 measures inference cost.
+
+### Artifacts
+- `phase4_0_model_profiling_plan.md`
 
 ## Completed In Phase 0
 
@@ -982,74 +1019,6 @@ Extend Phase 3.6 smoke into quantifiable profiling with CSV metrics, log parser,
 1. esp_timer.h not found → add esp_timer to REQUIRES in main/CMakeLists.txt
 2. Windows GBK encoding in tests → add encoding="utf-8" to open() calls
 3. COM8 in script usage comments → test changed to check for parameter presence
-
-## Phase 4.1: TFLM/ESP-NN Integration Prep + Model Profiler Dual-Path (COMPLETED — 2026-05-01)
-
-### Session Focus
-Prepare firmware integration paths for TFLM model profiling: stub path (no TFLM), TFLM path (with esp-tflite-micro), model candidate selection, and dependency strategy.
-
-### Model Candidate Matrix
-
-| Model | Params | TFLite Size | C Array | Committed? | Notes |
-|-------|--------|-------------|---------|------------|-------|
-| MLP | 74,312 | 299,808 B | 292KB | NO (artifact only) | worst-case, too large to commit |
-| CNN1D | 3,880 | 19,564 B | 19KB | YES | first firmware target |
-| DS-CNN v1 | 28 | 3,824 B | 4KB | NO | too toy |
-| DS-CNN v2 | ~10-15K | ~50-80KB | TBD | TBD | redesign completed |
-
-### First Target: CNN1D
-
-**Rationale**:
-- Mid-size (19KB C array) — feasible to commit
-- 3,880 params — realistic TinyML complexity
-- Expected arena: ~32-64KB
-- Expected invoke: ~0.3-1ms
-- If CNN1D works, MLP (larger) can be tested next
-
-### DS-CNN v2 Redesign
-
-- **Status**: Added to model_defs.py and exported
-- **Architecture**: DWConv → BN → ReLU → PointConv(32) → DWConv → BN → ReLU → PointConv(64) → GAP → Dense
-- **Expected params**: ~10-15K
-- **Purpose**: Realistic TinyML candidate for Phase 2 DS-CNN research alignment
-
-### TFLM Dependency Strategy
-
-- **Option A (preferred)**: `idf.py add-dependency esp-tflite-micro`
-- **Option B (fallback)**: Manual fetch + Kconfig gate
-- **Stub path**: Always compiles without TFLM (`USE_TFLM=n`)
-- **TFLM path**: Requires esp-tflite-micro + esp-nn components
-
-### Firmware Profiler Dual-Path
-
-**Stub path** (USE_TFLM=n):
-- Compiles without TFLM headers
-- Returns synthetic results
-- All profiler functions still callable
-
-**TFLM path** (USE_TFLM=y):
-- Requires esp-tflite-micro component
-- Includes model_data.cc for CNN1D
-- Initializes MicroInterpreter
-- Allocates static arena (CONFIG_AUTOROE_MODEL_PROFILER_ARENA_BYTES)
-- Times invoke with esp_timer
-- Reports label/confidence/margin
-
-### Build Status
-
-- **ESP-IDF not available on server** — firmware build deferred to Windows
-- **Stub build**: prepared, will compile on Windows with idf.py
-- **TFLM build**: prepared, requires esp-tflite-micro fetch on Windows
-
-### Current Blockers (deferred to Phase 4.2)
-
-1. No ESP-IDF on server — firmware build must happen on Windows
-2. esp-tflite-micro not yet fetched — Windows command: `idf.py add-dependency esp-tflite-micro`
-3. No physical ESP32-S3 board on server — real profiling deferred to Phase 4.2
-
-### Next Step
-
-Phase 4.2: Windows board test runbook — see `docs/planning/phase4_2_windows_model_profiler_runbook.md`
 
 ## Phase 3.0: Router Export Readiness — margin_router_v2_t0.3 → ESP32-S3 (IN PROGRESS — 2026-04-28)
 

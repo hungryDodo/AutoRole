@@ -24,6 +24,7 @@
 #include "swarmsense_model.h"
 #include "swarmsense_transport.h"
 #include "swarmsense_status_led.h"
+#include "swarmsense_model_profiler.h"
 
 static const char* TAG = "swarmsense";
 
@@ -359,6 +360,26 @@ void app_main(void)
 
     swarmsense_model_init();
     ESP_LOGI(TAG, "Model stub initialized");
+
+    // Phase 4.2: Model profiler init and first invoke
+    ESP_LOGI(TAG, "=== Model Profiler Init ===");
+    uint32_t heap_before = esp_get_free_heap_size();
+    int prof_ret = swarmsense_model_profiler_init(0);
+    if (prof_ret == 0) {
+        profiler_result_t prof_result;
+        int infer_ret = swarmsense_model_profiler_infer(&prof_result);
+        if (infer_ret == 0) {
+            ESP_LOGI(TAG, "Model profiler invoke OK: %lld us",
+                     (long long)prof_result.invoke_us);
+        } else {
+            ESP_LOGW(TAG, "Model profiler invoke FAILED: %d", infer_ret);
+        }
+        uint32_t heap_after = esp_get_free_heap_size();
+        printf("MODEL_PROFILER_HEAP_DELTA %lu\n",
+               (unsigned long)(heap_before - heap_after));
+    } else {
+        ESP_LOGE(TAG, "Model profiler init FAILED: %d", prof_ret);
+    }
 
     transport_config_t tcfg = {
         .node_id = NODE_ID,

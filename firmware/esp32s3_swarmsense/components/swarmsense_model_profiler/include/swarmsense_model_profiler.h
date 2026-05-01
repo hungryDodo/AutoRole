@@ -2,50 +2,79 @@
 #define SWARMSENSE_MODEL_PROFILER_H
 
 #include <stdint.h>
-#include <stddef.h>
 
-// Profiler metrics result struct
-typedef struct profiler_metrics {
-    int64_t invoke_us;
-    int predicted_label;
-    float confidence;
-    float margin;
-    size_t arena_bytes;
-    size_t input_bytes;
-    size_t output_bytes;
-    size_t free_heap_before;
-    size_t free_heap_after;
-} profiler_metrics_t;
+#ifdef __cplusplus
+extern "C" {
+#endif
 
-// Model profiler handle
-typedef struct model_profiler model_profiler_t;
+/**
+ * @brief Profiler configuration
+ */
+#define PROFILER_ARENA_BYTES_DEFAULT  (65536)  // 64KB
+#define PROFILER_ITERATIONS_DEFAULT   (100)
 
-// Initialization / lifecycle
-model_profiler_t* model_profiler_init(void);
-int model_profiler_load_model(model_profiler_t* profiler,
-                              const uint8_t* model_data,
-                              size_t model_size);
-void model_profiler_free(model_profiler_t* profiler);
+/**
+ * @brief Profiler result structure
+ */
+typedef struct {
+    int64_t invoke_us;       /**< Inference time in microseconds */
+    uint32_t arena_bytes;     /**< Arena bytes used (TFLM only) */
+    uint32_t heap_free;       /**< Free heap at inference time */
+    uint32_t heap_min;        /**< Minimum heap seen */
+} profiler_result_t;
 
-// Inference
-int model_profiler_invoke(model_profiler_t* profiler,
-                          const float* input,
-                          size_t input_len,
-                          int* predicted_label,
-                          float* confidence,
-                          float* margin);
+/**
+ * @brief Model metadata
+ */
+typedef struct {
+    const char* name;         /**< Model name (e.g., "ds_cnn", "mlp") */
+    uint8_t num_classes;     /**< Number of output classes */
+    uint16_t window_size;    /**< Input window size (time steps) */
+    uint16_t in_channels;     /**< Number of input channels */
+    uint32_t arena_bytes;     /**< Required arena size */
+} profiler_model_metadata_t;
 
-// Profiling metrics
-int64_t model_profiler_last_invoke_us(model_profiler_t* profiler);
-size_t model_profiler_tensor_arena_size(model_profiler_t* profiler);
-size_t model_profiler_heap_free(model_profiler_t* profiler);
+/**
+ * @brief Initialize the profiler
+ * @param arena_bytes Arena size for TFLM (ignored for stub)
+ * @return 0 on success, -1 on error
+ */
+int swarmsense_model_profiler_init(uint32_t arena_bytes);
 
-// Reporting
-int model_profiler_print_report(model_profiler_t* profiler);
-int model_profiler_get_metrics(model_profiler_t* profiler,
-                               profiler_metrics_t* metrics);
+/**
+ * @brief Run a single inference and measure timing
+ * @param result Output result structure
+ * @return 0 on success, -1 on error
+ */
+int swarmsense_model_profiler_infer(profiler_result_t* result);
 
-// Status
-const char* model_profiler_status(model_profiler_t* profiler);
+/**
+ * @brief Get model metadata
+ * @param out_meta Pointer to receive metadata
+ */
+void swarmsense_model_profiler_get_metadata(profiler_model_metadata_t* out_meta);
 
-#endif // SWARMSENSE_MODEL_PROFILER_H
+/**
+ * @brief Get required arena size for a model
+ * @param model_name Model identifier
+ * @return Required arena bytes, or 0 if unknown
+ */
+uint32_t swarmsense_model_profiler_get_arena_size(const char* model_name);
+
+/**
+ * @brief Get heap statistics
+ * @param out_free Pointer to receive current free heap
+ * @param out_min Pointer to receive minimum free heap
+ */
+void swarmsense_model_profiler_get_heap(uint32_t* out_free, uint32_t* out_min);
+
+/**
+ * @brief Reset heap minimum tracking
+ */
+void swarmsense_model_profiler_reset_heap_min(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* SWARMSENSE_MODEL_PROFILER_H */

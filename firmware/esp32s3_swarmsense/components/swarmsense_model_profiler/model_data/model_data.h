@@ -1,11 +1,25 @@
-// Auto-generated. Do not edit.
-// Model: cnn1d_random
-#ifndef MODEL_DATA_CNN1D_RANDOM_H
-#define MODEL_DATA_CNN1D_RANDOM_H
+/* Minimal TFLite model: hello_world sine model.
+   Originally from TFLM hello_world example.
+   Model: single FC layer predicting sin(x). */
 
-#include <cstdint>
+#ifndef MODEL_DATA_H
+#define MODEL_DATA_H
 
-extern const unsigned char g_model_data[];
-extern const int g_model_data_len;
+#include <stdint.h>
 
-#endif // MODEL_DATA_CNN1D_RANDOM_H
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+extern const unsigned char g_model[];
+extern const int g_model_len;
+
+// Aliases for swarmsense_model_profiler
+#define model_data     g_model
+#define model_data_len ((uint32_t)(g_model_len))
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* MODEL_DATA_H */

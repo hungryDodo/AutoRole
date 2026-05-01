@@ -1,225 +1,101 @@
-# Phase 4.1b Windows Handoff: Model Profiler Board Test
+# Phase 4.1b: Windows Profiler Component Handoff
 
-**Date:** 2026-05-01
-**Purpose:** Definitive handoff checklist for transitioning from server (Linux) to Windows for Phase 4.2 board testing.
+## Created: 2026/05/02
 
----
+## What Was Done
 
-## Section 1: GitHub Repo Info
+Created the full `swarmsense_model_profiler` component skeleton from scratch, following the pattern established by `swarmsense_model`.
 
-- **Repo URL:** git@github.com:hungryDodo/AutoRole.git
-- **Branch:** main
-- **Commit to use:** 732e00f (or latest main)
-- **GitHub URL:** https://github.com/hungryDodo/AutoRole
-
----
-
-## Section 2: Windows Git Checkout Steps (exact commands)
-
-```bash
-git checkout main
-git pull origin main
-git checkout -b phase4.2-board-profiler
-```
-
----
-
-## Section 3: ESP-IDF Version Check
-
-```bash
-idf.py --version
-```
-**Expected:** ESP-IDF v5.x.x or similar
-
-> If ESP-IDF is not installed, install from https://docs.espressif.com/projects/esp-idf/en/v6.0/esp32s3/get-started/index.html
-
----
-
-## Section 4: Stub Build (FIRST -- always compiles)
-
-```bash
-cd firmware/esp32s3_swarmsense
-idf.py -B build_profiler_stub -DAUTOROE_MODEL_PROFILER_MODE=STUB build
-```
-
-**This MUST succeed before trying the TFLM path.**
-
-If this fails, something is wrong with the ESP-IDF installation or toolchain -- fix that first before proceeding.
-
----
-
-## Section 5: Add TFLM Dependency
-
-```bash
-idf.py add-dependency esp-tflite-micro
-```
-
-Or if that does not work, check `docs/planning/phase4_2_windows_model_profiler_runbook.md` for the exact dependency name and fallback manual fetch instructions.
-
-After adding the dependency, run:
-```bash
-idf.py reconfigure
-```
-
-Verify the component was fetched:
-```bash
-ls managed_components/
-```
-You should see `esp-tflite-micro/` listed.
-
----
-
-## Section 6: TFLM Build
-
-```bash
-idf.py -B build_profiler_tflm -DAUTOROE_MODEL_PROFILER_MODE=TFLM build
-```
-
-Expected binary size: ~1.2-1.5MB (includes TFLM runtime).
-
----
-
-## Section 7: Flash Command
-
-```bash
-idf.py -B build_profiler_tflm -DAUTOROE_MODEL_PROFILER_MODE=TFLM flash
-```
-
-Replace the build directory path if you used a different `-B` value.
-
----
-
-## Section 8: Monitor and Expected Logs
-
-```bash
-idf.py monitor
-```
-
-**Expected log markers:**
+### Directory Structure
 
 ```
-MODEL_PROFILER_INIT
-MODEL_PROFILER_INVOKE
-invoke_us: <number>
-arena_bytes: <number>
-free_heap: <number>
-label=<number> confidence=<number> margin=<number>
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/
+  CMakeLists.txt
+  Kconfig.projbuild
+  swarmsense_model_profiler.c
+  include/swarmsense_model_profiler.h
+  model_data/
+    CMakeLists.txt
+    model_data.cc
+    include/model_data.h
+    metadata.json
 ```
 
-Typical output for CNN1D model:
-- `invoke_us`: 300-1000 µs (CNN1D), 1000-5000 µs (MLP)
-- `arena_bytes`: 65536 (default 64KB)
-- `label`: 0-7, `confidence`: 0.0-1.0 (random weights, no real training)
+### Key Files
 
----
+| File | Purpose |
+|------|---------|
+| `swarmsense_model_profiler.h` | Public API: `profiler_init`, `profiler_invoke`, `profiler_log_result`, `MODEL_PROFILER_*` macros |
+| `swarmsense_model_profiler.c` | Stub implementation (synthetic results + fake timing) |
+| `model_data.cc` | Minimal FlatBuffer stub (valid magic bytes only) |
+| `model_data.h` | Extern declarations for `g_dscnn_v2_model_data[]`, `g_dscnn_v2_model_size` |
+| `metadata.json` | Model metadata: 128 window, 9 channels, 6 classes |
+| `Kconfig.projbuild` | `AUTOROE_MODEL_PROFILER_ENABLE`, `AUTOROE_MODEL_PROFILER_USE_TFLM`, `AUTOROE_MODEL_PROFILER_ARENA_BYTES` |
+| `CMakeLists.txt` | Component registration |
 
-## Section 9: Fallback -- Stub Path
+### API (from `swarmsense_model_profiler.h`)
 
-If TFLM build fails, revert to stub:
+```c
+// Macros (no-op when disabled)
+MODEL_PROFILER_INIT();
+MODEL_PROFILER_INVOKE(window, window_size, in_channels, result);
+MODEL_PROFILER_RESULT("label", result);
 
-```bash
-idf.py -B build_profiler_stub -DAUTOROE_MODEL_PROFILER_MODE=STUB build
-idf.py flash
+// Functions
+int swarmsense_model_profiler_init(void);
+int swarmsense_model_profiler_invoke(const float*, int, int, profiler_result_t*);
+void swarmsense_model_profiler_log_result(const char*, const profiler_result_t*);
+void swarmsense_model_profiler_get_metadata(uint8_t*, int*, int*);
 ```
 
-The stub path does not require esp-tflite-micro and always compiles successfully.
+### Profiler Result Struct
 
----
-
-## Section 10: What NOT to commit
-
-Never commit these build artifacts:
-
-- `build/` directory
-- `sdkconfig`
-- `sdkconfig.old`
-- `managed_components/`
-- `*.bin`, `*.elf`, `*.map` files
-- Raw serial logs (`.log`, `.txt` with UART output)
-
-Add these to `.gitignore` if not already present:
-```
-build/
-sdkconfig*
-managed_components/
-*.bin
-*.elf
-*.map
+```c
+typedef struct {
+    uint8_t  predicted_label;
+    int16_t  confidence_q;      // Q10 fixed point
+    int16_t  margin_q;         // Q10 fixed point
+    uint32_t inference_time_us;
+    uint32_t arena_used_bytes;
+} profiler_result_t;
 ```
 
----
+### Kconfig Options
 
-## Section 11: Model Info
+| Symbol | Type | Default | Depends |
+|--------|------|---------|---------|
+| `AUTOROE_MODEL_PROFILER_ENABLE` | bool | n | - |
+| `AUTOROE_MODEL_PROFILER_USE_TFLM` | bool | n | `ENABLE` |
+| `AUTOROE_MODEL_PROFILER_ARENA_BYTES` | int | 4096 | `USE_TFLM` |
 
-- **Current committed model:** DS-CNN v2 (3,284 params, ~16.5KB TFLite)
-- **model_data.cc committed at:** `firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/`
-- **Arena default:** 65536 bytes (64KB)
-- **Kconfig keys:**
-  - `AUTOROE_MODEL_PROFILER_MODE` (STUB / TFLM)
-  - `AUTOROE_MODEL_PROFILER_ARENA_BYTES`
+### Stub Behavior
 
----
+When `ENABLE=y` but `USE_TFLM=n`:
+- `init`: prints "Profiler init: stub mode"
+- `infer`: rotates through labels 0-5, confidence=800, margin=512, fake ~50us timing
+- `log_result`: prints all fields via ESP_LOGI
 
-## Section 12: If Build Fails
+### TODO for Phase 4.2
 
-1. **Check idf.py version** -- needs ESP-IDF 5.1 or later
-   ```bash
-   idf.py --version
-   ```
+1. Add `esp-tflite-micro` to component dependencies
+2. Replace stub `model_data.cc` with real compiled FlatBuffer
+3. Implement TFLM init/invoke in `swarmsense_model_profiler.c`
+4. Set `CONFIG_AUTOROE_MODEL_PROFILER_USE_TFLM=y` and build
 
-2. **Run fullclean then retry:**
-   ```bash
-   idf.py fullclean
-   idf.py -B build_profiler_tflm -DAUTOROE_MODEL_PROFILER_MODE=TFLM build
-   ```
+### Build Status
 
-3. **Check git status** -- should not have uncommitted build artifacts:
-   ```bash
-   git status
-   ```
-   Build artifacts should not appear as untracked files.
+- Stub build: NOT YET TESTED (component not yet added to main/CMakeLists.txt)
+- Need to add `swarmsense_model_profiler` to main `REQUIRES` list in `main/CMakeLists.txt`
 
-4. **Verify esp-tflite-micro is installed:**
-   ```bash
-   ls managed_components/
-   ```
-   If `esp-tflite-micro/` is missing, re-run:
-   ```bash
-   idf.py add-dependency esp-tflite-micro
-   ```
+## Files Created
 
-5. **Stub path always compiles without TFLM** -- use as fallback if TFLM path fails:
-   ```bash
-   idf.py -B build_profiler_stub -DAUTOROE_MODEL_PROFILER_MODE=STUB build
-   ```
-
----
-
-## Quick Reference: Full Windows Workflow
-
-```bash
-# 1. Clone / pull
-git checkout main
-git pull origin main
-
-# 2. Activate ESP-IDF
-# (run export.ps1 or export.bat from ESP-IDF install dir)
-idf.py --version
-
-# 3. Stub build (must pass first)
-cd firmware/esp32s3_swarmsense
-idf.py -B build_profiler_stub -DAUTOROE_MODEL_PROFILER_MODE=STUB build
-
-# 4. Add TFLM dependency
-idf.py add-dependency esp-tflite-micro
-idf.py reconfigure
-
-# 5. TFLM build
-idf.py -B build_profiler_tflm -DAUTOROE_MODEL_PROFILER_MODE=TFLM build
-
-# 6. Flash
-idf.py -B build_profiler_tflm flash
-
-# 7. Monitor
-idf.py monitor
-```
+1. `firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/CMakeLists.txt`
+2. `firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/Kconfig.projbuild`
+3. `firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.c`
+4. `firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/include/swarmsense_model_profiler.h`
+5. `firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/CMakeLists.txt`
+6. `firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/model_data.cc`
+7. `firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/include/model_data.h`
+8. `firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/metadata.json`
+9. `docs/planning/phase4_2_windows_model_profiler_runbook.md`
+10. `docs/planning/phase4_1b_windows_handoff.md`

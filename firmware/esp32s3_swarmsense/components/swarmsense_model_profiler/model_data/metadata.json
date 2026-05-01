@@ -1,8 +1,47 @@
 {
-  "model_name": "cnn1d_random",
-  "array_symbol": "g_model_data",
-  "size_bytes": 19564,
-  "sha256": "8ed15aec96a78beea7d2760ba82ea018eb3c021e0734aef0cc4729a2456a087e",
-  "output_dir": "/home/appuser/AutoRole/artifacts/phase4_1/c_arrays/cnn1d_random",
-  "status": "success"
+  "models": {
+    "sine_hello_world": {
+      "name": "Sine Wave Predictor (Hello World)",
+      "num_params": 20,
+      "num_classes": 1,
+      "window_size": 1,
+      "in_channels": 1,
+      "arena_bytes": 2048,
+      "description": "Minimal TFLM hello_world sine model: 1 FC layer + softmax. 17KB FlatBuffer."
+    },
+    "ds_cnn": {
+      "name": "Depthwise Separable CNN",
+      "num_params": 10720,
+      "num_classes": 6,
+      "window_size": 128,
+      "in_channels": 9,
+      "arena_bytes": 51200,
+      "description": "Lightweight depthwise separable CNN for HAR"
+    },
+    "mlp": {
+      "name": "Multi-Layer Perceptron",
+      "num_params": 148358,
+      "num_classes": 6,
+      "window_size": 128,
+      "in_channels": 9,
+      "arena_bytes": 81920,
+      "description": "2-layer fully connected network"
+    },
+    "cnn1d": {
+      "name": "1D Convolutional Network",
+      "num_params": 12742,
+      "num_classes": 6,
+      "window_size": 128,
+      "in_channels": 9,
+      "arena_bytes": 40960,
+      "description": "1D convolutional network for HAR"
+    }
+  },
+  "profiler": {
+    "version": "1.0.0",
+    "stub_implementation": false,
+    "tflm_enabled": true,
+    "first_smoke_model": "sine_hello_world",
+    "note": "Phase 4.2: Using hello_world sine model as first smoke target"
+  }
 }
