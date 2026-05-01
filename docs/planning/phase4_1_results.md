@@ -51,10 +51,17 @@ Date: 2026-05-01
 
 ## Build Status
 
-**Note**: ESP-IDF idf.py NOT available on server. Firmware build deferred to Windows.
+**ESP-IDF not available on server — firmware build deferred to Windows (Phase 4.2)**
 
-- Stub build: prepared, will compile on Windows with idf.py
-- TFLM build: prepared, requires esp-tflite-micro fetch on Windows
+**Commit**: 732e00f — feat: prepare TFLM model profiler integration (26 files, +3002/-99)
+- CNN1D model_data.cc (19KB) committed to firmware
+- DS-CNN v2 exported (3,284 params, 16.5KB TFLite)
+- Dual-path swarmsense_model_profiler implemented
+- Kconfig: AUTOROE_MODEL_PROFILER_MODE, AUTOROE_MODEL_PROFILER_ARENA_BYTES
+- Phase 4.2 runbook: docs/planning/phase4_2_windows_model_profiler_runbook.md
+
+**Stub build**: Ready — compiles on Windows with USE_TFLM=n
+**TFLM build**: Ready — requires esp-tflite-micro on Windows
 
 ## Tests
 

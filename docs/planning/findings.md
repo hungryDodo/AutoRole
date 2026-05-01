@@ -16,6 +16,28 @@ Last updated: 2026-05-01
 
 6. **Binary size estimates**: Stub build ~800KB. TFLM build ~1.2-1.5MB (includes TFLM runtime). Both fit within 4MB ESP32-S3 flash.
 
+## Phase 4.1b Handoff Preflight Findings (2026-05-01)
+
+1. **Git sync: main pushed to origin, 4 commits ahead of origin/main** (732e00f, a982b13, b95b049, 5cf7db7). Push succeeded. GitHub now has all Phase 4.0/4.1/4.1b content.
+
+2. **DS-CNN v2 (not CNN1D) is the committed model**: model_data.cc contains DS-CNN v2 data (3,284 params, 16.5KB TFLite). CNN1D model_data was not committed separately — DS-CNN v2 is the current default. CNN1D config exists but its C array is an artifact (not committed).
+
+3. **swarmsense_model_profiler_stub.c is MISSING**: Expected — Phase 4.1 replaced dual stub+profiler with single `swarmsense_model_profiler.c` dual-path file. No gap.
+
+4. **All Windows-required files are tracked**: model_data.cc/h, metadata.json, CMakeLists.txt, Kconfig.projbuild, include/swarmsense_model_profiler.h, runbook, and all export configs present.
+
+5. **.gitignore correctly ignores sdkconfig, build/, managed_components/** (build/ and managed_components/ patterns noted as possibly not taking effect — needs verification on Windows).
+
+6. **Tests all passing**: compileall clean, 28 Phase 4.0/4.1 tests passed. ESP-IDF stub build deferred to Windows (idf.py not available on server).
+
+7. **Windows handoff doc generated**: docs/planning/phase4_1b_windows_handoff.md contains exact commands for git pull, stub build, TFLM dependency, flash, monitor, and fallback path.
+
+8. **model_data.cc IS tracked** (not ignored). 19KB committed. DS-CNN v2 config (dscnn_v2_random.yaml) also tracked — model can be re-exported from server if needed.
+
+9. **Working tree dirty**: docs/planning/phase4_1_results.md modified (+ untracked host_smoke binaries). Will commit as Phase 4.1b.
+
+10. **build/ directory NOT ignored**: The pattern `build*/` in firmware/esp32s3_swarmsense/.gitignore may not recurse properly into nested firmware directories. Windows user must NOT accidentally `git add build/`.
+
 ## Phase 3.9 LED Simplification Findings (2026-05-01)
 
 1. **Amber and magenta are not intuitive for RECV/ROUTE** — Operators consistently expected RECV to be green (the default "OK/received" colour in most systems) and ROUTE to be white (neutral/forwarding). The 3.8c palette overrode these expectations for chromaticity reasons but the mismatch caused operator confusion during extended profiling sessions.

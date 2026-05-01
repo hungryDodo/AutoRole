@@ -44,6 +44,7 @@ Phase focus: Phase 3.9b COMPLETED — Board-Side Profiling Closure + GitHub Sync
 - **Phase 4.0b: COMPLETED** ✅ — Energy model and power measurement plan; swarmsense_profiler component with GPIO markers (39/40/41); energy claim risk note; power measurement plan; 17/17 tests pass
 - **Phase 4.1: COMPLETED** ✅ — TFLM/ESP-NN integration prep; model profiler dual-path; CNN1D selected as first target; DS-CNN v2 redesigned; esp-tflite-micro dependency strategy defined; build deferred to Windows (no ESP-IDF on server)
 - **Phase 4.2: NEXT** — Windows board test: build + flash + verify TFLM invoke on ESP32-S3
+- **Phase 4.1b: IN PROGRESS** — Server-to-Windows Handoff Preflight
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke
