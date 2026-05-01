@@ -1,0 +1,6 @@
+model_name: dscnn_random
+architecture: ds_cnn
+input_shape: [128, 9]
+num_classes: 8
+quantization: float32  # no quantization for first pass
+notes: random weights, for latency/arena profiling only

@@ -127,6 +127,10 @@ pytest tests/test_phase3_9_profile_scripts.py -v
 - Stub model: rotates labels, returns deterministic confidence/margin
 - Real TFLM integration deferred to Phase 3.4+
 
+### swarmsense_model_profiler
+- Phase 4.0 stub: profiling handle API, synthetic/invalid data
+- Real TFLM + ESP32-S3 board profiling: Phase 4.1
+
 ### swarmsense_transport
 - Mock transport: `swarmsense_transport.c` (ring buffer, host testing)
 - ESP-NOW transport: `swarmsense_transport_espnow.c` (broadcast, mutex queue)
@@ -191,3 +195,12 @@ idf.py -p COM8 monitor
 - ESP-IDF v6.0.1
 - Use `run_build.py` or `flash_node.ps1` to bypass MSYSTEM check in Git Bash
 - Python 3.10+ for test suite (pytest, pyserial)
+
+## Phase 4.0: Model Profiler Skeleton (Server-side, 2026-05-01)
+
+Server-side TFLite model export pipeline created:
+- DS-CNN, MLP, CNN1D random-weight models exported as .tflite
+- C arrays generated for ESP-IDF inclusion
+- Model profiler component skeleton: `components/swarmsense_model_profiler/`
+
+Real board profiling (TFLM + ESP32-S3): Phase 4.1.

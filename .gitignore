@@ -125,13 +125,25 @@ firmware/**/*.map
 *.elf
 *.map
 
-# ARGoS (if ever restored)
+# Model files (large, not committed)
+*.tflite
+*.pt
+*.pth
+*.onnx
+
+# Compiled objects and libraries
+*.o
+*.a
+*.so
 argos_sim/build/
 
 # Agent session state
 .claude/
 
-# Temporary files
+# Phase 4.0 isolated venv (TensorFlow CPU only, do not commit)
+.venv-tflite/
+
+# Generated experiment outputs
 *.tmp
 *.log
 *.bak
