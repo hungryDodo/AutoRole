@@ -40,7 +40,9 @@ Phase focus: Phase 3.9b COMPLETED — Board-Side Profiling Closure + GitHub Sync
 - **Phase 3.8c: COMPLETED** ✅ — LED Palette Refactor + Tests + Documentation
 - **Phase 3.9: COMPLETED** ✅ — Board-Side Profiling Closure + GitHub Sync Prep
 - **Phase 3.9b: COMPLETED** ✅ — Multi-rate/payload profiling scripts exist; full sweeps pending hardware access
-- **Phase 4.0: NEXT** — Server-side TFLite model generation (Docker + TensorFlow required)
+- **Phase 4.0: COMPLETED** ✅ — Server-side TFLite model export pipeline; DS-CNN/MLP/CNN1D exported; C arrays generated; host smoke PASS
+- **Phase 4.0b: COMPLETED** ✅ — Energy model and power measurement plan; swarmsense_profiler component with GPIO markers (39/40/41); energy claim risk note; power measurement plan; 17/17 tests pass
+- **Phase 4.1: NEXT** — TFLM integration into firmware + ESP32-S3 board profiling
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke

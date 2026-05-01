@@ -4,11 +4,16 @@
  */
 
 #include "swarmsense_router.h"
+#include "swarmsense_profiler.h"
 
 int swarmsense_select_specialist(const router_msg_t* msgs, int num_nodes, const router_config_t* cfg)
 {
+    int result = 255;
+
+    swarmsense_profiler_mark(PROF_PHASE_ROUTE, PROF_MARK_BEGIN);
+
     if (!msgs || num_nodes <= 0 || !cfg) {
-        return 255;
+        goto done;
     }
 
     /* Find node with maximum margin >= threshold */
@@ -26,7 +31,8 @@ int swarmsense_select_specialist(const router_msg_t* msgs, int num_nodes, const 
     }
 
     if (best_node >= 0) {
-        return best_node;
+        result = best_node;
+        goto done;
     }
 
     /* Fallback: highest confidence */
@@ -42,11 +48,16 @@ int swarmsense_select_specialist(const router_msg_t* msgs, int num_nodes, const 
                 best_node = msgs[i].node_id;
             }
         }
-        return best_node;
+        result = best_node;
+        goto done;
     }
 
     /* Fallback: node 0 */
-    return 0;
+    result = 0;
+
+done:
+    swarmsense_profiler_mark(PROF_PHASE_ROUTE, PROF_MARK_END);
+    return result;
 }
 
 void swarmsense_init_default(router_config_t* cfg)

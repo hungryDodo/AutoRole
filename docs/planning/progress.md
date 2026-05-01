@@ -1,7 +1,7 @@
 # progress.md
 
 Last updated: 2026-05-01
-Current phase: Phase 4.0 IN PROGRESS — Server-side TFLite model generation (Docker + TensorFlow)
+Current phase: Phase 4.1 IN PROGRESS — TFLM integration + ESP32-S3 board profiling
 
 ## Phase 3.8b: Role Selection Ergonomics + Phase 3.8 Result Consolidation (COMPLETED — 2026-05-01)
 

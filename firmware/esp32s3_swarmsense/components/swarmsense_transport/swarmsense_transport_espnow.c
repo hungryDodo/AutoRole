@@ -9,6 +9,7 @@
 #include "swarmsense_transport.h"
 #include "swarmsense_protocol.h"
 #include "swarmsense_router.h"
+#include "swarmsense_profiler.h"
 
 #include <string.h>
 #include "esp_now.h"
@@ -136,7 +137,12 @@ int swarmsense_transport_send(swarmsense_transport_t* t, const uint8_t* data, si
     if (!t || !data || len == 0) return TRANSPORT_ERR_INVALID_PARAM;
     if (len > ESPNOW_MAX_PAYLOAD) return TRANSPORT_ERR_INVALID_PARAM;
 
+    swarmsense_profiler_mark(PROF_PHASE_TX, PROF_MARK_BEGIN);
+
     esp_err_t err = esp_now_send(s_broadcast_mac, data, (int)len);
+
+    swarmsense_profiler_mark(PROF_PHASE_TX, PROF_MARK_END);
+
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "esp_now_send failed: %s", esp_err_to_name(err));
         t->stats.dropped_count++;

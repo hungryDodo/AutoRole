@@ -30,6 +30,18 @@ Last updated: 2026-05-01
 
 5. **SwarmSense_clean is lagging AutoRole** — AutoRole is ahead of SwarmSense_clean by multiple commits (Phase 3.9b results, server reconciliation). SwarmSense_clean cannot be modified and is a read-only reference. Don't copy from SwarmSense_clean into AutoRole.
 
+## Phase 4.0b Energy Model Findings (2026-05-01)
+
+1. **Cannot claim "实测节能" without power meter data** — Timing metrics are NOT energy metrics. Wi-Fi TX current (~250 mA) is 3-4 orders of magnitude higher than sleep current (~20 µA). Only power measurements validate energy claims.
+
+2. **Wi-Fi connection overhead dominates raw upload energy** — E_raw ≈ 56 mJ estimated, dominated by Wi-Fi connection setup (~30-65 mJ). E_local ≈ 48 mJ. Local method is ~14% more energy-efficient by estimate, but this REQUIRES real power measurements to confirm.
+
+3. **TX energy savings vs inference cost: MLP is marginal** — For 12B metadata TX (~0.4 mJ) vs 200B raw upload TX (~0.8 mJ), savings ≈ 0.4 mJ. MLP inference estimated at 0.3-0.6 mJ — margin is too small to guarantee energy advantage. CNN1D (0.1-0.3 mJ) is more favorable.
+
+4. **swarmsense_profiler GPIO markers enable trace alignment** — GPIO 39 (INFER), 40 (TX), 41 (ROUTE) provide hardware markers for power meter trace post-processing. Kconfig-gated, zero overhead when disabled.
+
+5. **Energy claim fallback: bandwidth/privacy/latency** — If power measurements show no energy advantage, the paper pivots to: 91-97% byte reduction, privacy (raw data never leaves node), latency reduction, offline availability. Energy-latency-privacy tradeoff framing is safer than "energy saving".
+
 ## Phase 3.8c LED Palette Findings (2026-05-01)
 
 1. **Original blue/green/cyan palette is hard to distinguish** — The three colours (470--520 nm range) are visually similar on a small WS2812 LED. During two-node profiling, operators could not tell SEND (blue), RECV (green), and ROUTE (cyan) apart without close inspection.
