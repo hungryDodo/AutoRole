@@ -1,4 +1,4 @@
-# Phase 4.2 Recovery Audit
+# Phase 4.2a Recovery Audit (TFLM Runtime Smoke)
 
 **Date**: 2026/05/02
 **Recovery session start**: After Windows machine shutdown / session interruption
@@ -55,7 +55,7 @@ Note: A misplaced `build_profiler_stub` at `/c/Users/grwn/build_profiler_stub/` 
 Previous run had captured complete MODEL_PROFILER output (documented in phase4_2_results.md). Recovery session re-captured identical output.
 
 ### 11. How far did the previous round get?
-**Phase 4.2 was COMPLETED.** The commit `71d25a3` contains:
+**Phase 4.2a was COMPLETED.** The commit `71d25a3` contains:
 - All profiler component source files (CMakeLists.txt, header, .cpp, Kconfig)
 - TFLM dependency wiring in main/idf_component.yml
 - Model data (hello_world sine model as first smoke target)
@@ -69,7 +69,7 @@ The shutdown happened AFTER all work was done and committed, but BEFORE the comm
 
 ## Recovery Verification Summary
 
-All Phase 4.2 success criteria were re-verified in this recovery session:
+All Phase 4.2a success criteria were re-verified in this recovery session:
 - [x] Git state clean, commit intact
 - [x] All source files present
 - [x] Stub build: SUCCESS (re-built)
@@ -85,4 +85,4 @@ The committed `model_data/model_data.cc` contains the **hello_world sine model**
 - ~20 params, ~17KB FlatBuffer
 - Serves as valid first smoke target for Phase 4.2
 
-DS-CNN v2 .tflite embedding is deferred to Phase 4.3 (model-size sweep).
+DS-CNN v2 .tflite embedding is deferred to Phase 4.2b (server) → Phase 4.2c (Windows).

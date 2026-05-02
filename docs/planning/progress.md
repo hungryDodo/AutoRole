@@ -1,7 +1,7 @@
 # progress.md
 
 Last updated: 2026-05-02
-Current phase: Phase 4.2 COMPLETE (recovery verified) — Next: Phase 4.3 model-size sweep
+Current phase: Phase 4.2a COMPLETE (TFLM runtime smoke, recovery verified) — Next: Phase 4.2b (server) generate real candidate model_data, then Phase 4.2c (Windows) run real candidate profiler
 
 ## Phase 3.8b: Role Selection Ergonomics + Phase 3.8 Result Consolidation (COMPLETED — 2026-05-01)
 

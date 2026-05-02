@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-02
-Phase focus: Phase 4.2 COMPLETE — ESP32-S3 TFLM Model Profiler Smoke verified on real hardware. Next: Phase 4.3 model-size sweep.
+Phase focus: Phase 4.2a COMPLETE — TFLM runtime smoke verified (sine model). Next: Phase 4.2b (server) generate real candidate model_data.
 
 ## Status
 

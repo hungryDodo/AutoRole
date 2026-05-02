@@ -1,8 +1,14 @@
-# Phase 4.2: Windows Real ESP32-S3 TFLM Model Profiler Board Test — Results
+# Phase 4.2a: Windows Real ESP32-S3 TFLM Runtime Smoke — Results
 
 **Date**: 2026/05/02
-**Status**: COMPLETE (verified by recovery session)
+**Status**: COMPLETE (TFLM runtime pipeline verified; real candidate model profiling PENDING)
 **Recovery audit**: [phase4_2_recovery_audit.md](phase4_2_recovery_audit.md)
+
+> **Phase definition**: Phase 4.2a validates ONLY the TFLM runtime pipeline (dependency, build,
+> flash, interpreter invoke, profiler logs) using the sine_hello_world model (~20 params).
+> It does NOT profile real candidate models (DS-CNN v2, CNN1D, MLP).
+> Real candidate model profiling is deferred to Phase 4.2c (Windows) after Phase 4.2b
+> (server-side model_data generation).
 
 ## 1. Git Sync Status
 
@@ -153,25 +159,31 @@ All results re-verified after Windows machine restart:
 - 4 skipped: env-dependent tests
 - Note: 34 tests requiring `numpy` could not run (ESP-IDF venv lacks numpy; full Python env needed)
 
-## 14. Phase 4.3 Readiness
+## 14. What Phase 4.2a Proved (and What It Didn't)
 
-**Phase 4.2 success criteria: ALL MET**
+### Pipeline Verified
 
-- [x] Real TFLM model on ESP32-S3 via TFLM invoke
-- [x] invoke_us captured: 225
-- [x] arena_bytes captured: 65536
-- [x] free_heap_before/after/min captured
-- [x] label/confidence_q/margin_q captured
-- [x] MODEL_PROFILER_INIT / MODEL_PROFILER_RESULT confirmed
-- [x] Full pipeline verified end-to-end: source → build → flash → monitor → metrics
-- [x] Recovery session confirmed build reproducibility
+- [x] esp-tflite-micro dependency resolves and links correctly
+- [x] TFLM C++ sources compile for ESP32-S3 (Xtensa)
+- [x] model_data FlatBuffer embedded and accessible at runtime
+- [x] TFLM interpreter init, allocate_tensors, invoke all succeed
+- [x] MODEL_PROFILER_INIT / MODEL_PROFILER_RESULT log format confirmed
+- [x] invoke_us, arena_bytes, free_heap, heap_delta all measurable
+- [x] Full pipeline end-to-end: source → build → flash → monitor → metrics
 
-### Phase 4.3 prerequisites
+### NOT Yet Done
 
-1. Generate real DS-CNN v2 / CNN1D / MLP `.tflite` models
-2. Embed as C arrays in `model_data/`
-3. Configure correct op resolver per model
-4. Adjust arena bytes per model (DS-CNN ~51KB, MLP ~82KB, CNN1D ~41KB)
-5. Sweep across model architectures and parameter counts
+- [ ] Real candidate model latency (DS-CNN v2, CNN1D, MLP)
+- [ ] Arena scaling behavior with larger models
+- [ ] Model-size sweep across architecture families
+- [ ] Multi-invoke statistical profiling (mean/min/max over N iterations)
 
-**No blockers. Phase 4.3 can proceed.**
+## 15. Next Steps
+
+| Phase | Where | What |
+|-------|-------|------|
+| **Phase 4.2b** | Server | Generate real DS-CNN v2 / CNN1D / MLP `.tflite` → embed as `model_data/*.cc` |
+| **Phase 4.2c** | Windows | Rebuild with real model_data, flash, collect candidate latency metrics |
+| **Phase 4.3** | Windows | Model-size sweep across architectures and parameter counts |
+
+**Phase 4.2a is DONE. Real candidate model profiling is PENDING Phase 4.2b/c.**

@@ -1,6 +1,24 @@
 # findings.md
 
-Last updated: 2026-05-01
+Last updated: 2026-05-02
+
+## Phase 4.2a TFLM Runtime Smoke Findings (2026-05-02)
+
+1. **esp-tflite-micro v1.3.5 integrates cleanly with ESP-IDF v6.0.1** — The ESP-IDF Component Manager resolves `espressif/esp-tflite-micro` and transitive `espressif/esp-nn` correctly. No manual CMake surgery needed.
+
+2. **TFLM is C++14; the profiler component must be .cpp** — `swarmsense_model_profiler.c` had to be renamed to `.cpp` and guarded with `extern "C"` in the header. C linkage alone was insufficient for TFLM header inclusion.
+
+3. **`esp_heap_caps.h` is the correct heap header for ESP-IDF v6.0** — `heap_caps.h` (legacy) is no longer available. `%u` format specifiers fail on Xtensa where `uint32_t` is `unsigned long`; use `%lu` with explicit casts.
+
+4. **`tflite::MicroMutableOpResolver` replaces `MicroOpResolver`** — The older `micro_op_resolver.h` header doesn't exist in esp-tflite-micro v1.3.5.
+
+5. **MSYS/Mingw env vars break `idf.py` on Windows** — ESP-IDF v6.0 detects MSYS and refuses to run. A `run_idf.py` wrapper that strips MSYS env vars and injects toolchain paths is required.
+
+6. **The sine_hello_world model is sufficient for pipeline smoke, insufficient for candidate profiling** — invoke_us=225 proves the TFLM interpreter works, but the model is trivial (1 FC layer, ~20 params). Real candidate models (DS-CNN v2 ~10K params, MLP ~148K params) will have 10-100x higher latency and different arena requirements.
+
+7. **64 KB arena is over-provisioned for the sine model** — arena_bytes=65536 with HEAP_DELTA=65716. The sine model's actual tensor requirements are ~2 KB. The current arena setting was chosen arbitrarily; real models need measured sizing.
+
+8. **Boot-time single invoke is adequate for smoke, not for statistical profiling** — One invoke at boot proves the pipeline works but cannot characterize latency distribution. Phase 4.2c should run at least 100 invokes for mean/min/max.
 
 ## Phase 4.1 TFLM/ESP-NN Integration Findings (2026-05-01)
 
