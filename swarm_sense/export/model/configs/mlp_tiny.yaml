@@ -1,0 +1,11 @@
+model_name: mlp_tiny
+architecture: mlp
+input_shape: [128, 9]
+num_classes: 8
+hidden_units: 16
+quantization: none
+intended_use: sanity
+expected_profile_phase: "4.2c"
+notes: >
+  Minimal MLP: Flatten(1152) -> Dense(16, ReLU) -> Dense(8).
+  Tiny footprint for smoke-test: ~18.5K params, ~75KB tflite.

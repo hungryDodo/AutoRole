@@ -20,10 +20,7 @@
 
 // Model metadata table
 static const profiler_model_metadata_t s_models[] = {
-    { "ds_cnn",  6, 128,  9, 51200 },
-    { "mlp",     6, 128,  9, 81920 },
-    { "cnn1d",   6, 128,  9, 40960 },
-    { "stub",    6, 128,  9, 65536 },
+    { CONFIG_AUTOROE_MODEL_PROFILER_MODEL, 6, 128, 9, 51200 },
 };
 
 static const uint8_t s_num_models = sizeof(s_models) / sizeof(s_models[0]);
@@ -203,15 +200,22 @@ void swarmsense_model_profiler_get_metadata(profiler_model_metadata_t* out_meta)
     if (!out_meta) return;
     memset(out_meta, 0, sizeof(*out_meta));
 #ifdef CONFIG_AUTOROE_MODEL_PROFILER_USE_TFLM
-    out_meta->name = "ds_cnn";
+    // Use model name from config
+    for (uint8_t i = 0; i < s_num_models; i++) {
+        if (strcmp(s_models[i].name, CONFIG_AUTOROE_MODEL_PROFILER_MODEL) == 0) {
+            memcpy(out_meta, &s_models[i], sizeof(*out_meta));
+            break;
+        }
+    }
 #else
     out_meta->name = "stub";
-#endif
     out_meta->num_classes = 6;
     out_meta->window_size = 128;
     out_meta->in_channels = 9;
+#endif
     out_meta->arena_bytes = s_arena_bytes;
-    printf("PROFILER_METADATA stub,6,128,9\n");
+    printf("PROFILER_METADATA %s,%d,%d,%d\n", out_meta->name, out_meta->num_classes,
+           out_meta->window_size, out_meta->in_channels);
 }
 
 uint32_t swarmsense_model_profiler_get_arena_size(const char* model_name)

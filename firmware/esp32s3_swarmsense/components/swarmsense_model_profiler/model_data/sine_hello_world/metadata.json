@@ -1,0 +1,8 @@
+{
+  "model_name": "sine_hello_world",
+  "description": "Hello world sine model - minimal sanity check",
+  "num_classes": 1,
+  "window_size": 1,
+  "in_channels": 1,
+  "arena_bytes": 2048
+}

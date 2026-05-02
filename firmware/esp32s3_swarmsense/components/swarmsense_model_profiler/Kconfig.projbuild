@@ -24,4 +24,13 @@ menu "SwarmSense Model Profiler"
             Micro-allocation arena size passed to TFLM interpreter.
             DS-CNN v2 typically needs 2-4 KB.
 
+    config AUTOROE_MODEL_PROFILER_MODEL
+        string "Model to use for profiling"
+        default "DSCNN_V2_SMALL"
+        help
+            Select which model to build for profiling.
+            DSCNN_V2_SMALL - Depthwise Separable CNN v2 (default, full HAR model)
+            CNN1D_SMALL - 1D Convolutional Network
+            SINE - Hello world sine model (sanity check only)
+
 endmenu

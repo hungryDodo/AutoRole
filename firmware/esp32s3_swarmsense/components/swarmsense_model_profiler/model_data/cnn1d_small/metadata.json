@@ -1,0 +1,10 @@
+{
+  "model_name": "cnn1d_small",
+  "array_symbol": "g_model_data",
+  "size_bytes": 19564,
+  "sha256": "d79bf5d8e658f8ff4ada0b5f066309cf4c887cdd60a76c1b4e2d77b0f108afaf",
+  "output_dir": "/home/appuser/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small/",
+  "status": "success",
+  "params": 3880,
+  "tflite_size_bytes": 19564
+}
