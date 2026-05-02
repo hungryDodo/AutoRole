@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-02
-Phase focus: Phase 4.2 IN PROGRESS — ESP32-S3 TFLM Model Profiler Docs + Phase 4.1 Hardware Execution Pending
+Phase focus: Phase 4.2 COMPLETE — ESP32-S3 TFLM Model Profiler Smoke verified on real hardware. Next: Phase 4.3 model-size sweep.
 
 ## Status
 

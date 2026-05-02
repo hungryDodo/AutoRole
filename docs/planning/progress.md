@@ -1,7 +1,7 @@
 # progress.md
 
 Last updated: 2026-05-02
-Current phase: Phase 4.2 IN PROGRESS — ESP32-S3 TFLM Model Profiler Docs + Phase 4.1 Hardware Execution Pending
+Current phase: Phase 4.2 COMPLETE (recovery verified) — Next: Phase 4.3 model-size sweep
 
 ## Phase 3.8b: Role Selection Ergonomics + Phase 3.8 Result Consolidation (COMPLETED — 2026-05-01)
 
