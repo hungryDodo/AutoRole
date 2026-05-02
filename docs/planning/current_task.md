@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-02
-Phase focus: Phase 4.2a COMPLETE — TFLM runtime smoke verified (sine model). Next: Phase 4.2b (server) generate real candidate model_data.
+Phase focus: Phase 4.2c COMPLETE (closure) — CNN1D small board-proven (invoke_us=86606); DS-CNN v2 float32 RAM-blocked. Next: server generate int8/tiny/PSRAM DS-CNN variants + CNN1D scale variants for Phase 4.3.
 
 ## Status
 

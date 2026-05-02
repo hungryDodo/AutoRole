@@ -1,7 +1,7 @@
 # progress.md
 
 Last updated: 2026-05-02
-Current phase: Phase 4.2a COMPLETE (TFLM runtime smoke, recovery verified) — Next: Phase 4.2b (server) generate real candidate model_data, then Phase 4.2c (Windows) run real candidate profiler
+Current phase: Phase 4.2c COMPLETE (closure) — CNN1D small board-proven (86.6ms, 64KB arena); DS-CNN v2 float32 RAM-blocked (295KB peak > 284KB DRAM); source fixes committed (ed778f6). Next: server generate int8/tiny DS-CNN + CNN1D scale variants → Phase 4.3 model-size sweep.
 
 ## Phase 3.8b: Role Selection Ergonomics + Phase 3.8 Result Consolidation (COMPLETED — 2026-05-01)
 

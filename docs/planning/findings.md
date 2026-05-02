@@ -2,6 +2,24 @@
 
 Last updated: 2026-05-02
 
+## Phase 4.2c Real Candidate Profiling Findings (2026-05-02)
+
+1. **CNN1D small runs on ESP32-S3 at 86.6 ms float32** — Conv1D(16, k=7) → Conv1D(32, k=5) → GAP → Dense(8), 3,880 params, 19.5 KB .tflite. 64 KB arena sufficient. This is the first real HAR candidate model profiled on the board.
+
+2. **DS-CNN v2 float32 blocked by peak tensor memory, not by op support** — Peak intermediate tensor 128×9×64×4 = ~295 KB exceeds internal DRAM (284 KB). All three arena sizes (64/128/192 KB) fail at AllocateTensors. The arena malloc succeeds at all sizes — the problem is tensor placement within the arena, not heap fragmentation.
+
+3. **20-op MicroMutableOpResolver is sufficient for both CNN1D and DS-CNN v2** — Mean, StridedSlice, Squeeze, and Transpose were missing from the original 10-op resolver. Adding these (plus Pack, Unpack, Sub, ExpandDims for safety) enabled CNN1D to run. DS-CNN v2 still fails, but the error is arena exhaustion, not missing ops.
+
+4. **`g_model_data` vs `model_data` symbol mismatch** — Phase 4.2b generated model_data.cc with array name `g_model_data`, but the profiler references `model_data`. A simple `#define` alias fixes this without modifying the large .cc files.
+
+5. **`PROFILER_ARENA_BYTES_DEFAULT` header constant is more reliable than Kconfig** — ESP-IDF v6.0 sdkconfig.cmake resists manual edits; the simplest path is a compile-time default in the header, overridable via the function parameter.
+
+6. **IDF v6.0 breaks `driver/gpio.h` — use `esp_driver_gpio`** — The `swarmsense_profiler` component from Phase 4.0b included `<driver/gpio.h>`, which was moved to the `esp_driver_gpio` component in IDF v6.0. The CMake REQUIRES must list `esp_driver_gpio`, not just `driver`.
+
+7. **Binary partition nearly full with 20-op resolver + ESP-NOW stack** — CNN1D binary is ~987 KB in a 1 MB partition (2% free). Adding more ops or models may require partition resize or component stripping.
+
+8. **sdkconfig.defaults arena value not propagated to sdkconfig.cmake on reconfigure** — In IDF v6.0, `config/sdkconfig.cmake` is the authoritative config file. Changing `sdkconfig.defaults` and running `reconfigure` does not always regenerate it correctly when the existing config is cached.
+
 ## Phase 4.2a TFLM Runtime Smoke Findings (2026-05-02)
 
 1. **esp-tflite-micro v1.3.5 integrates cleanly with ESP-IDF v6.0.1** — The ESP-IDF Component Manager resolves `espressif/esp-tflite-micro` and transitive `espressif/esp-nn` correctly. No manual CMake surgery needed.
