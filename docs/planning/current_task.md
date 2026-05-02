@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-02
-Phase focus: Phase 4.4-v3 IN PROGRESS — AutoRole role architecture and dual runtime (细胞分化). Flash model store, backbone/role head managers, CWRU parser skeleton, integration tests.
+Phase focus: Phase 4.4-v3b IN PROGRESS — Integration audit, branch reconciliation, board readiness check. Phase 4.4-v3 (细胞分化) architecture implementation complete; Phase 4.4-v3b is post-commit audit before Windows Phase 4.5.
 
 ## Status
 
@@ -43,11 +43,30 @@ Phase focus: Phase 4.4-v3 IN PROGRESS — AutoRole role architecture and dual ru
 - **Phase 4.1: COMPLETED** ✅ — TFLM/ESP-NN integration + Windows handoff
 - **Phase 4.2: COMPLETED** ✅ — Real candidate model_data committed + Windows profiling executed
 - **Phase 4.3: COMPLETED** ✅ — Hardware-Aware Scheduler Characterization + Dual Runtime + Memory-Aware NAS + System Co-Design
-  - Design overview: `phase4_3_design_overview.md` (done)
-  - Unified experiment matrix: `phase4_3_unified_experiment_matrix.md` (done)
-  - CSV templates: `docs/planning/templates/` (done)
-  - Search framework: `swarm_sense/search/` (done by nas-search-agent)
-  - Memory policy component skeleton: `firmware/.../swarmsense_memory_policy/` (done)
+- **Phase 4.4-v3: COMPLETED** ✅ — AutoRole role architecture + dual runtime (细胞分化) — commit 9fa1496 on origin/main
+  - Design overview: `phase4_4_v3_design_overview.md` (864 lines)
+  - Role architecture: `swarm_sense/roles/` (6 modules, 45 tests)
+  - CW-Gossip-Role protocol: role_message.py + role_auction.py + C header (22 tests)
+  - Flash-as-Model-Store: `model_store/` + autorole_model_store component (26 tests)
+  - AutoRole partitions: `partitions_autorole.csv`, `partitions_autorole_release.csv` (9 tests)
+  - INT8 model export CLI + esp32_model_config.yaml (30 tests)
+  - ESP-DL route: docs + stub + configs (21 tests)
+  - Scheduler schema v3 + runtime_characterization_v3.py (41 tests)
+  - Peak memory analyzer v3 + risk_scorer.py (32 tests)
+  - Memory-aware NAS v3: staged_search + pareto_selector + role_head_search (30 tests)
+  - PSRAM policy v3: role-aware buffer assignment (32 tests)
+  - Transport backend: selectable backends ESP-NOW/UDP/BLE (38 tests)
+  - CWRU parser skeleton + dataset plan + Windows runbook + integration tests (248 total)
+- **Phase 4.4-v3b: IN PROGRESS** — Integration audit + branch reconciliation + board readiness check
+  - 6 audit documents generated
+  - Phase 4.4-v3 tests: 248 passing ✅
+  - Phase 4.3 backward compat: 73 passing ✅
+  - compileall: clean ✅
+  - Full suite: 837 passed, 28 failed (pre-existing failures in Phase 3.7/3.8/4.0 profile parsers)
+  - Branch: HEAD at 9fa1496 on origin/main — no merge needed ✅
+  - Artifact safety: smoke binaries properly untracked + .gitignore updated ✅
+  - Skeletons identified: autorole_model_store (mock FATFS), espdl_model (stub), int8_export (placeholder)
+  - Blockers for Windows Phase 4.5: NONE for build; real INT8 models need Windows + TensorFlow
   - UDP transport skeleton: `firmware/.../swarmsense_transport_udp/` (done)
   - Partition tables: `partitions_profiler.csv`, `partitions_release.csv` (done)
   - Tests: `tests/test_phase4_3_*.py` (5 files created)

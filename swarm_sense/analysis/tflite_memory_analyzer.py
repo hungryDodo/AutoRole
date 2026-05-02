@@ -314,6 +314,64 @@ def analyze_model(path: str) -> TFLiteModelInfo:
     return model
 
 
+def analyze_batch(model_paths: list[str]) -> list[TFLiteModelInfo]:
+    """
+    Analyze multiple models in batch.
+
+    Args:
+        model_paths: List of paths to .tflite model files.
+
+    Returns:
+        List of TFLiteModelInfo objects.
+    """
+    return [TFLiteModelInfo.from_file(path) for path in model_paths]
+
+
+def generate_batch_report(
+    models: list[TFLiteModelInfo],
+    output_path: str | Path,
+    format: str = "json",
+) -> None:
+    """
+    Generate a batch report for multiple analyzed models.
+
+    Args:
+        models: List of TFLiteModelInfo objects.
+        output_path: Output file path.
+        format: Report format ('json' or 'csv').
+    """
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    if format == "json":
+        report = {
+            "total_models": len(models),
+            "models": [m.to_dict() for m in models],
+        }
+        with open(output_path, "w") as f:
+            json.dump(report, f, indent=2)
+    elif format == "csv":
+        import csv
+
+        with open(output_path, "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow([
+                "model_name", "file_size_bytes", "num_tensors",
+                "peak_activation_bytes", "estimated_min_arena_bytes",
+                "would_fit_esp32s3",
+            ])
+            for m in models:
+                fits, _ = m.would_fit_in_esp32s3_dram()
+                writer.writerow([
+                    Path(m.path).stem,
+                    m.file_size_bytes,
+                    len(m.tensors),
+                    m.get_peak_activation_bytes(),
+                    m.estimate_tflm_arena_requirements()["estimated_min_arena_bytes"],
+                    fits,
+                ])
+
+
 def main() -> None:
     """CLI entry point."""
     import argparse

@@ -1,8 +1,10 @@
 """Message schemas for gossip communication."""
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import List, Tuple, Union
+from typing import List, Tuple, Union, Optional
 import numpy as np
+
+from .role_message import RoleMessage, ROLE_PROTOCOL_MSG_SIZE
 
 
 @dataclass
@@ -81,3 +83,68 @@ def message_bits(representation: str, num_classes: int, top_k: int = 1) -> float
         return float(num_classes * 32)
     else:
         raise ValueError(f"Unknown representation: {representation}")
+
+
+@dataclass
+class RoleAwareMessage(GossipMessage):
+    """Gossip message with optional role auction data.
+
+    This extends the base GossipMessage with role-specific fields
+    for the CW-Gossip-Role two-round auction protocol.
+
+    Attributes:
+        role_claim: Role this node is offering (optional, None if not in auction)
+        role_bid: Confidence/quality metric for auction (optional)
+        auction_round: Current auction round 0/1/2 (optional)
+    """
+    label: Optional[int] = None
+    entries: Optional[List[Tuple[int, float]]] = None
+    logits: Optional[np.ndarray] = None
+    role_claim: Optional[int] = None
+    role_bid: Optional[float] = None
+    auction_round: Optional[int] = None
+
+    def __init__(
+        self,
+        sender_id: int,
+        round: int,
+        representation: str,
+        label: Optional[int] = None,
+        entries: Optional[List[Tuple[int, float]]] = None,
+        logits: Optional[np.ndarray] = None,
+        role_claim: Optional[int] = None,
+        role_bid: Optional[float] = None,
+        auction_round: Optional[int] = None,
+    ):
+        super().__init__(
+            sender_id=sender_id,
+            round=round,
+            representation=representation,
+        )
+        self.label = label
+        self.entries = entries
+        self.logits = logits
+        self.role_claim = role_claim
+        self.role_bid = role_bid
+        self.auction_round = auction_round
+
+    def has_role_data(self) -> bool:
+        """Check if this message contains role auction data."""
+        return (
+            self.role_claim is not None
+            and self.role_bid is not None
+            and self.auction_round is not None
+        )
+
+    def to_bytes(self) -> bytes:
+        """Serialize RoleAwareMessage to bytes.
+
+        Returns:
+            Serialized bytes for transmission
+        """
+        raise NotImplementedError("Use RoleMessage for role-specific serialization")
+
+    @classmethod
+    def from_bytes(cls, data: bytes) -> RoleAwareMessage:
+        """Deserialize RoleAwareMessage from bytes."""
+        raise NotImplementedError("Use RoleMessage for role-specific deserialization")

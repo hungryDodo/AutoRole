@@ -1,0 +1,27 @@
+menu "AutoRole Model Store"
+
+    config AUTOROLE_MODEL_STORE_ENABLE
+        bool "Enable AutoRole Model Store"
+        default y
+        help
+            Enable the Flash-as-Model-Store component for AutoRole.
+
+    config AUTOROLE_MODEL_STORE_BACKBONE_PARTITION
+        string "Backbone partition name"
+        default "backbone_model"
+        help
+            FAT partition name for storing backbone model.
+
+    config AUTOROLE_MODEL_STORE_ROLE_HEADS_PARTITION
+        string "Role heads partition name"
+        default "role_heads"
+        help
+            FAT partition name for storing role heads.
+
+    config AUTOROLE_MODEL_STORE_REGISTRY_NVS
+        string "NVS namespace for role registry"
+        default "role_reg"
+        help
+            NVS namespace for persisting role assignments.
+
+endmenu

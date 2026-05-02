@@ -140,6 +140,11 @@ argos_sim/build/
 # Agent session state
 .claude/
 
+# Host smoke test binaries (compiled, not source)
+swarm_sense/export/router/host_multinode/multinode_smoke
+swarm_sense/export/router/host_smoke/test_margin_router
+swarm_sense/export/router/host_transport_replay/transport_replay_smoke
+
 # Phase 4.0 isolated venv (TensorFlow CPU only, do not commit)
 .venv-tflite/
 

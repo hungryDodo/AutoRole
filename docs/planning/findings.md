@@ -2,6 +2,38 @@
 
 Last updated: 2026-05-02
 
+## Phase 4.4-v3b Integration Audit Findings (2026-05-02)
+
+### Git/Branch
+- HEAD at 9fa1496 on origin/main — Phase 4.4-v3 pushed directly to main, no merge needed
+- Working tree dirty with legitimate Phase 4.4-v3b audit fixes (.gitignore updated, memory_policy enhanced, tflite_memory_analyzer updated, protocols extended)
+- Windows should pull main: `git checkout main && git pull origin main`
+
+### Architecture Consistency
+- Python RoleType and C autorole_role_id_t: PERCEPTION_HAR, PERCEPTION_CWRU, PERCEPTION_FUSION all consistent
+- State machine: all 6 states (INIT/SYNC/SENSING_GENERAL/ROLE_ASSIGNED/ROLE_FALLBACK/RELAY) implemented
+- CW-Gossip-Role: 16-byte message, 3-round auction, deterministic winner (highest bid, tie-break by lowest node_id)
+- PSRAM hot/cold with graceful fallback: fully implemented in C
+- Transport backend selection API: ESPNOW + UDP + BLE, stub implementations for UDP/BLE
+
+### Stub/Skeleton Inventory
+1. **autorole_model_store.c**: mock FATFS, always returns valid — not accessing real Flash
+2. **espdl_model.c**: all functions return ESP_DL_ERR_NOT_IMPLEMENTED
+3. **int8_export.py**: writes placeholder `b"TFL3"` files, no real quantization
+4. **role_protocol.c**: stub returns ROLE_ERR_NOT_IMPLEMENTED
+5. **model_data_int8/**: only README.md, no real model data (.tflite files)
+
+### Model Data
+- CNN1D_SMALL: 122KB model_data.cc ✅ (in swarmsense_model_profiler/model_data/cnn1d_small/)
+- DSCNN_V2_SMALL: 105KB model_data.cc ✅ (in swarmsense_model_profiler/model_data/dscnn_v2_small/)
+- INT8 variants: NOT generated yet (needs TensorFlow on Windows)
+
+### Full Test Suite
+- 837 passed, 28 failed — pre-existing failures in Phase 3.7/3.8/4.0 profile parsers (not introduced by v3)
+- Phase 4.4-v3: 248 tests passing ✅
+- Phase 4.3 backward compat: 73 tests passing ✅
+- compileall: clean ✅
+
 ## Phase 4.3 Integration Findings (2026-05-02)
 
 1. **INT8-first approach is mandatory for DS-CNN v2** — FP32 peak tensor ~295KB exceeds ESP32-S3 internal DRAM ~284KB; INT8 reduces 4x to ~74KB enabling board deployment.

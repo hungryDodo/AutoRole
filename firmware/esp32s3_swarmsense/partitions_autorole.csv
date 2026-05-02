@@ -1,0 +1,13 @@
+# ESP-IDF Partition Table for ESP32-S3 (AutoRole v3)
+# Flash layout: bootloader=0x1000, partition_table=0x8000
+# Factory: 3MB profiler / 2MB release
+# backbone_model: 1MB FAT for shared backbone
+# role_heads: 1MB FAT for perception role heads
+# role_registry: 64KB NVS for role assignments
+Name,         Type, SubType, Offset,   Size,     Flags
+nvs,          data, nvs,     0x9000,  0x40000,
+phy_init,     data, phy,     0xd000,  0x1000,
+factory,      app,  factory, 0xe000,  0x300000,
+backbone_model, data, fat,   ,        0x100000,
+role_heads,   data, fat,     ,        0x100000,
+role_registry, data, nvs,    ,        0x10000,

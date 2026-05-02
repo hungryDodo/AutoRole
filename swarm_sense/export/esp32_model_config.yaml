@@ -1,0 +1,76 @@
+# ESP32-S3 Model Configuration for TFLM Deployment
+# Phase 4.4-v3 INT8 Model Preparation
+
+models:
+  cnn1d_small:
+    display_name: "CNN1D Small"
+    quantization: int8
+    input_shape: [1, 128, 9]
+    output_classes: 6
+    arena_size_kb: 64
+    expected_invoke_ms: 87
+    notes: "Board-proven at FP32; INT8 reduces peak memory 4x"
+    quantization_info:
+      input_scale: 0.007843137
+      input_zero_point: -128
+      output_scale: 0.007843137
+      output_zero_point: -128
+
+  cnn1d_tiny:
+    display_name: "CNN1D Tiny"
+    quantization: int8
+    input_shape: [1, 64, 9]
+    output_classes: 6
+    arena_size_kb: 32
+    expected_invoke_ms: 50
+    notes: "Fastest model, good for low-power scenarios"
+    quantization_info:
+      input_scale: 0.007843137
+      input_zero_point: -128
+      output_scale: 0.007843137
+      output_zero_point: -128
+
+  dscnn_v2_small:
+    display_name: "DS-CNN v2 Small"
+    quantization: int8
+    input_shape: [1, 128, 9]
+    output_classes: 6
+    arena_size_kb: 128
+    expected_invoke_ms: 120
+    notes: "Highest accuracy; FP32 blocked at 295KB > 284KB DRAM limit"
+    quantization_info:
+      input_scale: 0.007843137
+      input_zero_point: -128
+      output_scale: 0.007843137
+      output_zero_point: -128
+    fp32_blocked:
+      reason: "Peak tensor ~295KB exceeds 284KB DRAM"
+      solution: "INT8 reduces 4x to ~74KB"
+
+  dscnn_v2_tiny:
+    display_name: "DS-CNN v2 Tiny"
+    quantization: int8
+    input_shape: [1, 64, 9]
+    output_classes: 6
+    arena_size_kb: 64
+    expected_invoke_ms: 80
+    notes: "Good accuracy/performance trade-off"
+    quantization_info:
+      input_scale: 0.007843137
+      input_zero_point: -128
+      output_scale: 0.007843137
+      output_zero_point: -128
+
+# Global ESP32-S3 settings
+esp32s3:
+  target: "esp32s3"
+  tensor_arena_alignment: 64  # bytes, must be 64-byte aligned
+  max_arena_size_kb: 128
+  notes: "INT8 models should fit within 64-128KB arena depending on model"
+
+# Export settings
+export:
+  output_dir: "firmware/esp32s3_swarmsense/components/swarmsense_model/model_data_int8"
+  format: "tflite"
+  requires_tf_windows: true
+  note: "Real model data requires Windows with TensorFlow installed"

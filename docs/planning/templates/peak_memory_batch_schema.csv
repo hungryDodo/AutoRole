@@ -1,0 +1,7 @@
+model_name,role_id,arena_request_bytes,peak_tensor_bytes,risk_score,risk_label,safe_margin_bytes,fits_esp32s3,file_size_bytes,suggested_opts
+cnn1d_small,sensor,25088,16384,0,safe,258944,true,19584,"int8_quantization,layer_reduction"
+cnn1d_tiny,sensor,25088,16384,0,safe,258944,true,19584,"int8_quantization,layer_reduction"
+dscnn_v2_small,router,303104,294912,2,critical,-19072,false,16896,"int8_quantization,layer_reduction,weight_pruning,psram_offload"
+dscnn_v2_tiny,router,303104,294912,2,critical,-19072,false,16896,"int8_quantization,layer_reduction,weight_pruning,psram_offload"
+mlp_small,aggregator,303104,294912,2,critical,-19072,false,299520,"int8_quantization,layer_reduction,weight_pruning,psram_offload"
+mlp_tiny,aggregator,303104,294912,2,critical,-19072,false,299520,"int8_quantization,layer_reduction,weight_pruning,psram_offload"

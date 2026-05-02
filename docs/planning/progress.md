@@ -1,9 +1,74 @@
 # progress.md
 
 Last updated: 2026-05-02
-Current phase: Phase 4.3 IN PROGRESS — Hardware-aware runtime characterization + dual runtime + memory-aware NAS.
+Current phase: Phase 4.4-v3b IN PROGRESS — Integration audit, branch reconciliation, board readiness check. Phase 4.4-v3 completed (commit 9fa1496). Phase 4.4-v3b is post-commit audit before Windows Phase 4.5.
 
-## Phase 4.3: Hardware-Aware Runtime Characterization + Co-Design (IN PROGRESS — 2026-05-02)
+## Phase 4.4-v3b: Integration Audit (IN PROGRESS — 2026-05-02)
+
+### Session Focus
+Post-commit audit of Phase 4.4-v3 (细胞分化) before Windows Phase 4.5 board readiness.
+
+### Audit Documents Generated
+- `phase4_4_v3b_git_branch_audit.md` — Branch at 9fa1496 on origin/main, no merge needed
+- `phase4_4_v3b_artifact_safety_audit.md` — Smoke binaries untracked, .gitignore updated
+- `phase4_4_v3b_architecture_consistency_audit.md` — 8 BOARD, 4 SKELETON, 1 FUTURE modules
+- `phase4_4_v3b_model_runtime_audit.md` — model_data_int8/ empty (README only), real models need Windows+TensorFlow
+- `phase4_4_v3b_schema_search_audit.md` — Schema v3 complete, staged search stages 1-2 server-executable
+- `phase4_4_v3b_firmware_build_audit.md` — idf.py not on server; structural audit only; skeletons identified
+- `phase4_5_windows_handoff_after_v3b.md` — Build order, arena matrix, smoke tests, partition selection
+
+### Test Results
+- Phase 4.4-v3 tests: 248 passing ✅
+- Phase 4.3 backward compat: 73 passing ✅
+- compileall: clean ✅
+- Full pytest: 837 passed, 28 failed (pre-existing Phase 3.7/3.8/4.0 profile parser failures)
+
+### 28 Pre-existing Test Failures
+All in Phase 3.7/3.8/4.0 profile parser tests — not introduced by Phase 4.4-v3:
+- test_phase3_7_profile_log_parser.py: 1 failure (startup_grace_note)
+- test_phase3_8_profile_parser_sanity.py: 6 failures (seq_seen, expected_packets, packet_loss, router_decisions, startup_grace)
+- test_phase4_0_firmware_profiler_structure.py: 3 failures (header_api, stub_compiles, cmake_simple)
+- test_phase4_0_model_export_structure.py: 1 failure (model_profiler_stub)
+- test_swarmsense_profiler_component.py: 3 failures (profiler_source, header_defines, c_source_is_stub)
+
+### Skeleton Modules Identified
+- `autorole_model_store.c`: mock FATFS stub (not accessing real Flash partitions)
+- `espdl_model.c`: returns ERR_NOT_IMPLEMENTED (no active implementation branch)
+- `int8_export.py`: placeholder `b"TFL3"` files only (real export needs TensorFlow on Windows)
+- `model_data_int8/`: only README.md, no real model data
+
+### Blockers for Windows Phase 4.5
+- NONE for build/partition testing
+- Real INT8 model data: requires Windows + TensorFlow (use model_export_cli.py)
+- PSRAM hot/cold offload: needs real PSRAM measurement
+- Flash model loading: needs real FATFS + NVS + actual model files
+- Role head loading: needs real Flash partition + backbone_model + role_heads partitions
+
+### Windows Phase 4.5 Recommended Test Order
+1. Stub build: `idf.py -B build_v3_stub build`
+2. CNN1D_SMALL_INT8: `idf.py -B build_v3_cnn1d_int8 -DAUTOROE_MODEL_PROFILER_MODEL=CNN1D_SMALL build`
+3. DSCNN_V2_SMALL_INT8: `idf.py -B build_v3_dscnn_int8 -DAUTOROE_MODEL_PROFILER_MODEL=DSCNN_V2_SMALL build`
+4. Arena matrix: 32/64/96/128KB per model
+5. Role protocol encode/decode smoke (stubs — will return NOT_IMPLEMENTED)
+6. Transport backend: ESP-NOW works, UDP/BLE stubs
+
+## Phase 4.4-v3: AutoRole Role Architecture + Dual Runtime (COMPLETED — 2026-05-02)
+
+### Commit
+`9fa1496 feat: add Phase 4.4-v3 AutoRole role architecture and dual runtime (细胞分化)`
+
+### Key Components
+- Shared backbone + role heads architecture with Flash-as-Model-Store
+- Perception × Computation orthogonal role matrix
+- CW-Gossip-Role two-round deterministic auction protocol
+- State machine: INIT → SYNC → SENSING_GENERAL → ROLE_ASSIGNED → ROLE_FALLBACK → RELAY
+- Dual runtime: TFLM+ESP-NN (primary) + ESP-DL+ESP-PPQ (deferred stub)
+- Staged memory-aware NAS: 5-stage pipeline
+- Role-aware PSRAM hot/cold buffer management
+- Selectable transport backends: ESP-NOW / UDP / BLE / WiFi
+
+### Test Suite
+248 Phase 4.4-v3 tests passing across 10 test files
 
 ### Session Focus
 Integration, documentation, tests, and commit for Phase 4.3.
