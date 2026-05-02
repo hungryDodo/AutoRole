@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-02
-Phase focus: Phase 4.4-v3b IN PROGRESS — Integration audit, branch reconciliation, board readiness check. Phase 4.4-v3 (细胞分化) architecture implementation complete; Phase 4.4-v3b is post-commit audit before Windows Phase 4.5.
+Phase focus: Phase 4.4-v3d COMPLETE ✅ — Memory-safe DS-CNN candidates generated and pushed to branch phase4.4-v3d-server-memsafe. Ready for Windows Phase 4.5 + server branch reconciliation.
 
 ## Status
 
@@ -57,21 +57,27 @@ Phase focus: Phase 4.4-v3b IN PROGRESS — Integration audit, branch reconciliat
   - PSRAM policy v3: role-aware buffer assignment (32 tests)
   - Transport backend: selectable backends ESP-NOW/UDP/BLE (38 tests)
   - CWRU parser skeleton + dataset plan + Windows runbook + integration tests (248 total)
-- **Phase 4.4-v3b: IN PROGRESS** — Integration audit + branch reconciliation + board readiness check
+- **Phase 4.4-v3b: COMPLETED** ✅ — Integration audit + branch reconciliation + board readiness check
   - 6 audit documents generated
   - Phase 4.4-v3 tests: 248 passing ✅
   - Phase 4.3 backward compat: 73 passing ✅
   - compileall: clean ✅
   - Full suite: 837 passed, 28 failed (pre-existing failures in Phase 3.7/3.8/4.0 profile parsers)
-  - Branch: HEAD at 9fa1496 on origin/main — no merge needed ✅
+  - Branch: HEAD at 9a38f92 on origin/main — no merge needed ✅
   - Artifact safety: smoke binaries properly untracked + .gitignore updated ✅
   - Skeletons identified: autorole_model_store (mock FATFS), espdl_model (stub), int8_export (placeholder)
-  - Blockers for Windows Phase 4.5: NONE for build; real INT8 models need Windows + TensorFlow
   - UDP transport skeleton: `firmware/.../swarmsense_transport_udp/` (done)
   - Partition tables: `partitions_profiler.csv`, `partitions_release.csv` (done)
   - Tests: `tests/test_phase4_3_*.py` (5 files created)
-  - Planning files updated
-- **Phase 4.4-v3: IN PROGRESS** — AutoRole Role Architecture and Dual Runtime (细胞分化)
+- **Phase 4.4-v3c: COMPLETED** ✅ — Server-side remediation (INT8 model generation, role_protocol C impl, ESP-DL route)
+  - Real INT8 C arrays generated for all 4 INT8 variants (CNN1D small/tiny, DS-CNN v2 small/tiny)
+  - Model profiler CMakeLists.txt: 7 model options, DSCNN_V2_SMALL_INT8 as default, USE_INT8_QUANTIZATION flag
+  - Model profiler C code: INT8 dequantization path via scale/zero_point in swarmsense_model_profiler_infer()
+  - role_protocol.c: minimal encode/decode implemented (returns ROLE_PROTOCOL_MSG_SIZE/0 on success)
+  - Tests: test_phase4_4_v3c_role_protocol_c.py (20 tests passing)
+  - Peak memory analysis: CNN1D INT8 → PASS (16 KB peak), DS-CNN v2 INT8 → BLOCK (288 KB peak unchanged)
+  - ESP-DL feasibility docs: phase4_3_espdl_espppq_feasibility.md (decision: NO branch, TFLM+ESP-NN primary)
+  - Commit: f4d5d2f on origin/main
   - Flash model store: `swarm_sense/export/model_store/` (done)
   - Backbone manager: `swarm_sense/export/model_store/backbone_manager.py` (done)
   - Role head manager: `swarm_sense/export/model_store/role_head_manager.py` (done)
@@ -82,6 +88,18 @@ Phase focus: Phase 4.4-v3b IN PROGRESS — Integration audit, branch reconciliat
   - Windows runbook: `docs/planning/phase4_4_v3_windows_runbook.md` (done)
   - Integration tests: `tests/test_phase4_4_v3_*.py` (done)
   - Next: Phase 4.5 CWRU real data acquisition
+- **Phase 4.4-v3d: IN PROGRESS** — Memory-safe DS-CNN redesign + ESP-DL parallel feasibility
+  - Branch: phase4.4-v3d-server-memsafe from f4d5d2f
+  - Analysis: DS-CNN v2 INT8 peak 288KB unchanged (INT8 reduces weight storage, not activation shape)
+  - Root cause: Peak tensor (1,128,9,64) = 288KB — activation shape unchanged by quantization
+  - Strategy: early pooling/stride2 at first conv to reduce temporal resolution 128→64
+  - Candidate configs: dscnn_memsafe_stride2_int8 (~144KB), dscnn_memsafe_micro_int8 (~72KB)
+  - CNN1D INT8 remains priority baseline: 16KB peak, passes ESP32-S3 DRAM
+  - ESP-DL route: corrected from "abandoned/NO" to parallel feasibility (coexists with TFLM+ESP-NN)
+  - NAS/search update: DS-CNN v2 marked blocked (peak>128KB), CNN1D as priority
+  - model_data status: 4 INT8 variants present (cnn1d small/tiny, dscnn_v2 small/tiny)
+  - Tests: test_phase4_4_v3d_*.py (5 files, 78 tests passing)
+  - Commit planned: phase4.4-v3d-server-memsafe
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke

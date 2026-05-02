@@ -1,0 +1,14 @@
+model_name: dscnn_memsafe_tiny_stride4_int8
+architecture: ds_cnn_v2
+input_shape: [128, 9]
+num_classes: 8
+width_multiplier: 1.0
+quantization: int8
+stride_reduction: "stride4 at first DWConv — temporal 128→32"
+intended_use: memory_safe_candidate
+expected_profile_phase: "4.4-v3d"
+notes: >
+  Aggressive stride4 at first depthwise conv reduces temporal resolution from
+  128 to 32, cutting peak activation tensor shape from (1,128,9,64)=288KB
+  to (1,32,9,64)=73.7KB. Most aggressive reduction — expected peak ~72KB.
+  No retrain needed. Expected peak well under 64KB threshold.

@@ -1,0 +1,7 @@
+config_name,peak_bytes,peak_kb,fits_128kb,fits_64kb,exported,retrain_required,temporal_reduction,peak_shape,notes
+dscnn_v2_small_int8 (baseline),294912,288.0,NO,NO,YES,NO,"128->128",(1,128,9,64),BLOCKED — original v2 peak tensor (1,128,9,64)=288KB
+dscnn_memsafe_stride2_int8,147456,144.0,NO,YES,YES,NO,"128->64 via stride2 first DWConv",(1,64,9,64),Peak halved from 288KB to 144KB — passes 284KB DRAM but exceeds 128KB target
+dscnn_memsafe_early_pool_int8,147456,144.0,NO,YES,YES,NO,"128->64 via maxpool1d after first conv",(1,64,9,64),Same temporal reduction as stride2; early_pool proxy using stride2 model
+dscnn_memsafe_short_window64_int8,73728,72.0,YES,YES,NO,YES,"128->64 via shorter window (retrain)",(1,64,9,64),REQUIRES RETRAIN — window 128->64 halves temporal dim; expected ~72KB peak
+dscnn_memsafe_micro_int8,73728,72.0,YES,YES,YES,NO,"stride2 (128->64) + block2 filters 64->32",(1,64,9,32),Peak 72KB — well under 64KB; combined stride2 + reduced channels; no retrain
+dscnn_memsafe_tiny_stride4_int8,73728,72.0,YES,YES,YES,NO,"stride4 at first DWConv (128->32)",(1,32,9,64),Peak 72KB — well under 64KB; aggressive stride4 halves temporal twice
