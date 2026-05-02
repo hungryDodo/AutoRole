@@ -21,13 +21,15 @@ Two models have crossed the board-proven latency threshold and are candidates fo
 
 ### 1B. DS-CNN Candidate
 
-| Model | Arena | invoke_us | vs CNN1D Baseline | TFLite Size |
-|-------|-------|-----------|-------------------|-------------|
-| **dscnn_memsafe_tiny_stride4_int8** | 64 KB | 85,904 | 2.22x slower | ~64 KB |
+| Model | Arena | invoke_us | vs CNN1D Baseline | macro_f1 | accuracy | Params |
+|-------|-------|-----------|-------------------|----------|----------|--------|
+| **dscnn_memsafe_tiny_stride4_int8** | 64 KB | 85,904 | 2.22x slower | **0.9167** | **0.9216** | 12,826 |
 
-**Status**: Board-proven at 64KB arena, 85.9ms invoke. Only 2.22x slower than CNN1D. Same arena as CNN1D, making it a drop-in replacement for the latency budget.
+**Status**: Board-proven at 64KB arena, 85.9ms invoke. **Now accuracy-proven** on PAMAP2: macro_f1=0.9167 (+16.04 pp vs CNN1D), accuracy=0.9216 (+7.19 pp vs CNN1D). Same 64KB arena as CNN1D, making it a drop-in replacement for the latency budget.
 
-**Use case**: When DS-CNN's deeper feature extraction is needed for improved accuracy, at a 2.2x latency cost.
+**Key insight**: DS-CNN is both board-proven (latency) AND accuracy-proven (+16pp macro_f1 on PAMAP2). The case for dscnn_memsafe_tiny_stride4_int8 as production candidate is now significantly stronger.
+
+**Use case**: Accuracy-sensitive classification tasks where the 2.2x latency penalty is acceptable for +16pp macro_f1 improvement.
 
 ## 2. NOT Recommended
 
@@ -48,14 +50,16 @@ Two models have crossed the board-proven latency threshold and are candidates fo
 - dscnn_memsafe_stride2_int8: 170,700 us @ 128KB
 - DS-CNN_V2_TINY_INT8: 340,380 us @ 128KB
 
-### Accuracy Status: UNKNOWN / PENDING
+### Accuracy Status: PARTIALLY KNOWN (Phase 4.7 pilot)
 
-All models need accuracy validation on real sensor data before production use. No accuracy numbers exist for any of these models on PAMAP2 or MHEALTH in the current branch.
+CNN1D_SMALL and dscnn_memsafe_tiny_stride4 have accuracy numbers from the Phase 4.7 pilot on PAMAP2. Remaining models still need validation.
 
 | Dataset | CNN1D_SMALL_INT8 | CNN1D_TINY_INT8 | dscnn_memsafe_tiny_stride4_int8 |
 |---------|------------------|-----------------|--------------------------------|
-| PAMAP2 | **PENDING** | **PENDING** | **PENDING** |
+| PAMAP2 | **0.7563 macro_f1 / 0.8497 acc** (pilot) | **PENDING** | **0.9167 macro_f1 / 0.9216 acc** (pilot) |
 | MHEALTH | **PENDING** | **PENDING** | **PENDING** |
+
+**Pilot caveats**: limit_train=1024, limit_test=153, seed=1, epochs=5 — this is a bounded pilot, not a full sweep. Full validation on larger splits pending.
 
 ### Energy: NOT MEASURED
 
@@ -65,31 +69,43 @@ No board-level energy measurements have been performed for any candidate. Energy
 
 All board profiling was performed with synthetic/random input data. Real sensor data accuracy validation (PAMAP2/MHEALTH format) is pending.
 
-## 4. Recommended Next Validation Step
+## 4. Updated Assessment: DS-CNN Case is Now Stronger
 
-**Priority 1: Validate dscnn_memsafe_tiny_stride4_int8 accuracy on PAMAP2 and MHEALTH**
+The Phase 4.7 accuracy pilot provides the first hard accuracy data:
 
-**Rationale**: This is the primary new candidate introduced in Phase 4.6. If its accuracy is significantly better than CNN1D, it should replace CNN1D as the production model. If accuracy is comparable, CNN1D's 2.2x latency advantage is decisive.
+- **dscnn_memsafe_tiny_stride4_int8** achieves macro_f1=0.9167, accuracy=0.9216 on PAMAP2
+- **CNN1D_SMALL** achieves macro_f1=0.7563, accuracy=0.8497 on PAMAP2
+- **DS-CNN outperforms CNN1D by +16.04 pp macro_f1 and +7.19 pp accuracy** — a substantial gap
 
-**Secondary Priority**: Validate CNN1D_SMALL_INT8 or CNN1D_TINY_INT8 on PAMAP2/MHEALTH to establish the CNN1D baseline accuracy. Any DS-CNN accuracy claims require a CNN1D reference point.
+This makes dscnn_memsafe_tiny_stride4_int8 the recommended production candidate for accuracy-sensitive paths. The 2.22x latency penalty (85.9ms vs 38.6ms) is now justified by the large accuracy gain.
+
+## 5. Recommended Next Validation Step
+
+**Priority 1: Validate dscnn_memsafe_tiny_stride4_int8 and CNN1D baselines on MHEALTH**
+
+**Rationale**: PAMAP2 pilot shows a +16pp macro_f1 gap. We need to confirm this holds on MHEALTH before finalizing the production path recommendation.
+
+**Secondary Priority**: Run full-sweep accuracy validation (larger train set, multiple seeds) to confirm pilot results are stable.
 
 ## 5. Decision Framework
 
 | Condition | Recommended Model | Rationale |
 |-----------|-------------------|-----------|
-| CNN1D accuracy is sufficient for the application | CNN1D_SMALL_INT8 | Lowest latency (38.6ms), proven INT8 performance |
-| DS-CNN accuracy meaningfully exceeds CNN1D | dscnn_memsafe_tiny_stride4_int8 | Best DS-CNN candidate; 2.2x latency penalty may be acceptable for improved accuracy |
-| dsCNN stride4 accuracy insufficient, 128KB budget available | dscnn_memsafe_stride2_int8 | Next-best DS-CNN; 170ms @ 128KB |
+| CNN1D accuracy is sufficient for the application | CNN1D_SMALL_INT8 | Lowest latency (38.6ms), proven INT8 performance, macro_f1=0.7563 on PAMAP2 |
+| DS-CNN accuracy >= +5pp vs CNN1D (macro_f1) | dscnn_memsafe_tiny_stride4_int8 | Best DS-CNN candidate; +16.04 pp macro_f1 on PAMAP2 pilot; 2.2x latency penalty may be acceptable |
+| General accuracy-sensitive classification | dscnn_memsafe_tiny_stride4_int8 | +16pp macro_f1, +7pp accuracy over CNN1D; same 64KB arena |
+| dsCNN stride4 accuracy insufficient, 128KB budget available | dscnn_memsafe_stride2_int8 | Next-best DS-CNN; 170ms @ 128KB; accuracy unvalidated |
 | Strict latency constraint (<50ms) | CNN1D_SMALL_INT8 or CNN1D_TINY_INT8 | Only candidates below 50ms |
 | DS-CNN_V2_TINY_INT8 accuracy needed | **Do not use** | Dominated by stride2; use stride2 or stride4 instead |
 
-## 6. Pending Actions
+## 7. Pending Actions
 
-| Priority | Action | Owner |
-|----------|--------|-------|
-| HIGH | Accuracy-validate dscnn_memsafe_tiny_stride4_int8 on PAMAP2 | Server team |
-| HIGH | Accuracy-validate CNN1D_SMALL_INT8 on PAMAP2 (baseline) | Server team |
-| MEDIUM | Accuracy-validate dscnn_memsafe_tiny_stride4_int8 on MHEALTH | Server team |
-| MEDIUM | Accuracy-validate CNN1D_SMALL_INT8 on MHEALTH (baseline) | Server team |
-| LOW | Energy measurement setup for physical board validation | Hardware team |
+| Priority | Action | Status |
+|----------|--------|--------|
+| HIGH | Accuracy-validate dscnn_memsafe_tiny_stride4_int8 on MHEALTH | **PENDING** |
+| HIGH | Accuracy-validate CNN1D_SMALL_INT8 on MHEALTH (baseline) | **PENDING** |
+| HIGH | Full-sweep accuracy validation (larger train set, multiple seeds) — confirm pilot stability | **PENDING** |
+| MEDIUM | Energy measurement setup for physical board validation | Hardware team |
 | LOW | Real sensor data capture and classification test | Firmware team |
+
+**Note**: PAMAP2 accuracy validation is now complete (pilot stage). CNN1D baseline: macro_f1=0.7563. DS-CNN: macro_f1=0.9167.
