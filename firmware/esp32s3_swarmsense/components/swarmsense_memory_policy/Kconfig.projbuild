@@ -1,0 +1,27 @@
+menu "AutoRole Memory Policy"
+    config AUTOROE_PSRAM_ENABLE
+        bool "Enable PSRAM support"
+        default n
+        help
+            Enable PSRAM allocation for model arena and cold expert buffers.
+
+    config AUTOROE_MODEL_ARENA_INTERNAL
+        bool "Model arena in internal SRAM"
+        default y
+        help
+            Place model inference arena in internal SRAM (faster, limited size).
+
+    config AUTOROE_MODEL_ARENA_PSRAM
+        bool "Model arena in PSRAM"
+        default n
+        depends on AUTOROE_PSRAM_ENABLE
+        help
+            Place model inference arena in PSRAM (larger, slower).
+
+    config AUTOROE_COLD_EXPERT_PSRAM
+        bool "Cold expert models in PSRAM"
+        default n
+        depends on AUTOROE_PSRAM_ENABLE
+        help
+            Offload cold expert models to PSRAM to free internal SRAM.
+endmenu

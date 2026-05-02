@@ -2,6 +2,22 @@
 
 Last updated: 2026-05-02
 
+## Phase 4.3 Integration Findings (2026-05-02)
+
+1. **INT8-first approach is mandatory for DS-CNN v2** — FP32 peak tensor ~295KB exceeds ESP32-S3 internal DRAM ~284KB; INT8 reduces 4x to ~74KB enabling board deployment.
+
+2. **Parameter count alone cannot predict board feasibility** — CNN1D small (~3,880 params) fits in 64KB arena; DS-CNN v2 (~10-15K params) is RAM-blocked in FP32. Peak activation tensor size is the binding constraint.
+
+3. **Dual runtime strategy requires black-box characterization** — TFLM+ESP-NN and ESP-DL+ESP-PPQ have different op support, memory behavior, and arena requirements. Both must be characterized without instrumentation.
+
+4. **PSRAM hot/cold offload enables larger models** — Hot data (latency-sensitive inference working memory) → internal SRAM; Cold data (large buffers, model weights) → PSRAM. Memory policy component provides API for placement decisions.
+
+5. **Partition redesign required for profiler builds** — CNN1D binary is ~987KB in 1MB partition (2% free, dangerous). Profiler build needs 3MB factory; release build needs 2MB factory.
+
+6. **Scheduler characterization provides cost model for NAS** — Arena, latency, binary_size, and op_support characterize runtimes as black boxes. Cost model feeds back into NAS for next iteration.
+
+7. **UDP transport skeleton provides baseline for Wi-Fi UDP comparison** — Stub returns UDP_ERR_NOT_IMPLEMENTED; future work includes Wi-Fi connection, UDP socket initialization, and gateway address configuration.
+
 ## Phase 4.2c Real Candidate Profiling Findings (2026-05-02)
 
 1. **CNN1D small runs on ESP32-S3 at 86.6 ms float32** — Conv1D(16, k=7) → Conv1D(32, k=5) → GAP → Dense(8), 3,880 params, 19.5 KB .tflite. 64 KB arena sufficient. This is the first real HAR candidate model profiled on the board.

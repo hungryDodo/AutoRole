@@ -1,0 +1,8 @@
+# ESP-IDF Partition Table for ESP32-S3 (Release Build)
+# App partition: 2MB for release binary
+# No separate model partition — weights embedded in app binary
+# Flash layout: 0x1000=bootloader, 0x8000=partition_table, 0x9000=nvs
+Name,   Type, SubType, Offset,  Size,    Flags
+nvs,      data, nvs,     0x9000,  0x4000,
+phy_init, data, phy,     0xd000,  0x1000,
+factory,  app,  factory, 0xe000,  0x200000,

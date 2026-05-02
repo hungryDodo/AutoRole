@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-02
-Phase focus: Phase 4.2c COMPLETE (closure) — CNN1D small board-proven (invoke_us=86606); DS-CNN v2 float32 RAM-blocked. Next: server generate int8/tiny/PSRAM DS-CNN variants + CNN1D scale variants for Phase 4.3.
+Phase focus: Phase 4.3 IN PROGRESS — Hardware-aware runtime characterization + dual runtime + memory-aware NAS. CNN1D small board-proven; DS-CNN v2 FP32 RAM-blocked; moving to INT8-first + dual runtime strategy.
 
 ## Status
 
@@ -40,8 +40,19 @@ Phase focus: Phase 4.2c COMPLETE (closure) — CNN1D small board-proven (invoke_
 - **Phase 3.8c: COMPLETED** ✅ — LED Palette Refactor + Tests + Documentation
 - **Phase 3.9: COMPLETED** ✅ — Simplified LED Semantics + Multi-Rate ESP-NOW Profiling + Tests + Documentation
 - **Phase 4.0: COMPLETED** ✅ — Model Profiling Plan (phase4_0_model_profiling_plan.md)
-- **Phase 4.1: IN PROGRESS** — ESP32-S3 TFLM Model Profiler Hardware Execution (BLOCKED: windows-sync-agent pending phase4_2_windows_file_check.md; tflm-build-agent pending model generation)
-- **Phase 4.2: IN PROGRESS** — ESP32-S3 TFLM Model Profiler Docs + Windows Sync (this session; phase4_2_results.md created)
+- **Phase 4.1: COMPLETED** ✅ — TFLM/ESP-NN integration + Windows handoff
+- **Phase 4.2: COMPLETED** ✅ — Real candidate model_data committed + Windows profiling executed
+- **Phase 4.3: IN PROGRESS** — Hardware-Aware Scheduler Characterization + Dual Runtime + Memory-Aware NAS + System Co-Design
+  - Design overview: `phase4_3_design_overview.md` (done)
+  - Unified experiment matrix: `phase4_3_unified_experiment_matrix.md` (done)
+  - CSV templates: `docs/planning/templates/` (done)
+  - Search framework: `swarm_sense/search/` (done by nas-search-agent)
+  - Memory policy component skeleton: `firmware/.../swarmsense_memory_policy/` (done)
+  - UDP transport skeleton: `firmware/.../swarmsense_transport_udp/` (done)
+  - Partition tables: `partitions_profiler.csv`, `partitions_release.csv` (done)
+  - Tests: `tests/test_phase4_3_*.py` (5 files created)
+  - Planning files updated
+  - Next: Phase 4.4 INT8 candidate generation
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke

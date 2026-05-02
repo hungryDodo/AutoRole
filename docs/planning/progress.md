@@ -1,7 +1,49 @@
 # progress.md
 
 Last updated: 2026-05-02
-Current phase: Phase 4.2c COMPLETE (closure) — CNN1D small board-proven (86.6ms, 64KB arena); DS-CNN v2 float32 RAM-blocked (295KB peak > 284KB DRAM); source fixes committed (ed778f6). Next: server generate int8/tiny DS-CNN + CNN1D scale variants → Phase 4.3 model-size sweep.
+Current phase: Phase 4.3 IN PROGRESS — Hardware-aware runtime characterization + dual runtime + memory-aware NAS.
+
+## Phase 4.3: Hardware-Aware Runtime Characterization + Co-Design (IN PROGRESS — 2026-05-02)
+
+### Session Focus
+Integration, documentation, tests, and commit for Phase 4.3.
+
+### Key Outputs Created
+- `docs/planning/phase4_3_design_overview.md` — Master design document
+- `docs/planning/phase4_3_unified_experiment_matrix.md` — Unified experiment matrix
+- `docs/planning/templates/model_profile_schema.csv` — Model profile CSV template
+- `docs/planning/templates/runtime_characterization_schema.csv` — Runtime characterization CSV template
+- `docs/planning/templates/communication_profile_schema.csv` — Communication profile CSV template
+- `swarm_sense/analysis/model_profile_schema.py` — Schema management module (already created by subagent)
+- `swarm_sense/search/` — Search space + generate_candidates + score (already created by subagent)
+
+### Key Findings Integrated
+1. **INT8-first approach**: DS-CNN v2 FP32 blocked by 295KB peak tensor > 284KB DRAM; INT8 reduces 4x to ~74KB
+2. **Dual runtime strategy**: TFLM+ESP-NN (primary, mature) vs ESP-DL+ESP-PPQ (alternative, different op support)
+3. **PSRAM hot/cold concept**: Hot data (latency-sensitive) → internal SRAM; Cold data → PSRAM
+4. **Partition redesign**: Profiler build 3MB factory, release build 2MB factory
+
+### Tests Created
+- `tests/test_phase4_3_profile_schema.py` — Model profile schema tests
+- `tests/test_phase4_3_search_space.py` — Search space and candidate generation tests
+- `tests/test_phase4_3_memory_policy_component.py` — Memory policy component structure tests
+- `tests/test_phase4_3_partition_files.py` — Partition table file tests
+- `tests/test_phase4_3_transport_udp_skeleton.py` — UDP transport skeleton tests
+
+### Closed Loop Architecture
+```
+model search (memory-aware NAS)
+    ↓
+graph analyzer (server-side peak memory prefilter)
+    ↓
+runtime characterization (TFLM+ESP-DL black-box profiling)
+    ↓
+board profiler (Windows ESP32-S3 arena/heap/latency)
+    ↓
+router/system design (communication protocol, role selection)
+    ↓
+back to model search (iterative)
+```
 
 ## Phase 3.8b: Role Selection Ergonomics + Phase 3.8 Result Consolidation (COMPLETED — 2026-05-01)
 
@@ -1113,3 +1155,41 @@ Rule-based routers (calibrated_confidence, margin) remain best.
 - findings.md updated (swarm intelligence research)
 - progress.md updated (this entry)
 - phase2_17_results.md written and committed
+
+## Phase 4.3: Hardware-Aware Scheduler Characterization + Dual Runtime + Memory-Aware NAS (IN PROGRESS — 2026-05-02)
+
+### Session Focus
+Establish the co-design loop: model search → graph memory analysis → runtime characterization → board profiling → scheduler design. Implement TFLM+ESP-NN INT8 pipeline, ESP-DL feasibility, characterization schema, peak memory analyzer, search framework, PSRAM offload, partition redesign, and communication protocol baseline.
+
+### Key Changes
+- **Phase 4.2c Board Results**: CNN1D small board-proven (FP32, 86.6ms, 64KB arena, 987KB binary); DS-CNN v2 FP32 RAM-blocked (~295KB peak > 284KB DRAM)
+- **FP32 no longer deployment主线**: Memory is the binding constraint, not op support.参数量不能代表真实上板可行性
+- **INT8-first strategy**: 4× tensor memory reduction. DS-CNN v2 INT8 should fit in 64-128KB arena
+- **Dual runtime**: TFLM+ESP-NN (mature) vs ESP-DL+ESP-PPQ (alternative backend) — both as black/gray boxes
+- **8 subagents dispatched**: tflm-espnn, espdl-espppq, scheduler-char, peak-memory, nas-search, psram-offload, partition-comm, synthesis-docs-test
+
+### Phase 4.2c Results Reference
+| Model | Status | invoke_us | arena | free_heap | binary |
+|-------|--------|-----------|-------|-----------|--------|
+| CNN1D small | BOARD-PROVEN | 86,606 | 64KB | 266,944 | ~987KB |
+| DS-CNN v2 small | RAM-blocked (FP32) | N/A | N/A | N/A | ~980KB |
+
+Root cause: FP32 peak tensor ~295KB > ESP32-S3 internal DRAM ~284KB
+
+### Phase 4.3 Outputs (in progress)
+1. `phase4_3_design_overview.md` — MASTER design doc ✅
+2. `phase4_3_tflm_espnn_int8_plan.md` — INT8 export plan (agent)
+3. `phase4_3_espdl_espppq_feasibility.md` — ESP-DL research (agent)
+4. `phase4_3_scheduler_characterization.md` — Characterization schema (agent)
+5. `swarm_sense/analysis/model_profile_schema.py` — Profile schema (agent)
+6. `swarm_sense/analysis/tflite_memory_analyzer.py` — TFLite memory analyzer (agent)
+7. `swarm_sense/search/` — Search space + candidates + scoring (agent)
+8. `swarmsense_memory_policy/` — PSRAM memory policy component (agent)
+9. `partitions_profiler.csv` + `partitions_release.csv` — Partition tables (agent)
+10. `swarmsense_transport_udp/` — UDP transport skeleton (agent)
+11. `phase4_3_unified_experiment_matrix.md` — Experiment matrix (agent)
+12. Tests + commit/push (synthesis agent)
+
+### Next
+Phase 4.4: Generate INT8 candidate models + server-side evaluation
+
