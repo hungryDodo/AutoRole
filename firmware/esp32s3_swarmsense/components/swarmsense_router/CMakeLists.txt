@@ -1,5 +1,5 @@
 idf_component_register(
     SRCS "swarmsense_router.c"
     INCLUDE_DIRS "include"
-    REQUIRES
+    REQUIRES swarmsense_profiler
 )

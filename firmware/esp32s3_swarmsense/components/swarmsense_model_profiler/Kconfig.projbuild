@@ -18,11 +18,11 @@ menu "SwarmSense Model Profiler"
     config AUTOROE_MODEL_PROFILER_ARENA_BYTES
         int "TFLM arena size (bytes)"
         default 4096
-        range 1024 65536
+        range 1024 196608
         depends on AUTOROE_MODEL_PROFILER_USE_TFLM
         help
             Micro-allocation arena size passed to TFLM interpreter.
-            DS-CNN v2 typically needs 2-4 KB.
+            DS-CNN v2 typically needs 50-96 KB; CNN1D 40-80 KB.
 
     config AUTOROE_MODEL_PROFILER_MODEL
         string "Model to use for profiling"

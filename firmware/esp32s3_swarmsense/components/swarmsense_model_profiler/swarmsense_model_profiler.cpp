@@ -16,6 +16,9 @@
 #include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
 #include "tensorflow/lite/micro/micro_allocator.h"
 #include "tensorflow/lite/schema/schema_generated.h"
+
+// model_data.h declares g_model_data; keep backward-compatible alias
+#define model_data g_model_data
 #endif
 
 // Model metadata table
@@ -45,6 +48,8 @@ int swarmsense_model_profiler_init(uint32_t arena_bytes)
 {
     if (arena_bytes > 0) {
         s_arena_bytes = arena_bytes;
+    } else {
+        s_arena_bytes = PROFILER_ARENA_BYTES_DEFAULT;
     }
 
     s_heap_start = heap_caps_get_free_size(MALLOC_CAP_8BIT);
@@ -68,8 +73,8 @@ int swarmsense_model_profiler_init(uint32_t arena_bytes)
         return -1;
     }
 
-    // Set up op resolver
-    static tflite::MicroMutableOpResolver<10> resolver;
+    // Set up op resolver (comprehensive for CNN1D + DS-CNN)
+    static tflite::MicroMutableOpResolver<20> resolver;
     resolver.AddFullyConnected();
     resolver.AddConv2D();
     resolver.AddDepthwiseConv2D();
@@ -80,6 +85,16 @@ int swarmsense_model_profiler_init(uint32_t arena_bytes)
     resolver.AddRelu();
     resolver.AddRelu6();
     resolver.AddMul();
+    resolver.AddAdd();
+    resolver.AddPad();
+    resolver.AddMean();
+    resolver.AddStridedSlice();
+    resolver.AddSqueeze();
+    resolver.AddTranspose();
+    resolver.AddPack();
+    resolver.AddUnpack();
+    resolver.AddSub();
+    resolver.AddExpandDims();
 
     // Build interpreter
     static tflite::MicroInterpreter static_interpreter(

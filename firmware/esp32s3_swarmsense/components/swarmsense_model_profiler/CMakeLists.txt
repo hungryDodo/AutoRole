@@ -31,12 +31,12 @@ message(STATUS "Model data directory: ${MODEL_DATA_DIR}")
 message(STATUS "Model name: ${MODEL_NAME}")
 
 # Add model_data directory to include path
-target_include_directories(${COMPONENT_TARGET} PRIVATE "${MODEL_DATA_DIR}")
+target_include_directories(${COMPONENT_TARGET} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/${MODEL_DATA_DIR}")
 
 # Build model_data.cc from selected model directory
-set(MODEL_DATA_CC "${MODEL_DATA_DIR}/model_data.cc")
+set(MODEL_DATA_CC "${CMAKE_CURRENT_SOURCE_DIR}/${MODEL_DATA_DIR}/model_data.cc")
 if(EXISTS "${MODEL_DATA_CC}")
     target_sources(${COMPONENT_TARGET} PRIVATE "${MODEL_DATA_CC}")
 else()
-    message(FATAL_ERROR "model_data.cc not found in ${MODEL_DATA_DIR}")
+    message(FATAL_ERROR "model_data.cc not found at ${MODEL_DATA_CC}")
 endif()
