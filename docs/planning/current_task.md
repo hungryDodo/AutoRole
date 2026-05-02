@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-02
-Phase focus: Phase 4.3 IN PROGRESS — Hardware-aware runtime characterization + dual runtime + memory-aware NAS. CNN1D small board-proven; DS-CNN v2 FP32 RAM-blocked; moving to INT8-first + dual runtime strategy.
+Phase focus: Phase 4.4-v3 IN PROGRESS — AutoRole role architecture and dual runtime (细胞分化). Flash model store, backbone/role head managers, CWRU parser skeleton, integration tests.
 
 ## Status
 
@@ -42,7 +42,7 @@ Phase focus: Phase 4.3 IN PROGRESS — Hardware-aware runtime characterization +
 - **Phase 4.0: COMPLETED** ✅ — Model Profiling Plan (phase4_0_model_profiling_plan.md)
 - **Phase 4.1: COMPLETED** ✅ — TFLM/ESP-NN integration + Windows handoff
 - **Phase 4.2: COMPLETED** ✅ — Real candidate model_data committed + Windows profiling executed
-- **Phase 4.3: IN PROGRESS** — Hardware-Aware Scheduler Characterization + Dual Runtime + Memory-Aware NAS + System Co-Design
+- **Phase 4.3: COMPLETED** ✅ — Hardware-Aware Scheduler Characterization + Dual Runtime + Memory-Aware NAS + System Co-Design
   - Design overview: `phase4_3_design_overview.md` (done)
   - Unified experiment matrix: `phase4_3_unified_experiment_matrix.md` (done)
   - CSV templates: `docs/planning/templates/` (done)
@@ -52,7 +52,17 @@ Phase focus: Phase 4.3 IN PROGRESS — Hardware-aware runtime characterization +
   - Partition tables: `partitions_profiler.csv`, `partitions_release.csv` (done)
   - Tests: `tests/test_phase4_3_*.py` (5 files created)
   - Planning files updated
-  - Next: Phase 4.4 INT8 candidate generation
+- **Phase 4.4-v3: IN PROGRESS** — AutoRole Role Architecture and Dual Runtime (细胞分化)
+  - Flash model store: `swarm_sense/export/model_store/` (done)
+  - Backbone manager: `swarm_sense/export/model_store/backbone_manager.py` (done)
+  - Role head manager: `swarm_sense/export/model_store/role_head_manager.py` (done)
+  - Role head search: `swarm_sense/search/role_head_search.py` (done)
+  - Partition tables: `firmware/esp32s3_swarmsense/partitions_autorole*.csv` (done)
+  - CWRU parser skeleton: `swarm_sense/datasets/parsers/cwru.py` (done)
+  - Dataset plan: `docs/planning/phase4_4_v3_dataset_plan.md` (done)
+  - Windows runbook: `docs/planning/phase4_4_v3_windows_runbook.md` (done)
+  - Integration tests: `tests/test_phase4_4_v3_*.py` (done)
+  - Next: Phase 4.5 CWRU real data acquisition
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke
