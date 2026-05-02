@@ -1,0 +1,8 @@
+{
+  "model_name": "dscnn_memsafe_tiny_stride4_int8",
+  "array_symbol": "g_model_data",
+  "size_bytes": 10848,
+  "sha256": "29a646e1410c847e16eb7e4e85a79e599c2a25775539c9ae6b48dae31082d615",
+  "output_dir": "firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/dscnn_memsafe_tiny_stride4_int8",
+  "status": "success"
+}

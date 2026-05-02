@@ -17,17 +17,65 @@ class ObjectiveDirection(Enum):
     MINIMIZE = "minimize"
 
 
+class ModelState(Enum):
+    """Model profiling/progress state for NAS pipeline.
+
+    accuracy_unknown: New model, not yet profiled (server training pending)
+    board_pending: Sent to Windows ESP32-S3 for testing
+    memory_pass: Peak memory < 128KB, eligible for board testing
+    memory_blocked: Peak memory > 128KB, not selectable for board
+    board_priority_baseline: High priority for immediate board testing (peak < 16KB)
+    """
+    ACCURACY_UNKNOWN = "accuracy_unknown"
+    BOARD_PENDING = "board_pending"
+    MEMORY_PASS = "memory_pass"
+    MEMORY_BLOCKED = "memory_blocked"
+    BOARD_PRIORITY_BASELINE = "board_priority_baseline"
+
+
 @dataclass
 class Candidate:
     """A candidate model configuration with objectives."""
 
     config: Dict[str, Any]
     objectives: Dict[str, float]
+    state: ModelState = ModelState.ACCURACY_UNKNOWN
 
     @property
     def model_id(self) -> str:
         """Get the model ID from the config."""
         return self.config.get("model_id", "unknown")
+
+    @property
+    def peak_memory_kb(self) -> Optional[float]:
+        """Get peak memory in KB if available."""
+        return self.objectives.get("peak_memory_kb") or self.objectives.get("memory_kb")
+
+    @property
+    def is_memory_safe(self) -> bool:
+        """Check if model is memory-safe (< 128KB)."""
+        peak = self.peak_memory_kb
+        return peak is not None and peak < 128.0
+
+    @property
+    def is_board_blocked(self) -> bool:
+        """Check if model is blocked from board testing."""
+        return self.state == ModelState.MEMORY_BLOCKED
+
+    def memory_bonus(self) -> float:
+        """Calculate memory bonus for scoring.
+
+        Returns:
+            +0.1 for peak < 64KB, +0.05 for peak < 128KB, 0 otherwise.
+        """
+        peak = self.peak_memory_kb
+        if peak is None:
+            return 0.0
+        if peak < 64.0:
+            return 0.1
+        if peak < 128.0:
+            return 0.05
+        return 0.0
 
     def to_dict(self) -> Dict[str, Any]:
         """Serialize to dictionary."""
@@ -35,6 +83,7 @@ class Candidate:
             "config": self.config,
             "objectives": self.objectives,
             "model_id": self.model_id,
+            "state": self.state.value,
         }
 
 
@@ -54,6 +103,11 @@ class ParetoSelector:
     Supports selection of non-dominated candidates across multiple
     competing objectives (e.g., accuracy vs memory vs latency).
     """
+
+    # Memory threshold for blocking models from board testing
+    MEMORY_BLOCK_THRESHOLD_KB = 128.0
+    # Memory threshold for board priority baseline
+    BOARD_PRIORITY_THRESHOLD_KB = 16.0
 
     def __init__(
         self,
@@ -81,6 +135,117 @@ class ParetoSelector:
             ObjectiveSpec(name="latency_ms", direction="minimize", weight=0.3),
             ObjectiveSpec(name="flash_kb", direction="minimize", weight=0.3),
         ]
+
+    def filter_memory_safe(
+        self,
+        candidates: List["Candidate"],
+        threshold_kb: float = MEMORY_BLOCK_THRESHOLD_KB,
+    ) -> List["Candidate"]:
+        """Filter candidates by memory safety threshold.
+
+        Args:
+            candidates: List of candidates to filter.
+            threshold_kb: Memory threshold in KB (default 128KB).
+
+        Returns:
+            Candidates with peak memory below threshold.
+        """
+        safe = []
+        for cand in candidates:
+            peak = cand.peak_memory_kb
+            if peak is not None and peak < threshold_kb:
+                safe.append(cand)
+            elif peak is None:
+                # If memory not yet measured, include optimistically
+                safe.append(cand)
+        return safe
+
+    def exclude_blocked(
+        self,
+        candidates: List["Candidate"],
+    ) -> List["Candidate"]:
+        """Exclude models explicitly marked as memory_blocked.
+
+        Args:
+            candidates: List of candidates.
+
+        Returns:
+            Candidates that are not memory_blocked.
+        """
+        return [c for c in candidates if c.state != ModelState.MEMORY_BLOCKED]
+
+    def select_board_candidates(
+        self,
+        candidates: List["Candidate"],
+        k: int = 5,
+    ) -> List["Candidate"]:
+        """Select candidates for immediate board testing.
+
+        Prioritizes:
+        1. board_priority_baseline models (peak < 16KB)
+        2. memory_pass models (peak < 128KB, not yet tested)
+
+        Args:
+            candidates: List of candidates.
+            k: Maximum number to select.
+
+        Returns:
+            Selected candidates for board testing.
+        """
+        # Separate by priority
+        baseline = [c for c in candidates if c.state == ModelState.BOARD_PRIORITY_BASELINE]
+        memory_pass = [c for c in candidates if c.state == ModelState.MEMORY_PASS]
+        pending = [c for c in candidates if c.state == ModelState.BOARD_PENDING]
+        unknown = [c for c in candidates if c.state == ModelState.ACCURACY_UNKNOWN]
+
+        selected = []
+
+        # Always include baseline models first
+        for c in baseline:
+            if len(selected) < k:
+                selected.append(c)
+
+        # Then memory_pass models
+        for c in memory_pass:
+            if len(selected) < k:
+                selected.append(c)
+
+        # Then pending (already sent to board)
+        for c in pending:
+            if len(selected) < k:
+                selected.append(c)
+
+        # Finally unknown if we need more
+        for c in unknown:
+            if len(selected) < k and c.is_memory_safe:
+                selected.append(c)
+
+        return selected[:k]
+
+    def score_with_memory_bonus(
+        self,
+        cand: "Candidate",
+        objectives: Optional[List[str]] = None,
+    ) -> float:
+        """Calculate weighted score including memory bonus.
+
+        Score = accuracy + (128KB - peak_bytes)/128KB * memory_bonus
+
+        Memory bonus: +0.1 for peak < 64KB, +0.05 for peak < 128KB
+
+        Args:
+            cand: Candidate to score.
+            objectives: List of objective names to consider.
+
+        Returns:
+            Weighted score including memory bonus (higher is better).
+        """
+        base_score = self.weighted_score(cand, objectives)
+
+        # Add memory bonus
+        memory_bonus = cand.memory_bonus()
+
+        return base_score + memory_bonus
 
     def dominates(
         self,

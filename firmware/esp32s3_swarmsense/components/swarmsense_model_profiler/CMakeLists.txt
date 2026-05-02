@@ -20,6 +20,11 @@ idf_component_register(
 #     DSCNN_V2_SMALL_INT8 - DS-CNN v2 small INT8 (~10776 bytes)
 #     DSCNN_V2_TINY_INT8  - DS-CNN v2 tiny INT8 (~10848 bytes)
 #
+#   INT8 models (Phase 4.4-v3d - memory-safe):
+#     DSCNN_MEMSAFE_STRIDE2_INT8  - stride2 at first DWConv, peak 144KB
+#     DSCNN_MEMSAFE_MICRO_INT8     - stride2 + filters 64->32, peak 72KB
+#     DSCNN_MEMSAFE_TINY_STRIDE4_INT8 - stride4 at first DWConv, peak 72KB
+#
 # Default: DSCNN_V2_SMALL_INT8 (Phase 4.4-v3c primary target)
 
 set(AUTOROE_MODEL_PROFILER_MODEL "DSCNN_V2_SMALL_INT8" CACHE STRING "Model to build")
@@ -59,8 +64,23 @@ elseif(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "DSCNN_V2_TINY_INT8")
     set(MODEL_NAME "ds_cnn_tiny")
     set(QUANTIZATION "int8")
 
+elseif(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "DSCNN_MEMSAFE_STRIDE2_INT8")
+    set(MODEL_DATA_DIR "model_data/dscnn_memsafe_stride2_int8")
+    set(MODEL_NAME "ds_cnn_memsafe_stride2")
+    set(QUANTIZATION "int8")
+
+elseif(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "DSCNN_MEMSAFE_MICRO_INT8")
+    set(MODEL_DATA_DIR "model_data/dscnn_memsafe_micro_int8")
+    set(MODEL_NAME "ds_cnn_memsafe_micro")
+    set(QUANTIZATION "int8")
+
+elseif(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "DSCNN_MEMSAFE_TINY_STRIDE4_INT8")
+    set(MODEL_DATA_DIR "model_data/dscnn_memsafe_tiny_stride4_int8")
+    set(MODEL_NAME "ds_cnn_memsafe_stride4")
+    set(QUANTIZATION "int8")
+
 else()
-    message(FATAL_ERROR "Unknown AUTOROE_MODEL_PROFILER_MODEL: ${AUTOROE_MODEL_PROFILER_MODEL}. Valid options: SINE, CNN1D_SMALL, DSCNN_V2_SMALL, CNN1D_SMALL_INT8, CNN1D_TINY_INT8, DSCNN_V2_SMALL_INT8, DSCNN_V2_TINY_INT8")
+    message(FATAL_ERROR "Unknown AUTOROE_MODEL_PROFILER_MODEL: ${AUTOROE_MODEL_PROFILER_MODEL}. Valid options: SINE, CNN1D_SMALL, DSCNN_V2_SMALL, CNN1D_SMALL_INT8, CNN1D_TINY_INT8, DSCNN_V2_SMALL_INT8, DSCNN_V2_TINY_INT8, DSCNN_MEMSAFE_STRIDE2_INT8, DSCNN_MEMSAFE_MICRO_INT8, DSCNN_MEMSAFE_TINY_STRIDE4_INT8")
 endif()
 
 message(STATUS "Model Profiler Model: ${AUTOROE_MODEL_PROFILER_MODEL}")
