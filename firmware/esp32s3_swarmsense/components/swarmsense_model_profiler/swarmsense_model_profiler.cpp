@@ -154,8 +154,27 @@ int swarmsense_model_profiler_infer(profiler_result_t* result)
     }
 
     // Extract output: argmax label, confidence_q, margin_q
-    float* output_data = s_output->data.f;
+    // Handle both float32 and int8 output tensors
+    float output_data[8];  // max 8 classes
     int32_t num_classes = s_output->dims->data[1];
+
+#ifdef USE_INT8_QUANTIZATION
+    // INT8 output: dequantize to float for argmax
+    const float scale = s_output->params.scale;
+    const int32_t zero_point = s_output->params.zero_point;
+    const int8_t* raw_output = s_output->data.i8;
+    for (int i = 0; i < num_classes; i++) {
+        int32_t dequant_val = (int32_t)raw_output[i] - zero_point;
+        output_data[i] = dequant_val * scale;
+    }
+#else
+    // FP32 output: direct float access
+    const float* raw_output = s_output->data.f;
+    for (int i = 0; i < num_classes; i++) {
+        output_data[i] = raw_output[i];
+    }
+#endif
+
     float max_val = output_data[0];
     float second_val = 0.0f;
     int label = 0;

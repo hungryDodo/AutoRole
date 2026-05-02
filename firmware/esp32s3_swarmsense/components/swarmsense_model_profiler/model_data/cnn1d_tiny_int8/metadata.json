@@ -1,0 +1,18 @@
+{
+  "model_name": "cnn1d_tiny",
+  "array_symbol": "g_model_data",
+  "size_bytes": 9040,
+  "sha256": "1bfb3455f22cda700e203abb02ff3de0826afd276524e598d73506027a1fa5a8",
+  "status": "success",
+  "params": 2000,
+  "tflite_size_bytes": 9040,
+  "architecture": "cnn1d",
+  "dtype": "int8",
+  "quantization": "int8",
+  "input_scale": 0.003921544179320335,
+  "input_zero_point": -128,
+  "output_scale": 0.0005364964599721134,
+  "output_zero_point": 80,
+  "generated_by": "phase4_4_v3c_server_generation",
+  "timestamp": "2026-05-02T15:16:34.228624"
+}

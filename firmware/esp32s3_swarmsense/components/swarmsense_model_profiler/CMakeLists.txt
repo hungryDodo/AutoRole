@@ -8,27 +8,65 @@ idf_component_register(
         esp-tflite-micro
 )
 
-# Model selection: -DAUTOROE_MODEL_PROFILER_MODEL=DSCNN_V2_SMALL
-# Options: SINE, DSCNN_V2_SMALL, CNN1D_SMALL
-# Default: DSCNN_V2_SMALL
+# Model selection: -DAUTOROE_MODEL_PROFILER_MODEL=<model>
+# Options:
+#   FP32 models:
+#     SINE          - sine_hello_world (smoke test, ~20 params)
+#     CNN1D_SMALL   - CNN1D small float32 (~3880 params, ~19KB)
+#     DSCNN_V2_SMALL - DS-CNN v2 small float32 (~3284 params, ~16KB)
+#   INT8 models (Phase 4.4-v3c):
+#     CNN1D_SMALL_INT8   - CNN1D small INT8 (~9024 bytes)
+#     CNN1D_TINY_INT8    - CNN1D tiny INT8 (~9040 bytes)
+#     DSCNN_V2_SMALL_INT8 - DS-CNN v2 small INT8 (~10776 bytes)
+#     DSCNN_V2_TINY_INT8  - DS-CNN v2 tiny INT8 (~10848 bytes)
+#
+# Default: DSCNN_V2_SMALL_INT8 (Phase 4.4-v3c primary target)
 
-set(AUTOROE_MODEL_PROFILER_MODEL "DSCNN_V2_SMALL" CACHE STRING "Model to build")
+set(AUTOROE_MODEL_PROFILER_MODEL "DSCNN_V2_SMALL_INT8" CACHE STRING "Model to build")
 
 if(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "SINE")
     set(MODEL_DATA_DIR "model_data")
     set(MODEL_NAME "sine_hello_world")
+    set(QUANTIZATION "none")
+
 elseif(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "CNN1D_SMALL")
     set(MODEL_DATA_DIR "model_data/cnn1d_small")
     set(MODEL_NAME "cnn1d")
-else()
-    # Default: DSCNN_V2_SMALL
+    set(QUANTIZATION "float32")
+
+elseif(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "DSCNN_V2_SMALL")
     set(MODEL_DATA_DIR "model_data/dscnn_v2_small")
     set(MODEL_NAME "ds_cnn")
+    set(QUANTIZATION "float32")
+
+elseif(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "CNN1D_SMALL_INT8")
+    set(MODEL_DATA_DIR "model_data/cnn1d_small_int8")
+    set(MODEL_NAME "cnn1d")
+    set(QUANTIZATION "int8")
+
+elseif(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "CNN1D_TINY_INT8")
+    set(MODEL_DATA_DIR "model_data/cnn1d_tiny_int8")
+    set(MODEL_NAME "cnn1d_tiny")
+    set(QUANTIZATION "int8")
+
+elseif(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "DSCNN_V2_SMALL_INT8")
+    set(MODEL_DATA_DIR "model_data/dscnn_v2_small_int8")
+    set(MODEL_NAME "ds_cnn")
+    set(QUANTIZATION "int8")
+
+elseif(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "DSCNN_V2_TINY_INT8")
+    set(MODEL_DATA_DIR "model_data/dscnn_v2_tiny_int8")
+    set(MODEL_NAME "ds_cnn_tiny")
+    set(QUANTIZATION "int8")
+
+else()
+    message(FATAL_ERROR "Unknown AUTOROE_MODEL_PROFILER_MODEL: ${AUTOROE_MODEL_PROFILER_MODEL}. Valid options: SINE, CNN1D_SMALL, DSCNN_V2_SMALL, CNN1D_SMALL_INT8, CNN1D_TINY_INT8, DSCNN_V2_SMALL_INT8, DSCNN_V2_TINY_INT8")
 endif()
 
 message(STATUS "Model Profiler Model: ${AUTOROE_MODEL_PROFILER_MODEL}")
 message(STATUS "Model data directory: ${MODEL_DATA_DIR}")
 message(STATUS "Model name: ${MODEL_NAME}")
+message(STATUS "Quantization: ${QUANTIZATION}")
 
 # Add model_data directory to include path
 target_include_directories(${COMPONENT_TARGET} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/${MODEL_DATA_DIR}")
@@ -39,4 +77,9 @@ if(EXISTS "${MODEL_DATA_CC}")
     target_sources(${COMPONENT_TARGET} PRIVATE "${MODEL_DATA_CC}")
 else()
     message(FATAL_ERROR "model_data.cc not found at ${MODEL_DATA_CC}")
+endif()
+
+# Pass quantization type to C++ code
+if(QUANTIZATION STREQUAL "int8")
+    target_compile_options(${COMPONENT_TARGET} PRIVATE -DUSE_INT8_QUANTIZATION)
 endif()

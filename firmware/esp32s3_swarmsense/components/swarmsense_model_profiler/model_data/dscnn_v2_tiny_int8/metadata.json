@@ -1,0 +1,18 @@
+{
+  "model_name": "dscnn_v2_tiny",
+  "array_symbol": "g_model_data",
+  "size_bytes": 10848,
+  "sha256": "8305bd4bdf7ee4f111434fdf546565344c901c4313da5f29c6b432b097b5c62c",
+  "status": "success",
+  "params": 2200,
+  "tflite_size_bytes": 10848,
+  "architecture": "ds_cnn_v2",
+  "dtype": "int8",
+  "quantization": "int8",
+  "input_scale": 0.003921544179320335,
+  "input_zero_point": -128,
+  "output_scale": 0.00390625,
+  "output_zero_point": -128,
+  "generated_by": "phase4_4_v3c_server_generation",
+  "timestamp": "2026-05-02T15:16:34.231806"
+}

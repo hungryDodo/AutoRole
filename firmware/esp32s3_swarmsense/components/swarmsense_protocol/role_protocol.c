@@ -1,10 +1,10 @@
 /**
  * @file role_protocol.c
- * @brief CW-Gossip-Role protocol stub implementation
+ * @brief CW-Gossip-Role protocol implementation
  * @version 1.0
  *
- * This is a stub implementation that returns appropriate error codes
- * for unimplemented functionality. Full implementation pending.
+ * Minimal encode/decode for 16-byte role message used in distributed
+ * role auction over ESP-NOW.
  */
 
 #include "swarmsense_role_protocol.h"
@@ -32,8 +32,14 @@ int role_encode_msg(const role_msg_t* msg, uint8_t* buf, size_t buf_size)
         return ROLE_ERR_BUFFER_TOO_SMALL;
     }
 
-    /* Stub: not fully implemented */
-    return ROLE_ERR_NOT_IMPLEMENTED;
+    buf[0] = msg->node_id;
+    buf[1] = msg->role_claim;
+    memcpy(buf + 2, &msg->role_bid, 4);
+    buf[6] = msg->auction_round;
+    /* bytes 7-15: padding/reserved — zero-initialize */
+    memset(buf + 7, 0, ROLE_PROTOCOL_MSG_SIZE - 7);
+
+    return ROLE_PROTOCOL_MSG_SIZE;
 }
 
 int role_decode_msg(role_msg_t* msg, const uint8_t* buf, size_t buf_len)
@@ -45,8 +51,13 @@ int role_decode_msg(role_msg_t* msg, const uint8_t* buf, size_t buf_len)
         return ROLE_ERR_BUFFER_TOO_SMALL;
     }
 
-    /* Stub: not fully implemented */
-    return ROLE_ERR_NOT_IMPLEMENTED;
+    msg->node_id = buf[0];
+    msg->role_claim = buf[1];
+    memcpy(&msg->role_bid, buf + 2, 4);
+    msg->auction_round = buf[6];
+    /* bytes 7-15: reserved, intentionally not copied */
+
+    return 0;
 }
 
 size_t role_msg_size(void)
