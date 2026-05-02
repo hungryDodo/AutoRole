@@ -763,3 +763,37 @@ Proceed to learned router (MLP-based selector), per-class specialization scaling
 
 8. **CSV printf approach works well**: Using `printf()` instead of `ESP_LOGI()` for CSV lines makes parsing much easier — no log level prefix to strip. The parser handles both formats (raw CSV and ESP-IDF prefixed).
 
+## Phase 4.5/4.6 Memory-Safe DS-CNN Findings (2026-05-02)
+
+### DS-CNN v2 Peak Memory Blocked at 288KB
+
+1. **DS-CNN v2 blocked at 288KB peak**: Server analyzer predicted 294,912 B peak tensor → BLOCKED. Peak tensor shape (1, 128, 9, 64) = 288KB. Root cause: pwconv2 64→128 channel expansion in second conv block.
+
+2. **INT8 reduces weight storage but NOT activation tensor shape**: Quantization reduces weight matrix size (4× smaller) but intermediate activation tensor shape is unchanged. Peak memory dominated by activation buffers, not weights.
+
+3. **TFLM arena allows smaller than naive peak estimate**: DS-CNN_V2_TINY ran at 128KB arena despite 288KB peak estimate. TFLM's MicroAllocator reuses deallocated tensor buffers across op invocations.
+
+### Static Analyzer Calibration
+
+4. **Analyzer conservative by ~2.25x for DS-CNN family**: Server predicted 288KB → BLOCKED; Windows actual 128KB → SUCCESS. Blocking threshold should be raised from 128KB to ~200KB.
+
+5. **Naive tensor sum vs max live tensors**: Static analyzer may use `sum(all tensor sizes)` instead of `max live tensors at any point`. DS-CNN v2 peak (288KB) exists only during second conv block — other tensors already deallocated.
+
+6. **CNN1D SMALL vs TINY: same latency**: ~38.6ms despite 1.94× param difference. Inference time dominated by interpreter dispatch overhead, not matmul FLOPs.
+
+### Memory-Safe DS-CNN Candidates
+
+7. **Stride-based candidates shrink peak activation**:
+   - dscnn_memsafe_stride2_int8: stride2 at first DWConv → 144KB est. peak
+   - dscnn_memsafe_micro_int8: stride2 + 64→32 channel reduction → 72KB est. peak
+   - dscnn_memsafe_tiny_stride4_int8: stride4 at first DWConv → 72KB est. peak
+   - dscnn_memsafe_early_pool_int8: early pooling + 64→32 → 144KB est. peak (proxy, no model_data)
+
+### CNN1D vs DS-CNN Performance
+
+8. **CNN1D INT8: 38.6ms at 64KB arena**: 2.24× faster than FP32 (86.6ms). Smallest footprint, fastest inference.
+
+9. **DS-CNN_V2_TINY INT8: 340ms at 128KB arena**: 8.8× slower than CNN1D INT8. Depthwise separable convolutions have higher dispatch overhead.
+
+10. **ESP-DL parallel route**: Memory-safe DS-CNN candidates also ESP-DL spike candidates (BatchNorm folding required). CNN1D_INT8 simpler ESP-DL candidate (no BN). ESP-DL is parallel feasibility, not blocking TFLM.
+

@@ -1,7 +1,49 @@
 # progress.md
 
 Last updated: 2026-05-02
-Current phase: Phase 4.4-v3b IN PROGRESS — Integration audit, branch reconciliation, board readiness check. Phase 4.4-v3 completed (commit 9fa1496). Phase 4.4-v3b is post-commit audit before Windows Phase 4.5.
+Current phase: Phase 4.5 RECONCILE COMPLETE ✅ — Phase 4.6 board profiling pending
+
+## Phase 4.5: Reconcile Server + Windows Board Results (COMPLETED — 2026-05-02)
+
+### Session Focus
+Merge server branch (phase4.4-v3d-server-memsafe @ e9896b4) and Windows branch (phase4.5-windows-int8-board @ 3365401) into phase4.5-reconcile.
+
+### Git State
+- Branch: phase4.5-reconcile
+- Remote: origin @ git@github.com:hungryDodo/AutoRole.git
+- Merge strategy: created from f4d5d2f, merged server branch, merged Windows branch — clean merge, no conflicts
+
+### Key Results (Board-Proven — Windows Authoritative)
+| Model | invoke_us | Arena | Label | conf_q | margin_q |
+|-------|-----------|-------|-------|--------|----------|
+| CNN1D_SMALL_INT8 | 38,615 | 64KB | 0 | 62 | 47 |
+| CNN1D_TINY_INT8 | 38,619 | 64KB | 7 | 21 | 0 |
+| DS-CNN_V2_TINY_INT8 | 340,380 | 128KB | 0 | 125 | 0 |
+
+### Analyzer Calibration Finding
+- Server predicted 288KB peak → BLOCKED; Windows actual 128KB arena → SUCCESS
+- Error ratio: ~2.25x conservative for DS-CNN family
+- Root cause: TFLM buffer reuse allows smaller arena than naive tensor sum
+
+### Memsafe Candidates (Phase 4.4-v3d)
+| Candidate | Est. Peak | model_data | Windows Priority |
+|-----------|-----------|------------|-----------------|
+| dscnn_memsafe_micro_int8 | 72KB | YES | HIGH |
+| dscnn_memsafe_tiny_stride4_int8 | 72KB | YES | HIGH |
+| dscnn_memsafe_stride2_int8 | 144KB | YES | MEDIUM |
+| dscnn_memsafe_early_pool_int8 | 144KB | NO (proxy) | LOW |
+
+### Documents
+- phase4_5_analyzer_calibration_note.md
+- phase4_5_memsafe_dscnn_candidates.md
+- phase4_5_reconcile_branch_audit.md
+- phase4_5_reconcile_results.md
+- phase4_5_windows_int8_board_results.md
+- phase4_5_reconcile_git_closure.md
+- phase4_6_windows_memsafe_dscnn_runbook.md (added from swarm_research)
+
+### Phase 4.6 Next
+Windows board profiling of 72KB memsafe candidates at 64KB arena.
 
 ## Phase 4.4-v3b: Integration Audit (IN PROGRESS — 2026-05-02)
 

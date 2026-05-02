@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-02
-Phase focus: Phase 4.4-v3d COMPLETE ✅ — Memory-safe DS-CNN candidates generated and pushed to branch phase4.4-v3d-server-memsafe. Ready for Windows Phase 4.5 + server branch reconciliation.
+Phase focus: Phase 4.5 RECONCILE COMPLETE ✅ — server + Windows branches merged; memsafe candidates documented; Phase 4.6 board profiling pending
 
 ## Status
 
@@ -88,18 +88,9 @@ Phase focus: Phase 4.4-v3d COMPLETE ✅ — Memory-safe DS-CNN candidates genera
   - Windows runbook: `docs/planning/phase4_4_v3_windows_runbook.md` (done)
   - Integration tests: `tests/test_phase4_4_v3_*.py` (done)
   - Next: Phase 4.5 CWRU real data acquisition
-- **Phase 4.4-v3d: IN PROGRESS** — Memory-safe DS-CNN redesign + ESP-DL parallel feasibility
-  - Branch: phase4.4-v3d-server-memsafe from f4d5d2f
-  - Analysis: DS-CNN v2 INT8 peak 288KB unchanged (INT8 reduces weight storage, not activation shape)
-  - Root cause: Peak tensor (1,128,9,64) = 288KB — activation shape unchanged by quantization
-  - Strategy: early pooling/stride2 at first conv to reduce temporal resolution 128→64
-  - Candidate configs: dscnn_memsafe_stride2_int8 (~144KB), dscnn_memsafe_micro_int8 (~72KB)
-  - CNN1D INT8 remains priority baseline: 16KB peak, passes ESP32-S3 DRAM
-  - ESP-DL route: corrected from "abandoned/NO" to parallel feasibility (coexists with TFLM+ESP-NN)
-  - NAS/search update: DS-CNN v2 marked blocked (peak>128KB), CNN1D as priority
-  - model_data status: 4 INT8 variants present (cnn1d small/tiny, dscnn_v2 small/tiny)
-  - Tests: test_phase4_4_v3d_*.py (5 files, 78 tests passing)
-  - Commit planned: phase4.4-v3d-server-memsafe
+- **Phase 4.4-v3d: COMPLETED** ✅ — Memory-safe DS-CNN candidates generated and pushed to branch phase4.4-v3d-server-memsafe. Ready for Windows Phase 4.5 + server branch reconciliation.
+- **Phase 4.5: RECONCILE COMPLETE** ✅ — server + Windows branches merged into phase4.5-reconcile; analyzer calibration documented (~2.25x conservative); memsafe candidates table created; Phase 4.6 runbook ready
+- **Phase 4.6: IN PROGRESS** — Windows board profiling of memory-safe DS-CNN candidates
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke
