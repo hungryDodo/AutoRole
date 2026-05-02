@@ -11,6 +11,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// Suppress strncpy truncation warnings in mock data init (buffers are zero-filled)
+#pragma GCC diagnostic ignored "-Wstringop-truncation"
+
 // Mock model count for stub implementation
 #define MAX_MODELS 16
 static model_info_t s_models[MAX_MODELS];

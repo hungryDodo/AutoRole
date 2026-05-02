@@ -162,7 +162,7 @@ int swarmsense_model_profiler_infer(profiler_result_t* result)
     // INT8 output: dequantize to float for argmax
     const float scale = s_output->params.scale;
     const int32_t zero_point = s_output->params.zero_point;
-    const int8_t* raw_output = s_output->data.i8;
+    const int8_t* raw_output = s_output->data.int8;
     for (int i = 0; i < num_classes; i++) {
         int32_t dequant_val = (int32_t)raw_output[i] - zero_point;
         output_data[i] = dequant_val * scale;
