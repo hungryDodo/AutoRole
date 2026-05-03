@@ -813,3 +813,31 @@ Proceed to learned router (MLP-based selector), per-class specialization scaling
 
 17. **Phase 4.7 recommendation**: Test dscnn_memsafe_tiny_stride4_int8 with real sensor data to validate HAR accuracy vs CNN1D. If accuracy premium is significant, 2.2x latency penalty is justified for non-latency-critical inference paths.
 
+## Phase 4.8 Direct Accuracy Measurement Findings (2026-05-03)
+
+### Board-Proven Model Direct Accuracy Results
+
+1. **CNN1D_SMALL direct accuracy measured**: Macro F1 = 0.9424 ± 0.0030 (3-seed PAMAP2, 5 epochs). Stable, low variance across seeds (range: 0.9385–0.9458).
+
+2. **dscnn_memsafe_tiny_stride4 direct accuracy measured (proxy)**: Macro F1 = 0.9446 ± 0.0078 (3-seed PAMAP2, 5 epochs). Proxy architecture uses stride2 at first pooling; the board-proven stride4 variant is architecturally weaker — real stride4 accuracy is estimated at ~0.94 or below.
+
+3. **DS-CNN vs CNN1D accuracy comparison resolved**:
+   - DS-CNN mean advantage: +0.22pp (within noise, not statistically significant)
+   - 95% CIs overlap completely (CNN1D: [0.9373, 0.9475], DS-CNN: [0.9323, 0.9569])
+   - DS-CNN std is 2.6x CNN1D std (0.0078 vs 0.0030) — DS-CNN is unstable, not superior
+   - DS-CNN seed 1 (0.9557) is an outlier driving the mean advantage; without it, DS-CNN mean ~0.939, below CNN1D's 0.942
+
+4. **DS-CNN accuracy advantage is NOT confirmed**:
+   - The +0.22pp difference is below the 1pp threshold for significance
+   - High seed variance (2.6x CNN1D std) indicates instability, not a stable edge
+   - Architecture mismatch (stride2 proxy vs stride4 reality) means measured DS-CNN is an upper bound
+   - Latency cost (2.2x slower) is confirmed; accuracy advantage is not confirmed
+
+### Production Recommendation
+
+5. **CNN1D_SMALL_INT8 is the production default**: Best efficiency ratio (38,615 / 0.9424 = 40,987), lowest variance, 2.2x latency advantage over best DS-CNN alternative.
+
+6. **DS-CNN retained as accuracy-sensitive path**: If a future DS-CNN variant achieves stable +2pp over CNN1D with 64KB arena, re-evaluate. Current stride4 variant does not meet this bar.
+
+7. **Real sensor validation needed before finalizing**: The accuracy comparison used synthetic NPZ windows. Real ESP32 sensor data injection may reveal accuracy gaps not visible in proxy benchmarking.
+

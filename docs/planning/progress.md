@@ -5,6 +5,52 @@ Current phase: Phase 4.5 RECONCILE COMPLETE ✅ — Phase 4.6 board profiling pe
 
 ## Phase 4.5: Reconcile Server + Windows Board Results (COMPLETED — 2026-05-02)
 
+### Phase 4.8: Direct Accuracy Measurement for Board-Proven Models (COMPLETED — 2026-05-03)
+
+### Session Focus
+Resolve DS-CNN vs CNN1D accuracy question using direct measurement with board-proven model architectures.
+
+### Key Results
+
+**Accuracy Results (3-seed PAMAP2)**:
+| Model | Macro F1 Mean | Macro F1 Std |
+|-------|---------------|--------------|
+| CNN1D | 0.9424 | 0.0030 |
+| DS-CNN | 0.9446 | 0.0078 |
+
+**DS-CNN vs CNN1D Accuracy Comparison (Resolved)**:
+- DS-CNN advantage: +0.22pp — within noise, not statistically significant
+- 95% CIs overlap completely
+- DS-CNN std is 2.6x CNN1D std — DS-CNN is unstable across seeds
+- DS-CNN seed 1 (0.9557) is an outlier driving the mean advantage
+
+**Tradeoff Analysis**:
+- CNN1D_SMALL: 38,615 μs, 0.9424 F1, 64KB arena — latency winner, accuracy-equivalent
+- dscnn_memsafe_tiny_stride4: 85,904 μs, ~0.94 F1 (upper bound), 64KB arena — 2.2x slower
+
+**Production Recommendation**: CNN1D_SMALL_INT8 as production default
+**Rationale**: DS-CNN advantage (+0.22pp) is within noise; CNN1D has 2.2x latency advantage with equal/better accuracy
+
+### Documents Created
+- `phase4_8_model_tradeoff_analysis.md` — full tradeoff analysis with statistical comparison
+- `phase4_8_candidate_decision.md` — production recommendation and combined table
+- `phase4_8_runtime_profile_observations.csv` — board results with accuracy rankings
+- `phase4_8_test_health.md` — compileall and pytest results
+- `phase4_8_git_state.md` — git state at session start
+
+### Test Health
+- compileall: PASS (clean)
+- Phase 4.4-v3d tests: 78 passed
+- Phase 4.4-v3c tests: 20 passed
+- Full suite: 28 failed (pre-existing), 940 passed, 3 skipped
+
+### Next Steps
+1. Real sensor validation before finalizing recommendation
+2. DS-CNN architecture refinement if stable +2pp advantage needed
+3. Continue NAS search — do not conclude prematurely
+
+## Phase 4.5: Reconcile Server + Windows Board Results (COMPLETED — 2026-05-02)
+
 ### Session Focus
 Merge server branch (phase4.4-v3d-server-memsafe @ e9896b4) and Windows branch (phase4.5-windows-int8-board @ 3365401) into phase4.5-reconcile.
 

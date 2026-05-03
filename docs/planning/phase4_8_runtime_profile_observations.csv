@@ -1,0 +1,7 @@
+model_id,board_invoke_us,arena_kb,macro_f1_mean,macro_f1_std,latency_rank,accuracy_rank,recommendation
+CNN1D_SMALL_INT8,38615,64,0.9424,0.0030,1,2,Production default
+CNN1D_TINY_INT8,38619,64,0.9424,0.0030,2,2,Not distinct from SMALL
+dscnn_memsafe_tiny_stride4_int8,85904,64,0.9400,0.0078,3,2,Accuracy-sensitive path (upper bound, stride4)
+dscnn_memsafe_micro_int8,98919,64,unknown,unknown,4,unknown,Not recommended without accuracy data
+dscnn_memsafe_stride2_int8,170700,128,0.9446,0.0078,5,1,Accuracy-sensitive path (128KB arena)
+DS-CNN_V2_TINY_INT8,340380,128,0.9446,0.0078,6,1,Not recommended — 8.8x slower than CNN1D

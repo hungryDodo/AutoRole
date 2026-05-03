@@ -91,6 +91,7 @@ Phase focus: Phase 4.6 BOARD RESULTS RECONCILED ✅ — memsafe DS-CNN board pro
 - **Phase 4.4-v3d: COMPLETED** ✅ — Memory-safe DS-CNN candidates generated and pushed to branch phase4.4-v3d-server-memsafe. Ready for Windows Phase 4.5 + server branch reconciliation.
 - **Phase 4.5: RECONCILE COMPLETE** ✅ — server + Windows branches merged into phase4.5-reconcile; analyzer calibration documented (~2.25x conservative); memsafe candidates table created; Phase 4.6 runbook ready
 - **Phase 4.6: BOARD RESULTS RECONCILED** ✅ — Windows board profiling of memory-safe DS-CNN candidates complete; results documented in phase4_6_windows_memsafe_dscnn_results.md, phase4_6_runtime_profile_observations.csv, phase4_6_analyzer_calibration.md
+- **Phase 4.8: IN PROGRESS** — Direct accuracy measurement for board-proven models; results documented in phase4_8_model_tradeoff_analysis.md, phase4_8_candidate_decision.md, phase4_8_runtime_profile_observations.csv, phase4_8_test_health.md
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke
