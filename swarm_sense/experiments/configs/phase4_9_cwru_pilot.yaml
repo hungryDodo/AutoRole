@@ -1,0 +1,73 @@
+# Phase 4.9 CWRU pilot — industrial bearing fault classification
+# Dataset: CWRU synthetic (from parse_cwru stub)
+# Model: DSCNN light variant for 4-class fault detection
+#
+# This is a pilot to validate:
+#   1. CWRU parser integration with the contract
+#   2. DSCNN model on industrial fault data (4 classes)
+#   3. Window size selection (256 samples)
+#   4. Z-score normalization per channel
+
+experiment:
+  name: phase4_9_cwru_pilot
+  seed: 42
+
+# Dataset: CWRU synthetic from parse_cwru() stub
+# 9 channels: 3 DE accel + 3 FE accel + 3 motor current
+# 4 classes: normal, ball_fault, inner_race_fault, outer_race_fault
+dataset:
+  source: cwru_synthetic
+  root_path: "${CWRU_DATA_ROOT:-/tmp/cwru_data}"
+  window_sec: 0.256
+  stride_sec: 0.128
+  normalize: zscore
+  classes: 4
+
+# Model: DSCNN light for CWRU (4-class industrial fault)
+# Input: (batch, 256, 9) — 256 samples, 9 channels
+# Output: 4 classes
+model:
+  name: dscnn_light
+  input_channels: 9
+  window_size: 256
+  num_classes: 4
+  # DSCNN config
+  conv_channels: [16, 32, 64]
+  kernel_sizes: [3, 3, 3]
+  dropout: 0.3
+  pooling: [2, 2, 2]
+
+# Architecture search (Phase 4 style)
+backbone:
+  type: dscnn
+  channels: 16
+  depth: 2
+
+head:
+  type: attention
+  embedding_dim: 32
+
+# Training
+training:
+  epochs: 20
+  batch_size: 32
+  lr: 0.001
+  optimizer: adam
+  validation_split: 0.2
+
+# Memory optimization
+memory:
+  dtype: float32  # CWRU data benefits from float32
+  peak_budget_kb: 32  # Conservative for industrial use
+
+# Output
+output:
+  base_dir: /tmp/phase4_9_cwru_pilot
+  save_model: true
+  save_predictions: true
+
+# Notes:
+#   - Real CWRU data requires .mat file parsing (scipy.io.loadmat)
+#   - Current stub generates synthetic data matching CWRU schema
+#   - For real data: download from CWRU website (requires registration)
+#   - Channel mapping: DE=Drive End accelerometer is primary fault channel

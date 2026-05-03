@@ -1,11 +1,36 @@
 # progress.md
 
-Last updated: 2026-05-02
-Current phase: Phase 4.5 RECONCILE COMPLETE ✅ — Phase 4.6 board profiling pending
+Last updated: 2026-05-03
+Current phase: Phase 4.9 IN PROGRESS — Parallel NAS + Dual Runtime + Role System + Dataset Expansion
 
-## Phase 4.5: Reconcile Server + Windows Board Results (COMPLETED — 2026-05-02)
+## Phase 4.9: Parallel System Expansion (IN PROGRESS — 2026-05-03)
 
-### Phase 4.8: Direct Accuracy Measurement for Board-Proven Models (COMPLETED — 2026-05-03)
+### Session Focus
+Parallel workstreams for system expansion: NAS/search, TFLM+ESP-NN export, ESP-DL feasibility, role system, flash model store, PSRAM/MoE offload, dataset expansion, communication protocol, and literature review.
+
+### Workstreams Active
+- **NAS/search**: staged candidate generation and surrogate latency model
+- **TFLM+ESP-NN**: candidate export pipeline
+- **ESP-DL**: parallel feasibility route
+- **Role system**: role differentiation framework
+- **Flash model store**: shared backbone + role heads architecture
+- **PSRAM/MoE**: hot/cold expert offload policy
+- **Datasets**: HAR + industrial fault expansion (CWRU focus)
+- **Communication**: transport abstraction and payload budget
+- **Literature**: TinyML NAS, PSRAM loading, MoE for MCU
+
+### Production Default
+CNN1D_SMALL_INT8 (38.6ms, 0.9467 macro_f1) — DS-CNN variants dominated on both latency and accuracy.
+
+### Test Health (Phase 4.9 start)
+- compileall: PASS (clean)
+- Full suite: 439 passed, 2 skipped (no new failures)
+- Pre-existing failures in Phase 3.7/3.8/4.0 profile parsers (unchanged)
+
+### Status
+Phase 4.9 initiated on branch phase4.9-parallel-system-expansion. Multiple workstreams active in parallel.
+
+## Phase 4.8: Direct Accuracy Measurement for Board-Proven Models (COMPLETED — 2026-05-03)
 
 ### Session Focus
 Resolve DS-CNN vs CNN1D accuracy question using direct measurement with board-proven model architectures.
