@@ -224,39 +224,31 @@ class TestESPDLConfigSchema:
         spec.loader.exec_module(module)
 
         validate_config = module.validate_config
+        ESPDLConfig = module.ESPDLConfig
+        InputSpec = module.InputSpec
+        QuantizationSpec = module.QuantizationSpec
 
         # Valid config should pass
-        valid_config = {
-            "model": {
-                "name": "test",
-                "type": "cnn1d",
-                "input_shape": [128, 3],
-                "output_classes": 6
-            },
-            "quantization": {
-                "scheme": "int8",
-                "per_channel": True
-            },
-            "memory": {
-                "max_sram_kb": 512,
-                "max_flash_kb": 4096
-            },
-            "espdl": {
-                "batchnorm_folding": "required"
-            }
-        }
-        is_valid, error = validate_config(valid_config)
-        assert is_valid, f"Valid config should pass: {error}"
+        valid_config = ESPDLConfig(
+            model_name="test",
+            architecture="cnn1d",
+            input_spec=InputSpec(shape=[1, 128, 3], dtype="float32", name="input"),
+            quantization=QuantizationSpec(format="QDQ", scheme="WSym", input_dtype="float32", output_dtype="int8", calibration_samples=100),
+            batch_norm_folding=False,
+        )
+        errors = validate_config(valid_config)
+        assert len(errors) == 0, f"Valid config should pass: {errors}"
 
-        # Invalid config (missing model) should fail
-        invalid_config = {
-            "quantization": {
-                "scheme": "int8",
-                "per_channel": True
-            }
-        }
-        is_valid, error = validate_config(invalid_config)
-        assert not is_valid, "Config missing required sections should fail"
+        # Invalid config (bad architecture) should fail
+        invalid_config = ESPDLConfig(
+            model_name="test",
+            architecture="invalid_arch",
+            input_spec=InputSpec(shape=[1, 128, 3], dtype="float32", name="input"),
+            quantization=QuantizationSpec(format="QDQ", scheme="WSym", input_dtype="float32", output_dtype="int8", calibration_samples=100),
+            batch_norm_folding=False,
+        )
+        errors = validate_config(invalid_config)
+        assert len(errors) > 0, "Config with invalid architecture should fail"
 
 
 if __name__ == "__main__":
