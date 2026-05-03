@@ -841,3 +841,27 @@ Proceed to learned router (MLP-based selector), per-class specialization scaling
 
 7. **Real sensor validation needed before finalizing**: The accuracy comparison used synthetic NPZ windows. Real ESP32 sensor data injection may reveal accuracy gaps not visible in proxy benchmarking.
 
+## Phase 4.9 System Expansion Findings (2026-05-03)
+
+### Search Space Design
+
+1. **Staged search pipeline**: Phase 4.9 NAS uses 5-stage pipeline (role_head_search → staged_search → graph_analyzer → pareto_selector). Stages 1-2 server-executable; stages 3-5 require board characterization.
+
+2. **Role-aware search space**: Search space is role-differentiated — PERCEPTION_HAR, PERCEPTION_CWRU, PERCEPTION_FUSION have different channel counts and window sizes. CWRU uses 2-channel vibration vs HAR's 9-channel IMU.
+
+3. **Surrogate latency model**: Server-side surrogate model predicts board latency from architecture parameters (param_count, depth, width, conv_type) trained on Phase 4.6 board results. Enables pre-filtering before board profiling.
+
+### Production Default Confirmation
+
+4. **CNN1D_SMALL_INT8 is stable production default**: 38.6ms invoke, 0.9424 macro_f1, 64KB arena, 122KB model_data. Best efficiency ratio confirmed at 40,987 (latency/f1).
+
+5. **DS-CNN variants dominated**: dscnn_memsafe_tiny_stride4 (85,904ms, ~0.94 F1) is 2.2x slower with no significant accuracy advantage. DS-CNN architecture does not meet the bar for production deployment at 64KB arena constraint.
+
+### Parallel Workstream Architecture
+
+6. **Role differentiation enables specialization**: Shared backbone + role-specific head architecture allows role-specific optimization without duplicating backbone weights.
+
+7. **Flash model store design**: Backbone model in dedicated flash partition, role heads in separate partitions. Cold data (model weights) goes to PSRAM, hot data (activation buffers) stays in internal SRAM.
+
+8. **CWRU dataset as Phase 4.9 expansion target**: Case Western Reserve University bearing dataset provides industrial fault detection use case. Vibration signals (2-channel, ~30k samples per file) have different structure than HAR (IMU). Parser skeleton created in Phase 4.4-v3c.
+

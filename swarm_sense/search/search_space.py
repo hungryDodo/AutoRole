@@ -448,6 +448,40 @@ def total_search_space_size() -> Dict[str, int]:
     }
 
 
+# Legacy compatibility - same as CNN1DConfig
+CNN1DCandidate = CNN1DConfig
+DSCNNCandidate = DSCNNConfig
+MLPCandidate = MLPConfig
+
+CNN1D_SPACE = {
+    "channels": CNN1D_CHANNELS,
+    "kernel_size": CNN1D_KERNELS,
+    "blocks": CNN1D_BLOCKS,
+    "pooling_stride": CNN1D_STRIDES,
+    "dtype": CNN1D_DTYPES,
+}
+
+DSCNN_SPACE = {
+    "pointwise_channels": DSCNN_PW_CHANNELS,
+    "depthwise_kernel": DSCNN_DW_KERNELS,
+    "blocks": DSCNN_BLOCKS,
+    "early_pooling": [False, True],
+    "dtype": DSCNN_DTYPES,
+}
+
+MLP_SPACE = {
+    "pooled_input": [True],
+    "hidden_size": MLP_HIDDEN,
+    "layers": [1, 2],
+    "dtype": MLP_DTYPES,
+}
+
+
+def total_candidates() -> dict:
+    """Return total number of candidates per architecture family (legacy name)."""
+    return total_search_space_size()
+
+
 if __name__ == "__main__":
     sizes = total_search_space_size()
     print(f"Search space sizes:")

@@ -1,13 +1,41 @@
 """Memory-Aware NAS / Structured Search Framework for SwarmSense."""
 
 from .search_space import (
-    CNN1D_SPACE,
-    DSCNN_SPACE,
-    MLP_SPACE,
+    # Phase 4.9 Search space - CNN1D family
+    CNN1DConfig,
+    CNN1D_CHANNELS,
+    CNN1D_KERNELS,
+    CNN1D_BLOCKS,
+    CNN1D_STRIDES,
+    CNN1D_DEPTHWISE,
+    CNN1D_POOL_SIZES,
+    enumerate_cnn1d,
+    # Phase 4.9 Search space - DS-CNN family
+    DSCNNConfig,
+    DSCNN_DW_KERNELS,
+    DSCNN_PW_CHANNELS,
+    DSCNN_STRIDE_FIRST,
+    DSCNN_BLOCKS,
+    enumerate_dscnn,
+    # Phase 4.9 Search space - TCN-lite
+    TCNConfig,
+    TCN_CHANNELS,
+    TCN_DILATIONS,
+    TCN_KERNEL,
+    enumerate_tcn,
+    # Phase 4.9 Search space - MLP
+    MLPConfig,
+    MLP_HIDDEN,
+    MLP_POOL,
+    enumerate_mlp,
+    # Phase 4.9 Utilities
+    estimate_params,
+    estimate_latency_us,
+    total_search_space_size,
+    # Legacy candidates for backwards compatibility
     CNN1DCandidate,
     DSCNNCandidate,
     MLPCandidate,
-    total_candidates,
 )
 
 from .generate_candidates import (
@@ -62,14 +90,41 @@ from .staged_search import (
 )
 
 __all__ = [
-    # Phase 4.3 Search space
-    "CNN1D_SPACE",
-    "DSCNN_SPACE",
-    "MLP_SPACE",
+    # Phase 4.9 Search space - CNN1D
+    "CNN1DConfig",
+    "CNN1D_CHANNELS",
+    "CNN1D_KERNELS",
+    "CNN1D_BLOCKS",
+    "CNN1D_STRIDES",
+    "CNN1D_DEPTHWISE",
+    "CNN1D_POOL_SIZES",
+    "enumerate_cnn1d",
+    # Phase 4.9 Search space - DS-CNN
+    "DSCNNConfig",
+    "DSCNN_DW_KERNELS",
+    "DSCNN_PW_CHANNELS",
+    "DSCNN_STRIDE_FIRST",
+    "DSCNN_BLOCKS",
+    "enumerate_dscnn",
+    # Phase 4.9 Search space - TCN
+    "TCNConfig",
+    "TCN_CHANNELS",
+    "TCN_DILATIONS",
+    "TCN_KERNEL",
+    "enumerate_tcn",
+    # Phase 4.9 Search space - MLP
+    "MLPConfig",
+    "MLP_HIDDEN",
+    "MLP_POOL",
+    "enumerate_mlp",
+    # Phase 4.9 Utilities
+    "estimate_params",
+    "estimate_latency_us",
+    "total_search_space_size",
+    # Legacy candidates
     "CNN1DCandidate",
     "DSCNNCandidate",
     "MLPCandidate",
-    "total_candidates",
     # Phase 4.3 Generator
     "generate_cnn1d_grid",
     "generate_dscnn_grid",
