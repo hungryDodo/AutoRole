@@ -17,24 +17,23 @@ def compute_crc32(data):
     import zlib
     return struct.pack('>I', zlib.crc32(data) & 0xFFFFFFFF)
 
-def pack_uart_frame(model_id, seq, timesteps, channels, payload):
-    """Pack a UART frame matching the firmware wire format."""
-    # Header
-    header = struct.pack('>HBB', UART_MAGIC, UART_VERSION, model_id)  # magic(2) + version(1) + model_id(1)
-    seq_packed = struct.pack('>I', seq)  # seq uint32
-    dims = struct.pack('>HH', timesteps, channels)  # timesteps(2) + channels(2)
-    dtype = struct.pack('B', 0)  # 0=int8
-    payload_len = struct.pack('>I', len(payload))  # payload_len uint32
+def pack_uart_frame(seq, timesteps, channels, payload):
+    """Pack a UART frame matching the firmware wire format.
 
-    # Combine header parts
-    header_full = header + seq_packed + dims + dtype + payload_len
+    Format: magic(2) + version(1) + seq(2) + len(2) + payload(N) + crc(4)
+    Total for CNN1D [100,27]: 2+1+2+2+2700+4 = 2711 bytes
+    """
+    # >HBHH: big-endian uint16, uint8, uint16, uint16 = 7 bytes header
+    header = struct.pack('>HBHH',
+                        UART_MAGIC,    # magic(2)
+                        UART_VERSION,  # version(1)
+                        seq,           # seq(2)
+                        len(payload))  # len(2)
 
-    # CRC over header + payload
-    crc_data = header_full + payload
+    crc_data = header + payload
     crc = compute_crc32(crc_data)
 
-    # Full frame
-    frame = header_full + payload + crc
+    frame = header + payload + crc
     return frame
 
 def quantize_to_int8(data, scale=127.0):
@@ -85,6 +84,49 @@ def load_pamap2_window(data_root, subject, window_idx):
 
     return subject_windows['X'][window_idx]
 
+def parse_esp32_response(response_bytes):
+    """Parse inference results from ESP32 serial output.
+
+    ESP32 outputs log lines like:
+        I (1234) CNN1D_INFER: inference_time_us=38615 arena_kb=62
+        I (1235) CNN1D_INFER: label=5 confidence=0.92 margin=0.31
+
+    Args:
+        response_bytes: Raw bytes read from serial
+
+    Returns:
+        dict with keys: inference_time_us, arena_kb, label, confidence, margin
+        or None if parsing fails
+    """
+    import re
+    try:
+        text = response_bytes.decode('utf-8', errors='replace')
+        result = {}
+
+        # Match inference time and arena
+        infer_match = re.search(r'inference_time_us=(\d+)', text)
+        arena_match = re.search(r'arena_kb=(\d+)', text)
+        if infer_match:
+            result['inference_time_us'] = int(infer_match.group(1))
+        if arena_match:
+            result['arena_kb'] = int(arena_match.group(1))
+
+        # Match classification results
+        label_match = re.search(r'label=(\d+)', text)
+        conf_match = re.search(r'confidence=([0-9.]+)', text)
+        margin_match = re.search(r'margin=([0-9.]+)', text)
+        if label_match:
+            result['label'] = int(label_match.group(1))
+        if conf_match:
+            result['confidence'] = float(conf_match.group(1))
+        if margin_match:
+            result['margin'] = float(margin_match.group(1))
+
+        return result if result else None
+    except Exception:
+        return None
+
+
 def main():
     parser = argparse.ArgumentParser(description='Send PAMAP2 windows to ESP32 via UART')
     parser.add_argument('--dataset-config', default='/home/appuser/projects/AutoRole/swarm_sense/experiments/configs/phase4_12_pamap2_subject_disjoint.yaml')
@@ -94,6 +136,7 @@ def main():
     parser.add_argument('--baud', type=int, default=921600, help='Baud rate')
     parser.add_argument('--model', default='CNN1D_SMALL_INT8', help='Model name')
     parser.add_argument('--dry-run', action='store_true', help='Write frame to stdout without sending')
+    parser.add_argument('--demo-subject', type=int, metavar='N', help='Dry-run with real PAMAP2 data from subject N (no serial needed)')
     parser.add_argument('--out-file', default=None, help='Write frame to file instead of stdout')
 
     args = parser.parse_args()
@@ -109,7 +152,6 @@ def main():
         # Create dummy payload (all zeros representing a typical window)
         dummy_payload = bytes([0] * timesteps * channels)
         frame = pack_uart_frame(
-            model_id=1,  # CNN1D_SMALL
             seq=args.window_index,
             timesteps=timesteps,
             channels=channels,
@@ -123,8 +165,34 @@ def main():
         else:
             print(f"Dry run: frame would be {len(frame)} bytes")
             print(f"  magic=0x{UART_MAGIC:04x}, version={UART_VERSION}")
-            print(f"  model_id=1, seq={args.window_index}, shape=[{timesteps},{channels}]")
+            print(f"  seq={args.window_index}, shape=[{timesteps},{channels}]")
             print(f"  payload_len={len(dummy_payload)}")
+        return
+
+    if args.demo_subject is not None:
+        # Load real PAMAP2 data and show frame stats without sending
+        try:
+            window_data = load_pamap2_window(data_root, args.demo_subject, args.window_index)
+        except Exception as e:
+            print(f"ERROR loading PAMAP2 data: {e}")
+            sys.exit(1)
+
+        int8_data = quantize_to_int8(window_data.flatten()[:timesteps * channels])
+        payload = int8_data.tobytes()
+        frame = pack_uart_frame(
+            seq=args.window_index,
+            timesteps=timesteps,
+            channels=channels,
+            payload=payload
+        )
+
+        print(f"DEMO subject {args.demo_subject} window {args.window_index}:")
+        print(f"  frame_size={len(frame)} bytes (expected 2711)")
+        print(f"  magic=0x{UART_MAGIC:04x}, version={UART_VERSION}")
+        print(f"  seq={args.window_index}, shape=[{timesteps},{channels}]")
+        print(f"  payload_len={len(payload)}")
+        print(f"  payload_stats: min={int8_data.min()}, max={int8_data.max()}, mean={int8_data.mean():.2f}")
+        print(f"  dry_run: use --port to send for real")
         return
 
     # Try to import pyserial for real serial
@@ -143,7 +211,7 @@ def main():
     # Pack frame
     model_id_map = {'CNN1D_SMALL_INT8': 1}
     model_id = model_id_map.get(args.model, 0)
-    frame = pack_uart_frame(model_id, args.window_index, timesteps, channels, payload)
+    frame = pack_uart_frame(args.window_index, timesteps, channels, payload)
 
     # Send via serial
     with serial.Serial(args.port, args.baud, timeout=5.0) as ser:
