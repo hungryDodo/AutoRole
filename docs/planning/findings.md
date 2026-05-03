@@ -797,3 +797,19 @@ Proceed to learned router (MLP-based selector), per-class specialization scaling
 
 10. **ESP-DL parallel route**: Memory-safe DS-CNN candidates also ESP-DL spike candidates (BatchNorm folding required). CNN1D_INT8 simpler ESP-DL candidate (no BN). ESP-DL is parallel feasibility, not blocking TFLM.
 
+### Phase 4.6 Board Results (Memsafe DS-CNN, 2026-05-02)
+
+11. **dscnn_memsafe_tiny_stride4_int8 is best memsafe DS-CNN**: 85,904ms at 64KB arena — 2.2x slower than CNN1D_INT8 baseline (38,615ms), but 4.0x faster than original DS-CNN_V2_TINY (340,380ms). Best speed/memory tradeoff in memsafe family.
+
+12. **dscnn_memsafe_micro_int8: 98,919ms at 64KB arena**: Slightly slower than stride4 variant due to reduced stride, still within acceptable range for event-driven inference.
+
+13. **dscnn_memsafe_stride2_int8: 170,700ms at 128KB arena**: Heavier candidate requiring double the arena; 4.4x slower than CNN1D baseline. Only viable if accuracy significantly exceeds stride4 variant.
+
+14. **CNN1D_SMALL_INT8 remains latency winner**: 38,615ms at 64KB arena. Dispatch-bound (same latency as CNN1D_TINY at 38,619ms despite different param counts). If latency is critical, CNN1D_INT8 is the clear choice.
+
+15. **Memsafe DS-CNN narrows gap from 8.8x to 2.2x**: Original DS-CNN_V2_TINY was 8.8x slower than CNN1D_INT8. Best memsafe candidate (stride4) is only 2.2x slower, making the latency premium potentially acceptable if HAR accuracy is superior.
+
+16. **Analyzer calibration confirmed at 1.13x for memsafe candidates**: est 72KB -> actual <=64KB; est 144KB -> actual <=128KB. Analyzer is conservative but within acceptable bounds for memsafe DS-CNN family.
+
+17. **Phase 4.7 recommendation**: Test dscnn_memsafe_tiny_stride4_int8 with real sensor data to validate HAR accuracy vs CNN1D. If accuracy premium is significant, 2.2x latency penalty is justified for non-latency-critical inference paths.
+
