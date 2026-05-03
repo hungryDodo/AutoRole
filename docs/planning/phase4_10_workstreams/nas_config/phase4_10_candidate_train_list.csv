@@ -1,0 +1,16 @@
+candidate_id,family,config_path,source,reason,board_latency_us,arena_kb,train_priority
+nas_rank01_cnn1d,CNN1D,swarm_sense/experiments/configs/phase4_10_candidates/nas_candidate_01_cnn1d.yaml,phase4_9:rank1,Top zero-shot score 0.9995,843674,8,1
+nas_rank02_dscnn,DSCNN,swarm_sense/experiments/configs/phase4_10_candidates/nas_candidate_02_dscnn.yaml,phase4_9:rank2,Top DSCNN zero-shot score 0.9992,1302569,8,1
+nas_rank03_cnn1d,CNN1D,swarm_sense/experiments/configs/phase4_10_candidates/nas_candidate_03_cnn1d.yaml,phase4_9:rank3,Zero-shot score 0.9992 with pooling,1356186,8,1
+nas_rank04_cnn1d,CNN1D,swarm_sense/experiments/configs/phase4_10_candidates/nas_candidate_04_cnn1d.yaml,phase4_9:rank4,Zero-shot score 0.9990 high expressiveness,1633731,16,1
+nas_rank05_cnn1d,CNN1D,swarm_sense/experiments/configs/phase4_10_candidates/nas_candidate_05_cnn1d.yaml,phase4_9:rank5,Zero-shot score 0.9990 depthwise separable,1738598,16,1
+nas_rank06_cnn1d,CNN1D,swarm_sense/experiments/configs/phase4_10_candidates/nas_candidate_06_cnn1d.yaml,phase4_9:rank6,Zero-shot score 0.9979 pool+depthwise,3477197,32,2
+nas_rank07_cnn1d,CNN1D,swarm_sense/experiments/configs/phase4_10_candidates/nas_candidate_07_cnn1d.yaml,phase4_9:rank7,Zero-shot score 0.9973 balanced channels,4503798,32,2
+nas_rank08_cnn1d,CNN1D,swarm_sense/experiments/configs/phase4_10_candidates/nas_candidate_08_cnn1d.yaml,phase4_9:rank8,Zero-shot score 0.9972 pooling variant,4667802,32,2
+nas_rank09_cnn1d,CNN1D,swarm_sense/experiments/configs/phase4_10_candidates/nas_candidate_09_cnn1d.yaml,phase4_9:rank9,Zero-shot score 0.9960 high channel1,6656348,32,2
+nas_rank10_cnn1d,CNN1D,swarm_sense/experiments/configs/phase4_10_candidates/nas_candidate_10_cnn1d.yaml,phase4_9:rank10,Zero-shot score 0.9950 lightweight 8KB,804250,8,2
+baseline_cnn1d_small,CNN1D,swarm_sense/experiments/configs/phase4_10_candidates/baseline_cnn1d_small.yaml,production default,Current production default CNN1D_SMALL,800000,8,3
+baseline_cnn1d_tiny,CNN1D,swarm_sense/experiments/configs/phase4_10_candidates/baseline_cnn1d_tiny.yaml,production baseline,Smaller CNN1D baseline variant,400000,4,3
+baseline_dscnn_memsafe_tiny_stride4,DSCNN,swarm_sense/experiments/configs/phase4_10_candidates/baseline_dscnn_memsafe_tiny_stride4.yaml,production baseline,Memory-safe DSCNN tiny stride4,1200000,72,4
+baseline_dscnn_memsafe_micro,DSCNN,swarm_sense/experiments/configs/phase4_10_candidates/baseline_dscnn_memsafe_micro.yaml,production baseline,Memory-safe DSCNN micro variant,600000,72,4
+baseline_dscnn_v2_tiny,DSCNN,swarm_sense/experiments/configs/phase4_10_candidates/baseline_dscnn_v2_tiny.yaml,optional,DS-CNN_V2_TINY variant,340380,128,5
