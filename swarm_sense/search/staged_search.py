@@ -7,7 +7,7 @@ Stage 1: Static graph prefilter (no inference, just graph analysis)
 Stage 2: Surrogate cost model (peak memory + FLOPs estimate)
 Stage 3: Accuracy/F1 estimation from server-side training
 Stage 4: Board calibration (Windows ESP32-S3)
-Stage 5: Pareto selection
+Stage 5: Pareto selection with memory-safe scoring
 """
 
 from dataclasses import dataclass, field
@@ -22,7 +22,12 @@ from .role_head_search import (
     estimate_flash_size,
 )
 from .memory_budget import MemoryBudget, MemoryBudget
-from .pareto_selector import ParetoSelector, Candidate, ObjectiveSpec
+from .pareto_selector import (
+    ParetoSelector,
+    Candidate,
+    ObjectiveSpec,
+    ModelState,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +77,11 @@ class StagedSearch:
     # Callback hooks for actual execution (to be provided by user)
     stage3_train_fn: Optional[Callable] = None  # Server-side training function
     stage4_calibrate_fn: Optional[Callable] = None  # Board calibration function
+
+    # 128KB threshold for memory blocking
+    MEMORY_BLOCK_THRESHOLD_KB = 128.0
+    # 16KB threshold for board priority baseline
+    BOARD_PRIORITY_THRESHOLD_KB = 16.0
 
     def __post_init__(self):
         """Initialize the staged search."""
@@ -136,6 +146,29 @@ class StagedSearch:
             },
         )
 
+    def _classify_memory_state(
+        self,
+        cand: Candidate,
+        fit_result: Dict[str, Any],
+    ) -> ModelState:
+        """Classify candidate into memory state based on peak memory.
+
+        Args:
+            cand: Candidate to classify.
+            fit_result: Memory fit check result.
+
+        Returns:
+            ModelState classification.
+        """
+        peak_kb = fit_result.get("dram_usage_kb", 0)
+
+        if peak_kb < self.BOARD_PRIORITY_THRESHOLD_KB:
+            return ModelState.BOARD_PRIORITY_BASELINE
+        elif peak_kb < self.MEMORY_BLOCK_THRESHOLD_KB:
+            return ModelState.MEMORY_PASS
+        else:
+            return ModelState.MEMORY_BLOCKED
+
     def stage2_surrogate(
         self,
         candidates: List[Candidate],
@@ -144,6 +177,7 @@ class StagedSearch:
 
         Estimates peak memory and FLOPs without running the model.
         Filters candidates that don't fit in memory budget.
+        Classifies candidates into memory states for downstream decisions.
 
         Args:
             candidates: Input candidates from Stage 1.
@@ -155,6 +189,7 @@ class StagedSearch:
 
         fitting = []
         not_fitting = []
+        memory_blocked = []
 
         for cand in candidates:
             config = cand.config
@@ -172,10 +207,18 @@ class StagedSearch:
             cand.objectives["memory_kb"] = fit_result["dram_usage_kb"]
             cand.objectives["flash_kb"] = fit_result["flash_usage_kb"]
 
+            # Classify memory state
+            memory_state = self._classify_memory_state(cand, fit_result)
+            cand.state = memory_state
+
             if fit_result["fits"]:
                 fitting.append(cand)
             else:
                 not_fitting.append(cand)
+                # Apply blocker penalty: memory_blocked models get -inf accuracy
+                # for scoring purposes (they cannot proceed to board testing)
+                if memory_state == ModelState.MEMORY_BLOCKED:
+                    memory_blocked.append(cand)
 
         # Sort by memory efficiency and keep top K
         fitting.sort(key=lambda c: c.objectives.get("memory_kb", float('inf')))
@@ -183,7 +226,7 @@ class StagedSearch:
 
         logger.info(
             f"Stage 2: {len(fitting)} fit budget, {len(not_fitting)} don't fit. "
-            f"Keeping top {len(top_k)}"
+            f"Keeping top {len(top_k)}. {len(memory_blocked)} memory_blocked."
         )
 
         return StageResult(
@@ -194,6 +237,7 @@ class StagedSearch:
                 "total_input": len(candidates),
                 "fit_budget": len(fitting),
                 "exceed_budget": len(not_fitting),
+                "memory_blocked": len(memory_blocked),
                 "total_output": len(top_k),
             },
         )
@@ -221,6 +265,13 @@ class StagedSearch:
             # Use surrogate accuracy estimation
             logger.warning("No training function provided, using surrogate accuracy")
             for cand in candidates:
+                # Memory-blocked models get a blocker penalty: -infinity accuracy
+                # so they cannot be selected for board testing
+                if cand.state == ModelState.MEMORY_BLOCKED:
+                    cand.objectives["accuracy"] = float('-inf')
+                    cand.objectives["f1_score"] = float('-inf')
+                    continue
+
                 # Surrogate accuracy based on model complexity
                 # Larger models tend to have higher accuracy potential
                 head_channels = cand.config.get("head_channels", 16)
@@ -269,6 +320,9 @@ class StagedSearch:
         Runs the top-K candidates on actual ESP32-S3 hardware to measure
         real-world latency, memory usage, and accuracy.
 
+        Prioritizes board_priority_baseline candidates (peak < 16KB) for
+        immediate testing, then memory_pass candidates (peak < 128KB).
+
         Args:
             candidates: Input candidates from Stage 3.
             calibrate_fn: Optional calibration function. If None, uses surrogate.
@@ -278,11 +332,14 @@ class StagedSearch:
         """
         logger.info(f"Stage 4: Board calibration of {len(candidates)} candidates")
 
+        # Select candidates for board testing using memory-safe priority
+        board_candidates = self.selector.select_board_candidates(candidates, k=self.stage4_top_k)
+
         if calibrate_fn is None and self.stage4_calibrate_fn is None:
             # Use surrogate calibration (real hardware not available)
             logger.warning("No calibration function provided, using surrogate latency")
 
-            for i, cand in enumerate(candidates):
+            for i, cand in enumerate(board_candidates):
                 # Surrogate latency based on model size
                 memory_kb = cand.objectives.get("memory_kb", 50)
                 base_latency = 5.0  # ms
@@ -292,17 +349,18 @@ class StagedSearch:
             return StageResult(
                 stage=SearchStage.STAGE4_BOARD_CALIBRATE,
                 candidates_in=candidates,
-                candidates_out=candidates,
+                candidates_out=board_candidates,
                 metrics={
                     "method": "surrogate",
                     "board": "ESP32-S3",
                     "total_input": len(candidates),
+                    "board_candidates": len(board_candidates),
                 },
             )
 
         # Use provided calibration function
         calibrate_fn = calibrate_fn or self.stage4_calibrate_fn
-        calibrated = calibrate_fn(candidates)
+        calibrated = calibrate_fn(board_candidates)
 
         # Sort by latency and keep top K
         calibrated.sort(key=lambda c: c.objectives.get("latency_ms", float('inf')))
@@ -324,9 +382,12 @@ class StagedSearch:
         self,
         candidates: List[Candidate],
     ) -> StageResult:
-        """Stage 5: Pareto selection across all objectives.
+        """Stage 5: Pareto selection across all objectives with memory-aware scoring.
 
-        Selects the final Pareto-optimal candidates from Stage 4.
+        Selects the final Pareto-optimal candidates from Stage 4 using
+        memory-aware scoring: accuracy + (128KB - peak_bytes)/128KB * memory_bonus
+
+        Memory bonus: +0.1 for peak < 64KB, +0.05 for peak < 128KB
 
         Args:
             candidates: Input candidates from Stage 4.
@@ -336,8 +397,22 @@ class StagedSearch:
         """
         logger.info(f"Stage 5: Pareto selection from {len(candidates)} candidates")
 
-        # Compute Pareto frontier
-        frontier = self.selector.pareto_frontier(candidates)
+        # Exclude memory-blocked models from final selection
+        eligible = self.selector.exclude_blocked(candidates)
+
+        # Compute memory-aware scores
+        scored = []
+        for cand in eligible:
+            score = self.selector.score_with_memory_bonus(cand)
+            scored.append((score, cand))
+
+        scored.sort(key=lambda x: x[0], reverse=True)
+
+        # Get top candidates for Pareto frontier
+        top_candidates = [c for _, c in scored[:self.stage4_top_k * 2]]
+
+        # Compute Pareto frontier from top candidates
+        frontier = self.selector.pareto_frontier(top_candidates)
 
         logger.info(f"Stage 5: Found {len(frontier)} Pareto-optimal candidates")
 
@@ -347,6 +422,8 @@ class StagedSearch:
             candidates_out=frontier,
             metrics={
                 "total_input": len(candidates),
+                "eligible": len(eligible),
+                "memory_blocked": len(candidates) - len(eligible),
                 "total_output": len(frontier),
             },
         )

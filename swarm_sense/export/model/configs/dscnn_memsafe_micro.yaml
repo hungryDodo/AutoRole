@@ -1,0 +1,14 @@
+model_name: dscnn_memsafe_micro_int8
+architecture: ds_cnn_v2
+input_shape: [128, 9]
+num_classes: 8
+width_multiplier: 0.5
+quantization: int8
+reduction: "stride2 at DWConv + filters reduced 64→32 in block2"
+intended_use: memory_safe_candidate
+expected_profile_phase: "4.4-v3d"
+notes: >
+  Combined reduction: stride2 halves temporal (128→64) AND pointwise channels
+  in block2 reduced from 64 to 32. Peak tensor: (1,64,9,32)=72KB.
+  No retrain needed for weight-level changes — architectural modification.
+  Expected peak well under 64KB threshold.

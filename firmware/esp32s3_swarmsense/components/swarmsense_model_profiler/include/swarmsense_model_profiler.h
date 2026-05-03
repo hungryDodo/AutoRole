@@ -10,7 +10,7 @@ extern "C" {
 /**
  * @brief Profiler configuration
  */
-#define PROFILER_ARENA_BYTES_DEFAULT  (196608)  // 192KB
+#define PROFILER_ARENA_BYTES_DEFAULT  (65536)  // 64KB
 #define PROFILER_ITERATIONS_DEFAULT   (100)
 
 /**

@@ -49,6 +49,7 @@ from .pareto_selector import (
     Candidate,
     ObjectiveSpec,
     ObjectiveDirection,
+    ModelState,
     candidates_from_dicts,
     candidates_from_profiles,
 )
@@ -99,6 +100,7 @@ __all__ = [
     "Candidate",
     "ObjectiveSpec",
     "ObjectiveDirection",
+    "ModelState",
     "candidates_from_dicts",
     "candidates_from_profiles",
     # Phase 4.4-v3 Staged Search

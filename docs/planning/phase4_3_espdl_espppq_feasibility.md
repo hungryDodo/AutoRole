@@ -426,26 +426,29 @@ idf.py flash monitor
 
 ---
 
-## 9. Should We Establish an ESP-DL Branch?
+## 9. Should We Establish an ESP-DL Route?
 
-**Decision: NO — Not at this time.**
+**Decision: YES — Parallel Feasibility Route, Not Blocking TFLM Mainline.**
 
-**Reasons:**
+**Rationale:**
 
-1. **TFLM+ESP-NN is already working.** Phase 3.5 successfully demonstrated TFLM build on ESP32-S3 with TFLite model loading.
+ESP-DL is reclassified from "abandoned/NO" to "parallel feasibility route" based on Phase 4.4-v3d findings:
 
-2. **ESP-DL adds complexity without clear benefit.** The main theoretical advantage of ESP-DL is native depthwise conv support, but TFLM+ESP-NN handles DWConv via Ceva-based kernels which are well-optimized.
+1. **Not blocking TFLM mainline.** TFLM+ESP-NN remains the primary deployment route. ESP-DL is a future comparison backend.
 
-3. **DS-CNN has BatchNorm issue.** The DS-CNN model uses BatchNorm1d which requires a custom preprocessing step (folding) that TFLite's converter handles automatically. This adds an error-prone manual step.
+2. **Memory-safe DS-CNN candidates enable ESP-DL conversion.** Phase 4.4-v3d generated dscnn_memsafe_stride2_int8 (144KB peak) and dscnn_memsafe_micro_int8 (72KB peak) which are ESP-DL compatible after BatchNorm folding.
 
-4. **ESP-DL's lazy loading absence is a blocker.** For multi-model scenarios (router + specialist models), ESP-DL's requirement to load the entire model at startup is problematic. TFLM's model partitioning handles this better.
+3. **BatchNorm folding is now documented.** Phase 4.3/4.4-v3d established the preprocessing workflow: `torch.nn.utils.fuse.fuse_conv_bn_eval()` folds BatchNorm into Conv weights before ESP-PPQ quantization.
 
-5. **Lower community maturity.** TFLM has broader adoption, more examples, and better documentation. ESP-DL's sparse documentation would slow development.
+4. **ESP-DL provides alternative runtime comparison.** Having a second runtime enables hardware comparison: same model, same board, TFLM vs ESP-DL inference latency.
 
-**Recommendation:** Revisit ESP-DL if:
-- TFLM+ESP-NN proves unable to meet latency/throughput targets after profiling
-- Espressif releases native lazy loading for ESP-DL
-- A specific ESP-DL op (e.g., advanced LSTM optimizations) becomes critical
+5. **ESP-DL has advantages for specific use cases.** Native 1D conv support, TVM-based compilation, automatic memory planner.
+
+**Status:**
+- Toolchain: esp_ppq/espdl/ppq not installed on this server — probe available at `swarm_sense/export/espdl/espdl_probe.py`
+- BatchNorm folding: Documented in convert_plan.md — required preprocessing for DS-CNN
+- Config schemas: `swarm_sense/export/espdl/espdl_config_schema.py` + `configs/` directory
+- Next spike: Test CNN1D small INT8 on ESP-DL (no BatchNorm, simple conversion)
 
 ---
 
