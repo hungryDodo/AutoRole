@@ -2,7 +2,7 @@
 
 **What this is**: Communication-budget-aware collective TinyML sensing on HAR/IMU time-series, using MCU swarms with ESP32-S3 nodes.
 
-**Current phase**: Phase 3.9b (Board-side profiling closure + LED semantics finalized; Phase 4.0 model profiling on server next).
+**Current phase**: Phase 4.9 (Parallel NAS + Dual Runtime + Role System + Dataset Expansion; CNN1D_SMALL_INT8 production default, 38.6ms, 0.9467 macro_f1)
 
 For full repository structure, see **[docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)**.
 
