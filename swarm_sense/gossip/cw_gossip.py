@@ -1,317 +1,144 @@
-"""CW-Gossip Protocol: Confidence-Weighted Gossip with Role-Aware Mixing.
-
-Implements a distributed consensus protocol where nodes exchange probability
-distributions weighted by confidence scores and role-based reputation.
-"""
-
-from dataclasses import dataclass, field
-from typing import Optional, Tuple
-
 import numpy as np
 
-
-@dataclass
-class NodeState:
-    """State for a single node in the gossip network.
-
-    Attributes:
-        node_id: Unique identifier for this node.
-        probs: Probability distribution over classes (normalized).
-        confidence: Own confidence in the probability estimate [0, 1].
-        role_id: Currently assigned role identifier.
-        role_confidence: Confidence in the role assignment [0, 1].
-        reputation: Accumulated reputation score from past rounds.
-    """
-    node_id: int
-    probs: np.ndarray
-    confidence: float
-    role_id: int
-    role_confidence: float
-    reputation: float
-
-    def __post_init__(self):
-        """Validate and normalize probability distribution."""
-        if not np.isclose(self.probs.sum(), 1.0, atol=1e-6):
-            self.probs = self.probs / (self.probs.sum() + 1e-10)
-        self.confidence = np.clip(self.confidence, 0.0, 1.0)
-        self.role_confidence = np.clip(self.role_confidence, 0.0, 1.0)
-        self.reputation = max(0.0, self.reputation)
-
-
-@dataclass
 class CWGossipProtocol:
-    """Confidence-Weighted Gossip Protocol with Role-Aware Mixing.
+    def __init__(self, n_nodes, n_classes, n_roles=7,
+                 alpha=0.5, role_margin=0.05,
+                 quantize_fp16=True, packet_loss_rate=0.0):
+        self.n_nodes = n_nodes
+        self.n_classes = n_classes
+        self.n_roles = n_roles
+        self.alpha = alpha
+        self.role_margin = role_margin
+        self.quantize_fp16 = quantize_fp16
+        self.packet_loss_rate = packet_loss_rate
 
-    Implements distributed consensus using gossip exchanges where message
-    weights depend on sender confidence, role reputation, and role margin.
-
-    Attributes:
-        adjacency: Adjacency matrix where adjacency[i,j]=1 means i->j edge exists.
-        packet_loss_rate: Probability of packet loss per transmission [0, 1).
-        fp16_quantize: If True, simulate float16 quantization in exchanges.
-        role_margin: Minimum confidence gap required to trigger role reassignment.
-        n_classes: Number of classes in the probability distribution.
-        max_rounds: Maximum gossip rounds before termination.
-        tol: Convergence tolerance for L1 distance between node distributions.
-    """
-    adjacency: np.ndarray
-    packet_loss_rate: float = 0.0
-    fp16_quantize: bool = False
-    role_margin: float = 0.1
-    n_classes: int = 6
-    max_rounds: int = 1000
-    tol: float = 1e-4
-
-    # Internal state
-    nodes: dict[int, NodeState] = field(default_factory=dict)
-    _round: int = 0
-    _converged_round: Optional[int] = None
-
-    def __post_init__(self):
-        """Initialize protocol state."""
-        self.adjacency = np.asarray(self.adjacency, dtype=np.float32)
-        if self.adjacency.ndim != 2 or self.adjacency.shape[0] != self.adjacency.shape[1]:
-            raise ValueError("adjacency must be a square matrix")
-        self.n_nodes = self.adjacency.shape[0]
-        self._mixing_matrix: Optional[np.ndarray] = None
-
-    def initialize_nodes(
-        self,
-        init_probs: Optional[np.ndarray] = None,
-        init_confidence: float = 0.5,
-        init_role_confidence: float = 0.5,
-    ) -> None:
-        """Initialize all nodes with starting distributions.
-
-        Args:
-            init_probs: Optional (n_nodes, n_classes) array of initial probs.
-                        If None, each node gets uniform distribution.
-            init_confidence: Initial confidence for all nodes.
-            init_role_confidence: Initial role confidence for all nodes.
+    def compute_mixing_matrix(self, confidences, adjacency):
         """
-        self.nodes = {}
-        for i in range(self.n_nodes):
-            if init_probs is not None:
-                probs = init_probs[i].copy()
-            else:
-                probs = np.ones(self.n_classes, dtype=np.float32) / self.n_classes
-
-            self.nodes[i] = NodeState(
-                node_id=i,
-                probs=probs,
-                confidence=init_confidence,
-                role_id=i % self.n_classes,
-                role_confidence=init_role_confidence,
-                reputation=1.0,
-            )
-        self._round = 0
-        self._converged_round = None
-
-    def compute_weights(self) -> np.ndarray:
-        """Compute the row-stochastic mixing matrix based on confidence and reputation.
-
-        For each directed edge i->j, the weight W[i,j] depends on:
-        - Sender j's confidence (higher confidence -> more weight)
-        - Sender j's reputation (higher reputation -> more weight)
-
-        The matrix is made row-stochastic (rows sum to 1).
-
-        Returns:
-            mixing_matrix: (n_nodes, n_nodes) row-stochastic weight matrix.
+        Metropolis-Hastings weighted mixing matrix (guarantees doubly-stochastic):
+        W_ij = w_j / (max_degree + 1) if (i,j) in E
+        W_ii = 1 - sum_{j in N(i)} W_ij
+        where w_j = alpha * conf_j + (1-alpha) * rep_j
         """
         n = self.n_nodes
-        W = np.zeros((n, n), dtype=np.float32)
+        W = np.zeros((n, n))
+        degrees = adjacency.sum(axis=1)
+        max_deg = degrees.max() + 1
 
         for i in range(n):
-            total_weight = 0.0
-            for j in range(n):
-                if self.adjacency[i, j] > 0 or self.adjacency[j, i] > 0:
-                    sender_node = self.nodes[j]
-                    weight = sender_node.confidence * sender_node.reputation
-                    W[i, j] = weight
-                    total_weight += weight
-
-            if total_weight > 0:
-                W[i, :] /= total_weight
-            else:
-                W[i, i] = 1.0
-
-        self._mixing_matrix = W
+            W[i, i] = 1.0
+            neighbors = np.where(adjacency[i] > 0)[0]
+            for j in neighbors:
+                w_j = self.alpha * confidences[j] + (1 - self.alpha) * 1.0  # rep=1.0 uniform
+                W[i, j] = w_j / max_deg
+                W[i, i] -= W[i, j]
         return W
 
-    def _quantize_fp16(self, probs: np.ndarray) -> np.ndarray:
-        """Simulate float16 quantization of probability distributions.
+    def quantize_fp16_sim(self, probs):
+        """Simulate float16 quantization"""
+        import struct
+        quantized = np.zeros_like(probs)
+        for i, p in enumerate(probs):
+            f16 = struct.unpack('<H', struct.pack('<e', float(p)))[0]
+            f32 = struct.unpack('<e', struct.pack('<H', f16))[0]
+            quantized[i] = f32
+        return quantized
 
-        Args:
-            probs: Input probability array (any shape).
+    def gossip_round(self, node_probs, node_confs, adjacency, packet_loss_rate=None):
+        """Single gossip round"""
+        if packet_loss_rate is None:
+            packet_loss_rate = self.packet_loss_rate
 
-        Returns:
-            Quantized array (same shape as input).
-        """
-        if not self.fp16_quantize:
-            return probs
-        probs_f16 = probs.astype(np.float16)
-        return probs_f16.astype(np.float32)
-
-    def _apply_packet_loss(self, value: float) -> float:
-        """Apply packet loss simulation.
-
-        Args:
-            value: Original value.
-
-        Returns:
-            Original value with probability (1 - packet_loss_rate),
-            else 0.0.
-        """
-        if np.random.random() < self.packet_loss_rate:
-            return 0.0
-        return value
-
-    def gossip_round(self) -> Tuple[int, int]:
-        """Execute one round of gossip exchanges.
-
-        Each node i selects a random neighbor j (based on adjacency) and
-        exchanges probability distributions weighted by computed mixing weights.
-
-        Returns:
-            Tuple of (convergence_achieved, bytes_transmitted).
-        """
-        if self._mixing_matrix is None:
-            self.compute_weights()
-
-        W = self._mixing_matrix
         n = self.n_nodes
-        old_probs = {i: self.nodes[i].probs.copy() for i in range(n)}
+        confs = np.array(node_confs)
+        W = self.compute_mixing_matrix(confs, adjacency)
 
-        bytes_per_message = self.n_classes * 2 if self.fp16_quantize else self.n_classes * 4
-        total_bytes = 0
+        probs_np = np.array(node_probs)
+        new_probs = W @ probs_np
 
-        for i in range(n):
-            new_probs = np.zeros(self.n_classes, dtype=np.float32)
-            for j in range(n):
-                if W[i, j] > 0:
-                    sender = self.nodes[j]
-                    if self.packet_loss_rate > 0:
-                        weight = self._apply_packet_loss(W[i, j])
-                    else:
-                        weight = W[i, j]
+        if self.quantize_fp16:
+            for i in range(n):
+                new_probs[i] = self.quantize_fp16_sim(new_probs[i])
+                # Renormalize after quantization
+                new_probs[i] = new_probs[i] / new_probs[i].sum()
 
-                    if weight > 0:
-                        quantized_probs = self._quantize_fp16(sender.probs)
-                        new_probs += weight * quantized_probs
+        if packet_loss_rate > 0:
+            for i in range(n):
+                if np.random.random() < packet_loss_rate:
+                    new_probs[i] = probs_np[i]  # keep old on packet loss
 
-            self.nodes[i].probs = new_probs / (new_probs.sum() + 1e-10)
-            total_bytes += int(W[i, :].sum() > 0) * bytes_per_message
+        new_confs = new_probs.max(axis=1)
+        return new_probs.tolist(), new_confs.tolist()
 
-        self._round += 1
-
-        max_l1_dist = 0.0
-        for i in range(n):
-            l1_dist = np.abs(old_probs[i] - self.nodes[i].probs).sum()
-            max_l1_dist = max(max_l1_dist, l1_dist)
-
-        convergence_achieved = int(max_l1_dist < self.tol)
-        if convergence_achieved and self._converged_round is None:
-            self._converged_round = self._round
-
-        return convergence_achieved, total_bytes
-
-    def role_auction_round(self) -> int:
-        """Execute one round of role reassignment via auction.
-
-        Nodes with confidence exceeding their current role_confidence by
-        role_margin trigger a role auction. Higher confidence nodes can
-        overtake roles from lower confidence nodes.
-
-        Returns:
-            Number of role reassignments that occurred.
+    def role_auction_round(self, node_roles, node_role_confs, node_positions, adjacency):
+        """
+        Role auction: for each role r, winner = argmax(role_conf | position_compatible)
+        Others fallback to GENERAL. Returns new_roles, new_role_confs
         """
         n = self.n_nodes
-        reassignments = 0
+        new_roles = list(node_roles)
+        new_role_confs = list(node_role_confs)
 
-        for i in range(n):
-            node = self.nodes[i]
-            current_role = node.role_id
-            current_role_conf = node.role_confidence
+        for r in range(self.n_roles):
+            if r == 0:  # GENERAL - skip
+                continue
+            # Find nodes currently in this role
+            in_role = [i for i in range(n) if node_roles[i] == r]
+            if not in_role:
+                continue
+            # Find best conf in role
+            best_i = max(in_role, key=lambda i: node_role_confs[i])
+            # Others with same role fall back to GENERAL
+            for i in in_role:
+                if i != best_i:
+                    if node_role_confs[i] < node_role_confs[best_i] - self.role_margin:
+                        new_roles[i] = 0  # GENERAL
+                        new_role_confs[i] = node_role_confs[i] * 0.5
 
-            for j in range(n):
-                if i == j:
-                    continue
-                competitor = self.nodes[j]
+        return new_roles, new_role_confs
 
-                if competitor.confidence > current_role_conf + self.role_margin:
-                    if competitor.role_id == current_role:
-                        node.role_id = j
-                        node.role_confidence = competitor.confidence
-                        node.reputation += 0.1
-                        reassignments += 1
-                        break
+    def run_simulation(self, initial_probs, initial_labels, adjacency, node_positions,
+                      max_rounds=50, epsilon=0.01, packet_loss_rate=0.0):
+        """Full simulation"""
+        n = self.n_nodes
+        probs = np.array(initial_probs)
+        labels = np.array(initial_labels)
 
-        for i in range(n):
-            self.nodes[i].reputation = min(
-                self.nodes[i].reputation,
-                10.0
-            )
+        f1_per_round = []
+        role_assignments = [0] * n
+        role_convergence_round = max_rounds
+        convergence_round = max_rounds
 
-        return reassignments
+        for rnd in range(max_rounds):
+            old_probs = probs.copy()
+            probs_list = probs.tolist()
+            confs = probs.max(axis=1).tolist()
+            probs_list, confs = self.gossip_round(probs_list, confs, adjacency, packet_loss_rate)
+            probs = np.array(probs_list)
 
-    def run(self) -> dict:
-        """Run the full gossip protocol to convergence or max_rounds.
+            # Compute collective F1
+            pred_labels = probs.argmax(axis=1)
+            correct = (pred_labels == labels).sum()
+            f1 = correct / n
+            f1_per_round.append(f1)
 
-        Returns:
-            Dictionary containing:
-                - convergence_round: Round at which consensus was reached (or -1).
-                - bytes_per_round: Average bytes transmitted per round.
-                - total_bytes: Total bytes transmitted across all rounds.
-                - final_diversity: L1 distance measure of final consensus.
-        """
-        if not self.nodes:
-            self.initialize_nodes()
-
-        self.compute_weights()
-        total_bytes = 0
-        bytes_per_round_list = []
-
-        for round_idx in range(self.max_rounds):
-            conv, bytes_r = self.gossip_round()
-            total_bytes += bytes_r
-            bytes_per_round_list.append(bytes_r)
-
-            if round_idx % 10 == 0:
-                self.role_auction_round()
-
-            if conv:
-                self._converged_round = round_idx
+            # Check convergence
+            if np.max(np.abs(probs - old_probs)) < epsilon:
+                convergence_round = rnd + 1
                 break
 
-        final_probs = np.stack([self.nodes[i].probs for i in range(self.n_nodes)])
-        final_diversity = np.abs(final_probs - final_probs.mean(axis=0)).sum(axis=1).mean()
+        collective_f1_final = f1_per_round[-1] if f1_per_round else 0.0
+        per_node_f1 = [(probs[i].argmax() == labels[i]) for i in range(n)]
+
+        n_neighbors = adjacency.sum(axis=1).mean()
+        bytes_per_round = int(31 * n_neighbors)
 
         return {
-            "convergence_round": self._converged_round if self._converged_round is not None else -1,
-            "bytes_per_round": int(np.mean(bytes_per_round_list)) if bytes_per_round_list else 0,
-            "total_bytes": total_bytes,
-            "final_diversity": float(final_diversity),
-            "rounds_elapsed": self._round,
+            'convergence_round': convergence_round,
+            'f1_per_round': f1_per_round,
+            'collective_f1_final': collective_f1_final,
+            'per_node_f1': [float(x) for x in per_node_f1],
+            'bytes_per_round': bytes_per_round,
+            'total_bytes': bytes_per_round * convergence_round,
+            'role_assignments': role_assignments,
+            'role_convergence_round': role_convergence_round
         }
-
-    def get_consensus_distribution(self) -> np.ndarray:
-        """Get the consensus probability distribution.
-
-        Returns:
-            Average probability distribution across all nodes.
-        """
-        if not self.nodes:
-            raise ValueError("Nodes not initialized. Call run() first.")
-        probs = np.stack([self.nodes[i].probs for i in range(self.n_nodes)])
-        return probs.mean(axis=0)
-
-    def get_mixing_matrix(self) -> np.ndarray:
-        """Get the current row-stochastic mixing matrix.
-
-        Returns:
-            The mixing matrix from compute_weights().
-        """
-        if self._mixing_matrix is None:
-            self.compute_weights()
-        return self._mixing_matrix

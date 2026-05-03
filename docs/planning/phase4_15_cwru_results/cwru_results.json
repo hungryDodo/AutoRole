@@ -1,0 +1,46 @@
+[
+  {
+    "sensor": "DE",
+    "num_params": 2948,
+    "size_kb": 11.52,
+    "epochs_trained": 50,
+    "seed": 42,
+    "train_size": 2592,
+    "test_size": 648,
+    "best_val_macro_f1": 0.25,
+    "best_test_macro_f1": 1.0,
+    "best_test_accuracy": 1.0,
+    "best_epoch": 49,
+    "final_test_macro_f1": 1.0,
+    "final_test_accuracy": 1.0,
+    "final_per_class_f1": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "train_time_sec": 16.0
+  },
+  {
+    "sensor": "FE",
+    "num_params": 2948,
+    "size_kb": 11.52,
+    "epochs_trained": 50,
+    "seed": 42,
+    "train_size": 2592,
+    "test_size": 648,
+    "best_val_macro_f1": 0.25,
+    "best_test_macro_f1": 1.0,
+    "best_test_accuracy": 1.0,
+    "best_epoch": 48,
+    "final_test_macro_f1": 1.0,
+    "final_test_accuracy": 1.0,
+    "final_per_class_f1": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "train_time_sec": 18.9
+  }
+]

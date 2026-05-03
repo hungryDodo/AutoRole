@@ -2,6 +2,50 @@
 
 Last updated: 2026-05-03
 
+## Phase 4.12 Final Findings (2026-05-03)
+
+### LOSO Pilot Results (2 folds, subjects 107 and 109 as val, 108 as test)
+
+1. **CNN1D_SMALL cross-subject F1 ~0.39**: LOSO pilot shows CNN1D_SMALL achieves 0.3899 mean test F1 on subject 108 (2-fold average: 0.4151 and 0.3647). This is the honest cross-subject metric — NOT the 0.88+ val F1 from random-split validation.
+
+2. **DSCNN family worse at cross-subject generalization**: dscnn_tiny_stride4 scores 0.3334 LOSO test F1 (+5.7pp below CNN1D_SMALL). Despite higher val F1 (0.8869 vs 0.8845), the DSCNN family generalizes worse cross-subject. Phase 4.8's +0.22pp DS-CNN advantage was noise.
+
+3. **Massive val-test gap confirmed**: CNN1D_SMALL gap = 0.49 (0.8845 val vs 0.3899 test), dscnn gap = 0.55. This gap is NOT caused by subject 108 abnormality — subject 108 is representative (Z-scores all within 1.5).
+
+4. **Root cause: within-subject validation inflation**: Prior phases used random splits from training subjects, inflating val F1 by ~2.5x. The val/test gap persists even under subject-disjoint val because val subjects overlap with training set.
+
+5. **JS divergence 1.55 (moderate)**: Train aggregate vs subject 108 JS divergence is 1.55, indicating moderate distributional shift. Not severe. Subject 101 is the actual outlier (z=-2.44 on mean feature).
+
+### Robust NAS Scoring
+
+6. **Robust score formula = mean_f1 - 0.5*std_f1 - memory_penalty**: Variance penalty is essential — a model with mean_f1=0.70 and std_f1=0.20 is less useful than one with mean_f1=0.65 and std_f1=0.05. Alpha=0.5 is a conservative starting point.
+
+7. **Zero-shot proxy has NOT predicted training performance**: Phase 4.11 showed all top NAS candidates underperform CNN1D_SMALL baseline despite high zero-shot scores. LOSO training is required before any candidate is board-test ready.
+
+8. **nas_rank1-3 top candidates for LOSO training**: nas_rank1 (CNN1D, 8KB), nas_rank2 (DSCNN, 8KB), nas_rank3 (CNN1D, 8KB) score highest on zero-shot robust scoring. Must be LOSO-trained to validate.
+
+### Domain Shift Confirmation
+
+9. **Subject 108 NOT atypical**: All Z-scores within 1.5. The test F1 gap is caused by the evaluation protocol, not dataset abnormality. The problem is in the model/data split, not the subject.
+
+10. **Class proportion shifts moderate**: Largest gaps ~2% (vacuuming -2.15%, Nordic_walk +1.89%). These contribute marginally, not primarily.
+
+### Board Test Threshold Established
+
+11. **No candidate beats CNN1D_SMALL baseline**: CNN1D_SMALL LOSO test F1 = 0.39. No NAS candidate has demonstrated LOSO performance > 0.45. Board test threshold: mean_f1 > 0.45 AND std_f1 < 0.10.
+
+12. **CNN1D_SMALL is the sole Pareto point**: Under LOSO metric, CNN1D_SMALL dominates dscnn_tiny_stride4 on both accuracy (+5.7pp) and latency (2.2x faster). No other candidate has been LOSO-validated.
+
+### Cross-Dataset Status
+
+13. **MHEALTH ready**: Parser OK, 10 subjects, 12 classes, config created. Can proceed with Phase 4.13 MHEALTH validation immediately.
+
+14. **USC-HAD blocked**: scipy unavailable in conda env. Cannot load `.mat` files. Parser not implemented.
+
+### Phase 4.13 Recommendation
+
+15. **Real sensor UART injection first**: CNN1D_SMALL is already on the board. Next step is validating it works correctly with real sensor data via UART injection, not re-characterization.
+
 ## Phase 4.11 Final Analysis Findings (2026-05-03)
 
 ### NAS Shape Fix

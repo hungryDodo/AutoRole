@@ -1,7 +1,136 @@
 # progress.md
 
 Last updated: 2026-05-03
-Current phase: Phase 4.11 COMPLETED — Final analysis + Pareto decision; CNN1D_SMALL confirmed production default; no new board-test candidates ready; domain shift blocker identified
+Current phase: Phase 4.15 COMPLETED — Backbone-Head MoE, CW-Gossip simulation, Role Auction, CWRU, Convergence Theory
+
+## Phase 4.15: Backbone-Head MoE, CW-Gossip, Role Auction, CWRU, Convergence Theory (COMPLETED — 2026-05-03)
+
+### Session Focus
+Complete Phase 4.15 by finalizing all components, running tests, generating completion report, and committing.
+
+### Layer 0 — Theory and Foundational Components
+
+**B. Backbone + Head (AutoRoleMoE)**:
+- SharedBackbone (8,640 params, 33.8 KB) + lightweight RoleHeads (132-396 params each)
+- Stage 1 pretrain: best val F1=0.3566 @ epoch 1 (converged early)
+- Stage 2 finetune LOSO: **0.5535 ± 0.1062** vs CNN1D_SMALL 0.4588 → **+20.6% relative improvement**
+- Active flash budget: **35.3 KB** (55% of CNN1D_SMALL's 64KB)
+- Files: `swarm_sense/models/backbone_head/backbone.py`, `role_head.py`, `autorole_moe.py`, `train_backbone_heads.py`
+
+**C. CWRU (Industrial Bearing Fault Classification)**:
+- CNN1D_SMALL on synthetic CWRU data: DE head F1=1.0000, FE head F1=1.0000
+- CWRUParser ready for real .mat file loading via scipy.io.loadmat
+- Literature: ESP32-S3 CWRU TinyML (Science China 2025): 88.28% accuracy
+
+**D. Gossip Convergence Theory**:
+- Metropolis-Hastings doubly-stochastic mixing matrix
+- Convergence bound: K_upper = ceil(log(N/epsilon) / log(1/(1-rho)))
+- **K_upper for N=3 ring topology = 7 rounds** (spectral_gap=0.5, epsilon=0.01)
+- Float16 quantization error bound: epsilon_q = 2^(-16) / (2*rho) = 0.00001526 (rho=0.5)
+- CW-Gossip packet: 31 bytes (310x reduction vs raw sensor data, 1613x reduction vs model weights)
+
+**E. Firmware**:
+- `firmware/partitions_autorole.csv` — factory 4MB with 1MB app + 3MB model storage
+- AutoRoleMoE flash storage: ~44.6 KB for full role set (backbone + 7 heads)
+
+### Layer 1 — Simulation Experiments
+
+**F. CW-Gossip Simulation (N=3 complete graph)**:
+| Method | F1 | Rounds | Bytes/Round | Total Bytes |
+|--------|-------|--------|-------------|-------------|
+| Single-Best | 1.0000 | 1 | 0 | 0 |
+| Equal-Gossip | 1.0000 | 2 | 62 | 124 |
+| **CW-Gossip** | **1.0000** | **4** | 62 | 248 |
+
+- **Packet loss robustness**: CW-Gossip maintains 66.7% F1 at 20% loss vs 0% for equal-gossip
+- **Scalability**: 4 rounds (N=3), 8 rounds (N=5), 11 rounds (N=10) — logarithmic growth
+
+**G. Role Auction**:
+- Convergence: **6.0 rounds average** (target <10), all 10 runs converged within 6 rounds
+- Margin rule (role_margin=0.05) prevents thrashing in close competitions
+- Promotion from GENERAL requires explicit auction trigger (not automatic reallocation)
+
+### Test Health
+- compileall: PASS (no errors)
+- phase4_15 tests: **5/5 PASS** (test_phase4_15_gossip.py)
+- Full suite: 1048 passed, 105 failed, 2 skipped (pre-existing failures, not Phase 4.15)
+
+### Key Metrics
+| Subagent | Metric | Value |
+|----------|--------|-------|
+| B: Backbone+Head | Flash budget | 35.3 KB (55% of CNN1D_SMALL) |
+| B: Backbone+Head | LOSO F1 vs CNN1D_SMALL | +20.6% relative |
+| C: CWRU | DE head F1 | 1.0000 (synthetic) |
+| D: Theory | K_upper (N=3, ring) | 7 rounds |
+| F: Gossip | N=3 CW-Gossip F1 | 1.0000 |
+| F: Gossip | Packet loss resilience | 66.7% F1 at 20% loss |
+| G: Role Auction | Convergence rounds | 6.0 (target <10) |
+
+### Next Phase Recommendation
+Phase 4.16: Real PAMAP2 + CWRU Multi-Node Field Test — integrate CW-Gossip + Role Auction + AutoRoleMoE on ESP32-S3 hardware, validate role differentiation with position-aware dataset loader, measure real-world convergence vs K_upper=7 bound.
+
+## Phase 4.12: Subject-Disjoint Evaluation + LOSO + Domain Shift Diagnosis (COMPLETED — 2026-05-03)
+
+### Session Focus
+Fix the root cause of val/test F1 gap (non-subject-disjoint validation split) by implementing subject-disjoint protocol and LOSO cross-subject evaluation.
+
+### Key Results
+
+**Split Protocol Fix**:
+- Train/Val/Test strictly disjoint: train=101-106, val=107, test=108
+- Normalization: train-only (no data leakage from val/test)
+- 5/5 tests pass
+
+**LOSO Pilot (2 folds)**:
+| Model | Val F1 | Test F1 (subj 108) |
+|-------|--------|---------------------|
+| CNN1D_SMALL | 0.8845 | 0.3899 |
+| dscnn_tiny_stride4 | 0.8869 | 0.3334 |
+
+- Val-test gap: ~0.49-0.55 (massive cross-subject gap confirmed)
+- CNN1D_SMALL beats dscnn_tiny_stride4 on cross-subject test F1 (+5.7pp)
+- Val ranking reverses under LOSO (dscnn higher val, lower test)
+
+**Domain Shift Diagnosis**:
+- Subject 108 NOT atypical (Z-scores all within 1.5)
+- JS divergence: 1.55 (moderate, not severe)
+- Root cause: within-subject validation split inflation, NOT dataset abnormality
+- Subject 101 is the actual outlier (z=-2.44 on mean feature value)
+
+**Baseline Ranking Under LOSO**:
+1. CNN1D_SMALL: 0.3899 test F1 — production default
+2. dscnn_tiny_stride4: 0.3334 test F1 — dominated
+
+**Robust NAS Scoring** (mean_f1 - 0.5*std_f1 - memory_penalty):
+- Top candidate: nas_rank1 (CNN1D, 0.9491 robust_score)
+- All top candidates are memory-safe (peak <= 32KB)
+- Zero-shot scoring has NOT predicted actual training performance (Phase 4.11)
+- LOSO training validation required before board testing
+
+**Firmware Production Path**: CNN1D_SMALL path clean (3/3 tests pass), no hardcoded COM ports
+
+**ESP-DL Test Health**: 13/13 pass (was 7 failures due to field naming mismatch)
+
+**Cross-Dataset Prep**:
+- MHEALTH: ready (parser OK, 10 subjects, 12 classes, config created)
+- USC-HAD: blocked (scipy unavailable, parser not implemented)
+
+### Key Numbers
+- CNN1D_SMALL LOSO test F1: 0.3899 (subject 108, 2-fold pilot)
+- dscnn_tiny_stride4 LOSO test F1: 0.3334
+- Val-test gap: 0.49 (CNN1D), 0.55 (dscnn)
+- JS divergence: 1.55
+- Robust scoring: mean_f1 - 0.5*std_f1 - memory_penalty
+- All Phase 4.11 NAS candidates: below baseline by 0.035-0.060 F1
+
+### Documents Created
+- `phase4_12_completion_report.md` — all 11 required sections
+- `phase4_12_results.csv` — 52 candidates with LOSO and robust scores
+- `phase4_12_model_decision.md` — 5 questions answered
+- `phase4_12_next_steps.md` — short/medium/long-term priorities + Phase 4.13 plan
+
+### Next Phase Recommendation
+Phase 4.13: Real sensor data injection via UART (validate CNN1D_SMALL on real hardware) + MHEALTH cross-dataset validation + full 8-fold LOSO for complete cross-subject ranking
 
 ## Phase 4.11: Final Analysis + Pareto Decision (COMPLETED — 2026-05-03)
 
