@@ -1,0 +1,51 @@
+rank,score,architecture_family,num_blocks,channels_block0,channels_block1,kernel_size,stride_block0,pool_after_block0,depthwise_separable,tcn_dilation_pattern,dropout_rate,normalization,estimated_arena_kb,baseline_arena_kb,vs_baseline_ratio,risk_level,memory_blocked,exceeds_limit,headroom_kb,estimated_only
+1,0.9994937958399999,CNN1D,3,4,16,11,4,False,False,"[1, 2, 4, 8]",0.0,batchnorm,8.0,64.0,0.125,low,False,False,72.0,True
+2,0.9992184586239998,DSCNN,3,16,16,11,4,False,True,"[1, 2]",0.0,layernorm,8.0,64.0,0.125,low,False,False,72.0,True
+3,0.9991862886399998,CNN1D,3,8,8,11,1,True,False,"[1, 2]",0.0,layernorm,8.0,64.0,0.125,low,False,False,72.0,True
+4,0.999019761664,CNN1D,3,32,8,11,4,False,True,"[1, 2, 4, 8]",0.0,layernorm,16.0,64.0,0.25,low,False,False,64.0,True
+5,0.9989568409599998,CNN1D,3,4,32,11,4,False,True,"[1, 2, 4]",0.0,layernorm,16.0,64.0,0.25,low,False,False,64.0,True
+6,0.9979136819199999,CNN1D,3,4,32,11,1,True,True,"[1, 2, 4, 8]",0.0,batchnorm,32.0,64.0,0.5,low,False,False,48.0,True
+7,0.997297721344,CNN1D,3,32,16,11,2,False,True,"[1, 2]",0.0,batchnorm,32.0,64.0,0.5,low,False,False,48.0,True
+8,0.9971993190399999,CNN1D,3,32,8,11,1,True,False,"[1, 2, 4, 8]",0.0,layernorm,32.0,64.0,0.5,low,False,False,48.0,True
+9,0.9960061911039999,CNN1D,3,8,64,11,4,False,True,"[1, 2, 4, 8]",0.0,layernorm,32.0,64.0,0.5,low,False,False,48.0,True
+10,0.9950183517760165,CNN1D,3,4,8,11,1,True,False,"[1, 2]",0.0,batchnorm,8.0,64.0,0.125,low,False,False,72.0,True
+11,0.99311183872,MLP,3,32,32,11,1,True,False,"[1, 2, 4, 8]",0.0,batchnorm,32.0,64.0,0.5,low,False,False,48.0,True
+12,0.9921456570879998,DSCNN,3,4,16,11,4,False,True,"[1, 2, 4]",0.1,layernorm,8.0,64.0,0.125,low,False,False,72.0,True
+13,0.9914875916799999,DSCNN,3,4,16,11,1,True,False,"[1, 2]",0.1,batchnorm,16.0,64.0,0.25,low,False,False,64.0,True
+14,0.991466775808,DSCNN,3,16,8,11,1,True,True,"[1, 2]",0.1,layernorm,16.0,64.0,0.25,low,False,False,64.0,True
+15,0.991148860672,DSCNN,3,32,16,11,4,False,True,"[1, 2, 4, 8]",0.1,layernorm,16.0,64.0,0.25,low,False,False,64.0,True
+16,0.9910239654399999,MLP,3,16,8,11,1,True,False,"[1, 2, 4, 8]",0.1,layernorm,16.0,64.0,0.25,low,False,False,64.0,True
+17,0.990870684928,CNN1D,3,16,32,11,4,False,True,"[1, 2, 4]",0.1,batchnorm,16.0,64.0,0.25,low,False,False,64.0,True
+18,0.990022911232,CNN1D,3,8,32,11,2,False,True,"[1, 2]",0.1,batchnorm,32.0,64.0,0.5,low,False,False,48.0,True
+19,0.9896993190399999,CNN1D,3,32,8,11,1,True,False,"[1, 2, 4, 8]",0.1,layernorm,32.0,64.0,0.5,low,False,False,48.0,True
+20,0.98784481408,CNN1D,3,16,32,11,2,False,False,"[1, 2, 4]",0.1,batchnorm,32.0,64.0,0.5,low,False,False,48.0,True
+21,0.9856118387199999,MLP,3,32,32,11,2,False,False,"[1, 2]",0.1,batchnorm,32.0,64.0,0.5,low,False,False,48.0,True
+22,0.9847152010239999,CNN1D,3,8,8,11,4,False,True,"[1, 2, 4, 8]",0.2,batchnorm,4.0,64.0,0.062,low,False,False,76.0,True
+23,0.9845032575999999,DSCNN,3,8,16,11,4,False,True,"[1, 2, 4]",0.2,layernorm,8.0,64.0,0.125,low,False,False,72.0,True
+24,0.98398759168,DSCNN,3,4,16,11,2,False,False,"[1, 2, 4]",0.2,batchnorm,16.0,64.0,0.25,low,False,False,64.0,True
+25,0.983436917248,DSCNN,3,16,16,11,1,True,True,"[1, 2]",0.2,layernorm,16.0,64.0,0.25,low,False,False,64.0,True
+26,0.983436917248,DSCNN,3,16,16,11,1,True,True,"[1, 2, 4, 8]",0.2,batchnorm,16.0,64.0,0.25,low,False,False,64.0,True
+27,0.982933551616,CNN1D,3,16,8,11,1,False,True,"[1, 2, 4, 8]",0.2,layernorm,32.0,64.0,0.5,low,False,False,48.0,True
+28,0.98219931904,CNN1D,3,32,8,11,1,True,False,"[1, 2, 4, 8]",0.2,layernorm,32.0,64.0,0.5,low,False,False,48.0,True
+29,0.9820479308799999,CNN1D,3,16,8,11,1,False,False,"[1, 2, 4]",0.2,batchnorm,32.0,64.0,0.5,low,False,False,48.0,True
+30,0.9818738344959999,CNN1D,3,16,16,11,1,False,True,"[1, 2]",0.2,batchnorm,32.0,64.0,0.5,low,False,False,48.0,True
+31,0.9801782871039999,DSCNN,3,32,32,11,1,True,True,"[1, 2, 4, 8]",0.2,layernorm,32.0,64.0,0.5,low,False,False,48.0,True
+32,0.9781118387200001,DSCNN,3,32,32,11,2,False,False,"[1, 2]",0.2,layernorm,32.0,64.0,0.5,low,False,False,48.0,True
+33,0.9741862886399999,DSCNN,3,8,8,11,2,False,False,"[1, 2, 4]",0.0,none,8.0,64.0,0.125,low,False,False,72.0,True
+34,0.97359965952,MLP,3,32,8,11,4,False,False,"[1, 2, 4, 8]",0.0,none,16.0,64.0,0.25,low,False,False,64.0,True
+35,0.973039523328,CNN1D,3,32,8,11,1,True,True,"[1, 2, 4, 8]",0.0,none,32.0,64.0,0.5,low,False,False,48.0,True
+36,0.9723943908072727,DSCNN,3,8,8,9,4,False,False,"[1, 2]",0.0,batchnorm,4.0,64.0,0.062,low,False,False,76.0,True
+37,0.972297721344,CNN1D,3,32,16,11,2,False,True,"[1, 2, 4, 8]",0.0,none,32.0,64.0,0.5,low,False,False,48.0,True
+38,0.9720878297832727,DSCNN,3,16,16,9,4,False,True,"[1, 2, 4]",0.0,layernorm,8.0,64.0,0.125,low,False,False,72.0,True
+39,0.9720878297832727,CNN1D,3,16,16,9,4,False,True,"[1, 2, 4, 8]",0.0,batchnorm,8.0,64.0,0.125,low,False,False,72.0,True
+40,0.9715196080872728,CNN1D,3,16,8,9,1,True,False,"[1, 2]",0.0,batchnorm,16.0,64.0,0.25,low,False,False,64.0,True
+41,0.9705163174632727,DSCNN,3,32,16,9,2,False,True,"[1, 2, 4, 8]",0.0,layernorm,32.0,64.0,0.5,low,False,False,48.0,True
+42,0.9704358064872727,MLP,3,32,8,9,1,True,False,"[1, 2, 4, 8]",0.0,layernorm,32.0,64.0,0.5,low,False,False,48.0,True
+43,0.970403476992,CNN1D,3,16,64,11,4,False,True,"[1, 2, 4, 8]",0.0,none,32.0,64.0,0.5,low,False,False,48.0,True
+44,0.9703119434472727,DSCNN,3,16,8,9,1,False,False,"[1, 2]",0.0,layernorm,32.0,64.0,0.5,low,False,False,48.0,True
+45,0.9703119434472727,DSCNN,3,16,8,9,1,False,False,"[1, 2, 4]",0.0,layernorm,32.0,64.0,0.5,low,False,False,48.0,True
+46,0.9700183517760166,CNN1D,3,4,8,11,1,True,False,"[1, 2]",0.0,none,8.0,64.0,0.125,low,False,False,72.0,True
+47,0.9698319741672727,DSCNN,3,8,32,9,2,False,False,"[1, 2]",0.0,batchnorm,32.0,64.0,0.5,low,False,False,48.0,True
+48,0.9695687652072726,CNN1D,3,32,16,9,2,False,False,"[1, 2]",0.0,batchnorm,32.0,64.0,0.5,low,False,False,48.0,True
+49,0.9692945587199999,MLP,3,8,64,11,4,False,False,"[1, 2, 4]",0.0,none,32.0,64.0,0.5,low,False,False,48.0,True
+50,0.9670915044072728,MLP,3,32,32,9,1,True,False,"[1, 2, 4, 8]",0.0,batchnorm,32.0,64.0,0.5,low,False,False,48.0,True

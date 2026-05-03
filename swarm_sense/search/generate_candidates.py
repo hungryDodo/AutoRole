@@ -10,17 +10,20 @@ from .search_space import (
     CNN1DCandidate,
     DSCNNCandidate,
     MLPCandidate,
+    TCNConfig,
 )
 
 
 def generate_cnn1d_grid() -> List[CNN1DCandidate]:
     """Enumerate all CNN1D candidates from the search space."""
     candidates = []
-    for channels, kernel_size, blocks, pooling_stride, dtype in product(
+    for channels, kernel_size, blocks, stride, depthwise, pool_size, dtype in product(
         CNN1D_SPACE["channels"],
         CNN1D_SPACE["kernel_size"],
         CNN1D_SPACE["blocks"],
         CNN1D_SPACE["pooling_stride"],
+        CNN1D_SPACE["depthwise"],
+        CNN1D_SPACE["pool"],
         CNN1D_SPACE["dtype"],
     ):
         candidates.append(
@@ -28,7 +31,9 @@ def generate_cnn1d_grid() -> List[CNN1DCandidate]:
                 channels=channels,
                 kernel_size=kernel_size,
                 blocks=blocks,
-                pooling_stride=pooling_stride,
+                stride=stride,
+                depthwise=depthwise,
+                pool_size=pool_size,
                 dtype=dtype,
             )
         )
@@ -60,17 +65,38 @@ def generate_dscnn_grid() -> List[DSCNNCandidate]:
 def generate_mlp_grid() -> List[MLPCandidate]:
     """Enumerate all MLP candidates from the search space."""
     candidates = []
-    for pooled_input, hidden_size, layers, dtype in product(
-        MLP_SPACE["pooled_input"],
+    for hidden_size, layers, pool_size, dtype in product(
         MLP_SPACE["hidden_size"],
         MLP_SPACE["layers"],
+        MLP_SPACE["pool"],
         MLP_SPACE["dtype"],
     ):
         candidates.append(
             MLPCandidate(
-                pooled_input=pooled_input,
                 hidden_size=hidden_size,
                 layers=layers,
+                pool_size=pool_size,
+                dtype=dtype,
+            )
+        )
+    return candidates
+
+
+def generate_tcn_grid() -> List[TCNConfig]:
+    """Enumerate all TCN-lite candidates from the search space."""
+    from .search_space import TCN_CHANNELS, TCN_KERNEL, TCN_DILATIONS, TCN_DTYPES
+    candidates = []
+    for channels, kernel_size, dilations, dtype in product(
+        TCN_CHANNELS,
+        TCN_KERNEL,
+        TCN_DILATIONS,
+        TCN_DTYPES,
+    ):
+        candidates.append(
+            TCNConfig(
+                channels=channels,
+                kernel_size=kernel_size,
+                dilations=dilations,
                 dtype=dtype,
             )
         )
@@ -79,7 +105,7 @@ def generate_mlp_grid() -> List[MLPCandidate]:
 
 def generate_all() -> List:
     """Combine all architecture families into a single list."""
-    return generate_cnn1d_grid() + generate_dscnn_grid() + generate_mlp_grid()
+    return generate_cnn1d_grid() + generate_dscnn_grid() + generate_mlp_grid() + generate_tcn_grid()
 
 
 def filter_by_params(candidates: List, max_params: Optional[int] = None) -> List:

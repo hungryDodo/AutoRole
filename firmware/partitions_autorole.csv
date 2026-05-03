@@ -1,0 +1,12 @@
+# Name,          Type, SubType, Offset,  Size, Flags
+# Flash total: 4MB (0x400000)
+# === Phase 4.9 Autorole Partition Layout ===
+nvs,             data, nvs,     ,        0x6000,
+phy_init,        data, phy,     ,        0x1000,
+factory,         app,  factory, ,        3M,
+# === Autorole Model Store (Flash-as-Model-Store) ===
+backbone_model,  data, fat,     ,        256K,   # backbone权重区
+role_heads,      data, fat,     ,        128K,   # 6个role head各~20KB
+role_registry,   data, fat,     ,        64K,    # role元数据+版本
+# === Spare ===
+spare,           data, fat,     ,        896K,   # 预留扩展/增量更新
