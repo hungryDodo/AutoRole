@@ -763,3 +763,53 @@ Proceed to learned router (MLP-based selector), per-class specialization scaling
 
 8. **CSV printf approach works well**: Using `printf()` instead of `ESP_LOGI()` for CSV lines makes parsing much easier — no log level prefix to strip. The parser handles both formats (raw CSV and ESP-IDF prefixed).
 
+## Phase 4.5/4.6 Memory-Safe DS-CNN Findings (2026-05-02)
+
+### DS-CNN v2 Peak Memory Blocked at 288KB
+
+1. **DS-CNN v2 blocked at 288KB peak**: Server analyzer predicted 294,912 B peak tensor → BLOCKED. Peak tensor shape (1, 128, 9, 64) = 288KB. Root cause: pwconv2 64→128 channel expansion in second conv block.
+
+2. **INT8 reduces weight storage but NOT activation tensor shape**: Quantization reduces weight matrix size (4× smaller) but intermediate activation tensor shape is unchanged. Peak memory dominated by activation buffers, not weights.
+
+3. **TFLM arena allows smaller than naive peak estimate**: DS-CNN_V2_TINY ran at 128KB arena despite 288KB peak estimate. TFLM's MicroAllocator reuses deallocated tensor buffers across op invocations.
+
+### Static Analyzer Calibration
+
+4. **Analyzer conservative by ~2.25x for DS-CNN family**: Server predicted 288KB → BLOCKED; Windows actual 128KB → SUCCESS. Blocking threshold should be raised from 128KB to ~200KB.
+
+5. **Naive tensor sum vs max live tensors**: Static analyzer may use `sum(all tensor sizes)` instead of `max live tensors at any point`. DS-CNN v2 peak (288KB) exists only during second conv block — other tensors already deallocated.
+
+6. **CNN1D SMALL vs TINY: same latency**: ~38.6ms despite 1.94× param difference. Inference time dominated by interpreter dispatch overhead, not matmul FLOPs.
+
+### Memory-Safe DS-CNN Candidates
+
+7. **Stride-based candidates shrink peak activation**:
+   - dscnn_memsafe_stride2_int8: stride2 at first DWConv → 144KB est. peak
+   - dscnn_memsafe_micro_int8: stride2 + 64→32 channel reduction → 72KB est. peak
+   - dscnn_memsafe_tiny_stride4_int8: stride4 at first DWConv → 72KB est. peak
+   - dscnn_memsafe_early_pool_int8: early pooling + 64→32 → 144KB est. peak (proxy, no model_data)
+
+### CNN1D vs DS-CNN Performance
+
+8. **CNN1D INT8: 38.6ms at 64KB arena**: 2.24× faster than FP32 (86.6ms). Smallest footprint, fastest inference.
+
+9. **DS-CNN_V2_TINY INT8: 340ms at 128KB arena**: 8.8× slower than CNN1D INT8. Depthwise separable convolutions have higher dispatch overhead.
+
+10. **ESP-DL parallel route**: Memory-safe DS-CNN candidates also ESP-DL spike candidates (BatchNorm folding required). CNN1D_INT8 simpler ESP-DL candidate (no BN). ESP-DL is parallel feasibility, not blocking TFLM.
+
+### Phase 4.6 Board Results (Memsafe DS-CNN, 2026-05-02)
+
+11. **dscnn_memsafe_tiny_stride4_int8 is best memsafe DS-CNN**: 85,904ms at 64KB arena — 2.2x slower than CNN1D_INT8 baseline (38,615ms), but 4.0x faster than original DS-CNN_V2_TINY (340,380ms). Best speed/memory tradeoff in memsafe family.
+
+12. **dscnn_memsafe_micro_int8: 98,919ms at 64KB arena**: Slightly slower than stride4 variant due to reduced stride, still within acceptable range for event-driven inference.
+
+13. **dscnn_memsafe_stride2_int8: 170,700ms at 128KB arena**: Heavier candidate requiring double the arena; 4.4x slower than CNN1D baseline. Only viable if accuracy significantly exceeds stride4 variant.
+
+14. **CNN1D_SMALL_INT8 remains latency winner**: 38,615ms at 64KB arena. Dispatch-bound (same latency as CNN1D_TINY at 38,619ms despite different param counts). If latency is critical, CNN1D_INT8 is the clear choice.
+
+15. **Memsafe DS-CNN narrows gap from 8.8x to 2.2x**: Original DS-CNN_V2_TINY was 8.8x slower than CNN1D_INT8. Best memsafe candidate (stride4) is only 2.2x slower, making the latency premium potentially acceptable if HAR accuracy is superior.
+
+16. **Analyzer calibration confirmed at 1.13x for memsafe candidates**: est 72KB -> actual <=64KB; est 144KB -> actual <=128KB. Analyzer is conservative but within acceptable bounds for memsafe DS-CNN family.
+
+17. **Phase 4.7 recommendation**: Test dscnn_memsafe_tiny_stride4_int8 with real sensor data to validate HAR accuracy vs CNN1D. If accuracy premium is significant, 2.2x latency penalty is justified for non-latency-critical inference paths.
+

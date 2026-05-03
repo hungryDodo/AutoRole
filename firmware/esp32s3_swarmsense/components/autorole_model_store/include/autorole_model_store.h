@@ -21,6 +21,10 @@
 #include <stdint.h>
 #include <stddef.h>
 
+#ifndef ssize_t
+typedef int ssize_t;
+#endif
+
 #ifdef __cplusplus
 extern "C" {
 #endif
