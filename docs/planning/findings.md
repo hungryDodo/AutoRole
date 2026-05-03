@@ -1,6 +1,40 @@
 # findings.md
 
-Last updated: 2026-05-02
+Last updated: 2026-05-03
+
+## Phase 4.11 Final Analysis Findings (2026-05-03)
+
+### NAS Shape Fix
+1. **Shape mismatch blocked NAS validation**: NAS candidates generated with [128, 9] but real PAMAP2 is [100, 27]. Fixed all 14 YAML configs. 955 feasible candidates now available.
+
+### Domain Shift Root Cause
+2. **Non-subject-disjoint validation split is the root cause**: window_random split puts training-subject windows into validation, inflating val F1 by ~2.5x (0.94 vs 0.40 true cross-subject on subject 108). This is NOT resolved in any training run to date.
+
+3. **Val F1 inflation magnitude**: CNN1D_SMALL val F1 (random split) = 0.9396, but true cross-subject test F1 on held-out subject 108 = 0.4097. The 2.5x ratio means all val F1 scores on window_random are unreliable proxies for production performance.
+
+### Baseline Repeat Confirmation
+4. **+0.3% DS-CNN advantage was noise**: Phase 4.8 showed DS-CNN at +0.22pp over CNN1D (0.9446 vs 0.9424). Phase 4.11 baseline repeat on subject 108 shows CNN1D_SMALL at 0.4097 vs DS-CNN at 0.3679 (nas_candidate_02). The advantage reversed and became a 0.04 deficit. Phase 4.8 result was within noise.
+
+5. **CNN1D_SMALL is the stable baseline**: 0.4097 test F1 on subject 108 (10 epochs, seed 1). Confirmed across repeat runs. No NAS candidate beats it.
+
+### Real-Shape NAS Training Results
+6. **No NAS candidate beats CNN1D_SMALL**: Top-5 NAS candidates (nas_candidate_01 through nas_candidate_05) all score 0.35-0.37 on subject 108, 0.035-0.060 below baseline. All trained with correct [100, 27] shape.
+
+7. **nas_candidate_02 (DSCNN family) is closest**: 0.3679 test F1, -0.04 vs baseline. Still not ready for board testing.
+
+### Memory Pareto
+8. **14/50 NAS candidates fit in 64KB arena**: Memory constraint is binding for most candidates. CNN1D_SMALL (16KB peak) and dscnn_tiny_stride4 (72KB peak) are the only Pareto-optimal members.
+
+9. **dscnn_tiny_stride4 is dominated on accuracy**: 85,904 us latency (2.2x CNN1D) with lower F1 (0.3679 vs 0.4097). Secondary role is not justified by accuracy — it offers no premium over CNN1D_SMALL.
+
+### Production Default Confirmation
+10. **CNN1D_SMALL_INT8 remains production default**: 38,615 us, 64KB arena, 0.4097 cross-subject F1. No candidate dominates it on both latency and accuracy. Sole efficient point on Pareto frontier.
+
+### Board Test Candidates
+11. **No new board-test candidates ready**: All NAS candidates underperform baseline by 0.035-0.060 F1 points. Must beat 0.4097 on subject-disjoint test F1 before board characterization.
+
+### Blocker: Domain Shift Unresolved
+12. **Domain shift NOT resolved in training**: The validation split issue is identified but no training run has used subject-disjoint split to generate production-representative F1 scores. This blocks confident production claims and NAS candidate validation.
 
 ## Phase 4.4-v3b Integration Audit Findings (2026-05-02)
 

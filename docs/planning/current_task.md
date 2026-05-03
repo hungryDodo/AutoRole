@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-03
-Phase focus: Phase 4.10 COMPLETED — Real PAMAP2 validation + NAS candidate evaluation
+Phase focus: Phase 4.11 COMPLETED — Final analysis + Pareto decision; CNN1D_SMALL confirmed production default; no new board-test candidates ready; domain shift blocker identified
 
 ## Status
 
@@ -94,6 +94,7 @@ Phase focus: Phase 4.10 COMPLETED — Real PAMAP2 validation + NAS candidate eva
 - **Phase 4.8: COMPLETED** ✅ — Direct accuracy measurement for board-proven models; CNN1D_SMALL wins on BOTH latency (38.6ms) AND accuracy (0.9467 vs 0.9345 for dscnn_memsafe_stride4); DS-CNN dominated on both dimensions; Phase 4.7b proxy reversed; real sensor validation next
 - **Phase 4.9: COMPLETED** ✅ — Explicit parallel NAS + CW-Gossip + Dataset Expansion; NO candidate validated against CNN1D_SMALL_INT8 baseline; smoke mode blocks accuracy comparison; CNN1D_SMALL_INT8 remains production default; real PAMAP2 data needed for Phase 4.10
 - **Phase 4.10: COMPLETED** ✅ — Real PAMAP2 validation + NAS candidate evaluation; CNN1D_SMALL (0.9396) and dscnn_tiny_stride4 (0.9423) validated; NAS nas_rank01 blocked by dimension mismatch (128 ts/9ch vs 100 ts/27ch); CNN1D_SMALL_INT8 remains production default; next board candidates: CNN1D_SMALL + dscnn_tiny_stride4
+- **Phase 4.11: COMPLETED** ✅ — Final analysis + Pareto decision; NAS shape fix (14 configs, [128,9]->[100,27]); Parser API (26 passed, 0 failed); Domain shift diagnosis (root cause: non-subject-disjoint val split); Baseline repeat (+0.3% confirmed noise, CNN1D_SMALL confirmed); Real-shape NAS (top-5, 10 epochs, no candidate beats baseline); Memory Pareto (14/50 in 64KB); CNN1D_SMALL remains production default; NO new board-test candidates ready; blocker: domain shift not resolved in training
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke

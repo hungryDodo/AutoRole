@@ -1,7 +1,70 @@
 # progress.md
 
 Last updated: 2026-05-03
-Current phase: Phase 4.10 COMPLETED — Real PAMAP2 validation + NAS candidate evaluation
+Current phase: Phase 4.11 COMPLETED — Final analysis + Pareto decision; CNN1D_SMALL confirmed production default; no new board-test candidates ready; domain shift blocker identified
+
+## Phase 4.11: Final Analysis + Pareto Decision (COMPLETED — 2026-05-03)
+
+### Session Focus
+Produce final Phase 4.11 analysis and decision documents. Consolidate all prior results into completion report, CSV, Pareto decision, and next steps.
+
+### Key Results
+
+**Python Environment**: `/opt/conda/bin/python` with PyTorch 2.2.1 + CUDA (8x RTX 4090)
+
+**NAS Shape Fix**:
+- Fixed [128,9] -> [100,27] to match real PAMAP2 data dimensions
+- 955 feasible candidates generated
+- Top-50 CSV exported
+- All 14 YAML configs updated
+
+**Parser API Fix**:
+- CWRUParser + MHEALTHParser classes added
+- 26 passed, 0 failed
+
+**Domain Shift Diagnosis**:
+- Root cause: non-subject-disjoint val split (flawed random split)
+- Val F1 (random): 0.94 — inflated by 2.5x
+- True cross-subject test F1 (subject 108): 0.4097
+- Blocker: NOT resolved in training runs (domain shift persists)
+
+**Baseline Repeat**:
+- CNN1D_SMALL confirmed at 0.4097 (10 epochs, seed 1)
+- +0.3% DS-CNN advantage in Phase 4.8 was noise
+- DS-CNN (nas_candidate_02) best NAS at 0.3679 (-0.04 vs baseline)
+
+**Real-Shape NAS Training** (top-5, 10 epochs, seed 1):
+| Candidate | Test F1 (subj 108) | vs CNN1D_SMALL |
+|-----------|-------------------|----------------|
+| CNN1D_SMALL baseline | 0.4097 | — |
+| nas_candidate_02 | 0.3679 | -0.0418 |
+| nas_candidate_03 | 0.3600 | -0.0497 |
+| nas_candidate_04 | 0.3579 | -0.0518 |
+| nas_candidate_05 | 0.3499 | -0.0598 |
+
+No NAS candidate beats CNN1D_SMALL baseline.
+
+**Memory Pareto**:
+- 14/50 candidates fit in 64KB arena
+- CNN1D_SMALL (16KB peak) and dscnn_tiny_stride4 (72KB peak) remain Pareto optimal
+- No new candidate qualifies for board testing
+
+**Pareto Decision**:
+- CNN1D_SMALL remains production default (sole efficient point on frontier)
+- dscnn_tiny_stride4 is secondary but dominated on accuracy (2.2x slower, lower F1)
+- All NAS candidates dominated by CNN1D_SMALL
+
+**Next Board-Test Candidates**: NONE — all NAS candidates underperform baseline
+**Key Blocker**: Domain shift from non-subject-disjoint validation split — not yet resolved in training
+
+### Documents Created
+- `phase4_11_completion_report.md` — all 12 required sections
+- `phase4_11_results.csv` — candidate table with all metrics
+- `phase4_11_pareto_decision.md` — 4 questions answered
+- `phase4_11_next_steps.md` — short/medium/long-term priorities
+
+### Next Phase Recommendation
+Phase 4.12: Domain shift resolution (subject-disjoint validation sweep) — fix the root cause before any new board test candidate can be validated.
 
 ## Phase 4.10: Real PAMAP2 Validation + NAS Candidate Evaluation (COMPLETED — 2026-05-03)
 

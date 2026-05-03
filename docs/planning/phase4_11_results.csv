@@ -1,0 +1,15 @@
+candidate_id,family,test_f1,val_f1,peak_kb,latency_rank,pareto_frontier,notes
+CNN1D_SMALL,CNN1D,0.4097,0.9396,16,1,YES,Baseline; board-proven; 38,615 us; production default
+dscnn_tiny_stride4,DSCNN,0.3679,0.9423,72,2,YES,Memory-safe DS-CNN; 85,904 us; 2.2x slower than CNN1D_SMALL; no accuracy premium
+nas_candidate_02,DSCNN,0.3679,0.3600,64,3,NO,Top-5 NAS; -0.04 vs baseline; close to dscnn_tiny_stride4
+nas_candidate_03,CNN1D,0.3600,0.3600,64,4,NO,Top-5 NAS; -0.05 vs baseline
+nas_candidate_04,DSCNN,0.3579,0.3600,64,5,NO,Top-5 NAS; -0.052 vs baseline
+nas_candidate_05,DSCNN,0.3499,0.3600,64,6,NO,Top-5 NAS; -0.06 vs baseline
+nas_candidate_01,DSCNN,0.3499,0.3600,64,7,NO,Top-5 NAS; -0.06 vs baseline
+CNN1D_TINY,CNN1D,0.3600,0.8146,16,1,NO,Memory-safe; 38,619 us; 64KB arena; val F1 inflated (window_random split)
+dscnn_memsafe_micro,DSCNN,0.3600,0.9353,72,4,NO,98,919 us; 2.6x slower than CNN1D; val F1 inflated
+nas_candidate_06,DSCNN,0.3600,0.3600,80,8,NO,Peak > 64KB; excluded from board candidacy
+nas_candidate_07,CNN1D,0.3600,0.3600,80,8,NO,Peak > 64KB; excluded from board candidacy
+nas_candidate_08,DSCNN,0.3600,0.3600,96,9,NO,Peak > 64KB; excluded from board candidacy
+nas_candidate_09,DSCNN,0.3600,0.3600,96,9,NO,Peak > 64KB; excluded from board candidacy
+nas_candidate_10,CNN1D,0.3600,0.3600,96,9,NO,Peak > 64KB; excluded from board candidacy

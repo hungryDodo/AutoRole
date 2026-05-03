@@ -98,6 +98,43 @@ DEFAULT_WINDOW_SEC = 10.0
 DEFAULT_STRIDE_SEC = 5.0
 
 
+class MHEALTHParser:
+    """MHEALTH dataset parser.
+
+    Parses MHEALTH CSV/LOG files and returns windowed HAR data.
+    """
+
+    VALID_POSITIONS = {"chest", "left_wrist", "left_ankle"}
+
+    def __init__(
+        self,
+        data_dir: Path,
+        position: str = "chest",
+        window_size: int = 100,
+        stride: int = 50,
+    ):
+        if position not in self.VALID_POSITIONS:
+            raise ValueError(
+                f"Invalid position '{position}'. Must be one of {self.VALID_POSITIONS}"
+            )
+        self.data_dir = Path(data_dir)
+        self.position = position
+        self.window_size = window_size
+        self.stride = stride
+
+    def get_role_config(self) -> Dict:
+        """Return role config dict for this dataset."""
+        return {
+            "role_type": "perception_har",
+            "position": self.position,
+            "window_size": self.window_size,
+            "stride": self.stride,
+            "sample_rate_hz": SAMPLE_RATE_HZ,
+            "num_classes": 13,
+            "label_map": {i: name for i, name in MHEALTH_ACTIVITY_NAMES.items()},
+        }
+
+
 def read_mhealth_csv(filepath: Path) -> Tuple[np.ndarray, np.ndarray]:
     """Read MHEALTH CSV file.
 

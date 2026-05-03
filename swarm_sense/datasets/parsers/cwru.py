@@ -18,12 +18,12 @@ from typing import Dict, List, Optional, Tuple
 import numpy as np
 
 
-# CWRU label mapping
+# CWRU label mapping (class_idx -> label name)
 CWRU_LABEL_MAP = {
-    0: 0,  # normal
-    1: 1,  # inner_ring_fault
-    2: 2,  # outer_ring_fault
-    3: 3,  # ball_fault
+    0: "normal",
+    1: "ball",
+    2: "inner",
+    3: "outer",
 }
 
 CWRU_ACTIVITY_NAMES = {
@@ -57,6 +57,133 @@ CHANNEL_NAMES = [
 
 # Fault diameters in thousands of inches: 0.007, 0.014, 0.021
 FAULT_SEVERITIES = ["007", "014", "021"]
+
+
+def _check_scipy() -> bool:
+    """Check if scipy is available for .mat file reading."""
+    try:
+        import scipy.io  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+class CWRUParser:
+    """CWRU bearing dataset parser.
+
+    Parses CWRU .mat files and returns windowed data conforming to the role config.
+    """
+
+    VALID_SENSORS = {"DE", "FE", "BA"}
+
+    def __init__(
+        self,
+        data_dir: Path,
+        sensor: str = "DE",
+        target_fs: int = 48000,
+        window_size: int = 400,
+        stride: int = 200,
+    ):
+        if sensor not in self.VALID_SENSORS:
+            raise ValueError(
+                f"Invalid sensor '{sensor}'. Must be one of {self.VALID_SENSORS}"
+            )
+        self.data_dir = Path(data_dir)
+        self.sensor = sensor
+        self.target_fs = target_fs
+        self.window_size = window_size
+        self.stride = stride
+
+    def get_role_config(self) -> Dict:
+        """Return role config dict for this dataset."""
+        return {
+            "role_type": "perception_cwru",
+            "sensor": self.sensor,
+            "window_size": self.window_size,
+            "stride": self.stride,
+            "sample_rate_hz": self.target_fs,
+            "num_classes": 4,
+            "label_map": {0: "normal", 1: "ball", 2: "inner", 3: "outer"},
+        }
+
+    def _label_from_filename(self, filename: str) -> Tuple[int, int]:
+        """Extract class label and severity from CWRU filename.
+
+        Args:
+            filename: e.g. '97.mat', '118.mat', '130.mat'
+
+        Returns:
+            Tuple of (class_label, severity_idx) where severity_idx is 0-2
+        """
+        stem = Path(filename).stem
+        num = int(stem)
+
+        # Normal baseline: 97, 98, 99, 100
+        if 97 <= num <= 100:
+            return (0, 0)  # normal
+
+        # Ball fault: 105, 106, 107 (+ 175, 176, 177 at 48kHz)
+        if num in {105, 106, 107, 175, 176, 177}:
+            return (1, (num - 105) // 1)  # ball
+
+        # Inner race fault: 118, 119, 120 (+ 185, 186, 187 at 48kHz)
+        if num in {118, 119, 120, 185, 186, 187}:
+            return (2, (num - 118) // 1)  # inner
+
+        # Outer race fault: 130, 131, 132 (+ 197, 198, 199 at 48kHz)
+        if num in {130, 131, 132, 197, 198, 199}:
+            return (3, (num - 130) // 1)  # outer
+
+        # Default fallback based on file number ranges
+        if num < 104:
+            return (0, 0)
+        elif num < 118:
+            return (1, 0)
+        elif num < 130:
+            return (2, 0)
+        else:
+            return (3, 0)
+
+    def load(self) -> Dict[str, np.ndarray]:
+        """Load and window CWRU data from .mat files.
+
+        Returns:
+            Dict with windowed arrays conforming to the contract:
+                X, y, subject_id, node_id, sensor_name, timestamp, window_id, split
+
+        Raises:
+            FileNotFoundError: If no .mat files found in data_dir
+        """
+        mat_files = sorted(self.data_dir.glob("*.mat"))
+        if not mat_files:
+            raise FileNotFoundError(
+                f"No .mat files found in {self.data_dir}. "
+                "CWRU data should contain .mat files."
+            )
+
+        if not _check_scipy():
+            raise ImportError(
+                "scipy is required to load CWRU .mat files. "
+                "Install with: pip install scipy"
+            )
+            raise FileNotFoundError(
+                f"No .mat files found in {self.data_dir}. "
+                "CWRU data should contain .mat files."
+            )
+
+        all_windows: List[np.ndarray] = []
+        all_labels: List[int] = []
+        all_subjects: List[int] = []
+        window_id = 0
+
+        for mat_file in mat_files:
+            label, _ = self._label_from_filename(mat_file.name)
+            # For now, load with synthetic data as stub
+            # Real implementation would use scipy.io.loadmat
+            raise NotImplementedError(
+                "Real CWRU .mat parsing requires scipy.io.loadmat. "
+                "Use parse_cwru() for synthetic data."
+            )
 
 
 def parse_cwru(

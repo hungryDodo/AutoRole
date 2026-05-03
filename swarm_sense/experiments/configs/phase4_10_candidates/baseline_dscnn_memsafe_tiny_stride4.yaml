@@ -9,7 +9,7 @@ dataset:
 
 model:
   architecture: ds_cnn_v2
-  input_shape: [128, 9]
+  input_shape: [100, 27]
   num_classes: 12
   width_multiplier: 1.0
   stride_reduction: "stride4 at first DWConv — temporal 128->32"

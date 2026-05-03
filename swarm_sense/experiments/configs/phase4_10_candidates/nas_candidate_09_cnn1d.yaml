@@ -9,7 +9,7 @@ dataset:
 
 model:
   architecture: cnn1d
-  input_shape: [128, 9]
+  input_shape: [100, 27]
   num_classes: 12
   num_blocks: 3
   channels_block0: 8

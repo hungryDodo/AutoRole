@@ -144,7 +144,7 @@ def filter_by_dtype(candidates: List, dtype: str) -> List:
     return [c for c in candidates if c.dtype == dtype]
 
 
-def estimate_params(candidate) -> Optional[int]:
+def estimate_params(candidate, input_timesteps=100, input_channels=27) -> Optional[int]:
     """
     Rough parameter count estimate for a candidate (bytes).
 
@@ -153,10 +153,10 @@ def estimate_params(candidate) -> Optional[int]:
     - DS-CNN: depthwise (in_channels * kernel) + pointwise (in_channels * out_channels)
     - MLP: input_size * hidden_size + hidden_size (bias) per layer
 
-    For server-side exploration, uses fixed input sizes (W=128, C=9).
+    For server-side exploration, uses PAMAP2 input sizes by default (W=100, C=27).
     Returns None if candidate type is unrecognized.
     """
-    W, C = 128, 9  # Fixed window size and channels for estimation
+    W, C = input_timesteps, input_channels
 
     if isinstance(candidate, CNN1DCandidate):
         # Conv1D params per block: out_ch * (in_ch * kernel + 1)

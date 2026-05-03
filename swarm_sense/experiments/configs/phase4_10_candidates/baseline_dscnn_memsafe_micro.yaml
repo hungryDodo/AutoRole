@@ -9,7 +9,7 @@ dataset:
 
 model:
   architecture: ds_cnn_v2
-  input_shape: [128, 9]
+  input_shape: [100, 27]
   num_classes: 12
   width_multiplier: 0.5
   reduction: "stride2 at DWConv + filters reduced 64->32 in block2"
