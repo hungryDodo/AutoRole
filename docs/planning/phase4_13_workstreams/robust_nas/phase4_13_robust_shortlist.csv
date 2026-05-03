@@ -1,0 +1,20 @@
+candidate_id,family,robust_score,loso_mean_f1,loso_std_f1,subject_worst_f1,zero_shot_score,peak_kb,latency_us,memory_penalty,notes
+nas_rank1,CNN1D,0.949072,,,,"0.999494",8.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank2,DSCNN,0.948567,,,,"0.999218",8.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank3,CNN1D,0.948508,,,,"0.999186",8.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank4,CNN1D,0.948203,,,,"0.999020",16.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank5,CNN1D,0.948088,,,,"0.998957",16.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank6,CNN1D,0.946175,,,,"0.997914",32.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank7,CNN1D,0.945046,,,,"0.997298",32.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank8,CNN1D,0.944865,,,,"0.997199",32.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank10,CNN1D,0.944616,,,,"0.995018",8.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank9,CNN1D,0.942678,,,,"0.996006",32.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank12,DSCNN,0.941850,,,,"0.992146",8.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank13,DSCNN,0.940644,,,,"0.991488",16.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank14,DSCNN,0.940606,,,,"0.991467",16.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank15,DSCNN,0.940023,,,,"0.991149",16.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank16,MLP,0.939794,,,,"0.991024",16.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank17,CNN1D,0.939513,,,,"0.990871",16.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank18,CNN1D,0.937959,,,,"0.990023",32.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank11,MLP,0.937372,,,,"0.993112",32.0,,0.0000,No LOSO yet - zero-shot proxy
+nas_rank19,CNN1D,0.937365,,,,"0.989699",32.0,,0.0000,No LOSO yet - zero-shot proxy
