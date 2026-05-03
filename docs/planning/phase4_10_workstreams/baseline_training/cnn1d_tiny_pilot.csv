@@ -1,0 +1,2 @@
+model,num_params,epochs_trained,seed,train_size,val_size,test_size,best_val_macro_f1,best_test_macro_f1,best_test_accuracy,best_epoch,final_test_macro_f1,final_test_accuracy,train_time_sec
+CNN1D_TINY,1740,5,1,52456,7493,10202,0.8146,0.3732,0.5074,0,0.3885,0.4975,41.1

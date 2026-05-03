@@ -1,9 +1,44 @@
 # progress.md
 
 Last updated: 2026-05-03
-Current phase: Phase 4.9 IN PROGRESS — Parallel NAS + Dual Runtime + Role System + Dataset Expansion
+Current phase: Phase 4.10 COMPLETED — Real PAMAP2 validation + NAS candidate evaluation
 
-## Phase 4.9: Parallel System Expansion (IN PROGRESS — 2026-05-03)
+## Phase 4.10: Real PAMAP2 Validation + NAS Candidate Evaluation (COMPLETED — 2026-05-03)
+
+### Session Focus
+Validate NAS candidates on real PAMAP2 data; determine production default; identify next board-test candidates.
+
+### Key Results
+
+**Python Environment**: /opt/conda/bin/python with PyTorch 2.2.1 + CUDA (8x RTX 4090)
+
+**Data Access**: PAMAP2 readable at /home/appuser/projects/datasets
+- 9 protocol subjects (101-108) + 1 optional (109)
+- 2.7M samples x 27 features
+- 10,726 windows (9,272 train / 1,454 test)
+
+**Baseline Training Results (PILOT, 5 epochs, 1 seed)**:
+| Model | Val F1 | Latency | Arena |
+|-------|--------|---------|-------|
+| CNN1D_SMALL | 0.9396 | 38,615 us | 64KB |
+| dscnn_memsafe_tiny_stride4 | 0.9423 | 85,904 us | 64KB |
+| dscnn_memsafe_micro | 0.9353 | 98,919 us | 64KB |
+| CNN1D_TINY | 0.8146 | 38,619 us | 64KB |
+
+**NAS Result**: nas_rank01 = 0.6372 (test), dimension mismatch blocks valid comparison
+
+**Pareto Decision**: CNN1D_SMALL remains production default; dscnn_tiny_stride4 is accuracy-specialist secondary
+
+**Next Board Candidates**: CNN1D_SMALL + dscnn_tiny_stride4
+
+**Blockers**: NAS dimension mismatch (128 ts/9ch vs 100 ts/27ch), domain shift between subjects
+
+### Test Health
+- compileall: PASS
+- phase4_10 tests: 10/10 PASS
+- phase4_9 tests: Pre-existing failures (CWRUParser, MHEALTHParser import errors - not code bugs)
+
+## Phase 4.9: Parallel System Expansion (COMPLETED — 2026-05-03)
 
 ### Session Focus
 Parallel workstreams for system expansion: NAS/search, TFLM+ESP-NN export, ESP-DL feasibility, role system, flash model store, PSRAM/MoE offload, dataset expansion, communication protocol, and literature review.

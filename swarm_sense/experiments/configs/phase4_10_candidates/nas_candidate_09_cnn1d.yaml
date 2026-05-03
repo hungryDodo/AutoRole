@@ -1,0 +1,33 @@
+# Phase 4.10 NAS Candidate 09: CNN1D high channel1 (Rank 9 in Phase 4.9)
+# Zero-shot score: 0.9960. CNN1D, high channel1. 3 blocks, ch=[8,64], kernel=11, stride=4. 32KB peak.
+experiment:
+  name: phase4_10_nas_candidate_09_cnn1d
+  seed: 42
+
+dataset:
+  npz_path: "${SWARM_SENSE_PAMAP2_NPZ_PATH}"
+
+model:
+  architecture: cnn1d
+  input_shape: [128, 9]
+  num_classes: 12
+  num_blocks: 3
+  channels_block0: 8
+  channels_block1: 64
+  kernel_size: 11
+  stride_block0: 4
+  pool_after_block0: false
+  depthwise_separable: true
+  dilation_pattern: "[1, 2, 4, 8]"
+  dropout_rate: 0.0
+  normalization: layernorm
+  quantization: int8
+
+training:
+  epochs: 30
+  batch_size: 32
+  lr: 0.001
+  early_stopping_patience: 5
+
+output:
+  base_dir: /tmp/phase4_10_nas_candidate_09_cnn1d

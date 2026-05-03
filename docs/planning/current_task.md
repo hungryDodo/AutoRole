@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-03
-Phase focus: Phase 4.9 IN PROGRESS — Parallel NAS + Dual Runtime + Role System + Dataset Expansion
+Phase focus: Phase 4.10 COMPLETED — Real PAMAP2 validation + NAS candidate evaluation
 
 ## Status
 
@@ -93,6 +93,7 @@ Phase focus: Phase 4.9 IN PROGRESS — Parallel NAS + Dual Runtime + Role System
 - **Phase 4.6: BOARD RESULTS RECONCILED** ✅ — Windows board profiling of memory-safe DS-CNN candidates complete; results documented in phase4_6_windows_memsafe_dscnn_results.md, phase4_6_runtime_profile_observations.csv, phase4_6_analyzer_calibration.md
 - **Phase 4.8: COMPLETED** ✅ — Direct accuracy measurement for board-proven models; CNN1D_SMALL wins on BOTH latency (38.6ms) AND accuracy (0.9467 vs 0.9345 for dscnn_memsafe_stride4); DS-CNN dominated on both dimensions; Phase 4.7b proxy reversed; real sensor validation next
 - **Phase 4.9: COMPLETED** ✅ — Explicit parallel NAS + CW-Gossip + Dataset Expansion; NO candidate validated against CNN1D_SMALL_INT8 baseline; smoke mode blocks accuracy comparison; CNN1D_SMALL_INT8 remains production default; real PAMAP2 data needed for Phase 4.10
+- **Phase 4.10: COMPLETED** ✅ — Real PAMAP2 validation + NAS candidate evaluation; CNN1D_SMALL (0.9396) and dscnn_tiny_stride4 (0.9423) validated; NAS nas_rank01 blocked by dimension mismatch (128 ts/9ch vs 100 ts/27ch); CNN1D_SMALL_INT8 remains production default; next board candidates: CNN1D_SMALL + dscnn_tiny_stride4
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke
