@@ -2,7 +2,7 @@
 
 **What this is**: Communication-budget-aware collective TinyML sensing on HAR/IMU time-series, using MCU swarms with ESP32-S3 nodes.
 
-**Current phase**: Phase 4.11 (COMPLETED — Final analysis + Pareto decision; CNN1D_SMALL confirmed production default; no new board-test candidates; domain shift blocker identified; subject-disjoint validation fix required)
+**Current phase**: Phase 4.16a (ACTIVE — Claim boundary documentation, safe/unsafe claims inventory, evidence priority matrix)
 
 For full repository structure, see **[docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)**.
 

@@ -1,6 +1,28 @@
 # findings.md
 
-Last updated: 2026-05-03
+Last updated: 2026-05-04
+
+## Phase 4.16a2: CNN1D PAMAP2 Artifact (2026-05-04)
+
+### Key Findings
+
+1. **Artifact NOT generated**: `cnn1d_small_pamap2_int8/` directory exists but is empty
+2. **Legacy artifact is WRONG shape**: `cnn1d_small_int8/` has [128,9] (UCI-HAR), not [100,27] (PAMAP2)
+3. **TFLite environment ready**: `.venv-tflite` with TF 2.21.0, ESP-IDF Python properly isolated
+4. **Windows TF required**: Artifact generation requires Windows with TensorFlow (not available in container)
+5. **CMakeLists.txt incomplete**: `CNN1D_SMALL_PAMAP2_INT8` model option not yet added
+6. **All container tests pass**: 5/5 pytest, compileall clean
+
+### What Windows Must Provide
+
+1. Generate CNN1D_SMALL [100,27] INT8 artifact using `export_tflite.py`
+2. Add `CNN1D_SMALL_PAMAP2_INT8` to firmware CMakeLists.txt
+3. Update `esp32_model_config.yaml` with PAMAP2-shape model config
+
+### Board Test Path
+- Day 1: single-node TFLM invoke + UART [100,27] + PSRAM
+- Day 2: ESP-NOW 2-node smoke (DEFERRED until Day 1 passes)
+- Day 3: Extended stress tests
 
 ## Phase 4.16a: Claim Boundary (2026-05-03)
 

@@ -1,7 +1,59 @@
 # progress.md
 
-Last updated: 2026-05-03
-Current phase: Phase 4.16a ACTIVE — Claim boundary documents, safe/unsafe claims inventory, evidence priority matrix, Phase 4.15b findings integrated
+Last updated: 2026-05-04
+Current phase: Phase 4.16b ACTIVE — NO-GO: CNN1D_SMALL_PAMAP2_INT8 artifact not generated; Windows TF generation required; CMakeLists.txt also needs update
+
+## Phase 4.16a2: CNN1D PAMAP2 Artifact Generation (COMPLETED — 2026-05-04)
+
+### Session Focus
+Generate CNN1D_SMALL [100,27] INT8 artifact for board test. Execute 6 parallel Layer 0 subagents.
+
+### Subagent Results
+
+| Subagent | Status | Key Output |
+|----------|--------|------------|
+| A (TFLite-Env) | COMPLETE | `.venv-tflite` TF 2.21.0, ESP-IDF isolated |
+| B (CNN1D-Export) | COMPLETE | Export commands identified, artifact dir created (empty) |
+| C (Artifact-Validation) | COMPLETE | `tools/validate_tflite_artifact.py` created |
+| D (Firmware-Selection) | COMPLETE | CMakeLists default=DSCNN_V2_SMALL_INT8; CNN1D_SMALL_PAMAP2_INT8 not yet added |
+| E (Host-Smoke) | COMPLETE | UART [100,27] frame OK, injector dry-run PASS |
+| F (Docs-Test) | COMPLETE | 3 planning docs, 5 tests pass |
+
+### Deliverables Created
+
+**`docs/planning/phase4_16a2_completion_report.md`**:
+- All subagent results table
+- Artifact summary (shape pending, path known, not generated)
+- Test results (5/5 pass, compileall clean)
+- Board readiness status (1/6 GO conditions met)
+
+**`docs/planning/phase4_16b_windows_go_nogo.md`**:
+- GO/NO-GO: NO-GO (artifact not generated)
+- Exact Windows build command (requires CMakeLists update first)
+- Exact Windows UART injection command
+- Missing items: artifact, CMakeLists model option, esp32_model_config update
+
+**`docs/planning/phase4_16b_windows_board_runbook.md`**:
+- Day 1: single-node invoke, UART [100,27], PSRAM (enhanced)
+- Day 2: ESP-NOW smoke (DEFERRED — still stub)
+- Day 3: Extended tests
+- Pass/fail criteria table
+- Commit-after instructions
+
+### Test Results
+- compileall: 0 errors ✅
+- pytest test_phase4_16a2_*.py: 5/5 passed ✅
+
+### Artifact Status
+- Directory: `firmware/.../model_data/cnn1d_small_pamap2_int8/` (empty)
+- Legacy artifact: `cnn1d_small_int8/` has [128,9] shape (WRONG for PAMAP2)
+- Blocker: Windows TensorFlow required for artifact generation
+
+### Phase 4.16b: NO-GO Conditions
+1. Artifact not generated — BLOCKER
+2. CMakeLists.txt model option missing — BLOCKER
+3. esp32_model_config.yaml not updated — MEDIUM
+4. Kconfig.projbuild not updated — MEDIUM
 
 ## Phase 4.16a: Claim Boundary Documentation (IN PROGRESS — 2026-05-03)
 
