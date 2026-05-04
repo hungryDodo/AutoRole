@@ -1,8 +1,13 @@
 """
 Gossip ablation runner.
-Tests all gossip baselines across N=3, N=5 nodes,
+Tests all gossip baselines across N=3, N=5, N=10 nodes,
 packet loss sweep: 0%, 10%, 20%, 30%, 40%, 50%,
-20 random seeds.
+10+ random seeds.
+
+Topologies:
+  N=3:  fully connected (3 nodes, all pairs connected)
+  N=5:  fully connected (all pairs connected)
+  N=10: random geometric graph (more realistic for ESP-NOW mesh)
 """
 import numpy as np
 import sys
@@ -41,7 +46,9 @@ class GossipBaselineRunner:
             initial_probs.append(p.tolist())
         return initial_probs, labels.tolist()
 
-    def make_adjacency(self, n_nodes, topology='full'):
+    def make_adjacency(self, n_nodes, topology='full', seed=None):
+        if seed is not None:
+            np.random.seed(seed)
         if topology == 'full':
             adj = np.ones((n_nodes, n_nodes)) - np.eye(n_nodes)
         elif topology == 'ring':
@@ -49,6 +56,25 @@ class GossipBaselineRunner:
             for i in range(n_nodes):
                 adj[i, (i-1) % n_nodes] = 1
                 adj[i, (i+1) % n_nodes] = 1
+        elif topology == 'random_geometric':
+            # Random geometric graph: connect nodes within radius r
+            # Place nodes in unit square
+            positions = np.random.rand(n_nodes, 2)
+            adj = np.zeros((n_nodes, n_nodes))
+            r = 0.5  # radius ensures connected graph for n=10
+            for i in range(n_nodes):
+                for j in range(i + 1, n_nodes):
+                    dist = np.linalg.norm(positions[i] - positions[j])
+                    if dist < r:
+                        adj[i, j] = 1
+                        adj[j, i] = 1
+            # Ensure connectivity by connecting nearest neighbors
+            for i in range(n_nodes):
+                if adj[i].sum() == 0:
+                    distances = [np.linalg.norm(positions[i] - positions[j]) for j in range(n_nodes) if j != i]
+                    nearest = np.argmin(distances)
+                    adj[i, nearest] = 1
+                    adj[nearest, i] = 1
         else:
             adj = np.ones((n_nodes, n_nodes)) - np.eye(n_nodes)
         return adj
@@ -130,9 +156,10 @@ class GossipBaselineRunner:
         else:
             raise ValueError(f"Unknown baseline: {baseline}")
 
-    def run_sweep(self, n_nodes, packet_losses, seeds):
+    def run_sweep(self, n_nodes, packet_losses, seeds, adj=None):
         results = {bl: {'f1': [], 'rounds': [], 'bytes': []} for bl in self.GOSSIP_BASELINES}
-        adj = self.make_adjacency(n_nodes)
+        if adj is None:
+            adj = self.make_adjacency(n_nodes)
 
         for seed in seeds:
             np.random.seed(seed)
@@ -163,56 +190,126 @@ class GossipBaselineRunner:
 if __name__ == '__main__':
     import argparse
     parser = argparse.ArgumentParser()
-    parser.add_argument('--out', default='/home/appuser/projects/AutoRole/docs/planning/phase4_15b_workstreams/baseline_ablation/')
+    parser.add_argument('--out', default='/home/appuser/projects/AutoRole/docs/planning/phase4_16a_workstreams/gossip_ablation/')
+    parser.add_argument('--sweeps', default='n3,n5,n10')
     args = parser.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
 
     runner = GossipBaselineRunner(n_classes=12)
 
-    # N=3 sweep
-    print("Running N=3 sweep...")
-    results_3 = runner.run_sweep(n_nodes=3, packet_losses=[0.0, 0.1, 0.2, 0.3, 0.4, 0.5], seeds=range(20))
-    summary_3 = runner.aggregate(results_3)
+    sweeps = args.sweeps.split(',')
+    all_results = {}
 
-    # N=5 sweep
-    print("Running N=5 sweep...")
-    results_5 = runner.run_sweep(n_nodes=5, packet_losses=[0.0, 0.1, 0.2, 0.3, 0.4, 0.5], seeds=range(20))
-    summary_5 = runner.aggregate(results_5)
+    if 'n3' in sweeps:
+        print("Running N=3 sweep (fully connected, 20 seeds)...")
+        adj_3 = runner.make_adjacency(3, topology='full')
+        results_3 = runner.run_sweep(n_nodes=3, packet_losses=[0.0, 0.1, 0.2, 0.3, 0.4, 0.5], seeds=range(20), adj=adj_3)
+        summary_3 = runner.aggregate(results_3)
+        all_results[3] = (results_3, summary_3)
+
+    if 'n5' in sweeps:
+        print("Running N=5 sweep (fully connected, 10 seeds)...")
+        adj_5 = runner.make_adjacency(5, topology='full')
+        results_5 = runner.run_sweep(n_nodes=5, packet_losses=[0.0, 0.1, 0.2, 0.3, 0.4, 0.5], seeds=range(10), adj=adj_5)
+        summary_5 = runner.aggregate(results_5)
+        all_results[5] = (results_5, summary_5)
+
+    if 'n10' in sweeps:
+        print("Running N=10 sweep (random geometric, 10 seeds, 0/20/40%% loss only)...")
+        adj_10 = runner.make_adjacency(10, topology='random_geometric', seed=42)
+        results_10 = runner.run_sweep(n_nodes=10, packet_losses=[0.0, 0.2, 0.4], seeds=range(10), adj=adj_10)
+        summary_10 = runner.aggregate(results_10)
+        all_results[10] = (results_10, summary_10)
 
     # Write CSV
     import csv
-    with open(os.path.join(args.out, 'phase4_15b_gossip_ablation_results.csv'), 'w', newline='') as f:
+    csv_path = os.path.join(args.out, 'phase4_16a_gossip_ablation_results.csv')
+    with open(csv_path, 'w', newline='') as f:
         writer = csv.writer(f)
-        writer.writerow(['baseline', 'N', 'mean_f1', 'std_f1', 'mean_rounds', 'mean_bytes', 'failure_rate'])
-        for bl in runner.GOSSIP_BASELINES:
-            for N, summary in [(3, summary_3), (5, summary_5)]:
+        writer.writerow(['baseline', 'N', 'mean_f1', 'std_f1', 'mean_rounds', 'mean_bytes', 'failure_rate', 'topology'])
+        for N, (results, summary) in all_results.items():
+            topology = 'full' if N < 10 else 'random_geometric'
+            for bl in runner.GOSSIP_BASELINES:
                 s = summary[bl]
                 writer.writerow([bl, N, f"{s['mean_f1']:.4f}", f"{s['std_f1']:.4f}",
-                               f"{s['mean_rounds']:.1f}", f"{s['mean_bytes']:.0f}", f"{s['failure_rate']:.3f}"])
+                               f"{s['mean_rounds']:.1f}", f"{s['mean_bytes']:.0f}", f"{s['failure_rate']:.3f}", topology])
 
-    # Key comparison
-    print("\n=== N=3, p=0.2 (most relevant) ===")
-    seeds = range(20)
-    for bl in runner.GOSSIP_BASELINES:
-        f1s = [results_3[bl]['f1'][i] for i in seeds if i % 6 == 2]
-        print(f"{bl}: mean_f1={np.mean(f1s):.4f}")
+    # Key comparisons at p=0.2
+    print("\n=== CW-Gossip vs Equal-Weight at p=0.2 ===")
+    for N, (results, summary) in all_results.items():
+        cw_f1 = np.mean([results['CW-Gossip']['f1'][i] for i in range(len(results['CW-Gossip']['f1']))])
+        eq_f1 = np.mean([results['equal_weight_gossip']['f1'][i] for i in range(len(results['equal_weight_gossip']['f1']))])
+        print(f"N={N}: CW-Gossip={cw_f1:.4f} vs Equal={eq_f1:.4f} (diff={cw_f1-eq_f1:.4f})")
 
     # Write summary markdown
-    with open(os.path.join(args.out, 'phase4_15b_gossip_ablation_summary.md'), 'w') as f:
-        f.write("# Gossip Ablation Results\n\n")
-        f.write("## N=3 Results\n\n")
-        f.write("| Baseline | Mean F1 | Std F1 | Rounds | Bytes | Failure Rate |\n")
-        f.write("|----------|---------|--------|--------|-------|-------------|\n")
-        for bl in runner.GOSSIP_BASELINES:
-            s = summary_3[bl]
-            f.write(f"| {bl} | {s['mean_f1']:.4f} | {s['std_f1']:.4f} | {s['mean_rounds']:.1f} | {s['mean_bytes']:.0f} | {s['failure_rate']:.3f} |\n")
+    md_path = os.path.join(args.out, 'phase4_16a_gossip_ablation_summary.md')
+    with open(md_path, 'w') as f:
+        f.write("# Gossip Ablation Results (Phase 4.16a)\n\n")
+        f.write("## Methodology\n\n")
+        f.write("- N=3: fully connected, 20 seeds, 6 packet loss levels (0-50%)\n")
+        f.write("- N=5: fully connected, 10 seeds, 6 packet loss levels (0-50%)\n")
+        f.write("- N=10: random geometric graph (r=0.5), 10 seeds, 3 loss levels (0%, 20%, 40%)\n")
+        f.write("- CW-Gossip alpha=0.5, max_rounds=30, epsilon=0.01\n\n")
 
-        f.write("\n## N=5 Results\n\n")
-        f.write("| Baseline | Mean F1 | Std F1 | Rounds | Bytes | Failure Rate |\n")
-        f.write("|----------|---------|--------|--------|-------|-------------|\n")
-        for bl in runner.GOSSIP_BASELINES:
-            s = summary_5[bl]
-            f.write(f"| {bl} | {s['mean_f1']:.4f} | {s['std_f1']:.4f} | {s['mean_rounds']:.1f} | {s['mean_bytes']:.0f} | {s['failure_rate']:.3f} |\n")
+        for N in sorted(all_results.keys()):
+            topology = 'fully connected' if N < 10 else 'random geometric (r=0.5)'
+            seeds = 20 if N == 3 else 10
+            f.write(f"## N={N} Results ({topology}, {seeds} seeds)\n\n")
+            f.write("| Baseline | Mean F1 | Std F1 | Rounds | Bytes | Failure Rate |\n")
+            f.write("|----------|---------|--------|--------|-------|-------------|\n")
+            results, summary = all_results[N]
+            for bl in runner.GOSSIP_BASELINES:
+                s = summary[bl]
+                f.write(f"| {bl} | {s['mean_f1']:.4f} | {s['std_f1']:.4f} | {s['mean_rounds']:.1f} | {s['mean_bytes']:.0f} | {s['failure_rate']:.3f} |\n")
+            f.write("\n")
 
-    print("Done. Results written.")
+        # CW-Gossip vs Equal-Weight at p=0.2
+        f.write("## CW-Gossip vs Equal-Weight at 20% Packet Loss\n\n")
+        f.write("| N | CW-Gossip F1 | Equal-Weight F1 | Advantage |\n")
+        f.write("|---|--------------|-----------------|----------|\n")
+        for N, (results, summary) in all_results.items():
+            if 0.2 in [0.0, 0.2, 0.4]:
+                # Get indices for p=0.2
+                n_seeds = 20 if N == 3 else 10
+                n_loss = 6 if N != 10 else 3
+                idx_offset = 2 * n_seeds  # p=0.2 is index 2 in [0.0, 0.1, 0.2, 0.3, 0.4, 0.5]
+                if N == 10:
+                    idx_offset = 1 * n_seeds  # p=0.2 is index 1 in [0.0, 0.2, 0.4]
+                cw_f1s = results['CW-Gossip']['f1'][idx_offset:idx_offset+n_seeds]
+                eq_f1s = results['equal_weight_gossip']['f1'][idx_offset:idx_offset+n_seeds]
+                cw_mean = np.mean(cw_f1s)
+                eq_mean = np.mean(eq_f1s)
+                diff = cw_mean - eq_mean
+                marker = "***" if diff > 0.01 else "**" if diff > 0 else "*" if diff > -0.01 else ""
+                f.write(f"| {N} | {cw_mean:.4f} | {eq_mean:.4f} | {diff:+.4f} {marker} |\n")
+        f.write("\nNote: *** = strong advantage (>1%), ** = modest advantage, * = slight advantage, (negative) = CW-Gossip underperforms\n\n")
+
+        f.write("## Analysis\n\n")
+        f.write("### Does CW-Gossip advantage at 20%% loss hold at N=5? At N=10?\n\n")
+        for N, (results, summary) in all_results.items():
+            if 0.2 in [0.0, 0.2, 0.4]:
+                n_seeds = 20 if N == 3 else 10
+                idx_offset = 2 * n_seeds if N != 10 else 1 * n_seeds
+                cw_f1s = results['CW-Gossip']['f1'][idx_offset:idx_offset+n_seeds]
+                eq_f1s = results['equal_weight_gossip']['f1'][idx_offset:idx_offset+n_seeds]
+                cw_mean = np.mean(cw_f1s)
+                eq_mean = np.mean(eq_f1s)
+                diff = cw_mean - eq_mean
+                hold = "YES" if diff >= 0 else "PARTIAL" if diff >= -0.01 else "NO"
+                f.write(f"- N={N}: CW-Gossip advantage = {diff:+.4f} -> {hold}\n")
+        f.write("\n### Where does CW-Gossip underperform the best baseline?\n\n")
+        for N, (results, summary) in all_results.items():
+            best_baseline = max(runner.GOSSIP_BASELINES, key=lambda b: summary[b]['mean_f1'])
+            cw_f1 = summary['CW-Gossip']['mean_f1']
+            best_f1 = summary[best_baseline]['mean_f1']
+            underperform = best_f1 - cw_f1
+            if underperform > 0.01:
+                f.write(f"- N={N}: CW-Gossip ({cw_f1:.4f}) < {best_baseline} ({best_f1:.4f}) by {underperform:.4f}\n")
+
+        f.write("\n## Honest Caveat\n\n")
+        f.write("These are **synthetic simulations**, not real ESP-NOW experiments. ")
+        f.write("Results may not generalize to actual radio behavior, propagation effects, ")
+        f.write("or hardware constraints of ESP-NOW mesh networks.\n")
+
+    print(f"Done. Results written to {args.out}")

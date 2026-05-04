@@ -1,7 +1,7 @@
 # current_task.md
 
 Last updated: 2026-05-03
-Phase focus: Phase 4.11 COMPLETED — Final analysis + Pareto decision; CNN1D_SMALL confirmed production default; no new board-test candidates ready; domain shift blocker identified
+Phase focus: Phase 4.16a ACTIVE — Claim boundary documentation: safe/unsafe claims inventory, evidence priority matrix, planning docs updated
 
 ## Status
 
@@ -95,6 +95,8 @@ Phase focus: Phase 4.11 COMPLETED — Final analysis + Pareto decision; CNN1D_SM
 - **Phase 4.9: COMPLETED** ✅ — Explicit parallel NAS + CW-Gossip + Dataset Expansion; NO candidate validated against CNN1D_SMALL_INT8 baseline; smoke mode blocks accuracy comparison; CNN1D_SMALL_INT8 remains production default; real PAMAP2 data needed for Phase 4.10
 - **Phase 4.10: COMPLETED** ✅ — Real PAMAP2 validation + NAS candidate evaluation; CNN1D_SMALL (0.9396) and dscnn_tiny_stride4 (0.9423) validated; NAS nas_rank01 blocked by dimension mismatch (128 ts/9ch vs 100 ts/27ch); CNN1D_SMALL_INT8 remains production default; next board candidates: CNN1D_SMALL + dscnn_tiny_stride4
 - **Phase 4.11: COMPLETED** ✅ — Final analysis + Pareto decision; NAS shape fix (14 configs, [128,9]->[100,27]); Parser API (26 passed, 0 failed); Domain shift diagnosis (root cause: non-subject-disjoint val split); Baseline repeat (+0.3% confirmed noise, CNN1D_SMALL confirmed); Real-shape NAS (top-5, 10 epochs, no candidate beats baseline); Memory Pareto (14/50 in 64KB); CNN1D_SMALL remains production default; NO new board-test candidates ready; blocker: domain shift not resolved in training
+- **Phase 4.12: COMPLETED** ✅ — Subject-disjoint evaluation + LOSO + Domain shift diagnosis; Split protocol fix (train/val/test strictly disjoint: 101-106/107/108, 5/5 tests pass); LOSO pilot (2 folds: val F1 ~0.88, test F1 ~0.39 on subject 108); Domain shift confirmed (subject 108 NOT atypical, JS divergence 1.55, root cause is within-subject val inflation); Baseline ranking under LOSO (CNN1D_SMALL 0.3899 > dscnn_tiny_stride4 0.3334); Robust NAS scoring (mean_f1 - 0.5*std_f1 - memory_penalty, all 6/6 tests pass); Firmware production path clean (3/3 tests pass); ESP-DL test health (13/13 pass, was 7 failures); Cross-dataset prep (MHEALTH ready, USC-HAD blocked on scipy); CNN1D_SMALL_INT8 remains production default; NO new board-test candidates ready; Next: Phase 4.13 real sensor injection + MHEALTH validation + full 8-fold LOSO
+- **Phase 4.15b: COMPLETED** ✅ — Layer 1 Integration Synthesis: All 8 subagents completed; CW-Gossip claim reconciled (ESP-NOW packet loss robustness, N=3 confirmed); AutoRoleMoE validated (LOSO F1 0.5535 vs CNN1D_SMALL 0.4588, +20.6%); 19 regression tests fixed (KeyError: 'channels' in generate_candidates.py — CNN1D_SPACE["channels"] → CNN1D_SPACE["channels_block0"]); 31B protocol confirmed (12.4% ESP-NOW budget); Phase 4.16 GO CONDITIONAL (requires CNN1D_SMALL .tflite conversion)
 - Phase 3.0: COMPLETED ✅
 - Phase 3.1: COMPLETED ✅ — Host C smoke test, Python/C equivalence, spec corrections, export --check CLI
 - **Phase 3.2: COMPLETED** ✅ — ESP-IDF router component + host multi-node smoke

@@ -1,7 +1,46 @@
 # progress.md
 
 Last updated: 2026-05-03
-Current phase: Phase 4.15b COMPLETED — Layer 1 Integration Synthesis: CW-Gossip claims reconciled, AutoRoleMoE validated, 19 regression tests fixed, Phase 4.16 GO CONDITIONAL
+Current phase: Phase 4.16a ACTIVE — Claim boundary documents, safe/unsafe claims inventory, evidence priority matrix, Phase 4.15b findings integrated
+
+## Phase 4.16a: Claim Boundary Documentation (IN PROGRESS — 2026-05-03)
+
+### Session Focus
+Create claim boundary documents to keep paper claims safe and precise. Separate safe-from-unsafe claims, identify evidence gaps, prioritize experiments.
+
+### Deliverables Created
+
+**`docs/planning/phase4_16a_workstreams/claim_boundary/phase4_16a_safe_claims.md`**:
+- Full safe/not-safe claims inventory (10 unsafe claims identified)
+- Claim precision rules for submission-ready language
+- Conditional claim qualifiers required
+
+**`docs/planning/phase4_16a_workstreams/claim_boundary/phase4_16a_claim_boundary_summary.md`**:
+- Top 3 safe claims for abstract (31B protocol, CW-Gossip robustness, AutoRoleMoE flash budget)
+- Top 3 claims to avoid in introduction (gossip novelty, role auction novelty, AutoRoleMoE optimality)
+- Reviewer challenges and defenses (4 major challenges mapped)
+- Priority experiments table (HIGH: N=5/N=10, real ESP-NOW, CBBA comparison; MEDIUM: 10+ seeds, MHEALTH)
+
+### Planning Docs Updated
+
+- `findings.md`: Phase 4.15b findings added at top, Phase 4.16a entry integrated
+- `current_task.md`: updated to Phase 4.16a ACTIVE
+- `progress.md`: this entry
+
+### Claim Boundary Summary
+
+**Safe**: 31B protocol, board-tested CNN1D_SMALL, CW-Gossip (N=3 synthetic), role auction simulation, AutoRoleMoE computed flash budget
+
+**Conditional**: CW-Gossip (+ N=3 synthetic qualifier), AutoRoleMoE +20.6% (+ one-fold pilot qualifier), role auction (+ simulation qualifier)
+
+**NEVER**: gossip novelty, role auction novelty, AutoRoleMoE optimality, energy saving proven, real-world swarm validated, CBBA compared, position-aware specialization proven
+
+### Evidence Priority (HIGH)
+1. CW-Gossip N=5/N=10 ablation (paper-strength N=3 insufficient)
+2. Real ESP-NOW 2-node test (validates simulation on real hardware)
+3. Role auction vs CBBA baseline (required before "auction is best" claim)
+4. Position-aware AutoRoleMoE training (unblocks role differentiation claim)
+5. CNN1D_SMALL .tflite board smoke (unblocks Phase 4.16 real-node test)
 
 ## Phase 4.15b: Layer 1 Integration Synthesis (COMPLETED — 2026-05-03)
 

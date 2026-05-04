@@ -2,6 +2,40 @@
 
 Last updated: 2026-05-03
 
+## Phase 4.16a: Claim Boundary (2026-05-03)
+
+### Claim-Boundary-Docs-Agent Deliverables
+
+Created `docs/planning/phase4_16a_workstreams/claim_boundary/`:
+- `phase4_16a_safe_claims.md` — safe/not-safe claims inventory
+- `phase4_16a_claim_boundary_summary.md` — 2-page summary for paper prep
+
+### Safe Claims Inventory
+
+**Safe NOW** (no qualification needed):
+1. 31B metadata fits ESP-NOW 250B budget (12.4% utilization) — structural fact
+2. CW-Gossip outperforms equal-weight gossip at 20% packet loss (N=3, synthetic) — Phase 4.15 result
+3. CNN1D_SMALL is board-tested production default (38.6ms, 64KB, Phase 4.14)
+4. Role auction mechanics implemented in simulation (6.0 rounds avg, 10 runs)
+5. AutoRoleMoE flash budget is promising (35.3KB computed)
+
+**NOT SAFE YET** (do not claim without qualification):
+- "gossip is novel" — 1987 (Demers), 2006 (Boyd)
+- "role auction is novel" — auction algorithms predate AutoRole
+- "AutoRoleMoE is optimal" — one architecture only
+- "energy saving proven" — no power meter data
+- "real-world swarm robustness proven" — synthetic simulation only
+- "CW-Gossip dominates all modern baselines" — only vs equal-gossip tested
+- "role differentiation is validated" — PAMAP2 concat bug (27 channels not position-separated)
+- "AutoRoleMoE +20.6% outperforms CNN1D" — backbone claim only, NOT role differentiation
+- "position-aware specialization proven" — pipeline doesn't support this
+- "CBBA compared" — not done
+
+### Evidence Priority
+
+HIGH: CW-Gossip N=5/N=10 ablation, real ESP-NOW 2-node test, role auction vs CBBA, position-aware AutoRoleMoE, CNN1D_SMALL .tflite smoke
+MEDIUM: >=10 seeds for statistical significance, MHEALTH cross-dataset, energy measurement
+
 ## Phase 4.15b Final Findings (2026-05-03)
 
 ### Layer 1 Integration Synthesis
