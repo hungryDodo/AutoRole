@@ -1,0 +1,4 @@
+evidence,status,notes
+real_uart_e2e,MISSING,requires UART_CRC_OK + UART_COPY_TO_TENSOR_OK + UART_INVOKE_DONE
+int8_synthetic,KNOWN_PASS,21.4ms previous board evidence
+uart_dryrun,EXPECTED_PASS,2712B dry-run validated

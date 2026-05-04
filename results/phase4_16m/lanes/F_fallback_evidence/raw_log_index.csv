@@ -1,0 +1,5 @@
+file,description
+evidence_candidates.csv,evidence level table
+missing_evidence.csv,missing evidence and next action
+paper_ready_candidates.csv,claim readiness table
+commands_run.txt,source docs listing

@@ -1,0 +1,2 @@
+BEGIN Mon May  4 21:44:18     2026
+Lane A adapter diagnose returned BLOCKED: no external USB-UART adapter found

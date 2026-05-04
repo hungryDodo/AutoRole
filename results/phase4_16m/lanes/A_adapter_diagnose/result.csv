@@ -1,0 +1,4 @@
+metric,value
+status,BLOCKED
+adapter_candidates,
+reason,no_external_usb_uart_adapter_found_only_esp32_jtag_ports

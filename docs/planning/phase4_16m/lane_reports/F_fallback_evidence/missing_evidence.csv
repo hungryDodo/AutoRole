@@ -1,0 +1,4 @@
+missing_item,blocker,smallest_next_action
+Real UART E2E,no external USB-UART adapter,connect 3.3V USB-UART adapter to GPIO18/17 and rerun
+Baud sweep,no real UART E2E,pass single 921600 smoke first
+Repeated profile,no real UART E2E,pass single 921600 smoke first
