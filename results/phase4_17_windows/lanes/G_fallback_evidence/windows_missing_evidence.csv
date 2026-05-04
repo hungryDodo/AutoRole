@@ -1,0 +1,5 @@
+missing,blocker,next_action
+two_board_espnow,no_automated_script,create flash+monitor script for COM8 sender + COM11 receiver
+cw_gossip_board,not firmware-integrated,implement CW-Gossip payload in ESP-NOW transport
+udp_backend,not implemented,implement UDP transport backend
+real_uart_e2e,wiring blocked,not P0 for this batch

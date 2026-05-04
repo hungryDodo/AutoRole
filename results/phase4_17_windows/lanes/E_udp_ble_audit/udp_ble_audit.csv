@@ -1,0 +1,4 @@
+backend,status,notes
+UDP,MISSING,no UDP transport backend found in firmware
+BLE,SOURCE_SEEN,NimBLE controller Kconfig present (CONFIG_ESP_NIMBLE_CONTROLLER_NOTIFY_QUEUE_SIZE)
+ESP-NOW,KNOWN_REAL_PREVIOUS,two-node metadata previously board-tested

@@ -1,0 +1,4 @@
+BEGIN Tue May  5 00:10:57     2026
+flash_node.ps1 found for Sender/Receiver flashing
+ESP-NOW transport source: swarmsense_transport_espnow.c exists
+app_main.c has sender_task and receiver_task with ESP-NOW broadcast

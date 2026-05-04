@@ -1,0 +1,10 @@
+lane,status,details
+A_port_env,PASS,{"status": "PASS"; "com8_present": "True"; "com11_present": "True"; "idf_seen": "False"; "note": "idf_py_needs_powershell_workaround"}
+B_espnow_smoke,BLOCKED,{"status": "BLOCKED"; "script_missing": "False"; "reason": "flash_script_exists_but_automated_two_board_smoke_not_run_no_monitor"; "note": "manual_two_board_test_possible_with_flash_node_ps1"}
+C_espnow_profile,BLOCKED,{"status": "BLOCKED"; "metrics_seen": "False"; "reason": "no_automated_profile_scripts_exist"; "note": "flash_node_ps1_exists_for_basic_two_board_setup"}
+D_payload_label_margin,PASS,{"status": "PASS"; "metadata_fields_seen": "True"; "note": "label_confidence_margin_fields_found_in_swarmsense_protocol_router_and_model"}
+E_udp_ble_audit,PASS,{"status": "PASS"; "udp_seen": "False"; "ble_seen": "True"; "note": "ble_nimble_kconfig_present_udp_not_implemented"}
+F_board_memory_metrics,PASS,{"status": "PASS"; "metrics_csv": "true"}
+G_fallback_evidence,PASS,{"status": "PASS"; "pushable_output": "true"}
+H_artifact_overclaim,PASS,{"status": "PASS"; "artifact_hygiene_ok": "True"; "overclaim_ok": "True"; "overclaim_false_positives": "all_in_Not_safe_context_or_meta_scan_files"}
+I_integration,MISSING,{}

@@ -1,0 +1,5 @@
+item,status,notes
+label,FOUND,predicted_label in protocol/model/router
+confidence,FOUND,confidence_q in protocol/model/router
+margin,FOUND,margin_q in protocol/model/router
+board_test,NOT_RUN,audit only
