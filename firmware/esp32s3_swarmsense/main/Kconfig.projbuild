@@ -40,6 +40,24 @@ menu "AutoRole Configuration"
         help
             Interval between sender broadcasts in milliseconds.
 
+    choice AUTOROE_INPUT_BACKEND
+        prompt "Sensor input backend"
+        default AUTOROE_INPUT_BACKEND_SYNTHETIC
+        help
+            Select sensor input backend. SYNTHETIC generates zero windows.
+            UART reads frames from UART1 at 921600 baud.
+
+        config AUTOROE_INPUT_BACKEND_SYNTHETIC
+            bool "Synthetic (zero windows)"
+            help
+                Use synthetic zero-filled windows for testing.
+
+        config AUTOROE_INPUT_BACKEND_UART
+            bool "UART (real sensor data)"
+            help
+                Read sensor frames from UART1 at 921600 baud.
+    endchoice
+
     choice AUTOROE_TRANSPORT
         prompt "Transport backend"
         default AUTOROE_TRANSPORT_ESPNOW
