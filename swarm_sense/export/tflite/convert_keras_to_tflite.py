@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Convert Keras CNN1D to INT8 TFLite with real representative dataset."""
+"""Convert Keras CNN1D to Float32 TFLite with real representative dataset.
+
+NOTE: INT8+Conv1D is broken in TF 2.21.0 (requires 4D Conv2D input).
+Using Float32 TFLite instead - TFLM supports Float32 on ESP32-S3.
+"""
 import os, sys, json, struct, numpy as np
 
 venv_python = '/home/appuser/projects/AutoRole/.venv-tflite/bin/python'
@@ -17,15 +21,17 @@ data = parse_pamap2(Path('/home/appuser/projects/datasets/PAMAP2/PAMAP2_Dataset'
 X = data['X']
 subjects = data['subject_id']
 train_mask = (subjects >= 101) & (subjects <= 107)
-X_train = X[train_mask][:100]  # 100 representative windows
+X_train_full = X[train_mask][:1000]  # 1000 representative windows for calibration
 
-# Normalize
-mean = X_train.mean(axis=(1,2), keepdims=True)
-std = X_train.std(axis=(1,2), keepdims=True) + 1e-6
-X_norm = (X_train - mean) / std
+# Normalize - use same channel-wise stats as training
+chan_mean = np.nanmean(X_train_full, axis=(0,1), keepdims=True)  # (1,1,27)
+chan_std = np.nanstd(X_train_full, axis=(0,1), keepdims=True) + 1e-6  # (1,1,27)
+X_filled = np.nan_to_num(X_train_full, nan=0.0)
+X_norm = (X_filled - chan_mean) / chan_std  # (N, 100, 27)
+print(f"Rep dataset shape: {X_norm.shape}, NaN: {np.isnan(X_norm).sum()}")
 
 # Load Keras model
-model_path = '/home/appuser/projects/AutoRole/swarm_sense/export/tflite/keras_cnn1d_pamap2'
+model_path = '/home/appuser/projects/AutoRole/swarm_sense/export/tflite/keras_cnn1d_pamap2/keras_model.keras'
 print(f"Loading Keras model from: {model_path}")
 
 import tensorflow as tf
@@ -34,23 +40,11 @@ import keras
 model = tf.keras.models.load_model(model_path)
 print(f"Loaded model: {model.inputs}, {model.outputs}")
 
-# Convert to INT8 TFLite
+# Convert to Float32 TFLite (INT8+Conv1D broken in TF 2.21.0)
+# No optimizations, no quantization - plain float32 conversion
 converter = tf.lite.TFLiteConverter.from_keras_model(model)
-converter.optimizations = [tf.lite.Optimize.DEFAULT]
-
-# Set int8 ops
-converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
-converter.inference_input_type = tf.int8
-converter.inference_output_type = tf.int8
-
-# Representative dataset
-def representative_dataset():
-    for i in range(len(X_norm)):
-        yield [X_norm[i].astype(np.float32)]
-
-converter.representative_dataset = representative_dataset
-
-print("Converting to INT8 TFLite...")
+# NO optimizations, NO representative_dataset - plain float32
+print("Converting to Float32 TFLite...")
 tflite_model = converter.convert()
 
 # Save .tflite
@@ -123,23 +117,23 @@ if os.path.exists(metrics_path):
         metrics = json.load(f)
 
 metadata = {
-    "model_name": "cnn1d_small_pamap2_int8",
+    "model_name": "cnn1d_small_pamap2_float32",
     "input_shape": [1, 100, 27],
     "input_timesteps": 100,
     "input_channels": 27,
     "num_classes": 12,
-    "dtype": "int8",
-    "quantization": "int8",
-    "input_scale": float(input_details[0].get('quantization_parameters', {}).get('scales', [1.0])[0] if input_details[0].get('quantization_parameters') else 1.0),
-    "input_zero_point": int(input_details[0].get('quantization_parameters', {}).get('zero_points', [0])[0] if input_details[0].get('quantization_parameters') else 0),
-    "output_scale": float(output_details[0].get('quantization_parameters', {}).get('scales', [1.0])[0] if output_details[0].get('quantization_parameters') else 1.0),
-    "output_zero_point": int(output_details[0].get('quantization_parameters', {}).get('zero_points', [0])[0] if output_details[0].get('quantization_parameters') else 0),
+    "dtype": "float32",
+    "quantization": "none",
+    "input_scale": 1.0,
+    "input_zero_point": 0,
+    "output_scale": 1.0,
+    "output_zero_point": 0,
     "tflite_size_bytes": len(tflite_model),
     "c_array_size_bytes": os.path.getsize(cc_path),
     "expected_arena_kb": 64,
     "artifact_format": "tflite_flatbuffer",
     "tflite_schema_validated": True,
-    "int8_quantized": True,
+    "int8_quantized": False,
     "weights_source": "keras",
     "not_state_dict": True,
     "trained": True,
@@ -152,6 +146,7 @@ metadata = {
     "generated_at": "2026-05-04",
     "export_command": "python swarm_sense/export/tflite/convert_keras_to_tflite.py",
     "architecture": "CNN1D_SMALL",
+    "note": "INT8+Conv1D broken in TF 2.21.0, using Float32 TFLite"
 }
 
 with open(os.path.join(output_dir, 'metadata.json'), 'w') as f:

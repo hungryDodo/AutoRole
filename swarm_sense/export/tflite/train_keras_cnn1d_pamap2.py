@@ -106,6 +106,7 @@ print(f"\nVal accuracy: {val_acc:.4f}, macro-F1: {val_f1:.4f}")
 print(f"Test accuracy: {test_acc:.4f}, macro-F1: {test_f1:.4f}")
 
 # Save model in .keras format
+os.makedirs('/home/appuser/projects/AutoRole/swarm_sense/export/tflite/keras_cnn1d_pamap2', exist_ok=True)
 save_path = '/home/appuser/projects/AutoRole/swarm_sense/export/tflite/keras_cnn1d_pamap2/keras_model.keras'
 model.save(save_path)
 print(f"Model saved to: {save_path}")
