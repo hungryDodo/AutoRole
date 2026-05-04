@@ -3,13 +3,14 @@
 #include <esp_log.h>
 #include <driver/uart.h>
 #include <esp_timer.h>
+#include <esp_rom_crc.h>
 
 static const char* TAG = "sensor_input";
 
 // UART configuration
-#define UART_TX_GPIO 43
-#define UART_RX_GPIO 44
-#define UART_NUM     UART_NUM_1
+#define UART_TX_GPIO 17
+#define UART_RX_GPIO 18
+#define UART_NUM     UART_NUM_1  // GPIO18(RX)/17(TX) — needs external USB-UART adapter
 #define UART_BAUD    921600
 
 // UART frame buffer
@@ -26,7 +27,7 @@ static bool s_uart_initialized = false;
 
 // CRC32 implementation (using ESP-IDF's zlib)
 static uint32_t compute_crc32(const uint8_t* data, size_t len) {
-    return esp_crc32_le(0, data, len);
+    return esp_rom_crc32_le(0, data, len);
 }
 
 static esp_err_t uart_init(void) {
