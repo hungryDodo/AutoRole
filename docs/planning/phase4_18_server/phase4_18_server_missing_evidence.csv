@@ -1,0 +1,6 @@
+missing,blocker,next_action
+full_LOSO,requires Lane A real PASS,implement/use train API and rerun
+real_NAS_winner,requires Lane C real PASS,train/eval candidate shortlist
+CW_Gossip_board,simulation only,implement ESP-NOW payload
+Role_switch_board,not board proven,minimal metadata role path first
+MHEALTH_full_eval,path BLOCKED,fix dataset path
