@@ -1,0 +1,7 @@
+missing,blocker,next_action
+full_LOSO_final,may be reduced/checkpoint if timebox hit,run longer multi-seed LOSO batch
+NAS_board_topN,requires selecting and exporting top candidates,run Phase 4.18 export+board test
+CW_gossip_board,simulation only,implement ESP-NOW CW-Gossip payload
+role_switch_board,not board-integrated,implement minimal role metadata first
+UDP_BLE_board,server readiness only,run Windows two-board comm tests
+UART_E2E,hardware wiring blocked,not P0 for current mainline

@@ -1,0 +1,6 @@
+component,status,evidence,next_action
+partitions_profiler_3mb,AVAILABLE,partition file inventory,use for larger builds
+C_array_model_embedding,PRODUCTION_BASELINE,current INT8 artifact works,keep default
+Flash_as_Model_Store,SKELETON_OR_MOCK,previous audit,needs real FATFS read test
+PSRAM_arena,NOT_BOARD_PROVEN,no PSRAM TFLM arena test,needs board experiment
+hot_cold_expert_offload,DESIGN_ONLY,no runtime evidence,keep as future extension

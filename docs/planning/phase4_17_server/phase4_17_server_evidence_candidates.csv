@@ -1,0 +1,9 @@
+evidence,status,notes
+A_dataset_loso,PASS,lane output exists
+B_nas_expanded,PASS,lane output exists
+D_int8_export_shortlist,PASS,lane output exists
+E_cw_gossip_baselines,PASS,lane output exists
+F_role_auction_autodiff,PASS,lane output exists
+G_partition_psram_store,PASS,lane output exists
+H_comm_backends_server,PASS,lane output exists
+I_claim_hygiene,PASS,lane output exists
