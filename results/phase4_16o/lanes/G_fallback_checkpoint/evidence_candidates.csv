@@ -1,0 +1,5 @@
+evidence,level,status,notes
+bridge_firmware,code_checkpoint,KNOWN_PASS,compiled in Phase 4.16n
+target_uart_firmware,board_preflight,KNOWN_BUILD,built in Phase 4.16n/4.16o
+uart_dryrun,host_protocol,KNOWN_PASS,2712B INT8
+real_uart_e2e,real_board_uart,MISSING,wiring not confirmed

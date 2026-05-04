@@ -1,0 +1,10 @@
+lane,status,details
+A_wiring_confirm,HARDWARE_WIRING_BLOCKED,{"status": "HARDWARE_WIRING_BLOCKED"; "com8_required": "true"; "com11_required": "true"; "wiring_confirmed": "false"}
+B_bridge_flash,DEPENDENCY_BLOCKED,{"status": "DEPENDENCY_BLOCKED"; "reason": "lane_a_hardware_wiring_blocked"}
+C_target_flash,DEPENDENCY_BLOCKED,{"status": "DEPENDENCY_BLOCKED"; "reason": "lane_a_hardware_wiring_blocked"}
+D_injector_smoke,PASS,{"status": "PASS"; "frame_ok": "True"; "dtype_ok": "True"}
+E_real_e2e,DEPENDENCY_BLOCKED,{"status": "DEPENDENCY_BLOCKED"; "reason": "lane_a_b_c_not_all_pass"}
+F_baud_repeat,DEPENDENCY_SKIPPED,{"status": "DEPENDENCY_SKIPPED"; "reason": "lane_e_not_pass"}
+G_fallback_checkpoint,PASS,{"status": "PASS"; "pushable_output": "true"}
+H_artifact_overclaim,PASS,{"status": "PASS"; "artifact_hygiene_ok": "True"; "overclaim_ok": "True"; "overclaim_note": "all_matches_are_in_Not_safe_context_or_meta_overclaim_scan_files"}
+I_integration,MISSING,{}
