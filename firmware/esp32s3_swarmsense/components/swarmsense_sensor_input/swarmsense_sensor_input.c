@@ -1,12 +1,16 @@
 #include "swarmsense_sensor_input.h"
 #include <string.h>
 #include <esp_log.h>
-#include <driver/uart.h>
 #include <esp_timer.h>
+
+#ifdef CONFIG_AUTOROE_INPUT_BACKEND_UART
+#include <driver/uart.h>
 #include <esp_rom_crc.h>
+#endif
 
 static const char* TAG = "sensor_input";
 
+#ifdef CONFIG_AUTOROE_INPUT_BACKEND_UART
 // UART configuration from Kconfig (defaults: UART1, RX=18, TX=17, 921600)
 #if CONFIG_AUTOROE_UART_PORT_NUM == 0
 #define UART_NUM UART_NUM_0
@@ -21,7 +25,9 @@ static const char* TAG = "sensor_input";
 #define UART_BAUD    CONFIG_AUTOROE_UART_BAUD
 
 // UART frame buffer
-static uint8_t s_uart_frame_buf[UART_FRAME_LEN_FLOAT32];  // max size
+static uint8_t s_uart_frame_buf[UART_FRAME_LEN_FLOAT32];
+#endif
+
 static uint16_t s_uart_timesteps = CNN1D_SMALL_TIMESTEPS;
 static uint16_t s_uart_channels = CNN1D_SMALL_CHANNELS;
 
@@ -32,7 +38,7 @@ static uint32_t s_frames_processed = 0;
 static uint32_t s_errors = 0;
 static bool s_uart_initialized = false;
 
-// CRC32 implementation (using ESP-IDF's zlib)
+#ifdef CONFIG_AUTOROE_INPUT_BACKEND_UART
 static uint32_t compute_crc32(const uint8_t* data, size_t len) {
     return esp_rom_crc32_le(0, data, len);
 }
@@ -59,6 +65,7 @@ static esp_err_t uart_init(void) {
     ESP_LOGI(TAG, "UART initialized: TX=%d RX=%d baud=%d", UART_TX_GPIO, UART_RX_GPIO, UART_BAUD);
     return ESP_OK;
 }
+#endif /* CONFIG_AUTOROE_INPUT_BACKEND_UART */
 
 int swarmsense_sensor_input_init(input_backend_t backend) {
     s_backend = backend;
@@ -67,12 +74,17 @@ int swarmsense_sensor_input_init(input_backend_t backend) {
     s_errors = 0;
 
     if (backend == INPUT_BACKEND_UART && !s_uart_initialized) {
+#ifdef CONFIG_AUTOROE_INPUT_BACKEND_UART
         esp_err_t err = uart_init();
         if (err != ESP_OK) {
             ESP_LOGE(TAG, "UART init failed: %s", esp_err_to_name(err));
             return SENSOR_INPUT_TIMEOUT;
         }
         s_uart_initialized = true;
+#else
+        ESP_LOGE(TAG, "UART backend not compiled in");
+        return SENSOR_INPUT_TIMEOUT;
+#endif
     }
 
     ESP_LOGI(TAG, "Sensor input initialized with backend=%d", backend);
@@ -90,6 +102,7 @@ int swarmsense_sensor_input_read_window(int8_t* window, uint16_t max_timesteps, 
     }
 
     // UART backend - read frame from UART
+#ifdef CONFIG_AUTOROE_INPUT_BACKEND_UART
     int64_t invoke_start_us = esp_timer_get_time();
 
     // Read header first (8 bytes: magic(2) + version(1) + dtype(1) + seq(2) + len(2))
@@ -187,6 +200,11 @@ int swarmsense_sensor_input_read_window(int8_t* window, uint16_t max_timesteps, 
     ESP_LOGI(TAG, "invoke_us=%lld", invoke_end_us - invoke_start_us);
 
     return SENSOR_INPUT_OK;
+#else
+    // UART not compiled in - fall through to error
+    s_errors++;
+    return SENSOR_INPUT_TIMEOUT;
+#endif /* CONFIG_AUTOROE_INPUT_BACKEND_UART */
 }
 
 int swarmsense_sensor_input_get_stats(uint32_t* frames_received, uint32_t* frames_processed, uint32_t* errors) {
@@ -203,9 +221,11 @@ void swarmsense_sensor_input_reset_stats(void) {
 }
 
 void swarmsense_sensor_input_deinit(void) {
+#ifdef CONFIG_AUTOROE_INPUT_BACKEND_UART
     if (s_uart_initialized) {
         uart_driver_delete(UART_NUM);
         s_uart_initialized = false;
     }
+#endif
     ESP_LOGI(TAG, "Sensor input deinitialized");
 }

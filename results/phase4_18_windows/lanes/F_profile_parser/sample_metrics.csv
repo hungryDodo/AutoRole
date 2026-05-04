@@ -1,0 +1,11 @@
+metric,value
+sender_log_exists,True
+receiver_log_exists,True
+sender_bytes,120
+receiver_bytes,303
+sender_send_events,2
+receiver_recv_events,2
+pass_seen,True
+receiver_router_events,3
+receiver_decode_ok,1
+total_errors,0
