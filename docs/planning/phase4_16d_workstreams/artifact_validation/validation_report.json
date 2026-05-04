@@ -1,0 +1,43 @@
+{
+  "valid": false,
+  "errors": [
+    "Interpreter error: No module named 'tensorflow'",
+    "trained=false - not acceptable for board test"
+  ],
+  "metadata": {
+    "model_name": "cnn1d_small_pamap2_int8",
+    "input_shape": [
+      1,
+      100,
+      27
+    ],
+    "input_timesteps": 100,
+    "input_channels": 27,
+    "num_classes": 12,
+    "dtype": "int8",
+    "quantization": "int8",
+    "input_scale": 0.02942264825105667,
+    "input_zero_point": -9,
+    "output_scale": 0.00390625,
+    "output_zero_point": -128,
+    "tflite_size_bytes": 16344,
+    "c_array_size_bytes": 87137,
+    "expected_arena_kb": 64,
+    "artifact_format": "tflite_flatbuffer",
+    "tflite_schema_validated": true,
+    "int8_quantized": true,
+    "weights_source": "keras",
+    "not_state_dict": true,
+    "trained": false,
+    "accuracy_not_claimed": true,
+    "val_accuracy": null,
+    "val_f1_macro": null,
+    "test_accuracy": null,
+    "test_f1_macro": null,
+    "train_samples": null,
+    "generated_at": "2026-05-04",
+    "export_command": "python swarm_sense/export/tflite/convert_keras_to_tflite.py",
+    "architecture": "CNN1D_SMALL",
+    "note": "Minimal test model - replace with trained Keras model weights"
+  }
+}

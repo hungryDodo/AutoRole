@@ -2,7 +2,7 @@
 
 **What this is**: Communication-budget-aware collective TinyML sensing on HAR/IMU time-series, using MCU swarms with ESP32-S3 nodes.
 
-**Current phase**: Phase 3.9b (Board-side profiling closure + LED semantics finalized; Phase 4.0 model profiling on server next).
+**Current phase**: Phase 4.16d (TFLite artifact validation — flatbuffer valid, trained=false, NO-GO for board until Keras training completes).
 
 For full repository structure, see **[docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)**.
 
