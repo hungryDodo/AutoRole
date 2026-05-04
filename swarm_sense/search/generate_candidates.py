@@ -17,24 +17,25 @@ from .search_space import (
 def generate_cnn1d_grid() -> List[CNN1DCandidate]:
     """Enumerate all CNN1D candidates from the search space."""
     candidates = []
-    for channels, kernel_size, blocks, stride, depthwise, pool_size, dtype in product(
-        CNN1D_SPACE["channels"],
+    for channels_block0, kernel_size, num_blocks, stride_block0, depthwise_separable, pool_after_block0, normalization in product(
+        CNN1D_SPACE["channels_block0"],
         CNN1D_SPACE["kernel_size"],
-        CNN1D_SPACE["blocks"],
-        CNN1D_SPACE["pooling_stride"],
-        CNN1D_SPACE["depthwise"],
-        CNN1D_SPACE["pool"],
-        CNN1D_SPACE["dtype"],
+        CNN1D_SPACE["num_blocks"],
+        CNN1D_SPACE["stride_block0"],
+        CNN1D_SPACE["depthwise_separable"],
+        CNN1D_SPACE["pool_after_block0"],
+        CNN1D_SPACE["normalization"],
     ):
         candidates.append(
             CNN1DCandidate(
-                channels=channels,
+                architecture_family="CNN1D",
+                channels_block0=channels_block0,
                 kernel_size=kernel_size,
-                blocks=blocks,
-                stride=stride,
-                depthwise=depthwise,
-                pool_size=pool_size,
-                dtype=dtype,
+                num_blocks=num_blocks,
+                stride_block0=stride_block0,
+                depthwise_separable=depthwise_separable,
+                pool_after_block0=pool_after_block0,
+                normalization=normalization,
             )
         )
     return candidates

@@ -2,6 +2,30 @@
 
 Last updated: 2026-05-03
 
+## Phase 4.15b Final Findings (2026-05-03)
+
+### Layer 1 Integration Synthesis
+
+1. **Gossip is NOT novel**: Gossip protocols established since Demers et al. 1987; weighted gossip (Boyd et al. 2006). Cannot claim gossip novelty.
+
+2. **CW-Gossip novelty = ESP-NOW packet loss robustness**: CW-Gossip maintains 66.7% F1 at 20% packet loss vs 0% for equal-weight gossip. N=3 confirmed. N=5/N=10 needed for paper-strength claim.
+
+3. **Role auction is PARTIALLY novel**: CBBA (2008+) and auction algorithms (2004+) not applicable. AutoRole's novel contribution: inference-head selection under flash/latency constraints for TinyML shared-backbone.
+
+4. **Role differentiation NOT verified**: AutoRoleMoE LOSO F1 0.5535 vs CNN1D_SMALL 0.4588 (+20.6%) is promising but PAMAP2 concatenates all positions into 27 channels — role heads may not actually specialize.
+
+5. **31B protocol confirmed**: gossip_message_t = 31 bytes = 12.4% of ESP-NOW 250B budget. Fits comfortably.
+
+6. **Flash budget verified**: SharedBackbone 8,640 params (33.75KB), RoleHead 396 params (1.55KB), AutoRoleMoE (1 head) 35.30KB.
+
+7. **19 regression tests fixed**: `generate_candidates.py` KeyError: 'channels' — `CNN1D_SPACE["channels"]` changed to `CNN1D_SPACE["channels_block0"]`. Fixed ArchitectureConfig field mappings.
+
+8. **Phase 4.16 GO CONDITIONAL**: Board smoke requires CNN1D_SMALL .tflite conversion first. Real ESP-NOW CW-Gossip test requires N=5/N=10 ablation to strengthen paper claim.
+
+9. **Safe claims for paper**: 31B protocol, 12.4% ESP-NOW budget, 5.5×/29× partition margins, CW-Gossip packet loss robustness (N=3).
+
+10. **Unsafe claims to avoid**: Gossip novelty, AutoRoleMoE optimality, energy saving proven, role auction novelty, distributed inference fusion new, TinyML swarm new.
+
 ## Phase 4.12 Final Findings (2026-05-03)
 
 ### LOSO Pilot Results (2 folds, subjects 107 and 109 as val, 108 as test)

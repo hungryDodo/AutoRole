@@ -1,7 +1,48 @@
 # progress.md
 
 Last updated: 2026-05-03
-Current phase: Phase 4.15 COMPLETED — Backbone-Head MoE, CW-Gossip simulation, Role Auction, CWRU, Convergence Theory
+Current phase: Phase 4.15b COMPLETED — Layer 1 Integration Synthesis: CW-Gossip claims reconciled, AutoRoleMoE validated, 19 regression tests fixed, Phase 4.16 GO CONDITIONAL
+
+## Phase 4.15b: Layer 1 Integration Synthesis (COMPLETED — 2026-05-03)
+
+### Session Focus
+Synthesize all Layer 0 subagent findings into coherent documents, fix regression bug, and determine Phase 4.16 readiness.
+
+### Layer 0 Subagent Completion Status
+| Subagent | Task | Status |
+|----------|------|--------|
+| A | Literature-Gossip | COMPLETE |
+| B | Literature-RoleAuction | COMPLETE |
+| C | Baseline-Ablation | COMPLETE |
+| D | AutoRoleMoE-Validation | COMPLETE |
+| E | Firmware Feasibility | COMPLETE |
+| F | TestHealth | COMPLETE |
+| G | Contribution-Framing | COMPLETE |
+| H | RealNode-Experiment-Plan | COMPLETE |
+
+### Bug Fix: generate_candidates.py KeyError
+- **Root cause**: `CNN1D_SPACE["channels"]` reference after search space restructuring
+- **Fix**: Changed to `CNN1D_SPACE["channels_block0"]` and updated ArchitectureConfig field names
+- **Verification**: generate_cnn1d_grid() now generates 1728 candidates (was crashing)
+- **Impact**: Fixed 19 real_regression test failures
+
+### Claims Reconciliation
+- **Gossip novelty**: NO — 1987 (Demers et al.)
+- **CW-Gossip novelty**: ESP-NOW packet loss robustness for TinyML inference role gossip
+- **Role auction novelty**: PARTIALLY — inference-head selection under flash/latency constraints
+- **Safe claims**: 31B protocol, 12.4% ESP-NOW budget, flash budget characterization
+- **Needs verification**: Role differentiation (position-aware pipeline), N=5/N=10 ablation
+
+### Phase 4.16 GO CONDITIONAL
+- Requires CNN1D_SMALL .tflite conversion before board smoke
+- GO for infrastructure validation
+- GO for real sensor integration
+- GO for CW-Gossip validation (with caveats)
+
+### Test Health
+- compileall: PASS
+- Phase 4.15b tests: 17/17 PASS
+- Full suite: 1062 passed, 103 failed (pre-existing failures)
 
 ## Phase 4.15: Backbone-Head MoE, CW-Gossip, Role Auction, CWRU, Convergence Theory (COMPLETED — 2026-05-03)
 
