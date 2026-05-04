@@ -7,6 +7,7 @@ import argparse
 import struct
 import sys
 import os
+import time
 
 # UART frame constants (must match firmware)
 UART_MAGIC = 0x5345  # 'SE'
@@ -111,13 +112,20 @@ def main():
     parser = argparse.ArgumentParser(description='Send PAMAP2 windows to ESP32 via UART')
     parser.add_argument('--subject', type=int, required=True, help='Subject ID (101-108)')
     parser.add_argument('--window-index', type=int, default=0, help='Window index to send')
-    parser.add_argument('--port', default=None, help='Serial port (e.g., COM8 or /dev/ttyUSB0)')
+    parser.add_argument('--port', '--serial-port', dest='port', default=None,
+                        help='Serial port (e.g., COM8 or /dev/ttyUSB0)')
     parser.add_argument('--baud', type=int, default=921600, help='Baud rate')
     parser.add_argument('--model', default='CNN1D_SMALL_PAMAP2', help='Model name')
     parser.add_argument('--payload-dtype', default='float32', choices=['float32', 'int8'],
                         help='Payload data type (float32=10800 bytes, int8=2700 bytes)')
     parser.add_argument('--dry-run', action='store_true', help='Show frame without sending')
     parser.add_argument('--out-file', default=None, help='Write frame to file')
+    parser.add_argument('--readback/--no-readback', default=True,
+                        help='Read ESP32 response after sending (default: on)')
+    parser.add_argument('--timeout-ms', type=int, default=5000,
+                        help='Readback timeout in ms (default: 5000)')
+    parser.add_argument('--repeat', type=int, default=1,
+                        help='Number of times to repeat send (default: 1)')
 
     args = parser.parse_args()
 
@@ -171,18 +179,43 @@ def main():
 
     frame = pack_uart_frame(args.window_index, timesteps, channels, payload, dtype_flag)
 
-    with serial.Serial(args.port, args.baud, timeout=5.0) as ser:
-        ser.write(frame)
-        print(f"Sent {len(frame)} bytes on {args.port} at {args.baud} baud")
-        print(f"  model={args.model}, dtype={dtype_name}")
-        response = ser.readline()
-        if response:
-            print(f"ESP32 response: {response}")
-            parsed = parse_esp32_response(response)
-            if parsed:
-                print(f"  parsed: {parsed}")
-        else:
-            print("WARNING: no response from ESP32 (timeout)")
+    timeout_s = args.timeout_ms / 1000.0
+
+    for rep in range(args.repeat):
+        if args.repeat > 1:
+            print(f"[{rep+1}/{args.repeat}] ", end="")
+
+        with serial.Serial(args.port, args.baud, timeout=timeout_s) as ser:
+            ser.write(frame)
+            print(f"Sent {len(frame)} bytes on {args.port} at {args.baud} baud")
+            print(f"  model={args.model}, dtype={dtype_name}")
+
+            if args.readback:
+                deadline = time.time() + timeout_s
+                lines = []
+                while time.time() < deadline:
+                    line = ser.readline()
+                    if line:
+                        decoded = line.decode('utf-8', errors='replace').strip()
+                        if decoded:
+                            lines.append(decoded)
+                            if any(kw in decoded for kw in ['UART_CRC_OK', 'UART_INVOKE_DONE',
+                                    'UART_INVOKE_FAILED', 'invoke_us', 'UART_FRAME_RX']):
+                                print(f"  ESP: {decoded[:120]}")
+                    else:
+                        break
+
+                if not lines:
+                    print("  WARNING: no response from ESP32 (timeout)")
+                else:
+                    # Try to parse invoke_us from all lines
+                    for line in lines:
+                        if 'invoke_us=' in line:
+                            parsed = parse_esp32_response(line.encode())
+                            if parsed:
+                                print(f"  parsed: {parsed}")
+                                break
+            print()
 
 
 if __name__ == '__main__':

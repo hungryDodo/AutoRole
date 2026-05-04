@@ -7,11 +7,18 @@
 
 static const char* TAG = "sensor_input";
 
-// UART configuration
-#define UART_TX_GPIO 17
-#define UART_RX_GPIO 18
-#define UART_NUM     UART_NUM_1  // GPIO18(RX)/17(TX) — needs external USB-UART adapter
-#define UART_BAUD    921600
+// UART configuration from Kconfig (defaults: UART1, RX=18, TX=17, 921600)
+#if CONFIG_AUTOROE_UART_PORT_NUM == 0
+#define UART_NUM UART_NUM_0
+#elif CONFIG_AUTOROE_UART_PORT_NUM == 2
+#define UART_NUM UART_NUM_2
+#else
+#define UART_NUM UART_NUM_1
+#endif
+
+#define UART_RX_GPIO CONFIG_AUTOROE_UART_RX_GPIO
+#define UART_TX_GPIO CONFIG_AUTOROE_UART_TX_GPIO
+#define UART_BAUD    CONFIG_AUTOROE_UART_BAUD
 
 // UART frame buffer
 static uint8_t s_uart_frame_buf[UART_FRAME_LEN_FLOAT32];  // max size
