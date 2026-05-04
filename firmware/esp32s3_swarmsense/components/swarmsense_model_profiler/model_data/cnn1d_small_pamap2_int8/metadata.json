@@ -1,0 +1,22 @@
+{
+  "model_name": "cnn1d_small_pamap2",
+  "array_symbol": "g_model_data",
+  "size_bytes": 9024,
+  "sha256": "placeholder-sha256-pending-generation",
+  "status": "untrained",
+  "params": 3880,
+  "tflite_size_bytes": 9024,
+  "architecture": "cnn1d",
+  "dtype": "int8",
+  "quantization": "int8",
+  "input_timesteps": 100,
+  "input_channels": 27,
+  "input_scale": 0.003921544179320335,
+  "input_zero_point": -128,
+  "output_scale": 0.0007152163307182491,
+  "output_zero_point": 39,
+  "generated_by": "phase4_16b_placeholder",
+  "timestamp": "2026-05-03T00:00:00.000000",
+  "trained": false,
+  "note": "PAMAP2 [100,27] artifact - replace with trained weights"
+}
