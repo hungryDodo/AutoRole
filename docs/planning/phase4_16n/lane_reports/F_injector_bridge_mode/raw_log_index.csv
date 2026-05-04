@@ -1,0 +1,4 @@
+file,description
+dryrun_com11_int8.log,dry-run with --serial-port COM11
+dryrun_com11_port_alias.log,dry-run with --port COM11
+commands_run.txt,help and commands

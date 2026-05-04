@@ -1,0 +1,10 @@
+lane,status,details
+A_port_diagnose,PASS,{"status": "PASS"; "com8_present": "True"; "com11_present": "True"; "com11_bridge_candidate": "true"; "com11_esp_like": "True"}
+B_bridge_firmware,PASS,{"status": "PASS"; "build_ok": "True"; "flash_attempted": "False"; "flash_ok": "False"; "bridge_binary": "esp32s3_uart_bridge.bin"}
+C_target_preflight,PASS,{"status": "PASS"; "build_ok": "True"; "flash_ok": "False"; "uart_task_start": "False"; "autorole_backend_uart": "False"; "note": "build_with_uart_backend_succeeded_flash_not_attempted"}
+D_wiring_contract,PASS,{"status": "PASS"; "wiring_contract_ready": "true"}
+E_real_e2e_attempt,HARDWARE_WIRING_BLOCKED,{"status": "HARDWARE_WIRING_BLOCKED"; "reason": "bridge_target_wiring_not_confirmed_or_not_connected"}
+F_injector_bridge_mode,PASS,{"status": "PASS"; "serial_port_alias_ok": "True"; "port_alias_ok": "True"}
+G_fallback_evidence,PASS,{"status": "PASS"; "pushable_output": "true"}
+H_artifact_hygiene,PASS,{"status": "PASS"; "artifact_hygiene_ok": "True"; "overclaim_ok": "True"}
+I_integration,MISSING,{}

@@ -1,0 +1,31 @@
+BEGIN Mon May  4 22:00:49     2026
+?? results/phase4_16n/
+usage: autorole_uart_injector.py [-h] --subject SUBJECT
+                                 [--window-index WINDOW_INDEX] [--port PORT]
+                                 [--baud BAUD] [--model MODEL]
+                                 [--payload-dtype {float32,int8}] [--dry-run]
+                                 [--out-file OUT_FILE]
+                                 [--readback/--no-readback READBACK/__NO_READBACK]
+                                 [--timeout-ms TIMEOUT_MS] [--repeat REPEAT]
+
+Send PAMAP2 windows to ESP32 via UART
+
+options:
+  -h, --help            show this help message and exit
+  --subject SUBJECT     Subject ID (101-108)
+  --window-index WINDOW_INDEX
+                        Window index to send
+  --port PORT, --serial-port PORT
+                        Serial port (e.g., COM8 or /dev/ttyUSB0)
+  --baud BAUD           Baud rate
+  --model MODEL         Model name
+  --payload-dtype {float32,int8}
+                        Payload data type (float32=10800 bytes, int8=2700
+                        bytes)
+  --dry-run             Show frame without sending
+  --out-file OUT_FILE   Write frame to file
+  --readback/--no-readback READBACK/__NO_READBACK
+                        Read ESP32 response after sending (default: on)
+  --timeout-ms TIMEOUT_MS
+                        Readback timeout in ms (default: 5000)
+  --repeat REPEAT       Number of times to repeat send (default: 1)

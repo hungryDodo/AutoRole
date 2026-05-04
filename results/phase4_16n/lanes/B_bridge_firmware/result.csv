@@ -1,0 +1,6 @@
+metric,value
+status,PASS
+build_ok,True
+flash_attempted,False
+flash_ok,False
+bridge_binary,esp32s3_uart_bridge.bin

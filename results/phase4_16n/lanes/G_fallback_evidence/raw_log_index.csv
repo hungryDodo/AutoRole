@@ -1,0 +1,5 @@
+file,description
+evidence_candidates.csv,evidence table
+missing_evidence.csv,missing evidence
+paper_ready_candidates.csv,paper readiness
+commands_run.txt,commands

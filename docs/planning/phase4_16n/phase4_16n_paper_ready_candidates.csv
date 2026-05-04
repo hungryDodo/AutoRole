@@ -1,0 +1,4 @@
+claim,status,caveat
+INT8 synthetic invoke on ESP32-S3,PAPER_READY_CANDIDATE,not UART E2E
+ESP32-S3 UART bridge firmware,CODE_CHECKPOINT,bridge code ready for wiring and e2e when hardware connected
+Real UART E2E,NOT_READY,requires real UART evidence
