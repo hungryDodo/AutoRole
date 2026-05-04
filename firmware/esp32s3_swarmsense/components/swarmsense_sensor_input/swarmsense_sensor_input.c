@@ -84,40 +84,46 @@ int swarmsense_sensor_input_read_window(int8_t* window, uint16_t max_timesteps, 
     // UART backend - read frame from UART
     int64_t invoke_start_us = esp_timer_get_time();
 
-    // Read header first (8 bytes: magic(4) + version(1) + dtype(1) + seq(2))
+    // Read header first (8 bytes: magic(2) + version(1) + dtype(1) + seq(2) + len(2))
     int header_len = uart_read_bytes(UART_NUM, s_uart_frame_buf, UART_HEADER_BYTES, 100 / portTICK_PERIOD_MS);
     if (header_len < UART_HEADER_BYTES) {
         s_errors++;
         return SENSOR_INPUT_TIMEOUT;
     }
 
-    // Validate magic (0x5354454C "STEL")
-    uint32_t magic = (s_uart_frame_buf[0] << 24) | (s_uart_frame_buf[1] << 16) |
-                     (s_uart_frame_buf[2] << 8)  | s_uart_frame_buf[3];
-    ESP_LOGD(TAG, "UART_FRAME_RX magic=0x%08X", magic);
+    // Validate magic (0x5345 "SE")
+    uint16_t magic = (s_uart_frame_buf[0] << 8) | s_uart_frame_buf[1];
+    ESP_LOGD(TAG, "UART_FRAME_RX magic=0x%04X", magic);
     if (magic != UART_FRAME_MAGIC) {
-        ESP_LOGE(TAG, "UART magic mismatch: expected=0x%08X got=0x%08X", UART_FRAME_MAGIC, magic);
+        ESP_LOGE(TAG, "UART magic mismatch: expected=0x%04X got=0x%04X", UART_FRAME_MAGIC, magic);
         s_errors++;
         return SENSOR_INPUT_INVALID_FRAME;
     }
 
     // Parse header
-    uint8_t  version   = s_uart_frame_buf[4];
-    uint8_t  dtype     = s_uart_frame_buf[5];
-    uint16_t seq       = (s_uart_frame_buf[6] << 8) | s_uart_frame_buf[7];
+    uint8_t  version     = s_uart_frame_buf[2];
+    uint8_t  dtype      = s_uart_frame_buf[3];
+    uint16_t seq        = (s_uart_frame_buf[4] << 8) | s_uart_frame_buf[5];
+    uint16_t payload_len = (s_uart_frame_buf[6] << 8) | s_uart_frame_buf[7];
 
-    ESP_LOGD(TAG, "UART dtype=%d seq=%d", dtype, seq);
+    ESP_LOGD(TAG, "UART dtype=%d seq=%d payload_len=%d", dtype, seq, payload_len);
 
-    // Determine expected payload length based on dtype
-    uint16_t payload_len;
+    // Validate payload_len matches expected for dtype
+    uint16_t expected_len;
     if (dtype == UART_DTYPE_FLOAT32) {
-        payload_len = UART_PAYLOAD_LEN_FLOAT32;
+        expected_len = UART_PAYLOAD_LEN_FLOAT32;
         ESP_LOGD(TAG, "UART_DTYPE=float32");
     } else if (dtype == UART_DTYPE_INT8) {
-        payload_len = UART_PAYLOAD_LEN_INT8;
+        expected_len = UART_PAYLOAD_LEN_INT8;
         ESP_LOGD(TAG, "UART_DTYPE=int8");
     } else {
         ESP_LOGE(TAG, "UART invalid dtype=%d", dtype);
+        s_errors++;
+        return SENSOR_INPUT_INVALID_FRAME;
+    }
+
+    if (payload_len != expected_len) {
+        ESP_LOGE(TAG, "UART payload_len mismatch: expected=%d got=%d", expected_len, payload_len);
         s_errors++;
         return SENSOR_INPUT_INVALID_FRAME;
     }
@@ -148,17 +154,13 @@ int swarmsense_sensor_input_read_window(int8_t* window, uint16_t max_timesteps, 
     ESP_LOGD(TAG, "UART_CRC_OK");
 
     // Copy payload into TFLM input tensor
-    // dtype 0 = float32, dtype 1 = int8
+    // dtype 0 = float32 (direct copy), dtype 1 = int8 (direct copy)
     // window is always int8_t* but we interpret it as float32 or int8 based on dtype
     if (dtype == UART_DTYPE_FLOAT32) {
-        // Convert float32 payload to int8 for TFLM
+        // Direct copy float32 payload to float32 tensor (window is int8_t* but we cast)
         float* payload_float = (float*)(s_uart_frame_buf + UART_HEADER_BYTES);
-        int8_t* window_int8 = window;
-        for (size_t i = 0; i < payload_len / 4; i++) {
-            float fval = payload_float[i];
-            fval = fval > 1.0f ? 1.0f : (fval < -1.0f ? -1.0f : fval);
-            window_int8[i] = (int8_t)(fval * 127.0f);
-        }
+        float* window_float = (float*)window;
+        memcpy(window_float, payload_float, payload_len);
     } else {
         // Direct copy int8 payload
         memcpy(window, s_uart_frame_buf + UART_HEADER_BYTES, payload_len);

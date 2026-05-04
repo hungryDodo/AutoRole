@@ -12,11 +12,12 @@ typedef enum {
 } input_backend_t;
 
 // UART wire format constants (from tools/autorole_uart_injector.py)
-#define UART_FRAME_MAGIC   0x5354454C  // 'STEL' - 4-byte magic
+// Frame format: magic(2) + version(1) + dtype(1) + seq(2) + len(2) + payload(N) + crc(4)
+#define UART_FRAME_MAGIC   0x5345  // 'SE' — 2-byte magic
 #define UART_FRAME_VERSION 0x01        // version byte
 #define UART_DTYPE_FLOAT32 0          // payload is float32
 #define UART_DTYPE_INT8    1          // payload is int8
-#define UART_HEADER_BYTES  8          // magic(4) + version(1) + dtype(1) + seq(2)
+#define UART_HEADER_BYTES  8          // magic(2) + version(1) + dtype(1) + seq(2) + len(2)
 #define UART_CRC_BYTES     4          // CRC32 at end of frame
 #define UART_PAYLOAD_LEN_FLOAT32 10800 // 100 * 27 * 4
 #define UART_PAYLOAD_LEN_INT8    2700  // 100 * 27 * 1
