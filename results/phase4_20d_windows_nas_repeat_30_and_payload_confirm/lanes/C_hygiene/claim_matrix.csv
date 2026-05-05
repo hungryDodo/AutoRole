@@ -1,0 +1,3 @@
+claim,status,caveat
+nas_cnn1d_32_2_5_latency_distribution,PAPER_READY,44 samples std=1.3us
+espnow_payload_12_64_128,PAPER_READY,Phase 4.20C evidence
