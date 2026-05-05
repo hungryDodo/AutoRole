@@ -1,0 +1,6 @@
+
+experiment,required_for_claim,status,blocker,next_step
+nas_cnn1d_32_2_5_board_latency,new production default,PENDING,needs Windows board profile,flash exported artifact and measure invoke_us
+full_LOSO_baseline,accuracy claim,PENDING,requires all folds/seeds Lanes B/C,complete missing folds/seeds
+MHEALTH_full_eval,cross-dataset claim,PENDING,eval entrypoint,fix eval entrypoint
+CW_Gossip_board,gossip contribution,PENDING,simulation only,implement ESP-NOW gossip payload
