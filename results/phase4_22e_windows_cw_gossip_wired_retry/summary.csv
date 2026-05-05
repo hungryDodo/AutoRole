@@ -1,0 +1,4 @@
+lane,verdict,blocker
+A_build_flash,PASS,
+B_two_board_smoke,PASS,CW_Gossip_4_markers_proven
+C_repeat,PARTIAL,UART_Kconfig_issue_lingers
