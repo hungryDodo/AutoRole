@@ -1,0 +1,6 @@
+experiment,required_for_claim,status,blocker,next_step
+interval_sweep,rate sensitivity,pending,current lane C,run interval sweep
+payload_sweep,payload scaling,pending,current lane D,run payload sweep
+CW_Gossip_board,gossip contribution,missing,not implemented on ESP-NOW payload,implement board gossip payload
+UDP_board,protocol comparison,missing,UDP backend not implemented,lower priority
+BLE_board,protocol comparison,missing,not board-profiled,lower priority
