@@ -1,0 +1,2 @@
+command,commit,config,verdict,log_path,blocker
+EXPANDED_NAS,$(git rev-parse HEAD),30_candidates,PASS,results/phase4_19a_server_full_loso_nas_export/lanes/D_expanded_nas_train/nas_run.log,
