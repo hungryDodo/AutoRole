@@ -16,4 +16,8 @@ if(NOT SEND_INTERVAL_MS)
     set(SEND_INTERVAL_MS "1000" CACHE STRING "Send interval in milliseconds")
 endif()
 
+if(NOT DEFINED PAYLOAD_PAD_BYTES)
+    set(PAYLOAD_PAD_BYTES "0" CACHE STRING "Payload padding bytes (total = 12 + PAD)")
+endif()
+
 project(swarmsense)

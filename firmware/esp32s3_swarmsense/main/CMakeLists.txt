@@ -7,4 +7,5 @@ idf_component_register(
 target_compile_options(${COMPONENT_LIB} PRIVATE
     -DAUTOROE_ROLE_${AUTOROE_NODE_ROLE}
     -DSEND_INTERVAL_MS=${SEND_INTERVAL_MS}
+    -DPAYLOAD_PAD_BYTES=${PAYLOAD_PAD_BYTES}
 )
