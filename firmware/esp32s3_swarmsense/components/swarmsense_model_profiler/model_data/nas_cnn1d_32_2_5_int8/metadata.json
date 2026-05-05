@@ -10,10 +10,10 @@
     27
   ],
   "classes": 12,
-  "source_phase": "phase4.19a",
-  "val_f1_phase4_18": 0.6016,
-  "trained": true,
-  "int8_quantized": true,
+  "source_phase": "phase4_19a2",
+  "source_loso_mean_f1": 0.6336,
+  "phase4_18_val_f1": 0.6016,
   "board_tested": false,
-  "note": "Trained on PAMAP2 subjects 101-107. Export requires TF 2.15.1 INT8 conversion."
+  "trained": true,
+  "int8_quantized": true
 }
