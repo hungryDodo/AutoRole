@@ -1,0 +1,3 @@
+model,server_f1,invoke_us,latency_ratio_vs_baseline,arena_kb,board_tested,decision
+CNN1D_SMALL_PAMAP2_INT8_TF215,0.5145,21382,1.000,64,true,previous_default
+nas_cnn1d_32_2_5_int8,0.6336,23800,1.113,64,true,recommended_default_candidate
