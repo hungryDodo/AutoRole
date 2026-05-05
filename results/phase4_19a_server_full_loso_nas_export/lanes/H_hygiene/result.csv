@@ -1,0 +1,2 @@
+command,commit,config,verdict,log_path,blocker
+HYGIENE,e61ceddb6e726e30a4cc2362d0be58bdad26950d,claim_artifact,BLOCKED_WITH_LOGS,/home/appuser/projects/autorole_worktrees/phase4_19a_server_full_loso_nas_export/h_hygiene/results/phase4_19a_server_full_loso_nas_export/lanes/H_hygiene/commands_run.txt,NAS complete; UART E2E works

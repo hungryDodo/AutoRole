@@ -1,0 +1,10 @@
+claim,status,caveat
+INT8 CNN1D board latency,PAPER_READY,synthetic invoke 21.4ms
+INT8 faster than Float32,PAPER_READY,2.3x for current model/shape
+64KB arena sufficient,PAPER_READY,current INT8 model
+nas_cnn1d_32_2_5 better accuracy than baseline,EVIDENCE_CANDIDATE,server val F1=0.6016 vs 0.5145 but board latency missing
+full LOSO,PENDING_LANE_B_C,requires all folds/seeds complete
+CW-Gossip board,NOT_READY,simulation only
+ESP-NOW metadata transport,PAPER_READY_CANDIDATE,Windows two-node evidence
+UART real E2E,NOT_REQUIRED_CURRENTLY,not mainline P0
+energy saving,NOT_READY,no power meter
