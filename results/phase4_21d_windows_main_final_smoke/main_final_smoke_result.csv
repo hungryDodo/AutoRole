@@ -1,0 +1,6 @@
+item,value
+expected_model,nas_cnn1d_32_2_5_int8
+invoke_us,23797
+arena,65536
+heap,234752
+init_ok,True
