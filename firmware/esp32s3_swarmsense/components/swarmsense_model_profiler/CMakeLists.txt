@@ -92,6 +92,11 @@ elseif(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "CNN1D_SMALL_PAMAP2_INT8_TF215")
     set(MODEL_NAME "cnn1d_small_pamap2_int8_tf215")
     set(QUANTIZATION "int8")
 
+elseif(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "NAS_CNN1D_32_2_5_INT8")
+    set(MODEL_DATA_DIR "model_data/nas_cnn1d_32_2_5_int8")
+    set(MODEL_NAME "nas_cnn1d_32_2_5")
+    set(QUANTIZATION "int8")
+
 elseif(AUTOROE_MODEL_PROFILER_MODEL STREQUAL "CNN1D_SMALL_PAMAP2_INT8")
     set(MODEL_DATA_DIR "model_data/cnn1d_small_pamap2_int8")
     set(MODEL_NAME "cnn1d_small_pamap2")
