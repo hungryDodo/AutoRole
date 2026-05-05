@@ -1,0 +1,13 @@
+ M results/phase4_19a2_server_reintegrate_hygiene_export/lanes/H_integration/commands_run.txt
+ M results/phase4_20e_server_reconcile_production_default/commands_run.txt
+?? .venv-tf215/
+?? results/phase4_17_server/lanes/C_cost_pareto/
+?? results/phase4_17_server/lanes/I_claim_hygiene/commands_run.txt
+?? results/phase4_18_server/ANTI_ESCAPE_RULES.txt
+?? results/phase4_18_server/diagnose/
+?? results/phase4_18_server/lanes/D_cost_pareto_real/
+?? results/phase4_19a2_server_reintegrate_hygiene_export/lanes/H_integration/pushed.txt
+?? results/phase4_19a2_server_reintegrate_hygiene_export/lanes/H_integration/staged_diff.txt
+?? results/phase4_19a_server_full_loso_nas_export/phase0/
+?? results/phase4_20e_server_reconcile_production_default/pushed_head.txt
+?? results/phase4_21a_mainline_production_default_candidate/
