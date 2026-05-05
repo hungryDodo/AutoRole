@@ -1,0 +1,2 @@
+command,commit,config,verdict,log_path,blocker
+WINDOWS_RUNBOOK,2c1245b2b496016610b98a3bc55d179ea278277c,nas_cnn1d_32_2_5,BLOCKED_WITH_LOGS,results/phase4_19a2_server_reintegrate_hygiene_export/lanes/F_windows_runbook/commands_run.txt,artifact_export_pending
