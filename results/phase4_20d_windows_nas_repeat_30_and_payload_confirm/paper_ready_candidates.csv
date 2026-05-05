@@ -1,0 +1,3 @@
+candidate_id,config,evidence_level,metric
+nas_cnn1d_32_2_5_int8,repeat_latency,PaperReady,44_samples_mean_23797.7_us_std_1.3_us
+espnow_payload_scaling,12_64_128,PaperReady,64B_and_128B_proven
