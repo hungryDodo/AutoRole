@@ -1,0 +1,4 @@
+model,source,known_f1,invoke_us,arena_kb,board_tested,decision,next_action
+CNN1D_SMALL_PAMAP2_INT8_TF215,board_proven_baseline,0.5145,21382,64,true,current_board_default,keep production baseline
+nas_cnn1d_32_2_5,phase4.18_real_nas,0.6016,,,false,export_and_board_test_next,export artifact then Windows board profile
+dscnn_memsafe_tiny_stride4_int8,prior,,85904,64,true,not_priority,only if accuracy advantage appears

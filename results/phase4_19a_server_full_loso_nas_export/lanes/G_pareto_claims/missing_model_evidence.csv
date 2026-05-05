@@ -1,0 +1,3 @@
+model,missing,next_step
+nas_cnn1d_32_2_5,board latency/arena/model size,export artifact then Windows board profile
+CNN1D_SMALL_PAMAP2_INT8_TF215,"full LOSO 101-109 seeds 0,1,2",server LOSO lane B
