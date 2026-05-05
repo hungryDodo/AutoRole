@@ -1,0 +1,150 @@
+/**
+ * @file app_main.c
+ * @brief ESP-NOW two-node metadata smoke test
+ *
+ * Sender: generates synthetic metadata, encodes, broadcasts via ESPNOW.
+ * Receiver: receives ESPNOW packets, decodes, runs router, prints results.
+ *
+ * Role selection: #define AUTOROE_ROLE_SENDER or AUTOROE_ROLE_RECEIVER
+ * Default: SENDER. Change via CMakeLists.txt CFLAGS.
+ */
+
+#include <stdio.h>
+#include <string.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "esp_log.h"
+#include "esp_system.h"
+#include "esp_mac.h"
+#include "esp_timer.h"
+#include "esp_heap_caps.h"
+
+#include "swarmsense_router.h"
+#include "swarmsense_protocol.h"
+#include "swarmsense_model.h"
+#include "swarmsense_transport.h"
+#include "swarmsense_status_led.h"
+#include "swarmsense_model_profiler.h"
+
+#if CONFIG_AUTOROE_INPUT_BACKEND_UART
+#include "swarmsense_sensor_input.h"
+
+#define UART_TASK_STACK_WORDS 4096
+#define UART_TASK_PRIORITY     5
+
+static void uart_rx_task(void* arg) {
+    ESP_LOGI("uart_task", "UART_TASK_START port=%d rx=%d tx=%d baud=%d",
+             CONFIG_AUTOROE_UART_PORT_NUM,
+             CONFIG_AUTOROE_UART_RX_GPIO,
+             CONFIG_AUTOROE_UART_TX_GPIO,
+             CONFIG_AUTOROE_UART_BAUD);
+
+    printf("AUTOROE_BACKEND=UART\n");
+
+    swarmsense_sensor_input_init(INPUT_BACKEND_UART);
+
+    int8_t window_buf[CNN1D_SMALL_TIMESTEPS * CNN1D_SMALL_CHANNELS];
+    int window_count = 0;
+
+    while (1) {
+        uint16_t out_timesteps = 0, out_channels = 0;
+        int ret = swarmsense_sensor_input_read_window(
+            window_buf, CNN1D_SMALL_TIMESTEPS, CNN1D_SMALL_CHANNELS,
+            &out_timesteps, &out_channels);
+
+        if (ret == 0) {
+            window_count++;
+            printf("UART_INVOKE_START window=%d\n", window_count);
+
+            profiler_result_t prof_result;
+            int infer_ret = swarmsense_model_profiler_infer(&prof_result);
+
+            if (infer_ret == 0) {
+                printf("UART_INVOKE_DONE invoke_us=%lld window=%d\n",
+                       (long long)prof_result.invoke_us, window_count);
+            } else {
+                printf("UART_INVOKE_FAILED status=%d window=%d\n",
+                       infer_ret, window_count);
+            }
+        } else {
+            vTaskDelay(pdMS_TO_TICKS(50));
+        }
+    }
+}
+#endif /* CONFIG_AUTOROE_INPUT_BACKEND_UART */
+
+static const char* TAG = "swarmsense";
+
+#ifndef AUTOROE_ROLE_RECEIVER
+#define AUTOROE_ROLE_SENDER 1
+#endif
+
+#ifdef AUTOROE_ROLE_SENDER
+#define ROLE_NAME "SENDER"
+#define IS_SENDER 1
+#else
+#define ROLE_NAME "RECEIVER"
+#define IS_SENDER 0
+#endif
+
+#ifndef SEND_INTERVAL_MS
+#define SEND_INTERVAL_MS 1000
+#endif
+
+#ifndef PAYLOAD_PAD_BYTES
+#define PAYLOAD_PAD_BYTES 0
+#endif
+
+#define NODE_ID 0
+#define CSV_STATS_INTERVAL 10
+
+/* ── Sender profiling counters ── */
+static uint32_t s_send_ok = 0;
+static uint32_t s_send_fail = 0;
+static uint32_t s_bytes_sent = 0;
+
+/* ── Receiver profiling counters ── */
+static uint16_t r_last_seq = 0xFFFF;      /* sentinel: first packet never matches */
+static uint32_t r_seq_gap_count = 0;
+static int64_t  r_last_rx_time_us = 0;    /* microseconds from esp_timer */
+static uint32_t r_decode_fail = 0;
+static uint32_t r_bytes_recv = 0;
+static uint16_t r_first_seq_seen = 0xFFFF; /* sentinel: no valid packet yet */
+static uint32_t r_router_count_new_seq = 0; /* router decisions only on new seq_id */
+
+/* ── BOOT metric (printed once after init) ── */
+static void print_boot_metrics(void)
+{
+    size_t free_heap = esp_get_free_heap_size();
+    size_t min_free = esp_get_minimum_free_heap_size();
+    printf("BOOT_METRICS,%zu,%zu,%s,%d\n",
+           free_heap, min_free, ROLE_NAME, NODE_ID);
+}
+
+/* ── Stack high-water mark (printed periodically) ── */
+static void print_task_metrics(const char* task_name)
+{
+    TaskHandle_t handle = xTaskGetHandle(task_name);
+    if (handle) {
+        UBaseType_t hwm = uxTaskGetStackHighWaterMark(handle);
+        printf("TASK_METRICS,%s,%lu\n", task_name, (unsigned long)hwm);
+    }
+}
+
+static void print_mac(void)
+{
+    uint8_t mac[6];
+    esp_read_mac(mac, ESP_MAC_WIFI_STA);
+    ESP_LOGI(TAG, "Board MAC: %02X:%02X:%02X:%02X:%02X:%02X",
+             mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+}
+
+static void sender_task(void* arg)
+{
+    swarmsense_transport_t* transport = (swarmsense_transport_t*)arg;
+    uint32_t seq = 0;
+    uint32_t total_sent = 0;
+
+    ESP_LOGI(TAG, "Sender started, interval=%dms", SEND_INTERVAL_MS);
+
+    while (1) {
