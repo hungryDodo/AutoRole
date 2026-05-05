@@ -1,0 +1,30 @@
+# Commands Run for Lane B: Firmware Update Engine
+
+## 1. Create Directory Structure
+mkdir -p swarm_sense/gossip
+mkdir -p results/phase4_22a_server_cw_gossip_firmware_integration/lanes/B_update_engine
+
+## 2. Create Files
+- swarm_sense/gossip/__init__.py
+- swarm_sense/gossip/cw_gossip_update.py
+- tests/test_phase4_22_cw_gossip_update.py
+- results/.../gossip_update_metrics.csv
+- results/.../lane_report.md
+
+## 3. Run Tests
+PYTHONPATH=. pytest tests/test_phase4_22_cw_gossip_update.py -v
+
+## 4. Generate Metrics CSV
+Python script with deterministic 2-node, 10-round simulation across 4 loss scenarios
+
+## 5. Commit
+git add -A
+git commit -m "feat(phase4_22a-b): add cw_gossip_update logic and tests
+
+- Add swarm_sense/gossip/cw_gossip_update.py with confidence-weighted gossip logic
+- Add tests/test_phase4_22_cw_gossip_update.py with 8 unit tests
+- Add results/.../gossip_update_metrics.csv with 4 loss scenarios
+- Decision rule: margin >= threshold_q (200) for specialist selection
+- Tie-breaking: higher confidence, then lower node_id
+
+Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>"
