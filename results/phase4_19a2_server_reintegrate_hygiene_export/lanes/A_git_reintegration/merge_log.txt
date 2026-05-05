@@ -1,0 +1,52 @@
+error: The following untracked working tree files would be overwritten by merge:
+	results/phase4_19a_server_full_loso_nas_export/lanes/E_export_naswinner/nas_export_config.json
+Please move or remove them before you merge.
+Aborting
+error: The following untracked working tree files would be overwritten by merge:
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/board_pareto_frontier.csv
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/commands_run.txt
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/lane_report.md
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/missing_model_evidence.csv
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/model_decision_matrix.csv
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/raw_log_index.csv
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/result.csv
+Please move or remove them before you merge.
+Aborting
+error: The following untracked working tree files would be overwritten by merge:
+	results/phase4_19a_server_full_loso_nas_export/lanes/E_export_naswinner/nas_export_config.json
+Please move or remove them before you merge.
+Aborting
+fatal: cherry-pick failed
+error: The following untracked working tree files would be overwritten by merge:
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/board_pareto_frontier.csv
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/commands_run.txt
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/lane_report.md
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/missing_model_evidence.csv
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/model_decision_matrix.csv
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/raw_log_index.csv
+	results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/result.csv
+Please move or remove them before you merge.
+Aborting
+fatal: cherry-pick failed
+[integration/phase4_19a2_server_reintegrate_hygiene_export ea9be9a] feat(phase4_19a_server_full_loso_nas_export): lane E nas_cnn1d_32_2_5 trained weights checkpoint
+ Date: Tue May 5 02:52:09 2026 +0000
+ 9 files changed, 151 insertions(+)
+ create mode 100644 firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/nas_cnn1d_32_2_5_int8/mean.npy
+ create mode 100644 firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/nas_cnn1d_32_2_5_int8/metadata.json
+ create mode 100644 firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/nas_cnn1d_32_2_5_int8/std.npy
+ create mode 100644 firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/nas_cnn1d_32_2_5_int8/weights.npy
+ create mode 100644 results/phase4_19a_server_full_loso_nas_export/lanes/E_export_naswinner/lane_report.md
+ create mode 100644 results/phase4_19a_server_full_loso_nas_export/lanes/E_export_naswinner/nas_export_config.json
+ create mode 100644 results/phase4_19a_server_full_loso_nas_export/lanes/E_export_naswinner/raw_log_index.csv
+ create mode 100644 results/phase4_19a_server_full_loso_nas_export/lanes/E_export_naswinner/result.csv
+ create mode 100644 tools/train_and_export.py
+[integration/phase4_19a2_server_reintegrate_hygiene_export 8256734] docs(phase4_19a_server_full_loso_nas_export): lane G model decision matrix
+ Date: Tue May 5 02:11:29 2026 +0000
+ 7 files changed, 22 insertions(+)
+ create mode 100644 results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/board_pareto_frontier.csv
+ create mode 100644 results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/commands_run.txt
+ create mode 100644 results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/lane_report.md
+ create mode 100644 results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/missing_model_evidence.csv
+ create mode 100644 results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/model_decision_matrix.csv
+ create mode 100644 results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/raw_log_index.csv
+ create mode 100644 results/phase4_19a_server_full_loso_nas_export/lanes/G_pareto_claims/result.csv

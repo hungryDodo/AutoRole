@@ -1,0 +1,4 @@
+experiment,required_for_claim,status,blocker,next_step
+nas_cnn1d_32_2_5_board_latency,new model claim,PENDING,TF2.15 export complete,run Windows board profile
+nas_cnn1d_32_2_5_TFLite,board profile,DONE,TF2.15 export PASS (58ed713),Windows build and profile
+CW_Gossip_board,gossip contribution,missing,simulation only,implement ESP-NOW gossip payload

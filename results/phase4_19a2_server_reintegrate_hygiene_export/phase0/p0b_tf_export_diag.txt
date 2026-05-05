@@ -1,0 +1,31 @@
+=== python envs ===
+=== tf versions ===
+conda tensorflow missing ModuleNotFoundError("No module named 'tensorflow'")
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1777958182.995030 3112375 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1777958200.973003 3112375 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI AVX512_BF16 AVX_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1777958260.740215 3112375 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+ tensorflow 2.21.0
+=== export tools ===
+firmware/esp32s3_swarmsense/components/swarmsense_model/model_data_int8/README.md
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small/metadata.json
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small/model_data.cc
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small/model_data.h
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small_int8/metadata.json
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small_int8/model_data.cc
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small_int8/model_data.h
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small_pamap2_int8/metadata.json
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small_pamap2_int8/model.tflite
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small_pamap2_int8/model_data.cc
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small_pamap2_int8/model_data.h
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small_pamap2_int8_tf215/metadata.json
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small_pamap2_int8_tf215/model.tflite
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small_pamap2_int8_tf215/model_data.cc
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_small_pamap2_int8_tf215/model_data.h
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_tiny_int8/metadata.json
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_tiny_int8/model_data.cc
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/cnn1d_tiny_int8/model_data.h
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/dscnn_memsafe_micro_int8/metadata.json
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/dscnn_memsafe_micro_int8/model_data.cc
