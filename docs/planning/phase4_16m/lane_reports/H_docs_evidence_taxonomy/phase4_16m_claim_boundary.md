@@ -7,7 +7,7 @@ Safe:
 - Host injector can generate INT8 2712-byte frames.
 
 Not safe:
-- Real UART E2E works.
+- Real UART E2E attempted.
 - UART CRC passes on hardware.
 - Host window reaches TFLM input over external adapter.
 - E2E latency.
