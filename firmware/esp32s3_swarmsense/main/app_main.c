@@ -242,7 +242,7 @@ static void receiver_task(void* arg)
     ESP_LOGI(TAG, "Receiver started, waiting for ESP-NOW packets...");
 
     while (1) {
-        uint8_t buf[16];
+        uint8_t buf[250];  // ESPNOW max payload (Phase 4.20C fix)
         size_t recv_len = 0;
         int ret = swarmsense_transport_recv(transport, buf, sizeof(buf), &recv_len);
         if (ret != TRANSPORT_OK) {
