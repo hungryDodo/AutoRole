@@ -40,6 +40,21 @@ All pin settings are configurable via `idf.py menuconfig`:
 - AutoRole Configuration → UART TX GPIO pin (default: 17)
 - AutoRole Configuration → UART baud rate (default: 921600)
 
+### 2.1 Build Prerequisites — Windows SDKConfig
+
+**IMPORTANT**: On Windows (or any fresh clone), `sdkconfig.h` is generated fresh from `sdkconfig.defaults`. If `CONFIG_AUTOROE_UART_BAUD` is not defined in `sdkconfig.defaults`, the build will fail with an undefined reference to `CONFIG_AUTOROE_UART_BAUD`.
+
+Verify `sdkconfig.defaults` contains:
+```
+CONFIG_AUTOROE_INPUT_BACKEND_UART=n
+CONFIG_AUTOROE_UART_PORT_NUM=1
+CONFIG_AUTOROE_UART_RX_GPIO=18
+CONFIG_AUTOROE_UART_TX_GPIO=17
+CONFIG_AUTOROE_UART_BAUD=921600
+```
+
+If building without the UART backend defaults, enable them in `idf.py menuconfig` under AutoRole Configuration before building.
+
 ## 3. Software Setup
 
 ### Flash/Monitor Port
