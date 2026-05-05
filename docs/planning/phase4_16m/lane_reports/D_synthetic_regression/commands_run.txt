@@ -1,0 +1,31 @@
+BEGIN Mon May  4 21:42:47     2026
+docs/planning/findings.md:83:6. **The sine_hello_world model is sufficient for pipeline smoke, insufficient for candidate profiling** — invoke_us=225 proves the TFLM interpreter works, but the model is trivial (1 FC layer, ~20 params). Real candidate models (DS-CNN v2 ~10K params, MLP ~148K params) will have 10-100x higher latency and different arena requirements.
+docs/planning/nightly_phase4_7_final_summary.md:69:| Model | Arena | invoke_us | macro_f1 | Status |
+docs/planning/nightly_phase4_7_worklog.md:12:| Model | Arena | invoke_us | Status |
+docs/planning/phase4_16b_windows_results.md:102:2. **Windows (Phase 4.16b follow-up)**: Rebuild with real weights, capture invoke_us + heap metrics
+docs/planning/phase4_16e2_windows_uart_results.md:91:| invoke_us | 49,096 |
+docs/planning/phase4_16e2_windows_uart_results.md:113:| Phase 4.16e model metrics | Still valid (invoke_us=49,096) |
+docs/planning/phase4_16e_windows_results.md:64:MODEL_PROFILER_RESULT invoke_us=49096 arena_bytes=65536 free_heap_before=266944
+docs/planning/phase4_16e_windows_results.md:77:| **invoke_us** | **49,096** (49.1 ms) |
+docs/planning/phase4_16e_windows_results.md:91:| Model | dtype | Input Shape | Params | invoke_us | Arena | Heap | Status |
+docs/planning/phase4_16e_windows_results.md:123:| invoke_us | **49,096** |
+docs/planning/phase4_16g_completion_report.md:16:| D: Model Selection | DONE | `CNN1D_SMALL_PAMAP2_FLOAT32` and `CNN1D_SMALL_PAMAP2_INT8_TF215` model names documented; CMakeLists.txt/Kconfig updated |
+docs/planning/phase4_16g_completion_report.md:18:| F: Validation | IN PROGRESS | Build valid; schema PASS; AllocateTensors PASS; Invoke PASS; invoke_us=49,096 |
+docs/planning/phase4_16g_go_nogo.md:21:| Model names clear | YES | CNN1D_SMALL_PAMAP2_FLOAT32 and CNN1D_SMALL_PAMAP2_INT8_TF215 |
+docs/planning/phase4_16g_go_nogo.md:23:| Tests pass | PARTIAL | Build succeeds, Float32 invoke PASS (invoke_us=49,096); INT8 board test pending |
+docs/planning/phase4_16g_go_nogo.md:31:idf.py build -DAUTOROLE_MODEL_PROFILER_MODEL=CNN1D_SMALL_PAMAP2_INT8_TF215 -DPARTITION_TABLE_CSV=partitions_profiler_3mb.csv
+docs/planning/phase4_16g_go_nogo.md:71:    --model CNN1D_SMALL_PAMAP2_INT8_TF215 \
+docs/planning/phase4_16g_go_nogo.md:77:    --model CNN1D_SMALL_PAMAP2_INT8_TF215 \
+docs/planning/phase4_16g_start_state.md:17:  - invoke_us = 49,096 µs
+docs/planning/phase4_16g_start_state.md:40:4. **Model selection clarity** — CNN1D_SMALL_PAMAP2_FLOAT32 vs CNN1D_SMALL_PAMAP2_INT8_TF215
+docs/planning/phase4_16g_workstreams/injector_contract/phase4_16g_uart_frame_contract.md:81:| CNN1D_SMALL_PAMAP2_INT8_TF215 | int8   | [1,100,27]| firmware/.../cnn1d_small_pamap2_int8/ |
+docs/planning/phase4_16g_workstreams/model_selection/phase4_16g_model_selection.md:15:| _(new)_ | `CNN1D_SMALL_PAMAP2_INT8_TF215` | INT8 via TF 2.15.1, recommended next test |
+docs/planning/phase4_16g_workstreams/model_selection/phase4_16g_model_selection.md:19:**Default changed from** `DSCNN_V2_SMALL_INT8` **to** `CNN1D_SMALL_PAMAP2_INT8_TF215` for Phase 4.16h.
+docs/planning/phase4_16g_workstreams/model_selection/phase4_16g_model_selection.md:23:CNN1D_SMALL_PAMAP2_INT8_TF215
+docs/planning/phase4_16g_workstreams/model_selection/phase4_16g_model_selection.md:31:- Default changed from `DSCNN_V2_SMALL` to `CNN1D_SMALL_PAMAP2_INT8_TF215`
+docs/planning/phase4_16g_workstreams/model_selection/phase4_16g_model_selection.md:39:MODEL_DTYPE=int8
+docs/planning/phase4_16g_workstreams/model_selection/phase4_16g_model_selection.md:44:MODEL_BACKEND=TFLM_REAL
+docs/planning/phase4_16g_workstreams/model_selection/phase4_16g_model_selection.md:52:- `CNN1D_SMALL_PAMAP2_INT8_TF215` exists in CMakeLists
+docs/planning/phase4_16g_workstreams/model_selection/phase4_16g_model_selection.md:55:- Default is `CNN1D_SMALL_PAMAP2_INT8_TF215`
+docs/planning/phase4_16g_workstreams/model_selection/phase4_16g_model_selection.md:71:- **`CNN1D_SMALL_PAMAP2_INT8_TF215`**: INT8 via TF 2.15.1, recommended next test (default)
+docs/planning/phase4_16g_workstreams/uart_rx/phase4_16g_uart_rx_firmware.md:77:invoke_us=XXXXX

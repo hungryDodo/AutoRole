@@ -1,0 +1,5 @@
+file,description
+commands_run.txt,commands
+test_loso_stack.log,tests
+loso_run.log,LOSO run
+loso_results.csv,LOSO or checkpoint results

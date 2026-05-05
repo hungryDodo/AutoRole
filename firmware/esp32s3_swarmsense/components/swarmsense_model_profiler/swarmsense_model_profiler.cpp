@@ -17,8 +17,6 @@
 #include "tensorflow/lite/micro/micro_allocator.h"
 #include "tensorflow/lite/schema/schema_generated.h"
 
-// model_data.h declares g_model_data; keep backward-compatible alias
-#define model_data g_model_data
 #endif
 
 // Model metadata table

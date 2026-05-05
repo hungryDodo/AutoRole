@@ -1,0 +1,10 @@
+lane,status,details
+A_pamap2_loso_runner,MISSING,{}
+B_mhealth_access_eval,PASS,{"status": "PASS"; "paths_found": "2"}
+C_real_nas_train,MISSING,{}
+D_cost_pareto_real,MISSING,{}
+E_export_topn_readiness,PASS,{"status": "PASS"; "export_list": "true"}
+F_cwgossip_real_sim,PASS,{"status": "PASS"; "simulation_rows": "480"; "board_evidence": "false"}
+G_role_mechanism_status,PASS,{"status": "PASS"; "role_matrix": "true"}
+H_claim_hygiene,PASS,{"status": "PASS"; "claim_matrix": "true"}
+I_integration,MISSING,{}

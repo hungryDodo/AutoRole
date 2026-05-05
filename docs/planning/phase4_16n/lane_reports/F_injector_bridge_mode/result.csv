@@ -1,0 +1,4 @@
+metric,value
+status,PASS
+serial_port_alias_ok,True
+port_alias_ok,True

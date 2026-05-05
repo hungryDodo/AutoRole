@@ -1,0 +1,9 @@
+item,status,notes
+baseline_LOSO,PASS_PREVIOUS,24 real rows from Phase 4.19a Lane B (6c5e5c8)
+nas_cnn1d_32_2_5_LOSO,PASS_PREVIOUS,mean F1 0.6336 from Phase 4.19a Lane C (0e45e19)
+expanded_NAS,PASS_PREVIOUS,54 candidates trained Phase 4.19a Lane D
+nas_cnn1d_32_2_5_trained_weights,PASS_PREVIOUS,weights checkpoint at 6d147c3
+nas_cnn1d_32_2_5_export,IN_PROGRESS,TF2.15 TFLite conversion Lane C
+hygiene_cleanup,IN_PROGRESS,historical overclaim Lane B cleanup
+mhealth_eval,PASS_PREVIOUS,10 logs parsed, 11 tests pass (f4fbc33)
+pareto_matrix,PASS_PREVIOUS,3 models, 2 board-proven frontier points (4c0be00)

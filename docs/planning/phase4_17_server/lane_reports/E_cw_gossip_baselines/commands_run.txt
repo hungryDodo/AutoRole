@@ -1,0 +1,14 @@
+BEGIN Mon May  4 16:24:30 UTC 2026
+?? results/phase4_17_server/
+swarm_sense/experiments/configs/phase2_12_role_aware_gossip.yaml
+swarm_sense/experiments/configs/phase2_11c_pamap2_fixed_gossip.yaml
+swarm_sense/analysis/role_aware_profile_schema.py
+swarm_sense/export/model_store/role_head_manager.py
+swarm_sense/protocols/gossip/message.py
+swarm_sense/protocols/gossip/role_message.py
+swarm_sense/protocols/gossip/consensus.py
+swarm_sense/protocols/gossip/role_auction.py
+swarm_sense/protocols/gossip/topology.py
+swarm_sense/protocols/gossip/__init__.py
+swarm_sense/protocols/gossip/simulator.py
+swarm_sense/search/role_head_search.py

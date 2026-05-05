@@ -1,0 +1,5 @@
+file,description
+commands_run.txt,commands
+powershell_ports.txt,PowerShell COM port enumeration
+serial_ports.csv,Serial ports CSV
+wiring_required.md,required jumper wiring

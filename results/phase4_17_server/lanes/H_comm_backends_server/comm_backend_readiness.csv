@@ -1,0 +1,5 @@
+backend,status,evidence,next
+ESP-NOW,BOARD_METADATA_PASS_PREVIOUS,two-node metadata smoke,integrate label/confidence/margin payload
+UDP,CODE_OR_STUB_AUDIT_REQUIRED,source audit/test log,Windows two-board latency smoke
+BLE,CODE_OR_STUB_AUDIT_REQUIRED,source audit/test log,Windows two-board latency smoke if implemented
+CW-Gossip firmware,NOT_BOARD_PROVEN,simulation only,encode gossip message into ESP-NOW metadata path

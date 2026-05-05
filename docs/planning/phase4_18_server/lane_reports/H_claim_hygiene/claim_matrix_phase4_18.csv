@@ -1,0 +1,10 @@
+claim,status,caveat
+INT8 board latency,PAPER_READY,synthetic input
+INT8 faster than Float32,PAPER_READY,current model/shape only
+64KB arena sufficient,PAPER_READY,current INT8 model only
+Full LOSO,NOT_READY,requires Lane A real PASS
+NAS checkpoint,NOT_READY,requires Lane C real PASS
+CW-Gossip board,NOT_READY,simulation only
+Role differentiation,NOT_READY,not board proven
+UART E2E,NOT_READY,wiring blocked
+Energy saving,NOT_READY,no power meter

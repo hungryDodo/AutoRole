@@ -1,0 +1,7 @@
+metric,value
+status,PASS
+build_ok,True
+flash_ok,False
+uart_task_start,False
+autorole_backend_uart,False
+note,build_with_uart_backend_succeeded_flash_not_attempted

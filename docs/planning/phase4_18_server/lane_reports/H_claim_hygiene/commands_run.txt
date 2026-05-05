@@ -1,0 +1,6 @@
+BEGIN Mon May  4 18:17:20 UTC 2026
+?? results/phase4_18_server/
+docs/planning/phase4_16m/lane_reports/H_docs_evidence_taxonomy/phase4_16m_claim_boundary.md:10:- Real UART E2E attempted.
+docs/planning/phase4_16o/lane_reports/H_artifact_overclaim/overclaim_scan.txt:1:docs/planning/phase4_16m/lane_reports/H_docs_evidence_taxonomy/phase4_16m_claim_boundary.md:10:- Real UART E2E attempted.
+docs/planning/phase4_16o/lane_reports/H_artifact_overclaim/overclaim_scan.txt:2:docs/planning/phase4_16n/lane_reports/H_artifact_hygiene/overclaim_scan.txt:1:docs/planning/phase4_16m/lane_reports/H_docs_evidence_taxonomy/phase4_16m_claim_boundary.md:10:- Real UART E2E attempted.
+docs/planning/phase4_16n/lane_reports/H_artifact_hygiene/overclaim_scan.txt:1:docs/planning/phase4_16m/lane_reports/H_docs_evidence_taxonomy/phase4_16m_claim_boundary.md:10:- Real UART E2E attempted.

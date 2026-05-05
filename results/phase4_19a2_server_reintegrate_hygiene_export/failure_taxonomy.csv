@@ -1,0 +1,4 @@
+lane,failure_type,root_cause,diagnosis_command,fallback_used
+D_export_validation,BLOCKED_WITH_LOGS,no artifact yet (C was running),check model dir,blocked until C completes
+F_windows_runbook,BLOCKED_WITH_LOGS,no model_data.cc yet (C was running),check model dir,blocked until C completes
+H_integration,PASS,push succeeded,git push,PASS

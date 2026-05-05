@@ -24,7 +24,7 @@
 static const char* TAG = "espnow_transport";
 
 #define ESPNOW_QUEUE_SIZE 8
-#define ESPNOW_MAX_PAYLOAD 16
+#define ESPNOW_MAX_PAYLOAD 250
 
 static const uint8_t s_broadcast_mac[ESP_NOW_ETH_ALEN] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 

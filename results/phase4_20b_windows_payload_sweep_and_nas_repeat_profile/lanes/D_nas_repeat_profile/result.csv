@@ -1,0 +1,2 @@
+command,commit,config,verdict,log_path,blocker
+NAS_REPEAT_PROFILE,93c7cef,nas_cnn1d_32_2_5,PARTIAL,results\phase4_20b_windows_payload_sweep_and_nas_repeat_profile\lanes\D_nas_repeat_profile/nas_repeat_raw.csv,count=8_need_10

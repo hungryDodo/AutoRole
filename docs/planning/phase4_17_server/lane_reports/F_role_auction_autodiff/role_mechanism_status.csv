@@ -1,0 +1,6 @@
+component,status,evidence,board_ready
+role_message_encode_decode,IMPLEMENTED_OR_TESTED,prior 16B/31B tests,partial
+role_auction_select_winner,PARTIAL_OR_STUB_CHECK_REQUIRED,test log/source audit,no
+shared_backbone_role_head,SERVER_PROTOTYPE,AutoRoleMoE docs/code,no
+runtime_role_switch,NOT_BOARD_PROVEN,not yet on ESP32,no
+role_differentiation_accuracy,UNVERIFIED,prior concat/proxy caveat,no

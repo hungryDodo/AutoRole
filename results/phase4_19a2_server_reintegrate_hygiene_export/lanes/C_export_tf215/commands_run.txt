@@ -1,0 +1,15 @@
+=== LANE C START ===
+2026-05-05T05:22:12+00:00
+2c1245b2b496016610b98a3bc55d179ea278277c
+=== step1 find weights from worktree ===
+=== step2 check TF ===
+=== step3 create TF 2.15.1 venv ===
+=== step4 write export script ===
+=== step5 run export ===
+=== step6 list artifacts ===
+-rw-r--r-- 1 appuser appuser 236 May  5 05:24 firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/nas_cnn1d_32_2_5_int8/std.npy
+-rw-r--r-- 1 appuser appuser 236 May  5 05:24 firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/nas_cnn1d_32_2_5_int8/mean.npy
+-rw-r--r-- 1 appuser appuser 18K May  5 05:32 firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/nas_cnn1d_32_2_5_int8/model.tflite
+-rw-r--r-- 1 appuser appuser 339 May  5 05:32 firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/nas_cnn1d_32_2_5_int8/metadata.json
+-rw-r--r-- 1 appuser appuser 107K May  5 05:32 firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/nas_cnn1d_32_2_5_int8/model_data.cc
+-rw-r--r-- 1 appuser appuser 42K May  5 05:24 firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/nas_cnn1d_32_2_5_int8/weights.npy

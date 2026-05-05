@@ -26,6 +26,53 @@
 #include "swarmsense_status_led.h"
 #include "swarmsense_model_profiler.h"
 
+#ifdef CONFIG_AUTOROE_INPUT_BACKEND_UART
+#include "swarmsense_sensor_input.h"
+
+#define UART_TASK_STACK_WORDS 4096
+#define UART_TASK_PRIORITY     5
+
+static void uart_rx_task(void* arg) {
+    ESP_LOGI("uart_task", "UART_TASK_START port=%d rx=%d tx=%d baud=%d",
+             CONFIG_AUTOROE_UART_PORT_NUM,
+             CONFIG_AUTOROE_UART_RX_GPIO,
+             CONFIG_AUTOROE_UART_TX_GPIO,
+             CONFIG_AUTOROE_UART_BAUD);
+
+    printf("AUTOROE_BACKEND=UART\n");
+
+    swarmsense_sensor_input_init(INPUT_BACKEND_UART);
+
+    int8_t window_buf[CNN1D_SMALL_TIMESTEPS * CNN1D_SMALL_CHANNELS];
+    int window_count = 0;
+
+    while (1) {
+        uint16_t out_timesteps = 0, out_channels = 0;
+        int ret = swarmsense_sensor_input_read_window(
+            window_buf, CNN1D_SMALL_TIMESTEPS, CNN1D_SMALL_CHANNELS,
+            &out_timesteps, &out_channels);
+
+        if (ret == 0) {
+            window_count++;
+            printf("UART_INVOKE_START window=%d\n", window_count);
+
+            profiler_result_t prof_result;
+            int infer_ret = swarmsense_model_profiler_infer(&prof_result);
+
+            if (infer_ret == 0) {
+                printf("UART_INVOKE_DONE invoke_us=%lld window=%d\n",
+                       (long long)prof_result.invoke_us, window_count);
+            } else {
+                printf("UART_INVOKE_FAILED status=%d window=%d\n",
+                       infer_ret, window_count);
+            }
+        } else {
+            vTaskDelay(pdMS_TO_TICKS(50));
+        }
+    }
+}
+#endif /* CONFIG_AUTOROE_INPUT_BACKEND_UART */
+
 static const char* TAG = "swarmsense";
 
 #ifndef AUTOROE_ROLE_RECEIVER
@@ -195,7 +242,7 @@ static void receiver_task(void* arg)
     ESP_LOGI(TAG, "Receiver started, waiting for ESP-NOW packets...");
 
     while (1) {
-        uint8_t buf[16];
+        uint8_t buf[250];  // ESPNOW max payload (Phase 4.20C fix)
         size_t recv_len = 0;
         int ret = swarmsense_transport_recv(transport, buf, sizeof(buf), &recv_len);
         if (ret != TRANSPORT_OK) {
@@ -380,6 +427,13 @@ void app_main(void)
     } else {
         ESP_LOGE(TAG, "Model profiler init FAILED: %d", prof_ret);
     }
+
+#ifdef CONFIG_AUTOROE_INPUT_BACKEND_UART
+    // Start UART RX task on core 1 (separate from WiFi/ESP-NOW on core 0)
+    xTaskCreatePinnedToCore(uart_rx_task, "uart_rx",
+                            UART_TASK_STACK_WORDS, NULL,
+                            UART_TASK_PRIORITY, NULL, 1);
+#endif
 
     transport_config_t tcfg = {
         .node_id = NODE_ID,

@@ -1,0 +1,10 @@
+lane,status,details
+A_adapter_diagnose,BLOCKED,{"status": "BLOCKED"; "adapter_candidates": ""; "reason": "no_external_usb_uart_adapter_found_only_esp32_jtag_ports"}
+B_pin_contract,PASS,{"status": "PASS"; "uart_port": "1"; "rx_gpio": "18"; "tx_gpio": "17"; "baud": "921600"; "legacy_43_44_mentions": "false"}
+C_real_uart_smoke,HARDWARE_BLOCKED,{"status": "HARDWARE_BLOCKED"; "reason": "no_external_usb_uart_adapter_detected_by_Lane_A"}
+D_synthetic_regression,PASS,{"status": "PASS"; "synthetic_invoke_us": "21382"; "evidence_type": "existing_board_evidence_from_phase4_16l"}
+E_injector_readback,PASS,{"status": "PASS"; "int8_frame_ok": "True"; "float32_frame_ok": "True"}
+F_fallback_evidence,PASS,{"status": "PASS"; "pushable_output": "true"}
+G_test_artifact_hygiene,PASS,{"status": "PASS"; "artifact_hygiene_ok": "True"}
+H_docs_evidence_taxonomy,PASS,{"status": "PASS"; "pushable_output": "true"}
+I_integration,MISSING,{}

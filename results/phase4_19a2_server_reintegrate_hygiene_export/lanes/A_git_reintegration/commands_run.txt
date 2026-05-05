@@ -1,0 +1,52 @@
+=== LANE A START ===
+2026-05-05T05:22:06+00:00
+2c1245b2b496016610b98a3bc55d179ea278277c
+MERGING feature/phase4_19a_server_full_loso_nas_export-b_full_loso_baseline
+merged feature/phase4_19a_server_full_loso_nas_export-b_full_loso_baseline
+MERGING feature/phase4_19a_server_full_loso_nas_export-c_full_loso_naswinner
+merged feature/phase4_19a_server_full_loso_nas_export-c_full_loso_naswinner
+MERGING feature/phase4_19a_server_full_loso_nas_export-e_export_naswinner
+CONFLICT with feature/phase4_19a_server_full_loso_nas_export-e_export_naswinner — will try cherry-pick the specific commit
+MERGING feature/phase4_19a_server_full_loso_nas_export-f_mhealth_eval
+merged feature/phase4_19a_server_full_loso_nas_export-f_mhealth_eval
+MERGING feature/phase4_19a_server_full_loso_nas_export-g_pareto_claims
+CONFLICT with feature/phase4_19a_server_full_loso_nas_export-g_pareto_claims — will try cherry-pick the specific commit
+MERGING feature/phase4_19a_server_full_loso_nas_export-h_hygiene
+merged feature/phase4_19a_server_full_loso_nas_export-h_hygiene
+CHERRY-PICKING 6d147c3 (lane E)
+CHERRY-PICKING 4c0be00 (lane G)
+stashed conflicting files
+CHERRY-PICKING 6d147c3 (lane E)
+CHERRY-PICKING 4c0be00 (lane G)
+=== commit presence ===
+=== status ===
+ M docs/planning/phase4_16m/lane_reports/H_docs_evidence_taxonomy/phase4_16m_claim_boundary.md
+ M docs/planning/phase4_16n/lane_reports/H_artifact_hygiene/overclaim_scan.txt
+ M docs/planning/phase4_16o/lane_reports/H_artifact_overclaim/overclaim_scan.txt
+ M docs/planning/phase4_18_server/lane_reports/H_claim_hygiene/claim_matrix_phase4_18.csv
+ M docs/planning/phase4_18_server/lane_reports/H_claim_hygiene/commands_run.txt
+ M docs/planning/phase4_18_server/phase4_18_server_paper_ready_candidates.csv
+ M results/phase4_16m/lanes/H_docs_evidence_taxonomy/phase4_16m_claim_boundary.md
+ M results/phase4_16n/lanes/H_artifact_hygiene/overclaim_scan.txt
+ M results/phase4_16o/lanes/H_artifact_overclaim/overclaim_scan.txt
+ M results/phase4_18_server/lanes/H_claim_hygiene/claim_matrix_phase4_18.csv
+ M results/phase4_18_server/lanes/H_claim_hygiene/commands_run.txt
+ M results/phase4_19a_server_full_loso_nas_export/lanes/H_hygiene/commands_run.txt
+ M results/phase4_19a_server_full_loso_nas_export/lanes/H_hygiene/lane_report.md
+ M results/phase4_19a_server_full_loso_nas_export/lanes/H_hygiene/result.csv
+ M results/phase4_19a_server_full_loso_nas_export/lanes/I_integration/overclaim_check.txt
+?? .venv-tf215/
+?? results/phase4_17_server/lanes/C_cost_pareto/
+?? results/phase4_17_server/lanes/I_claim_hygiene/commands_run.txt
+?? results/phase4_18_server/ANTI_ESCAPE_RULES.txt
+?? results/phase4_18_server/diagnose/
+?? results/phase4_18_server/lanes/D_cost_pareto_real/
+?? results/phase4_19a2_server_reintegrate_hygiene_export/lanes/A_git_reintegration/
+?? results/phase4_19a2_server_reintegrate_hygiene_export/lanes/B_hygiene_cleanup/
+?? results/phase4_19a2_server_reintegrate_hygiene_export/lanes/C_export_tf215/
+?? results/phase4_19a2_server_reintegrate_hygiene_export/phase0/
+?? results/phase4_19a_server_full_loso_nas_export/phase0/
+110b9b3c4ce816ccd140d56ac5df19b0077a8699
+
+=== LANE A COMPLETE ===
+110b9b3c4ce816ccd140d56ac5df19b0077a8699

@@ -1,0 +1,4 @@
+file,description
+tracked_artifact_scan.txt,forbidden tracked artifacts
+overclaim_scan.txt,overclaim phrase scan
+commands_run.txt,commands

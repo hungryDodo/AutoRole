@@ -1,0 +1,4 @@
+candidate_id,status,metric,artifact_path
+nas_cnn1d_32_2_5,ServerAccuracyCandidate,LOSO_mean_F1=0.6336,phase4.19a lanes B/C + lane C TF2.15 export
+nas_13_ch12_d2_k3,ServerAccuracyCandidate,F1=0.6009,phase4.19a lane D expanded NAS
+nas_cnn1d_32_2_5_export,ExportCandidate,INT8 TFLite 18KB + model_data.cc 107KB,firmware/.../nas_cnn1d_32_2_5_int8/

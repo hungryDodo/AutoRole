@@ -1,0 +1,7 @@
+claim,status,caveat
+INT8 CNN1D board latency,PAPER_READY,already board-proven
+NAS/Pareto frontier,IN_PROGRESS,needs full search and consistency
+Dataset accuracy,IN_PROGRESS,needs full LOSO/multiseed
+CW-Gossip,simulation_ready,not board-proven
+Role auction,partial,not board-proven
+Partition/PSRAM/model-store,status_checkpoint,not full implementation

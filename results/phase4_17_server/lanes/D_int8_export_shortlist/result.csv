@@ -1,0 +1,3 @@
+metric,value
+status,PASS
+readiness_csv,true

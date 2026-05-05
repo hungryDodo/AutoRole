@@ -1,0 +1,3 @@
+metric,value
+status,HARDWARE_BLOCKED
+reason,no_external_usb_uart_adapter_detected_by_Lane_A

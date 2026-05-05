@@ -1,0 +1,4 @@
+candidate,status,notes
+nas_cnn1d_32_2_5_board_profile,PAPER_READY_CANDIDATE,invoke_us=23800 std<1us
+espnow_interval_sweep,PAPER_READY_CANDIDATE,Phase 4.19b2 200/500/1000ms
+espnow_payload_12B,PAPER_READY_CANDIDATE,15 sends ok confirmed

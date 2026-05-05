@@ -1,0 +1,22 @@
+BEGIN Mon May  4 18:17:24 UTC 2026
+?? results/phase4_18_server/
+swarm_sense/experiments/configs/phase4_7_shared_backbone_light.yaml:1:# Phase 4.7 shared backbone + light role head variant
+swarm_sense/experiments/configs/phase4_7_shared_backbone_light.yaml:2:# Role head search space: moderate shared backbone (16ch, depth3) + light CNN1D head
+swarm_sense/experiments/configs/phase4_7_shared_backbone_light.yaml:4:# Strategy: allocate more to shared backbone (more representational capacity),
+swarm_sense/experiments/configs/phase4_7_shared_backbone_light.yaml:5:# less to role head (light per-role transformation). This explores the
+swarm_sense/experiments/configs/phase4_7_shared_backbone_light.yaml:6:# shared-vs-specialized trade-off within the role head search framework.
+swarm_sense/experiments/configs/phase4_7_shared_backbone_light.yaml:11:#   Stage 3: surrogate accuracy ~0.74-0.80 (larger backbone improves accuracy)
+swarm_sense/experiments/configs/phase4_7_shared_backbone_light.yaml:15:  name: phase4_7_shared_backbone_light
+swarm_sense/experiments/configs/phase4_7_shared_backbone_light.yaml:22:# Stage 4.7 search: shared backbone + light role head
+swarm_sense/experiments/configs/phase4_7_shared_backbone_light.yaml:24:# Optimization target: accuracy vs. memory trade-off with shared backbone emphasis
+swarm_sense/experiments/configs/phase4_7_shared_backbone_light.yaml:28:backbone_channels: 16
+swarm_sense/experiments/configs/phase4_7_shared_backbone_light.yaml:29:backbone_depth: 3
+swarm_sense/experiments/configs/phase4_7_shared_backbone_light.yaml:33:head_channels: 8  # light head, backbone carries the weight
+swarm_sense/experiments/configs/phase4_7_shared_backbone_light.yaml:59:  base_dir: /tmp/phase4_7_shared_backbone_light
+swarm_sense/experiments/configs/phase4_7_cnn1d_ultra_light.yaml:2:# Role head search space: shared backbone + light CNN1D head
+swarm_sense/experiments/configs/phase4_7_cnn1d_ultra_light.yaml:21:# Stage 4.7 search: shared backbone + light CNN1D role head
+swarm_sense/experiments/configs/phase4_7_cnn1d_ultra_light.yaml:27:backbone_channels: 8
+swarm_sense/experiments/configs/phase4_7_cnn1d_ultra_light.yaml:28:backbone_depth: 2
+swarm_sense/experiments/configs/phase4_7_dscnn_nano_stride2.yaml:2:# Role head search space: shared backbone + DS-CNN head with early stride2 downsampling
+swarm_sense/experiments/configs/phase4_7_dscnn_nano_stride2.yaml:22:# Stage 4.7 search: shared backbone + nano DS-CNN role head
+swarm_sense/experiments/configs/phase4_7_dscnn_nano_stride2.yaml:28:backbone_channels: 8

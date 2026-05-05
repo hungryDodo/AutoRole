@@ -1,0 +1,19 @@
+=== LANE G START ===
+2026-05-05T05:22:08+00:00
+2c1245b2b496016610b98a3bc55d179ea278277c
+=== checkpoint_evidence.csv ===
+item,status,notes
+baseline_LOSO,PASS_PREVIOUS,24 real rows from Phase 4.19a Lane B (6c5e5c8)
+nas_cnn1d_32_2_5_LOSO,PASS_PREVIOUS,mean F1 0.6336 from Phase 4.19a Lane C (0e45e19)
+expanded_NAS,PASS_PREVIOUS,54 candidates trained Phase 4.19a Lane D
+nas_cnn1d_32_2_5_trained_weights,PASS_PREVIOUS,weights checkpoint at 6d147c3
+nas_cnn1d_32_2_5_export,IN_PROGRESS,TF2.15 TFLite conversion Lane C
+hygiene_cleanup,IN_PROGRESS,historical overclaim Lane B cleanup
+mhealth_eval,PASS_PREVIOUS,10 logs parsed, 11 tests pass (f4fbc33)
+pareto_matrix,PASS_PREVIOUS,3 models, 2 board-proven frontier points (4c0be00)=== checkpoint_missing.csv ===
+missing,blocker,next_step
+nas_cnn1d_32_2_5_board_latency,export and Windows profile pending,run Windows after export
+nas_cnn1d_32_2_5_TFLite_model_data,TF2.15 conversion pending,complete Lane C
+nas_13_ch12_d2_k3_export,LOSO + export + board latency,lower priority
+CW_Gossip_board,simulation only,implement ESP-NOW gossip payload
+hygiene_H_historical_overclaims,Lane B cleanup in progress,merge Lane B

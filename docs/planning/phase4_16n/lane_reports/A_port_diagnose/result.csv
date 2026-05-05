@@ -1,0 +1,6 @@
+metric,value
+status,PASS
+com8_present,True
+com11_present,True
+com11_bridge_candidate,true
+com11_esp_like,True

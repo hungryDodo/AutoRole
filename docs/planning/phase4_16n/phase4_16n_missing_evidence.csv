@@ -1,0 +1,2 @@
+missing,blocker,next_action
+real_uart_e2e,no confirmed bridge wiring,flash COM11 bridge + flash COM8 target + wire GPIO17->GPIO18 GPIO18<-GPIO17 GND common + run injector on COM11

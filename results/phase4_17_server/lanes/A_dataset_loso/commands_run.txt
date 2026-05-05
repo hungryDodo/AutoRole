@@ -1,0 +1,41 @@
+BEGIN Mon May  4 16:24:21 UTC 2026
+?? results/phase4_17_server/
+Python 3.10.13
+swarm_sense/experiments/configs/phase2_18f_mhealth_corrected_validation.yaml
+swarm_sense/experiments/configs/phase2_9_pamap2_corrected_pilot.yaml
+swarm_sense/experiments/configs/phase2_10_pamap2_stable_rd.yaml
+swarm_sense/experiments/configs/phase2_18_mhealth_router_validation.yaml
+swarm_sense/experiments/configs/phase2_18e_mhealth_class_balanced_router.yaml
+swarm_sense/experiments/configs/phase2_11c_pamap2_fixed_gossip.yaml
+swarm_sense/experiments/configs/phase2_18c_mhealth_multisubject_validation.yaml
+swarm_sense/experiments/configs/phase2_18_mhealth_pilot.yaml
+swarm_sense/experiments/configs/phase2_8_pamap2_multinode_rd.yaml
+swarm_sense/experiments/configs/phase2_85_pamap2_sanity.yaml
+swarm_sense/docs/planning/phase2_45_eval_audit.md
+swarm_sense/export/model/configs/dscnn_mhealth_tiny.yaml
+swarm_sense/export/tflite/train_keras_cnn1d_pamap2.py
+swarm_sense/export/tflite/keras_cnn1d_pamap2/metrics.json
+swarm_sense/export/tflite/keras_cnn1d_pamap2/keras_model.keras
+swarm_sense/datasets/README.md
+swarm_sense/datasets/datasets.yaml
+swarm_sense/datasets/download.py
+swarm_sense/datasets/synthetic.py
+swarm_sense/datasets/parsers/uci_har.py
+swarm_sense/datasets/parsers/pamap2.py
+swarm_sense/datasets/parsers/wisdm.py
+swarm_sense/datasets/parsers/mhealth.py
+swarm_sense/datasets/parsers/cwru.py
+swarm_sense/datasets/parsers/__init__.py
+swarm_sense/datasets/contract.py
+swarm_sense/datasets/io.py
+swarm_sense/datasets/__init__.py
+swarm_sense/datasets/fixtures/pamap2_tiny/Protocol/subject101.dat
+swarm_sense/datasets/fixtures/pamap2_tiny/Protocol/subject102.dat
+swarm_sense/datasets/fixtures/uci_har_tiny/train/subject_id_train.txt
+swarm_sense/datasets/fixtures/uci_har_tiny/train/y_train.txt
+swarm_sense/datasets/fixtures/uci_har_tiny/test/y_test.txt
+swarm_sense/datasets/fixtures/uci_har_tiny/test/subject_id_test.txt
+swarm_sense/datasets/fixtures/wisdm_tiny/wisdm_tiny.txt
+swarm_sense/datasets/preflight.py
+swarm_sense/datasets/registry.py
+swarm_sense/datasets/preprocess.py

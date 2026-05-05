@@ -1,0 +1,2 @@
+command,commit,config,verdict,log_path,blocker
+CHECKPOINT,e7974a8bc0c26a345ca3e85ff008ca462f002d59,phase4_19a2,PASS,results/phase4_19a2_server_reintegrate_hygiene_export/lanes/G_push_checkpoint/commands_run.txt,

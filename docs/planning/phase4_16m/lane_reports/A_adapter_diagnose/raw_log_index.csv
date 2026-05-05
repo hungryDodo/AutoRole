@@ -1,0 +1,4 @@
+file,description
+serial_ports.csv,PowerShell CIM serial ports enumeration
+pyserial_ports.txt,pyserial port enumeration (empty - pyserial unavailable)
+commands_run.txt,commands executed

@@ -40,6 +40,72 @@ menu "AutoRole Configuration"
         help
             Interval between sender broadcasts in milliseconds.
 
+    choice AUTOROE_INPUT_BACKEND
+        prompt "Sensor input backend"
+        default AUTOROE_INPUT_BACKEND_SYNTHETIC
+        help
+            Select sensor input backend. SYNTHETIC generates zero windows.
+            UART reads frames from a configurable UART port/pin/baud.
+
+        config AUTOROE_INPUT_BACKEND_SYNTHETIC
+            bool "Synthetic (zero windows)"
+            help
+                Use synthetic zero-filled windows for testing.
+
+        config AUTOROE_INPUT_BACKEND_UART
+            bool "UART (real sensor data)"
+            help
+                Read sensor frames from the configured UART port.
+    endchoice
+
+    config AUTOROE_UART_PORT_NUM
+        int "UART port number (0=USB-Serial/JTAG, 1=UART1, 2=UART2)"
+        range 0 2
+        default 1
+        depends on AUTOROE_INPUT_BACKEND_UART
+        help
+            UART peripheral to use for sensor data input.
+            Default UART1 (GPIO configurable below).
+            UART0 is shared with USB-Serial/JTAG console.
+
+    config AUTOROE_UART_RX_GPIO
+        int "UART RX GPIO pin"
+        range 0 48
+        default 18
+        depends on AUTOROE_INPUT_BACKEND_UART
+        help
+            GPIO pin for UART RX (data from host injector).
+            Connect USB-UART adapter TX to this pin.
+            Default: GPIO18 for UART1.
+
+    config AUTOROE_UART_TX_GPIO
+        int "UART TX GPIO pin"
+        range 0 48
+        default 17
+        depends on AUTOROE_INPUT_BACKEND_UART
+        help
+            GPIO pin for UART TX (ack/response to host).
+            Connect USB-UART adapter RX to this pin.
+            Default: GPIO17 for UART1.
+
+    config AUTOROE_UART_BAUD
+        int "UART baud rate"
+        range 9600 3000000
+        default 921600
+        depends on AUTOROE_INPUT_BACKEND_UART
+        help
+            Baud rate for sensor data UART.
+            Default 921600. Supported: 115200, 921600, 1500000, 2000000.
+
+    config AUTOROE_UART_FRAME_TIMEOUT_MS
+        int "UART frame read timeout (ms)"
+        range 10 5000
+        default 500
+        depends on AUTOROE_INPUT_BACKEND_UART
+        help
+            Timeout for reading a complete UART frame.
+            Increase if seeing timeouts at lower baud rates.
+
     choice AUTOROE_TRANSPORT
         prompt "Transport backend"
         default AUTOROE_TRANSPORT_ESPNOW
