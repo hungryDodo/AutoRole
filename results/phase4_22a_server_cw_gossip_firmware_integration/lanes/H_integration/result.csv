@@ -1,0 +1,10 @@
+result,value
+integration_status,PASS
+lanes_merged,7
+conflicts,0
+summary_csv,PASS
+paper_ready_candidates_csv,PASS
+missing_evidence_csv,PASS
+claim_status_md,PASS
+overclaim_scan,CLEAN
+artifact_scan,CLEAN

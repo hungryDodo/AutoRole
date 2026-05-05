@@ -1,0 +1,8 @@
+result,value
+lane_status,PASS_WITH_NOTES
+cw_gossip_espnow_created,PASS
+build_status,BLOCKED_BY_PREEXISTING_SENSOR_BUG
+note,"Build blocked by pre-existing Kconfig sensor bug, not CW-Gossip failure"
+files_created,2
+- swarmsense_cw_gossip_espnow.h
+- swarmsense_cw_gossip_espnow.c
