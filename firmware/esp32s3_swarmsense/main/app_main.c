@@ -317,7 +317,7 @@ static void receiver_task(void* arg)
         /* Periodic summary every CSV_STATS_INTERVAL packets */
         if ((recv_count % CSV_STATS_INTERVAL) == 0) {
             uint32_t uptime_ms = (uint32_t)(esp_timer_get_time() / 1000);
-            printf("CSV_RECEIVER_STATS,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu\n",
+            printf("CSV_RECEIVER_STATS,%lu,%lu,%lu,%lu,%lu,%lu,%lu\n",
                    (unsigned long)recv_count,
                    (unsigned long)decode_ok,
                    (unsigned long)r_decode_fail,
