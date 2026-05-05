@@ -1,0 +1,21 @@
+=== LANE D START ===
+2026-05-05T05:22:27+00:00
+e7974a8bc0c26a345ca3e85ff008ca462f002d59
+=== step1 list artifacts ===
+=== step2 metadata parse ===
+NO_METADATA
+=== step3 tflite header ===
+=== step4 c array size ===
+NO_MODEL_DATA_CC
+=== step5 write validation csv ===
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/opt/conda/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: '$OUT/export_validation.csv'
+Traceback (most recent call last):
+  File "<stdin>", line 12, in <module>
+  File "/opt/conda/lib/python3.10/pathlib.py", line 1119, in open
+    return self._accessor.open(self, mode, buffering, encoding, errors,
+FileNotFoundError: [Errno 2] No such file or directory: '$OUT/export_validation.csv'
+Wrote 0 rows to export_validation.csv
