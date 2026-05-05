@@ -1,0 +1,2 @@
+lane,verdict,log_path,blocker
+B_flash_boot,PASS,flash_logs_present,
