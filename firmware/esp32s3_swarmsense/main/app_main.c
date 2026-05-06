@@ -424,10 +424,18 @@ void app_main(void)
     swarmsense_status_led_set_state(STATE_IDLE);
 
 #if IS_SENDER
+    #if CONFIG_AUTOROE_ENABLE_CW_GOSSIP
     xTaskCreate(sender_task, "sender", 4096, transport, 5, NULL);
     print_task_metrics("sender");
+    #else
+    ESP_LOGI(TAG, "CW-Gossip disabled — sender task not started");
+    #endif
 #else
+    #if CONFIG_AUTOROE_ENABLE_CW_GOSSIP
     xTaskCreate(receiver_task, "receiver", 4096, transport, 5, NULL);
     print_task_metrics("receiver");
+    #else
+    ESP_LOGI(TAG, "CW-Gossip disabled — receiver task not started");
+    #endif
 #endif
 }

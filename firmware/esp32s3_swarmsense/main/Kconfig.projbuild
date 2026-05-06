@@ -124,4 +124,13 @@ menu "AutoRole Configuration"
                 Use mock transport with ring buffer. No wireless.
     endchoice
 
+    config AUTOROE_ENABLE_CW_GOSSIP
+        bool "Enable CW-Gossip protocol (consensus-weighted gossip)"
+        default n
+        help
+            Enable CW-Gossip sender/receiver tasks for consensus-weighted
+            metadata exchange. When disabled (default), the node operates
+            without gossip — reduces code size and eliminates gossip task
+            overhead in the default build.
+
 endmenu
