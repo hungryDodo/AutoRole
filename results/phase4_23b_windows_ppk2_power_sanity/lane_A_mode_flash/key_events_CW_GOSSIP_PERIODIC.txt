@@ -1,0 +1,20 @@
+COM8 (sender):
+POWER_MODE_START mode=CW_GOSSIP_PERIODIC
+POWER_EVENT_START
+POWER_EVENT_END
+POWER_HEARTBEAT count=0
+CW_GOSSIP_SEND node=0 seq=0 label=0 confidence=800 margin=512 len=13
+CW_GOSSIP_RECV #1 node=0 label=2 conf=800 margin=512 seq=8 len=13
+CW_GOSSIP_UPDATE best_conf=800 best_label=2 (updated=1)
+CW_GOSSIP_DECISION label=2 conf=800 node=0
+
+COM11 (receiver):
+POWER_MODE_START mode=CW_GOSSIP_PERIODIC
+POWER_EVENT_START
+POWER_EVENT_END
+POWER_HEARTBEAT count=0
+CW_GOSSIP_SEND node=0 seq=0 label=0 confidence=800 margin=512 len=13
+CW_GOSSIP_RECV #1 node=0 label=2 conf=800 margin=512 seq=2 len=13
+CW_GOSSIP_UPDATE best_conf=800 best_label=2 (updated=1)
+CW_GOSSIP_DECISION label=2 conf=800 node=0
+*** PASS — CW-Gossip ESP-NOW test succeeded ***
