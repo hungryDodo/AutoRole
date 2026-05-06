@@ -159,4 +159,16 @@ menu "AutoRole Configuration"
             bool "UDP_REPLAY_RX"
     endchoice
 
+    config AUTOROE_RGB_LED_GPIO
+        int "RGB LED data GPIO"
+        default 48
+        help
+            GPIO for RGB LED data pin (WS2812B).
+
+    config AUTOROE_POWER_LED_OFF
+        bool "LED off by default in power modes"
+        default y
+        help
+            Default LED state in formal power profiling modes is OFF.
+
 endmenu

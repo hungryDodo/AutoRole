@@ -237,6 +237,43 @@ void swarmsense_status_led_deinit(void)
     ESP_LOGI(TAG, "Status LED deinitialized");
 }
 
+/* ── Phase 4.23a: explicit RGB LED power-mode control ── */
+
+void led_set_color(uint8_t r, uint8_t g, uint8_t b)
+{
+    if (!s_available) return;
+    set_color(r, g, b);
+}
+
+void led_off(void)
+{
+    if (!s_available) return;
+    set_color(LED_R_OFF, LED_G_OFF, LED_B_OFF);
+}
+
+void led_red(void)
+{
+    if (!s_available) return;
+    set_color(LED_R_RED, LED_G_RED, LED_B_RED);
+}
+
+void led_white(void)
+{
+    if (!s_available) return;
+    set_color(LED_R_WHITE, LED_G_WHITE, LED_B_WHITE);
+}
+
+void led_power_mode(uint8_t r, uint8_t g, uint8_t b)
+{
+    if (!s_available) return;
+#if CONFIG_AUTOROE_POWER_LED_OFF
+    (void)r; (void)g; (void)b;   // suppress unused-warning
+    led_off();
+#else
+    set_color(r, g, b);
+#endif
+}
+
 #else /* !CONFIG_AUTOROE_STATUS_LED_ENABLE — all stubs */
 
 static const char *TAG = "status_led";
@@ -263,5 +300,12 @@ void swarmsense_status_led_on_router_select(void)   {}
 void swarmsense_status_led_on_error(void)           {}
 void swarmsense_status_led_on_warn(void)            {}
 void swarmsense_status_led_deinit(void)             {}
+
+/* Phase 4.23a: power-mode stubs when LED is disabled */
+void led_set_color(uint8_t r, uint8_t g, uint8_t b) { (void)r; (void)g; (void)b; }
+void led_off(void)                                   {}
+void led_red(void)                                  {}
+void led_white(void)                                {}
+void led_power_mode(uint8_t r, uint8_t g, uint8_t b){ (void)r; (void)g; (void)b; }
 
 #endif /* CONFIG_AUTOROE_STATUS_LED_ENABLE */
