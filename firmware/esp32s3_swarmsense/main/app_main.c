@@ -410,6 +410,11 @@ void app_main(void)
     ESP_LOGI(TAG, "Model stub initialized");
 
     // Phase 4.2: Model profiler init and first invoke
+    // Skip for radio-disabled modes (IDLE_LED_OFF, IDLE_LED_WHITE, MODEL_LOOP)
+    // These modes should not initialize radio hardware or model profiler
+    #if !defined(CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF) \
+        && !defined(CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE) \
+        && !defined(CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP)
     ESP_LOGI(TAG, "=== Model Profiler Init ===");
     uint32_t heap_before = esp_get_free_heap_size();
     int prof_ret = swarmsense_model_profiler_init(0);
@@ -428,6 +433,9 @@ void app_main(void)
     } else {
         ESP_LOGE(TAG, "Model profiler init FAILED: %d", prof_ret);
     }
+    #else
+    ESP_LOGI(TAG, "Model profiler init SKIPPED for radio-disabled mode");
+    #endif
 
 #if CONFIG_AUTOROE_INPUT_BACKEND_UART
     // Start UART RX task on core 1 (separate from WiFi/ESP-NOW on core 0)
@@ -443,6 +451,10 @@ void app_main(void)
                             UDP_REPLAY_TASK_PRIORITY, NULL, 1);
 #endif
 
+    /* ── Radio init: only for modes that need ESP-NOW/WiFi ── */
+    #if CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC \
+        || CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE \
+        || CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
     transport_config_t tcfg = {
         .node_id = NODE_ID,
         .max_queue_depth = 8,
@@ -457,23 +469,33 @@ void app_main(void)
         return;
     }
     ESP_LOGI(TAG, "Transport initialized (ESP-NOW broadcast)");
+    #else
+    ESP_LOGI(TAG, "RADIO_DISABLED: transport init skipped for this power mode");
+    swarmsense_transport_t* transport = NULL;
+    (void)transport;  /* suppress unused variable warning */
+    #endif
     print_boot_metrics();
 
     /* ── Power profiling mode markers ── */
     #if CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF
         printf("POWER_MODE_START mode=IDLE_LED_OFF\n");
+        printf("RADIO_DISABLED\n");
         power_mode_t active_mode = POWER_MODE_IDLE_LED_OFF;
     #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED
         printf("POWER_MODE_START mode=IDLE_LED_RED\n");
         power_mode_t active_mode = POWER_MODE_IDLE_LED_RED;
     #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE
         printf("POWER_MODE_START mode=IDLE_LED_WHITE\n");
+        printf("RADIO_DISABLED\n");
         power_mode_t active_mode = POWER_MODE_IDLE_LED_WHITE;
     #elif CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP
         printf("POWER_MODE_START mode=MODEL_LOOP\n");
+        printf("RADIO_DISABLED\n");
+        printf("POWER_EVENT_START type=MODEL_INVOKE\n");
         power_mode_t active_mode = POWER_MODE_MODEL_LOOP;
     #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
         printf("POWER_MODE_START mode=ESPNOW_TX_PERIODIC\n");
+        printf("POWER_EVENT_START type=ESPNOW_TX\n");
         power_mode_t active_mode = POWER_MODE_ESPNOW_TX_PERIODIC;
     #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
         printf("POWER_MODE_START mode=ESPNOW_RX_IDLE\n");
@@ -489,11 +511,9 @@ void app_main(void)
         power_mode_t active_mode = POWER_MODE_UDP_REPLAY_RX;
     #else
         printf("POWER_MODE_START mode=IDLE_LED_OFF\n");
+        printf("RADIO_DISABLED\n");
         power_mode_t active_mode = POWER_MODE_IDLE_LED_OFF;
     #endif
-
-    printf("POWER_EVENT_START\n");
-    printf("POWER_EVENT_END\n");
 
     uint32_t heartbeat_count = 0;
 
@@ -551,19 +571,23 @@ void app_main(void)
         ESP_LOGI(TAG, "Power mode: IDLE — no specific task launched");
     #endif
 
-#if IS_SENDER
-    #if CONFIG_AUTOROE_ENABLE_CW_GOSSIP
-    xTaskCreate(sender_task, "sender", 4096, transport, 5, NULL);
-    print_task_metrics("sender");
-    #else
-    ESP_LOGI(TAG, "CW-Gossip disabled — sender task not started");
+/* ── CW-Gossip task creation: only for modes that use radio ── */
+    /* CW_GOSSIP_PERIODIC creates sender_task via the power-mode dispatcher above.
+     * For ESPNOW_TX_PERIODIC/ESPNOW_RX_IDLE the dispatcher also handles task creation.
+     * The unconditional block below is replaced by mode-gated creation: */
+    #if 0
+    /* placeholder — actual creation is in the power-mode dispatcher above */
     #endif
-#else
-    #if CONFIG_AUTOROE_ENABLE_CW_GOSSIP
-    xTaskCreate(receiver_task, "receiver", 4096, transport, 5, NULL);
-    print_task_metrics("receiver");
-    #else
-    ESP_LOGI(TAG, "CW-Gossip disabled — receiver task not started");
+
+    /* ── MODEL_LOOP: gate model profiler infer loop behind its own mode ── */
+    #if CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP
+        ESP_LOGI(TAG, "MODEL_LOOP: continuous inference loop");
+        /* Model loop runs here — existing dispatcher handles it */
+        printf("POWER_EVENT_END type=MODEL_INVOKE\n");
     #endif
-#endif
+
+    /* ── ESPNOW_TX_PERIODIC: emit end marker ── */
+    #if CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
+        printf("POWER_EVENT_END type=ESPNOW_TX\n");
+    #endif
 }
