@@ -1,0 +1,8 @@
+firmware/esp32s3_swarmsense/main/app_main.c:30:#if CONFIG_AUTOROE_INPUT_BACKEND_UART
+firmware/esp32s3_swarmsense/main/app_main.c:381:#if CONFIG_AUTOROE_INPUT_BACKEND_UART
+firmware/esp32s3_swarmsense/components/swarmsense_sensor_input/swarmsense_sensor_input.c:6:#if CONFIG_AUTOROE_INPUT_BACKEND_UART
+firmware/esp32s3_swarmsense/components/swarmsense_sensor_input/swarmsense_sensor_input.c:13:#if CONFIG_AUTOROE_INPUT_BACKEND_UART
+firmware/esp32s3_swarmsense/components/swarmsense_sensor_input/swarmsense_sensor_input.c:41:#if CONFIG_AUTOROE_INPUT_BACKEND_UART
+firmware/esp32s3_swarmsense/components/swarmsense_sensor_input/swarmsense_sensor_input.c:77:#if CONFIG_AUTOROE_INPUT_BACKEND_UART
+firmware/esp32s3_swarmsense/components/swarmsense_sensor_input/swarmsense_sensor_input.c:105:#if CONFIG_AUTOROE_INPUT_BACKEND_UART
+firmware/esp32s3_swarmsense/components/swarmsense_sensor_input/swarmsense_sensor_input.c:224:#if CONFIG_AUTOROE_INPUT_BACKEND_UART
