@@ -1,0 +1,2 @@
+lane,verdict,log_path,blocker
+A_default_latency,PASS,clean_boot_no_UART,

@@ -1,0 +1,3 @@
+lane,verdict
+A_default_latency,PASS
+B_cw_gossip_smoke,PASS

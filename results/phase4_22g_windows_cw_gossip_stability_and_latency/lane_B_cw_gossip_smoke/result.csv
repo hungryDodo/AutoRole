@@ -1,0 +1,2 @@
+lane,verdict,log_path,blocker
+B_cw_gossip_smoke,PASS,all_markers_clean_boot_no_UART,
