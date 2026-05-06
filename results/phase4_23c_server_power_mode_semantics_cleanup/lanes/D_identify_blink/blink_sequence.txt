@@ -1,0 +1,50 @@
+Identify Blink Sequence (Phase 4.23c, Lane D)
+==============================================
+
+Overview
+--------
+The identify blink provides physical board identification before formal power
+measurement begins. It runs after transport init/boot metrics but BEFORE the
+power mode dispatch, so it does not affect the formal measurement LED state.
+
+Sequence
+--------
+1. After print_boot_metrics()
+2. If CONFIG_AUTOROE_IDENTIFY_BLINK=y:
+   - SENDER:   blink once  → green LED on 500 ms, off 500 ms, then off for measurement
+   - RECEIVER: blink twice → green LED on 500 ms, off 500 ms, on 500 ms, off 500 ms, then off for measurement
+3. LED is explicitly turned off before power mode dispatch begins
+
+Kconfig
+-------
+  config AUTOROE_IDENTIFY_BLINK
+      bool "Identify blink: 1x sender, 2x receiver, then LED off"
+      default n
+      help
+          Before formal measurement: sender blinks once (green), receiver blinks twice (green),
+          then LED off for measurement. Allows physical board identification even when
+          measurement LED is off.
+
+Code Location
+-------------
+  firmware/esp32s3_swarmsense/main/app_main.c
+  After: print_boot_metrics()
+  Before: Power profiling mode markers (#if CONFIG_AUTOROE_POWER_MODE_*)
+
+Functions Used
+--------------
+  led_set_color(0, 255, 0)  → green LED on (via swarmsense_status_led)
+  led_off()                  → all LEDs off (via swarmsense_status_led)
+  vTaskDelay(pdMS_TO_TICKS(500))
+
+Effect on Measurement
+--------------------
+None. The identify blink runs before POWER_MODE_START is printed and before
+the mode-specific LED state is set. After the blink sequence the LED is
+explicitly turned off, so the formal measurement starts with LED off as
+expected for IDLE_LED_OFF mode.
+
+Build Integration
+-----------------
+Enable via: idf.py menuconfig → AutoRole Configuration → Identify blink
+Default: disabled (n)
