@@ -1,0 +1,227 @@
+PHASE 4.23C — LANE A: POWER MODE INIT PATH AUDIT
+Worktree: phase4_23c_server_power_mode_semantics_cleanup/a_mode_contract_audit
+Firmware: firmware/esp32s3_swarmsense
+Audited: app_main.c + all components
+
+=====================================================================
+0. CONTRACT (from task brief)
+=====================================================================
+
+Mode                      | Expected active components
+--------------------------|----------------------------------------------
+IDLE_LED_OFF              | LED off, no model, no Wi-Fi, no ESP-NOW,
+                          | no UDP, no BLE, no UART task, no CW-Gossip,
+                          | no receiver task
+IDLE_LED_WHITE            | Same as IDLE_LED_OFF but RGB white on
+MODEL_LOOP                | LED off, model invoke loop only, no ESP-NOW/Wi-Fi/UDP/BLE/UART
+ESPNOW_TX_PERIODIC        | LED off, ESP-NOW init, periodic TX only, no model/CW-Gossip
+ESPNOW_RX_IDLE           | LED off, ESP-NOW init, RX only, no model/CW-Gossip
+CW_GOSSIP_PERIODIC        | LED off, ESP-NOW init, role-explicit SENDER or RECEIVER
+
+=====================================================================
+1. ALL INIT CALLS FOUND (line numbers from app_main.c unless noted)
+=====================================================================
+
+app_main.c:401  swarmsense_status_led_init()
+  — Called unconditionally before any power mode selection
+  — Appropriate: LED is always init'd regardless of mode (state changes per mode)
+
+app_main.c:409  swarmsense_model_init()
+  — Called unconditionally before power mode block
+  — Should be conditional: only MODEL_LOOP, FLASH_REPLAY_MODEL_LOOP need model
+
+app_main.c:415  swarmsense_model_profiler_init(0)
+  — Called unconditionally before power mode block
+  — Should be conditional: only MODEL_LOOP, FLASH_REPLAY_MODEL_LOOP need profiler
+
+app_main.c:434  xTaskCreatePinnedToCore(uart_rx_task, ...)
+  — Guarded: #if CONFIG_AUTOROE_INPUT_BACKEND_UART
+  — Only active when CONFIG_AUTOROE_INPUT_BACKEND_UART=y, which is a build-time
+    input-backend selection (NOT a power mode selection)
+  — Problematic: UART task consumes power regardless of which power mode is selected
+
+app_main.c:441  xTaskCreatePinnedToCore(udp_replay_rx_task, ...)
+  — Guarded: #if CONFIG_AUTOROE_ENABLE_UDP_REPLAY
+  — Same issue as UART task — runs even in IDLE modes
+
+app_main.c:452  swarmsense_transport_init(&tcfg, &transport)
+  — Called unconditionally before power mode block
+  — In swarmsense_transport_espnow.c this calls esp_now_init() and esp_wifi_init()
+    (wifi_init_softap at line 81)
+  — Should be conditional: only ESPNOW_TX_PERIODIC, ESPNOW_RX_IDLE, CW_GOSSIP_PERIODIC
+    need transport
+
+app_main.c:556  xTaskCreate(sender_task, "sender", ...)
+  — Placed AFTER all power mode #if blocks, unconditionally (lines 554-560)
+  — Runs for ALL roles and ALL power modes where IS_SENDER=1 and CW_GOSSIP enabled
+  — Problem: runs in IDLE_LED_OFF, IDLE_LED_WHITE, MODEL_LOOP modes
+    (contradicts contracts — those modes have no radio)
+
+app_main.c:563  xTaskCreate(receiver_task, "receiver", ...)
+  — Same unconditional placement (lines 561-568)
+  — Runs in IDLE modes as well — violates contract
+
+=====================================================================
+2. COMPONENT-LEVEL INIT (swarmsense_transport_espnow.c)
+=====================================================================
+
+swarmsense_transport_espnow.c:109  nvs_flash_init()
+  — Inside swarmsense_transport_init(), called unconditionally
+
+swarmsense_transport_espnow.c:117  wifi_init_softap() → esp_wifi_init()
+  — Inside swarmsense_transport_init(), unconditionally called
+  — This is the Wi-Fi driver init, always runs when transport is init'd
+
+swarmsense_transport_espnow.c:120  esp_now_init()
+  — Inside swarmsense_transport_init(), unconditionally called
+
+swarmsense_transport_espnow.c:121  esp_now_register_send_cb(espnow_send_cb)
+  — Registers ESP-NOW send callback unconditionally
+
+swarmsense_transport_espnow.c:122  esp_now_register_recv_cb(espnow_recv_cb)
+  — Registers ESP-NOW receive callback unconditionally
+  — espnow_recv_cb contains ENERGY_MARK_ESPNOW_RECV at line 60
+
+swarmsense_transport_espnow.c:60  ENERGY_MARK_ESPNOW_RECV
+  — This marker fires on every ESP-NOW RX packet received
+  — Problem: when IDLE_LED_OFF mode boots and ESP-NOW transport is active,
+    any incoming ESP-NOW packet will fire this marker and corrupt the idle baseline
+
+=====================================================================
+3. PROBLEMATIC UNCONDITIONAL CALLS — MISSING POWER MODE GUARDS
+=====================================================================
+
+[C1] swarmsense_model_init()
+  File: app_main.c:409
+  Current: Called before power mode selection
+  Contract violation: IDLE_LED_OFF, IDLE_LED_WHITE, ESPNOW_TX_PERIODIC,
+    ESPNOW_RX_IDLE, CW_GOSSIP_PERIODIC, UDP_REPLAY_RX must NOT init model
+  Fix: Guard with #if CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP ||
+              CONFIG_AUTOROE_POWER_MODE_FLASH_REPLAY_MODEL_LOOP
+
+[C2] swarmsense_model_profiler_init(0)
+  File: app_main.c:415
+  Current: Called unconditionally
+  Contract violation: Same modes as C1 must not init profiler
+  Fix: Same guard as C1
+
+[C3] swarmsense_transport_init() → esp_wifi_init() + esp_now_init()
+  File: app_main.c:452 (transport init) → swarmsense_transport_espnow.c:117,120
+  Current: Called unconditionally; initializes Wi-Fi and ESP-NOW for ALL modes
+  Contract violation:
+    - IDLE_LED_OFF, IDLE_LED_WHITE, MODEL_LOOP must NOT have ESP-NOW/Wi-Fi
+    - ENERGY_MARK_ESPNOW_RECV (line 60 of espnow transport) fires on any RX,
+      corrupting idle baseline for IDLE modes
+  Fix: Guard with ESPNOW_TX_PERIODIC || ESPNOW_RX_IDLE || CW_GOSSIP_PERIODIC
+
+[C4] xTaskCreate(sender_task) — unconditional after #if blocks
+  File: app_main.c:556
+  Current: Unconditional sender task start for IS_SENDER builds
+  Contract violation: IDLE_LED_OFF, IDLE_LED_WHITE modes must NOT start sender
+  Note: The #if CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC block at line 528
+    tries to start sender_task there too, but the unconditional block at 554
+    overrides and starts it in ALL modes
+  Fix: Move into #if CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC ||
+              CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC blocks, remove
+              the post-mode-block unconditional start
+
+[C5] xTaskCreate(receiver_task) — unconditional after #if blocks
+  File: app_main.c:563
+  Current: Unconditional receiver task start for IS_RECEIVER builds
+  Contract violation: IDLE_LED_OFF, IDLE_LED_WHITE modes must NOT start receiver
+  Fix: Same as C4
+
+[C6] xTaskCreatePinnedToCore(uart_rx_task)
+  File: app_main.c:434
+  Current: Guarded by #if CONFIG_AUTOROE_INPUT_BACKEND_UART but that is NOT a
+    power mode guard — it is a build-time input backend selection
+  Contract violation: IDLE_LED_OFF, IDLE_LED_WHITE, ESPNOW_TX_PERIODIC,
+    ESPNOW_RX_IDLE, CW_GOSSIP_PERIODIC must NOT run UART task
+  Fix: Add CONFIG_AUTOROE_POWER_MODE_* guard (only FLASH_REPLAY_MODEL_LOOP
+    or MODEL_LOOP with UART backend should start uart_rx_task)
+
+[C7] xTaskCreatePinnedToCore(udp_replay_rx_task)
+  File: app_main.c:441
+  Current: Guarded by #if CONFIG_AUTOROE_ENABLE_UDP_REPLAY but that is NOT a
+    power mode guard
+  Contract violation: Only UDP_REPLAY_RX mode should run this task
+  Fix: Add CONFIG_AUTOROE_POWER_MODE_UDP_REPLAY_RX guard
+
+=====================================================================
+4. CORRECTLY GUARDED CALLS
+=====================================================================
+
+app_main.c:531  xTaskCreate(sender_task) for ESPNOW_TX_PERIODIC — guarded ✓
+app_main.c:536  xTaskCreate(receiver_task) for ESPNOW_RX_IDLE — guarded ✓
+app_main.c:541  xTaskCreate(sender_task) for CW_GOSSIP_PERIODIC — guarded ✓
+
+Note: The above guards are correct within the #if block (lines 525-552), but
+they are followed by unconditional task starts at lines 556/563 that shadow
+them and start the tasks in ALL modes.
+
+=====================================================================
+5. ENERGY MARK CONTAMINATION
+=====================================================================
+
+espnow_recv_cb (swarmsense_transport_espnow.c:55-78) fires ENERGY_MARK_ESPNOW_RECV
+on every received ESP-NOW packet. This is appropriate for ESPNOW_RX_IDLE and
+CW_GOSSIP_PERIODIC modes, but catastrophic for IDLE_LED_OFF:
+  — IDLE_LED_OFF should measure baseline power with radio DISABLED
+  — Any incoming ESP-NOW packet (e.g., from a peer node running ESPNOW_TX_PERIODIC)
+    received on the unconditionally-initialized ESP-NOW transport fires the marker
+    and invalidates the idle measurement
+  — This is the core issue identified in the task brief:
+    "IDLE_LED_OFF currently initializes ESP-NOW transport and receives
+    ENERGY_MARK_ESPNOW_RECV, which invalidates the idle baseline"
+
+=====================================================================
+6. SUMMARY TABLE
+=====================================================================
+
+Init Call                    | File:Line         | Modes That Need It             | Status
+-----------------------------|--------------------|--------------------------------|--------
+swarmsense_status_led_init   | app_main.c:401    | ALL (state changes per mode)   | OK
+swarmsense_model_init        | app_main.c:409     | MODEL_LOOP, FLASH_REPLAY_*     | MISSING GUARD
+swarmsense_model_profiler_init| app_main.c:415    | MODEL_LOOP, FLASH_REPLAY_*     | MISSING GUARD
+swarmsense_transport_init    | app_main.c:452     | ESPNOW_TX, ESPNOW_RX, CW_GOSSIP| MISSING GUARD
+  → esp_wifi_init            | espnow.c:117       | (same)                        | MISSING GUARD
+  → esp_now_init             | espnow.c:120       | (same)                        | MISSING GUARD
+  → esp_now_register_recv_cb | espnow.c:122       | (same) — fires ENERGY_MARK     | MISSING GUARD
+xTaskCreate uart_rx_task    | app_main.c:434     | FLASH_REPLAY_MODEL_LOOP only   | MISSING POWER MODE GUARD
+xTaskCreate udp_replay_rx_task| app_main.c:441    | UDP_REPLAY_RX only             | MISSING POWER MODE GUARD
+xTaskCreate sender_task      | app_main.c:556     | ESPNOW_TX_PERIODIC, CW_GOSSIP  | MISSING GUARD (shadowed)
+xTaskCreate receiver_task    | app_main.c:563     | ESPNOW_RX_IDLE                 | MISSING GUARD (shadowed)
+
+=====================================================================
+7. RECOMMENDED FIXES (for reference — NO code changes in this audit)
+=====================================================================
+
+The following changes are implied by the contract audit (for implementer review):
+
+F1: Wrap swarmsense_model_init() (app_main.c:409) in:
+      #if CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP || CONFIG_AUTOROE_POWER_MODE_FLASH_REPLAY_MODEL_LOOP
+      swarmsense_model_init();
+      #endif
+
+F2: Wrap swarmsense_model_profiler_init() (app_main.c:415) in same guard.
+
+F3: Wrap swarmsense_transport_init() (app_main.c:452) in:
+      #if CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC || \
+          CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE || \
+          CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
+      swarmsense_transport_init(...);
+      #endif
+
+F4: Remove unconditional xTaskCreate(sender_task) at app_main.c:556
+    (replace with conditional inside #if block only).
+
+F5: Remove unconditional xTaskCreate(receiver_task) at app_main.c:563
+    (replace with conditional inside #if block only).
+
+F6: Add power mode guard to uart_rx_task creation (app_main.c:434).
+
+F7: Add power mode guard to udp_replay_rx_task creation (app_main.c:441).
+
+=====================================================================
+END OF AUDIT
+=====================================================================
