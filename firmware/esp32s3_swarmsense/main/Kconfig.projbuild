@@ -133,4 +133,18 @@ menu "AutoRole Configuration"
             without gossip — reduces code size and eliminates gossip task
             overhead in the default build.
 
+    config AUTOROE_ENABLE_UDP_REPLAY
+        bool "Enable UDP replay input"
+        default n
+        help
+            Enable UDP receiver for replay packet injection from PC.
+            NOT board-proven in this phase.
+
+    config AUTOROE_UDP_REPLAY_PORT
+        int "UDP replay port"
+        default 7000
+        depends on AUTOROE_ENABLE_UDP_REPLAY
+        help
+            UDP port for receiving replay packets from host PC.
+
 endmenu
