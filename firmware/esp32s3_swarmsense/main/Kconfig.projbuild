@@ -185,4 +185,12 @@ menu "AutoRole Configuration"
         help
             UDP port for receiving replay packets from host PC.
 
+    config AUTOROE_IDENTIFY_BLINK
+        bool "Identify blink: 1x sender, 2x receiver, then LED off"
+        default n
+        help
+            Before formal measurement: sender blinks once (green), receiver blinks twice (green),
+            then LED off for measurement. Allows physical board identification even when
+            measurement LED is off.
+
 endmenu

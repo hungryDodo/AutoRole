@@ -516,6 +516,29 @@ void app_main(void)
     ESP_LOGI(TAG, "Transport initialized (ESP-NOW broadcast)");
     print_boot_metrics();
 
+#if CONFIG_AUTOROE_IDENTIFY_BLINK
+    /* ── Identify blink: physical board identification before measurement ── */
+    if (IS_SENDER) {
+        /* Sender blinks once: 500 ms green on, 500 ms off */
+        led_set_color(0, 255, 0);
+        vTaskDelay(pdMS_TO_TICKS(500));
+        led_off();
+        vTaskDelay(pdMS_TO_TICKS(500));
+    } else {
+        /* Receiver blinks twice: 2× (500 ms green on, 500 ms off) */
+        for (int i = 0; i < 2; i++) {
+            led_set_color(0, 255, 0);
+            vTaskDelay(pdMS_TO_TICKS(500));
+            led_off();
+            if (i < 1) {
+                vTaskDelay(pdMS_TO_TICKS(500));
+            }
+        }
+    }
+    /* Ensure LED is off before formal measurement begins */
+    led_off();
+#endif /* CONFIG_AUTOROE_IDENTIFY_BLINK */
+
     /* ── Power profiling mode markers ── */
     #if CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF
         printf("POWER_MODE_START role=%s mode=IDLE_LED_OFF\n", ROLE_NAME);
