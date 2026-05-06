@@ -1,0 +1,17 @@
+MODEL_PROFILER_INIT TFLM arena=65536
+MODEL_PROFILER_INIT_OK input_bytes=2700 output_bytes=12
+MODEL_PROFILER_RESULT invoke_us=23793 arena_bytes=65536 free_heap_before=247568 free_heap_after=247568 min_free_heap=247568 label=3 confidence_q=1134 margin_q=680
+CW_GOSSIP_RECV #1 node=0 label=3 conf=800 margin=512 seq=3 len=13
+CW_GOSSIP_UPDATE best_conf=800 best_label=3 (updated=1)
+CW_GOSSIP_DECISION label=3 conf=800 node=0
+CW_GOSSIP_RECV #2 node=0 label=4 conf=800 margin=512 seq=4 len=13
+CW_GOSSIP_DECISION label=3 conf=800 node=0
+CW_GOSSIP_RECV #3 node=0 label=5 conf=800 margin=512 seq=5 len=13
+CW_GOSSIP_DECISION label=3 conf=800 node=0
+CW_GOSSIP_RECV #4 node=0 label=0 conf=800 margin=512 seq=6 len=13
+CW_GOSSIP_DECISION label=3 conf=800 node=0
+CW_GOSSIP_RECV #5 node=0 label=1 conf=800 margin=512 seq=7 len=13
+CW_GOSSIP_DECISION label=3 conf=800 node=0
+*** PASS — CW-Gossip ESP-NOW test succeeded ***
+UART_TASK_START: 0 (not present in output)
+Errors: 0

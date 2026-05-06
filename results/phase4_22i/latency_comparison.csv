@@ -1,0 +1,5 @@
+lane,source,model,invoke_us,role,uart_task_start,errors,notes
+A,origin/main(ec4353c),NAS_CNN1D_32_2_5_INT8,23773,RECEIVER,0,0,baseline no ENERGY_MARK
+B,phase4_22h(6b01966),NAS_CNN1D_32_2_5_INT8,23785,RECEIVER,0,0,ENERGY_MARK guarded
+C_sender,phase4_22h(6b01966),NAS_CNN1D_32_2_5_INT8,23772,SENDER,0,0,CW-Gossip enabled
+C_receiver,phase4_22h(6b01966),NAS_CNN1D_32_2_5_INT8,23793,RECEIVER,0,0,CW-Gossip recv+decision
