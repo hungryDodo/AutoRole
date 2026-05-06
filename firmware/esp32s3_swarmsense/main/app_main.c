@@ -75,6 +75,56 @@ static void uart_rx_task(void* arg) {
 }
 #endif /* CONFIG_AUTOROE_INPUT_BACKEND_UART */
 
+#if CONFIG_AUTOROE_ENABLE_UDP_REPLAY
+// NOTE: UDP_REPLAY not board-measured in this phase
+#include "swarmsense_udp_replay.h"
+
+#define UDP_REPLAY_TASK_STACK_WORDS 4096
+#define UDP_REPLAY_TASK_PRIORITY     5
+
+static void udp_replay_rx_task(void* arg) {
+    (void)arg;
+    ESP_LOGI("udp_replay_task", "UDP_REPLAY_TASK_START port=%d",
+             CONFIG_AUTOROE_UDP_REPLAY_PORT);
+
+    printf("AUTOROE_BACKEND=UDP_REPLAY\n");
+
+    // NOTE: UDP_REPLAY not board-measured in this phase
+    int init_ret = swarmsense_udp_replay_init(CONFIG_AUTOROE_UDP_REPLAY_PORT);
+    if (init_ret != 0) {
+        ESP_LOGE("udp_replay_task", "UDP_REPLAY init failed: %d", init_ret);
+        printf("UDP_REPLAY_INIT_FAILED\n");
+        return;
+    }
+
+    float window_buf[CNN1D_SMALL_TIMESTEPS * CNN1D_SMALL_CHANNELS];
+    int window_count = 0;
+
+    while (1) {
+        size_t n_samples = CNN1D_SMALL_TIMESTEPS * CNN1D_SMALL_CHANNELS;
+        int ret = swarmsense_udp_replay_recv(window_buf, &n_samples);
+
+        if (ret == 0) {
+            window_count++;
+            printf("UDP_REPLAY_INVOKE_START window=%d samples=%zu\n", window_count, n_samples);
+
+            profiler_result_t prof_result;
+            int infer_ret = swarmsense_model_profiler_infer(&prof_result);
+
+            if (infer_ret == 0) {
+                printf("UDP_REPLAY_INVOKE_DONE invoke_us=%lld window=%d\n",
+                       (long long)prof_result.invoke_us, window_count);
+            } else {
+                printf("UDP_REPLAY_INVOKE_FAILED status=%d window=%d\n",
+                       infer_ret, window_count);
+            }
+        } else {
+            vTaskDelay(pdMS_TO_TICKS(50));
+        }
+    }
+}
+#endif /* CONFIG_AUTOROE_ENABLE_UDP_REPLAY */
+
 static const char* TAG = "swarmsense";
 
 #ifndef AUTOROE_ROLE_RECEIVER
@@ -384,6 +434,13 @@ void app_main(void)
     xTaskCreatePinnedToCore(uart_rx_task, "uart_rx",
                             UART_TASK_STACK_WORDS, NULL,
                             UART_TASK_PRIORITY, NULL, 1);
+#endif
+
+#if CONFIG_AUTOROE_ENABLE_UDP_REPLAY
+    // NOTE: UDP_REPLAY not board-measured in this phase
+    xTaskCreatePinnedToCore(udp_replay_rx_task, "udp_replay_rx",
+                            UDP_REPLAY_TASK_STACK_WORDS, NULL,
+                            UDP_REPLAY_TASK_PRIORITY, NULL, 1);
 #endif
 
     transport_config_t tcfg = {
