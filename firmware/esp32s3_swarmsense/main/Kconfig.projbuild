@@ -133,4 +133,30 @@ menu "AutoRole Configuration"
             without gossip — reduces code size and eliminates gossip task
             overhead in the default build.
 
+    choice AUTOROE_POWER_MODE
+        prompt "Power profiling mode"
+        default AUTOROE_POWER_MODE_IDLE_LED_OFF
+        help
+            Select power profiling mode.
+
+        config AUTOROE_POWER_MODE_IDLE_LED_OFF
+            bool "IDLE_LED_OFF"
+        config AUTOROE_POWER_MODE_IDLE_LED_RED
+            bool "IDLE_LED_RED"
+        config AUTOROE_POWER_MODE_IDLE_LED_WHITE
+            bool "IDLE_LED_WHITE"
+        config AUTOROE_POWER_MODE_MODEL_LOOP
+            bool "MODEL_LOOP"
+        config AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
+            bool "ESPNOW_TX_PERIODIC"
+        config AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
+            bool "ESPNOW_RX_IDLE"
+        config AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
+            bool "CW_GOSSIP_PERIODIC"
+        config AUTOROE_POWER_MODE_FLASH_REPLAY_MODEL_LOOP
+            bool "FLASH_REPLAY_MODEL_LOOP"
+        config AUTOROE_POWER_MODE_UDP_REPLAY_RX
+            bool "UDP_REPLAY_RX"
+    endchoice
+
 endmenu
