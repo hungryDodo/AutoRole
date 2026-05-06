@@ -178,6 +178,59 @@ static void print_boot_metrics(void)
            free_heap, min_free, ROLE_NAME, NODE_ID);
 }
 
+/* ── LED state string by power mode ── */
+static const char* led_state_for_mode(void)
+{
+    #if CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF
+        return "off";
+    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED
+        return "red";
+    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE
+        return "white";
+    #else
+        return "auto";
+    #endif
+}
+
+/* ── Power mode string from kconfig ── */
+static const char* power_mode_kconfig_string(void)
+{
+    #if CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF
+        return "IDLE_LED_OFF";
+    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED
+        return "IDLE_LED_RED";
+    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE
+        return "IDLE_LED_WHITE";
+    #elif CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP
+        return "MODEL_LOOP";
+    #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
+        return "ESPNOW_TX_PERIODIC";
+    #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
+        return "ESPNOW_RX_IDLE";
+    #elif CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
+        return "CW_GOSSIP_PERIODIC";
+    #elif CONFIG_AUTOROE_POWER_MODE_FLASH_REPLAY_MODEL_LOOP
+        return "FLASH_REPLAY_MODEL_LOOP";
+    #elif CONFIG_AUTOROE_POWER_MODE_UDP_REPLAY_RX
+        return "UDP_REPLAY_RX";
+    #else
+        return "IDLE_LED_OFF";
+    #endif
+}
+
+/* ── Board identity log (printed before any init) ── */
+static void print_board_identity(void)
+{
+    uint8_t mac[6];
+    esp_read_mac(mac, ESP_MAC_WIFI_STA);
+    printf("BOARD_BOOT role=%s power_mode=%s mac=%02X:%02X:%02X:%02X:%02X:%02X node_id=%d\n",
+           ROLE_NAME,
+           power_mode_kconfig_string(),
+           mac[0], mac[1], mac[2], mac[3], mac[4], mac[5],
+           CONFIG_AUTOROE_NODE_ID);
+    printf("LED_STATE=%s\n", led_state_for_mode());
+}
+
 /* ── Stack high-water mark (printed periodically) ── */
 static void print_task_metrics(const char* task_name)
 {
@@ -392,6 +445,10 @@ static void receiver_task(void* arg)
 void app_main(void)
 {
     ESP_LOGI(TAG, "=== SwarmSense ESP-NOW Two-Node Smoke ===");
+
+    /* ── Board identity — printed before any init ── */
+    print_board_identity();
+
     ESP_LOGI(TAG, "Role: %s", ROLE_NAME);
     ESP_LOGI(TAG, "Node ID: %d", NODE_ID);
 
@@ -461,34 +518,34 @@ void app_main(void)
 
     /* ── Power profiling mode markers ── */
     #if CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF
-        printf("POWER_MODE_START mode=IDLE_LED_OFF\n");
+        printf("POWER_MODE_START role=%s mode=IDLE_LED_OFF\n", ROLE_NAME);
         power_mode_t active_mode = POWER_MODE_IDLE_LED_OFF;
     #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED
-        printf("POWER_MODE_START mode=IDLE_LED_RED\n");
+        printf("POWER_MODE_START role=%s mode=IDLE_LED_RED\n", ROLE_NAME);
         power_mode_t active_mode = POWER_MODE_IDLE_LED_RED;
     #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE
-        printf("POWER_MODE_START mode=IDLE_LED_WHITE\n");
+        printf("POWER_MODE_START role=%s mode=IDLE_LED_WHITE\n", ROLE_NAME);
         power_mode_t active_mode = POWER_MODE_IDLE_LED_WHITE;
     #elif CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP
-        printf("POWER_MODE_START mode=MODEL_LOOP\n");
+        printf("POWER_MODE_START role=%s mode=MODEL_LOOP\n", ROLE_NAME);
         power_mode_t active_mode = POWER_MODE_MODEL_LOOP;
     #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
-        printf("POWER_MODE_START mode=ESPNOW_TX_PERIODIC\n");
+        printf("POWER_MODE_START role=%s mode=ESPNOW_TX_PERIODIC\n", ROLE_NAME);
         power_mode_t active_mode = POWER_MODE_ESPNOW_TX_PERIODIC;
     #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
-        printf("POWER_MODE_START mode=ESPNOW_RX_IDLE\n");
+        printf("POWER_MODE_START role=%s mode=ESPNOW_RX_IDLE\n", ROLE_NAME);
         power_mode_t active_mode = POWER_MODE_ESPNOW_RX_IDLE;
     #elif CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
-        printf("POWER_MODE_START mode=CW_GOSSIP_PERIODIC\n");
+        printf("POWER_MODE_START role=%s mode=CW_GOSSIP_PERIODIC\n", ROLE_NAME);
         power_mode_t active_mode = POWER_MODE_CW_GOSSIP_PERIODIC;
     #elif CONFIG_AUTOROE_POWER_MODE_FLASH_REPLAY_MODEL_LOOP
-        printf("POWER_MODE_START mode=FLASH_REPLAY_MODEL_LOOP\n");
+        printf("POWER_MODE_START role=%s mode=FLASH_REPLAY_MODEL_LOOP\n", ROLE_NAME);
         power_mode_t active_mode = POWER_MODE_FLASH_REPLAY_MODEL_LOOP;
     #elif CONFIG_AUTOROE_POWER_MODE_UDP_REPLAY_RX
-        printf("POWER_MODE_START mode=UDP_REPLAY_RX\n");
+        printf("POWER_MODE_START role=%s mode=UDP_REPLAY_RX\n", ROLE_NAME);
         power_mode_t active_mode = POWER_MODE_UDP_REPLAY_RX;
     #else
-        printf("POWER_MODE_START mode=IDLE_LED_OFF\n");
+        printf("POWER_MODE_START role=%s mode=IDLE_LED_OFF\n", ROLE_NAME);
         power_mode_t active_mode = POWER_MODE_IDLE_LED_OFF;
     #endif
 
