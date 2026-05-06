@@ -26,6 +26,7 @@
 #include "swarmsense_status_led.h"
 #include "swarmsense_model_profiler.h"
 #include "swarmsense_cw_gossip.h"
+#include "swarmsense_power_mode.h"
 
 #if CONFIG_AUTOROE_INPUT_BACKEND_UART
 #include "swarmsense_sensor_input.h"
@@ -401,6 +402,44 @@ void app_main(void)
     ESP_LOGI(TAG, "Transport initialized (ESP-NOW broadcast)");
     print_boot_metrics();
 
+    /* ── Power profiling mode markers ── */
+    #if CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF
+        printf("POWER_MODE_START mode=IDLE_LED_OFF\n");
+        power_mode_t active_mode = POWER_MODE_IDLE_LED_OFF;
+    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED
+        printf("POWER_MODE_START mode=IDLE_LED_RED\n");
+        power_mode_t active_mode = POWER_MODE_IDLE_LED_RED;
+    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE
+        printf("POWER_MODE_START mode=IDLE_LED_WHITE\n");
+        power_mode_t active_mode = POWER_MODE_IDLE_LED_WHITE;
+    #elif CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP
+        printf("POWER_MODE_START mode=MODEL_LOOP\n");
+        power_mode_t active_mode = POWER_MODE_MODEL_LOOP;
+    #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
+        printf("POWER_MODE_START mode=ESPNOW_TX_PERIODIC\n");
+        power_mode_t active_mode = POWER_MODE_ESPNOW_TX_PERIODIC;
+    #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
+        printf("POWER_MODE_START mode=ESPNOW_RX_IDLE\n");
+        power_mode_t active_mode = POWER_MODE_ESPNOW_RX_IDLE;
+    #elif CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
+        printf("POWER_MODE_START mode=CW_GOSSIP_PERIODIC\n");
+        power_mode_t active_mode = POWER_MODE_CW_GOSSIP_PERIODIC;
+    #elif CONFIG_AUTOROE_POWER_MODE_FLASH_REPLAY_MODEL_LOOP
+        printf("POWER_MODE_START mode=FLASH_REPLAY_MODEL_LOOP\n");
+        power_mode_t active_mode = POWER_MODE_FLASH_REPLAY_MODEL_LOOP;
+    #elif CONFIG_AUTOROE_POWER_MODE_UDP_REPLAY_RX
+        printf("POWER_MODE_START mode=UDP_REPLAY_RX\n");
+        power_mode_t active_mode = POWER_MODE_UDP_REPLAY_RX;
+    #else
+        printf("POWER_MODE_START mode=IDLE_LED_OFF\n");
+        power_mode_t active_mode = POWER_MODE_IDLE_LED_OFF;
+    #endif
+
+    printf("POWER_EVENT_START\n");
+    printf("POWER_EVENT_END\n");
+
+    uint32_t heartbeat_count = 0;
+
     /* ── LED colour demo: cycle through all states for visual inspection ── */
     ESP_LOGI(TAG, "LED demo: cycling colours...");
     status_state_t demo_states[] = {
@@ -422,6 +461,38 @@ void app_main(void)
 
     ESP_LOGI(TAG, "LED_EVENT_PASS_GREEN");
     swarmsense_status_led_set_state(STATE_IDLE);
+
+    printf("POWER_HEARTBEAT count=%lu\n", (unsigned long)heartbeat_count);
+
+    /* ── Power mode dispatcher ── */
+    #if CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP
+        ESP_LOGI(TAG, "Power mode: MODEL_LOOP — continuous inference");
+        /* Model loop task runs continuously */
+    #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
+        ESP_LOGI(TAG, "Power mode: ESPNOW_TX_PERIODIC — ESP-NOW periodic transmit");
+        #if CONFIG_AUTOROE_ENABLE_CW_GOSSIP
+        xTaskCreate(sender_task, "sender", 4096, transport, 5, NULL);
+        #endif
+    #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
+        ESP_LOGI(TAG, "Power mode: ESPNOW_RX_IDLE — ESP-NOW receiver idle");
+        #if CONFIG_AUTOROE_ENABLE_CW_GOSSIP
+        xTaskCreate(receiver_task, "receiver", 4096, transport, 5, NULL);
+        #endif
+    #elif CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
+        ESP_LOGI(TAG, "Power mode: CW_GOSSIP_PERIODIC — CW-Gossip at interval");
+        #if CONFIG_AUTOROE_ENABLE_CW_GOSSIP
+        xTaskCreate(sender_task, "sender", 4096, transport, 5, NULL);
+        #endif
+    #elif CONFIG_AUTOROE_POWER_MODE_FLASH_REPLAY_MODEL_LOOP
+        ESP_LOGI(TAG, "Power mode: FLASH_REPLAY_MODEL_LOOP — embedded sample replay");
+        /* Flash replay loop task placeholder */
+    #elif CONFIG_AUTOROE_POWER_MODE_UDP_REPLAY_RX
+        ESP_LOGI(TAG, "Power mode: UDP_REPLAY_RX — UDP replay receiver");
+        /* UDP replay receiver placeholder */
+    #else
+        /* IDLE_LED_OFF, IDLE_LED_RED, IDLE_LED_WHITE: no extra tasks needed */
+        ESP_LOGI(TAG, "Power mode: IDLE — no specific task launched");
+    #endif
 
 #if IS_SENDER
     #if CONFIG_AUTOROE_ENABLE_CW_GOSSIP
