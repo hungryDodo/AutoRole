@@ -456,6 +456,8 @@ void app_main(void)
 
     /* ── Status LED init ── */
     swarmsense_status_led_init();
+    printf("LED_HW_INIT gpio=%d driver=led_strip brightness=%d\n",
+           CONFIG_AUTOROE_STATUS_LED_GPIO, CONFIG_AUTOROE_STATUS_LED_BRIGHTNESS);
 #if IS_SENDER
     swarmsense_status_led_set_role(ROLE_SENDER);
 #else
@@ -560,13 +562,19 @@ void app_main(void)
     #if CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF
         printf("POWER_MODE_START role=%s mode=IDLE_LED_OFF\n", ROLE_NAME);
         printf("RADIO_DISABLED\n");
+        led_off();
+        printf("LED_STATE=off\n");
         power_mode_t active_mode = POWER_MODE_IDLE_LED_OFF;
     #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED
         printf("POWER_MODE_START role=%s mode=IDLE_LED_RED\n", ROLE_NAME);
+        led_red();
+        printf("LED_STATE=red\n");
         power_mode_t active_mode = POWER_MODE_IDLE_LED_RED;
     #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE
         printf("POWER_MODE_START role=%s mode=IDLE_LED_WHITE\n", ROLE_NAME);
         printf("RADIO_DISABLED\n");
+        led_white();
+        printf("LED_STATE=white\n");
         power_mode_t active_mode = POWER_MODE_IDLE_LED_WHITE;
     #elif CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP
         printf("POWER_MODE_START role=%s mode=MODEL_LOOP\n", ROLE_NAME);
@@ -597,7 +605,10 @@ void app_main(void)
 
     uint32_t heartbeat_count = 0;
 
-    /* ── LED colour demo: cycle through all states for visual inspection ── */
+    /* ── LED colour demo: skip for power-measurement idle modes ── */
+    #if !CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF \
+        && !CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED \
+        && !CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE
     ESP_LOGI(TAG, "LED demo: cycling colours...");
     status_state_t demo_states[] = {
         STATE_BOOT, STATE_ERROR, STATE_SENDING, STATE_WARN,
@@ -615,9 +626,11 @@ void app_main(void)
         vTaskDelay(pdMS_TO_TICKS(400));
     }
     ESP_LOGI(TAG, "LED demo complete — entering IDLE");
+    #else
+    ESP_LOGI(TAG, "LED demo skipped (power measurement mode)");
+    #endif
 
     ESP_LOGI(TAG, "LED_EVENT_PASS_GREEN");
-    swarmsense_status_led_set_state(STATE_IDLE);
 
     printf("POWER_HEARTBEAT count=%lu\n", (unsigned long)heartbeat_count);
 

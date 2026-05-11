@@ -1,0 +1,10 @@
+LED driver: swarmsense_status_led.c
+Driver type: WS2812 via led_strip/RMT
+GPIO: CONFIG_AUTOROE_STATUS_LED_GPIO (default 38)
+Brightness: CONFIG_AUTOROE_STATUS_LED_BRIGHTNESS (default 64)
+Guard: CONFIG_AUTOROE_STATUS_LED_USE_STRIP=y required
+Functions: led_white(), led_off(), led_red(), led_set_color()
+Bug found: power mode code did not call led_white()/led_off()
+Bug found: LED demo ran unconditionally, overriding power mode LED state
+Fix: added led_white()/led_off() calls in power mode blocks
+Fix: guarded LED demo with #if !CONFIG_AUTOROE_POWER_MODE_IDLE_LED_*
