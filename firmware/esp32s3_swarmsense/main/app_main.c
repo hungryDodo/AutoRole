@@ -683,4 +683,23 @@ void app_main(void)
     #if CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
         printf("POWER_EVENT_END type=ESPNOW_TX\n");
     #endif
+
+    /* ── Final LED state: keep task alive so RMT peripheral holds GPIO ── */
+    #if CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE
+        /* Re-apply white to be absolutely sure; then block forever */
+        led_white();
+        printf("LED_FINAL_STATE=white_persistent\n");
+        ESP_LOGI(TAG, "IDLE_LED_WHITE: holding LED white, task alive forever");
+        vTaskDelay(portMAX_DELAY);
+    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF
+        led_off();
+        printf("LED_FINAL_STATE=off_persistent\n");
+        ESP_LOGI(TAG, "IDLE_LED_OFF: holding LED off, task alive forever");
+        vTaskDelay(portMAX_DELAY);
+    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED
+        led_red();
+        printf("LED_FINAL_STATE=red_persistent\n");
+        ESP_LOGI(TAG, "IDLE_LED_RED: holding LED red, task alive forever");
+        vTaskDelay(portMAX_DELAY);
+    #endif
 }
