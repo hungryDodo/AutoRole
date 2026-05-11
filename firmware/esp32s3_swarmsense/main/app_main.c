@@ -127,6 +127,10 @@ static void udp_replay_rx_task(void* arg) {
 
 static const char* TAG = "swarmsense";
 
+#if CONFIG_AUTOROE_ROLE_RECEIVER
+#define AUTOROE_ROLE_RECEIVER 1
+#endif
+
 #ifndef AUTOROE_ROLE_RECEIVER
 #define AUTOROE_ROLE_SENDER 1
 #endif
@@ -300,8 +304,10 @@ static void sender_task(void* arg)
         if (ret == TRANSPORT_OK) {
             s_send_ok++;
             s_bytes_sent += (uint32_t)encoded;
+#if !CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
             swarmsense_status_led_on_send();
             ESP_LOGI(TAG, "LED_EVENT_SEND_BLUE");
+#endif
             ESP_LOGI(TAG, "CW_GOSSIP_SEND node=%d seq=%lu label=%d confidence=%d margin=%d len=%d",
                      gossip_msg.node_id, (unsigned long)seq,
                      gossip_msg.label, gossip_msg.confidence_q,
@@ -424,8 +430,10 @@ static void receiver_task(void* arg)
 
         decode_ok++;
         r_bytes_recv += (uint32_t)recv_len;
+#if !CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
         swarmsense_status_led_on_recv();
         ESP_LOGI(TAG, "LED_EVENT_RECV_GREEN");
+#endif
 
         r_last_rx_time_us = rx_time_us;
 
@@ -492,6 +500,7 @@ static void autorole_led_apply_final_state(power_mode_t mode)
         break;
     case POWER_MODE_ESPNOW_TX_PERIODIC:
     case POWER_MODE_ESPNOW_RX_IDLE:
+    case POWER_MODE_CW_GOSSIP_PERIODIC:
         led_off();
         printf("LED_FINAL_STATE=off_persistent\n");
         break;
@@ -663,7 +672,8 @@ void app_main(void)
         && !CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED \
         && !CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE \
         && !CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC \
-        && !CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
+        && !CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE \
+        && !CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
     ESP_LOGI(TAG, "LED demo: cycling colours...");
     status_state_t demo_states[] = {
         STATE_BOOT, STATE_ERROR, STATE_SENDING, STATE_WARN,
@@ -706,7 +716,11 @@ void app_main(void)
     #elif CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
         ESP_LOGI(TAG, "Power mode: CW_GOSSIP_PERIODIC — CW-Gossip at interval");
         #if CONFIG_AUTOROE_ENABLE_CW_GOSSIP
+        #if AUTOROE_ROLE_RECEIVER
+        xTaskCreate(receiver_task, "receiver", 4096, transport, 5, NULL);
+        #else
         xTaskCreate(sender_task, "sender", 4096, transport, 5, NULL);
+        #endif
         #endif
     #elif CONFIG_AUTOROE_POWER_MODE_FLASH_REPLAY_MODEL_LOOP
         ESP_LOGI(TAG, "Power mode: FLASH_REPLAY_MODEL_LOOP — embedded sample replay");
