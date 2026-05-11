@@ -1,0 +1,11 @@
+firmware/esp32s3_swarmsense/components/swarmsense_status_led/swarmsense_status_led.c:284: * led_set_persistent — send a colour via RMT and keep the channel enabled.
+firmware/esp32s3_swarmsense/components/swarmsense_status_led/swarmsense_status_led.c:292:void led_set_persistent(uint8_t r, uint8_t g, uint8_t b)
+firmware/esp32s3_swarmsense/components/swarmsense_status_led/swarmsense_status_led.c:397:void led_set_persistent(uint8_t r, uint8_t g, uint8_t b){ (void)r; (void)g; (void)b; }
+firmware/esp32s3_swarmsense/main/app_main.c:446: * autorole_led_apply_final_state — single point for final LED state.
+firmware/esp32s3_swarmsense/main/app_main.c:450:static void autorole_led_apply_final_state(power_mode_t mode)
+firmware/esp32s3_swarmsense/main/app_main.c:455:        led_set_persistent(255, 255, 255);
+firmware/esp32s3_swarmsense/main/app_main.c:456:        printf("LED_FINAL_STATE=white_persistent\n");
+firmware/esp32s3_swarmsense/main/app_main.c:460:        printf("LED_FINAL_STATE=off_persistent\n");
+firmware/esp32s3_swarmsense/main/app_main.c:463:        led_set_persistent(255, 0, 0);
+firmware/esp32s3_swarmsense/main/app_main.c:464:        printf("LED_FINAL_STATE=red_persistent\n");
+firmware/esp32s3_swarmsense/main/app_main.c:712:    autorole_led_apply_final_state(active_mode);
