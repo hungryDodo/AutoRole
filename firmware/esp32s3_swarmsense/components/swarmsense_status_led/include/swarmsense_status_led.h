@@ -59,3 +59,7 @@ void led_white(void);  // solid white (r=g=b=255)
 // Respects AUTOROE_POWER_LED_OFF: if set, calls led_off(); otherwise
 // shows the requested colour solid.
 void led_power_mode(uint8_t r, uint8_t g, uint8_t b);
+
+// Persistent LED: send colour via RMT and keep channel enabled.
+// Bypasses led_strip's rmt_disable to prevent GPIO glitch on ESP32-S3.
+void led_set_persistent(uint8_t r, uint8_t g, uint8_t b);

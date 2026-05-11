@@ -442,6 +442,33 @@ static void receiver_task(void* arg)
     }
 }
 
+/*
+ * autorole_led_apply_final_state — single point for final LED state.
+ * Called once after all init/blink/demo logic. No later code may
+ * call led_off/clear for idle modes.
+ */
+static void autorole_led_apply_final_state(power_mode_t mode)
+{
+    switch (mode) {
+    case POWER_MODE_IDLE_LED_WHITE:
+        /* Use persistent RMT hold — channel stays enabled, GPIO stays driven */
+        led_set_persistent(255, 255, 255);
+        printf("LED_FINAL_STATE=white_persistent\n");
+        break;
+    case POWER_MODE_IDLE_LED_OFF:
+        led_off();
+        printf("LED_FINAL_STATE=off_persistent\n");
+        break;
+    case POWER_MODE_IDLE_LED_RED:
+        led_set_persistent(255, 0, 0);
+        printf("LED_FINAL_STATE=red_persistent\n");
+        break;
+    default:
+        /* Non-idle modes manage their own LED state */
+        break;
+    }
+}
+
 void app_main(void)
 {
     ESP_LOGI(TAG, "=== SwarmSense ESP-NOW Two-Node Smoke ===");
@@ -562,18 +589,15 @@ void app_main(void)
     #if CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF
         printf("POWER_MODE_START role=%s mode=IDLE_LED_OFF\n", ROLE_NAME);
         printf("RADIO_DISABLED\n");
-        led_off();
         printf("LED_STATE=off\n");
         power_mode_t active_mode = POWER_MODE_IDLE_LED_OFF;
     #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED
         printf("POWER_MODE_START role=%s mode=IDLE_LED_RED\n", ROLE_NAME);
-        led_red();
         printf("LED_STATE=red\n");
         power_mode_t active_mode = POWER_MODE_IDLE_LED_RED;
     #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE
         printf("POWER_MODE_START role=%s mode=IDLE_LED_WHITE\n", ROLE_NAME);
         printf("RADIO_DISABLED\n");
-        led_white();
         printf("LED_STATE=white\n");
         power_mode_t active_mode = POWER_MODE_IDLE_LED_WHITE;
     #elif CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP
@@ -684,22 +708,13 @@ void app_main(void)
         printf("POWER_EVENT_END type=ESPNOW_TX\n");
     #endif
 
-    /* ── Final LED state: keep task alive so RMT peripheral holds GPIO ── */
-    #if CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE
-        /* Re-apply white to be absolutely sure; then block forever */
-        led_white();
-        printf("LED_FINAL_STATE=white_persistent\n");
-        ESP_LOGI(TAG, "IDLE_LED_WHITE: holding LED white, task alive forever");
-        vTaskDelay(portMAX_DELAY);
-    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF
-        led_off();
-        printf("LED_FINAL_STATE=off_persistent\n");
-        ESP_LOGI(TAG, "IDLE_LED_OFF: holding LED off, task alive forever");
-        vTaskDelay(portMAX_DELAY);
-    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED
-        led_red();
-        printf("LED_FINAL_STATE=red_persistent\n");
-        ESP_LOGI(TAG, "IDLE_LED_RED: holding LED red, task alive forever");
+    /* ── Final LED state: apply once after all init/blink/demo logic ── */
+    autorole_led_apply_final_state(active_mode);
+
+    /* ── Idle modes: keep task alive ── */
+    #if CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE \
+        || CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF \
+        || CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED
         vTaskDelay(portMAX_DELAY);
     #endif
 }
