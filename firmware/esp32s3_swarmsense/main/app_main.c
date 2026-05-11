@@ -258,6 +258,23 @@ static void sender_task(void* arg)
     ESP_LOGI(TAG, "Sender started, interval=%dms", SEND_INTERVAL_MS);
 
     while (1) {
+#if CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
+        /* ── Raw ESP-NOW TX path (no CW-Gossip, no LED blink) ── */
+        uint8_t raw_buf[16];
+        memset(raw_buf, 0, sizeof(raw_buf));
+        raw_buf[0] = (uint8_t)(seq & 0xFF);
+        raw_buf[1] = (uint8_t)((seq >> 8) & 0xFF);
+
+        int ret = swarmsense_transport_send(transport, raw_buf, sizeof(raw_buf));
+
+        if (ret == TRANSPORT_OK) {
+            s_send_ok++;
+            s_bytes_sent += (uint32_t)sizeof(raw_buf);
+        } else {
+            s_send_fail++;
+            ESP_LOGW(TAG, "SEND FAIL seq=%lu ret=%d", (unsigned long)seq, ret);
+        }
+#else
         /* ── CW-Gossip path ── */
         cw_gossip_msg_t gossip_msg;
         gossip_msg.version = CW_GOSSIP_MSG_VERSION;
@@ -299,6 +316,7 @@ static void sender_task(void* arg)
                    (unsigned long)seq, gossip_msg.node_id, gossip_msg.label,
                    gossip_msg.confidence_q, gossip_msg.margin_q, encoded);
         }
+#endif
 
         /* Periodic summary every CSV_STATS_INTERVAL packets */
         if ((total_sent % CSV_STATS_INTERVAL) == 0) {
@@ -343,6 +361,14 @@ static void receiver_task(void* arg)
 
         recv_count++;
 
+#if CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
+        /* ── Raw ESP-NOW RX path (no CW-Gossip, no LED blink) ── */
+        printf("RAW_ESPNOW_RX_ONLY seq=%lu len=%lu\n",
+               (unsigned long)recv_count, (unsigned long)recv_len);
+        r_bytes_recv += (uint32_t)recv_len;
+        r_last_rx_time_us = rx_time_us;
+        decode_ok++;
+#else
         /* ── CW-Gossip decode path ── */
         cw_gossip_msg_t gossip_msg;
         int64_t t0 = esp_timer_get_time();
@@ -439,6 +465,7 @@ static void receiver_task(void* arg)
             ESP_LOGI(TAG, "  Decided label=%d", decided_label);
             pass_printed = true;
         }
+#endif
     }
 }
 
@@ -462,6 +489,11 @@ static void autorole_led_apply_final_state(power_mode_t mode)
     case POWER_MODE_IDLE_LED_RED:
         led_set_persistent(255, 0, 0);
         printf("LED_FINAL_STATE=red_persistent\n");
+        break;
+    case POWER_MODE_ESPNOW_TX_PERIODIC:
+    case POWER_MODE_ESPNOW_RX_IDLE:
+        led_off();
+        printf("LED_FINAL_STATE=off_persistent\n");
         break;
     default:
         /* Non-idle modes manage their own LED state */
@@ -496,11 +528,8 @@ void app_main(void)
     ESP_LOGI(TAG, "Model stub initialized");
 
     // Phase 4.2: Model profiler init and first invoke
-    // Skip for radio-disabled modes (IDLE_LED_OFF, IDLE_LED_WHITE, MODEL_LOOP)
-    // These modes should not initialize radio hardware or model profiler
-    #if !defined(CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF) \
-        && !defined(CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE) \
-        && !defined(CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP)
+    // Only for MODEL_LOOP mode — other modes skip profiler entirely
+    #if defined(CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP)
     ESP_LOGI(TAG, "=== Model Profiler Init ===");
     uint32_t heap_before = esp_get_free_heap_size();
     int prof_ret = swarmsense_model_profiler_init(0);
@@ -606,11 +635,11 @@ void app_main(void)
         printf("POWER_EVENT_START type=MODEL_INVOKE\n");
         power_mode_t active_mode = POWER_MODE_MODEL_LOOP;
     #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
-        printf("POWER_MODE_START role=%s mode=ESPNOW_TX_PERIODIC\n", ROLE_NAME);
+        printf("POWER_MODE_START role=%s mode=ESPNOW_TX_PERIODIC payload_bytes=16 interval_ms=%d\n", ROLE_NAME, SEND_INTERVAL_MS);
         printf("POWER_EVENT_START type=ESPNOW_TX\n");
         power_mode_t active_mode = POWER_MODE_ESPNOW_TX_PERIODIC;
     #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
-        printf("POWER_MODE_START role=%s mode=ESPNOW_RX_IDLE\n", ROLE_NAME);
+        printf("POWER_MODE_START role=%s mode=ESPNOW_RX_IDLE payload_bytes=16\n", ROLE_NAME);
         power_mode_t active_mode = POWER_MODE_ESPNOW_RX_IDLE;
     #elif CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
         printf("POWER_MODE_START role=%s mode=CW_GOSSIP_PERIODIC\n", ROLE_NAME);
@@ -629,10 +658,12 @@ void app_main(void)
 
     uint32_t heartbeat_count = 0;
 
-    /* ── LED colour demo: skip for power-measurement idle modes ── */
+    /* ── LED colour demo: skip for power-measurement modes ── */
     #if !CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF \
         && !CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED \
-        && !CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE
+        && !CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE \
+        && !CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC \
+        && !CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
     ESP_LOGI(TAG, "LED demo: cycling colours...");
     status_state_t demo_states[] = {
         STATE_BOOT, STATE_ERROR, STATE_SENDING, STATE_WARN,
@@ -696,10 +727,19 @@ void app_main(void)
     /* placeholder — actual creation is in the power-mode dispatcher above */
     #endif
 
-    /* ── MODEL_LOOP: gate model profiler infer loop behind its own mode ── */
+    /* ── MODEL_LOOP: continuous inference loop with profiling ── */
     #if CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP
         ESP_LOGI(TAG, "MODEL_LOOP: continuous inference loop");
-        /* Model loop runs here — existing dispatcher handles it */
+        for (int loop_i = 0; ; loop_i++) {
+            profiler_result_t loop_result;
+            int loop_ret = swarmsense_model_profiler_infer(&loop_result);
+            if (loop_ret == 0) {
+                printf("MODEL_PROFILER_RESULT invoke_us=%lld iter=%d\n",
+                       (long long)loop_result.invoke_us, loop_i);
+            } else {
+                ESP_LOGW(TAG, "MODEL_LOOP infer FAILED: %d iter=%d", loop_ret, loop_i);
+            }
+        }
         printf("POWER_EVENT_END type=MODEL_INVOKE\n");
     #endif
 

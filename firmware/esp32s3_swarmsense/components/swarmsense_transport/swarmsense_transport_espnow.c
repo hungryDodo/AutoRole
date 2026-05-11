@@ -57,7 +57,7 @@ static void espnow_recv_cb(const esp_now_recv_info_t* info, const uint8_t* data,
     (void)info;
     if (!data || len <= 0 || len > ESPNOW_MAX_PAYLOAD) return;
 
-    ESP_LOGI(TAG, "ENERGY_MARK_ESPNOW_RECV time=%llu", (unsigned long long)esp_timer_get_time());
+    ESP_LOGI(TAG, "ENERGY_MARK_ESPNOW_RECV time=%llu len=%d", (unsigned long long)esp_timer_get_time(), len);
 
     struct swarmsense_transport* t = &s_espnow_transport;
     if (!t->initialized) return;
@@ -141,7 +141,7 @@ int swarmsense_transport_send(swarmsense_transport_t* t, const uint8_t* data, si
     if (len > ESPNOW_MAX_PAYLOAD) return TRANSPORT_ERR_INVALID_PARAM;
 
     swarmsense_profiler_mark(PROF_PHASE_TX, PROF_MARK_BEGIN);
-    ESP_LOGI(TAG, "ENERGY_MARK_ESPNOW_SEND time=%llu", (unsigned long long)esp_timer_get_time());
+    ESP_LOGI(TAG, "ENERGY_MARK_ESPNOW_SEND time=%llu len=%d", (unsigned long long)esp_timer_get_time(), (int)len);
 
     esp_err_t err = esp_now_send(s_broadcast_mac, data, (int)len);
 
