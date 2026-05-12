@@ -146,6 +146,7 @@ static const char* TAG = "swarmsense";
 #ifndef PAYLOAD_PAD_BYTES
 #define PAYLOAD_PAD_BYTES 0
 #endif
+#define ESPNOW_PAYLOAD_BYTES (12 + PAYLOAD_PAD_BYTES)
 
 #define NODE_ID 0
 #define CSV_STATS_INTERVAL 10
@@ -260,7 +261,7 @@ static void sender_task(void* arg)
     while (1) {
 #if CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
         /* ── Raw ESP-NOW TX path (no CW-Gossip, no LED blink) ── */
-        uint8_t raw_buf[16];
+        uint8_t raw_buf[ESPNOW_PAYLOAD_BYTES];
         memset(raw_buf, 0, sizeof(raw_buf));
         raw_buf[0] = (uint8_t)(seq & 0xFF);
         raw_buf[1] = (uint8_t)((seq >> 8) & 0xFF);
@@ -573,7 +574,7 @@ void app_main(void)
     transport_config_t tcfg = {
         .node_id = NODE_ID,
         .max_queue_depth = 8,
-        .max_payload_size = 16,
+        .max_payload_size = ESPNOW_PAYLOAD_BYTES,
     };
     swarmsense_transport_t* transport = NULL;
     int ret = swarmsense_transport_init(&tcfg, &transport);
@@ -635,11 +636,11 @@ void app_main(void)
         printf("POWER_EVENT_START type=MODEL_INVOKE\n");
         power_mode_t active_mode = POWER_MODE_MODEL_LOOP;
     #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
-        printf("POWER_MODE_START role=%s mode=ESPNOW_TX_PERIODIC payload_bytes=16 interval_ms=%d\n", ROLE_NAME, SEND_INTERVAL_MS);
+        printf("POWER_MODE_START role=%s mode=ESPNOW_TX_PERIODIC payload_bytes=%d interval_ms=%d\n", ROLE_NAME, ESPNOW_PAYLOAD_BYTES, SEND_INTERVAL_MS);
         printf("POWER_EVENT_START type=ESPNOW_TX\n");
         power_mode_t active_mode = POWER_MODE_ESPNOW_TX_PERIODIC;
     #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
-        printf("POWER_MODE_START role=%s mode=ESPNOW_RX_IDLE payload_bytes=16\n", ROLE_NAME);
+        printf("POWER_MODE_START role=%s mode=ESPNOW_RX_IDLE payload_bytes=%d\n", ROLE_NAME, ESPNOW_PAYLOAD_BYTES);
         power_mode_t active_mode = POWER_MODE_ESPNOW_RX_IDLE;
     #elif CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
         printf("POWER_MODE_START role=%s mode=CW_GOSSIP_PERIODIC\n", ROLE_NAME);

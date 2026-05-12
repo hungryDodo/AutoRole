@@ -1,0 +1,18 @@
+firmware/esp32s3_swarmsense/main/app_main.c:142:#ifndef SEND_INTERVAL_MS
+firmware/esp32s3_swarmsense/main/app_main.c:143:#define SEND_INTERVAL_MS 1000
+firmware/esp32s3_swarmsense/main/app_main.c:146:#ifndef PAYLOAD_PAD_BYTES
+firmware/esp32s3_swarmsense/main/app_main.c:147:#define PAYLOAD_PAD_BYTES 0
+firmware/esp32s3_swarmsense/main/app_main.c:258:    ESP_LOGI(TAG, "Sender started, interval=%dms", SEND_INTERVAL_MS);
+firmware/esp32s3_swarmsense/main/app_main.c:294:            vTaskDelay(pdMS_TO_TICKS(SEND_INTERVAL_MS));
+firmware/esp32s3_swarmsense/main/app_main.c:335:        vTaskDelay(pdMS_TO_TICKS(SEND_INTERVAL_MS));
+firmware/esp32s3_swarmsense/main/app_main.c:638:        printf("POWER_MODE_START role=%s mode=ESPNOW_TX_PERIODIC payload_bytes=16 interval_ms=%d\n", ROLE_NAME, SEND_INTERVAL_MS);
+firmware/esp32s3_swarmsense/main/app_main.c:642:        printf("POWER_MODE_START role=%s mode=ESPNOW_RX_IDLE payload_bytes=16\n", ROLE_NAME);
+firmware/esp32s3_swarmsense/main/CMakeLists.txt:9:    -DSEND_INTERVAL_MS=${SEND_INTERVAL_MS}
+firmware/esp32s3_swarmsense/main/CMakeLists.txt:10:    -DPAYLOAD_PAD_BYTES=${PAYLOAD_PAD_BYTES}
+firmware/esp32s3_swarmsense/main/Kconfig.projbuild:36:    config AUTOROE_SEND_INTERVAL_MS
+firmware/esp32s3_swarmsense/CMakeLists.txt:15:if(NOT SEND_INTERVAL_MS)
+firmware/esp32s3_swarmsense/CMakeLists.txt:16:    set(SEND_INTERVAL_MS "1000" CACHE STRING "Send interval in milliseconds")
+firmware/esp32s3_swarmsense/CMakeLists.txt:19:if(NOT DEFINED PAYLOAD_PAD_BYTES)
+firmware/esp32s3_swarmsense/CMakeLists.txt:20:    set(PAYLOAD_PAD_BYTES "0" CACHE STRING "Payload padding bytes (total = 12 + PAD)")
+firmware/esp32s3_swarmsense/components/swarmsense_transport/swarmsense_transport_espnow.c:60:    ESP_LOGI(TAG, "ENERGY_MARK_ESPNOW_RECV time=%llu len=%d", (unsigned long long)esp_timer_get_time(), len);
+firmware/esp32s3_swarmsense/components/swarmsense_transport/swarmsense_transport_espnow.c:144:    ESP_LOGI(TAG, "ENERGY_MARK_ESPNOW_SEND time=%llu len=%d", (unsigned long long)esp_timer_get_time(), (int)len);
