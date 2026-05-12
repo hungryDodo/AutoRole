@@ -1,0 +1,7 @@
+item,status,next_step
+CW-Gossip power saving vs other protocols,NOT_READY,Acquire UDP, BLE, and TCP power measurements; compare CW-Gossip against each transport under identical conditions
+Sleep-mode power consumption,NOT_READY,Add sleep-mode power measurement campaign; measure light-sleep and deep-sleep current draw
+Real ESP32-S3 CW-Gossip consensus on real data,NOT_READY,Run actual 2-node board consensus with real data; remove SIMULATION_ONLY label
+Full ESP-IDF energy measurement with instrumentation,NOT_READY,Execute energy marker Joules measurement run; correlate marker timestamps with PPK2 current traces
+BLE/UDP/TCP power comparison,NOT_READY,Implement BLE and UDP transport power modes; run comparative PPK2 campaign
+Long-duration stability (>1 hour),NOT_READY,Conduct extended 1-hour+ stability run with periodic current logging
