@@ -21,11 +21,57 @@ Optional later path:
 - Mid-stage batch updates: enable `prj_ota.conf` and MCUboot/mcumgr.
 - Final power experiments: disable active OTA service, telemetry, and LEDs.
 
-## Build placeholders
+## Zephyr 3.7 LTS toolchain in the project container
+
+The firmware currently builds against upstream Zephyr 3.7 LTS and Zephyr SDK 0.16.8.
+These commands install the toolchain under the container user's home directory, without
+changing the repository tree:
 
 ```bash
-west build -b nrf52840dk_nrf52840 firmware/nrf52840
-west build -b nrf52840dk_nrf52840 firmware/nrf52840 -- -DAUTOROLE_NODE_ID=3 -DAUTOROLE_DEBUG_LEDS=0 -DAUTOROLE_TELEMETRY=0
+python -m pip install --user --upgrade west
+
+west init -m https://github.com/zephyrproject-rtos/zephyr --mr v3.7.0 ~/zephyrproject-3.7
+cd ~/zephyrproject-3.7
+west update
+west zephyr-export
+python -m pip install --user -r zephyr/scripts/requirements.txt
+
+cd ~
+SDK_VERSION=0.16.8
+SDK_ARCHIVE="zephyr-sdk-${SDK_VERSION}_linux-x86_64.tar.xz"
+SDK_URL="https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${SDK_VERSION}/${SDK_ARCHIVE}"
+SHA_URL="https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${SDK_VERSION}/sha256.sum"
+wget -O "${SDK_ARCHIVE}" "${SDK_URL}"
+wget -O "sha256-zephyr-sdk-${SDK_VERSION}.sum" "${SHA_URL}"
+grep "${SDK_ARCHIVE}" "sha256-zephyr-sdk-${SDK_VERSION}.sum" | sha256sum -c -
+tar xf "${SDK_ARCHIVE}"
+cd "zephyr-sdk-${SDK_VERSION}"
+./setup.sh -c
+```
+
+`./setup.sh -h` installs SDK host tools, but it needs the Linux `file` utility. The
+project Dockerfile installs `file`; if you are in an older already-running container
+without it and have root inside the container, run:
+
+```bash
+apt-get update && apt-get install -y file
+```
+
+The server-side build can still succeed without re-running host-tools setup by using the
+SDK sysroot tools directly:
+
+```bash
+export ZEPHYR_BASE="$HOME/zephyrproject-3.7/zephyr"
+export ZEPHYR_SDK_INSTALL_DIR="$HOME/zephyr-sdk-0.16.8"
+export ZEPHYR_TOOLCHAIN_VARIANT=zephyr
+export PATH="$HOME/zephyr-sdk-0.16.8/sysroots/x86_64-pokysdk-linux/usr/bin:$PATH"
+```
+
+## Build commands
+
+```bash
+west -z "$ZEPHYR_BASE" build -b nrf52840dk/nrf52840 firmware/nrf52840
+west -z "$ZEPHYR_BASE" build -b nrf52840dk/nrf52840 firmware/nrf52840 -- -DAUTOROLE_NODE_ID=3 -DAUTOROLE_DEBUG_LEDS=0 -DAUTOROLE_TELEMETRY=0
 west flash
 ```
 

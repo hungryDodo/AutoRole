@@ -8,6 +8,8 @@ nRF52840 codebase.
 ## Status
 
 Validation fixes are implemented, verified, committed, and pushed to `main`.
+Follow-up firmware bring-up installed the Zephyr 3.7 LTS toolchain in the container user
+home directory and verified a full nRF52840 DK build.
 
 ## Scope
 
@@ -16,15 +18,18 @@ Validation fixes are implemented, verified, committed, and pushed to `main`.
   architecture search, staged training, int8 export, dataset-preparation behavior,
   firmware static checks, paper build, and Docker static checks.
 - Fix defects found during those checks.
+- Install or document the Zephyr/nRF52840 firmware build toolchain that can run inside the
+  project container.
 - Commit and push the final validated state.
 
 ## Result
 
-Completed in commit `371e39b` and follow-up planning-status update.
+Initial server validation completed in commit `371e39b` and follow-up planning-status
+update. Firmware toolchain bring-up was verified afterward with Zephyr 3.7.0 and Zephyr
+SDK 0.16.8.
 
 ## Out Of Scope For This Server Pass
 
 - Real nRF52840 flashing or power measurements without hardware.
-- Full Zephyr build if the SDK/toolchain is not installed.
 - Docker image build if Docker is unavailable on the host.
 - Real Intel Lab or LWSNDR preprocessing without raw datasets.

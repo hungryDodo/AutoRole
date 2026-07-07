@@ -8,10 +8,6 @@ static int8_t clamp_s8(int32_t x) {
   return static_cast<int8_t>(x);
 }
 
-static void relu_s8(int8_t* x, int n) {
-  for (int i = 0; i < n; ++i) if (x[i] < 0) x[i] = 0;
-}
-
 void autorole_init(AutoRoleState* st) {
   memset(st, 0, sizeof(AutoRoleState));
   st->role = Role::SENTINEL;
