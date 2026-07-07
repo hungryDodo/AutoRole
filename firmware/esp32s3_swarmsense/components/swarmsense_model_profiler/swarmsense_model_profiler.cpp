@@ -7,6 +7,7 @@
 #include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "esp_log.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -18,6 +19,8 @@
 #include "tensorflow/lite/schema/schema_generated.h"
 
 #endif
+
+static const char* TAG = "model_profiler";
 
 // Model metadata table
 static const profiler_model_metadata_t s_models[] = {
@@ -132,7 +135,9 @@ int swarmsense_model_profiler_infer(profiler_result_t* result)
 #ifdef CONFIG_AUTOROE_MODEL_PROFILER_USE_TFLM
     // Real TFLM inference
     int64_t start = esp_timer_get_time();
+    ESP_LOGI(TAG, "ENERGY_MARK_INVOKE_START time=%llu", (unsigned long long)esp_timer_get_time());
     TfLiteStatus invoke_status = s_interpreter->Invoke();
+    ESP_LOGI(TAG, "ENERGY_MARK_INVOKE_END time=%llu", (unsigned long long)esp_timer_get_time());
     int64_t end = esp_timer_get_time();
 
     uint32_t heap_after = heap_caps_get_free_size(MALLOC_CAP_8BIT);

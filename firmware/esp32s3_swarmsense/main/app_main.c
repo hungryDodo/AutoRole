@@ -8,7 +8,7 @@
 #include "swarmsense_protocol.h"
 #include "swarmsense_transport.h"
 
-#ifdef CONFIG_AUTOROE_INPUT_BACKEND_UART
+#if CONFIG_AUTOROE_INPUT_BACKEND_UART
 #include "swarmsense_sensor_input.h"
 
 #define UART_TASK_STACK_WORDS 4096
@@ -90,6 +90,11 @@ static uint32_t r_bytes_recv = 0;
 static uint16_t r_first_seq_seen = 0xFFFF; /* sentinel: no valid packet yet */
 static uint32_t r_router_count_new_seq = 0; /* router decisions only on new seq_id */
 
+/* ── CW-Gossip best-message state (receiver) ── */
+static cw_gossip_msg_t s_best_gossip_msg;
+static bool s_best_gossip_valid = false;
+static int s_gossip_update_count = 0;
+
 /* ── BOOT metric (printed once after init) ── */
 static void print_boot_metrics(void)
 {
@@ -126,68 +131,47 @@ static void sender_task(void* arg)
     ESP_LOGI(TAG, "Sender started, interval=%dms", SEND_INTERVAL_MS);
 
     while (1) {
-        router_msg_t msg;
-        msg.node_id = NODE_ID;
-        msg.predicted_label = (uint8_t)(seq % 6);
-        msg.confidence_q = 800;
-        msg.margin_q = 512;
-        msg.seq_id = (uint16_t)(seq & 0xFFFF);
-        msg.timestamp_ms = (uint32_t)(xTaskGetTickCount() * portTICK_PERIOD_MS);
+        /* ── CW-Gossip path ── */
+        cw_gossip_msg_t gossip_msg;
+        gossip_msg.version = CW_GOSSIP_MSG_VERSION;
+        gossip_msg.node_id = (uint8_t)NODE_ID;
+        gossip_msg.seq = (uint16_t)(seq & 0xFFFF);
+        gossip_msg.label = (uint8_t)(seq % 6);
+        gossip_msg.confidence_q = 800;
+        gossip_msg.margin_q = 512;
+        gossip_msg.weight = 200;
+        gossip_msg.flags = 0;
+        gossip_msg.crc16 = 0; /* placeholder, filled by encode */
 
-        int64_t t0 = esp_timer_get_time();
-        uint8_t buf[12 + PAYLOAD_PAD_BYTES];
-        int encoded = swarmsense_encode_msg(&msg, buf, sizeof(buf));
-        int64_t t1 = esp_timer_get_time();
+        uint8_t gossip_buf[64];
+        int encoded = encode_cw_gossip_msg(&gossip_msg, gossip_buf, sizeof(gossip_buf));
 
         if (encoded < 0) {
             vTaskDelay(pdMS_TO_TICKS(SEND_INTERVAL_MS));
             continue;
         }
 
-        if (PAYLOAD_PAD_BYTES > 0) {
-            /* Fill padding bytes with 0xAA pattern */
-            for (int p = encoded; p < (int)sizeof(buf); p++) {
-                buf[p] = 0xAA;
-            }
-            encoded = sizeof(buf);
-        }
+        int ret = swarmsense_transport_send(transport, gossip_buf, (size_t)encoded);
 
-        int ret = swarmsense_transport_send(transport, buf, (size_t)encoded);
-        int64_t t2 = esp_timer_get_time();
         if (ret == TRANSPORT_OK) {
             s_send_ok++;
             s_bytes_sent += (uint32_t)encoded;
             swarmsense_status_led_on_send();
             ESP_LOGI(TAG, "LED_EVENT_SEND_BLUE");
-            ESP_LOGI(TAG, "SEND seq=%lu label=%d conf=%d margin=%d len=%d",
-                     (unsigned long)seq, msg.predicted_label,
-                     msg.confidence_q, msg.margin_q, encoded);
-            /* CSV per-packet line */
-            printf("CSV_SEND,%lu,%d,%d,%d,%d,%lu,%d,ok\n",
-                   (unsigned long)seq, msg.node_id, msg.predicted_label,
-                   msg.confidence_q, msg.margin_q,
-                   (unsigned long)msg.timestamp_ms, encoded);
+            ESP_LOGI(TAG, "CW_GOSSIP_SEND node=%d seq=%lu label=%d confidence=%d margin=%d len=%d",
+                     gossip_msg.node_id, (unsigned long)seq,
+                     gossip_msg.label, gossip_msg.confidence_q,
+                     gossip_msg.margin_q, encoded);
+            printf("CSV_GOSSIP_SEND,%lu,%d,%d,%d,%d,%d\n",
+                   (unsigned long)seq, gossip_msg.node_id, gossip_msg.label,
+                   gossip_msg.confidence_q, gossip_msg.margin_q, encoded);
         } else {
             s_send_fail++;
             ESP_LOGW(TAG, "SEND FAIL seq=%lu ret=%d", (unsigned long)seq, ret);
-            /* CSV per-packet line (fail) */
-            printf("CSV_SEND,%lu,%d,%d,%d,%d,%lu,%d,fail\n",
-                   (unsigned long)seq, msg.node_id, msg.predicted_label,
-                   msg.confidence_q, msg.margin_q,
-                   (unsigned long)msg.timestamp_ms, encoded);
+            printf("CSV_GOSSIP_SEND,%lu,%d,%d,%d,%d,%d,fail\n",
+                   (unsigned long)seq, gossip_msg.node_id, gossip_msg.label,
+                   gossip_msg.confidence_q, gossip_msg.margin_q, encoded);
         }
-
-        /* Print timing every N sends */
-        if ((total_sent + 1) % CSV_STATS_INTERVAL == 0) {
-            printf("TIMING_METRICS,%lld,%lld,%lld,%lld,%lld\n",
-                   (long long)(t1 - t0),  /* encode_us */
-                   0LL,                     /* decode_us */
-                   0LL,                     /* router_us */
-                   (long long)(t2 - t1),   /* send_call_us */
-                   (long long)(t2 - t1));  /* total_us */
-        }
-
-        total_sent++;
 
         /* Periodic summary every CSV_STATS_INTERVAL packets */
         if ((total_sent % CSV_STATS_INTERVAL) == 0) {
@@ -201,6 +185,7 @@ static void sender_task(void* arg)
                    (unsigned long)uptime_ms);
         }
 
+        total_sent++;
         seq++;
         vTaskDelay(pdMS_TO_TICKS(SEND_INTERVAL_MS));
     }
@@ -211,11 +196,8 @@ static void receiver_task(void* arg)
     swarmsense_transport_t* transport = (swarmsense_transport_t*)arg;
     uint32_t recv_count = 0;
     uint32_t decode_ok = 0;
-    uint32_t router_count = 0;
+    uint32_t r_decode_fail = 0;
     bool pass_printed = false;
-
-    router_config_t router_cfg;
-    swarmsense_init_default(&router_cfg);
 
     ESP_LOGI(TAG, "Receiver started, waiting for ESP-NOW packets...");
 
@@ -234,133 +216,100 @@ static void receiver_task(void* arg)
 
         recv_count++;
 
-        router_msg_t msg;
+        /* ── CW-Gossip decode path ── */
+        cw_gossip_msg_t gossip_msg;
         int64_t t0 = esp_timer_get_time();
-        int decode_ret = swarmsense_decode_msg(&msg, buf, recv_len);
+        int decode_ret = decode_cw_gossip_msg(&gossip_msg, buf, recv_len);
         int64_t t1 = esp_timer_get_time();
 
         if (decode_ret != 0) {
-            r_decode_fail++;
-            ESP_LOGW(TAG, "RECV #%lu decode FAIL len=%lu",
-                     (unsigned long)recv_count, (unsigned long)recv_len);
-            /* CSV per-packet line (decode fail) */
-            printf("CSV_RECV,%d,%d,%d,%d,%d,%lu,%lu,0,0,%lu,fail,-1\n",
-                   -1, 0, 0, 0, 0,
-                   (unsigned long)0, (unsigned long)rx_timestamp_ms,
-                   (unsigned long)recv_len);
-            continue;
+            /* Fallback: try legacy router_msg_t decode */
+            ESP_LOGW(TAG, "CW_GOSSIP_RECV #%lu decode FAIL, trying legacy path",
+                     (unsigned long)recv_count);
+            router_msg_t msg;
+            decode_ret = swarmsense_decode_msg(&msg, buf, recv_len);
+            if (decode_ret != 0) {
+                r_decode_fail++;
+                ESP_LOGW(TAG, "RECV #%lu decode FAIL len=%lu (both paths failed)",
+                         (unsigned long)recv_count, (unsigned long)recv_len);
+                continue;
+            }
+            /* Legacy path: copy to gossip_msg for unified handling */
+            gossip_msg.version = CW_GOSSIP_MSG_VERSION;
+            gossip_msg.node_id = msg.node_id;
+            gossip_msg.seq = msg.seq_id;
+            gossip_msg.label = msg.predicted_label;
+            gossip_msg.confidence_q = msg.confidence_q;
+            gossip_msg.margin_q = msg.margin_q;
+            gossip_msg.weight = 0;
+            gossip_msg.flags = 0;
+            ESP_LOGI(TAG, "LEGACY_RECV node=%d label=%d conf=%d",
+                     msg.node_id, msg.predicted_label, msg.confidence_q);
         }
+
+        ESP_LOGI(TAG, "CW_GOSSIP_RECV #%lu node=%d label=%d conf=%d margin=%d seq=%d len=%lu",
+                 (unsigned long)recv_count, gossip_msg.node_id, gossip_msg.label,
+                 gossip_msg.confidence_q, gossip_msg.margin_q, gossip_msg.seq,
+                 (unsigned long)recv_len);
+
+        /* ── CW-Gossip update: keep highest-confidence message ── */
+        bool updated = false;
+        if (!s_best_gossip_valid ||
+            gossip_msg.confidence_q > s_best_gossip_msg.confidence_q) {
+            s_best_gossip_msg = gossip_msg;
+            s_best_gossip_valid = true;
+            updated = true;
+            s_gossip_update_count++;
+            ESP_LOGI(TAG, "CW_GOSSIP_UPDATE best_conf=%d best_label=%d (updated=%d)",
+                     s_best_gossip_msg.confidence_q, s_best_gossip_msg.label, updated);
+        }
+
+        /* ── CW-Gossip decision: use current best as decided label ── */
+        uint8_t decided_label = s_best_gossip_msg.label;
+        ESP_LOGI(TAG, "CW_GOSSIP_DECISION label=%d conf=%d node=%d",
+                 decided_label, s_best_gossip_msg.confidence_q, s_best_gossip_msg.node_id);
+
         decode_ok++;
         r_bytes_recv += (uint32_t)recv_len;
         swarmsense_status_led_on_recv();
         ESP_LOGI(TAG, "LED_EVENT_RECV_GREEN");
 
-        /* Track first valid seq_id seen */
-        if (r_first_seq_seen == 0xFFFF) {
-            r_first_seq_seen = msg.seq_id;
-        }
-
-        /* Compute delta_ms = rx_timestamp_ms - tx_timestamp_ms (rough proxy) */
-        int32_t delta_ms = (int32_t)(rx_timestamp_ms - msg.timestamp_ms);
-
-        /* Compute inter-arrival_ms */
-        int64_t inter_arrival_us = (r_last_rx_time_us == 0)
-                                   ? 0
-                                   : (rx_time_us - r_last_rx_time_us);
-        uint32_t inter_arrival_ms = (uint32_t)(inter_arrival_us / 1000);
-
-        /* Compute seq gap */
-        uint16_t seq = msg.seq_id;
-        bool is_new_seq = (r_last_seq == 0xFFFF || seq != r_last_seq);
-        uint16_t gap = (uint16_t)((seq - r_last_seq - 1) & 0xFFFF);
-        if (r_last_seq != 0xFFFF && gap > 0 && gap < 1000) {
-            r_seq_gap_count += (uint32_t)gap;
-            swarmsense_status_led_on_warn();
-            ESP_LOGW(TAG, "LED_EVENT_WARN_YELLOW seq_gap=%lu", (unsigned long)gap);
-        }
-        r_last_seq = seq;
-
-        ESP_LOGI(TAG, "RECV #%lu node=%d label=%d conf=%d margin=%d seq=%d len=%lu",
-                 (unsigned long)recv_count, msg.node_id, msg.predicted_label,
-                 msg.confidence_q, msg.margin_q, msg.seq_id, (unsigned long)recv_len);
-
         r_last_rx_time_us = rx_time_us;
-
-        /* Build 3-node message array: remote + local synthetic + placeholder */
-        router_msg_t msgs[3];
-
-        msgs[0] = msg;
-
-        msgs[1].node_id = (msg.node_id == 0) ? 1 : 0;
-        msgs[1].predicted_label = (msg.predicted_label + 1) % 6;
-        msgs[1].confidence_q = 700;
-        msgs[1].margin_q = 200;
-        msgs[1].seq_id = msg.seq_id;
-        msgs[1].timestamp_ms = msg.timestamp_ms;
-
-        msgs[2].node_id = 2;
-        msgs[2].predicted_label = (msg.predicted_label + 2) % 6;
-        msgs[2].confidence_q = 600;
-        msgs[2].margin_q = 100;
-        msgs[2].seq_id = msg.seq_id;
-        msgs[2].timestamp_ms = msg.timestamp_ms;
-
-        int selected = swarmsense_select_specialist(msgs, 3, &router_cfg);
-        int64_t t2 = esp_timer_get_time();
-        router_count++;
-        if (is_new_seq) {
-            r_router_count_new_seq++;
-        }
-        swarmsense_status_led_on_router_select();
-        ESP_LOGI(TAG, "LED_EVENT_ROUTE_MAGENTA");
-
-        ESP_LOGI(TAG, "ROUTER selected_node=%d (remote=%d local=%d placeholder=%d)",
-                 selected, msgs[0].node_id, msgs[1].node_id, msgs[2].node_id);
-
-        /* CSV per-packet line (successful decode) — after router so selected_node is known */
-        printf("CSV_RECV,%d,%d,%d,%d,%d,%lu,%lu,%ld,%lu,%lu,ok,%d\n",
-               msg.seq_id, msg.node_id, msg.predicted_label,
-               msg.confidence_q, msg.margin_q,
-               (unsigned long)msg.timestamp_ms, (unsigned long)rx_timestamp_ms,
-               (long)delta_ms, (unsigned long)inter_arrival_ms,
-               (unsigned long)recv_len, selected);
 
         /* Print timing periodically */
         if (recv_count % CSV_STATS_INTERVAL == 0) {
-            printf("TIMING_METRICS,0,%lld,%lld,0,%lld\n",
-                   (long long)(t1 - t0),    /* decode_us */
-                   (long long)(t2 - t1),    /* router_us */
-                   (long long)(t2 - t1));   /* total_us */
+            printf("TIMING_METRICS,0,%lld,0,0,%lld\n",
+                   (long long)(t1 - t0),
+                   (long long)(t1 - t0));
         }
 
         transport_stats_t stats;
         swarmsense_transport_get_stats(transport, &stats);
-        ESP_LOGI(TAG, "STATS recv=%lu decode_ok=%lu router=%lu router_new_seq=%lu sent=%lu dropped=%lu",
+        ESP_LOGI(TAG, "STATS recv=%lu decode_ok=%lu gossip_updates=%lu sent=%lu dropped=%lu",
                  (unsigned long)stats.recv_count, (unsigned long)decode_ok,
-                 (unsigned long)router_count, (unsigned long)r_router_count_new_seq,
+                 (unsigned long)s_gossip_update_count,
                  (unsigned long)stats.sent_count,
                  (unsigned long)stats.dropped_count);
 
         /* Periodic summary every CSV_STATS_INTERVAL packets */
         if ((recv_count % CSV_STATS_INTERVAL) == 0) {
             uint32_t uptime_ms = (uint32_t)(esp_timer_get_time() / 1000);
-            printf("CSV_RECEIVER_STATS,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu,%lu\n",
+            printf("CSV_RECEIVER_STATS,%lu,%lu,%lu,%lu,%lu,%lu,%lu\n",
                    (unsigned long)recv_count,
                    (unsigned long)decode_ok,
                    (unsigned long)r_decode_fail,
-                   (unsigned long)r_seq_gap_count,
-                   (unsigned long)router_count,
-                   (unsigned long)r_router_count_new_seq,
+                   (unsigned long)s_gossip_update_count,
                    (unsigned long)r_bytes_recv,
-                   (unsigned long)seq,
+                   (unsigned long)decided_label,
                    (unsigned long)uptime_ms);
         }
 
-        if (!pass_printed && router_count >= 1) {
-            ESP_LOGI(TAG, "*** PASS — ESP-NOW metadata smoke test succeeded ***");
+        if (!pass_printed && decode_ok >= 1) {
+            ESP_LOGI(TAG, "*** PASS — CW-Gossip ESP-NOW test succeeded ***");
             ESP_LOGI(TAG, "  Remote node_id=%d, label=%d, conf=%d, margin=%d",
-                     msg.node_id, msg.predicted_label, msg.confidence_q, msg.margin_q);
-            ESP_LOGI(TAG, "  Router selected node=%d", selected);
+                     gossip_msg.node_id, gossip_msg.label,
+                     gossip_msg.confidence_q, gossip_msg.margin_q);
+            ESP_LOGI(TAG, "  Decided label=%d", decided_label);
             pass_printed = true;
         }
     }
@@ -406,7 +355,7 @@ void app_main(void)
         ESP_LOGE(TAG, "Model profiler init FAILED: %d", prof_ret);
     }
 
-#ifdef CONFIG_AUTOROE_INPUT_BACKEND_UART
+#if CONFIG_AUTOROE_INPUT_BACKEND_UART
     // Start UART RX task on core 1 (separate from WiFi/ESP-NOW on core 0)
     xTaskCreatePinnedToCore(uart_rx_task, "uart_rx",
                             UART_TASK_STACK_WORDS, NULL,

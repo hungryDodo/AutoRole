@@ -1,0 +1,6 @@
+category,item,missing_reason,gap_severity
+board_hardware,Real ESP32-S3 CW-Gossip consensus on real data,SIMULATION_ONLY labels in host_simulation lane - no actual hardware run,HIGH
+energy_measurement,Actual power consumption during CW-Gossip,Energy markers added but no actual Joules measured,HIGH
+espnow_build,Full ESP-IDF build with Kconfig,Build blocked by pre-existing sensor Kconfig bug,MEDIUM
+udp_ble_proven,UDP or BLE transport proven,Only ESP-NOW transport code exists (C_espnow_integration),MEDIUM
+long_term_stability,Extended run stability (>1 hour),No stress test or long-duration test evidence,LOW
