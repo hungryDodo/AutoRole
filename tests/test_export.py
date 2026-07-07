@@ -1,6 +1,7 @@
 from pathlib import Path
 import torch
 
+from autorole.export.calibration import collect_activation_stats, write_activation_header
 from autorole.export.int8_export import export_model_header
 from autorole.models.cell import AutoRoleCell
 from autorole.utils.config import load_config
@@ -12,6 +13,10 @@ def test_export_header(tmp_path):
     export_model_header(cfg, None, out)
     text = out.read_text()
     assert 'AUTOROLE_HIDDEN_DIM' in text
+    assert 'AUTOROLE_TASK_DIM' in text
+    assert 'AUTOROLE_META_DIM' in text
+    assert 'AUTOROLE_SENSOR_EMBED_DIM' in text
+    assert 'AUTOROLE_MSG_EMBED_DIM' in text
     assert 'static const int8_t' in text
 
 
@@ -32,3 +37,15 @@ def test_export_uses_checkpoint_config_for_model_shape(tmp_path):
     text = out.read_text()
     assert '#define AUTOROLE_HIDDEN_DIM 8' in text
     assert '#define AUTOROLE_MESSAGE_DIM 4' in text
+
+
+def test_activation_calibration_header(tmp_path):
+    cfg = load_config('configs/default.yaml')
+    stats = collect_activation_stats(cfg, None, steps=2)
+    out = tmp_path / 'activation_scales.h'
+    write_activation_header(stats, out)
+
+    text = out.read_text()
+    assert 'AUTOROLE_ACT_SENSOR_INPUT_SCALE' in text
+    assert 'AUTOROLE_ACT_STATE_UPDATE_2_SCALE' in text
+    assert 'AUTOROLE_ACT_TASK_LOGITS_SCALE' in text

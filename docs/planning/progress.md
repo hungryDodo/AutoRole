@@ -155,3 +155,41 @@
 - Threaded firmware build result:
   - `FLASH: 23696 B / 1 MB`
   - `RAM: 13932 B / 256 KB`
+
+## 2026-07-07 Calibration And Firmware Int8 Forward
+
+- Clarified that the RTOS is Zephyr RTOS, not RT-Thread.
+- Added activation calibration tooling:
+  - `src/autorole/export/calibration.py`
+  - `scripts/calibrate_int8.py`
+  - generated default header `firmware/nrf52840/generated/activation_scales_autorole.h`
+- The calibration script loads an optional PyTorch checkpoint, runs representative synthetic
+  sensor/mailbox sequences through `AutoRoleCell`, records activation maxima, and emits C
+  scale macros plus optional JSON.
+- Updated the int8 export header path to emit firmware dimension macros for task, meta,
+  sensor-embedding, and message-embedding dimensions.
+- Replaced the firmware `autorole_step()` placeholder evidence logic with a first hand-written
+  int8/Q7 local-cell forward:
+  - sensor encoder
+  - message encoder
+  - mean/max mailbox aggregation
+  - state update
+  - role head
+  - message head
+  - task head
+- Documented the dynamic-loading boundary for nRF52840: use Flash-resident static weight
+  blocks, role/task head selection, and layer-by-layer scratch buffers rather than
+  Linux-style runtime library loading.
+- Added regression tests for calibration header generation, required export macros, and
+  firmware use of exported weight arrays.
+- Verified:
+  - `pytest -q` with 17 tests passing
+  - `python scripts/calibrate_int8.py --config configs/default.yaml --steps 2 --out /tmp/autorole_activation_scales.h --json-out /tmp/autorole_activation_scales.json`
+  - firmware non-Zephyr C++ syntax check with `g++ -std=c++17 -fsyntax-only`
+  - `git diff --check`
+  - full Zephyr build for `nrf52840dk/nrf52840`
+- Q7 forward firmware build result:
+  - `FLASH: 28216 B / 1 MB`
+  - `RAM: 13932 B / 256 KB`
+- Remaining accuracy work: use emitted activation scales for calibrated requantization and
+  add layer-by-layer Python/C++ fixed-point parity tests.

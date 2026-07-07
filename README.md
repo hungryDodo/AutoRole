@@ -33,6 +33,7 @@ python scripts/train_stage1_teacher.py --config configs/default.yaml --epochs 1
 python scripts/train_stage2_student.py --config configs/default.yaml --epochs 1
 python scripts/train_stage3_roles.py --config configs/default.yaml --epochs 1
 python scripts/export_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/weights_autorole.h
+python scripts/calibrate_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/activation_scales_autorole.h
 ```
 
 ## Docker development environment
@@ -45,7 +46,7 @@ docker compose exec autorole_tiny bash
 make check
 ```
 
-The Docker environment follows the previous project convention: a PyTorch CUDA development image with common APT network/debug/build tools, Node.js, host UID/GID mapping, proxy variables, restart policy, and host-network compose defaults. Zephyr/nRF Connect SDK installation is still intentionally left out until the firmware workflow and board target are pinned.
+The Docker environment follows the previous project convention: a PyTorch CUDA development image with common APT network/debug/build tools, Node.js, host UID/GID mapping, proxy variables, restart policy, and host-network compose defaults. The active firmware workflow uses upstream Zephyr 3.7 LTS and Zephyr SDK 0.16.8; see `firmware/nrf52840/README.md` for the in-container install commands.
 
 Common local commands are also available through the root `Makefile`:
 
@@ -67,7 +68,7 @@ The draft compiles with a generic two-column article setup and targets a confere
 ## Design decisions in this initialization
 
 - Main hardware path: **nRF52840 + Zephyr/C++**, homogeneous nodes.
-- First firmware route: **hand-written int8 local cell**, with optional TFLM route documented but not required for the first prototype.
+- First firmware route: **hand-written int8/Q7 local cell**, with optional TFLM route documented but not required for the first prototype.
 - Runtime graph: sparse software-defined or measured neighbor graph, not all-to-all mesh.
 - Training: centralized unrolled graph training with a shared local model; deployment: decentralized inference only.
 - Task protocol: masked field reconstruction, event-region detection, and derived event localization over real/synthetic spatiotemporal sensor graphs.
