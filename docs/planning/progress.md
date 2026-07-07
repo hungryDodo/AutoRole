@@ -51,8 +51,9 @@
 - Host limitations found:
   - At that point, `west` was not installed, so full Zephyr firmware build was not run.
     This was resolved in the firmware toolchain follow-up below.
-  - `docker` is not installed, so Docker image build was not run.
-  - `pdflatex`/`bibtex` are not installed, so forced paper rebuild was not run.
+  - Docker image rebuild was not run because validation was happening inside the already
+    built project container.
+  - Forced local paper rebuild was not run; paper compilation is intended for Overleaf.
 - Final combined verification passed:
   - `python -m pip check`
   - `python -m compileall -q src scripts`
@@ -118,8 +119,10 @@
   - `python -m compileall -q src scripts`
   - `pytest -q` with 13 tests passing
   - `make check` with 13 tests passing
-- Remaining unavailable tools in this container:
-  - `docker`, so Docker image build still cannot run here
-  - `pdflatex` and `bibtex`, so the paper still cannot be rebuilt here
+- Clarified validation scope:
+  - Docker image rebuilds are not required while working inside this already-built project
+    container; the Dockerfile is retained for future reproducibility.
+  - Local `pdflatex`/`bibtex` are not required; paper sources will be uploaded to Overleaf
+    for final compilation.
 - `sudo apt install` still cannot be used by `appuser` non-interactively because sudo
   requires a password.

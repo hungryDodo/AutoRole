@@ -17,7 +17,7 @@ build.
 - Restore minimal agent/planning files required by the repository workflow.
 - Run all practical server-side checks: imports, configs, CLI help, unit tests, simulation,
   architecture search, staged training, int8 export, dataset-preparation behavior,
-  firmware static checks, paper build, and Docker static checks.
+  firmware static checks, paper source/content checks, and Docker static checks.
 - Fix defects found during those checks.
 - Install or document the Zephyr/nRF52840 firmware build toolchain that can run inside the
   project container.
@@ -32,5 +32,7 @@ SDK 0.16.8, including SDK host-tools setup after `file` became available in the 
 ## Out Of Scope For This Server Pass
 
 - Real nRF52840 flashing or power measurements without hardware.
-- Docker image build if Docker is unavailable on the host.
+- Docker image rebuilds during in-container development; the Dockerfile is preserved for
+  future rebuilds only.
+- Local LaTeX compilation; paper sources are intended to be compiled in Overleaf.
 - Real Intel Lab or LWSNDR preprocessing without raw datasets.

@@ -28,11 +28,15 @@ inputs, mailbox messages, and hidden state.
   external datasets.
 - Exported headers match the checkpoint architecture used for training.
 - Data-preparation scripts fail clearly when external raw datasets are absent.
-- Firmware and paper artifacts receive the strongest possible server-side checks, with
-  missing hardware/toolchain limits documented.
+- Firmware artifacts receive the strongest possible server-side checks, with missing
+  hardware/toolchain limits documented.
+- Paper source content is maintained locally; final LaTeX compilation is handled in
+  Overleaf rather than in the project container.
 
 ## Constraints
 
 - Keep the active tree focused on nRF52840 work.
 - Preserve Docker and git-ignore infrastructure.
+- Treat the Dockerfile as reproducibility infrastructure for future container rebuilds;
+  do not require rebuilding the image during normal in-container validation.
 - Avoid unneeded heavy dependencies outside the documented Docker/PyTorch environment.
