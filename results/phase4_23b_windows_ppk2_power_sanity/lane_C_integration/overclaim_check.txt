@@ -1,0 +1,1 @@
+docs/planning/phase4_22a_server_cw_gossip_firmware_integration/claim_status_after_phase4_22a.md:67:- "energy saving proven" - NO actual measurements
