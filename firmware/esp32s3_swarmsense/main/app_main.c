@@ -55,6 +55,56 @@ static void uart_rx_task(void* arg) {
 }
 #endif /* CONFIG_AUTOROE_INPUT_BACKEND_UART */
 
+#if CONFIG_AUTOROE_ENABLE_UDP_REPLAY
+// NOTE: UDP_REPLAY not board-measured in this phase
+#include "swarmsense_udp_replay.h"
+
+#define UDP_REPLAY_TASK_STACK_WORDS 4096
+#define UDP_REPLAY_TASK_PRIORITY     5
+
+static void udp_replay_rx_task(void* arg) {
+    (void)arg;
+    ESP_LOGI("udp_replay_task", "UDP_REPLAY_TASK_START port=%d",
+             CONFIG_AUTOROE_UDP_REPLAY_PORT);
+
+    printf("AUTOROE_BACKEND=UDP_REPLAY\n");
+
+    // NOTE: UDP_REPLAY not board-measured in this phase
+    int init_ret = swarmsense_udp_replay_init(CONFIG_AUTOROE_UDP_REPLAY_PORT);
+    if (init_ret != 0) {
+        ESP_LOGE("udp_replay_task", "UDP_REPLAY init failed: %d", init_ret);
+        printf("UDP_REPLAY_INIT_FAILED\n");
+        return;
+    }
+
+    float window_buf[CNN1D_SMALL_TIMESTEPS * CNN1D_SMALL_CHANNELS];
+    int window_count = 0;
+
+    while (1) {
+        size_t n_samples = CNN1D_SMALL_TIMESTEPS * CNN1D_SMALL_CHANNELS;
+        int ret = swarmsense_udp_replay_recv(window_buf, &n_samples);
+
+        if (ret == 0) {
+            window_count++;
+            printf("UDP_REPLAY_INVOKE_START window=%d samples=%zu\n", window_count, n_samples);
+
+            profiler_result_t prof_result;
+            int infer_ret = swarmsense_model_profiler_infer(&prof_result);
+
+            if (infer_ret == 0) {
+                printf("UDP_REPLAY_INVOKE_DONE invoke_us=%lld window=%d\n",
+                       (long long)prof_result.invoke_us, window_count);
+            } else {
+                printf("UDP_REPLAY_INVOKE_FAILED status=%d window=%d\n",
+                       infer_ret, window_count);
+            }
+        } else {
+            vTaskDelay(pdMS_TO_TICKS(50));
+        }
+    }
+}
+#endif /* CONFIG_AUTOROE_ENABLE_UDP_REPLAY */
+
 static const char* TAG = "swarmsense";
 
 void app_main(void) {
@@ -102,6 +152,59 @@ static void print_boot_metrics(void)
     size_t min_free = esp_get_minimum_free_heap_size();
     printf("BOOT_METRICS,%zu,%zu,%s,%d\n",
            free_heap, min_free, ROLE_NAME, NODE_ID);
+}
+
+/* ── LED state string by power mode ── */
+static const char* led_state_for_mode(void)
+{
+    #if CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF
+        return "off";
+    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED
+        return "red";
+    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE
+        return "white";
+    #else
+        return "auto";
+    #endif
+}
+
+/* ── Power mode string from kconfig ── */
+static const char* power_mode_kconfig_string(void)
+{
+    #if CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF
+        return "IDLE_LED_OFF";
+    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_RED
+        return "IDLE_LED_RED";
+    #elif CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE
+        return "IDLE_LED_WHITE";
+    #elif CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP
+        return "MODEL_LOOP";
+    #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
+        return "ESPNOW_TX_PERIODIC";
+    #elif CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
+        return "ESPNOW_RX_IDLE";
+    #elif CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
+        return "CW_GOSSIP_PERIODIC";
+    #elif CONFIG_AUTOROE_POWER_MODE_FLASH_REPLAY_MODEL_LOOP
+        return "FLASH_REPLAY_MODEL_LOOP";
+    #elif CONFIG_AUTOROE_POWER_MODE_UDP_REPLAY_RX
+        return "UDP_REPLAY_RX";
+    #else
+        return "IDLE_LED_OFF";
+    #endif
+}
+
+/* ── Board identity log (printed before any init) ── */
+static void print_board_identity(void)
+{
+    uint8_t mac[6];
+    esp_read_mac(mac, ESP_MAC_WIFI_STA);
+    printf("BOARD_BOOT role=%s power_mode=%s mac=%02X:%02X:%02X:%02X:%02X:%02X node_id=%d\n",
+           ROLE_NAME,
+           power_mode_kconfig_string(),
+           mac[0], mac[1], mac[2], mac[3], mac[4], mac[5],
+           CONFIG_AUTOROE_NODE_ID);
+    printf("LED_STATE=%s\n", led_state_for_mode());
 }
 
 /* ── Stack high-water mark (printed periodically) ── */
@@ -318,6 +421,10 @@ static void receiver_task(void* arg)
 void app_main(void)
 {
     ESP_LOGI(TAG, "=== SwarmSense ESP-NOW Two-Node Smoke ===");
+
+    /* ── Board identity — printed before any init ── */
+    print_board_identity();
+
     ESP_LOGI(TAG, "Role: %s", ROLE_NAME);
     ESP_LOGI(TAG, "Node ID: %d", NODE_ID);
 
@@ -336,6 +443,11 @@ void app_main(void)
     ESP_LOGI(TAG, "Model stub initialized");
 
     // Phase 4.2: Model profiler init and first invoke
+    // Skip for radio-disabled modes (IDLE_LED_OFF, IDLE_LED_WHITE, MODEL_LOOP)
+    // These modes should not initialize radio hardware or model profiler
+    #if !defined(CONFIG_AUTOROE_POWER_MODE_IDLE_LED_OFF) \
+        && !defined(CONFIG_AUTOROE_POWER_MODE_IDLE_LED_WHITE) \
+        && !defined(CONFIG_AUTOROE_POWER_MODE_MODEL_LOOP)
     ESP_LOGI(TAG, "=== Model Profiler Init ===");
     uint32_t heap_before = esp_get_free_heap_size();
     int prof_ret = swarmsense_model_profiler_init(0);
@@ -354,6 +466,9 @@ void app_main(void)
     } else {
         ESP_LOGE(TAG, "Model profiler init FAILED: %d", prof_ret);
     }
+    #else
+    ESP_LOGI(TAG, "Model profiler init SKIPPED for radio-disabled mode");
+    #endif
 
 #if 0  // CONFIG_AUTOROE_INPUT_BACKEND_UART disabled for CW-Gossip test
     // Start UART RX task on core 1 (separate from WiFi/ESP-NOW on core 0)
@@ -362,6 +477,17 @@ void app_main(void)
                             UART_TASK_PRIORITY, NULL, 1);
 #endif
 
+#if CONFIG_AUTOROE_ENABLE_UDP_REPLAY
+    // NOTE: UDP_REPLAY not board-measured in this phase
+    xTaskCreatePinnedToCore(udp_replay_rx_task, "udp_replay_rx",
+                            UDP_REPLAY_TASK_STACK_WORDS, NULL,
+                            UDP_REPLAY_TASK_PRIORITY, NULL, 1);
+#endif
+
+    /* ── Radio init: only for modes that need ESP-NOW/WiFi ── */
+    #if CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC \
+        || CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE \
+        || CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
     transport_config_t tcfg = {
         .node_id = NODE_ID,
         .max_queue_depth = 8,

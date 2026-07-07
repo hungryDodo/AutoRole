@@ -1,7 +1,7 @@
 idf_component_register(
     SRCS "app_main.c"
     INCLUDE_DIRS ""
-    REQUIRES swarmsense_router swarmsense_protocol swarmsense_model swarmsense_transport swarmsense_status_led swarmsense_model_profiler swarmsense_sensor_input esp_timer
+    REQUIRES swarmsense_router swarmsense_protocol swarmsense_model swarmsense_transport swarmsense_status_led swarmsense_model_profiler swarmsense_sensor_input swarmsense_power_mode esp_timer
 )
 
 if(NOT PAYLOAD_PAD_BYTES)

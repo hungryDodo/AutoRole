@@ -133,4 +133,64 @@ menu "AutoRole Configuration"
             without gossip — reduces code size and eliminates gossip task
             overhead in the default build.
 
+    choice AUTOROE_POWER_MODE
+        prompt "Power profiling mode"
+        default AUTOROE_POWER_MODE_IDLE_LED_OFF
+        help
+            Select power profiling mode.
+
+        config AUTOROE_POWER_MODE_IDLE_LED_OFF
+            bool "IDLE_LED_OFF"
+        config AUTOROE_POWER_MODE_IDLE_LED_RED
+            bool "IDLE_LED_RED"
+        config AUTOROE_POWER_MODE_IDLE_LED_WHITE
+            bool "IDLE_LED_WHITE"
+        config AUTOROE_POWER_MODE_MODEL_LOOP
+            bool "MODEL_LOOP"
+        config AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
+            bool "ESPNOW_TX_PERIODIC"
+        config AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
+            bool "ESPNOW_RX_IDLE"
+        config AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
+            bool "CW_GOSSIP_PERIODIC"
+        config AUTOROE_POWER_MODE_FLASH_REPLAY_MODEL_LOOP
+            bool "FLASH_REPLAY_MODEL_LOOP"
+        config AUTOROE_POWER_MODE_UDP_REPLAY_RX
+            bool "UDP_REPLAY_RX"
+    endchoice
+
+    config AUTOROE_RGB_LED_GPIO
+        int "RGB LED data GPIO"
+        default 48
+        help
+            GPIO for RGB LED data pin (WS2812B).
+
+    config AUTOROE_POWER_LED_OFF
+        bool "LED off by default in power modes"
+        default y
+        help
+            Default LED state in formal power profiling modes is OFF.
+
+    config AUTOROE_ENABLE_UDP_REPLAY
+        bool "Enable UDP replay input"
+        default n
+        help
+            Enable UDP receiver for replay packet injection from PC.
+            NOT board-proven in this phase.
+
+    config AUTOROE_UDP_REPLAY_PORT
+        int "UDP replay port"
+        default 7000
+        depends on AUTOROE_ENABLE_UDP_REPLAY
+        help
+            UDP port for receiving replay packets from host PC.
+
+    config AUTOROE_IDENTIFY_BLINK
+        bool "Identify blink: 1x sender, 2x receiver, then LED off"
+        default n
+        help
+            Before formal measurement: sender blinks once (green), receiver blinks twice (green),
+            then LED off for measurement. Allows physical board identification even when
+            measurement LED is off.
+
 endmenu
