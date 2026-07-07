@@ -135,9 +135,13 @@ int swarmsense_model_profiler_infer(profiler_result_t* result)
 #ifdef CONFIG_AUTOROE_MODEL_PROFILER_USE_TFLM
     // Real TFLM inference
     int64_t start = esp_timer_get_time();
+#ifdef MODEL_PROFILER_INVOKE_LOGGING
     ESP_LOGI(TAG, "ENERGY_MARK_INVOKE_START time=%llu", (unsigned long long)esp_timer_get_time());
+#endif
     TfLiteStatus invoke_status = s_interpreter->Invoke();
+#ifdef MODEL_PROFILER_INVOKE_LOGGING
     ESP_LOGI(TAG, "ENERGY_MARK_INVOKE_END time=%llu", (unsigned long long)esp_timer_get_time());
+#endif
     int64_t end = esp_timer_get_time();
 
     uint32_t heap_after = heap_caps_get_free_size(MALLOC_CAP_8BIT);
