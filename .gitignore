@@ -1,0 +1,94 @@
+# Python bytecode/cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments and local env
+.venv/
+venv/
+env/
+ENV/
+.env
+.env.*
+!.env.example
+
+# Packaging/build outputs
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Project outputs and local data
+outputs/
+artifacts/
+runs/
+logs/
+wandb/
+checkpoints/
+/datasets/
+/data/
+*.npz
+*.npy
+*.pt
+*.pth
+*.onnx
+*.tflite
+
+# Keep generated firmware header templates/source artifacts trackable.
+!firmware/nrf52840/generated/
+!firmware/nrf52840/generated/*.h
+
+# Zephyr / nRF Connect build outputs
+firmware/**/build/
+firmware/**/build_*/
+firmware/**/.config
+firmware/**/zephyr/
+firmware/**/*.bin
+firmware/**/*.elf
+firmware/**/*.hex
+firmware/**/*.map
+firmware/**/*.uf2
+.west/
+west.yml.lock
+
+# C/C++ local build products
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+
+# Docker/local compose overrides
+docker-compose.yml
+docker-compose.override.yml
+
+# LaTeX build byproducts
+paper/*.aux
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.toc
+
+# Editor/OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
