@@ -25,6 +25,7 @@ Optional later path:
 
 ```bash
 west build -b nrf52840dk_nrf52840 firmware/nrf52840
+west build -b nrf52840dk_nrf52840 firmware/nrf52840 -- -DAUTOROLE_NODE_ID=3 -DAUTOROLE_DEBUG_LEDS=0 -DAUTOROLE_TELEMETRY=0
 west flash
 ```
 

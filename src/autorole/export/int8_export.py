@@ -20,9 +20,12 @@ def _c_array(name: str, arr: np.ndarray) -> str:
 
 
 def export_model_header(cfg: Dict, checkpoint: str | Path | None, out_path: str | Path) -> None:
-    model = AutoRoleCell(cfg)
+    ckpt = None
     if checkpoint and Path(checkpoint).exists():
         ckpt = torch.load(checkpoint, map_location="cpu")
+        cfg = ckpt.get("cfg", cfg)
+    model = AutoRoleCell(cfg)
+    if ckpt is not None:
         model.load_state_dict(ckpt["model"], strict=False)
     lines = [HEADER]
     lines.append(f"#define AUTOROLE_SENSOR_DIM {cfg['model']['sensor_dim']}\n")

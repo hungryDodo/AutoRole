@@ -1,5 +1,8 @@
 from pathlib import Path
+import torch
+
 from autorole.export.int8_export import export_model_header
+from autorole.models.cell import AutoRoleCell
 from autorole.utils.config import load_config
 
 
@@ -10,3 +13,22 @@ def test_export_header(tmp_path):
     text = out.read_text()
     assert 'AUTOROLE_HIDDEN_DIM' in text
     assert 'static const int8_t' in text
+
+
+def test_export_uses_checkpoint_config_for_model_shape(tmp_path):
+    cfg = load_config('configs/default.yaml')
+    checkpoint_cfg = load_config('configs/default.yaml')
+    checkpoint_cfg['model']['hidden_dim'] = 8
+    checkpoint_cfg['model']['message_dim'] = 4
+    checkpoint_cfg['model']['sensor_embed_dim'] = 8
+    checkpoint_cfg['model']['msg_embed_dim'] = 8
+    model = AutoRoleCell(checkpoint_cfg)
+    checkpoint = tmp_path / 'small.pt'
+    torch.save({'model': model.state_dict(), 'cfg': checkpoint_cfg}, checkpoint)
+
+    out = tmp_path / 'weights_small.h'
+    export_model_header(cfg, checkpoint, out)
+
+    text = out.read_text()
+    assert '#define AUTOROLE_HIDDEN_DIM 8' in text
+    assert '#define AUTOROLE_MESSAGE_DIM 4' in text
