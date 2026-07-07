@@ -2,6 +2,11 @@
 
 Last updated: 2026-07-07
 
+## nRF52840 Migration Boundary Findings (2026-07-07)
+
+1. The user has changed the future hardware direction from ESP32 to nRF52840. Future architecture work should not assume ESP-IDF, ESP-NOW, ESP32-S3 dual-core behavior, ESP32 partition tables, or ESP32-specific power/profiling paths as active design constraints.
+2. The consolidated `main` state should be preserved with tag `pre-nrf52840-rewrite-20260707` before any replacement or large refactor begins.
+
 ## Branch Consolidation Findings (2026-07-07)
 
 1. User explicitly requested repository-level branch consolidation into `main` and cleanup to a single active branch. This authorizes branch deletion after recoverability safeguards, but untracked working-tree artifacts should still be preserved unless explicitly removed.

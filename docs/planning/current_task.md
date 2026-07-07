@@ -1,7 +1,14 @@
 # current_task.md
 
 Last updated: 2026-07-07
-Phase focus: Repository branch consolidation to main (COMPLETED). All local and remote branch tips present at audit time were merged into `main`; local branch list now contains only `main`, and remote branch list contains only `origin/main` plus `origin/HEAD`.
+Phase focus: Pre-nRF52840 rewrite checkpoint. Repository branch consolidation is complete; this commit is intended as the stable tag boundary before replacing/refactoring the ESP32-oriented implementation for an nRF52840 direction.
+
+## Active Task: Pre-nRF52840 Rewrite Tag (2026-07-07)
+
+Checkpoint intent:
+1. Preserve the consolidated ESP32-era repository state with an annotated Git tag.
+2. Use tag name `pre-nrf52840-rewrite-20260707`.
+3. Treat future nRF52840 work as a new architecture/rewrite phase, not a continuation of ESP32 firmware assumptions.
 
 ## Active Task: Branch Consolidation (COMPLETED — 2026-07-07)
 

@@ -1,7 +1,18 @@
 # progress.md
 
 Last updated: 2026-07-07
-Current phase: Repository branch consolidation to main (COMPLETED)
+Current phase: Pre-nRF52840 rewrite checkpoint tag
+
+## Pre-nRF52840 Rewrite Checkpoint (2026-07-07)
+
+### Session Focus
+User requested tagging the current consolidated repository state before a future replacement/refactor away from ESP32 and toward nRF52840.
+
+### Planned Tag
+- Tag name: `pre-nrf52840-rewrite-20260707`
+- Tag type: annotated Git tag
+- Intended meaning: last consolidated ESP32-oriented baseline before nRF52840 architecture work begins.
+- Untracked virtualenv/results artifacts remain intentionally untracked and outside the tag.
 
 ## Repository Branch Consolidation (COMPLETED — 2026-07-07)
 
