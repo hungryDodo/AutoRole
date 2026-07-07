@@ -1,7 +1,23 @@
 # progress.md
 
-Last updated: 2026-05-02
-Current phase: Phase 4.5 RECONCILE COMPLETE ✅ — Phase 4.6 board profiling pending
+Last updated: 2026-07-07
+Current phase: Repository branch consolidation to main (IN PROGRESS)
+
+## Repository Branch Consolidation (IN PROGRESS — 2026-07-07)
+
+### Session Focus
+User requested consolidating all branches into the main branch and leaving the repository with only `main` where feasible. This is a Git/history maintenance task, not a code-feature phase.
+
+### Startup Checks
+- Required reading order completed: `AGENTS.md`, `SPEC.md`, `PLAN.md`, `docs/planning/current_task.md`, `docs/planning/progress.md`, `docs/planning/findings.md`.
+- Project-local skill paths under `.claude/plugins/cache/...` were missing, but matching skill files were found under `/home/appuser/.claude/plugins/cache/...` and read from there.
+- Relevant skills read: `using-superpowers`, `planning-with-files`, `finishing-a-development-branch`, `using-git-worktrees`, `verification-before-completion`, `executing-plans`.
+- Initial `git status --short --branch`: current branch `integration/phase4_23f_server_power_evidence_reconcile`, tracking `origin/main`, ahead by 1 commit. Working tree has untracked virtualenv/results/docs artifacts. No tracked dirty files were reported before this planning update.
+
+### Constraints For This Task
+- Do not delete or overwrite untracked user artifacts.
+- Create backup refs/tags before deleting local or remote branches.
+- Do not claim full test pass; prior planning records show known pre-existing full-suite failures.
 
 ## Phase 4.5: Reconcile Server + Windows Board Results (COMPLETED — 2026-05-02)
 
@@ -1345,4 +1361,3 @@ Root cause: FP32 peak tensor ~295KB > ESP32-S3 internal DRAM ~284KB
 
 ### Next
 Phase 4.4: Generate INT8 candidate models + server-side evaluation
-
