@@ -25,7 +25,11 @@ def main():
     parser.add_argument("--out-dir", default="data/processed/lwsndr")
     args = parser.parse_args()
     cfg = load_config(args.config)
-    x, mask, labels = load_lwsndr(cfg)
+    try:
+        x, mask, labels = load_lwsndr(cfg)
+    except FileNotFoundError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
     out = Path(args.out_dir); out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / "lwsndr_tensor.npz", x=x, mask=mask, labels=labels)
     print(f"wrote {out / 'lwsndr_tensor.npz'}")

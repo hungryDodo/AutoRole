@@ -23,7 +23,11 @@ def main():
     parser.add_argument("--raw-dir", default="data/raw/intel_lab")
     parser.add_argument("--out-dir", default="data/processed/intel_lab")
     args = parser.parse_args()
-    df = load_raw_table(args.raw_dir)
+    try:
+        df = load_raw_table(args.raw_dir)
+    except FileNotFoundError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2) from None
     x, mask, positions = table_to_tensor(df)
     out = Path(args.out_dir); out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / "intel_lab_tensor.npz", x=x, mask=mask, positions=positions)
