@@ -1,0 +1,33 @@
+# Phase 4.10 NAS Candidate 10: CNN1D lightweight (Rank 10 in Phase 4.9)
+# Zero-shot score: 0.9950. CNN1D lightweight. 3 blocks, ch=[4,8], kernel=11, stride=1, pool=True. 8KB peak.
+experiment:
+  name: phase4_10_nas_candidate_10_cnn1d
+  seed: 42
+
+dataset:
+  npz_path: "${SWARM_SENSE_PAMAP2_NPZ_PATH}"
+
+model:
+  architecture: cnn1d
+  input_shape: [100, 27]
+  num_classes: 12
+  num_blocks: 3
+  channels_block0: 4
+  channels_block1: 8
+  kernel_size: 11
+  stride_block0: 1
+  pool_after_block0: true
+  depthwise_separable: false
+  dilation_pattern: "[1, 2]"
+  dropout_rate: 0.0
+  normalization: batchnorm
+  quantization: int8
+
+training:
+  epochs: 30
+  batch_size: 32
+  lr: 0.001
+  early_stopping_patience: 5
+
+output:
+  base_dir: /tmp/phase4_10_nas_candidate_10_cnn1d

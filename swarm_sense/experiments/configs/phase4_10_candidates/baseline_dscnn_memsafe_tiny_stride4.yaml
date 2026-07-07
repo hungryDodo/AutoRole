@@ -1,0 +1,25 @@
+# Phase 4.10: DSCNN memsafe tiny stride4 baseline config for real-data training
+# Board-proven: 85904us latency, 64KB arena, F1=0.9345 on PAMAP2
+experiment:
+  name: phase4_10_dscnn_memsafe_tiny_stride4
+  seed: 42
+
+dataset:
+  npz_path: "${SWARM_SENSE_PAMAP2_NPZ_PATH}"
+
+model:
+  architecture: ds_cnn_v2
+  input_shape: [100, 27]
+  num_classes: 12
+  width_multiplier: 1.0
+  stride_reduction: "stride4 at first DWConv — temporal 128->32"
+  quantization: int8
+
+training:
+  epochs: 30
+  batch_size: 32
+  lr: 0.001
+  early_stopping_patience: 5
+
+output:
+  base_dir: /tmp/phase4_10_dscnn_memsafe_tiny_stride4

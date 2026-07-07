@@ -1,0 +1,20 @@
+# LOSO Pilot config: only 2 folds to verify pipeline before full run
+dataset: pamap2
+data_root: /home/appuser/projects/datasets
+data_dir: /home/appuser/projects/datasets/PAMAP2/PAMAP2_Dataset
+protocol_dir: /home/appuser/projects/datasets/PAMAP2/PAMAP2_Dataset/Protocol
+positions: [hand, chest, ankle]
+window_size: 100
+stride: 50
+target_fs: 50
+num_classes: 12
+normalize: zscore
+split_mode: subject_disjoint
+# LOSO folds: test_subject=108 held out permanently
+# PILOT: only 2 folds (subject 107 and 109 as val) to verify pipeline
+loso_folds:
+  - val_subject: 107
+    train_subjects: [101, 102, 103, 104, 105, 106, 109]
+  - val_subject: 109
+    train_subjects: [101, 102, 103, 104, 105, 106, 107]
+class_weight: balanced

@@ -10,26 +10,32 @@ from .search_space import (
     CNN1DCandidate,
     DSCNNCandidate,
     MLPCandidate,
+    TCNConfig,
 )
 
 
 def generate_cnn1d_grid() -> List[CNN1DCandidate]:
     """Enumerate all CNN1D candidates from the search space."""
     candidates = []
-    for channels, kernel_size, blocks, pooling_stride, dtype in product(
-        CNN1D_SPACE["channels"],
+    for channels_block0, kernel_size, num_blocks, stride_block0, depthwise_separable, pool_after_block0, normalization in product(
+        CNN1D_SPACE["channels_block0"],
         CNN1D_SPACE["kernel_size"],
-        CNN1D_SPACE["blocks"],
-        CNN1D_SPACE["pooling_stride"],
-        CNN1D_SPACE["dtype"],
+        CNN1D_SPACE["num_blocks"],
+        CNN1D_SPACE["stride_block0"],
+        CNN1D_SPACE["depthwise_separable"],
+        CNN1D_SPACE["pool_after_block0"],
+        CNN1D_SPACE["normalization"],
     ):
         candidates.append(
             CNN1DCandidate(
-                channels=channels,
+                architecture_family="CNN1D",
+                channels_block0=channels_block0,
                 kernel_size=kernel_size,
-                blocks=blocks,
-                pooling_stride=pooling_stride,
-                dtype=dtype,
+                num_blocks=num_blocks,
+                stride_block0=stride_block0,
+                depthwise_separable=depthwise_separable,
+                pool_after_block0=pool_after_block0,
+                normalization=normalization,
             )
         )
     return candidates
@@ -60,17 +66,38 @@ def generate_dscnn_grid() -> List[DSCNNCandidate]:
 def generate_mlp_grid() -> List[MLPCandidate]:
     """Enumerate all MLP candidates from the search space."""
     candidates = []
-    for pooled_input, hidden_size, layers, dtype in product(
-        MLP_SPACE["pooled_input"],
+    for hidden_size, layers, pool_size, dtype in product(
         MLP_SPACE["hidden_size"],
         MLP_SPACE["layers"],
+        MLP_SPACE["pool"],
         MLP_SPACE["dtype"],
     ):
         candidates.append(
             MLPCandidate(
-                pooled_input=pooled_input,
                 hidden_size=hidden_size,
                 layers=layers,
+                pool_size=pool_size,
+                dtype=dtype,
+            )
+        )
+    return candidates
+
+
+def generate_tcn_grid() -> List[TCNConfig]:
+    """Enumerate all TCN-lite candidates from the search space."""
+    from .search_space import TCN_CHANNELS, TCN_KERNEL, TCN_DILATIONS, TCN_DTYPES
+    candidates = []
+    for channels, kernel_size, dilations, dtype in product(
+        TCN_CHANNELS,
+        TCN_KERNEL,
+        TCN_DILATIONS,
+        TCN_DTYPES,
+    ):
+        candidates.append(
+            TCNConfig(
+                channels=channels,
+                kernel_size=kernel_size,
+                dilations=dilations,
                 dtype=dtype,
             )
         )
@@ -79,7 +106,7 @@ def generate_mlp_grid() -> List[MLPCandidate]:
 
 def generate_all() -> List:
     """Combine all architecture families into a single list."""
-    return generate_cnn1d_grid() + generate_dscnn_grid() + generate_mlp_grid()
+    return generate_cnn1d_grid() + generate_dscnn_grid() + generate_mlp_grid() + generate_tcn_grid()
 
 
 def filter_by_params(candidates: List, max_params: Optional[int] = None) -> List:
@@ -118,7 +145,7 @@ def filter_by_dtype(candidates: List, dtype: str) -> List:
     return [c for c in candidates if c.dtype == dtype]
 
 
-def estimate_params(candidate) -> Optional[int]:
+def estimate_params(candidate, input_timesteps=100, input_channels=27) -> Optional[int]:
     """
     Rough parameter count estimate for a candidate (bytes).
 
@@ -127,10 +154,10 @@ def estimate_params(candidate) -> Optional[int]:
     - DS-CNN: depthwise (in_channels * kernel) + pointwise (in_channels * out_channels)
     - MLP: input_size * hidden_size + hidden_size (bias) per layer
 
-    For server-side exploration, uses fixed input sizes (W=128, C=9).
+    For server-side exploration, uses PAMAP2 input sizes by default (W=100, C=27).
     Returns None if candidate type is unrecognized.
     """
-    W, C = 128, 9  # Fixed window size and channels for estimation
+    W, C = input_timesteps, input_channels
 
     if isinstance(candidate, CNN1DCandidate):
         # Conv1D params per block: out_ch * (in_ch * kernel + 1)

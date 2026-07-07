@@ -1,0 +1,15 @@
+candidate_id,family,model_name,model_config_json,input_timesteps,input_channels
+CNN1D_SMALL,cnn1d,CNN1D_SMALL,{},100,27
+CNN1D_TINY,cnn1d,CNN1D_TINY,{},100,27
+dscnn_memsafe_tiny_stride4,dscnn,dscnn_memsafe_tiny_stride4,{},100,27
+dscnn_memsafe_micro,dscnn,dscnn_memsafe_micro,{},100,27
+nas_rank01,nas_cnn1d,nas_rank01,{"type":"nas_cnn1d","ch0":4,"ch1":16,"kernel":11,"stride":4,"pool":false,"norm":"batchnorm"},100,27
+nas_rank02,nas_dscnn,nas_rank02,{"type":"nas_dscnn","ch0":16,"ch1":16,"kernel":11,"stride":4,"pool":false,"norm":"layernorm"},100,27
+nas_rank03,nas_cnn1d,nas_rank03,{"type":"nas_cnn1d","ch0":8,"ch1":8,"kernel":11,"stride":1,"pool":true,"norm":"batchnorm"},100,27
+nas_rank04,nas_cnn1d,nas_rank04,{"type":"nas_cnn1d","ch0":32,"ch1":8,"kernel":11,"stride":4,"pool":false,"norm":"batchnorm"},100,27
+nas_rank05,nas_cnn1d,nas_rank05,{"type":"nas_cnn1d","ch0":4,"ch1":32,"kernel":11,"stride":4,"pool":false,"norm":"batchnorm"},100,27
+nas_rank06,nas_cnn1d,nas_rank06,{"type":"nas_cnn1d","ch0":4,"ch1":32,"kernel":11,"stride":1,"pool":true,"norm":"batchnorm"},100,27
+nas_rank07,nas_cnn1d,nas_rank07,{"type":"nas_cnn1d","ch0":32,"ch1":16,"kernel":11,"stride":2,"pool":false,"norm":"batchnorm"},100,27
+nas_rank08,nas_cnn1d,nas_rank08,{"type":"nas_cnn1d","ch0":32,"ch1":8,"kernel":11,"stride":1,"pool":true,"norm":"batchnorm"},100,27
+nas_rank09,nas_cnn1d,nas_rank09,{"type":"nas_cnn1d","ch0":8,"ch1":64,"kernel":11,"stride":4,"pool":false,"norm":"batchnorm"},100,27
+nas_rank10,nas_cnn1d,nas_rank10,{"type":"nas_cnn1d","ch0":4,"ch1":8,"kernel":11,"stride":1,"pool":true,"norm":"batchnorm"},100,27

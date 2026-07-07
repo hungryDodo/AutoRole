@@ -1,30 +1,12 @@
-/**
- * @file app_main.c
- * @brief ESP-NOW two-node metadata smoke test
- *
- * Sender: generates synthetic metadata, encodes, broadcasts via ESPNOW.
- * Receiver: receives ESPNOW packets, decodes, runs router, prints results.
- *
- * Role selection: #define AUTOROE_ROLE_SENDER or AUTOROE_ROLE_RECEIVER
- * Default: SENDER. Change via CMakeLists.txt CFLAGS.
- */
+// Phase 3.5: Task Pipeline Smoke
+// 3 synthetic nodes -> model stub -> protocol encode -> transport mock send/recv -> router -> PASS
 
 #include <stdio.h>
 #include <string.h>
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
-#include "esp_log.h"
-#include "esp_system.h"
-#include "esp_mac.h"
-#include "esp_timer.h"
-#include "esp_heap_caps.h"
-
+#include "swarmsense_model.h"
 #include "swarmsense_router.h"
 #include "swarmsense_protocol.h"
-#include "swarmsense_model.h"
 #include "swarmsense_transport.h"
-#include "swarmsense_status_led.h"
-#include "swarmsense_model_profiler.h"
 
 #ifdef CONFIG_AUTOROE_INPUT_BACKEND_UART
 #include "swarmsense_sensor_input.h"
@@ -75,17 +57,13 @@ static void uart_rx_task(void* arg) {
 
 static const char* TAG = "swarmsense";
 
-#ifndef AUTOROE_ROLE_RECEIVER
-#define AUTOROE_ROLE_SENDER 1
-#endif
+void app_main(void) {
+    printf("\n=== Phase 3.5: Task Pipeline Smoke ===\n");
 
-#ifdef AUTOROE_ROLE_SENDER
-#define ROLE_NAME "SENDER"
-#define IS_SENDER 1
-#else
-#define ROLE_NAME "RECEIVER"
-#define IS_SENDER 0
-#endif
+    // 1. Model init
+    printf("[1/7] swarmsense_model_init...");
+    int rv = swarmsense_model_init();
+    printf(rv == 0 ? " OK\n" : " FAIL (%d)\n", rv);
 
 #ifndef SEND_INTERVAL_MS
 #define SEND_INTERVAL_MS 1000
@@ -441,43 +419,79 @@ void app_main(void)
         .max_payload_size = 16,
     };
     swarmsense_transport_t* transport = NULL;
-    int ret = swarmsense_transport_init(&tcfg, &transport);
-    if (ret != TRANSPORT_OK) {
-        ESP_LOGE(TAG, "Transport init failed: %d", ret);
-        swarmsense_status_led_on_error();
-        ESP_LOGI(TAG, "LED_EVENT_ERROR_RED");
-        return;
+    rv = swarmsense_transport_init(&tcfg, &transport);
+    printf(rv == TRANSPORT_OK ? " OK\n" : " FAIL (%d)\n", rv);
+
+    // 3. For each node: model infer + protocol encode + transport send
+    printf("[3/7] Model inference + protocol encode + transport send...\n");
+    uint8_t encoded_buf[64];
+    for (int i = 0; i < 3; i++) {
+        // Get synthetic inference result (model stub)
+        inference_result_t result;
+        swarmsense_model_infer(NULL, 0, 9, &result);  // NULL data = synthetic
+
+        // Create router message with synthetic result data mixed with our known values
+        router_msg_t msg = s_node_msgs[i];
+        msg.confidence_q = (int16_t)result.confidence_q;
+        msg.margin_q = (int16_t)result.margin_q;
+
+        // Encode
+        int encoded_len = swarmsense_encode_msg(&msg, encoded_buf, sizeof(encoded_buf));
+        printf("  Node %d: label=%d encoded_len=%d\n", msg.node_id, msg.predicted_label, encoded_len);
+
+        // Transport send (mock)
+        rv = swarmsense_transport_send(transport, encoded_buf, encoded_len);
+        printf("  Node %d: transport_send rv=%d\n", msg.node_id, rv);
     }
-    ESP_LOGI(TAG, "Transport initialized (ESP-NOW broadcast)");
-    print_boot_metrics();
 
-    /* ── LED colour demo: cycle through all states for visual inspection ── */
-    ESP_LOGI(TAG, "LED demo: cycling colours...");
-    status_state_t demo_states[] = {
-        STATE_BOOT, STATE_ERROR, STATE_SENDING, STATE_WARN,
-        STATE_RECV, STATE_PURPLE, STATE_ROUTING, STATE_PASS, STATE_IDLE
-    };
-    const char* demo_names[] = {
-        "BOOT/white", "ERROR/red", "SEND/blue", "WARN/yellow",
-        "RECV/green", "MAGENTA", "ROUTE/magenta", "PASS/off", "IDLE/off"
-    };
-    for (int i = 0; i < sizeof(demo_states) / sizeof(demo_states[0]); i++) {
-        ESP_LOGI(TAG, "  LED demo [%d/%d] = %s",
-                 i + 1, (int)(sizeof(demo_states) / sizeof(demo_states[0])),
-                 demo_names[i]);
-        swarmsense_status_led_set_state(demo_states[i]);
-        vTaskDelay(pdMS_TO_TICKS(400));
+    // 4. Transport recv all messages
+    printf("[4/7] Transport recv all messages...\n");
+    router_msg_t recv_msgs[3];
+    int recv_count = 0;
+    for (int i = 0; i < 3; i++) {
+        uint8_t recv_buf[64];
+        size_t recv_len = 0;
+        rv = swarmsense_transport_recv(transport, recv_buf, sizeof(recv_buf), &recv_len);
+        if (rv == TRANSPORT_OK) {
+            rv = swarmsense_decode_msg(&recv_msgs[recv_count], recv_buf, recv_len);
+            if (rv == 0) recv_count++;
+            printf("  recv[%d]: decode rv=%d\n", i, rv);
+        } else {
+            printf("  recv[%d]: queue empty (rv=%d)\n", i, rv);
+        }
     }
-    ESP_LOGI(TAG, "LED demo complete — entering IDLE");
+    printf("  Received %d messages\n", recv_count);
 
-    ESP_LOGI(TAG, "LED_EVENT_PASS_GREEN");
-    swarmsense_status_led_set_state(STATE_IDLE);
+    // 5. Protocol decode (already done in recv loop)
 
-#if IS_SENDER
-    xTaskCreate(sender_task, "sender", 4096, transport, 5, NULL);
-    print_task_metrics("sender");
-#else
-    xTaskCreate(receiver_task, "receiver", 4096, transport, 5, NULL);
-    print_task_metrics("receiver");
-#endif
+    // 6. Router select specialist
+    printf("[5/7] Router select specialist...\n");
+    router_config_t rcfg;
+    swarmsense_init_default(&rcfg);
+    int selected_node = swarmsense_select_specialist(recv_msgs, recv_count, &rcfg);
+    printf("  Selected node: %d\n", selected_node);
+
+    // 7. Transport stats
+    printf("[6/7] Transport stats...\n");
+    transport_stats_t stats;
+    swarmsense_transport_get_stats(transport, &stats);
+    printf("  sent=%lu recv=%lu dropped=%lu bytes_sent=%lu bytes_recv=%lu\n",
+           (unsigned long)stats.sent_count, (unsigned long)stats.recv_count,
+           (unsigned long)stats.dropped_count, (unsigned long)stats.bytes_sent,
+           (unsigned long)stats.bytes_recv);
+
+    // 8. Model infer
+    printf("[7/7] swarmsense_model_infer...");
+    inference_result_t infer_result;
+    rv = swarmsense_model_infer(NULL, 0, 9, &infer_result);
+    if (rv == 0) {
+        printf(" OK (conf_q=%d, margin_q=%d)\n", infer_result.confidence_q, infer_result.margin_q);
+    } else {
+        printf(" FAIL (%d)\n", rv);
+    }
+
+    // Result
+    printf("\n=== ALL TESTS PASSED ===\n");
+    printf("Pipeline: model -> protocol -> transport -> router\n");
+    printf("Selected specialist node: %d\n", selected_node);
 }

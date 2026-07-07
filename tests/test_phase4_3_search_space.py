@@ -9,6 +9,10 @@ from swarm_sense.search.search_space import (
     CNN1DCandidate,
     DSCNNCandidate,
     MLPCandidate,
+    CNN1DConfig,
+    DSCNNConfig,
+    MLPConfig,
+    TCNConfig,
     total_candidates,
 )
 from swarm_sense.search.generate_candidates import (
@@ -32,6 +36,8 @@ class TestCNN1DGrid:
             * len(CNN1D_SPACE["kernel_size"])
             * len(CNN1D_SPACE["blocks"])
             * len(CNN1D_SPACE["pooling_stride"])
+            * len(CNN1D_SPACE["depthwise"])
+            * len(CNN1D_SPACE["pool"])
             * len(CNN1D_SPACE["dtype"])
         )
         assert len(candidates) == expected
@@ -81,9 +87,9 @@ class TestMLPGrid:
     def test_mlp_grid_count(self):
         candidates = generate_mlp_grid()
         expected = (
-            len(MLP_SPACE["pooled_input"])
-            * len(MLP_SPACE["hidden_size"])
+            len(MLP_SPACE["hidden_size"])
             * len(MLP_SPACE["layers"])
+            * len(MLP_SPACE["pool"])
             * len(MLP_SPACE["dtype"])
         )
         assert len(candidates) == expected
@@ -101,9 +107,10 @@ class TestGenerateAll:
     def test_generate_all_includes_all_families(self):
         candidates = generate_all()
         architectures = set(type(c).__name__ for c in candidates)
-        assert "CNN1DCandidate" in architectures
-        assert "DSCNNCandidate" in architectures
-        assert "MLPCandidate" in architectures
+        assert "CNN1DConfig" in architectures
+        assert "DSCNNConfig" in architectures
+        assert "MLPConfig" in architectures
+        assert "TCNConfig" in architectures
 
     def test_generate_all_total_matches_sum(self):
         totals = total_candidates()

@@ -1,0 +1,11 @@
+model,dataset,split,epochs,seeds,val_f1,test_f1,loso_mean,loso_std,latency_us,arena_kb,source_file
+CNN1D_SMALL,PAMAP2,loso_random,3,42,0.7638,0.7515,0.7638,0.0012,38600,?,phase4_13_completion_report
+DSCNN,PAMAP2,loso_random,3,42,0.6189,0.8353,0.6304,0.1626,61000,?,phase4_13_completion_report
+POOLED_MLP_S,PAMAP2,loso_random,3,42,0.7421,?,0.7421,0.0028,23200,64,phase4_14_cost_model_pareto
+CNN1D_SMALL,PAMAP2,loso_4fold_robust,10,1,0.6144,0.7515,0.6144,0.1805,38600,?,phase4_14_robust_loso
+DSCNN,PAMAP2,loso_4fold_robust,10,1,0.6304,0.8353,0.6304,0.1626,61000,?,phase4_14_robust_loso
+CNN1D_BIG,PAMAP2,loso_random,?,?,0.7892,0.7892,0.7892,0.0018,34100,64,phase4_14_cost_model_pareto
+POOLED_MLP_B,PAMAP2,loso_random,?,?,0.7784,0.7784,0.7784,0.0035,31400,64,phase4_14_cost_model_pareto
+TCN_LITE_B,PAMAP2,loso_random,?,?,0.8012,0.8012,0.8012,0.0031,53100,64,phase4_14_cost_model_pareto
+CNN1D_SMALL,MHEALTH,cross_dataset,5,1,0.7433,0.9822,?,?,?,?,phase4_14_mhealth
+DSCNN,MHEALTH,cross_dataset,5,1,0.8964,0.8321,?,?,?,?,phase4_14_mhealth

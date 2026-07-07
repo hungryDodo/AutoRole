@@ -1,0 +1,30 @@
+[
+  {
+    "p_loss": 0.0,
+    "cw_gossip_f1": 1.0,
+    "equal_gossip_f1": 1.0,
+    "cw_gossip_rounds": 4,
+    "drop_from_zero": 0.0
+  },
+  {
+    "p_loss": 0.05,
+    "cw_gossip_f1": 1.0,
+    "equal_gossip_f1": 1.0,
+    "cw_gossip_rounds": 4,
+    "drop_from_zero": 0.0
+  },
+  {
+    "p_loss": 0.1,
+    "cw_gossip_f1": 1.0,
+    "equal_gossip_f1": 1.0,
+    "cw_gossip_rounds": 3,
+    "drop_from_zero": 0.0
+  },
+  {
+    "p_loss": 0.2,
+    "cw_gossip_f1": 1.0,
+    "equal_gossip_f1": 0.0,
+    "cw_gossip_rounds": 5,
+    "drop_from_zero": 0.0
+  }
+]

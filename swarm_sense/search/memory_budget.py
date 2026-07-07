@@ -90,17 +90,19 @@ class MemoryBudget:
             "model_id": model_config.get("model_id", "unknown"),
         }
 
-    def _estimate_arena(self, model_config: Dict[str, Any]) -> int:
+    def _estimate_arena(self, model_config: Dict[str, Any], input_timesteps=100, input_channels=27) -> int:
         """Estimate arena (activation) memory from model config.
 
         Args:
             model_config: Model configuration dictionary.
+            input_timesteps: Number of timesteps in input window (default: 100 for PAMAP2)
+            input_channels: Number of input channels (default: 27 for PAMAP2)
 
         Returns:
             Estimated arena memory in bytes.
         """
         # Base arena for input buffer
-        arena = 128 * 9 * 4  # 128 samples, 9 channels, fp32 = 4608 bytes
+        arena = input_timesteps * input_channels * 4  # timesteps * channels * fp32 bytes
 
         # Add per-layer activation estimates
         if model_config.get("head_type") == "identity":
@@ -108,11 +110,11 @@ class MemoryBudget:
         elif model_config.get("head_type") == "cnn1d":
             # Conv1D activations: feature maps * channels * window
             head_channels = model_config.get("head_channels", 16)
-            arena += 128 * head_channels * 4  # intermediate activations
+            arena += input_timesteps * head_channels * 4  # intermediate activations
         elif model_config.get("head_type") == "dscnn":
             # DS-CNN: depthwise and pointwise activations
             head_channels = model_config.get("head_channels", 16)
-            arena += 128 * head_channels * 4 * 2  # two stage activations
+            arena += input_timesteps * head_channels * 4 * 2  # two stage activations
 
         return arena
 

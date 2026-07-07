@@ -1,0 +1,507 @@
+{
+  "scenarios": [
+    {
+      "role_convergence_round": 6,
+      "final_roles": [
+        0,
+        0,
+        0
+      ],
+      "role_history": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "auction_rounds": 6
+    },
+    {
+      "role_convergence_round": 6,
+      "final_roles": [
+        0,
+        0,
+        0
+      ],
+      "role_history": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "auction_rounds": 6
+    },
+    {
+      "role_convergence_round": 6,
+      "final_roles": [
+        0,
+        0,
+        0
+      ],
+      "role_history": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "auction_rounds": 6
+    },
+    {
+      "role_convergence_round": 6,
+      "final_roles": [
+        0,
+        0,
+        0
+      ],
+      "role_history": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "auction_rounds": 6
+    },
+    {
+      "role_convergence_round": 6,
+      "final_roles": [
+        0,
+        0,
+        0
+      ],
+      "role_history": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "auction_rounds": 6
+    },
+    {
+      "role_convergence_round": 6,
+      "final_roles": [
+        0,
+        0,
+        0
+      ],
+      "role_history": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "auction_rounds": 6
+    },
+    {
+      "role_convergence_round": 6,
+      "final_roles": [
+        0,
+        0,
+        0
+      ],
+      "role_history": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "auction_rounds": 6
+    },
+    {
+      "role_convergence_round": 6,
+      "final_roles": [
+        0,
+        0,
+        0
+      ],
+      "role_history": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "auction_rounds": 6
+    },
+    {
+      "role_convergence_round": 6,
+      "final_roles": [
+        0,
+        0,
+        0
+      ],
+      "role_history": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "auction_rounds": 6
+    },
+    {
+      "role_convergence_round": 6,
+      "final_roles": [
+        0,
+        0,
+        0
+      ],
+      "role_history": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "auction_rounds": 6
+    }
+  ],
+  "mismatch_scenarios": [
+    {
+      "name": "node0_dominant",
+      "initial_confs": [
+        0.9,
+        0.5,
+        0.7
+      ],
+      "initial_roles": [
+        1,
+        1,
+        2
+      ],
+      "result_roles": [
+        1,
+        0,
+        2
+      ]
+    },
+    {
+      "name": "close_competition",
+      "initial_confs": [
+        0.7,
+        0.68,
+        0.6
+      ],
+      "initial_roles": [
+        1,
+        1,
+        2
+      ],
+      "result_roles": [
+        1,
+        1,
+        2
+      ]
+    }
+  ],
+  "f1_improvement": {
+    "all_general_f1": 0.0,
+    "role_differentiated_f1": 0.0,
+    "improvement": 0.0
+  }
+}

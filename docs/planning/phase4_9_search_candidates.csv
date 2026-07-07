@@ -1,0 +1,3 @@
+model_id,architecture,accuracy,macro_f1,latency_us,memory_kb,params,dataset
+cnn1d_ch4_k3_b1_s1_dw_pool2_int8,cnn1d,0.8601042505319567,0.83090762574021,13515.25,0.11328125,116,pamap2
+cnn1d_ch4_k3_b2_s2_dw_int8,cnn1d,0.8681813615202304,0.8434330360018301,13515.25,0.1484375,152,pamap2

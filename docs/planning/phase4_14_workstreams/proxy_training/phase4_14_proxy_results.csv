@@ -1,0 +1,11 @@
+candidate_id,family,status,val_f1,test_f1,best_epoch,model_used,train_time,error
+36,CNN1D,success,0.3278,0.1938,0,dscnn_memsafe_tiny_stride4,3.6,
+228,CNN1D,success,0.3278,0.1938,0,dscnn_memsafe_tiny_stride4,1.0,
+400,CNN1D,success,0.3278,0.1938,0,dscnn_memsafe_tiny_stride4,1.4,
+259,POOLED_MLP,success,0.317,0.1934,0,CNN1D_SMALL,0.5,
+274,CNN1D,success,0.3278,0.1938,0,dscnn_memsafe_tiny_stride4,1.0,
+459,CNN1D,success,0.3278,0.1938,0,dscnn_memsafe_tiny_stride4,1.1,
+109,POOLED_MLP,success,0.317,0.1934,0,CNN1D_SMALL,0.3,
+361,CNN1D,success,0.3278,0.1938,0,dscnn_memsafe_tiny_stride4,1.2,
+226,CNN1D,success,0.3278,0.1938,0,dscnn_memsafe_tiny_stride4,1.1,
+271,CNN1D,success,0.3278,0.1938,0,dscnn_memsafe_tiny_stride4,6.9,

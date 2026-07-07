@@ -1,0 +1,3 @@
+sensor,num_params,size_kb,epochs_trained,seed,train_size,test_size,best_val_macro_f1,best_test_macro_f1,best_test_accuracy,best_epoch,final_test_macro_f1,final_test_accuracy,final_per_class_f1,train_time_sec
+DE,2948,11.52,50,42,2592,648,0.25,1.0,1.0,49,1.0,1.0,"[1.0, 1.0, 1.0, 1.0]",16.0
+FE,2948,11.52,50,42,2592,648,0.25,1.0,1.0,48,1.0,1.0,"[1.0, 1.0, 1.0, 1.0]",18.9

@@ -1,0 +1,24 @@
+dataset: pamap2
+data_root: /home/appuser/projects/datasets
+data_dir: /home/appuser/projects/datasets/PAMAP2/PAMAP2_Dataset
+protocol_dir: /home/appuser/projects/datasets/PAMAP2/PAMAP2_Dataset/Protocol
+
+# Subject-disjoint split - NO overlap between train/val/test
+train_subjects: [101, 102, 103, 104, 105, 106]
+val_subjects: [107]  # Held-out from training
+test_subjects: [108]  # Completely held-out for final evaluation
+holdout_subjects: [109]  # Optional extra holdout
+
+window_size: 100
+stride: 50
+channels: 27
+target_fs: 50
+num_classes: 12
+normalize: zscore
+split_mode: subject_disjoint  # Explicit - no subject appears in multiple splits
+
+# Normalization: fit only on training subjects' data
+normalization_fit: train_only  # CRITICAL: no leakage from val/test subjects
+
+# LOSO template (for leave-one-subject-out sweep)
+loso_folds: 9  # One fold per subject (101-109), train on 8, test on 1

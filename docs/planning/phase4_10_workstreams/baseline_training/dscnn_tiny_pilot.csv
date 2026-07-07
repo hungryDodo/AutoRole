@@ -1,0 +1,2 @@
+model,num_params,epochs_trained,seed,train_size,val_size,test_size,best_val_macro_f1,best_test_macro_f1,best_test_accuracy,best_epoch,final_test_macro_f1,final_test_accuracy,train_time_sec
+dscnn_memsafe_tiny_stride4,12954,5,1,52456,7493,10202,0.9423,0.3648,0.4938,4,0.3648,0.4938,203.1

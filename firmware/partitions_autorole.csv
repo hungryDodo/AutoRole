@@ -1,0 +1,8 @@
+# Name,          Type,  SubType,  Offset,   Size
+nvs,             data,  nvs,      0x9000,   0x6000
+phy_init,        data,  phy,      0xF000,   0x1000
+factory,         app,   factory,  0x10000,  0x300000
+backbone_model,  data,  spiffs,   0x310000, 0x30000
+role_heads,      data,  spiffs,   0x340000, 0x50000
+role_registry,   data,  nvs,      0x390000, 0x10000
+spare,           data,  spiffs,   0x3A0000, 0x60000

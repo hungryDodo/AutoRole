@@ -1,0 +1,13 @@
+dataset: mhealth
+data_root: /home/appuser/projects/datasets
+data_dir: /home/appuser/projects/datasets/MHEALTH/MHEALTHDATASET
+positions: [chest, wrist, ankle]
+window_size: 100
+stride: 50
+target_fs: 50
+num_classes: 12
+normalize: zscore
+split_mode: subject_disjoint
+train_subjects: [1, 2, 3, 4, 5, 6, 7, 8]
+val_subjects: [9]
+test_subjects: [10]
