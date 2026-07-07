@@ -61,3 +61,4 @@
   - firmware shell-script syntax check
   - Dockerfile and compose static checks
   - final small-model stage3 training and int8 export smoke
+- Pushed validation fixes to `origin/main` in commit `371e39b`.
