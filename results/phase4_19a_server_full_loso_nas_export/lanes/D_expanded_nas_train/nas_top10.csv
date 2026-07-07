@@ -1,0 +1,11 @@
+candidate_id,family,channels,depth,kernel,seeds,epochs,val_macro_f1,status
+nas_13,cnn1d,12,2,3,"0,1",5,0.6009,PASS
+nas_21,cnn1d,16,1,7,"0,1",5,0.5963,PASS
+nas_06,cnn1d,8,2,7,"0,1",5,0.5896,PASS
+nas_10,cnn1d,12,1,3,"0,1",5,0.5668,PASS
+nas_11,cnn1d,12,1,5,"0,1",5,0.5635,PASS
+nas_37,cnn1d,24,1,3,"0,1",5,0.5579,PASS
+nas_20,cnn1d,16,1,5,"0,1",5,0.5576,PASS
+nas_49,cnn1d,32,2,3,"0,1",5,0.5575,PASS
+nas_38,cnn1d,24,1,5,"0,1",5,0.5489,PASS
+nas_07,cnn1d,8,3,3,"0,1",5,0.5442,PASS
