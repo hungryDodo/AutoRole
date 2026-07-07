@@ -1,4 +1,0 @@
-item,status,next
-payload_64B_128B,BLOCKED,ESP-NOW ret=-3 fix needed
-nas_full_30_invokes,PARTIAL,need 22 more invokes
-CW_Gossip_board,NOT_READY,implement gossip payload

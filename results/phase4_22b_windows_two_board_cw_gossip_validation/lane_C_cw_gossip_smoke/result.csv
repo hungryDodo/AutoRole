@@ -1,2 +1,0 @@
-lane,verdict,log_path,blocker
-C_cw_gossip_smoke,BLOCKED_WITH_LOGS,monitor_logs_present,uart_rx_stack_overflow_boot_loop

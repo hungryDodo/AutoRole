@@ -1,2 +1,0 @@
-model,num_params,epochs_trained,seed,train_size,val_size,test_size,best_val_macro_f1,best_test_macro_f1,best_test_accuracy,best_epoch,final_test_macro_f1,final_test_accuracy,train_time_sec
-nas_rank01,5020,2,1,59949,2741,10202,0.0029,0.6372,0.6319,0,0.5909,0.6651,25.6

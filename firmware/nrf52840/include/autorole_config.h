@@ -1,0 +1,29 @@
+#pragma once
+
+#ifndef AUTOROLE_NODE_ID
+#define AUTOROLE_NODE_ID 0
+#endif
+
+#ifndef AUTOROLE_MAX_NEIGHBORS
+#define AUTOROLE_MAX_NEIGHBORS 6
+#endif
+
+#ifndef AUTOROLE_MESSAGE_DIM
+#define AUTOROLE_MESSAGE_DIM 8
+#endif
+
+#ifndef AUTOROLE_SENSOR_DIM
+#define AUTOROLE_SENSOR_DIM 3
+#endif
+
+#ifndef AUTOROLE_HIDDEN_DIM
+#define AUTOROLE_HIDDEN_DIM 16
+#endif
+
+#ifndef AUTOROLE_DEBUG_LEDS
+#define AUTOROLE_DEBUG_LEDS 1
+#endif
+
+#ifndef AUTOROLE_TELEMETRY
+#define AUTOROLE_TELEMETRY 0
+#endif

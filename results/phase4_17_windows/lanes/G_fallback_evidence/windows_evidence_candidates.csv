@@ -1,6 +1,0 @@
-evidence,status,notes
-two_board_espnow,ATTEMPTED_OR_PENDING,Lane B
-espnow_profile,ATTEMPTED_OR_PENDING,Lane C
-payload_label_margin,PASS,source evidence in protocol/model/router
-udp_ble_backend,BLE_SEEN_UDP_MISSING,NimBLE configured no UDP
-int8_board_metrics,KNOWN_PASS,21.4ms invoke

@@ -1,4 +1,0 @@
-lane,verdict,blocker
-A_build_flash,PASS,
-B_two_board_smoke,PARTIAL,cw_gossip_not_wired_in_app_main
-C_repeat,SKIPPED,cw_blocked

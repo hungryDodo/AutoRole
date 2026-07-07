@@ -1,3 +1,0 @@
-candidate,status,notes
-CNN1D_SMALL_PAMAP2_INT8_TF215,PAPER_READY,existing baseline
-nas_cnn1d_32_2_5_int8,NAS_BOARD_PROVEN,board profiled invoke_us=23801

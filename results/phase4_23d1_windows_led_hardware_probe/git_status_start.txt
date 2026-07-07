@@ -1,3 +1,0 @@
-?? results/phase4_23b_windows_ppk2_power_sanity/
-?? results/phase4_23d1_windows_led_hardware_probe/
-?? results/phase4_23d_windows_ppk2_measurement/

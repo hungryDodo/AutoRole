@@ -1,6 +1,0 @@
-metric,value
-status,PASS
-com8_present,True
-com11_present,True
-idf_seen,False
-note,idf_py_needs_powershell_workaround

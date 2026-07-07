@@ -1,0 +1,6 @@
+include: ../default.yaml
+experiment:
+  name: derived_event_localization
+  source_estimator: weighted_centroid
+  failures: [none, node_20, link_30, sensor_20]
+metrics: [rmse, tracking_lag, recovery_time, energy_per_correct_event]

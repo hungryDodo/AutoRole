@@ -1,4 +1,0 @@
-claim,status,caveat
-INT8 synthetic invoke on ESP32-S3,PAPER_READY_CANDIDATE,not UART E2E
-ESP32 bridge firmware,CODE_CHECKPOINT,not real-node E2E evidence
-Real UART E2E,NOT_READY_UNTIL_LANE_E_PASS,needs UART_CRC_OK+UART_COPY_TO_TENSOR_OK+UART_INVOKE_DONE

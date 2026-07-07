@@ -1,2 +1,0 @@
-model,num_params,epochs_trained,seed,train_size,val_size,test_size,best_val_macro_f1,best_test_macro_f1,best_test_accuracy,best_epoch,final_test_macro_f1,final_test_accuracy,train_time_sec
-dscnn_memsafe_micro,4570,5,1,52456,7493,10202,0.9353,0.3696,0.476,1,0.2478,0.3251,172.5

@@ -1,4 +1,0 @@
-candidate,evidence_level,metric,artifact
-CNN1D_SMALL_PAMAP2_INT8_TF215,PAPER_READY,invoke_us=21382,prior phase4.16
-nas_cnn1d_32_2_5,EVIDENCE_CANDIDATE,val_f1=0.6016,phase4.18 real NAS
-ESP_NOW_metadata,PAPER_READY_CANDIDATE,decode=100%,prior phase4.18

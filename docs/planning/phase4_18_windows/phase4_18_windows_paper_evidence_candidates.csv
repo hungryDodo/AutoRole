@@ -1,4 +1,0 @@
-claim,status,caveat
-INT8 board latency 21.4ms,PAPER_READY,synthetic input
-ESP-NOW two-board infrastructure,INFRA_READY,build+flash+roles confirmed not transport
-Automation scripts,CODE_CHECKPOINT,ready for clean rebuild and re-test

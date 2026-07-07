@@ -1,2 +1,0 @@
-BEGIN Mon May  4 22:58:26     2026
-?? results/phase4_16n/

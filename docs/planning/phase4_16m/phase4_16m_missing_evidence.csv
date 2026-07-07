@@ -1,2 +1,0 @@
-missing,blocker,next_action
-real_uart_e2e,no external USB-UART adapter detected,connect 3.3V USB-UART adapter or use COM11 ESP32-S3 as passthrough bridge

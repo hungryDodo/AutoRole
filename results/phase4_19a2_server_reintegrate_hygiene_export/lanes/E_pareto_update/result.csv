@@ -1,2 +1,0 @@
-command,commit,config,verdict,log_path,blocker
-PARETO_UPDATE,e7974a8bc0c26a345ca3e85ff008ca462f002d59,phase4_19a2,PASS,results/phase4_19a2_server_reintegrate_hygiene_export/lanes/E_pareto_update/commands_run.txt,

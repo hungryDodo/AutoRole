@@ -1,2 +1,0 @@
-model,num_params,epochs_trained,seed,train_size,val_size,test_size,best_val_macro_f1,best_test_macro_f1,best_test_accuracy,best_epoch,final_test_macro_f1,final_test_accuracy,train_time_sec,csv_name,family
-nas_rank04,13276,10,1,52456,7493,10202,0.9427,0.2634,0.3733,9,0.2634,0.3733,123.6,nas_candidate_04,CNN1D

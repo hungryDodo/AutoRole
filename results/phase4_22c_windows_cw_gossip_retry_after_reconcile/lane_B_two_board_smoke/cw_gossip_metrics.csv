@@ -1,8 +1,0 @@
-metric,value
-send,14
-recv,14
-errors,0
-cw_gossip_send,0
-cw_gossip_recv,0
-cw_gossip_update,0
-cw_gossip_decision,0

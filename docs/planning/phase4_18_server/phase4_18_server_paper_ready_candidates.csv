@@ -1,6 +1,0 @@
-claim,status,caveat
-INT8 board latency,PAPER_READY,already board-proven
-INT8 faster than Float32,PAPER_READY,current model/shape only
-64KB arena sufficient,PAPER_READY,current INT8 model only
-Full LOSO,NOT_READY,unless Lane A PASS with real F1
-NAS checkpoint,NOT_READY,unless Lane C PASS with real F1

@@ -1,8 +1,0 @@
-architecture: CNN1D_SMALL
-checkpoint: /home/appuser/projects/AutoRole/checkpoints/cnn1d_small_pamap2_subject_disjoint.pt
-dtype: int8
-input_channels: 27
-input_timesteps: 100
-model_name: cnn1d_small_pamap2_int8
-num_classes: 12
-trained: true

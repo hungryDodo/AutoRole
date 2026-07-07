@@ -1,9 +1,0 @@
-model_name: dscnn
-hidden_channels: 32
-num_classes: 13
-in_channels: 9  # PAMAP2-style 3-node × 3 channels
-window_size: 512
-dataset: synthetic  # use synthetic for smoke
-seed: 42
-export_format: torchscript  # only option available (no tensorflow)
-output_dir: swarm_sense/export/model/

@@ -1,5 +1,0 @@
-marker,present,file
-ENERGY_MARK_INVOKE_START,yes,swarmsense_model_profiler.cpp
-ENERGY_MARK_INVOKE_END,yes,swarmsense_model_profiler.cpp
-ENERGY_MARK_ESPNOW_SEND,yes,swarmsense_transport_espnow.c
-ENERGY_MARK_ESPNOW_RECV,yes,swarmsense_transport_espnow.c

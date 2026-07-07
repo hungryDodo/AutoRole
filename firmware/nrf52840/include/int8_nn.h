@@ -1,0 +1,15 @@
+#pragma once
+#include <stdint.h>
+#include "autorole_config.h"
+#include "mailbox.h"
+#include "roles.h"
+
+struct AutoRoleState {
+  int8_t hidden[AUTOROLE_HIDDEN_DIM];
+  int8_t outgoing[AUTOROLE_MESSAGE_DIM];
+  int8_t task_logits[2];
+  Role role;
+};
+
+void autorole_init(AutoRoleState* st);
+void autorole_step(AutoRoleState* st, const int8_t* sensor, const uint8_t* sensor_mask, const Mailbox* mailbox);

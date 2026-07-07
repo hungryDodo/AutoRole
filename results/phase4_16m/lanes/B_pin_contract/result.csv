@@ -1,7 +1,0 @@
-metric,value
-status,PASS
-uart_port,1
-rx_gpio,18
-tx_gpio,17
-baud,921600
-legacy_43_44_mentions,false

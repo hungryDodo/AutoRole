@@ -1,8 +1,0 @@
-result,value
-struct_size_bytes,13
-target_max_bytes,64
-hard_limit_bytes,250
-encode_decode_roundtrip,PASS
-invalid_version_rejected,PASS
-crc_check_corruption_rejected,PASS
-all_tests_passed,TRUE

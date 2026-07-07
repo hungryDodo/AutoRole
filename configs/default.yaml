@@ -1,0 +1,100 @@
+project: autorole_tiny
+seed: 7
+output_dir: outputs
+
+data:
+  dataset: synthetic
+  num_nodes: 16
+  num_steps: 96
+  channels: [temperature, humidity, light]
+  train_fraction: 0.7
+  val_fraction: 0.15
+  synthetic:
+    area_m: [4.0, 4.0]
+    topology: grid
+    background_noise: 0.03
+    temporal_smoothness: 0.92
+    event_probability: 0.55
+    event_sigma_m: 0.85
+    event_amplitude: 1.0
+  intel_lab:
+    raw_dir: data/raw/intel_lab
+    processed_dir: data/processed/intel_lab
+  lwsndr:
+    raw_dir: data/raw/lwsndr
+    processed_dir: data/processed/lwsndr
+
+graph:
+  mode: software_defined
+  neighbor_strategy: knn
+  max_neighbors: 4
+  radius_m: 1.6
+  refresh_epochs: 30
+  accept_all_radio_packets: false
+  link_score:
+    alpha_reliability: 1.0
+    beta_tx_power: 0.2
+    gamma_loss: 0.5
+    delta_age: 0.1
+    eta_task_corr: 0.2
+
+roles:
+  names: [SLEEP, SENTINEL, SCOUT, RELAY, REPORTER]
+  default: SENTINEL
+  behavior:
+    SLEEP:    {sample_period: 16, infer_period: 16, rx_window_ms: 0,  tx_prob: 0.0, payload_bytes: 0}
+    SENTINEL: {sample_period: 4,  infer_period: 4,  rx_window_ms: 4,  tx_prob: 0.1, payload_bytes: 4}
+    SCOUT:    {sample_period: 1,  infer_period: 1,  rx_window_ms: 8,  tx_prob: 0.8, payload_bytes: 8}
+    RELAY:    {sample_period: 4,  infer_period: 2,  rx_window_ms: 14, tx_prob: 0.6, payload_bytes: 8}
+    REPORTER: {sample_period: 2,  infer_period: 2,  rx_window_ms: 8,  tx_prob: 0.4, payload_bytes: 8}
+
+model:
+  sensor_dim: 3
+  hidden_dim: 16
+  message_dim: 8
+  task_dim: 2
+  meta_dim: 4
+  msg_embed_dim: 16
+  sensor_embed_dim: 16
+  role_count: 5
+  activation: relu
+  aggregation: mean_max_degree
+  quantization:
+    enabled: false
+    int_bits: 8
+
+training:
+  batch_size: 8
+  learning_rate: 0.001
+  epochs: 3
+  max_steps_per_epoch: 4
+  communication_rounds: 2
+  damage:
+    node_dropout: 0.10
+    link_dropout: 0.10
+    sensor_dropout: 0.05
+    message_delay_max: 2
+  loss_weights:
+    reconstruction: 1.0
+    event: 1.0
+    localization: 0.3
+    distill: 0.5
+    energy: 0.01
+    communication: 0.01
+    role_budget: 0.05
+    role_smoothness: 0.02
+
+energy:
+  # Placeholder coefficients; replace with board measurements.
+  sleep_uJ_per_round: 0.02
+  sample_uJ: 0.15
+  infer_uJ: 0.30
+  rx_uJ_per_ms: 0.08
+  tx_uJ_per_byte: 0.05
+
+hardware:
+  platform: nrf52840
+  max_mailbox_neighbors: 6
+  debug_leds: true
+  ota_enabled: false
+  telemetry_enabled: false

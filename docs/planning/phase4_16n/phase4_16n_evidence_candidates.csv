@@ -1,6 +1,0 @@
-evidence,status,notes
-real_uart_e2e,MISSING,requires UART_CRC_OK + UART_COPY_TO_TENSOR_OK + UART_INVOKE_DONE
-esp32_bridge_firmware,CODE_CHECKPOINT,bridge code built ¡ª can use COM11 board as UART adapter
-int8_synthetic,KNOWN_PASS,21.4ms previous board evidence
-uart_dryrun,KNOWN_PASS,2712B INT8
-target_uart_build,PASS,target UART backend firmware compiles

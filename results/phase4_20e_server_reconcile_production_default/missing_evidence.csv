@@ -1,5 +1,0 @@
-experiment,required_for_claim,status,blocker,next_step
-production_default_final,final claim,READY_FOR_HUMAN_REVIEW,needs human approval before main merge,review decision doc
-CW_Gossip_board,gossip contribution,MISSING,not firmware-integrated,next implementation phase
-energy_measurement,energy claim,MISSING,no power meter,defer
-UDP_BLE_comparison,protocol comparison,MISSING,not board-profiled,lower priority

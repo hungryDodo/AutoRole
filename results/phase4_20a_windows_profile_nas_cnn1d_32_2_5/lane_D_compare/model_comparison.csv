@@ -1,3 +1,0 @@
-model,server_f1,invoke_us,arena,heap,board_tested,verdict
-CNN1D_SMALL_PAMAP2_INT8_TF215,0.5145,21382,65536,253312,true,baseline
-nas_cnn1d_32_2_5_int8,0.6336,23801,65536,236624,true,NAS_STRONG_CANDIDATE

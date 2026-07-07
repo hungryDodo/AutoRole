@@ -1,4 +1,0 @@
-file,description
-dryrun_int8.log,INT8 dry-run output (2712B)
-dryrun_float32.log,Float32 dry-run output (10812B)
-commands_run.txt,help and commands

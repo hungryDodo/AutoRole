@@ -1,5 +1,0 @@
-metric,value
-status,BLOCKED
-metrics_seen,False
-reason,no_automated_profile_scripts_exist
-note,flash_node_ps1_exists_for_basic_two_board_setup

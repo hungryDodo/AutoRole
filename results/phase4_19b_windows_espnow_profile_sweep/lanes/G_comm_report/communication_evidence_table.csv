@@ -1,4 +1,0 @@
-evidence_id,protocol,nodes,payload_bytes,interval_ms,sent,received,decode_success,router_decisions,errors,invoke_us,heap_sender,heap_receiver,evidence_level,log_path
-phase4_18_espnow_smoke,ESP-NOW,2,12,1053,40,44,100%,44,0,21384,266960,266944,PAPER_READY_CANDIDATE,prior_phase4_18_windows
-phase4_19_interval_sweep,ESP-NOW,2,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,PENDING,current_lane_C
-phase4_19_payload_sweep,ESP-NOW,2,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,TBD,PENDING,current_lane_D

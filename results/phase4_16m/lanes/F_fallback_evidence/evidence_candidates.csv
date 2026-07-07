@@ -1,7 +1,0 @@
-evidence,level,status,notes
-INT8 synthetic invoke,real_board,PASS,invoke_us=21382; arena=64KB; not UART E2E
-UART frame dry-run,host_protocol,PASS,2712B INT8; not real-node evidence
-UART backend boot,real_board,PASS,UART_TASK_START observed in Phase 4.16l
-Real UART E2E,real_board_uart,MISSING,requires external USB-UART adapter
-Baud sweep,real_board_uart,MISSING,depends on real UART E2E
-Repeated profile,real_board_uart,MISSING,depends on real UART E2E

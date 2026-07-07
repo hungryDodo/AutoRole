@@ -1,2 +1,0 @@
-command,commit,config,verdict,log_path,blocker
-TF215_EXPORT,$(git rev-parse HEAD),nas_cnn1d_32_2_5,PASS,results/phase4_19a2_server_reintegrate_hygiene_export/lanes/C_export_tf215/commands_run.txt,

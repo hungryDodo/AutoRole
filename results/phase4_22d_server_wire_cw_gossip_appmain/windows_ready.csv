@@ -1,7 +1,0 @@
-item,status
-cw_gossip_appmain_wired,YES
-uart_default_fixed,YES
-default_build,PASS
-cw_gossip_build,PASS
-synthetic_build,PASS
-windows_phase4_22e,READY

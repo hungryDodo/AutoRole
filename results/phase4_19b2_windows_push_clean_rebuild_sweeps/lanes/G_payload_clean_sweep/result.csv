@@ -1,2 +1,0 @@
-command,commit,config,verdict,log_path,blocker
-PAYLOAD_CLEAN_SWEEP,adfbc17,12B,BLOCKED_WITH_LOGS,C:\Users\grwn\projects\AutoRole\results\phase4_19b2_windows_push_clean_rebuild_sweeps\lanes\G_payload_clean_sweep\commands_run.txt,binary_at_0_percent_free

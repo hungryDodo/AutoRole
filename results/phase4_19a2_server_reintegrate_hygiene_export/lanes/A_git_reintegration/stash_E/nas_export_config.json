@@ -1,1 +1,0 @@
-{"model_id":"nas_cnn1d_32_2_5_int8","family":"cnn1d","channels":32,"depth":2,"kernel":5,"input_shape":[1,100,27],"classes":12,"quantization":"int8"}

@@ -1,2 +1,0 @@
-lane,verdict,log_path,blocker
-C_repeat,PARTIAL,evidence_from_lane_B,uart_reboots_linger

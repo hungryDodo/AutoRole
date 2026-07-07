@@ -1,7 +1,0 @@
-model_id,board_invoke_us,arena_kb,macro_f1_mean,macro_f1_std,latency_rank,accuracy_rank,recommendation
-CNN1D_SMALL_INT8,38615,64,0.9467,0.0091,1,1,Production default — wins on both latency and accuracy
-CNN1D_TINY_INT8,38619,64,0.7349,0.0165,2,4,Not recommended — accuracy penalty too large vs SMALL
-dscnn_memsafe_tiny_stride4_int8,85904,64,0.9345,0.0044,3,2,Not recommended — slower AND less accurate than CNN1D_SMALL
-dscnn_memsafe_micro_int8,98919,64,0.7851,0.0051,4,3,Not recommended — large accuracy gap
-dscnn_memsafe_stride2_int8,170700,128,0.9446,0.0078,5,1,Not recommended — 128KB arena, no accuracy advantage
-DS-CNN_V2_TINY_INT8,340380,128,0.9446,0.0078,6,1,Not recommended — 8.8x slower, no accuracy advantage

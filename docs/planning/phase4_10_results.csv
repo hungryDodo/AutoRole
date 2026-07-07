@@ -1,6 +1,0 @@
-candidate_id,family,val_f1_pilot,test_f1_pilot,board_latency_us,arena_kb,pilot_epochs,notes
-CNN1D_SMALL,CNN1D,0.9396,0.3647,38615,64,5,PILOT - val aligns with board F1=0.9467
-dscnn_memsafe_tiny_stride4,DSCNN,0.9423,0.3648,85904,64,5,PILOT - val aligns with board F1=0.9345
-dscnn_memsafe_micro,DSCNN,0.9353,0.3696,98919,64,5,PILOT
-CNN1D_TINY,CNN1D,0.8146,0.3732,38619,64,5,PILOT - val aligns with board F1=0.7347
-nas_rank01,NAS,0.0029,0.6372,?,?,2,PILOT - dim mismatch (128 ts/9ch vs 100 ts/27ch)

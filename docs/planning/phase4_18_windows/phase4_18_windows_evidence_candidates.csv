@@ -1,7 +1,0 @@
-evidence,status,notes
-two_board_build_flash,PASS,both COM8 sender + COM11 receiver built and flashed
-two_board_boot,PASS,roles confirmed MACs identified model profiler 21.4ms
-two_board_espnow_smoke,FAIL,stack overflow in uart_rx task before ESP-NOW transport init
-automation_scripts,PASS,smoke+profile+parser scripts created
-sensor_input_guard_fix,PASS,uart code properly ifdef-guarded for synthetic builds
-parser,PASS,sample metrics parsed correctly

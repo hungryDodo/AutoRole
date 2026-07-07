@@ -1,5 +1,0 @@
-lane,verdict,blocker
-A_build,PASS,
-B_flash_boot,PASS,
-C_cw_gossip_smoke,BLOCKED_WITH_LOGS,uart_rx_stack_overflow
-D_repeat_stability,BLOCKED_WITH_LOGS,not_run

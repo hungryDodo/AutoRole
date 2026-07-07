@@ -1,4 +1,0 @@
-lane,verdict,evidence
-E_smoke_clean_default,PASS,interval_500 reconfirmed
-F_interval_clean_sweep,PASS,200/500/1000 ms real evidence
-G_payload_clean_sweep,BLOCKED,partition size constraint

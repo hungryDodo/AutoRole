@@ -1,2 +1,0 @@
-?? docs/planning/phase4_17_windows/
-?? results/phase4_17_windows/

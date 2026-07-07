@@ -1,2 +1,0 @@
-command,commit,config,verdict,log_path,blocker
-PAYLOAD_SWEEP,93c7cef,12_64_128,PARTIAL,results\phase4_20b_windows_payload_sweep_and_nas_repeat_profile\lanes\C_payload_sweep/payload_64_sender.log,64B_ret=-3_uart_rx_overflow

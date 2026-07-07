@@ -1,7 +1,0 @@
-file,has_3mb_app,lines
-firmware/esp32s3_swarmsense/partitions.csv,False,5
-firmware/esp32s3_swarmsense/partitions_release.csv,False,8
-firmware/esp32s3_swarmsense/partitions_profiler_3mb.csv,True,14
-firmware/esp32s3_swarmsense/partitions_autorole_release.csv,False,9
-firmware/esp32s3_swarmsense/partitions_autorole.csv,True,13
-firmware/esp32s3_swarmsense/partitions_profiler.csv,True,9

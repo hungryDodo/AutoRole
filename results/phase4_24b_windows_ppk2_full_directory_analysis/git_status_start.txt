@@ -1,7 +1,0 @@
-?? results/phase4_23b_windows_ppk2_power_sanity/
-?? results/phase4_23d1_windows_led_hardware_probe/lane_E_integration/pushed_head.txt
-?? results/phase4_23d3_led_white_truth_probe_and_persistent_fix/pushed_head.txt
-?? results/phase4_23d_windows_ppk2_measurement/
-?? results/phase4_23e_windows_ppk2_power_analysis/
-?? results/phase4_24a_windows_minimal_payload_interval_power_sweep/pushed_head.txt
-?? results/phase4_24b_windows_ppk2_full_directory_analysis/

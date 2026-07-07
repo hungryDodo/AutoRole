@@ -1,3 +1,0 @@
-visual_off_30s=PENDING
-visual_behavior=LED off after boot — log shows LED_FINAL_STATE=off_persistent
-user_observed=PENDING — awaiting user visual confirmation

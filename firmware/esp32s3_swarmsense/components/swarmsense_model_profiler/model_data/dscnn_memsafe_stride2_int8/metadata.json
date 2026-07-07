@@ -1,8 +1,0 @@
-{
-  "model_name": "dscnn_memsafe_stride2_int8",
-  "array_symbol": "g_model_data",
-  "size_bytes": 10776,
-  "sha256": "bbe58193c356b66410141ec6924a4fe60edc9ad14a7a07e6dceb9d14a521bd91",
-  "output_dir": "firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/model_data/dscnn_memsafe_stride2_int8",
-  "status": "success"
-}

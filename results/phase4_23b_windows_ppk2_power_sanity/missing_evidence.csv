@@ -1,5 +1,0 @@
-experiment,status,next_step
-PPK2_csv_analysis,MISSING,user fills ppk2_measurement_index.csv with exported CSV paths
-energy_saving_claim,MISSING,requires analysis
-UDP_power,MISSING,future
-BLE_power,MISSING,future

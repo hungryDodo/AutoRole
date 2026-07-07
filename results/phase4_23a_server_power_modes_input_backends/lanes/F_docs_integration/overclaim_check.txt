@@ -1,1 +1,0 @@
-# False positive: line 67 of claim_status_after_phase4_22a.md explicitly DENIES 'energy saving proven' - not an overclaim

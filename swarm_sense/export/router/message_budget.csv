@@ -1,7 +1,0 @@
-scheme,bytes_per_node,bytes_per_3nodes,bits_per_window,saving_vs_full_logits_pct,latency_estimate
-no_comm,0,0,0,100.0%,0ms
-label_only,1,3,8,98.1%,~1ms
-margin_router_metadata,12,36,288,76.9%,~2ms
-topk_logits_k1,2,6,16,96.2%,~1ms
-topk_logits_k2,4,12,32,92.3%,~1ms
-full_logits,52,156,416,0%,~3ms

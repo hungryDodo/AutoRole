@@ -1,6 +1,0 @@
-test,boards,backend,metric,status
-metadata_latency,2,ESP-NOW,rx_success/interarrival,READY
-payload_label_margin,2,ESP-NOW,decode+route latency,NEXT
-udp_latency,2,UDP,roundtrip/oneway,IMPLEMENTATION_DEPENDENT
-ble_latency,2,BLE,roundtrip/oneway,IMPLEMENTATION_DEPENDENT
-cw_gossip_board,2-3,ESP-NOW,rounds+memory,NOT_READY

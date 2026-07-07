@@ -1,7 +1,0 @@
-DeviceID,Description,PNPDeviceID
-COM3,Standard Serial over Bluetooth link,BTHENUM
-COM6,Standard Serial over Bluetooth link,BTHENUM
-COM5,Standard Serial over Bluetooth link,BTHENUM
-COM4,Standard Serial over Bluetooth link,BTHENUM
-COM11,USB Serial Device (ESP32-S3 JTAG),USB\VID_303A&PID_1001
-COM8,USB Serial Device (ESP32-S3 JTAG target),USB\VID_303A&PID_1001

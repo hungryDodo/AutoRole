@@ -1,5 +1,0 @@
-metric,value
-status,PASS
-artifact_hygiene_ok,True
-overclaim_ok,True
-overclaim_note,all_matches_are_in_Not_safe_context_or_meta_overclaim_scan_files

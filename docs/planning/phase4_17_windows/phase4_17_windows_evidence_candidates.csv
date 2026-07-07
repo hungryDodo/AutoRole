@@ -1,7 +1,0 @@
-evidence,status,notes
-espnow_two_board_smoke,BLOCKED,flash_node.ps1 exists but automated smoke not run
-espnow_profile,BLOCKED,no automated profile scripts
-payload_label_margin_readiness,PASS,source evidence in protocol/model/router
-udp_ble_audit,BLE_SEEN_UDP_MISSING,NimBLE configured
-int8_board_metrics,KNOWN_PASS,21.4ms invoke consolidated
-two_boards_available,PASS,COM8+COM11 both ESP32-S3

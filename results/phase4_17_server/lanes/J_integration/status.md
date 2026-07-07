@@ -1,3 +1,0 @@
-# Integration status
-
-pushable: true

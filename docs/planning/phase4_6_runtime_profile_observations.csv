@@ -1,7 +1,0 @@
-model_id,architecture,estimated_peak_bytes,actual_min_arena_bytes,invoke_us,board_status,analyzer_error_ratio,notes
-CNN1D_SMALL_INT8,cnn1d,40960,65536,38615,PASS,1.6,Baseline — dispatch-bound
-CNN1D_TINY_INT8,cnn1d,40960,65536,38619,PASS,1.6,Same latency as SMALL — dispatch-bound
-DS-CNN_V2_TINY_INT8,ds_cnn_v2,294912,131072,340380,PASS,2.25,Original DS-CNN — slow but runs
-dscnn_memsafe_micro_int8,ds_cnn_memsafe,73728,65536,98919,PASS,1.13,stride2 + reduced channels — good
-dscnn_memsafe_tiny_stride4_int8,ds_cnn_memsafe,73728,65536,85904,PASS,1.13,aggressive stride4 — BEST memsafe
-dscnn_memsafe_stride2_int8,ds_cnn_memsafe,147456,131072,170700,PASS,1.13,stride2 only — heavier
