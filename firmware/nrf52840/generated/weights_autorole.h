@@ -5,6 +5,10 @@
 #define AUTOROLE_SENSOR_DIM 3
 #define AUTOROLE_HIDDEN_DIM 16
 #define AUTOROLE_MESSAGE_DIM 8
+#define AUTOROLE_TASK_DIM 2
+#define AUTOROLE_META_DIM 4
+#define AUTOROLE_SENSOR_EMBED_DIM 16
+#define AUTOROLE_MSG_EMBED_DIM 16
 #define AUTOROLE_ROLE_COUNT 5
 
 // sensor_encoder.0.weight, shape=[16, 6], scale=0.0031656625
@@ -78,4 +82,3 @@ static const float autorole_task_head_weight_scale = 0.001864068f;
 // task_head.bias, shape=[2], scale=0.0011776802
 static const int8_t autorole_task_head_bias[2] = {63, 127};
 static const float autorole_task_head_bias_scale = 0.0011776802f;
-

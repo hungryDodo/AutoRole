@@ -31,6 +31,10 @@ def export_model_header(cfg: Dict, checkpoint: str | Path | None, out_path: str 
     lines.append(f"#define AUTOROLE_SENSOR_DIM {cfg['model']['sensor_dim']}\n")
     lines.append(f"#define AUTOROLE_HIDDEN_DIM {cfg['model']['hidden_dim']}\n")
     lines.append(f"#define AUTOROLE_MESSAGE_DIM {cfg['model']['message_dim']}\n")
+    lines.append(f"#define AUTOROLE_TASK_DIM {cfg['model']['task_dim']}\n")
+    lines.append(f"#define AUTOROLE_META_DIM {cfg['model'].get('meta_dim', 4)}\n")
+    lines.append(f"#define AUTOROLE_SENSOR_EMBED_DIM {cfg['model'].get('sensor_embed_dim', 16)}\n")
+    lines.append(f"#define AUTOROLE_MSG_EMBED_DIM {cfg['model'].get('msg_embed_dim', 16)}\n")
     lines.append(f"#define AUTOROLE_ROLE_COUNT {cfg['model']['role_count']}\n\n")
     for name, tensor in model.state_dict().items():
         clean = name.replace('.', '_')

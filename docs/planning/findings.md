@@ -52,6 +52,9 @@
   separate Zephyr threads connected with message queues and mutex-protected state.
 - The threaded firmware skeleton is still transport-agnostic: BLE, ESB, or 802.15.4 must
   be selected and wired into `radio_thread` before multi-node hardware experiments.
+- nRF52840 should not be treated like a Linux target with runtime dynamic libraries. To
+  control peak RAM, keep weights Flash-resident, execute layers with bounded scratch
+  buffers, and select role/task heads or const weight blocks at runtime.
 
 ## Inference And Quantization
 
@@ -60,9 +63,12 @@
   kernels using exported C headers.
 - `scripts/export_int8.py` and `autorole.export.int8_export.export_model_header()` convert
   a PyTorch checkpoint into `firmware/nrf52840/generated/weights_autorole.h`.
-- The current exporter performs symmetric per-tensor max-abs weight quantization and writes
-  one scale per tensor. It does not yet calibrate activation ranges or emit activation
-  scales, so firmware accuracy claims require a future calibration/parity step.
+- `scripts/calibrate_int8.py` records representative activation ranges and writes
+  `firmware/nrf52840/generated/activation_scales_autorole.h`.
+- The current firmware `autorole_step()` executes the exported local-cell layers with a
+  first Q7 approximation. It is no longer placeholder evidence logic, but hardware accuracy
+  claims still require calibrated per-layer requantization and Python/C++ fixed-point parity
+  tests.
 
 ## Environment Limitations
 

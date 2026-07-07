@@ -38,12 +38,15 @@ python scripts/export_int8.py --config configs/default.yaml --checkpoint outputs
   and role scheduler responsibilities.
 - Add firmware parity tests against exported int8 weights.
 - Add activation calibration to the int8 export path before hardware accuracy claims.
+- Replace the first Q7 firmware requantization approximation with calibrated per-layer
+  requantization once representative real data is available.
 
 Firmware smoke commands:
 
 ```bash
 python -m compileall -q src scripts
 pytest -q
+python scripts/calibrate_int8.py --config configs/default.yaml --steps 2 --out /tmp/autorole_activation_scales.h --json-out /tmp/autorole_activation_scales.json
 g++ -std=c++17 -Ifirmware/nrf52840/include -Ifirmware/nrf52840/generated -fsyntax-only firmware/nrf52840/src/int8_nn.cpp firmware/nrf52840/src/mailbox.cpp firmware/nrf52840/src/roles.cpp firmware/nrf52840/src/debug.cpp
 bash -n firmware/nrf52840/scripts/flash_all.sh firmware/nrf52840/scripts/ota_update.sh
 

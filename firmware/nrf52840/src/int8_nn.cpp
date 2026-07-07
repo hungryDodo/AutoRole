@@ -1,6 +1,16 @@
 #include "int8_nn.h"
+#include "activation_scales_autorole.h"
 #include "weights_autorole.h"
 #include <string.h>
+
+namespace {
+
+constexpr int kSensorInputDim = AUTOROLE_SENSOR_DIM * 2;
+constexpr int kMessageInputDim = AUTOROLE_MESSAGE_DIM + AUTOROLE_META_DIM;
+constexpr int kStateInputDim =
+    AUTOROLE_HIDDEN_DIM + AUTOROLE_SENSOR_EMBED_DIM + AUTOROLE_MSG_EMBED_DIM * 2 + 2;
+constexpr int kStateHiddenDim = AUTOROLE_HIDDEN_DIM * 2;
+constexpr int kMsgHeadInputDim = AUTOROLE_HIDDEN_DIM + AUTOROLE_ROLE_COUNT;
 
 static int8_t clamp_s8(int32_t x) {
   if (x > 127) return 127;
@@ -8,25 +18,204 @@ static int8_t clamp_s8(int32_t x) {
   return static_cast<int8_t>(x);
 }
 
+static int32_t round_shift_q7(int32_t x) {
+  if (x >= 0) return (x + 64) >> 7;
+  return -((-x + 64) >> 7);
+}
+
+static void dense_q7(const int8_t* input,
+                     int input_dim,
+                     const int8_t* weight,
+                     const int8_t* bias,
+                     int output_dim,
+                     int8_t* output,
+                     bool relu) {
+  for (int o = 0; o < output_dim; ++o) {
+    int32_t acc = bias ? static_cast<int32_t>(bias[o]) * 128 : 0;
+    const int8_t* row = weight + o * input_dim;
+    for (int i = 0; i < input_dim; ++i) {
+      acc += static_cast<int32_t>(input[i]) * static_cast<int32_t>(row[i]);
+    }
+    int32_t y = round_shift_q7(acc);
+    if (relu && y < 0) y = 0;
+    output[o] = clamp_s8(y);
+  }
+}
+
+static int8_t q7_fraction(int numerator, int denominator) {
+  if (denominator <= 0) return 0;
+  return clamp_s8((numerator * 127) / denominator);
+}
+
+static Role role_from_index(int index) {
+  switch (index) {
+    case 0: return Role::SLEEP;
+    case 1: return Role::SENTINEL;
+    case 2: return Role::SCOUT;
+    case 3: return Role::RELAY;
+    case 4: return Role::REPORTER;
+    default: return Role::SENTINEL;
+  }
+}
+
+static int argmax_s8(const int8_t* values, int count) {
+  int best = 0;
+  for (int i = 1; i < count; ++i) {
+    if (values[i] > values[best]) best = i;
+  }
+  return best;
+}
+
+static void encode_sensor(const int8_t* sensor, const uint8_t* sensor_mask, int8_t* encoded) {
+  int8_t input[kSensorInputDim];
+  for (int i = 0; i < AUTOROLE_SENSOR_DIM; ++i) {
+    input[i] = sensor_mask[i] ? sensor[i] : 0;
+    input[AUTOROLE_SENSOR_DIM + i] = sensor_mask[i] ? 127 : 0;
+  }
+  int8_t hidden[AUTOROLE_SENSOR_EMBED_DIM];
+  dense_q7(input,
+           kSensorInputDim,
+           autorole_sensor_encoder_0_weight,
+           autorole_sensor_encoder_0_bias,
+           AUTOROLE_SENSOR_EMBED_DIM,
+           hidden,
+           true);
+  dense_q7(hidden,
+           AUTOROLE_SENSOR_EMBED_DIM,
+           autorole_sensor_encoder_2_weight,
+           autorole_sensor_encoder_2_bias,
+           AUTOROLE_SENSOR_EMBED_DIM,
+           encoded,
+           true);
+}
+
+static void encode_message_slot(const MessageSlot& slot, int slot_index, int8_t* encoded) {
+  int8_t input[kMessageInputDim];
+  for (int d = 0; d < AUTOROLE_MESSAGE_DIM; ++d) input[d] = slot.payload[d];
+  input[AUTOROLE_MESSAGE_DIM + 0] = slot.valid ? 127 : 0;
+  input[AUTOROLE_MESSAGE_DIM + 1] = clamp_s8(static_cast<int32_t>(slot.age) * 8);
+  input[AUTOROLE_MESSAGE_DIM + 2] = 127;
+  input[AUTOROLE_MESSAGE_DIM + 3] = q7_fraction(slot_index + 1, AUTOROLE_MAX_NEIGHBORS);
+
+  int8_t hidden[AUTOROLE_MSG_EMBED_DIM];
+  dense_q7(input,
+           kMessageInputDim,
+           autorole_message_encoder_0_weight,
+           autorole_message_encoder_0_bias,
+           AUTOROLE_MSG_EMBED_DIM,
+           hidden,
+           true);
+  dense_q7(hidden,
+           AUTOROLE_MSG_EMBED_DIM,
+           autorole_message_encoder_2_weight,
+           autorole_message_encoder_2_bias,
+           AUTOROLE_MSG_EMBED_DIM,
+           encoded,
+           true);
+}
+
+static void aggregate_mailbox(const Mailbox* mailbox, int8_t* aggregate) {
+  int32_t sum[AUTOROLE_MSG_EMBED_DIM] = {};
+  int8_t maxv[AUTOROLE_MSG_EMBED_DIM];
+  for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) maxv[d] = -128;
+
+  int degree = 0;
+  for (int s = 0; s < AUTOROLE_MAX_NEIGHBORS; ++s) {
+    if (!mailbox->slots[s].valid) continue;
+    int8_t encoded[AUTOROLE_MSG_EMBED_DIM];
+    encode_message_slot(mailbox->slots[s], s, encoded);
+    degree++;
+    for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) {
+      sum[d] += encoded[d];
+      if (encoded[d] > maxv[d]) maxv[d] = encoded[d];
+    }
+  }
+
+  for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) {
+    aggregate[d] = degree > 0 ? clamp_s8(sum[d] / degree) : 0;
+    aggregate[AUTOROLE_MSG_EMBED_DIM + d] = degree > 0 ? maxv[d] : 0;
+  }
+  aggregate[AUTOROLE_MSG_EMBED_DIM * 2] = q7_fraction(degree, AUTOROLE_MAX_NEIGHBORS);
+  aggregate[AUTOROLE_MSG_EMBED_DIM * 2 + 1] =
+      clamp_s8(127 - aggregate[AUTOROLE_MSG_EMBED_DIM * 2]);
+}
+
+static void one_hot_role(Role role, int8_t* role_vec) {
+  memset(role_vec, 0, AUTOROLE_ROLE_COUNT);
+  int index = static_cast<int>(role);
+  if (index >= 0 && index < AUTOROLE_ROLE_COUNT) role_vec[index] = 127;
+}
+
+}  // namespace
+
 void autorole_init(AutoRoleState* st) {
   memset(st, 0, sizeof(AutoRoleState));
   st->role = Role::SENTINEL;
 }
 
 void autorole_step(AutoRoleState* st, const int8_t* sensor, const uint8_t* sensor_mask, const Mailbox* mailbox) {
-  // Placeholder implementation. The exported header contains all quantized arrays;
-  // the first hardware milestone wires one small FC layer at a time and checks
-  // fixed-point parity against Python tests.
-  int32_t evidence = 0;
-  for (int i = 0; i < AUTOROLE_SENSOR_DIM; ++i) evidence += sensor[i] * static_cast<int32_t>(sensor_mask[i]);
-  for (int s = 0; s < AUTOROLE_MAX_NEIGHBORS; ++s) {
-    if (!mailbox->slots[s].valid) continue;
-    for (int d = 0; d < AUTOROLE_MESSAGE_DIM; ++d) evidence += mailbox->slots[s].payload[d] / 8;
+  int8_t sensor_encoded[AUTOROLE_SENSOR_EMBED_DIM];
+  int8_t mailbox_aggregate[AUTOROLE_MSG_EMBED_DIM * 2 + 2];
+  int8_t state_input[kStateInputDim];
+  int8_t state_hidden[kStateHiddenDim];
+  int8_t delta[AUTOROLE_HIDDEN_DIM];
+  int8_t role_logits[AUTOROLE_ROLE_COUNT];
+  int8_t role_vec[AUTOROLE_ROLE_COUNT];
+  int8_t msg_input[kMsgHeadInputDim];
+
+  encode_sensor(sensor, sensor_mask, sensor_encoded);
+  aggregate_mailbox(mailbox, mailbox_aggregate);
+
+  int offset = 0;
+  for (int i = 0; i < AUTOROLE_HIDDEN_DIM; ++i) state_input[offset++] = st->hidden[i];
+  for (int i = 0; i < AUTOROLE_SENSOR_EMBED_DIM; ++i) state_input[offset++] = sensor_encoded[i];
+  for (int i = 0; i < AUTOROLE_MSG_EMBED_DIM * 2 + 2; ++i) state_input[offset++] = mailbox_aggregate[i];
+
+  dense_q7(state_input,
+           kStateInputDim,
+           autorole_state_update_0_weight,
+           autorole_state_update_0_bias,
+           kStateHiddenDim,
+           state_hidden,
+           true);
+  dense_q7(state_hidden,
+           kStateHiddenDim,
+           autorole_state_update_2_weight,
+           autorole_state_update_2_bias,
+           AUTOROLE_HIDDEN_DIM,
+           delta,
+           false);
+
+  for (int i = 0; i < AUTOROLE_HIDDEN_DIM; ++i) {
+    st->hidden[i] = clamp_s8(static_cast<int32_t>(st->hidden[i]) + delta[i]);
   }
-  st->task_logits[0] = clamp_s8(-evidence / 4);
-  st->task_logits[1] = clamp_s8(evidence / 4);
-  if (evidence > 40) st->role = Role::SCOUT;
-  else if (evidence > 10) st->role = Role::REPORTER;
-  else st->role = Role::SENTINEL;
-  for (int d = 0; d < AUTOROLE_MESSAGE_DIM; ++d) st->outgoing[d] = clamp_s8(evidence / 8 + d);
+
+  dense_q7(st->hidden,
+           AUTOROLE_HIDDEN_DIM,
+           autorole_role_head_weight,
+           autorole_role_head_bias,
+           AUTOROLE_ROLE_COUNT,
+           role_logits,
+           false);
+  st->role = role_from_index(argmax_s8(role_logits, AUTOROLE_ROLE_COUNT));
+  one_hot_role(st->role, role_vec);
+
+  offset = 0;
+  for (int i = 0; i < AUTOROLE_HIDDEN_DIM; ++i) msg_input[offset++] = st->hidden[i];
+  for (int i = 0; i < AUTOROLE_ROLE_COUNT; ++i) msg_input[offset++] = role_vec[i];
+
+  dense_q7(msg_input,
+           kMsgHeadInputDim,
+           autorole_msg_head_weight,
+           autorole_msg_head_bias,
+           AUTOROLE_MESSAGE_DIM,
+           st->outgoing,
+           false);
+  dense_q7(st->hidden,
+           AUTOROLE_HIDDEN_DIM,
+           autorole_task_head_weight,
+           autorole_task_head_bias,
+           AUTOROLE_TASK_DIM,
+           st->task_logits,
+           false);
 }

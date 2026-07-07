@@ -33,15 +33,25 @@ forward pass are the next firmware milestones.
 ## Inference and quantization status
 
 Training is done in PyTorch. `scripts/export_int8.py` loads a PyTorch checkpoint and writes
-`generated/weights_autorole.h` for the firmware. The firmware does not currently use
-TensorFlow Lite Micro; the active path is hand-written int8 kernels with explicit parity
-tests against Python.
+`generated/weights_autorole.h` for the firmware. `scripts/calibrate_int8.py` runs a
+representative sequence through the PyTorch model and writes
+`generated/activation_scales_autorole.h`.
+
+The firmware does not currently use TensorFlow Lite Micro; the active path is hand-written
+int8/Q7 kernels with explicit parity tests against Python. `src/int8_nn.cpp` now executes
+the exported local-cell structure: sensor encoder, message encoder, mean/max mailbox
+aggregation, state update, role head, message head, and task head.
 
 The current exporter performs symmetric per-tensor max-abs weight quantization and writes
-one scale per tensor. It does not yet perform activation calibration. Before hardware
-accuracy claims, add a calibration/export pass that records representative sensor/mailbox
-activation ranges, emits activation scales, and verifies fixed-point parity for every
-implemented layer.
+one scale per tensor. The calibration script records activation ranges and emits activation
+scales, but the firmware requantization is still a first Q7 approximation. Before hardware
+accuracy claims, add layer-by-layer Python/C++ fixed-point parity tests and use the emitted
+activation scales for calibrated requantization.
+
+nRF52840 does not support Linux-style dynamic library loading. To control peak RAM, prefer
+static Flash-resident weight blocks, role/task-selected heads, and layer-by-layer scratch
+buffers. If multiple models are needed, compile them as separate const weight sections and
+select among them at runtime instead of copying full models into RAM.
 
 ## OTA strategy
 

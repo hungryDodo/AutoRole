@@ -46,3 +46,23 @@ def test_firmware_main_uses_zephyr_threads_and_queues():
     assert "radio_thread" in text
     assert "scheduler_thread" in text
     assert "k_thread_create" in text
+
+
+def test_firmware_int8_forward_uses_exported_weights():
+    text = Path("firmware/nrf52840/src/int8_nn.cpp").read_text()
+
+    assert "Placeholder implementation" not in text
+    assert "evidence" not in text
+    assert "autorole_sensor_encoder_0_weight" in text
+    assert "autorole_message_encoder_0_weight" in text
+    assert "autorole_state_update_0_weight" in text
+    assert "autorole_role_head_weight" in text
+    assert "autorole_msg_head_weight" in text
+    assert "autorole_task_head_weight" in text
+
+
+def test_firmware_has_activation_scale_header():
+    text = Path("firmware/nrf52840/generated/activation_scales_autorole.h").read_text()
+
+    assert "AUTOROLE_ACT_SENSOR_INPUT_SCALE" in text
+    assert "AUTOROLE_ACT_TASK_LOGITS_SCALE" in text

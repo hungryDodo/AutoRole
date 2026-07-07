@@ -11,7 +11,9 @@ Validation fixes are implemented, verified, committed, and pushed to `main`.
 Follow-up firmware bring-up installed the Zephyr 3.7 LTS toolchain in the container user
 home directory, completed Zephyr SDK host-tools setup, and verified a full nRF52840 DK
 build. The firmware now uses a Zephyr-threaded runtime skeleton for sensor/replay,
-inference, radio transport, and role scheduling responsibilities.
+inference, radio transport, and role scheduling responsibilities. The firmware int8 path
+now executes exported local-cell weights with a first Q7 kernel, and activation calibration
+export scaffolding is available for later calibrated parity work.
 
 ## Scope
 
