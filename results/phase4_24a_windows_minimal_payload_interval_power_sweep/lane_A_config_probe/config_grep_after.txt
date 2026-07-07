@@ -1,0 +1,28 @@
+firmware/esp32s3_swarmsense/main/app_main.c:142:#ifndef SEND_INTERVAL_MS
+firmware/esp32s3_swarmsense/main/app_main.c:143:#define SEND_INTERVAL_MS 1000
+firmware/esp32s3_swarmsense/main/app_main.c:146:#ifndef PAYLOAD_PAD_BYTES
+firmware/esp32s3_swarmsense/main/app_main.c:147:#define PAYLOAD_PAD_BYTES 0
+firmware/esp32s3_swarmsense/main/app_main.c:149:#define ESPNOW_PAYLOAD_BYTES (12 + PAYLOAD_PAD_BYTES)
+firmware/esp32s3_swarmsense/main/app_main.c:259:    ESP_LOGI(TAG, "Sender started, interval=%dms", SEND_INTERVAL_MS);
+firmware/esp32s3_swarmsense/main/app_main.c:264:        uint8_t raw_buf[ESPNOW_PAYLOAD_BYTES];
+firmware/esp32s3_swarmsense/main/app_main.c:295:            vTaskDelay(pdMS_TO_TICKS(SEND_INTERVAL_MS));
+firmware/esp32s3_swarmsense/main/app_main.c:336:        vTaskDelay(pdMS_TO_TICKS(SEND_INTERVAL_MS));
+firmware/esp32s3_swarmsense/main/app_main.c:577:        .max_payload_size = ESPNOW_PAYLOAD_BYTES,
+firmware/esp32s3_swarmsense/main/app_main.c:639:        printf("POWER_MODE_START role=%s mode=ESPNOW_TX_PERIODIC payload_bytes=%d interval_ms=%d\n", ROLE_NAME, ESPNOW_PAYLOAD_BYTES, SEND_INTERVAL_MS);
+firmware/esp32s3_swarmsense/main/app_main.c:643:        printf("POWER_MODE_START role=%s mode=ESPNOW_RX_IDLE payload_bytes=%d\n", ROLE_NAME, ESPNOW_PAYLOAD_BYTES);
+firmware/esp32s3_swarmsense/main/CMakeLists.txt:9:    -DSEND_INTERVAL_MS=${SEND_INTERVAL_MS}
+firmware/esp32s3_swarmsense/main/CMakeLists.txt:10:    -DPAYLOAD_PAD_BYTES=${PAYLOAD_PAD_BYTES}
+firmware/esp32s3_swarmsense/main/Kconfig.projbuild:36:    config AUTOROE_SEND_INTERVAL_MS
+firmware/esp32s3_swarmsense/CMakeLists.txt:15:# New sweep-friendly flags: AUTOROE_ESPNOW_PAYLOAD_BYTES, AUTOROE_ESPNOW_INTERVAL_MS
+firmware/esp32s3_swarmsense/CMakeLists.txt:16:# These derive SEND_INTERVAL_MS and PAYLOAD_PAD_BYTES for backward compatibility.
+firmware/esp32s3_swarmsense/CMakeLists.txt:17:if(DEFINED AUTOROE_ESPNOW_INTERVAL_MS)
+firmware/esp32s3_swarmsense/CMakeLists.txt:18:    set(SEND_INTERVAL_MS "${AUTOROE_ESPNOW_INTERVAL_MS}" CACHE STRING "Send interval in milliseconds" FORCE)
+firmware/esp32s3_swarmsense/CMakeLists.txt:19:elseif(NOT SEND_INTERVAL_MS)
+firmware/esp32s3_swarmsense/CMakeLists.txt:20:    set(SEND_INTERVAL_MS "1000" CACHE STRING "Send interval in milliseconds")
+firmware/esp32s3_swarmsense/CMakeLists.txt:23:if(DEFINED AUTOROE_ESPNOW_PAYLOAD_BYTES)
+firmware/esp32s3_swarmsense/CMakeLists.txt:24:    math(EXPR PAYLOAD_PAD_BYTES "${AUTOROE_ESPNOW_PAYLOAD_BYTES} - 12")
+firmware/esp32s3_swarmsense/CMakeLists.txt:25:    if(PAYLOAD_PAD_BYTES LESS 0)
+firmware/esp32s3_swarmsense/CMakeLists.txt:26:        set(PAYLOAD_PAD_BYTES 0)
+firmware/esp32s3_swarmsense/CMakeLists.txt:28:    set(PAYLOAD_PAD_BYTES "${PAYLOAD_PAD_BYTES}" CACHE STRING "Payload padding bytes" FORCE)
+firmware/esp32s3_swarmsense/CMakeLists.txt:29:elseif(NOT DEFINED PAYLOAD_PAD_BYTES)
+firmware/esp32s3_swarmsense/CMakeLists.txt:30:    set(PAYLOAD_PAD_BYTES "0" CACHE STRING "Payload padding bytes (total = 12 + PAD)")

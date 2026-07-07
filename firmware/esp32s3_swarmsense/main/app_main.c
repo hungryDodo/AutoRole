@@ -122,6 +122,7 @@ void app_main(void) {
 #ifndef PAYLOAD_PAD_BYTES
 #define PAYLOAD_PAD_BYTES 0
 #endif
+#define ESPNOW_PAYLOAD_BYTES (12 + PAYLOAD_PAD_BYTES)
 
 #define NODE_ID 0
 #define CSV_STATS_INTERVAL 10
@@ -236,7 +237,7 @@ static void sender_task(void* arg)
     while (1) {
 #if CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
         /* ── Raw ESP-NOW TX path (no CW-Gossip, no LED blink) ── */
-        uint8_t raw_buf[16];
+        uint8_t raw_buf[ESPNOW_PAYLOAD_BYTES];
         memset(raw_buf, 0, sizeof(raw_buf));
         raw_buf[0] = (uint8_t)(seq & 0xFF);
         raw_buf[1] = (uint8_t)((seq >> 8) & 0xFF);
@@ -557,7 +558,7 @@ void app_main(void)
     transport_config_t tcfg = {
         .node_id = NODE_ID,
         .max_queue_depth = 8,
-        .max_payload_size = 16,
+        .max_payload_size = ESPNOW_PAYLOAD_BYTES,
     };
     swarmsense_transport_t* transport = NULL;
     rv = swarmsense_transport_init(&tcfg, &transport);
