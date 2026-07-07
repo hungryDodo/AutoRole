@@ -1,0 +1,20 @@
+services:
+  autorole-tiny:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        USER_ID: ${UID:-1000}
+        GROUP_ID: ${GID:-1000}
+    image: autorole-tiny:dev
+    working_dir: /workspace/AutoRole
+    volumes:
+      - .:/workspace/AutoRole
+      # Optional local datasets/checkpoints. Keep these outside Git.
+      # - /path/to/datasets:/workspace/AutoRole/datasets:ro
+      # - /path/to/checkpoints:/workspace/AutoRole/checkpoints
+    environment:
+      PYTHONPATH: /workspace/AutoRole/src
+    command: bash
+    stdin_open: true
+    tty: true

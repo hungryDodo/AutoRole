@@ -35,6 +35,24 @@ python scripts/train_stage3_roles.py --config configs/default.yaml --epochs 1
 python scripts/export_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/weights_autorole.h
 ```
 
+## Docker development environment
+
+```bash
+docker compose -f docker-compose.example.yml build
+docker compose -f docker-compose.example.yml run --rm autorole-tiny
+pytest -q
+```
+
+The image is a lightweight Python 3.11 CPU environment for simulator, training, tests, and export scripts. Zephyr/nRF Connect SDK installation is intentionally left outside the base image until the firmware workflow is pinned.
+
+Common local commands are also available through the root `Makefile`:
+
+```bash
+make check
+make docker-build
+make docker-shell
+```
+
 ## Paper draft
 
 ```bash
