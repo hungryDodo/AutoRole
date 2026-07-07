@@ -47,6 +47,22 @@
 - SDK host-tools setup with `setup.sh -h` requires the Linux `file` utility. After `file`
   was installed manually in the container, `~/zephyr-sdk-0.16.8/setup.sh -h` completed
   successfully and the firmware rebuilt without the previous sysroot `PATH` workaround.
+- The active firmware is a Zephyr RTOS application. The current runtime splits sensor
+  replay/live sampling, inference, radio transport handoff, and role scheduling into
+  separate Zephyr threads connected with message queues and mutex-protected state.
+- The threaded firmware skeleton is still transport-agnostic: BLE, ESB, or 802.15.4 must
+  be selected and wired into `radio_thread` before multi-node hardware experiments.
+
+## Inference And Quantization
+
+- Training uses PyTorch and `AutoRoleCell`.
+- Firmware inference is not TensorFlow Lite Micro. The active path is hand-written int8 C++
+  kernels using exported C headers.
+- `scripts/export_int8.py` and `autorole.export.int8_export.export_model_header()` convert
+  a PyTorch checkpoint into `firmware/nrf52840/generated/weights_autorole.h`.
+- The current exporter performs symmetric per-tensor max-abs weight quantization and writes
+  one scale per tensor. It does not yet calibrate activation ranges or emit activation
+  scales, so firmware accuracy claims require a future calibration/parity step.
 
 ## Environment Limitations
 

@@ -34,7 +34,10 @@ python scripts/export_int8.py --config configs/default.yaml --checkpoint outputs
 
 - Install or document Zephyr/nRF Connect SDK.
 - Build `firmware/nrf52840` for the selected board.
+- Use Zephyr RTOS threads and message queues for sensor/replay, inference, radio transport,
+  and role scheduler responsibilities.
 - Add firmware parity tests against exported int8 weights.
+- Add activation calibration to the int8 export path before hardware accuracy claims.
 
 Firmware smoke commands:
 

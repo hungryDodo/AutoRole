@@ -126,3 +126,32 @@
     for final compilation.
 - `sudo apt install` still cannot be used by `appuser` non-interactively because sudo
   requires a password.
+
+## 2026-07-07 Zephyr Runtime Split
+
+- Confirmed the firmware runtime is a Zephyr RTOS application, not bare-metal and not
+  TensorFlow Lite Micro.
+- Split the nRF52840 firmware entry point into Zephyr-owned responsibilities:
+  - `sensor_thread`: produces replay/live sensor frames according to the current role
+    sampling period
+  - `inference_thread`: consumes sensor frames, ticks the mailbox, runs `autorole_step`,
+    updates debug role state, and publishes inference results
+  - `radio_thread`: owns outgoing message cadence and the future BLE, ESB, or 802.15.4
+    transport callback point
+  - `scheduler_thread`: publishes `RoleBehavior` from the latest inferred role
+- Added Zephyr message queues for sensor frames and radio-bound inference results.
+- Documented inference/export status:
+  - training uses PyTorch
+  - export uses `scripts/export_int8.py`
+  - firmware currently uses hand-written int8 kernel scaffolding, not TFLM
+  - current quantization is symmetric per-tensor max-abs weight quantization
+  - activation calibration is not implemented yet and is required before hardware accuracy
+    claims
+- Verified:
+  - `pytest -q` with 14 tests passing
+  - firmware non-Zephyr C++ syntax check with `g++ -std=c++17 -fsyntax-only`
+  - `git diff --check`
+  - full Zephyr build for `nrf52840dk/nrf52840`
+- Threaded firmware build result:
+  - `FLASH: 23696 B / 1 MB`
+  - `RAM: 13932 B / 256 KB`

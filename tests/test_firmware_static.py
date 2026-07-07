@@ -34,3 +34,15 @@ def test_firmware_readme_documents_current_board_and_sdk():
     assert "v3.7.0" in text
     assert "zephyr-sdk-0.16.8" in text
     assert "nrf52840dk/nrf52840" in text
+
+
+def test_firmware_main_uses_zephyr_threads_and_queues():
+    text = Path("firmware/nrf52840/src/main.cpp").read_text()
+
+    assert "K_MSGQ_DEFINE(sensor_queue" in text
+    assert "K_MSGQ_DEFINE(radio_queue" in text
+    assert "sensor_thread" in text
+    assert "inference_thread" in text
+    assert "radio_thread" in text
+    assert "scheduler_thread" in text
+    assert "k_thread_create" in text
