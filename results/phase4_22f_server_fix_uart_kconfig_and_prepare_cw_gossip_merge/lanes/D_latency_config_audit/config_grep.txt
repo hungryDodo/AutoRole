@@ -1,0 +1,30 @@
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build/config/sdkconfig.h:420:#define CONFIG_AUTOROE_MODEL_ARENA_PSRAM 1
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build/config/sdkconfig.h:423:#define CONFIG_SWARMSENSE_DEFAULT_ARENA_SIZE 32768
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build/config/sdkconfig.h:429:#define CONFIG_AUTOROE_MODEL_PROFILER_ARENA_BYTES 65536
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build/config/sdkconfig.h:430:#define CONFIG_AUTOROE_MODEL_PROFILER_MODEL "DSCNN_V2_SMALL"
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/main/app_main.c:64:                printf("UART_INVOKE_DONE invoke_us=%lld window=%d\n",
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/main/app_main.c:65:                       (long long)prof_result.invoke_us, window_count);
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/main/app_main.c:370:                     (long long)prof_result.invoke_us);
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build_default/config/sdkconfig.h:420:#define CONFIG_AUTOROE_MODEL_ARENA_PSRAM 1
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build_default/config/sdkconfig.h:423:#define CONFIG_SWARMSENSE_DEFAULT_ARENA_SIZE 32768
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build_default/config/sdkconfig.h:429:#define CONFIG_AUTOROE_MODEL_PROFILER_ARENA_BYTES 65536
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build_default/config/sdkconfig.h:430:#define CONFIG_AUTOROE_MODEL_PROFILER_MODEL "DSCNN_V2_SMALL"
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build_cw_gossip/config/sdkconfig.h:420:#define CONFIG_AUTOROE_MODEL_ARENA_PSRAM 1
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build_cw_gossip/config/sdkconfig.h:423:#define CONFIG_SWARMSENSE_DEFAULT_ARENA_SIZE 32768
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build_cw_gossip/config/sdkconfig.h:429:#define CONFIG_AUTOROE_MODEL_PROFILER_ARENA_BYTES 65536
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build_cw_gossip/config/sdkconfig.h:430:#define CONFIG_AUTOROE_MODEL_PROFILER_MODEL "DSCNN_V2_SMALL"
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build_uart_test/config/sdkconfig.h:425:#define CONFIG_AUTOROE_MODEL_ARENA_PSRAM 1
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build_uart_test/config/sdkconfig.h:428:#define CONFIG_SWARMSENSE_DEFAULT_ARENA_SIZE 32768
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build_uart_test/config/sdkconfig.h:434:#define CONFIG_AUTOROE_MODEL_PROFILER_ARENA_BYTES 65536
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/build_uart_test/config/sdkconfig.h:435:#define CONFIG_AUTOROE_MODEL_PROFILER_MODEL "DSCNN_V2_SMALL"
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/managed_components/espressif__esp-tflite-micro/tensorflow/lite/micro/micro_interpreter_context.cc:25:#include "tensorflow/lite/micro/micro_arena_constants.h"
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/managed_components/espressif__esp-tflite-micro/tensorflow/lite/micro/micro_interpreter.cc:48:                                   uint8_t* tensor_arena,
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/managed_components/espressif__esp-tflite-micro/tensorflow/lite/micro/micro_interpreter.cc:49:                                   size_t tensor_arena_size,
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/managed_components/espressif__esp-tflite-micro/tensorflow/lite/micro/micro_interpreter.cc:56:          tensor_arena, tensor_arena_size,
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/managed_components/espressif__esp-tflite-micro/tensorflow/lite/micro/micro_arena_constants.h:16:#ifndef TENSORFLOW_LITE_MICRO_MICRO_ARENA_CONSTANTS_H_
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/managed_components/espressif__esp-tflite-micro/tensorflow/lite/micro/micro_arena_constants.h:17:#define TENSORFLOW_LITE_MICRO_MICRO_ARENA_CONSTANTS_H_
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/managed_components/espressif__esp-tflite-micro/tensorflow/lite/micro/micro_arena_constants.h:28:#endif  // TENSORFLOW_LITE_MICRO_MICRO_ARENA_CONSTANTS_H_
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/managed_components/espressif__esp-tflite-micro/tensorflow/lite/micro/fake_micro_context.cc:20:#include "tensorflow/lite/micro/arena_allocator/single_arena_buffer_allocator.h"
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/managed_components/espressif__esp-tflite-micro/tensorflow/lite/micro/fake_micro_context.cc:21:#include "tensorflow/lite/micro/micro_arena_constants.h"
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/managed_components/espressif__esp-tflite-micro/tensorflow/lite/micro/fake_micro_context.cc:101:  // for the lifetime of model. This means that the arena size in the tests will
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/managed_components/espressif__esp-tflite-micro/tensorflow/lite/micro/micro_allocator.h:21:#include "tensorflow/lite/micro/arena_allocator/single_arena_buffer_allocator.h"
