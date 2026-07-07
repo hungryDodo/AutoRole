@@ -15,6 +15,34 @@ Optional later path:
 
 - Enable TFLM/LiteRT Micro if the model grows beyond hand-maintained kernels or operator portability becomes more valuable than strict memory control.
 
+## Runtime architecture
+
+The firmware is a Zephyr RTOS application, not a bare-metal image. The current bring-up
+build uses Zephyr threads and message queues to keep responsibilities separated:
+
+- `sensor_thread`: owns replay/live sensor sampling cadence.
+- `inference_thread`: consumes sensor frames, ticks the mailbox, and runs `autorole_step`.
+- `radio_thread`: owns outgoing-message cadence and the future BLE, ESB, or 802.15.4
+  transport callbacks.
+- `scheduler_thread`: publishes the current `RoleBehavior` so sampling and inference
+  rates can follow the learned role.
+
+This is still a bring-up skeleton. Radio transport and the complete exported-weight int8
+forward pass are the next firmware milestones.
+
+## Inference and quantization status
+
+Training is done in PyTorch. `scripts/export_int8.py` loads a PyTorch checkpoint and writes
+`generated/weights_autorole.h` for the firmware. The firmware does not currently use
+TensorFlow Lite Micro; the active path is hand-written int8 kernels with explicit parity
+tests against Python.
+
+The current exporter performs symmetric per-tensor max-abs weight quantization and writes
+one scale per tensor. It does not yet perform activation calibration. Before hardware
+accuracy claims, add a calibration/export pass that records representative sensor/mailbox
+activation ranges, emits activation scales, and verifies fixed-point parity for every
+implemented layer.
+
 ## OTA strategy
 
 - Early development: flash with SWD/J-Link or USB bootloader; do not enable OTA.
