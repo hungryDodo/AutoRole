@@ -12,6 +12,12 @@ This document defines the first long-run target for paper figures. It is mirrore
 - A result is not allowed into `paper/figures/` unless the manifest references the git commit,
   config, processed data, seed, method, task, and metrics file.
 
+## Automation
+
+Use `scripts/run_official_pipeline.py` to execute the matrix. The preliminary profile runs
+the same data/task structure but writes non-paper-eligible outputs under
+`runs/official/_exploratory/`.
+
 ## Seeds
 
 Use `7, 13, 23, 42, 101` for the first paper-quality pass.

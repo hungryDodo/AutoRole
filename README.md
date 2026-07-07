@@ -73,6 +73,22 @@ pytest -q
 python scripts/clean_smoke_artifacts.py --yes
 ```
 
+## Preliminary official pipeline
+
+This preprocesses official datasets if needed, then runs the three training stages across
+the matrix in `configs/official_runs.yaml`. Preliminary runs are not paper eligible.
+
+```bash
+python scripts/run_official_pipeline.py \
+  --matrix configs/official_runs.yaml \
+  --data-root /data/shared/datasets \
+  --profile preliminary \
+  --epochs 2 \
+  --max-steps 2048 \
+  --device cuda \
+  --parallel-gpus 8
+```
+
 Expected outputs are ignored by git:
 
 ```text

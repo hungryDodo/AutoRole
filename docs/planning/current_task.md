@@ -2,26 +2,25 @@
 
 ## Focus
 
-Official long-training and paper-result preparation for AutoRole-Tiny.
+Automated preliminary official-pipeline execution for AutoRole-Tiny.
 
 ## Status
 
-Real-dataset smoke validation is complete. The active focus is separating disposable smoke
-artifacts from official long-training outputs and defining the first paper-result matrix.
+Real-dataset smoke validation and artifact separation are complete. The active focus is
+launching an exploratory multi-GPU pipeline from `configs/official_runs.yaml`.
 
 ## Scope
 
-- Delete local smoke artifacts after validation.
-- Reserve `data/processed/_smoke/` and `runs/_smoke/` for disposable checks.
-- Reserve `data/processed/official/` and `runs/official/` for paper-eligible outputs.
-- Require manifests for official long-training outputs before paper tables or figures.
-- Define the first official experiment matrix for tasks, methods, seeds, sweeps, and figures.
+- Preprocess official datasets into `data/processed/official/`.
+- Run teacher, student, and AutoRole stages from one automation script.
+- Use available CUDA GPUs by scheduling independent task/method/seed jobs across devices.
+- Keep the first run exploratory and `paper_eligible: false` while validating long-run behavior.
+- Stop on first job error unless explicitly resumed with a continue-on-error setting.
 
 ## Result
 
-Smoke outputs from the previous validation pass have been removed locally. Guardrails are
-being added so smoke training wrappers reject official-looking output paths and mark their
-manifests as `paper_eligible: false`.
+Automation scripts are implemented and validated on a tiny `/tmp` processed dataset. The
+next step is to launch the preliminary pipeline in the background and monitor logs.
 
 ## Out Of Scope For This Server Pass
 

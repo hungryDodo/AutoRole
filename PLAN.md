@@ -64,6 +64,8 @@ west -z "$ZEPHYR_BASE" build -p always -b nrf52840dk/nrf52840 firmware/nrf52840 
 - Prepare official processed datasets under `data/processed/official/`.
 - Run the first paper-quality matrix from `configs/official_runs.yaml` under
   `runs/official/<task>/<method>/seed_<seed>/`.
+- Use `scripts/run_official_pipeline.py` for automated preprocessing and multi-GPU
+  stage scheduling.
 - Require `run_manifest.json` with `paper_eligible: true` before a result can feed paper
   figures or tables.
 - Train teacher, decentralized student, and role-gated student on selected tasks.

@@ -80,6 +80,37 @@ runs/official/<task>/<method>/seed_<seed>/
 The first long-training target matrix is defined in `configs/official_runs.yaml`.
 Use seeds `7, 13, 23, 42, 101` unless a run is explicitly marked exploratory.
 
+Automated preliminary run across official processed datasets:
+
+```bash
+python scripts/run_official_pipeline.py \
+  --matrix configs/official_runs.yaml \
+  --data-root /data/shared/datasets \
+  --profile preliminary \
+  --epochs 2 \
+  --max-steps 2048 \
+  --device cuda \
+  --parallel-gpus 8
+```
+
+This preliminary profile uses the official processed-data namespace and all core tasks, but
+writes under `runs/official/_exploratory/` with `paper_eligible: false`. It is meant to shake
+out long-run failures before paper-eligible runs.
+
+Paper-eligible run:
+
+```bash
+python scripts/run_official_pipeline.py \
+  --matrix configs/official_runs.yaml \
+  --data-root /data/shared/datasets \
+  --profile official \
+  --epochs 50 \
+  --max-steps 0 \
+  --device cuda \
+  --parallel-gpus 8 \
+  --paper-eligible
+```
+
 ## Paper Figures
 
 Target paper outputs:
