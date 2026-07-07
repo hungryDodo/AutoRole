@@ -120,3 +120,10 @@
 - Official processed datasets must live under `data/processed/official/`.
 - The generic configs under `configs/experiments/` now point to official processed paths;
   smoke commands must override `--processed` explicitly.
+- Preliminary matrix runs should use `runs/official/_exploratory/` and
+  `paper_eligible: false`. These runs validate scheduling, training stability, and runtime
+  estimates; they are not final paper results.
+- The current real-data official trainer is sufficient for preliminary long-run plumbing:
+  reconstruction uses MSE over masked targets, while event tasks use node-level cross entropy.
+  It still needs distillation checkpoint wiring and stronger baseline aggregation before final
+  paper-quality claims.

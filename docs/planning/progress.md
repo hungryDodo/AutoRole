@@ -287,3 +287,28 @@
   - `python -m compileall -q src scripts`
   - `pytest -q` with 25 tests passing
   - `git diff --check`
+
+## 2026-07-07 Preliminary Pipeline Automation
+
+- Confirmed the Docker environment exposes 8 CUDA GPUs, all RTX 4090, and PyTorch reports
+  `torch.cuda.is_available() == True` with 8 devices.
+- Added `src/autorole/train/official.py` for real processed-data training on:
+  - masked reconstruction as regression with `task_dim = channel_count`
+  - event injection / labelled event detection / external validation as node classification
+  - teacher, student, and AutoRole stages
+- Added `scripts/train_official.py` for one task/method/seed run.
+- Added `scripts/run_official_pipeline.py` to:
+  - read `configs/official_runs.yaml`
+  - preprocess official datasets if missing
+  - schedule teacher/student/AutoRole jobs across available GPUs
+  - write logs under `runs/official/_logs/<timestamp>/`
+  - write exploratory outputs under `runs/official/_exploratory/...`
+- Updated README, `PLAN.md`, `docs/experiment_plan.md`, and
+  `docs/official_experiment_matrix.md` with the preliminary pipeline command.
+- Verified:
+  - `python scripts/preprocess_data.py ... --out /tmp/autorole_official_check/intel --max-rows 2000 --max-steps 16 --max-nodes 4`
+  - `python scripts/train_official.py ... --out /tmp/autorole_official_check/run --epochs 1 --max-steps 8 --device cpu`
+  - `python scripts/run_official_pipeline.py --help`
+  - `python -m compileall -q src scripts`
+  - `pytest -q` with 25 tests passing
+  - `git diff --check`
