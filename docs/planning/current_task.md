@@ -7,7 +7,7 @@ nRF52840 codebase.
 
 ## Status
 
-Validation fixes are implemented and verified. Final cleanup, commit, and push are pending.
+Validation fixes are implemented, verified, committed, and pushed to `main`.
 
 ## Scope
 
@@ -17,6 +17,10 @@ Validation fixes are implemented and verified. Final cleanup, commit, and push a
   firmware static checks, paper build, and Docker static checks.
 - Fix defects found during those checks.
 - Commit and push the final validated state.
+
+## Result
+
+Completed in commit `371e39b` and follow-up planning-status update.
 
 ## Out Of Scope For This Server Pass
 
