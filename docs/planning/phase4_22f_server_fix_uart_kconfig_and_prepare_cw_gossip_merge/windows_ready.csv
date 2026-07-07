@@ -1,0 +1,5 @@
+item,status
+uart_default_disabled,YES
+cw_gossip_build,PASS
+uart_explicit_build,PASS
+windows_phase4_22g,READY

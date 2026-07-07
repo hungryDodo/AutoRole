@@ -1,0 +1,8 @@
+metric,value
+send,30
+recv,30
+update,1
+decision,30
+invoke_us,29293
+uart_task_start,0
+errors,0
