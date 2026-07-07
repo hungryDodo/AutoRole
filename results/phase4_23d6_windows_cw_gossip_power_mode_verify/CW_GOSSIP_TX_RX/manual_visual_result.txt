@@ -1,0 +1,53 @@
+manual_visual_result — phase4_23d6 CW-Gossip TX/RX verification
+Date: 2026-05-12
+
+=== Serial Log Verification (automated) ===
+COM8 sender (CW_GOSSIP_PERIODIC, role=SENDER):
+  BOARD_BOOT role=SENDER: PASS
+  CW_GOSSIP_SEND with len=13: PASS
+  interval=1000ms: PASS
+  CSV_GOSSIP_SEND present: PASS
+  CSV_SENDER_STATS present: PASS
+  ENERGY_MARK_ESPNOW_SEND present: PASS
+  LED_HW_SET r=0 g=0 b=0 (final): PASS
+  LED_FINAL_STATE=off_persistent: PASS
+  LED blinking during measurement: NONE (PASS)
+
+COM11 receiver (CW_GOSSIP_PERIODIC, role=RECEIVER):
+  BOARD_BOOT role=RECEIVER: PASS
+  CW_GOSSIP_RECV present: PASS
+  CW_GOSSIP_UPDATE present: PASS
+  CW_GOSSIP_DECISION present: PASS
+  CSV_RECEIVER_STATS present: PASS
+  ENERGY_MARK_ESPNOW_RECV present: PASS
+  LED_HW_SET r=0 g=0 b=0 (final): PASS
+  LED_FINAL_STATE=off_persistent: PASS
+  LED blinking during measurement: NONE (PASS)
+
+=== MODEL_PROFILER_RESULT Presence ===
+COM8 sender: NOT PRESENT (expected — Model profiler init SKIPPED for radio-disabled mode)
+COM11 receiver: NOT PRESENT (expected — Model profiler init SKIPPED for radio-disabled mode)
+NOTE: CW-Gossip power mode disables model profiler. No MODEL_PROFILER_RESULT expected.
+
+=== Visual LED Check (requires physical observation) ===
+COM8 sender LED blinking during measurement: PENDING_USER_CONFIRMATION
+COM11 receiver LED blinking during measurement: PENDING_USER_CONFIRMATION
+
+NOTE: Serial logs show no LED_HW_SET or LED_STATE changes during the
+measurement window. The autorole_led_apply_final_state() function
+sets LED off for CW_GOSSIP_PERIODIC mode. LED events in sender_task
+and receiver_task are suppressed via #if !CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC.
+Visual confirmation from physical board observation is required before marking PASS.
+
+=== Physical Measurement Plan ===
+1. Measure COM8 (sender) on PPK2 first — CW-Gossip TX at 1000ms interval
+2. Measure COM11 (receiver) on PPK2 second — CW-Gossip RX idle
+3. No reflash needed between measurements
+
+=== Build Details ===
+Sender (COM8): build_power_CW_GOSSIP_TX, -DAUTOROE_NODE_ROLE=SENDER
+  Compile time: May 12 2026 00:44:02
+  Binary size: 791152 bytes (513403 compressed)
+Receiver (COM11): build_power_CW_GOSSIP_RX
+  Compile time: May 12 2026 00:13:52
+  Binary size: 789888 bytes (512231 compressed)

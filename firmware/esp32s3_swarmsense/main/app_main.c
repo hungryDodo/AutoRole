@@ -234,6 +234,23 @@ static void sender_task(void* arg)
     ESP_LOGI(TAG, "Sender started, interval=%dms", SEND_INTERVAL_MS);
 
     while (1) {
+#if CONFIG_AUTOROE_POWER_MODE_ESPNOW_TX_PERIODIC
+        /* ── Raw ESP-NOW TX path (no CW-Gossip, no LED blink) ── */
+        uint8_t raw_buf[16];
+        memset(raw_buf, 0, sizeof(raw_buf));
+        raw_buf[0] = (uint8_t)(seq & 0xFF);
+        raw_buf[1] = (uint8_t)((seq >> 8) & 0xFF);
+
+        int ret = swarmsense_transport_send(transport, raw_buf, sizeof(raw_buf));
+
+        if (ret == TRANSPORT_OK) {
+            s_send_ok++;
+            s_bytes_sent += (uint32_t)sizeof(raw_buf);
+        } else {
+            s_send_fail++;
+            ESP_LOGW(TAG, "SEND FAIL seq=%lu ret=%d", (unsigned long)seq, ret);
+        }
+#else
         /* ── CW-Gossip path ── */
         cw_gossip_msg_t gossip_msg;
         gossip_msg.version = CW_GOSSIP_MSG_VERSION;
@@ -259,8 +276,10 @@ static void sender_task(void* arg)
         if (ret == TRANSPORT_OK) {
             s_send_ok++;
             s_bytes_sent += (uint32_t)encoded;
+#if !CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
             swarmsense_status_led_on_send();
             ESP_LOGI(TAG, "LED_EVENT_SEND_BLUE");
+#endif
             ESP_LOGI(TAG, "CW_GOSSIP_SEND node=%d seq=%lu label=%d confidence=%d margin=%d len=%d",
                      gossip_msg.node_id, (unsigned long)seq,
                      gossip_msg.label, gossip_msg.confidence_q,
@@ -275,6 +294,7 @@ static void sender_task(void* arg)
                    (unsigned long)seq, gossip_msg.node_id, gossip_msg.label,
                    gossip_msg.confidence_q, gossip_msg.margin_q, encoded);
         }
+#endif
 
         /* Periodic summary every CSV_STATS_INTERVAL packets */
         if ((total_sent % CSV_STATS_INTERVAL) == 0) {
@@ -319,6 +339,14 @@ static void receiver_task(void* arg)
 
         recv_count++;
 
+#if CONFIG_AUTOROE_POWER_MODE_ESPNOW_RX_IDLE
+        /* ── Raw ESP-NOW RX path (no CW-Gossip, no LED blink) ── */
+        printf("RAW_ESPNOW_RX_ONLY seq=%lu len=%lu\n",
+               (unsigned long)recv_count, (unsigned long)recv_len);
+        r_bytes_recv += (uint32_t)recv_len;
+        r_last_rx_time_us = rx_time_us;
+        decode_ok++;
+#else
         /* ── CW-Gossip decode path ── */
         cw_gossip_msg_t gossip_msg;
         int64_t t0 = esp_timer_get_time();
@@ -374,8 +402,10 @@ static void receiver_task(void* arg)
 
         decode_ok++;
         r_bytes_recv += (uint32_t)recv_len;
+#if !CONFIG_AUTOROE_POWER_MODE_CW_GOSSIP_PERIODIC
         swarmsense_status_led_on_recv();
         ESP_LOGI(TAG, "LED_EVENT_RECV_GREEN");
+#endif
 
         r_last_rx_time_us = rx_time_us;
 
@@ -415,6 +445,40 @@ static void receiver_task(void* arg)
             ESP_LOGI(TAG, "  Decided label=%d", decided_label);
             pass_printed = true;
         }
+#endif
+    }
+}
+
+/*
+ * autorole_led_apply_final_state — single point for final LED state.
+ * Called once after all init/blink/demo logic. No later code may
+ * call led_off/clear for idle modes.
+ */
+static void autorole_led_apply_final_state(power_mode_t mode)
+{
+    switch (mode) {
+    case POWER_MODE_IDLE_LED_WHITE:
+        /* Use persistent RMT hold — channel stays enabled, GPIO stays driven */
+        led_set_persistent(255, 255, 255);
+        printf("LED_FINAL_STATE=white_persistent\n");
+        break;
+    case POWER_MODE_IDLE_LED_OFF:
+        led_off();
+        printf("LED_FINAL_STATE=off_persistent\n");
+        break;
+    case POWER_MODE_IDLE_LED_RED:
+        led_set_persistent(255, 0, 0);
+        printf("LED_FINAL_STATE=red_persistent\n");
+        break;
+    case POWER_MODE_ESPNOW_TX_PERIODIC:
+    case POWER_MODE_ESPNOW_RX_IDLE:
+    case POWER_MODE_CW_GOSSIP_PERIODIC:
+        led_off();
+        printf("LED_FINAL_STATE=off_persistent\n");
+        break;
+    default:
+        /* Non-idle modes manage their own LED state */
+        break;
     }
 }
 
@@ -432,6 +496,8 @@ void app_main(void)
 
     /* ── Status LED init ── */
     swarmsense_status_led_init();
+    printf("LED_HW_INIT gpio=%d driver=led_strip brightness=%d\n",
+           CONFIG_AUTOROE_STATUS_LED_GPIO, CONFIG_AUTOROE_STATUS_LED_BRIGHTNESS);
 #if IS_SENDER
     swarmsense_status_led_set_role(ROLE_SENDER);
 #else

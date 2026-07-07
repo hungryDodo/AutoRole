@@ -1,0 +1,4 @@
+visual_continuous_white_120s=YES
+observed_behavior=continuous_white
+final_flashed_mode=IDLE_LED_WHITE
+important_note=Do not flash another mode after this; board must remain in IDLE_LED_WHITE for PPK2.

@@ -1,0 +1,28 @@
+=== Lane A — LED write trace diagnosis ===
+
+Root cause found: led_strip_rmt_refresh() calls rmt_disable() after every
+refresh (line 91 of led_strip_rmt_dev.c). On ESP32-S3, disabling the RMT
+channel releases the GPIO, which can cause a brief glitch that corrupts
+the WS2812 latch. The LED receives the white data frame correctly but
+the subsequent rmt_disable causes the GPIO to float or glitch, and the
+WS2812 interprets this as a new (zero) frame.
+
+Exact call order in app_main for IDLE_LED_WHITE (BEFORE fix):
+1. swarmsense_status_led_init() → led_strip_clear() → rmt_enable/transmit/disable
+2. swarmsense_status_led_set_state(STATE_BOOT) → set_color(WHITE) → rmt_enable/transmit/disable
+3. led_white() in power mode block → set_color(WHITE) → rmt_enable/transmit/disable
+4. led_white() in final block → set_color(WHITE) → rmt_enable/transmit/disable
+5. vTaskDelay(portMAX_DELAY) — blocks forever
+
+After fix:
+1. swarmsense_status_led_init() → led_strip_clear() → rmt_enable/transmit/disable
+2. swarmsense_status_led_set_state(STATE_BOOT) → set_color(WHITE) → rmt_enable/transmit/disable
+3. autorole_led_apply_final_state() → led_set_persistent(WHITE) → rmt_enable/transmit/wait (NO rmt_disable)
+4. vTaskDelay(portMAX_DELAY) — blocks forever
+
+The key difference: led_set_persistent() does NOT call rmt_disable(),
+so the RMT channel stays enabled and the GPIO stays driven by the
+peripheral. The WS2812 latches the white color during the reset period,
+and the GPIO remains in a stable state afterward.
+
+Confirmed by user visual check: LED stays continuously white for 60+ seconds.

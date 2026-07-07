@@ -1,0 +1,37 @@
+=== Phase 4.23d2 — IDLE_LED_WHITE verify ===
+Date: 2026-05-11
+Commit: d91f181 + working tree fix
+
+Root cause: app_main() returned, main FreeRTOS task deleted, RMT peripheral
+lost driving context → LED went dark after brief white flash.
+
+Fix: added vTaskDelay(portMAX_DELAY) at end of app_main for idle modes,
+re-apply led_white() just before blocking, add LED_FINAL_STATE markers.
+
+--- Boot log (IDLE_LED_WHITE) ---
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)
+I (261) main_task: Started on CPU0
+I (264) main_task: Calling app_main()
+BOARD_BOOT role=RECEIVER power_mode=IDLE_LED_WHITE mac=50:78:7D:14:49:CC node_id=0
+LED_STATE=white
+I (292) status_led: Initialising status LED on GPIO 38 (brightness 64)
+I (299) status_led: Status LED ready (WS2812 via RMT)
+LED_HW_INIT gpio=38 driver=led_strip brightness=64
+I (307) status_led: Role set to RECEIVER
+I (311) swarmsense: Model stub initialized
+I (315) swarmsense: Model profiler init SKIPPED for radio-disabled mode
+I (321) swarmsense: RADIO_DISABLED: transport init skipped for this power mode
+BOOT_METRICS,389340,389340,RECEIVER,0
+POWER_MODE_START role=RECEIVER mode=IDLE_LED_WHITE
+RADIO_DISABLED
+LED_STATE=white
+I (338) swarmsense: LED demo skipped (power measurement mode)
+I (344) swarmsense: LED_EVENT_PASS_GREEN
+POWER_HEARTBEAT count=0
+I (350) swarmsense: Power mode: IDLE — no specific task launched
+LED_FINAL_STATE=white_persistent
+I (359) swarmsense: IDLE_LED_WHITE: holding LED white, task alive forever
+
+PASS: LED_FINAL_STATE=white_persistent present, task held alive

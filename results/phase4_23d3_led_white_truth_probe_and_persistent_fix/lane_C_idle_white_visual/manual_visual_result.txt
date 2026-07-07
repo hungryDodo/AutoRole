@@ -1,0 +1,3 @@
+visual_continuous_white_60s=YES
+visual_behavior=continuous_white — LED stays white indefinitely after boot
+user_observed=YES — user confirmed "YES - stays white"
