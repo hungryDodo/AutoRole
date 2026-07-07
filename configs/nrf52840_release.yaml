@@ -1,0 +1,13 @@
+include: default.yaml
+hardware:
+  platform: nrf52840
+  debug_leds: false
+  ota_enabled: false
+  telemetry_enabled: false
+model:
+  hidden_dim: 16
+  message_dim: 8
+  msg_embed_dim: 16
+  sensor_embed_dim: 16
+training:
+  communication_rounds: 1

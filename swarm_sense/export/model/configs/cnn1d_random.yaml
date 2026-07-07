@@ -1,6 +1,0 @@
-model_name: cnn1d_random
-architecture: cnn1d
-input_shape: [128, 9]
-num_classes: 8
-quantization: float32
-notes: random weights, lightweight alternative

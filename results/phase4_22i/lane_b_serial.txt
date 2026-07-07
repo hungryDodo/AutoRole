@@ -1,3 +1,0 @@
-MODEL_PROFILER_INIT TFLM arena=65536
-MODEL_PROFILER_INIT_OK input_bytes=2700 output_bytes=12
-MODEL_PROFILER_RESULT invoke_us=23785 arena_bytes=65536 free_heap_before=247600 free_heap_after=247600 min_free_heap=247600 label=3 confidence_q=1307 margin_q=745

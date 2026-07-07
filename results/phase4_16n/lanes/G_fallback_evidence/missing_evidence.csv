@@ -1,4 +1,0 @@
-missing_item,blocker,smallest_next_action
-real_uart_e2e,no confirmed bridge wiring,wire COM11 bridge GPIO17->target GPIO18 and GPIO18<-target GPIO17 plus GND
-baud_sweep,no real UART smoke,pass 921600 smoke first
-repeated_profile,no real UART smoke,pass 921600 smoke first

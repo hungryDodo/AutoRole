@@ -1,2 +1,0 @@
-command,commit,config,verdict,log_path,blocker
-LOSO_NASWINNER,$(git rev-parse HEAD),nas_cnn1d_32_2_5,PASS,results/phase4_19a_server_full_loso_nas_export/lanes/C_full_loso_naswinner/loso_run.log,

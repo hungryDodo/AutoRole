@@ -1,6 +1,0 @@
-evidence,level,status,notes
-COM11 bridge candidate,hardware_candidate,PENDING,second ESP32-S3 can be used if bridge firmware flashed and wired
-INT8 synthetic invoke,real_board,PASS,21.4ms from Phase 4.16h/l
-UART dry-run,host_protocol,PASS,2712B INT8
-Bridge firmware,code_checkpoint,PENDING,depends on Lane B
-Real UART E2E,real_board_uart,MISSING,requires bridge wiring or dedicated adapter

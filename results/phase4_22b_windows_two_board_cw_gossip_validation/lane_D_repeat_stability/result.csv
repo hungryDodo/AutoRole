@@ -1,2 +1,0 @@
-lane,verdict,log_path,blocker
-D_repeat_stability,BLOCKED_WITH_LOGS,not_run,blocked_by_uart_rx_overflow

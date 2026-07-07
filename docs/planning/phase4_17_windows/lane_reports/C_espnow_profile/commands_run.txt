@@ -1,3 +1,0 @@
-BEGIN Tue May  5 00:10:57     2026
-no run_multirate_profile.ps1 found
-no run_payload_profile.ps1 found

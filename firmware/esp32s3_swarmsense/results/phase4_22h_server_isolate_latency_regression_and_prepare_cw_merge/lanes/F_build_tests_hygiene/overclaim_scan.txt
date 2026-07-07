@@ -1,3 +1,0 @@
-docs/planning/phase4_22a_server_cw_gossip_firmware_integration/claim_status_after_phase4_22a.md:66:- "CW-Gossip board proven" - NO hardware evidence
-docs/planning/phase4_22a_server_cw_gossip_firmware_integration/claim_status_after_phase4_22a.md:67:- "energy saving proven" - NO actual measurements
-docs/planning/phase4_22a_server_cw_gossip_firmware_integration/claim_status_after_phase4_22a.md:68:- "UDP proven" / "BLE proven" - Only ESP-NOW transport code exists

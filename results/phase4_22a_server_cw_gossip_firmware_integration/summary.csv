@@ -1,5 +1,0 @@
-lane,protocol_schema,update_engine,espnow_integration,host_simulation,firmware_tests,energy_hooks,docs_hygiene
-status,PASS,PASS,PASS_WITH_NOTES,PASS,PASS,PASS,PASS
-commit,3384391,f2d770d,ec4353c,5b19291,ec4353c,26f40ae,ec4353c
-notes,struct 13B encode/decode roundtrip OK,8/8 unit tests pass,Build blocked by pre-existing sensor bug,SIMULATION_ONLY labeled,CannotDec fails pre-existing,energy markers added to profiler/espnow,windows runbook + claim boundary docs created
-files,3,6,2,5,6,5,4

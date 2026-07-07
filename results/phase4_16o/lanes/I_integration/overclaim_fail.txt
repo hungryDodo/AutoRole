@@ -1,1 +1,0 @@
-docs\planning\phase4_16o\lane_reports\F_baud_repeat\lane_report.md:3:Repeat profile requires Lane E real UART E2E PASS.

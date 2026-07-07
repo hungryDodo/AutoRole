@@ -1,2 +1,0 @@
-missing,blocker,next_action
-real_uart_e2e,wiring_not_confirmed,physically connect bridge GPIO17->target GPIO18 and bridge GPIO18<-target GPIO17 + GND then rerun batch

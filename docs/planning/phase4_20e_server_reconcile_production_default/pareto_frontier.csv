@@ -1,3 +1,0 @@
-model,f1,invoke_us,arena_kb,pareto_status
-CNN1D_SMALL_PAMAP2_INT8_TF215,0.5145,21382,64,latency_frontier
-nas_cnn1d_32_2_5_int8,0.6336,23800,64,accuracy_frontier_recommended

@@ -1,8 +1,0 @@
-claim,status,caveat
-ESP-NOW metadata transport,PAPER_READY_CANDIDATE,Phase 4.18 real two-board evidence
-ESP-NOW interval profile,PENDING,current lane C
-ESP-NOW payload profile,PENDING,current lane D
-CW-Gossip board,NOT_READY,not firmware-integrated
-UDP comparison,NOT_READY,UDP missing
-BLE comparison,NOT_READY,not board-profiled
-UART E2E,OUT_OF_SCOPE,not needed for current communication profiling

@@ -1,2 +1,0 @@
-model,status,invoke_us,arena,heap,schema_ok,alloc_ok
-nas_cnn1d_32_2_5_int8,PASS,23801,65536,236624,true,true

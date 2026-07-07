@@ -1,7 +1,0 @@
-POWER_MODE_START mode=ESPNOW_TX_PERIODIC
-POWER_EVENT_START
-POWER_EVENT_END
-POWER_HEARTBEAT count=0
-CW_GOSSIP_SEND node=0 seq=0 label=0 confidence=800 margin=512 len=13
-CW_GOSSIP_SEND node=0 seq=1 label=1 confidence=800 margin=512 len=13
-CW_GOSSIP_SEND node=0 seq=2 label=2 confidence=800 margin=512 len=13

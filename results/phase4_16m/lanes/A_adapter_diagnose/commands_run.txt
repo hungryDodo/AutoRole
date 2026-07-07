@@ -1,5 +1,0 @@
-BEGIN Mon May  4 21:38:09     2026
-PWD=/c/Users/grwn/projects/autorole_worktrees_phase4_16m/lane-a-adapter-diagnose
-?? results/
-feature/phase4_16m-lane-a-adapter-diagnose
-5774601764a2994ca502892bb0eecc33af330c69

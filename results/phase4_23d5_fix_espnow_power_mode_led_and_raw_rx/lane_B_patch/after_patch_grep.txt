@@ -1,7 +1,0 @@
-firmware/esp32s3_swarmsense/components/swarmsense_transport/swarmsense_transport_espnow.c:60:    ESP_LOGI(TAG, "ENERGY_MARK_ESPNOW_RECV time=%llu len=%d", (unsigned long long)esp_timer_get_time(), len);
-firmware/esp32s3_swarmsense/components/swarmsense_transport/swarmsense_transport_espnow.c:144:    ESP_LOGI(TAG, "ENERGY_MARK_ESPNOW_SEND time=%llu len=%d", (unsigned long long)esp_timer_get_time(), (int)len);
-firmware/esp32s3_swarmsense/main/app_main.c:366:        printf("RAW_ESPNOW_RX_ONLY seq=%lu len=%lu\n",
-firmware/esp32s3_swarmsense/main/app_main.c:380:            ESP_LOGW(TAG, "CW_GOSSIP_RECV #%lu decode FAIL, trying legacy path",
-firmware/esp32s3_swarmsense/main/app_main.c:403:        ESP_LOGI(TAG, "CW_GOSSIP_RECV #%lu node=%d label=%d conf=%d margin=%d seq=%d len=%lu",
-firmware/esp32s3_swarmsense/main/app_main.c:487:        printf("LED_FINAL_STATE=off_persistent\n");
-firmware/esp32s3_swarmsense/main/app_main.c:496:        printf("LED_FINAL_STATE=off_persistent\n");

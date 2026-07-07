@@ -1,2 +1,0 @@
-command,commit,config,verdict,log_path,blocker
-EXPORT_NASWINNER,e61ceddb6e726e30a4cc2362d0be58bdad26950d,nas_cnn1d_32_2_5,PASS,/home/appuser/projects/autorole_worktrees/phase4_19a_server_full_loso_nas_export/e_export_naswinner/results/phase4_19a_server_full_loso_nas_export/lanes/E_export_naswinner/export_run.log,

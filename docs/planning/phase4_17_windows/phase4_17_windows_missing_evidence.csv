@@ -1,5 +1,0 @@
-missing,blocker,next_action
-two_board_espnow_smoke,no_automated_run,run flash_node.ps1 manually for COM8 Sender + COM11 Receiver
-espnow_profile,no_profile_scripts,create run_two_node_profile.ps1
-udp_transport,not_implemented,implement UDP backend
-cw_gossip_board,not_integrated,implement gossip payload

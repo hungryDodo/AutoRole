@@ -1,2 +1,0 @@
-command,commit,config,verdict,log_path,blocker
-CLEAN_DEFAULT_SMOKE,adfbc17,3MB_partition,PASS,interval_500 reconfirmed,

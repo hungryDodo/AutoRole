@@ -1,4 +1,0 @@
-candidate,status,notes
-nas_cnn1d_32_2_5,PROVEN,invoke_us=23800
-espnow_interval_sweep,PROVEN,200/500/1000ms
-espnow_payload_proven,PROVEN,12B/64B/128B demonstrated

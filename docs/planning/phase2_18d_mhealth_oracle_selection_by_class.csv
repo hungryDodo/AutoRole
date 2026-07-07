@@ -1,7 +1,0 @@
-class,class_name,wrist_count,chest_count,ankle_count,wrist_frac,chest_frac,ankle_frac
-0,standing,499,48,387,0.5343,0.0514,0.4143
-1,walking,5,5,0,0.5000,0.5000,0.0000
-2,stairs_up,6,7,1,0.4286,0.5000,0.0714
-3,stairs_down,2,4,0,0.3333,0.6667,0.0000
-4,lying,4,2,0,0.6667,0.3333,0.0000
-8,jogging,1,0,0,1.0000,0.0000,0.0000

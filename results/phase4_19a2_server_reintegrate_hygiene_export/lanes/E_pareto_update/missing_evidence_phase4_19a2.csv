@@ -1,5 +1,0 @@
-item,missing,blocker,next_step
-nas_cnn1d_32_2_5_board_latency,board invoke_us measurement,TFLite export pending (Lane C),finish TF2.15 export then Windows build/profile
-nas_13_ch12_d2_k3,LOSO + export + board latency,lower priority (F1=0.6009 < 0.6336),run if first NAS candidate fails
-hygiene_H_historical_overclaims,old phase result strings,Lane B cleanup in progress,merge Lane B cleanup
-CW_Gossip_board,firmware ESP-NOW gossip,simulation only,implement ESP-NOW gossip payload later

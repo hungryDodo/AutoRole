@@ -1,6 +1,0 @@
-item,status
-production_default_candidate,READY_FOR_MAINLINE_REVIEW
-recommended_model,nas_cnn1d_32_2_5_int8
-cmake_default_updated,CMakeLists.txt default NAS_CNN1D_32_2_5_INT8
-model_data_dir_correct,model_data/nas_cnn1d_32_2_5_int8
-push_gate,PASS

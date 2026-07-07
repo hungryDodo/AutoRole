@@ -1,3 +1,0 @@
-file,description
-build_target.log,target build log (available in background task output)
-commands_run.txt,commands

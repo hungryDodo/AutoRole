@@ -1,5 +1,0 @@
-lane,verdict,log_path,blocker
-A_appmain_diagnose,PASS,results/phase4_22d_server_wire_cw_gossip_appmain/lanes/A_appmain_diagnose/commands_run.txt,
-B_wire_cw_gossip,PASS,results/phase4_22d_server_wire_cw_gossip_appmain/lanes/B_wire_cw_gossip/commands_run.txt,
-C_kconfig_default_fix,PASS,results/phase4_22d_server_wire_cw_gossip_appmain/lanes/C_kconfig_default_fix/commands_run.txt,
-D_build_tests,PASS,results/phase4_22d_server_wire_cw_gossip_appmain/lanes/D_build_tests/commands_run.txt,

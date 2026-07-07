@@ -1,2 +1,0 @@
-command,commit,config,verdict,log_path,blocker
-INTERVAL_CLEAN_SWEEP,adfbc17,200_500_1000_ms,PASS,C:\Users\grwn\projects\AutoRole\results\phase4_19b2_windows_push_clean_rebuild_sweeps\lanes\F_interval_clean_sweep\interval_500_sender.log,

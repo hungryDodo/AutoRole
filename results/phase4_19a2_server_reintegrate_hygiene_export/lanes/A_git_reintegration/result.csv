@@ -1,2 +1,0 @@
-command,commit,config,verdict,log_path,blocker
-REINTEGRATE,110b9b3c4ce816ccd140d56ac5df19b0077a8699,phase4_19a_commits,PASS,results/phase4_19a2_server_reintegrate_hygiene_export/lanes/A_git_reintegration/commands_run.txt,

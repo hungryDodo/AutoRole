@@ -1,6 +1,0 @@
-docs/planning/phase4_21c_merge_production_default_to_main/mainline_default_decision.md:22:- energy saving proven
-docs/planning/phase4_21c_merge_production_default_to_main/mainline_default_decision.md:23:- CW-Gossip board proven
-results/phase4_21c_merge_production_default_to_main/commands_run.txt:53:docs/planning/phase4_21c_merge_production_default_to_main/mainline_default_decision.md:22:- energy saving proven
-results/phase4_21c_merge_production_default_to_main/commands_run.txt:54:docs/planning/phase4_21c_merge_production_default_to_main/mainline_default_decision.md:23:- CW-Gossip board proven
-results/phase4_21c_merge_production_default_to_main/overclaim_check.txt:1:docs/planning/phase4_21c_merge_production_default_to_main/mainline_default_decision.md:22:- energy saving proven
-results/phase4_21c_merge_production_default_to_main/overclaim_check.txt:2:docs/planning/phase4_21c_merge_production_default_to_main/mainline_default_decision.md:23:- CW-Gossip board proven

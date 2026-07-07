@@ -1,7 +1,0 @@
-claim,status,allowed
-nas_cnn1d_32_2_5_int8_default_candidate,READY_FOR_MAINLINE_REVIEW,yes
-nas_cnn1d_32_2_5_int8_final_main_default,PENDING_HUMAN_REVIEW,no
-ESP_NOW_payload_scaling_12_64_128,PAPER_READY_CANDIDATE,yes
-CW_Gossip_board_proven,NOT_READY,no
-energy_saving_proven,NOT_READY,no
-UDP_BLE_comparison_proven,NOT_READY,no

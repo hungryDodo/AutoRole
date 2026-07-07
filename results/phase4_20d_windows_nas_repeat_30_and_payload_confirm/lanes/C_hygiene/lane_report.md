@@ -1,3 +1,0 @@
-# Lane C - Hygiene
-
-PASS

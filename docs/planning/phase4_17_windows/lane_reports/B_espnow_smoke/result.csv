@@ -1,5 +1,0 @@
-metric,value
-status,BLOCKED
-script_missing,False
-reason,flash_script_exists_but_automated_two_board_smoke_not_run_no_monitor
-note,manual_two_board_test_possible_with_flash_node_ps1

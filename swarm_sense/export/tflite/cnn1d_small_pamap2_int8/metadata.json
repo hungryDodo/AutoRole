@@ -1,7 +1,0 @@
-{
-  "model_name": "cnn1d_small_pamap2",
-  "tf_version": "2.15.1",
-  "quantization": "int8",
-  "tflite_size_bytes": 17296,
-  "note": "Converted using TF 2.15.1 with INT8+Conv1D support"
-}

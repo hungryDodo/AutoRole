@@ -1,6 +1,0 @@
-missing,blocker,next_step
-nas_cnn1d_32_2_5_board_latency,export and Windows profile pending,run Windows after export
-nas_cnn1d_32_2_5_TFLite_model_data,TF2.15 conversion pending,complete Lane C
-nas_13_ch12_d2_k3_export,LOSO + export + board latency,lower priority
-CW_Gossip_board,simulation only,implement ESP-NOW gossip payload
-hygiene_H_historical_overclaims,Lane B cleanup in progress,merge Lane B

@@ -1,5 +1,0 @@
-BEGIN Mon May  4 23:10:27     2026
-PWD=/c/Users/grwn/projects/autorole_worktrees_phase4_16o/lane-a-wiring-confirm
-?? results/phase4_16o/
-feature/phase4_16o-lane-a-wiring-confirm
-94788c33fed4f6ac70fc690af6974fd601fd5282

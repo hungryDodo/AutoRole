@@ -1,2 +1,0 @@
-command,commit,config,verdict,log_path,blocker
-INTEGRATION,$(git rev-parse HEAD),phase4_19a,PASS,,all_lanes_merged

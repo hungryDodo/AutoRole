@@ -1,6 +1,0 @@
-component,status,evidence,next
-RoleMessage,PARTIAL_READY,encode/decode prior tests,board payload integration
-role_auction,SIMULATION_OR_PARTIAL,not board proven,firmware select winner
-AutoRoleMoE,SERVER_PROTOTYPE,not board proven,validate direct data pipeline
-runtime_role_switch,NOT_READY,no board evidence,minimal metadata role first
-shared_backbone_head,DESIGN_OR_SERVER,not TFLM switched,model-store/head-switch future

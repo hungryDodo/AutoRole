@@ -1,4 +1,0 @@
-candidate,status,notes
-nas_cnn1d_32_2_5_int8,MAIN_DEFAULT,prior
-CW_Gossip_two_board,BLOCKED,uart_rx_ifdef_guard_bug
-ESP_NOW_payload_scaling,PAPER_READY,prior

@@ -1,6 +1,0 @@
-metric,value
-status,PASS
-pushable_output,true
-artifact_ok,True
-overclaim_ok,True
-overclaim_note,all_false_positives_in_Not_safe_context_or_meta_scan_files

@@ -1,4 +1,0 @@
-missing_item,blocker,smallest_next_action
-real_uart_e2e,wiring_not_confirmed,confirm Bridge GPIO17->Target GPIO18 + GPIO18<-GPIO17 + GND then rerun Lane E
-repeat_profile,no smoke pass,pass Lane E first
-baud_sweep,no smoke pass,pass Lane E first

@@ -1,2 +1,0 @@
-command,commit,config,verdict,log_path,blocker
-EXPORT_VALIDATE,e7974a8bc0c26a345ca3e85ff008ca462f002d59,nas_cnn1d_32_2_5,BLOCKED_WITH_LOGS,/home/appuser/projects/AutoRole/results/phase4_19a2_server_reintegrate_hygiene_export/lanes/D_export_validation/commands_run.txt,tflite=False,cc=False,meta=False

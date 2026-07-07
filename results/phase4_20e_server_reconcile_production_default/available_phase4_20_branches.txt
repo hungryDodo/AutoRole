@@ -1,4 +1,0 @@
-  origin/integration/phase4_20a_windows_profile_nas_cnn1d_32_2_5
-  origin/integration/phase4_20b_windows_payload_sweep_and_nas_repeat_profile
-  origin/integration/phase4_20c_windows_payload_fix_and_nas_repeat_completion
-  origin/integration/phase4_20d_windows_nas_repeat_30_and_payload_confirm

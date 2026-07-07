@@ -1,5 +1,0 @@
-metric,value
-status,PASS
-udp_seen,False
-ble_seen,True
-note,ble_nimble_kconfig_present_udp_not_implemented

@@ -1,5 +1,0 @@
-file,description
-diff_check.txt,git diff check
-git_status_after.txt,git status after checks
-tracked_artifact_scan.txt,tracked artifact scan
-commands_run.txt,commands and diff check

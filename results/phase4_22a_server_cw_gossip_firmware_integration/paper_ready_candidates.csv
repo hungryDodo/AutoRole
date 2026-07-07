@@ -1,9 +1,0 @@
-category,item,evidence_path,status,notes
-protocol_schema,CW-Gossip message struct (13B),firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_cw_gossip.c,PASS,encode/decode roundtrip validated
-update_logic,cw_gossip_update function,swarm_sense/gossip/cw_gossip_update.py,PASS,8/8 unit tests pass, threshold_q=200 validated
-espnow_transport,CW-Gossip ESP-NOW implementation,firmware/esp32s3_swarmsense/components/swarmsense_transport/swarmsense_cw_gossip_espnow.c,PASS_WITH_NOTES,code created, build blocked by pre-existing Kconfig sensor bug
-simulation,Host-side CW-Gossip ablation,results/phase4_22a/lanes/D_host_simulation/cw_gossip_ablation.csv,SIMULATION_ONLY,160-row ablation study, labeled as simulation, NOT board evidence
-firmware_tests,ESP-IDF compile + pytest,results/2026-05-05/lanes/E_firmware_tests/compileall.log,PASS,134/136 tests pass, 2 known failures unrelated to CW-Gossip
-energy_instrumentation,Energy markers in profiler/espnow,firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.cpp,PASS,ENERGY_MARK_INVOKE_START/END present
-docs_runbook,Windows CW-Gossip board runbook,docs/planning/phase4_22b_windows_cw_gossip_board_runbook.md,PASS,created and validated
-claim_boundary,Claim boundary documentation,results/phase4_22a_server_cw_gossip_firmware_integration/lanes/G_docs_hygiene/claim_boundary.csv,PASS,overclaim scan clean

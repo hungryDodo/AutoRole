@@ -1,2 +1,0 @@
-command,commit,config,verdict,log_path,blocker
-LOSO_BASELINE,$(git rev-parse HEAD),folds101-108_seeds0-2,PASS,results/phase4_19a_server_full_loso_nas_export/lanes/B_full_loso_baseline/loso_run.log,

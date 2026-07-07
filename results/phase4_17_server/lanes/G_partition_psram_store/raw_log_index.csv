@@ -1,4 +1,0 @@
-file,description
-commands_run.txt,source audit
-partition_inventory.csv,partition files
-psram_model_store_status.csv,PSRAM/model-store status

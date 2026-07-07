@@ -1,5 +1,0 @@
-metric,value
-status,PASS
-build_ok,True
-flash_ok,True
-note,stack_overflow_in_uart_rx_task_uart_backend_enabled_rebuilding_with_synthetic
