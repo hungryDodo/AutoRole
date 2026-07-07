@@ -5,6 +5,11 @@
 Goal: verify that the fresh AutoRole-Tiny tree can be installed, tested, simulated, trained
 briefly, and exported on the current server.
 
+Docker validation in this phase is static only: keep the Dockerfile and compose file
+present and internally consistent, but do not rebuild the image while already working
+inside the project container. Paper validation is source/content oriented; final LaTeX
+compilation happens in Overleaf.
+
 Smoke commands:
 
 ```bash

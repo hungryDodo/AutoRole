@@ -50,8 +50,11 @@
 
 ## Environment Limitations
 
-- Docker cannot be built on this server because `docker` is not installed.
+- Docker image rebuild is not part of normal validation while already working inside the
+  project container. Keep Dockerfile and compose checks static so the environment remains
+  reproducible for future rebuilds.
 - The current container user cannot run `sudo apt install` non-interactively because sudo
   requires a password.
-- The paper cannot be force rebuilt on this server because `pdflatex` and `bibtex` are not
-  installed. The committed `paper/main.pdf` remains present, but it was not regenerated here.
+- Paper work should focus on source/content generation locally. Final LaTeX compilation is
+  handled in Overleaf, so local `pdflatex`/`bibtex` are not required for this repository
+  validation pass.
