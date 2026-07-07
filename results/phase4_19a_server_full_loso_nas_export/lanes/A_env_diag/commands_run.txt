@@ -1,0 +1,19 @@
+=== LANE A DIAGNOSTICS ===
+git HEAD: e61ceddb6e726e30a4cc2362d0be58bdad26950d
+python: Python 3.10.13
+
+Dataset checks:
+  datasets: exists=True, readable=True
+  PAMAP2 Protocol: exists=True, readable=True, files=9
+  MHEALTH parent: exists=False, readable=False
+  MHEALTH child: exists=False, readable=False, files=10
+
+Packages:
+  torch: 2.2.1
+  numpy: 1.26.3
+  pandas: MISSING
+  sklearn: 1.7.2
+  scipy: 1.15.3
+  tensorflow: MISSING
+
+verdict: PASS
