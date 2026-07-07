@@ -7,6 +7,11 @@ Last updated: 2026-07-07
 1. User explicitly requested repository-level branch consolidation into `main` and cleanup to a single active branch. This authorizes branch deletion after recoverability safeguards, but untracked working-tree artifacts should still be preserved unless explicitly removed.
 2. Current branch at task start was `integration/phase4_23f_server_power_evidence_reconcile`, tracking `origin/main` and ahead by 1 commit. This branch tip must be merged or fast-forwarded into `main` before branch cleanup.
 3. Full test-suite health is not a valid gate for this Git maintenance task because planning history records known pre-existing failures. Verification should focus on Git integrity, merge containment, and any lightweight repository checks that can be run freshly.
+4. Final branch cleanup reached the requested single-branch state: local branch list contains only `main`; remote branch list contains only `origin/main` plus `origin/HEAD`.
+5. Worktree branch occupancy was the main local cleanup obstacle. Detaching non-main worktrees at their current commits released branch names without deleting worktree contents.
+6. The branch `origin/feature/phase4_22f_server_fix_uart_kconfig_and_prepare_cw_gossip_merge-d_latency_config_audit` was an unrelated-history/orphan branch with only result artifacts. It was merged into `main` with `--allow-unrelated-histories` after inspecting its tree.
+7. Some local integration branches refused safe `git branch -d` because their configured upstreams were not their merge target, even though they were merged to `HEAD`; after verifying containment in `main`, `git branch -D` was used to remove those branch names.
+8. Recoverability for deleted branches is preserved by `/home/appuser/projects/AutoRole_branch_backup_20260707-branch-consolidation.bundle` and local backup refs under `refs/backup/20260707-branch-consolidation/`.
 
 ## Skill Path Findings (2026-07-07)
 

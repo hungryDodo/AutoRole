@@ -1,17 +1,18 @@
 # current_task.md
 
 Last updated: 2026-07-07
-Phase focus: Repository branch consolidation to main. Goal: merge all relevant local/remote branch tips into `main`, preserve recoverability with backup refs, then leave the repo with `main` as the only active branch where safely possible.
+Phase focus: Repository branch consolidation to main (COMPLETED). All local and remote branch tips present at audit time were merged into `main`; local branch list now contains only `main`, and remote branch list contains only `origin/main` plus `origin/HEAD`.
 
-## Active Task: Branch Consolidation (2026-07-07)
+## Active Task: Branch Consolidation (COMPLETED — 2026-07-07)
 
-Plan:
-1. Audit local/remote branches, current HEAD, worktrees, dirty state, and remote connectivity.
-2. Create recoverability refs/tags before any branch deletion.
-3. Merge reachable branch tips into `main`, resolving conflicts conservatively and preferring active planning/spec files over archived or stale variants.
-4. Verify final Git health with branch inventory, `git status`, and merge-base/contains checks. Do not claim full test health unless tests are freshly run.
-5. Delete merged local branches and, if remote access permits, delete obsolete remote branches so only `main` remains. Keep backup refs until the consolidation is verified.
-6. Log decisions, errors, and final state in `docs/planning/progress.md` and durable findings in `docs/planning/findings.md`.
+Completed:
+1. Audited local/remote branches, current HEAD, worktrees, dirty state, and remote connectivity.
+2. Created recoverability bundle and backup refs before deleting branches.
+3. Merged all local/remote branch tips into `main`, resolving conflicts conservatively with current `main` preferred for conflicting active files.
+4. Verified all branch tips were contained in `main` before deletion.
+5. Detached non-main worktrees from branch names, preserving their files while freeing branches.
+6. Deleted all local non-main branches and all remote non-main branches.
+7. Pushed final `main` to origin.
 
 ## Status
 

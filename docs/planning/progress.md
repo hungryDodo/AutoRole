@@ -1,9 +1,9 @@
 # progress.md
 
 Last updated: 2026-07-07
-Current phase: Repository branch consolidation to main (IN PROGRESS)
+Current phase: Repository branch consolidation to main (COMPLETED)
 
-## Repository Branch Consolidation (IN PROGRESS — 2026-07-07)
+## Repository Branch Consolidation (COMPLETED — 2026-07-07)
 
 ### Session Focus
 User requested consolidating all branches into the main branch and leaving the repository with only `main` where feasible. This is a Git/history maintenance task, not a code-feature phase.
@@ -18,6 +18,29 @@ User requested consolidating all branches into the main branch and leaving the r
 - Do not delete or overwrite untracked user artifacts.
 - Create backup refs/tags before deleting local or remote branches.
 - Do not claim full test pass; prior planning records show known pre-existing full-suite failures.
+
+### Final Results
+- Backup bundle created before branch deletion: `/home/appuser/projects/AutoRole_branch_backup_20260707-branch-consolidation.bundle`.
+- Backup refs created under `refs/backup/20260707-branch-consolidation/` for 178 local/remote branch tips.
+- Merged current branch `integration/phase4_23f_server_power_evidence_reconcile` plus all remaining local/remote frontier tips into `main`.
+- One orphan/unrelated-history branch (`origin/feature/phase4_22f_server_fix_uart_kconfig_and_prepare_cw_gossip_merge-d_latency_config_audit`) contained only three result files and was merged with `--allow-unrelated-histories`.
+- Non-main worktrees were detached from branch names at their current commits before local branch deletion; worktree files were preserved.
+- Local branches after cleanup: `main` only.
+- Remote branches after cleanup: `origin/main` plus `origin/HEAD` only.
+- Final pushed `main`: `84419f8` before this completion-log commit.
+
+### Verification
+- `git fetch --all --prune`: PASS after remote branch deletion.
+- `git branch --format='%(refname:short)'`: only `main`.
+- `git branch -r --format='%(refname:short)'`: only `origin/HEAD` and `origin/main`.
+- `git rev-parse --short HEAD` and `git rev-parse --short origin/main`: both `84419f8` before this completion-log commit.
+- `git fsck --connectivity-only`: PASS; reported only dangling objects.
+- `git grep -n -E '^(<<<<<<<|>>>>>>>)' HEAD`: no unresolved conflict markers.
+- `python -m compileall swarm_sense tools`: PASS.
+- `git status --short --branch`: branch synchronized with `origin/main`; pre-existing untracked artifacts remain intentionally unmodified.
+
+### Preserved Untracked Artifacts
+Untracked virtualenv/results artifacts remained in the working tree and were not deleted or committed as part of branch cleanup.
 
 ## Phase 4.16a2: CNN1D PAMAP2 Artifact Generation (COMPLETED — 2026-05-04)
 
