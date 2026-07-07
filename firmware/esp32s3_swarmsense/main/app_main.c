@@ -8,7 +8,7 @@
 #include "swarmsense_protocol.h"
 #include "swarmsense_transport.h"
 
-#if CONFIG_AUTOROE_INPUT_BACKEND_UART
+#if 0  // CONFIG_AUTOROE_INPUT_BACKEND_UART disabled for CW-Gossip test
 #include "swarmsense_sensor_input.h"
 
 #define UART_TASK_STACK_WORDS 4096
@@ -355,7 +355,7 @@ void app_main(void)
         ESP_LOGE(TAG, "Model profiler init FAILED: %d", prof_ret);
     }
 
-#if CONFIG_AUTOROE_INPUT_BACKEND_UART
+#if 0  // CONFIG_AUTOROE_INPUT_BACKEND_UART disabled for CW-Gossip test
     // Start UART RX task on core 1 (separate from WiFi/ESP-NOW on core 0)
     xTaskCreatePinnedToCore(uart_rx_task, "uart_rx",
                             UART_TASK_STACK_WORDS, NULL,

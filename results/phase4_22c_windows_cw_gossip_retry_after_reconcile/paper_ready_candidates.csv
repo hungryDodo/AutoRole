@@ -1,0 +1,4 @@
+candidate,status,notes
+ESP_NOW_UART_boot_loop_fixed,PROVEN,ifdef_to_if0_workaround
+CW_Gossip_two_board,BLOCKED,protocol_exists_not_wired_to_app_main
+nas_cnn1d_32_2_5_int8,MAIN_DEFAULT,invoke_us=29263
