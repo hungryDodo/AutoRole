@@ -19,8 +19,8 @@ launching an exploratory multi-GPU pipeline from `configs/official_runs.yaml`.
 
 ## Result
 
-Automation scripts are implemented and validated on a tiny `/tmp` processed dataset. The
-next step is to launch the preliminary pipeline in the background and monitor logs.
+Preliminary pipeline run completed successfully for seed 7 with all configured datasets,
+tasks, and three training stages. Outputs are exploratory and not paper eligible.
 
 ## Out Of Scope For This Server Pass
 

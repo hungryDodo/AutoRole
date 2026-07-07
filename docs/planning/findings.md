@@ -127,3 +127,6 @@
   reconstruction uses MSE over masked targets, while event tasks use node-level cross entropy.
   It still needs distillation checkpoint wiring and stronger baseline aggregation before final
   paper-quality claims.
+- The first exploratory pipeline run verified that preprocessing and 12 GPU-scheduled
+  stage jobs can finish cleanly. It used only seed 7, 2 epochs, and 2048 time steps, so it is
+  useful for runtime/stability evidence but not for final paper metrics.

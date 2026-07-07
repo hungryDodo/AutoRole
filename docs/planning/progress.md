@@ -312,3 +312,19 @@
   - `python -m compileall -q src scripts`
   - `pytest -q` with 25 tests passing
   - `git diff --check`
+- Ran the preliminary pipeline:
+  - command:
+    `python scripts/run_official_pipeline.py --matrix configs/official_runs.yaml --data-root /data/shared/datasets --profile preliminary --epochs 2 --max-steps 2048 --device cuda --parallel-gpus 8`
+  - data root `/data/shared/datasets` was absent, so loaders used the documented fallback
+    `/home/appuser/projects/datasets`
+  - processed outputs:
+    - `data/processed/official/intel_full`: `x=(65536, 61, 4)`
+    - `data/processed/official/lwsndr_multihop`: `x=(4690, 4, 2)`
+    - `data/processed/official/indoor_fire_detection`: `x=(33880, 9, 15)`
+  - launched 12 jobs: 4 tasks x 3 stages x seed 7
+  - scheduled jobs across GPUs 0-7
+  - all 12 jobs completed successfully
+  - logs written under `runs/official/_logs/20260707_152832/`
+  - outputs written under `runs/official/_exploratory/...`
+  - all run manifests have `paper_eligible: false`
+  - all metrics files contained finite losses
