@@ -99,3 +99,27 @@
   - Zephyr SDK 0.16.8
   - `FLASH: 21288 B / 1 MB`
   - `RAM: 8896 B / 256 KB`
+
+## 2026-07-07 Manual Install Follow-Up
+
+- Rechecked the container after manual installation by the user.
+- Confirmed `file` is now available at `/usr/bin/file`.
+- Re-ran Zephyr SDK host-tools setup:
+  - `cd ~/zephyr-sdk-0.16.8 && ./setup.sh -h`
+  - Result: `All done.`
+- Rebuilt firmware with the standard SDK host-tools path and no sysroot `PATH` workaround:
+  - `west -z "$ZEPHYR_BASE" build -p always -b nrf52840dk/nrf52840 firmware/nrf52840 --build-dir /tmp/autorole_nrf52840_build -- -DAUTOROLE_NODE_ID=1 -DAUTOROLE_DEBUG_LEDS=0 -DAUTOROLE_TELEMETRY=0`
+- Verified Zephyr output artifacts:
+  - `zephyr.elf`: ARM EABI executable with debug info
+  - `zephyr.hex`: Intel HEX text artifact
+  - `zephyr.bin`: 21 KB binary image
+- Re-ran project checks:
+  - `python -m pip check`
+  - `python -m compileall -q src scripts`
+  - `pytest -q` with 13 tests passing
+  - `make check` with 13 tests passing
+- Remaining unavailable tools in this container:
+  - `docker`, so Docker image build still cannot run here
+  - `pdflatex` and `bibtex`, so the paper still cannot be rebuilt here
+- `sudo apt install` still cannot be used by `appuser` non-interactively because sudo
+  requires a password.

@@ -44,9 +44,9 @@
   in this build.
 - Zephyr 3.7 accepts the slash-qualified nRF52840 DK board spelling
   `nrf52840dk/nrf52840`; the underscore spelling is treated as deprecated compatibility.
-- The already-running container lacks the Linux `file` utility, so SDK host-tools setup
-  with `setup.sh -h` fails. The Dockerfile installs `file`, and the firmware build succeeds
-  by using the SDK sysroot tools on `PATH`.
+- SDK host-tools setup with `setup.sh -h` requires the Linux `file` utility. After `file`
+  was installed manually in the container, `~/zephyr-sdk-0.16.8/setup.sh -h` completed
+  successfully and the firmware rebuilt without the previous sysroot `PATH` workaround.
 
 ## Environment Limitations
 

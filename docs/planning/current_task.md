@@ -9,7 +9,8 @@ nRF52840 codebase.
 
 Validation fixes are implemented, verified, committed, and pushed to `main`.
 Follow-up firmware bring-up installed the Zephyr 3.7 LTS toolchain in the container user
-home directory and verified a full nRF52840 DK build.
+home directory, completed Zephyr SDK host-tools setup, and verified a full nRF52840 DK
+build.
 
 ## Scope
 
@@ -26,7 +27,7 @@ home directory and verified a full nRF52840 DK build.
 
 Initial server validation completed in commit `371e39b` and follow-up planning-status
 update. Firmware toolchain bring-up was verified afterward with Zephyr 3.7.0 and Zephyr
-SDK 0.16.8.
+SDK 0.16.8, including SDK host-tools setup after `file` became available in the container.
 
 ## Out Of Scope For This Server Pass
 
