@@ -1,6 +1,21 @@
 # findings.md
 
-Last updated: 2026-05-02
+Last updated: 2026-07-07
+
+## Branch Consolidation Findings (2026-07-07)
+
+1. User explicitly requested repository-level branch consolidation into `main` and cleanup to a single active branch. This authorizes branch deletion after recoverability safeguards, but untracked working-tree artifacts should still be preserved unless explicitly removed.
+2. Current branch at task start was `integration/phase4_23f_server_power_evidence_reconcile`, tracking `origin/main` and ahead by 1 commit. This branch tip must be merged or fast-forwarded into `main` before branch cleanup.
+3. Full test-suite health is not a valid gate for this Git maintenance task because planning history records known pre-existing failures. Verification should focus on Git integrity, merge containment, and any lightweight repository checks that can be run freshly.
+
+## Skill Path Findings (2026-07-07)
+
+1. Project-relative skill paths from `AGENTS.md` were unavailable:
+   - `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`
+   - `.claude/plugins/cache/planning-with-files/planning-with-files/2.35.0/skills/planning-with-files/SKILL.md`
+2. Matching skill files were available and read from user-level plugin cache:
+   - `/home/appuser/.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`
+   - `/home/appuser/.claude/plugins/cache/planning-with-files/planning-with-files/2.35.0/skills/planning-with-files/SKILL.md`
 
 ## Phase 4.4-v3b Integration Audit Findings (2026-05-02)
 
@@ -840,4 +855,3 @@ Proceed to learned router (MLP-based selector), per-class specialization scaling
 6. **DS-CNN retained as accuracy-sensitive path**: If a future DS-CNN variant achieves stable +2pp over CNN1D with 64KB arena, re-evaluate. Current stride4 variant does not meet this bar.
 
 7. **Real sensor validation needed before finalizing**: The accuracy comparison used synthetic NPZ windows. Real ESP32 sensor data injection may reveal accuracy gaps not visible in proxy benchmarking.
-

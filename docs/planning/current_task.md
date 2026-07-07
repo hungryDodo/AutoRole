@@ -1,7 +1,17 @@
 # current_task.md
 
-Last updated: 2026-05-03
-Phase focus: Phase 4.16d - TFLite artifact validation (PARTIAL: flatbuffer valid, trained=false, NO-GO for board). Keras training NOT completed (Agent A workstream empty).
+Last updated: 2026-07-07
+Phase focus: Repository branch consolidation to main. Goal: merge all relevant local/remote branch tips into `main`, preserve recoverability with backup refs, then leave the repo with `main` as the only active branch where safely possible.
+
+## Active Task: Branch Consolidation (2026-07-07)
+
+Plan:
+1. Audit local/remote branches, current HEAD, worktrees, dirty state, and remote connectivity.
+2. Create recoverability refs/tags before any branch deletion.
+3. Merge reachable branch tips into `main`, resolving conflicts conservatively and preferring active planning/spec files over archived or stale variants.
+4. Verify final Git health with branch inventory, `git status`, and merge-base/contains checks. Do not claim full test health unless tests are freshly run.
+5. Delete merged local branches and, if remote access permits, delete obsolete remote branches so only `main` remains. Keep backup refs until the consolidation is verified.
+6. Log decisions, errors, and final state in `docs/planning/progress.md` and durable findings in `docs/planning/findings.md`.
 
 ## Status
 
