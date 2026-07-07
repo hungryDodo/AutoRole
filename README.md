@@ -38,12 +38,14 @@ python scripts/export_int8.py --config configs/default.yaml --checkpoint outputs
 ## Docker development environment
 
 ```bash
-docker compose -f docker-compose.example.yml build
-docker compose -f docker-compose.example.yml run --rm autorole-tiny
-pytest -q
+cp docker-compose.example.yml docker-compose.yml
+docker compose build
+docker compose up -d
+docker compose exec autorole_tiny bash
+make check
 ```
 
-The image is a lightweight Python 3.11 CPU environment for simulator, training, tests, and export scripts. Zephyr/nRF Connect SDK installation is intentionally left outside the base image until the firmware workflow is pinned.
+The Docker environment follows the previous project convention: a PyTorch CUDA development image with common APT network/debug/build tools, Node.js, host UID/GID mapping, proxy variables, restart policy, and host-network compose defaults. Zephyr/nRF Connect SDK installation is still intentionally left out until the firmware workflow and board target are pinned.
 
 Common local commands are also available through the root `Makefile`:
 

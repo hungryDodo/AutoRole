@@ -12,4 +12,4 @@ docker-build:
 	docker compose -f docker-compose.example.yml build
 
 docker-shell:
-	docker compose -f docker-compose.example.yml run --rm autorole-tiny
+	docker compose -f docker-compose.example.yml run --rm autorole_tiny bash

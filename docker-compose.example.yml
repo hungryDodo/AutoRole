@@ -1,20 +1,46 @@
+# AutoRole-Tiny Docker Development Environment
+#
+# Usage:
+#   cp docker-compose.example.yml docker-compose.yml
+#   # Edit local volume paths if needed.
+#   docker compose build
+#   docker compose up -d
+#   docker compose exec autorole_tiny bash
+
 services:
-  autorole-tiny:
+  autorole_tiny:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Dockerfile
+      network: host
       args:
         USER_ID: ${UID:-1000}
         GROUP_ID: ${GID:-1000}
-    image: autorole-tiny:dev
-    working_dir: /workspace/AutoRole
-    volumes:
-      - .:/workspace/AutoRole
-      # Optional local datasets/checkpoints. Keep these outside Git.
-      # - /path/to/datasets:/workspace/AutoRole/datasets:ro
-      # - /path/to/checkpoints:/workspace/AutoRole/checkpoints
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}
+    image: autorole-tiny-env:latest
+    container_name: autorole_tiny_dev
+    gpus: all
+    network_mode: host
+    ipc: host
     environment:
-      PYTHONPATH: /workspace/AutoRole/src
-    command: bash
+      PYTHONPATH: /home/appuser/projects/AutoRole/src
+      HTTP_PROXY: ${HTTP_PROXY:-}
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1,::1}
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
+      NVIDIA_DRIVER_CAPABILITIES: ${NVIDIA_DRIVER_CAPABILITIES:-compute,utility}
+    volumes:
+      - .:/home/appuser/projects/AutoRole
+      # Optional local assets. Keep these outside Git.
+      # - /your/local/datasets:/home/appuser/projects/AutoRole/datasets:ro
+      # - /your/local/checkpoints:/home/appuser/projects/AutoRole/checkpoints
+      # - /your/local/outputs:/home/appuser/projects/AutoRole/outputs
+      # Optional hardware access for nRF52840 flashing/debugging on Linux hosts.
+      # - /dev:/dev
+      # - /run/udev:/run/udev:ro
+    working_dir: /home/appuser/projects/AutoRole
+    command: tail -f /dev/null
     stdin_open: true
     tty: true
+    privileged: false
