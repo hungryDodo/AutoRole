@@ -2,47 +2,40 @@
 
 ## Tasks
 
-1. `masked_reconstruction`: recover hidden node/channel values.
-2. `event_region_detection`: predict affected nodes.
-3. `derived_localization`: estimate event center from distributed node beliefs.
+- `masked_field_reconstruction`: randomly hide valid node/channel readings and predict the
+  original values. Metrics: MAE, RMSE, per-channel MAE, missing-mask-only MAE.
+- `event_on_real_background`: inject a synthetic spatial event into Intel background fields
+  using node coordinates. Metrics: accuracy, precision, recall, F1, AUROC when available,
+  IoU, and weighted-centroid localization RMSE.
+- `labelled_event_detection`: use LWSNDR labels for node/time event classification. Metrics:
+  accuracy, precision, recall, F1, AUROC when available, and IoU.
+- `external_event_validation`: use Indoor Fire labels as an optional external validation
+  dataset. It must not block Intel/LWSNDR if schema changes.
+- `derived_event_localization`: convert node event beliefs into a source estimate with a
+  weighted centroid over known coordinates.
 
-## Main metrics
+## Resource metrics
 
-| Category | Metrics |
-|---|---|
-| Task quality | MAE, RMSE, F1, AUROC, IoU, localization RMSE, tracking lag |
-| Communication | bytes per decision, TX count, RX count, message rounds K |
-| Energy | estimated energy per decision, measured current, awake ratio |
-| Role dynamics | role entropy, role stability, role recovery time, role ablation drop |
-| Robustness | node/link/sensor failure recovery curves |
+Smoke scripts report task metrics first. Full experiments should additionally record:
 
-## External baselines
+- communication rounds `K`
+- bytes per node per step
+- tx/rx counts
+- awake ratio and role distribution
+- estimated energy per decision
 
-- Local-only TinyML.
-- Temporal-only per-node model.
-- kNN/graph interpolation.
-- Average consensus/gossip.
-- Fixed duty-cycle.
-- LEACH-like cluster-head/reporter rotation.
-- Centralized teacher/oracle.
+## Baselines
 
-## Internal ablations
+Implemented smoke baselines:
 
-- AutoRole without role gates.
-- AutoRole without energy loss.
-- AutoRole without distillation.
-- AutoRole without damage training.
-- Random roles.
-- Shuffled messages.
-- Fixed all-awake mode.
+- `local_only`
+- `temporal_only`
+- `graph_interpolation`
+- `gossip_consensus`
+- `centralized_oracle` placeholder upper-bound record
+- `fixed_duty_cycle`
+- `random_roles`
+- `autorole_no_roles`
 
-## Plots
-
-Recommended paper figures:
-
-- Task quality vs communication rounds.
-- Task quality vs message bytes.
-- Task quality vs awake ratio.
-- Failure recovery over time.
-- Role distribution before/during/after event.
-- nRF52840 resource and power measurements.
+They intentionally stay lightweight; the first goal is a real-data comparison harness that
+runs on small subsets.

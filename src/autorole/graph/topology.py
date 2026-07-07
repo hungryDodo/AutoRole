@@ -51,6 +51,31 @@ def build_topology(positions: np.ndarray, strategy: Literal["knn", "radius"], ma
     raise ValueError(f"Unknown neighbor strategy: {strategy}")
 
 
+def edge_index_to_topology(edge_index: np.ndarray, num_nodes: int, max_neighbors: int, edge_weight=None) -> Topology:
+    neigh = -np.ones((num_nodes, max_neighbors), dtype=np.int32)
+    dist = np.full((num_nodes, max_neighbors), np.inf, dtype=np.float32)
+    counts = np.zeros((num_nodes,), dtype=np.int32)
+    weights = np.ones((edge_index.shape[1],), dtype=np.float32) if edge_weight is None else np.asarray(edge_weight, dtype=np.float32)
+    for e, (src, dst) in enumerate(edge_index.T):
+        src = int(src)
+        slot = int(counts[src])
+        if src < 0 or src >= num_nodes or slot >= max_neighbors:
+            continue
+        neigh[src, slot] = int(dst)
+        dist[src, slot] = 1.0 / max(float(weights[e]), 1e-6)
+        counts[src] += 1
+    return Topology(neighbors=neigh, distances=dist)
+
+
+def degree_from_edge_index(edge_index: np.ndarray, num_nodes: int) -> np.ndarray:
+    degree = np.zeros((num_nodes,), dtype=np.int32)
+    if edge_index is None:
+        return degree
+    for src in edge_index[0]:
+        degree[int(src)] += 1
+    return degree
+
+
 def drop_links(topology: Topology, drop_prob: float, rng=None) -> Topology:
     rng = np.random.default_rng(rng)
     mask = rng.random(topology.neighbors.shape) < drop_prob

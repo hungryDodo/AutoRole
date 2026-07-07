@@ -1,0 +1,12 @@
+include: ../default.yaml
+data:
+  dataset: intel
+  processed_dir: data/processed/intel_smoke
+model:
+  sensor_dim: 4
+experiment:
+  name: intel_event_injection
+  task: event_on_real_background
+  event_sigma: 4.0
+  event_amplitude: 2.0
+metrics: [f1, iou, weighted_centroid_rmse, bytes_per_decision]
