@@ -1,60 +1,122 @@
-# Experiment plan
+# Experiment Plan
 
-## Phase 0: smoke test
+## Artifact Policy
 
-Run synthetic data, simulator, tests, and int8 export. Goal: all scripts run without external datasets.
+Smoke artifacts are disposable and must never be used for paper statistics.
 
-## Phase 1: data/task validation
+- Smoke processed data: `data/processed/_smoke/`
+- Smoke runs: `runs/_smoke/`
+- Official processed data: `data/processed/official/`
+- Official runs: `runs/official/`
+- Official paper figures and tables: `paper/figures/`
 
-- Prepare Intel Lab and LWSNDR adapters.
-- Run masked reconstruction and event-detection tasks.
-- Validate external baselines.
+Every official run must have a `run_manifest.json` with `paper_eligible: true`, the exact
+config path, processed-data path, seed, git commit, method, task, and metrics file paths.
+Smoke manifests must use `paper_eligible: false`.
 
-Smoke commands:
-
-```bash
-python scripts/inspect_datasets.py --data-root /data/shared/datasets --out runs/dataset_report
-
-python scripts/preprocess_data.py --dataset intel --data-root /data/shared/datasets --config configs/datasets/intel.yaml --out data/processed/intel_smoke --max-rows 200000 --max-steps 512
-python scripts/preprocess_data.py --dataset lwsndr --data-root /data/shared/datasets --config configs/datasets/lwsndr.yaml --out data/processed/lwsndr_smoke
-python scripts/preprocess_data.py --dataset indoor_fire --data-root /data/shared/datasets --config configs/datasets/indoor_fire.yaml --out data/processed/indoor_fire_smoke
-
-python scripts/run_sim.py --config configs/experiments/intel_masked_reconstruction.yaml --data-root /data/shared/datasets --processed data/processed/intel_smoke --steps 5 --monitor table
-python scripts/run_sim.py --config configs/experiments/intel_event_injection.yaml --data-root /data/shared/datasets --processed data/processed/intel_smoke --steps 5 --monitor table
-python scripts/run_task.py --config configs/experiments/lwsndr_event_detection.yaml --data-root /data/shared/datasets --processed data/processed/lwsndr_smoke --steps 5
-python scripts/eval_baselines.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/intel_smoke --max-batches 2
-```
-
-## Phase 2: method validation
-
-- Train teacher.
-- Train decentralized student.
-- Train role-gated student.
-- Compare with local-only, consensus, graph interpolation, fixed duty-cycle, and LEACH-like schedules.
-
-Smoke training:
+Manifest registration example:
 
 ```bash
-python scripts/train_teacher.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/intel_smoke --out runs/smoke_teacher --max-batches 2 --device cpu
-python scripts/train_student.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/intel_smoke --out runs/smoke_student --max-batches 2 --device cpu
-python scripts/train_autorole.py --config configs/experiments/intel_event_injection.yaml --processed data/processed/intel_smoke --out runs/smoke_autorole --max-batches 2 --device cpu
+python scripts/write_run_manifest.py \
+  --out runs/official/intel_masked_reconstruction/autorole/seed_7 \
+  --run-kind official \
+  --paper-eligible \
+  --task intel_masked_reconstruction \
+  --method autorole \
+  --seed 7 \
+  --config configs/experiments/intel_masked_reconstruction.yaml \
+  --processed data/processed/official/intel_full \
+  --metrics runs/official/intel_masked_reconstruction/autorole/seed_7/metrics.csv
 ```
 
-## Phase 3: robustness and scaling
+Clean smoke artifacts immediately after validation:
 
-- Sweep node count: 16, 54, 256, 1024 in simulation.
-- Sweep message bytes: 2, 4, 8, 16.
-- Sweep rounds K: 0, 1, 2, 3, 5.
-- Sweep failures: node, link, sensor, delay.
+```bash
+python scripts/clean_smoke_artifacts.py --yes
+```
 
-## Phase 4: nRF52840 prototype
+## Official Dataset Preparation
 
-- Single-node int8 inference.
-- 6-node data replay.
-- 9-node minimum publishable prototype.
-- 16-node recommended demo.
-- Optional expansion to 25+ nodes.
+Do not use `*_smoke` names for official data.
 
-## Phase 5: paper figures
+```bash
+python scripts/inspect_datasets.py \
+  --data-root /data/shared/datasets \
+  --out runs/official/dataset_report
 
-Generate figures under `paper/figures/` and update `paper/main.tex`.
+python scripts/preprocess_data.py \
+  --dataset intel \
+  --data-root /data/shared/datasets \
+  --config configs/datasets/intel.yaml \
+  --out data/processed/official/intel_full
+
+python scripts/preprocess_data.py \
+  --dataset lwsndr \
+  --data-root /data/shared/datasets \
+  --config configs/datasets/lwsndr.yaml \
+  --out data/processed/official/lwsndr_multihop
+
+python scripts/preprocess_data.py \
+  --dataset indoor_fire \
+  --data-root /data/shared/datasets \
+  --config configs/datasets/indoor_fire.yaml \
+  --out data/processed/official/indoor_fire_detection
+```
+
+## Training Stages
+
+The project uses three conceptual stages:
+
+1. Teacher: centralized upper bound.
+2. Student: shared-theta decentralized model without learned roles.
+3. AutoRole: shared-theta role-gated decentralized model with resource losses.
+
+Official runs should be organized as:
+
+```text
+runs/official/<task>/<method>/seed_<seed>/
+```
+
+The first long-training target matrix is defined in `configs/official_runs.yaml`.
+Use seeds `7, 13, 23, 42, 101` unless a run is explicitly marked exploratory.
+
+## Paper Figures
+
+Target paper outputs:
+
+- `field_reconstruction_quality`: Intel masked reconstruction MAE/RMSE and per-channel MAE.
+- `graph_ablation`: Intel graph modes, including coordinate and connectivity graphs.
+- `event_region_detection`: Intel event-on-background F1 and event-region IoU.
+- `localization_error`: weighted-centroid localization RMSE for injected events.
+- `labelled_event_detection`: LWSNDR labelled event detection metrics.
+- `external_validation`: Indoor Fire detection metrics when schema supports it.
+- `communication_energy_tradeoff`: bytes, tx/rx counts, awake ratio, and estimated energy.
+- `robustness_sweeps`: node/link/sensor dropout and message-delay sweeps.
+- `role_dynamics`: role distribution over time and by graph neighborhood.
+
+## Smoke Checks
+
+Smoke checks are still useful before changing loader/model code, but they must stay in
+the smoke namespace and be deleted afterward.
+
+```bash
+python scripts/preprocess_data.py \
+  --dataset intel \
+  --data-root /data/shared/datasets \
+  --config configs/datasets/intel.yaml \
+  --out data/processed/_smoke/intel \
+  --max-rows 200000 \
+  --max-steps 512
+
+python scripts/train_teacher.py \
+  --config configs/experiments/intel_masked_reconstruction.yaml \
+  --processed data/processed/_smoke/intel \
+  --out runs/_smoke/teacher \
+  --max-batches 2 \
+  --device cpu
+
+python scripts/clean_smoke_artifacts.py --yes
+```
+
+The `scripts/train_teacher.py`, `scripts/train_student.py`, and `scripts/train_autorole.py`
+wrappers are smoke-only wrappers. They reject output directories without a smoke marker.

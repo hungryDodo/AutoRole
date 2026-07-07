@@ -1,0 +1,87 @@
+artifact_policy:
+  smoke_processed_root: data/processed/_smoke
+  smoke_run_root: runs/_smoke
+  official_processed_root: data/processed/official
+  official_run_root: runs/official
+  paper_eligible_requires_manifest: true
+  forbid_smoke_in_paper_tables: true
+
+seeds: [7, 13, 23, 42, 101]
+
+datasets:
+  intel_full:
+    preprocess_config: configs/datasets/intel.yaml
+    processed: data/processed/official/intel_full
+    raw_role: main_field_dataset
+  lwsndr_multihop:
+    preprocess_config: configs/datasets/lwsndr.yaml
+    processed: data/processed/official/lwsndr_multihop
+    raw_role: labelled_event_dataset
+  indoor_fire_detection:
+    preprocess_config: configs/datasets/indoor_fire.yaml
+    processed: data/processed/official/indoor_fire_detection
+    raw_role: external_validation_dataset
+
+tasks:
+  intel_masked_reconstruction:
+    config: configs/experiments/intel_masked_reconstruction.yaml
+    dataset: intel_full
+    primary_metrics: [mae, rmse, per_channel_mae, missing_mask_only_mae]
+    paper_figures: [field_reconstruction_quality, graph_ablation]
+  intel_event_injection:
+    config: configs/experiments/intel_event_injection.yaml
+    dataset: intel_full
+    primary_metrics: [f1, iou, weighted_centroid_rmse]
+    paper_figures: [event_region_detection, localization_error]
+  lwsndr_event_detection:
+    config: configs/experiments/lwsndr_event_detection.yaml
+    dataset: lwsndr_multihop
+    primary_metrics: [accuracy, precision, recall, f1, auroc]
+    paper_figures: [labelled_event_detection]
+  indoor_fire_external_event:
+    config: configs/experiments/indoor_fire_external_event.yaml
+    dataset: indoor_fire_detection
+    primary_metrics: [accuracy, precision, recall, f1]
+    paper_figures: [external_validation]
+
+methods:
+  teacher:
+    stage: stage1
+    script: scripts/train_stage1_teacher.py
+    role: centralized_upper_bound
+  student:
+    stage: stage2
+    script: scripts/train_stage2_student.py
+    role: shared_theta_decentralized_no_roles
+  autorole:
+    stage: stage3
+    script: scripts/train_stage3_roles.py
+    role: shared_theta_role_gated
+  baselines:
+    script: scripts/eval_baselines.py
+    methods:
+      - local_only
+      - temporal_only
+      - graph_interpolation
+      - gossip_consensus
+      - centralized_oracle
+      - fixed_duty_cycle
+      - random_roles
+      - autorole_no_roles
+
+sweeps:
+  graph_modes: [coord_knn, coord_radius, connectivity_topk, connectivity_threshold, hybrid]
+  communication_rounds: [0, 1, 2, 3, 5]
+  message_bytes: [2, 4, 8, 16]
+  failure_node_dropout: [0.0, 0.05, 0.1, 0.2, 0.4]
+  failure_link_dropout: [0.0, 0.05, 0.1, 0.2, 0.4]
+
+paper_outputs:
+  metrics_table: paper/figures/metrics_summary.csv
+  reconstruction_plot: paper/figures/field_reconstruction_quality.pdf
+  graph_ablation_plot: paper/figures/graph_ablation.pdf
+  event_detection_plot: paper/figures/event_region_detection.pdf
+  localization_plot: paper/figures/localization_error.pdf
+  communication_plot: paper/figures/communication_energy_tradeoff.pdf
+  robustness_plot: paper/figures/robustness_sweeps.pdf
+  role_dynamics_plot: paper/figures/role_dynamics.pdf

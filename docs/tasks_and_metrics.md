@@ -16,7 +16,8 @@
 
 ## Resource metrics
 
-Smoke scripts report task metrics first. Full experiments should additionally record:
+Smoke scripts report task metrics first and write `paper_eligible: false` manifests. Full
+experiments should additionally record:
 
 - communication rounds `K`
 - bytes per node per step
@@ -26,7 +27,7 @@ Smoke scripts report task metrics first. Full experiments should additionally re
 
 ## Baselines
 
-Implemented smoke baselines:
+Implemented baseline entry points:
 
 - `local_only`
 - `temporal_only`
@@ -37,5 +38,6 @@ Implemented smoke baselines:
 - `random_roles`
 - `autorole_no_roles`
 
-They intentionally stay lightweight; the first goal is a real-data comparison harness that
-runs on small subsets.
+They currently provide the comparison harness and must be expanded/calibrated before final
+paper tables. Only runs under `runs/official/` with a paper-eligible manifest can be used in
+statistics.

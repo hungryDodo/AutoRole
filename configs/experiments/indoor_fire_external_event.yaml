@@ -1,7 +1,7 @@
 include: ../default.yaml
 data:
   dataset: indoor_fire
-  processed_dir: data/processed/indoor_fire_smoke
+  processed_dir: data/processed/official/indoor_fire_detection
 experiment:
   name: indoor_fire_external_event
   task: external_event_validation

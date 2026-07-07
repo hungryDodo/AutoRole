@@ -1,7 +1,7 @@
 data:
   dataset: intel
   raw_dir: intel_lab_data
-  processed_dir: data/processed/intel
+  processed_dir: data/processed/official/intel_full
   channels: [temperature, humidity, light, voltage]
   train_fraction: 0.7
   val_fraction: 0.15

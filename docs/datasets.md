@@ -5,6 +5,9 @@ is not mounted, so the CLIs fall back to `/home/appuser/projects/datasets` and p
 warning. Raw data must stay outside the repository. Processed/cache outputs go under
 ignored paths such as `data/processed/`, `data/cache/`, and `runs/`.
 
+Official processed artifacts use `data/processed/official/`. Disposable smoke artifacts use
+`data/processed/_smoke/` and must be deleted after validation.
+
 ## Detected local layouts
 
 ### Intel Berkeley Lab Sensor Data
@@ -65,8 +68,8 @@ uses `Sensor_ID` as node id, and derives event labels from `fire_label`, `anomal
 Preprocessing writes:
 
 ```text
-data/processed/<dataset>/data.npz
-data/processed/<dataset>/metadata.json
+data/processed/official/<dataset>/data.npz
+data/processed/official/<dataset>/metadata.json
 ```
 
 The in-memory representation is `SensorGraphData`:
@@ -91,12 +94,11 @@ indices only inside tensors. Splits are chronological by default.
 python scripts/inspect_datasets.py --data-root /data/shared/datasets --out runs/dataset_report
 
 python scripts/preprocess_data.py --dataset intel --data-root /data/shared/datasets \
-  --config configs/datasets/intel.yaml --out data/processed/intel_smoke \
-  --max-rows 200000 --max-steps 512
+  --config configs/datasets/intel.yaml --out data/processed/official/intel_full
 
 python scripts/preprocess_data.py --dataset lwsndr --data-root /data/shared/datasets \
-  --config configs/datasets/lwsndr.yaml --out data/processed/lwsndr_smoke
+  --config configs/datasets/lwsndr.yaml --out data/processed/official/lwsndr_multihop
 
 python scripts/preprocess_data.py --dataset indoor_fire --data-root /data/shared/datasets \
-  --config configs/datasets/indoor_fire.yaml --out data/processed/indoor_fire_smoke
+  --config configs/datasets/indoor_fire.yaml --out data/processed/official/indoor_fire_detection
 ```

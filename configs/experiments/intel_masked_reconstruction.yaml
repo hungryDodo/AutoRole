@@ -1,7 +1,7 @@
 include: ../default.yaml
 data:
   dataset: intel
-  processed_dir: data/processed/intel_smoke
+  processed_dir: data/processed/official/intel_full
 model:
   sensor_dim: 4
 experiment:
