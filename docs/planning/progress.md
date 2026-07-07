@@ -193,3 +193,68 @@
   - `RAM: 13932 B / 256 KB`
 - Remaining accuracy work: use emitted activation scales for calibrated requantization and
   add layer-by-layer Python/C++ fixed-point parity tests.
+
+## 2026-07-07 Real Dataset Pipeline
+
+- Inspected the mounted real datasets. The requested `/data/shared/datasets` path is not
+  present in this container; the available dataset root is `/home/appuser/projects/datasets`.
+  New data-root resolution keeps the requested CLI path working by falling back with a
+  warning when the shared path is absent.
+- Detected Intel Lab files:
+  - `/home/appuser/projects/datasets/intel_lab_data/data.txt`
+  - `/home/appuser/projects/datasets/intel_lab_data/mote_locs.txt`
+  - `/home/appuser/projects/datasets/intel_lab_data/connectivity.txt`
+- Detected LWSNDR labelled files:
+  - four `MultiHopLebelledReadings/*.txt` files
+  - four `SingleHopLabelledReadings/*.txt` files
+- Detected Indoor Fire CSV files:
+  - `Indoor Fire Dataset with Distributed Multi-Sensor Nodes.csv`
+  - `indoor_fire_detection_multisensornodes_dataset.csv`
+- Added the unified `SensorGraphData` processed representation with masks, node IDs,
+  channel names, optional coordinates and sparse edges, labels, chronological splits,
+  train-only normalization stats, and `.npz` plus JSON metadata persistence.
+- Added real dataset adapters:
+  - Intel Lab parsing, coordinate/connectivity parsing, time-node tensor construction,
+    and graph modes for coordinate kNN, radius, connectivity top-k, connectivity threshold,
+    and hybrid graphs.
+  - LWSNDR discovery for spelling variants such as `Labelled`/`Lebelled`, multi-hop default
+    conversion, single-hop sanity loading, labelled event tensors, and chain graph fallback.
+  - Indoor Fire CSV discovery, schema sniffing, sensor channel and label detection, and
+    graceful failure for unrecognized schemas.
+- Added task and metric modules for masked reconstruction, event-on-real-background
+  injection, labelled event detection, derived localization, and smoke communication/resource
+  baseline metrics.
+- Added baseline smoke evaluation for local-only, temporal-only, graph interpolation,
+  gossip-style smoothing, centralized oracle placeholder, fixed duty cycle, random roles,
+  and all-awake/no-role AutoRole comparison.
+- Added user-facing CLIs:
+  - `scripts/inspect_datasets.py`
+  - `scripts/preprocess_data.py`
+  - `scripts/run_task.py`
+  - `scripts/eval_baselines.py`
+  - `scripts/train_teacher.py`
+  - `scripts/train_student.py`
+  - `scripts/train_autorole.py`
+- Extended `scripts/run_sim.py` so it can consume processed real datasets and print the
+  optional table monitor for reconstruction and event-injection smoke runs.
+- Added dataset and experiment configs for Intel, LWSNDR, and Indoor Fire.
+- Added smoke tests for Intel, LWSNDR, Indoor Fire, graph building, task metrics, variable
+  degree aggregation, and training.
+- Updated README and docs for dataset setup, processed format, tasks and metrics,
+  experiment commands, and architecture assumptions.
+- Verified acceptance commands:
+  - `python scripts/inspect_datasets.py --data-root /data/shared/datasets --out runs/dataset_report`
+  - `python scripts/preprocess_data.py --dataset intel --data-root /data/shared/datasets --config configs/datasets/intel.yaml --out data/processed/intel_smoke --max-rows 200000 --max-steps 512`
+  - `python scripts/preprocess_data.py --dataset lwsndr --data-root /data/shared/datasets --config configs/datasets/lwsndr.yaml --out data/processed/lwsndr_smoke`
+  - `python scripts/preprocess_data.py --dataset indoor_fire --data-root /data/shared/datasets --config configs/datasets/indoor_fire.yaml --out data/processed/indoor_fire_smoke`
+  - `python scripts/run_sim.py --config configs/experiments/intel_masked_reconstruction.yaml --data-root /data/shared/datasets --processed data/processed/intel_smoke --steps 5 --monitor table`
+  - `python scripts/run_sim.py --config configs/experiments/intel_event_injection.yaml --data-root /data/shared/datasets --processed data/processed/intel_smoke --steps 5 --monitor table`
+  - `python scripts/run_task.py --config configs/experiments/lwsndr_event_detection.yaml --data-root /data/shared/datasets --processed data/processed/lwsndr_smoke --steps 5`
+  - `python scripts/eval_baselines.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/intel_smoke --max-batches 2`
+  - `python scripts/train_teacher.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/intel_smoke --out runs/smoke_teacher --max-batches 2 --device cpu`
+  - `python scripts/train_student.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/intel_smoke --out runs/smoke_student --max-batches 2 --device cpu`
+  - `python scripts/train_autorole.py --config configs/experiments/intel_event_injection.yaml --processed data/processed/intel_smoke --out runs/smoke_autorole --max-batches 2 --device cpu`
+- Final local checks passed:
+  - `python -m compileall -q src scripts`
+  - `pytest -q` with 24 tests passing
+  - `git diff --check`

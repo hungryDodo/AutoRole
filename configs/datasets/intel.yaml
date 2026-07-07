@@ -1,0 +1,15 @@
+data:
+  dataset: intel
+  raw_dir: intel_lab_data
+  processed_dir: data/processed/intel
+  channels: [temperature, humidity, light, voltage]
+  train_fraction: 0.7
+  val_fraction: 0.15
+graph:
+  mode: coord_knn
+  k: 4
+  radius: 5.0
+  connectivity_threshold: 0.5
+  max_degree: 4
+  directed: true
+  self_loops: false

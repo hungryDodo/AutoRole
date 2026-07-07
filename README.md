@@ -36,6 +36,51 @@ python scripts/export_int8.py --config configs/default.yaml --checkpoint outputs
 python scripts/calibrate_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/activation_scales_autorole.h
 ```
 
+## Dataset setup
+
+Raw datasets stay outside the repository. Preferred root:
+
+```text
+/data/shared/datasets
+```
+
+The current container also supports `/home/appuser/projects/datasets` as a fallback. Inspect:
+
+```bash
+python scripts/inspect_datasets.py --data-root /data/shared/datasets --out runs/dataset_report
+```
+
+Preprocess smoke subsets:
+
+```bash
+python scripts/preprocess_data.py --dataset intel --data-root /data/shared/datasets --config configs/datasets/intel.yaml --out data/processed/intel_smoke --max-rows 200000 --max-steps 512
+python scripts/preprocess_data.py --dataset lwsndr --data-root /data/shared/datasets --config configs/datasets/lwsndr.yaml --out data/processed/lwsndr_smoke
+python scripts/preprocess_data.py --dataset indoor_fire --data-root /data/shared/datasets --config configs/datasets/indoor_fire.yaml --out data/processed/indoor_fire_smoke
+```
+
+## Smoke pipeline
+
+```bash
+python scripts/run_sim.py --config configs/experiments/intel_masked_reconstruction.yaml --data-root /data/shared/datasets --processed data/processed/intel_smoke --steps 5 --monitor table
+python scripts/run_sim.py --config configs/experiments/intel_event_injection.yaml --data-root /data/shared/datasets --processed data/processed/intel_smoke --steps 5 --monitor table
+python scripts/run_task.py --config configs/experiments/lwsndr_event_detection.yaml --data-root /data/shared/datasets --processed data/processed/lwsndr_smoke --steps 5
+python scripts/eval_baselines.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/intel_smoke --max-batches 2
+python scripts/train_teacher.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/intel_smoke --out runs/smoke_teacher --max-batches 2 --device cpu
+python scripts/train_student.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/intel_smoke --out runs/smoke_student --max-batches 2 --device cpu
+python scripts/train_autorole.py --config configs/experiments/intel_event_injection.yaml --processed data/processed/intel_smoke --out runs/smoke_autorole --max-batches 2 --device cpu
+pytest -q
+```
+
+Expected outputs are ignored by git:
+
+```text
+runs/dataset_report.md
+runs/dataset_inventory.json
+data/processed/*/data.npz
+data/processed/*/metadata.json
+runs/smoke_*/metrics.csv
+```
+
 ## Docker development environment
 
 ```bash

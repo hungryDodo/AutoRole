@@ -80,3 +80,31 @@
 - Paper work should focus on source/content generation locally. Final LaTeX compilation is
   handled in Overleaf, so local `pdflatex`/`bibtex` are not required for this repository
   validation pass.
+
+## Real Dataset Pipeline
+
+- The path requested by the experiment commands, `/data/shared/datasets`, is not mounted in
+  the current container. The actual available raw dataset root is
+  `/home/appuser/projects/datasets`. Dataset CLIs resolve the requested path first and fall
+  back to the mounted project dataset root with a warning when needed.
+- Raw datasets must remain outside the repository. Processed smoke outputs are written under
+  ignored repo paths such as `data/processed/` and `runs/`.
+- Intel Lab `data.txt` is whitespace-delimited with columns interpreted as `date`, `time`,
+  `epoch`, `moteid`, `temperature`, `humidity`, `light`, and `voltage`. Node IDs are preserved
+  and mapped to contiguous tensor indices only inside the processed artifact metadata.
+- Intel `connectivity.txt` is directed radio reliability data. Treat it as `G_radio`
+  evidence; `G_interact` remains a sparse algorithmic graph selected by kNN, radius,
+  connectivity threshold/top-k, or hybrid config.
+- LWSNDR filenames and headers contain spelling variants such as `Lebelled`, `Tepmrature`,
+  and `Temprature`. The loader uses numeric-row parsing and normalized column names rather
+  than strict header matching.
+- LWSNDR multi-hop is the default labelled event dataset. Single-hop is retained as a sanity
+  or ablation subset.
+- Indoor Fire schema is parsed opportunistically from CSV. The detection CSV currently
+  provides `Sensor_ID`, numeric environment/gas channels, and labels including `fire_label`,
+  `anomaly_label`, and `ternary_label`; if these expected labels disappear, Indoor Fire
+  should fail gracefully and not block Intel or LWSNDR experiments.
+- Current smoke training uses the existing PyTorch model path and adapts config sensor
+  dimensions from processed data. These runs validate plumbing, not final model quality.
+- Baseline implementations are intentionally smoke-sized and should be expanded before
+  final comparison tables.

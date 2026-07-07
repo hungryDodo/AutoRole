@@ -11,7 +11,7 @@ The system separates two graphs:
 - `G_radio(t)`: physical reachability. Many nodes in a small room may hear one another.
 - `G_interact(t)`: algorithmic interaction graph. Only selected low-cost, reliable, local neighbors are used for learned message passing.
 
-`G_interact(t)` is built by a kNN/radius/top-M-link-quality policy and stored as a neighbor table. Software-defined topology is recommended for early experiments because it is repeatable even when the physical radio channel is dense.
+`G_interact(t)` is built by a kNN/radius/top-M-link-quality policy and stored as a neighbor table. Software-defined topology is recommended for early experiments because it is repeatable even when the physical radio channel is dense. Intel supports both coordinate graphs and measured-connectivity graphs; the default smoke graph is sparse coordinate kNN.
 
 ## Node-local update
 
@@ -40,6 +40,16 @@ y_i = TaskHead(h_i')
 ```
 
 The graph is not a centralized runtime data structure. It is a mathematical abstraction for local interactions. Deployment copies the same local cell to every MCU.
+
+Variable degree is represented with fixed-size mailbox slots plus `valid` masks. Neural
+message aggregation must be permutation-invariant, using mean/max/sum or equivalent
+DeepSets-style aggregation. It must not concatenate a variable number of neighbor messages.
+
+All nodes share the same trainable parameters `theta`. Each node has its own hidden state
+`h_i(t)`. During training the graph is unrolled centrally for efficiency; deployment fixes
+`theta` and runs the same local cell on every MCU. Role differentiation emerges from local
+observations, mailbox contents, message age, and hidden-state history, not from per-node
+weights.
 
 ## Roles
 

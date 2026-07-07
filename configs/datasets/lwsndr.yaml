@@ -1,0 +1,11 @@
+data:
+  dataset: lwsndr
+  subset: multihop
+  raw_dir: LWSNDR
+  processed_dir: data/processed/lwsndr
+  channels: [humidity, temperature]
+graph:
+  mode: chain
+  max_degree: 2
+  directed: true
+  self_loops: false

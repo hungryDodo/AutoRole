@@ -1,0 +1,9 @@
+data:
+  dataset: indoor_fire
+  raw_dir: indoor_fire
+  processed_dir: data/processed/indoor_fire
+graph:
+  mode: fully_connected_small
+  max_degree: 8
+  directed: true
+  self_loops: false

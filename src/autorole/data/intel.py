@@ -1,0 +1,198 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Dict, Iterable, Optional
+
+import numpy as np
+import pandas as pd
+
+from autorole.data.paths import dataset_dir
+from autorole.data.types import SensorGraphData
+
+
+READING_COLUMNS = ["date", "time", "epoch", "moteid", "temperature", "humidity", "light", "voltage"]
+CHANNELS = ["temperature", "humidity", "light", "voltage"]
+
+
+def intel_root(data_root: str | Path | None = None) -> Path:
+    return dataset_dir(data_root, "intel_lab_data", "intel")
+
+
+def parse_readings(path: str | Path, max_rows: Optional[int] = None) -> pd.DataFrame:
+    path = Path(path)
+    df = pd.read_csv(
+        path,
+        sep=r"\s+",
+        names=READING_COLUMNS,
+        engine="python",
+        nrows=max_rows,
+        na_values=["null", "NaN", "nan"],
+    )
+    for col in ["epoch", "moteid", *CHANNELS]:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+    df["timestamp"] = pd.to_datetime(df["date"] + " " + df["time"], errors="coerce")
+    df = df.dropna(subset=["epoch", "moteid"]).copy()
+    df["moteid"] = df["moteid"].astype(int)
+    return df
+
+
+def parse_coordinates(path: str | Path) -> pd.DataFrame:
+    df = pd.read_csv(path, sep=r"\s+", names=["moteid", "x", "y"], engine="python")
+    df["moteid"] = pd.to_numeric(df["moteid"], errors="coerce").astype("Int64")
+    return df.dropna(subset=["moteid", "x", "y"]).astype({"moteid": int})
+
+
+def parse_connectivity(path: str | Path) -> pd.DataFrame:
+    df = pd.read_csv(path, sep=r"\s+", names=["src", "dst", "prob"], engine="python")
+    for col in ["src", "dst", "prob"]:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+    return df.dropna(subset=["src", "dst", "prob"]).astype({"src": int, "dst": int})
+
+
+def _limit_nodes(df: pd.DataFrame, max_nodes: Optional[int]) -> pd.DataFrame:
+    if not max_nodes:
+        return df
+    counts = df["moteid"].value_counts().head(max_nodes)
+    return df[df["moteid"].isin(counts.index)].copy()
+
+
+def build_time_node_tensor(
+    readings: pd.DataFrame,
+    channels: Iterable[str] = CHANNELS,
+    max_steps: Optional[int] = None,
+    max_nodes: Optional[int] = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[str], list[str]]:
+    channels = [c for c in channels if c in readings.columns]
+    readings = _limit_nodes(readings, max_nodes)
+    grouped = readings.groupby(["epoch", "moteid"], as_index=False)[channels].mean(numeric_only=True)
+    epochs = np.asarray(sorted(grouped["epoch"].unique().tolist()), dtype=np.int64)
+    if max_steps:
+        epochs = epochs[:max_steps]
+        grouped = grouped[grouped["epoch"].isin(epochs)]
+    node_ids = sorted(grouped["moteid"].unique().tolist())
+    node_index = {m: i for i, m in enumerate(node_ids)}
+    time_index = {e: i for i, e in enumerate(epochs)}
+    x = np.zeros((len(epochs), len(node_ids), len(channels)), dtype=np.float32)
+    mask = np.zeros_like(x, dtype=np.float32)
+    for row in grouped.itertuples(index=False):
+        t = time_index[int(row.epoch)]
+        n = node_index[int(row.moteid)]
+        for c, name in enumerate(channels):
+            val = getattr(row, name)
+            if pd.notna(val):
+                x[t, n, c] = float(val)
+                mask[t, n, c] = 1.0
+    return x, mask, epochs, [str(n) for n in node_ids], channels
+
+
+def _coords_for_nodes(coords: pd.DataFrame, node_ids: list[str]) -> np.ndarray:
+    mapping = {str(int(r.moteid)): (float(r.x), float(r.y)) for r in coords.itertuples(index=False)}
+    out = np.zeros((len(node_ids), 2), dtype=np.float32)
+    for i, node in enumerate(node_ids):
+        out[i] = mapping.get(str(node), (float(i), 0.0))
+    return out
+
+
+def _edge_arrays(edges: list[tuple[int, int, float]]) -> tuple[np.ndarray, np.ndarray]:
+    if not edges:
+        return np.zeros((2, 0), dtype=np.int64), np.zeros((0,), dtype=np.float32)
+    edge_index = np.asarray([[s, d] for s, d, _ in edges], dtype=np.int64).T
+    edge_weight = np.asarray([w for _, _, w in edges], dtype=np.float32)
+    return edge_index, edge_weight
+
+
+def build_graph(
+    node_ids: list[str],
+    coords: Optional[np.ndarray] = None,
+    connectivity: Optional[pd.DataFrame] = None,
+    mode: str = "coord_knn",
+    k: int = 4,
+    radius: float = 5.0,
+    threshold: float = 0.5,
+    max_degree: Optional[int] = None,
+    directed: bool = True,
+    self_loops: bool = False,
+) -> tuple[np.ndarray, np.ndarray]:
+    max_degree = int(max_degree or k)
+    id_to_idx = {int(n): i for i, n in enumerate(node_ids)}
+    edges: list[tuple[int, int, float]] = []
+    if mode.startswith("connectivity") or mode == "hybrid":
+        if connectivity is not None:
+            conn = connectivity[connectivity["src"].isin(id_to_idx) & connectivity["dst"].isin(id_to_idx)].copy()
+            if not self_loops:
+                conn = conn[conn["src"] != conn["dst"]]
+            for src, group in conn.groupby("src"):
+                if mode == "connectivity_threshold":
+                    sub = group[group["prob"] >= threshold].sort_values("prob", ascending=False).head(max_degree)
+                else:
+                    sub = group.sort_values("prob", ascending=False).head(max_degree)
+                for row in sub.itertuples(index=False):
+                    edges.append((id_to_idx[int(row.src)], id_to_idx[int(row.dst)], float(row.prob)))
+    if (mode.startswith("coord") or mode == "hybrid" or not edges) and coords is not None:
+        d = np.linalg.norm(coords[:, None, :] - coords[None, :, :], axis=-1)
+        for i in range(len(node_ids)):
+            if mode == "coord_radius":
+                ids = [j for j in np.argsort(d[i]).tolist() if (self_loops or j != i) and d[i, j] <= radius]
+            else:
+                ids = [j for j in np.argsort(d[i]).tolist() if self_loops or j != i]
+            for j in ids[:max_degree]:
+                weight = 1.0 / (float(d[i, j]) + 1e-6)
+                edges.append((i, j, weight))
+    if not directed:
+        edges.extend([(d, s, w) for s, d, w in list(edges) if s != d])
+    # Dedupe by keeping largest weight.
+    best: Dict[tuple[int, int], float] = {}
+    for s, d, w in edges:
+        if not self_loops and s == d:
+            continue
+        best[(s, d)] = max(best.get((s, d), -np.inf), float(w))
+    return _edge_arrays([(s, d, w) for (s, d), w in sorted(best.items())])
+
+
+def load_intel_dataset(
+    data_root: str | Path | None = None,
+    max_rows: Optional[int] = None,
+    max_steps: Optional[int] = None,
+    max_nodes: Optional[int] = None,
+    graph_cfg: Optional[Dict] = None,
+) -> SensorGraphData:
+    root = intel_root(data_root)
+    readings = parse_readings(root / "data.txt", max_rows=max_rows)
+    coords_df = parse_coordinates(root / "mote_locs.txt") if (root / "mote_locs.txt").exists() else None
+    conn_df = parse_connectivity(root / "connectivity.txt") if (root / "connectivity.txt").exists() else None
+    x, mask, epochs, node_ids, channels = build_time_node_tensor(readings, CHANNELS, max_steps, max_nodes)
+    coords = _coords_for_nodes(coords_df, node_ids) if coords_df is not None else None
+    graph_cfg = graph_cfg or {}
+    edge_index, edge_weight = build_graph(
+        node_ids,
+        coords=coords,
+        connectivity=conn_df,
+        mode=graph_cfg.get("mode", "coord_knn"),
+        k=int(graph_cfg.get("k", graph_cfg.get("max_degree", 4))),
+        radius=float(graph_cfg.get("radius", graph_cfg.get("radius_m", 5.0))),
+        threshold=float(graph_cfg.get("connectivity_threshold", 0.5)),
+        max_degree=int(graph_cfg.get("max_degree", graph_cfg.get("k", 4))),
+        directed=bool(graph_cfg.get("directed", True)),
+        self_loops=bool(graph_cfg.get("self_loops", False)),
+    )
+    data = SensorGraphData(
+        x=x,
+        mask=mask,
+        timestamps=epochs,
+        node_ids=node_ids,
+        channel_names=channels,
+        coords=coords,
+        edge_index=edge_index,
+        edge_weight=edge_weight,
+        metadata={
+            "dataset": "intel",
+            "source_root": str(root),
+            "raw_rows_read": int(len(readings)),
+            "graph_mode": graph_cfg.get("mode", "coord_knn"),
+            "has_connectivity": conn_df is not None,
+            "has_coords": coords is not None,
+        },
+    )
+    data.chronological_split()
+    data.fit_normalization()
+    return data
