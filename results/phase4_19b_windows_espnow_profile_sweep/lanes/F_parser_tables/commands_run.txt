@@ -1,0 +1,12 @@
+=== LANE F START ===
+2026-05-05T10:14:05+08:00
+ec7ecf0ad568af00f02139cb5641163454f4ee4c
+step1 write parser
+step2 compile
+step3 sample
+step4 sample parse
+parsed 2
+step5 show
+log_path,n_lines,send_count,recv_count,router_count,error_count,invoke_us,free_heap
+results\phase4_19b_windows_espnow_profile_sweep\lanes\F_parser_tables\sample_receiver.log,3,0,2,1,0,,
+results\phase4_19b_windows_espnow_profile_sweep\lanes\F_parser_tables\sample_sender.log,3,2,0,0,0,21384,266960

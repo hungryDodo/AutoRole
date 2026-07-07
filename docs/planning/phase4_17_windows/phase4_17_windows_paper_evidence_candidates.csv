@@ -1,0 +1,5 @@
+claim,status,caveat
+INT8 board latency,PAPER_READY,synthetic input 21.4ms
+ESP-NOW metadata transport,CODE_READY,source+build verified not board re-verified
+Two-board infrastructure,INFRA_READY,COM8+COM11+flash_node.ps1
+UDP/BLE,NOT_READY,needs implementation

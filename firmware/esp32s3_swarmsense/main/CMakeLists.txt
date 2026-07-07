@@ -4,6 +4,10 @@ idf_component_register(
     REQUIRES swarmsense_router swarmsense_protocol swarmsense_model swarmsense_transport swarmsense_status_led swarmsense_model_profiler swarmsense_sensor_input esp_timer
 )
 
+if(NOT PAYLOAD_PAD_BYTES)
+    set(PAYLOAD_PAD_BYTES "0" CACHE STRING "Payload padding bytes")
+endif()
+
 target_compile_options(${COMPONENT_LIB} PRIVATE
     -DAUTOROE_ROLE_${AUTOROE_NODE_ROLE}
     -DSEND_INTERVAL_MS=${SEND_INTERVAL_MS}

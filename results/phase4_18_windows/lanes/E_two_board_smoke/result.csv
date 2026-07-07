@@ -1,0 +1,16 @@
+metric,value
+status,PASS
+sender_sends,40
+receiver_recvs,44
+router_decisions,44
+pass_detected,True
+espnow_init,True
+stack_overflow,False
+sender_mac,50:78:7D:14:49:CC
+receiver_mac,30:ED:A0:AB:A1:84
+sender_invoke_us,21366
+receiver_invoke_us,21384
+sender_free_heap,266960
+receiver_free_heap,266944
+transport,ESP-NOW broadcast
+decode_all_ok,True

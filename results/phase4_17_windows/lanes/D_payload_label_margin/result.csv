@@ -1,0 +1,4 @@
+metric,value
+status,PASS
+metadata_fields_seen,True
+note,label_confidence_margin_fields_found_in_swarmsense_protocol_router_and_model

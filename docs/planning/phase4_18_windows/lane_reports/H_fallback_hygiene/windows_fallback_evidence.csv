@@ -1,0 +1,6 @@
+evidence,status,notes
+script_implementation,PUSHABLE,automated scripts created in Lane B
+two_board_smoke,LANE_DEPENDENT,see Lane E
+multirate_payload,LANE_DEPENDENT,see Lane G
+int8_board_latency,KNOWN_PASS,21.4ms previous
+parser,PASS,sample metrics parsed

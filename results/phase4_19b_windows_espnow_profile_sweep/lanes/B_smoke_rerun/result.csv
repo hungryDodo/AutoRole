@@ -1,0 +1,2 @@
+command,commit,config,verdict,log_path,blocker
+ESPNOW_SMOKE,ec7ecf0,COM8_COM11_12B_30s,PASS,C:\Users\grwn\projects\AutoRole\results\phase4_19b_windows_espnow_profile_sweep\lanes\B_smoke_rerun\sender.log,

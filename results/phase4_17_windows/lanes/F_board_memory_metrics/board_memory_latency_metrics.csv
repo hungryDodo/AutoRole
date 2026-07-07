@@ -1,0 +1,11 @@
+metric,value,source
+CNN1D_SMALL_PAMAP2_INT8_TF215_invoke_us,21382,Phase4.16l synthetic boot
+CNN1D_SMALL_PAMAP2_INT8_TF215_arena_kb,64,Phase4.16h/l
+CNN1D_SMALL_PAMAP2_INT8_TF215_heap_uart_task,253296,Phase4.16l
+CNN1D_SMALL_PAMAP2_FLOAT32_invoke_us,49096,Phase4.16e
+INT8_speedup_vs_float32,2.30,computed
+INT8_input_bytes,2700,Phase4.16h/l
+Float32_input_bytes,10800,Phase4.16e
+ESP-NOW_payload_min,12,Phase 4.16k protocol (router_msg encoded)
+board_count_available,2,COM8 + COM11
+INT8_model_size_bytes,92228,cnn1d_small_pamap2_int8_tf215

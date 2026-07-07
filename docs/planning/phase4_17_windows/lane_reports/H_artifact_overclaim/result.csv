@@ -1,0 +1,5 @@
+metric,value
+status,PASS
+artifact_hygiene_ok,True
+overclaim_ok,True
+overclaim_false_positives,all_in_Not_safe_context_or_meta_scan_files

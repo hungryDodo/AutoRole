@@ -1,0 +1,3 @@
+file,description
+commands_run.txt,env commands
+powershell_ports.txt,PowerShell COM port enumeration

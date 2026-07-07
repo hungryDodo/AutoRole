@@ -1,0 +1,62 @@
+BEGIN Tue May  5 00:08:38     2026
+?? results/phase4_17_windows/
+firmware/esp32s3_swarmsense/components/swarmsense_memory_policy/swarmsense_memory_policy.c:12: * - Hot data (router metadata, ESP-NOW buffers, active inference working memory,
+firmware/esp32s3_swarmsense/components/swarmsense_memory_policy/swarmsense_memory_policy.c:177:     * - router: internal (lightweight, metadata-driven)
+firmware/esp32s3_swarmsense/components/swarmsense_model/include/swarmsense_model.h:10:    int16_t confidence_q;       /**< Confidence as int16 (scale=1024) */
+firmware/esp32s3_swarmsense/components/swarmsense_model/include/swarmsense_model.h:11:    int16_t margin_q;           /**< Margin as int16 (scale=1024) */
+firmware/esp32s3_swarmsense/components/swarmsense_model/include/swarmsense_model.h:12:    uint8_t predicted_label;    /**< Argmax of softmax output */
+firmware/esp32s3_swarmsense/components/swarmsense_model/include/swarmsense_model.h:19:    uint8_t predicted_label;    /**< Argmax of softmax output */
+firmware/esp32s3_swarmsense/components/swarmsense_model/include/swarmsense_model.h:20:    int16_t confidence_q;       /**< Confidence as int16 (scale=1024) */
+firmware/esp32s3_swarmsense/components/swarmsense_model/include/swarmsense_model.h:21:    int16_t margin_q;           /**< Margin as int16 (scale=1024) */
+firmware/esp32s3_swarmsense/components/swarmsense_model/include/swarmsense_model.h:40: * @note For stub: returns synthetic logits/label/margin
+firmware/esp32s3_swarmsense/components/swarmsense_model/include/swarmsense_model.h:51: * @brief Get model metadata
+firmware/esp32s3_swarmsense/components/swarmsense_model/include/swarmsense_model.h:56:void swarmsense_model_get_metadata(uint8_t* out_num_classes, int* out_window_size, int* out_in_channels);
+firmware/esp32s3_swarmsense/components/swarmsense_model/model_data_int8/README.md:7:The actual model data files (`.tflite` and `_metadata.json`) are generated on a Windows
+firmware/esp32s3_swarmsense/components/swarmsense_model/model_data_int8/README.md:30:   # - cnn1d_small_int8.tflite + cnn1d_small_int8_metadata.json
+firmware/esp32s3_swarmsense/components/swarmsense_model/model_data_int8/README.md:31:   # - cnn1d_tiny_int8.tflite + cnn1d_tiny_int8_metadata.json
+firmware/esp32s3_swarmsense/components/swarmsense_model/model_data_int8/README.md:32:   # - dscnn_v2_small_int8.tflite + dscnn_v2_small_int8_metadata.json
+firmware/esp32s3_swarmsense/components/swarmsense_model/model_data_int8/README.md:33:   # - dscnn_v2_tiny_int8.tflite + dscnn_v2_tiny_int8_metadata.json
+firmware/esp32s3_swarmsense/components/swarmsense_model/model_data_int8/README.md:54:- Recommended safety margin: 10-20% above measured peak
+firmware/esp32s3_swarmsense/components/swarmsense_model/model_data_int8/README.md:58:Each model has a corresponding `_metadata.json` file containing:
+firmware/esp32s3_swarmsense/components/swarmsense_model/model_data_int8/README.md:72:The metadata is read at runtime to configure the TFLM interpreter correctly.
+firmware/esp32s3_swarmsense/components/swarmsense_model/swarmsense_model_stub.c:30:    /* Synthetic result: rotate through labels, deterministic confidence/margin */
+firmware/esp32s3_swarmsense/components/swarmsense_model/swarmsense_model_stub.c:31:    result->predicted_label = s_seq % 6;
+firmware/esp32s3_swarmsense/components/swarmsense_model/swarmsense_model_stub.c:32:    result->confidence_q = 800;  /* ~0.78 in Q10 */
+firmware/esp32s3_swarmsense/components/swarmsense_model/swarmsense_model_stub.c:33:    result->margin_q = 512;     /* ~0.50 in Q10 */
+firmware/esp32s3_swarmsense/components/swarmsense_model/swarmsense_model_stub.c:36:    result->logits_q[result->predicted_label] = 900;
+firmware/esp32s3_swarmsense/components/swarmsense_model/swarmsense_model_stub.c:42:void swarmsense_model_get_metadata(uint8_t* out_num_classes, int* out_window_size, int* out_in_channels)
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/include/swarmsense_model_profiler.h:27: * @brief Model metadata
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/include/swarmsense_model_profiler.h:35:} profiler_model_metadata_t;
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/include/swarmsense_model_profiler.h:52: * @brief Get model metadata
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/include/swarmsense_model_profiler.h:53: * @param out_meta Pointer to receive metadata
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/include/swarmsense_model_profiler.h:55:void swarmsense_model_profiler_get_metadata(profiler_model_metadata_t* out_meta);
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.cpp:22:// Model metadata table
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.cpp:23:static const profiler_model_metadata_t s_models[] = {
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.cpp:154:    // Extract output: argmax label, confidence_q, margin_q
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.cpp:178:    int label = 0;
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.cpp:183:            label = i;
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.cpp:188:    int32_t confidence_q = (int32_t)(max_val * 1000.0f);
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.cpp:189:    int32_t margin_q = (int32_t)((max_val - second_val) * 1000.0f);
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.cpp:193:           "label=%d confidence_q=%ld margin_q=%ld\n",
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.cpp:199:           label,
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.cpp:200:           (long)confidence_q,
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.cpp:201:           (long)margin_q);
+firmware/esp32s3_swarmsense/components/swarmsense_model_profiler/swarmsense_model_profiler.cpp:230:void swarmsense_model_profiler_get_metadata(profiler_model_metadata_t* out_meta)
+firmware/esp32s3_swarmsense/components/swarmsense_protocol/include/swarmsense_role_protocol.h:9: *   Round 0: Nodes broadcast role claims + bid (confidence/quality metric)
+firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_protocol.c:20:    buf[offset++] = m->predicted_label;
+firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_protocol.c:23:    buf[offset++] = (uint8_t)(m->confidence_q & 0xFF);
+firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_protocol.c:24:    buf[offset++] = (uint8_t)((m->confidence_q >> 8) & 0xFF);
+firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_protocol.c:26:    buf[offset++] = (uint8_t)(m->margin_q & 0xFF);
+firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_protocol.c:27:    buf[offset++] = (uint8_t)((m->margin_q >> 8) & 0xFF);
+firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_protocol.c:52:    m->predicted_label = buf[offset++];
+firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_protocol.c:54:    m->confidence_q = (int16_t)(buf[offset] | (buf[offset + 1] << 8));
+firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_protocol.c:57:    m->margin_q = (int16_t)(buf[offset] | (buf[offset + 1] << 8));
+firmware/esp32s3_swarmsense/components/swarmsense_router/include/swarmsense_router.h:6: * Fixed-point router using margin-based node selection with confidence fallback.
+firmware/esp32s3_swarmsense/components/swarmsense_router/include/swarmsense_router.h:9: * Renamed from margin_router.h for swarmsense project:
+firmware/esp32s3_swarmsense/components/swarmsense_router/include/swarmsense_router.h:45:    uint8_t  predicted_label;  /**< Argmax of local softmax */
+firmware/esp32s3_swarmsense/components/swarmsense_router/include/swarmsense_router.h:46:    int16_t  confidence_q;     /**< Confidence as int16 (scale=1024) */
+firmware/esp32s3_swarmsense/components/swarmsense_router/include/swarmsense_router.h:47:    int16_t  margin_q;         /**< Margin as int16 (scale=1024) */
+firmware/esp32s3_swarmsense/components/swarmsense_router/include/swarmsense_router.h:58:    uint8_t  fallback_policy;   /**< Fallback policy when margin < threshold */
+firmware/esp32s3_swarmsense/components/swarmsense_router/include/swarmsense_router.h:62: * @brief Select the best specialist node based on margin
+firmware/esp32s3_swarmsense/components/swarmsense_router/include/swarmsense_router.h:64: * Implements margin_router_v2 algorithm:
+firmware/esp32s3_swarmsense/components/swarmsense_router/include/swarmsense_router.h:65: * 1. Find node with maximum margin_q >= threshold_q
