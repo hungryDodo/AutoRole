@@ -2,10 +2,11 @@
 
 Last updated: 2026-07-07
 
-## nRF52840 Migration Boundary Findings (2026-07-07)
+## ESP32 Archive And nRF52840 Migration Boundary Findings (2026-07-07)
 
 1. The user has changed the future hardware direction from ESP32 to nRF52840. Future architecture work should not assume ESP-IDF, ESP-NOW, ESP32-S3 dual-core behavior, ESP32 partition tables, or ESP32-specific power/profiling paths as active design constraints.
-2. The consolidated `main` state should be preserved with tag `pre-nrf52840-rewrite-20260707` before any replacement or large refactor begins.
+2. The consolidated ESP32-era `main` state should be preserved with tag `esp32-archive-20260707` before any replacement or large refactor begins.
+3. The previous tag name `pre-nrf52840-rewrite-20260707` was superseded because it described the next platform rather than the archived ESP32 baseline.
 
 ## Branch Consolidation Findings (2026-07-07)
 

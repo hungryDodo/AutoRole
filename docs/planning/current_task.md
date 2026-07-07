@@ -1,14 +1,14 @@
 # current_task.md
 
 Last updated: 2026-07-07
-Phase focus: Pre-nRF52840 rewrite checkpoint. Repository branch consolidation is complete; this commit is intended as the stable tag boundary before replacing/refactoring the ESP32-oriented implementation for an nRF52840 direction.
+Phase focus: ESP32 archive checkpoint before nRF52840 rewrite. Repository branch consolidation is complete; this commit is intended as the stable ESP32-era archive boundary before replacing/refactoring toward nRF52840.
 
-## Active Task: Pre-nRF52840 Rewrite Tag (2026-07-07)
+## Active Task: ESP32 Archive Tag Before nRF52840 Rewrite (2026-07-07)
 
 Checkpoint intent:
 1. Preserve the consolidated ESP32-era repository state with an annotated Git tag.
-2. Use tag name `pre-nrf52840-rewrite-20260707`.
-3. Treat future nRF52840 work as a new architecture/rewrite phase, not a continuation of ESP32 firmware assumptions.
+2. Use tag name `esp32-archive-20260707`.
+3. Treat the next phase as nRF52840 architecture/rewrite work, not a continuation of ESP32 firmware assumptions.
 
 ## Active Task: Branch Consolidation (COMPLETED — 2026-07-07)
 
