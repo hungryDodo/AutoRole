@@ -1,0 +1,13 @@
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_protocol/include/swarmsense_cw_gossip.h:51:} cw_gossip_msg_t;
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_protocol/include/swarmsense_cw_gossip.h:54:_Static_assert(sizeof(cw_gossip_msg_t) <= CW_GOSSIP_MSG_SIZE_MAX,
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_protocol/include/swarmsense_cw_gossip.h:55:                "cw_gossip_msg_t exceeds 64 byte target");
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_protocol/include/swarmsense_cw_gossip.h:57:_Static_assert(sizeof(cw_gossip_msg_t) <= CW_GOSSIP_MSG_SIZE_HARD_LIMIT,
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_protocol/include/swarmsense_cw_gossip.h:58:                "cw_gossip_msg_t exceeds 250 byte hard limit");
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_protocol/include/swarmsense_cw_gossip.h:68:int encode_cw_gossip_msg(const cw_gossip_msg_t* msg, uint8_t* buf, size_t buf_size);
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_protocol/include/swarmsense_cw_gossip.h:73: * @param msg    Output message structure (must be at least sizeof(cw_gossip_msg_t))
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_protocol/include/swarmsense_cw_gossip.h:78:int decode_cw_gossip_msg(cw_gossip_msg_t* msg, const uint8_t* buf, size_t buf_len);
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_cw_gossip.c:29:int encode_cw_gossip_msg(const cw_gossip_msg_t* msg, uint8_t* buf, size_t buf_size)
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_cw_gossip.c:31:    if (!msg || !buf || buf_size < sizeof(cw_gossip_msg_t)) {
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_cw_gossip.c:75:int decode_cw_gossip_msg(cw_gossip_msg_t* msg, const uint8_t* buf, size_t buf_len)
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_cw_gossip.c:77:    if (!msg || !buf || buf_len < sizeof(cw_gossip_msg_t)) {
+/home/appuser/projects/AutoRole/firmware/esp32s3_swarmsense/components/swarmsense_protocol/swarmsense_cw_gossip.c:132:    return sizeof(cw_gossip_msg_t);
