@@ -14,7 +14,23 @@ def test_firmware_cmake_exposes_node_id_and_release_flags():
 def test_flash_script_passes_cmake_node_id():
     text = Path("firmware/nrf52840/scripts/flash_all.sh").read_text()
 
+    assert "nrf52840dk/nrf52840" in text
     assert "-DAUTOROLE_NODE_ID=\"${idx}\"" in text
     assert "-DAUTOROLE_DEBUG_LEDS=0" in text
     assert "-DAUTOROLE_TELEMETRY=0" in text
     assert "EXTRA_CFLAGS" not in text
+
+
+def test_zephyr37_cpp_config_symbol_is_used():
+    text = Path("firmware/nrf52840/prj.conf").read_text()
+
+    assert "CONFIG_CPP=y" in text
+    assert "CONFIG_CPLUSPLUS" not in text
+
+
+def test_firmware_readme_documents_current_board_and_sdk():
+    text = Path("firmware/nrf52840/README.md").read_text()
+
+    assert "v3.7.0" in text
+    assert "zephyr-sdk-0.16.8" in text
+    assert "nrf52840dk/nrf52840" in text

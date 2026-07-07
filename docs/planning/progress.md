@@ -49,7 +49,8 @@
   - Dockerfile keeps the PyTorch CUDA base image and required network/debug/nRF tools
 - `make check` passes with 11 tests.
 - Host limitations found:
-  - `west` is not installed, so full Zephyr firmware build was not run.
+  - At that point, `west` was not installed, so full Zephyr firmware build was not run.
+    This was resolved in the firmware toolchain follow-up below.
   - `docker` is not installed, so Docker image build was not run.
   - `pdflatex`/`bibtex` are not installed, so forced paper rebuild was not run.
 - Final combined verification passed:
@@ -62,3 +63,39 @@
   - Dockerfile and compose static checks
   - final small-model stage3 training and int8 export smoke
 - Pushed validation fixes to `origin/main` in commit `371e39b`.
+
+## 2026-07-07 Firmware Toolchain Follow-Up
+
+- Confirmed the work is running inside the project Docker container as user `appuser`.
+- Could not use `sudo apt install` from the current shell because sudo requires a password.
+- Installed Zephyr build tooling under the container user's home directory:
+  - `python -m pip install --user --upgrade west`
+  - `west init -m https://github.com/zephyrproject-rtos/zephyr --mr v3.7.0 ~/zephyrproject-3.7`
+  - `cd ~/zephyrproject-3.7 && west update`
+  - `west zephyr-export`
+  - `python -m pip install --user -r ~/zephyrproject-3.7/zephyr/scripts/requirements.txt`
+- Downloaded Zephyr SDK 0.16.8 from
+  `https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v0.16.8/zephyr-sdk-0.16.8_linux-x86_64.tar.xz`
+  and verified it with the release `sha256.sum`.
+- Registered the SDK CMake package with `~/zephyr-sdk-0.16.8/setup.sh -c`.
+- Found `~/zephyr-sdk-0.16.8/setup.sh -h` fails in the already-running container because
+  the Linux `file` utility is missing; the Dockerfile already installs `file`, and the build
+  succeeds by putting the SDK sysroot tools on `PATH`.
+- Fixed Zephyr 3.7 firmware configuration:
+  - replaced deprecated/undefined `CONFIG_CPLUSPLUS=y` with `CONFIG_CPP=y`
+  - changed nRF52840 DK board references to `nrf52840dk/nrf52840`
+  - removed an unused helper from `int8_nn.cpp` that produced a firmware build warning
+- Added firmware static regression tests for the Zephyr 3.7 C++ Kconfig symbol, board name,
+  and documented SDK version.
+- Verified:
+  - `python -m compileall -q src scripts`
+  - `pytest -q` with 13 tests passing
+  - firmware non-Zephyr C++ syntax check with `g++ -std=c++17 -fsyntax-only`
+  - firmware shell-script syntax check with `bash -n`
+  - `git diff --check`
+  - full Zephyr build for `nrf52840dk/nrf52840`
+- Zephyr build result:
+  - Zephyr 3.7.0
+  - Zephyr SDK 0.16.8
+  - `FLASH: 21288 B / 1 MB`
+  - `RAM: 8896 B / 256 KB`

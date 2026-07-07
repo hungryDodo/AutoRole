@@ -31,6 +31,21 @@ python scripts/export_int8.py --config configs/default.yaml --checkpoint outputs
 - Build `firmware/nrf52840` for the selected board.
 - Add firmware parity tests against exported int8 weights.
 
+Firmware smoke commands:
+
+```bash
+python -m compileall -q src scripts
+pytest -q
+g++ -std=c++17 -Ifirmware/nrf52840/include -Ifirmware/nrf52840/generated -fsyntax-only firmware/nrf52840/src/int8_nn.cpp firmware/nrf52840/src/mailbox.cpp firmware/nrf52840/src/roles.cpp firmware/nrf52840/src/debug.cpp
+bash -n firmware/nrf52840/scripts/flash_all.sh firmware/nrf52840/scripts/ota_update.sh
+
+export ZEPHYR_BASE="$HOME/zephyrproject-3.7/zephyr"
+export ZEPHYR_SDK_INSTALL_DIR="$HOME/zephyr-sdk-0.16.8"
+export ZEPHYR_TOOLCHAIN_VARIANT=zephyr
+export PATH="$HOME/.local/bin:$HOME/zephyr-sdk-0.16.8/sysroots/x86_64-pokysdk-linux/usr/bin:$PATH"
+west -z "$ZEPHYR_BASE" build -p always -b nrf52840dk/nrf52840 firmware/nrf52840 --build-dir /tmp/autorole_nrf52840_build -- -DAUTOROLE_NODE_ID=1 -DAUTOROLE_DEBUG_LEDS=0 -DAUTOROLE_TELEMETRY=0
+```
+
 ## Phase 3: Experimental Runs
 
 - Train teacher, decentralized student, and role-gated student on selected tasks.

@@ -38,11 +38,20 @@
   `flash_all.sh` was not connected to the app CMake file.
 - `firmware/nrf52840/CMakeLists.txt` now exposes `AUTOROLE_NODE_ID`, `AUTOROLE_DEBUG_LEDS`, and
   `AUTOROLE_TELEMETRY` as CMake cache variables and wires them into `target_compile_definitions`.
-- Full firmware build still requires Zephyr/nRF Connect SDK and `west`; this server currently
-  lacks `west`.
+- The current firmware builds with upstream Zephyr 3.7.0 and Zephyr SDK 0.16.8 for
+  `nrf52840dk/nrf52840`.
+- Zephyr 3.7 uses `CONFIG_CPP=y` for C++ support; `CONFIG_CPLUSPLUS=y` is not a valid symbol
+  in this build.
+- Zephyr 3.7 accepts the slash-qualified nRF52840 DK board spelling
+  `nrf52840dk/nrf52840`; the underscore spelling is treated as deprecated compatibility.
+- The already-running container lacks the Linux `file` utility, so SDK host-tools setup
+  with `setup.sh -h` fails. The Dockerfile installs `file`, and the firmware build succeeds
+  by using the SDK sysroot tools on `PATH`.
 
 ## Environment Limitations
 
 - Docker cannot be built on this server because `docker` is not installed.
+- The current container user cannot run `sudo apt install` non-interactively because sudo
+  requires a password.
 - The paper cannot be force rebuilt on this server because `pdflatex` and `bibtex` are not
   installed. The committed `paper/main.pdf` remains present, but it was not regenerated here.
