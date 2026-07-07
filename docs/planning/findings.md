@@ -108,3 +108,15 @@
   dimensions from processed data. These runs validate plumbing, not final model quality.
 - Baseline implementations are intentionally smoke-sized and should be expanded before
   final comparison tables.
+
+## Experiment Artifact Discipline
+
+- Smoke artifacts have repeatedly caused confusion in this project class; treat them as
+  disposable validation output only.
+- Smoke output directories must contain `smoke` and should normally be under
+  `runs/_smoke/`. Smoke processed data should normally be under `data/processed/_smoke/`.
+- Official long-training outputs must live under `runs/official/` and must include a
+  manifest with `paper_eligible: true` before any aggregation into paper tables or figures.
+- Official processed datasets must live under `data/processed/official/`.
+- The generic configs under `configs/experiments/` now point to official processed paths;
+  smoke commands must override `--processed` explicitly.

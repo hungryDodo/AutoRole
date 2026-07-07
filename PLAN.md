@@ -59,6 +59,13 @@ west -z "$ZEPHYR_BASE" build -p always -b nrf52840dk/nrf52840 firmware/nrf52840 
 
 ## Phase 3: Experimental Runs
 
+- Keep smoke artifacts under `data/processed/_smoke/` and `runs/_smoke/`; delete them after
+  validation and never use them for paper statistics.
+- Prepare official processed datasets under `data/processed/official/`.
+- Run the first paper-quality matrix from `configs/official_runs.yaml` under
+  `runs/official/<task>/<method>/seed_<seed>/`.
+- Require `run_manifest.json` with `paper_eligible: true` before a result can feed paper
+  figures or tables.
 - Train teacher, decentralized student, and role-gated student on selected tasks.
 - Compare against local-only, consensus, graph interpolation, fixed duty-cycle, and
   LEACH-like baselines.

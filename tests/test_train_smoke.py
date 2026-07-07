@@ -16,6 +16,13 @@ def test_train_smoke_real_intel_subset(tmp_path):
     processed = tmp_path / "intel"
     save_sensor_graph(data, processed)
     cfg = load_config("configs/experiments/intel_masked_reconstruction.yaml")
-    rows = train_smoke("student", cfg, str(processed), str(tmp_path / "run"), max_batches=1)
+    rows = train_smoke("student", cfg, str(processed), str(tmp_path / "smoke_run"), max_batches=1)
     assert len(rows) == 1
-    assert (tmp_path / "run" / "student.pt").exists()
+    assert (tmp_path / "smoke_run" / "student.pt").exists()
+    assert (tmp_path / "smoke_run" / "run_manifest.json").exists()
+
+
+def test_train_smoke_rejects_official_output_path(tmp_path):
+    cfg = load_config("configs/experiments/intel_masked_reconstruction.yaml")
+    with pytest.raises(ValueError, match="smoke run output"):
+        train_smoke("student", cfg, str(tmp_path / "missing_processed"), str(tmp_path / "official_run"), max_batches=1)

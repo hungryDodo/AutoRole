@@ -1,7 +1,7 @@
 include: ../default.yaml
 data:
   dataset: lwsndr
-  processed_dir: data/processed/lwsndr_smoke
+  processed_dir: data/processed/official/lwsndr_multihop
 model:
   sensor_dim: 2
 experiment:

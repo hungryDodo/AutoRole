@@ -258,3 +258,32 @@
   - `python -m compileall -q src scripts`
   - `pytest -q` with 24 tests passing
   - `git diff --check`
+
+## 2026-07-07 Official Training Preparation
+
+- Removed local disposable smoke artifacts from:
+  - `data/processed/*_smoke`
+  - `runs/smoke_*`
+  - `runs/dataset_report*`
+- Added smoke/official artifact separation:
+  - smoke processed data: `data/processed/_smoke/`
+  - smoke runs: `runs/_smoke/`
+  - official processed data: `data/processed/official/`
+  - official runs: `runs/official/`
+- Added smoke output guardrails:
+  - smoke training wrappers now reject output paths without a smoke marker
+  - smoke wrappers write `run_manifest.json` with `paper_eligible: false`
+- Added `scripts/clean_smoke_artifacts.py` to remove smoke artifacts after validation.
+- Added `scripts/write_run_manifest.py` for official run registration after long training.
+- Added `configs/official_runs.yaml` as the first paper-quality experiment matrix covering
+  datasets, tasks, methods, seeds, graph/communication/failure sweeps, and target figure files.
+- Updated dataset and experiment configs so default processed paths point to
+  `data/processed/official/...` instead of `*_smoke`.
+- Added `docs/official_experiment_matrix.md` and updated `docs/experiment_plan.md`, README,
+  and planning files with paper-result eligibility rules.
+- Verified:
+  - `python scripts/clean_smoke_artifacts.py`
+  - `python scripts/write_run_manifest.py ... --out /tmp/autorole_manifest_check`
+  - `python -m compileall -q src scripts`
+  - `pytest -q` with 25 tests passing
+  - `git diff --check`

@@ -2,7 +2,9 @@
 
 **AutoRole-Tiny** is an initial research codebase for single-genome role differentiation on homogeneous MCU sensor swarms. The project is organized around a paper-style workflow: data/task protocol, message-passing simulator, training pipeline, int8 export, nRF52840 firmware skeleton, experiments, tests, and a LaTeX paper draft.
 
-The current repository is intentionally lightweight and runnable without external datasets. It includes synthetic smoke data so that the training/simulation/export path can be validated immediately. Intel Berkeley Lab Data and LWSNDR loaders are provided as adapters and documented in `docs/datasets.md`.
+The repository includes synthetic and real-dataset smoke paths for plumbing checks. Smoke
+outputs are disposable and must not be used for paper statistics. Official experiment outputs
+live under `runs/official/` and `data/processed/official/`; see `docs/experiment_plan.md`.
 
 ## Repository map
 
@@ -50,35 +52,34 @@ The current container also supports `/home/appuser/projects/datasets` as a fallb
 python scripts/inspect_datasets.py --data-root /data/shared/datasets --out runs/dataset_report
 ```
 
-Preprocess smoke subsets:
+Preprocess official datasets:
 
 ```bash
-python scripts/preprocess_data.py --dataset intel --data-root /data/shared/datasets --config configs/datasets/intel.yaml --out data/processed/intel_smoke --max-rows 200000 --max-steps 512
-python scripts/preprocess_data.py --dataset lwsndr --data-root /data/shared/datasets --config configs/datasets/lwsndr.yaml --out data/processed/lwsndr_smoke
-python scripts/preprocess_data.py --dataset indoor_fire --data-root /data/shared/datasets --config configs/datasets/indoor_fire.yaml --out data/processed/indoor_fire_smoke
+python scripts/preprocess_data.py --dataset intel --data-root /data/shared/datasets --config configs/datasets/intel.yaml --out data/processed/official/intel_full
+python scripts/preprocess_data.py --dataset lwsndr --data-root /data/shared/datasets --config configs/datasets/lwsndr.yaml --out data/processed/official/lwsndr_multihop
+python scripts/preprocess_data.py --dataset indoor_fire --data-root /data/shared/datasets --config configs/datasets/indoor_fire.yaml --out data/processed/official/indoor_fire_detection
 ```
 
 ## Smoke pipeline
 
+Smoke output paths must contain `smoke`; the smoke training wrappers reject official-looking
+output directories. Delete smoke artifacts after each validation run.
+
 ```bash
-python scripts/run_sim.py --config configs/experiments/intel_masked_reconstruction.yaml --data-root /data/shared/datasets --processed data/processed/intel_smoke --steps 5 --monitor table
-python scripts/run_sim.py --config configs/experiments/intel_event_injection.yaml --data-root /data/shared/datasets --processed data/processed/intel_smoke --steps 5 --monitor table
-python scripts/run_task.py --config configs/experiments/lwsndr_event_detection.yaml --data-root /data/shared/datasets --processed data/processed/lwsndr_smoke --steps 5
-python scripts/eval_baselines.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/intel_smoke --max-batches 2
-python scripts/train_teacher.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/intel_smoke --out runs/smoke_teacher --max-batches 2 --device cpu
-python scripts/train_student.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/intel_smoke --out runs/smoke_student --max-batches 2 --device cpu
-python scripts/train_autorole.py --config configs/experiments/intel_event_injection.yaml --processed data/processed/intel_smoke --out runs/smoke_autorole --max-batches 2 --device cpu
+python scripts/preprocess_data.py --dataset intel --data-root /data/shared/datasets --config configs/datasets/intel.yaml --out data/processed/_smoke/intel --max-rows 200000 --max-steps 512
+python scripts/run_sim.py --config configs/experiments/intel_masked_reconstruction.yaml --data-root /data/shared/datasets --processed data/processed/_smoke/intel --steps 5 --monitor table
+python scripts/train_teacher.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/_smoke/intel --out runs/_smoke/teacher --max-batches 2 --device cpu
 pytest -q
+python scripts/clean_smoke_artifacts.py --yes
 ```
 
 Expected outputs are ignored by git:
 
 ```text
-runs/dataset_report.md
-runs/dataset_inventory.json
 data/processed/*/data.npz
 data/processed/*/metadata.json
-runs/smoke_*/metrics.csv
+runs/*/metrics.csv
+runs/*/run_manifest.json
 ```
 
 ## Docker development environment

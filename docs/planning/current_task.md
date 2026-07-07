@@ -2,34 +2,30 @@
 
 ## Focus
 
-Real-dataset pipeline validation for AutoRole-Tiny.
+Official long-training and paper-result preparation for AutoRole-Tiny.
 
 ## Status
 
-Real Intel Lab, LWSNDR, and Indoor Fire dataset adapters, smoke tasks, baseline evaluation,
-simulation entry points, training smoke wrappers, configs, tests, and researcher-facing docs
-are implemented and validated locally.
+Real-dataset smoke validation is complete. The active focus is separating disposable smoke
+artifacts from official long-training outputs and defining the first paper-result matrix.
 
 ## Scope
 
-- Inspect actual raw dataset layouts available on the server.
-- Build a unified `SensorGraphData` representation with masks, chronological splits,
-  train-only normalization, sparse graph metadata, labels, and `.npz` persistence.
-- Implement Intel Lab, LWSNDR, and Indoor Fire adapters plus smoke preprocessing CLIs.
-- Add task metrics, event injection, derived localization, baseline smoke evaluation,
-  processed-data simulation, and teacher/student/AutoRole smoke training wrappers.
-- Update docs and configs so a new researcher can reproduce the smoke pipeline.
+- Delete local smoke artifacts after validation.
+- Reserve `data/processed/_smoke/` and `runs/_smoke/` for disposable checks.
+- Reserve `data/processed/official/` and `runs/official/` for paper-eligible outputs.
+- Require manifests for official long-training outputs before paper tables or figures.
+- Define the first official experiment matrix for tasks, methods, seeds, sweeps, and figures.
 
 ## Result
 
-All required local acceptance commands ran successfully against the mounted server datasets.
-`pytest -q` passes with 24 tests. The user-facing `--data-root /data/shared/datasets` path
-is accepted, but this container currently resolves it to `/home/appuser/projects/datasets`
-because `/data/shared/datasets` is absent here.
+Smoke outputs from the previous validation pass have been removed locally. Guardrails are
+being added so smoke training wrappers reject official-looking output paths and mark their
+manifests as `paper_eligible: false`.
 
 ## Out Of Scope For This Server Pass
 
-- Long training runs and final paper-quality metrics.
+- Long training execution and final paper-quality metrics.
 - Real nRF52840 flashing or power measurements without hardware.
 - Docker image rebuilds during in-container development; the Dockerfile is preserved for
   future rebuilds only.

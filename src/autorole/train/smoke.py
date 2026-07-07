@@ -8,6 +8,7 @@ from copy import deepcopy
 import torch
 
 from autorole.data.types import load_sensor_graph
+from autorole.experiment.manifest import require_smoke_path, write_run_manifest
 from autorole.models.cell import AutoRoleCell
 from autorole.models.teacher import CentralizedTeacher
 from autorole.train.losses import event_loss, role_budget_loss
@@ -30,6 +31,7 @@ def _event_labels(data, steps: int):
 
 
 def train_smoke(stage: str, cfg: Dict, processed: str, out: str, max_batches: int = 2, device: str = "cpu"):
+    require_smoke_path(out)
     data = load_sensor_graph(processed)
     cfg = deepcopy(cfg)
     cfg.setdefault("data", {})["num_nodes"] = len(data.node_ids)
@@ -67,4 +69,18 @@ def train_smoke(stage: str, cfg: Dict, processed: str, out: str, max_batches: in
             rows.append({"step": step, "loss": float(loss.detach().cpu())})
     torch.save({"model": model.state_dict(), "cfg": cfg}, out_dir / f"{stage}.pt")
     _write_metric(out_dir / "metrics.csv", rows)
+    write_run_manifest(
+        out_dir,
+        {
+            "run_kind": "smoke",
+            "paper_eligible": False,
+            "stage": stage,
+            "processed": str(processed),
+            "dataset": data.metadata.get("dataset"),
+            "max_batches": int(max_batches),
+            "device": str(device),
+            "config_experiment": cfg.get("experiment", {}).get("name"),
+            "note": "Disposable pipeline check. Do not use in paper statistics.",
+        },
+    )
     return rows

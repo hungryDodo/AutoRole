@@ -2,7 +2,7 @@ data:
   dataset: lwsndr
   subset: multihop
   raw_dir: LWSNDR
-  processed_dir: data/processed/lwsndr
+  processed_dir: data/processed/official/lwsndr_multihop
   channels: [humidity, temperature]
 graph:
   mode: chain
