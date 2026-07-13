@@ -84,6 +84,27 @@ static void put_latest(k_msgq* queue, const void* item) {
   (void)k_msgq_put(queue, item, K_NO_WAIT);
 }
 
+static void print_sensor_telemetry(const SensorFrame& frame) {
+#if AUTOROLE_SENSOR_DIM >= 3
+  printk("TELEMETRY SENSOR seq=%u x0=%d x1=%d x2=%d\n",
+         frame.seq,
+         static_cast<int>(frame.sensor[0]),
+         static_cast<int>(frame.sensor[1]),
+         static_cast<int>(frame.sensor[2]));
+#elif AUTOROLE_SENSOR_DIM == 2
+  printk("TELEMETRY SENSOR seq=%u x0=%d x1=%d\n",
+         frame.seq,
+         static_cast<int>(frame.sensor[0]),
+         static_cast<int>(frame.sensor[1]));
+#elif AUTOROLE_SENSOR_DIM == 1
+  printk("TELEMETRY SENSOR seq=%u x0=%d\n",
+         frame.seq,
+         static_cast<int>(frame.sensor[0]));
+#else
+  printk("TELEMETRY SENSOR seq=%u\n", frame.seq);
+#endif
+}
+
 static void sensor_thread(void*, void*, void*) {
   while (true) {
     RuntimeSchedule local = read_schedule();
@@ -91,6 +112,9 @@ static void sensor_thread(void*, void*, void*) {
     frame.seq = seq++;
     replay_sensor_sample(frame.seq, frame.sensor, frame.mask);
     put_latest(&sensor_queue, &frame);
+    if (frame.seq != 0 && (frame.seq % 10) == 0) {
+      print_sensor_telemetry(frame);
+    }
     k_sleep(K_MSEC(nonzero_period(local.behavior.sample_period) * kBasePeriodMs));
   }
 }
