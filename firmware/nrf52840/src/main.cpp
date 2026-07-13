@@ -159,6 +159,9 @@ int main(void) {
   autorole_init(&state);
   publish_schedule(state.role);
   printk("AutoRole-Tiny node %d boot\n", AUTOROLE_NODE_ID);
+  
+  printk("TELEMETRY BOOT node=%d telemetry=manual_v0_1\n",
+       AUTOROLE_NODE_ID);
 
   k_thread_create(&sensor_thread_data, sensor_stack, K_THREAD_STACK_SIZEOF(sensor_stack),
                   sensor_thread, nullptr, nullptr, nullptr, 5, 0, K_NO_WAIT);
