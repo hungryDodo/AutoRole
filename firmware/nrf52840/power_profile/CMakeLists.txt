@@ -4,7 +4,9 @@ project(autorole_tiny_nrf52840_power_profile)
 
 set(AUTOROLE_PROFILE_POWER 0 CACHE STRING "Build the standalone AutoRole role power profiler")
 set(AUTOROLE_POWER_ROLE_SECONDS 30 CACHE STRING "Duration of each profiled role in seconds")
-
+set(AUTOROLE_POWER_FIXED_ROLE -1 CACHE STRING "Fixed power profile role: -1 cycles all roles, 0=SLEEP, 1=SENTINEL, 2=SCOUT, 3=RELAY, 4=REPORTER")
+set(AUTOROLE_POWER_UART_MARKERS 1 CACHE STRING
+    "Enable UART markers in power profiling firmware")
 if(NOT AUTOROLE_PROFILE_POWER)
   message(FATAL_ERROR
     "This is the standalone power profiling application. "
@@ -28,6 +30,8 @@ target_include_directories(app PRIVATE
 target_compile_definitions(app PRIVATE
   AUTOROLE_PROFILE_POWER=${AUTOROLE_PROFILE_POWER}
   AUTOROLE_POWER_ROLE_SECONDS=${AUTOROLE_POWER_ROLE_SECONDS}
+  AUTOROLE_POWER_FIXED_ROLE=${AUTOROLE_POWER_FIXED_ROLE}
+  AUTOROLE_POWER_UART_MARKERS=${AUTOROLE_POWER_UART_MARKERS}
   AUTOROLE_DEBUG_LEDS=0
   AUTOROLE_TELEMETRY=0
 )
