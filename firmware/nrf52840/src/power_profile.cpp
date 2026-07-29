@@ -16,8 +16,20 @@
 #define AUTOROLE_POWER_ROLE_SECONDS 30
 #endif
 
+#ifndef AUTOROLE_POWER_FIXED_ROLE
+#define AUTOROLE_POWER_FIXED_ROLE -1
+#endif
+
+#ifndef AUTOROLE_POWER_UART_MARKERS
+#define AUTOROLE_POWER_UART_MARKERS 1
+#endif
+
 #if !AUTOROLE_PROFILE_POWER
 #error "power_profile.cpp must only be built with AUTOROLE_PROFILE_POWER=1"
+#endif
+
+#if (AUTOROLE_POWER_FIXED_ROLE < -1) || (AUTOROLE_POWER_FIXED_ROLE > 4)
+#error "AUTOROLE_POWER_FIXED_ROLE must be -1, 0, 1, 2, 3, or 4"
 #endif
 
 namespace {
@@ -133,7 +145,9 @@ static void run_active_role(Role role) {
         prepare_relay_message();
       }
 
-      run_inference();
+
+    run_inference();
+    
 
       if (role == Role::REPORTER) {
         prepare_reporter_message();
@@ -149,7 +163,9 @@ static void run_active_role(Role role) {
 }
 
 static void run_role(Role role) {
+#if AUTOROLE_POWER_UART_MARKERS
   printk("POWER_ROLE=%s\n", role_name(role));
+#endif
 
   if (role == Role::SLEEP) {
     run_sleep_role();
@@ -162,6 +178,9 @@ static void run_role(Role role) {
 }  // namespace
 
 int main(void) {
+#if AUTOROLE_POWER_FIXED_ROLE >= 0
+  static const Role kFixedRole = static_cast<Role>(AUTOROLE_POWER_FIXED_ROLE);
+#else
   static const Role kProfileRoles[] = {
       Role::SLEEP,
       Role::SENTINEL,
@@ -169,12 +188,19 @@ int main(void) {
       Role::RELAY,
       Role::REPORTER,
   };
+#endif
 
+#if AUTOROLE_POWER_UART_MARKERS
   printk("POWER_PROFILE_START\n");
+#endif
 
   while (true) {
+#if AUTOROLE_POWER_FIXED_ROLE >= 0
+    run_role(kFixedRole);
+#else
     for (Role role : kProfileRoles) {
       run_role(role);
     }
+#endif
   }
 }
