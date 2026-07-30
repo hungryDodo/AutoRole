@@ -1,5 +1,37 @@
 # Progress
 
+## 2026-07-30 Main-Branch Iteration Baseline
+
+- Read the required startup/planning files in repository order; both requested local skills
+  remain absent and were recorded under `Skill Failures`.
+- Refreshed remote refs, preserved original `main` at
+  `backup/pre-ra-integration-20260730`, and created `integration/ra-20260730` from commit
+  `e30adac`.
+- Installed `uv 0.12.0`, pinned Python 3.12 via `.python-version`, added the pytest dev group,
+  generated `uv.lock`, and synced a project-local `.venv` with Python 3.12.13.
+- CUDA validation in the locked environment succeeded:
+  - PyTorch `2.13.0+cu130`, CUDA runtime 13.0.
+  - `torch.cuda.is_available() == True` on `NVIDIA GeForce RTX 3050 OEM`.
+  - A CUDA tensor sum-of-squares smoke returned `140.0`.
+- Baseline commands and results:
+  - `uv run python -m compileall -q src scripts`: passed.
+  - `uv run pytest -q`: `21 passed, 4 skipped`; external dataset fixture tests were skipped.
+  - `uv run python scripts/run_sim.py --config configs/default.yaml --steps 8 --monitor none`:
+    passed.
+  - `uv run python scripts/search_arch.py --config configs/default.yaml --max-trials 8`:
+    passed.
+  - All three staged trainers with one epoch under `/tmp/autorole_20260730`: passed.
+  - Checkpoint-aware int8 export and two-step activation calibration: passed.
+  - Non-Zephyr C++ syntax checks, firmware shell syntax checks, and `git diff --check`: passed.
+- Hardware/toolchain discovery:
+  - Three J-Link probes are enumerated, serials `001050215937`, `001050234240`, and
+    `001050247589`; the expected fourth and fifth probes are not visible to USB.
+  - Six CDC ACM interfaces are present (two per visible probe), but user `dodo` is not in
+    `dialout`, so direct serial opens fail with `Permission denied`.
+  - `west`, CMake, Ninja, nrfjprog, J-Link tools, Zephyr sources, and Zephyr SDK are not yet
+    installed or discoverable on this host; full Zephyr build was therefore not part of the
+    unmodified baseline.
+
 ## 2026-07-07
 
 - Archived the previous ESP32-era repository state in git tag `esp32-archive-20260707`.

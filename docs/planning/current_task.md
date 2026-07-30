@@ -2,30 +2,33 @@
 
 ## Focus
 
-Automated preliminary official-pipeline execution for AutoRole-Tiny.
+Main-branch integration and end-to-end nRF52840 closure: establish a reproducible `uv`
+baseline, safely integrate useful RA work, repair the integer inference contract, and run
+the smallest repeatable one-board then five-board topology/fault smoke loop.
 
 ## Status
 
-Real-dataset smoke validation and artifact separation are complete. The active focus is
-launching an exploratory multi-GPU pipeline from `configs/official_runs.yaml`.
+In progress as of 2026-07-30. The first action is evidence collection: preserve the existing
+worktree, discover branches/toolchains/boards, and run deterministic baseline checks before
+changing implementation behavior.
 
 ## Scope
 
-- Preprocess official datasets into `data/processed/official/`.
-- Run teacher, student, and AutoRole stages from one automation script.
-- Use available CUDA GPUs by scheduling independent task/method/seed jobs across devices.
-- Keep the first run exploratory and `paper_eligible: false` while validating long-run behavior.
-- Stop on first job error unless explicitly resumed with a continue-on-error setting.
+- Create and lock the project-local `uv` environment; retain CPU operation when CUDA is absent.
+- Discover and classify RA branch changes through a backup and temporary integration branch.
+- Establish Python integer reference/C++ golden parity and traceable continuous-role interfaces.
+- Audit firmware memory and create repeatable board discovery/build/flash/log/topology tools.
+- Add the smallest useful simulation, CTDE, architecture-registry, and capacity-search seams.
+- Record real tests, hardware evidence, deferred options, and unresolved blockers.
 
 ## Result
 
-Preliminary pipeline run completed successfully for seed 7 with all configured datasets,
-tasks, and three training stages. Outputs are exploratory and not paper eligible.
+Pending. Existing preliminary official-pipeline results remain exploratory and are not paper
+eligible.
 
-## Out Of Scope For This Server Pass
+## Guardrails
 
-- Long training execution and final paper-quality metrics.
-- Real nRF52840 flashing or power measurements without hardware.
-- Docker image rebuilds during in-container development; the Dockerfile is preserved for
-  future rebuilds only.
-- Local LaTeX compilation; paper sources are intended to be compiled in Overleaf.
+- Do not merge the RA branch wholesale or restore archived ESP32 code.
+- Do not claim hardware, energy, or model-quality results without captured measurements.
+- Do not let direct-radio bring-up block the USB/serial relay closure.
+- Keep each implementation group independently testable and commit only verified groups.

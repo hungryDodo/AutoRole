@@ -24,19 +24,18 @@ autorole-tiny/
 
 ```bash
 cd autorole-tiny
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-pip install -e .
-pytest -q
-python scripts/run_sim.py --config configs/default.yaml --steps 8 --monitor rich
-python scripts/search_arch.py --config configs/default.yaml --max-trials 8
-python scripts/train_stage1_teacher.py --config configs/default.yaml --epochs 1
-python scripts/train_stage2_student.py --config configs/default.yaml --epochs 1
-python scripts/train_stage3_roles.py --config configs/default.yaml --epochs 1
-python scripts/export_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/weights_autorole.h
-python scripts/calibrate_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/activation_scales_autorole.h
+uv sync --frozen
+make smoke
+uv run python scripts/train_stage1_teacher.py --config configs/default.yaml --epochs 1
+uv run python scripts/train_stage2_student.py --config configs/default.yaml --epochs 1
+uv run python scripts/train_stage3_roles.py --config configs/default.yaml --epochs 1
+uv run python scripts/export_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/weights_autorole.h
+uv run python scripts/calibrate_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/activation_scales_autorole.h
 ```
+
+The tracked `.python-version` selects Python 3.12 and `uv.lock` pins both runtime and test
+dependencies. On CUDA-capable Linux hosts the locked PyTorch wheel includes its compatible
+CUDA runtime; all scripts retain a CPU path when `torch.cuda.is_available()` is false.
 
 ## Dataset setup
 

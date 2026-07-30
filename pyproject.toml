@@ -20,6 +20,11 @@ dependencies = [
   "torch>=2.0",
 ]
 
+[dependency-groups]
+dev = [
+  "pytest>=7.0",
+]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

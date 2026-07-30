@@ -2,6 +2,12 @@
 
 ## Skill Failures
 
+- 2026-07-30: Required `superpowers` skill path remains unavailable at
+  `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`;
+  continued with the repository's ordinary test-first workflow.
+- 2026-07-30: Required `planning-with-files` skill path remains unavailable at
+  `.claude/plugins/cache/planning-with-files/planning-with-files/2.35.0/skills/planning-with-files/SKILL.md`;
+  continued using `PLAN.md` and `docs/planning/*` directly.
 - 2026-07-07: Required local skill path
   `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`
   is unavailable in the active tree.
@@ -16,6 +22,24 @@
   workflow and planning record.
 - ESP32 implementation work remains archived in git tag `esp32-archive-20260707`; the active
   tree should stay focused on nRF52840.
+- On 2026-07-30 no branch literally named `RA` existed after `git fetch --all --prune`.
+  The only post-main candidates were `origin/yuanhao-telemetry-test` (four commits) and
+  `origin/yuanhao/large-model-power-profile` (the same chain plus one commit), so those are
+  treated as the RA candidates pending functional classification.
+
+## 2026-07-30 Host And Board Baseline
+
+- The RTX 3050 and driver are functional. The locked PyTorch `2.13.0+cu130` environment
+  completed a real CUDA tensor operation, so the GPU path is usable while CPU remains a
+  supported fallback.
+- Only three of the claimed five nRF52840 DK J-Link probes enumerate in both `lsusb` and
+  sysfs. This is a physical USB enumeration gap, not merely a missing programmer CLI.
+- The visible serial devices are owned by `root:dialout`, mode `0660`, while user `dodo` is
+  not a member of `dialout`. Firmware log collection must use a corrected host group/session
+  or an explicitly device-mapped container until that is fixed.
+- The host began without the Zephyr build/programming toolchain. Continue with host/Python
+  parity, dry-run board-farm tests, and local toolchain installation rather than treating the
+  missing tools as evidence about firmware buildability.
 
 ## Export Defect
 
