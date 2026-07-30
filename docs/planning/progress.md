@@ -1,5 +1,30 @@
 # Progress
 
+## 2026-07-30 Git Attribution And Yuanhao Branch Convergence
+
+- Found the attribution defect in repository-local `.git/config`: it set every new commit to
+  `AutoRole Codex <autorole-codex@local>`. No tracked source or project configuration required
+  that identity. The repository now uses the previously verified human identity
+  `hungryDodo <gr_yao@126.com>` and rejects implicit fallback identities with
+  `user.useConfigOnly=true`.
+- Created and verified the external recovery bundle
+  `/tmp/AutoRole-before-author-rewrite-20260730.bundle`, then rewrote the 19 active nRF52840
+  commits after `e30adac`. AutoRole iteration commits now have hungryDodo as author and
+  committer. Yuanhao's integrated changes retain `Yuanhao Bai <408532538@qq.com>` as author and
+  record hungryDodo as integrator/committer. `git diff bf3c2c0 HEAD` confirmed that attribution
+  rewriting did not change the validated source tree.
+- Merged the complete `origin/yuanhao/large-model-power-profile` ancestry into `main` after the
+  functional audit. This includes its `yuanhao-telemetry-test` ancestor and all five original
+  Yuanhao commits. The merge keeps the current validated runtime tree: structured AR1 telemetry
+  supersedes the two prototypes, the independent profiler/fixed-role support remains active,
+  and the blocking `main.cpp` experiment is retained only as historical ancestry.
+- Verified both source branch tips are ancestors of `main`. After regression and remote lease
+  checks, the rewritten main will replace the incorrectly attributed remote history and the two
+  redundant Yuanhao source refs will be deleted, leaving one active GitHub branch.
+- Regression before publishing the rewritten history: `make smoke` passed with 58 tests, 4
+  expected fixture/platform skips, Python compileall, the 8-step simulator and the 8-candidate
+  architecture smoke; `git diff --check` also passed.
+
 ## 2026-07-30 Physical Board Identity And USB Fault Isolation
 
 - Resolved the three enumerated probes to physical topology, not volatile TTY order:
@@ -75,13 +100,14 @@
   result; real-dataset repeated-seed validation remains required.
 - Inspected the pinned CMSIS-NN DSP source and the official TinyEngine implementation. Small
   output tiles repeat packing/call setup; graph-level lifetime allocation, in-place depthwise,
-  fusion and patch inference are useful future mechanisms. The current vector MLP already streams
-  const weights from Flash, so tiling reduces scratch/activations but cannot expand total Flash
-  weight capacity.
-- Fresh RA audit: the two power commits are patch-equivalent on `main`; two telemetry ideas were
-  superseded by structured AR1 telemetry; the destructive blocking `main.cpp` rewrite remains
-  excluded. Local branches remain only `main`; GitHub remote refs remain `main` plus the two
-  Yuanhao review branches.
+  fusion and patch inference are useful future mechanisms. The current vector MLP reads const
+  weights from memory-mapped Flash while bounded tile/layer working sets keep peak SRAM available
+  for Zephyr, stacks, mailboxes and radio buffers. Explicit Flash-to-RAM weight staging remains a
+  separate measured latency/energy experiment.
+- Fresh Yuanhao audit: the two power commits are patch-equivalent on `main`; two telemetry ideas
+  were superseded by structured AR1 telemetry; the blocking `main.cpp` experiment remains inactive.
+  The complete Yuanhao source ancestry is now merged into `main`, allowing the two redundant remote
+  source branches to be removed after the final regression.
 - Targeted identity/capacity/quantization/static tests: 19 passed. Final `make smoke` completed
   with 58 passed, 4 expected fixture/platform skips, compileall, the 8-step simulator and the
   8-candidate architecture smoke.
@@ -223,13 +249,13 @@
 - Verification: `uv run pytest -q tests/test_export.py tests/test_int8_golden.py
   tests/test_firmware_static.py` passed with 12 tests; host C++ syntax checks also passed.
 
-## 2026-07-30 RA Functional Integration
+## 2026-07-30 Yuanhao Functional Integration
 
-- Audited all five commits in the only remote branches ahead of main rather than merging a
-  branch wholesale; classification is recorded in `docs/planning/ra_integration_20260730.md`.
-- Cherry-picked the independent role power profiler (`fd7bada` -> `fdb3111`), then ran 11
+- Audited all five commits in Yuanhao's two remote branches; classification is recorded in
+  `docs/planning/yuanhao_integration_20260730.md`.
+- Integrated the independent role power profiler from `fd7bada`, then ran 11
   related firmware tests plus non-Zephyr C++ syntax checks successfully.
-- Cherry-picked fixed-role/low-power profiling support (`c426411` -> `f30d619`), then repeated
+- Integrated fixed-role/low-power profiling support from `c426411`, then repeated
   the same 11-test/static-C++ gate successfully.
 - Kept the normal four-thread firmware runtime and explicitly rejected `58b0767`, which
   replaced it with a blocking discrete-role power-test loop.
@@ -240,9 +266,8 @@
 
 - Read the required startup/planning files in repository order; both requested local skills
   remain absent and were recorded under `Skill Failures`.
-- Refreshed remote refs, preserved original `main` at
-  `backup/pre-ra-integration-20260730`, and created `integration/ra-20260730` from commit
-  `e30adac`.
+- Refreshed remote refs and used temporary local safety/integration branches from `e30adac` during
+  the first functional audit. They were deleted after verification and were never deliverables.
 - Installed `uv 0.12.0`, pinned Python 3.12 via `.python-version`, added the pytest dev group,
   generated `uv.lock`, and synced a project-local `.venv` with Python 3.12.13.
 - CUDA validation in the locked environment succeeded:

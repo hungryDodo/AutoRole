@@ -103,14 +103,18 @@ input chunks with packed reads and `SMLAD`; every AutoRole output tile invokes i
 small tiles repeat setup. TinyEngine's useful mechanisms are whole-graph tensor lifetimes,
 FirstFit buffer allocation, in-place depthwise convolution, operator fusion and patch inference,
 as documented in its official [TinyEngine repository](https://github.com/mit-han-lab/tinyengine).
-The current vector cell already streams const weights from Flash and reuses layer buffers, so
-spatial patch inference would add overhead without lowering weight storage. Patch/window tiling
-becomes relevant when a temporal Conv1D candidate introduces a large live feature map.
+The current vector cell keeps const weights in memory-mapped Flash and reuses layer buffers, so
+model size already exceeds peak SRAM without copying the full model into RAM. CMSIS output tiling
+bounds accumulator scratch; a separate explicit Flash-to-RAM weight-staging experiment is still
+needed to determine whether block copies improve latency/energy enough to justify their SRAM and
+copy overhead. Patch/window tiling becomes especially relevant when a temporal Conv1D candidate
+introduces a large live feature map.
 
 The experiment also defines the limit of the current memory claim:
 
 - Output tiling bounds the reusable int32 scratch independently of model width.
-- It does not reduce total dense-weight Flash; weights are already read directly from Flash.
+- Flash-resident weights plus bounded working buffers let parameter storage approach the safe
+  Flash limit while SRAM tracks the current layer/tile, activations, OS, radio and stacks.
 - Layerwise reuse and temporal Conv/chunk experiments may lower peak activation memory for future
   windowed models, but have not yet been shown to improve task quality or energy.
 - Zephyr's ELF sections, static objects, compiler stack files, and `AR1 MEM` runtime high-water are
@@ -145,11 +149,11 @@ used with the 8-byte baseline peers—not the best latency or task model.
 
 Substantial search room remains: depth, operation type, narrower/deeper versus wider/shallower
 trunks, conditional heads/adapters, activation lifetime scheduling, communication rounds and task
-quality. Tiling can make an activation fit RAM; it cannot make more than the available Flash hold
-more uncompressed int8 weights. Near-full Flash also needs an explicit reserve for MCUboot/OTA,
-settings and future radio code, so the 99.992% image is a boundary probe rather than a release
-layout. The retained result must be a measured resource–quality Pareto set, not the single model
-with the most parameters.
+quality. The memory objective is to maximize safe Flash weight occupancy while minimizing the
+live SRAM working set through lifetime scheduling, reuse and tiling. Near-full Flash also needs an
+explicit reserve for MCUboot/OTA, settings and future radio code, so the 99.992% image is a boundary
+probe rather than a release layout. The retained result must be a measured resource–quality Pareto
+set, not the single model with the most parameters.
 
 ## Reproducible Commands
 

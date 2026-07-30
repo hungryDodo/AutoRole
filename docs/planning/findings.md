@@ -22,13 +22,16 @@
   workflow and planning record.
 - ESP32 implementation work remains archived in git tag `esp32-archive-20260707`; the active
   tree should stay focused on nRF52840.
-- On 2026-07-30 no branch literally named `RA` existed after `git fetch --all --prune`.
-  The only post-main candidates were `origin/yuanhao-telemetry-test` (four commits) and
-  `origin/yuanhao/large-model-power-profile` (the same chain plus one commit), so those are
-  treated as the RA candidates pending functional classification.
-- The temporary RA integration and pre-integration backup branches were local safety rails during
+- Yuanhao's two source branches were `origin/yuanhao-telemetry-test` (four commits) and
+  `origin/yuanhao/large-model-power-profile` (the same chain plus one commit). Their full ancestry
+  is now merged into main after functional classification.
+- The temporary Yuanhao integration and pre-integration safety branches were local safeguards during
   the audit, not deliverables. They were deleted after integration verification at the user's
   request. Local branch state is now only `main`; ordinary commit ancestry preserves the history.
+- The repository-local identity `AutoRole Codex <autorole-codex@local>` incorrectly attributed 19
+  active nRF52840 commits. Those commits now use the verified `hungryDodo <gr_yao@126.com>`
+  identity; Yuanhao-authored commits retain `Yuanhao Bai <408532538@qq.com>` as author. Older
+  archived history contains service identities without enough provenance for safe reassignment.
 
 ## 2026-07-30 Physical Board Identity
 
@@ -69,9 +72,11 @@
   output while saving 75% of scratch. Tiny tiles repeat call/input-packing overhead.
 - The zero-scratch direct `SMLAD` kernel measured 22.46 ms versus scalar 26.64 ms. It is useful as
   an auditable hand-kernel baseline but misses 20 ms and is slower than CMSIS-NN.
-- Tiling improves peak scratch and, for future Conv windows, live activations. It does not reduce
-  total Flash: current dense weights are already const/Flash resident. A one-megabyte int8 weight
-  set still needs about one megabyte of Flash even if every matmul is tiled.
+- The intended memory design is to keep the largest safe weight set in Flash and process it in
+  bounded layer/tile working sets so the full model never has to coexist in SRAM. This makes model
+  capacity much larger than peak RAM. Current dense weights are memory-mapped const Flash data;
+  CMSIS output tiling bounds accumulator scratch. Explicit Flash-to-RAM weight staging remains a
+  benchmarkable latency/energy trade-off rather than a prerequisite for fitting the model.
 - “Meets 20 ms” currently means raw no-neighbor inference is under the 20 ms base period. It is
   only a candidate screen until end-to-end scheduling, radio, faults, energy, and task quality are
   included with margin.

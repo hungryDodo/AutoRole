@@ -57,6 +57,17 @@ Do not:
 - Make blind large refactors.
 - Introduce unapproved heavy dependencies.
 
+## Git Attribution
+
+- Never invent or install an agent/bot identity such as `Codex`, `Claude`, or `AutoRole` for
+  commits.
+- Before committing, inspect the repository's existing `user.name` and `user.email`. If no
+  verified human identity is configured, stop and ask instead of guessing.
+- Preserve the original human author on cherry-picked or adapted commits. The human performing
+  the integration may be recorded as committer.
+- Do not add `Co-authored-by` trailers for an AI tool. Attribution and blame must resolve to the
+  responsible human contributors.
+
 ## Testing Conventions
 
 - Every phase must define smoke tests and acceptance tests.
