@@ -1,0 +1,7 @@
+include: default.yaml
+
+roles:
+  mode: continuous
+
+hardware:
+  telemetry_enabled: true

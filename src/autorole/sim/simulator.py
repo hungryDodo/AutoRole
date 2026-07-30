@@ -37,6 +37,14 @@ class AutoRoleSimulator:
             with torch.no_grad():
                 self.h, role_logits, out_msg, task = self.model.forward_step(x, mask, self.h, msg, meta)
             roles = torch.argmax(role_logits, dim=-1).cpu().numpy()[0]
+            role_actions = self.model.decode_role(role_logits).gates.cpu().numpy()[0]
             beliefs = torch.softmax(task, dim=-1)[0, :, 1].cpu().numpy()
             self.mailbox.update_from_topology(out_msg.cpu().numpy()[0], self.topology.neighbors)
-            yield {"step": t, "roles": roles, "beliefs": beliefs, "positions": self.batch.positions}
+            yield {
+                "step": t,
+                "roles": roles,
+                "role_latent": role_logits.cpu().numpy()[0],
+                "role_actions": role_actions,
+                "beliefs": beliefs,
+                "positions": self.batch.positions,
+            }

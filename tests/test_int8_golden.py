@@ -51,6 +51,13 @@ int main() {
     printf("%d|%d|", step, static_cast<int>(state.role));
     print_vec(state.hidden, AUTOROLE_HIDDEN_DIM);
     printf("|");
+    print_vec(state.role_latent, AUTOROLE_ROLE_COUNT);
+    printf("|%u,%u,%u,%u,%u|",
+           static_cast<unsigned int>(state.action.sensing_q8),
+           static_cast<unsigned int>(state.action.communication_q8),
+           static_cast<unsigned int>(state.action.compute_q8),
+           static_cast<unsigned int>(state.action.message_q8),
+           static_cast<unsigned int>(state.action.task_q8));
     print_vec(state.outgoing, AUTOROLE_MESSAGE_DIM);
     printf("|");
     print_vec(state.task_logits, AUTOROLE_TASK_DIM);
@@ -115,9 +122,21 @@ def test_python_integer_reference_matches_cpp_golden(tmp_path):
         )
         state = reference.step(state, sensor, mask, slots)
 
-        cpp_step, cpp_role, cpp_hidden, cpp_outgoing, cpp_task = line.split("|")
+        (
+            cpp_step,
+            cpp_role,
+            cpp_hidden,
+            cpp_role_latent,
+            cpp_action,
+            cpp_outgoing,
+            cpp_task,
+        ) = line.split("|")
         assert int(cpp_step) == step
         assert int(cpp_role) == state.role
         np.testing.assert_array_equal(_parse_vector(cpp_hidden), state.hidden)
+        np.testing.assert_array_equal(_parse_vector(cpp_role_latent), state.role_latent)
+        np.testing.assert_array_equal(
+            np.fromstring(cpp_action, sep=",", dtype=np.uint8), state.action.gates
+        )
         np.testing.assert_array_equal(_parse_vector(cpp_outgoing), state.outgoing)
         np.testing.assert_array_equal(_parse_vector(cpp_task), state.task_logits)

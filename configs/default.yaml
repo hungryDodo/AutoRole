@@ -39,6 +39,9 @@ graph:
     eta_task_corr: 0.2
 
 roles:
+  # `legacy_discrete` remains the baseline. Set `continuous` to treat the five
+  # role-head outputs as a continuous latent and decode five independent gates.
+  mode: legacy_discrete
   names: [SLEEP, SENTINEL, SCOUT, RELAY, REPORTER]
   default: SENTINEL
   behavior:
@@ -57,6 +60,7 @@ model:
   msg_embed_dim: 16
   sensor_embed_dim: 16
   role_count: 5
+  role_latent_dim: 5
   activation: relu
   aggregation: mean_max_degree
   quantization:

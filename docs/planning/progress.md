@@ -1,5 +1,18 @@
 # Progress
 
+## 2026-07-30 Continuous Role Interface
+
+- Added interchangeable `ContinuousRoleDecoder` and `LegacyDiscreteRoleDecoder` interfaces.
+- Added a five-dimensional dynamic role latent and continuous sensing/communication/compute/
+  message/task gates while retaining named roles as the legacy baseline.
+- Added `configs/continuous_role_smoke.yaml`; the cell keeps its existing return signature and
+  exposes decoded action through `decode_role()`.
+- Firmware now persists role latent/action, schedules from continuous action, and emits
+  versioned `AR1 BOOT`/`AR1 STEP` telemetry with legacy label, latent, action and task summary.
+- Extended Python/C++ golden parity to compare role latent and all five q8 action gates.
+- Targeted verification: 8 continuous-role/export/golden tests passed, host C++ syntax passed,
+  and `git diff --check` passed.
+
 ## 2026-07-30 Integer Contract And Golden Parity
 
 - Replaced the mismatched per-tensor-export/Q7-kernel path with the explicit

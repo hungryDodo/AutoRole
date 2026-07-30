@@ -6,8 +6,10 @@
 
 struct AutoRoleState {
   int8_t hidden[AUTOROLE_HIDDEN_DIM];
+  int8_t role_latent[AUTOROLE_ROLE_COUNT];
   int8_t outgoing[AUTOROLE_MESSAGE_DIM];
   int8_t task_logits[AUTOROLE_TASK_DIM];
+  RoleLatentAction action;
   Role role;
 };
 

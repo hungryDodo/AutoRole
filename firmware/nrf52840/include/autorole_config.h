@@ -16,6 +16,10 @@
 #define AUTOROLE_TASK_DIM 2
 #endif
 
+#ifndef AUTOROLE_ROLE_COUNT
+#define AUTOROLE_ROLE_COUNT 5
+#endif
+
 #ifndef AUTOROLE_META_DIM
 #define AUTOROLE_META_DIM 4
 #endif

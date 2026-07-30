@@ -42,11 +42,18 @@ class IntegerMessageSlot:
     age: int = 0
 
 
+@dataclass(frozen=True)
+class IntegerRoleAction:
+    gates: np.ndarray
+
+
 @dataclass
 class IntegerState:
     hidden: np.ndarray
+    role_latent: np.ndarray
     outgoing: np.ndarray
     task_logits: np.ndarray
+    action: IntegerRoleAction
     role: int = 1
 
 
@@ -89,8 +96,10 @@ class IntegerAutoRoleReference:
     def initial_state(self) -> IntegerState:
         return IntegerState(
             hidden=np.zeros(self.hidden_dim, dtype=np.int8),
+            role_latent=np.zeros(self.role_count, dtype=np.int8),
             outgoing=np.zeros(self.message_dim, dtype=np.int8),
             task_logits=np.zeros(self.task_dim, dtype=np.int8),
+            action=IntegerRoleAction(np.full(5, 128, dtype=np.uint8)),
             role=1,
         )
 
@@ -181,6 +190,12 @@ class IntegerAutoRoleReference:
             dtype=np.int8,
         )
         role_logits = self._dense(hidden, "role_head", self.role_count, relu=False)
+        action = IntegerRoleAction(
+            np.array(
+                [int(role_logits[index % self.role_count]) + 128 for index in range(5)],
+                dtype=np.uint8,
+            )
+        )
         role = int(np.argmax(role_logits))
         role_one_hot = np.zeros(self.role_count, dtype=np.int8)
         role_one_hot[role] = 127
@@ -188,11 +203,19 @@ class IntegerAutoRoleReference:
             np.concatenate([hidden, role_one_hot]), "msg_head", self.message_dim, relu=False
         )
         task_logits = self._dense(hidden, "task_head", self.task_dim, relu=False)
-        return IntegerState(hidden=hidden, outgoing=outgoing, task_logits=task_logits, role=role)
+        return IntegerState(
+            hidden=hidden,
+            role_latent=role_logits,
+            outgoing=outgoing,
+            task_logits=task_logits,
+            action=action,
+            role=role,
+        )
 
 
 __all__ = [
     "IntegerAutoRoleReference",
     "IntegerMessageSlot",
+    "IntegerRoleAction",
     "IntegerState",
 ]

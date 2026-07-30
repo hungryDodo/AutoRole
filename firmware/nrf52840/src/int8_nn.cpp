@@ -11,6 +11,9 @@
 #error "legacy_q7_v1 requires seven fractional bits"
 #endif
 
+static_assert(AUTOROLE_ROLE_COUNT == 5,
+              "the current legacy-role enum and continuous action decoder require five latent dimensions");
+
 namespace {
 
 constexpr int kSensorInputDim = AUTOROLE_SENSOR_DIM * 2;
@@ -160,6 +163,7 @@ static void one_hot_role(Role role, int8_t* role_vec) {
 void autorole_init(AutoRoleState* st) {
   memset(st, 0, sizeof(AutoRoleState));
   st->role = Role::SENTINEL;
+  st->action = legacy_role_action(st->role);
 }
 
 void autorole_step(AutoRoleState* st, const int8_t* sensor, const uint8_t* sensor_mask, const Mailbox* mailbox) {
@@ -206,6 +210,8 @@ void autorole_step(AutoRoleState* st, const int8_t* sensor, const uint8_t* senso
            AUTOROLE_ROLE_COUNT,
            role_logits,
            false);
+  for (int i = 0; i < AUTOROLE_ROLE_COUNT; ++i) st->role_latent[i] = role_logits[i];
+  st->action = decode_role_latent(st->role_latent, AUTOROLE_ROLE_COUNT);
   st->role = role_from_index(argmax_s8(role_logits, AUTOROLE_ROLE_COUNT));
   one_hot_role(st->role, role_vec);
 

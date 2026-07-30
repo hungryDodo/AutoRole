@@ -5,6 +5,8 @@ from typing import Dict, Tuple
 import torch
 from torch import nn
 
+from autorole.models.role_decoder import RoleActionTensor, build_role_decoder
+
 
 class AutoRoleCell(nn.Module):
     """Shared local cell executed by every node.
@@ -28,6 +30,12 @@ class AutoRoleCell(nn.Module):
         se = int(m.get("sensor_embed_dim", 16))
         me = int(m.get("msg_embed_dim", 16))
         role_count = int(m.get("role_count", 5))
+        role_latent_dim = int(m.get("role_latent_dim", role_count))
+        self.role_mode = cfg.get("roles", {}).get("mode", "legacy_discrete")
+        if self.role_mode == "continuous" and role_latent_dim != role_count:
+            raise ValueError(
+                "continuous role_latent_dim must equal role_count in the legacy export-compatible cell"
+            )
 
         self.sensor_encoder = nn.Sequential(
             nn.Linear(self.sensor_dim * 2, se), nn.ReLU(), nn.Linear(se, se), nn.ReLU()
@@ -44,6 +52,7 @@ class AutoRoleCell(nn.Module):
         self.role_head = nn.Linear(self.hidden_dim, role_count)
         self.msg_head = nn.Linear(self.hidden_dim + role_count, self.message_dim)
         self.task_head = nn.Linear(self.hidden_dim, self.task_dim)
+        self.role_decoder = build_role_decoder(cfg)
 
     def aggregate(self, mailbox_msg: torch.Tensor, mailbox_meta: torch.Tensor) -> torch.Tensor:
         b, n, m, _ = mailbox_msg.shape
@@ -64,7 +73,13 @@ class AutoRoleCell(nn.Module):
         delta = self.state_update(torch.cat([h, e, a], dim=-1))
         h_next = torch.tanh(h + delta)
         role_logits = self.role_head(h_next)
-        role_probs = torch.softmax(role_logits, dim=-1)
-        msg = torch.tanh(self.msg_head(torch.cat([h_next, role_probs], dim=-1)))
+        if self.role_mode == "continuous":
+            role_condition = role_logits.clamp(-1.0, 1.0)
+        else:
+            role_condition = torch.softmax(role_logits, dim=-1)
+        msg = torch.tanh(self.msg_head(torch.cat([h_next, role_condition], dim=-1)))
         task = self.task_head(h_next)
         return h_next, role_logits, msg, task
+
+    def decode_role(self, role_signal: torch.Tensor) -> RoleActionTensor:
+        return self.role_decoder(role_signal)

@@ -104,6 +104,18 @@
   activation/role differences from float PyTorch remain explicit rather than being used for
   unqualified accuracy claims.
 
+## Continuous Role Boundary
+
+- Named SLEEP/SENTINEL/SCOUT/RELAY/REPORTER roles remain an explicit legacy baseline, not the
+  active claim about final role mathematics.
+- The first continuous role is the existing five-dimensional role-head signal plus a
+  replaceable decoder for sensing, communication, compute, message and task gates. A linear
+  clamp was selected because it is reversible, testable in Q7, and easy to replace; learned
+  decoders and conditional heads remain alternatives.
+- Firmware retains the argmax label only for baseline comparison and logs. Its scheduler now
+  derives runtime behavior from the continuous action. Golden parity includes latent and action,
+  preventing a Python-only continuous-role claim.
+
 ## Environment Limitations
 
 - Docker image rebuild is not part of normal validation while already working inside the
