@@ -49,6 +49,12 @@ reference and compiled production-C++ golden test cover hidden state, role laten
 messages and task logits. Calibration scales are diagnostic-only until a future contract
 explicitly consumes them.
 
+`model.quantization.mode: qat_q7` enables firmware-exact fake quantization during training.
+QAT export automatically checks three recurrent steps against the integer reference and fails
+closed on any mismatch. Host execution precision is independent: `training.precision: amp_fp16`
+uses CUDA AMP when available and records an FP32 fallback otherwise. Numeric plumbing is now
+closed, but float-versus-QAT task accuracy still requires a controlled dataset experiment.
+
 nRF52840 does not support Linux-style dynamic library loading. To control peak RAM, prefer
 static Flash-resident weight blocks, role/task-selected heads, and layer-by-layer scratch
 buffers. If multiple models are needed, compile them as separate const weight sections and
@@ -95,9 +101,13 @@ The board-farm build target is `nrf52840dk/nrf52840`.
 
 ```bash
 uv run python scripts/hardware/board_farm.py discover
-uv run python scripts/hardware/board_farm.py build --telemetry 1 --base-period-ms 20
+uv run python scripts/hardware/board_farm.py build --telemetry 1 --base-period-ms 20 --identify-leds
 uv run python scripts/hardware/board_farm.py flash --method openocd --docker-image nvidia/cuda:13.2.1-base-ubuntu24.04 --recover
 ```
+
+The identification build holds LED4 as a common “recognized by AutoRole” marker. Node 0 adds
+LED1, node 1 adds LED2, node 2 adds LED3, node 3 uses LED4 alone, and node 4 lights all four.
+Build without `--identify-leds` for role LEDs or release/power measurements.
 
 `--recover` mass-erases a protected target and is intended only for an authorized first
 deployment. Later flashes omit it. If the host user lacks `dialout` permission, run the relay
@@ -121,6 +131,7 @@ The first real capacity tool scales the current cell without editing tracked gen
 ```bash
 uv run python scripts/hardware/search_capacity.py --dry-run
 uv run python scripts/hardware/search_capacity.py
+uv run python scripts/hardware/search_capacity.py --widths 128 --cmsis-nn --cmsis-output-tile 16
 ```
 
 It exports each deterministic probe into `/tmp`, performs actual Zephyr builds, reports Flash,
@@ -128,3 +139,7 @@ static SRAM and compiler stack frames, and stops at the first failure by default
 link is only a candidate: flash it, require BOOT/STEP/MEM telemetry and inspect runtime stack
 high-water before calling it stable. The measured 2026-07-30 boundary and its latency caveat
 are recorded in `docs/planning/capacity_20260730.md`.
+The optional CMSIS path uses an output-row tile to bound visible int32 scratch while preserving
+the exact Q7 bias/requantization contract. Full resource detail remains available through
+`scripts/hardware/report_firmware.py`; board-farm build output intentionally prints a compact
+summary.

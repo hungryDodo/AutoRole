@@ -48,7 +48,7 @@ python -m compileall -q src scripts
 pytest -q
 python scripts/calibrate_int8.py --config configs/default.yaml --steps 2 --out /tmp/autorole_activation_scales.h --json-out /tmp/autorole_activation_scales.json
 g++ -std=c++17 -Ifirmware/nrf52840/include -Ifirmware/nrf52840/generated -fsyntax-only firmware/nrf52840/src/int8_nn.cpp firmware/nrf52840/src/mailbox.cpp firmware/nrf52840/src/roles.cpp firmware/nrf52840/src/debug.cpp
-bash -n firmware/nrf52840/scripts/flash_all.sh firmware/nrf52840/scripts/ota_update.sh
+uv run python scripts/hardware/board_farm.py discover
 
 export ZEPHYR_BASE="$HOME/zephyrproject-3.7/zephyr"
 export ZEPHYR_SDK_INSTALL_DIR="$HOME/zephyr-sdk-0.16.8"

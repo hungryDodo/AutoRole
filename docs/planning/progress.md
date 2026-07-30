@@ -1,5 +1,52 @@
 # Progress
 
+## 2026-07-30 Physical Board Identity And USB Fault Isolation
+
+- Resolved the three enumerated probes to physical topology, not volatile TTY order:
+  - node 0 / `001050215937` / `/dev/ttyACM0`: direct computer port `1-1`
+  - node 1 / `001050234240` / `/dev/ttyACM2`: hub `1-6`, downstream port 1
+  - node 2 / `001050247589` / `/dev/ttyACM4`: hub `1-6`, downstream port 3
+- Hub downstream ports 2 and 4 remain `state=not attached`; kernel history contains no failed
+  enumeration and hub `over_current_count=0`. The two missing boards fail before Linux can assign
+  a USB identity, so firmware, udev rules, node-ID mapping, and flashing tools cannot repair them.
+- Added `--identify-leds` to the board-farm build. Flashed and OpenOCD-verified all visible boards:
+  node 0 holds LED4+LED1, node 1 LED4+LED2, and node 2 LED4+LED3. The two unmarked physical boards
+  are the missing targets. A final three-board line relay saw STEP/TX on all nodes and 16/16
+  scheduled deliveries acknowledged.
+- Removed completed local backup/integration branches at the user's request. Only local `main`
+  remains; no tag was created. The older `esp32-archive-20260707` tag was pre-existing and remains
+  the deliberate obsolete-platform archive.
+
+## 2026-07-30 QAT, CMSIS-NN, And Bounded Scratch Iteration
+
+- Added firmware-exact Q7 fake quantization with straight-through gradients, firmware mailbox
+  metadata, saturating residual/message behavior, and hard one-hot role conditioning. A trained
+  QAT export now runs a three-step fake-quant versus integer-reference parity gate automatically.
+- Added explicit `fp32` / `amp_fp16` training policies. CPU falls back to FP32; the RTX 3050 ran a
+  real CUDA AMP+QAT forward/backward optimizer smoke.
+- Installed the Zephyr 3.7-pinned CMSIS-NN module and added an optional s8-to-s32 matrix backend.
+  AutoRole retains its existing Q7 bias, half-away rounding, activation, and saturation contract.
+- Real width-128 comparison on node 0:
+  - scalar: 873–874 cycles, 26.64 ms, 229,560 B Flash, 14,352 B static SRAM
+  - full-scratch CMSIS: 365–366 cycles, 11.15 ms, 232,024 B Flash, 15,376 B static SRAM
+  - 16-row CMSIS tile with safe 2,560 B stack: 395–397 cycles, 12.09 ms, 232,068 B Flash,
+    14,928 B static SRAM, 64 B int32 scratch, 664 B runtime stack free
+- Scalar/full/tiled reset traces were bit-exact for recurrent state, role latent/action, task and
+  payload after cycle fields were removed. The tiled build passed real three-board line traffic
+  with 19/19 scheduled deliveries acknowledged, then node 0 was restored to its identity image.
+- Deleted stale hard-coded `flash_all.sh` and unimplemented `ota_update.sh`; `board_farm.py` is the
+  single discovery/build/flash/relay/smoke entry point and now prints a compact build summary.
+- Architecture search can now bound approximate parameters, MACs, and peak live int8 buffers.
+  Targeted registry/board/firmware/capacity tests: 21 passed; QAT/export/golden targeted tests:
+  16 passed. Detailed interpretation is in
+  `docs/planning/model_quant_memory_research_20260730.md`.
+- Final regression: `make smoke` completed with 56 passed, 4 expected fixture/platform skips, Python
+  compileall, the 8-step simulator, and an 8-candidate registry smoke. A fresh QAT training/export
+  smoke produced both trained/QAT provenance macros and passed its automatic integer parity gate.
+- Rebuilt the final identity firmware for nodes 0--2 from the current tree (31,348--31,364 B
+  Flash, 13,200 B static SRAM), flashed all three with `Verified OK`, and ran a final five-second
+  line relay with all STEP/TX nodes and 14/14 scheduled deliveries acknowledged.
+
 ## 2026-07-30 First Compile-And-Run Capacity Boundary
 
 - Made every firmware tensor dimension, generated-weight directory and inference-stack

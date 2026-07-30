@@ -26,6 +26,46 @@
   The only post-main candidates were `origin/yuanhao-telemetry-test` (four commits) and
   `origin/yuanhao/large-model-power-profile` (the same chain plus one commit), so those are
   treated as the RA candidates pending functional classification.
+- The temporary RA integration and pre-integration backup branches were local safety rails during
+  the audit, not deliverables. They were deleted after integration verification at the user's
+  request. Local branch state is now only `main`; ordinary commit ancestry preserves the history.
+
+## 2026-07-30 Physical Board Identity
+
+- Stable probe serials map to physical USB paths: direct port `1-1` is node 0; hub `1-6` ports 1
+  and 3 are nodes 1 and 2. Hub ports 2 and 4 report `not attached` with no over-current count.
+- A board that never enumerates has no readable probe serial and cannot be selected by software.
+  Persistent LED identity on the three visible boards is the unambiguous inverse marker: the two
+  physical boards without the AutoRole pattern are the missing ones.
+- Practical recovery order for each missing hub position is power/USB cable reseat, known-good hub
+  cable/port swap, then direct-computer connection. Re-run `board_farm.py discover` after each move;
+  do not assign nodes 3/4 until new probe serials appear.
+
+## 2026-07-30 QAT And Precision Boundary
+
+- The pre-existing training configuration used FP32, not FP16. CUDA AMP FP16 is a host throughput
+  policy and is independent of firmware INT8 representation.
+- QAT is the conversion bridge. The new `qat_q7` path mirrors the active fixed Q0.7 kernel and
+  makes integer export parity a hard gate. It closes numeric consistency but does not establish
+  float-to-int8 task-accuracy retention; matched-seed dataset evaluation remains required.
+- Generic per-tensor affine QAT must not be presented as firmware-aligned unless the C++ kernel
+  consumes the same scale/zero-point/requantization metadata. The current custom Q7 path is small,
+  reversible, and exact; a calibrated affine v2 remains an alternative if accuracy demands it.
+
+## 2026-07-30 CMSIS And Tiling Boundary
+
+- CMSIS-NN's whole fully-connected output contract was not substituted blindly because it can
+  change requantization semantics. Its s8-to-s32 primitive accelerates dot products while the
+  project retains Q7 bias/requant/activation code; real reset traces are bit-exact.
+- Width-128 full-scratch CMSIS is 2.39× faster than scalar but a 2 KiB inference stack left only
+  168 B free. The capacity tool now reserves `ceil(20*width/512)*512`, at least 1,536 B; width 128
+  receives 2,560 B and retains 664 B in the tiled real-board test.
+- Sixteen-row output tiling reduces visible int32 scratch from 1,024 B to 64 B. It costs roughly
+  0.94 ms versus the full-output kernel but remains 2.20× faster than scalar. Tiling improves
+  peak scratch, not total Flash: dense weights are already const/Flash resident.
+- “Meets 20 ms” currently means raw no-neighbor inference is under the 20 ms base period. It is
+  only a candidate screen until end-to-end scheduling, radio, faults, energy, and task quality are
+  included with margin.
 
 ## 2026-07-30 Host And Board Baseline
 

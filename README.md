@@ -29,6 +29,7 @@ make smoke
 uv run python scripts/train_stage1_teacher.py --config configs/default.yaml --epochs 1
 uv run python scripts/train_stage2_student.py --config configs/default.yaml --epochs 1
 uv run python scripts/train_stage3_roles.py --config configs/default.yaml --epochs 1
+uv run python scripts/train_stage3_roles.py --config configs/qat_q7_smoke.yaml --epochs 1
 uv run python scripts/export_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/weights_autorole.h
 uv run python scripts/calibrate_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/activation_scales_autorole.h
 ```
@@ -41,6 +42,9 @@ For the pinned Zephyr 3.7/SDK 0.16.8/OpenOCD toolchain, run
 `scripts/setup_zephyr.sh`; it installs only the nRF52840 build modules under the user cache.
 Board discovery, build, verified flash, relay, topology and fault commands are documented in
 `firmware/nrf52840/README.md`.
+The current model/QAT/operator/memory findings and the distinction between the 20 ms scheduling
+target and the Flash capacity bound are recorded in
+`docs/planning/model_quant_memory_research_20260730.md`.
 
 ## Dataset setup
 
