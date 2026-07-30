@@ -128,6 +128,17 @@
   emission. Its protocol is the integration seam for ns-3, Renode, serial relay or direct
   radio; installing a heavy simulator is not required for the current closure.
 
+## Architecture Search Boundary
+
+- Block family, width/depth, heads, message dimension, communication rounds and buffer-reuse
+  intent are now explicit search dimensions rather than hard-coded assumptions.
+- `approx_params` is deliberately labelled an estimate. A candidate cannot be called stable or
+  Pareto-efficient until its generated model is compiled, booted and repeatedly executed with
+  Flash sections, peak SRAM, stack and latency evidence.
+- The first seeded random sample (seed 31) exercised linear, MLP, Conv1D, depthwise Conv1D and
+  recurrent candidates with estimated sizes 744–14,848 parameters. It validates the search
+  plumbing only.
+
 ## Environment Limitations
 
 - Docker image rebuild is not part of normal validation while already working inside the

@@ -1,5 +1,18 @@
 # Progress
 
+## 2026-07-30 Architecture Registry And First Search
+
+- Added a configurable block registry for linear/MLP, Conv1D, depthwise Conv1D, recurrent
+  state update, masked aggregation, multi-head and compatible residual blocks.
+- Added architecture execution metadata for layerwise scheduling, buffer reuse and
+  communication rounds.
+- Expanded coarse search dimensions to block, width, depth, message dimension, heads and
+  rounds, with deterministic grid/random/largest-first selection.
+- Registry/search tests passed: 3 tests.
+- Ran a 12-trial seeded random smoke (`seed=31`, `max_params=50000`); all five trunk families
+  appeared and selected estimated parameter counts ranged from 744 to 14,848. These are not
+  deployment or performance conclusions.
+
 ## 2026-07-30 CTDE And Parallel Environment
 
 - Added composable shared `DecentralizedActor`, training-only `CentralizedCritic`, and
