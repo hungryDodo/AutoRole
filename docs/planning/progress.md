@@ -59,8 +59,8 @@
   to grow together. Exact analytical parameter counts are checked against the PyTorch model.
 - Linked eight direct-DSP Zephyr shapes near 1.019 M parameters, then isolated the strict
   weight-storage edge with the smaller scalar kernel. `h384,se256,me96,m9` contains 1,021,021
-  parameter/bias bytes and consumes 1,048,480 B Flash (99.991%, 96 B free) plus 17,168 B static
-  SRAM. Adjacent `m=10` fails by 388 B and `m=11` by 892 B. The passing image was verified on
+  parameter/bias bytes and consumes 1,048,492 B Flash (99.992%, 84 B free) plus 17,168 B static
+  SRAM. Adjacent `m=10` fails by 404 B. The passing image was verified on
   node 0 and ran mostly at 144.9–146.4 ms with 1,472 / 4,608 B inference stack free. One boot was
   observed near debugger reset; the following roughly 92 seconds ran without another reset.
 - Added an optional zero-scratch direct Cortex-M4 `SMLAD` kernel. It is bit-exact with scalar and

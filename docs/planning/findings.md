@@ -191,8 +191,8 @@
   99.403% Flash and runs on board, while width 290 overflows Flash by 720 B. It was not a global
   storage maximum.
 - A four-dimension search plus minimal-scalar edge test found `h384,se256,me96,m9` at 1,021,021
-  parameter/bias bytes and 1,048,480 B Flash (99.991%, 96 B free). Adjacent `m=10` overflows by
-  388 B. The passing image ran on node 0 mostly at 144.9–146.4 ms. This is the largest observed same-topology storage point, not a
+  parameter/bias bytes and 1,048,492 B Flash (99.992%, 84 B free). Adjacent `m=10` overflows by
+  404 B. The passing image ran on node 0 mostly at 144.9–146.4 ms. This is the largest observed same-topology storage point, not a
   release layout or task optimum; radio/MCUboot/settings need reserved Flash.
 - Width 289 uses only 6.696% static SRAM but needs 158.13 ms mean inference time and a 5,120 B
   inference stack. Flash, not SRAM, is the first linker limit; latency is the practical limit

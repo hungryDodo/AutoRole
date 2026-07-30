@@ -136,7 +136,7 @@ Eight actual direct-DSP Zephyr links around 1.019 M parameters first found
 
 For the strict “most Flash available to weights” question, the edge was repeated with the smaller
 scalar kernel. `h=384,se=256,me=96,m=9` contains 1,021,021 parameter/bias bytes and links at
-1,048,480 B Flash (99.991%, 96 B free). Adjacent `m=10` overflows by 388 B and `m=11` by 892 B.
+1,048,492 B Flash (99.992%, 84 B free). Adjacent `m=10` overflows by 404 B.
 The `m=9` image ran on node 0 at mostly 4,748–4,797 cycles (about 144.9–146.4 ms, with one
 5,030-cycle sample) and retained 1,472 B of its 4,608 B inference stack. One boot was seen in the
 immediate debugger-reset window; the following approximately 92 seconds ran continuously without
@@ -147,7 +147,7 @@ Substantial search room remains: depth, operation type, narrower/deeper versus w
 trunks, conditional heads/adapters, activation lifetime scheduling, communication rounds and task
 quality. Tiling can make an activation fit RAM; it cannot make more than the available Flash hold
 more uncompressed int8 weights. Near-full Flash also needs an explicit reserve for MCUboot/OTA,
-settings and future radio code, so the 99.991% image is a boundary probe rather than a release
+settings and future radio code, so the 99.992% image is a boundary probe rather than a release
 layout. The retained result must be a measured resource–quality Pareto set, not the single model
 with the most parameters.
 

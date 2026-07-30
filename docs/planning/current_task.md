@@ -31,8 +31,8 @@ node 0 uses slow code `12`; hub-port-1 node 1 uses `13`; hub-port-3 node 2 uses 
 cross-checked against a targeted probe serial and `AR1 BOOT`. Line,
 star, ring, mesh, seeded random-connected, total loss, 100 ms delay, disconnect and recovery
 scenarios passed on those three boards. Multi-axis storage search improved the observed maximum
-to `h384,se256,me96,m9`: 1,021,021 parameter/bias bytes, 99.991% Flash, and verified repeated
-inference mostly at 144.9–146.4 ms; adjacent `m=10` overflows by 388 B. It is a storage boundary, not a
+to `h384,se256,me96,m9`: 1,021,021 parameter/bias bytes, 99.992% Flash, and verified repeated
+inference mostly at 144.9–146.4 ms; adjacent `m=10` overflows by 404 B. It is a storage boundary, not a
 selected design. Width-128 CMSIS tile 64 is bit-exact, measures 12.41 ms, and bounds accumulator
 scratch to 256 B; full-output is 12.17 ms with 1,024 B scratch. Seeded synthetic QAT recovered the
 observed float accuracy but only 33.4% of the loss gap. Five-board, energy and research-quality
