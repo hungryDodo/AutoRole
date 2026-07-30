@@ -19,7 +19,7 @@ def main():
     args = parser.parse_args()
     cfg = load_config(args.config)
     export_model_header(cfg, args.checkpoint, args.out)
-    print(f"wrote {args.out}")
+    print(f"wrote {args.out} (QAT checkpoints are integer-parity verified automatically)")
 
 
 if __name__ == "__main__":

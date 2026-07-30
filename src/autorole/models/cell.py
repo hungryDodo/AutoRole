@@ -4,7 +4,9 @@ from typing import Dict, Tuple
 
 import torch
 from torch import nn
+import torch.nn.functional as F
 
+from autorole.models.quant import Q7_SCALE, fake_quant_q7, fake_trunc_q7, q7_linear
 from autorole.models.role_decoder import RoleActionTensor, build_role_decoder
 
 
@@ -32,6 +34,10 @@ class AutoRoleCell(nn.Module):
         role_count = int(m.get("role_count", 5))
         role_latent_dim = int(m.get("role_latent_dim", role_count))
         self.role_mode = cfg.get("roles", {}).get("mode", "legacy_discrete")
+        quant_cfg = m.get("quantization", {})
+        self.quantization_mode = str(quant_cfg.get("mode", "float"))
+        if self.quantization_mode not in {"float", "qat_q7"}:
+            raise ValueError(f"unknown model quantization mode: {self.quantization_mode}")
         if self.role_mode == "continuous" and role_latent_dim != role_count:
             raise ValueError(
                 "continuous role_latent_dim must equal role_count in the legacy export-compatible cell"
@@ -54,7 +60,34 @@ class AutoRoleCell(nn.Module):
         self.task_head = nn.Linear(self.hidden_dim, self.task_dim)
         self.role_decoder = build_role_decoder(cfg)
 
+    @property
+    def qat_q7(self) -> bool:
+        return self.quantization_mode == "qat_q7"
+
+    @staticmethod
+    def _q7_mlp(module: nn.Sequential, x: torch.Tensor, *, final_relu: bool) -> torch.Tensor:
+        x = q7_linear(x, module[0], relu=True)
+        return q7_linear(x, module[2], relu=final_relu)
+
+    def _aggregate_q7(self, mailbox_msg: torch.Tensor, mailbox_meta: torch.Tensor) -> torch.Tensor:
+        _, _, slot_count, _ = mailbox_msg.shape
+        valid = (mailbox_meta[..., :1] > 0).to(mailbox_msg.dtype)
+        encoded_input = torch.cat(
+            [fake_quant_q7(mailbox_msg), fake_quant_q7(mailbox_meta)], dim=-1
+        )
+        encoded = self._q7_mlp(self.message_encoder, encoded_input, final_relu=True) * valid
+        degree = valid.sum(dim=2)
+        mean = fake_trunc_q7(encoded.sum(dim=2) / degree.clamp_min(1.0))
+        masked = encoded.masked_fill(valid <= 0, -1.0)
+        maximum = masked.max(dim=2).values
+        maximum = torch.where(degree > 0, maximum, torch.zeros_like(maximum))
+        degree_q7 = torch.floor(degree * 127.0 / max(slot_count, 1)) * Q7_SCALE
+        missing_q7 = 127.0 * Q7_SCALE - degree_q7
+        return torch.cat([mean, maximum, degree_q7, missing_q7], dim=-1)
+
     def aggregate(self, mailbox_msg: torch.Tensor, mailbox_meta: torch.Tensor) -> torch.Tensor:
+        if self.qat_q7:
+            return self._aggregate_q7(mailbox_msg, mailbox_meta)
         b, n, m, _ = mailbox_msg.shape
         valid = mailbox_meta[..., :1].clamp(0, 1)
         z = self.message_encoder(torch.cat([mailbox_msg, mailbox_meta], dim=-1)) * valid
@@ -68,6 +101,35 @@ class AutoRoleCell(nn.Module):
         return torch.cat([mean, maxv, degree_feat.unsqueeze(-1), missing.unsqueeze(-1)], dim=-1)
 
     def forward_step(self, sensor, sensor_mask, h, mailbox_msg, mailbox_meta) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        if self.qat_q7:
+            valid_sensor = (sensor_mask > 0).to(sensor.dtype)
+            sensor_input = torch.cat(
+                [fake_quant_q7(sensor) * valid_sensor, valid_sensor * (127.0 * Q7_SCALE)],
+                dim=-1,
+            )
+            e = self._q7_mlp(self.sensor_encoder, sensor_input, final_relu=True)
+            a = self.aggregate(mailbox_msg, mailbox_meta)
+            hidden = fake_quant_q7(h)
+            state_hidden = q7_linear(
+                torch.cat([hidden, e, a], dim=-1), self.state_update[0], relu=True
+            )
+            delta = q7_linear(state_hidden, self.state_update[2], relu=False)
+            h_next = fake_quant_q7((hidden + delta).clamp(-1.0, 127.0 * Q7_SCALE))
+            role_logits = q7_linear(h_next, self.role_head, relu=False)
+
+            # Firmware conditions its message head with argmax one-hot. The
+            # straight-through soft path preserves useful role-head gradients.
+            role_soft = torch.softmax(role_logits, dim=-1) * (127.0 * Q7_SCALE)
+            role_hard = F.one_hot(
+                torch.argmax(role_logits, dim=-1), num_classes=role_logits.shape[-1]
+            ).to(role_logits.dtype) * (127.0 * Q7_SCALE)
+            role_condition = role_soft + (role_hard - role_soft).detach()
+            msg = q7_linear(
+                torch.cat([h_next, role_condition], dim=-1), self.msg_head, relu=False
+            )
+            task = q7_linear(h_next, self.task_head, relu=False)
+            return h_next, role_logits, msg, task
+
         e = self.sensor_encoder(torch.cat([sensor, sensor_mask], dim=-1))
         a = self.aggregate(mailbox_msg, mailbox_meta)
         delta = self.state_update(torch.cat([h, e, a], dim=-1))

@@ -1,0 +1,13 @@
+include: default.yaml
+
+roles:
+  mode: continuous
+
+model:
+  quantization:
+    enabled: true
+    mode: qat_q7
+    int_bits: 8
+
+training:
+  precision: fp32

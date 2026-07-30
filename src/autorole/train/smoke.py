@@ -10,6 +10,7 @@ import torch
 from autorole.data.types import load_sensor_graph
 from autorole.experiment.manifest import require_smoke_path, write_run_manifest
 from autorole.models.cell import AutoRoleCell
+from autorole.models.quant import firmware_mailbox_metadata
 from autorole.models.teacher import CentralizedTeacher
 from autorole.train.losses import event_loss, role_budget_loss
 
@@ -55,10 +56,17 @@ def train_smoke(stage: str, cfg: Dict, processed: str, out: str, max_batches: in
         model = AutoRoleCell(cfg).to(device)
         opt = torch.optim.Adam(model.parameters(), lr=float(cfg["training"]["learning_rate"]))
         h = torch.zeros(1, len(data.node_ids), cfg["model"]["hidden_dim"], device=device)
-        m = int(cfg["graph"]["max_neighbors"])
+        graph_slots = int(cfg["graph"]["max_neighbors"])
+        m = int(cfg.get("hardware", {}).get("max_mailbox_neighbors", graph_slots))
         msg = torch.zeros(1, len(data.node_ids), m, cfg["model"]["message_dim"], device=device)
-        meta = torch.zeros(1, len(data.node_ids), m, cfg["model"].get("meta_dim", 4), device=device)
-        meta[..., 0] = 1.0
+        meta = firmware_mailbox_metadata(
+            1,
+            len(data.node_ids),
+            m,
+            cfg["model"].get("meta_dim", 4),
+            valid_slots=graph_slots,
+            device=device,
+        )
         for step in range(steps):
             h, role_logits, out_msg, task = model.forward_step(x[step : step + 1], mask[step : step + 1], h.detach(), msg, meta)
             loss = event_loss(task, y[step : step + 1])

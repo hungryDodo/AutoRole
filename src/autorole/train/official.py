@@ -12,10 +12,12 @@ import torch.nn.functional as F
 from autorole.data.types import load_sensor_graph
 from autorole.experiment.manifest import write_run_manifest
 from autorole.models.cell import AutoRoleCell
+from autorole.models.quant import firmware_mailbox_metadata
 from autorole.models.teacher import CentralizedTeacher
 from autorole.tasks.event_injection import inject_event_on_background
 from autorole.tasks.masked_reconstruction import make_masked_reconstruction
 from autorole.train.losses import event_loss, role_budget_loss
+from autorole.train.precision import resolve_training_precision
 
 
 def _write_metrics(path: Path, rows: list[dict]) -> None:
@@ -102,6 +104,8 @@ def train_official_stage(
     steps = min(int(max_steps or x_np.shape[0]), int(x_np.shape[0]))
     batch_size = int(cfg.get("training", {}).get("batch_size", 8))
     lr = float(cfg.get("training", {}).get("learning_rate", 1e-3))
+    precision = resolve_training_precision(cfg, device)
+    scaler = precision.scaler()
 
     out_dir = Path(out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -123,11 +127,13 @@ def train_official_stage(
             count = 0
             for start in range(0, steps, batch_size):
                 end = min(start + batch_size, steps)
-                pred = model(x[start:end])
-                loss = _loss(pred, target[start:end], None if target_mask is None else target_mask[start:end], mode)
+                with precision.autocast():
+                    pred = model(x[start:end])
+                    loss = _loss(pred, target[start:end], None if target_mask is None else target_mask[start:end], mode)
                 opt.zero_grad()
-                loss.backward()
-                opt.step()
+                scaler.scale(loss).backward()
+                scaler.step(opt)
+                scaler.update()
                 total += float(loss.detach().cpu())
                 count += 1
             rows.append({"epoch": epoch, "loss": total / max(count, 1), "steps": steps})
@@ -136,31 +142,40 @@ def train_official_stage(
         model = AutoRoleCell(cfg).to(device)
         opt = torch.optim.Adam(model.parameters(), lr=lr)
         n = len(data.node_ids)
-        m = int(cfg.get("graph", {}).get("max_neighbors", 4))
+        graph_slots = int(cfg.get("graph", {}).get("max_neighbors", 4))
+        m = int(cfg.get("hardware", {}).get("max_mailbox_neighbors", graph_slots))
         chunk = int(cfg.get("training", {}).get("sequence_chunk", 16))
         ckpt_name = "student.pt" if stage == "student" else "autorole.pt"
         for epoch in range(int(epochs)):
             h = torch.zeros(1, n, cfg["model"]["hidden_dim"], device=device)
             msg = torch.zeros(1, n, m, cfg["model"]["message_dim"], device=device)
-            meta = torch.zeros(1, n, m, cfg["model"].get("meta_dim", 4), device=device)
-            meta[..., 0] = 1.0
+            meta = firmware_mailbox_metadata(
+                1,
+                n,
+                m,
+                cfg["model"].get("meta_dim", 4),
+                valid_slots=graph_slots,
+                device=device,
+            )
             total = 0.0
             count = 0
             for start in range(0, steps, chunk):
                 opt.zero_grad()
-                loss_sum = 0.0
                 h = h.detach()
                 end = min(start + chunk, steps)
-                for t in range(start, end):
-                    h, role_logits, out_msg, pred = model.forward_step(x[t : t + 1], mask[t : t + 1], h, msg, meta)
-                    loss_t = _loss(pred, target[t : t + 1], None if target_mask is None else target_mask[t : t + 1], mode)
-                    if stage == "autorole":
-                        loss_t = loss_t + 0.05 * role_budget_loss(torch.softmax(role_logits, dim=-1))
-                    loss_sum = loss_sum + loss_t
-                    msg = out_msg.detach().unsqueeze(2).repeat(1, 1, m, 1)
-                loss = loss_sum / max(end - start, 1)
-                loss.backward()
-                opt.step()
+                with precision.autocast():
+                    loss_sum = 0.0
+                    for t in range(start, end):
+                        h, role_logits, out_msg, pred = model.forward_step(x[t : t + 1], mask[t : t + 1], h, msg, meta)
+                        loss_t = _loss(pred, target[t : t + 1], None if target_mask is None else target_mask[t : t + 1], mode)
+                        if stage == "autorole":
+                            loss_t = loss_t + 0.05 * role_budget_loss(torch.softmax(role_logits, dim=-1))
+                        loss_sum = loss_sum + loss_t
+                        msg = out_msg.detach().unsqueeze(2).repeat(1, 1, m, 1)
+                    loss = loss_sum / max(end - start, 1)
+                scaler.scale(loss).backward()
+                scaler.step(opt)
+                scaler.update()
                 total += float(loss.detach().cpu())
                 count += 1
             rows.append({"epoch": epoch, "loss": total / max(count, 1), "steps": steps})
@@ -184,6 +199,8 @@ def train_official_stage(
             "steps": int(steps),
             "epochs": int(epochs),
             "device": str(device),
+            "precision_requested": precision.requested,
+            "precision_effective": precision.effective,
             "loss_mode": mode,
             "git_commit": _git_commit(),
         },

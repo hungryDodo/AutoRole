@@ -11,6 +11,7 @@ from tqdm.auto import trange
 from autorole.data.synthetic import generate_synthetic_batch
 from autorole.graph.topology import build_topology
 from autorole.models.cell import AutoRoleCell
+from autorole.models.quant import firmware_mailbox_metadata
 from autorole.models.teacher import CentralizedTeacher
 from autorole.train.losses import distill_loss, event_loss, role_budget_loss
 
@@ -46,8 +47,11 @@ def train_student(cfg: Dict, epochs: int | None = None, out_path: str | Path = "
     epochs = int(epochs or cfg["training"]["epochs"])
     n = x.shape[1]
     h = torch.zeros(1, n, cfg["model"]["hidden_dim"])
-    msg = torch.zeros(1, n, cfg["graph"]["max_neighbors"], cfg["model"]["message_dim"])
-    meta = torch.zeros(1, n, cfg["graph"]["max_neighbors"], cfg["model"].get("meta_dim", 4)); meta[..., 0] = 1
+    m = int(cfg.get("hardware", {}).get("max_mailbox_neighbors", cfg["graph"]["max_neighbors"]))
+    msg = torch.zeros(1, n, m, cfg["model"]["message_dim"])
+    meta = firmware_mailbox_metadata(
+        1, n, m, cfg["model"].get("meta_dim", 4), valid_slots=cfg["graph"]["max_neighbors"]
+    )
     for _ in trange(epochs, desc="stage2 student"):
         loss = 0.0
         h = h.detach() * 0
@@ -69,9 +73,11 @@ def train_roles(cfg: Dict, epochs: int | None = None, out_path: str | Path = "ou
     epochs = int(epochs or cfg["training"]["epochs"])
     n = x.shape[1]
     h0 = torch.zeros(1, n, cfg["model"]["hidden_dim"])
-    m = cfg["graph"]["max_neighbors"]
+    m = int(cfg.get("hardware", {}).get("max_mailbox_neighbors", cfg["graph"]["max_neighbors"]))
     msg = torch.zeros(1, n, m, cfg["model"]["message_dim"])
-    meta = torch.zeros(1, n, m, cfg["model"].get("meta_dim", 4)); meta[..., 0] = 1
+    meta = firmware_mailbox_metadata(
+        1, n, m, cfg["model"].get("meta_dim", 4), valid_slots=cfg["graph"]["max_neighbors"]
+    )
     for _ in trange(epochs, desc="stage3 roles"):
         h = h0
         total = 0.0

@@ -24,10 +24,13 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=2)
     parser.add_argument("--max-steps", type=int, default=None)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--precision", choices=["fp32", "amp_fp16"], default=None)
     parser.add_argument("--run-kind", choices=["exploratory", "official"], default="exploratory")
     parser.add_argument("--paper-eligible", action="store_true")
     args = parser.parse_args()
     cfg = load_config(args.config)
+    if args.precision is not None:
+        cfg.setdefault("training", {})["precision"] = args.precision
     rows = train_official_stage(
         args.stage,
         cfg,

@@ -24,7 +24,10 @@ class AutoRoleSimulator:
         self.model = AutoRoleCell(cfg).eval()
         n = self.batch.x.shape[1]
         self.h = torch.zeros(1, n, cfg["model"]["hidden_dim"])
-        self.mailbox = Mailbox(n, cfg["graph"]["max_neighbors"], cfg["model"]["message_dim"])
+        mailbox_neighbors = int(
+            cfg.get("hardware", {}).get("max_mailbox_neighbors", cfg["graph"]["max_neighbors"])
+        )
+        self.mailbox = Mailbox(n, mailbox_neighbors, cfg["model"]["message_dim"])
 
     def steps(self, count: int) -> Iterator[Dict]:
         for t in range(min(count, self.batch.x.shape[0])):
@@ -32,7 +35,20 @@ class AutoRoleSimulator:
             mask = torch.tensor(self.batch.mask[t:t+1], dtype=torch.float32)
             mb = self.mailbox.snapshot()
             msg = torch.tensor(mb.payload[None, ...], dtype=torch.float32)
-            meta_np = np.stack([mb.valid, np.minimum(mb.age, 10) / 10.0, np.ones_like(mb.valid), np.zeros_like(mb.valid)], axis=-1)
+            slot_count = mb.valid.shape[1]
+            slot_fraction = np.broadcast_to(
+                np.array([((slot + 1) * 127 // slot_count) / 128.0 for slot in range(slot_count)]),
+                mb.valid.shape,
+            )
+            meta_np = np.stack(
+                [
+                    mb.valid * (127.0 / 128.0),
+                    np.minimum(mb.age * 8, 127) / 128.0,
+                    np.full_like(mb.valid, 127.0 / 128.0),
+                    slot_fraction,
+                ],
+                axis=-1,
+            )
             meta = torch.tensor(meta_np[None, ...], dtype=torch.float32)
             with torch.no_grad():
                 self.h, role_logits, out_msg, task = self.model.forward_step(x, mask, self.h, msg, meta)

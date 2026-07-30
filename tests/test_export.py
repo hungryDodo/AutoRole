@@ -22,6 +22,7 @@ def test_export_header(tmp_path):
     assert '#define AUTOROLE_QUANT_CONTRACT_Q7_V1 1' in text
     assert '#define AUTOROLE_Q7_FRACTION_BITS 7' in text
     assert '#define AUTOROLE_EXPORT_HAS_TRAINED_CHECKPOINT 0' in text
+    assert '#define AUTOROLE_EXPORT_QAT_Q7 0' in text
     assert 'rounding=half_away_from_zero' in text
 
 

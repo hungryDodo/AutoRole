@@ -65,9 +65,15 @@ model:
   aggregation: mean_max_degree
   quantization:
     enabled: false
+    # `qat_q7` keeps FP32/AMP optimizer state but makes the forward path match
+    # the deployed signed Q0.7 kernel. `float` is the unquantized baseline.
+    mode: float
     int_bits: 8
 
 training:
+  # This repository currently trains in FP32. AMP FP16 is an orthogonal host
+  # acceleration choice, not the bridge to MCU INT8; QAT provides that bridge.
+  precision: fp32
   batch_size: 8
   learning_rate: 0.001
   epochs: 3
