@@ -82,6 +82,11 @@
 - Keep node IDs 3/4 unassigned until a new J-Link serial enumerates. Re-check that each missing board
   uses its interface/debug USB connector, fully power-cycle it, and compare its interface controls
   with a working board before attempting board-level repair.
+- A final test with both missing boards connected directly to the computer produced no USB attach
+  event at all—not even an unknown device or failed descriptor read. This excludes the hub from the
+  remaining path. The last non-repair sanity check is using the board's J-Link/interface-MCU USB
+  connector rather than its target USB connector; if that matches a working board and a full power
+  cycle still yields no device, returning the boards is supported by the evidence.
 
 ## 2026-07-30 QAT And Precision Boundary
 

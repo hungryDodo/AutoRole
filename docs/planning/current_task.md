@@ -15,7 +15,8 @@ compute/scratch/Flash trade-offs with real-board evidence.
 Three visible probes are mapped to physical USB ports and run slow, serial-verifiable identity pulses.
 After swapping only the boards, the same three probe serials followed the known-good boards onto
 new ports; no fourth or fifth serial appeared. The two missing boards therefore fail on previously
-validated data paths, isolating the fault to their board-side J-Link/interface USB path.
+validated data paths and also fail when connected directly to the computer, isolating the fault to
+their board-side J-Link/interface USB path.
 QAT Q7, optional CUDA AMP, CMSIS-NN accumulation, bounded output tiling, and resource-aware
 architecture filters are implemented and tested. A true five-board run remains pending because
 two powered boards do not enumerate a J-Link USB device even after one was moved away from the

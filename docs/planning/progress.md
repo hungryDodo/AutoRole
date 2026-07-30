@@ -21,6 +21,13 @@
 - A five-second post-flash line relay observed STEP/TX from nodes 0, 1 and 2, with 14/14 scheduled
   deliveries acknowledged and live stack telemetry. The two absent probes cannot be targeted or
   assigned identity images until their board-side USB interface enumerates.
+- Final direct-port retry at 09:46 local time: both missing boards were moved from the hub to
+  computer USB ports. Five more polls and a complete USB-device listing remained unchanged at the
+  same three serials. The kernel recorded no attach, descriptor failure, enumeration retry, or new
+  USB identity, and all unused root-hub ports remained `not attached`. There is no software-visible
+  probe on which to run recover or flash. After confirming the cable is in the same board-side
+  J-Link/interface-MCU connector used on a working board and doing a full power cycle, replacement
+  is the justified next action if enumeration remains absent.
 
 ## 2026-07-30 Repository Hygiene And Code-Length Audit
 
