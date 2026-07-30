@@ -37,6 +37,11 @@ The tracked `.python-version` selects Python 3.12 and `uv.lock` pins both runtim
 dependencies. On CUDA-capable Linux hosts the locked PyTorch wheel includes its compatible
 CUDA runtime; all scripts retain a CPU path when `torch.cuda.is_available()` is false.
 
+For the pinned Zephyr 3.7/SDK 0.16.8/OpenOCD toolchain, run
+`scripts/setup_zephyr.sh`; it installs only the nRF52840 build modules under the user cache.
+Board discovery, build, verified flash, relay, topology and fault commands are documented in
+`firmware/nrf52840/README.md`.
+
 ## Dataset setup
 
 Raw datasets stay outside the repository. Preferred root:

@@ -1,0 +1,115 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+from autorole.graph.topology import named_topology
+from autorole.hardware.inventory import discover_boards
+from autorole.hardware.firmware_report import parse_stack_usage_line
+from autorole.hardware.relay import RelayPacket, encode_rx, parse_tx_line, route_table
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_stack_usage_parser_preserves_function_and_bytes():
+    row = parse_stack_usage_line("/tmp/main.cpp:186:13:void {anonymous}::inference_thread(void*)\t144\tstatic")
+    assert row is not None
+    assert row.function == "void {anonymous}::inference_thread(void*)"
+    assert row.bytes == 144
+    assert row.qualifier == "static"
+
+
+def test_inventory_uses_probe_serial_mapping_not_tty_order(tmp_path):
+    by_id = tmp_path / "by-id"
+    by_id.mkdir()
+    devices = tmp_path / "devices"
+    devices.mkdir()
+    for serial, tty in (("222", "ttyACM0"), ("111", "ttyACM8")):
+        target = devices / tty
+        target.touch()
+        (by_id / f"usb-SEGGER_J-Link_{serial}-if00").symlink_to(target)
+    manifest = tmp_path / "boards.yaml"
+    manifest.write_text(
+        "expected_count: 3\nnodes:\n"
+        "  - {node_id: 0, probe_serial: '111'}\n"
+        "  - {node_id: 1, probe_serial: '222'}\n"
+        "  - {node_id: 2, probe_serial: '333'}\n",
+        encoding="utf-8",
+    )
+
+    inventory = discover_boards(manifest, by_id, tmp_path / "missing-block-by-id")
+    assert [(board.node_id, board.probe_serial) for board in inventory.connected] == [
+        (0, "111"),
+        (1, "222"),
+    ]
+    assert inventory.missing_configured_serials == ("333",)
+    assert not inventory.complete
+
+
+def test_ar1_relay_protocol_and_routes():
+    packet = parse_tx_line("AR1 TX node=2 seq=17 payload=-4,0,127")
+    assert packet == RelayPacket(2, 17, (-4, 0, 127))
+    assert encode_rx(packet) == b"AR1 RX src=2 seq=17 payload=-4,0,127\n"
+    assert parse_tx_line("AR1 STEP node=2 seq=17") is None
+
+    ring = named_topology(5, "ring", max_neighbors=4)
+    routes = route_table(ring)
+    assert routes[0] == (1, 4)
+    assert routes[2] == (1, 3)
+
+
+def test_board_farm_five_topology_and_relay_dry_runs():
+    topology = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/hardware/board_farm.py"),
+            "topology",
+            "--topology",
+            "all",
+            "--nodes",
+            "5",
+            "--seed",
+            "23",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    rows = [json.loads(line) for line in topology.stdout.splitlines()]
+    assert {row["topology"] for row in rows} == {
+        "line",
+        "star",
+        "ring",
+        "mesh",
+        "random_connected",
+    }
+
+    relay = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/hardware/board_farm.py"),
+            "relay",
+            "--topology",
+            "random_connected",
+            "--nodes",
+            "5",
+            "--seed",
+            "23",
+            "--dry-run",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert json.loads(relay.stdout)["nodes"] == 5
+
+    help_result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/hardware/board_farm.py"), "smoke", "--help"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "delay-ms" in help_result.stdout

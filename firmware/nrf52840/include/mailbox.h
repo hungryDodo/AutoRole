@@ -17,3 +17,4 @@ struct Mailbox {
 void mailbox_init(Mailbox* box);
 void mailbox_tick(Mailbox* box, uint8_t ttl);
 void mailbox_update(Mailbox* box, uint16_t sender_id, uint16_t seq, const int8_t* payload);
+uint8_t mailbox_valid_count(const Mailbox* box);

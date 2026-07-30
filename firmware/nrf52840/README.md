@@ -27,8 +27,9 @@ build uses Zephyr threads and message queues to keep responsibilities separated:
 - `scheduler_thread`: publishes the current `RoleBehavior` so sampling and inference
   rates can follow the learned role.
 
-This is still a bring-up skeleton. Radio transport and the complete exported-weight int8
-forward pass are the next firmware milestones.
+The bring-up transport is the bounded `AR1` UART protocol. A host relay selects the graph and
+injects loss/delay/disconnect faults while every MCU runs the real int8 cell. Direct radio
+remains a replaceable later backend and does not block the hardware loop.
 
 ## Inference and quantization status
 
@@ -42,11 +43,11 @@ int8/Q7 kernels with explicit parity tests against Python. `src/int8_nn.cpp` now
 the exported local-cell structure: sensor encoder, message encoder, mean/max mailbox
 aggregation, state update, role head, message head, and task head.
 
-The current exporter performs symmetric per-tensor max-abs weight quantization and writes
-one scale per tensor. The calibration script records activation ranges and emits activation
-scales, but the firmware requantization is still a first Q7 approximation. Before hardware
-accuracy claims, add layer-by-layer Python/C++ fixed-point parity tests and use the emitted
-activation scales for calibrated requantization.
+The active `legacy_q7_v1` contract uses fixed Q0.7 weights, biases and activations, int32
+accumulation, half-away-from-zero right-shift rounding and int8 saturation. A Python integer
+reference and compiled production-C++ golden test cover hidden state, role latent/action,
+messages and task logits. Calibration scales are diagnostic-only until a future contract
+explicitly consumes them.
 
 nRF52840 does not support Linux-style dynamic library loading. To control peak RAM, prefer
 static Flash-resident weight blocks, role/task-selected heads, and layer-by-layer scratch
@@ -61,31 +62,12 @@ select among them at runtime instead of copying full models into RAM.
 
 ## Zephyr 3.7 LTS toolchain in the project container
 
-The firmware currently builds against upstream Zephyr 3.7 LTS and Zephyr SDK 0.16.8.
-These commands install the toolchain under the container user's home directory, without
-changing the repository tree:
+The firmware currently builds against upstream Zephyr v3.7.0 LTS and Zephyr SDK 0.16.8.
+The reproducible setup command installs the minimum Zephyr modules, ARM SDK and OpenOCD under
+the user cache without changing the repository tree:
 
 ```bash
-python -m pip install --user --upgrade west
-
-west init -m https://github.com/zephyrproject-rtos/zephyr --mr v3.7.0 ~/zephyrproject-3.7
-cd ~/zephyrproject-3.7
-west update
-west zephyr-export
-python -m pip install --user -r zephyr/scripts/requirements.txt
-
-cd ~
-SDK_VERSION=0.16.8
-SDK_ARCHIVE="zephyr-sdk-${SDK_VERSION}_linux-x86_64.tar.xz"
-SDK_URL="https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${SDK_VERSION}/${SDK_ARCHIVE}"
-SHA_URL="https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v${SDK_VERSION}/sha256.sum"
-wget -O "${SDK_ARCHIVE}" "${SDK_URL}"
-wget -O "sha256-zephyr-sdk-${SDK_VERSION}.sum" "${SHA_URL}"
-grep "${SDK_ARCHIVE}" "sha256-zephyr-sdk-${SDK_VERSION}.sum" | sha256sum -c -
-tar xf "${SDK_ARCHIVE}"
-cd "zephyr-sdk-${SDK_VERSION}"
-./setup.sh -c
-./setup.sh -h
+scripts/setup_zephyr.sh
 ```
 
 `./setup.sh -h` installs SDK host tools and needs the Linux `file` utility. The project
@@ -96,21 +78,38 @@ and have root inside the container, run:
 apt-get update && apt-get install -y file
 ```
 
-For a normal server-side build, export:
+The setup script prints the exact environment exports. With the default cache location they
+are:
 
 ```bash
-export ZEPHYR_BASE="$HOME/zephyrproject-3.7/zephyr"
-export ZEPHYR_SDK_INSTALL_DIR="$HOME/zephyr-sdk-0.16.8"
+export ZEPHYR_BASE="$HOME/.cache/autorole/zephyrproject-3.7/zephyr"
+export ZEPHYR_SDK_INSTALL_DIR="$HOME/.cache/autorole/zephyr-sdk-0.16.8"
 export ZEPHYR_TOOLCHAIN_VARIANT=zephyr
-export PATH="$HOME/.local/bin:$PATH"
+export AUTOROLE_OPENOCD_ROOT="$HOME/.cache/autorole/openocd/xpack-openocd-0.12.0-7"
+export PATH="$PWD/.venv/bin:$PATH"
 ```
 
 ## Build commands
 
+The board-farm build target is `nrf52840dk/nrf52840`.
+
 ```bash
-west -z "$ZEPHYR_BASE" build -b nrf52840dk/nrf52840 firmware/nrf52840
-west -z "$ZEPHYR_BASE" build -b nrf52840dk/nrf52840 firmware/nrf52840 -- -DAUTOROLE_NODE_ID=3 -DAUTOROLE_DEBUG_LEDS=0 -DAUTOROLE_TELEMETRY=0
-west flash
+uv run python scripts/hardware/board_farm.py discover
+uv run python scripts/hardware/board_farm.py build --telemetry 1 --base-period-ms 20
+uv run python scripts/hardware/board_farm.py flash --method openocd --docker-image nvidia/cuda:13.2.1-base-ubuntu24.04 --recover
 ```
 
-Board names may differ for your actual nRF52840 board. Update `BOARD` and overlay files accordingly.
+`--recover` mass-erases a protected target and is intended only for an authorized first
+deployment. Later flashes omit it. If the host user lacks `dialout` permission, run the relay
+inside the existing hardware container:
+
+```bash
+scripts/hardware/run_privileged.sh scripts/hardware/board_farm.py smoke \
+  --nodes 5 --duration 6 --fault-duration 6
+```
+
+The smoke command requires exactly the requested board count and validates line, star, ring,
+mesh, seeded random-connected, 100% loss, 100 ms delay, disconnect and recovery scenarios.
+Raw JSONL evidence is written under ignored `artifacts/hardware/`. The privileged wrapper grants
+the container host-device access; use it only on a trusted workstation. Board names may differ
+for non-DK hardware; update the board and overlay deliberately.

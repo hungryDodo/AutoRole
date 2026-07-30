@@ -1,6 +1,12 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 #include "autorole_config.h"
+#if AUTOROLE_USB_RELAY
+#include <zephyr/device.h>
+#include <zephyr/devicetree.h>
+#include <zephyr/drivers/uart.h>
+#include <string.h>
+#endif
 #include "debug.h"
 #include "int8_nn.h"
 #include "mailbox.h"
@@ -8,7 +14,7 @@
 
 namespace {
 
-constexpr int kBasePeriodMs = 250;
+constexpr int kBasePeriodMs = AUTOROLE_BASE_PERIOD_MS;
 constexpr int kSensorQueueDepth = 2;
 constexpr int kRadioQueueDepth = 2;
 constexpr int kThreadStackBytes = 1024;
@@ -21,6 +27,8 @@ struct SensorFrame {
 
 struct InferenceResult {
   uint16_t seq;
+  uint8_t neighbor_count;
+  uint32_t inference_cycles;
   Role role;
   int8_t role_latent[AUTOROLE_ROLE_COUNT];
   RoleLatentAction action;
@@ -45,6 +53,7 @@ static RuntimeSchedule schedule = {
 
 K_MUTEX_DEFINE(state_mutex);
 K_MUTEX_DEFINE(schedule_mutex);
+K_MUTEX_DEFINE(telemetry_mutex);
 K_MSGQ_DEFINE(sensor_queue, sizeof(SensorFrame), kSensorQueueDepth, 4);
 K_MSGQ_DEFINE(radio_queue, sizeof(InferenceResult), kRadioQueueDepth, 4);
 
@@ -57,6 +66,133 @@ static k_thread sensor_thread_data;
 static k_thread inference_thread_data;
 static k_thread radio_thread_data;
 static k_thread scheduler_thread_data;
+static k_tid_t main_thread_id;
+
+#if AUTOROLE_USB_RELAY
+static const device* relay_uart = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
+static char relay_rx_line[192];
+static size_t relay_rx_length;
+K_MSGQ_DEFINE(relay_rx_queue, sizeof(uint8_t), 128, 1);
+
+static void relay_uart_isr(const struct device* uart, void*) {
+  if (!uart_irq_update(uart)) return;
+  while (uart_irq_rx_ready(uart)) {
+    uint8_t bytes[16];
+    const int received = uart_fifo_read(uart, bytes, sizeof(bytes));
+    if (received <= 0) break;
+    for (int index = 0; index < received; ++index) {
+      (void)k_msgq_put(&relay_rx_queue, &bytes[index], K_NO_WAIT);
+    }
+  }
+}
+
+static bool init_relay_uart() {
+  if (!device_is_ready(relay_uart)) return false;
+  if (uart_irq_callback_user_data_set(relay_uart, relay_uart_isr, nullptr) != 0) return false;
+  uart_irq_rx_enable(relay_uart);
+  return true;
+}
+
+static bool parse_uint16(const char*& cursor, uint16_t& value) {
+  if (*cursor < '0' || *cursor > '9') return false;
+  uint32_t parsed = 0;
+  do {
+    parsed = parsed * 10U + static_cast<uint32_t>(*cursor - '0');
+    if (parsed > UINT16_MAX) return false;
+    ++cursor;
+  } while (*cursor >= '0' && *cursor <= '9');
+  value = static_cast<uint16_t>(parsed);
+  return true;
+}
+
+static bool parse_int8(const char*& cursor, int8_t& value) {
+  const bool negative = *cursor == '-';
+  if (negative) ++cursor;
+  if (*cursor < '0' || *cursor > '9') return false;
+  uint16_t parsed = 0;
+  do {
+    parsed = static_cast<uint16_t>(parsed * 10U + static_cast<uint16_t>(*cursor - '0'));
+    if (parsed > (negative ? 128U : 127U)) return false;
+    ++cursor;
+  } while (*cursor >= '0' && *cursor <= '9');
+  value = static_cast<int8_t>(negative ? -static_cast<int16_t>(parsed) : parsed);
+  return true;
+}
+
+static bool parse_relay_payload(const char* cursor, int8_t* payload) {
+  for (int index = 0; index < AUTOROLE_MESSAGE_DIM; ++index) {
+    if (!parse_int8(cursor, payload[index])) return false;
+    if (index + 1 < AUTOROLE_MESSAGE_DIM) {
+      if (*cursor != ',') return false;
+      ++cursor;
+    } else if (*cursor != '\0') {
+      return false;
+    }
+  }
+  return true;
+}
+
+static void handle_relay_line(char* line) {
+  constexpr char kPrefix[] = "AR1 RX src=";
+  constexpr char kSequence[] = " seq=";
+  constexpr char kPayload[] = " payload=";
+  if (strncmp(line, kPrefix, sizeof(kPrefix) - 1) != 0) return;
+  const char* cursor = line + sizeof(kPrefix) - 1;
+  uint16_t sender = 0;
+  uint16_t received_seq = 0;
+  if (!parse_uint16(cursor, sender)) return;
+  if (strncmp(cursor, kSequence, sizeof(kSequence) - 1) != 0) return;
+  cursor += sizeof(kSequence) - 1;
+  if (!parse_uint16(cursor, received_seq)) return;
+  if (strncmp(cursor, kPayload, sizeof(kPayload) - 1) != 0) return;
+  cursor += sizeof(kPayload) - 1;
+  int8_t payload[AUTOROLE_MESSAGE_DIM];
+  if (!parse_relay_payload(cursor, payload)) return;
+
+  k_mutex_lock(&state_mutex, K_FOREVER);
+  mailbox_update(&mailbox, sender, received_seq, payload);
+  const uint8_t neighbor_count = mailbox_valid_count(&mailbox);
+  k_mutex_unlock(&state_mutex);
+  k_mutex_lock(&telemetry_mutex, K_FOREVER);
+  printk("AR1 RX_OK node=%d src=%u seq=%u neighbors=%u\n",
+         AUTOROLE_NODE_ID, static_cast<unsigned int>(sender),
+         static_cast<unsigned int>(received_seq), static_cast<unsigned int>(neighbor_count));
+  k_mutex_unlock(&telemetry_mutex);
+}
+
+static void poll_relay_uart() {
+  uint8_t byte = 0;
+  while (k_msgq_get(&relay_rx_queue, &byte, K_NO_WAIT) == 0) {
+    if (byte == '\r') continue;
+    if (byte == '\n') {
+      relay_rx_line[relay_rx_length] = '\0';
+      handle_relay_line(relay_rx_line);
+      relay_rx_length = 0;
+      continue;
+    }
+    if (relay_rx_length + 1 < sizeof(relay_rx_line)) {
+      relay_rx_line[relay_rx_length++] = static_cast<char>(byte);
+    } else {
+      relay_rx_length = 0;
+    }
+  }
+}
+
+static void print_relay_tx(const InferenceResult& result) {
+  char line[192];
+  int offset = snprintk(line, sizeof(line), "AR1 TX node=%d seq=%u payload=",
+                        AUTOROLE_NODE_ID, result.seq);
+  for (int index = 0; index < AUTOROLE_MESSAGE_DIM && offset > 0 && offset < static_cast<int>(sizeof(line)); ++index) {
+    offset += snprintk(line + offset, sizeof(line) - static_cast<size_t>(offset),
+                       index == 0 ? "%d" : ",%d", result.outgoing[index]);
+  }
+  if (offset > 0 && offset < static_cast<int>(sizeof(line))) {
+    k_mutex_lock(&telemetry_mutex, K_FOREVER);
+    printk("%s\n", line);
+    k_mutex_unlock(&telemetry_mutex);
+  }
+}
+#endif
 
 static uint16_t nonzero_period(uint16_t period) {
   return period == 0 ? 1 : period;
@@ -115,7 +251,10 @@ static void inference_thread(void*, void*, void*) {
 
     k_mutex_lock(&state_mutex, K_FOREVER);
     mailbox_tick(&mailbox, 4);
+    const uint32_t start_cycles = k_cycle_get_32();
     autorole_step(&state, frame.sensor, frame.mask, &mailbox);
+    result.inference_cycles = k_cycle_get_32() - start_cycles;
+    result.neighbor_count = mailbox_valid_count(&mailbox);
     result.role = state.role;
     result.action = state.action;
     for (int d = 0; d < AUTOROLE_ROLE_COUNT; ++d) result.role_latent[d] = state.role_latent[d];
@@ -127,9 +266,12 @@ static void inference_thread(void*, void*, void*) {
     put_latest(&radio_queue, &result);
 
 #if AUTOROLE_TELEMETRY
-    printk("AR1 STEP node=%d seq=%u role_legacy=%s latent=%d,%d,%d,%d,%d action=%u,%u,%u,%u,%u task0=%d\n",
+    k_mutex_lock(&telemetry_mutex, K_FOREVER);
+    printk("AR1 STEP node=%d seq=%u neighbors=%u cycles=%u role_legacy=%s latent=%d,%d,%d,%d,%d action=%u,%u,%u,%u,%u task0=%d\n",
            AUTOROLE_NODE_ID,
            result.seq,
+           static_cast<unsigned int>(result.neighbor_count),
+           static_cast<unsigned int>(result.inference_cycles),
            role_name(result.role),
            result.role_latent[0], result.role_latent[1], result.role_latent[2],
            result.role_latent[3], result.role_latent[4],
@@ -139,6 +281,7 @@ static void inference_thread(void*, void*, void*) {
            static_cast<unsigned int>(result.action.message_q8),
            static_cast<unsigned int>(result.action.task_q8),
            result.task_logits[0]);
+    k_mutex_unlock(&telemetry_mutex);
 #endif
   }
 }
@@ -146,9 +289,16 @@ static void inference_thread(void*, void*, void*) {
 static void radio_thread(void*, void*, void*) {
   while (true) {
     InferenceResult result = {};
-    k_msgq_get(&radio_queue, &result, K_FOREVER);
+    const bool has_result = k_msgq_get(&radio_queue, &result, K_MSEC(5)) == 0;
+#if AUTOROLE_USB_RELAY
+    poll_relay_uart();
+#endif
+    if (!has_result) continue;
     RoleBehavior behavior = role_behavior(result.action);
     if (behavior.payload_bytes == 0) continue;
+#if AUTOROLE_USB_RELAY
+    print_relay_tx(result);
+#endif
     // Transport milestone: replace with BLE, ESB, or 802.15.4 TX/RX callbacks.
     // For now this thread owns the outgoing message cadence and radio window timing.
     k_sleep(K_MSEC(behavior.rx_window_ms));
@@ -168,14 +318,49 @@ static void scheduler_thread(void*, void*, void*) {
   }
 }
 
+#if AUTOROLE_TELEMETRY
+static void print_memory_telemetry() {
+  size_t sensor_free = 0;
+  size_t inference_free = 0;
+  size_t radio_free = 0;
+  size_t scheduler_free = 0;
+  size_t main_free = 0;
+  (void)k_thread_stack_space_get(&sensor_thread_data, &sensor_free);
+  (void)k_thread_stack_space_get(&inference_thread_data, &inference_free);
+  (void)k_thread_stack_space_get(&radio_thread_data, &radio_free);
+  (void)k_thread_stack_space_get(&scheduler_thread_data, &scheduler_free);
+  (void)k_thread_stack_space_get(main_thread_id, &main_free);
+  k_mutex_lock(&telemetry_mutex, K_FOREVER);
+  printk("AR1 MEM node=%d stack_free=%u,%u,%u,%u,%u stack_size=%d,%d,%d,%d,%d\n",
+         AUTOROLE_NODE_ID,
+         static_cast<unsigned int>(sensor_free),
+         static_cast<unsigned int>(inference_free),
+         static_cast<unsigned int>(radio_free),
+         static_cast<unsigned int>(scheduler_free),
+         static_cast<unsigned int>(main_free),
+         kThreadStackBytes, kThreadStackBytes, kThreadStackBytes, kThreadStackBytes,
+         CONFIG_MAIN_STACK_SIZE);
+  k_mutex_unlock(&telemetry_mutex);
+}
+#endif
+
 }  // namespace
 
 int main(void) {
+  main_thread_id = k_current_get();
   debug_init();
   mailbox_init(&mailbox);
   autorole_init(&state);
   publish_schedule(state.role, state.action);
-  printk("AR1 BOOT node=%d quant=legacy_q7_v1 role_mode=continuous_latent\n", AUTOROLE_NODE_ID);
+#if AUTOROLE_USB_RELAY
+  const bool relay_ready = init_relay_uart();
+#else
+  const bool relay_ready = false;
+#endif
+  printk("AR1 BOOT node=%d quant=legacy_q7_v1 role_mode=continuous_latent cycle_hz=%u base_ms=%d\n",
+         AUTOROLE_NODE_ID, static_cast<unsigned int>(CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC),
+         kBasePeriodMs);
+  printk("AR1 RELAY node=%d ready=%u\n", AUTOROLE_NODE_ID, relay_ready ? 1U : 0U);
 
   k_thread_create(&sensor_thread_data, sensor_stack, K_THREAD_STACK_SIZEOF(sensor_stack),
                   sensor_thread, nullptr, nullptr, nullptr, 5, 0, K_NO_WAIT);
@@ -193,5 +378,10 @@ int main(void) {
                   scheduler_thread, nullptr, nullptr, nullptr, 7, 0, K_NO_WAIT);
   k_thread_name_set(&scheduler_thread_data, "autorole_sched");
 
-  while (true) k_sleep(K_FOREVER);
+  while (true) {
+    k_sleep(K_SECONDS(5));
+#if AUTOROLE_TELEMETRY
+    print_memory_telemetry();
+#endif
+  }
 }

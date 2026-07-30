@@ -28,3 +28,11 @@ void mailbox_update(Mailbox* box, uint16_t sender_id, uint16_t seq, const int8_t
   box->slots[slot].valid = 1;
   memcpy(box->slots[slot].payload, payload, AUTOROLE_MESSAGE_DIM);
 }
+
+uint8_t mailbox_valid_count(const Mailbox* box) {
+  uint8_t count = 0;
+  for (int i = 0; i < AUTOROLE_MAX_NEIGHBORS; ++i) {
+    if (box->slots[i].valid) count++;
+  }
+  return count;
+}

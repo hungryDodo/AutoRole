@@ -74,8 +74,8 @@
 - The active firmware is a Zephyr RTOS application. The current runtime splits sensor
   replay/live sampling, inference, radio transport handoff, and role scheduling into
   separate Zephyr threads connected with message queues and mutex-protected state.
-- The threaded firmware skeleton is still transport-agnostic: BLE, ESB, or 802.15.4 must
-  be selected and wired into `radio_thread` before multi-node hardware experiments.
+- The transport seam remains backend-agnostic, but USB/UART `AR1` relay is now implemented
+  and validated for multi-node smoke. BLE, ESB, or 802.15.4 are direct-radio follow-ups.
 - nRF52840 should not be treated like a Linux target with runtime dynamic libraries. To
   control peak RAM, keep weights Flash-resident, execute layers with bounded scratch
   buffers, and select role/task heads or const weight blocks at runtime.
@@ -146,6 +146,32 @@
   reproducible for future rebuilds.
 - The current container user cannot run `sudo apt install` non-interactively because sudo
   requires a password.
+
+## 2026-07-30 Hardware Bring-Up Findings
+
+- Only three SEGGER serials physically enumerate. The configured expected count remains five;
+  do not fabricate IDs for missing devices or call the current result a five-board test.
+- J-Link MSD volumes being writable does not imply target programming support. These probes
+  return a concrete SWD drag-and-drop failure; OpenOCD/J-Link SWD with explicit verify is the
+  working path. First deployment required `nrf52_recover`, which mass-erases/unlocks the target.
+- Host membership in `dialout` is absent, but Docker membership provides a scoped workaround
+  for the current session. `run_privileged.sh` is intentionally explicit about its broad device
+  access and should be replaced by normal udev/group permissions on a maintained workstation.
+- Enabling `CONFIG_UART_INTERRUPT_DRIVEN` and handing bytes into a bounded Zephyr message queue
+  is reliable on the DK virtual COM port. `uart_poll_in` did not receive host relay traffic in
+  this configuration.
+- Per-function `.su` numbers are not a call-chain bound. Newlib `sscanf` made the radio stack
+  exceed 1 KiB even though the radio function's compiler frame was only 304 B; the overflow
+  corrupted the neighboring scheduler stack and surfaced as UsageFault with PC near zero.
+  Bounded hand parsing removed the hidden libc call chain, cut Flash from about 74.9 KiB to
+  31.1 KiB, reduced static RAM from 15.4 KiB to 13.2 KiB, and eliminated the fault.
+- Runtime stack high-water and GDB fault inspection are acceptance evidence; parameter count,
+  linker totals and `.su` output alone are insufficient. Current minimum free worker stack is
+  432 B in the radio thread during real multi-node traffic.
+- `CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC` is 32,768 for `k_cycle_get_32()` on this build, so raw
+  cycle counts must be converted with the boot-reported frequency instead of assuming 64 MHz.
+- The USB relay is now a validated transport backend, not direct-radio evidence. BLE,
+  802.15.4/Thread or ESB remain alternatives to test after the five-board closure is unblocked.
 - Paper work should focus on source/content generation locally. Final LaTeX compilation is
   handled in Overleaf, so local `pdflatex`/`bibtex` are not required for this repository
   validation pass.

@@ -8,9 +8,10 @@ the smallest repeatable one-board then five-board topology/fault smoke loop.
 
 ## Status
 
-In progress as of 2026-07-30. The first action is evidence collection: preserve the existing
-worktree, discover branches/toolchains/boards, and run deterministic baseline checks before
-changing implementation behavior.
+In progress as of 2026-07-30. Environment/RA/numeric-contract/continuous-role/CTDE work is
+integrated. The real board loop is working on all three probes that currently enumerate; the
+next active focus is compile-and-run capacity boundary search and final regression. A true
+five-board run remains pending because two expected boards are not visible to USB.
 
 ## Scope
 
@@ -23,8 +24,11 @@ changing implementation behavior.
 
 ## Result
 
-Pending. Existing preliminary official-pipeline results remain exploratory and are not paper
-eligible.
+Partial closure with hardware evidence: three nRF52840 targets build, recover, flash, verify,
+boot, execute the integer model and exchange messages through host-selected graphs. Line,
+star, ring, mesh, seeded random-connected, total loss, 100 ms delay, disconnect and recovery
+scenarios passed on those three boards. This is smoke evidence only; five-board, energy and
+research-quality performance claims remain pending.
 
 ## Guardrails
 

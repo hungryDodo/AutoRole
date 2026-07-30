@@ -1,5 +1,57 @@
 # Progress
 
+## 2026-07-30 Real nRF52840 Build, Flash, And Relay Closure
+
+- Locked the Zephyr build Python dependencies into `uv.lock`; `uv sync --frozen` now provides
+  west 1.5.0, CMake 4.4.0, Ninja 1.13.0, pyserial and Zephyr's base Python tools.
+- Installed upstream Zephyr v3.7.0, only `cmsis` and `hal_nordic`, Zephyr SDK 0.16.8 ARM/host
+  tools, and xPack OpenOCD 0.12.0-7 under `~/.cache/autorole`. Added
+  `scripts/setup_zephyr.sh` to reproduce that setup.
+- Added stable probe-serial inventory, J-Link MSD discovery, per-node builds, selective flash,
+  machine-readable ELF/stack reports, JSONL logs and programmable relay tools.
+- Real inventory result: 3/5 boards enumerate, with stable mappings:
+  - node 0: `001050215937`, `/dev/ttyACM0`
+  - node 1: `001050234240`, `/dev/ttyACM2`
+  - node 2: `001050247589`, `/dev/ttyACM4`
+  The current user lacks `dialout`, so the privileged hardware wrapper was used for serial;
+  two additional boards never enumerated and therefore could not be assigned IDs 3/4.
+- J-Link mass-storage programming was tested and rejected by the probe itself with
+  `FAIL.TXT: current SWD interface does not support MSD drag and drop`. OpenOCD over the same
+  J-Link probes recovered protected targets, programmed all three and reported `Verified OK`.
+- Replaced polled UART RX with a bounded interrupt-to-message-queue path. A real inbound frame
+  produced `AR1 RX_OK` and a subsequent inference observed `neighbors=1`.
+- GDB diagnosed a real UsageFault after RX: newlib `sscanf` in the 1 KiB radio thread overflowed
+  into the adjacent scheduler stack. Replacing `sscanf/strtol` with bounded decimal parsing and
+  moving memory telemetry to the 4 KiB main stack fixed the fault. A 15-second post-RX run then
+  showed repeated inference, mailbox TTL expiry and three memory reports.
+- Final telemetry build evidence for node 0:
+  - Flash: 31,096 B / 1 MiB (2.966%)
+  - static RAM: 13,200 B / 256 KiB (5.035%)
+  - exported int8 parameter/bias bytes: 3,831
+  - compiler frames: radio 304 B, `autorole_step` 272 B, inference 144 B
+  - runtime minimum free stacks observed: sensor 808 B, inference 528 B, radio 432 B,
+    scheduler 912 B, main 3,696 B
+  - inference: 17 cycles without neighbors and 20--24 cycles with one/two neighbors at
+    32,768 cycles/s (approximately 0.52 ms and 0.61--0.73 ms)
+- Ran the real three-board one-command smoke for five graph families plus faults. Final summary
+  was `passed: true` with every scenario seeing all three STEP/TX nodes:
+  - line: 14 deliveries / 14 RX acknowledgements
+  - star: 17 / 17
+  - ring: 22 / 22
+  - mesh: 26 / 26
+  - seeded random-connected: 26 / 26
+  - 100% loss: 26 deterministic drops, zero deliveries
+  - 100 ms delay + node 2 disconnect/recovery: one disconnect, one recovery, 16/16 deliveries
+    acknowledged
+  Raw evidence is `artifacts/hardware/20260730/smoke-3.jsonl` (ignored by git).
+- Verification commands included:
+  - real `west ... build -b nrf52840dk/nrf52840` for nodes 0--2
+  - `board_farm.py flash --method openocd` with per-probe verify
+  - `board_farm.py smoke --nodes 3 --duration 5 --fault-duration 5 --delay-ms 100`
+  - `uv run python scripts/hardware/report_firmware.py /tmp/autorole_board_farm/node_0`
+  - targeted tests: 11 passed
+  - full suite after this group: 42 passed, 4 skipped
+
 ## 2026-07-30 Architecture Registry And First Search
 
 - Added a configurable block registry for linear/MLP, Conv1D, depthwise Conv1D, recurrent

@@ -7,6 +7,8 @@ def test_firmware_cmake_exposes_node_id_and_release_flags():
     assert "set(AUTOROLE_NODE_ID" in text
     assert "set(AUTOROLE_DEBUG_LEDS" in text
     assert "set(AUTOROLE_TELEMETRY" in text
+    assert "set(AUTOROLE_USB_RELAY" in text
+    assert "set(AUTOROLE_BASE_PERIOD_MS" in text
     assert "target_compile_definitions(app PRIVATE" in text
     assert "AUTOROLE_NODE_ID=${AUTOROLE_NODE_ID}" in text
 
@@ -46,6 +48,18 @@ def test_firmware_main_uses_zephyr_threads_and_queues():
     assert "radio_thread" in text
     assert "scheduler_thread" in text
     assert "k_thread_create" in text
+    assert '"AR1 BOOT node=%d' in text
+    assert '"AR1 STEP node=%d' in text
+    assert '"AR1 MEM node=%d' in text
+    assert "k_thread_stack_space_get" in text
+    assert "k_cycle_get_32" in text
+    assert '"AR1 TX node=%d' in text
+    assert '"AR1 RX src="' in text
+    assert "sscanf" not in text
+    assert "strtol" not in text
+    assert "mailbox_update(&mailbox" in text
+    assert "uart_irq_rx_enable" in text
+    assert "relay_rx_queue" in text
 
 
 def test_firmware_int8_forward_uses_exported_weights():

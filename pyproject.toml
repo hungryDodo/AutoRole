@@ -22,7 +22,21 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+  "anytree>=2.8",
+  "canopen>=2.0",
+  "cmake>=3.20",
+  "intelhex>=2.3",
+  "ninja>=1.11",
+  "packaging>=23.0",
+  "progress>=1.6",
+  "psutil>=5.9",
+  "pyelftools>=0.29",
+  "pykwalify>=1.8",
+  "pylink-square>=1.2",
+  "pyserial>=3.5",
   "pytest>=7.0",
+  "requests>=2.28",
+  "west>=1.3",
 ]
 
 [tool.setuptools.packages.find]
