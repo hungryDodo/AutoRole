@@ -100,7 +100,10 @@
 - Added deterministic line, star, ring, mesh and seeded random-connected topology builders.
 - Added in-memory message delay/loss/disconnect/recovery and trace behavior plus a runnable
   `scripts/run_parallel_env.py` smoke CLI.
-- Targeted topology/network/environment/CTDE tests passed: 6 tests.
+- Targeted topology/network/environment/CTDE tests passed: 6 tests. Final CLI verification
+  `uv run python scripts/run_parallel_env.py --topology all --nodes 5 --steps 4 --seed 23`
+  reported every line/star/ring/mesh/random-connected graph connected and emitted deterministic
+  enqueue/deliver/random-loss/disconnect/recovery trace counts.
 
 ## 2026-07-30 Continuous Role Interface
 
