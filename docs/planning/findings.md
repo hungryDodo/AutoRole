@@ -29,9 +29,12 @@
   the audit, not deliverables. They were deleted after integration verification at the user's
   request. Local branch state is now only `main`; ordinary commit ancestry preserves the history.
 - The repository-local identity `AutoRole Codex <autorole-codex@local>` incorrectly attributed 19
-  active nRF52840 commits. Those commits now use the verified `hungryDodo <gr_yao@126.com>`
-  identity; Yuanhao-authored commits retain `Yuanhao Bai <408532538@qq.com>` as author. Older
-  archived history contains service identities without enough provenance for safe reassignment.
+  recent nRF52840 commits; 14 foundational nRF52840 commits also used the non-human
+  `AutoRole Handoff` identity. The active mainline now uses the verified
+  `hungryDodo <gr_yao@126.com>` identity, while Yuanhao-authored commits retain
+  `Yuanhao Bai <408532538@qq.com>` as author. A full current-tree blame contains only hungryDodo
+  and Yuanhao. Older pre-nRF52840 ancestry still contains service identities without enough Git
+  provenance for safe reassignment, but none owns a current tracked line.
 
 ## 2026-07-30 Physical Board Identity
 

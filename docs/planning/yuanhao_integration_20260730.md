@@ -60,14 +60,15 @@ the remote branches were deleted. GitHub therefore converges to a single active 
 ## Attribution Repair
 
 The repository-local Git identity had incorrectly been set to
-`AutoRole Codex <autorole-codex@local>`. Main history after `e30adac` was rewritten using verified
-human identities:
+`AutoRole Codex <autorole-codex@local>`. The active nRF52840 mainline, including 14 earlier
+`AutoRole Handoff` commits exposed by the final blame audit, was rewritten using verified human
+identities:
 
 - AutoRole iteration commits: `hungryDodo <gr_yao@126.com>` as author and committer.
 - Yuanhao commits: `Yuanhao Bai <408532538@qq.com>` remains author; hungryDodo is committer for
   the integration copies.
 
-No source-tree change resulted from the attribution rewrite. A verified recovery bundle was
-created outside the repository at `/tmp/AutoRole-before-author-rewrite-20260730.bundle` before
-the rewrite. Older archived history contains other service identities whose human provenance is
-not known; those were not reassigned speculatively.
+No source-tree change resulted from the attribution rewrite. Verified recovery bundles were
+created outside the repository before each operation. Older pre-nRF52840 ancestry contains other
+service identities whose human provenance is not known; those were not reassigned speculatively,
+and the full current-tree blame confirms that none owns an active line.

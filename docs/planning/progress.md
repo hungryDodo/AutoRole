@@ -7,20 +7,25 @@
   that identity. The repository now uses the previously verified human identity
   `hungryDodo <gr_yao@126.com>` and rejects implicit fallback identities with
   `user.useConfigOnly=true`.
-- Created and verified the external recovery bundle
-  `/tmp/AutoRole-before-author-rewrite-20260730.bundle`, then rewrote the 19 active nRF52840
-  commits after `e30adac`. AutoRole iteration commits now have hungryDodo as author and
-  committer. Yuanhao's integrated changes retain `Yuanhao Bai <408532538@qq.com>` as author and
-  record hungryDodo as integrator/committer. `git diff bf3c2c0 HEAD` confirmed that attribution
-  rewriting did not change the validated source tree.
+- Created and verified external recovery bundles before every history operation. The audit found
+  19 recent nRF52840 commits misattributed to `AutoRole Codex` and 14 foundational commits
+  attributed to the non-human `AutoRole Handoff`. All 33 active mainline commits were rewritten
+  to verified humans: AutoRole iteration commits now use hungryDodo as author and committer;
+  Yuanhao's integrated changes retain `Yuanhao Bai <408532538@qq.com>` as author and record
+  hungryDodo as integrator/committer. Tree-object equality checks confirmed that metadata rewrites
+  did not change the validated files.
 - Merged the complete `origin/yuanhao/large-model-power-profile` ancestry into `main` after the
   functional audit. This includes its `yuanhao-telemetry-test` ancestor and all five original
   Yuanhao commits. The merge keeps the current validated runtime tree: structured AR1 telemetry
   supersedes the two prototypes, the independent profiler/fixed-role support remains active,
   and the blocking `main.cpp` experiment is retained only as historical ancestry.
-- Verified both source branch tips are ancestors of `main`. After regression and remote lease
-  checks, the rewritten main will replace the incorrectly attributed remote history and the two
-  redundant Yuanhao source refs will be deleted, leaving one active GitHub branch.
+- Verified both source branch tips are ancestors of `main`, replaced the incorrectly attributed
+  remote history using an exact-SHA `--force-with-lease`, and deleted both redundant Yuanhao source
+  refs. `git ls-remote --heads origin` now reports only `main`; the pre-existing
+  `esp32-archive-20260707` archive is a tag, not a branch.
+- The pre-repair full tracked-text blame contained 7,024 `AutoRole Handoff` lines in addition to
+  hungryDodo and Yuanhao. The final audit contains only hungryDodo and Yuanhao. No current tracked
+  line, active first-parent nRF52840 commit, or reachable commit identity uses `Codex`.
 - Regression before publishing the rewritten history: `make smoke` passed with 58 tests, 4
   expected fixture/platform skips, Python compileall, the 8-step simulator and the 8-candidate
   architecture smoke; `git diff --check` also passed.
