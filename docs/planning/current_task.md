@@ -13,6 +13,9 @@ compute/scratch/Flash trade-offs with real-board evidence.
 ## Status
 
 Three visible probes are mapped to physical USB ports and run slow, serial-verifiable identity pulses.
+After swapping only the boards, the same three probe serials followed the known-good boards onto
+new ports; no fourth or fifth serial appeared. The two missing boards therefore fail on previously
+validated data paths, isolating the fault to their board-side J-Link/interface USB path.
 QAT Q7, optional CUDA AMP, CMSIS-NN accumulation, bounded output tiling, and resource-aware
 architecture filters are implemented and tested. A true five-board run remains pending because
 two powered boards do not enumerate a J-Link USB device even after one was moved away from the
@@ -30,9 +33,10 @@ hub; energy, real-dataset quality, and direct-radio results remain explicitly un
 ## Result
 
 Runnable closure with scoped hardware evidence: three nRF52840 targets build, recover, flash, verify,
-boot, execute the integer model and exchange messages through host-selected graphs. Direct-port
-node 0 uses slow code `12`; hub-port-1 node 1 uses `13`; hub-port-3 node 2 uses `14`. Each is
-cross-checked against a targeted probe serial and `AR1 BOOT`. Line,
+boot, execute the integer model and exchange messages through host-selected graphs. In the current
+post-swap layout, direct path `1-1` node 0 uses slow code `12`; direct path `1-3` node 1 uses `13`;
+hub path `1-6.2` node 2 uses `14`. Each is cross-checked against a targeted probe serial and AR1
+telemetry. Line,
 star, ring, mesh, seeded random-connected, total loss, 100 ms delay, disconnect and recovery
 scenarios passed on those three boards. Multi-axis storage search improved the observed maximum
 to `h384,se256,me96,m9`: 1,021,021 parameter/bias bytes, 99.992% Flash, and verified repeated

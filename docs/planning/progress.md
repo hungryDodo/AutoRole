@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-07-30 Post-Swap Board Fault Isolation
+
+- After the user exchanged only the two non-enumerating boards with two known-good boards, five
+  polls still found exactly the original J-Link serials, with no unconfigured probe:
+  - node 0 / `001050215937`: direct USB path `1-1` (unchanged)
+  - node 1 / `001050234240`: direct USB path `1-3` (previously hub path `1-6.1`)
+  - node 2 / `001050247589`: hub USB path `1-6.2` (previously hub path `1-6.3`)
+- The hub reports only downstream port 2 as configured. Ports 1 and 3 are `not attached`, both with
+  zero over-current events; recent kernel logs show no descriptor failure or enumeration loop.
+  Because known-good boards enumerate on the exchanged paths while the two missing boards remain
+  absent on previously validated paths, the fault follows those boards' J-Link/interface USB path,
+  not the exchanged cables or hub ports. This does not yet prove that either target nRF52840 is bad.
+- The first identification build attempt failed before touching hardware because `ZEPHYR_BASE` was
+  not exported in the new shell. With the pinned Zephyr 3.7 / SDK 0.16.8 environment restored,
+  node 0/1/2 built at 31,576/31,592/31,592 B Flash and 13,200 B static SRAM.
+- Programmed a 200 ms-on / 1,000 ms-period identity image: node 0=`12`, node 1=`13`, node 2=`14`.
+  Node 0 programmed directly; nodes 1/2 had APPROTECT engaged and passed `nrf52_recover`, program,
+  verify and reset. All three OpenOCD runs ended in `Verified OK`.
+- A five-second post-flash line relay observed STEP/TX from nodes 0, 1 and 2, with 14/14 scheduled
+  deliveries acknowledged and live stack telemetry. The two absent probes cannot be targeted or
+  assigned identity images until their board-side USB interface enumerates.
+
 ## 2026-07-30 Repository Hygiene And Code-Length Audit
 
 - Audited every tracked hand-written Python, C/C++, shell, PowerShell, CMake, Make and Docker file.

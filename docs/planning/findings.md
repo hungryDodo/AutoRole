@@ -65,19 +65,23 @@
 
 ## 2026-07-30 Physical Board Identity
 
-- Stable probe serials map to physical USB paths: direct port `1-1` is node 0; hub `1-6` ports 1
-  and 3 are nodes 1 and 2. Hub ports 2 and 4 report `not attached` with no over-current count.
+- Probe serials are the stable identity; USB paths change when boards move. Before the board-only
+  swap, direct path `1-1` was node 0 and hub paths `1-6.1`/`1-6.3` were nodes 1/2. After the swap,
+  the same serials appeared at `1-1`, direct `1-3`, and hub `1-6.2` respectively. No new serial
+  appeared in five polls.
 - A board that never enumerates has no readable probe serial and cannot be selected by software.
   A steady LED alone is not identity evidence. The verified marker is a slow 200/1,000 ms pulse
   whose two-LED code is also reported in `AR1 BOOT`: node 0=`12`, node 1=`13`, node 2=`14`, node
   3=`23`, node 4=`24`. Probe-targeted reset plus matching serial node/code closes the chain.
-- Moving a lit board from the hub to a claimed second direct connection did not create a USB
-  device. Five polls still showed three SEGGER probes, and sysfs showed only `1-1` direct plus
-  `1-6.1`/`1-6.3` hub. Power without J-Link enumeration points first to the board's debug USB
-  connector, a charge-only/bad cable, board power/J-Link state, or the host port.
-- Practical recovery order for each missing hub position is power/USB cable reseat, known-good hub
-  cable/port swap, then direct-computer connection. Re-run `board_farm.py discover` after each move;
-  do not assign nodes 3/4 until new probe serials appear.
+- The board-only exchange is the stronger isolation test: known-good boards enumerate on the paths
+  previously occupied by missing boards, while the missing boards remain absent on paths that had
+  enumerated known-good boards. Hub ports 1/3 now report `not attached`, not descriptor errors, and
+  have zero over-current events. The remaining fault boundary is the two boards' debug connector,
+  interface-MCU power/state/firmware, or board-level damage—not the exchanged data paths. It does
+  not by itself establish that the target nRF52840 is damaged.
+- Keep node IDs 3/4 unassigned until a new J-Link serial enumerates. Re-check that each missing board
+  uses its interface/debug USB connector, fully power-cycle it, and compare its interface controls
+  with a working board before attempting board-level repair.
 
 ## 2026-07-30 QAT And Precision Boundary
 
