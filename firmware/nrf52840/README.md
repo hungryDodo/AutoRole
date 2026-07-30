@@ -53,7 +53,10 @@ explicitly consumes them.
 QAT export automatically checks three recurrent steps against the integer reference and fails
 closed on any mismatch. Host execution precision is independent: `training.precision: amp_fp16`
 uses CUDA AMP when available and records an FP32 fallback otherwise. Numeric plumbing is now
-closed, but float-versus-QAT task accuracy still requires a controlled dataset experiment.
+closed. `scripts/compare_quantization.py` runs a matched float → PTQ-Q7 → QAT-Q7 →
+exported-integer experiment. The first deterministic synthetic run recovered the float model's
+validation accuracy while recovering only part of the loss gap; this is a smoke result, not a
+real-dataset or paper-quality claim.
 
 nRF52840 does not support Linux-style dynamic library loading. To control peak RAM, prefer
 static Flash-resident weight blocks, role/task-selected heads, and layer-by-layer scratch
@@ -105,8 +108,10 @@ uv run python scripts/hardware/board_farm.py build --telemetry 1 --base-period-m
 uv run python scripts/hardware/board_farm.py flash --method openocd --docker-image nvidia/cuda:13.2.1-base-ubuntu24.04 --recover
 ```
 
-The identification build holds LED4 as a common “recognized by AutoRole” marker. Node 0 adds
-LED1, node 1 adds LED2, node 2 adds LED3, node 3 uses LED4 alone, and node 4 lights all four.
+The identification build emits a deliberately slow pulse: the node's two-LED code is on for
+200 ms once per 1,000 ms. Codes are node 0=`12`, node 1=`13`, node 2=`14`, node 3=`23`, and
+node 4=`24`. The same code, period, node ID, kernel, and scratch size are printed in `AR1 BOOT`,
+so a pre-existing steady or high-frequency light cannot be mistaken for an identified board.
 Build without `--identify-leds` for role LEDs or release/power measurements.
 
 `--recover` mass-erases a protected target and is intended only for an authorized first
@@ -131,7 +136,9 @@ The first real capacity tool scales the current cell without editing tracked gen
 ```bash
 uv run python scripts/hardware/search_capacity.py --dry-run
 uv run python scripts/hardware/search_capacity.py
-uv run python scripts/hardware/search_capacity.py --widths 128 --cmsis-nn --cmsis-output-tile 16
+uv run python scripts/hardware/search_capacity.py --widths 128 --cmsis-nn --cmsis-output-tile 64
+uv run python scripts/hardware/search_capacity.py --multiaxis-trials 8 \
+  --target-params 1019000 --direct-dsp --seed 31
 ```
 
 It exports each deterministic probe into `/tmp`, performs actual Zephyr builds, reports Flash,
@@ -140,6 +147,7 @@ link is only a candidate: flash it, require BOOT/STEP/MEM telemetry and inspect 
 high-water before calling it stable. The measured 2026-07-30 boundary and its latency caveat
 are recorded in `docs/planning/capacity_20260730.md`.
 The optional CMSIS path uses an output-row tile to bound visible int32 scratch while preserving
-the exact Q7 bias/requantization contract. Full resource detail remains available through
+the exact Q7 bias/requantization contract. The measured default is 64 rows; `--direct-dsp`
+selects a zero-scratch hand-written Cortex-M4 SMLAD baseline. Full resource detail remains available through
 `scripts/hardware/report_firmware.py`; board-farm build output intentionally prints a compact
 summary.

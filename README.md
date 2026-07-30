@@ -30,6 +30,8 @@ uv run python scripts/train_stage1_teacher.py --config configs/default.yaml --ep
 uv run python scripts/train_stage2_student.py --config configs/default.yaml --epochs 1
 uv run python scripts/train_stage3_roles.py --config configs/default.yaml --epochs 1
 uv run python scripts/train_stage3_roles.py --config configs/qat_q7_smoke.yaml --epochs 1
+uv run python scripts/compare_quantization.py --float-epochs 70 --qat-epochs 100 \
+  --qat-learning-rate 3e-4
 uv run python scripts/export_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/weights_autorole.h
 uv run python scripts/calibrate_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/activation_scales_autorole.h
 ```

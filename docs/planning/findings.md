@@ -35,8 +35,13 @@
 - Stable probe serials map to physical USB paths: direct port `1-1` is node 0; hub `1-6` ports 1
   and 3 are nodes 1 and 2. Hub ports 2 and 4 report `not attached` with no over-current count.
 - A board that never enumerates has no readable probe serial and cannot be selected by software.
-  Persistent LED identity on the three visible boards is the unambiguous inverse marker: the two
-  physical boards without the AutoRole pattern are the missing ones.
+  A steady LED alone is not identity evidence. The verified marker is a slow 200/1,000 ms pulse
+  whose two-LED code is also reported in `AR1 BOOT`: node 0=`12`, node 1=`13`, node 2=`14`, node
+  3=`23`, node 4=`24`. Probe-targeted reset plus matching serial node/code closes the chain.
+- Moving a lit board from the hub to a claimed second direct connection did not create a USB
+  device. Five polls still showed three SEGGER probes, and sysfs showed only `1-1` direct plus
+  `1-6.1`/`1-6.3` hub. Power without J-Link enumeration points first to the board's debug USB
+  connector, a charge-only/bad cable, board power/J-Link state, or the host port.
 - Practical recovery order for each missing hub position is power/USB cable reseat, known-good hub
   cable/port swap, then direct-computer connection. Re-run `board_farm.py discover` after each move;
   do not assign nodes 3/4 until new probe serials appear.
@@ -46,8 +51,10 @@
 - The pre-existing training configuration used FP32, not FP16. CUDA AMP FP16 is a host throughput
   policy and is independent of firmware INT8 representation.
 - QAT is the conversion bridge. The new `qat_q7` path mirrors the active fixed Q0.7 kernel and
-  makes integer export parity a hard gate. It closes numeric consistency but does not establish
-  float-to-int8 task-accuracy retention; matched-seed dataset evaluation remains required.
+  makes integer export parity a hard gate. A seeded synthetic comparison recovered accuracy from
+  PTQ 0.935345 to QAT 0.969828, equal to float 0.969828, and matched exported integer evaluation
+  at 0 LSB. Only 33.4% of the cross-entropy loss gap was recovered, so this does not justify a
+  blanket “no int8 loss” claim; matched real-dataset seeds and board parity remain required.
 - Generic per-tensor affine QAT must not be presented as firmware-aligned unless the C++ kernel
   consumes the same scale/zero-point/requantization metadata. The current custom Q7 path is small,
   reversible, and exact; a calibrated affine v2 remains an alternative if accuracy demands it.
@@ -57,12 +64,14 @@
 - CMSIS-NN's whole fully-connected output contract was not substituted blindly because it can
   change requantization semantics. Its s8-to-s32 primitive accelerates dot products while the
   project retains Q7 bias/requant/activation code; real reset traces are bit-exact.
-- Width-128 full-scratch CMSIS is 2.39× faster than scalar but a 2 KiB inference stack left only
-  168 B free. The capacity tool now reserves `ceil(20*width/512)*512`, at least 1,536 B; width 128
-  receives 2,560 B and retains 664 B in the tiled real-board test.
-- Sixteen-row output tiling reduces visible int32 scratch from 1,024 B to 64 B. It costs roughly
-  0.94 ms versus the full-output kernel but remains 2.20× faster than scalar. Tiling improves
-  peak scratch, not total Flash: dense weights are already const/Flash resident.
+- Width-128 CMSIS tiles 4/16/64/256 measured 17.78/13.47/12.41/12.17 ms and used
+  16/64/256/1,024 B visible accumulator scratch. The 64-row default is 1.9% slower than full
+  output while saving 75% of scratch. Tiny tiles repeat call/input-packing overhead.
+- The zero-scratch direct `SMLAD` kernel measured 22.46 ms versus scalar 26.64 ms. It is useful as
+  an auditable hand-kernel baseline but misses 20 ms and is slower than CMSIS-NN.
+- Tiling improves peak scratch and, for future Conv windows, live activations. It does not reduce
+  total Flash: current dense weights are already const/Flash resident. A one-megabyte int8 weight
+  set still needs about one megabyte of Flash even if every matmul is tiled.
 - “Meets 20 ms” currently means raw no-neighbor inference is under the 20 ms base period. It is
   only a candidate screen until end-to-end scheduling, radio, faults, energy, and task quality are
   included with margin.
@@ -178,9 +187,13 @@
 - The first seeded random sample (seed 31) exercised linear, MLP, Conv1D, depthwise Conv1D and
   recurrent candidates with estimated sizes 744–14,848 parameters. It validates the search
   plumbing only.
-- The first real Zephyr width boundary is 289/290 for the current Q7 cell: width 289 consumes
-  99.403% Flash and runs on board, while width 290 overflows Flash by 720 B. This is a
-  build/runtime boundary along one axis, not evidence that width 289 is useful or Pareto-optimal.
+- The first real Zephyr width boundary is 289/290 for the coupled-width axis: width 289 consumes
+  99.403% Flash and runs on board, while width 290 overflows Flash by 720 B. It was not a global
+  storage maximum.
+- A four-dimension search plus minimal-scalar edge test found `h384,se256,me96,m9` at 1,021,021
+  parameter/bias bytes and 1,048,480 B Flash (99.991%, 96 B free). Adjacent `m=10` overflows by
+  388 B. The passing image ran on node 0 mostly at 144.9–146.4 ms. This is the largest observed same-topology storage point, not a
+  release layout or task optimum; radio/MCUboot/settings need reserved Flash.
 - Width 289 uses only 6.696% static SRAM but needs 158.13 ms mean inference time and a 5,120 B
   inference stack. Flash, not SRAM, is the first linker limit; latency is the practical limit
   well before Flash exhaustion for a 20 ms schedule.

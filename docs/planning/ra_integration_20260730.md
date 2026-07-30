@@ -9,8 +9,9 @@ branches ahead of `origin/main` were:
 - `origin/yuanhao/large-model-power-profile`: the same four commits plus one.
 
 Both start at `e30adac`, so the latter is the complete candidate chain. Original `main` is
-preserved at `backup/pre-ra-integration-20260730`; integration work occurs on
-`integration/ra-20260730`.
+recoverable from ordinary commit history. A temporary backup and integration branch were used
+while classifying the work and then removed after verification; the only local branch is now
+`main`. The only retained archive marker is the pre-existing `esp32-archive-20260707` tag.
 
 ## Functional Classification
 
@@ -27,3 +28,32 @@ preserved at `backup/pre-ra-integration-20260730`; integration work occurs on
 The two retained commits have Python/static C++ evidence. A real Zephyr build and hardware
 power measurement remain separate acceptance gates; no energy claim is made from source
 inspection. The normal firmware entry point remains the four-thread Zephyr runtime.
+
+## Fresh Patch-Equivalence Audit
+
+After `git fetch --all --prune` on 2026-07-30, GitHub still exposes exactly `main`,
+`yuanhao-telemetry-test`, and `yuanhao/large-model-power-profile`. `main` and `origin/main` both
+pointed to `b292a5e` before the present iteration.
+
+`git cherry main <branch>` reports Yuanhao's two power-profile commits with `-`, meaning their
+patches are already represented on `main` as `fdb3111` and `f30d619`. The three earlier commits
+show `+` because they were not cherry-picked byte-for-byte:
+
+- `6cfe92e` and `363f0ff` were superseded by the versioned `AR1 BOOT/STEP/TX/RX/MEM` telemetry.
+- `58b0767` remains intentionally excluded because its blocking loop deletes the normal
+  sensor/inference/radio/scheduler runtime.
+
+This is visible locally without merging anything:
+
+```bash
+git fetch --all --prune
+git log --oneline --graph --decorate --all
+git cherry main origin/yuanhao-telemetry-test
+git cherry main origin/yuanhao/large-model-power-profile
+git show --stat fdb3111
+git show --stat f30d619
+```
+
+The two remote Yuanhao branches are left untouched as reviewable source history. Deleting remote
+branches changes shared GitHub state and is unnecessary for keeping the local working branch
+clean.

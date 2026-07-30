@@ -8,11 +8,11 @@ compute/scratch/Flash trade-offs with real-board evidence.
 
 ## Status
 
-Three visible probes are mapped to physical USB ports and run persistent identity LED patterns.
+Three visible probes are mapped to physical USB ports and run slow, serial-verifiable identity pulses.
 QAT Q7, optional CUDA AMP, CMSIS-NN accumulation, bounded output tiling, and resource-aware
 architecture filters are implemented and tested. A true five-board run remains pending because
-hub ports 2 and 4 do not enumerate any USB device; energy, task-quality recovery, and direct-radio
-results remain explicitly unclaimed.
+two powered boards do not enumerate a J-Link USB device even after one was moved away from the
+hub; energy, real-dataset quality, and direct-radio results remain explicitly unclaimed.
 
 ## Scope
 
@@ -27,15 +27,16 @@ results remain explicitly unclaimed.
 
 Runnable closure with scoped hardware evidence: three nRF52840 targets build, recover, flash, verify,
 boot, execute the integer model and exchange messages through host-selected graphs. Direct-port
-node 0 is LED4+LED1; hub-port-1 node 1 is LED4+LED2; hub-port-3 node 2 is LED4+LED3. Line,
+node 0 uses slow code `12`; hub-port-1 node 1 uses `13`; hub-port-3 node 2 uses `14`. Each is
+cross-checked against a targeted probe serial and `AR1 BOOT`. Line,
 star, ring, mesh, seeded random-connected, total loss, 100 ms delay, disconnect and recovery
-scenarios passed on those three boards. The first cell-width search found width 289 as the
-maximum linked and board-stable point (1,015,023 parameter bytes, 99.403% Flash), immediately
-followed by a width-290 Flash overflow; its 158.13 ms mean latency makes it a capacity bound,
-not a selected design. This is smoke evidence only; five-board, energy and research-quality
-performance claims remain pending. Width-128 tiled CMSIS inference is bit-exact with the scalar
-kernel and reduces measured no-neighbor latency from 26.64 ms to 12.09 ms while bounding int32
-scratch to 64 B.
+scenarios passed on those three boards. Multi-axis storage search improved the observed maximum
+to `h384,se256,me96,m9`: 1,021,021 parameter/bias bytes, 99.991% Flash, and verified repeated
+inference mostly at 144.9–146.4 ms; adjacent `m=10` overflows by 388 B. It is a storage boundary, not a
+selected design. Width-128 CMSIS tile 64 is bit-exact, measures 12.41 ms, and bounds accumulator
+scratch to 256 B; full-output is 12.17 ms with 1,024 B scratch. Seeded synthetic QAT recovered the
+observed float accuracy but only 33.4% of the loss gap. Five-board, energy and research-quality
+performance claims remain pending.
 
 ## Guardrails
 

@@ -6,13 +6,18 @@
   - node 0 / `001050215937` / `/dev/ttyACM0`: direct computer port `1-1`
   - node 1 / `001050234240` / `/dev/ttyACM2`: hub `1-6`, downstream port 1
   - node 2 / `001050247589` / `/dev/ttyACM4`: hub `1-6`, downstream port 3
-- Hub downstream ports 2 and 4 remain `state=not attached`; kernel history contains no failed
-  enumeration and hub `over_current_count=0`. The two missing boards fail before Linux can assign
-  a USB identity, so firmware, udev rules, node-ID mapping, and flashing tools cannot repair them.
-- Added `--identify-leds` to the board-farm build. Flashed and OpenOCD-verified all visible boards:
-  node 0 holds LED4+LED1, node 1 LED4+LED2, and node 2 LED4+LED3. The two unmarked physical boards
-  are the missing targets. A final three-board line relay saw STEP/TX on all nodes and 16/16
-  scheduled deliveries acknowledged.
+- After moving one lit board to the computer, five repeated USB polls still exposed only three
+  SEGGER J-Link devices. Sysfs remained node 0 at direct path `1-1`, and nodes 1/2 at hub paths
+  `1-6.1`/`1-6.3`; there was no second direct USB device. The moved board is therefore powered
+  but not USB-data-enumerated, which narrows recovery to its debug USB connector, cable, board
+  power/J-Link state or host port—not board-farm naming.
+- Replaced ambiguous steady identity LEDs with a 200 ms pulse once per 1,000 ms. Unique codes are
+  node 0=`12`, node 1=`13`, node 2=`14`, node 3=`23`, node 4=`24`. Rebuilt all three visible
+  images at 31,576–31,592 B Flash / 13,200 B static SRAM and OpenOCD reported `Verified OK` for each.
+- A synchronized J-Link reset plus serial relay captured matching `AR1 BOOT` identity tuples for
+  node 0/1/2 and then successful line traffic from all three nodes. This serial/probe/LED chain,
+  rather than the mere presence of a light, is the identity proof. Nodes 3/4 cannot be flashed
+  until a fourth/fifth probe serial enumerates.
 - Removed completed local backup/integration branches at the user's request. Only local `main`
   remains; no tag was created. The older `esp32-archive-20260707` tag was pre-existing and remains
   the deliberate obsolete-platform archive.
@@ -46,6 +51,43 @@
 - Rebuilt the final identity firmware for nodes 0--2 from the current tree (31,348--31,364 B
   Flash, 13,200 B static SRAM), flashed all three with `Verified OK`, and ran a final five-second
   line relay with all STEP/TX nodes and 14/14 scheduled deliveries acknowledged.
+
+## 2026-07-30 Multi-Axis, Kernel, And Accuracy-Recovery Follow-Up
+
+- Added repeatable explicit shapes and deterministic multi-axis generation to
+  `search_capacity.py`; hidden, sensor-embed, message-embed and message dimensions no longer have
+  to grow together. Exact analytical parameter counts are checked against the PyTorch model.
+- Linked eight direct-DSP Zephyr shapes near 1.019 M parameters, then isolated the strict
+  weight-storage edge with the smaller scalar kernel. `h384,se256,me96,m9` contains 1,021,021
+  parameter/bias bytes and consumes 1,048,480 B Flash (99.991%, 96 B free) plus 17,168 B static
+  SRAM. Adjacent `m=10` fails by 388 B and `m=11` by 892 B. The passing image was verified on
+  node 0 and ran mostly at 144.9–146.4 ms with 1,472 / 4,608 B inference stack free. One boot was
+  observed near debugger reset; the following roughly 92 seconds ran without another reset.
+- Added an optional zero-scratch direct Cortex-M4 `SMLAD` kernel. It is bit-exact with scalar and
+  tiled CMSIS, improves width-128 latency from 26.64 ms to 22.46 ms, but misses the 20 ms screen.
+- Swept real CMSIS output tiles 4/16/64/256 at width 128: 17.78/13.47/12.41/12.17 ms with
+  16/64/256/1,024 B accumulator scratch. Selected 64 as the default: 75% less scratch than full
+  output for 1.9% latency overhead.
+- Added `compare_quantization.py` for matched float → PTQ-Q7 → QAT-Q7 → exported integer
+  evaluation. Seeded synthetic 70+100 epoch evidence measured accuracies
+  0.969828/0.935345/0.969828/0.969828 respectively: QAT recovered the observed accuracy gap,
+  recovered 33.4% of the loss gap, and matched exported integer logits at 0 LSB. This is a smoke
+  result; real-dataset repeated-seed validation remains required.
+- Inspected the pinned CMSIS-NN DSP source and the official TinyEngine implementation. Small
+  output tiles repeat packing/call setup; graph-level lifetime allocation, in-place depthwise,
+  fusion and patch inference are useful future mechanisms. The current vector MLP already streams
+  const weights from Flash, so tiling reduces scratch/activations but cannot expand total Flash
+  weight capacity.
+- Fresh RA audit: the two power commits are patch-equivalent on `main`; two telemetry ideas were
+  superseded by structured AR1 telemetry; the destructive blocking `main.cpp` rewrite remains
+  excluded. Local branches remain only `main`; GitHub remote refs remain `main` plus the two
+  Yuanhao review branches.
+- Targeted identity/capacity/quantization/static tests: 19 passed. Final `make smoke` completed
+  with 58 passed, 4 expected fixture/platform skips, compileall, the 8-step simulator and the
+  8-candidate architecture smoke.
+- Final synchronized reset captured `cmsis_tile=64` identity BOOT records `0/12`, `1/13`, `2/14`.
+  The final line relay saw STEP/TX on all three nodes and 27/27 scheduled deliveries acknowledged.
+  Raw ignored evidence is `artifacts/hardware/20260730/final-identity-line-v2.jsonl`.
 
 ## 2026-07-30 First Compile-And-Run Capacity Boundary
 
