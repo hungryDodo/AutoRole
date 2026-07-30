@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import argparse
 from copy import deepcopy
+from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
+import random
 import subprocess
 import sys
 
@@ -21,20 +23,125 @@ from autorole.utils.config import load_config
 DEFAULT_WIDTHS = (16, 32, 64, 96, 128, 160, 192, 224, 256, 272, 288, 304)
 
 
+@dataclass(frozen=True)
+class ModelShape:
+    hidden_dim: int
+    sensor_embed_dim: int
+    msg_embed_dim: int
+    message_dim: int
+
+    @property
+    def slug(self) -> str:
+        return (
+            f"h{self.hidden_dim}_se{self.sensor_embed_dim}_"
+            f"me{self.msg_embed_dim}_m{self.message_dim}"
+        )
+
+    def as_dict(self) -> dict[str, int]:
+        return {
+            "hidden_dim": self.hidden_dim,
+            "sensor_embed_dim": self.sensor_embed_dim,
+            "msg_embed_dim": self.msg_embed_dim,
+            "message_dim": self.message_dim,
+        }
+
+
 def candidate_config(base: dict, width: int) -> dict:
+    message_dim = int(base["model"]["message_dim"])
+    return candidate_config_shape(base, ModelShape(width, width, width, message_dim))
+
+
+def candidate_config_shape(base: dict, shape: ModelShape) -> dict:
     cfg = deepcopy(base)
-    cfg["model"]["hidden_dim"] = int(width)
-    cfg["model"]["sensor_embed_dim"] = int(width)
-    cfg["model"]["msg_embed_dim"] = int(width)
+    cfg["model"].update(shape.as_dict())
     return cfg
 
 
-def inference_stack_bytes(width: int) -> int:
+def shape_from_config(cfg: dict) -> ModelShape:
+    model = cfg["model"]
+    return ModelShape(
+        int(model["hidden_dim"]),
+        int(model.get("sensor_embed_dim", 16)),
+        int(model.get("msg_embed_dim", 16)),
+        int(model["message_dim"]),
+    )
+
+
+def parse_shape(text: str) -> ModelShape:
+    values = {}
+    aliases = {"h": "hidden_dim", "se": "sensor_embed_dim", "me": "msg_embed_dim", "m": "message_dim"}
+    for item in text.split(","):
+        key, separator, value = item.partition("=")
+        if not separator or key.strip() not in aliases:
+            raise argparse.ArgumentTypeError(
+                "shape must be h=<int>,se=<int>,me=<int>,m=<int>"
+            )
+        values[aliases[key.strip()]] = int(value)
+    if set(values) != set(aliases.values()) or any(value <= 0 for value in values.values()):
+        raise argparse.ArgumentTypeError("shape needs four positive h,se,me,m dimensions")
+    return ModelShape(**values)
+
+
+def exact_parameter_count(cfg: dict) -> int:
+    model = cfg["model"]
+    sensor_dim = int(model["sensor_dim"])
+    hidden = int(model["hidden_dim"])
+    message = int(model["message_dim"])
+    task = int(model["task_dim"])
+    meta = int(model.get("meta_dim", 4))
+    sensor_embed = int(model.get("sensor_embed_dim", 16))
+    msg_embed = int(model.get("msg_embed_dim", 16))
+    roles = int(model["role_count"])
+    state_input = hidden + sensor_embed + 2 * msg_embed + 2
+    return (
+        sensor_embed * (2 * sensor_dim) + sensor_embed
+        + sensor_embed * sensor_embed + sensor_embed
+        + msg_embed * (message + meta) + msg_embed
+        + msg_embed * msg_embed + msg_embed
+        + (2 * hidden) * state_input + 2 * hidden
+        + hidden * (2 * hidden) + hidden
+        + roles * hidden + roles
+        + message * (hidden + roles) + message
+        + task * hidden + task
+    )
+
+
+def generate_multiaxis_shapes(
+    base: dict, trials: int, target_params: int, seed: int
+) -> tuple[ModelShape, ...]:
+    hidden_values = (64, 96, 128, 160, 192, 224, 256, 288, 320, 384, 448, 512)
+    embed_values = (16, 32, 64, 96, 128, 160, 192, 256, 320)
+    message_values = (4, 8, 12, 16, 24, 32)
+    scored = []
+    rng = random.Random(seed)
+    for hidden in hidden_values:
+        for sensor_embed in embed_values:
+            for msg_embed in embed_values:
+                for message in message_values:
+                    shape = ModelShape(hidden, sensor_embed, msg_embed, message)
+                    parameters = exact_parameter_count(candidate_config_shape(base, shape))
+                    scored.append((abs(parameters - target_params), rng.random(), shape))
+    scored.sort(key=lambda row: (row[0], row[1]))
+    return tuple(row[2] for row in scored[: int(trials)])
+
+
+def inference_stack_bytes_for_shape(shape: ModelShape) -> int:
     # Scalar and CMSIS width-128 measurements left only 320 B and 168 B free
-    # respectively with the former 16*width rule. Keep at least one extra
-    # scheduling quantum of call-frame headroom and round to 512 bytes.
-    required = max(1536, int(width) * 20)
+    # respectively. This shape-aware bound approximates nested tensor frames,
+    # adds 512 B call-chain headroom, and is still accepted by AR1 high-water.
+    required = max(
+        1536,
+        8 * shape.hidden_dim
+        + 2 * shape.sensor_embed_dim
+        + 4 * shape.msg_embed_dim
+        + 2 * shape.message_dim
+        + 512,
+    )
     return ((required + 511) // 512) * 512
+
+
+def inference_stack_bytes(width: int) -> int:
+    return inference_stack_bytes_for_shape(ModelShape(width, width, width, 8))
 
 
 def west_build_command(
@@ -44,7 +151,8 @@ def west_build_command(
     zephyr_base: Path,
     stack_bytes: int,
     use_cmsis_nn: bool = False,
-    cmsis_output_tile: int = 16,
+    cmsis_output_tile: int = 64,
+    use_direct_dsp: bool = False,
 ) -> list[str]:
     model = cfg["model"]
     command = [
@@ -78,14 +186,36 @@ def west_build_command(
         f"-DAUTOROLE_INFERENCE_STACK_BYTES={stack_bytes}",
         f"-DAUTOROLE_USE_CMSIS_NN={1 if use_cmsis_nn else 0}",
         f"-DAUTOROLE_CMSIS_OUTPUT_TILE={cmsis_output_tile}",
+        f"-DAUTOROLE_USE_DIRECT_DSP={1 if use_direct_dsp else 0}",
     ]
-    if use_cmsis_nn:
+    if use_cmsis_nn or use_direct_dsp:
         command.append(f"-DEXTRA_CONF_FILE={ROOT / 'firmware/nrf52840/cmsis_nn.conf'}")
     return command
 
 
 def run_search(args) -> dict:
+    if args.cmsis_nn and args.direct_dsp:
+        raise ValueError("--cmsis-nn and --direct-dsp are mutually exclusive")
     base = load_config(args.config)
+    explicit_shapes = tuple(getattr(args, "shape", ()) or ())
+    multiaxis_trials = int(getattr(args, "multiaxis_trials", 0))
+    if explicit_shapes:
+        shapes = explicit_shapes
+        axis = "explicit multi-axis shapes"
+    elif multiaxis_trials:
+        shapes = generate_multiaxis_shapes(
+            base,
+            multiaxis_trials,
+            int(getattr(args, "target_params", 1_015_000)),
+            int(getattr(args, "seed", 0)),
+        )
+        axis = "hidden_dim,sensor_embed_dim,msg_embed_dim,message_dim"
+    else:
+        shapes = tuple(
+            ModelShape(width, width, width, int(base["model"]["message_dim"]))
+            for width in args.widths
+        )
+        axis = "hidden_dim=sensor_embed_dim=msg_embed_dim=width"
     zephyr_base_text = os.environ.get("ZEPHYR_BASE")
     if not zephyr_base_text and not args.dry_run:
         raise RuntimeError("ZEPHYR_BASE must point to the pinned Zephyr source")
@@ -94,8 +224,12 @@ def run_search(args) -> dict:
     report = {
         "contract": "legacy_q7_v1",
         "board": "nrf52840dk/nrf52840",
-        "axis": "hidden_dim=sensor_embed_dim=msg_embed_dim=width",
-        "kernel": "cmsis_nn_s8_s32" if args.cmsis_nn else "scalar_q7",
+        "axis": axis,
+        "kernel": (
+            "direct_smlad_q7"
+            if args.direct_dsp
+            else "cmsis_nn_s8_s32" if args.cmsis_nn else "scalar_q7"
+        ),
         "cmsis_output_tile": args.cmsis_output_tile if args.cmsis_nn else None,
         "candidates": candidates,
         "limitations": [
@@ -109,14 +243,16 @@ def run_search(args) -> dict:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-    for width in args.widths:
-        cfg = candidate_config(base, width)
-        generated_dir = args.work_dir / "generated" / f"w{width}"
-        variant = "cmsis_nn" if args.cmsis_nn else "scalar"
-        build_dir = args.work_dir / "build" / variant / f"w{width}"
-        stack_bytes = inference_stack_bytes(width)
+    for shape in shapes:
+        cfg = candidate_config_shape(base, shape)
+        generated_dir = args.work_dir / "generated" / shape.slug
+        variant = "direct_dsp" if args.direct_dsp else "cmsis_nn" if args.cmsis_nn else "scalar"
+        build_dir = args.work_dir / "build" / variant / shape.slug
+        stack_bytes = inference_stack_bytes_for_shape(shape)
         model = AutoRoleCell(cfg)
         parameters = sum(parameter.numel() for parameter in model.parameters())
+        if parameters != exact_parameter_count(cfg):
+            raise RuntimeError("analytical parameter count diverged from PyTorch model")
         command = west_build_command(
             cfg,
             generated_dir,
@@ -125,9 +261,13 @@ def run_search(args) -> dict:
             stack_bytes,
             args.cmsis_nn,
             args.cmsis_output_tile,
+            args.direct_dsp,
         )
         row = {
-            "width": width,
+            "width": shape.hidden_dim
+            if shape.hidden_dim == shape.sensor_embed_dim == shape.msg_embed_dim
+            else None,
+            "shape": shape.as_dict(),
             "parameters": parameters,
             "inference_stack_bytes": stack_bytes,
             "generated_dir": str(generated_dir),
@@ -167,12 +307,22 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Compile real Zephyr model widths toward the nRF52840 boundary")
     parser.add_argument("--config", type=Path, default=ROOT / "configs/default.yaml")
     parser.add_argument("--widths", type=lambda value: tuple(int(item) for item in value.split(",")), default=DEFAULT_WIDTHS)
+    parser.add_argument(
+        "--shape",
+        type=parse_shape,
+        action="append",
+        help="repeatable multi-axis shape h=<int>,se=<int>,me=<int>,m=<int>",
+    )
+    parser.add_argument("--multiaxis-trials", type=int, default=0)
+    parser.add_argument("--target-params", type=int, default=1_015_000)
+    parser.add_argument("--seed", type=int, default=31)
     parser.add_argument("--work-dir", type=Path, default=Path("/tmp/autorole_capacity"))
     parser.add_argument("--output", type=Path, default=Path("/tmp/autorole_capacity/capacity-search.json"))
     parser.add_argument("--timeout", type=float, default=240.0)
     parser.add_argument("--stop-on-failure", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--cmsis-nn", action="store_true", help="use Cortex-M DSP matrix accumulation")
-    parser.add_argument("--cmsis-output-tile", type=int, default=16)
+    parser.add_argument("--cmsis-output-tile", type=int, default=64)
+    parser.add_argument("--direct-dsp", action="store_true", help="use zero-scratch Cortex-M4 SMLAD dots")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     run_search(args)

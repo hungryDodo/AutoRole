@@ -5,6 +5,7 @@
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
 #include <zephyr/drivers/gpio.h>
+#include <zephyr/kernel.h>
 
 namespace {
 
@@ -16,6 +17,16 @@ static const gpio_dt_spec user_leds[] = {
 };
 
 static bool led_ready[4];
+
+// Five unique two-LED codes. The short 1 Hz pulse distinguishes an AutoRole
+// identity image from a board that merely happens to have steady LEDs.
+constexpr int kIdentityLedPairs[5][2] = {
+    {0, 1},  // node 0: LED1 + LED2
+    {0, 2},  // node 1: LED1 + LED3
+    {0, 3},  // node 2: LED1 + LED4
+    {1, 2},  // node 3: LED2 + LED3
+    {1, 3},  // node 4: LED2 + LED4
+};
 
 static void set_led(int index, bool active) {
   if (index >= 0 && index < 4 && led_ready[index]) {
@@ -37,24 +48,38 @@ void debug_init() {
                        gpio_pin_configure_dt(&user_leds[index], GPIO_OUTPUT_INACTIVE) == 0;
   }
 #if AUTOROLE_IDENTIFY_LEDS
-  // LED4 is the common "recognized by AutoRole" marker. LED1/2/3 identifies
-  // node 0/1/2. Node 3 uses LED4 alone; node 4 uses all four LEDs.
-  set_led(3, true);
-  if (AUTOROLE_NODE_ID >= 0 && AUTOROLE_NODE_ID <= 2) {
-    set_led(AUTOROLE_NODE_ID, true);
-  } else if (AUTOROLE_NODE_ID == 4) {
-    set_led(0, true);
-    set_led(1, true);
-    set_led(2, true);
+  debug_identity_tick();
+#endif
+#endif
+}
+
+void debug_identity_tick() {
+#if AUTOROLE_DEBUG_LEDS && AUTOROLE_IDENTIFY_LEDS
+  clear_leds();
+  if (AUTOROLE_NODE_ID < 0 || AUTOROLE_NODE_ID >= 5) return;
+  const bool pulse_on =
+      (k_uptime_get_32() % kAutoRoleIdentityPeriodMs) < kAutoRoleIdentityOnMs;
+  if (!pulse_on) return;
+  set_led(kIdentityLedPairs[AUTOROLE_NODE_ID][0], true);
+  set_led(kIdentityLedPairs[AUTOROLE_NODE_ID][1], true);
+#endif
+}
+
+int debug_identity_pattern() {
+#if AUTOROLE_DEBUG_LEDS && AUTOROLE_IDENTIFY_LEDS
+  if (AUTOROLE_NODE_ID >= 0 && AUTOROLE_NODE_ID < 5) {
+    return (kIdentityLedPairs[AUTOROLE_NODE_ID][0] + 1) * 10 +
+           (kIdentityLedPairs[AUTOROLE_NODE_ID][1] + 1);
   }
 #endif
-#endif
+  return 0;
 }
 
 void debug_set_role(Role role) {
 #if AUTOROLE_DEBUG_LEDS
 #if AUTOROLE_IDENTIFY_LEDS
   (void)role;
+  debug_identity_tick();
 #else
   clear_leds();
   set_led(static_cast<int>(role) % 4, true);

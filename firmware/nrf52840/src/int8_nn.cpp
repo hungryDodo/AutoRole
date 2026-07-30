@@ -2,9 +2,12 @@
 #include "weights_autorole.h"
 #include <string.h>
 
-#if AUTOROLE_USE_CMSIS_NN
+#if AUTOROLE_USE_CMSIS_NN || AUTOROLE_USE_DIRECT_DSP
 #include <arm_nnsupportfunctions.h>
 #endif
+
+static_assert(!(AUTOROLE_USE_CMSIS_NN && AUTOROLE_USE_DIRECT_DSP),
+              "select either tiled CMSIS or direct DSP Q7, not both");
 
 #if !defined(AUTOROLE_QUANT_CONTRACT_Q7_V1) || AUTOROLE_QUANT_CONTRACT_Q7_V1 != 1
 #error "weights_autorole.h must declare the legacy_q7_v1 numerical contract"
@@ -52,7 +55,33 @@ static void dense_q7(const int8_t* input,
                      int output_dim,
                      int8_t* output,
                      bool relu) {
-#if AUTOROLE_USE_CMSIS_NN
+#if AUTOROLE_USE_DIRECT_DSP
+  for (int o = 0; o < output_dim; ++o) {
+    int32_t acc = bias ? static_cast<int32_t>(bias[o]) * 128 : 0;
+    const int8_t* input_ptr = input;
+    const int8_t* weight_ptr = weight + o * input_dim;
+    int blocks = input_dim / 4;
+    while (blocks-- > 0) {
+      int32_t input_0;
+      int32_t input_1;
+      int32_t weight_0;
+      int32_t weight_1;
+      read_and_pad(input_ptr, &input_0, &input_1);
+      read_and_pad(weight_ptr, &weight_0, &weight_1);
+      acc = SMLAD(input_0, weight_0, acc);
+      acc = SMLAD(input_1, weight_1, acc);
+      input_ptr += 4;
+      weight_ptr += 4;
+    }
+    for (int i = (input_dim / 4) * 4; i < input_dim; ++i) {
+      acc += static_cast<int32_t>(input[i]) *
+             static_cast<int32_t>(weight[o * input_dim + i]);
+    }
+    int32_t y = round_shift_q7(acc);
+    if (relu && y < 0) y = 0;
+    output[o] = clamp_s8(y);
+  }
+#elif AUTOROLE_USE_CMSIS_NN
   for (int output_base = 0; output_base < output_dim;
        output_base += AUTOROLE_CMSIS_OUTPUT_TILE) {
     const int remaining = output_dim - output_base;
@@ -196,6 +225,24 @@ static void one_hot_role(Role role, int8_t* role_vec) {
 }
 
 }  // namespace
+
+const char* autorole_kernel_name() {
+#if AUTOROLE_USE_DIRECT_DSP
+  return "direct_smlad_q7";
+#elif AUTOROLE_USE_CMSIS_NN
+  return "cmsis_s8_s32_tile";
+#else
+  return "scalar_q7";
+#endif
+}
+
+int autorole_kernel_scratch_bytes() {
+#if AUTOROLE_USE_CMSIS_NN
+  return AUTOROLE_CMSIS_OUTPUT_TILE * static_cast<int>(sizeof(int32_t));
+#else
+  return 0;
+#endif
+}
 
 void autorole_init(AutoRoleState* st) {
   memset(st, 0, sizeof(AutoRoleState));

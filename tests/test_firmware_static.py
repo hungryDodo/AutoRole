@@ -14,11 +14,13 @@ def test_firmware_cmake_exposes_node_id_and_release_flags():
     assert "set(AUTOROLE_INFERENCE_STACK_BYTES" in text
     assert "set(AUTOROLE_USE_CMSIS_NN" in text
     assert "set(AUTOROLE_CMSIS_OUTPUT_TILE" in text
+    assert "set(AUTOROLE_USE_DIRECT_DSP" in text
     assert "target_compile_definitions(app PRIVATE" in text
     assert "AUTOROLE_NODE_ID=${AUTOROLE_NODE_ID}" in text
     assert "AUTOROLE_IDENTIFY_LEDS=${AUTOROLE_IDENTIFY_LEDS}" in text
     assert "AUTOROLE_USE_CMSIS_NN=${AUTOROLE_USE_CMSIS_NN}" in text
     assert "AUTOROLE_CMSIS_OUTPUT_TILE=${AUTOROLE_CMSIS_OUTPUT_TILE}" in text
+    assert "AUTOROLE_USE_DIRECT_DSP=${AUTOROLE_USE_DIRECT_DSP}" in text
 
 
 def test_identify_led_pattern_is_explicit_and_power_gated():
@@ -27,8 +29,11 @@ def test_identify_led_pattern_is_explicit_and_power_gated():
     assert "#if AUTOROLE_DEBUG_LEDS" in text
     assert "#if AUTOROLE_IDENTIFY_LEDS" in text
     assert "GPIO_DT_SPEC_GET(DT_ALIAS(led0)" in text
-    assert "set_led(3, true)" in text
-    assert "set_led(AUTOROLE_NODE_ID, true)" in text
+    header = Path("firmware/nrf52840/include/debug.h").read_text()
+    assert "kAutoRoleIdentityPeriodMs = 1000" in header
+    assert "kAutoRoleIdentityOnMs = 200" in header
+    assert "kIdentityLedPairs[5][2]" in text
+    assert "debug_identity_tick()" in text
 
 
 def test_placeholder_firmware_scripts_were_replaced_by_board_farm():
@@ -93,6 +98,8 @@ def test_firmware_int8_forward_uses_exported_weights():
     assert "arm_nn_mat_mult_nt_t_s8_s32" in text
     assert "dense_accumulator[AUTOROLE_CMSIS_OUTPUT_TILE]" in text
     assert "output_base += AUTOROLE_CMSIS_OUTPUT_TILE" in text
+    assert "SMLAD(input_0, weight_0, acc)" in text
+    assert 'return "direct_smlad_q7"' in text
 
 
 def test_firmware_has_activation_scale_header():

@@ -29,6 +29,13 @@ def test_board_build_identity_marker_is_explicit(tmp_path):
     assert "-DAUTOROLE_NODE_ID=2" in command
     assert "-DAUTOROLE_DEBUG_LEDS=1" in command
     assert "-DAUTOROLE_IDENTIFY_LEDS=1" in command
+    assert [BOARD_FARM["identity_pattern"](node) for node in range(5)] == [
+        "12",
+        "13",
+        "14",
+        "23",
+        "24",
+    ]
 
 
 def test_board_build_resource_output_is_compact():

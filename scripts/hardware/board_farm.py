@@ -47,6 +47,13 @@ def _selected_boards(inventory, node_ids):
     return selected
 
 
+def identity_pattern(node_id: int) -> str:
+    pairs = ("12", "13", "14", "23", "24")
+    if node_id < 0 or node_id >= len(pairs):
+        raise ValueError(f"identity LED pattern only supports node IDs 0..4, got {node_id}")
+    return pairs[node_id]
+
+
 def command_discover(args) -> int:
     inventory = _inventory(args)
     print(json.dumps(inventory.as_dict(), indent=2, sort_keys=True))
@@ -146,7 +153,14 @@ def command_build(args) -> int:
             args.base_period_ms,
             args.identify_leds,
         )
-        print(json.dumps({"node_id": board.node_id, "command": command}))
+        row = {"node_id": board.node_id, "command": command}
+        if args.identify_leds:
+            row["identity"] = {
+                "led_pair": identity_pattern(board.node_id),
+                "period_ms": 1000,
+                "on_ms": 200,
+            }
+        print(json.dumps(row))
         if not args.dry_run:
             subprocess.run(command, cwd=ROOT, check=True)
             resources = analyze_firmware(args.build_root / f"node_{board.node_id}")
@@ -366,7 +380,7 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument(
         "--identify-leds",
         action="store_true",
-        help="hold LED4 plus a node-specific LED so connected boards are visible",
+        help="pulse a unique two-LED node code for 200 ms once per second",
     )
     build.add_argument("--node-id", type=int, action="append")
     build.add_argument("--dry-run", action="store_true")

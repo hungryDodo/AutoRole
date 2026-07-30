@@ -20,7 +20,8 @@ set(AUTOROLE_ROLE_COUNT 5 CACHE STRING "Role latent dimensions")
 set(AUTOROLE_MAX_NEIGHBORS 6 CACHE STRING "Mailbox slot count")
 set(AUTOROLE_INFERENCE_STACK_BYTES 1024 CACHE STRING "Inference thread stack reservation")
 set(AUTOROLE_USE_CMSIS_NN 0 CACHE STRING "Use CMSIS-NN DSP matrix accumulation")
-set(AUTOROLE_CMSIS_OUTPUT_TILE 16 CACHE STRING "CMSIS-NN output rows per int32 scratch tile")
+set(AUTOROLE_CMSIS_OUTPUT_TILE 64 CACHE STRING "CMSIS-NN output rows per int32 scratch tile")
+set(AUTOROLE_USE_DIRECT_DSP 0 CACHE STRING "Use direct Cortex-M4 SMLAD Q7 dot products")
 
 target_sources(app PRIVATE
   src/main.cpp
@@ -50,6 +51,7 @@ target_compile_definitions(app PRIVATE
   AUTOROLE_INFERENCE_STACK_BYTES=${AUTOROLE_INFERENCE_STACK_BYTES}
   AUTOROLE_USE_CMSIS_NN=${AUTOROLE_USE_CMSIS_NN}
   AUTOROLE_CMSIS_OUTPUT_TILE=${AUTOROLE_CMSIS_OUTPUT_TILE}
+  AUTOROLE_USE_DIRECT_DSP=${AUTOROLE_USE_DIRECT_DSP}
 )
 
 # Emit per-function static stack estimates next to application objects.  These
