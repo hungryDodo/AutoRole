@@ -84,3 +84,73 @@ def drop_links(topology: Topology, drop_prob: float, rng=None) -> Topology:
     neigh[mask] = -1
     dist[mask] = np.inf
     return Topology(neighbors=neigh, distances=dist)
+
+
+def _topology_from_edges(num_nodes: int, edges: set[tuple[int, int]], max_neighbors: int) -> Topology:
+    neighbors = -np.ones((num_nodes, max_neighbors), dtype=np.int32)
+    distances = np.full((num_nodes, max_neighbors), np.inf, dtype=np.float32)
+    adjacency = [set() for _ in range(num_nodes)]
+    for left, right in edges:
+        if left == right:
+            continue
+        adjacency[left].add(right)
+        adjacency[right].add(left)
+    for node, adjacent in enumerate(adjacency):
+        for slot, neighbor in enumerate(sorted(adjacent)[:max_neighbors]):
+            neighbors[node, slot] = neighbor
+            distances[node, slot] = 1.0
+    return Topology(neighbors=neighbors, distances=distances)
+
+
+def named_topology(
+    num_nodes: int,
+    kind: Literal["line", "star", "ring", "mesh", "random_connected"],
+    max_neighbors: int | None = None,
+    seed: int = 0,
+    extra_edge_prob: float = 0.25,
+) -> Topology:
+    """Build deterministic host/hardware-smoke communication graphs."""
+
+    if num_nodes <= 0:
+        raise ValueError("num_nodes must be positive")
+    max_neighbors = int(max_neighbors if max_neighbors is not None else max(num_nodes - 1, 1))
+    if max_neighbors <= 0:
+        raise ValueError("max_neighbors must be positive")
+
+    edges: set[tuple[int, int]] = set()
+    if kind == "line":
+        edges.update((node, node + 1) for node in range(num_nodes - 1))
+    elif kind == "star":
+        edges.update((0, node) for node in range(1, num_nodes))
+    elif kind == "ring":
+        edges.update((node, (node + 1) % num_nodes) for node in range(num_nodes) if num_nodes > 1)
+    elif kind == "mesh":
+        edges.update((left, right) for left in range(num_nodes) for right in range(left + 1, num_nodes))
+    elif kind == "random_connected":
+        rng = np.random.default_rng(seed)
+        order = rng.permutation(num_nodes).tolist()
+        for index in range(1, num_nodes):
+            parent = order[int(rng.integers(0, index))]
+            edges.add(tuple(sorted((order[index], parent))))
+        for left in range(num_nodes):
+            for right in range(left + 1, num_nodes):
+                if rng.random() < extra_edge_prob:
+                    edges.add((left, right))
+    else:
+        raise ValueError(f"unknown named topology: {kind}")
+    return _topology_from_edges(num_nodes, edges, max_neighbors)
+
+
+def is_connected(topology: Topology) -> bool:
+    if topology.num_nodes == 0:
+        return False
+    visited = {0}
+    frontier = [0]
+    while frontier:
+        node = frontier.pop()
+        for neighbor in topology.neighbors[node]:
+            neighbor = int(neighbor)
+            if neighbor >= 0 and neighbor not in visited:
+                visited.add(neighbor)
+                frontier.append(neighbor)
+    return len(visited) == topology.num_nodes

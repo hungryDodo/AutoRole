@@ -1,5 +1,17 @@
 # Progress
 
+## 2026-07-30 CTDE And Parallel Environment
+
+- Added composable shared `DecentralizedActor`, training-only `CentralizedCritic`, and
+  `CentralizedTeacher` bundle; actor signatures contain no global state.
+- Added a dependency-light PettingZoo-style parallel environment with local observations,
+  data factory, separate physical/communication topologies, network backend, trace sink and
+  hardware cost interfaces.
+- Added deterministic line, star, ring, mesh and seeded random-connected topology builders.
+- Added in-memory message delay/loss/disconnect/recovery and trace behavior plus a runnable
+  `scripts/run_parallel_env.py` smoke CLI.
+- Targeted topology/network/environment/CTDE tests passed: 6 tests.
+
 ## 2026-07-30 Continuous Role Interface
 
 - Added interchangeable `ContinuousRoleDecoder` and `LegacyDiscreteRoleDecoder` interfaces.

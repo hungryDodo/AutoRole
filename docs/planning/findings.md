@@ -116,6 +116,18 @@
   derives runtime behavior from the continuous action. Golden parity includes latent and action,
   preventing a Python-only continuous-role claim.
 
+## CTDE And Simulation Boundaries
+
+- The decentralized actor API has no global-state argument; teacher and critic are separate
+  training-only modules. This makes the execution-information boundary testable without
+  freezing a MARL algorithm.
+- Physical topology and policy communication topology are separate environment inputs.
+  Synthetic coordinates remain environment provenance and are not part of local actor
+  observations.
+- The in-memory network backend covers seeded loss, delay, disconnect, recovery and trace
+  emission. Its protocol is the integration seam for ns-3, Renode, serial relay or direct
+  radio; installing a heavy simulator is not required for the current closure.
+
 ## Environment Limitations
 
 - Docker image rebuild is not part of normal validation while already working inside the
