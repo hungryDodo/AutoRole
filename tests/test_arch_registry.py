@@ -63,3 +63,18 @@ def test_seeded_random_search_and_largest_first_are_reproducible():
     assert [candidate.approx_params for candidate in largest] == sorted(
         [candidate.approx_params for candidate in largest], reverse=True
     )
+
+
+def test_search_budget_covers_compute_and_live_int8_buffers():
+    roomy = filter_by_budget(
+        search_space(), max_params=50_000, max_macs=100_000, max_activation_bytes=2_000
+    )
+    tight = filter_by_budget(
+        search_space(), max_params=50_000, max_macs=20_000, max_activation_bytes=500
+    )
+
+    assert roomy
+    assert tight
+    assert len(tight) < len(roomy)
+    assert all(candidate.approx_macs <= 20_000 for candidate in tight)
+    assert all(candidate.approx_peak_activation_bytes <= 500 for candidate in tight)
