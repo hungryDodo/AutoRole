@@ -4,6 +4,7 @@ project(autorole_tiny_nrf52840)
 
 set(AUTOROLE_NODE_ID 0 CACHE STRING "Compile-time AutoRole node identifier")
 set(AUTOROLE_DEBUG_LEDS 1 CACHE STRING "Enable debug LED behavior")
+set(AUTOROLE_IDENTIFY_LEDS 0 CACHE STRING "Hold a node-specific LED identity marker")
 set(AUTOROLE_TELEMETRY 0 CACHE STRING "Enable runtime telemetry printk output")
 set(AUTOROLE_USB_RELAY 1 CACHE STRING "Enable the bounded AR1 UART relay protocol")
 set(AUTOROLE_BASE_PERIOD_MS 250 CACHE STRING "Base scheduler period; hardware smoke builds may shorten it")
@@ -18,6 +19,8 @@ set(AUTOROLE_MSG_EMBED_DIM 16 CACHE STRING "Message encoder width")
 set(AUTOROLE_ROLE_COUNT 5 CACHE STRING "Role latent dimensions")
 set(AUTOROLE_MAX_NEIGHBORS 6 CACHE STRING "Mailbox slot count")
 set(AUTOROLE_INFERENCE_STACK_BYTES 1024 CACHE STRING "Inference thread stack reservation")
+set(AUTOROLE_USE_CMSIS_NN 0 CACHE STRING "Use CMSIS-NN DSP matrix accumulation")
+set(AUTOROLE_CMSIS_OUTPUT_TILE 16 CACHE STRING "CMSIS-NN output rows per int32 scratch tile")
 
 target_sources(app PRIVATE
   src/main.cpp
@@ -31,6 +34,7 @@ target_include_directories(app PRIVATE include "${AUTOROLE_GENERATED_DIR}")
 target_compile_definitions(app PRIVATE
   AUTOROLE_NODE_ID=${AUTOROLE_NODE_ID}
   AUTOROLE_DEBUG_LEDS=${AUTOROLE_DEBUG_LEDS}
+  AUTOROLE_IDENTIFY_LEDS=${AUTOROLE_IDENTIFY_LEDS}
   AUTOROLE_TELEMETRY=${AUTOROLE_TELEMETRY}
   AUTOROLE_USB_RELAY=${AUTOROLE_USB_RELAY}
   AUTOROLE_BASE_PERIOD_MS=${AUTOROLE_BASE_PERIOD_MS}
@@ -44,6 +48,8 @@ target_compile_definitions(app PRIVATE
   AUTOROLE_ROLE_COUNT=${AUTOROLE_ROLE_COUNT}
   AUTOROLE_MAX_NEIGHBORS=${AUTOROLE_MAX_NEIGHBORS}
   AUTOROLE_INFERENCE_STACK_BYTES=${AUTOROLE_INFERENCE_STACK_BYTES}
+  AUTOROLE_USE_CMSIS_NN=${AUTOROLE_USE_CMSIS_NN}
+  AUTOROLE_CMSIS_OUTPUT_TILE=${AUTOROLE_CMSIS_OUTPUT_TILE}
 )
 
 # Emit per-function static stack estimates next to application objects.  These

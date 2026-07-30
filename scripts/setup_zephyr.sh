@@ -28,7 +28,7 @@ fi
 if [[ ! -d "${ZEPHYR_WORKSPACE}/.west" ]]; then
   (cd "${ZEPHYR_WORKSPACE}" && "${PROJECT_ROOT}/.venv/bin/west" init -l zephyr)
 fi
-(cd "${ZEPHYR_WORKSPACE}" && "${PROJECT_ROOT}/.venv/bin/west" update -n -o=--depth=1 cmsis hal_nordic)
+(cd "${ZEPHYR_WORKSPACE}" && "${PROJECT_ROOT}/.venv/bin/west" update -n -o=--depth=1 cmsis cmsis-nn hal_nordic)
 
 if [[ ! -f "${SDK_ARCHIVE}" ]]; then
   curl -fL --retry 3 -o "${SDK_ARCHIVE}" \

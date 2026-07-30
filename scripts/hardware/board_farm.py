@@ -54,7 +54,13 @@ def command_discover(args) -> int:
     return 0 if len(inventory.connected) >= required else 2
 
 
-def _build_command(node_id: int, build_root: Path, telemetry: int = 1, base_period_ms: int = 20) -> list[str]:
+def _build_command(
+    node_id: int,
+    build_root: Path,
+    telemetry: int = 1,
+    base_period_ms: int = 20,
+    identify_leds: bool = False,
+) -> list[str]:
     return _west_prefix() + [
         "build",
         "-p",
@@ -66,7 +72,8 @@ def _build_command(node_id: int, build_root: Path, telemetry: int = 1, base_peri
         str(build_root / f"node_{node_id}"),
         "--",
         f"-DAUTOROLE_NODE_ID={node_id}",
-        "-DAUTOROLE_DEBUG_LEDS=0",
+        f"-DAUTOROLE_DEBUG_LEDS={1 if identify_leds else 0}",
+        f"-DAUTOROLE_IDENTIFY_LEDS={1 if identify_leds else 0}",
         f"-DAUTOROLE_TELEMETRY={telemetry}",
         "-DAUTOROLE_USB_RELAY=1",
         f"-DAUTOROLE_BASE_PERIOD_MS={base_period_ms}",
@@ -111,6 +118,16 @@ def _openocd_command(board, hex_path: Path, args) -> list[str]:
     ]
 
 
+def _resource_summary(report: dict) -> dict:
+    return {
+        "flash_bytes": report["flash"]["used_bytes"],
+        "flash_percent": report["flash"]["percent"],
+        "static_ram_bytes": report["ram"]["static_used_bytes"],
+        "static_ram_percent": report["ram"]["percent"],
+        "exported_parameter_bytes": report["exported_parameters"]["bytes"],
+    }
+
+
 def command_build(args) -> int:
     inventory = _inventory(args)
     if not inventory.connected:
@@ -122,11 +139,18 @@ def command_build(args) -> int:
         print(f"error: {error}", file=sys.stderr)
         return 2
     for board in boards:
-        command = _build_command(board.node_id, args.build_root, args.telemetry, args.base_period_ms)
+        command = _build_command(
+            board.node_id,
+            args.build_root,
+            args.telemetry,
+            args.base_period_ms,
+            args.identify_leds,
+        )
         print(json.dumps({"node_id": board.node_id, "command": command}))
         if not args.dry_run:
             subprocess.run(command, cwd=ROOT, check=True)
-            print(json.dumps({"node_id": board.node_id, "resources": analyze_firmware(args.build_root / f"node_{board.node_id}")}))
+            resources = analyze_firmware(args.build_root / f"node_{board.node_id}")
+            print(json.dumps({"node_id": board.node_id, "resources": _resource_summary(resources)}))
     return 0
 
 
@@ -339,6 +363,11 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--build-root", type=Path, default=DEFAULT_BUILD_ROOT)
     build.add_argument("--telemetry", type=int, choices=[0, 1], default=1)
     build.add_argument("--base-period-ms", type=int, default=20)
+    build.add_argument(
+        "--identify-leds",
+        action="store_true",
+        help="hold LED4 plus a node-specific LED so connected boards are visible",
+    )
     build.add_argument("--node-id", type=int, action="append")
     build.add_argument("--dry-run", action="store_true")
     build.set_defaults(func=command_build)

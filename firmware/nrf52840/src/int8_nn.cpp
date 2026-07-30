@@ -2,6 +2,10 @@
 #include "weights_autorole.h"
 #include <string.h>
 
+#if AUTOROLE_USE_CMSIS_NN
+#include <arm_nnsupportfunctions.h>
+#endif
+
 #if !defined(AUTOROLE_QUANT_CONTRACT_Q7_V1) || AUTOROLE_QUANT_CONTRACT_Q7_V1 != 1
 #error "weights_autorole.h must declare the legacy_q7_v1 numerical contract"
 #endif
@@ -22,6 +26,13 @@ constexpr int kStateInputDim =
 constexpr int kStateHiddenDim = AUTOROLE_HIDDEN_DIM * 2;
 constexpr int kMsgHeadInputDim = AUTOROLE_HIDDEN_DIM + AUTOROLE_ROLE_COUNT;
 
+#if AUTOROLE_USE_CMSIS_NN
+static_assert(AUTOROLE_CMSIS_OUTPUT_TILE > 0, "CMSIS-NN output tile must be positive");
+// One inference thread owns this reusable output-row tile. It keeps the int32
+// scratch cost fixed as model width grows and makes that SRAM visible in ELF.
+static int32_t dense_accumulator[AUTOROLE_CMSIS_OUTPUT_TILE];
+#endif
+
 static int8_t clamp_s8(int32_t x) {
   if (x > 127) return 127;
   if (x < -128) return -128;
@@ -41,6 +52,32 @@ static void dense_q7(const int8_t* input,
                      int output_dim,
                      int8_t* output,
                      bool relu) {
+#if AUTOROLE_USE_CMSIS_NN
+  for (int output_base = 0; output_base < output_dim;
+       output_base += AUTOROLE_CMSIS_OUTPUT_TILE) {
+    const int remaining = output_dim - output_base;
+    const int tile_rows = remaining < AUTOROLE_CMSIS_OUTPUT_TILE
+                              ? remaining
+                              : AUTOROLE_CMSIS_OUTPUT_TILE;
+    memset(dense_accumulator, 0, static_cast<size_t>(tile_rows) * sizeof(int32_t));
+    (void)arm_nn_mat_mult_nt_t_s8_s32(input,
+                                      weight + output_base * input_dim,
+                                      dense_accumulator,
+                                      1,
+                                      input_dim,
+                                      tile_rows,
+                                      0,
+                                      1);
+    for (int tile_row = 0; tile_row < tile_rows; ++tile_row) {
+      const int output_row = output_base + tile_row;
+      int32_t acc = bias ? static_cast<int32_t>(bias[output_row]) * 128 : 0;
+      acc += dense_accumulator[tile_row];
+      int32_t y = round_shift_q7(acc);
+      if (relu && y < 0) y = 0;
+      output[output_row] = clamp_s8(y);
+    }
+  }
+#else
   for (int o = 0; o < output_dim; ++o) {
     int32_t acc = bias ? static_cast<int32_t>(bias[o]) * 128 : 0;
     const int8_t* row = weight + o * input_dim;
@@ -51,6 +88,7 @@ static void dense_q7(const int8_t* input,
     if (relu && y < 0) y = 0;
     output[o] = clamp_s8(y);
   }
+#endif
 }
 
 static int8_t q7_fraction(int numerator, int denominator) {

@@ -30,9 +30,10 @@ def candidate_config(base: dict, width: int) -> dict:
 
 
 def inference_stack_bytes(width: int) -> int:
-    # Current C++ cell has roughly 11*width bytes of nested automatic tensors.
-    # Keep measurable headroom for kernel/call frames and round to 512 bytes.
-    required = max(1024, int(width) * 16)
+    # Scalar and CMSIS width-128 measurements left only 320 B and 168 B free
+    # respectively with the former 16*width rule. Keep at least one extra
+    # scheduling quantum of call-frame headroom and round to 512 bytes.
+    required = max(1536, int(width) * 20)
     return ((required + 511) // 512) * 512
 
 
@@ -42,9 +43,11 @@ def west_build_command(
     build_dir: Path,
     zephyr_base: Path,
     stack_bytes: int,
+    use_cmsis_nn: bool = False,
+    cmsis_output_tile: int = 16,
 ) -> list[str]:
     model = cfg["model"]
-    return [
+    command = [
         "west",
         "-z",
         str(zephyr_base),
@@ -73,7 +76,12 @@ def west_build_command(
         f"-DAUTOROLE_ROLE_COUNT={model['role_count']}",
         f"-DAUTOROLE_MAX_NEIGHBORS={cfg.get('hardware', {}).get('max_mailbox_neighbors', 6)}",
         f"-DAUTOROLE_INFERENCE_STACK_BYTES={stack_bytes}",
+        f"-DAUTOROLE_USE_CMSIS_NN={1 if use_cmsis_nn else 0}",
+        f"-DAUTOROLE_CMSIS_OUTPUT_TILE={cmsis_output_tile}",
     ]
+    if use_cmsis_nn:
+        command.append(f"-DEXTRA_CONF_FILE={ROOT / 'firmware/nrf52840/cmsis_nn.conf'}")
+    return command
 
 
 def run_search(args) -> dict:
@@ -87,6 +95,8 @@ def run_search(args) -> dict:
         "contract": "legacy_q7_v1",
         "board": "nrf52840dk/nrf52840",
         "axis": "hidden_dim=sensor_embed_dim=msg_embed_dim=width",
+        "kernel": "cmsis_nn_s8_s32" if args.cmsis_nn else "scalar_q7",
+        "cmsis_output_tile": args.cmsis_output_tile if args.cmsis_nn else None,
         "candidates": candidates,
         "limitations": [
             "build_passed is not boot/run stability",
@@ -102,11 +112,20 @@ def run_search(args) -> dict:
     for width in args.widths:
         cfg = candidate_config(base, width)
         generated_dir = args.work_dir / "generated" / f"w{width}"
-        build_dir = args.work_dir / "build" / f"w{width}"
+        variant = "cmsis_nn" if args.cmsis_nn else "scalar"
+        build_dir = args.work_dir / "build" / variant / f"w{width}"
         stack_bytes = inference_stack_bytes(width)
         model = AutoRoleCell(cfg)
         parameters = sum(parameter.numel() for parameter in model.parameters())
-        command = west_build_command(cfg, generated_dir, build_dir, zephyr_base, stack_bytes)
+        command = west_build_command(
+            cfg,
+            generated_dir,
+            build_dir,
+            zephyr_base,
+            stack_bytes,
+            args.cmsis_nn,
+            args.cmsis_output_tile,
+        )
         row = {
             "width": width,
             "parameters": parameters,
@@ -152,6 +171,8 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("/tmp/autorole_capacity/capacity-search.json"))
     parser.add_argument("--timeout", type=float, default=240.0)
     parser.add_argument("--stop-on-failure", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--cmsis-nn", action="store_true", help="use Cortex-M DSP matrix accumulation")
+    parser.add_argument("--cmsis-output-tile", type=int, default=16)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     run_search(args)

@@ -25,8 +25,9 @@ def test_capacity_candidate_and_stack_are_explicit():
     assert candidate["model"]["sensor_embed_dim"] == 96
     assert candidate["model"]["msg_embed_dim"] == 96
     assert cfg["model"]["hidden_dim"] == 16
-    assert MODULE["inference_stack_bytes"](16) == 1024
-    assert MODULE["inference_stack_bytes"](96) == 1536
+    assert MODULE["inference_stack_bytes"](16) == 1536
+    assert MODULE["inference_stack_bytes"](96) == 2048
+    assert MODULE["inference_stack_bytes"](128) == 2560
 
 
 def test_capacity_build_uses_generated_weights_and_matching_dimensions():
@@ -57,6 +58,19 @@ def test_capacity_build_uses_generated_weights_and_matching_dimensions():
     assert "-DAUTOROLE_HIDDEN_DIM=64" in command
     assert "-DAUTOROLE_SENSOR_EMBED_DIM=64" in command
     assert "-DAUTOROLE_MSG_EMBED_DIM=64" in command
+    assert "-DAUTOROLE_USE_CMSIS_NN=0" in command
+    assert "-DAUTOROLE_CMSIS_OUTPUT_TILE=16" in command
+
+    cmsis_command = MODULE["west_build_command"](
+        cfg,
+        Path("/tmp/generated"),
+        Path("/tmp/build-cmsis"),
+        Path("/tmp/zephyr"),
+        1024,
+        True,
+    )
+    assert "-DAUTOROLE_USE_CMSIS_NN=1" in cmsis_command
+    assert any(item.startswith("-DEXTRA_CONF_FILE=") for item in cmsis_command)
 
 
 def test_capacity_dry_run_persists_report(tmp_path):
@@ -69,6 +83,8 @@ def test_capacity_dry_run_persists_report(tmp_path):
         timeout=1.0,
         stop_on_failure=True,
         dry_run=True,
+        cmsis_nn=False,
+        cmsis_output_tile=16,
     )
     report = MODULE["run_search"](args)
     assert report["candidates"][0]["build_passed"] is None

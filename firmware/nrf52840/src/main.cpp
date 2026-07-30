@@ -358,9 +358,10 @@ int main(void) {
 #else
   const bool relay_ready = false;
 #endif
-  printk("AR1 BOOT node=%d quant=legacy_q7_v1 role_mode=continuous_latent cycle_hz=%u base_ms=%d\n",
+  printk("AR1 BOOT node=%d quant=legacy_q7_v1 role_mode=continuous_latent cycle_hz=%u base_ms=%d identify_leds=%d cmsis_nn=%d cmsis_tile=%d\n",
          AUTOROLE_NODE_ID, static_cast<unsigned int>(CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC),
-         kBasePeriodMs);
+         kBasePeriodMs, AUTOROLE_IDENTIFY_LEDS, AUTOROLE_USE_CMSIS_NN,
+         AUTOROLE_CMSIS_OUTPUT_TILE);
   printk("AR1 RELAY node=%d ready=%u\n", AUTOROLE_NODE_ID, relay_ready ? 1U : 0U);
 
   k_thread_create(&sensor_thread_data, sensor_stack, K_THREAD_STACK_SIZEOF(sensor_stack),

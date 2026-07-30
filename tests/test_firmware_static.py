@@ -6,23 +6,38 @@ def test_firmware_cmake_exposes_node_id_and_release_flags():
 
     assert "set(AUTOROLE_NODE_ID" in text
     assert "set(AUTOROLE_DEBUG_LEDS" in text
+    assert "set(AUTOROLE_IDENTIFY_LEDS" in text
     assert "set(AUTOROLE_TELEMETRY" in text
     assert "set(AUTOROLE_USB_RELAY" in text
     assert "set(AUTOROLE_BASE_PERIOD_MS" in text
     assert "set(AUTOROLE_GENERATED_DIR" in text
     assert "set(AUTOROLE_INFERENCE_STACK_BYTES" in text
+    assert "set(AUTOROLE_USE_CMSIS_NN" in text
+    assert "set(AUTOROLE_CMSIS_OUTPUT_TILE" in text
     assert "target_compile_definitions(app PRIVATE" in text
     assert "AUTOROLE_NODE_ID=${AUTOROLE_NODE_ID}" in text
+    assert "AUTOROLE_IDENTIFY_LEDS=${AUTOROLE_IDENTIFY_LEDS}" in text
+    assert "AUTOROLE_USE_CMSIS_NN=${AUTOROLE_USE_CMSIS_NN}" in text
+    assert "AUTOROLE_CMSIS_OUTPUT_TILE=${AUTOROLE_CMSIS_OUTPUT_TILE}" in text
 
 
-def test_flash_script_passes_cmake_node_id():
-    text = Path("firmware/nrf52840/scripts/flash_all.sh").read_text()
+def test_identify_led_pattern_is_explicit_and_power_gated():
+    text = Path("firmware/nrf52840/src/debug.cpp").read_text()
 
-    assert "nrf52840dk/nrf52840" in text
-    assert "-DAUTOROLE_NODE_ID=\"${idx}\"" in text
-    assert "-DAUTOROLE_DEBUG_LEDS=0" in text
-    assert "-DAUTOROLE_TELEMETRY=0" in text
-    assert "EXTRA_CFLAGS" not in text
+    assert "#if AUTOROLE_DEBUG_LEDS" in text
+    assert "#if AUTOROLE_IDENTIFY_LEDS" in text
+    assert "GPIO_DT_SPEC_GET(DT_ALIAS(led0)" in text
+    assert "set_led(3, true)" in text
+    assert "set_led(AUTOROLE_NODE_ID, true)" in text
+
+
+def test_placeholder_firmware_scripts_were_replaced_by_board_farm():
+    assert not Path("firmware/nrf52840/scripts/flash_all.sh").exists()
+    assert not Path("firmware/nrf52840/scripts/ota_update.sh").exists()
+    text = Path("scripts/hardware/board_farm.py").read_text()
+    assert 'subparsers.add_parser("discover"' in text
+    assert 'subparsers.add_parser("flash"' in text
+    assert 'subparsers.add_parser("smoke"' in text
 
 
 def test_zephyr37_cpp_config_symbol_is_used():
@@ -75,6 +90,9 @@ def test_firmware_int8_forward_uses_exported_weights():
     assert "autorole_role_head_weight" in text
     assert "autorole_msg_head_weight" in text
     assert "autorole_task_head_weight" in text
+    assert "arm_nn_mat_mult_nt_t_s8_s32" in text
+    assert "dense_accumulator[AUTOROLE_CMSIS_OUTPUT_TILE]" in text
+    assert "output_base += AUTOROLE_CMSIS_OUTPUT_TILE" in text
 
 
 def test_firmware_has_activation_scale_header():

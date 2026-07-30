@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 
@@ -11,7 +12,41 @@ from autorole.hardware.firmware_report import parse_stack_usage_line
 from autorole.hardware.relay import RelayPacket, encode_rx, parse_tx_line, route_table
 
 
+BOARD_FARM = runpy.run_path("scripts/hardware/board_farm.py", run_name="board_farm_test")
+
+
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_board_build_identity_marker_is_explicit(tmp_path):
+    command = BOARD_FARM["_build_command"](
+        2,
+        tmp_path,
+        telemetry=1,
+        base_period_ms=20,
+        identify_leds=True,
+    )
+    assert "-DAUTOROLE_NODE_ID=2" in command
+    assert "-DAUTOROLE_DEBUG_LEDS=1" in command
+    assert "-DAUTOROLE_IDENTIFY_LEDS=1" in command
+
+
+def test_board_build_resource_output_is_compact():
+    summary = BOARD_FARM["_resource_summary"](
+        {
+            "flash": {"used_bytes": 10, "percent": 1.0},
+            "ram": {"static_used_bytes": 20, "percent": 2.0},
+            "exported_parameters": {"bytes": 3, "symbols": 99},
+            "allocated_sections": [{"name": ".text"}],
+        }
+    )
+    assert summary == {
+        "flash_bytes": 10,
+        "flash_percent": 1.0,
+        "static_ram_bytes": 20,
+        "static_ram_percent": 2.0,
+        "exported_parameter_bytes": 3,
+    }
 
 
 def test_stack_usage_parser_preserves_function_and_bytes():
