@@ -1,5 +1,21 @@
 # Progress
 
+## 2026-07-30 Integer Contract And Golden Parity
+
+- Replaced the mismatched per-tensor-export/Q7-kernel path with the explicit
+  `legacy_q7_v1` contract: fixed scale `1/128`, Q0.7 bias, 32-bit accumulation, seven-bit
+  requantization, half-away-from-zero rounding, ReLU where declared, and int8 saturation.
+- Export now fails on a missing checkpoint or incompatible state dictionary, is deterministic
+  without a checkpoint, and records whether the artifact contains trained checkpoint weights.
+- Marked activation calibration scales as diagnostic-only for the current contract instead of
+  implying that firmware consumes them.
+- Added `IntegerAutoRoleReference` and a C++ golden harness comparing three recurrent steps,
+  mailbox metadata, hidden state, legacy role, outgoing message, and every task logit.
+- Removed hard-coded two-element task buffers from the core state, normal runtime result, and
+  power profiler; buffers now use `AUTOROLE_TASK_DIM`.
+- Verification: `uv run pytest -q tests/test_export.py tests/test_int8_golden.py
+  tests/test_firmware_static.py` passed with 12 tests; host C++ syntax checks also passed.
+
 ## 2026-07-30 RA Functional Integration
 
 - Audited all five commits in the only remote branches ahead of main rather than merging a

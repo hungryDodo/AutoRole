@@ -89,10 +89,20 @@
   a PyTorch checkpoint into `firmware/nrf52840/generated/weights_autorole.h`.
 - `scripts/calibrate_int8.py` records representative activation ranges and writes
   `firmware/nrf52840/generated/activation_scales_autorole.h`.
-- The current firmware `autorole_step()` executes the exported local-cell layers with a
-  first Q7 approximation. It is no longer placeholder evidence logic, but hardware accuracy
-  claims still require calibrated per-layer requantization and Python/C++ fixed-point parity
-  tests.
+- Before the 2026-07-30 audit, firmware `autorole_step()` executed an undocumented Q7
+  approximation. It was no longer placeholder evidence logic, but its export scales and
+  floating activation semantics did not match the kernel.
+- 2026-07-30 audit found that the previous exporter fitted a separate scale to every weight
+  and bias tensor while `dense_q7()` ignored every emitted scale. Bias was multiplied by 128,
+  and all products were shifted by seven, so exported real values did not obey the C++ math.
+- The repaired `legacy_q7_v1` contract uses fixed Q0.7 for weights, bias and activations,
+  explicit half-away-from-zero requantization, int8 saturation, and exporter provenance
+  macros. Activation calibration values are labelled diagnostic-only until a calibrated v2
+  consumes them.
+- Python integer reference versus compiled production C++ golden parity covers recurrent
+  hidden state, mailbox aggregation, role, outgoing message and all task logits. The legacy
+  activation/role differences from float PyTorch remain explicit rather than being used for
+  unqualified accuracy claims.
 
 ## Environment Limitations
 

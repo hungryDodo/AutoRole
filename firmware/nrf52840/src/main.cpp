@@ -23,7 +23,7 @@ struct InferenceResult {
   uint16_t seq;
   Role role;
   int8_t outgoing[AUTOROLE_MESSAGE_DIM];
-  int8_t task_logits[2];
+  int8_t task_logits[AUTOROLE_TASK_DIM];
 };
 
 struct RuntimeSchedule {
@@ -111,8 +111,7 @@ static void inference_thread(void*, void*, void*) {
     autorole_step(&state, frame.sensor, frame.mask, &mailbox);
     result.role = state.role;
     for (int d = 0; d < AUTOROLE_MESSAGE_DIM; ++d) result.outgoing[d] = state.outgoing[d];
-    result.task_logits[0] = state.task_logits[0];
-    result.task_logits[1] = state.task_logits[1];
+    for (int d = 0; d < AUTOROLE_TASK_DIM; ++d) result.task_logits[d] = state.task_logits[d];
     k_mutex_unlock(&state_mutex);
 
     debug_set_role(result.role);

@@ -40,7 +40,7 @@ constexpr uint32_t kBasePeriodMs = 250U;
 constexpr uint8_t kMailboxTtl = 4U;
 
 static volatile uint32_t profile_sink;
-static volatile int8_t prepared_message[AUTOROLE_MESSAGE_DIM + 2];
+static volatile int8_t prepared_message[AUTOROLE_MESSAGE_DIM + AUTOROLE_TASK_DIM];
 
 static AutoRoleState profile_state;
 static Mailbox profile_mailbox;
@@ -88,10 +88,10 @@ static void prepare_reporter_message() {
     prepared_message[i] = profile_state.outgoing[i];
     checksum += static_cast<uint8_t>(profile_state.outgoing[i]);
   }
-  prepared_message[AUTOROLE_MESSAGE_DIM] = profile_state.task_logits[0];
-  prepared_message[AUTOROLE_MESSAGE_DIM + 1] = profile_state.task_logits[1];
-  checksum += static_cast<uint8_t>(profile_state.task_logits[0]);
-  checksum += static_cast<uint8_t>(profile_state.task_logits[1]);
+  for (int i = 0; i < AUTOROLE_TASK_DIM; ++i) {
+    prepared_message[AUTOROLE_MESSAGE_DIM + i] = profile_state.task_logits[i];
+    checksum += static_cast<uint8_t>(profile_state.task_logits[i]);
+  }
   profile_sink = checksum;
 }
 

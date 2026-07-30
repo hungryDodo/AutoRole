@@ -7,7 +7,7 @@
 struct AutoRoleState {
   int8_t hidden[AUTOROLE_HIDDEN_DIM];
   int8_t outgoing[AUTOROLE_MESSAGE_DIM];
-  int8_t task_logits[2];
+  int8_t task_logits[AUTOROLE_TASK_DIM];
   Role role;
 };
 

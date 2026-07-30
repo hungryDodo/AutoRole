@@ -3,6 +3,14 @@
 #include "weights_autorole.h"
 #include <string.h>
 
+#if !defined(AUTOROLE_QUANT_CONTRACT_Q7_V1) || AUTOROLE_QUANT_CONTRACT_Q7_V1 != 1
+#error "weights_autorole.h must declare the legacy_q7_v1 numerical contract"
+#endif
+
+#if !defined(AUTOROLE_Q7_FRACTION_BITS) || AUTOROLE_Q7_FRACTION_BITS != 7
+#error "legacy_q7_v1 requires seven fractional bits"
+#endif
+
 namespace {
 
 constexpr int kSensorInputDim = AUTOROLE_SENSOR_DIM * 2;
@@ -19,6 +27,7 @@ static int8_t clamp_s8(int32_t x) {
 }
 
 static int32_t round_shift_q7(int32_t x) {
+  // Divide by 128, round half away from zero. Python integer_reference.py mirrors this.
   if (x >= 0) return (x + 64) >> 7;
   return -((-x + 64) >> 7);
 }
