@@ -1,5 +1,5 @@
 param(
-    [string]$Board = "nrf52840dk_nrf52840",
+    [string]$Board = "nrf52840dk/nrf52840",
     [int]$RoleSeconds = 600
 )
 

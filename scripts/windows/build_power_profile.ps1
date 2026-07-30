@@ -1,6 +1,6 @@
 param(
     [int]$RoleSeconds = 30,
-    [string]$Board = "nrf52840dk_nrf52840"
+    [string]$Board = "nrf52840dk/nrf52840"
 )
 
 $ErrorActionPreference = "Stop"
@@ -11,7 +11,7 @@ if ($RoleSeconds -le 0) {
 
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 $ApplicationDir = Join-Path $RepoRoot "firmware\nrf52840\power_profile"
-$BuildDir = Join-Path $RepoRoot "firmware\nrf52840\build"
+$BuildDir = Join-Path $RepoRoot "firmware\nrf52840\build_power_profile"
 $HexPath = Join-Path $BuildDir "zephyr\zephyr.hex"
 
 Set-Location $RepoRoot

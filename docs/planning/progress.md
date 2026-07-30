@@ -1,5 +1,18 @@
 # Progress
 
+## 2026-07-30 RA Functional Integration
+
+- Audited all five commits in the only remote branches ahead of main rather than merging a
+  branch wholesale; classification is recorded in `docs/planning/ra_integration_20260730.md`.
+- Cherry-picked the independent role power profiler (`fd7bada` -> `fdb3111`), then ran 11
+  related firmware tests plus non-Zephyr C++ syntax checks successfully.
+- Cherry-picked fixed-role/low-power profiling support (`c426411` -> `f30d619`), then repeated
+  the same 11-test/static-C++ gate successfully.
+- Kept the normal four-thread firmware runtime and explicitly rejected `58b0767`, which
+  replaced it with a blocking discrete-role power-test loop.
+- Adapted the retained profiling tools to the Zephyr 3.7 slash-qualified board name and a
+  dedicated build directory; added a static test for fixed-role UART-off builds.
+
 ## 2026-07-30 Main-Branch Iteration Baseline
 
 - Read the required startup/planning files in repository order; both requested local skills

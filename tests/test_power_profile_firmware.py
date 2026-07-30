@@ -38,8 +38,21 @@ def test_power_profile_uses_int8_inference_without_radio():
 def test_windows_power_profile_build_contract():
     script = Path("scripts/windows/build_power_profile.ps1").read_text()
 
-    assert "nrf52840dk_nrf52840" in script
+    assert "nrf52840dk/nrf52840" in script
     assert "AUTOROLE_PROFILE_POWER=1" in script
     assert "AUTOROLE_POWER_ROLE_SECONDS=$RoleSeconds" in script
-    assert 'firmware\\nrf52840\\build' in script
+    assert 'firmware\\nrf52840\\build_power_profile' in script
     assert "POWER_PROFILE_HEX=" in script
+
+
+def test_fixed_role_low_power_build_contract():
+    cmake = (ROOT / "power_profile/CMakeLists.txt").read_text()
+    source = (ROOT / "src/power_profile.cpp").read_text()
+    config = (ROOT / "power_profile/low_power.conf").read_text()
+    script = Path("scripts/windows/build_low_power_roles.ps1").read_text()
+
+    assert "AUTOROLE_POWER_FIXED_ROLE" in cmake
+    assert "AUTOROLE_POWER_UART_MARKERS" in source
+    assert "CONFIG_SERIAL=n" in config
+    assert "nrf52840dk/nrf52840" in script
+    assert "AUTOROLE_POWER_UART_MARKERS=0" in script

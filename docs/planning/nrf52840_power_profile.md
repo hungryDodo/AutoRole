@@ -43,9 +43,9 @@ Equivalent command:
 
 ```powershell
 west build -p always `
-  -b nrf52840dk_nrf52840 `
+  -b nrf52840dk/nrf52840 `
   firmware\nrf52840\power_profile `
-  -d firmware\nrf52840\build `
+  -d firmware\nrf52840\build_power_profile `
   -- `
   -DAUTOROLE_PROFILE_POWER=1 `
   -DAUTOROLE_POWER_ROLE_SECONDS=30
@@ -54,7 +54,7 @@ west build -p always `
 Expected image:
 
 ```text
-firmware/nrf52840/build/zephyr/zephyr.hex
+firmware/nrf52840/build_power_profile/zephyr/zephyr.hex
 ```
 
 ## Measurement boundary
