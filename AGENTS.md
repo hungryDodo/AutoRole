@@ -68,6 +68,16 @@ Do not:
 - Do not add `Co-authored-by` trailers for an AI tool. Attribution and blame must resolve to the
   responsible human contributors.
 
+## Code File Size
+
+- Keep hand-written code files near or below 500 lines when practical.
+- Treat 600 lines as a hard review threshold. Split files above it by responsibility before
+  adding more behavior.
+- Generated code, lockfiles, vendored sources, and append-only evidence logs are exempt from the
+  numeric limit, but must still be justified and kept out of hand-written modules.
+- Do not split cohesive code merely to reduce a line count; use the audit to expose mixed
+  responsibilities and oversized interfaces.
+
 ## Testing Conventions
 
 - Every phase must define smoke tests and acceptance tests.

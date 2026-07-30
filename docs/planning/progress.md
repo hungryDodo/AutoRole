@@ -1,5 +1,20 @@
 # Progress
 
+## 2026-07-30 Repository Hygiene And Code-Length Audit
+
+- Audited every tracked hand-written Python, C/C++, shell, PowerShell, CMake, Make and Docker file.
+  The maximum is 437 lines (`board_farm.py`), followed by 394 lines (`main.cpp`); none requires
+  refactoring under the 500-line target / 600-line ceiling.
+- Added an automated 600-line repository hygiene test and recorded the rule in `AGENTS.md`.
+- Removed transient backup bundles, `/tmp/autorole*` build/training/log outputs, local Python and
+  pytest caches, superseded unreferenced hardware logs, generated paper PDF/BibTeX output, four
+  redundant early planning documents, and unreachable rewrite objects. The locked `.venv`,
+  referenced raw hardware evidence, generated firmware headers, paper figure inputs, and the
+  deliberate ESP32 archive tag remain intentional.
+- Verification: the new repository-hygiene test passed; `make smoke` passed with 59 tests and
+  4 expected fixture/platform skips, followed by the simulator and eight-candidate architecture
+  smoke. `git diff --check` also passed.
+
 ## 2026-07-30 @yuanhao-bai Post-Merge Quality Audit
 
 - Re-reviewed all five source commits by behavior rather than conflict status. The two telemetry
@@ -40,7 +55,7 @@
 - Verified both source branch tips are ancestors of `main`, replaced the incorrectly attributed
   remote history using an exact-SHA `--force-with-lease`, and deleted both redundant @yuanhao-bai source
   refs. `git ls-remote --heads origin` now reports only `main`; the pre-existing
-  `esp32-archive-20260707` archive is a tag, not a branch.
+  `esp32-archive-20260707` archive remains a deliberate tag, not a branch or temporary backup.
 - The pre-repair full tracked-text blame contained 7,024 `AutoRole Handoff` lines in addition to
   hungryDodo and @yuanhao-bai. The final audit contains only hungryDodo and @yuanhao-bai. No current tracked
   line, active first-parent nRF52840 commit, or reachable commit identity uses `Codex`.
@@ -67,8 +82,8 @@
   rather than the mere presence of a light, is the identity proof. Nodes 3/4 cannot be flashed
   until a fourth/fifth probe serial enumerates.
 - Removed completed local backup/integration branches at the user's request. Only local `main`
-  remains; no tag was created. The older `esp32-archive-20260707` tag was pre-existing and remains
-  the deliberate obsolete-platform archive.
+  remains; no new tag was created. The older `esp32-archive-20260707` tag remains the deliberate
+  obsolete-platform archive.
 
 ## 2026-07-30 QAT, CMSIS-NN, And Bounded Scratch Iteration
 
@@ -318,7 +333,8 @@
 
 ## 2026-07-07
 
-- Archived the previous ESP32-era repository state in git tag `esp32-archive-20260707`.
+- Archived the previous ESP32-era repository state in git tag `esp32-archive-20260707`; this
+  deliberate tag remains outside the active nRF52840 tree.
 - Replaced the active tree with the contents of `autorole-tiny.zip`.
 - Restored Docker, compose, git-ignore, and development environment files.
 - Aligned Docker with a PyTorch CUDA development image and host-network compose defaults.

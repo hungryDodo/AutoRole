@@ -21,7 +21,7 @@
   replacement. Minimal active versions were restored so future agent work has a stable
   workflow and planning record.
 - ESP32 implementation work remains archived in git tag `esp32-archive-20260707`; the active
-  tree should stay focused on nRF52840.
+  tree stays focused on nRF52840 and the deliberate archive tag is not a cleanup target.
 - @yuanhao-bai's two source branches were `origin/yuanhao-telemetry-test` (four commits) and
   `origin/yuanhao/large-model-power-profile` (the same chain plus one commit). Their full ancestry
   is now merged into main after functional classification.
@@ -50,6 +50,18 @@
   intended console/relay backend; the final ELF linked successfully.
 - The verified GitHub login is @yuanhao-bai. Use that exact mention in contributor prose and
   commit messages while preserving the original Git author metadata.
+
+## 2026-07-30 Repository Hygiene And Code Size
+
+- The longest hand-written code file is `scripts/hardware/board_farm.py` at 437 lines; firmware
+  `main.cpp` is 394 lines. No hand-written file reaches 500 lines, so no speculative split is
+  justified. A repository test now fails when one exceeds the 600-line review ceiling.
+- `.venv` is intentionally retained because the locked uv environment is a project deliverable.
+  Generated firmware headers and paper figure PDFs are also retained because firmware/paper builds
+  consume them directly.
+- Python/pytest/package caches, one-off `/tmp/autorole*` outputs, history-rewrite bundles,
+  superseded hardware logs, generated paper output, redundant early planning documents, reflogs,
+  and unreachable rewrite objects are cleanup targets. The deliberate ESP32 archive tag remains.
 
 ## 2026-07-30 Physical Board Identity
 

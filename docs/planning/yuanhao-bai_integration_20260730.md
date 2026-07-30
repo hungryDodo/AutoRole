@@ -9,7 +9,8 @@
 
 Both start at `e30adac`, so the latter is the complete candidate chain. A temporary safety branch
 was used during the first classification and removed afterward; the only local branch is `main`.
-The pre-existing `esp32-archive-20260707` tag remains the obsolete-platform archive.
+The pre-existing `esp32-archive-20260707` tag remains the deliberate obsolete-platform archive;
+it is not an active branch or part of the current integration surface.
 
 ## Functional Classification
 

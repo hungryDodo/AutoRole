@@ -1,5 +1,9 @@
 # Current Task
 
+The active focus includes repository hygiene and a hand-written code-size guard: remove
+recoverable backup/bundle/cache/build clutter, keep only referenced evidence, and enforce review
+before any code file exceeds 600 lines.
+
 ## Focus
 
 Main-branch hardware identification and quantized deployment closure: make every enumerated
