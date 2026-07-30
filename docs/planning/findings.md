@@ -22,19 +22,34 @@
   workflow and planning record.
 - ESP32 implementation work remains archived in git tag `esp32-archive-20260707`; the active
   tree should stay focused on nRF52840.
-- Yuanhao's two source branches were `origin/yuanhao-telemetry-test` (four commits) and
+- @yuanhao-bai's two source branches were `origin/yuanhao-telemetry-test` (four commits) and
   `origin/yuanhao/large-model-power-profile` (the same chain plus one commit). Their full ancestry
   is now merged into main after functional classification.
-- The temporary Yuanhao integration and pre-integration safety branches were local safeguards during
+- The temporary @yuanhao-bai integration and pre-integration safety branches were local safeguards during
   the audit, not deliverables. They were deleted after integration verification at the user's
   request. Local branch state is now only `main`; ordinary commit ancestry preserves the history.
 - The repository-local identity `AutoRole Codex <autorole-codex@local>` incorrectly attributed 19
   recent nRF52840 commits; 14 foundational nRF52840 commits also used the non-human
   `AutoRole Handoff` identity. The active mainline now uses the verified
-  `hungryDodo <gr_yao@126.com>` identity, while Yuanhao-authored commits retain
-  `Yuanhao Bai <408532538@qq.com>` as author. A full current-tree blame contains only hungryDodo
-  and Yuanhao. Older pre-nRF52840 ancestry still contains service identities without enough Git
+  `hungryDodo <gr_yao@126.com>` identity, while @yuanhao-bai commits retain their original author
+  metadata. A full current-tree blame contains only hungryDodo and @yuanhao-bai. Older
+  pre-nRF52840 ancestry still contains service identities without enough Git
   provenance for safe reassignment, but none owns a current tracked line.
+
+## 2026-07-30 @yuanhao-bai Merge Quality Boundary
+
+- A clean Git merge was not used as a correctness signal. Of @yuanhao-bai's five source commits, two
+  telemetry ideas were reimplemented in the versioned AR1 protocol, the blocking replacement of
+  normal `main.cpp` was excluded from the active tree, and two isolated profiling changes were
+  retained/adapted.
+- Twenty targeted tests and seven fresh Zephyr images passed: normal runtime, cycling profiler,
+  and sleep/sentinel/scout/relay/reporter fixed-role builds. This closes source/static/link gates.
+  It does not close board runtime, current measurement, or energy-comparability gates.
+- The normal Zephyr build emits a non-fatal board-default warning that `USE_SEGGER_RTT=y` resolves
+  to `n` because the minimal workspace does not include SEGGER RTT support. UART remains the
+  intended console/relay backend; the final ELF linked successfully.
+- The verified GitHub login is @yuanhao-bai. Use that exact mention in contributor prose and
+  commit messages while preserving the original Git author metadata.
 
 ## 2026-07-30 Physical Board Identity
 

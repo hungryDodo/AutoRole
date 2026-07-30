@@ -1,8 +1,8 @@
-# Yuanhao Integration Record — 2026-07-30
+# @yuanhao-bai Integration Record — 2026-07-30
 
 ## Discovery
 
-Yuanhao's work was present in these two branches after `git fetch --all --prune`:
+@yuanhao-bai's work was present in these two branches after `git fetch --all --prune`:
 
 - `origin/yuanhao-telemetry-test`: four commits ahead.
 - `origin/yuanhao/large-model-power-profile`: the same four commits plus one.
@@ -23,16 +23,34 @@ The pre-existing `esp32-archive-20260707` tag remains the obsolete-platform arch
 
 ## Verification Boundary
 
-The two retained commits have Python/static C++ evidence. A real Zephyr build and hardware
-power measurement remain separate acceptance gates; no energy claim is made from source
-inspection. The normal firmware entry point remains the four-thread Zephyr runtime.
+The two retained commits have Python/static C++ evidence and fresh Zephyr 3.7 builds. The normal
+firmware entry point remains the four-thread Zephyr runtime. Real fixed-role execution and power
+instrument measurements remain separate acceptance gates; no energy claim is made from source or
+build inspection.
+
+The post-merge quality audit passed 20 targeted tests covering the power application, normal
+firmware structure, board tooling, and integer golden contract. Fresh nRF52840 builds measured:
+
+| image | Flash | static SRAM | exported parameter bytes |
+| --- | ---: | ---: | ---: |
+| normal four-thread AR1 runtime | 31,528 B | 13,200 B | 3,831 B |
+| cycling power profiler with UART markers | 23,272 B | 7,552 B | 3,831 B |
+| fixed sleep, UART/console disabled | 11,642 B | 7,360 B | 0 B after dead-code elimination |
+| fixed sentinel/scout | 17,886 B | 7,488 B | 3,831 B |
+| fixed relay | 18,062 B | 7,488 B | 3,831 B |
+| fixed reporter | 17,934 B | 7,488 B | 3,831 B |
+
+The zero parameter count in the fixed-sleep ELF is intentional: that image never invokes the
+model, so the linker removes its unused weights. The four active fixed-role images retain all
+3,831 parameter bytes. Their merged Kconfig files were also checked to leave serial and printk
+disabled.
 
 ## Patch-Equivalence And Convergence Audit
 
 Before convergence, GitHub exposed `main`, `yuanhao-telemetry-test`, and
 `yuanhao/large-model-power-profile`.
 
-The pre-convergence `git cherry main <branch>` audit reported Yuanhao's two power-profile commits
+The pre-convergence `git cherry main <branch>` audit reported @yuanhao-bai's two power-profile commits
 with `-`, meaning their patches were already represented on `main`. The three earlier commits
 showed `+` because they were not cherry-picked byte-for-byte:
 
@@ -53,7 +71,7 @@ git show --stat c426411
 
 The complete `yuanhao/large-model-power-profile` ancestry, which contains the telemetry branch,
 is now merged into `main` with the current validated main tree retained. This records all five
-original Yuanhao commits in main ancestry while the classified implementations above remain the
+original @yuanhao-bai commits in main ancestry while the classified implementations above remain the
 active files. Both source branch tips were verified with `git merge-base --is-ancestor` before
 the remote branches were deleted. GitHub therefore converges to a single active `main` branch.
 
@@ -65,10 +83,16 @@ The repository-local Git identity had incorrectly been set to
 identities:
 
 - AutoRole iteration commits: `hungryDodo <gr_yao@126.com>` as author and committer.
-- Yuanhao commits: `Yuanhao Bai <408532538@qq.com>` remains author; hungryDodo is committer for
-  the integration copies.
+- @yuanhao-bai commits retain their original Git author identity; hungryDodo is committer for the
+  integration copies.
 
 No source-tree change resulted from the attribution rewrite. Verified recovery bundles were
 created outside the repository before each operation. Older pre-nRF52840 ancestry contains other
 service identities whose human provenance is not known; those were not reassigned speculatively,
 and the full current-tree blame confirms that none owns an active line.
+
+## Contributor Link
+
+The verified GitHub login is @yuanhao-bai. Contributor prose and commit/merge messages use that
+exact mention so GitHub can link to the account. Git author metadata remains unchanged because it
+is the source of commit ownership; the clickable mention supplements rather than replaces it.

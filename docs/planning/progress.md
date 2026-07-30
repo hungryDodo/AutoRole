@@ -1,6 +1,24 @@
 # Progress
 
-## 2026-07-30 Git Attribution And Yuanhao Branch Convergence
+## 2026-07-30 @yuanhao-bai Post-Merge Quality Audit
+
+- Re-reviewed all five source commits by behavior rather than conflict status. The two telemetry
+  prototypes remain superseded by structured `AR1 BOOT/STEP/TX/RX/MEM`; the blocking `main.cpp`
+  rewrite remains historical-only because it deletes the sensor, inference, radio and scheduler
+  threads. Only the independent profiler and fixed-role low-power support are active.
+- Ran `uv run pytest -q tests/test_power_profile_firmware.py tests/test_firmware_static.py
+  tests/test_board_farm.py tests/test_int8_golden.py`: 20 passed.
+- Built the normal four-thread runtime, cycling power profiler, and all five fixed-role low-power
+  variants with pinned Zephyr 3.7 / SDK 0.16.8. All linked successfully. The normal runtime uses
+  31,528 B Flash / 13,200 B static SRAM; profiler images span 11,642--23,272 B Flash and
+  7,360--7,552 B static SRAM. All active fixed roles retain 3,831 exported parameter bytes; the
+  sleep-only link intentionally eliminates unused model weights.
+- The build audit does not replace real-board fixed-role execution or instrumented current
+  measurement. Those remain required before accepting the profiler's energy results.
+- The verified GitHub login is @yuanhao-bai. Contributor references and commit/merge messages use
+  that exact mention; the original Git author metadata remains unchanged.
+
+## 2026-07-30 Git Attribution And @yuanhao-bai Branch Convergence
 
 - Found the attribution defect in repository-local `.git/config`: it set every new commit to
   `AutoRole Codex <autorole-codex@local>`. No tracked source or project configuration required
@@ -11,20 +29,20 @@
   19 recent nRF52840 commits misattributed to `AutoRole Codex` and 14 foundational commits
   attributed to the non-human `AutoRole Handoff`. All 33 active mainline commits were rewritten
   to verified humans: AutoRole iteration commits now use hungryDodo as author and committer;
-  Yuanhao's integrated changes retain `Yuanhao Bai <408532538@qq.com>` as author and record
-  hungryDodo as integrator/committer. Tree-object equality checks confirmed that metadata rewrites
+  @yuanhao-bai's integrated changes retain their original author metadata and record hungryDodo as
+  integrator/committer. Tree-object equality checks confirmed that metadata rewrites
   did not change the validated files.
 - Merged the complete `origin/yuanhao/large-model-power-profile` ancestry into `main` after the
   functional audit. This includes its `yuanhao-telemetry-test` ancestor and all five original
-  Yuanhao commits. The merge keeps the current validated runtime tree: structured AR1 telemetry
+  @yuanhao-bai commits. The merge keeps the current validated runtime tree: structured AR1 telemetry
   supersedes the two prototypes, the independent profiler/fixed-role support remains active,
   and the blocking `main.cpp` experiment is retained only as historical ancestry.
 - Verified both source branch tips are ancestors of `main`, replaced the incorrectly attributed
-  remote history using an exact-SHA `--force-with-lease`, and deleted both redundant Yuanhao source
+  remote history using an exact-SHA `--force-with-lease`, and deleted both redundant @yuanhao-bai source
   refs. `git ls-remote --heads origin` now reports only `main`; the pre-existing
   `esp32-archive-20260707` archive is a tag, not a branch.
 - The pre-repair full tracked-text blame contained 7,024 `AutoRole Handoff` lines in addition to
-  hungryDodo and Yuanhao. The final audit contains only hungryDodo and Yuanhao. No current tracked
+  hungryDodo and @yuanhao-bai. The final audit contains only hungryDodo and @yuanhao-bai. No current tracked
   line, active first-parent nRF52840 commit, or reachable commit identity uses `Codex`.
 - Regression before publishing the rewritten history: `make smoke` passed with 58 tests, 4
   expected fixture/platform skips, Python compileall, the 8-step simulator and the 8-candidate
@@ -109,9 +127,9 @@
   weights from memory-mapped Flash while bounded tile/layer working sets keep peak SRAM available
   for Zephyr, stacks, mailboxes and radio buffers. Explicit Flash-to-RAM weight staging remains a
   separate measured latency/energy experiment.
-- Fresh Yuanhao audit: the two power commits are patch-equivalent on `main`; two telemetry ideas
+- Fresh @yuanhao-bai audit: the two power commits are patch-equivalent on `main`; two telemetry ideas
   were superseded by structured AR1 telemetry; the blocking `main.cpp` experiment remains inactive.
-  The complete Yuanhao source ancestry is now merged into `main`, allowing the two redundant remote
+  The complete @yuanhao-bai source ancestry is now merged into `main`, allowing the two redundant remote
   source branches to be removed after the final regression.
 - Targeted identity/capacity/quantization/static tests: 19 passed. Final `make smoke` completed
   with 58 passed, 4 expected fixture/platform skips, compileall, the 8-step simulator and the
@@ -254,10 +272,10 @@
 - Verification: `uv run pytest -q tests/test_export.py tests/test_int8_golden.py
   tests/test_firmware_static.py` passed with 12 tests; host C++ syntax checks also passed.
 
-## 2026-07-30 Yuanhao Functional Integration
+## 2026-07-30 @yuanhao-bai Functional Integration
 
-- Audited all five commits in Yuanhao's two remote branches; classification is recorded in
-  `docs/planning/yuanhao_integration_20260730.md`.
+- Audited all five commits in @yuanhao-bai's two remote branches; classification is recorded in
+  `docs/planning/yuanhao-bai_integration_20260730.md`.
 - Integrated the independent role power profiler from `fd7bada`, then ran 11
   related firmware tests plus non-Zephyr C++ syntax checks successfully.
 - Integrated fixed-role/low-power profiling support from `c426411`, then repeated

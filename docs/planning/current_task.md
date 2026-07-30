@@ -17,7 +17,7 @@ hub; energy, real-dataset quality, and direct-radio results remain explicitly un
 ## Scope
 
 - Create and lock the project-local `uv` environment; retain CPU operation when CUDA is absent.
-- Keep only `main` after the completed Yuanhao integration; rely on ordinary commit history.
+- Keep only `main` after the completed @yuanhao-bai integration; rely on ordinary commit history.
 - Establish Python integer reference/C++ golden parity and traceable continuous-role interfaces.
 - Audit firmware memory and create repeatable board discovery/build/flash/log/topology tools.
 - Add the smallest useful simulation, CTDE, architecture-registry, and capacity-search seams.
@@ -40,7 +40,7 @@ performance claims remain pending.
 
 ## Guardrails
 
-- Do not reapply superseded Yuanhao test code over the validated runtime or restore archived ESP32 code.
+- Do not reapply superseded @yuanhao-bai test code over the validated runtime or restore archived ESP32 code.
 - Do not claim hardware, energy, or model-quality results without captured measurements.
 - Do not let direct-radio bring-up block the USB/serial relay closure.
 - Keep each implementation group independently testable and commit only verified groups.
