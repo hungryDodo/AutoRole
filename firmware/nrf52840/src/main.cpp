@@ -18,6 +18,7 @@ constexpr int kBasePeriodMs = AUTOROLE_BASE_PERIOD_MS;
 constexpr int kSensorQueueDepth = 2;
 constexpr int kRadioQueueDepth = 2;
 constexpr int kThreadStackBytes = 1024;
+constexpr int kInferenceStackBytes = AUTOROLE_INFERENCE_STACK_BYTES;
 
 struct SensorFrame {
   uint16_t seq;
@@ -58,7 +59,7 @@ K_MSGQ_DEFINE(sensor_queue, sizeof(SensorFrame), kSensorQueueDepth, 4);
 K_MSGQ_DEFINE(radio_queue, sizeof(InferenceResult), kRadioQueueDepth, 4);
 
 K_THREAD_STACK_DEFINE(sensor_stack, kThreadStackBytes);
-K_THREAD_STACK_DEFINE(inference_stack, kThreadStackBytes);
+K_THREAD_STACK_DEFINE(inference_stack, kInferenceStackBytes);
 K_THREAD_STACK_DEFINE(radio_stack, kThreadStackBytes);
 K_THREAD_STACK_DEFINE(scheduler_stack, kThreadStackBytes);
 
@@ -338,7 +339,7 @@ static void print_memory_telemetry() {
          static_cast<unsigned int>(radio_free),
          static_cast<unsigned int>(scheduler_free),
          static_cast<unsigned int>(main_free),
-         kThreadStackBytes, kThreadStackBytes, kThreadStackBytes, kThreadStackBytes,
+         kThreadStackBytes, kInferenceStackBytes, kThreadStackBytes, kThreadStackBytes,
          CONFIG_MAIN_STACK_SIZE);
   k_mutex_unlock(&telemetry_mutex);
 }

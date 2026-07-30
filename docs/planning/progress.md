@@ -1,5 +1,30 @@
 # Progress
 
+## 2026-07-30 First Compile-And-Run Capacity Boundary
+
+- Made every firmware tensor dimension, generated-weight directory and inference-stack
+  reservation explicit CMake inputs, so capacity candidates do not rewrite the tracked model.
+- Added `scripts/hardware/search_capacity.py` with deterministic Q7 export, dry-run commands,
+  incremental JSON reports and real Zephyr ELF/section/stack analysis.
+- Coarse searched width 16--304, then resolved the adjacent boundary:
+  - width 289: 1,015,023 exported parameter/bias bytes; linked at 1,042,320 B Flash
+    (99.403%) and 17,552 B static SRAM (6.696%).
+  - width 290: 1,022,015 parameter/bias bytes; link failed because `rodata` overflowed Flash
+    by 720 B.
+- Programmed width 289 to real node 0 with OpenOCD verify and ran it in a three-board ring.
+  A captured 20-second interval produced 40 STEP reports, 36 RX acknowledgements and four
+  stable stack reports. Mean inference was 5,181.675 cycles / 158.13 ms; inference-stack
+  high-water was 3,504 of 5,120 B. No fault/reset was observed.
+- Restored node 0 to the verified width-16 board-farm image after the boundary experiment.
+  A final six-second three-node line check then observed STEP/TX on every node and 21/21
+  scheduled deliveries acknowledged.
+- Detailed table, acceptance limits and commands are in
+  `docs/planning/capacity_20260730.md`; raw ignored runtime evidence is
+  `artifacts/hardware/20260730/capacity-w289-runtime.jsonl`.
+- Targeted capacity/firmware tests: 10 passed. Final `make smoke`: 45 passed, 4 dataset-fixture
+  skips, then simulation and eight-candidate architecture smoke passed; compileall, shell
+  syntax, capacity dry-run and `git diff --check` also passed.
+
 ## 2026-07-30 Real nRF52840 Build, Flash, And Relay Closure
 
 - Locked the Zephyr build Python dependencies into `uv.lock`; `uv sync --frozen` now provides

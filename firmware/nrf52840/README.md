@@ -113,3 +113,18 @@ mesh, seeded random-connected, 100% loss, 100 ms delay, disconnect and recovery 
 Raw JSONL evidence is written under ignored `artifacts/hardware/`. The privileged wrapper grants
 the container host-device access; use it only on a trusted workstation. Board names may differ
 for non-DK hardware; update the board and overlay deliberately.
+
+## Capacity search
+
+The first real capacity tool scales the current cell without editing tracked generated files:
+
+```bash
+uv run python scripts/hardware/search_capacity.py --dry-run
+uv run python scripts/hardware/search_capacity.py
+```
+
+It exports each deterministic probe into `/tmp`, performs actual Zephyr builds, reports Flash,
+static SRAM and compiler stack frames, and stops at the first failure by default. A successful
+link is only a candidate: flash it, require BOOT/STEP/MEM telemetry and inspect runtime stack
+high-water before calling it stable. The measured 2026-07-30 boundary and its latency caveat
+are recorded in `docs/planning/capacity_20260730.md`.

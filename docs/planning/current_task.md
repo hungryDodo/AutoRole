@@ -8,10 +8,11 @@ the smallest repeatable one-board then five-board topology/fault smoke loop.
 
 ## Status
 
-In progress as of 2026-07-30. Environment/RA/numeric-contract/continuous-role/CTDE work is
-integrated. The real board loop is working on all three probes that currently enumerate; the
-next active focus is compile-and-run capacity boundary search and final regression. A true
-five-board run remains pending because two expected boards are not visible to USB.
+Initial iteration closed as of 2026-07-30. Environment/RA/numeric-contract/continuous-role/
+CTDE work is integrated. The real board loop works on all three probes that currently
+enumerate, and the first compile-and-run capacity boundary is measured. A true five-board run
+remains pending because two expected boards are not visible to USB; energy and direct-radio
+results also remain explicitly unclaimed.
 
 ## Scope
 
@@ -24,11 +25,14 @@ five-board run remains pending because two expected boards are not visible to US
 
 ## Result
 
-Partial closure with hardware evidence: three nRF52840 targets build, recover, flash, verify,
+Runnable closure with scoped hardware evidence: three nRF52840 targets build, recover, flash, verify,
 boot, execute the integer model and exchange messages through host-selected graphs. Line,
 star, ring, mesh, seeded random-connected, total loss, 100 ms delay, disconnect and recovery
-scenarios passed on those three boards. This is smoke evidence only; five-board, energy and
-research-quality performance claims remain pending.
+scenarios passed on those three boards. The first cell-width search found width 289 as the
+maximum linked and board-stable point (1,015,023 parameter bytes, 99.403% Flash), immediately
+followed by a width-290 Flash overflow; its 158.13 ms mean latency makes it a capacity bound,
+not a selected design. This is smoke evidence only; five-board, energy and research-quality
+performance claims remain pending.
 
 ## Guardrails
 

@@ -7,6 +7,17 @@ set(AUTOROLE_DEBUG_LEDS 1 CACHE STRING "Enable debug LED behavior")
 set(AUTOROLE_TELEMETRY 0 CACHE STRING "Enable runtime telemetry printk output")
 set(AUTOROLE_USB_RELAY 1 CACHE STRING "Enable the bounded AR1 UART relay protocol")
 set(AUTOROLE_BASE_PERIOD_MS 250 CACHE STRING "Base scheduler period; hardware smoke builds may shorten it")
+set(AUTOROLE_GENERATED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/generated" CACHE PATH "Directory containing weights_autorole.h")
+set(AUTOROLE_SENSOR_DIM 3 CACHE STRING "Sensor input dimensions")
+set(AUTOROLE_HIDDEN_DIM 16 CACHE STRING "Recurrent hidden dimensions")
+set(AUTOROLE_MESSAGE_DIM 8 CACHE STRING "Message dimensions")
+set(AUTOROLE_TASK_DIM 2 CACHE STRING "Task output dimensions")
+set(AUTOROLE_META_DIM 4 CACHE STRING "Mailbox metadata dimensions")
+set(AUTOROLE_SENSOR_EMBED_DIM 16 CACHE STRING "Sensor encoder width")
+set(AUTOROLE_MSG_EMBED_DIM 16 CACHE STRING "Message encoder width")
+set(AUTOROLE_ROLE_COUNT 5 CACHE STRING "Role latent dimensions")
+set(AUTOROLE_MAX_NEIGHBORS 6 CACHE STRING "Mailbox slot count")
+set(AUTOROLE_INFERENCE_STACK_BYTES 1024 CACHE STRING "Inference thread stack reservation")
 
 target_sources(app PRIVATE
   src/main.cpp
@@ -16,13 +27,23 @@ target_sources(app PRIVATE
   src/debug.cpp
 )
 
-target_include_directories(app PRIVATE include generated)
+target_include_directories(app PRIVATE include "${AUTOROLE_GENERATED_DIR}")
 target_compile_definitions(app PRIVATE
   AUTOROLE_NODE_ID=${AUTOROLE_NODE_ID}
   AUTOROLE_DEBUG_LEDS=${AUTOROLE_DEBUG_LEDS}
   AUTOROLE_TELEMETRY=${AUTOROLE_TELEMETRY}
   AUTOROLE_USB_RELAY=${AUTOROLE_USB_RELAY}
   AUTOROLE_BASE_PERIOD_MS=${AUTOROLE_BASE_PERIOD_MS}
+  AUTOROLE_SENSOR_DIM=${AUTOROLE_SENSOR_DIM}
+  AUTOROLE_HIDDEN_DIM=${AUTOROLE_HIDDEN_DIM}
+  AUTOROLE_MESSAGE_DIM=${AUTOROLE_MESSAGE_DIM}
+  AUTOROLE_TASK_DIM=${AUTOROLE_TASK_DIM}
+  AUTOROLE_META_DIM=${AUTOROLE_META_DIM}
+  AUTOROLE_SENSOR_EMBED_DIM=${AUTOROLE_SENSOR_EMBED_DIM}
+  AUTOROLE_MSG_EMBED_DIM=${AUTOROLE_MSG_EMBED_DIM}
+  AUTOROLE_ROLE_COUNT=${AUTOROLE_ROLE_COUNT}
+  AUTOROLE_MAX_NEIGHBORS=${AUTOROLE_MAX_NEIGHBORS}
+  AUTOROLE_INFERENCE_STACK_BYTES=${AUTOROLE_INFERENCE_STACK_BYTES}
 )
 
 # Emit per-function static stack estimates next to application objects.  These

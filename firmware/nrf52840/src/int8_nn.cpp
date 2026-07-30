@@ -1,5 +1,4 @@
 #include "int8_nn.h"
-#include "activation_scales_autorole.h"
 #include "weights_autorole.h"
 #include <string.h>
 

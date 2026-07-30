@@ -138,6 +138,18 @@
 - The first seeded random sample (seed 31) exercised linear, MLP, Conv1D, depthwise Conv1D and
   recurrent candidates with estimated sizes 744–14,848 parameters. It validates the search
   plumbing only.
+- The first real Zephyr width boundary is 289/290 for the current Q7 cell: width 289 consumes
+  99.403% Flash and runs on board, while width 290 overflows Flash by 720 B. This is a
+  build/runtime boundary along one axis, not evidence that width 289 is useful or Pareto-optimal.
+- Width 289 uses only 6.696% static SRAM but needs 158.13 ms mean inference time and a 5,120 B
+  inference stack. Flash, not SRAM, is the first linker limit; latency is the practical limit
+  well before Flash exhaustion for a 20 ms schedule.
+- Runtime stack high-water at width 289 was 3,504 B, close to the compiler's 3,280 B
+  `autorole_step` frame but still larger. Stack reservation must remain candidate-dependent
+  and runtime-validated.
+- The privileged hardware container creates ignored artifact directories as root. Host-side
+  searches must either choose a writable output or fail before computation; the capacity
+  tool now defaults to `/tmp` and checkpoints every candidate.
 
 ## Environment Limitations
 

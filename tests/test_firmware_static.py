@@ -9,6 +9,8 @@ def test_firmware_cmake_exposes_node_id_and_release_flags():
     assert "set(AUTOROLE_TELEMETRY" in text
     assert "set(AUTOROLE_USB_RELAY" in text
     assert "set(AUTOROLE_BASE_PERIOD_MS" in text
+    assert "set(AUTOROLE_GENERATED_DIR" in text
+    assert "set(AUTOROLE_INFERENCE_STACK_BYTES" in text
     assert "target_compile_definitions(app PRIVATE" in text
     assert "AUTOROLE_NODE_ID=${AUTOROLE_NODE_ID}" in text
 
