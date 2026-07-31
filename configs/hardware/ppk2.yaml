@@ -1,0 +1,5 @@
+expected_serial: "D9BCD57B39C3"
+
+# Power-changing commands are intentionally absent until DUT wiring is inspected.
+safety:
+  allow_power_control: false

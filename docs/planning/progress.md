@@ -24,6 +24,14 @@
   primary/secondary VCOM endpoints. A read-only metadata request succeeded on the primary port;
   no DUT lead is attached, DUT output was not enabled, measurement was not started, and the green
   breathing LED is not treated as current-measurement evidence.
+- Added a 134-line hardware module and 104-line CLI for stable PPK2 discovery, bounded read-only
+  metadata access, manifest selection and hardware-free dry-run. The CLI exposes no source-output,
+  voltage, mode, or acquisition mutation. On the real device it returned the complete calibration
+  block, `VDD=3300`, `HW=33591`, `mode=2`, and `Calibrated=0`; that last flag requires an official-app
+  compatibility/golden check before automated current values are accepted.
+- Documented the Source/Ampere wiring gate, target-only USB boundary, eight digital interval lines,
+  raw 32-bit sample/counter contract, GPL separation from the optional IRNAS implementation, and
+  fail-closed trace acceptance rules in `docs/ppk2.md`.
 - Verified the five-node manifest guard and related board-farm tests: `7 passed`.
 
 ## 2026-07-30 Post-Swap Board Fault Isolation

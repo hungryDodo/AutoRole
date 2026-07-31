@@ -31,6 +31,10 @@
   `ppk2-api` is a third-party IRNAS implementation, not a public Nordic API, so automation must
   pin the protocol expectation, default to non-power-changing operations, and fail clearly on
   incompatible firmware.
+- The official app's USB sample word includes ADC, automatic range, a six-bit rolling counter, and
+  all eight digital inputs at the same sample index. Any automation that ignores counter continuity
+  can silently turn USB loss into incorrect energy. The raw words and full calibration metadata are
+  therefore primary artifacts; decoded arrays and summaries are derived artifacts.
 - Final current measurements require correct Source/Ampere wiring, removal of competing DUT
   supply paths, an explicit voltage/current safety check, and a telemetry-free measurement image.
   Digital phase markers require physical GPIO-to-PPK wiring and must be validated against a known

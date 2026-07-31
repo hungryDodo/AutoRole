@@ -44,6 +44,8 @@ For the pinned Zephyr 3.7/SDK 0.16.8/OpenOCD toolchain, run
 `scripts/setup_zephyr.sh`; it installs only the nRF52840 build modules under the user cache.
 Board discovery, build, verified flash, relay, topology and fault commands are documented in
 `firmware/nrf52840/README.md`.
+Safe PPK2 discovery, the current no-DUT boundary, wiring gates, digital phase markers and trace
+acceptance rules are documented in `docs/ppk2.md`.
 The current model/QAT/operator/memory findings and the distinction between the 20 ms scheduling
 target and the Flash capacity bound are recorded in
 `docs/planning/model_quant_memory_research_20260730.md`.
