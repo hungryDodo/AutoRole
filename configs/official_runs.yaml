@@ -17,13 +17,6 @@ datasets:
     preprocess_config: configs/datasets/lwsndr.yaml
     processed: data/processed/official/lwsndr_multihop
     raw_role: labelled_event_dataset
-  indoor_fire_detection:
-    preprocess_config: configs/datasets/indoor_fire.yaml
-    processed: data/processed/official/indoor_fire_detection
-    raw_role: external_validation_dataset
-    availability: manual_optional
-    raw_root: indoor_fire
-    required_glob: "*.csv"
 
 tasks:
   intel_masked_reconstruction:
@@ -41,11 +34,6 @@ tasks:
     dataset: lwsndr_multihop
     primary_metrics: [accuracy, precision, recall, f1, auroc]
     paper_figures: [labelled_event_detection]
-  indoor_fire_external_event:
-    config: configs/experiments/indoor_fire_external_event.yaml
-    dataset: indoor_fire_detection
-    primary_metrics: [accuracy, precision, recall, f1]
-    paper_figures: [external_validation]
 
 methods:
   teacher:

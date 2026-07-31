@@ -1,0 +1,17 @@
+include: ../default.yaml
+data:
+  dataset: uci_hydraulic_pressure
+  processed_dir: data/processed/official/uci_hydraulic_pressure
+experiment:
+  name: uci_hydraulic_temporal_multitask
+  task: masked_reconstruction_forecast_aggregation_event
+  mask_ratio: 0.15
+  mask_mode: temporal_block
+  block_length: 4
+  forecast_horizon: 1
+graph:
+  policy_topology: random_connected
+  policy_topology_seed: 23
+  max_neighbors: 4
+training:
+  precision: amp_fp16

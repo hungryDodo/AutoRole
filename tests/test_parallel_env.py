@@ -139,6 +139,36 @@ def test_continuous_role_gates_change_real_environment_behavior():
     assert not any(event.get("dst") == 1 and event["event"] == "enqueue" for event in traces)
     assert infos["node_2"]["payload_elements"] == cfg["model"]["message_dim"] // 2
     assert not infos["node_2"]["role_active"][3]
+    assert "task_output" in infos["node_2"]
+
+
+def test_task_gate_off_is_penalized_as_abstention_not_negative_prediction():
+    cfg = load_config("configs/continuous_role_smoke.yaml")
+    cfg["data"]["num_nodes"] = 2
+    cfg["data"]["num_steps"] = 1
+    cfg["graph"]["max_neighbors"] = 1
+    cfg.setdefault("environment", {})["task_abstain_penalty"] = 0.75
+    topology = named_topology(2, "line", max_neighbors=1)
+    env = AutoRoleParallelEnv(
+        cfg,
+        physical_topology=topology,
+        communication_topology=topology,
+    )
+    env.reset(seed=11)
+    actions = {
+        agent: {
+            "message": np.zeros(cfg["model"]["message_dim"], dtype=np.float32),
+            "task": [0.0],
+            "role_action": [1.0, 1.0, 1.0, 1.0, 0.0],
+        }
+        for agent in env.possible_agents
+    }
+
+    _, rewards, _, _, infos = env.step(actions)
+
+    assert all(reward == -0.75 for reward in rewards.values())
+    assert all(not info["task_active"] for info in infos.values())
+    assert all(info["task_error"] == 0.75 for info in infos.values())
 
 
 def test_duty_cycle_scheduler_is_seed_free_and_fractional():

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.train.official import STAGES, train_official_stage
-from autorole.utils.config import load_config
+from autorole.utils.config import apply_overrides, load_config
 
 
 def main() -> None:
@@ -25,6 +25,14 @@ def main() -> None:
     parser.add_argument("--max-steps", type=int, default=None)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--precision", choices=["fp32", "amp_fp16"], default=None)
+    parser.add_argument(
+        "--set",
+        dest="overrides",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="Repeatable dotted YAML config override, for example model.hidden_dim=32.",
+    )
     parser.add_argument("--run-kind", choices=["exploratory", "official"], default="exploratory")
     parser.add_argument("--paper-eligible", action="store_true")
     parser.add_argument(
@@ -36,7 +44,10 @@ def main() -> None:
         help="Required student/AutoRole parent checkpoint for AutoRole or QAT.",
     )
     args = parser.parse_args()
-    cfg = load_config(args.config)
+    try:
+        cfg = apply_overrides(load_config(args.config), args.overrides)
+    except ValueError as error:
+        parser.error(str(error))
     if args.precision is not None:
         cfg.setdefault("training", {})["precision"] = args.precision
     rows = train_official_stage(

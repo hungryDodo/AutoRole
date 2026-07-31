@@ -26,6 +26,10 @@ data:
 
 graph:
   mode: software_defined
+  # `dataset` preserves a measured graph. Real fire experiments override this
+  # with a seeded virtual graph while keeping absent physical geometry absent.
+  policy_topology: dataset
+  policy_topology_seed: 23
   neighbor_strategy: knn
   max_neighbors: 4
   radius_m: 1.6
@@ -59,6 +63,7 @@ model:
   meta_dim: 4
   msg_embed_dim: 16
   sensor_embed_dim: 16
+  state_depth: 2
   role_count: 5
   role_latent_dim: 5
   activation: relu
@@ -79,6 +84,10 @@ training:
   epochs: 3
   max_steps_per_epoch: 4
   communication_rounds: 2
+  # When max_steps subsamples a rare-event sequence, retain causal chunks and
+  # expose at least this fraction of positive chunks. Class weights are still
+  # computed from the selected elements.
+  min_positive_chunk_fraction: 0.25
   damage:
     node_dropout: 0.10
     link_dropout: 0.10
@@ -108,3 +117,7 @@ hardware:
   debug_leds: true
   ota_enabled: false
   telemetry_enabled: false
+
+environment:
+  # A disabled task/report gate is an abstention, not a negative prediction.
+  task_abstain_penalty: 1.0

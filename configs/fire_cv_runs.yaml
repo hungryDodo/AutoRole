@@ -1,0 +1,113 @@
+artifact_policy:
+  smoke_processed_root: data/processed/_smoke
+  smoke_run_root: runs/_smoke
+  official_processed_root: data/processed/official
+  official_run_root: runs/fire_cv
+  paper_eligible_requires_manifest: true
+  forbid_smoke_in_paper_tables: true
+
+seeds: [7, 13, 23, 42, 101]
+
+datasets:
+  indoor_fire_fold_0:
+    preprocess_config: configs/datasets/indoor_fire.yaml
+    preprocess_args: [--split-fold, "0"]
+    processed: data/processed/official/indoor_fire_fold_0
+    raw_role: source_domain_scenario_cv
+    availability: manual_optional
+    raw_root: indoor_fire
+    required_glob: "*.csv"
+  indoor_fire_fold_1:
+    preprocess_config: configs/datasets/indoor_fire.yaml
+    preprocess_args: [--split-fold, "1"]
+    processed: data/processed/official/indoor_fire_fold_1
+    raw_role: source_domain_scenario_cv
+    availability: manual_optional
+    raw_root: indoor_fire
+    required_glob: "*.csv"
+  indoor_fire_fold_2:
+    preprocess_config: configs/datasets/indoor_fire.yaml
+    preprocess_args: [--split-fold, "2"]
+    processed: data/processed/official/indoor_fire_fold_2
+    raw_role: source_domain_scenario_cv
+    availability: manual_optional
+    raw_root: indoor_fire
+    required_glob: "*.csv"
+  indoor_fire_pm_fold_0:
+    preprocess_config: configs/datasets/indoor_fire_pm.yaml
+    preprocess_args: [--split-fold, "0"]
+    processed: data/processed/official/indoor_fire_pm_fold_0
+    raw_role: particulate_ablation_scenario_cv
+    availability: manual_optional
+    raw_root: indoor_fire
+    required_glob: "*.csv"
+  indoor_fire_pm_fold_1:
+    preprocess_config: configs/datasets/indoor_fire_pm.yaml
+    preprocess_args: [--split-fold, "1"]
+    processed: data/processed/official/indoor_fire_pm_fold_1
+    raw_role: particulate_ablation_scenario_cv
+    availability: manual_optional
+    raw_root: indoor_fire
+    required_glob: "*.csv"
+  indoor_fire_pm_fold_2:
+    preprocess_config: configs/datasets/indoor_fire_pm.yaml
+    preprocess_args: [--split-fold, "2"]
+    processed: data/processed/official/indoor_fire_pm_fold_2
+    raw_role: particulate_ablation_scenario_cv
+    availability: manual_optional
+    raw_root: indoor_fire
+    required_glob: "*.csv"
+
+tasks:
+  indoor_fire_cv_fold_0:
+    config: configs/experiments/indoor_fire_external_event.yaml
+    dataset: indoor_fire_fold_0
+    primary_metrics: [auprc, auroc, calibrated_f1]
+  indoor_fire_cv_fold_1:
+    config: configs/experiments/indoor_fire_external_event.yaml
+    dataset: indoor_fire_fold_1
+    primary_metrics: [auprc, auroc, calibrated_f1]
+  indoor_fire_cv_fold_2:
+    config: configs/experiments/indoor_fire_external_event.yaml
+    dataset: indoor_fire_fold_2
+    primary_metrics: [auprc, auroc, calibrated_f1]
+  indoor_fire_pm_cv_fold_0:
+    config: configs/experiments/indoor_fire_external_event.yaml
+    dataset: indoor_fire_pm_fold_0
+    primary_metrics: [auprc, auroc, calibrated_f1]
+  indoor_fire_pm_cv_fold_1:
+    config: configs/experiments/indoor_fire_external_event.yaml
+    dataset: indoor_fire_pm_fold_1
+    primary_metrics: [auprc, auroc, calibrated_f1]
+  indoor_fire_pm_cv_fold_2:
+    config: configs/experiments/indoor_fire_external_event.yaml
+    dataset: indoor_fire_pm_fold_2
+    primary_metrics: [auprc, auroc, calibrated_f1]
+
+methods:
+  teacher:
+    stage: stage1
+    role: centralized_upper_bound
+  student:
+    stage: stage2
+    role: shared_theta_decentralized_no_roles
+  autorole:
+    stage: stage3
+    role: shared_theta_role_gated
+  qat:
+    stage: stage4
+    role: firmware_aligned_q7_finetune
+
+external_evaluation:
+  industrial_hall_zero_shot:
+    preprocess_config: configs/datasets/industrial_fire.yaml
+    processed: data/processed/official/industrial_fire_external
+    source_fit_allowed: false
+    threshold_fit_allowed: false
+    normalization: source_train_split_only
+  industrial_hall_pm_zero_shot:
+    preprocess_config: configs/datasets/industrial_fire_pm.yaml
+    processed: data/processed/official/industrial_fire_pm_external
+    source_fit_allowed: false
+    threshold_fit_allowed: false
+    normalization: source_train_split_only

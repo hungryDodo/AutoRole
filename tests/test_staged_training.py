@@ -13,6 +13,8 @@ import torch
 
 from autorole.data.types import SensorGraphData, SplitInfo, save_sensor_graph
 from autorole.train.official import _route_neighbor_messages, train_official_stage
+from autorole.train.routing import policy_topology_from_config
+from autorole.train.sampling import training_indices
 
 
 PIPELINE = runpy.run_path(
@@ -56,6 +58,7 @@ def _config() -> dict:
             "batch_size": 3,
             "sequence_chunk": 3,
             "learning_rate": 0.002,
+            "stage_learning_rates": {"qat": 0.0002},
             "loss_weights": {"distill": 0.5, "role_budget": 0.05},
         },
         "hardware": {"max_mailbox_neighbors": 2},
@@ -165,6 +168,10 @@ def test_staged_checkpoint_dag_closes_through_qat(tmp_path: Path) -> None:
     manifest = json.loads((outputs["qat"] / "run_manifest.json").read_text())
     assert manifest["train_steps"] == 5
     assert manifest["paper_eligible"] is False
+    assert manifest["learning_rate"] == 0.0002
+    evaluation = json.loads((outputs["qat"] / "evaluation.json").read_text())
+    assert set(evaluation) == {"train", "val", "test"}
+    assert "validation_selected_threshold" in evaluation["test"]
 
 
 def test_staged_training_rejects_wrong_parent_stage(tmp_path: Path) -> None:
@@ -229,6 +236,47 @@ def test_neighbor_routing_uses_sources_and_preserves_gradients() -> None:
     assert torch.equal(outgoing.grad[0, 1], torch.zeros(2))
     assert torch.equal(outgoing.grad[0, 0], torch.ones(2))
     assert torch.equal(outgoing.grad[0, 2], torch.ones(2))
+
+
+def test_max_steps_sampling_preserves_causal_chunks_and_both_classes() -> None:
+    labels = np.zeros((100, 2), dtype=np.int64)
+    labels[20:40] = 1
+    labels[70:90] = 1
+    data = SimpleNamespace(
+        split=SplitInfo(
+            train=np.arange(100, dtype=np.int64),
+            val=np.asarray([], dtype=np.int64),
+            test=np.asarray([], dtype=np.int64),
+        ),
+        metadata={
+            "sequence_reset_indices": [0, 50],
+            "groups_by_time": ["first"] * 50 + ["second"] * 50,
+        },
+    )
+
+    selected = training_indices(data, 32, labels, sequence_chunk=8).numpy()
+
+    assert len(selected) == 32
+    assert labels[selected].any() and not labels[selected].all()
+    assert int((np.diff(selected) == 1).sum()) >= 28
+
+
+def test_seeded_policy_topology_is_separate_from_empty_dataset_graph() -> None:
+    outgoing = torch.arange(6, dtype=torch.float32).reshape(1, 3, 2)
+    data = SimpleNamespace(
+        node_ids=["a", "b", "c"],
+        edge_index=np.zeros((2, 0), dtype=np.int64),
+        edge_weight=np.zeros((0,), dtype=np.float32),
+    )
+    cfg = {"seed": 1, "graph": {"policy_topology": "ring", "max_neighbors": 2}}
+    topology = policy_topology_from_config(data, cfg)
+
+    messages, metadata = _route_neighbor_messages(
+        outgoing, data, slots=2, meta_dim=4, topology=topology
+    )
+
+    assert torch.equal(messages[0, 0], outgoing[0, [1, 2]])
+    assert metadata[..., 0].sum() == 6
 
 
 def test_pipeline_builds_dependency_chain_and_scheduler_blocks_descendants(
@@ -297,3 +345,35 @@ def test_pipeline_skips_only_absent_unrequested_manual_data(
     assert function(matrix, str(tmp_path), False, allow_optional_skip=True) == set()
     with pytest.raises(FileNotFoundError, match="Download All"):
         function(matrix, str(tmp_path), False, allow_optional_skip=False)
+
+
+def test_pipeline_passes_dataset_specific_preprocess_args(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    raw = tmp_path / "manual_data"
+    raw.mkdir()
+    (raw / "source.csv").write_text("value\n1\n", encoding="utf-8")
+    matrix = {
+        "tasks": {"fold_task": {"dataset": "fold_data"}},
+        "datasets": {
+            "fold_data": {
+                "processed": str(tmp_path / "processed"),
+                "preprocess_config": "configs/datasets/indoor_fire.yaml",
+                "preprocess_args": ["--split-fold", "2"],
+                "availability": "manual_optional",
+                "raw_root": "manual_data",
+                "required_glob": "*.csv",
+            }
+        },
+    }
+    function = PIPELINE["preprocess_datasets"]
+    commands: list[list[str]] = []
+    monkeypatch.setitem(function.__globals__, "resolve_data_root", lambda _path: tmp_path)
+    monkeypatch.setattr(
+        function.__globals__["subprocess"],
+        "run",
+        lambda cmd, **_kwargs: commands.append(cmd),
+    )
+
+    assert function(matrix, str(tmp_path), False, allow_optional_skip=False) == {"fold_data"}
+    assert commands[0][-2:] == ["--split-fold", "2"]

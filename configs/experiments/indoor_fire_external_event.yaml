@@ -5,4 +5,9 @@ data:
 experiment:
   name: indoor_fire_external_event
   task: external_event_validation
-metrics: [accuracy, precision, recall, f1]
+graph:
+  policy_topology: ring
+  policy_topology_seed: 23
+training:
+  precision: amp_fp16
+metrics: [auprc, auroc, calibrated_f1, precision, recall]

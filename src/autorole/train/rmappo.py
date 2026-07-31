@@ -51,12 +51,13 @@ def compute_gae(
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Compute team-level generalized advantage estimates.
 
-    ``rewards`` and ``dones`` are ``[time, batch]``; ``values`` includes the
-    bootstrap value and is ``[time + 1, batch]``.
+    The first dimension is time; any remaining batch/agent dimensions are
+    preserved. ``values`` includes one bootstrap step.
     """
 
-    if values.shape != (rewards.shape[0] + 1, rewards.shape[1]):
-        raise ValueError("values must have shape [time + 1, batch]")
+    expected_values = (rewards.shape[0] + 1, *rewards.shape[1:])
+    if values.shape != expected_values:
+        raise ValueError("values must have shape [time + 1, ...rewards.shape[1:]]")
     if dones.shape != rewards.shape:
         raise ValueError("dones must match rewards")
     advantages = torch.zeros_like(rewards)

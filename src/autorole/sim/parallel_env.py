@@ -47,6 +47,11 @@ class AutoRoleParallelEnv:
             lambda topology, seed: InMemoryNetworkBackend(topology, seed=seed)
         )
         self.hardware_cost_model = hardware_cost_model
+        self.task_abstain_penalty = float(
+            self.cfg.get("environment", {}).get("task_abstain_penalty", 1.0)
+        )
+        if self.task_abstain_penalty < 0:
+            raise ValueError("environment.task_abstain_penalty must be non-negative")
         self.possible_agents = [f"node_{index}" for index in range(int(cfg["data"]["num_nodes"]))]
         self.agents: list[str] = []
         self.batch: SensorGraphBatch | None = None
@@ -92,9 +97,14 @@ class AutoRoleParallelEnv:
         self._cached_predictions.fill(0.0)
         self.agents = self.possible_agents.copy()
         observations = self._observations()
+        coordinate_provenance = getattr(
+            self.batch, "coordinate_provenance", f"seeded_virtual:{seed}"
+        )
+        replay_info = dict(getattr(self.batch, "replay_info", {}))
         infos = {
             agent: {
-                "coordinate_provenance": f"seeded_virtual:{seed}",
+                **replay_info,
+                "coordinate_provenance": coordinate_provenance,
                 "physical_degree": int(np.sum(self.physical_topology.neighbors[index] >= 0)),
                 "communication_degree": int(np.sum(self.communication_topology.neighbors[index] >= 0)),
             }
@@ -171,9 +181,8 @@ class AutoRoleParallelEnv:
         payload_elements = np.ceil(execution.gate("message") * message_dim).astype(np.int64)
         send_mask = execution.is_active("message") & (payload_elements > 0)
         receive_mask = execution.is_active("communication")
-        predictions = np.where(
-            execution.is_active("task"), self._cached_predictions, 0.0
-        )
+        task_active = execution.is_active("task")
+        predictions = np.where(task_active, self._cached_predictions, 0.0)
         self._sensor_active = execution.is_active("sensing").copy()
         costs = {}
         for index, agent in enumerate(self.possible_agents):
@@ -197,14 +206,22 @@ class AutoRoleParallelEnv:
             self._mailbox_delivery(message.receiver, message.sender, message.payload)
 
         target = self.batch.event_region[self.step_index]
+        task_errors = np.where(
+            task_active,
+            np.abs(predictions - target),
+            self.task_abstain_penalty,
+        )
         rewards = {
-            agent: -float(abs(predictions[index] - target[index])) - costs[agent]
+            agent: -float(task_errors[index]) - costs[agent]
             for index, agent in enumerate(self.possible_agents)
         }
         infos = {
             agent: {
                 "hardware_cost": costs[agent],
                 "target": float(target[index]),
+                "task_output": float(predictions[index]),
+                "task_active": bool(task_active[index]),
+                "task_error": float(task_errors[index]),
                 "role_gates": role_gates[index].copy(),
                 "role_active": execution.active[index].copy(),
                 "payload_elements": int(payload_elements[index]),

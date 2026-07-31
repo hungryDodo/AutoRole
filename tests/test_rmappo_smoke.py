@@ -33,6 +33,18 @@ def test_compute_gae_respects_terminal_boundary() -> None:
     assert torch.equal(returns, advantages)
 
 
+def test_compute_gae_preserves_agent_axis() -> None:
+    rewards = torch.ones(2, 1, 3)
+    values = torch.zeros(3, 1, 3)
+    dones = torch.tensor([[[False, False, False]], [[True, True, True]]])
+    advantages, returns = compute_gae(
+        rewards, values, dones, gamma=1.0, gae_lambda=1.0
+    )
+    assert advantages.shape == (2, 1, 3)
+    assert torch.equal(advantages[0], torch.full((1, 3), 2.0))
+    assert torch.equal(returns, advantages)
+
+
 def test_rmappo_smoke_updates_shared_actor_and_centralized_critic() -> None:
     algorithm = RMAPPOConfig(
         updates=64,

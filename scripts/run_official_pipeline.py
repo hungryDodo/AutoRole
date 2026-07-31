@@ -117,6 +117,10 @@ def preprocess_datasets(
             "--out",
             info["processed"],
         ]
+        preprocess_args = info.get("preprocess_args", [])
+        if not isinstance(preprocess_args, list):
+            raise ValueError(f"dataset {key} preprocess_args must be a list")
+        cmd.extend(str(value) for value in preprocess_args)
         print(f"[preprocess] {key}: {' '.join(cmd)}")
         subprocess.run(cmd, cwd=ROOT, check=True)
         available.add(key)

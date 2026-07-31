@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Compare periodic and event-triggered role holds on paired replay windows."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from autorole.data.types import load_sensor_graph
+from autorole.train.checkpoints import processed_fingerprint, sha256_file, split_fingerprint
+from autorole.train.replay_evaluation import RealizedResourceCost
+from autorole.train.replay_policy import ReplayRolePolicy
+from autorole.train.role_update_sweep import (
+    evaluate_role_update_sweep,
+    role_update_candidates,
+)
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Evaluate held continuous roles without retraining the gate policy."
+    )
+    parser.add_argument("--processed", required=True)
+    parser.add_argument("--source-checkpoint", required=True)
+    parser.add_argument("--policy-checkpoint", required=True)
+    parser.add_argument("--split", choices=["val", "test"], default="val")
+    parser.add_argument("--episodes", type=int)
+    parser.add_argument("--horizon", type=int)
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--selection-seed", type=int)
+    parser.add_argument("--topology", choices=["line", "star", "ring", "mesh", "random_connected"])
+    parser.add_argument("--topology-seed", type=int)
+    parser.add_argument("--periods", type=int, nargs="+", default=[2, 4, 8, 16])
+    parser.add_argument("--event-thresholds", type=float, nargs="+", default=[0.25, 0.5, 1.0, 2.0])
+    parser.add_argument("--min-hold", type=int, default=1)
+    parser.add_argument("--max-hold", type=int, default=16)
+    parser.add_argument("--hysteresis-ratio", type=float, default=0.5)
+    parser.add_argument("--update-penalty", type=float, default=0.002)
+    parser.add_argument("--switch-penalty", type=float, default=0.001)
+    parser.add_argument("--no-source-ablation", action="store_true")
+    parser.add_argument("--no-value-ablation", action="store_true")
+    parser.add_argument("--device", default="auto")
+    parser.add_argument("--out", default="runs/fire_rl/_exploratory/role_update_sweep.json")
+    parser.add_argument("--dry-run", action="store_true")
+    return parser
+
+
+def _load(args):
+    device_name = (
+        "cuda"
+        if args.device == "auto" and torch.cuda.is_available()
+        else "cpu" if args.device == "auto" else args.device
+    )
+    device = torch.device(device_name)
+    processed = Path(args.processed)
+    source_path = Path(args.source_checkpoint)
+    policy_path = Path(args.policy_checkpoint)
+    data = load_sensor_graph(processed)
+    if data.split is None:
+        raise ValueError("processed data has no train/val/test split")
+    data_id = processed_fingerprint(processed)
+    source = torch.load(source_path, map_location=device, weights_only=False)
+    saved = torch.load(policy_path, map_location=device, weights_only=False)
+    if source.get("stage") != "student":
+        raise ValueError("source checkpoint must be a float student checkpoint")
+    if source.get("data_fingerprint") != data_id or saved.get("data_fingerprint") != data_id:
+        raise ValueError("data and checkpoint fingerprints differ")
+    if source.get("split_id") != split_fingerprint(data.split.train):
+        raise ValueError("source checkpoint train split differs from processed data")
+    if saved.get("source_checkpoint_sha256") != sha256_file(source_path):
+        raise ValueError("policy was not trained from the supplied source checkpoint")
+    if saved.get("kind") != "exploratory_gate_only_replay_policy":
+        raise ValueError("unsupported policy checkpoint kind")
+    algorithm = saved.get("algorithm")
+    cfg = source.get("cfg")
+    if not isinstance(algorithm, dict) or not isinstance(cfg, dict):
+        raise ValueError("checkpoint is missing algorithm or model configuration")
+    policy = ReplayRolePolicy(
+        cfg,
+        role_mode=algorithm["role_mode"],
+        latent_dim=int(algorithm["role_latent_dim"]),
+        concentration=float(algorithm["beta_concentration"]),
+        state_dict=source["model"],
+    ).to(device)
+    policy.load_state_dict(saved["model"], strict=True)
+    return data, source, saved, cfg, algorithm, policy, device, data_id
+
+
+def main() -> None:
+    parser = _parser()
+    args = parser.parse_args()
+    try:
+        data, source, saved, cfg, algorithm, policy, device, data_id = _load(args)
+        episodes = args.episodes or int(algorithm["evaluation_episodes"])
+        horizon = args.horizon or int(algorithm["horizon"])
+        seed = args.seed if args.seed is not None else int(saved["seed"]) + 500_000
+        selection_seed = (
+            args.selection_seed
+            if args.selection_seed is not None
+            else int(algorithm["selection_seed"])
+        )
+        topology = args.topology or str(algorithm["topology_kind"])
+        topology_seed = (
+            args.topology_seed
+            if args.topology_seed is not None
+            else int(algorithm["topology_seed"])
+        )
+        candidates = role_update_candidates(
+            args.periods,
+            args.event_thresholds,
+            min_hold=args.min_hold,
+            max_hold=args.max_hold,
+            hysteresis_ratio=args.hysteresis_ratio,
+            update_penalty=args.update_penalty,
+            switch_penalty=args.switch_penalty,
+            include_source_ablation=not args.no_source_ablation,
+            include_value_ablation=not args.no_value_ablation,
+        )
+        plan = {
+            "claim_scope": "checkpoint_only_schedule_ablation_not_trained_trigger_or_energy",
+            "paper_eligible": False,
+            "processed": str(args.processed),
+            "processed_fingerprint": data_id,
+            "source_checkpoint": str(args.source_checkpoint),
+            "source_checkpoint_sha256": sha256_file(args.source_checkpoint),
+            "policy_checkpoint": str(args.policy_checkpoint),
+            "policy_checkpoint_sha256": sha256_file(args.policy_checkpoint),
+            "policy_method": saved["method"],
+            "policy_seed": int(saved["seed"]),
+            "device": str(device),
+            "split": args.split,
+            "episodes": episodes,
+            "horizon": horizon,
+            "evaluation_seed": seed,
+            "selection_seed": selection_seed,
+            "topology": topology,
+            "topology_seed": topology_seed,
+            "resource_coefficient": float(saved["resource_coefficient"]),
+            "transition_penalty_units": "assumed_normalized_reward_proxy_not_measured_energy",
+            "candidates": {name: config.__dict__ for name, config in candidates.items()},
+        }
+        if args.dry_run:
+            print(json.dumps({**plan, "dry_run": True}, indent=2, sort_keys=True))
+            return
+        cost_model = RealizedResourceCost(
+            float(saved["resource_coefficient"]),
+            int(cfg["model"]["message_dim"]),
+            algorithm["resource_weights"],
+        )
+        sweep = evaluate_role_update_sweep(
+            policy,
+            data,
+            cfg,
+            candidates,
+            split=args.split,
+            episodes=episodes,
+            horizon=horizon,
+            seed=seed,
+            selection_seed=selection_seed,
+            topology_kind=topology,
+            topology_seed=topology_seed,
+            cost_model=cost_model,
+            device=device,
+        )
+    except (KeyError, OSError, RuntimeError, ValueError) as error:
+        parser.error(str(error))
+    output = {**plan, "dry_run": False, **sweep}
+    destination = Path(args.out)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps({"wrote": str(destination), "candidates": len(candidates)}, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

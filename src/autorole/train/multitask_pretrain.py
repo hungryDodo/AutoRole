@@ -1,0 +1,295 @@
+"""BERT-like temporal pretraining smoke for the shared local AutoRole cell."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from pathlib import Path
+from typing import Mapping
+
+import json
+import numpy as np
+import torch
+import torch.nn.functional as F
+from torch import nn
+
+from autorole.data.types import SensorGraphData
+from autorole.graph.topology import edge_index_to_topology
+from autorole.models.cell import AutoRoleCell
+from autorole.tasks.temporal_multitask import build_temporal_multitask
+from autorole.train.checkpoints import (
+    config_fingerprint,
+    processed_fingerprint,
+    sha256_file,
+    split_fingerprint,
+)
+from autorole.train.routing import policy_topology_from_config, route_neighbor_messages
+
+
+DEFAULT_TASK_WEIGHTS = {
+    "reconstruction": 1.0,
+    "forecast": 1.0,
+    "aggregation": 0.5,
+    "event": 1.0,
+}
+
+
+class TemporalPretrainHeads(nn.Module):
+    def __init__(self, hidden_dim: int, sensor_dim: int):
+        super().__init__()
+        self.reconstruction = nn.Linear(hidden_dim, sensor_dim)
+        self.forecast = nn.Linear(hidden_dim, sensor_dim)
+        self.aggregation = nn.Linear(hidden_dim, sensor_dim)
+
+
+def _prepared_config(cfg: dict, data: SensorGraphData) -> dict:
+    output = deepcopy(cfg)
+    output.setdefault("data", {})["num_nodes"] = len(data.node_ids)
+    output.setdefault("model", {})["sensor_dim"] = int(data.x.shape[-1])
+    output["model"]["task_dim"] = 2
+    output["model"].setdefault("quantization", {})["mode"] = "float"
+    output.setdefault("roles", {})["mode"] = "continuous"
+    node_limit = max(len(data.node_ids) - 1, 1)
+    output.setdefault("graph", {})["max_neighbors"] = min(
+        int(output["graph"].get("max_neighbors", node_limit)), node_limit
+    )
+    output.setdefault("hardware", {})["max_mailbox_neighbors"] = min(
+        int(output["hardware"].get("max_mailbox_neighbors", node_limit)), node_limit
+    )
+    return output
+
+
+def _resolved_topology(data: SensorGraphData, cfg: dict):
+    topology = policy_topology_from_config(data, cfg)
+    graph = cfg.get("graph", {})
+    if topology is not None:
+        kind = str(graph.get("policy_topology"))
+        seed = int(graph.get("policy_topology_seed", cfg.get("seed", 0)))
+        return topology, f"seeded_virtual:{kind}:seed={seed}"
+    if data.edge_index is None:
+        return None, None
+    slots = int(cfg["hardware"]["max_mailbox_neighbors"])
+    topology = edge_index_to_topology(
+        data.edge_index, len(data.node_ids), slots, data.edge_weight
+    )
+    return topology, str(data.metadata.get("graph_provenance", "dataset_edge_index"))
+
+
+def _masked_mse(
+    prediction: torch.Tensor, target: torch.Tensor, mask: torch.Tensor
+) -> torch.Tensor:
+    denominator = mask.sum()
+    if float(denominator.detach().cpu()) == 0.0:
+        return prediction.sum() * 0.0
+    return ((prediction - target).square() * mask).sum() / denominator
+
+
+def _masked_event_loss(
+    logits: torch.Tensor, target: torch.Tensor | None, mask: torch.Tensor | None
+) -> torch.Tensor:
+    if target is None or mask is None or float(mask.sum().detach().cpu()) == 0.0:
+        return logits.sum() * 0.0
+    losses = F.cross_entropy(logits.reshape(-1, 2), target.reshape(-1), reduction="none")
+    flat_mask = mask.reshape(-1)
+    return (losses * flat_mask).sum() / flat_mask.sum()
+
+
+def _dry_run_report(model, heads, task, cfg, steps: int) -> dict:
+    return {
+        "claim_scope": "multitask_interface_smoke_not_convergence_or_topology_fidelity",
+        "dry_run": True,
+        "steps": int(steps),
+        "nodes": int(task.input.shape[1]),
+        "channels": int(task.input.shape[2]),
+        "cell_parameters": sum(parameter.numel() for parameter in model.parameters()),
+        "auxiliary_parameters": sum(parameter.numel() for parameter in heads.parameters()),
+        "task_elements": {
+            "reconstruction": int(task.reconstruction_mask[:steps].sum()),
+            "forecast": int(task.forecast_mask[:steps].sum()),
+            "aggregation": int(task.aggregation_mask[:steps].sum()),
+            "event": 0 if task.event_mask is None else int(task.event_mask[:steps].sum()),
+        },
+        "task_provenance": task.provenance,
+        "config_fingerprint": config_fingerprint(cfg),
+    }
+
+
+def train_multitask_pretrain(
+    data: SensorGraphData,
+    cfg: dict,
+    *,
+    processed: str | Path,
+    out_dir: str | Path,
+    seed: int = 0,
+    epochs: int = 1,
+    max_steps: int | None = None,
+    sequence_chunk: int = 16,
+    mask_ratio: float = 0.15,
+    mask_mode: str = "temporal_block",
+    block_length: int = 4,
+    forecast_horizon: int = 1,
+    task_weights: Mapping[str, float] = DEFAULT_TASK_WEIGHTS,
+    device: str = "cpu",
+    dry_run: bool = False,
+) -> dict:
+    """Train a small local multi-task stage and persist an explicitly exploratory checkpoint."""
+
+    if epochs <= 0 or sequence_chunk <= 0:
+        raise ValueError("epochs and sequence chunk must be positive")
+    torch.manual_seed(int(seed))
+    cfg = _prepared_config(cfg, data)
+    cfg["seed"] = int(seed)
+    topology, topology_provenance = _resolved_topology(data, cfg)
+    task = build_temporal_multitask(
+        data,
+        split="train",
+        topology=topology,
+        topology_provenance=topology_provenance,
+        mask_ratio=mask_ratio,
+        mask_mode=mask_mode,
+        block_length=block_length,
+        forecast_horizon=forecast_horizon,
+        seed=seed,
+    )
+    steps = len(task.source_indices) if max_steps is None else min(int(max_steps), len(task.source_indices))
+    if steps <= 1:
+        raise ValueError("multi-task pretraining needs at least two train steps")
+    model = AutoRoleCell(cfg).to(device)
+    heads = TemporalPretrainHeads(
+        int(cfg["model"]["hidden_dim"]), int(cfg["model"]["sensor_dim"])
+    ).to(device)
+    if dry_run:
+        return _dry_run_report(model, heads, task, cfg, steps)
+
+    weights = {**DEFAULT_TASK_WEIGHTS, **{key: float(value) for key, value in task_weights.items()}}
+    if any(value < 0 for value in weights.values()):
+        raise ValueError("task weights must be non-negative")
+    arrays = {
+        "input": task.input[:steps],
+        "input_mask": task.input_mask[:steps],
+        "reconstruction_target": task.reconstruction_target[:steps],
+        "reconstruction_mask": task.reconstruction_mask[:steps],
+        "forecast_target": task.forecast_target[:steps],
+        "forecast_mask": task.forecast_mask[:steps],
+        "aggregation_target": task.aggregation_target[:steps],
+        "aggregation_mask": task.aggregation_mask[:steps],
+    }
+    tensors = {
+        name: torch.as_tensor(value, dtype=torch.float32, device=device)
+        for name, value in arrays.items()
+    }
+    event_target = (
+        None
+        if task.event_target is None
+        else torch.as_tensor(task.event_target[:steps], dtype=torch.long, device=device)
+    )
+    event_mask = (
+        None
+        if task.event_mask is None
+        else torch.as_tensor(task.event_mask[:steps], dtype=torch.float32, device=device)
+    )
+    optimizer = torch.optim.Adam(
+        [*model.parameters(), *heads.parameters()],
+        lr=float(cfg.get("training", {}).get("learning_rate", 1e-3)),
+    )
+    node_count = len(data.node_ids)
+    hidden_dim = int(cfg["model"]["hidden_dim"])
+    message_dim = int(cfg["model"]["message_dim"])
+    slots = int(cfg["hardware"]["max_mailbox_neighbors"])
+    meta_dim = int(cfg["model"].get("meta_dim", 4))
+    reset_indices = set(int(index) for index in data.metadata.get("sequence_reset_indices", [0]))
+    source = task.source_indices[:steps]
+    history = []
+    for epoch in range(int(epochs)):
+        hidden = torch.zeros(1, node_count, hidden_dim, device=device)
+        messages = torch.zeros(1, node_count, slots, message_dim, device=device)
+        metadata = torch.zeros(1, node_count, slots, meta_dim, device=device)
+        totals = {name: 0.0 for name in (*DEFAULT_TASK_WEIGHTS, "loss")}
+        chunks = 0
+        for start in range(0, steps, sequence_chunk):
+            stop = min(start + sequence_chunk, steps)
+            hidden, messages, metadata = hidden.detach(), messages.detach(), metadata.detach()
+            chunk_losses = {name: torch.zeros((), device=device) for name in DEFAULT_TASK_WEIGHTS}
+            optimizer.zero_grad()
+            for offset in range(start, stop):
+                if offset and (
+                    int(source[offset]) != int(source[offset - 1]) + 1
+                    or int(source[offset]) in reset_indices
+                ):
+                    hidden = torch.zeros_like(hidden)
+                    messages = torch.zeros_like(messages)
+                    metadata = torch.zeros_like(metadata)
+                hidden, _, outgoing, event_logits = model.forward_step(
+                    tensors["input"][offset : offset + 1],
+                    tensors["input_mask"][offset : offset + 1],
+                    hidden,
+                    messages,
+                    metadata,
+                )
+                chunk_losses["reconstruction"] += _masked_mse(
+                    heads.reconstruction(hidden),
+                    tensors["reconstruction_target"][offset : offset + 1],
+                    tensors["reconstruction_mask"][offset : offset + 1],
+                )
+                chunk_losses["forecast"] += _masked_mse(
+                    heads.forecast(hidden),
+                    tensors["forecast_target"][offset : offset + 1],
+                    tensors["forecast_mask"][offset : offset + 1],
+                )
+                chunk_losses["aggregation"] += _masked_mse(
+                    heads.aggregation(hidden),
+                    tensors["aggregation_target"][offset : offset + 1],
+                    tensors["aggregation_mask"][offset : offset + 1],
+                )
+                chunk_losses["event"] += _masked_event_loss(
+                    event_logits,
+                    None if event_target is None else event_target[offset : offset + 1],
+                    None if event_mask is None else event_mask[offset : offset + 1],
+                )
+                messages, metadata = route_neighbor_messages(
+                    outgoing, data, slots, meta_dim, topology
+                )
+            divisor = max(stop - start, 1)
+            components = {name: value / divisor for name, value in chunk_losses.items()}
+            loss = sum(weights[name] * components[name] for name in DEFAULT_TASK_WEIGHTS)
+            loss.backward()
+            optimizer.step()
+            for name, value in components.items():
+                totals[name] += float(value.detach().cpu())
+            totals["loss"] += float(loss.detach().cpu())
+            chunks += 1
+        history.append(
+            {"epoch": epoch, **{name: value / max(chunks, 1) for name, value in totals.items()}}
+        )
+
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    checkpoint = out_dir / "multitask_pretrain.pt"
+    payload = {
+        "stage": "multitask_pretrain",
+        "claim_scope": "exploratory_pretraining_not_downstream_or_deployment_quality",
+        "model": model.state_dict(),
+        "auxiliary_heads": heads.state_dict(),
+        "cfg": cfg,
+        "seed": int(seed),
+        "data_fingerprint": processed_fingerprint(processed),
+        "split_id": split_fingerprint(data.split.train),
+        "task_provenance": task.provenance,
+        "task_weights": weights,
+        "source_indices": source.tolist(),
+        "history": history,
+    }
+    torch.save(payload, checkpoint)
+    report = {
+        **_dry_run_report(model, heads, task, cfg, steps),
+        "dry_run": False,
+        "checkpoint": str(checkpoint),
+        "checkpoint_sha256": sha256_file(checkpoint),
+        "history": history,
+    }
+    (out_dir / "report.json").write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return report
+
+
+__all__ = ["DEFAULT_TASK_WEIGHTS", "TemporalPretrainHeads", "train_multitask_pretrain"]

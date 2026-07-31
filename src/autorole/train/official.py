@@ -5,6 +5,8 @@ from pathlib import Path
 from typing import Dict
 
 import csv
+import json
+import numpy as np
 import subprocess
 import torch
 import torch.nn.functional as F
@@ -23,15 +25,19 @@ from autorole.train.checkpoints import (
     save_stage_checkpoint,
     split_fingerprint,
 )
+from autorole.train.evaluation import evaluate_model_splits
 from autorole.train.losses import (
     continuous_action_budget_loss,
     distill_loss,
     event_loss,
 )
 from autorole.train.precision import resolve_training_precision
+from autorole.train.routing import policy_topology_from_config, route_neighbor_messages
+from autorole.train.sampling import training_indices
 
 
 STAGES = ("teacher", "student", "autorole", "qat")
+_route_neighbor_messages = route_neighbor_messages
 
 
 def _write_metrics(path: Path, rows: list[dict]) -> None:
@@ -108,9 +114,10 @@ def _task_loss(
     target: torch.Tensor,
     target_mask: torch.Tensor | None,
     mode: str,
+    class_weights: torch.Tensor | None = None,
 ) -> torch.Tensor:
     if mode == "classification":
-        return event_loss(prediction, target)
+        return event_loss(prediction, target, class_weights)
     assert target_mask is not None
     denominator = target_mask.sum().clamp_min(1.0)
     return (((prediction - target) ** 2) * target_mask).sum() / denominator
@@ -122,49 +129,6 @@ def _distillation_loss(
     if mode == "classification":
         return distill_loss(student, teacher)
     return F.mse_loss(student, teacher)
-
-
-def _training_indices(data, max_steps: int | None) -> torch.Tensor:
-    if data.split is None or data.split.train.size == 0:
-        raise ValueError("processed dataset has no non-empty train split")
-    indices = data.split.train
-    if max_steps is not None:
-        if int(max_steps) <= 0:
-            raise ValueError("--max-steps must be positive when supplied")
-        indices = indices[: int(max_steps)]
-    if indices.size == 0:
-        raise ValueError("--max-steps selected an empty train split")
-    return torch.as_tensor(indices, dtype=torch.long)
-
-
-def _route_neighbor_messages(outgoing: torch.Tensor, data, slots: int, meta_dim: int):
-    batch, node_count, message_dim = outgoing.shape
-    messages = torch.zeros(
-        batch, node_count, slots, message_dim, dtype=outgoing.dtype, device=outgoing.device
-    )
-    metadata = torch.zeros(
-        batch, node_count, slots, meta_dim, dtype=outgoing.dtype, device=outgoing.device
-    )
-    if data.edge_index is None:
-        return messages, metadata
-    weights = data.edge_weight
-    next_slot = [0] * node_count
-    for edge_index, (source_raw, destination_raw) in enumerate(data.edge_index.T):
-        source, destination = int(source_raw), int(destination_raw)
-        if not (0 <= source < node_count and 0 <= destination < node_count):
-            continue
-        slot = next_slot[destination]
-        if slot >= slots:
-            continue
-        messages[:, destination, slot] = outgoing[:, source]
-        metadata[:, destination, slot, 0] = 1.0
-        if meta_dim > 2:
-            weight = 1.0 if weights is None else float(weights[edge_index])
-            metadata[:, destination, slot, 2] = min(max(weight, 0.0), 1.0)
-        if meta_dim > 3:
-            metadata[:, destination, slot, 3] = float(slot + 1) / max(slots, 1)
-        next_slot[destination] += 1
-    return messages, metadata
 
 
 def _model_signature(cfg: dict) -> tuple[int, int, int]:
@@ -196,16 +160,33 @@ def train_official_stage(
         raise ValueError(f"unknown stage {stage!r}; expected one of {STAGES}")
     torch.manual_seed(int(seed))
     data = load_sensor_graph(processed)
+    if paper_eligible and data.metadata.get("split_paper_eligible") is False:
+        raise ValueError(
+            "processed split is exploratory; complete the declared multi-fold protocol "
+            "before marking a run paper-eligible"
+        )
     cfg = _cfg_for_data(cfg, data, task, stage)
     cfg["seed"] = int(seed)
-    train_indices = _training_indices(data, max_steps)
     data_id = processed_fingerprint(processed)
     split_id = split_fingerprint(data.split.train)
     chain_id = chain_fingerprint(cfg, task=task, seed=seed)
     x_np, mask_np, target_np, target_mask_np, mode = _make_task_arrays(data, cfg, task)
+    training_cfg = cfg.get("training", {})
+    sequence_chunk = int(training_cfg.get("sequence_chunk", 16))
+    train_indices = training_indices(
+        data,
+        max_steps,
+        target_np if mode == "classification" else None,
+        sequence_chunk,
+        float(training_cfg.get("min_positive_chunk_fraction", 0.25)),
+    )
     selected = train_indices.numpy()
-    batch_size = int(cfg.get("training", {}).get("batch_size", 8))
-    learning_rate = float(cfg.get("training", {}).get("learning_rate", 1e-3))
+    batch_size = int(training_cfg.get("batch_size", 8))
+    learning_rate = float(
+        training_cfg.get("stage_learning_rates", {}).get(
+            stage, training_cfg.get("learning_rate", 1e-3)
+        )
+    )
     precision = resolve_training_precision(cfg, device)
     scaler = precision.scaler()
 
@@ -216,9 +197,14 @@ def train_official_stage(
     if mode == "classification":
         target = torch.tensor(target_np[selected], dtype=torch.long, device=device)
         target_mask = None
+        counts = torch.bincount(target.reshape(-1), minlength=2).to(torch.float32)
+        if bool((counts == 0).any()):
+            raise ValueError("classification train split must contain both classes")
+        class_weights = counts.sum() / (2.0 * counts)
     else:
         target = torch.tensor(target_np[selected], dtype=torch.float32, device=device)
         target_mask = torch.tensor(target_mask_np[selected], dtype=torch.float32, device=device)
+        class_weights = None
     step_count = int(x.shape[0])
 
     parent_path: Path | None = None
@@ -275,6 +261,7 @@ def train_official_stage(
                         target[start:end],
                         None if target_mask is None else target_mask[start:end],
                         mode,
+                        class_weights,
                     )
                 optimizer.zero_grad()
                 scaler.scale(loss).backward()
@@ -301,13 +288,17 @@ def train_official_stage(
         )
         hidden_dim = int(cfg["model"]["hidden_dim"])
         meta_dim = int(cfg["model"].get("meta_dim", 4))
-        sequence_chunk = int(cfg.get("training", {}).get("sequence_chunk", 16))
         distill_weight = float(
             cfg.get("training", {}).get("loss_weights", {}).get("distill", 0.5)
         )
         role_weight = float(
             cfg.get("training", {}).get("loss_weights", {}).get("role_budget", 0.05)
         )
+        sequence_resets = {
+            int(index)
+            for index in data.metadata.get("sequence_reset_indices", [0])
+        }
+        policy_topology = policy_topology_from_config(data, cfg)
         for epoch in range(int(epochs)):
             hidden = torch.zeros(1, node_count, hidden_dim, device=device)
             messages = torch.zeros(
@@ -326,7 +317,10 @@ def train_official_stage(
                     distill_sum = torch.zeros((), device=device)
                     role_sum = torch.zeros((), device=device)
                     for time_index in range(start, end):
-                        if time_index and selected[time_index] != selected[time_index - 1] + 1:
+                        if time_index and (
+                            selected[time_index] != selected[time_index - 1] + 1
+                            or int(selected[time_index]) in sequence_resets
+                        ):
                             hidden = torch.zeros_like(hidden)
                             messages = torch.zeros_like(messages)
                             metadata = torch.zeros_like(metadata)
@@ -344,6 +338,7 @@ def train_official_stage(
                             if target_mask is None
                             else target_mask[time_index : time_index + 1],
                             mode,
+                            class_weights,
                         )
                         if teacher is not None:
                             with torch.no_grad():
@@ -355,8 +350,8 @@ def train_official_stage(
                             role_sum = role_sum + continuous_action_budget_loss(
                                 model.decode_role(role_signal).gates
                             )
-                        messages, metadata = _route_neighbor_messages(
-                            outgoing, data, slots, meta_dim
+                        messages, metadata = route_neighbor_messages(
+                            outgoing, data, slots, meta_dim, policy_topology
                         )
                     divisor = max(end - start, 1)
                     task_component = task_sum / divisor
@@ -385,6 +380,32 @@ def train_official_stage(
                     "steps": step_count,
                 }
             )
+
+    evaluation_limit = None
+    if run_kind != "official":
+        evaluation_limit = int(
+            cfg.get("evaluation", {}).get("max_steps_per_split", 512)
+        )
+    evaluation = evaluate_model_splits(
+        model,
+        stage=stage,
+        data=data,
+        cfg=cfg,
+        x=x_np,
+        mask=mask_np,
+        target=target_np,
+        target_mask=target_mask_np,
+        mode=mode,
+        device=device,
+        class_weights=(
+            None if class_weights is None else class_weights.detach().cpu().numpy()
+        ),
+        max_steps_per_split=evaluation_limit,
+    )
+    evaluation_path = out_dir / "evaluation.json"
+    evaluation_path.write_text(
+        json.dumps(evaluation, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
 
     checkpoint_path = out_dir / checkpoint_name
     checkpoint_sha256 = save_stage_checkpoint(
@@ -419,15 +440,22 @@ def train_official_stage(
             "parent_checkpoint": str(parent_path) if parent_path is not None else None,
             "parent_sha256": parent_sha256,
             "metrics": str(metrics_path),
+            "evaluation": str(evaluation_path),
             "checkpoint": str(checkpoint_path),
             "checkpoint_sha256": checkpoint_sha256,
             "config_fingerprint": config_fingerprint(cfg),
             "dataset": data.metadata.get("dataset"),
             "epochs": int(epochs),
+            "learning_rate": learning_rate,
             "device": str(device),
             "precision_requested": precision.requested,
             "precision_effective": precision.effective,
             "loss_mode": mode,
+            "class_weights": (
+                None
+                if class_weights is None
+                else class_weights.detach().cpu().tolist()
+            ),
             "git_commit": _git_commit(),
         },
     )
