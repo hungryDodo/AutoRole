@@ -22,6 +22,11 @@ def role_budget_loss(role_probs: torch.Tensor, target_awake: float = 0.45) -> to
     return (awake - target_awake) ** 2
 
 
+def continuous_action_budget_loss(gates: torch.Tensor, target_active: float = 0.45) -> torch.Tensor:
+    """Budget the realized continuous action interface rather than a legacy role softmax."""
+    return (gates.mean() - target_active) ** 2
+
+
 def communication_loss(role_probs: torch.Tensor, payload_bytes) -> torch.Tensor:
     payload = torch.tensor(payload_bytes, dtype=role_probs.dtype, device=role_probs.device)
     return (role_probs * payload).sum(dim=-1).mean()

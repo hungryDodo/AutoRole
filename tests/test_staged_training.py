@@ -1,0 +1,299 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import runpy
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+import torch
+
+from autorole.data.types import SensorGraphData, SplitInfo, save_sensor_graph
+from autorole.train.official import _route_neighbor_messages, train_official_stage
+
+
+PIPELINE = runpy.run_path(
+    "scripts/run_official_pipeline.py", run_name="official_pipeline_test"
+)
+
+
+def _config() -> dict:
+    return {
+        "seed": 11,
+        "data": {"num_nodes": 3},
+        "graph": {"max_neighbors": 2},
+        "roles": {
+            "mode": "legacy_discrete",
+            "names": ["SLEEP", "SENTINEL", "SCOUT", "RELAY", "REPORTER"],
+            "behavior": {
+                name: {
+                    "sample_period": 1,
+                    "infer_period": 1,
+                    "rx_window_ms": 8,
+                    "tx_prob": 0.5,
+                    "payload_bytes": 2,
+                }
+                for name in ["SLEEP", "SENTINEL", "SCOUT", "RELAY", "REPORTER"]
+            },
+        },
+        "model": {
+            "sensor_dim": 2,
+            "hidden_dim": 4,
+            "message_dim": 2,
+            "task_dim": 2,
+            "meta_dim": 4,
+            "sensor_embed_dim": 4,
+            "msg_embed_dim": 4,
+            "role_count": 5,
+            "role_latent_dim": 5,
+            "quantization": {"enabled": False, "mode": "float", "int_bits": 8},
+        },
+        "training": {
+            "precision": "fp32",
+            "batch_size": 3,
+            "sequence_chunk": 3,
+            "learning_rate": 0.002,
+            "loss_weights": {"distill": 0.5, "role_budget": 0.05},
+        },
+        "hardware": {"max_mailbox_neighbors": 2},
+    }
+
+
+def _processed_fixture(tmp_path: Path) -> Path:
+    rng = np.random.default_rng(11)
+    values = rng.normal(size=(12, 3, 2)).astype(np.float32)
+    labels = (values[..., 0] + 0.25 * values[..., 1] > 0).astype(np.int64)
+    data = SensorGraphData(
+        x=values,
+        mask=np.ones_like(values),
+        timestamps=np.arange(12),
+        node_ids=["a", "b", "c"],
+        channel_names=["x", "y"],
+        edge_index=np.asarray([[0, 1, 1, 2, 2, 0], [1, 0, 2, 1, 0, 2]]),
+        edge_weight=np.ones(6, dtype=np.float32),
+        labels={"event": labels},
+        metadata={"dataset": "synthetic_staged_fixture"},
+        split=SplitInfo(
+            train=np.asarray([0, 1, 2, 5, 6, 7], dtype=np.int64),
+            val=np.asarray([3, 4], dtype=np.int64),
+            test=np.asarray([8, 9, 10, 11], dtype=np.int64),
+        ),
+    )
+    data.fit_normalization()
+    processed = tmp_path / "processed"
+    save_sensor_graph(data, processed)
+    return processed
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_staged_checkpoint_dag_closes_through_qat(tmp_path: Path) -> None:
+    processed = _processed_fixture(tmp_path)
+    cfg = _config()
+    outputs = {stage: tmp_path / stage for stage in ("teacher", "student", "autorole", "qat")}
+
+    teacher_rows = train_official_stage(
+        "teacher",
+        cfg,
+        str(processed),
+        str(outputs["teacher"]),
+        task="labelled_event_detection",
+        method="teacher",
+        seed=11,
+        epochs=1,
+        max_steps=5,
+        device="cpu",
+    )
+    teacher_path = outputs["teacher"] / "teacher.pt"
+    teacher_hash = _sha256(teacher_path)
+    assert teacher_rows[0]["steps"] == 5
+
+    student_rows = train_official_stage(
+        "student",
+        cfg,
+        str(processed),
+        str(outputs["student"]),
+        task="labelled_event_detection",
+        method="student",
+        seed=11,
+        epochs=1,
+        max_steps=5,
+        device="cpu",
+        teacher_checkpoint=str(teacher_path),
+    )
+    assert _sha256(teacher_path) == teacher_hash
+    assert student_rows[0]["distill_loss"] > 0
+
+    student_path = outputs["student"] / "student.pt"
+    train_official_stage(
+        "autorole",
+        cfg,
+        str(processed),
+        str(outputs["autorole"]),
+        task="labelled_event_detection",
+        method="autorole",
+        seed=11,
+        epochs=1,
+        max_steps=5,
+        device="cpu",
+        init_checkpoint=str(student_path),
+    )
+    autorole_path = outputs["autorole"] / "autorole.pt"
+    train_official_stage(
+        "qat",
+        cfg,
+        str(processed),
+        str(outputs["qat"]),
+        task="labelled_event_detection",
+        method="qat",
+        seed=11,
+        epochs=1,
+        max_steps=5,
+        device="cpu",
+        init_checkpoint=str(autorole_path),
+    )
+
+    payload = torch.load(outputs["qat"] / "qat.pt", map_location="cpu", weights_only=False)
+    assert payload["stage"] == "qat"
+    assert payload["parent_sha256"] == _sha256(autorole_path)
+    assert payload["cfg"]["model"]["quantization"]["mode"] == "qat_q7"
+    manifest = json.loads((outputs["qat"] / "run_manifest.json").read_text())
+    assert manifest["train_steps"] == 5
+    assert manifest["paper_eligible"] is False
+
+
+def test_staged_training_rejects_wrong_parent_stage(tmp_path: Path) -> None:
+    processed = _processed_fixture(tmp_path)
+    cfg = _config()
+    teacher_dir = tmp_path / "teacher"
+    train_official_stage(
+        "teacher",
+        cfg,
+        str(processed),
+        str(teacher_dir),
+        task="labelled_event_detection",
+        method="teacher",
+        seed=11,
+        epochs=1,
+        max_steps=2,
+        device="cpu",
+    )
+    with pytest.raises(ValueError, match="expected student checkpoint"):
+        train_official_stage(
+            "autorole",
+            cfg,
+            str(processed),
+            str(tmp_path / "bad"),
+            task="labelled_event_detection",
+            method="autorole",
+            seed=11,
+            epochs=1,
+            max_steps=2,
+            device="cpu",
+            init_checkpoint=str(teacher_dir / "teacher.pt"),
+        )
+
+    with pytest.raises(ValueError, match="chain fingerprint"):
+        train_official_stage(
+            "student",
+            cfg,
+            str(processed),
+            str(tmp_path / "wrong_seed"),
+            task="labelled_event_detection",
+            method="student",
+            seed=12,
+            epochs=1,
+            max_steps=2,
+            device="cpu",
+            teacher_checkpoint=str(teacher_dir / "teacher.pt"),
+        )
+
+
+def test_neighbor_routing_uses_sources_and_preserves_gradients() -> None:
+    outgoing = torch.tensor(
+        [[[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]]], requires_grad=True
+    )
+    data = SimpleNamespace(
+        edge_index=np.asarray([[0, 2], [1, 1]], dtype=np.int64),
+        edge_weight=np.asarray([0.25, 0.75], dtype=np.float32),
+    )
+    messages, metadata = _route_neighbor_messages(outgoing, data, slots=2, meta_dim=4)
+    assert torch.equal(messages[0, 1], outgoing.detach()[0, [0, 2]])
+    assert torch.allclose(metadata[0, 1, :, 2], torch.tensor([0.25, 0.75]))
+    messages.sum().backward()
+    assert torch.equal(outgoing.grad[0, 1], torch.zeros(2))
+    assert torch.equal(outgoing.grad[0, 0], torch.ones(2))
+    assert torch.equal(outgoing.grad[0, 2], torch.ones(2))
+
+
+def test_pipeline_builds_dependency_chain_and_scheduler_blocks_descendants(
+    tmp_path: Path,
+) -> None:
+    matrix = PIPELINE["_load_yaml"]("configs/official_runs.yaml")
+    args = SimpleNamespace(
+        seeds=[7],
+        profile="preliminary",
+        tasks=["lwsndr_event_detection"],
+        methods=None,
+        task_from_config_name=False,
+        epochs=1,
+        device="cpu",
+        max_steps=4,
+        paper_eligible=False,
+    )
+    jobs = PIPELINE["build_jobs"](args, matrix, tmp_path / "logs")
+    assert [job.name.split(".")[1] for job in jobs] == [
+        "teacher",
+        "student",
+        "autorole",
+        "qat",
+    ]
+    assert jobs[1].dependencies == (jobs[0].name,)
+    assert "--teacher-checkpoint" in jobs[1].cmd
+    assert jobs[3].dependencies == (jobs[2].name,)
+
+    marker = tmp_path / "must_not_exist"
+    job_type = PIPELINE["Job"]
+    failing = job_type(
+        "parent",
+        [sys.executable, "-c", "raise SystemExit(3)"],
+        tmp_path,
+        tmp_path / "parent.log",
+    )
+    descendant = job_type(
+        "child",
+        [sys.executable, "-c", f"from pathlib import Path; Path({str(marker)!r}).touch()"],
+        tmp_path,
+        tmp_path / "child.log",
+        ("parent",),
+    )
+    with pytest.raises(SystemExit, match="blocked"):
+        PIPELINE["run_jobs"]([failing, descendant], [], 2, True)
+    assert not marker.exists()
+
+
+def test_pipeline_skips_only_absent_unrequested_manual_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    matrix = {
+        "tasks": {"manual_task": {"dataset": "manual_data"}},
+        "datasets": {
+            "manual_data": {
+                "processed": str(tmp_path / "processed"),
+                "preprocess_config": "unused.yaml",
+                "availability": "manual_optional",
+                "raw_root": "manual_data",
+                "required_glob": "*.csv",
+            }
+        },
+    }
+    function = PIPELINE["preprocess_datasets"]
+    monkeypatch.setitem(function.__globals__, "resolve_data_root", lambda _path: tmp_path)
+    assert function(matrix, str(tmp_path), False, allow_optional_skip=True) == set()
+    with pytest.raises(FileNotFoundError, match="Download All"):
+        function(matrix, str(tmp_path), False, allow_optional_skip=False)

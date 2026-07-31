@@ -21,6 +21,9 @@ datasets:
     preprocess_config: configs/datasets/indoor_fire.yaml
     processed: data/processed/official/indoor_fire_detection
     raw_role: external_validation_dataset
+    availability: manual_optional
+    raw_root: indoor_fire
+    required_glob: "*.csv"
 
 tasks:
   intel_masked_reconstruction:
@@ -57,6 +60,10 @@ methods:
     stage: stage3
     script: scripts/train_stage3_roles.py
     role: shared_theta_role_gated
+  qat:
+    stage: stage4
+    script: scripts/train_official.py
+    role: firmware_aligned_q7_finetune
   baselines:
     script: scripts/eval_baselines.py
     methods:

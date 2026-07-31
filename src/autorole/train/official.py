@@ -12,21 +12,35 @@ import torch.nn.functional as F
 from autorole.data.types import load_sensor_graph
 from autorole.experiment.manifest import write_run_manifest
 from autorole.models.cell import AutoRoleCell
-from autorole.models.quant import firmware_mailbox_metadata
 from autorole.models.teacher import CentralizedTeacher
 from autorole.tasks.event_injection import inject_event_on_background
 from autorole.tasks.masked_reconstruction import make_masked_reconstruction
-from autorole.train.losses import event_loss, role_budget_loss
+from autorole.train.checkpoints import (
+    chain_fingerprint,
+    config_fingerprint,
+    load_parent_checkpoint,
+    processed_fingerprint,
+    save_stage_checkpoint,
+    split_fingerprint,
+)
+from autorole.train.losses import (
+    continuous_action_budget_loss,
+    distill_loss,
+    event_loss,
+)
 from autorole.train.precision import resolve_training_precision
+
+
+STAGES = ("teacher", "student", "autorole", "qat")
 
 
 def _write_metrics(path: Path, rows: list[dict]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if not rows:
         return
-    keys = sorted({k for row in rows for k in row})
-    with path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=keys)
+    keys = sorted({key for row in rows for key in row})
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=keys)
         writer.writeheader()
         writer.writerows(rows)
 
@@ -34,20 +48,30 @@ def _write_metrics(path: Path, rows: list[dict]) -> None:
 def _git_commit() -> str:
     try:
         root = Path(__file__).resolve().parents[3]
-        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=root, text=True
+        ).strip()
     except Exception:
         return "unknown"
 
 
-def _cfg_for_data(cfg: Dict, data, task: str) -> Dict:
-    out = deepcopy(cfg)
-    out.setdefault("data", {})["num_nodes"] = len(data.node_ids)
-    out.setdefault("model", {})["sensor_dim"] = int(data.x.shape[-1])
-    if task == "masked_field_reconstruction":
-        out["model"]["task_dim"] = int(data.x.shape[-1])
-    else:
-        out["model"]["task_dim"] = 2
-    return out
+def _cfg_for_data(cfg: Dict, data, task: str, stage: str) -> Dict:
+    output = deepcopy(cfg)
+    output.setdefault("data", {})["num_nodes"] = len(data.node_ids)
+    output.setdefault("model", {})["sensor_dim"] = int(data.x.shape[-1])
+    output["model"]["task_dim"] = (
+        int(data.x.shape[-1]) if task == "masked_field_reconstruction" else 2
+    )
+    # The actor stages share one state-dict contract. Student pretraining exposes
+    # the continuous latent but does not apply role-budget/runtime objectives yet.
+    if stage in {"student", "autorole", "qat"}:
+        output.setdefault("roles", {})["mode"] = "continuous"
+    if stage == "qat":
+        quantization = output["model"].setdefault("quantization", {})
+        quantization["enabled"] = True
+        quantization["mode"] = "qat_q7"
+        quantization["int_bits"] = 8
+    return output
 
 
 def _make_task_arrays(data, cfg: Dict, task: str):
@@ -57,7 +81,13 @@ def _make_task_arrays(data, cfg: Dict, task: str):
             mask_ratio=float(cfg.get("experiment", {}).get("mask_ratio", 0.2)),
             seed=int(cfg.get("seed", 0)),
         )
-        return sample["input"], sample["input_mask"], sample["target"], sample["target_mask"], "regression"
+        return (
+            sample["input"],
+            sample["input_mask"],
+            sample["target"],
+            sample["target_mask"],
+            "regression",
+        )
     if task == "event_on_real_background" and "event" not in data.labels:
         data = inject_event_on_background(
             data,
@@ -66,19 +96,83 @@ def _make_task_arrays(data, cfg: Dict, task: str):
             seed=int(cfg.get("seed", 0)),
         )
     if "event" not in data.labels:
-        vals = data.x[..., -1]
-        labels = (vals > vals.mean()).astype("int64")
+        values = data.x[..., -1]
+        labels = (values > values.mean()).astype("int64")
     else:
         labels = data.labels["event"].astype("int64")
     return data.x, data.mask, labels, None, "classification"
 
 
-def _loss(pred: torch.Tensor, target: torch.Tensor, target_mask: torch.Tensor | None, mode: str) -> torch.Tensor:
+def _task_loss(
+    prediction: torch.Tensor,
+    target: torch.Tensor,
+    target_mask: torch.Tensor | None,
+    mode: str,
+) -> torch.Tensor:
     if mode == "classification":
-        return event_loss(pred, target)
+        return event_loss(prediction, target)
     assert target_mask is not None
-    denom = target_mask.sum().clamp_min(1.0)
-    return (((pred - target) ** 2) * target_mask).sum() / denom
+    denominator = target_mask.sum().clamp_min(1.0)
+    return (((prediction - target) ** 2) * target_mask).sum() / denominator
+
+
+def _distillation_loss(
+    student: torch.Tensor, teacher: torch.Tensor, mode: str
+) -> torch.Tensor:
+    if mode == "classification":
+        return distill_loss(student, teacher)
+    return F.mse_loss(student, teacher)
+
+
+def _training_indices(data, max_steps: int | None) -> torch.Tensor:
+    if data.split is None or data.split.train.size == 0:
+        raise ValueError("processed dataset has no non-empty train split")
+    indices = data.split.train
+    if max_steps is not None:
+        if int(max_steps) <= 0:
+            raise ValueError("--max-steps must be positive when supplied")
+        indices = indices[: int(max_steps)]
+    if indices.size == 0:
+        raise ValueError("--max-steps selected an empty train split")
+    return torch.as_tensor(indices, dtype=torch.long)
+
+
+def _route_neighbor_messages(outgoing: torch.Tensor, data, slots: int, meta_dim: int):
+    batch, node_count, message_dim = outgoing.shape
+    messages = torch.zeros(
+        batch, node_count, slots, message_dim, dtype=outgoing.dtype, device=outgoing.device
+    )
+    metadata = torch.zeros(
+        batch, node_count, slots, meta_dim, dtype=outgoing.dtype, device=outgoing.device
+    )
+    if data.edge_index is None:
+        return messages, metadata
+    weights = data.edge_weight
+    next_slot = [0] * node_count
+    for edge_index, (source_raw, destination_raw) in enumerate(data.edge_index.T):
+        source, destination = int(source_raw), int(destination_raw)
+        if not (0 <= source < node_count and 0 <= destination < node_count):
+            continue
+        slot = next_slot[destination]
+        if slot >= slots:
+            continue
+        messages[:, destination, slot] = outgoing[:, source]
+        metadata[:, destination, slot, 0] = 1.0
+        if meta_dim > 2:
+            weight = 1.0 if weights is None else float(weights[edge_index])
+            metadata[:, destination, slot, 2] = min(max(weight, 0.0), 1.0)
+        if meta_dim > 3:
+            metadata[:, destination, slot, 3] = float(slot + 1) / max(slots, 1)
+        next_slot[destination] += 1
+    return messages, metadata
+
+
+def _model_signature(cfg: dict) -> tuple[int, int, int]:
+    return (
+        int(cfg["data"]["num_nodes"]),
+        int(cfg["model"]["sensor_dim"]),
+        int(cfg["model"]["task_dim"]),
+    )
 
 
 def train_official_stage(
@@ -95,92 +189,217 @@ def train_official_stage(
     device: str,
     run_kind: str = "exploratory",
     paper_eligible: bool = False,
+    teacher_checkpoint: str | None = None,
+    init_checkpoint: str | None = None,
 ) -> list[dict]:
+    if stage not in STAGES:
+        raise ValueError(f"unknown stage {stage!r}; expected one of {STAGES}")
     torch.manual_seed(int(seed))
     data = load_sensor_graph(processed)
-    cfg = _cfg_for_data(cfg, data, task)
+    cfg = _cfg_for_data(cfg, data, task, stage)
     cfg["seed"] = int(seed)
+    train_indices = _training_indices(data, max_steps)
+    data_id = processed_fingerprint(processed)
+    split_id = split_fingerprint(data.split.train)
+    chain_id = chain_fingerprint(cfg, task=task, seed=seed)
     x_np, mask_np, target_np, target_mask_np, mode = _make_task_arrays(data, cfg, task)
-    steps = min(int(max_steps or x_np.shape[0]), int(x_np.shape[0]))
+    selected = train_indices.numpy()
     batch_size = int(cfg.get("training", {}).get("batch_size", 8))
-    lr = float(cfg.get("training", {}).get("learning_rate", 1e-3))
+    learning_rate = float(cfg.get("training", {}).get("learning_rate", 1e-3))
     precision = resolve_training_precision(cfg, device)
     scaler = precision.scaler()
 
     out_dir = Path(out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    x = torch.tensor(x_np[:steps], dtype=torch.float32, device=device)
-    mask = torch.tensor(mask_np[:steps], dtype=torch.float32, device=device)
+    x = torch.tensor(x_np[selected], dtype=torch.float32, device=device)
+    mask = torch.tensor(mask_np[selected], dtype=torch.float32, device=device)
     if mode == "classification":
-        target = torch.tensor(target_np[:steps], dtype=torch.long, device=device)
+        target = torch.tensor(target_np[selected], dtype=torch.long, device=device)
         target_mask = None
     else:
-        target = torch.tensor(target_np[:steps], dtype=torch.float32, device=device)
-        target_mask = torch.tensor(target_mask_np[:steps], dtype=torch.float32, device=device)
+        target = torch.tensor(target_np[selected], dtype=torch.float32, device=device)
+        target_mask = torch.tensor(target_mask_np[selected], dtype=torch.float32, device=device)
+    step_count = int(x.shape[0])
 
+    parent_path: Path | None = None
+    parent_sha256: str | None = None
+    teacher: CentralizedTeacher | None = None
     rows: list[dict] = []
     if stage == "teacher":
-        model = CentralizedTeacher(cfg).to(device)
-        opt = torch.optim.Adam(model.parameters(), lr=lr)
-        for epoch in range(int(epochs)):
-            total = 0.0
-            count = 0
-            for start in range(0, steps, batch_size):
-                end = min(start + batch_size, steps)
-                with precision.autocast():
-                    pred = model(x[start:end])
-                    loss = _loss(pred, target[start:end], None if target_mask is None else target_mask[start:end], mode)
-                opt.zero_grad()
-                scaler.scale(loss).backward()
-                scaler.step(opt)
-                scaler.update()
-                total += float(loss.detach().cpu())
-                count += 1
-            rows.append({"epoch": epoch, "loss": total / max(count, 1), "steps": steps})
-        ckpt_name = "teacher.pt"
-    else:
+        model: torch.nn.Module = CentralizedTeacher(cfg).to(device)
+        checkpoint_name = "teacher.pt"
+    elif stage == "student":
+        parent, parent_sha256, parent_path = load_parent_checkpoint(
+            teacher_checkpoint,
+            expected_stage="teacher",
+            data_fingerprint=data_id,
+            split_id=split_id,
+            chain_id=chain_id,
+            device=device,
+        )
+        if _model_signature(parent["cfg"]) != _model_signature(cfg):
+            raise ValueError("teacher checkpoint model/data signature is incompatible")
+        teacher = CentralizedTeacher(parent["cfg"]).to(device)
+        teacher.load_state_dict(parent["model"], strict=True)
+        teacher.eval()
+        teacher.requires_grad_(False)
         model = AutoRoleCell(cfg).to(device)
-        opt = torch.optim.Adam(model.parameters(), lr=lr)
-        n = len(data.node_ids)
-        graph_slots = int(cfg.get("graph", {}).get("max_neighbors", 4))
-        m = int(cfg.get("hardware", {}).get("max_mailbox_neighbors", graph_slots))
-        chunk = int(cfg.get("training", {}).get("sequence_chunk", 16))
-        ckpt_name = "student.pt" if stage == "student" else "autorole.pt"
-        for epoch in range(int(epochs)):
-            h = torch.zeros(1, n, cfg["model"]["hidden_dim"], device=device)
-            msg = torch.zeros(1, n, m, cfg["model"]["message_dim"], device=device)
-            meta = firmware_mailbox_metadata(
-                1,
-                n,
-                m,
-                cfg["model"].get("meta_dim", 4),
-                valid_slots=graph_slots,
-                device=device,
-            )
-            total = 0.0
-            count = 0
-            for start in range(0, steps, chunk):
-                opt.zero_grad()
-                h = h.detach()
-                end = min(start + chunk, steps)
-                with precision.autocast():
-                    loss_sum = 0.0
-                    for t in range(start, end):
-                        h, role_logits, out_msg, pred = model.forward_step(x[t : t + 1], mask[t : t + 1], h, msg, meta)
-                        loss_t = _loss(pred, target[t : t + 1], None if target_mask is None else target_mask[t : t + 1], mode)
-                        if stage == "autorole":
-                            loss_t = loss_t + 0.05 * role_budget_loss(torch.softmax(role_logits, dim=-1))
-                        loss_sum = loss_sum + loss_t
-                        msg = out_msg.detach().unsqueeze(2).repeat(1, 1, m, 1)
-                    loss = loss_sum / max(end - start, 1)
-                scaler.scale(loss).backward()
-                scaler.step(opt)
-                scaler.update()
-                total += float(loss.detach().cpu())
-                count += 1
-            rows.append({"epoch": epoch, "loss": total / max(count, 1), "steps": steps})
+        checkpoint_name = "student.pt"
+    else:
+        expected_parent = "student" if stage == "autorole" else "autorole"
+        parent, parent_sha256, parent_path = load_parent_checkpoint(
+            init_checkpoint,
+            expected_stage=expected_parent,
+            data_fingerprint=data_id,
+            split_id=split_id,
+            chain_id=chain_id,
+            device=device,
+        )
+        if _model_signature(parent["cfg"]) != _model_signature(cfg):
+            raise ValueError("actor parent checkpoint model/data signature is incompatible")
+        model = AutoRoleCell(cfg).to(device)
+        model.load_state_dict(parent["model"], strict=True)
+        checkpoint_name = "autorole.pt" if stage == "autorole" else "qat.pt"
 
-    torch.save({"model": model.state_dict(), "cfg": cfg}, out_dir / ckpt_name)
+    optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
+    if stage == "teacher":
+        for epoch in range(int(epochs)):
+            task_total = 0.0
+            batches = 0
+            for start in range(0, step_count, batch_size):
+                end = min(start + batch_size, step_count)
+                with precision.autocast():
+                    prediction = model(x[start:end])
+                    loss = _task_loss(
+                        prediction,
+                        target[start:end],
+                        None if target_mask is None else target_mask[start:end],
+                        mode,
+                    )
+                optimizer.zero_grad()
+                scaler.scale(loss).backward()
+                scaler.step(optimizer)
+                scaler.update()
+                task_total += float(loss.detach().cpu())
+                batches += 1
+            rows.append(
+                {
+                    "epoch": epoch,
+                    "loss": task_total / max(batches, 1),
+                    "task_loss": task_total / max(batches, 1),
+                    "distill_loss": 0.0,
+                    "role_loss": 0.0,
+                    "steps": step_count,
+                }
+            )
+    else:
+        node_count = len(data.node_ids)
+        slots = int(
+            cfg.get("hardware", {}).get(
+                "max_mailbox_neighbors", cfg.get("graph", {}).get("max_neighbors", 4)
+            )
+        )
+        hidden_dim = int(cfg["model"]["hidden_dim"])
+        meta_dim = int(cfg["model"].get("meta_dim", 4))
+        sequence_chunk = int(cfg.get("training", {}).get("sequence_chunk", 16))
+        distill_weight = float(
+            cfg.get("training", {}).get("loss_weights", {}).get("distill", 0.5)
+        )
+        role_weight = float(
+            cfg.get("training", {}).get("loss_weights", {}).get("role_budget", 0.05)
+        )
+        for epoch in range(int(epochs)):
+            hidden = torch.zeros(1, node_count, hidden_dim, device=device)
+            messages = torch.zeros(
+                1, node_count, slots, int(cfg["model"]["message_dim"]), device=device
+            )
+            metadata = torch.zeros(1, node_count, slots, meta_dim, device=device)
+            totals = {"task": 0.0, "distill": 0.0, "role": 0.0, "loss": 0.0}
+            chunks = 0
+            for start in range(0, step_count, sequence_chunk):
+                end = min(start + sequence_chunk, step_count)
+                hidden = hidden.detach()
+                messages = messages.detach()
+                optimizer.zero_grad()
+                with precision.autocast():
+                    task_sum = torch.zeros((), device=device)
+                    distill_sum = torch.zeros((), device=device)
+                    role_sum = torch.zeros((), device=device)
+                    for time_index in range(start, end):
+                        if time_index and selected[time_index] != selected[time_index - 1] + 1:
+                            hidden = torch.zeros_like(hidden)
+                            messages = torch.zeros_like(messages)
+                            metadata = torch.zeros_like(metadata)
+                        hidden, role_signal, outgoing, prediction = model.forward_step(
+                            x[time_index : time_index + 1],
+                            mask[time_index : time_index + 1],
+                            hidden,
+                            messages,
+                            metadata,
+                        )
+                        task_sum = task_sum + _task_loss(
+                            prediction,
+                            target[time_index : time_index + 1],
+                            None
+                            if target_mask is None
+                            else target_mask[time_index : time_index + 1],
+                            mode,
+                        )
+                        if teacher is not None:
+                            with torch.no_grad():
+                                teacher_prediction = teacher(x[time_index : time_index + 1])
+                            distill_sum = distill_sum + _distillation_loss(
+                                prediction, teacher_prediction, mode
+                            )
+                        if stage in {"autorole", "qat"}:
+                            role_sum = role_sum + continuous_action_budget_loss(
+                                model.decode_role(role_signal).gates
+                            )
+                        messages, metadata = _route_neighbor_messages(
+                            outgoing, data, slots, meta_dim
+                        )
+                    divisor = max(end - start, 1)
+                    task_component = task_sum / divisor
+                    distill_component = distill_sum / divisor
+                    role_component = role_sum / divisor
+                    loss = (
+                        task_component
+                        + distill_weight * distill_component
+                        + role_weight * role_component
+                    )
+                scaler.scale(loss).backward()
+                scaler.step(optimizer)
+                scaler.update()
+                totals["task"] += float(task_component.detach().cpu())
+                totals["distill"] += float(distill_component.detach().cpu())
+                totals["role"] += float(role_component.detach().cpu())
+                totals["loss"] += float(loss.detach().cpu())
+                chunks += 1
+            rows.append(
+                {
+                    "epoch": epoch,
+                    "loss": totals["loss"] / max(chunks, 1),
+                    "task_loss": totals["task"] / max(chunks, 1),
+                    "distill_loss": totals["distill"] / max(chunks, 1),
+                    "role_loss": totals["role"] / max(chunks, 1),
+                    "steps": step_count,
+                }
+            )
+
+    checkpoint_path = out_dir / checkpoint_name
+    checkpoint_sha256 = save_stage_checkpoint(
+        checkpoint_path,
+        model=model,
+        cfg=cfg,
+        stage=stage,
+        data_fingerprint=data_id,
+        split_id=split_id,
+        chain_id=chain_id,
+        task=task,
+        seed=seed,
+        parent_checkpoint=str(parent_path) if parent_path is not None else None,
+        parent_sha256=parent_sha256,
+    )
     metrics_path = out_dir / "metrics.csv"
     _write_metrics(metrics_path, rows)
     write_run_manifest(
@@ -193,10 +412,17 @@ def train_official_stage(
             "task": task,
             "seed": int(seed),
             "processed": str(processed),
+            "data_fingerprint": data_id,
+            "split_id": split_id,
+            "chain_id": chain_id,
+            "train_steps": step_count,
+            "parent_checkpoint": str(parent_path) if parent_path is not None else None,
+            "parent_sha256": parent_sha256,
             "metrics": str(metrics_path),
-            "checkpoint": str(out_dir / ckpt_name),
+            "checkpoint": str(checkpoint_path),
+            "checkpoint_sha256": checkpoint_sha256,
+            "config_fingerprint": config_fingerprint(cfg),
             "dataset": data.metadata.get("dataset"),
-            "steps": int(steps),
             "epochs": int(epochs),
             "device": str(device),
             "precision_requested": precision.requested,
@@ -206,3 +432,6 @@ def train_official_stage(
         },
     )
     return rows
+
+
+__all__ = ["STAGES", "train_official_stage"]

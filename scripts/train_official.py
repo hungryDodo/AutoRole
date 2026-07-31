@@ -8,13 +8,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from autorole.train.official import train_official_stage
+from autorole.train.official import STAGES, train_official_stage
 from autorole.utils.config import load_config
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train one official/exploratory real-data stage.")
-    parser.add_argument("--stage", required=True, choices=["teacher", "student", "autorole"])
+    parser.add_argument("--stage", required=True, choices=STAGES)
     parser.add_argument("--method", required=True)
     parser.add_argument("--task", required=True)
     parser.add_argument("--config", required=True)
@@ -27,6 +27,14 @@ def main() -> None:
     parser.add_argument("--precision", choices=["fp32", "amp_fp16"], default=None)
     parser.add_argument("--run-kind", choices=["exploratory", "official"], default="exploratory")
     parser.add_argument("--paper-eligible", action="store_true")
+    parser.add_argument(
+        "--teacher-checkpoint",
+        help="Required frozen teacher checkpoint for the student stage.",
+    )
+    parser.add_argument(
+        "--init-checkpoint",
+        help="Required student/AutoRole parent checkpoint for AutoRole or QAT.",
+    )
     args = parser.parse_args()
     cfg = load_config(args.config)
     if args.precision is not None:
@@ -44,6 +52,8 @@ def main() -> None:
         device=args.device,
         run_kind=args.run_kind,
         paper_eligible=args.paper_eligible,
+        teacher_checkpoint=args.teacher_checkpoint,
+        init_checkpoint=args.init_checkpoint,
     )
     print(f"wrote {args.out} rows={len(rows)}")
 
