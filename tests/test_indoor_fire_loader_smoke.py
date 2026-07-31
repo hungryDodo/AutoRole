@@ -4,17 +4,19 @@ import pandas as pd
 import pytest
 
 from autorole.data.indoor_fire import indoor_fire_root, load_indoor_fire_dataset
+from autorole.data.industrial_fire import load_industrial_fire_dataset
 
 
-def _write_grouped_fixture(root: Path) -> None:
-    dataset = root / "indoor_fire"
-    dataset.mkdir()
+def _write_grouped_fixture(
+    root: Path, directory: str = "indoor_fire", *, industrial_schema: bool = False
+) -> Path:
+    dataset = root / directory / "download-all" / "files"
+    dataset.mkdir(parents=True)
     rows = []
     for experiment in range(4):
         for step in range(2):
             for node in ("Sensor_01", "Sensor_02"):
-                rows.append(
-                    {
+                row = {
                         "Date": f"2025-01-{experiment + 1:02d} 00:00:{step * 10:02d}",
                         "Sensor_ID": node,
                         "CO_Room": 1.0 + experiment,
@@ -22,18 +24,37 @@ def _write_grouped_fixture(root: Path) -> None:
                         "VOC_Room": 3.0,
                         "experiment_number": experiment,
                         "scenario_label": "fire" if experiment % 2 else "background",
-                        "fire_label": "Fire" if experiment % 2 else "NoFire",
+                        "progress_label": (
+                            "Ventilating"
+                            if not industrial_schema and experiment == 3 and step == 1
+                            else "Unknown"
+                        ),
                     }
-                )
+                if industrial_schema:
+                    row.update(
+                        {
+                            "fire": 1 if experiment % 2 else 0,
+                            "nuisance": 1 if experiment == 2 else 0,
+                            "anomaly_label": 1 if experiment > 0 else 0,
+                        }
+                    )
+                else:
+                    row["fire_label"] = "Fire" if experiment % 2 else "NoFire"
+                rows.append(row)
     pd.DataFrame(rows).to_csv(
         dataset / "indoor_fire_detection_multisensornodes_dataset.csv", index=False
     )
+    return dataset / "indoor_fire_detection_multisensornodes_dataset.csv"
 
 
 def test_indoor_fire_loader_excludes_ids_and_keeps_groups_disjoint(tmp_path):
-    _write_grouped_fixture(tmp_path)
+    source = _write_grouped_fixture(tmp_path)
 
-    data = load_indoor_fire_dataset(tmp_path)
+    data = load_indoor_fire_dataset(
+        tmp_path,
+        exclude_progress=["Ventilating"],
+        preprocessing_profile="test_remove_ventilation",
+    )
 
     assert data.channel_names == ["CO_Room", "H2_Room", "VOC_Room"]
     assert "experiment_number" not in data.channel_names
@@ -45,6 +66,50 @@ def test_indoor_fire_loader_excludes_ids_and_keeps_groups_disjoint(tmp_path):
     assert set(groups["val"]).isdisjoint(groups["test"])
     assert data.labels["event"].min() == 0
     assert data.labels["event"].max() == 1
+    assert data.metadata["excluded_progress_rows"] == 2
+    assert data.metadata["preprocessing_profile"] == "test_remove_ventilation"
+    assert data.metadata["time_gap_count"] == 3
+    assert data.metadata["sequence_group_boundary_count"] == 3
+    assert data.metadata["sequence_reset_indices"] == [0, 2, 4, 6]
+    assert len(data.metadata["groups_by_time"]) == data.x.shape[0]
+    assert data.metadata["groups_by_time"][0] == data.metadata["groups_by_time"][1]
+    assert data.metadata["groups_by_time"][1] != data.metadata["groups_by_time"][2]
+    assert data.metadata["source_size_bytes"] == source.stat().st_size
+    assert len(data.metadata["source_sha256"]) == 64
+    assert data.metadata["source_doi"] == "10.17632/npk2zcm85h.2"
+
+
+def test_industrial_fire_has_distinct_dataset_identity(tmp_path):
+    _write_grouped_fixture(
+        tmp_path, "indoor_fire_industrial", industrial_schema=True
+    )
+
+    data = load_industrial_fire_dataset(tmp_path)
+
+    assert data.metadata["dataset"] == "industrial_fire"
+    assert data.metadata["label_column"] == "fire"
+    assert data.labels["event"][:, 0].tolist() == [0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 1.0, 1.0]
+    assert data.metadata["source_license"] == "CC BY 4.0"
+    assert data.metadata["coordinate_provenance"] == "absent"
+    assert set(data.labels) >= {
+        "event",
+        "publisher_anomaly",
+        "publisher_nuisance",
+        "semantic_fire",
+        "semantic_nuisance",
+    }
+
+
+def test_fire_loader_enforces_requested_portable_channels(tmp_path):
+    _write_grouped_fixture(tmp_path)
+
+    data = load_indoor_fire_dataset(tmp_path, channels=["H2_Room", "CO_Room"])
+
+    assert data.channel_names == ["H2_Room", "CO_Room"]
+    with pytest.raises(ValueError, match="absent"):
+        load_indoor_fire_dataset(tmp_path, channels=["PM05_Room"])
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        load_indoor_fire_dataset(tmp_path, expected_sha256="0" * 64)
 
 
 def test_indoor_fire_real_loader_smoke_when_manually_available():
@@ -53,4 +118,8 @@ def test_indoor_fire_real_loader_smoke_when_manually_available():
         pytest.skip("Indoor Fire data requires one manual Mendeley download")
     data = load_indoor_fire_dataset(root.parent)
     assert "experiment_number" not in data.channel_names
-    assert data.metadata["split_strategy"] == "contiguous_grouped"
+    assert data.metadata["split_strategy"] == "binary_stratified_complete_groups"
+    assert all(
+        data.metadata["split_label_counts"][name]["positive"] > 0
+        for name in ("train", "val", "test")
+    )

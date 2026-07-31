@@ -20,11 +20,16 @@ dependencies = [
   "torch>=2.0",
 ]
 
+[project.optional-dependencies]
+# The 2.66 GB KAIST source is MATLAB v5. Keep its parser out of the base
+# environment; install only when preprocessing that dataset.
+kaist = ["scipy>=1.13,<2"]
+
 [dependency-groups]
 dev = [
   "anytree>=2.8",
   "canopen>=2.0",
-  "cmake>=3.20",
+  "cmake>=3.20,<4",
   "intelhex>=2.3",
   "ninja>=1.11",
   "packaging>=23.0",

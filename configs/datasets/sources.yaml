@@ -38,18 +38,55 @@ datasets:
         destination: _downloads/MultiHopLebelledReadings.zip
         extract: {kind: zip, destination: .}
 
+  uci_hydraulic:
+    title: Condition Monitoring of Hydraulic Systems
+    root_dir: uci_hydraulic
+    access: automatic
+    source_page: https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems
+    rights_note: CC BY 4.0; use as a multimodal condition-monitoring and interface benchmark.
+    files:
+      - name: official_archive
+        url: https://archive.ics.uci.edu/static/public/447/condition+monitoring+of+hydraulic+systems.zip
+        sha256: 24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2
+        destination: _downloads/condition_monitoring_hydraulic.zip
+        extract: {kind: zip, destination: raw}
+
   indoor_fire:
     title: EN54 Fire Detection Dataset v2
     root_dir: indoor_fire
-    access: manual
+    access: automatic
     source_page: https://data.mendeley.com/datasets/npk2zcm85h/2
-    rights_note: CC BY 4.0; anonymous headless file API returned HTTP 401 on 2026-07-31.
-    manual_instruction: Use Download All once and place the extracted CSV files in this root.
+    rights_note: CC BY 4.0; pinned to the anonymous Mendeley public-file API and official hashes.
+    files:
+      - name: original_csv
+        url: https://data.mendeley.com/public-files/datasets/npk2zcm85h/files/0c5ed6b5-d59a-4e09-ada2-6f58e34b7666/file_downloaded
+        sha256: 65a568cf84bf17c0e7d25fe89f3547c93a097a18c65b9f357eab3c7104c97c1a
+        destination: Indoor Fire Dataset with Distributed Multi-Sensor/Indoor Fire Dataset with Distributed Multi-Sensor Nodes.csv
+      - name: curated_csv
+        url: https://data.mendeley.com/public-files/datasets/npk2zcm85h/files/96d2942e-ae15-43a4-97d8-3094120f87df/file_downloaded
+        sha256: 091db2c5754f432ce71bdaecb95aa4f55ab805085b5c2b73083a112320614e06
+        destination: Indoor Fire Dataset with Distributed Multi-Sensor/indoor_fire_detection_multisensornodes_dataset.csv
 
   industrial_fire:
     title: Industrial Hall Early Fire and Nuisance Dataset
     root_dir: indoor_fire_industrial
-    access: manual
+    access: automatic
     source_page: https://data.mendeley.com/datasets/yghykzm4km/1
     rights_note: CC BY 4.0; reserve for cross-domain external evaluation.
-    manual_instruction: Use Download All once and place the extracted files in this root.
+    files:
+      - name: industrial_hall_csv
+        url: https://data.mendeley.com/public-files/datasets/yghykzm4km/files/ac22049a-6c73-4276-8583-05b2cf735601/file_downloaded
+        sha256: b431b611a44e4282510bd53158aaa71512554481433d8f3a90f9475c17134839
+        destination: Indoor Fire Dataset with Distributed Multi-Sensor Nodes (Industrial Hall)/Indoor Fire Dataset with Distributed Multi-Sensor Nodes_Industrial Hall.csv
+
+  kaist_vibration:
+    title: KAIST Rotating Machine Vibration Dataset v6
+    root_dir: kaist_rotating_v6
+    access: automatic
+    source_page: https://data.mendeley.com/datasets/ztmf3m7h5x/6
+    rights_note: CC BY 4.0; four native accelerometer channels are the intended homogeneous-node benchmark.
+    files:
+      - name: vibration_archive
+        url: https://data.mendeley.com/public-files/datasets/ztmf3m7h5x/files/ee98c5d9-1052-4448-84b2-ed57711b658d/file_downloaded
+        sha256: df73fa80371a2ad3c983825044447b7772fcefd1db2ac409b2b298b533e4659f
+        destination: _downloads/vibration.zip

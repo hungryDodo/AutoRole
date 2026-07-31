@@ -2,6 +2,13 @@ data:
   dataset: indoor_fire
   raw_dir: indoor_fire
   processed_dir: data/processed/official/indoor_fire_detection
+  channels: [CO_Room, H2_Room, PM05_Room, PM10_Room, VOC_Room_RAW]
+  preprocessing_profile: d3_detection_remove_ventilation
+  exclude_progress_labels: [Ventilating]
+  source_sha256: 091db2c5754f432ce71bdaecb95aa4f55ab805085b5c2b73083a112320614e06
+  source_size_bytes: 52891092
+  split_protocol: scenario_run_fold
+  split_fold: 0
 graph:
   mode: none_until_official_geometry
   max_degree: 0

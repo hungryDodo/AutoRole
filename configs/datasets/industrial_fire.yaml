@@ -1,0 +1,16 @@
+data:
+  dataset: industrial_fire
+  raw_dir: indoor_fire_industrial
+  processed_dir: data/processed/official/industrial_fire_external
+  channels: [CO_Room, H2_Room, PM05_Room, PM10_Room, VOC_Room_RAW]
+  preprocessing_profile: continuous_raw
+  exclude_progress_labels: []
+  source_sha256: b431b611a44e4282510bd53158aaa71512554481433d8f3a90f9475c17134839
+  source_size_bytes: 35800222
+  split_protocol: binary_stratified_debug
+  split_fold: 0
+graph:
+  mode: none_until_official_geometry
+  max_degree: 0
+  directed: false
+  self_loops: false

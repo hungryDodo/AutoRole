@@ -1,0 +1,13 @@
+data:
+  dataset: kaist_vibration
+  raw_dir: kaist_rotating_v6
+  processed_dir: data/processed/official/kaist_vibration_features
+  source_archive_sha256: df73fa80371a2ad3c983825044447b7772fcefd1db2ac409b2b298b533e4659f
+  window_samples: 2560
+  max_windows_per_file: 600
+  split_protocol: torque_holdout_0_train_2_val_4_test
+graph:
+  mode: none_until_experiment_virtualizes_communication
+  policy_topology: ring
+  policy_topology_seed: 23
+  max_neighbors: 3

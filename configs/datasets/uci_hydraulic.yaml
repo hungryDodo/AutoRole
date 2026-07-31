@@ -1,0 +1,13 @@
+data:
+  dataset: uci_hydraulic
+  raw_dir: uci_hydraulic
+  processed_dir: data/processed/official/uci_hydraulic_pressure
+  node_subset: pressure_sensors
+  steps_per_cycle: 60
+  source_archive_sha256: 24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2
+  split_protocol: contiguous_profile_run_stratified
+graph:
+  mode: none_until_experiment_virtualizes_communication
+  policy_topology: ring
+  policy_topology_seed: 23
+  max_neighbors: 4

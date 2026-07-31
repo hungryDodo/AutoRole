@@ -10,11 +10,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import pandas as pd
+import numpy as np
 
 from autorole.data.indoor_fire import discover_indoor_fire_files
+from autorole.data.industrial_fire import discover_industrial_fire_files
 from autorole.data.intel import intel_root, parse_connectivity, parse_coordinates, parse_readings
 from autorole.data.lwsndr import discover_lwsndr_files, load_multihop, load_singlehop
 from autorole.data.paths import resolve_data_root
+from autorole.data.uci_hydraulic import discover_hydraulic_files
 
 
 def _file_info(path: Path) -> dict:
@@ -59,9 +62,14 @@ def inspect_lwsndr(data_root: Path) -> dict:
     return out
 
 
-def inspect_indoor_fire(data_root: Path) -> dict:
-    files = discover_indoor_fire_files(data_root)
-    out = {"role": "external event validation", "files": [_file_info(p) for p in files]}
+def inspect_fire_series(data_root: Path, *, industrial: bool = False) -> dict:
+    files = (
+        discover_industrial_fire_files(data_root)
+        if industrial
+        else discover_indoor_fire_files(data_root)
+    )
+    role = "cross-domain external validation" if industrial else "event detection dataset"
+    out = {"role": role, "files": [_file_info(p) for p in files]}
     for path in files:
         try:
             df = pd.read_csv(path, nrows=5000)
@@ -73,6 +81,28 @@ def inspect_indoor_fire(data_root: Path) -> dict:
             }
         except Exception as exc:
             out[path.name] = {"warning": str(exc)}
+    return out
+
+
+def inspect_uci_hydraulic(data_root: Path) -> dict:
+    out = {
+        "role": "multimodal condition monitoring; pressure subset is native homogeneous nodes"
+    }
+    try:
+        files = discover_hydraulic_files(data_root)
+    except FileNotFoundError:
+        return {**out, "warning": "missing", "files": []}
+    profile = np.loadtxt(files["profile"], dtype=np.int64)
+    out.update(
+        {
+            "root": str(files["profile"].parent),
+            "files": [_file_info(path) for path in files.values()],
+            "cycles": int(profile.shape[0]),
+            "pressure_nodes": [f"PS{index}" for index in range(1, 7)],
+            "event_definition": "profile pump_leakage > 0",
+            "physical_topology": "absent",
+        }
+    )
     return out
 
 
@@ -119,7 +149,9 @@ def main() -> None:
     inventory = {
         "intel": inspect_intel(intel_root(data_root)),
         "lwsndr": inspect_lwsndr(data_root),
-        "indoor_fire": inspect_indoor_fire(data_root),
+        "indoor_fire": inspect_fire_series(data_root),
+        "industrial_fire": inspect_fire_series(data_root, industrial=True),
+        "uci_hydraulic": inspect_uci_hydraulic(data_root),
     }
     write_report(inventory, Path(args.out))
     print(json.dumps({k: v.get("role") for k, v in inventory.items()}, indent=2))
