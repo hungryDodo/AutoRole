@@ -11,6 +11,30 @@
 - 2026-07-07: Required local skill path
   `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`
   is unavailable in the active tree.
+
+## 2026-07-31 Training DAG And CTDE Boundary
+
+- Teacher, student, AutoRole and QAT are not interchangeable labels for independent random
+  initializations. They form a checkpoint DAG. Cross-stage role-mode and quantization switches are
+  normalized in one chain fingerprint; every other configuration field plus task and seed must
+  match, while data/split hashes and strict state loading close separate failure modes.
+- The student already exposes the continuous latent interface but does not receive the role-budget
+  objective. This preserves one actor state-dict contract; AutoRole enables the resource objective
+  without swapping a legacy decoder into a continuous decoder midway through training.
+- Detaching every outgoing message before routing prevents the message head from receiving
+  downstream task gradients. Truncation should happen only at sequence-chunk boundaries. Within a
+  chunk, the directed graph route must stay differentiable; discontinuous source indices reset
+  hidden/mailbox state to avoid cross-experiment leakage.
+- A centralized critic that flattens `N*C` is order-dependent and fixed-size. Masked per-node
+  encoding plus permutation-invariant mean/max pooling supports varying `N`; optional clean target,
+  fault or cost state remains critic-only. Changing those features must not change actor output.
+- Recurrent MAPPO is the first implementation candidate because it directly supports a shared
+  recurrent decentralized actor and a global training-only value function. The three-seed toy
+  result validates the optimization plumbing only. It cannot establish superiority over IPPO,
+  MATD3, QMIX/VDN or supervised unrolling, and cannot establish a sensor-task role benefit.
+- Role evidence requires causal environment gates and freeze/shuffle/zero interventions. A latent
+  visualization or a budget loss alone is insufficient; retained methods must add a non-dominated
+  task-quality/resource point across repeated real-data seeds.
 - 2026-07-07: Required local skill path
   `.claude/plugins/cache/planning-with-files/planning-with-files/2.35.0/skills/planning-with-files/SKILL.md`
   is unavailable in the active tree.

@@ -26,11 +26,20 @@ The teacher sees complete graph observations and produces an upper-bound event m
 
 ### Stage 2: decentralized student
 
-The student sees only local sensors and neighbor messages. It is trained with task loss and optional teacher distillation.
+The student sees only local sensors and messages routed from actual graph neighbors. It strict-loads
+no teacher weights; instead it freezes the structurally different teacher and trains with task plus
+distillation losses. Its continuous latent interface is already present so later stages do not
+change actor structure.
 
 ### Stage 3: role-gated student
 
 Role gates are enabled. The model is trained with task, distillation, energy, communication, role-budget, role-smoothness, and damage losses.
+
+### Stage 4: firmware-aligned QAT
+
+The final floating AutoRole checkpoint is strict-loaded and fine-tuned through the Q0.7 forward
+contract used by the nRF52840 kernel. Exported integer/C++ parity remains a separate acceptance
+gate.
 
 ## Losses
 
@@ -45,6 +54,10 @@ L = L_task
 
 `L_task` includes reconstruction, event-region detection, and derived localization losses depending on the experiment mode.
 
-## Not RL in the first paper
+## CTDE/MARL path
 
-Roles behave like actions, but they are differentiable resource gates and finite-state scheduling choices. Since the first paper focuses on fixed sensor nodes, supervised/self-supervised graph unrolling is simpler and more controllable than reinforcement learning.
+Supervised distillation is the reproducible warm start, not the final algorithm restriction. The
+first CTDE candidate is recurrent MAPPO with a shared local actor and a training-only
+permutation-invariant global critic. IPPO, no-role RMAPPO and legacy discrete-role methods are
+required controls. The selection remains evidence-driven rather than assuming one MARL algorithm
+is universally best.

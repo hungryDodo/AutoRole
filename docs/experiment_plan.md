@@ -65,11 +65,15 @@ python scripts/preprocess_data.py \
 
 ## Training Stages
 
-The project uses three conceptual stages:
+The warm-start path uses four dependent stages:
 
 1. Teacher: centralized upper bound.
-2. Student: shared-theta decentralized model without learned roles.
-3. AutoRole: shared-theta role-gated decentralized model with resource losses.
+2. Student: shared-theta decentralized model, frozen-teacher distillation and real neighbor routing.
+3. AutoRole: strict student initialization plus continuous role-gate objectives.
+4. QAT: strict AutoRole initialization plus firmware-aligned Q0.7 fake quantization.
+
+Checkpoints carry data, split, task/seed/config-chain and parent hashes. A stage never silently
+starts from random weights when its parent is absent. See `docs/ctde_training.md`.
 
 Official runs should be organized as:
 
@@ -90,7 +94,7 @@ python scripts/run_official_pipeline.py \
   --epochs 2 \
   --max-steps 2048 \
   --device cuda \
-  --parallel-gpus 8
+  --parallel-gpus 1
 ```
 
 This preliminary profile uses the official processed-data namespace and all core tasks, but
@@ -107,7 +111,7 @@ python scripts/run_official_pipeline.py \
   --epochs 50 \
   --max-steps 0 \
   --device cuda \
-  --parallel-gpus 8 \
+  --parallel-gpus 1 \
   --paper-eligible
 ```
 

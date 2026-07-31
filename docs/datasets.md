@@ -85,6 +85,19 @@ The CSV does not encode trustworthy node geometry, so coordinates and graph rema
 versioned official layout is registered. Until then, Indoor Fire is a non-spatial detection sanity,
 not localization or propagation evidence.
 
+### Industrial Hall external validation
+
+The Industrial Hall Early Fire and Nuisance dataset is reserved for zero-shot/domain-shift
+evaluation and is not part of first-round training. Download it once from the Mendeley page printed
+by the dry-run command, then extract it under:
+
+```text
+/home/dodo/projects/datasets/indoor_fire_industrial/
+```
+
+Do not merge its runs into the EN54 training split. A dedicated schema/provenance adapter is still
+required before this source can produce an official metric.
+
 ## Unified format
 
 Preprocessing writes:

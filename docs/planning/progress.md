@@ -1,5 +1,45 @@
 # Progress
 
+## 2026-07-31 Staged Training And First RMAPPO Closure
+
+- Replaced three independent real-data training jobs with a strict dependency chain:
+  `teacher -> student -> autorole -> qat`. Student uses a frozen centralized teacher and actual
+  directed neighbor routing; AutoRole strict-loads student; QAT strict-loads AutoRole and enables
+  the firmware-aligned Q0.7 forward.
+- Checkpoints and manifests now carry processed-data, complete train-split, task/seed/config-chain,
+  parent and current checkpoint fingerprints. Missing parents and wrong stage, task, seed, data,
+  split or state shape fail closed. Discontinuities in grouped train indices reset recurrent and
+  mailbox state instead of leaking history between experiments.
+- The official scheduler now launches only dependency-ready jobs, parallelizes independent
+  task/seed chains, blocks descendants after a failed parent, closes logs, supports a write-free
+  dry-run, includes QAT, preprocesses only selected datasets and can skip a missing manual-only
+  external dataset when it was not explicitly requested.
+- A synthetic regression ran all four stages, verified the teacher checkpoint stayed byte-identical
+  during distillation, exercised continuous-role and QAT strict loads, and proved neighbor-message
+  gradients reach senders. A real LWSNDR `(4690, 4, 2)` short chain ran 32 train steps per stage;
+  single-epoch task/combined losses were 0.6692 teacher, 0.6357 student, 0.5496 AutoRole and 0.3742
+  QAT. The real-data QAT checkpoint then exported a 20,320-byte trained Q7 header and passed the
+  exporter's automatic three-step fake-Q7/integer-reference parity gate. This is still only
+  plumbing/numerical evidence, not held-out accuracy evidence.
+- Replaced the fixed-flatten critic with a DeepSets-style masked mean/max critic. It is invariant
+  to node permutation, supports variable node count and optional node masks/global features, while
+  the shared actor still has no global-state argument.
+- Added a minimal recurrent MAPPO core using GAE, clipped PPO, shared `AutoRoleCell`, continuous
+  five-gate Beta actions and the training-only global critic. Three CPU seeds at 128 updates moved
+  deterministic toy return from 0.7136/0.7263/0.7138 to 0.8462/0.8443/0.7967; all passed the 0.75
+  fixed-half-gate baseline. The CLI labels this an algorithm smoke, not a task result.
+- The RTX 3050 also completed a two-update CUDA rollout/actor/critic backward smoke. Two updates
+  are deliberately insufficient for a learning acceptance result; the repeatable three-seed
+  evidence above remains the CPU 128-update run.
+- Added `docs/ctde_training.md` with the evidence-based method funnel, baselines, commands and
+  expansion gates. MAPPO is the first candidate, not assumed globally optimal; IPPO, no-role
+  RMAPPO, MATD3 and legacy discrete-role methods remain comparisons.
+- Final regression: `make smoke` passed with 85 tests and two expected external-data skips,
+  followed by the default 8-step simulator and eight-candidate architecture smoke. Compileall,
+  both new CLI dry-runs, repository 600-line hygiene and `git diff --check` also passed. The
+  longest hand-written file remains `board_farm.py` at 437 lines; the staged trainer is 437 lines
+  and the RMAPPO core is 337 lines.
+
 ## 2026-07-31 Dataset Acquisition And Integrity Repair
 
 - Added a data-driven downloader with dry-run, resumable transfer, pinned SHA256, safe gzip/zip

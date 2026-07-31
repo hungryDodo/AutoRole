@@ -49,6 +49,8 @@ acceptance rules are documented in `docs/ppk2.md`.
 The current model/QAT/operator/memory findings and the distinction between the 20 ms scheduling
 target and the Flash capacity bound are recorded in
 `docs/planning/model_quant_memory_research_20260730.md`.
+The strict four-stage checkpoint DAG and the first recurrent MAPPO continuous-role smoke are in
+`docs/ctde_training.md`.
 
 ## Dataset setup
 
@@ -90,7 +92,7 @@ python scripts/clean_smoke_artifacts.py --yes
 
 ## Preliminary official pipeline
 
-This preprocesses official datasets if needed, then runs the three training stages across
+This preprocesses official datasets if needed, then runs the four dependent training stages across
 the matrix in `configs/official_runs.yaml`. Preliminary runs are not paper eligible.
 
 ```bash
@@ -101,7 +103,15 @@ python scripts/run_official_pipeline.py \
   --epochs 2 \
   --max-steps 2048 \
   --device cuda \
-  --parallel-gpus 8
+  --parallel-gpus 1
+```
+
+Inspect the DAG or run the standalone CTDE algorithm smoke:
+
+```bash
+uv run python scripts/run_official_pipeline.py --dry-run --skip-preprocess \
+  --tasks lwsndr_event_detection --seeds 7 --device cpu
+uv run python scripts/train_rmappo_smoke.py --seeds 7 13 23 --device cpu
 ```
 
 Expected outputs are ignored by git:

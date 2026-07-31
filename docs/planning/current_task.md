@@ -2,10 +2,10 @@
 
 ## Focus
 
-Turn the now-complete five-board USB-relay baseline into a measured learning/deployment loop:
-add safe PPK2 acquisition, select datasets and task stages from evidence, compare simulation
-backends without preselecting ns-3, and connect host training/quantization to repeatable nRF52840
-tests.
+Move from the now-closed hardware/data/plumbing baseline to comparative learning evidence: connect
+the strict teacher→student→AutoRole→QAT warm start and the first recurrent MAPPO loop to real
+tasks, then rank model/role/communication choices by resource-quality Pareto evidence before final
+five-board and PPK2 validation.
 
 ## Current Evidence
 
@@ -21,20 +21,24 @@ tests.
 - Intel Lab and LWSNDR are downloaded outside the repository at
   `/home/dodo/projects/datasets`, hash-verified and loader-tested. EN54 Indoor Fire and Industrial
   Hall still require one manual Mendeley `Download All`; their paths and schema gates are recorded.
+- A strict four-stage checkpoint DAG now validates task, seed, data, split, config-chain, parent
+  hash and state shape. A 32-step real LWSNDR teacher/student/AutoRole/QAT chain completed.
+- The centralized critic is permutation-invariant and variable-node. A three-seed recurrent MAPPO
+  continuous-gate toy smoke improved mean return from 0.718 to 0.829 and beat the 0.75 fixed-gate
+  baseline for every seed; it is algorithm plumbing evidence, not a task-quality result.
 
 ## Active Work
 
-1. Add a safe, testable PPK2 discover/metadata/trace entry point with power-changing operations
-   opt-in, then define DUT and digital-marker wiring acceptance checks.
-2. Compare the pure-Python backend with lightweight event simulation, protocol-level simulation,
-   and firmware emulation using training throughput, fault control, trace compatibility, and
-   calibration value as decision criteria. ns-3 and Renode are candidates, not requirements.
-3. Select a primary task/dataset pair plus external validation data, record provenance and
-   licenses, automatically download available sources, and run minimal loader/task baselines.
-4. Turn teacher, student, CTDE critic, decentralized actor, QAT, and deployment checks into an
-   evidence-gated multi-stage experiment rather than independent smoke commands.
-5. Continue capacity and memory scheduling experiments only where they measure Flash, static and
-   peak SRAM, stack, scratch, latency, and eventually PPK2 energy together.
+1. Connect RMAPPO rollout to the causal fast sensor/network environment and establish IPPO,
+   RMAPPO-no-role and continuous-role task comparisons on synthetic, Intel and LWSNDR.
+2. Add blocked history guard gaps for official Intel windows and finish the EN54/Industrial Hall
+   adapters after their one-time manual downloads.
+3. Add a lightweight detailed event/trace-replay backend only for queue/ACK/retry acceptance and
+   calibrate it against ns-3, Renode and board traces where protocol details change ranking.
+4. After the DUT and marker wires are attached, validate PPK2 counter continuity and phase markers,
+   then collect current/energy; no measurement is attempted before that wiring gate.
+5. Continue architecture, tile and capacity sweeps with task quality, Flash, peak SRAM, stack,
+   p50/p95/p99 latency and energy as joint axes.
 
 ## Guardrails
 
