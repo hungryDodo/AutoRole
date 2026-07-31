@@ -6,6 +6,8 @@ import runpy
 import subprocess
 import sys
 
+import yaml
+
 from autorole.graph.topology import named_topology
 from autorole.hardware.inventory import discover_boards
 from autorole.hardware.firmware_report import parse_stack_usage_line
@@ -16,6 +18,17 @@ BOARD_FARM = runpy.run_path("scripts/hardware/board_farm.py", run_name="board_fa
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_hardware_manifest_has_five_stable_unique_nodes():
+    manifest = yaml.safe_load(
+        (ROOT / "configs/hardware/nrf52840_nodes.yaml").read_text(encoding="utf-8")
+    )
+    nodes = manifest["nodes"]
+
+    assert manifest["expected_count"] == 5
+    assert sorted(node["node_id"] for node in nodes) == list(range(5))
+    assert len({str(node["probe_serial"]) for node in nodes}) == 5
 
 
 def test_board_build_identity_marker_is_explicit(tmp_path):

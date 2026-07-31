@@ -1,55 +1,48 @@
 # Current Task
 
-The active focus includes repository hygiene and a hand-written code-size guard: remove
-recoverable backup/bundle/cache/build clutter, keep only referenced evidence, and enforce review
-before any code file exceeds 600 lines.
-
 ## Focus
 
-Main-branch hardware identification and quantized deployment closure: make every enumerated
-board physically visible, connect host AMP/QAT to the firmware numeric contract, and search
-compute/scratch/Flash trade-offs with real-board evidence.
+Turn the now-complete five-board USB-relay baseline into a measured learning/deployment loop:
+add safe PPK2 acquisition, select datasets and task stages from evidence, compare simulation
+backends without preselecting ns-3, and connect host training/quantization to repeatable nRF52840
+tests.
 
-## Status
+## Current Evidence
 
-Three visible probes are mapped to physical USB ports and run slow, serial-verifiable identity pulses.
-After swapping only the boards, the same three probe serials followed the known-good boards onto
-new ports; no fourth or fifth serial appeared. The two missing boards therefore fail on previously
-validated data paths and also fail when connected directly to the computer, isolating the fault to
-their board-side J-Link/interface USB path.
-QAT Q7, optional CUDA AMP, CMSIS-NN accumulation, bounded output tiling, and resource-aware
-architecture filters are implemented and tested. A true five-board run remains pending because
-two powered boards do not enumerate a J-Link USB device even after one was moved away from the
-hub; energy, real-dataset quality, and direct-radio results remain explicitly unclaimed.
+- Five stable J-Link serials are registered as node 0--4. All five targets build, recover, flash,
+  verify, boot, execute the shared integer model, and exchange messages through the host relay.
+- The physical marker is a 200 ms pulse every 1,000 ms with two-LED codes `12`, `13`, `14`,
+  `23`, and `24`; the same node/code identity is present in serial telemetry.
+- Five-node line, star, ring, mesh, seeded random-connected, total-loss, 100 ms delay,
+  disconnect, and recovery scenarios passed on 2026-07-31.
+- PPK2 serial `D9BCD57B39C3` enumerates independently of the five probes. Read-only metadata is
+  available on its primary VCOM port, but no DUT power lead or digital channel is connected yet;
+  no current or energy result is claimed.
+- The host currently has no raw datasets at the documented candidate roots. Public datasets will
+  be fetched automatically where licensing permits; manual steps will be requested only when a
+  login, click-through agreement, or private source blocks automation.
 
-## Scope
+## Active Work
 
-- Create and lock the project-local `uv` environment; retain CPU operation when CUDA is absent.
-- Keep only `main` after the completed @yuanhao-bai integration; rely on ordinary commit history.
-- Establish Python integer reference/C++ golden parity and traceable continuous-role interfaces.
-- Audit firmware memory and create repeatable board discovery/build/flash/log/topology tools.
-- Add the smallest useful simulation, CTDE, architecture-registry, and capacity-search seams.
-- Record real tests, hardware evidence, deferred options, and unresolved blockers.
-
-## Result
-
-Runnable closure with scoped hardware evidence: three nRF52840 targets build, recover, flash, verify,
-boot, execute the integer model and exchange messages through host-selected graphs. In the current
-post-swap layout, direct path `1-1` node 0 uses slow code `12`; direct path `1-3` node 1 uses `13`;
-hub path `1-6.2` node 2 uses `14`. Each is cross-checked against a targeted probe serial and AR1
-telemetry. Line,
-star, ring, mesh, seeded random-connected, total loss, 100 ms delay, disconnect and recovery
-scenarios passed on those three boards. Multi-axis storage search improved the observed maximum
-to `h384,se256,me96,m9`: 1,021,021 parameter/bias bytes, 99.992% Flash, and verified repeated
-inference mostly at 144.9–146.4 ms; adjacent `m=10` overflows by 404 B. It is a storage boundary, not a
-selected design. Width-128 CMSIS tile 64 is bit-exact, measures 12.41 ms, and bounds accumulator
-scratch to 256 B; full-output is 12.17 ms with 1,024 B scratch. Seeded synthetic QAT recovered the
-observed float accuracy but only 33.4% of the loss gap. Five-board, energy and research-quality
-performance claims remain pending.
+1. Add a safe, testable PPK2 discover/metadata/trace entry point with power-changing operations
+   opt-in, then define DUT and digital-marker wiring acceptance checks.
+2. Compare the pure-Python backend with lightweight event simulation, protocol-level simulation,
+   and firmware emulation using training throughput, fault control, trace compatibility, and
+   calibration value as decision criteria. ns-3 and Renode are candidates, not requirements.
+3. Select a primary task/dataset pair plus external validation data, record provenance and
+   licenses, automatically download available sources, and run minimal loader/task baselines.
+4. Turn teacher, student, CTDE critic, decentralized actor, QAT, and deployment checks into an
+   evidence-gated multi-stage experiment rather than independent smoke commands.
+5. Continue capacity and memory scheduling experiments only where they measure Flash, static and
+   peak SRAM, stack, scratch, latency, and eventually PPK2 energy together.
 
 ## Guardrails
 
-- Do not reapply superseded @yuanhao-bai test code over the validated runtime or restore archived ESP32 code.
-- Do not claim hardware, energy, or model-quality results without captured measurements.
-- Do not let direct-radio bring-up block the USB/serial relay closure.
-- Keep each implementation group independently testable and commit only verified groups.
+- Do not claim direct-radio, power, energy, model-quality, or simulator fidelity without captured
+  evidence for that layer.
+- Keep raw datasets and disposable smoke outputs outside tracked source paths.
+- Keep each implementation group independently testable; target about 500 lines and require a
+  responsibility split before any hand-written code file exceeds 600 lines.
+- Keep only `main` plus the deliberate `esp32-archive-20260707` tag; do not create backup bundles
+  or persistent integration branches for ordinary reversible work.
+- Preserve verified human Git attribution and use @yuanhao-bai when referring to that contributor.

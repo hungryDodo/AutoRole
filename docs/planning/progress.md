@@ -1,5 +1,31 @@
 # Progress
 
+## 2026-07-31 Five-Board Closure And PPK2 Enumeration
+
+- Registered the two newly enumerated probes without relying on volatile TTY numbers:
+  - node 3: J-Link `001050299869`
+  - node 4: J-Link `001050272594`
+  The manifest now contains five unique serials mapped to node IDs 0--4, and discovery reports
+  `connected_count=5`, `complete=true` with no missing or unconfigured probes.
+- Built five identity images with Zephyr 3.7 / SDK 0.16.8. Node 0 linked at 31,576 B Flash and
+  nodes 1--4 at 31,592 B; every image used 13,200 B static SRAM and contained 3,831 exported
+  parameter bytes.
+- Recovered where required, programmed, verified, and reset all five targets through OpenOCD.
+  Every programming operation ended in `Verified OK`. The slow identity patterns are node
+  0=`12`, node 1=`13`, node 2=`14`, node 3=`23`, and node 4=`24`.
+- Ran the repeatable five-board hardware smoke with seed 23. Line, star, ring, mesh, and seeded
+  random-connected graphs delivered and acknowledged 32, 32, 40, 92, and 62 packets respectively.
+  The 100% loss case delivered zero and recorded 60 intentional drops. The delayed
+  disconnect/recovery case recorded one disconnect, one recovery, and 47 acknowledgements. All
+  seven scenarios observed STEP/TX from all five nodes and the aggregate result passed with no
+  failed scenario. Raw JSONL is retained as ignored evidence at
+  `artifacts/hardware/20260731/smoke-5.jsonl`.
+- Identified the separately attached PPK2 as Nordic USB `1915:c00a`, serial `D9BCD57B39C3`, with
+  primary/secondary VCOM endpoints. A read-only metadata request succeeded on the primary port;
+  no DUT lead is attached, DUT output was not enabled, measurement was not started, and the green
+  breathing LED is not treated as current-measurement evidence.
+- Verified the five-node manifest guard and related board-farm tests: `7 passed`.
+
 ## 2026-07-30 Post-Swap Board Fault Isolation
 
 - After the user exchanged only the two non-enumerating boards with two known-good boards, five

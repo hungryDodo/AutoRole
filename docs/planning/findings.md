@@ -15,6 +15,27 @@
   `.claude/plugins/cache/planning-with-files/planning-with-files/2.35.0/skills/planning-with-files/SKILL.md`
   is unavailable in the active tree.
 
+## 2026-07-31 Five-Board And PPK2 Boundary
+
+- Stable hardware identity is the SEGGER probe serial, not the hub port or `/dev/ttyACM*` order.
+  The two additional boards enumerate as `001050299869` and `001050272594`; together with the
+  original three they close the expected five-board inventory. USB paths may continue to change
+  without changing node IDs.
+- All five targets passed the same compile/program/verify/runtime path and every topology/fault
+  scenario saw all five nodes. This supersedes the 2026-07-30 three-board availability blocker,
+  but it remains USB/UART relay evidence rather than direct-radio evidence.
+- The attached PPK2 is serial `D9BCD57B39C3`. Its primary VCOM port answers a read-only metadata
+  query; the secondary port does not. Merely enumerating the PPK2 or observing its green breathing
+  LED does not establish that it is sourcing the DUT or recording valid current.
+- Nordic's supported interactive path is the Power Profiler app. The inspected Python package
+  `ppk2-api` is a third-party IRNAS implementation, not a public Nordic API, so automation must
+  pin the protocol expectation, default to non-power-changing operations, and fail clearly on
+  incompatible firmware.
+- Final current measurements require correct Source/Ampere wiring, removal of competing DUT
+  supply paths, an explicit voltage/current safety check, and a telemetry-free measurement image.
+  Digital phase markers require physical GPIO-to-PPK wiring and must be validated against a known
+  transition before they are used to segment energy results.
+
 ## Repository State
 
 - `AGENTS.md`, `SPEC.md`, `PLAN.md`, and `docs/planning/*` were missing after the zip

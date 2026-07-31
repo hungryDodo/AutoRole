@@ -3,6 +3,5 @@ nodes:
   - {node_id: 0, probe_serial: "001050215937"}
   - {node_id: 1, probe_serial: "001050234240"}
   - {node_id: 2, probe_serial: "001050247589"}
-
-# Two expected boards do not currently enumerate. Add their probe serials with node_id 3 and 4
-# only after they are visible in /dev/serial/by-id; do not assign IDs from volatile ttyACM order.
+  - {node_id: 3, probe_serial: "001050299869"}
+  - {node_id: 4, probe_serial: "001050272594"}
