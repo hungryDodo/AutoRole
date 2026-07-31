@@ -76,7 +76,6 @@ def _table_to_sensor_graph(df: pd.DataFrame, subset: str) -> SensorGraphData:
         x[t, n, 1] = float(row.temperature)
         mask[t, n, :] = 1.0
         labels[t, n] = float(row.label)
-    coords = np.stack([np.arange(len(nodes), dtype=np.float32), np.zeros(len(nodes), dtype=np.float32)], axis=1)
     edges = []
     for i in range(len(nodes) - 1):
         edges.extend([(i, i + 1), (i + 1, i)])
@@ -88,11 +87,17 @@ def _table_to_sensor_graph(df: pd.DataFrame, subset: str) -> SensorGraphData:
         timestamps=times,
         node_ids=[str(n) for n in nodes],
         channel_names=channels,
-        coords=coords,
+        coords=None,
         edge_index=edge_index,
         edge_weight=edge_weight,
         labels={"event": labels},
-        metadata={"dataset": "lwsndr", "subset": subset, "graph_default": "chain", "label_mean": float(labels.mean())},
+        metadata={
+            "dataset": "lwsndr",
+            "subset": subset,
+            "coordinate_provenance": "absent",
+            "graph_default": "synthetic_node_id_chain",
+            "label_mean": float(labels.mean()),
+        },
     )
     data.chronological_split()
     data.fit_normalization()

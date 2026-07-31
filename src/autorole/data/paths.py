@@ -5,7 +5,8 @@ from pathlib import Path
 
 
 DEFAULT_DATA_ROOT = Path("/data/shared/datasets")
-FALLBACK_DATA_ROOT = Path("/home/appuser/projects/datasets")
+USER_DATA_ROOT = Path.home() / "projects/datasets"
+LEGACY_DATA_ROOT = Path("/home/appuser/projects/datasets")
 
 
 def resolve_data_root(path: str | Path | None = None) -> Path:
@@ -15,7 +16,7 @@ def resolve_data_root(path: str | Path | None = None) -> Path:
     env = os.environ.get("AUTOROLE_DATA_ROOT")
     if env:
         candidates.append(Path(env))
-    candidates.extend([DEFAULT_DATA_ROOT, FALLBACK_DATA_ROOT])
+    candidates.extend([DEFAULT_DATA_ROOT, USER_DATA_ROOT, LEGACY_DATA_ROOT])
     for candidate in candidates:
         if candidate.exists():
             if path and Path(path) != candidate and not Path(path).exists():

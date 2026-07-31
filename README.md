@@ -52,16 +52,19 @@ target and the Flash capacity bound are recorded in
 
 ## Dataset setup
 
-Raw datasets stay outside the repository. Preferred root:
+Raw datasets stay outside the repository. Shared hosts may use:
 
 ```text
 /data/shared/datasets
 ```
 
-The current container also supports `/home/appuser/projects/datasets` as a fallback. Inspect:
+This workstation automatically falls back to `/home/dodo/projects/datasets`. Download the public
+Intel and LWSNDR sources, show the manual Mendeley requirements, then inspect:
 
 ```bash
-python scripts/inspect_datasets.py --data-root /data/shared/datasets --out runs/dataset_report
+uv run python scripts/download_datasets.py --dataset all --dry-run
+uv run python scripts/download_datasets.py --dataset intel lwsndr
+uv run python scripts/inspect_datasets.py --out runs/dataset_report
 ```
 
 Preprocess official datasets:

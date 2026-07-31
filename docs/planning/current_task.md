@@ -18,9 +18,9 @@ tests.
 - PPK2 serial `D9BCD57B39C3` enumerates independently of the five probes. Read-only metadata is
   available on its primary VCOM port, but no DUT power lead or digital channel is connected yet;
   no current or energy result is claimed.
-- The host currently has no raw datasets at the documented candidate roots. Public datasets will
-  be fetched automatically where licensing permits; manual steps will be requested only when a
-  login, click-through agreement, or private source blocks automation.
+- Intel Lab and LWSNDR are downloaded outside the repository at
+  `/home/dodo/projects/datasets`, hash-verified and loader-tested. EN54 Indoor Fire and Industrial
+  Hall still require one manual Mendeley `Download All`; their paths and schema gates are recorded.
 
 ## Active Work
 

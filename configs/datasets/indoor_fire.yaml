@@ -3,7 +3,7 @@ data:
   raw_dir: indoor_fire
   processed_dir: data/processed/official/indoor_fire_detection
 graph:
-  mode: fully_connected_small
-  max_degree: 8
-  directed: true
+  mode: none_until_official_geometry
+  max_degree: 0
+  directed: false
   self_loops: false

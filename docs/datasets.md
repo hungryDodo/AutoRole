@@ -1,18 +1,29 @@
 # Datasets and processed format
 
-The preferred raw-data root is `/data/shared/datasets`. In the current container that path
-is not mounted, so the CLIs fall back to `/home/appuser/projects/datasets` and print a
-warning. Raw data must stay outside the repository. Processed/cache outputs go under
-ignored paths such as `data/processed/`, `data/cache/`, and `runs/`.
+Raw data stays outside the repository. A shared machine may use `/data/shared/datasets`; this
+workstation currently uses `/home/dodo/projects/datasets` because `/data` is root-owned. Set
+`AUTOROLE_DATA_ROOT` to override both. Public sources are pinned in
+`configs/datasets/sources.yaml` and downloaded idempotently with hashes and provenance:
+
+```bash
+uv run python scripts/download_datasets.py --dataset all --dry-run
+uv run python scripts/download_datasets.py --dataset intel lwsndr
+uv run python scripts/download_datasets.py --dataset intel lwsndr --verify-only
+```
+
+Intel and LWSNDR are automatic. EN54 Indoor Fire and Industrial Hall currently require one manual
+Mendeley `Download All`; the command prints their exact page and destination instead of pretending
+an anonymous API request succeeded. Processed/cache outputs go under ignored paths such as
+`data/processed/`, `data/cache/`, and `runs/`.
 
 Official processed artifacts use `data/processed/official/`. Disposable smoke artifacts use
 `data/processed/_smoke/` and must be deleted after validation.
 
-## Detected local layouts
+## Current source roles
 
 ### Intel Berkeley Lab Sensor Data
 
-Detected files:
+Downloaded and hash-verified files:
 
 ```text
 intel_lab_data/data.txt
@@ -31,9 +42,14 @@ date time epoch moteid temperature humidity light voltage
 graph construction, event-on-real-background injection, derived localization, topology
 ablation, and failure/communication simulation.
 
+The readings contain seven mote IDs absent from the official 54-node coordinate table, including
+three large corrupt-looking IDs. Spatial loading now drops those rows and records the IDs/count;
+it never invents replacement coordinates. The measured connectivity file is an all-period average,
+not a packet trace.
+
 ### LWSNDR
 
-Detected files:
+Downloaded and hash-verified files:
 
 ```text
 LWSNDR/MultiHopLebelledReadings/*.txt
@@ -48,20 +64,26 @@ are normalized to:
 time node_id humidity temperature label
 ```
 
-Coordinates are not available, so the default graph for smoke runs is a chain over node id.
+Coordinates are not available. `coords` therefore remains `None`; the optional chain is explicitly
+labelled `synthetic_node_id_chain`, not physical provenance. Use single-hop/multi-hop transfer as a
+small labelled steam-event sanity rather than a primary spatial claim.
 
 ### Indoor Fire
 
-Detected files:
+Manual destination after downloading EN54 v2 from its Mendeley source page:
 
 ```text
 indoor_fire/indoor_fire_detection_multisensornodes_dataset.csv
 indoor_fire/Indoor Fire Dataset with Distributed Multi-Sensor Nodes.csv
 ```
 
-The loader prefers the detection CSV when present, detects numeric gas/environment channels,
-uses `Sensor_ID` as node id, and derives event labels from `fire_label`, `anomaly_label`, or
-`ternary_label`.
+The loader prefers the detection CSV, uses `Sensor_ID`, and accepts only an explicit EN54 sensor
+channel allowlist. Identifiers such as numeric `experiment_number` and every label are excluded.
+Fire labels distinguish fire from background/nuisance. Splits are made over contiguous complete
+experiment/background groups, with zero group overlap, and normalization is fit only on train.
+The CSV does not encode trustworthy node geometry, so coordinates and graph remain absent until a
+versioned official layout is registered. Until then, Indoor Fire is a non-spatial detection sanity,
+not localization or propagation evidence.
 
 ## Unified format
 

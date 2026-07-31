@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import warnings
 import numpy as np
 
 
@@ -26,8 +25,11 @@ def per_channel_mae(pred, target, mask=None) -> dict[str, float]:
 
 
 def binary_metrics(pred_prob, target, threshold: float = 0.5) -> dict[str, float]:
-    prob = np.asarray(pred_prob, dtype=np.float32)
-    y = np.asarray(target).astype(bool)
+    prob = np.asarray(pred_prob, dtype=np.float64).reshape(-1)
+    y = np.asarray(target).astype(bool).reshape(-1)
+    finite = np.isfinite(prob)
+    prob = prob[finite]
+    y = y[finite]
     pred = prob >= threshold
     tp = float(np.logical_and(pred, y).sum())
     tn = float(np.logical_and(~pred, ~y).sum())
@@ -42,12 +44,40 @@ def binary_metrics(pred_prob, target, threshold: float = 0.5) -> dict[str, float
         "recall": recall,
         "f1": f1,
     }
-    try:
-        from sklearn.metrics import roc_auc_score
-        if len(np.unique(y)) > 1:
-            out["auroc"] = float(roc_auc_score(y.reshape(-1), prob.reshape(-1)))
-    except Exception as exc:  # pragma: no cover - optional dependency branch
-        warnings.warn(f"AUROC skipped: {exc}")
+    positives = int(y.sum())
+    negatives = int((~y).sum())
+    if positives and negatives:
+        order = np.argsort(prob, kind="mergesort")
+        sorted_prob = prob[order]
+        ranks = np.empty(len(prob), dtype=np.float64)
+        start = 0
+        while start < len(prob):
+            end = start + 1
+            while end < len(prob) and sorted_prob[end] == sorted_prob[start]:
+                end += 1
+            ranks[order[start:end]] = 0.5 * (start + 1 + end)
+            start = end
+        rank_sum = ranks[y].sum()
+        out["auroc"] = float(
+            (rank_sum - positives * (positives + 1) / 2.0) / (positives * negatives)
+        )
+        descending = np.argsort(-prob, kind="mergesort")
+        sorted_prob_desc = prob[descending]
+        sorted_y = y[descending]
+        true_positive = np.cumsum(sorted_y)
+        group_ends = np.flatnonzero(
+            np.r_[sorted_prob_desc[1:] != sorted_prob_desc[:-1], True]
+        )
+        previous_recall = 0.0
+        average_precision = 0.0
+        for end in group_ends:
+            recall_at_threshold = float(true_positive[end] / positives)
+            precision_at_threshold = float(true_positive[end] / (end + 1))
+            average_precision += (
+                recall_at_threshold - previous_recall
+            ) * precision_at_threshold
+            previous_recall = recall_at_threshold
+        out["auprc"] = average_precision
     union = np.logical_or(pred, y).sum()
     out["iou"] = float(np.logical_and(pred, y).sum() / max(union, 1))
     return out

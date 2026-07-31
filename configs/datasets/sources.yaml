@@ -1,0 +1,55 @@
+datasets:
+  intel:
+    title: Intel Berkeley Research Lab Sensor Data
+    root_dir: intel_lab_data
+    access: automatic
+    source_page: https://db.csail.mit.edu/labdata/labdata.html
+    rights_note: Public research download; official page requests acknowledgement/citation.
+    files:
+      - name: readings
+        url: https://db.csail.mit.edu/labdata/data.txt.gz
+        sha256: d99288c8f406ca6604d359ceaa0d8adfffa79e7095061a1e27dc4399f48c7225
+        destination: data.txt.gz
+        extract: {kind: gzip, destination: data.txt}
+      - name: coordinates
+        url: https://db.csail.mit.edu/labdata/mote_locs.txt
+        sha256: 3865c0263110c24c40e3377690cecaa552e0575cf56cdb9f5f8bd17130b6bf04
+        destination: mote_locs.txt
+      - name: average_connectivity
+        url: https://db.csail.mit.edu/labdata/connectivity.txt
+        sha256: 267a2bf3fcfb911df7e6746a9aee38bfbdd124caa566e05d2466d8a11666a6d8
+        destination: connectivity.txt
+
+  lwsndr:
+    title: Labelled Wireless Sensor Network Data Repository
+    root_dir: LWSNDR
+    access: automatic
+    source_page: https://home.uncg.edu/cmp/downloads/lwsndr.html
+    rights_note: Official page permits research use and requests citation; no SPDX license stated.
+    files:
+      - name: single_hop
+        url: https://home.uncg.edu/cmp/downloads/SingleHopLabelledReadings.zip
+        sha256: 13088bb937934cfd9985324b705aa9da9e76b4fae6f22b0e3c9074b1be1adf42
+        destination: _downloads/SingleHopLabelledReadings.zip
+        extract: {kind: zip, destination: .}
+      - name: multi_hop
+        url: https://home.uncg.edu/cmp/downloads/MultiHopLebelledReadings.zip
+        sha256: bf0d177c019dcef957841b38f4c6bd8fd473d25b428837d746f7e5d347aa04bc
+        destination: _downloads/MultiHopLebelledReadings.zip
+        extract: {kind: zip, destination: .}
+
+  indoor_fire:
+    title: EN54 Fire Detection Dataset v2
+    root_dir: indoor_fire
+    access: manual
+    source_page: https://data.mendeley.com/datasets/npk2zcm85h/2
+    rights_note: CC BY 4.0; anonymous headless file API returned HTTP 401 on 2026-07-31.
+    manual_instruction: Use Download All once and place the extracted CSV files in this root.
+
+  industrial_fire:
+    title: Industrial Hall Early Fire and Nuisance Dataset
+    root_dir: indoor_fire_industrial
+    access: manual
+    source_page: https://data.mendeley.com/datasets/yghykzm4km/1
+    rights_note: CC BY 4.0; reserve for cross-domain external evaluation.
+    manual_instruction: Use Download All once and place the extracted files in this root.

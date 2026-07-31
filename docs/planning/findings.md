@@ -58,6 +58,28 @@
   versioned canonical trace so protocol simulation and five-board/PPK2 data can calibrate the fast
   model without forcing a lowest-common-denominator runtime interface.
 
+## 2026-07-31 Dataset Integrity Boundary
+
+- Dataset identifiers, run numbers, labels and provenance columns must be excluded through an
+  explicit channel allowlist. Numeric-dtype sniffing allowed `experiment_number` to leak into the
+  Indoor Fire input and is not acceptable for research runs.
+- Time windows from one physical experiment must not cross train/validation/test. Indoor Fire now
+  splits contiguous experiment/background groups; future window generation inherits the parent
+  group. Intel uses chronological blocked splits and still needs a history-length guard gap before
+  official windowed results.
+- Missing coordinates must stay missing. Intel rows without an official mote coordinate are
+  filtered and recorded; LWSNDR has no registered coordinates; Indoor Fire geometry is pending.
+  A line or chain may be a seeded policy-topology assumption but cannot be stored as raw geometry.
+- Intel Lab is the first primary background/reconstruction dataset: automatic public download,
+  54 official locations, real missing readings, and average directed connectivity, but no event
+  labels or packet-level trace. Seeded events/faults on Intel must be described as injection.
+- LWSNDR is a small labelled steam-event sanity and cross-hop transfer check. Its source page asks
+  for citation but provides no standard SPDX license. EN54 v2 is CC BY 4.0 and is the intended real
+  fire/nuisance dataset after one manual download and the geometry gate.
+- A baseline that predicts the same observed tensor it is scored against proves nothing. Masked
+  reconstruction metrics must be computed only on the held-out task mask; the repaired baseline
+  test prevents identity predictions from returning zero error.
+
 ## Repository State
 
 - `AGENTS.md`, `SPEC.md`, `PLAN.md`, and `docs/planning/*` were missing after the zip

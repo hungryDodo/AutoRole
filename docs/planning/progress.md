@@ -1,5 +1,37 @@
 # Progress
 
+## 2026-07-31 Dataset Acquisition And Integrity Repair
+
+- Added a data-driven downloader with dry-run, resumable transfer, pinned SHA256, safe gzip/zip
+  extraction, verify-only mode and per-dataset provenance manifests. The default writable root on
+  this host is `/home/dodo/projects/datasets`; `AUTOROLE_DATA_ROOT` and `/data/shared/datasets`
+  remain supported.
+- Automatically downloaded and re-verified:
+  - Intel Lab: 34,422,518 B `data.txt.gz`, 150,910,946 B decompressed readings, official mote
+    coordinates and average connectivity; total local footprint about 177 MiB.
+  - LWSNDR: official single-hop and multi-hop archives plus eight extracted node files; 18,914
+    single-hop and 18,760 multi-hop parsed rows over four nodes.
+- The first Intel transfer stopped at 32 MiB. Its incomplete file never passed the pinned hash.
+  The downloader was changed to a deterministic resumable `.part` and the completed download then
+  passed the official source hash. Verify-only was also corrected to perform no extraction writes.
+- The full Intel file has 2,313,156 valid parsed rows and 65,536 epochs. Seven observed mote IDs
+  are absent from the official 54-node coordinate table (`55`, `56`, `57`, `58`, `6485`, `33117`,
+  `65407`). The loader now filters and records these rows instead of assigning fabricated line
+  coordinates. LWSNDR likewise keeps `coords=None` and labels its chain as a synthetic assumption.
+- Replaced Indoor Fire numeric-column sniffing with an explicit EN54 sensor allowlist, robust
+  fire/anomaly label semantics and contiguous experiment-group splits. Numeric
+  `experiment_number` can no longer become a model input; split groups are disjoint; coordinates
+  and graph remain absent until official geometry is registered. A synthetic four-experiment
+  regression test covers these gates.
+- Removed the optional scikit-learn dependency from AUROC calculation and added deterministic
+  NumPy AUROC/AUPRC. Fixed reconstruction baselines that previously compared unmasked inputs with
+  themselves and reported meaningless zero errors. On the 2,048-step Intel smoke, local/graph/
+  temporal RMSE became 2.943/2.864/1.428 instead of all zero. Full LWSNDR local-score sanity now
+  reports AUROC 0.380 and AUPRC 0.186; these are weak baselines, not model conclusions.
+- Real-data closure passed: Intel `(2048, 6, 4)` with 24 edges and LWSNDR `(4690, 4, 2)` with six
+  synthetic-chain edges were preprocessed; reconstruction and event task CLIs ran. Twelve focused
+  tests passed with one expected manual-Indoor-Fire skip.
+
 ## 2026-07-31 Role-Gated Simulation And Backend Selection
 
 - Audited the parallel environment and found that continuous `role_action` previously affected

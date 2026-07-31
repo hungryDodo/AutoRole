@@ -5,6 +5,7 @@ import numpy as np
 from autorole.data.types import SensorGraphData
 from autorole.metrics import mae, rmse
 from autorole.tasks.event_detection import event_detection_metrics, local_event_score
+from autorole.tasks.masked_reconstruction import make_masked_reconstruction
 
 
 def _neighbors(data: SensorGraphData) -> list[list[int]]:
@@ -63,11 +64,34 @@ def evaluate_baselines(data: SensorGraphData, task: str = "masked_reconstruction
     )
     results: dict[str, dict] = {}
     if task in {"masked_reconstruction", "reconstruction"}:
-        interp = graph_interpolation(sub)
-        temp = temporal_only(sub)
-        results["graph_interpolation"] = {"mae": mae(interp, sub.x, sub.mask), "rmse": rmse(interp, sub.x, sub.mask)}
-        results["temporal_only"] = {"mae": mae(temp, sub.x, sub.mask), "rmse": rmse(temp, sub.x, sub.mask)}
-        results["local_only"] = {"mae": mae(sub.x, sub.x, sub.mask), "rmse": rmse(sub.x, sub.x, sub.mask)}
+        sample = make_masked_reconstruction(sub, mask_ratio=0.2, seed=0)
+        masked = SensorGraphData(
+            x=sample["input"],
+            mask=sample["input_mask"],
+            timestamps=sub.timestamps,
+            node_ids=sub.node_ids,
+            channel_names=sub.channel_names,
+            coords=sub.coords,
+            edge_index=sub.edge_index,
+            edge_weight=sub.edge_weight,
+            metadata=sub.metadata,
+        )
+        target = sample["target"]
+        task_mask = sample["target_mask"]
+        interp = graph_interpolation(masked)
+        temp = temporal_only(masked)
+        results["graph_interpolation"] = {
+            "mae": mae(interp, target, task_mask),
+            "rmse": rmse(interp, target, task_mask),
+        }
+        results["temporal_only"] = {
+            "mae": mae(temp, target, task_mask),
+            "rmse": rmse(temp, target, task_mask),
+        }
+        results["local_only"] = {
+            "mae": mae(masked.x, target, task_mask),
+            "rmse": rmse(masked.x, target, task_mask),
+        }
     else:
         labels = sub.labels.get("event")
         score = local_event_score(sub.x)

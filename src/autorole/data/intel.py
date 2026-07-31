@@ -87,10 +87,10 @@ def build_time_node_tensor(
 
 def _coords_for_nodes(coords: pd.DataFrame, node_ids: list[str]) -> np.ndarray:
     mapping = {str(int(r.moteid)): (float(r.x), float(r.y)) for r in coords.itertuples(index=False)}
-    out = np.zeros((len(node_ids), 2), dtype=np.float32)
-    for i, node in enumerate(node_ids):
-        out[i] = mapping.get(str(node), (float(i), 0.0))
-    return out
+    missing = [node for node in node_ids if str(node) not in mapping]
+    if missing:
+        raise ValueError(f"missing official coordinates for mote IDs: {missing}")
+    return np.asarray([mapping[str(node)] for node in node_ids], dtype=np.float32)
 
 
 def _edge_arrays(edges: list[tuple[int, int, float]]) -> tuple[np.ndarray, np.ndarray]:
@@ -160,6 +160,16 @@ def load_intel_dataset(
     readings = parse_readings(root / "data.txt", max_rows=max_rows)
     coords_df = parse_coordinates(root / "mote_locs.txt") if (root / "mote_locs.txt").exists() else None
     conn_df = parse_connectivity(root / "connectivity.txt") if (root / "connectivity.txt").exists() else None
+    dropped_mote_ids: list[int] = []
+    dropped_rows = 0
+    if coords_df is not None:
+        coordinate_ids = set(int(value) for value in coords_df["moteid"].tolist())
+        reading_ids = set(int(value) for value in readings["moteid"].unique().tolist())
+        dropped_mote_ids = sorted(reading_ids - coordinate_ids)
+        if dropped_mote_ids:
+            keep = readings["moteid"].isin(coordinate_ids)
+            dropped_rows = int((~keep).sum())
+            readings = readings[keep].copy()
     x, mask, epochs, node_ids, channels = build_time_node_tensor(readings, CHANNELS, max_steps, max_nodes)
     coords = _coords_for_nodes(coords_df, node_ids) if coords_df is not None else None
     graph_cfg = graph_cfg or {}
@@ -191,6 +201,9 @@ def load_intel_dataset(
             "graph_mode": graph_cfg.get("mode", "coord_knn"),
             "has_connectivity": conn_df is not None,
             "has_coords": coords is not None,
+            "coordinate_provenance": str(root / "mote_locs.txt") if coords is not None else "absent",
+            "dropped_mote_ids_without_coordinates": dropped_mote_ids,
+            "dropped_rows_without_coordinates": dropped_rows,
         },
     )
     data.chronological_split()
