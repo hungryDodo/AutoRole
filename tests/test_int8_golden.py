@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from copy import deepcopy
 from pathlib import Path
 import shutil
 import subprocess
@@ -8,6 +9,8 @@ import numpy as np
 import pytest
 
 from autorole.export.integer_reference import IntegerAutoRoleReference
+from autorole.export.int8_export import export_model_header
+from autorole.utils.config import load_config
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,11 +75,10 @@ def _parse_vector(text: str) -> np.ndarray:
     return np.fromstring(text, sep=",", dtype=np.int16).astype(np.int8)
 
 
-def test_python_integer_reference_matches_cpp_golden(tmp_path):
+def _run_cpp_golden(tmp_path: Path, header_dir: Path, definitions=()) -> list[str]:
     compiler = shutil.which("g++")
     if compiler is None:
         pytest.skip("g++ is required for the C++ golden parity test")
-
     harness = tmp_path / "int8_golden.cpp"
     binary = tmp_path / "int8_golden"
     harness.write_text(HARNESS, encoding="utf-8")
@@ -85,8 +87,10 @@ def test_python_integer_reference_matches_cpp_golden(tmp_path):
             compiler,
             "-std=c++17",
             f"-I{ROOT / 'firmware/nrf52840/include'}",
-            f"-I{ROOT / 'firmware/nrf52840/generated'}",
+            f"-I{header_dir}",
+            *definitions,
             str(harness),
+            str(ROOT / "firmware/nrf52840/src/dense_q7.cpp"),
             str(ROOT / "firmware/nrf52840/src/int8_nn.cpp"),
             str(ROOT / "firmware/nrf52840/src/mailbox.cpp"),
             str(ROOT / "firmware/nrf52840/src/roles.cpp"),
@@ -97,11 +101,12 @@ def test_python_integer_reference_matches_cpp_golden(tmp_path):
         capture_output=True,
         text=True,
     )
-    cpp_lines = subprocess.run(
+    return subprocess.run(
         [str(binary)], check=True, capture_output=True, text=True
     ).stdout.strip().splitlines()
 
-    reference = IntegerAutoRoleReference.from_header(HEADER)
+
+def _assert_golden_lines(cpp_lines: list[str], reference: IntegerAutoRoleReference) -> None:
     state = reference.initial_state()
     slots = reference.empty_slots()
     slots[0].payload[:] = np.array(
@@ -140,3 +145,69 @@ def test_python_integer_reference_matches_cpp_golden(tmp_path):
         )
         np.testing.assert_array_equal(_parse_vector(cpp_outgoing), state.outgoing)
         np.testing.assert_array_equal(_parse_vector(cpp_task), state.task_logits)
+
+
+def test_python_integer_reference_matches_cpp_golden(tmp_path):
+    cpp_lines = _run_cpp_golden(tmp_path, ROOT / "firmware/nrf52840/generated")
+    _assert_golden_lines(cpp_lines, IntegerAutoRoleReference.from_header(HEADER))
+
+
+def test_depth_three_integer_reference_matches_cpp_golden(tmp_path):
+    cfg = deepcopy(load_config("configs/default.yaml"))
+    cfg["model"].update(
+        {
+            "hidden_dim": 8,
+            "sensor_embed_dim": 8,
+            "msg_embed_dim": 8,
+            "message_dim": 4,
+            "state_depth": 3,
+        }
+    )
+    header = tmp_path / "weights_autorole.h"
+    export_model_header(cfg, None, header)
+    model = cfg["model"]
+    definitions = [
+        f"-DAUTOROLE_SENSOR_DIM={model['sensor_dim']}",
+        f"-DAUTOROLE_HIDDEN_DIM={model['hidden_dim']}",
+        f"-DAUTOROLE_MESSAGE_DIM={model['message_dim']}",
+        f"-DAUTOROLE_TASK_DIM={model['task_dim']}",
+        f"-DAUTOROLE_META_DIM={model['meta_dim']}",
+        f"-DAUTOROLE_SENSOR_EMBED_DIM={model['sensor_embed_dim']}",
+        f"-DAUTOROLE_MSG_EMBED_DIM={model['msg_embed_dim']}",
+        f"-DAUTOROLE_STATE_DEPTH={model['state_depth']}",
+        f"-DAUTOROLE_ROLE_COUNT={model['role_count']}",
+    ]
+    cpp_lines = _run_cpp_golden(tmp_path, tmp_path, definitions)
+    _assert_golden_lines(cpp_lines, IntegerAutoRoleReference.from_header(header))
+
+
+def test_continuous_q7_v2_integer_reference_matches_cpp_golden(tmp_path):
+    cfg = deepcopy(load_config("configs/qat_q7_smoke.yaml"))
+    cfg["model"].update(
+        {
+            "hidden_dim": 8,
+            "sensor_embed_dim": 8,
+            "msg_embed_dim": 8,
+            "message_dim": 4,
+            "state_depth": 3,
+        }
+    )
+    header = tmp_path / "weights_autorole.h"
+    export_model_header(cfg, None, header)
+    model = cfg["model"]
+    definitions = [
+        f"-DAUTOROLE_SENSOR_DIM={model['sensor_dim']}",
+        f"-DAUTOROLE_HIDDEN_DIM={model['hidden_dim']}",
+        f"-DAUTOROLE_MESSAGE_DIM={model['message_dim']}",
+        f"-DAUTOROLE_TASK_DIM={model['task_dim']}",
+        f"-DAUTOROLE_META_DIM={model['meta_dim']}",
+        f"-DAUTOROLE_SENSOR_EMBED_DIM={model['sensor_embed_dim']}",
+        f"-DAUTOROLE_MSG_EMBED_DIM={model['msg_embed_dim']}",
+        f"-DAUTOROLE_STATE_DEPTH={model['state_depth']}",
+        f"-DAUTOROLE_ROLE_COUNT={model['role_count']}",
+    ]
+
+    cpp_lines = _run_cpp_golden(tmp_path, tmp_path, definitions)
+    reference = IntegerAutoRoleReference.from_header(header)
+    assert reference.continuous_role_message
+    _assert_golden_lines(cpp_lines, reference)

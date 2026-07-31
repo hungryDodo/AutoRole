@@ -11,7 +11,10 @@ import sys
 import yaml
 
 from autorole.hardware.ppk2 import discover_ppk2, read_metadata
-from autorole.hardware.ppk2_trace import summarize_ppk2_raw_file
+from autorole.hardware.ppk2_trace import (
+    summarize_ppk2_marker_raw_file,
+    summarize_ppk2_raw_file,
+)
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -73,8 +76,15 @@ def command_metadata(args: argparse.Namespace) -> int:
 
 def command_verify(args: argparse.Namespace) -> int:
     summary = summarize_ppk2_raw_file(args.raw)
-    print(json.dumps(summary.as_dict(), indent=2, sort_keys=True))
-    return 0 if summary.valid else 3
+    payload = {**summary.as_dict(), "marker_framing_required": args.require_markers}
+    valid = summary.valid
+    if args.require_markers:
+        markers = summarize_ppk2_marker_raw_file(args.raw)
+        payload["markers"] = markers.as_dict()
+        valid = valid and markers.valid
+    payload["valid"] = valid
+    print(json.dumps(payload, indent=2, sort_keys=True))
+    return 0 if valid else 3
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -97,6 +107,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     verify = commands.add_parser("verify", help="verify an offline samples.raw32le file")
     verify.add_argument("raw", type=Path)
+    verify.add_argument(
+        "--require-markers",
+        action="store_true",
+        help="also require one closed D0 trial gate and the four-pulse D7 preamble",
+    )
     verify.set_defaults(func=command_verify)
     return parser
 

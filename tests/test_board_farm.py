@@ -11,7 +11,8 @@ import yaml
 from autorole.graph.topology import named_topology
 from autorole.hardware.inventory import discover_boards
 from autorole.hardware.firmware_report import parse_stack_usage_line
-from autorole.hardware.relay import RelayPacket, encode_rx, parse_tx_line, route_table
+from autorole.hardware.relay import RelayPacket, SerialRelay, encode_rx, parse_tx_line, route_table
+from autorole.hardware.smoke_acceptance import all_nodes_ready, normal_scenario_passed
 
 
 BOARD_FARM = runpy.run_path("scripts/hardware/board_farm.py", run_name="board_farm_test")
@@ -51,6 +52,40 @@ def test_board_build_identity_marker_is_explicit(tmp_path):
     ]
 
 
+def test_board_build_uses_exported_model_dimensions(tmp_path):
+    header = ROOT / "firmware/nrf52840/generated/weights_autorole.h"
+    (tmp_path / "weights_autorole.h").write_text(
+        "\n".join(
+            "#define AUTOROLE_SENSOR_DIM 5"
+            if line.startswith("#define AUTOROLE_SENSOR_DIM ")
+            else line
+            for line in header.read_text(encoding="utf-8").splitlines()
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    command = BOARD_FARM["_build_command"](0, tmp_path / "build", generated_dir=tmp_path)
+
+    assert "-DAUTOROLE_SENSOR_DIM=5" in command
+    assert f"-DAUTOROLE_GENERATED_DIR={tmp_path.resolve()}" in command
+
+
+def test_board_build_exposes_measured_cmsis_kernel_schedule(tmp_path):
+    command = BOARD_FARM["_build_command"](
+        0,
+        tmp_path / "build",
+        use_cmsis_nn=True,
+        cmsis_output_tile=32,
+        cmsis_message_batch=2,
+    )
+
+    assert "-DAUTOROLE_USE_CMSIS_NN=1" in command
+    assert "-DAUTOROLE_CMSIS_OUTPUT_TILE=32" in command
+    assert "-DAUTOROLE_CMSIS_MESSAGE_BATCH=2" in command
+    assert any(value.startswith("-DEXTRA_CONF_FILE=") for value in command)
+
+
 def test_board_build_resource_output_is_compact():
     summary = BOARD_FARM["_resource_summary"](
         {
@@ -67,6 +102,29 @@ def test_board_build_resource_output_is_compact():
         "static_ram_percent": 2.0,
         "exported_parameter_bytes": 3,
     }
+
+
+def test_hardware_smoke_requires_step_coverage_from_every_board():
+    complete = {"step_nodes": [0, 1, 2], "mailbox_clear_nodes": [0, 1, 2]}
+    assert all_nodes_ready(complete, 3)
+    assert not all_nodes_ready({**complete, "step_nodes": [0, 2]}, 3)
+    assert not all_nodes_ready({**complete, "mailbox_clear_nodes": [0, 2]}, 3)
+
+
+def test_hardware_smoke_rejects_neighbors_from_previous_topology():
+    topology = named_topology(3, "line", max_neighbors=2)
+    stats = {
+        "step_nodes": [0, 1, 2],
+        "mailbox_clear_nodes": [0, 1, 2],
+        "max_neighbors": {"0": 1, "1": 2, "2": 1},
+        "tx_packets": 3,
+        "delivered_packets": 4,
+        "rx_acks": 4,
+    }
+    assert normal_scenario_passed(stats, topology)
+    assert not normal_scenario_passed(
+        {**stats, "max_neighbors": {"0": 2, "1": 2, "2": 1}}, topology
+    )
 
 
 def test_stack_usage_parser_preserves_function_and_bytes():
@@ -114,6 +172,29 @@ def test_ar1_relay_protocol_and_routes():
     routes = route_table(ring)
     assert routes[0] == (1, 4)
     assert routes[2] == (1, 3)
+
+
+def test_relay_clears_each_mailbox_before_measuring_topology():
+    class Port:
+        def __init__(self, reply: bytes):
+            self.reply = reply
+            self.writes = []
+            self.reset_count = 0
+
+        def write(self, payload: bytes):
+            self.writes.append(payload)
+
+        def readline(self):
+            reply, self.reply = self.reply, b""
+            return reply
+
+        def reset_input_buffer(self):
+            self.reset_count += 1
+
+    ports = {node: Port(f"AR1 CLEAR_OK node={node}\n".encode()) for node in range(3)}
+    assert SerialRelay._clear_mailboxes(ports, timeout_s=0.1) == [0, 1, 2]
+    assert all(port.writes == [b"AR1 CLEAR\n"] for port in ports.values())
+    assert all(port.reset_count == 1 for port in ports.values())
 
 
 def test_board_farm_five_topology_and_relay_dry_runs():

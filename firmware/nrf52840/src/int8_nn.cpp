@@ -1,16 +1,18 @@
 #include "int8_nn.h"
+#include "dense_q7.h"
 #include "weights_autorole.h"
 #include <string.h>
 
-#if AUTOROLE_USE_CMSIS_NN || AUTOROLE_USE_DIRECT_DSP
-#include <arm_nnsupportfunctions.h>
+#if (AUTOROLE_QUANT_CONTRACT_Q7_V1 + AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2) != 1
+#error "weights_autorole.h must declare exactly one supported Q7 numerical contract"
 #endif
 
-static_assert(!(AUTOROLE_USE_CMSIS_NN && AUTOROLE_USE_DIRECT_DSP),
-              "select either tiled CMSIS or direct DSP Q7, not both");
+#if AUTOROLE_QUANT_CONTRACT_Q7_V1 && AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
+#error "legacy_q7_v1 requires argmax one-hot message conditioning"
+#endif
 
-#if !defined(AUTOROLE_QUANT_CONTRACT_Q7_V1) || AUTOROLE_QUANT_CONTRACT_Q7_V1 != 1
-#error "weights_autorole.h must declare the legacy_q7_v1 numerical contract"
+#if AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 && !AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
+#error "continuous_q7_v2 requires continuous role-latent message conditioning"
 #endif
 
 #if !defined(AUTOROLE_Q7_FRACTION_BITS) || AUTOROLE_Q7_FRACTION_BITS != 7
@@ -19,6 +21,11 @@ static_assert(!(AUTOROLE_USE_CMSIS_NN && AUTOROLE_USE_DIRECT_DSP),
 
 static_assert(AUTOROLE_ROLE_COUNT == 5,
               "the current legacy-role enum and continuous action decoder require five latent dimensions");
+static_assert(AUTOROLE_STATE_DEPTH >= 2 && AUTOROLE_STATE_DEPTH <= 4,
+              "the exported state-update depth must be between two and four");
+static_assert(AUTOROLE_CMSIS_MESSAGE_BATCH > 0 &&
+                  AUTOROLE_CMSIS_MESSAGE_BATCH <= AUTOROLE_MAX_NEIGHBORS,
+              "message batch must fit the mailbox");
 
 namespace {
 
@@ -28,96 +35,59 @@ constexpr int kStateInputDim =
     AUTOROLE_HIDDEN_DIM + AUTOROLE_SENSOR_EMBED_DIM + AUTOROLE_MSG_EMBED_DIM * 2 + 2;
 constexpr int kStateHiddenDim = AUTOROLE_HIDDEN_DIM * 2;
 constexpr int kMsgHeadInputDim = AUTOROLE_HIDDEN_DIM + AUTOROLE_ROLE_COUNT;
+constexpr int kMessageIoDim = kMessageInputDim > AUTOROLE_MSG_EMBED_DIM
+                                  ? kMessageInputDim
+                                  : AUTOROLE_MSG_EMBED_DIM;
 
-#if AUTOROLE_USE_CMSIS_NN
-static_assert(AUTOROLE_CMSIS_OUTPUT_TILE > 0, "CMSIS-NN output tile must be positive");
-// One inference thread owns this reusable output-row tile. It keeps the int32
-// scratch cost fixed as model width grows and makes that SRAM visible in ELF.
-static int32_t dense_accumulator[AUTOROLE_CMSIS_OUTPUT_TILE];
+static_assert(AUTOROLE_META_DIM == 4, "Q7 mailbox encoding requires four metadata values");
+static_assert(AUTOROLE_MAX_NEIGHBORS > 0, "mailbox must contain at least one slot");
+
+struct SensorScratch {
+  int8_t input[kSensorInputDim];
+  int8_t hidden[AUTOROLE_SENSOR_EMBED_DIM];
+};
+
+struct MailboxScratch {
+  int32_t sum[AUTOROLE_MSG_EMBED_DIM];
+  int8_t max_value[AUTOROLE_MSG_EMBED_DIM];
+  int8_t io[AUTOROLE_CMSIS_MESSAGE_BATCH * kMessageIoDim];
+  int8_t hidden[AUTOROLE_CMSIS_MESSAGE_BATCH * AUTOROLE_MSG_EMBED_DIM];
+};
+
+struct StateScratch {
+  int8_t hidden_a[kStateHiddenDim];
+#if AUTOROLE_STATE_DEPTH > 2
+  int8_t hidden_b[kStateHiddenDim];
 #endif
+};
+
+union PrimaryArena {
+  int8_t state_input[kStateInputDim];
+  int8_t delta[AUTOROLE_HIDDEN_DIM];
+  int8_t role_logits[AUTOROLE_ROLE_COUNT];
+  int8_t message_input[kMsgHeadInputDim];
+};
+
+union SecondaryArena {
+  SensorScratch sensor;
+  MailboxScratch mailbox;
+  StateScratch state;
+};
+
+struct ActivationWorkspace {
+  PrimaryArena primary;
+  SecondaryArena secondary;
+};
+
+// autorole_step() has one Zephyr inference-thread owner. Reusing this arena by
+// tensor lifetime makes its SRAM cost explicit and avoids reserving every
+// intermediate simultaneously on that thread's stack.
+static ActivationWorkspace activation_workspace;
 
 static int8_t clamp_s8(int32_t x) {
   if (x > 127) return 127;
   if (x < -128) return -128;
   return static_cast<int8_t>(x);
-}
-
-static int32_t round_shift_q7(int32_t x) {
-  // Divide by 128, round half away from zero. Python integer_reference.py mirrors this.
-  if (x >= 0) return (x + 64) >> 7;
-  return -((-x + 64) >> 7);
-}
-
-static void dense_q7(const int8_t* input,
-                     int input_dim,
-                     const int8_t* weight,
-                     const int8_t* bias,
-                     int output_dim,
-                     int8_t* output,
-                     bool relu) {
-#if AUTOROLE_USE_DIRECT_DSP
-  for (int o = 0; o < output_dim; ++o) {
-    int32_t acc = bias ? static_cast<int32_t>(bias[o]) * 128 : 0;
-    const int8_t* input_ptr = input;
-    const int8_t* weight_ptr = weight + o * input_dim;
-    int blocks = input_dim / 4;
-    while (blocks-- > 0) {
-      int32_t input_0;
-      int32_t input_1;
-      int32_t weight_0;
-      int32_t weight_1;
-      read_and_pad(input_ptr, &input_0, &input_1);
-      read_and_pad(weight_ptr, &weight_0, &weight_1);
-      acc = SMLAD(input_0, weight_0, acc);
-      acc = SMLAD(input_1, weight_1, acc);
-      input_ptr += 4;
-      weight_ptr += 4;
-    }
-    for (int i = (input_dim / 4) * 4; i < input_dim; ++i) {
-      acc += static_cast<int32_t>(input[i]) *
-             static_cast<int32_t>(weight[o * input_dim + i]);
-    }
-    int32_t y = round_shift_q7(acc);
-    if (relu && y < 0) y = 0;
-    output[o] = clamp_s8(y);
-  }
-#elif AUTOROLE_USE_CMSIS_NN
-  for (int output_base = 0; output_base < output_dim;
-       output_base += AUTOROLE_CMSIS_OUTPUT_TILE) {
-    const int remaining = output_dim - output_base;
-    const int tile_rows = remaining < AUTOROLE_CMSIS_OUTPUT_TILE
-                              ? remaining
-                              : AUTOROLE_CMSIS_OUTPUT_TILE;
-    memset(dense_accumulator, 0, static_cast<size_t>(tile_rows) * sizeof(int32_t));
-    (void)arm_nn_mat_mult_nt_t_s8_s32(input,
-                                      weight + output_base * input_dim,
-                                      dense_accumulator,
-                                      1,
-                                      input_dim,
-                                      tile_rows,
-                                      0,
-                                      1);
-    for (int tile_row = 0; tile_row < tile_rows; ++tile_row) {
-      const int output_row = output_base + tile_row;
-      int32_t acc = bias ? static_cast<int32_t>(bias[output_row]) * 128 : 0;
-      acc += dense_accumulator[tile_row];
-      int32_t y = round_shift_q7(acc);
-      if (relu && y < 0) y = 0;
-      output[output_row] = clamp_s8(y);
-    }
-  }
-#else
-  for (int o = 0; o < output_dim; ++o) {
-    int32_t acc = bias ? static_cast<int32_t>(bias[o]) * 128 : 0;
-    const int8_t* row = weight + o * input_dim;
-    for (int i = 0; i < input_dim; ++i) {
-      acc += static_cast<int32_t>(input[i]) * static_cast<int32_t>(row[i]);
-    }
-    int32_t y = round_shift_q7(acc);
-    if (relu && y < 0) y = 0;
-    output[o] = clamp_s8(y);
-  }
-#endif
 }
 
 static int8_t q7_fraction(int numerator, int denominator) {
@@ -144,21 +114,22 @@ static int argmax_s8(const int8_t* values, int count) {
   return best;
 }
 
-static void encode_sensor(const int8_t* sensor, const uint8_t* sensor_mask, int8_t* encoded) {
-  int8_t input[kSensorInputDim];
+static void encode_sensor(const int8_t* sensor,
+                          const uint8_t* sensor_mask,
+                          int8_t* encoded,
+                          SensorScratch* scratch) {
   for (int i = 0; i < AUTOROLE_SENSOR_DIM; ++i) {
-    input[i] = sensor_mask[i] ? sensor[i] : 0;
-    input[AUTOROLE_SENSOR_DIM + i] = sensor_mask[i] ? 127 : 0;
+    scratch->input[i] = sensor_mask[i] ? sensor[i] : 0;
+    scratch->input[AUTOROLE_SENSOR_DIM + i] = sensor_mask[i] ? 127 : 0;
   }
-  int8_t hidden[AUTOROLE_SENSOR_EMBED_DIM];
-  dense_q7(input,
+  autorole_dense_q7(scratch->input,
            kSensorInputDim,
            autorole_sensor_encoder_0_weight,
            autorole_sensor_encoder_0_bias,
            AUTOROLE_SENSOR_EMBED_DIM,
-           hidden,
+           scratch->hidden,
            true);
-  dense_q7(hidden,
+  autorole_dense_q7(scratch->hidden,
            AUTOROLE_SENSOR_EMBED_DIM,
            autorole_sensor_encoder_2_weight,
            autorole_sensor_encoder_2_bias,
@@ -167,81 +138,142 @@ static void encode_sensor(const int8_t* sensor, const uint8_t* sensor_mask, int8
            true);
 }
 
-static void encode_message_slot(const MessageSlot& slot, int slot_index, int8_t* encoded) {
-  int8_t input[kMessageInputDim];
+static void fill_message_input(const MessageSlot& slot,
+                               int slot_index,
+                               int8_t* input) {
   for (int d = 0; d < AUTOROLE_MESSAGE_DIM; ++d) input[d] = slot.payload[d];
   input[AUTOROLE_MESSAGE_DIM + 0] = slot.valid ? 127 : 0;
   input[AUTOROLE_MESSAGE_DIM + 1] = clamp_s8(static_cast<int32_t>(slot.age) * 8);
   input[AUTOROLE_MESSAGE_DIM + 2] = 127;
-  input[AUTOROLE_MESSAGE_DIM + 3] = q7_fraction(slot_index + 1, AUTOROLE_MAX_NEIGHBORS);
-
-  int8_t hidden[AUTOROLE_MSG_EMBED_DIM];
-  dense_q7(input,
-           kMessageInputDim,
-           autorole_message_encoder_0_weight,
-           autorole_message_encoder_0_bias,
-           AUTOROLE_MSG_EMBED_DIM,
-           hidden,
-           true);
-  dense_q7(hidden,
-           AUTOROLE_MSG_EMBED_DIM,
-           autorole_message_encoder_2_weight,
-           autorole_message_encoder_2_bias,
-           AUTOROLE_MSG_EMBED_DIM,
-           encoded,
-           true);
+  input[AUTOROLE_MESSAGE_DIM + 3] =
+      q7_fraction(slot_index + 1, AUTOROLE_MAX_NEIGHBORS);
 }
 
-static void aggregate_mailbox(const Mailbox* mailbox, int8_t* aggregate) {
-  int32_t sum[AUTOROLE_MSG_EMBED_DIM] = {};
-  int8_t maxv[AUTOROLE_MSG_EMBED_DIM];
-  for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) maxv[d] = -128;
+#if AUTOROLE_CMSIS_MESSAGE_BATCH == 1
+static void encode_message_slot(const MessageSlot& slot,
+                                int slot_index,
+                                MailboxScratch* scratch) {
+  fill_message_input(slot, slot_index, scratch->io);
+  autorole_dense_q7(scratch->io,
+                    kMessageInputDim,
+                    autorole_message_encoder_0_weight,
+                    autorole_message_encoder_0_bias,
+                    AUTOROLE_MSG_EMBED_DIM,
+                    scratch->hidden,
+                    true);
+  autorole_dense_q7(scratch->hidden,
+                    AUTOROLE_MSG_EMBED_DIM,
+                    autorole_message_encoder_2_weight,
+                    autorole_message_encoder_2_bias,
+                    AUTOROLE_MSG_EMBED_DIM,
+                    scratch->io,
+                    true);
+}
+#else
+static void queue_message_slot(const MessageSlot& slot,
+                               int slot_index,
+                               int batch_index,
+                               MailboxScratch* scratch) {
+  fill_message_input(
+      slot, slot_index, scratch->io + batch_index * kMessageInputDim);
+}
 
-  int degree = 0;
-  for (int s = 0; s < AUTOROLE_MAX_NEIGHBORS; ++s) {
-    if (!mailbox->slots[s].valid) continue;
-    int8_t encoded[AUTOROLE_MSG_EMBED_DIM];
-    encode_message_slot(mailbox->slots[s], s, encoded);
-    degree++;
+static void encode_message_batch(int batch_count, MailboxScratch* scratch) {
+  autorole_dense_q7_rows(scratch->io,
+                         batch_count,
+                         kMessageInputDim,
+                         autorole_message_encoder_0_weight,
+                         autorole_message_encoder_0_bias,
+                         AUTOROLE_MSG_EMBED_DIM,
+                         scratch->hidden,
+                         true);
+  autorole_dense_q7_rows(scratch->hidden,
+                         batch_count,
+                         AUTOROLE_MSG_EMBED_DIM,
+                         autorole_message_encoder_2_weight,
+                         autorole_message_encoder_2_bias,
+                         AUTOROLE_MSG_EMBED_DIM,
+                         scratch->io,
+                         true);
+  for (int batch_index = 0; batch_index < batch_count; ++batch_index) {
+    const int8_t* encoded = scratch->io + batch_index * AUTOROLE_MSG_EMBED_DIM;
     for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) {
-      sum[d] += encoded[d];
-      if (encoded[d] > maxv[d]) maxv[d] = encoded[d];
+      scratch->sum[d] += encoded[d];
+      if (encoded[d] > scratch->max_value[d]) scratch->max_value[d] = encoded[d];
     }
   }
+}
+#endif
+
+static void aggregate_mailbox(const Mailbox* mailbox,
+                              int8_t* aggregate,
+                              MailboxScratch* scratch) {
+  for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) {
+    scratch->sum[d] = 0;
+    scratch->max_value[d] = -128;
+  }
+
+  int degree = 0;
+#if AUTOROLE_CMSIS_MESSAGE_BATCH == 1
+  for (int slot = 0; slot < AUTOROLE_MAX_NEIGHBORS; ++slot) {
+    if (!mailbox->slots[slot].valid) continue;
+    encode_message_slot(mailbox->slots[slot], slot, scratch);
+    degree++;
+    for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) {
+      scratch->sum[d] += scratch->io[d];
+      if (scratch->io[d] > scratch->max_value[d]) {
+        scratch->max_value[d] = scratch->io[d];
+      }
+    }
+  }
+#else
+  int batch_count = 0;
+  for (int slot = 0; slot < AUTOROLE_MAX_NEIGHBORS; ++slot) {
+    if (!mailbox->slots[slot].valid) continue;
+    queue_message_slot(mailbox->slots[slot], slot, batch_count, scratch);
+    batch_count++;
+    degree++;
+    if (batch_count == AUTOROLE_CMSIS_MESSAGE_BATCH) {
+      encode_message_batch(batch_count, scratch);
+      batch_count = 0;
+    }
+  }
+  if (batch_count > 0) encode_message_batch(batch_count, scratch);
+#endif
 
   for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) {
-    aggregate[d] = degree > 0 ? clamp_s8(sum[d] / degree) : 0;
-    aggregate[AUTOROLE_MSG_EMBED_DIM + d] = degree > 0 ? maxv[d] : 0;
+    aggregate[d] = degree > 0 ? clamp_s8(scratch->sum[d] / degree) : 0;
+    aggregate[AUTOROLE_MSG_EMBED_DIM + d] = degree > 0 ? scratch->max_value[d] : 0;
   }
   aggregate[AUTOROLE_MSG_EMBED_DIM * 2] = q7_fraction(degree, AUTOROLE_MAX_NEIGHBORS);
   aggregate[AUTOROLE_MSG_EMBED_DIM * 2 + 1] =
       clamp_s8(127 - aggregate[AUTOROLE_MSG_EMBED_DIM * 2]);
 }
 
+#if !AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
 static void one_hot_role(Role role, int8_t* role_vec) {
   memset(role_vec, 0, AUTOROLE_ROLE_COUNT);
   int index = static_cast<int>(role);
   if (index >= 0 && index < AUTOROLE_ROLE_COUNT) role_vec[index] = 127;
 }
+#endif
 
 }  // namespace
 
-const char* autorole_kernel_name() {
-#if AUTOROLE_USE_DIRECT_DSP
-  return "direct_smlad_q7";
-#elif AUTOROLE_USE_CMSIS_NN
-  return "cmsis_s8_s32_tile";
+const char* autorole_quant_contract_name() {
+#if AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2
+  return "continuous_q7_v2";
 #else
-  return "scalar_q7";
+  return "legacy_q7_v1";
 #endif
 }
 
-int autorole_kernel_scratch_bytes() {
-#if AUTOROLE_USE_CMSIS_NN
-  return AUTOROLE_CMSIS_OUTPUT_TILE * static_cast<int>(sizeof(int32_t));
-#else
-  return 0;
-#endif
+int autorole_activation_workspace_bytes() {
+  return static_cast<int>(sizeof(activation_workspace));
+}
+
+int autorole_inference_scratch_bytes() {
+  return autorole_activation_workspace_bytes() + autorole_kernel_scratch_bytes();
 }
 
 void autorole_init(AutoRoleState* st) {
@@ -251,66 +283,110 @@ void autorole_init(AutoRoleState* st) {
 }
 
 void autorole_step(AutoRoleState* st, const int8_t* sensor, const uint8_t* sensor_mask, const Mailbox* mailbox) {
-  int8_t sensor_encoded[AUTOROLE_SENSOR_EMBED_DIM];
-  int8_t mailbox_aggregate[AUTOROLE_MSG_EMBED_DIM * 2 + 2];
-  int8_t state_input[kStateInputDim];
-  int8_t state_hidden[kStateHiddenDim];
-  int8_t delta[AUTOROLE_HIDDEN_DIM];
-  int8_t role_logits[AUTOROLE_ROLE_COUNT];
-  int8_t role_vec[AUTOROLE_ROLE_COUNT];
-  int8_t msg_input[kMsgHeadInputDim];
-
-  encode_sensor(sensor, sensor_mask, sensor_encoded);
-  aggregate_mailbox(mailbox, mailbox_aggregate);
-
+  int8_t* state_input = activation_workspace.primary.state_input;
   int offset = 0;
   for (int i = 0; i < AUTOROLE_HIDDEN_DIM; ++i) state_input[offset++] = st->hidden[i];
-  for (int i = 0; i < AUTOROLE_SENSOR_EMBED_DIM; ++i) state_input[offset++] = sensor_encoded[i];
-  for (int i = 0; i < AUTOROLE_MSG_EMBED_DIM * 2 + 2; ++i) state_input[offset++] = mailbox_aggregate[i];
+  encode_sensor(sensor,
+                sensor_mask,
+                state_input + offset,
+                &activation_workspace.secondary.sensor);
+  offset += AUTOROLE_SENSOR_EMBED_DIM;
+  aggregate_mailbox(mailbox,
+                    state_input + offset,
+                    &activation_workspace.secondary.mailbox);
 
-  dense_q7(state_input,
+  autorole_dense_q7(state_input,
            kStateInputDim,
            autorole_state_update_0_weight,
            autorole_state_update_0_bias,
            kStateHiddenDim,
-           state_hidden,
+           activation_workspace.secondary.state.hidden_a,
            true);
-  dense_q7(state_hidden,
+#if AUTOROLE_STATE_DEPTH == 2
+  autorole_dense_q7(activation_workspace.secondary.state.hidden_a,
            kStateHiddenDim,
            autorole_state_update_2_weight,
            autorole_state_update_2_bias,
            AUTOROLE_HIDDEN_DIM,
-           delta,
+           activation_workspace.primary.delta,
            false);
+#elif AUTOROLE_STATE_DEPTH == 3
+  autorole_dense_q7(activation_workspace.secondary.state.hidden_a,
+           kStateHiddenDim,
+           autorole_state_update_2_weight,
+           autorole_state_update_2_bias,
+           kStateHiddenDim,
+           activation_workspace.secondary.state.hidden_b,
+           true);
+  autorole_dense_q7(activation_workspace.secondary.state.hidden_b,
+           kStateHiddenDim,
+           autorole_state_update_4_weight,
+           autorole_state_update_4_bias,
+           AUTOROLE_HIDDEN_DIM,
+           activation_workspace.primary.delta,
+           false);
+#elif AUTOROLE_STATE_DEPTH == 4
+  autorole_dense_q7(activation_workspace.secondary.state.hidden_a,
+           kStateHiddenDim,
+           autorole_state_update_2_weight,
+           autorole_state_update_2_bias,
+           kStateHiddenDim,
+           activation_workspace.secondary.state.hidden_b,
+           true);
+  autorole_dense_q7(activation_workspace.secondary.state.hidden_b,
+           kStateHiddenDim,
+           autorole_state_update_4_weight,
+           autorole_state_update_4_bias,
+           kStateHiddenDim,
+           activation_workspace.secondary.state.hidden_a,
+           true);
+  autorole_dense_q7(activation_workspace.secondary.state.hidden_a,
+           kStateHiddenDim,
+           autorole_state_update_6_weight,
+           autorole_state_update_6_bias,
+           AUTOROLE_HIDDEN_DIM,
+           activation_workspace.primary.delta,
+           false);
+#endif
 
   for (int i = 0; i < AUTOROLE_HIDDEN_DIM; ++i) {
-    st->hidden[i] = clamp_s8(static_cast<int32_t>(st->hidden[i]) + delta[i]);
+    st->hidden[i] =
+        clamp_s8(static_cast<int32_t>(st->hidden[i]) + activation_workspace.primary.delta[i]);
   }
 
-  dense_q7(st->hidden,
+  autorole_dense_q7(st->hidden,
            AUTOROLE_HIDDEN_DIM,
            autorole_role_head_weight,
            autorole_role_head_bias,
            AUTOROLE_ROLE_COUNT,
-           role_logits,
+           activation_workspace.primary.role_logits,
            false);
-  for (int i = 0; i < AUTOROLE_ROLE_COUNT; ++i) st->role_latent[i] = role_logits[i];
+  for (int i = 0; i < AUTOROLE_ROLE_COUNT; ++i) {
+    st->role_latent[i] = activation_workspace.primary.role_logits[i];
+  }
   st->action = decode_role_latent(st->role_latent, AUTOROLE_ROLE_COUNT);
-  st->role = role_from_index(argmax_s8(role_logits, AUTOROLE_ROLE_COUNT));
-  one_hot_role(st->role, role_vec);
+  st->role = role_from_index(argmax_s8(st->role_latent, AUTOROLE_ROLE_COUNT));
 
   offset = 0;
-  for (int i = 0; i < AUTOROLE_HIDDEN_DIM; ++i) msg_input[offset++] = st->hidden[i];
-  for (int i = 0; i < AUTOROLE_ROLE_COUNT; ++i) msg_input[offset++] = role_vec[i];
+  for (int i = 0; i < AUTOROLE_HIDDEN_DIM; ++i) {
+    activation_workspace.primary.message_input[offset++] = st->hidden[i];
+  }
+#if AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
+  for (int i = 0; i < AUTOROLE_ROLE_COUNT; ++i) {
+    activation_workspace.primary.message_input[offset + i] = st->role_latent[i];
+  }
+#else
+  one_hot_role(st->role, activation_workspace.primary.message_input + offset);
+#endif
 
-  dense_q7(msg_input,
+  autorole_dense_q7(activation_workspace.primary.message_input,
            kMsgHeadInputDim,
            autorole_msg_head_weight,
            autorole_msg_head_bias,
            AUTOROLE_MESSAGE_DIM,
            st->outgoing,
            false);
-  dense_q7(st->hidden,
+  autorole_dense_q7(st->hidden,
            AUTOROLE_HIDDEN_DIM,
            autorole_task_head_weight,
            autorole_task_head_bias,

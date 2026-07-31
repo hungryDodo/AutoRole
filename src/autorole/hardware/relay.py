@@ -17,6 +17,7 @@ from autorole.hardware.inventory import BoardRecord
 _TX_RE = re.compile(r"^AR1 TX node=(\d+) seq=(\d+) payload=([-0-9,]+)$")
 _RX_OK_RE = re.compile(r"^AR1 RX_OK node=(\d+) src=(\d+) seq=(\d+) neighbors=(\d+)$")
 _STEP_RE = re.compile(r"^AR1 STEP node=(\d+) seq=(\d+) neighbors=(\d+) cycles=(\d+)")
+_CLEAR_OK_RE = re.compile(r"^AR1 CLEAR_OK node=(\d+)$")
 
 
 @dataclass(frozen=True)
@@ -73,6 +74,32 @@ class SerialRelay:
             raise ValueError("delay_ms must be non-negative")
         self.rng = random.Random(seed)
 
+    @staticmethod
+    def _clear_mailboxes(ports, timeout_s: float = 1.0) -> list[int]:
+        for port in ports.values():
+            port.write(b"AR1 CLEAR\n")
+        acknowledged: set[int] = set()
+        buffers = {node: bytearray() for node in ports}
+        deadline = time.monotonic() + timeout_s
+        next_retry = time.monotonic() + 0.2
+        while time.monotonic() < deadline and len(acknowledged) < len(ports):
+            for node, port in ports.items():
+                buffers[node].extend(port.readline())
+                while b"\n" in buffers[node]:
+                    raw, _, remainder = buffers[node].partition(b"\n")
+                    buffers[node] = bytearray(remainder)
+                    line = raw.decode("utf-8", errors="replace").strip()
+                    match = _CLEAR_OK_RE.match(line)
+                    if match is not None and int(match.group(1)) == node:
+                        acknowledged.add(node)
+            if time.monotonic() >= next_retry:
+                for node in set(ports) - acknowledged:
+                    ports[node].write(b"AR1 CLEAR\n")
+                next_retry = time.monotonic() + 0.2
+        for port in ports.values():
+            port.reset_input_buffer()
+        return sorted(acknowledged)
+
     def run(
         self,
         duration_s: float,
@@ -87,6 +114,7 @@ class SerialRelay:
         }
         for port in ports.values():
             port.reset_input_buffer()
+        mailbox_clear_nodes = self._clear_mailboxes(ports)
         pending: list[tuple[float, int, bytes]] = []
         start = time.monotonic()
         deadline = start + float(duration_s)
@@ -108,6 +136,7 @@ class SerialRelay:
             "rx_acks": 0,
             "tx_nodes": set(),
             "step_nodes": set(),
+            "mailbox_clear_nodes": mailbox_clear_nodes,
             "max_neighbors": {},
             "disconnect_events": 1 if disconnect_node is not None else 0,
             "recovery_events": 0,

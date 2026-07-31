@@ -2,6 +2,7 @@ from copy import deepcopy
 from pathlib import Path
 
 import numpy as np
+import pytest
 import torch
 
 from autorole.export.int8_export import export_model_header
@@ -41,12 +42,16 @@ def test_firmware_metadata_uses_six_slots_and_q7_constants():
     )
 
 
-def test_qat_q7_forward_matches_integer_reference(tmp_path):
+@pytest.mark.parametrize("state_depth", [2, 3, 4])
+def test_qat_q7_forward_matches_integer_reference(tmp_path, state_depth):
     cfg = deepcopy(load_config("configs/qat_q7_smoke.yaml"))
     cfg["hardware"]["max_mailbox_neighbors"] = 6
+    cfg["model"]["state_depth"] = state_depth
     header = tmp_path / "weights.h"
     export_model_header(cfg, None, header)
     reference = IntegerAutoRoleReference.from_header(header, max_neighbors=6)
+    assert reference.state_depth == state_depth
+    assert reference.continuous_role_message
 
     torch.manual_seed(int(cfg["seed"]))
     model = AutoRoleCell(cfg).eval()
@@ -93,4 +98,6 @@ def test_trained_qat_checkpoint_export_runs_parity_gate(tmp_path):
     torch.save({"model": model.state_dict(), "cfg": cfg}, checkpoint)
     header = tmp_path / "weights_autorole.h"
     export_model_header(cfg, checkpoint, header)
-    assert "AUTOROLE_EXPORT_QAT_Q7 1" in header.read_text(encoding="utf-8")
+    text = header.read_text(encoding="utf-8")
+    assert "AUTOROLE_EXPORT_QAT_Q7 1" in text
+    assert "AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 1" in text

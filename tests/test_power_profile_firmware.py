@@ -11,6 +11,7 @@ def test_power_profile_is_an_independent_zephyr_application():
     assert "../src/main.cpp" not in cmake
     assert "src/power_profile.cpp" in cmake
     assert "src/int8_nn.cpp" in cmake
+    assert "src/dense_q7.cpp" in cmake
     assert "src/mailbox.cpp" in cmake
     assert "src/roles.cpp" in cmake
 

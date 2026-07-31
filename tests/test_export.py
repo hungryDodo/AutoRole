@@ -1,7 +1,12 @@
 from pathlib import Path
 import torch
 
-from autorole.export.calibration import collect_activation_stats, write_activation_header
+from autorole.data.types import NormalizationStats, SensorGraphData, SplitInfo, save_sensor_graph
+from autorole.export.calibration import (
+    collect_activation_stats,
+    collect_input_q7_diagnostics,
+    write_activation_header,
+)
 from autorole.export.int8_export import export_model_header
 from autorole.models.cell import AutoRoleCell
 from autorole.models.quant import Q7_SCALE, quantize_array_q7
@@ -18,8 +23,11 @@ def test_export_header(tmp_path):
     assert 'AUTOROLE_META_DIM' in text
     assert 'AUTOROLE_SENSOR_EMBED_DIM' in text
     assert 'AUTOROLE_MSG_EMBED_DIM' in text
+    assert '#define AUTOROLE_STATE_DEPTH 2' in text
     assert 'static const int8_t' in text
     assert '#define AUTOROLE_QUANT_CONTRACT_Q7_V1 1' in text
+    assert '#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 0' in text
+    assert '#define AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7 0' in text
     assert '#define AUTOROLE_Q7_FRACTION_BITS 7' in text
     assert '#define AUTOROLE_EXPORT_HAS_TRAINED_CHECKPOINT 0' in text
     assert '#define AUTOROLE_EXPORT_QAT_Q7 0' in text
@@ -35,7 +43,15 @@ def test_export_uses_checkpoint_config_for_model_shape(tmp_path):
     checkpoint_cfg['model']['msg_embed_dim'] = 8
     model = AutoRoleCell(checkpoint_cfg)
     checkpoint = tmp_path / 'small.pt'
-    torch.save({'model': model.state_dict(), 'cfg': checkpoint_cfg}, checkpoint)
+    torch.save(
+        {
+            'model': model.state_dict(),
+            'cfg': checkpoint_cfg,
+            'stage': 'qat',
+            'data_fingerprint': 'fixture-data-fingerprint',
+        },
+        checkpoint,
+    )
 
     out = tmp_path / 'weights_small.h'
     export_model_header(cfg, checkpoint, out)
@@ -44,6 +60,21 @@ def test_export_uses_checkpoint_config_for_model_shape(tmp_path):
     assert '#define AUTOROLE_HIDDEN_DIM 8' in text
     assert '#define AUTOROLE_MESSAGE_DIM 4' in text
     assert '#define AUTOROLE_EXPORT_HAS_TRAINED_CHECKPOINT 1' in text
+    assert '#define AUTOROLE_EXPORT_DATA_FINGERPRINT "fixture-data-fingerprint"' in text
+    assert '#define AUTOROLE_EXPORT_CHECKPOINT_STAGE "qat"' in text
+
+
+def test_continuous_role_export_declares_v2_message_contract(tmp_path):
+    cfg = load_config('configs/qat_q7_smoke.yaml')
+    out = tmp_path / 'weights_continuous.h'
+
+    export_model_header(cfg, None, out)
+
+    text = out.read_text()
+    assert '#define AUTOROLE_QUANT_CONTRACT_Q7_V1 0' in text
+    assert '#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 1' in text
+    assert '#define AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7 1' in text
+    assert '#define AUTOROLE_EXPORT_CHECKPOINT_SHA256 "untrained"' in text
 
 
 def test_activation_calibration_header(tmp_path):
@@ -59,9 +90,55 @@ def test_activation_calibration_header(tmp_path):
     assert 'AUTOROLE_ACT_TASK_LOGITS_SCALE' in text
 
 
+def test_activation_calibration_uses_checkpoint_sensor_shape(tmp_path):
+    cfg = load_config('configs/qat_q7_smoke.yaml')
+    cfg['model']['sensor_dim'] = 2
+    model = AutoRoleCell(cfg)
+    checkpoint = tmp_path / 'sensor_two.pt'
+    torch.save({'model': model.state_dict(), 'cfg': cfg}, checkpoint)
+
+    stats = collect_activation_stats(load_config('configs/default.yaml'), checkpoint, steps=2)
+
+    assert stats['sensor_input'] >= 0
+
+
 def test_q7_quantization_uses_half_away_rounding_and_saturation():
     values = torch.tensor([-2.0, -1.5 / 128, -0.5 / 128, 0.5 / 128, 1.5 / 128, 2.0]).numpy()
     quantized, scale = quantize_array_q7(values)
 
     assert scale == Q7_SCALE
     assert quantized.tolist() == [-128, -2, -1, 1, 2, 127]
+
+
+def test_input_q7_diagnostics_use_only_observed_split_values(tmp_path):
+    x = torch.tensor(
+        [[[-2.0, 0.25]], [[0.5, 4.0]], [[0.0, 8.0]]], dtype=torch.float32
+    ).numpy()
+    mask = torch.tensor(
+        [[[1.0, 1.0]], [[1.0, 0.0]], [[1.0, 1.0]]], dtype=torch.float32
+    ).numpy()
+    data = SensorGraphData(
+        x=x,
+        mask=mask,
+        timestamps=torch.arange(3).numpy(),
+        node_ids=["node"],
+        channel_names=["a", "b"],
+        normalization=NormalizationStats(
+            mean=torch.zeros(2).numpy(),
+            std=torch.ones(2).numpy(),
+            channel_names=["a", "b"],
+        ),
+        split=SplitInfo(
+            train=torch.tensor([0, 1]).numpy(),
+            val=torch.tensor([2]).numpy(),
+            test=torch.tensor([2]).numpy(),
+        ),
+    )
+    processed = tmp_path / "processed"
+    save_sensor_graph(data, processed)
+
+    report = collect_input_q7_diagnostics(processed, split="train")
+
+    assert report["overall"]["observed_count"] == 3
+    assert report["overall"]["outside_q7_range_count"] == 1
+    assert report["channels"]["b"]["observed_count"] == 1

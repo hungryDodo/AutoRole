@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -17,11 +18,24 @@ from autorole.graph.topology import named_topology
 from autorole.hardware.inventory import discover_boards
 from autorole.hardware.firmware_report import analyze_firmware
 from autorole.hardware.relay import SerialRelay, route_table
+from autorole.hardware.smoke_acceptance import all_nodes_ready, normal_scenario_passed
 
 
 DEFAULT_MANIFEST = ROOT / "configs/hardware/nrf52840_nodes.yaml"
 DEFAULT_BUILD_ROOT = Path("/tmp/autorole_board_farm")
 DEFAULT_OPENOCD_ROOT = Path.home() / ".cache/autorole/openocd/xpack-openocd-0.12.0-7"
+DEFAULT_GENERATED_DIR = ROOT / "firmware/nrf52840/generated"
+MODEL_MACROS = (
+    "SENSOR_DIM",
+    "HIDDEN_DIM",
+    "MESSAGE_DIM",
+    "TASK_DIM",
+    "META_DIM",
+    "SENSOR_EMBED_DIM",
+    "MSG_EMBED_DIM",
+    "STATE_DEPTH",
+    "ROLE_COUNT",
+)
 
 
 def _west_prefix() -> list[str]:
@@ -54,6 +68,21 @@ def identity_pattern(node_id: int) -> str:
     return pairs[node_id]
 
 
+def _generated_model_definitions(generated_dir: Path) -> list[str]:
+    header = generated_dir / "weights_autorole.h"
+    if not header.is_file():
+        raise FileNotFoundError(f"missing exported model header: {header}")
+    text = header.read_text(encoding="utf-8")
+    values = dict(
+        re.findall(r"^#define AUTOROLE_([A-Z0-9_]+)\s+(-?\d+)\s*$", text, re.MULTILINE)
+    )
+    values.setdefault("STATE_DEPTH", "2")
+    missing = [name for name in MODEL_MACROS if name not in values]
+    if missing:
+        raise ValueError(f"exported model header lacks dimensions: {missing}")
+    return [f"-DAUTOROLE_{name}={values[name]}" for name in MODEL_MACROS]
+
+
 def command_discover(args) -> int:
     inventory = _inventory(args)
     print(json.dumps(inventory.as_dict(), indent=2, sort_keys=True))
@@ -67,8 +96,15 @@ def _build_command(
     telemetry: int = 1,
     base_period_ms: int = 20,
     identify_leds: bool = False,
+    generated_dir: Path = DEFAULT_GENERATED_DIR,
+    use_cmsis_nn: bool = False,
+    cmsis_output_tile: int = 64,
+    cmsis_message_batch: int = 1,
+    use_direct_dsp: bool = False,
 ) -> list[str]:
-    return _west_prefix() + [
+    if use_cmsis_nn and use_direct_dsp:
+        raise ValueError("CMSIS-NN and direct DSP kernels are mutually exclusive")
+    command = _west_prefix() + [
         "build",
         "-p",
         "always",
@@ -84,7 +120,18 @@ def _build_command(
         f"-DAUTOROLE_TELEMETRY={telemetry}",
         "-DAUTOROLE_USB_RELAY=1",
         f"-DAUTOROLE_BASE_PERIOD_MS={base_period_ms}",
+        f"-DAUTOROLE_GENERATED_DIR={generated_dir.resolve()}",
+        f"-DAUTOROLE_USE_CMSIS_NN={1 if use_cmsis_nn else 0}",
+        f"-DAUTOROLE_CMSIS_OUTPUT_TILE={cmsis_output_tile}",
+        f"-DAUTOROLE_CMSIS_MESSAGE_BATCH={cmsis_message_batch}",
+        f"-DAUTOROLE_USE_DIRECT_DSP={1 if use_direct_dsp else 0}",
+        *_generated_model_definitions(generated_dir),
     ]
+    if use_cmsis_nn or use_direct_dsp:
+        command.append(
+            f"-DEXTRA_CONF_FILE={ROOT / 'firmware/nrf52840/cmsis_nn.conf'}"
+        )
+    return command
 
 
 def _openocd_command(board, hex_path: Path, args) -> list[str]:
@@ -152,6 +199,11 @@ def command_build(args) -> int:
             args.telemetry,
             args.base_period_ms,
             args.identify_leds,
+            args.generated_dir,
+            args.cmsis_nn,
+            args.cmsis_output_tile,
+            args.cmsis_message_batch,
+            args.direct_dsp,
         )
         row = {"node_id": board.node_id, "command": command}
         if args.identify_leds:
@@ -306,11 +358,7 @@ def command_smoke(args) -> int:
             topology = named_topology(args.nodes, kind, max(args.nodes - 1, 1), args.seed)
             relay = SerialRelay(inventory.connected, topology, seed=args.seed + index)
             stats = relay.run(args.duration, log_sink=sink)
-            passed = (
-                stats["tx_packets"] > 0
-                and stats["delivered_packets"] > 0
-                and stats["rx_acks"] > 0
-            )
+            passed = normal_scenario_passed(stats, topology)
             results.append({"scenario": kind, "passed": passed, "stats": stats})
             if not passed:
                 failures.append(kind)
@@ -323,7 +371,7 @@ def command_smoke(args) -> int:
             drop_probability=1.0,
             seed=args.seed,
         ).run(args.fault_duration, log_sink=sink)
-        loss_passed = loss_stats["tx_packets"] > 0 and loss_stats["dropped_packets"] > 0 and loss_stats["delivered_packets"] == 0
+        loss_passed = all_nodes_ready(loss_stats, args.nodes) and loss_stats["tx_packets"] > 0 and loss_stats["dropped_packets"] > 0 and loss_stats["delivered_packets"] == 0
         results.append({"scenario": "loss_100_percent", "passed": loss_passed, "stats": loss_stats})
         if not loss_passed:
             failures.append("loss_100_percent")
@@ -342,7 +390,8 @@ def command_smoke(args) -> int:
             recover_after_s=args.fault_duration / 2.0,
         )
         recovery_passed = (
-            recovery_stats["disconnect_events"] == 1
+            all_nodes_ready(recovery_stats, args.nodes)
+            and recovery_stats["disconnect_events"] == 1
             and recovery_stats["recovery_events"] == 1
             and recovery_stats["delivered_packets"] > 0
             and recovery_stats["rx_acks"] > 0
@@ -377,11 +426,16 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--build-root", type=Path, default=DEFAULT_BUILD_ROOT)
     build.add_argument("--telemetry", type=int, choices=[0, 1], default=1)
     build.add_argument("--base-period-ms", type=int, default=20)
+    build.add_argument("--generated-dir", type=Path, default=DEFAULT_GENERATED_DIR)
     build.add_argument(
         "--identify-leds",
         action="store_true",
         help="pulse a unique two-LED node code for 200 ms once per second",
     )
+    build.add_argument("--cmsis-nn", action="store_true")
+    build.add_argument("--cmsis-output-tile", type=int, default=64)
+    build.add_argument("--cmsis-message-batch", type=int, default=1)
+    build.add_argument("--direct-dsp", action="store_true")
     build.add_argument("--node-id", type=int, action="append")
     build.add_argument("--dry-run", action="store_true")
     build.set_defaults(func=command_build)

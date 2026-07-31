@@ -67,10 +67,19 @@ class IntegerAutoRoleReference:
     def __init__(self, macros: dict[str, int], arrays: dict[str, np.ndarray]):
         self.macros = macros
         self.arrays = arrays
-        if macros.get("AUTOROLE_QUANT_CONTRACT_Q7_V1") != 1:
-            raise ValueError("header does not declare AUTOROLE_QUANT_CONTRACT_Q7_V1=1")
+        legacy_contract = macros.get("AUTOROLE_QUANT_CONTRACT_Q7_V1", 0) == 1
+        continuous_contract = (
+            macros.get("AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2", 0) == 1
+        )
+        if legacy_contract == continuous_contract:
+            raise ValueError("header must declare exactly one supported Q7 contract")
         if macros.get("AUTOROLE_Q7_FRACTION_BITS") != 7:
-            raise ValueError("legacy_q7_v1 requires seven fractional bits")
+            raise ValueError("Q7 contracts require seven fractional bits")
+        self.continuous_role_message = continuous_contract
+        if self.continuous_role_message != (
+            macros.get("AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7", 0) == 1
+        ):
+            raise ValueError("role-message macro disagrees with the Q7 contract")
 
         self.sensor_dim = macros["AUTOROLE_SENSOR_DIM"]
         self.hidden_dim = macros["AUTOROLE_HIDDEN_DIM"]
@@ -79,6 +88,9 @@ class IntegerAutoRoleReference:
         self.meta_dim = macros["AUTOROLE_META_DIM"]
         self.sensor_embed_dim = macros["AUTOROLE_SENSOR_EMBED_DIM"]
         self.msg_embed_dim = macros["AUTOROLE_MSG_EMBED_DIM"]
+        self.state_depth = macros.get("AUTOROLE_STATE_DEPTH", 2)
+        if self.state_depth < 2 or self.state_depth > 4:
+            raise ValueError("integer reference supports AUTOROLE_STATE_DEPTH 2..4")
         self.role_count = macros["AUTOROLE_ROLE_COUNT"]
         self.max_neighbors = int(macros.get("AUTOROLE_MAX_NEIGHBORS", 6))
 
@@ -182,8 +194,18 @@ class IntegerAutoRoleReference:
         state_hidden = self._dense(
             state_input, "state_update_0", self.hidden_dim * 2, relu=True
         )
+        for layer in range(1, self.state_depth - 1):
+            state_hidden = self._dense(
+                state_hidden,
+                f"state_update_{layer * 2}",
+                self.hidden_dim * 2,
+                relu=True,
+            )
         delta = self._dense(
-            state_hidden, "state_update_2", self.hidden_dim, relu=False
+            state_hidden,
+            f"state_update_{(self.state_depth - 1) * 2}",
+            self.hidden_dim,
+            relu=False,
         )
         hidden = np.array(
             [_clamp_s8(int(old) + int(change)) for old, change in zip(state.hidden, delta)],
@@ -197,10 +219,12 @@ class IntegerAutoRoleReference:
             )
         )
         role = int(np.argmax(role_logits))
-        role_one_hot = np.zeros(self.role_count, dtype=np.int8)
-        role_one_hot[role] = 127
+        role_condition = role_logits
+        if not self.continuous_role_message:
+            role_condition = np.zeros(self.role_count, dtype=np.int8)
+            role_condition[role] = 127
         outgoing = self._dense(
-            np.concatenate([hidden, role_one_hot]), "msg_head", self.message_dim, relu=False
+            np.concatenate([hidden, role_condition]), "msg_head", self.message_dim, relu=False
         )
         task_logits = self._dense(hidden, "task_head", self.task_dim, relu=False)
         return IntegerState(

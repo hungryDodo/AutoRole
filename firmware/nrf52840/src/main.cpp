@@ -1,5 +1,8 @@
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
+#if AUTOROLE_TELEMETRY
+#include <zephyr/timing/timing.h>
+#endif
 #include "autorole_config.h"
 #if AUTOROLE_USB_RELAY
 #include <zephyr/device.h>
@@ -15,6 +18,8 @@
 namespace {
 
 constexpr int kBasePeriodMs = AUTOROLE_BASE_PERIOD_MS;
+constexpr int kInferenceStride = AUTOROLE_INFERENCE_STRIDE;
+static_assert(kInferenceStride > 0, "inference stride must be positive");
 constexpr int kSensorQueueDepth = 2;
 constexpr int kRadioQueueDepth = 2;
 constexpr int kThreadStackBytes = 1024;
@@ -134,6 +139,15 @@ static bool parse_relay_payload(const char* cursor, int8_t* payload) {
 }
 
 static void handle_relay_line(char* line) {
+  if (strcmp(line, "AR1 CLEAR") == 0) {
+    k_mutex_lock(&state_mutex, K_FOREVER);
+    mailbox_init(&mailbox);
+    k_mutex_unlock(&state_mutex);
+    k_mutex_lock(&telemetry_mutex, K_FOREVER);
+    printk("AR1 CLEAR_OK node=%d\n", AUTOROLE_NODE_ID);
+    k_mutex_unlock(&telemetry_mutex);
+    return;
+  }
   constexpr char kPrefix[] = "AR1 RX src=";
   constexpr char kSequence[] = " seq=";
   constexpr char kPayload[] = " payload=";
@@ -245,16 +259,26 @@ static void inference_thread(void*, void*, void*) {
     k_msgq_get(&sensor_queue, &frame, K_FOREVER);
 
     RuntimeSchedule local = read_schedule();
-    if ((frame.seq % nonzero_period(local.behavior.infer_period)) != 0) continue;
+    const uint32_t inference_period =
+        static_cast<uint32_t>(nonzero_period(local.behavior.infer_period)) * kInferenceStride;
+    if ((frame.seq % inference_period) != 0) continue;
 
     InferenceResult result = {};
     result.seq = frame.seq;
 
     k_mutex_lock(&state_mutex, K_FOREVER);
     mailbox_tick(&mailbox, 4);
-    const uint32_t start_cycles = k_cycle_get_32();
+#if AUTOROLE_TELEMETRY
+    timing_t start_cycles = timing_counter_get();
+#endif
     autorole_step(&state, frame.sensor, frame.mask, &mailbox);
-    result.inference_cycles = k_cycle_get_32() - start_cycles;
+#if AUTOROLE_TELEMETRY
+    timing_t end_cycles = timing_counter_get();
+    result.inference_cycles = static_cast<uint32_t>(
+        timing_cycles_get(&start_cycles, &end_cycles));
+#else
+    result.inference_cycles = 0;
+#endif
     result.neighbor_count = mailbox_valid_count(&mailbox);
     result.role = state.role;
     result.action = state.action;
@@ -352,6 +376,10 @@ static void print_memory_telemetry() {
 
 int main(void) {
   main_thread_id = k_current_get();
+#if AUTOROLE_TELEMETRY
+  timing_init();
+  timing_start();
+#endif
   debug_init();
   mailbox_init(&mailbox);
   autorole_init(&state);
@@ -361,12 +389,20 @@ int main(void) {
 #else
   const bool relay_ready = false;
 #endif
-  printk("AR1 BOOT node=%d quant=legacy_q7_v1 role_mode=continuous_latent cycle_hz=%u base_ms=%d identify_leds=%d identify_pattern=%d identify_period_ms=%d identify_on_ms=%d kernel=%s kernel_scratch=%d cmsis_nn=%d cmsis_tile=%d\n",
-         AUTOROLE_NODE_ID, static_cast<unsigned int>(CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC),
-         kBasePeriodMs, AUTOROLE_IDENTIFY_LEDS, debug_identity_pattern(),
+  printk("AR1 BOOT node=%d quant=%s role_mode=continuous_latent cycle_hz=%u profile_hz=%llu base_ms=%d inference_stride=%d state_depth=%d identify_leds=%d identify_pattern=%d identify_period_ms=%d identify_on_ms=%d kernel=%s kernel_scratch=%d activation_workspace=%d inference_scratch=%d cmsis_nn=%d cmsis_tile=%d cmsis_message_batch=%d\n",
+         AUTOROLE_NODE_ID, autorole_quant_contract_name(),
+         static_cast<unsigned int>(CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC),
+#if AUTOROLE_TELEMETRY
+         static_cast<unsigned long long>(timing_freq_get()),
+#else
+         0ULL,
+#endif
+         kBasePeriodMs, kInferenceStride, AUTOROLE_STATE_DEPTH,
+         AUTOROLE_IDENTIFY_LEDS, debug_identity_pattern(),
          kAutoRoleIdentityPeriodMs, kAutoRoleIdentityOnMs, autorole_kernel_name(),
-         autorole_kernel_scratch_bytes(), AUTOROLE_USE_CMSIS_NN,
-         AUTOROLE_CMSIS_OUTPUT_TILE);
+         autorole_kernel_scratch_bytes(), autorole_activation_workspace_bytes(),
+         autorole_inference_scratch_bytes(), AUTOROLE_USE_CMSIS_NN,
+         AUTOROLE_CMSIS_OUTPUT_TILE, AUTOROLE_CMSIS_MESSAGE_BATCH);
   printk("AR1 RELAY node=%d ready=%u\n", AUTOROLE_NODE_ID, relay_ready ? 1U : 0U);
 
   k_thread_create(&sensor_thread_data, sensor_stack, K_THREAD_STACK_SIZEOF(sensor_stack),

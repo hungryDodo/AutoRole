@@ -8,7 +8,11 @@ import sys
 import pytest
 
 from autorole.hardware.ppk2 import GET_METADATA, discover_ppk2, parse_metadata, read_metadata
-from autorole.hardware.ppk2_trace import summarize_ppk2_raw, unpack_ppk2_words
+from autorole.hardware.ppk2_trace import (
+    summarize_ppk2_markers,
+    summarize_ppk2_raw,
+    unpack_ppk2_words,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -133,3 +137,76 @@ def test_raw_trace_rejects_counter_gap_and_partial_word():
     assert not summary.valid
     with pytest.raises(ValueError, match="not divisible by four"):
         summarize_ppk2_raw(raw + b"\x00")
+
+
+def test_raw_trace_rejects_invalid_range_and_adc_saturation():
+    invalid_range = _word(1, 5, 0, 0).to_bytes(4, "little")
+    saturated = _word((1 << 14) - 1, 0, 0, 0).to_bytes(4, "little")
+
+    range_summary = summarize_ppk2_raw(invalid_range)
+    saturation_summary = summarize_ppk2_raw(saturated)
+
+    assert range_summary.invalid_range_sample_count == 1
+    assert not range_summary.valid
+    assert saturation_summary.saturated_adc_sample_count == 1
+    assert not saturation_summary.valid
+
+
+def test_marker_contract_accepts_complete_gate_and_four_pulse_preamble():
+    digital = [0] * 20
+    for _ in range(4):
+        digital.extend([1 << 7] * 100)
+        digital.extend([0] * 100)
+    digital.extend([1 << 0] * 50)
+    digital.extend([0] * 20)
+    words = [_word(10, 1, index % 64, bits) for index, bits in enumerate(digital)]
+
+    markers = summarize_ppk2_markers(words)
+
+    assert markers.preamble_high_pulse_widths == (100, 100, 100, 100)
+    assert markers.preamble_low_gap_widths == (100, 100, 100)
+    assert markers.valid
+
+
+def test_verify_cli_can_require_marker_framing(tmp_path):
+    digital = [0] * 20
+    for _ in range(4):
+        digital.extend([1 << 7] * 100)
+        digital.extend([0] * 100)
+    digital.extend([1] * 50)
+    digital.extend([0] * 20)
+    raw = tmp_path / "samples.raw32le"
+    raw.write_bytes(
+        b"".join(
+            _word(10, 1, index % 64, bits).to_bytes(4, "little")
+            for index, bits in enumerate(digital)
+        )
+    )
+
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/hardware/ppk2.py"),
+            "verify",
+            str(raw),
+            "--require-markers",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    payload = json.loads(result.stdout)
+    assert payload["marker_framing_required"] is True
+    assert payload["markers"]["valid"] is True
+    assert payload["valid"] is True
+
+
+def test_marker_contract_rejects_missing_preamble_and_open_gate():
+    words = [_word(10, 1, index % 64, 1) for index in range(50)]
+
+    markers = summarize_ppk2_markers(words)
+
+    assert not markers.trial_gate_starts_low
+    assert not markers.trial_gate_ends_low
+    assert not markers.valid
