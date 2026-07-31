@@ -2,6 +2,12 @@
 
 ## Skill Failures
 
+- 2026-07-31: Required `superpowers` skill path is still unavailable at
+  `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`;
+  continued with the repository's ordinary test-first workflow.
+- 2026-07-31: Required `planning-with-files` skill path is still unavailable at
+  `.claude/plugins/cache/planning-with-files/planning-with-files/2.35.0/skills/planning-with-files/SKILL.md`;
+  continued using `PLAN.md` and `docs/planning/*` directly.
 - 2026-07-30: Required `superpowers` skill path remains unavailable at
   `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`;
   continued with the repository's ordinary test-first workflow.
@@ -11,6 +17,66 @@
 - 2026-07-07: Required local skill path
   `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`
   is unavailable in the active tree.
+
+## 2026-07-31 Balanced Replay And Time-Series Claim Boundary
+
+- A file-disjoint split can still produce invalid learning evidence. KAIST's load-domain splits are
+  93.33% positive because each torque has one Normal and fourteen fault files. A short uniform-file
+  replay often sees no negative target at all; metrics must validate both target classes and finite
+  task-active predictions instead of silently substituting zero for undefined AUPRC/AUROC.
+- Binary-balanced episode sampling is an evaluation/training control, not a claim about source
+  prevalence. Population-prior metrics and balanced decision metrics answer different questions and
+  must record the sampling policy in the run artifact.
+- Holding out 0/2/4 Nm files measures load-domain transfer only. Repeated fault families across
+  torque do not establish unseen-machine, unseen-fault-instance or topology generalization.
+- A single sensor can be expanded into causal lag/filter/noise views to test graph-domain
+  randomization. Those views, their coordinates and their seeded graph are experiment constructs,
+  never physical nodes or evidence that random-graph training converges to an unknown real graph.
+- The first balanced KAIST replay-PPO screen does not pass the role-quality gate: all aggregate
+  AUPRC changes are negative, latent shuffling is nearly neutral and neutral gates improve reward.
+  Its mechanical Pareto row is useful for debugging only.
+
+## 2026-07-31 Architecture, Tiling And Capacity Boundary
+
+- The current PM task is saturated by the 3,799-parameter baseline. Larger roughly 100k candidates
+  lose QAT ranking quality under the matched short budget, so they are capacity/operator probes,
+  not evidence that extra parameters improve the task. Longer training of one d3 seed did not fix
+  the loss; convergence-controlled multi-seed training is required before architecture selection.
+- At matched roughly 100k capacity, depth four strictly dominates the width-two candidate on the
+  current validation/resource axes, while depth three trades better validation AUPRC for slightly
+  more Flash/SRAM/MAC. This supports a deep/narrow search direction, not a global optimum claim.
+- Exported `static const int8_t` weights are memory-mapped from Flash and are not copied wholesale
+  into SRAM. Current 100k dense cells need under 1 KiB model workspace; Zephyr queues, radio/mailbox
+  state and thread stacks dominate the roughly 14.5 KiB static SRAM total.
+- Output tiling bounds int32 accumulator SRAM, and lifetime arenas bound activation SRAM. Neither
+  permits firmware plus uncompressed int8 weights to exceed physical Flash. Copying a dense weight
+  tile into RAM for a single use adds traffic; staging is justified only when measured reuse across
+  multiple rows/timesteps repays that cost.
+- CMSIS-NN's M4 matrix kernel pairs two LHS rows. Its RHS traversal proxy for six neighbors is
+  batch 1/2/3/4/6 -> 6/3/4/3/3, not 6/3/2/2/1. Search should keep batch one/two as the primary axis
+  until larger batches have exact board evidence.
+- TinyEngine/MCUNet ideas transfer as tensor-lifetime analysis, first-fit/reusable arenas, proven
+  in-place operators, fusion and device-measured search feedback. Patch inference is not a generic
+  cure: it is useful when early spatial activations dominate, whereas the current cell is
+  Flash-weight dominated and already has sub-KiB model workspace.
+
+## 2026-07-31 Final Hardware Acceptance And Timing Boundary
+
+- Scenario isolation is part of hardware correctness. Without an explicit MCU mailbox clear,
+  neighbor state from a previous topology contaminated the next run. `AR1 CLEAR/CLEAR_OK`, all-node
+  readiness and observed-degree bounds are now acceptance requirements.
+- A five-board smoke must see every requested node execute and transmit. Accepting one active node
+  hid partial failures; current acceptance verifies exact inventory, per-scenario STEP/TX coverage,
+  mailbox-clear acknowledgement and topology degree.
+- Zephyr's scheduler clock is 32,768 Hz while the explicit timing API reports the 64 MHz core-scale
+  counter. BOOT exposes both `cycle_hz` and `profile_hz`; STEP inference cycles use the latter.
+  Historical low-resolution cycle counts remain evidence only when interpreted with their own boot.
+- Same-board batch A/B supports a narrow latency conclusion: at four neighbors, batch 2 lowers
+  median inference by 5.60% but adds 320 B static SRAM and 288 B reported scratch. Interrupt-tail
+  variance remains and PPK2 is not wired, so this is not an energy or universal scheduling optimum.
+- The final uniform five-board image and all seven relay/fault scenarios pass, superseding the
+  earlier mixed-model bring-up. It is still USB/UART relay evidence, not direct-radio, PHY or power
+  evidence.
 
 ## 2026-07-31 Training DAG And CTDE Boundary
 
@@ -81,6 +147,18 @@
 - Keep a high-throughput tensor API separate from detailed event-object APIs. Both should emit a
   versioned canonical trace so protocol simulation and five-board/PPK2 data can calibrate the fast
   model without forcing a lowest-common-denominator runtime interface.
+- The detailed acceptance backend now models one half-duplex airtime timeline per node, absolute
+  microsecond deadlines, ACK/retry, duplicate suppression, directed-link burst loss and scheduled
+  disconnect/recovery. ACK has priority over already queued data, and a reverse directed link is
+  required for confirmation. This is a queue/transaction model, not collision, PHY or power
+  evidence.
+- Application receive time and sender completion time are different: `RxEvent.received_at_us`
+  preserves the first successful delivery while `time_us` records ACK success, retry exhaustion or
+  deadline completion. A future step adapter must not delay mailbox visibility until ACK completion.
+- Canonical network JSONL is `autorole.network` schema version 1. Every event includes run/backend/
+  seed/scenario provenance, integer microsecond time and a monotonic event ID; packet events add
+  endpoint, size/hash, attempt, loss-state and outcome fields. Raw source traces remain immutable
+  inputs to later converters rather than being rewritten into simulator claims.
 
 ## 2026-07-31 Dataset Integrity Boundary
 

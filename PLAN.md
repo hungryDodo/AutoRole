@@ -1,5 +1,17 @@
 # PLAN.md
 
+## 2026-07-31 Status
+
+- Phase 0--2 closure is reproducible with the locked `uv` environment, Python/C++ integer goldens,
+  Zephyr 3.7 builds and five verified nRF52840 targets.
+- Phase 3 exploratory interfaces are in place for staged teacher/student/AutoRole/QAT training,
+  direct and latent IPPO/centralized-critic replay PPO, temporal multitask pretraining, virtual
+  graphs and resource-aware architecture screening. Current short runs are deliberately
+  `paper_eligible: false`.
+- The next compute phase is convergence-controlled repeated-seed training plus held-out dataset and
+  topology families. The next physical phase is blocked only on PPK2-to-DUT/marker wiring; current
+  USB enumeration is not an energy measurement.
+
 ## Phase 0: Server Validation
 
 Goal: verify that the fresh AutoRole-Tiny tree can be installed, tested, simulated, trained
@@ -13,15 +25,12 @@ compilation happens in Overleaf.
 Smoke commands:
 
 ```bash
-python -m pip install -r requirements.txt -e .
-python -m compileall src scripts
-pytest -q
-python scripts/run_sim.py --config configs/default.yaml --steps 8 --monitor none
-python scripts/search_arch.py --config configs/default.yaml --max-trials 8
-python scripts/train_stage1_teacher.py --config configs/default.yaml --epochs 1
-python scripts/train_stage2_student.py --config configs/default.yaml --epochs 1
-python scripts/train_stage3_roles.py --config configs/default.yaml --epochs 1
-python scripts/export_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/weights_autorole.h
+uv sync --frozen
+make smoke
+uv run python scripts/train_stage1_teacher.py --config configs/default.yaml --epochs 1
+uv run python scripts/train_stage2_student.py --config configs/default.yaml --epochs 1
+uv run python scripts/train_stage3_roles.py --config configs/default.yaml --epochs 1
+uv run python scripts/export_int8.py --config configs/default.yaml --checkpoint outputs/stage3_roles.pt --out firmware/nrf52840/generated/weights_autorole.h
 ```
 
 ## Phase 1: Dataset Adapter Validation
@@ -72,3 +81,22 @@ west -z "$ZEPHYR_BASE" build -p always -b nrf52840dk/nrf52840 firmware/nrf52840 
 - Compare against local-only, consensus, graph interpolation, fixed duty-cycle, and
   LEACH-like baselines.
 - Generate plots for task quality, communication, energy, robustness, and role dynamics.
+
+## Phase 4: Resource/Quality Selection
+
+- Use exact exported parameter bytes, linked Flash sections, whole-firmware static SRAM, model
+  workspace, runtime stack high-water and board p50/p95 latency as separate axes.
+- Screen MLP/linear, deep-narrow recurrent, causal Conv1D/depthwise and role-conditioned
+  adapter/head candidates; implement MCU int8 kernels only for candidates that survive host/task
+  screening.
+- Retain a Pareto set with explicit release margins. A physical-Flash edge probe is capacity
+  evidence only and cannot be selected as a release model without code/radio/bootloader margin.
+
+## Phase 5: Physical Acceptance
+
+- Re-run uniform five-board line/star/ring/mesh/random and fault scenarios for every retained
+  firmware candidate, with mailbox clearing and all-node readiness.
+- After safe PPK2 wiring, require known-load and idle controls, lossless raw words, counter and
+  digital-marker validation, then add absolute and idle-subtracted energy to the Pareto table.
+- Evaluate direct radio only when the protocol/PHY changes candidate ordering; USB relay remains the
+  controllable topology backend and is not direct-radio evidence.

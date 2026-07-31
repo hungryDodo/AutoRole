@@ -1,5 +1,91 @@
 # Progress
 
+## 2026-07-31 Time-Series, Virtual-Topology And Balanced Replay Closure
+
+- Added provenance-preserving adapters for the UCI Hydraulic six-pressure-sensor cycles and the
+  2.66 GB KAIST rotating-machine vibration archive. KAIST is parsed directly from its verified ZIP;
+  four physical accelerometer points become non-overlapping 0.1 s feature windows and complete MAT
+  files remain the reset/split unit. A separate utility creates seeded causal virtual views while
+  explicitly labelling them as views rather than physical nodes.
+- Added masked reconstruction, next-step prediction, event detection and graph aggregation as
+  composable temporal pretraining objectives. Native and virtual UCI/KAIST smoke runs completed;
+  these validate task plumbing and provenance, not a final multi-stage curriculum.
+- Audited the KAIST 0/2/4 Nm split. Files do not cross splits, but each contains 600 Normal and
+  8,400 fault timesteps, or 93.33% positive. The old eight-episode uniform replay missed the sole
+  Normal file with probability `(14/15)^8 = 57.58%`; seeds 13 and 23 therefore had 512/512 positive
+  targets and their ranking metrics were invalid.
+- Implemented reset-safe binary-balanced replay, an `auto` policy selected from processed metadata,
+  positive/negative target and prediction-coverage gates, finite event scores, strict AUPRC
+  aggregation and stratified supervised evaluation. On balanced test samples the existing seed-23
+  teacher/student checkpoints give AUPRC 0.80693/0.62269 and AUROC 0.72850/0.54515; this corrects
+  the misleading all-positive F1 baseline without claiming final quality.
+- Ran 24 paired replay-PPO gate probes: four direct/latent IPPO/centralized-critic variants, three
+  seeds and two resource coefficients. Every evaluation has 256 positive and 256 negative targets.
+  Aggregate AUPRC spans 0.56029--0.56627 and every mean change from the warm start is negative;
+  latent shuffle is nearly neutral while neutral/frozen/zero interventions often improve reward.
+  The run validates balanced sampling and causal-intervention gates only, not role semantics or a
+  best MARL method. Artifact SHA-256 is
+  `e4b77497da2bbfd745aa0283ae7f6839bb6d2db9a04f40518f4f3bc9bf5aa555`.
+
+## 2026-07-31 Deployable Architecture, QAT And Operator Profile
+
+- Added an operator profiler and an export/build-compatible deployable-model profiler. Host FP32
+  linear, MLP, Conv1D, depthwise Conv1D and GRU timings are used only to screen the search space;
+  the depthwise block's lower MAC count but worse host latency demonstrates why MACs cannot replace
+  target-kernel measurements.
+- Ran a matched three-seed two-channel PM screen with one float epoch and eight QAT epochs. The
+  3,799-parameter depth-2 baseline gives validation/test QAT AUPRC 0.99962/0.99812 and is the only
+  whole quality/resource Pareto point. Roughly 100k-parameter wide-d2/deep-d3/deep-d4 candidates
+  give validation AUPRC 0.87173/0.90838/0.88456. This short saturated-task experiment supports
+  further deep/narrow exploration but does not identify a global optimum; an extra 30 QAT epochs
+  on one d3 seed did not recover the fixed-Q7 loss.
+- Built and ran the baseline plus all three roughly 100k candidates on separate real boards. The
+  large candidates use about 129.6--130.2 KiB Flash and 14.5--14.7 KiB static SRAM and execute in
+  about 6.5 ms on the 64 MHz core-scale measurement, versus roughly 0.55 ms for the baseline under
+  comparable neighbor load. All retained safe inference-stack margins during real message traffic.
+- Corrected causal chunk sampling so recurrent state is reset only at source-group boundaries,
+  not after nearly every adjacent timestep. Added stage-specific learning-rate overrides and
+  configuration plumbing; the correction is covered by deterministic adjacency/reset tests.
+- Corrected the CMSIS message-weight traversal estimator: the Cortex-M4 DSP path reuses RHS for a
+  pair of LHS rows, then traverses it again for the next pair. Batch sizes above two now use the
+  paired-row traversal count instead of assuming one traversal; search remains focused on batch
+  one/two until larger batches have board evidence.
+
+## 2026-07-31 Uniform Five-Board Runtime And Fine Timing
+
+- Found two acceptance defects while running mixed architecture candidates. The hardware smoke
+  previously accepted a scenario when any node stepped, and each MCU mailbox retained neighbors
+  from a prior topology. Added an `AR1 CLEAR`/`CLEAR_OK` handshake with bounded retries, partial-line
+  handling, all-node STEP/TX readiness and a topology-degree upper bound. The strict isolated run
+  then passed line, star, ring, mesh, seeded random-connected, total loss and delayed
+  disconnect/recovery without cross-scenario neighbor contamination.
+- Replaced the 32,768 Hz scheduler-clock inference measurement with Zephyr's 64 MHz timing source
+  under telemetry builds. BOOT now reports `cycle_hz` for scheduling and `profile_hz` for STEP
+  inference cycles, preventing the two units from being conflated.
+- On node 0 with the same baseline model, CMSIS tile64 and four mesh neighbors, message batch 1 had
+  a 35,358.5-cycle median (552.48 us) while batch 2 had 33,378.5 cycles (521.54 us). The 1,980-cycle
+  or 30.94 us median reduction is 5.60%. Interrupts create a visible upper tail, so medians are used;
+  energy remains unmeasured until PPK2 is wired.
+- Rebuilt all five nodes from the tracked trained `continuous_q7_v2` header with CMSIS tile64,
+  message batch 1, telemetry and one-second identity codes. Every OpenOCD operation programmed,
+  verified and reset successfully. The uniform image is 35,456 B Flash, 14,156 B static SRAM,
+  3,799 exported parameter bytes and 436 B reported inference workspace.
+- A fresh strict seven-scenario smoke passed with no failed scenarios. Line/star/ring/mesh/random
+  observed maximum neighbor degrees `1,2,2,2,1`, `4,1,1,1,1`, all 2, all 4, and `3,2,4,2,3`;
+  the loss case recorded 66 drops and zero delivery, and recovery recorded one disconnect and one
+  recovery. All five nodes produced STEP/TX in every scenario and cleared their mailboxes first.
+  Raw evidence SHA-256 is
+  `5cb50991b8c08c47ab5b8ebfae1fcf26e382faffac152474a4dc4704f041fc6c`.
+- Reset all five targets while the relay was attached and captured BOOT for node 0--4. Every boot
+  reports the expected identity pattern, QAT continuous-role contract, 64 MHz profile source,
+  CMSIS tile64, batch 1 and the same 180 B activation arena plus 256 B accumulator. The boot log
+  SHA-256 is `1b5c18b9151f34f8b699108c122eb600a750a230a4bc1ce3b60ab9a1234129fc`.
+- Final verification at this point: `uv run pytest -q` -> `172 passed, 1 skipped`; scalar, direct
+  SMLAD and CMSIS Zephyr builds link at 32,968/33,056/35,456 B Flash, and the standalone power
+  profiler links at 23,432 B Flash and 7,744 B static SRAM. A final `make smoke` repeated the frozen
+  sync, compileall, the same full test result, eight-step simulator and eight-candidate architecture
+  search successfully. No power capture was started.
+
 ## 2026-07-31 Staged Training And First RMAPPO Closure
 
 - Replaced three independent real-data training jobs with a strict dependency chain:
@@ -101,6 +187,31 @@
   final validation. ns-3 and Renode are not training-loop dependencies.
 - Verification: nine focused tests passed; all five Python topologies passed with seeded loss,
   delay, disconnect and recovery; compileall and `git diff --check` passed.
+
+## 2026-07-31 Detailed Event Network Backend
+
+- Added a dependency-light microsecond event backend in responsibility-split files; the longest
+  new implementation file is exactly 500 lines. It supports per-node half-duplex airtime queues,
+  absolute deadlines, ACK/retry, duplicate suppression, directed two-state burst loss and scheduled
+  disconnect/recovery without adding ns-3, SimPy or another runtime dependency.
+- Added canonical JSONL trace schema `autorole.network` version 1 with stable run/backend/seed/
+  scenario provenance, monotonic event IDs, integer microsecond time, payload hash/size, queue and
+  attempt events, link loss-state samples and final outcomes.
+- Added `scripts/run_event_network.py` with a non-mutating `--dry-run` and a five-node topology/
+  fault smoke. Seed 23 on a three-round ring produced 30/30 delivered packets, seven retries,
+  24,704 us cumulative frame airtime and 309 trace records; two independent runs produced the
+  same summary and trace SHA-256
+  `dafcd049a9395c1dcf020740b97d70e5896f73668fbfcbf2e97e71d3f03e6e3c`.
+- A 100-round/1,000-packet stress smoke completed in 0.26 s wall time including `uv`/Python startup
+  at 41,096 KiB peak RSS. Its 20 ms deadlines intentionally exposed overload: 492 confirmed,
+  76 delivered-unconfirmed and 432 deadline-expired. This is stability evidence, not a calibrated
+  network-throughput result.
+- Verification:
+  - `uv run --frozen pytest -q tests/test_event_network.py` -> 9 passed.
+  - `uv run --frozen pytest -q` -> 101 passed, 1 skipped.
+  - `uv run --frozen python -m compileall -q src scripts` -> passed.
+  - `uv run --frozen python scripts/run_event_network.py --nodes 5 --dry-run` -> passed.
+  - `uv run --frozen python scripts/run_event_network.py --nodes 5 --topology ring --rounds 3 --seed 23 --trace-jsonl /tmp/autorole-event-trace.jsonl` -> passed.
 
 ## 2026-07-31 Five-Board Closure And PPK2 Enumeration
 

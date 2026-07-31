@@ -19,6 +19,22 @@ udev/group permissions are preferred on a maintained host. The metadata implemen
 only the observed `0x19` request. It deliberately has no command that enables DUT power, changes
 voltage, selects a measurement mode, or starts acquisition.
 
+The standalone role profiler is already buildable without the PPK2 connection. A cycling image
+with UART role markers linked at 23,432 B Flash / 7,744 B static SRAM; a fixed SLEEP image with all
+UART/GPIO output disabled linked at 11,642 B / 7,360 B. These are build results, not power results:
+
+```bash
+uv run west -z "$ZEPHYR_BASE" build -p always -b nrf52840dk/nrf52840 \
+  firmware/nrf52840/power_profile --build-dir /tmp/autorole-power-profile -- \
+  -DAUTOROLE_PROFILE_POWER=1
+
+uv run west -z "$ZEPHYR_BASE" build -p always -b nrf52840dk/nrf52840 \
+  firmware/nrf52840/power_profile --build-dir /tmp/autorole-power-sleep -- \
+  -DAUTOROLE_PROFILE_POWER=1 -DAUTOROLE_POWER_FIXED_ROLE=0 \
+  -DAUTOROLE_POWER_UART_MARKERS=0 \
+  -DEXTRA_CONF_FILE="$PWD/firmware/nrf52840/power_profile/low_power.conf"
+```
+
 Nordic's supported user path is the
 [Power Profiler app and its source](https://github.com/NordicSemiconductor/pc-nrfconnect-ppk).
 It is an interactive app, not a supported stable headless API. Nordic also states that a public
@@ -90,9 +106,10 @@ artifacts/power/<run-id>/
 The [official serial implementation](https://github.com/NordicSemiconductor/pc-nrfconnect-ppk/blob/main/src/device/serialDevice.ts)
 shows 32-bit little-endian USB words: ADC bits 0--13, range bits 14--16, a six-bit rolling counter
 in bits 18--23, and D0--D7 in bits 24--31. At 100 ksample/s, raw storage is about 400 kB/s.
-Every capture must retain the raw words and calibration metadata. The verifier rejects a non-multiple
-of four byte count, counter gaps, incomplete marker framing, saturation, or an incomplete run; it
-does not silently interpolate missing current samples.
+Every capture must retain the raw words and calibration metadata. The structural verifier rejects a
+non-multiple-of-four byte count, counter gaps, invalid range codes, or ADC saturation. With
+`--require-markers`, it additionally requires one closed D0 trial gate, the four-pulse D7 preamble,
+and no high marker pulse shorter than 100 us. It does not silently interpolate missing samples.
 
 The official `.ppk2` session container is a different saved representation and is not assumed to be
 stable. Before automated capture is accepted, record one short trace in the official app and export
@@ -102,6 +119,8 @@ Offline raw integrity can be checked before any current conversion:
 
 ```bash
 uv run python scripts/hardware/ppk2.py verify artifacts/power/<run-id>/samples.raw32le
+uv run python scripts/hardware/ppk2.py verify \
+  artifacts/power/<run-id>/samples.raw32le --require-markers
 ```
 
 At constant supply voltage and 100 ksample/s, event energy is computed as

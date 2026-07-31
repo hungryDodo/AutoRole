@@ -50,7 +50,10 @@ messages and task logits. Calibration scales are diagnostic-only until a future 
 explicitly consumes them.
 
 `model.quantization.mode: qat_q7` enables firmware-exact fake quantization during training.
-QAT export automatically checks three recurrent steps against the integer reference and fails
+Continuous-role exports use `continuous_q7_v2`, where the five-dimensional Q7 latent directly
+conditions the message head and independently decodes all five action gates. `legacy_q7_v1`
+remains the argmax-one-hot message baseline. QAT export automatically checks three recurrent steps
+against the integer reference and fails
 closed on any mismatch. Host execution precision is independent: `training.precision: amp_fp16`
 uses CUDA AMP when available and records an FP32 fallback otherwise. Numeric plumbing is now
 closed. `scripts/compare_quantization.py` runs a matched float → PTQ-Q7 → QAT-Q7 →
@@ -104,7 +107,8 @@ The board-farm build target is `nrf52840dk/nrf52840`.
 
 ```bash
 uv run python scripts/hardware/board_farm.py discover
-uv run python scripts/hardware/board_farm.py build --telemetry 1 --base-period-ms 20 --identify-leds
+uv run python scripts/hardware/board_farm.py build --telemetry 1 --base-period-ms 20 \
+  --identify-leds --cmsis-nn --cmsis-output-tile 64 --cmsis-message-batch 1
 uv run python scripts/hardware/board_farm.py flash --method openocd --docker-image nvidia/cuda:13.2.1-base-ubuntu24.04 --recover
 ```
 
@@ -129,6 +133,18 @@ Raw JSONL evidence is written under ignored `artifacts/hardware/`. The privilege
 the container host-device access; use it only on a trusted workstation. Board names may differ
 for non-DK hardware; update the board and overlay deliberately.
 
+Summarize a retained profile without touching hardware:
+
+```bash
+uv run python scripts/hardware/summarize_profile.py \
+  artifacts/hardware/<date>/<run>.jsonl --output /tmp/autorole-profile-summary.json
+```
+
+With telemetry enabled, `AR1 BOOT` reports two clocks. `cycle_hz=32768` is the Zephyr scheduler
+clock; `profile_hz=64000000` is the timing source used by `AR1 STEP cycles`. Do not convert current
+STEP samples with the scheduler frequency or compare them directly with historical low-resolution
+logs that lack `profile_hz`.
+
 ## Capacity search
 
 The first real capacity tool scales the current cell without editing tracked generated files:
@@ -139,15 +155,43 @@ uv run python scripts/hardware/search_capacity.py
 uv run python scripts/hardware/search_capacity.py --widths 128 --cmsis-nn --cmsis-output-tile 64
 uv run python scripts/hardware/search_capacity.py --multiaxis-trials 8 \
   --target-params 1019000 --direct-dsp --seed 31
+uv run python scripts/hardware/search_capacity.py \
+  --shape h=96,se=32,me=32,m=8,d=2 \
+  --shape h=96,se=32,me=32,m=8,d=3 \
+  --inference-strides 1,4 --communication-rounds 1,3 --dry-run
 ```
 
 It exports each deterministic probe into `/tmp`, performs actual Zephyr builds, reports Flash,
-static SRAM and compiler stack frames, and stops at the first failure by default. A successful
+static SRAM, allocated sections, compiler stack frames, activation workspace, estimated MACs and
+a build-only resource frontier, and stops at the first failure by default. Hidden state, both
+encoder widths, message width and state-update depth are independently buildable. Inference stride
+is a real compiled cadence control. Communication rounds currently change only analytical
+compute/traffic estimates because the relay does not yet implement synchronized multi-round
+exchange. A successful
 link is only a candidate: flash it, require BOOT/STEP/MEM telemetry and inspect runtime stack
 high-water before calling it stable. The measured 2026-07-30 boundary and its latency caveat
 are recorded in `docs/planning/capacity_20260730.md`.
 The optional CMSIS path uses an output-row tile to bound visible int32 scratch while preserving
 the exact Q7 bias/requantization contract. The measured default is 64 rows; `--direct-dsp`
-selects a zero-scratch hand-written Cortex-M4 SMLAD baseline. Full resource detail remains available through
+selects a zero-scratch hand-written Cortex-M4 SMLAD baseline. `--cmsis-message-batch 2`
+packs two valid mailbox rows into one CMSIS matrix call so the repeated message encoder traverses
+each weight tile once for both rows. Batch one remains the compatibility default. The accumulator
+and mailbox workspace grow with the selected batch, and BOOT/resource reports expose that cost.
+On the same baseline board/model with four mesh neighbors, the first 64 MHz A/B measured a
+35,358.5-cycle median for batch one and 33,378.5 for batch two (5.60% lower); batch two adds 320 B
+static SRAM and 288 B reported scratch. This is a latency result with interrupt-tail variance, not
+an energy result. CMSIS reuses RHS for two LHS rows at a time, so batches above two do not imply a
+single RHS traversal and remain secondary until separately measured.
+Intermediate tensors use two
+static lifetime-reused arenas owned by the single inference thread instead of reserving every
+activation at once on its stack. `AR1 BOOT` reports the activation arena, CMSIS accumulator and
+their sum separately; these figures exclude persistent model state, mailbox/radio storage, OS
+objects and thread stacks.
+
+The exported `const` weights remain memory-mapped in Flash. Output tiling and activation reuse
+reduce SRAM pressure; they do not allow uncompressed weights plus firmware to exceed physical
+Flash. Lowering `AUTOROLE_INFERENCE_STACK_BYTES` after an arena build can release the former stack
+reservation, but the smaller value is not accepted until real-board `AR1 MEM` high-water remains
+safe under repeated traffic. Full resource detail remains available through
 `scripts/hardware/report_firmware.py`; board-farm build output intentionally prints a compact
 summary.

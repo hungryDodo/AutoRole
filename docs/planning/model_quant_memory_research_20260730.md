@@ -75,6 +75,45 @@ shows loss recovery is possible; it is still a synthetic smoke, not evidence of 
 tasks. The remaining precision work is real-dataset repeated seeds, learned/calibrated affine
 scales where warranted, range regularization, class balance, and real-board task parity.
 
+## Exploratory Deployable Quality/Resource Pareto
+
+The first matched deployable screen used the two-channel Indoor Fire PM fold, CMSIS-NN output
+tile 64, message batch 1, and three seeds (`7`, `13`, `23`). Every float stage ran for one epoch,
+QAT ran for eight epochs, and each run was capped at 512 steps. The selection metric was mean QAT
+validation AUPRC; test data was not used for selection. The linked-resource rows come from
+the same generated candidates' Zephyr ELFs and are embedded in the retained summary; quality comes
+from `runs/architecture/_exploratory/pm_deployable_causal_final/report.json`.
+
+| candidate | shape `(h,se,me,m,d)` | int8 parameter B | linked Flash B | whole-firmware static SRAM B | estimated inference scratch B | full six-neighbor MAC | QAT validation AUPRC mean +/- std | QAT test AUPRC mean |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| baseline d2 | `16,16,16,8,2` | 3,799 | 34,056 | 14,156 | 436 | 5,912 | 0.999623 +/- 0.000049 | 0.998121 |
+| wide d2 | `112,96,32,8,2` | 99,799 | 130,072 | 14,540 | 756 | 106,232 | 0.871730 +/- 0.013713 | 0.802325 |
+| deep d3 | `104,16,16,8,3` | 99,895 | 130,200 | 14,604 | 828 | 101,536 | 0.908379 +/- 0.025914 | 0.868824 |
+| deep-narrow d4 | `80,64,16,8,4` | 99,255 | 129,576 | 14,540 | 756 | 100,760 | 0.884557 +/- 0.013466 | 0.826009 |
+
+Static SRAM in this table includes Zephyr, all thread reservations, queues, mailbox/radio state,
+model state, activations, scratch, and linker padding. It is not model-only SRAM. Inspection of
+the linked ELFs places the exported `static const int8_t` weights in the `0x000...` Flash address
+range and the activation workspace, accumulator, and recurrent state in the `0x200...` SRAM
+range. The approximately 99k-parameter images therefore use about 99 kB of Flash-resident int8
+weights while model state plus scratch remains below 1 kB; no complete weight bank is copied into
+RAM before inference.
+
+Under the recorded objective--maximize validation AUPRC while minimizing linked Flash, MACs, and
+estimated scratch--the global Pareto set contains only the baseline because it strictly dominates
+all three larger candidates. This is a result for this short, nearly saturated experiment, not a
+general claim that smaller models are better. Pre-QAT validation AUPRC was the same
+`0.999750195` for every candidate, while the larger candidates recovered less quality during the
+short QAT stage.
+
+Within the approximately 100k-parameter group, deep d3 and deep-narrow d4 are the useful trade-off
+points and wide d2 is dominated. Relative to wide d2, d4 uses 544 B fewer parameters, 496 B less
+linked Flash, 32 B less model state-plus-scratch, and 5,472 fewer full-mailbox MACs while improving
+mean validation AUPRC by 0.012827. D3 improves validation AUPRC over d4 by 0.023822, but costs
+640 B of parameters, 624 B of linked Flash, 96 B more model state-plus-scratch, 72 B more scratch,
+and 776 MACs. Three short seeds do not establish statistical or global superiority; the current
+evidence only justifies continuing a convergence-controlled deep-versus-wide comparison.
+
 ## Measured Width-128 Kernel And Tile Experiment
 
 All rows use the same deterministic 202,295-byte width-128 model on real node 0. Cycle frequency
@@ -100,15 +139,35 @@ differed.
 
 Source inspection explains the trend. The pinned Cortex-M4 CMSIS implementation consumes 8/4
 input chunks with packed reads and `SMLAD`; every AutoRole output tile invokes it again, so very
-small tiles repeat setup. TinyEngine's useful mechanisms are whole-graph tensor lifetimes,
-FirstFit buffer allocation, in-place depthwise convolution, operator fusion and patch inference,
-as documented in its official [TinyEngine repository](https://github.com/mit-han-lab/tinyengine).
+small tiles repeat setup. The official Cortex-M4 DSP path of
+[`arm_nn_mat_mult_nt_t_s8_s32`](https://github.com/ARM-software/CMSIS-NN/blob/main/Source/NNSupportFunctions/arm_nn_mat_mult_nt_t_s8_s32.c)
+also pairs two LHS rows while sharing each RHS value between two accumulators. It resets the RHS
+pointer for the next pair, so reuse is pairwise rather than unlimited for an arbitrary row batch.
+
+The transferable runtime mechanisms are deliberately narrower than importing a complete engine:
+
+- Keep CMSIS-NN's packed M4 dot products and two-row message batching for the present dense cell.
+  For a future temporal Conv1D, first test its partial-im2col/1xN and optimized depthwise paths with
+  an explicit causal ring buffer.
+- Generalize the current static-union lifetime reuse into TinyEngine-style whole-graph lifetimes
+  and FirstFit allocation only when the deployable graph gains temporal blocks or conditional
+  branches. TinyEngine's scheduler separately accounts for weights, activations, kernel buffers,
+  and runtime storage; its in-place depthwise aliasing is useful only after an int8 depthwise
+  backend and alias-safety golden test exist. See the official
+  [TinyEngine repository](https://github.com/mit-han-lab/tinyengine) and
+  [memory scheduler](https://github.com/mit-han-lab/tinyengine/blob/main/code_generator/GeneralMemoryScheduler.py).
+- Treat MCUNetV2 patch inference as conditional. It reduces early, spatially large activation
+  peaks by recomputing overlapping halos; the current vector cell has sub-kilobyte model working
+  SRAM and Flash-dominated capacity, so patching it would not create additional weight Flash.
+- Do not assume a Flash-to-RAM dense weight copy is beneficial. A weight used by one vector would
+  incur a Flash read, RAM write, and RAM reread; benchmark staging only when the same tile is reused
+  across multiple LHS rows or cycles and count the copy in latency and energy.
+
 The current vector cell keeps const weights in memory-mapped Flash and reuses layer buffers, so
 model size already exceeds peak SRAM without copying the full model into RAM. CMSIS output tiling
-bounds accumulator scratch; a separate explicit Flash-to-RAM weight-staging experiment is still
-needed to determine whether block copies improve latency/energy enough to justify their SRAM and
-copy overhead. Patch/window tiling becomes especially relevant when a temporal Conv1D candidate
-introduces a large live feature map.
+bounds accumulator scratch; it partitions output rows, not weight storage, and cannot make more
+uncompressed int8 weights fit than the remaining physical Flash. Patch/window tiling becomes
+relevant only when a temporal candidate introduces a large live feature map.
 
 The experiment also defines the limit of the current memory claim:
 
@@ -121,6 +180,58 @@ The experiment also defines the limit of the current memory claim:
   all required. Zephyr documents footprint analysis and linker-map tooling in its
   [footprint guide](https://docs.zephyrproject.org/latest/develop/optimizations/footprint.html)
   and [optimization tools guide](https://docs.zephyrproject.org/latest/develop/optimizations/tools.html).
+
+## Five-Board Model Profile And Message-Batch A/B
+
+The five boards were deliberately loaded with different deployable images: node 0 baseline d2
+batch 1, node 1 wide d2, node 2 deep d3, node 3 deep-narrow d4, and node 4 baseline d2 batch 2.
+All used CMSIS-NN tile 64 and a 1,536 B inference stack. In the full-mesh trace all five nodes
+produced STEP/TX/RX/MEM telemetry and all 252 scheduled USB-relay deliveries were acknowledged.
+This is real MCU execution and USB/UART relay evidence, not direct-radio evidence.
+
+The retained linked ELFs give the following resources. Node 0's row is the later high-resolution
+profiling rebuild; nodes 1--4 are the retained heterogeneous-deployment builds. The latency column
+uses the earlier common 32,768 Hz timing source and only four-valid-neighbor samples from
+`artifacts/hardware/20260731/model-shape-mesh-profile.jsonl`, so one tick is about 30.52 us and the
+sample counts are explicitly shown.
+
+| node | model / message batch | linked Flash B | whole-firmware static SRAM B | four-neighbor ticks, mean | latency | samples | minimum inference-stack free | minimum free across worker stacks |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 | baseline d2 / 1 | 35,456 | 14,156 | 18.286 | 0.558 ms | 7 | 1,048 B | 432 B |
+| 1 | wide d2 / 1 | 131,260 | 14,604 | 226.000 | 6.897 ms | 2 | 1,056 B | 424 B |
+| 2 | deep d3 / 1 | 131,388 | 14,668 | 217.000 | 6.622 ms | 3 | 1,056 B | 440 B |
+| 3 | deep-narrow d4 / 1 | 130,764 | 14,540 | 217.000 | 6.622 ms | 4 | 1,032 B | 440 B |
+| 4 | baseline d2 / 2 | 35,244 | 14,476 | 17.000 | 0.519 ms | 7 | 1,056 B | 440 B |
+
+The 32,768 Hz timer is too coarse to make the node 0/node 4 rows a controlled batch comparison,
+and different physical boards would add another confound. The controlled follow-up therefore
+flashed the same node 0 and same baseline weights twice and used Zephyr's 64 MHz profiling timer.
+Only the ten steady four-neighbor samples from each 20-second full-mesh window are compared:
+
+| node-0 image | linked Flash B | static SRAM B | estimated scratch B | cycle mean | p50 | p95 | max | mean latency | p50 latency |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| message batch 1 | 35,456 | 14,156 | 436 | 35,786.6 | 35,358.5 | 37,716.9 | 39,633 | 559.17 us | 552.48 us |
+| message batch 2 | 35,472 | 14,476 | 724 | 34,070.2 | 33,378.5 | 36,165.3 | 37,032 | 532.35 us | 521.54 us |
+
+Batch 2 reduced mean cycles by 4.80% and median cycles by 5.60% in this same-board sample. It cost
+16 B linked Flash, 320 B static SRAM, and 288 B estimated inference scratch; minimum inference
+stack free changed from 1,032 B to 1,000 B, while the radio thread remained the overall minimum at
+432 B. The raw traces are
+`artifacts/hardware/20260731/node0-batch1-fine-mesh20.jsonl` and
+`artifacts/hardware/20260731/node0-batch2-fine-mesh20.jsonl`.
+
+This A/B is directional rather than final: ten samples per image, non-interleaved flashes, one
+model and one topology, and cycles only. No DUT is wired through PPK2, so there is no measured
+current, energy-per-inference, or proof that fewer RHS reads save energy.
+
+The capacity estimator now models the official M4 kernel's two-row RHS reuse. For each message
+chunk it counts `ceil(chunk_rows / 2)` RHS traversals; with six valid neighbors, batch sizes
+`1,2,3,4,6` therefore require `6,3,4,3,3` RHS traversals respectively. Batch 3 is worse than 2
+because each three-row chunk leaves an odd tail. Larger batches can reduce function-call count but
+do not reduce RHS traversal below three, while accumulator scratch grows as
+`4 * output_tile * message_batch`. Only batch 1/2 currently have the production-kernel integer
+golden and board A/B; batch greater than 2 is an unvalidated search candidate, not an acceleration
+claim.
 
 ## Interpreting The Capacity Results
 
@@ -167,6 +278,19 @@ uv run python scripts/search_arch.py --config configs/default.yaml --max-trials 
 
 uv run python scripts/hardware/search_capacity.py --widths 128 --cmsis-nn \
   --cmsis-output-tile 64
+uv run python scripts/hardware/search_capacity.py \
+  --config configs/experiments/indoor_fire_pm_deploy_profile.yaml --cmsis-nn \
+  --cmsis-output-tile 64 --cmsis-message-batch 1 \
+  --shape h=16,se=16,me=16,m=8,d=2 --shape h=112,se=96,me=32,m=8,d=2 \
+  --shape h=104,se=16,me=16,m=8,d=3 --shape h=80,se=64,me=16,m=8,d=4 \
+  --work-dir /tmp/autorole-pm-deploy-profile \
+  --output /tmp/autorole-pm-deploy-profile/resources.json
+uv run python scripts/profile_deployable_models.py \
+  --config configs/experiments/indoor_fire_pm_deploy_profile.yaml \
+  --processed data/processed/official/indoor_fire_pm_fold_0 \
+  --resource-report /tmp/autorole-pm-deploy-profile/resources.json \
+  --seeds 7 13 23 --epochs 1 --qat-epochs 8 --max-steps 512 --device cuda \
+  --out runs/architecture/_exploratory/pm_deployable_causal_final --resume
 uv run python scripts/hardware/search_capacity.py --multiaxis-trials 8 \
   --target-params 1019000 --direct-dsp --seed 31
 uv run python scripts/hardware/search_capacity.py \
@@ -174,4 +298,11 @@ uv run python scripts/hardware/search_capacity.py \
   --shape h=384,se=256,me=96,m=10 --no-stop-on-failure
 uv run python scripts/compare_quantization.py --float-epochs 70 --qat-epochs 100 \
   --qat-learning-rate 3e-4
+
+uv run --frozen python scripts/hardware/summarize_profile.py \
+  artifacts/hardware/20260731/node0-batch1-fine-mesh20.jsonl
+uv run --frozen python scripts/hardware/summarize_profile.py \
+  artifacts/hardware/20260731/node0-batch2-fine-mesh20.jsonl
+uv run --frozen pytest -q tests/test_capacity_search.py tests/test_cmsis_message_batch.py \
+  tests/test_profile_summary.py
 ```

@@ -23,13 +23,21 @@ inputs, mailbox messages, and hidden state.
 
 ## Success Criteria
 
-- Python package imports and unit tests pass on the server.
+- A frozen `uv` sync, package imports, compileall, unit tests, simulator and architecture smoke pass
+  on both CUDA-capable and CPU-only hosts.
 - Synthetic simulation, architecture search, staged training, and int8 export run without
   external datasets.
 - Exported headers match the checkpoint architecture used for training.
 - Data-preparation scripts fail clearly when external raw datasets are absent.
-- Firmware artifacts receive the strongest possible server-side checks, with missing
-  hardware/toolchain limits documented.
+- Python integer inference and compiled production C++ agree exactly on recurrent state, role
+  latent/actions, messages and task outputs.
+- Every retained firmware candidate receives linked Flash/static-SRAM analysis and real-board
+  boot, repeated inference, stack and latency checks; the uniform five-node release candidate must
+  pass all declared topologies and fault scenarios.
+- Real-task comparisons validate class support, split/group provenance, paired schedules and
+  repeated seeds before they become paper eligible.
+- PPK2 current/energy claims require safe DUT wiring, raw counter-continuous samples, idle/known-load
+  controls and validated digital markers.
 - Paper source content is maintained locally; final LaTeX compilation is handled in
   Overleaf rather than in the project container.
 

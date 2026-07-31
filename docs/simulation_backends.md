@@ -24,6 +24,13 @@ Five repeatable graph generators are available: line, star, ring, mesh and seede
 random. Synthetic coordinates report provenance as `seeded_virtual:<seed>` and are not exposed
 to the decentralized actor.
 
+Single-point time series may be expanded into causal lag/filter/augmentation views, but those
+views are never labelled physical nodes. `G_event`, any virtual spatial graph, and the policy
+message graph remain separate. Training across graph seeds is domain randomization. Without an
+assumption that training and real graphs are sampled from the same declared family, it does not
+prove convergence to an unknown real topology. Report held-out topology families, cross-graph
+regret, worst quantiles and confidence intervals instead of only an average random seed.
+
 Run all five topologies with delay, loss, disconnect and recovery:
 
 ```bash
@@ -55,8 +62,8 @@ also passed boot, scan, connect, subscribe and notification assertions, but a co
 about 4.54 s and 329 MiB RSS. These results select layers, not a single universal simulator:
 
 1. Batched PyTorch transport is the CTDE/MARL training inner loop.
-2. A small event backend will add microsecond queues, deadlines, burst loss, ACK and retry for
-   acceptance tests.
+2. The detailed event backend provides microsecond queues, deadlines, per-node airtime,
+   two-state burst loss, ACK/retry and disconnect/recovery for acceptance tests.
 3. Canonical trace replay connects host simulation, board telemetry, PPK2 digital/current samples,
    ns-3 and Renode without putting those processes inside every policy step.
 4. ns-3 evaluates fixed candidates only when CSMA/CA, collision/interference, ACK/backoff,
@@ -64,6 +71,30 @@ about 4.54 s and 329 MiB RSS. These results select layers, not a single universa
 5. Renode checks Zephyr/radio API and packet-flow correctness in CI/nightly runs; it is not a PHY,
    timing or power oracle.
 6. Five boards and PPK2 provide the final calibration and acceptance layer.
+
+## Detailed event acceptance smoke
+
+`DetailedEventNetworkBackend` consumes timestamped byte packets independently of the batched
+training API. It serializes transactions sharing a half-duplex node radio, computes airtime from
+wire bytes and bitrate, requires a reverse directed link for ACK, suppresses duplicate delivery
+after an ACK loss, and retains both first-receive and final-confirmation times. The seeded
+two-state loss process is independent per directed link.
+
+Every record carries `schema=autorole.network`, `schema_version=1`, backend/run/seed provenance,
+a stable scenario hash, monotonic event ID and integer `time_us`. Packet records add endpoint,
+payload-size/hash, attempt, deadline, loss-state and completion fields where relevant. This is the
+common JSONL seam for later ns-3, Renode, relay and PPK2 converters; it is not yet a trace-replay
+implementation.
+
+```bash
+uv run --frozen python scripts/run_event_network.py --nodes 5 --dry-run
+uv run --frozen python scripts/run_event_network.py --nodes 5 --topology ring \
+  --rounds 3 --seed 23 --trace-jsonl /tmp/autorole-event-trace.jsonl
+```
+
+The backend is a transaction/queue acceptance model, not a PHY simulator: it intentionally does
+not claim CSMA/CA collisions, capture, RSSI/LQI, calibrated latency or energy. Policies remain in
+the fast backend; selected frozen candidates can be re-evaluated here and then in ns-3/hardware.
 
 Stock ns-3 has no mainline BLE model and its LR-WPAN path lacks a radio-energy model/sleep state,
 so it cannot replace PPK2 energy. The relevant primary references are the

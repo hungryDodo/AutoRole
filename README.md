@@ -39,6 +39,13 @@ uv run python scripts/calibrate_int8.py --config configs/default.yaml --checkpoi
 The tracked `.python-version` selects Python 3.12 and `uv.lock` pins both runtime and test
 dependencies. On CUDA-capable Linux hosts the locked PyTorch wheel includes its compatible
 CUDA runtime; all scripts retain a CPU path when `torch.cuda.is_available()` is false.
+`make smoke` is the one-command deterministic host acceptance path: it performs a frozen sync,
+compileall, the full pytest suite, an eight-step simulator run and an eight-candidate architecture
+search. KAIST preprocessing is the only path needing the optional MATLAB parser:
+
+```bash
+uv sync --frozen --extra kaist
+```
 
 For the pinned Zephyr 3.7/SDK 0.16.8/OpenOCD toolchain, run
 `scripts/setup_zephyr.sh`; it installs only the nRF52840 build modules under the user cache.
@@ -60,21 +67,24 @@ Raw datasets stay outside the repository. Shared hosts may use:
 /data/shared/datasets
 ```
 
-This workstation automatically falls back to `/home/dodo/projects/datasets`. Download the public
-Intel and LWSNDR sources, show the manual Mendeley requirements, then inspect:
+This workstation automatically falls back to `/home/dodo/projects/datasets`. Intel, LWSNDR,
+UCI Hydraulic, EN54 Indoor Fire, Industrial Hall and KAIST use pinned public URLs and hashes.
+Download only the needed datasets, or verify the existing local copy without extraction writes:
 
 ```bash
 uv run python scripts/download_datasets.py --dataset all --dry-run
-uv run python scripts/download_datasets.py --dataset intel lwsndr
+uv run python scripts/download_datasets.py --dataset intel lwsndr uci_hydraulic indoor_fire industrial_fire
+uv run --extra kaist python scripts/download_datasets.py --dataset kaist_vibration --verify-only
 uv run python scripts/inspect_datasets.py --out runs/dataset_report
 ```
 
 Preprocess official datasets:
 
 ```bash
-python scripts/preprocess_data.py --dataset intel --data-root /data/shared/datasets --config configs/datasets/intel.yaml --out data/processed/official/intel_full
-python scripts/preprocess_data.py --dataset lwsndr --data-root /data/shared/datasets --config configs/datasets/lwsndr.yaml --out data/processed/official/lwsndr_multihop
-python scripts/preprocess_data.py --dataset indoor_fire --data-root /data/shared/datasets --config configs/datasets/indoor_fire.yaml --out data/processed/official/indoor_fire_detection
+uv run python scripts/preprocess_data.py --dataset intel --data-root /data/shared/datasets --config configs/datasets/intel.yaml --out data/processed/official/intel_full
+uv run python scripts/preprocess_data.py --dataset lwsndr --data-root /data/shared/datasets --config configs/datasets/lwsndr.yaml --out data/processed/official/lwsndr_multihop
+uv run python scripts/preprocess_data.py --dataset indoor_fire --data-root /data/shared/datasets --config configs/datasets/indoor_fire.yaml --out data/processed/official/indoor_fire_detection
+uv run python scripts/preprocess_data.py --dataset industrial_fire --data-root /data/shared/datasets --config configs/datasets/industrial_fire.yaml --out data/processed/official/industrial_fire_external
 ```
 
 ## Smoke pipeline
@@ -83,11 +93,11 @@ Smoke output paths must contain `smoke`; the smoke training wrappers reject offi
 output directories. Delete smoke artifacts after each validation run.
 
 ```bash
-python scripts/preprocess_data.py --dataset intel --data-root /data/shared/datasets --config configs/datasets/intel.yaml --out data/processed/_smoke/intel --max-rows 200000 --max-steps 512
-python scripts/run_sim.py --config configs/experiments/intel_masked_reconstruction.yaml --data-root /data/shared/datasets --processed data/processed/_smoke/intel --steps 5 --monitor table
-python scripts/train_teacher.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/_smoke/intel --out runs/_smoke/teacher --max-batches 2 --device cpu
-pytest -q
-python scripts/clean_smoke_artifacts.py --yes
+uv run python scripts/preprocess_data.py --dataset intel --data-root /data/shared/datasets --config configs/datasets/intel.yaml --out data/processed/_smoke/intel --max-rows 200000 --max-steps 512
+uv run python scripts/run_sim.py --config configs/experiments/intel_masked_reconstruction.yaml --data-root /data/shared/datasets --processed data/processed/_smoke/intel --steps 5 --monitor table
+uv run python scripts/train_teacher.py --config configs/experiments/intel_masked_reconstruction.yaml --processed data/processed/_smoke/intel --out runs/_smoke/teacher --max-batches 2 --device cpu
+uv run pytest -q
+uv run python scripts/clean_smoke_artifacts.py --yes
 ```
 
 ## Preliminary official pipeline
@@ -96,7 +106,7 @@ This preprocesses official datasets if needed, then runs the four dependent trai
 the matrix in `configs/official_runs.yaml`. Preliminary runs are not paper eligible.
 
 ```bash
-python scripts/run_official_pipeline.py \
+uv run python scripts/run_official_pipeline.py \
   --matrix configs/official_runs.yaml \
   --data-root /data/shared/datasets \
   --profile preliminary \

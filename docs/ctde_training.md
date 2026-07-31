@@ -1,16 +1,25 @@
 # CTDE, staged training, and first MARL closure
 
-The current default research path is a shared recurrent local actor, a training-only
-permutation-invariant centralized critic, and recurrent MAPPO. This is a measured starting point,
-not a claim that MAPPO is globally optimal. MATD3 is the next continuous-action comparator;
-IPPO and VDN/QMIX with legacy discrete roles are required ablations. ROMA-style specialization
-regularizers and targeted attention enter only after the simpler actor establishes a Pareto gain.
+The current implemented research path is a shared recurrent local actor, a training-only
+permutation-invariant feed-forward centralized critic, and gate-only PPO. It is **MAPPO-like**, not
+canonical RMAPPO: the critic is not recurrent and PPO currently changes the five resource gates
+while the supervised task/message content model stays frozen. MATD3 is a possible
+continuous-action comparator; IPPO and VDN/QMIX with legacy discrete roles are required ablations.
+ROMA-style specialization regularizers and targeted attention enter only after the simpler actor
+establishes a Pareto gain.
 
 This ordering follows the shared-policy and recurrent MAPPO baseline described by the
 [MAPPO paper](https://arxiv.org/abs/2103.01955) and its
 [official implementation](https://github.com/marlbenchmark/on-policy). ROMA motivates dynamic,
 identifiable role embeddings, but its complete discrete-action method is not copied into this
 continuous MCU setting; see the [ROMA paper](https://proceedings.mlr.press/v119/wang20f.html).
+RODE supplies a useful low-frequency discrete-role baseline, while LDSA motivates an explicit
+switching penalty. ATOC and DCC motivate event/importance-triggered communication, but their
+group BiLSTM or per-neighbor counterfactual evaluation is too expensive to assume on the MCU;
+DCC-style relevance can instead supervise a small trigger offline. See
+[RODE](https://arxiv.org/abs/2010.01523),
+[LDSA](https://proceedings.neurips.cc/paper_files/paper/2022/file/0b4145b562cc22fb7fa50a2cd17c191d-Paper-Conference.pdf),
+[ATOC](https://arxiv.org/abs/1805.07733), and [DCC](https://arxiv.org/abs/2109.05413).
 
 ## Supervised checkpoint DAG
 
@@ -52,6 +61,22 @@ When no task filter is supplied, a missing manual-only external dataset is repor
 Intel/LWSNDR work can continue. Explicitly requesting that missing task fails instead of silently
 changing the requested experiment.
 
+## Current CTDE information boundary
+
+The deployable actor signature contains only local sensor values/masks, recurrent state and the
+allowed-neighbor mailbox. The generic centralized critic receives the training batch of node
+sensors/masks and optionally critic-only global features; it reduces a variable node set with
+masked mean/max pooling. In real replay, `critic_mode=rmappo` uses that feed-forward team-value
+critic, while `critic_mode=ippo` uses a shared per-node critic with only local sensor/mask input.
+Both currently use team-mean rewards, and IPPO shares parameters rather than creating one network
+per node. The actor remains shared and local in both cases. The centralized teacher is another
+training-only module and is not an actor input.
+
+Consequently, a global event label, clean target, topology statistic or fault state may supervise
+the teacher/critic, but cannot be passed to a deployed role-update trigger. If a global event score
+is later used as an oracle, its student trigger must be distilled to local inputs and evaluated
+separately; no such global-score trigger is present in the current sweep.
+
 ## Minimal recurrent MAPPO smoke
 
 `train_rmappo_smoke.py` exercises the actual shared `AutoRoleCell`, its recurrent state and all
@@ -70,6 +95,138 @@ baseline is `0.75`; all three runs passed it. This proves that rollout, GAE, cli
 recurrent actor, continuous role distribution and centralized critic optimize together. It is a
 toy algorithm acceptance test, not sensor-task evidence and not a MAPPO-vs-other-algorithm result.
 
+## Dynamic role-update ablation
+
+### Fixed-period and event-trigger semantics
+
+`RoleUpdateController` is a deterministic, per-node hold controller applied during evaluation:
+
+| mode | implemented update condition after the forced initial update |
+|---|---|
+| every step | always accept the newly proposed gates |
+| fixed-period | accept when the node-local role age reaches `interval=K` |
+| event | accept a newly latched event after `min_hold`, or force an update at `max_hold` |
+| hybrid | event, fixed-period or `max_hold`, whichever fires first |
+
+An event score is the maximum of normalized sensor/mask change, recurrent-hidden change and
+mailbox-validity change. A high threshold latches the event; the latch clears only below the lower
+hysteresis threshold. `event_trigger_rate` counts only accepted event conditions, whereas
+`role_update_rate` counts all applied updates, including episode initialization and `max_hold`.
+Periodic updates and max-hold backstops are reported separately and are not relabelled as events.
+Hybrid mode is implemented by the controller but is not part of the reported rate-matched run.
+
+All currently implemented event scores are local to each node:
+
+- `event_t*` means all available **local** sources, including validity/occupancy changes in the
+  allowed-neighbor mailbox; it does not inspect message-content novelty. It is not a centralized
+  or global event oracle.
+- `event_local_t*` removes mailbox change and keeps local sensor/mask and hidden-state novelty.
+- `event_value_t*` additionally removes mask-change handling, but still includes sensor-value and
+  hidden-state novelty; the label must not be read as a pure raw-value trigger.
+
+The controller still computes the recurrent policy and proposed gates every step, then chooses
+whether to apply them. The current result therefore measures held-gate behavior and transition
+frequency, not saved actor/trunk inference. Training rollouts also still sample gates every step;
+held-step likelihood masking and on-policy trigger training are not implemented. Update and
+switch penalties are normalized reward proxies, not measured energy.
+
+### Paired and rate-matched comparison
+
+The sweep enforces the same checkpoint, split, episode seeds, source windows, horizon, topology,
+topology seed and cost model for every schedule. The exogenous data are paired, although mailbox
+and scheduler state can correctly diverge after different actions. Evaluation applies deterministic
+gate means, so a policy-action sampling stream does not confound the schedule comparison. Rate
+matching uses the nearest fixed-period candidate by the **observed total `role_update_rate`**, not
+nominal `1/K` and not `event_trigger_rate`. Forced episode-initial updates explain why fixed `K=7`
+measured 0.1555 rather than exactly `1/7`.
+
+The exploratory, `paper_eligible: false` artifact
+`runs/fire_rl/_exploratory/pm_fold0_role_update_rate_matched.json` uses one
+`rmappo_latent_d2`, cost-0.05, seed-23 policy on 24 paired 64-step Indoor Fire PM fold-0
+validation episodes:
+
+| schedule | update rate | AUPRC | reward with transition cost | resource utilization |
+|---|---:|---:|---:|---:|
+| every step | 1.0000 | 0.1992 | -0.7299 | 0.4966 |
+| fixed K=6 | 0.1723 | 0.1649 | -0.7353 | 0.4953 |
+| fixed K=7 | 0.1555 | 0.2182 | -0.7346 | 0.4923 |
+| event, all local sources, threshold 0.25 | 0.1478 | 0.2256 | -0.7352 | 0.4948 |
+| event, no mailbox, threshold 0.25 | 0.1517 | 0.2290 | -0.7352 | 0.4947 |
+
+The no-mailbox event candidate was nearest to `K=7` with an absolute update-rate gap of 0.0038;
+its AUPRC delta was +0.0108 and its reward-with-transition-cost delta was -0.0006. The all-source
+candidate's corresponding gaps were 0.0077, +0.0075 and -0.0006. The combined sensor/mask source
+was active far more often than hidden novelty; the current counters do not separate sensor-value
+changes from mask changes inside that source. The value/hidden ablation mostly fell back to
+`max_hold` and is not rate-matched to `K=7`.
+
+These are aggregate validation metrics without confidence intervals, from a threshold evaluated
+on the same fold and a trigger that was not trained. They establish a reproducible checkpoint-only
+trade-off, not statistical superiority, energy savings or a paper-level causal conclusion. A fair
+next comparison must choose thresholds without test leakage, lock them before held-out evaluation,
+match actual update rate (and preferably its per-node distribution), retain paired windows, and
+report paired uncertainty together with task coverage, realized bytes/cost and event delay.
+
+### Latent interventions as a causal gate
+
+The intervention names have deliberately different semantics:
+
+- `shuffle_latent` applies one fixed cyclic permutation across node latents while leaving each
+  node's hidden state and frozen task/message content heads unchanged. It tests only whether the
+  learned latent-to-gate assignment is node-specific.
+- `neutral_gates` bypasses the latent/decoder result and applies exactly 0.5 to all five gates.
+- `zero_latent` passes a zero vector through the learned decoder, so decoder bias can make it
+  different from neutral gates.
+- `freeze_latent` holds the first latent while recurrent state and content predictions continue.
+- `all_off_gates` applies zero gates and is a liveness/extreme-resource control.
+
+Across the five-seed Indoor Fire PM focus sweep in
+`runs/fire_rl/_exploratory/pm_fold0_gate_ppo_focus.json`, mean reward change from
+`shuffle_latent` was only about +0.000002/+0.000005 at resource coefficients 0.05/0.15, while
+`neutral_gates` improved mean reward by about +0.0228/+0.0257. `all_off_gates` was strongly
+harmful, which shows that activity is required but does not validate learned role specialization.
+The current latent therefore fails the node-specific causal gate; it must not be described as a
+proven dynamic role. Stronger paired per-step/per-episode shuffles, time shifts or wrong-episode
+latents, with matched realized resource use, are required before expanding the role-conditioned
+model.
+
+## Temporal multi-task curriculum and CTDE hand-off
+
+The runnable `pretrain_multitask.py` path is currently one joint exploratory stage, not evidence
+that a multi-stage curriculum improves downstream learning. It trains the shared `AutoRoleCell`
+with temporary reconstruction, forecast and allowed-neighbor aggregation heads plus the existing
+event head. Span masks are applied only to originally observed values; forecasts do not cross
+split/run/reset boundaries; virtual topology requires explicit provenance. Its aggregation target
+is the mean of available values from allowed neighbors, not a system-wide global aggregate.
+
+The recommended staged interface is:
+
+| stage | objective and module boundary | execution-information rule | current status |
+|---|---|---|---|
+| A: masked reconstruction | shared local cell/trunk + disposable reconstruction head | local masked sensor/history only | runnable joint-stage smoke |
+| B: causal prediction | same trunk + disposable next-window head | no future input; reset/gap-safe targets | runnable joint-stage smoke |
+| C: topology/message pretraining | mailbox/aggregation/message path predicts allowed-neighbor summaries | only policy-graph neighbors; virtual graph provenance retained | runnable single-topology smoke; topology/fault randomization proposed |
+| D: centralized aggregation/teacher | training-only teacher or critic predicts global event/summary targets | global state stays outside actor signature | interface exists; not wired into the multi-task checkpoint |
+| E: decentralized student | initialize the shared actor, distill teacher targets through local state/messages | actor receives no global target or coordinates | strict teacher-to-student DAG exists; pretrain parent not yet wired |
+| F: resource CTDE | freeze validated content first; optimize sensing/communication/compute/message/task gates | centralized value during training, local actor at execution | gate-only replay PPO exists; held/event trigger training does not |
+| G: QAT | firmware-exact fake-Q7 then integer/C++ parity | same decentralized actor contract | strict QAT stage exists |
+
+The intended checkpoint edge is therefore an optional, explicitly validated
+`multitask_pretrain -> teacher/student initialization`. It is not yet part of the strict
+`teacher -> student -> autorole -> QAT` checkpoint DAG. Replay gate PPO currently branches from a
+validated float student checkpoint into a separate exploratory policy checkpoint; it is not the
+`autorole` or `QAT` parent. Auxiliary heads should be discarded or separately fingerprinted at
+hand-off. Acceptance requires matched scratch-vs-pretrained seeds, per-stage ablations, held-out
+topology families, downstream task/resource metrics and proof that no global target enters the
+actor. Negative transfer is a valid outcome; simply reducing pretraining loss is not a CTDE result.
+
+The objectives are inspired by masked time-series work such as
+[PatchTST](https://arxiv.org/abs/2211.14730),
+[SimMTM](https://proceedings.neurips.cc/paper_files/paper/2023/file/5f9bfdfe3685e4ccdbc0e7fb29cccf2a-Paper-Conference.pdf),
+and [MOMENT](https://openreview.net/pdf?id=FVvf69a5rx), without deploying those large models.
+Current UCI and KAIST runs remain interface smokes; they do not establish downstream transfer,
+topology fidelity, convergence or missing-value completion on real swarms.
+
 ## Model funnel
 
 The first task models remain intentionally small and quantizable:
@@ -77,7 +234,7 @@ The first task models remain intentionally small and quantizable:
 1. local linear/MLP encoder;
 2. simple recurrent state update;
 3. bounded masked mean/max neighbor aggregation;
-4. continuous latent dimensions `2/4/8`;
+4. continuous latent dimensions `2/5/8`;
 5. identity/affine-HardSigmoid decoder;
 6. shared trunk with small FiLM or low-rank role-conditioned adapter if the plain model saturates.
 
@@ -102,9 +259,11 @@ The expansion order is:
 3. causal sensing/compute/radio/task gates in the fast environment;
 4. RMAPPO on analytic toy tasks;
 5. IPPO, RMAPPO without role, and RMAPPO continuous-role comparisons on synthetic and real data;
-6. latent/decoder/adapter and message/round ablations;
-7. cross-scale topology and fault tests;
-8. QAT, integer/C++ parity, five-board latency/stability, and PPK2 energy.
+6. paired fixed-period/event evaluation with actual update-rate matching;
+7. train-time held/event scheduling only after held-step PPO likelihoods are correct;
+8. latent/decoder/adapter and message/round interventions;
+9. cross-scale topology and fault tests;
+10. QAT, integer/C++ parity, five-board latency/stability, and PPK2 energy.
 
 No role claim is accepted from a latent plot alone. Freeze, shuffle and zero-role interventions
 must change task/resource behavior, and the retained result must be Pareto non-dominated across
