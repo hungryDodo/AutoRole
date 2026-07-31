@@ -1,11 +1,19 @@
 from __future__ import annotations
 
+import json
 import numpy as np
+from pathlib import Path
+import subprocess
+import sys
 
 from autorole.graph.topology import named_topology
 from autorole.sim.network_backend import InMemoryNetworkBackend, NetworkFaultModel
 from autorole.sim.parallel_env import AutoRoleParallelEnv
+from autorole.sim.role_schedule import DutyCycleScheduler
 from autorole.utils.config import load_config
+
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_network_backend_delay_disconnect_drop_and_recovery():
@@ -86,3 +94,77 @@ def test_parallel_env_has_local_observations_and_parallel_step_semantics():
     assert all(truncations.values())
     assert env.agents == []
     assert any(event["event"] == "recover" for event in traces)
+
+
+def test_continuous_role_gates_change_real_environment_behavior():
+    cfg = load_config("configs/continuous_role_smoke.yaml")
+    cfg["data"]["num_nodes"] = 3
+    cfg["data"]["num_steps"] = 2
+    cfg["graph"]["max_neighbors"] = 2
+    topology = named_topology(3, "ring", max_neighbors=2)
+    traces = []
+
+    def network_factory(graph, seed):
+        return InMemoryNetworkBackend(graph, seed=seed, trace_sink=traces.append)
+
+    env = AutoRoleParallelEnv(
+        cfg,
+        physical_topology=topology,
+        communication_topology=topology,
+        network_factory=network_factory,
+    )
+    env.reset(seed=5)
+    actions = {
+        "node_0": {
+            "message": np.ones(cfg["model"]["message_dim"], dtype=np.float32),
+            "task": [1.0],
+            "role_action": [0.0, 1.0, 1.0, 0.0, 1.0],
+        },
+        "node_1": {
+            "message": np.ones(cfg["model"]["message_dim"], dtype=np.float32),
+            "task": [1.0],
+            "role_action": [1.0, 0.0, 1.0, 1.0, 1.0],
+        },
+        "node_2": {
+            "message": np.arange(cfg["model"]["message_dim"], dtype=np.float32),
+            "task": [1.0],
+            "role_action": [1.0, 1.0, 1.0, 0.5, 1.0],
+        },
+    }
+
+    observations, _, _, _, infos = env.step(actions)
+
+    assert np.count_nonzero(observations["node_0"]["sensor_mask"]) == 0
+    assert not any(event.get("src") == 0 and event["event"] == "enqueue" for event in traces)
+    assert not any(event.get("dst") == 1 and event["event"] == "enqueue" for event in traces)
+    assert infos["node_2"]["payload_elements"] == cfg["model"]["message_dim"] // 2
+    assert not infos["node_2"]["role_active"][3]
+
+
+def test_duty_cycle_scheduler_is_seed_free_and_fractional():
+    scheduler = DutyCycleScheduler(1)
+    gates = np.full((1, 5), 0.5, dtype=np.float32)
+
+    first = scheduler.step(gates)
+    second = scheduler.step(gates)
+
+    assert not first.active.any()
+    assert second.active.all()
+
+
+def test_sim_backend_benchmark_has_dry_run():
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/benchmark_sim_backend.py"),
+            "--nodes",
+            "5",
+            "--dry-run",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    payload = json.loads(result.stdout)
+    assert payload["dry_run"] is True
+    assert payload["nodes"] == [5]

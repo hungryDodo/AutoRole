@@ -9,6 +9,7 @@ from autorole.data.synthetic import SensorGraphBatch, generate_synthetic_batch
 from autorole.graph.mailbox import Mailbox
 from autorole.graph.topology import Topology, build_topology
 from autorole.sim.network_backend import InMemoryNetworkBackend, NetworkBackend
+from autorole.sim.role_schedule import ACTION_NAMES, DutyCycleScheduler
 
 
 class HardwareCostModel(Protocol):
@@ -54,6 +55,10 @@ class AutoRoleParallelEnv:
         self.network: NetworkBackend | None = None
         self.mailbox: Mailbox | None = None
         self.step_index = 0
+        self.role_scheduler = DutyCycleScheduler(len(self.possible_agents))
+        self._sensor_active = np.ones(len(self.possible_agents), dtype=bool)
+        self._cached_messages: np.ndarray | None = None
+        self._cached_predictions = np.zeros(len(self.possible_agents), dtype=np.float32)
 
     def _default_topology(self) -> Topology:
         assert self.batch is not None
@@ -78,6 +83,13 @@ class AutoRoleParallelEnv:
             int(self.cfg["model"]["message_dim"]),
         )
         self.step_index = 0
+        self.role_scheduler.reset()
+        self._sensor_active.fill(True)
+        self._cached_messages = np.zeros(
+            (len(self.possible_agents), int(self.cfg["model"]["message_dim"])),
+            dtype=np.float32,
+        )
+        self._cached_predictions.fill(0.0)
         self.agents = self.possible_agents.copy()
         observations = self._observations()
         infos = {
@@ -95,16 +107,21 @@ class AutoRoleParallelEnv:
         snapshot = self.mailbox.snapshot()
         if self.step_index >= self.batch.x.shape[0]:
             return {}
-        return {
-            agent: {
-                "sensor": self.batch.x[self.step_index, index].copy(),
-                "sensor_mask": self.batch.mask[self.step_index, index].copy(),
+        observations = {}
+        for index, agent in enumerate(self.agents):
+            sensor = self.batch.x[self.step_index, index].copy()
+            sensor_mask = self.batch.mask[self.step_index, index].copy()
+            if not self._sensor_active[index]:
+                sensor.fill(0.0)
+                sensor_mask.fill(0.0)
+            observations[agent] = {
+                "sensor": sensor,
+                "sensor_mask": sensor_mask,
                 "mailbox_message": snapshot.payload[index].copy(),
                 "mailbox_valid": snapshot.valid[index].copy(),
                 "mailbox_age": snapshot.age[index].copy(),
             }
-            for index, agent in enumerate(self.agents)
-        }
+        return observations
 
     def _mailbox_delivery(self, receiver: int, sender: int, payload: np.ndarray) -> None:
         assert self.mailbox is not None
@@ -126,21 +143,56 @@ class AutoRoleParallelEnv:
         assert self.batch is not None and self.mailbox is not None and self.network is not None
         node_count = len(self.possible_agents)
         message_dim = int(self.cfg["model"]["message_dim"])
-        outgoing = np.zeros((node_count, message_dim), dtype=np.float32)
-        predictions = np.zeros(node_count, dtype=np.float32)
-        costs: dict[str, float] = {}
+        assert self._cached_messages is not None
+        role_gates = np.ones((node_count, len(ACTION_NAMES)), dtype=np.float32)
+        parsed_messages = self._cached_messages.copy()
+        parsed_tasks = self._cached_predictions.copy()
+        parsed_actions: dict[str, dict] = {}
         for index, agent in enumerate(self.possible_agents):
             action = actions.get(agent, {})
-            message = np.asarray(action.get("message", outgoing[index]), dtype=np.float32)
+            parsed_actions[agent] = action
+            message = np.asarray(
+                action.get("message", self._cached_messages[index]), dtype=np.float32
+            )
             if message.shape != (message_dim,):
                 raise ValueError(f"{agent} message must have shape {(message_dim,)}")
-            outgoing[index] = message
             task = np.asarray(action.get("task", 0.0), dtype=np.float32).reshape(-1)
-            predictions[index] = float(task[0]) if task.size else 0.0
-            costs[agent] = float(self.hardware_cost_model(action))
+            gates = np.asarray(action.get("role_action", np.ones(len(ACTION_NAMES))), dtype=np.float32)
+            if gates.shape != (len(ACTION_NAMES),):
+                raise ValueError(f"{agent} role_action must have shape {(len(ACTION_NAMES),)}")
+            role_gates[index] = gates
+            parsed_messages[index] = message
+            parsed_tasks[index] = float(task[0]) if task.size else 0.0
+
+        execution = self.role_scheduler.step(role_gates)
+        compute_active = execution.is_active("compute")
+        self._cached_messages[compute_active] = parsed_messages[compute_active]
+        self._cached_predictions[compute_active] = parsed_tasks[compute_active]
+        payload_elements = np.ceil(execution.gate("message") * message_dim).astype(np.int64)
+        send_mask = execution.is_active("message") & (payload_elements > 0)
+        receive_mask = execution.is_active("communication")
+        predictions = np.where(
+            execution.is_active("task"), self._cached_predictions, 0.0
+        )
+        self._sensor_active = execution.is_active("sensing").copy()
+        costs = {}
+        for index, agent in enumerate(self.possible_agents):
+            cost_action = {
+                **parsed_actions[agent],
+                "role_gates": role_gates[index].copy(),
+                "role_active": execution.active[index].copy(),
+                "payload_elements": int(payload_elements[index]),
+            }
+            costs[agent] = float(self.hardware_cost_model(cost_action))
 
         self.mailbox.tick()
-        self.network.send(outgoing, self.step_index)
+        self.network.send(
+            self._cached_messages,
+            self.step_index,
+            send_mask=send_mask,
+            receive_mask=receive_mask,
+            payload_elements=payload_elements,
+        )
         for message in self.network.deliver(self.step_index):
             self._mailbox_delivery(message.receiver, message.sender, message.payload)
 
@@ -150,7 +202,13 @@ class AutoRoleParallelEnv:
             for index, agent in enumerate(self.possible_agents)
         }
         infos = {
-            agent: {"hardware_cost": costs[agent], "target": float(target[index])}
+            agent: {
+                "hardware_cost": costs[agent],
+                "target": float(target[index]),
+                "role_gates": role_gates[index].copy(),
+                "role_active": execution.active[index].copy(),
+                "payload_elements": int(payload_elements[index]),
+            }
             for index, agent in enumerate(self.possible_agents)
         }
         self.step_index += 1

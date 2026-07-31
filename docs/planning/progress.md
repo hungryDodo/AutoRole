@@ -1,5 +1,35 @@
 # Progress
 
+## 2026-07-31 Role-Gated Simulation And Backend Selection
+
+- Audited the parallel environment and found that continuous `role_action` previously affected
+  only an optional cost callback. Every node still sensed, computed, sent a full-width float32
+  message, listened and emitted a task result every step; that invalidated any claim that learned
+  gates caused deployed behavior.
+- Added a deterministic duty-cycle scheduler for the five documented gates. Sensing now masks the
+  next local sample, compute controls cached message/task refresh, communication controls receive,
+  message controls send cadence and payload width, and task controls whether the cached local
+  result is exposed. Execution state and payload elements are present in per-agent info and the
+  hardware-cost callback receives both requested gates and realized activity.
+- Extended the in-memory backend with sender/receiver masks and bounded payload elements. Trace
+  events distinguish transmit skips and closed receive gates; message tails outside the selected
+  int8-width budget are zeroed before mailbox delivery.
+- Added a reproducible Python-vs-batched-tensor benchmark with a dry-run path. A post-gating run on
+  this host measured Python ring transport at 34,889/3,533/909 step/s for 5/64/256 nodes and the
+  minimal RTX 3050 tensor ring kernel at 9.09 million batched env-step/s for batch 1024 x 64 nodes.
+  These are transport microbenchmarks, not full learner throughput.
+- Experimentally ran the official `ns3==3.44.post0` wheel in an isolated temporary environment: a
+  five-node LR-WPAN ring completed 5 sends, 5 receives and 5 ACK confirmations, but cppyy/JIT
+  process startup took 5.24 s and peak RSS was about 649 MiB. Official Renode 1.16.1 ran its Zephyr
+  nRF52840 two-node BLE assertions in a 4.54 s process at about 329 MiB RSS. Both temporary installs
+  were removed after measurement.
+- Selected a layered boundary: batched PyTorch for training, a future small event backend for
+  detailed acceptance, canonical trace replay for calibration, ns-3 only for fixed 802.15.4
+  protocol candidates, Renode for firmware/radio API regression, and five boards plus PPK2 for
+  final validation. ns-3 and Renode are not training-loop dependencies.
+- Verification: nine focused tests passed; all five Python topologies passed with seeded loss,
+  delay, disconnect and recovery; compileall and `git diff --check` passed.
+
 ## 2026-07-31 Five-Board Closure And PPK2 Enumeration
 
 - Registered the two newly enumerated probes without relying on volatile TTY numbers:

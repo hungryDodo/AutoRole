@@ -40,6 +40,24 @@
   Digital phase markers require physical GPIO-to-PPK wiring and must be validated against a known
   transition before they are used to segment energy results.
 
+## 2026-07-31 Simulation Backend Boundary
+
+- The training inner loop should not invoke ns-3 or Renode per step or per episode. On this host,
+  a minimal batched CUDA transport kernel is orders of magnitude faster, while ns-3 and Renode
+  provide protocol and firmware fidelity at seconds-per-process and hundreds of MiB RSS.
+- Stock ns-3 is useful when CSMA/CA, collision/interference, ACK/backoff, packet airtime,
+  association or 6LoWPAN changes candidate ranking. Its mainline has no BLE module, and the
+  LR-WPAN energy framework lacks a radio-energy model/sleep state, so it cannot establish power.
+- Renode is useful for Zephyr boot, radio API, UART/GPIO and packet-flow regression. Its wireless
+  medium is abstract and it must not be treated as PHY, precise latency, or energy ground truth.
+- Continuous role gates need causal environment effects before learning them is meaningful.
+  Requested gate values and realized duty-cycle events are different quantities; cost/trace code
+  must retain both. Intermediate gate values use deterministic credit accumulation so results do
+  not gain a hidden scheduling RNG stream.
+- Keep a high-throughput tensor API separate from detailed event-object APIs. Both should emit a
+  versioned canonical trace so protocol simulation and five-board/PPK2 data can calibrate the fast
+  model without forcing a lowest-common-denominator runtime interface.
+
 ## Repository State
 
 - `AGENTS.md`, `SPEC.md`, `PLAN.md`, and `docs/planning/*` were missing after the zip
