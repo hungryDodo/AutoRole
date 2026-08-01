@@ -1,5 +1,29 @@
 # Progress
 
+## 2026-08-01 PPK2 No-Solder Wiring And Marker Firmware
+
+- Re-enumerated all five configured nRF52840 DK probes and PPK2 `D9BCD57B39C3`; the hardware
+  inventory remains complete. Selected node 0 (`001050215937`, LED code `12`) as the reproducible
+  first DUT, but did not flash it or enable PPK2 output before the user's physical confirmation.
+- Replaced the unresolved wiring placeholder with a reversible Source Meter plan: PPK2 VOUT/GND
+  supplies the nRF52840 directly through P21 at 3.0 V with SW6=nRF ONLY, SW9=VDD and SW10=ON.
+  Logic VCC/GND reference that same supply. VIN and every competing DK supply remain disconnected.
+  No SB40/SB58/QSPI solder bridge is cut for the first trial.
+- Added an explicit eight-channel devicetree mapping from PPK2 D0--D7 to Arduino D2--D9
+  (P1.03/P1.04/P1.05/P1.06/P1.07/P1.08/P1.10/P1.11). The standalone profile image emits a
+  four-pulse D7 preamble, one closed D0 trial gate, role/activity intervals and inference frame
+  markers, then sleeps after one trial.
+- The power-profile CMake path now derives every model dimension from the exported weights header,
+  eliminating the previous `AUTOROLE_SENSOR_DIM` redefinition warning. A real Zephyr 3.7/SDK
+  0.16.8 marker build passed at 22,590 B Flash and 7,808 B linked RAM with no dimension warning.
+- Regression builds also passed for the repeating UART profile (23,600 B/7,744 B) and the fixed
+  marker-disabled SLEEP control (11,690 B/7,360 B).
+- Acceptance: `uv run pytest -q tests/test_power_profile_firmware.py tests/test_ppk2.py` passed all
+  17 tests. The DUT remains on its five-board release firmware until the user identifies the
+  physical board; no current or energy result is claimed.
+- Full `make smoke` passed frozen environment sync, compileall, 174 tests with one documented skip,
+  an eight-step simulator run and an eight-candidate architecture-search smoke.
+
 ## 2026-07-31 Time-Series, Virtual-Topology And Balanced Replay Closure
 
 - Added provenance-preserving adapters for the UCI Hydraulic six-pressure-sensor cycles and the

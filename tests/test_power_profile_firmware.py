@@ -36,6 +36,34 @@ def test_power_profile_uses_int8_inference_without_radio():
     assert "CONFIG_BT=n" in config
 
 
+def test_power_profile_has_ppk2_marker_build_and_one_shot_framing():
+    cmake = (ROOT / "power_profile/CMakeLists.txt").read_text()
+    source = (ROOT / "src/power_profile.cpp").read_text()
+    marker_source = (ROOT / "src/power_markers.cpp").read_text()
+    marker_config = (ROOT / "power_profile/marker.conf").read_text()
+
+    assert "AUTOROLE_POWER_GPIO_MARKERS" in cmake
+    assert "src/power_markers.cpp" in cmake
+    assert "AUTOROLE_MODEL_DIMENSIONS" in cmake
+    assert "weights_autorole.h" in cmake
+    assert "power_marker_preamble()" in source
+    assert "PowerMarker::TRIAL_GATE" in source
+    assert "PowerMarker::INFERENCE_ACTIVE" in source
+    assert "PowerMarker::FRAME_SYNC" in source
+    assert "AUTOROLE_POWER_GPIO_MARKERS" in marker_source
+    assert "CONFIG_GPIO=y" in marker_config
+    assert "CONFIG_SERIAL=n" in marker_config
+
+
+def test_ppk2_markers_use_arduino_d2_through_d9():
+    overlay = (ROOT / "power_profile/boards/nrf52840dk_nrf52840.overlay").read_text()
+
+    expected_gpio1_pins = (3, 4, 5, 6, 7, 8, 10, 11)
+    for index, pin in enumerate(expected_gpio1_pins):
+        assert f"autorole_marker{index}" in overlay
+        assert f"gpios = <&gpio1 {pin} GPIO_ACTIVE_HIGH>;" in overlay
+
+
 def test_windows_power_profile_build_contract():
     script = Path("scripts/windows/build_power_profile.ps1").read_text()
 

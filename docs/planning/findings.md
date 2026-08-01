@@ -2,6 +2,10 @@
 
 ## Skill Failures
 
+- 2026-08-01: Required `superpowers` and `planning-with-files` skill paths remain unavailable at
+  their `AGENTS.md` locations; continued with the repository's ordinary test-first workflow and
+  planning files.
+
 - 2026-07-31: Required `superpowers` skill path is still unavailable at
   `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`;
   continued with the repository's ordinary test-first workflow.
@@ -17,6 +21,22 @@
 - 2026-07-07: Required local skill path
   `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`
   is unavailable in the active tree.
+
+## 2026-08-01 PPK2 Wiring Decision
+
+- For the first capture, P21 direct Source Meter supply is preferable to cutting SB40: it is
+  reversible, lets PPK2 measure the complete current it supplies to the nRF direct-supply path, and
+  uses the DK's documented SW6/SW9/SW10 isolation controls. It is a bring-up measurement, not yet a
+  residual-leakage-qualified SoC-only paper result.
+- PPK2 has no separate sampled voltage-sense input. `VOUT` supplies the configured voltage, while
+  logic `VCC` is only the threshold reference for D0--D7. PPK2 `VIN` must remain open in Source
+  Meter mode, and both measurement and logic grounds must share the DUT ground.
+- Arduino D2--D9 map to otherwise unused P1 GPIOs in the selected Zephyr board devicetree and avoid
+  the default UART, LED, button, NFC and QSPI assignments. The exact mapping is part of firmware,
+  not a handwritten trace annotation.
+- A valid capture needs a single gate rise/fall and four D7 preamble pulses. A one-shot firmware is
+  safer than a repeating role loop because capture start/stop cannot silently truncate an open
+  trial. Node 0 is not flashed until its physical board is positively selected.
 
 ## 2026-07-31 Balanced Replay And Time-Series Claim Boundary
 

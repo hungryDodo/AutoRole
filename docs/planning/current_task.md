@@ -7,6 +7,11 @@ evidence. The immediate work is no longer basic bring-up: it is convergence-cont
 held-out topology/data evaluation, board-measured operator/resource Pareto profiling and, after the
 physical wiring gate, PPK2 energy measurement.
 
+The immediate physical handoff is now concrete: use the no-solder P21 Source Meter path on node 0,
+set SW6=nRF ONLY, SW9=VDD and SW10=ON, and wire PPK2 D0--D7 to Arduino D2--D9. The firmware and exact
+pin table are documented in `docs/ppk2.md`; no PPK2 power output is enabled until the user confirms
+the wiring and board labels.
+
 ## Current Evidence
 
 - Five stable SEGGER serials map to node 0--4. On 2026-07-31 all five were rebuilt and flashed with

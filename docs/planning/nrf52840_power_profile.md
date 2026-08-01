@@ -65,3 +65,6 @@ firmware/nrf52840/build_power_profile/zephyr/zephyr.hex
   even after disconnecting the DK interface USB.
 - Ignore boot and transition spikes when calculating each role's steady-state average.
 - Report `RELAY` and `REPORTER` as simulated message-preparation states, not BLE power.
+- The first PPK2 trial uses the no-solder P21 Source Meter wiring and Arduino D2--D9 marker mapping
+  in `docs/ppk2.md`. The marker build is one-shot and disables UART; flash it before disconnecting
+  the interface-MCU USB and enabling nRF-only direct supply.

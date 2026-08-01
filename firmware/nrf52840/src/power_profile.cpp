@@ -6,6 +6,7 @@
 
 #include "int8_nn.h"
 #include "mailbox.h"
+#include "power_markers.h"
 #include "roles.h"
 
 #ifndef AUTOROLE_PROFILE_POWER
@@ -22,6 +23,10 @@
 
 #ifndef AUTOROLE_POWER_UART_MARKERS
 #define AUTOROLE_POWER_UART_MARKERS 1
+#endif
+
+#ifndef AUTOROLE_POWER_GPIO_MARKERS
+#define AUTOROLE_POWER_GPIO_MARKERS 0
 #endif
 
 #if !AUTOROLE_PROFILE_POWER
@@ -61,9 +66,13 @@ static void prepare_sensor_replay() {
 }
 
 static void run_inference() {
+  power_marker_set(PowerMarker::INFERENCE_ACTIVE, true);
+  power_marker_set(PowerMarker::FRAME_SYNC, true);
   mailbox_tick(&profile_mailbox, kMailboxTtl);
   autorole_step(&profile_state, latest_sensor, latest_mask, &profile_mailbox);
   profile_sink = static_cast<uint8_t>(profile_state.task_logits[0]);
+  power_marker_set(PowerMarker::FRAME_SYNC, false);
+  power_marker_set(PowerMarker::INFERENCE_ACTIVE, false);
 }
 
 static void prepare_relay_message() {
@@ -162,10 +171,24 @@ static void run_active_role(Role role) {
   }
 }
 
+static void set_role_interval_markers(Role role, bool active) {
+  power_marker_set(PowerMarker::SENSING_ACTIVE, active);
+  power_marker_set(
+      PowerMarker::TRANSMIT_ACTIVE,
+      active && (role == Role::RELAY || role == Role::REPORTER));
+  power_marker_set(
+      PowerMarker::RECEIVE_ACTIVE, active && role == Role::RELAY);
+}
+
 static void run_role(Role role) {
 #if AUTOROLE_POWER_UART_MARKERS
   printk("POWER_ROLE=%s\n", role_name(role));
 #endif
+
+  power_marker_pulse(PowerMarker::ROLE_SCHEDULE, 1000U);
+  if (role != Role::SLEEP) {
+    set_role_interval_markers(role, true);
+  }
 
   if (role == Role::SLEEP) {
     run_sleep_role();
@@ -173,13 +196,13 @@ static void run_role(Role role) {
   }
 
   run_active_role(role);
+  set_role_interval_markers(role, false);
 }
 
-}  // namespace
-
-int main(void) {
+static void run_profile_once() {
 #if AUTOROLE_POWER_FIXED_ROLE >= 0
   static const Role kFixedRole = static_cast<Role>(AUTOROLE_POWER_FIXED_ROLE);
+  run_role(kFixedRole);
 #else
   static const Role kProfileRoles[] = {
       Role::SLEEP,
@@ -188,19 +211,39 @@ int main(void) {
       Role::RELAY,
       Role::REPORTER,
   };
+  for (Role role : kProfileRoles) {
+    run_role(role);
+  }
 #endif
+}
 
+}  // namespace
+
+int main(void) {
 #if AUTOROLE_POWER_UART_MARKERS
   printk("POWER_PROFILE_START\n");
 #endif
 
-  while (true) {
-#if AUTOROLE_POWER_FIXED_ROLE >= 0
-    run_role(kFixedRole);
-#else
-    for (Role role : kProfileRoles) {
-      run_role(role);
-    }
+  if (!power_markers_init()) {
+#if AUTOROLE_POWER_UART_MARKERS
+    printk("POWER_MARKER_INIT_FAILED\n");
 #endif
+    while (true) {
+      k_sleep(K_FOREVER);
+    }
   }
+
+#if AUTOROLE_POWER_GPIO_MARKERS
+  power_marker_preamble();
+  power_marker_set(PowerMarker::TRIAL_GATE, true);
+  run_profile_once();
+  power_marker_set(PowerMarker::TRIAL_GATE, false);
+  while (true) {
+    k_sleep(K_FOREVER);
+  }
+#else
+  while (true) {
+    run_profile_once();
+  }
+#endif
 }
