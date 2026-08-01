@@ -1,5 +1,14 @@
 expected_serial: "D9BCD57B39C3"
 
-# Power-changing commands are intentionally absent until DUT wiring is inspected.
 safety:
-  allow_power_control: false
+  power_control_requires_cli_confirmation: true
+  source_voltage_mv: 3000
+  software_current_limit_ma: 50
+  max_powered_seconds: 180
+
+repeat_and_retention:
+  default_independent_power_cycles: 3
+  max_without_explicit_review: 5
+  extend_if_key_metric_cv_percent_above: 5.0
+  raw_replicates_to_keep_per_series: 3
+  require_hash_matched_analysis_before_raw_prune: true

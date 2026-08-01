@@ -50,3 +50,9 @@ def test_handwritten_code_files_stay_within_review_limit() -> None:
         "hand-written code files above 600 lines must be split by responsibility:\n"
         + "\n".join(sorted(oversized))
     )
+
+
+def test_privileged_hardware_runner_uses_numeric_device_group_ids() -> None:
+    text = (ROOT / "scripts/hardware/run_privileged.sh").read_text(encoding="utf-8")
+    assert "-printf '%G\\n'" in text
+    assert "-printf '%g\\n'" not in text

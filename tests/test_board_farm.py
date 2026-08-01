@@ -52,6 +52,12 @@ def test_board_build_identity_marker_is_explicit(tmp_path):
     ]
 
 
+def test_west_commands_run_from_configured_workspace(monkeypatch, tmp_path):
+    zephyr = tmp_path / "workspace" / "zephyr"
+    monkeypatch.setenv("ZEPHYR_BASE", str(zephyr))
+    assert BOARD_FARM["_west_cwd"]() == zephyr.parent.resolve()
+
+
 def test_board_build_uses_exported_model_dimensions(tmp_path):
     header = ROOT / "firmware/nrf52840/generated/weights_autorole.h"
     (tmp_path / "weights_autorole.h").write_text(

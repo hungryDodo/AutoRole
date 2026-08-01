@@ -1,0 +1,62 @@
+schema: autorole.unattended-lab
+schema_version: 1
+mode: fixed_representative
+expected_node_ids: [0, 1, 2, 3, 4]
+measurement_node_id: 0
+ppk2_serial: D9BCD57B39C3
+external_programmer_serial: null
+voltage_mv: 3000
+current_limit_ma: 50.0
+overcurrent_samples: 100
+switch_contract:
+  sw6: nRF ONLY
+  sw9: VDD
+  sw10: "ON"
+  j3_connected: false
+  j2_support_power: true
+  marker_mapping_verified: true
+service_power_plan:
+  purpose: manual_onboard_jlink_ppk_powered_fallback
+  steps:
+    - label: measurement_ready
+      expected_mode: measurement
+      state:
+        sw6: nrf_only
+        sw10: "on"
+        ppk_output: "on"
+        ppk_effective_mv: 3000
+        ppk_power_path: connected
+        ppk_digital_path: connected
+        j2_support: "on"
+        j3_target: "off"
+        other_target_supply: "off"
+    - label: ppk_powered_flash_ready
+      expected_mode: ppk_powered_flash
+      state:
+        sw6: default
+        sw10: "on"
+        ppk_output: "on"
+        ppk_effective_mv: 3000
+        ppk_power_path: connected
+        ppk_digital_path: connected
+        j2_support: "on"
+        j3_target: "off"
+        other_target_supply: "off"
+    - label: measurement_restored
+      expected_mode: measurement
+      state:
+        sw6: nrf_only
+        sw10: "on"
+        ppk_output: "on"
+        ppk_effective_mv: 3000
+        ppk_power_path: connected
+        ppk_digital_path: connected
+        j2_support: "on"
+        j3_target: "off"
+        other_target_supply: "off"
+acceptance:
+  official_csv_golden: false
+  default_independent_power_cycles: 3
+  max_without_explicit_review: 5
+  extend_if_key_metric_cv_percent_above: 5.0
+  schedule: seeded_interleaved

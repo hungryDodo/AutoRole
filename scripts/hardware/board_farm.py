@@ -46,6 +46,11 @@ def _west_prefix() -> list[str]:
     return command
 
 
+def _west_cwd() -> Path:
+    zephyr_base = os.environ.get("ZEPHYR_BASE")
+    return Path(zephyr_base).resolve().parent if zephyr_base else ROOT
+
+
 def _inventory(args):
     return discover_boards(args.manifest, args.by_id, args.block_by_id)
 
@@ -214,7 +219,7 @@ def command_build(args) -> int:
             }
         print(json.dumps(row))
         if not args.dry_run:
-            subprocess.run(command, cwd=ROOT, check=True)
+            subprocess.run(command, cwd=_west_cwd(), check=True)
             resources = analyze_firmware(args.build_root / f"node_{board.node_id}")
             print(json.dumps({"node_id": board.node_id, "resources": _resource_summary(resources)}))
     return 0
@@ -275,7 +280,7 @@ def command_flash(args) -> int:
         else:
             print(json.dumps({"node_id": board.node_id, "probe_serial": board.probe_serial, "method": method, "command": command}))
             if not args.dry_run:
-                subprocess.run(command, cwd=ROOT, check=True)
+                subprocess.run(command, cwd=_west_cwd(), check=True)
     return 0
 
 

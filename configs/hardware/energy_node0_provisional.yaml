@@ -1,0 +1,43 @@
+schema: autorole.energy-cost-profile
+schema_version: 1
+profile_id: node0_ppk2_compute_v2_repeated_provisional
+paper_eligible: false
+provenance:
+  platform: nRF52840 DK PCA10056
+  node_id: 0
+  probe_serial: "001050215937"
+  ppk2_serial: D9BCD57B39C3
+  voltage_mv: 3000
+  raw_sha256:
+    - e14c0768b0ff6f148d41524f4709bb90c0d03dc60d13e85a214eac48079b1c58
+    - dd43a7f80c48f496b1ddb463d9ecb6c8e0f57822ea447638d30eca563e78765d
+    - 0814207ee5a94850917f70e46033751f156fa5f4ed32d872253fe649abaccaeb
+    - 4e46fcbca992a9527c9d34913563ecc04ad14f83d99589d700c9f2e261622a99
+    - 541bf6d6712990fd72a7b8e68de1adeb5402727bcadfc522c6d32fe487e39577
+  independent_power_cycles: 5
+  retained_raw_power_cycles: 3
+  retained_derived_power_cycles: 5
+  raw_retention_note: cycles 4 and 5 retain hash-matched analyses and deletion tombstones
+  marker_contract: power_profile_marker_v2_exact_work_intervals
+  compute_repeated_summary:
+    nonrelay_mean_of_run_medians_uj: 6.484587503629001
+    relay_one_neighbor_mean_of_run_medians_uj: 7.643585616082865
+    nonrelay_cv_percent_range: [0.4541184587182851, 0.5417188147972344]
+    relay_cv_percent: 0.1051869878798854
+  note: compute is repeated and measured; other values remain explicit exploratory proxies
+components_uj:
+  sensing:
+    value: 0.15
+    source: legacy_default_placeholder_not_measured
+  communication:
+    value: 0.08
+    source: legacy_rx_proxy_not_measured_or_duration_calibrated
+  compute:
+    value: 6.484587503629001
+    source: ppk2_d2_nonrelay_mean_of_run_medians_five_independent_power_cycles
+  message:
+    value: 0.05
+    source: legacy_per_payload_element_placeholder_not_measured
+  task:
+    value: 0.0
+    source: current_runtime_has_no_conditional_task_head_skip

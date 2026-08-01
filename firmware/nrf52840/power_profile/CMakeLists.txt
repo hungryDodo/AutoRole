@@ -9,6 +9,8 @@ set(AUTOROLE_POWER_UART_MARKERS 1 CACHE STRING
     "Enable UART markers in power profiling firmware")
 set(AUTOROLE_POWER_GPIO_MARKERS 0 CACHE STRING
     "Enable one-shot PPK2 markers on Arduino D2 through D9")
+set(AUTOROLE_POWER_BATCH_REPEATS 1 CACHE STRING
+    "Repeat each marked sensing/mailbox/message/inference operator this many times")
 set(AUTOROLE_GENERATED_DIR "${CMAKE_CURRENT_LIST_DIR}/../generated" CACHE PATH
     "Directory containing the exported AutoRole header")
 if(NOT AUTOROLE_PROFILE_POWER)
@@ -16,6 +18,11 @@ if(NOT AUTOROLE_PROFILE_POWER)
     "This is the standalone power profiling application. "
     "Build with -DAUTOROLE_PROFILE_POWER=1.")
 endif()
+if(NOT "${AUTOROLE_POWER_BATCH_REPEATS}" MATCHES "^[1-9][0-9]*$")
+  message(FATAL_ERROR "AUTOROLE_POWER_BATCH_REPEATS must be a positive integer")
+endif()
+message(STATUS
+  "AutoRole power operator batch: contract=operator_batch_v1 repeats=${AUTOROLE_POWER_BATCH_REPEATS}")
 
 set(AUTOROLE_FIRMWARE_ROOT ${CMAKE_CURRENT_LIST_DIR}/..)
 
@@ -65,6 +72,7 @@ target_compile_definitions(app PRIVATE
   AUTOROLE_POWER_FIXED_ROLE=${AUTOROLE_POWER_FIXED_ROLE}
   AUTOROLE_POWER_UART_MARKERS=${AUTOROLE_POWER_UART_MARKERS}
   AUTOROLE_POWER_GPIO_MARKERS=${AUTOROLE_POWER_GPIO_MARKERS}
+  AUTOROLE_POWER_BATCH_REPEATS=${AUTOROLE_POWER_BATCH_REPEATS}
   AUTOROLE_DEBUG_LEDS=0
   AUTOROLE_TELEMETRY=0
 )

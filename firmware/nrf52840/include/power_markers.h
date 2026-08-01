@@ -6,11 +6,15 @@ enum class PowerMarker : uint8_t {
   TRIAL_GATE = 0,
   SENSING_ACTIVE = 1,
   INFERENCE_ACTIVE = 2,
-  TRANSMIT_ACTIVE = 3,
-  RECEIVE_ACTIVE = 4,
+  MESSAGE_ACTIVE = 3,
+  MAILBOX_ACTIVE = 4,
   ROLE_SCHEDULE = 5,
   FAULT = 6,
-  FRAME_SYNC = 7,
+  OPERATOR_BATCH = 7,
+  // Compatibility names for retained captures and the four-pulse preamble.
+  TRANSMIT_ACTIVE = MESSAGE_ACTIVE,
+  RECEIVE_ACTIVE = MAILBOX_ACTIVE,
+  FRAME_SYNC = OPERATOR_BATCH,
 };
 
 bool power_markers_init();
