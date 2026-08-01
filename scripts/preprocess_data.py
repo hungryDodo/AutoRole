@@ -13,6 +13,7 @@ from autorole.data.industrial_fire import load_industrial_fire_dataset
 from autorole.data.intel import load_intel_dataset
 from autorole.data.kaist_vibration import load_kaist_vibration_dataset
 from autorole.data.lwsndr import load_lwsndr_dataset
+from autorole.data.metropt3 import load_metropt3_dataset
 from autorole.data.uci_hydraulic import load_uci_hydraulic_dataset
 from autorole.data.types import save_sensor_graph
 from autorole.utils.config import load_config
@@ -30,6 +31,7 @@ def main() -> None:
             "industrial_fire",
             "uci_hydraulic",
             "kaist_vibration",
+            "metropt3",
         ],
     )
     parser.add_argument("--data-root", default=None)
@@ -94,12 +96,19 @@ def main() -> None:
             steps_per_cycle=int(data_cfg.get("steps_per_cycle", 60)),
             expected_archive_sha256=data_cfg.get("source_archive_sha256"),
         )
-    else:
+    elif args.dataset == "kaist_vibration":
         data_cfg = cfg.get("data", {})
         data = load_kaist_vibration_dataset(
             args.data_root,
             window_samples=int(data_cfg.get("window_samples", 2560)),
             max_windows_per_file=int(data_cfg.get("max_windows_per_file", 600)),
+            expected_archive_sha256=data_cfg.get("source_archive_sha256"),
+        )
+    else:
+        data_cfg = cfg.get("data", {})
+        data = load_metropt3_dataset(
+            args.data_root,
+            max_rows=args.max_rows,
             expected_archive_sha256=data_cfg.get("source_archive_sha256"),
         )
     save_sensor_graph(data, args.out)

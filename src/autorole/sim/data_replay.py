@@ -14,7 +14,7 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
-from autorole.data.types import SensorGraphData
+from autorole.data.types import SensorGraphData, validated_split_info
 
 
 RUN_ID_KEYS = (
@@ -90,7 +90,8 @@ def _split_indices(data: SensorGraphData, split: str) -> np.ndarray:
         raise ValueError("real replay requires an explicit SensorGraphData split")
     if split not in {"train", "val", "test"}:
         raise ValueError("split must be train, val, test, or all")
-    indices = np.asarray(getattr(data.split, split), dtype=np.int64)
+    checked = validated_split_info(data.split, int(data.x.shape[0]))
+    indices = np.asarray(getattr(checked, split), dtype=np.int64)
     if indices.ndim != 1 or indices.size == 0:
         raise ValueError(f"split {split!r} is empty or malformed")
     if np.any(indices < 0) or np.any(indices >= data.x.shape[0]):
@@ -115,6 +116,11 @@ def _metadata_vector(
 
 def _timestamp_seconds(timestamps: np.ndarray) -> np.ndarray | None:
     values = np.asarray(timestamps)
+    if np.issubdtype(values.dtype, np.datetime64):
+        nanoseconds = values.astype("datetime64[ns]").astype(np.int64)
+        if np.any(nanoseconds == np.iinfo(np.int64).min):
+            return None
+        return nanoseconds.astype(np.float64) / 1_000_000_000.0
     if np.issubdtype(values.dtype, np.number):
         result = values.astype(np.float64)
         return result if np.isfinite(result).all() else None

@@ -34,6 +34,13 @@ def main() -> None:
     parser.add_argument("--max-neighbors", type=int, default=4)
     parser.add_argument("--seed", type=int, default=23)
     parser.add_argument("--out", required=True)
+    parser.add_argument(
+        "--max-dense-bytes",
+        type=int,
+        default=512 * 1024 * 1024,
+        help="Fail before materializing when dense x+mask alone exceed this many bytes.",
+    )
+    parser.add_argument("--allow-large-materialization", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     try:
@@ -51,6 +58,10 @@ def main() -> None:
         config.validate()
         if args.source_node < 0 or args.source_node >= len(source.node_ids):
             raise ValueError("source node is out of range")
+        if args.max_dense_bytes <= 0:
+            raise ValueError("max-dense-bytes must be positive")
+        dense_elements = int(source.x.shape[0]) * args.nodes * int(source.x.shape[2])
+        dense_x_mask_bytes = dense_elements * 2 * 4
         plan = {
             "claim_scope": "causal_virtual_views_not_physical_nodes_or_topology_fidelity",
             "processed": str(args.processed),
@@ -60,10 +71,21 @@ def main() -> None:
             "source_node_id": source.node_ids[args.source_node],
             "config": asdict(config),
             "out": str(args.out),
+            "estimated_dense_x_mask_bytes": dense_x_mask_bytes,
+            "dense_materialization_limit_bytes": args.max_dense_bytes,
+            "large_materialization_override_required": (
+                dense_x_mask_bytes > args.max_dense_bytes
+            ),
+            "estimate_scope": "x_and_mask_only_actual_peak_and_output_can_be_larger",
         }
         if args.dry_run:
             print(json.dumps({**plan, "dry_run": True}, indent=2, sort_keys=True))
             return
+        if dense_x_mask_bytes > args.max_dense_bytes and not args.allow_large_materialization:
+            raise ValueError(
+                "dense virtual x+mask estimate exceeds max-dense-bytes; use a bounded "
+                "source artifact or explicitly pass --allow-large-materialization"
+            )
         virtual = virtualize_sensor_node(
             source,
             args.source_node,

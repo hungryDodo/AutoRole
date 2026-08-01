@@ -58,7 +58,28 @@ def _time_groups(data: SensorGraphData) -> np.ndarray:
             if values.ndim != 1 or len(values) != data.x.shape[0]:
                 raise ValueError(f"metadata {key!r} must have one group per time step")
             return values.astype(str)
-    raise ValueError("virtual views require explicit physical-run groups_by_time provenance")
+    declared = data.metadata.get("sequence_reset_indices")
+    if declared is None:
+        raise ValueError(
+            "virtual views require groups_by_time or sequence_reset_indices provenance"
+        )
+    resets = np.asarray(declared)
+    if resets.ndim != 1 or (
+        resets.size and not np.issubdtype(resets.dtype, np.integer)
+    ):
+        raise ValueError("sequence_reset_indices must be an integer vector")
+    resets = resets.astype(np.int64)
+    if (
+        resets.size == 0
+        or 0 not in resets
+        or np.any(resets < 0)
+        or np.any(resets >= data.x.shape[0])
+        or np.unique(resets).size != resets.size
+    ):
+        raise ValueError("sequence_reset_indices are malformed")
+    starts = np.zeros(data.x.shape[0], dtype=np.int64)
+    starts[resets] = 1
+    return np.char.add("reset_segment_", (np.cumsum(starts) - 1).astype(str))
 
 
 def _topology_edges(config: CausalVirtualViewConfig) -> tuple[np.ndarray, np.ndarray]:
@@ -160,6 +181,9 @@ def virtualize_sensor_node(
     reset_indices.update(
         index for index in range(1, time_steps) if groups[index] != groups[index - 1]
     )
+    explicit_groups = any(
+        key in data.metadata for key in ("groups_by_time", "run_ids", "time_groups")
+    )
     metadata = {
         "dataset": f"{data.metadata.get('dataset', 'timeseries')}_virtual_views",
         "source_dataset": data.metadata.get("dataset", "unknown"),
@@ -170,7 +194,12 @@ def virtualize_sensor_node(
         "virtual_view_config": asdict(config),
         "virtual_lags": lags.tolist(),
         "virtual_gains": gains.tolist(),
-        "groups_by_time": groups.tolist(),
+        **({"groups_by_time": groups.tolist()} if explicit_groups else {}),
+        "group_provenance": (
+            "copied_explicit_source_groups"
+            if explicit_groups
+            else "derived_from_source_sequence_reset_indices"
+        ),
         "sequence_reset_indices": sorted(reset_indices),
         "coordinate_provenance": f"seeded_virtual_uniform:seed={config.seed}",
         "graph_provenance": f"seeded_virtual:{config.topology_kind}:seed={config.seed}",

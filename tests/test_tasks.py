@@ -1,7 +1,7 @@
 import numpy as np
 
 from autorole.baselines.methods import evaluate_baselines
-from autorole.data.types import SensorGraphData
+from autorole.data.types import SensorGraphData, SplitInfo
 from autorole.metrics import binary_metrics
 from autorole.tasks.event_detection import event_detection_metrics, local_event_score
 from autorole.tasks.event_injection import inject_event_on_background
@@ -30,6 +30,28 @@ def test_tasks_shape_and_metrics():
     score = local_event_score(event.x)
     assert event_detection_metrics(score, event.labels["event"])["accuracy"] >= 0
     assert derived_localization_metrics(score, event.coords, event.labels["event_center"])["weighted_centroid_rmse"] >= 0
+
+
+def test_event_injection_uses_independent_reproducible_split_streams():
+    data = _tiny_data()
+    data.mask[2, 1, -1] = 0.0
+    masked_value = float(data.x[2, 1, -1])
+    data.split = SplitInfo(
+        train=np.arange(0, 4),
+        val=np.arange(4, 6),
+        test=np.arange(6, 8),
+    )
+
+    first = inject_event_on_background(data, seed=23, split_independent=True)
+    second = inject_event_on_background(data, seed=23, split_independent=True)
+
+    np.testing.assert_array_equal(first.x, second.x)
+    np.testing.assert_array_equal(first.labels["event"], second.labels["event"])
+    assert float(first.x[2, 1, -1]) == masked_value
+    contract = first.metadata["event_injection"]
+    assert contract["schema"] == "autorole.event-injection.v2"
+    assert contract["split_independent"] is True
+    assert set(contract["seed_material"]) == {"train", "val", "test"}
 
 
 def test_binary_metrics_include_dependency_free_auc_with_ties():

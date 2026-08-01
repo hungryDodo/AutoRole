@@ -7,6 +7,7 @@ import numpy as np
 
 from autorole.data.synthetic import SensorGraphBatch, generate_synthetic_batch
 from autorole.graph.mailbox import Mailbox
+from autorole.graph.regimes import EpisodeTopology, TopologyRegime, topology_sha256
 from autorole.graph.topology import Topology, build_topology
 from autorole.sim.network_backend import InMemoryNetworkBackend, NetworkBackend
 from autorole.sim.role_schedule import ACTION_NAMES, DutyCycleScheduler
@@ -36,13 +37,23 @@ class AutoRoleParallelEnv:
         batch_factory: Callable[[Dict, int], SensorGraphBatch] | None = None,
         physical_topology: Topology | None = None,
         communication_topology: Topology | None = None,
+        policy_topology_regime: TopologyRegime | None = None,
+        topology_split: str = "train",
         network_factory: Callable[[Topology, int], NetworkBackend] | None = None,
         hardware_cost_model: HardwareCostModel = zero_hardware_cost,
     ):
+        if communication_topology is not None and policy_topology_regime is not None:
+            raise ValueError(
+                "provide either a static communication topology or a policy topology regime"
+            )
+        if topology_split not in {"train", "val", "test"}:
+            raise ValueError("topology_split must be train, val, or test")
         self.cfg = deepcopy(cfg)
         self.batch_factory = batch_factory or (lambda config, seed: generate_synthetic_batch(config, rng=seed))
         self._physical_topology = physical_topology
         self._communication_topology = communication_topology
+        self.policy_topology_regime = policy_topology_regime
+        self.topology_split = topology_split
         self.network_factory = network_factory or (
             lambda topology, seed: InMemoryNetworkBackend(topology, seed=seed)
         )
@@ -57,6 +68,11 @@ class AutoRoleParallelEnv:
         self.batch: SensorGraphBatch | None = None
         self.physical_topology: Topology | None = None
         self.communication_topology: Topology | None = None
+        self.policy_topology_selection: EpisodeTopology | None = None
+        self.physical_topology_hash: str | None = None
+        self.policy_topology_hash: str | None = None
+        self.physical_topology_manifest: dict | None = None
+        self.policy_topology_manifest: dict | None = None
         self.network: NetworkBackend | None = None
         self.mailbox: Mailbox | None = None
         self.step_index = 0
@@ -64,6 +80,7 @@ class AutoRoleParallelEnv:
         self._sensor_active = np.ones(len(self.possible_agents), dtype=bool)
         self._cached_messages: np.ndarray | None = None
         self._cached_predictions = np.zeros(len(self.possible_agents), dtype=np.float32)
+        self._previous_role_gates: np.ndarray | None = None
 
     def _default_topology(self) -> Topology:
         assert self.batch is not None
@@ -75,12 +92,56 @@ class AutoRoleParallelEnv:
             float(graph["radius_m"]),
         )
 
+    def _validate_episode_topology(self, topology: Topology, *, role: str) -> None:
+        expected = len(self.possible_agents)
+        if topology.num_nodes != expected:
+            raise ValueError(
+                f"{role} topology has {topology.num_nodes} nodes; expected {expected}"
+            )
+
     def reset(self, seed: int | None = None, options: dict | None = None):
         del options
         seed = int(self.cfg.get("seed", 0) if seed is None else seed)
         self.batch = self.batch_factory(self.cfg, seed)
         self.physical_topology = self._physical_topology or self._default_topology()
-        self.communication_topology = self._communication_topology or self.physical_topology
+        self._validate_episode_topology(self.physical_topology, role="physical")
+        self.policy_topology_selection = None
+        if self.policy_topology_regime is not None:
+            self.policy_topology_selection = self.policy_topology_regime.sample(
+                seed, split=self.topology_split
+            )
+            self.communication_topology = self.policy_topology_selection.topology
+        else:
+            self.communication_topology = self._communication_topology or self.physical_topology
+        self._validate_episode_topology(self.communication_topology, role="policy")
+        self.physical_topology_hash = topology_sha256(self.physical_topology)
+        self.policy_topology_hash = topology_sha256(self.communication_topology)
+        physical_source = (
+            "provided_static"
+            if self._physical_topology is not None
+            else "derived_from_batch_positions"
+        )
+        self.physical_topology_manifest = {
+            "schema": "autorole.environment-topology.v1",
+            "role": "physical",
+            "source": physical_source,
+            "graph_hash": self.physical_topology_hash,
+        }
+        if self.policy_topology_selection is not None:
+            self.policy_topology_manifest = self.policy_topology_selection.manifest()
+            self.policy_topology_manifest["role"] = "policy_communication"
+        else:
+            policy_source = (
+                "provided_static"
+                if self._communication_topology is not None
+                else "inherits_physical"
+            )
+            self.policy_topology_manifest = {
+                "schema": "autorole.environment-topology.v1",
+                "role": "policy_communication",
+                "source": policy_source,
+                "graph_hash": self.policy_topology_hash,
+            }
         self.network = self.network_factory(self.communication_topology, seed)
         self.mailbox = Mailbox(
             len(self.possible_agents),
@@ -95,6 +156,7 @@ class AutoRoleParallelEnv:
             dtype=np.float32,
         )
         self._cached_predictions.fill(0.0)
+        self._previous_role_gates = None
         self.agents = self.possible_agents.copy()
         observations = self._observations()
         coordinate_provenance = getattr(
@@ -107,6 +169,10 @@ class AutoRoleParallelEnv:
                 "coordinate_provenance": coordinate_provenance,
                 "physical_degree": int(np.sum(self.physical_topology.neighbors[index] >= 0)),
                 "communication_degree": int(np.sum(self.communication_topology.neighbors[index] >= 0)),
+                "physical_topology_hash": self.physical_topology_hash,
+                "policy_topology_hash": self.policy_topology_hash,
+                "physical_topology_manifest": deepcopy(self.physical_topology_manifest),
+                "policy_topology_manifest": deepcopy(self.policy_topology_manifest),
             }
             for index, agent in enumerate(self.agents)
         }
@@ -184,17 +250,15 @@ class AutoRoleParallelEnv:
         task_active = execution.is_active("task")
         predictions = np.where(task_active, self._cached_predictions, 0.0)
         self._sensor_active = execution.is_active("sensing").copy()
-        costs = {}
-        for index, agent in enumerate(self.possible_agents):
-            cost_action = {
-                **parsed_actions[agent],
-                "role_gates": role_gates[index].copy(),
-                "role_active": execution.active[index].copy(),
-                "payload_elements": int(payload_elements[index]),
-            }
-            costs[agent] = float(self.hardware_cost_model(cost_action))
-
         self.mailbox.tick()
+        attempted_hops = np.zeros(node_count, dtype=np.int64)
+        for receiver in range(node_count):
+            if not receive_mask[receiver]:
+                continue
+            for sender_raw in self.communication_topology.neighbors[receiver]:
+                sender = int(sender_raw)
+                if sender >= 0 and send_mask[sender]:
+                    attempted_hops[sender] += 1
         self.network.send(
             self._cached_messages,
             self.step_index,
@@ -202,8 +266,36 @@ class AutoRoleParallelEnv:
             receive_mask=receive_mask,
             payload_elements=payload_elements,
         )
-        for message in self.network.deliver(self.step_index):
+        delivered_messages = self.network.deliver(self.step_index)
+        received_messages = np.zeros(node_count, dtype=np.int64)
+        received_payload_elements = np.zeros(node_count, dtype=np.int64)
+        for message in delivered_messages:
             self._mailbox_delivery(message.receiver, message.sender, message.payload)
+            received_messages[message.receiver] += 1
+            received_payload_elements[message.receiver] += message.payload_elements
+
+        role_switch_l1 = (
+            np.zeros(node_count, dtype=np.float32)
+            if self._previous_role_gates is None
+            else np.abs(role_gates - self._previous_role_gates).sum(axis=1)
+        )
+        self._previous_role_gates = role_gates.copy()
+        costs = {}
+        for index, agent in enumerate(self.possible_agents):
+            cost_action = {
+                **parsed_actions[agent],
+                "role_gates": role_gates[index].copy(),
+                "role_active": execution.active[index].copy(),
+                "payload_elements": int(payload_elements[index]),
+                "attempted_hops": int(attempted_hops[index]),
+                "attempted_hop_payload_elements": int(
+                    attempted_hops[index] * payload_elements[index]
+                ),
+                "received_messages": int(received_messages[index]),
+                "received_payload_elements": int(received_payload_elements[index]),
+                "role_switch_l1": float(role_switch_l1[index]),
+            }
+            costs[agent] = float(self.hardware_cost_model(cost_action))
 
         target = self.batch.event_region[self.step_index]
         task_errors = np.where(
@@ -225,6 +317,13 @@ class AutoRoleParallelEnv:
                 "role_gates": role_gates[index].copy(),
                 "role_active": execution.active[index].copy(),
                 "payload_elements": int(payload_elements[index]),
+                "attempted_hops": int(attempted_hops[index]),
+                "attempted_hop_payload_elements": int(
+                    attempted_hops[index] * payload_elements[index]
+                ),
+                "received_messages": int(received_messages[index]),
+                "received_payload_elements": int(received_payload_elements[index]),
+                "role_switch_l1": float(role_switch_l1[index]),
             }
             for index, agent in enumerate(self.possible_agents)
         }

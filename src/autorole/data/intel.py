@@ -121,14 +121,14 @@ def build_graph(
             conn = connectivity[connectivity["src"].isin(id_to_idx) & connectivity["dst"].isin(id_to_idx)].copy()
             if not self_loops:
                 conn = conn[conn["src"] != conn["dst"]]
-            for src, group in conn.groupby("src"):
+            for _, group in conn.groupby("dst"):
                 if mode == "connectivity_threshold":
                     sub = group[group["prob"] >= threshold].sort_values("prob", ascending=False).head(max_degree)
                 else:
                     sub = group.sort_values("prob", ascending=False).head(max_degree)
                 for row in sub.itertuples(index=False):
                     edges.append((id_to_idx[int(row.src)], id_to_idx[int(row.dst)], float(row.prob)))
-    if (mode.startswith("coord") or mode == "hybrid" or not edges) and coords is not None:
+    if (mode.startswith("coord") or mode == "hybrid") and coords is not None:
         d = np.linalg.norm(coords[:, None, :] - coords[None, :, :], axis=-1)
         for i in range(len(node_ids)):
             if mode == "coord_radius":
@@ -137,16 +137,41 @@ def build_graph(
                 ids = [j for j in np.argsort(d[i]).tolist() if self_loops or j != i]
             for j in ids[:max_degree]:
                 weight = 1.0 / (float(d[i, j]) + 1e-6)
-                edges.append((i, j, weight))
-    if not directed:
-        edges.extend([(d, s, w) for s, d, w in list(edges) if s != d])
+                # edge_index is source -> destination. Node i is the receiver
+                # selecting its nearest source j, so its mailbox indegree is bounded.
+                edges.append((j, i, weight))
     # Dedupe by keeping largest weight.
     best: Dict[tuple[int, int], float] = {}
     for s, d, w in edges:
         if not self_loops and s == d:
             continue
         best[(s, d)] = max(best.get((s, d), -np.inf), float(w))
-    return _edge_arrays([(s, d, w) for (s, d), w in sorted(best.items())])
+    if not directed:
+        pairs: Dict[tuple[int, int], float] = {}
+        for (source, destination), weight in best.items():
+            pair = tuple(sorted((source, destination)))
+            pairs[pair] = max(pairs.get(pair, -np.inf), weight)
+        degree = np.zeros(len(node_ids), dtype=np.int32)
+        symmetric = []
+        for (left, right), weight in sorted(
+            pairs.items(), key=lambda row: (-row[1], row[0])
+        ):
+            if degree[left] >= max_degree or degree[right] >= max_degree:
+                continue
+            symmetric.extend(((left, right, weight), (right, left, weight)))
+            degree[left] += 1
+            degree[right] += 1
+        return _edge_arrays(sorted(symmetric))
+    bounded = []
+    for destination in range(len(node_ids)):
+        incoming = [
+            (source, destination, weight)
+            for (source, target), weight in best.items()
+            if target == destination
+        ]
+        incoming.sort(key=lambda row: (-row[2], row[0]))
+        bounded.extend(incoming[:max_degree])
+    return _edge_arrays(sorted(bounded))
 
 
 def load_intel_dataset(
@@ -185,6 +210,30 @@ def load_intel_dataset(
         directed=bool(graph_cfg.get("directed", True)),
         self_loops=bool(graph_cfg.get("self_loops", False)),
     )
+    graph_mode = str(graph_cfg.get("mode", "coord_knn"))
+    if graph_mode.startswith("connectivity") and edge_index.shape[1] == 0:
+        raise ValueError(
+            "requested Intel connectivity graph produced no edges; refusing coordinate fallback"
+        )
+    if graph_mode.startswith("connectivity"):
+        graph_provenance = f"registered_radio_connectivity:{root / 'connectivity.txt'}"
+        topology_claim = "dataset_average_directed_radio_connectivity_policy_graph"
+        topology_evidence_class = "published_average_radio_connectivity"
+    elif graph_mode == "hybrid":
+        graph_provenance = (
+            f"registered_hybrid_coordinates_connectivity:{root / 'mote_locs.txt'}:"
+            f"{root / 'connectivity.txt'}"
+        )
+        topology_claim = (
+            "registered_coordinates_plus_average_radio_connectivity_policy_graph"
+        )
+        topology_evidence_class = "published_connectivity_plus_registered_geometry"
+    else:
+        graph_provenance = f"registered_coordinate_derived:{root / 'mote_locs.txt'}"
+        topology_claim = (
+            "registered_node_coordinates_with_derived_policy_edges_not_radio_link_trace"
+        )
+        topology_evidence_class = "registered_geometry_derived_policy"
     data = SensorGraphData(
         x=x,
         mask=mask,
@@ -198,7 +247,10 @@ def load_intel_dataset(
             "dataset": "intel",
             "source_root": str(root),
             "raw_rows_read": int(len(readings)),
-            "graph_mode": graph_cfg.get("mode", "coord_knn"),
+            "graph_mode": graph_mode,
+            "graph_provenance": graph_provenance,
+            "topology_claim": topology_claim,
+            "topology_evidence_class": topology_evidence_class,
             "has_connectivity": conn_df is not None,
             "has_coords": coords is not None,
             "coordinate_provenance": str(root / "mote_locs.txt") if coords is not None else "absent",

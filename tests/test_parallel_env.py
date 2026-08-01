@@ -139,6 +139,12 @@ def test_continuous_role_gates_change_real_environment_behavior():
     assert not any(event.get("dst") == 1 and event["event"] == "enqueue" for event in traces)
     assert infos["node_2"]["payload_elements"] == cfg["model"]["message_dim"] // 2
     assert not infos["node_2"]["role_active"][3]
+    assert infos["node_0"]["attempted_hops"] == 0
+    assert infos["node_1"]["attempted_hops"] == 2
+    assert infos["node_1"]["attempted_hop_payload_elements"] == 2 * cfg["model"]["message_dim"]
+    assert infos["node_0"]["received_messages"] == 1
+    assert infos["node_1"]["received_messages"] == 0
+    assert infos["node_0"]["role_switch_l1"] == 0.0
     assert "task_output" in infos["node_2"]
 
 

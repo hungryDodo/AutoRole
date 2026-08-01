@@ -6,6 +6,7 @@ import subprocess
 import sys
 
 import numpy as np
+import pytest
 
 from autorole.data.types import SensorGraphData, SplitInfo, save_sensor_graph
 from autorole.graph.topology import named_topology
@@ -105,6 +106,14 @@ def test_segments_reset_at_split_run_declared_and_timestamp_boundaries() -> None
     assert "declared_reset" in segments[3].reset_reasons
     assert "split_discontinuity" in segments[4].reset_reasons
     assert "run_change" in segments[4].reset_reasons
+
+
+def test_replay_rejects_overlap_between_any_declared_splits() -> None:
+    data = _data()
+    data.split.val = np.asarray([5, 7], dtype=np.int64)
+
+    with pytest.raises(ValueError, match="train/val/test indices overlap at 5"):
+        SensorGraphReplayFactory(data, split="train")
 
 
 def test_factory_preserves_local_values_masks_and_real_labels() -> None:

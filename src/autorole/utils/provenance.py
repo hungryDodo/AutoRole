@@ -1,0 +1,191 @@
+"""Small, deterministic provenance records for generated experiment artifacts."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+from typing import Iterable
+
+
+def sha256_path(path: str | Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def file_evidence(
+    path: str | Path,
+    *,
+    purpose: str | None = None,
+    reproducible: bool | None = None,
+) -> dict[str, object]:
+    source = Path(path).resolve()
+    if not source.is_file():
+        raise FileNotFoundError(source)
+    record: dict[str, object] = {
+        "path": str(source),
+        "size_bytes": source.stat().st_size,
+        "sha256": sha256_path(source),
+    }
+    if purpose is not None:
+        record["purpose"] = purpose
+    if reproducible is not None:
+        record["reproducible"] = bool(reproducible)
+    return record
+
+
+def verify_file_evidence(record: object) -> Path:
+    if not isinstance(record, dict):
+        raise ValueError("file evidence must be a JSON object")
+    path = Path(str(record.get("path", "")))
+    expected_size = record.get("size_bytes")
+    expected_sha = record.get("sha256")
+    if not path.is_file():
+        raise ValueError(f"evidence file is missing: {path}")
+    if not isinstance(expected_size, int) or isinstance(expected_size, bool):
+        raise ValueError("file evidence has an invalid size")
+    if path.stat().st_size != expected_size:
+        raise ValueError(f"evidence file size changed: {path}")
+    if not isinstance(expected_sha, str) or sha256_path(path) != expected_sha:
+        raise ValueError(f"evidence file SHA-256 changed: {path}")
+    return path
+
+
+def _git(root: Path, *args: str) -> str | None:
+    result = subprocess.run(
+        ["git", "-C", str(root), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def generator_provenance(root: str | Path, script: str | Path) -> dict[str, object]:
+    repository = Path(root).resolve()
+    status = _git(repository, "status", "--porcelain", "--untracked-files=all")
+    return {
+        "schema": "autorole.generator-provenance-v1",
+        "git_commit": _git(repository, "rev-parse", "HEAD"),
+        "git_dirty": bool(status),
+        "script": file_evidence(script, purpose="report_generator"),
+    }
+
+
+def source_snapshot(root: str | Path, paths: Iterable[str | Path]) -> dict[str, object]:
+    """Hash an explicit build-relevant source set, including relative file names."""
+
+    repository = Path(root).resolve()
+    files: set[Path] = set()
+    for item in paths:
+        path = (repository / item).resolve()
+        if repository not in path.parents and path != repository:
+            raise ValueError(f"source path escapes repository: {path}")
+        if path.is_file():
+            files.add(path)
+        elif path.is_dir():
+            files.update(
+                candidate
+                for candidate in path.rglob("*")
+                if candidate.is_file()
+                and "__pycache__" not in candidate.parts
+                and "generated" not in candidate.relative_to(repository).parts
+            )
+        else:
+            raise FileNotFoundError(path)
+    entries = []
+    for path in sorted(files, key=lambda value: value.relative_to(repository).as_posix()):
+        entries.append(
+            {
+                "path": path.relative_to(repository).as_posix(),
+                "size_bytes": path.stat().st_size,
+                "sha256": sha256_path(path),
+            }
+        )
+    encoded = json.dumps(entries, sort_keys=True, separators=(",", ":")).encode()
+    return {
+        "schema": "autorole.source-snapshot-v1",
+        "sha256": hashlib.sha256(encoded).hexdigest(),
+        "file_count": len(entries),
+        "files": entries,
+    }
+
+
+def _command_output(command: list[str]) -> str | None:
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        return None
+    return (result.stdout or result.stderr).strip()
+
+
+def _registered_sdk_root() -> Path | None:
+    configured = os.environ.get("ZEPHYR_SDK_INSTALL_DIR")
+    if configured and Path(configured).is_dir():
+        return Path(configured).resolve()
+    registry = Path.home() / ".cmake" / "packages" / "Zephyr-sdk"
+    if not registry.is_dir():
+        return None
+    roots = []
+    for entry in registry.iterdir():
+        if not entry.is_file():
+            continue
+        candidate = Path(entry.read_text(encoding="utf-8").strip()).parent
+        if (candidate / "sdk_version").is_file():
+            roots.append(candidate.resolve())
+    return sorted(set(roots))[-1] if roots else None
+
+
+def zephyr_build_environment(zephyr_base: str | Path) -> dict[str, object]:
+    """Capture the source modules and compiler that determine a Zephyr build."""
+
+    zephyr = Path(zephyr_base).resolve()
+    workspace = zephyr.parent
+    projects = {
+        "zephyr": zephyr,
+        "cmsis": workspace / "modules/hal/cmsis",
+        "cmsis_dsp": workspace / "modules/lib/cmsis-dsp",
+        "cmsis_nn": workspace / "modules/lib/cmsis-nn",
+        "hal_nordic": workspace / "modules/hal/nordic",
+        "mcuboot": workspace / "bootloader/mcuboot",
+    }
+    revisions = {}
+    for name, path in projects.items():
+        revision = _git(path, "rev-parse", "HEAD") if path.is_dir() else None
+        if revision is not None:
+            revisions[name] = revision
+    sdk_root = _registered_sdk_root()
+    compiler = (
+        sdk_root / "arm-zephyr-eabi/bin/arm-zephyr-eabi-gcc"
+        if sdk_root is not None
+        else None
+    )
+    compiler_record = None
+    if compiler is not None and compiler.is_file():
+        compiler_record = file_evidence(compiler, purpose="zephyr_c_compiler")
+        compiler_record["version"] = _command_output([str(compiler), "--version"])
+    return {
+        "schema": "autorole.zephyr-build-environment-v1",
+        "module_revisions": revisions,
+        "west_version": _command_output(["west", "--version"]),
+        "sdk_version": (
+            (sdk_root / "sdk_version").read_text(encoding="utf-8").strip()
+            if sdk_root is not None and (sdk_root / "sdk_version").is_file()
+            else None
+        ),
+        "compiler": compiler_record,
+    }
+
+
+__all__ = [
+    "file_evidence",
+    "generator_provenance",
+    "sha256_path",
+    "source_snapshot",
+    "verify_file_evidence",
+    "zephyr_build_environment",
+]

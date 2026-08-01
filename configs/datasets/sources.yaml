@@ -51,6 +51,18 @@ datasets:
         destination: _downloads/condition_monitoring_hydraulic.zip
         extract: {kind: zip, destination: raw}
 
+  metropt3:
+    title: MetroPT-3 Air Production Unit Dataset
+    root_dir: metropt3
+    access: automatic
+    source_page: https://archive.ics.uci.edu/dataset/791/metropt+3+dataset
+    rights_note: CC BY 4.0; UCI dataset 791, DOI 10.24432/C5VW3R.
+    files:
+      - name: official_archive
+        url: https://archive.ics.uci.edu/static/public/791/metropt%2B3%2Bdataset.zip
+        sha256: aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a
+        destination: _downloads/metropt_3_dataset.zip
+
   indoor_fire:
     title: EN54 Fire Detection Dataset v2
     root_dir: indoor_fire

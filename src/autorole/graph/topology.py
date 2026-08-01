@@ -51,19 +51,58 @@ def build_topology(positions: np.ndarray, strategy: Literal["knn", "radius"], ma
     raise ValueError(f"Unknown neighbor strategy: {strategy}")
 
 
-def edge_index_to_topology(edge_index: np.ndarray, num_nodes: int, max_neighbors: int, edge_weight=None) -> Topology:
+def edge_index_to_topology(
+    edge_index: np.ndarray,
+    num_nodes: int,
+    max_neighbors: int,
+    edge_weight=None,
+) -> Topology:
+    """Convert directed ``source -> destination`` edges to receiver mailbox rows.
+
+    ``Topology.neighbors[receiver]`` contains the source node IDs whose messages the
+    receiver may consume. This direction matches ``route_neighbor_messages`` and is
+    observable for asymmetric measured-connectivity graphs.
+    """
+    edges = np.asarray(edge_index, dtype=np.int64)
+    if edges.ndim != 2 or edges.shape[0] != 2:
+        raise ValueError("edge_index must have shape [2, edges]")
+    if num_nodes <= 0 or max_neighbors <= 0:
+        raise ValueError("num_nodes and max_neighbors must be positive")
+    if edges.shape[1]:
+        valid = (
+            (edges[0] >= 0)
+            & (edges[0] < num_nodes)
+            & (edges[1] >= 0)
+            & (edges[1] < num_nodes)
+        )
+        if not np.all(valid):
+            raise ValueError("edge_index contains an out-of-range endpoint")
+        if np.any(edges[0] == edges[1]):
+            raise ValueError("edge_index contains a self-loop")
+        pairs = [tuple(int(value) for value in edge) for edge in edges.T]
+        if len(pairs) != len(set(pairs)):
+            raise ValueError("edge_index contains duplicate directed edges")
     neigh = -np.ones((num_nodes, max_neighbors), dtype=np.int32)
     dist = np.full((num_nodes, max_neighbors), np.inf, dtype=np.float32)
     counts = np.zeros((num_nodes,), dtype=np.int32)
-    weights = np.ones((edge_index.shape[1],), dtype=np.float32) if edge_weight is None else np.asarray(edge_weight, dtype=np.float32)
-    for e, (src, dst) in enumerate(edge_index.T):
-        src = int(src)
-        slot = int(counts[src])
-        if src < 0 or src >= num_nodes or slot >= max_neighbors:
-            continue
-        neigh[src, slot] = int(dst)
-        dist[src, slot] = 1.0 / max(float(weights[e]), 1e-6)
-        counts[src] += 1
+    weights = (
+        np.ones((edges.shape[1],), dtype=np.float32)
+        if edge_weight is None
+        else np.asarray(edge_weight, dtype=np.float32).reshape(-1)
+    )
+    if weights.size != edges.shape[1]:
+        raise ValueError("edge_weight must contain one value per edge")
+    if np.any(~np.isfinite(weights)) or np.any(weights < 0):
+        raise ValueError("edge_weight values must be finite and non-negative")
+    indegree = np.bincount(edges[1], minlength=num_nodes)
+    if indegree.size and int(indegree.max()) > max_neighbors:
+        raise ValueError("edge_index indegree exceeds max_neighbors; refusing to truncate")
+    for edge, (source, destination) in enumerate(edges.T):
+        source, destination = int(source), int(destination)
+        slot = int(counts[destination])
+        neigh[destination, slot] = source
+        dist[destination, slot] = 1.0 / max(float(weights[edge]), 1e-6)
+        counts[destination] += 1
     return Topology(neighbors=neigh, distances=dist)
 
 
@@ -95,8 +134,13 @@ def _topology_from_edges(num_nodes: int, edges: set[tuple[int, int]], max_neighb
             continue
         adjacency[left].add(right)
         adjacency[right].add(left)
+    largest_degree = max((len(row) for row in adjacency), default=0)
+    if largest_degree > max_neighbors:
+        raise ValueError(
+            f"topology requires degree {largest_degree}, exceeding max_neighbors={max_neighbors}"
+        )
     for node, adjacent in enumerate(adjacency):
-        for slot, neighbor in enumerate(sorted(adjacent)[:max_neighbors]):
+        for slot, neighbor in enumerate(sorted(adjacent)):
             neighbors[node, slot] = neighbor
             distances[node, slot] = 1.0
     return Topology(neighbors=neighbors, distances=distances)
@@ -119,23 +163,52 @@ def named_topology(
 
     edges: set[tuple[int, int]] = set()
     if kind == "line":
+        if num_nodes > 2 and max_neighbors < 2:
+            raise ValueError("line topology needs max_neighbors >= 2 for more than two nodes")
         edges.update((node, node + 1) for node in range(num_nodes - 1))
     elif kind == "star":
+        if num_nodes > 1 and max_neighbors < num_nodes - 1:
+            raise ValueError("exact star topology exceeds max_neighbors at its center")
         edges.update((0, node) for node in range(1, num_nodes))
     elif kind == "ring":
+        if num_nodes > 2 and max_neighbors < 2:
+            raise ValueError("ring topology needs max_neighbors >= 2")
         edges.update((node, (node + 1) % num_nodes) for node in range(num_nodes) if num_nodes > 1)
     elif kind == "mesh":
+        if num_nodes > 1 and max_neighbors < num_nodes - 1:
+            raise ValueError("exact mesh topology exceeds max_neighbors")
         edges.update((left, right) for left in range(num_nodes) for right in range(left + 1, num_nodes))
     elif kind == "random_connected":
+        if num_nodes > 2 and max_neighbors < 2:
+            raise ValueError(
+                "connected random topology needs max_neighbors >= 2 for more than two nodes"
+            )
         rng = np.random.default_rng(seed)
         order = rng.permutation(num_nodes).tolist()
-        for index in range(1, num_nodes):
-            parent = order[int(rng.integers(0, index))]
-            edges.add(tuple(sorted((order[index], parent))))
-        for left in range(num_nodes):
-            for right in range(left + 1, num_nodes):
-                if rng.random() < extra_edge_prob:
-                    edges.add((left, right))
+        edges.update(
+            tuple(sorted((order[index - 1], order[index])))
+            for index in range(1, num_nodes)
+        )
+        degree = np.zeros(num_nodes, dtype=np.int32)
+        for left, right in edges:
+            degree[left] += 1
+            degree[right] += 1
+        candidates = [
+            (left, right)
+            for left in range(num_nodes)
+            for right in range(left + 1, num_nodes)
+            if (left, right) not in edges
+        ]
+        rng.shuffle(candidates)
+        for left, right in candidates:
+            if (
+                degree[left] < max_neighbors
+                and degree[right] < max_neighbors
+                and rng.random() < extra_edge_prob
+            ):
+                edges.add((left, right))
+                degree[left] += 1
+                degree[right] += 1
     else:
         raise ValueError(f"unknown named topology: {kind}")
     return _topology_from_edges(num_nodes, edges, max_neighbors)
