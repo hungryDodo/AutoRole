@@ -9,6 +9,7 @@ from typing import Dict, Sequence
 from autorole.data.types import SensorGraphData
 from autorole.sim.data_replay import SAMPLING_POLICY
 from autorole.train.replay_evaluation import RealizedResourceCost, make_replay_env
+from autorole.train.replay_topology import ReplayTopologySpec
 
 
 def build_replay_schedule_manifest(
@@ -24,6 +25,7 @@ def build_replay_schedule_manifest(
     resource_coefficient: float,
     resource_weights: Sequence[float],
     sampling_policy: str = SAMPLING_POLICY,
+    topology_spec: ReplayTopologySpec | None = None,
 ) -> dict:
     """Resolve every paired window before training and hash its full provenance."""
 
@@ -42,6 +44,7 @@ def build_replay_schedule_manifest(
         topology_seed=topology_seed,
         cost_model=cost,
         sampling_policy=sampling_policy,
+        topology_spec=topology_spec,
     )
     records = []
     for episode_seed in seeds:
@@ -53,6 +56,10 @@ def build_replay_schedule_manifest(
                 "seed": int(episode_seed),
                 "run_id": first.get("run_id"),
                 "source_indices": env.batch.source_indices.astype(int).tolist(),
+                "physical_topology_hash": first["physical_topology_hash"],
+                "policy_topology_hash": first["policy_topology_hash"],
+                "physical_topology_manifest": first["physical_topology_manifest"],
+                "policy_topology_manifest": first["policy_topology_manifest"],
             }
         )
     canonical = {
@@ -61,12 +68,19 @@ def build_replay_schedule_manifest(
         "selection_seed": int(selection_seed),
         "topology_kind": topology_kind,
         "topology_seed": int(topology_seed),
-        "topology_neighbors": env.communication_topology.neighbors.astype(int).tolist(),
+        "topology_spec": None if topology_spec is None else topology_spec.as_dict(),
         "fault_model": "in_memory_default_no_fault",
         "episodes": records,
     }
     encoded = json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()
-    return {**canonical, "sha256": hashlib.sha256(encoded).hexdigest()}
+    return {
+        **canonical,
+        "sha256": hashlib.sha256(encoded).hexdigest(),
+        "resource_cost": {
+            "coefficient": float(resource_coefficient),
+            "weights": [float(value) for value in resource_weights],
+        },
+    }
 
 
 __all__ = ["build_replay_schedule_manifest"]

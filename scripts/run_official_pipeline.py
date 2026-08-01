@@ -133,6 +133,10 @@ def build_jobs(
     log_dir: Path,
     available_datasets: set[str] | None = None,
 ) -> list[Job]:
+    pretrain_checkpoint = getattr(args, "pretrain_checkpoint", None)
+    pretrain_sha256 = getattr(args, "pretrain_checkpoint_sha256", None)
+    if (pretrain_checkpoint is None) != (pretrain_sha256 is None):
+        raise ValueError("pretraining initialization requires both checkpoint path and SHA-256")
     seeds = [int(s) for s in (args.seeds or matrix.get("seeds", [7]))]
     if args.profile == "preliminary" and args.seeds is None:
         seeds = seeds[:1]
@@ -144,6 +148,12 @@ def build_jobs(
     unknown = selected_methods.difference(STAGE_ORDER)
     if unknown:
         raise ValueError(f"unknown staged methods: {sorted(unknown)}")
+    if pretrain_checkpoint is not None and (
+        len(selected_tasks) != 1 or len(seeds) != 1 or "student" not in selected_methods
+    ):
+        raise ValueError(
+            "one pretraining parent may target exactly one task and one seed including student"
+        )
     run_root = ROOT / matrix["artifact_policy"]["official_run_root"]
     if args.profile == "preliminary":
         run_root = run_root / "_exploratory"
@@ -197,6 +207,15 @@ def build_jobs(
                 ]
                 if args.max_steps:
                     cmd.extend(["--max-steps", str(args.max_steps)])
+                if method == "student" and pretrain_checkpoint is not None:
+                    cmd.extend(
+                        [
+                            "--pretrain-checkpoint",
+                            str(pretrain_checkpoint),
+                            "--pretrain-checkpoint-sha256",
+                            str(pretrain_sha256),
+                        ]
+                    )
                 dependencies: tuple[str, ...] = ()
                 if method in PARENT_STAGE:
                     parent_stage = PARENT_STAGE[method]
@@ -314,6 +333,8 @@ def main() -> None:
     parser.add_argument("--skip-preprocess", action="store_true")
     parser.add_argument("--continue-on-error", action="store_true")
     parser.add_argument("--paper-eligible", action="store_true")
+    parser.add_argument("--pretrain-checkpoint")
+    parser.add_argument("--pretrain-checkpoint-sha256")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--task-from-config-name", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()

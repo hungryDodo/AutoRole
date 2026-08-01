@@ -22,6 +22,12 @@ from autorole.train.checkpoints import (
     sha256_file,
     split_fingerprint,
 )
+from autorole.train.pretrain_parent import (
+    build_pretrain_source_contract,
+    build_training_view_evidence,
+    pretrain_checkpoint_contract_fields,
+    validate_pretrain_source_contract_integrity,
+)
 from autorole.train.routing import policy_topology_from_config, route_neighbor_messages
 
 
@@ -128,6 +134,7 @@ def train_multitask_pretrain(
     block_length: int = 4,
     forecast_horizon: int = 1,
     task_weights: Mapping[str, float] = DEFAULT_TASK_WEIGHTS,
+    source_contract: Mapping[str, object] | None = None,
     device: str = "cpu",
     dry_run: bool = False,
 ) -> dict:
@@ -150,19 +157,69 @@ def train_multitask_pretrain(
         forecast_horizon=forecast_horizon,
         seed=seed,
     )
-    steps = len(task.source_indices) if max_steps is None else min(int(max_steps), len(task.source_indices))
+    steps = (
+        len(task.source_indices)
+        if max_steps is None
+        else min(int(max_steps), len(task.source_indices))
+    )
     if steps <= 1:
         raise ValueError("multi-task pretraining needs at least two train steps")
+    data_id = processed_fingerprint(processed)
+    if source_contract is None:
+        source_contract = build_pretrain_source_contract(
+            data,
+            processed,
+            split="train",
+            source_indices=task.source_indices[:steps],
+            view_kind="dataset_native",
+            view_provenance={
+                "node_construction": data.metadata.get(
+                    "node_construction", "dataset_physical_nodes"
+                ),
+                "graph_provenance": data.metadata.get(
+                    "graph_provenance", "dataset_or_absent"
+                ),
+            },
+        )
+    source_contract = validate_pretrain_source_contract_integrity(
+        source_contract, data_fingerprint=data_id
+    )
+    if int(source_contract["source_indices_count"]) != steps:
+        raise ValueError(
+            "pretraining source contract must identify exactly the trained temporal steps"
+        )
+    actual_view = build_training_view_evidence(data, task.source_indices[:steps])
+    if source_contract["training_view"] != actual_view:
+        raise ValueError("pretraining training view data fingerprint differs from its source contract")
+    expected_tasks = set(DEFAULT_TASK_WEIGHTS)
+    if not isinstance(task_weights, Mapping) or set(task_weights).difference(expected_tasks):
+        raise ValueError("task weights contain unsupported objectives")
+    weights = {
+        **DEFAULT_TASK_WEIGHTS,
+        **{key: float(value) for key, value in task_weights.items()},
+    }
+    weight_values = np.asarray([weights[name] for name in sorted(expected_tasks)], dtype=float)
+    if (
+        not np.isfinite(weight_values).all()
+        or np.any(weight_values < 0)
+        or not np.any(weight_values > 0)
+    ):
+        raise ValueError("task weights must be finite, non-negative, and not all zero")
     model = AutoRoleCell(cfg).to(device)
     heads = TemporalPretrainHeads(
         int(cfg["model"]["hidden_dim"]), int(cfg["model"]["sensor_dim"])
     ).to(device)
     if dry_run:
-        return _dry_run_report(model, heads, task, cfg, steps)
+        return {
+            **_dry_run_report(model, heads, task, cfg, steps),
+            "source_contract": {
+                "contract_sha256": source_contract["contract_sha256"],
+                "split_id": source_contract["split_id"],
+                "view_kind": source_contract["view_kind"],
+                "source_indices_count": source_contract["source_indices_count"],
+            },
+        }
 
-    weights = {**DEFAULT_TASK_WEIGHTS, **{key: float(value) for key, value in task_weights.items()}}
-    if any(value < 0 for value in weights.values()):
-        raise ValueError("task weights must be non-negative")
     arrays = {
         "input": task.input[:steps],
         "input_mask": task.input_mask[:steps],
@@ -271,13 +328,23 @@ def train_multitask_pretrain(
         "auxiliary_heads": heads.state_dict(),
         "cfg": cfg,
         "seed": int(seed),
-        "data_fingerprint": processed_fingerprint(processed),
-        "split_id": split_fingerprint(data.split.train),
+        "data_fingerprint": data_id,
+        "split_id": source_contract["split_id"],
+        "view_split_id": split_fingerprint(data.split.train),
         "task_provenance": task.provenance,
         "task_weights": weights,
-        "source_indices": source.tolist(),
+        "source_indices": list(source_contract["source_indices"]),
+        "view_source_indices": source.tolist(),
         "history": history,
     }
+    payload.update(
+        pretrain_checkpoint_contract_fields(
+            model_state=payload["model"],
+            cfg=cfg,
+            source_contract=source_contract,
+            task_provenance=task.provenance,
+        )
+    )
     torch.save(payload, checkpoint)
     report = {
         **_dry_run_report(model, heads, task, cfg, steps),

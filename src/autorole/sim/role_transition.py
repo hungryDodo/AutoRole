@@ -62,8 +62,8 @@ class RoleUpdateDecision:
 class RoleUpdateController:
     """Hold gates between cheap local novelty checks.
 
-    This controller is deterministic and evaluation-safe. PPO must mask held steps in
-    its likelihood objective before this can become a train-time action schedule.
+    The controller itself is deterministic. Evaluation can apply it directly; PPO
+    training must use the accepted-update mask for likelihood and entropy terms.
     """
 
     def __init__(self, node_count: int, gate_count: int, config: RoleUpdateConfig):

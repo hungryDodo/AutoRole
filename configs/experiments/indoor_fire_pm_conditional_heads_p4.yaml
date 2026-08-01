@@ -1,0 +1,6 @@
+include: indoor_fire_pm_conditional_heads.yaml
+
+# One bounded follow-up after the penalty=1 smoke collapsed to zero task
+# coverage. This is an exploratory operating point, not a tuned optimum.
+environment:
+  task_abstain_penalty: 4.0

@@ -12,6 +12,7 @@ from torch import nn
 from torch.distributions import Beta, Independent
 
 from autorole.models.cell import AutoRoleCell
+from autorole.models.conditional_execution import ConditionalHeadExecution
 
 
 ROLE_INTERVENTIONS = (
@@ -69,6 +70,10 @@ class ReplayRolePolicy(nn.Module):
             raise ValueError("latent_dim must be positive")
         if cfg.get("roles", {}).get("mode") != "continuous":
             raise ValueError("real replay PPO requires roles.mode=continuous")
+        if ConditionalHeadExecution.from_config(cfg).enabled:
+            raise ValueError(
+                "replay PPO does not yet optimize the scheduled conditional-head contract"
+            )
         if cfg.get("model", {}).get("quantization", {}).get("mode", "float") != "float":
             raise ValueError("replay PPO currently requires a float warm-start checkpoint")
         if int(cfg["model"]["task_dim"]) != 2:

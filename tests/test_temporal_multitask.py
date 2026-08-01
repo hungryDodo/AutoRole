@@ -8,21 +8,21 @@ from autorole.tasks.temporal_multitask import build_temporal_multitask
 
 
 def _data() -> SensorGraphData:
-    x = np.arange(24, dtype=np.float32).reshape(6, 2, 2)
+    x = np.arange(28, dtype=np.float32).reshape(7, 2, 2)
     mask = np.ones_like(x)
     mask[1, 0, 1] = 0
     return SensorGraphData(
         x=x,
         mask=mask,
-        timestamps=np.arange(6),
+        timestamps=np.arange(7),
         node_ids=["a", "b"],
         channel_names=["x", "y"],
-        labels={"event": np.asarray([0, 0, 1, 1, 0, 0])},
-        metadata={"sequence_reset_indices": [0, 3], "run_ids": ["a"] * 3 + ["b"] * 3},
+        labels={"event": np.asarray([0, 0, 1, 1, 0, 0, 0])},
+        metadata={"sequence_reset_indices": [0, 3], "run_ids": ["a"] * 3 + ["b"] * 4},
         split=SplitInfo(
             train=np.asarray([0, 1, 2, 3, 4]),
             val=np.asarray([5]),
-            test=np.asarray([5]),
+            test=np.asarray([6]),
         ),
     )
 

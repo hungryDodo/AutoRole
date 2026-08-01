@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Dict, Mapping
 
 import numpy as np
@@ -12,6 +12,7 @@ from torch import nn
 from autorole.data.types import SensorGraphData
 from autorole.models.ctde import CentralizedCritic
 from autorole.sim.data_replay import SAMPLING_POLICIES, SAMPLING_POLICY
+from autorole.sim.role_transition import RoleUpdateConfig
 from autorole.train.replay_evaluation import (
     RealizedResourceCost,
     environment_actions,
@@ -26,7 +27,13 @@ from autorole.train.replay_policy import (
     trainable_parameter_count,
 )
 from autorole.train.replay_manifest import build_replay_schedule_manifest
+from autorole.train.replay_topology import ReplayTopologySpec
 from autorole.train.rmappo import compute_gae
+from autorole.train.role_update_rollout import (
+    BatchedRoleUpdateController,
+    masked_ppo_actor_objective,
+    normalize_updated_advantages,
+)
 
 
 @dataclass(frozen=True)
@@ -53,6 +60,23 @@ class ReplayPPOConfig:
     selection_seed: int = 7
     evaluation_episodes: int = 8
     sampling_policy: str = SAMPLING_POLICY
+    topology_regime: str = "static"
+    topology_train_families: tuple[str, ...] = ("ring", "random_connected")
+    topology_held_out_families: tuple[str, ...] = ("line",)
+    topology_virtual_probability: float = 0.5
+    topology_extra_edge_probability: float = 0.25
+    role_update: RoleUpdateConfig = field(default_factory=RoleUpdateConfig)
+
+    def topology_spec(self) -> ReplayTopologySpec:
+        return ReplayTopologySpec(
+            mode=self.topology_regime,
+            static_family=self.topology_kind,
+            topology_seed=self.topology_seed,
+            train_families=self.topology_train_families,
+            held_out_families=self.topology_held_out_families,
+            virtual_probability=self.topology_virtual_probability,
+            extra_edge_probability=self.topology_extra_edge_probability,
+        )
 
     def validate(self) -> None:
         if self.critic_mode not in {"ippo", "rmappo"}:
@@ -76,6 +100,8 @@ class ReplayPPOConfig:
             raise ValueError(
                 f"sampling_policy must be one of {sorted(SAMPLING_POLICIES)}"
             )
+        self.role_update.validate()
+        self.topology_spec().validate()
 
 
 @dataclass
@@ -86,6 +112,8 @@ class ReplayRollout:
     mailbox_metadata: torch.Tensor
     actions: torch.Tensor
     old_log_probs: torch.Tensor
+    role_update_mask: torch.Tensor
+    transition_cost: torch.Tensor
     local_rewards: torch.Tensor
     rewards: torch.Tensor
     advantages: torch.Tensor
@@ -124,6 +152,7 @@ def _validate_replay_length(data: SensorGraphData, cfg: Dict, algorithm: ReplayP
         topology_seed=algorithm.topology_seed,
         cost_model=cost,
         sampling_policy=algorithm.sampling_policy,
+        topology_spec=algorithm.topology_spec(),
     )
     shortest = min(len(segment.indices) for segment in env.batch_factory.segments)
     if shortest < algorithm.horizon + 1:
@@ -161,6 +190,7 @@ def _collect_rollout(
             topology_seed=algorithm.topology_seed,
             cost_model=cost_model,
             sampling_policy=algorithm.sampling_policy,
+            topology_spec=algorithm.topology_spec(),
         )
         for _ in range(algorithm.parallel_envs)
     ]
@@ -182,8 +212,17 @@ def _collect_rollout(
     )}
     resource_costs: list[float] = []
     resource_utilizations: list[float] = []
+    resource_energies_uj: list[float] = []
     active_rows: list[np.ndarray] = []
     payload_rows: list[int] = []
+    attempted_hop_rows: list[int] = []
+    attempted_hop_payload_rows: list[int] = []
+    role_updates = BatchedRoleUpdateController(
+        batch_size,
+        node_count,
+        5,
+        algorithm.role_update,
+    )
     for _ in range(algorithm.horizon):
         batch = observations_to_tensors(observations, agents, cfg, device)
         output = policy.step(
@@ -194,8 +233,15 @@ def _collect_rollout(
             batch.mailbox_metadata,
         )
         hidden = output.hidden
-        gates = output.distribution.sample()
-        log_prob = output.distribution.log_prob(gates)
+        proposed_gates = output.distribution.sample()
+        log_prob = output.distribution.log_prob(proposed_gates)
+        applied = role_updates.step(
+            proposed_gates,
+            batch.sensor,
+            batch.sensor_mask,
+            hidden,
+            batch.mailbox_metadata[..., 0] > 0,
+        )
         value = _critic_step(critic, algorithm.critic_mode, batch.sensor, batch.sensor_mask)
         team_rewards = []
         local_rewards = []
@@ -204,18 +250,25 @@ def _collect_rollout(
             actions = environment_actions(
                 output,
                 agents,
-                gates,
+                applied.gates,
                 batch_index=env_index,
             )
             next_obs, rewards, _, truncations, infos = env.step(actions)
-            ordered_rewards = [float(rewards[agent]) for agent in agents]
+            ordered_rewards = np.asarray(
+                [float(rewards[agent]) for agent in agents], dtype=np.float32
+            ) - applied.transition_cost[env_index].cpu().numpy()
             local_rewards.append(ordered_rewards)
             team_rewards.append(float(np.mean(ordered_rewards)))
             for agent in agents:
                 resource_costs.append(float(infos[agent]["hardware_cost"]))
                 resource_utilizations.append(cost_model.utilization(infos[agent]))
+                resource_energies_uj.append(cost_model.energy_uj(infos[agent]))
                 active_rows.append(np.asarray(infos[agent]["role_active"], dtype=np.float32))
                 payload_rows.append(int(infos[agent]["payload_elements"]))
+                attempted_hop_rows.append(int(infos[agent]["attempted_hops"]))
+                attempted_hop_payload_rows.append(
+                    int(infos[agent]["attempted_hop_payload_elements"])
+                )
             next_observations.append(next_obs)
             if all(truncations.values()) or not next_obs:
                 raise RuntimeError("replay environment ended before the critic bootstrap step")
@@ -223,9 +276,13 @@ def _collect_rollout(
         rows["sensor_mask"].append(batch.sensor_mask)
         rows["mailbox_message"].append(batch.mailbox_message)
         rows["mailbox_metadata"].append(batch.mailbox_metadata)
-        rows["actions"].append(gates)
+        rows["actions"].append(proposed_gates)
         rows["log_probs"].append(log_prob)
-        rows["local_rewards"].append(torch.as_tensor(local_rewards, device=device))
+        rows.setdefault("role_update_mask", []).append(applied.update_mask)
+        rows.setdefault("transition_cost", []).append(applied.transition_cost)
+        rows["local_rewards"].append(
+            torch.as_tensor(np.asarray(local_rewards), device=device)
+        )
         rows["rewards"].append(torch.as_tensor(team_rewards, device=device))
         rows["values"].append(value)
         observations = next_observations
@@ -264,6 +321,8 @@ def _collect_rollout(
         mailbox_metadata=torch.stack(rows["mailbox_metadata"]),
         actions=torch.stack(rows["actions"]),
         old_log_probs=torch.stack(rows["log_probs"]),
+        role_update_mask=torch.stack(rows["role_update_mask"]),
+        transition_cost=torch.stack(rows["transition_cost"]),
         local_rewards=torch.stack(rows["local_rewards"]),
         rewards=reward_tensor,
         advantages=actor_advantages,
@@ -273,8 +332,20 @@ def _collect_rollout(
             "mean_local_reward": float(torch.stack(rows["local_rewards"]).mean().cpu()),
             "mean_hardware_cost": float(np.mean(resource_costs)),
             "mean_resource_utilization": float(np.mean(resource_utilizations)),
+            "mean_realized_energy_uj": float(np.mean(resource_energies_uj)),
             "realized_active_rate": active_array.mean(axis=0).tolist(),
             "mean_payload_elements": float(np.mean(payload_rows)),
+            "mean_attempted_hops": float(np.mean(attempted_hop_rows)),
+            "mean_attempted_hop_payload_elements": float(
+                np.mean(attempted_hop_payload_rows)
+            ),
+            "role_update_mode": algorithm.role_update.mode,
+            "role_update_rate": float(
+                torch.stack(rows["role_update_mask"]).float().mean().cpu()
+            ),
+            "mean_transition_cost": float(
+                torch.stack(rows["transition_cost"]).mean().cpu()
+            ),
         },
     )
 
@@ -348,6 +419,8 @@ def train_replay_ppo(
         cost_model=cost_model,
         sampling_policy=algorithm.sampling_policy,
         device=torch_device,
+        topology_spec=algorithm.topology_spec(),
+        role_update_config=algorithm.role_update,
     )
     initial = evaluate_replay_policy(policy, data, cfg, **evaluation_kwargs)
     train_seeds = [
@@ -369,6 +442,7 @@ def train_replay_ppo(
             resource_coefficient=algorithm.resource_coefficient,
             resource_weights=algorithm.resource_weights,
             sampling_policy=algorithm.sampling_policy,
+            topology_spec=algorithm.topology_spec(),
         ),
         "evaluation": build_replay_schedule_manifest(
             data,
@@ -382,6 +456,7 @@ def train_replay_ppo(
             resource_coefficient=algorithm.resource_coefficient,
             resource_weights=algorithm.resource_weights,
             sampling_policy=algorithm.sampling_policy,
+            topology_spec=algorithm.topology_spec(),
         ),
     }
     history = []
@@ -395,19 +470,22 @@ def train_replay_ppo(
             rollout_seed=seed * 10_000 + update,
             device=torch_device,
         )
-        advantages = (rollout.advantages - rollout.advantages.mean()) / (
-            rollout.advantages.std(unbiased=False) + 1e-6
+        advantages = normalize_updated_advantages(
+            rollout.advantages,
+            rollout.role_update_mask,
         )
         actor_loss_value = value_loss_value = 0.0
         for _ in range(algorithm.ppo_epochs):
             log_probs, entropy = _policy_sequence(policy, rollout, cfg)
-            ratio = torch.exp(log_probs - rollout.old_log_probs)
-            unclipped = ratio * advantages
-            clipped = ratio.clamp(
-                1.0 - algorithm.clip_ratio, 1.0 + algorithm.clip_ratio
-            ) * advantages
-            actor_loss = -torch.minimum(unclipped, clipped).mean()
-            actor_objective = actor_loss - algorithm.entropy_coefficient * entropy.mean()
+            actor_loss, actor_objective = masked_ppo_actor_objective(
+                log_probs,
+                rollout.old_log_probs,
+                advantages,
+                entropy,
+                rollout.role_update_mask,
+                clip_ratio=algorithm.clip_ratio,
+                entropy_coefficient=algorithm.entropy_coefficient,
+            )
             actor_optimizer.zero_grad()
             actor_objective.backward()
             nn.utils.clip_grad_norm_(policy.trainable_parameters(), algorithm.max_grad_norm)
@@ -450,6 +528,7 @@ def train_replay_ppo(
         "critic_mode": algorithm.critic_mode,
         "role_mode": algorithm.role_mode,
         "role_latent_dim": algorithm.role_latent_dim,
+        "role_update": asdict(algorithm.role_update),
         "seed": int(seed),
         "trainable_actor_parameters": trainable_parameter_count(policy),
         "critic_parameters": sum(parameter.numel() for parameter in critic.parameters()),

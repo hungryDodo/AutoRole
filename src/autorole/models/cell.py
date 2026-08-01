@@ -6,6 +6,7 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
+from autorole.models.conditional_execution import ConditionalHeadExecution
 from autorole.models.quant import Q7_SCALE, fake_quant_q7, fake_trunc_q7, q7_linear
 from autorole.models.role_decoder import RoleActionTensor, build_role_decoder
 
@@ -45,6 +46,7 @@ class AutoRoleCell(nn.Module):
             raise ValueError(
                 "continuous role_latent_dim must equal role_count in the legacy export-compatible cell"
             )
+        self.conditional_head_execution = ConditionalHeadExecution.from_config(cfg)
 
         self.sensor_encoder = nn.Sequential(
             nn.Linear(self.sensor_dim * 2, se), nn.ReLU(), nn.Linear(se, se), nn.ReLU()
@@ -67,6 +69,8 @@ class AutoRoleCell(nn.Module):
         self.msg_head = nn.Linear(self.hidden_dim + role_count, self.message_dim)
         self.task_head = nn.Linear(self.hidden_dim, self.task_dim)
         self.role_decoder = build_role_decoder(cfg)
+        self.reset_head_execution_counters()
+        self.reset_head_execution_schedule()
 
     @property
     def qat_q7(self) -> bool:
@@ -114,7 +118,108 @@ class AutoRoleCell(nn.Module):
         missing = 1.0 - degree_feat
         return torch.cat([mean, maxv, degree_feat.unsqueeze(-1), missing.unsqueeze(-1)], dim=-1)
 
-    def forward_step(self, sensor, sensor_mask, h, mailbox_msg, mailbox_meta) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    def reset_head_execution_counters(self) -> None:
+        self._head_execution_counters = {
+            "message_head_calls": 0,
+            "task_head_calls": 0,
+            "message_head_rows": 0,
+            "task_head_rows": 0,
+            "message_head_skips": 0,
+            "task_head_skips": 0,
+        }
+
+    def reset_head_execution_schedule(self) -> None:
+        """Reset non-checkpointed duty credit, cached outputs, and validity."""
+
+        self._head_schedule_credit: dict[str, torch.Tensor] = {}
+        self._head_output_cache: dict[str, torch.Tensor] = {}
+        self._last_head_active: dict[str, torch.Tensor] = {}
+
+    def head_execution_validity(self) -> dict[str, torch.Tensor]:
+        """Return fresh-output masks from the most recent forward."""
+
+        return {name: value.clone() for name, value in self._last_head_active.items()}
+
+    def train(self, mode: bool = True):
+        if mode != self.training:
+            self.reset_head_execution_schedule()
+        return super().train(mode)
+
+    def head_execution_counters(self) -> dict[str, int]:
+        """Return host-testable evidence of actual head dispatches and skipped rows."""
+
+        return dict(self._head_execution_counters)
+
+    def _scheduled_head_active(
+        self, name: str, gate: torch.Tensor
+    ) -> torch.Tensor:
+        gate_q8 = torch.round(gate.detach() * 255.0).clamp(0, 255).to(torch.int32)
+        credit = self._head_schedule_credit.get(name)
+        if credit is None or credit.shape != gate_q8.shape or credit.device != gate.device:
+            credit = torch.zeros_like(gate_q8, dtype=torch.int32, device=gate.device)
+        total = credit + gate_q8
+        active = total >= self.conditional_head_execution.credit_denominator_q8
+        self._head_schedule_credit[name] = (
+            total
+            - active.to(torch.int32)
+            * self.conditional_head_execution.credit_denominator_q8
+        )
+        return active
+
+    def _execute_head(
+        self,
+        name: str,
+        layer: nn.Linear,
+        inputs: torch.Tensor,
+        active: torch.Tensor | None,
+        *,
+        qat_q7: bool,
+        tanh: bool,
+    ) -> torch.Tensor:
+        flattened = inputs.reshape(-1, inputs.shape[-1])
+        row_count = flattened.shape[0]
+        if active is None:
+            selected = flattened
+            active_count = row_count
+            active_flat = None
+        else:
+            active_flat = active.reshape(-1).to(dtype=torch.bool)
+            active_count = int(active_flat.sum().item())
+            selected = flattened[active_flat]
+        self._head_execution_counters[f"{name}_skips"] += row_count - active_count
+        if active_count == 0:
+            cached = self._head_output_cache.get(name)
+            if cached is None or cached.shape != (*inputs.shape[:-1], layer.out_features):
+                cached = inputs.new_zeros((*inputs.shape[:-1], layer.out_features))
+            self._last_head_active[name] = active.reshape(inputs.shape[:-1]).clone()
+            self._head_output_cache[name] = cached.detach().clone()
+            return cached.clone()
+
+        self._head_execution_counters[f"{name}_calls"] += 1
+        self._head_execution_counters[f"{name}_rows"] += active_count
+        output = q7_linear(selected, layer, relu=False) if qat_q7 else layer(selected)
+        if tanh and not qat_q7:
+            output = torch.tanh(output)
+        if active_flat is None:
+            full = output.reshape(*inputs.shape[:-1], layer.out_features)
+            self._last_head_active[name] = torch.ones(
+                inputs.shape[:-1], dtype=torch.bool, device=inputs.device
+            )
+            self._head_output_cache[name] = full.detach().clone()
+            return full
+        cached = self._head_output_cache.get(name)
+        if cached is None or cached.shape != (*inputs.shape[:-1], layer.out_features):
+            cached = inputs.new_zeros((*inputs.shape[:-1], layer.out_features))
+        merged = cached.reshape(row_count, layer.out_features).clone()
+        merged[active_flat] = output
+        full = merged.reshape(*inputs.shape[:-1], layer.out_features)
+        self._last_head_active[name] = active.reshape(inputs.shape[:-1]).clone()
+        self._head_output_cache[name] = full.detach().clone()
+        return full
+
+    def forward_step(
+        self, sensor, sensor_mask, h, mailbox_msg, mailbox_meta
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
         if self.qat_q7:
             valid_sensor = (sensor_mask > 0).to(sensor.dtype)
             sensor_input = torch.cat(
@@ -139,10 +244,34 @@ class AutoRoleCell(nn.Module):
                     torch.argmax(role_logits, dim=-1), num_classes=role_logits.shape[-1]
                 ).to(role_logits.dtype) * (127.0 * Q7_SCALE)
                 role_condition = role_soft + (role_hard - role_soft).detach()
-            msg = q7_linear(
-                torch.cat([h_next, role_condition], dim=-1), self.msg_head, relu=False
+            action = self.decode_role(role_logits)
+            conditional = self.conditional_head_execution.enabled and not self.training
+            message_active = (
+                self._scheduled_head_active("message", action.message)
+                if conditional
+                else None
             )
-            task = q7_linear(h_next, self.task_head, relu=False)
+            task_active = (
+                self._scheduled_head_active("task", action.task)
+                if conditional
+                else None
+            )
+            msg = self._execute_head(
+                "message_head",
+                self.msg_head,
+                torch.cat([h_next, role_condition], dim=-1),
+                message_active,
+                qat_q7=True,
+                tanh=False,
+            )
+            task = self._execute_head(
+                "task_head",
+                self.task_head,
+                h_next,
+                task_active,
+                qat_q7=True,
+                tanh=False,
+            )
             return h_next, role_logits, msg, task
 
         e = self.sensor_encoder(torch.cat([sensor, sensor_mask], dim=-1))
@@ -154,8 +283,22 @@ class AutoRoleCell(nn.Module):
             role_condition = role_logits.clamp(-1.0, 1.0)
         else:
             role_condition = torch.softmax(role_logits, dim=-1)
-        msg = torch.tanh(self.msg_head(torch.cat([h_next, role_condition], dim=-1)))
-        task = self.task_head(h_next)
+        msg = self._execute_head(
+            "message_head",
+            self.msg_head,
+            torch.cat([h_next, role_condition], dim=-1),
+            None,
+            qat_q7=False,
+            tanh=True,
+        )
+        task = self._execute_head(
+            "task_head",
+            self.task_head,
+            h_next,
+            None,
+            qat_q7=False,
+            tanh=False,
+        )
         return h_next, role_logits, msg, task
 
     def decode_role(self, role_signal: torch.Tensor) -> RoleActionTensor:

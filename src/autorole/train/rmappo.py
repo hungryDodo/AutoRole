@@ -10,6 +10,7 @@ from torch import nn
 from torch.distributions import Beta, Independent
 
 from autorole.models.ctde import CentralizedCritic, DecentralizedActor
+from autorole.models.conditional_execution import ConditionalHeadExecution
 
 
 @dataclass(frozen=True)
@@ -81,6 +82,10 @@ class ContinuousRolePolicy(nn.Module):
         super().__init__()
         if cfg.get("roles", {}).get("mode") != "continuous":
             raise ValueError("RMAPPO continuous-role policy requires roles.mode=continuous")
+        if ConditionalHeadExecution.from_config(cfg).enabled:
+            raise ValueError(
+                "RMAPPO does not yet optimize the scheduled conditional-head contract"
+            )
         self.actor = DecentralizedActor(cfg)
         self.concentration = float(concentration)
         if self.concentration <= 0:

@@ -8,8 +8,7 @@ import subprocess
 import sys
 import torch
 
-from autorole.data.types import SensorGraphData, SplitInfo, save_sensor_graph
-from autorole.models.cell import AutoRoleCell
+from autorole.data.types import save_sensor_graph
 from autorole.models.ctde import CentralizedCritic
 from autorole.sim.data_replay import BINARY_BALANCED_SAMPLING_POLICY
 from autorole.sim.role_transition import RoleUpdateConfig
@@ -17,6 +16,7 @@ from autorole.train.checkpoints import processed_fingerprint, split_fingerprint
 from autorole.train.replay_evaluation import (
     RealizedResourceCost,
     evaluate_replay_policy,
+    observations_to_tensors,
 )
 from autorole.train.replay_policy import LocalValueCritic, ReplayRolePolicy
 from autorole.train.replay_ppo import (
@@ -25,88 +25,41 @@ from autorole.train.replay_ppo import (
     _policy_sequence,
     train_replay_ppo,
 )
-from autorole.utils.config import load_config
+from replay_test_support import (
+    binary_segment_data as _binary_segment_data,
+    policy_inputs as _inputs,
+    replay_config as _config,
+    replay_data as _data,
+    warm_start as _warm_start,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _config() -> dict:
-    cfg = load_config("configs/continuous_role_smoke.yaml")
-    cfg["data"].update(num_nodes=3, num_steps=24)
-    cfg["model"].update(
-        sensor_dim=2,
-        hidden_dim=8,
-        message_dim=4,
-        task_dim=2,
-        sensor_embed_dim=8,
-        msg_embed_dim=8,
-        role_count=5,
-        role_latent_dim=5,
-        state_depth=2,
+def test_replay_observation_metadata_matches_firmware_q7_slots() -> None:
+    cfg = _config()
+    cfg["hardware"]["max_mailbox_neighbors"] = 6
+    observation = {
+        "node-0": {
+            "sensor": np.zeros(2, dtype=np.float32),
+            "sensor_mask": np.ones(2, dtype=np.float32),
+            "mailbox_message": np.zeros((6, 4), dtype=np.float32),
+            "mailbox_valid": np.asarray([1, 1, 0, 0, 0, 0], dtype=np.float32),
+            "mailbox_age": np.asarray([1, 2, 0, 0, 0, 0], dtype=np.float32),
+        }
+    }
+
+    batch = observations_to_tensors([observation], ["node-0"], cfg, torch.device("cpu"))
+
+    torch.testing.assert_close(
+        batch.mailbox_metadata[0, 0, :, 0],
+        torch.tensor([127, 127, 0, 0, 0, 0], dtype=torch.float32) / 128,
     )
-    cfg["graph"]["max_neighbors"] = 2
-    cfg["hardware"]["max_mailbox_neighbors"] = 2
-    return cfg
-
-
-def _data() -> SensorGraphData:
-    rng = np.random.default_rng(19)
-    values = rng.normal(size=(24, 3, 2)).astype(np.float32)
-    labels = (np.arange(24)[:, None] % 3 == 0).astype(np.float32)
-    labels = np.repeat(labels, 3, axis=1)
-    return SensorGraphData(
-        x=values,
-        mask=np.ones_like(values),
-        timestamps=np.arange(24, dtype=np.float64),
-        node_ids=["node-0", "node-1", "node-2"],
-        channel_names=["temperature", "particulate"],
-        labels={"event": labels},
-        metadata={
-            "dataset": "replay_ppo_fixture",
-            "groups_by_time": ["train-run"] * 12
-            + ["val-run"] * 6
-            + ["test-run"] * 6,
-            "sequence_reset_indices": [0, 12, 18],
-        },
-        split=SplitInfo(
-            train=np.arange(0, 12, dtype=np.int64),
-            val=np.arange(12, 18, dtype=np.int64),
-            test=np.arange(18, 24, dtype=np.int64),
-        ),
+    torch.testing.assert_close(
+        batch.mailbox_metadata[0, 0, :, 3],
+        torch.tensor([21, 42, 63, 84, 105, 127], dtype=torch.float32) / 128,
     )
-
-
-def _warm_start(cfg: dict) -> dict[str, torch.Tensor]:
-    torch.manual_seed(29)
-    return AutoRoleCell(cfg).state_dict()
-
-
-def _binary_segment_data() -> SensorGraphData:
-    data = _data()
-    data.labels["event"][:6] = 0
-    data.labels["event"][6:12] = 1
-    data.labels["event"][12:15] = 0
-    data.labels["event"][15:18] = 1
-    data.metadata["groups_by_time"] = (
-        ["train-normal"] * 6
-        + ["train-fault"] * 6
-        + ["val-normal"] * 3
-        + ["val-fault"] * 3
-        + ["test-run"] * 6
-    )
-    data.metadata["sequence_reset_indices"] = [0, 6, 12, 15, 18]
-    return data
-
-
-def _inputs(cfg: dict):
-    torch.manual_seed(31)
-    sensor = torch.randn(2, 3, 2)
-    mask = torch.ones_like(sensor)
-    hidden = torch.zeros(2, 3, 8)
-    messages = torch.randn(2, 3, 2, 4)
-    metadata = torch.ones(2, 3, 2, 4)
-    return sensor, mask, hidden, messages, metadata
 
 
 def test_five_dimensional_latent_has_exact_direct_warm_start() -> None:
@@ -277,6 +230,8 @@ def test_real_replay_rollout_recomputes_same_log_probability(critic_mode: str) -
     recomputed, _ = _policy_sequence(policy, rollout, cfg)
 
     torch.testing.assert_close(recomputed, rollout.old_log_probs)
+    assert torch.all(rollout.role_update_mask)
+    assert not torch.any(rollout.transition_cost)
     torch.testing.assert_close(rollout.rewards, rollout.local_rewards.mean(dim=-1))
     expected_return_shape = (3, 2) if critic_mode == "rmappo" else (3, 2, 3)
     assert rollout.returns.shape == expected_return_shape
@@ -324,9 +279,39 @@ def test_ippo_and_rmappo_one_update_use_paired_real_windows() -> None:
     assert np.isfinite(rmappo["history"][-1]["value_loss"])
 
 
+def test_pairing_hash_depends_on_windows_not_resource_penalty() -> None:
+    from autorole.train.replay_manifest import build_replay_schedule_manifest
+
+    common = dict(
+        data=_binary_segment_data(),
+        cfg=_config(),
+        split="train",
+        seeds=[7, 13],
+        horizon=3,
+        selection_seed=17,
+        topology_kind="ring",
+        topology_seed=23,
+        sampling_policy=BINARY_BALANCED_SAMPLING_POLICY,
+    )
+    baseline = build_replay_schedule_manifest(
+        **common, resource_coefficient=0.0, resource_weights=(1, 1, 1, 1, 1)
+    )
+    measured = build_replay_schedule_manifest(
+        **common, resource_coefficient=0.15, resource_weights=(0.15, 0.08, 6.46, 0.05, 0)
+    )
+
+    assert baseline["sha256"] == measured["sha256"]
+    assert baseline["resource_cost"] != measured["resource_cost"]
+
+
 def test_replay_ppo_cli_dry_run_validates_checkpoint_contract(tmp_path: Path) -> None:
     cfg = _config()
     data = _binary_segment_data()
+    data.edge_index = np.asarray(
+        [[0, 1, 1, 2, 2, 0], [1, 0, 2, 1, 0, 2]], dtype=np.int64
+    )
+    data.edge_weight = np.ones(data.edge_index.shape[1], dtype=np.float32)
+    data.metadata["graph_provenance"] = "fixture/edges.csv"
     processed = tmp_path / "processed"
     checkpoint = tmp_path / "student.pt"
     save_sensor_graph(data, processed)
@@ -352,6 +337,12 @@ def test_replay_ppo_cli_dry_run_validates_checkpoint_contract(tmp_path: Path) ->
             "--methods",
             "ippo_direct",
             "rmappo_latent",
+            "--topology-regime",
+            "episode_hybrid",
+            "--role-update-mode",
+            "periodic",
+            "--role-update-interval",
+            "3",
             "--dry-run",
         ],
         check=True,
@@ -363,3 +354,67 @@ def test_replay_ppo_cli_dry_run_validates_checkpoint_contract(tmp_path: Path) ->
     assert payload["optimized_action"] == "five_stochastic_resource_gates_only"
     assert payload["replay_sampling_policy"] == BINARY_BALANCED_SAMPLING_POLICY
     assert payload["variants"] == ["ippo_direct", "rmappo_latent_d5"]
+    assert payload["replay_topology_spec"]["mode"] == "episode_hybrid"
+    assert payload["policy_topology_regime"] == "episode_hybrid"
+    assert payload["role_update"]["mode"] == "periodic"
+    assert payload["role_update"]["interval"] == 3
+    assert "only when" in payload["role_update_likelihood_semantics"]
+    assert len(payload["physical_topology_hash"]) == 64
+    assert payload["training_budget"]["updates"] == 12
+    assert payload["training_budget"]["evaluation_split"] == "val"
+
+
+def test_replay_ppo_cli_accepts_compatible_multitask_virtual_view_warm_start(
+    tmp_path: Path,
+) -> None:
+    cfg = _config()
+    data = _binary_segment_data()
+    data.edge_index = np.asarray(
+        [[0, 1, 1, 2, 2, 0], [1, 0, 2, 1, 0, 2]], dtype=np.int64
+    )
+    data.edge_weight = np.ones(data.edge_index.shape[1], dtype=np.float32)
+    data.metadata.update(
+        coordinate_provenance="seeded_virtual_uniform:seed=23",
+        graph_provenance="seeded_virtual:random_connected:seed=23",
+        topology_claim="communication_domain_randomization_not_physical_geometry",
+    )
+    processed = tmp_path / "processed"
+    checkpoint = tmp_path / "multitask_pretrain.pt"
+    save_sensor_graph(data, processed)
+    torch.save(
+        {
+            "stage": "multitask_pretrain",
+            "cfg": cfg,
+            "model": _warm_start(cfg),
+            "data_fingerprint": processed_fingerprint(processed),
+            "split_id": split_fingerprint(data.split.train),
+        },
+        checkpoint,
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/train_replay_ppo.py"),
+            "--processed",
+            str(processed),
+            "--checkpoint",
+            str(checkpoint),
+            "--methods",
+            "rmappo_latent",
+            "--topology-regime",
+            "seeded_virtual",
+            "--dry-run",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    payload = json.loads(completed.stdout)
+    assert payload["checkpoint_stage"] == "multitask_pretrain"
+    assert payload["policy_topology_regime"] == "seeded_virtual"
+    assert payload["processed_topology_provenance"]["edge_count"] > 0
+    assert payload["processed_topology_provenance"]["real_topology_eligible"] is False
+    assert payload["run_kind"] == "exploratory"
+    assert payload["paper_eligible"] is False

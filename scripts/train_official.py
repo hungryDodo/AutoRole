@@ -43,6 +43,14 @@ def main() -> None:
         "--init-checkpoint",
         help="Required student/AutoRole parent checkpoint for AutoRole or QAT.",
     )
+    parser.add_argument(
+        "--pretrain-checkpoint",
+        help="Optional multitask_pretrain initialization parent for the student stage.",
+    )
+    parser.add_argument(
+        "--pretrain-checkpoint-sha256",
+        help="Required expected SHA-256 when --pretrain-checkpoint is supplied.",
+    )
     args = parser.parse_args()
     try:
         cfg = apply_overrides(load_config(args.config), args.overrides)
@@ -65,6 +73,8 @@ def main() -> None:
         paper_eligible=args.paper_eligible,
         teacher_checkpoint=args.teacher_checkpoint,
         init_checkpoint=args.init_checkpoint,
+        pretrain_checkpoint=args.pretrain_checkpoint,
+        pretrain_checkpoint_sha256=args.pretrain_checkpoint_sha256,
     )
     print(f"wrote {args.out} rows={len(rows)}")
 

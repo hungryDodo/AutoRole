@@ -60,6 +60,9 @@ def chain_fingerprint(cfg: dict, *, task: str, seed: int) -> str:
     stable = deepcopy(cfg)
     stable.setdefault("roles", {})["mode"] = "stage_managed"
     stable.setdefault("model", {})["quantization"] = {"mode": "stage_managed"}
+    conditional = stable["model"].get("conditional_head_execution")
+    if isinstance(conditional, dict):
+        conditional["mode"] = "stage_managed"
     stable["seed"] = int(seed)
     return config_fingerprint({"config": stable, "task": str(task)})
 
@@ -107,25 +110,26 @@ def save_stage_checkpoint(
     seed: int,
     parent_checkpoint: str | None,
     parent_sha256: str | None,
+    initialization_parent: dict | None = None,
 ) -> str:
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    torch.save(
-        {
-            "model": model.state_dict(),
-            "cfg": cfg,
-            "stage": stage,
-            "data_fingerprint": data_fingerprint,
-            "split_id": split_id,
-            "chain_id": chain_id,
-            "task": str(task),
-            "seed": int(seed),
-            "config_fingerprint": config_fingerprint(cfg),
-            "parent_checkpoint": parent_checkpoint,
-            "parent_sha256": parent_sha256,
-        },
-        destination,
-    )
+    payload = {
+        "model": model.state_dict(),
+        "cfg": cfg,
+        "stage": stage,
+        "data_fingerprint": data_fingerprint,
+        "split_id": split_id,
+        "chain_id": chain_id,
+        "task": str(task),
+        "seed": int(seed),
+        "config_fingerprint": config_fingerprint(cfg),
+        "parent_checkpoint": parent_checkpoint,
+        "parent_sha256": parent_sha256,
+    }
+    if initialization_parent is not None:
+        payload["initialization_parent"] = initialization_parent
+    torch.save(payload, destination)
     return sha256_file(destination)
 
 

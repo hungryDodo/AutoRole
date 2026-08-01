@@ -23,15 +23,18 @@ from autorole.train.checkpoints import (
     load_parent_checkpoint,
     processed_fingerprint,
     save_stage_checkpoint,
+    sha256_file,
     split_fingerprint,
 )
-from autorole.train.evaluation import evaluate_model_splits
+from autorole.train.evaluation import EVALUATION_PROTOCOL, evaluate_model_splits
 from autorole.train.losses import (
+    conditional_expected_task_loss,
     continuous_action_budget_loss,
     distill_loss,
     event_loss,
 )
 from autorole.train.precision import resolve_training_precision
+from autorole.train.pretrain_parent import initialize_student_from_pretrain_parent
 from autorole.train.routing import policy_topology_from_config, route_neighbor_messages
 from autorole.train.sampling import training_indices
 
@@ -61,7 +64,9 @@ def _git_commit() -> str:
         return "unknown"
 
 
-def _cfg_for_data(cfg: Dict, data, task: str, stage: str) -> Dict:
+def stage_config_for_data(cfg: Dict, data, task: str, stage: str) -> Dict:
+    """Resolve the exact stage configuration saved in a training checkpoint."""
+
     output = deepcopy(cfg)
     output.setdefault("data", {})["num_nodes"] = len(data.node_ids)
     output.setdefault("model", {})["sensor_dim"] = int(data.x.shape[-1])
@@ -77,10 +82,14 @@ def _cfg_for_data(cfg: Dict, data, task: str, stage: str) -> Dict:
         quantization["enabled"] = True
         quantization["mode"] = "qat_q7"
         quantization["int_bits"] = 8
+    elif output["model"].get("conditional_head_execution", {}).get("mode") == (
+        "scheduled_duty_cycle"
+    ):
+        output["model"]["conditional_head_execution"]["mode"] = "disabled"
     return output
 
 
-def _make_task_arrays(data, cfg: Dict, task: str):
+def make_task_arrays(data, cfg: Dict, task: str):
     if task == "masked_field_reconstruction":
         sample = make_masked_reconstruction(
             data,
@@ -155,9 +164,18 @@ def train_official_stage(
     paper_eligible: bool = False,
     teacher_checkpoint: str | None = None,
     init_checkpoint: str | None = None,
+    pretrain_checkpoint: str | None = None,
+    pretrain_checkpoint_sha256: str | None = None,
 ) -> list[dict]:
     if stage not in STAGES:
         raise ValueError(f"unknown stage {stage!r}; expected one of {STAGES}")
+    pretrain_requested = pretrain_checkpoint is not None or pretrain_checkpoint_sha256 is not None
+    if (pretrain_checkpoint is None) != (pretrain_checkpoint_sha256 is None):
+        raise ValueError("pretraining initialization requires both checkpoint path and SHA-256")
+    if pretrain_requested and stage != "student":
+        raise ValueError(
+            "multitask pretraining initialization is allowed only for the student stage"
+        )
     torch.manual_seed(int(seed))
     data = load_sensor_graph(processed)
     if paper_eligible and data.metadata.get("split_paper_eligible") is False:
@@ -165,12 +183,12 @@ def train_official_stage(
             "processed split is exploratory; complete the declared multi-fold protocol "
             "before marking a run paper-eligible"
         )
-    cfg = _cfg_for_data(cfg, data, task, stage)
+    cfg = stage_config_for_data(cfg, data, task, stage)
     cfg["seed"] = int(seed)
     data_id = processed_fingerprint(processed)
     split_id = split_fingerprint(data.split.train)
     chain_id = chain_fingerprint(cfg, task=task, seed=seed)
-    x_np, mask_np, target_np, target_mask_np, mode = _make_task_arrays(data, cfg, task)
+    x_np, mask_np, target_np, target_mask_np, mode = make_task_arrays(data, cfg, task)
     training_cfg = cfg.get("training", {})
     sequence_chunk = int(training_cfg.get("sequence_chunk", 16))
     train_indices = training_indices(
@@ -210,6 +228,7 @@ def train_official_stage(
     parent_path: Path | None = None
     parent_sha256: str | None = None
     teacher: CentralizedTeacher | None = None
+    initialization_parent: dict | None = None
     rows: list[dict] = []
     if stage == "teacher":
         model: torch.nn.Module = CentralizedTeacher(cfg).to(device)
@@ -230,6 +249,18 @@ def train_official_stage(
         teacher.eval()
         teacher.requires_grad_(False)
         model = AutoRoleCell(cfg).to(device)
+        if pretrain_checkpoint is not None and pretrain_checkpoint_sha256 is not None:
+            initialization_parent = initialize_student_from_pretrain_parent(
+                model,
+                cfg,
+                pretrain_checkpoint,
+                expected_sha256=pretrain_checkpoint_sha256,
+                data_fingerprint=data_id,
+                split_id=split_id,
+                train_indices=data.split.train,
+                seed=seed,
+                device=device,
+            )
         checkpoint_name = "student.pt"
     else:
         expected_parent = "student" if stage == "autorole" else "autorole"
@@ -299,6 +330,10 @@ def train_official_stage(
             for index in data.metadata.get("sequence_reset_indices", [0])
         }
         policy_topology = policy_topology_from_config(data, cfg)
+        conditional_heads = model.conditional_head_execution.enabled
+        abstain_penalty = float(
+            cfg.get("environment", {}).get("task_abstain_penalty", 1.0)
+        )
         for epoch in range(int(epochs)):
             hidden = torch.zeros(1, node_count, hidden_dim, device=device)
             messages = torch.zeros(
@@ -331,15 +366,31 @@ def train_official_stage(
                             messages,
                             metadata,
                         )
-                        task_sum = task_sum + _task_loss(
-                            prediction,
-                            target[time_index : time_index + 1],
-                            None
-                            if target_mask is None
-                            else target_mask[time_index : time_index + 1],
-                            mode,
-                            class_weights,
-                        )
+                        role_action = model.decode_role(role_signal)
+                        if conditional_heads:
+                            task_sum = task_sum + conditional_expected_task_loss(
+                                prediction,
+                                target[time_index : time_index + 1],
+                                role_action.task,
+                                mode=mode,
+                                abstain_penalty=abstain_penalty,
+                                target_mask=(
+                                    None
+                                    if target_mask is None
+                                    else target_mask[time_index : time_index + 1]
+                                ),
+                                class_weights=class_weights,
+                            )
+                        else:
+                            task_sum = task_sum + _task_loss(
+                                prediction,
+                                target[time_index : time_index + 1],
+                                None
+                                if target_mask is None
+                                else target_mask[time_index : time_index + 1],
+                                mode,
+                                class_weights,
+                            )
                         if teacher is not None:
                             with torch.no_grad():
                                 teacher_prediction = teacher(x[time_index : time_index + 1])
@@ -348,10 +399,15 @@ def train_official_stage(
                             )
                         if stage in {"autorole", "qat"}:
                             role_sum = role_sum + continuous_action_budget_loss(
-                                model.decode_role(role_signal).gates
+                                role_action.gates
                             )
+                        routed_outgoing = (
+                            outgoing * role_action.message.unsqueeze(-1)
+                            if conditional_heads
+                            else outgoing
+                        )
                         messages, metadata = route_neighbor_messages(
-                            outgoing, data, slots, meta_dim, policy_topology
+                            routed_outgoing, data, slots, meta_dim, policy_topology
                         )
                     divisor = max(end - start, 1)
                     task_component = task_sum / divisor
@@ -420,6 +476,7 @@ def train_official_stage(
         seed=seed,
         parent_checkpoint=str(parent_path) if parent_path is not None else None,
         parent_sha256=parent_sha256,
+        initialization_parent=initialization_parent,
     )
     metrics_path = out_dir / "metrics.csv"
     _write_metrics(metrics_path, rows)
@@ -439,13 +496,20 @@ def train_official_stage(
             "train_steps": step_count,
             "parent_checkpoint": str(parent_path) if parent_path is not None else None,
             "parent_sha256": parent_sha256,
+            "initialization_parent": initialization_parent,
             "metrics": str(metrics_path),
             "evaluation": str(evaluation_path),
+            "evaluation_protocol": EVALUATION_PROTOCOL,
+            "evaluation_sha256": sha256_file(evaluation_path),
+            "evaluation_checkpoint_sha256": checkpoint_sha256,
             "checkpoint": str(checkpoint_path),
             "checkpoint_sha256": checkpoint_sha256,
             "config_fingerprint": config_fingerprint(cfg),
             "dataset": data.metadata.get("dataset"),
             "epochs": int(epochs),
+            "max_steps_requested": (
+                None if max_steps is None else int(max_steps)
+            ),
             "learning_rate": learning_rate,
             "device": str(device),
             "precision_requested": precision.requested,
@@ -462,4 +526,9 @@ def train_official_stage(
     return rows
 
 
-__all__ = ["STAGES", "train_official_stage"]
+__all__ = [
+    "STAGES",
+    "make_task_arrays",
+    "stage_config_for_data",
+    "train_official_stage",
+]

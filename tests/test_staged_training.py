@@ -12,6 +12,11 @@ import pytest
 import torch
 
 from autorole.data.types import SensorGraphData, SplitInfo, save_sensor_graph
+from autorole.train.checkpoint_evaluation import (
+    evaluation_protocol_current,
+    reevaluate_stage_checkpoint,
+)
+from autorole.train.evaluation import EVALUATION_PROTOCOL
 from autorole.train.official import _route_neighbor_messages, train_official_stage
 from autorole.train.routing import policy_topology_from_config
 from autorole.train.sampling import training_indices
@@ -169,9 +174,27 @@ def test_staged_checkpoint_dag_closes_through_qat(tmp_path: Path) -> None:
     assert manifest["train_steps"] == 5
     assert manifest["paper_eligible"] is False
     assert manifest["learning_rate"] == 0.0002
-    evaluation = json.loads((outputs["qat"] / "evaluation.json").read_text())
+    evaluation_path = outputs["qat"] / "evaluation.json"
+    evaluation = json.loads(evaluation_path.read_text())
     assert set(evaluation) == {"train", "val", "test"}
     assert "validation_selected_threshold" in evaluation["test"]
+    assert evaluation["test"]["evaluation_protocol"] == EVALUATION_PROTOCOL
+    assert manifest["evaluation_protocol"] == EVALUATION_PROTOCOL
+    assert manifest["evaluation_sha256"] == _sha256(evaluation_path)
+    assert evaluation_protocol_current(evaluation_path)
+
+    checkpoint_hash = _sha256(outputs["qat"] / "qat.pt")
+    evaluation_path.write_text("{}\n", encoding="utf-8")
+    assert not evaluation_protocol_current(evaluation_path)
+    result = reevaluate_stage_checkpoint(outputs["qat"] / "qat.pt", device="cpu")
+    assert result["checkpoint_sha256"] == checkpoint_hash
+    assert _sha256(outputs["qat"] / "qat.pt") == checkpoint_hash
+    assert evaluation_protocol_current(evaluation_path)
+    rewritten_manifest = json.loads(
+        (outputs["qat"] / "run_manifest.json").read_text()
+    )
+    assert rewritten_manifest["evaluation_recomputed_from_checkpoint"] is True
+    assert rewritten_manifest["evaluation_sha256"] == _sha256(evaluation_path)
 
 
 def test_staged_training_rejects_wrong_parent_stage(tmp_path: Path) -> None:
@@ -229,13 +252,37 @@ def test_neighbor_routing_uses_sources_and_preserves_gradients() -> None:
         edge_index=np.asarray([[0, 2], [1, 1]], dtype=np.int64),
         edge_weight=np.asarray([0.25, 0.75], dtype=np.float32),
     )
-    messages, metadata = _route_neighbor_messages(outgoing, data, slots=2, meta_dim=4)
+    messages, metadata = _route_neighbor_messages(
+        outgoing,
+        data,
+        slots=2,
+        meta_dim=4,
+        link_quality_mode="edge_weight",
+    )
     assert torch.equal(messages[0, 1], outgoing.detach()[0, [0, 2]])
     assert torch.allclose(metadata[0, 1, :, 2], torch.tensor([0.25, 0.75]))
     messages.sum().backward()
     assert torch.equal(outgoing.grad[0, 1], torch.zeros(2))
     assert torch.equal(outgoing.grad[0, 0], torch.ones(2))
     assert torch.equal(outgoing.grad[0, 2], torch.ones(2))
+
+
+def test_neighbor_routing_marks_inactive_sender_payload_invalid() -> None:
+    outgoing = torch.tensor([[[1.0], [2.0]]])
+    data = SimpleNamespace(
+        edge_index=np.asarray([[0, 1], [1, 0]], dtype=np.int64),
+        edge_weight=None,
+    )
+    active = torch.tensor([[False, True]])
+
+    messages, metadata = _route_neighbor_messages(
+        outgoing, data, slots=1, meta_dim=4, sender_active=active
+    )
+
+    assert messages[0, 1, 0, 0] == 0
+    assert metadata[0, 1, 0, 0] == 0
+    assert messages[0, 0, 0, 0] == 2
+    assert metadata[0, 0, 0, 0] == 127 / 128
 
 
 def test_max_steps_sampling_preserves_causal_chunks_and_both_classes() -> None:
@@ -276,7 +323,25 @@ def test_seeded_policy_topology_is_separate_from_empty_dataset_graph() -> None:
     )
 
     assert torch.equal(messages[0, 0], outgoing[0, [1, 2]])
-    assert metadata[..., 0].sum() == 6
+    assert metadata[..., 0].sum() == 6 * 127 / 128
+    torch.testing.assert_close(
+        metadata[0, 0, :, 3], torch.tensor([63, 127], dtype=torch.float32) / 128
+    )
+
+
+def test_deployable_routing_uses_firmware_constant_link_quality() -> None:
+    outgoing = torch.zeros(1, 2, 1)
+    data = SimpleNamespace(
+        edge_index=np.asarray([[0], [1]], dtype=np.int64),
+        edge_weight=np.asarray([0.25], dtype=np.float32),
+    )
+    _, metadata = _route_neighbor_messages(outgoing, data, slots=6, meta_dim=4)
+
+    torch.testing.assert_close(metadata[0, 1, 0, 2], torch.tensor(127 / 128))
+    torch.testing.assert_close(
+        metadata[0, 1, :, 3],
+        torch.tensor([21, 42, 63, 84, 105, 127], dtype=torch.float32) / 128,
+    )
 
 
 def test_pipeline_builds_dependency_chain_and_scheduler_blocks_descendants(

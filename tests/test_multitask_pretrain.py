@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from autorole.data.types import NormalizationStats, SensorGraphData, SplitInfo, save_sensor_graph
 from autorole.train.multitask_pretrain import train_multitask_pretrain
@@ -84,3 +85,38 @@ def test_multitask_pretrain_one_epoch_writes_auditable_checkpoint(tmp_path: Path
     assert report["history"][0]["loss"] > 0
     assert (output / "multitask_pretrain.pt").is_file()
     assert (output / "report.json").is_file()
+
+
+@pytest.mark.parametrize(
+    "task_weights",
+    [
+        {"unknown": 1.0},
+        {"reconstruction": float("nan")},
+        {
+            "reconstruction": 0.0,
+            "forecast": 0.0,
+            "aggregation": 0.0,
+            "event": 0.0,
+        },
+    ],
+)
+def test_multitask_pretrain_rejects_unusable_task_weights_before_writing(
+    tmp_path: Path, task_weights: dict[str, float]
+) -> None:
+    processed = tmp_path / "processed"
+    data = _fixture(processed)
+    output = tmp_path / "invalid"
+
+    with pytest.raises(ValueError, match="task weights"):
+        train_multitask_pretrain(
+            data,
+            _config(),
+            processed=processed,
+            out_dir=output,
+            epochs=1,
+            max_steps=4,
+            task_weights=task_weights,
+            device="cpu",
+        )
+
+    assert not output.exists()

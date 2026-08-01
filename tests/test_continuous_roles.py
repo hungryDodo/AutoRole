@@ -14,7 +14,38 @@ def test_continuous_decoder_maps_independent_latent_dimensions():
     action = decoder(latent)
 
     assert action.gates.shape == (1, 5)
-    torch.testing.assert_close(action.gates, torch.tensor([[0.0, 0.25, 0.5, 0.75, 1.0]]))
+    torch.testing.assert_close(
+        action.gates,
+        torch.tensor([[0, 64, 128, 192, 255]], dtype=torch.float32) / 255.0,
+    )
+
+
+def test_legacy_decoder_forward_is_hard_exported_q8_with_soft_gradient():
+    decoder = LegacyDiscreteRoleDecoder(load_config("configs/default.yaml"))
+    logits = torch.zeros(1, 5, requires_grad=True)
+    action = decoder(logits)
+
+    assert decoder.action_table_q8.tolist() == [
+        [15, 0, 15, 0, 0],
+        [63, 63, 63, 26, 26],
+        [255, 127, 255, 205, 205],
+        [63, 223, 127, 154, 154],
+        [127, 127, 127, 102, 102],
+    ]
+    torch.testing.assert_close(action.gates, decoder.action_table[0:1])
+    action.gates.sum().backward()
+    assert logits.grad is not None
+    assert torch.count_nonzero(logits.grad) > 0
+
+
+def test_legacy_checkpoint_cannot_override_config_owned_action_table():
+    decoder = LegacyDiscreteRoleDecoder(load_config("configs/default.yaml"))
+    historical = decoder.state_dict()
+    historical["action_table"] = torch.full_like(historical["action_table"], 0.5)
+
+    decoder.load_state_dict(historical, strict=True)
+
+    assert decoder.action_table_q8[1].tolist() == [63, 63, 63, 26, 26]
 
 
 def test_legacy_and_continuous_role_modes_share_actor_interface():

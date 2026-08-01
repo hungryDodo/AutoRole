@@ -9,12 +9,14 @@ import numpy as np
 import torch
 
 from autorole.data.types import SensorGraphData
-from autorole.graph.topology import named_topology
+from autorole.graph.regimes import TopologyRegime
+from autorole.graph.topology import Topology, named_topology
 from autorole.metrics import binary_metrics
 from autorole.sim.data_replay import SAMPLING_POLICY, SensorGraphReplayFactory
 from autorole.sim.parallel_env import AutoRoleParallelEnv
 from autorole.sim.role_transition import RoleUpdateConfig, RoleUpdateController
 from autorole.train.replay_policy import ReplayRolePolicy
+from autorole.train.replay_topology import ReplayTopologySpec, resolve_replay_topologies
 
 
 @dataclass(frozen=True)
@@ -49,14 +51,25 @@ class RealizedResourceCost:
         if active.shape != (5,):
             raise ValueError("role_active must contain five realized scheduler values")
         vector = active.copy()
-        vector[3] = active[3] * float(action["payload_elements"]) / self.message_dim
+        hop_count = float(action.get("attempted_hops", 1.0))
+        if hop_count < 0:
+            raise ValueError("attempted_hops must be non-negative")
+        vector[3] = (
+            active[3]
+            * float(action["payload_elements"])
+            / self.message_dim
+            * hop_count
+        )
         return vector
 
     def __call__(self, action: dict) -> float:
         return self.coefficient * self.utilization(action)
 
+    def energy_uj(self, action: dict) -> float:
+        return float(self.vector(action) @ self.weights)
+
     def utilization(self, action: dict) -> float:
-        return float(self.vector(action) @ self.weights / self.weights.sum())
+        return float(self.energy_uj(action) / self.weights.sum())
 
 
 def observations_to_tensors(
@@ -92,11 +105,12 @@ def observations_to_tensors(
         raise ValueError("real replay requires at least four mailbox metadata dimensions")
     slots = mailbox_message.shape[2]
     metadata = np.zeros((*valid.shape, meta_dim), dtype=np.float32)
-    metadata[..., 0] = valid
+    metadata[..., 0] = valid * (127.0 / 128.0)
     metadata[..., 1] = np.clip(age / 16.0, 0.0, 127.0 / 128.0)
-    metadata[..., 2] = valid
+    metadata[..., 2] = 127.0 / 128.0
     metadata[..., 3] = (
-        np.arange(1, slots + 1, dtype=np.float32) / max(slots, 1)
+        np.asarray([(slot + 1) * 127 // max(slots, 1) for slot in range(slots)])
+        / 128.0
     ).reshape(1, 1, slots)
     return ObservationTensors(
         sensor=torch.as_tensor(sensor, device=device),
@@ -117,10 +131,28 @@ def make_replay_env(
     topology_seed: int,
     cost_model: RealizedResourceCost,
     sampling_policy: str = SAMPLING_POLICY,
+    physical_topology: Topology | None = None,
+    policy_topology_regime: TopologyRegime | None = None,
+    topology_spec: ReplayTopologySpec | None = None,
 ) -> AutoRoleParallelEnv:
     node_count = int(data.x.shape[1])
     max_neighbors = min(int(cfg["graph"]["max_neighbors"]), node_count - 1)
-    topology = named_topology(node_count, topology_kind, max(max_neighbors, 1), topology_seed)
+    if topology_spec is not None and (
+        physical_topology is not None or policy_topology_regime is not None
+    ):
+        raise ValueError("topology_spec cannot be combined with explicit topology objects")
+    if topology_spec is not None:
+        physical_topology, policy_topology_regime = resolve_replay_topologies(
+            data, cfg, topology_spec
+        )
+    if policy_topology_regime is not None and split == "all":
+        raise ValueError("a topology regime requires an explicit train, val, or test split")
+    topology = physical_topology or named_topology(
+        node_count,
+        topology_kind,
+        max(max_neighbors, 1),
+        topology_seed,
+    )
     factory = SensorGraphReplayFactory(
         data,
         split=split,
@@ -134,7 +166,9 @@ def make_replay_env(
         cfg,
         batch_factory=factory,
         physical_topology=topology,
-        communication_topology=topology,
+        communication_topology=None if policy_topology_regime is not None else topology,
+        policy_topology_regime=policy_topology_regime,
+        topology_split=split if split != "all" else "train",
         hardware_cost_model=cost_model,
     )
 
@@ -173,6 +207,7 @@ def evaluate_replay_policy(
     intervention: str = "normal",
     device: torch.device,
     role_update_config: RoleUpdateConfig | None = None,
+    topology_spec: ReplayTopologySpec | None = None,
 ) -> dict:
     if episodes <= 0 or horizon <= 0:
         raise ValueError("evaluation episodes and horizon must be positive")
@@ -186,6 +221,7 @@ def evaluate_replay_policy(
         topology_seed=topology_seed,
         cost_model=cost_model,
         sampling_policy=sampling_policy,
+        topology_spec=topology_spec,
     )
     policy_was_training = policy.training
     policy.eval()
@@ -194,10 +230,14 @@ def evaluate_replay_policy(
     rewards: list[float] = []
     costs: list[float] = []
     utilizations: list[float] = []
+    energies_uj: list[float] = []
     active: list[np.ndarray] = []
     requested: list[np.ndarray] = []
     proposed: list[np.ndarray] = []
     payload_elements: list[int] = []
+    attempted_hops: list[int] = []
+    attempted_hop_payload_elements: list[int] = []
+    received_messages: list[int] = []
     task_active: list[bool] = []
     run_ids: list[str | None] = []
     source_windows: list[dict] = []
@@ -277,10 +317,16 @@ def evaluate_replay_policy(
                 rewards.append(float(step_rewards[agent]))
                 costs.append(float(info["hardware_cost"]))
                 utilizations.append(cost_model.utilization(info))
+                energies_uj.append(cost_model.energy_uj(info))
                 active.append(np.asarray(info["role_active"], dtype=np.float32))
                 requested.append(np.asarray(info["role_gates"], dtype=np.float32))
                 proposed.append(proposed_gates[node_index])
                 payload_elements.append(int(info["payload_elements"]))
+                attempted_hops.append(int(info["attempted_hops"]))
+                attempted_hop_payload_elements.append(
+                    int(info["attempted_hop_payload_elements"])
+                )
+                received_messages.append(int(info["received_messages"]))
                 task_active.append(is_task_active)
                 role_updates.append(bool(decision.update_mask[node_index]))
                 gate_switches.append(float(decision.switch_l1[node_index]))
@@ -355,10 +401,16 @@ def evaluate_replay_policy(
         ),
         "mean_hardware_cost": float(np.mean(costs)),
         "mean_resource_utilization": float(np.mean(utilizations)),
+        "mean_realized_energy_uj": float(np.mean(energies_uj)),
         "requested_gate_mean": requested_array.mean(axis=0).tolist(),
         "proposed_gate_mean": proposed_array.mean(axis=0).tolist(),
         "realized_active_rate": active_array.mean(axis=0).tolist(),
         "mean_payload_elements": float(np.mean(payload_elements)),
+        "mean_attempted_hops": float(np.mean(attempted_hops)),
+        "mean_attempted_hop_payload_elements": float(
+            np.mean(attempted_hop_payload_elements)
+        ),
+        "mean_received_messages": float(np.mean(received_messages)),
         "role_update_mode": transition_config.mode,
         "role_update_rate": float(np.mean(role_updates)),
         "mean_gate_switch_l1": float(np.mean(gate_switches)),

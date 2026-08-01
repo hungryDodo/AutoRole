@@ -22,12 +22,21 @@ from autorole.sim.data_replay import (
     SAMPLING_POLICY,
     SensorGraphReplayFactory,
 )
+from autorole.sim.role_transition import RoleUpdateConfig
 from autorole.train.checkpoints import (
     processed_fingerprint,
     sha256_file,
     split_fingerprint,
 )
+from autorole.train.energy_cost import load_energy_cost_profile
 from autorole.train.replay_ppo import ReplayPPOConfig, train_replay_ppo
+from autorole.train.replay_topology import (
+    REPLAY_TOPOLOGY_MODES,
+    ReplayTopologySpec,
+    has_explicit_real_topology,
+)
+from autorole.train.replay_topology import resolve_replay_topologies
+from autorole.graph.regimes import topology_sha256
 
 
 METHODS = {
@@ -36,6 +45,7 @@ METHODS = {
     "rmappo_direct": ("rmappo", "direct"),
     "rmappo_latent": ("rmappo", "latent"),
 }
+WARM_START_STAGES = frozenset({"student", "multitask_pretrain"})
 
 
 def _load_inputs(processed: Path, checkpoint: Path, device: str):
@@ -44,8 +54,10 @@ def _load_inputs(processed: Path, checkpoint: Path, device: str):
         raise ValueError("processed replay data has no train/val/test split")
     data_id = processed_fingerprint(processed)
     payload = torch.load(checkpoint, map_location=device, weights_only=False)
-    if payload.get("stage") != "student":
-        raise ValueError("replay PPO requires a float student warm-start checkpoint")
+    if payload.get("stage") not in WARM_START_STAGES:
+        raise ValueError(
+            "replay PPO requires a float student or multitask_pretrain warm-start checkpoint"
+        )
     if payload.get("data_fingerprint") != data_id:
         raise ValueError("checkpoint and processed data fingerprints differ")
     expected_split = split_fingerprint(data.split.train)
@@ -134,8 +146,17 @@ def _aggregate_runs(results: list[dict]) -> dict:
             "resource_utilization": summary(
                 item["mean_resource_utilization"] for item in final
             ),
+            "realized_energy_uj": summary(
+                item["mean_realized_energy_uj"] for item in final
+            ),
             "mean_payload_elements": summary(
                 item["mean_payload_elements"] for item in final
+            ),
+            "mean_attempted_hops": summary(
+                item["mean_attempted_hops"] for item in final
+            ),
+            "mean_attempted_hop_payload_elements": summary(
+                item["mean_attempted_hop_payload_elements"] for item in final
             ),
         }
         intervention_names = sorted(runs[0]["interventions"])
@@ -187,6 +208,12 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--latent-dims", nargs="+", type=int, default=[5])
     parser.add_argument("--seeds", nargs="+", type=int, default=[7, 13, 23])
     parser.add_argument("--resource-coefficients", nargs="+", type=float, default=[0.0, 0.05, 0.15])
+    parser.add_argument("--energy-profile")
+    parser.add_argument(
+        "--allow-provisional-energy",
+        action="store_true",
+        help="permit a non-paper energy profile for explicitly exploratory training",
+    )
     parser.add_argument("--horizon", type=int, default=16)
     parser.add_argument("--parallel-envs", type=int, default=4)
     parser.add_argument("--updates", type=int, default=12)
@@ -195,6 +222,23 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--learning-rate", type=float, default=5e-4)
     parser.add_argument("--topology", choices=["line", "star", "ring", "mesh", "random_connected"], default="ring")
     parser.add_argument("--topology-seed", type=int, default=23)
+    parser.add_argument(
+        "--topology-regime",
+        choices=sorted(REPLAY_TOPOLOGY_MODES),
+        default="static",
+    )
+    parser.add_argument(
+        "--train-topology-families",
+        nargs="+",
+        default=["ring", "random_connected"],
+    )
+    parser.add_argument(
+        "--held-out-topology-families",
+        nargs="+",
+        default=["line"],
+    )
+    parser.add_argument("--virtual-topology-probability", type=float, default=0.5)
+    parser.add_argument("--extra-edge-probability", type=float, default=0.25)
     parser.add_argument("--selection-seed", type=int, default=7)
     parser.add_argument(
         "--sampling-policy",
@@ -204,6 +248,18 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--device", default="cpu")
     parser.add_argument("--evaluation-split", choices=["val", "test"], default="val")
+    parser.add_argument(
+        "--role-update-mode",
+        choices=["every_step", "periodic", "event", "hybrid"],
+        default="every_step",
+    )
+    parser.add_argument("--role-update-interval", type=int, default=1)
+    parser.add_argument("--role-min-hold", type=int, default=1)
+    parser.add_argument("--role-max-hold", type=int, default=16)
+    parser.add_argument("--role-sensor-threshold", type=float, default=0.25)
+    parser.add_argument("--role-hidden-threshold", type=float, default=0.25)
+    parser.add_argument("--role-update-penalty", type=float, default=0.0)
+    parser.add_argument("--role-switch-penalty", type=float, default=0.0)
     parser.add_argument("--out", default="runs/fire_rl/_exploratory/replay_ppo.json")
     parser.add_argument("--policy-dir")
     parser.add_argument("--dry-run", action="store_true")
@@ -218,6 +274,20 @@ def main() -> None:
         parser.error("horizon/env/update/epoch/evaluation and latent dimensions must be positive")
     if min(args.resource_coefficients) < 0:
         parser.error("resource coefficients must be non-negative")
+    role_update = RoleUpdateConfig(
+        mode=args.role_update_mode,
+        interval=args.role_update_interval,
+        min_hold=args.role_min_hold,
+        max_hold=args.role_max_hold,
+        sensor_threshold=args.role_sensor_threshold,
+        hidden_threshold=args.role_hidden_threshold,
+        update_penalty=args.role_update_penalty,
+        switch_penalty=args.role_switch_penalty,
+    )
+    try:
+        role_update.validate()
+    except ValueError as error:
+        parser.error(str(error))
     device = (
         "cuda" if args.device == "auto" and torch.cuda.is_available() else
         "cpu" if args.device == "auto" else args.device
@@ -232,24 +302,94 @@ def main() -> None:
     except ValueError as error:
         parser.error(str(error))
     variants = _variants(args.methods, args.latent_dims)
+    topology_spec = ReplayTopologySpec(
+        mode=args.topology_regime,
+        static_family=args.topology,
+        topology_seed=args.topology_seed,
+        train_families=tuple(args.train_topology_families),
+        held_out_families=tuple(args.held_out_topology_families),
+        virtual_probability=args.virtual_topology_probability,
+        extra_edge_probability=args.extra_edge_probability,
+    )
+    try:
+        topology_spec.validate()
+        physical_topology, policy_regime = resolve_replay_topologies(data, cfg, topology_spec)
+    except ValueError as error:
+        parser.error(str(error))
+    energy_profile = None
+    resource_weights = ReplayPPOConfig().resource_weights
+    if args.energy_profile:
+        try:
+            energy_profile = load_energy_cost_profile(
+                args.energy_profile,
+                allow_provisional=args.allow_provisional_energy,
+            )
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        resource_weights = energy_profile.weights_uj
     plan = {
         "dry_run": bool(args.dry_run),
+        "run_kind": "exploratory",
+        "paper_eligible": False,
         "claim_scope": "exploratory_gate_only_replay_ppo_not_canonical_rmappo_or_final_quality",
         "processed": str(processed),
         "processed_fingerprint": data_id,
+        "processed_topology_provenance": {
+            "coordinate_provenance": data.metadata.get("coordinate_provenance"),
+            "graph_provenance": data.metadata.get("graph_provenance"),
+            "topology_claim": data.metadata.get("topology_claim"),
+            "topology_evidence_class": data.metadata.get(
+                "topology_evidence_class", "unspecified"
+            ),
+            "edge_count": (
+                0 if data.edge_index is None else int(data.edge_index.shape[1])
+            ),
+            "real_topology_eligible": has_explicit_real_topology(data),
+            "real_topology_eligible_semantics": (
+                "dataset_nonvirtual_graph_not_necessarily_measured_radio"
+            ),
+        },
         "checkpoint": str(checkpoint),
         "checkpoint_sha256": sha256_file(checkpoint),
         "checkpoint_stage": payload["stage"],
         "policy_topology": cfg.get("graph", {}).get("policy_topology", "dataset"),
         "replay_topology": args.topology,
+        "replay_topology_spec": topology_spec.as_dict(),
+        "physical_topology_hash": topology_sha256(physical_topology),
+        "policy_topology_regime": (
+            "static" if policy_regime is None else policy_regime.kind
+        ),
         "message_content_policy": "frozen_supervised_warm_start",
         "task_content_policy": "frozen_supervised_warm_start",
         "optimized_action": "five_stochastic_resource_gates_only",
+        "role_update": asdict(role_update),
+        "role_update_likelihood_semantics": (
+            "sampled gates and entropy enter PPO only when the local hold controller updates"
+        ),
         "replay_sampling_policy": sampling_policy,
         "task_off_semantics": "fixed_abstention_penalty",
         "device": device,
         "seeds": args.seeds,
+        "training_budget": {
+            "horizon": args.horizon,
+            "parallel_envs": args.parallel_envs,
+            "updates": args.updates,
+            "ppo_epochs": args.ppo_epochs,
+            "evaluation_episodes": args.evaluation_episodes,
+            "evaluation_split": args.evaluation_split,
+            "learning_rate": args.learning_rate,
+            "selection_seed": args.selection_seed,
+        },
         "resource_coefficients": args.resource_coefficients,
+        "resource_cost_model": (
+            energy_profile.as_dict()
+            if energy_profile is not None
+            else {
+                "profile_id": "dimensionless_default_proxy",
+                "paper_eligible": False,
+                "weights": list(resource_weights),
+            }
+        ),
         "variants": [label for label, *_ in variants],
     }
     if args.dry_run:
@@ -257,6 +397,7 @@ def main() -> None:
         return
 
     results = []
+    total_runs = len(args.resource_coefficients) * len(args.seeds) * len(variants)
     paired_hashes: dict[tuple[int, float], tuple[str, str]] = {}
     paired_schedules: dict[str, dict] = {}
     for coefficient in args.resource_coefficients:
@@ -272,11 +413,18 @@ def main() -> None:
                     ppo_epochs=args.ppo_epochs,
                     learning_rate=args.learning_rate,
                     resource_coefficient=coefficient,
+                    resource_weights=resource_weights,
                     topology_kind=args.topology,
                     topology_seed=args.topology_seed,
                     selection_seed=args.selection_seed,
                     evaluation_episodes=args.evaluation_episodes,
                     sampling_policy=sampling_policy,
+                    topology_regime=topology_spec.mode,
+                    topology_train_families=topology_spec.train_families,
+                    topology_held_out_families=topology_spec.held_out_families,
+                    topology_virtual_probability=topology_spec.virtual_probability,
+                    topology_extra_edge_probability=topology_spec.extra_edge_probability,
+                    role_update=role_update,
                 )
                 result = train_replay_ppo(
                     data,
@@ -317,6 +465,20 @@ def main() -> None:
                     },
                 )
                 results.append(result)
+                print(
+                    json.dumps(
+                        {
+                            "event": "replay_ppo_run_complete",
+                            "completed": len(results),
+                            "total": total_runs,
+                            "method": label,
+                            "seed": seed,
+                            "resource_coefficient": float(coefficient),
+                        },
+                        sort_keys=True,
+                    ),
+                    flush=True,
+                )
                 if args.policy_dir:
                     destination = Path(args.policy_dir) / f"{label}.cost_{coefficient:g}.seed_{seed}.pt"
                     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -327,6 +489,7 @@ def main() -> None:
                             "method": label,
                             "seed": seed,
                             "resource_coefficient": coefficient,
+                            "resource_cost_model": plan["resource_cost_model"],
                             "algorithm": asdict(algorithm),
                             "source_checkpoint_sha256": plan["checkpoint_sha256"],
                             "data_fingerprint": data_id,

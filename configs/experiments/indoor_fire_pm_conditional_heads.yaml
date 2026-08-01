@@ -1,0 +1,14 @@
+include: indoor_fire_external_event.yaml
+
+# Experimental deployment-only compute scheduling. Earlier float/AutoRole
+# stages disable this contract; the QAT-Q7 stage trains its continuous rates
+# with an expected task-loss versus explicit abstention penalty.
+model:
+  conditional_head_execution:
+    mode: scheduled_duty_cycle
+    credit_denominator_q8: 255
+    message_off_output: retain_previous
+    task_off_output: retain_previous
+
+environment:
+  task_abstain_penalty: 1.0

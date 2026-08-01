@@ -101,3 +101,19 @@ def test_trained_qat_checkpoint_export_runs_parity_gate(tmp_path):
     text = header.read_text(encoding="utf-8")
     assert "AUTOROLE_EXPORT_QAT_Q7 1" in text
     assert "AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 1" in text
+
+
+def test_legacy_qat_checkpoint_export_verifies_discrete_action_contract(tmp_path):
+    cfg = deepcopy(load_config("configs/qat_q7_smoke.yaml"))
+    cfg["roles"]["mode"] = "legacy_discrete"
+    torch.manual_seed(int(cfg["seed"]))
+    model = AutoRoleCell(cfg)
+    checkpoint = tmp_path / "legacy_qat.pt"
+    torch.save({"model": model.state_dict(), "cfg": cfg}, checkpoint)
+
+    header = tmp_path / "legacy_weights.h"
+    export_model_header(cfg, checkpoint, header)
+
+    text = header.read_text(encoding="utf-8")
+    assert "AUTOROLE_QUANT_CONTRACT_Q7_V1 1" in text
+    assert "autorole_legacy_action_table_q8[25]" in text
