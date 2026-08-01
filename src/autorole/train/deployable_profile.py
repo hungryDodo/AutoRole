@@ -6,6 +6,14 @@ from dataclasses import asdict, dataclass
 import statistics
 from typing import Iterable, Mapping
 
+from autorole.train.deployable_resources import (
+    load_resource_report,
+    quality_deployment_contract,
+    resource_rows,
+    validate_quality_contracts,
+    validate_resource_join,
+)
+
 
 @dataclass(frozen=True)
 class DeployableCandidate:
@@ -84,30 +92,11 @@ def parse_candidate(text: str) -> DeployableCandidate:
     return DeployableCandidate(name=name, **values)
 
 
-def _shape_key(shape: Mapping[str, int]) -> tuple[int, int, int, int, int]:
-    return (
-        int(shape["hidden_dim"]),
-        int(shape["sensor_embed_dim"]),
-        int(shape["msg_embed_dim"]),
-        int(shape["message_dim"]),
-        int(shape.get("state_depth", 2)),
-    )
-
-
-def resource_rows(report: Mapping[str, object]) -> dict[tuple[int, ...], dict]:
-    """Index successful capacity-build rows by exact model shape."""
-
-    output = {}
-    for row in report.get("candidates", []):
-        if row.get("build_passed") and isinstance(row.get("shape"), Mapping):
-            output[_shape_key(row["shape"])] = row
-    return output
-
-
 def summarize_candidate(
     candidate: DeployableCandidate,
     runs: Iterable[Mapping[str, object]],
     resource: Mapping[str, object] | None = None,
+    resource_report: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
     runs = list(runs)
     if not runs:
@@ -132,7 +121,22 @@ def summarize_candidate(
     summary["mean_qat_val_auprc_delta"] = float(
         summary["mean_qat_val_auprc"] - summary["mean_autorole_val_auprc"]
     )
+
+    quality_contracts = [run.get("deployment_contract") for run in runs]
+    quality_contract = None
+    if any(contract is not None for contract in quality_contracts):
+        quality_contract = validate_quality_contracts(quality_contracts)
+        summary["quality_deployment_contract"] = dict(quality_contract)
+        summary["quality_source_config_sha256s"] = [
+            contract["source_config_sha256"] for contract in quality_contracts
+        ]
+
     if resource is not None:
+        if quality_contract is None:
+            raise ValueError("resource join requires the QAT deployment contract")
+        resource_contract = validate_resource_join(
+            quality_contract, resource, resource_report
+        )
         resources = resource["resources"]
         estimates = resource["estimates"]
         summary["parameters"] = int(resource["parameters"])
@@ -142,7 +146,19 @@ def summarize_candidate(
         summary["estimated_inference_scratch_bytes"] = int(
             estimates["inference_scratch_bytes_estimate"]
         )
-        summary["resource_claim_scope"] = "linked_build_and_static_estimate_not_board_latency"
+        summary["resource_claim_scope"] = (
+            "linked_build_and_static_estimate_not_board_latency"
+        )
+        summary["resource_deployment_contract"] = resource_contract
+        summary["resource_artifact_identity_sha256"] = resource[
+            "artifact_identity_sha256"
+        ]
+        summary["resource_weight_source"] = dict(resource["weight_source"])
+        summary["resource_artifacts"] = {
+            name: dict(resource["artifact_files"][name])
+            for name in ("weights_header", "firmware_image", "diagnostic_elf")
+        }
+        summary["resource_report"] = dict(resource_report)
     return summary
 
 
@@ -157,6 +173,7 @@ def pareto_names(rows: Iterable[Mapping[str, object]]) -> list[str]:
     required = (
         "mean_qat_val_auprc",
         "flash_bytes",
+        "static_ram_bytes",
         "estimated_macs_per_decision",
         "estimated_inference_scratch_bytes",
     )
@@ -167,6 +184,7 @@ def pareto_names(rows: Iterable[Mapping[str, object]]) -> list[str]:
         better_or_equal = (
             float(left["mean_qat_val_auprc"]) >= float(right["mean_qat_val_auprc"])
             and int(left["flash_bytes"]) <= int(right["flash_bytes"])
+            and int(left["static_ram_bytes"]) <= int(right["static_ram_bytes"])
             and int(left["estimated_macs_per_decision"])
             <= int(right["estimated_macs_per_decision"])
             and int(left["estimated_inference_scratch_bytes"])
@@ -175,6 +193,7 @@ def pareto_names(rows: Iterable[Mapping[str, object]]) -> list[str]:
         strictly_better = (
             float(left["mean_qat_val_auprc"]) > float(right["mean_qat_val_auprc"])
             or int(left["flash_bytes"]) < int(right["flash_bytes"])
+            or int(left["static_ram_bytes"]) < int(right["static_ram_bytes"])
             or int(left["estimated_macs_per_decision"])
             < int(right["estimated_macs_per_decision"])
             or int(left["estimated_inference_scratch_bytes"])
@@ -192,8 +211,10 @@ def pareto_names(rows: Iterable[Mapping[str, object]]) -> list[str]:
 __all__ = [
     "DEFAULT_DEPLOYABLE_CANDIDATES",
     "DeployableCandidate",
+    "load_resource_report",
     "pareto_names",
     "parse_candidate",
+    "quality_deployment_contract",
     "resource_rows",
     "summarize_candidate",
 ]

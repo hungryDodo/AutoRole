@@ -24,6 +24,8 @@ def test_export_header(tmp_path):
     assert 'AUTOROLE_SENSOR_EMBED_DIM' in text
     assert 'AUTOROLE_MSG_EMBED_DIM' in text
     assert '#define AUTOROLE_STATE_DEPTH 2' in text
+    assert '#elif AUTOROLE_SENSOR_DIM != 3' in text
+    assert 'AUTOROLE_SENSOR_DIM disagrees with exported weights' in text
     assert 'static const int8_t' in text
     assert '#define AUTOROLE_QUANT_CONTRACT_Q7_V1 1' in text
     assert '#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 0' in text
@@ -31,6 +33,8 @@ def test_export_header(tmp_path):
     assert '#define AUTOROLE_Q7_FRACTION_BITS 7' in text
     assert '#define AUTOROLE_EXPORT_HAS_TRAINED_CHECKPOINT 0' in text
     assert '#define AUTOROLE_EXPORT_QAT_Q7 0' in text
+    assert 'static const uint8_t autorole_legacy_action_table_q8[25]' in text
+    assert '{15, 0, 15, 0, 0, 63, 63, 63, 26, 26' in text
     assert 'rounding=half_away_from_zero' in text
 
 
@@ -131,7 +135,7 @@ def test_input_q7_diagnostics_use_only_observed_split_values(tmp_path):
         split=SplitInfo(
             train=torch.tensor([0, 1]).numpy(),
             val=torch.tensor([2]).numpy(),
-            test=torch.tensor([2]).numpy(),
+            test=torch.empty(0, dtype=torch.int64).numpy(),
         ),
     )
     processed = tmp_path / "processed"

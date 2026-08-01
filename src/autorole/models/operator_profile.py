@@ -61,7 +61,15 @@ def int8_live_bytes(case: OperatorCase) -> int:
     """Bound one block's live int8 input/output/intermediate tensors with reuse."""
 
     spec = case.spec
-    if spec.kind in {"conv1d", "depthwise_conv1d"}:
+    if spec.kind == "depthwise_conv1d":
+        input_bytes = spec.input_dim * case.sequence_length
+        intermediate_bytes = input_bytes
+        output_bytes = spec.output_dim * case.sequence_length
+        # The depthwise result feeds the pointwise projection.  The input is
+        # live with that intermediate first, then the intermediate is live with
+        # the output.  Reusing the retired input buffer gives this exact peak.
+        return int(intermediate_bytes + max(input_bytes, output_bytes))
+    if spec.kind == "conv1d":
         input_bytes = spec.input_dim * case.sequence_length
         output_bytes = spec.output_dim * case.sequence_length
     else:

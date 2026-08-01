@@ -13,6 +13,10 @@ _ARRAY_RE = re.compile(
     r"static const int8_t\s+(autorole_[a-zA-Z0-9_]+)\[\d+\]\s*=\s*\{([^}]*)\};",
     re.MULTILINE,
 )
+_U8_ARRAY_RE = re.compile(
+    r"static const uint8_t\s+(autorole_[a-zA-Z0-9_]+)\[\d+\]\s*=\s*\{([^}]*)\};",
+    re.MULTILINE,
+)
 
 
 def _clamp_s8(value: int) -> int:
@@ -54,19 +58,29 @@ class IntegerState:
     outgoing: np.ndarray
     task_logits: np.ndarray
     action: IntegerRoleAction
+    message_head_credit_q8: int
+    task_head_credit_q8: int
+    message_head_active: bool
+    task_head_active: bool
     role: int = 1
 
 
 class IntegerAutoRoleReference:
-    """Bit-exact Python reference for firmware contract ``legacy_q7_v1``.
+    """Bit-exact Python reference for the legacy and continuous Q7 contracts.
 
     This deliberately models the deployed integer graph, not the floating PyTorch graph.
     It is the acceptance oracle for export/C++ parity and quantized evaluation.
     """
 
-    def __init__(self, macros: dict[str, int], arrays: dict[str, np.ndarray]):
+    def __init__(
+        self,
+        macros: dict[str, int],
+        arrays: dict[str, np.ndarray],
+        uint8_arrays: dict[str, np.ndarray] | None = None,
+    ):
         self.macros = macros
         self.arrays = arrays
+        self.uint8_arrays = {} if uint8_arrays is None else uint8_arrays
         legacy_contract = macros.get("AUTOROLE_QUANT_CONTRACT_Q7_V1", 0) == 1
         continuous_contract = (
             macros.get("AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2", 0) == 1
@@ -80,6 +94,28 @@ class IntegerAutoRoleReference:
             macros.get("AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7", 0) == 1
         ):
             raise ValueError("role-message macro disagrees with the Q7 contract")
+        self.conditional_head_execution = (
+            macros.get("AUTOROLE_CONDITIONAL_HEAD_EXECUTION", 0) == 1
+        )
+        if self.conditional_head_execution != (
+            macros.get(
+                "AUTOROLE_CONDITIONAL_HEAD_EXECUTION_MODE_SCHEDULED_DUTY_CYCLE", 0
+            )
+            == 1
+        ):
+            raise ValueError("conditional execution enable and mode macros disagree")
+        self.head_credit_denominator_q8 = int(
+            macros.get("AUTOROLE_HEAD_CREDIT_DENOMINATOR_Q8", 255)
+        )
+        if self.head_credit_denominator_q8 != 255:
+            raise ValueError("conditional head credit denominator must be 255")
+        if self.conditional_head_execution and not self.continuous_role_message:
+            raise ValueError("conditional head execution requires continuous role mode")
+        if self.conditional_head_execution and (
+            macros.get("AUTOROLE_MESSAGE_HEAD_OFF_RETAIN_PREVIOUS", 0) != 1
+            or macros.get("AUTOROLE_TASK_HEAD_OFF_RETAIN_PREVIOUS", 0) != 1
+        ):
+            raise ValueError("integer reference requires retained outputs for skipped heads")
 
         self.sensor_dim = macros["AUTOROLE_SENSOR_DIM"]
         self.hidden_dim = macros["AUTOROLE_HIDDEN_DIM"]
@@ -93,6 +129,14 @@ class IntegerAutoRoleReference:
             raise ValueError("integer reference supports AUTOROLE_STATE_DEPTH 2..4")
         self.role_count = macros["AUTOROLE_ROLE_COUNT"]
         self.max_neighbors = int(macros.get("AUTOROLE_MAX_NEIGHBORS", 6))
+        if not self.continuous_role_message:
+            table = self.uint8_arrays.get("autorole_legacy_action_table_q8")
+            if table is None or table.size != self.role_count * 5:
+                raise ValueError("legacy Q7 contract requires a role action table")
+            self.legacy_action_table = table.reshape(self.role_count, 5)
+        else:
+            self.legacy_action_table = None
+        self.reset_head_execution_counters()
 
     @classmethod
     def from_header(cls, path: str | Path, max_neighbors: int = 6) -> "IntegerAutoRoleReference":
@@ -103,7 +147,11 @@ class IntegerAutoRoleReference:
             name: np.fromstring(values, dtype=np.int16, sep=",").astype(np.int8)
             for name, values in _ARRAY_RE.findall(text)
         }
-        return cls(macros, arrays)
+        uint8_arrays = {
+            name: np.fromstring(values, dtype=np.int16, sep=",").astype(np.uint8)
+            for name, values in _U8_ARRAY_RE.findall(text)
+        }
+        return cls(macros, arrays, uint8_arrays)
 
     def initial_state(self) -> IntegerState:
         return IntegerState(
@@ -111,15 +159,39 @@ class IntegerAutoRoleReference:
             role_latent=np.zeros(self.role_count, dtype=np.int8),
             outgoing=np.zeros(self.message_dim, dtype=np.int8),
             task_logits=np.zeros(self.task_dim, dtype=np.int8),
-            action=IntegerRoleAction(np.full(5, 128, dtype=np.uint8)),
+            action=IntegerRoleAction(
+                np.full(5, 128, dtype=np.uint8)
+                if self.continuous_role_message
+                else self.legacy_action_table[1].copy()
+            ),
+            message_head_credit_q8=0,
+            task_head_credit_q8=0,
+            message_head_active=not self.conditional_head_execution,
+            task_head_active=not self.conditional_head_execution,
             role=1,
         )
+
+    def _duty_step(self, credit: int, gate_q8: int) -> tuple[int, bool]:
+        total = int(credit) + int(gate_q8)
+        active = total >= self.head_credit_denominator_q8
+        return total - (self.head_credit_denominator_q8 if active else 0), active
 
     def empty_slots(self) -> list[IntegerMessageSlot]:
         return [
             IntegerMessageSlot(np.zeros(self.message_dim, dtype=np.int8))
             for _ in range(self.max_neighbors)
         ]
+
+    def reset_head_execution_counters(self) -> None:
+        self._head_execution_counters = {
+            "message_head_calls": 0,
+            "task_head_calls": 0,
+            "message_head_skips": 0,
+            "task_head_skips": 0,
+        }
+
+    def head_execution_counters(self) -> dict[str, int]:
+        return dict(self._head_execution_counters)
 
     def _dense(self, x: np.ndarray, layer: str, output_dim: int, relu: bool) -> np.ndarray:
         x = np.asarray(x, dtype=np.int8).reshape(-1)
@@ -212,27 +284,57 @@ class IntegerAutoRoleReference:
             dtype=np.int8,
         )
         role_logits = self._dense(hidden, "role_head", self.role_count, relu=False)
-        action = IntegerRoleAction(
-            np.array(
+        role = int(np.argmax(role_logits))
+        if self.continuous_role_message:
+            action_gates = np.array(
                 [int(role_logits[index % self.role_count]) + 128 for index in range(5)],
                 dtype=np.uint8,
             )
-        )
-        role = int(np.argmax(role_logits))
+        else:
+            action_gates = self.legacy_action_table[role].copy()
+        action = IntegerRoleAction(action_gates)
         role_condition = role_logits
         if not self.continuous_role_message:
             role_condition = np.zeros(self.role_count, dtype=np.int8)
             role_condition[role] = 127
-        outgoing = self._dense(
-            np.concatenate([hidden, role_condition]), "msg_head", self.message_dim, relu=False
-        )
-        task_logits = self._dense(hidden, "task_head", self.task_dim, relu=False)
+        message_credit = state.message_head_credit_q8
+        task_credit = state.task_head_credit_q8
+        if self.conditional_head_execution:
+            message_credit, message_active = self._duty_step(
+                message_credit, int(action.gates[3])
+            )
+            task_credit, task_active = self._duty_step(
+                task_credit, int(action.gates[4])
+            )
+        else:
+            message_active = task_active = True
+        if message_active:
+            outgoing = self._dense(
+                np.concatenate([hidden, role_condition]),
+                "msg_head",
+                self.message_dim,
+                relu=False,
+            )
+            self._head_execution_counters["message_head_calls"] += 1
+        else:
+            outgoing = state.outgoing.copy()
+            self._head_execution_counters["message_head_skips"] += 1
+        if task_active:
+            task_logits = self._dense(hidden, "task_head", self.task_dim, relu=False)
+            self._head_execution_counters["task_head_calls"] += 1
+        else:
+            task_logits = state.task_logits.copy()
+            self._head_execution_counters["task_head_skips"] += 1
         return IntegerState(
             hidden=hidden,
             role_latent=role_logits,
             outgoing=outgoing,
             task_logits=task_logits,
             action=action,
+            message_head_credit_q8=message_credit,
+            task_head_credit_q8=task_credit,
+            message_head_active=message_active,
+            task_head_active=task_active,
             role=role,
         )
 

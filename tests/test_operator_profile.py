@@ -31,6 +31,17 @@ def test_operator_accounting_distinguishes_dense_depthwise_and_recurrent() -> No
     assert int8_live_bytes(depthwise) == 8 * 10 + 16 * 10
 
 
+def test_depthwise_live_bytes_include_intermediate_for_narrow_projection() -> None:
+    depthwise = OperatorCase(
+        "dw_narrow",
+        BlockSpec("depthwise_conv1d", 16, 4, kernel_size=3),
+        sequence_length=10,
+    )
+
+    # input + depthwise intermediate is the peak; input + final output is not.
+    assert int8_live_bytes(depthwise) == 2 * 16 * 10
+
+
 def test_cpu_profile_reports_actual_shapes_and_host_only_scope() -> None:
     case = OperatorCase(
         "mlp", BlockSpec("mlp", 4, 4, hidden_dim=6, depth=2), batch_size=2

@@ -14,6 +14,12 @@
 #define AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7 1
 #define AUTOROLE_ROLE_REPRESENTATION_LEGACY_ONE_HOT 0
 #define AUTOROLE_ROLE_REPRESENTATION_CONTINUOUS_Q7 1
+// Conditional heads: Q8 duty credit; skipped outputs retain prior values.
+#define AUTOROLE_CONDITIONAL_HEAD_EXECUTION 0
+#define AUTOROLE_CONDITIONAL_HEAD_EXECUTION_MODE_SCHEDULED_DUTY_CYCLE 0
+#define AUTOROLE_HEAD_CREDIT_DENOMINATOR_Q8 255
+#define AUTOROLE_MESSAGE_HEAD_OFF_RETAIN_PREVIOUS 1
+#define AUTOROLE_TASK_HEAD_OFF_RETAIN_PREVIOUS 1
 #define AUTOROLE_EXPORT_HAS_TRAINED_CHECKPOINT 1
 #define AUTOROLE_EXPORT_QAT_Q7 1
 #define AUTOROLE_EXPORT_CHECKPOINT_SHA256 "2aa20c35bbe1680c14bb6479929204cf36f3baa1eff7e270ca1e727df729ffa8"
@@ -21,15 +27,51 @@
 #define AUTOROLE_EXPORT_CHECKPOINT_STAGE "qat"
 static const float autorole_q7_scale = 0.0078125f;
 
+#ifndef AUTOROLE_SENSOR_DIM
 #define AUTOROLE_SENSOR_DIM 2
+#elif AUTOROLE_SENSOR_DIM != 2
+#error "AUTOROLE_SENSOR_DIM disagrees with exported weights"
+#endif
+#ifndef AUTOROLE_HIDDEN_DIM
 #define AUTOROLE_HIDDEN_DIM 16
+#elif AUTOROLE_HIDDEN_DIM != 16
+#error "AUTOROLE_HIDDEN_DIM disagrees with exported weights"
+#endif
+#ifndef AUTOROLE_MESSAGE_DIM
 #define AUTOROLE_MESSAGE_DIM 8
+#elif AUTOROLE_MESSAGE_DIM != 8
+#error "AUTOROLE_MESSAGE_DIM disagrees with exported weights"
+#endif
+#ifndef AUTOROLE_TASK_DIM
 #define AUTOROLE_TASK_DIM 2
+#elif AUTOROLE_TASK_DIM != 2
+#error "AUTOROLE_TASK_DIM disagrees with exported weights"
+#endif
+#ifndef AUTOROLE_META_DIM
 #define AUTOROLE_META_DIM 4
+#elif AUTOROLE_META_DIM != 4
+#error "AUTOROLE_META_DIM disagrees with exported weights"
+#endif
+#ifndef AUTOROLE_SENSOR_EMBED_DIM
 #define AUTOROLE_SENSOR_EMBED_DIM 16
+#elif AUTOROLE_SENSOR_EMBED_DIM != 16
+#error "AUTOROLE_SENSOR_EMBED_DIM disagrees with exported weights"
+#endif
+#ifndef AUTOROLE_MSG_EMBED_DIM
 #define AUTOROLE_MSG_EMBED_DIM 16
+#elif AUTOROLE_MSG_EMBED_DIM != 16
+#error "AUTOROLE_MSG_EMBED_DIM disagrees with exported weights"
+#endif
+#ifndef AUTOROLE_STATE_DEPTH
 #define AUTOROLE_STATE_DEPTH 2
+#elif AUTOROLE_STATE_DEPTH != 2
+#error "AUTOROLE_STATE_DEPTH disagrees with exported weights"
+#endif
+#ifndef AUTOROLE_ROLE_COUNT
 #define AUTOROLE_ROLE_COUNT 5
+#elif AUTOROLE_ROLE_COUNT != 5
+#error "AUTOROLE_ROLE_COUNT disagrees with exported weights"
+#endif
 
 // sensor_encoder.0.weight, shape=[16, 4], scale=0.0078125, rounding=half_away_from_zero, saturation=int8
 static const int8_t autorole_sensor_encoder_0_weight[64] = {-29, -66, -20, -1, -29, 27, -40, -5, 55, -57, -47, -6, -45, -65, 65, 37, 35, 49, -17, -62, 51, 27, 0, -36, -53, 6, 29, 5, 43, -53, 61, 41, -54, 13, -40, -29, 35, 35, 50, -25, -19, 22, 24, -58, 39, 2, -59, -63, 49, 38, 36, 26, -37, 16, -2, -13, -47, 36, -5, -18, -5, -24, -50, 9};

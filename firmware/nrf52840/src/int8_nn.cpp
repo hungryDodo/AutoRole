@@ -3,6 +3,22 @@
 #include "weights_autorole.h"
 #include <string.h>
 
+#ifndef AUTOROLE_CONDITIONAL_HEAD_EXECUTION
+#define AUTOROLE_CONDITIONAL_HEAD_EXECUTION 0
+#endif
+#ifndef AUTOROLE_CONDITIONAL_HEAD_EXECUTION_MODE_SCHEDULED_DUTY_CYCLE
+#define AUTOROLE_CONDITIONAL_HEAD_EXECUTION_MODE_SCHEDULED_DUTY_CYCLE 0
+#endif
+#ifndef AUTOROLE_HEAD_CREDIT_DENOMINATOR_Q8
+#define AUTOROLE_HEAD_CREDIT_DENOMINATOR_Q8 255
+#endif
+#ifndef AUTOROLE_MESSAGE_HEAD_OFF_RETAIN_PREVIOUS
+#define AUTOROLE_MESSAGE_HEAD_OFF_RETAIN_PREVIOUS 1
+#endif
+#ifndef AUTOROLE_TASK_HEAD_OFF_RETAIN_PREVIOUS
+#define AUTOROLE_TASK_HEAD_OFF_RETAIN_PREVIOUS 1
+#endif
+
 #if (AUTOROLE_QUANT_CONTRACT_Q7_V1 + AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2) != 1
 #error "weights_autorole.h must declare exactly one supported Q7 numerical contract"
 #endif
@@ -13,6 +29,25 @@
 
 #if AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 && !AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
 #error "continuous_q7_v2 requires continuous role-latent message conditioning"
+#endif
+
+#if AUTOROLE_CONDITIONAL_HEAD_EXECUTION && !AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
+#error "conditional head execution requires the continuous role contract"
+#endif
+
+#if AUTOROLE_CONDITIONAL_HEAD_EXECUTION != \
+    AUTOROLE_CONDITIONAL_HEAD_EXECUTION_MODE_SCHEDULED_DUTY_CYCLE
+#error "conditional head execution enable and mode macros disagree"
+#endif
+
+#if AUTOROLE_HEAD_CREDIT_DENOMINATOR_Q8 != 255
+#error "conditional head credit denominator must be 255"
+#endif
+
+#if AUTOROLE_CONDITIONAL_HEAD_EXECUTION && \
+    (!AUTOROLE_MESSAGE_HEAD_OFF_RETAIN_PREVIOUS || \
+     !AUTOROLE_TASK_HEAD_OFF_RETAIN_PREVIOUS)
+#error "conditional skipped heads must retain their previous outputs"
 #endif
 
 #if !defined(AUTOROLE_Q7_FRACTION_BITS) || AUTOROLE_Q7_FRACTION_BITS != 7
@@ -84,6 +119,26 @@ struct ActivationWorkspace {
 // intermediate simultaneously on that thread's stack.
 static ActivationWorkspace activation_workspace;
 
+#if AUTOROLE_HEAD_EXECUTION_COUNTERS
+static AutoRoleHeadExecutionCounters head_execution_counters;
+
+static void record_head_execution(bool message_head, bool executed) {
+  if (message_head) {
+    if (executed) {
+      head_execution_counters.message_head_calls++;
+    } else {
+      head_execution_counters.message_head_skips++;
+    }
+  } else if (executed) {
+    head_execution_counters.task_head_calls++;
+  } else {
+    head_execution_counters.task_head_skips++;
+  }
+}
+#else
+static void record_head_execution(bool, bool) {}
+#endif
+
 static int8_t clamp_s8(int32_t x) {
   if (x > 127) return 127;
   if (x < -128) return -128;
@@ -94,6 +149,16 @@ static int8_t q7_fraction(int numerator, int denominator) {
   if (denominator <= 0) return 0;
   return clamp_s8((numerator * 127) / denominator);
 }
+
+#if AUTOROLE_CONDITIONAL_HEAD_EXECUTION
+static bool duty_credit_step(uint16_t* credit, uint8_t gate_q8) {
+  const uint16_t total = static_cast<uint16_t>(*credit + gate_q8);
+  const bool active = total >= AUTOROLE_HEAD_CREDIT_DENOMINATOR_Q8;
+  *credit = static_cast<uint16_t>(
+      total - (active ? AUTOROLE_HEAD_CREDIT_DENOMINATOR_Q8 : 0));
+  return active;
+}
+#endif
 
 static Role role_from_index(int index) {
   switch (index) {
@@ -256,6 +321,12 @@ static void one_hot_role(Role role, int8_t* role_vec) {
   int index = static_cast<int>(role);
   if (index >= 0 && index < AUTOROLE_ROLE_COUNT) role_vec[index] = 127;
 }
+
+static RoleLatentAction legacy_action_from_index(int index) {
+  if (index < 0 || index >= AUTOROLE_ROLE_COUNT) index = static_cast<int>(Role::SENTINEL);
+  const uint8_t* gates = autorole_legacy_action_table_q8 + index * 5;
+  return {gates[0], gates[1], gates[2], gates[3], gates[4]};
+}
 #endif
 
 }  // namespace
@@ -276,10 +347,24 @@ int autorole_inference_scratch_bytes() {
   return autorole_activation_workspace_bytes() + autorole_kernel_scratch_bytes();
 }
 
+#if AUTOROLE_HEAD_EXECUTION_COUNTERS
+void autorole_reset_head_execution_counters() {
+  memset(&head_execution_counters, 0, sizeof(head_execution_counters));
+}
+
+AutoRoleHeadExecutionCounters autorole_head_execution_counters() {
+  return head_execution_counters;
+}
+#endif
+
 void autorole_init(AutoRoleState* st) {
   memset(st, 0, sizeof(AutoRoleState));
   st->role = Role::SENTINEL;
-  st->action = legacy_role_action(st->role);
+#if AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
+  st->action = decode_role_latent(st->role_latent, AUTOROLE_ROLE_COUNT);
+#else
+  st->action = legacy_action_from_index(static_cast<int>(st->role));
+#endif
 }
 
 void autorole_step(AutoRoleState* st, const int8_t* sensor, const uint8_t* sensor_mask, const Mailbox* mailbox) {
@@ -364,33 +449,54 @@ void autorole_step(AutoRoleState* st, const int8_t* sensor, const uint8_t* senso
   for (int i = 0; i < AUTOROLE_ROLE_COUNT; ++i) {
     st->role_latent[i] = activation_workspace.primary.role_logits[i];
   }
-  st->action = decode_role_latent(st->role_latent, AUTOROLE_ROLE_COUNT);
   st->role = role_from_index(argmax_s8(st->role_latent, AUTOROLE_ROLE_COUNT));
-
-  offset = 0;
-  for (int i = 0; i < AUTOROLE_HIDDEN_DIM; ++i) {
-    activation_workspace.primary.message_input[offset++] = st->hidden[i];
-  }
 #if AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
-  for (int i = 0; i < AUTOROLE_ROLE_COUNT; ++i) {
-    activation_workspace.primary.message_input[offset + i] = st->role_latent[i];
-  }
+  st->action = decode_role_latent(st->role_latent, AUTOROLE_ROLE_COUNT);
 #else
-  one_hot_role(st->role, activation_workspace.primary.message_input + offset);
+  st->action = legacy_action_from_index(static_cast<int>(st->role));
 #endif
 
-  autorole_dense_q7(activation_workspace.primary.message_input,
-           kMsgHeadInputDim,
-           autorole_msg_head_weight,
-           autorole_msg_head_bias,
-           AUTOROLE_MESSAGE_DIM,
-           st->outgoing,
-           false);
-  autorole_dense_q7(st->hidden,
-           AUTOROLE_HIDDEN_DIM,
-           autorole_task_head_weight,
-           autorole_task_head_bias,
-           AUTOROLE_TASK_DIM,
-           st->task_logits,
-           false);
+  bool message_head_active = true;
+  bool task_head_active = true;
+#if AUTOROLE_CONDITIONAL_HEAD_EXECUTION
+  message_head_active = duty_credit_step(
+      &st->message_head_credit_q8, st->action.message_q8);
+  task_head_active = duty_credit_step(
+      &st->task_head_credit_q8, st->action.task_q8);
+#endif
+  st->message_head_active = message_head_active ? 1U : 0U;
+  st->task_head_active = task_head_active ? 1U : 0U;
+
+  if (message_head_active) {
+    offset = 0;
+    for (int i = 0; i < AUTOROLE_HIDDEN_DIM; ++i) {
+      activation_workspace.primary.message_input[offset++] = st->hidden[i];
+    }
+#if AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
+    for (int i = 0; i < AUTOROLE_ROLE_COUNT; ++i) {
+      activation_workspace.primary.message_input[offset + i] = st->role_latent[i];
+    }
+#else
+    one_hot_role(st->role, activation_workspace.primary.message_input + offset);
+#endif
+    autorole_dense_q7(activation_workspace.primary.message_input,
+             kMsgHeadInputDim,
+             autorole_msg_head_weight,
+             autorole_msg_head_bias,
+             AUTOROLE_MESSAGE_DIM,
+             st->outgoing,
+             false);
+  }
+  record_head_execution(true, message_head_active);
+
+  if (task_head_active) {
+    autorole_dense_q7(st->hidden,
+             AUTOROLE_HIDDEN_DIM,
+             autorole_task_head_weight,
+             autorole_task_head_bias,
+             AUTOROLE_TASK_DIM,
+             st->task_logits,
+             false);
+  }
+  record_head_execution(false, task_head_active);
 }

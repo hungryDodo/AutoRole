@@ -38,8 +38,12 @@ int main() {
   mailbox_init(&mailbox);
 
   int8_t payload[AUTOROLE_MESSAGE_DIM];
-  for (int i = 0; i < AUTOROLE_MESSAGE_DIM; ++i) payload[i] = static_cast<int8_t>(i * 13 - 40);
-  mailbox_update(&mailbox, 7, 1, payload);
+  for (int slot = 0; slot < 3; ++slot) {
+    for (int i = 0; i < AUTOROLE_MESSAGE_DIM; ++i) {
+      payload[i] = static_cast<int8_t>(slot * 19 + i * 13 - 40);
+    }
+    mailbox_update(&mailbox, static_cast<uint16_t>(7 + slot), 1, payload);
+  }
 
   for (int step = 0; step < 3; ++step) {
     int8_t sensor[AUTOROLE_SENSOR_DIM];
@@ -109,16 +113,20 @@ def _run_cpp_golden(tmp_path: Path, header_dir: Path, definitions=()) -> list[st
 def _assert_golden_lines(cpp_lines: list[str], reference: IntegerAutoRoleReference) -> None:
     state = reference.initial_state()
     slots = reference.empty_slots()
-    slots[0].payload[:] = np.array(
-        [i * 13 - 40 for i in range(reference.message_dim)], dtype=np.int8
-    )
-    slots[0].valid = True
+    for slot_index in range(3):
+        slots[slot_index].payload[:] = np.array(
+            [slot_index * 19 + i * 13 - 40 for i in range(reference.message_dim)],
+            dtype=np.int8,
+        )
+        slots[slot_index].valid = True
 
     assert len(cpp_lines) == 3
     for step, line in enumerate(cpp_lines):
-        slots[0].age += 1
-        if slots[0].age > 4:
-            slots[0].valid = False
+        for slot in slots:
+            if slot.valid:
+                slot.age += 1
+            if slot.age > 4:
+                slot.valid = False
         sensor = np.array(
             [step * 11 + i * 7 - 24 for i in range(reference.sensor_dim)], dtype=np.int8
         )
@@ -150,6 +158,15 @@ def _assert_golden_lines(cpp_lines: list[str], reference: IntegerAutoRoleReferen
 def test_python_integer_reference_matches_cpp_golden(tmp_path):
     cpp_lines = _run_cpp_golden(tmp_path, ROOT / "firmware/nrf52840/generated")
     _assert_golden_lines(cpp_lines, IntegerAutoRoleReference.from_header(HEADER))
+
+
+def test_cpp_build_rejects_dimension_macro_that_disagrees_with_export(tmp_path):
+    with pytest.raises(subprocess.CalledProcessError):
+        _run_cpp_golden(
+            tmp_path,
+            ROOT / "firmware/nrf52840/generated",
+            definitions=("-DAUTOROLE_SENSOR_DIM=3",),
+        )
 
 
 def test_depth_three_integer_reference_matches_cpp_golden(tmp_path):

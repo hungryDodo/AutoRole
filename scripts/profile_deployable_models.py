@@ -16,13 +16,28 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.train.deployable_profile import (
     DEFAULT_DEPLOYABLE_CANDIDATES,
+    load_resource_report,
     pareto_names,
     parse_candidate,
-    resource_rows,
+    quality_deployment_contract,
     summarize_candidate,
 )
-from autorole.train.official import train_official_stage
+from autorole.data.types import load_sensor_graph
+from autorole.train.checkpoints import (
+    chain_fingerprint,
+    config_fingerprint,
+    processed_fingerprint,
+    sha256_file,
+    split_fingerprint,
+)
+from autorole.train.checkpoint_evaluation import (
+    evaluation_protocol_current,
+    reevaluate_stage_checkpoint,
+)
+from autorole.train.evaluation import EVALUATION_PROTOCOL
+from autorole.train.official import stage_config_for_data, train_official_stage
 from autorole.utils.config import load_config
+from autorole.utils.provenance import file_evidence, generator_provenance
 
 
 STAGES = ("teacher", "student", "autorole", "qat")
@@ -38,28 +53,157 @@ def _evaluation(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _checkpoint_matches(path: Path, stage: str, seed: int, shape: dict) -> bool:
-    if not path.is_file() or not (path.parent / "evaluation.json").is_file():
+def _same_optional_path(actual: object, expected: Path | None) -> bool:
+    if expected is None:
+        return actual is None
+    return isinstance(actual, str) and Path(actual).resolve() == expected.resolve()
+
+
+def _checkpoint_matches(
+    path: Path,
+    *,
+    stage: str,
+    seed: int,
+    shape: dict,
+    expected_cfg: dict,
+    data_fingerprint: str,
+    split_id: str,
+    chain_id: str,
+    task: str,
+    parent: Path | None,
+    epochs: int,
+    max_steps: int,
+    device: str,
+) -> bool:
+    manifest_path = path.parent / "run_manifest.json"
+    if not all(
+        candidate.is_file()
+        for candidate in (path, path.parent / "evaluation.json", manifest_path)
+    ):
         return False
-    payload = torch.load(path, map_location="cpu", weights_only=False)
-    model = payload.get("cfg", {}).get("model", {})
-    return (
-        payload.get("stage") == stage
-        and int(payload.get("seed", payload.get("cfg", {}).get("seed", -1))) == seed
-        and all(int(model.get(key, -1)) == value for key, value in shape.items())
+    try:
+        payload = torch.load(path, map_location="cpu", weights_only=False)
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        checkpoint_sha256 = sha256_file(path)
+        parent_sha256 = None if parent is None else sha256_file(parent)
+        expected_config_fingerprint = config_fingerprint(expected_cfg)
+        model = payload.get("cfg", {}).get("model", {})
+        return (
+            payload.get("stage") == stage
+            and int(payload.get("seed", payload.get("cfg", {}).get("seed", -1)))
+            == seed
+            and payload.get("task") == task
+            and payload.get("data_fingerprint") == data_fingerprint
+            and payload.get("split_id") == split_id
+            and payload.get("chain_id") == chain_id
+            and payload.get("config_fingerprint") == expected_config_fingerprint
+            and config_fingerprint(payload.get("cfg", {}))
+            == expected_config_fingerprint
+            and _same_optional_path(payload.get("parent_checkpoint"), parent)
+            and payload.get("parent_sha256") == parent_sha256
+            and all(int(model.get(key, -1)) == value for key, value in shape.items())
+            and manifest.get("checkpoint_sha256") == checkpoint_sha256
+            and manifest.get("config_fingerprint") == expected_config_fingerprint
+            and manifest.get("data_fingerprint") == data_fingerprint
+            and manifest.get("split_id") == split_id
+            and manifest.get("chain_id") == chain_id
+            and manifest.get("task") == task
+            and manifest.get("stage") == stage
+            and manifest.get("seed") == seed
+            and manifest.get("epochs") == epochs
+            and manifest.get("max_steps_requested") == max_steps
+            and manifest.get("device") == device
+            and _same_optional_path(manifest.get("parent_checkpoint"), parent)
+            and manifest.get("parent_sha256") == parent_sha256
+        )
+    except (OSError, RuntimeError, TypeError, ValueError, KeyError, json.JSONDecodeError):
+        return False
+
+
+def _quality_run_provenance(checkpoint: Path, payload: dict) -> dict[str, object]:
+    manifest_path = checkpoint.parent / "run_manifest.json"
+    evaluation_path = checkpoint.parent / "evaluation.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    checkpoint_evidence = file_evidence(
+        checkpoint, purpose="qat_checkpoint", reproducible=False
     )
+    direct_fields = (
+        "stage",
+        "task",
+        "data_fingerprint",
+        "split_id",
+        "chain_id",
+        "config_fingerprint",
+    )
+    if (
+        checkpoint_evidence["sha256"] != manifest.get("checkpoint_sha256")
+        or any(payload.get(name) != manifest.get(name) for name in direct_fields)
+        or not evaluation_protocol_current(evaluation_path)
+        or manifest.get("evaluation_protocol") != EVALUATION_PROTOCOL
+        or manifest.get("evaluation_sha256") != sha256_file(evaluation_path)
+        or manifest.get("evaluation_checkpoint_sha256")
+        != checkpoint_evidence["sha256"]
+    ):
+        raise ValueError(f"QAT provenance disagrees with {manifest_path}")
+    return {
+        "schema": "autorole.quality-run-provenance-v1",
+        "checkpoint": checkpoint_evidence,
+        "evaluation": file_evidence(
+            evaluation_path, purpose="quality_evaluation", reproducible=False
+        ),
+        "run_manifest": file_evidence(
+            manifest_path, purpose="training_lineage_manifest", reproducible=False
+        ),
+        **{name: payload.get(name) for name in direct_fields},
+        "training_git_commit": manifest.get("git_commit"),
+    }
 
 
 def _run_chain(args, candidate, seed: int) -> dict[str, object]:
     cfg = candidate.apply(load_config(args.config))
+    data = load_sensor_graph(args.processed)
+    data_fingerprint = processed_fingerprint(args.processed)
+    split_id = split_fingerprint(data.split.train)
     seed_root = args.out / candidate.name / f"seed_{seed}"
     parent: Path | None = None
     evaluations = {}
     for stage in STAGES:
         stage_dir = seed_root / stage
         checkpoint = stage_dir / CHECKPOINT[stage]
-        if args.resume and _checkpoint_matches(checkpoint, stage, seed, candidate.shape):
+        expected_cfg = stage_config_for_data(cfg, data, args.task, stage)
+        expected_cfg["seed"] = int(seed)
+        chain_id = chain_fingerprint(expected_cfg, task=args.task, seed=seed)
+        stage_epochs = args.qat_epochs if stage == "qat" else args.epochs
+        if args.resume and _checkpoint_matches(
+            checkpoint,
+            stage=stage,
+            seed=seed,
+            shape=candidate.shape,
+            expected_cfg=expected_cfg,
+            data_fingerprint=data_fingerprint,
+            split_id=split_id,
+            chain_id=chain_id,
+            task=args.task,
+            parent=parent,
+            epochs=stage_epochs,
+            max_steps=args.max_steps,
+            device=args.device,
+        ):
             print(f"[resume] {candidate.name} seed={seed} stage={stage}")
+            evaluation_path = stage_dir / "evaluation.json"
+            if getattr(args, "refresh_evaluation", False) or not evaluation_protocol_current(
+                evaluation_path
+            ):
+                print(f"[reevaluate] {candidate.name} seed={seed} stage={stage}")
+                reevaluate_stage_checkpoint(
+                    checkpoint,
+                    device=args.device,
+                    max_steps_per_split=int(
+                        expected_cfg.get("evaluation", {}).get(
+                            "max_steps_per_split", 512
+                        )
+                    ),
+                )
         else:
             kwargs = {}
             if stage == "student":
@@ -75,7 +219,7 @@ def _run_chain(args, candidate, seed: int) -> dict[str, object]:
                 task=args.task,
                 method=stage,
                 seed=seed,
-                epochs=args.qat_epochs if stage == "qat" else args.epochs,
+                epochs=stage_epochs,
                 max_steps=args.max_steps,
                 device=args.device,
                 run_kind="exploratory",
@@ -88,6 +232,11 @@ def _run_chain(args, candidate, seed: int) -> dict[str, object]:
             torch.cuda.empty_cache()
     autorole = evaluations["autorole"]
     qat = evaluations["qat"]
+    qat_payload = torch.load(parent, map_location="cpu", weights_only=False)
+    qat_cfg = qat_payload.get("cfg")
+    if not isinstance(qat_cfg, dict):
+        raise ValueError(f"QAT checkpoint {parent} is missing its resolved config")
+    training_provenance = _quality_run_provenance(parent, qat_payload)
     return {
         "candidate": candidate.name,
         "seed": seed,
@@ -97,11 +246,16 @@ def _run_chain(args, candidate, seed: int) -> dict[str, object]:
         "qat_test_auprc": qat["test"]["auprc"],
         "qat_test_calibrated_f1": qat["test"]["calibrated_f1"],
         "qat_checkpoint": str(parent),
+        "training_provenance": training_provenance,
+        "deployment_contract": quality_deployment_contract(qat_cfg),
     }
 
 
 def _plan(args, candidates) -> dict[str, object]:
     return {
+        "schema": "autorole.deployable-profile-report",
+        "schema_version": 1,
+        "generator": generator_provenance(ROOT, Path(__file__).resolve()),
         "claim_scope": "matched_exploratory_training_not_global_architecture_optimum",
         "selection_metric": "mean QAT validation AUPRC only; test excluded from selection",
         "config": str(args.config),
@@ -110,6 +264,8 @@ def _plan(args, candidates) -> dict[str, object]:
         "qat_epochs": args.qat_epochs,
         "max_steps": args.max_steps,
         "device": args.device,
+        "refresh_evaluation": bool(getattr(args, "refresh_evaluation", False)),
+        "resource_reports": [str(path.resolve()) for path in args.resource_report],
         "seeds": args.seeds,
         "candidates": [candidate.as_dict() for candidate in candidates],
     }
@@ -137,8 +293,9 @@ def main() -> None:
     parser.add_argument(
         "--out", type=Path, default=Path("runs/architecture/_exploratory/pm_deployable")
     )
-    parser.add_argument("--resource-report", type=Path)
+    parser.add_argument("--resource-report", type=Path, action="append", default=[])
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--refresh-evaluation", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     if min(args.epochs, args.qat_epochs, args.max_steps) <= 0 or not args.seeds:
@@ -157,10 +314,16 @@ def main() -> None:
         return
 
     resources = {}
-    if args.resource_report is not None:
-        resources = resource_rows(
-            json.loads(args.resource_report.read_text(encoding="utf-8"))
-        )
+    resource_provenance = {}
+    resource_reports = []
+    for path in args.resource_report:
+        report_rows, provenance = load_resource_report(path)
+        overlap = set(resources) & set(report_rows)
+        if overlap:
+            raise ValueError(f"duplicate resource shape across reports: {sorted(overlap)}")
+        resources.update(report_rows)
+        resource_provenance.update({key: provenance for key in report_rows})
+        resource_reports.append(provenance)
     raw_runs = []
     summaries = []
     for candidate in candidates:
@@ -174,16 +337,22 @@ def main() -> None:
             candidate.state_depth,
         )
         summaries.append(
-            summarize_candidate(candidate, candidate_runs, resources.get(key))
+            summarize_candidate(
+                candidate,
+                candidate_runs,
+                resources.get(key),
+                resource_provenance.get(key),
+            )
         )
     payload.update(
         {
             "runs": raw_runs,
             "summaries": summaries,
+            "resource_reports": resource_reports,
             "pareto_candidates": pareto_names(summaries),
             "pareto_scope": (
-                "validation AUPRC versus linked Flash, estimated MACs, and estimated "
-                "scratch; board cycles and energy are not included"
+                "validation AUPRC versus linked Flash, linked static SRAM, estimated "
+                "MACs, and estimated scratch; board cycles and energy are not included"
             ),
         }
     )

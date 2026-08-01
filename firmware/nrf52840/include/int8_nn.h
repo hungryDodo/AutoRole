@@ -10,6 +10,10 @@ struct AutoRoleState {
   int8_t outgoing[AUTOROLE_MESSAGE_DIM];
   int8_t task_logits[AUTOROLE_TASK_DIM];
   RoleLatentAction action;
+  uint16_t message_head_credit_q8;
+  uint16_t task_head_credit_q8;
+  uint8_t message_head_active;
+  uint8_t task_head_active;
   Role role;
 };
 
@@ -20,3 +24,15 @@ const char* autorole_quant_contract_name();
 int autorole_kernel_scratch_bytes();
 int autorole_activation_workspace_bytes();
 int autorole_inference_scratch_bytes();
+
+#if AUTOROLE_HEAD_EXECUTION_COUNTERS
+struct AutoRoleHeadExecutionCounters {
+  uint32_t message_head_calls;
+  uint32_t task_head_calls;
+  uint32_t message_head_skips;
+  uint32_t task_head_skips;
+};
+
+void autorole_reset_head_execution_counters();
+AutoRoleHeadExecutionCounters autorole_head_execution_counters();
+#endif

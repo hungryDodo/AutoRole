@@ -66,6 +66,48 @@ def test_firmware_readme_documents_current_board_and_sdk():
     assert "nrf52840dk/nrf52840" in text
 
 
+def test_ota_config_is_an_explicit_nonproduction_ble_smp_prototype():
+    config = Path("firmware/nrf52840/prj_ota.conf").read_text()
+    cmake = Path("firmware/nrf52840/CMakeLists.txt").read_text()
+    default_config = Path("firmware/nrf52840/prj.conf").read_text()
+    main = Path("firmware/nrf52840/src/main.cpp").read_text()
+    power_cmake = Path("firmware/nrf52840/power_profile/CMakeLists.txt").read_text()
+    power_config = Path("firmware/nrf52840/power_profile/prj.conf").read_text()
+    source = Path("firmware/nrf52840/src/ota_smp.cpp").read_text()
+    readme = Path("firmware/nrf52840/README.md").read_text()
+
+    for symbol in (
+        "CONFIG_BOOTLOADER_MCUBOOT=y",
+        "CONFIG_ZCBOR=y",
+        "CONFIG_MCUMGR=y",
+        "CONFIG_MCUMGR_GRP_IMG=y",
+        "CONFIG_MCUMGR_TRANSPORT_BT=y",
+        "CONFIG_MCUMGR_TRANSPORT_BT_AUTHEN=n",
+        "CONFIG_MCUMGR_TRANSPORT_BT_REASSEMBLY=y",
+        "CONFIG_BT_SMP=n",
+        "CONFIG_MCUMGR_GRP_OS=n",
+        "CONFIG_MCUMGR_TRANSPORT_WORKQUEUE_STACK_SIZE=2048",
+    ):
+        assert symbol in config
+    assert "set(AUTOROLE_OTA_SMP 0 CACHE STRING" in cmake
+    assert "zephyr_get(${option})" in cmake
+    assert "if(AUTOROLE_OTA_SMP)" in cmake
+    assert "target_sources(app PRIVATE src/ota_smp.cpp)" in cmake
+    assert "requires prj_ota.conf" in cmake
+    assert "#if AUTOROLE_OTA_SMP" in main
+    assert "ota_smp_nonproduction_start()" in main
+    assert "AR1 OTA_NONPRODUCTION" in main
+    assert "bt_enable(bluetooth_ready)" in source
+    assert "bt_le_adv_start" in source
+    assert "BT_DATA_UUID128_ALL" in source
+    assert "BT_CONN_CB_DEFINE" in source
+    assert "non-production" in config.lower()
+    assert "not a deployable updater" in readme
+    assert "CONFIG_BT=n" in default_config
+    assert "CONFIG_BT=n" in power_config
+    assert "ota_smp.cpp" not in power_cmake
+
+
 def test_firmware_main_uses_zephyr_threads_and_queues():
     text = Path("firmware/nrf52840/src/main.cpp").read_text()
 
@@ -119,8 +161,17 @@ def test_firmware_int8_forward_uses_exported_weights():
     assert "int autorole_inference_scratch_bytes()" in text
     assert "AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2" in text
     assert "AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7" in text
+    assert "autorole_legacy_action_table_q8" in text
+    assert "legacy_action_from_index" in text
+    assert "st->action = decode_role_latent" in text
+    assert "st->action = legacy_action_from_index" in text
     assert "int8_t sensor_encoded[" not in text
     assert "int8_t mailbox_aggregate[" not in text
+
+    main = Path("firmware/nrf52840/src/main.cpp").read_text()
+    assert 'role_mode=%s' in main
+    assert '"continuous_latent"' in main
+    assert '"legacy_discrete"' in main
 
 
 def test_firmware_has_activation_scale_header():

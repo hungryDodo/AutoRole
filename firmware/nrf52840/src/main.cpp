@@ -13,6 +13,9 @@
 #include "debug.h"
 #include "int8_nn.h"
 #include "mailbox.h"
+#if AUTOROLE_OTA_SMP
+#include "ota_smp.h"
+#endif
 #include "roles.h"
 
 namespace {
@@ -38,6 +41,8 @@ struct InferenceResult {
   Role role;
   int8_t role_latent[AUTOROLE_ROLE_COUNT];
   RoleLatentAction action;
+  uint8_t message_head_active;
+  uint8_t task_head_active;
   int8_t outgoing[AUTOROLE_MESSAGE_DIM];
   int8_t task_logits[AUTOROLE_TASK_DIM];
 };
@@ -282,6 +287,8 @@ static void inference_thread(void*, void*, void*) {
     result.neighbor_count = mailbox_valid_count(&mailbox);
     result.role = state.role;
     result.action = state.action;
+    result.message_head_active = state.message_head_active;
+    result.task_head_active = state.task_head_active;
     for (int d = 0; d < AUTOROLE_ROLE_COUNT; ++d) result.role_latent[d] = state.role_latent[d];
     for (int d = 0; d < AUTOROLE_MESSAGE_DIM; ++d) result.outgoing[d] = state.outgoing[d];
     for (int d = 0; d < AUTOROLE_TASK_DIM; ++d) result.task_logits[d] = state.task_logits[d];
@@ -292,7 +299,7 @@ static void inference_thread(void*, void*, void*) {
 
 #if AUTOROLE_TELEMETRY
     k_mutex_lock(&telemetry_mutex, K_FOREVER);
-    printk("AR1 STEP node=%d seq=%u neighbors=%u cycles=%u role_legacy=%s latent=%d,%d,%d,%d,%d action=%u,%u,%u,%u,%u task0=%d\n",
+    printk("AR1 STEP node=%d seq=%u neighbors=%u cycles=%u role_legacy=%s latent=%d,%d,%d,%d,%d action=%u,%u,%u,%u,%u head_active=%u,%u task0=%d\n",
            AUTOROLE_NODE_ID,
            result.seq,
            static_cast<unsigned int>(result.neighbor_count),
@@ -305,6 +312,8 @@ static void inference_thread(void*, void*, void*) {
            static_cast<unsigned int>(result.action.compute_q8),
            static_cast<unsigned int>(result.action.message_q8),
            static_cast<unsigned int>(result.action.task_q8),
+           static_cast<unsigned int>(result.message_head_active),
+           static_cast<unsigned int>(result.task_head_active),
            result.task_logits[0]);
     k_mutex_unlock(&telemetry_mutex);
 #endif
@@ -319,6 +328,7 @@ static void radio_thread(void*, void*, void*) {
     poll_relay_uart();
 #endif
     if (!has_result) continue;
+    if (!result.message_head_active) continue;
     RoleBehavior behavior = role_behavior(result.action);
     if (behavior.payload_bytes == 0) continue;
 #if AUTOROLE_USB_RELAY
@@ -384,13 +394,23 @@ int main(void) {
   mailbox_init(&mailbox);
   autorole_init(&state);
   publish_schedule(state.role, state.action);
+#if AUTOROLE_OTA_SMP
+  const int ota_start_error = ota_smp_nonproduction_start();
+  printk("AR1 OTA_NONPRODUCTION enabled=1 auth=0 confirm=unverified "
+         "rollback=unverified start_error=%d\n", ota_start_error);
+#endif
 #if AUTOROLE_USB_RELAY
   const bool relay_ready = init_relay_uart();
 #else
   const bool relay_ready = false;
 #endif
-  printk("AR1 BOOT node=%d quant=%s role_mode=continuous_latent cycle_hz=%u profile_hz=%llu base_ms=%d inference_stride=%d state_depth=%d identify_leds=%d identify_pattern=%d identify_period_ms=%d identify_on_ms=%d kernel=%s kernel_scratch=%d activation_workspace=%d inference_scratch=%d cmsis_nn=%d cmsis_tile=%d cmsis_message_batch=%d\n",
+  printk("AR1 BOOT node=%d quant=%s role_mode=%s cycle_hz=%u profile_hz=%llu base_ms=%d inference_stride=%d state_depth=%d identify_leds=%d identify_pattern=%d identify_period_ms=%d identify_on_ms=%d kernel=%s kernel_scratch=%d activation_workspace=%d inference_scratch=%d cmsis_nn=%d cmsis_tile=%d cmsis_message_batch=%d\n",
          AUTOROLE_NODE_ID, autorole_quant_contract_name(),
+#if AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
+         "continuous_latent",
+#else
+         "legacy_discrete",
+#endif
          static_cast<unsigned int>(CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC),
 #if AUTOROLE_TELEMETRY
          static_cast<unsigned long long>(timing_freq_get()),

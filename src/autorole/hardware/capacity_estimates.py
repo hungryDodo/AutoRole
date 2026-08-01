@@ -1,6 +1,12 @@
 from __future__ import annotations
 
+import hashlib
+import json
 from typing import Protocol
+
+from autorole.export.deploy_graph import lower_autorole_cell
+from autorole.hardware.memory_planner import plan_memory
+from autorole.models.conditional_execution import ConditionalHeadExecution
 
 
 class ShapeLike(Protocol):
@@ -9,6 +15,120 @@ class ShapeLike(Protocol):
     msg_embed_dim: int
     message_dim: int
     state_depth: int
+
+
+def canonical_sha256(value: object) -> str:
+    """Hash a JSON-compatible value using the repository's canonical encoding."""
+
+    payload = json.dumps(
+        value, sort_keys=True, separators=(",", ":"), default=str
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def quantization_contract(cfg: dict) -> str:
+    role_mode = str(cfg.get("roles", {}).get("mode", "legacy_discrete"))
+    return "continuous_q7_v2" if role_mode == "continuous" else "legacy_q7_v1"
+
+
+def deployment_quantization_contract(cfg: dict) -> dict[str, int | str]:
+    """Describe the fixed-point rules that affect exported inference.
+
+    ``model.quantization.mode`` controls the training graph; it does not change
+    the current export kernel, which is fixed Q0.7 for both PTQ and QAT.  Keeping
+    those concepts separate lets a QAT quality run join a capacity-only build
+    without pretending that their training configurations were identical.
+    """
+
+    return {
+        "contract_id": quantization_contract(cfg),
+        "weight_dtype": "int8_q0.7",
+        "activation_dtype": "int8_q0.7",
+        "bias_dtype": "int8_q0.7",
+        "accumulator_dtype": "int32",
+        "fraction_bits": 7,
+        "requant_shift": 7,
+        "rounding": "half_away_from_zero",
+        "saturation": "signed_int8",
+        "state_activation": "saturating_residual",
+        "message_activation": "saturating_linear",
+    }
+
+
+def deployment_role_contract(cfg: dict) -> dict[str, object]:
+    """Return the complete role configuration that reaches export/runtime."""
+
+    contract = {
+        "model_role_count": int(cfg["model"]["role_count"]),
+        "model_role_latent_dim": int(
+            cfg["model"].get("role_latent_dim", cfg["model"]["role_count"])
+        ),
+        "roles": dict(cfg.get("roles", {})),
+    }
+    conditional = ConditionalHeadExecution.from_config(cfg)
+    if conditional.enabled:
+        contract["conditional_head_execution"] = conditional.as_dict()
+    return contract
+
+
+def deployment_io_contract(cfg: dict) -> dict[str, int | str]:
+    """Return every tensor dimension at the firmware I/O boundary."""
+
+    model = cfg["model"]
+    return {
+        "sensor_dim": int(model["sensor_dim"]),
+        "sensor_mask_dim": int(model["sensor_dim"]),
+        "hidden_state_dim": int(model["hidden_dim"]),
+        "message_dim": int(model["message_dim"]),
+        "task_dim": int(model["task_dim"]),
+        "meta_dim": int(model.get("meta_dim", 4)),
+        "role_count": int(model["role_count"]),
+        "role_latent_dim": int(model.get("role_latent_dim", model["role_count"])),
+        "max_mailbox_neighbors": int(
+            cfg.get("hardware", {}).get("max_mailbox_neighbors", 6)
+        ),
+        "role_mode": str(cfg.get("roles", {}).get("mode", "legacy_discrete")),
+    }
+
+
+def deployment_config_projection(cfg: dict) -> dict[str, object]:
+    """Project a training config onto fields that change deployed semantics.
+
+    Seeds, optimizer settings and dataset paths intentionally do not participate.
+    Model dimensions, the complete role definition, deployed Q7 rules and mailbox
+    capacity do, so independently trained seeds share one deployment hash while
+    incompatible firmware contracts cannot be joined by shape alone.  Host-only
+    float/QAT mode is deliberately covered by the separate full-config SHA.
+    """
+
+    model = cfg["model"]
+    role_count = int(model["role_count"])
+    projected_model = {
+        "sensor_dim": int(model["sensor_dim"]),
+        "hidden_dim": int(model["hidden_dim"]),
+        "message_dim": int(model["message_dim"]),
+        "task_dim": int(model["task_dim"]),
+        "meta_dim": int(model.get("meta_dim", 4)),
+        "sensor_embed_dim": int(model.get("sensor_embed_dim", 16)),
+        "msg_embed_dim": int(model.get("msg_embed_dim", 16)),
+        "state_depth": int(model.get("state_depth", 2)),
+        "role_count": role_count,
+        "role_latent_dim": int(model.get("role_latent_dim", role_count)),
+    }
+    return {
+        "model": projected_model,
+        "role_contract": deployment_role_contract(cfg),
+        "quantization_contract": deployment_quantization_contract(cfg),
+        "hardware": {
+            "max_mailbox_neighbors": int(
+                cfg.get("hardware", {}).get("max_mailbox_neighbors", 6)
+            )
+        },
+    }
+
+
+def deployment_config_sha256(cfg: dict) -> str:
+    return canonical_sha256(deployment_config_projection(cfg))
 
 
 def _cmsis_rhs_traversals(rows: int, batch: int) -> int:
@@ -28,10 +148,16 @@ def estimate_candidate(
     cmsis_output_tile: int,
     cmsis_message_batch: int,
     use_cmsis_nn: bool,
+    use_direct_dsp: bool = False,
     inference_stride: int,
     communication_rounds: int,
 ) -> dict:
     """Estimate compute and local tensors without claiming runtime high-water."""
+
+    if use_cmsis_nn and use_direct_dsp:
+        raise ValueError("CMSIS-NN and direct DSP kernels are mutually exclusive")
+    if not use_cmsis_nn and cmsis_message_batch != 1:
+        raise ValueError("message batching is supported only by the CMSIS-NN search path")
 
     model = cfg["model"]
     sensor = int(model["sensor_dim"])
@@ -50,7 +176,10 @@ def estimate_candidate(
     message_macs = me * (message + meta) + me * me
     state_macs = (2 * h) * state_input + h * (2 * h)
     state_macs += (shape.state_depth - 2) * (2 * h) * (2 * h)
-    head_macs = roles * h + message * (h + roles) + task * h
+    role_head_macs = roles * h
+    message_head_macs = message * (h + roles)
+    task_head_macs = task * h
+    head_macs = role_head_macs + message_head_macs + task_head_macs
     no_neighbor_macs = sensor_macs + state_macs + head_macs
     full_mailbox_macs = no_neighbor_macs + neighbors * message_macs
     reuse_rows = cmsis_message_batch if use_cmsis_nn else 1
@@ -62,23 +191,35 @@ def estimate_candidate(
     )
     weight_traversal_proxy = no_neighbor_macs + rhs_traversals * message_macs
 
-    align4 = lambda value: (value + 3) // 4 * 4
-    primary_arena = align4(max(state_input, h, roles, h + roles))
-    sensor_arena = 2 * sensor + se
-    mailbox_arena = (
-        5 * me
-        + cmsis_message_batch * max(message + meta, me)
-        + cmsis_message_batch * me
+    graph = lower_autorole_cell(
+        cfg,
+        shape,
+        cmsis_output_tile=cmsis_output_tile,
+        cmsis_message_batch=cmsis_message_batch,
+        use_cmsis_nn=use_cmsis_nn,
+        use_direct_dsp=use_direct_dsp,
     )
-    state_arena = 2 * h * (2 if shape.state_depth > 2 else 1)
-    activation_workspace = primary_arena + align4(
-        max(sensor_arena, mailbox_arena, state_arena)
+    memory_plan = plan_memory(graph)
+    activation_workspace = memory_plan.activation_arena_bytes
+    kernel_scratch = memory_plan.kernel_reserved_bytes
+    legacy_workspace = _legacy_activation_workspace(
+        sensor=sensor,
+        hidden=h,
+        message=message,
+        meta=meta,
+        sensor_embed=se,
+        msg_embed=me,
+        roles=roles,
+        state_depth=shape.state_depth,
+        message_batch=cmsis_message_batch,
     )
-    kernel_scratch = (
-        4 * cmsis_output_tile * cmsis_message_batch if use_cmsis_nn else 0
-    )
+    if activation_workspace != legacy_workspace:
+        raise AssertionError(
+            "deployment graph diverged from the current C++ activation unions: "
+            f"planner={activation_workspace}, legacy={legacy_workspace}"
+        )
     mailbox_slot_bytes = ((message + 6 + 1) // 2) * 2
-    return {
+    estimates = {
         "macs_no_neighbors": no_neighbor_macs,
         "macs_per_inference": full_mailbox_macs,
         "macs_per_decision": full_mailbox_macs * communication_rounds,
@@ -94,15 +235,60 @@ def estimate_candidate(
         "cmsis_accumulator_scratch_bytes": kernel_scratch,
         "cmsis_message_batch": cmsis_message_batch,
         "inference_scratch_bytes_estimate": activation_workspace + kernel_scratch,
+        "deploy_graph_hash": memory_plan.graph_hash,
+        "activation_bank_bytes": memory_plan.bank_bytes,
+        "activation_peak_live_bytes": memory_plan.peak_live_bytes,
+        "activation_peak_op": memory_plan.peak_op,
+        "activation_peak_live_tensors": list(memory_plan.peak_live_tensors),
+        "memory_plan_policy": memory_plan.policy,
         "mailbox_storage_bytes": mailbox_slot_bytes * neighbors,
         "estimate_scope": (
             "worst-case full mailbox; weight traversal uses CMSIS row batching when enabled, "
             "counts one int8 matrix read per CMSIS two-row inner-kernel pass and ignores cache; "
-            "odd batch sizes can add a pass at chunk boundaries; workspace follows the "
-            "align4 C++ union layout; "
+            "odd batch sizes can add a pass at chunk boundaries; workspace is lowered into a "
+            "bank-aware static graph and checked against the current align4 C++ union layout; "
             "compiler stack and runtime high-water are separate evidence"
         ),
     }
+    conditional = ConditionalHeadExecution.from_config(cfg)
+    if conditional.enabled:
+        estimates["conditional_head_execution"] = conditional.as_dict()
+        estimates["conditional_message_head_macs"] = message_head_macs
+        estimates["conditional_task_head_macs"] = task_head_macs
+        estimates["macs_per_inference_both_heads_skipped"] = (
+            full_mailbox_macs - message_head_macs - task_head_macs
+        )
+        estimates["conditional_head_macs_saved_both_skipped"] = (
+            message_head_macs + task_head_macs
+        )
+    return estimates
+
+
+def _legacy_activation_workspace(
+    *,
+    sensor: int,
+    hidden: int,
+    message: int,
+    meta: int,
+    sensor_embed: int,
+    msg_embed: int,
+    roles: int,
+    state_depth: int,
+    message_batch: int,
+) -> int:
+    """Temporary oracle for the hand-written arenas in ``int8_nn.cpp``."""
+
+    align4 = lambda value: (value + 3) // 4 * 4
+    state_input = hidden + sensor_embed + 2 * msg_embed + 2
+    primary = align4(max(state_input, hidden, roles, hidden + roles))
+    sensor_phase = 2 * sensor + sensor_embed
+    mailbox_phase = (
+        5 * msg_embed
+        + message_batch * max(message + meta, msg_embed)
+        + message_batch * msg_embed
+    )
+    state_phase = 2 * hidden * (2 if state_depth > 2 else 1)
+    return primary + align4(max(sensor_phase, mailbox_phase, state_phase))
 
 
 def classify_build_failure(output: str) -> str:
@@ -139,8 +325,19 @@ def _objectives(row: dict) -> tuple[int, int, int, int]:
         -int(row["parameters"]),
         int(row["resources"]["flash"]["used_bytes"]),
         int(row["resources"]["ram"]["static_used_bytes"]),
-        int(row["estimates"]["tensor_scratch_bytes"]),
+        int(row["estimates"]["inference_scratch_bytes_estimate"]),
     )
 
 
-__all__ = ["classify_build_failure", "estimate_candidate", "resource_frontier"]
+__all__ = [
+    "canonical_sha256",
+    "classify_build_failure",
+    "deployment_config_projection",
+    "deployment_config_sha256",
+    "deployment_io_contract",
+    "deployment_quantization_contract",
+    "deployment_role_contract",
+    "estimate_candidate",
+    "quantization_contract",
+    "resource_frontier",
+]

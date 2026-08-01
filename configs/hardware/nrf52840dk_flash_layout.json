@@ -1,0 +1,35 @@
+{
+  "schema": "autorole.flash-layout.v1",
+  "layout_id": "nrf52840dk-zephyr-3.7-fixed-partitions",
+  "board_target": "nrf52840dk/nrf52840",
+  "physical_flash": {
+    "offset": 0,
+    "size_bytes": 1048576
+  },
+  "single_image_no_ota": {
+    "application": {
+      "offset": 0,
+      "size_bytes": 1048576
+    }
+  },
+  "dual_slot_ota": {
+    "bootloader": {
+      "offset": 0,
+      "size_bytes": 49152
+    },
+    "primary": {
+      "offset": 49152,
+      "size_bytes": 483328
+    },
+    "secondary": {
+      "offset": 532480,
+      "size_bytes": 483328
+    },
+    "storage": {
+      "offset": 1015808,
+      "size_bytes": 32768
+    },
+    "metadata_reserved_bytes_per_slot": 8192,
+    "image_header_bytes": 512
+  }
+}
