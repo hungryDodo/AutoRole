@@ -4,7 +4,9 @@
 
 - Re-enumerated all five configured nRF52840 DK probes and PPK2 `D9BCD57B39C3`; the hardware
   inventory remains complete. Selected node 0 (`001050215937`, LED code `12`) as the reproducible
-  first DUT, but did not flash it or enable PPK2 output before the user's physical confirmation.
+  first DUT. After the code/test gate, a serial-targeted Docker/OpenOCD program, verify and reset all
+  passed for its marker image. The other four boards retain the release firmware; PPK2 output was
+  not enabled.
 - Replaced the unresolved wiring placeholder with a reversible Source Meter plan: PPK2 VOUT/GND
   supplies the nRF52840 directly through P21 at 3.0 V with SW6=nRF ONLY, SW9=VDD and SW10=ON.
   Logic VCC/GND reference that same supply. VIN and every competing DK supply remain disconnected.
@@ -19,8 +21,8 @@
 - Regression builds also passed for the repeating UART profile (23,600 B/7,744 B) and the fixed
   marker-disabled SLEEP control (11,690 B/7,360 B).
 - Acceptance: `uv run pytest -q tests/test_power_profile_firmware.py tests/test_ppk2.py` passed all
-  17 tests. The DUT remains on its five-board release firmware until the user identifies the
-  physical board; no current or energy result is claimed.
+  17 tests. Node 0 now has the one-shot marker profile and no longer shows its old slow user-LED
+  identity pattern, making it the physical DUT for wiring. No current or energy result is claimed.
 - Full `make smoke` passed frozen environment sync, compileall, 174 tests with one documented skip,
   an eight-step simulator run and an eight-candidate architecture-search smoke.
 

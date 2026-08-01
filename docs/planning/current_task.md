@@ -9,8 +9,9 @@ physical wiring gate, PPK2 energy measurement.
 
 The immediate physical handoff is now concrete: use the no-solder P21 Source Meter path on node 0,
 set SW6=nRF ONLY, SW9=VDD and SW10=ON, and wire PPK2 D0--D7 to Arduino D2--D9. The firmware and exact
-pin table are documented in `docs/ppk2.md`; no PPK2 power output is enabled until the user confirms
-the wiring and board labels.
+pin table are documented in `docs/ppk2.md`. Node 0 has the verified marker image and is now the one
+board without the old user-LED identity pulse; no PPK2 power output is enabled until the user
+confirms the wiring and board labels.
 
 ## Current Evidence
 

@@ -64,9 +64,11 @@ supply and is not the first-trial configuration. In every mode:
 
 ### First-trial Source Meter wiring: no soldering
 
-Use node 0 (`SEGGER 001050215937`, slow LED code `12`) so the DUT is reproducible. Before moving any
-wire, confirm that the board is a Nordic nRF52840 DK/PCA10056 and has switches `SW6`, `SW9`, and
-`SW10`. If those labels are absent, stop and identify the board revision instead of guessing.
+Use node 0 (`SEGGER 001050215937`, former slow LED code `12`) so the DUT is reproducible. It was
+programmed and verified with the marker image on 2026-08-01; its user LEDs no longer show the slow
+identity pattern while the other four release-firmware boards still do. Before moving any wire,
+confirm that this board is a Nordic nRF52840 DK/PCA10056 and has switches `SW6`, `SW9`, and `SW10`.
+If those labels are absent, stop and identify the board revision instead of guessing.
 
 With PPK2 power output disabled and both DK USB connectors unplugged, set:
 

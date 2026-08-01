@@ -36,7 +36,8 @@
   not a handwritten trace annotation.
 - A valid capture needs a single gate rise/fall and four D7 preamble pulses. A one-shot firmware is
   safer than a repeating role loop because capture start/stop cannot silently truncate an open
-  trial. Node 0 is not flashed until its physical board is positively selected.
+  trial. Only node 0 was flashed with this image after a probe-serial-targeted OpenOCD verify; its
+  missing old identity pulse now makes the physical DUT distinguishable from the other four boards.
 
 ## 2026-07-31 Balanced Replay And Time-Series Claim Boundary
 
