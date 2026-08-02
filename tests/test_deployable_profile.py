@@ -326,6 +326,8 @@ def test_profile_cli_dry_run_is_non_mutating(tmp_path: Path) -> None:
         "1",
         "--out",
         str(out),
+        "--qat-checkpoint-selection",
+        "best_val",
         "--dry-run",
     ]
     result = subprocess.run(command, check=True, capture_output=True, text=True)
@@ -334,6 +336,7 @@ def test_profile_cli_dry_run_is_non_mutating(tmp_path: Path) -> None:
     assert payload["schema_version"] == 1
     assert len(payload["generator"]["script"]["sha256"]) == 64
     assert payload["candidates"][0]["name"] == "tiny"
+    assert payload["qat_checkpoint_selection"] == "best_val"
     assert not out.exists()
 
 
@@ -401,6 +404,7 @@ def test_resume_contract_checks_manifest_budget_and_checkpoint_hash(tmp_path: Pa
         "epochs": 2,
         "max_steps": 16,
         "device": "cpu",
+        "checkpoint_selection": "final",
     }
     assert PROFILE["_checkpoint_matches"](checkpoint, **kwargs)
     provenance = PROFILE["_quality_run_provenance"](checkpoint, payload)

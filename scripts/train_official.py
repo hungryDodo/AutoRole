@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.train.official import STAGES, train_official_stage
+from autorole.train.checkpoint_selection import CHECKPOINT_SELECTIONS
 from autorole.utils.config import apply_overrides, load_config
 
 
@@ -25,6 +26,12 @@ def main() -> None:
     parser.add_argument("--max-steps", type=int, default=None)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--precision", choices=["fp32", "amp_fp16"], default=None)
+    parser.add_argument(
+        "--checkpoint-selection",
+        choices=CHECKPOINT_SELECTIONS,
+        default="final",
+        help="Use validation-only per-epoch selection or retain the final epoch.",
+    )
     parser.add_argument(
         "--set",
         dest="overrides",
@@ -75,6 +82,7 @@ def main() -> None:
         init_checkpoint=args.init_checkpoint,
         pretrain_checkpoint=args.pretrain_checkpoint,
         pretrain_checkpoint_sha256=args.pretrain_checkpoint_sha256,
+        checkpoint_selection=args.checkpoint_selection,
     )
     print(f"wrote {args.out} rows={len(rows)}")
 

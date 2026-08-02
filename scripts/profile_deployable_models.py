@@ -34,6 +34,7 @@ from autorole.train.checkpoint_evaluation import (
     evaluation_protocol_current,
     reevaluate_stage_checkpoint,
 )
+from autorole.train.checkpoint_selection import CHECKPOINT_SELECTIONS
 from autorole.train.evaluation import EVALUATION_PROTOCOL
 from autorole.train.official import stage_config_for_data, train_official_stage
 from autorole.utils.config import load_config
@@ -74,6 +75,7 @@ def _checkpoint_matches(
     epochs: int,
     max_steps: int,
     device: str,
+    checkpoint_selection: str,
 ) -> bool:
     manifest_path = path.parent / "run_manifest.json"
     if not all(
@@ -88,6 +90,12 @@ def _checkpoint_matches(
         parent_sha256 = None if parent is None else sha256_file(parent)
         expected_config_fingerprint = config_fingerprint(expected_cfg)
         model = payload.get("cfg", {}).get("model", {})
+        payload_selection = payload.get("checkpoint_selection")
+        manifest_selection = manifest.get("checkpoint_selection")
+        if payload_selection is None and checkpoint_selection == "final":
+            payload_selection = {"protocol": "final"}
+        if manifest_selection is None and checkpoint_selection == "final":
+            manifest_selection = {"protocol": "final"}
         return (
             payload.get("stage") == stage
             and int(payload.get("seed", payload.get("cfg", {}).get("seed", -1)))
@@ -113,6 +121,19 @@ def _checkpoint_matches(
             and manifest.get("epochs") == epochs
             and manifest.get("max_steps_requested") == max_steps
             and manifest.get("device") == device
+            and isinstance(payload_selection, dict)
+            and isinstance(manifest_selection, dict)
+            and payload_selection.get("protocol") == checkpoint_selection
+            and manifest_selection.get("protocol") == checkpoint_selection
+            and (
+                checkpoint_selection == "final"
+                or (
+                    payload_selection == manifest_selection
+                    and isinstance(payload_selection.get("selected_epoch"), int)
+                    and 0 <= payload_selection["selected_epoch"] < epochs
+                    and isinstance(payload_selection.get("selected_value"), (int, float))
+                )
+            )
             and _same_optional_path(manifest.get("parent_checkpoint"), parent)
             and manifest.get("parent_sha256") == parent_sha256
         )
@@ -174,6 +195,7 @@ def _run_chain(args, candidate, seed: int) -> dict[str, object]:
         expected_cfg["seed"] = int(seed)
         chain_id = chain_fingerprint(expected_cfg, task=args.task, seed=seed)
         stage_epochs = args.qat_epochs if stage == "qat" else args.epochs
+        stage_selection = args.qat_checkpoint_selection if stage == "qat" else "final"
         if args.resume and _checkpoint_matches(
             checkpoint,
             stage=stage,
@@ -188,6 +210,7 @@ def _run_chain(args, candidate, seed: int) -> dict[str, object]:
             epochs=stage_epochs,
             max_steps=args.max_steps,
             device=args.device,
+            checkpoint_selection=stage_selection,
         ):
             print(f"[resume] {candidate.name} seed={seed} stage={stage}")
             evaluation_path = stage_dir / "evaluation.json"
@@ -223,6 +246,7 @@ def _run_chain(args, candidate, seed: int) -> dict[str, object]:
                 max_steps=args.max_steps,
                 device=args.device,
                 run_kind="exploratory",
+                checkpoint_selection=stage_selection,
                 **kwargs,
             )
         parent = checkpoint
@@ -262,6 +286,7 @@ def _plan(args, candidates) -> dict[str, object]:
         "processed": str(args.processed),
         "epochs": args.epochs,
         "qat_epochs": args.qat_epochs,
+        "qat_checkpoint_selection": args.qat_checkpoint_selection,
         "max_steps": args.max_steps,
         "device": args.device,
         "refresh_evaluation": bool(getattr(args, "refresh_evaluation", False)),
@@ -288,6 +313,11 @@ def main() -> None:
     parser.add_argument("--seeds", type=int, nargs="+", default=[7, 13, 23])
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--qat-epochs", type=int, default=8)
+    parser.add_argument(
+        "--qat-checkpoint-selection",
+        choices=CHECKPOINT_SELECTIONS,
+        default="final",
+    )
     parser.add_argument("--max-steps", type=int, default=512)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument(

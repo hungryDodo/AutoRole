@@ -27,6 +27,7 @@ from autorole.train.checkpoints import (
     sha256_file,
     split_fingerprint,
 )
+from autorole.train.checkpoint_selection import ValidationStateSelector
 from autorole.train.evaluation import EVALUATION_PROTOCOL, evaluate_model_splits
 from autorole.train.losses import (
     conditional_expected_task_loss,
@@ -172,9 +173,12 @@ def train_official_stage(
     init_checkpoint: str | None = None,
     pretrain_checkpoint: str | None = None,
     pretrain_checkpoint_sha256: str | None = None,
+    checkpoint_selection: str = "final",
 ) -> list[dict]:
     if stage not in STAGES:
         raise ValueError(f"unknown stage {stage!r}; expected one of {STAGES}")
+    if int(epochs) <= 0:
+        raise ValueError("epochs must be positive")
     pretrain_requested = pretrain_checkpoint is not None or pretrain_checkpoint_sha256 is not None
     if (pretrain_checkpoint is None) != (pretrain_checkpoint_sha256 is None):
         raise ValueError("pretraining initialization requires both checkpoint path and SHA-256")
@@ -293,6 +297,38 @@ def train_official_stage(
         checkpoint_name = "autorole.pt" if stage == "autorole" else "qat.pt"
 
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
+    selector = ValidationStateSelector.create(checkpoint_selection, mode)
+    evaluation_limit = None
+    if run_kind != "official":
+        evaluation_limit = int(
+            cfg.get("evaluation", {}).get("max_steps_per_split", 512)
+        )
+    evaluation_class_weights = (
+        None if class_weights is None else class_weights.detach().cpu().numpy()
+    )
+
+    def observe_validation(epoch: int) -> None:
+        if not selector.enabled:
+            return
+        validation = evaluate_model_splits(
+            model,
+            stage=stage,
+            data=data,
+            cfg=cfg,
+            x=x_np,
+            mask=mask_np,
+            target=target_np,
+            target_mask=target_mask_np,
+            mode=mode,
+            device=device,
+            class_weights=evaluation_class_weights,
+            max_steps_per_split=evaluation_limit,
+            split_names=("val",),
+        )["val"]
+        value = float(validation[selector.metric])
+        rows[-1][f"selection_val_{selector.metric}"] = value
+        rows[-1]["selection_best"] = selector.consider(model, epoch, value)
+
     if stage == "teacher":
         for epoch in range(int(epochs)):
             task_total = 0.0
@@ -327,6 +363,7 @@ def train_official_stage(
                     "steps": step_count,
                 }
             )
+            observe_validation(epoch)
     else:
         node_count = len(data.node_ids)
         slots = int(
@@ -456,12 +493,10 @@ def train_official_stage(
                     "steps": step_count,
                 }
             )
+            observe_validation(epoch)
 
-    evaluation_limit = None
-    if run_kind != "official":
-        evaluation_limit = int(
-            cfg.get("evaluation", {}).get("max_steps_per_split", 512)
-        )
+    selector.restore(model)
+    selection_metadata = selector.metadata(int(epochs) - 1)
     evaluation = evaluate_model_splits(
         model,
         stage=stage,
@@ -473,9 +508,7 @@ def train_official_stage(
         target_mask=target_mask_np,
         mode=mode,
         device=device,
-        class_weights=(
-            None if class_weights is None else class_weights.detach().cpu().numpy()
-        ),
+        class_weights=evaluation_class_weights,
         max_steps_per_split=evaluation_limit,
     )
     evaluation_path = out_dir / "evaluation.json"
@@ -497,6 +530,7 @@ def train_official_stage(
         parent_checkpoint=str(parent_path) if parent_path is not None else None,
         parent_sha256=parent_sha256,
         initialization_parent=initialization_parent,
+        checkpoint_selection=selection_metadata,
     )
     metrics_path = out_dir / "metrics.csv"
     _write_metrics(metrics_path, rows)
@@ -532,6 +566,7 @@ def train_official_stage(
             ),
             "learning_rate": learning_rate,
             "max_grad_norm": max_grad_norm,
+            "checkpoint_selection": selection_metadata,
             "device": str(device),
             "precision_requested": precision.requested,
             "precision_effective": precision.effective,

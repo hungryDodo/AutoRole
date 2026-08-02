@@ -111,6 +111,7 @@ def save_stage_checkpoint(
     parent_checkpoint: str | None,
     parent_sha256: str | None,
     initialization_parent: dict | None = None,
+    checkpoint_selection: dict | None = None,
 ) -> str:
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -129,6 +130,8 @@ def save_stage_checkpoint(
     }
     if initialization_parent is not None:
         payload["initialization_parent"] = initialization_parent
+    if checkpoint_selection is not None:
+        payload["checkpoint_selection"] = checkpoint_selection
     torch.save(payload, destination)
     return sha256_file(destination)
 

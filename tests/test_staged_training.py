@@ -176,7 +176,7 @@ def test_staged_checkpoint_dag_closes_through_qat(tmp_path: Path) -> None:
         init_checkpoint=str(student_path),
     )
     autorole_path = outputs["autorole"] / "autorole.pt"
-    train_official_stage(
+    qat_rows = train_official_stage(
         "qat",
         cfg,
         str(processed),
@@ -184,16 +184,20 @@ def test_staged_checkpoint_dag_closes_through_qat(tmp_path: Path) -> None:
         task="labelled_event_detection",
         method="qat",
         seed=11,
-        epochs=1,
+        epochs=2,
         max_steps=5,
         device="cpu",
         init_checkpoint=str(autorole_path),
+        checkpoint_selection="best_val",
     )
 
     payload = torch.load(outputs["qat"] / "qat.pt", map_location="cpu", weights_only=False)
     assert payload["stage"] == "qat"
     assert payload["parent_sha256"] == _sha256(autorole_path)
     assert payload["cfg"]["model"]["quantization"]["mode"] == "qat_q7"
+    assert payload["checkpoint_selection"]["protocol"] == "best_val"
+    assert payload["checkpoint_selection"]["selected_epoch"] in {0, 1}
+    assert all("selection_val_auprc" in row for row in qat_rows)
     sensor_input = payload["cfg"]["model"]["quantization"]["sensor_input"]
     assert sensor_input["encoding"] == "affine_normalize_then_q0.7"
     assert sensor_input["normalization_contract"]["fit_split"] == "train_only"
@@ -201,6 +205,7 @@ def test_staged_checkpoint_dag_closes_through_qat(tmp_path: Path) -> None:
     assert manifest["train_steps"] == 5
     assert manifest["paper_eligible"] is False
     assert manifest["learning_rate"] == 0.0002
+    assert manifest["checkpoint_selection"] == payload["checkpoint_selection"]
     evaluation_path = outputs["qat"] / "evaluation.json"
     evaluation = json.loads(evaluation_path.read_text())
     assert set(evaluation) == {"train", "val", "test"}
