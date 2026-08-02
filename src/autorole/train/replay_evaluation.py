@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 from typing import Dict, Sequence
 
 import numpy as np
@@ -17,6 +18,7 @@ from autorole.sim.parallel_env import AutoRoleParallelEnv
 from autorole.sim.role_transition import RoleUpdateConfig, RoleUpdateController
 from autorole.train.replay_policy import ReplayRolePolicy
 from autorole.train.replay_topology import ReplayTopologySpec, resolve_replay_topologies
+from autorole.train.evaluation import select_f1_threshold
 
 
 @dataclass(frozen=True)
@@ -208,9 +210,17 @@ def evaluate_replay_policy(
     device: torch.device,
     role_update_config: RoleUpdateConfig | None = None,
     topology_spec: ReplayTopologySpec | None = None,
+    calibration_threshold: float | None = None,
+    select_calibration_threshold: bool = False,
 ) -> dict:
     if episodes <= 0 or horizon <= 0:
         raise ValueError("evaluation episodes and horizon must be positive")
+    if calibration_threshold is not None and select_calibration_threshold:
+        raise ValueError("cannot provide and select a calibration threshold together")
+    if select_calibration_threshold and split != "val":
+        raise ValueError("calibration threshold selection is validation-only")
+    if calibration_threshold is not None and not 0.0 <= calibration_threshold <= 1.0:
+        raise ValueError("calibration threshold must be in [0, 1]")
     env = make_replay_env(
         data,
         cfg,
@@ -369,6 +379,29 @@ def evaluate_replay_policy(
             "classes; increase episodes or inspect task-gate collapse"
         )
     metrics = binary_metrics(prediction_array, target_array)
+    selected_threshold = calibration_threshold
+    if select_calibration_threshold:
+        selected_threshold = select_f1_threshold(prediction_array, target_array)
+    if selected_threshold is not None:
+        calibrated = binary_metrics(
+            prediction_array, target_array, threshold=selected_threshold
+        )
+        metrics.update(
+            validation_selected_threshold=float(selected_threshold),
+            calibrated_accuracy=float(calibrated["accuracy"]),
+            calibrated_precision=float(calibrated["precision"]),
+            calibrated_recall=float(calibrated["recall"]),
+            calibrated_f1=float(calibrated["f1"]),
+            calibrated_iou=float(calibrated["iou"]),
+        )
+    prediction_digest = hashlib.sha256()
+    prediction_digest.update(finite_prediction.astype(np.uint8).tobytes())
+    prediction_digest.update(
+        np.where(finite_prediction, prediction_array, 0.0)
+        .astype("<f8", copy=False)
+        .tobytes()
+    )
+    prediction_digest.update(target_array.astype("<f4", copy=False).tobytes())
     active_array = np.stack(active)
     requested_array = np.stack(requested)
     proposed_array = np.stack(proposed)
@@ -386,6 +419,7 @@ def evaluate_replay_policy(
         "finite_prediction_targets": int(predicted_targets.size),
         "finite_prediction_positive_targets": predicted_positive_targets,
         "finite_prediction_negative_targets": predicted_negative_targets,
+        "prediction_target_sha256": prediction_digest.hexdigest(),
         "positive_prediction_coverage": float(
             predicted_positive_targets / positive_targets
         ),

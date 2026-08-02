@@ -168,6 +168,42 @@ def test_periodic_role_hold_evaluation_reports_update_and_switch_costs() -> None
     assert report["mean_reward_with_transition_cost"] < report["mean_reward"]
 
 
+def test_replay_threshold_is_selected_on_validation_and_can_be_frozen() -> None:
+    cfg = _config()
+    policy = ReplayRolePolicy(cfg, role_mode="direct", state_dict=_warm_start(cfg))
+    kwargs = dict(
+        policy=policy,
+        data=_binary_segment_data(),
+        cfg=cfg,
+        split="val",
+        episodes=2,
+        horizon=3,
+        seed=73,
+        selection_seed=7,
+        topology_kind="ring",
+        topology_seed=23,
+        cost_model=RealizedResourceCost(0.0, message_dim=4),
+        sampling_policy=BINARY_BALANCED_SAMPLING_POLICY,
+        device=torch.device("cpu"),
+    )
+    calibrated = evaluate_replay_policy(
+        **kwargs, select_calibration_threshold=True
+    )
+    frozen = evaluate_replay_policy(
+        **kwargs,
+        calibration_threshold=calibrated["validation_selected_threshold"],
+    )
+
+    assert calibrated["calibrated_f1"] >= calibrated["f1"]
+    assert frozen["calibrated_f1"] == calibrated["calibrated_f1"]
+    assert frozen["prediction_target_sha256"] == calibrated["prediction_target_sha256"]
+    with pytest.raises(ValueError, match="validation-only"):
+        evaluate_replay_policy(
+            **{**kwargs, "split": "test"},
+            select_calibration_threshold=True,
+        )
+
+
 def test_balanced_replay_evaluation_reports_both_target_classes() -> None:
     cfg = _config()
     policy = ReplayRolePolicy(cfg, role_mode="direct", state_dict=_warm_start(cfg))

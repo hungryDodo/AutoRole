@@ -72,6 +72,42 @@ def test_locked_policy_selection_evidence_requires_validation(tmp_path: Path) ->
         EVAL_ROLE_UPDATES["_selection_evidence"](report, saved, "d" * 64)
 
 
+def test_locked_calibration_evidence_binds_policy_and_selection(tmp_path: Path) -> None:
+    report = tmp_path / "calibration.json"
+    report.write_text(
+        json.dumps(
+            {
+                "locked_policy": True,
+                "split": "val",
+                "processed_fingerprint": "d" * 64,
+                "policy_checkpoint_sha256": "p" * 64,
+                "selection_report": {"sha256": "s" * 64},
+                "evaluation": {
+                    "validation_selected_threshold": 0.25,
+                    "prediction_target_sha256": "e" * 64,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    evidence, threshold = EVAL_ROLE_UPDATES["_calibration_evidence"](
+        report,
+        data_id="d" * 64,
+        policy_sha256="p" * 64,
+        selection_sha256="s" * 64,
+    )
+    assert threshold == 0.25
+    assert evidence["prediction_target_sha256"] == "e" * 64
+
+    with pytest.raises(ValueError, match="does not match"):
+        EVAL_ROLE_UPDATES["_calibration_evidence"](
+            report,
+            data_id="d" * 64,
+            policy_sha256="x" * 64,
+            selection_sha256="s" * 64,
+        )
+
+
 def test_periodic_train_rollout_holds_gates_and_masks_likelihood() -> None:
     cfg = replay_config()
     policy = ReplayRolePolicy(cfg, role_mode="direct", state_dict=warm_start(cfg))

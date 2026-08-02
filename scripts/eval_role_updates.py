@@ -62,6 +62,15 @@ def _parser() -> argparse.ArgumentParser:
         "--selection-report",
         help="validation report that selected a locked test policy",
     )
+    parser.add_argument(
+        "--select-calibration-threshold",
+        action="store_true",
+        help="select and record an F1 threshold on locked validation only",
+    )
+    parser.add_argument(
+        "--calibration-report",
+        help="locked validation report supplying the frozen test threshold",
+    )
     parser.add_argument("--device", default="auto")
     parser.add_argument("--out", default="runs/fire_rl/_exploratory/role_update_sweep.json")
     parser.add_argument("--dry-run", action="store_true")
@@ -96,6 +105,37 @@ def _selection_evidence(path: str | Path, saved: dict, data_id: str) -> dict:
         .get("final_evaluation", {})
         .get("auprc"),
     }
+
+
+def _calibration_evidence(
+    path: str | Path,
+    *,
+    data_id: str,
+    policy_sha256: str,
+    selection_sha256: str,
+) -> tuple[dict, float]:
+    source = Path(path)
+    payload = json.loads(source.read_text(encoding="utf-8"))
+    threshold = payload.get("evaluation", {}).get("validation_selected_threshold")
+    if (
+        payload.get("locked_policy") is not True
+        or payload.get("split") != "val"
+        or payload.get("processed_fingerprint") != data_id
+        or payload.get("policy_checkpoint_sha256") != policy_sha256
+        or payload.get("selection_report", {}).get("sha256") != selection_sha256
+        or not isinstance(threshold, (int, float))
+    ):
+        raise ValueError("calibration report does not match the locked validation policy")
+    if not 0.0 <= float(threshold) <= 1.0:
+        raise ValueError("calibration report threshold must be in [0, 1]")
+    return {
+        "path": str(source),
+        "sha256": sha256_file(source),
+        "validation_selected_threshold": float(threshold),
+        "prediction_target_sha256": payload["evaluation"].get(
+            "prediction_target_sha256"
+        ),
+    }, float(threshold)
 
 
 def _load(args):
@@ -147,6 +187,14 @@ def main() -> None:
             raise ValueError("test split requires --locked-policy; schedule sweeps select on val")
         if args.locked_policy and not args.selection_report:
             raise ValueError("locked policy evaluation requires --selection-report")
+        if args.select_calibration_threshold and (
+            not args.locked_policy or args.split != "val"
+        ):
+            raise ValueError("threshold selection requires a locked validation policy")
+        if args.split == "test" and not args.calibration_report:
+            raise ValueError("locked test evaluation requires --calibration-report")
+        if args.calibration_report and args.split != "test":
+            raise ValueError("calibration report applies only to locked test evaluation")
         data, source, saved, cfg, algorithm, policy, device, data_id = _load(args)
         episodes = args.episodes or int(algorithm["evaluation_episodes"])
         horizon = args.horizon or int(algorithm["horizon"])
@@ -186,6 +234,16 @@ def main() -> None:
             if args.locked_policy
             else None
         )
+        calibration_evidence = None
+        calibration_threshold = None
+        if args.calibration_report:
+            assert selection_evidence is not None
+            calibration_evidence, calibration_threshold = _calibration_evidence(
+                args.calibration_report,
+                data_id=data_id,
+                policy_sha256=sha256_file(args.policy_checkpoint),
+                selection_sha256=selection_evidence["sha256"],
+            )
         candidates = role_update_candidates(
             args.periods,
             args.event_thresholds,
@@ -225,6 +283,7 @@ def main() -> None:
             "resource_coefficient": float(saved["resource_coefficient"]),
             "locked_policy": bool(args.locked_policy),
             "selection_report": selection_evidence,
+            "calibration_report": calibration_evidence,
             "transition_penalty_units": "assumed_normalized_reward_proxy_not_measured_energy",
             "candidates": (
                 {"locked": dict(algorithm.get("role_update", {}))}
@@ -273,6 +332,8 @@ def main() -> None:
                 device=device,
                 role_update_config=role_update,
                 topology_spec=topology_spec,
+                calibration_threshold=calibration_threshold,
+                select_calibration_threshold=args.select_calibration_threshold,
             )
             result = {
                 "schedule_manifest": schedule_manifest,
