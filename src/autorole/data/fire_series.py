@@ -56,6 +56,9 @@ def load_fire_series(
     expected_size_bytes: int | None = None,
     split_protocol: str = "binary_stratified_debug",
     split_fold: int = 0,
+    normalization_method: str = "standard_zscore",
+    normalization_percentile: float = 99.9,
+    normalization_q7_target: float = 0.95,
 ) -> SensorGraphData:
     path = choose_source_file(discover_csv_files(root), spec.preferred_filename_tokens)
     source_size = path.stat().st_size
@@ -278,7 +281,11 @@ def load_fire_series(
         },
         split=split,
     )
-    data.fit_normalization()
+    data.fit_normalization(
+        method=normalization_method,
+        percentile=normalization_percentile,
+        q7_target=normalization_q7_target,
+    )
     return data
 
 

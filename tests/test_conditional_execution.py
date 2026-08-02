@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 import torch
 
+from autorole.data.types import NormalizationStats
 from autorole.export.deploy_graph import lower_autorole_cell
 from autorole.export.int8_export import export_model_header
 from autorole.export.integer_reference import IntegerAutoRoleReference
@@ -219,7 +220,16 @@ def test_expected_task_loss_gives_gate_quality_credit():
 def test_stage_chain_activates_conditional_schedule_only_for_qat():
     cfg = _cfg("scheduled_duty_cycle")
     data = SimpleNamespace(
-        node_ids=["a", "b"], x=np.zeros((4, 2, cfg["model"]["sensor_dim"]))
+        node_ids=["a", "b"],
+        x=np.zeros((4, 2, cfg["model"]["sensor_dim"])),
+        normalization=NormalizationStats(
+            mean=np.zeros(cfg["model"]["sensor_dim"]),
+            std=np.ones(cfg["model"]["sensor_dim"]),
+            channel_names=[
+                f"sensor_{index}" for index in range(cfg["model"]["sensor_dim"])
+            ],
+            contract={"method": "fixture", "fit_split": "train_only"},
+        ),
     )
     student = stage_config_for_data(cfg, data, "labelled_event_detection", "student")
     qat = stage_config_for_data(cfg, data, "labelled_event_detection", "qat")

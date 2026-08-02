@@ -7,6 +7,7 @@ from typing import Protocol
 from autorole.export.deploy_graph import lower_autorole_cell
 from autorole.hardware.memory_planner import plan_memory
 from autorole.models.conditional_execution import ConditionalHeadExecution
+from autorole.models.sensor_quantization import sensor_input_contract_from_config
 
 
 class ShapeLike(Protocol):
@@ -31,7 +32,7 @@ def quantization_contract(cfg: dict) -> str:
     return "continuous_q7_v2" if role_mode == "continuous" else "legacy_q7_v1"
 
 
-def deployment_quantization_contract(cfg: dict) -> dict[str, int | str]:
+def deployment_quantization_contract(cfg: dict) -> dict[str, object]:
     """Describe the fixed-point rules that affect exported inference.
 
     ``model.quantization.mode`` controls the training graph; it does not change
@@ -52,6 +53,7 @@ def deployment_quantization_contract(cfg: dict) -> dict[str, int | str]:
         "saturation": "signed_int8",
         "state_activation": "saturating_residual",
         "message_activation": "saturating_linear",
+        "sensor_input": sensor_input_contract_from_config(cfg),
     }
 
 

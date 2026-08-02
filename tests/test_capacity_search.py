@@ -237,6 +237,22 @@ def test_capacity_dry_run_binds_exact_qat_checkpoint(tmp_path):
     cfg = load_config(config)
     shape = MODULE["ModelShape"](16, 16, 16, 8, 2)
     cfg = MODULE["candidate_config_shape"](cfg, shape)
+    cfg["model"]["quantization"]["sensor_input"] = {
+        "schema": "autorole.sensor-input-quantization",
+        "schema_version": 1,
+        "encoding": "affine_normalize_then_q0.7",
+        "channel_names": ["pm05", "pm10"],
+        "mean": [10.0, 2.0],
+        "denominator": [4.0, 8.0],
+        "normalization_contract": {
+            "method": "standard_zscore",
+            "fit_split": "train_only",
+        },
+        "quantized_dtype": "int8",
+        "fraction_bits": 7,
+        "rounding": "half_away_from_zero",
+        "saturation": "signed_int8",
+    }
     checkpoint_dir = tmp_path / "qat"
     checkpoint_dir.mkdir()
     checkpoint = checkpoint_dir / "qat.pt"
@@ -306,13 +322,21 @@ def test_capacity_dry_run_binds_exact_qat_checkpoint(tmp_path):
         checkpoint=checkpoint,
     )
 
-    row = MODULE["run_search"](args)["candidates"][0]
+    report = MODULE["run_search"](args)
+    row = report["candidates"][0]
 
     assert row["weight_source"]["kind"] == "qat_checkpoint"
     assert row["weight_source"]["checkpoint_sha256"] == sha256_file(checkpoint)
     assert row["artifact_identity"]["weight_source"] == row[
         "weight_source_identity"
     ]
+    assert report["quantization_runtime_contract"]["sensor_input"]["mean"] == [
+        10.0,
+        2.0,
+    ]
+    assert row["deployment_contract"]["quantization_runtime_contract"][
+        "sensor_input"
+    ]["encoding"] == "affine_normalize_then_q0.7"
 
 
 def test_capacity_cmsis_batch_two_accounts_all_row_scratch(tmp_path):

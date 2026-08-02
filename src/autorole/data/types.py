@@ -57,6 +57,7 @@ class NormalizationStats:
     mean: np.ndarray
     std: np.ndarray
     channel_names: List[str]
+    contract: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -86,7 +87,25 @@ class SensorGraphData:
         )
         return self.split
 
-    def fit_normalization(self) -> NormalizationStats:
+    def fit_normalization(
+        self,
+        *,
+        method: str = "standard_zscore",
+        percentile: float = 99.9,
+        q7_target: float = 0.95,
+    ) -> NormalizationStats:
+        """Fit train-only normalization, optionally reserving Q7 headroom."""
+
+        if method not in {"standard_zscore", "q7_robust_symmetric"}:
+            raise ValueError(f"unsupported normalization method: {method!r}")
+        if method == "q7_robust_symmetric" and not (
+            50.0 <= float(percentile) <= 100.0
+            and 0.0 < float(q7_target) <= 127.0 / 128.0
+        ):
+            raise ValueError(
+                "Q7 robust normalization requires percentile in [50, 100] "
+                "and q7_target in (0, 127/128]"
+            )
         split = validated_split_info(
             self.split or self.chronological_split(), int(self.x.shape[0])
         )
@@ -99,7 +118,27 @@ class SensorGraphData:
             if vals.size:
                 means[c] = float(np.mean(vals))
                 stds[c] = float(np.std(vals) + 1e-6)
-        self.normalization = NormalizationStats(means, stds, list(self.channel_names))
+                if method == "q7_robust_symmetric":
+                    robust_denominator = float(
+                        np.percentile(np.abs(vals - means[c]), float(percentile))
+                        / float(q7_target)
+                    )
+                    stds[c] = max(stds[c], robust_denominator, 1e-6)
+        contract: Dict[str, Any] = {
+            "method": method,
+            "fit_split": "train_only",
+        }
+        if method == "q7_robust_symmetric":
+            contract.update(
+                {
+                    "absolute_percentile": float(percentile),
+                    "q7_target": float(q7_target),
+                    "representable_range": [-1.0, 127.0 / 128.0],
+                }
+            )
+        self.normalization = NormalizationStats(
+            means, stds, list(self.channel_names), contract
+        )
         return self.normalization
 
     def normalized_copy(self) -> "SensorGraphData":
@@ -180,6 +219,7 @@ def save_sensor_graph(data: SensorGraphData, out_dir: str | Path) -> None:
             "mean": norm.mean.tolist(),
             "std": norm.std.tolist(),
             "channel_names": norm.channel_names,
+            "contract": _jsonify(norm.contract),
         },
     }
     metadata_path = out_dir / "metadata.json"
@@ -249,9 +289,16 @@ def load_sensor_graph(path: str | Path, normalize: bool = True) -> SensorGraphDa
         )
     if "normalization" in meta:
         n = meta["normalization"]
+        contract = n.get("contract")
+        if contract is None:
+            contract = {
+                "method": "standard_zscore_legacy_metadata",
+                "fit_split": "train_only",
+            }
         data.normalization = NormalizationStats(
             mean=np.asarray(n.get("mean", []), dtype=np.float32),
             std=np.asarray(n.get("std", []), dtype=np.float32),
             channel_names=list(n.get("channel_names", data.channel_names)),
+            contract=dict(contract),
         )
     return data.normalized_copy() if normalize else data

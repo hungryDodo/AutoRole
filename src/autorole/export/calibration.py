@@ -238,8 +238,17 @@ def collect_input_q7_diagnostics(
         channel_values = values[..., channel_index][observed[..., channel_index]]
         channels[channel_name] = _q7_diagnostics(channel_values)
     return {
+        "schema": "autorole.input-q7-diagnostics",
+        "schema_version": 1,
         "contract": "fixed_q0.7",
         "split": split,
+        "processed_fingerprint": processed_fingerprint(processed),
+        "normalization": {
+            "channel_names": list(data.normalization.channel_names),
+            "mean": [float(value) for value in data.normalization.mean],
+            "denominator": [float(value) for value in data.normalization.std],
+            "contract": dict(data.normalization.contract),
+        },
         "representable_range": [-1.0, 127.0 * Q7_SCALE],
         "overall": _q7_diagnostics(values[observed]),
         "channels": channels,

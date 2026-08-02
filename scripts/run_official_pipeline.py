@@ -39,6 +39,28 @@ CHECKPOINT_NAMES = {
 PARENT_STAGE = {"student": "teacher", "autorole": "student", "qat": "autorole"}
 
 
+def _stage_epoch_budget(values: list[str] | None, default: int) -> dict[str, int]:
+    if int(default) <= 0:
+        raise ValueError("default epoch budget must be positive")
+    budgets = {stage: int(default) for stage in STAGE_ORDER}
+    seen: set[str] = set()
+    for value in values or []:
+        stage, separator, raw_epochs = value.partition("=")
+        if not separator or stage not in STAGE_ORDER or stage in seen:
+            raise ValueError(
+                "stage epochs require unique teacher=N, student=N, autorole=N, or qat=N"
+            )
+        try:
+            epochs = int(raw_epochs)
+        except ValueError as error:
+            raise ValueError(f"invalid epoch budget {value!r}") from error
+        if epochs <= 0:
+            raise ValueError("stage epoch budgets must be positive")
+        budgets[stage] = epochs
+        seen.add(stage)
+    return budgets
+
+
 def _load_yaml(path: str | Path) -> dict:
     with Path(path).open("r", encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
@@ -154,6 +176,9 @@ def build_jobs(
         raise ValueError(
             "one pretraining parent may target exactly one task and one seed including student"
         )
+    epoch_budgets = _stage_epoch_budget(
+        getattr(args, "stage_epochs", None), args.epochs
+    )
     run_root = ROOT / matrix["artifact_policy"]["official_run_root"]
     if args.profile == "preliminary":
         run_root = run_root / "_exploratory"
@@ -199,7 +224,7 @@ def build_jobs(
                     "--seed",
                     str(seed),
                     "--epochs",
-                    str(args.epochs),
+                    str(epoch_budgets[stage]),
                     "--device",
                     args.device,
                     "--run-kind",
@@ -326,6 +351,13 @@ def main() -> None:
     parser.add_argument("--methods", nargs="*", default=None)
     parser.add_argument("--seeds", nargs="*", type=int, default=None)
     parser.add_argument("--epochs", type=int, default=2)
+    parser.add_argument(
+        "--stage-epochs",
+        action="append",
+        default=[],
+        metavar="STAGE=N",
+        help="Override one stage budget, for example --stage-epochs qat=8.",
+    )
     parser.add_argument("--max-steps", type=int, default=2048)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--parallel-gpus", type=int, default=None)
@@ -365,7 +397,11 @@ def main() -> None:
     if args.parallel_gpus is not None:
         gpus = gpus[: max(0, args.parallel_gpus)]
     parallel = len(gpus) if gpus else 1
-    print(f"[plan] jobs={len(jobs)} profile={args.profile} epochs={args.epochs} max_steps={args.max_steps} gpus={gpus}")
+    epoch_budgets = _stage_epoch_budget(args.stage_epochs, args.epochs)
+    print(
+        f"[plan] jobs={len(jobs)} profile={args.profile} "
+        f"stage_epochs={epoch_budgets} max_steps={args.max_steps} gpus={gpus}"
+    )
     run_jobs(jobs, gpus, parallel, args.continue_on_error)
     print("[complete] pipeline finished")
 

@@ -92,3 +92,45 @@ def test_legacy_json_split_remains_readable(tmp_path) -> None:
 
     loaded = load_sensor_graph(tmp_path, normalize=False)
     np.testing.assert_array_equal(loaded.split.train, data.split.train)
+
+
+def test_q7_robust_normalization_is_train_only_and_round_trips(tmp_path) -> None:
+    values = np.asarray([-10.0, -1.0, 0.0, 1.0, 10.0, 1000.0, -1000.0], dtype=np.float32)
+    data = SensorGraphData(
+        x=values.reshape(-1, 1, 1),
+        mask=np.ones((len(values), 1, 1), dtype=np.float32),
+        timestamps=np.arange(len(values)),
+        node_ids=["sensor"],
+        channel_names=["value"],
+        split=SplitInfo(
+            train=np.arange(5),
+            val=np.asarray([5]),
+            test=np.asarray([6]),
+        ),
+    )
+
+    stats = data.fit_normalization(
+        method="q7_robust_symmetric", percentile=100.0, q7_target=0.9
+    )
+    assert stats.mean[0] == pytest.approx(0.0)
+    assert stats.std[0] == pytest.approx(10.0 / 0.9)
+    assert stats.contract["fit_split"] == "train_only"
+    assert np.max(np.abs(data.normalized_copy().x[:5])) == pytest.approx(0.9)
+
+    save_sensor_graph(data, tmp_path)
+    loaded = load_sensor_graph(tmp_path, normalize=False)
+    assert loaded.normalization.contract == stats.contract
+    np.testing.assert_allclose(loaded.normalization.std, stats.std)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"method": "unknown"},
+        {"method": "q7_robust_symmetric", "percentile": 49.0},
+        {"method": "q7_robust_symmetric", "q7_target": 1.0},
+    ],
+)
+def test_normalization_contract_rejects_invalid_settings(kwargs) -> None:
+    with pytest.raises(ValueError):
+        _data().fit_normalization(**kwargs)

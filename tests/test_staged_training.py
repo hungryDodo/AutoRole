@@ -170,6 +170,9 @@ def test_staged_checkpoint_dag_closes_through_qat(tmp_path: Path) -> None:
     assert payload["stage"] == "qat"
     assert payload["parent_sha256"] == _sha256(autorole_path)
     assert payload["cfg"]["model"]["quantization"]["mode"] == "qat_q7"
+    sensor_input = payload["cfg"]["model"]["quantization"]["sensor_input"]
+    assert sensor_input["encoding"] == "affine_normalize_then_q0.7"
+    assert sensor_input["normalization_contract"]["fit_split"] == "train_only"
     manifest = json.loads((outputs["qat"] / "run_manifest.json").read_text())
     assert manifest["train_steps"] == 5
     assert manifest["paper_eligible"] is False
@@ -388,6 +391,35 @@ def test_pipeline_builds_dependency_chain_and_scheduler_blocks_descendants(
     with pytest.raises(SystemExit, match="blocked"):
         PIPELINE["run_jobs"]([failing, descendant], [], 2, True)
     assert not marker.exists()
+
+
+def test_pipeline_accepts_explicit_per_stage_epoch_budgets(tmp_path: Path) -> None:
+    matrix = PIPELINE["_load_yaml"]("configs/official_runs.yaml")
+    args = SimpleNamespace(
+        seeds=[7],
+        profile="preliminary",
+        tasks=["lwsndr_event_detection"],
+        methods=None,
+        task_from_config_name=False,
+        epochs=2,
+        stage_epochs=["teacher=1", "student=3", "autorole=4", "qat=8"],
+        device="cpu",
+        max_steps=4,
+        paper_eligible=False,
+    )
+
+    jobs = PIPELINE["build_jobs"](args, matrix, tmp_path / "logs")
+    observed = {
+        job.name.split(".")[1]: int(job.cmd[job.cmd.index("--epochs") + 1])
+        for job in jobs
+    }
+    assert observed == {"teacher": 1, "student": 3, "autorole": 4, "qat": 8}
+
+    budget = PIPELINE["_stage_epoch_budget"]
+    with pytest.raises(ValueError, match="unique"):
+        budget(["qat=4", "qat=8"], 2)
+    with pytest.raises(ValueError, match="positive"):
+        budget(["student=0"], 2)
 
 
 def test_pipeline_skips_only_absent_unrequested_manual_data(

@@ -112,6 +112,25 @@ def test_fire_loader_enforces_requested_portable_channels(tmp_path):
         load_indoor_fire_dataset(tmp_path, expected_sha256="0" * 64)
 
 
+def test_fire_loader_records_train_only_q7_normalization(tmp_path):
+    _write_grouped_fixture(tmp_path)
+
+    data = load_indoor_fire_dataset(
+        tmp_path,
+        normalization_method="q7_robust_symmetric",
+        normalization_percentile=99.0,
+        normalization_q7_target=0.9,
+    )
+
+    assert data.normalization.contract == {
+        "method": "q7_robust_symmetric",
+        "fit_split": "train_only",
+        "absolute_percentile": 99.0,
+        "q7_target": 0.9,
+        "representable_range": [-1.0, 127.0 / 128.0],
+    }
+
+
 def test_indoor_fire_real_loader_smoke_when_manually_available():
     root = indoor_fire_root()
     if not root.exists():

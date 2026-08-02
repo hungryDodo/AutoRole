@@ -14,6 +14,7 @@ import torch.nn.functional as F
 from autorole.data.types import load_sensor_graph
 from autorole.experiment.manifest import write_run_manifest
 from autorole.models.cell import AutoRoleCell
+from autorole.models.sensor_quantization import build_affine_q7_sensor_contract
 from autorole.models.teacher import CentralizedTeacher
 from autorole.tasks.event_injection import inject_event_on_background
 from autorole.tasks.masked_reconstruction import make_masked_reconstruction
@@ -82,6 +83,7 @@ def stage_config_for_data(cfg: Dict, data, task: str, stage: str) -> Dict:
         quantization["enabled"] = True
         quantization["mode"] = "qat_q7"
         quantization["int_bits"] = 8
+        quantization["sensor_input"] = build_affine_q7_sensor_contract(data)
     elif output["model"].get("conditional_head_execution", {}).get("mode") == (
         "scheduled_duty_cycle"
     ):

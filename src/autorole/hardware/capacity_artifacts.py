@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import json
 from pathlib import Path
 
@@ -12,6 +13,24 @@ from autorole.hardware.capacity_space import shape_from_config
 from autorole.train.checkpoint_evaluation import evaluation_protocol_current
 from autorole.train.evaluation import EVALUATION_PROTOCOL
 from autorole.utils.provenance import file_evidence
+
+
+def bind_checkpoint_sensor_input(cfg: dict, checkpoint: Path) -> dict:
+    """Bind the data-fitted front-end without trusting other checkpoint config fields."""
+
+    payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    checkpoint_cfg = payload.get("cfg")
+    if not isinstance(checkpoint_cfg, dict):
+        raise ValueError("checkpoint is missing its resolved config")
+    source_quantization = checkpoint_cfg.get("model", {}).get("quantization", {})
+    if "sensor_input" not in source_quantization:
+        return cfg
+    bound = deepcopy(cfg)
+    target_quantization = bound.setdefault("model", {}).setdefault(
+        "quantization", {}
+    )
+    target_quantization["sensor_input"] = deepcopy(source_quantization["sensor_input"])
+    return bound
 
 
 def checkpoint_weight_source(
@@ -80,4 +99,4 @@ def checkpoint_weight_source(
     )
 
 
-__all__ = ["checkpoint_weight_source"]
+__all__ = ["bind_checkpoint_sensor_input", "checkpoint_weight_source"]

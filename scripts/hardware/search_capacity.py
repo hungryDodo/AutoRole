@@ -23,7 +23,10 @@ from autorole.hardware.capacity_estimates import (
     quantization_contract,
     resource_frontier,
 )
-from autorole.hardware.capacity_artifacts import checkpoint_weight_source
+from autorole.hardware.capacity_artifacts import (
+    bind_checkpoint_sensor_input,
+    checkpoint_weight_source,
+)
 from autorole.hardware.capacity_build import west_build_command
 from autorole.hardware.capacity_layout import single_image_flash_contract
 from autorole.hardware.capacity_space import (
@@ -123,6 +126,9 @@ def run_search(args) -> dict:
     if args.cmsis_nn and args.direct_dsp:
         raise ValueError("--cmsis-nn and --direct-dsp are mutually exclusive")
     base = load_config(args.config)
+    checkpoint = getattr(args, "checkpoint", None)
+    if checkpoint is not None:
+        base = bind_checkpoint_sensor_input(base, Path(checkpoint))
     explicit_shapes = tuple(getattr(args, "shape", ()) or ())
     multiaxis_trials = int(getattr(args, "multiaxis_trials", 0))
     inference_strides = tuple(int(value) for value in getattr(args, "inference_strides", (1,)))
@@ -167,7 +173,6 @@ def run_search(args) -> dict:
             for width in args.widths
         )
         axis = "hidden_dim=sensor_embed_dim=msg_embed_dim=width"
-    checkpoint = getattr(args, "checkpoint", None)
     if checkpoint is not None and (
         len(shapes) != 1
         or len(inference_strides) != 1

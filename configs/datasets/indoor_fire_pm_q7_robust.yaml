@@ -1,0 +1,10 @@
+include: indoor_fire_pm.yaml
+
+data:
+  processed_dir: data/processed/official/indoor_fire_pm_q7_robust_fold_0
+  # Preserve the train mean but enlarge each channel denominator so 99.9% of
+  # absolute train deviations map inside Q0.7 with 5% headroom. Validation and
+  # test values never participate in fitting this deployment normalization.
+  normalization_method: q7_robust_symmetric
+  normalization_percentile: 99.9
+  normalization_q7_target: 0.95

@@ -43,6 +43,9 @@ def load_industrial_fire_dataset(
     expected_size_bytes: int | None = None,
     split_protocol: str = "binary_stratified_debug",
     split_fold: int = 0,
+    normalization_method: str = "standard_zscore",
+    normalization_percentile: float = 99.9,
+    normalization_q7_target: float = 0.95,
 ) -> SensorGraphData:
     return load_fire_series(
         industrial_fire_root(data_root),
@@ -57,6 +60,9 @@ def load_industrial_fire_dataset(
         expected_size_bytes=expected_size_bytes,
         split_protocol=split_protocol,
         split_fold=split_fold,
+        normalization_method=normalization_method,
+        normalization_percentile=normalization_percentile,
+        normalization_q7_target=normalization_q7_target,
     )
 
 

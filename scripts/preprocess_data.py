@@ -72,6 +72,9 @@ def main() -> None:
             data_cfg.get("source_size_bytes"),
             data_cfg.get("split_protocol", "binary_stratified_debug"),
             data_cfg.get("split_fold", 0),
+            data_cfg.get("normalization_method", "standard_zscore"),
+            data_cfg.get("normalization_percentile", 99.9),
+            data_cfg.get("normalization_q7_target", 0.95),
         )
     elif args.dataset == "industrial_fire":
         data_cfg = cfg.get("data", {})
@@ -87,6 +90,9 @@ def main() -> None:
             data_cfg.get("source_size_bytes"),
             data_cfg.get("split_protocol", "binary_stratified_debug"),
             data_cfg.get("split_fold", 0),
+            data_cfg.get("normalization_method", "standard_zscore"),
+            data_cfg.get("normalization_percentile", 99.9),
+            data_cfg.get("normalization_q7_target", 0.95),
         )
     elif args.dataset == "uci_hydraulic":
         data_cfg = cfg.get("data", {})
