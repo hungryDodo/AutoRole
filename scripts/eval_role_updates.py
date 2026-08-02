@@ -15,8 +15,13 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.data.types import load_sensor_graph
 from autorole.sim.data_replay import SAMPLING_POLICY
+from autorole.sim.role_transition import RoleUpdateConfig
 from autorole.train.checkpoints import processed_fingerprint, sha256_file, split_fingerprint
-from autorole.train.replay_evaluation import RealizedResourceCost
+from autorole.train.replay_evaluation import (
+    RealizedResourceCost,
+    evaluate_replay_policy,
+)
+from autorole.train.replay_manifest import build_replay_schedule_manifest
 from autorole.train.replay_policy import ReplayRolePolicy
 from autorole.train.replay_topology import ReplayTopologySpec
 from autorole.train.role_update_sweep import (
@@ -48,10 +53,49 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--switch-penalty", type=float, default=0.001)
     parser.add_argument("--no-source-ablation", action="store_true")
     parser.add_argument("--no-value-ablation", action="store_true")
+    parser.add_argument(
+        "--locked-policy",
+        action="store_true",
+        help="evaluate only the saved role-update policy; required for test",
+    )
+    parser.add_argument(
+        "--selection-report",
+        help="validation report that selected a locked test policy",
+    )
     parser.add_argument("--device", default="auto")
     parser.add_argument("--out", default="runs/fire_rl/_exploratory/role_update_sweep.json")
     parser.add_argument("--dry-run", action="store_true")
     return parser
+
+
+def _selection_evidence(path: str | Path, saved: dict, data_id: str) -> dict:
+    source = Path(path)
+    payload = json.loads(source.read_text(encoding="utf-8"))
+    if payload.get("processed_fingerprint") != data_id:
+        raise ValueError("selection report and policy use different processed data")
+    if payload.get("checkpoint_sha256") != saved.get("source_checkpoint_sha256"):
+        raise ValueError("selection report and policy use different source checkpoints")
+    selection_split = payload.get("training_budget", {}).get("evaluation_split")
+    if selection_split != "val":
+        raise ValueError("locked test policy must come from a validation selection report")
+    matches = [
+        run
+        for run in payload.get("runs", [])
+        if run.get("method") == saved.get("method")
+        and int(run.get("seed", -1)) == int(saved.get("seed", -2))
+        and float(run.get("resource_coefficient", -1))
+        == float(saved.get("resource_coefficient", -2))
+    ]
+    if len(matches) != 1:
+        raise ValueError("locked policy is not unique in the validation selection report")
+    return {
+        "path": str(source),
+        "sha256": sha256_file(source),
+        "evaluation_split": selection_split,
+        "matched_validation_auprc": matches[0]
+        .get("final_evaluation", {})
+        .get("auprc"),
+    }
 
 
 def _load(args):
@@ -99,6 +143,10 @@ def main() -> None:
     parser = _parser()
     args = parser.parse_args()
     try:
+        if args.split == "test" and not args.locked_policy:
+            raise ValueError("test split requires --locked-policy; schedule sweeps select on val")
+        if args.locked_policy and not args.selection_report:
+            raise ValueError("locked policy evaluation requires --selection-report")
         data, source, saved, cfg, algorithm, policy, device, data_id = _load(args)
         episodes = args.episodes or int(algorithm["evaluation_episodes"])
         horizon = args.horizon or int(algorithm["horizon"])
@@ -133,6 +181,11 @@ def main() -> None:
         )
         topology_spec.validate()
         sampling_policy = str(algorithm.get("sampling_policy", SAMPLING_POLICY))
+        selection_evidence = (
+            _selection_evidence(args.selection_report, saved, data_id)
+            if args.locked_policy
+            else None
+        )
         candidates = role_update_candidates(
             args.periods,
             args.event_thresholds,
@@ -145,7 +198,11 @@ def main() -> None:
             include_value_ablation=not args.no_value_ablation,
         )
         plan = {
-            "claim_scope": "checkpoint_only_schedule_ablation_not_trained_trigger_or_energy",
+            "claim_scope": (
+                "locked_policy_evaluation_no_test_selection"
+                if args.locked_policy
+                else "checkpoint_only_schedule_ablation_not_trained_trigger_or_energy"
+            ),
             "paper_eligible": False,
             "processed": str(args.processed),
             "processed_fingerprint": data_id,
@@ -166,8 +223,14 @@ def main() -> None:
             "topology_spec": topology_spec.as_dict(),
             "sampling_policy": sampling_policy,
             "resource_coefficient": float(saved["resource_coefficient"]),
+            "locked_policy": bool(args.locked_policy),
+            "selection_report": selection_evidence,
             "transition_penalty_units": "assumed_normalized_reward_proxy_not_measured_energy",
-            "candidates": {name: config.__dict__ for name, config in candidates.items()},
+            "candidates": (
+                {"locked": dict(algorithm.get("role_update", {}))}
+                if args.locked_policy
+                else {name: config.__dict__ for name, config in candidates.items()}
+            ),
         }
         if args.dry_run:
             print(json.dumps({**plan, "dry_run": True}, indent=2, sort_keys=True))
@@ -177,30 +240,77 @@ def main() -> None:
             int(cfg["model"]["message_dim"]),
             algorithm["resource_weights"],
         )
-        sweep = evaluate_role_update_sweep(
-            policy,
-            data,
-            cfg,
-            candidates,
-            split=args.split,
-            episodes=episodes,
-            horizon=horizon,
-            seed=seed,
-            selection_seed=selection_seed,
-            topology_kind=topology,
-            topology_seed=topology_seed,
-            cost_model=cost_model,
-            device=device,
-            sampling_policy=sampling_policy,
-            topology_spec=topology_spec,
-        )
+        if args.locked_policy:
+            role_update = RoleUpdateConfig(**dict(algorithm.get("role_update", {})))
+            role_update.validate()
+            schedule_manifest = build_replay_schedule_manifest(
+                data,
+                cfg,
+                split=args.split,
+                seeds=[seed + episode for episode in range(episodes)],
+                horizon=horizon,
+                selection_seed=selection_seed,
+                topology_kind=topology,
+                topology_seed=topology_seed,
+                resource_coefficient=cost_model.coefficient,
+                resource_weights=cost_model.weights,
+                sampling_policy=sampling_policy,
+                topology_spec=topology_spec,
+            )
+            evaluation = evaluate_replay_policy(
+                policy,
+                data,
+                cfg,
+                split=args.split,
+                episodes=episodes,
+                horizon=horizon,
+                seed=seed,
+                selection_seed=selection_seed,
+                topology_kind=topology,
+                topology_seed=topology_seed,
+                cost_model=cost_model,
+                sampling_policy=sampling_policy,
+                device=device,
+                role_update_config=role_update,
+                topology_spec=topology_spec,
+            )
+            result = {
+                "schedule_manifest": schedule_manifest,
+                "evaluation": evaluation,
+            }
+        else:
+            result = evaluate_role_update_sweep(
+                policy,
+                data,
+                cfg,
+                candidates,
+                split=args.split,
+                episodes=episodes,
+                horizon=horizon,
+                seed=seed,
+                selection_seed=selection_seed,
+                topology_kind=topology,
+                topology_seed=topology_seed,
+                cost_model=cost_model,
+                device=device,
+                sampling_policy=sampling_policy,
+                topology_spec=topology_spec,
+            )
     except (KeyError, OSError, RuntimeError, ValueError) as error:
         parser.error(str(error))
-    output = {**plan, "dry_run": False, **sweep}
+    output = {**plan, "dry_run": False, **result}
     destination = Path(args.out)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(output, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps({"wrote": str(destination), "candidates": len(candidates)}, sort_keys=True))
+    print(
+        json.dumps(
+            {
+                "wrote": str(destination),
+                "candidates": 1 if args.locked_policy else len(candidates),
+            },
+            sort_keys=True,
+        )
+    )
 
 
 if __name__ == "__main__":

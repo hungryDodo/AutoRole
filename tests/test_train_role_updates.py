@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+import json
 import numpy as np
+from pathlib import Path
+import pytest
+import runpy
 import torch
 
 from autorole.models.ctde import CentralizedCritic
@@ -26,6 +30,46 @@ from replay_test_support import (
     replay_data,
     warm_start,
 )
+
+
+ROOT = Path(__file__).resolve().parents[1]
+EVAL_ROLE_UPDATES = runpy.run_path(
+    ROOT / "scripts/eval_role_updates.py", run_name="eval_role_updates_test"
+)
+
+
+def test_locked_policy_selection_evidence_requires_validation(tmp_path: Path) -> None:
+    report = tmp_path / "selection.json"
+    payload = {
+        "processed_fingerprint": "d" * 64,
+        "checkpoint_sha256": "c" * 64,
+        "training_budget": {"evaluation_split": "val"},
+        "runs": [
+            {
+                "method": "rmappo_direct",
+                "seed": 13,
+                "resource_coefficient": 0.0,
+                "final_evaluation": {"auprc": 0.6},
+            }
+        ],
+    }
+    saved = {
+        "source_checkpoint_sha256": "c" * 64,
+        "method": "rmappo_direct",
+        "seed": 13,
+        "resource_coefficient": 0.0,
+    }
+    report.write_text(json.dumps(payload), encoding="utf-8")
+
+    evidence = EVAL_ROLE_UPDATES["_selection_evidence"](
+        report, saved, "d" * 64
+    )
+    assert evidence["matched_validation_auprc"] == 0.6
+
+    payload["training_budget"]["evaluation_split"] = "test"
+    report.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="validation selection"):
+        EVAL_ROLE_UPDATES["_selection_evidence"](report, saved, "d" * 64)
 
 
 def test_periodic_train_rollout_holds_gates_and_masks_likelihood() -> None:
