@@ -265,7 +265,7 @@ The recommended staged interface is:
 | D: centralized aggregation/teacher | training-only teacher or critic predicts global event/summary targets | global state stays outside actor signature | interface exists; not wired into the multi-task checkpoint |
 | E: decentralized student | initialize the shared actor, distill teacher targets through local state/messages | actor receives no global target or coordinates | strict teacher-to-student DAG plus optional hash/split/source-validated pretrain parent exists; transfer quality pending |
 | F: resource CTDE | freeze validated content first; optimize sensing/communication/compute/message/task gates | centralized value during training, local actor at execution | gate-only replay PPO and held/event trigger training exist; convergence pending |
-| G: QAT | firmware-exact fake-Q7, validation-only checkpoint selection, then integer/C++ parity | same decentralized actor contract; train-fitted sensor front end is checkpoint-bound; test excluded from selection | explicit float-stage reset and strict QAT/parity exist; PM baseline/wide QAT validation AUPRC is 0.9865/0.9971 across three folds by three seeds |
+| G: QAT | firmware-exact fake-Q7, validation-only checkpoint selection, then integer/C++ parity | same decentralized actor contract; train-fitted sensor front end is checkpoint-bound; test excluded from selection | explicit float-stage reset and strict QAT/parity exist; PM compact/deep-4/wide QAT validation AUPRC is 0.9865/0.9929/0.9978 across three folds by three seeds |
 
 The optional `multitask_pretrain -> student initialization` edge is now implemented as a strict
 parent contract: checkpoint hash, source/task definition, data/split identity, seed and compatible
@@ -327,6 +327,23 @@ uv run python scripts/train_replay_ppo.py \
 The config remains exploratory and cannot make a result paper-eligible. A schedule comparison may
 override only the role-update arguments while keeping the paired replay and topology contract
 unchanged; one selected configuration is then rerun once on test.
+
+That pass is complete. Across seeds 7/13/23, coefficient-zero direct gates give validation AUPRC
+`0.5799 +/- 0.0749` and a provisional 4.326 uJ per node-step; latent-d2 gives
+`0.4571 +/- 0.0191` at 3.133 uJ. Coefficient one fails to create a better point. On each route's
+validation-median checkpoint, every-step remains the quality winner. Direct periodic-8 lowers the
+reported action-energy proxy by 2.23% but lowers AUPRC from 0.5635 to 0.3967; event thresholds do
+not close that gap. These holds still execute the actor before deciding whether to reuse a role, so
+their lower update rate is not an MCU compute-energy saving claim.
+
+The direct/every-step validation-median policy is bound to the validation report hash and evaluated
+once on test, without running the schedule grid there. The original fixed 0.5 cutoff gives
+validation/test F1 0.022/0. Validation-only F1 calibration selects threshold 0.01656, records the
+validation prediction/target digest, and freezes that threshold before test; calibrated
+validation/test F1 is 0.597/0.291. Test AUPRC remains 0.2760 and the positive target rate is 6.60%.
+This repairs a threshold-contract defect but still shows task/source shift, not successful topology
+generalization. Further changes must return to train/validation; the locked test is not a tuning
+surface.
 
 An earlier run is explicitly rejected: its nominal star/mesh/random-connected graphs could become
 disconnected after the four-slot mailbox bound. The accepted rerun validates every realized graph,

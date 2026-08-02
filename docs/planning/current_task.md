@@ -72,12 +72,14 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
   four channels. Its 216 coordinate-derived policy edges are bounded by receiver indegree and are
   explicitly not called radio-link traces. The four-epoch decentralized warm start reaches
   validation/test AUPRC 0.5800/0.2468; the seeded label and short budget keep it exploratory.
-- Three-seed, four-update Intel probes now cover real, seeded-virtual and whole-episode hybrid
-  policy graphs after rejecting an initial run whose nominal connected graphs were disconnected by
-  mailbox-degree truncation. The accepted all-connected run holds out `line`; direct-gate mean
-  AUPRC is 0.2422/0.2500/0.2357 respectively, while attempted hops are
-  1.9710/0.9673/1.3408. Coefficient 1.0 changes energy by less than 0.027% in every group, so this
-  closes topology/cost plumbing but not convergence or topology generalization.
+- A hashed 12-update, three-seed episode-hybrid Intel selection pass now uses validation only.
+  Direct gates at coefficient zero reach AUPRC `0.5799 +/- 0.0749` at provisional energy
+  4.326 uJ; latent-d2 reaches `0.4571 +/- 0.0191` at 3.133 uJ. Coefficient one creates no better
+  point. On validation-median checkpoints, periodic/event holds reduce update rate but do not
+  improve the quality-energy tradeoff; actor inference is not yet skipped. The selected direct,
+  every-step policy was evaluated once on locked test: AUPRC 0.2760 and positive rate 6.60%.
+  Validation-only threshold 0.01656 changes validation/test F1 from 0.022/0 at the fixed 0.5 cutoff
+  to 0.597/0.291. Calibration repairs the cutoff defect but leaves material source/task shift.
 - Equal-parameter host and linked-firmware probes reject a width-only interpretation of capacity.
   The final source/toolchain-bound edge uses shape `(320,16,128,m,3)`. Scalar `m=8` contains
   1,019,575 exported bytes and links at 1,048,496 B Flash with 15,888 B static SRAM and 1,876 B
@@ -119,8 +121,9 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
    when a retained architecture again shows a measured gap.
 3. Extend the environment cost contract from local gates to forwarded hops, payload bytes, role
    transitions and fault recovery. Compare direct gates, continuous latent and legacy role on
-   identical schedules; prioritize decoder/conditional-execution changes before wider coefficient
-   sweeps because latent-d2 barely responds to the current measured penalty.
+   identical schedules. Stop widening the coefficient sweep: latent-d2 barely responds and direct
+   gates become more expensive at coefficient one. Prioritize decoder credit, source/task
+   generalization and true trigger-based actor/kernel skipping.
 4. Extend the implemented operator dependency graph and lifetime/alias/tile scratch analysis only
    when a retained temporal/conditional kernel needs it. Calibrate predicted activation peak
    separately against linked SRAM, RTOS/radio buffers, stack high-water and board p50/p95/p99
@@ -136,11 +139,10 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
    the development default unless an OTA prototype passes build, signed upload and recovery gates.
 7. Build the switch-free representative-DUT path with an external nRF52-capable probe on P18; keep
    the one-PPK/five-node mux fixture and USB DFU/Mesh OTA as later, separately measured expansions.
-8. Run the validated `intel_replay_hybrid_selection.yaml` experiment contract. It now fixes and
-   hashes the episode-hybrid topology families, paired seeds, provisional energy profile and
-   validation-only budget while allowing deliberate CLI overrides. Select schedules and penalties
-   on validation, then run one locked test evaluation; keep physical and policy communication graph
-   hashes separate.
+8. Keep `intel_replay_hybrid_selection.yaml` as the reproducible topology/energy reference. Its
+   validation selection and one locked test are complete, with physical and policy graph hashes
+   separate. Diagnose the large validation-to-test shift at the data/task split before spending a
+   longer PPO budget; do not inspect test again while making that selection.
 
 ## Guardrails
 

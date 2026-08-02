@@ -11,11 +11,13 @@
   loop; both remain `paper_eligible: false`.
 - Real, seeded-virtual and whole-episode hybrid topology regimes now preserve graph provenance,
   held-out families and hop-by-payload accounting. A three-seed Intel probe exercises all three;
-  it is an exploratory interface result, not convergence evidence. The next validation pass now has
-  a consumed, hashed experiment config for the episode-hybrid topology, paired seeds and measured
-  energy proxy; a locked test remains downstream of selection. The repeated-batch operator image is
-  buildable, but physical operator-energy capture remains blocked on a dedicated external P18
-  programmer while SW6 stays in `nRF ONLY`.
+  it is an exploratory interface result, not convergence evidence. The hashed 12-update
+  episode-hybrid validation pass selects direct/every-step; its single locked test falls from
+  median validation AUPRC 0.5635 to 0.2760. Freezing a validation-selected threshold raises test F1
+  from zero to 0.291 but does not close the validation F1 0.597 gap. The next step is a
+  train/validation source-shift diagnosis and true conditional actor execution, not a larger
+  coefficient sweep. The repeated-batch operator image is buildable, but physical operator-energy
+  capture remains blocked on a dedicated external P18 programmer while SW6 stays in `nRF ONLY`.
 - MetroPT-3 now has a reset-safe online causal-view backend: an eight-node 64-step window uses
   61,440 B for `x+mask` instead of materializing an estimated 1.456 GB full virtual tensor. This
   enables bounded multitask/RL experiments; disk-streaming the source NPZ remains separate work.

@@ -206,6 +206,26 @@
   win, while output path, policy path and dry-run controls are forbidden inside the config. The
   real Intel dry-run resolves CUDA, the provisional PPK2 profile, held-out `line`, 12 updates and
   12 paired runs; focused tests pass `16 passed`.
+- Completed all 12 configured validation runs. Coefficient-zero direct RMAPPO reaches AUPRC
+  `0.579885 +/- 0.074876`, provisional energy `4.32558 +/- 0.11429` uJ and 1.698 attempted hops;
+  latent-d2 reaches `0.457070 +/- 0.019145`, `3.13346 +/- 0.36867` uJ and 1.115 hops. Coefficient
+  one changes these to direct `0.576251` / 4.47430 uJ and latent `0.446464` / 3.13332 uJ, so it
+  adds no retained point. The report hash is `1a3053c9...`; every seed/method/coefficient shares
+  its paired source-window and episode-topology hashes.
+- Extended checkpoint-only role schedule evaluation to preserve the saved episode-hybrid topology
+  and sampling contract. On validation-median direct seed 13, every-step AUPRC/energy is
+  0.56351/4.24719 uJ; periodic-8 is 0.39673/4.15264 uJ and event-1 is 0.44447/4.23979 uJ. On
+  latent seed 23, every-step is 0.46143/2.61209 uJ; every hold lowers quality and only periodic-2
+  slightly lowers energy. Schedule report hashes are `e0faf8f4...` and `79630a04...`. These runs
+  hold applied roles but still evaluate the actor every step.
+- Added a fail-closed locked-test mode: test schedule sweeps are refused, the selected policy must
+  appear uniquely in a validation-only report with matching data and source checkpoint, and the
+  exact test window/topology schedule is hashed. The selected direct/zero-cost/seed-13/every-step
+  policy gives test AUPRC 0.27604, positive rate 6.597%, provisional energy 4.25564 uJ and 1.465
+  attempted hops. A follow-up contract correction selects threshold 0.01656 only on the locked
+  validation predictions: F1 changes from 0.02198 to 0.59722 on validation and from 0 to 0.29126 on
+  the identical test schedule. AUPRC and schedule hash reproduce exactly. Calibration/test report
+  hashes are `3a629152...` / `c0cda033...`; no test result was used for selection or calibration.
 - Added `prepare_replay_task.py` and a split-independent v2 event injector. Train, validation and
   test use independent deterministic seed streams; injected signal respects the source observation
   mask while labels retain complete generated ground truth. Existing labels, unsafe output paths

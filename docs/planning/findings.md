@@ -108,6 +108,21 @@
   Replay PPO now consumes schema-checked YAML defaults and appends the actual CLI afterward, so a
   deliberate override is visible and deterministic. Mutation controls remain command-line-only;
   an experiment file cannot silently choose output paths, save policies or disable dry-run safety.
+- A larger resource coefficient is not a substitute for causal credit. In the 12-update hybrid
+  validation pass, coefficient one raises mean direct energy from 4.326 to 4.474 uJ and leaves
+  latent energy effectively unchanged at 3.133 uJ while slightly lowering both AUPRC values.
+  Wider coefficient sweeps are rejected until the decoder/action path changes.
+- Holding a sampled role is also not yet conditional inference. The checkpoint-only schedule sweep
+  still runs the actor every step, then reuses gates. Direct periodic-8 reduces the action-energy
+  proxy by 2.23% but loses 0.167 AUPRC; event triggers at roughly one-third update rate beat the
+  closest periodic-4 quality but do not beat every-step. MCU compute savings require a cheap trigger
+  that bypasses actor/head kernels and has integer/C++ parity.
+- Locked test must be mechanically downstream of validation selection. The selected Intel policy
+  drops from median validation AUPRC 0.5635 to test 0.2760 under a 6.60% positive rate. The fixed
+  0.5 cutoff is also invalid for this score scale: a validation-only threshold of 0.01656 raises
+  test F1 from zero to 0.291, but remains far below validation F1 0.597. High accuracy is therefore
+  class-imbalance noise; the next work belongs in train/validation split design, not another look at
+  test.
 - AutoRole mailbox rows are receiver-centric: `edge_index[0]` is source and `edge_index[1]` is
   destination. Any real-data adapter must cap indegree, not outdegree. The earlier Intel kNN graph
   violated this and could be silently truncated downstream; corrected preprocessing refuses such a
