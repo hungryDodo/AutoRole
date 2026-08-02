@@ -226,6 +226,12 @@
   validation predictions: F1 changes from 0.02198 to 0.59722 on validation and from 0 to 0.29126 on
   the identical test schedule. AUPRC and schedule hash reproduce exactly. Calibration/test report
   hashes are `3a629152...` / `c0cda033...`; no test result was used for selection or calibration.
+- Added `audit_processed_splits.py` and a reusable split-audit module. Its default scope is exactly
+  train/validation; test is loaded only when named explicitly. The Intel event report
+  (`7ce41ce8...`) records one contiguous segment per split, train/validation missing rates
+  36.54%/42.17%, injected-event rates 7.448%/7.889%, and train-standardized validation mean shifts
+  of 0.845 temperature, 0.988 humidity, 0.067 light and 1.406 voltage. Focused tests pass and no
+  test values were read for this diagnosis.
 - Added `prepare_replay_task.py` and a split-independent v2 event injector. Train, validation and
   test use independent deterministic seed streams; injected signal respects the source observation
   mask while labels retain complete generated ground truth. Existing labels, unsafe output paths

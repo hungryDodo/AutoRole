@@ -123,6 +123,12 @@
   test F1 from zero to 0.291, but remains far below validation F1 0.597. High accuracy is therefore
   class-imbalance noise; the next work belongs in train/validation split design, not another look at
   test.
+- The Intel train/validation split is a defensible chronological stress test, but not an
+  identically distributed split. Validation missingness rises from 36.54% to 42.17%, and its
+  temperature/humidity/voltage means shift by 0.84/0.99/1.41 train standard deviations. Injected
+  event prevalence changes by only 0.44 percentage points. The first remedy to test is therefore
+  deployable local temporal centering and mask-aware robustness, not validation-fitted global
+  normalization or another test-set calibration. Split audits default closed against test.
 - AutoRole mailbox rows are receiver-centric: `edge_index[0]` is source and `edge_index[1]` is
   destination. Any real-data adapter must cap indegree, not outdegree. The earlier Intel kNN graph
   violated this and could be silently truncated downstream; corrected preprocessing refuses such a

@@ -80,6 +80,12 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
   every-step policy was evaluated once on locked test: AUPRC 0.2760 and positive rate 6.60%.
   Validation-only threshold 0.01656 changes validation/test F1 from 0.022/0 at the fixed 0.5 cutoff
   to 0.597/0.291. Calibration repairs the cutoff defect but leaves material source/task shift.
+- A reusable processed-split audit now defaults to train/validation and opens test only on an
+  explicit request. On the Intel event artifact, validation missingness is 5.64 percentage points
+  above train and temperature/humidity/voltage means move by 0.84/0.99/1.41 train standard
+  deviations, while injected-event prevalence changes by only 0.44 percentage points. This
+  isolates chronological background/missingness drift as the next train-side diagnosis; the
+  locked test remains unopened during follow-up selection.
 - Equal-parameter host and linked-firmware probes reject a width-only interpretation of capacity.
   The final source/toolchain-bound edge uses shape `(320,16,128,m,3)`. Scalar `m=8` contains
   1,019,575 exported bytes and links at 1,048,496 B Flash with 15,888 B static SRAM and 1,876 B
@@ -141,8 +147,10 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
    the one-PPK/five-node mux fixture and USB DFU/Mesh OTA as later, separately measured expansions.
 8. Keep `intel_replay_hybrid_selection.yaml` as the reproducible topology/energy reference. Its
    validation selection and one locked test are complete, with physical and policy graph hashes
-   separate. Diagnose the large validation-to-test shift at the data/task split before spending a
-   longer PPO budget; do not inspect test again while making that selection.
+   separate. The train/validation audit attributes the first-order shift to chronological sensor
+   and missingness drift rather than event prevalence. Compare deployable local temporal-baseline
+   and missingness-robust features using train/validation only before spending a longer PPO budget;
+   do not inspect test again while making that selection.
 
 ## Guardrails
 
