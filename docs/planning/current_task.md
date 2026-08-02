@@ -95,7 +95,24 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
   ranking: representative direct/latent system AUPRC is `0.2374 +/- 0.0084` /
   `0.2073 +/- 0.0067`, while the schedule-matched strictly local temperature score reaches
   `0.2803 +/- 0.0133`. This short gate-only PPO is therefore not retained as a task-quality winner;
-  the next bounded experiment tests whether it is simply undertrained before changing the task.
+  a 48-update follow-up also remains below the raw causal-neighbor bound and closes further
+  gate-only budget expansion on this task.
+- A deterministic rotating signal-holdout contract now measures whether a task actually rewards
+  neighbor content. On the Intel real graph, three content fine-tunes improve held-node AUPRC from
+  the dense student `0.12741` to `0.14358 +/- 0.01973` with two of three seeds improving; the raw
+  causal-neighbor bound is `0.20294`. On identical episode-hybrid schedules, however, the paired
+  gain shrinks to `0.00302` (`0.08388 -> 0.08690`), so topology/domain alignment is now an explicit
+  acceptance axis rather than an afterthought.
+- IPPO had a causal credit defect: its local critic was trained with team-mean returns. IPPO now
+  uses per-node reward/value GAE while RMAPPO retains team returns. A bounded three-seed rerun still
+  reaches only `0.07999` direct and `0.07567` latent held AUPRC, below the paired dense student, so
+  neither more IPPO budget nor the current latent decoder is retained for this Intel objective.
+- The virtual-view builder had reversed the repository's source-to-destination edge contract. The
+  corrected UCI/KAIST 16-view artifacts now give every node indegree 2--4 and have fingerprints
+  `3191230d...` / `e746d575...`. UCI pressure has negative causal AP lift at both 25% and 50%
+  holdout, so it is rejected for the current pump-leak label. KAIST RMS has +0.04681 AP lift but
+  93.33% positives; it remains an imbalanced auxiliary stress test, not the main role-learning
+  proof.
 - Equal-parameter host and linked-firmware probes reject a width-only interpretation of capacity.
   The final source/toolchain-bound edge uses shape `(320,16,128,m,3)`. Scalar `m=8` contains
   1,019,575 exported bytes and links at 1,048,496 B Flash with 15,888 B static SRAM and 1,876 B
@@ -137,11 +154,12 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
    when a retained architecture again shows a measured gap.
 3. Extend the environment cost contract from local gates to forwarded hops, payload bytes, role
    transitions and fault recovery. Compare direct gates, continuous latent and legacy role on
-   identical schedules. Stop widening the coefficient sweep: latent-d2 barely responds and direct
-   gates become more expensive at coefficient one. Replay model selection must use system AUPRC,
-   never selective-only AUPRC. Run one bounded longer-training coordinate before redesigning
-   decoder credit or moving to a more neighbor-dependent task; retain true trigger-based
-   actor/kernel skipping as the deployment objective.
+   identical schedules. Stop widening both the coefficient and gate-only Intel budgets: latent-d2
+   barely responds, corrected IPPO does not beat dense content, and 48-update RMAPPO does not close
+   the causal-neighbor gap. Move role learning to a source-safe neighbor-dependent reconstruction,
+   prediction or localization objective; require paired training/evaluation topology provenance
+   before reconnecting CTDE. Retain true trigger-based actor/kernel skipping as the deployment
+   objective.
 4. Extend the implemented operator dependency graph and lifetime/alias/tile scratch analysis only
    when a retained temporal/conditional kernel needs it. Calibrate predicted activation peak
    separately against linked SRAM, RTOS/radio buffers, stack high-water and board p50/p95/p99
@@ -159,10 +177,10 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
    the one-PPK/five-node mux fixture and USB DFU/Mesh OTA as later, separately measured expansions.
 8. Keep `intel_replay_hybrid_selection.yaml` as the reproducible topology/energy reference. Its
    validation selection and one locked test are complete, with physical and policy graph hashes
-   separate. The train/validation audit finds chronological sensor/missingness drift, but a full
-   split feature probe rejects local temporal centering because it lowers event AUPRC. Quantify
-   validation episode/topology sampling variance and decoder credit before spending a longer PPO
-   budget; do not inspect test again while making that selection.
+   separate. The current Intel event objective has exhausted its bounded gate-only, local-credit
+   and topology-pairing diagnostics; do not inspect test again or spend another PPO budget on it.
+   Reuse its holdout and schedule contracts for the next task only after a validation-only raw
+   neighbor probe beats prevalence and train/evaluation graph regimes are explicitly paired.
 
 ## Guardrails
 

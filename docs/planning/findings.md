@@ -1,5 +1,40 @@
 # Findings
 
+## 2026-08-01 Neighbor Information And Topology-Domain Boundaries
+
+- A local critic and a team return are not an IPPO implementation. Per-node actor/critic samples
+  require per-node rewards and values in GAE; team aggregation belongs to centralized-team-value
+  variants such as the current RMAPPO path. Correcting this contract did not rescue the current
+  Intel task, but prevents every later IPPO comparison from learning against the wrong target.
+- A neighbor-dependent task must pass a cheap validation-only information gate before CTDE budget is
+  spent. Absolute AUPRC alone is misleading under imbalance, so report AP lift over prevalence and
+  normalized lift. UCI PS1's negative lift rejects the current label/channel pairing; KAIST's
+  positive lift survives that gate but its 93.33% prevalence still requires imbalance-aware
+  evaluation and cannot serve as the sole main result.
+- Training on a real correlation graph and evaluating on episode-random communication graphs is a
+  topology domain shift, not a clean test of role credit. Intel real-graph content gains collapse
+  from `+0.01617` to `+0.00302` when schedules are paired. Replacing only adjacency during training
+  is worse: event propagation still follows the physical data, so arbitrary neighbors are often
+  statistically irrelevant. Virtual tasks must synthesize signal propagation, missingness and graph
+  provenance together.
+- Edge orientation is a data contract. AutoRole uses `edge_index[0]=source`,
+  `edge_index[1]=destination`, and receiver-centric incoming mailboxes. Reversing the virtual kNN
+  pairs silently produced a zero-indegree node even though the undirected-looking graph appeared
+  connected. Every generated directed view now needs an exact edge golden plus post-build indegree
+  validation.
+- Adding required mask-channel or topology-schedule provenance changes checkpoint compatibility.
+  The multi-task parent schema is therefore v3 rather than silently tightening v2. Existing v2
+  smoke checkpoints must not be presented as initialization-eligible under the new contract.
+- Tuning gates cannot create missing message content. A 48-update RMAPPO gate run, a supervised
+  content fine-tune, a bounded CTDE reconnect and corrected-IPPO diagnostic isolate distinct layers.
+  Only the real-graph content stage improves; neither reconnect transfers the gain. The next useful
+  task change is neighbor-dependent reconstruction/prediction/localization with paired topology,
+  not more PPO epochs on the same injected event objective.
+- Replay schedules are generated evidence, not raw sensor data. Once the exact schedule SHA-256,
+  episode count, seeds, topology/fault contract and source revision are retained, embedding every
+  episode in every report is redundant. Compact reports retain metrics and curves while materially
+  reducing stale-output accumulation.
+
 ## 2026-08-01 Corrected Float-To-QAT And Checkpoint-Selection Boundary
 
 - A deployment-facing config may enter with QAT enabled, but stage names alone do not reset nested

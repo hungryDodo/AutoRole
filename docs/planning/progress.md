@@ -1,5 +1,60 @@
 # Progress
 
+## 2026-08-01 Neighbor Holdout, Credit Correction And Virtual-Graph Audit
+
+- Added deterministic rotating node/channel holdout to replay construction, evaluation, manifests,
+  experiment YAML and dry-run CLIs. Inactive task outputs remain real system zeros; dense
+  `all_on_gates` evaluation isolates message/content quality from gate selection. Added a reusable
+  validation-only raw-neighbor probe and a strict three-seed recovery summary whose decision rule
+  requires a mean improvement and at least two of three seeds improving.
+- A 48-update Intel gate-only follow-up does not justify more budget. Direct/latent-d2 held-node
+  AUPRC is `0.07383 +/- 0.01348` / `0.07742 +/- 0.00845`, versus a causal raw-neighbor bound
+  `0.20294`. The bounded direction is content learning, not another coefficient or width sweep.
+- Added node-block masking, balanced event loss, checkpoint initialization lineage and a replaceable
+  `neighbor_recovery_finetune` stage. On the real Intel graph, seed 7/13/23 held AUPRC is
+  `0.11620/0.16193/0.15259`; mean `0.14358 +/- 0.01973` versus dense student `0.12741`. This meets
+  the predeclared two-of-three validation criterion and recovers 21.4% of the baseline-to-raw-bound
+  gap; it is a bounded direction result, not convergence or a global optimum. Because mask-channel
+  and topology-schedule provenance are now mandatory, initialization-eligible multi-task parents
+  use explicit checkpoint schema v3; old v2 smoke parents are diagnostic-only and were removed.
+- Corrected IPPO return semantics: a decentralized local critic now uses each node's own rewards and
+  values for GAE; only RMAPPO uses team-mean returns. A three-seed, 12-update diagnostic reaches
+  held AUPRC `0.07999 +/- 0.01464` direct and `0.07567 +/- 0.01487` latent. Neither beats the
+  schedule-paired dense student, so the corrected path is covered but no larger budget was spent.
+- Re-evaluated content on identical episode-hybrid schedules. Dense student is
+  `0.08388 +/- 0.00987`; the real-graph seed-13 fine-tune is `0.08690 +/- 0.01745`, a paired mean
+  gain of only `0.00302` with two of three wins. A topology-randomized fine-tune instead falls to
+  `0.06194 +/- 0.01198` and to `0.07098` on the real graph. Arbitrary communication graphs conflict
+  with fixed physical event correlations; future virtual curricula must jointly generate graph and
+  propagation, not merely swap adjacency.
+- Audited virtual-view edge construction and found `(destination, source)` was written as
+  `(source, destination)`. Corrected it to the repository contract, added an exact direction golden,
+  and regenerated UCI/KAIST virtual16 artifacts. Their fingerprints are `3191230d...` and
+  `e746d575...`; every virtual node now has incoming degree 2--4 rather than leaving node 8 at zero.
+- Added AP lift over prevalence and chance-to-perfect normalized AP lift to neighbor probes. UCI
+  PS1 causal lift is `-0.01060` at 25% and `-0.00688` at 50% holdout, so the current pump-leak task
+  fails the entry gate. KAIST Point1 causal lift is `+0.04681` (normalized `0.70215`) but validation
+  prevalence is 93.33%, so it remains an auxiliary imbalance stress test.
+- Replay reports now omit embedded episode lists after retaining episode count, deterministic
+  regeneration inputs and schedule SHA-256. A migration CLI preserves aggregates, curves and hashes;
+  for example the 48-update report shrank from 2.60 MB to 429 KB. Compacted all compatible local
+  replay reports and removed invalid selection outputs, superseded per-schedule reports, failed
+  policies/checkpoints and stale wrong-edge virtual smoke. The Intel exploratory tree fell from
+  about 12 MB to 2.2 MB; three retained real-graph fine-tunes and the selected direct policy remain.
+- Verification passes `462 passed, 2 skipped`; frozen `uv sync`, compileall, `git diff --check`,
+  report-compaction idempotence and dry-run checks also pass. No hand-written source file exceeds
+  600 lines; the longest remains `official.py` at 590 lines and requires a split before growth.
+- Key reproduction commands are
+  `uv run python scripts/train_replay_ppo.py --experiment-config
+  configs/experiments/intel_replay_neighbor_holdout.yaml --out
+  runs/intel_rl/_exploratory/hybrid_neighbor_holdout_budget48_v1.json`,
+  `uv run python scripts/probe_neighbor_holdout.py --processed
+  data/processed/official/uci_hydraulic_ps1_virtual16 --channel 0 --fraction 0.25 0.5
+  --seed 7 13 23 --out
+  runs/multitask/_exploratory/uci_ps1_virtual16_neighbor_holdout_v1.json`, and
+  `uv run python scripts/compact_replay_report.py --report REPORT --out REPORT`.
+- No firmware was flashed and PPK2 output remained off while the user slept.
+
 ## 2026-08-01 Stage-Contract Correction, Validation-Selected QAT And Release Frontier
 
 - Audited the deployment-entry configuration and found a causal defect: it enters with
