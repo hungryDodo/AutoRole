@@ -21,6 +21,9 @@ from autorole.train.replay_topology import ReplayTopologySpec, resolve_replay_to
 from autorole.train.evaluation import select_f1_threshold
 
 
+REPLAY_EVALUATION_PROTOCOL = "system_and_selective_task_metrics_v2"
+
+
 @dataclass(frozen=True)
 class ObservationTensors:
     sensor: torch.Tensor
@@ -191,6 +194,43 @@ def environment_actions(
     }
 
 
+def _task_quality_metrics(
+    predictions: np.ndarray,
+    targets: np.ndarray,
+    active: np.ndarray,
+    *,
+    threshold: float = 0.5,
+    prefix: str = "",
+) -> dict[str, float]:
+    """Report actual system output, active-only quality and coverage penalty."""
+
+    scores = np.asarray(predictions, dtype=np.float64).reshape(-1)
+    labels = np.asarray(targets, dtype=np.float32).reshape(-1)
+    enabled = np.asarray(active, dtype=bool).reshape(-1)
+    if scores.shape != labels.shape or enabled.shape != labels.shape:
+        raise ValueError("task predictions, targets and active mask must share shape")
+    if not np.isfinite(scores[enabled]).all():
+        raise ValueError("active task predictions must be finite")
+    system_scores = np.where(enabled, scores, 0.0)
+    system = binary_metrics(system_scores, labels, threshold=threshold)
+    selective = binary_metrics(scores[enabled], labels[enabled], threshold=threshold)
+    coverage = float(enabled.mean())
+    result = {f"{prefix}{name}": float(value) for name, value in system.items()}
+    result.update(
+        {f"system_{prefix}{name}": float(value) for name, value in system.items()}
+    )
+    result.update(
+        {f"selective_{prefix}{name}": float(value) for name, value in selective.items()}
+    )
+    result.update(
+        {
+            f"coverage_adjusted_{prefix}{name}": float(value) * coverage
+            for name, value in selective.items()
+        }
+    )
+    return result
+
+
 @torch.no_grad()
 def evaluate_replay_policy(
     policy: ReplayRolePolicy,
@@ -322,7 +362,7 @@ def evaluate_replay_policy(
             for node_index, agent in enumerate(env.possible_agents):
                 info = infos[agent]
                 is_task_active = bool(info["task_active"])
-                predictions.append(float(info["task_output"]) if is_task_active else np.nan)
+                predictions.append(float(info["task_output"]))
                 targets.append(float(info["target"]))
                 rewards.append(float(step_rewards[agent]))
                 costs.append(float(info["hardware_cost"]))
@@ -365,8 +405,8 @@ def evaluate_replay_policy(
             "or use binary_balanced_segment_then_uniform_offset"
         )
     prediction_array = np.asarray(predictions)
-    finite_prediction = np.isfinite(prediction_array)
-    predicted_targets = target_array[finite_prediction]
+    active_prediction = np.asarray(task_active, dtype=bool)
+    predicted_targets = target_array[active_prediction]
     predicted_positive_targets = int(np.count_nonzero(predicted_targets))
     predicted_negative_targets = int(
         predicted_targets.size - predicted_positive_targets
@@ -375,32 +415,31 @@ def evaluate_replay_policy(
         not predicted_positive_targets or not predicted_negative_targets
     ):
         raise ValueError(
-            "normal replay evaluation needs finite task predictions for both target "
+            "normal replay evaluation needs active task predictions for both target "
             "classes; increase episodes or inspect task-gate collapse"
         )
-    metrics = binary_metrics(prediction_array, target_array)
+    metrics = _task_quality_metrics(
+        prediction_array, target_array, active_prediction
+    )
     selected_threshold = calibration_threshold
     if select_calibration_threshold:
-        selected_threshold = select_f1_threshold(prediction_array, target_array)
+        selected_threshold = select_f1_threshold(
+            np.where(active_prediction, prediction_array, 0.0), target_array
+        )
     if selected_threshold is not None:
-        calibrated = binary_metrics(
-            prediction_array, target_array, threshold=selected_threshold
-        )
         metrics.update(
-            validation_selected_threshold=float(selected_threshold),
-            calibrated_accuracy=float(calibrated["accuracy"]),
-            calibrated_precision=float(calibrated["precision"]),
-            calibrated_recall=float(calibrated["recall"]),
-            calibrated_f1=float(calibrated["f1"]),
-            calibrated_iou=float(calibrated["iou"]),
+            _task_quality_metrics(
+                prediction_array,
+                target_array,
+                active_prediction,
+                threshold=selected_threshold,
+                prefix="calibrated_",
+            )
         )
+        metrics["validation_selected_threshold"] = float(selected_threshold)
     prediction_digest = hashlib.sha256()
-    prediction_digest.update(finite_prediction.astype(np.uint8).tobytes())
-    prediction_digest.update(
-        np.where(finite_prediction, prediction_array, 0.0)
-        .astype("<f8", copy=False)
-        .tobytes()
-    )
+    prediction_digest.update(active_prediction.astype(np.uint8).tobytes())
+    prediction_digest.update(prediction_array.astype("<f8", copy=False).tobytes())
     prediction_digest.update(target_array.astype("<f4", copy=False).tobytes())
     active_array = np.stack(active)
     requested_array = np.stack(requested)
@@ -409,6 +448,7 @@ def evaluate_replay_policy(
     transition_config = role_update_config or RoleUpdateConfig()
     return {
         **metrics,
+        "replay_evaluation_protocol": REPLAY_EVALUATION_PROTOCOL,
         "intervention": intervention,
         "episodes": int(episodes),
         "source_steps": int(source_steps),
@@ -419,6 +459,9 @@ def evaluate_replay_policy(
         "finite_prediction_targets": int(predicted_targets.size),
         "finite_prediction_positive_targets": predicted_positive_targets,
         "finite_prediction_negative_targets": predicted_negative_targets,
+        "active_prediction_targets": int(predicted_targets.size),
+        "active_prediction_positive_targets": predicted_positive_targets,
+        "active_prediction_negative_targets": predicted_negative_targets,
         "prediction_target_sha256": prediction_digest.hexdigest(),
         "positive_prediction_coverage": float(
             predicted_positive_targets / positive_targets
@@ -465,6 +508,7 @@ def evaluate_replay_policy(
 
 __all__ = [
     "ObservationTensors",
+    "REPLAY_EVALUATION_PROTOCOL",
     "RealizedResourceCost",
     "environment_actions",
     "evaluate_replay_policy",

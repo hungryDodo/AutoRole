@@ -117,12 +117,12 @@
   proxy by 2.23% but loses 0.167 AUPRC; event triggers at roughly one-third update rate beat the
   closest periodic-4 quality but do not beat every-step. MCU compute savings require a cheap trigger
   that bypasses actor/head kernels and has integer/C++ parity.
-- Locked test must be mechanically downstream of validation selection. The selected Intel policy
-  drops from median validation AUPRC 0.5635 to test 0.2760 under a 6.60% positive rate. The fixed
-  0.5 cutoff is also invalid for this score scale: a validation-only threshold of 0.01656 raises
-  test F1 from zero to 0.291, but remains far below validation F1 0.597. High accuracy is therefore
-  class-imbalance noise; the next work belongs in train/validation split design, not another look at
-  test.
+- Locked test must be mechanically downstream of a valid validation metric. The first locked Intel
+  report used an invalid selective-only AUPRC because task-off nodes were represented as NaN and
+  discarded. Its 0.5635 validation / 0.2760 test AUPRC and threshold calibration remain historical
+  defect evidence, not system-quality or model-selection evidence. The corrected protocol treats
+  task-off as the environment's actual zero output and reports selective quality separately. Do not
+  reopen test after repairing this contract; a future task/policy needs a fresh preregistered lock.
 - The Intel train/validation split is a defensible chronological stress test, but not an
   identically distributed split. Validation missingness rises from 36.54% to 42.17%, and its
   temperature/humidity/voltage means shift by 0.84/0.99/1.41 train standard deviations. Injected
@@ -141,6 +141,12 @@
   one-hop residual scores all degrade. The locked-test collapse is therefore not reproduced by
   train/validation feature ranking. Do not add temporal centering to Python or firmware for this
   task; next isolate short-episode and topology-schedule variance using validation only.
+- Short replay windows materially inflate selective interpretations but are not the whole problem.
+  Across three paired 64-episode validation blocks, direct and latent system AUPRC stabilize at
+  0.237/0.207, while a schedule-matched local-current score reaches 0.280. The existing gate-only
+  PPO is therefore dominated in task quality on this injected task (energy is not assigned to the
+  local probe yet). Run one longer-budget coordinate; if it remains below the local baseline, stop
+  tuning this task and move role learning to a neighbor-dependent missing-information objective.
 - AutoRole mailbox rows are receiver-centric: `edge_index[0]` is source and `edge_index[1]` is
   destination. Any real-data adapter must cap indegree, not outdegree. The earlier Intel kNN graph
   violated this and could be silently truncated downstream; corrected preprocessing refuses such a

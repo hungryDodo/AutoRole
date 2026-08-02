@@ -30,6 +30,7 @@ from autorole.train.checkpoints import (
 )
 from autorole.train.energy_cost import load_energy_cost_profile
 from autorole.train.replay_experiment import load_replay_experiment_argv
+from autorole.train.replay_evaluation import REPLAY_EVALUATION_PROTOCOL
 from autorole.train.replay_ppo import ReplayPPOConfig, train_replay_ppo
 from autorole.train.replay_topology import (
     REPLAY_TOPOLOGY_MODES,
@@ -143,6 +144,10 @@ def _aggregate_runs(results: list[dict]) -> dict:
                 for start, end in zip(initial, final)
             ),
             "auprc": summary(item["auprc"] for item in final),
+            "selective_auprc": summary(item["selective_auprc"] for item in final),
+            "coverage_adjusted_auprc": summary(
+                item["coverage_adjusted_auprc"] for item in final
+            ),
             "task_active_rate": summary(item["task_active_rate"] for item in final),
             "resource_utilization": summary(
                 item["mean_resource_utilization"] for item in final
@@ -388,6 +393,8 @@ def main() -> None:
         ),
         "replay_sampling_policy": sampling_policy,
         "task_off_semantics": "fixed_abstention_penalty",
+        "replay_evaluation_protocol": REPLAY_EVALUATION_PROTOCOL,
+        "model_selection_metric": "system_auprc_inactive_task_output_zero",
         "device": device,
         "seeds": args.seeds,
         "training_budget": {
@@ -513,6 +520,7 @@ def main() -> None:
                             "algorithm": asdict(algorithm),
                             "source_checkpoint_sha256": plan["checkpoint_sha256"],
                             "data_fingerprint": data_id,
+                            "replay_evaluation_protocol": REPLAY_EVALUATION_PROTOCOL,
                             "model": policy.state_dict(),
                         },
                         destination,

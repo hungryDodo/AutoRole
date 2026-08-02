@@ -18,6 +18,7 @@ from autorole.sim.data_replay import SAMPLING_POLICY
 from autorole.sim.role_transition import RoleUpdateConfig
 from autorole.train.checkpoints import processed_fingerprint, sha256_file, split_fingerprint
 from autorole.train.replay_evaluation import (
+    REPLAY_EVALUATION_PROTOCOL,
     RealizedResourceCost,
     evaluate_replay_policy,
 )
@@ -82,6 +83,8 @@ def _selection_evidence(path: str | Path, saved: dict, data_id: str) -> dict:
     payload = json.loads(source.read_text(encoding="utf-8"))
     if payload.get("processed_fingerprint") != data_id:
         raise ValueError("selection report and policy use different processed data")
+    if payload.get("replay_evaluation_protocol") != REPLAY_EVALUATION_PROTOCOL:
+        raise ValueError("selection report uses a stale replay evaluation protocol")
     if payload.get("checkpoint_sha256") != saved.get("source_checkpoint_sha256"):
         raise ValueError("selection report and policy use different source checkpoints")
     selection_split = payload.get("training_budget", {}).get("evaluation_split")
@@ -164,6 +167,8 @@ def _load(args):
         raise ValueError("policy was not trained from the supplied source checkpoint")
     if saved.get("kind") != "exploratory_gate_only_replay_policy":
         raise ValueError("unsupported policy checkpoint kind")
+    if saved.get("replay_evaluation_protocol") != REPLAY_EVALUATION_PROTOCOL:
+        raise ValueError("policy checkpoint uses a stale replay evaluation protocol")
     algorithm = saved.get("algorithm")
     cfg = source.get("cfg")
     if not isinstance(algorithm, dict) or not isinstance(cfg, dict):
@@ -285,6 +290,7 @@ def main() -> None:
             "selection_report": selection_evidence,
             "calibration_report": calibration_evidence,
             "transition_penalty_units": "assumed_normalized_reward_proxy_not_measured_energy",
+            "replay_evaluation_protocol": REPLAY_EVALUATION_PROTOCOL,
             "candidates": (
                 {"locked": dict(algorithm.get("role_update", {}))}
                 if args.locked_policy

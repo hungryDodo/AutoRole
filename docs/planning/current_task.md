@@ -72,14 +72,13 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
   four channels. Its 216 coordinate-derived policy edges are bounded by receiver indegree and are
   explicitly not called radio-link traces. The four-epoch decentralized warm start reaches
   validation/test AUPRC 0.5800/0.2468; the seeded label and short budget keep it exploratory.
-- A hashed 12-update, three-seed episode-hybrid Intel selection pass now uses validation only.
-  Direct gates at coefficient zero reach AUPRC `0.5799 +/- 0.0749` at provisional energy
-  4.326 uJ; latent-d2 reaches `0.4571 +/- 0.0191` at 3.133 uJ. Coefficient one creates no better
-  point. On validation-median checkpoints, periodic/event holds reduce update rate but do not
-  improve the quality-energy tradeoff; actor inference is not yet skipped. The selected direct,
-  every-step policy was evaluated once on locked test: AUPRC 0.2760 and positive rate 6.60%.
-  Validation-only threshold 0.01656 changes validation/test F1 from 0.022/0 at the fixed 0.5 cutoff
-  to 0.597/0.291. Calibration repairs the cutoff defect but leaves material source/task shift.
+- A replay-evaluation audit invalidated the original 12-update selection: its reported AUPRC
+  silently discarded nodes whose task gate was off, so 0.580/0.457 were selective-only scores at
+  roughly 30%/42% coverage. The corrected system metric uses the environment's actual zero output
+  for an inactive task while retaining selective and coverage-adjusted diagnostics. Under the same
+  three seeds, direct/latent-d2 system AUPRC is `0.2493 +/- 0.0120` / `0.2481 +/- 0.0206` at
+  4.326/3.133 uJ. The former locked-test report is not valid system-selection evidence and test is
+  not reopened.
 - A reusable processed-split audit now defaults to train/validation and opens test only on an
   explicit request. On the Intel event artifact, validation missingness is 5.64 percentage points
   above train and temperature/humidity/voltage means move by 0.84/0.99/1.41 train standard
@@ -92,6 +91,11 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
   candidate is worse. Validation ranking therefore does not reproduce the locked-test collapse.
   The next diagnosis is validation episode/topology sampling variance, still without consulting
   test.
+- Three paired 64-episode validation blocks reduce schedule noise enough to change the practical
+  ranking: representative direct/latent system AUPRC is `0.2374 +/- 0.0084` /
+  `0.2073 +/- 0.0067`, while the schedule-matched strictly local temperature score reaches
+  `0.2803 +/- 0.0133`. This short gate-only PPO is therefore not retained as a task-quality winner;
+  the next bounded experiment tests whether it is simply undertrained before changing the task.
 - Equal-parameter host and linked-firmware probes reject a width-only interpretation of capacity.
   The final source/toolchain-bound edge uses shape `(320,16,128,m,3)`. Scalar `m=8` contains
   1,019,575 exported bytes and links at 1,048,496 B Flash with 15,888 B static SRAM and 1,876 B
@@ -134,8 +138,10 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
 3. Extend the environment cost contract from local gates to forwarded hops, payload bytes, role
    transitions and fault recovery. Compare direct gates, continuous latent and legacy role on
    identical schedules. Stop widening the coefficient sweep: latent-d2 barely responds and direct
-   gates become more expensive at coefficient one. Prioritize decoder credit, source/task
-   generalization and true trigger-based actor/kernel skipping.
+   gates become more expensive at coefficient one. Replay model selection must use system AUPRC,
+   never selective-only AUPRC. Run one bounded longer-training coordinate before redesigning
+   decoder credit or moving to a more neighbor-dependent task; retain true trigger-based
+   actor/kernel skipping as the deployment objective.
 4. Extend the implemented operator dependency graph and lifetime/alias/tile scratch analysis only
    when a retained temporal/conditional kernel needs it. Calibrate predicted activation peak
    separately against linked SRAM, RTOS/radio buffers, stack high-water and board p50/p95/p99

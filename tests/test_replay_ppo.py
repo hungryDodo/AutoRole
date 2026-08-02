@@ -15,6 +15,7 @@ from autorole.sim.role_transition import RoleUpdateConfig
 from autorole.train.checkpoints import processed_fingerprint, split_fingerprint
 from autorole.train.replay_evaluation import (
     RealizedResourceCost,
+    _task_quality_metrics,
     evaluate_replay_policy,
     observations_to_tensors,
 )
@@ -138,6 +139,18 @@ def test_realized_message_cost_is_zero_when_scheduler_does_not_send() -> None:
     assert cost.utilization(inactive_action) < cost.utilization(active_action)
 
 
+def test_replay_task_metrics_do_not_drop_inactive_outputs() -> None:
+    metrics = _task_quality_metrics(
+        np.asarray([0.9, 0.8, 123.0, 456.0]),
+        np.asarray([1, 0, 1, 0]),
+        np.asarray([True, True, False, False]),
+    )
+
+    assert metrics["selective_auprc"] == 1.0
+    assert metrics["coverage_adjusted_auprc"] == 0.5
+    assert metrics["system_auprc"] == metrics["auprc"] == 0.75
+
+
 def test_periodic_role_hold_evaluation_reports_update_and_switch_costs() -> None:
     cfg = _config()
     policy = ReplayRolePolicy(cfg, role_mode="direct", state_dict=_warm_start(cfg))
@@ -227,6 +240,8 @@ def test_balanced_replay_evaluation_reports_both_target_classes() -> None:
     assert report["negative_targets"] == 9
     assert report["positive_target_rate"] == 0.5
     assert report["nonfinite_event_score_rate"] == 0.0
+    assert report["auprc"] == report["system_auprc"]
+    assert report["active_prediction_targets"] == report["finite_prediction_targets"]
 
 
 def test_replay_evaluation_rejects_one_class_episode_sample() -> None:

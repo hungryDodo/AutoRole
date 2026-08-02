@@ -41,6 +41,7 @@ EVAL_ROLE_UPDATES = runpy.run_path(
 def test_locked_policy_selection_evidence_requires_validation(tmp_path: Path) -> None:
     report = tmp_path / "selection.json"
     payload = {
+        "replay_evaluation_protocol": "system_and_selective_task_metrics_v2",
         "processed_fingerprint": "d" * 64,
         "checkpoint_sha256": "c" * 64,
         "training_budget": {"evaluation_split": "val"},
@@ -69,6 +70,12 @@ def test_locked_policy_selection_evidence_requires_validation(tmp_path: Path) ->
     payload["training_budget"]["evaluation_split"] = "test"
     report.write_text(json.dumps(payload), encoding="utf-8")
     with pytest.raises(ValueError, match="validation selection"):
+        EVAL_ROLE_UPDATES["_selection_evidence"](report, saved, "d" * 64)
+
+    payload["training_budget"]["evaluation_split"] = "val"
+    payload["replay_evaluation_protocol"] = "selective_only_v1"
+    report.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="stale"):
         EVAL_ROLE_UPDATES["_selection_evidence"](report, saved, "d" * 64)
 
 

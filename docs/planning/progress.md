@@ -248,6 +248,27 @@
   centralized all-node residual is also lower at 0.25707/0.24015. Temporal-centering integration is
   rejected for this injected task; the probe never reads test. Focused event/baseline tests pass
   `8 passed`.
+- Found and repaired a second evaluation-contract defect before running schedule-variance work.
+  Replay evaluation had replaced task-off outputs with NaN, and `binary_metrics` then silently
+  dropped them. The former headline direct/latent AUPRC 0.580/0.457 was therefore selective quality
+  over only about 30%/42% task coverage, despite the environment applying a zero task output and
+  fixed abstention penalty. Protocol `system_and_selective_task_metrics_v2` now reports actual
+  system metrics with task-off output zero, active-only metrics, and explicit coverage-adjusted
+  metrics. New policies and selection reports bind this protocol; stale policies/reports fail
+  closed.
+- Repeated the exact 12-run validation matrix under the corrected metric. Direct coefficient zero
+  gives system/selective/coverage-adjusted AUPRC `0.24931 +/- 0.01203` /
+  `0.57988 +/- 0.07488` / `0.16889 +/- 0.01702` at 4.32558 uJ. Latent-d2 coefficient zero gives
+  `0.24811 +/- 0.02064` / `0.45707 +/- 0.01915` / `0.19150 +/- 0.02861` at 3.13346 uJ. Coefficient
+  one again adds no practically meaningful energy improvement. The report hash is `45a4d346...`;
+  no test split was evaluated.
+- Evaluated the system-median direct seed 23 and latent seed 7 on three paired 64-episode
+  validation schedule blocks. The summary (`2ac52533...`) gives direct system AUPRC
+  `0.23739 +/- 0.00842` at 4.24464 uJ and latent `0.20734 +/- 0.00673` at 3.39618 uJ. On those exact
+  source windows, the strictly local injected-temperature score reaches `0.28034 +/- 0.01333`.
+  Direct/latent trail it by 0.04295/0.07300 AUPRC on average. This rejects the current short PPO as
+  a quality winner and justifies one bounded longer-budget coordinate rather than more evaluation
+  repeats. Focused evaluation/stability tests pass `30 passed`.
 - Added `prepare_replay_task.py` and a split-independent v2 event injector. Train, validation and
   test use independent deterministic seed streams; injected signal respects the source observation
   mask while labels retain complete generated ground truth. Existing labels, unsafe output paths
