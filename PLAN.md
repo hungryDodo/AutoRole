@@ -20,17 +20,18 @@
   enables bounded multitask/RL experiments; disk-streaming the source NPZ remains separate work.
 - The staged resolver now forces teacher/student/AutoRole to float even when the deployment config
   enters in QAT mode; the former `0.93721/0.95506` aggregate was stage-polluted and is invalid.
-  QAT now selects the earliest best validation checkpoint under a 24-epoch cap. Across three folds
-  by three seeds, baseline float/QAT validation AUPRC is `0.99839 +/- 0.00188` /
-  `0.98648 +/- 0.01214`, while wide is `0.99974 +/- 0.00034` / `0.99709 +/- 0.00217`.
-  Median checkpoints pass integer parity and exact Zephyr builds. A 12-shape multi-axis screen also
-  brackets the 32 KiB-release boundary near 985k parameters; this remains build-only, not board
-  stability or global architecture optimality.
-- Matching only the QAT selection rule was insufficient for deeper cells: deep-3/deep-4
-  validation AUPRC is `0.97789 +/- 0.04639` / `0.97547 +/- 0.05003`, with isolated upstream/QAT
-  collapses. Both are currently dominated by the compact baseline. The pipeline now supports
-  validation selection for every parent stage plus recorded config overrides; only the failing
-  points receive a bounded optimizer diagnostic before architecture selection is closed.
+  QAT now selects the earliest best validation checkpoint under a common 24-epoch cap. Across
+  three folds by three seeds, the selected compact/deep-4/wide Pareto points reach validation AUPRC
+  `0.98648 +/- 0.01214`, `0.99291 +/- 0.01118` and `0.99783 +/- 0.00211`. Their current-source
+  CMSIS tile-16/message-batch-2 builds use 35,236/130,788/131,268 B Flash and
+  14,092/14,412/14,540 B static SRAM. Median checkpoints pass integer parity and exact Zephyr
+  builds. A 12-shape multi-axis screen also brackets the 32 KiB-release boundary near 985k
+  parameters; this remains build-only, not board stability or global architecture optimality.
+- Upstream validation selection is not a universal improvement: it lowers compact QAT validation
+  AUPRC to `0.98195`, while improving wide to `0.99783` and deep-4 to `0.99291`. The official
+  scheduler therefore defaults upstream stages to `final`, keeps QAT `best_val`, and exposes
+  upstream `best_val` as an explicit architecture-search axis. A bounded 48-epoch extension of only
+  the three cap-hitting runs leaves deep-3 dominated and does not change the three-point Pareto set.
 - BLE MCUmgr/SMP is an explicit non-production OTA profile, absent from default images. It links at
   166,176 B Flash / 36,336 B static SRAM versus 29,780 B / 13,516 B without OTA; MCUboot is a
   separate 32,642 B / 22,592 B image. Upload, authentication, confirmation, rollback,

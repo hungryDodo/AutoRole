@@ -35,12 +35,15 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
   retained evaluations now use `causal_recurrent_evaluation_v2`: one contiguous causal window,
   reset only at a real sequence boundary, with checkpoint/evaluation hashes bound in the manifest.
   A later audit found that the deployment-entry config leaked QAT into pre-QAT actor stages; the
-  former `0.93721/0.95506` result is invalid. With explicit float stages and validation-only
-  checkpoint selection under a 24-epoch QAT cap, three folds by three seeds produce baseline
-  float/QAT validation AUPRC `0.99839 +/- 0.00188` / `0.98648 +/- 0.01214`, and wide
-  `0.99974 +/- 0.00034` / `0.99709 +/- 0.00217`. Test is excluded from selection. Both median
-  checkpoints bind the train-only affine sensor front end, pass exact parity and link as firmware;
-  neither is claimed as a global architecture or final-task optimum.
+  former `0.93721/0.95506` result is invalid. A matched three-fold by three-seed, four-shape screen
+  now treats upstream checkpoint policy as an architecture-dependent validation choice. Under the
+  common 24-epoch QAT cap, the retained compact/deep-4/wide validation AUPRC points are
+  `0.98648 +/- 0.01214`, `0.99291 +/- 0.01118` and `0.99783 +/- 0.00211`. Their exact
+  CMSIS tile-16/message-batch-2 builds use 3,799/99,255/99,799 parameters,
+  35,236/130,788/131,268 B Flash, 14,092/14,412/14,540 B static SRAM and
+  340/628/692 B modeled workspace. Test is excluded from selection. A targeted 48-epoch extension
+  only for three cap-hitting runs changes wide to `0.99805 +/- 0.00157` and leaves the Pareto
+  membership unchanged; this is sensitivity evidence, not a new common budget.
 - A same-board, same-model, four-neighbor A/B measured CMSIS message batch 2 at a 33,378.5-cycle
   median versus 35,358.5 for batch 1 on the 64 MHz timing source: about 30.94 us or 5.60% lower.
   Interrupt-tail variance remains, and no energy conclusion is made before PPK2 capture.
@@ -105,17 +108,15 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
    a deliberate manual SW6 service window is available. Compare scalar, direct DSP and CMSIS tile
    16 by total batch energy divided by operation count; start at three power cycles.
 2. Retain standard train-only z-score, explicit float teacher/student/AutoRole stages and QAT
-   `best_val` under a 24-epoch upper bound as the current Q7 protocol. The p99.9 robust-symmetric
-   normalization is rejected: it reduces train Q7 out-of-range values to about 0.057% but degrades
-   the float parent before QAT. Keep compact baseline and wide as separate resource-quality Pareto
-   points rather than naming one global optimum.
-   Deep-3/deep-4 reruns under the same QAT rule are currently dominated because isolated upstream
-   or QAT stages collapse. Use validation selection for every parent and a bounded learning-rate/
-   clipping diagnostic on only those failures before rejecting depth; do not expand the seed count.
-   Continue the staged dataset/task curriculum: masked reconstruction and prediction,
-   graph/missing-information recovery, event detection/localization, then CTDE role-resource
-   control, with source-safe physical, seeded-virtual and hybrid graph splits. Revisit learned
-   clipping or per-layer affine QAT only when a retained architecture again shows a measured gap.
+   `best_val` under a 24-epoch upper bound as the common Q7 protocol. Keep final upstream parents as
+   the conservative pipeline default; select upstream `best_val` explicitly per architecture from
+   downstream QAT validation, never test. The p99.9 robust-symmetric normalization and deep-3 shape
+   are rejected on current evidence. Retain compact, deep-4 and wide as distinct resource-quality
+   Pareto points rather than naming one global optimum. Continue the staged dataset/task
+   curriculum: masked reconstruction and prediction, graph/missing-information recovery, event
+   detection/localization, then CTDE role-resource control, with source-safe physical,
+   seeded-virtual and hybrid graph splits. Revisit learned clipping or per-layer affine QAT only
+   when a retained architecture again shows a measured gap.
 3. Extend the environment cost contract from local gates to forwarded hops, payload bytes, role
    transitions and fault recovery. Compare direct gates, continuous latent and legacy role on
    identical schedules; prioritize decoder/conditional-execution changes before wider coefficient

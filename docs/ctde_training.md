@@ -47,9 +47,10 @@ inputs     distill     gate loss   Q0.7 forward
 The resolver forces teacher/student/AutoRole to float even when a deployment-facing entry config
 already declares QAT. Only the final stage may bind the Q7 sensor-input contract. Every trainable
 stage may use `best_val`: each epoch evaluates validation only, the earliest best state is restored,
-and test is not evaluated until after the checkpoint is frozen. The official pipeline defaults
-both upstream parents and QAT to this protocol; one-off training retains explicit `final`
-compatibility.
+and test is not evaluated until after the checkpoint is frozen. The official pipeline defaults QAT
+to this protocol but keeps upstream parents at `final`; upstream `best_val` is an explicit
+architecture-dependent search choice because downstream QAT validation shows that it can help or
+hurt. One-off training retains both explicit choices.
 
 Every checkpoint records stage, task, seed, processed-data hash, complete train-split hash,
 cross-stage config-chain hash, parent path/hash, and its own config hash. Wrong stage, task, seed,
@@ -78,9 +79,10 @@ uv run python scripts/run_official_pipeline.py \
 
 `--epochs` is the fallback for every stage; repeatable `--stage-epochs STAGE=N` overrides only the
 named stage. Indoor Fire PM currently uses 4/4/4 float-stage epochs plus a 24-epoch QAT upper bound
-with validation selection. Selected epochs range from 0 to 22, so 24 is a search cap rather than a
-claim that the last epoch is best. Budgets and checkpoint-selection metadata remain experiment
-inputs recorded in lineage, not universal constants.
+with validation selection. Selected epochs range from 0 to 23; three cap-hitting runs received a
+separately reported 48-epoch sensitivity check. The comparable result keeps the common 24-epoch
+cap rather than claiming the last epoch is best. Budgets and checkpoint-selection metadata remain
+experiment inputs recorded in lineage, not universal constants.
 
 When no task filter is supplied, a missing manual-only external dataset is reported and skipped so
 Intel/LWSNDR work can continue. Explicitly requesting that missing task fails instead of silently

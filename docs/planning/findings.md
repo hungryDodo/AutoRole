@@ -10,9 +10,10 @@
   fixed Q7 and binds the train-fitted front end.
 - Host FP32 or AMP FP16 is optimization machinery, not the deployment dtype. The bridge is a
   genuinely float parent, firmware-aligned QAT, an exported schema-versioned raw-channel affine
-  front end, and bit-exact Python/C++ integer parity. The corrected 99,799-parameter wide cell has
-  float/QAT validation AUPRC `0.999739 +/- 0.000342` / `0.997088 +/- 0.002168` across three folds
-  and three seeds, so the remaining mean Q7 gap is about 0.00265 on this task.
+  front end, and bit-exact Python/C++ integer parity. The selected 99,799-parameter wide cell has
+  float/QAT validation AUPRC `0.999968 +/- 0.000031` / `0.997828 +/- 0.002112` across three folds
+  and three seeds under the common 24-epoch cap, so the remaining mean Q7 gap is about 0.00214 on
+  this task.
 - “Train for 24 epochs and save the last state” is not a convergence protocol. Wide final-state
   QAT degrades from eight-epoch `0.953695 +/- 0.073841` to 24-epoch
   `0.880830 +/- 0.153417`, including one 0.52076 validation run, even though per-epoch validation
@@ -27,15 +28,20 @@
   baseline. Deep-3 fold-0/seed-7 collapses at float AutoRole (`0.212663`) before QAT recovers only
   to `0.847176`; deep-4 fold-1/seed-13 has float `0.999148` but QAT only `0.836679`. These are two
   different failure locations and do not support a blanket depth verdict.
-- A staged parent is also a model-selection decision. The official scheduler now defaults every
-  upstream stage to validation-only earliest-best selection, while the profile CLI records an
-  explicit upstream policy and dotted config overrides. Optimizer rescue is limited to the failed
-  validation points; test remains diagnostic and the repeat count remains three.
-- The compact baseline and wide model are both retained Pareto candidates, not competing claims of
-  one global optimum. Baseline QAT is `0.986483 +/- 0.012140` with 3,799 parameters and a 35,236 B
-  CMSIS image; wide QAT is `0.997088 +/- 0.002168` with 99,799 parameters and a 131,268 B CMSIS
-  image. The current PM task supports paying roughly 96k parameters for about 0.0106 validation
-  AUPRC only when that quality increment is worth the Flash/MAC/energy cost.
+- A staged parent is also a model-selection decision, but its own best validation checkpoint need
+  not produce the best downstream QAT model. Upstream `best_val` hurts compact and helps wide and
+  deep-4. The official scheduler therefore defaults upstream stages to `final`, records an explicit
+  override, and always selects the policy from downstream QAT validation rather than test.
+- Compact, deep-4 and wide form the current three-point resource-quality Pareto set, not competing
+  claims of one global optimum. Their common-cap QAT validation AUPRC is
+  `0.986483 +/- 0.012140`, `0.992912 +/- 0.011184` and `0.997828 +/- 0.002112`; exact CMSIS images
+  use 35,236/130,788/131,268 B Flash and 14,092/14,412/14,540 B static SRAM. Deep-3 reaches
+  `0.986147 +/- 0.007982` only after targeted cap extension, still slightly below compact with much
+  larger resources, so it is rejected for this task rather than rejected as a general depth claim.
+- Extending only cap-hitting QAT runs to 48 epochs is a sensitivity diagnostic. It changes wide to
+  `0.998047 +/- 0.001572` but does not alter architecture membership or the validation-median wide
+  checkpoint. The comparable headline remains the uniform 24-epoch cap; adaptive extension must be
+  declared in advance before it can become a locked training protocol.
 - Reducing clipping is insufficient. Corrected robust-symmetric preprocessing lowers fold-0 Q7
   out-of-range values to 0.0570%, but float AutoRole itself falls to
   `0.884486 +/- 0.004863` versus standard `0.996725 +/- 0.002176`. It is rejected before spending
@@ -169,8 +175,8 @@
 - The first source-bound three-seed QAT/resource join used one continuous-role
   `continuous_q7_v2` deployment hash on both sides, but its one-epoch parents and final-only QAT
   selection make its 0.63505/0.92577 baseline/wide values diagnostic only. The corrected
-  float-stage, validation-selected comparison at the top supersedes it for model selection;
-  deep-3/deep-4 must rerun under that same protocol before they can re-enter a Pareto claim.
+  float-stage, validation-selected comparison at the top supersedes it for model selection; the
+  completed matched rerun admits deep-4 and rejects deep-3 on the current PM objective.
 - Training resume is evidence only when checkpoint hash, data fingerprint/split, stage chain,
   stage-resolved config, parent checkpoint, epochs, requested step budget, device and seed all
   match. The stricter gate rejected the older stage set, completed one fresh 48-stage run, then

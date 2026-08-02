@@ -68,10 +68,26 @@
   and `9cc36985...`; test remains excluded from selection. No firmware build was spent on these
   dominated candidates.
 - Added explicit upstream checkpoint selection and recorded dotted configuration overrides to the
-  deployable profiler. The official pipeline now passes validation-only selection to teacher,
-  student and AutoRole as well as QAT by default. Dry runs expose the exact per-stage policy, and
-  focused profile/pipeline tests pass `30 passed`. This enables a bounded rescue diagnostic without
-  creating one-off YAML files or silently changing an existing run contract.
+  deployable profiler. A matched four-shape matrix then compared `final` and `best_val` upstream
+  policies under identical three-fold by three-seed, 4/4/4 float and QAT-24 budgets. Upstream
+  `best_val` lowers compact QAT validation AUPRC from `0.986483` to `0.981948`, but raises wide from
+  `0.997088` to `0.997828` and deep-4 from `0.975470` to `0.992912`. It is therefore an
+  architecture-search axis, not a universal recommendation. Commit `4ccf617` restores conservative
+  upstream `final` as the official default while keeping QAT `best_val`; both remain explicit.
+- Only the three QAT runs whose selected checkpoint hit epoch 23 were extended to 48 epochs. Wide
+  fold-0/seed-23 improves `0.992420 -> 0.994395` at epoch 42; deep-3 fold-0/seed-7 improves
+  `0.964129 -> 0.986332` at epoch 26; deep-3 fold-0/seed-13 remains `0.989911` at epoch 23. The
+  resulting sensitivity means are wide `0.998047 +/- 0.001572` and deep-3
+  `0.986147 +/- 0.007982`. The uniform-QAT-24 Pareto claim is unchanged: compact, deep-4 and wide
+  are retained, while deep-3 remains slightly below compact quality with much larger resources.
+  Fold report hashes are `7b1af1d...`, `eb8f5c1a...`, `90a8128b...`; extension hashes are
+  `727e32e1...`, `a6e0b5f4...`, `334b0acf...`. A strict resume reused all 48 stages on fold 0.
+- Exported the validation-median representatives for the final three points and passed automatic
+  Python integer parity plus exact current-source Zephyr links. CMSIS tile-16/message-batch-2 uses:
+  compact 3,799 parameters / 35,236 B Flash / 14,092 B static SRAM / 340 B workspace / 5,912 MAC;
+  deep-4 99,255 / 130,788 B / 14,412 B / 628 B / 100,760 MAC; wide 99,799 / 131,268 B /
+  14,540 B / 692 B / 106,232 MAC. All satisfy the 32 KiB release reserve. Resource report hashes
+  are `0933592a...`, `7841ab5d...`, and `5ae21a85...`; board latency and energy are still pending.
 
 ## 2026-08-01 Causal Evaluation And Final-Only Diagnostic Rebuild (Superseded For Selection)
 
@@ -218,8 +234,9 @@
   radio-energy claim is attached to either marker.
 - The architecture values originally recorded in this section are now historical diagnostics.
   Their final-only validation means were 0.92577/0.52160/0.52895 for wide-2/deep-3/deep-4;
-  only baseline and wide have since rerun under corrected float stages plus validation selection.
-  Deep-3/deep-4 need the same protocol before any current depth/width ranking is valid.
+  all four shapes have since rerun under corrected float stages plus matched checkpoint selection.
+  The current selection is recorded in the top section: compact/deep-4/wide are Pareto points and
+  deep-3 is dominated on this PM task.
 - Graph lifetime reuse reduces modeled scratch from 1,056 to 500 B for the wide candidate, 920 to
   572 B for deep-3, and 848 to 500 B for deep-4. CMSIS tile 16 uses 636 B scratch versus 828 B for
   tile 64 at 131,312 B linked Flash in the current exact-QAT build. Direct SMLAD and tile-16 still
