@@ -239,6 +239,15 @@
   spatial normalization is exposed as `centralized_spatial`, receiver-side graph direction has
   regression coverage, and an unused duplicate baseline module was removed. The older smoke
   `local_only` numbers are invalid as decentralized evidence; focused tests pass `6 passed`.
+- Added a provenance-driven, train/validation-only event-invariance probe (`9d5e50a2...`). It
+  resolves injection channel 0 (`temperature`) from the task artifact rather than assuming the
+  CLI default. Full-split local-current AUPRC is 0.27534/0.28807 on train/validation and
+  0.33775/0.37199 when restricted to observed injected-channel values. Train-fitted node centering
+  reaches 0.25791/0.27409; EMA residuals span only 0.10194--0.14975 / 0.08840--0.09062; last delta
+  is 0.11355/0.09980; one-hop mean/residual are 0.19124/0.21913 and 0.14992/0.10485. The explicit
+  centralized all-node residual is also lower at 0.25707/0.24015. Temporal-centering integration is
+  rejected for this injected task; the probe never reads test. Focused event/baseline tests pass
+  `8 passed`.
 - Added `prepare_replay_task.py` and a split-independent v2 event injector. Train, validation and
   test use independent deterministic seed streams; injected signal respects the source observation
   mask while labels retain complete generated ground truth. Existing labels, unsafe output paths

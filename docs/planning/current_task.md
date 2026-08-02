@@ -86,6 +86,12 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
   deviations, while injected-event prevalence changes by only 0.44 percentage points. This
   isolates chronological background/missingness drift as the next train-side diagnosis; the
   locked test remains unopened during follow-up selection.
+- A provenance-driven event-invariance probe then rejected temporal centering for this task.
+  Temperature is the recorded injected channel; its strictly local current-value AUPRC is
+  0.275/0.288 on full train/validation, whereas every causal EMA, last-delta and one-hop residual
+  candidate is worse. Validation ranking therefore does not reproduce the locked-test collapse.
+  The next diagnosis is validation episode/topology sampling variance, still without consulting
+  test.
 - Equal-parameter host and linked-firmware probes reject a width-only interpretation of capacity.
   The final source/toolchain-bound edge uses shape `(320,16,128,m,3)`. Scalar `m=8` contains
   1,019,575 exported bytes and links at 1,048,496 B Flash with 15,888 B static SRAM and 1,876 B
@@ -147,10 +153,10 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
    the one-PPK/five-node mux fixture and USB DFU/Mesh OTA as later, separately measured expansions.
 8. Keep `intel_replay_hybrid_selection.yaml` as the reproducible topology/energy reference. Its
    validation selection and one locked test are complete, with physical and policy graph hashes
-   separate. The train/validation audit attributes the first-order shift to chronological sensor
-   and missingness drift rather than event prevalence. Compare deployable local temporal-baseline
-   and missingness-robust features using train/validation only before spending a longer PPO budget;
-   do not inspect test again while making that selection.
+   separate. The train/validation audit finds chronological sensor/missingness drift, but a full
+   split feature probe rejects local temporal centering because it lowers event AUPRC. Quantify
+   validation episode/topology sampling variance and decoder credit before spending a longer PPO
+   budget; do not inspect test again while making that selection.
 
 ## Guardrails
 

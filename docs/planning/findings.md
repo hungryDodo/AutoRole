@@ -135,6 +135,12 @@
   `centralized_spatial_event_score`. Graph baselines must aggregate incoming sources for the
   repository's source-to-destination edge convention. Historical smoke baseline values using the
   old implementations must not be cited as decentralized comparisons.
+- Distribution drift does not by itself select an invariant front end. On the injected Intel task,
+  task provenance names temperature as the signal channel. Its local current value ranks events
+  better on validation than train (AUPRC 0.288 versus 0.275), while causal EMA, last-delta and
+  one-hop residual scores all degrade. The locked-test collapse is therefore not reproduced by
+  train/validation feature ranking. Do not add temporal centering to Python or firmware for this
+  task; next isolate short-episode and topology-schedule variance using validation only.
 - AutoRole mailbox rows are receiver-centric: `edge_index[0]` is source and `edge_index[1]` is
   destination. Any real-data adapter must cap indegree, not outdegree. The earlier Intel kNN graph
   violated this and could be silently truncated downstream; corrected preprocessing refuses such a
