@@ -2,6 +2,18 @@
 
 ## 2026-08-02 SB40/P22 Source-Meter And Onboard-J-Link Bring-Up
 
+- After the user reconfirmed SB40 was open and the fixed P22 wiring was complete, a fresh 3.0 V
+  Source Meter recheck captured 250,048 samples / 2.50048 s. It had zero counter gaps, invalid
+  ranges or ADC saturation; the longest interval above 20 mA was 11 samples / 0.11 ms and the
+  software protection did not trip. Raw SHA-256 was
+  `722470d23315dd027d3a640fafc717e4c4b37c8e28a178cf853054217660ba46`.
+- A separate 25 s service window captured 2,550,048 valid samples with the same 11-sample maximum
+  over-limit run. J-Link `001050215937` enumerated and reported `VTarget = 3.300 V`, but OpenOCD
+  failed before DPIDR with `Error connecting DP: cannot read IDR`; no erase, recover or program was
+  attempted. Both windows ended with PPK2 output and sampling explicitly off. Their manifests and
+  raw hashes were inspected, then the two unbound/non-paper exploratory directories (about 11 MB)
+  were deleted; the durable result is this record rather than accumulated raw data.
+
 - After the user opened SB40, verified the P22 target-side connection and fixed the board at
   SW6=`DEFAULT`, SW9=`VDD`, SW10=`OFF`, SW8=`ON`, the host explicitly shut PPK2
   `D9BCD57B39C3` down before testing. All five configured probes still enumerated; DUT node 0 is

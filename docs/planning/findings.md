@@ -340,6 +340,10 @@
 
 ## Skill Failures
 
+- 2026-08-02: Required `superpowers` and `planning-with-files` skill paths remain unavailable at
+  their `AGENTS.md` locations; continued with the repository's ordinary test-first workflow and
+  planning files.
+
 - 2026-08-01: Required `superpowers` and `planning-with-files` skill paths remain unavailable at
   their `AGENTS.md` locations; continued with the repository's ordinary test-first workflow and
   planning files.
@@ -361,6 +365,14 @@
   is unavailable in the active tree.
 
 ## 2026-08-02 P22/SB40 Measurement And Debug Boundary
+
+- Reconfirming the open-SB40 wiring did not change the failure boundary. Fresh 3.0 V PPK2 windows
+  passed raw continuity and sustained-current protection, and the exact onboard J-Link reported a
+  3.300 V probe-side `VTarget` indication, yet SWD still failed before DPIDR. This rules out absent
+  PPK output and absent J-Link enumeration; it does not prove signal integrity at
+  SWDIO/SWDCLK/RESET. Do not erase
+  or program until a read-only attach succeeds. The smallest next isolation is a node-0 J2 USB
+  power-cycle while PPK2 is off, with switches and P22 wiring unchanged.
 
 - Nordic's verified P22 arrangement is physically valid on this PCA10056 3.0.0: opening SB40 lets
   J2 power only the interface/J-Link domain while PPK2 Source Meter VOUT powers P22 `VDD_nRF` on

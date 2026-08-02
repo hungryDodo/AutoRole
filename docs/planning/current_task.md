@@ -12,6 +12,14 @@ SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 V
 P22 `VDD_nRF`/DK ground. A 3.0 V preflight, bounded captures, target-specific SWD recovery,
 program/verify and a cold boot of the v3 scalar model all completed. PPK output is currently off.
 
+After the user reconfirmed the open-SB40 wiring, a fresh 3.0 V short capture and a 25 s service
+window again passed current-stream integrity and shut down cleanly. The exact onboard probe still
+reported a 3.300 V probe-side `VTarget` indication but failed before reading the SWD DPIDR
+(`cannot read IDR`), so
+no new program or erase was attempted. The next physical diagnostic is to unplug/replug only node
+0 J2 while PPK2 remains off, without moving switches or P22 wiring, then repeat read-only SWD before
+any flash operation.
+
 This closes SoC-only source/current capture and proves that onboard J-Link and PPK2 can operate in
 the same fixed wiring. It does not yet close repeated power-cycle/reflash automation. Within one
 PPK-powered window the target was erased, programmed, verified and read back, but after PPK output
