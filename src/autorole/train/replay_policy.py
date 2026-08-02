@@ -22,6 +22,7 @@ ROLE_INTERVENTIONS = (
     "zero_latent",
     "neutral_gates",
     "all_off_gates",
+    "all_on_gates",
 )
 
 
@@ -152,9 +153,12 @@ class ReplayRolePolicy(nn.Module):
     ) -> torch.Tensor:
         if intervention not in ROLE_INTERVENTIONS:
             raise ValueError(f"unknown role intervention: {intervention}")
-        if self.role_mode == "direct" and intervention != "normal":
+        if self.role_mode == "direct" and intervention not in {
+            "normal",
+            "all_on_gates",
+        }:
             raise ValueError("role interventions apply only to the latent policy")
-        if intervention == "normal":
+        if intervention in {"normal", "all_on_gates"}:
             return raw_role
         if intervention in {"zero_latent", "neutral_gates", "all_off_gates"}:
             return torch.zeros_like(raw_role)
@@ -205,6 +209,8 @@ class ReplayRolePolicy(nn.Module):
             gate_mean = torch.full_like(gate_mean, 0.5)
         elif intervention == "all_off_gates":
             gate_mean = torch.zeros_like(gate_mean)
+        elif intervention == "all_on_gates":
+            gate_mean = torch.ones_like(gate_mean)
         distribution_mean = gate_mean.clamp(0.01, 0.99)
         alpha = 1.0 + distribution_mean * self.concentration
         beta = 1.0 + (1.0 - distribution_mean) * self.concentration

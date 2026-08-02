@@ -368,6 +368,48 @@ def test_parent_rejects_task_provenance_seed_different_from_stage_seed(
         _initialize(altered, eligible_parent["processed"])
 
 
+def test_parent_binds_exact_training_topology_schedule(
+    eligible_parent: dict, tmp_path: Path
+) -> None:
+    payload = torch.load(
+        eligible_parent["checkpoint"], map_location="cpu", weights_only=False
+    )
+    schedule = {
+        "schema": "autorole.pretrain-topology-schedule.v1",
+        "split": "train",
+        "unit": "whole_epoch_single_graph",
+        "spec": {
+            "mode": "seeded_virtual",
+            "topology_seed": 23,
+            "held_out_families": ["line"],
+        },
+        "epochs": [
+            {
+                "split": "train",
+                "family": "ring",
+                "graph_hash": "1" * 64,
+            }
+        ],
+    }
+    payload["training_topology_schedule"] = schedule
+    payload["training_topology_schedule_sha256"] = provenance_sha256(schedule)
+    payload["task_provenance"]["topology"] = (
+        "training_topology_schedule:seeded_virtual:seed=23"
+    )
+    payload["task_provenance_sha256"] = provenance_sha256(
+        payload["task_provenance"]
+    )
+    valid = tmp_path / "valid_schedule.pt"
+    torch.save(payload, valid)
+    _initialize(valid, eligible_parent["processed"])
+
+    payload["training_topology_schedule"]["epochs"][0]["graph_hash"] = "2" * 64
+    invalid = tmp_path / "invalid_schedule.pt"
+    torch.save(payload, invalid)
+    with pytest.raises(ValueError, match="topology schedule"):
+        _initialize(invalid, eligible_parent["processed"])
+
+
 def test_pretrain_parent_is_student_only_and_cli_dry_run_writes_nothing(
     eligible_parent: dict, tmp_path: Path
 ) -> None:

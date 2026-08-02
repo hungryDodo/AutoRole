@@ -7,6 +7,7 @@ from typing import Dict, Mapping, Sequence
 
 from autorole.data.types import SensorGraphData
 from autorole.sim.data_replay import SAMPLING_POLICY
+from autorole.sim.replay_faults import SignalHoldoutSpec
 from autorole.sim.role_transition import RoleUpdateConfig
 from autorole.train.replay_evaluation import RealizedResourceCost, evaluate_replay_policy
 from autorole.train.replay_manifest import build_replay_schedule_manifest
@@ -90,22 +91,24 @@ def role_update_candidates(
     return candidates
 
 
-def _pareto_names(results: Mapping[str, dict]) -> list[str]:
+def _pareto_names(
+    results: Mapping[str, dict], *, quality_metric: str = "auprc"
+) -> list[str]:
     """Return AP-versus-effective-cost non-dominated candidates."""
 
     names = []
     for name, candidate in results.items():
-        quality = float(candidate.get("auprc", 0.0))
+        quality = float(candidate.get(quality_metric, 0.0))
         cost = float(candidate["mean_hardware_cost"]) + float(
             candidate["mean_transition_cost"]
         )
         dominated = any(
-            float(other.get("auprc", 0.0)) >= quality
+            float(other.get(quality_metric, 0.0)) >= quality
             and float(other["mean_hardware_cost"])
             + float(other["mean_transition_cost"])
             <= cost
             and (
-                float(other.get("auprc", 0.0)) > quality
+                float(other.get(quality_metric, 0.0)) > quality
                 or float(other["mean_hardware_cost"])
                 + float(other["mean_transition_cost"])
                 < cost
@@ -135,6 +138,7 @@ def evaluate_role_update_sweep(
     device,
     sampling_policy: str = SAMPLING_POLICY,
     topology_spec: ReplayTopologySpec | None = None,
+    signal_holdout: SignalHoldoutSpec | None = None,
 ) -> dict:
     """Evaluate every schedule on exactly the same source windows."""
 
@@ -153,6 +157,7 @@ def evaluate_role_update_sweep(
         resource_weights=cost_model.weights,
         sampling_policy=sampling_policy,
         topology_spec=topology_spec,
+        signal_holdout=signal_holdout,
     )
     results: dict[str, dict] = {}
     expected_windows = None
@@ -173,6 +178,7 @@ def evaluate_role_update_sweep(
             device=device,
             role_update_config=transition,
             topology_spec=topology_spec,
+            signal_holdout=signal_holdout,
         )
         windows = evaluation.pop("source_windows")
         if expected_windows is None:
@@ -205,6 +211,11 @@ def evaluate_role_update_sweep(
         }
         for name, result in results.items()
     }
+    if signal_holdout is not None:
+        for name, result in results.items():
+            deltas[name]["held_auprc"] = float(
+                result["held_auprc"] - baseline["held_auprc"]
+            )
     periodic = {
         name: result
         for name, result in results.items()
@@ -237,7 +248,13 @@ def evaluate_role_update_sweep(
         "results": results,
         "deltas_from_every_step": deltas,
         "nearest_periodic_by_update_rate": rate_matches,
-        "exploratory_ap_cost_pareto": _pareto_names(results),
+        "selection_quality_metric": (
+            "held_auprc" if signal_holdout is not None else "auprc"
+        ),
+        "exploratory_ap_cost_pareto": _pareto_names(
+            results,
+            quality_metric="held_auprc" if signal_holdout is not None else "auprc",
+        ),
     }
 
 

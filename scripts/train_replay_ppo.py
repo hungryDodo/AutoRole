@@ -7,7 +7,6 @@ import argparse
 from dataclasses import asdict
 import json
 from pathlib import Path
-from statistics import fmean, pstdev
 import sys
 
 import torch
@@ -23,6 +22,7 @@ from autorole.sim.data_replay import (
     SensorGraphReplayFactory,
 )
 from autorole.sim.role_transition import RoleUpdateConfig
+from autorole.sim.replay_faults import SignalHoldoutSpec
 from autorole.train.checkpoints import (
     processed_fingerprint,
     sha256_file,
@@ -32,6 +32,11 @@ from autorole.train.energy_cost import load_energy_cost_profile
 from autorole.train.replay_experiment import load_replay_experiment_argv
 from autorole.train.replay_evaluation import REPLAY_EVALUATION_PROTOCOL
 from autorole.train.replay_ppo import ReplayPPOConfig, train_replay_ppo
+from autorole.train.replay_reporting import (
+    aggregate_replay_runs,
+    compact_replay_evaluation,
+    compact_replay_schedule_manifest,
+)
 from autorole.train.replay_topology import (
     REPLAY_TOPOLOGY_MODES,
     ReplayTopologySpec,
@@ -47,7 +52,9 @@ METHODS = {
     "rmappo_direct": ("rmappo", "direct"),
     "rmappo_latent": ("rmappo", "latent"),
 }
-WARM_START_STAGES = frozenset({"student", "multitask_pretrain"})
+WARM_START_STAGES = frozenset(
+    {"student", "multitask_pretrain", "neighbor_recovery_finetune"}
+)
 
 
 def _load_inputs(processed: Path, checkpoint: Path, device: str):
@@ -58,7 +65,7 @@ def _load_inputs(processed: Path, checkpoint: Path, device: str):
     payload = torch.load(checkpoint, map_location=device, weights_only=False)
     if payload.get("stage") not in WARM_START_STAGES:
         raise ValueError(
-            "replay PPO requires a float student or multitask_pretrain warm-start checkpoint"
+            "replay PPO requires a compatible float supervised warm-start checkpoint"
         )
     if payload.get("data_fingerprint") != data_id:
         raise ValueError("checkpoint and processed data fingerprints differ")
@@ -114,93 +121,6 @@ def _resolve_sampling_policy(data, requested: str, evaluation_split: str) -> str
     return BINARY_BALANCED_SAMPLING_POLICY
 
 
-def _compact_evaluation(evaluation: dict) -> dict:
-    return {
-        key: value
-        for key, value in evaluation.items()
-        if key not in {"run_ids", "source_windows"}
-    }
-
-
-def _aggregate_runs(results: list[dict]) -> dict:
-    groups: dict[tuple[str, float], list[dict]] = {}
-    for result in results:
-        groups.setdefault((result["method"], result["resource_coefficient"]), []).append(result)
-    rows = []
-    for (method, coefficient), runs in sorted(groups.items()):
-        def summary(values) -> dict:
-            values = [float(value) for value in values]
-            return {"mean": fmean(values), "std": pstdev(values)}
-
-        final = [run["final_evaluation"] for run in runs]
-        initial = [run["initial_evaluation"] for run in runs]
-        row = {
-            "method": method,
-            "resource_coefficient": coefficient,
-            "seeds": [run["seed"] for run in runs],
-            "mean_reward": summary(item["mean_reward"] for item in final),
-            "reward_change": summary(
-                end["mean_reward"] - start["mean_reward"]
-                for start, end in zip(initial, final)
-            ),
-            "auprc": summary(item["auprc"] for item in final),
-            "selective_auprc": summary(item["selective_auprc"] for item in final),
-            "coverage_adjusted_auprc": summary(
-                item["coverage_adjusted_auprc"] for item in final
-            ),
-            "task_active_rate": summary(item["task_active_rate"] for item in final),
-            "resource_utilization": summary(
-                item["mean_resource_utilization"] for item in final
-            ),
-            "realized_energy_uj": summary(
-                item["mean_realized_energy_uj"] for item in final
-            ),
-            "mean_payload_elements": summary(
-                item["mean_payload_elements"] for item in final
-            ),
-            "mean_attempted_hops": summary(
-                item["mean_attempted_hops"] for item in final
-            ),
-            "mean_attempted_hop_payload_elements": summary(
-                item["mean_attempted_hop_payload_elements"] for item in final
-            ),
-        }
-        intervention_names = sorted(runs[0]["interventions"])
-        if intervention_names:
-            row["intervention_reward_change"] = {
-                name: summary(
-                    run["interventions"][name]["mean_reward"]
-                    - run["final_evaluation"]["mean_reward"]
-                    for run in runs
-                )
-                for name in intervention_names
-            }
-        rows.append(row)
-    pareto = []
-    for candidate in rows:
-        quality = candidate["auprc"]["mean"]
-        resource = candidate["resource_utilization"]["mean"]
-        dominated = any(
-            other["auprc"]["mean"] >= quality
-            and other["resource_utilization"]["mean"] <= resource
-            and (
-                other["auprc"]["mean"] > quality
-                or other["resource_utilization"]["mean"] < resource
-            )
-            for other in rows
-        )
-        if not dominated:
-            pareto.append(
-                {
-                    "method": candidate["method"],
-                    "resource_coefficient": candidate["resource_coefficient"],
-                    "auprc_mean": quality,
-                    "resource_utilization_mean": resource,
-                }
-            )
-    return {"groups": rows, "exploratory_pareto": pareto}
-
-
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
@@ -251,6 +171,9 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--virtual-topology-probability", type=float, default=0.5)
     parser.add_argument("--extra-edge-probability", type=float, default=0.25)
     parser.add_argument("--selection-seed", type=int, default=7)
+    parser.add_argument("--signal-holdout-fraction", type=float, default=0.0)
+    parser.add_argument("--signal-holdout-channel", type=int, default=0)
+    parser.add_argument("--signal-holdout-seed", type=int, default=0)
     parser.add_argument(
         "--sampling-policy",
         choices=["auto", *sorted(SAMPLING_POLICIES)],
@@ -319,7 +242,20 @@ def main() -> None:
     processed = Path(args.processed)
     checkpoint = Path(args.checkpoint)
     data, payload, cfg, data_id = _load_inputs(processed, checkpoint, device)
+    signal_holdout = None
+    if args.signal_holdout_fraction:
+        signal_holdout = SignalHoldoutSpec(
+            channel=args.signal_holdout_channel,
+            fraction=args.signal_holdout_fraction,
+            seed=args.signal_holdout_seed,
+        )
     try:
+        if not 0.0 <= args.signal_holdout_fraction < 1.0:
+            raise ValueError("signal holdout fraction must be in [0, 1)")
+        if args.signal_holdout_channel < 0 or args.signal_holdout_seed < 0:
+            raise ValueError("signal holdout channel and seed must be non-negative")
+        if signal_holdout is not None:
+            signal_holdout.validate(channels=data.x.shape[2], nodes=data.x.shape[1])
         sampling_policy = _resolve_sampling_policy(
             data, args.sampling_policy, args.evaluation_split
         )
@@ -394,7 +330,14 @@ def main() -> None:
         "replay_sampling_policy": sampling_policy,
         "task_off_semantics": "fixed_abstention_penalty",
         "replay_evaluation_protocol": REPLAY_EVALUATION_PROTOCOL,
-        "model_selection_metric": "system_auprc_inactive_task_output_zero",
+        "model_selection_metric": (
+            "held_system_auprc_inactive_task_output_zero"
+            if signal_holdout is not None
+            else "system_auprc_inactive_task_output_zero"
+        ),
+        "signal_holdout": (
+            None if signal_holdout is None else signal_holdout.as_dict()
+        ),
         "device": device,
         "seeds": args.seeds,
         "training_budget": {
@@ -451,6 +394,9 @@ def main() -> None:
                     topology_held_out_families=topology_spec.held_out_families,
                     topology_virtual_probability=topology_spec.virtual_probability,
                     topology_extra_edge_probability=topology_spec.extra_edge_probability,
+                    signal_holdout_fraction=args.signal_holdout_fraction,
+                    signal_holdout_channel=args.signal_holdout_channel,
+                    signal_holdout_seed=args.signal_holdout_seed,
                     role_update=role_update,
                 )
                 result = train_replay_ppo(
@@ -474,13 +420,23 @@ def main() -> None:
                     paired_schedules[schedule_key]["evaluation"]["sha256"],
                 ) != pair:
                     raise RuntimeError("resource coefficients resolved different replay windows")
-                paired_schedules.setdefault(schedule_key, manifest)
+                paired_schedules.setdefault(
+                    schedule_key,
+                    {
+                        phase: compact_replay_schedule_manifest(schedule)
+                        for phase, schedule in manifest.items()
+                    },
+                )
                 policy = result.pop("policy")
                 result.pop("critic")
-                result["initial_evaluation"] = _compact_evaluation(result["initial_evaluation"])
-                result["final_evaluation"] = _compact_evaluation(result["final_evaluation"])
+                result["initial_evaluation"] = compact_replay_evaluation(
+                    result["initial_evaluation"]
+                )
+                result["final_evaluation"] = compact_replay_evaluation(
+                    result["final_evaluation"]
+                )
                 result["interventions"] = {
-                    name: _compact_evaluation(evaluation)
+                    name: compact_replay_evaluation(evaluation)
                     for name, evaluation in result["interventions"].items()
                 }
                 result.update(
@@ -530,7 +486,10 @@ def main() -> None:
         "dry_run": False,
         "paper_eligible": False,
         "paired_schedules": paired_schedules,
-        "aggregate": _aggregate_runs(results),
+        "aggregate": aggregate_replay_runs(
+            results,
+            quality_metric="held_auprc" if signal_holdout is not None else "auprc",
+        ),
         "runs": results,
     }
     rendered = json.dumps(output, indent=2, sort_keys=True) + "\n"

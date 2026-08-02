@@ -4,9 +4,12 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import torch
 
 from autorole.data.types import NormalizationStats, SensorGraphData, SplitInfo, save_sensor_graph
 from autorole.train.multitask_pretrain import train_multitask_pretrain
+from autorole.train.pretrain_parent import provenance_sha256
+from autorole.train.replay_topology import ReplayTopologySpec
 from autorole.utils.config import load_config
 
 
@@ -120,3 +123,80 @@ def test_multitask_pretrain_rejects_unusable_task_weights_before_writing(
         )
 
     assert not output.exists()
+
+
+def test_neighbor_recovery_finetune_binds_parent_and_balanced_event_loss(
+    tmp_path: Path,
+) -> None:
+    processed = tmp_path / "processed"
+    data = _fixture(processed)
+    base = tmp_path / "base"
+    train_multitask_pretrain(
+        data,
+        _config(),
+        processed=processed,
+        out_dir=base,
+        epochs=1,
+        max_steps=6,
+        device="cpu",
+    )
+    parent = torch.load(
+        base / "multitask_pretrain.pt", map_location="cpu", weights_only=False
+    )
+    parent["stage"] = "student"
+    parent_path = tmp_path / "student.pt"
+    torch.save(parent, parent_path)
+
+    report = train_multitask_pretrain(
+        data,
+        _config(),
+        processed=processed,
+        out_dir=tmp_path / "fine",
+        epochs=1,
+        max_steps=6,
+        mask_mode="node_block",
+        mask_channels=(0,),
+        event_class_balance=True,
+        initial_checkpoint=parent_path,
+        device="cpu",
+    )
+    payload = torch.load(
+        tmp_path / "fine" / "neighbor_recovery_finetune.pt",
+        map_location="cpu",
+        weights_only=False,
+    )
+
+    assert report["stage"] == payload["stage"] == "neighbor_recovery_finetune"
+    assert payload["checkpoint_schema"] == "autorole.neighbor-recovery-finetune.v1"
+    assert payload["initialization_parent"]["stage"] == "student"
+    assert len(payload["event_class_weights"]) == 2
+
+
+def test_multitask_pretrain_records_per_epoch_virtual_topology_schedule(
+    tmp_path: Path,
+) -> None:
+    processed = tmp_path / "processed"
+    data = _fixture(processed)
+    report = train_multitask_pretrain(
+        data,
+        _config(),
+        processed=processed,
+        out_dir=tmp_path / "randomized",
+        epochs=2,
+        max_steps=6,
+        sequence_chunk=3,
+        training_topology_spec=ReplayTopologySpec(
+            mode="seeded_virtual",
+            train_families=("line",),
+            held_out_families=(),
+            topology_seed=23,
+        ),
+        device="cpu",
+    )
+
+    schedule = report["training_topology_schedule"]
+    assert schedule["unit"] == "whole_epoch_single_graph"
+    assert len(schedule["epochs"]) == 2
+    assert {row["origin"] for row in schedule["epochs"]} == {"seeded_virtual"}
+    assert all(len(row["graph_hash"]) == 64 for row in schedule["epochs"])
+    assert report["training_topology_schedule_sha256"] == provenance_sha256(schedule)

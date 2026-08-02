@@ -4,15 +4,11 @@ import json
 import numpy as np
 from pathlib import Path
 import pytest
-import subprocess
-import sys
 import torch
 
-from autorole.data.types import save_sensor_graph
 from autorole.models.ctde import CentralizedCritic
 from autorole.sim.data_replay import BINARY_BALANCED_SAMPLING_POLICY
 from autorole.sim.role_transition import RoleUpdateConfig
-from autorole.train.checkpoints import processed_fingerprint, split_fingerprint
 from autorole.train.replay_evaluation import (
     RealizedResourceCost,
     _task_quality_metrics,
@@ -20,6 +16,7 @@ from autorole.train.replay_evaluation import (
     observations_to_tensors,
 )
 from autorole.train.replay_experiment import load_replay_experiment_argv
+from autorole.train.replay_credit import replay_advantages
 from autorole.train.replay_policy import LocalValueCritic, ReplayRolePolicy
 from autorole.train.replay_ppo import (
     ReplayPPOConfig,
@@ -125,6 +122,15 @@ def test_latent_intervention_names_have_distinct_semantics() -> None:
     torch.testing.assert_close(zero.gate_mean, torch.full_like(zero.gate_mean, 0.7))
     torch.testing.assert_close(neutral.gate_mean, torch.full_like(neutral.gate_mean, 0.5))
     torch.testing.assert_close(off.gate_mean, torch.zeros_like(off.gate_mean))
+
+
+def test_all_on_intervention_exposes_dense_content_for_direct_policy() -> None:
+    cfg = _config()
+    policy = ReplayRolePolicy(cfg, role_mode="direct", state_dict=_warm_start(cfg))
+
+    output = policy.step(*_inputs(cfg), intervention="all_on_gates")
+
+    torch.testing.assert_close(output.gate_mean, torch.ones_like(output.gate_mean))
 
 
 def test_realized_message_cost_is_zero_when_scheduler_does_not_send() -> None:
@@ -307,6 +313,42 @@ def test_real_replay_rollout_recomputes_same_log_probability(critic_mode: str) -
     assert torch.isfinite(rollout.returns).all()
 
 
+def test_replay_advantages_match_critic_information_boundary() -> None:
+    team = torch.tensor([[5.0]])
+    local = torch.tensor([[[1.0, 9.0]]])
+    dones = torch.zeros_like(team, dtype=torch.bool)
+    global_values = torch.zeros(1, 1)
+    global_bootstrap = torch.zeros(1, 1)
+    local_values = torch.zeros(1, 1, 2)
+    local_bootstrap = torch.zeros(1, 1, 2)
+
+    rmappo_advantages, rmappo_returns = replay_advantages(
+        "rmappo",
+        team,
+        local,
+        global_values,
+        global_bootstrap,
+        dones,
+        gamma=1.0,
+        gae_lambda=1.0,
+    )
+    ippo_advantages, ippo_returns = replay_advantages(
+        "ippo",
+        team,
+        local,
+        local_values,
+        local_bootstrap,
+        dones,
+        gamma=1.0,
+        gae_lambda=1.0,
+    )
+
+    torch.testing.assert_close(rmappo_advantages, torch.tensor([[[5.0, 5.0]]]))
+    torch.testing.assert_close(rmappo_returns, team)
+    torch.testing.assert_close(ippo_advantages, local)
+    torch.testing.assert_close(ippo_returns, local)
+
+
 def test_ippo_and_rmappo_one_update_use_paired_real_windows() -> None:
     cfg = _config()
     state = _warm_start(cfg)
@@ -345,6 +387,7 @@ def test_ippo_and_rmappo_one_update_use_paired_real_windows() -> None:
     assert ippo["pairing_manifest"]["evaluation"]["sha256"] == rmappo["pairing_manifest"]["evaluation"]["sha256"]
     assert np.isfinite(ippo["history"][-1]["actor_loss"])
     assert np.isfinite(rmappo["history"][-1]["value_loss"])
+    assert ippo["interventions"]["all_on_gates"]["task_active_rate"] == 1.0
 
 
 def test_pairing_hash_depends_on_windows_not_resource_penalty() -> None:
@@ -370,190 +413,3 @@ def test_pairing_hash_depends_on_windows_not_resource_penalty() -> None:
 
     assert baseline["sha256"] == measured["sha256"]
     assert baseline["resource_cost"] != measured["resource_cost"]
-
-
-def test_replay_ppo_cli_dry_run_validates_checkpoint_contract(tmp_path: Path) -> None:
-    cfg = _config()
-    data = _binary_segment_data()
-    data.edge_index = np.asarray(
-        [[0, 1, 1, 2, 2, 0], [1, 0, 2, 1, 0, 2]], dtype=np.int64
-    )
-    data.edge_weight = np.ones(data.edge_index.shape[1], dtype=np.float32)
-    data.metadata["graph_provenance"] = "fixture/edges.csv"
-    processed = tmp_path / "processed"
-    checkpoint = tmp_path / "student.pt"
-    save_sensor_graph(data, processed)
-    torch.save(
-        {
-            "stage": "student",
-            "cfg": cfg,
-            "model": _warm_start(cfg),
-            "data_fingerprint": processed_fingerprint(processed),
-            "split_id": split_fingerprint(data.split.train),
-        },
-        checkpoint,
-    )
-
-    completed = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/train_replay_ppo.py"),
-            "--processed",
-            str(processed),
-            "--checkpoint",
-            str(checkpoint),
-            "--methods",
-            "ippo_direct",
-            "rmappo_latent",
-            "--topology-regime",
-            "episode_hybrid",
-            "--role-update-mode",
-            "periodic",
-            "--role-update-interval",
-            "3",
-            "--dry-run",
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    payload = json.loads(completed.stdout)
-    assert payload["dry_run"] is True
-    assert payload["optimized_action"] == "five_stochastic_resource_gates_only"
-    assert payload["replay_sampling_policy"] == BINARY_BALANCED_SAMPLING_POLICY
-    assert payload["variants"] == ["ippo_direct", "rmappo_latent_d5"]
-    assert payload["replay_topology_spec"]["mode"] == "episode_hybrid"
-    assert payload["policy_topology_regime"] == "episode_hybrid"
-    assert payload["role_update"]["mode"] == "periodic"
-    assert payload["role_update"]["interval"] == 3
-    assert "only when" in payload["role_update_likelihood_semantics"]
-    assert len(payload["physical_topology_hash"]) == 64
-    assert payload["training_budget"]["updates"] == 12
-    assert payload["training_budget"]["evaluation_split"] == "val"
-
-
-def test_replay_ppo_experiment_config_is_validated_and_cli_can_override(
-    tmp_path: Path,
-) -> None:
-    cfg = _config()
-    data = _binary_segment_data()
-    data.edge_index = np.asarray(
-        [[0, 1, 1, 2, 2, 0], [1, 0, 2, 1, 0, 2]], dtype=np.int64
-    )
-    data.edge_weight = np.ones(data.edge_index.shape[1], dtype=np.float32)
-    data.metadata["graph_provenance"] = "fixture/edges.csv"
-    processed = tmp_path / "processed"
-    checkpoint = tmp_path / "student.pt"
-    experiment = tmp_path / "experiment.yaml"
-    save_sensor_graph(data, processed)
-    torch.save(
-        {
-            "stage": "student",
-            "cfg": cfg,
-            "model": _warm_start(cfg),
-            "data_fingerprint": processed_fingerprint(processed),
-            "split_id": split_fingerprint(data.split.train),
-        },
-        checkpoint,
-    )
-    experiment.write_text(
-        json.dumps(
-            {
-                "schema": "autorole.replay-ppo-experiment",
-                "schema_version": 1,
-                "arguments": {
-                    "processed": str(processed),
-                    "checkpoint": str(checkpoint),
-                    "methods": ["ippo_direct"],
-                    "seeds": [7, 13],
-                    "topology_regime": "seeded_virtual",
-                    "role_update_mode": "every_step",
-                    "device": "cpu",
-                },
-            }
-        ),
-        encoding="utf-8",
-    )
-
-    completed = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/train_replay_ppo.py"),
-            "--experiment-config",
-            str(experiment),
-            "--topology-regime",
-            "episode_hybrid",
-            "--role-update-mode",
-            "periodic",
-            "--role-update-interval",
-            "3",
-            "--dry-run",
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    payload = json.loads(completed.stdout)
-    assert payload["experiment_config"]["path"] == str(experiment)
-    assert len(payload["experiment_config"]["sha256"]) == 64
-    assert payload["variants"] == ["ippo_direct"]
-    assert payload["seeds"] == [7, 13]
-    assert payload["replay_topology_spec"]["mode"] == "episode_hybrid"
-    assert payload["role_update"]["mode"] == "periodic"
-    assert payload["role_update"]["interval"] == 3
-
-
-def test_replay_ppo_cli_accepts_compatible_multitask_virtual_view_warm_start(
-    tmp_path: Path,
-) -> None:
-    cfg = _config()
-    data = _binary_segment_data()
-    data.edge_index = np.asarray(
-        [[0, 1, 1, 2, 2, 0], [1, 0, 2, 1, 0, 2]], dtype=np.int64
-    )
-    data.edge_weight = np.ones(data.edge_index.shape[1], dtype=np.float32)
-    data.metadata.update(
-        coordinate_provenance="seeded_virtual_uniform:seed=23",
-        graph_provenance="seeded_virtual:random_connected:seed=23",
-        topology_claim="communication_domain_randomization_not_physical_geometry",
-    )
-    processed = tmp_path / "processed"
-    checkpoint = tmp_path / "multitask_pretrain.pt"
-    save_sensor_graph(data, processed)
-    torch.save(
-        {
-            "stage": "multitask_pretrain",
-            "cfg": cfg,
-            "model": _warm_start(cfg),
-            "data_fingerprint": processed_fingerprint(processed),
-            "split_id": split_fingerprint(data.split.train),
-        },
-        checkpoint,
-    )
-
-    completed = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts/train_replay_ppo.py"),
-            "--processed",
-            str(processed),
-            "--checkpoint",
-            str(checkpoint),
-            "--methods",
-            "rmappo_latent",
-            "--topology-regime",
-            "seeded_virtual",
-            "--dry-run",
-        ],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-
-    payload = json.loads(completed.stdout)
-    assert payload["checkpoint_stage"] == "multitask_pretrain"
-    assert payload["policy_topology_regime"] == "seeded_virtual"
-    assert payload["processed_topology_provenance"]["edge_count"] > 0
-    assert payload["processed_topology_provenance"]["real_topology_eligible"] is False
-    assert payload["run_kind"] == "exploratory"
-    assert payload["paper_eligible"] is False

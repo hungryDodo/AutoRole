@@ -12,6 +12,7 @@ from torch import nn
 from autorole.data.types import SensorGraphData
 from autorole.models.ctde import CentralizedCritic
 from autorole.sim.data_replay import SAMPLING_POLICIES, SAMPLING_POLICY
+from autorole.sim.replay_faults import SignalHoldoutSpec
 from autorole.sim.role_transition import RoleUpdateConfig
 from autorole.train.replay_evaluation import (
     RealizedResourceCost,
@@ -20,6 +21,7 @@ from autorole.train.replay_evaluation import (
     make_replay_env,
     observations_to_tensors,
 )
+from autorole.train.replay_credit import replay_advantages
 from autorole.train.replay_policy import (
     LocalValueCritic,
     ReplayRolePolicy,
@@ -28,7 +30,6 @@ from autorole.train.replay_policy import (
 )
 from autorole.train.replay_manifest import build_replay_schedule_manifest
 from autorole.train.replay_topology import ReplayTopologySpec
-from autorole.train.rmappo import compute_gae
 from autorole.train.role_update_rollout import (
     BatchedRoleUpdateController,
     masked_ppo_actor_objective,
@@ -65,6 +66,9 @@ class ReplayPPOConfig:
     topology_held_out_families: tuple[str, ...] = ("line",)
     topology_virtual_probability: float = 0.5
     topology_extra_edge_probability: float = 0.25
+    signal_holdout_fraction: float = 0.0
+    signal_holdout_channel: int = 0
+    signal_holdout_seed: int = 0
     role_update: RoleUpdateConfig = field(default_factory=RoleUpdateConfig)
 
     def topology_spec(self) -> ReplayTopologySpec:
@@ -76,6 +80,15 @@ class ReplayPPOConfig:
             held_out_families=self.topology_held_out_families,
             virtual_probability=self.topology_virtual_probability,
             extra_edge_probability=self.topology_extra_edge_probability,
+        )
+
+    def signal_holdout_spec(self) -> SignalHoldoutSpec | None:
+        if self.signal_holdout_fraction == 0.0:
+            return None
+        return SignalHoldoutSpec(
+            channel=self.signal_holdout_channel,
+            fraction=self.signal_holdout_fraction,
+            seed=self.signal_holdout_seed,
         )
 
     def validate(self) -> None:
@@ -96,6 +109,10 @@ class ReplayPPOConfig:
             raise ValueError("learning rate, concentration and role latent dimension must be positive")
         if not 0 <= self.clip_ratio < 1 or self.resource_coefficient < 0:
             raise ValueError("clip ratio or resource coefficient is invalid")
+        if not 0.0 <= self.signal_holdout_fraction < 1.0:
+            raise ValueError("signal holdout fraction must be in [0, 1)")
+        if self.signal_holdout_channel < 0 or self.signal_holdout_seed < 0:
+            raise ValueError("signal holdout channel and seed must be non-negative")
         if self.sampling_policy not in SAMPLING_POLICIES:
             raise ValueError(
                 f"sampling_policy must be one of {sorted(SAMPLING_POLICIES)}"
@@ -153,6 +170,7 @@ def _validate_replay_length(data: SensorGraphData, cfg: Dict, algorithm: ReplayP
         cost_model=cost,
         sampling_policy=algorithm.sampling_policy,
         topology_spec=algorithm.topology_spec(),
+        signal_holdout=algorithm.signal_holdout_spec(),
     )
     shortest = min(len(segment.indices) for segment in env.batch_factory.segments)
     if shortest < algorithm.horizon + 1:
@@ -191,6 +209,7 @@ def _collect_rollout(
             cost_model=cost_model,
             sampling_policy=algorithm.sampling_policy,
             topology_spec=algorithm.topology_spec(),
+            signal_holdout=algorithm.signal_holdout_spec(),
         )
         for _ in range(algorithm.parallel_envs)
     ]
@@ -288,31 +307,23 @@ def _collect_rollout(
         observations = next_observations
 
     reward_tensor = torch.stack(rows["rewards"])
+    local_reward_tensor = torch.stack(rows["local_rewards"])
     values = torch.stack(rows["values"])
     final_batch = observations_to_tensors(observations, agents, cfg, device)
     bootstrap = _critic_step(
         critic, algorithm.critic_mode, final_batch.sensor, final_batch.sensor_mask
     ).unsqueeze(0)
     dones = torch.zeros_like(reward_tensor, dtype=torch.bool)
-    if algorithm.critic_mode == "rmappo":
-        advantages, returns = compute_gae(
-            reward_tensor,
-            torch.cat([values, bootstrap]),
-            dones,
-            gamma=algorithm.gamma,
-            gae_lambda=algorithm.gae_lambda,
-        )
-        actor_advantages = advantages.unsqueeze(-1).expand(-1, -1, node_count)
-    else:
-        expanded_rewards = reward_tensor.unsqueeze(-1).expand(-1, -1, node_count)
-        expanded_dones = dones.unsqueeze(-1).expand_as(expanded_rewards)
-        actor_advantages, returns = compute_gae(
-            expanded_rewards,
-            torch.cat([values, bootstrap]),
-            expanded_dones,
-            gamma=algorithm.gamma,
-            gae_lambda=algorithm.gae_lambda,
-        )
+    actor_advantages, returns = replay_advantages(
+        algorithm.critic_mode,
+        reward_tensor,
+        local_reward_tensor,
+        values,
+        bootstrap,
+        dones,
+        gamma=algorithm.gamma,
+        gae_lambda=algorithm.gae_lambda,
+    )
     active_array = np.stack(active_rows)
     return ReplayRollout(
         sensor=torch.stack(rows["sensor"]),
@@ -323,7 +334,7 @@ def _collect_rollout(
         old_log_probs=torch.stack(rows["log_probs"]),
         role_update_mask=torch.stack(rows["role_update_mask"]),
         transition_cost=torch.stack(rows["transition_cost"]),
-        local_rewards=torch.stack(rows["local_rewards"]),
+        local_rewards=local_reward_tensor,
         rewards=reward_tensor,
         advantages=actor_advantages,
         returns=returns,
@@ -420,6 +431,7 @@ def train_replay_ppo(
         sampling_policy=algorithm.sampling_policy,
         device=torch_device,
         topology_spec=algorithm.topology_spec(),
+        signal_holdout=algorithm.signal_holdout_spec(),
         role_update_config=algorithm.role_update,
     )
     initial = evaluate_replay_policy(policy, data, cfg, **evaluation_kwargs)
@@ -443,6 +455,7 @@ def train_replay_ppo(
             resource_weights=algorithm.resource_weights,
             sampling_policy=algorithm.sampling_policy,
             topology_spec=algorithm.topology_spec(),
+            signal_holdout=algorithm.signal_holdout_spec(),
         ),
         "evaluation": build_replay_schedule_manifest(
             data,
@@ -457,6 +470,7 @@ def train_replay_ppo(
             resource_weights=algorithm.resource_weights,
             sampling_policy=algorithm.sampling_policy,
             topology_spec=algorithm.topology_spec(),
+            signal_holdout=algorithm.signal_holdout_spec(),
         ),
     }
     history = []
@@ -508,7 +522,15 @@ def train_replay_ppo(
             }
         )
     final = evaluate_replay_policy(policy, data, cfg, **evaluation_kwargs)
-    interventions = {}
+    interventions = {
+        "all_on_gates": evaluate_replay_policy(
+            policy,
+            data,
+            cfg,
+            intervention="all_on_gates",
+            **evaluation_kwargs,
+        )
+    }
     if algorithm.role_mode == "latent":
         for intervention in (
             "freeze_latent",

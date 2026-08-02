@@ -15,6 +15,7 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 
 from autorole.data.types import SensorGraphData, validated_split_info
+from autorole.sim.replay_faults import SignalHoldoutSpec, apply_signal_holdout
 
 
 RUN_ID_KEYS = (
@@ -231,6 +232,7 @@ class SensorGraphReplayFactory:
         virtual_area_m: tuple[float, float] = (4.0, 4.0),
         gap_factor: float = 1.5,
         sampling_policy: str = SAMPLING_POLICY,
+        signal_holdout: SignalHoldoutSpec | None = None,
     ):
         self.data = data
         self.split = split
@@ -249,6 +251,11 @@ class SensorGraphReplayFactory:
                 f"sampling_policy must be one of {sorted(SAMPLING_POLICIES)}"
             )
         self.sampling_policy = sampling_policy
+        self.signal_holdout = signal_holdout
+        if self.signal_holdout is not None:
+            self.signal_holdout.validate(
+                channels=data.x.shape[2], nodes=data.x.shape[1]
+            )
         self.segments = build_replay_segments(data, split=split, gap_factor=gap_factor)
         if not self.segments:
             raise ValueError(f"split {split!r} has no replayable segments")
@@ -332,6 +339,17 @@ class SensorGraphReplayFactory:
         reset_reasons = (
             list(segment.reset_reasons) if offset == 0 else ["episode_window_start"]
         )
+        values = np.asarray(self.data.x[indices], dtype=np.float32).copy()
+        observed = np.asarray(self.data.mask[indices], dtype=np.float32).copy()
+        holdout_manifest = None
+        if self.signal_holdout is not None:
+            values, observed, holdout_manifest = apply_signal_holdout(
+                values,
+                observed,
+                split=self.split,
+                episode_seed=int(seed),
+                spec=self.signal_holdout,
+            )
         info = {
             "replay_kind": "real_sensor_graph_causal",
             "sampling_policy": self.sampling_policy,
@@ -345,10 +363,11 @@ class SensorGraphReplayFactory:
             "reset_reasons": reset_reasons,
             "label_name": self.label_name,
             "label_provenance": label_provenance,
+            "signal_holdout": holdout_manifest,
         }
         return ReplaySensorGraphBatch(
-            x=np.asarray(self.data.x[indices], dtype=np.float32).copy(),
-            mask=np.asarray(self.data.mask[indices], dtype=np.float32).copy(),
+            x=values,
+            mask=observed,
             positions=positions,
             event_region=self.labels[indices].copy(),
             event_center=np.full((len(indices), 2), np.nan, dtype=np.float32),
@@ -370,6 +389,9 @@ class SensorGraphReplayFactory:
             "channels": int(self.data.x.shape[2]),
             "label_name": self.label_name,
             "coordinate_provenance": coordinate_provenance,
+            "signal_holdout": (
+                None if self.signal_holdout is None else self.signal_holdout.as_dict()
+            ),
         }
 
 

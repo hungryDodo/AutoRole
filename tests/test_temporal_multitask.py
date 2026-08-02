@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 
 from autorole.data.types import SensorGraphData, SplitInfo
 from autorole.graph.topology import named_topology
@@ -73,3 +74,24 @@ def test_virtual_aggregation_requires_explicit_provenance() -> None:
         assert "provenance" in str(error)
     else:
         raise AssertionError("missing topology provenance should fail")
+
+
+def test_node_block_masks_only_selected_channel_for_whole_blocks() -> None:
+    batch = build_temporal_multitask(
+        _data(),
+        mask_ratio=0.5,
+        mask_mode="node_block",
+        block_length=2,
+        mask_channels=(0,),
+        seed=23,
+    )
+
+    assert not batch.reconstruction_mask[..., 1].any()
+    assert batch.reconstruction_mask[..., 0].any()
+    for start in range(0, len(batch.source_indices), 2):
+        block = batch.reconstruction_mask[start : start + 2, :, 0]
+        assert np.count_nonzero(block.any(axis=0)) == 1
+    assert batch.provenance["mask_channels"] == [0]
+
+    with pytest.raises(ValueError, match="unique"):
+        build_temporal_multitask(_data(), mask_channels=(0, 0))

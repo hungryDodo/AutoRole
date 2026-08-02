@@ -19,7 +19,7 @@ from autorole.train.checkpoints import (
 )
 
 
-PRETRAIN_CHECKPOINT_SCHEMA = "autorole.multitask-pretrain.v2"
+PRETRAIN_CHECKPOINT_SCHEMA = "autorole.multitask-pretrain.v3"
 SOURCE_CONTRACT_SCHEMA = "autorole.pretrain-source.v2"
 TRAINING_VIEW_SCHEMA = "autorole.pretrain-training-view.v1"
 INITIALIZATION_EDGE_SCHEMA = "autorole.initialization-edge.v1"
@@ -352,6 +352,7 @@ def pretrain_checkpoint_contract_fields(
     cfg: Mapping[str, Any],
     source_contract: Mapping[str, Any],
     task_provenance: Mapping[str, Any],
+    training_topology_schedule: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Return producer fields required for an eligible initialization parent."""
 
@@ -366,9 +367,50 @@ def pretrain_checkpoint_contract_fields(
         "pretraining_task": PRETRAIN_TASK,
         "source_contract": _jsonable(source_contract),
         "task_provenance_sha256": provenance_sha256(task_provenance),
+        "training_topology_schedule_sha256": (
+            None
+            if training_topology_schedule is None
+            else provenance_sha256(training_topology_schedule)
+        ),
         "shared_trunk_manifest": build_shared_trunk_manifest(model_state, cfg),
         "transfer_contract": transfer,
     }
+
+
+def _validate_training_topology_schedule(
+    schedule: Any,
+    declared_sha256: Any,
+    task_provenance: Mapping[str, Any],
+) -> None:
+    if schedule is None:
+        if declared_sha256 is not None:
+            raise ValueError("pretraining topology schedule hash has no schedule")
+        return
+    if (
+        not isinstance(schedule, Mapping)
+        or schedule.get("schema") != "autorole.pretrain-topology-schedule.v1"
+        or schedule.get("split") != "train"
+        or schedule.get("unit") != "whole_epoch_single_graph"
+        or declared_sha256 != provenance_sha256(schedule)
+    ):
+        raise ValueError("pretraining topology schedule contract is invalid")
+    spec = schedule.get("spec")
+    epochs = schedule.get("epochs")
+    if not isinstance(spec, Mapping) or not isinstance(epochs, Sequence) or not epochs:
+        raise ValueError("pretraining topology schedule is incomplete")
+    expected = f"training_topology_schedule:{spec.get('mode')}:seed={spec.get('topology_seed')}"
+    if task_provenance.get("topology") != expected:
+        raise ValueError("pretraining task and topology schedule provenance differ")
+    held_out = set(spec.get("held_out_families", ()))
+    for row in epochs:
+        if (
+            not isinstance(row, Mapping)
+            or row.get("split", "train") != "train"
+            or row.get("family") in held_out
+            or not isinstance(row.get("graph_hash"), str)
+            or len(row["graph_hash"]) != 64
+        ):
+            raise ValueError("pretraining topology schedule epoch is invalid")
 
 
 def initialize_student_from_pretrain_parent(
@@ -436,10 +478,27 @@ def initialize_student_from_pretrain_parent(
     }
     if not required_task_provenance.issubset(task_provenance):
         raise ValueError("pretraining parent temporal task provenance is incomplete")
-    if task_provenance.get("mask_mode") not in {"point", "temporal_block"}:
+    if task_provenance.get("mask_mode") not in {
+        "point",
+        "temporal_block",
+        "node_block",
+    }:
         raise ValueError("pretraining parent mask task is unsupported")
+    mask_channels = task_provenance.get("mask_channels")
+    if (
+        not isinstance(mask_channels, list)
+        or not mask_channels
+        or any(not isinstance(channel, int) or channel < 0 for channel in mask_channels)
+        or len(set(mask_channels)) != len(mask_channels)
+    ):
+        raise ValueError("pretraining parent mask-channel provenance is invalid")
     if int(task_provenance["segments"]) <= 0 or int(task_provenance["forecast_horizon"]) <= 0:
         raise ValueError("pretraining parent temporal task boundary is invalid")
+    _validate_training_topology_schedule(
+        payload.get("training_topology_schedule"),
+        payload.get("training_topology_schedule_sha256"),
+        task_provenance,
+    )
     task_weights = payload.get("task_weights")
     expected_tasks = {"reconstruction", "forecast", "aggregation", "event"}
     if not isinstance(task_weights, Mapping) or set(task_weights) != expected_tasks:
@@ -498,6 +557,9 @@ def initialize_student_from_pretrain_parent(
         "target_stage": "student",
         "source_contract_sha256": source_contract["contract_sha256"],
         "task_provenance_sha256": payload["task_provenance_sha256"],
+        "training_topology_schedule_sha256": payload.get(
+            "training_topology_schedule_sha256"
+        ),
         "shared_trunk_manifest_sha256": manifest["manifest_sha256"],
         "transferred_prefixes": list(SHARED_TRUNK_PREFIXES),
         "transferred_tensors": transferred,

@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.data.types import load_sensor_graph
 from autorole.sim.data_replay import SAMPLING_POLICY
+from autorole.sim.replay_faults import SignalHoldoutSpec
 from autorole.sim.role_transition import RoleUpdateConfig
 from autorole.train.checkpoints import processed_fingerprint, sha256_file, split_fingerprint
 from autorole.train.replay_evaluation import (
@@ -78,7 +79,12 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _selection_evidence(path: str | Path, saved: dict, data_id: str) -> dict:
+def _selection_evidence(
+    path: str | Path,
+    saved: dict,
+    data_id: str,
+    signal_holdout: SignalHoldoutSpec | None = None,
+) -> dict:
     source = Path(path)
     payload = json.loads(source.read_text(encoding="utf-8"))
     if payload.get("processed_fingerprint") != data_id:
@@ -87,6 +93,9 @@ def _selection_evidence(path: str | Path, saved: dict, data_id: str) -> dict:
         raise ValueError("selection report uses a stale replay evaluation protocol")
     if payload.get("checkpoint_sha256") != saved.get("source_checkpoint_sha256"):
         raise ValueError("selection report and policy use different source checkpoints")
+    expected_holdout = None if signal_holdout is None else signal_holdout.as_dict()
+    if payload.get("signal_holdout") != expected_holdout:
+        raise ValueError("selection report and policy use different signal holdouts")
     selection_split = payload.get("training_budget", {}).get("evaluation_split")
     if selection_split != "val":
         raise ValueError("locked test policy must come from a validation selection report")
@@ -104,9 +113,9 @@ def _selection_evidence(path: str | Path, saved: dict, data_id: str) -> dict:
         "path": str(source),
         "sha256": sha256_file(source),
         "evaluation_split": selection_split,
-        "matched_validation_auprc": matches[0]
-        .get("final_evaluation", {})
-        .get("auprc"),
+        "matched_validation_auprc": matches[0].get("final_evaluation", {}).get(
+            "held_auprc" if signal_holdout is not None else "auprc"
+        ),
     }
 
 
@@ -234,8 +243,19 @@ def main() -> None:
         )
         topology_spec.validate()
         sampling_policy = str(algorithm.get("sampling_policy", SAMPLING_POLICY))
+        signal_holdout = None
+        holdout_fraction = float(algorithm.get("signal_holdout_fraction", 0.0))
+        if holdout_fraction:
+            signal_holdout = SignalHoldoutSpec(
+                channel=int(algorithm.get("signal_holdout_channel", 0)),
+                fraction=holdout_fraction,
+                seed=int(algorithm.get("signal_holdout_seed", 0)),
+            )
+            signal_holdout.validate(channels=data.x.shape[2], nodes=data.x.shape[1])
         selection_evidence = (
-            _selection_evidence(args.selection_report, saved, data_id)
+            _selection_evidence(
+                args.selection_report, saved, data_id, signal_holdout
+            )
             if args.locked_policy
             else None
         )
@@ -285,6 +305,9 @@ def main() -> None:
             "topology_seed": topology_seed,
             "topology_spec": topology_spec.as_dict(),
             "sampling_policy": sampling_policy,
+            "signal_holdout": (
+                None if signal_holdout is None else signal_holdout.as_dict()
+            ),
             "resource_coefficient": float(saved["resource_coefficient"]),
             "locked_policy": bool(args.locked_policy),
             "selection_report": selection_evidence,
@@ -321,6 +344,7 @@ def main() -> None:
                 resource_weights=cost_model.weights,
                 sampling_policy=sampling_policy,
                 topology_spec=topology_spec,
+                signal_holdout=signal_holdout,
             )
             evaluation = evaluate_replay_policy(
                 policy,
@@ -338,6 +362,7 @@ def main() -> None:
                 device=device,
                 role_update_config=role_update,
                 topology_spec=topology_spec,
+                signal_holdout=signal_holdout,
                 calibration_threshold=calibration_threshold,
                 select_calibration_threshold=args.select_calibration_threshold,
             )
@@ -362,6 +387,7 @@ def main() -> None:
                 device=device,
                 sampling_policy=sampling_policy,
                 topology_spec=topology_spec,
+                signal_holdout=signal_holdout,
             )
     except (KeyError, OSError, RuntimeError, ValueError) as error:
         parser.error(str(error))

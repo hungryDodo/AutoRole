@@ -38,13 +38,29 @@ def _masked_positions(
 ) -> np.ndarray:
     if not 0.0 <= ratio < 1.0:
         raise ValueError("mask ratio must be in [0, 1)")
-    if mode not in {"point", "temporal_block"}:
-        raise ValueError("mask mode must be point or temporal_block")
+    if mode not in {"point", "temporal_block", "node_block"}:
+        raise ValueError("mask mode must be point, temporal_block, or node_block")
     if block_length <= 0:
         raise ValueError("block length must be positive")
     target_count = int(round(np.count_nonzero(valid) * ratio))
     selected = np.zeros_like(valid, dtype=bool)
     if target_count == 0:
+        return selected
+    if mode == "node_block":
+        time_steps, node_count, _ = valid.shape
+        held_count = min(
+            node_count - 1,
+            max(1, int(round(node_count * ratio))),
+        )
+        for start in range(0, time_steps, block_length):
+            stop = min(start + block_length, time_steps)
+            eligible = np.flatnonzero(valid[start:stop].any(axis=(0, 2)))
+            if not eligible.size:
+                continue
+            held = rng.choice(
+                eligible, size=min(held_count, eligible.size), replace=False
+            )
+            selected[start:stop, held] = valid[start:stop, held]
         return selected
     if mode == "point":
         candidates = np.flatnonzero(valid)
@@ -94,7 +110,7 @@ def _forecast_arrays(
     return target, mask
 
 
-def _aggregation_arrays(
+def neighbor_aggregation_targets(
     values: np.ndarray,
     observed: np.ndarray,
     topology: Topology | None,
@@ -130,6 +146,7 @@ def build_temporal_multitask(
     mask_mode: str = "temporal_block",
     block_length: int = 4,
     forecast_horizon: int = 1,
+    mask_channels: tuple[int, ...] | None = None,
     seed: int = 0,
 ) -> TemporalMultiTaskBatch:
     """Build targets without crossing split gaps, run boundaries or reset points."""
@@ -143,8 +160,24 @@ def build_temporal_multitask(
     values = np.asarray(data.x[source_indices], dtype=np.float32)
     observed = np.asarray(data.mask[source_indices], dtype=np.float32)
     rng = np.random.default_rng(np.random.SeedSequence([int(seed), 0xA17E]))
+    eligible = observed > 0
+    selected_channels = tuple(range(values.shape[2]))
+    if mask_channels is not None:
+        requested_channels = tuple(int(channel) for channel in mask_channels)
+        selected_channels = tuple(sorted(requested_channels))
+        if (
+            not selected_channels
+            or len(set(selected_channels)) != len(selected_channels)
+            or selected_channels[0] < 0
+            or selected_channels[-1] >= values.shape[2]
+        ):
+            raise ValueError("mask channels must be unique in-range channel indices")
+        eligible = eligible.copy()
+        excluded = np.ones(values.shape[2], dtype=bool)
+        excluded[list(selected_channels)] = False
+        eligible[..., excluded] = False
     reconstruction_mask = _masked_positions(
-        observed > 0,
+        eligible,
         ratio=mask_ratio,
         mode=mask_mode,
         block_length=block_length,
@@ -157,7 +190,7 @@ def build_temporal_multitask(
     forecast_target, forecast_mask = _forecast_arrays(
         data, segments, source_indices, forecast_horizon
     )
-    aggregation_target, aggregation_mask = _aggregation_arrays(
+    aggregation_target, aggregation_mask = neighbor_aggregation_targets(
         values, observed, topology
     )
     event_target = None
@@ -191,6 +224,7 @@ def build_temporal_multitask(
             "mask_mode": mask_mode,
             "block_length": int(block_length),
             "forecast_horizon": int(forecast_horizon),
+            "mask_channels": list(selected_channels),
             "topology": topology_provenance or "none",
             "topology_claim": (
                 "communication_task_only_not_physical_geometry"
@@ -201,4 +235,8 @@ def build_temporal_multitask(
     )
 
 
-__all__ = ["TemporalMultiTaskBatch", "build_temporal_multitask"]
+__all__ = [
+    "TemporalMultiTaskBatch",
+    "build_temporal_multitask",
+    "neighbor_aggregation_targets",
+]

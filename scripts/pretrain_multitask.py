@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.data.types import load_sensor_graph
 from autorole.train.multitask_pretrain import train_multitask_pretrain
+from autorole.train.replay_topology import REPLAY_TOPOLOGY_MODES, ReplayTopologySpec
 from autorole.utils.config import load_config
 
 
@@ -28,9 +29,25 @@ def main() -> None:
     parser.add_argument("--max-steps", type=int)
     parser.add_argument("--sequence-chunk", type=int, default=16)
     parser.add_argument("--mask-ratio", type=float, default=0.15)
-    parser.add_argument("--mask-mode", choices=("point", "temporal_block"), default="temporal_block")
+    parser.add_argument(
+        "--mask-mode",
+        choices=("point", "temporal_block", "node_block"),
+        default="temporal_block",
+    )
+    parser.add_argument("--mask-channels", type=int, nargs="+")
     parser.add_argument("--block-length", type=int, default=4)
     parser.add_argument("--forecast-horizon", type=int, default=1)
+    parser.add_argument("--event-class-balance", action="store_true")
+    parser.add_argument("--initial-checkpoint")
+    parser.add_argument("--training-topology-mode", choices=sorted(REPLAY_TOPOLOGY_MODES))
+    parser.add_argument("--training-topology", default="ring")
+    parser.add_argument("--training-topology-seed", type=int, default=23)
+    parser.add_argument(
+        "--train-topology-families", nargs="+", default=("ring", "random_connected")
+    )
+    parser.add_argument("--held-out-topology-families", nargs="+", default=("line",))
+    parser.add_argument("--virtual-topology-probability", type=float, default=0.5)
+    parser.add_argument("--extra-edge-probability", type=float, default=0.25)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
@@ -48,6 +65,24 @@ def main() -> None:
             mask_mode=args.mask_mode,
             block_length=args.block_length,
             forecast_horizon=args.forecast_horizon,
+            mask_channels=(
+                None if args.mask_channels is None else tuple(args.mask_channels)
+            ),
+            event_class_balance=args.event_class_balance,
+            initial_checkpoint=args.initial_checkpoint,
+            training_topology_spec=(
+                None
+                if args.training_topology_mode is None
+                else ReplayTopologySpec(
+                    mode=args.training_topology_mode,
+                    static_family=args.training_topology,
+                    topology_seed=args.training_topology_seed,
+                    train_families=tuple(args.train_topology_families),
+                    held_out_families=tuple(args.held_out_topology_families),
+                    virtual_probability=args.virtual_topology_probability,
+                    extra_edge_probability=args.extra_edge_probability,
+                )
+            ),
             device=args.device,
             dry_run=args.dry_run,
         )

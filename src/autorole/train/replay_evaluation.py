@@ -15,6 +15,7 @@ from autorole.graph.topology import Topology, named_topology
 from autorole.metrics import binary_metrics
 from autorole.sim.data_replay import SAMPLING_POLICY, SensorGraphReplayFactory
 from autorole.sim.parallel_env import AutoRoleParallelEnv
+from autorole.sim.replay_faults import SignalHoldoutSpec
 from autorole.sim.role_transition import RoleUpdateConfig, RoleUpdateController
 from autorole.train.replay_policy import ReplayRolePolicy
 from autorole.train.replay_topology import ReplayTopologySpec, resolve_replay_topologies
@@ -139,6 +140,7 @@ def make_replay_env(
     physical_topology: Topology | None = None,
     policy_topology_regime: TopologyRegime | None = None,
     topology_spec: ReplayTopologySpec | None = None,
+    signal_holdout: SignalHoldoutSpec | None = None,
 ) -> AutoRoleParallelEnv:
     node_count = int(data.x.shape[1])
     max_neighbors = min(int(cfg["graph"]["max_neighbors"]), node_count - 1)
@@ -166,6 +168,7 @@ def make_replay_env(
         selection_seed=selection_seed,
         coordinate_seed=topology_seed,
         sampling_policy=sampling_policy,
+        signal_holdout=signal_holdout,
     )
     return AutoRoleParallelEnv(
         cfg,
@@ -250,6 +253,7 @@ def evaluate_replay_policy(
     device: torch.device,
     role_update_config: RoleUpdateConfig | None = None,
     topology_spec: ReplayTopologySpec | None = None,
+    signal_holdout: SignalHoldoutSpec | None = None,
     calibration_threshold: float | None = None,
     select_calibration_threshold: bool = False,
 ) -> dict:
@@ -272,6 +276,7 @@ def evaluate_replay_policy(
         cost_model=cost_model,
         sampling_policy=sampling_policy,
         topology_spec=topology_spec,
+        signal_holdout=signal_holdout,
     )
     policy_was_training = policy.training
     policy.eval()
@@ -289,6 +294,7 @@ def evaluate_replay_policy(
     attempted_hop_payload_elements: list[int] = []
     received_messages: list[int] = []
     task_active: list[bool] = []
+    held_membership: list[bool] = []
     run_ids: list[str | None] = []
     source_windows: list[dict] = []
     source_steps = 0
@@ -309,14 +315,29 @@ def evaluate_replay_policy(
         observations, reset_info = env.reset(seed=seed + episode)
         first_reset = reset_info[env.possible_agents[0]]
         run_ids.append(first_reset.get("run_id"))
-        source_windows.append(
-            {
-                "seed": int(seed + episode),
-                "run_id": first_reset.get("run_id"),
-                "source_start": first_reset.get("source_start"),
-                "source_stop": first_reset.get("source_stop"),
-            }
-        )
+        source_window = {
+            "seed": int(seed + episode),
+            "run_id": first_reset.get("run_id"),
+            "source_start": first_reset.get("source_start"),
+            "source_stop": first_reset.get("source_stop"),
+        }
+        held_nodes = np.zeros(len(env.possible_agents), dtype=bool)
+        if signal_holdout is not None:
+            holdout_manifest = first_reset.get("signal_holdout")
+            if not isinstance(holdout_manifest, dict):
+                raise ValueError("signal holdout reset manifest is missing")
+            held_indices = np.asarray(
+                holdout_manifest.get("held_node_indices", []), dtype=np.int64
+            )
+            if (
+                not held_indices.size
+                or np.any(held_indices < 0)
+                or np.any(held_indices >= len(env.possible_agents))
+            ):
+                raise ValueError("signal holdout reset manifest has invalid nodes")
+            held_nodes[held_indices] = True
+            source_window["signal_holdout"] = holdout_manifest
+        source_windows.append(source_window)
         hidden = torch.zeros(
             1,
             len(env.possible_agents),
@@ -378,6 +399,7 @@ def evaluate_replay_policy(
                 )
                 received_messages.append(int(info["received_messages"]))
                 task_active.append(is_task_active)
+                held_membership.append(bool(held_nodes[node_index]))
                 role_updates.append(bool(decision.update_mask[node_index]))
                 gate_switches.append(float(decision.switch_l1[node_index]))
                 transition_costs.append(float(decision.transition_cost[node_index]))
@@ -421,6 +443,38 @@ def evaluate_replay_policy(
     metrics = _task_quality_metrics(
         prediction_array, target_array, active_prediction
     )
+    held_summary = {}
+    held_array = np.asarray(held_membership, dtype=bool)
+    if signal_holdout is not None:
+        held_targets = target_array[held_array]
+        held_predictions = prediction_array[held_array]
+        held_active = active_prediction[held_array]
+        held_positive = int(np.count_nonzero(held_targets))
+        held_negative = int(held_targets.size - held_positive)
+        if not held_positive or not held_negative:
+            raise ValueError(
+                "signal-holdout evaluation needs both held target classes; increase episodes"
+            )
+        metrics.update(
+            _task_quality_metrics(
+                held_predictions, held_targets, held_active, prefix="held_"
+            )
+        )
+        held_active_targets = held_targets[held_active]
+        held_summary = {
+            "held_node_predictions": int(held_targets.size),
+            "held_positive_targets": held_positive,
+            "held_negative_targets": held_negative,
+            "held_positive_target_rate": float(held_positive / held_targets.size),
+            "held_task_active_predictions": int(np.count_nonzero(held_active)),
+            "held_task_active_rate": float(np.mean(held_active)),
+            "held_active_prediction_positive_targets": int(
+                np.count_nonzero(held_active_targets)
+            ),
+            "held_active_prediction_negative_targets": int(
+                held_active_targets.size - np.count_nonzero(held_active_targets)
+            ),
+        }
     selected_threshold = calibration_threshold
     if select_calibration_threshold:
         selected_threshold = select_f1_threshold(
@@ -439,6 +493,8 @@ def evaluate_replay_policy(
         metrics["validation_selected_threshold"] = float(selected_threshold)
     prediction_digest = hashlib.sha256()
     prediction_digest.update(active_prediction.astype(np.uint8).tobytes())
+    if signal_holdout is not None:
+        prediction_digest.update(held_array.astype(np.uint8).tobytes())
     prediction_digest.update(prediction_array.astype("<f8", copy=False).tobytes())
     prediction_digest.update(target_array.astype("<f4", copy=False).tobytes())
     active_array = np.stack(active)
@@ -448,7 +504,11 @@ def evaluate_replay_policy(
     transition_config = role_update_config or RoleUpdateConfig()
     return {
         **metrics,
+        **held_summary,
         "replay_evaluation_protocol": REPLAY_EVALUATION_PROTOCOL,
+        "signal_holdout": (
+            None if signal_holdout is None else signal_holdout.as_dict()
+        ),
         "intervention": intervention,
         "episodes": int(episodes),
         "source_steps": int(source_steps),
