@@ -17,7 +17,11 @@ from autorole.train.checkpoint_evaluation import (
     reevaluate_stage_checkpoint,
 )
 from autorole.train.evaluation import EVALUATION_PROTOCOL
-from autorole.train.official import _route_neighbor_messages, train_official_stage
+from autorole.train.official import (
+    _route_neighbor_messages,
+    stage_config_for_data,
+    train_official_stage,
+)
 from autorole.train.routing import policy_topology_from_config
 from autorole.train.sampling import training_indices
 
@@ -98,6 +102,26 @@ def _processed_fixture(tmp_path: Path) -> Path:
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_non_qat_stages_override_a_deployment_qat_entry_config() -> None:
+    cfg = _config()
+    cfg["model"]["quantization"] = {
+        "enabled": True,
+        "mode": "qat_q7",
+        "int_bits": 8,
+        "sensor_input": {"stale": True},
+    }
+    data = SimpleNamespace(node_ids=["node"], x=np.zeros((2, 1, 2)))
+
+    for stage in ("teacher", "student", "autorole"):
+        resolved = stage_config_for_data(
+            cfg, data, "labelled_event_detection", stage
+        )
+        quantization = resolved["model"]["quantization"]
+        assert quantization["enabled"] is False
+        assert quantization["mode"] == "float"
+        assert "sensor_input" not in quantization
 
 
 def test_staged_checkpoint_dag_closes_through_qat(tmp_path: Path) -> None:

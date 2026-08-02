@@ -78,16 +78,20 @@ def stage_config_for_data(cfg: Dict, data, task: str, stage: str) -> Dict:
     # the continuous latent but does not apply role-budget/runtime objectives yet.
     if stage in {"student", "autorole", "qat"}:
         output.setdefault("roles", {})["mode"] = "continuous"
+    quantization = output["model"].setdefault("quantization", {})
     if stage == "qat":
-        quantization = output["model"].setdefault("quantization", {})
         quantization["enabled"] = True
         quantization["mode"] = "qat_q7"
         quantization["int_bits"] = 8
         quantization["sensor_input"] = build_affine_q7_sensor_contract(data)
-    elif output["model"].get("conditional_head_execution", {}).get("mode") == (
-        "scheduled_duty_cycle"
-    ):
-        output["model"]["conditional_head_execution"]["mode"] = "disabled"
+    else:
+        quantization["enabled"] = False
+        quantization["mode"] = "float"
+        quantization.pop("sensor_input", None)
+        if output["model"].get("conditional_head_execution", {}).get("mode") == (
+            "scheduled_duty_cycle"
+        ):
+            output["model"]["conditional_head_execution"]["mode"] = "disabled"
     return output
 
 
