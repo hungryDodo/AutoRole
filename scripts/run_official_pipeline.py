@@ -236,7 +236,7 @@ def build_jobs(
                 checkpoint_selection = (
                     getattr(args, "qat_checkpoint_selection", "best_val")
                     if method == "qat"
-                    else getattr(args, "upstream_checkpoint_selection", "best_val")
+                    else getattr(args, "upstream_checkpoint_selection", "final")
                 )
                 cmd.extend(["--checkpoint-selection", checkpoint_selection])
                 if method == "student" and pretrain_checkpoint is not None:
@@ -370,8 +370,11 @@ def main() -> None:
     parser.add_argument(
         "--upstream-checkpoint-selection",
         choices=CHECKPOINT_SELECTIONS,
-        default="best_val",
-        help="Select teacher/student/AutoRole parents using validation only (recommended).",
+        default="final",
+        help=(
+            "Keep final teacher/student/AutoRole parents by default; best_val is an "
+            "explicit architecture-dependent search choice."
+        ),
     )
     parser.add_argument(
         "--qat-checkpoint-selection",

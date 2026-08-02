@@ -436,8 +436,8 @@ def test_pipeline_builds_dependency_chain_and_scheduler_blocks_descendants(
     assert jobs[3].dependencies == (jobs[2].name,)
     assert jobs[3].cmd[jobs[3].cmd.index("--checkpoint-selection") + 1] == "best_val"
     assert all(
-        job.cmd[job.cmd.index("--checkpoint-selection") + 1] == "best_val"
-        for job in jobs
+        job.cmd[job.cmd.index("--checkpoint-selection") + 1] == "final"
+        for job in jobs[:-1]
     )
 
     marker = tmp_path / "must_not_exist"
