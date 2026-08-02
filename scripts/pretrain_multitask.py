@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.data.types import load_sensor_graph
-from autorole.train.multitask_pretrain import train_multitask_pretrain
+from autorole.train.multitask_pretrain import DEFAULT_TASK_WEIGHTS, train_multitask_pretrain
 from autorole.train.replay_topology import REPLAY_TOPOLOGY_MODES, ReplayTopologySpec
 from autorole.utils.config import load_config
 
@@ -37,7 +37,14 @@ def main() -> None:
     parser.add_argument("--mask-channels", type=int, nargs="+")
     parser.add_argument("--block-length", type=int, default=4)
     parser.add_argument("--forecast-horizon", type=int, default=1)
+    parser.add_argument("--learning-rate", type=float)
     parser.add_argument("--event-class-balance", action="store_true")
+    parser.add_argument("--deployable-reconstruction-head", action="store_true")
+    parser.add_argument(
+        "--quantization-mode", choices=("float", "qat_q7"), default="float"
+    )
+    for task, default in DEFAULT_TASK_WEIGHTS.items():
+        parser.add_argument(f"--{task}-weight", type=float, default=default)
     parser.add_argument("--initial-checkpoint")
     parser.add_argument("--training-topology-mode", choices=sorted(REPLAY_TOPOLOGY_MODES))
     parser.add_argument("--training-topology", default="ring")
@@ -52,9 +59,12 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     try:
+        cfg = load_config(args.config)
+        if args.learning_rate is not None:
+            cfg.setdefault("training", {})["learning_rate"] = args.learning_rate
         report = train_multitask_pretrain(
             load_sensor_graph(args.processed),
-            load_config(args.config),
+            cfg,
             processed=args.processed,
             out_dir=args.out,
             seed=args.seed,
@@ -69,6 +79,12 @@ def main() -> None:
                 None if args.mask_channels is None else tuple(args.mask_channels)
             ),
             event_class_balance=args.event_class_balance,
+            deployable_reconstruction_head=args.deployable_reconstruction_head,
+            quantization_mode=args.quantization_mode,
+            task_weights={
+                task: float(getattr(args, f"{task}_weight"))
+                for task in DEFAULT_TASK_WEIGHTS
+            },
             initial_checkpoint=args.initial_checkpoint,
             training_topology_spec=(
                 None

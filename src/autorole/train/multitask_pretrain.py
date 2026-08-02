@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 from pathlib import Path
 from typing import Mapping
 
 import json
 import numpy as np
 import torch
-import torch.nn.functional as F
-from torch import nn
 
 from autorole.data.types import SensorGraphData
 from autorole.graph.regimes import topology_sha256
@@ -21,10 +18,18 @@ from autorole.tasks.temporal_multitask import (
     neighbor_aggregation_targets,
 )
 from autorole.train.checkpoints import (
-    config_fingerprint,
     processed_fingerprint,
     sha256_file,
     split_fingerprint,
+)
+from autorole.train.multitask_contracts import (
+    DEFAULT_TASK_WEIGHTS,
+    TemporalPretrainHeads,
+    masked_event_loss,
+    masked_mse,
+    multitask_dry_run_report,
+    prepare_multitask_config,
+    resolve_task_weights,
 )
 from autorole.train.pretrain_parent import (
     build_pretrain_source_contract,
@@ -35,39 +40,6 @@ from autorole.train.pretrain_parent import (
 )
 from autorole.train.routing import policy_topology_from_config, route_neighbor_messages
 from autorole.train.replay_topology import ReplayTopologySpec, resolve_replay_topologies
-
-
-DEFAULT_TASK_WEIGHTS = {
-    "reconstruction": 1.0,
-    "forecast": 1.0,
-    "aggregation": 0.5,
-    "event": 1.0,
-}
-
-
-class TemporalPretrainHeads(nn.Module):
-    def __init__(self, hidden_dim: int, sensor_dim: int):
-        super().__init__()
-        self.reconstruction = nn.Linear(hidden_dim, sensor_dim)
-        self.forecast = nn.Linear(hidden_dim, sensor_dim)
-        self.aggregation = nn.Linear(hidden_dim, sensor_dim)
-
-
-def _prepared_config(cfg: dict, data: SensorGraphData) -> dict:
-    output = deepcopy(cfg)
-    output.setdefault("data", {})["num_nodes"] = len(data.node_ids)
-    output.setdefault("model", {})["sensor_dim"] = int(data.x.shape[-1])
-    output["model"]["task_dim"] = 2
-    output["model"].setdefault("quantization", {})["mode"] = "float"
-    output.setdefault("roles", {})["mode"] = "continuous"
-    node_limit = max(len(data.node_ids) - 1, 1)
-    output.setdefault("graph", {})["max_neighbors"] = min(
-        int(output["graph"].get("max_neighbors", node_limit)), node_limit
-    )
-    output.setdefault("hardware", {})["max_mailbox_neighbors"] = min(
-        int(output["hardware"].get("max_mailbox_neighbors", node_limit)), node_limit
-    )
-    return output
 
 
 def _resolved_topology(data: SensorGraphData, cfg: dict):
@@ -127,53 +99,6 @@ def _topology_schedule(
     return selections, provenance, schedule
 
 
-def _masked_mse(
-    prediction: torch.Tensor, target: torch.Tensor, mask: torch.Tensor
-) -> torch.Tensor:
-    denominator = mask.sum()
-    if float(denominator.detach().cpu()) == 0.0:
-        return prediction.sum() * 0.0
-    return ((prediction - target).square() * mask).sum() / denominator
-
-
-def _masked_event_loss(
-    logits: torch.Tensor,
-    target: torch.Tensor | None,
-    mask: torch.Tensor | None,
-    class_weights: torch.Tensor | None = None,
-) -> torch.Tensor:
-    if target is None or mask is None or float(mask.sum().detach().cpu()) == 0.0:
-        return logits.sum() * 0.0
-    losses = F.cross_entropy(
-        logits.reshape(-1, 2),
-        target.reshape(-1),
-        weight=class_weights,
-        reduction="none",
-    )
-    flat_mask = mask.reshape(-1)
-    return (losses * flat_mask).sum() / flat_mask.sum()
-
-
-def _dry_run_report(model, heads, task, cfg, steps: int) -> dict:
-    return {
-        "claim_scope": "multitask_interface_smoke_not_convergence_or_topology_fidelity",
-        "dry_run": True,
-        "steps": int(steps),
-        "nodes": int(task.input.shape[1]),
-        "channels": int(task.input.shape[2]),
-        "cell_parameters": sum(parameter.numel() for parameter in model.parameters()),
-        "auxiliary_parameters": sum(parameter.numel() for parameter in heads.parameters()),
-        "task_elements": {
-            "reconstruction": int(task.reconstruction_mask[:steps].sum()),
-            "forecast": int(task.forecast_mask[:steps].sum()),
-            "aggregation": int(task.aggregation_mask[:steps].sum()),
-            "event": 0 if task.event_mask is None else int(task.event_mask[:steps].sum()),
-        },
-        "task_provenance": task.provenance,
-        "config_fingerprint": config_fingerprint(cfg),
-    }
-
-
 def train_multitask_pretrain(
     data: SensorGraphData,
     cfg: dict,
@@ -191,6 +116,8 @@ def train_multitask_pretrain(
     mask_channels: tuple[int, ...] | None = None,
     task_weights: Mapping[str, float] = DEFAULT_TASK_WEIGHTS,
     event_class_balance: bool = False,
+    deployable_reconstruction_head: bool = False,
+    quantization_mode: str = "float",
     initial_checkpoint: str | Path | None = None,
     training_topology_spec: ReplayTopologySpec | None = None,
     source_contract: Mapping[str, object] | None = None,
@@ -202,7 +129,15 @@ def train_multitask_pretrain(
     if epochs <= 0 or sequence_chunk <= 0:
         raise ValueError("epochs and sequence chunk must be positive")
     torch.manual_seed(int(seed))
-    cfg = _prepared_config(cfg, data)
+    if quantization_mode == "qat_q7" and (
+        not deployable_reconstruction_head or initial_checkpoint is None
+    ):
+        raise ValueError(
+            "QAT reconstruction requires a deployable head and float parent checkpoint"
+        )
+    cfg = prepare_multitask_config(cfg, data, quantization_mode)
+    if deployable_reconstruction_head:
+        cfg["model"]["task_dim"] = int(cfg["model"]["sensor_dim"])
     cfg["seed"] = int(seed)
     epoch_topologies, topology_provenance, topology_schedule = _topology_schedule(
         data,
@@ -258,20 +193,13 @@ def train_multitask_pretrain(
     actual_view = build_training_view_evidence(data, task.source_indices[:steps])
     if source_contract["training_view"] != actual_view:
         raise ValueError("pretraining training view data fingerprint differs from its source contract")
-    expected_tasks = set(DEFAULT_TASK_WEIGHTS)
-    if not isinstance(task_weights, Mapping) or set(task_weights).difference(expected_tasks):
-        raise ValueError("task weights contain unsupported objectives")
-    weights = {
-        **DEFAULT_TASK_WEIGHTS,
-        **{key: float(value) for key, value in task_weights.items()},
-    }
-    weight_values = np.asarray([weights[name] for name in sorted(expected_tasks)], dtype=float)
-    if (
-        not np.isfinite(weight_values).all()
-        or np.any(weight_values < 0)
-        or not np.any(weight_values > 0)
+    weights = resolve_task_weights(task_weights)
+    if deployable_reconstruction_head and weights["event"] != 0.0:
+        raise ValueError("deployable reconstruction requires zero event task weight")
+    if quantization_mode == "qat_q7" and any(
+        weights[name] != 0.0 for name in ("forecast", "aggregation", "event")
     ):
-        raise ValueError("task weights must be finite, non-negative, and not all zero")
+        raise ValueError("QAT reconstruction permits only the deployable reconstruction loss")
     model = AutoRoleCell(cfg).to(device)
     heads = TemporalPretrainHeads(
         int(cfg["model"]["hidden_dim"]), int(cfg["model"]["sensor_dim"])
@@ -284,6 +212,7 @@ def train_multitask_pretrain(
             "student",
             "multitask_pretrain",
             "neighbor_recovery_finetune",
+            "multitask_qat",
         }:
             raise ValueError("neighbor fine-tune parent has an unsupported stage")
         if parent.get("data_fingerprint") != data_id:
@@ -292,22 +221,39 @@ def train_multitask_pretrain(
             raise ValueError("neighbor fine-tune parent uses a different train split")
         if not isinstance(parent.get("model"), Mapping):
             raise ValueError("neighbor fine-tune parent is missing model state")
+        if quantization_mode == "qat_q7" and (
+            parent.get("stage") not in {"multitask_pretrain", "multitask_qat"}
+            or parent.get("deployable_reconstruction_head") is not True
+            or parent.get("seed") != int(seed)
+        ):
+            raise ValueError("QAT reconstruction parent contract is incompatible")
         model.load_state_dict(parent["model"], strict=True)
         parent_evidence = {
             "checkpoint": str(parent_path),
             "checkpoint_sha256": sha256_file(parent_path),
             "stage": str(parent["stage"]),
+            "quantization_mode": str(
+                parent.get("cfg", {}).get("model", {}).get("quantization", {}).get(
+                    "mode", "unknown"
+                )
+            ),
         }
+    stage = (
+        "multitask_qat"
+        if quantization_mode == "qat_q7"
+        else "multitask_pretrain"
+        if parent_evidence is None
+        else "neighbor_recovery_finetune"
+    )
     if dry_run:
         return {
-            **_dry_run_report(model, heads, task, cfg, steps),
-            "stage": (
-                "multitask_pretrain"
-                if parent_evidence is None
-                else "neighbor_recovery_finetune"
-            ),
+            **multitask_dry_run_report(model, heads, task, cfg, steps),
+            "stage": stage,
             "initialization_parent": parent_evidence,
             "event_class_balance": bool(event_class_balance),
+            "deployable_reconstruction_head": bool(
+                deployable_reconstruction_head
+            ),
             "training_topology_schedule": topology_schedule,
             "training_topology_schedule_sha256": (
                 None
@@ -353,8 +299,13 @@ def train_multitask_pretrain(
         if torch.any(counts == 0):
             raise ValueError("event class balancing requires both train classes")
         event_class_weights = counts.sum() / (2.0 * counts)
+    optimized_parameters = (
+        model.parameters()
+        if quantization_mode == "qat_q7"
+        else [*model.parameters(), *heads.parameters()]
+    )
     optimizer = torch.optim.Adam(
-        [*model.parameters(), *heads.parameters()],
+        optimized_parameters,
         lr=float(cfg.get("training", {}).get("learning_rate", 1e-3)),
     )
     node_count = len(data.node_ids)
@@ -397,34 +348,43 @@ def train_multitask_pretrain(
                     hidden = torch.zeros_like(hidden)
                     messages = torch.zeros_like(messages)
                     metadata = torch.zeros_like(metadata)
-                hidden, _, outgoing, event_logits = model.forward_step(
+                hidden, _, outgoing, task_output = model.forward_step(
                     tensors["input"][offset : offset + 1],
                     tensors["input_mask"][offset : offset + 1],
                     hidden,
                     messages,
                     metadata,
                 )
-                chunk_losses["reconstruction"] += _masked_mse(
-                    heads.reconstruction(hidden),
+                chunk_losses["reconstruction"] += masked_mse(
+                    (
+                        task_output
+                        if deployable_reconstruction_head
+                        else heads.reconstruction(hidden)
+                    ),
                     tensors["reconstruction_target"][offset : offset + 1],
                     tensors["reconstruction_mask"][offset : offset + 1],
                 )
-                chunk_losses["forecast"] += _masked_mse(
+                chunk_losses["forecast"] += masked_mse(
                     heads.forecast(hidden),
                     tensors["forecast_target"][offset : offset + 1],
                     tensors["forecast_mask"][offset : offset + 1],
                 )
-                chunk_losses["aggregation"] += _masked_mse(
+                chunk_losses["aggregation"] += masked_mse(
                     heads.aggregation(hidden),
                     tensors["aggregation_target"][offset : offset + 1],
                     tensors["aggregation_mask"][offset : offset + 1],
                 )
-                chunk_losses["event"] += _masked_event_loss(
-                    event_logits,
-                    None if event_target is None else event_target[offset : offset + 1],
-                    None if event_mask is None else event_mask[offset : offset + 1],
-                    event_class_weights,
-                )
+                if deployable_reconstruction_head:
+                    chunk_losses["event"] += task_output.sum() * 0.0
+                else:
+                    chunk_losses["event"] += masked_event_loss(
+                        task_output,
+                        None
+                        if event_target is None
+                        else event_target[offset : offset + 1],
+                        None if event_mask is None else event_mask[offset : offset + 1],
+                        event_class_weights,
+                    )
                 messages, metadata = route_neighbor_messages(
                     outgoing, data, slots, meta_dim, epoch_topology
                 )
@@ -443,17 +403,14 @@ def train_multitask_pretrain(
 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    stage = (
-        "multitask_pretrain"
-        if parent_evidence is None
-        else "neighbor_recovery_finetune"
-    )
     checkpoint = out_dir / f"{stage}.pt"
     payload = {
         "stage": stage,
         "claim_scope": (
             "exploratory_pretraining_not_downstream_or_deployment_quality"
-            if parent_evidence is None
+            if stage == "multitask_pretrain"
+            else "exploratory_qat_reconstruction_not_board_or_topology_fidelity"
+            if stage == "multitask_qat"
             else "exploratory_neighbor_recovery_finetune_not_deployment_quality"
         ),
         "model": model.state_dict(),
@@ -470,6 +427,7 @@ def train_multitask_pretrain(
             if event_class_weights is None
             else event_class_weights.detach().cpu().tolist()
         ),
+        "deployable_reconstruction_head": bool(deployable_reconstruction_head),
         "initialization_parent": parent_evidence,
         "training_topology_schedule": topology_schedule,
         "training_topology_schedule_sha256": (
@@ -479,7 +437,7 @@ def train_multitask_pretrain(
         "view_source_indices": source.tolist(),
         "history": history,
     }
-    if parent_evidence is None:
+    if stage == "multitask_pretrain":
         payload.update(
             pretrain_checkpoint_contract_fields(
                 model_state=payload["model"],
@@ -489,11 +447,14 @@ def train_multitask_pretrain(
                 training_topology_schedule=topology_schedule,
             )
         )
+    elif stage == "multitask_qat":
+        payload["checkpoint_schema"] = "autorole.multitask-qat.v1"
     else:
         payload["checkpoint_schema"] = "autorole.neighbor-recovery-finetune.v1"
     torch.save(payload, checkpoint)
     report = {
-        **_dry_run_report(model, heads, task, cfg, steps),
+        **multitask_dry_run_report(model, heads, task, cfg, steps),
+        "claim_scope": payload["claim_scope"],
         "dry_run": False,
         "checkpoint": str(checkpoint),
         "checkpoint_sha256": sha256_file(checkpoint),
@@ -504,6 +465,9 @@ def train_multitask_pretrain(
             "training_topology_schedule_sha256"
         ],
         "event_class_weights": payload["event_class_weights"],
+        "deployable_reconstruction_head": payload[
+            "deployable_reconstruction_head"
+        ],
         "history": history,
     }
     (out_dir / "report.json").write_text(

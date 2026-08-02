@@ -7,6 +7,7 @@ import pytest
 import torch
 
 from autorole.data.types import NormalizationStats, SensorGraphData, SplitInfo, save_sensor_graph
+from autorole.export.int8_export import export_model_header
 from autorole.train.multitask_pretrain import train_multitask_pretrain
 from autorole.train.pretrain_parent import provenance_sha256
 from autorole.train.replay_topology import ReplayTopologySpec
@@ -200,3 +201,82 @@ def test_multitask_pretrain_records_per_epoch_virtual_topology_schedule(
     assert {row["origin"] for row in schedule["epochs"]} == {"seeded_virtual"}
     assert all(len(row["graph_hash"]) == 64 for row in schedule["epochs"])
     assert report["training_topology_schedule_sha256"] == provenance_sha256(schedule)
+
+
+def test_deployable_reconstruction_uses_model_task_head(tmp_path: Path) -> None:
+    processed = tmp_path / "processed"
+    data = _fixture(processed)
+    report = train_multitask_pretrain(
+        data,
+        _config(),
+        processed=processed,
+        out_dir=tmp_path / "deployable",
+        epochs=1,
+        max_steps=6,
+        mask_channels=(0, 1),
+        deployable_reconstruction_head=True,
+        task_weights={
+            "reconstruction": 1.0,
+            "forecast": 0.0,
+            "aggregation": 0.0,
+            "event": 0.0,
+        },
+        device="cpu",
+    )
+    payload = torch.load(
+        tmp_path / "deployable" / "multitask_pretrain.pt",
+        map_location="cpu",
+        weights_only=False,
+    )
+
+    assert report["deployable_reconstruction_head"] is True
+    assert payload["deployable_reconstruction_head"] is True
+    assert payload["cfg"]["model"]["task_dim"] == 2
+
+
+def test_multitask_qat_requires_and_exports_deployable_parent(tmp_path: Path) -> None:
+    processed = tmp_path / "processed"
+    data = _fixture(processed)
+    float_dir = tmp_path / "float"
+    weights = {
+        "reconstruction": 1.0,
+        "forecast": 0.0,
+        "aggregation": 0.0,
+        "event": 0.0,
+    }
+    train_multitask_pretrain(
+        data,
+        _config(),
+        processed=processed,
+        out_dir=float_dir,
+        epochs=1,
+        max_steps=6,
+        deployable_reconstruction_head=True,
+        task_weights=weights,
+        device="cpu",
+    )
+
+    qat_dir = tmp_path / "qat"
+    report = train_multitask_pretrain(
+        data,
+        _config(),
+        processed=processed,
+        out_dir=qat_dir,
+        epochs=1,
+        max_steps=6,
+        deployable_reconstruction_head=True,
+        quantization_mode="qat_q7",
+        initial_checkpoint=float_dir / "multitask_pretrain.pt",
+        task_weights=weights,
+        device="cpu",
+    )
+    checkpoint = qat_dir / "multitask_qat.pt"
+    payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    header = tmp_path / "weights.h"
+    export_model_header(_config(), checkpoint, header)
+
+    assert report["stage"] == payload["stage"] == "multitask_qat"
+    assert payload["checkpoint_schema"] == "autorole.multitask-qat.v1"
+    assert payload["cfg"]["model"]["quantization"]["mode"] == "qat_q7"
+    assert payload["cfg"]["model"]["quantization"]["sensor_input"]["fraction_bits"] == 7
+    assert "AUTOROLE_EXPORT_QAT_Q7 1" in header.read_text(encoding="utf-8")
