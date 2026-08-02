@@ -37,9 +37,11 @@ Role gates are enabled. The model is trained with task, distillation, energy, co
 
 ### Stage 4: firmware-aligned QAT
 
-The final floating AutoRole checkpoint is strict-loaded and fine-tuned through the Q0.7 forward
-contract used by the nRF52840 kernel. Exported integer/C++ parity remains a separate acceptance
-gate.
+The stage resolver explicitly disables quantization in stages 1--3 even when a deployment config
+enters with QAT enabled. The resulting floating AutoRole checkpoint is strict-loaded and
+fine-tuned through the Q0.7 forward contract used by the nRF52840 kernel. QAT uses validation-only
+earliest-best checkpoint selection under a configured epoch cap; test is evaluated only after the
+state is frozen. Exported integer/C++ parity remains a separate acceptance gate.
 
 ## Losses
 

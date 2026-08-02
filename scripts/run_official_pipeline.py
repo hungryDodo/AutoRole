@@ -364,7 +364,7 @@ def main() -> None:
         action="append",
         default=[],
         metavar="STAGE=N",
-        help="Override one stage budget, for example --stage-epochs qat=8.",
+        help="Override one stage budget, for example --stage-epochs qat=24.",
     )
     parser.add_argument("--max-steps", type=int, default=2048)
     parser.add_argument("--device", default="cuda")

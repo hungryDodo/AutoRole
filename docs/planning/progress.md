@@ -1,42 +1,67 @@
 # Progress
 
-## 2026-08-01 Matched-Budget QAT And Sensor-Front-End Closure
+## 2026-08-01 Stage-Contract Correction, Validation-Selected QAT And Release Frontier
 
-- Isolated the apparent causal-QAT collapse instead of changing integer arithmetic. Extending only
-  the bad seed-23 QAT parent to 24 epochs left validation AUPRC at the random-positive baseline
-  `0.367404`, while raising teacher/student/AutoRole from one to four epochs and keeping QAT at
-  eight recovered fold-0 validation AUPRC to `0.91430 +/- 0.05317` over three seeds. The failure
-  was primarily an undertrained checkpoint DAG, not evidence that int8 or parity was unusable.
-- Repeated the matched 4/4/4/8 baseline on all three scenario/time folds and seeds 7/13/23. Across
-  the nine validation-only selection runs, floating AutoRole AUPRC is
-  `0.937205 +/- 0.044129` and QAT AUPRC is `0.955060 +/- 0.045083`, with QAT range
-  `0.859133--0.998426`. Fold means are `0.914296`, `0.969237` and `0.981647`. Test was
-  excluded from selection; its nine-run aggregate is recorded only as diagnostic evidence. Fold
-  report SHA-256 values are `eec002ad...`, `39d91b43...` and `c4489302...`.
-- Added independent stage budgets to `run_official_pipeline.py`; `--epochs 4 --stage-epochs qat=8`
-  now expresses the retained budget without duplicating the pipeline. Every QAT checkpoint now
-  embeds schema-versioned channel order, train-fitted mean/denominator, rounding, saturation and
-  Q0.7 input rules. Export emits the same front-end contract and capacity reports bind it rather
-  than silently describing an unspecified prequantized input.
-- Measured the fixed-Q7 input boundary. Fold-1 standard z-score has 5.2491% train values outside
-  Q0.7, yet matched QAT preserves validation quality. A train-only p99.9 robust-symmetric candidate
-  reduces out-of-range train values to 0.0570% and Q7 MSE to `5.79e-5`, but its matched three-seed
-  validation QAT AUPRC is only `0.66661 +/- 0.04483`; it is retained as a replaceable ablation,
-  not selected. Clipping rate alone is therefore not a quality objective.
-- Exported the nine-run validation-median checkpoint (fold 1, seed 23; header SHA-256
-  `26b4af89...`) and automatically passed QAT/integer parity. Exact Zephyr builds use 3,799 int8
-  parameters. Scalar/direct/CMSIS-tile-16-message-batch-2 use respectively
-  32,716/32,800/35,236 B Flash, 13,900/13,900/14,092 B static SRAM and
-  180/180/340 B modeled total inference workspace. All fit a single-image release budget with
-  32 KiB reserve. CMSIS reduces the full-mailbox weight-traversal proxy from 5,912 to 4,568 but is
-  not an energy winner until the blocked same-board PPK2 comparison is measured. Exact resource
-  report hashes are `f8ada569...`, `9364bfdc...` and `bc56e435...`.
-- The final split full suite passed `208 + 212 = 420` tests with two expected skips; focused
-  sensor-contract/export/capacity tests passed `26`. Compileall and the no-over-600-line audit also
-  passed (largest hand-written file: 547 lines). No board was flashed and PPK2 output remained off
-  while the user slept.
+- Audited the deployment-entry configuration and found a causal defect: it enters with
+  `model.quantization.mode=qat_q7`, while the staged resolver previously failed to force teacher,
+  student and AutoRole back to float. Thus the former “float AutoRole -> QAT” runs actually used
+  Q7 fake quantization in every actor stage. Commit `bfedb42` now makes non-QAT stages explicitly
+  float and removes stale sensor-input quantization state; a regression test starts from the same
+  QAT entry configuration and checks every resolved stage. The earlier `0.937205/0.955060` and
+  robust `0.666607` aggregates are invalid and must not be cited.
+- Reused only the corrected float parents and repeated three time folds by seeds 7/13/23. With a
+  fixed final checkpoint, the 3,799-parameter baseline changes from QAT-8
+  `0.926614 +/- 0.073656` to QAT-24 `0.972851 +/- 0.016102`; the 99,799-parameter wide model instead
+  changes from `0.953695 +/- 0.073841` to `0.880830 +/- 0.153417`. Training longer is therefore not
+  a monotonic quality guarantee, especially for the larger cell.
+- Added the explicit `best_val` protocol in commits `2a07f2c` and `d528450`. It evaluates only the
+  validation split after each epoch, retains the earliest best state, restores it before the final
+  train/validation/test evaluation, and writes protocol/metric/direction/epoch/value into both the
+  checkpoint and run manifest. Test is never consulted for checkpoint selection. The official
+  pipeline defaults QAT to this protocol; `final` remains an explicit compatibility option.
+- Under a 24-epoch upper bound with validation selection, corrected baseline float/QAT validation
+  AUPRC is `0.998391 +/- 0.001876` / `0.986483 +/- 0.012140` (range
+  `0.958406--0.999292`). Corrected wide float/QAT is `0.999739 +/- 0.000342` /
+  `0.997088 +/- 0.002168` (range `0.992523--0.999974`). Selected epochs span 0--22 for baseline
+  and 0--19 for wide, directly rejecting a universal fixed best epoch. Fold report SHA-256 values
+  are baseline `d67f0b81...`, `baa81b54...`, `e6d84403...` and wide `a4750022...`,
+  `5366e878...`, `a14829e4...`. The last hash reflects a current-generator strict-resume rewrite;
+  its checkpoint/evaluation inputs and metrics were reused unchanged.
+- Re-ran the train-only p99.9 robust-symmetric input candidate after fixing the stage resolver.
+  It reduces Q7 out-of-range values to 0.0570%, but its float AutoRole validation AUPRC is only
+  `0.884486 +/- 0.004863` versus standard fold-0 `0.996725 +/- 0.002176`; its final QAT-8 value is
+  `0.772993 +/- 0.138205`. The float degradation is already decisive, so no extra QAT budget was
+  spent on this rejected normalization.
+- Exported the nine-run median representatives, both fold 2 / seed 7, and passed automatic
+  QAT/integer parity plus exact Zephyr builds. Baseline CMSIS tile-16/message-batch-2 uses
+  3,799 parameters, 35,236 B Flash, 14,092 B static SRAM and 340 B modeled scratch. Wide
+  scalar/direct/CMSIS use 99,799 parameters; 128,748/128,832/131,268 B Flash;
+  14,348/14,348/14,540 B static SRAM; and 500/500/692 B scratch. All reserve 32 KiB Flash.
+  Resource report hashes are `1786509d...`, `7ab599d2...`, `98e7560e...`, and `89787276...`.
+- Ran 12 equal-near-985k but genuinely multi-axis shapes spanning depth 2--4 and independent
+  hidden/sensor-embed/message-embed/message dimensions on scalar, direct and CMSIS kernels. With a
+  32 KiB release reserve, all scalar/direct points fit; the largest-parameter sampled point is
+  985,511 parameters at 1,014,540/1,014,608 B Flash. CMSIS overhead made all initial 985k points
+  miss the release budget; a refined grid found 984,095 parameters at 1,015,564 B fits, while a
+  984,263-parameter shape links at 1,015,812 B, four bytes over budget. These are sampled release
+  brackets, not a proof of global architecture optimality or board stability. Report hashes are
+  scalar `3c3605fe...`, direct `08db7d4f...`, CMSIS screen `c9857632...`, and refined CMSIS
+  `c2ae42fc...`.
+- Re-ran the fold-2 wide profile with its exact shape, data, seeds, 4/4/4 float budgets, 24-epoch
+  QAT cap and `best_val`: all 12 teacher/student/AutoRole/QAT stages passed the resume lineage gate
+  and were reused in 1.7 s; no training stage reran. The regenerated report records the same
+  three-run mean validation AUPRC `0.998394` for that fold.
+- Targeted selection/staging/profile/export/capacity tests pass `56 passed`. The complete suite
+  passes `426 passed, 2 skipped`; `make smoke` independently repeats frozen `uv sync`, compileall,
+  the same suite, an eight-step simulator and an eight-candidate architecture search. The
+  hand-written source audit has no file above 600 lines; `official.py` is now 590 lines and must be
+  split before further substantial growth. Generated Python/pytest caches were removed afterward.
+  No board was flashed and PPK2 output stayed off while the user slept.
+- Deleted about 44 MiB of generated runs whose stage contract was polluted or whose final-only
+  selection protocol is superseded. Current best-validation runs, the corrected robust ablation,
+  source-bound resource reports and all raw datasets were retained; no backup bundle was created.
 
-## 2026-08-01 Causal Evaluation And Final Source-Bound Rebuild
+## 2026-08-01 Causal Evaluation And Final-Only Diagnostic Rebuild (Superseded For Selection)
 
 - Replaced capped recurrent evaluation over widely spaced class-stratified timestamps with the
   versioned `causal_recurrent_evaluation_v2` contract. Classification now selects one contiguous
@@ -48,17 +73,18 @@
   and every policy is `class_balanced_contiguous_causal_window`. Eight older official run trees were
   removed because their checkpoint data fingerprints no longer matched current processed data;
   they were not silently relabeled.
-- The corrected three-seed PM deployment report is
+- The then-corrected three-seed PM deployment report was
   `runs/architecture/_exploratory/pm_deployable_contract_v2/report.json` (SHA-256 `cedae41b...`).
   Validation/test QAT AUPRC is 0.63505 +/- 0.19862 / 0.67336 for baseline-d2,
   0.92577 +/- 0.06270 / 0.85002 for wide-d2, 0.52160 +/- 0.21806 / 0.64143 for deep-d3 and
   0.52895 +/- 0.22846 / 0.56487 for deep-d4. Baseline and wide-d2 are the measured host-resource
-  Pareto set. The old approximately 0.998 baseline conclusion is invalid and must not be cited.
-- Corrected full-channel Fire cross-fold test AUPRC is 0.95544/0.60293/0.83849/0.44711 for
-  teacher/student/AutoRole/QAT; PM-only is 0.98950/0.31907/0.87914/0.44755. These results expose a
-  real current QAT failure under causal evaluation; the integer parity bridge works, but current
-  Q7 training does not preserve task quality.
-- Rebuilt all four validation-median QAT firmware rows after freezing current source. Baseline,
+  Pareto set under that one-epoch/final-only protocol. These values are now diagnostic only: the
+  stage-contract correction and validation-selected runs in the top section supersede them.
+- Under the same historical one-epoch/final-only protocol, full-channel Fire cross-fold test AUPRC
+  was 0.95544/0.60293/0.83849/0.44711 for teacher/student/AutoRole/QAT; PM-only was
+  0.98950/0.31907/0.87914/0.44755. This correctly exposed a training/selection failure rather than
+  an integer-parity failure, but it no longer describes the retained Q7 protocol.
+- Rebuilt all four then-selected QAT firmware rows after freezing that source snapshot. Baseline,
   wide, deep-3 and deep-4 use 35,204/131,236/131,364/130,740 B linked Flash and
   13,964/14,412/14,476/14,348 B static SRAM. Their report hashes are
   `c103e385...`/`168a042e...`/`c215147a...`/`16e43e63...`; all bind source snapshot
@@ -125,7 +151,7 @@
   event components all fell. Checkpoint SHA-256 is `52a66ec9...`. With no held-out window or repeated
   seeds this is interface/trainability evidence only.
 
-## 2026-08-01 Auditable QAT-To-Firmware Pareto Closure
+## 2026-08-01 Auditable Final-Only QAT-To-Firmware Diagnostic (Superseded For Selection)
 
 - The stricter resume contract rejected the older stage set and ran 48 fresh stages (four shapes,
   three seeds, teacher/student/AutoRole/QAT). An immediate repeat reused 48/48 stages and trained
@@ -135,9 +161,10 @@
   source-bound report SHA-256 is `cedae41b...`; resource report hashes are listed in the newer
   causal-evaluation section above.
 - The original numbers in this campaign used an invalid recurrent evaluation sampling protocol.
-  They are superseded by the complete causal re-evaluation above: validation/test QAT AUPRC is
+  The causal re-evaluation produced validation/test QAT AUPRC
   0.63505/0.67336, 0.92577/0.85002, 0.52160/0.64143 and 0.52895/0.56487 for baseline, wide-2,
-  deep-3 and deep-4. The measured host-resource Pareto set is baseline plus wide-2.
+  deep-3 and deep-4. That final-only selection result is itself superseded by the corrected
+  float-stage, validation-selected comparison at the top.
 - Capacity and quality evidence now distinguishes a flashable Intel HEX identity from a
   path-sensitive diagnostic ELF. Source snapshot, Zephyr/CMSIS module revisions, SDK/compiler,
   generated header, checkpoint, manifest and evaluation hashes are validated when loading a report.
@@ -177,10 +204,10 @@
 - Built the D1--D4 repeated-operator image with a 256-operation envelope at 22,574 B Flash and
   7,808 B static SRAM. D3 is CPU message serialization and D4 is mailbox construction/update; no
   radio-energy claim is attached to either marker.
-- The earlier architecture screen in this section is superseded by the causal, source-bound
-  exact-QAT rebuild above. Corrected validation means are 0.92577/0.52160/0.52895 for
-  wide-2/deep-3/deep-4; wide-2 is best inside this small approximately 100k group, but no
-  larger-task NAS claim follows.
+- The architecture values originally recorded in this section are now historical diagnostics.
+  Their final-only validation means were 0.92577/0.52160/0.52895 for wide-2/deep-3/deep-4;
+  only baseline and wide have since rerun under corrected float stages plus validation selection.
+  Deep-3/deep-4 need the same protocol before any current depth/width ranking is valid.
 - Graph lifetime reuse reduces modeled scratch from 1,056 to 500 B for the wide candidate, 920 to
   572 B for deep-3, and 848 to 500 B for deep-4. CMSIS tile 16 uses 636 B scratch versus 828 B for
   tile 64 at 131,312 B linked Flash in the current exact-QAT build. Direct SMLAD and tile-16 still

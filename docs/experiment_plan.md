@@ -70,7 +70,8 @@ The warm-start path uses four dependent stages:
 1. Teacher: centralized upper bound.
 2. Student: shared-theta decentralized model, frozen-teacher distillation and real neighbor routing.
 3. AutoRole: strict student initialization plus continuous role-gate objectives.
-4. QAT: strict AutoRole initialization plus firmware-aligned Q0.7 fake quantization.
+4. QAT: strict float-AutoRole initialization, firmware-aligned Q0.7 fake quantization, and
+   validation-only checkpoint selection before test/export parity.
 
 Checkpoints carry data, split, task/seed/config-chain and parent hashes. A stage never silently
 starts from random weights when its parent is absent. See `docs/ctde_training.md`.

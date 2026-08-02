@@ -34,13 +34,13 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
   sampled isolated, class-balanced timestamps and reset recurrent state at every gap. All 88
   retained evaluations now use `causal_recurrent_evaluation_v2`: one contiguous causal window,
   reset only at a real sequence boundary, with checkpoint/evaluation hashes bound in the manifest.
-  The earlier one-epoch upstream screen remains valid as an undertraining diagnostic, not a
-  quantizer verdict. With matched teacher/student/AutoRole/QAT budgets of 4/4/4/8 epochs, three
-  time folds by three seeds produce AutoRole/QAT causal validation AUPRC
-  `0.93721 +/- 0.04413` / `0.95506 +/- 0.04508`; QAT is no longer the observed quality
-  bottleneck. The validation-median checkpoint binds its train-only affine sensor front-end,
-  passes exact integer parity, and links as scalar/direct/CMSIS firmware. This is a baseline
-  training-contract result, not a global architecture or final task result.
+  A later audit found that the deployment-entry config leaked QAT into pre-QAT actor stages; the
+  former `0.93721/0.95506` result is invalid. With explicit float stages and validation-only
+  checkpoint selection under a 24-epoch QAT cap, three folds by three seeds produce baseline
+  float/QAT validation AUPRC `0.99839 +/- 0.00188` / `0.98648 +/- 0.01214`, and wide
+  `0.99974 +/- 0.00034` / `0.99709 +/- 0.00217`. Test is excluded from selection. Both median
+  checkpoints bind the train-only affine sensor front end, pass exact parity and link as firmware;
+  neither is claimed as a global architecture or final-task optimum.
 - A same-board, same-model, four-neighbor A/B measured CMSIS message batch 2 at a 33,378.5-cycle
   median versus 35,358.5 for batch 1 on the 64 MHz timing source: about 30.94 us or 5.60% lower.
   Interrupt-tail variance remains, and no energy conclusion is made before PPK2 capture.
@@ -82,6 +82,12 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
   CMSIS tile-16 `m=2` contains 1,016,851 bytes and links at 1,048,244 B with 15,944 B static SRAM
   and 1,940 B workspace; `m=3` overflows. These are clean build-only physical-Flash observations
   with zero release margin, not boot/run, quality, stability or energy evidence.
+- A current-source 32 KiB release-margin screen covers 12 near-985k multi-axis shapes with depths
+  2--4. Every scalar/direct point fits; the largest-parameter sampled point has 985,511 parameters
+  and links at 1,014,540/1,014,608 B. CMSIS tile-16/message-batch-2 has more code/scratch overhead:
+  a sampled 984,095-parameter shape fits at 1,015,564 B, while a 984,263-parameter shape is four
+  bytes over the 1,015,808 B release budget. These are compile/release brackets, not boot/run or
+  global-optimum claims.
 - The repeated-batch power image now brackets D1--D4 operators and supports 256 repetitions. For
   the same 99,895-parameter deep-3 cell, scalar/direct/CMSIS-tile-4 builds use 128,824/128,912/
   131,312 B Flash. Scalar and direct use 14,412 B static SRAM and 572 B workspace; CMSIS tiles
@@ -98,9 +104,11 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
 1. Flash and measure the completed repeated-batch D1--D4 microbench once an external P18 probe or
    a deliberate manual SW6 service window is available. Compare scalar, direct DSP and CMSIS tile
    16 by total batch energy divided by operation count; start at three power cycles.
-2. Retain standard train-only z-score plus matched 4/4/4/8 stage budgets as the current Q7 baseline.
-   The p99.9 robust-symmetric normalization is a replaceable rejected candidate: it reduces train
-   Q7 out-of-range values from about 5.24% to about 0.057% but lowers matched validation quality.
+2. Retain standard train-only z-score, explicit float teacher/student/AutoRole stages and QAT
+   `best_val` under a 24-epoch upper bound as the current Q7 protocol. The p99.9 robust-symmetric
+   normalization is rejected: it reduces train Q7 out-of-range values to about 0.057% but degrades
+   the float parent before QAT. Keep compact baseline and wide as separate resource-quality Pareto
+   points rather than naming one global optimum.
    Continue the staged dataset/task curriculum: masked reconstruction and prediction,
    graph/missing-information recovery, event detection/localization, then CTDE role-resource
    control, with source-safe physical, seeded-virtual and hybrid graph splits. Revisit learned

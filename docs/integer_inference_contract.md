@@ -83,16 +83,22 @@ Float training metrics and integer-reference metrics are distinct. The known tan
 differences mean floating checkpoints cannot support deployment-quality claims until evaluated
 through the integer reference (or a later validated quantization-aware path).
 
-The corrected matched-budget real-task screen makes that boundary concrete. Training only one
-epoch per upstream stage produced the earlier unstable baseline/wide/deep results and a poor
-three-fold QAT aggregate. Extending the same bad parent to 24 QAT epochs did not repair it. With
-teacher/student/AutoRole/QAT budgets matched at 4/4/4/8, however, three PM time folds by three seeds
-produce floating AutoRole/QAT causal validation AUPRC
-`0.937205 +/- 0.044129` / `0.955060 +/- 0.045083`. Test is excluded from model selection.
+The corrected real-task screen makes that boundary concrete. The deployment-entry config enables
+QAT for export, but the former stage resolver did not disable it for student or AutoRole; therefore
+the old `0.937205/0.955060` comparison was not float-to-QAT and is invalid. The resolver now forces
+all non-QAT stages to `enabled=false, mode=float`, removes stale sensor-input quantization, and
+enables Q7 only in the final stage.
 
-Standard train-only z-score remains the baseline even though about 5.25% of fold-1 train values
-clip at the Q0.7 boundary: the learned QAT model preserves validation quality. A p99.9
-robust-symmetric denominator reduced clipping below 0.06% but reduced matched validation AUPRC to
-about 0.667, so it is a rejected ablation rather than an automatic improvement. Per-layer affine
-scaling, learned clipping/step size and range regularization remain replaceable future contracts;
-each requires a new identifier and Python/C++ golden parity before deployment.
+QAT checkpoint choice is also part of the contract. Saving the final 24th epoch gives baseline/wide
+validation AUPRC `0.972851 +/- 0.016102` / `0.880830 +/- 0.153417`; evaluating validation only after
+each epoch and restoring the earliest best state gives `0.986483 +/- 0.012140` /
+`0.997088 +/- 0.002168`. The chosen epoch/metric/direction/value is recorded in both checkpoint and
+manifest, and test is evaluated only after selection. Across the same nine runs the float parents
+are `0.998391 +/- 0.001876` / `0.999739 +/- 0.000342` for baseline/wide.
+
+Standard train-only z-score remains the baseline even though some folds clip at Q0.7. A p99.9
+robust-symmetric denominator reduces fold-0 clipping below 0.06%, but corrected float AutoRole
+already falls to `0.884486 +/- 0.004863` versus standard `0.996725 +/- 0.002176`; it is rejected
+without spending a longer QAT budget. Per-layer affine scaling, learned clipping/step size and range
+regularization remain replaceable future contracts; each needs a new identifier and Python/C++
+golden parity before deployment.

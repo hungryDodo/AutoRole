@@ -18,12 +18,14 @@
 - MetroPT-3 now has a reset-safe online causal-view backend: an eight-node 64-step window uses
   61,440 B for `x+mask` instead of materializing an estimated 1.456 GB full virtual tensor. This
   enables bounded multitask/RL experiments; disk-streaming the source NPZ remains separate work.
-- The matched-budget Q7 baseline now binds the train-fitted raw-sensor affine front end as well as
-  every internal integer rule. Three time folds by three seeds give AutoRole/QAT causal validation
-  AUPRC `0.93721 +/- 0.04413` / `0.95506 +/- 0.04508`; the former one-epoch collapse was an
-  undertrained-DAG result. A validation-median checkpoint passes parity and exact scalar/direct/
-  CMSIS Zephyr builds. This does not replace architecture/task Pareto work, and near-1 MiB images
-  remain build-only capacity probes.
+- The staged resolver now forces teacher/student/AutoRole to float even when the deployment config
+  enters in QAT mode; the former `0.93721/0.95506` aggregate was stage-polluted and is invalid.
+  QAT now selects the earliest best validation checkpoint under a 24-epoch cap. Across three folds
+  by three seeds, baseline float/QAT validation AUPRC is `0.99839 +/- 0.00188` /
+  `0.98648 +/- 0.01214`, while wide is `0.99974 +/- 0.00034` / `0.99709 +/- 0.00217`.
+  Median checkpoints pass integer parity and exact Zephyr builds. A 12-shape multi-axis screen also
+  brackets the 32 KiB-release boundary near 985k parameters; this remains build-only, not board
+  stability or global architecture optimality.
 - BLE MCUmgr/SMP is an explicit non-production OTA profile, absent from default images. It links at
   166,176 B Flash / 36,336 B static SRAM versus 29,780 B / 13,516 B without OTA; MCUboot is a
   separate 32,642 B / 22,592 B image. Upload, authentication, confirmation, rollback,

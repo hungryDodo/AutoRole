@@ -104,11 +104,13 @@ generator provenance; this dataset cannot support a physical localization claim 
 Normalization metadata is part of deployment provenance. The retained baseline fits mean and
 standard deviation on train only, then QAT learns against fixed Q0.7 clipping. A configurable
 `q7_robust_symmetric` alternative enlarges each denominator so a selected absolute train
-percentile maps to a target Q7 magnitude. On PM fold 0, p99.9/target-0.95 reduced the observed train
-out-of-range fraction to 0.0570% but lowered matched three-seed validation QAT AUPRC to
-`0.666607 +/- 0.044828`, versus `0.914296 +/- 0.053173` for standard z-score. It is therefore an
-available ablation, not the selected preprocessing. Neither validation nor test participates in
-fitting either method.
+percentile maps to a target Q7 magnitude. On PM fold 0, p99.9/target-0.95 reduces the observed train
+out-of-range fraction to 0.0570%, but after correcting the float/QAT stage contract its float
+AutoRole validation AUPRC is only `0.884486 +/- 0.004863`, versus standard z-score
+`0.996725 +/- 0.002176`. Robust final-QAT-8 is `0.772993 +/- 0.138205`; it is not compared as a
+matched final model because the upstream float degradation already rejects it. The older
+`0.666607/0.914296` comparison used a stage-polluted configuration and is invalid. Neither
+validation nor test participates in fitting either normalization.
 
 ### Industrial Hall external validation
 

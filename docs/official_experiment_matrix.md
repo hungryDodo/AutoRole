@@ -38,7 +38,7 @@ Use `7, 13, 23, 42, 101` for the first paper-quality pass.
 | Teacher | Centralized upper bound |
 | Student | Shared-theta decentralized model without learned roles |
 | AutoRole | Shared-theta role-gated decentralized model |
-| QAT AutoRole | Firmware-aligned fine-tuned form of the same actor |
+| QAT AutoRole | Firmware-aligned fine-tuned form selected on validation only; test remains held out |
 | IPPO | Shared recurrent actor without centralized critic |
 | RMAPPO no role | CTDE contribution without role gates |
 | RMAPPO continuous role | First MARL candidate, not presumed winner |

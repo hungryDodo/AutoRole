@@ -44,6 +44,11 @@ inputs     distill     gate loss   Q0.7 forward
 - AutoRole strict-loads the student and enables the continuous action budget.
 - QAT strict-loads AutoRole and switches the same actor to the firmware-aligned Q7 forward path.
 
+The resolver forces teacher/student/AutoRole to float even when a deployment-facing entry config
+already declares QAT. Only the final stage may bind the Q7 sensor-input contract. QAT may use
+`best_val`: each epoch evaluates validation only, the earliest best state is restored, and test is
+not evaluated until after the checkpoint is frozen.
+
 Every checkpoint records stage, task, seed, processed-data hash, complete train-split hash,
 cross-stage config-chain hash, parent path/hash, and its own config hash. Wrong stage, task, seed,
 data, split, configuration, or state shape fails closed. Only different task/seed chains may run
@@ -64,14 +69,15 @@ Run a short real-data chain after preprocessing:
 ```bash
 uv run python scripts/run_official_pipeline.py \
   --tasks lwsndr_event_detection --seeds 7 --epochs 4 \
-  --stage-epochs qat=8 --max-steps 32 \
+  --stage-epochs qat=24 --qat-checkpoint-selection best_val --max-steps 32 \
   --device cpu --parallel-gpus 1
 ```
 
 `--epochs` is the fallback for every stage; repeatable `--stage-epochs STAGE=N` overrides only the
-named stage. Indoor Fire PM currently retains `4/4/4/8` because the earlier `1/1/1/8` screen
-confounded quantization with undertrained parents. Budgets remain experiment inputs recorded in
-lineage, not universal constants.
+named stage. Indoor Fire PM currently uses 4/4/4 float-stage epochs plus a 24-epoch QAT upper bound
+with validation selection. Selected epochs range from 0 to 22, so 24 is a search cap rather than a
+claim that the last epoch is best. Budgets and checkpoint-selection metadata remain experiment
+inputs recorded in lineage, not universal constants.
 
 When no task filter is supplied, a missing manual-only external dataset is reported and skipped so
 Intel/LWSNDR work can continue. Explicitly requesting that missing task fails instead of silently
@@ -254,7 +260,7 @@ The recommended staged interface is:
 | D: centralized aggregation/teacher | training-only teacher or critic predicts global event/summary targets | global state stays outside actor signature | interface exists; not wired into the multi-task checkpoint |
 | E: decentralized student | initialize the shared actor, distill teacher targets through local state/messages | actor receives no global target or coordinates | strict teacher-to-student DAG plus optional hash/split/source-validated pretrain parent exists; transfer quality pending |
 | F: resource CTDE | freeze validated content first; optimize sensing/communication/compute/message/task gates | centralized value during training, local actor at execution | gate-only replay PPO and held/event trigger training exist; convergence pending |
-| G: QAT | firmware-exact fake-Q7 then integer/C++ parity | same decentralized actor contract; train-fitted sensor front end is checkpoint-bound | strict stage/parity exist; matched 4/4/4/8 PM baseline preserves cross-fold validation quality |
+| G: QAT | firmware-exact fake-Q7, validation-only checkpoint selection, then integer/C++ parity | same decentralized actor contract; train-fitted sensor front end is checkpoint-bound; test excluded from selection | explicit float-stage reset and strict QAT/parity exist; PM baseline/wide QAT validation AUPRC is 0.9865/0.9971 across three folds by three seeds |
 
 The optional `multitask_pretrain -> student initialization` edge is now implemented as a strict
 parent contract: checkpoint hash, source/task definition, data/split identity, seed and compatible

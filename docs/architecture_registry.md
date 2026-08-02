@@ -53,19 +53,22 @@ Depthwise Conv reduces parameters and MACs relative to dense Conv, but PyTorch C
 worse in this small shape. CUDA timings were launch-overhead dominated. Neither timing is MCU or
 int8 evidence; Conv/GRU candidates still need exportable kernels and real-board task/cycle tests.
 
-Four export-compatible MLP cells were also linked with CMSIS-NN tile 16 under the same two-channel
-PM contract. Each resource image contains the validation-median QAT checkpoint that supplied its
-quality result. The 3,799-parameter baseline uses 35,204 B Flash, 13,964 B static SRAM and 244 B
-estimated inference scratch. Three approximately 99k-parameter depth-2/3/4 shapes link at
-130,740--131,364 B Flash, 14,348--14,476 B static SRAM and 564--636 B scratch. Under the corrected
-contiguous causal recurrent protocol, three-seed validation AUPRC is 0.63505 for baseline and
-0.92577/0.52160/0.52895 for wide-d2/deep-d3/deep-d4. Baseline and wide-d2 are the measured
-host-resource Pareto points. This is a short exploratory screen rather than a global architecture
-optimum; a successful link alone is not a Pareto result.
+The retained export-compatible comparison uses genuinely float parents, a 24-epoch QAT upper
+bound, and validation-only earliest-best checkpoint selection across three time folds and seeds
+7/13/23. Baseline/wide validation AUPRC is `0.986483 +/- 0.012140` /
+`0.997088 +/- 0.002168`. Their pooled validation-median checkpoints are both fold 2 / seed 7 and
+pass QAT/integer parity. With CMSIS-NN tile 16 and message batch 2, the 3,799-parameter baseline
+uses 35,236 B Flash, 14,092 B static SRAM and 340 B estimated scratch; the 99,799-parameter wide
+cell uses 131,268 B, 14,540 B and 692 B. Scalar/direct wide builds use 128,748/128,832 B Flash,
+14,348 B SRAM and 500 B scratch. Baseline and wide are therefore resource-quality Pareto points:
+the former minimizes resources, while the latter buys about 0.0106 mean validation AUPRC. This is
+not a global architecture optimum; the deleted deep-3/deep-4 final-only runs require the same
+validation-selection protocol before they can re-enter the comparison.
 
 The optional two-row CMSIS message encoder batches a full six-neighbor mailbox in six matrix calls
-instead of twelve. At the baseline shape it adds 48 B Flash, 64 B static SRAM and 96 B estimated
-scratch in the original build estimate. A same-board, same-model four-neighbor A/B with the 64 MHz
+instead of twelve. The current wide CMSIS-plus-batch-2 image is 2,520 B larger in Flash and uses
+192 B more static SRAM/scratch than scalar, but that aggregate delta does not isolate batching from
+the other CMSIS kernels. A same-board, same-model four-neighbor batch-1/batch-2 A/B with the 64 MHz
 timing source subsequently reduced median inference from 35,358.5 to 33,378.5 cycles (5.60%) while
 adding 320 B whole-firmware static SRAM and 288 B reported scratch. It is a measured latency point,
 not an energy result. The Cortex-M4 kernel shares RHS only across pairs of LHS rows; for six

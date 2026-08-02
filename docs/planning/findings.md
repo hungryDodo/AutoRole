@@ -1,24 +1,43 @@
 # Findings
 
-## 2026-08-01 Matched-Budget QAT And Input-Range Boundary
+## 2026-08-01 Corrected Float-To-QAT And Checkpoint-Selection Boundary
 
-- The earlier causal QAT collapse was confounded by one-epoch teacher, student and AutoRole
-  parents. Longer QAT alone did not rescue the bad parent, but matched 4/4/4/8 stage budgets did.
-  Across three time folds and three seeds, AutoRole/QAT validation AUPRC is
-  `0.937205 +/- 0.044129` / `0.955060 +/- 0.045083`. This supersedes the claim below that QAT is
-  the present training bottleneck; the old numbers remain useful evidence of undertraining.
-- Host training is FP32 by default; CUDA AMP FP16 is optional throughput machinery. Neither host
-  dtype is the deployment contract. The actual bridge is QAT plus an exported, schema-versioned
-  raw-channel order and train-fitted affine normalization followed by signed Q0.7 half-away
-  rounding and saturation. A missing historical front-end is labelled as legacy, never inferred
-  as a new measured contract.
-- Reducing Q7 clipping is not sufficient. On PM fold 0, p99.9 robust-symmetric normalization maps
-  all but 0.0570% of observed train values into Q0.7, versus about 4.94% for the original artifact,
-  but matched three-seed QAT validation AUPRC falls to `0.666607 +/- 0.044828` versus
-  `0.914296 +/- 0.053173` for standard z-score. The robust interface remains reversible; it is
-  rejected as the current baseline.
-- Fixed Q0.7 stays selected because it is bit-exact and matched QAT currently preserves quality,
-  not because it is a mathematical optimum. If a later retained architecture exposes a real
+- A deployment-facing config may enter with QAT enabled, but stage names alone do not reset nested
+  configuration. The previous resolver leaked Q7 fake quantization into student and AutoRole, so
+  the old `0.937205/0.955060` comparison did not contain a float actor at all. All conclusions based
+  on that comparison, including robust `0.666607`, are invalid. Non-QAT stages now force
+  `enabled=false, mode=float` and remove the sensor-input QAT contract; only the QAT stage enables
+  fixed Q7 and binds the train-fitted front end.
+- Host FP32 or AMP FP16 is optimization machinery, not the deployment dtype. The bridge is a
+  genuinely float parent, firmware-aligned QAT, an exported schema-versioned raw-channel affine
+  front end, and bit-exact Python/C++ integer parity. The corrected 99,799-parameter wide cell has
+  float/QAT validation AUPRC `0.999739 +/- 0.000342` / `0.997088 +/- 0.002168` across three folds
+  and three seeds, so the remaining mean Q7 gap is about 0.00265 on this task.
+- “Train for 24 epochs and save the last state” is not a convergence protocol. Wide final-state
+  QAT degrades from eight-epoch `0.953695 +/- 0.073841` to 24-epoch
+  `0.880830 +/- 0.153417`, including one 0.52076 validation run, even though per-epoch validation
+  contains states above 0.99. Validation-only earliest-best selection raises the same nine-run
+  result to `0.997088 +/- 0.002168`. Test remains excluded from selection.
+- Resume is accepted only when the full stage contract still matches. A current-source rerun of
+  fold-2 wide reused all 12 stage/seed checkpoints in 1.7 s and reproduced mean validation AUPRC
+  `0.998394`; it did not silently restart training or select from test.
+- The compact baseline and wide model are both retained Pareto candidates, not competing claims of
+  one global optimum. Baseline QAT is `0.986483 +/- 0.012140` with 3,799 parameters and a 35,236 B
+  CMSIS image; wide QAT is `0.997088 +/- 0.002168` with 99,799 parameters and a 131,268 B CMSIS
+  image. The current PM task supports paying roughly 96k parameters for about 0.0106 validation
+  AUPRC only when that quality increment is worth the Flash/MAC/energy cost.
+- Reducing clipping is insufficient. Corrected robust-symmetric preprocessing lowers fold-0 Q7
+  out-of-range values to 0.0570%, but float AutoRole itself falls to
+  `0.884486 +/- 0.004863` versus standard `0.996725 +/- 0.002176`. It is rejected before spending
+  further QAT budget; the interface remains reversible.
+- Tiling and row batching change scratch, weight traffic and code overhead, not physical Flash
+  capacity. At roughly 985k parameters every sampled scalar/direct shape satisfies a 32 KiB
+  release reserve, while CMSIS tile-16/message-batch-2 needs a smaller sampled boundary:
+  984,095 parameters fit with 244 B release headroom, and a different 984,263-parameter shape is
+  four bytes over. Shape-dependent code/alignment means parameter count is necessary but not a
+  sufficient capacity oracle.
+- Fixed Q0.7 stays selected because it is bit-exact and corrected QAT nearly preserves quality,
+  not because it is a mathematical optimum. If a later retained architecture exposes a material
   validation gap, learned clipping/step-size methods such as
   [PACT](https://arxiv.org/abs/1805.06085) or [LSQ](https://arxiv.org/abs/1902.08153), or the
   integer-only affine multiplier/shift contract of
@@ -36,16 +55,18 @@
   fail closed on config, split, chain, parent or processed-data mismatch. Eight stale official
   stage trees were removed after such a data-fingerprint mismatch; assigning them new metrics would
   have fabricated provenance.
-- The earlier approximately 0.998 PM baseline and single-point Pareto conclusion are invalid.
-  Corrected causal validation QAT AUPRC is 0.63505 baseline, 0.92577 wide-2, 0.52160 deep-3 and
-  0.52895 deep-4; baseline and wide-2 are non-dominated under the recorded host resource axes.
+- The earlier approximately 0.998 PM single-point conclusion was invalid. The subsequent
+  one-epoch/final-only causal screen measured QAT AUPRC 0.63505 baseline, 0.92577 wide-2, 0.52160
+  deep-3 and 0.52895 deep-4; it is retained only as an undertraining/checkpoint-selection
+  diagnostic. The corrected float-stage and validation-selected results at the top supersede it
+  for current model selection.
 - The original one-epoch cross-fold causal results exposed an apparent QAT bottleneck, not an
   export-arithmetic defect:
   full-channel Fire test AUPRC changes 0.83849 AutoRole -> 0.44711 QAT, and PM-only changes
   0.87914 -> 0.44755. Integer export still matches the Python reference exactly, so the next
   experiment had to improve the learned quantized model rather than relaxing parity. The
-  matched-budget section above records the completed diagnosis and supersedes this as a current
-  bottleneck claim.
+  corrected validation-selected section above records the completed diagnosis and supersedes this
+  as a current bottleneck claim.
 - Conditional head scheduling is now measured with coverage-adjusted metrics. Reporting only the
   active subset is optimistic selective evaluation; skipped task outputs must incur an explicit
   abstention penalty. The current scheduled candidate saves head work but reduces calibrated F1,
@@ -135,11 +156,11 @@
 - Capacity rows now bind the generated header, Zephyr ELF and HEX by exact path, byte size and
   SHA-256. A report whose artifact changed or whose identity-scoped path is wrong is rejected,
   preventing an old build directory from being silently joined to new quality evidence.
-- The corrected three-seed QAT/resource join uses one continuous-role `continuous_q7_v2`
-  deployment hash on both sides. Baseline-d2 and wide-d2 are the measured Pareto points at
-  validation AUPRC 0.63505 +/- 0.19862 and 0.92577 +/- 0.06270. Deep-3 and deep-4 have high
-  variance and are dominated in this screen. This does not establish a global optimum or imply
-  that the task-independent maximum or a future multi-task model is small.
+- The first source-bound three-seed QAT/resource join used one continuous-role
+  `continuous_q7_v2` deployment hash on both sides, but its one-epoch parents and final-only QAT
+  selection make its 0.63505/0.92577 baseline/wide values diagnostic only. The corrected
+  float-stage, validation-selected comparison at the top supersedes it for model selection;
+  deep-3/deep-4 must rerun under that same protocol before they can re-enter a Pareto claim.
 - Training resume is evidence only when checkpoint hash, data fingerprint/split, stage chain,
   stage-resolved config, parent checkpoint, epochs, requested step budget, device and seed all
   match. The stricter gate rejected the older stage set, completed one fresh 48-stage run, then
@@ -349,15 +370,15 @@
   AUPRC changes are negative, latent shuffling is nearly neutral and neutral gates improve reward.
   Its mechanical Pareto row is useful for debugging only.
 
-## 2026-07-31 Architecture, Tiling And Capacity Boundary
+## 2026-07-31 Architecture, Tiling And Capacity Boundary (Historical Screen)
 
-- The current PM task is saturated by the 3,799-parameter baseline. Larger roughly 100k candidates
-  lose QAT ranking quality under the matched short budget, so they are capacity/operator probes,
-  not evidence that extra parameters improve the task. Longer training of one d3 seed did not fix
-  the loss; convergence-controlled multi-seed training is required before architecture selection.
-- At matched roughly 100k capacity, depth four strictly dominates the width-two candidate on the
-  current validation/resource axes, while depth three trades better validation AUPRC for slightly
-  more Flash/SRAM/MAC. This supports a deep/narrow search direction, not a global optimum claim.
+- This short-budget screen once suggested that the 3,799-parameter baseline saturated PM and that
+  larger roughly 100k candidates were only capacity/operator probes. The later corrected
+  float-stage, validation-selected run overturns that ranking: wide improves mean QAT validation
+  AUPRC by about 0.0106 and is retained beside baseline on the resource-quality Pareto set.
+- The historical depth-3/depth-4 ranking used final-only QAT and cannot establish that deep-narrow
+  dominates wide. Those shapes remain valid resource probes, but architecture quality must be
+  rerun under the same validation-selection protocol before choosing depth versus width.
 - Exported `static const int8_t` weights are memory-mapped from Flash and are not copied wholesale
   into SRAM. Current 100k dense cells need under 1 KiB model workspace; Zephyr queues, radio/mailbox
   state and thread stacks dominate the roughly 14.5 KiB static SRAM total.
