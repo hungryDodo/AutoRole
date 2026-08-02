@@ -20,6 +20,13 @@ DCC-style relevance can instead supervise a small trigger offline. See
 [RODE](https://arxiv.org/abs/2010.01523),
 [LDSA](https://proceedings.neurips.cc/paper_files/paper/2022/file/0b4145b562cc22fb7fa50a2cd17c191d-Paper-Conference.pdf),
 [ATOC](https://arxiv.org/abs/1805.07733), and [DCC](https://arxiv.org/abs/2109.05413).
+ETCNet formulates event-triggered transmission under a bandwidth constraint, IMAC jointly learns
+message content and scheduling under an information bottleneck, and SchedNet treats access to a
+shared medium as a learned scheduling problem. They justify measuring event triggers against a
+rate-matched periodic baseline, not assuming that event-driven updates are always cheaper. See
+[ETCNet](https://arxiv.org/abs/2010.04978),
+[IMAC](https://proceedings.mlr.press/v119/wang20i.html), and
+[SchedNet](https://openreview.net/forum?id=SJxu5iR9KQ).
 
 ## Supervised checkpoint DAG
 
@@ -40,7 +47,10 @@ inputs     distill     gate loss   Q0.7 forward
 Every checkpoint records stage, task, seed, processed-data hash, complete train-split hash,
 cross-stage config-chain hash, parent path/hash, and its own config hash. Wrong stage, task, seed,
 data, split, configuration, or state shape fails closed. Only different task/seed chains may run
-in parallel; stages inside one chain cannot.
+in parallel; stages inside one chain cannot. Evaluation additionally records
+`causal_recurrent_evaluation_v2`, uses one contiguous causal window, and binds its own SHA-256 plus
+the evaluated checkpoint SHA-256 in the run manifest. Older isolated-timestamp recurrent metrics
+are invalid even when their checkpoint itself is valid.
 
 Inspect the generated commands without writing data or runs:
 
@@ -126,9 +136,12 @@ All currently implemented event scores are local to each node:
 
 The controller still computes the recurrent policy and proposed gates every step, then chooses
 whether to apply them. The current result therefore measures held-gate behavior and transition
-frequency, not saved actor/trunk inference. Training rollouts also still sample gates every step;
-held-step likelihood masking and on-policy trigger training are not implemented. Update and
-switch penalties are normalized reward proxies, not measured energy.
+frequency, not saved actor/trunk inference. Training rollouts can now apply the same local hold
+controller. They retain the rewards from held steps but exclude their unused gate proposals from
+the PPO likelihood and entropy objective, so the preceding accepted action receives the future
+return rather than assigning likelihood to an action that was not executed. The trunk and trigger
+inputs are still computed each step; this closes the stochastic-action contract, not actor compute
+savings. Update and switch penalties remain normalized reward proxies, not measured energy.
 
 ### Paired and rate-matched comparison
 
@@ -167,6 +180,24 @@ next comparison must choose thresholds without test leakage, lock them before he
 match actual update rate (and preferably its per-node distribution), retain paired windows, and
 report paired uncertainty together with task coverage, realized bytes/cost and event delay.
 
+### Train-time held-action acceptance probe
+
+An eight-update, one-seed CUDA probe used the same PM checkpoint, source windows, topology,
+provisional measured-compute profile and coefficient 1.0 for every schedule. Train/evaluation
+window hashes were identical. The results are deliberately an implementation check, not a search:
+
+| training/evaluation schedule | final update rate | final validation AUPRC | final mean energy proxy |
+|---|---:|---:|---:|
+| every step | 1.0000 | 0.6104 | 3.3718 uJ |
+| periodic `K=4` | 0.2500 | 0.6586 | 3.3806 uJ |
+| event, `min_hold=2`, `max_hold=8` | 0.2357 | 0.6338 | 3.3790 uJ |
+
+All three eight-update policies ended below their own initial AUPRC, and their energy differences
+are negligible at this scale. The useful result is narrower: periodic/event actions can now be
+trained without putting held steps into the PPO ratio, and event-trigger rate changed with the
+policy state. It does not show convergence, energy savings, learned trigger superiority or reduced
+MCU compute. The retained report SHA-256 prefixes are `ca74fcbb`, `8c87ddc5` and `c2a02cf0`.
+
 ### Latent interventions as a causal gate
 
 The intervention names have deliberately different semantics:
@@ -199,6 +230,14 @@ event head. Span masks are applied only to originally observed values; forecasts
 split/run/reset boundaries; virtual topology requires explicit provenance. Its aggregation target
 is the mean of available values from allowed neighbors, not a system-wide global aggregate.
 
+MetroPT-3 also exposes a bounded online version through `run_online_virtual_views.py`. It stores
+only compact reset-safe source intervals and materializes one causal virtual-node window at a time;
+noise is keyed by absolute source time/node/channel so overlapping windows are repeatable. An
+eight-node, 64-step window uses 61,440 B for `x+mask`, versus an estimated 1.456 GB if the full
+series were expanded. One three-epoch CUDA smoke reduced joint loss from 1.4961 to 1.0325. This is
+an interface/trainability result: the source NPZ is still resident, the views/topology are seeded
+augmentation rather than physical nodes, and no held-out or downstream-transfer claim is made.
+
 The recommended staged interface is:
 
 | stage | objective and module boundary | execution-information rule | current status |
@@ -207,18 +246,18 @@ The recommended staged interface is:
 | B: causal prediction | same trunk + disposable next-window head | no future input; reset/gap-safe targets | runnable joint-stage smoke |
 | C: topology/message pretraining | mailbox/aggregation/message path predicts allowed-neighbor summaries | only policy-graph neighbors; virtual graph provenance retained | runnable single-topology smoke; topology/fault randomization proposed |
 | D: centralized aggregation/teacher | training-only teacher or critic predicts global event/summary targets | global state stays outside actor signature | interface exists; not wired into the multi-task checkpoint |
-| E: decentralized student | initialize the shared actor, distill teacher targets through local state/messages | actor receives no global target or coordinates | strict teacher-to-student DAG exists; pretrain parent not yet wired |
-| F: resource CTDE | freeze validated content first; optimize sensing/communication/compute/message/task gates | centralized value during training, local actor at execution | gate-only replay PPO exists; held/event trigger training does not |
-| G: QAT | firmware-exact fake-Q7 then integer/C++ parity | same decentralized actor contract | strict QAT stage exists |
+| E: decentralized student | initialize the shared actor, distill teacher targets through local state/messages | actor receives no global target or coordinates | strict teacher-to-student DAG plus optional hash/split/source-validated pretrain parent exists; transfer quality pending |
+| F: resource CTDE | freeze validated content first; optimize sensing/communication/compute/message/task gates | centralized value during training, local actor at execution | gate-only replay PPO and held/event trigger training exist; convergence pending |
+| G: QAT | firmware-exact fake-Q7 then integer/C++ parity | same decentralized actor contract | strict QAT stage and integer parity exist; causal cross-fold quality currently fails |
 
-The intended checkpoint edge is therefore an optional, explicitly validated
-`multitask_pretrain -> teacher/student initialization`. It is not yet part of the strict
-`teacher -> student -> autorole -> QAT` checkpoint DAG. Replay gate PPO currently branches from a
-validated float student checkpoint into a separate exploratory policy checkpoint; it is not the
-`autorole` or `QAT` parent. Auxiliary heads should be discarded or separately fingerprinted at
-hand-off. Acceptance requires matched scratch-vs-pretrained seeds, per-stage ablations, held-out
-topology families, downstream task/resource metrics and proof that no global target enters the
-actor. Negative transfer is a valid outcome; simply reducing pretraining loss is not a CTDE result.
+The optional `multitask_pretrain -> student initialization` edge is now implemented as a strict
+parent contract: checkpoint hash, source/task definition, data/split identity, seed and compatible
+shared parameters are validated before loading, while disposable auxiliary heads are excluded.
+It remains an interface result until matched scratch-vs-pretrained seeds demonstrate downstream
+transfer. Replay gate PPO still branches into a separate exploratory policy checkpoint rather than
+becoming the `autorole` or `QAT` parent. Acceptance requires per-stage ablations, held-out topology
+families, downstream task/resource metrics and proof that no global target enters the actor.
+Negative transfer is a valid outcome; simply reducing pretraining loss is not a CTDE result.
 
 The objectives are inspired by masked time-series work such as
 [PatchTST](https://arxiv.org/abs/2211.14730),
@@ -226,6 +265,40 @@ The objectives are inspired by masked time-series work such as
 and [MOMENT](https://openreview.net/pdf?id=FVvf69a5rx), without deploying those large models.
 Current UCI and KAIST runs remain interface smokes; they do not establish downstream transfer,
 topology fidelity, convergence or missing-value completion on real swarms.
+
+### Intel real/virtual/hybrid topology probe
+
+The processed `intel_event_seed23` task combines the 54 registered Intel mote coordinates with a
+split-independent seeded event on real sensor background. The policy graph has 216 coordinate-
+derived directed edges and maximum inbound degree four. It is eligible for the `real` and
+whole-episode `episode_hybrid` interfaces, but its provenance explicitly says that it is not a
+measured radio-link trace.
+
+A deliberately short three-seed CUDA probe used four PPO updates, eight-step horizons and eight
+test episodes. It compared a fixed dataset graph, a held-out seeded virtual line graph, and a
+50% whole-episode real/virtual mixture. Results below use coefficient zero; energy is the
+provisional node-0 profile whose compute term is measured but whose sensing/radio/message terms are
+still proxies:
+
+| policy | topology regime | AUPRC | energy proxy (uJ) | attempted hops | hop x payload |
+| --- | --- | ---: | ---: | ---: | ---: |
+| direct | real coordinate-derived | 0.2422 +/- 0.0657 | 4.2691 | 1.9710 | 9.8611 |
+| direct | seeded virtual held-out | 0.2500 +/- 0.0589 | 4.2390 | 0.9673 | 4.8396 |
+| direct | episode hybrid | 0.2357 +/- 0.0677 | 4.2494 | 1.3408 | 6.7086 |
+| latent-2 | real coordinate-derived | 0.1942 +/- 0.0145 | 3.4096 | 1.4715 | 5.8876 |
+| latent-2 | seeded virtual held-out | 0.2022 +/- 0.0155 | 3.3915 | 0.7215 | 2.8860 |
+| latent-2 | episode hybrid | 0.1884 +/- 0.0068 | 3.3991 | 1.0023 | 4.0095 |
+
+The topology regime clearly changes realized hop accounting. It does not yet establish topology
+generalization: the AUPRC differences overlap seed variation and coefficient 1.0 changes mean
+energy by less than 0.027% in every group.
+These artifacts are `paper_eligible: false`; using the test split here is diagnostic only. A final
+protocol must select schedules/coefficients on validation and evaluate one locked policy on test.
+
+An earlier run is explicitly rejected: its nominal star/mesh/random-connected graphs could become
+disconnected after the four-slot mailbox bound. The accepted rerun validates every realized graph,
+uses only `line` as the held-out exact family and has processed fingerprint
+`a188c2d151af927fc751bb63dd0b8157723e1aea425cf323b43f5ea1d1bfc23e`.
 
 ## Model funnel
 
@@ -260,8 +333,8 @@ The expansion order is:
 4. RMAPPO on analytic toy tasks;
 5. IPPO, RMAPPO without role, and RMAPPO continuous-role comparisons on synthetic and real data;
 6. paired fixed-period/event evaluation with actual update-rate matching;
-7. train-time held/event scheduling only after held-step PPO likelihoods are correct;
-8. latent/decoder/adapter and message/round interventions;
+7. validation-selected train-time held/event schedules using the now-masked PPO likelihood;
+8. latent/decoder/adapter and message/round interventions, then true skipped-kernel execution;
 9. cross-scale topology and fault tests;
 10. QAT, integer/C++ parity, five-board latency/stability, and PPK2 energy.
 

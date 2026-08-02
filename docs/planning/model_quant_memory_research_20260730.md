@@ -77,19 +77,22 @@ scales where warranted, range regularization, class balance, and real-board task
 
 ## Exploratory Deployable Quality/Resource Pareto
 
-The first matched deployable screen used the two-channel Indoor Fire PM fold, CMSIS-NN output
-tile 64, message batch 1, and three seeds (`7`, `13`, `23`). Every float stage ran for one epoch,
-QAT ran for eight epochs, and each run was capped at 512 steps. The selection metric was mean QAT
-validation AUPRC; test data was not used for selection. The linked-resource rows come from
-the same generated candidates' Zephyr ELFs and are embedded in the retained summary; quality comes
-from `runs/architecture/_exploratory/pm_deployable_causal_final/report.json`.
+The current matched deployable screen uses the two-channel Indoor Fire PM fold, CMSIS-NN output
+tile 16, message batch 1, and three seeds (`7`, `13`, `23`). Every float stage ran for one epoch,
+QAT ran for eight epochs, and each run was capped at 512 steps. Selection uses mean QAT validation
+AUPRC; test data is excluded from selection. For each shape, the validation-median QAT seed was
+exported through the integer parity gate and linked into Zephyr. The resource row therefore refers
+to the exact evaluated QAT checkpoint, not a deterministic untrained shape-only weight header.
+The auditable report is
+`runs/architecture/_exploratory/pm_deployable_contract_v2/report.json` (SHA-256
+`cedae41bb6a0ab9a212c5eed523d1c71452391e5ccf9c144b7fd901908bc3fbc`).
 
 | candidate | shape `(h,se,me,m,d)` | int8 parameter B | linked Flash B | whole-firmware static SRAM B | estimated inference scratch B | full six-neighbor MAC | QAT validation AUPRC mean +/- std | QAT test AUPRC mean |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| baseline d2 | `16,16,16,8,2` | 3,799 | 34,056 | 14,156 | 436 | 5,912 | 0.999623 +/- 0.000049 | 0.998121 |
-| wide d2 | `112,96,32,8,2` | 99,799 | 130,072 | 14,540 | 756 | 106,232 | 0.871730 +/- 0.013713 | 0.802325 |
-| deep d3 | `104,16,16,8,3` | 99,895 | 130,200 | 14,604 | 828 | 101,536 | 0.908379 +/- 0.025914 | 0.868824 |
-| deep-narrow d4 | `80,64,16,8,4` | 99,255 | 129,576 | 14,540 | 756 | 100,760 | 0.884557 +/- 0.013466 | 0.826009 |
+| baseline d2 | `16,16,16,8,2` | 3,799 | 35,204 | 13,964 | 244 | 5,912 | 0.635052 +/- 0.198624 | 0.673358 |
+| wide d2 | `112,96,32,8,2` | 99,799 | 131,236 | 14,412 | 564 | 106,232 | 0.925767 +/- 0.062704 | 0.850016 |
+| deep d3 | `104,16,16,8,3` | 99,895 | 131,364 | 14,476 | 636 | 101,536 | 0.521599 +/- 0.218064 | 0.641431 |
+| deep-narrow d4 | `80,64,16,8,4` | 99,255 | 130,740 | 14,348 | 564 | 100,760 | 0.528947 +/- 0.228456 | 0.564873 |
 
 Static SRAM in this table includes Zephyr, all thread reservations, queues, mailbox/radio state,
 model state, activations, scratch, and linker padding. It is not model-only SRAM. Inspection of
@@ -100,19 +103,18 @@ weights while model state plus scratch remains below 1 kB; no complete weight ba
 RAM before inference.
 
 Under the recorded objective--maximize validation AUPRC while minimizing linked Flash, MACs, and
-estimated scratch--the global Pareto set contains only the baseline because it strictly dominates
-all three larger candidates. This is a result for this short, nearly saturated experiment, not a
-general claim that smaller models are better. Pre-QAT validation AUPRC was the same
-`0.999750195` for every candidate, while the larger candidates recovered less quality during the
-short QAT stage.
+estimated scratch--baseline and wide-d2 form the measured Pareto set. Baseline minimizes every
+resource axis; wide-d2 supplies substantially higher causal validation AUPRC. Deep-3 and deep-4
+have high seed variance and are dominated in this screen. This is a short exploratory result, not
+a general claim that either retained point is globally optimal.
 
-Within the approximately 100k-parameter group, deep d3 and deep-narrow d4 are the useful trade-off
-points and wide d2 is dominated. Relative to wide d2, d4 uses 544 B fewer parameters, 496 B less
-linked Flash, 32 B less model state-plus-scratch, and 5,472 fewer full-mailbox MACs while improving
-mean validation AUPRC by 0.012827. D3 improves validation AUPRC over d4 by 0.023822, but costs
-640 B of parameters, 624 B of linked Flash, 96 B more model state-plus-scratch, 72 B more scratch,
-and 776 MACs. Three short seeds do not establish statistical or global superiority; the current
-evidence only justifies continuing a convergence-controlled deep-versus-wide comparison.
+The large correction is an evaluation-contract result, not new training. The earlier capped
+classifier evaluator sampled widely spaced class-balanced timestamps; the recurrent actor reset
+state on each gap, so the reported values did not describe a causal recurrent window. All retained
+evaluations now use `causal_recurrent_evaluation_v2`, select one contiguous window containing both
+classes, and bind evaluation/checkpoint hashes in the run manifest. Cross-fold results additionally
+show that current Q7 training can collapse even when integer parity is exact, so the next comparison
+must include longer/range-regularized QAT or a new affine int8 contract selected on validation.
 
 ## Measured Width-128 Kernel And Tile Experiment
 
@@ -244,8 +246,8 @@ radio schedule is still an acceptance test.
 Width 289 was the first **one-axis** capacity bound: it was the largest point where hidden,
 sensor-embed and message-embed widths were forced equal. It was never a global model maximum.
 
-The search now varies hidden, sensor-embed, message-embed and message dimensions independently.
-Eight actual direct-DSP Zephyr links around 1.019 M parameters first found
+An earlier real-board campaign varied hidden, sensor-embed, message-embed and message dimensions
+independently. Eight actual direct-DSP Zephyr links around 1.019 M parameters first found
 `h=384,se=256,me=96,m=8`: 1,020,535 parameter/bias bytes, 1,048,080 B Flash (99.953%), and
 17,168 B static SRAM. That image ran on node 0 at 3,987–3,990 cycles (about 121.7 ms).
 
@@ -257,6 +259,15 @@ The `m=9` image ran on node 0 at mostly 4,748–4,797 cycles (about 144.9–146.
 immediate debugger-reset window; the following approximately 92 seconds ran continuously without
 another reset. This is a short model-only stability smoke—the mismatched 9-byte messages were not
 used with the 8-byte baseline peers—not the best latency or task model.
+
+The final current-source/toolchain rebuild gives three build-only brackets. Scalar
+`h=320,se=16,me=128,m=8,d=3` exports 1,019,575 parameters and uses 1,048,496 B Flash (80 B free),
+while `m=9` overflows. Direct-SMLAD `m=7` exports 1,019,121 parameters and uses 1,048,128 B, while
+`m=8` overflows. CMSIS tile 16 `m=2` exports 1,016,851 parameters and uses 1,048,244 B Flash
+(332 B free), while `m=3` overflows. These clean-link results bind source snapshot
+`be68f753...`, Zephyr/CMSIS revisions, compiler, generated header, flashable HEX and diagnostic
+ELF. They have zero release margin and no current boot, latency, energy or quality evidence, so
+they are physical-Flash boundary probes rather than the "maximum stable deployed model."
 
 Substantial search room remains: depth, operation type, narrower/deeper versus wider/shallower
 trunks, conditional heads/adapters, activation lifetime scheduling, communication rounds and task
@@ -279,23 +290,31 @@ uv run python scripts/search_arch.py --config configs/default.yaml --max-trials 
 uv run python scripts/hardware/search_capacity.py --widths 128 --cmsis-nn \
   --cmsis-output-tile 64
 uv run python scripts/hardware/search_capacity.py \
-  --config configs/experiments/indoor_fire_pm_deploy_profile.yaml --cmsis-nn \
-  --cmsis-output-tile 64 --cmsis-message-batch 1 \
-  --shape h=16,se=16,me=16,m=8,d=2 --shape h=112,se=96,me=32,m=8,d=2 \
-  --shape h=104,se=16,me=16,m=8,d=3 --shape h=80,se=64,me=16,m=8,d=4 \
-  --work-dir /tmp/autorole-pm-deploy-profile \
-  --output /tmp/autorole-pm-deploy-profile/resources.json
+  --config configs/experiments/indoor_fire_pm_deploy_resource.yaml --cmsis-nn \
+  --cmsis-output-tile 16 --cmsis-message-batch 1 \
+  --shape h=16,se=16,me=16,m=8,d=2 \
+  --checkpoint runs/architecture/_exploratory/pm_deployable_contract_v2/baseline_d2/seed_13/qat/qat.pt \
+  --release-margin-bytes 32768 \
+  --work-dir runs/architecture/_exploratory/pm_deployable_contract_v2/trained_resource_builds/baseline_d2_seed13_causal_v2 \
+  --output runs/architecture/_exploratory/pm_deployable_contract_v2/trained_resources/baseline_d2_seed13_causal_v2.json
+# Repeat for validation-median QAT checkpoints wide-d2 seed 7, deep-d3 seed 7 and
+# deep-narrow-d4 seed 13 before producing the combined report.
 uv run python scripts/profile_deployable_models.py \
-  --config configs/experiments/indoor_fire_pm_deploy_profile.yaml \
+  --config configs/experiments/indoor_fire_pm_deploy_resource.yaml \
   --processed data/processed/official/indoor_fire_pm_fold_0 \
-  --resource-report /tmp/autorole-pm-deploy-profile/resources.json \
+  --resource-report runs/architecture/_exploratory/pm_deployable_contract_v2/trained_resources/baseline_d2_seed13_causal_v2.json \
+  --resource-report runs/architecture/_exploratory/pm_deployable_contract_v2/trained_resources/wide_d2_seed7_causal_v2.json \
+  --resource-report runs/architecture/_exploratory/pm_deployable_contract_v2/trained_resources/deep_d3_seed7_causal_v2.json \
+  --resource-report runs/architecture/_exploratory/pm_deployable_contract_v2/trained_resources/deep_narrow_d4_seed13_causal_v2.json \
   --seeds 7 13 23 --epochs 1 --qat-epochs 8 --max-steps 512 --device cuda \
-  --out runs/architecture/_exploratory/pm_deployable_causal_final --resume
-uv run python scripts/hardware/search_capacity.py --multiaxis-trials 8 \
-  --target-params 1019000 --direct-dsp --seed 31
+  --out runs/architecture/_exploratory/pm_deployable_contract_v2 --resume
 uv run python scripts/hardware/search_capacity.py \
-  --shape h=384,se=256,me=96,m=9 \
-  --shape h=384,se=256,me=96,m=10 --no-stop-on-failure
+  --shape h=320,se=16,me=128,m=8,d=3 \
+  --shape h=320,se=16,me=128,m=9,d=3 --no-stop-on-failure
+uv run python scripts/reevaluate_checkpoint.py PATH --device cuda --dry-run
+uv run python scripts/summarize_cv_evaluations.py --root runs/fire_cv/_exploratory \
+  --run-prefix indoor_fire_pm_cv --folds 0 1 2 --seed 7 \
+  --out /tmp/fire_pm_cv_causal_v2.json --dry-run
 uv run python scripts/compare_quantization.py --float-epochs 70 --qat-epochs 100 \
   --qat-learning-rate 3e-4
 

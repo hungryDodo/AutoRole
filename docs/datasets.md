@@ -11,10 +11,10 @@ uv run python scripts/download_datasets.py --dataset intel lwsndr
 uv run python scripts/download_datasets.py --dataset intel lwsndr --verify-only
 ```
 
-Intel, LWSNDR, UCI Hydraulic, EN54 Indoor Fire, Industrial Hall, and the KAIST vibration archive
-are automatic and hash-pinned. The Mendeley datasets use the publisher's public file endpoint;
-their recursive loaders retain the nested publisher filenames. Processed and run outputs remain
-ignored under `data/processed/`, `data/cache/`, and `runs/`.
+Intel, LWSNDR, UCI Hydraulic, UCI MetroPT-3, EN54 Indoor Fire, Industrial Hall, and the KAIST
+vibration archive are automatic and hash-pinned. The Mendeley datasets use the publisher's public
+file endpoint; their recursive loaders retain the nested publisher filenames. Processed and run
+outputs remain ignored under `data/processed/`, `data/cache/`, and `runs/`.
 
 Official processed artifacts use `data/processed/official/`. Disposable smoke artifacts use
 `data/processed/_smoke/` and must be deleted after validation.
@@ -41,6 +41,12 @@ date time epoch moteid temperature humidity light voltage
 `src dst success_probability`. Intel is the main dataset for masked reconstruction,
 graph construction, event-on-real-background injection, derived localization, topology
 ablation, and failure/communication simulation.
+
+The current default graph uses registered mote coordinates to derive bounded inbound kNN policy
+edges. It records `edge_index[0]=source` and `edge_index[1]=destination`; each receiver gets at most
+`graph.max_neighbors` sources. This is real geometry with a derived communication policy, not an
+observed radio-link trace. The optional connectivity-file mode instead uses the published
+all-period link averages and records that distinct provenance.
 
 The readings contain seven mote IDs absent from the official 54-node coordinate table, including
 three large corrupt-looking IDs. Spatial loading now drops those rows and records the IDs/count;
@@ -128,6 +134,78 @@ benchmark, but it is not high-frequency vibration evidence.
 A separate `PS1` artifact demonstrates the single-sensor case. Sixteen causal lag/gain/noise
 views are created inside the same source group and split with a seeded connected policy graph.
 The artifact is explicitly marked `causal_virtual_views_not_physical_nodes_or_topology_fidelity`.
+
+### UCI MetroPT-3
+
+[MetroPT-3](https://archive.ics.uci.edu/dataset/791/metropt+3+dataset) is UCI dataset 791,
+DOI `10.24432/C5VW3R`, licensed CC BY 4.0. It contains 1,516,948 timestamped records from one
+operational train compressor Air Production Unit (APU): pressure, oil temperature, motor current,
+and analogue/digital valve signals. It is a large multichannel equipment time series for anomaly
+detection, prediction and masked completion. It is not an accelerometer dataset and must not be
+reported as vibration evidence.
+
+The official ZIP is pinned at SHA-256
+`aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a`. The adapter reads
+`MetroPT3(AirCompressor).csv` directly from that ZIP, avoiding a second 218 MB extracted CSV. All
+15 signals remain local channels of one real node, `MetroPT3_APU`; channels are never presented as
+15 physical agents. Coordinates and a physical graph are absent.
+
+UCI describes the table as unlabeled but publishes four company-reported air-leak intervals. The
+adapter exposes those intervals as `event` and `failure_id`, with inclusive boundaries and an
+explicit warning that the publisher-local timezone is unspecified and that the reports are not
+exhaustive sample-level ground truth. Missing masks come only from non-finite/unparseable source
+CSV cells; metadata also records that UCI reports no missing values.
+
+The source split is chronological and group-safe: February is train, March--April validation, and
+May onward test. This preserves UCI's recommendation to train on the first month. Timestamp gaps
+over 15 seconds and both split boundaries reset recurrent state; normalization is fitted only on
+February. The optional multi-agent derivative uses seeded causal lag/gain/noise views that cannot
+cross a reset or split. Its connected policy graph and seeded coordinates are communication-domain
+randomization, not physical APU nodes, wiring, geometry, propagation or topology convergence.
+
+```bash
+uv run python scripts/download_datasets.py --dataset metropt3 \
+  --root /home/dodo/projects/datasets
+
+uv run python scripts/preprocess_data.py --dataset metropt3 \
+  --data-root /home/dodo/projects/datasets \
+  --config configs/datasets/metropt3.yaml \
+  --out data/processed/official/metropt3_apu
+
+uv run python scripts/virtualize_timeseries.py \
+  --processed data/processed/official/metropt3_apu \
+  --source-node 0 --nodes 8 --max-lag 8 \
+  --topology random_connected --max-neighbors 4 --seed 23 \
+  --out data/processed/official/metropt3_apu_virtual8 --dry-run
+```
+
+For the full MetroPT-3 source, dense eight-view `x+mask` alone are estimated at 1,456,270,080
+bytes before labels, temporary arrays, or compressed output. The CLI reports this estimate in
+`--dry-run` and refuses materialization above its 512 MiB default unless the caller explicitly
+overrides it. Prefer a bounded, provenance-preserving source artifact or an online view transform
+for training; the override is an acknowledgement, not a memory guarantee.
+
+The online path stores only reset-safe `[start, stop)` segments and materializes one selected
+window. Noise is keyed by seed plus absolute time/node/channel, so overlapping windows are exactly
+repeatable regardless of sampling order. On the full artifact, an eight-node 64-step window uses
+61,440 B for `x+mask`, 63,488 B including the repeated event target, and 252,416 B for all temporal
+multitask arrays. February train is divided into 36 reset-safe intervals. The source NPZ is still
+loaded in memory (about 305 MiB unnormalized or 521 MiB normalized peak RSS in the observed smoke),
+so this closes virtual-node expansion, not disk-streaming of the original source.
+
+```bash
+uv run --frozen python scripts/run_online_virtual_views.py \
+  --processed data/processed/official/metropt3_apu \
+  --config configs/continuous_role_smoke.yaml \
+  --split train --nodes 8 --steps 64 --max-lag 8 \
+  --topology random_connected --max-neighbors 4 --seed 23 --dry-run
+
+uv run --frozen python scripts/run_online_virtual_views.py \
+  --processed data/processed/official/metropt3_apu \
+  --config configs/continuous_role_smoke.yaml \
+  --split train --nodes 8 --steps 64 --max-lag 8 \
+  --topology random_connected --max-neighbors 4 --seed 23
+```
 
 ### KAIST rotating-machine vibration v6
 
@@ -279,6 +357,11 @@ uv run python scripts/inspect_datasets.py \
 uv run python scripts/preprocess_data.py --dataset intel --data-root /data/shared/datasets \
   --config configs/datasets/intel.yaml --out data/processed/official/intel_full
 
+uv run python scripts/prepare_replay_task.py \
+  --processed data/processed/official/intel_full \
+  --out data/processed/official/intel_event_seed23 --seed 23 \
+  --sigma 4 --amplitude 2 --channel 0
+
 uv run python scripts/preprocess_data.py --dataset lwsndr --data-root /data/shared/datasets \
   --config configs/datasets/lwsndr.yaml --out data/processed/official/lwsndr_multihop
 
@@ -305,3 +388,8 @@ uv run python scripts/virtualize_timeseries.py \
   --nodes 16 --max-lag 8 --topology random_connected --seed 23 \
   --out data/processed/official/uci_hydraulic_ps1_virtual16
 ```
+
+`prepare_replay_task.py` uses independent deterministic seed streams for train, validation and
+test. It injects signal only where the source mask is observed, retains the full generated event
+label as ground truth, fingerprints the source/output, and refuses to overwrite an existing task.
+The resulting label is a seeded event on real sensor background, not a measured Intel event.

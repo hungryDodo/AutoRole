@@ -53,15 +53,15 @@ Depthwise Conv reduces parameters and MACs relative to dense Conv, but PyTorch C
 worse in this small shape. CUDA timings were launch-overhead dominated. Neither timing is MCU or
 int8 evidence; Conv/GRU candidates still need exportable kernels and real-board task/cycle tests.
 
-Four export-compatible MLP cells were also linked with CMSIS-NN under the same two-channel PM
-contract. The 3,799-parameter baseline used 34,056 B Flash, 14,156 B static SRAM and an estimated
-436 B inference scratch. Three approximately 99k-parameter shapes covered depth 2/3/4 and linked
-at 129,576--130,200 B Flash, 14,540--14,604 B static SRAM and 756--828 B estimated scratch.
-In the matched three-seed short QAT screen, the baseline validation AUPRC was 0.99962 versus
-0.87173/0.90838/0.88456 for wide-d2/deep-d3/deep-d4, so the baseline is the only whole-frontier
-quality/resource point. Within the roughly 100k group, deep-d4 dominates wide-d2 and deep-d3 trades
-better quality for slightly more resources. This is a saturated-task, short-training result rather
-than a global architecture optimum; a successful link alone is not a Pareto result.
+Four export-compatible MLP cells were also linked with CMSIS-NN tile 16 under the same two-channel
+PM contract. Each resource image contains the validation-median QAT checkpoint that supplied its
+quality result. The 3,799-parameter baseline uses 35,204 B Flash, 13,964 B static SRAM and 244 B
+estimated inference scratch. Three approximately 99k-parameter depth-2/3/4 shapes link at
+130,740--131,364 B Flash, 14,348--14,476 B static SRAM and 564--636 B scratch. Under the corrected
+contiguous causal recurrent protocol, three-seed validation AUPRC is 0.63505 for baseline and
+0.92577/0.52160/0.52895 for wide-d2/deep-d3/deep-d4. Baseline and wide-d2 are the measured
+host-resource Pareto points. This is a short exploratory screen rather than a global architecture
+optimum; a successful link alone is not a Pareto result.
 
 The optional two-row CMSIS message encoder batches a full six-neighbor mailbox in six matrix calls
 instead of twelve. At the baseline shape it adds 48 B Flash, 64 B static SRAM and 96 B estimated

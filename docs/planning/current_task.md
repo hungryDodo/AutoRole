@@ -3,15 +3,22 @@
 ## Focus
 
 Convert the completed data, CTDE, quantization and five-board plumbing into defensible comparative
-evidence. The immediate work is no longer basic bring-up: it is convergence-controlled training,
-held-out topology/data evaluation, board-measured operator/resource Pareto profiling and, after the
-physical wiring gate, PPK2 energy measurement.
+evidence. The immediate work is a measured-energy training loop, a real/virtual/hybrid topology
+curriculum, graph-lifetime peak-SRAM planning, true conditional execution and board-measured
+operator/resource Pareto profiling.
 
-The immediate physical handoff is now concrete: use the no-solder P21 Source Meter path on node 0,
-set SW6=nRF ONLY, SW9=VDD and SW10=ON, and wire PPK2 D0--D7 to Arduino D2--D9. The firmware and exact
-pin table are documented in `docs/ppk2.md`. Node 0 has the verified marker image and is now the one
-board without the old user-LED identity pulse; no PPK2 power output is enabled until the user
-confirms the wiring and board labels.
+The no-solder P21 Source Meter path on node 0 is now closed through all eight digital channels.
+Power-only, logic-reference and D0/D7 stages preserved the current baseline; the all-channel probe
+then passed marker and raw-integrity checks. Five independent 153.50048 s marker-v2 power cycles
+completed with zero counter gaps, illegal ranges, saturation or sustained overcurrent. PPK output
+is off and J3 remains disconnected.
+
+This closes unattended repeated measurement only when firmware is unchanged: PPK2 can power-cycle,
+capture, verify and analyze node 0 without another switch movement. It does not close unattended
+flash-then-measure. SW6=`nRF ONLY` electrically isolates the onboard J-Link from the target even if
+its USB interface enumerates, and the configured external P18 programmer serial is still null. The
+manual SW6 fallback remains a declared service procedure, not automation. OTA remains a separately
+budgeted future Dongle path rather than a prerequisite for current measurement.
 
 ## Current Evidence
 
@@ -23,9 +30,16 @@ confirms the wiring and board labels.
   ring, mesh, seeded random-connected, total-loss and delayed disconnect/recovery scenarios; every
   scenario cleared all five mailboxes and observed STEP/TX from every node.
 - Float/QAT/export/C++ arithmetic is closed by a Python integer reference and compiled production
-  golden tests. A matched three-seed deployable-profile screen currently leaves the 3,799-parameter
-  baseline as the only whole-frontier quality/resource point; the roughly 100k candidates are
-  architecture/training probes, not better models.
+  golden tests. A recurrent-evaluation audit found that the earlier capped classifier protocol
+  sampled isolated, class-balanced timestamps and reset recurrent state at every gap. All 88
+  retained evaluations now use `causal_recurrent_evaluation_v2`: one contiguous causal window,
+  reset only at a real sequence boundary, with checkpoint/evaluation hashes bound in the manifest.
+  Corrected three-seed validation/test QAT AUPRC is 0.63505 +/- 0.19862 / 0.67336 for baseline,
+  0.92577 +/- 0.06270 / 0.85002 for wide-2, 0.52160 +/- 0.21806 / 0.64143 for deep-3 and
+  0.52895 +/- 0.22846 / 0.56487 for deep-4. Baseline and wide-2 form the measured host-resource
+  Pareto set; this short screen still excludes board energy and is not a global architecture result.
+  All four resource rows export a validation-median QAT checkpoint, run exact integer parity, link
+  the firmware and bind checkpoint/manifest/evaluation plus flashable HEX by SHA-256.
 - A same-board, same-model, four-neighbor A/B measured CMSIS message batch 2 at a 33,378.5-cycle
   median versus 35,358.5 for batch 1 on the 64 MHz timing source: about 30.94 us or 5.60% lower.
   Interrupt-tail variance remains, and no energy conclusion is made before PPK2 capture.
@@ -33,26 +47,83 @@ confirms the wiring and board labels.
   split boundaries and virtual-topology assumptions. KAIST is 93.33% positive per load split;
   balanced evaluation gives teacher/student test AUPRC 0.807/0.623, while the 24-run replay-PPO gate
   screen remains near random and does not validate learned role semantics.
-- PPK2 `D9BCD57B39C3` enumerates and answers a read-only metadata request. No DUT supply or digital
-  marker wire is attached, so no current, energy or role-power result is claimed.
+- MetroPT-3 adds 1,516,948 one-APU, 15-channel steps without pretending channels are agents. Its
+  memory-bounded online eight-view path reduces dense full-series `x+mask` from an estimated
+  1,456,270,080 B to 61,440 B per 64-step window and preserves 36 February reset-safe segments.
+  The source NPZ still remains resident. A one-seed, three-epoch online-window smoke reduced joint
+  reconstruction/forecast/aggregation/event loss from 1.4961 to 1.0325; this proves trainability of
+  the bounded interface, not source streaming, convergence or held-out quality.
+- PPK2 `D9BCD57B39C3` completed five independent 15,350,048-sample role captures. Mean sleep power
+  is 12.850 uW at 3.0 V (CV 2.17%). Mean per-run median idle-subtracted INT8 inference energy is
+  6.472/6.485/7.644/6.497 uJ for sentinel/scout/relay/reporter; their CVs are 0.45/0.54/0.11/0.46%.
+  Factory metadata says `Calibrated=0`, so the result remains provisional until the official-app
+  conversion golden passes. Five derived summaries remain; three raw cycles are retained and two
+  have hash-matched deletion tombstones under the explicit retention policy.
+- A five-seed measured-compute penalty probe completed for direct and latent-d2 RMAPPO at
+  coefficients 0, 0.05, 0.15, 0.5 and 1.0. Direct gates reduce mean realized energy by 7.21% at
+  coefficient 1.0 without a mean AUPRC loss in this short replay probe; latent-d2 changes only
+  0.22%, and shuffled latent remains nearly neutral. This isolates weak latent credit/decoder
+  semantics rather than just a too-small penalty scale; it is exploratory, not final convergence.
+- A split-independent Intel event task now uses 65,536 steps, 54 registered-coordinate nodes and
+  four channels. Its 216 coordinate-derived policy edges are bounded by receiver indegree and are
+  explicitly not called radio-link traces. The four-epoch decentralized warm start reaches
+  validation/test AUPRC 0.5800/0.2468; the seeded label and short budget keep it exploratory.
+- Three-seed, four-update Intel probes now cover real, seeded-virtual and whole-episode hybrid
+  policy graphs after rejecting an initial run whose nominal connected graphs were disconnected by
+  mailbox-degree truncation. The accepted all-connected run holds out `line`; direct-gate mean
+  AUPRC is 0.2422/0.2500/0.2357 respectively, while attempted hops are
+  1.9710/0.9673/1.3408. Coefficient 1.0 changes energy by less than 0.027% in every group, so this
+  closes topology/cost plumbing but not convergence or topology generalization.
+- Equal-parameter host and linked-firmware probes reject a width-only interpretation of capacity.
+  The final source/toolchain-bound edge uses shape `(320,16,128,m,3)`. Scalar `m=8` contains
+  1,019,575 exported bytes and links at 1,048,496 B Flash with 15,888 B static SRAM and 1,876 B
+  modeled workspace; `m=9` overflows. Direct-SMLAD `m=7` links at 1,048,128 B and `m=8` overflows.
+  CMSIS tile-16 `m=2` contains 1,016,851 bytes and links at 1,048,244 B with 15,944 B static SRAM
+  and 1,940 B workspace; `m=3` overflows. These are clean build-only physical-Flash observations
+  with zero release margin, not boot/run, quality, stability or energy evidence.
+- The repeated-batch power image now brackets D1--D4 operators and supports 256 repetitions. For
+  the same 99,895-parameter deep-3 cell, scalar/direct/CMSIS-tile-4 builds use 128,824/128,912/
+  131,312 B Flash. Scalar and direct use 14,412 B static SRAM and 572 B workspace; CMSIS tiles
+  4/8/16/32/64/128 keep the activation arena at 572 B but raise total workspace from 588 to
+  1,084 B. Tile 4 is only the static-resource minimum; board energy/latency selection is pending
+  the reflash blocker.
+- A strict host-only fleet planner now produces canary-first batches of 1/2/2 for five nodes and
+  1/5/5/5/5/5/4 for thirty. It validates hardware UID, probe, current image, artifact hash,
+  transport and rollback metadata and always reports `ready_to_execute=false`; no OTA executor,
+  production signing or rollback proof exists yet.
 
 ## Active Work
 
-1. Extend real-task training beyond short smoke budgets with early stopping and at least five seeds;
-   compare IPPO, centralized-critic recurrent PPO, direct gates, continuous latent and legacy role
-   baselines on identical sampled episodes.
-2. Train across declared virtual graph families and evaluate held-out graph families, missing-node
-   bursts and cross-graph regret. Treat this as domain randomization, not proof of convergence to an
-   unknown physical topology.
-3. Add MCU int8 kernels and board profiles only for operator families that survive host/task
-   screening. Prioritize deep/narrow recurrent or causal temporal blocks, shared trunk plus
-   role-conditioned heads/adapters, and lifetime-aware buffer reuse.
-4. Reserve explicit release Flash/stack/radio margin and repeat runtime boundary probes. Tiling
+1. Flash and measure the completed repeated-batch D1--D4 microbench once an external P18 probe or
+   a deliberate manual SW6 service window is available. Compare scalar, direct DSP and CMSIS tile
+   16 by total batch energy divided by operation count; start at three power cycles.
+2. Treat the causal-evaluation QAT collapse as the next training defect: compare longer QAT,
+   range regularization and a replaceable affine int8 contract on validation only before selecting
+   a quantizer. Continue the staged dataset/task curriculum: masked reconstruction and prediction,
+   graph/missing-information recovery, event detection/localization, then CTDE role-resource
+   control, with source-safe physical, seeded-virtual and hybrid graph splits.
+3. Extend the environment cost contract from local gates to forwarded hops, payload bytes, role
+   transitions and fault recovery. Compare direct gates, continuous latent and legacy role on
+   identical schedules; prioritize decoder/conditional-execution changes before wider coefficient
+   sweeps because latent-d2 barely responds to the current measured penalty.
+4. Extend the implemented operator dependency graph and lifetime/alias/tile scratch analysis only
+   when a retained temporal/conditional kernel needs it. Calibrate predicted activation peak
+   separately against linked SRAM, RTOS/radio buffers, stack high-water and board p50/p95/p99
+   latency.
+5. Add MCU int8 kernels and board profiles only for operator families that survive host/task
+   screening. Prioritize deep/narrow recurrent or causal temporal blocks, shared trunk plus truly
+   skippable role-conditioned heads/adapters, and lifetime-aware buffer reuse.
+6. Reserve explicit release Flash/stack/radio margin and repeat runtime boundary probes. Tiling
    bounds activation/accumulator SRAM; it does not enlarge physical Flash or require copying the
    full weight tensor into RAM.
-5. When the user connects PPK2 VOUT/GND and optional digital-marker lines to one DUT, run the known
-   load/idle gate, capture lossless raw words, validate counters/markers and add measured energy as
-   a Pareto axis.
+   Treat OTA as a separate optional release profile: the default internal MCUboot layout halves the
+   application slot, while BLE/mcumgr adds resident SRAM and idle/update energy. Keep SW6/J-Link as
+   the development default unless an OTA prototype passes build, signed upload and recovery gates.
+7. Build the switch-free representative-DUT path with an external nRF52-capable probe on P18; keep
+   the one-PPK/five-node mux fixture and USB DFU/Mesh OTA as later, separately measured expansions.
+8. Promote the validated episode topology regime from CLI arguments to explicit experiment configs.
+   Select schedules and penalties on validation, then run one locked test evaluation; keep physical
+   and policy communication graph hashes separate.
 
 ## Guardrails
 
@@ -60,6 +131,9 @@ confirms the wiring and board labels.
   without captured evidence for that layer.
 - Keep raw datasets and disposable outputs out of tracked source paths; retain only the smallest
   useful exploratory and hardware evidence locally.
+- Retain all small manifests, per-run analyses and hashes. For provisional long traces, retain at
+  most three raw replicates per series after a hash-matched aggregate exists; paper-eligible raw
+  data must instead be retained or moved to an explicit external archive.
 - Target about 500 lines per hand-written code file and require a responsibility split before 600.
 - Keep only `main` plus the deliberate `esp32-archive-20260707` tag; do not create backup bundles or
   persistent integration branches for ordinary reversible work.

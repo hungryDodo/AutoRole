@@ -1,16 +1,31 @@
 # PLAN.md
 
-## 2026-07-31 Status
+## 2026-08-01 Status
 
 - Phase 0--2 closure is reproducible with the locked `uv` environment, Python/C++ integer goldens,
   Zephyr 3.7 builds and five verified nRF52840 targets.
 - Phase 3 exploratory interfaces are in place for staged teacher/student/AutoRole/QAT training,
   direct and latent IPPO/centralized-critic replay PPO, temporal multitask pretraining, virtual
-  graphs and resource-aware architecture screening. Current short runs are deliberately
-  `paper_eligible: false`.
-- The next compute phase is convergence-controlled repeated-seed training plus held-out dataset and
-  topology families. The next physical phase is blocked only on PPK2-to-DUT/marker wiring; current
-  USB enumeration is not an energy measurement.
+  graphs and resource-aware architecture screening. Five independent marker-v2 PPK2 captures and
+  an energy-penalized five-seed replay probe now close the provisional measurement-to-training
+  loop; both remain `paper_eligible: false`.
+- Real, seeded-virtual and whole-episode hybrid topology regimes now preserve graph provenance,
+  held-out families and hop-by-payload accounting. A three-seed Intel probe exercises all three;
+  it is an exploratory interface result, not convergence evidence. The next compute phase is a
+  validation-selected curriculum and true conditional execution. The repeated-batch operator image
+  is buildable, but physical operator-energy capture remains blocked on a dedicated external P18
+  programmer while SW6 stays in `nRF ONLY`.
+- MetroPT-3 now has a reset-safe online causal-view backend: an eight-node 64-step window uses
+  61,440 B for `x+mask` instead of materializing an estimated 1.456 GB full virtual tensor. This
+  enables bounded multitask/RL experiments; disk-streaming the source NPZ remains separate work.
+- The current deployable Pareto joins each validation-median QAT checkpoint to its exact quantized
+  header and flashable HEX after Python integer parity. Evaluation is now a versioned contiguous
+  causal recurrent protocol, and manifests bind evaluation/checkpoint hashes. The corrected PM
+  screen retains both baseline-d2 and wide-d2; near-1 MiB images remain build-only capacity probes.
+- BLE MCUmgr/SMP is an explicit non-production OTA profile, absent from default images. It links at
+  166,176 B Flash / 36,336 B static SRAM versus 29,780 B / 13,516 B without OTA; MCUboot is a
+  separate 32,642 B / 22,592 B image. Upload, authentication, confirmation, rollback,
+  interruption recovery and OTA power remain hardware acceptance gates.
 
 ## Phase 0: Server Validation
 
@@ -78,6 +93,17 @@ west -z "$ZEPHYR_BASE" build -p always -b nrf52840dk/nrf52840 firmware/nrf52840 
 - Require `run_manifest.json` with `paper_eligible: true` before a result can feed paper
   figures or tables.
 - Train teacher, decentralized student, and role-gated student on selected tasks.
+- Structure the training curriculum as composable stages rather than one monolithic objective:
+  masked reconstruction/next-step prediction, graph aggregation and missing-information recovery,
+  supervised event detection/localization, then CTDE role/resource control. Permit joint fine-tuning
+  only after each parent checkpoint and split provenance passes its gate.
+- Treat dataset topology as an explicit mode: registered physical geometry/connectivity, seeded
+  virtual views/graphs, or hybrid graphs whose physical and simulated edges are separately tagged.
+  Hold out source groups, time ranges and graph families; never let virtual views of one source
+  window cross train/validation/test.
+- Charge realized sensing, compute, payload and communication actions using measured profiles.
+  Multi-hop information may train useful representations, but every forwarded byte/hop and role
+  transition must remain observable and penalizable rather than being free critic-only context.
 - Compare against local-only, consensus, graph interpolation, fixed duty-cycle, and
   LEACH-like baselines.
 - Generate plots for task quality, communication, energy, robustness, and role dynamics.
@@ -89,6 +115,15 @@ west -z "$ZEPHYR_BASE" build -p always -b nrf52840dk/nrf52840 firmware/nrf52840 
 - Screen MLP/linear, deep-narrow recurrent, causal Conv1D/depthwise and role-conditioned
   adapter/head candidates; implement MCU int8 kernels only for candidates that survive host/task
   screening.
+- Export an operator-level compute graph and statically schedule tensor lifetimes, aliases,
+  in-place eligibility, tile/chunk scratch and residual/multi-head joins. Calibrate predicted peak
+  SRAM separately against the linker map, thread-stack high-water and board runtime; none is a
+  substitute for the others.
+- Make conditional execution real: skipped message/task/adapter heads must avoid their kernels and
+  memory traffic in Python integer reference and C++ firmware, with exact QAT/export golden parity.
+- Profile scalar, DSP and CMSIS-NN kernels plus tile/chunk candidates by energy as well as latency.
+  Weight staging is optional and retained only when measured reuse offsets the extra Flash/SRAM
+  traffic; current Flash-resident dense weights do not require wholesale SRAM loading.
 - Retain a Pareto set with explicit release margins. A physical-Flash edge probe is capacity
   evidence only and cannot be selected as a release model without code/radio/bootloader margin.
 
@@ -98,5 +133,7 @@ west -z "$ZEPHYR_BASE" build -p always -b nrf52840dk/nrf52840 firmware/nrf52840 
   firmware candidate, with mailbox clearing and all-node readiness.
 - After safe PPK2 wiring, require known-load and idle controls, lossless raw words, counter and
   digital-marker validation, then add absolute and idle-subtracted energy to the Pareto table.
+  Start with three independent power cycles; extend to five only when variance, a close decision
+  boundary or a paper protocol justifies the extra long captures.
 - Evaluate direct radio only when the protocol/PHY changes candidate ordering; USB relay remains the
   controllable topology backend and is not direct-radio evidence.

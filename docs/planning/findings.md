@@ -1,5 +1,148 @@
 # Findings
 
+## 2026-08-01 Causal Evaluation And Evidence Invalidation
+
+- A recurrent model cannot be evaluated by selecting widely spaced class-balanced timestamps and
+  resetting state at every index gap while calling the result sequence performance. The old capped
+  evaluator did exactly that. `causal_recurrent_evaluation_v2` instead selects one contiguous
+  window containing both classes and resets only at a true sequence boundary.
+- Evaluation protocol, checkpoint SHA-256 and evaluation SHA-256 are part of training/deployment
+  lineage. Re-evaluation may replace only derived metrics, never checkpoint weights, and it must
+  fail closed on config, split, chain, parent or processed-data mismatch. Eight stale official
+  stage trees were removed after such a data-fingerprint mismatch; assigning them new metrics would
+  have fabricated provenance.
+- The earlier approximately 0.998 PM baseline and single-point Pareto conclusion are invalid.
+  Corrected causal validation QAT AUPRC is 0.63505 baseline, 0.92577 wide-2, 0.52160 deep-3 and
+  0.52895 deep-4; baseline and wide-2 are non-dominated under the recorded host resource axes.
+- Cross-fold causal results expose QAT as the present training bottleneck, not export arithmetic:
+  full-channel Fire test AUPRC changes 0.83849 AutoRole -> 0.44711 QAT, and PM-only changes
+  0.87914 -> 0.44755. Integer export still matches the Python reference exactly, so the next
+  experiment must improve the learned quantized model rather than relaxing parity.
+- Conditional head scheduling is now measured with coverage-adjusted metrics. Reporting only the
+  active subset is optimistic selective evaluation; skipped task outputs must incur an explicit
+  abstention penalty. The current scheduled candidate saves head work but reduces calibrated F1,
+  so it remains a tradeoff rather than a winner.
+
+## 2026-08-01 MetroPT-3 Online Virtual-View Boundary
+
+- One physical APU with fifteen local channels must stay one physical node. Seeded lag/gain/noise
+  views and their connected policy graph are augmentation/domain randomization, not sensors,
+  geometry or physical topology.
+- Full eight-view MetroPT-3 `x+mask` would use 1,456,270,080 B. Compact reset-safe intervals plus
+  on-demand generation use 61,440 B for a 64-step `x+mask` window, 63,488 B with event targets and
+  252,416 B for all current temporal multitask arrays. Absolute time/node/channel keyed noise makes
+  overlapping windows order-independent and exactly repeatable.
+- Online virtual views solve the `time x virtual-node` expansion only. The processed source NPZ is
+  still loaded as a whole; observed peak RSS is roughly 305 MiB unnormalized and 521 MiB normalized.
+  A later disk-backed source adapter is justified only if source residency becomes the next actual
+  bottleneck.
+
+## 2026-08-01 Intel Graph And Exploratory-Training Boundaries
+
+- AutoRole mailbox rows are receiver-centric: `edge_index[0]` is source and `edge_index[1]` is
+  destination. Any real-data adapter must cap indegree, not outdegree. The earlier Intel kNN graph
+  violated this and could be silently truncated downstream; corrected preprocessing refuses such a
+  mismatch and regenerated all dependent exploratory checkpoints.
+- Registered coordinates support a real-geometry-derived policy graph, not a measured RF-link
+  claim. Intel's published connectivity is an all-period average and also is not a packet trace.
+- Connectivity must be checked after applying the mailbox degree bound. A mathematical star or
+  mesh that is connected before per-receiver truncation is not valid deployment evidence when the
+  realized mailbox graph is disconnected. Exact families now fail when impossible; a requested
+  random-connected graph is constructed from a bounded connected backbone before extra edges.
+- The first Intel virtual/hybrid probe is rejected evidence because it included these disconnected
+  realized graphs. Only the rerun rooted at `intel_event_connected_v2_20260801`, with held-out
+  `line` and zero disconnected manifests, may be cited. Its graph/source windows remain paired
+  across methods, seeds and energy coefficients.
+- Dataset splits require one global validation pass. Per-split bounds and uniqueness checks do not
+  prevent train/validation or validation/test overlap; processed save/load and replay now reject
+  any cross-split intersection before writing or evaluating an artifact.
+- Synthetic event labels must be generated independently per split and injection must not turn
+  missing source values into observed inputs. Full labels may still supervise missing-information
+  recovery when the input mask stays untouched.
+- The three-regime Intel probe changes hop and payload accounting as intended, but its task-score
+  differences overlap three-seed variation. A four-update resource penalty that does not move
+  realized energy is evidence of insufficient optimization/credit, not evidence that energy is
+  irrelevant or that coefficient zero is optimal.
+
+## 2026-08-01 Train-Time Dynamic Role Holds
+
+- A held role gate is not a newly sampled action. PPO must retain held-step rewards in the return
+  but mask those steps out of the likelihood and entropy objective. Normalizing advantages over
+  all timesteps would also let held entries distort the accepted-action scale; normalization now
+  uses accepted updates only.
+- The batched controller preserves one reset-safe state machine per replay environment and applies
+  periodic/event decisions independently per node. Transition penalties are subtracted before GAE;
+  default `every_step` plus zero penalties remains behavior-compatible with prior runs.
+- A paired one-seed/eight-update PM probe measured update rates 1.0000, 0.2500 and 0.2357 for
+  every-step, periodic-4 and event hold. Final AUPRC was 0.6104/0.6586/0.6338 and the energy proxy
+  3.3718/3.3806/3.3790 uJ. Every variant lost AUPRC from its own initialization, so this proves the
+  action/likelihood interface only; it does not select a schedule or establish energy savings.
+- The recurrent actor still runs and proposes gates every step. A hold can reduce role transitions,
+  but it saves MCU compute only after a cheap trigger can bypass actor/head kernels and that path is
+  covered by the integer/C++ contract.
+
+## 2026-08-01 Capacity, Tiling And Fleet Boundaries
+
+- Dense output tiling bounds accumulator/scratch SRAM; it neither stores more than physical Flash
+  nor automatically lowers energy. Tile 16 is a better static-memory point than tile 64 in the
+  current CMSIS build, but only board energy x latency can decide between it, scalar and direct DSP.
+- Whole-graph lifetime reuse and architecture depth/width are separate search axes. Deep-narrow can
+  lower live activation while increasing host latency, so neither parameter count nor width alone
+  defines a maximum deployable model.
+- The old width-289 result was only a coupled-width boundary. The final source-bound multi-axis
+  brackets use shape `(320,16,128,m,3)`: scalar `m=8` exports 1,019,575 parameter/bias bytes and
+  links at 1,048,496 B Flash while `m=9` overflows; direct-SMLAD `m=7` links at 1,048,128 B while
+  `m=8` overflows; CMSIS tile-16 `m=2` exports 1,016,851 bytes and links at 1,048,244 B while `m=3`
+  overflows. These are clean build-only physical-Flash observations with zero reserve, not release
+  candidates, boot/run proofs, quality results or global optima. Bootloader, settings, radio,
+  instrumentation, stack and future code need explicit margin.
+- Parameter count alone cannot rank equal-capacity shapes. Around 1.019 M parameters, successful
+  direct-DSP links span 15,804--17,108 B static SRAM, 1,540--3,140 B inference workspace and
+  1.02--1.55 M full-mailbox MACs. Capacity search must therefore keep shape, linked sections,
+  liveness scratch, MACs, latency, energy and task quality as separate axes.
+- For the same 99,895-parameter deep-3 graph, scalar/direct kernels link at 128,824/128,912 B Flash
+  with 14,412 B static SRAM and 572 B workspace. CMSIS tiles 4--128 all link at 131,312 B, while
+  total workspace grows monotonically from 588 to 1,084 B. Tile 4 is the static-resource minimum,
+  not an energy or latency optimum; only a released-board PPK2 comparison can choose a kernel/tile.
+- Capacity rows now bind the generated header, Zephyr ELF and HEX by exact path, byte size and
+  SHA-256. A report whose artifact changed or whose identity-scoped path is wrong is rejected,
+  preventing an old build directory from being silently joined to new quality evidence.
+- The corrected three-seed QAT/resource join uses one continuous-role `continuous_q7_v2`
+  deployment hash on both sides. Baseline-d2 and wide-d2 are the measured Pareto points at
+  validation AUPRC 0.63505 +/- 0.19862 and 0.92577 +/- 0.06270. Deep-3 and deep-4 have high
+  variance and are dominated in this screen. This does not establish a global optimum or imply
+  that the task-independent maximum or a future multi-task model is small.
+- Training resume is evidence only when checkpoint hash, data fingerprint/split, stage chain,
+  stage-resolved config, parent checkpoint, epochs, requested step budget, device and seed all
+  match. The stricter gate rejected the older stage set, completed one fresh 48-stage run, then
+  reused all 48 stages with zero retraining. Silent reuse would have preserved materially different
+  older numbers, so the rejection was decision-relevant.
+- Shape-only deterministic weights may establish linked size, but cannot close training-to-firmware
+  provenance. The retained Pareto report instead exports the validation-median QAT seed for every
+  candidate, checks Python integer parity, links it and records checkpoint/manifest/evaluation,
+  source/toolchain snapshot, quantized header and flashable Intel HEX hashes. ELF is explicitly a
+  non-reproducible diagnostic artifact because build paths can change its debug sections while the
+  actual HEX image remains identical.
+- A fleet plan is not OTA. Identity- and hash-checked canary batches are useful now, but a deployable
+  updater additionally needs production signing, an authenticated transport executor, test-boot
+  confirmation, health policy and interruption-tested rollback.
+
+## 2026-08-01 Role And Mailbox Numeric Contract Audit
+
+- Green Python/C++ tests are insufficient when both oracles encode the same wrong semantics. The
+  legacy reference and firmware previously decoded every role logit as a continuous gate even
+  though Python selected a soft mixture of discrete role behaviors. Legacy now uses one exported
+  unsigned-Q8 action table, hard argmax forward selection and a soft straight-through gradient.
+- Continuous Q7 gates are not exactly `(latent + 1) / 2`: signed Q7 integer `q` maps to unsigned
+  gate `q + 128`, hence normalized Python gates divide by 255. The difference is small but affects
+  traceability and action parity.
+- Slot position must use the firmware integer formula. Floating `(slot + 1) / slots` rounded the
+  six-slot sequence to `21,43,64,85,107,127`; firmware floors it to
+  `21,42,63,84,105,127`. QAT export now exercises three non-empty slots and fails on an action or
+  tensor mismatch. Deployable training also uses firmware's constant link quality; dataset edge
+  weights remain an explicitly nondeployable host option until measured link quality enters the
+  MCU input contract.
+
 ## Skill Failures
 
 - 2026-08-01: Required `superpowers` and `planning-with-files` skill paths remain unavailable at
@@ -22,6 +165,101 @@
   `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`
   is unavailable in the active tree.
 
+## 2026-08-01 Automation, Repetition And Raw-Retention Boundary
+
+- “Unattended” must be scoped. The present fixed wiring supports unattended power-cycle/capture/
+  verify/analyze runs with unchanged node-0 firmware. It does not support unattended firmware
+  replacement: `SW6=nRF ONLY` isolates the onboard SWD path and
+  `external_programmer_serial: null` makes the reflash preflight fail. A USB-enumerated onboard
+  J-Link is not proof that it can reach the isolated target.
+- The switch-free reflash path is a dedicated nRF52-capable probe on P18 while PPK2 supplies P21.
+  The debugger process must close and PPK2 must power-cycle the target before accepted energy.
+  Until that probe exists, manual SW6 service is a fallback, not automation.
+- OTA preparation and OTA deployment are separate. Current work should preserve signed-image,
+  identity, transport and rollback interfaces for future Dongles, but maximum-model and PPK2
+  experiments remain OTA-free. A functional radio updater is retained only after authenticated
+  upload, test boot, confirm, interrupted-update recovery and measured dormant/update costs pass.
+- Three independent long power cycles are the default. Extend to five only when key CV exceeds 5%,
+  the candidate gap is comparable to measurement variation, an integrity anomaly needs isolation,
+  or a paper protocol requires it. The completed five-cycle marker series has only 0.11--2.17% CV
+  on reported key metrics, so more repetitions would be low-value.
+- Raw capture words are primary evidence until integrity, marker, calibration and derived-analysis
+  gates pass. After a provisional series is aggregated, retain three reprocessable raw replicates
+  plus every small manifest/analysis/hash; extra raw files may be deleted with an explicit
+  hash-matched tombstone. Paper-eligible raw files require retention or a named external archive.
+  Aborted and superseded traces are deleted after their durable finding is recorded.
+
+## 2026-08-01 SW6, J2 And PPK2 Measurement Boundary
+
+- `SW6 = nRF ONLY` intentionally disconnects the interface MCU, external memory, LEDs and the
+  analog switch paths carrying UART/SWD/RESET to the nRF52840. LEDs going dark and node 0's onboard
+  J-Link disappearing are therefore expected measurement-mode behavior, not evidence that the DUT
+  firmware stopped. D0--D7 activity in the valid capture proves the target executed.
+- J2 is the interface-MCU/J-Link USB connector. J3 is the target nRF USB peripheral connector and
+  cannot replace J2 for onboard J-Link programming. The known-good J2 cable still exposes no probe
+  while SW6 is in nRF-only; this excludes the cable without diagnosing a target fault.
+- SW10 is the target-source selector. With SW10=`ON`, J2 does not replace P21 target power. The
+  observed PPK-output-OFF + SW10=`ON` + SW6=`DEFAULT` state caused weak rapid LED flicker and no
+  probe; it is now forbidden. A no-rewire flash keeps monitored PPK 3.0 V active while both domains
+  are connected. A powered-off manual flash instead isolates PPK, selects SW10=`OFF`, and uses the
+  standard J2 supply. PPK2's visible LED is not accepted as VOUT-state evidence; host commands and
+  measured state are authoritative.
+- A fixed node can remove the mechanical switch by staying in nRF-only and using an external
+  nRF52-capable debugger on P18. It still needs a released SWD session and PPK power cycle before
+  accepted energy. One PPK2 measures one board sequentially; rotating across five requires a
+  break-before-make power/SWD/marker fixture rather than software alone.
+- A host-side current cutoff must be calibrated against normal inrush. The initial five-sample
+  threshold was too short: known-good P21 captures reach 186--230 mA but exceed 20 mA for only 42
+  samples / 0.42 ms. A 100-sample / 1 ms persistence gate passes the normal surge and still bounds a
+  sustained fault. With separated breadboard rails, that gate completed the 3.0 V trial at a 3.88 uA
+  stable median. Instantaneous peak current alone must not be used to diagnose a short on this
+  autoranging startup path.
+
+## 2026-08-01 Energy-Credit And Multistage Training Boundary
+
+- The first measured-compute feedback loop proves that direct gate actions can respond to a large
+  penalty: five-seed mean realized energy falls 7.21% at coefficient 1.0. It does not prove an
+  energy-optimal policy because sensing/communication/message terms remain placeholders, the task
+  head is not physically skipped and the PPK profile is provisional.
+- The latent-d2 actor changes measured compute energy by only 0.22% at the same coefficient, while
+  shuffling its latent is nearly neutral. The next intervention is decoder credit and true
+  conditional computation, not an unbounded coefficient sweep or a claim that latent roles work.
+- More tasks do not automatically require a larger model. Scale should increase only when held-out
+  learning curves show under-capacity after data/curriculum and optimization controls. Candidate
+  axes include deeper/narrower temporal trunks, state/message dimensions, adapters/heads and
+  conditional depth; every increase must re-enter QAT, Flash/SRAM/stack, latency and energy Pareto
+  gates.
+- Physical, virtual and hybrid topology are distinct provenance modes. Virtual views can teach
+  masking, completion and invariance, and multi-hop teacher context can be distilled into local
+  execution, but this is domain randomization—not a probabilistic guarantee of convergence to an
+  unknown real topology. Each forwarded hop/byte must be charged and held-out graph/fault tests are
+  required.
+
+## 2026-08-01 Marker And Memory-Planner Boundary
+
+- D0/D7 and D5 are capture framing; D1--D4 now bracket exact work. A fast D1--D4 interval shorter
+  than 100 us is not corrupt framing. Such energy cannot be estimated reliably from one or two
+  100 ksample/s points, so a microbenchmark must execute a marked batch and divide by its count.
+- Static compute-graph lifetime analysis can predict activation/scratch aliases and help choose
+  in-place, tile and chunk schedules. It cannot see Zephyr stacks, allocator/library internals,
+  interrupt tails, radio buffers or hardware energy, so linker maps, stack high-water and board/PPK
+  calibration remain independent acceptance gates.
+- The v1 lowerer is intentionally limited to the export-compatible dense cell. Its
+  `firmware_compatible` plan keeps C++ primary, secondary and CMSIS accumulator banks separate and
+  exactly reproduces the current 180/256/436 B and batch2-tile16 212/128/340 B contracts. Conv,
+  recurrent, streaming chunk and unified-arena candidates remain unsupported until a kernel alias
+  contract and generated/hand-written firmware schedule exist; a candidate flag alone cannot make
+  in-place execution safe.
+- The first physical restore sequence proves why wiring stages should be paired: power-only and
+  power-plus-logic have the same 3.878 uA median, then D0/D7 independently reproduce the exact
+  preamble/open-gate contract before D1--D6 are introduced. A visible LED is not needed to prove
+  execution when the current sample stream and GPIO framing close the same boot event.
+- Alias intent in NAS metadata has no authority. The memory planner now records every candidate
+  input/output alias and applies it only when the code-owned kernel contract plus liveness, dtype,
+  shape and bank checks pass. Current dense/CMSIS plans apply no aliases and retain the measured
+  180 B activation + 256 B scratch contract; a tested saturating pointwise kernel can reduce a
+  32 B two-tensor arena to 16 B.
+
 ## 2026-08-01 PPK2 Wiring Decision
 
 - For the first capture, P21 direct Source Meter supply is preferable to cutting SB40: it is
@@ -38,6 +276,32 @@
   safer than a repeating role loop because capture start/stop cannot silently truncate an open
   trial. Only node 0 was flashed with this image after a probe-serial-targeted OpenOCD verify; its
   missing old identity pulse now makes the physical DUT distinguishable from the other four boards.
+- D0--D7 are sampled inputs, not a programming transport. A reversible development path either
+  keeps monitored PPK target power active during onboard-J-Link service, or isolates PPK and sets
+  SW10=`OFF` before J2-powered service; it must never connect powered DK signals to an unpowered
+  P21-selected target. Nordic's P21 guidance recommends powering
+  the isolated rest of the DK through J2 in this arrangement, while the general current guide warns
+  that USB/virtual-terminal activity can contaminate measurements. Therefore both J2-connected and
+  J2-disconnected controls are required on this board; neither active SWD nor an open serial terminal
+  is accepted as normal application power.
+- Debug-in P18 permits an external programmer while the board is in nRF-only mode, but an active
+  SWD session puts the SoC into Debug Interface mode and changes its consumption. External SWD can
+  remove repeated cable/switch handling, not make simultaneous debugging an unbiased power trace.
+- Wireless OTA is not a zero-cost replacement for SWD. The Zephyr 3.7 DK default reserves 48 KiB
+  for MCUboot, 472 KiB each for primary/secondary images and 32 KiB for storage; an internal dual-slot
+  release therefore cannot use the near-1 MiB model boundary. MCUboot RAM is boot-time rather than
+  additive to application RAM, but BLE/mcumgr buffers and workqueue are resident, and radio plus
+  Flash erase/write/verify consume update energy. Model-only, dormant-OTA and active-update power
+  are separate measurement configurations.
+- The historical `prj_ota.conf` did not enable a working updater. A clean build showed MCUMGR forced
+  off because ZCBOR was missing; Bluetooth alone linked at 121,324 B Flash and 27,828 B static SRAM.
+  The footprint-only repair linked at 160,492 B / 34,928 B but did not start Bluetooth. The retained
+  explicit startup prototype calls `bt_enable()`, advertises the standard MCUmgr UUID and exposes
+  only image management; it links at 166,176 B Flash / 36,336 B static SRAM versus the matched
+  no-OTA application's 29,780 B / 13,516 B, an added 136,396 B Flash and 22,820 B SRAM. MCUboot is
+  a separate 32,642 B / 22,592 B boot image whose RAM is reused after handoff. Sysbuild uses the
+  bundled RSA test key. This closes default/OTA isolation plus build/startup plumbing, not
+  authentication, upload, confirmation, rollback, interruption recovery or OTA power.
 
 ## 2026-07-31 Balanced Replay And Time-Series Claim Boundary
 
@@ -241,9 +505,10 @@
 
 ## 2026-07-30 Repository Hygiene And Code Size
 
-- The longest hand-written code file is `scripts/hardware/board_farm.py` at 437 lines; firmware
-  `main.cpp` is 394 lines. No hand-written file reaches 500 lines, so no speculative split is
-  justified. A repository test now fails when one exceeds the 600-line review ceiling.
+- The current longest hand-written implementation is `src/autorole/train/replay_ppo.py` at 547
+  lines; `scripts/hardware/search_capacity.py` is 539. The former 648-line deployment resource
+  module and 617-line capacity script were split into responsibility-focused contract/layout/build
+  modules. No hand-written file exceeds the enforced 600-line review ceiling.
 - `.venv` is intentionally retained because the locked uv environment is a project deliverable.
   Generated firmware headers and paper figure PDFs are also retained because firmware/paper builds
   consume them directly.

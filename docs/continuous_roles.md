@@ -6,13 +6,15 @@ the final role representation.
 The continuous path treats the five role-head outputs as a dynamic latent vector and decodes
 it into five independent gates in `[0, 1]` (Python) or `[0, 255]` (firmware): sensing,
 communication, compute, message, and task. The first decoder is deliberately parameter-free:
-it clamps a linear mapping from latent `[-1, 1]` to gate `[0, 1]`. This produces a small,
-reversible, bit-testable boundary without claiming that the mapping is mathematically final.
+for a Q7 latent integer `q`, it maps to the exact unsigned gate `q + 128`, represented in Python
+as `(q + 128) / 255`. This produces a small, reversible, bit-testable boundary without claiming
+that the mapping is mathematically final.
 
 `ContinuousRoleDecoder` and `LegacyDiscreteRoleDecoder` share `RoleActionTensor`; callers use
 `AutoRoleCell.decode_role()` and do not depend on decoder internals. The message head uses the
-clamped continuous latent when `roles.mode: continuous`, while the baseline continues to use
-softmax role probabilities.
+clamped continuous latent when `roles.mode: continuous`. The baseline uses a straight-through
+argmax one-hot for the message head and selects the same exported discrete action-table row in
+Python, the integer reference and firmware. A softmax is used only as its backward surrogate.
 
 Firmware stores both representations:
 
@@ -30,6 +32,10 @@ Smoke command:
 uv run python scripts/run_sim.py --config configs/continuous_role_smoke.yaml --steps 8 --monitor none
 ```
 
-Future learned decoders, adapters, elastic subnetworks, or conditionally executed heads can
-replace this decoder behind the same boundary and must be compared against the legacy and
-linear-continuous baselines.
+The first replaceable conditional-execution mode is now implemented behind this boundary. A
+deterministic unsigned-Q8 credit scheduler can skip message/task kernels in Python, the integer
+reference and firmware; skipped message outputs are not routed, head counters are observable, and
+coverage-adjusted task metrics charge abstention. The current exploratory candidate executes about
+18.95% of message heads and 92.62% of task heads on validation, but lowers calibrated F1, so it is
+not the default. Future learned decoders, adapters and elastic subnetworks must be compared against
+legacy, dense linear-continuous and this scheduled conditional baseline.

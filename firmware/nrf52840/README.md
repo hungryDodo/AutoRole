@@ -68,9 +68,18 @@ select among them at runtime instead of copying full models into RAM.
 
 ## OTA strategy
 
-- Early development: flash with SWD/J-Link or USB bootloader; do not enable OTA.
-- Mid-stage batch updates: enable `prj_ota.conf` and MCUboot/mcumgr.
-- Final power experiments: disable active OTA service, telemetry, and LEDs.
+- Early development and model/power search: use SWD/J-Link and keep OTA disabled.
+- `prj_ota.conf` plus `-DAUTOROLE_OTA_SMP=1` enables a non-production BLE SMP startup prototype.
+  It initializes Bluetooth and advertises the MCUmgr service UUID, but remains unauthenticated and
+  is not a deployable updater. Release signing, image confirmation, rollback and interrupted-update
+  recovery are still unverified.
+- A retained wireless OTA candidate must report bootloader/slot capacity, application Flash and
+  SRAM, update energy, OTA-on idle energy and an interrupted-update recovery test separately.
+- Audit ELF/HEX placement against the actual single-image and dual-slot budgets with
+  `scripts/hardware/audit_slot_capacity.py`; the release margin is mandatory and the existing
+  near-1 MiB search results are explicitly no-OTA only.
+- Final model-only power experiments disable active OTA service, telemetry and LEDs. A release
+  image with OTA is a distinct Pareto candidate, not an invisible build flag.
 
 ## Zephyr 3.7 LTS toolchain in the project container
 

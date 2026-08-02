@@ -1,5 +1,299 @@
 # Progress
 
+## 2026-08-01 Causal Evaluation And Final Source-Bound Rebuild
+
+- Replaced capped recurrent evaluation over widely spaced class-stratified timestamps with the
+  versioned `causal_recurrent_evaluation_v2` contract. Classification now selects one contiguous
+  window containing both classes; hidden/message/head-scheduler state resets only on an actual
+  index gap or declared sequence reset. Every split records the protocol and selection policy, and
+  every run manifest binds the evaluation hash to the exact checkpoint hash.
+- Added fail-closed checkpoint re-evaluation and cross-fold summary tools. Re-evaluated 88 retained
+  evaluation files (264 train/validation/test policies); the final audit found zero stale protocols
+  and every policy is `class_balanced_contiguous_causal_window`. Eight older official run trees were
+  removed because their checkpoint data fingerprints no longer matched current processed data;
+  they were not silently relabeled.
+- The corrected three-seed PM deployment report is
+  `runs/architecture/_exploratory/pm_deployable_contract_v2/report.json` (SHA-256 `cedae41b...`).
+  Validation/test QAT AUPRC is 0.63505 +/- 0.19862 / 0.67336 for baseline-d2,
+  0.92577 +/- 0.06270 / 0.85002 for wide-d2, 0.52160 +/- 0.21806 / 0.64143 for deep-d3 and
+  0.52895 +/- 0.22846 / 0.56487 for deep-d4. Baseline and wide-d2 are the measured host-resource
+  Pareto set. The old approximately 0.998 baseline conclusion is invalid and must not be cited.
+- Corrected full-channel Fire cross-fold test AUPRC is 0.95544/0.60293/0.83849/0.44711 for
+  teacher/student/AutoRole/QAT; PM-only is 0.98950/0.31907/0.87914/0.44755. These results expose a
+  real current QAT failure under causal evaluation; the integer parity bridge works, but current
+  Q7 training does not preserve task quality.
+- Rebuilt all four validation-median QAT firmware rows after freezing current source. Baseline,
+  wide, deep-3 and deep-4 use 35,204/131,236/131,364/130,740 B linked Flash and
+  13,964/14,412/14,476/14,348 B static SRAM. Their report hashes are
+  `c103e385...`/`168a042e...`/`c215147a...`/`16e43e63...`; all bind source snapshot
+  `be68f753...`, checkpoint/evaluation lineage, generated header, diagnostic ELF and flashable HEX.
+- True scheduled conditional heads now execute only about 18.95% of message heads and 92.62% of
+  task heads on validation, saving an estimated 138.53 head MACs per node-step. Relative to dense,
+  validation coverage-adjusted AUPRC changes 0.36740 -> 0.37143 while calibrated F1 changes
+  0.53738 -> 0.52414; test AUPRC changes 0.48781 -> 0.48861 and calibrated F1
+  0.65440 -> 0.61919. Scheduled firmware costs 64 B Flash (32,780 versus 32,716 B), with the same
+  13,900 B static SRAM and 180 B workspace. It is a measurable sparse-execution tradeoff, not a
+  selected quality winner.
+- Rebuilt the zero-margin physical-Flash edges on the same source snapshot. Scalar
+  `(320,16,128,8,3)` exports 1,019,575 B and links at 1,048,496 B (80 B free); `m=9` overflows.
+  Direct-SMLAD `m=7` links at 1,048,128 B and `m=8` overflows. CMSIS tile-16 `m=2` exports
+  1,016,851 B and links at 1,048,244 B (332 B free); `m=3` overflows. These remain build-only
+  capacity brackets, not maximum stable deployed models.
+- Rebuilt both isolated OTA profiles. The default image is 29,780 B Flash / 13,516 B static SRAM;
+  BLE SMP is 166,176 B / 36,336 B and MCUboot is 32,642 B / 22,592 B. The OTA image fits the
+  442,368 B release budget with 275,856 B headroom and passes MCUboot header/TLV/address checks,
+  but uses the bundled test key and has no upload/confirm/rollback/power acceptance. The opt-in
+  clean build test passed `1 passed`.
+- Closed the earlier adversarial review counterexamples rather than relying on conflict-free
+  integration: multitask parents now bind the exact in-memory training view/normalization and
+  reject cross-seed reuse, unusable weights and internal seed mismatch; OTA acceptance requires a
+  unique fitting MCUboot domain and structurally valid image; conditional heads use quantized
+  scheduled duty credit, explicit validity/abstention and matching Python/integer/C++ cached-output
+  semantics. Focused regression tests preserve each former counterexample.
+- Verification commands passed: focused evaluation/export/capacity/firmware tests `69 passed`;
+  the final suite split at the command-runner time boundary passed `203 + 203 = 406`, with two
+  expected skips; every one of 26 retained OTA artifact hashes and
+  all nine deployment resource reports revalidated after compaction. Deleted 7,697 resource-build
+  intermediates and 1,483 OTA intermediates, retaining only report-referenced headers/ELFs/HEX plus
+  the signed OTA binary. The `make smoke` components also passed frozen sync, compileall, the full
+  split suite, an 8-step simulator and an 8-candidate architecture search. The code-length audit
+  has no file above 600 lines; the current maximum is 547. No raw PPK2 capture was touched.
+
+## 2026-08-01 Train-Time Periodic/Event Role Closure
+
+- Added a default-off scheduling extension to replay PPO. One deterministic hold controller runs
+  per environment, update masks are per node, held rewards remain in GAE, and only accepted gate
+  samples enter clipped likelihood, entropy and advantage normalization.
+- Transition update/switch penalties now enter the training reward before GAE. Existing every-step
+  runs remain the default with an all-true mask and zero transition cost. Focused rollout, masked
+  objective, CLI provenance and one-update integration tests pass `17 passed`.
+- Ran an intentionally short, paired CUDA acceptance probe on Indoor Fire PM using one seed and
+  eight updates. Every-step/periodic-4/event update rates were 1.0000/0.2500/0.2357; final AUPRC
+  was 0.6104/0.6586/0.6338 and energy proxy 3.3718/3.3806/3.3790 uJ. None improved from its own
+  initialization, so no schedule or convergence claim is made.
+
+## 2026-08-01 MetroPT-3 Bounded Online Virtual Views
+
+- Added a compact replay factory that records reset-safe `[start, stop)` source intervals and
+  materializes only one causal virtual-node window. Lag history cannot cross split, run, timestamp
+  gap or declared reset boundaries; seeded noise is keyed by absolute source coordinates so
+  overlapping windows are bit-identical independent of sampling order.
+- On the full 1,516,948-step MetroPT-3 artifact, dense eight-view `x+mask` would use 1,456,270,080 B
+  and February alone 206,256,000 B. A 64-step online window uses 61,440 B, 63,488 B including event
+  targets, and 252,416 B for all temporal multitask arrays; train contains 36 reset-safe segments.
+- This removes full virtual-tensor materialization, not source residency: observed load peak RSS was
+  about 305 MiB unnormalized and 521 MiB normalized. Focused online/materialized-view, replay,
+  temporal-task and Metro tests pass `21 passed`.
+- Ran one bounded CUDA training smoke on the deterministic 64-step/eight-view window. Across three
+  epochs the joint loss fell 1.4961 -> 1.1845 -> 1.0325; reconstruction, forecast, aggregation and
+  event components all fell. Checkpoint SHA-256 is `52a66ec9...`. With no held-out window or repeated
+  seeds this is interface/trainability evidence only.
+
+## 2026-08-01 Auditable QAT-To-Firmware Pareto Closure
+
+- The stricter resume contract rejected the older stage set and ran 48 fresh stages (four shapes,
+  three seeds, teacher/student/AutoRole/QAT). An immediate repeat reused 48/48 stages and trained
+  0, proving the current checkpoint/data/config/budget lineage gate.
+- Validation-median QAT seeds were exported for every candidate; export ran the Python integer
+  parity check and each exact checkpoint linked as a CMSIS tile-16 Zephyr image. The final
+  source-bound report SHA-256 is `cedae41b...`; resource report hashes are listed in the newer
+  causal-evaluation section above.
+- The original numbers in this campaign used an invalid recurrent evaluation sampling protocol.
+  They are superseded by the complete causal re-evaluation above: validation/test QAT AUPRC is
+  0.63505/0.67336, 0.92577/0.85002, 0.52160/0.64143 and 0.52895/0.56487 for baseline, wide-2,
+  deep-3 and deep-4. The measured host-resource Pareto set is baseline plus wide-2.
+- Capacity and quality evidence now distinguishes a flashable Intel HEX identity from a
+  path-sensitive diagnostic ELF. Source snapshot, Zephyr/CMSIS module revisions, SDK/compiler,
+  generated header, checkpoint, manifest and evaluation hashes are validated when loading a report.
+
+## 2026-08-01 Intel Topology Curriculum And Split-Safe Event Task
+
+- Added `prepare_replay_task.py` and a split-independent v2 event injector. Train, validation and
+  test use independent deterministic seed streams; injected signal respects the source observation
+  mask while labels retain complete generated ground truth. Existing labels, unsafe output paths
+  and overwrite attempts fail closed.
+- Rebuilt `intel_full` and `intel_event_seed23` after finding a graph-direction defect. The graph
+  contract is source-to-destination, so bounded mailboxes require capping incoming sources per
+  receiver rather than outgoing destinations per sender. The corrected artifact has shape
+  `(65536, 54, 4)`, 216 edges, maximum indegree four and output fingerprint
+  `a188c2d151af927fc751bb63dd0b8157723e1aea425cf323b43f5ea1d1bfc23e`.
+- Coordinate-derived Intel edges now record registered-coordinate provenance and the explicit
+  claim `not_radio_link_trace`. Connectivity-file and hybrid modes retain distinct provenance.
+- Trained a four-epoch AMP-FP16 teacher/student warm start. The decentralized student reaches
+  validation AUPRC 0.57998 and test AUPRC 0.24682 versus random baselines 0.07885/0.05758. The
+  generated event task, short training and validation-to-test shift make this a warm-start probe,
+  not final task evidence.
+- Rejected the first 36 topology outputs after an audit proved that degree truncation disconnected
+  nominal star, mesh and random-connected graphs at 54 nodes/four mailbox slots. Named exact
+  topologies now fail when their required degree cannot fit; random-connected starts from a
+  degree-bounded Hamiltonian path, every declared family is connectivity-checked, and the held-out
+  family is now only `line`. Replay loading also rejects global train/validation/test overlap.
+- Re-ran all 36 paired CUDA topology jobs from the regenerated student checkpoint. At coefficient
+  zero, direct AUPRC is 0.24216/0.25000/0.23567 for real/seeded-virtual/whole-episode-hybrid, and
+  attempted hops are 1.97097/0.96730/1.34076. Latent-2 AUPRC is 0.19421/0.20216/0.18838 and uses
+  fewer hops. Coefficient 1 changes mean energy by less than 0.027% in every group; the four-update
+  artifacts prove connected topology scheduling and hop accounting only and remain
+  `paper_eligible: false`. The accepted result hashes are `fe7d4c8f...`, `1e04e1f9...` and
+  `cb56b6a1...`; the student checkpoint hash is `f178951e...`.
+
+## 2026-08-01 Operator, Memory And Fleet Host Closure
+
+- Built the D1--D4 repeated-operator image with a 256-operation envelope at 22,574 B Flash and
+  7,808 B static SRAM. D3 is CPU message serialization and D4 is mailbox construction/update; no
+  radio-energy claim is attached to either marker.
+- The earlier architecture screen in this section is superseded by the causal, source-bound
+  exact-QAT rebuild above. Corrected validation means are 0.92577/0.52160/0.52895 for
+  wide-2/deep-3/deep-4; wide-2 is best inside this small approximately 100k group, but no
+  larger-task NAS claim follows.
+- Graph lifetime reuse reduces modeled scratch from 1,056 to 500 B for the wide candidate, 920 to
+  572 B for deep-3, and 848 to 500 B for deep-4. CMSIS tile 16 uses 636 B scratch versus 828 B for
+  tile 64 at 131,312 B linked Flash in the current exact-QAT build. Direct SMLAD and tile-16 still
+  need board energy and latency before selection.
+- Corrected capacity reports to include the absolute source config, canonical config SHA-256,
+  sensor/task/role/message/mailbox I/O contract and the exact firmware kernel name. Width 289 is a
+  width-linked edge at 1,014,445 parameters and 1,043,340 linked bytes, leaving 5,236 bytes; width
+  290 overflows by 1,736 bytes. It is not a safe release configuration.
+- Added a read-only fleet manifest and canary planner for wired USB DFU, BLE SMP and mesh BLOB
+  candidates. Duplicate YAML keys, public-dataclass validation bypasses, UID/probe/current-image or
+  artifact-hash mismatch all fail closed. Five nodes schedule as 1/2/2; thirty schedule as
+  1/5/5/5/5/5/4. Plans remain explicitly non-executable until signing, transport execution,
+  test-boot confirmation and rollback recovery are implemented.
+
+## 2026-08-01 Repeated PPK2 Closure And Artifact Retention
+
+- Restored all D0--D7 connections after separate power and logic controls. The all-channel 5.5 s
+  probe passed the D7 preamble, D0 open-gate check and raw integrity with no counter gaps, illegal
+  range, saturation or unexpected D6 fault activity.
+- Completed five independent marker-v2 captures. Each contains 15,350,048 samples over 153.50048 s,
+  a closed D0 gate, five D5 boundaries, valid D7 framing and no sustained overcurrent. Mean sleep
+  power is 12.8496 uW (CV 2.17%). Per-run median inference energy CV is 0.45% sentinel, 0.54% scout,
+  0.11% relay and 0.46% reporter, so further long repeats are not decision-useful now.
+- Aggregation is reproducible with `scripts/hardware/ppk2.py aggregate-series`; all five per-capture
+  analyses still aggregate after raw retention cleanup. The repeated provisional compute value is
+  6.48459 uJ for non-relay inference, while the observed one-neighbor relay value is 7.64359 uJ.
+- Added fail-closed `ppk2.py prune-raw`: it requires a complete capture manifest, valid raw and
+  marker gates, matching byte count, complete role analysis and exact raw SHA-256 before an explicit
+  deletion flag is honored. Unit/integration PPK2 tests pass `30 passed`.
+- Removed 245,600,768 B of analyzed raw data: cycles 4/5 of the five-repeat series and two
+  superseded 59 MiB role traces. Their manifest, analysis, raw SHA and deletion tombstone remain.
+  Removed six small aborted or superseded probe directories whose findings are already represented
+  by retained controls. `artifacts/power` fell from 422 MiB to 182 MiB; three complete raw repeats,
+  the power/logic/all-channel controls and the open-circuit control remain.
+- Default future long experiments now stop after three independent power cycles. They extend to at
+  most five without explicit review only when a key metric CV exceeds 5%, candidate ordering lies
+  near measurement variation, integrity fails, or a paper protocol requires more evidence.
+- Automation is now reported in two scopes. Same-firmware repeated measurement can run without
+  moving SW6, but end-to-end reflash-then-measure is not ready because node 0 stays in `nRF ONLY`
+  and no external P18 programmer serial is configured.
+
+## 2026-08-01 First PPK2 Energy Feedback Loop
+
+- A matched J2 control resolved the apparent low-power anomaly. With identical node-0 firmware and
+  P21 3.0 V Source Meter wiring, the stable SLEEP interval measured 1,907.670 uA when J2 was
+  disconnected and 4.627 uA when J2 powered the isolated DK/interface domains. The disconnected
+  condition is rejected as voltage-follower/support-domain leakage or back-power, not DUT sleep.
+- The J2-connected role capture contains 15,350,048 samples over 153.50048 s with zero counter gaps,
+  invalid ranges or ADC saturation. It has a valid D7 preamble, one closed D0 trial gate and five
+  D5 role boundaries. Raw SHA-256 is
+  `e066d606fd8c3953a71cf50b9eb61760737775a72242f534ba2cf5052490191e`.
+- Provisional 30 s role energies are SLEEP 403.691 uJ, SENTINEL 625.968 uJ, SCOUT 1,304.915 uJ,
+  RELAY 916.866 uJ and REPORTER 847.218 uJ. Exact D2 inference bursts give idle-subtracted medians
+  of 6.458/6.461/7.629/6.513 uJ for sentinel/scout/relay/reporter. These are one-power-cycle results;
+  `Calibrated=0` and the missing official-app CSV golden keep `paper_eligible=false`.
+- Added a provenance-checked energy-profile loader and replay-PPO CLI wiring. Measured compute energy
+  can be used only with explicit provisional opt-in; legacy sensing/communication/message constants
+  remain labelled placeholders, and task-head cost is zero because firmware does not yet skip it.
+- Completed 50 paired CUDA runs across direct and latent-d2 RMAPPO, five seeds and energy
+  coefficients 0/0.05/0.15/0.5/1.0. At coefficient 1.0, direct mean energy falls from 3.343801 to
+  3.102812 uJ (-7.207%) while mean AUPRC is 0.551466 versus 0.541096 at zero coefficient. Latent-d2
+  falls only 0.221%, and latent shuffling remains nearly neutral. This is a short replay diagnostic,
+  not a model-quality or convergence claim. The high-coefficient artifact SHA-256 is
+  `896b924ccf1311fa8ea3fdc28a7d0a994948988ac3f380416ab0f162ad3224b1`.
+- Marker-v2 now brackets exact sensing, mailbox-update and message-serialization work instead of
+  whole roles. The trace verifier was corrected to enforce minimum widths only for framing D5 plus
+  the separately parsed D0/D7 contract; short D1--D4 workload intervals remain valid. Focused PPK2
+  trace and energy tests pass: `22 passed`.
+- PPK2 output was explicitly shut down before the SW6 flash handoff. In `nRF ONLY`, LEDs and the
+  interface MCU/J-Link signal path are intentionally isolated; J2 is the programming connector and
+  J3 is target USB, not J-Link. The handoff exposed a missing power invariant: SW10=`ON` selects
+  P21, so PPK-output-OFF + SW6=`DEFAULT` left the nRF target unpowered and produced weak rapid LED
+  flicker through leakage/back-power paths. Isolating all PPK wiring and setting SW10=`OFF` restored
+  normal J2 power immediately. Node 0 then enumerated as `001050215937`, and shortly afterward all
+  five configured probes enumerated with no missing serials.
+- Marker-v2 rebuilt with Zephyr 3.7/SDK 0.16.8 at 22,574 B Flash and 7,808 B static RAM. The first
+  OpenOCD attach proved the exact target and 3.300 V VTref but found APPROTECT; a serial-targeted
+  `nrf52_recover` erased/unlocked only node 0, programmed the image, reported `Verified OK`, reset,
+  and a separate reconnect/read-only `verify_image` exited successfully. Firmware HEX SHA-256 is
+  `05b6fc741f11e65178331b080a05f59b86a16a90835553bce0074f5fe1e93725`.
+- The restored harness and a power-pair-only retry both stopped on a five-consecutive-sample
+  software cutoff. Offline comparison corrected the initial short-circuit interpretation: two
+  known-good traces have 186--230 mA instantaneous startup peaks, while `>20 mA` lasts only 42
+  samples / 0.42 ms. Five samples / 0.05 ms therefore rejected normal inrush and was not a valid
+  wiring-fault discriminator.
+- A VOUT-open/GND-only 3.0 V control completed 200,032 samples / 2.00032 s below a 5 mA cutoff. After
+  the breadboard rails were separated, the evidence-derived 20 mA / 100-consecutive-sample cutoff
+  passed a 1.5 s P21 power-pair trial. Its 250,048 samples have zero counter gaps or saturation, the
+  longest `>20 mA` run is the same 42 samples / 0.42 ms, and the post-boot stable median is 3.88 uA.
+  Output and sampling were explicitly confirmed off afterward.
+- The passing rerouted capture discarded 79,616 delayed bytes after the prior sampling-stop command
+  before metadata. A new bounded quiet-window drain kept all 40 metadata keys clean; focused PPK2
+  capture, trace and energy regression passes `23 passed`.
+- After the independent planner, topology-regime, alias-contract, service-power and board-farm
+  changes were assembled, focused regression passed `70 passed in 1.72s`; the full repository suite
+  passed `247 passed, 1 skipped in 16.93s`.
+- Logic VCC/GND were added as a separate physical stage. The matched 3.0 V run completed with the
+  exact same 3.878 uA stable median as power-only; stable mean changed from 4.604 to 4.614 uA, with
+  zero counter gaps, saturation or floating-input activity. Logic reference therefore adds no
+  measurable fixture load at this resolution.
+- A D0/D7-only 5.5 s probe passed the open-gate marker contract: four D7 highs of
+  101/100/101/100 samples, three 100-sample low gaps, exactly one D0 rise and no fall before the
+  intentionally early capture end. All six disconnected channels stayed low. The 650,048-sample
+  trace has zero counter gaps, invalid ranges or saturation and closed PPK output normally.
+- Integrated and reviewed whole-episode topology regimes, capability-gated alias planning and the
+  declared service-power state machine. The complete suite now passes `258 passed, 1 skipped in
+  17.44s`; compileall and `git diff --check` pass, and no hand-written source/test file exceeds 500
+  lines.
+
+## 2026-08-01 Expanded Training And Engine Work Plan
+
+- Added explicit work items for staged masked-reconstruction/prediction, graph completion,
+  detection/localization and CTDE resource-control training across physical, seeded virtual and
+  hybrid graphs. Source groups and derived virtual views must remain split-safe; graph-family and
+  fault holdouts are acceptance axes.
+- Added hop/payload/transition-aware measured costs, a static compute-graph lifetime/alias planner,
+  true conditional head/block skipping, and operator/kernel/tile/chunk energy Pareto profiling.
+  Predicted activation peak, linked static SRAM, RTOS/radio buffers, stack high-water and board
+  latency/energy remain separate calibrated measurements.
+- Implemented the first deployable-graph closure for the current dense int8 cell: a small static IR,
+  deterministic bank-aware FirstFit lifetime planner and exact lowerer for the hand-written C++
+  primary/secondary arenas. Default d2 reproduces 180 B activation + 256 B CMSIS accumulator =
+  436 B; message batch 2/tile 16 reproduces 212 + 128 = 340 B. Capacity reports now include a graph
+  hash, bank sizes, peak op and live tensor set while retaining the old formula as a temporary
+  divergence assertion. Planner/capacity/C++ workspace tests pass: `18 passed`.
+
+## 2026-08-01 OTA Cost Probe And Development Boundary
+
+- Confirmed that PPK2 D0--D7 cannot program the DUT. A no-rewire development loop must keep the
+  target supplied from monitored PPK VOUT while SW10=`ON`; the powered-off alternative isolates
+  PPK, uses SW10=`OFF` plus SW6=`DEFAULT` for standard J2 flashing, then restores nRF-only/P21.
+  Active SWD remains a separate power condition.
+- Audited the old `prj_ota.conf`: MCUmgr was silently disabled because ZCBOR was absent, so the old
+  image was not an updater. Repaired it as an explicitly non-production application footprint probe
+  with bounded MCUmgr buffers and isolated host signing dependencies under `uv --group ota`.
+- The original footprint-only repair measured 160,492 B / 34,928 B, but did not start Bluetooth.
+  The retained explicit BLE SMP startup prototype now measures 166,176 B Flash / 36,336 B static
+  SRAM versus the matched 29,780 B / 13,516 B no-OTA application: +136,396 B Flash and +22,820 B
+  static SRAM. It calls `bt_enable()`, advertises the MCUmgr UUID and exposes only image management;
+  it remains deliberately unauthenticated and non-production.
+- A Zephyr sysbuild completed with the signed prototype application and a 32,642 B MCUboot image. The
+  nRF52840 DK default layout reserves a 48 KiB boot partition, two 472 KiB image slots and 32 KiB
+  storage; MCUboot metadata/trailer leaves a 464 KiB application link region. Signing used MCUboot's
+  bundled RSA test key only; nothing was flashed, and upload,
+  confirmation, authentication and interrupted-update recovery remain untested.
+- Decision: OTA is a measured fallback candidate, not the default power/profile workflow. It
+  materially reduces internal model capacity and adds resident application SRAM plus idle/update
+  energy. Model-only, dormant-OTA and active-update power must be profiled as separate images.
+
 ## 2026-08-01 PPK2 No-Solder Wiring And Marker Firmware
 
 - Re-enumerated all five configured nRF52840 DK probes and PPK2 `D9BCD57B39C3`; the hardware
@@ -59,12 +353,10 @@
   linear, MLP, Conv1D, depthwise Conv1D and GRU timings are used only to screen the search space;
   the depthwise block's lower MAC count but worse host latency demonstrates why MACs cannot replace
   target-kernel measurements.
-- Ran a matched three-seed two-channel PM screen with one float epoch and eight QAT epochs. The
-  3,799-parameter depth-2 baseline gives validation/test QAT AUPRC 0.99962/0.99812 and is the only
-  whole quality/resource Pareto point. Roughly 100k-parameter wide-d2/deep-d3/deep-d4 candidates
-  give validation AUPRC 0.87173/0.90838/0.88456. This short saturated-task experiment supports
-  further deep/narrow exploration but does not identify a global optimum; an extra 30 QAT epochs
-  on one d3 seed did not recover the fixed-Q7 loss.
+- Ran the first matched three-seed two-channel PM screen with one float epoch and eight QAT epochs.
+  Its quality/resource numbers are retained as historical board-bring-up evidence but superseded
+  for model selection by the exact-checkpoint rebuild dated 2026-08-01 above. The newer run rejects
+  stale resumes and binds each validation-median QAT checkpoint to its linked HEX.
 - Built and ran the baseline plus all three roughly 100k candidates on separate real boards. The
   large candidates use about 129.6--130.2 KiB Flash and 14.5--14.7 KiB static SRAM and execute in
   about 6.5 ms on the 64 MHz core-scale measurement, versus roughly 0.55 ms for the baseline under
