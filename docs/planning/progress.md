@@ -232,6 +232,13 @@
   36.54%/42.17%, injected-event rates 7.448%/7.889%, and train-standardized validation mean shifts
   of 0.845 temperature, 0.988 humidity, 0.067 light and 1.406 voltage. Focused tests pass and no
   test values were read for this diagnosis.
+- Audited the legacy baselines before using them for drift decisions. The function named
+  `local_event_score` had normalized each node with the same-timestep all-node mean/std, violating
+  decentralized execution, and graph interpolation/gossip followed outgoing rather than incoming
+  source-to-destination edges. Local scoring is now strictly per-node/current-value; the old
+  spatial normalization is exposed as `centralized_spatial`, receiver-side graph direction has
+  regression coverage, and an unused duplicate baseline module was removed. The older smoke
+  `local_only` numbers are invalid as decentralized evidence; focused tests pass `6 passed`.
 - Added `prepare_replay_task.py` and a split-independent v2 event injector. Train, validation and
   test use independent deterministic seed streams; injected signal respects the source observation
   mask while labels retain complete generated ground truth. Existing labels, unsafe output paths

@@ -129,6 +129,12 @@
   event prevalence changes by only 0.44 percentage points. The first remedy to test is therefore
   deployable local temporal centering and mask-aware robustness, not validation-fitted global
   normalization or another test-set calibration. Split audits default closed against test.
+- A baseline name is part of the CTDE contract. The historical `local_event_score` standardized
+  across all nodes at the same timestep and therefore was centralized despite its name. It is now
+  a strictly local monotonic score, while the cross-node variant is named
+  `centralized_spatial_event_score`. Graph baselines must aggregate incoming sources for the
+  repository's source-to-destination edge convention. Historical smoke baseline values using the
+  old implementations must not be cited as decentralized comparisons.
 - AutoRole mailbox rows are receiver-centric: `edge_index[0]` is source and `edge_index[1]` is
   destination. Any real-data adapter must cap indegree, not outdegree. The earlier Intel kNN graph
   violated this and could be silently truncated downstream; corrected preprocessing refuses such a

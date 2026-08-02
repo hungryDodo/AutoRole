@@ -1,9 +1,17 @@
 import numpy as np
 
-from autorole.baselines.methods import evaluate_baselines
+from autorole.baselines.methods import (
+    evaluate_baselines,
+    gossip_consensus,
+    graph_interpolation,
+)
 from autorole.data.types import SensorGraphData, SplitInfo
 from autorole.metrics import binary_metrics
-from autorole.tasks.event_detection import event_detection_metrics, local_event_score
+from autorole.tasks.event_detection import (
+    centralized_spatial_event_score,
+    event_detection_metrics,
+    local_event_score,
+)
 from autorole.tasks.event_injection import inject_event_on_background
 from autorole.tasks.localization import derived_localization_metrics
 from autorole.tasks.masked_reconstruction import make_masked_reconstruction, reconstruction_metrics
@@ -59,6 +67,31 @@ def test_binary_metrics_include_dependency_free_auc_with_ties():
 
     assert metrics["auroc"] == 0.875
     assert np.isclose(metrics["auprc"], 5.0 / 6.0)
+
+
+def test_local_event_score_does_not_read_other_nodes() -> None:
+    first = np.asarray([[[1.0], [0.0], [0.0]]], dtype=np.float32)
+    changed_neighbors = np.asarray([[[1.0], [20.0], [-10.0]]], dtype=np.float32)
+
+    assert local_event_score(first)[0, 0] == local_event_score(changed_neighbors)[0, 0]
+    assert centralized_spatial_event_score(first)[0, 0] != (
+        centralized_spatial_event_score(changed_neighbors)[0, 0]
+    )
+
+
+def test_graph_baselines_follow_source_to_destination_edges() -> None:
+    data = SensorGraphData(
+        x=np.asarray([[[2.0], [9.0], [50.0]]], dtype=np.float32),
+        mask=np.asarray([[[1.0], [0.0], [1.0]]], dtype=np.float32),
+        timestamps=np.asarray([0]),
+        node_ids=["source", "destination", "unrelated"],
+        channel_names=["value"],
+        edge_index=np.asarray([[0], [1]], dtype=np.int64),
+    )
+
+    assert graph_interpolation(data)[0, 1, 0] == 2.0
+    consensus = gossip_consensus(np.asarray([[2.0, 10.0, 50.0]]), data, rounds=1)
+    np.testing.assert_allclose(consensus, [[2.0, 6.0, 50.0]])
 
 
 def test_reconstruction_baselines_score_only_held_out_values():

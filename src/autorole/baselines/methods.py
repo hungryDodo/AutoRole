@@ -4,15 +4,19 @@ import numpy as np
 
 from autorole.data.types import SensorGraphData
 from autorole.metrics import mae, rmse
-from autorole.tasks.event_detection import event_detection_metrics, local_event_score
+from autorole.tasks.event_detection import (
+    centralized_spatial_event_score,
+    event_detection_metrics,
+    local_event_score,
+)
 from autorole.tasks.masked_reconstruction import make_masked_reconstruction
 
 
 def _neighbors(data: SensorGraphData) -> list[list[int]]:
     out = [[] for _ in data.node_ids]
     if data.edge_index is not None:
-        for s, d in data.edge_index.T:
-            out[int(s)].append(int(d))
+        for source, destination in data.edge_index.T:
+            out[int(destination)].append(int(source))
     return out
 
 
@@ -98,6 +102,9 @@ def evaluate_baselines(data: SensorGraphData, task: str = "masked_reconstruction
         if labels is not None:
             results["local_only"] = event_detection_metrics(score, labels)
             results["gossip_consensus"] = event_detection_metrics(gossip_consensus(score, sub), labels)
+            results["centralized_spatial"] = event_detection_metrics(
+                centralized_spatial_event_score(sub.x), labels
+            )
     n = len(sub.node_ids)
     rng = np.random.default_rng(0)
     results["fixed_duty_cycle"] = {"awake_ratio": float(((np.arange(n) % 4) != 0).mean())}
