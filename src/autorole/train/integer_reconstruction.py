@@ -9,6 +9,7 @@ import torch
 
 from autorole.data.types import SensorGraphData
 from autorole.export.integer_reference import IntegerAutoRoleReference
+from autorole.graph.regimes import topology_sha256
 from autorole.graph.topology import edge_index_to_topology
 from autorole.models.cell import AutoRoleCell
 from autorole.models.quant import quantize_array_q7, round_half_away_from_zero
@@ -55,6 +56,7 @@ def _assert_exact(
     task_output: torch.Tensor,
     action: torch.Tensor,
     step: int,
+    task_output_scale: float,
 ) -> None:
     expected = {
         "hidden": np.stack([state.hidden for state in reference_states]),
@@ -67,7 +69,9 @@ def _assert_exact(
         "hidden": quantize_array_q7(hidden[0].detach().cpu().numpy())[0],
         "role": quantize_array_q7(role[0].detach().cpu().numpy())[0],
         "message": quantize_array_q7(outgoing[0].detach().cpu().numpy())[0],
-        "task": quantize_array_q7(task_output[0].detach().cpu().numpy())[0],
+        "task": quantize_array_q7(
+            task_output[0].detach().cpu().numpy() / float(task_output_scale)
+        )[0],
         "action": _q8(action[0]),
     }
     for name in expected:
@@ -115,6 +119,7 @@ def _evaluate_path(
     expected = np.asarray(task.reconstruction_target[:steps], dtype=np.float32)
     model.reset_head_execution_schedule()
     reference.reset_head_execution_counters()
+    reference.reset_numeric_profile()
     for offset in range(steps):
         if offset and (
             int(source[offset]) != int(source[offset - 1]) + 1
@@ -153,10 +158,15 @@ def _evaluate_path(
             task_output,
             model.decode_role(role).gates,
             offset,
+            reference.task_output_scale,
         )
         active = selected[offset]
         if np.any(active):
-            integer_task = np.stack([state.task_logits for state in states]) / 128.0
+            integer_task = (
+                np.stack([state.task_logits for state in states])
+                * reference.task_output_scale
+                / 128.0
+            )
             predictions.append(integer_task[active])
             targets.append(expected[offset][active])
         if use_messages:
@@ -178,6 +188,7 @@ def _evaluate_path(
         "metrics": _metrics(prediction, target),
         "qat_integer_max_lsb": 0,
         "head_execution": reference.head_execution_counters(),
+        "numeric_profile": reference.numeric_profile(),
     }
 
 
@@ -186,6 +197,8 @@ def evaluate_integer_masked_reconstruction(
     checkpoint: Mapping,
     header: str,
     *,
+    checkpoint_sha256: str,
+    processed_fingerprint: str,
     max_steps: int = 256,
     mask_ratio: float = 0.25,
     block_length: int = 8,
@@ -209,9 +222,31 @@ def evaluate_integer_masked_reconstruction(
     model.eval()
     slots = int(cfg["hardware"]["max_mailbox_neighbors"])
     reference = IntegerAutoRoleReference.from_header(header, max_neighbors=slots)
+    expected_stage = str(checkpoint.get("stage"))
+    expected_data = str(checkpoint.get("data_fingerprint"))
+    for value, name in (
+        (checkpoint_sha256, "checkpoint SHA-256"),
+        (processed_fingerprint, "processed fingerprint"),
+    ):
+        if (
+            not isinstance(value, str)
+            or len(value) != 64
+            or any(character not in "0123456789abcdef" for character in value.lower())
+        ):
+            raise ValueError(f"integer reconstruction has invalid {name}")
+    if (
+        reference.export_has_trained_checkpoint is not True
+        or reference.export_qat_q7 is not True
+        or reference.export_checkpoint_sha256 != checkpoint_sha256
+        or reference.export_checkpoint_stage != expected_stage
+        or reference.export_data_fingerprint != processed_fingerprint
+        or expected_data != processed_fingerprint
+    ):
+        raise ValueError("integer header provenance differs from checkpoint/data evidence")
     if (
         reference.sensor_dim != int(cfg["model"]["sensor_dim"])
         or reference.task_dim != int(cfg["model"]["task_dim"])
+        or reference.task_output_scale_log2 != model.task_output_scale_log2
     ):
         raise ValueError("integer header dimensions differ from the Q7 checkpoint")
     topology, provenance = _topology(data, cfg)
@@ -246,6 +281,12 @@ def evaluate_integer_masked_reconstruction(
     )
     return {
         "schema": "autorole.integer-reconstruction-evaluation.v1",
+        "quantization_contract": reference.quantization_contract,
+        "export_checkpoint_sha256": reference.export_checkpoint_sha256,
+        "export_checkpoint_stage": reference.export_checkpoint_stage,
+        "export_data_fingerprint": reference.export_data_fingerprint,
+        "task_output_scale_log2": reference.task_output_scale_log2,
+        "task_output_storage_scale": reference.task_output_scale / 128.0,
         "split": "val",
         "held_out_test_consulted": False,
         "steps": steps,
@@ -254,6 +295,7 @@ def evaluate_integer_masked_reconstruction(
         "block_length": int(block_length),
         "mask_channels": list(task.provenance["mask_channels"]),
         "topology_provenance": provenance,
+        "topology_sha256": topology_sha256(topology),
         "full_messages": full,
         "local_only": local,
         "message_vs_local_rmse_reduction": float(reduction),

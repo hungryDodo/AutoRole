@@ -18,8 +18,15 @@
 #ifndef AUTOROLE_TASK_HEAD_OFF_RETAIN_PREVIOUS
 #define AUTOROLE_TASK_HEAD_OFF_RETAIN_PREVIOUS 1
 #endif
+#ifndef AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3
+#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3 0
+#endif
+#ifndef AUTOROLE_TASK_OUTPUT_SCALE_LOG2
+#define AUTOROLE_TASK_OUTPUT_SCALE_LOG2 0
+#endif
 
-#if (AUTOROLE_QUANT_CONTRACT_Q7_V1 + AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2) != 1
+#if (AUTOROLE_QUANT_CONTRACT_Q7_V1 + AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 + \
+     AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3) != 1
 #error "weights_autorole.h must declare exactly one supported Q7 numerical contract"
 #endif
 
@@ -27,8 +34,19 @@
 #error "legacy_q7_v1 requires argmax one-hot message conditioning"
 #endif
 
-#if AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 && !AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
-#error "continuous_q7_v2 requires continuous role-latent message conditioning"
+#if (AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 || \
+     AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3) && \
+    !AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
+#error "continuous Q7 contracts require continuous role-latent message conditioning"
+#endif
+
+#if AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3 != \
+    (AUTOROLE_TASK_OUTPUT_SCALE_LOG2 > 0)
+#error "task-output scale and numerical contract disagree"
+#endif
+
+#if AUTOROLE_TASK_OUTPUT_SCALE_LOG2 < 0 || AUTOROLE_TASK_OUTPUT_SCALE_LOG2 > 7
+#error "task-output scale log2 must be between zero and seven"
 #endif
 
 #if AUTOROLE_CONDITIONAL_HEAD_EXECUTION && !AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
@@ -332,11 +350,17 @@ static RoleLatentAction legacy_action_from_index(int index) {
 }  // namespace
 
 const char* autorole_quant_contract_name() {
-#if AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2
+#if AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3
+  return "continuous_q7_task_scale_v3";
+#elif AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2
   return "continuous_q7_v2";
 #else
   return "legacy_q7_v1";
 #endif
+}
+
+int autorole_task_output_scale_log2() {
+  return AUTOROLE_TASK_OUTPUT_SCALE_LOG2;
 }
 
 int autorole_activation_workspace_bytes() {

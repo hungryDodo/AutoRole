@@ -13,7 +13,11 @@ from autorole.data.synthetic import generate_synthetic_batch
 from autorole.export.int8_export import export_model_header
 from autorole.export.integer_reference import IntegerAutoRoleReference
 from autorole.models.cell import AutoRoleCell
-from autorole.models.quant import firmware_mailbox_metadata, quantize_array_q7
+from autorole.models.quant import (
+    firmware_mailbox_metadata,
+    quantize_array_q7,
+    task_output_scale_log2_from_config,
+)
 
 
 def _runtime_inputs(cfg: Dict, nodes: int, device: torch.device):
@@ -176,6 +180,11 @@ def run_quantization_recovery(
     qat_learning_rate: float | None = 3e-4,
     qat_distill_weight: float = 0.0,
 ) -> dict:
+    if task_output_scale_log2_from_config(cfg) != 0:
+        raise ValueError(
+            "quantization recovery supports only fixed-Q7 task output; use the "
+            "matched reconstruction task-scale pipeline for v3"
+        )
     seed = int(cfg.get("seed", 0))
     torch.manual_seed(seed)
     np.random.seed(seed)

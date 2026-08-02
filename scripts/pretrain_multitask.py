@@ -43,6 +43,7 @@ def main() -> None:
     parser.add_argument(
         "--quantization-mode", choices=("float", "qat_q7"), default="float"
     )
+    parser.add_argument("--task-output-scale-log2", type=int)
     for task, default in DEFAULT_TASK_WEIGHTS.items():
         parser.add_argument(f"--{task}-weight", type=float, default=default)
     parser.add_argument("--initial-checkpoint")
@@ -62,6 +63,10 @@ def main() -> None:
         cfg = load_config(args.config)
         if args.learning_rate is not None:
             cfg.setdefault("training", {})["learning_rate"] = args.learning_rate
+        if args.task_output_scale_log2 is not None:
+            cfg.setdefault("model", {}).setdefault("quantization", {})[
+                "task_output_scale_log2"
+            ] = args.task_output_scale_log2
         report = train_multitask_pretrain(
             load_sensor_graph(args.processed),
             cfg,

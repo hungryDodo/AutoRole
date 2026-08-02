@@ -6,6 +6,10 @@ from typing import Protocol
 
 from autorole.hardware.compute_graph import DeployGraph, OpSpec, ScratchSpec, TensorSpec
 from autorole.models.conditional_execution import ConditionalHeadExecution
+from autorole.models.quant import (
+    q7_quantization_contract_from_config,
+    task_output_scale_log2_from_config,
+)
 
 
 class ShapeLike(Protocol):
@@ -61,7 +65,8 @@ def lower_autorole_cell(
     role_message_condition = (
         "continuous_q7" if role_mode == "continuous" else "argmax_one_hot_q7"
     )
-    contract = "continuous_q7_v2" if role_mode == "continuous" else "legacy_q7_v1"
+    contract = q7_quantization_contract_from_config(cfg)
+    task_output_scale_log2 = task_output_scale_log2_from_config(cfg)
 
     state_input_dim = hidden + sensor_embed + 2 * msg_embed + 2
     state_hidden_dim = 2 * hidden
@@ -232,7 +237,14 @@ def lower_autorole_cell(
                 "task_logits",
                 relu=False,
                 predicate=task_predicate,
-                attrs={"off_output": "retain_previous"} if conditional.enabled else None,
+                attrs={
+                    "task_output_scale_log2": task_output_scale_log2,
+                    **(
+                        {"off_output": "retain_previous"}
+                        if conditional.enabled
+                        else {}
+                    ),
+                },
             ),
         ]
     )
@@ -244,6 +256,7 @@ def lower_autorole_cell(
         "cmsis_output_tile": cmsis_output_tile if use_cmsis_nn else None,
         "dense_kernel_id": dense_kernel_id,
         "quantization_contract": contract,
+        "task_output_scale_log2": task_output_scale_log2,
         "role_mode": role_mode,
         "role_message_condition": role_message_condition,
     }

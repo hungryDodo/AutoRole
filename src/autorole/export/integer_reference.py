@@ -9,6 +9,9 @@ import numpy as np
 
 
 _MACRO_RE = re.compile(r"^#define\s+(AUTOROLE_[A-Z0-9_]+)\s+(-?\d+)\s*$", re.MULTILINE)
+_STRING_MACRO_RE = re.compile(
+    r'^#define\s+(AUTOROLE_[A-Z0-9_]+)\s+"([^"]*)"\s*$', re.MULTILINE
+)
 _ARRAY_RE = re.compile(
     r"static const int8_t\s+(autorole_[a-zA-Z0-9_]+)\[\d+\]\s*=\s*\{([^}]*)\};",
     re.MULTILINE,
@@ -77,19 +80,38 @@ class IntegerAutoRoleReference:
         macros: dict[str, int],
         arrays: dict[str, np.ndarray],
         uint8_arrays: dict[str, np.ndarray] | None = None,
+        string_macros: dict[str, str] | None = None,
     ):
         self.macros = macros
         self.arrays = arrays
         self.uint8_arrays = {} if uint8_arrays is None else uint8_arrays
+        self.string_macros = {} if string_macros is None else string_macros
+        self.export_has_trained_checkpoint = (
+            macros.get("AUTOROLE_EXPORT_HAS_TRAINED_CHECKPOINT", 0) == 1
+        )
+        self.export_qat_q7 = macros.get("AUTOROLE_EXPORT_QAT_Q7", 0) == 1
+        self.export_checkpoint_sha256 = self.string_macros.get(
+            "AUTOROLE_EXPORT_CHECKPOINT_SHA256"
+        )
+        self.export_data_fingerprint = self.string_macros.get(
+            "AUTOROLE_EXPORT_DATA_FINGERPRINT"
+        )
+        self.export_checkpoint_stage = self.string_macros.get(
+            "AUTOROLE_EXPORT_CHECKPOINT_STAGE"
+        )
         legacy_contract = macros.get("AUTOROLE_QUANT_CONTRACT_Q7_V1", 0) == 1
         continuous_contract = (
             macros.get("AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2", 0) == 1
         )
-        if legacy_contract == continuous_contract:
+        scaled_task_contract = (
+            macros.get("AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3", 0)
+            == 1
+        )
+        if sum((legacy_contract, continuous_contract, scaled_task_contract)) != 1:
             raise ValueError("header must declare exactly one supported Q7 contract")
         if macros.get("AUTOROLE_Q7_FRACTION_BITS") != 7:
             raise ValueError("Q7 contracts require seven fractional bits")
-        self.continuous_role_message = continuous_contract
+        self.continuous_role_message = continuous_contract or scaled_task_contract
         if self.continuous_role_message != (
             macros.get("AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7", 0) == 1
         ):
@@ -111,6 +133,22 @@ class IntegerAutoRoleReference:
             raise ValueError("conditional head credit denominator must be 255")
         if self.conditional_head_execution and not self.continuous_role_message:
             raise ValueError("conditional head execution requires continuous role mode")
+        self.task_output_scale_log2 = int(
+            macros.get("AUTOROLE_TASK_OUTPUT_SCALE_LOG2", 0)
+        )
+        if (
+            not 0 <= self.task_output_scale_log2 <= 7
+            or scaled_task_contract != (self.task_output_scale_log2 > 0)
+        ):
+            raise ValueError("task-output scale disagrees with the Q7 contract")
+        self.task_output_scale = float(1 << self.task_output_scale_log2)
+        self.quantization_contract = (
+            "continuous_q7_task_scale_v3"
+            if scaled_task_contract
+            else "continuous_q7_v2"
+            if continuous_contract
+            else "legacy_q7_v1"
+        )
         if self.conditional_head_execution and (
             macros.get("AUTOROLE_MESSAGE_HEAD_OFF_RETAIN_PREVIOUS", 0) != 1
             or macros.get("AUTOROLE_TASK_HEAD_OFF_RETAIN_PREVIOUS", 0) != 1
@@ -137,6 +175,8 @@ class IntegerAutoRoleReference:
         else:
             self.legacy_action_table = None
         self.reset_head_execution_counters()
+        self._numeric_profile_enabled = False
+        self._numeric_layers: dict[str, dict[str, int]] = {}
 
     @classmethod
     def from_header(cls, path: str | Path, max_neighbors: int = 6) -> "IntegerAutoRoleReference":
@@ -151,7 +191,8 @@ class IntegerAutoRoleReference:
             name: np.fromstring(values, dtype=np.int16, sep=",").astype(np.uint8)
             for name, values in _U8_ARRAY_RE.findall(text)
         }
-        return cls(macros, arrays, uint8_arrays)
+        string_macros = dict(_STRING_MACRO_RE.findall(text))
+        return cls(macros, arrays, uint8_arrays, string_macros)
 
     def initial_state(self) -> IntegerState:
         return IntegerState(
@@ -193,6 +234,86 @@ class IntegerAutoRoleReference:
     def head_execution_counters(self) -> dict[str, int]:
         return dict(self._head_execution_counters)
 
+    def reset_numeric_profile(self, *, enabled: bool = True) -> None:
+        """Start a fresh, optional Q7 boundary-occupancy profile."""
+
+        self._numeric_profile_enabled = bool(enabled)
+        self._numeric_layers = {}
+
+    @staticmethod
+    def _boundary_count(values: np.ndarray) -> int:
+        array = np.asarray(values, dtype=np.int8)
+        return int(np.count_nonzero((array == -128) | (array == 127)))
+
+    def _record_numeric_layer(
+        self, layer: str, inputs: np.ndarray, outputs: np.ndarray
+    ) -> None:
+        if not self._numeric_profile_enabled:
+            return
+        row = self._numeric_layers.setdefault(
+            layer,
+            {
+                "calls": 0,
+                "input_elements": 0,
+                "input_q7_boundary": 0,
+                "output_elements": 0,
+                "output_q7_boundary": 0,
+                "output_min_q7": 127,
+                "output_max_q7": -128,
+            },
+        )
+        row["calls"] += 1
+        row["input_elements"] += int(inputs.size)
+        row["input_q7_boundary"] += self._boundary_count(inputs)
+        row["output_elements"] += int(outputs.size)
+        row["output_q7_boundary"] += self._boundary_count(outputs)
+        if outputs.size:
+            row["output_min_q7"] = min(
+                row["output_min_q7"], int(np.min(outputs))
+            )
+            row["output_max_q7"] = max(
+                row["output_max_q7"], int(np.max(outputs))
+            )
+
+    def numeric_profile(self) -> dict:
+        """Return JSON-safe dynamic activation and static parameter boundary counts."""
+
+        layers = {}
+        for name, values in sorted(self._numeric_layers.items()):
+            row = dict(values)
+            row["input_q7_boundary_fraction"] = (
+                row["input_q7_boundary"] / row["input_elements"]
+                if row["input_elements"]
+                else 0.0
+            )
+            row["output_q7_boundary_fraction"] = (
+                row["output_q7_boundary"] / row["output_elements"]
+                if row["output_elements"]
+                else 0.0
+            )
+            layers[name] = row
+        parameters = {}
+        for name, values in sorted(self.arrays.items()):
+            if not (name.endswith("_weight") or name.endswith("_bias")):
+                continue
+            parameters[name] = {
+                "elements": int(values.size),
+                "q7_boundary": self._boundary_count(values),
+                "q7_boundary_fraction": (
+                    self._boundary_count(values) / int(values.size)
+                    if values.size
+                    else 0.0
+                ),
+                "min_q7": int(np.min(values)) if values.size else 0,
+                "max_q7": int(np.max(values)) if values.size else 0,
+            }
+        return {
+            "boundary_definition": "int8_equals_negative_128_or_positive_127",
+            "boundary_is_clipping_risk_not_proof_of_prequantization_clipping": True,
+            "layers": layers,
+            "parameters": parameters,
+        }
+
     def _dense(self, x: np.ndarray, layer: str, output_dim: int, relu: bool) -> np.ndarray:
         x = np.asarray(x, dtype=np.int8).reshape(-1)
         weight = self.arrays[f"autorole_{layer}_weight"].reshape(output_dim, x.size)
@@ -206,6 +327,7 @@ class IntegerAutoRoleReference:
             if relu and value < 0:
                 value = 0
             output[out_idx] = _clamp_s8(value)
+        self._record_numeric_layer(layer, x, output)
         return output
 
     def _encode_sensor(self, sensor: np.ndarray, mask: np.ndarray) -> np.ndarray:

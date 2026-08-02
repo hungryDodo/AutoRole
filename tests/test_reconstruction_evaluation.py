@@ -88,3 +88,8 @@ def test_reconstruction_evaluation_pairs_message_paths_on_validation(
     assert report["full_messages"]["samples"] == report["local_only"]["samples"]
     assert report["full_messages"]["samples"] > 0
     assert np.isfinite(report["message_vs_local_rmse_reduction"])
+    assert report["task_output_scale_log2"] == 0
+    assert report["task_output_storage_scale"] == 1.0 / 128.0
+    profile = report["full_messages"]["numeric_range_profile"]
+    assert profile["q7_representable_range"] == [-1.0, 127.0 / 128.0]
+    assert profile["tensors"]["hidden"]["elements"] > 0

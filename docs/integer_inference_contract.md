@@ -1,6 +1,6 @@
 # Integer Inference Contract
 
-## Active continuous contract: `continuous_q7_v2`
+## Continuous contracts: `continuous_q7_v2` and task-scaled v3
 
 The continuous-role deployment contract is intentionally simple and bit-testable. The actor-kernel
 boundary and every tensor inside the hand-written firmware graph use signed Q0.7 storage:
@@ -17,6 +17,16 @@ boundary and every tensor inside the hand-written firmware graph use signed Q0.7
   independently to sensing/communication/compute/message/task gates as exact unsigned values
   `latent_q7 + 128`, and directly condition the message head. Argmax is retained only as
   legacy-compatible telemetry, not as the message input.
+
+`continuous_q7_task_scale_v3` changes only the external task-output storage semantics. Hidden
+state, messages, role latent, weights, biases, accumulators and requantization remain exactly the
+Q0.7 rules above. A raw task byte represents
+`raw * 2^AUTOROLE_TASK_OUTPUT_SCALE_LOG2 / 128`; the first retained candidate uses log2 `1`, so
+one LSB is `1/64` and the semantic range is `[-2.0, 1.984375]`. The task head is divided by two
+when initialized from its float parent, preserving its pre-quantization semantic output. Export,
+deployment hashes, the static compute graph, Python reference and firmware all fail closed when
+the v3 identifier and scale disagree. This widens task range without claiming per-layer affine
+quantization or changing physical model capacity.
 
 `legacy_q7_v1` remains a selectable baseline. It uses the same arithmetic but replaces the
 message-head role input with argmax Q7 one-hot. The same argmax selects one row from the exported
@@ -55,11 +65,11 @@ different weights.
 
 ## Acceptance Oracle
 
-`autorole.export.integer_reference.IntegerAutoRoleReference` parses either declared contract and
+`autorole.export.integer_reference.IntegerAutoRoleReference` parses all three declared contracts and
 executes the graph using integer-only Python operations. `tests/test_int8_golden.py` compiles the
 production C++ kernel with the same header and compares hidden state, role latent, five decoded
 gates, outgoing message, and every task logit across a seeded multi-step mailbox sequence. Separate
-goldens cover legacy v1 and continuous v2, including state-update depth three.
+goldens cover legacy v1, continuous v2 and task-scaled v3, including state-update depth three.
 
 QAT export independently exercises three non-empty mailbox slots with distinct payloads, ages and
 slot encodings, and compares the decoded unsigned-Q8 action in addition to every int8 output. The
@@ -74,7 +84,7 @@ uv run pytest -q tests/test_export.py tests/test_int8_golden.py
 ## Calibration Boundary
 
 `activation_scales_autorole.h` contains observed floating activation ranges. Under
-both Q7 contracts they are explicitly diagnostic-only; firmware does not pretend to consume
+all current Q7 contracts they are explicitly diagnostic-only; firmware does not pretend to consume
 them. A future contract may use per-layer weight scales, int32 bias, calibrated multipliers
 and shifts. Such a version must receive its own contract identifier and Python/C++ golden
 tests before it replaces Q7 v1.

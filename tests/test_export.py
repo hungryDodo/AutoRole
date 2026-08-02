@@ -77,8 +77,23 @@ def test_continuous_role_export_declares_v2_message_contract(tmp_path):
     text = out.read_text()
     assert '#define AUTOROLE_QUANT_CONTRACT_Q7_V1 0' in text
     assert '#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 1' in text
+    assert '#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3 0' in text
+    assert '#define AUTOROLE_TASK_OUTPUT_SCALE_LOG2 0' in text
     assert '#define AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7 1' in text
     assert '#define AUTOROLE_EXPORT_CHECKPOINT_SHA256 "untrained"' in text
+
+
+def test_scaled_task_output_declares_v3_contract(tmp_path):
+    cfg = load_config('configs/qat_q7_smoke.yaml')
+    cfg['model']['quantization']['task_output_scale_log2'] = 1
+    out = tmp_path / 'weights_scaled_task.h'
+
+    export_model_header(cfg, None, out)
+
+    text = out.read_text()
+    assert '#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 0' in text
+    assert '#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3 1' in text
+    assert '#define AUTOROLE_TASK_OUTPUT_SCALE_LOG2 1' in text
 
 
 def test_activation_calibration_header(tmp_path):

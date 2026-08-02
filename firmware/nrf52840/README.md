@@ -52,7 +52,10 @@ explicitly consumes them.
 `model.quantization.mode: qat_q7` enables firmware-exact fake quantization during training.
 Continuous-role exports use `continuous_q7_v2`, where the five-dimensional Q7 latent directly
 conditions the message head and independently decodes all five action gates. `legacy_q7_v1`
-remains the argmax-one-hot message baseline. QAT export automatically checks three recurrent steps
+remains the argmax-one-hot message baseline. `continuous_q7_task_scale_v3` keeps every internal
+tensor Q0.7 but interprets a task byte as
+`raw * 2^AUTOROLE_TASK_OUTPUT_SCALE_LOG2 / 128`; this gives selected task heads more semantic
+range without allocating another activation buffer. QAT export automatically checks three recurrent steps
 against the integer reference and fails
 closed on any mismatch. Host execution precision is independent: `training.precision: amp_fp16`
 uses CUDA AMP when available and records an FP32 fallback otherwise. Numeric plumbing is now

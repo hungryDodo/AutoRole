@@ -44,6 +44,7 @@ def _report(seed: int, stage: str, mode: str, rmse: float) -> dict:
             "epochs": 4,
             "steps_per_epoch": 64,
             "learning_rate": 0.0002,
+            "task_output_scale_log2": 0,
         },
         "evaluation": {
             "schema": "autorole.masked-reconstruction-evaluation.v1",

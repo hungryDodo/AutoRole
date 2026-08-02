@@ -7,7 +7,13 @@ from torch import nn
 import torch.nn.functional as F
 
 from autorole.models.conditional_execution import ConditionalHeadExecution
-from autorole.models.quant import Q7_SCALE, fake_quant_q7, fake_trunc_q7, q7_linear
+from autorole.models.quant import (
+    Q7_SCALE,
+    fake_quant_q7,
+    fake_trunc_q7,
+    q7_linear,
+    task_output_scale_log2_from_config,
+)
 from autorole.models.role_decoder import RoleActionTensor, build_role_decoder
 
 
@@ -42,6 +48,13 @@ class AutoRoleCell(nn.Module):
         self.quantization_mode = str(quant_cfg.get("mode", "float"))
         if self.quantization_mode not in {"float", "qat_q7"}:
             raise ValueError(f"unknown model quantization mode: {self.quantization_mode}")
+        task_scale_log2 = task_output_scale_log2_from_config(cfg)
+        if task_scale_log2 and (
+            self.quantization_mode != "qat_q7" or self.role_mode != "continuous"
+        ):
+            raise ValueError("scaled task output requires continuous-role Q7 inference")
+        self.task_output_scale_log2 = int(task_scale_log2)
+        self.task_output_scale = float(1 << self.task_output_scale_log2)
         if self.role_mode == "continuous" and role_latent_dim != role_count:
             raise ValueError(
                 "continuous role_latent_dim must equal role_count in the legacy export-compatible cell"
@@ -264,7 +277,7 @@ class AutoRoleCell(nn.Module):
                 qat_q7=True,
                 tanh=False,
             )
-            task = self._execute_head(
+            task_q7 = self._execute_head(
                 "task_head",
                 self.task_head,
                 h_next,
@@ -272,7 +285,7 @@ class AutoRoleCell(nn.Module):
                 qat_q7=True,
                 tanh=False,
             )
-            return h_next, role_logits, msg, task
+            return h_next, role_logits, msg, task_q7 * self.task_output_scale
 
         e = self.sensor_encoder(torch.cat([sensor, sensor_mask], dim=-1))
         a = self.aggregate(mailbox_msg, mailbox_meta)

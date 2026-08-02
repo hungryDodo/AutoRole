@@ -6,6 +6,8 @@ from collections.abc import Mapping, Sequence
 from math import ceil, isclose, isfinite
 from statistics import fmean, pstdev
 
+from autorole.models.quant import validate_task_output_scale_log2
+
 
 def reconstruction_optimization_contract(checkpoint: Mapping) -> dict:
     """Extract the persisted fields needed for a matched float/PTQ/QAT control."""
@@ -33,6 +35,11 @@ def reconstruction_optimization_contract(checkpoint: Mapping) -> dict:
         "epochs": len(history),
         "steps_per_epoch": len(source_indices),
         "learning_rate": learning_rate,
+        "task_output_scale_log2": validate_task_output_scale_log2(
+            cfg.get("model", {})
+            .get("quantization", {})
+            .get("task_output_scale_log2", 0)
+        ),
         "task_weights": {name: float(weights[name]) for name in sorted(weights)},
         "task_construction": {
             name: provenance.get(name)
@@ -112,6 +119,10 @@ def summarize_reconstruction_ablation(
                 "block_length",
                 "mask_channels",
                 "topology_provenance",
+                "topology_sha256",
+                "quantization_contract",
+                "task_output_scale_log2",
+                "task_output_storage_scale",
             )
         }
         if contract is None:

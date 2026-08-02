@@ -10,16 +10,17 @@ from typing import Mapping
 from autorole.hardware.capacity_estimates import canonical_sha256
 from autorole.train.deployable_contracts import (
     RESOURCE_KERNELS,
-    _RUNTIME_QUANT_FIELDS,
     _require_sha256,
     _shape_key,
     _validate_model_io,
     _validate_role_contract,
+    _validate_runtime_quantization,
     quality_deployment_contract,
     validate_quality_contract,
     validate_quality_contracts,
 )
 from autorole.utils.provenance import verify_file_evidence
+
 
 def _validate_report_contract(report: Mapping[str, object]) -> None:
     if (
@@ -120,22 +121,17 @@ def _validate_report_contract(report: Mapping[str, object]) -> None:
         raise ValueError("resource report candidates must be a JSON array")
     model_io = _validate_model_io(report.get("model_io_contract"), "resource report")
     contract = report.get("contract")
-    expected = (
-        "continuous_q7_v2"
+    valid_contracts = (
+        {"continuous_q7_v2", "continuous_q7_task_scale_v3"}
         if model_io.get("role_mode") == "continuous"
-        else "legacy_q7_v1"
+        else {"legacy_q7_v1"}
     )
-    if contract != expected:
+    if contract not in valid_contracts:
         raise ValueError("resource report role mode and quantization contract disagree")
     role_contract = report.get("role_contract")
     quantization = report.get("quantization_runtime_contract")
     _validate_role_contract(role_contract, model_io, "resource report")
-    if not isinstance(quantization, Mapping) or not _RUNTIME_QUANT_FIELDS.issubset(
-        quantization
-    ):
-        raise ValueError("resource report is missing its runtime quantization contract")
-    if quantization.get("contract_id") != contract:
-        raise ValueError("resource report quantization contracts disagree")
+    _validate_runtime_quantization(contract, quantization, "resource report")
     if not isinstance(report.get("training_quantization_config"), Mapping):
         raise ValueError("resource report is missing its training quantization config")
     kernel = report.get("kernel")

@@ -234,7 +234,10 @@ def test_deployable_reconstruction_uses_model_task_head(tmp_path: Path) -> None:
     assert payload["cfg"]["model"]["task_dim"] == 2
 
 
-def test_multitask_qat_requires_and_exports_deployable_parent(tmp_path: Path) -> None:
+@pytest.mark.parametrize("task_output_scale_log2", [0, 1])
+def test_multitask_qat_requires_and_exports_deployable_parent(
+    tmp_path: Path, task_output_scale_log2: int
+) -> None:
     processed = tmp_path / "processed"
     data = _fixture(processed)
     float_dir = tmp_path / "float"
@@ -257,9 +260,13 @@ def test_multitask_qat_requires_and_exports_deployable_parent(tmp_path: Path) ->
     )
 
     qat_dir = tmp_path / "qat"
+    qat_cfg = _config()
+    qat_cfg["model"].setdefault("quantization", {})[
+        "task_output_scale_log2"
+    ] = task_output_scale_log2
     report = train_multitask_pretrain(
         data,
-        _config(),
+        qat_cfg,
         processed=processed,
         out_dir=qat_dir,
         epochs=1,
@@ -279,4 +286,12 @@ def test_multitask_qat_requires_and_exports_deployable_parent(tmp_path: Path) ->
     assert payload["checkpoint_schema"] == "autorole.multitask-qat.v1"
     assert payload["cfg"]["model"]["quantization"]["mode"] == "qat_q7"
     assert payload["cfg"]["model"]["quantization"]["sensor_input"]["fraction_bits"] == 7
-    assert "AUTOROLE_EXPORT_QAT_Q7 1" in header.read_text(encoding="utf-8")
+    initialization = payload["task_output_scale_initialization"]
+    assert (initialization is not None) == (task_output_scale_log2 == 1)
+    if initialization is not None:
+        assert initialization["task_head_divisor"] == 2.0
+    text = header.read_text(encoding="utf-8")
+    assert "AUTOROLE_EXPORT_QAT_Q7 1" in text
+    assert (
+        "AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3 1" in text
+    ) == (task_output_scale_log2 == 1)

@@ -8,11 +8,55 @@ import numpy as np
 import torch
 
 from autorole.data.types import SensorGraphData
+from autorole.graph.regimes import topology_sha256
 from autorole.graph.topology import edge_index_to_topology
+from autorole.hardware.capacity_estimates import quantization_contract
 from autorole.models.cell import AutoRoleCell
 from autorole.tasks.temporal_multitask import build_temporal_multitask
 from autorole.train.multitask_pretrain import TemporalPretrainHeads
 from autorole.train.routing import policy_topology_from_config, route_neighbor_messages
+
+
+def _update_range_profile(profile: dict, name: str, values) -> None:
+    array = np.asarray(
+        values.detach().cpu().numpy() if isinstance(values, torch.Tensor) else values,
+        dtype=np.float64,
+    )
+    if not array.size:
+        return
+    low, high = -1.0, 127.0 / 128.0
+    row = profile.setdefault(
+        name,
+        {
+            "elements": 0,
+            "outside_q7": 0,
+            "at_or_outside_q7_boundary": 0,
+            "min": float("inf"),
+            "max": float("-inf"),
+        },
+    )
+    row["elements"] += int(array.size)
+    row["outside_q7"] += int(np.count_nonzero((array < low) | (array > high)))
+    row["at_or_outside_q7_boundary"] += int(
+        np.count_nonzero((array <= low) | (array >= high))
+    )
+    row["min"] = min(row["min"], float(np.min(array)))
+    row["max"] = max(row["max"], float(np.max(array)))
+
+
+def _finalize_range_profile(profile: dict) -> dict:
+    output = {}
+    for name, raw in sorted(profile.items()):
+        row = dict(raw)
+        row["outside_q7_fraction"] = row["outside_q7"] / row["elements"]
+        row["at_or_outside_q7_boundary_fraction"] = (
+            row["at_or_outside_q7_boundary"] / row["elements"]
+        )
+        output[name] = row
+    return {
+        "q7_representable_range": [-1.0, 127.0 / 128.0],
+        "tensors": output,
+    }
 
 
 def _topology(data: SensorGraphData, cfg: dict):
@@ -71,6 +115,7 @@ def _evaluate_path(
     predictions = []
     expected = []
     nodes = []
+    range_profile = {}
     model.reset_head_execution_schedule()
     for offset in range(steps):
         if offset and (
@@ -81,7 +126,7 @@ def _evaluate_path(
             messages.zero_()
             metadata.zero_()
             model.reset_head_execution_schedule()
-        hidden, _, outgoing, task_output = model.forward_step(
+        hidden, role, outgoing, task_output = model.forward_step(
             values[offset : offset + 1],
             masks[offset : offset + 1],
             hidden,
@@ -91,8 +136,27 @@ def _evaluate_path(
         reconstruction = (
             task_output if deployable_head else heads.reconstruction(hidden)
         )[0].cpu().numpy()
+        _update_range_profile(range_profile, "sensor_input", values[offset])
+        _update_range_profile(range_profile, "hidden", hidden)
+        _update_range_profile(range_profile, "role_latent", role)
+        _update_range_profile(range_profile, "outgoing_message", outgoing)
+        task_storage = task_output / model.task_output_scale
+        _update_range_profile(range_profile, "task_output_storage", task_storage)
         active = selected[offset]
         if np.any(active):
+            _update_range_profile(
+                range_profile,
+                (
+                    "masked_task_output_storage"
+                    if deployable_head
+                    else "masked_auxiliary_reconstruction"
+                ),
+                (
+                    reconstruction[active] / model.task_output_scale
+                    if deployable_head
+                    else reconstruction[active]
+                ),
+            )
             row_nodes, _ = np.nonzero(active)
             predictions.append(reconstruction[active])
             expected.append(targets[offset][active])
@@ -125,6 +189,7 @@ def _evaluate_path(
         "samples": int(len(target)),
         "metrics": _metrics(prediction, target),
         "nodes": per_node,
+        "numeric_range_profile": _finalize_range_profile(range_profile),
     }
 
 
@@ -221,6 +286,9 @@ def evaluate_masked_reconstruction(
     )
     return {
         "schema": "autorole.masked-reconstruction-evaluation.v1",
+        "quantization_contract": quantization_contract(cfg),
+        "task_output_scale_log2": model.task_output_scale_log2,
+        "task_output_storage_scale": model.task_output_scale / 128.0,
         "split": "val",
         "held_out_test_consulted": False,
         "steps": int(steps),
@@ -230,6 +298,7 @@ def evaluate_masked_reconstruction(
         "block_length": int(block_length),
         "mask_channels": list(task.provenance["mask_channels"]),
         "topology_provenance": provenance,
+        "topology_sha256": topology_sha256(topology),
         "reconstruction_decoder": (
             "model.task_head" if deployable_head else "host_auxiliary_head"
         ),

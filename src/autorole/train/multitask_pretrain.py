@@ -13,6 +13,7 @@ from autorole.data.types import SensorGraphData
 from autorole.graph.regimes import topology_sha256
 from autorole.graph.topology import edge_index_to_topology
 from autorole.models.cell import AutoRoleCell
+from autorole.models.quant import task_output_scale_log2_from_config
 from autorole.tasks.temporal_multitask import (
     build_temporal_multitask,
     neighbor_aggregation_targets,
@@ -205,6 +206,7 @@ def train_multitask_pretrain(
         int(cfg["model"]["hidden_dim"]), int(cfg["model"]["sensor_dim"])
     ).to(device)
     parent_evidence = None
+    task_output_scale_initialization = None
     if initial_checkpoint is not None:
         parent_path = Path(initial_checkpoint)
         parent = torch.load(parent_path, map_location=device, weights_only=False)
@@ -228,6 +230,28 @@ def train_multitask_pretrain(
         ):
             raise ValueError("QAT reconstruction parent contract is incompatible")
         model.load_state_dict(parent["model"], strict=True)
+        parent_cfg = parent.get("cfg", {})
+        if not isinstance(parent_cfg, dict):
+            raise ValueError("neighbor fine-tune parent is missing its config")
+        parent_quantization = parent_cfg.get("model", {}).get("quantization", {})
+        parent_mode = str(parent_quantization.get("mode", "float"))
+        parent_task_scale_log2 = task_output_scale_log2_from_config(parent_cfg)
+        if quantization_mode == "qat_q7" and (
+            model.task_output_scale_log2 != parent_task_scale_log2
+        ):
+            if parent_mode != "float" or parent_task_scale_log2 != 0:
+                raise ValueError("QAT parent uses an incompatible task-output scale")
+            with torch.no_grad():
+                model.task_head.weight.div_(model.task_output_scale)
+                if model.task_head.bias is not None:
+                    model.task_head.bias.div_(model.task_output_scale)
+            task_output_scale_initialization = {
+                "schema": "autorole.task-output-scale-initialization.v1",
+                "source_scale_log2": 0,
+                "target_scale_log2": model.task_output_scale_log2,
+                "task_head_divisor": model.task_output_scale,
+                "preserves_prequantization_semantic_output": True,
+            }
         parent_evidence = {
             "checkpoint": str(parent_path),
             "checkpoint_sha256": sha256_file(parent_path),
@@ -254,6 +278,7 @@ def train_multitask_pretrain(
             "deployable_reconstruction_head": bool(
                 deployable_reconstruction_head
             ),
+            "task_output_scale_initialization": task_output_scale_initialization,
             "training_topology_schedule": topology_schedule,
             "training_topology_schedule_sha256": (
                 None
@@ -429,6 +454,7 @@ def train_multitask_pretrain(
         ),
         "deployable_reconstruction_head": bool(deployable_reconstruction_head),
         "initialization_parent": parent_evidence,
+        "task_output_scale_initialization": task_output_scale_initialization,
         "training_topology_schedule": topology_schedule,
         "training_topology_schedule_sha256": (
             None if topology_schedule is None else provenance_sha256(topology_schedule)
@@ -460,6 +486,7 @@ def train_multitask_pretrain(
         "checkpoint_sha256": sha256_file(checkpoint),
         "stage": stage,
         "initialization_parent": parent_evidence,
+        "task_output_scale_initialization": task_output_scale_initialization,
         "training_topology_schedule": topology_schedule,
         "training_topology_schedule_sha256": payload[
             "training_topology_schedule_sha256"

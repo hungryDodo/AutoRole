@@ -7,6 +7,11 @@ from typing import Protocol
 from autorole.export.deploy_graph import lower_autorole_cell
 from autorole.hardware.memory_planner import plan_memory
 from autorole.models.conditional_execution import ConditionalHeadExecution
+from autorole.models.quant import (
+    Q7_SCALE,
+    q7_quantization_contract_from_config,
+    task_output_scale_log2_from_config,
+)
 from autorole.models.sensor_quantization import sensor_input_contract_from_config
 
 
@@ -28,8 +33,7 @@ def canonical_sha256(value: object) -> str:
 
 
 def quantization_contract(cfg: dict) -> str:
-    role_mode = str(cfg.get("roles", {}).get("mode", "legacy_discrete"))
-    return "continuous_q7_v2" if role_mode == "continuous" else "legacy_q7_v1"
+    return q7_quantization_contract_from_config(cfg)
 
 
 def deployment_quantization_contract(cfg: dict) -> dict[str, object]:
@@ -41,6 +45,8 @@ def deployment_quantization_contract(cfg: dict) -> dict[str, object]:
     without pretending that their training configurations were identical.
     """
 
+    task_scale_log2 = task_output_scale_log2_from_config(cfg)
+    task_semantic_multiplier = 1 << task_scale_log2
     return {
         "contract_id": quantization_contract(cfg),
         "weight_dtype": "int8_q0.7",
@@ -53,6 +59,13 @@ def deployment_quantization_contract(cfg: dict) -> dict[str, object]:
         "saturation": "signed_int8",
         "state_activation": "saturating_residual",
         "message_activation": "saturating_linear",
+        "task_output_storage_dtype": "int8",
+        "task_output_scale_log2": task_scale_log2,
+        "task_output_storage_scale": Q7_SCALE * task_semantic_multiplier,
+        "task_output_representable_range": [
+            -float(task_semantic_multiplier),
+            (127.0 / 128.0) * task_semantic_multiplier,
+        ],
         "sensor_input": sensor_input_contract_from_config(cfg),
     }
 
@@ -131,6 +144,26 @@ def deployment_config_projection(cfg: dict) -> dict[str, object]:
 
 def deployment_config_sha256(cfg: dict) -> str:
     return canonical_sha256(deployment_config_projection(cfg))
+
+
+def task_scale_comparison_deployment_sha256(cfg: dict) -> str:
+    """Hash deployed semantics after removing only task-output scale fields."""
+
+    projection = deployment_config_projection(cfg)
+    quantization = dict(projection["quantization_contract"])
+    contract_id = quantization.pop("contract_id")
+    if contract_id in {"continuous_q7_v2", "continuous_q7_task_scale_v3"}:
+        quantization["contract_family"] = "continuous_q7_task_scale_comparison_v1"
+    else:
+        quantization["contract_family"] = contract_id
+    for name in (
+        "task_output_scale_log2",
+        "task_output_storage_scale",
+        "task_output_representable_range",
+    ):
+        quantization.pop(name, None)
+    projection["quantization_contract"] = quantization
+    return canonical_sha256(projection)
 
 
 def _cmsis_rhs_traversals(rows: int, batch: int) -> int:
@@ -342,4 +375,5 @@ __all__ = [
     "estimate_candidate",
     "quantization_contract",
     "resource_frontier",
+    "task_scale_comparison_deployment_sha256",
 ]

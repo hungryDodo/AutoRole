@@ -52,10 +52,13 @@ def main() -> None:
         data_id = processed_fingerprint(args.processed)
         if checkpoint.get("data_fingerprint") != data_id:
             raise ValueError("checkpoint and processed data fingerprints differ")
+        checkpoint_id = sha256_file(args.checkpoint)
         evaluation = evaluate_integer_masked_reconstruction(
             data,
             checkpoint,
             str(args.header),
+            checkpoint_sha256=checkpoint_id,
+            processed_fingerprint=data_id,
             max_steps=args.max_steps,
             mask_ratio=args.mask_ratio,
             block_length=args.block_length,
@@ -69,7 +72,7 @@ def main() -> None:
             **plan,
             "dry_run": False,
             "processed_fingerprint": data_id,
-            "checkpoint_sha256": sha256_file(args.checkpoint),
+            "checkpoint_sha256": checkpoint_id,
             "header_sha256": sha256_file(args.header),
             "evaluation": evaluation,
         }

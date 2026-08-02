@@ -14,6 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.data.types import load_sensor_graph
+from autorole.hardware.capacity_estimates import (
+    deployment_config_sha256,
+    quantization_contract,
+    task_scale_comparison_deployment_sha256,
+)
 from autorole.train.checkpoints import processed_fingerprint, sha256_file
 from autorole.train.reconstruction_evaluation import evaluate_masked_reconstruction
 from autorole.train.reconstruction_quantization import ptq_q7_reconstruction_payload
@@ -32,6 +37,12 @@ def main() -> None:
     parser.add_argument("--mask-channels", type=int, nargs="+")
     parser.add_argument("--seed", type=int, default=100_023)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument(
+        "--cpu-threads",
+        type=int,
+        default=1,
+        help="PyTorch intra-op threads for the tiny CPU graph; ignored on CUDA",
+    )
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--ptq-q7-parent", action="store_true")
@@ -45,6 +56,7 @@ def main() -> None:
         "mask_channels": args.mask_channels,
         "seed": args.seed,
         "device": args.device,
+        "cpu_threads": args.cpu_threads,
         "out": str(args.out),
         "split": "val",
         "held_out_test_consulted": False,
@@ -53,6 +65,10 @@ def main() -> None:
     if args.dry_run:
         print(json.dumps({**plan, "dry_run": True}, indent=2, sort_keys=True))
         return
+    if args.cpu_threads <= 0:
+        parser.error("--cpu-threads must be positive")
+    if str(args.device).startswith("cpu"):
+        torch.set_num_threads(args.cpu_threads)
     try:
         data = load_sensor_graph(args.processed)
         payload = torch.load(args.checkpoint, map_location=args.device, weights_only=False)
@@ -87,7 +103,17 @@ def main() -> None:
                 .get("quantization", {})
                 .get("mode", "unknown")
             ),
+            "checkpoint_quantization_contract": quantization_contract(payload["cfg"]),
+            "checkpoint_deployment_config_sha256": deployment_config_sha256(
+                payload["cfg"]
+            ),
+            "task_scale_comparison_deployment_sha256": (
+                task_scale_comparison_deployment_sha256(payload["cfg"])
+            ),
             "initialization_parent": payload.get("initialization_parent"),
+            "task_output_scale_initialization": payload.get(
+                "task_output_scale_initialization"
+            ),
             "task_weights": payload.get("task_weights"),
             "checkpoint_seed": int(payload.get("seed")),
             "optimization_contract": reconstruction_optimization_contract(payload),

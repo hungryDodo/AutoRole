@@ -12,6 +12,7 @@ from autorole.hardware.capacity_estimates import (
     deployment_role_contract,
     quantization_contract,
 )
+from autorole.models.quant import validate_task_output_runtime_contract
 
 
 RESOURCE_KERNELS = frozenset(
@@ -42,6 +43,10 @@ _RUNTIME_QUANT_FIELDS = {
     "saturation",
     "state_activation",
     "message_activation",
+    "task_output_storage_dtype",
+    "task_output_scale_log2",
+    "task_output_storage_scale",
+    "task_output_representable_range",
 }
 _QUALITY_COMPATIBILITY_FIELDS = (
     "deployment_config_sha256",
@@ -145,6 +150,20 @@ def _validate_role_contract(
             raise ValueError(f"{context} legacy role table is incomplete")
 
 
+def _validate_runtime_quantization(
+    contract_id: object, runtime: object, context: str
+) -> Mapping[str, object]:
+    if not isinstance(runtime, Mapping) or not _RUNTIME_QUANT_FIELDS.issubset(runtime):
+        raise ValueError(f"{context} is missing the complete quantization contract")
+    try:
+        validate_task_output_runtime_contract(contract_id, runtime)
+    except (TypeError, ValueError) as error:
+        raise ValueError(
+            f"{context} has invalid task-output quantization metadata"
+        ) from error
+    return runtime
+
+
 def validate_quality_contract(contract: Mapping[str, object]) -> None:
     if (
         contract.get("schema") != "autorole.quality-deployment-contract"
@@ -166,10 +185,11 @@ def validate_quality_contract(contract: Mapping[str, object]) -> None:
         if not isinstance(contract[field], Mapping):
             raise ValueError(f"quality deployment {field} must be a mapping")
     model_io = _validate_model_io(contract["model_io_contract"], "quality run")
-    if not _RUNTIME_QUANT_FIELDS.issubset(
-        contract["quantization_runtime_contract"]
-    ):
-        raise ValueError("quality run is missing the complete quantization contract")
+    _validate_runtime_quantization(
+        contract.get("quantization_contract"),
+        contract["quantization_runtime_contract"],
+        "quality run",
+    )
     _validate_role_contract(contract["role_contract"], model_io, "quality")
     if (
         contract["quantization_runtime_contract"].get("contract_id")

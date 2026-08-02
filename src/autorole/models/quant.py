@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
+from math import isclose
+
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -9,6 +12,92 @@ from torch import nn
 Q7_FRACTION_BITS = 7
 Q7_DENOMINATOR = 1 << Q7_FRACTION_BITS
 Q7_SCALE = 1.0 / Q7_DENOMINATOR
+_Q7_CONTRACTS = {
+    "legacy_q7_v1",
+    "continuous_q7_v2",
+    "continuous_q7_task_scale_v3",
+}
+
+
+def validate_task_output_scale_log2(value: object) -> int:
+    """Validate the shared Python/export/firmware task-byte scale domain."""
+
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 7:
+        raise ValueError("task_output_scale_log2 must be an integer from zero to seven")
+    return int(value)
+
+
+def validate_task_output_runtime_contract(
+    contract_id: object, runtime_contract: Mapping[str, object]
+) -> int:
+    """Fail closed on impossible scale metadata before quality/resource joins."""
+
+    if contract_id not in _Q7_CONTRACTS:
+        raise ValueError("unsupported task-output quantization contract")
+    if runtime_contract.get("contract_id") != contract_id:
+        raise ValueError("task-output runtime contract ID disagrees")
+    scale_log2 = validate_task_output_scale_log2(
+        runtime_contract.get("task_output_scale_log2")
+    )
+    if (contract_id == "continuous_q7_task_scale_v3") != (scale_log2 > 0):
+        raise ValueError("task-output scale disagrees with the Q7 contract")
+    multiplier = 1 << scale_log2
+    expected_scale = Q7_SCALE * multiplier
+    storage_scale = runtime_contract.get("task_output_storage_scale")
+    representable = runtime_contract.get("task_output_representable_range")
+    if (
+        isinstance(storage_scale, bool)
+        or not isinstance(storage_scale, (int, float))
+        or not isclose(
+            float(storage_scale), expected_scale, rel_tol=0.0, abs_tol=1e-15
+        )
+        or not isinstance(representable, (list, tuple))
+        or len(representable) != 2
+        or not isclose(
+            float(representable[0]),
+            -float(multiplier),
+            rel_tol=0.0,
+            abs_tol=1e-15,
+        )
+        or not isclose(
+            float(representable[1]),
+            (127.0 / 128.0) * multiplier,
+            rel_tol=0.0,
+            abs_tol=1e-15,
+        )
+    ):
+        raise ValueError("task-output storage scale/range metadata is inconsistent")
+    return scale_log2
+
+
+def task_output_scale_log2_from_config(cfg: dict) -> int:
+    """Return the power-of-two semantic scale attached to task-output int8."""
+
+    value = (
+        cfg.get("model", {})
+        .get("quantization", {})
+        .get("task_output_scale_log2", 0)
+    )
+    return validate_task_output_scale_log2(value)
+
+
+def q7_quantization_contract_from_config(cfg: dict) -> str:
+    """Select the exported Q7 contract from role and task-storage semantics."""
+
+    continuous = str(cfg.get("roles", {}).get("mode", "legacy_discrete")) == (
+        "continuous"
+    )
+    task_scale_log2 = task_output_scale_log2_from_config(cfg)
+    quantization_mode = str(
+        cfg.get("model", {}).get("quantization", {}).get("mode", "float")
+    )
+    if task_scale_log2 and (
+        not continuous or quantization_mode != "qat_q7"
+    ):
+        raise ValueError("scaled task output requires continuous-role Q7 inference")
+    if task_scale_log2:
+        return "continuous_q7_task_scale_v3"
+    return "continuous_q7_v2" if continuous else "legacy_q7_v1"
 
 
 def fake_quant_q7(x: torch.Tensor) -> torch.Tensor:

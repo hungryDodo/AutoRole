@@ -404,8 +404,9 @@ int main(void) {
 #else
   const bool relay_ready = false;
 #endif
-  printk("AR1 BOOT node=%d quant=%s role_mode=%s cycle_hz=%u profile_hz=%llu base_ms=%d inference_stride=%d state_depth=%d identify_leds=%d identify_pattern=%d identify_period_ms=%d identify_on_ms=%d kernel=%s kernel_scratch=%d activation_workspace=%d inference_scratch=%d cmsis_nn=%d cmsis_tile=%d cmsis_message_batch=%d\n",
+  printk("AR1 BOOT node=%d quant=%s task_scale_log2=%d role_mode=%s cycle_hz=%u profile_hz=%llu base_ms=%d inference_stride=%d state_depth=%d identify_leds=%d identify_pattern=%d identify_period_ms=%d identify_on_ms=%d kernel=%s kernel_scratch=%d activation_workspace=%d inference_scratch=%d cmsis_nn=%d cmsis_tile=%d cmsis_message_batch=%d\n",
          AUTOROLE_NODE_ID, autorole_quant_contract_name(),
+         autorole_task_output_scale_log2(),
 #if AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
          "continuous_latent",
 #else

@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pytest
 import torch
 
 from autorole.data.types import SensorGraphData, SplitInfo
@@ -14,6 +15,7 @@ from autorole.train.integer_reconstruction import (
     _integer_slots,
     evaluate_integer_masked_reconstruction,
 )
+from autorole.train.checkpoints import sha256_file
 from autorole.train.reconstruction_quantization import (
     ptq_q7_reconstruction_payload,
 )
@@ -56,6 +58,7 @@ def _fixture() -> tuple[SensorGraphData, dict]:
         "cfg": cfg,
         "model": model.state_dict(),
         "deployable_reconstruction_head": True,
+        "data_fingerprint": "a" * 64,
     }
     return data, ptq_q7_reconstruction_payload(data, parent)
 
@@ -73,6 +76,8 @@ def test_integer_reconstruction_replays_q7_checkpoint_exactly(
         data,
         checkpoint,
         str(header),
+        checkpoint_sha256=sha256_file(checkpoint_path),
+        processed_fingerprint=checkpoint["data_fingerprint"],
         max_steps=4,
         mask_ratio=0.5,
         block_length=2,
@@ -83,8 +88,35 @@ def test_integer_reconstruction_replays_q7_checkpoint_exactly(
     assert report["held_out_test_consulted"] is False
     assert report["qat_integer_exact"] is True
     assert report["full_messages"]["samples"] > 0
+    assert report["quantization_contract"] == "legacy_q7_v1"
+    assert report["task_output_scale_log2"] == 0
+    assert report["task_output_storage_scale"] == 1.0 / 128.0
     assert report["full_messages"]["qat_integer_max_lsb"] == 0
     assert report["local_only"]["qat_integer_max_lsb"] == 0
+    profile = report["full_messages"]["numeric_profile"]
+    assert profile["layers"]["task_head"]["calls"] > 0
+    assert profile["layers"]["task_head"]["output_elements"] > 0
+    assert profile["parameters"]["autorole_task_head_weight"]["elements"] > 0
+
+
+def test_integer_reconstruction_rejects_header_checkpoint_mismatch(
+    tmp_path: Path,
+) -> None:
+    data, checkpoint = _fixture()
+    checkpoint_path = tmp_path / "ptq.pt"
+    torch.save(checkpoint, checkpoint_path)
+    header = tmp_path / "weights_autorole.h"
+    export_model_header(checkpoint["cfg"], checkpoint_path, header)
+
+    with pytest.raises(ValueError, match="header provenance"):
+        evaluate_integer_masked_reconstruction(
+            data,
+            checkpoint,
+            str(header),
+            checkpoint_sha256="b" * 64,
+            processed_fingerprint=checkpoint["data_fingerprint"],
+            max_steps=4,
+        )
 
 
 def test_integer_mailbox_compacts_dropped_topology_slots(tmp_path: Path) -> None:

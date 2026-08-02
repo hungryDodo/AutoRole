@@ -198,8 +198,14 @@ def test_depth_three_integer_reference_matches_cpp_golden(tmp_path):
     _assert_golden_lines(cpp_lines, IntegerAutoRoleReference.from_header(header))
 
 
-def test_continuous_q7_v2_integer_reference_matches_cpp_golden(tmp_path):
+@pytest.mark.parametrize("task_output_scale_log2", [0, 1])
+def test_continuous_q7_integer_reference_matches_cpp_golden(
+    tmp_path, task_output_scale_log2
+):
     cfg = deepcopy(load_config("configs/qat_q7_smoke.yaml"))
+    cfg["model"]["quantization"][
+        "task_output_scale_log2"
+    ] = task_output_scale_log2
     cfg["model"].update(
         {
             "hidden_dim": 8,
@@ -227,4 +233,10 @@ def test_continuous_q7_v2_integer_reference_matches_cpp_golden(tmp_path):
     cpp_lines = _run_cpp_golden(tmp_path, tmp_path, definitions)
     reference = IntegerAutoRoleReference.from_header(header)
     assert reference.continuous_role_message
+    assert reference.task_output_scale_log2 == task_output_scale_log2
+    assert reference.quantization_contract == (
+        "continuous_q7_task_scale_v3"
+        if task_output_scale_log2
+        else "continuous_q7_v2"
+    )
     _assert_golden_lines(cpp_lines, reference)

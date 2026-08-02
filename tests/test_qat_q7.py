@@ -43,10 +43,16 @@ def test_firmware_metadata_uses_six_slots_and_q7_constants():
 
 
 @pytest.mark.parametrize("state_depth", [2, 3, 4])
-def test_qat_q7_forward_matches_integer_reference(tmp_path, state_depth):
+@pytest.mark.parametrize("task_output_scale_log2", [0, 1])
+def test_qat_q7_forward_matches_integer_reference(
+    tmp_path, state_depth, task_output_scale_log2
+):
     cfg = deepcopy(load_config("configs/qat_q7_smoke.yaml"))
     cfg["hardware"]["max_mailbox_neighbors"] = 6
     cfg["model"]["state_depth"] = state_depth
+    cfg["model"]["quantization"][
+        "task_output_scale_log2"
+    ] = task_output_scale_log2
     header = tmp_path / "weights.h"
     export_model_header(cfg, None, header)
     reference = IntegerAutoRoleReference.from_header(header, max_neighbors=6)
@@ -87,7 +93,9 @@ def test_qat_q7_forward_matches_integer_reference(tmp_path, state_depth):
     np.testing.assert_array_equal(_to_int8(hidden).reshape(-1), state.hidden)
     np.testing.assert_array_equal(_to_int8(role).reshape(-1), state.role_latent)
     np.testing.assert_array_equal(_to_int8(message).reshape(-1), state.outgoing)
-    np.testing.assert_array_equal(_to_int8(task).reshape(-1), state.task_logits)
+    np.testing.assert_array_equal(
+        _to_int8(task / reference.task_output_scale).reshape(-1), state.task_logits
+    )
 
 
 def test_trained_qat_checkpoint_export_runs_parity_gate(tmp_path):

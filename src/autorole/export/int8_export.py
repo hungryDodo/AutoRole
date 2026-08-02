@@ -14,8 +14,10 @@ from autorole.models.quant import (
     Q7_FRACTION_BITS,
     Q7_SCALE,
     firmware_mailbox_metadata,
+    q7_quantization_contract_from_config,
     quantize_array_q7,
     round_half_away_from_zero,
+    task_output_scale_log2_from_config,
 )
 from autorole.models.role_decoder import legacy_action_table_q8
 from autorole.models.sensor_quantization import sensor_input_contract_from_config
@@ -81,17 +83,30 @@ def export_model_header(cfg: Dict, checkpoint: str | Path | None, out_path: str 
     if ckpt is not None:
         model.load_state_dict(ckpt["model"], strict=True)
     continuous_role = cfg.get("roles", {}).get("mode") == "continuous"
+    task_output_scale_log2 = task_output_scale_log2_from_config(cfg)
+    task_scaled_contract = continuous_role and task_output_scale_log2 > 0
     conditional = ConditionalHeadExecution.from_config(cfg)
     sensor_input = sensor_input_contract_from_config(cfg)
     affine_sensor_input = sensor_input["encoding"] == "affine_normalize_then_q0.7"
-    contract = "continuous_q7_v2" if continuous_role else "legacy_q7_v1"
+    contract = q7_quantization_contract_from_config(cfg)
     lines = [HEADER]
     lines.append(f"// Quantization contract: {contract}.\n")
     lines.append("// weights/activations/bias: signed Q0.7; requant: shift 7, half away from zero.\n")
     lines.append("// state/message activation: saturating linear.\n")
+    lines.append(
+        "// task int8 semantic value: raw * (2^AUTOROLE_TASK_OUTPUT_SCALE_LOG2 / 128).\n"
+    )
     lines.append(f"#define AUTOROLE_QUANT_CONTRACT_Q7_V1 {0 if continuous_role else 1}\n")
     lines.append(
-        f"#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 {1 if continuous_role else 0}\n"
+        "#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 "
+        f"{1 if continuous_role and not task_scaled_contract else 0}\n"
+    )
+    lines.append(
+        "#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3 "
+        f"{1 if task_scaled_contract else 0}\n"
+    )
+    lines.append(
+        f"#define AUTOROLE_TASK_OUTPUT_SCALE_LOG2 {task_output_scale_log2}\n"
     )
     lines.append(f"#define AUTOROLE_Q7_FRACTION_BITS {Q7_FRACTION_BITS}\n")
     lines.append("#define AUTOROLE_REQUANT_ROUND_HALF_AWAY_FROM_ZERO 1\n")
@@ -252,7 +267,10 @@ def verify_qat_export(
                 "hidden": (_tensor_int8(hidden).reshape(-1), integer_state.hidden),
                 "role": (_tensor_int8(role).reshape(-1), integer_state.role_latent),
                 "message": (_tensor_int8(message).reshape(-1), integer_state.outgoing),
-                "task": (_tensor_int8(task).reshape(-1), integer_state.task_logits),
+                "task": (
+                    _tensor_int8(task / reference.task_output_scale).reshape(-1),
+                    integer_state.task_logits,
+                ),
                 "action": (
                     _tensor_uint8(model.decode_role(role).gates).reshape(-1),
                     integer_state.action.gates,
