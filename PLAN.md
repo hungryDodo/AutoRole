@@ -2,6 +2,12 @@
 
 ## 2026-08-01 Status
 
+- Joint synthetic graph propagation now supplies a source-safe neighbor-dependent reconstruction
+  entry task. Three deployable-head seeds improve over forced local-only, and a matched
+  float/PTQ/QAT control shows QAT recovers 59.39% of PTQ RMSE loss but remains 21.09% behind float.
+  The median endpoint is exact across QAT, Python integer and production C++, and links in scalar
+  and CMSIS Zephyr profiles. This closes arithmetic/deployability plumbing, not physical graph,
+  board latency/energy, CTDE convergence or lossless-quantization claims.
 - Phase 0--2 closure is reproducible with the locked `uv` environment, Python/C++ integer goldens,
   Zephyr 3.7 builds and five verified nRF52840 targets.
 - Phase 3 exploratory interfaces are in place for staged teacher/student/AutoRole/QAT training,

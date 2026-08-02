@@ -1,5 +1,62 @@
 # Progress
 
+## 2026-08-01 Graph-Consistent Reconstruction And Matched Q7 Bridge
+
+- Added a reversible `graph_distance` virtual-view mode. Signal lag is hop distance times a
+  declared per-hop lag, attenuation is hop-conditioned, and the generated communication graph is
+  oriented from lower to higher hop count. Offline artifacts, bounded online windows and temporal
+  task provenance now carry the same explicit
+  `joint_synthetic_propagation_and_communication_graph_not_physical_geometry` claim. This is a
+  constructed information task, not physical propagation or topology-fidelity evidence.
+- Added a train-fitted/validation-evaluated causal regression gate using only previous local and
+  incoming-neighbor values. On `uci_hydraulic_ps1_graphprop16` it evaluates 15 non-root nodes:
+  local-history RMSE is `0.2743891`, combined local+neighbor RMSE is `0.000666619`, relative
+  reduction is `99.757%`, and all evaluated nodes improve. Test remains unopened. Processed
+  fingerprint is `fa3ed4c0...`; report hash is `f6b4bb42...`.
+- Added a deployable reconstruction mode in which `model.task_head`, rather than a host-only
+  auxiliary decoder, predicts the masked channel. Under a common 4096-step validation mask, seeds
+  7/13/23 give full-message RMSE `0.75665/0.73817/0.67629` versus local-only
+  `1.06934/1.05780/0.86246`; mean relative reduction is `27.01% +/- 3.86%`, with three of three
+  seeds improving. Summary hash is `fe241a26...`.
+- Added explicit reconstruction-only Q7 QAT and an immutable in-memory direct-PTQ transform. A
+  matched float/PTQ/QAT comparison now machine-checks the same parent lineage, seed, task weights,
+  evaluation contract and persisted optimization contract: 4 epochs, 4096 steps/epoch and learning
+  rate `2e-4`. Mean full-message RMSE is float `0.42663`, PTQ `0.64822`, QAT `0.51662`; QAT beats
+  PTQ in all three seeds and recovers `59.39%` of the PTQ RMSE loss, but remains `21.09%` worse
+  than float. It is therefore not lossless. Summary hash is `d13429f2...`.
+- Exported the validation-median QAT seed 23 checkpoint (`2a67b467...`) to a Q7 header
+  (`7322aa62...`). Export-time Python parity passed. A first production C++ golden compile failed
+  closed because the harness defaults were sensor/task 3/2 while the header is 1/1; recompiling
+  with all nine dimensions read from the header produced exact hidden, role, five action gates,
+  message and task output over three recurrent steps. The mismatch is dimension-contract evidence,
+  not a model failure.
+- Added validation-only integer replay over the actual generated topology. Over 256 steps and 1016
+  masked targets, QAT and Python integer execution match every checked tensor at 0 LSB. Integer
+  full-message RMSE is `0.53254` versus local-only `0.61434`, a `13.32%` reduction; test remains
+  unopened. Report hash is `850fcd05...`.
+- Built the exact selected header twice with Zephyr 3.7/SDK 0.16.8. Scalar uses 31,756 B Flash,
+  13,896 B static SRAM, 3,750 exported parameter bytes, 180 B activation workspace and an 80 B
+  compiler frame for `autorole_step`. CMSIS tile-16/message-batch-2 uses 34,276 B Flash, 14,088 B
+  static SRAM, 212 B activation workspace plus a 128 B accumulator, and a 72 B `autorole_step`
+  frame. The first CMSIS command omitted `-DEXTRA_CONF_FILE=firmware/nrf52840/cmsis_nn.conf` and
+  failed on `arm_nnsupportfunctions.h`; the corrected build passed. The +2,520 B Flash/+192 B SRAM
+  CMSIS cost is static evidence only; no latency or energy ranking is made without a board capture.
+- Preserved only one clearly named scalar and CMSIS ELF/HEX pair for the selected checkpoint. Moved
+  superseded host-only parents, QAT epoch-1/2 weights and reports, and obsolete pre-control PTQ
+  reports to the system trash; deleted the two 30 MiB temporary Zephyr trees after copying the
+  1.8 MiB canonical firmware set. No backup bundle was created.
+- Refactored multi-task contracts/objectives out of the training driver, reducing it from 579 to
+  479 lines. No hand-written file exceeds 600 lines; the largest is `official.py` at 590 and must
+  be split before further growth. Commits are `eb0412d`, `a9c9400` and `d1aa398`.
+- Main reproduction commands include `scripts/probe_neighbor_regression.py` on the graphprop16
+  artifact, `scripts/eval_multitask_reconstruction.py` with a 4096-step node-block validation
+  contract, `scripts/summarize_reconstruction_quantization.py` over the three matched groups, and
+  `scripts/eval_integer_reconstruction.py` with the selected checkpoint/header and 256 steps.
+- Targeted graph/task tests pass `13`, deployable reconstruction/QAT tests pass `25`, and integer
+  runtime/export tests pass `26`. Frozen `uv sync`, compileall, five new CLI dry-runs,
+  `git diff --check` and the complete suite pass `478 passed, 2 skipped` in 40.37 s. No firmware
+  was flashed and PPK2 output remained off while the user slept.
+
 ## 2026-08-01 Neighbor Holdout, Credit Correction And Virtual-Graph Audit
 
 - Added deterministic rotating node/channel holdout to replay construction, evaluation, manifests,

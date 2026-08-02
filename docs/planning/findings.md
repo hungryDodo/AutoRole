@@ -1,5 +1,41 @@
 # Findings
 
+## 2026-08-01 Graph-Propagation And Reconstruction-Q7 Boundaries
+
+- A virtual adjacency swap is not an information-learning experiment. A defensible synthetic
+  entry task must jointly define how values propagate and which directed messages are available,
+  preserve split/reset causality, and label the graph nonphysical. The new graph-distance mode
+  supplies that constructed task; its near-exact neighbor-regression recovery proves incremental
+  information exists by construction, not that a real deployment has that propagation law.
+- A host auxiliary decoder cannot support a firmware accuracy claim. Reconstruction selection now
+  uses the exported `model.task_head`, and every comparison pairs the same masked validation target
+  with messages enabled and forced local-only. The three-seed gain permits quantization work and a
+  bounded CTDE reconnect; it is not convergence, physical-topology fidelity or a global optimum.
+- Direct PTQ creates a material accuracy loss on the current reconstruction endpoint. Four epochs
+  of fixed-Q0.7 QAT recover 59.39% of that mean RMSE loss across all three seeds, but the remaining
+  mean gap is 0.08999 RMSE, or 21.09% relative to the matched float control. “Integer exact” means
+  the deployed arithmetic matches the QAT graph; it does not mean QAT has recovered float quality.
+- Quantization comparisons must include an equally trained float endpoint. Comparing a freshly
+  fine-tuned QAT branch only with its earlier float parent would mix training budget and precision.
+  The strict report now binds the common parent plus 4 epochs, 4096 steps/epoch, `2e-4` learning
+  rate, task construction and objective weights for float/PTQ/QAT.
+- Header dimension guards are useful acceptance failures. The first C++ harness rejected its own
+  stale 3/2 sensor/task defaults against the selected 1/1 header; supplying all dimensions from the
+  header then yielded exact three-step parity. Never disable that guard to make a generated model
+  compile.
+- CMSIS availability and CMSIS selection are separate. Zephyr needs the CMSIS-NN extra Kconfig
+  fragment in addition to the CMake kernel flag. For this small selected cell, CMSIS costs 2,520 B
+  Flash and 192 B static SRAM over scalar; only matched board latency and PPK2 energy can decide
+  whether that overhead is useful.
+- Sequence resets include model-internal duty credit and retained head-output caches, not only
+  hidden tensors and mailboxes. Reconstruction evaluation now resets all of them on both ablation
+  paths. Integer routing also compacts valid neighbors after dropped-slot holes exactly like the
+  tensor/firmware mailbox path.
+- Generated experiment evidence should retain the smallest reproducible endpoint: three matched
+  seed checkpoints/reports while selection is active, one representative exported header, one
+  scalar/CMSIS ELF+HEX pair, and compact summaries. Superseded epoch probes and temporary build
+  trees are disposable after their aggregate is recorded.
+
 ## 2026-08-01 Neighbor Information And Topology-Domain Boundaries
 
 - A local critic and a team return are not an IPPO implementation. Per-node actor/critic samples

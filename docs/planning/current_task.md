@@ -113,6 +113,17 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
   holdout, so it is rejected for the current pump-leak label. KAIST RMS has +0.04681 AP lift but
   93.33% positives; it remains an imbalanced auxiliary stress test, not the main role-learning
   proof.
+- A joint synthetic propagation/communication version of UCI PS1 now passes a train-only causal
+  information gate: local-history RMSE `0.27439` falls to `0.000667` with incoming-neighbor history.
+  A deployable task-head reconstruction then improves validation RMSE over forced local-only in all
+  three seeds (`0.72370 +/- 0.03437` versus `0.99653 +/- 0.09492`). This admits the task as a
+  synthetic neighbor-dependent curriculum entry; it does not make the graph physical.
+- A matched 4-epoch, 4096-step/epoch, `2e-4` float/PTQ/QAT control measures full-message RMSE
+  `0.42663/0.64822/0.51662`. QAT recovers 59.39% of PTQ loss in three of three seeds but retains a
+  21.09% relative gap from float. The median QAT endpoint passes export parity, production C++
+  golden parity and a 256-step integer reconstruction replay at 0 LSB. Its scalar/CMSIS exact
+  Zephyr builds use 31,756/34,276 B Flash and 13,896/14,088 B static SRAM; board energy/latency is
+  still unmeasured.
 - Equal-parameter host and linked-firmware probes reject a width-only interpretation of capacity.
   The final source/toolchain-bound edge uses shape `(320,16,128,m,3)`. Scalar `m=8` contains
   1,019,575 exported bytes and links at 1,048,496 B Flash with 15,888 B static SRAM and 1,876 B
@@ -151,15 +162,17 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
    curriculum: masked reconstruction and prediction, graph/missing-information recovery, event
    detection/localization, then CTDE role-resource control, with source-safe physical,
    seeded-virtual and hybrid graph splits. Revisit learned clipping or per-layer affine QAT only
-   when a retained architecture again shows a measured gap.
+   when a retained architecture again shows a measured gap. The deployable graph-reconstruction
+   endpoint now has such a gap; compare one bounded learned-clipping/per-layer-affine candidate
+   against fixed Q0.7 before expanding architecture or epoch budgets.
 3. Extend the environment cost contract from local gates to forwarded hops, payload bytes, role
    transitions and fault recovery. Compare direct gates, continuous latent and legacy role on
    identical schedules. Stop widening both the coefficient and gate-only Intel budgets: latent-d2
    barely responds, corrected IPPO does not beat dense content, and 48-update RMAPPO does not close
-   the causal-neighbor gap. Move role learning to a source-safe neighbor-dependent reconstruction,
-   prediction or localization objective; require paired training/evaluation topology provenance
-   before reconnecting CTDE. Retain true trigger-based actor/kernel skipping as the deployment
-   objective.
+   the causal-neighbor gap. The source-safe graph-propagation reconstruction entry gate now passes,
+   so reconnect CTDE to this task with paired training/evaluation topology provenance and a
+   local-only baseline before adding prediction/localization stages. Retain true trigger-based
+   actor/kernel skipping as the deployment objective.
 4. Extend the implemented operator dependency graph and lifetime/alias/tile scratch analysis only
    when a retained temporal/conditional kernel needs it. Calibrate predicted activation peak
    separately against linked SRAM, RTOS/radio buffers, stack high-water and board p50/p95/p99
