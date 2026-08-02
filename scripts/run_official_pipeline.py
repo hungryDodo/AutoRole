@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.data.paths import resolve_data_root
+from autorole.train.checkpoint_selection import CHECKPOINT_SELECTIONS
 
 
 @dataclass
@@ -232,6 +233,13 @@ def build_jobs(
                 ]
                 if args.max_steps:
                     cmd.extend(["--max-steps", str(args.max_steps)])
+                if method == "qat":
+                    cmd.extend(
+                        [
+                            "--checkpoint-selection",
+                            getattr(args, "qat_checkpoint_selection", "best_val"),
+                        ]
+                    )
                 if method == "student" and pretrain_checkpoint is not None:
                     cmd.extend(
                         [
@@ -360,6 +368,12 @@ def main() -> None:
     )
     parser.add_argument("--max-steps", type=int, default=2048)
     parser.add_argument("--device", default="cuda")
+    parser.add_argument(
+        "--qat-checkpoint-selection",
+        choices=CHECKPOINT_SELECTIONS,
+        default="best_val",
+        help="Select the QAT checkpoint using validation only (recommended) or final epoch.",
+    )
     parser.add_argument("--parallel-gpus", type=int, default=None)
     parser.add_argument("--force-preprocess", action="store_true")
     parser.add_argument("--skip-preprocess", action="store_true")
@@ -400,7 +414,8 @@ def main() -> None:
     epoch_budgets = _stage_epoch_budget(args.stage_epochs, args.epochs)
     print(
         f"[plan] jobs={len(jobs)} profile={args.profile} "
-        f"stage_epochs={epoch_budgets} max_steps={args.max_steps} gpus={gpus}"
+        f"stage_epochs={epoch_budgets} qat_selection={args.qat_checkpoint_selection} "
+        f"max_steps={args.max_steps} gpus={gpus}"
     )
     run_jobs(jobs, gpus, parallel, args.continue_on_error)
     print("[complete] pipeline finished")
