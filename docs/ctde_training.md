@@ -312,6 +312,22 @@ energy by less than 0.027% in every group.
 These artifacts are `paper_eligible: false`; using the test split here is diagnostic only. A final
 protocol must select schedules/coefficients on validation and evaluate one locked policy on test.
 
+The next selection pass is now encoded in
+`configs/experiments/intel_replay_hybrid_selection.yaml`. The schema fixes the processed artifact,
+warm-start checkpoint, paired seeds, provisional energy profile, topology families, validation
+split and 12-update budget. It is consumed directly, hashed into the report, rejects output/dry-run
+mutation controls, and permits explicit later CLI values to override research axes:
+
+```bash
+uv run python scripts/train_replay_ppo.py \
+  --experiment-config configs/experiments/intel_replay_hybrid_selection.yaml \
+  --dry-run
+```
+
+The config remains exploratory and cannot make a result paper-eligible. A schedule comparison may
+override only the role-update arguments while keeping the paired replay and topology contract
+unchanged; one selected configuration is then rerun once on test.
+
 An earlier run is explicitly rejected: its nominal star/mesh/random-connected graphs could become
 disconnected after the four-slot mailbox bound. The accepted rerun validates every realized graph,
 uses only `line` as the held-out exact family and has processed fingerprint

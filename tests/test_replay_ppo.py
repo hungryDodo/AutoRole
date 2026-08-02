@@ -18,6 +18,7 @@ from autorole.train.replay_evaluation import (
     evaluate_replay_policy,
     observations_to_tensors,
 )
+from autorole.train.replay_experiment import load_replay_experiment_argv
 from autorole.train.replay_policy import LocalValueCritic, ReplayRolePolicy
 from autorole.train.replay_ppo import (
     ReplayPPOConfig,
@@ -35,6 +36,22 @@ from replay_test_support import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_replay_experiment_config_rejects_mutation_controls(tmp_path: Path) -> None:
+    config = tmp_path / "experiment.yaml"
+    config.write_text(
+        json.dumps(
+            {
+                "schema": "autorole.replay-ppo-experiment",
+                "schema_version": 1,
+                "arguments": {"out": "unapproved.json"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="unsupported.*out"):
+        load_replay_experiment_argv(config, valid_arguments={"out"})
 
 
 def test_replay_observation_metadata_matches_firmware_q7_slots() -> None:
@@ -362,6 +379,77 @@ def test_replay_ppo_cli_dry_run_validates_checkpoint_contract(tmp_path: Path) ->
     assert len(payload["physical_topology_hash"]) == 64
     assert payload["training_budget"]["updates"] == 12
     assert payload["training_budget"]["evaluation_split"] == "val"
+
+
+def test_replay_ppo_experiment_config_is_validated_and_cli_can_override(
+    tmp_path: Path,
+) -> None:
+    cfg = _config()
+    data = _binary_segment_data()
+    data.edge_index = np.asarray(
+        [[0, 1, 1, 2, 2, 0], [1, 0, 2, 1, 0, 2]], dtype=np.int64
+    )
+    data.edge_weight = np.ones(data.edge_index.shape[1], dtype=np.float32)
+    data.metadata["graph_provenance"] = "fixture/edges.csv"
+    processed = tmp_path / "processed"
+    checkpoint = tmp_path / "student.pt"
+    experiment = tmp_path / "experiment.yaml"
+    save_sensor_graph(data, processed)
+    torch.save(
+        {
+            "stage": "student",
+            "cfg": cfg,
+            "model": _warm_start(cfg),
+            "data_fingerprint": processed_fingerprint(processed),
+            "split_id": split_fingerprint(data.split.train),
+        },
+        checkpoint,
+    )
+    experiment.write_text(
+        json.dumps(
+            {
+                "schema": "autorole.replay-ppo-experiment",
+                "schema_version": 1,
+                "arguments": {
+                    "processed": str(processed),
+                    "checkpoint": str(checkpoint),
+                    "methods": ["ippo_direct"],
+                    "seeds": [7, 13],
+                    "topology_regime": "seeded_virtual",
+                    "role_update_mode": "every_step",
+                    "device": "cpu",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/train_replay_ppo.py"),
+            "--experiment-config",
+            str(experiment),
+            "--topology-regime",
+            "episode_hybrid",
+            "--role-update-mode",
+            "periodic",
+            "--role-update-interval",
+            "3",
+            "--dry-run",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    payload = json.loads(completed.stdout)
+    assert payload["experiment_config"]["path"] == str(experiment)
+    assert len(payload["experiment_config"]["sha256"]) == 64
+    assert payload["variants"] == ["ippo_direct"]
+    assert payload["seeds"] == [7, 13]
+    assert payload["replay_topology_spec"]["mode"] == "episode_hybrid"
+    assert payload["role_update"]["mode"] == "periodic"
+    assert payload["role_update"]["interval"] == 3
 
 
 def test_replay_ppo_cli_accepts_compatible_multitask_virtual_view_warm_start(

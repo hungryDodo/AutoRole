@@ -104,6 +104,10 @@
 
 ## 2026-08-01 Intel Graph And Exploratory-Training Boundaries
 
+- Long topology/RL comparisons need a hashed experiment contract, not only a copied shell command.
+  Replay PPO now consumes schema-checked YAML defaults and appends the actual CLI afterward, so a
+  deliberate override is visible and deterministic. Mutation controls remain command-line-only;
+  an experiment file cannot silently choose output paths, save policies or disable dry-run safety.
 - AutoRole mailbox rows are receiver-centric: `edge_index[0]` is source and `edge_index[1]` is
   destination. Any real-data adapter must cap indegree, not outdegree. The earlier Intel kNN graph
   violated this and could be silently truncated downstream; corrected preprocessing refuses such a

@@ -11,9 +11,10 @@
   loop; both remain `paper_eligible: false`.
 - Real, seeded-virtual and whole-episode hybrid topology regimes now preserve graph provenance,
   held-out families and hop-by-payload accounting. A three-seed Intel probe exercises all three;
-  it is an exploratory interface result, not convergence evidence. The next compute phase is a
-  validation-selected curriculum and true conditional execution. The repeated-batch operator image
-  is buildable, but physical operator-energy capture remains blocked on a dedicated external P18
+  it is an exploratory interface result, not convergence evidence. The next validation pass now has
+  a consumed, hashed experiment config for the episode-hybrid topology, paired seeds and measured
+  energy proxy; a locked test remains downstream of selection. The repeated-batch operator image is
+  buildable, but physical operator-energy capture remains blocked on a dedicated external P18
   programmer while SW6 stays in `nRF ONLY`.
 - MetroPT-3 now has a reset-safe online causal-view backend: an eight-node 64-step window uses
   61,440 B for `x+mask` instead of materializing an estimated 1.456 GB full virtual tensor. This

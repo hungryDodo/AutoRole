@@ -29,6 +29,7 @@ from autorole.train.checkpoints import (
     split_fingerprint,
 )
 from autorole.train.energy_cost import load_energy_cost_profile
+from autorole.train.replay_experiment import load_replay_experiment_argv
 from autorole.train.replay_ppo import ReplayPPOConfig, train_replay_ppo
 from autorole.train.replay_topology import (
     REPLAY_TOPOLOGY_MODES,
@@ -204,6 +205,11 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--processed", required=True)
     parser.add_argument("--checkpoint", required=True)
+    parser.add_argument(
+        "--experiment-config",
+        type=Path,
+        help="validated YAML defaults; later CLI arguments take precedence",
+    )
     parser.add_argument("--methods", nargs="+", choices=sorted(METHODS), default=list(METHODS))
     parser.add_argument("--latent-dims", nargs="+", type=int, default=[5])
     parser.add_argument("--seeds", nargs="+", type=int, default=[7, 13, 23])
@@ -268,7 +274,20 @@ def _parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     parser = _parser()
-    args = parser.parse_args()
+    bootstrap = argparse.ArgumentParser(add_help=False)
+    bootstrap.add_argument("--experiment-config", type=Path)
+    selected, _ = bootstrap.parse_known_args()
+    config_argv: list[str] = []
+    experiment_config = None
+    if selected.experiment_config is not None:
+        try:
+            config_argv, experiment_config = load_replay_experiment_argv(
+                selected.experiment_config,
+                valid_arguments={action.dest for action in parser._actions},
+            )
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+    args = parser.parse_args([*config_argv, *sys.argv[1:]])
     positive_counts = [args.horizon, args.parallel_envs, args.updates, args.ppo_epochs, args.evaluation_episodes]
     if min(positive_counts) <= 0 or min(args.latent_dims) <= 0:
         parser.error("horizon/env/update/epoch/evaluation and latent dimensions must be positive")
@@ -332,6 +351,7 @@ def main() -> None:
         "run_kind": "exploratory",
         "paper_eligible": False,
         "claim_scope": "exploratory_gate_only_replay_ppo_not_canonical_rmappo_or_final_quality",
+        "experiment_config": experiment_config,
         "processed": str(processed),
         "processed_fingerprint": data_id,
         "processed_topology_provenance": {

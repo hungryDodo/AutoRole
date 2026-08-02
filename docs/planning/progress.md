@@ -199,6 +199,13 @@
 
 ## 2026-08-01 Intel Topology Curriculum And Split-Safe Event Task
 
+- Added the consumed `autorole.replay-ppo-experiment` schema and
+  `intel_replay_hybrid_selection.yaml`. It promotes the accepted episode-hybrid regime from an
+  untracked CLI recipe to hashed defaults for data/checkpoint identity, methods, seeds, energy
+  coefficients, topology families, validation split and training budget. Explicit CLI arguments
+  win, while output path, policy path and dry-run controls are forbidden inside the config. The
+  real Intel dry-run resolves CUDA, the provisional PPK2 profile, held-out `line`, 12 updates and
+  12 paired runs; focused tests pass `16 passed`.
 - Added `prepare_replay_task.py` and a split-independent v2 event injector. Train, validation and
   test use independent deterministic seed streams; injected signal respects the source observation
   mask while labels retain complete generated ground truth. Existing labels, unsafe output paths

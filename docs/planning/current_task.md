@@ -136,9 +136,11 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
    the development default unless an OTA prototype passes build, signed upload and recovery gates.
 7. Build the switch-free representative-DUT path with an external nRF52-capable probe on P18; keep
    the one-PPK/five-node mux fixture and USB DFU/Mesh OTA as later, separately measured expansions.
-8. Promote the validated episode topology regime from CLI arguments to explicit experiment configs.
-   Select schedules and penalties on validation, then run one locked test evaluation; keep physical
-   and policy communication graph hashes separate.
+8. Run the validated `intel_replay_hybrid_selection.yaml` experiment contract. It now fixes and
+   hashes the episode-hybrid topology families, paired seeds, provisional energy profile and
+   validation-only budget while allowing deliberate CLI overrides. Select schedules and penalties
+   on validation, then run one locked test evaluation; keep physical and policy communication graph
+   hashes separate.
 
 ## Guardrails
 
