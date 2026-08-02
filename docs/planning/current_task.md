@@ -7,18 +7,19 @@ evidence. The immediate work is a measured-energy training loop, a real/virtual/
 curriculum, graph-lifetime peak-SRAM planning, true conditional execution and board-measured
 operator/resource Pareto profiling.
 
-The no-solder P21 Source Meter path on node 0 is now closed through all eight digital channels.
-Power-only, logic-reference and D0/D7 stages preserved the current baseline; the all-channel probe
-then passed marker and raw-integrity checks. Five independent 153.50048 s marker-v2 power cycles
-completed with zero counter gaps, illegal ranges, saturation or sustained overcurrent. PPK output
-is off and J3 remains disconnected.
+Node 0 now uses the SB40-open, P22 SoC-only Source Meter path: SW6=`DEFAULT`, SW9=`VDD`,
+SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply
+P22 `VDD_nRF`/DK ground. A 3.0 V preflight, bounded captures, target-specific SWD recovery,
+program/verify and a cold boot of the v3 scalar model all completed. PPK output is currently off.
 
-This closes unattended repeated measurement only when firmware is unchanged: PPK2 can power-cycle,
-capture, verify and analyze node 0 without another switch movement. It does not close unattended
-flash-then-measure. SW6=`nRF ONLY` electrically isolates the onboard J-Link from the target even if
-its USB interface enumerates, and the configured external P18 programmer serial is still null. The
-manual SW6 fallback remains a declared service procedure, not automation. OTA remains a separately
-budgeted future Dongle path rather than a prerequisite for current measurement.
+This closes SoC-only source/current capture and proves that onboard J-Link and PPK2 can operate in
+the same fixed wiring. It does not yet close repeated power-cycle/reflash automation. Within one
+PPK-powered window the target was erased, programmed, verified and read back, but after PPK output
+was cycled the onboard probe repeatedly failed at SWD-DP reconnect. Targeted USB reset, VCOM
+open/close, connect-under-reset and 3.0/3.3 V controls did not resolve it. The target continued to
+emit valid UART telemetry, so this is a power-domain/SWD-reconnect defect rather than a failed
+model boot. OTA remains a separately budgeted future Dongle path, not a prerequisite for current
+measurement.
 
 ## Current Evidence
 
@@ -120,10 +121,13 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
   synthetic neighbor-dependent curriculum entry; it does not make the graph physical.
 - A matched 4-epoch, 4096-step/epoch, `2e-4` float/PTQ/QAT control measures full-message RMSE
   `0.42663/0.64822/0.51662`. QAT recovers 59.39% of PTQ loss in three of three seeds but retains a
-  21.09% relative gap from float. The median QAT endpoint passes export parity, production C++
-  golden parity and a 256-step integer reconstruction replay at 0 LSB. Its scalar/CMSIS exact
-  Zephyr builds use 31,756/34,276 B Flash and 13,896/14,088 B static SRAM; board energy/latency is
-  still unmeasured.
+  21.09% relative gap from float. Numeric profiling found 40.80% task-output boundary occupancy.
+  A task-scale-2 Q7 contract then improves all three seeds and lowers mean RMSE to `0.46642`,
+  leaving a 9.33% float gap. The median task-scaled endpoint passes export parity, production C++
+  golden parity and a 256-step integer reconstruction replay at 0 LSB; task-output boundary
+  occupancy falls to 1.86%. Its refreshed scalar/CMSIS exact Zephyr builds use 32,904/35,424 B
+  Flash and 13,896/14,088 B static SRAM. The scalar image booted under PPK2 power, but calibrated
+  phase-marked inference energy and matched kernel latency remain unmeasured.
 - Equal-parameter host and linked-firmware probes reject a width-only interpretation of capacity.
   The final source/toolchain-bound edge uses shape `(320,16,128,m,3)`. Scalar `m=8` contains
   1,019,575 exported bytes and links at 1,048,496 B Flash with 15,888 B static SRAM and 1,876 B
@@ -150,9 +154,10 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
 
 ## Active Work
 
-1. Flash and measure the completed repeated-batch D1--D4 microbench once an external P18 probe or
-   a deliberate manual SW6 service window is available. Compare scalar, direct DSP and CMSIS tile
-   16 by total batch energy divided by operation count; start at three power cycles.
+1. Close or electrically isolate the P22 target-power-cycle SWD reconnect defect, then flash and
+   measure the completed repeated-batch D1--D4 microbench. The intended fixed fixture needs no SW6
+   movement; an independently powered P18 debugger remains a fallback. Compare scalar, direct DSP
+   and CMSIS tile 16 by total batch energy divided by operation count; start at three power cycles.
 2. Retain standard train-only z-score, explicit float teacher/student/AutoRole stages and QAT
    `best_val` under a 24-epoch upper bound as the common Q7 protocol. Keep final upstream parents as
    the conservative pipeline default; select upstream `best_val` explicitly per architecture from
@@ -162,17 +167,19 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
    curriculum: masked reconstruction and prediction, graph/missing-information recovery, event
    detection/localization, then CTDE role-resource control, with source-safe physical,
    seeded-virtual and hybrid graph splits. Revisit learned clipping or per-layer affine QAT only
-   when a retained architecture again shows a measured gap. The deployable graph-reconstruction
-   endpoint now has such a gap; compare one bounded learned-clipping/per-layer-affine candidate
-   against fixed Q0.7 before expanding architecture or epoch budgets.
+   when a retained architecture again shows a measured gap. Task-scale-2 v3 is the bounded repair
+   for the current reconstruction gap; its remaining float delta is reported rather than used to
+   justify an open-ended quantizer or epoch search.
 3. Extend the environment cost contract from local gates to forwarded hops, payload bytes, role
    transitions and fault recovery. Compare direct gates, continuous latent and legacy role on
    identical schedules. Stop widening both the coefficient and gate-only Intel budgets: latent-d2
    barely responds, corrected IPPO does not beat dense content, and 48-update RMAPPO does not close
    the causal-neighbor gap. The source-safe graph-propagation reconstruction entry gate now passes,
    so reconnect CTDE to this task with paired training/evaluation topology provenance and a
-   local-only baseline before adding prediction/localization stages. Retain true trigger-based
-   actor/kernel skipping as the deployment objective.
+   local-only baseline before adding prediction/localization stages. Use task-scale-2 v3 as the
+   reconstruction deployment candidate; do not widen the quantizer search unless a retained task
+   still exposes a material validation gap. Retain true trigger-based actor/kernel skipping as the
+   deployment objective.
 4. Extend the implemented operator dependency graph and lifetime/alias/tile scratch analysis only
    when a retained temporal/conditional kernel needs it. Calibrate predicted activation peak
    separately against linked SRAM, RTOS/radio buffers, stack high-water and board p50/p95/p99

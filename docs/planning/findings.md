@@ -2,6 +2,22 @@
 
 ## 2026-08-01 Graph-Propagation And Reconstruction-Q7 Boundaries
 
+- Integer parity and quantization quality are separate gates. The fixed-Q0.7 seed-23 model was
+  perfectly reproducible yet placed `40.80%` of task outputs at an int8 boundary. No parameter
+  array touched an int8 boundary, so enlarging task semantic range is better targeted than a
+  blanket weight-scale change for this defect.
+- Output semantic scale is part of deployment identity, not evaluation post-processing.
+  `continuous_q7_task_scale_v3` keeps internal Q0.7 arithmetic and changes only task-byte meaning;
+  its log2 scale participates in checkpoint initialization evidence, exported macros, deployment
+  hash, static graph and quality/resource compatibility. A consumer that ignores the macro is
+  incompatible even though the raw C++ kernel returns the same int8 type.
+- The scale-2 candidate is a bounded improvement, not a final quantizer. It wins all three matched
+  seeds, reduces mean RMSE by `9.82%` relative to v2 QAT and recovers `82.04%` of the PTQ loss, but
+  remains `9.33%` behind matched float. Wider scale, learned clipping and affine per-layer methods
+  remain alternatives only if another validation-bounded screen justifies them.
+- Learning-rate adjustment did not explain the Q7 gap. Under the same seed/budget, the existing
+  `2e-4` beat `5e-5`, `1e-4`, `4e-4` and `8e-4`; spending more optimizer search before repairing
+  the visibly saturated output contract would have been lower-value.
 - A virtual adjacency swap is not an information-learning experiment. A defensible synthetic
   entry task must jointly define how values propagate and which directed messages are available,
   preserve split/reset causality, and label the graph nonphysical. The new graph-distance mode
@@ -344,16 +360,49 @@
   `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`
   is unavailable in the active tree.
 
+## 2026-08-02 P22/SB40 Measurement And Debug Boundary
+
+- Nordic's verified P22 arrangement is physically valid on this PCA10056 3.0.0: opening SB40 lets
+  J2 power only the interface/J-Link domain while PPK2 Source Meter VOUT powers P22 `VDD_nRF` on
+  the target side. PPK2 measures only the nRF52840 domain in this arrangement; it is not a separate
+  voltage meter, and Source Meter evidence records the configured VOUT setpoint plus measured
+  current. VIN remains disconnected.
+- USB enumeration is not target-access evidence. The exact node-0 J-Link enumerated throughout,
+  while SWD-DP access depended on the target power/debug state. A first powered window proved SWD,
+  one-time recover, program, verify and reset. UART cold boot independently proved that the flashed
+  v3 model ran from PPK power.
+- Hardened nRF52840 debug needs UICR APPROTECT `0x5A`, not merely an erased `0xFFFFFFFF`. The
+  production ELF's `SystemInit` reads UICR address `0x10001208` and writes it to the software
+  APPROTECT disable register; the programmed value and FICR identity were read back after reset.
+  This fixed reset-time relocking inside one power window but did not fix SWD-DP reconnect after a
+  later PPK power cycle.
+- The remaining failure is therefore narrower than “J-Link cannot coexist with PPK2”: coexistence,
+  flashing and execution were all observed. It is specifically repeatable SWD reconnect after the
+  measured target domain is removed and restored while J2 stays live. USB reset, serial-control
+  toggles, connect-under-reset and 3.3 V did not fix it. Do not paper over this with unconditional
+  mass erase or call the fixture fully unattended until the electrical/reset sequence is isolated.
+- Firmware profile provenance must follow the build, not a caller label. The profiler now resolves
+  the actual `weights_autorole.h` from the CMake cache, archives it, and rejects a trained header
+  unless its embedded checkpoint SHA matches the supplied checkpoint. This prevents a valid ELF
+  resource table from being accidentally attributed to different weights.
+- Task-scale comparisons must normalize exactly the intended scale fields and nothing else. The
+  refreshed reports bind topology, quantization contract, storage scale and a deployment hash that
+  omits only the v2/v3 task-scale delta; unrelated deployment changes now fail the paired summary.
+- Raw PPK2 current is intentionally unfiltered. Brief range-switch/inrush excursions up to
+  410 mA appeared for at most 20 consecutive samples/0.20 ms, while steady model current was about
+  1.5--1.8 mA in the telemetry-enabled exploratory image. The established 20 mA for 100 samples
+  protection correctly distinguishes these impulses from a sustained fault. Current remains
+  provisional while metadata reports `Calibrated=0`.
+
 ## 2026-08-01 Automation, Repetition And Raw-Retention Boundary
 
-- “Unattended” must be scoped. The present fixed wiring supports unattended power-cycle/capture/
-  verify/analyze runs with unchanged node-0 firmware. It does not support unattended firmware
-  replacement: `SW6=nRF ONLY` isolates the onboard SWD path and
-  `external_programmer_serial: null` makes the reflash preflight fail. A USB-enumerated onboard
-  J-Link is not proof that it can reach the isolated target.
-- The switch-free reflash path is a dedicated nRF52-capable probe on P18 while PPK2 supplies P21.
-  The debugger process must close and PPK2 must power-cycle the target before accepted energy.
-  Until that probe exists, manual SW6 service is a fallback, not automation.
+- “Unattended” must be scoped. The 2026-08-01 P21 fixture supported unattended power-cycle/capture/
+  verify/analyze runs with unchanged node-0 firmware, but not replacement because
+  `SW6=nRF ONLY` isolated onboard SWD. That route is now historical; the SB40-open P22 fixture
+  keeps SW6 at `DEFAULT` and has a different, narrower post-power-cycle SWD reconnect blocker.
+- A dedicated nRF52-capable probe on P18 was the proposed P21 switch-free reflash path. It remains
+  an independently powered fallback, not a current prerequisite. Any debugger process must close
+  before accepted energy regardless of which probe provides SWD.
 - OTA preparation and OTA deployment are separate. Current work should preserve signed-image,
   identity, transport and rollback interfaces for future Dongles, but maximum-model and PPK2
   experiments remain OTA-free. A functional radio updater is retained only after authenticated

@@ -1,5 +1,115 @@
 # Progress
 
+## 2026-08-02 SB40/P22 Source-Meter And Onboard-J-Link Bring-Up
+
+- After the user opened SB40, verified the P22 target-side connection and fixed the board at
+  SW6=`DEFAULT`, SW9=`VDD`, SW10=`OFF`, SW8=`ON`, the host explicitly shut PPK2
+  `D9BCD57B39C3` down before testing. All five configured probes still enumerated; DUT node 0 is
+  probe `001050215937` and UART `/dev/ttyACM6`.
+- A 3.0 V, 1.5 s P22 Source Meter preflight completed with 200,064 samples, no counter gaps,
+  invalid ranges, ADC saturation or sustained overcurrent. Provisional peak current was 3.497 mA;
+  the 20 mA/100-sample protection never accumulated one over-limit sample. Output and sampling
+  were both off on close. Raw SHA-256 was `bb537cac0a7170b98ef30f4f367747c3da2096b8b07e2b9cd122827f11c77540`.
+- While PPK2 powered the SoC, the exact onboard J-Link reported SWD DPIDR `0x2ba01477`. The old
+  image had APPROTECT engaged, so the explicitly targeted service operation performed one
+  `nrf52_recover`, programmed scalar v3 HEX
+  `83a32ec4ab2369a7da9b0697f8408ff01afeebf901edeeec5a7c47dae81f5ee9`, verified it byte-for-byte
+  and reset it. No other board was touched.
+- A clean power-on UART capture then reported
+  `AR1 BOOT node=0 quant=continuous_q7_task_scale_v3 task_scale_log2=1`, followed by RELAY,
+  STEP/TX and MEM telemetry. It identified the scalar kernel, 180 B activation/inference scratch
+  and live node-0 role/action/task output. The 12 s current window had 1.526 mA provisional mean,
+  1.812 mA median, 2.178 mA p95 and 4.999 mA p99. A 410 mA unfiltered autorange/inrush maximum
+  lasted only one sample; the longest run above 20 mA was 20 samples/0.20 ms and did not trip the
+  sustained-fault gate. The PPK metadata still says `Calibrated=0`, so none of these current values
+  is paper-eligible.
+- Programmed UICR APPROTECT to the nRF52840 hardened-debug disable value `0x5A`. In the same powered
+  window a post-reset attach succeeded and read FICR DEVICEID
+  `0x0fc98ec93018ea1b6` plus UICR `0x0000005a`. After a later PPK off/on transition, however,
+  OpenOCD repeatedly failed before DPIDR with `cannot read IDR`, while UART still showed the model
+  booting. Exact-probe USB reset, VCOM/DTR/RTS toggling, connect-under-reset and a bounded 3.3 V
+  control all failed the same way. This leaves repeated flash-after-power-cycle open; the single
+  successful recover/program/verify and normal power measurement remain valid but are not called
+  a fully unattended development loop.
+- Every bounded capture closed with PPK output and sampling disabled, followed by an explicit
+  `ppk2.py shutdown`. Failed control traces are exploratory and will not be retained as model-energy
+  evidence; only their durable diagnostic result and compact manifests/hashes are kept.
+- Tightened the v3 report chain after hardware bring-up. Twelve float/PTQ/QAT-v2/QAT-v3 validation
+  reports were rerun rather than edited, and all now bind the generated topology SHA-256
+  `8d86236048870f62ddcc14887a6db0992c0776c83a009f0455b3baf0ae3cad07`, task scale, quantization
+  contract and deployment identity. The strict summary retains the same 3/3 improvement and
+  `0.46642` mean RMSE; its refreshed SHA-256 is
+  `61b68582e064dd31c89182d77b0a81e5c193bfc953bea6403e744d928395a6bf`.
+- Integer replay now rejects a header unless its embedded checkpoint SHA, stage and data
+  fingerprint match the actual checkpoint/data, and records the topology hash. The 256-step result
+  remains exact at 0 LSB with full/local RMSE `0.46579/0.58182`; report SHA-256 is
+  `fbf82da0f5422d80d0c1120f91c8d01ad58b69dc355f1611de2bbb5711d48b34`.
+- Rebuilt scalar and CMSIS tile-16/message-batch-2 from the exact v3 header and checkpoint. The
+  profile tool now derives the header from `AUTOROLE_GENERATED_DIR`, archives it, verifies its
+  embedded checkpoint SHA, records OTA-relevant sources and labels CMake cache evidence
+  non-reproducible. Scalar is 32,904 B Flash / 13,896 B static SRAM; CMSIS is 35,424 B /
+  14,088 B. Their profile SHA-256 values are
+  `1d8fdb40d889a4c9e1f2bb6023ad2f6d5f079ad93a76115017caf6f000b2f4cc` and
+  `c84132ea9cd891a8de9616d0e021c393f830c798719fcd0779e834286c257fde`.
+- Replaced the stale P21 unattended-lab declaration with schema-v2 P22 states. The validator now
+  distinguishes P21 VEXT, isolated and P22 target-side power, requires SB40 state, rejects a closed
+  SB40 as a parallel-supply hazard, and permits only PPK output/effective-voltage changes between
+  fixed P22 standby and powered states. The actual read-only preflight sees node IDs 0--4 and PPK2,
+  reports `measurement_automation_ready=true`, and fails reflash readiness specifically on the
+  unverified post-power-cycle SWD reconnect plus the not-yet-implemented executor/failure drills.
+- Python compileall, profile/contract tests, `git diff --check` and the full frozen suite pass
+  `509 passed, 2 skipped`. No hand-written code file exceeds 600 lines; the current maximum is
+  590 and remains a split-before-growth boundary.
+- The task-scaled Q7/reporting/profile group is commit `b4f7844`; the fail-closed SB40-open P22
+  fixture declaration and preflight group is commit `1b2dcae`. Both preserve the configured human
+  Git identity and were separated from this planning-record commit.
+
+## 2026-08-01 Task-Scaled Q7 Reconstruction Candidate
+
+- Added optional numeric range profiling to float validation and Q7 boundary-occupancy profiling
+  to integer replay. The selected fixed-Q0.7 seed-23 endpoint put `40.80%` of full-message task
+  outputs on an int8 boundary, while no exported parameter byte was `-128` or `127`. The matched
+  float endpoint put `33.33%` of task outputs outside Q0.7, isolating task-output range as a more
+  direct defect than parameter clipping.
+- Rejected a bounded seed-13 learning-rate screen before changing arithmetic. At four epochs and
+  4096 steps/epoch, validation RMSE for `5e-5/1e-4/2e-4/4e-4/8e-4` was
+  `0.54880/0.53448/0.48197/0.51790/0.54958`; the existing `2e-4` remains selected.
+- Added `continuous_q7_task_scale_v3`. Internal weights, bias, hidden state, message and role
+  tensors stay Q0.7; a raw task byte has semantic scale `2^log2/128`. The first candidate uses
+  log2 `1`, or `1/64` per LSB and range `[-2, 1.984375]`. Float-parent task weights/bias are divided
+  by two at initialization, and that transform is persisted. Export headers, deployment hashes,
+  compute graphs, resource reports, Python integer reference and C++ firmware reject mismatched
+  scale/contract declarations.
+- A strict paired summary checks common float parent, data fingerprint, validation mask/topology,
+  objective, four-epoch/4096-step budget and `2e-4` learning rate. Scale-2 full-message RMSE for
+  seeds 7/13/23 is `0.50791/0.42396/0.46739`, versus v2 QAT
+  `0.54682/0.48217/0.52086`; all three improve. Mean falls from `0.51662` to `0.46642`, recovering
+  `82.04%` of the PTQ loss and `55.78%` of the remaining v2-QAT gap. It remains `9.33%` worse than
+  matched float, so it is retained for deployment validation but is neither lossless nor optimal.
+  Refreshed provenance-bound summary SHA-256 is `61b68582...`.
+- Exported validation-median seed 23 (`8109d046...`) to v3 header `e8d05e7a...`. Production C++
+  matches Python integer hidden/role/action/message/task tensors over three recurrent steps. A
+  256-step reconstruction replay remains exact at 0 LSB and gives full/local RMSE
+  `0.46579/0.58182`, a `19.94%` message gain. Task-output boundary occupancy falls from `40.80%`
+  to `1.86%`; refreshed replay report SHA-256 is `fbf82da0...`.
+- Rebuilt the exact header and later flashed the scalar image as recorded in the 2026-08-02
+  section. Scalar uses `32,904 B` Flash, `13,896 B` static SRAM,
+  `3,750 B` exported parameters and `180 B` activation workspace. CMSIS tile-16/message-batch-2
+  uses `35,424 B` Flash, `14,088 B` static SRAM and `212 B` activation workspace plus `128 B`
+  accumulator scratch. These are compile/static results, not board latency, energy, runtime-stack
+  or stability evidence. Only the two ELF/HEX pairs and compact profiles were retained; roughly
+  30 MiB of temporary build trees and completed training logs were deleted.
+- Reproduction entry points are `scripts/summarize_reconstruction_task_scale.py`,
+  `scripts/export_int8.py`, `scripts/eval_integer_reconstruction.py` and
+  `scripts/hardware/profile_firmware.py`; both new report CLIs have non-mutating dry runs. The
+  correct Zephyr invocation must run from the cached west workspace with `ZEPHYR_BASE`, SDK root
+  and toolchain variant set. Running west from the repository initially exposed only built-in west
+  commands and failed before configuration; rerunning from the workspace built both variants.
+- The initial screen made no hardware mutation; the later targeted node-0 flash and PPK2 result are
+  recorded above. Calibrated phase-marked energy and repeatable reflash remain open.
+- Frozen `uv sync`, Python compileall, both new CLI dry-runs, targeted contract/resource tests,
+  `git diff --check` and the refreshed complete suite pass `509 passed, 2 skipped`.
+
 ## 2026-08-01 Graph-Consistent Reconstruction And Matched Q7 Bridge
 
 - Added a reversible `graph_distance` virtual-view mode. Signal lag is hop distance times a

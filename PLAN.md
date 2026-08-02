@@ -5,9 +5,10 @@
 - Joint synthetic graph propagation now supplies a source-safe neighbor-dependent reconstruction
   entry task. Three deployable-head seeds improve over forced local-only, and a matched
   float/PTQ/QAT control shows QAT recovers 59.39% of PTQ RMSE loss but remains 21.09% behind float.
-  The median endpoint is exact across QAT, Python integer and production C++, and links in scalar
-  and CMSIS Zephyr profiles. This closes arithmetic/deployability plumbing, not physical graph,
-  board latency/energy, CTDE convergence or lossless-quantization claims.
+  A task-scale-2 Q7 extension improves all three seeds, recovers 82.04% of PTQ loss and leaves a
+  9.33% mean float gap. The median endpoint is exact across QAT, Python integer and production C++,
+  and links in scalar and CMSIS Zephyr profiles. This closes arithmetic/deployability plumbing,
+  not physical graph, calibrated board energy, CTDE convergence or lossless-quantization claims.
 - Phase 0--2 closure is reproducible with the locked `uv` environment, Python/C++ integer goldens,
   Zephyr 3.7 builds and five verified nRF52840 targets.
 - Phase 3 exploratory interfaces are in place for staged teacher/student/AutoRole/QAT training,
@@ -22,8 +23,11 @@
   median validation AUPRC 0.5635 to 0.2760. Freezing a validation-selected threshold raises test F1
   from zero to 0.291 but does not close the validation F1 0.597 gap. The next step is a
   train/validation source-shift diagnosis and true conditional actor execution, not a larger
-  coefficient sweep. The repeated-batch operator image is buildable, but physical operator-energy
-  capture remains blocked on a dedicated external P18 programmer while SW6 stays in `nRF ONLY`.
+  coefficient sweep. The repeated-batch operator image is buildable. The SB40-open P22 fixture
+  completed one onboard-J-Link program/verify while PPK2 powered the target, but SWD did not
+  reconnect after a later target-power cycle. Physical operator-energy capture therefore remains
+  blocked on that reconnect defect or an independently powered external debug path, not on model
+  compilation.
 - MetroPT-3 now has a reset-safe online causal-view backend: an eight-node 64-step window uses
   61,440 B for `x+mask` instead of materializing an estimated 1.456 GB full virtual tensor. This
   enables bounded multitask/RL experiments; disk-streaming the source NPZ remains separate work.
