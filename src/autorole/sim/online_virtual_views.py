@@ -14,7 +14,12 @@ from typing import Any, Mapping, Sequence
 import numpy as np
 
 from autorole.data.types import SensorGraphData, SplitInfo
-from autorole.data.virtual_views import CausalVirtualViewConfig
+from autorole.data.virtual_views import (
+    CausalVirtualViewConfig,
+    causal_view_parameters,
+    causal_view_provenance,
+    causal_view_topology,
+)
 from autorole.graph.topology import Topology, named_topology
 from autorole.sim.data_replay import (
     RUN_ID_KEYS,
@@ -173,23 +178,23 @@ class CausalVirtualWindowGenerator:
         self.source_node = int(source_node)
         self.config = config
         rng = np.random.default_rng(_seed_sequence(config.seed, 0xA11CE))
-        self.lags = np.zeros(config.num_nodes, dtype=np.int64)
-        if config.max_lag:
-            self.lags[1:] = rng.integers(1, config.max_lag + 1, config.num_nodes - 1)
-        self.gains = rng.uniform(config.gain_min, config.gain_max, config.num_nodes).astype(
-            np.float32
-        )
-        self.gains[0] = 1.0
-        coordinate_rng = np.random.default_rng(_seed_sequence(config.seed, 0xC00D))
-        self.positions = coordinate_rng.uniform(
-            (0.0, 0.0), config.coordinate_area_m, size=(config.num_nodes, 2)
-        ).astype(np.float32)
         self.topology = named_topology(
             config.num_nodes,
             config.topology_kind,
             max_neighbors=min(config.max_neighbors, config.num_nodes - 1),
             seed=config.seed,
         )
+        self.lags, gains, self.graph_hops = causal_view_parameters(
+            config, self.topology, rng
+        )
+        self.topology = causal_view_topology(
+            config, self.topology, self.graph_hops
+        )
+        self.gains = gains.astype(np.float32)
+        coordinate_rng = np.random.default_rng(_seed_sequence(config.seed, 0xC00D))
+        self.positions = coordinate_rng.uniform(
+            (0.0, 0.0), config.coordinate_area_m, size=(config.num_nodes, 2)
+        ).astype(np.float32)
 
     def generate(
         self,
@@ -331,6 +336,9 @@ class OnlineCausalVirtualReplayFactory:
         reset_reasons = list(segment.reset_reasons) if offset == 0 else ["episode_window_start"]
         x_mask_bytes = values.nbytes + mask.nbytes
         batch_bytes = x_mask_bytes + event.nbytes
+        view_provenance = causal_view_provenance(
+            self.config, self.generator.graph_hops
+        )
         info = {
             "replay_kind": "online_causal_virtual_views",
             "sampling_policy": SAMPLING_POLICY,
@@ -353,9 +361,8 @@ class OnlineCausalVirtualReplayFactory:
             "virtual_lags": self.generator.lags.tolist(),
             "virtual_gains": self.generator.gains.tolist(),
             "virtual_view_config": asdict(self.config),
-            "node_construction": "online_causal_augmentation_views_not_physical_sensors",
+            **view_provenance,
             "topology_provenance": self.topology_provenance,
-            "topology_claim": "communication_domain_randomization_not_physical_geometry",
             "causality_contract": "lag_source_within_same_reset_safe_split_segment",
             "boundary_provenance": list(self.boundary_provenance),
             "noise_contract": "keyed_by_seed_absolute_target_node_channel",
@@ -402,7 +409,7 @@ class OnlineCausalVirtualReplayFactory:
             "split_dense_virtual_x_mask_bytes": split_dense_bytes,
             "online_parameter_array_bytes": parameter_bytes,
             "materialization": "requested_window_only",
-            "node_claim": "virtual_augmentation_views_not_physical_sensors",
+            **causal_view_provenance(self.config, self.generator.graph_hops),
             "boundary_provenance": list(self.boundary_provenance),
             "topology_provenance": self.topology_provenance,
         }
@@ -433,8 +440,20 @@ def sensor_graph_from_online_window(
         metadata={
             "dataset": f"{factory.data.metadata.get('dataset', 'timeseries')}_online_window",
             "sequence_reset_indices": [0],
-            "node_construction": "online_virtual_views_not_physical_sensors",
             "graph_provenance": factory.topology_provenance,
+            **{
+                name: batch.replay_info[name]
+                for name in (
+                    "node_construction",
+                    "topology_claim",
+                    "virtual_view_config",
+                    "virtual_lags",
+                    "virtual_gains",
+                    "virtual_graph_hops",
+                    "propagation_root_node",
+                )
+                if name in batch.replay_info
+            },
         },
         split=SplitInfo(
             train=np.arange(length, dtype=np.int64),
@@ -473,7 +492,7 @@ def temporal_multitask_from_online_window(
         "source_split": factory.split,
         "source_indices": "original_source_time_indices",
         "generation": "online_window_no_full_dense_virtual_materialization",
-        "node_claim": "virtual_augmentation_views_not_physical_sensors",
+        "node_claim": batch.replay_info["node_construction"],
         "causality_contract": batch.replay_info["causality_contract"],
     }
     return replace(task, source_indices=batch.source_indices.copy(), provenance=provenance)

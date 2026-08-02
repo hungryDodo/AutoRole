@@ -108,6 +108,33 @@ def test_keyed_noise_is_repeatable_across_overlapping_window_order() -> None:
     np.testing.assert_array_equal(right, repeated_values)
 
 
+def test_online_graph_distance_provenance_matches_generated_values() -> None:
+    config = CausalVirtualViewConfig(
+        num_nodes=5,
+        topology_kind="line",
+        max_neighbors=2,
+        lag_strategy="graph_distance",
+        lag_per_hop=1,
+        attenuation_per_hop=0.5,
+        gain_min=1.0,
+        gain_max=1.0,
+        noise_std=0.0,
+        seed=31,
+    )
+    factory = OnlineCausalVirtualReplayFactory(
+        _source(), config, split="train", episode_steps=5
+    )
+
+    batch = factory(_config(), seed=23)
+    local = sensor_graph_from_online_window(factory, batch)
+
+    assert batch.replay_info["virtual_graph_hops"] == [0, 1, 2, 3, 4]
+    assert batch.replay_info["virtual_lags"] == [0, 1, 2, 3, 4]
+    assert "joint_synthetic" in batch.replay_info["topology_claim"]
+    assert local.metadata["topology_claim"] == batch.replay_info["topology_claim"]
+    assert local.metadata["propagation_root_node"] == 0
+
+
 def test_online_factory_uses_compact_segments_and_bounded_multitask_window() -> None:
     data = _source()
     factory = OnlineCausalVirtualReplayFactory(

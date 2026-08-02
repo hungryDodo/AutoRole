@@ -226,10 +226,13 @@ def build_temporal_multitask(
             "forecast_horizon": int(forecast_horizon),
             "mask_channels": list(selected_channels),
             "topology": topology_provenance or "none",
-            "topology_claim": (
-                "communication_task_only_not_physical_geometry"
-                if topology_provenance and "virtual" in topology_provenance
-                else "dataset_or_unspecified"
+            "topology_claim": str(
+                data.metadata.get(
+                    "topology_claim",
+                    "communication_task_only_not_physical_geometry"
+                    if topology_provenance and "virtual" in topology_provenance
+                    else "dataset_or_unspecified",
+                )
             ),
         },
     )

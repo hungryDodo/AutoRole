@@ -6,6 +6,7 @@ import pytest
 from autorole.data.types import SensorGraphData, SplitInfo
 from autorole.data.virtual_views import CausalVirtualViewConfig, virtualize_sensor_node
 from autorole.graph.topology import edge_index_to_topology, is_connected, named_topology
+from autorole.tasks.temporal_multitask import build_temporal_multitask
 
 
 def _source(shared_group: bool = False) -> SensorGraphData:
@@ -78,3 +79,36 @@ def test_virtual_views_are_seeded_and_reject_cross_split_groups() -> None:
     np.testing.assert_array_equal(first.coords, second.coords)
     with pytest.raises(ValueError, match="multiple splits"):
         virtualize_sensor_node(_source(shared_group=True), 0, config)
+
+
+def test_graph_distance_views_bind_lag_and_attenuation_to_topology() -> None:
+    config = CausalVirtualViewConfig(
+        num_nodes=5,
+        topology_kind="line",
+        max_neighbors=2,
+        lag_strategy="graph_distance",
+        lag_per_hop=2,
+        attenuation_per_hop=0.5,
+        gain_min=1.0,
+        gain_max=1.0,
+        noise_std=0.0,
+        seed=17,
+    )
+
+    result = virtualize_sensor_node(_source(), 0, config)
+
+    assert result.metadata["virtual_graph_hops"] == [0, 1, 2, 3, 4]
+    assert result.metadata["virtual_lags"] == [0, 2, 4, 6, 8]
+    np.testing.assert_allclose(
+        result.metadata["virtual_gains"], [1.0, 0.5, 0.25, 0.125, 0.0625]
+    )
+    assert "joint_synthetic" in result.metadata["topology_claim"]
+    assert np.count_nonzero(result.edge_index[1] == 0) == 0
+    assert np.all(np.bincount(result.edge_index[1], minlength=5)[1:] > 0)
+    topology = edge_index_to_topology(result.edge_index, 5, 2, result.edge_weight)
+    task = build_temporal_multitask(
+        result,
+        topology=topology,
+        topology_provenance=result.metadata["graph_provenance"],
+    )
+    assert task.provenance["topology_claim"] == result.metadata["topology_claim"]

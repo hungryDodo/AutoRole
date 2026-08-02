@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from collections import deque
 
 import numpy as np
 
 from autorole.data.types import SensorGraphData, SplitInfo
-from autorole.graph.topology import named_topology
+from autorole.graph.topology import Topology, edge_index_to_topology, named_topology
 
 
 @dataclass(frozen=True)
@@ -17,6 +18,9 @@ class CausalVirtualViewConfig:
     noise_std: float = 0.02
     gain_min: float = 0.8
     gain_max: float = 1.2
+    lag_strategy: str = "independent"
+    lag_per_hop: int = 1
+    attenuation_per_hop: float = 0.9
     topology_kind: str = "random_connected"
     max_neighbors: int = 4
     coordinate_area_m: tuple[float, float] = (4.0, 4.0)
@@ -27,6 +31,10 @@ class CausalVirtualViewConfig:
             raise ValueError("virtual views require at least two nodes and a non-negative lag")
         if self.noise_std < 0 or self.gain_min <= 0 or self.gain_max < self.gain_min:
             raise ValueError("virtual view noise/gain bounds are invalid")
+        if self.lag_strategy not in {"independent", "graph_distance"}:
+            raise ValueError("lag_strategy must be independent or graph_distance")
+        if self.lag_per_hop <= 0 or not 0.0 < self.attenuation_per_hop <= 1.0:
+            raise ValueError("graph propagation lag/attenuation is invalid")
         if self.max_neighbors <= 0:
             raise ValueError("max_neighbors must be positive")
         if len(self.coordinate_area_m) != 2 or min(self.coordinate_area_m) <= 0:
@@ -51,7 +59,7 @@ def _split_assignment(split: SplitInfo, length: int, groups: np.ndarray) -> np.n
     return assignment
 
 
-def _time_groups(data: SensorGraphData) -> np.ndarray:
+def causal_time_groups(data: SensorGraphData) -> np.ndarray:
     for key in ("groups_by_time", "run_ids", "time_groups"):
         if key in data.metadata:
             values = np.asarray(data.metadata[key], dtype=object)
@@ -82,13 +90,16 @@ def _time_groups(data: SensorGraphData) -> np.ndarray:
     return np.char.add("reset_segment_", (np.cumsum(starts) - 1).astype(str))
 
 
-def _topology_edges(config: CausalVirtualViewConfig) -> tuple[np.ndarray, np.ndarray]:
-    topology = named_topology(
+def _view_topology(config: CausalVirtualViewConfig) -> Topology:
+    return named_topology(
         config.num_nodes,
         config.topology_kind,
         max_neighbors=min(config.max_neighbors, config.num_nodes - 1),
         seed=config.seed,
     )
+
+
+def _topology_edges(topology: Topology) -> tuple[np.ndarray, np.ndarray]:
     edges = [
         (int(source), destination)
         for destination, row in enumerate(topology.neighbors)
@@ -97,6 +108,101 @@ def _topology_edges(config: CausalVirtualViewConfig) -> tuple[np.ndarray, np.nda
     ]
     edge_index = np.asarray(edges, dtype=np.int64).T
     return edge_index, np.ones(edge_index.shape[1], dtype=np.float32)
+
+
+def _graph_hop_distances(topology: Topology, root: int = 0) -> np.ndarray:
+    node_count = int(topology.neighbors.shape[0])
+    outgoing = [[] for _ in range(node_count)]
+    for destination, row in enumerate(topology.neighbors):
+        for source in row:
+            if int(source) >= 0:
+                outgoing[int(source)].append(destination)
+    hops = np.full(node_count, -1, dtype=np.int64)
+    hops[root] = 0
+    queue = deque([root])
+    while queue:
+        source = queue.popleft()
+        for destination in outgoing[source]:
+            if hops[destination] < 0:
+                hops[destination] = hops[source] + 1
+                queue.append(destination)
+    if np.any(hops < 0):
+        raise ValueError("virtual topology is not reachable from propagation root")
+    return hops
+
+
+def causal_view_parameters(
+    config: CausalVirtualViewConfig,
+    topology: Topology,
+    rng: np.random.Generator,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Resolve lags/gains and graph hops under the declared view strategy."""
+
+    hops = _graph_hop_distances(topology)
+    if config.lag_strategy == "graph_distance":
+        lags = hops * int(config.lag_per_hop)
+    else:
+        lags = np.zeros(config.num_nodes, dtype=np.int64)
+        if config.max_lag:
+            lags[1:] = rng.integers(1, config.max_lag + 1, config.num_nodes - 1)
+    gains = rng.uniform(config.gain_min, config.gain_max, config.num_nodes)
+    if config.lag_strategy == "graph_distance":
+        gains *= np.power(config.attenuation_per_hop, hops)
+    gains[0] = 1.0
+    return lags.astype(np.int64), gains, hops
+
+
+def causal_view_topology(
+    config: CausalVirtualViewConfig, topology: Topology, hops: np.ndarray
+) -> Topology:
+    """Orient graph-propagation views from lower to higher hop distance."""
+
+    if config.lag_strategy != "graph_distance":
+        return topology
+    edges = {
+        (int(source), destination)
+        for destination, row in enumerate(topology.neighbors)
+        for source in row
+        if int(source) >= 0 and hops[int(source)] < hops[destination]
+    }
+    if not edges:
+        raise ValueError("graph propagation topology has no causal edges")
+    edge_index = np.asarray(sorted(edges), dtype=np.int64).T
+    oriented = edge_index_to_topology(
+        edge_index,
+        config.num_nodes,
+        max_neighbors=min(config.max_neighbors, config.num_nodes - 1),
+    )
+    indegree = np.count_nonzero(oriented.neighbors >= 0, axis=1)
+    if indegree[0] != 0 or np.any(indegree[1:] == 0):
+        raise ValueError("graph propagation topology is not rooted at node zero")
+    return oriented
+
+
+def causal_view_provenance(
+    config: CausalVirtualViewConfig, hops: np.ndarray
+) -> dict[str, object]:
+    """Describe whether the virtual graph also defines signal propagation."""
+
+    if config.lag_strategy == "graph_distance":
+        return {
+            "node_construction": (
+                "causal_graph_distance_propagation_views_not_physical_sensors"
+            ),
+            "topology_claim": (
+                "joint_synthetic_propagation_and_communication_graph_not_physical_geometry"
+            ),
+            "virtual_graph_hops": np.asarray(hops, dtype=np.int64).tolist(),
+            "propagation_root_node": 0,
+        }
+    return {
+        "node_construction": (
+            "causal_lag_gain_noise_augmentation_views_not_physical_sensors"
+        ),
+        "topology_claim": (
+            "communication_domain_randomization_not_physical_geometry_or_convergence"
+        ),
+    }
 
 
 def _virtual_labels(data: SensorGraphData, source_node: int, nodes: int) -> dict[str, np.ndarray]:
@@ -137,14 +243,12 @@ def virtualize_sensor_node(
         raise ValueError("source data must have [time, nodes, channels] x/mask")
     if source_node < 0 or source_node >= data.x.shape[1]:
         raise ValueError("source node is out of range")
-    groups = _time_groups(data)
+    groups = causal_time_groups(data)
     assignment = _split_assignment(data.split, data.x.shape[0], groups)
     rng = np.random.default_rng(config.seed)
-    lags = np.zeros(config.num_nodes, dtype=np.int64)
-    if config.max_lag:
-        lags[1:] = rng.integers(1, config.max_lag + 1, size=config.num_nodes - 1)
-    gains = rng.uniform(config.gain_min, config.gain_max, size=config.num_nodes)
-    gains[0] = 1.0
+    topology = _view_topology(config)
+    lags, gains, hops = causal_view_parameters(config, topology, rng)
+    topology = causal_view_topology(config, topology, hops)
     base = np.asarray(data.x[:, source_node], dtype=np.float32)
     base_mask = np.asarray(data.mask[:, source_node], dtype=np.float32)
     time_steps, channels = base.shape
@@ -176,7 +280,7 @@ def virtualize_sensor_node(
     coords = rng.uniform((0.0, 0.0), (width, height), size=(config.num_nodes, 2)).astype(
         np.float32
     )
-    edge_index, edge_weight = _topology_edges(config)
+    edge_index, edge_weight = _topology_edges(topology)
     reset_indices = {0, *map(int, data.metadata.get("sequence_reset_indices", [0]))}
     reset_indices.update(
         index for index in range(1, time_steps) if groups[index] != groups[index - 1]
@@ -190,10 +294,10 @@ def virtualize_sensor_node(
         "source_fingerprint": source_fingerprint,
         "source_node_index": int(source_node),
         "source_node_id": str(data.node_ids[source_node]),
-        "node_construction": "causal_lag_gain_noise_augmentation_views_not_physical_sensors",
         "virtual_view_config": asdict(config),
         "virtual_lags": lags.tolist(),
         "virtual_gains": gains.tolist(),
+        **causal_view_provenance(config, hops),
         **({"groups_by_time": groups.tolist()} if explicit_groups else {}),
         "group_provenance": (
             "copied_explicit_source_groups"
@@ -203,7 +307,6 @@ def virtualize_sensor_node(
         "sequence_reset_indices": sorted(reset_indices),
         "coordinate_provenance": f"seeded_virtual_uniform:seed={config.seed}",
         "graph_provenance": f"seeded_virtual:{config.topology_kind}:seed={config.seed}",
-        "topology_claim": "communication_domain_randomization_not_physical_geometry_or_convergence",
         "causality_contract": "source_time<=target_time_and_same_group_and_same_split",
         "label_contract": "global_current_target_repeated_across_delayed_views",
     }
@@ -228,4 +331,11 @@ def virtualize_sensor_node(
     return result
 
 
-__all__ = ["CausalVirtualViewConfig", "virtualize_sensor_node"]
+__all__ = [
+    "CausalVirtualViewConfig",
+    "causal_time_groups",
+    "causal_view_parameters",
+    "causal_view_provenance",
+    "causal_view_topology",
+    "virtualize_sensor_node",
+]

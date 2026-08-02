@@ -79,6 +79,9 @@ def run(args: argparse.Namespace) -> dict:
         noise_std=args.noise_std,
         gain_min=args.gain_min,
         gain_max=args.gain_max,
+        lag_strategy=args.lag_strategy,
+        lag_per_hop=args.lag_per_hop,
+        attenuation_per_hop=args.attenuation_per_hop,
         topology_kind=args.topology,
         max_neighbors=max_neighbors,
         seed=args.virtual_seed,
@@ -180,6 +183,13 @@ def main() -> None:
     parser.add_argument("--gain-min", type=float, default=0.8)
     parser.add_argument("--gain-max", type=float, default=1.2)
     parser.add_argument(
+        "--lag-strategy",
+        choices=("independent", "graph_distance"),
+        default="independent",
+    )
+    parser.add_argument("--lag-per-hop", type=int, default=1)
+    parser.add_argument("--attenuation-per-hop", type=float, default=0.9)
+    parser.add_argument(
         "--topology",
         choices=("line", "star", "ring", "mesh", "random_connected"),
         default="random_connected",
@@ -192,7 +202,9 @@ def main() -> None:
     parser.add_argument("--gap-factor", type=float, default=1.5)
     parser.add_argument("--mask-ratio", type=float, default=0.15)
     parser.add_argument(
-        "--mask-mode", choices=("point", "temporal_block"), default="temporal_block"
+        "--mask-mode",
+        choices=("point", "temporal_block", "node_block"),
+        default="temporal_block",
     )
     parser.add_argument("--block-length", type=int, default=4)
     parser.add_argument("--forecast-horizon", type=int, default=1)
