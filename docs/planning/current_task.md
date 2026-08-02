@@ -34,12 +34,13 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
   sampled isolated, class-balanced timestamps and reset recurrent state at every gap. All 88
   retained evaluations now use `causal_recurrent_evaluation_v2`: one contiguous causal window,
   reset only at a real sequence boundary, with checkpoint/evaluation hashes bound in the manifest.
-  Corrected three-seed validation/test QAT AUPRC is 0.63505 +/- 0.19862 / 0.67336 for baseline,
-  0.92577 +/- 0.06270 / 0.85002 for wide-2, 0.52160 +/- 0.21806 / 0.64143 for deep-3 and
-  0.52895 +/- 0.22846 / 0.56487 for deep-4. Baseline and wide-2 form the measured host-resource
-  Pareto set; this short screen still excludes board energy and is not a global architecture result.
-  All four resource rows export a validation-median QAT checkpoint, run exact integer parity, link
-  the firmware and bind checkpoint/manifest/evaluation plus flashable HEX by SHA-256.
+  The earlier one-epoch upstream screen remains valid as an undertraining diagnostic, not a
+  quantizer verdict. With matched teacher/student/AutoRole/QAT budgets of 4/4/4/8 epochs, three
+  time folds by three seeds produce AutoRole/QAT causal validation AUPRC
+  `0.93721 +/- 0.04413` / `0.95506 +/- 0.04508`; QAT is no longer the observed quality
+  bottleneck. The validation-median checkpoint binds its train-only affine sensor front-end,
+  passes exact integer parity, and links as scalar/direct/CMSIS firmware. This is a baseline
+  training-contract result, not a global architecture or final task result.
 - A same-board, same-model, four-neighbor A/B measured CMSIS message batch 2 at a 33,378.5-cycle
   median versus 35,358.5 for batch 1 on the 64 MHz timing source: about 30.94 us or 5.60% lower.
   Interrupt-tail variance remains, and no energy conclusion is made before PPK2 capture.
@@ -97,11 +98,13 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
 1. Flash and measure the completed repeated-batch D1--D4 microbench once an external P18 probe or
    a deliberate manual SW6 service window is available. Compare scalar, direct DSP and CMSIS tile
    16 by total batch energy divided by operation count; start at three power cycles.
-2. Treat the causal-evaluation QAT collapse as the next training defect: compare longer QAT,
-   range regularization and a replaceable affine int8 contract on validation only before selecting
-   a quantizer. Continue the staged dataset/task curriculum: masked reconstruction and prediction,
+2. Retain standard train-only z-score plus matched 4/4/4/8 stage budgets as the current Q7 baseline.
+   The p99.9 robust-symmetric normalization is a replaceable rejected candidate: it reduces train
+   Q7 out-of-range values from about 5.24% to about 0.057% but lowers matched validation quality.
+   Continue the staged dataset/task curriculum: masked reconstruction and prediction,
    graph/missing-information recovery, event detection/localization, then CTDE role-resource
-   control, with source-safe physical, seeded-virtual and hybrid graph splits.
+   control, with source-safe physical, seeded-virtual and hybrid graph splits. Revisit learned
+   clipping or per-layer affine QAT only when a retained architecture again shows a measured gap.
 3. Extend the environment cost contract from local gates to forwarded hops, payload bytes, role
    transitions and fault recovery. Compare direct gates, continuous latent and legacy role on
    identical schedules; prioritize decoder/conditional-execution changes before wider coefficient

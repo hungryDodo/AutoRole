@@ -18,10 +18,12 @@
 - MetroPT-3 now has a reset-safe online causal-view backend: an eight-node 64-step window uses
   61,440 B for `x+mask` instead of materializing an estimated 1.456 GB full virtual tensor. This
   enables bounded multitask/RL experiments; disk-streaming the source NPZ remains separate work.
-- The current deployable Pareto joins each validation-median QAT checkpoint to its exact quantized
-  header and flashable HEX after Python integer parity. Evaluation is now a versioned contiguous
-  causal recurrent protocol, and manifests bind evaluation/checkpoint hashes. The corrected PM
-  screen retains both baseline-d2 and wide-d2; near-1 MiB images remain build-only capacity probes.
+- The matched-budget Q7 baseline now binds the train-fitted raw-sensor affine front end as well as
+  every internal integer rule. Three time folds by three seeds give AutoRole/QAT causal validation
+  AUPRC `0.93721 +/- 0.04413` / `0.95506 +/- 0.04508`; the former one-epoch collapse was an
+  undertrained-DAG result. A validation-median checkpoint passes parity and exact scalar/direct/
+  CMSIS Zephyr builds. This does not replace architecture/task Pareto work, and near-1 MiB images
+  remain build-only capacity probes.
 - BLE MCUmgr/SMP is an explicit non-production OTA profile, absent from default images. It links at
   166,176 B Flash / 36,336 B static SRAM versus 29,780 B / 13,516 B without OTA; MCUboot is a
   separate 32,642 B / 22,592 B image. Upload, authentication, confirmation, rollback,

@@ -1,5 +1,30 @@
 # Findings
 
+## 2026-08-01 Matched-Budget QAT And Input-Range Boundary
+
+- The earlier causal QAT collapse was confounded by one-epoch teacher, student and AutoRole
+  parents. Longer QAT alone did not rescue the bad parent, but matched 4/4/4/8 stage budgets did.
+  Across three time folds and three seeds, AutoRole/QAT validation AUPRC is
+  `0.937205 +/- 0.044129` / `0.955060 +/- 0.045083`. This supersedes the claim below that QAT is
+  the present training bottleneck; the old numbers remain useful evidence of undertraining.
+- Host training is FP32 by default; CUDA AMP FP16 is optional throughput machinery. Neither host
+  dtype is the deployment contract. The actual bridge is QAT plus an exported, schema-versioned
+  raw-channel order and train-fitted affine normalization followed by signed Q0.7 half-away
+  rounding and saturation. A missing historical front-end is labelled as legacy, never inferred
+  as a new measured contract.
+- Reducing Q7 clipping is not sufficient. On PM fold 0, p99.9 robust-symmetric normalization maps
+  all but 0.0570% of observed train values into Q0.7, versus about 4.94% for the original artifact,
+  but matched three-seed QAT validation AUPRC falls to `0.666607 +/- 0.044828` versus
+  `0.914296 +/- 0.053173` for standard z-score. The robust interface remains reversible; it is
+  rejected as the current baseline.
+- Fixed Q0.7 stays selected because it is bit-exact and matched QAT currently preserves quality,
+  not because it is a mathematical optimum. If a later retained architecture exposes a real
+  validation gap, learned clipping/step-size methods such as
+  [PACT](https://arxiv.org/abs/1805.06085) or [LSQ](https://arxiv.org/abs/1902.08153), or the
+  integer-only affine multiplier/shift contract of
+  [Jacob et al.](https://openaccess.thecvf.com/content_cvpr_2018/html/Jacob_Quantization_and_Training_CVPR_2018_paper.html),
+  are replaceable candidates and must receive matching Python/C++ goldens.
+
 ## 2026-08-01 Causal Evaluation And Evidence Invalidation
 
 - A recurrent model cannot be evaluated by selecting widely spaced class-balanced timestamps and
@@ -14,10 +39,13 @@
 - The earlier approximately 0.998 PM baseline and single-point Pareto conclusion are invalid.
   Corrected causal validation QAT AUPRC is 0.63505 baseline, 0.92577 wide-2, 0.52160 deep-3 and
   0.52895 deep-4; baseline and wide-2 are non-dominated under the recorded host resource axes.
-- Cross-fold causal results expose QAT as the present training bottleneck, not export arithmetic:
+- The original one-epoch cross-fold causal results exposed an apparent QAT bottleneck, not an
+  export-arithmetic defect:
   full-channel Fire test AUPRC changes 0.83849 AutoRole -> 0.44711 QAT, and PM-only changes
   0.87914 -> 0.44755. Integer export still matches the Python reference exactly, so the next
-  experiment must improve the learned quantized model rather than relaxing parity.
+  experiment had to improve the learned quantized model rather than relaxing parity. The
+  matched-budget section above records the completed diagnosis and supersedes this as a current
+  bottleneck claim.
 - Conditional head scheduling is now measured with coverage-adjusted metrics. Reporting only the
   active subset is optimistic selective evaluation; skipped task outputs must incur an explicit
   abstention penalty. The current scheduled candidate saves head work but reduces calibrated F1,

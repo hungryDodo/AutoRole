@@ -63,9 +63,15 @@ Run a short real-data chain after preprocessing:
 
 ```bash
 uv run python scripts/run_official_pipeline.py \
-  --tasks lwsndr_event_detection --seeds 7 --epochs 1 --max-steps 32 \
+  --tasks lwsndr_event_detection --seeds 7 --epochs 4 \
+  --stage-epochs qat=8 --max-steps 32 \
   --device cpu --parallel-gpus 1
 ```
+
+`--epochs` is the fallback for every stage; repeatable `--stage-epochs STAGE=N` overrides only the
+named stage. Indoor Fire PM currently retains `4/4/4/8` because the earlier `1/1/1/8` screen
+confounded quantization with undertrained parents. Budgets remain experiment inputs recorded in
+lineage, not universal constants.
 
 When no task filter is supplied, a missing manual-only external dataset is reported and skipped so
 Intel/LWSNDR work can continue. Explicitly requesting that missing task fails instead of silently
@@ -248,7 +254,7 @@ The recommended staged interface is:
 | D: centralized aggregation/teacher | training-only teacher or critic predicts global event/summary targets | global state stays outside actor signature | interface exists; not wired into the multi-task checkpoint |
 | E: decentralized student | initialize the shared actor, distill teacher targets through local state/messages | actor receives no global target or coordinates | strict teacher-to-student DAG plus optional hash/split/source-validated pretrain parent exists; transfer quality pending |
 | F: resource CTDE | freeze validated content first; optimize sensing/communication/compute/message/task gates | centralized value during training, local actor at execution | gate-only replay PPO and held/event trigger training exist; convergence pending |
-| G: QAT | firmware-exact fake-Q7 then integer/C++ parity | same decentralized actor contract | strict QAT stage and integer parity exist; causal cross-fold quality currently fails |
+| G: QAT | firmware-exact fake-Q7 then integer/C++ parity | same decentralized actor contract; train-fitted sensor front end is checkpoint-bound | strict stage/parity exist; matched 4/4/4/8 PM baseline preserves cross-fold validation quality |
 
 The optional `multitask_pretrain -> student initialization` edge is now implemented as a strict
 parent contract: checkpoint hash, source/task definition, data/split identity, seed and compatible

@@ -2,10 +2,10 @@
 
 ## Active continuous contract: `continuous_q7_v2`
 
-The continuous-role deployment contract is intentionally simple and bit-testable. Every tensor in
-the hand-written firmware graph uses signed Q0.7 storage:
+The continuous-role deployment contract is intentionally simple and bit-testable. The actor-kernel
+boundary and every tensor inside the hand-written firmware graph use signed Q0.7 storage:
 
-- Scale: `1 / 128` for sensor values, masks, hidden state, messages, weights, and bias.
+- Scale: `1 / 128` for normalized sensor inputs, masks, hidden state, messages, weights, and bias.
 - Range: integer `[-128, 127]`, representing `[-1.0, 0.9921875]`.
 - Linear accumulator: signed 32-bit integer.
 - Bias contribution: `bias_q7 * 128` before multiply-accumulate terms.
@@ -29,6 +29,23 @@ Mailbox metadata is also integer-defined. For slot index `i` among `M` slots, th
 is `floor(127 * (i + 1) / M) / 128`; link quality is currently the firmware constant `127/128`.
 Dataset edge weights may be used only through the explicit host-only routing option and are not a
 deployable QAT input until firmware supplies the same measured value.
+
+Raw sensor units do not magically have Q0.7 scale. New QAT checkpoints bind a separate
+`autorole.sensor-input-quantization` contract with exact channel order, train-only fitted mean and
+denominator, normalization provenance, int8 dtype, seven fractional bits, half-away rounding and
+saturation. For channel `c`, the required front end is:
+
+```text
+normalized[c] = (raw[c] - mean[c]) / denominator[c]
+q7[c] = saturate_int8(round_half_away(normalized[c] * 128))
+```
+
+The exporter writes those arrays and `AUTOROLE_SENSOR_FRONTEND_AFFINE_Q7=1` into the weights
+header. `quantize_raw_sensor_q7` is the Python reference for adapter/driver tests. The current
+replay/relay and power-profile paths already supply Q0.7 inputs; a future physical sensor driver
+must implement this front end or provide an independently golden-tested integer-equivalent
+calibration. Historical configs without the field are explicitly labelled
+`prequantized_q0.7_legacy_unspecified_frontend`; they are not silently promoted.
 
 The exporter writes contract and provenance macros into `weights_autorole.h`. Export without
 a checkpoint is deterministic from the config seed and is marked
@@ -66,12 +83,16 @@ Float training metrics and integer-reference metrics are distinct. The known tan
 differences mean floating checkpoints cannot support deployment-quality claims until evaluated
 through the integer reference (or a later validated quantization-aware path).
 
-The corrected matched real-task screen makes that boundary concrete. On one two-channel PM fold,
-three-seed causal validation AUPRC changes from 0.47965/0.52907/0.36740/0.36740 after the floating
-AutoRole stage to 0.63505/0.92577/0.52160/0.52895 after eight QAT epochs for
-baseline/wide/deep-3/deep-4. However, the three-fold PM test aggregate changes from 0.87914 at the
-AutoRole stage to 0.44755 after QAT. QAT therefore closes the executable FP32/AMP-to-int8 path and
-can improve a selected run, but the present Q7 training does not preserve quality across folds.
-Per-layer affine scaling, range regularization and longer convergence-controlled QAT remain
-replaceable future contracts, each requiring a new identifier and Python/C++ golden parity before
-deployment.
+The corrected matched-budget real-task screen makes that boundary concrete. Training only one
+epoch per upstream stage produced the earlier unstable baseline/wide/deep results and a poor
+three-fold QAT aggregate. Extending the same bad parent to 24 QAT epochs did not repair it. With
+teacher/student/AutoRole/QAT budgets matched at 4/4/4/8, however, three PM time folds by three seeds
+produce floating AutoRole/QAT causal validation AUPRC
+`0.937205 +/- 0.044129` / `0.955060 +/- 0.045083`. Test is excluded from model selection.
+
+Standard train-only z-score remains the baseline even though about 5.25% of fold-1 train values
+clip at the Q0.7 boundary: the learned QAT model preserves validation quality. A p99.9
+robust-symmetric denominator reduced clipping below 0.06% but reduced matched validation AUPRC to
+about 0.667, so it is a rejected ablation rather than an automatic improvement. Per-layer affine
+scaling, learned clipping/step size and range regularization remain replaceable future contracts;
+each requires a new identifier and Python/C++ golden parity before deployment.

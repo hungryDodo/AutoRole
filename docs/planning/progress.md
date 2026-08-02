@@ -1,5 +1,41 @@
 # Progress
 
+## 2026-08-01 Matched-Budget QAT And Sensor-Front-End Closure
+
+- Isolated the apparent causal-QAT collapse instead of changing integer arithmetic. Extending only
+  the bad seed-23 QAT parent to 24 epochs left validation AUPRC at the random-positive baseline
+  `0.367404`, while raising teacher/student/AutoRole from one to four epochs and keeping QAT at
+  eight recovered fold-0 validation AUPRC to `0.91430 +/- 0.05317` over three seeds. The failure
+  was primarily an undertrained checkpoint DAG, not evidence that int8 or parity was unusable.
+- Repeated the matched 4/4/4/8 baseline on all three scenario/time folds and seeds 7/13/23. Across
+  the nine validation-only selection runs, floating AutoRole AUPRC is
+  `0.937205 +/- 0.044129` and QAT AUPRC is `0.955060 +/- 0.045083`, with QAT range
+  `0.859133--0.998426`. Fold means are `0.914296`, `0.969237` and `0.981647`. Test was
+  excluded from selection; its nine-run aggregate is recorded only as diagnostic evidence. Fold
+  report SHA-256 values are `eec002ad...`, `39d91b43...` and `c4489302...`.
+- Added independent stage budgets to `run_official_pipeline.py`; `--epochs 4 --stage-epochs qat=8`
+  now expresses the retained budget without duplicating the pipeline. Every QAT checkpoint now
+  embeds schema-versioned channel order, train-fitted mean/denominator, rounding, saturation and
+  Q0.7 input rules. Export emits the same front-end contract and capacity reports bind it rather
+  than silently describing an unspecified prequantized input.
+- Measured the fixed-Q7 input boundary. Fold-1 standard z-score has 5.2491% train values outside
+  Q0.7, yet matched QAT preserves validation quality. A train-only p99.9 robust-symmetric candidate
+  reduces out-of-range train values to 0.0570% and Q7 MSE to `5.79e-5`, but its matched three-seed
+  validation QAT AUPRC is only `0.66661 +/- 0.04483`; it is retained as a replaceable ablation,
+  not selected. Clipping rate alone is therefore not a quality objective.
+- Exported the nine-run validation-median checkpoint (fold 1, seed 23; header SHA-256
+  `26b4af89...`) and automatically passed QAT/integer parity. Exact Zephyr builds use 3,799 int8
+  parameters. Scalar/direct/CMSIS-tile-16-message-batch-2 use respectively
+  32,716/32,800/35,236 B Flash, 13,900/13,900/14,092 B static SRAM and
+  180/180/340 B modeled total inference workspace. All fit a single-image release budget with
+  32 KiB reserve. CMSIS reduces the full-mailbox weight-traversal proxy from 5,912 to 4,568 but is
+  not an energy winner until the blocked same-board PPK2 comparison is measured. Exact resource
+  report hashes are `f8ada569...`, `9364bfdc...` and `bc56e435...`.
+- The final split full suite passed `208 + 212 = 420` tests with two expected skips; focused
+  sensor-contract/export/capacity tests passed `26`. Compileall and the no-over-600-line audit also
+  passed (largest hand-written file: 547 lines). No board was flashed and PPK2 output remained off
+  while the user slept.
+
 ## 2026-08-01 Causal Evaluation And Final Source-Bound Rebuild
 
 - Replaced capped recurrent evaluation over widely spaced class-stratified timestamps with the

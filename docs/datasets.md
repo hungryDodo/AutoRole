@@ -101,6 +101,15 @@ classification threshold, which is then frozen for test. The CSV has no trustwor
 so coordinates and the physical graph remain absent. Any virtual topology must carry its seed and
 generator provenance; this dataset cannot support a physical localization claim by itself.
 
+Normalization metadata is part of deployment provenance. The retained baseline fits mean and
+standard deviation on train only, then QAT learns against fixed Q0.7 clipping. A configurable
+`q7_robust_symmetric` alternative enlarges each denominator so a selected absolute train
+percentile maps to a target Q7 magnitude. On PM fold 0, p99.9/target-0.95 reduced the observed train
+out-of-range fraction to 0.0570% but lowered matched three-seed validation QAT AUPRC to
+`0.666607 +/- 0.044828`, versus `0.914296 +/- 0.053173` for standard z-score. It is therefore an
+available ablation, not the selected preprocessing. Neither validation nor test participates in
+fitting either method.
+
 ### Industrial Hall external validation
 
 The Industrial Hall Early Fire and Nuisance dataset is reserved for zero-shot/domain-shift
