@@ -207,6 +207,14 @@ def train_official_stage(
             stage, training_cfg.get("learning_rate", 1e-3)
         )
     )
+    raw_max_grad_norm = training_cfg.get("max_grad_norm")
+    max_grad_norm = (
+        None if raw_max_grad_norm is None else float(raw_max_grad_norm)
+    )
+    if max_grad_norm is not None and (
+        not np.isfinite(max_grad_norm) or max_grad_norm <= 0.0
+    ):
+        raise ValueError("training.max_grad_norm must be finite and positive")
     precision = resolve_training_precision(cfg, device)
     scaler = precision.scaler()
 
@@ -298,6 +306,9 @@ def train_official_stage(
                     )
                 optimizer.zero_grad()
                 scaler.scale(loss).backward()
+                if max_grad_norm is not None:
+                    scaler.unscale_(optimizer)
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
                 scaler.step(optimizer)
                 scaler.update()
                 task_total += float(loss.detach().cpu())
@@ -421,6 +432,9 @@ def train_official_stage(
                         + role_weight * role_component
                     )
                 scaler.scale(loss).backward()
+                if max_grad_norm is not None:
+                    scaler.unscale_(optimizer)
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), max_grad_norm)
                 scaler.step(optimizer)
                 scaler.update()
                 totals["task"] += float(task_component.detach().cpu())
@@ -513,6 +527,7 @@ def train_official_stage(
                 None if max_steps is None else int(max_steps)
             ),
             "learning_rate": learning_rate,
+            "max_grad_norm": max_grad_norm,
             "device": str(device),
             "precision_requested": precision.requested,
             "precision_effective": precision.effective,

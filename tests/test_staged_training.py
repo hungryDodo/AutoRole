@@ -200,6 +200,39 @@ def test_staged_checkpoint_dag_closes_through_qat(tmp_path: Path) -> None:
     assert rewritten_manifest["evaluation_sha256"] == _sha256(evaluation_path)
 
 
+def test_staged_training_applies_configured_gradient_clip(
+    tmp_path: Path, monkeypatch
+) -> None:
+    processed = _processed_fixture(tmp_path)
+    cfg = _config()
+    cfg["training"]["max_grad_norm"] = 1.25
+    observed: list[float] = []
+
+    def record_clip(parameters, max_norm):
+        list(parameters)
+        observed.append(float(max_norm))
+        return torch.tensor(0.0)
+
+    monkeypatch.setattr(torch.nn.utils, "clip_grad_norm_", record_clip)
+    output = tmp_path / "teacher_clipped"
+    train_official_stage(
+        "teacher",
+        cfg,
+        str(processed),
+        str(output),
+        task="labelled_event_detection",
+        method="teacher_clipped",
+        seed=11,
+        epochs=1,
+        max_steps=5,
+        device="cpu",
+    )
+
+    assert observed and set(observed) == {1.25}
+    manifest = json.loads((output / "run_manifest.json").read_text())
+    assert manifest["max_grad_norm"] == 1.25
+
+
 def test_staged_training_rejects_wrong_parent_stage(tmp_path: Path) -> None:
     processed = _processed_fixture(tmp_path)
     cfg = _config()
