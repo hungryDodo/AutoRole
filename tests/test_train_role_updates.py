@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import numpy as np
 import torch
 
 from autorole.models.ctde import CentralizedCritic
 from autorole.sim.data_replay import BINARY_BALANCED_SAMPLING_POLICY
 from autorole.sim.role_transition import RoleUpdateConfig
 from autorole.train.replay_policy import ReplayRolePolicy
+from autorole.train.replay_evaluation import RealizedResourceCost
 from autorole.train.replay_ppo import (
     ReplayPPOConfig,
     _collect_rollout,
@@ -16,6 +18,8 @@ from autorole.train.role_update_rollout import (
     masked_ppo_actor_objective,
     normalize_updated_advantages,
 )
+from autorole.train.replay_topology import ReplayTopologySpec
+from autorole.train.role_update_sweep import evaluate_role_update_sweep
 from replay_test_support import (
     binary_segment_data,
     replay_config,
@@ -149,3 +153,42 @@ def test_periodic_role_hold_trains_one_paired_update() -> None:
     assert result["final_evaluation"]["role_update_mode"] == "periodic"
     assert 0.0 < result["final_evaluation"]["role_update_rate"] < 1.0
     assert result["initial_actor_fingerprint"] != result["final_actor_fingerprint"]
+
+
+def test_role_update_sweep_preserves_episode_hybrid_topology_contract() -> None:
+    cfg = replay_config()
+    data = binary_segment_data()
+    data.edge_index = np.asarray(
+        [[0, 1, 1, 2, 2, 0], [1, 0, 2, 1, 0, 2]], dtype=np.int64
+    )
+    data.edge_weight = np.ones(data.edge_index.shape[1], dtype=np.float32)
+    data.metadata["graph_provenance"] = "fixture/registered_coordinates.csv"
+    policy = ReplayRolePolicy(cfg, role_mode="direct", state_dict=warm_start(cfg))
+    topology = ReplayTopologySpec(
+        mode="episode_hybrid",
+        train_families=("ring", "random_connected"),
+        held_out_families=("line",),
+    )
+
+    report = evaluate_role_update_sweep(
+        policy,
+        data,
+        cfg,
+        {"every_step": RoleUpdateConfig()},
+        split="val",
+        episodes=2,
+        horizon=3,
+        seed=73,
+        selection_seed=7,
+        topology_kind="ring",
+        topology_seed=23,
+        cost_model=RealizedResourceCost(0.1, message_dim=4),
+        device=torch.device("cpu"),
+        sampling_policy=BINARY_BALANCED_SAMPLING_POLICY,
+        topology_spec=topology,
+    )
+
+    manifest = report["schedule_manifest"]
+    assert manifest["topology_spec"]["mode"] == "episode_hybrid"
+    assert manifest["sampling_policy"] == BINARY_BALANCED_SAMPLING_POLICY
+    assert all("policy_topology_hash" in row for row in manifest["episodes"])

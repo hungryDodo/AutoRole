@@ -14,9 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.data.types import load_sensor_graph
+from autorole.sim.data_replay import SAMPLING_POLICY
 from autorole.train.checkpoints import processed_fingerprint, sha256_file, split_fingerprint
 from autorole.train.replay_evaluation import RealizedResourceCost
 from autorole.train.replay_policy import ReplayRolePolicy
+from autorole.train.replay_topology import ReplayTopologySpec
 from autorole.train.role_update_sweep import (
     evaluate_role_update_sweep,
     role_update_candidates,
@@ -112,6 +114,25 @@ def main() -> None:
             if args.topology_seed is not None
             else int(algorithm["topology_seed"])
         )
+        topology_spec = ReplayTopologySpec(
+            mode=str(algorithm.get("topology_regime", "static")),
+            static_family=topology,
+            topology_seed=topology_seed,
+            train_families=tuple(
+                algorithm.get("topology_train_families", ("ring", "random_connected"))
+            ),
+            held_out_families=tuple(
+                algorithm.get("topology_held_out_families", ("line",))
+            ),
+            virtual_probability=float(
+                algorithm.get("topology_virtual_probability", 0.5)
+            ),
+            extra_edge_probability=float(
+                algorithm.get("topology_extra_edge_probability", 0.25)
+            ),
+        )
+        topology_spec.validate()
+        sampling_policy = str(algorithm.get("sampling_policy", SAMPLING_POLICY))
         candidates = role_update_candidates(
             args.periods,
             args.event_thresholds,
@@ -142,6 +163,8 @@ def main() -> None:
             "selection_seed": selection_seed,
             "topology": topology,
             "topology_seed": topology_seed,
+            "topology_spec": topology_spec.as_dict(),
+            "sampling_policy": sampling_policy,
             "resource_coefficient": float(saved["resource_coefficient"]),
             "transition_penalty_units": "assumed_normalized_reward_proxy_not_measured_energy",
             "candidates": {name: config.__dict__ for name, config in candidates.items()},
@@ -168,6 +191,8 @@ def main() -> None:
             topology_seed=topology_seed,
             cost_model=cost_model,
             device=device,
+            sampling_policy=sampling_policy,
+            topology_spec=topology_spec,
         )
     except (KeyError, OSError, RuntimeError, ValueError) as error:
         parser.error(str(error))

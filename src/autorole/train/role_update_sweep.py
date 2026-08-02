@@ -6,10 +6,12 @@ from dataclasses import asdict
 from typing import Dict, Mapping, Sequence
 
 from autorole.data.types import SensorGraphData
+from autorole.sim.data_replay import SAMPLING_POLICY
 from autorole.sim.role_transition import RoleUpdateConfig
 from autorole.train.replay_evaluation import RealizedResourceCost, evaluate_replay_policy
 from autorole.train.replay_manifest import build_replay_schedule_manifest
 from autorole.train.replay_policy import ReplayRolePolicy
+from autorole.train.replay_topology import ReplayTopologySpec
 
 
 def role_update_candidates(
@@ -131,6 +133,8 @@ def evaluate_role_update_sweep(
     topology_seed: int,
     cost_model: RealizedResourceCost,
     device,
+    sampling_policy: str = SAMPLING_POLICY,
+    topology_spec: ReplayTopologySpec | None = None,
 ) -> dict:
     """Evaluate every schedule on exactly the same source windows."""
 
@@ -147,6 +151,8 @@ def evaluate_role_update_sweep(
         topology_seed=topology_seed,
         resource_coefficient=cost_model.coefficient,
         resource_weights=cost_model.weights,
+        sampling_policy=sampling_policy,
+        topology_spec=topology_spec,
     )
     results: dict[str, dict] = {}
     expected_windows = None
@@ -163,8 +169,10 @@ def evaluate_role_update_sweep(
             topology_kind=topology_kind,
             topology_seed=topology_seed,
             cost_model=cost_model,
+            sampling_policy=sampling_policy,
             device=device,
             role_update_config=transition,
+            topology_spec=topology_spec,
         )
         windows = evaluation.pop("source_windows")
         if expected_windows is None:
