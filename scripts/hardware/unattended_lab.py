@@ -14,10 +14,12 @@ from autorole.hardware.inventory import discover_boards
 from autorole.hardware.ppk2 import discover_ppk2
 from autorole.hardware.service_power import (
     ConnectionState,
+    PpkPowerRoute,
     PowerState,
     ServiceMode,
     ServicePowerState,
     ServicePowerViolation,
+    SolderBridgeState,
     Sw6Position,
     Sw10Position,
     validate_service_state,
@@ -31,12 +33,13 @@ DEFAULT_BOARDS = ROOT / "configs/hardware/nrf52840_nodes.yaml"
 
 STATES = (
     ("OFF_SAFE", "force PPK output off, stop sampling, close stale programmers"),
-    ("INVENTORY", "bind five logical nodes, PPK2 and external P18 programmer by serial"),
+    ("INVENTORY", "bind five logical nodes, PPK2 and the exact node-0 probe by serial"),
     ("BUILD", "build and hash firmware/model; record linked Flash and static SRAM"),
     ("FLASH_OTHERS", "program and verify non-measurement nodes by onboard probe serial"),
     ("POWER_DUT_FOR_SWD", "power node 0 from PPK2 while monitoring the current cutoff"),
-    ("FLASH_DUT", "program and verify node 0 through the external P18 probe"),
-    ("POWER_CYCLE", "close SWD and power-cycle VDD_nRF to clear Debug Interface state"),
+    ("FLASH_DUT", "program and verify node 0 through the declared exact probe"),
+    ("RELEASE_SWD", "close the debugger before any accepted application-power interval"),
+    ("POWER_CYCLE", "power-cycle VDD_nRF only after the reconnect gate passes"),
     ("CAPTURE", "capture lossless current words and the declared D0-D7 marker contract"),
     ("VERIFY", "fail closed on raw, marker, identity, overcurrent or timeout defects"),
     ("ANALYZE", "derive energy with provenance, then return to OFF_SAFE"),
@@ -46,9 +49,10 @@ SERVICE_STATE_FIELDS = frozenset(
     {
         "sw6",
         "sw10",
+        "sb40",
         "ppk_output",
         "ppk_effective_mv",
-        "ppk_power_path",
+        "ppk_power_route",
         "ppk_digital_path",
         "j2_support",
         "j3_target",
@@ -82,12 +86,13 @@ def parse_service_power_state(raw: object, context: str) -> ServicePowerState:
     return ServicePowerState(
         sw6=_enum(Sw6Position, raw["sw6"], f"{context}.sw6"),
         sw10=_enum(Sw10Position, raw["sw10"], f"{context}.sw10"),
+        sb40=_enum(SolderBridgeState, raw["sb40"], f"{context}.sb40"),
         ppk_output=_enum(PowerState, raw["ppk_output"], f"{context}.ppk_output"),
         ppk_effective_mv=voltage,
-        ppk_power_path=_enum(
-            ConnectionState,
-            raw["ppk_power_path"],
-            f"{context}.ppk_power_path",
+        ppk_power_route=_enum(
+            PpkPowerRoute,
+            raw["ppk_power_route"],
+            f"{context}.ppk_power_route",
         ),
         ppk_digital_path=_enum(
             ConnectionState,
@@ -108,9 +113,10 @@ def _canonical_state(state: ServicePowerState) -> dict:
     return {
         "sw6": state.sw6.value,
         "sw10": state.sw10.value,
+        "sb40": state.sb40.value,
         "ppk_output": state.ppk_output.value,
         "ppk_effective_mv": state.ppk_effective_mv,
-        "ppk_power_path": state.ppk_power_path.value,
+        "ppk_power_route": state.ppk_power_route.value,
         "ppk_digital_path": state.ppk_digital_path.value,
         "j2_support": state.j2_support.value,
         "j3_target": state.j3_target.value,
@@ -167,7 +173,7 @@ def validate_declared_service_plan(config: dict) -> dict:
 
 def load_fixture(path: Path) -> dict:
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    if data.get("schema") != "autorole.unattended-lab" or data.get("schema_version") != 1:
+    if data.get("schema") != "autorole.unattended-lab" or data.get("schema_version") != 2:
         raise ValueError("unsupported unattended-lab fixture schema")
     if data.get("mode") != "fixed_representative":
         raise ValueError("only fixed_representative mode is currently supported")
@@ -178,6 +184,8 @@ def load_fixture(path: Path) -> dict:
         raise ValueError("measurement_node_id must be one of expected_node_ids")
     if not 1700 <= int(data.get("voltage_mv", 0)) <= 3600:
         raise ValueError("voltage_mv must remain within the nRF52840 VDD range")
+    if data.get("programmer_mode") not in {"onboard_jlink", "external_p18"}:
+        raise ValueError("programmer_mode must be onboard_jlink or external_p18")
     validate_declared_service_plan(data)
     return data
 
@@ -186,10 +194,11 @@ def fixture_plan(config: dict) -> dict:
     measurement_node = int(config["measurement_node_id"])
     return {
         "schema": "autorole.unattended-lab-plan",
-        "schema_version": 1,
+        "schema_version": 2,
         "mode": config["mode"],
         "measurement_node_id": measurement_node,
         "ppk2_serial": str(config["ppk2_serial"]),
+        "programmer_mode": config["programmer_mode"],
         "external_programmer_serial": config.get("external_programmer_serial"),
         "states": [
             {"order": index, "state": state, "action": action}
@@ -210,36 +219,45 @@ def fixture_preflight(config: dict, board_inventory, ppk_records) -> dict:
     service_plan = validate_declared_service_plan(config)
     measurement_node = int(config["measurement_node_id"])
     connected_nodes = {board.node_id for board in board_inventory.connected}
-    required_onboard_nodes = set(config["expected_node_ids"]) - {measurement_node}
+    required_onboard_nodes = set(config["expected_node_ids"])
     onboard_probe_serials = {
         board.probe_serial for board in board_inventory.connected
     } | set(board_inventory.missing_configured_serials)
     unconfigured_probe_serials = set(board_inventory.unconfigured_serials)
     known_probe_serials = onboard_probe_serials | unconfigured_probe_serials
     external_serial = config.get("external_programmer_serial")
+    programmer_mode = str(config["programmer_mode"])
     ppk_serials = {record.serial_number for record in ppk_records}
     measurement_blockers = []
 
     missing_nodes = sorted(required_onboard_nodes - connected_nodes)
     if missing_nodes:
-        measurement_blockers.append(f"non-measurement nodes are not connected: {missing_nodes}")
+        measurement_blockers.append(f"fixture nodes are not connected: {missing_nodes}")
     reflash_blockers = list(measurement_blockers)
-    if not external_serial:
-        reflash_blockers.append("external_programmer_serial is not configured")
-    elif str(external_serial) in onboard_probe_serials:
+    if programmer_mode == "external_p18":
+        if not external_serial:
+            reflash_blockers.append("external_programmer_serial is not configured")
+        elif str(external_serial) in onboard_probe_serials:
+            reflash_blockers.append(
+                f"external programmer {external_serial} is assigned to an onboard node"
+            )
+        elif str(external_serial) not in unconfigured_probe_serials:
+            reflash_blockers.append(f"external programmer {external_serial} is not enumerated")
+    elif config.get("power_cycle_swd_reconnect_verified") is not True:
         reflash_blockers.append(
-            f"external programmer {external_serial} is assigned to an onboard node"
+            "onboard SWD reconnect after a PPK target-power cycle is not verified"
         )
-    elif str(external_serial) not in unconfigured_probe_serials:
-        reflash_blockers.append(f"external programmer {external_serial} is not enumerated")
     if str(config["ppk2_serial"]) not in ppk_serials:
         measurement_blockers.append(f"PPK2 {config['ppk2_serial']} is not enumerated")
 
     switches = config.get("switch_contract") or {}
     expected_switches = {
-        "sw6": "nRF ONLY",
+        "sw6": "DEFAULT",
         "sw9": "VDD",
-        "sw10": "ON",
+        "sw10": "OFF",
+        "sw8": "ON",
+        "sb40": "OPEN",
+        "ppk_power_route": "P22_VDD_nRF",
         "j3_connected": False,
         "j2_support_power": True,
         "marker_mapping_verified": True,
@@ -263,7 +281,7 @@ def fixture_preflight(config: dict, board_inventory, ppk_records) -> dict:
         paper_blockers.append("official Power Profiler CSV conversion golden is incomplete")
     return {
         "schema": "autorole.unattended-lab-preflight",
-        "schema_version": 1,
+        "schema_version": 2,
         "automation_ready": False,
         "fixture_preflight_ready": not reflash_blockers,
         "unattended_executor_implemented": False,
@@ -279,6 +297,7 @@ def fixture_preflight(config: dict, board_inventory, ppk_records) -> dict:
         "connected_node_ids": sorted(connected_nodes),
         "required_onboard_node_ids": sorted(required_onboard_nodes),
         "known_probe_serials": sorted(known_probe_serials),
+        "programmer_mode": programmer_mode,
         "ppk2_serials": sorted(ppk_serials),
         "switch_mismatches": mismatches,
         "service_power_plan": service_plan,

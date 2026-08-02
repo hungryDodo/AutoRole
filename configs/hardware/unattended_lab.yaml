@@ -1,55 +1,76 @@
 schema: autorole.unattended-lab
-schema_version: 1
+schema_version: 2
 mode: fixed_representative
 expected_node_ids: [0, 1, 2, 3, 4]
 measurement_node_id: 0
 ppk2_serial: D9BCD57B39C3
+programmer_mode: onboard_jlink
 external_programmer_serial: null
+power_cycle_swd_reconnect_verified: false
 voltage_mv: 3000
 current_limit_ma: 50.0
 overcurrent_samples: 100
 switch_contract:
-  sw6: nRF ONLY
+  sw6: DEFAULT
   sw9: VDD
-  sw10: "ON"
+  sw10: "OFF"
+  sw8: "ON"
+  sb40: OPEN
+  ppk_power_route: P22_VDD_nRF
   j3_connected: false
   j2_support_power: true
   marker_mapping_verified: true
 service_power_plan:
-  purpose: manual_onboard_jlink_ppk_powered_fallback
+  purpose: fixed_sb40_open_p22_onboard_jlink
   steps:
-    - label: measurement_ready
-      expected_mode: measurement
-      state:
-        sw6: nrf_only
-        sw10: "on"
-        ppk_output: "on"
-        ppk_effective_mv: 3000
-        ppk_power_path: connected
-        ppk_digital_path: connected
-        j2_support: "on"
-        j3_target: "off"
-        other_target_supply: "off"
-    - label: ppk_powered_flash_ready
-      expected_mode: ppk_powered_flash
+    - label: off_safe
+      expected_mode: p22_standby
       state:
         sw6: default
-        sw10: "on"
-        ppk_output: "on"
-        ppk_effective_mv: 3000
-        ppk_power_path: connected
+        sw10: "off"
+        sb40: open
+        ppk_output: "off"
+        ppk_effective_mv: 0
+        ppk_power_route: p22_vdd_nrf
         ppk_digital_path: connected
         j2_support: "on"
         j3_target: "off"
         other_target_supply: "off"
-    - label: measurement_restored
-      expected_mode: measurement
+    - label: powered_for_service
+      expected_mode: p22_powered
       state:
-        sw6: nrf_only
-        sw10: "on"
+        sw6: default
+        sw10: "off"
+        sb40: open
         ppk_output: "on"
         ppk_effective_mv: 3000
-        ppk_power_path: connected
+        ppk_power_route: p22_vdd_nrf
+        ppk_digital_path: connected
+        j2_support: "on"
+        j3_target: "off"
+        other_target_supply: "off"
+    - label: debugger_released_for_measurement
+      expected_mode: p22_powered
+      state:
+        sw6: default
+        sw10: "off"
+        sb40: open
+        ppk_output: "on"
+        ppk_effective_mv: 3000
+        ppk_power_route: p22_vdd_nrf
+        ppk_digital_path: connected
+        j2_support: "on"
+        j3_target: "off"
+        other_target_supply: "off"
+    - label: returned_off_safe
+      expected_mode: p22_standby
+      state:
+        sw6: default
+        sw10: "off"
+        sb40: open
+        ppk_output: "off"
+        ppk_effective_mv: 0
+        ppk_power_route: p22_vdd_nrf
         ppk_digital_path: connected
         j2_support: "on"
         j3_target: "off"

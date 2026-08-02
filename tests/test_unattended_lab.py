@@ -24,11 +24,12 @@ SPEC.loader.exec_module(LAB)
 
 def _service_state(**changes):
     state = {
-        "sw6": "nrf_only",
-        "sw10": "on",
+        "sw6": "default",
+        "sw10": "off",
+        "sb40": "open",
         "ppk_output": "on",
         "ppk_effective_mv": 3000,
-        "ppk_power_path": "connected",
+        "ppk_power_route": "p22_vdd_nrf",
         "ppk_digital_path": "connected",
         "j2_support": "on",
         "j3_target": "off",
@@ -39,18 +40,23 @@ def _service_state(**changes):
 
 
 def _ppk_service_plan():
-    measurement = _service_state()
-    flashing = _service_state(sw6="default")
+    standby = _service_state(ppk_output="off", ppk_effective_mv=0)
+    powered = _service_state()
     return {
-        "purpose": "test_manual_ppk_flash",
+        "purpose": "test_fixed_p22_fixture",
         "steps": [
-            {"label": "measurement", "expected_mode": "measurement", "state": measurement},
+            {"label": "standby", "expected_mode": "p22_standby", "state": standby},
             {
-                "label": "flash",
-                "expected_mode": "ppk_powered_flash",
-                "state": flashing,
+                "label": "powered_for_service",
+                "expected_mode": "p22_powered",
+                "state": powered,
             },
-            {"label": "restored", "expected_mode": "measurement", "state": measurement},
+            {
+                "label": "debugger_released",
+                "expected_mode": "p22_powered",
+                "state": powered,
+            },
+            {"label": "safe", "expected_mode": "p22_standby", "state": standby},
         ],
     }
 
@@ -75,7 +81,14 @@ def _devices(tmp_path: Path):
     return by_id, board_serials
 
 
-def _manifests(tmp_path: Path, board_serials: list[str], external: str | None):
+def _manifests(
+    tmp_path: Path,
+    board_serials: list[str],
+    external: str | None,
+    *,
+    programmer_mode: str = "external_p18",
+    reconnect_verified: bool = False,
+):
     boards = tmp_path / "boards.yaml"
     boards.write_text(
         "expected_count: 5\nnodes:\n"
@@ -90,17 +103,22 @@ def _manifests(tmp_path: Path, board_serials: list[str], external: str | None):
         yaml.safe_dump(
             {
                 "schema": "autorole.unattended-lab",
-                "schema_version": 1,
+                "schema_version": 2,
                 "mode": "fixed_representative",
                 "expected_node_ids": [0, 1, 2, 3, 4],
                 "measurement_node_id": 0,
                 "ppk2_serial": "PPK",
+                "programmer_mode": programmer_mode,
                 "external_programmer_serial": external,
+                "power_cycle_swd_reconnect_verified": reconnect_verified,
                 "voltage_mv": 3000,
                 "switch_contract": {
-                    "sw6": "nRF ONLY",
+                    "sw6": "DEFAULT",
                     "sw9": "VDD",
-                    "sw10": "ON",
+                    "sw10": "OFF",
+                    "sw8": "ON",
+                    "sb40": "OPEN",
+                    "ppk_power_route": "P22_VDD_nRF",
                     "j3_connected": False,
                     "j2_support_power": True,
                     "marker_mapping_verified": True,
@@ -134,9 +152,10 @@ def test_fixture_plan_is_write_free_and_returns_to_off_safe():
     assert service["declaration_only"] is True
     assert service["physical_state_observed"] is False
     assert [step["mode"] for step in service["steps"]] == [
-        "measurement",
-        "ppk_powered_flash",
-        "measurement",
+        "p22_standby",
+        "p22_powered",
+        "p22_powered",
+        "p22_standby",
     ]
 
 
@@ -178,6 +197,25 @@ def test_preflight_reports_missing_external_programmer(tmp_path):
     assert payload["measurement_automation_ready"] is True
     assert payload["reflash_automation_ready"] is False
     assert "external_programmer_serial is not configured" in payload["blockers"]
+
+
+def test_onboard_preflight_records_power_cycle_reconnect_blocker(tmp_path):
+    by_id, serials = _devices(tmp_path)
+    boards_path, fixture_path = _manifests(
+        tmp_path,
+        serials,
+        None,
+        programmer_mode="onboard_jlink",
+        reconnect_verified=False,
+    )
+    config = LAB.load_fixture(fixture_path)
+    inventory = discover_boards(boards_path, by_id, tmp_path / "block")
+
+    payload = LAB.fixture_preflight(config, inventory, discover_ppk2(by_id))
+
+    assert payload["measurement_automation_ready"] is True
+    assert payload["reflash_preflight_ready"] is False
+    assert any("SWD reconnect" in blocker for blocker in payload["blockers"])
 
 
 def test_preflight_rejects_an_onboard_probe_as_the_external_p18_programmer(tmp_path):
@@ -228,9 +266,10 @@ def test_standard_j2_flash_plan_is_accepted_when_ppk_and_digital_are_isolated():
     isolated = _service_state(
         sw6="default",
         sw10="off",
+        sb40="closed",
         ppk_output="off",
         ppk_effective_mv=0,
-        ppk_power_path="isolated",
+        ppk_power_route="isolated",
         ppk_digital_path="isolated",
         j2_support="off",
     )
@@ -263,9 +302,10 @@ def test_cross_route_service_transition_fails_closed():
     j2_flash = _service_state(
         sw6="default",
         sw10="off",
+        sb40="closed",
         ppk_output="off",
         ppk_effective_mv=0,
-        ppk_power_path="isolated",
+        ppk_power_route="isolated",
         ppk_digital_path="isolated",
         j2_support="on",
     )
@@ -274,7 +314,7 @@ def test_cross_route_service_transition_fails_closed():
             "steps": [
                 {
                     "label": "measurement",
-                    "expected_mode": "measurement",
+                    "expected_mode": "p22_powered",
                     "state": _service_state(),
                 },
                 {

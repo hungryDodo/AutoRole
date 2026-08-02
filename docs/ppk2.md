@@ -2,11 +2,17 @@
 
 ## Current state
 
-The connected Power Profiler Kit II is registered by USB serial `D9BCD57B39C3`. Node 0 is wired as
-the first DUT. The bounded capture, software cutoff, raw integrity and marker gates are operational.
-Five structurally valid marker-v2 traces now exist. Their key per-run metrics have 0.11--2.17% CV,
-so no more long repeats are scheduled. They remain provisional until an official Power Profiler CSV
-conversion golden passes.
+The connected Power Profiler Kit II is registered by USB serial `D9BCD57B39C3`. Node 0
+(`SEGGER 001050215937`) is the first DUT. SB40 is open and the active fixture supplies only the
+nRF52840 through P22 while J2 keeps the interface MCU/J-Link powered. Bounded source/current
+capture, software cutoff and raw-integrity gates work, and one recover/program/verify plus a v3
+model cold boot completed in this fixed wiring. Repeated SWD reconnect after a PPK target-power
+cycle is still open, so this is not yet called a fully unattended flash/measure loop.
+PPK2 output and sampling are currently off.
+
+The earlier P21 marker-v2 series remains valid historical measurement evidence. Its key per-run
+metrics have 0.11--2.17% CV, so no more long repeats are scheduled. Both that series and the new
+P22 current values remain provisional until an official Power Profiler conversion golden passes.
 
 The safe host commands are:
 
@@ -55,18 +61,15 @@ record it in every trace manifest, and fail closed on incompatible firmware.
 ## Wiring gate
 
 Use the official [PPK2 user guide](https://docs.nordicsemi.com/r/bundle/ug_ppk2/) and the exact DK
-revision printed on the board before moving solder bridges or headers. For target-SoC-only current,
-the first physical trial uses the reversible P21 direct-supply route below. It requires no cut or
-solder operation. A later precision trial can use Source Meter mode through P22 after cutting SB40,
-but only after the no-cut trial is validated. Ampere Meter mode requires a separate, clean external
-supply and is not the first-trial configuration. In every mode:
+revision printed on the board before moving solder bridges or headers. The active board is
+PCA10056 3.0.0. The current setup follows Nordic's verified
+[J2 + P22 + open-SB40 case](https://devzone.nordicsemi.com/f/nordic-q-a/92699/low-power-blinky-example---power-consumption-problem---power-profiler-kit-ii-and-nrf52840-dk/392349).
+Ampere Meter mode requires a separate clean supply and is not used here. In Source Meter mode:
 
 - PPK2 output must be off while wiring is changed.
 - The target voltage profile is hard-limited to 1.7--3.6 V; 3.0 or 3.3 V is the normal candidate.
-- Competing **target** supply paths must be disconnected. The J2 interface-MCU USB may remain
-  physically connected in the P21 Source Meter workflow when SW6 is in `nRF ONLY`; it powers the
-  isolated DK/interface side and keeps the development cable in place. It is not a usable debug
-  path during an accepted capture.
+- Competing target-supply paths must be disconnected. J2 is deliberately connected, but after
+  SB40 is opened it powers the interface/J-Link domain rather than the measured nRF52840 domain.
 - PPK2 and DUT ground must be common. Logic VCC must be tied to the DUT logic supply before any
   digital input is attached.
 - One known load and one idle DUT trace are required before an AutoRole energy trace is accepted.
@@ -75,84 +78,66 @@ supply and is not the first-trial configuration. In every mode:
   stream never becomes quiet, it fails before enabling VOUT rather than storing binary words as
   metadata.
 
-After separating the breadboard rails, a power-pair-only P21 trial passed 1.5 s at 3.0 V under the
+Historically, after separating the breadboard rails, a power-pair-only P21 trial passed 1.5 s at 3.0 V under the
 20 mA / 100-sample guard. It reproduced the known-good 0.42 ms surge and settled at a 3.88 uA median.
 Logic reference and D0--D7 were restored in separate power-controlled stages. Power, logic,
-D0/D7 and all-channel probes all passed; five full captures then completed.
+D0/D7 and all-channel probes all passed; five full captures then completed. This is retained as
+dated evidence, not as the active wiring instruction.
 
-### First-trial Source Meter wiring: no soldering
+### Fixed P22 Source Meter wiring
 
-Use node 0 (`SEGGER 001050215937`, former slow LED code `12`) so the DUT is reproducible. It was
-programmed and verified with the marker image on 2026-08-01; its user LEDs no longer show the slow
-identity pattern while the other four release-firmware boards still do. Before moving any wire,
-confirm that this board is a Nordic nRF52840 DK/PCA10056 and has switches `SW6`, `SW9`, and `SW10`.
-If those labels are absent, stop and identify the board revision instead of guessing.
+Use node 0 (`SEGGER 001050215937`) and identify every connection by its printed signal name, not
+left/right orientation. SB40 is opened once. Keep target USB J3, battery/Li-Po and P20 VIN
+disconnected. Keep J2 connected directly to the computer. The fixed switches are:
 
-With PPK2 power output disabled, keep the target USB connector J3 disconnected. J2 may be connected
-to the computer for the reversible development workflow below. Set:
+- `SW6 = DEFAULT`
+- `SW9 = VDD`
+- `SW10 = OFF`
+- `SW8 = ON`
 
-- `SW6` to **nRF ONLY**.
-- `SW9` to **VDD**.
-- `SW10` (`VEXT -> nRF`) to **ON**.
-- The DK power switch to **ON**.
-
-Then make these power/reference connections by the printed signal names, not by an assumed
-left/right orientation:
+With PPK2 VOUT disabled, make these connections:
 
 | From | To nRF52840 DK | Purpose |
 | --- | --- | --- |
-| PPK2 measurement `VOUT` | P21 positive/external-supply pin | 3.0 V Source Meter supply |
-| PPK2 measurement `GND` | P21 `GND` | Current-path ground |
-| PPK2 logic `VCC` | the same P21 positive/VOUT net | Digital-input threshold reference |
-| PPK2 logic `GND` | the same P21 `GND` net | Digital-input ground reference |
+| PPK2 measurement `VOUT` | P22 pin labelled `VDD_nRF`, target-chip side | Measured target supply |
+| PPK2 measurement `GND` | DK ground, including P21 `GND` | Current-path ground |
+| PPK2 logic `VCC` | the same target `VDD_nRF`/VOUT net | D0--D7 threshold reference |
+| PPK2 logic `GND` | the same DK ground | Digital-input ground reference |
 
-Leave PPK2 `VIN` disconnected: it is only used in Ampere Meter mode. There is no separate voltage
-sense wire on PPK2. In Source Meter mode, PPK2 supplies the configured voltage and measures current;
-the first run uses 3.0 V. Measuring time-varying DUT voltage requires a separate oscilloscope or
-voltage instrument.
+Do not connect VOUT to the P22 pin labelled `VDD_nRF'`, which is the board-supply side of the open
+SB40 link. Leave PPK2 `VIN` disconnected. There is no separate voltage-sense wire: Source Meter
+sets VOUT and measures current. A time-varying DUT-voltage measurement needs a separate meter or
+oscilloscope.
 
 Keep the PPK2 USB DATA/POWER cable connected directly to the computer for 100 ksample/s capture.
 Never connect the target USB connector J3, a battery, Li-Po, P20 VIN, or another target supply while
-PPK2 Source Meter output is enabled. J2 is a special case: with SW6 in `nRF ONLY`, Nordic's verified
-P21 guidance keeps J2 connected to power the rest of the DK while the analog signal switches isolate
-the nRF52840. The measured control is decisive: a matched SLEEP window was 1,907.67 uA with J2
-disconnected and 4.63 uA with J2 connected. J2-disconnected P21 data is rejected for this fixture
-because the rest of the DK/voltage follower was unpowered and polluted the target path.
+PPK2 Source Meter output is enabled. J2 is the deliberate exception: it powers the isolated
+interface/J-Link domain while PPK2 powers and measures the nRF52840 domain through P22.
 
-### Reversible flash/measure workflow
+### Flash/measure workflow and current limitation
 
-The PPK2 digital channels are inputs and cannot program the nRF52840. SW10 selects the target
-supply: with SW10=`ON`, the nRF52840 is powered from P21, not J2. Therefore the combination
-PPK-output-OFF + SW10=`ON` + SW6=`DEFAULT` is forbidden. It left the target unpowered while powered
-DK signals were connected and was observed as weak, rapid Power/user-LED flicker.
+PPK2 D0--D7 are inputs and cannot program the target. J2 keeps the onboard J-Link available while
+PPK2 supplies P22. The intended service sequence is:
 
-Use one of two explicit service paths:
+1. start a bounded 3.0 V PPK window and wait for target power to settle;
+2. select exact probe `001050215937`, program, verify and release SWD;
+3. power-cycle the target into a separate debugger-free application capture;
+4. reject the service interval from energy analysis.
 
-1. **External-supply/no-rewire:** keep J2 connected and hold PPK2 VOUT at a monitored 3.0 V. With
-   both target and DK domains stable, set SW6 to `DEFAULT`, flash and verify, release the debugger,
-   return SW6 to `nRF ONLY`, then power-cycle PPK2 before the accepted capture. Programming current
-   is a rejected service interval, not application energy.
-2. **Powered-off/manual service:** stop sampling and disable PPK2 output, isolate the PPK power and
-   digital connections, leave J3 disconnected, set SW10=`OFF`, SW9=`VDD`, SW6=`DEFAULT`, and flash
-   from J2's standard supply. After verify, set SW6=`nRF ONLY`, then SW10=`ON`, restore the P21 and
-   marker wiring while VOUT is off, and only then enable the monitored 3.0 V output.
-
-Never move SW6 to `DEFAULT` while SW10=`ON` and P21 is unpowered. Never enable J3, a battery or a
-second target source in parallel with PPK2 VOUT.
+The first execution completed recover/program/verify and a valid v3 cold boot. It also read FICR
+DEVICEID `0x0fc98ec93018ea1b6` and UICR APPROTECT `0x0000005a`. A later off/on transition left UART
+execution healthy but onboard SWD-DP reconnect failed. USB resetting only this J-Link, opening the
+VCOM, connect-under-reset and 3.3 V did not recover it. Until this is fixed, use the setup for
+bounded current measurement and explicitly supervised service; do not claim repeatable unattended
+flash-after-power-cycle.
 
 An active SWD session is not a valid normal-power condition: the nRF52840 enters Debug Interface
-mode and its power/peripheral behavior changes. If switch-free programming becomes important, an
-external debugger can remain cabled to debug-in connector P18 while PPK2 supplies the target; the
-debugger must still release the target before an accepted application trace. A bootloader/radio OTA
-path is another future option, but D0--D7 cannot provide it.
+mode and changes power/peripheral behavior. A future external P18 debugger or authenticated OTA
+path must still be released/dormant before accepted application energy. D0--D7 cannot provide a
+programming transport.
 
-The concrete unattended fixture and state machine are in
-[`docs/hardware_automation.md`](hardware_automation.md). The fixed node stays in `nRF ONLY`, P18 is
-used for programming, and a PPK power cycle separates SWD from the accepted capture.
-
-This P21 route measures what PPK2 supplies through the direct nRF path and is intentionally the
-reversible bring-up configuration. Very low-current paper measurements must later quantify residual
-board/QSPI leakage; cutting SB40/SB10--SB15 or SB58 is not part of the first trial.
+The previous P21/SW6=`nRF ONLY` route is historical bring-up evidence, not the active fixture.
+Reconstruct it only from the dated planning record; do not mix its switch state with this P22 path.
 
 Nordic's DK guide documents the required
 [board preparation](https://docs.nordicsemi.com/bundle/ug_nrf52840_dk/page/UG/dk/prepare_board.html),

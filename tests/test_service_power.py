@@ -6,10 +6,12 @@ import pytest
 
 from autorole.hardware.service_power import (
     ConnectionState,
+    PpkPowerRoute,
     PowerState,
     ServiceMode,
     ServicePowerState,
     ServicePowerViolation,
+    SolderBridgeState,
     Sw6Position,
     Sw10Position,
     active_target_sources,
@@ -22,9 +24,10 @@ def measurement_state() -> ServicePowerState:
     return ServicePowerState(
         sw6=Sw6Position.NRF_ONLY,
         sw10=Sw10Position.ON,
+        sb40=SolderBridgeState.CLOSED,
         ppk_output=PowerState.ON,
         ppk_effective_mv=3000,
-        ppk_power_path=ConnectionState.CONNECTED,
+        ppk_power_route=PpkPowerRoute.P21_VEXT,
         ppk_digital_path=ConnectionState.CONNECTED,
         j2_support=PowerState.ON,
         j3_target=PowerState.OFF,
@@ -36,14 +39,57 @@ def isolated_state(*, sw6: Sw6Position = Sw6Position.DEFAULT) -> ServicePowerSta
     return ServicePowerState(
         sw6=sw6,
         sw10=Sw10Position.OFF,
+        sb40=SolderBridgeState.CLOSED,
         ppk_output=PowerState.OFF,
         ppk_effective_mv=0,
-        ppk_power_path=ConnectionState.ISOLATED,
+        ppk_power_route=PpkPowerRoute.ISOLATED,
         ppk_digital_path=ConnectionState.ISOLATED,
         j2_support=PowerState.OFF,
         j3_target=PowerState.OFF,
         other_target_supply=PowerState.OFF,
     )
+
+
+def p22_standby_state() -> ServicePowerState:
+    return ServicePowerState(
+        sw6=Sw6Position.DEFAULT,
+        sw10=Sw10Position.OFF,
+        sb40=SolderBridgeState.OPEN,
+        ppk_output=PowerState.OFF,
+        ppk_effective_mv=0,
+        ppk_power_route=PpkPowerRoute.P22_VDD_NRF,
+        ppk_digital_path=ConnectionState.CONNECTED,
+        j2_support=PowerState.ON,
+        j3_target=PowerState.OFF,
+        other_target_supply=PowerState.OFF,
+    )
+
+
+def test_fixed_p22_fixture_changes_only_ppk_output_state() -> None:
+    standby = p22_standby_state()
+    powered = replace(
+        standby,
+        ppk_output=PowerState.ON,
+        ppk_effective_mv=3000,
+    )
+
+    assert active_target_sources(standby) == ()
+    assert validate_service_state(standby) is ServiceMode.P22_STANDBY
+    assert active_target_sources(powered) == ("ppk",)
+    assert validate_transition(standby, powered) is ServiceMode.P22_POWERED
+    assert validate_transition(powered, standby) is ServiceMode.P22_STANDBY
+
+
+def test_p22_route_rejects_closed_sb40_parallel_supply() -> None:
+    powered = replace(
+        p22_standby_state(),
+        sb40=SolderBridgeState.CLOSED,
+        ppk_output=PowerState.ON,
+        ppk_effective_mv=3000,
+    )
+
+    with pytest.raises(ServicePowerViolation, match="parallel target supplies"):
+        validate_service_state(powered)
 
 
 def test_ppk_powered_flash_changes_only_sw6_after_j2_is_on():
@@ -89,7 +135,7 @@ def test_standard_j2_flash_starts_only_from_fully_isolated_state():
 @pytest.mark.parametrize(
     ("changes", "message"),
     [
-        ({"ppk_power_path": ConnectionState.CONNECTED}, "approved service topology"),
+        ({"ppk_power_route": PpkPowerRoute.P21_VEXT}, "approved service topology"),
         ({"ppk_digital_path": ConnectionState.CONNECTED}, "approved service topology"),
         ({"sw10": Sw10Position.ON}, "unpowered target"),
     ],
@@ -121,8 +167,9 @@ def test_measurement_contract_requires_nrf_only_sw10_on_ppk_on_and_j3_off():
     [
         ("sw6", Sw6Position.UNKNOWN),
         ("sw10", Sw10Position.UNKNOWN),
+        ("sb40", SolderBridgeState.UNKNOWN),
         ("ppk_output", PowerState.UNKNOWN),
-        ("ppk_power_path", ConnectionState.UNKNOWN),
+        ("ppk_power_route", PpkPowerRoute.UNKNOWN),
         ("ppk_digital_path", ConnectionState.UNKNOWN),
         ("j2_support", PowerState.UNKNOWN),
         ("j3_target", PowerState.UNKNOWN),

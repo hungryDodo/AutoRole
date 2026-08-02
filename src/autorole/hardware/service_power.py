@@ -22,6 +22,19 @@ class ConnectionState(str, Enum):
     UNKNOWN = "unknown"
 
 
+class PpkPowerRoute(str, Enum):
+    ISOLATED = "isolated"
+    P21_VEXT = "p21_vext"
+    P22_VDD_NRF = "p22_vdd_nrf"
+    UNKNOWN = "unknown"
+
+
+class SolderBridgeState(str, Enum):
+    OPEN = "open"
+    CLOSED = "closed"
+    UNKNOWN = "unknown"
+
+
 class Sw6Position(str, Enum):
     NRF_ONLY = "nrf_only"
     DEFAULT = "default"
@@ -41,6 +54,8 @@ class ServiceMode(str, Enum):
     MEASUREMENT = "measurement"
     PPK_POWERED_FLASH = "ppk_powered_flash"
     J2_POWERED_FLASH = "j2_powered_flash"
+    P22_STANDBY = "p22_standby"
+    P22_POWERED = "p22_powered"
 
 
 class ServicePowerViolation(ValueError):
@@ -52,16 +67,18 @@ class ServicePowerState:
     """A complete declared snapshot of the target's service power topology.
 
     ``ppk_effective_mv`` is zero while output is off and the effective commanded voltage
-    while it is on. ``j2_support`` describes the J2/interface-MCU domain; with SW10 off it
-    is also the approved standard target source. ``other_target_supply`` covers batteries,
-    auxiliary rails, and every otherwise unmodelled target source.
+    while it is on. ``ppk_power_route`` distinguishes the historical P21 VEXT route from
+    the SB40-open P22 target-side route. ``j2_support`` describes the J2/interface-MCU
+    domain. ``other_target_supply`` covers batteries, auxiliary rails, and every otherwise
+    unmodelled target source.
     """
 
     sw6: Sw6Position
     sw10: Sw10Position
+    sb40: SolderBridgeState
     ppk_output: PowerState
     ppk_effective_mv: int | None
-    ppk_power_path: ConnectionState
+    ppk_power_route: PpkPowerRoute
     ppk_digital_path: ConnectionState
     j2_support: PowerState
     j3_target: PowerState
@@ -73,6 +90,8 @@ _UNKNOWN = {
     ConnectionState.UNKNOWN,
     Sw6Position.UNKNOWN,
     Sw10Position.UNKNOWN,
+    PpkPowerRoute.UNKNOWN,
+    SolderBridgeState.UNKNOWN,
 }
 
 
@@ -97,13 +116,19 @@ def active_target_sources(state: ServicePowerState) -> tuple[str, ...]:
     """Return declared target sources after validating that every field is known."""
     _reject_unknown(state)
     sources: list[str] = []
-    if (
-        state.ppk_output is PowerState.ON
-        and state.ppk_power_path is ConnectionState.CONNECTED
-        and state.sw10 is Sw10Position.ON
+    if state.ppk_output is PowerState.ON and (
+        state.ppk_power_route is PpkPowerRoute.P22_VDD_NRF
+        or (
+            state.ppk_power_route is PpkPowerRoute.P21_VEXT
+            and state.sw10 is Sw10Position.ON
+        )
     ):
         sources.append("ppk")
-    if state.j2_support is PowerState.ON and state.sw10 is Sw10Position.OFF:
+    if (
+        state.j2_support is PowerState.ON
+        and state.sw10 is Sw10Position.OFF
+        and state.sb40 is SolderBridgeState.CLOSED
+    ):
         sources.append("j2")
     if state.j3_target is PowerState.ON:
         sources.append("j3")
@@ -123,7 +148,19 @@ def _validate_global_safety(state: ServicePowerState) -> tuple[str, ...]:
     service_signal_connected = (
         state.ppk_digital_path is ConnectionState.CONNECTED or onboard_debug_connected
     )
-    if not sources and service_signal_connected:
+    p22_standby = (
+        state.sw6 is Sw6Position.DEFAULT
+        and state.sw10 is Sw10Position.OFF
+        and state.sb40 is SolderBridgeState.OPEN
+        and state.ppk_output is PowerState.OFF
+        and state.ppk_effective_mv == 0
+        and state.ppk_power_route is PpkPowerRoute.P22_VDD_NRF
+        and state.ppk_digital_path is ConnectionState.CONNECTED
+        and state.j2_support is PowerState.ON
+        and state.j3_target is PowerState.OFF
+        and state.other_target_supply is PowerState.OFF
+    )
+    if not sources and service_signal_connected and not p22_standby:
         raise ServicePowerViolation("unpowered target has connected service signals")
     return sources
 
@@ -131,9 +168,9 @@ def _validate_global_safety(state: ServicePowerState) -> tuple[str, ...]:
 def _is_common_isolated(state: ServicePowerState) -> bool:
     return (
         state.sw10 is Sw10Position.OFF
+        and state.ppk_power_route is PpkPowerRoute.ISOLATED
         and state.ppk_output is PowerState.OFF
         and state.ppk_effective_mv == 0
-        and state.ppk_power_path is ConnectionState.ISOLATED
         and state.ppk_digital_path is ConnectionState.ISOLATED
         and state.j3_target is PowerState.OFF
         and state.other_target_supply is PowerState.OFF
@@ -147,20 +184,50 @@ def validate_service_state(
 ) -> ServiceMode:
     """Classify an exact approved state or fail closed.
 
-    The accepted flash states deliberately encode only these routes:
+    The accepted states deliberately encode only these routes:
 
-    * PPK remains connected and on at 3.0 V, J2 support is on, then SW6 is DEFAULT.
-    * PPK power and digital paths are isolated, SW10 is off, and J2 supplies the target.
+    * the fixed SB40-open P22 route, either safely off or powered at 3.0 V;
+    * the historical P21 route with explicit VEXT selection;
+    * a standard J2 target-supply route only with SB40 closed and PPK isolated.
     """
     sources = _validate_global_safety(state)
     mode: ServiceMode | None = None
 
     if (
-        state.sw6 is Sw6Position.NRF_ONLY
-        and state.sw10 is Sw10Position.ON
+        state.sw6 is Sw6Position.DEFAULT
+        and state.sw10 is Sw10Position.OFF
+        and state.sb40 is SolderBridgeState.OPEN
+        and state.ppk_output is PowerState.OFF
+        and state.ppk_effective_mv == 0
+        and state.ppk_power_route is PpkPowerRoute.P22_VDD_NRF
+        and state.ppk_digital_path is ConnectionState.CONNECTED
+        and state.j2_support is PowerState.ON
+        and state.j3_target is PowerState.OFF
+        and state.other_target_supply is PowerState.OFF
+        and not sources
+    ):
+        mode = ServiceMode.P22_STANDBY
+    elif (
+        state.sw6 is Sw6Position.DEFAULT
+        and state.sw10 is Sw10Position.OFF
+        and state.sb40 is SolderBridgeState.OPEN
         and state.ppk_output is PowerState.ON
         and state.ppk_effective_mv == 3000
-        and state.ppk_power_path is ConnectionState.CONNECTED
+        and state.ppk_power_route is PpkPowerRoute.P22_VDD_NRF
+        and state.ppk_digital_path is ConnectionState.CONNECTED
+        and state.j2_support is PowerState.ON
+        and state.j3_target is PowerState.OFF
+        and state.other_target_supply is PowerState.OFF
+        and sources == ("ppk",)
+    ):
+        mode = ServiceMode.P22_POWERED
+    elif (
+        state.sw6 is Sw6Position.NRF_ONLY
+        and state.sw10 is Sw10Position.ON
+        and state.sb40 is SolderBridgeState.CLOSED
+        and state.ppk_output is PowerState.ON
+        and state.ppk_effective_mv == 3000
+        and state.ppk_power_route is PpkPowerRoute.P21_VEXT
         and state.ppk_digital_path is ConnectionState.CONNECTED
         and state.j2_support is PowerState.ON
         and state.j3_target is PowerState.OFF
@@ -171,9 +238,10 @@ def validate_service_state(
     elif (
         state.sw6 is Sw6Position.DEFAULT
         and state.sw10 is Sw10Position.ON
+        and state.sb40 is SolderBridgeState.CLOSED
         and state.ppk_output is PowerState.ON
         and state.ppk_effective_mv == 3000
-        and state.ppk_power_path is ConnectionState.CONNECTED
+        and state.ppk_power_route is PpkPowerRoute.P21_VEXT
         and state.ppk_digital_path is ConnectionState.CONNECTED
         and state.j2_support is PowerState.ON
         and state.j3_target is PowerState.OFF
@@ -183,6 +251,7 @@ def validate_service_state(
         mode = ServiceMode.PPK_POWERED_FLASH
     elif (
         state.sw6 is Sw6Position.DEFAULT
+        and state.sb40 is SolderBridgeState.CLOSED
         and _is_common_isolated(state)
         and state.j2_support is PowerState.ON
         and sources == ("j2",)
@@ -225,6 +294,16 @@ def validate_transition(before: ServicePowerState, after: ServicePowerState) -> 
 
     edge = (before_mode, after_mode)
     if edge in {
+        (ServiceMode.P22_STANDBY, ServiceMode.P22_POWERED),
+        (ServiceMode.P22_POWERED, ServiceMode.P22_STANDBY),
+    }:
+        if changed != {"ppk_output", "ppk_effective_mv"}:
+            raise ServicePowerViolation(
+                "P22 power handoff may change only PPK output and effective voltage"
+            )
+        return after_mode
+
+    if edge in {
         (ServiceMode.MEASUREMENT, ServiceMode.PPK_POWERED_FLASH),
         (ServiceMode.PPK_POWERED_FLASH, ServiceMode.MEASUREMENT),
     }:
@@ -253,10 +332,12 @@ def validate_transition(before: ServicePowerState, after: ServicePowerState) -> 
 
 __all__ = [
     "ConnectionState",
+    "PpkPowerRoute",
     "PowerState",
     "ServiceMode",
     "ServicePowerState",
     "ServicePowerViolation",
+    "SolderBridgeState",
     "Sw6Position",
     "Sw10Position",
     "active_target_sources",
