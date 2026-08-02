@@ -5,7 +5,7 @@ import pytest
 
 from autorole.data.types import SensorGraphData, SplitInfo
 from autorole.data.virtual_views import CausalVirtualViewConfig, virtualize_sensor_node
-from autorole.graph.topology import edge_index_to_topology, is_connected
+from autorole.graph.topology import edge_index_to_topology, is_connected, named_topology
 
 
 def _source(shared_group: bool = False) -> SensorGraphData:
@@ -56,6 +56,17 @@ def test_virtual_views_are_causal_group_safe_and_connected() -> None:
     )
     topology = edge_index_to_topology(result.edge_index, 5, 4, result.edge_weight)
     assert is_connected(topology)
+    expected = named_topology(
+        5, "random_connected", max_neighbors=4, seed=17
+    )
+    expected_edges = {
+        (int(source), destination)
+        for destination, row in enumerate(expected.neighbors)
+        for source in row
+        if int(source) >= 0
+    }
+    assert set(map(tuple, result.edge_index.T)) == expected_edges
+    assert np.all(np.bincount(result.edge_index[1], minlength=5) > 0)
 
 
 def test_virtual_views_are_seeded_and_reject_cross_split_groups() -> None:

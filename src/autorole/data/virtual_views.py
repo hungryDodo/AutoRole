@@ -90,10 +90,10 @@ def _topology_edges(config: CausalVirtualViewConfig) -> tuple[np.ndarray, np.nda
         seed=config.seed,
     )
     edges = [
-        (node, int(neighbor))
-        for node, row in enumerate(topology.neighbors)
-        for neighbor in row
-        if int(neighbor) >= 0
+        (int(source), destination)
+        for destination, row in enumerate(topology.neighbors)
+        for source in row
+        if int(source) >= 0
     ]
     edge_index = np.asarray(edges, dtype=np.int64).T
     return edge_index, np.ones(edge_index.shape[1], dtype=np.float32)
