@@ -296,6 +296,28 @@ def _plan(args, candidates) -> dict[str, object]:
     }
 
 
+def _console_result(report: Path, payload: dict) -> dict[str, object]:
+    keep = (
+        "candidate",
+        "shape",
+        "run_count",
+        "mean_autorole_val_auprc",
+        "mean_qat_val_auprc",
+        "std_qat_val_auprc",
+        "mean_qat_test_auprc",
+    )
+    return {
+        "schema": payload["schema"],
+        "report": str(report),
+        "qat_checkpoint_selection": payload["qat_checkpoint_selection"],
+        "summaries": [
+            {key: summary[key] for key in keep if key in summary}
+            for summary in payload["summaries"]
+        ],
+        "pareto_candidates": payload["pareto_candidates"],
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -389,7 +411,7 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     report = args.out / "report.json"
     report.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps(payload, indent=2, sort_keys=True))
+    print(json.dumps(_console_result(report, payload), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

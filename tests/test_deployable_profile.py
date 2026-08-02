@@ -340,6 +340,26 @@ def test_profile_cli_dry_run_is_non_mutating(tmp_path: Path) -> None:
     assert not out.exists()
 
 
+def test_profile_console_result_keeps_full_contract_in_report_only(tmp_path: Path) -> None:
+    payload = {
+        "schema": "autorole.deployable-profile-report",
+        "qat_checkpoint_selection": "best_val",
+        "summaries": [
+            {
+                "candidate": "tiny",
+                "shape": {"hidden_dim": 4},
+                "run_count": 1,
+                "mean_qat_val_auprc": 0.9,
+                "quality_deployment_contract": {"large": "payload"},
+            }
+        ],
+        "pareto_candidates": ["tiny"],
+    }
+    result = PROFILE["_console_result"](tmp_path / "report.json", payload)
+    assert result["summaries"][0]["mean_qat_val_auprc"] == 0.9
+    assert "quality_deployment_contract" not in result["summaries"][0]
+
+
 def test_resume_contract_checks_manifest_budget_and_checkpoint_hash(tmp_path: Path) -> None:
     candidate = DeployableCandidate("tiny", 4, 4, 4)
     cfg = candidate.apply(load_config("configs/default.yaml"))
