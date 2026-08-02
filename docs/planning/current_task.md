@@ -109,6 +109,9 @@ budgeted future Dongle path rather than a prerequisite for current measurement.
    normalization is rejected: it reduces train Q7 out-of-range values to about 0.057% but degrades
    the float parent before QAT. Keep compact baseline and wide as separate resource-quality Pareto
    points rather than naming one global optimum.
+   Deep-3/deep-4 reruns under the same QAT rule are currently dominated because isolated upstream
+   or QAT stages collapse. Use validation selection for every parent and a bounded learning-rate/
+   clipping diagnostic on only those failures before rejecting depth; do not expand the seed count.
    Continue the staged dataset/task curriculum: masked reconstruction and prediction,
    graph/missing-information recovery, event detection/localization, then CTDE role-resource
    control, with source-safe physical, seeded-virtual and hybrid graph splits. Revisit learned

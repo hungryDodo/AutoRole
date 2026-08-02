@@ -233,13 +233,12 @@ def build_jobs(
                 ]
                 if args.max_steps:
                     cmd.extend(["--max-steps", str(args.max_steps)])
-                if method == "qat":
-                    cmd.extend(
-                        [
-                            "--checkpoint-selection",
-                            getattr(args, "qat_checkpoint_selection", "best_val"),
-                        ]
-                    )
+                checkpoint_selection = (
+                    getattr(args, "qat_checkpoint_selection", "best_val")
+                    if method == "qat"
+                    else getattr(args, "upstream_checkpoint_selection", "best_val")
+                )
+                cmd.extend(["--checkpoint-selection", checkpoint_selection])
                 if method == "student" and pretrain_checkpoint is not None:
                     cmd.extend(
                         [
@@ -369,6 +368,12 @@ def main() -> None:
     parser.add_argument("--max-steps", type=int, default=2048)
     parser.add_argument("--device", default="cuda")
     parser.add_argument(
+        "--upstream-checkpoint-selection",
+        choices=CHECKPOINT_SELECTIONS,
+        default="best_val",
+        help="Select teacher/student/AutoRole parents using validation only (recommended).",
+    )
+    parser.add_argument(
         "--qat-checkpoint-selection",
         choices=CHECKPOINT_SELECTIONS,
         default="best_val",
@@ -414,7 +419,9 @@ def main() -> None:
     epoch_budgets = _stage_epoch_budget(args.stage_epochs, args.epochs)
     print(
         f"[plan] jobs={len(jobs)} profile={args.profile} "
-        f"stage_epochs={epoch_budgets} qat_selection={args.qat_checkpoint_selection} "
+        f"stage_epochs={epoch_budgets} "
+        f"upstream_selection={args.upstream_checkpoint_selection} "
+        f"qat_selection={args.qat_checkpoint_selection} "
         f"max_steps={args.max_steps} gpus={gpus}"
     )
     run_jobs(jobs, gpus, parallel, args.continue_on_error)

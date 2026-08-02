@@ -45,9 +45,11 @@ inputs     distill     gate loss   Q0.7 forward
 - QAT strict-loads AutoRole and switches the same actor to the firmware-aligned Q7 forward path.
 
 The resolver forces teacher/student/AutoRole to float even when a deployment-facing entry config
-already declares QAT. Only the final stage may bind the Q7 sensor-input contract. QAT may use
-`best_val`: each epoch evaluates validation only, the earliest best state is restored, and test is
-not evaluated until after the checkpoint is frozen.
+already declares QAT. Only the final stage may bind the Q7 sensor-input contract. Every trainable
+stage may use `best_val`: each epoch evaluates validation only, the earliest best state is restored,
+and test is not evaluated until after the checkpoint is frozen. The official pipeline defaults
+both upstream parents and QAT to this protocol; one-off training retains explicit `final`
+compatibility.
 
 Every checkpoint records stage, task, seed, processed-data hash, complete train-split hash,
 cross-stage config-chain hash, parent path/hash, and its own config hash. Wrong stage, task, seed,
@@ -69,7 +71,8 @@ Run a short real-data chain after preprocessing:
 ```bash
 uv run python scripts/run_official_pipeline.py \
   --tasks lwsndr_event_detection --seeds 7 --epochs 4 \
-  --stage-epochs qat=24 --qat-checkpoint-selection best_val --max-steps 32 \
+  --stage-epochs qat=24 --upstream-checkpoint-selection best_val \
+  --qat-checkpoint-selection best_val --max-steps 32 \
   --device cpu --parallel-gpus 1
 ```
 

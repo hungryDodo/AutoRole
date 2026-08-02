@@ -328,6 +328,10 @@ def test_profile_cli_dry_run_is_non_mutating(tmp_path: Path) -> None:
         str(out),
         "--qat-checkpoint-selection",
         "best_val",
+        "--upstream-checkpoint-selection",
+        "best_val",
+        "--set",
+        "training.max_grad_norm=1.0",
         "--dry-run",
     ]
     result = subprocess.run(command, check=True, capture_output=True, text=True)
@@ -337,6 +341,8 @@ def test_profile_cli_dry_run_is_non_mutating(tmp_path: Path) -> None:
     assert len(payload["generator"]["script"]["sha256"]) == 64
     assert payload["candidates"][0]["name"] == "tiny"
     assert payload["qat_checkpoint_selection"] == "best_val"
+    assert payload["upstream_checkpoint_selection"] == "best_val"
+    assert payload["config_overrides"] == ["training.max_grad_norm=1.0"]
     assert not out.exists()
 
 

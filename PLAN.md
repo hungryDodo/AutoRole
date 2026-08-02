@@ -26,6 +26,11 @@
   Median checkpoints pass integer parity and exact Zephyr builds. A 12-shape multi-axis screen also
   brackets the 32 KiB-release boundary near 985k parameters; this remains build-only, not board
   stability or global architecture optimality.
+- Matching only the QAT selection rule was insufficient for deeper cells: deep-3/deep-4
+  validation AUPRC is `0.97789 +/- 0.04639` / `0.97547 +/- 0.05003`, with isolated upstream/QAT
+  collapses. Both are currently dominated by the compact baseline. The pipeline now supports
+  validation selection for every parent stage plus recorded config overrides; only the failing
+  points receive a bounded optimizer diagnostic before architecture selection is closed.
 - BLE MCUmgr/SMP is an explicit non-production OTA profile, absent from default images. It links at
   166,176 B Flash / 36,336 B static SRAM versus 29,780 B / 13,516 B without OTA; MCUboot is a
   separate 32,642 B / 22,592 B image. Upload, authentication, confirmation, rollback,

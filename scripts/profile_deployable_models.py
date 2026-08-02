@@ -37,7 +37,7 @@ from autorole.train.checkpoint_evaluation import (
 from autorole.train.checkpoint_selection import CHECKPOINT_SELECTIONS
 from autorole.train.evaluation import EVALUATION_PROTOCOL
 from autorole.train.official import stage_config_for_data, train_official_stage
-from autorole.utils.config import load_config
+from autorole.utils.config import apply_overrides, load_config
 from autorole.utils.provenance import file_evidence, generator_provenance
 
 
@@ -181,7 +181,7 @@ def _quality_run_provenance(checkpoint: Path, payload: dict) -> dict[str, object
 
 
 def _run_chain(args, candidate, seed: int) -> dict[str, object]:
-    cfg = candidate.apply(load_config(args.config))
+    cfg = candidate.apply(apply_overrides(load_config(args.config), args.overrides))
     data = load_sensor_graph(args.processed)
     data_fingerprint = processed_fingerprint(args.processed)
     split_id = split_fingerprint(data.split.train)
@@ -195,7 +195,11 @@ def _run_chain(args, candidate, seed: int) -> dict[str, object]:
         expected_cfg["seed"] = int(seed)
         chain_id = chain_fingerprint(expected_cfg, task=args.task, seed=seed)
         stage_epochs = args.qat_epochs if stage == "qat" else args.epochs
-        stage_selection = args.qat_checkpoint_selection if stage == "qat" else "final"
+        stage_selection = (
+            args.qat_checkpoint_selection
+            if stage == "qat"
+            else args.upstream_checkpoint_selection
+        )
         if args.resume and _checkpoint_matches(
             checkpoint,
             stage=stage,
@@ -289,6 +293,8 @@ def _plan(args, candidates) -> dict[str, object]:
         "qat_checkpoint_selection": args.qat_checkpoint_selection,
         "max_steps": args.max_steps,
         "device": args.device,
+        "config_overrides": list(args.overrides),
+        "upstream_checkpoint_selection": args.upstream_checkpoint_selection,
         "refresh_evaluation": bool(getattr(args, "refresh_evaluation", False)),
         "resource_reports": [str(path.resolve()) for path in args.resource_report],
         "seeds": args.seeds,
@@ -310,6 +316,9 @@ def _console_result(report: Path, payload: dict) -> dict[str, object]:
         "schema": payload["schema"],
         "report": str(report),
         "qat_checkpoint_selection": payload["qat_checkpoint_selection"],
+        "upstream_checkpoint_selection": payload.get(
+            "upstream_checkpoint_selection", "final"
+        ),
         "summaries": [
             {key: summary[key] for key in keep if key in summary}
             for summary in payload["summaries"]
@@ -336,9 +345,23 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, default=1)
     parser.add_argument("--qat-epochs", type=int, default=8)
     parser.add_argument(
+        "--upstream-checkpoint-selection",
+        choices=CHECKPOINT_SELECTIONS,
+        default="final",
+        help="Select teacher/student/AutoRole parents on validation or keep final epochs.",
+    )
+    parser.add_argument(
         "--qat-checkpoint-selection",
         choices=CHECKPOINT_SELECTIONS,
         default="final",
+    )
+    parser.add_argument(
+        "--set",
+        dest="overrides",
+        action="append",
+        default=[],
+        metavar="KEY=VALUE",
+        help="Repeatable dotted config override recorded in the profile report.",
     )
     parser.add_argument("--max-steps", type=int, default=512)
     parser.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -353,6 +376,7 @@ def main() -> None:
     if min(args.epochs, args.qat_epochs, args.max_steps) <= 0 or not args.seeds:
         parser.error("epochs, qat-epochs, max-steps, and seeds must be positive")
     try:
+        apply_overrides(load_config(args.config), args.overrides)
         candidates = (
             tuple(parse_candidate(value) for value in args.candidate)
             if args.candidate

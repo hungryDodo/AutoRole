@@ -21,6 +21,16 @@
 - Resume is accepted only when the full stage contract still matches. A current-source rerun of
   fold-2 wide reused all 12 stage/seed checkpoints in 1.7 s and reproduced mean validation AUPRC
   `0.998394`; it did not silently restart training or select from test.
+- Selecting only the final QAT state was not the only optimizer hazard. Under final upstream
+  parents plus validation-selected QAT, deep-3/deep-4 reach `0.977895 +/- 0.046386` /
+  `0.975470 +/- 0.050033` across three folds by three seeds and are both dominated by compact
+  baseline. Deep-3 fold-0/seed-7 collapses at float AutoRole (`0.212663`) before QAT recovers only
+  to `0.847176`; deep-4 fold-1/seed-13 has float `0.999148` but QAT only `0.836679`. These are two
+  different failure locations and do not support a blanket depth verdict.
+- A staged parent is also a model-selection decision. The official scheduler now defaults every
+  upstream stage to validation-only earliest-best selection, while the profile CLI records an
+  explicit upstream policy and dotted config overrides. Optimizer rescue is limited to the failed
+  validation points; test remains diagnostic and the repeat count remains three.
 - The compact baseline and wide model are both retained Pareto candidates, not competing claims of
   one global optimum. Baseline QAT is `0.986483 +/- 0.012140` with 3,799 parameters and a 35,236 B
   CMSIS image; wide QAT is `0.997088 +/- 0.002168` with 99,799 parameters and a 131,268 B CMSIS

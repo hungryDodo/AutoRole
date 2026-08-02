@@ -435,6 +435,10 @@ def test_pipeline_builds_dependency_chain_and_scheduler_blocks_descendants(
     assert "--teacher-checkpoint" in jobs[1].cmd
     assert jobs[3].dependencies == (jobs[2].name,)
     assert jobs[3].cmd[jobs[3].cmd.index("--checkpoint-selection") + 1] == "best_val"
+    assert all(
+        job.cmd[job.cmd.index("--checkpoint-selection") + 1] == "best_val"
+        for job in jobs
+    )
 
     marker = tmp_path / "must_not_exist"
     job_type = PIPELINE["Job"]
@@ -468,6 +472,7 @@ def test_pipeline_accepts_explicit_per_stage_epoch_budgets(tmp_path: Path) -> No
         stage_epochs=["teacher=1", "student=3", "autorole=4", "qat=8"],
         device="cpu",
         qat_checkpoint_selection="final",
+        upstream_checkpoint_selection="best_val",
         max_steps=4,
         paper_eligible=False,
     )
@@ -480,6 +485,11 @@ def test_pipeline_accepts_explicit_per_stage_epoch_budgets(tmp_path: Path) -> No
     assert observed == {"teacher": 1, "student": 3, "autorole": 4, "qat": 8}
     qat_job = next(job for job in jobs if ".qat." in job.name)
     assert qat_job.cmd[qat_job.cmd.index("--checkpoint-selection") + 1] == "final"
+    upstream_jobs = [job for job in jobs if ".qat." not in job.name]
+    assert all(
+        job.cmd[job.cmd.index("--checkpoint-selection") + 1] == "best_val"
+        for job in upstream_jobs
+    )
 
     budget = PIPELINE["_stage_epoch_budget"]
     with pytest.raises(ValueError, match="unique"):

@@ -60,6 +60,18 @@
 - Deleted about 44 MiB of generated runs whose stage contract was polluted or whose final-only
   selection protocol is superseded. Current best-validation runs, the corrected robust ablation,
   source-bound resource reports and all raw datasets were retained; no backup bundle was created.
+- Repeated the deep-3 `(104,16,16,8,3)` and deep-4 `(80,64,16,8,4)` cells under the corrected float
+  stages and QAT `best_val` protocol for three folds by seeds 7/13/23. Deep-3 float/QAT validation
+  AUPRC is `0.902333 +/- 0.244081` / `0.977895 +/- 0.046386`; deep-4 is
+  `0.991949 +/- 0.021973` / `0.975470 +/- 0.050033`. Both are currently dominated by compact
+  baseline because one run in each collapses. Fold report hashes are `592db697...`, `7c0c6bdc...`
+  and `9cc36985...`; test remains excluded from selection. No firmware build was spent on these
+  dominated candidates.
+- Added explicit upstream checkpoint selection and recorded dotted configuration overrides to the
+  deployable profiler. The official pipeline now passes validation-only selection to teacher,
+  student and AutoRole as well as QAT by default. Dry runs expose the exact per-stage policy, and
+  focused profile/pipeline tests pass `30 passed`. This enables a bounded rescue diagnostic without
+  creating one-off YAML files or silently changing an existing run contract.
 
 ## 2026-08-01 Causal Evaluation And Final-Only Diagnostic Rebuild (Superseded For Selection)
 
