@@ -1,5 +1,23 @@
 # Findings
 
+## 2026-08-09 Reconstruction CTDE Interface Boundary
+
+- The deployable QAT reconstruction cell can be reused without pretending its role scheduler is
+  already learned. Freeze cell/task/message content and train a separate stochastic gate path;
+  this isolates scheduling credit and keeps the resulting actor explicitly host-exploratory until
+  its winning gate/latent decoder is exported and integer-tested.
+- CTDE global information belongs only to the training critic. The reconstruction actor signature
+  is fixed to local sensor, local mask, recurrent hidden state and received mailbox tensors. The
+  critic may consume the full masked target and score mask, but neither is serialized into actor
+  observations or the deployable checkpoint.
+- Reconstruction reward must score only deliberately hidden values. Charging unmasked nodes would
+  reward identity copying and dilute the communication mechanism; omitting their task loss while
+  still charging realized node energy preserves the intended quality/resource tradeoff.
+- The current reconnect still executes the frozen cell every host step before applying compute/task
+  gates. It is valid for gate-credit feasibility, not proof of MCU conditional kernel skipping or
+  energy savings. Deployment claims still require the previously planned true kernel-skip and PPK2
+  gates.
+
 ## 2026-08-09 Follow-Up Branch And Evidence-Retention Boundary
 
 - Remote branch presence is not an instruction to merge every blob.  @yuanhao-bai's `713f59f`

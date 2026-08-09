@@ -313,10 +313,26 @@ class AutoRoleParallelEnv:
         self._recovery_pending.fill(False)
 
         target = self.batch.event_region[self.step_index]
+        task_score_mask = np.asarray(
+            getattr(
+                self.batch,
+                "task_score_mask",
+                np.ones_like(target, dtype=bool),
+            )[self.step_index]
+            if hasattr(self.batch, "task_score_mask")
+            else np.ones_like(target, dtype=bool),
+            dtype=bool,
+        )
+        if task_score_mask.shape != target.shape:
+            raise ValueError("task_score_mask must have shape [time, nodes]")
         task_errors = np.where(
-            task_active,
-            np.abs(predictions - target),
-            self.task_abstain_penalty,
+            task_score_mask,
+            np.where(
+                task_active,
+                np.abs(predictions - target),
+                self.task_abstain_penalty,
+            ),
+            0.0,
         )
         rewards = {
             agent: -float(task_errors[index]) - costs[agent]
@@ -328,6 +344,7 @@ class AutoRoleParallelEnv:
                 "target": float(target[index]),
                 "task_output": float(predictions[index]),
                 "task_active": bool(task_active[index]),
+                "task_score_active": bool(task_score_mask[index]),
                 "task_error": float(task_errors[index]),
                 "role_gates": role_gates[index].copy(),
                 "role_active": execution.active[index].copy(),

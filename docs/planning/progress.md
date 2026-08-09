@@ -1,5 +1,37 @@
 # Progress
 
+## 2026-08-09 Source-Safe Reconstruction CTDE Reconnect
+
+- Froze the exploratory `uci_ps1_graphprop16_reconstruction_ctde_v1` experiment before observing
+  results. Design SHA-256 is
+  `b05133e78b1a37c976c5d41f0eb1c4e43682c3f9e3093c65e180dd4d4fca64e8`; it fixes seeds
+  7/13/23, coefficients 0/0.15, paired all-on/fixed-half/forced-local-only baselines, validation-only
+  selection, a 5% RMSE noninferiority margin and a no-post-hoc-extension stop rule.
+- The pre-execution contract audit superseded draft SHA `50b6679c...0bfc4` before any training
+  result existed: evaluation episodes (8), selection seed (7) and masked-MAE reward semantics are
+  now explicit rather than hidden defaults. No metric, seed, baseline or budget changed after
+  observing an outcome.
+- Added a reset-safe masked-reconstruction replay factory backed by dataset `edge_index`. It exposes
+  only masked local sensor/mask and mailbox observations to the actor, retains source/topology/mask
+  provenance and rejects the test split. The parallel environment now supports an optional
+  per-node task-score mask; unmasked nodes incur no fabricated task error while resource cost remains
+  observable.
+- Added a QAT-specific reconstruction role policy that freezes the exact deployable cell, task head
+  and message content. PPO trains only a direct or latent continuous gate path. The centralized
+  critic separately receives the global target and score mask, and the policy API has no global-state
+  parameter.
+- Added the minimal RMAPPO rollout/evaluation path, strict parent/data/seed/task-scale contract and a
+  write-free CLI dry run. RED tests first failed on the absent replay, policy and CTDE modules;
+  the fresh focused suite now passes 11 tests. The correct compile command is
+  `uv run python -m compileall -q src scripts`; bare `python` is absent on this host.
+- The independent provider-routing branch fixed ResearchOps cache normalization in source commit
+  `38c5b49` and refreshed/reinstalled active plugin cache
+  `2.1.0+codex.20260809153620`. Missing explicit disposition now remains `unknown`; no provider call
+  or competence-profile update occurred.
+- Fresh verification passes the 11 focused reconstruction-CTDE tests and the complete suite at
+  `550 passed, 2 skipped in 82.75s`; compileall through the locked `uv` interpreter, deterministic
+  dry-run lineage checks, `git diff --check` and the 600-line hand-written-file audit also pass.
+
 ## 2026-08-09 @yuanhao-bai GPIO Follow-Up Quality Audit
 
 - Discovered the new remote `yuanhao/gpio-power-profile` at `713f59f`; it is one unique commit

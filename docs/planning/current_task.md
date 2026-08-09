@@ -209,13 +209,21 @@ transport/device-attestation adapter plus production signing and hardware interr
 
 ## Active Work
 
-1. The digest marker firmware and exact-weight Zephyr image are ready. Wait for the user to move the
+1. Execute the frozen exploratory UCI PS1 reconstruction-CTDE reconnect contract at
+   `configs/experiments/uci_ps1_reconstruction_ctde_v1.yaml` (design SHA-256
+   `b05133e78b1a37c976c5d41f0eb1c4e43682c3f9e3093c65e180dd4d4fca64e8`). The QAT cell,
+   task head and message content remain frozen; only the continuous gate actor trains from local
+   observations, while the critic alone receives global reconstruction target/mask features. Run
+   the fixed seeds 7/13/23 and coefficients 0/0.15, compare paired all-on/fixed-half/local-only,
+   and stop without post-hoc extension if fewer than two seeds meet the 5% validation-RMSE
+   noninferiority plus reduced-energy gate. Test remains unopened.
+2. The digest marker firmware and exact-weight Zephyr image are ready. Wait for the user to move the
    measurement target to another known-good DK, then perform one read-only attach on that replacement.
    If automatic loading still fails, request one human flash while the agent verifies the exact image
    hash. Then automate the D1--D4 capture and compare scalar, direct DSP and CMSIS tile 16 by total
    batch energy divided by operation count, starting at three power cycles. The fixture needs no SW6
    movement.
-2. Retain standard train-only z-score, explicit float teacher/student/AutoRole stages and QAT
+3. Retain standard train-only z-score, explicit float teacher/student/AutoRole stages and QAT
    `best_val` under a 24-epoch upper bound as the common Q7 protocol. Keep final upstream parents as
    the conservative pipeline default; select upstream `best_val` explicitly per architecture from
    downstream QAT validation, never test. The p99.9 robust-symmetric normalization and deep-3 shape
@@ -227,7 +235,7 @@ transport/device-attestation adapter plus production signing and hardware interr
    when a retained architecture again shows a measured gap. Task-scale-2 v3 is the bounded repair
    for the current reconstruction gap; its remaining float delta is reported rather than used to
    justify an open-ended quantizer or epoch search.
-3. The environment cost contract now covers local gates, forwarded hops, received messages and
+4. The environment cost contract now covers local gates, forwarded hops, received messages and
    payload, role updates/switch magnitude and one-shot fault recovery, with fixed normalization and
    per-component reporting. Measure the five currently disabled event coefficients with isolated
    PPK2 operator protocols before enabling them. Compare direct gates, continuous latent and legacy role on
@@ -239,28 +247,28 @@ transport/device-attestation adapter plus production signing and hardware interr
    reconstruction deployment candidate; do not widen the quantizer search unless a retained task
    still exposes a material validation gap. Retain true trigger-based actor/kernel skipping as the
    deployment objective.
-4. Extend the implemented operator dependency graph and lifetime/alias/tile scratch analysis only
+5. Extend the implemented operator dependency graph and lifetime/alias/tile scratch analysis only
    when a retained temporal/conditional kernel needs it. Calibrate predicted activation peak
    separately against linked SRAM, RTOS/radio buffers, stack high-water and board p50/p95/p99
    latency.
-5. Add MCU int8 kernels and board profiles only for operator families that survive host/task
+6. Add MCU int8 kernels and board profiles only for operator families that survive host/task
    screening. Prioritize deep/narrow recurrent or causal temporal blocks, shared trunk plus truly
    skippable role-conditioned heads/adapters, and lifetime-aware buffer reuse.
-6. Reserve explicit release Flash/stack/radio margin and repeat runtime boundary probes. Tiling
+7. Reserve explicit release Flash/stack/radio margin and repeat runtime boundary probes. Tiling
    bounds activation/accumulator SRAM; it does not enlarge physical Flash or require copying the
    full weight tensor into RAM.
    Treat OTA as a separate optional release profile: the default internal MCUboot layout halves the
    application slot, while BLE/mcumgr adds resident SRAM and idle/update energy. Keep SW6/J-Link as
    the development default unless an OTA prototype passes build, signed upload and recovery gates.
-7. Keep the board-mounted J-Link as the development/measurement programming path. Treat the one-
+8. Keep the board-mounted J-Link as the development/measurement programming path. Treat the one-
    PPK/five-node mux fixture and USB DFU/Mesh OTA as later, separately measured expansions.
-8. Keep `intel_replay_hybrid_selection.yaml` as the reproducible topology/energy reference. Its
+9. Keep `intel_replay_hybrid_selection.yaml` as the reproducible topology/energy reference. Its
    validation selection and one locked test are complete, with physical and policy graph hashes
    separate. The current Intel event objective has exhausted its bounded gate-only, local-credit
    and topology-pairing diagnostics; do not inspect test again or spend another PPO budget on it.
    Reuse its holdout and schedule contracts for the next task only after a validation-only raw
    neighbor probe beats prevalence and train/evaluation graph regimes are explicitly paired.
-9. Keep external-provider and model-effort routing as a background ResearchOps task with an
+10. Keep external-provider and model-effort routing as a background ResearchOps task with an
    independent acceptance contract. Endpoint/authentication/schema/cache-observability failures
    must not become model-competence scores, and this work must not block AutoRole training,
    quantization, simulation or deployment evidence.
