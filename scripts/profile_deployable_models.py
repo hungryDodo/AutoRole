@@ -22,6 +22,7 @@ from autorole.train.deployable_profile import (
     quality_deployment_contract,
     summarize_candidate,
 )
+from autorole.train.deployable_energy import load_deployable_energy_report
 from autorole.data.types import load_sensor_graph
 from autorole.train.checkpoints import (
     chain_fingerprint,
@@ -297,6 +298,9 @@ def _plan(args, candidates) -> dict[str, object]:
         "upstream_checkpoint_selection": args.upstream_checkpoint_selection,
         "refresh_evaluation": bool(getattr(args, "refresh_evaluation", False)),
         "resource_reports": [str(path.resolve()) for path in args.resource_report],
+        "energy_reports": [str(path.resolve()) for path in args.energy_report],
+        "allow_provisional_energy": bool(args.allow_provisional_energy),
+        "include_measured_energy": bool(args.include_measured_energy),
         "seeds": args.seeds,
         "candidates": [candidate.as_dict() for candidate in candidates],
     }
@@ -311,6 +315,7 @@ def _console_result(report: Path, payload: dict) -> dict[str, object]:
         "mean_qat_val_auprc",
         "std_qat_val_auprc",
         "mean_qat_test_auprc",
+        "mean_measured_decision_energy_uj",
     )
     return {
         "schema": payload["schema"],
@@ -369,6 +374,9 @@ def main() -> None:
         "--out", type=Path, default=Path("runs/architecture/_exploratory/pm_deployable")
     )
     parser.add_argument("--resource-report", type=Path, action="append", default=[])
+    parser.add_argument("--energy-report", type=Path, action="append", default=[])
+    parser.add_argument("--allow-provisional-energy", action="store_true")
+    parser.add_argument("--include-measured-energy", action="store_true")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--refresh-evaluation", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
@@ -400,6 +408,21 @@ def main() -> None:
         resources.update(report_rows)
         resource_provenance.update({key: provenance for key in report_rows})
         resource_reports.append(provenance)
+    energies = {}
+    energy_provenance = {}
+    energy_reports = []
+    for path in args.energy_report:
+        report_rows, provenance = load_deployable_energy_report(
+            path, allow_provisional=args.allow_provisional_energy
+        )
+        overlap = set(energies) & set(report_rows)
+        if overlap:
+            raise ValueError(
+                f"duplicate measured energy for resource artifacts: {sorted(overlap)}"
+            )
+        energies.update(report_rows)
+        energy_provenance.update({key: provenance for key in report_rows})
+        energy_reports.append(provenance)
     raw_runs = []
     summaries = []
     for candidate in candidates:
@@ -412,12 +435,18 @@ def main() -> None:
             candidate.message_dim,
             candidate.state_depth,
         )
+        resource = resources.get(key)
+        artifact_id = (
+            None if resource is None else resource["artifact_identity_sha256"]
+        )
         summaries.append(
             summarize_candidate(
                 candidate,
                 candidate_runs,
-                resources.get(key),
+                resource,
                 resource_provenance.get(key),
+                energies.get(artifact_id),
+                energy_provenance.get(artifact_id),
             )
         )
     payload.update(
@@ -425,10 +454,19 @@ def main() -> None:
             "runs": raw_runs,
             "summaries": summaries,
             "resource_reports": resource_reports,
-            "pareto_candidates": pareto_names(summaries),
+            "energy_reports": energy_reports,
+            "pareto_candidates": pareto_names(
+                summaries,
+                include_measured_energy=args.include_measured_energy,
+            ),
             "pareto_scope": (
                 "validation AUPRC versus linked Flash, linked static SRAM, estimated "
-                "MACs, and estimated scratch; board cycles and energy are not included"
+                "MACs, estimated scratch"
+                + (
+                    ", and artifact-bound measured decision energy"
+                    if args.include_measured_energy
+                    else "; board energy is not included"
+                )
             ),
         }
     )

@@ -1,0 +1,59 @@
+{
+  "binary_file": "node0_trajectory.bin",
+  "binary_sha256": "10cf33a12340848fa64b9753888357c817a2f4b7cec20864bf2fd9bb997b4988",
+  "continuous_role": true,
+  "encoding": "fixed-record-interleaved-input-output",
+  "endianness": "little",
+  "expected_output_crc32_ieee": "d93334c1",
+  "expected_output_stream_sha256": "b61d467e27c2f185e9b1af40c95902ed97831f3f8f6db59a74fe78a5cd12a0b6",
+  "held_out_test_consulted": false,
+  "input_stream_sha256": "dd214ed4fa88a3efecc89d74558b2a2bb869d01e1a27b9820748f9e92a81884f",
+  "layout": {
+    "hidden_dim": 16,
+    "input_record_size": 75,
+    "max_neighbors": 6,
+    "message_dim": 8,
+    "output_record_size": 47,
+    "record_size": 122,
+    "role_action_dim": 5,
+    "role_latent_dim": 5,
+    "sensor_dim": 1,
+    "task_dim": 1
+  },
+  "mask": {
+    "block_length": 8,
+    "channels": [
+      0
+    ],
+    "mode": "node_block",
+    "ratio": 0.25,
+    "seed": 100023
+  },
+  "node_index": 0,
+  "provenance": {
+    "checkpoint_sha256": "8109d0469fc97341ed89e8f636f58f82e843a0d2a2aa78803591a8ef9244c74e",
+    "checkpoint_stage": "multitask_qat",
+    "header_sha256": "e8d05e7a82ad4c5ee9a652e923ac4f53baaff8d68a85c2ca0ef2d0cb10a6ed97",
+    "node_id": "virtual_view_0",
+    "processed_fingerprint": "fa3ed4c0895dae269a83ffb3dc845c9385fc0feeaa6d865f73299834e7c8018e"
+  },
+  "quantization_contract": "continuous_q7_task_scale_v3",
+  "schema": "autorole.continuous-role-integer-trajectory.v1",
+  "source_index_reset_sha256": "24420b5bd9269880549ab10bad20dd3c35ba28d7f458de7a29888019faaff8f2",
+  "split": "val",
+  "steps": 256,
+  "task_output_scale_log2": 1,
+  "topology": {
+    "mailbox_slot_order": "destination_incoming_source_order",
+    "provenance": "seeded_virtual:random_connected:seed=23",
+    "sha256": "8d86236048870f62ddcc14887a6db0992c0776c83a009f0455b3baf0ae3cad07"
+  },
+  "trajectory_summary": {
+    "action_change_transitions": 205,
+    "source_index_first": 102300,
+    "source_index_last": 102555,
+    "state_reset_count": 5,
+    "unique_action_vectors": 108,
+    "unique_role_latent_vectors": 108
+  }
+}

@@ -84,6 +84,55 @@ def _assert_exact(
             )
 
 
+def _trace_record(
+    *,
+    step: int,
+    source_index: int,
+    reset: bool,
+    sensor_q7: np.ndarray,
+    sensor_mask: np.ndarray,
+    slots,
+    state,
+    previous_action: np.ndarray | None,
+) -> dict:
+    action = state.action.gates.astype(np.int16)
+    switch_l1 = (
+        0
+        if reset or previous_action is None
+        else int(np.abs(action - previous_action.astype(np.int16)).sum())
+    )
+    return {
+        "step": int(step),
+        "source_index": int(source_index),
+        "sensor_q7": sensor_q7.astype(np.int8).astype(int).tolist(),
+        "sensor_mask": sensor_mask.astype(np.uint8).astype(int).tolist(),
+        "mailbox_slots": [
+            {
+                "valid": bool(slot.valid),
+                "age": int(slot.age),
+                "payload_q7": slot.payload.astype(np.int8).astype(int).tolist(),
+            }
+            for slot in slots
+        ],
+        "hidden_q7": state.hidden.astype(np.int8).astype(int).tolist(),
+        "role_latent_q7": state.role_latent.astype(np.int8).astype(int).tolist(),
+        "action_q8": state.action.gates.astype(np.uint8).astype(int).tolist(),
+        "outgoing_q7": state.outgoing.astype(np.int8).astype(int).tolist(),
+        "task_q7": state.task_logits.astype(np.int8).astype(int).tolist(),
+        "legacy_argmax_role": int(state.role),
+        "message_head_credit_q8": int(state.message_head_credit_q8),
+        "task_head_credit_q8": int(state.task_head_credit_q8),
+        "message_head_active": bool(state.message_head_active),
+        "task_head_active": bool(state.task_head_active),
+        "role_update_event": True,
+        "role_switch_l1_q8": switch_l1,
+        "state_reset_event": bool(reset),
+        "message_head_execute_event": bool(state.message_head_active),
+        "task_head_execute_event": bool(state.task_head_active),
+        "mailbox_valid_count": sum(bool(slot.valid) for slot in slots),
+    }
+
+
 @torch.no_grad()
 def _evaluate_path(
     data: SensorGraphData,
@@ -96,6 +145,7 @@ def _evaluate_path(
     steps: int,
     use_messages: bool,
     device: torch.device,
+    trace_node: int | None = None,
 ) -> dict:
     node_count = len(data.node_ids)
     slots = int(cfg["hardware"]["max_mailbox_neighbors"])
@@ -117,21 +167,31 @@ def _evaluate_path(
     inputs = np.asarray(task.input[:steps], dtype=np.float32)
     input_mask = np.asarray(task.input_mask[:steps] > 0)
     expected = np.asarray(task.reconstruction_target[:steps], dtype=np.float32)
+    trajectory_records = []
+    previous_trace_action = None
     model.reset_head_execution_schedule()
     reference.reset_head_execution_counters()
     reference.reset_numeric_profile()
     for offset in range(steps):
-        if offset and (
+        reset = offset == 0 or (
+            offset > 0
+            and (
             int(source[offset]) != int(source[offset - 1]) + 1
             or int(source[offset]) in reset_indices
-        ):
+            )
+        )
+        if offset and reset:
             hidden.zero_()
             messages.zero_()
             metadata.zero_()
             states = [reference.initial_state() for _ in range(node_count)]
             integer_slots = [reference.empty_slots() for _ in range(node_count)]
             model.reset_head_execution_schedule()
+            previous_trace_action = None
         sensor_q7 = quantize_array_q7(inputs[offset])[0]
+        trace_slots = None
+        if trace_node is not None:
+            trace_slots = integer_slots[trace_node]
         states = [
             reference.step(
                 states[node],
@@ -160,6 +220,21 @@ def _evaluate_path(
             offset,
             reference.task_output_scale,
         )
+        if trace_node is not None:
+            trace_state = states[trace_node]
+            trajectory_records.append(
+                _trace_record(
+                    step=offset,
+                    source_index=int(source[offset]),
+                    reset=reset,
+                    sensor_q7=sensor_q7[trace_node],
+                    sensor_mask=input_mask[offset, trace_node],
+                    slots=trace_slots,
+                    state=trace_state,
+                    previous_action=previous_trace_action,
+                )
+            )
+            previous_trace_action = trace_state.action.gates.copy()
         active = selected[offset]
         if np.any(active):
             integer_task = (
@@ -182,7 +257,7 @@ def _evaluate_path(
         raise ValueError("integer reconstruction replay selected no masked targets")
     prediction = np.concatenate(predictions)
     target = np.concatenate(targets)
-    return {
+    result = {
         "messages": "enabled" if use_messages else "forced_local_only",
         "samples": int(len(target)),
         "metrics": _metrics(prediction, target),
@@ -190,6 +265,9 @@ def _evaluate_path(
         "head_execution": reference.head_execution_counters(),
         "numeric_profile": reference.numeric_profile(),
     }
+    if trace_node is not None:
+        result["trajectory_records"] = trajectory_records
+    return result
 
 
 def evaluate_integer_masked_reconstruction(
@@ -205,6 +283,7 @@ def evaluate_integer_masked_reconstruction(
     mask_channels: tuple[int, ...] | None = None,
     seed: int = 100_023,
     device: str = "cpu",
+    trajectory_node: int | None = None,
 ) -> dict:
     """Replay paired validation paths through QAT and exact integer implementations."""
 
@@ -222,6 +301,11 @@ def evaluate_integer_masked_reconstruction(
     model.eval()
     slots = int(cfg["hardware"]["max_mailbox_neighbors"])
     reference = IntegerAutoRoleReference.from_header(header, max_neighbors=slots)
+    if trajectory_node is not None:
+        if not 0 <= int(trajectory_node) < len(data.node_ids):
+            raise ValueError("continuous-role trajectory node is out of range")
+        if not reference.continuous_role_message:
+            raise ValueError("trajectory export requires a continuous-role Q7 checkpoint")
     expected_stage = str(checkpoint.get("stage"))
     expected_data = str(checkpoint.get("data_fingerprint"))
     for value, name in (
@@ -268,6 +352,7 @@ def evaluate_integer_masked_reconstruction(
     full = _evaluate_path(
         data, cfg, model, reference, task, topology,
         steps=steps, use_messages=True, device=torch_device,
+        trace_node=trajectory_node,
     )
     local = _evaluate_path(
         data, cfg, model, reference, task, topology,
@@ -279,7 +364,7 @@ def evaluate_integer_masked_reconstruction(
         if local_rmse > 0.0
         else 0.0
     )
-    return {
+    result = {
         "schema": "autorole.integer-reconstruction-evaluation.v1",
         "quantization_contract": reference.quantization_contract,
         "export_checkpoint_sha256": reference.export_checkpoint_sha256,
@@ -301,6 +386,13 @@ def evaluate_integer_masked_reconstruction(
         "message_vs_local_rmse_reduction": float(reduction),
         "qat_integer_exact": True,
     }
+    if trajectory_node is not None:
+        result["trajectory"] = {
+            "node_index": int(trajectory_node),
+            "node_id": str(data.node_ids[trajectory_node]),
+            "records": full.pop("trajectory_records"),
+        }
+    return result
 
 
 __all__ = ["evaluate_integer_masked_reconstruction"]

@@ -13,6 +13,7 @@ from autorole.train.deployable_resources import (
     validate_quality_contracts,
     validate_resource_join,
 )
+from autorole.train.deployable_energy import validate_deployable_energy_join
 
 
 @dataclass(frozen=True)
@@ -97,6 +98,8 @@ def summarize_candidate(
     runs: Iterable[Mapping[str, object]],
     resource: Mapping[str, object] | None = None,
     resource_report: Mapping[str, object] | None = None,
+    energy_measurement: Mapping[str, object] | None = None,
+    energy_report: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
     runs = list(runs)
     if not runs:
@@ -159,10 +162,23 @@ def summarize_candidate(
             for name in ("weights_header", "firmware_image", "diagnostic_elf")
         }
         summary["resource_report"] = dict(resource_report)
+    if energy_measurement is not None:
+        if resource is None:
+            raise ValueError("measured energy requires an exact resource artifact")
+        measured = validate_deployable_energy_join(
+            resource, energy_measurement, energy_report
+        )
+        summary["measured_energy"] = measured
+        summary["mean_measured_decision_energy_uj"] = float(
+            measured["metrics"]["mean_decision_energy_uj"]
+        )
+        summary["energy_report"] = dict(energy_report)
     return summary
 
 
-def pareto_names(rows: Iterable[Mapping[str, object]]) -> list[str]:
+def pareto_names(
+    rows: Iterable[Mapping[str, object]], *, include_measured_energy: bool = False
+) -> list[str]:
     """Return validation-quality/resource non-dominated candidates.
 
     Validation AUPRC is maximized; linked Flash, MACs, and estimated inference
@@ -179,6 +195,11 @@ def pareto_names(rows: Iterable[Mapping[str, object]]) -> list[str]:
     )
     if any(any(field not in row for field in required) for row in rows):
         return []
+    energy_field = "mean_measured_decision_energy_uj"
+    if include_measured_energy and any(energy_field not in row for row in rows):
+        raise ValueError(
+            "measured-energy Pareto requires a valid measurement for every candidate"
+        )
 
     def dominates(left: Mapping[str, object], right: Mapping[str, object]) -> bool:
         better_or_equal = (
@@ -189,6 +210,10 @@ def pareto_names(rows: Iterable[Mapping[str, object]]) -> list[str]:
             <= int(right["estimated_macs_per_decision"])
             and int(left["estimated_inference_scratch_bytes"])
             <= int(right["estimated_inference_scratch_bytes"])
+            and (
+                not include_measured_energy
+                or float(left[energy_field]) <= float(right[energy_field])
+            )
         )
         strictly_better = (
             float(left["mean_qat_val_auprc"]) > float(right["mean_qat_val_auprc"])
@@ -198,6 +223,10 @@ def pareto_names(rows: Iterable[Mapping[str, object]]) -> list[str]:
             < int(right["estimated_macs_per_decision"])
             or int(left["estimated_inference_scratch_bytes"])
             < int(right["estimated_inference_scratch_bytes"])
+            or (
+                include_measured_energy
+                and float(left[energy_field]) < float(right[energy_field])
+            )
         )
         return better_or_equal and strictly_better
 

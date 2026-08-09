@@ -11,6 +11,11 @@ set(AUTOROLE_POWER_GPIO_MARKERS 0 CACHE STRING
     "Enable one-shot PPK2 markers on Arduino D2 through D9")
 set(AUTOROLE_POWER_BATCH_REPEATS 1 CACHE STRING
     "Repeat each marked sensing/mailbox/message/inference operator this many times")
+set(AUTOROLE_POWER_CONTINUOUS_TRAJECTORY 0 CACHE STRING
+    "Replay the hash-bound continuous-role trajectory and report its digest")
+set(AUTOROLE_TRAJECTORY_DIR
+    "${CMAKE_CURRENT_LIST_DIR}/../generated/continuous_role_trajectory_v1" CACHE PATH
+    "Directory containing trajectory_autorole.h and its exact weights_autorole.h")
 set(AUTOROLE_GENERATED_DIR "${CMAKE_CURRENT_LIST_DIR}/../generated" CACHE PATH
     "Directory containing the exported AutoRole header")
 if(NOT AUTOROLE_PROFILE_POWER)
@@ -24,6 +29,13 @@ endif()
 message(STATUS
   "AutoRole power operator batch: contract=operator_batch_v1 repeats=${AUTOROLE_POWER_BATCH_REPEATS}")
 
+if(AUTOROLE_POWER_CONTINUOUS_TRAJECTORY)
+  set(AUTOROLE_GENERATED_DIR "${AUTOROLE_TRAJECTORY_DIR}")
+  if(NOT EXISTS "${AUTOROLE_TRAJECTORY_DIR}/trajectory_autorole.h")
+    message(FATAL_ERROR "trajectory_autorole.h is missing from ${AUTOROLE_TRAJECTORY_DIR}")
+  endif()
+endif()
+
 set(AUTOROLE_FIRMWARE_ROOT ${CMAKE_CURRENT_LIST_DIR}/..)
 
 target_sources(app PRIVATE
@@ -35,10 +47,18 @@ target_sources(app PRIVATE
   ${AUTOROLE_FIRMWARE_ROOT}/src/roles.cpp
 )
 
+if(AUTOROLE_POWER_CONTINUOUS_TRAJECTORY)
+  target_sources(app PRIVATE ${AUTOROLE_FIRMWARE_ROOT}/src/trajectory_replay.cpp)
+endif()
+
 target_include_directories(app PRIVATE
   ${AUTOROLE_FIRMWARE_ROOT}/include
   ${AUTOROLE_GENERATED_DIR}
 )
+
+if(AUTOROLE_POWER_CONTINUOUS_TRAJECTORY)
+  target_include_directories(app PRIVATE ${AUTOROLE_TRAJECTORY_DIR})
+endif()
 
 # Keep every translation unit on the dimensions declared by the exported model.
 # Without these definitions, autorole_config.h defaults can silently disagree
@@ -73,6 +93,7 @@ target_compile_definitions(app PRIVATE
   AUTOROLE_POWER_UART_MARKERS=${AUTOROLE_POWER_UART_MARKERS}
   AUTOROLE_POWER_GPIO_MARKERS=${AUTOROLE_POWER_GPIO_MARKERS}
   AUTOROLE_POWER_BATCH_REPEATS=${AUTOROLE_POWER_BATCH_REPEATS}
+  AUTOROLE_POWER_CONTINUOUS_TRAJECTORY=${AUTOROLE_POWER_CONTINUOUS_TRAJECTORY}
   AUTOROLE_DEBUG_LEDS=0
   AUTOROLE_TELEMETRY=0
 )

@@ -1,0 +1,74 @@
+schema: autorole.continuous-role-energy-experiment
+schema_version: 1
+experiment_id: node0_continuous_role_trajectory_v1
+paper_eligible: false
+dut:
+  node_id: 0
+  board_target: nrf52840dk/nrf52840
+  ppk2_serial: D9BCD57B39C3
+  source_voltage_mv: 3000
+  firmware_load_route: onboard_jlink
+  firmware_load_policy: auto_once_then_semiautomated
+  repeatable_automatic_load_verified: false
+  current_dk_readonly_attach_exhausted: true
+  replacement_known_good_dk_ready: false
+  measurement_image_loaded_and_verified: false
+  manual_flash_fallback_allowed: true
+  alternate_known_good_dk_allowed: true
+calibration:
+  required_for_capture: false
+  accepted_validation_methods:
+    - known_load
+    - official_app_crosscheck
+  selected_validation_method: null
+  validation_evidence: null
+  known_load_control_passed: false
+trajectory:
+  contract: continuous_role_trajectory_v1
+  steps: 256
+  split: val
+  role_latent_dim: 5
+  role_action_dim: 5
+  integer_reference_artifact: firmware/nrf52840/generated/continuous_role_trajectory_v1/node0_trajectory.json
+  require_device_digest_match: true
+conditions:
+  - marker_empty
+  - hold_cached_action
+  - update_same_latent
+  - update_small_l1
+  - update_medium_l1
+  - update_max_l1
+  - direct_action_replay
+  - latent_decode_replay
+  - constant_mean_action
+  - legacy_nearest_role
+markers:
+  D0: trial_gate
+  D1: sensing_active
+  D2: inference_active
+  D3: message_cpu_active
+  D4: mailbox_active
+  D5: role_update
+  D6: fault_or_digest_mismatch
+  D7: step_or_operator_batch
+events:
+  received_message: unmeasured_disabled
+  received_payload_element: unmeasured_disabled
+  role_update: unmeasured_disabled
+  role_switch_l1: unmeasured_disabled
+  fault_recovery: unmeasured_disabled
+repetitions:
+  initial_power_cycles: 3
+  maximum_power_cycles: 5
+  extend_when:
+    - key_metric_cv_above_5_percent
+    - candidate_gap_within_measurement_variation
+    - integrity_failure
+quality:
+  selection_split: val
+  noninferiority_delta: null
+  requires_human_approval: false
+retention:
+  retain_raw_cycles: 3
+  require_hash_bound_summary_before_prune: true
+output_dir: artifacts/power/continuous_role_trajectory_v1

@@ -57,6 +57,25 @@ def test_power_profile_has_ppk2_marker_build_and_one_shot_framing():
     assert "CONFIG_SERIAL=n" in marker_config
 
 
+def test_power_profile_has_hash_bound_continuous_trajectory_digest_mode():
+    cmake = (ROOT / "power_profile/CMakeLists.txt").read_text()
+    source = (ROOT / "src/power_profile.cpp").read_text()
+    replay = (ROOT / "src/trajectory_replay.cpp").read_text()
+    generated = (
+        ROOT / "generated/continuous_role_trajectory_v1/trajectory_autorole.h"
+    ).read_text()
+
+    assert "AUTOROLE_POWER_CONTINUOUS_TRAJECTORY" in cmake
+    assert "src/trajectory_replay.cpp" in cmake
+    assert "AUTOROLE_TRAJECTORY_DIR" in cmake
+    assert "autorole_replay_continuous_trajectory()" in source
+    assert "TRAJECTORY_DIGEST contract=device_digest_v1" in source
+    assert "AUTOROLE_TRAJECTORY_EXPECTED_OUTPUT_CRC32" in replay
+    assert "memcmp(actual, expected" in replay
+    assert "AUTOROLE_TRAJECTORY_STEPS 256" in generated
+    assert "AUTOROLE_TRAJECTORY_EXPECTED_OUTPUT_CRC32 0xd93334c1U" in generated
+
+
 def test_power_profile_markers_wrap_real_work_instead_of_role_intervals():
     source = (ROOT / "src/power_profile.cpp").read_text()
 

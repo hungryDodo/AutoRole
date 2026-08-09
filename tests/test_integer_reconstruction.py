@@ -22,7 +22,7 @@ from autorole.train.reconstruction_quantization import (
 from autorole.utils.config import load_config
 
 
-def _fixture() -> tuple[SensorGraphData, dict]:
+def _fixture(*, continuous: bool = False) -> tuple[SensorGraphData, dict]:
     source = np.linspace(-0.75, 0.75, 24, dtype=np.float32)
     values = np.stack([source, np.roll(source, 1)], axis=1)[..., None]
     data = SensorGraphData(
@@ -42,6 +42,8 @@ def _fixture() -> tuple[SensorGraphData, dict]:
     )
     data.fit_normalization(method="q7_robust_symmetric")
     cfg = load_config("configs/default.yaml")
+    if continuous:
+        cfg["roles"]["mode"] = "continuous"
     cfg["model"].update(
         sensor_dim=1,
         task_dim=1,

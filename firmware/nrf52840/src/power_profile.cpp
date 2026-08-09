@@ -9,6 +9,15 @@
 #include "power_markers.h"
 #include "roles.h"
 
+#ifndef AUTOROLE_POWER_CONTINUOUS_TRAJECTORY
+#define AUTOROLE_POWER_CONTINUOUS_TRAJECTORY 0
+#endif
+
+#if AUTOROLE_POWER_CONTINUOUS_TRAJECTORY
+#include "trajectory_autorole.h"
+#include "trajectory_replay.h"
+#endif
+
 #ifndef AUTOROLE_PROFILE_POWER
 #define AUTOROLE_PROFILE_POWER 0
 #endif
@@ -277,6 +286,32 @@ int main(void) {
       k_sleep(K_FOREVER);
     }
   }
+
+#if AUTOROLE_POWER_CONTINUOUS_TRAJECTORY
+#if AUTOROLE_POWER_GPIO_MARKERS
+  power_marker_preamble();
+  power_marker_set(PowerMarker::TRIAL_GATE, true);
+  power_marker_set(PowerMarker::OPERATOR_BATCH, true);
+#endif
+  const TrajectoryReplayResult replay = autorole_replay_continuous_trajectory();
+#if AUTOROLE_POWER_GPIO_MARKERS
+  power_marker_set(PowerMarker::OPERATOR_BATCH, false);
+  power_marker_set(PowerMarker::FAULT, replay.exact == 0U);
+  power_marker_set(PowerMarker::TRIAL_GATE, false);
+#endif
+#if AUTOROLE_POWER_UART_MARKERS
+  printk("TRAJECTORY_DIGEST contract=device_digest_v1 expected=%08x actual=%08x "
+         "exact=%u failed_step=%u binary_sha=%s\n",
+         static_cast<unsigned int>(AUTOROLE_TRAJECTORY_EXPECTED_OUTPUT_CRC32),
+         static_cast<unsigned int>(replay.actual_output_crc32),
+         static_cast<unsigned int>(replay.exact),
+         static_cast<unsigned int>(replay.failed_step),
+         AUTOROLE_TRAJECTORY_BINARY_SHA256);
+#endif
+  while (true) {
+    k_sleep(K_FOREVER);
+  }
+#endif
 
 #if AUTOROLE_POWER_GPIO_MARKERS
   power_marker_preamble();

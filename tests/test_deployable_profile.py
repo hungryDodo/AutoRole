@@ -187,6 +187,36 @@ def test_resource_join_records_validated_report_path_and_hash(tmp_path: Path) ->
     assert summary["resource_artifacts"]["diagnostic_elf"]["reproducible"] is False
 
 
+def test_measured_energy_is_an_explicit_pareto_axis() -> None:
+    base = {
+        "mean_qat_val_auprc": 0.8,
+        "flash_bytes": 10,
+        "static_ram_bytes": 10,
+        "estimated_macs_per_decision": 10,
+        "estimated_inference_scratch_bytes": 10,
+    }
+    rows = [
+        {"candidate": "lower_energy", **base, "mean_measured_decision_energy_uj": 4.0},
+        {
+            "candidate": "higher_energy",
+            **base,
+            "mean_qat_val_auprc": 0.81,
+            "mean_measured_decision_energy_uj": 8.0,
+        },
+    ]
+
+    assert pareto_names(rows) == ["higher_energy"]
+    assert pareto_names(rows, include_measured_energy=True) == [
+        "lower_energy",
+        "higher_energy",
+    ]
+    with pytest.raises(ValueError, match="every candidate"):
+        pareto_names(
+            [dict(rows[0]), {key: value for key, value in rows[1].items() if key != "mean_measured_decision_energy_uj"}],
+            include_measured_energy=True,
+        )
+
+
 def test_resource_loader_rejects_changed_firmware_image(tmp_path: Path) -> None:
     candidate = DeployableCandidate("small", 8, 8, 8)
     _, row, path = _resource_fixture(tmp_path, candidate)
@@ -343,6 +373,9 @@ def test_profile_cli_dry_run_is_non_mutating(tmp_path: Path) -> None:
     assert payload["qat_checkpoint_selection"] == "best_val"
     assert payload["upstream_checkpoint_selection"] == "best_val"
     assert payload["config_overrides"] == ["training.max_grad_norm=1.0"]
+    assert payload["energy_reports"] == []
+    assert payload["allow_provisional_energy"] is False
+    assert payload["include_measured_energy"] is False
     assert not out.exists()
 
 
