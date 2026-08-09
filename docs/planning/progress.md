@@ -21,6 +21,21 @@
   byte-for-byte. No extra seed, threshold, rate or schedule was tried. The disposable repeat was
   deleted; the compact ignored result and immutable run ledger remain. Stop complex credit work on
   this objective and retain fixed-rate duty calibration as its scheduling baseline.
+- Ranked the next task-information routes without reopening any test split. Intel real-coordinate
+  rotating outage/recovery is first, Indoor Fire graph-coupled propagation second and LWSNDR onset/
+  recovery third; MetroPT-3 and KAIST are deferred because their virtual-view or class-balance
+  limitations weaken a dynamic-role claim.
+- Froze Intel stage A before execution. It uses seed 71, 96 train windows, three validation blocks
+  of 32 windows, 25% rotating outage and exactly two active reporters. The train arm freezes an
+  outage-aware priority using train only; the optimistic dynamic arm exhaustively enumerates every
+  non-outage two-reporter validation combination. Contract SHA-256 is
+  `3377cf35365c13a4b6a493d8fe0eb5c2551704f14efc7ed4a6f0f82e5a9a1768`.
+- Independent review caught and prevented an unfair first implementation where static reporters
+  could themselves be outaged while the oracle avoided outage nodes. Both arms now select exactly
+  two non-outage nodes every window; tests assert budget equality, three-block counts, train/val
+  isolation, exhaustive oracle non-inferiority, determinism and pre-window-only fallback. The
+  corrected implementation is cleared for one stage-A run. Fresh full tests pass
+  `586 passed, 2 skipped in 54.66s`.
 
 ## 2026-08-09 Node-3 Marker Load And Digital-Fixture Boundary
 

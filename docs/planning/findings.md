@@ -14,6 +14,15 @@
   UCI PS1 objective are low-value and prohibited by the stop rules. A future dynamic-role attempt
   must begin from a task whose optimal sensing/communication/compute assignment changes with local
   state or event phase; fixed-rate duty is the honest baseline until then.
+- A rotating-outage static baseline cannot be a dead two-node set if the claim requires equal active
+  reporter budget: its nodes may themselves be outaged. Use a train-frozen priority and skip only
+  unavailable nodes, then take exactly K; compare it with an oracle restricted to the same non-
+  outage candidate set. Otherwise a supposed dynamic benefit is confounded by different active
+  reporter counts.
+- A validation-target exhaustive oracle is deliberately non-deployable. Its only valid use is the
+  first task-information gate: if even this upper bound cannot beat a train-only static priority,
+  no causal selector or CTDE budget is justified. Passing would admit a separate train-fitted local-
+  observation selector gate, not establish a decentralized role policy by itself.
 
 ## 2026-08-09 Marker Firmware Versus Digital-Fixture Boundary
 

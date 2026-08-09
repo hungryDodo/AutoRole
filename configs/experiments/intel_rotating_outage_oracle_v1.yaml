@@ -1,0 +1,72 @@
+schema: autorole.rotating-outage-oracle-experiment
+schema_version: 1
+experiment_id: intel_real_graph_rotating_outage_oracle_v1
+classification: exploratory_task_information_gate
+paper_eligible: false
+
+hypothesis:
+  statement: >-
+    With the same number of active reporters, rotating sensor outages create enough time-varying
+    information value that a per-window reporter oracle materially outperforms the best reporter
+    set selected on train windows.
+  falsifier: >-
+    Reject this task for dynamic-role training if a validation-target oracle cannot reduce masked
+    reconstruction RMSE by at least ten percent relative to the best train-selected static set.
+
+data:
+  processed: data/processed/official/intel_event_seed23
+  processed_fingerprint: a188c2d151af927fc751bb63dd0b8157723e1aea425cf323b43f5ea1d1bfc23e
+  graph_source: dataset_edge_index_real_coordinates
+  graph_evidence_class: coordinate_derived_not_radio_trace
+  channel: 0
+  channel_name: temperature
+  train_split: train
+  selection_split: val
+  held_out_test_consulted: false
+
+outage:
+  generator_seed: 71
+  horizon: 16
+  outage_fraction: 0.25
+  reporter_count: 2
+  train_windows: 96
+  validation_blocks: 3
+  validation_windows_per_block: 32
+  schedule: evenly_spaced_source_safe_windows_with_seeded_rotating_node_blocks
+  target_mask: induced_outage_nodes_and_naturally_observed_source_values_only
+  local_fallback: last_observed_pre_window_value_else_train_node_mean
+
+arms:
+  local_only:
+    reporters: 0
+  train_static:
+    selection: >-
+      train-only fixed priority: exhaustive primary pair under outage-aware fallback, then
+      single-reporter train-SSE ranking; each window takes the first two non-outage nodes
+    reporters: 2
+  exact_dynamic_oracle:
+    selection: exhaustive_minimum_per_validation_window_sse_over_all_non-outage_two_reporter_sets
+    reporters: 2
+    uses_validation_targets: true
+    interpretation: optimistic_task_dynamicity_upper_bound_not_deployable_policy
+
+acceptance:
+  static_relative_rmse_gain_over_local_min: 0.05
+  oracle_relative_rmse_gain_over_static_min: 0.10
+  oracle_block_wins_min: 2
+  required_validation_blocks: 3
+  oracle_block_relative_gain_min: 0.05
+  dynamic_schedule_change_fraction_min: 0.20
+  prohibit_test_split: true
+  on_pass: implement_train_fitted_local_observation_selector_gate
+  on_failure: stop_intel_dynamic_role_route_and_try_indoor_fire_propagation
+
+budget:
+  seeds: [71]
+  maximum_arms: 3
+  no_posthoc_k_fraction_horizon_seed_or_threshold_extension: true
+
+retention:
+  output_root: runs/intel_dynamicity/_exploratory/rotating_outage_oracle_v1
+  retain: [contract, immutable_run_manifest, compact_metrics, reporter_indices]
+  delete: [per_window_predictions, candidate_score_tensors, duplicate_runs]
