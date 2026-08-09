@@ -79,6 +79,22 @@ rolls back every staged member of the active batch and blocks later batches; fai
 confirmation request quarantines potentially confirmed nodes instead of falsely claiming an
 automatic rollback. This closes orchestration semantics in simulation only.
 
+The transport-independent execution controller in
+`src/autorole/hardware/fleet_executor.py` closes the next software boundary without enabling a
+real adapter. It requires a fresh runtime attestation for every planned node before any mutation,
+then re-attests each active batch immediately before its first update action. UID, probe serial,
+current-image SHA, selected transport, test-boot capability, rollback path and rollback artifact
+SHA must all match. A transfer failure defaults to rollback because a partial Flash write cannot be
+excluded; only an explicit `mutation_started=false` observation may remain merely blocked. Partial
+confirmation is quarantined rather than reported as rolled back.
+
+A hardware-mutating adapter additionally needs an authorization object bound to the exact fleet,
+update, rollout-plan and transport hashes. Fake/replay transports cover the controller in tests,
+including 5- and 30-node schedules and failure injection. There is still no OpenOCD, USB DFU, BLE
+or Mesh adapter wired to this API and no execution CLI, so this is not evidence of a real update,
+authentication, image upload or hardware recovery. The existing planner continues to report
+`ready_to_execute=false`.
+
 ## Current evidence
 
 The historical `prj_ota.conf` was not functional: MCUmgr was disabled because ZCBOR was absent,
