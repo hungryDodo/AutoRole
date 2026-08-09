@@ -63,6 +63,19 @@ datasets:
         sha256: aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a
         destination: _downloads/metropt_3_dataset.zip
 
+  opportunity:
+    title: OPPORTUNITY Activity Recognition
+    root_dir: opportunity
+    access: automatic
+    source_page: https://archive.ics.uci.edu/dataset/226/opportunity%2Bactivity%2Brecognition
+    rights_note: CC BY 4.0; UCI dataset 226, DOI 10.24432/C5M027.
+    files:
+      - name: official_archive
+        url: https://archive.ics.uci.edu/static/public/226/opportunity+activity+recognition.zip
+        sha256: 3df913b5e5a987d309596350385087737784c9d4b811389536eb3a9bcaf6f1d0
+        bytes: 306636009
+        destination: _downloads/opportunity_activity_recognition.zip
+
   indoor_fire:
     title: EN54 Fire Detection Dataset v2
     root_dir: indoor_fire

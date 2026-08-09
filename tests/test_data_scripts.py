@@ -44,6 +44,7 @@ def test_dataset_source_manifest_pins_automatic_downloads():
         "industrial_fire",
         "kaist_vibration",
         "metropt3",
+        "opportunity",
     )
     for name in automatic:
         assert datasets[name]["access"] == "automatic"

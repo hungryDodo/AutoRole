@@ -1,5 +1,28 @@
 # Findings
 
+## 2026-08-09 OPPORTUNITY Five-Node Evidence Boundary
+
+- Five boards do not justify five data nodes by themselves. OPPORTUNITY is suitable because the
+  official package independently defines five upper-body IMU locations, each with the same 13 raw
+  modalities. Axes, modalities, shoes, UWB tags, objects, ambient sensors and annotations are not
+  nodes and cannot be used to inflate a decentralized role claim.
+- Physical body location is not radio topology. The data has no measured wireless adjacency or
+  coordinates, so any policy graph remains an explicit virtual communication assumption.
+- Subject and run boundaries are causal boundaries, not documentation. `group_ranges` alone was
+  insufficient because generic windows could bridge concatenated files. The processed artifact now
+  exposes every run start through `sequence_reset_indices`, and the shared replay implementation
+  enforces it.
+- An unbound mathematical fixture may be saved for tests, but it cannot become official evidence by
+  reload or metadata relabel. OPPORTUNITY experiment entrypoints must invoke the dataset-specific
+  validator and bind the processed fingerprint before issuing a formal result.
+- Four subjects limit claims. S1/S2 may fit and rank, S3 may be opened once under a frozen gate, and
+  S4 must not select tasks, thresholds, features, windows, models or policies.
+- Tennessee Eastman has far stronger independent-run replication but weaker node provenance. Its
+  five publisher process units support an evidence-informed virtual process graph only; they do not
+  define one MCU per unit, coordinates or wireless edges. Do not download the 132.96-GiB release
+  before a small manifest/ownership audit justifies it.
+
+
 ## 2026-08-09 Switched-Reliability Negative Boundary
 
 - A controlled task can satisfy local observability yet fail to contain enough decision value.

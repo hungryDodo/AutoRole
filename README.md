@@ -73,7 +73,7 @@ Download only the needed datasets, or verify the existing local copy without ext
 
 ```bash
 uv run python scripts/download_datasets.py --dataset all --dry-run
-uv run python scripts/download_datasets.py --dataset intel lwsndr uci_hydraulic indoor_fire industrial_fire
+uv run python scripts/download_datasets.py --dataset intel lwsndr uci_hydraulic indoor_fire industrial_fire opportunity
 uv run --extra kaist python scripts/download_datasets.py --dataset kaist_vibration --verify-only
 uv run python scripts/inspect_datasets.py --out runs/dataset_report
 ```

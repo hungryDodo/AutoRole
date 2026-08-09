@@ -1,5 +1,39 @@
 # Progress
 
+## 2026-08-09 OPPORTUNITY Source-Bound Five-Node Ingestion
+
+- Selected OPPORTUNITY as the next task-information route after screening at most three candidates.
+  The publisher/UCI package supplies exactly five upper-body IMUs (`BACK`, `RUA`, `RLA`, `LUA`,
+  `LLA`); Extended Tennessee Eastman was demoted because its 132.96-GiB release supports only a
+  source-informed virtual five-unit graph, not MCU ownership or radio topology.
+- Downloaded the official UCI 226 archive to the external data root. It is `306636009` bytes with
+  SHA-256 `3df913b5e5a987d309596350385087737784c9d4b811389536eb3a9bcaf6f1d0`.
+  The source config, loader and tests bind both size and hash plus the official column-schema and
+  label-legend hashes. The archive remains outside git.
+- Added an archive-direct loader for five homogeneous 13-channel IMUs from official columns
+  38--102. Actor columns are explicitly disjoint from label columns 244--250. Raw NaN values become
+  numeric zero with a separate binary observed mask; normalization is train-only Q7-aware robust
+  symmetric and cannot be downgraded through the official API.
+- Froze subject/run provenance: S1/S2 train, S3 validation, S4 test. The full artifact has shape
+  `(869387, 5, 13)`, split counts `459844/216869/192674`, and 24 declared sequence resets. The
+  generic replay API re-derives 12/6/6 train/validation/test segments, so windows and recurrent
+  state cannot bridge runs.
+- The official processed fingerprint is
+  `047f0d90a0797be70d52c257b71daf802f69cf6751c748d0922656d818c76f73`; `data.npz`/`metadata.json`
+  SHA-256 are `d4352cfb...2d89` / `ca1700e9...f0a0`. Train and validation have support for all five
+  locomotion codes including null; no S4 metric was consulted.
+- `validate_official_opportunity_data()` rejects saved unbound fixtures and source/profile/size
+  downgrade. Any OPPORTUNITY experiment entrypoint must call it; the generic loader remains
+  dataset-agnostic by design.
+- Moved the redundant 860-MiB extracted copy to the system trash; it is recoverable. The canonical
+  293-MiB ZIP, download manifest and 106-MiB processed artifact remain. Archive-only
+  `--verify-only` passes.
+- Fresh acceptance: focused source/replay suite `18 passed in 1.26s`, compileall and diff checks
+  pass. Frozen environment full regression is `713 passed, 2 skipped in 72.87s`.
+  Research-engineering evidence spec `624a22e4...1c587` is accepted. The new loader is 460 lines;
+  no hand-written source crosses the 600-line review threshold (existing maximum remains 590).
+
+
 ## 2026-08-09 Switched-Reliability Formal Result
 
 - Executed the frozen validation namespace exactly once from clean pushed main commit `c6afeb2`

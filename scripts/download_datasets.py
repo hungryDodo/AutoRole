@@ -188,6 +188,11 @@ def process_dataset(name: str, cfg: dict, data_root: Path, args: argparse.Namesp
             download = {"status": "verified_existing", "bytes": destination.stat().st_size, "sha256": actual}
         else:
             download = _download(file_cfg["url"], destination, file_cfg["sha256"], args.force)
+        expected_bytes = file_cfg.get("bytes")
+        if expected_bytes is not None and download["bytes"] != int(expected_bytes):
+            raise ValueError(
+                f"file size mismatch for {destination}: {download['bytes']} != {expected_bytes}"
+            )
         outputs = (
             _verify_extraction(file_cfg, destination, dataset_root)
             if args.verify_only

@@ -69,6 +69,13 @@
   cannot rescue insufficient headroom or performance. Do not change probabilities, dwell, IDs,
   model, threshold or seed, do not rerun v1, and do not enter Q7 parity or the Indoor Fire pass
   action. Rank a genuinely new task/data route rather than repairing this completed experiment.
+- The next real-data route is OPPORTUNITY rather than another reinterpretation of a closed gate.
+  Its official UCI archive supplies five native upper-body IMUs, not virtual copies, and is now
+  bound by archive size/hash, exact column/label schema and a subject/run-disjoint processed
+  fingerprint. Every run is a declared recurrent reset. The first experiment is only a frozen
+  target-aware exact-K2 task-information upper bound on S3; S4 remains unopened. It must call the
+  official-data validator and fail closed on source, split, actor-column or run-boundary drift.
+  Passing may admit one local-observation selector gate, not CTDE, QAT, radio, energy or deployment.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
   its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
   low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open

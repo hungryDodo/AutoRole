@@ -2,6 +2,15 @@
 
 ## Focus
 
+The active host-only route is now the OPPORTUNITY five-location task-information gate. UCI dataset
+226 is locally source-bound by its 306,636,009-byte archive and SHA-256 `3df913b5...f1d0`.
+`BACK/RUA/RLA/LUA/LLA` are five native upper-body IMU nodes with the same 13 channels; labels,
+shoes, object, ambient and UWB fields are excluded. The processed artifact has shape
+`869387x5x13`, fingerprint `047f0d90...6f73`, and 12/6/6 run-safe train/validation/test segments.
+Freeze a validation-only, exact-K2 target-dropout information gate before opening S3 outcomes.
+Passing may admit one local-observation selector feasibility gate; failure stops this data route.
+S4 remains held out. PPK2 stays off and the physical node-3 path waits only for D0--D7 rewiring.
+
 Convert the completed data, CTDE, quantization and five-board plumbing into defensible comparative
 evidence. The immediate work is a measured-energy training loop, a real/virtual/hybrid topology
 curriculum, graph-lifetime peak-SRAM planning, true conditional execution and board-measured

@@ -14,6 +14,14 @@ from autorole.data.intel import load_intel_dataset
 from autorole.data.kaist_vibration import load_kaist_vibration_dataset
 from autorole.data.lwsndr import load_lwsndr_dataset
 from autorole.data.metropt3 import load_metropt3_dataset
+from autorole.data.opportunity import (
+    ARCHIVE_SHA256 as OPPORTUNITY_ARCHIVE_SHA256,
+    ARCHIVE_SIZE_BYTES as OPPORTUNITY_ARCHIVE_SIZE_BYTES,
+    NORMALIZATION_METHOD as OPPORTUNITY_NORMALIZATION_METHOD,
+    NORMALIZATION_PERCENTILE as OPPORTUNITY_NORMALIZATION_PERCENTILE,
+    NORMALIZATION_Q7_TARGET as OPPORTUNITY_NORMALIZATION_Q7_TARGET,
+    load_opportunity_dataset,
+)
 from autorole.data.uci_hydraulic import load_uci_hydraulic_dataset
 from autorole.data.types import save_sensor_graph
 from autorole.utils.config import load_config
@@ -32,6 +40,7 @@ def main() -> None:
             "uci_hydraulic",
             "kaist_vibration",
             "metropt3",
+            "opportunity",
         ],
     )
     parser.add_argument("--data-root", default=None)
@@ -110,13 +119,40 @@ def main() -> None:
             max_windows_per_file=int(data_cfg.get("max_windows_per_file", 600)),
             expected_archive_sha256=data_cfg.get("source_archive_sha256"),
         )
-    else:
+    elif args.dataset == "metropt3":
         data_cfg = cfg.get("data", {})
         data = load_metropt3_dataset(
             args.data_root,
             max_rows=args.max_rows,
             expected_archive_sha256=data_cfg.get("source_archive_sha256"),
             normalization_profile=data_cfg.get("normalization_profile"),
+        )
+    else:
+        data_cfg = cfg.get("data", {})
+        data = load_opportunity_dataset(
+            args.data_root,
+            max_rows_per_file=args.max_rows,
+            expected_archive_sha256=data_cfg.get(
+                "source_archive_sha256", OPPORTUNITY_ARCHIVE_SHA256
+            ),
+            expected_archive_size_bytes=int(
+                data_cfg.get(
+                    "source_archive_size_bytes", OPPORTUNITY_ARCHIVE_SIZE_BYTES
+                )
+            ),
+            normalization_method=data_cfg.get(
+                "normalization_method", OPPORTUNITY_NORMALIZATION_METHOD
+            ),
+            normalization_percentile=float(
+                data_cfg.get(
+                    "normalization_percentile", OPPORTUNITY_NORMALIZATION_PERCENTILE
+                )
+            ),
+            normalization_q7_target=float(
+                data_cfg.get(
+                    "normalization_q7_target", OPPORTUNITY_NORMALIZATION_Q7_TARGET
+                )
+            ),
         )
     save_sensor_graph(data, args.out)
     print(f"wrote {args.out}: x={data.x.shape} labels={list(data.labels)} edges={0 if data.edge_index is None else data.edge_index.shape[1]}")

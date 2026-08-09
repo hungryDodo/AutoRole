@@ -1,0 +1,14 @@
+data:
+  dataset: opportunity
+  raw_dir: opportunity
+  processed_dir: data/processed/official/opportunity_upper_body_imu
+  source_archive_sha256: 3df913b5e5a987d309596350385087737784c9d4b811389536eb3a9bcaf6f1d0
+  source_archive_size_bytes: 306636009
+  node_construction: five_native_upper_body_imu_locations
+  split_protocol: subject_disjoint_s1_s2_train_s3_val_s4_test
+  normalization_method: q7_robust_symmetric
+  normalization_percentile: 99.9
+  normalization_q7_target: 0.95
+graph:
+  mode: none_until_experiment_freezes_virtual_communication
+  max_neighbors: 4

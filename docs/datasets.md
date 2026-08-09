@@ -11,6 +11,24 @@ uv run python scripts/download_datasets.py --dataset intel lwsndr
 uv run python scripts/download_datasets.py --dataset intel lwsndr --verify-only
 ```
 
+The OPPORTUNITY route uses the five upper-body IMUs (`BACK`, `RUA`, `RLA`, `LUA`, `LLA`) as five
+native physical-location nodes. The official archive is UCI dataset 226 (CC BY 4.0, DOI
+`10.24432/C5M027`). Axis, modality, shoe, object, ambient, UWB and annotation fields are not nodes.
+The adapter reads the 24 subject/run files directly from the hash-bound archive, keeps raw missing
+masks, and freezes S1/S2 train, S3 validation and S4 test without crossing run boundaries:
+
+```bash
+uv run python scripts/download_datasets.py --dataset opportunity \
+  --root /home/dodo/projects/datasets
+uv run python scripts/preprocess_data.py --dataset opportunity \
+  --data-root /home/dodo/projects/datasets \
+  --config configs/datasets/opportunity.yaml \
+  --out data/processed/official/opportunity_upper_body_imu
+```
+
+This establishes data provenance only. Body locations do not define a measured radio topology, and
+the validation-target information gate must pass before a local selector, CTDE, QAT or firmware run.
+
 Intel, LWSNDR, UCI Hydraulic, UCI MetroPT-3, EN54 Indoor Fire, Industrial Hall, and the KAIST
 vibration archive are automatic and hash-pinned. The Mendeley datasets use the publisher's public
 file endpoint; their recursive loaders retain the nested publisher filenames. Processed and run
