@@ -29,6 +29,17 @@ least 80% of eligible nodes. Failure stops the route without threshold/topology 
 allows exactly one bounded CTDE seed. The dry-run estimates 8,107,264 B for dense `x+mask` and is
 write-free. This is an exploratory task-information gate, never physical Indoor Fire geometry.
 
+That reconstruction-plumbing gate passed, but both channels improved by approximately 99.99%
+because the synthetic generator deliberately aligns an upstream neighbor's previous value with the
+downstream target. Do not interpret its frozen `on_pass` action broadly and do not launch PPO from
+that result. The immediate decision gate is now a seeded-spatial localization upper bound on the
+original nine Indoor Fire PM streams: train chooses one exhaustive static 3-of-9 reporter subset;
+validation compares it with a target-aware dynamic oracle over the identical 84 subsets and exact
+reporter budget. Passing requires at least 10% RMSE gain, wins in at least three of exactly four
+positive validation groups and at least 20% within-group subset changes. A pass permits only one
+train-fitted local-observation selector feasibility gate; failure stops without tuning seed, K,
+sigma or thresholds. Test remains unopened throughout.
+
 The earlier node-0 fixture established the SB40-open, P22 SoC-only Source Meter path:
 SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply

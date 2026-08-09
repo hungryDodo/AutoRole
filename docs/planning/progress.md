@@ -14,6 +14,23 @@
   `9eb022221b48a0f0bca107dab5557031cc855f30187bf757c86a08a467425074`, source fingerprint
   `435d6e5f...` and an 8,107,264 B dense `x+mask` estimate. Focused propagation/virtual-view tests
   pass `11`; compileall and `git diff --check` pass. No hardware was touched and PPK2 stayed off.
+- The single immutable run `indoor-fire-propagation-gate-v1-seed71` completed from clean commit
+  `ba30a9e`; result SHA-256 is
+  `5f5a80e2c0c9f340d23a92ae00b762ab042706f7fb1308ff4993c7f6acf3e696` and the derived processed
+  fingerprint is `60f9f4be...`. PM0/PM1 local RMSE `286.843/186.414` falls to
+  `0.012196/0.012175`, with all 15 non-root nodes improving. Test was not consulted.
+- Independent review correctly narrowed that pass: graph-distance view construction makes the
+  neighbor feature nearly the target by design, so this is reconstruction plumbing evidence, not
+  dynamic roles. No PPO run was launched. A stricter seeded-spatial dynamic-K upper-bound contract
+  is now frozen with exact 3-of-9 budget, 84 exhaustive subsets, four validation groups and
+  predeclared 10%/3-of-4/20% gates. Its focused contract/attack tests pass `12`; the broader related
+  suite passes `35` and the CLI dry-run is write-free.
+- Independent attack review initially found contract/config substitution, output traversal,
+  event-onset RNG coupling, cross-split groups and section-shadowed provenance. All now fail closed:
+  plan reloads and hashes the contract, re-derives the effective config, contains output under
+  `runs/fire_cv/_exploratory`, seeds each onset independently and canonicalizes split/group
+  ownership. The final review returned GO. Results explicitly declare target access, non-deployable
+  status, zero switch cost and that kNN is not used in scoring.
 
 ## 2026-08-09 Fixture Truth, Fleet Executor, And Runtime-Pareto Closure
 

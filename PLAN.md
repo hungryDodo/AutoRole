@@ -2,6 +2,12 @@
 
 ## 2026-08-01 Status
 
+- The Indoor Fire graph-distance reconstruction gate passes both PM channels, but its approximately
+  99.99% RMSE reduction is construction-level plumbing evidence: an upstream node's previous value
+  is deliberately aligned with the downstream target. It does not admit a dynamic-role claim. The
+  next frozen gate instead asks whether a target-aware dynamic three-of-nine reporter oracle beats
+  an exhaustive train-fitted static three-node subset on a group-safe seeded spatial localization
+  task. Even a pass admits only a train-fitted local-observation selector gate, not CTDE directly.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
   its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
   low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open

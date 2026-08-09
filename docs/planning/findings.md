@@ -8,9 +8,17 @@
 - Passing a train-fitted local-plus-neighbor regression gate proves only that the constructed task
   contains incremental causal neighbor information. It does not prove physical Indoor Fire
   geometry, local policy realizability, CTDE convergence or deployable role dynamics.
+- In the graph-distance construction, a hop-h target at time t and the previous value from its
+  hop-(h-1) upstream neighbor both derive from source time t-h. The observed near-perfect gate is
+  therefore expected by construction. It is useful as an exact pipeline test but has almost no
+  discriminating value for dynamic scheduling.
 - Freeze all channels, seed, topology construction, thresholds and stop rules before opening the
   validation result. A failure ends this route without tuning; a pass admits one bounded CTDE seed,
   not a seed sweep. The held-out test remains unavailable to both gate and follow-up selection.
+- Before training any actor, hold reporter count exactly fixed and compare a train-frozen static
+  subset with a target-aware dynamic oracle over the same subset family. This separates task-level
+  dynamic headroom from local realizability. The oracle is deliberately non-deployable; even a pass
+  only admits a subsequent selector trained from allowed local observations.
 
 ## 2026-08-09 Deployable Quality-Evidence Boundary
 
