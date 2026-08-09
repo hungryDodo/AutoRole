@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
+import torch
 
 from autorole.train.deployable_profile import (
     DeployableCandidate,
@@ -12,6 +13,7 @@ from autorole.train.deployable_profile import (
     pareto_names,
     summarize_candidate,
 )
+from autorole.train.deployable_quality import validate_quality_axis
 from autorole.train.deployable_runtime import load_deployable_runtime_report
 from autorole.utils.provenance import file_evidence
 from deployable_profile_fixtures import (
@@ -25,7 +27,10 @@ def test_runtime_join_keeps_sram_components_separate_and_adds_latency_axis(
     tmp_path: Path,
 ) -> None:
     candidate = DeployableCandidate("small", 8, 8, 8)
-    _, resource, resource_path = resource_fixture(tmp_path, candidate)
+    quality = quality_run(candidate, tmp_path / "quality")
+    _, resource, resource_path = resource_fixture(
+        tmp_path, candidate, tmp_path / "quality" / "qat.pt"
+    )
     _, resource_provenance = load_resource_report(resource_path)
     estimates = resource["estimates"]
     raw = tmp_path / "runtime.jsonl"
@@ -119,7 +124,7 @@ def test_runtime_join_keeps_sram_components_separate_and_adds_latency_axis(
     runtime = runtimes[resource["artifact_identity_sha256"]]
     summary = summarize_candidate(
         candidate,
-        [quality_run(candidate, tmp_path / "quality")],
+        [quality],
         resource,
         resource_provenance,
         runtime_measurement=runtime,
@@ -168,11 +173,14 @@ def test_deployable_pareto_revalidates_quality_and_shape(
     tmp_path: Path, field: str, replacement: object, message: str
 ) -> None:
     candidate = DeployableCandidate("small", 8, 8, 8)
-    _, resource, resource_path = resource_fixture(tmp_path, candidate)
+    quality = quality_run(candidate, tmp_path / "quality")
+    _, resource, resource_path = resource_fixture(
+        tmp_path, candidate, tmp_path / "quality" / "qat.pt"
+    )
     _, provenance = load_resource_report(resource_path)
     summary = summarize_candidate(
         candidate,
-        [quality_run(candidate, tmp_path / "quality")],
+        [quality],
         resource,
         provenance,
     )
@@ -184,11 +192,14 @@ def test_deployable_pareto_revalidates_quality_and_shape(
 
 def test_deployable_pareto_rejects_changed_quality_evaluation(tmp_path: Path) -> None:
     candidate = DeployableCandidate("small", 8, 8, 8)
-    _, resource, resource_path = resource_fixture(tmp_path, candidate)
+    quality = quality_run(candidate, tmp_path / "quality")
+    _, resource, resource_path = resource_fixture(
+        tmp_path, candidate, tmp_path / "quality" / "qat.pt"
+    )
     _, provenance = load_resource_report(resource_path)
     summary = summarize_candidate(
         candidate,
-        [quality_run(candidate, tmp_path / "quality")],
+        [quality],
         resource,
         provenance,
     )
@@ -202,11 +213,14 @@ def test_deployable_pareto_rejects_changed_quality_evaluation(tmp_path: Path) ->
 
 def test_deployable_pareto_rejects_changed_quality_contract(tmp_path: Path) -> None:
     candidate = DeployableCandidate("small", 8, 8, 8)
-    _, resource, resource_path = resource_fixture(tmp_path, candidate)
+    quality = quality_run(candidate, tmp_path / "quality")
+    _, resource, resource_path = resource_fixture(
+        tmp_path, candidate, tmp_path / "quality" / "qat.pt"
+    )
     _, provenance = load_resource_report(resource_path)
     summary = summarize_candidate(
         candidate,
-        [quality_run(candidate, tmp_path / "quality")],
+        [quality],
         resource,
         provenance,
     )
@@ -235,7 +249,10 @@ def test_two_calibrated_candidates_enter_measured_energy_pareto(
     for name, hidden_dim, energy_uj in (("lower", 8, 4.0), ("higher", 9, 8.0)):
         candidate = DeployableCandidate(name, hidden_dim, 8, 8)
         root = tmp_path / name
-        _, resource, resource_path = resource_fixture(root, candidate)
+        quality = quality_run(candidate, root / "quality")
+        _, resource, resource_path = resource_fixture(
+            root, candidate, root / "quality" / "qat.pt"
+        )
         _, resource_provenance = load_resource_report(resource_path)
         measurement, energy_provenance = paper_energy_fixture(
             root / "energy.json", resource, conversion_evidence, energy_uj
@@ -243,7 +260,7 @@ def test_two_calibrated_candidates_enter_measured_energy_pareto(
         summaries.append(
             summarize_candidate(
                 candidate,
-                [quality_run(candidate, root / "quality")],
+                [quality],
                 resource,
                 resource_provenance,
                 measurement,
@@ -252,3 +269,175 @@ def test_two_calibrated_candidates_enter_measured_energy_pareto(
         )
 
     assert pareto_names(summaries, include_measured_energy=True) == ["lower"]
+
+
+def test_deployable_pareto_rejects_cross_shape_quality_bundle(tmp_path: Path) -> None:
+    summaries = []
+    for name, hidden_dim in (("a", 8), ("b", 9)):
+        root = tmp_path / name
+        candidate = DeployableCandidate(name, hidden_dim, 8, 8)
+        quality = quality_run(candidate, root / "quality")
+        _, resource, resource_path = resource_fixture(
+            root, candidate, root / "quality" / "qat.pt"
+        )
+        _, provenance = load_resource_report(resource_path)
+        summaries.append(summarize_candidate(candidate, [quality], resource, provenance))
+    relabeled = deepcopy(summaries[1])
+    relabeled["quality_axis_evidence"] = deepcopy(
+        summaries[0]["quality_axis_evidence"]
+    )
+    relabeled["quality_source_config_sha256s"] = deepcopy(
+        summaries[0]["quality_source_config_sha256s"]
+    )
+
+    with pytest.raises(
+        ValueError, match="incompatible deployment contracts|checkpoint shape disagrees"
+    ):
+        pareto_names([relabeled])
+
+
+def test_deployable_pareto_rejects_cross_split_quality_bundle(tmp_path: Path) -> None:
+    summaries = []
+    for name, split in (("a", "1" * 64), ("b", "2" * 64)):
+        root = tmp_path / name
+        candidate = DeployableCandidate(name, 8, 8, 8)
+        quality = quality_run(candidate, root / "quality")
+        checkpoint = root / "quality" / "qat.pt"
+        payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
+        payload["split_id"] = split
+        torch.save(payload, checkpoint)
+        manifest_path = root / "quality" / "run_manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        checkpoint_evidence = file_evidence(
+            checkpoint, purpose="qat_checkpoint", reproducible=False
+        )
+        manifest["split_id"] = split
+        manifest["checkpoint_sha256"] = checkpoint_evidence["sha256"]
+        manifest["evaluation_checkpoint_sha256"] = checkpoint_evidence["sha256"]
+        manifest_path.write_text(json.dumps(manifest) + "\n", encoding="utf-8")
+        quality["training_provenance"]["split_id"] = split
+        quality["training_provenance"]["checkpoint"] = checkpoint_evidence
+        quality["training_provenance"]["run_manifest"] = file_evidence(
+            manifest_path, purpose="training_lineage_manifest", reproducible=False
+        )
+        _, resource, resource_path = resource_fixture(root, candidate, checkpoint)
+        _, provenance = load_resource_report(resource_path)
+        summaries.append(summarize_candidate(candidate, [quality], resource, provenance))
+
+    with pytest.raises(ValueError, match="identical validation comparison contracts"):
+        pareto_names(summaries)
+
+
+def test_deployable_pareto_rejects_duplicate_seed_evidence(tmp_path: Path) -> None:
+    candidate = DeployableCandidate("small", 8, 8, 8)
+    first = quality_run(candidate, tmp_path / "quality-a")
+    second = quality_run(candidate, tmp_path / "quality-b")
+    _, resource, resource_path = resource_fixture(
+        tmp_path, candidate, tmp_path / "quality-a" / "qat.pt"
+    )
+    _, provenance = load_resource_report(resource_path)
+    summary = summarize_candidate(candidate, [first, second], resource, provenance)
+
+    with pytest.raises(ValueError, match="duplicate seeds"):
+        pareto_names([summary])
+
+
+@pytest.mark.parametrize(
+    "removed",
+    [
+        ("resource_report",),
+        ("resource_report", "quality_axis_evidence"),
+    ],
+)
+def test_evidence_row_cannot_downgrade_to_bare_pareto(
+    tmp_path: Path, removed: tuple[str, ...]
+) -> None:
+    candidate = DeployableCandidate("small", 8, 8, 8)
+    quality = quality_run(candidate, tmp_path / "quality")
+    _, resource, resource_path = resource_fixture(
+        tmp_path, candidate, tmp_path / "quality" / "qat.pt"
+    )
+    _, provenance = load_resource_report(resource_path)
+    summary = summarize_candidate(candidate, [quality], resource, provenance)
+    for field in removed:
+        summary.pop(field)
+
+    with pytest.raises(ValueError, match="complete resource report provenance"):
+        pareto_names([summary])
+
+
+def _refresh_quality_files(summary: dict, *, protocol: str | None = None) -> None:
+    evidence = summary["quality_axis_evidence"][0]["training_provenance"]
+    evaluation_path = Path(evidence["evaluation"]["path"])
+    manifest_path = Path(evidence["run_manifest"]["path"])
+    evaluation = json.loads(evaluation_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if protocol is not None:
+        evaluation["val"]["evaluation_protocol"] = protocol
+        manifest["evaluation_protocol"] = protocol
+    evaluation_path.write_text(json.dumps(evaluation) + "\n", encoding="utf-8")
+    evidence["evaluation"] = file_evidence(
+        evaluation_path, purpose="quality_evaluation", reproducible=False
+    )
+    manifest["evaluation_sha256"] = evidence["evaluation"]["sha256"]
+    manifest_path.write_text(json.dumps(manifest) + "\n", encoding="utf-8")
+    evidence["run_manifest"] = file_evidence(
+        manifest_path, purpose="training_lineage_manifest", reproducible=False
+    )
+
+
+def test_quality_consumer_rejects_self_consistent_old_protocol(tmp_path: Path) -> None:
+    candidate = DeployableCandidate("small", 8, 8, 8)
+    summary = summarize_candidate(
+        candidate, [quality_run(candidate, tmp_path / "quality")]
+    )
+    _refresh_quality_files(summary, protocol="legacy_evaluation_v1")
+
+    with pytest.raises(ValueError, match="comparison contract is incomplete"):
+        validate_quality_axis(summary, require_file_evidence=True)
+
+
+def test_quality_consumer_rejects_non_qat_stage(tmp_path: Path) -> None:
+    candidate = DeployableCandidate("small", 8, 8, 8)
+    summary = summarize_candidate(
+        candidate, [quality_run(candidate, tmp_path / "quality")]
+    )
+    evidence = summary["quality_axis_evidence"][0]["training_provenance"]
+    checkpoint_path = Path(evidence["checkpoint"]["path"])
+    manifest_path = Path(evidence["run_manifest"]["path"])
+    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    checkpoint["stage"] = "autorole"
+    torch.save(checkpoint, checkpoint_path)
+    evidence["checkpoint"] = file_evidence(
+        checkpoint_path, purpose="qat_checkpoint", reproducible=False
+    )
+    manifest["stage"] = "autorole"
+    manifest["checkpoint_sha256"] = evidence["checkpoint"]["sha256"]
+    manifest["evaluation_checkpoint_sha256"] = evidence["checkpoint"]["sha256"]
+    manifest_path.write_text(json.dumps(manifest) + "\n", encoding="utf-8")
+    evidence["stage"] = "autorole"
+    evidence["run_manifest"] = file_evidence(
+        manifest_path, purpose="training_lineage_manifest", reproducible=False
+    )
+
+    with pytest.raises(ValueError, match="must describe a QAT task"):
+        validate_quality_axis(summary, require_file_evidence=True)
+
+
+def test_quality_consumer_rejects_nonfinite_auprc(tmp_path: Path) -> None:
+    candidate = DeployableCandidate("small", 8, 8, 8)
+    summary = summarize_candidate(
+        candidate, [quality_run(candidate, tmp_path / "quality")]
+    )
+    evidence = summary["quality_axis_evidence"][0]["training_provenance"]
+    evaluation_path = Path(evidence["evaluation"]["path"])
+    evaluation = json.loads(evaluation_path.read_text(encoding="utf-8"))
+    evaluation["val"]["auprc"] = float("inf")
+    evaluation_path.write_text(json.dumps(evaluation) + "\n", encoding="utf-8")
+    summary["quality_axis_evidence"][0]["qat_val_auprc"] = float("inf")
+    summary["mean_qat_val_auprc"] = float("inf")
+    _refresh_quality_files(summary)
+
+    with pytest.raises(ValueError, match="finite and within"):
+        validate_quality_axis(summary, require_file_evidence=True)

@@ -7,12 +7,17 @@ from pathlib import Path
 import runpy
 from types import SimpleNamespace
 
+import torch
+import yaml
+
 from autorole.train.deployable_energy import load_deployable_energy_report
 from autorole.train.deployable_profile import (
     DeployableCandidate,
     quality_deployment_contract,
 )
 from autorole.utils.config import load_config
+from autorole.train.checkpoints import config_fingerprint
+from autorole.train.evaluation import EVALUATION_PROTOCOL
 from autorole.utils.provenance import file_evidence
 
 
@@ -21,11 +26,21 @@ CAPACITY = runpy.run_path(
 )
 
 
-def resource_fixture(tmp_path: Path, candidate: DeployableCandidate):
+def resource_fixture(
+    tmp_path: Path,
+    candidate: DeployableCandidate,
+    checkpoint: Path | None = None,
+):
+    config = Path("configs/default.yaml")
+    if checkpoint is not None:
+        payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
+        config = tmp_path / "config.yaml"
+        config.parent.mkdir(parents=True, exist_ok=True)
+        config.write_text(yaml.safe_dump(payload["cfg"]), encoding="utf-8")
     shape = CAPACITY["ModelShape"](**candidate.shape)
     report = CAPACITY["run_search"](
         SimpleNamespace(
-            config=Path("configs/default.yaml"),
+            config=config,
             widths=(),
             shape=(shape,),
             multiaxis_trials=0,
@@ -41,6 +56,7 @@ def resource_fixture(tmp_path: Path, candidate: DeployableCandidate):
             inference_strides=(1,),
             communication_rounds=(1,),
             base_period_ms=20,
+            checkpoint=checkpoint,
         )
     )
     row = report["candidates"][0]
@@ -91,29 +107,51 @@ def quality_run(
     }
     if evidence_dir is None:
         return run
+    cfg["seed"] = int(run["seed"])
+    cfg["model"]["quantization"] = {
+        **cfg["model"].get("quantization", {}),
+        "enabled": True,
+        "mode": "qat_q7",
+    }
+    run["deployment_contract"] = quality_deployment_contract(cfg)
     evidence_dir.mkdir(parents=True)
     checkpoint = evidence_dir / "qat.pt"
     evaluation = evidence_dir / "evaluation.json"
     manifest = evidence_dir / "run_manifest.json"
-    checkpoint.write_bytes(b"test checkpoint")
     evaluation.write_text(
-        json.dumps({"val": {"auprc": run["qat_val_auprc"]}}) + "\n",
+        json.dumps(
+            {
+                "train": {"evaluation_protocol": EVALUATION_PROTOCOL},
+                "val": {
+                    "auprc": run["qat_val_auprc"],
+                    "evaluation_protocol": EVALUATION_PROTOCOL,
+                    "selection_policy": "class_balanced_contiguous_causal_window",
+                    "recurrent_state_protocol": (
+                        "causal_order_reset_on_index_gap_or_sequence_reset"
+                    ),
+                    "steps": 16,
+                },
+                "test": {"evaluation_protocol": EVALUATION_PROTOCOL},
+            }
+        )
+        + "\n",
         encoding="utf-8",
     )
+    direct = {
+        "stage": "qat",
+        "task": "external_event_validation",
+        "data_fingerprint": "d" * 64,
+        "split_id": "2" * 64,
+        "chain_id": "c" * 64,
+        "config_fingerprint": config_fingerprint(cfg),
+    }
+    torch.save({"cfg": cfg, "seed": run["seed"], **direct}, checkpoint)
     checkpoint_evidence = file_evidence(
         checkpoint, purpose="qat_checkpoint", reproducible=False
     )
     evaluation_evidence = file_evidence(
         evaluation, purpose="quality_evaluation", reproducible=False
     )
-    direct = {
-        "stage": "qat",
-        "task": "external_event_validation",
-        "data_fingerprint": "d" * 64,
-        "split_id": "s" * 64,
-        "chain_id": "c" * 64,
-        "config_fingerprint": "f" * 64,
-    }
     manifest.write_text(
         json.dumps(
             {
@@ -121,7 +159,8 @@ def quality_run(
                 "seed": run["seed"],
                 "checkpoint_sha256": checkpoint_evidence["sha256"],
                 "evaluation_sha256": evaluation_evidence["sha256"],
-                "evaluation_checkpoint_sha256": checkpoint_evidence["sha256"],
+                    "evaluation_checkpoint_sha256": checkpoint_evidence["sha256"],
+                    "evaluation_protocol": EVALUATION_PROTOCOL,
             },
             sort_keys=True,
         )

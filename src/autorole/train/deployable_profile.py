@@ -275,12 +275,34 @@ def pareto_names(
     )
     if any(any(field not in row for field in required) for row in rows):
         return []
+    evidence_markers = {
+        "resource_report",
+        "resource_artifact_identity_sha256",
+        "resource_deployment_contract",
+        "resource_artifacts",
+        "quality_axis_evidence",
+        "quality_deployment_contract",
+        "measured_energy",
+        "energy_report",
+        "measured_runtime",
+        "runtime_report",
+    }
+    evidence_bearing = [
+        any(field in row for field in evidence_markers) for row in rows
+    ]
+    if any(evidence_bearing) and not all(
+        isinstance(row.get("resource_report"), Mapping) for row in rows
+    ):
+        raise ValueError(
+            "evidence-bearing Pareto rows require complete resource report provenance"
+        )
     energy_field = "mean_measured_decision_energy_uj"
     if include_measured_energy and any(energy_field not in row for row in rows):
         raise ValueError(
             "measured-energy Pareto requires a valid measurement for every candidate"
         )
     quality_values: dict[int, float] = {}
+    quality_comparison_contracts: dict[int, object] = {}
 
     def verified_resource(row: Mapping[str, object]) -> dict:
         report = row.get("resource_report")
@@ -306,9 +328,22 @@ def pareto_names(
         if not isinstance(quality_contract, Mapping):
             raise ValueError("deployable Pareto requires its quality deployment contract")
         validate_resource_join(quality_contract, resource, provenance)
-        quality_values[id(row)] = validate_quality_axis(
+        quality = validate_quality_axis(
             row, require_file_evidence=True
         )
+        quality_values[id(row)] = float(quality["mean_qat_val_auprc"])
+        quality_comparison_contracts[id(row)] = quality["comparison_contract"]
+        if include_measured_energy or include_measured_latency:
+            weight_source = resource.get("weight_source")
+            if (
+                not isinstance(weight_source, Mapping)
+                or weight_source.get("kind") != "qat_checkpoint"
+                or weight_source.get("checkpoint_sha256")
+                not in quality["checkpoint_sha256s"]
+            ):
+                raise ValueError(
+                    "measured Pareto requires firmware built from a bound QAT checkpoint"
+                )
         expected = {
             "flash_bytes": resource["resources"]["flash"]["used_bytes"],
             "static_ram_bytes": resource["resources"]["ram"]["static_used_bytes"],
@@ -329,6 +364,19 @@ def pareto_names(
             raise ValueError("Pareto rows cannot mix deployable and unbound resources")
         for row in rows:
             verified_resource(row)
+        if len(
+            {
+                json.dumps(
+                    quality_comparison_contracts[id(row)],
+                    sort_keys=True,
+                    separators=(",", ":"),
+                )
+                for row in rows
+            }
+        ) != 1:
+            raise ValueError(
+                "deployable Pareto requires identical validation comparison contracts"
+            )
 
     energy_values: dict[int, float] = {}
     if include_measured_energy:

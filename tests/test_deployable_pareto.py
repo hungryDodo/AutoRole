@@ -80,6 +80,7 @@ def test_bare_energy_scalars_cannot_enter_measured_pareto() -> None:
         },
     ]
 
-    assert pareto_names(rows) == ["higher_energy"]
-    with pytest.raises(ValueError, match="resource report provenance"):
+    with pytest.raises(ValueError, match="complete resource report provenance"):
+        pareto_names(rows)
+    with pytest.raises(ValueError, match="complete resource report provenance"):
         pareto_names(rows, include_measured_energy=True)
