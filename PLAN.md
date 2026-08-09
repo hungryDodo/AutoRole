@@ -18,8 +18,9 @@
   trace and bind the artifact, HEX, graph, kernel/tile/batch, board and schedule. Provisional
   energy/runtime can only be diagnostics and cannot enter measured Pareto axes. Quality dominance
   is likewise re-derived from hash-bound QAT evaluation/manifests and rejoined to the exact resource
-  shape/contract. A combined `peak_sram_bytes` remains unset until other dynamic high-water evidence
-  is complete.
+  shape/contract; measured axes additionally require firmware built from one of those exact QAT
+  checkpoints. A combined `peak_sram_bytes` remains unset until other dynamic high-water evidence is
+  complete.
 - Joint synthetic graph propagation now supplies a source-safe neighbor-dependent reconstruction
   entry task. Three deployable-head seeds improve over forced local-only, and a matched
   float/PTQ/QAT control shows QAT recovers 59.39% of PTQ RMSE loss but remains 21.09% behind float.

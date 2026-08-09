@@ -23,12 +23,15 @@
 - Closed the remaining quality-axis direct-API gap found by independent review. Deployable Pareto
   selection now verifies the exact resource shape/contract, reloads hash-bound QAT checkpoint,
   evaluation and manifest evidence, and recomputes validation AUPRC before dominance. Scalar,
-  contract, shape and evaluation-file tampering fail closed; a two-candidate calibrated-energy
-  positive path is covered.
-- Fresh validation: affected evidence suite `76 passed`; the final complete locked suite is
-  `618 passed, 2 skipped in 54.48s`. `compileall` and `git diff --check` pass. New implementation
-  files are 481/109 lines; deployable-profile tests were split into 402/254-line responsibility
-  groups with a 199-line shared fixture.
+  contract, shape, cross-split bundle, old-protocol, non-QAT, duplicate-seed, non-finite metric and
+  evaluation-file tampering fail closed. Deleting report/evidence fields cannot downgrade a bound
+  row to the bare mathematical helper. Measured axes require firmware built from a matching QAT
+  checkpoint; a two-candidate calibrated-energy positive path is covered. Independent attack
+  reproduction returned GO after the two initially found relabel/downgrade defects were repaired.
+- Fresh validation: affected evidence suite `84 passed`; the final complete locked suite is
+  `626 passed, 2 skipped in 54.93s`. `compileall` and `git diff --check` pass. New implementation
+  files are 529/232 lines; deployable-profile tests are split into 402/443-line responsibility
+  groups with a 238-line shared fixture.
 
 ## 2026-08-09 Intel Rotating-Outage Task-Information Decision
 

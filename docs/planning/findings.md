@@ -9,7 +9,14 @@
 - Bare rows remain useful for a generic mathematical Pareto helper, but a row carrying resource
   provenance is an evidence-bearing deployable row and must provide file-bound quality evidence.
   Mixing deployable and unbound resource rows is rejected rather than silently comparing unequal
-  evidence classes.
+  evidence classes. Any artifact, quality, energy or runtime marker commits the row to this strict
+  mode; deleting `resource_report` must not downgrade it to a bare row.
+- Internal hash consistency does not prevent evidence relabelling. The consumer must load the QAT
+  checkpoint, derive its config fingerprint, source-config SHA, five-dimensional shape and
+  deployment contract, and bind the validation task/data/split/protocol/schedule. Measured axes
+  additionally require the firmware resource's checkpoint SHA to match one quality run. Otherwise
+  a complete h=8 quality bundle can be attached to an h=9 firmware artifact without altering a
+  single source evidence file.
 - The current runtime raw JSONL still obtains firmware SHA and hardware UID through its enclosing
   report/resource join. A future capture manifest should bind probe UID, HEX SHA and raw trace SHA
   at acquisition time before claiming hardware evidence cannot be relabelled.

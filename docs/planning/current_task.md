@@ -90,7 +90,9 @@ count, neighbor histogram, latency and stack high-water, then matched to the exa
 kernel/tile/batch and schedule. Provisional values cannot enter measured Pareto axes, and linked
 static SRAM is not added to planner arena/scratch or runtime stack high-water. Deployable Pareto
 selection also reloads the QAT evaluation, manifest and checkpoint evidence, recomputes mean
-validation AUPRC and revalidates the quality/resource shape and deployment contract.
+validation AUPRC and revalidates the quality/resource shape and deployment contract. Evidence rows
+cannot downgrade to an unbound mathematical Pareto by deleting provenance, and measured axes require
+the resource firmware's QAT checkpoint SHA to occur in the matching quality evidence.
 
 ## Current Evidence
 
