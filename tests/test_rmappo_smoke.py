@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import torch
 
-from autorole.train.rmappo import RMAPPOConfig, compute_gae, train_coordination_smoke
+from autorole.train.rmappo import (
+    RMAPPOConfig,
+    _team_reward,
+    compute_gae,
+    train_coordination_smoke,
+)
 from autorole.utils.config import load_config
 
 
@@ -60,3 +65,18 @@ def test_rmappo_smoke_updates_shared_actor_and_centralized_critic() -> None:
     assert result["final_return"] > result["fixed_half_return"]
     assert result["final_return"] > result["initial_return"] + 0.03
     assert result["history"][-1]["value_loss"] > 0
+    assert 0.0 <= result["final_normalized_action_energy"] <= 1.0
+
+
+def test_coordination_reward_charges_normalized_realized_actions() -> None:
+    actions = torch.tensor([[[1.0, 0.0, 0.0, 0.0, 0.0]]])
+    targets = torch.tensor([1.0])
+    weights = (2.0, 1.0, 1.0, 1.0, 1.0)
+    baseline = _team_reward(actions, targets)
+    penalized = _team_reward(
+        actions,
+        targets,
+        energy_weights=weights,
+        energy_penalty_coefficient=0.3,
+    )
+    assert torch.allclose(penalized, baseline - torch.tensor([0.1]))

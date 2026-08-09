@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from autorole.train.rmappo import RMAPPOConfig, train_coordination_smoke
+from autorole.train.energy_cost import load_energy_cost_profile
 from autorole.utils.config import load_config
 
 
@@ -51,12 +52,30 @@ def main() -> None:
     parser.add_argument("--learning-rate", type=float, default=0.003)
     parser.add_argument("--observation-noise", type=float, default=0.2)
     parser.add_argument("--beta-concentration", type=float, default=8.0)
+    parser.add_argument("--energy-profile", type=Path)
+    parser.add_argument("--energy-penalty-coefficient", type=float, default=0.0)
+    parser.add_argument("--allow-provisional-energy", action="store_true")
     parser.add_argument("--device", default="auto")
     parser.add_argument("--out", help="Optional JSON result path.")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     if args.nodes < 2 or args.updates <= 0 or args.horizon <= 0:
         parser.error("--nodes must be >=2 and update/horizon counts must be positive")
+    if args.energy_penalty_coefficient < 0:
+        parser.error("--energy-penalty-coefficient must be non-negative")
+    if args.energy_penalty_coefficient > 0 and args.energy_profile is None:
+        parser.error("a positive energy penalty requires --energy-profile")
+    try:
+        energy_profile = (
+            None
+            if args.energy_profile is None
+            else load_energy_cost_profile(
+                args.energy_profile,
+                allow_provisional=args.allow_provisional_energy,
+            )
+        )
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     device = (
         "cuda" if args.device == "auto" and torch.cuda.is_available() else "cpu"
         if args.device == "auto"
@@ -72,6 +91,10 @@ def main() -> None:
         entropy_coefficient=0.0,
         observation_noise=args.observation_noise,
         beta_concentration=args.beta_concentration,
+        energy_penalty_coefficient=args.energy_penalty_coefficient,
+        energy_weights=(
+            None if energy_profile is None else energy_profile.weights_uj
+        ),
     )
     if args.dry_run:
         print(
@@ -82,6 +105,9 @@ def main() -> None:
                     "seeds": args.seeds,
                     "nodes": args.nodes,
                     "algorithm": algorithm.__dict__,
+                    "energy_profile": (
+                        None if energy_profile is None else energy_profile.as_dict()
+                    ),
                 },
                 sort_keys=True,
             )
@@ -104,6 +130,9 @@ def main() -> None:
     payload = {
         "kind": "algorithm_smoke_not_task_result",
         "device": device,
+        "energy_profile": (
+            None if energy_profile is None else energy_profile.as_dict()
+        ),
         "runs": runs,
         "mean_initial_return": sum(run["initial_return"] for run in runs) / len(runs),
         "mean_final_return": sum(run["final_return"] for run in runs) / len(runs),

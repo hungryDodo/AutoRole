@@ -28,6 +28,8 @@ class RMAPPOConfig:
     max_grad_norm: float = 1.0
     observation_noise: float = 0.35
     beta_concentration: float = 12.0
+    energy_penalty_coefficient: float = 0.0
+    energy_weights: tuple[float, ...] | None = None
 
 
 @dataclass
@@ -120,11 +122,41 @@ def _empty_mailbox(cfg: Dict, batch: int, nodes: int, device: torch.device):
     return message, metadata
 
 
-def _team_reward(actions: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
+def _normalized_action_energy(
+    actions: torch.Tensor, energy_weights: tuple[float, ...] | None
+) -> torch.Tensor:
+    if energy_weights is None:
+        weights = torch.ones(actions.shape[-1], device=actions.device, dtype=actions.dtype)
+    else:
+        if len(energy_weights) != actions.shape[-1]:
+            raise ValueError("energy weights must match the continuous action dimension")
+        weights = torch.as_tensor(energy_weights, device=actions.device, dtype=actions.dtype)
+        if not torch.isfinite(weights).all() or torch.any(weights < 0) or weights.sum() <= 0:
+            raise ValueError("energy weights must be finite, non-negative and nonzero")
+    return (actions * weights).sum(dim=-1).mean(dim=-1) / weights.sum()
+
+
+def _task_reward(actions: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
     desired = targets[:, None, None]
     quality = (actions - desired).square().mean(dim=(1, 2))
     disagreement = actions.var(dim=1, unbiased=False).mean(dim=1)
     return 1.0 - quality - 0.25 * disagreement
+
+
+def _team_reward(
+    actions: torch.Tensor,
+    targets: torch.Tensor,
+    *,
+    energy_weights: tuple[float, ...] | None = None,
+    energy_penalty_coefficient: float = 0.0,
+) -> torch.Tensor:
+    if energy_penalty_coefficient < 0:
+        raise ValueError("energy penalty coefficient must be non-negative")
+    task_reward = _task_reward(actions, targets)
+    if energy_penalty_coefficient == 0:
+        return task_reward
+    energy = _normalized_action_energy(actions, energy_weights)
+    return task_reward - energy_penalty_coefficient * energy
 
 
 @torch.no_grad()
@@ -160,7 +192,14 @@ def _collect_rollout(
         masks.append(sensor_mask)
         actions.append(action)
         log_probs.append(distribution.log_prob(action))
-        rewards.append(_team_reward(action, targets))
+        rewards.append(
+            _team_reward(
+                action,
+                targets,
+                energy_weights=algorithm.energy_weights,
+                energy_penalty_coefficient=algorithm.energy_penalty_coefficient,
+            )
+        )
         values.append(critic(sensor, sensor_mask, targets[:, None]).squeeze(-1))
     reward_tensor = torch.stack(rewards)
     value_tensor = torch.cat(
@@ -214,14 +253,14 @@ def _evaluate_policy_sequence(
 
 
 @torch.no_grad()
-def evaluate_coordination(
+def _evaluate_coordination_metrics(
     policy: ContinuousRolePolicy,
     model_cfg: Dict,
     algorithm: RMAPPOConfig,
     *,
     seed: int,
     device: torch.device,
-) -> float:
+) -> dict[str, float]:
     rng_devices = [] if device.type == "cpu" else [device.index or torch.cuda.current_device()]
     with torch.random.fork_rng(devices=rng_devices):
         torch.manual_seed(seed)
@@ -232,15 +271,41 @@ def evaluate_coordination(
         )
         mailbox, metadata = _empty_mailbox(model_cfg, batch, nodes, device)
         targets = torch.randint(0, 2, (batch,), device=device).to(torch.float32)
-        scores = []
+        task_scores = []
+        energies = []
         for _ in range(algorithm.horizon):
             sensor = (targets[:, None, None] * 2.0 - 1.0).expand(batch, nodes, 1)
             sensor = sensor + algorithm.observation_noise * torch.randn_like(sensor)
             hidden, distribution, _, _ = policy.step(
                 sensor, torch.ones_like(sensor), hidden, mailbox, metadata
             )
-            scores.append(_team_reward(distribution.mean, targets))
-        return float(torch.stack(scores).mean().cpu())
+            task_scores.append(_task_reward(distribution.mean, targets))
+            energies.append(
+                _normalized_action_energy(
+                    distribution.mean, algorithm.energy_weights
+                )
+            )
+        task_return = torch.stack(task_scores).mean()
+        energy = torch.stack(energies).mean()
+        total_return = task_return - algorithm.energy_penalty_coefficient * energy
+        return {
+            "return": float(total_return.cpu()),
+            "task_return": float(task_return.cpu()),
+            "normalized_action_energy": float(energy.cpu()),
+        }
+
+
+def evaluate_coordination(
+    policy: ContinuousRolePolicy,
+    model_cfg: Dict,
+    algorithm: RMAPPOConfig,
+    *,
+    seed: int,
+    device: torch.device,
+) -> float:
+    return _evaluate_coordination_metrics(
+        policy, model_cfg, algorithm, seed=seed, device=device
+    )["return"]
 
 
 def train_coordination_smoke(
@@ -258,13 +323,15 @@ def train_coordination_smoke(
         raise ValueError("coordination smoke requires at least two nodes")
     if algorithm.updates <= 0 or algorithm.horizon <= 0 or algorithm.parallel_envs <= 0:
         raise ValueError("updates, horizon and parallel_envs must be positive")
+    if algorithm.energy_penalty_coefficient < 0:
+        raise ValueError("energy penalty coefficient must be non-negative")
     torch.manual_seed(seed)
     torch_device = torch.device(device)
     policy = ContinuousRolePolicy(model_cfg, algorithm.beta_concentration).to(torch_device)
     critic = CentralizedCritic(model_cfg, global_feature_dim=1).to(torch_device)
     actor_optimizer = torch.optim.Adam(policy.parameters(), lr=algorithm.learning_rate)
     critic_optimizer = torch.optim.Adam(critic.parameters(), lr=algorithm.learning_rate)
-    initial_return = evaluate_coordination(
+    initial_metrics = _evaluate_coordination_metrics(
         policy, model_cfg, algorithm, seed=seed + 10_000, device=torch_device
     )
     history = []
@@ -313,19 +380,45 @@ def train_coordination_smoke(
                 "rollout_return": float(rollout.rewards.mean().cpu()),
                 "actor_loss": actor_loss_value,
                 "value_loss": value_loss_value,
+                "rollout_task_return": float(
+                    torch.stack(
+                        [
+                            _task_reward(actions, rollout.targets)
+                            for actions in rollout.actions
+                        ]
+                    )
+                    .mean()
+                    .cpu()
+                ),
+                "rollout_normalized_action_energy": float(
+                    _normalized_action_energy(
+                        rollout.actions, algorithm.energy_weights
+                    ).mean().cpu()
+                ),
             }
         )
-    final_return = evaluate_coordination(
+    final_metrics = _evaluate_coordination_metrics(
         policy, model_cfg, algorithm, seed=seed + 10_000, device=torch_device
     )
     nodes = int(model_cfg["data"]["num_nodes"])
     random_return = 1.0 - 1.0 / 3.0 - 0.25 * ((nodes - 1) / nodes) / 12.0
+    fixed_half_return = 0.75 - 0.5 * algorithm.energy_penalty_coefficient
     return {
         "seed": seed,
-        "initial_return": initial_return,
-        "final_return": final_return,
-        "random_return": random_return,
-        "fixed_half_return": 0.75,
+        "initial_return": initial_metrics["return"],
+        "final_return": final_metrics["return"],
+        "initial_task_return": initial_metrics["task_return"],
+        "final_task_return": final_metrics["task_return"],
+        "initial_normalized_action_energy": initial_metrics[
+            "normalized_action_energy"
+        ],
+        "final_normalized_action_energy": final_metrics[
+            "normalized_action_energy"
+        ],
+        "random_return": random_return - 0.5 * algorithm.energy_penalty_coefficient,
+        "fixed_half_return": fixed_half_return,
+        "energy_penalty_coefficient": algorithm.energy_penalty_coefficient,
+        "energy_weights": algorithm.energy_weights,
         "updates": algorithm.updates,
         "history": history,
         "policy": policy,
