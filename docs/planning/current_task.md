@@ -209,14 +209,15 @@ transport/device-attestation adapter plus production signing and hardware interr
 
 ## Active Work
 
-1. Execute the frozen exploratory UCI PS1 reconstruction-CTDE reconnect contract at
-   `configs/experiments/uci_ps1_reconstruction_ctde_v1.yaml` (design SHA-256
-   `b05133e78b1a37c976c5d41f0eb1c4e43682c3f9e3093c65e180dd4d4fca64e8`). The QAT cell,
-   task head and message content remain frozen; only the continuous gate actor trains from local
-   observations, while the critic alone receives global reconstruction target/mask features. Run
-   the fixed seeds 7/13/23 and coefficients 0/0.15, compare paired all-on/fixed-half/local-only,
-   and stop without post-hoc extension if fewer than two seeds meet the 5% validation-RMSE
-   noninferiority plus reduced-energy gate. Test remains unopened.
+1. Retain the QAT warm-start gate as the current reconstruction scheduling baseline and redesign
+   PPO credit before another training budget. The frozen v1 matrix completed all six arms: both
+   coefficients pass the final-vs-all-on deployment screen in 3/3 seeds, but neither trained actor
+   dominates its initialization in any seed, and the initialization dominates the final actor in
+   2/3 seeds. Coefficient 0.15 changes mean normalized energy by only -0.000185 versus coefficient
+   zero while worsening mean RMSE. Do not add epochs or tune the coefficient on this matrix. The
+   next route must falsifiably isolate action credit (for example counterfactual/constraint or a
+   differentiable scheduling surrogate) while keeping local actor observations, the same paired
+   validation schedule and the unopened test split.
 2. The digest marker firmware and exact-weight Zephyr image are ready. Wait for the user to move the
    measurement target to another known-good DK, then perform one read-only attach on that replacement.
    If automatic loading still fails, request one human flash while the agent verifies the exact image

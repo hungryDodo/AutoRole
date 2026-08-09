@@ -17,6 +17,15 @@
   gates. It is valid for gate-credit feasibility, not proof of MCU conditional kernel skipping or
   energy savings. Deployment claims still require the previously planned true kernel-skip and PPK2
   gates.
+- A final policy beating all-on does not prove PPO learned a useful schedule when the warm-start
+  actor already beats all-on. The v1 matrix passes its deployment comparison but fails mechanism
+  attribution: neither coefficient produces a final actor that dominates initialization in any of
+  three seeds, and initialization dominates two final actors per coefficient.
+- The provisional energy coefficient has no consistent causal effect under the current PPO credit.
+  Paired coefficient-0.15 minus coefficient-0 energy deltas are positive in two seeds and negative
+  in one; their mean is only `-0.000185`. Do not respond by increasing epochs or choosing another
+  coefficient after seeing the matrix. Preserve the warm start and change the credit mechanism in a
+  separately frozen experiment.
 
 ## 2026-08-09 Follow-Up Branch And Evidence-Retention Boundary
 

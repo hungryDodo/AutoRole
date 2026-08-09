@@ -28,9 +28,23 @@
   `38c5b49` and refreshed/reinstalled active plugin cache
   `2.1.0+codex.20260809153620`. Missing explicit disposition now remains `unknown`; no provider call
   or competence-profile update occurred.
-- Fresh verification passes the 11 focused reconstruction-CTDE tests and the complete suite at
-  `550 passed, 2 skipped in 82.75s`; compileall through the locked `uv` interpreter, deterministic
+- Fresh implementation verification passed the 11 focused reconstruction-CTDE tests; after adding
+  the strict dual-gate summary, the complete suite passes `552 passed, 2 skipped in 49.30s`.
+  Compileall through the locked `uv` interpreter, deterministic
   dry-run lineage checks, `git diff --check` and the 600-line hand-written-file audit also pass.
+- Executed all six frozen CUDA arms through immutable ResearchOps run manifests on clean commit
+  `86a82cf`: seeds 7/13/23 crossed with resource coefficients 0/0.15. Every run completed with
+  finite metrics, identical within-seed validation schedule hashes across policy/all-on/fixed-half/
+  local-only, and `held_out_test_consulted=false`.
+- The strict summary has SHA-256
+  `22a9e56b22019d886e75f94573ea69730aa13b3c8fe7d363ba32557bc11e82e3`. Coefficient zero reaches
+  mean final RMSE/normalized energy `0.952343/0.524866`; coefficient 0.15 reaches
+  `0.956272/0.524681`. Both pass the frozen final-vs-all-on deployment gate in 3/3 seeds.
+- Mechanism attribution is negative. The common warm-start initialization averages approximately
+  `0.939082/0.500000`; final PPO actors dominate it in 0/3 seeds for both coefficients, while it
+  dominates the final actor in 2/3. Relative to coefficient zero, coefficient 0.15 changes mean
+  energy by only `-0.000185` (about -0.035%) and worsens mean RMSE by `+0.003929`. The disposition
+  is `retain_warm_start_gate_baseline_redesign_ppo_credit`; no epoch/coefficient extension is run.
 
 ## 2026-08-09 @yuanhao-bai GPIO Follow-Up Quality Audit
 
