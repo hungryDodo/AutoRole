@@ -10,10 +10,10 @@ operator/resource Pareto profiling.
 The reconstruction simulator now uses the six-slot deployment mailbox rather than the four-neighbor
 graph construction limit. The first deployment-aligned soft-gradient ranking arm passed exact
 forward parity but failed its predeclared intervention-ranking thresholds, so neither action-Q nor
-the current straight-through surrogate is eligible for seed expansion. The next software gate is
-an exact-intervention feasibility/local-realizability diagnostic; do not spend more budget tuning
-either rejected credit estimator. Hardware remains independent: node 3 is fixture-ready and the
-next announced actuation is the hash-bound marker image followed by D1--D4 capture.
+the current straight-through surrogate is eligible for seed expansion. The next software gate is a
+rate-matched dynamicity ablation of the already-produced actor: full dynamic versus train-rate
+constant and node-permuted controls under exact graph-4/mailbox-6 evaluation. Do not spend more
+budget tuning either rejected credit estimator.
 
 Node 0 now uses the SB40-open, P22 SoC-only Source Meter path: SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply
@@ -57,7 +57,18 @@ control, bounded 3.3 V/20 mA preflight, then a 3.0 V concurrent PPK2/UART/SWD wi
 window captured 1,000,000 contiguous samples, booted the expected `continuous_q7_v2` firmware over
 UART and read DPIDR `0x2ba01477` through the onboard J-Link. PPK2 was shut down afterward. This is
 sufficient fixture evidence for the present experiments, but it does not measure the physical
-resistance of the SB40 cut or prove calibrated absolute current. No human action is currently open.
+resistance of the SB40 cut or prove calibrated absolute current.
+
+The hash-bound `operator_batch_v1` marker image was built and written to node 3 after the exact
+probe first exposed APPROTECT. A bounded recover, program, verify and reset completed successfully;
+the HEX SHA-256 is `d4ad96286c10e85277339c1781408302a1e78c31b7736ca4c5dbfaf72553c5c0`.
+The subsequent 5.5-second marker preflight rejected the digital fixture: all `600064` D0 samples
+were high, D1--D7 were low and the required four-pulse D7 preamble was absent. The firmware is not
+the cause of this boundary because OpenOCD reported `Verified OK`. PPK2 is off and the invalid raw
+trace was deleted after hashing (`d657432eeb423c9c36bbd8989b6e1b652a51dd9316de2fa553862e7c5347f858`).
+The sole open human action is to move/check node-3 D0--D7 against Arduino D2--D9/P1.03, P1.04,
+P1.05, P1.06, P1.07, P1.08, P1.10 and P1.11, with common logic ground and a 3.0 V logic reference;
+D0 must not be tied to logic VCC. No P22, J2, switch or SB40 change is requested.
 
 The future 20--30-node path now has a schema-v2 host contract: every target binds a freshly hashed
 rollback image, and a deterministic simulator exercises canary/bounded batches, pre-confirmation
@@ -248,13 +259,12 @@ transport/device-attestation adapter plus production signing and hardware interr
    families. Freeze and run its gradient-ranking comparison against exact persistent interventions
    next; fault/drop/delay tensorization remains a later parity layer. Primal-dual energy budgeting
    remains deferred because it changes resource price without repairing credit.
-2. The digest marker firmware and exact-weight Zephyr image are ready. The replacement measurement
-   target is node 3/probe `001050299869`, and its no-multimeter staged fixture check passed: bounded
-   current, complete UART boot and DPIDR were observed in the same 3.0 V PPK2 window. PPK2 is off.
-   The next hardware mutation is an explicitly announced write of the marker image to only that
-   probe, followed by automated D1--D4 capture and scalar/direct-DSP/CMSIS tile-16 comparison using
-   total batch energy divided by operation count, starting at three power cycles. No human wiring
-   action is currently required.
+2. The marker image was hash-bound, written and verified on node 3/probe `001050299869`. The first
+   bounded digital preflight rejected the fixture because D0 was constant high and D1--D7 constant
+   low. PPK2 is off. Wait only for the listed D0--D7 rewiring, rerun the short preamble gate and
+   start three power cycles only if it passes. Then compare scalar/direct-DSP/CMSIS tile-16 using
+   total batch energy divided by operation count. Do not request a multimeter and do not rerun long
+   invalid captures.
 3. Retain standard train-only z-score, explicit float teacher/student/AutoRole stages and QAT
    `best_val` under a 24-epoch upper bound as the common Q7 protocol. Keep final upstream parents as
    the conservative pipeline default; select upstream `best_val` explicitly per architecture from

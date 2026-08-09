@@ -1,5 +1,30 @@
 # Progress
 
+## 2026-08-09 Node-3 Marker Load And Digital-Fixture Boundary
+
+- Added a Linux hash-bound marker builder with dry-run validation and atomic artifact publication.
+  The retained `operator_batch_v1` image uses 256 repetitions, GPIO markers enabled and UART/logging
+  disabled. It links at `22,574 B` Flash and `7,808 B` static RAM. HEX SHA-256 is
+  `d4ad96286c10e85277339c1781408302a1e78c31b7736ca4c5dbfaf72553c5c0`; manifest SHA-256 is
+  `d493f2c272a07b5a31e6d9eb6641278830f96baad0019f0768a9bb23aaf65cc8`.
+- A normal-user OpenOCD attempt failed at host USB permission and changed no target state. The exact
+  privileged node-3 probe `001050299869` then read DPIDR `0x2ba01477`, reported APPROTECT and stopped
+  before programming. After explicitly announcing the destructive operation, a bounded `nrf52_recover`
+  followed by program, verify and reset completed with `Verified OK`; no other board was targeted.
+- The 5.5-second post-flash marker probe collected `600,064` counter-contiguous samples with no gap,
+  invalid range or saturation, but failed the marker contract: D0 was high for every sample, D1--D7
+  were low for every sample and the required D7 four-pulse preamble was absent. Raw SHA-256 was
+  `d657432eeb423c9c36bbd8989b6e1b652a51dd9316de2fa553862e7c5347f858`. This is a digital wiring/pin
+  mismatch, not an accepted energy capture. The invalid raw trace and temporary service files were
+  deleted after diagnosis; only the exact HEX and manifest remain. PPK2 output is off.
+- No multimeter is required to continue. The existing limited-current/PPK/UART/DPIDR functional
+  fixture check remains sufficient for provisional experiments, but does not prove SB40 resistance
+  or calibrated absolute energy. The one open human action is digital-only: connect PPK2 D0--D7 to
+  node-3 Arduino D2--D9 (`P1.03`, `P1.04`, `P1.05`, `P1.06`, `P1.07`, `P1.08`, `P1.10`, `P1.11`),
+  common logic ground and 3.0 V logic reference; D0 must not be tied to logic VCC.
+- Builder verification passed the focused tests and the full suite at `578 passed, 2 skipped`; the
+  implementation is commit `3d3c575` and is pushed to `origin/main`.
+
 ## 2026-08-09 Deployment-Mailbox Repair And Soft-Credit Decision
 
 - Found a foundational simulator/deployment mismatch before executing the next credit experiment:
@@ -30,6 +55,18 @@
   feasibility/local-realizability diagnosis rather than another gradient surrogate sweep.
 - Fresh checks: focused parity/ranking suite `6 passed`; complete suite `576 passed, 2 skipped in
   57.18s`; compileall and `git diff --check` pass. New hand-written modules are 383/127/239 lines.
+- Froze the next no-training dynamicity ablation before execution, contract SHA-256
+  `80502f2b5e8d29de38354c07a9d63b6ca8a1458b10c3cf60cda797c4f5902c75`. The selected seed-7
+  actor is retained only as a behavior artifact, not action-Q credit evidence. It must first
+  Pareto-dominate the warm actor under corrected graph-4/mailbox-6 evaluation; only then are its
+  train-rate constant and fixed node-permuted controls evaluated on the identical eight validation
+  windows. Both controls must be within 2% normalized realized energy, while full dynamic must
+  improve aggregate RMSE by at least 1% and win at least 6/8 paired episodes against each.
+- Independent review found that the first implementation reset conditional-head credit/cache only
+  once for the entire evaluation. The experiment was not run. The evaluator now resets at every
+  episode boundary, and a graph-4/mailbox-6 regression proves that the second episode exactly
+  matches the same seed evaluated alone. Focused tests pass `9`; the fresh complete suite passes
+  `583 passed, 2 skipped in 55.19s`; compileall and `git diff --check` pass.
 
 ## 2026-08-09 Counterfactual-Credit Gate And Replacement-DK Preflight
 

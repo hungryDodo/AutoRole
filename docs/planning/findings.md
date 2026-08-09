@@ -1,5 +1,21 @@
 # Findings
 
+## 2026-08-09 Marker Firmware Versus Digital-Fixture Boundary
+
+- A successful OpenOCD recover/program/verify separates firmware identity from marker wiring. The
+  exact node-3 image is present, yet D0 remains constant high and D1--D7 constant low across 600,064
+  valid samples. Therefore the next action is to correct the digital harness, not rebuild, retrain
+  or reflash the image.
+- D0 constant high is specifically inconsistent with `operator_batch_v1`: the firmware emits a
+  bounded phase signal and a D7 four-pulse preamble, not a full-window D0 high. The likely causes are
+  D0 tied to logic VCC/wrong header or the digital harness remaining on the previous DK.
+- The absence of a multimeter narrows the electrical claim but does not block functional testing.
+  Continue to describe SB40 as user-opened and operationally validated under limited current; never
+  report an open-circuit resistance or calibrated absolute energy without an independent check.
+- Fail the short marker preflight closed before any 153-second capture. This avoids retaining tens
+  of megabytes of semantically invalid data and is the correct use of the project's raw-data cleanup
+  policy.
+
 ## 2026-08-09 Mailbox Capacity And Soft-Credit Boundary
 
 - `graph.max_neighbors` is a topology construction limit; `hardware.max_mailbox_neighbors` is the
@@ -22,6 +38,10 @@
 - No multimeter is required for the present node-3 experiment fixture. The staged limited-current
   preflight plus contiguous PPK2 samples, expected UART boot and DPIDR read establish functional
   readiness. They do not establish the SB40 cut resistance or calibrated absolute energy.
+- Resetting environment observations and recurrent hidden tensors is not a complete episode reset.
+  `AutoRoleCell` also owns conditional-head schedule credit/cache/validity, so every independent
+  evaluation episode must call `ReconstructionRolePolicy.reset()`. Cross-episode carry-over would
+  invalidate train-rate calibration and paired 6/8 wins even if every arm shared the same error.
 
 ## 2026-08-09 Replacement-DK Power-Isolation Boundary
 
