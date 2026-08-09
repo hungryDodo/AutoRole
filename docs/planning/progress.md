@@ -1,5 +1,34 @@
 # Progress
 
+## 2026-08-09 KAIST Persistent-Dropout Gate Contract
+
+- Ranked three next routes before implementation: KAIST four-point persistent sensor-observation
+  dropout, Indoor Fire persistent event reporting, and a controlled five-node switched-reliability
+  mechanism task. KAIST ranks first because it supplies four synchronous native measurement points
+  and a clean 0 Nm train / 2 Nm validation / unopened 4 Nm domain split. MetroPT semantic-v1 fixes
+  representation but does not create multiple physical reporters, so it was not rerun.
+- Froze an exploratory 32-step dropout task with four non-overlapping bursts per 600-step source
+  file and deterministic target rotation. The target remains alive and announces its ID/onset;
+  reporter age is local. This is sensor-observation loss, not node power or radio failure.
+- Added a shared float ridge decoder, fixed-history multi-horizon local baseline, five-fold OOF
+  target-conditional static K=2 pair and shared local-history bidder. Train-only bid outputs are
+  calibrated to Q0.7; reporter features and bidder kernels remain float, so any pass first requires
+  integer parity and cannot claim deployed int8 execution.
+- Static and dynamic arms pay identical logical counts: three bidder forwards, three Q7 bid
+  scalars, sixteen reporter feature scalars, one decoder forward and two common control fields per
+  burst. This is neither a byte-level transport claim nor measured-energy equality. A noncausal
+  +97 within-file shuffle is explicitly attribution-only; the validation-target step-MSE oracle is
+  nondeployable and excluded from pass checks.
+- Independent attack review found and closed relaxed direct-config/source calls, output traversal,
+  group-rank drift and evidence relabeling. Direct in-memory execution now returns only an unbound
+  schema without a PASS/FAIL action. The official executor rechecks the contract, processed
+  fingerprint and source identity, then binds the result to their hashes; a final fingerprint check
+  closes the load-to-write change window.
+- Focused model/contract/gate/loader tests pass `23`; the complete repository suite passes
+  `690 passed, 2 skipped in 66.26 s`. Compileall, dry-run and `git diff --check` pass. Both
+  independent reviewers returned GO. No official validation result has yet been opened, no 4 Nm
+  values were read and no hardware was accessed.
+
 ## 2026-08-09 MetroPT Semantics-Aware Normalization V1
 
 - Reproduced the contaminating RED on the legacy fingerprint `c71e5d48...`: February-constant

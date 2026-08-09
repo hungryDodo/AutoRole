@@ -1,5 +1,27 @@
 # Findings
 
+## 2026-08-09 KAIST Persistent-Dropout Evidence Boundary
+
+- Four synchronized native accelerometers support a real multi-reporter information task without
+  inventing a fifth sensor or physical graph. A fifth MCU may later observe/relay the protocol but
+  must not be counted as a fifth KAIST measurement point.
+- The frozen fault removes only the target's sensor observation for 3.2 seconds. Target compute and
+  radio remain alive so a common request can name the target and onset; this cannot be relabeled as
+  node power loss, radio disconnection or autonomous recovery of a silent target.
+- Exact K=2 is necessary but not sufficient for a resource claim. The present gate equalizes
+  logical forward, scalar and common-control counts while reporter payloads and ridge kernels remain
+  float. It supplies an information/selector gate, not byte-level traffic, int8 parity, latency,
+  energy or MCU deployment evidence.
+- Target-aware step-MSE selection and circular +97 validation-history shuffle are diagnostics only.
+  The former reads the validation target; the latter may be noncausal. Neither can enter the pass
+  action or be described as a deployable schedule.
+- In-memory mathematical results and official evidence are different types. A lookalike tensor can
+  exercise the runner, but it receives an unbound schema and no formal decision. Only the executor
+  may attach the processed fingerprint, frozen contract SHA and decision after revalidation.
+- Passing the frozen gate would admit only Q7 bidder/kernel parity followed by one KAIST CTDE seed.
+  Failure stops this route without tuning K, burst placement/history, thresholds or seed; it does
+  not invalidate the separate controlled synthetic mechanism route.
+
 ## 2026-08-09 MetroPT Semantic-Normalization Boundary
 
 - A shared-model, fixed-K causal-lag oracle can fail for two distinct reasons: the reporter schedule

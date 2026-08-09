@@ -38,6 +38,14 @@
   the profile. Keep the legacy artifact for its immutable result and use only semantic-v1 for a new
   predeclared task. Validation analogue saturation remains a reported quantization risk; do not tune
   this transform to rescue the old gate.
+- The next dynamic-role route is frozen on KAIST rather than another MetroPT reinterpretation.
+  Four synchronous native vibration points form a 32-step target-sensor-observation dropout task;
+  0 Nm complete files train a shared decoder and local bidder, 2 Nm files are validation only and
+  4 Nm remains unopened. Static and local-bid arms use exact K=2 and the same logical forward,
+  scalar and common-control counts. A pass requires both information and locally predictable
+  routing gains, ten of fifteen file wins, onset/interior non-degradation, schedule change and a
+  noncausal shuffle attribution check. It still permits only one Q7-parity gate before CTDE and
+  cannot establish whole-node failure, measured-energy equality or deployed int8 execution.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
   its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
   low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open

@@ -74,6 +74,17 @@ resealing and profile downgrade. The legacy artifact and RED result remain immut
 software decision is now to rank at most three new persistent-fault/state-dependent task routes and
 freeze one minimal validation-only information gate before any selector, CTDE or training budget.
 
+That route ranking is now complete. KAIST persistent target-sensor-observation dropout ranks first;
+Indoor Fire persistent reporting remains second with weaker four-group evidence, and a controlled
+five-node switched-reliability task remains third as mechanism-only synthetic evidence. The frozen
+KAIST v1 gate uses all four synchronous native measurement points, exact K=2 among the three live
+reporters, 0 Nm complete-file training, 2 Nm validation and unopened 4 Nm test. A shared decoder,
+five-fold out-of-file utility, target-conditional static pair and allowed-local-history bidder are
+compared under equal logical forward/scalar/common-control counts. Reporter features remain float
+in this information gate; only bids are simulated Q7 and a pass first requires integer bidder
+parity before one CTDE seed. Formal execution is permitted only from the independently reviewed,
+hash-bound contract; direct in-memory results are explicitly unbound and cannot issue decisions.
+
 The earlier node-0 fixture established the SB40-open, P22 SoC-only Source Meter path:
 SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply
