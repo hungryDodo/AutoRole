@@ -122,6 +122,21 @@ baseline is `0.75`; all three runs passed it. This proves that rollout, GAE, cli
 recurrent actor, continuous role distribution and centralized critic optimize together. It is a
 toy algorithm acceptance test, not sensor-task evidence and not a MAPPO-vs-other-algorithm result.
 
+## Realized-energy contract
+
+Energy-profile schema v2 separates five scheduled action terms from five realized event terms:
+received messages, received payload elements, role updates, role-switch L1 distance and fault
+recovery. Every term carries a source and evidence class, and the profile fixes a positive
+normalization reference so adding a newly measured term does not silently rescale the existing
+reward. The PPO coefficient remains dimensionless and multiplies normalized realized energy.
+
+The provisional node-0 profile measures compute, uses explicit proxies for sensing,
+communication and outgoing message work, and leaves all newly introduced event weights at zero
+with `unmeasured_disabled` provenance. Event counts still flow through simulation, training and
+evaluation, including one-shot recovery, so later isolated PPK2 measurements can enable a term
+without changing interfaces. Role update/switch reward regularizers remain separate algorithmic
+penalties and must not be described as physical energy.
+
 ## Dynamic role-update ablation
 
 ### Fixed-period and event-trigger semantics

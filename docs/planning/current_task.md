@@ -10,19 +10,20 @@ operator/resource Pareto profiling.
 Node 0 now uses the SB40-open, P22 SoC-only Source Meter path: SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply
 P22 `VDD_nRF`/DK ground. All five probes and the PPK2 enumerate after the latest J2 reconnect.
-The next concurrent Source Meter/read-only SWD test is host-blocked before target power-on because
-the current login lacks `dialout`; PPK output is currently off and no new sample or target read was
-produced.
+The user's `dialout` group change is present in `/etc/group`; a fresh login will make it available
+to ordinary processes. The already-audited privileged wrapper closed the pending concurrent test:
+a 24 s PPK window was valid while the exact onboard probe opened and reported 3.300 V target
+reference, but SWD still failed before DPIDR. PPK output is currently off.
 
-Two user-performed J2 interface-domain power cycles have now completed the diagnostic. The first
+Two user-performed J2 interface-domain power cycles plus the post-`dialout` bounded retest have now
+completed the diagnostic. The first
 cycle restored one SWD attach, program and verify, but a second attach failed after reset. The
 second cycle was tested without rewriting Flash: a PPK-powered cold start produced no node-0
 BOOT/STEP/TX telemetry, and the exact onboard probe again reported `VTarget = 3.300 V` but failed
-before reading the SWD DPIDR (`cannot read IDR`). PPK2 output and sampling are currently off. No
-additional switch, P22 or J2 manipulation is requested. First grant normal serial access and
-repeat one bounded P22-powered/read-only onboard-SWD window. If DPIDR still fails, the next hardware
-route is an independently powered external nRF52-capable probe on P18 or a fixture that can
-power-cycle the interface domain.
+before reading the SWD DPIDR (`cannot read IDR`). The 2026-08-09 retest reproduces that exact
+boundary with 2,400,000 valid samples. No additional switch, P22 or J2 manipulation is requested.
+The next hardware route is an independently powered external nRF52-capable probe on P18 or a
+fixture that can power-cycle the interface domain.
 
 This closes SoC-only source/current capture and one onboard-J-Link program/verify in the fixed
 wiring. It does not close repeated power-cycle/reflash automation. After the successful write,
@@ -82,6 +83,16 @@ transport/device-attestation adapter plus production signing and hardware interr
   Factory metadata says `Calibrated=0`, so the result remains provisional until the official-app
   conversion golden passes. Five derived summaries remain; three raw cycles are retained and two
   have hash-matched deletion tombstones under the explicit retention policy.
+- A post-`dialout` P22/SWD diagnostic captured 2,400,000 contiguous samples over 24 s at 3.0 V
+  with zero gaps, invalid ranges or saturation. Powered mean/median/p95/p99 current was
+  846.93/863.61/950.67/975.63 uA. The exact probe still failed before DPIDR; this confirms
+  simultaneous target-current capture and onboard-interface operation but not repeatable debug or
+  firmware execution. Its raw hash is recorded in progress and the disposable trace was removed.
+- The provisional energy profile is schema v2. It retains the measured compute term and explicit
+  sensing/communication/message proxies, adds received-message/payload, role-update/switch and
+  recovery events, and fixes normalization at 6.764587503629001 uJ. Unmeasured event weights are
+  zero and marked `unmeasured_disabled`; no coefficient was invented. A real replay-PPO smoke
+  propagated the contract end to end and reported 4.241234 uJ/node-step with component breakdown.
 - A five-seed measured-compute penalty probe completed for direct and latent-d2 RMAPPO at
   coefficients 0, 0.05, 0.15, 0.5 and 1.0. Direct gates reduce mean realized energy by 7.21% at
   coefficient 1.0 without a mean AUPRC loss in this short replay probe; latent-d2 changes only
@@ -188,8 +199,10 @@ transport/device-attestation adapter plus production signing and hardware interr
    when a retained architecture again shows a measured gap. Task-scale-2 v3 is the bounded repair
    for the current reconstruction gap; its remaining float delta is reported rather than used to
    justify an open-ended quantizer or epoch search.
-3. Extend the environment cost contract from local gates to forwarded hops, payload bytes, role
-   transitions and fault recovery. Compare direct gates, continuous latent and legacy role on
+3. The environment cost contract now covers local gates, forwarded hops, received messages and
+   payload, role updates/switch magnitude and one-shot fault recovery, with fixed normalization and
+   per-component reporting. Measure the five currently disabled event coefficients with isolated
+   PPK2 operator protocols before enabling them. Compare direct gates, continuous latent and legacy role on
    identical schedules. Stop widening both the coefficient and gate-only Intel budgets: latent-d2
    barely responds, corrected IPPO does not beat dense content, and 48-update RMAPPO does not close
    the causal-neighbor gap. The source-safe graph-propagation reconstruction entry gate now passes,

@@ -1,5 +1,45 @@
 # Progress
 
+## 2026-08-09 Chinese Dashboard, Concurrent P22 Retest, And Energy Events V2
+
+- Reworked the ResearchOps project dashboard into a complete Chinese interface rather than merely
+  translating headings. Objective/focus, validation gate, evidence, experiments, blockers and
+  operator actions now explain what each field means; the layout uses a compact gate rail, balanced
+  evidence/experiment grid and responsive single-column mobile view. HTTP, localized-content,
+  plugin validation, smoke and package tests passed. The source commit is `1ae4a3e`, plugin version
+  is `2.1.0+codex.20260809134344`, and the live service remains on `0.0.0.0:8765`.
+- Confirmed that `sudo usermod -aG dialout dodo` updated `/etc/group`. This already-running agent
+  process does not inherit the new group until a fresh login, so the audited Docker-group wrapper
+  was used only for the PPK serial path; the durable normal-user fix is nevertheless in place.
+- Completed the delayed simultaneous P22 Source Meter/read-only SWD diagnostic. The 24 s capture
+  contains 2,400,000 samples with zero counter gaps, invalid ranges or saturation. During the
+  powered 20 s interval, provisional mean/median/p95/p99 current was
+  846.9346/863.6129/950.6686/975.6275 uA. Twelve samples exceeded 20 mA and three exceeded 50 mA,
+  but the longest run over 50 mA was three samples and never met the 100-sample shutdown rule.
+  Raw SHA-256 was `05f8b31e21ebf92371b009a2adabfa6c1e725902419a2097394d44dddc961be0`.
+- In that same powered window, privileged xPack OpenOCD opened exact probe `001050215937`, identified
+  its nRF5340 J-Link OB and reported `VTarget=3.300V`, then again failed before DPIDR with
+  `Error connecting DP: cannot read IDR`. No erase, recover, program or reset was attempted. PPK2
+  sampling/output stopped cleanly. The unmarked, uncalibrated, non-paper raw diagnostic was deleted
+  after its integrity, current statistics and hash were recorded.
+- Upgraded the training energy contract to schema v2 while retaining schema-v1 compatibility. Five
+  action terms and five event terms now carry explicit source/evidence class; normalization is fixed
+  rather than silently changing as new events are measured. Received messages/payload elements,
+  role-update events, role-switch L1 and one-shot fault recovery propagate through the environment,
+  PPO reward, schedule manifest and evaluation component breakdown. Every unmeasured event remains
+  zero with `unmeasured_disabled` provenance.
+- A dry run bound schema v2, profile ID and the processed fingerprint
+  `a188c2d151af927fc751bb63dd0b8157723e1aea425cf323b43f5ea1d1bfc23e` into the CLI plan. A real
+  one-update CPU replay-PPO smoke then completed at 4.241234 uJ/node-step: compute 4.026599,
+  sensing 0.093316, communication 0.068368 and outgoing message 0.052951 uJ. Event contributions
+  were correctly zero pending measurement; received payload and role-update rates were still
+  reported. This is plumbing evidence, not convergence or Pareto-selection evidence.
+- Targeted tests pass `48 passed`; the complete suite passes `523 passed, 2 skipped in 49.99s`.
+  Compileall, `git diff --check` and the hand-written file audit pass with no file above 600 lines.
+  The research-engineering gauntlet accepted the medium-risk change: spec hash
+  `ede905da3142d5796046dff10ba55a319979b5f77b1015cab85a4296745f5061`, evidence SHA-256
+  `05e40325585454b997b575b077204a56ef58911817846208bf74c28c875955ce`.
+
 ## 2026-08-09 Live Dashboard, P22 Retest Gate, And Session-Hook Repair
 
 - After the latest J2 reconnect, all five configured SEGGER probes and PPK2 `D9BCD57B39C3`

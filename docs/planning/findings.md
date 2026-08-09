@@ -1,5 +1,33 @@
 # Findings
 
+## 2026-08-09 Energy-Feedback And Concurrent-Debug Boundary
+
+- SB40-open P22 wiring does permit current sampling while the J2-powered interface MCU/J-Link is
+  alive. A complete 24 s sample stream and simultaneous probe open establish concurrency; the
+  repeated pre-DPIDR failure is a target/interface attach defect, not evidence that profiling and
+  debug are fundamentally mutually exclusive.
+- A current trace without firmware markers or SWD/UART semantics cannot be promoted to model-energy
+  evidence. The new 846.93 uA powered mean is only a diagnostic operating regime; it must not update
+  the measured role/operator coefficients.
+- Energy-event extensibility requires a stable denominator. Schema v2 therefore freezes an explicit
+  normalization reference while adding received traffic, role update/switch and recovery terms.
+  Otherwise enabling one newly measured term would silently rescale every existing reward even at
+  an unchanged coefficient.
+- Counted activity and priced activity are separate. The environment now records all five event
+  classes, but coefficients without isolated PPK2 evidence remain exactly zero and are labeled
+  `unmeasured_disabled`. This supports later calibration without presenting guessed values as
+  energy measurements.
+- Role-transition regularization remains an algorithmic penalty separate from physical energy.
+  Charging the existing hold/switch penalty again as a measured event would double count it. A
+  future nonzero role-update energy coefficient requires an actor/kernel-skipping measurement, not
+  just a gate change in the Python policy.
+- Fault recovery is an edge-triggered event: it is emitted once after a node that was actually
+  disconnected recovers. Repeated `recover()` calls or later steady-state steps do not incur the
+  event again.
+- The Chinese dashboard is an operational view over compact generated state, not a source-code or
+  raw-artifact server. Its `0.0.0.0` binding has no authentication, so only non-secret summaries may
+  enter the published directory and the service should be stopped when remote access is unnecessary.
+
 ## 2026-08-09 Host-Control And Monitoring Boundary
 
 - J2 and PPK2 enumeration can be checked without serial permissions, but PPK control and UART log
