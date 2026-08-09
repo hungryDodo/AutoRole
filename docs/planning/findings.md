@@ -1,5 +1,24 @@
 # Findings
 
+## 2026-08-09 Host-Control And Monitoring Boundary
+
+- J2 and PPK2 enumeration can be checked without serial permissions, but PPK control and UART log
+  collection cannot. `/dev/ttyACM*` is `root:dialout` mode `0660`; normal membership plus a new
+  login session is the durable fix. Do not use a failed serial open as evidence about P22 wiring,
+  target current or SWD.
+- The SB40-open topology is specifically intended to allow simultaneous operations: J2 powers the
+  interface/J-Link domain while PPK2 Source Meter powers and samples P22 `VDD_nRF`. The remaining
+  question is repeatable target attach under that concurrent power state, not a fundamental
+  prohibition on profiling while J-Link is connected.
+- The project dashboard serves only its generated dashboard directory, not the repository root.
+  Binding it to all interfaces makes LAN/Tailscale access possible but provides no authentication;
+  it must contain no secrets or raw logs and should be stopped when remote visibility is not
+  needed.
+- The session-start failure was a ResearchOps packaging defect, not an AutoRole hook: the source
+  marketplace installed `hooks/hooks.json` with `python` and Gemini event vocabulary. The host has
+  only `python3`. Source installs now use the same Python 3/auto-detected Codex hook as packaged
+  Codex artifacts, with a regression assertion preventing the two files from diverging.
+
 ## 2026-08-09 Fixed-P22 Reconnect Boundary
 
 - USB enumeration is not target connectivity. After physical J2 cycles, the nRF5340 interface MCU

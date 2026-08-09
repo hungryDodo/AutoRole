@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-08-09 Live Dashboard, P22 Retest Gate, And Session-Hook Repair
+
+- After the latest J2 reconnect, all five configured SEGGER probes and PPK2 `D9BCD57B39C3`
+  enumerate again. Node 0 remains bound to probe `001050215937` and `/dev/ttyACM6`; this proves
+  interface enumeration only, not target SWD connectivity.
+- The planned concurrent P22 Source Meter/SWD window did not energize the target because the
+  current login cannot open PPK2 `/dev/ttyACM2`: the device is `root:dialout` mode `0660`, user
+  `dodo` is not in `dialout`, and non-interactive sudo is unavailable. No new current samples,
+  target read, erase or program were produced. The next gate is normal dialout membership plus a
+  new login session, followed by a bounded 3.0 V capture and simultaneous read-only DPIDR check.
+- Started the ResearchOps project dashboard on `0.0.0.0:8765`. Local, LAN
+  (`192.168.1.20:8765`) and Tailscale (`100.81.98.115:8765`) HTTP reads all passed. The server
+  publishes only `.researchops/state/dashboard`, and `.researchops/` is excluded locally through
+  `.git/info/exclude`; the AutoRole worktree remains clean.
+- Diagnosed the repeated session-start hook exit code 1 outside AutoRole: the installed
+  ResearchOps source hook invoked nonexistent `python` and forced the Gemini adapter. Updated the
+  source-installed conventional hook to the Python 3 Codex hook contract, added a source-hook
+  parity regression, refreshed the plugin cachebuster, reinstalled version
+  `2.1.0+codex.20260809132809`, and verified a SessionStart payload returns code 0. The plugin
+  repository passed validation, smoke, package and plugin-validation checks; commit `007be27` was
+  pushed to its main branch.
+
 ## 2026-08-09 J2 Replug Boundary And P22 Evidence Cleanup
 
 - Re-enumeration after the user's latest node-0 J2 replug remained complete: all five configured

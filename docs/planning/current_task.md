@@ -9,16 +9,20 @@ operator/resource Pareto profiling.
 
 Node 0 now uses the SB40-open, P22 SoC-only Source Meter path: SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply
-P22 `VDD_nRF`/DK ground. A 3.0 V preflight, bounded captures, target-specific SWD recovery,
-program/verify and a cold boot of the v3 scalar model all completed. PPK output is currently off.
+P22 `VDD_nRF`/DK ground. All five probes and the PPK2 enumerate after the latest J2 reconnect.
+The next concurrent Source Meter/read-only SWD test is host-blocked before target power-on because
+the current login lacks `dialout`; PPK output is currently off and no new sample or target read was
+produced.
 
 Two user-performed J2 interface-domain power cycles have now completed the diagnostic. The first
 cycle restored one SWD attach, program and verify, but a second attach failed after reset. The
 second cycle was tested without rewriting Flash: a PPK-powered cold start produced no node-0
 BOOT/STEP/TX telemetry, and the exact onboard probe again reported `VTarget = 3.300 V` but failed
 before reading the SWD DPIDR (`cannot read IDR`). PPK2 output and sampling are currently off. No
-additional switch, P22 or J2 manipulation is requested; the next hardware route is an independently
-powered external nRF52-capable probe on P18 or a fixture that can power-cycle the interface domain.
+additional switch, P22 or J2 manipulation is requested. First grant normal serial access and
+repeat one bounded P22-powered/read-only onboard-SWD window. If DPIDR still fails, the next hardware
+route is an independently powered external nRF52-capable probe on P18 or a fixture that can
+power-cycle the interface domain.
 
 This closes SoC-only source/current capture and one onboard-J-Link program/verify in the fixed
 wiring. It does not close repeated power-cycle/reflash automation. After the successful write,
