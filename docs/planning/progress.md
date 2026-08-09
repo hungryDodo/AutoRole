@@ -19,6 +19,12 @@
   (`-0.3850..-0.0352`) while exact return deltas span `-0.8950..+0.2194`. Result SHA-256 is
   `b39fac4181b72aedf2ad279d4db3f6a5c13af1eb252c9b5f516ada8ba6f9c55b`.
   Do not expand seeds or attribute the seed-7 Pareto movement to calibrated counterfactual credit.
+- Began the pre-ranked fallback with a minimal exact-forward/soft-backward duty scheduler. On a
+  frozen seed-31 trace of 256 steps x 7 nodes x 5 gates, including 0/1/0.5/0.25 edge cases, every
+  hard active bit is identical to the deployment `DutyCycleScheduler`. A smooth threshold supplies
+  finite nonzero gradients while forward credit remains exact. This closes scheduler-bit parity
+  only; cache, mailbox, payload and task-output tensorization remain the next gate. Fresh full tests
+  pass `569 passed, 2 skipped in 71.87s`.
 - A ResearchOps route worker ranked continuous COMA-style action credit first, exact-forward/soft-
   backward scheduling second and primal-dual energy budgeting third. An independent verifier
   revised the commitment: the current critic is only `V(s)`, continuous Beta marginalization and

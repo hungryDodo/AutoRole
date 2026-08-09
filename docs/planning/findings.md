@@ -33,6 +33,11 @@
   exact closed-loop returns contain both signs. Additional seeds, epochs or relaxed thresholds
   would conceal rather than repair that misspecification. Reject this action-Q route and advance to
   the pre-ranked exact-forward/soft-backward scheduler parity probe.
+- Exact-forward straight-through scheduling is feasible without changing deployment semantics: use
+  the hard threshold in the forward value and substitute only a smooth threshold derivative in the
+  backward graph. The first 8,960 active-bit comparisons are exact. This does not yet validate a
+  differentiable network/task surrogate; parity must next cover cache validity, mailbox delivery,
+  payload/hops and task outputs before any gradient-ranking claim.
 - The exact duty scheduler does expose sender externality under the frozen warm actor. Persistent
   high/low message interventions change other nodes' received content and later task outputs on the
   same source/mask/topology seed, with ten coordinates exceeding the frozen delivery and other-node

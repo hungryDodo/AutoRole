@@ -233,7 +233,9 @@ transport/device-attestation adapter plus production signing and hardware interr
    versus the frozen `0.30` gate. Do not expand seeds, add epochs or attribute the movement to
    calibrated action credit. Advance to the pre-ranked exact-forward/soft-backward scheduler route,
    beginning with exact active-bit/cache/payload/task parity and a frozen intervention-ranking
-   probe. Primal-dual energy budgeting remains deferred because it changes resource price without
+   probe. The first scheduler-only slice now matches 8,960/8,960 seeded active bits and preserves
+   finite gradients; extend parity to cache/mailbox/payload/task behavior before optimizing an
+   actor. Primal-dual energy budgeting remains deferred because it changes resource price without
    repairing credit.
 2. The digest marker firmware and exact-weight Zephyr image are ready. The replacement measurement
    target is node 3/probe `001050299869`, and its no-multimeter staged fixture check passed: bounded
