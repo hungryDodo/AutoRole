@@ -1,7 +1,8 @@
 schema: autorole.energy-cost-profile
-schema_version: 1
-profile_id: node0_ppk2_compute_v2_repeated_provisional
+schema_version: 2
+profile_id: node0_ppk2_compute_v3_structured_provisional
 paper_eligible: false
+normalization_reference_uj: 6.764587503629001
 provenance:
   platform: nRF52840 DK PCA10056
   node_id: 0
@@ -29,15 +30,41 @@ components_uj:
   sensing:
     value: 0.15
     source: legacy_default_placeholder_not_measured
+    evidence_class: proxy
   communication:
     value: 0.08
     source: legacy_rx_proxy_not_measured_or_duration_calibrated
+    evidence_class: proxy
   compute:
     value: 6.484587503629001
     source: ppk2_d2_nonrelay_mean_of_run_medians_five_independent_power_cycles
+    evidence_class: measured
   message:
     value: 0.05
     source: legacy_per_payload_element_placeholder_not_measured
+    evidence_class: proxy
   task:
     value: 0.0
     source: current_runtime_has_no_conditional_task_head_skip
+    evidence_class: zero_by_contract
+event_components_uj:
+  received_message:
+    value: 0.0
+    source: disabled_pending_isolated_ppk2_operator_measurement
+    evidence_class: unmeasured_disabled
+  received_payload_element:
+    value: 0.0
+    source: disabled_pending_isolated_ppk2_operator_measurement
+    evidence_class: unmeasured_disabled
+  role_update:
+    value: 0.0
+    source: disabled_pending_isolated_ppk2_operator_measurement
+    evidence_class: unmeasured_disabled
+  role_switch_l1:
+    value: 0.0
+    source: disabled_pending_isolated_ppk2_operator_measurement
+    evidence_class: unmeasured_disabled
+  fault_recovery:
+    value: 0.0
+    source: disabled_pending_isolated_ppk2_recovery_measurement
+    evidence_class: unmeasured_disabled

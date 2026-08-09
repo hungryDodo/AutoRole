@@ -7,8 +7,10 @@ import json
 from typing import Dict, Sequence
 
 from autorole.data.types import SensorGraphData
+from autorole.models.role_decoder import ACTION_NAMES
 from autorole.sim.data_replay import SAMPLING_POLICY
 from autorole.sim.replay_faults import SignalHoldoutSpec
+from autorole.train.energy_cost import EVENT_NAMES
 from autorole.train.replay_evaluation import RealizedResourceCost, make_replay_env
 from autorole.train.replay_topology import ReplayTopologySpec
 
@@ -25,6 +27,8 @@ def build_replay_schedule_manifest(
     topology_seed: int,
     resource_coefficient: float,
     resource_weights: Sequence[float],
+    resource_event_weights: Sequence[float] = (0.0, 0.0, 0.0, 0.0, 0.0),
+    resource_normalization_reference_uj: float | None = None,
     sampling_policy: str = SAMPLING_POLICY,
     topology_spec: ReplayTopologySpec | None = None,
     signal_holdout: SignalHoldoutSpec | None = None,
@@ -35,6 +39,8 @@ def build_replay_schedule_manifest(
         resource_coefficient,
         int(cfg["model"]["message_dim"]),
         resource_weights,
+        event_weights=resource_event_weights,
+        normalization_reference_uj=resource_normalization_reference_uj,
     )
     env = make_replay_env(
         data,
@@ -86,7 +92,11 @@ def build_replay_schedule_manifest(
         "sha256": hashlib.sha256(encoded).hexdigest(),
         "resource_cost": {
             "coefficient": float(resource_coefficient),
+            "action_names": list(ACTION_NAMES),
             "weights": [float(value) for value in resource_weights],
+            "event_names": list(EVENT_NAMES),
+            "event_weights": [float(value) for value in resource_event_weights],
+            "normalization_reference_uj": cost.normalization_reference_uj,
         },
     }
 

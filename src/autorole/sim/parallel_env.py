@@ -81,6 +81,8 @@ class AutoRoleParallelEnv:
         self._cached_messages: np.ndarray | None = None
         self._cached_predictions = np.zeros(len(self.possible_agents), dtype=np.float32)
         self._previous_role_gates: np.ndarray | None = None
+        self._disconnected_nodes: set[int] = set()
+        self._recovery_pending = np.zeros(len(self.possible_agents), dtype=bool)
 
     def _default_topology(self) -> Topology:
         assert self.batch is not None
@@ -157,6 +159,8 @@ class AutoRoleParallelEnv:
         )
         self._cached_predictions.fill(0.0)
         self._previous_role_gates = None
+        self._disconnected_nodes.clear()
+        self._recovery_pending.fill(False)
         self.agents = self.possible_agents.copy()
         observations = self._observations()
         coordinate_provenance = getattr(
@@ -223,6 +227,7 @@ class AutoRoleParallelEnv:
         role_gates = np.ones((node_count, len(ACTION_NAMES)), dtype=np.float32)
         parsed_messages = self._cached_messages.copy()
         parsed_tasks = self._cached_predictions.copy()
+        role_update_events = np.zeros(node_count, dtype=np.int64)
         parsed_actions: dict[str, dict] = {}
         for index, agent in enumerate(self.possible_agents):
             action = actions.get(agent, {})
@@ -239,6 +244,12 @@ class AutoRoleParallelEnv:
             role_gates[index] = gates
             parsed_messages[index] = message
             parsed_tasks[index] = float(task[0]) if task.size else 0.0
+            role_update = np.asarray(
+                action.get("role_update_event", 0), dtype=np.float32
+            ).reshape(-1)
+            if role_update.size != 1 or not np.isfinite(role_update[0]):
+                raise ValueError(f"{agent} role_update_event must be one finite scalar")
+            role_update_events[index] = int(bool(role_update[0]))
 
         execution = self.role_scheduler.step(role_gates)
         compute_active = execution.is_active("compute")
@@ -280,6 +291,7 @@ class AutoRoleParallelEnv:
             else np.abs(role_gates - self._previous_role_gates).sum(axis=1)
         )
         self._previous_role_gates = role_gates.copy()
+        recovery_events = self._recovery_pending.astype(np.int64)
         costs = {}
         for index, agent in enumerate(self.possible_agents):
             cost_action = {
@@ -293,9 +305,12 @@ class AutoRoleParallelEnv:
                 ),
                 "received_messages": int(received_messages[index]),
                 "received_payload_elements": int(received_payload_elements[index]),
+                "role_update_event": int(role_update_events[index]),
                 "role_switch_l1": float(role_switch_l1[index]),
+                "fault_recovery_event": int(recovery_events[index]),
             }
             costs[agent] = float(self.hardware_cost_model(cost_action))
+        self._recovery_pending.fill(False)
 
         target = self.batch.event_region[self.step_index]
         task_errors = np.where(
@@ -323,7 +338,9 @@ class AutoRoleParallelEnv:
                 ),
                 "received_messages": int(received_messages[index]),
                 "received_payload_elements": int(received_payload_elements[index]),
+                "role_update_event": int(role_update_events[index]),
                 "role_switch_l1": float(role_switch_l1[index]),
+                "fault_recovery_event": int(recovery_events[index]),
             }
             for index, agent in enumerate(self.possible_agents)
         }
@@ -341,12 +358,22 @@ class AutoRoleParallelEnv:
     def disconnect(self, node: int) -> None:
         if self.network is None:
             raise RuntimeError("reset() must be called before injecting faults")
-        self.network.disconnect(node)
+        index = int(node)
+        if not 0 <= index < len(self.possible_agents):
+            raise ValueError("disconnected node is outside the environment")
+        self.network.disconnect(index)
+        self._disconnected_nodes.add(index)
 
     def recover(self, node: int) -> None:
         if self.network is None:
             raise RuntimeError("reset() must be called before recovery")
-        self.network.recover(node)
+        index = int(node)
+        if not 0 <= index < len(self.possible_agents):
+            raise ValueError("recovered node is outside the environment")
+        self.network.recover(index)
+        if index in self._disconnected_nodes:
+            self._disconnected_nodes.remove(index)
+            self._recovery_pending[index] = True
 
 
 __all__ = ["AutoRoleParallelEnv", "HardwareCostModel", "zero_hardware_cost"]

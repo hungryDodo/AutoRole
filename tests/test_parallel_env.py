@@ -177,6 +177,48 @@ def test_task_gate_off_is_penalized_as_abstention_not_negative_prediction():
     assert all(info["task_error"] == 0.75 for info in infos.values())
 
 
+def test_parallel_env_emits_role_update_and_one_shot_recovery_cost_events():
+    cfg = load_config("configs/continuous_role_smoke.yaml")
+    cfg["data"]["num_nodes"] = 2
+    cfg["data"]["num_steps"] = 2
+    cfg["graph"]["max_neighbors"] = 1
+    topology = named_topology(2, "line", max_neighbors=1)
+    observed = []
+
+    def record_cost(action):
+        observed.append(action.copy())
+        return 0.0
+
+    env = AutoRoleParallelEnv(
+        cfg,
+        physical_topology=topology,
+        communication_topology=topology,
+        hardware_cost_model=record_cost,
+    )
+    env.reset(seed=13)
+    env.disconnect(1)
+    env.recover(1)
+    actions = {
+        agent: {
+            "message": np.ones(cfg["model"]["message_dim"], dtype=np.float32),
+            "task": [0.0],
+            "role_action": [1.0] * 5,
+            "role_update_event": index == 1,
+        }
+        for index, agent in enumerate(env.possible_agents)
+    }
+
+    _, _, _, _, first = env.step(actions)
+    _, _, _, _, second = env.step(actions)
+
+    assert first["node_1"]["role_update_event"] == 1
+    assert first["node_1"]["fault_recovery_event"] == 1
+    assert first["node_0"]["fault_recovery_event"] == 0
+    assert second["node_1"]["fault_recovery_event"] == 0
+    assert observed[1]["fault_recovery_event"] == 1
+    assert observed[3]["fault_recovery_event"] == 0
+
+
 def test_duty_cycle_scheduler_is_seed_free_and_fractional():
     scheduler = DutyCycleScheduler(1)
     gates = np.full((1, 5), 0.5, dtype=np.float32)

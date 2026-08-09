@@ -408,8 +408,20 @@ def test_pairing_hash_depends_on_windows_not_resource_penalty() -> None:
         **common, resource_coefficient=0.0, resource_weights=(1, 1, 1, 1, 1)
     )
     measured = build_replay_schedule_manifest(
-        **common, resource_coefficient=0.15, resource_weights=(0.15, 0.08, 6.46, 0.05, 0)
+        **common,
+        resource_coefficient=0.15,
+        resource_weights=(0.15, 0.08, 6.46, 0.05, 0),
+        resource_event_weights=(0.1, 0.2, 0.3, 0.4, 0.5),
+        resource_normalization_reference_uj=7.5,
     )
 
     assert baseline["sha256"] == measured["sha256"]
     assert baseline["resource_cost"] != measured["resource_cost"]
+    assert measured["resource_cost"]["event_names"] == [
+        "received_message",
+        "received_payload_element",
+        "role_update",
+        "role_switch_l1",
+        "fault_recovery",
+    ]
+    assert measured["resource_cost"]["normalization_reference_uj"] == 7.5

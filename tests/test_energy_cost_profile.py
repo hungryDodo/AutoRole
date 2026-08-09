@@ -17,15 +17,43 @@ def test_provisional_energy_profile_fails_closed_by_default():
         load_energy_cost_profile(PROFILE)
 
 
+def test_schema_v1_profile_retains_legacy_zero_event_compatibility(tmp_path):
+    legacy = tmp_path / "legacy.yaml"
+    legacy.write_text(
+        """schema: autorole.energy-cost-profile
+schema_version: 1
+paper_eligible: true
+components_uj:
+  sensing: {value: 1, source: legacy}
+  communication: {value: 2, source: legacy}
+  compute: {value: 3, source: legacy}
+  message: {value: 4, source: legacy}
+  task: {value: 5, source: legacy}
+""",
+        encoding="utf-8",
+    )
+
+    profile = load_energy_cost_profile(legacy)
+
+    assert profile.schema_version == 1
+    assert profile.weights_uj == (1, 2, 3, 4, 5)
+    assert profile.event_weights_uj == (0.0,) * 5
+    assert profile.normalization_reference_uj == 15
+
+
 def test_provisional_energy_profile_preserves_measured_and_proxy_sources():
     profile = load_energy_cost_profile(PROFILE, allow_provisional=True)
 
+    assert profile.schema_version == 2
     assert profile.paper_eligible is False
     assert profile.weights_uj[2] == pytest.approx(6.484587503629001)
     assert "ppk2" in profile.sources[2]
     assert "not_measured" in profile.sources[0]
     assert profile.provenance["independent_power_cycles"] == 5
     assert len(profile.provenance["raw_sha256"]) == 5
+    assert profile.event_weights_uj == (0.0,) * 5
+    assert profile.event_evidence_classes == ("unmeasured_disabled",) * 5
+    assert profile.normalization_reference_uj == pytest.approx(sum(profile.weights_uj))
     assert profile.sha256
 
 
@@ -41,3 +69,41 @@ def test_realized_resource_cost_reports_energy_and_normalized_penalty():
     assert cost.energy_uj(three_hops) == pytest.approx(
         profile.weights_uj[2] + 3 * 0.025
     )
+
+
+def test_realized_resource_cost_breaks_down_received_role_and_recovery_events():
+    cost = RealizedResourceCost(
+        0.5,
+        message_dim=4,
+        weights=(0, 0, 1, 2, 0),
+        event_weights=(3, 0.25, 4, 0.5, 7),
+        normalization_reference_uj=10,
+    )
+    action = {
+        "role_active": [0, 0, 1, 1, 0],
+        "payload_elements": 2,
+        "attempted_hops": 3,
+        "received_messages": 2,
+        "received_payload_elements": 5,
+        "role_update_event": 1,
+        "role_switch_l1": 1.5,
+        "fault_recovery_event": 1,
+    }
+
+    breakdown = cost.breakdown_uj(action)
+
+    assert breakdown["action"]["compute"] == pytest.approx(1)
+    assert breakdown["action"]["message"] == pytest.approx(3)
+    assert breakdown["event"] == pytest.approx(
+        {
+            "received_message": 6,
+            "received_payload_element": 1.25,
+            "role_update": 4,
+            "role_switch_l1": 0.75,
+            "fault_recovery": 7,
+        }
+    )
+    assert breakdown["total_uj"] == pytest.approx(23)
+    assert cost.energy_uj(action) == pytest.approx(23)
+    assert cost.utilization(action) == pytest.approx(2.3)
+    assert cost(action) == pytest.approx(1.15)

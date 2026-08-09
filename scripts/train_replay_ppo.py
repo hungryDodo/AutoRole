@@ -278,6 +278,8 @@ def main() -> None:
         parser.error(str(error))
     energy_profile = None
     resource_weights = ReplayPPOConfig().resource_weights
+    resource_event_weights = ReplayPPOConfig().resource_event_weights
+    resource_normalization_reference_uj = None
     if args.energy_profile:
         try:
             energy_profile = load_energy_cost_profile(
@@ -287,6 +289,10 @@ def main() -> None:
         except (OSError, ValueError) as error:
             parser.error(str(error))
         resource_weights = energy_profile.weights_uj
+        resource_event_weights = energy_profile.event_weights_uj
+        resource_normalization_reference_uj = (
+            energy_profile.normalization_reference_uj
+        )
     plan = {
         "dry_run": bool(args.dry_run),
         "run_kind": "exploratory",
@@ -384,6 +390,10 @@ def main() -> None:
                     learning_rate=args.learning_rate,
                     resource_coefficient=coefficient,
                     resource_weights=resource_weights,
+                    resource_event_weights=resource_event_weights,
+                    resource_normalization_reference_uj=(
+                        resource_normalization_reference_uj
+                    ),
                     topology_kind=args.topology,
                     topology_seed=args.topology_seed,
                     selection_seed=args.selection_seed,

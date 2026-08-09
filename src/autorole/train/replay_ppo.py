@@ -56,6 +56,8 @@ class ReplayPPOConfig:
     role_latent_dim: int = 5
     resource_coefficient: float = 0.05
     resource_weights: tuple[float, ...] = (1.0, 1.0, 1.0, 1.0, 0.5)
+    resource_event_weights: tuple[float, ...] = (0.0, 0.0, 0.0, 0.0, 0.0)
+    resource_normalization_reference_uj: float | None = None
     topology_kind: str = "ring"
     topology_seed: int = 23
     selection_seed: int = 7
@@ -109,6 +111,18 @@ class ReplayPPOConfig:
             raise ValueError("learning rate, concentration and role latent dimension must be positive")
         if not 0 <= self.clip_ratio < 1 or self.resource_coefficient < 0:
             raise ValueError("clip ratio or resource coefficient is invalid")
+        if (
+            len(self.resource_weights) != 5
+            or len(self.resource_event_weights) != 5
+            or min((*self.resource_weights, *self.resource_event_weights)) < 0
+            or not np.isfinite((*self.resource_weights, *self.resource_event_weights)).all()
+        ):
+            raise ValueError("resource action/event weights must be five finite non-negative values")
+        if self.resource_normalization_reference_uj is not None and (
+            not np.isfinite(self.resource_normalization_reference_uj)
+            or self.resource_normalization_reference_uj <= 0
+        ):
+            raise ValueError("resource normalization reference must be finite and positive")
         if not 0.0 <= self.signal_holdout_fraction < 1.0:
             raise ValueError("signal holdout fraction must be in [0, 1)")
         if self.signal_holdout_channel < 0 or self.signal_holdout_seed < 0:
@@ -153,12 +167,18 @@ def _critic_sequence(critic: nn.Module, mode: str, rollout: ReplayRollout):
     return values.reshape(time_steps, batch, *trailing)
 
 
-def _validate_replay_length(data: SensorGraphData, cfg: Dict, algorithm: ReplayPPOConfig) -> None:
-    cost = RealizedResourceCost(
+def _resource_cost(cfg: Dict, algorithm: ReplayPPOConfig) -> RealizedResourceCost:
+    return RealizedResourceCost(
         algorithm.resource_coefficient,
         int(cfg["model"]["message_dim"]),
         algorithm.resource_weights,
+        event_weights=algorithm.resource_event_weights,
+        normalization_reference_uj=algorithm.resource_normalization_reference_uj,
     )
+
+
+def _validate_replay_length(data: SensorGraphData, cfg: Dict, algorithm: ReplayPPOConfig) -> None:
+    cost = _resource_cost(cfg, algorithm)
     env = make_replay_env(
         data,
         cfg,
@@ -192,11 +212,7 @@ def _collect_rollout(
     device: torch.device,
 ) -> ReplayRollout:
     torch.manual_seed(int(rollout_seed))
-    cost_model = RealizedResourceCost(
-        algorithm.resource_coefficient,
-        int(cfg["model"]["message_dim"]),
-        algorithm.resource_weights,
-    )
+    cost_model = _resource_cost(cfg, algorithm)
     envs = [
         make_replay_env(
             data,
@@ -271,6 +287,7 @@ def _collect_rollout(
                 agents,
                 applied.gates,
                 batch_index=env_index,
+                role_update_mask=applied.update_mask,
             )
             next_obs, rewards, _, truncations, infos = env.step(actions)
             ordered_rewards = np.asarray(
@@ -414,11 +431,7 @@ def train_replay_ppo(
         policy.trainable_parameters(), lr=algorithm.learning_rate
     )
     critic_optimizer = torch.optim.Adam(critic.parameters(), lr=algorithm.learning_rate)
-    cost_model = RealizedResourceCost(
-        algorithm.resource_coefficient,
-        int(cfg["model"]["message_dim"]),
-        algorithm.resource_weights,
-    )
+    cost_model = _resource_cost(cfg, algorithm)
     evaluation_kwargs = dict(
         split=evaluation_split,
         episodes=algorithm.evaluation_episodes,
@@ -453,6 +466,10 @@ def train_replay_ppo(
             topology_seed=algorithm.topology_seed,
             resource_coefficient=algorithm.resource_coefficient,
             resource_weights=algorithm.resource_weights,
+            resource_event_weights=algorithm.resource_event_weights,
+            resource_normalization_reference_uj=(
+                algorithm.resource_normalization_reference_uj
+            ),
             sampling_policy=algorithm.sampling_policy,
             topology_spec=algorithm.topology_spec(),
             signal_holdout=algorithm.signal_holdout_spec(),
@@ -468,6 +485,10 @@ def train_replay_ppo(
             topology_seed=algorithm.topology_seed,
             resource_coefficient=algorithm.resource_coefficient,
             resource_weights=algorithm.resource_weights,
+            resource_event_weights=algorithm.resource_event_weights,
+            resource_normalization_reference_uj=(
+                algorithm.resource_normalization_reference_uj
+            ),
             sampling_policy=algorithm.sampling_policy,
             topology_spec=algorithm.topology_spec(),
             signal_holdout=algorithm.signal_holdout_spec(),

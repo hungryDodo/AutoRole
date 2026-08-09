@@ -155,6 +155,8 @@ def evaluate_role_update_sweep(
         topology_seed=topology_seed,
         resource_coefficient=cost_model.coefficient,
         resource_weights=cost_model.weights,
+        resource_event_weights=cost_model.event_weights,
+        resource_normalization_reference_uj=cost_model.normalization_reference_uj,
         sampling_policy=sampling_policy,
         topology_spec=topology_spec,
         signal_holdout=signal_holdout,

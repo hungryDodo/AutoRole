@@ -20,6 +20,7 @@ from autorole.sim.role_transition import RoleUpdateConfig, RoleUpdateController
 from autorole.train.replay_policy import ReplayRolePolicy
 from autorole.train.replay_topology import ReplayTopologySpec, resolve_replay_topologies
 from autorole.train.evaluation import select_f1_threshold
+from autorole.train.resource_cost import RealizedResourceCost
 
 
 REPLAY_EVALUATION_PROTOCOL = "system_and_selective_task_metrics_v2"
@@ -31,51 +32,6 @@ class ObservationTensors:
     sensor_mask: torch.Tensor
     mailbox_message: torch.Tensor
     mailbox_metadata: torch.Tensor
-
-
-class RealizedResourceCost:
-    """Cost realized scheduled work, rather than requested gate values."""
-
-    def __init__(
-        self,
-        coefficient: float,
-        message_dim: int,
-        weights: Sequence[float] = (1.0, 1.0, 1.0, 1.0, 0.5),
-    ):
-        if coefficient < 0:
-            raise ValueError("resource cost coefficient must be non-negative")
-        if message_dim <= 0 or len(weights) != 5 or min(weights) < 0:
-            raise ValueError("resource cost requires message_dim>0 and five non-negative weights")
-        self.coefficient = float(coefficient)
-        self.message_dim = int(message_dim)
-        self.weights = np.asarray(weights, dtype=np.float32)
-        if not float(self.weights.sum()):
-            raise ValueError("at least one resource weight must be positive")
-
-    def vector(self, action: dict) -> np.ndarray:
-        active = np.asarray(action["role_active"], dtype=np.float32)
-        if active.shape != (5,):
-            raise ValueError("role_active must contain five realized scheduler values")
-        vector = active.copy()
-        hop_count = float(action.get("attempted_hops", 1.0))
-        if hop_count < 0:
-            raise ValueError("attempted_hops must be non-negative")
-        vector[3] = (
-            active[3]
-            * float(action["payload_elements"])
-            / self.message_dim
-            * hop_count
-        )
-        return vector
-
-    def __call__(self, action: dict) -> float:
-        return self.coefficient * self.utilization(action)
-
-    def energy_uj(self, action: dict) -> float:
-        return float(self.vector(action) @ self.weights)
-
-    def utilization(self, action: dict) -> float:
-        return float(self.energy_uj(action) / self.weights.sum())
 
 
 def observations_to_tensors(
@@ -182,16 +138,33 @@ def make_replay_env(
 
 
 def environment_actions(
-    output, agents: Sequence[str], gates: torch.Tensor, *, batch_index: int = 0
+    output,
+    agents: Sequence[str],
+    gates: torch.Tensor,
+    *,
+    batch_index: int = 0,
+    role_update_mask=None,
 ) -> dict:
     messages = output.outgoing.detach().cpu().numpy()[batch_index]
     tasks = output.task_probability.detach().cpu().numpy()[batch_index]
     gate_values = gates.detach().cpu().numpy()[batch_index]
+    if role_update_mask is None:
+        update_values = np.zeros(len(agents), dtype=bool)
+    else:
+        raw_updates = (
+            role_update_mask.detach().cpu().numpy()
+            if isinstance(role_update_mask, torch.Tensor)
+            else np.asarray(role_update_mask)
+        )
+        update_values = raw_updates[batch_index] if raw_updates.ndim == 2 else raw_updates
+        if update_values.shape != (len(agents),):
+            raise ValueError("role_update_mask must have shape [nodes] or [batch, nodes]")
     return {
         agent: {
             "message": messages[index],
             "task": np.asarray([tasks[index]], dtype=np.float32),
             "role_action": gate_values[index],
+            "role_update_event": bool(update_values[index]),
         }
         for index, agent in enumerate(agents)
     }
@@ -293,6 +266,9 @@ def evaluate_replay_policy(
     attempted_hops: list[int] = []
     attempted_hop_payload_elements: list[int] = []
     received_messages: list[int] = []
+    received_payload_elements: list[int] = []
+    fault_recoveries: list[int] = []
+    energy_breakdowns: list[dict] = []
     task_active: list[bool] = []
     held_membership: list[bool] = []
     run_ids: list[str | None] = []
@@ -378,7 +354,12 @@ def evaluate_replay_policy(
             applied_gates = torch.as_tensor(
                 decision.gates[None], dtype=output.gate_mean.dtype, device=device
             )
-            actions = environment_actions(output, env.possible_agents, applied_gates)
+            actions = environment_actions(
+                output,
+                env.possible_agents,
+                applied_gates,
+                role_update_mask=decision.update_mask,
+            )
             observations, step_rewards, _, truncations, infos = env.step(actions)
             for node_index, agent in enumerate(env.possible_agents):
                 info = infos[agent]
@@ -389,6 +370,7 @@ def evaluate_replay_policy(
                 costs.append(float(info["hardware_cost"]))
                 utilizations.append(cost_model.utilization(info))
                 energies_uj.append(cost_model.energy_uj(info))
+                energy_breakdowns.append(cost_model.breakdown_uj(info))
                 active.append(np.asarray(info["role_active"], dtype=np.float32))
                 requested.append(np.asarray(info["role_gates"], dtype=np.float32))
                 proposed.append(proposed_gates[node_index])
@@ -398,6 +380,10 @@ def evaluate_replay_policy(
                     int(info["attempted_hop_payload_elements"])
                 )
                 received_messages.append(int(info["received_messages"]))
+                received_payload_elements.append(
+                    int(info["received_payload_elements"])
+                )
+                fault_recoveries.append(int(info["fault_recovery_event"]))
                 task_active.append(is_task_active)
                 held_membership.append(bool(held_nodes[node_index]))
                 role_updates.append(bool(decision.update_mask[node_index]))
@@ -502,6 +488,13 @@ def evaluate_replay_policy(
     proposed_array = np.stack(proposed)
     event_source_array = np.stack(event_sources)
     transition_config = role_update_config or RoleUpdateConfig()
+    energy_component_means = {
+        group: {
+            name: float(np.mean([row[group][name] for row in energy_breakdowns]))
+            for name in energy_breakdowns[0][group]
+        }
+        for group in ("action", "event")
+    }
     return {
         **metrics,
         **held_summary,
@@ -539,6 +532,7 @@ def evaluate_replay_policy(
         "mean_hardware_cost": float(np.mean(costs)),
         "mean_resource_utilization": float(np.mean(utilizations)),
         "mean_realized_energy_uj": float(np.mean(energies_uj)),
+        "mean_realized_energy_components_uj": energy_component_means,
         "requested_gate_mean": requested_array.mean(axis=0).tolist(),
         "proposed_gate_mean": proposed_array.mean(axis=0).tolist(),
         "realized_active_rate": active_array.mean(axis=0).tolist(),
@@ -548,6 +542,8 @@ def evaluate_replay_policy(
             np.mean(attempted_hop_payload_elements)
         ),
         "mean_received_messages": float(np.mean(received_messages)),
+        "mean_received_payload_elements": float(np.mean(received_payload_elements)),
+        "fault_recovery_event_rate": float(np.mean(fault_recoveries)),
         "role_update_mode": transition_config.mode,
         "role_update_rate": float(np.mean(role_updates)),
         "mean_gate_switch_l1": float(np.mean(gate_switches)),
