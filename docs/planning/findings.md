@@ -1,5 +1,17 @@
 # Findings
 
+## 2026-08-09 Synthetic Propagation Entry-Gate Boundary
+
+- A virtual graph attached to independent sensor views is not enough for a neighbor-information
+  claim. For this entry task, the same seeded directed graph defines signal lag/attenuation and
+  allowed communication, while source group and split boundaries prevent causal leakage.
+- Passing a train-fitted local-plus-neighbor regression gate proves only that the constructed task
+  contains incremental causal neighbor information. It does not prove physical Indoor Fire
+  geometry, local policy realizability, CTDE convergence or deployable role dynamics.
+- Freeze all channels, seed, topology construction, thresholds and stop rules before opening the
+  validation result. A failure ends this route without tuning; a pass admits one bounded CTDE seed,
+  not a seed sweep. The held-out test remains unavailable to both gate and follow-up selection.
+
 ## 2026-08-09 Deployable Quality-Evidence Boundary
 
 - A resource/energy/runtime evidence chain does not make an unbound quality scalar trustworthy.

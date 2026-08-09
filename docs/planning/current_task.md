@@ -20,6 +20,15 @@ all three blocks, but static neighbor reporting beats local hold by only 0.78% v
 entry gate. Do not implement a causal selector or CTDE from this result. Advance to the pre-ranked
 Indoor Fire joint virtual-propagation task, keeping synthetic graph/event provenance explicit.
 
+The Indoor Fire entry contract is now frozen before execution. It uses only PM channels 0/1 from
+`indoor_fire_pm_fold_0`, preserves the source scenario groups and train/validation/test split, and
+generates sixteen seeded causal views whose communication edges also define synthetic propagation
+delay. A train-fitted previous-local baseline is compared with previous local plus incoming-neighbor
+history on validation only. Every channel must reduce aggregate RMSE by at least 10% and improve at
+least 80% of eligible nodes. Failure stops the route without threshold/topology tuning; success
+allows exactly one bounded CTDE seed. The dry-run estimates 8,107,264 B for dense `x+mask` and is
+write-free. This is an exploratory task-information gate, never physical Indoor Fire geometry.
+
 The earlier node-0 fixture established the SB40-open, P22 SoC-only Source Meter path:
 SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply

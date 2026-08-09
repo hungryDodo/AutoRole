@@ -1,5 +1,20 @@
 # Progress
 
+## 2026-08-09 Indoor Fire Propagation Entry Contract
+
+- Added a frozen, validation-only entry gate for the pre-ranked Indoor Fire route. It verifies the
+  exact source fingerprint, permits only the declared two PM channels, retains group/split-safe
+  causal virtualization and labels the graph as joint synthetic propagation plus communication,
+  not physical geometry.
+- The comparison and stop rule are fail-closed: fit on train, evaluate on validation, keep test
+  unopened, require every channel to achieve at least 10% aggregate RMSE reduction and 80% improved
+  nodes, then allow only one bounded CTDE seed. Failure forbids post-hoc threshold or topology
+  tuning. Existing artifacts cannot be overwritten and all outputs remain under `_exploratory`.
+- The write-free CLI dry-run binds contract SHA-256
+  `9eb022221b48a0f0bca107dab5557031cc855f30187bf757c86a08a467425074`, source fingerprint
+  `435d6e5f...` and an 8,107,264 B dense `x+mask` estimate. Focused propagation/virtual-view tests
+  pass `11`; compileall and `git diff --check` pass. No hardware was touched and PPK2 stayed off.
+
 ## 2026-08-09 Fixture Truth, Fleet Executor, And Runtime-Pareto Closure
 
 - Corrected the default unattended fixture from stale node 0 to node 3/probe `001050299869`, and

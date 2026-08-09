@@ -1,0 +1,38 @@
+schema: autorole.propagation-entry-gate
+schema_version: 1
+status: frozen_exploratory
+claim_scope: joint_synthetic_propagation_and_communication_not_physical_geometry
+source:
+  processed: data/processed/official/indoor_fire_pm_fold_0
+  fingerprint: 435d6e5f0215f2d10737d2e2a21f33adb2e7a8fa72559edb56a486dee31405df
+  source_node: 0
+  channels: [0, 1]
+  held_out_test_consulted: false
+virtual_views:
+  num_nodes: 16
+  max_lag: 8
+  noise_std: 0.01
+  gain_min: 0.9
+  gain_max: 1.1
+  lag_strategy: graph_distance
+  lag_per_hop: 1
+  attenuation_per_hop: 0.9
+  topology_kind: random_connected
+  max_neighbors: 4
+  coordinate_area_m: [4.0, 4.0]
+  seed: 71
+gate:
+  baseline: previous_local_value
+  candidate: previous_local_value_plus_previous_incoming_neighbor_mean
+  fit_split: train
+  evaluation_split: val
+  min_train_samples: 256
+  min_val_samples: 128
+  min_rmse_reduction: 0.10
+  min_improved_node_fraction: 0.80
+  pass_rule: every_declared_channel_passes
+  on_pass: allow_one_bounded_indoor_fire_ctde_seed
+  on_failure: stop_without_threshold_or_topology_tuning
+outputs:
+  processed: data/processed/_exploratory/indoor_fire_pm_graphprop16_seed71
+  report: runs/fire_cv/_exploratory/indoor_fire_pm_graphprop_gate_v1.json
