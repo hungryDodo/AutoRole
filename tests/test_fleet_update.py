@@ -37,6 +37,27 @@ def _inputs(
     artifact = tmp_path / "autorole-v2.bin"
     artifact.write_bytes(b"deterministic-nrf52840-image-v2")
     target_hash = _digest(artifact.read_bytes())
+    rollback_images = []
+    rollback_image_ids = {}
+    current_hashes = {}
+    for node in range(node_count):
+        if node == node_count - 1:
+            current_hashes[node] = target_hash
+            rollback_image_ids[node] = "shared-release"
+            continue
+        rollback = tmp_path / f"autorole-v1-node-{node}.bin"
+        rollback.write_bytes(f"old-{node}".encode())
+        current_hashes[node] = _digest(rollback.read_bytes())
+        rollback_image_ids[node] = f"rollback-node-{node}"
+        rollback_images.append(
+            {
+                "image_id": rollback_image_ids[node],
+                "version": f"1.0.{node}",
+                "artifact_path": rollback.name,
+                "sha256": current_hashes[node],
+                "size_bytes": rollback.stat().st_size,
+            }
+        )
     capability_cycle = (
         ["ble_smp", "wired_usb_dfu"],
         ["ble_smp"],
@@ -53,11 +74,7 @@ def _inputs(
                 "node_id": node,
                 "hardware_uid": f"52840-{node:04d}",
                 "probe_serial": f"probe-{node:04d}",
-                "current_image_sha256": (
-                    target_hash
-                    if node == node_count - 1
-                    else _digest(f"old-{node}".encode())
-                ),
+                "current_image_sha256": current_hashes[node],
                 "transport_capabilities": capability_cycle[node % len(capability_cycle)],
             }
             for node in reversed(range(node_count))
@@ -76,18 +93,16 @@ def _inputs(
                 "artifact_path": artifact.name,
                 "sha256": target_hash,
                 "size_bytes": artifact.stat().st_size,
-            }
+            },
+            *rollback_images,
         ],
         "targets": [
             {
                 "node_id": node,
                 "hardware_uid": f"52840-{node:04d}",
-                "expected_current_image_sha256": (
-                    target_hash
-                    if node == node_count - 1
-                    else _digest(f"old-{node}".encode())
-                ),
+                "expected_current_image_sha256": current_hashes[node],
                 "image_id": "shared-release",
+                "rollback_image_id": rollback_image_ids[node],
             }
             for node in reversed(range(node_count))
         ],
@@ -127,8 +142,9 @@ def test_rollout_plan_is_deterministic_batched_and_explicitly_non_executing(
     assert first["execution_mode"] == "dry_run_read_only"
     assert first["ready_to_execute"] is False
     assert first["execution_blocker"] == (
-        "transport_executor_and_restorable_rollback_artifacts_not_implemented"
+        "real_transport_and_device_attestation_not_implemented"
     )
+    assert first["rollback_artifacts_bound"] is True
     assert first["claim_scope"] == "host_plan_only_no_dfu_or_ota_transport_execution"
     assert first["targeted_node_count"] == 6
     assert first["planned_update_count"] == 5
@@ -172,7 +188,8 @@ def test_rollout_plan_is_deterministic_batched_and_explicitly_non_executing(
         "failure_policy": "rollback_all_unconfirmed_nodes_before_any_confirmation",
     }
     assert "manual_recovery" in first["batches"][1]["partial_confirmation_failure_policy"]
-    assert nodes[0]["rollback"]["ready"] is False
+    assert nodes[0]["rollback"]["ready"] is True
+    assert nodes[0]["rollback"]["artifact_sha256"] == nodes[0]["current_image_sha256"]
     assert nodes[0]["rollback"]["success_state"] == "rolled_back"
     assert nodes[0]["rollback"]["failure_state"] == "manual_recovery_required"
     assert len(first["plan_sha256"]) == 64
@@ -215,6 +232,10 @@ def test_thirty_node_plan_keeps_one_canary_and_bounded_batches(tmp_path: Path) -
             ),
             "duplicate hardware_uid",
         ),
+        (
+            lambda fleet, update: update["targets"][0].pop("rollback_image_id"),
+            "missing fields",
+        ),
     ],
 )
 def test_manifest_validation_fails_closed(
@@ -244,6 +265,13 @@ def test_artifact_and_transport_mismatches_block_the_whole_plan(tmp_path: Path) 
     loaded_fleet = load_fleet_manifest(fleet_path)
     loaded_update = load_update_manifest(update_path)
     (tmp_path / "autorole-v2.bin").write_bytes(b"changed-after-validation")
+    with pytest.raises(ValueError, match="artifact .* changed"):
+        build_rollout_plan(loaded_fleet, loaded_update)
+
+    fleet_path, update_path, _, _, _ = _inputs(tmp_path)
+    loaded_fleet = load_fleet_manifest(fleet_path)
+    loaded_update = load_update_manifest(update_path)
+    (tmp_path / "autorole-v1-node-0.bin").write_bytes(b"changed-rollback")
     with pytest.raises(ValueError, match="artifact .* changed"):
         build_rollout_plan(loaded_fleet, loaded_update)
 
@@ -317,6 +345,17 @@ def test_plan_binds_fleet_revision_hardware_identity_and_current_hash(tmp_path: 
     update["targets"][0]["expected_current_image_sha256"] = "a" * 64
     update_path.write_text(yaml.safe_dump(update), encoding="utf-8")
     with pytest.raises(ValueError, match="current image hash mismatch"):
+        build_rollout_plan(
+            load_fleet_manifest(fleet_path),
+            load_update_manifest(update_path),
+        )
+
+    fleet_path, update_path, fleet, update, _ = _inputs(tmp_path)
+    update["targets"][0]["rollback_image_id"] = update["targets"][1][
+        "rollback_image_id"
+    ]
+    update_path.write_text(yaml.safe_dump(update), encoding="utf-8")
+    with pytest.raises(ValueError, match="rollback artifact hash mismatch"):
         build_rollout_plan(
             load_fleet_manifest(fleet_path),
             load_update_manifest(update_path),

@@ -3,11 +3,11 @@
 ## Decision
 
 PPK2 D0--D7 are sampled digital inputs and cannot program the nRF52840. The default development
-path remains the reversible onboard J-Link workflow, but target power must stay valid: either keep
-PPK2 at a monitored 3.0 V while SW10=`ON` and SW6 is moved to `DEFAULT`, or isolate the PPK path and
-set SW10=`OFF` before standard J2-powered flashing. Then release the debugger, return SW6 to
-`nRF ONLY`, select SW10=`ON`, and power-cycle PPK2 for measurement. This costs
-no application Flash or SRAM.
+path is now the SB40-open P22 fixture: SW6=`DEFAULT`, SW9=`VDD`, SW10=`OFF`, J2 continuously powers
+the interface MCU/J-Link, and PPK2 VOUT powers the target-side `VDD_nRF`. One recover/program/
+verify/boot completed in that fixed wiring. Repeated SWD reconnect after a later PPK target-power
+cycle is still unresolved, so wired service remains the default direction but is not yet called a
+fully unattended loop. This path consumes no application Flash or SRAM.
 
 OTA remains a fallback, not the current default. An active debugger changes nRF52840 power, but a
 wireless updater also has non-zero resource and energy cost:
@@ -36,17 +36,21 @@ passed an update transfer or recovery test.
 
 ## Host-only fleet preparation
 
-The versioned `autorole.fleet.v1` and `autorole.fleet-update.v1` manifests bind every target to a
+The versioned `autorole.fleet.v1` and `autorole.fleet-update.v2` manifests bind every target to a
 node ID, hardware UID, expected current image SHA-256, target artifact SHA-256 and declared
-transport capability. The read-only planner rejects duplicate YAML keys, duplicate identities,
+transport capability. V2 additionally requires a hash-matching rollback artifact for the currently
+confirmed image of every target; a plan cannot be formed when that artifact is missing or points at
+another node's image. The read-only planner rejects duplicate YAML keys, duplicate identities,
 artifact changes, stale current hashes, unsupported transports and batches larger than five. Both
-validation and plan output emit `ready_to_execute=false`; there is deliberately no transfer
+validation and plan output emit `ready_to_execute=false`; there is deliberately no real transfer
 subcommand yet.
 
 ```bash
 uv run --frozen python scripts/hardware/plan_fleet_update.py validate \
   --fleet FLEET.yaml --update UPDATE.yaml
 uv run --frozen python scripts/hardware/plan_fleet_update.py plan \
+  --fleet FLEET.yaml --update UPDATE.yaml --dry-run
+uv run --frozen python scripts/hardware/plan_fleet_update.py simulate \
   --fleet FLEET.yaml --update UPDATE.yaml --dry-run
 ```
 
@@ -55,9 +59,25 @@ five. A future executor must re-read device UID/current hash and transport avail
 unconfirmed test boot, run the target self-test, verify the still-unconfirmed target hash, wait for
 every member of the batch to reach that barrier, and only then request confirmation. Confirmation
 is not atomic: if it partially fails, already-confirmed nodes require explicit recovery while
-unconfirmed nodes roll back. The current manifest does not bind a restorable previous-image
-artifact, so every node reports `rollback.ready=false` and this planner cannot become executable.
-Manifest declarations alone are not device attestation.
+unconfirmed nodes roll back. The manifest now binds and rehashes the restorable previous-image
+artifact, while a deterministic host executor simulation exercises transfer interruption,
+self-test failure, whole-batch rollback and partial-confirmation quarantine. Manifest declarations
+and simulated transitions still are not device attestation; a real transport adapter remains
+disabled until it can re-read those properties from the target.
+
+The simulator accepts one explicit failure point without touching USB, BLE or a board:
+
+```bash
+uv run --frozen python scripts/hardware/plan_fleet_update.py simulate \
+  --fleet FLEET.yaml --update UPDATE.yaml --dry-run \
+  --fail-node 2 --fail-action run_target_self_test
+```
+
+Its journal is sequence-numbered and binds the fleet, update and rollout-plan hashes. A successful
+30-node simulation uses one canary followed by batches of at most five. A pre-confirmation failure
+rolls back every staged member of the active batch and blocks later batches; failure after a
+confirmation request quarantines potentially confirmed nodes instead of falsely claiming an
+automatic rollback. This closes orchestration semantics in simulation only.
 
 ## Current evidence
 
@@ -79,9 +99,9 @@ Matched clean Zephyr 3.7 builds with telemetry, USB relay and debug LEDs disable
 
 | Image | Linked Flash | Linked static SRAM |
 | --- | ---: | ---: |
-| AutoRole application without OTA | 29,780 B | 13,516 B |
-| AutoRole BLE SMP prototype application | 166,176 B | 36,336 B |
-| Added application cost | 136,396 B | 22,820 B |
+| AutoRole application without OTA | 29,816 B | 13,516 B |
+| AutoRole BLE SMP prototype application | 166,208 B | 36,336 B |
+| Added application cost | 136,392 B | 22,820 B |
 | MCUboot (separate boot image) | 32,642 B | 22,592 B |
 
 The board partition is a 48 KiB bootloader, two 472 KiB slots and 32 KiB storage. Zephyr reserves
@@ -113,9 +133,10 @@ AUTOROLE_RUN_ZEPHYR_BUILD_TESTS=1 \
 
 No BLE scan, connection, upload or target boot was performed in this host-only step. Authentication
 and device authorization, production signing/key rotation, version policy, image self-test and
-confirmation, rollback, interrupted-transfer recovery, fleet rollout execution, and OTA idle/update
-energy all remain open gates. Advertising is active whenever this prototype is disconnected, so its
-idle power cannot be inferred from the model-only image.
+confirmation on hardware, interrupted-transfer recovery on hardware, real fleet transport
+execution, and OTA idle/update energy all remain open gates. Host-side rollback/barrier/failure
+state transitions now have deterministic coverage. Advertising is active whenever this prototype
+is disconnected, so its idle power cannot be inferred from the model-only image.
 
 ## Slot-aware capacity gate
 
@@ -135,9 +156,9 @@ With an explicit 32 KiB release margin, the current nRF52840 DK boundaries are:
 | OTA secondary slot | 483,328 | 8,192 | 442,368 |
 | Storage | 32,768 | n/a | n/a |
 
-The current clean evidence reports 29,780 B linked/HEX for the no-OTA image, leaving 986,028 B
-inside its margined budget. The OTA sysbuild reports 166,176 B linked application Flash and a
-166,512 B signed HEX span, leaving 275,856 B inside the OTA budget. MCUboot uses 32,642 B of its
+The current clean evidence reports 29,816 B linked/HEX for the no-OTA image, leaving 985,992 B
+inside its margined budget. The OTA sysbuild reports 166,208 B linked application Flash and a
+166,544 B signed HEX span, leaving 275,824 B inside the OTA budget. MCUboot uses 32,642 B of its
 49,152 B partition, leaving 16,510 B. These are capacity/address-layout acceptances only: the report
 always emits `deployment_ready=false`, and identifies the current signing key as the bundled test
 key.

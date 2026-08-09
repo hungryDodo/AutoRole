@@ -46,7 +46,7 @@
   upstream `best_val` as an explicit architecture-search axis. A bounded 48-epoch extension of only
   the three cap-hitting runs leaves deep-3 dominated and does not change the three-point Pareto set.
 - BLE MCUmgr/SMP is an explicit non-production OTA profile, absent from default images. It links at
-  166,176 B Flash / 36,336 B static SRAM versus 29,780 B / 13,516 B without OTA; MCUboot is a
+  166,208 B Flash / 36,336 B static SRAM versus 29,816 B / 13,516 B without OTA; MCUboot is a
   separate 32,642 B / 22,592 B image. Upload, authentication, confirmation, rollback,
   interruption recovery and OTA power remain hardware acceptance gates.
 
@@ -97,10 +97,10 @@ python scripts/calibrate_int8.py --config configs/default.yaml --steps 2 --out /
 g++ -std=c++17 -Ifirmware/nrf52840/include -Ifirmware/nrf52840/generated -fsyntax-only firmware/nrf52840/src/int8_nn.cpp firmware/nrf52840/src/mailbox.cpp firmware/nrf52840/src/roles.cpp firmware/nrf52840/src/debug.cpp
 uv run python scripts/hardware/board_farm.py discover
 
-export ZEPHYR_BASE="$HOME/zephyrproject-3.7/zephyr"
-export ZEPHYR_SDK_INSTALL_DIR="$HOME/zephyr-sdk-0.16.8"
+export ZEPHYR_BASE="$HOME/.cache/autorole/zephyrproject-3.7/zephyr"
+export ZEPHYR_SDK_INSTALL_DIR="$HOME/.cache/autorole/zephyr-sdk-0.16.8"
 export ZEPHYR_TOOLCHAIN_VARIANT=zephyr
-export PATH="$HOME/.local/bin:$HOME/zephyr-sdk-0.16.8/sysroots/x86_64-pokysdk-linux/usr/bin:$PATH"
+export PATH="$HOME/.cache/autorole/zephyr-sdk-0.16.8/sysroots/x86_64-pokysdk-linux/usr/bin:$PATH"
 west -z "$ZEPHYR_BASE" build -p always -b nrf52840dk/nrf52840 firmware/nrf52840 --build-dir /tmp/autorole_nrf52840_build -- -DAUTOROLE_NODE_ID=1 -DAUTOROLE_DEBUG_LEDS=0 -DAUTOROLE_TELEMETRY=0
 ```
 

@@ -13,7 +13,7 @@ import yaml
 
 
 FLEET_SCHEMA = "autorole.fleet.v1"
-UPDATE_SCHEMA = "autorole.fleet-update.v1"
+UPDATE_SCHEMA = "autorole.fleet-update.v2"
 TRANSPORT_CAPABILITIES = ("wired_usb_dfu", "ble_smp", "mesh_blob")
 MAX_BATCH_SIZE = 5
 
@@ -200,6 +200,7 @@ class TargetAssignment:
     hardware_uid: str
     expected_current_image_sha256: str
     image_id: str
+    rollback_image_id: str
 
     def as_dict(self) -> dict[str, str]:
         return {
@@ -207,6 +208,7 @@ class TargetAssignment:
             "hardware_uid": self.hardware_uid,
             "expected_current_image_sha256": self.expected_current_image_sha256,
             "image_id": self.image_id,
+            "rollback_image_id": self.rollback_image_id,
         }
 
 
@@ -407,6 +409,7 @@ def load_update_manifest(path: str | Path) -> UpdateManifest:
                 "hardware_uid",
                 "expected_current_image_sha256",
                 "image_id",
+                "rollback_image_id",
             },
             context=context,
         )
@@ -419,6 +422,9 @@ def load_update_manifest(path: str | Path) -> UpdateManifest:
                     f"{context}.expected_current_image_sha256",
                 ),
                 image_id=_text(record["image_id"], f"{context}.image_id"),
+                rollback_image_id=_text(
+                    record["rollback_image_id"], f"{context}.rollback_image_id"
+                ),
             )
         )
     if not targets:
@@ -426,7 +432,12 @@ def load_update_manifest(path: str | Path) -> UpdateManifest:
     if len({target.node_id for target in targets}) != len(targets):
         raise ValueError("update manifest contains duplicate target node_id")
     known_images = {image.image_id for image in images}
-    missing_images = sorted({target.image_id for target in targets} - known_images)
+    referenced_images = {
+        image_id
+        for target in targets
+        for image_id in (target.image_id, target.rollback_image_id)
+    }
+    missing_images = sorted(referenced_images - known_images)
     if missing_images:
         raise ValueError(f"update targets reference unknown images: {missing_images}")
     return UpdateManifest(

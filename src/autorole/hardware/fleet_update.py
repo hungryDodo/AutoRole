@@ -121,8 +121,14 @@ def _validate_plan_inputs(fleet: FleetManifest, update: UpdateManifest) -> None:
         _nonempty_text(target.hardware_uid, "target hardware_uid")
         _digest(target.expected_current_image_sha256, "expected current image sha256")
         _nonempty_text(target.image_id, "target image_id")
+        _nonempty_text(target.rollback_image_id, "target rollback_image_id")
         if target.image_id not in known_images:
             raise ValueError(f"update target references unknown image: {target.image_id!r}")
+        if target.rollback_image_id not in known_images:
+            raise ValueError(
+                "update target references unknown rollback image: "
+                f"{target.rollback_image_id!r}"
+            )
     _unique([target.node_id for target in update.targets], "target node_id")
     _positive_integer(update.rollout.batch_size, "rollout batch_size")
     if update.rollout.batch_size > MAX_BATCH_SIZE:
@@ -130,7 +136,12 @@ def _validate_plan_inputs(fleet: FleetManifest, update: UpdateManifest) -> None:
     _transport_set(update.rollout.transport_preference, "transport_preference")
 
 
-def _node_plan(node: FleetNode, image: ImageArtifact, transport: str) -> dict[str, Any]:
+def _node_plan(
+    node: FleetNode,
+    image: ImageArtifact,
+    rollback_image: ImageArtifact,
+    transport: str,
+) -> dict[str, Any]:
     success_path = [
         {
             "action": "transfer_and_verify_hash",
@@ -186,8 +197,11 @@ def _node_plan(node: FleetNode, image: ImageArtifact, transport: str) -> dict[st
         "initial_state": "planned",
         "success_path": success_path,
         "rollback": {
-            "ready": False,
-            "blocker": "previous_confirmed_image_artifact_not_bound_in_update_manifest",
+            "ready": True,
+            "image_id": rollback_image.image_id,
+            "artifact_path": rollback_image.artifact_path,
+            "artifact_sha256": rollback_image.sha256,
+            "artifact_size_bytes": rollback_image.size_bytes,
             "requires_state": "rollback_required",
             "action": "restore_or_reboot_previous_confirmed_image",
             "expected_image_sha256": node.current_image_sha256,
@@ -231,6 +245,17 @@ def build_rollout_plan(fleet: FleetManifest, update: UpdateManifest) -> dict[str
         raise ValueError(
             f"rollout blocked: current image hash mismatch for {current_hash_mismatches}"
         )
+    rollback_hash_mismatches = [
+        target.node_id
+        for target in update.targets
+        if images[target.rollback_image_id].sha256
+        != target.expected_current_image_sha256
+    ]
+    if rollback_hash_mismatches:
+        raise ValueError(
+            "rollout blocked: rollback artifact hash mismatch for "
+            f"{rollback_hash_mismatches}"
+        )
 
     planned = []
     already_current = []
@@ -260,7 +285,9 @@ def build_rollout_plan(fleet: FleetManifest, update: UpdateManifest) -> dict[str
         if transport is None:
             blocked.append(node.node_id)
             continue
-        planned.append(_node_plan(node, image, transport))
+        planned.append(
+            _node_plan(node, image, images[target.rollback_image_id], transport)
+        )
     if blocked:
         raise ValueError(f"rollout blocked: no allowed transport for nodes {blocked}")
 
@@ -303,9 +330,8 @@ def build_rollout_plan(fleet: FleetManifest, update: UpdateManifest) -> dict[str
         "claim_scope": "host_plan_only_no_dfu_or_ota_transport_execution",
         "execution_mode": "dry_run_read_only",
         "ready_to_execute": False,
-        "execution_blocker": (
-            "transport_executor_and_restorable_rollback_artifacts_not_implemented"
-        ),
+        "execution_blocker": "real_transport_and_device_attestation_not_implemented",
+        "rollback_artifacts_bound": True,
         "fleet_id": fleet.fleet_id,
         "fleet_revision": fleet.revision,
         "fleet_manifest_sha256": fleet.manifest_sha256,
@@ -325,7 +351,7 @@ def build_rollout_plan(fleet: FleetManifest, update: UpdateManifest) -> dict[str
             "selected_transport_availability",
             "test_boot_capability",
             "rollback_path_availability",
-            "previous_confirmed_image_artifact_sha256",
+            "rollback_artifact_sha256",
             "test_boot_result",
             "self_test_result",
             "confirmed_image_sha256",
