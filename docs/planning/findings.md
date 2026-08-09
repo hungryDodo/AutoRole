@@ -25,6 +25,14 @@
 
 ## 2026-08-09 Reconstruction Counterfactual Identifiability Boundary
 
+- A measurable sender externality and a Pareto-improving actor do not by themselves calibrate an
+  action-Q critic. The frozen alignment finds 80/80 nonzero exact persistent interventions and good
+  coarse sign agreement, yet Q ranking correlation is only `0.035`. The seed-7 actor improvement is
+  therefore an optimization observation, not evidence that COMA-style credit modeled effect size.
+- The current Q predicts every tested high-vs-low communication/message change as harmful, while
+  exact closed-loop returns contain both signs. Additional seeds, epochs or relaxed thresholds
+  would conceal rather than repair that misspecification. Reject this action-Q route and advance to
+  the pre-ranked exact-forward/soft-backward scheduler parity probe.
 - The exact duty scheduler does expose sender externality under the frozen warm actor. Persistent
   high/low message interventions change other nodes' received content and later task outputs on the
   same source/mask/topology seed, with ten coordinates exceeding the frozen delivery and other-node

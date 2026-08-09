@@ -2,6 +2,23 @@
 
 ## 2026-08-09 Counterfactual-Credit Gate And Replacement-DK Preflight
 
+- Executed the single frozen seed-7 action-Q arm from clean commit `6adfce9` under immutable run
+  `uci-ps1-counterfactual-q-v1-seed7`. It passes its feasibility Pareto gate on the identical
+  validation schedule: warm-start RMSE/energy `1.012922/0.585760` improves to
+  `0.960663/0.425907`; all-on is `1.315341/1.001386`. Outer result SHA-256 is
+  `6dafdef4d6ae6729dc1b919a831b775e46dd099ba9365baf3f3250067b8435e0`, and selected actor SHA-256
+  is `4983d03b9a2bdd8d3d72d29f7785390075f86cb6c5e9242ac8d6f8b31cdfa0c9`.
+- Froze and executed the required mechanism-alignment contract, SHA-256
+  `b005cbaf7b333e7e3c10d2cb0679b1f535f92ac68a9de4749f18f9732e41768b`, from clean commit
+  `1598687`. One deterministic training replay reproduced the actor fingerprint and all evaluation
+  dictionaries exactly, then discarded the temporary Q critic after 10 communication/message
+  coordinates x 8 exact persistent low/high closed-loop pairs.
+- The alignment rejects action-Q credit. All 80 pairs have nonzero exact effects; sample sign
+  agreement `0.675` and coordinate-median sign agreement `0.8` pass, but Spearman rank is only
+  `0.035162` versus the frozen `0.30` threshold. Every predicted delta is negative
+  (`-0.3850..-0.0352`) while exact return deltas span `-0.8950..+0.2194`. Result SHA-256 is
+  `b39fac4181b72aedf2ad279d4db3f6a5c13af1eb252c9b5f516ada8ba6f9c55b`.
+  Do not expand seeds or attribute the seed-7 Pareto movement to calibrated counterfactual credit.
 - A ResearchOps route worker ranked continuous COMA-style action credit first, exact-forward/soft-
   backward scheduling second and primal-dual energy budgeting third. An independent verifier
   revised the commitment: the current critic is only `V(s)`, continuous Beta marginalization and

@@ -227,11 +227,14 @@ transport/device-attestation adapter plus production signing and hardware interr
    repeats. The seed-7 feasibility implementation and contract are now ready under contract SHA-256
    `995dc1f0f3c5a2d62f26d365e48212496aa9dba9ac9118d3cc1a0e8d6060fb94`.
    It uses a permutation-invariant joint-action Q, per-node/per-gate Beta quadrature and exact local
-   actor fields; full tests pass `564 passed, 2 skipped`. Execute that single arm next. Even if it
-   Pareto-dominates warm-start, require an action-Q versus real paired-intervention alignment gate
-   before freezing any seed-13/23 expansion. A soft/straight-through scheduler remains second;
-   primal-dual energy budgeting is deferred because it changes resource price without repairing
-   team-advantage broadcast.
+   actor fields. The single arm Pareto-improves warm RMSE/energy from `1.012922/0.585760` to
+   `0.960663/0.425907`, but the mandatory 80-pair real-intervention alignment rejects its mechanism:
+   sign agreement is `0.675`, coordinate-median agreement `0.8`, and Spearman rank only `0.035`
+   versus the frozen `0.30` gate. Do not expand seeds, add epochs or attribute the movement to
+   calibrated action credit. Advance to the pre-ranked exact-forward/soft-backward scheduler route,
+   beginning with exact active-bit/cache/payload/task parity and a frozen intervention-ranking
+   probe. Primal-dual energy budgeting remains deferred because it changes resource price without
+   repairing credit.
 2. The digest marker firmware and exact-weight Zephyr image are ready. The replacement measurement
    target is node 3/probe `001050299869`, and its no-multimeter staged fixture check passed: bounded
    current, complete UART boot and DPIDR were observed in the same 3.0 V PPK2 window. PPK2 is off.
