@@ -24,10 +24,56 @@
   the bounded privileged read-only scan then read DPIDR `0x2ba01477` from probes
   `001050234240`, `001050247589`, `001050299869` and `001050272594`. Original node-0 probe
   `001050215937` still failed before DPIDR. No reset, halt, erase, recover or flash was issued.
-- Source Meter capture was deliberately not started. With PPK output off, all four healthy targets
-  remained powered and attachable from J2, so the replacement board is not yet proven SB40-open and
-  P22-isolated. Enabling PPK VOUT in this state could connect two supplies. The remaining human input
-  is the replacement probe/board identity plus confirmation that its SB40 is open.
+- The user then identified the replacement as node 3/probe `001050299869` and confirmed that SB40
+  had just been opened. No multimeter was available, so the acceptance claim was deliberately
+  narrowed from physical cut resistance to safe operational isolation. A 3.3 V, three-second,
+  20 mA consecutive-sample-limited preflight completed without a trip: powered mean/median/p95/p99
+  was `791.34/658.63/2920.45/3627.06 uA`; the longest excursion above 20 mA was 0.26 ms.
+- A subsequent 3.0 V concurrent window produced exactly 1,000,000 contiguous PPK2 samples with no
+  gaps, invalid ranges or saturation while the node-3 UART booted `continuous_q7_v2` and the exact
+  onboard probe read DPIDR `0x2ba01477`. Powered mean/median/p95/p99 current was
+  `1805.38/1851.32/2098.29/6721.54 uA`; the longest excursion above 20 mA was 0.22 ms, so the safety
+  abort did not fire. Raw/UART/SWD SHA-256 values were respectively
+  `186382cdb72bbfdc0918de2044894b3a63bdce5235323426cd4d8b38d0d4b68b`,
+  `797caa1ff925b884ad7a5c44fdb574691be61400437a7d0b5943e2af03b02b2b` and
+  `6a81772f84266784cbaf646ef06f03bb49d3419860107f1fe94f7a869c6afeb9`.
+  PPK2 output and sampling were off after close. D0--D7 remained zero because the installed legacy
+  firmware has no trajectory-marker contract; this fixture trace does not update role-energy
+  coefficients.
+- Executed the frozen 80-coordinate matrix twice on CUDA from clean commit `7f05a46` through the
+  immutable run record `uci-ps1-credit-probe-v1-seed7`. Both complete summaries were byte-identical;
+  result SHA-256 is
+  `d86f707e6527bdf2173626d29f03bfce37b36683bc0085a635f3a3a001c0302b`, and the compact outer
+  artifact SHA-256 is
+  `a53a0a60bd1cf07ea1b4c936f0075ae86d5b9e89956b380d1a40ad5402d4c38c`.
+- Ten message/communication coordinates pass the predeclared sender-externality gate. The strongest,
+  node-0 message, changes delivery and downstream task outputs in 8/8 paired windows and has median
+  absolute other-node task-output/score-active MAE deltas `0.075195/0.034122`, versus the frozen
+  MAE threshold `0.001`. This admits implementation of an action-conditioned Q critic; it is not yet
+  evidence that counterfactual training beats the warm start.
+- Froze the follow-on seed-7-only counterfactual action-Q contract, SHA-256
+  `995dc1f0f3c5a2d62f26d365e48212496aa9dba9ac9118d3cc1a0e8d6060fb94`. It binds the exact
+  paired-probe outer/result/contract hashes, the seed-7 QAT parent, data and energy profile; it
+  prohibits test access, coefficient/epoch/threshold extension and any seed expansion before a
+  separate action-Q versus real-intervention alignment gate.
+- Added a permutation-invariant centralized `Q(s,joint_action)` with critic-only target/score,
+  recurrent hidden and mailbox summaries, plus deterministic Gauss-Legendre integration over each
+  of the 80 node/gate Beta marginals. The actor keeps only local sensor/mask/history/mailbox fields;
+  old and current log-probabilities retain full `[time,batch,node,gate]` shape.
+- Independent review first returned `REVISE`; runtime artifact/schedule/test/local-only/math gates,
+  strict state/permutation checks and heterogeneous-Beta quadratic/constant-Q goldens were then
+  added. The reviewer accepted the revised code only as a seed-7 executable feasibility arm. The
+  actual five-point quadrature check has maximum second-moment error `0.008731` under the frozen
+  `0.01` bound, and permutation error is `1.49e-8`.
+- Fresh verification passes `564 passed, 2 skipped in 52.49s`, compileall, frozen dry-run lineage,
+  `git diff --check` and the hand-written file-size audit. New implementation files are 307/261/269
+  lines and remain below the project threshold; the existing reconstruction CTDE module is 553
+  lines after adding coordinate-level old log-probability storage.
+- The first capture-run invocation failed before executing the experiment because the generic
+  wrapper's optional `--config` loader accepts JSON while the frozen contract is YAML. Its empty
+  run directory was removed and the same design hash was rerun without that optional wrapper field;
+  the experiment CLI still verified every YAML/data/checkpoint/profile hash. No failed model result
+  was overwritten.
 
 ## 2026-08-09 Non-Blocking Provider Routing Follow-Up
 

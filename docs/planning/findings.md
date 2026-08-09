@@ -7,11 +7,44 @@
   rail that PPK2 Source Meter would drive.
 - Five USB probes and five writable UARTs prove interface enumeration, not P22 isolation. With PPK
   output forced off, four targets still read SWD DPIDR while the original node-0 target retains its
-  pre-DPIDR failure. Until the replacement board is identified and its SB40-open state confirmed,
-  do not enable PPK VOUT or classify a current trace as target-only power.
+  pre-DPIDR failure. The replacement is now bound to node 3/probe `001050299869`, and the user
+  confirmed its SB40 was opened.
+- Without a multimeter, do not claim a measured open-circuit resistance. The safe substitute is a
+  staged functional check: output-off control, short current-limited Source Meter preflight, then a
+  bounded concurrent PPK2/UART/SWD window. Node 3 passed that contract at both 3.3 V and 3.0 V, with
+  continuous current samples, a valid firmware boot and DPIDR `0x2ba01477`; that is enough to use
+  the fixture provisionally while preserving the electrical-calibration limitation.
+- DPIDR remaining readable while PPK output is off does not prove the target rail is normally
+  powered; interface/SWD-domain backfeed can preserve a debug response. The discriminating
+  observation was silent UART while off versus a complete BOOT/STEP/TX stream under bounded PPK
+  power. Likewise, all-zero D0--D7 under the currently installed image means no marker firmware is
+  present, not that the current capture is invalid.
 - A host `No J-Link device found` on all probes was a `/dev/bus/usb` permission result. The same
   exact read-only command in the bounded privileged container separated that host failure from the
   physical result. Neither attempt changed firmware or reset a target.
+
+## 2026-08-09 Reconstruction Counterfactual Identifiability Boundary
+
+- The exact duty scheduler does expose sender externality under the frozen warm actor. Persistent
+  high/low message interventions change other nodes' received content and later task outputs on the
+  same source/mask/topology seed, with ten coordinates exceeding the frozen delivery and other-node
+  MAE thresholds. A counterfactual action critic is therefore identifiable in principle.
+- Passing this probe does not validate COMA training. It only rejects the cheaper fatal flaw that
+  message/communication gates have no measurable downstream effect. The next seed-7 arm must still
+  use an explicit `Q(s, joint_action)`, coordinate-level baselines and the unchanged local actor API,
+  and must Pareto-dominate its own warm initialization before expanding to other seeds.
+- Persistent interventions isolate one exogenously controlled node/gate coordinate; later changes
+  in other actions are closed-loop mediators. Calling every later action held fixed would be wrong,
+  while open-loop replay would suppress the mailbox-to-policy pathway the probe is intended to test.
+- The executable seed-7 action-Q arm is a feasibility test, not COMA convergence evidence. Its Q
+  critic is trained primarily on factual rollout returns and queries counterfactual quadrature
+  points; therefore a Pareto win only admits a subsequent Q-ranking versus real paired-intervention
+  alignment test. It must not directly trigger seed-13/23 expansion.
+- Runtime evidence gates are part of the experiment rather than comments in YAML: paired-probe
+  artifact/inner/outer hashes and decision, validation-only schedules, exact local actor fields,
+  permutation invariance and the frozen five-point quadrature error all fail closed before or after
+  training. The current mailbox mean summary is intentionally minimal; if Q/intervention alignment
+  fails, a critic-only equivariant edge/message aggregation is the next model change to test.
 
 ## 2026-08-09 Provider Exploration Isolation Boundary
 

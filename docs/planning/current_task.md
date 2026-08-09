@@ -36,18 +36,20 @@ cycles have not made it repeatable. OTA remains a separately budgeted future Don
 prerequisite for current measurement.
 
 Repeated automatic reflash is no longer a prerequisite for the measurement loop. The bounded
-policy is: one read-only attach attempt on the current DK, then migrate the one-shot image to an
-already-known-good DK, and if that path is still not repeatable request one human flash while the
-agent verifies the exact image/hash and automates the subsequent PPK2 capture. Do not spend further
-budget trying to force unattended reflashing on the diagnosed node-0 fixture.
+policy is: node 3 is now the known-good measurement DK; the next hardware write is the already-built
+hash-bound marker image to that exact probe, followed by D1--D4 trajectory capture. It must be
+announced before execution. If automatic programming is not repeatable, request one human flash
+while the agent verifies the exact image/hash and automates subsequent PPK2 capture. Do not spend
+further budget trying to force unattended reflashing on the diagnosed node-0 fixture.
 
-That one privileged read-only attempt is now exhausted. The user moved the PPK2 wiring to another
-DK, and the replacement preflight still finds all five probes and UARTs. Four probes read SWD DPIDR
-`0x2ba01477`; original node-0 probe `001050215937` still fails before DPIDR. With PPK output
-explicitly off, all four healthy targets remain powered/attachable from J2, so the newly wired board
-has not yet been proven P22-isolated. Do not enable Source Meter into an unidentified, potentially
-board-powered target. The next human action is to identify the replacement probe/board and confirm
-SB40 is open on that replacement. All host training and firmware generation continue independently.
+That one privileged read-only attempt is now exhausted. The replacement measurement target is node
+3, probe `001050299869`; the user opened SB40 on that DK. Because no multimeter is available, the
+isolation check uses a staged operational contract rather than a resistance claim: PPK output-off
+control, bounded 3.3 V/20 mA preflight, then a 3.0 V concurrent PPK2/UART/SWD window. The final
+window captured 1,000,000 contiguous samples, booted the expected `continuous_q7_v2` firmware over
+UART and read DPIDR `0x2ba01477` through the onboard J-Link. PPK2 was shut down afterward. This is
+sufficient fixture evidence for the present experiments, but it does not measure the physical
+resistance of the SB40 cut or prove calibrated absolute current. No human action is currently open.
 
 The future 20--30-node path now has a schema-v2 host contract: every target binds a freshly hashed
 rollback image, and a deterministic simulator exercises canary/bounded batches, pre-confirmation
@@ -220,18 +222,23 @@ transport/device-attestation adapter plus production signing and hardware interr
    next route must falsifiably isolate action credit while keeping local actor observations, the
    same paired validation schedule and the unopened test split. Independent route review ranks a
    continuous COMA-style action-conditioned Q critic first, but rejects implementing it before a
-   cheaper exact paired-intervention sign probe. The frozen probe persistently changes exactly one
-   node/gate coordinate, records downstream mailbox/cross-node task effects, and only admits the Q critic if
-   the predeclared sender-externality gate passes. A soft/straight-through scheduler remains second;
+   cheaper exact paired-intervention sign probe. That frozen 80-coordinate probe now passes: ten
+   message/communication coordinates exceed the delivery/other-node-MAE gate, with byte-identical
+   repeats. The seed-7 feasibility implementation and contract are now ready under contract SHA-256
+   `995dc1f0f3c5a2d62f26d365e48212496aa9dba9ac9118d3cc1a0e8d6060fb94`.
+   It uses a permutation-invariant joint-action Q, per-node/per-gate Beta quadrature and exact local
+   actor fields; full tests pass `564 passed, 2 skipped`. Execute that single arm next. Even if it
+   Pareto-dominates warm-start, require an action-Q versus real paired-intervention alignment gate
+   before freezing any seed-13/23 expansion. A soft/straight-through scheduler remains second;
    primal-dual energy budgeting is deferred because it changes resource price without repairing
    team-advantage broadcast.
-2. The digest marker firmware and exact-weight Zephyr image are ready. The user has moved the PPK2
-   wiring, but the exact replacement is not identifiable electrically while Source Meter output is
-   off: all four healthy targets still attach from J2. Ask the user which board/probe was selected and
-   require confirmation that SB40 on that replacement is open before enabling PPK output. Then run
-   one read-only attach under PPK power, automate D1--D4 capture and compare scalar, direct DSP and
-   CMSIS tile 16 by total batch energy divided by operation count, starting at three power cycles.
-   The fixture needs no SW6 movement and no erase/recover/flash during this preflight.
+2. The digest marker firmware and exact-weight Zephyr image are ready. The replacement measurement
+   target is node 3/probe `001050299869`, and its no-multimeter staged fixture check passed: bounded
+   current, complete UART boot and DPIDR were observed in the same 3.0 V PPK2 window. PPK2 is off.
+   The next hardware mutation is an explicitly announced write of the marker image to only that
+   probe, followed by automated D1--D4 capture and scalar/direct-DSP/CMSIS tile-16 comparison using
+   total batch energy divided by operation count, starting at three power cycles. No human wiring
+   action is currently required.
 3. Retain standard train-only z-score, explicit float teacher/student/AutoRole stages and QAT
    `best_val` under a 24-epoch upper bound as the common Q7 protocol. Keep final upstream parents as
    the conservative pipeline default; select upstream `best_val` explicitly per architecture from
