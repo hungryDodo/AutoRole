@@ -1,5 +1,63 @@
 # Findings
 
+## 2026-08-09 Semi-Automated Capture And Energy-Aware CTDE Boundary
+
+- Unattended reflashing and automated measurement are separable. The project no longer requires
+  repeatable automatic flashing before capture: try the current onboard J-Link once, move to a
+  known-good DK once, then use one human flash plus agent-side hash verification and automatic
+  PPK2 collection. Two failed read-only attaches or one failed manual verify end the route safely;
+  they do not block host training.
+- A host permission failure is not a target attach observation. The first OpenOCD command returned
+  `LIBUSB_ERROR_ACCESS`; the privileged retry is the single counted hardware attempt. It reproduced
+  3.300 V plus pre-DPIDR failure, so the current DK route is exhausted without destructive debug
+  operations. Do not silently reinterpret enumeration or an unprivileged failure as another retry.
+- The continuous-role trajectory is now a real validation artifact rather than a synthetic fixture
+  or five discrete role repetitions. It binds 256 inputs and expected outputs in a fixed binary
+  contract with independent input/output SHA-256 and device-oriented CRC32. Host verification
+  cannot be promoted to firmware verification until an MCU replays it and returns the matching
+  digest.
+- A normalized action-energy penalty can move the continuous policy even with a short CTDE smoke:
+  the matched `0.15` arm used 23.71% less normalized action energy than `0.0`. The coefficient uses
+  a provisional profile whose compute term is measured but sensing/communication/message terms are
+  proxies. Therefore the direction is useful for plumbing and optimization design, while its scale
+  and ranking are not paper-grade energy evidence.
+- The three-seed coordination smoke remains a failed convergence gate: seeds 7 and 23 do not beat
+  fixed-half at coefficient zero, and neither matched arm passes all seeds. Do not add epochs or
+  tune thresholds after seeing this result. The next algorithmic work is the source-safe UCI
+  reconstruction CTDE reconnect, not expansion of this toy smoke.
+- External provider exploration is a background routing task. A four-call anchor batch produced no
+  accepted competence event: Sol hit a local schema boundary, Terra/Luna/DeepSeek returned JSON
+  that failed the frozen exact-label grader. Cached-token zero is not proof of a cache miss when the
+  provider does not declare cache status. Correct the local contract before spending more calls;
+  none of these failures blocks AutoRole implementation or training.
+
+## 2026-08-09 Capture, Calibration, And Routing Boundaries
+
+- Repeatable sampling and paper-grade absolute energy are different gates. Counter-continuous PPK2
+  samples can support provisional, same-fixture paired comparisons before an official-App export.
+  `Calibrated=0` still forbids an absolute-energy paper claim until an independent conversion check,
+  controls and exact artifact/marker provenance pass.
+- An official Nordic export compares the third-party decoder with Nordic's decoder on the same
+  instrument; it is useful but not independent electrical calibration. A precision known load
+  directly bounds conversion/linearity error and is an accepted alternative. Neither should be a
+  Dashboard human action until the experiment reaches the paper-evidence gate.
+- The rejected external-debug route must not remain an active blocker. Use the onboard J-Link in
+  the fixed J2/P22 topology, and migrate the measurement image to another known-good DK if the
+  node-0 target/interface reconnect defect persists.
+- Five independent power cycles are statistical repeats, while the millions of samples inside each
+  cycle are within-cycle observations. The completed five-role series exercises discrete schedules;
+  it cannot establish a dynamic continuous latent trajectory. That requires a hash-bound sequence,
+  byte-exact direct-action/latent-decoder controls and per-cycle paired differences.
+- A declared arm registry, endpoint health and competence evidence are separate. The project now
+  has 29 registered model-effort arms, but only eight native GPT-5.6 arms and two explicitly enabled
+  DeepSeek arms currently have a usable route. ZAI balance failure and MiMo/MiniMax authentication
+  failures show those configured secrets are not presently usable; they are not model-quality
+  judgments. Probe calls never update competence.
+- Provider reasoning modes must be measured as distinct arms. On the same bounded survey, DeepSeek
+  high effort spent 900 then 2,336/2,400 output tokens on reasoning and failed to return a complete
+  answer, while non-thinking returned a complete response in 9.80 s. One task is only a routing
+  observation; it cannot establish a general winner.
+
 ## 2026-08-09 Energy-Feedback And Concurrent-Debug Boundary
 
 - SB40-open P22 wiring does permit current sampling while the J2-powered interface MCU/J-Link is

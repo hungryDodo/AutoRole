@@ -1,5 +1,74 @@
 # Progress
 
+## 2026-08-09 Continuous-Role Energy Gates And Model-Routing Audit
+
+- Split the continuous-role experiment into capture readiness and paper-evidence readiness. The
+  capture plan now uses only onboard J-Link, permits moving the one-shot image to another known-good
+  DK, and has no current human action. Repeatable automatic loading is not required: the policy is
+  one automatic attempt, one known-good-DK migration, then a single human flash if necessary while
+  the agent verifies the hash and automates capture. Calibration validation, known-load and the
+  validation-quality margin remain later evidence gates rather than prerequisites for sampling.
+- Added the `continuous_role_trajectory_v1` ten-condition protocol with D0--D7 semantics, five
+  explicitly disabled unmeasured event terms, three initial independent power cycles and a stop at
+  five only on variance/close-ordering/integrity triggers. This corrects the earlier ambiguity:
+  five historical cycles are a repeated discrete-role baseline, not five continuous-role points.
+- Generated the official 256-step artifact from UCI PS1 graph-propagation validation, the selected
+  seed-23 task-scale-v3 QAT checkpoint and its exported header. The 31,232 B fixed-record stream
+  binds processed/checkpoint/header/topology identities, source indices `102300..102555`, five
+  reset boundaries, 108 distinct 5D latent/action vectors and 205 changed-action transitions.
+  Binary SHA-256 is `10cf33a12340848fa64b9753888357c817a2f4b7cec20864bf2fd9bb997b4988`;
+  expected-output CRC32 is `d93334c1`. Deterministic regeneration, per-step QAT/integer exactness,
+  reset handling and bit-flip rejection pass. This is `Host-verified`, not an MCU digest result.
+- Added a generated Flash-resident trajectory header and a production C++ replay/digest consumer.
+  Host C++ returns expected CRC32 `d93334c1`, failed step `65535` and `exact=1`. A fresh Zephyr 3.7
+  build links at 54,688 B Flash / 7,616 B static RAM; `nm` places the exact 31,232 B trajectory in a
+  read-only `r` symbol rather than SRAM. HEX SHA-256 is
+  `e7e276ae12d411ead9bb5141ce66949f63fbeaf933f1fbae1762b8b112876625`. The first build command
+  failed before configuration because bare `west` was absent; `uv run west` is the correct locked
+  entry and passed.
+- Executed the only permitted current-DK privileged read-only attach while PPK2 supplied 3.0 V.
+  J-Link `001050215937` opened and reported `VTarget=3.300 V`, then failed before DPIDR with
+  `cannot read IDR`; no erase/recover/reset/program occurred. The associated 950,016-sample stream
+  has zero counter gaps, invalid ranges and saturation, with raw SHA-256
+  `3152e7a80adbc4f9a3d3115007d9f339af6442b9874465ed87aeeb02fa684a34`. An earlier unprivileged
+  attempt never opened the probe (`LIBUSB_ERROR_ACCESS`) and is not counted as a target attach; its
+  equally valid diagnostic raw SHA is `2c2dfa9a...33498`. Both disposable raw streams were removed
+  after these compact facts were retained. Current-DK automation is closed; replacement-DK wiring
+  is now the sole human board action.
+- Added strict measured-energy report joins to deployable profiling and an opt-in measured-energy
+  Pareto axis. Exact resource-artifact SHA, firmware-image SHA and kernel must match. Provisional
+  reports remain opt-in. Paper-eligible reports require calibrated conversion evidence, which may
+  be a known-load validation or an official-App cross-check; the latter is not mandatory.
+- The ResearchOps project model registry was missing despite prior native subagent work. A supported
+  resume/upgrade populated 29 model-effort arms: eight GPT-5.6 Sol/Terra/Luna arms are enabled.
+  Four representative external endpoints were probed. DeepSeek V4 Flash passed at 1.874 s;
+  ZAI failed with insufficient balance, and MiMo plus MiniMax failed authentication. These failures
+  are endpoint evidence, not competence scores.
+- A direct DeepSeek high-effort survey consumed its 900-token and 2,400-token budgets almost
+  entirely as hidden reasoning and did not produce a complete answer. The non-thinking arm returned
+  a complete 818-token audit in 9.80 s. Independent verification rejected it at quality `0.68`:
+  it correctly separated capture from paper evidence but incorrectly proposed subtracting the
+  independent J2/J-Link domain and an unproven LDO background. Two `route-run` attempts failed at infrastructure boundaries (dirty-worktree
+  Codex isolation, then an empty gateway text extraction), and are retained as failures rather than
+  presented as successful routed surveys.
+- Added optional normalized realized-action energy to the continuous RMAPPO smoke. A frozen RED
+  test first failed on the absent metric; the GREEN path loads the existing provisional schema-v2
+  profile only with explicit opt-in and reports task return, normalized energy and total reward
+  separately. Across seeds 7/13/23 at 64 updates, coefficient `0.0` gives task return/energy
+  `0.77040/0.48678`; coefficient `0.15` gives `0.77823/0.37135`, a 23.71% energy reduction. Neither
+  arm passes the all-seeds-above-fixed-half gate. Compact result SHA-256 values are
+  `f9d0a155...505a61` and `a63b46f7...27d24`; the disposable smoke JSON files were deleted after
+  this summary was recorded.
+- Reinstalled ResearchOps plugin `2.1.0+codex.20260809144107`; its source commit `276cd1f` preserves
+  cached-input, reasoning-token, TTFT and completeness telemetry without converting missing values
+  to zero. A background four-call routing anchor had zero accepted results because the local
+  contract/grader failed; no provider competence or cache conclusion was updated, and provider
+  exploration remains off the AutoRole critical path.
+- The final focused trajectory/firmware/RMAPPO/energy suite passes `28 passed`; the complete suite
+  passes `539 passed, 2 skipped in 49.96s`. Compileall, deterministic header regeneration, artifact
+  validation and `git diff --check` pass. The hand-written audit has no file above the 600-line hard
+  review threshold; all newly touched implementation files remain below 500 lines.
+
 ## 2026-08-09 Chinese Dashboard, Concurrent P22 Retest, And Energy Events V2
 
 - Reworked the ResearchOps project dashboard into a complete Chinese interface rather than merely

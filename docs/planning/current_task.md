@@ -22,8 +22,9 @@ second cycle was tested without rewriting Flash: a PPK-powered cold start produc
 BOOT/STEP/TX telemetry, and the exact onboard probe again reported `VTarget = 3.300 V` but failed
 before reading the SWD DPIDR (`cannot read IDR`). The 2026-08-09 retest reproduces that exact
 boundary with 2,400,000 valid samples. No additional switch, P22 or J2 manipulation is requested.
-The next hardware route is an independently powered external nRF52-capable probe on P18 or a
-fixture that can power-cycle the interface domain.
+The external-probe route is no longer active. Continue with the onboard J-Link path; if node 0
+remains non-repeatable, move the one-shot measurement image to another already-known-good DK while
+keeping the same P22/PPK2 measurement contract.
 
 This closes SoC-only source/current capture and one onboard-J-Link program/verify in the fixed
 wiring. It does not close repeated power-cycle/reflash automation. After the successful write,
@@ -33,6 +34,18 @@ failure is conservatively classified as an unresolved target/interface power-dom
 defect. USB reset, VCOM/DTR/RTS toggling, connect-under-reset, 3.0/3.3 V controls and physical J2
 cycles have not made it repeatable. OTA remains a separately budgeted future Dongle path, not a
 prerequisite for current measurement.
+
+Repeated automatic reflash is no longer a prerequisite for the measurement loop. The bounded
+policy is: one read-only attach attempt on the current DK, then migrate the one-shot image to an
+already-known-good DK, and if that path is still not repeatable request one human flash while the
+agent verifies the exact image/hash and automates the subsequent PPK2 capture. Do not spend further
+budget trying to force unattended reflashing on the diagnosed node-0 fixture.
+
+That one privileged read-only attempt is now exhausted. The onboard probe opened, reported
+`VTarget=3.300 V`, and again failed before DPIDR with `cannot read IDR`; no erase, recover, reset or
+program command was issued. The next board action is human-owned: move the measurement target to an
+already-known-good DK and report the new probe/position. All host training and firmware generation
+continue independently.
 
 The future 20--30-node path now has a schema-v2 host contract: every target binds a freshly hashed
 rollback image, and a deterministic simulator exercises canary/bounded batches, pre-confirmation
@@ -80,9 +93,11 @@ transport/device-attestation adapter plus production signing and hardware interr
 - PPK2 `D9BCD57B39C3` completed five independent 15,350,048-sample role captures. Mean sleep power
   is 12.850 uW at 3.0 V (CV 2.17%). Mean per-run median idle-subtracted INT8 inference energy is
   6.472/6.485/7.644/6.497 uJ for sentinel/scout/relay/reporter; their CVs are 0.45/0.54/0.11/0.46%.
-  Factory metadata says `Calibrated=0`, so the result remains provisional until the official-app
-  conversion golden passes. Five derived summaries remain; three raw cycles are retained and two
-  have hash-matched deletion tombstones under the explicit retention policy.
+  Factory metadata says `Calibrated=0`, so the result remains provisional. Nordic official-App
+  export is one optional parser cross-check, not a capture prerequisite; a hash-bound known-load
+  validation is the preferred independent conversion check. Five derived summaries remain; three
+  raw cycles are retained and two have hash-matched deletion tombstones under the explicit
+  retention policy.
 - A post-`dialout` P22/SWD diagnostic captured 2,400,000 contiguous samples over 24 s at 3.0 V
   with zero gaps, invalid ranges or saturation. Powered mean/median/p95/p99 current was
   846.93/863.61/950.67/975.63 uA. The exact probe still failed before DPIDR; this confirms
@@ -180,13 +195,26 @@ transport/device-attestation adapter plus production signing and hardware interr
   1/5/5/5/5/5/4 for thirty. It validates hardware UID, probe, current image, artifact hash,
   transport and rollback metadata and always reports `ready_to_execute=false`; no OTA executor,
   production signing or rollback proof exists yet.
+- The real UCI validation replay now emits a tracked 256-step node-0 continuous-role artifact.
+  The fixed little-endian stream is 31,232 B, binds checkpoint/data/header/topology hashes, contains
+  108 distinct 5D latent/action vectors and 205 changed-action transitions, and has binary SHA-256
+  `10cf33a12340848fa64b9753888357c817a2f4b7cec20864bf2fd9bb997b4988` plus expected-output
+  CRC32 `d93334c1`. QAT/integer parity, deterministic regeneration and bit-flip rejection pass. Its
+  state is `Host-verified`, not `Firmware-digest-verified`.
+- A matched three-seed continuous-role CTDE energy diagnostic now charges normalized realized
+  actions. With the same provisional schema-v2 profile and 64-update budget, coefficient `0.15`
+  reduces mean normalized action energy from `0.48678` to `0.37135` while mean task return changes
+  from `0.77040` to `0.77823`. Both coefficient arms fail the predeclared all-seeds-above-fixed-half
+  smoke gate, so this is evidence that the energy term changes policy direction, not convergence.
 
 ## Active Work
 
-1. Close or electrically isolate the P22 target-power-cycle SWD reconnect defect, then flash and
-   measure the completed repeated-batch D1--D4 microbench. The intended fixed fixture needs no SW6
-   movement; an independently powered P18 debugger remains a fallback. Compare scalar, direct DSP
-   and CMSIS tile 16 by total batch energy divided by operation count; start at three power cycles.
+1. The digest marker firmware and exact-weight Zephyr image are ready. Wait for the user to move the
+   measurement target to another known-good DK, then perform one read-only attach on that replacement.
+   If automatic loading still fails, request one human flash while the agent verifies the exact image
+   hash. Then automate the D1--D4 capture and compare scalar, direct DSP and CMSIS tile 16 by total
+   batch energy divided by operation count, starting at three power cycles. The fixture needs no SW6
+   movement.
 2. Retain standard train-only z-score, explicit float teacher/student/AutoRole stages and QAT
    `best_val` under a 24-epoch upper bound as the common Q7 protocol. Keep final upstream parents as
    the conservative pipeline default; select upstream `best_val` explicitly per architecture from
@@ -224,8 +252,8 @@ transport/device-attestation adapter plus production signing and hardware interr
    Treat OTA as a separate optional release profile: the default internal MCUboot layout halves the
    application slot, while BLE/mcumgr adds resident SRAM and idle/update energy. Keep SW6/J-Link as
    the development default unless an OTA prototype passes build, signed upload and recovery gates.
-7. Build the switch-free representative-DUT path with an external nRF52-capable probe on P18; keep
-   the one-PPK/five-node mux fixture and USB DFU/Mesh OTA as later, separately measured expansions.
+7. Keep the board-mounted J-Link as the development/measurement programming path. Treat the one-
+   PPK/five-node mux fixture and USB DFU/Mesh OTA as later, separately measured expansions.
 8. Keep `intel_replay_hybrid_selection.yaml` as the reproducible topology/energy reference. Its
    validation selection and one locked test are complete, with physical and policy graph hashes
    separate. The current Intel event objective has exhausted its bounded gate-only, local-credit
