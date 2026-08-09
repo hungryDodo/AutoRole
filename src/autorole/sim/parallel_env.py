@@ -145,9 +145,20 @@ class AutoRoleParallelEnv:
                 "graph_hash": self.policy_topology_hash,
             }
         self.network = self.network_factory(self.communication_topology, seed)
+        graph_slots = int(self.cfg["graph"]["max_neighbors"])
+        mailbox_slots = int(
+            self.cfg.get("hardware", {}).get("max_mailbox_neighbors", graph_slots)
+        )
+        if mailbox_slots <= 0:
+            raise ValueError("hardware.max_mailbox_neighbors must be positive")
+        active_degree = np.sum(self.communication_topology.neighbors >= 0, axis=1)
+        if active_degree.size and int(active_degree.max()) > mailbox_slots:
+            raise ValueError(
+                "policy topology degree exceeds hardware.max_mailbox_neighbors"
+            )
         self.mailbox = Mailbox(
             len(self.possible_agents),
-            int(self.cfg["graph"]["max_neighbors"]),
+            mailbox_slots,
             int(self.cfg["model"]["message_dim"]),
         )
         self.step_index = 0
@@ -173,6 +184,7 @@ class AutoRoleParallelEnv:
                 "coordinate_provenance": coordinate_provenance,
                 "physical_degree": int(np.sum(self.physical_topology.neighbors[index] >= 0)),
                 "communication_degree": int(np.sum(self.communication_topology.neighbors[index] >= 0)),
+                "mailbox_slots": mailbox_slots,
                 "physical_topology_hash": self.physical_topology_hash,
                 "policy_topology_hash": self.policy_topology_hash,
                 "physical_topology_manifest": deepcopy(self.physical_topology_manifest),

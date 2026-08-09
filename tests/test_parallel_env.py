@@ -96,6 +96,30 @@ def test_parallel_env_has_local_observations_and_parallel_step_semantics():
     assert any(event["event"] == "recover" for event in traces)
 
 
+def test_parallel_env_uses_deployment_mailbox_capacity_not_graph_degree() -> None:
+    cfg = load_config("configs/continuous_role_smoke.yaml")
+    cfg["data"]["num_nodes"] = 3
+    cfg["data"]["num_steps"] = 1
+    cfg["graph"]["max_neighbors"] = 2
+    cfg["hardware"]["max_mailbox_neighbors"] = 4
+    topology = named_topology(3, "line", max_neighbors=2)
+    env = AutoRoleParallelEnv(
+        cfg,
+        physical_topology=topology,
+        communication_topology=topology,
+    )
+
+    observations, _ = env.reset(seed=23)
+
+    assert env.mailbox is not None
+    assert env.mailbox.max_neighbors == 4
+    assert observations["node_0"]["mailbox_message"].shape == (
+        4,
+        cfg["model"]["message_dim"],
+    )
+    assert observations["node_0"]["mailbox_valid"].shape == (4,)
+
+
 def test_continuous_role_gates_change_real_environment_behavior():
     cfg = load_config("configs/continuous_role_smoke.yaml")
     cfg["data"]["num_nodes"] = 3
