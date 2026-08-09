@@ -25,6 +25,14 @@
   finite nonzero gradients while forward credit remains exact. This closes scheduler-bit parity
   only; cache, mailbox, payload and task-output tensorization remain the next gate. Fresh full tests
   pass `569 passed, 2 skipped in 71.87s`.
+- Extended that fallback with a 276-line tensorized no-fault/zero-delay role transition. A seeded
+  32-step, three-node exact-environment differential test now matches active bits, compute caches,
+  cached/task predictions, sensing state, payload element counts, attempted hops, received message
+  and payload counts, plus mailbox payload/age/valid/sender state. A second eight-step QAT policy
+  test matches every actor-local observation and frozen hidden/message/task/gate forward value.
+  Custom autograd selects preserve bitwise hard forward values instead of relying on numerically
+  lossy `hard + soft - detach(soft)`, while all five gate families retain finite gradients. Fresh
+  verification passes `572 passed, 2 skipped in 53.94s`; new files remain 104/276 lines.
 - A ResearchOps route worker ranked continuous COMA-style action credit first, exact-forward/soft-
   backward scheduling second and primal-dual energy budgeting third. An independent verifier
   revised the commitment: the current critic is only `V(s)`, continuous Beta marginalization and

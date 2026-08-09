@@ -234,9 +234,12 @@ transport/device-attestation adapter plus production signing and hardware interr
    calibrated action credit. Advance to the pre-ranked exact-forward/soft-backward scheduler route,
    beginning with exact active-bit/cache/payload/task parity and a frozen intervention-ranking
    probe. The first scheduler-only slice now matches 8,960/8,960 seeded active bits and preserves
-   finite gradients; extend parity to cache/mailbox/payload/task behavior before optimizing an
-   actor. Primal-dual energy budgeting remains deferred because it changes resource price without
-   repairing credit.
+   finite gradients. The deterministic no-fault tensorized transition now also matches compute
+   caches, sensing/task outputs, payload/hops, received traffic, mailbox state and the complete
+   frozen QAT local-policy forward over seeded traces, while retaining gradients for all five gate
+   families. Freeze and run its gradient-ranking comparison against exact persistent interventions
+   next; fault/drop/delay tensorization remains a later parity layer. Primal-dual energy budgeting
+   remains deferred because it changes resource price without repairing credit.
 2. The digest marker firmware and exact-weight Zephyr image are ready. The replacement measurement
    target is node 3/probe `001050299869`, and its no-multimeter staged fixture check passed: bounded
    current, complete UART boot and DPIDR were observed in the same 3.0 V PPK2 window. PPK2 is off.

@@ -38,6 +38,14 @@
   backward graph. The first 8,960 active-bit comparisons are exact. This does not yet validate a
   differentiable network/task surrogate; parity must next cover cache validity, mailbox delivery,
   payload/hops and task outputs before any gradient-ranking claim.
+- The zero-loss/zero-delay cache/mailbox/payload/task slice now has exact differential parity. A
+  naive `hard + smooth - smooth.detach()` is not bitwise exact in floating point: it introduced
+  roughly one-ULP payload/cache differences. A custom autograd function whose forward returns the
+  hard branch verbatim and whose backward supplies the smooth derivative removes that defect.
+- This parity is intentionally scoped to the deterministic training backend. Seeded drop, delayed
+  pending queues, disconnect/recovery and mailbox collision under faults are not yet tensorized and
+  cannot be claimed from the current test. The next decisive experiment is surrogate-gradient
+  ranking versus the already frozen exact persistent interventions on the no-fault UCI task.
 - The exact duty scheduler does expose sender externality under the frozen warm actor. Persistent
   high/low message interventions change other nodes' received content and later task outputs on the
   same source/mask/topology seed, with ten coordinates exceeding the frozen delivery and other-node
