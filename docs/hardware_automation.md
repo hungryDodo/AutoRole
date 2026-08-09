@@ -24,9 +24,11 @@ is disconnected and VIN is unused. PPK2 output and sampling are currently off.
 This fixed wiring passed a bounded 3.0 V Source Meter preflight. With PPK2 powering the target, the
 exact node-0 onboard probe identified the nRF52840, performed one targeted recover/program/verify,
 and the scalar v3 image cold-booted with UART telemetry. A later PPK off/on transition left the
-application running but the onboard J-Link could no longer read the SWD DPIDR. USB reset,
-connect-under-reset, serial-control toggles and 3.3 V did not restore it. Therefore same-firmware
-measurement is available, but repeatable flash-after-target-power-cycle is an explicit blocker.
+onboard J-Link unable to read the SWD DPIDR. Two later cold-power relays also received no node-0
+UART, despite a stable powered-current regime. USB reset, physical J2 power cycles,
+connect-under-reset, serial-control toggles and 3.3 V did not make the path repeatable. Therefore
+SoC-only current acquisition is available, but semantic boot validation and repeatable
+flash-after-target-power-cycle are explicit blockers.
 
 The earlier P21/SW6=`nRF ONLY` five-role series remains dated measurement evidence, not current
 wiring guidance. Its five captures had 15,350,048 counter-continuous samples each and valid marker
@@ -148,15 +150,16 @@ experimental and documents roughly 1 kbps under ideal conditions (about 10--15 m
 It stays behind wired USB DFU until signed transfer, interruption, recovery and fleet-state tests
 pass.
 
-The current host layer only validates and plans this rollout. It uses a one-node canary and at most
-five nodes per later batch, but always reports `ready_to_execute=false` because transport,
-test-boot, confirmation and rollback executors are not implemented. See
+The current host layer validates, plans and fault-simulates this rollout. It requires a rehashed
+rollback artifact for every current image, uses a one-node canary and at most five nodes per later
+batch, and exercises pre-confirmation rollback plus partial-confirmation quarantine. It still
+reports `ready_to_execute=false` because no real transport/device-attestation adapter implements
+upload, target self-test or confirmation. See
 [`docs/ota.md`](ota.md#host-only-fleet-preparation) for the read-only commands.
 
 ## Immediate physical requirements
 
 No additional PPK2, marker or switch operation is required now. The next physical diagnostic is a
-full J2 interface-domain power cycle while PPK2 output remains safely off, followed by the bounded
-P22 power/SWD reconnect preflight. If that cannot be made repeatable, use an independently powered
-nRF52-capable probe on P18 as the fallback. Do not buy or wire a five-way mux until the fixed-DUT
-acceptance matrix establishes that it is needed.
+separately powered nRF52-capable external probe on P18, or a fixture with verified interface-domain
+power control. Repeating J2 unplug/replug is no longer useful evidence. Do not buy or wire a
+five-way mux until the fixed-DUT acceptance matrix establishes that it is needed.

@@ -12,22 +12,28 @@ SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 V
 P22 `VDD_nRF`/DK ground. A 3.0 V preflight, bounded captures, target-specific SWD recovery,
 program/verify and a cold boot of the v3 scalar model all completed. PPK output is currently off.
 
-After the user reconfirmed the open-SB40 wiring, a fresh 3.0 V short capture and a 25 s service
-window again passed current-stream integrity and shut down cleanly. The exact onboard probe still
-reported a 3.300 V probe-side `VTarget` indication but failed before reading the SWD DPIDR
-(`cannot read IDR`), so
-no new program or erase was attempted. The next physical diagnostic is to unplug/replug only node
-0 J2 while PPK2 remains off, without moving switches or P22 wiring, then repeat read-only SWD before
-any flash operation.
+Two user-performed J2 interface-domain power cycles have now completed the diagnostic. The first
+cycle restored one SWD attach, program and verify, but a second attach failed after reset. The
+second cycle was tested without rewriting Flash: a PPK-powered cold start produced no node-0
+BOOT/STEP/TX telemetry, and the exact onboard probe again reported `VTarget = 3.300 V` but failed
+before reading the SWD DPIDR (`cannot read IDR`). PPK2 output and sampling are currently off. No
+additional switch, P22 or J2 manipulation is requested; the next hardware route is an independently
+powered external nRF52-capable probe on P18 or a fixture that can power-cycle the interface domain.
 
-This closes SoC-only source/current capture and proves that onboard J-Link and PPK2 can operate in
-the same fixed wiring. It does not yet close repeated power-cycle/reflash automation. Within one
-PPK-powered window the target was erased, programmed, verified and read back, but after PPK output
-was cycled the onboard probe repeatedly failed at SWD-DP reconnect. Targeted USB reset, VCOM
-open/close, connect-under-reset and 3.0/3.3 V controls did not resolve it. The target continued to
-emit valid UART telemetry, so this is a power-domain/SWD-reconnect defect rather than a failed
-model boot. OTA remains a separately budgeted future Dongle path, not a prerequisite for current
-measurement.
+This closes SoC-only source/current capture and one onboard-J-Link program/verify in the fixed
+wiring. It does not close repeated power-cycle/reflash automation. After the successful write,
+later target-power cycles leave both SWD and node-0 UART inaccessible even though the PPK2 sees a
+stable powered-current regime near 0.84 mA. Current alone cannot prove firmware semantics, so the
+failure is conservatively classified as an unresolved target/interface power-domain reconnect
+defect. USB reset, VCOM/DTR/RTS toggling, connect-under-reset, 3.0/3.3 V controls and physical J2
+cycles have not made it repeatable. OTA remains a separately budgeted future Dongle path, not a
+prerequisite for current measurement.
+
+The future 20--30-node path now has a schema-v2 host contract: every target binds a freshly hashed
+rollback image, and a deterministic simulator exercises canary/bounded batches, pre-confirmation
+rollback, partial-confirmation quarantine and future-batch halt. It remains intentionally
+non-executing (`ready_to_execute_real_update=false`); the next OTA implementation gate is a real
+transport/device-attestation adapter plus production signing and hardware interruption tests.
 
 ## Current Evidence
 

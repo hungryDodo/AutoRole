@@ -1,5 +1,76 @@
 # Progress
 
+## 2026-08-09 J2 Replug Boundary And P22 Evidence Cleanup
+
+- Re-enumeration after the user's latest node-0 J2 replug remained complete: all five configured
+  SEGGER probes and PPK2 `D9BCD57B39C3` were present; node 0 stayed bound to probe
+  `001050215937` and `/dev/ttyACM6`.
+- A listener was opened before applying 3.0 V from PPK2. The 14 s cold-power window captured
+  1,450,048 valid samples with zero counter gaps, invalid ranges or ADC saturation, but the relay
+  saw STEP/TX only from nodes 1--4 and no node-0 BOOT/STEP/TX. Provisional powered-current mean,
+  median, p95 and p99 were 837.08/863.61/950.67/975.63 uA. The raw SHA-256 was
+  `7581552deffc88e9d6ef26f1882cde3aaca048ea9b5ed548fb89997fabb3f3ca`.
+- A separate 18 s powered window tested the exact probe read-only. OpenOCD opened the onboard
+  J-Link and reported `VTarget = 3.300 V`, then failed before DPIDR with
+  `Error connecting DP: cannot read IDR`; no erase, recover or program was attempted. Its
+  1,850,048 samples also had zero gaps/invalid ranges/saturation and a provisional 840.79 uA mean.
+  Raw SHA-256 was `a2a929654576c73393e956b9c8378569c7282c7af8d3981701f40a4ce2a901d0`.
+- The immediately preceding physical J2 cycle had restored one attach and allowed exact scalar-v3
+  HEX `83a32ec4ab2369a7da9b0697f8408ff01afeebf901edeeec5a7c47dae81f5ee9` to program and verify,
+  but a second attach in the same powered interval failed and a later 12 s cold-power relay also
+  lacked node 0. That cold-power trace had a provisional 837.65 uA mean and raw SHA-256
+  `dcb6cf251a7c15d97172f5e4e1dc2d1c31583eaf378f42e20343833c747228ac`.
+- Every capture exited with PPK output and sampling off; an explicit final shutdown also passed.
+  All four traces are unbound, `Calibrated=0`, marker-free and not paper eligible. Their compact
+  integrity/current/hash results were retained here and their roughly 32.4 MB of raw exploratory
+  files were deleted rather than accumulated.
+- Node 0 is on USB path `1-6.1` behind the Genesys Logic `05e3:0610` four-port hub. A fresh
+  privileged `uhubctl` 2.6.0 capability query reported `No compatible devices detected`; this hub
+  cannot be relied on for per-port J2 power cycling. No repository dependency or permanent tool
+  installation was added.
+
+## 2026-08-09 Hash-Bound Fleet Rollout Simulation
+
+- A detached prior-HEAD check reproduced the fleet-v1 boundary: the plan was deterministic but
+  emitted `rollback.ready=false` with
+  `previous_confirmed_image_artifact_not_bound_in_update_manifest`. The temporary worktree was
+  removed immediately; no branch, tag or backup artifact was created.
+- Fleet-update schema v2 now requires every target to name a declared rollback image. Loading and
+  planning rehash both target and rollback files; the rollback SHA must equal the node's expected
+  current-image SHA. A changed, missing, cross-node or unknown rollback artifact fails closed.
+- Added a host-only deterministic rollout simulator for one canary and later batches capped at
+  five. It covers transfer, unconfirmed boot, target self-test, target-hash barrier, confirmation,
+  confirmed-hash verification, pre-confirmation rollback, partial-confirmation quarantine and
+  halting future batches. It cannot access a transport and always reports
+  `hardware_mutated=false` and `ready_to_execute_real_update=false`.
+- A fresh 30-node success run ended with 29 confirmed nodes plus one already current, seven batch
+  barriers and 181 journal events; report SHA-256 was
+  `ebe6897b7c6b6edf5d910f5ff366aded288ecfa40f015f763208eace7ba2a604`. Injecting a node-7
+  self-test failure halted batch 2 with six confirmed, five rolled back, eighteen blocked and one
+  already current; report SHA-256 was
+  `a75aae6f8d6824ce0d92f045a47ec787909de6613e523fe30529ca0b5a22878b`.
+- The targeted fleet suite passes `23 passed in 0.65s`; the complete frozen suite passes
+  `520 passed, 2 skipped in 50.48s`. Compileall and `git diff --check` pass, and the hand-written
+  file audit remains below the 600-line review threshold (maximum 590 lines).
+- An optional `uv run --frozen ruff check` could not start because Ruff is not in the locked
+  environment. No formatter/linter dependency was added solely for this change; the zero-overlong-
+  line audit, compileall, targeted tests and full suite provide the retained code checks.
+- Fresh Zephyr 3.7/SDK 0.16.8 builds pass the opt-in OTA regression. The model-only image links at
+  29,816 B Flash / 13,516 B static SRAM. The BLE SMP application links at 166,208 B / 36,336 B;
+  its margin-aware primary-slot headroom is 275,824 B. MCUboot uses 32,642 B and leaves 16,510 B
+  in its partition. Both slot audits pass static capacity/address-layout checks, but
+  `deployment_ready=false` and the OTA build still uses the bundled test key. Audit SHA-256 values
+  are `3b2fde0237f4192f0bb9e4ee66cf6c81d1cbc3dab5e649c58b728ffbef8c6c75` and
+  `28ee81519b91f55a63164e09d3f124923e0cabd01debbe74c6efeb99e0cdc37b`.
+- The first two opt-in build invocations failed before compilation because the shell lacked the
+  Zephyr environment and then used obsolete `$HOME/zephyrproject-3.7` paths. `PLAN.md` now matches
+  `setup_zephyr.sh` under `$HOME/.cache/autorole`; the corrected fresh build passed.
+- The research-engineering gauntlet accepted the medium-risk change. Spec hash was
+  `5fac41e7c4360870277ef5a2f762db834f0415c3fc120d675bf35d33d61aaee0`; evidence-file SHA-256
+  was `978c53cf47a39d64ec8299297bed8e8b585ead76858f2dfad66b3d8a69d7ec03`. Temporary manifests,
+  reports, build trees, audits and gauntlet files were deleted after these compact results were
+  recorded.
+
 ## 2026-08-02 SB40/P22 Source-Meter And Onboard-J-Link Bring-Up
 
 - After the user reconfirmed SB40 was open and the fixed P22 wiring was complete, a fresh 3.0 V

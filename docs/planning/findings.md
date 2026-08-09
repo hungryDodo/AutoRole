@@ -1,5 +1,43 @@
 # Findings
 
+## 2026-08-09 Fixed-P22 Reconnect Boundary
+
+- USB enumeration is not target connectivity. After physical J2 cycles, the nRF5340 interface MCU
+  still exposes the expected SEGGER/VCOM/mass-storage functions and reports a 3.300 V probe-side
+  `VTarget`, while SWD fails before DPIDR and the target UART is silent.
+- One successful attach/program/verify after a J2 replug is not an unattended flashing contract.
+  The next attach failed, and repeating the physical cycle did not restore either read-only SWD or
+  cold-start UART. Do not erase or program again until a read-only attach passes.
+- A stable provisional current around 0.84 mA shows that the P22 target rail is drawing power; it
+  does not establish which firmware is executing or that reset/clock/interface routing is valid.
+  Semantic execution still requires UART/markers or a successful debug read.
+- The current Genesys Logic `05e3:0610` hub does not advertise compatible per-port power switching
+  to privileged `uhubctl` 2.6.0. Automating this fault therefore needs an independently powered
+  external probe/interface path or purpose-built switching hardware; unsupported hub commands are
+  not a safe substitute.
+- Failed reconnect captures are diagnostic only: they have complete raw streams but no artifact
+  binding, marker framing or calibrated PPK metadata. Retain compact hashes and observations, not
+  the multi-megabyte raw files.
+
+## 2026-08-09 Fleet Rollback And Simulation Boundary
+
+- A filename or manifest declaration is not a rollback path. The host must bind and freshly rehash
+  the exact prior confirmed image, and its SHA must match the device hash expected before the
+  rollout starts. This closes artifact availability only, not the target's ability to restore it.
+- Pre-confirmation and post-confirmation failures need different policies. A node known to be
+  unconfirmed can use the bound rollback image; a node whose confirmation may have persisted must
+  be quarantined for reconciliation rather than falsely labeled rolled back.
+- Canary/batch orchestration is now executable only as an in-memory state machine. Deterministic
+  30-node success and fault reports validate ordering and policy, but they do not attest transport
+  availability, hardware UID, running hash, self-test, Flash atomicity or MCUboot behavior.
+- OTA consumes a different capacity envelope from maximum single-image inference. The fresh BLE
+  SMP application has 275,824 B of margin-aware slot headroom, whereas the no-OTA image has
+  985,992 B in the single-image profile. A near-Flash-limit model therefore cannot silently inherit
+  the OTA slot layout.
+- Zephyr commands must use the cached paths emitted by `scripts/setup_zephyr.sh`. The older
+  `$HOME/zephyrproject-3.7` example prevented west from loading the `build` extension and has been
+  corrected in `PLAN.md`.
+
 ## 2026-08-01 Graph-Propagation And Reconstruction-Q7 Boundaries
 
 - Integer parity and quantization quality are separate gates. The fixed-Q0.7 seed-23 model was
@@ -339,6 +377,10 @@
   MCU input contract.
 
 ## Skill Failures
+
+- 2026-08-09: Required `superpowers` and `planning-with-files` skill paths remain unavailable at
+  their `AGENTS.md` locations; continued with the repository planning files and the installed
+  `research-engineering` evidence workflow.
 
 - 2026-08-02: Required `superpowers` and `planning-with-files` skill paths remain unavailable at
   their `AGENTS.md` locations; continued with the repository's ordinary test-first workflow and
