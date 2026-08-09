@@ -110,9 +110,9 @@ def test_tensorized_transition_preserves_full_local_policy_forward() -> None:
     cfg["data"]["num_nodes"] = 3
     cfg["data"]["num_steps"] = 8
     cfg["data"]["channels"] = ["sensor"]
-    cfg["graph"]["max_neighbors"] = 2
-    cfg["hardware"]["max_mailbox_neighbors"] = 4
-    topology = named_topology(3, "line", max_neighbors=2)
+    cfg["graph"]["max_neighbors"] = 4
+    cfg["hardware"]["max_mailbox_neighbors"] = 6
+    topology = named_topology(3, "line", max_neighbors=4)
     parent = AutoRoleCell(cfg)
     exact_policy = ReconstructionRolePolicy(
         cfg, role_mode="direct", concentration=8.0, state_dict=parent.state_dict()
@@ -127,7 +127,7 @@ def test_tensorized_transition_preserves_full_local_policy_forward() -> None:
     transition = TensorizedRoleTransition(
         topology.neighbors,
         message_dim=int(cfg["model"]["message_dim"]),
-        mailbox_slots=4,
+        mailbox_slots=6,
     )
     exact_hidden = torch.zeros(1, 3, int(cfg["model"]["hidden_dim"]))
     soft_hidden = exact_hidden.clone()
