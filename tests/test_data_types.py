@@ -123,6 +123,126 @@ def test_q7_robust_normalization_is_train_only_and_round_trips(tmp_path) -> None
     np.testing.assert_allclose(loaded.normalization.std, stats.std)
 
 
+def test_mixed_q7_normalization_centers_binary_channels_and_is_train_only(
+    tmp_path,
+) -> None:
+    values = np.asarray(
+        [
+            [0.0, 1.0],
+            [10.0, 1.0],
+            [-10.0, 1.0],
+            [1_000_000.0, 0.0],
+            [-1_000_000.0, 0.0],
+        ],
+        dtype=np.float32,
+    )
+    data = SensorGraphData(
+        x=values[:, None, :],
+        mask=np.ones((len(values), 1, 2), dtype=np.float32),
+        timestamps=np.arange(len(values)),
+        node_ids=["sensor"],
+        channel_names=["analogue", "binary"],
+        split=SplitInfo(
+            train=np.asarray([0, 1, 2]),
+            val=np.asarray([3]),
+            test=np.asarray([4]),
+        ),
+    )
+
+    stats = data.fit_normalization(
+        method="mixed_q7_semantic",
+        channel_semantics={"analogue": "analogue", "binary": "binary_digital"},
+        percentile=100.0,
+        q7_target=0.5,
+    )
+    assert stats.mean.tolist() == pytest.approx([0.0, 0.5])
+    assert stats.std.tolist() == pytest.approx([20.0, 1.0])
+    assert stats.contract["fit_split"] == "train_only"
+    assert stats.contract["channel_semantics"] == [
+        {"name": "analogue", "kind": "analogue"},
+        {"name": "binary", "kind": "binary_digital"},
+    ]
+    normalized = data.normalized_copy()
+    np.testing.assert_allclose(normalized.x[:3, 0, 1], 0.5)
+    np.testing.assert_allclose(normalized.x[3:, 0, 1], -0.5)
+
+    save_sensor_graph(data, tmp_path)
+    loaded = load_sensor_graph(tmp_path, normalize=False)
+    assert loaded.normalization.contract == stats.contract
+
+
+def test_mixed_q7_normalization_rejects_ambiguous_or_nonbinary_semantics() -> None:
+    data = SensorGraphData(
+        x=np.asarray([[[0.0, 0.0]], [[1.0, 0.2]], [[2.0, 1.0]]], dtype=np.float32),
+        mask=np.ones((3, 1, 2), dtype=np.float32),
+        timestamps=np.arange(3),
+        node_ids=["sensor"],
+        channel_names=["analogue", "binary"],
+        split=SplitInfo(
+            train=np.asarray([0, 1]), val=np.asarray([2]), test=np.asarray([], dtype=np.int64)
+        ),
+    )
+    with pytest.raises(ValueError, match="binary_digital"):
+        data.fit_normalization(
+            method="mixed_q7_semantic",
+            channel_semantics={"analogue": "analogue", "binary": "binary_digital"},
+        )
+    with pytest.raises(ValueError, match="exactly cover"):
+        data.fit_normalization(
+            method="mixed_q7_semantic",
+            channel_semantics={"analogue": "analogue"},
+        )
+
+
+def test_mixed_q7_fit_is_invariant_to_valid_held_out_values_and_preserves_mask() -> None:
+    def fitted(val_analogue: float, test_binary: float):
+        values = np.asarray(
+            [[-2.0, 1.0], [2.0, 1.0], [val_analogue, 0.0], [9.0, test_binary]],
+            dtype=np.float32,
+        )
+        mask = np.ones((4, 1, 2), dtype=np.float32)
+        mask[2, 0, 1] = 0.0
+        data = SensorGraphData(
+            x=values[:, None, :],
+            mask=mask,
+            timestamps=np.arange(4),
+            node_ids=["sensor"],
+            channel_names=["analogue", "binary"],
+            split=SplitInfo(
+                train=np.asarray([0, 1]),
+                val=np.asarray([2]),
+                test=np.asarray([3]),
+            ),
+        )
+        stats = data.fit_normalization(
+            method="mixed_q7_semantic",
+            channel_semantics={"analogue": "analogue", "binary": "binary_digital"},
+            percentile=100.0,
+            q7_target=0.5,
+        )
+        return data, stats
+
+    first, first_stats = fitted(10.0, 0.0)
+    second, second_stats = fitted(1_000_000.0, 1.0)
+    np.testing.assert_array_equal(first_stats.mean, second_stats.mean)
+    np.testing.assert_array_equal(first_stats.std, second_stats.std)
+    assert first_stats.contract == second_stats.contract
+    normalized = first.normalized_copy()
+    assert normalized.x[2, 0, 1] == 0.0 and normalized.mask[2, 0, 1] == 0.0
+    assert normalized.x[3, 0, 1] == -0.5 and normalized.mask[3, 0, 1] == 1.0
+
+
+@pytest.mark.parametrize("invalid", [np.nan, -1.0, 0.5, 2.0])
+def test_mixed_q7_normalization_rejects_nonbinary_masks(invalid: float) -> None:
+    data = _data()
+    data.mask[0, 0, 0] = invalid
+    with pytest.raises(ValueError, match="finite binary 0/1"):
+        data.fit_normalization(
+            method="mixed_q7_semantic",
+            channel_semantics={"value": "analogue"},
+        )
+
+
 @pytest.mark.parametrize(
     "kwargs",
     [

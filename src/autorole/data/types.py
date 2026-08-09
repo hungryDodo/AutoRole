@@ -4,8 +4,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+import hashlib
 import json
 import numpy as np
+
+
+NORMALIZATION_SCHEMA = "autorole.normalization"
+NORMALIZATION_SCHEMA_VERSION = 1
 
 
 @dataclass
@@ -60,6 +65,151 @@ class NormalizationStats:
     contract: Dict[str, Any] = field(default_factory=dict)
 
 
+def _canonical_sha256(value: Any) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _split_sha256(indices: np.ndarray) -> str:
+    values = np.asarray(indices, dtype="<i8")
+    digest = hashlib.sha256()
+    digest.update(str(values.shape).encode("ascii"))
+    digest.update(values.tobytes())
+    return digest.hexdigest()
+
+
+def normalization_transform_sha256(stats: NormalizationStats) -> str:
+    contract = dict(stats.contract)
+    contract.pop("transform_sha256", None)
+    return _canonical_sha256(
+        {
+            "channel_names": list(stats.channel_names),
+            "mean": [float(value) for value in stats.mean],
+            "denominator": [float(value) for value in stats.std],
+            "contract": contract,
+        }
+    )
+
+
+def seal_normalization_stats(stats: NormalizationStats) -> NormalizationStats:
+    stats.contract["transform_sha256"] = normalization_transform_sha256(stats)
+    return stats
+
+
+def validated_normalization_stats(
+    stats: NormalizationStats,
+    channel_names: List[str],
+    *,
+    split: Optional[SplitInfo] = None,
+    metadata: Optional[Dict[str, Any]] = None,
+    data_shape: Optional[tuple[int, ...]] = None,
+) -> NormalizationStats:
+    """Validate executable normalization arrays and their bound contract."""
+
+    names = [str(name) for name in channel_names]
+    means = np.asarray(stats.mean, dtype=np.float32)
+    denominators = np.asarray(stats.std, dtype=np.float32)
+    if (
+        means.shape != (len(names),)
+        or denominators.shape != (len(names),)
+        or list(stats.channel_names) != names
+        or len(set(names)) != len(names)
+    ):
+        raise ValueError("normalization arrays must match ordered channel names")
+    if not np.all(np.isfinite(means)) or not np.all(np.isfinite(denominators)):
+        raise ValueError("normalization arrays must be finite")
+    if np.any(denominators <= 0):
+        raise ValueError("normalization denominators must be positive")
+    contract = stats.contract
+    if not isinstance(contract, dict):
+        raise ValueError("normalization contract must be a mapping")
+    if contract.get("method") != "mixed_q7_semantic":
+        return stats
+    if (
+        contract.get("schema") != NORMALIZATION_SCHEMA
+        or contract.get("schema_version") != NORMALIZATION_SCHEMA_VERSION
+    ):
+        raise ValueError("mixed normalization schema is unsupported")
+    semantics = contract.get("channel_semantics")
+    expected_names = [entry.get("name") for entry in semantics or []]
+    kinds = [entry.get("kind") for entry in semantics or []]
+    if expected_names != names or any(
+        kind not in {"analogue", "binary_digital"} for kind in kinds
+    ):
+        raise ValueError("mixed normalization channel semantics are inconsistent")
+    digital = contract.get("digital_transform")
+    if digital != {
+        "method": "fixed_binary_centered",
+        "raw_domain": [0, 1],
+        "center": 0.5,
+        "denominator": 1.0,
+        "q7_codes": [-64, 64],
+    }:
+        raise ValueError("mixed normalization digital transform is unsupported")
+    for index, kind in enumerate(kinds):
+        if kind == "binary_digital" and (
+            float(means[index]) != 0.5 or float(denominators[index]) != 1.0
+        ):
+            raise ValueError("binary normalization arrays disagree with their contract")
+    semantic_payload = contract.get("semantic_schema")
+    if semantic_payload is not None and contract.get(
+        "semantic_schema_sha256"
+    ) != _canonical_sha256(semantic_payload):
+        raise ValueError("normalization semantic schema SHA-256 mismatch")
+    if split is not None and contract.get("train_split_sha256") != _split_sha256(
+        split.train
+    ):
+        raise ValueError("normalization train split SHA-256 mismatch")
+    declared = contract.get("transform_sha256")
+    if declared != normalization_transform_sha256(stats):
+        raise ValueError("normalization transform SHA-256 mismatch")
+    profile = contract.get("profile")
+    source = metadata.get("source") if isinstance(metadata, dict) else None
+    metropt_metadata = (
+        isinstance(metadata, dict) and metadata.get("dataset") == "uci_metropt3_apu"
+    )
+    possible_metropt = (
+        profile == "metropt3_semantics_q7_v1"
+        or metropt_metadata
+        or data_shape == (1_516_948, 1, 15)
+    )
+    if possible_metropt:
+        from autorole.data.metropt3 import (
+            ARCHIVE_SHA256,
+            CHANNELS as METROPT_CHANNELS,
+            OFFICIAL_DATA_SHAPE,
+            validate_metropt3_semantic_contract,
+        )
+
+        metropt_shape = names == list(METROPT_CHANNELS) and data_shape == OFFICIAL_DATA_SHAPE
+        official_metadata = (
+            metropt_metadata
+            and isinstance(source, dict)
+            and source.get("archive_sha256") == ARCHIVE_SHA256
+        )
+        if profile == "metropt3_semantics_q7_v1" or official_metadata or metropt_shape:
+            validate_metropt3_semantic_contract(
+                contract, names, metadata, data_shape
+            )
+    return stats
+
+
+def _validate_sensor_arrays(
+    x: np.ndarray, mask: np.ndarray, channel_names: List[str]
+) -> None:
+    if (
+        x.ndim != 3
+        or mask.shape != x.shape
+        or x.shape[-1] != len(channel_names)
+        or len(set(channel_names)) != len(channel_names)
+    ):
+        raise ValueError("sensor values, mask, and channel names are inconsistent")
+    if not np.all(np.isfinite(mask)) or np.any((mask != 0.0) & (mask != 1.0)):
+        raise ValueError("sensor mask must contain finite binary 0/1 values")
+    if not np.all(np.isfinite(x[mask.astype(bool)])):
+        raise ValueError("observed sensor values must be finite")
+
+
 @dataclass
 class SensorGraphData:
     x: np.ndarray
@@ -93,12 +243,22 @@ class SensorGraphData:
         method: str = "standard_zscore",
         percentile: float = 99.9,
         q7_target: float = 0.95,
+        channel_semantics: Optional[Dict[str, str]] = None,
+        normalization_profile: Optional[str] = None,
+        contract_extensions: Optional[Dict[str, Any]] = None,
     ) -> NormalizationStats:
         """Fit train-only normalization, optionally reserving Q7 headroom."""
 
-        if method not in {"standard_zscore", "q7_robust_symmetric"}:
+        _validate_sensor_arrays(self.x, self.mask, self.channel_names)
+        supported = {
+            "standard_zscore",
+            "q7_robust_symmetric",
+            "mixed_q7_semantic",
+        }
+        if method not in supported:
             raise ValueError(f"unsupported normalization method: {method!r}")
-        if method == "q7_robust_symmetric" and not (
+        q7_method = method in {"q7_robust_symmetric", "mixed_q7_semantic"}
+        if q7_method and not (
             50.0 <= float(percentile) <= 100.0
             and 0.0 < float(q7_target) <= 127.0 / 128.0
         ):
@@ -111,14 +271,43 @@ class SensorGraphData:
         )
         train_x = self.x[split.train]
         train_m = self.mask[split.train].astype(bool)
+        semantics: list[dict[str, str]] | None = None
+        kinds: list[str] | None = None
+        if method == "mixed_q7_semantic":
+            declared = dict(channel_semantics or {})
+            if set(declared) != set(self.channel_names) or len(declared) != len(
+                self.channel_names
+            ):
+                raise ValueError(
+                    "mixed normalization semantics must exactly cover channel names"
+                )
+            kinds = [str(declared[name]) for name in self.channel_names]
+            if any(kind not in {"analogue", "binary_digital"} for kind in kinds):
+                raise ValueError(
+                    "mixed normalization kinds must be analogue or binary_digital"
+                )
+            semantics = [
+                {"name": str(name), "kind": kind}
+                for name, kind in zip(self.channel_names, kinds, strict=True)
+            ]
         means = np.zeros((self.x.shape[-1],), dtype=np.float32)
         stds = np.ones((self.x.shape[-1],), dtype=np.float32)
         for c in range(self.x.shape[-1]):
+            if kinds is not None and kinds[c] == "binary_digital":
+                observed = self.x[..., c][self.mask[..., c].astype(bool)]
+                if np.any((observed != 0.0) & (observed != 1.0)):
+                    raise ValueError(
+                        f"binary_digital channel {self.channel_names[c]!r} "
+                        "contains a finite observed value outside {0, 1}"
+                    )
+                means[c] = 0.5
+                stds[c] = 1.0
+                continue
             vals = train_x[..., c][train_m[..., c]]
             if vals.size:
                 means[c] = float(np.mean(vals))
                 stds[c] = float(np.std(vals) + 1e-6)
-                if method == "q7_robust_symmetric":
+                if q7_method:
                     robust_denominator = float(
                         np.percentile(np.abs(vals - means[c]), float(percentile))
                         / float(q7_target)
@@ -128,7 +317,7 @@ class SensorGraphData:
             "method": method,
             "fit_split": "train_only",
         }
-        if method == "q7_robust_symmetric":
+        if q7_method:
             contract.update(
                 {
                     "absolute_percentile": float(percentile),
@@ -136,13 +325,66 @@ class SensorGraphData:
                     "representable_range": [-1.0, 127.0 / 128.0],
                 }
             )
+        if semantics is not None:
+            contract.update(
+                {
+                    "schema": NORMALIZATION_SCHEMA,
+                    "schema_version": NORMALIZATION_SCHEMA_VERSION,
+                    "profile": normalization_profile
+                    or "mixed_analogue_binary_q7_v1",
+                    "channel_semantics": semantics,
+                    "train_split_sha256": _split_sha256(split.train),
+                    "analogue_transform": {
+                        "method": "train_mean_q7_robust_symmetric",
+                        "absolute_percentile": float(percentile),
+                        "q7_target": float(q7_target),
+                    },
+                    "digital_transform": {
+                        "method": "fixed_binary_centered",
+                        "raw_domain": [0, 1],
+                        "center": 0.5,
+                        "denominator": 1.0,
+                        "q7_codes": [-64, 64],
+                    },
+                    "missing_policy": "normalized_zero_with_separate_zero_mask",
+                    "unseen_binary_state_policy": (
+                        "preserve_canonical_value_without_refitting"
+                    ),
+                }
+            )
+            extensions = dict(contract_extensions or {})
+            allowed_extensions = {
+                "semantic_schema",
+                "semantic_schema_sha256",
+                "semantic_source",
+            }
+            if set(extensions) - allowed_extensions:
+                raise ValueError("unsupported mixed normalization contract extension")
+            contract.update(extensions)
         self.normalization = NormalizationStats(
             means, stds, list(self.channel_names), contract
         )
+        if method == "mixed_q7_semantic":
+            seal_normalization_stats(self.normalization)
+            validated_normalization_stats(
+                self.normalization,
+                self.channel_names,
+                split=split,
+                metadata=self.metadata,
+                data_shape=tuple(self.x.shape),
+            )
         return self.normalization
 
     def normalized_copy(self) -> "SensorGraphData":
+        _validate_sensor_arrays(self.x, self.mask, self.channel_names)
         stats = self.normalization or self.fit_normalization()
+        validated_normalization_stats(
+            stats,
+            self.channel_names,
+            split=self.split,
+            metadata=self.metadata,
+            data_shape=tuple(self.x.shape),
+        )
         x = (self.x - stats.mean.reshape(1, 1, -1)) / stats.std.reshape(1, 1, -1)
         x = np.where(self.mask > 0, x, 0.0).astype(np.float32)
         out = SensorGraphData(
@@ -180,6 +422,13 @@ def save_sensor_graph(data: SensorGraphData, out_dir: str | Path) -> None:
         data.split or data.chronological_split(), int(data.x.shape[0])
     )
     norm = data.normalization or data.fit_normalization()
+    validated_normalization_stats(
+        norm,
+        data.channel_names,
+        split=split,
+        metadata=data.metadata,
+        data_shape=tuple(data.x.shape),
+    )
     out_dir.mkdir(parents=True, exist_ok=True)
     arrays: Dict[str, np.ndarray] = {
         "x": data.x.astype(np.float32),
@@ -249,6 +498,7 @@ def load_sensor_graph(path: str | Path, normalize: bool = True) -> SensorGraphDa
         labels=labels,
         metadata=meta.get("metadata", {}),
     )
+    _validate_sensor_arrays(data.x, data.mask, data.channel_names)
     if "split" in meta:
         split_meta = meta["split"]
         if split_meta.get("storage") == "npz_arrays_v1":
@@ -300,5 +550,12 @@ def load_sensor_graph(path: str | Path, normalize: bool = True) -> SensorGraphDa
             std=np.asarray(n.get("std", []), dtype=np.float32),
             channel_names=list(n.get("channel_names", data.channel_names)),
             contract=dict(contract),
+        )
+        validated_normalization_stats(
+            data.normalization,
+            data.channel_names,
+            split=data.split,
+            metadata=data.metadata,
+            data_shape=tuple(data.x.shape),
         )
     return data.normalized_copy() if normalize else data

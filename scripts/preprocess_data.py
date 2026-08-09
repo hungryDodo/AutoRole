@@ -116,6 +116,7 @@ def main() -> None:
             args.data_root,
             max_rows=args.max_rows,
             expected_archive_sha256=data_cfg.get("source_archive_sha256"),
+            normalization_profile=data_cfg.get("normalization_profile"),
         )
     save_sensor_graph(data, args.out)
     print(f"wrote {args.out}: x={data.x.shape} labels={list(data.labels)} edges={0 if data.edge_index is None else data.edge_index.shape[1]}")

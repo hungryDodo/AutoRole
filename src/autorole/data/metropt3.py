@@ -11,10 +11,17 @@ import numpy as np
 import pandas as pd
 
 from autorole.data.paths import dataset_dir
-from autorole.data.types import SensorGraphData, SplitInfo, validated_split_info
+from autorole.data.types import (
+    SensorGraphData,
+    SplitInfo,
+    validated_split_info,
+)
 
 
 ARCHIVE_NAME = "metropt_3_dataset.zip"
+ARCHIVE_SHA256 = (
+    "aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a"
+)
 CSV_MEMBER = "MetroPT3(AirCompressor).csv"
 CHANNELS = (
     "TP2",
@@ -32,6 +39,38 @@ CHANNELS = (
     "Pressure_switch",
     "Oil_level",
     "Caudal_impulses",
+)
+ANALOGUE_CHANNELS = (
+    "TP2",
+    "TP3",
+    "H1",
+    "DV_pressure",
+    "Reservoirs",
+    "Motor_current",
+    "Oil_temperature",
+)
+DIGITAL_CHANNELS = (
+    "COMP",
+    "DV_eletric",
+    "Towers",
+    "MPG",
+    "LPS",
+    "Pressure_switch",
+    "Oil_level",
+    "Caudal_impulses",
+)
+PUBLISHER_FEATURE_ORDER = (*ANALOGUE_CHANNELS, *DIGITAL_CHANNELS)
+NORMALIZATION_PROFILE = "metropt3_semantics_q7_v1"
+OFFICIAL_DATA_SHAPE = (1_516_948, 1, 15)
+OFFICIAL_TRAIN_SPLIT_SHA256 = (
+    "21af1e1c9887a0089bd81b84e84beb3b6c1bc31c44cb34d93fcd0c647c4673a6"
+)
+OFFICIAL_TRANSFORM_SHA256 = (
+    "7d5e0b95b0b2de4439b47c7a627ab7603163a68ac8b6290aafebc0fe1f59b3ff"
+)
+DESCRIPTION_MEMBER = "Data Description_Metro.pdf"
+DESCRIPTION_SHA256 = (
+    "b00fac0e8899854078309bef4adaa480d82ecf14dc81c5097c3646973e824127"
 )
 FAILURE_INTERVALS = (
     (1, "2020-04-18 00:00:00", "2020-04-18 23:59:00", "air_leak_high_stress"),
@@ -62,6 +101,92 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: source.read(4 * 1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _archive_member_sha256(archive: Path, member: str) -> str:
+    digest = hashlib.sha256()
+    with zipfile.ZipFile(archive) as bundle:
+        if member not in bundle.namelist():
+            raise ValueError(f"MetroPT-3 archive is missing {member}")
+        with bundle.open(member) as source:
+            for chunk in iter(lambda: source.read(1024 * 1024), b""):
+                digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _canonical_sha256(value: dict | list) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _semantic_schema() -> dict:
+    return {
+        "source": "publisher_pdf_feature_ordinals_and_csv_storage_header",
+        "publisher_feature_order": [
+            {"ordinal": index + 1, "name": name}
+            for index, name in enumerate(PUBLISHER_FEATURE_ORDER)
+        ],
+        "storage_channel_order": [
+            {"index": index, "name": name} for index, name in enumerate(CHANNELS)
+        ],
+        "channel_semantics": [
+            {
+                "name": name,
+                "kind": "analogue" if name in ANALOGUE_CHANNELS else "binary_digital",
+            }
+            for name in CHANNELS
+        ],
+    }
+
+
+def validate_metropt3_semantic_contract(
+    contract: dict,
+    channel_names: list[str],
+    metadata: dict | None,
+    data_shape: tuple[int, ...] | None,
+) -> None:
+    expected_schema = _semantic_schema()
+    if contract.get("profile") != NORMALIZATION_PROFILE:
+        raise ValueError("MetroPT normalization profile is unsupported")
+    if contract.get("train_split_sha256") != OFFICIAL_TRAIN_SPLIT_SHA256:
+        raise ValueError("MetroPT normalization train split is unsupported")
+    if contract.get("transform_sha256") != OFFICIAL_TRANSFORM_SHA256:
+        raise ValueError("MetroPT normalization transform is unsupported")
+    if channel_names != list(CHANNELS):
+        raise ValueError("MetroPT normalization channel order is unsupported")
+    if data_shape != OFFICIAL_DATA_SHAPE:
+        raise ValueError("MetroPT normalization data shape is unsupported")
+    if contract.get("semantic_schema") != expected_schema:
+        raise ValueError("MetroPT semantic schema does not match the publisher contract")
+    if contract.get("semantic_source") != {
+        "archive_sha256": ARCHIVE_SHA256,
+        "document_member": DESCRIPTION_MEMBER,
+        "document_sha256": DESCRIPTION_SHA256,
+    }:
+        raise ValueError("MetroPT normalization source hashes are unsupported")
+    if not isinstance(metadata, dict) or metadata.get("dataset") != "uci_metropt3_apu":
+        raise ValueError("MetroPT normalization is missing dataset provenance")
+    source = metadata.get("source")
+    if (
+        not isinstance(source, dict)
+        or source.get("archive_sha256") != ARCHIVE_SHA256
+        or source.get("archive_member") != CSV_MEMBER
+        or source.get("retention")
+        != "verified_official_zip_read_directly_no_extracted_csv_duplicate"
+    ):
+        raise ValueError("MetroPT normalization source provenance is inconsistent")
+    if metadata.get("channel_semantics") != expected_schema["channel_semantics"]:
+        raise ValueError("MetroPT metadata channel semantics are inconsistent")
+    if (
+        metadata.get("node_construction")
+        != "one_physical_apu_device_with_fifteen_local_channels"
+        or metadata.get("split_protocol")
+        != "february_train_march_april_validation_may_onward_test"
+        or metadata.get("normalization_fit_split") != "train_only_february"
+        or metadata.get("publisher_claimed_sampling_hz") != 1.0
+        or metadata.get("observed_median_period_seconds") != 10.0
+    ):
+        raise ValueError("MetroPT normalization metadata contract is inconsistent")
 
 
 def _source_provenance(root: Path, archive: Path, archive_sha256: str) -> dict:
@@ -160,6 +285,7 @@ def load_metropt3_dataset(
     *,
     max_rows: int | None = None,
     expected_archive_sha256: str | None = None,
+    normalization_profile: str | None = None,
 ) -> SensorGraphData:
     """Load one physical APU device with fifteen local channels.
 
@@ -172,6 +298,24 @@ def load_metropt3_dataset(
     archive_sha256 = _sha256(archive)
     if expected_archive_sha256 and archive_sha256 != expected_archive_sha256:
         raise ValueError(f"MetroPT-3 archive SHA-256 mismatch: {archive_sha256}")
+    description_sha256 = _archive_member_sha256(archive, DESCRIPTION_MEMBER)
+    if archive_sha256 == ARCHIVE_SHA256 and description_sha256 != DESCRIPTION_SHA256:
+        raise ValueError(
+            f"MetroPT-3 description PDF SHA-256 mismatch: {description_sha256}"
+        )
+    official_source = (
+        archive_sha256 == ARCHIVE_SHA256 and description_sha256 == DESCRIPTION_SHA256
+    )
+    selected_profile = normalization_profile or (
+        NORMALIZATION_PROFILE if official_source else "mixed_analogue_binary_q7_v1"
+    )
+    if selected_profile not in {
+        NORMALIZATION_PROFILE,
+        "mixed_analogue_binary_q7_v1",
+    }:
+        raise ValueError(f"unsupported MetroPT normalization profile: {selected_profile!r}")
+    if selected_profile == NORMALIZATION_PROFILE and not official_source:
+        raise ValueError("official MetroPT normalization requires the pinned archive and PDF")
     frame = _read_frame(archive, max_rows)
     parsed_time = pd.to_datetime(frame["timestamp"], errors="coerce")
     if parsed_time.isna().any():
@@ -212,8 +356,14 @@ def load_metropt3_dataset(
             "license": "CC BY 4.0",
             "source": _source_provenance(root, archive, archive_sha256),
             "node_construction": "one_physical_apu_device_with_fifteen_local_channels",
-            "channel_semantics": "seven_analogue_and_eight_digital_apu_signals",
-            "source_nominal_sampling_hz": 0.1,
+            "channel_semantics": [
+                {
+                    "name": name,
+                    "kind": "analogue" if name in ANALOGUE_CHANNELS else "binary_digital",
+                }
+                for name in CHANNELS
+            ],
+            "publisher_claimed_sampling_hz": 1.0,
             "observed_median_period_seconds": observed_period,
             "expected_period_seconds": 10.0,
             "sequence_reset_indices": resets,
@@ -251,16 +401,47 @@ def load_metropt3_dataset(
         },
         split=split,
     )
-    data.fit_normalization()
+    semantics = {
+        name: "analogue" if name in ANALOGUE_CHANNELS else "binary_digital"
+        for name in CHANNELS
+    }
+    semantic_schema = _semantic_schema()
+    normalization = data.fit_normalization(
+        method="mixed_q7_semantic",
+        percentile=99.9,
+        q7_target=0.95,
+        channel_semantics=semantics,
+        normalization_profile=selected_profile,
+        contract_extensions={
+            "semantic_source": {
+                "archive_sha256": archive_sha256,
+                "document_member": DESCRIPTION_MEMBER,
+                "document_sha256": description_sha256,
+            },
+            "semantic_schema": semantic_schema,
+            "semantic_schema_sha256": _canonical_sha256(semantic_schema),
+        },
+    )
     return data
 
 
 __all__ = [
     "ARCHIVE_NAME",
+    "ARCHIVE_SHA256",
+    "ANALOGUE_CHANNELS",
     "CHANNELS",
     "CSV_MEMBER",
+    "DESCRIPTION_MEMBER",
+    "DESCRIPTION_SHA256",
+    "DIGITAL_CHANNELS",
     "FAILURE_INTERVALS",
+    "NORMALIZATION_PROFILE",
+    "OFFICIAL_DATA_SHAPE",
+    "OFFICIAL_TRAIN_SPLIT_SHA256",
+    "OFFICIAL_TRANSFORM_SHA256",
+    "PUBLISHER_FEATURE_ORDER",
     "discover_metropt3_archive",
     "load_metropt3_dataset",
     "metropt3_root",
+    "validate_metropt3_semantic_contract",
 ]

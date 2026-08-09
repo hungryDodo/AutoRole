@@ -1,10 +1,11 @@
 data:
   dataset: metropt3
   raw_dir: metropt3
-  processed_dir: data/processed/official/metropt3_apu
+  processed_dir: data/processed/official/metropt3_apu_semantics_q7_v1
   source_archive_sha256: aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a
   node_construction: one_physical_apu_device_with_fifteen_local_channels
   split_protocol: february_train_march_april_validation_may_onward_test
+  normalization_profile: metropt3_semantics_q7_v1
 graph:
   mode: none_for_single_physical_apu
   optional_virtual_topology: random_connected

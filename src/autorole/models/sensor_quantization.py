@@ -7,6 +7,7 @@ import math
 
 import numpy as np
 
+from autorole.data.types import validated_normalization_stats
 from autorole.models.quant import quantize_array_q7
 
 
@@ -20,6 +21,13 @@ def build_affine_q7_sensor_contract(data) -> dict[str, object]:
     stats = getattr(data, "normalization", None)
     if stats is None:
         raise ValueError("QAT sensor input requires fitted normalization statistics")
+    validated_normalization_stats(
+        stats,
+        list(stats.channel_names),
+        split=getattr(data, "split", None),
+        metadata=getattr(data, "metadata", None),
+        data_shape=tuple(data.x.shape),
+    )
     contract = {
         "schema": SCHEMA,
         "schema_version": SCHEMA_VERSION,
