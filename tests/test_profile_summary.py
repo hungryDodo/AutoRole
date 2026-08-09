@@ -71,6 +71,7 @@ def test_profile_summary_parses_telemetry_and_summary_without_line(tmp_path):
 
     node = summary["nodes"]["0"]
     assert node["boot_count"] == 1
+    assert node["boot_contract"] == {"cycle_hz": 32768}
     assert node["tx_count"] == 1
     assert node["rx_count"] == 1
     assert node["step"]["cycles"] == {

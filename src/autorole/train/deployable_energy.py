@@ -88,6 +88,13 @@ def _validate_measurement(row: Mapping[str, object], *, paper_eligible: bool) ->
         raise ValueError(
             f"energy measurement needs at least {minimum_cycles} independent power cycles"
         )
+    voltage_mv = contract.get("voltage_mv")
+    if (
+        isinstance(voltage_mv, bool)
+        or not isinstance(voltage_mv, int)
+        or not 1700 <= voltage_mv <= 3600
+    ):
+        raise ValueError("energy measurement voltage_mv must be within nRF52840 VDD")
     raw_hashes = row.get("raw_sha256")
     if not isinstance(raw_hashes, list) or len(raw_hashes) < cycles:
         raise ValueError("energy measurement lacks one raw SHA per power cycle")
@@ -165,6 +172,10 @@ def validate_deployable_energy_join(
     if not report_provenance or not report_provenance.get("path"):
         raise ValueError("energy join requires report path and SHA provenance")
     _sha256(report_provenance.get("sha256"), "energy report")
+    if measurement.get("paper_eligible") is not report_provenance.get(
+        "paper_eligible"
+    ):
+        raise ValueError("energy measurement eligibility disagrees with its report")
     artifact_sha = resource.get("artifact_identity_sha256")
     if measurement.get("resource_artifact_identity_sha256") != artifact_sha:
         raise ValueError("energy and resource artifact identity SHA disagree")
@@ -174,7 +185,10 @@ def validate_deployable_energy_join(
     kernel = resource.get("deployment_contract", {}).get("kernel")
     if measurement.get("kernel") != kernel:
         raise ValueError("energy and resource kernel disagree")
-    return dict(measurement)
+    return _validate_measurement(
+        measurement,
+        paper_eligible=report_provenance.get("paper_eligible") is True,
+    )
 
 
 __all__ = [

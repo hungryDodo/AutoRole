@@ -6,7 +6,6 @@ from pathlib import Path
 import runpy
 import subprocess
 import sys
-from types import SimpleNamespace
 
 import pytest
 import torch
@@ -15,120 +14,23 @@ from autorole.train.deployable_profile import (
     DeployableCandidate,
     load_resource_report,
     pareto_names,
-    parse_candidate,
-    quality_deployment_contract,
     resource_rows,
     summarize_candidate,
 )
 from autorole.train.checkpoints import config_fingerprint, sha256_file
 from autorole.train.evaluation import EVALUATION_PROTOCOL
 from autorole.utils.config import load_config
-from autorole.utils.provenance import file_evidence
+from deployable_profile_fixtures import quality_run, resource_fixture
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CAPACITY = runpy.run_path(
-    "scripts/hardware/search_capacity.py", run_name="deployable_capacity_test"
-)
 PROFILE = runpy.run_path(
     "scripts/profile_deployable_models.py", run_name="deployable_profile_test"
 )
 
 
-def _resource_fixture(tmp_path: Path, candidate: DeployableCandidate):
-    shape = CAPACITY["ModelShape"](**candidate.shape)
-    report = CAPACITY["run_search"](
-        SimpleNamespace(
-            config=Path("configs/default.yaml"),
-            widths=(),
-            shape=(shape,),
-            multiaxis_trials=0,
-            work_dir=tmp_path / "capacity-work",
-            output=tmp_path / "capacity.json",
-            timeout=1.0,
-            stop_on_failure=True,
-            dry_run=True,
-            cmsis_nn=False,
-            cmsis_output_tile=64,
-            cmsis_message_batch=1,
-            direct_dsp=False,
-            inference_strides=(1,),
-            communication_rounds=(1,),
-            base_period_ms=20,
-        )
-    )
-    row = report["candidates"][0]
-    row["build_passed"] = True
-    row["resources"] = {
-        "flash": {"used_bytes": 10},
-        "ram": {"static_used_bytes": 5},
-    }
-    row["release_budget_fit"] = True
-    header = Path(row["generated_dir"]) / "weights_autorole.h"
-    elf = Path(row["build_dir"]) / "zephyr" / "zephyr.elf"
-    image = Path(row["build_dir"]) / "zephyr" / "zephyr.hex"
-    for artifact, content in ((header, b"h"), (elf, b"e"), (image, b"i")):
-        artifact.parent.mkdir(parents=True, exist_ok=True)
-        artifact.write_bytes(content)
-    row["artifact_files"] = {
-        "schema": report["artifact_file_schema"],
-        "weights_header": file_evidence(
-            header, purpose="quantized_weights_c_header", reproducible=True
-        ),
-        "diagnostic_elf": file_evidence(
-            elf,
-            purpose="section_symbol_and_stack_diagnostics",
-            reproducible=False,
-        ),
-        "firmware_image": {
-            **file_evidence(
-                image, purpose="flashable_firmware_identity", reproducible=True
-            ),
-            "format": "intel_hex",
-        },
-    }
-    path = tmp_path / "capacity.json"
-    path.write_text(json.dumps(report, sort_keys=True) + "\n", encoding="utf-8")
-    return report, row, path
-
-
-def _quality_run(candidate: DeployableCandidate) -> dict[str, object]:
-    cfg = candidate.apply(load_config("configs/default.yaml"))
-    return {
-        "seed": 1,
-        "autorole_val_auprc": 0.8,
-        "qat_val_auprc": 0.75,
-        "qat_val_calibrated_f1": 0.7,
-        "qat_test_auprc": 0.1,
-        "qat_test_calibrated_f1": 0.2,
-        "deployment_contract": quality_deployment_contract(cfg),
-    }
-
-
-def test_candidate_parse_and_summary_keep_test_out_of_selection() -> None:
-    candidate = parse_candidate("deep:h=12,se=8,me=4,m=3,d=4")
-    assert candidate.shape["state_depth"] == 4
-    runs = [
-        {
-            "seed": 1,
-            "autorole_val_auprc": 0.8,
-            "qat_val_auprc": 0.75,
-            "qat_val_calibrated_f1": 0.7,
-            "qat_test_auprc": 0.1,
-            "qat_test_calibrated_f1": 0.2,
-        },
-        {
-            "seed": 2,
-            "autorole_val_auprc": 0.9,
-            "qat_val_auprc": 0.85,
-            "qat_val_calibrated_f1": 0.8,
-            "qat_test_auprc": 0.99,
-            "qat_test_calibrated_f1": 0.95,
-        },
-    ]
-    summary = summarize_candidate(candidate, runs)
-    assert summary["mean_qat_val_auprc"] == 0.8
-    assert summary["mean_qat_val_auprc_delta"] == pytest.approx(-0.05)
+_resource_fixture = resource_fixture
+_quality_run = quality_run
 
 
 def test_resource_index_and_pareto_use_exact_shapes(tmp_path: Path) -> None:
@@ -187,34 +89,56 @@ def test_resource_join_records_validated_report_path_and_hash(tmp_path: Path) ->
     assert summary["resource_artifacts"]["diagnostic_elf"]["reproducible"] is False
 
 
-def test_measured_energy_is_an_explicit_pareto_axis() -> None:
-    base = {
-        "mean_qat_val_auprc": 0.8,
-        "flash_bytes": 10,
-        "static_ram_bytes": 10,
-        "estimated_macs_per_decision": 10,
-        "estimated_inference_scratch_bytes": 10,
-    }
-    rows = [
-        {"candidate": "lower_energy", **base, "mean_measured_decision_energy_uj": 4.0},
-        {
-            "candidate": "higher_energy",
-            **base,
-            "mean_qat_val_auprc": 0.81,
-            "mean_measured_decision_energy_uj": 8.0,
+def test_provisional_energy_never_enters_measured_pareto(tmp_path: Path) -> None:
+    candidate = DeployableCandidate("small", 8, 8, 8)
+    _, resource, resource_path = _resource_fixture(tmp_path, candidate)
+    _, resource_provenance = load_resource_report(resource_path)
+    artifact_sha = resource["artifact_identity_sha256"]
+    firmware_sha = resource["artifact_files"]["firmware_image"]["sha256"]
+    provisional = {
+        "resource_artifact_identity_sha256": artifact_sha,
+        "firmware_image_sha256": firmware_sha,
+        "kernel": "scalar_q7",
+        "paper_eligible": False,
+        "board": {
+            "target": "nrf52840dk/nrf52840",
+            "node_id": 3,
+            "hardware_uid": "001050299869",
         },
-    ]
+        "ppk2": {"serial": "TEST-PPK2", "calibrated": False},
+        "measurement_contract": {
+            "id": "diagnostic-v1",
+            "marker_contract": "operator_batch_v1",
+            "independent_power_cycles": 1,
+            "voltage_mv": 3000,
+        },
+        "metrics": {
+            "mean_decision_energy_uj": 5.0,
+            "std_decision_energy_uj": 0.0,
+            "p95_decision_energy_uj": 5.0,
+            "mean_latency_us": 100.0,
+        },
+        "raw_sha256": ["1" * 64],
+    }
+    provenance = {
+        "path": str(tmp_path / "provisional-energy.json"),
+        "sha256": "e" * 64,
+        "paper_eligible": False,
+    }
 
-    assert pareto_names(rows) == ["higher_energy"]
-    assert pareto_names(rows, include_measured_energy=True) == [
-        "lower_energy",
-        "higher_energy",
-    ]
+    summary = summarize_candidate(
+        candidate,
+        [_quality_run(candidate)],
+        resource,
+        resource_provenance,
+        provisional,
+        provenance,
+    )
+
+    assert summary["mean_provisional_energy_diagnostic_uj"] == 5.0
+    assert "mean_measured_decision_energy_uj" not in summary
     with pytest.raises(ValueError, match="every candidate"):
-        pareto_names(
-            [dict(rows[0]), {key: value for key, value in rows[1].items() if key != "mean_measured_decision_energy_uj"}],
-            include_measured_energy=True,
-        )
+        pareto_names([summary], include_measured_energy=True)
 
 
 def test_resource_loader_rejects_changed_firmware_image(tmp_path: Path) -> None:
@@ -374,8 +298,11 @@ def test_profile_cli_dry_run_is_non_mutating(tmp_path: Path) -> None:
     assert payload["upstream_checkpoint_selection"] == "best_val"
     assert payload["config_overrides"] == ["training.max_grad_norm=1.0"]
     assert payload["energy_reports"] == []
+    assert payload["runtime_reports"] == []
     assert payload["allow_provisional_energy"] is False
+    assert payload["allow_provisional_runtime"] is False
     assert payload["include_measured_energy"] is False
+    assert payload["include_measured_latency"] is False
     assert not out.exists()
 
 

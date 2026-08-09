@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+import json
 import statistics
 from typing import Iterable, Mapping
 
@@ -13,7 +14,18 @@ from autorole.train.deployable_resources import (
     validate_quality_contracts,
     validate_resource_join,
 )
-from autorole.train.deployable_energy import validate_deployable_energy_join
+from autorole.train.deployable_energy import (
+    load_deployable_energy_report,
+    validate_deployable_energy_join,
+)
+from autorole.train.deployable_runtime import (
+    load_deployable_runtime_report,
+    validate_deployable_runtime_join,
+)
+from autorole.train.deployable_quality import (
+    quality_axis_evidence,
+    validate_quality_axis,
+)
 
 
 @dataclass(frozen=True)
@@ -100,6 +112,8 @@ def summarize_candidate(
     resource_report: Mapping[str, object] | None = None,
     energy_measurement: Mapping[str, object] | None = None,
     energy_report: Mapping[str, object] | None = None,
+    runtime_measurement: Mapping[str, object] | None = None,
+    runtime_report: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
     runs = list(runs)
     if not runs:
@@ -133,6 +147,9 @@ def summarize_candidate(
         summary["quality_source_config_sha256s"] = [
             contract["source_config_sha256"] for contract in quality_contracts
         ]
+    axis_evidence = quality_axis_evidence(runs)
+    if axis_evidence is not None:
+        summary["quality_axis_evidence"] = axis_evidence
 
     if resource is not None:
         if quality_contract is None:
@@ -145,9 +162,23 @@ def summarize_candidate(
         summary["parameters"] = int(resource["parameters"])
         summary["flash_bytes"] = int(resources["flash"]["used_bytes"])
         summary["static_ram_bytes"] = int(resources["ram"]["static_used_bytes"])
+        summary["linked_static_sram_reserved_bytes"] = summary["static_ram_bytes"]
         summary["estimated_macs_per_decision"] = int(estimates["macs_per_decision"])
         summary["estimated_inference_scratch_bytes"] = int(
             estimates["inference_scratch_bytes_estimate"]
+        )
+        summary["estimated_activation_peak_live_bytes"] = int(
+            estimates["activation_peak_live_bytes"]
+        )
+        summary["estimated_activation_arena_bytes"] = int(
+            estimates["activation_workspace_bytes_estimate"]
+        )
+        summary["estimated_kernel_scratch_bytes"] = int(
+            estimates["cmsis_accumulator_scratch_bytes"]
+        )
+        summary["peak_sram_bytes"] = None
+        summary["peak_sram_evidence"] = (
+            "incomplete_do_not_sum_linked_reservations_planner_arena_and_stack_highwater"
         )
         summary["resource_claim_scope"] = (
             "linked_build_and_static_estimate_not_board_latency"
@@ -168,16 +199,65 @@ def summarize_candidate(
         measured = validate_deployable_energy_join(
             resource, energy_measurement, energy_report
         )
-        summary["measured_energy"] = measured
-        summary["mean_measured_decision_energy_uj"] = float(
-            measured["metrics"]["mean_decision_energy_uj"]
-        )
+        if measured.get("paper_eligible") is True:
+            summary["measured_energy"] = measured
+            summary["mean_measured_decision_energy_uj"] = float(
+                measured["metrics"]["mean_decision_energy_uj"]
+            )
+        else:
+            summary["provisional_energy_diagnostic"] = measured
+            summary["mean_provisional_energy_diagnostic_uj"] = float(
+                measured["metrics"]["mean_decision_energy_uj"]
+            )
         summary["energy_report"] = dict(energy_report)
+    if runtime_measurement is not None:
+        if resource is None:
+            raise ValueError("board runtime requires an exact resource artifact")
+        runtime = validate_deployable_runtime_join(
+            resource, runtime_measurement, runtime_report
+        )
+        if runtime.get("paper_eligible") is True:
+            summary["measured_runtime"] = runtime
+            summary["measured_latency_us_p50"] = float(
+                runtime["metrics"]["latency_us_p50"]
+            )
+            summary["measured_latency_us_p95"] = float(
+                runtime["metrics"]["latency_us_p95"]
+            )
+            summary["measured_stack_highwater_by_thread_bytes"] = dict(
+                runtime["metrics"]["stack_highwater_by_thread_bytes"]
+            )
+            summary["minimum_stack_free_by_thread_bytes"] = dict(
+                runtime["metrics"]["minimum_stack_free_by_thread_bytes"]
+            )
+        else:
+            summary["provisional_runtime_diagnostic"] = runtime
+        summary["runtime_report"] = dict(runtime_report)
+    summary["pareto_axis_evidence"] = {
+        "quality": "validation",
+        "flash_bytes": "linked",
+        "static_ram_bytes": "linked_reserved",
+        "macs_per_decision": "estimated",
+        "inference_scratch_bytes": "estimated_planner",
+        "decision_energy": (
+            "board_measured_calibrated"
+            if "mean_measured_decision_energy_uj" in summary
+            else "absent_or_provisional_diagnostic"
+        ),
+        "latency": (
+            "board_measured_artifact_bound"
+            if "measured_latency_us_p95" in summary
+            else "absent_or_provisional_diagnostic"
+        ),
+    }
     return summary
 
 
 def pareto_names(
-    rows: Iterable[Mapping[str, object]], *, include_measured_energy: bool = False
+    rows: Iterable[Mapping[str, object]],
+    *,
+    include_measured_energy: bool = False,
+    include_measured_latency: bool = False,
 ) -> list[str]:
     """Return validation-quality/resource non-dominated candidates.
 
@@ -200,10 +280,153 @@ def pareto_names(
         raise ValueError(
             "measured-energy Pareto requires a valid measurement for every candidate"
         )
+    quality_values: dict[int, float] = {}
+
+    def verified_resource(row: Mapping[str, object]) -> dict:
+        report = row.get("resource_report")
+        if not isinstance(report, Mapping) or not report.get("path"):
+            raise ValueError("measured Pareto requires resource report provenance")
+        resources, provenance = load_resource_report(report["path"])
+        if provenance.get("sha256") != report.get("sha256"):
+            raise ValueError("resource report provenance changed before Pareto selection")
+        artifact_sha = row.get("resource_artifact_identity_sha256")
+        resource = next(
+            (
+                candidate
+                for candidate in resources.values()
+                if candidate.get("artifact_identity_sha256") == artifact_sha
+            ),
+            None,
+        )
+        if resource is None:
+            raise ValueError("Pareto candidate is absent from its resource report")
+        if row.get("shape") != resource.get("shape"):
+            raise ValueError("Pareto candidate shape disagrees with its resource report")
+        quality_contract = row.get("quality_deployment_contract")
+        if not isinstance(quality_contract, Mapping):
+            raise ValueError("deployable Pareto requires its quality deployment contract")
+        validate_resource_join(quality_contract, resource, provenance)
+        quality_values[id(row)] = validate_quality_axis(
+            row, require_file_evidence=True
+        )
+        expected = {
+            "flash_bytes": resource["resources"]["flash"]["used_bytes"],
+            "static_ram_bytes": resource["resources"]["ram"]["static_used_bytes"],
+            "estimated_macs_per_decision": resource["estimates"]["macs_per_decision"],
+            "estimated_inference_scratch_bytes": resource["estimates"][
+                "inference_scratch_bytes_estimate"
+            ],
+        }
+        if any(row.get(name) != value for name, value in expected.items()):
+            raise ValueError("Pareto resource scalar disagrees with its resource report")
+        return resource
+
+    has_resource_provenance = [
+        isinstance(row.get("resource_report"), Mapping) for row in rows
+    ]
+    if any(has_resource_provenance):
+        if not all(has_resource_provenance):
+            raise ValueError("Pareto rows cannot mix deployable and unbound resources")
+        for row in rows:
+            verified_resource(row)
+
+    energy_values: dict[int, float] = {}
+    if include_measured_energy:
+        for row in rows:
+            resource = verified_resource(row)
+            report = row.get("energy_report")
+            if not isinstance(report, Mapping) or report.get("paper_eligible") is not True:
+                raise ValueError(
+                    "measured-energy Pareto requires complete paper-eligible evidence objects"
+                )
+            measurements, provenance = load_deployable_energy_report(report["path"])
+            if provenance.get("sha256") != report.get("sha256"):
+                raise ValueError("energy report provenance changed before Pareto selection")
+            artifact_sha = resource["artifact_identity_sha256"]
+            measurement = measurements.get(artifact_sha)
+            if measurement is None or measurement != row.get("measured_energy"):
+                raise ValueError("Pareto energy evidence differs from its loaded report")
+            joined = validate_deployable_energy_join(resource, measurement, provenance)
+            value = float(joined["metrics"]["mean_decision_energy_uj"])
+            if value != float(row[energy_field]):
+                raise ValueError("Pareto energy scalar disagrees with measured evidence")
+            energy_values[id(row)] = value
+    if include_measured_energy:
+        energy_contracts = {
+            json.dumps(
+                {
+                    "board": row["measured_energy"]["board"],
+                    "ppk2": {
+                        "serial": row["measured_energy"]["ppk2"]["serial"],
+                        "calibrated": row["measured_energy"]["ppk2"]["calibrated"],
+                        "conversion_method": row["measured_energy"]["ppk2"][
+                            "conversion_validation"
+                        ]["method"],
+                        "conversion_evidence_sha256": row["measured_energy"]["ppk2"][
+                            "conversion_validation"
+                        ]["evidence"]["sha256"],
+                    },
+                    "measurement_contract": row["measured_energy"][
+                        "measurement_contract"
+                    ],
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+            for row in rows
+        }
+        if len(energy_contracts) != 1:
+            raise ValueError(
+                "measured-energy Pareto requires identical board and measurement contracts"
+            )
+    latency_field = "measured_latency_us_p95"
+    if include_measured_latency and any(latency_field not in row for row in rows):
+        raise ValueError(
+            "measured-latency Pareto requires a valid runtime for every candidate"
+        )
+    latency_values: dict[int, float] = {}
+    if include_measured_latency:
+        for row in rows:
+            resource = verified_resource(row)
+            report = row.get("runtime_report")
+            if not isinstance(report, Mapping) or report.get("paper_eligible") is not True:
+                raise ValueError(
+                    "measured-latency Pareto requires complete paper-eligible evidence objects"
+                )
+            measurements, provenance = load_deployable_runtime_report(report["path"])
+            if provenance.get("sha256") != report.get("sha256"):
+                raise ValueError("runtime report provenance changed before Pareto selection")
+            artifact_sha = resource["artifact_identity_sha256"]
+            measurement = measurements.get(artifact_sha)
+            if measurement is None or measurement != row.get("measured_runtime"):
+                raise ValueError("Pareto runtime evidence differs from its loaded report")
+            joined = validate_deployable_runtime_join(resource, measurement, provenance)
+            value = float(joined["metrics"]["latency_us_p95"])
+            if value != float(row[latency_field]):
+                raise ValueError("Pareto latency scalar disagrees with measured evidence")
+            latency_values[id(row)] = value
+    if include_measured_latency:
+        runtime_contracts = {
+            json.dumps(
+                {
+                    "board": row["measured_runtime"]["board"],
+                    "workload": row["measured_runtime"]["workload"],
+                    "cycle_hz": row["measured_runtime"]["boot_contract"]["cycle_hz"],
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+            for row in rows
+        }
+        if len(runtime_contracts) != 1:
+            raise ValueError(
+                "measured-latency Pareto requires identical board, workload, and clock"
+            )
 
     def dominates(left: Mapping[str, object], right: Mapping[str, object]) -> bool:
         better_or_equal = (
-            float(left["mean_qat_val_auprc"]) >= float(right["mean_qat_val_auprc"])
+            quality_values.get(id(left), float(left["mean_qat_val_auprc"]))
+            >= quality_values.get(id(right), float(right["mean_qat_val_auprc"]))
             and int(left["flash_bytes"]) <= int(right["flash_bytes"])
             and int(left["static_ram_bytes"]) <= int(right["static_ram_bytes"])
             and int(left["estimated_macs_per_decision"])
@@ -212,11 +435,16 @@ def pareto_names(
             <= int(right["estimated_inference_scratch_bytes"])
             and (
                 not include_measured_energy
-                or float(left[energy_field]) <= float(right[energy_field])
+                or energy_values[id(left)] <= energy_values[id(right)]
+            )
+            and (
+                not include_measured_latency
+                or latency_values[id(left)] <= latency_values[id(right)]
             )
         )
         strictly_better = (
-            float(left["mean_qat_val_auprc"]) > float(right["mean_qat_val_auprc"])
+            quality_values.get(id(left), float(left["mean_qat_val_auprc"]))
+            > quality_values.get(id(right), float(right["mean_qat_val_auprc"]))
             or int(left["flash_bytes"]) < int(right["flash_bytes"])
             or int(left["static_ram_bytes"]) < int(right["static_ram_bytes"])
             or int(left["estimated_macs_per_decision"])
@@ -225,7 +453,11 @@ def pareto_names(
             < int(right["estimated_inference_scratch_bytes"])
             or (
                 include_measured_energy
-                and float(left[energy_field]) < float(right[energy_field])
+                and energy_values[id(left)] < energy_values[id(right)]
+            )
+            or (
+                include_measured_latency
+                and latency_values[id(left)] < latency_values[id(right)]
             )
         )
         return better_or_equal and strictly_better

@@ -50,6 +50,29 @@ class _NodeProfile:
     stack_free_min: list[int] | None = None
     stack_sizes: tuple[int, ...] | None = None
     mem_count: int = 0
+    boot_contract: dict[str, int | str] | None = None
+
+    def add_boot(self, fields: Mapping[str, str]) -> None:
+        numeric = (
+            "cycle_hz",
+            "profile_hz",
+            "base_ms",
+            "inference_stride",
+            "kernel_scratch",
+            "activation_workspace",
+            "cmsis_tile",
+            "cmsis_message_batch",
+        )
+        contract: dict[str, int | str] = {}
+        for name in numeric:
+            if name in fields:
+                contract[name] = _integer(fields, name, "BOOT")
+        if "kernel" in fields:
+            contract["kernel"] = fields["kernel"]
+        if self.boot_contract is not None and contract != self.boot_contract:
+            raise ValueError("AR1 BOOT contract changed within one node profile")
+        self.boot_contract = contract
+        self.boot_count += 1
 
     def add_mem(self, free: tuple[int, ...], sizes: tuple[int, ...]) -> None:
         if not free or len(free) != len(sizes):
@@ -75,6 +98,7 @@ class _NodeProfile:
         stack_sizes = dict(zip(names, self.stack_sizes or ()))
         return {
             "boot_count": self.boot_count,
+            "boot_contract": self.boot_contract,
             "tx_count": self.tx_count,
             "rx_count": self.rx_count,
             "step": {
@@ -146,7 +170,7 @@ def summarize_profile_records(
         node = nodes.setdefault(node_id, _NodeProfile())
         telemetry_count += 1
         if kind == "BOOT":
-            node.boot_count += 1
+            node.add_boot(fields)
         elif kind == "STEP":
             node.cycles.append(_integer(fields, "cycles", kind))
             node.neighbors.append(_integer(fields, "neighbors", kind))

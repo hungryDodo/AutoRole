@@ -62,6 +62,7 @@ def _energy_fixture(
                     "id": "continuous-role-decision-v1",
                     "marker_contract": "continuous_role_trace_v1",
                     "independent_power_cycles": 3,
+                    "voltage_mv": 3000,
                 },
                 "metrics": {
                     "mean_decision_energy_uj": 5.0,
@@ -105,10 +106,17 @@ def test_provisional_report_allows_capture_without_conversion_validation(
 
     with pytest.raises(ValueError, match="provisional"):
         load_deployable_energy_report(path)
-    loaded, _ = load_deployable_energy_report(path, allow_provisional=True)
+    loaded, provenance = load_deployable_energy_report(
+        path, allow_provisional=True
+    )
 
     assert loaded[ARTIFACT_SHA]["paper_eligible"] is False
     assert loaded[ARTIFACT_SHA]["ppk2"]["conversion_validation"] is None
+
+    changed = deepcopy(loaded[ARTIFACT_SHA])
+    changed["paper_eligible"] = True
+    with pytest.raises(ValueError, match="eligibility disagrees"):
+        validate_deployable_energy_join(_resource(), changed, provenance)
 
 
 def test_paper_report_requires_conversion_validation(tmp_path: Path) -> None:
@@ -126,3 +134,21 @@ def test_energy_report_rejects_changed_conversion_validation(tmp_path: Path) -> 
 
     with pytest.raises(ValueError, match="size changed|SHA-256 changed"):
         load_deployable_energy_report(path)
+
+
+def test_energy_join_cannot_bypass_full_measurement_validation() -> None:
+    minimal = {
+        "resource_artifact_identity_sha256": ARTIFACT_SHA,
+        "firmware_image_sha256": FIRMWARE_SHA,
+        "kernel": "scalar_q7",
+        "paper_eligible": True,
+        "metrics": {"mean_decision_energy_uj": 1.0},
+    }
+    provenance = {
+        "path": "/tmp/not-used.json",
+        "sha256": "e" * 64,
+        "paper_eligible": True,
+    }
+
+    with pytest.raises(ValueError, match="board identity"):
+        validate_deployable_energy_join(_resource(), minimal, provenance)

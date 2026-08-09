@@ -23,6 +23,7 @@ from autorole.train.deployable_profile import (
     summarize_candidate,
 )
 from autorole.train.deployable_energy import load_deployable_energy_report
+from autorole.train.deployable_runtime import load_deployable_runtime_report
 from autorole.data.types import load_sensor_graph
 from autorole.train.checkpoints import (
     chain_fingerprint,
@@ -299,8 +300,11 @@ def _plan(args, candidates) -> dict[str, object]:
         "refresh_evaluation": bool(getattr(args, "refresh_evaluation", False)),
         "resource_reports": [str(path.resolve()) for path in args.resource_report],
         "energy_reports": [str(path.resolve()) for path in args.energy_report],
+        "runtime_reports": [str(path.resolve()) for path in args.runtime_report],
         "allow_provisional_energy": bool(args.allow_provisional_energy),
+        "allow_provisional_runtime": bool(args.allow_provisional_runtime),
         "include_measured_energy": bool(args.include_measured_energy),
+        "include_measured_latency": bool(args.include_measured_latency),
         "seeds": args.seeds,
         "candidates": [candidate.as_dict() for candidate in candidates],
     }
@@ -316,6 +320,7 @@ def _console_result(report: Path, payload: dict) -> dict[str, object]:
         "std_qat_val_auprc",
         "mean_qat_test_auprc",
         "mean_measured_decision_energy_uj",
+        "measured_latency_us_p95",
     )
     return {
         "schema": payload["schema"],
@@ -375,8 +380,11 @@ def main() -> None:
     )
     parser.add_argument("--resource-report", type=Path, action="append", default=[])
     parser.add_argument("--energy-report", type=Path, action="append", default=[])
+    parser.add_argument("--runtime-report", type=Path, action="append", default=[])
     parser.add_argument("--allow-provisional-energy", action="store_true")
+    parser.add_argument("--allow-provisional-runtime", action="store_true")
     parser.add_argument("--include-measured-energy", action="store_true")
+    parser.add_argument("--include-measured-latency", action="store_true")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--refresh-evaluation", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
@@ -415,6 +423,11 @@ def main() -> None:
         report_rows, provenance = load_deployable_energy_report(
             path, allow_provisional=args.allow_provisional_energy
         )
+        if args.include_measured_energy and provenance["paper_eligible"] is not True:
+            raise ValueError(
+                "provisional energy can be displayed as a diagnostic but cannot enter "
+                "the measured-energy Pareto"
+            )
         overlap = set(energies) & set(report_rows)
         if overlap:
             raise ValueError(
@@ -423,6 +436,26 @@ def main() -> None:
         energies.update(report_rows)
         energy_provenance.update({key: provenance for key in report_rows})
         energy_reports.append(provenance)
+    runtimes = {}
+    runtime_provenance = {}
+    runtime_reports = []
+    for path in args.runtime_report:
+        report_rows, provenance = load_deployable_runtime_report(
+            path, allow_provisional=args.allow_provisional_runtime
+        )
+        if args.include_measured_latency and provenance["paper_eligible"] is not True:
+            raise ValueError(
+                "provisional runtime can be displayed as a diagnostic but cannot enter "
+                "the measured-latency Pareto"
+            )
+        overlap = set(runtimes) & set(report_rows)
+        if overlap:
+            raise ValueError(
+                f"duplicate board runtime for resource artifacts: {sorted(overlap)}"
+            )
+        runtimes.update(report_rows)
+        runtime_provenance.update({key: provenance for key in report_rows})
+        runtime_reports.append(provenance)
     raw_runs = []
     summaries = []
     for candidate in candidates:
@@ -447,6 +480,8 @@ def main() -> None:
                 resource_provenance.get(key),
                 energies.get(artifact_id),
                 energy_provenance.get(artifact_id),
+                runtimes.get(artifact_id),
+                runtime_provenance.get(artifact_id),
             )
         )
     payload.update(
@@ -455,17 +490,24 @@ def main() -> None:
             "summaries": summaries,
             "resource_reports": resource_reports,
             "energy_reports": energy_reports,
+            "runtime_reports": runtime_reports,
             "pareto_candidates": pareto_names(
                 summaries,
                 include_measured_energy=args.include_measured_energy,
+                include_measured_latency=args.include_measured_latency,
             ),
             "pareto_scope": (
                 "validation AUPRC versus linked Flash, linked static SRAM, estimated "
                 "MACs, estimated scratch"
                 + (
-                    ", and artifact-bound measured decision energy"
+                    ", and calibrated artifact-bound measured decision energy"
                     if args.include_measured_energy
                     else "; board energy is not included"
+                )
+                + (
+                    ", and artifact-bound board p95 latency"
+                    if args.include_measured_latency
+                    else "; board latency is not included"
                 )
             ),
         }
