@@ -1,5 +1,35 @@
 # Progress
 
+## 2026-08-09 Fixture Truth, Fleet Executor, And Runtime-Pareto Closure
+
+- Corrected the default unattended fixture from stale node 0 to node 3/probe `001050299869`, and
+  changed `marker_mapping_verified` from true to false. An unverified D0--D7 mapping now blocks
+  measurement automation. The real read-only preflight sees all five probes and PPK2
+  `D9BCD57B39C3`; PPK2 stayed off and no board was reset, erased or flashed.
+- Added a transport-independent 5--30 node fleet controller after an observed RED import failure.
+  It attests all devices before the first action, re-attests before every batch, binds hardware
+  authority to fleet/update/plan/transport hashes, defaults uncertain transfer failures to rollback
+  and quarantines partial confirmation. Fake transport tests cover canary halt, partial write,
+  explicit no-write, identity drift and partial confirmation. No real adapter or execution CLI
+  exists, so no physical DFU/OTA claim was made.
+- Closed a measured-evidence defect: provisional energy previously received a measured field and
+  could enter dominance. Provisional energy/runtime now remain diagnostics; report/row eligibility
+  must match and measured Pareto requires complete, comparable evidence objects.
+- Added an exact runtime evidence join. It binds the capacity artifact, firmware image, deployment
+  graph, kernel/tile/message batch, board UID, raw JSONL and schedule. BOOT/STEP/MEM telemetry now
+  re-derives step count, neighbor histogram, cycles-to-latency and stack high-water; declared values
+  cannot replace the raw facts. Linked SRAM reservation, activation arena, kernel scratch and stack
+  high-water remain separate, with combined peak SRAM explicitly unknown.
+- Closed the remaining quality-axis direct-API gap found by independent review. Deployable Pareto
+  selection now verifies the exact resource shape/contract, reloads hash-bound QAT checkpoint,
+  evaluation and manifest evidence, and recomputes validation AUPRC before dominance. Scalar,
+  contract, shape and evaluation-file tampering fail closed; a two-candidate calibrated-energy
+  positive path is covered.
+- Fresh validation: affected evidence suite `76 passed`; the final complete locked suite is
+  `618 passed, 2 skipped in 54.48s`. `compileall` and `git diff --check` pass. New implementation
+  files are 481/109 lines; deployable-profile tests were split into 402/254-line responsibility
+  groups with a 199-line shared fixture.
+
 ## 2026-08-09 Intel Rotating-Outage Task-Information Decision
 
 - Executed the single frozen stage-A arm from clean commit `622c14a` under immutable run

@@ -20,7 +20,8 @@ all three blocks, but static neighbor reporting beats local hold by only 0.78% v
 entry gate. Do not implement a causal selector or CTDE from this result. Advance to the pre-ranked
 Indoor Fire joint virtual-propagation task, keeping synthetic graph/event provenance explicit.
 
-Node 0 now uses the SB40-open, P22 SoC-only Source Meter path: SW6=`DEFAULT`, SW9=`VDD`,
+The earlier node-0 fixture established the SB40-open, P22 SoC-only Source Meter path:
+SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply
 P22 `VDD_nRF`/DK ground. All five probes and the PPK2 enumerate after the latest J2 reconnect.
 The user's `dialout` group change is present in `/etc/group`; a fresh login will make it available
@@ -77,9 +78,19 @@ D0 must not be tied to logic VCC. No P22, J2, switch or SB40 change is requested
 
 The future 20--30-node path now has a schema-v2 host contract: every target binds a freshly hashed
 rollback image, and a deterministic simulator exercises canary/bounded batches, pre-confirmation
-rollback, partial-confirmation quarantine and future-batch halt. It remains intentionally
-non-executing (`ready_to_execute_real_update=false`); the next OTA implementation gate is a real
-transport/device-attestation adapter plus production signing and hardware interruption tests.
+rollback, partial-confirmation quarantine and future-batch halt. A transport-independent execution
+controller now adds full pre-rollout and per-batch runtime attestation, conservative partial-write
+rollback and hash-bound hardware authority. It still has no real adapter or execution CLI, and the
+planner remains `ready_to_execute_real_update=false`; the next OTA gate is a real transport adapter,
+production signing and hardware interruption/recovery tests.
+
+The deployable-profile join now revalidates calibrated energy and board runtime even for direct API
+callers. Runtime BOOT/STEP/MEM telemetry is parsed from the hash-bound raw JSONL to derive step
+count, neighbor histogram, latency and stack high-water, then matched to the exact artifact graph,
+kernel/tile/batch and schedule. Provisional values cannot enter measured Pareto axes, and linked
+static SRAM is not added to planner arena/scratch or runtime stack high-water. Deployable Pareto
+selection also reloads the QAT evaluation, manifest and checkpoint evidence, recomputes mean
+validation AUPRC and revalidates the quality/resource shape and deployment contract.
 
 ## Current Evidence
 
@@ -219,10 +230,12 @@ transport/device-attestation adapter plus production signing and hardware interr
   4/8/16/32/64/128 keep the activation arena at 572 B but raise total workspace from 588 to
   1,084 B. Tile 4 is only the static-resource minimum; board energy/latency selection is pending
   the reflash blocker.
-- A strict host-only fleet planner now produces canary-first batches of 1/2/2 for five nodes and
+- A strict host-only fleet planner produces canary-first batches of 1/2/2 for five nodes and
   1/5/5/5/5/5/4 for thirty. It validates hardware UID, probe, current image, artifact hash,
-  transport and rollback metadata and always reports `ready_to_execute=false`; no OTA executor,
-  production signing or rollback proof exists yet.
+  transport and rollback metadata and always reports `ready_to_execute=false`. The new generic
+  controller executes the same state contract only through an injected, fully attesting adapter;
+  fake/replay coverage passes, but no real adapter, production signing or hardware rollback proof
+  exists yet.
 - The real UCI validation replay now emits a tracked 256-step node-0 continuous-role artifact.
   The fixed little-endian stream is 31,232 B, binds checkpoint/data/header/topology hashes, contains
   108 distinct 5D latent/action vectors and 205 changed-action transitions, and has binary SHA-256

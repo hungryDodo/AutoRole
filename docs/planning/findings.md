@@ -1,5 +1,44 @@
 # Findings
 
+## 2026-08-09 Deployable Quality-Evidence Boundary
+
+- A resource/energy/runtime evidence chain does not make an unbound quality scalar trustworthy.
+  Pareto selection over deployable summaries must reload the QAT evaluation, run manifest and
+  checkpoint evidence, re-derive validation AUPRC, and revalidate the exact quality/resource shape
+  and deployment contract before dominance.
+- Bare rows remain useful for a generic mathematical Pareto helper, but a row carrying resource
+  provenance is an evidence-bearing deployable row and must provide file-bound quality evidence.
+  Mixing deployable and unbound resource rows is rejected rather than silently comparing unequal
+  evidence classes.
+- The current runtime raw JSONL still obtains firmware SHA and hardware UID through its enclosing
+  report/resource join. A future capture manifest should bind probe UID, HEX SHA and raw trace SHA
+  at acquisition time before claiming hardware evidence cannot be relabelled.
+
+## 2026-08-09 Hardware Declaration And Deployment-Evidence Boundary
+
+- Mock self-consistency does not validate the live fixture declaration. The default YAML had
+  drifted to node 0 and `marker_mapping_verified=true` even though the DUT is node 3 and its latest
+  digital preflight failed. Live identity and marker state need an explicit fail-closed regression.
+- Without a multimeter, `sb40: open` is an operator declaration supported by functional
+  limited-current, UART and SWD observations, not measured continuity or resistance. This permits
+  provisional same-fixture experiments but forbids physical-cut and calibrated-power claims.
+- A fleet rollout controller is not real OTA. No physical adapter is retained until it supplies
+  UID/current-image attestation, unconfirmed test boot, self-test, confirmation and rollback
+  evidence. Transfer failure is presumed to have mutated Flash unless the adapter proves otherwise.
+  Attestation occurs before the first mutation and again before each later batch because device and
+  transport state can drift after the canary.
+- A hash-bound raw trace is not enough if metrics are self-reported. Runtime acceptance must parse
+  BOOT/STEP/MEM, re-derive sample count, neighbor condition, latency and stack high-water, and match
+  the exact resource schedule. Join APIs must repeat complete validation so direct callers cannot
+  bypass loaders.
+- Provisional does not mean measured. Diagnostic reports cannot create measured fields or Pareto
+  axes, and calibrated candidates can be compared only under identical board/instrument/marker/
+  voltage contracts.
+- Linked static SRAM, live activation, activation arena, kernel scratch and stack high-water have
+  overlapping reservation semantics. Summing them double counts memory. Report each component and
+  leave total peak SRAM unknown until allocator, RTOS/radio buffers and other dynamic high-water are
+  captured under the same artifact/workload contract.
+
 ## 2026-08-09 Oracle Dynamicity Is Not Local Realizability
 
 - On Intel rotating outages, a validation-target exhaustive oracle consistently finds better

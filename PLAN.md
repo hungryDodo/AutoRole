@@ -2,6 +2,24 @@
 
 ## 2026-08-01 Status
 
+- The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
+  its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
+  low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open
+  and only functionally supported by bounded current/UART/SWD evidence; no open-circuit resistance
+  or calibrated absolute energy is claimed.
+- The 5--30 node fleet path now has a transport-independent execution controller above the existing
+  planner/simulator. It performs pre-rollout and per-batch runtime attestation, defaults uncertain
+  transfer failures to rollback, quarantines partial confirmation and requires hash-bound hardware
+  authority. No real OpenOCD/USB/BLE/Mesh adapter or execution CLI is enabled, so physical OTA/DFU
+  remains an acceptance gate.
+- Deployable profiling keeps linked Flash, linked static SRAM reservations, planner activation
+  peak/arena, kernel scratch and measured stack high-water as separate quantities. Board runtime
+  joins re-derive STEP count, neighbor histogram, latency and stack usage from a hash-bound raw
+  trace and bind the artifact, HEX, graph, kernel/tile/batch, board and schedule. Provisional
+  energy/runtime can only be diagnostics and cannot enter measured Pareto axes. Quality dominance
+  is likewise re-derived from hash-bound QAT evaluation/manifests and rejoined to the exact resource
+  shape/contract. A combined `peak_sram_bytes` remains unset until other dynamic high-water evidence
+  is complete.
 - Joint synthetic graph propagation now supplies a source-safe neighbor-dependent reconstruction
   entry task. Three deployable-head seeds improve over forced local-only, and a matched
   float/PTQ/QAT control shows QAT recovers 59.39% of PTQ RMSE loss but remains 21.09% behind float.
