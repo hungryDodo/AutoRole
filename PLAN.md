@@ -20,6 +20,15 @@
   role value over a validation-best static K=1 arm. Retain LWSNDR for static message plumbing and
   cross-acquisition sanity only; do not manufacture groups or retune K/topology. Advance to a
   reset-safe MetroPT-3 causal-view missing-recovery gate.
+- The frozen MetroPT-3 gate is also RED. One shared train-fitted masked ridge, a disjoint train-only
+  static ranking and an exact two-of-seven causal-lag reporter budget give only 0.00179% static-over-
+  local and 0.0000968% target-oracle-over-static macro-RMSE gain; zero of four phases pass and
+  within-phase changes are 11/59. Do not tune or launch a selector. The run also exposed a separate
+  representation defect: train-constant digital `Oil_level` and `Caudal_impulses` use the generic
+  1e-6 z-score floor, so validation zeroes become -1e6 and dominate the all-channel macro metric.
+  Preserve the gate as a valid negative result for the current representation, then audit a
+  semantics-aware analog/digital normalization contract as data engineering rather than rerunning
+  this gate to rescue it.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
   its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
   low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open

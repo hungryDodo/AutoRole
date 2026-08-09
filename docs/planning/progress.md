@@ -1,5 +1,40 @@
 # Progress
 
+## 2026-08-09 MetroPT Temporal-Reporter Gate Result
+
+- Added and independently attacked a frozen validation-only one-step missing-completion gate. It
+  prohibits lag 0, graph-distance propagation, per-subset experts, per-step target selection and
+  synthetic reporter outages. One shared float64 masked ridge gives all 21 K=2 lag subsets equal
+  train-fit weight; a separate local-lag ridge is the baseline. The first 27 reset-safe train
+  segments supply 64 fit windows and the last nine supply 32 static-ranking windows.
+- Validation contains 16 reset-safe 32-step windows in each of normal, early post-onset, event
+  interior and early post-recovery phases. The target-aware oracle selects only once per window;
+  all arms use the same shared weights and exact two reporters. Test labels and values are never
+  indexed. Poisoning only the test label with NaN leaves the result byte-identical.
+- Contract canonical SHA-256 is `ccd118ab...`; file SHA-256 is `ea89b02b...`. The immutable run
+  `metropt-temporal-reporter-gate-v1` executed from clean commit `94aa12c`; result SHA-256 is
+  `48bcbfa1...` and outer JSON SHA-256 is `c12a4d38...`. Internal hash recomputation matches and
+  the run returned code zero.
+- The gate is RED. Local/static/oracle aggregate macro RMSE is
+  `32278.728084/32278.150107/32278.118860`; relative gains are `0.000017906` and `0.000000968`.
+  Oracle phase wins are 0/4; distinct subsets are 4; schedule changes are `11/59 = 18.64%`.
+  Decision: `stop_without_lag_k_window_ridge_phase_or_threshold_tuning`. No selector or CTDE was
+  launched.
+- The failure also reveals a preprocessing boundary rather than permission to drop channels after
+  seeing the result. `Oil_level` and `Caudal_impulses` are constant one in train, receive the
+  generic `1e-6` z-score floor, and contain zero in validation; those zeroes map to `-1e6` and each
+  channel has about `242061` validation RMSE in every arm. Retain this negative result for the
+  current representation and open a separate semantics-aware analog/digital normalization audit.
+  Independent recomputation found exactly 120 zeroes among 2,048 selected validation steps, giving
+  `sqrt(120/2048)*1e6 = 242061.459138` exactly. A labeled post-hoc sensitivity using only the
+  already-reported other 13 channel RMSEs still gives just 0.9501% oracle-over-static, below the
+  frozen 10%, so the RED is not solely an averaging artifact.
+- Fresh evidence before execution: focused/attack tests `8 passed`, related MetroPT/replay suite
+  `29 passed`, full suite `653 passed, 2 skipped`; compileall and `git diff --check` pass. No
+  hardware was accessed and PPK2 remained off. The high-risk research-engineering gauntlet accepted
+  spec `b1a971ba...`; temporary spec/evidence file SHA-256 values are `c524255a...` and
+  `174b811b...`.
+
 ## 2026-08-09 LWSNDR Dynamic-Role Suitability Decision
 
 - Rejected LWSNDR as the next dynamic-role gate after a read-only raw-loader audit and independent

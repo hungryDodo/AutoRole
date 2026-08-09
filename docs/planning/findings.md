@@ -1,5 +1,28 @@
 # Findings
 
+## 2026-08-09 MetroPT Semantic-Normalization Boundary
+
+- A shared-model, fixed-K causal-lag oracle can fail for two distinct reasons: the reporter schedule
+  may add no useful information, and the chosen data representation may make the aggregate metric
+  ill-conditioned. The frozen MetroPT result exhibits both and must remain RED; changing channels
+  or scaling after seeing it would invalidate that contract.
+- MetroPT declares seven analogue plus eight digital signals, but the generic z-score applies a
+  `1e-6` standard-deviation floor to every channel. `Oil_level` and `Caudal_impulses` are exactly
+  one throughout February train but include zero in validation, producing normalized `-1e6` and
+  about `242061` macro-channel RMSE in local, static and oracle arms. This is real train-to-
+  validation support shift amplified by an unsuitable numeric encoding, not a hash or arithmetic
+  mismatch.
+- The constant-channel pathology does not reverse the frozen decision. An audit-only sensitivity
+  that excludes those two channels from the already-reported per-channel values gives only 0.9501%
+  oracle-over-static improvement, still far below 10%; phase wins remain 0 and schedule change is
+  18.64%. This sensitivity is diagnostic only and must not replace the declared all-channel metric.
+- Do not repair this by silently excluding the two channels, raising the epsilon or reporting a
+  favorable per-channel subset from the completed gate. A future data-engineering contract should
+  explicitly map analogue versus binary channels, fit transforms on train only, preserve masks and
+  rebuild a new processed fingerprint. Any later task result is a new protocol and cannot replace
+  the current negative evidence. True burst recovery also remains separate because per-step access
+  to real `x[t-1]` is valid only for independent one-step masks.
+
 ## 2026-08-09 LWSNDR Nested-Event Support Boundary
 
 - LWSNDR currently supplies one event per singlehop/multihop acquisition, not repeated independent

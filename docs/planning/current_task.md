@@ -57,6 +57,22 @@ gate moves to reset-safe MetroPT-3 causal views and must prevent current-value i
 use an exact reporter budget, keep test unopened and treat a target-aware oracle only as an upper
 bound before any local selector or CTDE work.
 
+That MetroPT gate has now completed from clean commit `94aa12c` and is RED. The shared model uses
+fit-only windows from the first 27 train segments; the static pair is ranked on the remaining nine;
+all 64 validation windows use the same weights and exact K=2 budget. Static improves the local-lag
+baseline by only `0.00001791` relative macro RMSE, while the target-aware oracle improves static by
+`0.000000968`. It wins zero of four phases; its 11/59 within-segment changes equal 18.64%, below
+20%, although it uses four distinct subsets. Stop without changing lag, K, window, ridge, phase or
+threshold and do not implement the local selector/CTDE.
+
+The active software focus is now the representation defect revealed by that negative run, not a
+post-hoc rescue. MetroPT metadata declares seven analogue and eight digital signals, but the generic
+train-only z-score gives train-constant `Oil_level` and `Caudal_impulses` a `1e-6` standard
+deviation; validation state zero therefore maps to `-1e6`, and each channel contributes about
+`242061` RMSE to the macro metric. Audit and freeze a semantic analog/digital normalization policy
+before any new MetroPT task. The existing RED result remains immutable and cannot be replaced by a
+rerun under the new representation.
+
 The earlier node-0 fixture established the SB40-open, P22 SoC-only Source Meter path:
 SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply
