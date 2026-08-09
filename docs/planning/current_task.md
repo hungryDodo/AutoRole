@@ -8,12 +8,14 @@ curriculum, graph-lifetime peak-SRAM planning, true conditional execution and bo
 operator/resource Pareto profiling.
 
 The reconstruction simulator now uses the six-slot deployment mailbox rather than the four-neighbor
-graph construction limit. The first deployment-aligned soft-gradient ranking arm passed exact
-forward parity but failed its predeclared intervention-ranking thresholds, so neither action-Q nor
-the current straight-through surrogate is eligible for seed expansion. The next software gate is a
-rate-matched dynamicity ablation of the already-produced actor: full dynamic versus train-rate
-constant and node-permuted controls under exact graph-4/mailbox-6 evaluation. Do not spend more
-budget tuning either rejected credit estimator.
+graph construction limit. Action-Q and straight-through credit both failed their predeclared exact-
+intervention ranking gates. The follow-up graph-4/mailbox-6 dynamicity ablation also rejects the
+current complex CTDE interpretation: the selected actor Pareto-improves its warm start, but a
+train-only static duty-rate control slightly improves both RMSE and energy over full dynamic, while
+the node-permuted comparison wins only 5/8 paired episodes. Retain the fixed-rate policy as the
+current task baseline; do not spend more seeds, epochs, coefficients or credit variants on this UCI
+PS1 objective. Move software effort to the already-planned graph-lifetime SRAM/conditional-kernel
+work and the next staged task rather than trying to rescue this negative mechanism result.
 
 Node 0 now uses the SB40-open, P22 SoC-only Source Meter path: SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply
@@ -232,33 +234,16 @@ transport/device-attestation adapter plus production signing and hardware interr
 
 ## Active Work
 
-1. Retain the QAT warm-start gate as the current reconstruction scheduling baseline and redesign
-   PPO credit before another training budget. The frozen v1 matrix completed all six arms: both
-   coefficients pass the final-vs-all-on deployment screen in 3/3 seeds, but neither trained actor
-   dominates its initialization in any seed, and the initialization dominates the final actor in
-   2/3 seeds. Coefficient 0.15 changes mean normalized energy by only -0.000185 versus coefficient
-   zero while worsening mean RMSE. Do not add epochs or tune the coefficient on this matrix. The
-   next route must falsifiably isolate action credit while keeping local actor observations, the
-   same paired validation schedule and the unopened test split. Independent route review ranks a
-   continuous COMA-style action-conditioned Q critic first, but rejects implementing it before a
-   cheaper exact paired-intervention sign probe. That frozen 80-coordinate probe now passes: ten
-   message/communication coordinates exceed the delivery/other-node-MAE gate, with byte-identical
-   repeats. The seed-7 feasibility implementation and contract are now ready under contract SHA-256
-   `995dc1f0f3c5a2d62f26d365e48212496aa9dba9ac9118d3cc1a0e8d6060fb94`.
-   It uses a permutation-invariant joint-action Q, per-node/per-gate Beta quadrature and exact local
-   actor fields. The single arm Pareto-improves warm RMSE/energy from `1.012922/0.585760` to
-   `0.960663/0.425907`, but the mandatory 80-pair real-intervention alignment rejects its mechanism:
-   sign agreement is `0.675`, coordinate-median agreement `0.8`, and Spearman rank only `0.035`
-   versus the frozen `0.30` gate. Do not expand seeds, add epochs or attribute the movement to
-   calibrated action credit. Advance to the pre-ranked exact-forward/soft-backward scheduler route,
-   beginning with exact active-bit/cache/payload/task parity and a frozen intervention-ranking
-   probe. The first scheduler-only slice now matches 8,960/8,960 seeded active bits and preserves
-   finite gradients. The deterministic no-fault tensorized transition now also matches compute
-   caches, sensing/task outputs, payload/hops, received traffic, mailbox state and the complete
-   frozen QAT local-policy forward over seeded traces, while retaining gradients for all five gate
-   families. Freeze and run its gradient-ranking comparison against exact persistent interventions
-   next; fault/drop/delay tensorization remains a later parity layer. Primal-dual energy budgeting
-   remains deferred because it changes resource price without repairing credit.
+1. Close the current UCI PS1 complex-credit route. Under the corrected graph-4/mailbox-6 contract,
+   the selected actor improves warm RMSE/energy from `1.001998/0.586580` to
+   `0.959543/0.426375`, but the train-only fixed-rate control reaches
+   `0.958798/0.423200`; it matches/dominates full dynamic and full wins only 4/8 episodes. The
+   node-permuted control is energy-matched within 0.21% and full dynamic improves aggregate RMSE by
+   1.34%, but wins only 5/8 instead of the frozen 6/8 requirement. The immutable result SHA-256 is
+   `3786d8b99464459bd905ed5505aba74755d78fa7eed0bbf953ff1bb4828612ae` and an exact deterministic
+   rerun reproduced it. Retain fixed-rate duty calibration as the baseline and do not expand this
+   task to more seeds, credit models or scheduler temperatures. Dynamic continuous roles remain an
+   interface and research goal, but require a later task with demonstrated state-dependent value.
 2. The marker image was hash-bound, written and verified on node 3/probe `001050299869`. The first
    bounded digital preflight rejected the fixture because D0 was constant high and D1--D7 constant
    low. PPK2 is off. Wait only for the listed D0--D7 rewiring, rerun the short preamble gate and

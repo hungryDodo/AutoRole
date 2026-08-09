@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-08-09 Deployment-Mailbox Dynamicity Decision
+
+- Executed the frozen seed-7 rate-matched ablation from clean commit `c36c425` under immutable run
+  `uci-ps1-dynamicity-mailbox6-v1-seed7`. The run opened validation only, reported graph-4/
+  mailbox-6 at runtime, used eight paired episodes and calibrated the fixed-rate control from eight
+  train-only windows. Contract SHA-256 is
+  `80502f2b5e8d29de38354c07a9d63b6ca8a1458b10c3cf60cda797c4f5902c75`; result SHA-256 is
+  `3786d8b99464459bd905ed5505aba74755d78fa7eed0bbf953ff1bb4828612ae`; outer JSON SHA-256 is
+  `1a3a9b02aa140c1ef3ba86adf33544556d0c0df32e47a405893283784b2c98ed`.
+- The selected actor passes the corrected deployment Pareto preflight: warm-start RMSE/normalized
+  energy `1.001998/0.586580` becomes `0.959543/0.426375`, reductions of 4.24% and 27.31%.
+- The mechanism gate rejects dynamicity. Train-only realized rates
+  `[0.0625,0.1875,0.43994,0.25586,0.24609]` produce validation RMSE/energy
+  `0.958798/0.423200`, slightly better than full dynamic on both axes; full dynamic wins only 4/8
+  episodes. Node permutation is resource-matched (0.20% energy difference) and full dynamic has a
+  1.34% aggregate RMSE gain, but wins only 5/8 versus the frozen 6/8 threshold. Decision:
+  `reject_dynamicity_static_duty_calibration`.
+- One deterministic CUDA rerun reproduced both the inner result SHA and the complete outer JSON
+  byte-for-byte. No extra seed, threshold, rate or schedule was tried. The disposable repeat was
+  deleted; the compact ignored result and immutable run ledger remain. Stop complex credit work on
+  this objective and retain fixed-rate duty calibration as its scheduling baseline.
+
 ## 2026-08-09 Node-3 Marker Load And Digital-Fixture Boundary
 
 - Added a Linux hash-bound marker builder with dry-run validation and atomic artifact publication.

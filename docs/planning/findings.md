@@ -1,5 +1,20 @@
 # Findings
 
+## 2026-08-09 Dynamic Roles Need A State-Dependent Task, Not More Credit Tuning
+
+- The selected actor is useful but not dynamically identified. It strongly Pareto-improves its warm
+  initialization under the corrected deployment mailbox, yet a five-number duty-rate vector fitted
+  on train windows slightly dominates it on validation RMSE and energy. The improvement observed in
+  the earlier action-Q run is therefore mostly attributable to static duty calibration on this task.
+- Node permutation provides weak evidence that assignment can matter (1.34% aggregate RMSE), but
+  only 5/8 paired episodes favor the original node-state assignment. This misses the frozen 6/8
+  robustness gate and must not be promoted to a continuous-role mechanism claim.
+- Action-Q ranking, soft-gradient ranking and rate-matched dynamicity now fail three independent
+  mechanism gates. More epochs, seeds, resource coefficients or scheduler temperatures on the same
+  UCI PS1 objective are low-value and prohibited by the stop rules. A future dynamic-role attempt
+  must begin from a task whose optimal sensing/communication/compute assignment changes with local
+  state or event phase; fixed-rate duty is the honest baseline until then.
+
 ## 2026-08-09 Marker Firmware Versus Digital-Fixture Boundary
 
 - A successful OpenOCD recover/program/verify separates firmware identity from marker wiring. The
