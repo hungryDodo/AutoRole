@@ -40,6 +40,13 @@ positive validation groups and at least 20% within-group subset changes. A pass 
 train-fitted local-observation selector feasibility gate; failure stops without tuning seed, K,
 sigma or thresholds. Test remains unopened throughout.
 
+The seeded-spatial gate is now closed as a mixed negative. At identical 3-of-9 budget, the
+target-aware oracle improves validation localization RMSE by 21.69% and wins all four positive
+groups, but its reporter subset changes on only 70/670 eligible within-group transitions (10.45%),
+below the frozen 20% dynamicity threshold. Do not train the local selector or CTDE and do not tune
+the spatial construction. Advance to the already-ranked LWSNDR onset/recovery task-information
+gate, again requiring a fixed resource budget and train-only static baseline before actor training.
+
 The earlier node-0 fixture established the SB40-open, P22 SoC-only Source Meter path:
 SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply

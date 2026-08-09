@@ -19,6 +19,14 @@
   subset with a target-aware dynamic oracle over the same subset family. This separates task-level
   dynamic headroom from local realizability. The oracle is deliberately non-deployable; even a pass
   only admits a subsequent selector trained from allowed local observations.
+- Aggregate oracle gain is not sufficient for a dynamic-role task. The Indoor Fire upper bound
+  improves localization and wins every validation group, yet 89.55% of eligible adjacent active
+  steps keep the same optimal reporter subset. The frozen dynamicity conjunct prevents a mostly
+  static geometric advantage from being relabeled as rapidly evolving role demand.
+- The oracle is more optimistic than any deployable actor: it reads the validation target, charges
+  no switch cost and does not use kNN edges, real PM values or masks in scoring. The result therefore
+  remains a task-necessity diagnostic; its negative decision cannot be repaired by interpreting the
+  21.69% RMSE gain alone.
 
 ## 2026-08-09 Deployable Quality-Evidence Boundary
 

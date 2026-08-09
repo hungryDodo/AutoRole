@@ -8,6 +8,11 @@
   next frozen gate instead asks whether a target-aware dynamic three-of-nine reporter oracle beats
   an exhaustive train-fitted static three-node subset on a group-safe seeded spatial localization
   task. Even a pass admits only a train-fitted local-observation selector gate, not CTDE directly.
+- The frozen seeded-spatial Indoor Fire dynamic-K gate is now a negative result. The target-aware
+  three-reporter oracle improves validation localization RMSE by 21.69% and wins all four groups,
+  but changes its subset in only 10.45% of eligible within-group transitions, below the frozen 20%
+  dynamicity requirement. Stop that route without tuning seed, K, field width or threshold and
+  advance to the pre-ranked LWSNDR onset/recovery task-information gate.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
   its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
   low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open

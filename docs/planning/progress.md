@@ -31,6 +31,15 @@
   `runs/fire_cv/_exploratory`, seeds each onset independently and canonicalizes split/group
   ownership. The final review returned GO. Results explicitly declare target access, non-deployable
   status, zero switch cost and that kNN is not used in scoring.
+- Executed the single immutable run `indoor-fire-spatial-oracle-gate-v1-seed71` from clean commit
+  `bfbe65e`. Result SHA-256 is
+  `e6ed076186239a653bb2ba44564bcb338b99f707db8fd72f27330bac8c8fd14e`; the compact report file
+  SHA-256 is `932d507a...`. Test remained unopened.
+- The target-aware oracle uses the same 84 three-node subsets as the train-static arm. Validation
+  RMSE is static `0.889585`, oracle `0.696654` and all-nine diagnostic `0.736928`; oracle relative
+  gain is 21.69% and it wins 4/4 positive groups. The route nevertheless fails because oracle
+  subset changes are only `70/670 = 10.45%`, below the frozen 20% requirement. Decision:
+  `stop_without_seed_k_sigma_or_threshold_tuning`. No selector/PPO was launched.
 
 ## 2026-08-09 Fixture Truth, Fleet Executor, And Runtime-Pareto Closure
 
