@@ -7,6 +7,55 @@ import torch
 from autorole.sim.role_schedule import ACTION_NAMES
 
 
+class _ExactForwardSigmoid(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, logits: torch.Tensor, hard: torch.Tensor) -> torch.Tensor:
+        smooth = torch.sigmoid(logits)
+        ctx.save_for_backward(smooth)
+        return hard.clone()
+
+    @staticmethod
+    def backward(ctx, gradient: torch.Tensor):
+        (smooth,) = ctx.saved_tensors
+        return gradient * smooth * (1.0 - smooth), None
+
+
+def exact_forward_sigmoid(hard: torch.Tensor, logits: torch.Tensor) -> torch.Tensor:
+    """Return hard bits exactly while differentiating as sigmoid(logits)."""
+
+    return _ExactForwardSigmoid.apply(logits, hard)
+
+
+class _ExactForwardSelect(torch.autograd.Function):
+    @staticmethod
+    def forward(
+        ctx, mask: torch.Tensor, enabled: torch.Tensor, disabled: torch.Tensor
+    ) -> torch.Tensor:
+        hard = mask > 0.5
+        ctx.save_for_backward(hard, enabled, disabled)
+        return torch.where(hard, enabled, disabled)
+
+    @staticmethod
+    def backward(ctx, gradient: torch.Tensor):
+        hard, enabled, disabled = ctx.saved_tensors
+        hard_float = hard.to(gradient.dtype)
+        return (
+            gradient * (enabled - disabled),
+            gradient * hard_float,
+            gradient * (1.0 - hard_float),
+        )
+
+
+def exact_forward_select(
+    mask: torch.Tensor, enabled: torch.Tensor, disabled: torch.Tensor
+) -> torch.Tensor:
+    """Select exactly by hard mask while retaining a mask derivative."""
+
+    if mask.shape != enabled.shape or enabled.shape != disabled.shape:
+        raise ValueError("exact-forward select inputs must have identical shapes")
+    return _ExactForwardSelect.apply(mask, enabled, disabled)
+
+
 class StraightThroughDutyCycleScheduler:
     """Match deployment active bits while using a smooth threshold derivative."""
 
@@ -41,10 +90,15 @@ class StraightThroughDutyCycleScheduler:
             raise ValueError("scheduler gates changed device or dtype without reset")
         accumulated = self._credit + gates
         hard = (accumulated >= (1.0 - 1e-12)).to(gates.dtype)
-        smooth = torch.sigmoid((accumulated - 1.0) / self.temperature)
-        active = hard + smooth - smooth.detach()
+        active = exact_forward_sigmoid(
+            hard, (accumulated - 1.0) / self.temperature
+        )
         self._credit = accumulated - active
         return active
 
 
-__all__ = ["StraightThroughDutyCycleScheduler"]
+__all__ = [
+    "StraightThroughDutyCycleScheduler",
+    "exact_forward_select",
+    "exact_forward_sigmoid",
+]
