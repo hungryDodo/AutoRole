@@ -94,6 +94,7 @@ class ReconstructionRollout:
     global_features: torch.Tensor
     actions: torch.Tensor
     old_log_probs: torch.Tensor
+    old_gate_log_probs: torch.Tensor
     rewards: torch.Tensor
     advantages: torch.Tensor
     returns: torch.Tensor
@@ -202,6 +203,7 @@ def _collect_rollout(
             "global_features",
             "actions",
             "log_probs",
+            "gate_log_probs",
             "rewards",
             "values",
         )
@@ -253,6 +255,7 @@ def _collect_rollout(
             ("global_features", global_features),
             ("actions", actions),
             ("log_probs", output.distribution.log_prob(actions)),
+            ("gate_log_probs", output.distribution.base_dist.log_prob(actions)),
             ("rewards", torch.as_tensor(team_rewards, device=device)),
             ("values", values),
         ):
@@ -281,6 +284,7 @@ def _collect_rollout(
         global_features=torch.stack(rows["global_features"]),
         actions=torch.stack(rows["actions"]),
         old_log_probs=torch.stack(rows["log_probs"]),
+        old_gate_log_probs=torch.stack(rows["gate_log_probs"]),
         rewards=rewards,
         advantages=advantages,
         returns=returns,

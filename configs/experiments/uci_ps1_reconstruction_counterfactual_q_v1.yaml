@@ -1,0 +1,104 @@
+schema: autorole.reconstruction-counterfactual-q-experiment
+schema_version: 1
+experiment_id: uci_ps1_graphprop16_counterfactual_q_seed7_v1
+classification: exploratory_feasibility
+paper_eligible: false
+
+hypothesis:
+  statement: >-
+    An action-conditioned centralized Q critic with coordinate-level counterfactual baselines can
+    improve the frozen warm-start continuous gate actor without worsening its paired validation
+    reconstruction RMSE or normalized realized energy.
+  falsifier: >-
+    Reject this route if seed 7 fails to weakly improve both warm-start validation RMSE and energy,
+    with at least one strict improvement, or if actor inputs gain global information.
+
+data:
+  processed: data/processed/official/uci_hydraulic_ps1_graphprop16
+  processed_fingerprint: fa3ed4c0895dae269a83ffb3dc845c9385fc0feeaa6d865f73299834e7c8018e
+  topology_source: dataset_edge_index
+  task: masked_reconstruction
+  channel: 0
+  mask_ratio: 0.25
+  block_length: 8
+  train_mask_seed_offset: 200000
+  validation_mask_seed: 100023
+  selection_seed: 7
+  train_split: train
+  selection_split: val
+  held_out_test_consulted: false
+
+parent:
+  seed: 7
+  checkpoint: runs/multitask/_exploratory/uci_ps1_graphprop16_qat_seed7_e4_taskscale2_v1/multitask_qat.pt
+  sha256: 8677fb223712939b615eb4a86a94962be539237eec42fe414f6013cb4d6d0b8a
+  freeze_cell_and_task_message_content: true
+
+algorithm:
+  actor_role_mode: direct
+  role_latent_dim: 5
+  beta_concentration: 8.0
+  horizon: 16
+  parallel_envs: 4
+  updates: 32
+  ppo_epochs: 3
+  evaluation_episodes: 8
+  learning_rate: 0.0005
+  gamma: 0.97
+  gae_lambda: 0.95
+  clip_ratio: 0.2
+  entropy_coefficient: 0.001
+  value_coefficient: 0.5
+  action_q_coefficient: 1.0
+  action_q_hidden_dim: 64
+  quadrature_points: 5
+  max_grad_norm: 1.0
+  counterfactual_unit: node_gate_coordinate
+  quadrature: gauss_legendre_beta_density_normalized
+  action_q_inputs:
+    - global_sensor_and_mask
+    - global_target_and_score_mask
+    - actor_recurrent_hidden
+    - received_mailbox_summary
+    - joint_five_gate_action
+  actor_observation: local_sensor_mask_history_and_received_mailbox_only
+
+resource:
+  profile: configs/hardware/energy_node0_provisional.yaml
+  profile_sha256: c4457c4d8b11d5821edf66c02ed7d126640ebc8698326706c5c75c12be9be893
+  allow_provisional_energy: true
+  coefficient: 0.15
+
+paired_gate_parent:
+  contract: configs/experiments/uci_ps1_reconstruction_credit_probe_v1.yaml
+  contract_sha256: dbac43c59394fca9bec6a2114df3d61c7916b6db61183d0b81b77c4715fb11fe
+  result: runs/reconstruction_ctde/_exploratory/uci_ps1_credit_probe_v1.json
+  outer_sha256: a53a0a60bd1cf07ea1b4c936f0075ae86d5b9e89956b380d1a40ad5402d4c38c
+  result_sha256: d86f707e6527bdf2173626d29f03bfce37b36683bc0085a635f3a3a001c0302b
+  required_decision: implement_action_conditioned_q_and_counterfactual_baseline
+
+acceptance:
+  seed: 7
+  warm_start_validation_rmse_max: 1.0129224070037581
+  warm_start_normalized_energy_max: 0.5857604836530557
+  require_both_weakly_improved: true
+  require_at_least_one_strict_improvement: true
+  strict_tolerance: 1.0e-6
+  all_on_rmse_noninferiority_margin: 0.05
+  require_identical_validation_schedule: true
+  require_permutation_invariant_action_q_test: true
+  require_coordinate_baseline_golden_test: true
+  require_actor_local_only_contract_test: true
+  prohibit_test_split: true
+  stop_on_failure_without_other_seeds: true
+  on_pareto_pass: run_action_q_intervention_alignment_before_seed_expansion
+
+budget:
+  seeds: [7]
+  maximum_arms: 1
+  no_posthoc_epoch_coefficient_or_threshold_extension: true
+
+retention:
+  output_root: runs/reconstruction_ctde/_exploratory/uci_ps1_counterfactual_q_v1
+  retain: [contract, immutable_run_manifest, compact_metrics, selected_actor_state]
+  delete: [rollout_tensors, temporary_checkpoints, duplicate_plots]
