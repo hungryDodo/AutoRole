@@ -1,5 +1,36 @@
 # Progress
 
+## 2026-08-09 Deployment-Mailbox Repair And Soft-Credit Decision
+
+- Found a foundational simulator/deployment mismatch before executing the next credit experiment:
+  `AutoRoleParallelEnv` allocated `graph.max_neighbors=4` mailbox slots while QAT, integer export
+  and firmware use `hardware.max_mailbox_neighbors=6`. Because slot count changes metadata and
+  degree/missing features, prior reconstruction CTDE/action-Q runs remain useful host mechanism
+  explorations but are not deployment-contract evidence.
+- Added a failing 2/4 regression, changed the environment to allocate the hardware mailbox
+  capacity, fail closed when a policy topology exceeds it and report the effective slot count.
+  Exact NumPy and tensorized transitions now match with unequal capacities; the target 4/6 QAT
+  runtime gate checks sensor/mask, mailbox/metadata, hidden, outgoing/task/gates and mailbox state.
+  Commit `c83c7b1` contains the foundation repair.
+- Froze exploratory soft-ranking v2 before execution, design SHA-256
+  `a01865025dd563e9ce52e882323711cf6a01d78e6737ac89f6ac0094d7a1dfd7`. It uses the seed-7 QAT
+  warm actor, validation only, five predeclared stratified nodes x communication/message x eight
+  episodes, exact persistent 0/1 labels, a 0.5 soft-gradient probe and the same provisional action
+  energy objective. Core sources, data, checkpoint and profile are hash-bound; no old 4-slot label
+  is reused. Commit `c4e4f0a` contains the contract, runtime gate, CLI and tests.
+- The immutable CUDA run `uci-ps1-soft-ranking-mailbox6-v2-seed7` completed on clean commit
+  `c4e4f0a`. Runtime graph-4/mailbox-6 parity passed, but the route failed every effectiveness gate:
+  `64/80` usable pairs versus 80 required, sample sign `0.609375` versus 0.75, Spearman
+  `0.0156753` versus 0.80 and coordinate-median sign `0.50` versus 0.80. Exact deltas span
+  `-1.126913..+0.072520`; gradients span `-0.562827..+0.385785`. Result SHA-256 is
+  `52adc63f9ab0abe66411d0cddff327147318f90804858c471ae32daa30de84d5`.
+- Per the frozen stop rule, do not tune temperature, thresholds, coordinates or episodes and do
+  not train a soft scheduler. Two message coordinates have zero exact effect in all eight windows;
+  the remaining coordinates show heterogeneous signs. Continue with an exact-intervention
+  feasibility/local-realizability diagnosis rather than another gradient surrogate sweep.
+- Fresh checks: focused parity/ranking suite `6 passed`; complete suite `576 passed, 2 skipped in
+  57.18s`; compileall and `git diff --check` pass. New hand-written modules are 383/127/239 lines.
+
 ## 2026-08-09 Counterfactual-Credit Gate And Replacement-DK Preflight
 
 - Executed the single frozen seed-7 action-Q arm from clean commit `6adfce9` under immutable run

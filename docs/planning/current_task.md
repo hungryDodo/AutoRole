@@ -7,6 +7,14 @@ evidence. The immediate work is a measured-energy training loop, a real/virtual/
 curriculum, graph-lifetime peak-SRAM planning, true conditional execution and board-measured
 operator/resource Pareto profiling.
 
+The reconstruction simulator now uses the six-slot deployment mailbox rather than the four-neighbor
+graph construction limit. The first deployment-aligned soft-gradient ranking arm passed exact
+forward parity but failed its predeclared intervention-ranking thresholds, so neither action-Q nor
+the current straight-through surrogate is eligible for seed expansion. The next software gate is
+an exact-intervention feasibility/local-realizability diagnostic; do not spend more budget tuning
+either rejected credit estimator. Hardware remains independent: node 3 is fixture-ready and the
+next announced actuation is the hash-bound marker image followed by D1--D4 capture.
+
 Node 0 now uses the SB40-open, P22 SoC-only Source Meter path: SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply
 P22 `VDD_nRF`/DK ground. All five probes and the PPK2 enumerate after the latest J2 reconnect.

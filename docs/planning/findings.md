@@ -1,5 +1,28 @@
 # Findings
 
+## 2026-08-09 Mailbox Capacity And Soft-Credit Boundary
+
+- `graph.max_neighbors` is a topology construction limit; `hardware.max_mailbox_neighbors` is the
+  deployed fixed tensor capacity. They are not interchangeable. The environment, local observation
+  adapter, QAT graph, integer reference and firmware must all expose the hardware capacity, with
+  unused graph slots invalid. A smaller simulation mailbox changes slot normalization and
+  degree/missing features even when no message is truncated.
+- Results produced before commit `c83c7b1` used a four-slot CTDE environment while the frozen parent
+  declared six deployment slots. Retain those results as explicitly labeled mechanism exploration;
+  do not cite them as deployment-aligned quality or energy evidence and do not reuse their paired
+  labels for a six-slot surrogate.
+- Exact-forward equality is necessary but not sufficient for useful gradients. The mailbox-6
+  runtime graph matched the exact environment for eight QAT steps, yet soft gradients had near-zero
+  rank correlation with persistent exact interventions. Detached slot replacement, hard sender/
+  valid state and integer payload counts remain material approximation boundaries.
+- Both tested credit routes are now rejected by external-intervention gates: action-Q Spearman
+  `0.0352`, soft-gradient Spearman `0.0157`. More epochs, coefficients, temperature values or seeds
+  would not repair that observed mechanism mismatch. The next decision must first separate whether
+  a better exact schedule exists and whether it is predictable from allowed local observations.
+- No multimeter is required for the present node-3 experiment fixture. The staged limited-current
+  preflight plus contiguous PPK2 samples, expected UART boot and DPIDR read establish functional
+  readiness. They do not establish the SB40 cut resistance or calibrated absolute energy.
+
 ## 2026-08-09 Replacement-DK Power-Isolation Boundary
 
 - Moving PPK leads does not itself transfer the SB40-open measurement contract. The replacement DK
