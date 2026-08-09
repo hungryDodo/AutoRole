@@ -85,6 +85,16 @@ in this information gate; only bids are simulated Q7 and a pass first requires i
 parity before one CTDE seed. Formal execution is permitted only from the independently reviewed,
 hash-bound contract; direct in-memory results are explicitly unbound and cannot issue decisions.
 
+The single official KAIST execution is now RED and independently verified as a valid negative.
+Static K=2 worsens fixed-history local RMSE by 1.887%; local-bid improves that weak static arm by
+only 0.800% and remains 1.072% worse than local. Although it changes pairs on 1468/1920 steps and
+wins 10/15 files, the noncausal state shuffle retains 98.85% of the small routing gain, so allowed
+local state does not explain it. The target-aware diagnostic oracle is only 4.28% better than
+static and cannot rescue the gate. Do not run Q7 parity, CTDE, another seed or any K/burst/history/
+threshold change. The active software decision moves to one controlled five-node switched-
+reliability mechanism benchmark with a strong causal EWMA selector; it must remain synthetic and
+will decide whether the bidder mechanism deserves repair before returning to Indoor Fire.
+
 The earlier node-0 fixture established the SB40-open, P22 SoC-only Source Meter path:
 SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply

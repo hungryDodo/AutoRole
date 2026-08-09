@@ -1,5 +1,30 @@
 # Progress
 
+## 2026-08-09 KAIST Persistent-Dropout Gate Result
+
+- Executed the frozen validation-only gate exactly once from clean pushed commit `f128ca0` through
+  immutable run `kaist-persistent-dropout-v1`. Contract canonical SHA-256 is `0c9583f3...6b7b`;
+  processed fingerprint is `22e58ac2...3347`. The report file SHA-256 is `d07b2906...5b01`, its
+  recomputed internal result SHA-256 is `2f7a9a0d...c046`, and the run-manifest SHA-256 is
+  `c6fa3ade...d93`. The Research Engineering gauntlet accepted spec `84c2231a...f2ca`; temporary
+  spec/evidence file hashes are `6396c1a6...f16e` and `4ad5b3c5...ca18`.
+- The gate is RED. Macro RMSE for fixed-history local, train-static K=2, local-bid K=2, noncausal
+  shuffle and target-aware diagnostic oracle is respectively
+  `0.10533547/0.10732300/0.10646443/0.10647430/0.10272774`. Static-over-local gain is `-1.8869%`;
+  local-bid-over-static is `0.8000%`, below the frozen 5% threshold.
+- Local bid wins exactly 10/15 source files and differs from static on `1468/1920 = 76.46%` of
+  target steps, but shuffle keeps `98.85%` of its small gain, above the frozen 50% attribution
+  ceiling. Static gain, local-bid gain and shuffle attribution checks fail; onset/interior, file-win
+  and pair-difference checks pass. The target-aware oracle is nondeployable and excluded from pass.
+- All four arm schedules contain 1,920 selections, split into 240 onset and 1,680 interior steps;
+  every target receives 480. Internal metric/gain/count/check arithmetic, contract/source binding
+  and the exact stop action were independently recomputed. Three independent report fields state
+  that 4 Nm test was not consulted.
+- Decision: `stop_kaist_dynamic_role_without_k_burst_history_threshold_or_seed_tuning`. No Q7
+  bidder parity, CTDE or extra seed is launched. The next frozen route is a controlled synthetic
+  switched-reliability mechanism benchmark; it is diagnostic only and cannot replace real-task
+  evidence. No hardware was accessed and PPK2 remained off.
+
 ## 2026-08-09 KAIST Persistent-Dropout Gate Contract
 
 - Ranked three next routes before implementation: KAIST four-point persistent sensor-observation

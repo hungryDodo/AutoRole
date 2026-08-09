@@ -46,6 +46,12 @@
   routing gains, ten of fifteen file wins, onset/interior non-degradation, schedule change and a
   noncausal shuffle attribution check. It still permits only one Q7-parity gate before CTDE and
   cannot establish whole-node failure, measured-energy equality or deployed int8 execution.
+- That KAIST gate is now a valid negative result. Train-static K=2 is 1.887% worse than the fixed-
+  history local baseline; the allowed-local bidder recovers only 0.800% versus static and remains
+  1.072% worse than local. It changes pair on 76.46% of steps and wins 10/15 files, but a noncausal
+  state shuffle retains 98.85% of its small gain, failing attribution. Stop without tuning. Before
+  another real-data task, use one frozen controlled switched-reliability benchmark to separate
+  absent task dynamicity from a bidder-mechanism defect; keep it explicitly synthetic.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
   its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
   low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open

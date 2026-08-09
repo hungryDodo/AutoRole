@@ -1,5 +1,22 @@
 # Findings
 
+## 2026-08-09 KAIST Local-Bid Negative Boundary
+
+- Frequent schedule changes are not evidence of useful dynamic roles. The bidder differs from the
+  train-static pair on 76.46% of validation steps, yet improves that weak static arm by only 0.80%
+  and remains worse than the no-reporter fixed-history baseline.
+- File-win counts can hide tiny, inconsistent effects. Ten of fifteen files favor local bid, but
+  the frozen aggregate information and gain thresholds correctly prevent promotion.
+- A state-shuffle attribution control is decisive here: circularly misaligning reporter histories
+  retains 98.85% of the bidder's gain. The small improvement is therefore largely explained by
+  target identity, outage age or stable statistics rather than current allowed-local state.
+- The validation-target oracle improves static by only 4.28% and is nondeployable. It provides no
+  basis for changing thresholds or bypassing the failed static-over-local and local-bid gates.
+- The exact stop rule matters: no K, burst, history, threshold or seed search follows this RED. A
+  controlled synthetic reliability-switch task is now justified only to distinguish a selector-
+  mechanism failure from insufficient dynamicity in real data; success would not be real-task
+  evidence, and failure should trigger mechanism repair before another dataset campaign.
+
 ## 2026-08-09 KAIST Persistent-Dropout Evidence Boundary
 
 - Four synchronized native accelerometers support a real multi-reporter information task without
