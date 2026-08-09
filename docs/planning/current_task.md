@@ -95,6 +95,17 @@ threshold change. The active software decision moves to one controlled five-node
 reliability mechanism benchmark with a strong causal EWMA selector; it must remain synthetic and
 will decide whether the bidder mechanism deserves repair before returning to Indoor Fire.
 
+That synthetic benchmark is now frozen before opening formal validation IDs `64..79`. Training
+uses IDs `0..31`; the implementation-invalid design spike is isolated at `32..47`; reserved test
+IDs `80..95` reject under every split alias before offset or RNG generation. Per-target offset
+assignment makes hidden-good occupancy exactly balanced on train while retaining prior-ACK causal
+observability (single ACK AUROC `0.61414`, EWMA AUROC `0.79476`). Static-over-local is diagnostic,
+not a gate. Formal checks compare hidden oracle, causal EWMA and a train-privileged-teacher/local-
+input bidder against the best local/static/round-robin reference, plus episode wins, eight-step
+post-switch task gain, state shuffle and clock controls. Selection and delivery traces have
+separate hashes. Routed arms share the communication opportunity budget and a compute ceiling, not
+equal actual selector compute; local is explicitly a lower-budget information reference.
+
 The earlier node-0 fixture established the SB40-open, P22 SoC-only Source Meter path:
 SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply

@@ -1,5 +1,39 @@
 # Progress
 
+## 2026-08-09 Frozen Switched-Reliability Mechanism Contract
+
+- Implemented the pre-ranked controlled five-node diagnostic without opening formal validation.
+  Train IDs are `0..31`, the rejected design-spike namespace is `32..47`, formal validation is
+  `64..79`, and reserved test is `80..95`. Exact split allowlists reject a test-ID alias before
+  offset search or any RNG stream is constructed.
+- The initial train-only target-conditioned occupancy audit reproduced an 8.33% imbalance under a
+  globally permuted offset pool. Replaced that confounded design with per-target minimax offset
+  assignment; train global and all five target-conditioned spreads are now exactly zero. Train
+  single-prior-ACK/causal-EWMA AUROC is `0.6141357/0.7947580`, satisfying the frozen
+  unobservability/local-realizability prerequisite without reading validation.
+- The shared bidder is trained from privileged train-only hidden-link logits but executes from only
+  prior ACK history, local reporter history, target request and outage age. Results explicitly say
+  the teacher is not deployable and make no task-credit/full-CTDE claim. Static-over-local remains
+  a diagnostic because the composite reference already includes local, static and round robin.
+- Every routed arm pays the same four heartbeat attempts/four delayed ACK bits, exact K=2 payload
+  attempts, six payload scalars and one decoder forward. Actual selector compute differs by arm and
+  is reported separately under a shared compute ceiling; local is a lower-budget information
+  reference. Eight-step post-switch aggregate performance is called `switch_window_task_gain`, not
+  recovery latency.
+- Selection schedules bind only `(episode, age, target, pair)`; payload success has its own delivery
+  trace hash and counts. Tests prove payload mutation changes delivery evidence without changing a
+  selector schedule, current ACK cannot change current selection, and private target mutation
+  cannot change any selector schedule.
+- Contract canonical SHA-256 is `a55dbf98381cf653d4980f2fa50443ed50468c8365d74096fc616f7877b1927f`.
+  The plan binds model, gate, reporting, contract and CLI entrypoint files plus the reused KAIST
+  ridge/Q7 metric module, half-away quantizer and `uv.lock`; it records NumPy `2.5.1` and rechecks
+  all file evidence at execution. A clean pushed commit plus capture manifest will be the external source anchor.
+  Focused tests pass `17`; the complete suite passes `707 passed, 2 skipped in 75.11 s`; frozen uv
+  sync, dry-run, compileall and `git diff --check` pass. The hand-written audit remains below the
+  600-line hard threshold; the new gate is 477 lines. The Research Engineering gauntlet accepted
+  spec `aab77f1b...`; temporary spec/evidence file SHA-256 values are `3881fd86...` and
+  `eab5e57c...`. No formal report exists, no hardware was accessed and PPK2 remained off.
+
 ## 2026-08-09 KAIST Persistent-Dropout Gate Result
 
 - Executed the frozen validation-only gate exactly once from clean pushed commit `f128ca0` through

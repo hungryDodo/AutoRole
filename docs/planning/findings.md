@@ -1,5 +1,29 @@
 # Findings
 
+## 2026-08-09 Switched-Reliability Mechanism Boundary
+
+- A synthetic hidden-state oracle is only a generator headroom check. It cannot rescue a causal
+  EWMA or learned bidder failure, and even a full pass would not become real-task, CTDE, mailbox,
+  latency, energy or deployment evidence.
+- Train-privileged supervision is compatible with a CTDE-style mechanism diagnostic only when the
+  deployed selector signature remains limited to prior ACK and local history. The teacher itself
+  is not deployable, and its hidden-link labels cannot be described as learned task credit.
+- Occupancy must be conditioned on every selector-visible identity. Global reporter balance hid up
+  to 8.33% target-conditioned imbalance. Per-target offset assignment closes this confound before
+  validation; clock-only and state-shuffle controls remain required for residual identity/age cues.
+- Equal communication opportunity is not equal compute or energy. Static/round-robin/clock use
+  lookups, EWMA uses scalar updates and learned/shuffle use four ridge forwards. The gate reserves a
+  common compute ceiling and reports actual logical operations separately; local is a lower-budget
+  reference.
+- Causal selection at step `t` may consume ACKs only through `t-1`. Current heartbeat and payload
+  success are drawn independently after selection. Selection hashes therefore exclude delivery
+  outcomes; a separate delivery trace binds attempted pair and both success bits.
+- Fixed eight-step post-switch RMSE is a switch-window task-gain metric, not a recovery-latency or
+  pair-settling guarantee. The latter would require predeclared first-match/hold statistics and is
+  deliberately outside v1.
+- Namespace closure is semantic, not a split string. Reserved IDs `80..95` reject before RNG or
+  offset generation even when mislabeled `train`, `design_spike` or `validation`.
+
 ## 2026-08-09 KAIST Local-Bid Negative Boundary
 
 - Frequent schedule changes are not evidence of useful dynamic roles. The bidder differs from the

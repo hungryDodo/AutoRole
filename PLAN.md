@@ -52,6 +52,15 @@
   state shuffle retains 98.85% of its small gain, failing attribution. Stop without tuning. Before
   another real-data task, use one frozen controlled switched-reliability benchmark to separate
   absent task dynamicity from a bidder-mechanism defect; keep it explicitly synthetic.
+- The controlled benchmark is now frozen but its formal validation namespace remains unopened.
+  Five nodes rotate one live target and four candidate reporters under hidden two-good/two-bad
+  link states. All routed arms share four delayed heartbeat/ACK opportunities, exact K=2 payload
+  attempts and one decoder; their actual selector compute is deliberately reported as unequal.
+  A train-only privileged link-logit teacher may supervise the shared bidder, but execution sees
+  only prior ACK and local sensor history. The design-spike namespace is discarded plumbing, test
+  IDs 80--95 fail before RNG construction, and selection hashes exclude delivery outcomes. Pass
+  would establish only a synthetic causal-routing mechanism and admit Q7 bidder parity before a
+  separately frozen Indoor Fire gate; it cannot establish task credit, CTDE, energy or deployment.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
   its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
   low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open
