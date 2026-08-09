@@ -1,5 +1,26 @@
 # Progress
 
+## 2026-08-09 Intel Rotating-Outage Task-Information Decision
+
+- Executed the single frozen stage-A arm from clean commit `622c14a` under immutable run
+  `intel-rotating-outage-oracle-v1-seed71`. All 96 validation windows are split into exactly three
+  chronological blocks of 32; both train-static priority and exhaustive target-informed oracle use
+  exactly two non-outage reporters in every window. Test was not opened. Contract SHA-256 is
+  `3377cf35365c13a4b6a493d8fe0eb5c2551704f14efc7ed4a6f0f82e5a9a1768`; result SHA-256 is
+  `63dd834800e1b1f4ac67cdab13a76e802890f0610bdc83edb464f13ec7e4b63b`; outer JSON SHA-256 is
+  `5ee8753772881fa8ab085f418ea192febd05338f81737659606e621462307eef`.
+- Local-only/train-static/exact-oracle RMSE is `1.657400/1.644459/1.431972`. The oracle gains
+  12.92% over static and changes reporter selection in 100% of adjacent windows. Per-block gains are
+  11.00%, 15.83% and 11.94%, so all three oracle blocks pass.
+- The overall gate nevertheless fails because train-static improves local hold by only 0.78%, below
+  the frozen 5% neighbor-information entry threshold. The validation-target oracle can cherry-pick
+  informative reporters, but ordinary fixed-priority neighbor content has not established enough
+  base value to justify a local-observation selector. Decision:
+  `stop_intel_dynamic_role_route_and_try_indoor_fire_propagation`.
+- Do not delete the failed static-to-local gate or train a causal selector post hoc. No extra seed,
+  K, horizon, outage fraction or threshold was tried. Advance to the pre-ranked Indoor Fire joint
+  virtual-topology/event-propagation task while retaining explicit synthetic provenance.
+
 ## 2026-08-09 Deployment-Mailbox Dynamicity Decision
 
 - Executed the frozen seed-7 rate-matched ablation from clean commit `c36c425` under immutable run

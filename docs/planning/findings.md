@@ -1,5 +1,20 @@
 # Findings
 
+## 2026-08-09 Oracle Dynamicity Is Not Local Realizability
+
+- On Intel rotating outages, a validation-target exhaustive oracle consistently finds better
+  two-reporter sets, but a train-only static priority barely improves last-value local hold. The
+  12.92% oracle gap proves target-informed combinatorial headroom, not that allowed local
+  observations can identify that headroom at execution time.
+- The predeclared static-over-local gate is therefore essential despite making this a mixed negative.
+  Removing it after observing the oracle result would convert target leakage into a false dynamic-
+  role claim. Stop before fitting a causal selector because the route contract explicitly required
+  general neighbor content value first.
+- The next task should construct state-dependent information flow by design while labeling it
+  synthetic: Indoor Fire provides real sensor background and group-disjoint scenarios; virtual
+  coordinates, propagation front, missingness and communication graph must be generated together
+  under one frozen provenance contract rather than attaching an arbitrary graph afterward.
+
 ## 2026-08-09 Dynamic Roles Need A State-Dependent Task, Not More Credit Tuning
 
 - The selected actor is useful but not dynamically identified. It strongly Pareto-improves its warm

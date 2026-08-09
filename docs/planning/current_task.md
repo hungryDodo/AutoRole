@@ -14,10 +14,11 @@ current complex CTDE interpretation: the selected actor Pareto-improves its warm
 train-only static duty-rate control slightly improves both RMSE and energy over full dynamic, while
 the node-permuted comparison wins only 5/8 paired episodes. Retain the fixed-rate policy as the
 current task baseline; do not spend more seeds, epochs, coefficients or credit variants on this UCI
-PS1 objective. The next staged-task gate is a validation-only Intel rotating-outage information
-probe: compare a train-only fixed reporter priority with a validation-target exhaustive two-reporter
-oracle at identical active budget. Only an oracle gap can admit a later causal local-observation
-selector; no new PPO or CTDE is trained at this stage.
+PS1 objective. The validation-only Intel rotating-outage information probe is now closed as a mixed
+negative: the exhaustive target-informed oracle beats the train-static priority by 12.92% RMSE in
+all three blocks, but static neighbor reporting beats local hold by only 0.78% versus the frozen 5%
+entry gate. Do not implement a causal selector or CTDE from this result. Advance to the pre-ranked
+Indoor Fire joint virtual-propagation task, keeping synthetic graph/event provenance explicit.
 
 Node 0 now uses the SB40-open, P22 SoC-only Source Meter path: SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply
@@ -274,12 +275,12 @@ transport/device-attestation adapter plus production signing and hardware interr
    so reconnect CTDE to this task with paired training/evaluation topology provenance and a
    local-only baseline before adding prediction/localization stages. Use task-scale-2 v3 as the
    reconstruction deployment candidate; do not widen the quantizer search unless a retained task
-   still exposes a material validation gap. Before any new CTDE, run the frozen Intel task-
-   information gate: a train-only static priority and validation-target exhaustive oracle each use
-   exactly two non-outage reporters on three chronological validation blocks. Require static over
-   local RMSE gain >=5%, oracle over static >=10%, at least 2/3 block gains >=5% and schedule change
-   >=20%. The oracle is an optimistic upper bound, not a decentralized policy. Retain true trigger-
-   based actor/kernel skipping as the deployment objective.
+   still exposes a material validation gap. The frozen Intel task-information gate used exactly two
+   non-outage reporters on three chronological blocks. It passes oracle-over-static (12.92%), all
+   three block and schedule-change gates, but fails static-over-local (0.78% versus 5%). Per the
+   frozen disposition, stop the Intel dynamic-role route and move to Indoor Fire graph-coupled event
+   propagation/localization. The oracle remains an optimistic validation-target upper bound, not a
+   decentralized policy. Retain true trigger-based actor/kernel skipping as the deployment objective.
 5. Extend the implemented operator dependency graph and lifetime/alias/tile scratch analysis only
    when a retained temporal/conditional kernel needs it. Calibrate predicted activation peak
    separately against linked SRAM, RTOS/radio buffers, stack high-water and board p50/p95/p99
