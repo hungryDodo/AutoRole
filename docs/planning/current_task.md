@@ -44,8 +44,18 @@ The seeded-spatial gate is now closed as a mixed negative. At identical 3-of-9 b
 target-aware oracle improves validation localization RMSE by 21.69% and wins all four positive
 groups, but its reporter subset changes on only 70/670 eligible within-group transitions (10.45%),
 below the frozen 20% dynamicity threshold. Do not train the local selector or CTDE and do not tune
-the spatial construction. Advance to the already-ranked LWSNDR onset/recovery task-information
-gate, again requiring a fixed resource budget and train-only static baseline before actor training.
+the spatial construction.
+
+The already-ranked LWSNDR route is now rejected at dataset suitability rather than promoted to a
+formal experiment. Current chronological validation/test have no positive event. Within singlehop,
+node 1 alone spans the sole global event (`2343..2459`); within multihop, node 3 alone spans its
+sole global event (`2423..2522`). Thus validation-best static K=1 already has exact onset/recovery
+label support, while the four node files are observations of the same event rather than independent
+groups. Record `reject_lwsndr_dynamic_role_suitability_nested_event_support`; retain the data only
+for static reporter/message plumbing or singlehop-to-multihop transfer sanity. The active software
+gate moves to reset-safe MetroPT-3 causal views and must prevent current-value identity copying,
+use an exact reporter budget, keep test unopened and treat a target-aware oracle only as an upper
+bound before any local selector or CTDE work.
 
 The earlier node-0 fixture established the SB40-open, P22 SoC-only Source Meter path:
 SW6=`DEFAULT`, SW9=`VDD`,

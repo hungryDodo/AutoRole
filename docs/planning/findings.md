@@ -1,5 +1,19 @@
 # Findings
 
+## 2026-08-09 LWSNDR Nested-Event Support Boundary
+
+- LWSNDR currently supplies one event per singlehop/multihop acquisition, not repeated independent
+  event groups. Its node files must not be split into pseudo-replicates for train/validation.
+- The global singlehop event support is exactly covered by node 1 (`2343..2459`), and the global
+  multihop event support is exactly covered by node 3 (`2423..2522`). A fixed K=1 reporter can
+  therefore match event onset and recovery support within each acquisition; a target-aware dynamic
+  K=1 oracle cannot establish dynamic-role necessity over validation-best static K=1.
+- The existing synthetic node-ID chain and cross-acquisition change in best reporter do not change
+  that conclusion. They can support plumbing/domain-transfer sanity, but not physical topology,
+  state-dependent role, credit assignment or CTDE claims. Reconsider this dataset only if a future
+  source adds multiple independent events plus source/group/graph provenance; do not manufacture
+  those conditions from the current four files.
+
 ## 2026-08-09 Synthetic Propagation Entry-Gate Boundary
 
 - A virtual graph attached to independent sensor views is not enough for a neighbor-information

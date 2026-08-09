@@ -12,7 +12,14 @@
   three-reporter oracle improves validation localization RMSE by 21.69% and wins all four groups,
   but changes its subset in only 10.45% of eligible within-group transitions, below the frozen 20%
   dynamicity requirement. Stop that route without tuning seed, K, field width or threshold and
-  advance to the pre-ranked LWSNDR onset/recovery task-information gate.
+  advance to the pre-ranked LWSNDR onset/recovery suitability audit.
+- The LWSNDR audit is also closed without implementing a formal gate. Its current chronological
+  validation/test partitions contain no positive event, and each acquisition contains only one
+  event whose full onset-to-recovery support is covered by one fixed reporter (singlehop node 1,
+  multihop node 3). A target-aware dynamic K=1 reporter therefore cannot establish state-dependent
+  role value over a validation-best static K=1 arm. Retain LWSNDR for static message plumbing and
+  cross-acquisition sanity only; do not manufacture groups or retune K/topology. Advance to a
+  reset-safe MetroPT-3 causal-view missing-recovery gate.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
   its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
   low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open

@@ -1,5 +1,24 @@
 # Progress
 
+## 2026-08-09 LWSNDR Dynamic-Role Suitability Decision
+
+- Rejected LWSNDR as the next dynamic-role gate after a read-only raw-loader audit and independent
+  review; no formal experiment implementation was added. The official processed directory does
+  not currently exist, the loader preserves neither event groups nor source hashes, and its
+  chronological validation/test partitions contain zero positive labels.
+- Singlehop has one global event over source indices `2343..2459`; node 1 has that identical full
+  support, while node 4 is nested inside it. Multihop has one global event over `2423..2522`; node 3
+  has that identical full support, while node 1 is nested inside it. Fixed K=1 therefore already
+  covers the earliest onset and latest recovery inside either acquisition.
+- Switching the best static node from singlehop node 1 to multihop node 3 is acquisition/domain
+  recalibration, not state-dependent role evolution. The four files in a subset observe the same
+  event and cannot be relabeled as independent event groups; the node-ID chain is synthetic rather
+  than physical route evidence. Decision:
+  `reject_lwsndr_dynamic_role_suitability_nested_event_support`.
+- Preserve LWSNDR only for static reporter/message plumbing, cross-acquisition transfer and
+  onset/recovery latency sanity. Do not re-split node files, tune K or invent topology to create a
+  dynamic win. The next task-information budget moves to reset-safe MetroPT-3 causal views.
+
 ## 2026-08-09 Indoor Fire Propagation Entry Contract
 
 - Added a frozen, validation-only entry gate for the pre-ranked Indoor Fire route. It verifies the
