@@ -1,5 +1,31 @@
 # Findings
 
+## 2026-08-09 Replacement-DK Power-Isolation Boundary
+
+- Moving PPK leads does not itself transfer the SB40-open measurement contract. The replacement DK
+  must have its own SB40 opened; otherwise J2/board power can remain connected to the same P22 target
+  rail that PPK2 Source Meter would drive.
+- Five USB probes and five writable UARTs prove interface enumeration, not P22 isolation. With PPK
+  output forced off, four targets still read SWD DPIDR while the original node-0 target retains its
+  pre-DPIDR failure. Until the replacement board is identified and its SB40-open state confirmed,
+  do not enable PPK VOUT or classify a current trace as target-only power.
+- A host `No J-Link device found` on all probes was a `/dev/bus/usb` permission result. The same
+  exact read-only command in the bounded privileged container separated that host failure from the
+  physical result. Neither attempt changed firmware or reset a target.
+
+## 2026-08-09 Provider Exploration Isolation Boundary
+
+- Provider/model×effort exploration is background infrastructure work. A missing credential,
+  endpoint failure, schema-adapter defect, registry capability mismatch or suite-lock mismatch may
+  update endpoint/tooling health only; it must not update model competence and must never block the
+  AutoRole experiment graph.
+- The bounded v3 anchor makes no warm-cache, TTFT or cost claim. Those fields remain `unknown`
+  unless a real response exposes explicit cache disposition, streaming first-token timing or a
+  receipt/frozen pricing rule. Historical DeepSeek connectivity is endpoint-health evidence only.
+- Do not create a Dashboard human action merely to obtain optional third-party credentials. The
+  route stays parked and can resume with one low-risk independently graded call when a credential
+  is already available.
+
 ## 2026-08-09 Reconstruction CTDE Interface Boundary
 
 - The deployable QAT reconstruction cell can be reused without pretending its role scheduler is
@@ -26,6 +52,21 @@
   in one; their mean is only `-0.000185`. Do not respond by increasing epochs or choosing another
   coefficient after seeing the matrix. Preserve the warm start and change the credit mechanism in a
   separately frozen experiment.
+- The present centralized critic is `V(s)`, not `Q(s,a)`: it receives global target/mask features
+  but no joint action. Expanding one team advantage across node log-probabilities therefore cannot
+  be relabeled as COMA. COMA's known counterfactual baseline marginalizes one agent's action while
+  holding the others fixed; adapting it to continuous Beta gates needs an explicit action critic
+  and a validated integration rule ([Foerster et al., 2018](https://ojs.aaai.org/index.php/AAAI/article/view/11794)).
+- Do not build that critic before proving the exact scheduler exposes a learnable causal signal.
+  The first gate is a paired persistent intervention on one node/gate coordinate with common source, mask,
+  topology and environment seed. Later action differences are downstream mediators and must be
+  recorded, not falsely described as held fixed. No message/mailbox and other-node task effect means
+  the continuous counterfactual route is rejected for this frozen content/scheduler.
+- A primal-dual energy budget is useful only after action credit works. Constrained policy methods
+  separate reward from a resource constraint, but changing the multiplier alone does not repair
+  shared team credit ([Achiam et al., 2017](https://proceedings.mlr.press/v70/achiam17a.html)). A
+  straight-through/soft scheduler remains a second route and must match exact forward execution
+  before its gradients are trusted ([Jang et al., 2017](https://arxiv.org/abs/1611.01144)).
 
 ## 2026-08-09 Follow-Up Branch And Evidence-Retention Boundary
 

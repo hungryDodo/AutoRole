@@ -1,0 +1,83 @@
+schema: autorole.reconstruction-credit-probe
+schema_version: 1
+experiment_id: uci_ps1_graphprop16_paired_gate_credit_probe_v1
+classification: exploratory_mechanism_diagnostic
+paper_eligible: false
+
+hypothesis:
+  statement: >-
+    A persistent intervention on a single node's message or communication gate produces a
+    deterministic downstream mailbox and cross-node reconstruction effect on the frozen UCI PS1
+    validation schedule, making action-conditioned counterfactual credit identifiable in principle.
+  falsifier: >-
+    Reject continuous COMA-style credit if no message/communication intervention changes downstream
+    mailbox delivery and other-node task error by the frozen minimum effect on the paired schedule.
+
+data:
+  processed: data/processed/official/uci_hydraulic_ps1_graphprop16
+  processed_fingerprint: fa3ed4c0895dae269a83ffb3dc845c9385fc0feeaa6d865f73299834e7c8018e
+  split: val
+  held_out_test_consulted: false
+  topology_source: dataset_edge_index
+  channel: 0
+  mask_ratio: 0.25
+  block_length: 8
+  validation_mask_seed: 100023
+  selection_seed: 7
+
+parent:
+  seed: 7
+  checkpoint: runs/multitask/_exploratory/uci_ps1_graphprop16_qat_seed7_e4_taskscale2_v1/multitask_qat.pt
+  sha256: 8677fb223712939b615eb4a86a94962be539237eec42fe414f6013cb4d6d0b8a
+  required_stage: multitask_qat
+  required_task_output_scale_log2: 1
+  freeze_cell_task_message_content: true
+
+probe:
+  actor: warm_start_gate_mean
+  beta_concentration: 8.0
+  horizon: 16
+  episodes: 8
+  repeat_count: 2
+  episode_seed_offset: 500000
+  intervention_steps: all
+  intervention_scope: every_node_cross_every_gate
+  low_gate: 0.0
+  high_gate: 1.0
+  downstream_policy: closed_loop_local_actor
+  common_initial_state_and_randomness: true
+  exogenous_intervention_changes_only_target_coordinate: true
+  resource_coefficient: 0.15
+
+resource:
+  profile: configs/hardware/energy_node0_provisional.yaml
+  profile_sha256: c4457c4d8b11d5821edf66c02ed7d126640ebc8698326706c5c75c12be9be893
+  allow_provisional_energy: true
+
+metrics:
+  - team_masked_mae
+  - normalized_realized_energy
+  - other_node_masked_mae
+  - received_messages
+  - received_payload_elements
+  - attempted_hops
+  - downstream_task_difference_steps
+
+acceptance:
+  require_identical_source_mask_topology_seed_per_pair: true
+  require_only_target_node_gate_changed_at_intervention: true
+  require_byte_identical_repeat_summary: true
+  message_or_communication_delivery_delta_min_episodes: 4
+  message_other_node_median_absolute_mae_delta_min: 0.001
+  continue_to_counterfactual_q_only_if_all_pass: true
+  prohibit_test_split: true
+
+decision:
+  pass: implement_action_conditioned_q_and_counterfactual_baseline
+  fail: reject_continuous_coma_credit_for_current_frozen_content_and_scheduler
+  no_epoch_or_energy_coefficient_search: true
+
+retention:
+  output: runs/reconstruction_ctde/_exploratory/uci_ps1_credit_probe_v1.json
+  retain: [contract_sha256, compact_coordinate_metrics, repeat_hash, decision]
+  delete: [per_step_tensor_traces, duplicate_runs]

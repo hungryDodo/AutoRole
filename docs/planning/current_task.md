@@ -41,11 +41,13 @@ already-known-good DK, and if that path is still not repeatable request one huma
 agent verifies the exact image/hash and automates the subsequent PPK2 capture. Do not spend further
 budget trying to force unattended reflashing on the diagnosed node-0 fixture.
 
-That one privileged read-only attempt is now exhausted. The onboard probe opened, reported
-`VTarget=3.300 V`, and again failed before DPIDR with `cannot read IDR`; no erase, recover, reset or
-program command was issued. The next board action is human-owned: move the measurement target to an
-already-known-good DK and report the new probe/position. All host training and firmware generation
-continue independently.
+That one privileged read-only attempt is now exhausted. The user moved the PPK2 wiring to another
+DK, and the replacement preflight still finds all five probes and UARTs. Four probes read SWD DPIDR
+`0x2ba01477`; original node-0 probe `001050215937` still fails before DPIDR. With PPK output
+explicitly off, all four healthy targets remain powered/attachable from J2, so the newly wired board
+has not yet been proven P22-isolated. Do not enable Source Meter into an unidentified, potentially
+board-powered target. The next human action is to identify the replacement probe/board and confirm
+SB40 is open on that replacement. All host training and firmware generation continue independently.
 
 The future 20--30-node path now has a schema-v2 host contract: every target binds a freshly hashed
 rollback image, and a deterministic simulator exercises canary/bounded batches, pre-confirmation
@@ -215,15 +217,21 @@ transport/device-attestation adapter plus production signing and hardware interr
    dominates its initialization in any seed, and the initialization dominates the final actor in
    2/3 seeds. Coefficient 0.15 changes mean normalized energy by only -0.000185 versus coefficient
    zero while worsening mean RMSE. Do not add epochs or tune the coefficient on this matrix. The
-   next route must falsifiably isolate action credit (for example counterfactual/constraint or a
-   differentiable scheduling surrogate) while keeping local actor observations, the same paired
-   validation schedule and the unopened test split.
-2. The digest marker firmware and exact-weight Zephyr image are ready. Wait for the user to move the
-   measurement target to another known-good DK, then perform one read-only attach on that replacement.
-   If automatic loading still fails, request one human flash while the agent verifies the exact image
-   hash. Then automate the D1--D4 capture and compare scalar, direct DSP and CMSIS tile 16 by total
-   batch energy divided by operation count, starting at three power cycles. The fixture needs no SW6
-   movement.
+   next route must falsifiably isolate action credit while keeping local actor observations, the
+   same paired validation schedule and the unopened test split. Independent route review ranks a
+   continuous COMA-style action-conditioned Q critic first, but rejects implementing it before a
+   cheaper exact paired-intervention sign probe. The frozen probe persistently changes exactly one
+   node/gate coordinate, records downstream mailbox/cross-node task effects, and only admits the Q critic if
+   the predeclared sender-externality gate passes. A soft/straight-through scheduler remains second;
+   primal-dual energy budgeting is deferred because it changes resource price without repairing
+   team-advantage broadcast.
+2. The digest marker firmware and exact-weight Zephyr image are ready. The user has moved the PPK2
+   wiring, but the exact replacement is not identifiable electrically while Source Meter output is
+   off: all four healthy targets still attach from J2. Ask the user which board/probe was selected and
+   require confirmation that SB40 on that replacement is open before enabling PPK output. Then run
+   one read-only attach under PPK power, automate D1--D4 capture and compare scalar, direct DSP and
+   CMSIS tile 16 by total batch energy divided by operation count, starting at three power cycles.
+   The fixture needs no SW6 movement and no erase/recover/flash during this preflight.
 3. Retain standard train-only z-score, explicit float teacher/student/AutoRole stages and QAT
    `best_val` under a 24-epoch upper bound as the common Q7 protocol. Keep final upstream parents as
    the conservative pipeline default; select upstream `best_val` explicitly per architecture from
@@ -270,9 +278,11 @@ transport/device-attestation adapter plus production signing and hardware interr
    Reuse its holdout and schedule contracts for the next task only after a validation-only raw
    neighbor probe beats prevalence and train/evaluation graph regimes are explicitly paired.
 10. Keep external-provider and model-effort routing as a background ResearchOps task with an
-   independent acceptance contract. Endpoint/authentication/schema/cache-observability failures
-   must not become model-competence scores, and this work must not block AutoRole training,
-   quantization, simulation or deployment evidence.
+   independent acceptance contract. The bounded v3 audit made zero calls because all four optional
+   third-party credentials were absent; it is parked rather than promoted to a human blocker.
+   Endpoint/authentication/schema/cache-observability failures must not become model-competence
+   scores, and this work must not block AutoRole training, quantization, simulation or deployment
+   evidence.
 
 ## Guardrails
 

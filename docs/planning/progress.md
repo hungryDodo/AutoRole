@@ -1,5 +1,56 @@
 # Progress
 
+## 2026-08-09 Counterfactual-Credit Gate And Replacement-DK Preflight
+
+- A ResearchOps route worker ranked continuous COMA-style action credit first, exact-forward/soft-
+  backward scheduling second and primal-dual energy budgeting third. An independent verifier
+  revised the commitment: the current critic is only `V(s)`, continuous Beta marginalization and
+  duty-credit dynamics may be high variance, so a cheaper exact paired-intervention sign probe must
+  pass before any action-conditioned Q critic is implemented.
+- Froze exploratory validation-only contract
+  `uci_ps1_graphprop16_paired_gate_credit_probe_v1`, SHA-256
+  `dbac43c59394fca9bec6a2114df3d61c7916b6db61183d0b81b77c4715fb11fe`.
+  It binds the seed-7 QAT parent, processed data, provisional energy profile, 16-step/8-episode
+  schedule, all 80 node-by-gate persistent high/low pairs and two byte-identical repeats. No test,
+  epoch or coefficient search is permitted.
+- Added the exact closed-loop paired runner, compact matrix decision and write-free CLI. A RED
+  import failure preceded implementation; four focused tests now pass, including a scripted sender
+  externality, one-coordinate audit, deterministic repeat and frozen-lineage dry run. The fresh full
+  suite passes `556 passed, 2 skipped in 51.81s`; compileall, `git diff --check` and the file-size
+  audit pass with no hand-written source above 600 lines.
+- After the user moved PPK2 wiring, preflight found all five configured probes and all UARTs with
+  read/write permission, plus PPK2 `D9BCD57B39C3`. PPK output was explicitly shut down. An initial
+  host OpenOCD scan hit USB permission on every probe and was correctly rejected as host evidence;
+  the bounded privileged read-only scan then read DPIDR `0x2ba01477` from probes
+  `001050234240`, `001050247589`, `001050299869` and `001050272594`. Original node-0 probe
+  `001050215937` still failed before DPIDR. No reset, halt, erase, recover or flash was issued.
+- Source Meter capture was deliberately not started. With PPK output off, all four healthy targets
+  remained powered and attachable from J2, so the replacement board is not yet proven SB40-open and
+  P22-isolated. Enabling PPK VOUT in this state could connect two supplies. The remaining human input
+  is the replacement probe/board identity plus confirmation that its SB40 is open.
+
+## 2026-08-09 Non-Blocking Provider Routing Follow-Up
+
+- Delegated provider/model×effort exploration to a read-only background sub-agent so endpoint work
+  cannot serialize AutoRole training, quantization, simulation or hardware preparation. The worker
+  froze bounded contract `routing-anchor-v3-read-only-contract-smoke`, SHA-256
+  `37bf1d92...2fd427e7`, with at most four calls and exact JSON acceptance.
+- The worker executed `0/4` calls because `DEEPSEEK_API_KEY`, `ZAI_API_KEY`, `MIMO_API_KEY` and
+  `MINIMAX_API_KEY` were all absent. It did not alter tracked files, shared ResearchOps state or
+  competence profiles. Missing credentials and the first-pass registry capability mismatch are
+  infrastructure observations, not model-quality failures.
+- The active cache-normalization regression now passes: `cached_tokens=0` remains unknown without
+  an explicit provider disposition. A separate non-blocking provenance mismatch remains because
+  `.researchops/suite.lock.json` names the older `...144107` suite while the active fixed cache is
+  `2.1.0+codex.20260809153620`; do not spend mainline budget on it.
+- Restarted the Chinese project dashboard on `0.0.0.0:8765`, removed its stale `.bak`, validated
+  schema v4 and synced the generated view. It now shows the six-arm reconstruction result,
+  mechanism failure, provider route as parked/non-blocking and only the known-good-DK swap as an
+  open human action.
+- Retried pushing local `main`; SSH-over-443 was closed by the current network. Commits `86a82cf`
+  and `f457b7b` remain safely on local `main`, two commits ahead of `origin/main`; no backup branch
+  or bundle was created.
+
 ## 2026-08-09 Source-Safe Reconstruction CTDE Reconnect
 
 - Froze the exploratory `uci_ps1_graphprop16_reconstruction_ctde_v1` experiment before observing
