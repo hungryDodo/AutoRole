@@ -1,5 +1,35 @@
 # Progress
 
+## 2026-08-09 Switched-Reliability Formal Result
+
+- Executed the frozen validation namespace exactly once from clean pushed main commit `c6afeb2`
+  under immutable run `switched-reliability-gate-v1`. Design spec hash is `aab77f1b...`; contract
+  canonical SHA-256 is `a55dbf98...`. Validation contains IDs `64..79`, 16 episodes and 1,024
+  target steps; reserved test `80..95` was not instantiated. No hardware was accessed and PPK2
+  remained off.
+- The report is RED. Local/static/round-robin/causal-EWMA/learned/shuffle/clock/hidden-oracle macro
+  RMSE is `1.152105/0.505761/0.517178/0.481803/0.481261/0.535343/0.519541/0.450691`.
+  Hidden headroom is `10.8887% < 15%`; causal EWMA is `4.7371% < 10%`; learned is
+  `4.8444% < 8%`; learned wins `10/16 < 12` episodes.
+- The fixed first-eight-step switch-window gain is `0.4190%` for EWMA and `-0.0574%` for learned,
+  both below 10%. State shuffle changes the learned gain from `+4.8444%` to `-5.8488%`, giving the
+  frozen signed ratio `-1.20735`; this means zero positive gain retained plus reversal, not a
+  physical negative fraction. Attribution passes but cannot override the six failed checks.
+- Every routed/diagnostic schedule has 1,024 exact-K2 selections and 2,048 payload attempts;
+  schedule and delivery hashes are separate. Train and validation target-conditioned occupancy are
+  exactly zero. All 11 checks, per-channel macro arithmetic, episode wins and delivery identities
+  were independently recomputed.
+- Report SHA-256 is `72b084f1...fae22`; captured stdout is byte-identical. Internal result
+  SHA-256 recomputes to `0fee05b5...9906e`; run-manifest SHA-256 is `f20cb06f...e1a`. The run is
+  bound to eight source/numeric artifacts, NumPy 2.5.1 and a clean worktree. Three independent
+  read-only reviews classify it `VALID NEGATIVE`, not implementation-invalid.
+- Frozen decision: `stop_synthetic_route_and_diagnose_generator_or_bidder`. Since hidden oracle
+  itself misses the headroom gate, the evidence cannot isolate a bidder defect. Do not rerun v1,
+  change link probabilities/dwell/IDs/model/thresholds, add a seed, or enter Q7 parity/Indoor Fire.
+  A future experiment must be a new version, task and claim. The capture manifest does not list the
+  external report as a separate artifact, but captured stdout is exactly that report; future capture
+  tooling should register external outputs explicitly.
+
 ## 2026-08-09 Frozen Switched-Reliability Mechanism Contract
 
 - Implemented the pre-ranked controlled five-node diagnostic without opening formal validation.

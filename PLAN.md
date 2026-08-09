@@ -61,6 +61,14 @@
   IDs 80--95 fail before RNG construction, and selection hashes exclude delivery outcomes. Pass
   would establish only a synthetic causal-routing mechanism and admit Q7 bidder parity before a
   separately frozen Indoor Fire gate; it cannot establish task credit, CTDE, energy or deployment.
+- That controlled benchmark is now a valid negative result and its v1 route is closed. The hidden-
+  regime oracle improves the best reference by only 10.89%, below the frozen 15% generator-headroom
+  gate; causal EWMA and the learned bidder improve by 4.74% and 4.84%, below 10% and 8%, and their
+  eight-step switch-window gains are 0.42% and -0.06%. Learned wins 10/16 rather than 12. A state
+  shuffle reverses the small learned gain, so allowed local state is attributable, but attribution
+  cannot rescue insufficient headroom or performance. Do not change probabilities, dwell, IDs,
+  model, threshold or seed, do not rerun v1, and do not enter Q7 parity or the Indoor Fire pass
+  action. Rank a genuinely new task/data route rather than repairing this completed experiment.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
   its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
   low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open

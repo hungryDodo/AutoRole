@@ -106,6 +106,17 @@ post-switch task gain, state shuffle and clock controls. Selection and delivery 
 separate hashes. Routed arms share the communication opportunity budget and a compute ceiling, not
 equal actual selector compute; local is explicitly a lower-budget information reference.
 
+The single formal switched-reliability execution is now complete and RED. Train-static is the best
+local/static/round-robin reference at RMSE `0.505761`. Hidden oracle, causal EWMA and learned reach
+`0.450691/0.481803/0.481261`, or gains `10.89%/4.74%/4.84%`, below their frozen
+`15%/10%/8%` gates. Learned wins `10/16`; EWMA/learned first-eight-step switch-window gains are
+only `0.42%/-0.06%`. Shuffle turns learned's positive gain into `-5.85%`, so its signed retention
+is `-1.207` and the attribution check passes, but this cannot rescue the failed generator-headroom
+and performance gates. The valid frozen decision is
+`stop_synthetic_route_and_diagnose_generator_or_bidder`; because hidden oracle itself fails, do not
+attribute the result solely to the bidder. Never rerun or tune v1 and do not launch its Q7/Indoor-
+Fire pass continuation. The active software decision returns to route selection for a new contract.
+
 The earlier node-0 fixture established the SB40-open, P22 SoC-only Source Meter path:
 SW6=`DEFAULT`, SW9=`VDD`,
 SW10=`OFF`, SW8=`ON`, J2 permanently powers the interface MCU/J-Link, and PPK2 VOUT/GND supply

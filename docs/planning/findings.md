@@ -1,5 +1,26 @@
 # Findings
 
+## 2026-08-09 Switched-Reliability Negative Boundary
+
+- A controlled task can satisfy local observability yet fail to contain enough decision value.
+  Prior-ACK EWMA identifies hidden link state on train (AUROC 0.7948), but even a validation hidden-
+  state oracle improves the best routing reference by only 10.89%, below the predeclared 15%.
+  Therefore the generator has insufficient headroom under its fixed signal, decoder and delivery
+  contract; selector failure cannot be isolated from that task boundary.
+- Learned and causal hand-coded schedules agree in their negative conclusion: both gain only about
+  4.8% overall and essentially nothing in the first eight steps after a switch. This is stronger
+  evidence against v1 than a learned-only failure, but it is not evidence that all ACK-based
+  routing or all dynamic roles are impossible.
+- A negative signed shuffle-retention value is valid when the learned arm has positive gain and the
+  shuffled arm is worse than reference. Here it means the shuffle destroys and reverses the small
+  gain. Describe it as zero positive gain retained/reversal, not as a negative physical percentage.
+- An attribution pass cannot rescue a failed effect-size gate. State dependence appears present,
+  yet hidden headroom, EWMA gain, learned gain, episode wins and both switch-window checks fail.
+  Frequent or attributable changes alone are not useful roles.
+- The v1 namespace is spent. Changing `p_good/p_bad`, dwell, IDs, thresholds, model or seed would be
+  a new experiment and cannot overwrite this result. The frozen pass continuation to Q7 parity and
+  Indoor Fire is prohibited. A future route must start from a new falsifiable task/data contract.
+
 ## 2026-08-09 Switched-Reliability Mechanism Boundary
 
 - A synthetic hidden-state oracle is only a generator headroom check. It cannot rescue a causal
