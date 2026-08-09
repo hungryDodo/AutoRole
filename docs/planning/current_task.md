@@ -65,13 +65,14 @@ baseline by only `0.00001791` relative macro RMSE, while the target-aware oracle
 20%, although it uses four distinct subsets. Stop without changing lag, K, window, ridge, phase or
 threshold and do not implement the local selector/CTDE.
 
-The active software focus is now the representation defect revealed by that negative run, not a
-post-hoc rescue. MetroPT metadata declares seven analogue and eight digital signals, but the generic
-train-only z-score gives train-constant `Oil_level` and `Caudal_impulses` a `1e-6` standard
-deviation; validation state zero therefore maps to `-1e6`, and each channel contributes about
-`242061` RMSE to the macro metric. Audit and freeze a semantic analog/digital normalization policy
-before any new MetroPT task. The existing RED result remains immutable and cannot be replaced by a
-rerun under the new representation.
+The representation defect is now closed as future-facing data engineering, not a post-hoc rescue.
+`metropt3_apu_semantics_q7_v1` name-maps the official seven analogue and eight binary channels,
+fits analogue p99.9/Q7-aware denominators on February only, and encodes binary 0/1 as exact Q0.7
+`-64/+64`; missing remains numeric zero with mask zero. The official transform, source PDF/archive,
+train split, full shape, semantic order and metadata are externally pinned and reject mutation,
+resealing and profile downgrade. The legacy artifact and RED result remain immutable. The active
+software decision is now to rank at most three new persistent-fault/state-dependent task routes and
+freeze one minimal validation-only information gate before any selector, CTDE or training budget.
 
 The earlier node-0 fixture established the SB40-open, P22 SoC-only Source Meter path:
 SW6=`DEFAULT`, SW9=`VDD`,
@@ -321,11 +322,14 @@ the resource firmware's QAT checkpoint SHA to occur in the matching quality evid
    start three power cycles only if it passes. Then compare scalar/direct-DSP/CMSIS tile-16 using
    total batch energy divided by operation count. Do not request a multimeter and do not rerun long
    invalid captures.
-3. Retain standard train-only z-score, explicit float teacher/student/AutoRole stages and QAT
-   `best_val` under a 24-epoch upper bound as the common Q7 protocol. Keep final upstream parents as
+3. Retain standard train-only z-score for the existing continuous-sensor artifacts, except for the
+   externally pinned MetroPT semantic-v1 analogue/binary profile. Keep explicit float
+   teacher/student/AutoRole stages and QAT `best_val` under a 24-epoch upper bound as the common Q7
+   protocol. Keep final upstream parents as
    the conservative pipeline default; select upstream `best_val` explicitly per architecture from
-   downstream QAT validation, never test. The p99.9 robust-symmetric normalization and deep-3 shape
-   are rejected on current evidence. Retain compact, deep-4 and wide as distinct resource-quality
+   downstream QAT validation, never test. The generic all-channel p99.9 robust-symmetric
+   normalization and deep-3 shape are rejected on current evidence; MetroPT's name-scoped analogue
+   transform is a separate data-semantics contract, not a reversal. Retain compact, deep-4 and wide as distinct resource-quality
    Pareto points rather than naming one global optimum. Continue the staged dataset/task
    curriculum: masked reconstruction and prediction, graph/missing-information recovery, event
    detection/localization, then CTDE role-resource control, with source-safe physical,

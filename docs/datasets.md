@@ -170,9 +170,16 @@ CSV cells; metadata also records that UCI reports no missing values.
 The source split is chronological and group-safe: February is train, March--April validation, and
 May onward test. This preserves UCI's recommendation to train on the first month. Timestamp gaps
 over 15 seconds and both split boundaries reset recurrent state; normalization is fitted only on
-February. The optional multi-agent derivative uses seeded causal lag/gain/noise views that cannot
+February. The official semantic-v1 transform maps the publisher's seven analogue channels by name
+to train-only p99.9/Q7-aware scaling and its eight binary channels to fixed `-0.5/+0.5` values
+(`-64/+64` in Q0.7). Missing values remain numeric zero with a separate zero mask. The publisher
+PDF order (`Motor_current`, then `Oil_temperature`) and CSV storage order (the reverse) are both
+hash-bound, rather than inferred from column position. The optional multi-agent derivative uses
+seeded causal lag/gain/noise views that cannot
 cross a reset or split. Its connected policy graph and seeded coordinates are communication-domain
 randomization, not physical APU nodes, wiring, geometry, propagation or topology convergence.
+The legacy `metropt3_apu` artifact is retained only because the frozen temporal-reporter RED result
+binds its old fingerprint; do not overwrite it or compare its metrics directly with semantic-v1.
 
 ```bash
 uv run python scripts/download_datasets.py --dataset metropt3 \
@@ -181,10 +188,10 @@ uv run python scripts/download_datasets.py --dataset metropt3 \
 uv run python scripts/preprocess_data.py --dataset metropt3 \
   --data-root /home/dodo/projects/datasets \
   --config configs/datasets/metropt3.yaml \
-  --out data/processed/official/metropt3_apu
+  --out data/processed/official/metropt3_apu_semantics_q7_v1
 
 uv run python scripts/virtualize_timeseries.py \
-  --processed data/processed/official/metropt3_apu \
+  --processed data/processed/official/metropt3_apu_semantics_q7_v1 \
   --source-node 0 --nodes 8 --max-lag 8 \
   --topology random_connected --max-neighbors 4 --seed 23 \
   --out data/processed/official/metropt3_apu_virtual8 --dry-run
@@ -206,13 +213,13 @@ so this closes virtual-node expansion, not disk-streaming of the original source
 
 ```bash
 uv run --frozen python scripts/run_online_virtual_views.py \
-  --processed data/processed/official/metropt3_apu \
+  --processed data/processed/official/metropt3_apu_semantics_q7_v1 \
   --config configs/continuous_role_smoke.yaml \
   --split train --nodes 8 --steps 64 --max-lag 8 \
   --topology random_connected --max-neighbors 4 --seed 23 --dry-run
 
 uv run --frozen python scripts/run_online_virtual_views.py \
-  --processed data/processed/official/metropt3_apu \
+  --processed data/processed/official/metropt3_apu_semantics_q7_v1 \
   --config configs/continuous_role_smoke.yaml \
   --split train --nodes 8 --steps 64 --max-lag 8 \
   --topology random_connected --max-neighbors 4 --seed 23

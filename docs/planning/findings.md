@@ -22,6 +22,18 @@
   rebuild a new processed fingerprint. Any later task result is a new protocol and cannot replace
   the current negative evidence. True burst recovery also remains separate because per-step access
   to real `x[t-1]` is valid only for independent one-step masks.
+- The resulting v1 uses official semantics rather than variance inference: analogue channels are
+  train-only robust-scaled; binary states are centered to exact Q0.7 -64/+64. A valid raw zero is
+  value -0.5 with mask one, whereas missing is value zero with mask zero. This prevents both the
+  million-scale constant-channel pathology and a missing/valid-zero collision.
+- A hash stored beside mutable arrays is only a self-seal. Evidence consumers must recompute a hash
+  over ordered names, executable mean/denominator arrays and the full contract, then compare the
+  official profile with an external expected transform/split/shape. Routing only by a mutable
+  `profile` field permits downgrade-and-reseal attacks; official dataset/source/shape provenance
+  must force the strict validator.
+- The semantic transform eliminates digital saturation but not analogue domain shift. Validation
+  Q7 saturation remains 7.773% for `DV_pressure` and 9.399% for `Oil_temperature`; report this and
+  test QAT under a new contract rather than tuning preprocessing after seeing task outcomes.
 
 ## 2026-08-09 LWSNDR Nested-Event Support Boundary
 

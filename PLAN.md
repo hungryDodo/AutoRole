@@ -29,6 +29,15 @@
   Preserve the gate as a valid negative result for the current representation, then audit a
   semantics-aware analog/digital normalization contract as data engineering rather than rerunning
   this gate to rescue it.
+- MetroPT semantic normalization v1 is now a separate, future-facing data artifact rather than a
+  reinterpretation of that RED result. The official PDF name-maps seven analogue and eight binary
+  channels; analogue values use February-only p99.9/Q7-aware scaling, while binary 0/1 maps exactly
+  to Q0.7 -64/+64 with missing held at numeric zero plus mask zero. The publisher Motor/Oil ordinal
+  order and CSV storage order are both bound. Official transform, train split, data shape, source
+  hashes and metadata are externally pinned, so direct callers cannot mutate/reseal or downgrade
+  the profile. Keep the legacy artifact for its immutable result and use only semantic-v1 for a new
+  predeclared task. Validation analogue saturation remains a reported quantization risk; do not tune
+  this transform to rescue the old gate.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
   its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
   low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open

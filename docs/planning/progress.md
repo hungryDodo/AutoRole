@@ -1,5 +1,34 @@
 # Progress
 
+## 2026-08-09 MetroPT Semantics-Aware Normalization V1
+
+- Reproduced the contaminating RED on the legacy fingerprint `c71e5d48...`: February-constant
+  `Oil_level` and `Caudal_impulses` map validation zero to `-1e6`, with validation Q7 saturation
+  `1.868%/20.014%`. The official ZIP's description PDF SHA-256 is `b00fac0e...4127`; it declares
+  seven analogue then eight digital features, while the CSV reverses the publisher's Motor/Oil
+  order. Classification is therefore by name, and both publisher/storage orderings are bound.
+- Added `mixed_q7_semantic` normalization. Analogue channels use train-observed mean and the larger
+  of standard deviation or p99.9 absolute deviation divided by 0.95. Binary raw 0/1 uses fixed
+  mean/denominator `0.5/1`, giving normalized `-0.5/+0.5` and exact Q0.7 `-64/+64`; missing remains
+  value zero plus mask zero. Non-binary observed digital values and non-binary/non-finite masks
+  fail closed. Held-out valid states do not refit statistics.
+- Generated the separate official artifact
+  `data/processed/official/metropt3_apu_semantics_q7_v1`, shape `(1516948,1,15)`, processed
+  fingerprint `b00323a8...`, semantic-schema SHA `02938e9a...` and transform SHA `7d5e0b95...`.
+  The legacy artifact remains because the frozen gate binds it; it was not overwritten or rerun.
+- The eight binary channels have 0% train/validation Q7 saturation under semantic-v1. Analogue
+  validation remains out of Q7 range for `DV_pressure` 7.773% and `Oil_temperature` 9.399%; this is
+  an explicit future quantization diagnostic, not permission to retune the fixed transform.
+- Independent attack review first found that a self-seal could be recomputed after tampering. The
+  final consumer externally pins the official transform, train split and full shape; also validates
+  archive/PDF/member, metadata, schema, executable mean/denominator arrays and profile routing.
+  Mean/std reseal, train-split reseal, source/schema/Q7 changes, metadata relabel and official-to-
+  generic profile downgrade all reject. The official positive affine-Q7 path remains valid.
+- Focused normalization/MetroPT/Q7/frozen-gate tests pass `46`; the full repository suite passes
+  `671 passed, 2 skipped in 62.63 s`; compileall and `git diff --check` pass. The high-risk
+  research-engineering gauntlet accepted spec `ffa1ae17...`; temporary spec/evidence file SHA-256
+  values are `c2915ea1...` and `ec6e7d69...`. No hardware was accessed and PPK2 remained off.
+
 ## 2026-08-09 MetroPT Temporal-Reporter Gate Result
 
 - Added and independently attacked a frozen validation-only one-step missing-completion gate. It
