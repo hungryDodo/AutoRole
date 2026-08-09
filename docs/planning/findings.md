@@ -1,5 +1,26 @@
 # Findings
 
+## 2026-08-09 Follow-Up Branch And Evidence-Retention Boundary
+
+- Remote branch presence is not an instruction to merge every blob.  @yuanhao-bai's `713f59f`
+  follow-up was reviewed file by file: it contains useful historical marker observations but no
+  active firmware change, and its single processed-current session cannot satisfy the current
+  raw-integrity, firmware-binding or continuous-role contracts.
+- Do not cherry-pick a large raw measurement merely to preserve ancestry.  A compact commit SHA,
+  raw SHA and explicit classification preserve the decision, while copying a 30.3 MB archive and
+  several duplicate raster/vector plots would make cleanup and future evidence selection worse.
+- Dividing a marked 256-repeat burst's total processed energy by 256 is only a provisional estimate.
+  A deployable coefficient additionally needs an idle reference, a capture-bound build/image hash,
+  validated conversion and intact raw counter/range/marker evidence.  The current raw32 analyzer
+  provides those gates; the old official-session script is superseded rather than silently merged.
+- Model/provider failures remain off the AutoRole critical path.  Authentication, endpoint health,
+  response-schema adaptation, cache observability and model competence are distinct outcomes; only
+  independently accepted task results may update a model-effort profile.
+- `cached_tokens=0` is not a cache disposition.  Until a provider or adapter supplies an explicit
+  hit/miss field, the normalized value must remain `unknown`; aggregating zero as a miss would
+  contaminate routing evidence.  The v2 worker correctly made no new external call after finding
+  this local telemetry defect.
+
 ## 2026-08-09 Semi-Automated Capture And Energy-Aware CTDE Boundary
 
 - Unattended reflashing and automated measurement are separable. The project no longer requires

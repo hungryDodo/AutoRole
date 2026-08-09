@@ -260,6 +260,10 @@ transport/device-attestation adapter plus production signing and hardware interr
    and topology-pairing diagnostics; do not inspect test again or spend another PPO budget on it.
    Reuse its holdout and schedule contracts for the next task only after a validation-only raw
    neighbor probe beats prevalence and train/evaluation graph regimes are explicitly paired.
+9. Keep external-provider and model-effort routing as a background ResearchOps task with an
+   independent acceptance contract. Endpoint/authentication/schema/cache-observability failures
+   must not become model-competence scores, and this work must not block AutoRole training,
+   quantization, simulation or deployment evidence.
 
 ## Guardrails
 

@@ -1,5 +1,32 @@
 # Progress
 
+## 2026-08-09 @yuanhao-bai GPIO Follow-Up Quality Audit
+
+- Discovered the new remote `yuanhao/gpio-power-profile` at `713f59f`; it is one unique commit
+  after the prior branch convergence and retains @yuanhao-bai's human author metadata.
+- Reviewed all textual content and the official `.ppk2` container metadata rather than treating a
+  conflict-free merge as correctness evidence.  The commit contains no firmware change: it adds a
+  30,258,097-byte raw session, six duplicate PNG/SVG plots, four CSV tables, a report and one
+  413-line analysis script.
+- Classified the compact session/hash observations as historical provenance, but rejected the
+  files from the active tree.  The script consumes official-App processed current and lacks the
+  current counter/range/saturation checks, capture-bound firmware identity and idle-subtracted
+  operator contract.  The stricter tested raw32 analysis path on `main` supersedes it.
+- Recorded raw-session SHA-256
+  `3b0fc54cf15b232ce397f51d39a1205c9eb3c73e14a480f4e30e16b8c1a02bbb` without importing the
+  30.3 MB archive.  Its fixed five-role result is not continuous-role evidence and is not used to
+  update the measured-energy profile.
+- Continued provider/model-effort investigation as an isolated ResearchOps worker task.  It has
+  no AutoRole write scope, no hardware access and cannot update competence profiles until its local
+  contract and independent acceptance pass.
+- The background v2 audit made zero provider calls and zero competence-profile updates.  Local
+  response-contract fixtures pass, but ResearchOps still maps `cached_tokens=0` to a cache miss;
+  because zero does not prove a provider cache disposition, cache/TTFT/cost evaluation remains
+  closed until that normalizer preserves `unknown`.  This is tooling evidence, not a model failure.
+- Fresh verification passed `45` focused PPK2/profile tests and the complete suite at
+  `539 passed, 2 skipped in 49.32s`; `git diff --check` and the 600-line hand-written-file audit
+  also pass.
+
 ## 2026-08-09 Continuous-Role Energy Gates And Model-Routing Audit
 
 - Split the continuous-role experiment into capture readiness and paper-evidence readiness. The

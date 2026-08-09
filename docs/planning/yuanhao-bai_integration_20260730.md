@@ -97,3 +97,29 @@ and the full current-tree blame confirms that none owns an active line.
 The verified GitHub login is @yuanhao-bai. Contributor prose and commit/merge messages use that
 exact mention so GitHub can link to the account. Git author metadata remains unchanged because it
 is the source of commit ownership; the clickable mention supplements rather than replaces it.
+
+## 2026-08-09 Follow-Up GPIO Analysis Branch
+
+GitHub later exposed `yuanhao/gpio-power-profile` at `713f59f`, one commit after the previously
+converged common base `c348307`.  This follow-up was reviewed independently instead of being
+blindly merged.  Its 13 files are one official-App `.ppk2` session, four compact tables, six
+duplicate PNG/SVG plots, one report and a 413-line analysis script.
+
+| Content | Classification | Decision |
+| --- | --- | --- |
+| Session identity and marker observations | Retain as compact provenance | Record commit and raw-session SHA-256 plus the diagnostic limits below; do not track the 30.3 MB archive. |
+| Official-App `.ppk2` decoder | Superseded | The current raw32 path additionally validates sample counters, ADC ranges, saturation, marker framing and capture-bound firmware identity. |
+| Per-role and per-operator energy estimates | Defer as historical diagnostic | The old report uses processed current, a caller-supplied 1.8 V and division by 256 without the current idle-subtracted/build-bound evidence contract. It is not admitted to the measured-energy profile or paper results. |
+| PNG/SVG/CSV/report bundle | Reject from active tree | These are reproducible derivatives of one session and duplicate several representations; retaining them would conflict with the repository's raw-data and cleanup policy. |
+
+The inspected archive is 30,258,097 bytes with SHA-256
+`3b0fc54cf15b232ce397f51d39a1205c9eb3c73e14a480f4e30e16b8c1a02bbb`; it contains a
+162,969,600-byte processed `session.raw` at 100 ksample/s.  Its five fixed-role windows and GPIO
+markers remain useful historical diagnostics, but are not a continuous-role trajectory and cannot
+be rebound retrospectively to the current exact firmware image.  The script compiles, but its
+responsibility is already covered by the stricter tested modules under `src/autorole/hardware/`.
+
+No files from `713f59f` are therefore copied into the active tree.  This is an explicit quality
+rejection of superseded/oversized evidence, not an unreviewed omission.  Once this record and the
+current regression pass are on `main`, the redundant remote branch may be deleted so GitHub again
+has one active branch.
