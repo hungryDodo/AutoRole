@@ -33,11 +33,11 @@ DEFAULT_BOARDS = ROOT / "configs/hardware/nrf52840_nodes.yaml"
 
 STATES = (
     ("OFF_SAFE", "force PPK output off, stop sampling, close stale programmers"),
-    ("INVENTORY", "bind five logical nodes, PPK2 and the exact node-0 probe by serial"),
+    ("INVENTORY", "bind five logical nodes, PPK2 and the exact measurement probe by serial"),
     ("BUILD", "build and hash firmware/model; record linked Flash and static SRAM"),
     ("FLASH_OTHERS", "program and verify non-measurement nodes by onboard probe serial"),
-    ("POWER_DUT_FOR_SWD", "power node 0 from PPK2 while monitoring the current cutoff"),
-    ("FLASH_DUT", "program and verify node 0 through the declared exact probe"),
+    ("POWER_DUT_FOR_SWD", "power the measurement DUT from PPK2 while monitoring the current cutoff"),
+    ("FLASH_DUT", "program and verify the measurement DUT through the declared exact probe"),
     ("RELEASE_SWD", "close the debugger before any accepted application-power interval"),
     ("POWER_CYCLE", "power-cycle VDD_nRF only after the reconnect gate passes"),
     ("CAPTURE", "capture lossless current words and the declared D0-D7 marker contract"),
@@ -260,7 +260,6 @@ def fixture_preflight(config: dict, board_inventory, ppk_records) -> dict:
         "ppk_power_route": "P22_VDD_nRF",
         "j3_connected": False,
         "j2_support_power": True,
-        "marker_mapping_verified": True,
     }
     mismatches = {
         key: {"expected": value, "configured": switches.get(key)}
@@ -269,6 +268,10 @@ def fixture_preflight(config: dict, board_inventory, ppk_records) -> dict:
     }
     if mismatches:
         measurement_blockers.append("fixed DUT switch/wiring contract is not acknowledged")
+    if switches.get("marker_mapping_verified") is not True:
+        measurement_blockers.append(
+            "D0-D7 marker mapping has not passed the bounded digital preflight"
+        )
 
     for blocker in measurement_blockers:
         if blocker not in reflash_blockers:

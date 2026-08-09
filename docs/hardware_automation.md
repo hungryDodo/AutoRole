@@ -5,7 +5,7 @@
 The first unattended target is deliberately narrow and testable:
 
 - build and program all five nRF52840 nodes without moving cables or switches;
-- measure one fixed representative node (node 0) with the single PPK2;
+- measure one fixed representative node (currently node 3) with the single PPK2;
 - retain lossless current words, GPIO markers, firmware/model hashes and programmer logs;
 - force the PPK2 output off after success, timeout, programmer failure or overcurrent;
 - keep programming/debug activity outside every accepted application-power interval.
@@ -16,16 +16,21 @@ rotating the PPK2 across all five nodes is a separate fixture expansion for boar
 
 ## Current hardware state
 
-Node 0 is now fixed at `SW6=DEFAULT`, `SW9=VDD`, `SW10=OFF`, `SW8=ON`; SB40 is open. J2 remains
+Node 3 (probe `001050299869`) is now the fixed measurement DUT at `SW6=DEFAULT`, `SW9=VDD`,
+`SW10=OFF`, `SW8=ON`; SB40 is operator-declared open. Without a multimeter this is a functional
+isolation hypothesis, not a measured open-circuit resistance. J2 remains
 connected to power the interface MCU/onboard J-Link. PPK2 VOUT supplies the target-side P22
-`VDD_nRF` pin and PPK2/DK grounds are common. PPK2 D0--D7 remain connected to Arduino D2--D9, J3
-is disconnected and VIN is unused. PPK2 output and sampling are currently off.
+`VDD_nRF` pin and PPK2/DK grounds are common. The latest bounded marker preflight found D0
+constant high and D1--D7 constant low, so the D0--D7 mapping is currently unverified and long
+captures are forbidden. J3 is disconnected, VIN is unused, and PPK2 output and sampling are
+currently off.
 
 This fixed wiring passed a bounded 3.0 V Source Meter preflight. With PPK2 powering the target, the
-exact node-0 onboard probe identified the nRF52840, performed one targeted recover/program/verify,
+exact node-3 onboard probe identified the nRF52840, performed one targeted recover/program/verify,
 and the scalar v3 image cold-booted with UART telemetry. A later PPK off/on transition left the
 onboard J-Link unable to read the SWD DPIDR. Two later cold-power relays also received no node-0
-UART, despite a stable powered-current regime. USB reset, physical J2 power cycles,
+UART on the earlier node-0 fixture, despite a stable powered-current regime. USB reset, physical
+J2 power cycles,
 connect-under-reset, serial-control toggles and 3.3 V did not make the path repeatable. Therefore
 SoC-only current acquisition is available, but semantic boot validation and repeatable
 flash-after-target-power-cycle are explicit blockers.
@@ -41,8 +46,8 @@ The current switch-free fixture uses two independent USB control paths:
 
 ```text
 host
-  +-- PPK2 USB -------- P22 VDD_nRF/GND + D0..D7 ----- node 0 target
-  +-- J2 USB ---------- onboard J-Link SWD/UART ------- node 0 target
+  +-- PPK2 USB -------- P22 VDD_nRF/GND + D0..D7 ----- node 3 target
+  +-- J2 USB ---------- onboard J-Link SWD/UART ------- node 3 target
   |                      (SB40 open; interface domain separately powered)
   +-- four onboard J-Links --------------------------- nodes 1..4
 ```
@@ -83,9 +88,9 @@ Every transition is bounded and logged. Any failure jumps directly to `OFF_SAFE`
    configuration. Reject a missing or stale artifact.
 4. `FLASH_OTHERS`: program and verify nodes 1--4 by explicit probe serial. Parallelism is allowed
    only after a serial-isolation test.
-5. `POWER_DUT_FOR_SWD`: start PPK sampling, configure 3.0 V, enable node 0 and enforce the bounded
+5. `POWER_DUT_FOR_SWD`: start PPK sampling, configure 3.0 V, enable node 3 and enforce the bounded
    software overcurrent cutoff while programming is in progress.
-6. `FLASH_DUT`: program and verify node 0 through the declared exact probe. On timeout or failure,
+6. `FLASH_DUT`: program and verify node 3 through the declared exact probe. On timeout or failure,
    terminate the programmer and disable PPK output.
 7. `RELEASE_SWD`: close the debugger and prove no debug process remains active.
 8. `POWER_CYCLE`: only after the reconnect gate passes, disable PPK output, wait a bounded discharge

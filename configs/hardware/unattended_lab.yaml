@@ -2,7 +2,7 @@ schema: autorole.unattended-lab
 schema_version: 2
 mode: fixed_representative
 expected_node_ids: [0, 1, 2, 3, 4]
-measurement_node_id: 0
+measurement_node_id: 3
 ppk2_serial: D9BCD57B39C3
 programmer_mode: onboard_jlink
 external_programmer_serial: null
@@ -19,7 +19,7 @@ switch_contract:
   ppk_power_route: P22_VDD_nRF
   j3_connected: false
   j2_support_power: true
-  marker_mapping_verified: true
+  marker_mapping_verified: false
 service_power_plan:
   purpose: fixed_sb40_open_p22_onboard_jlink
   steps:
