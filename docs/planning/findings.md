@@ -1,5 +1,27 @@
 # Findings
 
+## 2026-08-09 OPPORTUNITY Positive Upper-Bound Boundary
+
+- A target-aware exact-K2 reporter oracle contains substantial task information on held S3 under
+  the frozen window-end dropout construction: 17.64% loss reduction over the best train-frozen
+  reference, strict wins in all 30 correlated coverage cells, and 57.42% adjacent pair changes.
+  This is the first current real-data route to pass both effect-size and dynamicity checks.
+- The validation target chooses the oracle pair and the six alternatives are evaluated offline.
+  Therefore the result proves task-information headroom only; it does not prove that local sensor
+  history, messages or role state can predict the schedule. The only authorized continuation is
+  one separately frozen local-observation selector feasibility gate.
+- The 30 run-target cells share six S3 runs and are not independent repetitions. The 256 circular
+  shifts are a fixed optimism diagnostic, not a p-value. Report coverage/effect sizes without
+  significance language.
+- S3 has now been consulted by the upper-bound gate. A downstream selector must be designed from
+  S1/S2-only evidence and its sequential use of S3 must be explicitly declared; S4 cannot be used
+  for architecture, thresholds, feature design or debugging. If a scientifically clean downstream
+  validation cannot be frozen under that constraint, stop rather than treating S4 as a tuning set.
+- The report preserves group losses, null gains, aggregate schedule counts and a schedule SHA, but
+  not the full per-window pair sequence. This is sufficient for the frozen threshold decision but
+  prevents independent reconstruction of the schedule hash from the result alone; future gates
+  should retain a compact schedule artifact when its size is modest.
+
 ## 2026-08-09 OPPORTUNITY Gate And Prepare Boundary
 
 - Formal split safety must exist at archive-member selection, not only as train/validation/test

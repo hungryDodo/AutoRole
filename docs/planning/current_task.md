@@ -2,26 +2,31 @@
 
 ## Focus
 
-The active host-only route is now the OPPORTUNITY five-location task-information gate. UCI dataset
+The active host-only route is now the one OPPORTUNITY local-observation selector feasibility gate
+authorized by the completed five-location task-information upper bound. UCI dataset
 226 is locally source-bound by its 306,636,009-byte archive and SHA-256 `3df913b5...f1d0`.
 `BACK/RUA/RLA/LUA/LLA` are five native upper-body IMU nodes with the same 13 channels; labels,
 shoes, object, ambient and UWB fields are excluded. The processed artifact has shape
 `869387x5x13`, fingerprint `047f0d90...6f73`, and 12/6/6 run-safe train/validation/test segments.
-Freeze a validation-only, exact-K2 target-dropout information gate before opening S3 outcomes.
-Passing may admit one local-observation selector feasibility gate; failure stops this data route.
-S4 remains held out. PPK2 stays off and the physical node-3 path waits only for D0--D7 rewiring.
+The frozen S3 upper-bound gate passed; it does not yet prove that an allowed-local selector can
+realize the oracle schedule. S4 remains held out. PPK2 stays off and the physical node-3 path waits
+only for D0--D7 rewiring.
 
-The gate now bypasses the previously generated all-subject processed artifact. A phase-gated ZIP
+The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
 in either member allowlist. The S1/S2 train artifact is frozen: pending contract
 `f93727bb...e0471`, weights artifact `0c5ab6ef...7770`, manifest file `9b756f23...1fda`, and final
 execute contract `9801b465...50bc`. It contains 7,175 run-safe windows and 251,125 local/K2 rows.
 The first reference prepare timed out at the declared one-hour limit; an exact differential feature
 cache reduced the successful captured run to about 30 seconds without changing any row. Before the
-single S3 opening, commit and push this frozen code/binding, rerun focused/full tests, and perform a
-final read-only evidence audit. Passing permits only a local-observation selector feasibility gate;
-RED stops OPPORTUNITY without tuning. The 30 run-target cells are correlated coverage cells, not 30
-independent repetitions, and the 256 circular shifts are a seeded diagnostic rather than a p-value.
+single S3 opening, the code and bindings were committed and pushed and the focused/full suites and
+independent read-only audits passed. The one execution from clean commit `efdbee8` is PASS: the
+target-aware oracle improves the best train-frozen arm by `17.6371%`, wins `30/30` correlated
+run-target coverage cells, changes pair on `9696/16885` adjacent eligible windows, and exceeds the
+256-shift diagnostic p95 by `24.9366` percentage points. This permits only one local-observation
+selector feasibility gate. The 30 cells are not independent repetitions and the circular shifts
+are not a p-value. Freeze the downstream protocol without using S4; do not rerun or retune this
+upper-bound gate.
 
 Convert the completed data, CTDE, quantization and five-board plumbing into defensible comparative
 evidence. The immediate work is a measured-energy training loop, a real/virtual/hybrid topology

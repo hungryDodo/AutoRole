@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-08-09 OPPORTUNITY Formal Task-Information Result
+
+- Executed the frozen S3 namespace exactly once from clean pushed main commit `efdbee8` under
+  capture run `opportunity_information_gate_v1`. It completed with return code zero and empty
+  stderr. The result file and captured stdout are byte-identical with SHA-256
+  `67d6a4dc6acf20f261d48ca5452ba29f7426e9da4b599dbebbc09aee043a5f13`; the internal canonical
+  result SHA-256 recomputes to `d380ad3206ee773f7e497d8be50b8e033bbc059940cf7002590555636f85a880`.
+- Local/round-robin/train-static/target-aware-oracle group-macro weighted losses are
+  `0.0511931/0.0468419/0.0455435/0.0375109`. Train-static is the best deployable-reference arm; the
+  nondeployable oracle improves it by `17.6371%`, above the frozen `10%` threshold.
+- The oracle strictly wins all `30/30` S3 run-target coverage cells and changes exact-K2 pair on
+  `9696/16885` eligible adjacent windows (`57.4237%`). The 256 seeded run-local circular shifts have
+  p95 gain `-7.2995%`; the true gain exceeds that diagnostic by `24.9366` percentage points. All
+  four frozen conjuncts pass.
+- Two independent read-only audits and a separate local arithmetic/hash reconstruction classify
+  the result as a valid positive upper bound. Six bound validation members are all S3; S4 is absent
+  and `held_out_test_consulted=false` throughout. The full per-step oracle schedule was not retained,
+  so its SHA and aggregate change count are bound but cannot be reconstructed solely from the JSON.
+- Frozen decision: `allow_one_local_observation_selector_feasibility_gate`. This does not establish
+  a realizable local selector, CTDE, role learning, physical radio topology, int8 execution, latency
+  or energy. Do not rerun or retune this gate; freeze the one downstream selector gate separately.
+
 ## 2026-08-09 OPPORTUNITY Frozen Train-Only Information Gate
 
 - Added a split-gated official archive path. `train_design` admits only S1/S2; the future

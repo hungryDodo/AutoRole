@@ -85,6 +85,14 @@
   correlated coverage, not 30 replicates, and the null as a seeded diagnostic, not a p-value. The
   single S3 execution is permitted only after this code and binding are committed, pushed and
   independently rechecked; S4 remains unopened regardless of PASS or RED.
+- The single frozen OPPORTUNITY S3 execution is now a valid positive task-information result. The
+  target-aware exact-K2 oracle reduces the best train-frozen reference loss by 17.64%, wins all
+  30 correlated run-target coverage cells, changes pair on 9,696/16,885 eligible adjacent windows,
+  and exceeds the 256-shift diagnostic p95 by 24.94 percentage points. This admits exactly one
+  local-observation selector feasibility gate. It does not establish that such a selector is
+  realizable, nor CTDE, learned roles, physical radio topology, int8 parity, latency or energy.
+  S4 remains unopened. Freeze the downstream selector protocol from S1/S2-only evidence before any
+  further outcome access; do not reinterpret or rerun this completed upper-bound gate.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
   its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
   low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open
