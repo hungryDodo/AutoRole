@@ -124,7 +124,7 @@ budget:
   compute_airtime_or_energy_equality_claim: false
   sensing_or_early_compute_gating_claim: false
 on_pass: allow_freeze_full_s1_s2_selector_and_q7_bid_parity_before_one_shot_s4
-on_failure: stop_opportunity_additive_scalar_bidder_v1_without_s3_or_s4_reuse
+on_failure: reject_v1_shared_additive_scalar_bidder_only
 claims:
   local_observation_selector_feasibility: true
   same_window_payload_selection: true
@@ -138,6 +138,10 @@ claims:
   held_out_test_consulted: false
   negative_result_scope: additive_scalar_bidder_v1_not_all_local_selectors
 binding:
-  state: design_pending_source_and_contract_hashes
+  state: frozen
+  frozen_parent_commit: 87f5d6429aa692014377fc1bf61531d4cc2b82f9
+  execute_subjects: [1, 2]
+  s3_reuse: false
+  s4_opened: false
 output:
   result: runs/opportunity/_exploratory/opportunity_local_selector_gate_v1.json

@@ -43,6 +43,11 @@
   member, authorize only subjects S1/S2 and report `S3 reused=false`, `S4 opened=false` and
   `ready_to_execute=false`. The plan binds the upstream result, train artifact/manifest/trace,
   selector/numeric sources and `uv.lock`; contract tests pass 5 tests. No data gate was executed.
+- Froze the next lifecycle layer against pushed parent `87f5d64`, added a one-shot S1/S2-only
+  unbound-to-bound wrapper and kept the output absent. The wrapper refuses overwrite, revalidates
+  the complete plan after computation and preserves `S3 reused=false`, `S4 opened=false` and
+  `held_out_test_consulted=false`. Contract/run/gate/model tests pass 23 tests. Formal execution is
+  still unopened pending commit/push and final independent audit.
 
 ## 2026-08-09 OPPORTUNITY Formal Task-Information Result
 

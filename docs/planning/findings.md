@@ -376,9 +376,11 @@
 - The attribution null shifts the already learned exact-K2 schedule within each run; it does not
   shift reporter state and rerun the bidder. It is therefore named a run-local schedule temporal
   shift and supports only a timing-alignment diagnostic, never a state-shuffle mechanism claim.
-- Dry-plan readiness and execution authorization are separate states. The current source-bound plan
-  is deterministic and hash-complete but intentionally `ready_to_execute=false`; only a later
-  frozen contract, clean commit and independent review may add the S1/S2 execution entry point.
+- Dry-plan readiness and execution authorization are separate states. The source-bound plan was
+  first proven deterministic with `ready_to_execute=false`; the subsequent frozen contract binds
+  pushed parent `87f5d64`, only subjects S1/S2, upstream evidence and exact source snapshots. Even
+  with `ready_to_execute=true`, execution waits for a clean pushed lifecycle commit and independent
+  review. A CLI flag alone is never the authorization boundary.
 
 ## 2026-08-09 Mailbox Capacity And Soft-Credit Boundary
 

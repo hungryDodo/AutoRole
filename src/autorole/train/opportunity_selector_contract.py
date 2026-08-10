@@ -10,12 +10,13 @@ from typing import Mapping
 import yaml
 
 from autorole.hardware.capacity_estimates import canonical_sha256
+from autorole.train.opportunity_selector_gate import FAILURE_SCOPE
 from autorole.utils.provenance import file_evidence, source_snapshot
 
 
 SCHEMA = "autorole.opportunity-local-selector-gate.v1"
 PURPOSE = "opportunity_local_selector_gate_contract"
-CONTRACT_SHA256 = "b425dd89ca9dc32fa6e4e77480207e0a74438c3686c0a958f2636d949199436b"
+CONTRACT_SHA256 = "4a736a21400fa3245fc3c05ef203e563a5e4106ef59a1230f0b8f81d11a32775"
 UPSTREAM_REPORT_SHA256 = "67d6a4dc6acf20f261d48ca5452ba29f7426e9da4b599dbebbc09aee043a5f13"
 UPSTREAM_RESULT_SHA256 = "d380ad3206ee773f7e497d8be50b8e033bbc059940cf7002590555636f85a880"
 TRAIN_ARTIFACT_SHA256 = "0c5ab6efd94517caa0ac6b47a48088096a97f929bc231c6df191a9760ee07770"
@@ -33,6 +34,7 @@ SOURCE_PATHS = (
     "src/autorole/train/opportunity_selector_model.py",
     "src/autorole/train/opportunity_selector_gate.py",
     "src/autorole/train/opportunity_selector_contract.py",
+    "src/autorole/train/opportunity_selector_run.py",
     "uv.lock",
 )
 
@@ -70,9 +72,21 @@ def _validate_contract(contract: Mapping) -> None:
         or contract.get("split", {}).get("held_out_test_consulted") is not False
     ):
         raise ValueError("OPPORTUNITY selector holdout boundary changed")
+    if (
+        contract.get("on_pass")
+        != "allow_freeze_full_s1_s2_selector_and_q7_bid_parity_before_one_shot_s4"
+        or contract.get("on_failure") != FAILURE_SCOPE
+    ):
+        raise ValueError("OPPORTUNITY selector decision actions changed")
     binding = contract.get("binding")
-    if binding != {"state": "design_pending_source_and_contract_hashes"}:
-        raise ValueError("OPPORTUNITY selector binding is not the frozen dry-plan state")
+    if binding != {
+        "state": "frozen",
+        "frozen_parent_commit": "87f5d6429aa692014377fc1bf61531d4cc2b82f9",
+        "execute_subjects": [1, 2],
+        "s3_reuse": False,
+        "s4_opened": False,
+    }:
+        raise ValueError("OPPORTUNITY selector frozen binding changed")
 
 
 def load_opportunity_selector_contract(path: str | Path) -> tuple[dict, dict]:
@@ -170,7 +184,7 @@ def opportunity_selector_plan(contract: Mapping, provenance: Mapping) -> dict:
         "held_out_test_consulted": False,
         "output": _output_path(contract, repository),
         "binding_state": contract["binding"]["state"],
-        "ready_to_execute": False,
+        "ready_to_execute": True,
     }
 
 

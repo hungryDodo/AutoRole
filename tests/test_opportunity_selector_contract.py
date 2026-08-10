@@ -28,10 +28,11 @@ def test_real_selector_plan_is_deterministic_and_dry() -> None:
     assert first["s3_reused"] is False
     assert first["s4_opened"] is False
     assert first["held_out_test_consulted"] is False
-    assert first["ready_to_execute"] is False
+    assert first["ready_to_execute"] is True
     assert first["upstream"]["result_sha256"] == contract["authorization"][
         "upstream_result_sha256"
     ]
+    assert contract["on_failure"] == "reject_v1_shared_additive_scalar_bidder_only"
 
 
 def test_cli_dry_plan_is_deterministic_and_write_free() -> None:
@@ -43,7 +44,7 @@ def test_cli_dry_plan_is_deterministic_and_write_free() -> None:
 
     assert first.stdout == repeated.stdout
     assert '"archive_members_opened": false' in first.stdout
-    assert '"ready_to_execute": false' in first.stdout
+    assert '"ready_to_execute": true' in first.stdout
     assert (output.read_bytes() if output.exists() else None) == before
 
 

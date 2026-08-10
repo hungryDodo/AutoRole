@@ -15,8 +15,9 @@ preflight anomaly now waits on agent-side GPIO, pin-map and PPK2 sampling-chain 
 
 The downstream selector's pure model and nested cross-fit gate core are implemented. A deterministic
 source-bound dry plan now binds the upstream result/train artifact/manifest/trace, selector and
-numeric sources and `uv.lock`, but deliberately reports `ready_to_execute=false` until its pending
-binding is replaced by a separately reviewed frozen binding. They never reopen S3: six outer folds hold
+numeric sources and `uv.lock`. Its binding is now frozen against pushed parent `87f5d64` and reports
+`ready_to_execute=true`, but the one-shot execute remains unopened until this final lifecycle layer
+is committed, pushed and independently reviewed. They never reopen S3: six outer folds hold
 both S1/S2 groups with the same run name, and every fit-side teacher row uses an inner decoder that
 additionally excludes its own run name. Four reporters summarize only their own current 64-step
 window, emit one scalar bid through one shared ridge, and the target selects exact K=2 before

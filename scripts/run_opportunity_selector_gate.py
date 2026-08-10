@@ -16,6 +16,9 @@ from autorole.train.opportunity_selector_contract import (  # noqa: E402
     load_opportunity_selector_contract,
     opportunity_selector_plan,
 )
+from autorole.train.opportunity_selector_run import (  # noqa: E402
+    execute_opportunity_selector_gate,
+)
 
 
 def main() -> int:
@@ -25,14 +28,18 @@ def main() -> int:
         type=Path,
         default=ROOT / "configs/experiments/opportunity_local_selector_gate_v1.yaml",
     )
+    parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
     try:
         contract, provenance = load_opportunity_selector_contract(args.contract)
-        result = {
-            **opportunity_selector_plan(contract, provenance),
-            "dry_run": True,
-            "archive_members_opened": False,
-        }
+        if args.execute:
+            result = execute_opportunity_selector_gate(contract, provenance)
+        else:
+            result = {
+                **opportunity_selector_plan(contract, provenance),
+                "dry_run": True,
+                "archive_members_opened": False,
+            }
     except (FileNotFoundError, KeyError, OSError, TypeError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
