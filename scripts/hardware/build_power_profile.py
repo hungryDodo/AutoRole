@@ -13,7 +13,11 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from autorole.hardware.power_profile_build import publish_power_profile_artifact
+from autorole.hardware.power_profile_build import (
+    ResourceModelEvidence,
+    load_resource_model_evidence,
+    publish_power_profile_artifact,
+)
 
 
 def _zephyr_paths() -> tuple[Path, Path]:
@@ -30,8 +34,13 @@ def _zephyr_paths() -> tuple[Path, Path]:
     return zephyr, sdk
 
 
-def _command(args: argparse.Namespace, zephyr: Path) -> list[str]:
-    return [
+def _command(
+    args: argparse.Namespace,
+    zephyr: Path,
+    model_evidence: ResourceModelEvidence | None,
+) -> list[str]:
+    marker_config = ROOT / "firmware/nrf52840/power_profile/marker.conf"
+    command = [
         "uv",
         "run",
         "west",
@@ -51,8 +60,27 @@ def _command(args: argparse.Namespace, zephyr: Path) -> list[str]:
         f"-DAUTOROLE_POWER_BATCH_REPEATS={args.batch_repeats}",
         "-DAUTOROLE_POWER_GPIO_MARKERS=1",
         "-DAUTOROLE_POWER_UART_MARKERS=0",
-        f"-DEXTRA_CONF_FILE={ROOT / 'firmware/nrf52840/power_profile/marker.conf'}",
+        f"-DEXTRA_CONF_FILE={marker_config}",
     ]
+    if model_evidence is None:
+        return command
+    use_cmsis = model_evidence.kernel == "cmsis_s8_s32_tile"
+    use_direct = model_evidence.kernel == "direct_dsp"
+    if use_cmsis:
+        command[-1] = (
+            f"-DEXTRA_CONF_FILE={marker_config};{ROOT / 'firmware/nrf52840/cmsis_nn.conf'}"
+        )
+    command.extend(
+        [
+            f"-DAUTOROLE_GENERATED_DIR={model_evidence.generated_dir}",
+            "-DCMAKE_CXX_FLAGS="
+            f"-DAUTOROLE_USE_CMSIS_NN={int(use_cmsis)} "
+            f"-DAUTOROLE_USE_DIRECT_DSP={int(use_direct)} "
+            f"-DAUTOROLE_CMSIS_OUTPUT_TILE={model_evidence.cmsis_output_tile} "
+            f"-DAUTOROLE_CMSIS_MESSAGE_BATCH={model_evidence.cmsis_message_batch}",
+        ]
+    )
+    return command
 
 
 def main() -> None:
@@ -68,13 +96,33 @@ def main() -> None:
         type=Path,
         default=Path("artifacts/firmware/power_profile_marker_batch256"),
     )
+    parser.add_argument(
+        "--resource-report",
+        type=Path,
+        help="Capacity resource report containing the exact QAT artifact to profile.",
+    )
+    parser.add_argument(
+        "--artifact-identity",
+        help="Exact artifact identity SHA-256 selected from --resource-report.",
+    )
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     try:
         if args.role_seconds <= 0 or args.batch_repeats <= 0:
             raise ValueError("role-seconds and batch-repeats must be positive")
+        if (args.resource_report is None) != (args.artifact_identity is None):
+            raise ValueError(
+                "--resource-report and --artifact-identity must be provided together"
+            )
+        model_evidence = (
+            None
+            if args.resource_report is None
+            else load_resource_model_evidence(
+                args.resource_report, str(args.artifact_identity)
+            )
+        )
         zephyr, sdk = _zephyr_paths()
-        command = _command(args, zephyr)
+        command = _command(args, zephyr, model_evidence)
         plan = {
             "schema": "autorole.power-profile-build-plan",
             "schema_version": 1,
@@ -86,6 +134,9 @@ def main() -> None:
             "gpio_markers_enabled": True,
             "uart_markers_enabled": False,
             "logging_enabled": False,
+            "model_evidence": (
+                None if model_evidence is None else model_evidence.plan_dict()
+            ),
             "command": command,
         }
         if args.dry_run:
@@ -110,6 +161,7 @@ def main() -> None:
             args.out_dir,
             repeats=args.batch_repeats,
             role_seconds=args.role_seconds,
+            model_evidence=model_evidence,
         )
         print(
             json.dumps(

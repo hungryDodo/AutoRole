@@ -51,6 +51,104 @@ def _contract(value: object) -> str:
     return OPERATOR_BATCH_CONTRACT
 
 
+def _bound_artifact_file(directory: Path, value: object, field: str) -> Path:
+    if not isinstance(value, str) or not value.strip():
+        raise PowerProfileContractError(f"{field} must be a non-empty relative path")
+    relative = Path(value)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise PowerProfileContractError(f"{field} must stay inside the artifact directory")
+    candidate = directory / relative
+    if candidate.is_symlink():
+        raise PowerProfileContractError(f"{field} must not be a symlink")
+    resolved = candidate.resolve()
+    if not resolved.is_relative_to(directory.resolve()):
+        raise PowerProfileContractError(f"{field} escapes the artifact directory")
+    if not resolved.is_file():
+        raise PowerProfileContractError(f"{field} is missing: {resolved}")
+    return resolved
+
+
+def _verified_model_evidence(manifest_path: Path, value: object) -> dict[str, object]:
+    if not isinstance(value, Mapping):
+        raise PowerProfileContractError("model_evidence must be an object")
+    expected_keys = {
+        "schema",
+        "schema_version",
+        "resource_report_path",
+        "resource_report_sha256",
+        "weights_path",
+        "weights_sha256",
+        "artifact_identity_sha256",
+        "checkpoint_sha256",
+        "kernel",
+        "cmsis_output_tile",
+        "cmsis_message_batch",
+    }
+    if set(value) != expected_keys:
+        raise PowerProfileContractError("model_evidence fields are incomplete or unsupported")
+    if (
+        value.get("schema") != "autorole.power-profile-model-evidence"
+        or value.get("schema_version") != 1
+    ):
+        raise PowerProfileContractError("unsupported power-profile model evidence schema")
+    directory = manifest_path.parent.resolve()
+    report_path = _bound_artifact_file(
+        directory, value.get("resource_report_path"), "resource_report_path"
+    )
+    weights_path = _bound_artifact_file(
+        directory, value.get("weights_path"), "weights_path"
+    )
+    report_sha = _sha256(value.get("resource_report_sha256"), "resource_report_sha256")
+    weights_sha = _sha256(value.get("weights_sha256"), "weights_sha256")
+    identity = _sha256(
+        value.get("artifact_identity_sha256"), "artifact_identity_sha256"
+    )
+    checkpoint_sha = _sha256(value.get("checkpoint_sha256"), "checkpoint_sha256")
+    if sha256_file(report_path) != report_sha:
+        raise PowerProfileContractError("resource report SHA-256 no longer matches")
+    if sha256_file(weights_path) != weights_sha:
+        raise PowerProfileContractError("weights SHA-256 no longer matches")
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise PowerProfileContractError("resource report is not valid JSON") from exc
+    if not isinstance(report, dict) or report.get("schema") != "autorole.capacity-search":
+        raise PowerProfileContractError("resource report schema is unsupported")
+    candidates = report.get("candidates")
+    if not isinstance(candidates, list):
+        raise PowerProfileContractError("resource report candidates must be a list")
+    matches = [row for row in candidates if row.get("artifact_identity_sha256") == identity]
+    if len(matches) != 1 or not isinstance(matches[0], Mapping):
+        raise PowerProfileContractError("resource artifact identity is not unique")
+    candidate = matches[0]
+    files = candidate.get("artifact_files")
+    header = files.get("weights_header") if isinstance(files, Mapping) else None
+    if not isinstance(header, Mapping) or header.get("sha256") != weights_sha:
+        raise PowerProfileContractError("resource report weights evidence disagrees")
+    source = candidate.get("weight_source")
+    if (
+        not isinstance(source, Mapping)
+        or source.get("kind") != "qat_checkpoint"
+        or source.get("checkpoint_sha256") != checkpoint_sha
+    ):
+        raise PowerProfileContractError("resource report QAT checkpoint disagrees")
+    deployment = candidate.get("deployment_contract")
+    if not isinstance(deployment, Mapping):
+        raise PowerProfileContractError("resource deployment contract is missing")
+    kernel = value.get("kernel")
+    if kernel not in {"scalar_q7", "direct_dsp", "cmsis_s8_s32_tile"}:
+        raise PowerProfileContractError("power-profile kernel is unsupported")
+    tile = _positive_int(value.get("cmsis_output_tile"), "cmsis_output_tile")
+    batch = _positive_int(value.get("cmsis_message_batch"), "cmsis_message_batch")
+    if (
+        deployment.get("kernel") != kernel
+        or deployment.get("cmsis_output_tile") != tile
+        or deployment.get("cmsis_message_batch") != batch
+    ):
+        raise PowerProfileContractError("power-profile kernel contract disagrees with resource")
+    return dict(value)
+
+
 def _base_binding(
     *,
     evidence_class: str,
@@ -121,7 +219,8 @@ def load_power_profile_build_manifest(path: str | Path) -> dict[str, object]:
         raise PowerProfileContractError("power-profile build manifest is not valid JSON") from exc
     if not isinstance(payload, dict):
         raise PowerProfileContractError("power-profile build manifest must be a JSON object")
-    if payload.get("schema") != BUILD_MANIFEST_SCHEMA or payload.get("schema_version") != 1:
+    schema_version = payload.get("schema_version")
+    if payload.get("schema") != BUILD_MANIFEST_SCHEMA or schema_version not in {1, 2}:
         raise PowerProfileContractError("unsupported power-profile build manifest schema")
 
     hex_name = payload.get("hex_path")
@@ -159,7 +258,7 @@ def load_power_profile_build_manifest(path: str | Path) -> dict[str, object]:
                 f"{field} must be {str(expected).lower()} for calibration evidence"
             )
 
-    return {
+    binding = {
         "schema": BINDING_SCHEMA,
         "schema_version": 1,
         "evidence_class": _SAFE_EVIDENCE_CLASS,
@@ -173,6 +272,11 @@ def load_power_profile_build_manifest(path: str | Path) -> dict[str, object]:
         "operator_batch_repeats": repeats,
         **required_modes,
     }
+    if schema_version == 2:
+        binding["model_evidence"] = _verified_model_evidence(
+            manifest_path, payload.get("model_evidence")
+        )
+    return binding
 
 
 def validate_power_profile_binding(

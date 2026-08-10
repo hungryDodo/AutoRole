@@ -1,5 +1,20 @@
 # Findings
 
+## 2026-08-10 Exact-Model Power Manifest Boundary
+
+- A power-profile HEX hash alone does not show which model or kernel it measures. The exact-model
+  path must bind the source resource report, unique artifact identity, QAT checkpoint, exported
+  weights header and kernel/tile/batch; otherwise a successful marker trace could be relabeled as
+  trained G evidence.
+- Power-profile CMake previously accepted an external generated directory but did not expose the
+  release kernel definitions. Exact G now compiles with the same CMSIS tile-16/message-batch-2
+  contract. The standalone marker application has lower RTOS overhead than the full fleet image,
+  so its 290,214 B Flash and 8,832 B static SRAM cannot replace the full-firmware 300,416 B/
+  14,932 B resource report.
+- The resource-bound marker image is ready for a separately frozen provisional board capture, but
+  build success is not authorization to actuate hardware or an energy result. Calibration remains
+  false and one exact-G capture would still be diagnostic rather than paper-grade.
+
 ## 2026-08-10 Node-3 Operator-Energy Mapping Boundary
 
 - The power-profile firmware's D4 mailbox batch performs one full `mailbox_update`; D3 relay

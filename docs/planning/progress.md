@@ -1,5 +1,26 @@
 # Progress
 
+## 2026-08-10 Exact-G Power-Profile Build Binding
+
+- Extended the power-profile build path so an optional exact model must be selected by a unique
+  resource-report artifact identity. The builder rehashes the resource report, QAT checkpoint and
+  weights header, derives kernel/tile/batch from the deployment contract, and copies the report and
+  header beside the HEX. Manifest schema v2 revalidates those copied bytes and rejects tampered
+  weights; the legacy unbound marker builder remains schema v1 compatible.
+- Built, but did not flash, the validation-median G checkpoint through this path. The manifest
+  binds checkpoint `8b762c40...4de5`, artifact `c5b0abad...8611`, resource report
+  `0553ac17...175b8`, weights `39be91b2...15c85`, CMSIS tile-16/message-batch-2 and marker-batch
+  contract `operator_batch_v1` with 256 repeats. Exact power HEX SHA-256 is
+  `4722824ae2c48b7e6a47d705a4f2bd4f788e3643db1c08103887c49b6e7b982d` and manifest SHA-256 is
+  `fd80f80c...fc67`.
+- The linked marker image contains exactly 268,863 exported parameter bytes, uses 290,214 B Flash
+  and 8,832 B whole static SRAM, including 924 B activation workspace and 128 B CMSIS accumulator.
+  These are build-only facts. No board, PPK2 or radio action occurred, and no energy value has yet
+  been assigned to exact G.
+- Verification after restoring the retained frontier's source-bound standalone CMake file:
+  `uv run --frozen pytest -q` completed with 826 passed and 2 skipped in 151.70 s. The resource-
+  bound power-profile files remain below the 500-line target, and `git diff --check` is clean.
+
 ## 2026-08-10 Node-3 Complete Marker Capture And Provisional Reward Feedback
 
 - Reflashed exact node 3/probe `001050299869` inside one bounded PPK2 window and captured one clean

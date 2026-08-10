@@ -578,7 +578,9 @@ the resource firmware's QAT checkpoint SHA to occur in the matching quality evid
    used only with `allow_provisional` for reward-shaping smoke/sensitivity. Do not promote them to
    the measured Pareto axis or an absolute energy claim. The next hardware-quality gate is either
    an official-app/known-load calibration cross-check or a separately frozen exact-G power run;
-   neither blocks software training or simulator work.
+   neither blocks software training or simulator work. The exact-G marker image is now build- and
+   lineage-bound (HEX `4722824a...982d`, CMSIS tile-16/batch-2) but has not been flashed; any capture
+   must first freeze that one image, node 3, one service reflash and provisional-only acceptance.
 3. Retain standard train-only z-score for the existing continuous-sensor artifacts, except for the
    externally pinned MetroPT semantic-v1 analogue/binary profile. Keep explicit float
    teacher/student/AutoRole stages and QAT `best_val` under a 24-epoch upper bound as the common Q7
