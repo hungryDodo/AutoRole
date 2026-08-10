@@ -30,6 +30,11 @@
   during reporter inference. The analyzer must therefore reject every boundary-clipped operator
   derivation independently; valid sentinel/scout/relay batches remain usable, while the truncated
   reporter inference is never averaged into the profile.
+- The exact trained G compute term is roughly 30x the historical small-marker coefficient
+  (`292.33` versus `9.76 uJ/op`), while sensing/message/mailbox remain sub-uJ. This changes the
+  normalized reward geometry so compute dominates. The 31.23% same-seed smoke response is expected
+  directional evidence, not proof that the learned task/communication trade-off is correct; radio
+  airtime, role-update and task-head skip costs remain zero/unmeasured by contract.
 
 ## 2026-08-10 Node-3 Operator-Energy Mapping Boundary
 

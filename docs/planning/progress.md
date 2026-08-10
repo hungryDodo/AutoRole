@@ -43,6 +43,15 @@
   uses compute `292.331265`, communication `0.766615`, sensing `0.004362` and message `0.042613 uJ`,
   never the clipped reporter value and never as calibrated/paper evidence. Focused energy tests
   pass `34 passed`; the complete suite passes `831 passed, 2 skipped in 148.88 s`.
+- Ran only the frozen same-seed exact-G reward smoke arms (coefficient 0 and 0.2, 64 updates each,
+  CUDA). Both bind profile SHA `82c97986...0fd3` and exit zero. Final normalized action energy falls
+  from `0.7322569` to `0.5035605` (31.23%); final task return is `0.7211002` versus `0.7576663`.
+  Result SHAs are `fb71b994...34e0` and `eb1c0f8d...8646`. This remains an algorithm/interface
+  smoke, not convergence or policy-superiority evidence.
+- After the exact-G profile, tests and paired smoke were complete, the retention validator
+  rehashed raw `6208d7c9...ca5f` against its accepted marker analysis and deleted exactly
+  64,400,128 bytes. The capture directory is now 52 KiB and retains manifest, derived analysis,
+  service log and `raw_retention.json`; PPK2 output/sampling were explicitly stopped again.
 
 ## 2026-08-10 Node-3 Complete Marker Capture And Provisional Reward Feedback
 
