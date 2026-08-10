@@ -28,6 +28,10 @@
 - Direct SMLAD is a useful zero-scratch baseline and saves 28.39% energy versus scalar, but the
   exact-G data do not justify trading away CMSIS for 128 B SRAM or ~2.5 KiB Flash. CMSIS remains the
   deployable kernel unless a later tile/message-batch screen produces a better role-matched point.
+- Tile 4/16/64 have identical exact-G weights and essentially identical Flash, while accumulator
+  scratch scales 32/128/512 B. This isolates a meaningful SRAM-versus-energy axis. By contrast, a
+  one-neighbor marker cannot identify message-batch-2 weight reuse; use the existing four-neighbor
+  timing result for that axis instead of spending PPK captures on an uninformative comparison.
 
 ## 2026-08-10 Exact-Model Power Manifest Boundary
 

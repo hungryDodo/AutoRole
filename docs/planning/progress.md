@@ -41,6 +41,13 @@
   earlier CMSIS reporter boundary; no clipped value enters the comparison. After hash-matched
   analysis, pruned both new raw files and reclaimed 136,800,256 bytes. Manifests, analyses,
   service records and deletion tombstones remain; PPK2 was explicitly shut down.
+- Froze the minimal CMSIS follow-up at fixed exact-G weights and message-batch 2: tile 4 and tile 64
+  flank the measured tile-16 anchor. Full-runtime links use 300,416/300,416/300,432 B Flash and
+  14,868/14,932/15,316 B static SRAM for tile 4/16/64; accumulator scratch is 32/128/512 B. Host
+  parity already covers all three at exact 0 LSB. No message-batch power sweep is authorized:
+  existing four-neighbor board timing shows batch 2 is 5.60% faster, while this marker's one-neighbor
+  workload cannot expose its full-mailbox reuse. Tile 4/64 each receive only one 170 s provisional
+  node-3 capture.
 
 ## 2026-08-10 Exact-G Power-Profile Build Binding
 
