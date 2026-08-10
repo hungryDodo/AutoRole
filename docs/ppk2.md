@@ -6,11 +6,14 @@ The connected Power Profiler Kit II is registered by USB serial `D9BCD57B39C3`. 
 measurement DUT is node 3 (`SEGGER 001050299869`). The user-confirmed D0--D7 physical wiring is a
 separate fact from end-to-end marker activity. A bounded concurrent PPK2/recover/reflash probe now
 observes the four D7 preamble pulses, D0 gate rise and D5 scheduler pulse from the exact marker HEX,
-so the digital capture path is valid; no rewiring action remains. PPK2 metadata still reports
-`Calibrated=0`, and VOUT alone does not reset the target because J2-side power leaves SWD DPIDR and
-3.3 V visible while VOUT is off. Repeated flash/measure operation therefore still requires an
-explicit service reset/reflash and is not yet a normal-power unattended loop. PPK2 output and
-sampling are currently off.
+so the digital capture path is valid; no rewiring action remains. The subsequent complete trace has
+16,100,032 valid samples and one closed 150.00797 s five-role gate; its raw SHA-256 is
+`862416e8...fc91`. Hash-matched analysis produced the explicit provisional operator profile
+`configs/hardware/energy_node3_marker_provisional.yaml`; the 64.4 MB raw was then pruned with a
+retention tombstone. PPK2 metadata still reports `Calibrated=0`, and VOUT alone does not reset the
+target because J2-side power leaves SWD DPIDR and 3.3 V visible while VOUT is off. Repeated
+flash/measure operation therefore still requires an explicit service reset/reflash and is not yet a
+normal-power unattended loop. PPK2 output and sampling are currently off.
 
 The earlier P21 marker-v2 series remains valid historical measurement evidence. Its key per-run
 metrics have 0.11--2.17% CV, so no more long repeats are scheduled. Both that series and the new

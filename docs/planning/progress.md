@@ -1,5 +1,30 @@
 # Progress
 
+## 2026-08-10 Node-3 Complete Marker Capture And Provisional Reward Feedback
+
+- Reflashed exact node 3/probe `001050299869` inside one bounded PPK2 window and captured one clean
+  161.00032 s trace. The 150.00797 s trial has exactly one D0 rise/fall, a valid four-pulse D7
+  preamble and no counter gaps, invalid ranges or ADC saturation. Raw SHA-256 is
+  `862416e8d3ed0b7951edb8a5c8c7914035b53844a0852354c62857e5169bfc91`; firmware/build-manifest
+  SHAs are `d4ad9628...c5c0` / `d493f2c2...5cc8`. PPK2 remains `Calibrated=0`, so the analysis is
+  explicitly non-paper/provisional.
+- Derived per-operation idle-subtracted values from 256-operation marker batches. The profile uses
+  sensing mean `0.006951 uJ`, non-relay inference mean `9.759001 uJ`, relay full-message prepare
+  `0.017892 uJ`, and communication `1.730037 uJ` as mailbox update plus the one-neighbor inference
+  increment. Event coefficients stay disabled to avoid double counting. The configuration is
+  `configs/hardware/energy_node3_marker_provisional.yaml` and fails closed unless
+  `allow_provisional` is explicit.
+- Ran a same-seed, 64-update CUDA algorithm smoke under captured manifests. With coefficient zero,
+  final normalized action energy is `0.708222`; with coefficient `0.2`, it is `0.541831` (23.49%
+  lower). Both runs exit zero and bind profile SHA `63bf38ff...f574`. This proves only that the
+  reward term changes optimization direction; it is not a convergence, task-quality, trained-G or
+  calibrated-energy result.
+- The valid 64,400,128-byte raw was deleted only after the retention validator recomputed its hash
+  and accepted the complete analysis; `raw_retention.json`, manifest and derived role analysis
+  remain. Three invalid or superseded node-3 capture directories were moved to the system trash.
+  Focused energy/RMAPPO tests pass `10 passed`; the final repository suite passes
+  `823 passed, 2 skipped in 160.99s`.
+
 ## 2026-08-10 Node-3 End-To-End Marker Preflight
 
 - Split the unattended-lab state into explicit `marker_wiring_confirmed` and

@@ -1,5 +1,21 @@
 # Findings
 
+## 2026-08-10 Node-3 Operator-Energy Mapping Boundary
+
+- The power-profile firmware's D4 mailbox batch performs one full `mailbox_update`; D3 relay
+  message performs one full message-dimension preparation. Neither includes radio airtime. The
+  relay inference batch is `1.693571 uJ` above the non-relay inference mean with one populated
+  neighbor, so the provisional `communication` gate combines that increment with the
+  `0.036466 uJ` mailbox update instead of adding a received-message event and double counting it.
+- The continuous-action RMAPPO smoke consumes normalized gate weights, not realized scheduler
+  events. A same-seed penalty comparison can therefore validate interface direction, but cannot
+  estimate network energy or demonstrate a deployable policy. The observed 23.49% normalized
+  action-energy reduction is a smoke result, not a convergence claim.
+- `Calibrated=0`, a single power cycle and use of a small marker image keep all absolute values
+  provisional. They do not measure exact trained-G energy and cannot enter a calibrated/measured
+  Pareto axis. An official-app/known-load conversion cross-check and an exact-artifact run remain
+  separate future evidence gates.
+
 ## 2026-08-10 Node-3 Wiring And Marker Activity Are Distinct States
 
 - The unattended fixture had one ambiguous `marker_mapping_verified` flag, so a failed marker
@@ -1262,6 +1278,10 @@
 - 2026-08-09: Required `superpowers` and `planning-with-files` skill paths remain unavailable at
   their `AGENTS.md` locations; continued with the repository planning files and the installed
   `research-engineering` evidence workflow.
+- 2026-08-10: Rechecked both required paths before the node-3 reward-feedback phase; both remain
+  unavailable. Continued with repository planning files plus installed `research-engineering` and
+  `experimental-research`. The latter's capture helper exists only inside the installed skill, not
+  at repository path `scripts/capture_run.py`, so captured smoke manifests use the installed path.
 
 ## 2026-08-10 Residual Selector v2 Pending-Plan Boundary
 

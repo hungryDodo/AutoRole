@@ -10,6 +10,7 @@ from autorole.train.replay_evaluation import RealizedResourceCost
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = ROOT / "configs/hardware/energy_node0_provisional.yaml"
+NODE3_PROFILE = ROOT / "configs/hardware/energy_node3_marker_provisional.yaml"
 
 
 def test_provisional_energy_profile_fails_closed_by_default():
@@ -55,6 +56,42 @@ def test_provisional_energy_profile_preserves_measured_and_proxy_sources():
     assert profile.event_evidence_classes == ("unmeasured_disabled",) * 5
     assert profile.normalization_reference_uj == pytest.approx(sum(profile.weights_uj))
     assert profile.sha256
+
+
+def test_node3_marker_profile_binds_provisional_operator_energy_without_events():
+    with pytest.raises(ValueError, match="provisional"):
+        load_energy_cost_profile(NODE3_PROFILE)
+
+    profile = load_energy_cost_profile(NODE3_PROFILE, allow_provisional=True)
+
+    assert profile.profile_id == "node3_ppk2_marker_batch_v1_provisional"
+    assert profile.paper_eligible is False
+    assert profile.weights_uj == pytest.approx(
+        (
+            0.0069510322302586865,
+            1.7300369755416325,
+            9.759000812169054,
+            0.01789192916136696,
+            0.0,
+        )
+    )
+    assert profile.normalization_reference_uj == pytest.approx(sum(profile.weights_uj))
+    assert profile.evidence_classes == (
+        "measured",
+        "measured",
+        "measured",
+        "measured",
+        "zero_by_contract",
+    )
+    assert profile.event_weights_uj == (0.0,) * 5
+    assert profile.provenance["factory_calibrated_flag"] is False
+    assert profile.provenance["independent_power_cycles"] == 1
+    assert profile.provenance["raw_sha256"] == [
+        "862416e8d3ed0b7951edb8a5c8c7914035b53844a0852354c62857e5169bfc91"
+    ]
+    assert profile.provenance["firmware_sha256"] == (
+        "d4ad96286c10e85277339c1781408302a1e78c31b7736ca4c5dbfaf72553c5c0"
+    )
 
 
 def test_realized_resource_cost_reports_energy_and_normalized_penalty():

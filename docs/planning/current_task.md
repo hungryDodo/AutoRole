@@ -568,16 +568,17 @@ the resource firmware's QAT checkpoint SHA to occur in the matching quality evid
    rerun reproduced it. Retain fixed-rate duty calibration as the baseline and do not expand this
    task to more seeds, credit models or scheduler temperatures. Dynamic continuous roles remain an
    interface and research goal, but require a later task with demonstrated state-dependent value.
-2. The marker image was hash-bound, written and verified on node 3/probe `001050299869`. A fresh
-   bounded source window found PPK2 data integrity but no target power cycle: D0--D7 stayed low,
-   UART emitted no BOOT, PPK2 powered mean was only about 2.52 uA, and J-Link reported the same
-   3.300 V reference with PPK2 OFF and 3.0 V ON. This no longer points to the confirmed digital
-   harness; it functionally points to incomplete P22/SB40 target-domain isolation. PPK2 is off.
-   Do not recover, reflash or repeat captures until the user can visually inspect/re-cut SB40 and
-   confirm the P22 target-side contact. Then run only the short preamble gate; start three power
-   cycles only if it passes. Then compare
-   scalar/direct-DSP/CMSIS tile-16 using total batch energy divided by operation count. Do not
-   request a multimeter and do not rerun long invalid captures.
+2. The node-3 marker path is now end-to-end verified. During one bounded capture the exact onboard
+   probe recovered/programmed/verified firmware `d4ad9628...c5c0`, after which PPK2 observed the
+   D7 preamble and complete 150 s five-role gate with no counter gap, invalid range or saturation.
+   The valid raw SHA is `862416e8...fc91`; its hash-matched analysis and deletion tombstone remain
+   after pruning the 64.4 MB raw. PPK2 is off and there is no wiring action for the user.
+   The resulting node-3 energy profile is deliberately provisional: `Calibrated=0`, one power
+   cycle, marker profiling firmware rather than trained G, and no radio airtime. Its weights may be
+   used only with `allow_provisional` for reward-shaping smoke/sensitivity. Do not promote them to
+   the measured Pareto axis or an absolute energy claim. The next hardware-quality gate is either
+   an official-app/known-load calibration cross-check or a separately frozen exact-G power run;
+   neither blocks software training or simulator work.
 3. Retain standard train-only z-score for the existing continuous-sensor artifacts, except for the
    externally pinned MetroPT semantic-v1 analogue/binary profile. Keep explicit float
    teacher/student/AutoRole stages and QAT `best_val` under a 24-epoch upper bound as the common Q7
@@ -595,8 +596,11 @@ the resource firmware's QAT checkpoint SHA to occur in the matching quality evid
    justify an open-ended quantizer or epoch search.
 4. The environment cost contract now covers local gates, forwarded hops, received messages and
    payload, role updates/switch magnitude and one-shot fault recovery, with fixed normalization and
-   per-component reporting. Measure the five currently disabled event coefficients with isolated
-   PPK2 operator protocols before enabling them. Compare direct gates, continuous latent and legacy role on
+   per-component reporting. Node-3 operator batches now provide provisional sensing, mailbox-aware
+   communication, inference and full-message coefficients. A same-seed CUDA smoke lowers final
+   normalized action energy from `0.70822` to `0.54183` when coefficient `0.2` is enabled, proving
+   reward wiring/direction only. Keep the five event coefficients disabled until isolated event
+   protocols exist, and do not double-count mailbox/message costs. Compare direct gates, continuous latent and legacy role on
    identical schedules. Stop widening both the coefficient and gate-only Intel budgets: latent-d2
    barely responds, corrected IPPO does not beat dense content, and 48-update RMAPPO does not close
    the causal-neighbor gap. The source-safe graph-propagation reconstruction entry gate now passes,

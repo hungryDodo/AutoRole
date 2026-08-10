@@ -1,0 +1,77 @@
+schema: autorole.energy-cost-profile
+schema_version: 2
+profile_id: node3_ppk2_marker_batch_v1_provisional
+paper_eligible: false
+normalization_reference_uj: 11.513880749102313
+provenance:
+  platform: nRF52840 DK PCA10056
+  node_id: 3
+  probe_serial: "001050299869"
+  ppk2_serial: D9BCD57B39C3
+  voltage_mv: 3000
+  factory_calibrated_flag: false
+  absolute_energy_claim: false
+  independent_power_cycles: 1
+  raw_sha256:
+    - 862416e8d3ed0b7951edb8a5c8c7914035b53844a0852354c62857e5169bfc91
+  capture_manifest_sha256: 91f5a448f92780ff313a3f1a34d5a34917656b41d97cd69792d771804edfc0ee
+  derived_analysis_sha256: 67d001decf33875c6a8223edef41fec0c623bd326ea7025bc0d000f8d01be858
+  firmware_sha256: d4ad96286c10e85277339c1781408302a1e78c31b7736ca4c5dbfaf72553c5c0
+  build_manifest_sha256: d493f2c272a07b5a31e6d9eb6641278830f96baad0019f0768a9bb23aaf65cc8
+  marker_contract: operator_batch_v1
+  operator_batch_repeats: 256
+  measurement_scope: idle_subtracted_host_profile_firmware_operator_cost
+  communication_mapping:
+    mailbox_update_uj: 0.036466276267268505
+    one_neighbor_inference_delta_uj: 1.693570699274364
+    combined_communication_gate_uj: 1.7300369755416325
+  compute_mapping:
+    nonrelay_roles: [sentinel, scout, reporter]
+    nonrelay_mean_uj: 9.759000812169054
+    relay_one_neighbor_uj: 11.452571511443418
+  note: >-
+    Single-capture, factory-uncalibrated diagnostic. Values are measured from a
+    small marker profiling image, not the trained G artifact or radio airtime.
+    Use only with allow_provisional for reward-shaping smoke and sensitivity work.
+components_uj:
+  sensing:
+    value: 0.0069510322302586865
+    source: ppk2_uncalibrated_mean_of_four_role_sensor_replay_operators
+    evidence_class: measured
+  communication:
+    value: 1.7300369755416325
+    source: ppk2_uncalibrated_mailbox_update_plus_one_neighbor_inference_delta
+    evidence_class: measured
+  compute:
+    value: 9.759000812169054
+    source: ppk2_uncalibrated_nonrelay_mean_inference_operator
+    evidence_class: measured
+  message:
+    value: 0.01789192916136696
+    source: ppk2_uncalibrated_relay_full_message_dim_prepare_operator
+    evidence_class: measured
+  task:
+    value: 0.0
+    source: current_runtime_has_no_conditional_task_head_skip
+    evidence_class: zero_by_contract
+event_components_uj:
+  received_message:
+    value: 0.0
+    source: disabled_to_avoid_double_count_with_communication_gate
+    evidence_class: unmeasured_disabled
+  received_payload_element:
+    value: 0.0
+    source: disabled_to_avoid_double_count_with_full_message_operator
+    evidence_class: unmeasured_disabled
+  role_update:
+    value: 0.0
+    source: disabled_pending_isolated_operator_measurement
+    evidence_class: unmeasured_disabled
+  role_switch_l1:
+    value: 0.0
+    source: disabled_pending_isolated_transition_measurement
+    evidence_class: unmeasured_disabled
+  fault_recovery:
+    value: 0.0
+    source: disabled_pending_isolated_recovery_measurement
+    evidence_class: unmeasured_disabled
