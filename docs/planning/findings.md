@@ -1093,6 +1093,20 @@
   their `AGENTS.md` locations; continued with the repository planning files and the installed
   `research-engineering` evidence workflow.
 
+## 2026-08-10 Residual Selector v2 Pending-Plan Boundary
+
+- A self-consistent residual-selector YAML is not sufficient evidence. The pending plan externally
+  pins the YAML file and canonical hashes, upstream positive task result, v1 negative result,
+  S1/S2 artifact/manifest/trace, official archive bytes, numerical source files and `uv.lock`.
+- The plan is deliberately non-executable: it opens no archive member, authorizes only subjects
+  S1/S2, keeps S3/S4/test false and emits `ready_to_execute=false`. Its independent GO permits only
+  a subsequent source/contract freeze. It must not be reused as authorization for a formal run.
+- Reloaded seed, route claim, dataset/classes, nested group count, forbidden-source list, payload
+  budget, failure scope and output-path attacks all fail. Some fields are protected by the external
+  canonical pin rather than duplicate semantic checks; this is acceptable for the immutable plan,
+  but the executor must still rederive decisions and protect plan keys from unbound-result
+  collisions.
+
 - 2026-08-02: Required `superpowers` and `planning-with-files` skill paths remain unavailable at
   their `AGENTS.md` locations; continued with the repository's ordinary test-first workflow and
   planning files.

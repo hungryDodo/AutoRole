@@ -38,6 +38,13 @@ claimed. Thresholds, decoder, splits, 256 temporal shifts and kill action remain
 failed conjunction ends this whole static-anchored residual family without a seed, ridge, scale or
 threshold sweep and without S3/S4 access.
 
+The v2 pure model and nested gate are implemented, and the pending lifecycle dry-plan is now
+independently accepted for source/contract freezing only. Its source snapshot is
+`fdcdd09f...bfcd4`; it is write-free, reports `ready_to_execute=false`, hashes the official archive
+without opening members and keeps S3/S4/test false. This is not an execution approval. Any later
+S1/S2 run requires a separately frozen executor, clean source hash, exclusive output lease and a
+second independent review.
+
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
 in either member allowlist. The S1/S2 train artifact is frozen: pending contract

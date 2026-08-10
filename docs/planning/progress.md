@@ -20,6 +20,14 @@
   complete schedule/bias/model hashes, 256 temporal shifts and the full communication/compute
   boundary. The expanded related suite passes `42 passed in 38.98s`; gate/test files are 379/207
   lines. No formal gate ran and S3/S4 were not read.
+- Added a write-free pending lifecycle plan that externally pins the task upper-bound result, v1
+  negative, S1/S2 train artifact/manifest/trace, archive identity, all residual/selector numeric
+  sources, CLI and `uv.lock`. It refuses changed thresholds/formula/actions/budgets, absolute/parent/
+  symlink output escape and evidence resealing. Two plans are byte-identical with source snapshot
+  `fdcdd09f...bfcd4`, report `ready_to_execute=false`, open no archive member and keep S3/S4/test
+  false. Residual/selector contract/model/gate tests pass `30 passed in 23.90s`. An independent
+  read-only review replayed ten contract re-sign/downgrade attacks and returned GO only for the
+  next source/contract-freeze phase; it did not authorize execution.
 
 ## 2026-08-10 OPPORTUNITY Formal Local-Selector Result
 
