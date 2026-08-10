@@ -1,5 +1,23 @@
 # Progress
 
+## 2026-08-10 Bounded G Cross-Fold QAT Stability Result
+
+- From clean pushed main, ran only the two pre-registered additions with the same G shape,
+  external-event task, 4/4/4/24 epochs, upstream-final/QAT-best-validation selection and 512-step
+  budget on the RTX 3050: fold-1/seed-13 and fold-2/seed-23. No extra seed or candidate was run.
+- File-bound quality validation reloads all three checkpoints/evaluations/manifests. Fold-0/seed-7
+  QAT validation is `0.9988689436` (checkpoint `8b762c40...4de5`, epoch 7); fold-1/seed-13 is
+  `0.9958884326` (`222af2c5...53e2`, epoch 0); fold-2/seed-23 is `0.9999676678`
+  (`68ca5584...6eab`, epoch 5). Report SHAs are `a56f7261...241e`, `d98eeb0f...3351` and
+  `237cb886...4691`.
+- The pre-registered conjunction passes: minimum QAT validation AUPRC is `0.995888` and mean
+  float-to-QAT gap is `0.00171388`. Validation-only ordering makes fold-0/seed-7 the median; it is
+  already the exact artifact with node-4 empty/four-neighbor p95 `17.974/18.070 ms`, so no new
+  resource build, flash or board run was performed.
+- The profiler automatically produced test diagnostics under its existing schema. They were not
+  consulted for the frozen thresholds, median selection or action. Record this as an output-scope
+  limitation; do not claim that test files were never read.
+
 ## 2026-08-10 Node-Identity-Aware Release Frontier Refresh
 
 - The first post-node-ID full run correctly failed 8 release-certificate tests because all four

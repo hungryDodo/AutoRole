@@ -1,5 +1,20 @@
 # Findings
 
+## 2026-08-10 G Quality Stability Gate Passed Without Additional Board Spend
+
+- The frozen three-point diagonal yields QAT validation AUPRC `0.99886894` (fold-0/seed-7),
+  `0.99588843` (fold-1/seed-13) and `0.99996767` (fold-2/seed-23). All exceed 0.99. Their respective
+  float-to-QAT gaps are `0.00108329`, `0.00405521` and `0.00000316`; the mean is `0.00171388`,
+  below the frozen 0.01 limit.
+- Sorting only by QAT validation selects fold-0/seed-7 as the median. It is already bound to the
+  exact node-4 resource/runtime artifact, so the rule correctly avoids another build, flash or
+  board capture. This is bounded stability evidence, not a claim that three correlated folds are
+  independent population replicates.
+- `profile_deployable_models.py` evaluates and stores test diagnostics as part of its existing
+  report schema. The frozen decision uses validation only; no test value enters thresholds,
+  ranking or actions. Future sealed-test experiments need an explicit skip-test option rather than
+  wording that the current profiler leaves test unopened.
+
 ## 2026-08-10 Release Certificate Correctly Rejected Stale Build Reports
 
 - The full suite returned 8 failures, all rooted in the same fail-closed check: the retained

@@ -1,13 +1,13 @@
 # Current Task
 
-## Immediate Gate: Bounded G Quality Replication
+## Immediate Gate: Resume The Power/Task-Cost Closed Loop
 
-The release-frontier source drift is closed: the same frozen shape sets were rebuilt under current
-node-identity-aware source, the 48-row certificate and 1,976-case integer kernel matrix pass, and
-the full suite is green. Proceed with only the pre-registered G fold-1/seed-13 and fold-2/seed-23
-quality runs. Do not add seeds, alter the 4/4/4/24 protocol or inspect test data. Apply the frozen
-all-runs-QAT-at-least-0.99 and mean-gap-at-most-0.01 conjunction before selecting the validation
-median checkpoint.
+The release frontier and bounded G quality replication are closed. All three diagonal QAT
+validation values pass the pre-registered stability gate, and the validation median is the exact
+fold-0 artifact already profiled on node 4. Do not spend more seeds, builds or flashes on this
+quality route. Resume the independent node-3/PPK2 diagnosis without treating its confirmed D0--D7
+wiring as an action item, and keep radio airtime plus measured energy separate from the proven
+mailbox compute latency.
 
 ## Focus
 
@@ -180,16 +180,14 @@ SHA `1bd742d8...af5a` on probe `001050272594`. One same-BOOT trace passes empty/
 `17.9736/18.0699 ms` p95 with 432 B minimum stack free; raw SHA is `0b731abd...e858`, and an
 independent parser reproduces all counts, p95 values and stack minima. This is the first current
 candidate with one continuous lineage from float training through QAT/int8/resource build to a
-real four-neighbor board run. Its quality evidence is still only one fold/seed and its full-mailbox
-path excludes radio airtime and energy. The next quality step may spend only two additional runs:
-fold 1/seed 13 and fold 2/seed 23 under the identical 4/4/4/24 and validation-best protocol, before
-deciding whether a validation-median trained artifact merits further board or PPK2 work. Before
-opening those two runs, freeze the decision rule as: every one of the three QAT validation AUPRC
-values must be at least 0.99 and their mean float-to-QAT validation gap must be at most 0.01. If
-either conjunction fails, stop without adding seeds. If both pass, choose the validation-median
-QAT checkpoint with lexicographic tie-break; only that checkpoint may receive one new exact
-resource/board check, and no rebuild is needed if it is the already measured fold-0 checkpoint.
-No test split participates in this decision.
+real four-neighbor board run. Both bounded follow-up runs are complete: fold/seed 0/7, 1/13 and
+2/23 give QAT validation AUPRC
+`0.99886894`, `0.99588843` and `0.99996767`; their mean float-to-QAT gap is `0.00171388`, so both
+pre-registered conjuncts pass. The validation median is fold-0/seed-7, which is already the exact
+node-4 artifact;
+therefore no further build or board run is authorized. The existing profiling command also emits
+test diagnostics by schema. Those values were automatically produced but are excluded from every
+threshold, ranking and action. The full-mailbox evidence still excludes radio airtime and energy.
 
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
