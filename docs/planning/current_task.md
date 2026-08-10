@@ -2,15 +2,17 @@
 
 ## Immediate Gate: Exact-G Kernel Energy Comparison
 
-The release frontier, bounded G quality replication and one exact-G CMSIS power capture are closed.
+The release frontier, bounded G quality replication and the exact-G cross-kernel comparison are
+closed.
 Do not spend more seeds on this quality route. The node-3 digital harness is confirmed and the
 service-reflash/capture path is working; it is not a human action or blocker. Scalar, direct-SMLAD
 and CMSIS marker images now bind the same fold-0 QAT checkpoint and exported weights. Host
-certification covers 1,976 scalar/direct/CMSIS tile/batch cases at exact 0 LSB. The next bounded
-increment is one scalar and one direct-SMLAD node-3 capture under separately frozen contracts, then
-compare complete inference batches against the existing CMSIS result. Keep all three measurements
-`Calibrated=0`, single-cycle and provisional; reject clipped batches and do not claim radio or
-paper-grade absolute energy.
+certification covers 1,976 scalar/direct/CMSIS tile/batch cases at exact 0 LSB. Role-matched
+inference is 713.312/510.786/292.572 uJ per operation for scalar/direct/CMSIS; CMSIS is retained.
+Do not repeat these three kernel points. The next bounded systems increment is a minimal CMSIS
+tile/message-batch energy screen using the same exact weights, with the existing tile-16/batch-2
+point as the anchor. Keep all measurements `Calibrated=0`, single-cycle and provisional; reject
+clipped batches and do not claim radio or paper-grade absolute energy.
 
 ## Focus
 

@@ -27,6 +27,20 @@
   Scalar/direct v2 contracts use a 170 s powered window to cover the observed scalar schedule;
   dry plans still bind all five probes, node 3 and the same PPK2. These contracts remain one-cycle,
   provisional and uncalibrated.
+- Executed scalar and direct v2 exactly once. Both exact-probe service windows recovered,
+  programmed, verified and reset node 3; each captured 17,100,032 samples with zero counter gap,
+  invalid range or saturation, and each ignored exactly one service-prefix gate under the new
+  binding. Scalar/direct raw SHAs are `e1373b0e...e308` / `3db24211...4bac`; analysis SHAs are
+  `64aeaa66...70f` / `4b2b19b0...a37`.
+- Across complete sentinel/scout/relay inference batches, role-matched mean energy is scalar
+  `713.311924 uJ/op`, direct `510.786169 uJ/op`, and CMSIS `292.572122 uJ/op`; active durations are
+  about 50.9/33.8/17.7 ms. Incremental active power rises from about 14.01 to 15.13 to 16.55 mW,
+  but shorter execution dominates: direct saves 28.39% versus scalar, and CMSIS saves 42.72%
+  versus direct / 58.98% versus scalar. Retain CMSIS tile-16/message-batch-2 for exact G.
+- Reporter end batches in scalar/direct are boundary-clipped and remain invalid, exactly like the
+  earlier CMSIS reporter boundary; no clipped value enters the comparison. After hash-matched
+  analysis, pruned both new raw files and reclaimed 136,800,256 bytes. Manifests, analyses,
+  service records and deletion tombstones remain; PPK2 was explicitly shut down.
 
 ## 2026-08-10 Exact-G Power-Profile Build Binding
 

@@ -21,6 +21,13 @@
   the five nominal 30 s roles beyond the CMSIS capture envelope. This is a coverage failure, not an
   energy result. The v2 kernel-comparison window is 170 s; the invalid v1 trace is hash-recorded and
   removed rather than accumulated.
+- The measured energy ordering is not the same as the active-power ordering. CMSIS has the highest
+  incremental active power (~16.55 mW versus 15.13 direct and 14.01 scalar), yet its ~17.7 ms
+  duration is short enough to use 42.72% less energy than direct and 58.98% less than scalar.
+  Therefore kernel decisions must use measured energy, not latency or power alone.
+- Direct SMLAD is a useful zero-scratch baseline and saves 28.39% energy versus scalar, but the
+  exact-G data do not justify trading away CMSIS for 128 B SRAM or ~2.5 KiB Flash. CMSIS remains the
+  deployable kernel unless a later tile/message-batch screen produces a better role-matched point.
 
 ## 2026-08-10 Exact-Model Power Manifest Boundary
 
