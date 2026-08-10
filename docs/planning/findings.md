@@ -13,6 +13,14 @@
   CMSIS Flash overhead and 128 B accumulator are justified only if board time or energy improves.
   One scalar and one direct capture are distinct-kernel measurements, not extra statistical
   repeats. All remain factory-uncalibrated and cannot support an absolute paper-energy claim.
+- A recover inside an active PPK window can legitimately produce a complete old-firmware marker
+  gate before the programmed image starts. Choosing the last framed gate is safe only when a
+  colocated service record proves exact program/verify success and matches the capture-bound
+  manifest/HEX. An unbound or failed service record must never authorize prefix removal.
+- The original 160 s scalar window was one role boundary short: scalar operator batches stretched
+  the five nominal 30 s roles beyond the CMSIS capture envelope. This is a coverage failure, not an
+  energy result. The v2 kernel-comparison window is 170 s; the invalid v1 trace is hash-recorded and
+  removed rather than accumulated.
 
 ## 2026-08-10 Exact-Model Power Manifest Boundary
 

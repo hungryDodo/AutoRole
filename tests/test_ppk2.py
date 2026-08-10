@@ -286,8 +286,31 @@ def test_full_marker_contract_records_undefined_unpowered_prefix():
     markers = summarize_ppk2_markers(words)
 
     assert markers.ignored_prefix_gate_run_count == 1
+    assert markers.ignored_framed_prefix_gate_run_count == 0
     assert markers.ignored_nonprefix_gate_run_count == 0
     assert markers.trial_gate_start_index == 1020
+    assert markers.valid
+
+
+def test_full_marker_contract_selects_latest_framed_gate_after_service_prefix():
+    def framed_gate(length: int) -> list[int]:
+        result = [0] * 20
+        for _ in range(4):
+            result.extend([1 << 7] * 100)
+            result.extend([0] * 100)
+        result.extend([1] * length)
+        result.extend([0] * 20)
+        return result
+
+    digital = framed_gate(500) + framed_gate(700)
+    words = [_word(10, 1, index % 64, bits) for index, bits in enumerate(digital)]
+
+    markers = summarize_ppk2_markers(words)
+
+    assert markers.ignored_prefix_gate_run_count == 1
+    assert markers.ignored_framed_prefix_gate_run_count == 1
+    assert markers.ignored_nonprefix_gate_run_count == 0
+    assert markers.trial_gate_start_index == 2160
     assert markers.valid
 
 

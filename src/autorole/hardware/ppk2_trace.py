@@ -59,6 +59,7 @@ class PPK2MarkerSummary:
     preamble_start_index: int | None
     preamble_end_index: int | None
     ignored_prefix_gate_run_count: int
+    ignored_framed_prefix_gate_run_count: int
     ignored_nonprefix_gate_run_count: int
 
     @property
@@ -97,6 +98,7 @@ class PPK2ProbeMarkerSummary:
     preamble_start_index: int | None
     preamble_end_index: int | None
     ignored_prefix_gate_run_count: int
+    ignored_framed_prefix_gate_run_count: int
     ignored_nonprefix_gate_run_count: int
 
     @property
@@ -185,7 +187,7 @@ def _high_runs(states: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 def _find_framed_gate(
     packed: np.ndarray, require_closed: bool
-) -> tuple[tuple[int, int, np.ndarray, np.ndarray] | None, int, int]:
+) -> tuple[tuple[int, int, np.ndarray, np.ndarray] | None, int, int, int]:
     """Locate the unique D0 run immediately preceded by the bounded four-pulse D7 preamble."""
     gate = ((packed >> 0) & 1).astype(np.uint8)
     gate_starts, gate_ends = _high_runs(gate)
@@ -216,12 +218,12 @@ def _find_framed_gate(
                 (int(gate_start), int(gate_end), preamble_starts, preamble_ends)
             )
 
-    if len(candidates) != 1:
-        return None, 0, int(gate_starts.size)
-    candidate = candidates[0]
+    if not candidates:
+        return None, 0, int(gate_starts.size), 0
+    candidate = candidates[-1]
     prefix_count = int(np.count_nonzero(gate_ends <= candidate[2][0]))
     nonprefix_count = int(gate_starts.size - prefix_count - 1)
-    return candidate, prefix_count, nonprefix_count
+    return candidate, prefix_count, nonprefix_count, len(candidates) - 1
 
 
 def _short_schedule_pulse_count(packed: np.ndarray) -> int:
@@ -241,7 +243,9 @@ def summarize_ppk2_markers(words: np.ndarray) -> PPK2MarkerSummary:
     if values.size == 0:
         raise ValueError("PPK2 raw trace is empty")
     packed = (values >> 24) & _DIGITAL_MASK
-    framed, prefix_count, nonprefix_count = _find_framed_gate(packed, require_closed=True)
+    framed, prefix_count, nonprefix_count, framed_prefix_count = _find_framed_gate(
+        packed, require_closed=True
+    )
     gate_start, gate_end, preamble_starts, preamble_ends = framed or (
         0,
         0,
@@ -267,6 +271,7 @@ def summarize_ppk2_markers(words: np.ndarray) -> PPK2MarkerSummary:
         preamble_start_index=int(preamble_starts[0]) if framed is not None else None,
         preamble_end_index=int(preamble_ends[-1]) if framed is not None else None,
         ignored_prefix_gate_run_count=prefix_count,
+        ignored_framed_prefix_gate_run_count=framed_prefix_count,
         ignored_nonprefix_gate_run_count=nonprefix_count,
     )
 
@@ -277,7 +282,9 @@ def summarize_ppk2_probe_markers(words: np.ndarray) -> PPK2ProbeMarkerSummary:
     if values.size == 0:
         raise ValueError("PPK2 raw trace is empty")
     packed = (values >> 24) & _DIGITAL_MASK
-    framed, prefix_count, nonprefix_count = _find_framed_gate(packed, require_closed=False)
+    framed, prefix_count, nonprefix_count, framed_prefix_count = _find_framed_gate(
+        packed, require_closed=False
+    )
     gate_start, _, preamble_starts, preamble_ends = framed or (
         0,
         0,
@@ -301,6 +308,7 @@ def summarize_ppk2_probe_markers(words: np.ndarray) -> PPK2ProbeMarkerSummary:
         preamble_start_index=int(preamble_starts[0]) if framed is not None else None,
         preamble_end_index=int(preamble_ends[-1]) if framed is not None else None,
         ignored_prefix_gate_run_count=prefix_count,
+        ignored_framed_prefix_gate_run_count=framed_prefix_count,
         ignored_nonprefix_gate_run_count=nonprefix_count,
     )
 

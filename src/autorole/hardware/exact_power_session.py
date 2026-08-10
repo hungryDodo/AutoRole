@@ -31,6 +31,35 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def validate_completed_service_session(
+    run_dir: str | Path,
+    *,
+    build_manifest_sha256: str,
+    hex_sha256: str,
+) -> dict[str, str]:
+    """Bind a capture with pre-service marker activity to its successful reflash."""
+    directory = Path(run_dir).expanduser().resolve()
+    path = directory / "service_session.json"
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError("framed prefix requires a valid service session") from exc
+    session = payload.get("session")
+    if (
+        payload.get("schema") != "autorole.exact-power-session-result"
+        or payload.get("status") != "complete"
+        or payload.get("flash_returncode") != 0
+        or payload.get("ppk_output_off_on_return") is not True
+        or not isinstance(session, Mapping)
+        or session.get("power_profile_manifest_sha256") != build_manifest_sha256
+        or session.get("hex_sha256") != hex_sha256
+        or Path(str(payload.get("capture_manifest", ""))).resolve()
+        != (directory / "manifest.json").resolve()
+    ):
+        raise ValueError("framed prefix service session does not match capture firmware")
+    return {"path": str(path), "sha256": _sha256(path)}
+
+
 def _positive_number(value: object, field: str, *, maximum: float) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{field} must be numeric")
@@ -400,4 +429,5 @@ __all__ = [
     "execute_session",
     "load_exact_power_session",
     "session_commands",
+    "validate_completed_service_session",
 ]

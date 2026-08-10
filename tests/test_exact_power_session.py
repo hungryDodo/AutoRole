@@ -12,6 +12,7 @@ from autorole.hardware.exact_power_session import (
     execute_session,
     load_exact_power_session,
     session_commands,
+    validate_completed_service_session,
 )
 
 
@@ -192,3 +193,35 @@ def test_flash_failure_terminates_capture_and_forces_ppk_off(
 
     assert capture.returncode == -15
     assert shutdown_ports == ["/dev/fake", "/dev/fake"]
+
+
+def test_service_session_binding_rejects_failed_or_relabelled_flash(tmp_path: Path) -> None:
+    run = tmp_path / "run"
+    run.mkdir()
+    manifest = run / "manifest.json"
+    manifest.write_text("{}", encoding="utf-8")
+    session = {
+        "schema": "autorole.exact-power-session-result",
+        "status": "complete",
+        "flash_returncode": 0,
+        "ppk_output_off_on_return": True,
+        "capture_manifest": str(manifest),
+        "session": {
+            "power_profile_manifest_sha256": "a" * 64,
+            "hex_sha256": "b" * 64,
+        },
+    }
+    path = run / "service_session.json"
+    path.write_text(json.dumps(session), encoding="utf-8")
+
+    evidence = validate_completed_service_session(
+        run, build_manifest_sha256="a" * 64, hex_sha256="b" * 64
+    )
+    assert evidence["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+
+    session["flash_returncode"] = 1
+    path.write_text(json.dumps(session), encoding="utf-8")
+    with pytest.raises(ValueError, match="does not match"):
+        validate_completed_service_session(
+            run, build_manifest_sha256="a" * 64, hex_sha256="b" * 64
+        )

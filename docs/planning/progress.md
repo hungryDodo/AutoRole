@@ -15,10 +15,18 @@
 - Re-ran the source/artifact-bound host certificate: all 1,976 scalar/direct/CMSIS tile/batch Q7
   cases across 76 dense dimensions remain exactly 0 LSB from the Python integer reference. Focused
   tests pass 52/52 and the complete repository passes 834 tests with 2 intentional skips.
-- Froze separate one-cycle scalar and direct node-3 contracts. Read-only dry plans each see all
-  five configured probes, exact node-3 probe `001050299869` and PPK2 `D9BCD57B39C3`; neither output
-  directory exists. PPK2 remained off. These contracts authorize only provisional, uncalibrated
-  kernel comparison and retain the same 160 s window as the existing CMSIS capture.
+- The first scalar service capture programmed and verified the correct image and recorded
+  16,100,032 continuous samples, but the 160 s contract exposed two pre-analysis defects: recover
+  produced one complete old-firmware prefix gate before the bound scalar gate, and scalar execution
+  reached only four of five D5 role boundaries. The run is invalid for role analysis. Its raw/
+  manifest/service SHAs are `313e7b3c...6871` / `1b88b094...604b` / `be4ce355...7c84`; it was not
+  used for energy and its 64.4 MB directory was removed after diagnosis.
+- The marker parser now selects only the last fully framed gate, records how many earlier fully
+  framed service gates were ignored, and requires a matching successful `service_session.json`
+  before role analysis may accept that prefix. Failed/relabelled flash evidence is rejected.
+  Scalar/direct v2 contracts use a 170 s powered window to cover the observed scalar schedule;
+  dry plans still bind all five probes, node 3 and the same PPK2. These contracts remain one-cycle,
+  provisional and uncalibrated.
 
 ## 2026-08-10 Exact-G Power-Profile Build Binding
 

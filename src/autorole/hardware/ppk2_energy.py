@@ -10,6 +10,7 @@ from typing import Mapping, Sequence
 import numpy as np
 
 from autorole.hardware.ppk2_calibration import PPK2Calibration
+from autorole.hardware.exact_power_session import validate_completed_service_session
 from autorole.hardware.power_profile_contract import (
     exploratory_power_profile_binding,
     load_power_profile_build_manifest,
@@ -119,6 +120,8 @@ def summarize_role_energy(
     metadata: Mapping[str, str],
     voltage_mv: int,
     role_order: Sequence[str] = DEFAULT_ROLE_ORDER,
+    *,
+    allow_framed_prefix: bool = False,
 ) -> dict:
     """Validate the raw trace and split energy by D5 role-transition framing."""
     values = np.asarray(words, dtype=np.uint32).reshape(-1)
@@ -128,6 +131,8 @@ def summarize_role_energy(
         raise ValueError("PPK2 raw integrity gate failed")
     if not markers.valid:
         raise ValueError("PPK2 full marker framing gate failed")
+    if markers.ignored_framed_prefix_gate_run_count and not allow_framed_prefix:
+        raise ValueError("framed prefix requires successful service-session evidence")
     if not role_order:
         raise ValueError("role_order must not be empty")
 
@@ -284,11 +289,6 @@ def analyze_role_capture(
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     voltage_mv = int(manifest["config"]["voltage_mv"])
     values = np.memmap(raw_path, mode="r", dtype="<u4")
-    summary = summarize_role_energy(values, manifest["metadata"], voltage_mv, role_order)
-    summary["capture_manifest"] = str(manifest_path)
-    summary["capture_status"] = manifest.get("status")
-    summary["raw_sha256"] = _sha256(raw_path)
-    summary["provenance"] = dict(provenance or {})
     binding = validate_power_profile_binding(
         manifest.get("power_profile"), verify_files=True
     )
@@ -298,6 +298,26 @@ def analyze_role_capture(
             raise ValueError(
                 "analysis build manifest does not exactly match capture-bound firmware evidence"
             )
+    marker_preview = summarize_ppk2_markers(values)
+    service_evidence = None
+    if marker_preview.ignored_framed_prefix_gate_run_count:
+        service_evidence = validate_completed_service_session(
+            directory,
+            build_manifest_sha256=str(binding["build_manifest_sha256"]),
+            hex_sha256=str(binding["hex_sha256"]),
+        )
+    summary = summarize_role_energy(
+        values,
+        manifest["metadata"],
+        voltage_mv,
+        role_order,
+        allow_framed_prefix=service_evidence is not None,
+    )
+    summary["capture_manifest"] = str(manifest_path)
+    summary["capture_status"] = manifest.get("status")
+    summary["raw_sha256"] = _sha256(raw_path)
+    summary["provenance"] = dict(provenance or {})
+    summary["service_session_evidence"] = service_evidence
 
     requested_firmware = summary["provenance"].get("firmware_sha256")
     bound_firmware = binding.get("firmware_sha256")
