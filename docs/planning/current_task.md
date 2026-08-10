@@ -13,8 +13,10 @@ realize the oracle schedule. S4 remains held out. PPK2 stays off. The user has r
 node-3 D0--D7 wiring is correct, so the physical path has no open human action; the old marker
 preflight anomaly now waits on agent-side GPIO, pin-map and PPK2 sampling-chain diagnosis.
 
-The downstream selector's pure model and nested cross-fit gate core are now implemented and await
-lifecycle/source-hash freezing before any data execution. They never reopen S3: six outer folds hold
+The downstream selector's pure model and nested cross-fit gate core are implemented. A deterministic
+source-bound dry plan now binds the upstream result/train artifact/manifest/trace, selector and
+numeric sources and `uv.lock`, but deliberately reports `ready_to_execute=false` until its pending
+binding is replaced by a separately reviewed frozen binding. They never reopen S3: six outer folds hold
 both S1/S2 groups with the same run name, and every fit-side teacher row uses an inner decoder that
 additionally excludes its own run name. Four reporters summarize only their own current 64-step
 window, emit one scalar bid through one shared ridge, and the target selects exact K=2 before

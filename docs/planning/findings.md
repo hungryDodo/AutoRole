@@ -373,6 +373,12 @@
   express pair synergy, redundancy or conflict. A failed frozen gate therefore rejects only
   additive scalar-bidder v1; it does not prove that every target-side pair scorer or prior-window
   local selector is unrealizable. S3 reuse remains forbidden and S4 remains sealed.
+- The attribution null shifts the already learned exact-K2 schedule within each run; it does not
+  shift reporter state and rerun the bidder. It is therefore named a run-local schedule temporal
+  shift and supports only a timing-alignment diagnostic, never a state-shuffle mechanism claim.
+- Dry-plan readiness and execution authorization are separate states. The current source-bound plan
+  is deterministic and hash-complete but intentionally `ready_to_execute=false`; only a later
+  frozen contract, clean commit and independent review may add the S1/S2 execution entry point.
 
 ## 2026-08-09 Mailbox Capacity And Soft-Credit Boundary
 

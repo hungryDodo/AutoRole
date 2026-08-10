@@ -33,8 +33,16 @@
   pair interactions. The logical budget includes four same-window bids, one pair-control field,
   exact K=2 payload and one decoder; it makes no actual-compute, airtime or energy equality claim.
 - Fresh focused selector/information tests pass `30 passed in 68.77s`; adjacent model tests also
-  pass `24 passed in 4.56s`. Both hand-written selector modules remain below 500 lines. Formal
-  lifecycle binding, independent audit and dry plan remain required before any S1/S2 execution.
+  pass `24 passed in 4.56s`. Both hand-written selector modules remain below 500 lines. Frozen
+  lifecycle binding and its final independent audit remain required before any S1/S2 execution.
+- Independent review returned GO after fixing inner per-teacher weighting, renaming the actual
+  schedule temporal-shift null, rejecting fractional pair indices and making the budget unit
+  explicitly per-target. A held-label/value mutation attack leaves outer/inner/bidder/static fit
+  signatures unchanged. The revised selector/model focused suite passes 16 tests.
+- Added a source-bound dry-plan contract and CLI. Two dry plans are byte-identical, open no archive
+  member, authorize only subjects S1/S2 and report `S3 reused=false`, `S4 opened=false` and
+  `ready_to_execute=false`. The plan binds the upstream result, train artifact/manifest/trace,
+  selector/numeric sources and `uv.lock`; contract tests pass 5 tests. No data gate was executed.
 
 ## 2026-08-09 OPPORTUNITY Formal Task-Information Result
 
