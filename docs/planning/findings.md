@@ -375,6 +375,15 @@
   or open S4. Any later selector route must be a new contract with a genuinely different causal
   representation, such as an explicit target-side pair scorer or a prior-window policy, and must
   state why its added control traffic/compute is acceptable before receiving experimental budget.
+- The smallest non-post-hoc successor is not a deeper v1 ridge. It is a separately contracted
+  static-anchored residual: each outer fold freezes six target/pair biases from its ten fit groups'
+  nested-OOF group-macro losses, subtracts the bias from every privileged utility target and adds it
+  back only after enumerating all six pair scores. This creates a decisive zero-residual=static
+  control while leaving the four-bid communication budget unchanged.
+- The residual route is still post-v1 exploratory because its mechanism was selected after seeing
+  the v1 RED. Even a PASS cannot become confirmatory S3/S4 evidence. A FAIL closes the full
+  static-anchored additive residual family; it cannot trigger ridge, seed, bias-scale, dimension or
+  threshold search on S1/S2.
 
 ## 2026-08-10 OPPORTUNITY Additive Selector Boundary
 

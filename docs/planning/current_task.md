@@ -26,6 +26,18 @@ remains sealed. This is a valid negative for the additive scalar decomposition, 
 every target-side pair scorer or prior-window selector is impossible, because additive bids cannot
 represent pair synergy, redundancy or conflict.
 
+The post-v1 route review ranks a static-anchored additive residual v2 first, a two-dimensional
+bilinear reporter embedding second and a systems-only MCU engine Pareto pivot third. Only v2 has
+received one bounded S1/S2 train-only implementation budget. For outer fold `h`, its immutable
+target/pair bias is the negative 10-group nested-OOF group-macro pair loss; the residual target is
+the original privileged utility minus this exact bias, and execution enumerates all six pair scores
+`bias_h[target,pair] + bid_r + bid_s`. A zero residual must reproduce outer train-static exactly;
+identity and clock controls use the same bias. It keeps four scalar bids and exact K=2 but adds
+target-side storage for 30 constants and six-edge enumeration, so no compute or energy equality is
+claimed. Thresholds, decoder, splits, 256 temporal shifts and kill action remain unchanged. Any
+failed conjunction ends this whole static-anchored residual family without a seed, ridge, scale or
+threshold sweep and without S3/S4 access.
+
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
 in either member allowlist. The S1/S2 train artifact is frozen: pending contract

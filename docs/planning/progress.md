@@ -1,5 +1,20 @@
 # Progress
 
+## 2026-08-10 OPPORTUNITY Residual Selector v2 Design And Pure Model
+
+- Ranked three post-v1 routes under a fatal-flaw/lifecycle review. Approved only a static-anchored
+  additive residual v2 for one S1/S2 train-only gate; the 2-D bilinear embedding remains unapproved
+  because it doubles control payload, while MCU engine/resource Pareto continues as an orthogonal
+  systems line rather than evidence for dynamic roles.
+- Froze the v2 mechanism before running it: each outer fold derives 30 target/pair constants from
+  ten-group nested-OOF losses, subtracts them from privileged utility targets and enumerates all six
+  `bias + bid_left + bid_right` scores. It keeps four scalar bids and exact K=2, but explicitly adds
+  six target-side edge evaluations and makes no compute/energy-equality claim. S3/S4 remain sealed.
+- Added the pure no-I/O residual math and attacks for exact zero-residual-to-static degeneration,
+  six-edge enumeration, bias-flipped selection, finite/shape/integer rejection, lexicographic ties,
+  reporter permutation and actor API boundaries. The focused plus adjacent selector suite passes
+  `29 passed in 24.53s`; the model is 263 lines and its test is 169 lines.
+
 ## 2026-08-10 OPPORTUNITY Formal Local-Selector Result
 
 - After the hardened lifecycle wrapper was committed, pushed and independently approved, executed
