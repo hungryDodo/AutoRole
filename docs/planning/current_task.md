@@ -38,12 +38,16 @@ claimed. Thresholds, decoder, splits, 256 temporal shifts and kill action remain
 failed conjunction ends this whole static-anchored residual family without a seed, ridge, scale or
 threshold sweep and without S3/S4 access.
 
-The v2 pure model, nested gate and lifecycle wrapper are implemented and frozen. The executable
-source snapshot is `78842ae...ec09`; an independent review verified strict unbound-to-bound action
-derivation, one `train_design` S1/S2 load, exclusive lease/no-replace publication and a second plan
-comparison before publish. S3/S4/test remain forbidden. The one approved command has not run yet;
-it waits only for the orthogonal release-certificate changes to be committed so execution starts
-from a clean, reviewed tree.
+The one frozen residual-v2 S1/S2 execution is complete and RED. It ran once from clean commit
+`3ebc64a` with source snapshot `78842ae...ec09`; result and captured stdout are byte-identical at
+file SHA `94ae25a5...eceb`, stderr is empty and the internal result SHA is
+`58acd404...f8d3`. S3/S4/test remained unopened. Static remains best at loss `0.0425857`; residual
+v2 reaches `0.0435467`, or `-2.2565%` gain, although it improves the frozen v1 ablation by 1.2922
+percentage points. It wins only 9/60 cells and no run or fold; its 51.93% pair-change rate therefore
+does not translate to utility. The oracle still gains 16.12%, so this is a valid negative for the
+static-anchored shared additive residual family, not absence of task information. The frozen
+decision is `reject_static_anchored_additive_residual_v2_family`: do not retune/rerun, reuse S3,
+open S4 or enter Q7 deployment from this route.
 
 The systems-side release certificate now binds a current-firmware rebuild rather than the stale
 retained snapshot. The same 48 explicit multi-axis candidates bind source snapshot

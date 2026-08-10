@@ -1134,6 +1134,20 @@
   artifacts; the certificate does not prove Cortex-M4 instruction behavior, boot, latency, energy
   or long-run stability.
 
+## 2026-08-10 Residual Selector v2 Valid-Negative Boundary
+
+- Adding a train-only static pair bias repairs part of the v1 representation defect but is not
+  sufficient: v2 improves the additive-v1 relative gain by 1.2922 percentage points yet remains
+  2.2565% worse than train-static, with no run/fold wins. Pair-change frequency alone is not useful
+  role evidence when the resulting schedule increases task loss.
+- The 16.12% target-aware oracle gain continues to establish counterfactual task headroom; it
+  cannot rescue an allowed-local selector that fails every primary gain and coverage threshold.
+  The negative conclusion therefore attaches to this frozen shared linear additive residual
+  family, not to OPPORTUNITY, dynamic selection or pair interactions in general.
+- S3 was already consumed for upstream task-route selection and S4 remains the only pristine
+  subject. A failed S1/S2 mechanism gate cannot spend either namespace to debug itself. Any future
+  pair-interaction route needs a new budget and pre-registration; it cannot be called a v2 retry.
+
 - 2026-08-02: Required `superpowers` and `planning-with-files` skill paths remain unavailable at
   their `AGENTS.md` locations; continued with the repository's ordinary test-first workflow and
   planning files.

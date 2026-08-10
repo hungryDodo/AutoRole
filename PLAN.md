@@ -107,6 +107,12 @@
   the same bias; the frozen v1 scorer remains an exact differential ablation. Communication stays
   at four bids and K=2, while 30 constants and six target-side edge evaluations are newly charged.
   Any original threshold failure kills the full residual family without tuning or S3/S4 access.
+- That static-anchored residual gate is now a valid negative. It improves the frozen v1 ablation by
+  1.2922 percentage points but remains 2.2565% worse than train-static, wins 9/60 cells and no run
+  or fold, and recovers negative oracle headroom despite a 51.93% pair-change rate. Preserve the
+  16.12% oracle gain as task-information evidence, but stop the full additive scalar residual
+  family without tuning, S3 reuse, S4 access or Q7/deployment escalation. A bilinear interaction
+  model would be a separately budgeted route, not a v2 retry.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The user has reconfirmed the
   D0--D7 wiring is correct, but the last short preflight still saw D0 constant high and D1--D7
   constant low. Long capture therefore remains fail-closed while the agent audits GPIO, pin-map,

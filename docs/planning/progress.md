@@ -29,6 +29,31 @@
   read-only review replayed ten contract re-sign/downgrade attacks and returned GO only for the
   next source/contract-freeze phase; it did not authorize execution.
 
+## 2026-08-10 OPPORTUNITY Residual Selector v2 Formal Result
+
+- Froze and independently reviewed the lifecycle wrapper, then ran its only authorized S1/S2
+  `train_design` execution once from clean main commit `3ebc64a`. The capture records source
+  snapshot `78842ae...ec09`, contract canonical SHA `55285a2...d7fe`, return code zero, empty stderr
+  and no remaining lease. S3, S4 and held-out test data stayed unopened.
+- Result and captured stdout are byte-identical with file SHA `94ae25a5...eceb`; the internal
+  canonical result SHA independently recomputes to `58acd404...f8d3`. The two paths are hard links
+  to the same immutable bytes, avoiding a redundant 4.56 MB copy while preserving the capture
+  manifest and hash.
+- Train-static remains the reference at loss `0.0425857464`. Residual v2 loss is `0.0435466729`
+  (`-2.2565%` relative gain), versus frozen v1 ablation `0.0440969713`; the pair-bias correction
+  recovers only 1.2922 percentage points and still loses to static. It wins 9/60 correlated cells,
+  0/12 runs and 0/6 folds. Identity and clock controls both score `0.0425626978`, also better than
+  learned residual v2.
+- The learned schedule changes on `18600/35815` eligible transitions (`51.9335%`), while the
+  target-aware oracle still gains `16.1198%`. Thus task headroom and switching exist, but the
+  frozen local residual scorer does not recover them; oracle-headroom recovery is `-13.9980%`.
+  All frozen checks are recomputed exactly and the decision is
+  `reject_static_anchored_additive_residual_v2_family`.
+- This is a valid exploratory negative. Do not tune or rerun v2, reuse S3, open S4 or launch Q7/
+  hardware work from its failed pass action. It closes the static-anchored additive scalar residual
+  family only; it does not prove all pair-interaction selectors or OPPORTUNITY task information are
+  impossible.
+
 ## 2026-08-10 Current-Source Release Frontier Rebuild
 
 - A release-certificate review rejected direct reuse of the retained v1 resource reports: their
