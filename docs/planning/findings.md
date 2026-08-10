@@ -1107,6 +1107,33 @@
   but the executor must still rederive decisions and protect plan keys from unbound-result
   collisions.
 
+## 2026-08-10 Release Frontier Source-Binding Boundary
+
+- A fixed report SHA does not establish a current-firmware resource result. The report's own
+  `build_source_snapshot` must be compared to every current source file it lists; otherwise later
+  inference changes can consume a sub-kilobyte Flash margin without invalidating the certificate.
+- The current-source rebuild preserves the old 28/48 release-fit count but reduces the tightest
+  CMSIS headroom from 244 B to 208 B. This confirms that even a small deployment-contract change
+  matters near the 32 KiB reserve and that historical linked sizes cannot be carried forward.
+- Linked `static_used_bytes` is the whole RAM span and already contains required thread stacks,
+  activation workspace and CMSIS accumulator. A certificate may check symbol containment and
+  planner parity, but must not add these quantities to linked static SRAM again.
+- A caller-provided table of zero LSB differences is not execution evidence. Only a source-bound
+  certifier that compiles the kernel, executes the complete case matrix and independently verifies
+  the resulting artifacts may emit release qualification; a pure numeric-table validator remains
+  explicitly non-qualifying.
+- Replaying only a sentinel is also insufficient: a substituted library can implement that single
+  case and forge the remaining hashes. The consumer must replay the entire declared matrix and
+  check the kernel scratch and real CMSIS symbol contract.
+- An independent compile is not independent if it consumes producer-controlled wrapper or shim
+  bytes. Canonical compiler commands, firmware/CMSIS sources, wrapper and non-CMSIS shim bytes must
+  be checked on disk before and after compilation; CMSIS build directories must reject a shadowing
+  `arm_nnsupportfunctions.h`.
+- The resulting certificate proves current target-build resource evidence and host functional Q7
+  equivalence. Temporary libraries are destroyed after in-window verification and are not durable
+  artifacts; the certificate does not prove Cortex-M4 instruction behavior, boot, latency, energy
+  or long-run stability.
+
 - 2026-08-02: Required `superpowers` and `planning-with-files` skill paths remain unavailable at
   their `AGENTS.md` locations; continued with the repository's ordinary test-first workflow and
   planning files.

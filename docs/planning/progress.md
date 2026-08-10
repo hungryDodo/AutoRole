@@ -29,6 +29,38 @@
   read-only review replayed ten contract re-sign/downgrade attacks and returned GO only for the
   next source/contract-freeze phase; it did not authorize execution.
 
+## 2026-08-10 Current-Source Release Frontier Rebuild
+
+- A release-certificate review rejected direct reuse of the retained v1 resource reports: their
+  build snapshot predates task-scale-v3 and binds `int8_nn.cpp` SHA `90a450...`, while current
+  firmware is `493634...`. Fourteen snapshot entries had changed or disappeared, so the old 244 B
+  minimum headroom could not be relabelled as current-source evidence.
+- Rebuilt the same four sets of twelve explicit multi-axis shapes into a new v2 evidence directory;
+  the historical v1 JSON remains untouched. All 48 current-source builds pass. Scalar and direct
+  retain 12/12 release-fit candidates; the original CMSIS set remains 0/12 and its tighter fit set
+  remains 4/12. The shared source snapshot is `ef60634c...661c` and binds current `int8_nn.cpp`.
+- Current minimum free Flash / 32 KiB release headroom is 34,000 / 1,232 B for scalar, 33,932 /
+  1,164 B for direct and 32,976 / 208 B for the four fitting CMSIS candidates. The task-scale-v3
+  change therefore consumes 36 B at these frontier points. Peak linked static RAM among fitting
+  points remains 18,140 B. This is still build-only evidence, not boot, stack high-water, latency
+  or energy evidence.
+- Added a fail-closed release certificate over all 48 rows, 28 release-fit points, 16 unique shapes
+  and 76 derived dense dimensions. It checks Flash fit, physical SRAM sections, 11,520 B of linked
+  stack symbols, activation/workspace symbol containment and planner-to-linked byte parity without
+  double-counting the already linked reservations.
+- Compiled eight host variants (scalar, direct and CMSIS tile 4/16/64 x batch 1/2) and independently
+  replayed 1,976 boundary/seeded Q7 cases against the Python integer reference at exactly 0 LSB.
+  The consumer verifies compiler identity, canonical command/macros, current firmware and CMSIS
+  source hashes, real CMSIS primitive symbols, scratch contracts, wrapper/shim bytes, unique temp
+  libraries and an independently rebuilt artifact before qualification.
+- Attack tests reject stale v1 reports, caller-supplied zero tables, missing/fake libraries,
+  replaced libraries, substituted wrappers and CMSIS header shadowing. Fresh focused tests pass
+  `12 passed in 20.48s`; the expanded resource/int8/planner suite passes `51 passed in 23.79s`,
+  compileall and `git diff --check` pass, and an independent attack replay returned GO.
+- Copied only the four current, SHA-bound v2 JSON reports into
+  `tests/fixtures/release_frontier_v2/` so a clean GitHub checkout can reproduce the certificate;
+  ignored build directories and temporary host libraries were deleted and are not committed.
+
 ## 2026-08-10 OPPORTUNITY Formal Local-Selector Result
 
 - After the hardened lifecycle wrapper was committed, pushed and independently approved, executed

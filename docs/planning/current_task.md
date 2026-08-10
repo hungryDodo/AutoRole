@@ -38,12 +38,22 @@ claimed. Thresholds, decoder, splits, 256 temporal shifts and kill action remain
 failed conjunction ends this whole static-anchored residual family without a seed, ridge, scale or
 threshold sweep and without S3/S4 access.
 
-The v2 pure model and nested gate are implemented, and the pending lifecycle dry-plan is now
-independently accepted for source/contract freezing only. Its source snapshot is
-`fdcdd09f...bfcd4`; it is write-free, reports `ready_to_execute=false`, hashes the official archive
-without opening members and keeps S3/S4/test false. This is not an execution approval. Any later
-S1/S2 run requires a separately frozen executor, clean source hash, exclusive output lease and a
-second independent review.
+The v2 pure model, nested gate and lifecycle wrapper are implemented and frozen. The executable
+source snapshot is `78842ae...ec09`; an independent review verified strict unbound-to-bound action
+derivation, one `train_design` S1/S2 load, exclusive lease/no-replace publication and a second plan
+comparison before publish. S3/S4/test remain forbidden. The one approved command has not run yet;
+it waits only for the orthogonal release-certificate changes to be committed so execution starts
+from a clean, reviewed tree.
+
+The systems-side release certificate now binds a current-firmware rebuild rather than the stale
+retained snapshot. The same 48 explicit multi-axis candidates bind source snapshot
+`ef60634c...661c`; 28 remain within the 32 KiB reserve, with the tightest CMSIS point only 208 B
+above it. The certifier independently recompiles all eight scalar/direct/CMSIS tile/batch variants,
+replays 1,976 integer cases at exact 0 LSB and rejects caller-zero, library, wrapper and include-
+shadow substitution. This qualifies current target-build resources plus host Q7 functional
+equivalence only; boot, Cortex-M4 timing, measured energy and stability remain separate gates.
+Whole linked static SRAM already contains stack and workspace reservations and must not be
+double-counted.
 
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
