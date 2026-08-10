@@ -13,23 +13,18 @@ realize the oracle schedule. S4 remains held out. PPK2 stays off. The user has r
 node-3 D0--D7 wiring is correct, so the physical path has no open human action; the old marker
 preflight anomaly now waits on agent-side GPIO, pin-map and PPK2 sampling-chain diagnosis.
 
-The downstream selector's pure model and nested cross-fit gate core are implemented. A deterministic
-source-bound dry plan now binds the upstream result/train artifact/manifest/trace, selector and
-numeric sources and `uv.lock`. Its binding is now frozen against pushed parent `87f5d64` and reports
-`ready_to_execute=true`, but the one-shot execute remains unopened until this final lifecycle layer
-is committed, pushed and independently reviewed. The first lifecycle review found and the current
-tree fixes unbound-decision trust, plan-key collision, source-approval and concurrent-overwrite
-gaps; the hardened wrapper now awaits re-review. They never reopen S3: six outer folds hold
-both S1/S2 groups with the same run name, and every fit-side teacher row uses an inner decoder that
-additionally excludes its own run name. Four reporters summarize only their own current 64-step
-window, emit one scalar bid through one shared ridge, and the target selects exact K=2 before
-requesting the two large payloads. The gate explicitly charges four bid scalars and one pair-control
-field and makes no sensing, compute, airtime or energy-equality claim.
-PASS requires at least 3% gain over the best local/static/round-robin reference, 25% recovery of
-the held oracle headroom, broad run/group coverage, at least 20% schedule change and state evidence
-above identity, clock and 256 run-local schedule-shift controls. Any failure closes the route without
-opening S3 or S4, and rejects only this additive scalar-bidder v1 rather than every possible local
-selector because additive bids cannot represent pair synergy, redundancy or conflict.
+The single frozen S1/S2 selector execution is now complete and RED. Its result and captured stdout
+were byte-identical at SHA-256 `c468a28f...c127`; stderr was empty, the internal canonical result
+SHA is `cd50d82d...75e3`, and S3/S4/test remained unopened. The train-static arm is the frozen
+reference at loss `0.0425857`; the shared additive bidder is worse at `0.0440970`, a relative gain
+of `-3.5487%`. It wins only `4/60` correlated cells, `0/12` runs and `0/6` folds. The target-aware
+oracle still improves the same reference by `16.1198%`, and the learned pair changes on
+`18122/35815` eligible transitions, so the task contains counterfactual headroom and schedule
+variation but this allowed-local additive scorer does not capture useful pair utility. The frozen
+decision is `reject_v1_shared_additive_scalar_bidder_only`. Do not rerun, retune or reopen S3; S4
+remains sealed. This is a valid negative for the additive scalar decomposition, not evidence that
+every target-side pair scorer or prior-window selector is impossible, because additive bids cannot
+represent pair synergy, redundancy or conflict.
 
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not

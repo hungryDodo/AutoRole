@@ -359,6 +359,23 @@
   diagnostic must discriminate target-power reset/backfeed from logic-reference/input hold; do not
   reinterpret this hypothesis as an SB40 resistance measurement.
 
+## 2026-08-10 OPPORTUNITY Additive Selector Result Boundary
+
+- The frozen S1/S2 nested cross-fit gate is a valid negative for v1. Train-static is the reference
+  at `0.0425857464`; learned additive bidding is worse at `0.0440969713` (`-3.5487%` gain), with
+  only `4/60` correlated cell wins and no run or fold win. Schedule variation alone is not task
+  benefit: the learned pair changes on `50.5989%` of eligible adjacent windows yet fails every
+  performance, coverage and attribution-margin conjunct except the change-rate and zero-positive-
+  gain-retention checks.
+- The nondeployable target-aware oracle still gains `16.1198%`, so this result does not show that
+  the OPPORTUNITY dropout task lacks pair-dependent headroom. It shows that a sum of four
+  independently scored reporter utilities fails to recover it from the allowed same-window local
+  summaries. Pair redundancy, complementarity and conflict are excluded by construction.
+- Honor the frozen stop action: do not rerun this v1, tune its ridge/thresholds/features, reuse S3,
+  or open S4. Any later selector route must be a new contract with a genuinely different causal
+  representation, such as an explicit target-side pair scorer or a prior-window policy, and must
+  state why its added control traffic/compute is acceptable before receiving experimental budget.
+
 ## 2026-08-10 OPPORTUNITY Additive Selector Boundary
 
 - The first allowed-local selector is a same-window communication selector: all four reporters

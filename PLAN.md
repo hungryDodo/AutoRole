@@ -93,6 +93,13 @@
   realizable, nor CTDE, learned roles, physical radio topology, int8 parity, latency or energy.
   S4 remains unopened. Freeze the downstream selector protocol from S1/S2-only evidence before any
   further outcome access; do not reinterpret or rerun this completed upper-bound gate.
+- The one admitted S1/S2 local-selector gate is now a valid negative. Train-static loss is
+  `0.0425857`; the shared additive scalar bidder is worse at `0.0440970` (`-3.5487%` gain), with
+  only 4/60 correlated cell wins and no run or outer-fold wins. The target-aware oracle still gains
+  `16.1198%` and the learned schedule changes 50.60% of eligible times, so the failure is not absence
+  of counterfactual headroom or switching. It closes only the v1 independent-score/additive-pair
+  decomposition. Do not tune, rerun, reuse S3 or open S4. Any successor must use a new frozen
+  causal representation and justify its additional target-side compute/control budget first.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The user has reconfirmed the
   D0--D7 wiring is correct, but the last short preflight still saw D0 constant high and D1--D7
   constant low. Long capture therefore remains fail-closed while the agent audits GPIO, pin-map,

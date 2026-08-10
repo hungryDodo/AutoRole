@@ -1,5 +1,23 @@
 # Progress
 
+## 2026-08-10 OPPORTUNITY Formal Local-Selector Result
+
+- After the hardened lifecycle wrapper was committed, pushed and independently approved, executed
+  the only frozen S1/S2 selector command once from clean main commit `7d98088`. It returned zero,
+  emitted no stderr, left no lease and never opened S3, S4 or held-out test data. The result and
+  captured stdout are byte-identical with SHA-256 `c468a28f...c127`; the internal canonical result
+  SHA recomputes exactly to `cd50d82d...75e3`.
+- The frozen train-static reference loss is `0.0425857464`; learned additive-bid loss is
+  `0.0440969713`, giving `-3.5487%` relative gain rather than the required `+3%`. Learned wins only
+  `4/60` correlated subject-run-target cells, `0/12` subject-runs and `0/6` outer folds. The
+  target-aware oracle remains informative at `16.1198%` gain, while the learned pair changes on
+  `18122/35815` eligible adjacent windows (`50.5989%`).
+- The frozen decision is `reject_v1_shared_additive_scalar_bidder_only`. This is a valid negative:
+  it closes this additive scalar decomposition without tuning or rerunning, keeps S4 sealed and
+  does not reject pairwise/non-additive or prior-window local selectors in general. A separate
+  external capture manifest records the command, clean commit, return code, empty stderr, result,
+  contract and source-snapshot hashes without retaining a duplicate 3.8 MB stdout file.
+
 ## 2026-08-10 Node-3 Dashboard And Attribution Correction
 
 - Recorded the user's confirmation that node-3 PPK2 D0--D7, logic-ground and 3.0 V reference wiring
