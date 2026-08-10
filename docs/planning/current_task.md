@@ -118,6 +118,14 @@ next systems step is one newly frozen upward bracket from G, still screening emp
 mailbox phases before any candidate can enter quality/NAS comparison. Do not reuse the earlier
 single-axis 320k result as a joint pass.
 
+That upward bracket is now frozen before builds or board reads. H=`h152,se192,me8,m12,d3`,
+I=`h152,se224,me8,m12,d3`, and J=`h176,se144,me8,m12,d3` contain respectively
+291,007/314,303/331,231 parameters and 290,788/314,020/330,988 analytical full-mailbox MACs. An
+E/F/G-only placement regression predicts about 18.68/19.85/20.70 ms, but this prediction is not
+acceptance evidence. Use the same node 4, same-BOOT empty→exact-four profiler, 16 STEP/two MEM
+minimums, strict p95<20 ms and stack>=256 B. Stop after these three points and preserve every
+negative result; do not tune a fourth point from partial outcomes.
+
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
 in either member allowlist. The S1/S2 train artifact is frozen: pending contract

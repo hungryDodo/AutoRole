@@ -1,5 +1,20 @@
 # Progress
 
+## 2026-08-10 Upward Joint-Mailbox Boundary Contract
+
+- Froze one final three-point upward bracket before build or board access. All candidates retain
+  `msg_embed_dim=8`, `message_dim=12`, depth 3, CMSIS tile 16/message batch 2 and stride 4, while
+  jointly varying hidden and sensor-embedding width: H=`h152,se192` has 291,007 parameters and
+  `289636/290788` no/full-mailbox analytical MACs; I=`h152,se224` has 314,303 and
+  `312868/314020`; J=`h176,se144` has 331,231 and `329836/330988`.
+- An E/F/G-only placement regression, `p95_cycles ~= 259113.6 + 3.22053 * full_mailbox_MACs`,
+  projects approximately `18.68/19.85/20.70 ms`. It chooses the bracket only and cannot pass or
+  fail a candidate. Each image must independently pass the same-BOOT empty and exact-four-neighbor
+  segments with at least 16 STEP, two MEM, p95 strictly below 20 ms and stack at least 256 B.
+- Stop after H/I/J regardless of the outcome. If one or more pass, report the largest sampled pass;
+  if J fails, report the local pass/fail bracket. Do not alter pacing, shapes, sample minimums or
+  threshold after observing any board result, and do not call this a global NAS optimum.
+
 ## 2026-08-10 Joint Empty/Full-Mailbox Boundary Result
 
 - Fixed a board-farm path bug exposed by this run: a relative `--build-root` was passed to `west`
