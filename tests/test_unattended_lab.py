@@ -121,7 +121,8 @@ def _manifests(
                     "ppk_power_route": "P22_VDD_nRF",
                     "j3_connected": False,
                     "j2_support_power": True,
-                    "marker_mapping_verified": True,
+                    "marker_wiring_confirmed": True,
+                    "marker_capture_verified": True,
                 },
                 "service_power_plan": _ppk_service_plan(),
                 "acceptance": {"official_csv_golden": False},
@@ -159,14 +160,15 @@ def test_fixture_plan_is_write_free_and_returns_to_off_safe():
     ]
 
 
-def test_default_fixture_tracks_current_node_and_rejects_unverified_markers():
+def test_default_fixture_records_confirmed_wiring_and_valid_probe_capture():
     config = LAB.load_fixture(ROOT / "configs/hardware/unattended_lab.yaml")
 
     assert config["measurement_node_id"] == 3
-    assert config["switch_contract"]["marker_mapping_verified"] is False
+    assert config["switch_contract"]["marker_wiring_confirmed"] is True
+    assert config["switch_contract"]["marker_capture_verified"] is True
 
 
-def test_unverified_marker_mapping_blocks_measurement(tmp_path):
+def test_unverified_marker_capture_blocks_measurement_without_reopening_wiring(tmp_path):
     by_id, serials = _devices(tmp_path)
     boards_path, fixture_path = _manifests(
         tmp_path,
@@ -176,7 +178,8 @@ def test_unverified_marker_mapping_blocks_measurement(tmp_path):
         reconnect_verified=True,
     )
     config = yaml.safe_load(fixture_path.read_text(encoding="utf-8"))
-    config["switch_contract"]["marker_mapping_verified"] = False
+    config["switch_contract"]["marker_wiring_confirmed"] = True
+    config["switch_contract"]["marker_capture_verified"] = False
     fixture_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
 
     payload = LAB.fixture_preflight(
@@ -188,8 +191,36 @@ def test_unverified_marker_mapping_blocks_measurement(tmp_path):
     assert payload["measurement_automation_ready"] is False
     assert payload["fixture_preflight_ready"] is False
     assert payload["switch_mismatches"] == {}
+    assert payload["marker_wiring_confirmed"] is True
+    assert payload["marker_capture_verified"] is False
     assert payload["measurement_blockers"] == [
-        "D0-D7 marker mapping has not passed the bounded digital preflight"
+        "end-to-end D0-D7 marker capture has not passed; physical wiring is confirmed"
+    ]
+
+
+def test_unconfirmed_marker_wiring_is_a_distinct_blocker(tmp_path):
+    by_id, serials = _devices(tmp_path)
+    boards_path, fixture_path = _manifests(
+        tmp_path,
+        serials,
+        None,
+        programmer_mode="onboard_jlink",
+        reconnect_verified=True,
+    )
+    config = yaml.safe_load(fixture_path.read_text(encoding="utf-8"))
+    config["switch_contract"]["marker_wiring_confirmed"] = False
+    fixture_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
+
+    payload = LAB.fixture_preflight(
+        LAB.load_fixture(fixture_path),
+        discover_boards(boards_path, by_id, tmp_path / "block"),
+        discover_ppk2(by_id),
+    )
+
+    assert payload["marker_wiring_confirmed"] is False
+    assert payload["marker_capture_verified"] is True
+    assert payload["measurement_blockers"] == [
+        "physical D0-D7 marker wiring is not confirmed"
     ]
 
 

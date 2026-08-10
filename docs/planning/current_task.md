@@ -5,9 +5,11 @@
 The release frontier and bounded G quality replication are closed. All three diagonal QAT
 validation values pass the pre-registered stability gate, and the validation median is the exact
 fold-0 artifact already profiled on node 4. Do not spend more seeds, builds or flashes on this
-quality route. Resume the independent node-3/PPK2 diagnosis without treating its confirmed D0--D7
-wiring as an action item, and keep radio airtime plus measured energy separate from the proven
-mailbox compute latency.
+quality route. The independent node-3/PPK2 digital diagnosis now passes after one exact-probe
+recover/reflash inside a bounded capture: D7 preamble, D0 gate and D5 scheduler activity are all
+observed. Do not treat the confirmed wiring as an action item. The next bounded step is one complete
+marker trace under the same firmware, explicitly excluding the service interval and retaining the
+`Calibrated=0` limitation; keep measured energy separate from proven mailbox compute latency.
 
 ## Focus
 

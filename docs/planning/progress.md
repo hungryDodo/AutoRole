@@ -1,5 +1,23 @@
 # Progress
 
+## 2026-08-10 Node-3 End-To-End Marker Preflight
+
+- Split the unattended-lab state into explicit `marker_wiring_confirmed` and
+  `marker_capture_verified` booleans. The default fixture now records the user's physical wiring
+  confirmation while still failing closed on missing end-to-end activity. Focused power/PPK2/
+  unattended tests pass `100 passed in 1.88s`.
+- All five configured J-Links and PPK2 `D9BCD57B39C3` enumerate with normal-user serial access.
+  PPK2 metadata remains `Calibrated=0`; output/sampling shutdown succeeds. A 3 s no-reset probe is
+  raw-valid but all-low digitally; powered-after-100-ms mean/median are provisionally
+  `1398.05/1418.59 uA`. Node-3 SWD remains readable at 3.300 V while PPK2 is off, so VOUT cannot
+  restart the already sleeping one-shot image.
+- Ran one exact node-3 service reflash during a 12 s bounded capture. OpenOCD recovered only probe
+  `001050299869`, programmed/verifed marker HEX `d4ad9628...c5c0` and reset it. The resulting raw
+  SHA is `5e6e7ca2...2323`; 1,300,032 samples have no gaps, invalid ranges or saturation. The
+  independent marker verifier returns `valid_probe`: four D7 preamble highs are each 99 samples,
+  D0 rises once, D5 pulses once for 99 samples, and the gate remains open as expected at 12 s.
+  PPK2 output and sampling are off after the capture.
+
 ## 2026-08-10 Bounded G Cross-Fold QAT Stability Result
 
 - From clean pushed main, ran only the two pre-registered additions with the same G shape,

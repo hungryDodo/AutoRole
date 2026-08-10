@@ -1,5 +1,21 @@
 # Findings
 
+## 2026-08-10 Node-3 Wiring And Marker Activity Are Distinct States
+
+- The unattended fixture had one ambiguous `marker_mapping_verified` flag, so a failed marker
+  trace looked like an unconfirmed physical harness even after the user verified D0--D7. The schema
+  now records `marker_wiring_confirmed=true` independently from marker-capture evidence, and tests
+  prevent either state from silently substituting for the other.
+- A 3 s VOUT-only probe drew about 1.40 mA after the first 100 ms but showed no digital edge. With
+  PPK2 off, node-3 J-Link still reports 3.300 V and DPIDR `0x2ba01477`; VOUT therefore does not
+  create a cold reset. This explains why the already sleeping one-shot marker did not rerun and
+  does not contradict correct D0--D7 wiring.
+- During one bounded 12 s capture, exact probe `001050299869` recovered, programmed and verified
+  the same marker HEX `d4ad9628...c5c0`. The trace then captured four 99-sample D7 pulses, one D0
+  rise and one 99-sample D5 pulse with no counter gap/range/saturation defect. The verifier returns
+  `valid_probe`; physical rewiring is no longer a blocker. This is a service-path diagnostic, not
+  accepted normal-power energy, and PPK2 remains `Calibrated=0`.
+
 ## 2026-08-10 G Quality Stability Gate Passed Without Additional Board Spend
 
 - The frozen three-point diagonal yields QAT validation AUPRC `0.99886894` (fold-0/seed-7),

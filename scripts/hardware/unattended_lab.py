@@ -186,6 +186,16 @@ def load_fixture(path: Path) -> dict:
         raise ValueError("voltage_mv must remain within the nRF52840 VDD range")
     if data.get("programmer_mode") not in {"onboard_jlink", "external_p18"}:
         raise ValueError("programmer_mode must be onboard_jlink or external_p18")
+    switches = data.get("switch_contract")
+    if not isinstance(switches, dict):
+        raise ValueError("switch_contract must be a mapping")
+    if "marker_mapping_verified" in switches:
+        raise ValueError(
+            "marker_mapping_verified is ambiguous; separate wiring and capture evidence"
+        )
+    for field in ("marker_wiring_confirmed", "marker_capture_verified"):
+        if type(switches.get(field)) is not bool:
+            raise ValueError(f"switch_contract.{field} must be an explicit boolean")
     validate_declared_service_plan(data)
     return data
 
@@ -268,9 +278,13 @@ def fixture_preflight(config: dict, board_inventory, ppk_records) -> dict:
     }
     if mismatches:
         measurement_blockers.append("fixed DUT switch/wiring contract is not acknowledged")
-    if switches.get("marker_mapping_verified") is not True:
+    marker_wiring_confirmed = switches["marker_wiring_confirmed"]
+    marker_capture_verified = switches["marker_capture_verified"]
+    if not marker_wiring_confirmed:
+        measurement_blockers.append("physical D0-D7 marker wiring is not confirmed")
+    elif not marker_capture_verified:
         measurement_blockers.append(
-            "D0-D7 marker mapping has not passed the bounded digital preflight"
+            "end-to-end D0-D7 marker capture has not passed; physical wiring is confirmed"
         )
 
     for blocker in measurement_blockers:
@@ -303,6 +317,8 @@ def fixture_preflight(config: dict, board_inventory, ppk_records) -> dict:
         "programmer_mode": programmer_mode,
         "ppk2_serials": sorted(ppk_serials),
         "switch_mismatches": mismatches,
+        "marker_wiring_confirmed": marker_wiring_confirmed,
+        "marker_capture_verified": marker_capture_verified,
         "service_power_plan": service_plan,
     }
 

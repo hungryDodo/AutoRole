@@ -19,7 +19,8 @@ switch_contract:
   ppk_power_route: P22_VDD_nRF
   j3_connected: false
   j2_support_power: true
-  marker_mapping_verified: false
+  marker_wiring_confirmed: true
+  marker_capture_verified: true
 service_power_plan:
   purpose: fixed_sb40_open_p22_onboard_jlink
   steps:
