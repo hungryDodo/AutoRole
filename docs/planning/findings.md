@@ -1,5 +1,19 @@
 # Findings
 
+## 2026-08-10 Exact-G Kernel Comparison Boundary
+
+- The canonical deployment name is `direct_smlad_q7`, not the older `direct_dsp` search label.
+  Power-build contracts must derive the former from the resource report and keep
+  `cmsis_output_tile=null` for scalar/direct; silently inventing a tile would misstate the image.
+- Direct SMLAD uses CMSIS support headers for packed Cortex-M helpers even when the CMSIS-NN kernel
+  is disabled. Therefore its Zephyr build needs `cmsis_nn.conf`, but its runtime evidence must still
+  identify `AUTOROLE_USE_CMSIS_NN=0` and `AUTOROLE_USE_DIRECT_DSP=1`.
+- Exact 0-LSB host parity makes scalar/direct/CMSIS energy and latency comparable for the same
+  weights and inputs; it does not predict which is most efficient on Cortex-M4. The 2.4--2.5 KiB
+  CMSIS Flash overhead and 128 B accumulator are justified only if board time or energy improves.
+  One scalar and one direct capture are distinct-kernel measurements, not extra statistical
+  repeats. All remain factory-uncalibrated and cannot support an absolute paper-energy claim.
+
 ## 2026-08-10 Exact-Model Power Manifest Boundary
 
 - A power-profile HEX hash alone does not show which model or kernel it measures. The exact-model

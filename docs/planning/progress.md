@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-08-10 Exact-G Cross-Kernel Build And Host Parity
+
+- Built scalar-Q7 and direct-SMLAD power-marker images from the same validation-median QAT G
+  checkpoint and weight header already used by the CMSIS tile-16/message-batch-2 image. The three
+  exported weight identities are identical. Full-runtime resource totals are scalar 297,912 B
+  Flash/14,804 B static SRAM, direct 297,996 B/14,804 B, and CMSIS 300,416 B/14,932 B. Thus CMSIS
+  currently costs 2,420--2,504 B Flash and 128 B linked SRAM; build size alone does not establish
+  its energy benefit.
+- Corrected the resource-bound power builder so canonical `direct_smlad_q7` and `scalar_q7`
+  preserve a null CMSIS tile. Direct SMLAD still includes the CMSIS support header configuration
+  required by its Cortex-M packed-int helpers. The scalar/direct marker HEX SHAs are
+  `2aba0c68...b98b` and `220df011...ef7e`; neither was flashed during the build phase.
+- Re-ran the source/artifact-bound host certificate: all 1,976 scalar/direct/CMSIS tile/batch Q7
+  cases across 76 dense dimensions remain exactly 0 LSB from the Python integer reference. Focused
+  tests pass 52/52 and the complete repository passes 834 tests with 2 intentional skips.
+- Froze separate one-cycle scalar and direct node-3 contracts. Read-only dry plans each see all
+  five configured probes, exact node-3 probe `001050299869` and PPK2 `D9BCD57B39C3`; neither output
+  directory exists. PPK2 remained off. These contracts authorize only provisional, uncalibrated
+  kernel comparison and retain the same 160 s window as the existing CMSIS capture.
+
 ## 2026-08-10 Exact-G Power-Profile Build Binding
 
 - Extended the power-profile build path so an optional exact model must be selected by a unique

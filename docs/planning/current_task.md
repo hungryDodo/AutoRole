@@ -1,15 +1,16 @@
 # Current Task
 
-## Immediate Gate: Resume The Power/Task-Cost Closed Loop
+## Immediate Gate: Exact-G Kernel Energy Comparison
 
-The release frontier and bounded G quality replication are closed. All three diagonal QAT
-validation values pass the pre-registered stability gate, and the validation median is the exact
-fold-0 artifact already profiled on node 4. Do not spend more seeds, builds or flashes on this
-quality route. The independent node-3/PPK2 digital diagnosis now passes after one exact-probe
-recover/reflash inside a bounded capture: D7 preamble, D0 gate and D5 scheduler activity are all
-observed. Do not treat the confirmed wiring as an action item. The next bounded step is one complete
-marker trace under the same firmware, explicitly excluding the service interval and retaining the
-`Calibrated=0` limitation; keep measured energy separate from proven mailbox compute latency.
+The release frontier, bounded G quality replication and one exact-G CMSIS power capture are closed.
+Do not spend more seeds on this quality route. The node-3 digital harness is confirmed and the
+service-reflash/capture path is working; it is not a human action or blocker. Scalar, direct-SMLAD
+and CMSIS marker images now bind the same fold-0 QAT checkpoint and exported weights. Host
+certification covers 1,976 scalar/direct/CMSIS tile/batch cases at exact 0 LSB. The next bounded
+increment is one scalar and one direct-SMLAD node-3 capture under separately frozen contracts, then
+compare complete inference batches against the existing CMSIS result. Keep all three measurements
+`Calibrated=0`, single-cycle and provisional; reject clipped batches and do not claim radio or
+paper-grade absolute energy.
 
 ## Focus
 
@@ -21,11 +22,9 @@ shoes, object, ambient and UWB fields are excluded. The processed artifact has s
 `869387x5x13`, fingerprint `047f0d90...6f73`, and 12/6/6 run-safe train/validation/test segments.
 The frozen S3 upper-bound gate passed; it does not yet prove that an allowed-local selector can
 realize the oracle schedule. S4 remains held out. PPK2 stays off. The user has reconfirmed the
-node-3 D0--D7 wiring is correct. The digital harness is not an open action, but the latest bounded
-source-window diagnosis now isolates a separate physical power-domain issue: PPK2 OFF and 3.0 V ON
-both leave the J-Link reference at 3.300 V, while PPK2 supplies only about 2.52 uA and the target
-does not reboot. At a convenient human-access window, inspect the node-3 SB40 cut and confirm VOUT
-lands on P22 `VDD_nRF` target side; no digital wire needs moving. Other work remains unblocked.
+node-3 D0--D7 wiring is correct. Later exact-probe recover/program/verify and valid marker captures
+supersede the earlier ambiguous source-window diagnosis. There is no current SB40, VOUT,
+digital-wire or probe action for the user; PPK2 is off between bounded captures.
 
 The single frozen S1/S2 selector execution is now complete and RED. Its result and captured stdout
 were byte-identical at SHA-256 `c468a28f...c127`; stderr was empty, the internal canonical result
