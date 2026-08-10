@@ -40,7 +40,8 @@ int main() {
   int8_t payload[AUTOROLE_MESSAGE_DIM];
   for (int slot = 0; slot < 3; ++slot) {
     for (int i = 0; i < AUTOROLE_MESSAGE_DIM; ++i) {
-      payload[i] = static_cast<int8_t>(slot * 19 + i * 13 - 40);
+      const int raw = slot * 19 + i * 13 - 40;
+      payload[i] = static_cast<int8_t>(((raw + 128) & 255) - 128);
     }
     mailbox_update(&mailbox, static_cast<uint16_t>(7 + slot), 1, payload);
   }
@@ -79,6 +80,11 @@ def _parse_vector(text: str) -> np.ndarray:
     return np.fromstring(text, sep=",", dtype=np.int16).astype(np.int8)
 
 
+def _int8_pattern(values: list[int]) -> np.ndarray:
+    wide = np.asarray(values, dtype=np.int64)
+    return (((wide + 128) % 256) - 128).astype(np.int8)
+
+
 def _run_cpp_golden(tmp_path: Path, header_dir: Path, definitions=()) -> list[str]:
     compiler = shutil.which("g++")
     if compiler is None:
@@ -114,9 +120,8 @@ def _assert_golden_lines(cpp_lines: list[str], reference: IntegerAutoRoleReferen
     state = reference.initial_state()
     slots = reference.empty_slots()
     for slot_index in range(3):
-        slots[slot_index].payload[:] = np.array(
-            [slot_index * 19 + i * 13 - 40 for i in range(reference.message_dim)],
-            dtype=np.int8,
+        slots[slot_index].payload[:] = _int8_pattern(
+            [slot_index * 19 + i * 13 - 40 for i in range(reference.message_dim)]
         )
         slots[slot_index].valid = True
 
@@ -198,9 +203,10 @@ def test_depth_three_integer_reference_matches_cpp_golden(tmp_path):
     _assert_golden_lines(cpp_lines, IntegerAutoRoleReference.from_header(header))
 
 
+@pytest.mark.parametrize("message_dim", [4, 12])
 @pytest.mark.parametrize("task_output_scale_log2", [0, 1])
 def test_continuous_q7_integer_reference_matches_cpp_golden(
-    tmp_path, task_output_scale_log2
+    tmp_path, task_output_scale_log2, message_dim
 ):
     cfg = deepcopy(load_config("configs/qat_q7_smoke.yaml"))
     cfg["model"]["quantization"][
@@ -211,7 +217,7 @@ def test_continuous_q7_integer_reference_matches_cpp_golden(
             "hidden_dim": 8,
             "sensor_embed_dim": 8,
             "msg_embed_dim": 8,
-            "message_dim": 4,
+            "message_dim": message_dim,
             "state_depth": 3,
         }
     )

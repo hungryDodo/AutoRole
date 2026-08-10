@@ -212,6 +212,13 @@ def _tensor_uint8(tensor: torch.Tensor) -> np.ndarray:
     return np.clip(round_half_away_from_zero(values), 0, 255).astype(np.uint8)
 
 
+def _int8_pattern(values: list[int]) -> np.ndarray:
+    """Map deterministic parity stimuli into int8 without implicit overflow."""
+
+    wide = np.asarray(values, dtype=np.int64)
+    return (((wide + 128) % 256) - 128).astype(np.int8)
+
+
 def verify_qat_export(
     cfg: Dict,
     model: AutoRoleCell,
@@ -228,9 +235,8 @@ def verify_qat_export(
     for slot_index in range(valid_slots):
         slots[slot_index].valid = True
         slots[slot_index].age = slot_index + 1
-        slots[slot_index].payload[:] = np.array(
-            [slot_index * 19 + index * 13 - 40 for index in range(reference.message_dim)],
-            dtype=np.int8,
+        slots[slot_index].payload[:] = _int8_pattern(
+            [slot_index * 19 + index * 13 - 40 for index in range(reference.message_dim)]
         )
     hidden = torch.zeros(1, 1, reference.hidden_dim)
     messages = torch.zeros(1, 1, max_neighbors, reference.message_dim)

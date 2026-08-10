@@ -1,5 +1,15 @@
 # Findings
 
+## 2026-08-10 Message-Dimension Export Boundary
+
+- Test-stimulus construction is part of the numerical evidence path. Relying on an out-of-range
+  Python integer cast to int8 made export behavior depend on the NumPy version and failed exactly
+  when the deployment candidate increased message dimension from 8 to 12. Explicit modulo mapping
+  keeps every stimulus within the declared int8 domain and makes Python/C++ behavior portable.
+- The failure occurred after the header write but before resource acceptance. Incremental capacity
+  reports can therefore contain an empty result set and a generated header after an exception;
+  these are failed scratch, not evidence, and must be removed before retrying from clean source.
+
 ## 2026-08-10 Runtime-To-Quality Handoff Decision
 
 - Shape-level board capacity evidence and trained-quality evidence must meet at an exact QAT

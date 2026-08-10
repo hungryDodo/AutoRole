@@ -111,6 +111,27 @@ def test_trained_qat_checkpoint_export_runs_parity_gate(tmp_path):
     assert "AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 1" in text
 
 
+def test_trained_qat_export_supports_twelve_dimensional_messages(tmp_path):
+    cfg = deepcopy(load_config("configs/qat_q7_smoke.yaml"))
+    cfg["model"].update(
+        {
+            "hidden_dim": 8,
+            "sensor_embed_dim": 8,
+            "msg_embed_dim": 8,
+            "message_dim": 12,
+            "state_depth": 3,
+        }
+    )
+    torch.manual_seed(int(cfg["seed"]))
+    checkpoint = tmp_path / "message_12_qat.pt"
+    torch.save({"model": AutoRoleCell(cfg).state_dict(), "cfg": cfg}, checkpoint)
+
+    header = tmp_path / "message_12_weights.h"
+    export_model_header(cfg, checkpoint, header)
+
+    assert "#define AUTOROLE_MESSAGE_DIM 12" in header.read_text(encoding="utf-8")
+
+
 def test_legacy_qat_checkpoint_export_verifies_discrete_action_contract(tmp_path):
     cfg = deepcopy(load_config("configs/qat_q7_smoke.yaml"))
     cfg["roles"]["mode"] = "legacy_discrete"

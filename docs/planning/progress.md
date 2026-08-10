@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-08-10 Runtime-To-QAT Screen Result And Message-12 Export Fix
+
+- Completed the frozen one-seed three-candidate CUDA screen on clean commit `998841d`. Compact/G/H
+  QAT validation AUPRC is `0.98264585/0.99886894/0.99808521`; float AutoRole validation AUPRC is
+  `0.99910667/0.99995223/0.99997987`. Compact passes the 0.95 sanity gate, G advances over compact,
+  and H stops because it does not beat G. This is a promotion screen only, not a stable mean or
+  global Pareto result. The report SHA-256 is `a56f726153e55b80c52726f9b99cbf9122f9e63cefb45a0da242b9d6dbed241e`.
+- Validation-only QAT selected epochs 16/7/8 for compact/G/H. Exact checkpoint SHA-256 values are
+  `6dc94b20...02ef`, `8b762c40...4de5`, and `197287b0...a989`. G's QAT gap from its float AutoRole
+  parent is only `0.00108329`; H's is `0.00189466`. Test metrics were emitted by the existing
+  exploratory evaluator but were not consulted by the frozen promotion decisions.
+- The first exact G resource export failed before an accepted build because its parity stimulus
+  generated 128 at message dimension 12 and NumPy 2.5 rejects out-of-range scalar-to-int8 casts.
+  A new RED regression reproduced the exact `OverflowError`. The fixed generator maps wide integer
+  stimuli into int8 using explicit two's-complement modulo semantics; the C++ golden harness uses
+  the same defined mapping instead of an implementation-dependent narrowing cast. Message
+  dimensions 4 and 12 now cross Python integer, C++ and trained QAT export paths. Focused export/QAT
+  tests pass 26/26 and `git diff --check` passes. The partial header/report were deleted and cannot
+  be mistaken for accepted resource evidence.
+
 ## 2026-08-10 Runtime-To-QAT Screen Contract
 
 - Froze a one-seed current-source screen before training: compact

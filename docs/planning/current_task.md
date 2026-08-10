@@ -148,6 +148,15 @@ learning rates/epochs/shapes from the result, and do not call any passing point 
 or globally Pareto-optimal. Test metrics may be emitted by the existing exploratory evaluator but
 are excluded from every decision; this dataset namespace was already opened by earlier work.
 
+That screen is complete. Compact reproduces validation AUPRC `0.982646`; G reaches `0.998869` and
+therefore advances, while H reaches `0.998085` and stops because it is lower-quality as well as
+larger/slower than G in this one-seed screen. G's float AutoRole/QAT gap is `0.001083`; its selected
+QAT epoch is 7 and exact checkpoint SHA-256 is `8b762c40...4de5`. The first exact export exposed an
+invalid parity stimulus: the old arithmetic generated 128 for message dimension 12 and relied on
+NumPy's former implicit int8 overflow. The parity generator now performs explicit two's-complement
+wrapping, and a 12-dimensional trained-export plus Python/C++ golden regression passes. Regenerate
+G's resource artifact from the clean fixed source before accepting any resource join.
+
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
 in either member allowlist. The S1/S2 train artifact is frozen: pending contract
