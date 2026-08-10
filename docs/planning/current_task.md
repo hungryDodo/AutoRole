@@ -164,6 +164,24 @@ an explicit uint16 firmware node ID, include it in the report and artifact-ident
 it to CMake, and require a runtime board join to match it. Rebuild the exact G artifact with
 `--node-id 4`; only that image may be flashed for the quality-bound runtime profile.
 
+The rebuilt node-4 artifact closes that one-seed loop. It binds QAT checkpoint `8b762c40...4de5`
+to artifact identity `c5b0abad...8611`, 268,863 exported parameters, 300,416 B Flash, 14,932 B
+whole static SRAM and 1,052 B planned inference scratch. OpenOCD programmed and verified firmware
+SHA `1bd742d8...af5a` on probe `001050272594`. One same-BOOT trace passes empty/full phases at
+`17.9736/18.0699 ms` p95 with 432 B minimum stack free; raw SHA is `0b731abd...e858`, and an
+independent parser reproduces all counts, p95 values and stack minima. This is the first current
+candidate with one continuous lineage from float training through QAT/int8/resource build to a
+real four-neighbor board run. Its quality evidence is still only one fold/seed and its full-mailbox
+path excludes radio airtime and energy. The next quality step may spend only two additional runs:
+fold 1/seed 13 and fold 2/seed 23 under the identical 4/4/4/24 and validation-best protocol, before
+deciding whether a validation-median trained artifact merits further board or PPK2 work. Before
+opening those two runs, freeze the decision rule as: every one of the three QAT validation AUPRC
+values must be at least 0.99 and their mean float-to-QAT validation gap must be at most 0.01. If
+either conjunction fails, stop without adding seeds. If both pass, choose the validation-median
+QAT checkpoint with lexicographic tie-break; only that checkpoint may receive one new exact
+resource/board check, and no rebuild is needed if it is the already measured fold-0 checkpoint.
+No test split participates in this decision.
+
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
 in either member allowlist. The S1/S2 train artifact is frozen: pending contract

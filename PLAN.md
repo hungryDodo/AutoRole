@@ -15,6 +15,15 @@
   capacity points and move retained G/H into a separately frozen trained-quality/QAT comparison.
   These measurements exclude radio airtime and energy; node 3/PPK2 remains a separate power-domain
   diagnostic line.
+  The first one-seed screen promotes only G: QAT validation AUPRC is 0.998869 versus compact
+  0.982646 and H 0.998085. Its exact node-4 QAT artifact uses 300,416 B Flash and 14,932 B static
+  SRAM and passes empty/four-neighbor p95 at 17.974/18.070 ms with 432 B minimum stack free. This
+  closes one trained deployment loop but not stability; add only fold-1/seed-13 and
+  fold-2/seed-23 quality runs before selecting a validation-median representative. Freeze the
+  stability gate before those runs: all three QAT validation AUPRC values must be at least 0.99
+  and their mean float-to-QAT gap must be at most 0.01. A failure stops G replication without
+  adding seeds; a pass permits only the validation-median checkpoint (lexicographic tie-break) to
+  receive one exact resource/board check if it is not already the measured fold-0 artifact.
 
 - The Indoor Fire graph-distance reconstruction gate passes both PM channels, but its approximately
   99.99% RMSE reduction is construction-level plumbing evidence: an upstream node's previous value

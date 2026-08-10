@@ -1,5 +1,33 @@
 # Progress
 
+## 2026-08-10 Exact-QAT G Resource And Real-Board Closure
+
+- Rebuilt G from clean commit `6590354` with explicit firmware node 4 and exact QAT checkpoint
+  `8b762c40...4de5`. The source-bound resource report SHA is `0553ac177c338813fbe76e110ca6d6e5d66800f0738e1ce76214fd8942e175b8`;
+  artifact identity is `c5b0abad0c90a40895d768dc2954942f84bbe268fd0724895f545e8b88128611`.
+  It has 268,863 exported parameters, 300,416 B Flash, 14,932 B whole static SRAM, 924 B activation
+  workspace plus 128 B CMSIS accumulator, and 268,660 estimated full-mailbox MACs. The linked
+  quality/resource summary reloads all checkpoint/evaluation/manifest/artifact evidence and returns
+  G as its one-row Pareto set; its report SHA is `0642da999241952f65f4c35208caea5e1beda54cd0429c0f21a76ce3a7381a40`.
+- Programmed and verified exact firmware SHA `1bd742d807ce16db75b8fb70c2c0bc752f1a6864d436d617e5aefcd704d2af5a`
+  on node 4/probe `001050272594`, then captured one same-BOOT empty-to-exact-four-neighbor trace.
+  Empty/full p95 is `17.97358594/18.06987500 ms`; both minima are 16 STEP/two MEM or more and stack
+  free is 432/432 B. The strict 20 ms and 256 B gates pass. Raw SHA-256 is
+  `0b731abd77db63d66dec38d9649469d25c98aa446ec55ca561b674dbe907e858`.
+- An independent raw parser reproduced empty/full counts (16/16 STEP, 22/30 MEM), p95 cycles
+  `1150309.5/1156472.0` and both stack minima exactly. The trace proves mailbox compute/parser
+  behavior under host relay, not radio airtime, contention or energy. The node ID is now bound in
+  the resource identity and BOOT, while probe-to-flash timing is operator-controlled rather than a
+  cryptographic device attestation.
+- Removed the temporary flash symlink and the rejected 452-byte node-mismatch trace. Retained only
+  the accepted 28 KB raw trace, compact JSON reports, exact QAT checkpoint and report-referenced
+  header/ELF/HEX plus their build tree; total exploratory tree is about 32 MB.
+- Froze the bounded stability decision before opening any additional data: run only fold 1/seed 13
+  and fold 2/seed 23 with the same protocol; require all three diagonal QAT validation AUPRC values
+  to be at least 0.99 and the mean float-to-QAT validation gap to be at most 0.01. Failure stops the
+  route without more seeds; success selects the validation-median checkpoint only. Test remains
+  unopened for this selection.
+
 ## 2026-08-10 Capacity Firmware Node-Identity Binding
 
 - The first exact-QAT G image programmed and verified on physical node 4, but its BOOT correctly

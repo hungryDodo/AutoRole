@@ -1,5 +1,22 @@
 # Findings
 
+## 2026-08-10 First Trained Joint-Deployable Candidate
+
+- G is the first current candidate to close the exact quality-to-board chain: float AutoRole
+  validation AUPRC `0.999952`, QAT validation AUPRC `0.998869`, Python/integer/C++ parity,
+  checkpoint-bound linked resources, verified flash and real empty/four-neighbor p95 below 20 ms.
+  This resolves the earlier ambiguity between a large model that merely links and a trained model
+  that retains quality and meets the current-fleet compute schedule.
+- Exact trained weights changed the linked parameter/Flash totals from the deterministic capacity
+  probe (268,863/300,416 B versus 269,311/300,804 B) because the deployment task/config contract is
+  not identical to the generic capacity probe. Shape names are insufficient evidence; comparisons
+  must use checkpoint/config/artifact hashes.
+- One fold/seed is enough to authorize bounded replication, not a final quality claim. A
+  three-run diagonal across folds and seeds is the next economical stability check; only its
+  validation-median checkpoint should receive another exact resource/board spend if needed. The
+  pre-run stability rule is conjunctive: all three QAT validation AUPRC values at least 0.99 and
+  mean float-to-QAT validation gap at most 0.01; failure does not authorize extra seeds.
+
 ## 2026-08-10 Firmware Node-Identity Finding
 
 - Probe identity, physical fleet node ID and firmware-reported node ID are distinct fields and must
