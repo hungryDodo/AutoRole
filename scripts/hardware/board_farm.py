@@ -101,6 +101,7 @@ def _build_command(
     telemetry: int = 1,
     base_period_ms: int = 20,
     identify_leds: bool = False,
+    inference_stride: int = 1,
     generated_dir: Path = DEFAULT_GENERATED_DIR,
     use_cmsis_nn: bool = False,
     cmsis_output_tile: int = 64,
@@ -109,6 +110,8 @@ def _build_command(
 ) -> list[str]:
     if use_cmsis_nn and use_direct_dsp:
         raise ValueError("CMSIS-NN and direct DSP kernels are mutually exclusive")
+    if inference_stride <= 0:
+        raise ValueError("inference stride must be positive")
     command = _west_prefix() + [
         "build",
         "-p",
@@ -125,6 +128,7 @@ def _build_command(
         f"-DAUTOROLE_TELEMETRY={telemetry}",
         "-DAUTOROLE_USB_RELAY=1",
         f"-DAUTOROLE_BASE_PERIOD_MS={base_period_ms}",
+        f"-DAUTOROLE_INFERENCE_STRIDE={inference_stride}",
         f"-DAUTOROLE_GENERATED_DIR={generated_dir.resolve()}",
         f"-DAUTOROLE_USE_CMSIS_NN={1 if use_cmsis_nn else 0}",
         f"-DAUTOROLE_CMSIS_OUTPUT_TILE={cmsis_output_tile}",
@@ -204,6 +208,7 @@ def command_build(args) -> int:
             args.telemetry,
             args.base_period_ms,
             args.identify_leds,
+            args.inference_stride,
             args.generated_dir,
             args.cmsis_nn,
             args.cmsis_output_tile,
@@ -431,6 +436,7 @@ def build_parser() -> argparse.ArgumentParser:
     build.add_argument("--build-root", type=Path, default=DEFAULT_BUILD_ROOT)
     build.add_argument("--telemetry", type=int, choices=[0, 1], default=1)
     build.add_argument("--base-period-ms", type=int, default=20)
+    build.add_argument("--inference-stride", type=int, default=1)
     build.add_argument("--generated-dir", type=Path, default=DEFAULT_GENERATED_DIR)
     build.add_argument(
         "--identify-leds",

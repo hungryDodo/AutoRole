@@ -1,5 +1,31 @@
 # Findings
 
+## 2026-08-10 Board Runtime Frontier Findings
+
+- A model that nearly fills the release Flash budget can boot and repeat inference with safe
+  reported stacks, but Flash capacity and scheduling capacity are separate boundaries. The
+  current 1,015,600-byte image runs at 61.50 ms p95 and therefore cannot be called a 20 ms
+  candidate.
+- Parameter count is an especially weak latency proxy once mailbox work is active. At about 320k
+  parameters, B moves from 13.70 ms isolated to 44.12 ms with four neighbors because its large
+  message embedding is revisited for each mailbox entry; A changes only from 20.71 to 22.31 ms.
+  Search objectives must include state/sensor/message dimensions and both empty/full mailbox MACs.
+- The largest sampled isolated pass is D at 320,359 parameters and 19.446 ms p95. It is only the
+  largest point in this frozen four-shape sample, not a global maximum or best trained model. None
+  of A--D passes 20 ms with four neighbors.
+- UART relay injection can perturb RTOS scheduling. Burst input filled the small ISR queue and
+  extensive `RX_OK` telemetry starved useful samples. `inference_stride=4` plus paced refreshes
+  produced a valid per-call profile, but the result remains mailbox-compute/parser evidence rather
+  than radio latency. Future profilers should suppress per-packet RX telemetry or add a binary
+  control channel before collecting large samples.
+- Raw acquisition must begin at a captured BOOT boundary. Starting from an already open serial
+  stream allowed old-firmware STEP rows to appear before the new BOOT; those first measurements
+  were rejected rather than filtered after seeing their values. The accepted contract discards all
+  pre-BOOT lines and filters the current-fleet result to exact `neighbors=4`.
+- Whole linked static SRAM already contains activation workspace, kernel accumulator, thread stack
+  reservations, queues and mailboxes. Runtime stack free remains a separate high-water reading;
+  neither it nor modeled scratch should be added again to linked static SRAM.
+
 ## 2026-08-09 OPPORTUNITY Positive Upper-Bound Boundary
 
 - A target-aware exact-K2 reporter oracle contains substantial task information on held S3 under

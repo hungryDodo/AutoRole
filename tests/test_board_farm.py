@@ -6,6 +6,7 @@ import runpy
 import subprocess
 import sys
 
+import pytest
 import yaml
 
 from autorole.graph.topology import named_topology
@@ -81,15 +82,22 @@ def test_board_build_exposes_measured_cmsis_kernel_schedule(tmp_path):
     command = BOARD_FARM["_build_command"](
         0,
         tmp_path / "build",
+        inference_stride=4,
         use_cmsis_nn=True,
         cmsis_output_tile=32,
         cmsis_message_batch=2,
     )
 
+    assert "-DAUTOROLE_INFERENCE_STRIDE=4" in command
     assert "-DAUTOROLE_USE_CMSIS_NN=1" in command
     assert "-DAUTOROLE_CMSIS_OUTPUT_TILE=32" in command
     assert "-DAUTOROLE_CMSIS_MESSAGE_BATCH=2" in command
     assert any(value.startswith("-DEXTRA_CONF_FILE=") for value in command)
+
+
+def test_board_build_rejects_nonpositive_inference_stride(tmp_path):
+    with pytest.raises(ValueError, match="inference stride must be positive"):
+        BOARD_FARM["_build_command"](0, tmp_path / "build", inference_stride=0)
 
 
 def test_board_build_resource_output_is_compact():

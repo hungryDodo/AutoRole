@@ -1,5 +1,46 @@
 # Progress
 
+## 2026-08-10 Node-4 Real-Board Capacity And Multi-Axis Runtime Bracket
+
+- Re-enumerated all five configured DKs and kept node 3/PPK2 untouched. Node 4 is probe
+  `001050272594` on `/dev/ttyACM8`. The first no-recover write found APPROTECT; the user-authorized
+  exact-probe recover then erased/unlocked only node 4, followed by program, verify and reset.
+- The current-source release-edge probe (`h384,se64,me192,m4,d2`, CMSIS tile 16/message batch 2)
+  links at 1,015,600 B Flash, leaving 208 B above the 32 KiB reserve, with 16,772 B whole static
+  SRAM and 2,692 B activation-plus-kernel scratch. Two BOOTs, 49 isolated STEP and 10 MEM rows
+  give p50/p95/max `61.484/61.502/69.914 ms` and 448 B minimum stack free. Raw trace SHA-256 is
+  `aefcdaa6224da216a21163d6f42363d6753da42465ffe4385e50afcb6be4c81e`; exact HEX SHA-256 is
+  `cce24756936e18ae22ffb23d4f5bf443dbff5febf4d51cce1c8920b88a0ed9d1`. This is a stable
+  near-Flash capacity point, not a 20 ms, quality, continuous-role or energy result.
+- Built and profiled four predeclared, roughly 320k-parameter shapes with the same CMSIS kernel.
+  Their linked `(parameters, Flash, static SRAM, workspace)` are A
+  `(319983,351476,15064,1028)`, B `(320023,351548,17712,3652)`, C
+  `(319887,351348,16536,2532)`, and D `(320359,351900,15712,1636)` bytes. Isolated p95 is
+  `20.715/13.705/18.271/19.446 ms`; A fails and B/C/D pass the frozen 20 ms and 256 B stack gates.
+  Raw SHA-256 values are A `b07cac74...a33a`, B `c9f9f1b0...b767`, C
+  `1b43aea6...ad4e`, and D `e9f36155...f855`.
+- Exposed the existing positive `AUTOROLE_INFERENCE_STRIDE` as a board-farm build flag after a RED
+  API test. Stride 4 changes measurement cadence only, not the measured per-call kernel cycles,
+  and prevents the UART/control plane from fully starving the profile. With exactly four current-
+  fleet neighbors, A/B/C/D p95 is `22.306/44.124/30.408/26.291 ms`; all four fail 20 ms while
+  minimum stack free remains `400/384/416/392 B`. Raw SHA-256 values are A
+  `c390f2dc...e46c7`, B `d89714ba...f9066`, C `12e46f72...faa9f`, and D
+  `8db17e2c...957ce`.
+- Rejected an initial capture that mixed pre-BOOT rows from the previous image. The accepted reader
+  discards every line until the new `AR1 BOOT` and the four-neighbor summary includes only exact
+  `neighbors=4` rows. A later C extension exposed one UART-interleaved malformed line; it was not
+  parsed or counted. High-rate RX injection also produced measurement backpressure, so the final
+  extension refreshed one four-message set per inference instead of flooding the parser.
+- The main conclusion is structural: equal parameter count and almost equal linked Flash do not
+  imply equal latency. B is fastest without neighbors but becomes slowest with four because its
+  message encoder dominates. No sampled shape satisfies both the isolated and four-neighbor 20 ms
+  gate, so a future schedule search must jointly constrain local and mailbox paths instead of
+  widening one dimension.
+- After recording the accepted raw/HEX hashes and compact metrics above, moved the three ignored
+  workspace scratch trees (about 15 MB) to the desktop trash and permanently deleted four
+  disposable `/tmp` build trees (about 288 MB). The workspace copies are recoverable from trash;
+  `/tmp` builds are not. No tracked source, dataset or paper-eligible raw artifact was removed.
+
 ## 2026-08-10 OPPORTUNITY Residual Selector v2 Design And Pure Model
 
 - Ranked three post-v1 routes under a fatal-flaw/lifecycle review. Approved only a static-anchored

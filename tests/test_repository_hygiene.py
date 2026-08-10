@@ -56,3 +56,6 @@ def test_privileged_hardware_runner_uses_numeric_device_group_ids() -> None:
     text = (ROOT / "scripts/hardware/run_privileged.sh").read_text(encoding="utf-8")
     assert "-printf '%G\\n'" in text
     assert "-printf '%g\\n'" not in text
+    assert 'OPENOCD_ROOT="${HOME}/.cache/autorole/openocd"' in text
+    assert '"${OPENOCD_ROOT}:${OPENOCD_ROOT}:ro"' in text
+    assert '-e "HOME=${HOME}"' in text

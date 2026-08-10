@@ -2,6 +2,15 @@
 
 ## 2026-08-01 Status
 
+- Current-source board capacity and raw scheduling are now separated by evidence. The 1,015,600 B
+  release-edge CMSIS image boots and repeats on node 4 with 448 B minimum stack free, but runs at
+  61.50 ms p95. In a frozen four-shape ~320k bracket, three shapes pass 20 ms with an empty mailbox;
+  no shape passes after four current-fleet neighbors are present. The fastest empty-mailbox shape
+  becomes the slowest full-mailbox shape, so subsequent NAS must jointly screen local and message
+  paths rather than optimize width, parameter count or Flash occupancy alone. These measurements
+  exclude radio airtime and energy; node 3/PPK2 remains a separate diagnostic line with no human
+  rewiring blocker.
+
 - The Indoor Fire graph-distance reconstruction gate passes both PM channels, but its approximately
   99.99% RMSE reduction is construction-level plumbing evidence: an upstream node's previous value
   is deliberately aligned with the downstream target. It does not admit a dynamic-role claim. The

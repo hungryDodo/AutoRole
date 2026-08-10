@@ -59,6 +59,42 @@ equivalence only; boot, Cortex-M4 timing, measured energy and stability remain s
 Whole linked static SRAM already contains stack and workspace reservations and must not be
 double-counted.
 
+The first current-source real-board release probe is complete on node 4/probe `001050272594`.
+Shape `h384,se64,me192,m4,d2`, CMSIS tile 16/message batch 2 and deterministic capacity weights
+link at 1,015,600 B Flash with only 208 B release headroom and 16,772 B whole static SRAM. Exact-
+probe APPROTECT recover/program/verify succeeded; two clean BOOTs produced 49 isolated STEP and
+10 MEM rows. P50/p95/max are `61.484/61.502/69.914 ms`, and the minimum reported stack free is
+448 B. It is therefore a valid near-Flash boot/run capacity point but not a 20 ms candidate, a
+trained-quality result or the final continuous-role model.
+
+The bounded raw-schedule bracket was fixed before board results. It uses node 4, the same
+CMSIS tile-16/message-batch-2 kernel, no neighbors and four seed-`20260810` multi-axis shapes near
+320k parameters: `h160,se192,me16,m12,d3`, `h96,se32,me320,m24,d3`,
+`h96,se320,me192,m12,d2`, and `h128,se96,me128,m16,d4`. Their analytical no-neighbor/full-mailbox
+MAC pairs are respectively `318236/321308`, `207448/875608`, `278620/518236`, and
+`300048/413712`. Each point requires at least 16 STEP and two MEM rows, no reset/fault, and at least
+256 B free in every reported stack. The isolated raw-inference screen passes only when p95 latency
+is below 20 ms. This is deliberately not an end-to-end radio, energy, trained-quality or maximum-
+Flash claim. Isolated results are now closed: A=`20.715 ms` p95 (FAIL), B=`13.705 ms` (PASS),
+C=`18.271 ms` (PASS), and D=`19.446 ms` (PASS). D is the largest tested isolated passing point at
+320,359 parameters, but this four-point bracket is not a proof of the global maximum.
+
+Before changing those shapes, the same four images received one current-fleet mailbox-compute
+profile. A five-board target has at most four other physical nodes, so the host injected four
+distinct, valid, zero-valued `AR1 RX` payloads after BOOT and refreshes them faster than the four-
+inference mailbox TTL. Only STEP rows with `neighbors=4` enter the primary latency summary; at
+least 16 such rows and two MEM rows are required, with the same 20 ms p95 and 256 B stack-free
+thresholds. A six-slot injection is retained only as a future-fleet stress diagnostic: its UART
+telemetry/control plane can saturate for fast candidates and cannot fail the present five-node
+gate. This isolates current-fleet mailbox model compute and parser/mailbox plumbing while holding
+the physical board and firmware constant. It is not radio airtime, contention, topology, energy
+or direct-wireless evidence. `AUTOROLE_INFERENCE_STRIDE=4` was used only to keep the UART parser
+and telemetry from starving this measurement; per-call cycle timing is unchanged. All four
+full-mailbox points fail the 20 ms gate: A/B/C/D p95 are respectively
+`22.306/44.124/30.408/26.291 ms`, with minimum stack free `400/384/416/392 B`. This proves that
+the no-neighbor winner is not the current-fleet schedule winner and that message-encoder shape is
+a first-class latency axis. It does not include radio airtime or energy.
+
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
 in either member allowlist. The S1/S2 train artifact is frozen: pending contract
