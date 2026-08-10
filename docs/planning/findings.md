@@ -1,5 +1,22 @@
 # Findings
 
+## 2026-08-10 Upward Joint-Mailbox Boundary Finding
+
+- The frozen bracket locates a local H-pass/I-fail boundary: H (`h152,se192,me8,m12,d3`) remains
+  below 20 ms with an exact four-neighbor mailbox, while the sensor-embedding increase in I crosses
+  the limit in both empty and full phases. J remains above it. The three-point ordering agrees with
+  the preregistered placement diagnostic, but the measured values—not the regression—decide pass.
+- H has about 1.086 ms empty and 0.974 ms full p95 headroom; this is useful but modest operating
+  margin. I/J still have 400--448 B minimum stack free and use only 345,796/362,724 B Flash, so
+  filling more Flash cannot rescue the 20 ms schedule. Architecture search must treat latency,
+  quality and resource reserve as separate axes.
+- The retained H and G images contain deterministic untrained capacity weights. Their real-board
+  execution establishes deployability of those shapes and kernels only. A trained float/QAT/int8
+  lineage and task metric must be bound before either can enter a resource--quality Pareto claim.
+- Privileged programming of ignored build trees needs an explicit narrow mount. Resolving the path
+  and requiring `/tmp/autorole_*` avoids mounting an arbitrary host directory while allowing the
+  host build and container programmer to refer to the same artifacts.
+
 ## 2026-08-10 Joint Mailbox Boundary Finding
 
 - Shrinking `message_embed_dim` to 8 removed the earlier four-neighbor scheduling cliff without

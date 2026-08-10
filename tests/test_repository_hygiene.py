@@ -59,3 +59,6 @@ def test_privileged_hardware_runner_uses_numeric_device_group_ids() -> None:
     assert 'OPENOCD_ROOT="${HOME}/.cache/autorole/openocd"' in text
     assert '"${OPENOCD_ROOT}:${OPENOCD_ROOT}:ro"' in text
     assert '-e "HOME=${HOME}"' in text
+    assert 'AUTOROLE_HARDWARE_TMP_ROOT:-/tmp/autorole_board_farm' in text
+    assert '/tmp/autorole_*' in text
+    assert '"${HARDWARE_TMP_ROOT}:${HARDWARE_TMP_ROOT}"' in text

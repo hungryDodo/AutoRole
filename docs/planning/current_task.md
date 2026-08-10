@@ -126,6 +126,16 @@ acceptance evidence. Use the same node 4, same-BOOT empty→exact-four profiler,
 minimums, strict p95<20 ms and stack>=256 B. Stop after these three points and preserve every
 negative result; do not tune a fourth point from partial outcomes.
 
+The upward bracket is now complete and the frozen stop rule has fired. H passes both phases at
+`18.9141/19.0259 ms` empty/full p95 with 432 B minimum stack free. I is the first sampled failure
+at `20.3974/20.9656 ms`, despite 448 B minimum stack free; J also fails at
+`21.4009/21.9789 ms` with 400 B minimum stack free. H links at 322,500 B Flash and 15,000 B whole
+static SRAM; I/J link at 345,796/362,724 B and 15,064/15,128 B. Thus the local sampled joint
+boundary is H-pass/I-fail, driven by latency rather than Flash or stack. Do not add a fourth point
+or call H a global optimum. The next systems/model step is to carry the retained G/H runtime points
+into a separately frozen trained-quality/QAT comparison with resource and integer-parity evidence;
+the capacity images use deterministic untrained weights and provide no quality claim by themselves.
+
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
 in either member allowlist. The S1/S2 train artifact is frozen: pending contract

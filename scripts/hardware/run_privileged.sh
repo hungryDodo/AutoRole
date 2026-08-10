@@ -6,6 +6,16 @@ CONTAINER_IMAGE="${AUTOROLE_HARDWARE_DOCKER_IMAGE:-nvidia/cuda:13.2.1-base-ubunt
 HOST_UID="$(id -u)"
 HOST_GID="$(id -g)"
 OPENOCD_ROOT="${HOME}/.cache/autorole/openocd"
+HARDWARE_TMP_REQUESTED="${AUTOROLE_HARDWARE_TMP_ROOT:-/tmp/autorole_board_farm}"
+mkdir -p "${HARDWARE_TMP_REQUESTED}"
+HARDWARE_TMP_ROOT="$(readlink -f "${HARDWARE_TMP_REQUESTED}")"
+case "${HARDWARE_TMP_ROOT}" in
+  /tmp/autorole_*) ;;
+  *)
+    echo "error: hardware tmp root must resolve below /tmp/autorole_*" >&2
+    exit 2
+    ;;
+esac
 
 DOCKER_ARGS=(
   run --rm --privileged
@@ -22,6 +32,7 @@ done < <(find /dev -maxdepth 1 -type c -name 'ttyACM*' -printf '%G\n' | sort -nu
 if [[ -d "${OPENOCD_ROOT}" ]]; then
   DOCKER_ARGS+=(-v "${OPENOCD_ROOT}:${OPENOCD_ROOT}:ro")
 fi
+DOCKER_ARGS+=(-v "${HARDWARE_TMP_ROOT}:${HARDWARE_TMP_ROOT}")
 
 exec docker "${DOCKER_ARGS[@]}" \
   -v /dev:/dev \

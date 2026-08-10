@@ -1,5 +1,34 @@
 # Progress
 
+## 2026-08-10 Upward Joint-Mailbox Boundary Result
+
+- Built all three predeclared shapes with the current CMSIS tile-16/message-batch-2 firmware and
+  profiled them on node 4/probe `001050272594` using the same-BOOT empty-to-exact-four-neighbor
+  contract. H (291,007 parameters, 322,500 B Flash, 15,000 B static SRAM) passes with empty/full
+  p95 `18.9141/19.0259 ms` and 432/432 B minimum stack free. I (314,303, 345,796 B, 15,064 B)
+  fails at `20.3974/20.9656 ms` with 448/448 B free. J (331,231, 362,724 B, 15,128 B) fails at
+  `21.4009/21.9789 ms` with 432/400 B free. All segments exceed the frozen 16 STEP/two MEM minima.
+- Independent raw-row parsing reproduced each STEP count, linear p95 and stack minimum exactly.
+  Raw SHA-256 values are H `2a9ce8adf1ada8ab12aec1c2287a5fdaae1338ccf8572897f24dd0cbd670df0f`,
+  I `845c95bd6ebb2618f9fcfcc08a8e5baa47c76a234a50a0227e0756b2bba0de5a`, and
+  J `1a730a882663f57066031a3441ff14f5b4c348861124696b650b5d93ca2e4660`.
+  Exact HEX hashes are H `a25a4887aca2ac7e312e695bc2f5662a02be333c556f180ca59c2c5006d14c9c`,
+  I `2f7478fb385193fea1bb292bd22d5239ada5be0f043e4bfc857a5a54cbd346d8`, and
+  J `b85cda4cfd181d5a9ace413eb67fd52eb705a35dd1c5a4d3339f75f8deb1e933`.
+- H is the largest passing point in this frozen three-shape sample and I is the first sampled
+  failure. The failure is latency, not Flash capacity or stack high-water. Stop the upward search;
+  no fourth point is authorized and neither H nor its parameter count is a global optimum.
+- The privileged hardware wrapper previously mounted only the repository, so an explicitly chosen
+  `/tmp/autorole_*` build root was invisible inside the programming container. It now resolves and
+  validates one exact `AUTOROLE_HARDWARE_TMP_ROOT` below `/tmp/autorole_*` and mounts only that path.
+  A regression checks the scoped mount contract. One J collector opened before the delayed flash
+  timed out waiting for BOOT and left a zero-byte scratch file; it was deleted and the accepted J
+  capture began before an immediate verified reflash. No partial measurements were reused.
+- After recording all compact metrics and raw/HEX hashes, permanently deleted the exact 119 MB
+  `/tmp/autorole_upward_joint_mailbox` build/capture tree; it is not recoverable and contained no
+  tracked source or paper-eligible dataset. Focused hardware/profile/hygiene tests pass 24/24, the
+  fresh full suite passes `817 passed, 2 skipped in 143.18s`, compileall and `git diff --check` pass.
+
 ## 2026-08-10 Upward Joint-Mailbox Boundary Contract
 
 - Froze one final three-point upward bracket before build or board access. All candidates retain
