@@ -1,5 +1,23 @@
 # Progress
 
+## 2026-08-10 Node-Identity-Aware Release Frontier Refresh
+
+- The first post-node-ID full run correctly failed 8 release-certificate tests because all four
+  retained resource reports bound an older `search_capacity.py`; the two planned quality runs were
+  kept unopened while this was diagnosed.
+- Rebuilt the exact same two frozen 12-shape sets under current source for scalar, direct DSP and
+  CMSIS tile-16/batch-2. All 48 link; release-fit counts remain 12/12 scalar, 12/12 direct, 0/12
+  broad CMSIS and 4/12 CMSIS-fit. The fitting frontier still has 32,976 B minimum free Flash,
+  208 B minimum margin above the reserved 32 KiB, and 18,140 B maximum whole static SRAM.
+- Replaced only the reproducible JSON fixtures and their external SHA pins. Their shared source
+  snapshot binds current `search_capacity.py` SHA `9460c373...e8a8`; shape ordering is byte-for-byte
+  unchanged. The certificate/adjacent suite passes `48 passed in 22.92s`, including the full
+  1,976-case zero-LSB host kernel matrix and adversarial source/artifact checks. The complete suite
+  passes `821 passed, 2 skipped in 143.14s`.
+- Deleted the four exact `/tmp/autorole_release_v3_*` build roots after extracting and validating
+  the retained reports, recovering about 1.27 GB. `/tmp` deletion is permanent; tracked JSON and
+  their Git history remain the reproducible evidence.
+
 ## 2026-08-10 Exact-QAT G Resource And Real-Board Closure
 
 - Rebuilt G from clean commit `6590354` with explicit firmware node 4 and exact QAT checkpoint

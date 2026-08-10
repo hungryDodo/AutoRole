@@ -1,5 +1,14 @@
 # Current Task
 
+## Immediate Gate: Bounded G Quality Replication
+
+The release-frontier source drift is closed: the same frozen shape sets were rebuilt under current
+node-identity-aware source, the 48-row certificate and 1,976-case integer kernel matrix pass, and
+the full suite is green. Proceed with only the pre-registered G fold-1/seed-13 and fold-2/seed-23
+quality runs. Do not add seeds, alter the 4/4/4/24 protocol or inspect test data. Apply the frozen
+all-runs-QAT-at-least-0.99 and mean-gap-at-most-0.01 conjunction before selecting the validation
+median checkpoint.
+
 ## Focus
 
 The active host-only route is now the one OPPORTUNITY local-observation selector feasibility gate

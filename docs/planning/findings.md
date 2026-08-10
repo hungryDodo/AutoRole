@@ -1,5 +1,19 @@
 # Findings
 
+## 2026-08-10 Release Certificate Correctly Rejected Stale Build Reports
+
+- The full suite returned 8 failures, all rooted in the same fail-closed check: the retained
+  release-frontier reports bind an older `scripts/hardware/search_capacity.py` SHA. The later
+  firmware node-identity binding changed that source after the reports were produced.
+- This is not a kernel numerical regression and must not be fixed by loosening the validator or
+  changing expected errors. Rebuilding the identical frozen shapes under current source restored
+  the certificate. All 48 candidates link; scalar/direct retain 12/12 release-fit rows, the broad
+  CMSIS set retains 0/12 and its fit set retains 4/12. The overall minimum release headroom remains
+  208 B and peak fitting static SRAM remains 18,140 B.
+- Current-source report SHAs are `740f3d6c...d4f8` (scalar), `543996fa...1e9` (direct),
+  `53000f07...4608` (broad CMSIS) and `84e9f350...1b53` (CMSIS fit). The complete certificate and
+  adjacent tests pass 48/48; the full repository passes 821 tests with 2 intentional skips.
+
 ## 2026-08-10 First Trained Joint-Deployable Candidate
 
 - G is the first current candidate to close the exact quality-to-board chain: float AutoRole

@@ -183,8 +183,8 @@
       },
       {
         "path": "scripts/hardware/search_capacity.py",
-        "sha256": "c03f69c15b81305e46bdd359b8b9f033ca624162d50c19e2fd789f31e3162bc4",
-        "size_bytes": 23629
+        "sha256": "9460c3739a17e4387522b4c34164de43de52bae636a4a2a5c60e28993810e8a8",
+        "size_bytes": 24183
       },
       {
         "path": "src/autorole/export/calibration.py",
@@ -198,8 +198,8 @@
       },
       {
         "path": "src/autorole/export/int8_export.py",
-        "sha256": "b1c00f7c91f99c78c9083a71d9219db5bb4505ec38c5c59e5fb871eb03165df1",
-        "size_bytes": 12594
+        "sha256": "6679c8387166247d491a132cdf760239130446e95bb2bf8521f10150ae9c8a0b",
+        "size_bytes": 12808
       },
       {
         "path": "src/autorole/export/integer_reference.py",
@@ -208,8 +208,8 @@
       },
       {
         "path": "src/autorole/hardware/capacity_build.py",
-        "sha256": "321f000748ae7e21c7c1de86d7a6038bc8787ec6955abfbe055c9161631c7190",
-        "size_bytes": 2381
+        "sha256": "381835d28b9c608eb44d2e1639b249b10161a5a2285c062e5cecdce1cb88008f",
+        "size_bytes": 2412
       },
       {
         "path": "src/autorole/hardware/capacity_estimates.py",
@@ -313,21 +313,21 @@
       }
     ],
     "schema": "autorole.source-snapshot-v1",
-    "sha256": "ef60634c061d61383522904fa6ecdf05f1a19223de9cec7fb14390169930661c"
+    "sha256": "1521d5a9de1b82f281a40b2ec721901c7148c8478e1d690fcea423685a8a4913"
   },
   "candidates": [
     {
       "artifact_files": {
         "diagnostic_elf": {
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/41fc3ff4337be15b8c33a9c638af0dd23e950470891e49a8e1a9fe6c73d636c5/zephyr/zephyr.elf",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/db4e8728d99410f4e38d73ee7730d14ea085aea15f29718bdcca8fdd93b858f8/zephyr/zephyr.elf",
           "purpose": "section_symbol_and_stack_diagnostics",
           "reproducible": false,
-          "sha256": "8e8e4fcd670e2612419f6c24119e985628f134615c1e80c744a6c57b9e1dcc8c",
+          "sha256": "574e84d22fda670797131f1f51adcbd4af2c8a83be48c9975402c39e47496afa",
           "size_bytes": 1781632
         },
         "firmware_image": {
           "format": "intel_hex",
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/41fc3ff4337be15b8c33a9c638af0dd23e950470891e49a8e1a9fe6c73d636c5/zephyr/zephyr.hex",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/db4e8728d99410f4e38d73ee7730d14ea085aea15f29718bdcca8fdd93b858f8/zephyr/zephyr.hex",
           "purpose": "flashable_firmware_identity",
           "reproducible": true,
           "sha256": "c2c59659730b01e34fb80f332385dad2d4d5a17099373811b09501b397e8368e",
@@ -335,7 +335,7 @@
         },
         "schema": "autorole.capacity-files-v2",
         "weights_header": {
-          "path": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/41fc3ff4337be15b8c33a9c638af0dd23e950470891e49a8e1a9fe6c73d636c5/weights_autorole.h",
+          "path": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/db4e8728d99410f4e38d73ee7730d14ea085aea15f29718bdcca8fdd93b858f8/weights_autorole.h",
           "purpose": "quantized_weights_c_header",
           "reproducible": true,
           "sha256": "f68d94c549abef30ce21693eed48196d7f810a2f9bdeeaba80e29b2b1b3edfbe",
@@ -355,7 +355,7 @@
             "zephyr": "36940db938a8f4a1e919496793ed439850a221c2"
           },
           "sdk_version": "0.16.8",
-          "source_snapshot_sha256": "ef60634c061d61383522904fa6ecdf05f1a19223de9cec7fb14390169930661c",
+          "source_snapshot_sha256": "1521d5a9de1b82f281a40b2ec721901c7148c8478e1d690fcea423685a8a4913",
           "west_version": "West version: v1.5.0"
         },
         "deployment_contract": {
@@ -473,6 +473,7 @@
         "schedule": {
           "base_period_ms": 20,
           "communication_rounds": 1,
+          "firmware_node_id": 0,
           "inference_stride": 1
         },
         "schema": "autorole.capacity-artifact-v2",
@@ -489,28 +490,28 @@
           "seed": 7
         }
       },
-      "artifact_identity_sha256": "41fc3ff4337be15b8c33a9c638af0dd23e950470891e49a8e1a9fe6c73d636c5",
-      "build_dir": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/41fc3ff4337be15b8c33a9c638af0dd23e950470891e49a8e1a9fe6c73d636c5",
+      "artifact_identity_sha256": "db4e8728d99410f4e38d73ee7730d14ea085aea15f29718bdcca8fdd93b858f8",
+      "build_dir": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/db4e8728d99410f4e38d73ee7730d14ea085aea15f29718bdcca8fdd93b858f8",
       "build_log_tail": [
-        "[119/143] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/home/dodo/.cache/autorole/zephyrproject-3.7/modules/hal/nordic/nrfx/drivers/src/nrfx_clock.c.obj",
-        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
+        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
         "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
-        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj",
-        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mem_slab.c.obj",
-        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
-        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
-        "[126/143] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/pinctrl_nrf.c.obj",
-        "[127/143] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a",
-        "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj",
-        "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
+        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
+        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
+        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
+        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[126/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
+        "[127/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
+        "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
+        "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
         "[130/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj",
-        "[131/143] Building CXX object CMakeFiles/app.dir/src/int8_nn.cpp.obj",
-        "[132/143] Linking CXX static library app/libapp.a",
-        "[133/143] Linking C static library zephyr/kernel/libkernel.a",
-        "[134/143] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/home/dodo/.cache/autorole/zephyrproject-3.7/modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c.obj",
-        "[135/143] Linking C static library modules/hal_nordic/nrfx/libmodules__hal_nordic__nrfx.a",
-        "[136/143] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_nrfx_uarte.c.obj",
-        "[137/143] Linking C static library zephyr/drivers/serial/libdrivers__serial.a",
+        "[131/143] Linking C static library zephyr/kernel/libkernel.a",
+        "[132/143] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/home/dodo/.cache/autorole/zephyrproject-3.7/modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c.obj",
+        "[133/143] Linking C static library modules/hal_nordic/nrfx/libmodules__hal_nordic__nrfx.a",
+        "[134/143] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_nrfx_uarte.c.obj",
+        "[135/143] Linking C static library zephyr/drivers/serial/libdrivers__serial.a",
+        "[136/143] Building CXX object CMakeFiles/app.dir/src/int8_nn.cpp.obj",
+        "[137/143] Linking CXX static library app/libapp.a",
         "[138/143] Linking CXX executable zephyr/zephyr_pre0.elf",
         "[139/143] Generating linker.cmd",
         "[140/143] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld",
@@ -521,10 +522,10 @@
         "           FLASH:     1014016 B         1 MB     96.70%",
         "             RAM:       15868 B       256 KB      6.05%",
         "        IDT_LIST:          0 GB        32 KB      0.00%",
-        "Generating files from /tmp/autorole_release_v2_scalar/build/scalar_mb1/41fc3ff4337be15b8c33a9c638af0dd23e950470891e49a8e1a9fe6c73d636c5/zephyr/zephyr.elf for board: nrf52840dk"
+        "Generating files from /tmp/autorole_release_v3_scalar/build/scalar_mb1/db4e8728d99410f4e38d73ee7730d14ea085aea15f29718bdcca8fdd93b858f8/zephyr/zephyr.elf for board: nrf52840dk"
       ],
       "build_passed": true,
-      "candidate_id": "h448_se128_me16_m32_d2_bp20_is1_r1_a41fc3ff4337b",
+      "candidate_id": "h448_se128_me16_m32_d2_n0_bp20_is1_r1_adb4e8728d994",
       "command": [
         "west",
         "-z",
@@ -536,9 +537,9 @@
         "nrf52840dk/nrf52840",
         "/home/dodo/projects/AutoRole/firmware/nrf52840",
         "--build-dir",
-        "/tmp/autorole_release_v2_scalar/build/scalar_mb1/41fc3ff4337be15b8c33a9c638af0dd23e950470891e49a8e1a9fe6c73d636c5",
+        "/tmp/autorole_release_v3_scalar/build/scalar_mb1/db4e8728d99410f4e38d73ee7730d14ea085aea15f29718bdcca8fdd93b858f8",
         "--",
-        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v2_scalar/generated/scalar_mb1/41fc3ff4337be15b8c33a9c638af0dd23e950470891e49a8e1a9fe6c73d636c5",
+        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v3_scalar/generated/scalar_mb1/db4e8728d99410f4e38d73ee7730d14ea085aea15f29718bdcca8fdd93b858f8",
         "-DAUTOROLE_NODE_ID=0",
         "-DAUTOROLE_DEBUG_LEDS=0",
         "-DAUTOROLE_TELEMETRY=1",
@@ -704,7 +705,7 @@
         "tensor_scratch_bytes": 1508,
         "weight_bytes_traversed_full_mailbox_proxy": 987488
       },
-      "generated_dir": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/41fc3ff4337be15b8c33a9c638af0dd23e950470891e49a8e1a9fe6c73d636c5",
+      "generated_dir": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/db4e8728d99410f4e38d73ee7730d14ea085aea15f29718bdcca8fdd93b858f8",
       "inference_stack_bytes": 1536,
       "parameters": 984999,
       "release_budget_fit": true,
@@ -823,7 +824,7 @@
             "writable": true
           }
         ],
-        "elf": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/41fc3ff4337be15b8c33a9c638af0dd23e950470891e49a8e1a9fe6c73d636c5/zephyr/zephyr.elf",
+        "elf": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/db4e8728d99410f4e38d73ee7730d14ea085aea15f29718bdcca8fdd93b858f8/zephyr/zephyr.elf",
         "exported_parameters": {
           "bytes": 984999,
           "symbols": 18
@@ -1092,6 +1093,7 @@
         "base_period_ms": 20,
         "best_case_inference_period_ms": 20,
         "communication_rounds": 1,
+        "firmware_node_id": 0,
         "inference_stride": 1
       },
       "shape": {
@@ -1116,15 +1118,15 @@
     {
       "artifact_files": {
         "diagnostic_elf": {
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/c9b6063997bd16c3181f697b5cc86f6ba6842fbfdf63e1f84d2cea121515bf13/zephyr/zephyr.elf",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/b1981fdd8265149b385b92efa8b5926405dcace3c67eccd019dda968b43ccee8/zephyr/zephyr.elf",
           "purpose": "section_symbol_and_stack_diagnostics",
           "reproducible": false,
-          "sha256": "a97769f18d3fec52c4f2a11d0b1b86b9119bb03b672e75519a7de957a9c611d1",
+          "sha256": "71e8700828462297d36afb335189f5d8ce34b0a2502c4f9c7f6f4009aa70a3a4",
           "size_bytes": 1782292
         },
         "firmware_image": {
           "format": "intel_hex",
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/c9b6063997bd16c3181f697b5cc86f6ba6842fbfdf63e1f84d2cea121515bf13/zephyr/zephyr.hex",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/b1981fdd8265149b385b92efa8b5926405dcace3c67eccd019dda968b43ccee8/zephyr/zephyr.hex",
           "purpose": "flashable_firmware_identity",
           "reproducible": true,
           "sha256": "5d70dad820b819278fdf9d692a20f7f88bc392bfd11796dc092876d1bf6be795",
@@ -1132,7 +1134,7 @@
         },
         "schema": "autorole.capacity-files-v2",
         "weights_header": {
-          "path": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/c9b6063997bd16c3181f697b5cc86f6ba6842fbfdf63e1f84d2cea121515bf13/weights_autorole.h",
+          "path": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/b1981fdd8265149b385b92efa8b5926405dcace3c67eccd019dda968b43ccee8/weights_autorole.h",
           "purpose": "quantized_weights_c_header",
           "reproducible": true,
           "sha256": "b6bb476a580781ef24ddb73144d14ce3b3dd3a67a031b816ed53322b2b8ec57d",
@@ -1152,7 +1154,7 @@
             "zephyr": "36940db938a8f4a1e919496793ed439850a221c2"
           },
           "sdk_version": "0.16.8",
-          "source_snapshot_sha256": "ef60634c061d61383522904fa6ecdf05f1a19223de9cec7fb14390169930661c",
+          "source_snapshot_sha256": "1521d5a9de1b82f281a40b2ec721901c7148c8478e1d690fcea423685a8a4913",
           "west_version": "West version: v1.5.0"
         },
         "deployment_contract": {
@@ -1270,6 +1272,7 @@
         "schedule": {
           "base_period_ms": 20,
           "communication_rounds": 1,
+          "firmware_node_id": 0,
           "inference_stride": 1
         },
         "schema": "autorole.capacity-artifact-v2",
@@ -1286,28 +1289,28 @@
           "seed": 7
         }
       },
-      "artifact_identity_sha256": "c9b6063997bd16c3181f697b5cc86f6ba6842fbfdf63e1f84d2cea121515bf13",
-      "build_dir": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/c9b6063997bd16c3181f697b5cc86f6ba6842fbfdf63e1f84d2cea121515bf13",
+      "artifact_identity_sha256": "b1981fdd8265149b385b92efa8b5926405dcace3c67eccd019dda968b43ccee8",
+      "build_dir": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/b1981fdd8265149b385b92efa8b5926405dcace3c67eccd019dda968b43ccee8",
       "build_log_tail": [
-        "[119/143] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/pinctrl_nrf.c.obj",
-        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj",
-        "[121/143] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a",
-        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
-        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
-        "[124/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
-        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj",
-        "[126/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
-        "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj",
-        "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj",
-        "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
-        "[130/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/priority_queues.c.obj",
+        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
+        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
+        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj",
+        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
+        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
+        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[126/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
+        "[127/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
+        "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
+        "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
+        "[130/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj",
         "[131/143] Linking C static library zephyr/kernel/libkernel.a",
-        "[132/143] Building CXX object CMakeFiles/app.dir/src/int8_nn.cpp.obj",
-        "[133/143] Linking CXX static library app/libapp.a",
+        "[132/143] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/home/dodo/.cache/autorole/zephyrproject-3.7/modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c.obj",
+        "[133/143] Linking C static library modules/hal_nordic/nrfx/libmodules__hal_nordic__nrfx.a",
         "[134/143] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_nrfx_uarte.c.obj",
         "[135/143] Linking C static library zephyr/drivers/serial/libdrivers__serial.a",
-        "[136/143] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/home/dodo/.cache/autorole/zephyrproject-3.7/modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c.obj",
-        "[137/143] Linking C static library modules/hal_nordic/nrfx/libmodules__hal_nordic__nrfx.a",
+        "[136/143] Building CXX object CMakeFiles/app.dir/src/int8_nn.cpp.obj",
+        "[137/143] Linking CXX static library app/libapp.a",
         "[138/143] Linking CXX executable zephyr/zephyr_pre0.elf",
         "[139/143] Generating linker.cmd",
         "[140/143] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld",
@@ -1318,10 +1321,10 @@
         "           FLASH:     1014056 B         1 MB     96.71%",
         "             RAM:       17172 B       256 KB      6.55%",
         "        IDT_LIST:          0 GB        32 KB      0.00%",
-        "Generating files from /tmp/autorole_release_v2_scalar/build/scalar_mb1/c9b6063997bd16c3181f697b5cc86f6ba6842fbfdf63e1f84d2cea121515bf13/zephyr/zephyr.elf for board: nrf52840dk"
+        "Generating files from /tmp/autorole_release_v3_scalar/build/scalar_mb1/b1981fdd8265149b385b92efa8b5926405dcace3c67eccd019dda968b43ccee8/zephyr/zephyr.elf for board: nrf52840dk"
       ],
       "build_passed": true,
-      "candidate_id": "h256_se32_me320_m12_d3_bp20_is1_r1_ac9b6063997bd",
+      "candidate_id": "h256_se32_me320_m12_d3_n0_bp20_is1_r1_ab1981fdd8265",
       "command": [
         "west",
         "-z",
@@ -1333,9 +1336,9 @@
         "nrf52840dk/nrf52840",
         "/home/dodo/projects/AutoRole/firmware/nrf52840",
         "--build-dir",
-        "/tmp/autorole_release_v2_scalar/build/scalar_mb1/c9b6063997bd16c3181f697b5cc86f6ba6842fbfdf63e1f84d2cea121515bf13",
+        "/tmp/autorole_release_v3_scalar/build/scalar_mb1/b1981fdd8265149b385b92efa8b5926405dcace3c67eccd019dda968b43ccee8",
         "--",
-        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v2_scalar/generated/scalar_mb1/c9b6063997bd16c3181f697b5cc86f6ba6842fbfdf63e1f84d2cea121515bf13",
+        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v3_scalar/generated/scalar_mb1/b1981fdd8265149b385b92efa8b5926405dcace3c67eccd019dda968b43ccee8",
         "-DAUTOROLE_NODE_ID=0",
         "-DAUTOROLE_DEBUG_LEDS=0",
         "-DAUTOROLE_TELEMETRY=1",
@@ -1504,7 +1507,7 @@
         "tensor_scratch_bytes": 3172,
         "weight_bytes_traversed_full_mailbox_proxy": 1520572
       },
-      "generated_dir": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/c9b6063997bd16c3181f697b5cc86f6ba6842fbfdf63e1f84d2cea121515bf13",
+      "generated_dir": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/b1981fdd8265149b385b92efa8b5926405dcace3c67eccd019dda968b43ccee8",
       "inference_stack_bytes": 1536,
       "parameters": 984975,
       "release_budget_fit": true,
@@ -1623,7 +1626,7 @@
             "writable": true
           }
         ],
-        "elf": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/c9b6063997bd16c3181f697b5cc86f6ba6842fbfdf63e1f84d2cea121515bf13/zephyr/zephyr.elf",
+        "elf": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/b1981fdd8265149b385b92efa8b5926405dcace3c67eccd019dda968b43ccee8/zephyr/zephyr.elf",
         "exported_parameters": {
           "bytes": 984975,
           "symbols": 20
@@ -1892,6 +1895,7 @@
         "base_period_ms": 20,
         "best_case_inference_period_ms": 20,
         "communication_rounds": 1,
+        "firmware_node_id": 0,
         "inference_stride": 1
       },
       "shape": {
@@ -1916,15 +1920,15 @@
     {
       "artifact_files": {
         "diagnostic_elf": {
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/e2f280d99dae589323afebb785ee0f39d55575f45b5ee4d3dd5ce1e8857b682c/zephyr/zephyr.elf",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/f6976edcead6feb141d7951d7a91a9b3b71081cfa3ecbe43ab2d0a14323d6b0a/zephyr/zephyr.elf",
           "purpose": "section_symbol_and_stack_diagnostics",
           "reproducible": false,
-          "sha256": "38bbc7a763951e89530ed0270c4f982a8af1195bc613fb6fd716ceda39f4755e",
+          "sha256": "0f27140e967e1808f15198c5f5fe6f652db487a679ff47044e943c2eba442379",
           "size_bytes": 1782468
         },
         "firmware_image": {
           "format": "intel_hex",
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/e2f280d99dae589323afebb785ee0f39d55575f45b5ee4d3dd5ce1e8857b682c/zephyr/zephyr.hex",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/f6976edcead6feb141d7951d7a91a9b3b71081cfa3ecbe43ab2d0a14323d6b0a/zephyr/zephyr.hex",
           "purpose": "flashable_firmware_identity",
           "reproducible": true,
           "sha256": "7220bdd86ba0e62a757b0cb7ec871924ae6d00b6f5d0df723edb73eae8634591",
@@ -1932,7 +1936,7 @@
         },
         "schema": "autorole.capacity-files-v2",
         "weights_header": {
-          "path": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/e2f280d99dae589323afebb785ee0f39d55575f45b5ee4d3dd5ce1e8857b682c/weights_autorole.h",
+          "path": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/f6976edcead6feb141d7951d7a91a9b3b71081cfa3ecbe43ab2d0a14323d6b0a/weights_autorole.h",
           "purpose": "quantized_weights_c_header",
           "reproducible": true,
           "sha256": "4563c4447906e51e6e34f621867269975f75ece1ffcaa1fe706160b3b1de7704",
@@ -1952,7 +1956,7 @@
             "zephyr": "36940db938a8f4a1e919496793ed439850a221c2"
           },
           "sdk_version": "0.16.8",
-          "source_snapshot_sha256": "ef60634c061d61383522904fa6ecdf05f1a19223de9cec7fb14390169930661c",
+          "source_snapshot_sha256": "1521d5a9de1b82f281a40b2ec721901c7148c8478e1d690fcea423685a8a4913",
           "west_version": "West version: v1.5.0"
         },
         "deployment_contract": {
@@ -2070,6 +2074,7 @@
         "schedule": {
           "base_period_ms": 20,
           "communication_rounds": 1,
+          "firmware_node_id": 0,
           "inference_stride": 1
         },
         "schema": "autorole.capacity-artifact-v2",
@@ -2086,28 +2091,28 @@
           "seed": 7
         }
       },
-      "artifact_identity_sha256": "e2f280d99dae589323afebb785ee0f39d55575f45b5ee4d3dd5ce1e8857b682c",
-      "build_dir": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/e2f280d99dae589323afebb785ee0f39d55575f45b5ee4d3dd5ce1e8857b682c",
+      "artifact_identity_sha256": "f6976edcead6feb141d7951d7a91a9b3b71081cfa3ecbe43ab2d0a14323d6b0a",
+      "build_dir": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/f6976edcead6feb141d7951d7a91a9b3b71081cfa3ecbe43ab2d0a14323d6b0a",
       "build_log_tail": [
-        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
-        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
-        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
-        "[122/143] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a",
-        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj",
-        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj",
+        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
+        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj",
+        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
+        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
+        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
+        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
         "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
-        "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
-        "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
-        "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
+        "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[127/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
+        "[128/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
         "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
         "[130/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj",
-        "[131/143] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_nrfx_uarte.c.obj",
-        "[132/143] Linking C static library zephyr/kernel/libkernel.a",
-        "[133/143] Linking C static library zephyr/drivers/serial/libdrivers__serial.a",
-        "[134/143] Building CXX object CMakeFiles/app.dir/src/int8_nn.cpp.obj",
-        "[135/143] Linking CXX static library app/libapp.a",
-        "[136/143] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/home/dodo/.cache/autorole/zephyrproject-3.7/modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c.obj",
-        "[137/143] Linking C static library modules/hal_nordic/nrfx/libmodules__hal_nordic__nrfx.a",
+        "[131/143] Linking C static library zephyr/kernel/libkernel.a",
+        "[132/143] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/home/dodo/.cache/autorole/zephyrproject-3.7/modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c.obj",
+        "[133/143] Linking C static library modules/hal_nordic/nrfx/libmodules__hal_nordic__nrfx.a",
+        "[134/143] Building C object zephyr/drivers/serial/CMakeFiles/drivers__serial.dir/uart_nrfx_uarte.c.obj",
+        "[135/143] Linking C static library zephyr/drivers/serial/libdrivers__serial.a",
+        "[136/143] Building CXX object CMakeFiles/app.dir/src/int8_nn.cpp.obj",
+        "[137/143] Linking CXX static library app/libapp.a",
         "[138/143] Linking CXX executable zephyr/zephyr_pre0.elf",
         "[139/143] Generating linker.cmd",
         "[140/143] Generating isr_tables.c, isr_tables_vt.ld, isr_tables_swi.ld",
@@ -2118,10 +2123,10 @@
         "           FLASH:     1014112 B         1 MB     96.71%",
         "             RAM:       16060 B       256 KB      6.13%",
         "        IDT_LIST:          0 GB        32 KB      0.00%",
-        "Generating files from /tmp/autorole_release_v2_scalar/build/scalar_mb1/e2f280d99dae589323afebb785ee0f39d55575f45b5ee4d3dd5ce1e8857b682c/zephyr/zephyr.elf for board: nrf52840dk"
+        "Generating files from /tmp/autorole_release_v3_scalar/build/scalar_mb1/f6976edcead6feb141d7951d7a91a9b3b71081cfa3ecbe43ab2d0a14323d6b0a/zephyr/zephyr.elf for board: nrf52840dk"
       ],
       "build_passed": true,
-      "candidate_id": "h320_se160_me16_m32_d3_bp20_is1_r1_ae2f280d99dae",
+      "candidate_id": "h320_se160_me16_m32_d3_n0_bp20_is1_r1_af6976edcead6",
       "command": [
         "west",
         "-z",
@@ -2133,9 +2138,9 @@
         "nrf52840dk/nrf52840",
         "/home/dodo/projects/AutoRole/firmware/nrf52840",
         "--build-dir",
-        "/tmp/autorole_release_v2_scalar/build/scalar_mb1/e2f280d99dae589323afebb785ee0f39d55575f45b5ee4d3dd5ce1e8857b682c",
+        "/tmp/autorole_release_v3_scalar/build/scalar_mb1/f6976edcead6feb141d7951d7a91a9b3b71081cfa3ecbe43ab2d0a14323d6b0a",
         "--",
-        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v2_scalar/generated/scalar_mb1/e2f280d99dae589323afebb785ee0f39d55575f45b5ee4d3dd5ce1e8857b682c",
+        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v3_scalar/generated/scalar_mb1/f6976edcead6feb141d7951d7a91a9b3b71081cfa3ecbe43ab2d0a14323d6b0a",
         "-DAUTOROLE_NODE_ID=0",
         "-DAUTOROLE_DEBUG_LEDS=0",
         "-DAUTOROLE_TELEMETRY=1",
@@ -2301,7 +2306,7 @@
         "tensor_scratch_bytes": 1796,
         "weight_bytes_traversed_full_mailbox_proxy": 987232
       },
-      "generated_dir": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/e2f280d99dae589323afebb785ee0f39d55575f45b5ee4d3dd5ce1e8857b682c",
+      "generated_dir": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/f6976edcead6feb141d7951d7a91a9b3b71081cfa3ecbe43ab2d0a14323d6b0a",
       "inference_stack_bytes": 1536,
       "parameters": 985063,
       "release_budget_fit": true,
@@ -2420,7 +2425,7 @@
             "writable": true
           }
         ],
-        "elf": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/e2f280d99dae589323afebb785ee0f39d55575f45b5ee4d3dd5ce1e8857b682c/zephyr/zephyr.elf",
+        "elf": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/f6976edcead6feb141d7951d7a91a9b3b71081cfa3ecbe43ab2d0a14323d6b0a/zephyr/zephyr.elf",
         "exported_parameters": {
           "bytes": 985063,
           "symbols": 20
@@ -2689,6 +2694,7 @@
         "base_period_ms": 20,
         "best_case_inference_period_ms": 20,
         "communication_rounds": 1,
+        "firmware_node_id": 0,
         "inference_stride": 1
       },
       "shape": {
@@ -2713,15 +2719,15 @@
     {
       "artifact_files": {
         "diagnostic_elf": {
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/6dc55a7b8bd7d02cd2c3467ea358c94001131f78c397b0d9bcab8bdb95ac2cfc/zephyr/zephyr.elf",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/17f0a75d6ae607c39d9c5aa641c78bea61aa00558aaa12445b713fae3050c494/zephyr/zephyr.elf",
           "purpose": "section_symbol_and_stack_diagnostics",
           "reproducible": false,
-          "sha256": "6d55cf716cf38770e249f91c83d196278755b4eb17af6c0673b206e18946cdf4",
+          "sha256": "9e1b1529989e24a54017cc19f1d608418add78208216aa16d759aec2e6e89410",
           "size_bytes": 1782348
         },
         "firmware_image": {
           "format": "intel_hex",
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/6dc55a7b8bd7d02cd2c3467ea358c94001131f78c397b0d9bcab8bdb95ac2cfc/zephyr/zephyr.hex",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/17f0a75d6ae607c39d9c5aa641c78bea61aa00558aaa12445b713fae3050c494/zephyr/zephyr.hex",
           "purpose": "flashable_firmware_identity",
           "reproducible": true,
           "sha256": "b2187f0e13f5ed8f6353782736a67dced14929751b8b6f246e8788a1388b2dd4",
@@ -2729,7 +2735,7 @@
         },
         "schema": "autorole.capacity-files-v2",
         "weights_header": {
-          "path": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/6dc55a7b8bd7d02cd2c3467ea358c94001131f78c397b0d9bcab8bdb95ac2cfc/weights_autorole.h",
+          "path": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/17f0a75d6ae607c39d9c5aa641c78bea61aa00558aaa12445b713fae3050c494/weights_autorole.h",
           "purpose": "quantized_weights_c_header",
           "reproducible": true,
           "sha256": "6c1d57ab2829674e84d5edb671b439745ea6972c229f4971aea0e2af25273008",
@@ -2749,7 +2755,7 @@
             "zephyr": "36940db938a8f4a1e919496793ed439850a221c2"
           },
           "sdk_version": "0.16.8",
-          "source_snapshot_sha256": "ef60634c061d61383522904fa6ecdf05f1a19223de9cec7fb14390169930661c",
+          "source_snapshot_sha256": "1521d5a9de1b82f281a40b2ec721901c7148c8478e1d690fcea423685a8a4913",
           "west_version": "West version: v1.5.0"
         },
         "deployment_contract": {
@@ -2867,6 +2873,7 @@
         "schedule": {
           "base_period_ms": 20,
           "communication_rounds": 1,
+          "firmware_node_id": 0,
           "inference_stride": 1
         },
         "schema": "autorole.capacity-artifact-v2",
@@ -2883,17 +2890,17 @@
           "seed": 7
         }
       },
-      "artifact_identity_sha256": "6dc55a7b8bd7d02cd2c3467ea358c94001131f78c397b0d9bcab8bdb95ac2cfc",
-      "build_dir": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/6dc55a7b8bd7d02cd2c3467ea358c94001131f78c397b0d9bcab8bdb95ac2cfc",
+      "artifact_identity_sha256": "17f0a75d6ae607c39d9c5aa641c78bea61aa00558aaa12445b713fae3050c494",
+      "build_dir": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/17f0a75d6ae607c39d9c5aa641c78bea61aa00558aaa12445b713fae3050c494",
       "build_log_tail": [
-        "[119/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
-        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
-        "[121/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
+        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
+        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj",
+        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
         "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
-        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
+        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
         "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
-        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
-        "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj",
+        "[125/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
+        "[126/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
         "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
         "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
         "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
@@ -2915,10 +2922,10 @@
         "           FLASH:     1014128 B         1 MB     96.71%",
         "             RAM:       15884 B       256 KB      6.06%",
         "        IDT_LIST:          0 GB        32 KB      0.00%",
-        "Generating files from /tmp/autorole_release_v2_scalar/build/scalar_mb1/6dc55a7b8bd7d02cd2c3467ea358c94001131f78c397b0d9bcab8bdb95ac2cfc/zephyr/zephyr.elf for board: nrf52840dk"
+        "Generating files from /tmp/autorole_release_v3_scalar/build/scalar_mb1/17f0a75d6ae607c39d9c5aa641c78bea61aa00558aaa12445b713fae3050c494/zephyr/zephyr.elf for board: nrf52840dk"
       ],
       "build_passed": true,
-      "candidate_id": "h320_se96_me64_m8_d3_bp20_is1_r1_a6dc55a7b8bd7",
+      "candidate_id": "h320_se96_me64_m8_d3_n0_bp20_is1_r1_a17f0a75d6ae6",
       "command": [
         "west",
         "-z",
@@ -2930,9 +2937,9 @@
         "nrf52840dk/nrf52840",
         "/home/dodo/projects/AutoRole/firmware/nrf52840",
         "--build-dir",
-        "/tmp/autorole_release_v2_scalar/build/scalar_mb1/6dc55a7b8bd7d02cd2c3467ea358c94001131f78c397b0d9bcab8bdb95ac2cfc",
+        "/tmp/autorole_release_v3_scalar/build/scalar_mb1/17f0a75d6ae607c39d9c5aa641c78bea61aa00558aaa12445b713fae3050c494",
         "--",
-        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v2_scalar/generated/scalar_mb1/6dc55a7b8bd7d02cd2c3467ea358c94001131f78c397b0d9bcab8bdb95ac2cfc",
+        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v3_scalar/generated/scalar_mb1/17f0a75d6ae607c39d9c5aa641c78bea61aa00558aaa12445b713fae3050c494",
         "-DAUTOROLE_NODE_ID=0",
         "-DAUTOROLE_DEBUG_LEDS=0",
         "-DAUTOROLE_TELEMETRY=1",
@@ -3098,7 +3105,7 @@
         "tensor_scratch_bytes": 1828,
         "weight_bytes_traversed_full_mailbox_proxy": 1007464
       },
-      "generated_dir": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/6dc55a7b8bd7d02cd2c3467ea358c94001131f78c397b0d9bcab8bdb95ac2cfc",
+      "generated_dir": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/17f0a75d6ae607c39d9c5aa641c78bea61aa00558aaa12445b713fae3050c494",
       "inference_stack_bytes": 1536,
       "parameters": 985079,
       "release_budget_fit": true,
@@ -3217,7 +3224,7 @@
             "writable": true
           }
         ],
-        "elf": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/6dc55a7b8bd7d02cd2c3467ea358c94001131f78c397b0d9bcab8bdb95ac2cfc/zephyr/zephyr.elf",
+        "elf": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/17f0a75d6ae607c39d9c5aa641c78bea61aa00558aaa12445b713fae3050c494/zephyr/zephyr.elf",
         "exported_parameters": {
           "bytes": 985079,
           "symbols": 20
@@ -3486,6 +3493,7 @@
         "base_period_ms": 20,
         "best_case_inference_period_ms": 20,
         "communication_rounds": 1,
+        "firmware_node_id": 0,
         "inference_stride": 1
       },
       "shape": {
@@ -3510,15 +3518,15 @@
     {
       "artifact_files": {
         "diagnostic_elf": {
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/5796f7760dda47548a5776f7c8ac15456b8eed43b33f2953b2c1d3cd486dfc9f/zephyr/zephyr.elf",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/cce9d4f2cc67f19edf9a954c9347a5f57245c4ecd1fbde663f70cd975fdc0eb6/zephyr/zephyr.elf",
           "purpose": "section_symbol_and_stack_diagnostics",
           "reproducible": false,
-          "sha256": "c20228e38fa79b4749298f48a561410c50887800d4448d4eca54718b2b0f4a77",
+          "sha256": "d375975cb49670c66e6b5fa258d7a7a16dc958cf7954d2dc35db4891991690e6",
           "size_bytes": 1779992
         },
         "firmware_image": {
           "format": "intel_hex",
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/5796f7760dda47548a5776f7c8ac15456b8eed43b33f2953b2c1d3cd486dfc9f/zephyr/zephyr.hex",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/cce9d4f2cc67f19edf9a954c9347a5f57245c4ecd1fbde663f70cd975fdc0eb6/zephyr/zephyr.hex",
           "purpose": "flashable_firmware_identity",
           "reproducible": true,
           "sha256": "9fe13ab0898f541e6273d91a2ab31f2b69c2dc037b7984c43f7e818ad2b39d4f",
@@ -3526,7 +3534,7 @@
         },
         "schema": "autorole.capacity-files-v2",
         "weights_header": {
-          "path": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/5796f7760dda47548a5776f7c8ac15456b8eed43b33f2953b2c1d3cd486dfc9f/weights_autorole.h",
+          "path": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/cce9d4f2cc67f19edf9a954c9347a5f57245c4ecd1fbde663f70cd975fdc0eb6/weights_autorole.h",
           "purpose": "quantized_weights_c_header",
           "reproducible": true,
           "sha256": "2a9007748569f162d3cf34d6a37e57b41209064a4c186962b79a0d0ab64986f4",
@@ -3546,7 +3554,7 @@
             "zephyr": "36940db938a8f4a1e919496793ed439850a221c2"
           },
           "sdk_version": "0.16.8",
-          "source_snapshot_sha256": "ef60634c061d61383522904fa6ecdf05f1a19223de9cec7fb14390169930661c",
+          "source_snapshot_sha256": "1521d5a9de1b82f281a40b2ec721901c7148c8478e1d690fcea423685a8a4913",
           "west_version": "West version: v1.5.0"
         },
         "deployment_contract": {
@@ -3664,6 +3672,7 @@
         "schedule": {
           "base_period_ms": 20,
           "communication_rounds": 1,
+          "firmware_node_id": 0,
           "inference_stride": 1
         },
         "schema": "autorole.capacity-artifact-v2",
@@ -3680,16 +3689,16 @@
           "seed": 7
         }
       },
-      "artifact_identity_sha256": "5796f7760dda47548a5776f7c8ac15456b8eed43b33f2953b2c1d3cd486dfc9f",
-      "build_dir": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/5796f7760dda47548a5776f7c8ac15456b8eed43b33f2953b2c1d3cd486dfc9f",
+      "artifact_identity_sha256": "cce9d4f2cc67f19edf9a954c9347a5f57245c4ecd1fbde663f70cd975fdc0eb6",
+      "build_dir": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/cce9d4f2cc67f19edf9a954c9347a5f57245c4ecd1fbde663f70cd975fdc0eb6",
       "build_log_tail": [
-        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj",
-        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
+        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sem.c.obj",
+        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/priority_queues.c.obj",
         "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
-        "[122/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
-        "[123/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
-        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
-        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj",
+        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
+        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
+        "[124/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
+        "[125/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
         "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
         "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
         "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
@@ -3712,10 +3721,10 @@
         "           FLASH:     1013952 B         1 MB     96.70%",
         "             RAM:       16668 B       256 KB      6.36%",
         "        IDT_LIST:          0 GB        32 KB      0.00%",
-        "Generating files from /tmp/autorole_release_v2_scalar/build/scalar_mb1/5796f7760dda47548a5776f7c8ac15456b8eed43b33f2953b2c1d3cd486dfc9f/zephyr/zephyr.elf for board: nrf52840dk"
+        "Generating files from /tmp/autorole_release_v3_scalar/build/scalar_mb1/cce9d4f2cc67f19edf9a954c9347a5f57245c4ecd1fbde663f70cd975fdc0eb6/zephyr/zephyr.elf for board: nrf52840dk"
       ],
       "build_passed": true,
-      "candidate_id": "h224_se128_me256_m16_d4_bp20_is1_r1_a5796f7760dda",
+      "candidate_id": "h224_se128_me256_m16_d4_n0_bp20_is1_r1_acce9d4f2cc67",
       "command": [
         "west",
         "-z",
@@ -3727,9 +3736,9 @@
         "nrf52840dk/nrf52840",
         "/home/dodo/projects/AutoRole/firmware/nrf52840",
         "--build-dir",
-        "/tmp/autorole_release_v2_scalar/build/scalar_mb1/5796f7760dda47548a5776f7c8ac15456b8eed43b33f2953b2c1d3cd486dfc9f",
+        "/tmp/autorole_release_v3_scalar/build/scalar_mb1/cce9d4f2cc67f19edf9a954c9347a5f57245c4ecd1fbde663f70cd975fdc0eb6",
         "--",
-        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v2_scalar/generated/scalar_mb1/5796f7760dda47548a5776f7c8ac15456b8eed43b33f2953b2c1d3cd486dfc9f",
+        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v3_scalar/generated/scalar_mb1/cce9d4f2cc67f19edf9a954c9347a5f57245c4ecd1fbde663f70cd975fdc0eb6",
         "-DAUTOROLE_NODE_ID=0",
         "-DAUTOROLE_DEBUG_LEDS=0",
         "-DAUTOROLE_TELEMETRY=1",
@@ -3898,7 +3907,7 @@
         "tensor_scratch_bytes": 2660,
         "weight_bytes_traversed_full_mailbox_proxy": 1335792
       },
-      "generated_dir": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/5796f7760dda47548a5776f7c8ac15456b8eed43b33f2953b2c1d3cd486dfc9f",
+      "generated_dir": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/cce9d4f2cc67f19edf9a954c9347a5f57245c4ecd1fbde663f70cd975fdc0eb6",
       "inference_stack_bytes": 1536,
       "parameters": 984871,
       "release_budget_fit": true,
@@ -4017,7 +4026,7 @@
             "writable": true
           }
         ],
-        "elf": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/5796f7760dda47548a5776f7c8ac15456b8eed43b33f2953b2c1d3cd486dfc9f/zephyr/zephyr.elf",
+        "elf": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/cce9d4f2cc67f19edf9a954c9347a5f57245c4ecd1fbde663f70cd975fdc0eb6/zephyr/zephyr.elf",
         "exported_parameters": {
           "bytes": 984871,
           "symbols": 22
@@ -4286,6 +4295,7 @@
         "base_period_ms": 20,
         "best_case_inference_period_ms": 20,
         "communication_rounds": 1,
+        "firmware_node_id": 0,
         "inference_stride": 1
       },
       "shape": {
@@ -4310,15 +4320,15 @@
     {
       "artifact_files": {
         "diagnostic_elf": {
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/f99e6195bb3af68615085e80769ec224a609192bd5265d235fae29c2939b0c6f/zephyr/zephyr.elf",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/856c88c887149ce92ca4fc03f486013819f63e5013d7bcf7a0a208f98dfbeafd/zephyr/zephyr.elf",
           "purpose": "section_symbol_and_stack_diagnostics",
           "reproducible": false,
-          "sha256": "e6368f9f10751814ab80b49a45c85add920baf1132ad89bc30ad90ee57b834c9",
+          "sha256": "21ec5398e0fea8be0fe776d562b4b6400fed7d5ef27bb5cada898ffef0617e25",
           "size_bytes": 1781776
         },
         "firmware_image": {
           "format": "intel_hex",
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/f99e6195bb3af68615085e80769ec224a609192bd5265d235fae29c2939b0c6f/zephyr/zephyr.hex",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/856c88c887149ce92ca4fc03f486013819f63e5013d7bcf7a0a208f98dfbeafd/zephyr/zephyr.hex",
           "purpose": "flashable_firmware_identity",
           "reproducible": true,
           "sha256": "4bc5777b4ff21ffc66a7c079863e5dc453994efe4c80f9063d1126c822a17024",
@@ -4326,7 +4336,7 @@
         },
         "schema": "autorole.capacity-files-v2",
         "weights_header": {
-          "path": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/f99e6195bb3af68615085e80769ec224a609192bd5265d235fae29c2939b0c6f/weights_autorole.h",
+          "path": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/856c88c887149ce92ca4fc03f486013819f63e5013d7bcf7a0a208f98dfbeafd/weights_autorole.h",
           "purpose": "quantized_weights_c_header",
           "reproducible": true,
           "sha256": "52c982c52f4a498ff06751fb967797cde01c21374a6830175ce31cde11bbee7d",
@@ -4346,7 +4356,7 @@
             "zephyr": "36940db938a8f4a1e919496793ed439850a221c2"
           },
           "sdk_version": "0.16.8",
-          "source_snapshot_sha256": "ef60634c061d61383522904fa6ecdf05f1a19223de9cec7fb14390169930661c",
+          "source_snapshot_sha256": "1521d5a9de1b82f281a40b2ec721901c7148c8478e1d690fcea423685a8a4913",
           "west_version": "West version: v1.5.0"
         },
         "deployment_contract": {
@@ -4464,6 +4474,7 @@
         "schedule": {
           "base_period_ms": 20,
           "communication_rounds": 1,
+          "firmware_node_id": 0,
           "inference_stride": 1
         },
         "schema": "autorole.capacity-artifact-v2",
@@ -4480,20 +4491,20 @@
           "seed": 7
         }
       },
-      "artifact_identity_sha256": "f99e6195bb3af68615085e80769ec224a609192bd5265d235fae29c2939b0c6f",
-      "build_dir": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/f99e6195bb3af68615085e80769ec224a609192bd5265d235fae29c2939b0c6f",
+      "artifact_identity_sha256": "856c88c887149ce92ca4fc03f486013819f63e5013d7bcf7a0a208f98dfbeafd",
+      "build_dir": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/856c88c887149ce92ca4fc03f486013819f63e5013d7bcf7a0a208f98dfbeafd",
       "build_log_tail": [
         "[119/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
-        "[120/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
-        "[121/143] Building C object zephyr/drivers/pinctrl/CMakeFiles/drivers__pinctrl.dir/pinctrl_nrf.c.obj",
-        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj",
-        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
-        "[124/143] Linking C static library zephyr/drivers/pinctrl/libdrivers__pinctrl.a",
-        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj",
+        "[121/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
+        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
+        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
+        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/priority_queues.c.obj",
+        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
         "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
-        "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
-        "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
-        "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
+        "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
+        "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
         "[130/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj",
         "[131/143] Linking C static library zephyr/kernel/libkernel.a",
         "[132/143] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/home/dodo/.cache/autorole/zephyrproject-3.7/modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c.obj",
@@ -4512,10 +4523,10 @@
         "           FLASH:     1014184 B         1 MB     96.72%",
         "             RAM:       16004 B       256 KB      6.11%",
         "        IDT_LIST:          0 GB        32 KB      0.00%",
-        "Generating files from /tmp/autorole_release_v2_scalar/build/scalar_mb1/f99e6195bb3af68615085e80769ec224a609192bd5265d235fae29c2939b0c6f/zephyr/zephyr.elf for board: nrf52840dk"
+        "Generating files from /tmp/autorole_release_v3_scalar/build/scalar_mb1/856c88c887149ce92ca4fc03f486013819f63e5013d7bcf7a0a208f98dfbeafd/zephyr/zephyr.elf for board: nrf52840dk"
       ],
       "build_passed": true,
-      "candidate_id": "h384_se128_me160_m4_d2_bp20_is1_r1_af99e6195bb3a",
+      "candidate_id": "h384_se128_me160_m4_d2_n0_bp20_is1_r1_a856c88c88714",
       "command": [
         "west",
         "-z",
@@ -4527,9 +4538,9 @@
         "nrf52840dk/nrf52840",
         "/home/dodo/projects/AutoRole/firmware/nrf52840",
         "--build-dir",
-        "/tmp/autorole_release_v2_scalar/build/scalar_mb1/f99e6195bb3af68615085e80769ec224a609192bd5265d235fae29c2939b0c6f",
+        "/tmp/autorole_release_v3_scalar/build/scalar_mb1/856c88c887149ce92ca4fc03f486013819f63e5013d7bcf7a0a208f98dfbeafd",
         "--",
-        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v2_scalar/generated/scalar_mb1/f99e6195bb3af68615085e80769ec224a609192bd5265d235fae29c2939b0c6f",
+        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v3_scalar/generated/scalar_mb1/856c88c887149ce92ca4fc03f486013819f63e5013d7bcf7a0a208f98dfbeafd",
         "-DAUTOROLE_NODE_ID=0",
         "-DAUTOROLE_DEBUG_LEDS=0",
         "-DAUTOROLE_TELEMETRY=1",
@@ -4698,7 +4709,7 @@
         "tensor_scratch_bytes": 1956,
         "weight_bytes_traversed_full_mailbox_proxy": 1117844
       },
-      "generated_dir": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/f99e6195bb3af68615085e80769ec224a609192bd5265d235fae29c2939b0c6f",
+      "generated_dir": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/856c88c887149ce92ca4fc03f486013819f63e5013d7bcf7a0a208f98dfbeafd",
       "inference_stack_bytes": 1536,
       "parameters": 985183,
       "release_budget_fit": true,
@@ -4817,7 +4828,7 @@
             "writable": true
           }
         ],
-        "elf": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/f99e6195bb3af68615085e80769ec224a609192bd5265d235fae29c2939b0c6f/zephyr/zephyr.elf",
+        "elf": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/856c88c887149ce92ca4fc03f486013819f63e5013d7bcf7a0a208f98dfbeafd/zephyr/zephyr.elf",
         "exported_parameters": {
           "bytes": 985183,
           "symbols": 18
@@ -5086,6 +5097,7 @@
         "base_period_ms": 20,
         "best_case_inference_period_ms": 20,
         "communication_rounds": 1,
+        "firmware_node_id": 0,
         "inference_stride": 1
       },
       "shape": {
@@ -5110,15 +5122,15 @@
     {
       "artifact_files": {
         "diagnostic_elf": {
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/10a2d01f2fa9e845ac9069c1a031720bb807455be36e429899388f22e8fd3b31/zephyr/zephyr.elf",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/5904f1488137ac7713611149c07bacc5aa9375536f33052a9cdc4b929e9ea1d0/zephyr/zephyr.elf",
           "purpose": "section_symbol_and_stack_diagnostics",
           "reproducible": false,
-          "sha256": "0e6de6e5398b8392ecf607a6facc4f23fbdf98cf4a1c228d286b56eb712417d2",
+          "sha256": "41c26f8657235292160776384ccb55e8ad93980442bd4a95f9fa7ff62f279cce",
           "size_bytes": 1782036
         },
         "firmware_image": {
           "format": "intel_hex",
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/10a2d01f2fa9e845ac9069c1a031720bb807455be36e429899388f22e8fd3b31/zephyr/zephyr.hex",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/5904f1488137ac7713611149c07bacc5aa9375536f33052a9cdc4b929e9ea1d0/zephyr/zephyr.hex",
           "purpose": "flashable_firmware_identity",
           "reproducible": true,
           "sha256": "1afeb1a9b17da747a3547ba472d00bceb0faf95c9b5c5e8227d5d6be70316198",
@@ -5126,7 +5138,7 @@
         },
         "schema": "autorole.capacity-files-v2",
         "weights_header": {
-          "path": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/10a2d01f2fa9e845ac9069c1a031720bb807455be36e429899388f22e8fd3b31/weights_autorole.h",
+          "path": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/5904f1488137ac7713611149c07bacc5aa9375536f33052a9cdc4b929e9ea1d0/weights_autorole.h",
           "purpose": "quantized_weights_c_header",
           "reproducible": true,
           "sha256": "5b3dc9111fb27366f32c30840c6e106e508ecfef5eeb104d4b3e0435fdc460f5",
@@ -5146,7 +5158,7 @@
             "zephyr": "36940db938a8f4a1e919496793ed439850a221c2"
           },
           "sdk_version": "0.16.8",
-          "source_snapshot_sha256": "ef60634c061d61383522904fa6ecdf05f1a19223de9cec7fb14390169930661c",
+          "source_snapshot_sha256": "1521d5a9de1b82f281a40b2ec721901c7148c8478e1d690fcea423685a8a4913",
           "west_version": "West version: v1.5.0"
         },
         "deployment_contract": {
@@ -5264,6 +5276,7 @@
         "schedule": {
           "base_period_ms": 20,
           "communication_rounds": 1,
+          "firmware_node_id": 0,
           "inference_stride": 1
         },
         "schema": "autorole.capacity-artifact-v2",
@@ -5280,19 +5293,19 @@
           "seed": 7
         }
       },
-      "artifact_identity_sha256": "10a2d01f2fa9e845ac9069c1a031720bb807455be36e429899388f22e8fd3b31",
-      "build_dir": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/10a2d01f2fa9e845ac9069c1a031720bb807455be36e429899388f22e8fd3b31",
+      "artifact_identity_sha256": "5904f1488137ac7713611149c07bacc5aa9375536f33052a9cdc4b929e9ea1d0",
+      "build_dir": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/5904f1488137ac7713611149c07bacc5aa9375536f33052a9cdc4b929e9ea1d0",
       "build_log_tail": [
-        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/priority_queues.c.obj",
-        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
-        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
-        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj",
-        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
-        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
-        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
-        "[126/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
-        "[127/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
-        "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
+        "[120/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
+        "[121/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
+        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/priority_queues.c.obj",
+        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
+        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
+        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
+        "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
+        "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
         "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
         "[130/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj",
         "[131/143] Linking C static library zephyr/kernel/libkernel.a",
@@ -5312,10 +5325,10 @@
         "           FLASH:     1013808 B         1 MB     96.68%",
         "             RAM:       15884 B       256 KB      6.06%",
         "        IDT_LIST:          0 GB        32 KB      0.00%",
-        "Generating files from /tmp/autorole_release_v2_scalar/build/scalar_mb1/10a2d01f2fa9e845ac9069c1a031720bb807455be36e429899388f22e8fd3b31/zephyr/zephyr.elf for board: nrf52840dk"
+        "Generating files from /tmp/autorole_release_v3_scalar/build/scalar_mb1/5904f1488137ac7713611149c07bacc5aa9375536f33052a9cdc4b929e9ea1d0/zephyr/zephyr.elf for board: nrf52840dk"
       ],
       "build_passed": true,
-      "candidate_id": "h288_se192_me128_m8_d3_bp20_is1_r1_a10a2d01f2fa9",
+      "candidate_id": "h288_se192_me128_m8_d3_n0_bp20_is1_r1_a5904f1488137",
       "command": [
         "west",
         "-z",
@@ -5327,9 +5340,9 @@
         "nrf52840dk/nrf52840",
         "/home/dodo/projects/AutoRole/firmware/nrf52840",
         "--build-dir",
-        "/tmp/autorole_release_v2_scalar/build/scalar_mb1/10a2d01f2fa9e845ac9069c1a031720bb807455be36e429899388f22e8fd3b31",
+        "/tmp/autorole_release_v3_scalar/build/scalar_mb1/5904f1488137ac7713611149c07bacc5aa9375536f33052a9cdc4b929e9ea1d0",
         "--",
-        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v2_scalar/generated/scalar_mb1/10a2d01f2fa9e845ac9069c1a031720bb807455be36e429899388f22e8fd3b31",
+        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v3_scalar/generated/scalar_mb1/5904f1488137ac7713611149c07bacc5aa9375536f33052a9cdc4b929e9ea1d0",
         "-DAUTOROLE_NODE_ID=0",
         "-DAUTOROLE_DEBUG_LEDS=0",
         "-DAUTOROLE_TELEMETRY=1",
@@ -5498,7 +5511,7 @@
         "tensor_scratch_bytes": 1892,
         "weight_bytes_traversed_full_mailbox_proxy": 1072264
       },
-      "generated_dir": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/10a2d01f2fa9e845ac9069c1a031720bb807455be36e429899388f22e8fd3b31",
+      "generated_dir": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/5904f1488137ac7713611149c07bacc5aa9375536f33052a9cdc4b929e9ea1d0",
       "inference_stack_bytes": 1536,
       "parameters": 984759,
       "release_budget_fit": true,
@@ -5617,7 +5630,7 @@
             "writable": true
           }
         ],
-        "elf": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/10a2d01f2fa9e845ac9069c1a031720bb807455be36e429899388f22e8fd3b31/zephyr/zephyr.elf",
+        "elf": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/5904f1488137ac7713611149c07bacc5aa9375536f33052a9cdc4b929e9ea1d0/zephyr/zephyr.elf",
         "exported_parameters": {
           "bytes": 984759,
           "symbols": 20
@@ -5886,6 +5899,7 @@
         "base_period_ms": 20,
         "best_case_inference_period_ms": 20,
         "communication_rounds": 1,
+        "firmware_node_id": 0,
         "inference_stride": 1
       },
       "shape": {
@@ -5910,15 +5924,15 @@
     {
       "artifact_files": {
         "diagnostic_elf": {
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/f84408de4432181941cb2e4fc8152fde2f19f3988371f5e8378c5182e075279b/zephyr/zephyr.elf",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/0424b95ead9f20341f0de2495b369ce9c382fb50664dc51512da7b361b625182/zephyr/zephyr.elf",
           "purpose": "section_symbol_and_stack_diagnostics",
           "reproducible": false,
-          "sha256": "cc5fd621a183e737c90808e147edb4827fc4fc91eff62fc936c5ff4cb41a49fe",
+          "sha256": "3c9bc7e1fee46cf89d1d4c31f8dd4e23121268405138eaafd56643cecb6888cd",
           "size_bytes": 1779632
         },
         "firmware_image": {
           "format": "intel_hex",
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/f84408de4432181941cb2e4fc8152fde2f19f3988371f5e8378c5182e075279b/zephyr/zephyr.hex",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/0424b95ead9f20341f0de2495b369ce9c382fb50664dc51512da7b361b625182/zephyr/zephyr.hex",
           "purpose": "flashable_firmware_identity",
           "reproducible": true,
           "sha256": "7ee38233ce3a302684b625f11b91f52f0e4b2c9210c53385ae67dc47b40daac4",
@@ -5926,7 +5940,7 @@
         },
         "schema": "autorole.capacity-files-v2",
         "weights_header": {
-          "path": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/f84408de4432181941cb2e4fc8152fde2f19f3988371f5e8378c5182e075279b/weights_autorole.h",
+          "path": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/0424b95ead9f20341f0de2495b369ce9c382fb50664dc51512da7b361b625182/weights_autorole.h",
           "purpose": "quantized_weights_c_header",
           "reproducible": true,
           "sha256": "32ef72135fc58ef905fcd796addee6a6e6e30a469d7b9dd921e3a35c23d08f92",
@@ -5946,7 +5960,7 @@
             "zephyr": "36940db938a8f4a1e919496793ed439850a221c2"
           },
           "sdk_version": "0.16.8",
-          "source_snapshot_sha256": "ef60634c061d61383522904fa6ecdf05f1a19223de9cec7fb14390169930661c",
+          "source_snapshot_sha256": "1521d5a9de1b82f281a40b2ec721901c7148c8478e1d690fcea423685a8a4913",
           "west_version": "West version: v1.5.0"
         },
         "deployment_contract": {
@@ -6064,6 +6078,7 @@
         "schedule": {
           "base_period_ms": 20,
           "communication_rounds": 1,
+          "firmware_node_id": 0,
           "inference_stride": 1
         },
         "schema": "autorole.capacity-artifact-v2",
@@ -6080,18 +6095,18 @@
           "seed": 7
         }
       },
-      "artifact_identity_sha256": "f84408de4432181941cb2e4fc8152fde2f19f3988371f5e8378c5182e075279b",
-      "build_dir": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/f84408de4432181941cb2e4fc8152fde2f19f3988371f5e8378c5182e075279b",
+      "artifact_identity_sha256": "0424b95ead9f20341f0de2495b369ce9c382fb50664dc51512da7b361b625182",
+      "build_dir": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/0424b95ead9f20341f0de2495b369ce9c382fb50664dc51512da7b361b625182",
       "build_log_tail": [
-        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/condvar.c.obj",
-        "[120/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
-        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj",
-        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
-        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/msg_q.c.obj",
-        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
-        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
-        "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
-        "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
+        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
+        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/system_work_q.c.obj",
+        "[122/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
+        "[123/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
+        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
+        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
+        "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mutex.c.obj",
         "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
         "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
         "[130/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj",
@@ -6112,10 +6127,10 @@
         "           FLASH:        990 KB         1 MB     96.68%",
         "             RAM:       15564 B       256 KB      5.94%",
         "        IDT_LIST:          0 GB        32 KB      0.00%",
-        "Generating files from /tmp/autorole_release_v2_scalar/build/scalar_mb1/f84408de4432181941cb2e4fc8152fde2f19f3988371f5e8378c5182e075279b/zephyr/zephyr.elf for board: nrf52840dk"
+        "Generating files from /tmp/autorole_release_v3_scalar/build/scalar_mb1/0424b95ead9f20341f0de2495b369ce9c382fb50664dc51512da7b361b625182/zephyr/zephyr.elf for board: nrf52840dk"
       ],
       "build_passed": true,
-      "candidate_id": "h256_se128_me96_m8_d4_bp20_is1_r1_af84408de4432",
+      "candidate_id": "h256_se128_me96_m8_d4_n0_bp20_is1_r1_a0424b95ead9f",
       "command": [
         "west",
         "-z",
@@ -6127,9 +6142,9 @@
         "nrf52840dk/nrf52840",
         "/home/dodo/projects/AutoRole/firmware/nrf52840",
         "--build-dir",
-        "/tmp/autorole_release_v2_scalar/build/scalar_mb1/f84408de4432181941cb2e4fc8152fde2f19f3988371f5e8378c5182e075279b",
+        "/tmp/autorole_release_v3_scalar/build/scalar_mb1/0424b95ead9f20341f0de2495b369ce9c382fb50664dc51512da7b361b625182",
         "--",
-        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v2_scalar/generated/scalar_mb1/f84408de4432181941cb2e4fc8152fde2f19f3988371f5e8378c5182e075279b",
+        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v3_scalar/generated/scalar_mb1/0424b95ead9f20341f0de2495b369ce9c382fb50664dc51512da7b361b625182",
         "-DAUTOROLE_NODE_ID=0",
         "-DAUTOROLE_DEBUG_LEDS=0",
         "-DAUTOROLE_TELEMETRY=1",
@@ -6298,7 +6313,7 @@
         "tensor_scratch_bytes": 1604,
         "weight_bytes_traversed_full_mailbox_proxy": 1034280
       },
-      "generated_dir": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/f84408de4432181941cb2e4fc8152fde2f19f3988371f5e8378c5182e075279b",
+      "generated_dir": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/0424b95ead9f20341f0de2495b369ce9c382fb50664dc51512da7b361b625182",
       "inference_stack_bytes": 1536,
       "parameters": 984695,
       "release_budget_fit": true,
@@ -6417,7 +6432,7 @@
             "writable": true
           }
         ],
-        "elf": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/f84408de4432181941cb2e4fc8152fde2f19f3988371f5e8378c5182e075279b/zephyr/zephyr.elf",
+        "elf": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/0424b95ead9f20341f0de2495b369ce9c382fb50664dc51512da7b361b625182/zephyr/zephyr.elf",
         "exported_parameters": {
           "bytes": 984695,
           "symbols": 22
@@ -6686,6 +6701,7 @@
         "base_period_ms": 20,
         "best_case_inference_period_ms": 20,
         "communication_rounds": 1,
+        "firmware_node_id": 0,
         "inference_stride": 1
       },
       "shape": {
@@ -6710,15 +6726,15 @@
     {
       "artifact_files": {
         "diagnostic_elf": {
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/4252de0c74478a65e33aa45f7b8a612db42ae829c48c660d2331764247292156/zephyr/zephyr.elf",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/add33accc408735b45c67655abeceab26625644b7ca70d856cbd4f04949dfb30/zephyr/zephyr.elf",
           "purpose": "section_symbol_and_stack_diagnostics",
           "reproducible": false,
-          "sha256": "c305e949962a016d70968671d2dc1eb9ca767e9ddd4e17b7c8930cc3bda417b1",
+          "sha256": "d9eb227f29506180b433f45c4eeeb287f079865c0021b50a3302a1964ee39c4f",
           "size_bytes": 1782900
         },
         "firmware_image": {
           "format": "intel_hex",
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/4252de0c74478a65e33aa45f7b8a612db42ae829c48c660d2331764247292156/zephyr/zephyr.hex",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/add33accc408735b45c67655abeceab26625644b7ca70d856cbd4f04949dfb30/zephyr/zephyr.hex",
           "purpose": "flashable_firmware_identity",
           "reproducible": true,
           "sha256": "aa47aab6d6a22d00a0efe456674416d494c9432757f0f640a0d60c7900cdc14c",
@@ -6726,7 +6742,7 @@
         },
         "schema": "autorole.capacity-files-v2",
         "weights_header": {
-          "path": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/4252de0c74478a65e33aa45f7b8a612db42ae829c48c660d2331764247292156/weights_autorole.h",
+          "path": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/add33accc408735b45c67655abeceab26625644b7ca70d856cbd4f04949dfb30/weights_autorole.h",
           "purpose": "quantized_weights_c_header",
           "reproducible": true,
           "sha256": "2273385c5d7745a777974160245270ced838471b81ef9336188a9dcfbe036d71",
@@ -6746,7 +6762,7 @@
             "zephyr": "36940db938a8f4a1e919496793ed439850a221c2"
           },
           "sdk_version": "0.16.8",
-          "source_snapshot_sha256": "ef60634c061d61383522904fa6ecdf05f1a19223de9cec7fb14390169930661c",
+          "source_snapshot_sha256": "1521d5a9de1b82f281a40b2ec721901c7148c8478e1d690fcea423685a8a4913",
           "west_version": "West version: v1.5.0"
         },
         "deployment_contract": {
@@ -6864,6 +6880,7 @@
         "schedule": {
           "base_period_ms": 20,
           "communication_rounds": 1,
+          "firmware_node_id": 0,
           "inference_stride": 1
         },
         "schema": "autorole.capacity-artifact-v2",
@@ -6880,17 +6897,17 @@
           "seed": 7
         }
       },
-      "artifact_identity_sha256": "4252de0c74478a65e33aa45f7b8a612db42ae829c48c660d2331764247292156",
-      "build_dir": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/4252de0c74478a65e33aa45f7b8a612db42ae829c48c660d2331764247292156",
+      "artifact_identity_sha256": "add33accc408735b45c67655abeceab26625644b7ca70d856cbd4f04949dfb30",
+      "build_dir": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/add33accc408735b45c67655abeceab26625644b7ca70d856cbd4f04949dfb30",
       "build_log_tail": [
-        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/priority_queues.c.obj",
+        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
         "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
-        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
+        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
         "[122/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
         "[123/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
-        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
         "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
-        "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
+        "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
         "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
         "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
         "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
@@ -6912,10 +6929,10 @@
         "           FLASH:     1014512 B         1 MB     96.75%",
         "             RAM:       15964 B       256 KB      6.09%",
         "        IDT_LIST:          0 GB        32 KB      0.00%",
-        "Generating files from /tmp/autorole_release_v2_scalar/build/scalar_mb1/4252de0c74478a65e33aa45f7b8a612db42ae829c48c660d2331764247292156/zephyr/zephyr.elf for board: nrf52840dk"
+        "Generating files from /tmp/autorole_release_v3_scalar/build/scalar_mb1/add33accc408735b45c67655abeceab26625644b7ca70d856cbd4f04949dfb30/zephyr/zephyr.elf for board: nrf52840dk"
       ],
       "build_passed": true,
-      "candidate_id": "h320_se32_me96_m16_d3_bp20_is1_r1_a4252de0c7447",
+      "candidate_id": "h320_se32_me96_m16_d3_n0_bp20_is1_r1_aadd33accc408",
       "command": [
         "west",
         "-z",
@@ -6927,9 +6944,9 @@
         "nrf52840dk/nrf52840",
         "/home/dodo/projects/AutoRole/firmware/nrf52840",
         "--build-dir",
-        "/tmp/autorole_release_v2_scalar/build/scalar_mb1/4252de0c74478a65e33aa45f7b8a612db42ae829c48c660d2331764247292156",
+        "/tmp/autorole_release_v3_scalar/build/scalar_mb1/add33accc408735b45c67655abeceab26625644b7ca70d856cbd4f04949dfb30",
         "--",
-        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v2_scalar/generated/scalar_mb1/4252de0c74478a65e33aa45f7b8a612db42ae829c48c660d2331764247292156",
+        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v3_scalar/generated/scalar_mb1/add33accc408735b45c67655abeceab26625644b7ca70d856cbd4f04949dfb30",
         "-DAUTOROLE_NODE_ID=0",
         "-DAUTOROLE_DEBUG_LEDS=0",
         "-DAUTOROLE_TELEMETRY=1",
@@ -7095,7 +7112,7 @@
         "tensor_scratch_bytes": 1828,
         "weight_bytes_traversed_full_mailbox_proxy": 1039248
       },
-      "generated_dir": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/4252de0c74478a65e33aa45f7b8a612db42ae829c48c660d2331764247292156",
+      "generated_dir": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/add33accc408735b45c67655abeceab26625644b7ca70d856cbd4f04949dfb30",
       "inference_stack_bytes": 1536,
       "parameters": 985447,
       "release_budget_fit": true,
@@ -7214,7 +7231,7 @@
             "writable": true
           }
         ],
-        "elf": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/4252de0c74478a65e33aa45f7b8a612db42ae829c48c660d2331764247292156/zephyr/zephyr.elf",
+        "elf": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/add33accc408735b45c67655abeceab26625644b7ca70d856cbd4f04949dfb30/zephyr/zephyr.elf",
         "exported_parameters": {
           "bytes": 985447,
           "symbols": 20
@@ -7483,6 +7500,7 @@
         "base_period_ms": 20,
         "best_case_inference_period_ms": 20,
         "communication_rounds": 1,
+        "firmware_node_id": 0,
         "inference_stride": 1
       },
       "shape": {
@@ -7507,15 +7525,15 @@
     {
       "artifact_files": {
         "diagnostic_elf": {
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/4927d4569c389175b67b073477c7e944ff3dae8957be11cd49beeb1ccc9ae6a4/zephyr/zephyr.elf",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/80e0e3c2eef89df4efd0d6118544b9a5d4917b3b8432ccbafa934ffab7bef258/zephyr/zephyr.elf",
           "purpose": "section_symbol_and_stack_diagnostics",
           "reproducible": false,
-          "sha256": "fb0fca1181073cae954deb8bed16efa735d8dcc8aad77e18d43f1b49af858c2e",
+          "sha256": "c147baf4469955e97e7af55904133cc03e6048606a4e4cff9731cd945c50fbed",
           "size_bytes": 1781112
         },
         "firmware_image": {
           "format": "intel_hex",
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/4927d4569c389175b67b073477c7e944ff3dae8957be11cd49beeb1ccc9ae6a4/zephyr/zephyr.hex",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/80e0e3c2eef89df4efd0d6118544b9a5d4917b3b8432ccbafa934ffab7bef258/zephyr/zephyr.hex",
           "purpose": "flashable_firmware_identity",
           "reproducible": true,
           "sha256": "e8fc6c67ea177fb1e5fc467c325d762c991a6e6f543711272f1c7008e5364521",
@@ -7523,7 +7541,7 @@
         },
         "schema": "autorole.capacity-files-v2",
         "weights_header": {
-          "path": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/4927d4569c389175b67b073477c7e944ff3dae8957be11cd49beeb1ccc9ae6a4/weights_autorole.h",
+          "path": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/80e0e3c2eef89df4efd0d6118544b9a5d4917b3b8432ccbafa934ffab7bef258/weights_autorole.h",
           "purpose": "quantized_weights_c_header",
           "reproducible": true,
           "sha256": "762abcee78ba625a28036bddd13de82297e19c325d85b1742e3befc41ff823a5",
@@ -7543,7 +7561,7 @@
             "zephyr": "36940db938a8f4a1e919496793ed439850a221c2"
           },
           "sdk_version": "0.16.8",
-          "source_snapshot_sha256": "ef60634c061d61383522904fa6ecdf05f1a19223de9cec7fb14390169930661c",
+          "source_snapshot_sha256": "1521d5a9de1b82f281a40b2ec721901c7148c8478e1d690fcea423685a8a4913",
           "west_version": "West version: v1.5.0"
         },
         "deployment_contract": {
@@ -7661,6 +7679,7 @@
         "schedule": {
           "base_period_ms": 20,
           "communication_rounds": 1,
+          "firmware_node_id": 0,
           "inference_stride": 1
         },
         "schema": "autorole.capacity-artifact-v2",
@@ -7677,17 +7696,17 @@
           "seed": 7
         }
       },
-      "artifact_identity_sha256": "4927d4569c389175b67b073477c7e944ff3dae8957be11cd49beeb1ccc9ae6a4",
-      "build_dir": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/4927d4569c389175b67b073477c7e944ff3dae8957be11cd49beeb1ccc9ae6a4",
+      "artifact_identity_sha256": "80e0e3c2eef89df4efd0d6118544b9a5d4917b3b8432ccbafa934ffab7bef258",
+      "build_dir": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/80e0e3c2eef89df4efd0d6118544b9a5d4917b3b8432ccbafa934ffab7bef258",
       "build_log_tail": [
-        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj",
-        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
-        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
-        "[122/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
-        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
-        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
-        "[125/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
-        "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
+        "[119/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
+        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/stack.c.obj",
+        "[121/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
+        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
+        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
+        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
+        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj",
+        "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
         "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
         "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
         "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
@@ -7709,10 +7728,10 @@
         "           FLASH:     1013552 B         1 MB     96.66%",
         "             RAM:       17660 B       256 KB      6.74%",
         "        IDT_LIST:          0 GB        32 KB      0.00%",
-        "Generating files from /tmp/autorole_release_v2_scalar/build/scalar_mb1/4927d4569c389175b67b073477c7e944ff3dae8957be11cd49beeb1ccc9ae6a4/zephyr/zephyr.elf for board: nrf52840dk"
+        "Generating files from /tmp/autorole_release_v3_scalar/build/scalar_mb1/80e0e3c2eef89df4efd0d6118544b9a5d4917b3b8432ccbafa934ffab7bef258/zephyr/zephyr.elf for board: nrf52840dk"
       ],
       "build_passed": true,
-      "candidate_id": "h256_se320_me320_m32_d2_bp20_is1_r1_a4927d4569c38",
+      "candidate_id": "h256_se320_me320_m32_d2_n0_bp20_is1_r1_a80e0e3c2eef8",
       "command": [
         "west",
         "-z",
@@ -7724,9 +7743,9 @@
         "nrf52840dk/nrf52840",
         "/home/dodo/projects/AutoRole/firmware/nrf52840",
         "--build-dir",
-        "/tmp/autorole_release_v2_scalar/build/scalar_mb1/4927d4569c389175b67b073477c7e944ff3dae8957be11cd49beeb1ccc9ae6a4",
+        "/tmp/autorole_release_v3_scalar/build/scalar_mb1/80e0e3c2eef89df4efd0d6118544b9a5d4917b3b8432ccbafa934ffab7bef258",
         "--",
-        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v2_scalar/generated/scalar_mb1/4927d4569c389175b67b073477c7e944ff3dae8957be11cd49beeb1ccc9ae6a4",
+        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v3_scalar/generated/scalar_mb1/80e0e3c2eef89df4efd0d6118544b9a5d4917b3b8432ccbafa934ffab7bef258",
         "-DAUTOROLE_NODE_ID=0",
         "-DAUTOROLE_DEBUG_LEDS=0",
         "-DAUTOROLE_TELEMETRY=1",
@@ -7895,7 +7914,7 @@
         "tensor_scratch_bytes": 3460,
         "weight_bytes_traversed_full_mailbox_proxy": 1552032
       },
-      "generated_dir": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/4927d4569c389175b67b073477c7e944ff3dae8957be11cd49beeb1ccc9ae6a4",
+      "generated_dir": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/80e0e3c2eef89df4efd0d6118544b9a5d4917b3b8432ccbafa934ffab7bef258",
       "inference_stack_bytes": 1536,
       "parameters": 984519,
       "release_budget_fit": true,
@@ -8014,7 +8033,7 @@
             "writable": true
           }
         ],
-        "elf": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/4927d4569c389175b67b073477c7e944ff3dae8957be11cd49beeb1ccc9ae6a4/zephyr/zephyr.elf",
+        "elf": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/80e0e3c2eef89df4efd0d6118544b9a5d4917b3b8432ccbafa934ffab7bef258/zephyr/zephyr.elf",
         "exported_parameters": {
           "bytes": 984519,
           "symbols": 18
@@ -8283,6 +8302,7 @@
         "base_period_ms": 20,
         "best_case_inference_period_ms": 20,
         "communication_rounds": 1,
+        "firmware_node_id": 0,
         "inference_stride": 1
       },
       "shape": {
@@ -8307,15 +8327,15 @@
     {
       "artifact_files": {
         "diagnostic_elf": {
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/c2dc3f85d89f2ce15f3e9ff625cfd1132b2d4ebdef688b05825c759aa35745bc/zephyr/zephyr.elf",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/4f8b72b0c0111b2966e14e813c8e6fdaa6a4d172c2e7582d4b0433543e51af97/zephyr/zephyr.elf",
           "purpose": "section_symbol_and_stack_diagnostics",
           "reproducible": false,
-          "sha256": "bd3c4aaccf5b40ef60782751b7292acaf3bb2c14e8f336c6dce5c4d765f90beb",
+          "sha256": "e25b5e75fb3b7a2ad174a84aeb3865228424b1c3686a04fde4ebd9123605969d",
           "size_bytes": 1782932
         },
         "firmware_image": {
           "format": "intel_hex",
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/c2dc3f85d89f2ce15f3e9ff625cfd1132b2d4ebdef688b05825c759aa35745bc/zephyr/zephyr.hex",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/4f8b72b0c0111b2966e14e813c8e6fdaa6a4d172c2e7582d4b0433543e51af97/zephyr/zephyr.hex",
           "purpose": "flashable_firmware_identity",
           "reproducible": true,
           "sha256": "c2e72ca4a7597a7cb422f8d01959d9b55a2b13414cfca1809affeb9294222116",
@@ -8323,7 +8343,7 @@
         },
         "schema": "autorole.capacity-files-v2",
         "weights_header": {
-          "path": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/c2dc3f85d89f2ce15f3e9ff625cfd1132b2d4ebdef688b05825c759aa35745bc/weights_autorole.h",
+          "path": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/4f8b72b0c0111b2966e14e813c8e6fdaa6a4d172c2e7582d4b0433543e51af97/weights_autorole.h",
           "purpose": "quantized_weights_c_header",
           "reproducible": true,
           "sha256": "83567dab6e52bd7d99942e3c2b88d94a1d8f67934719eb3cedaf8f45ebb49948",
@@ -8343,7 +8363,7 @@
             "zephyr": "36940db938a8f4a1e919496793ed439850a221c2"
           },
           "sdk_version": "0.16.8",
-          "source_snapshot_sha256": "ef60634c061d61383522904fa6ecdf05f1a19223de9cec7fb14390169930661c",
+          "source_snapshot_sha256": "1521d5a9de1b82f281a40b2ec721901c7148c8478e1d690fcea423685a8a4913",
           "west_version": "West version: v1.5.0"
         },
         "deployment_contract": {
@@ -8461,6 +8481,7 @@
         "schedule": {
           "base_period_ms": 20,
           "communication_rounds": 1,
+          "firmware_node_id": 0,
           "inference_stride": 1
         },
         "schema": "autorole.capacity-artifact-v2",
@@ -8477,19 +8498,19 @@
           "seed": 7
         }
       },
-      "artifact_identity_sha256": "c2dc3f85d89f2ce15f3e9ff625cfd1132b2d4ebdef688b05825c759aa35745bc",
-      "build_dir": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/c2dc3f85d89f2ce15f3e9ff625cfd1132b2d4ebdef688b05825c759aa35745bc",
+      "artifact_identity_sha256": "4f8b72b0c0111b2966e14e813c8e6fdaa6a4d172c2e7582d4b0433543e51af97",
+      "build_dir": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/4f8b72b0c0111b2966e14e813c8e6fdaa6a4d172c2e7582d4b0433543e51af97",
       "build_log_tail": [
-        "[119/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
-        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj",
-        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
-        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
-        "[123/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
+        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
+        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
+        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
+        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
+        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
         "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
-        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
-        "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
-        "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
-        "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[125/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
+        "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
+        "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[128/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
         "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
         "[130/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj",
         "[131/143] Linking C static library zephyr/kernel/libkernel.a",
@@ -8509,10 +8530,10 @@
         "           FLASH:     1014576 B         1 MB     96.76%",
         "             RAM:       15996 B       256 KB      6.10%",
         "        IDT_LIST:          0 GB        32 KB      0.00%",
-        "Generating files from /tmp/autorole_release_v2_scalar/build/scalar_mb1/c2dc3f85d89f2ce15f3e9ff625cfd1132b2d4ebdef688b05825c759aa35745bc/zephyr/zephyr.elf for board: nrf52840dk"
+        "Generating files from /tmp/autorole_release_v3_scalar/build/scalar_mb1/4f8b72b0c0111b2966e14e813c8e6fdaa6a4d172c2e7582d4b0433543e51af97/zephyr/zephyr.elf for board: nrf52840dk"
       ],
       "build_passed": true,
-      "candidate_id": "h288_se320_me16_m32_d3_bp20_is1_r1_ac2dc3f85d89f",
+      "candidate_id": "h288_se320_me16_m32_d3_n0_bp20_is1_r1_a4f8b72b0c011",
       "command": [
         "west",
         "-z",
@@ -8524,9 +8545,9 @@
         "nrf52840dk/nrf52840",
         "/home/dodo/projects/AutoRole/firmware/nrf52840",
         "--build-dir",
-        "/tmp/autorole_release_v2_scalar/build/scalar_mb1/c2dc3f85d89f2ce15f3e9ff625cfd1132b2d4ebdef688b05825c759aa35745bc",
+        "/tmp/autorole_release_v3_scalar/build/scalar_mb1/4f8b72b0c0111b2966e14e813c8e6fdaa6a4d172c2e7582d4b0433543e51af97",
         "--",
-        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v2_scalar/generated/scalar_mb1/c2dc3f85d89f2ce15f3e9ff625cfd1132b2d4ebdef688b05825c759aa35745bc",
+        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v3_scalar/generated/scalar_mb1/4f8b72b0c0111b2966e14e813c8e6fdaa6a4d172c2e7582d4b0433543e51af97",
         "-DAUTOROLE_NODE_ID=0",
         "-DAUTOROLE_DEBUG_LEDS=0",
         "-DAUTOROLE_TELEMETRY=1",
@@ -8692,7 +8713,7 @@
         "tensor_scratch_bytes": 1796,
         "weight_bytes_traversed_full_mailbox_proxy": 987520
       },
-      "generated_dir": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/c2dc3f85d89f2ce15f3e9ff625cfd1132b2d4ebdef688b05825c759aa35745bc",
+      "generated_dir": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/4f8b72b0c0111b2966e14e813c8e6fdaa6a4d172c2e7582d4b0433543e51af97",
       "inference_stack_bytes": 1536,
       "parameters": 985511,
       "release_budget_fit": true,
@@ -8811,7 +8832,7 @@
             "writable": true
           }
         ],
-        "elf": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/c2dc3f85d89f2ce15f3e9ff625cfd1132b2d4ebdef688b05825c759aa35745bc/zephyr/zephyr.elf",
+        "elf": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/4f8b72b0c0111b2966e14e813c8e6fdaa6a4d172c2e7582d4b0433543e51af97/zephyr/zephyr.elf",
         "exported_parameters": {
           "bytes": 985511,
           "symbols": 20
@@ -9080,6 +9101,7 @@
         "base_period_ms": 20,
         "best_case_inference_period_ms": 20,
         "communication_rounds": 1,
+        "firmware_node_id": 0,
         "inference_stride": 1
       },
       "shape": {
@@ -9104,15 +9126,15 @@
     {
       "artifact_files": {
         "diagnostic_elf": {
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/a55e2705b4c62cbc8fb3f4f21f11d8ae05947cdf8661bd11c71ce05b223aeaac/zephyr/zephyr.elf",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/f1517fe19e4ca1423694e08e6fecd1a0eb83032fedb2be2a01efccd56adb005b/zephyr/zephyr.elf",
           "purpose": "section_symbol_and_stack_diagnostics",
           "reproducible": false,
-          "sha256": "5e67bcb784cf5e6a6f3b1fb941105827611acc4f99da36e64a2d041df2880af6",
+          "sha256": "7facf0e6d6b15411fd7204f1ded84381fbb6cbfc0f36e952a7c3e6d671f4ea60",
           "size_bytes": 1781908
         },
         "firmware_image": {
           "format": "intel_hex",
-          "path": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/a55e2705b4c62cbc8fb3f4f21f11d8ae05947cdf8661bd11c71ce05b223aeaac/zephyr/zephyr.hex",
+          "path": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/f1517fe19e4ca1423694e08e6fecd1a0eb83032fedb2be2a01efccd56adb005b/zephyr/zephyr.hex",
           "purpose": "flashable_firmware_identity",
           "reproducible": true,
           "sha256": "55c267acc357bcceca352ab7ae8a4387dd66deda6a9011da3d427a08c74bc7c5",
@@ -9120,7 +9142,7 @@
         },
         "schema": "autorole.capacity-files-v2",
         "weights_header": {
-          "path": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/a55e2705b4c62cbc8fb3f4f21f11d8ae05947cdf8661bd11c71ce05b223aeaac/weights_autorole.h",
+          "path": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/f1517fe19e4ca1423694e08e6fecd1a0eb83032fedb2be2a01efccd56adb005b/weights_autorole.h",
           "purpose": "quantized_weights_c_header",
           "reproducible": true,
           "sha256": "967ccbe3c9ebb4aa04cff60c25c52015829fbefba9451e20e51b372b4b31ca50",
@@ -9140,7 +9162,7 @@
             "zephyr": "36940db938a8f4a1e919496793ed439850a221c2"
           },
           "sdk_version": "0.16.8",
-          "source_snapshot_sha256": "ef60634c061d61383522904fa6ecdf05f1a19223de9cec7fb14390169930661c",
+          "source_snapshot_sha256": "1521d5a9de1b82f281a40b2ec721901c7148c8478e1d690fcea423685a8a4913",
           "west_version": "West version: v1.5.0"
         },
         "deployment_contract": {
@@ -9258,6 +9280,7 @@
         "schedule": {
           "base_period_ms": 20,
           "communication_rounds": 1,
+          "firmware_node_id": 0,
           "inference_stride": 1
         },
         "schema": "autorole.capacity-artifact-v2",
@@ -9274,20 +9297,20 @@
           "seed": 7
         }
       },
-      "artifact_identity_sha256": "a55e2705b4c62cbc8fb3f4f21f11d8ae05947cdf8661bd11c71ce05b223aeaac",
-      "build_dir": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/a55e2705b4c62cbc8fb3f4f21f11d8ae05947cdf8661bd11c71ce05b223aeaac",
+      "artifact_identity_sha256": "f1517fe19e4ca1423694e08e6fecd1a0eb83032fedb2be2a01efccd56adb005b",
+      "build_dir": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/f1517fe19e4ca1423694e08e6fecd1a0eb83032fedb2be2a01efccd56adb005b",
       "build_log_tail": [
-        "[119/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
-        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
-        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
-        "[122/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
-        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mailbox.c.obj",
-        "[124/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
-        "[125/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
+        "[119/143] Building C object zephyr/drivers/gpio/CMakeFiles/drivers__gpio.dir/gpio_nrfx.c.obj",
+        "[120/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/xip.c.obj",
+        "[121/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/queue.c.obj",
+        "[122/143] Linking C static library zephyr/drivers/gpio/libdrivers__gpio.a",
+        "[123/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeslicing.c.obj",
+        "[124/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/thread.c.obj",
+        "[125/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/dynamic_disabled.c.obj",
         "[126/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/mempool.c.obj",
-        "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
-        "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
-        "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
+        "[127/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timeout.c.obj",
+        "[128/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/timer.c.obj",
+        "[129/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/work.c.obj",
         "[130/143] Building C object zephyr/kernel/CMakeFiles/kernel.dir/sched.c.obj",
         "[131/143] Linking C static library zephyr/kernel/libkernel.a",
         "[132/143] Building C object modules/hal_nordic/nrfx/CMakeFiles/modules__hal_nordic__nrfx.dir/home/dodo/.cache/autorole/zephyrproject-3.7/modules/hal/nordic/nrfx/drivers/src/nrfx_gpiote.c.obj",
@@ -9306,10 +9329,10 @@
         "           FLASH:     1013520 B         1 MB     96.66%",
         "             RAM:       16124 B       256 KB      6.15%",
         "        IDT_LIST:          0 GB        32 KB      0.00%",
-        "Generating files from /tmp/autorole_release_v2_scalar/build/scalar_mb1/a55e2705b4c62cbc8fb3f4f21f11d8ae05947cdf8661bd11c71ce05b223aeaac/zephyr/zephyr.elf for board: nrf52840dk"
+        "Generating files from /tmp/autorole_release_v3_scalar/build/scalar_mb1/f1517fe19e4ca1423694e08e6fecd1a0eb83032fedb2be2a01efccd56adb005b/zephyr/zephyr.elf for board: nrf52840dk"
       ],
       "build_passed": true,
-      "candidate_id": "h288_se128_me160_m32_d3_bp20_is1_r1_aa55e2705b4c6",
+      "candidate_id": "h288_se128_me160_m32_d3_n0_bp20_is1_r1_af1517fe19e4c",
       "command": [
         "west",
         "-z",
@@ -9321,9 +9344,9 @@
         "nrf52840dk/nrf52840",
         "/home/dodo/projects/AutoRole/firmware/nrf52840",
         "--build-dir",
-        "/tmp/autorole_release_v2_scalar/build/scalar_mb1/a55e2705b4c62cbc8fb3f4f21f11d8ae05947cdf8661bd11c71ce05b223aeaac",
+        "/tmp/autorole_release_v3_scalar/build/scalar_mb1/f1517fe19e4ca1423694e08e6fecd1a0eb83032fedb2be2a01efccd56adb005b",
         "--",
-        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v2_scalar/generated/scalar_mb1/a55e2705b4c62cbc8fb3f4f21f11d8ae05947cdf8661bd11c71ce05b223aeaac",
+        "-DAUTOROLE_GENERATED_DIR=/tmp/autorole_release_v3_scalar/generated/scalar_mb1/f1517fe19e4ca1423694e08e6fecd1a0eb83032fedb2be2a01efccd56adb005b",
         "-DAUTOROLE_NODE_ID=0",
         "-DAUTOROLE_DEBUG_LEDS=0",
         "-DAUTOROLE_TELEMETRY=1",
@@ -9492,7 +9515,7 @@
         "tensor_scratch_bytes": 1892,
         "weight_bytes_traversed_full_mailbox_proxy": 1139200
       },
-      "generated_dir": "/tmp/autorole_release_v2_scalar/generated/scalar_mb1/a55e2705b4c62cbc8fb3f4f21f11d8ae05947cdf8661bd11c71ce05b223aeaac",
+      "generated_dir": "/tmp/autorole_release_v3_scalar/generated/scalar_mb1/f1517fe19e4ca1423694e08e6fecd1a0eb83032fedb2be2a01efccd56adb005b",
       "inference_stack_bytes": 1536,
       "parameters": 984455,
       "release_budget_fit": true,
@@ -9611,7 +9634,7 @@
             "writable": true
           }
         ],
-        "elf": "/tmp/autorole_release_v2_scalar/build/scalar_mb1/a55e2705b4c62cbc8fb3f4f21f11d8ae05947cdf8661bd11c71ce05b223aeaac/zephyr/zephyr.elf",
+        "elf": "/tmp/autorole_release_v3_scalar/build/scalar_mb1/f1517fe19e4ca1423694e08e6fecd1a0eb83032fedb2be2a01efccd56adb005b/zephyr/zephyr.elf",
         "exported_parameters": {
           "bytes": 984455,
           "symbols": 20
@@ -9880,6 +9903,7 @@
         "base_period_ms": 20,
         "best_case_inference_period_ms": 20,
         "communication_rounds": 1,
+        "firmware_node_id": 0,
         "inference_stride": 1
       },
       "shape": {
@@ -9906,6 +9930,7 @@
   "cmsis_output_tile": null,
   "contract": "continuous_q7_v2",
   "deployment_config_sha256": "f3aaa329fbd3a8ae16674b4327840e8ab29910a9b144bb5d857e16983704858d",
+  "firmware_node_id": 0,
   "flash_layout_contract": {
     "acceptance_scope": "link_and_budget_only_no_address_boot_or_runtime",
     "acceptance_tool": {
@@ -9996,17 +10021,17 @@
   },
   "resolved_config_sha256": "4496d3328c45aae09dadcf88b82ce8c4227004b127fd82308fd9367de770b023",
   "resource_frontier": [
-    "h448_se128_me16_m32_d2_bp20_is1_r1_a41fc3ff4337b",
-    "h320_se160_me16_m32_d3_bp20_is1_r1_ae2f280d99dae",
-    "h320_se96_me64_m8_d3_bp20_is1_r1_a6dc55a7b8bd7",
-    "h224_se128_me256_m16_d4_bp20_is1_r1_a5796f7760dda",
-    "h384_se128_me160_m4_d2_bp20_is1_r1_af99e6195bb3a",
-    "h288_se192_me128_m8_d3_bp20_is1_r1_a10a2d01f2fa9",
-    "h256_se128_me96_m8_d4_bp20_is1_r1_af84408de4432",
-    "h320_se32_me96_m16_d3_bp20_is1_r1_a4252de0c7447",
-    "h256_se320_me320_m32_d2_bp20_is1_r1_a4927d4569c38",
-    "h288_se320_me16_m32_d3_bp20_is1_r1_ac2dc3f85d89f",
-    "h288_se128_me160_m32_d3_bp20_is1_r1_aa55e2705b4c6"
+    "h448_se128_me16_m32_d2_n0_bp20_is1_r1_adb4e8728d994",
+    "h320_se160_me16_m32_d3_n0_bp20_is1_r1_af6976edcead6",
+    "h320_se96_me64_m8_d3_n0_bp20_is1_r1_a17f0a75d6ae6",
+    "h224_se128_me256_m16_d4_n0_bp20_is1_r1_acce9d4f2cc67",
+    "h384_se128_me160_m4_d2_n0_bp20_is1_r1_a856c88c88714",
+    "h288_se192_me128_m8_d3_n0_bp20_is1_r1_a5904f1488137",
+    "h256_se128_me96_m8_d4_n0_bp20_is1_r1_a0424b95ead9f",
+    "h320_se32_me96_m16_d3_n0_bp20_is1_r1_aadd33accc408",
+    "h256_se320_me320_m32_d2_n0_bp20_is1_r1_a80e0e3c2eef8",
+    "h288_se320_me16_m32_d3_n0_bp20_is1_r1_a4f8b72b0c011",
+    "h288_se128_me160_m32_d3_n0_bp20_is1_r1_af1517fe19e4c"
   ],
   "role_contract": {
     "model_role_count": 5,

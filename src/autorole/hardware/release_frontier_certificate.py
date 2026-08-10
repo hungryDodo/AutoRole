@@ -12,10 +12,10 @@ from typing import Mapping, Sequence
 import numpy as np
 
 REPORT_SHA256 = {
-    "cmsis_t16_mb2.json": "db22ad2e2af33815a5152ae38d353679f1e0b5fcde842f8d055667efb591b23c",
-    "cmsis_t16_mb2_fit.json": "2faeeece8f6e784119afe7e768367f37ede94e0693ea77609cffeb4717b2340b",
-    "direct.json": "c5e17ddbc0ec6a596eaa29c9736f8c122348798e98a406c0f88d1599a784ac48",
-    "scalar.json": "c87228dcdd3d39e4215d517f53b485fd6a0fb4f719f09d20524b992e79090838",
+    "cmsis_t16_mb2.json": "53000f07ff71c18aff5f583eeaaa99d7fbf3d69e8f8a9f1f886fadf8af634608",
+    "cmsis_t16_mb2_fit.json": "84e9f350843a00d6ba4abaeff88d4d5732c5499baf4f42da03f728f4a2851b53",
+    "direct.json": "543996fa44ea1d474f2c1747de788b4425f30ee7c2af96c167d87858418421e9",
+    "scalar.json": "740f3d6c3f6e513c110fdfbe87f799e8baa12fef9bd261050e512cc43965d4f8",
 }
 EXPECTED_CANDIDATE_COUNT = 48
 EXPECTED_FIT_COUNT = 28
