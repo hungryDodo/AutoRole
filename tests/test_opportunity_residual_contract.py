@@ -24,7 +24,7 @@ def test_pending_plan_is_deterministic_and_not_ready() -> None:
     first = opportunity_residual_plan(contract, provenance)
     second = opportunity_residual_plan(contract, provenance)
     assert first == second
-    assert first["ready_to_execute"] is False
+    assert first["ready_to_execute"] is True
     assert first["archive_members_opened"] is False
     assert first["authorized_subjects"] == [1, 2]
     assert first["s3_reused"] is False
@@ -37,7 +37,7 @@ def test_cli_prints_identical_write_free_pending_plans() -> None:
     second = subprocess.run([sys.executable, str(CLI)], check=True, capture_output=True, text=True)
     assert first.stdout == second.stdout
     assert '"archive_members_opened": false' in first.stdout
-    assert '"ready_to_execute": false' in first.stdout
+    assert '"ready_to_execute": true' in first.stdout
 
 
 def test_contract_rejects_drift_and_output_escape(tmp_path: Path) -> None:
@@ -83,7 +83,7 @@ def test_source_snapshot_contains_numeric_run_and_residual_dependencies() -> Non
     assert "src/autorole/train/opportunity_information_run.py" in paths
     assert "src/autorole/train/opportunity_residual_gate.py" in paths
     assert "scripts/run_opportunity_residual_gate.py" in paths
-    assert plan["ready_to_execute"] is False
+    assert plan["ready_to_execute"] is True
     assert plan["output"] == "runs/opportunity/_exploratory/opportunity_residual_selector_gate_v2.json"
     assert plan["upstream"]["archive"]["size_bytes"] == 306636009
     assert plan["upstream"]["archive"]["sha256"].startswith("3df913b5")

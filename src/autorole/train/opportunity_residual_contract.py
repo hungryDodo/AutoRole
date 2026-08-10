@@ -30,8 +30,8 @@ TRAIN_MANIFEST = "runs/opportunity/_exploratory/opportunity_information_gate_v1_
 TRAIN_MANIFEST_SHA256 = "9b756f2317733b7d2a7df64ca80aff1dfba0c1d3f0e7f69d7ee8467077281fda"
 TRAIN_MANIFEST_INTERNAL_SHA256 = "5bf9d849c418eedc1360b239118e2015360271ac89088577af4596f9f457494b"
 TRAIN_TRACE_SHA256 = "c65c188bef54e8598671aa06fdb3dee2d6ac8debc8e0636494944dd3b89de3f8"
-YAML_CANONICAL_SHA256 = "2fe89c7012df05ec07c6a4dcfab3342a0439ec0ce113ab3c40ff841146f0212a"
-YAML_FILE_SHA256 = "fff0a1c3fafebd8b2685cec2fedcb9ab325212ca86cd5ebf982efaaadb7939ca"
+YAML_CANONICAL_SHA256 = "55285a2cf380ba6c5fd44227172bc1d8037b81258b0f62f602f035d885f4d7fe"
+YAML_FILE_SHA256 = "78c9aadbb09a0becd044584a1c2ed45bff0192b63691b63ac647e3f9884419a4"
 ARCHIVE_PATH = "/home/dodo/projects/datasets/opportunity/_downloads/opportunity_activity_recognition.zip"
 OUTPUT = "runs/opportunity/_exploratory/opportunity_residual_selector_gate_v2.json"
 CLASS_CODES = [0, 404505, 404508, 404511, 404516, 404517, 404519, 404520, 405506, 406505, 406508, 406511, 406516, 406517, 406519, 406520, 407521, 408512]
@@ -47,6 +47,7 @@ SOURCE_PATHS = (
     "src/autorole/train/opportunity_residual_model.py",
     "src/autorole/train/opportunity_residual_gate.py",
     "src/autorole/train/opportunity_residual_contract.py",
+    "src/autorole/train/opportunity_residual_run.py",
     "src/autorole/train/opportunity_selector_contract.py",
     "src/autorole/hardware/capacity_estimates.py",
     "src/autorole/utils/provenance.py",
@@ -74,8 +75,8 @@ def _validate_contract(contract: Mapping) -> None:
     if contract.get("exploratory") is not True or contract.get("paper_eligible") is not False:
         raise ValueError("residual selector must remain exploratory")
     binding = _mapping(contract.get("binding"), "binding")
-    if binding != {"state": "design_pending_source_and_contract_hashes", "execute_subjects": [1, 2], "s3_reuse": False, "s4_opened": False}:
-        raise ValueError("residual selector binding is not pending")
+    if binding != {"state": "frozen", "frozen_parent_commit": "8a2f0eef19728914b1174c94b41fad2adf175c63", "execute_subjects": [1, 2], "s3_reuse": False, "s4_opened": False}:
+        raise ValueError("residual selector frozen binding changed")
     split = _mapping(contract.get("split"), "split")
     if split.get("fit_and_crossfit_subjects") != [1, 2] or split.get("validation_subject_s3_reuse") != "forbidden":
         raise ValueError("residual selector subject boundary changed")
@@ -244,8 +245,8 @@ def opportunity_residual_plan(contract: Mapping, provenance: Mapping) -> dict:
         "authorized_subjects": [1, 2], "s3_reused": False, "s4_opened": False,
         "held_out_test_consulted": False, "archive_members_opened": False,
         "output": _output_path(contract, repository),
-        "binding_state": "design_pending_source_and_contract_hashes",
-        "ready_to_execute": False,
+        "binding_state": "frozen",
+        "ready_to_execute": True,
     }
 
 

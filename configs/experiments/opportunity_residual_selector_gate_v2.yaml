@@ -135,7 +135,8 @@ claims:
   held_out_test_consulted: false
   negative_result_scope: static_anchored_additive_residual_v2_family_only
 binding:
-  state: design_pending_source_and_contract_hashes
+  state: frozen
+  frozen_parent_commit: 8a2f0eef19728914b1174c94b41fad2adf175c63
   execute_subjects: [1, 2]
   s3_reuse: false
   s4_opened: false
