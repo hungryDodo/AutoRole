@@ -136,6 +136,18 @@ or call H a global optimum. The next systems/model step is to carry the retained
 into a separately frozen trained-quality/QAT comparison with resource and integer-parity evidence;
 the capacity images use deterministic untrained weights and provide no quality claim by themselves.
 
+The next bounded experiment is frozen as a current-source runtime-to-QAT screen before training.
+It uses only `indoor_fire_pm_fold_0`, seed 7, `external_event_validation`, the corrected float
+teacher/student/AutoRole stages at four epochs each, and QAT-Q7 with a 24-epoch upper bound and
+validation-only `best_val` checkpoint selection. The three fixed candidates are compact
+`h16,se16,me16,m8,d2`, G `h136,se224,me8,m12,d3`, and H `h152,se192,me8,m12,d3`; upstream stages
+use explicit `final` checkpoints. Compact must reproduce at validation AUPRC at least 0.95 or the
+screen is invalid. G advances to exact QAT-checkpoint export/resource parity only if it beats
+compact validation AUPRC; H advances only if it beats G. Stop after this one seed, do not tune
+learning rates/epochs/shapes from the result, and do not call any passing point statistically stable
+or globally Pareto-optimal. Test metrics may be emitted by the existing exploratory evaluator but
+are excluded from every decision; this dataset namespace was already opened by earlier work.
+
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
 in either member allowlist. The S1/S2 train artifact is frozen: pending contract

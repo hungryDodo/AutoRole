@@ -1,5 +1,16 @@
 # Findings
 
+## 2026-08-10 Runtime-To-Quality Handoff Decision
+
+- Shape-level board capacity evidence and trained-quality evidence must meet at an exact QAT
+  checkpoint, not by attaching quality to deterministic capacity weights after the fact. The first
+  screen therefore spends only one seed and validation selection; resource/board work follows only
+  for a candidate that improves on the smaller validation reference.
+- A one-seed promotion result is deliberately weak evidence. It may reject an obviously dominated
+  large shape or authorize an exact-artifact build, but it cannot establish mean quality,
+  convergence, global Pareto membership or a paper result. Repetition is deferred until a candidate
+  survives this cheaper gate.
+
 ## 2026-08-10 Upward Joint-Mailbox Boundary Finding
 
 - The frozen bracket locates a local H-pass/I-fail boundary: H (`h152,se192,me8,m12,d3`) remains

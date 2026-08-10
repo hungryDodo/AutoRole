@@ -1,5 +1,22 @@
 # Progress
 
+## 2026-08-10 Runtime-To-QAT Screen Contract
+
+- Froze a one-seed current-source screen before training: compact
+  `h16,se16,me16,m8,d2`, G `h136,se224,me8,m12,d3`, and H
+  `h152,se192,me8,m12,d3` on `indoor_fire_pm_fold_0`, seed 7 and
+  `external_event_validation`. All use four epochs each for float teacher/student/AutoRole,
+  explicit upstream `final`, a 24-epoch QAT-Q7 upper bound and validation-only `best_val` selection.
+- This is a cheap promotion gate, not a new final architecture study. Compact validation AUPRC must
+  be at least 0.95 for pipeline sanity. G advances to exact trained-checkpoint export/resource
+  evidence only if it beats compact; H advances only if it beats G. Any advance still requires
+  integer parity and exact QAT-bound resource evidence before a board write. Stop after seed 7 and
+  do not tune shape, epoch count, learning rate or selection rule from this screen. Test output is
+  excluded from all decisions.
+- The write-free dry plan on clean commit `81621e4` reports PyTorch `2.13.0+cu130`, one available
+  `NVIDIA GeForce RTX 3050 OEM`, the exact three shapes/protocol above, and no resource, runtime or
+  energy report joins.
+
 ## 2026-08-10 Upward Joint-Mailbox Boundary Result
 
 - Built all three predeclared shapes with the current CMSIS tile-16/message-batch-2 firmware and
