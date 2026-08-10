@@ -56,6 +56,7 @@ def resource_fixture(
             inference_strides=(1,),
             communication_rounds=(1,),
             base_period_ms=20,
+            node_id=3,
             checkpoint=checkpoint,
         )
     )

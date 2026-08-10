@@ -36,6 +36,7 @@ def _resource() -> dict:
             "base_period_ms": 20,
             "inference_stride": 1,
             "communication_rounds": 1,
+            "firmware_node_id": 3,
         },
     }
 
@@ -138,6 +139,15 @@ def test_runtime_report_joins_exact_artifact_graph_kernel_and_workload(tmp_path:
     }
     assert joined["raw_trace"]["sha256"] == rows[ARTIFACT_SHA]["raw_trace"]["sha256"]
     assert provenance["paper_eligible"] is True
+
+
+def test_runtime_join_rejects_resource_built_for_another_node(tmp_path: Path):
+    rows, provenance = load_deployable_runtime_report(_report(tmp_path))
+    resource = _resource()
+    resource["schedule"]["firmware_node_id"] = 0
+
+    with pytest.raises(ValueError, match="firmware node"):
+        validate_deployable_runtime_join(resource, rows[ARTIFACT_SHA], provenance)
 
 
 @pytest.mark.parametrize(

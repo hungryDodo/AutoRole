@@ -1,5 +1,14 @@
 # Findings
 
+## 2026-08-10 Firmware Node-Identity Finding
+
+- Probe identity, physical fleet node ID and firmware-reported node ID are distinct fields and must
+  agree for an artifact-bound runtime claim. Flash verification alone proves the bytes reached the
+  selected probe; it does not prove those bytes contain the intended logical node identity.
+- Node ID affects BOOT/relay routing and sender metadata. Even if dense-kernel cycles are mostly
+  value-independent, accepting node-0 firmware as node 4 would weaken topology and message-path
+  provenance. The correct response is an identity-bound rebuild, not a profiler override.
+
 ## 2026-08-10 Message-Dimension Export Boundary
 
 - Test-stimulus construction is part of the numerical evidence path. Relying on an out-of-range

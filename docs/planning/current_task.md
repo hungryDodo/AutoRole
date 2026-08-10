@@ -157,6 +157,13 @@ NumPy's former implicit int8 overflow. The parity generator now performs explici
 wrapping, and a 12-dimensional trained-export plus Python/C++ golden regression passes. Regenerate
 G's resource artifact from the clean fixed source before accepting any resource join.
 
+The clean exact G build then exposed a second artifact-binding gap before any timing was accepted:
+capacity firmware compiled `AUTOROLE_NODE_ID=0`, while the selected physical board is inventory
+node 4. The profiler rejected the first BOOT instead of relabelling it. Capacity builds now accept
+an explicit uint16 firmware node ID, include it in the report and artifact-identity schedule, pass
+it to CMake, and require a runtime board join to match it. Rebuild the exact G artifact with
+`--node-id 4`; only that image may be flashed for the quality-bound runtime profile.
+
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
 in either member allowlist. The S1/S2 train artifact is frozen: pending contract

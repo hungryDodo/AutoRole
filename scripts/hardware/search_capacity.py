@@ -136,6 +136,7 @@ def run_search(args) -> dict:
         int(value) for value in getattr(args, "communication_rounds", (1,))
     )
     base_period_ms = int(getattr(args, "base_period_ms", 20))
+    node_id = int(getattr(args, "node_id", 0))
     cmsis_message_batch = int(getattr(args, "cmsis_message_batch", 1))
     max_neighbors = int(base.get("hardware", {}).get("max_mailbox_neighbors", 6))
     if (
@@ -144,10 +145,14 @@ def run_search(args) -> dict:
         or min(inference_strides) <= 0
         or min(communication_rounds) <= 0
         or base_period_ms <= 0
+        or not 0 <= node_id <= 65535
         or cmsis_message_batch <= 0
         or cmsis_message_batch > max_neighbors
     ):
-        raise ValueError("schedule values must be positive and message batch must fit the mailbox")
+        raise ValueError(
+            "schedule values must be positive, node ID must fit uint16, and message batch "
+            "must fit the mailbox"
+        )
     if not args.cmsis_nn and cmsis_message_batch != 1:
         raise ValueError("--cmsis-message-batch requires --cmsis-nn")
     if explicit_shapes:
@@ -213,6 +218,7 @@ def run_search(args) -> dict:
         "schema_version": 2,
         "contract": quantization_contract(base),
         "board": "nrf52840dk/nrf52840",
+        "firmware_node_id": node_id,
         "source_config": str(Path(args.config).resolve()),
         "resolved_config_sha256": resolved_config_sha256,
         "deployment_config_sha256": deployment_config_sha256(base),
@@ -263,7 +269,9 @@ def run_search(args) -> dict:
         for inference_stride in inference_strides:
             for rounds in communication_rounds:
                 cfg = candidate_config_shape(base, shape)
-                schedule_slug = f"bp{base_period_ms}_is{inference_stride}_r{rounds}"
+                schedule_slug = (
+                    f"n{node_id}_bp{base_period_ms}_is{inference_stride}_r{rounds}"
+                )
                 variant = (
                     "direct_dsp_mb1"
                     if args.direct_dsp
@@ -313,6 +321,7 @@ def run_search(args) -> dict:
                     "weight_source": weight_source_identity,
                     "shape": shape.as_dict(),
                     "schedule": {
+                        "firmware_node_id": node_id,
                         "base_period_ms": base_period_ms,
                         "inference_stride": inference_stride,
                         "communication_rounds": rounds,
@@ -343,6 +352,7 @@ def run_search(args) -> dict:
                     args.direct_dsp,
                     inference_stride=inference_stride,
                     base_period_ms=base_period_ms,
+                    node_id=node_id,
                 )
                 row = {
                     "candidate_id": candidate_id,
@@ -356,6 +366,7 @@ def run_search(args) -> dict:
                     else None,
                     "shape": shape.as_dict(),
                     "schedule": {
+                        "firmware_node_id": node_id,
                         "base_period_ms": base_period_ms,
                         "inference_stride": inference_stride,
                         "communication_rounds": rounds,
@@ -501,6 +512,12 @@ def main() -> None:
         help="analytical traffic/compute scenarios; not a synchronized firmware protocol",
     )
     parser.add_argument("--base-period-ms", type=int, default=20)
+    parser.add_argument(
+        "--node-id",
+        type=int,
+        default=0,
+        help="firmware node identity compiled into BOOT, relay, and message metadata",
+    )
     parser.add_argument(
         "--layout-manifest", type=Path, default=DEFAULT_LAYOUT_MANIFEST
     )

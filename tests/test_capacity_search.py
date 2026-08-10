@@ -100,6 +100,7 @@ def test_capacity_build_uses_generated_weights_and_matching_dimensions():
         Path("/tmp/zephyr"),
         1024,
         inference_stride=4,
+        node_id=4,
     )
     assert "-DAUTOROLE_GENERATED_DIR=/tmp/generated" in command
     assert "-DAUTOROLE_HIDDEN_DIM=64" in command
@@ -111,6 +112,7 @@ def test_capacity_build_uses_generated_weights_and_matching_dimensions():
     assert "-DAUTOROLE_USE_DIRECT_DSP=0" in command
     assert "-DAUTOROLE_STATE_DEPTH=2" in command
     assert "-DAUTOROLE_INFERENCE_STRIDE=4" in command
+    assert "-DAUTOROLE_NODE_ID=4" in command
 
     cmsis_command = MODULE["west_build_command"](
         cfg,
@@ -142,6 +144,7 @@ def test_capacity_dry_run_persists_report(tmp_path):
         direct_dsp=False,
         inference_strides=(1, 4),
         base_period_ms=20,
+        node_id=4,
     )
     report = MODULE["run_search"](args)
     assert len(report["candidates"]) == 2
@@ -177,6 +180,11 @@ def test_capacity_dry_run_persists_report(tmp_path):
     assert len(report["deployment_config_sha256"]) == 64
     assert report["candidates"][0]["build_passed"] is None
     assert report["candidates"][1]["schedule"]["inference_stride"] == 4
+    assert report["firmware_node_id"] == 4
+    assert report["candidates"][0]["schedule"]["firmware_node_id"] == 4
+    assert report["candidates"][0]["artifact_identity"]["schedule"][
+        "firmware_node_id"
+    ] == 4
     assert report["candidates"][0]["estimates"]["macs_per_inference"] > 0
     assert report["candidates"][0]["estimates"]["tensor_scratch_bytes"] > 0
     assert report["candidates"][0]["estimates"]["activation_workspace_bytes_estimate"] == 180

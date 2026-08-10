@@ -329,6 +329,9 @@ def validate_deployable_runtime_join(
         for name in ("base_period_ms", "inference_stride", "communication_rounds")
     ):
         raise ValueError("runtime workload schedule disagrees with the resource artifact")
+    firmware_node_id = schedule.get("firmware_node_id")
+    if firmware_node_id is not None and firmware_node_id != validated["board"]["node_id"]:
+        raise ValueError("runtime board and resource firmware node ID disagree")
     return validated
 
 

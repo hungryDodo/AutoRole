@@ -1,5 +1,20 @@
 # Progress
 
+## 2026-08-10 Capacity Firmware Node-Identity Binding
+
+- The first exact-QAT G image programmed and verified on physical node 4, but its BOOT correctly
+  caused the same-boot profiler to fail closed: the capacity builder had compiled logical node 0.
+  The 452-byte rejected trace contains only that mismatched BOOT and is not latency evidence. No
+  STEP or MEM result was accepted, and the trace plus temporary flash symlink are removed.
+- Added `--node-id` to the capacity tool and threaded it through the exact Zephyr command. New
+  reports bind the uint16 node ID at report level and in both row and artifact-identity schedules;
+  readable candidate IDs also include it. Resource validation checks row/identity agreement, and
+  artifact-bound runtime joins reject a physical/logical node mismatch. Historical reports without
+  this new optional field remain readable but cannot retroactively claim node-bound identity.
+- RED tests observed the missing build argument/report field and a runtime join that accepted node
+  0 resource firmware as node 3. The focused capacity/runtime/deployable-Pareto suite now passes
+  58/58; compileall and `git diff --check` pass.
+
 ## 2026-08-10 Runtime-To-QAT Screen Result And Message-12 Export Fix
 
 - Completed the frozen one-seed three-candidate CUDA screen on clean commit `998841d`. Compact/G/H

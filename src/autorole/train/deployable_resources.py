@@ -253,6 +253,15 @@ def _validate_candidate_row(
     schedule_fields = ("base_period_ms", "inference_stride", "communication_rounds")
     if any(identity_schedule.get(name) != row_schedule.get(name) for name in schedule_fields):
         raise ValueError("candidate identity and schedule disagree")
+    if "firmware_node_id" in identity_schedule or "firmware_node_id" in row_schedule:
+        node_id = identity_schedule.get("firmware_node_id")
+        if (
+            isinstance(node_id, bool)
+            or not isinstance(node_id, int)
+            or not 0 <= node_id <= 65535
+            or row_schedule.get("firmware_node_id") != node_id
+        ):
+            raise ValueError("candidate identity and firmware node ID disagree")
     candidate_id = row.get("candidate_id")
     if not isinstance(candidate_id, str) or digest[:12] not in candidate_id:
         raise ValueError("candidate ID is not linked to its artifact SHA")

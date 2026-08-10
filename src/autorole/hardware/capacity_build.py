@@ -20,6 +20,7 @@ def west_build_command(
     use_direct_dsp: bool = False,
     inference_stride: int = 1,
     base_period_ms: int = 20,
+    node_id: int = 0,
 ) -> list[str]:
     """Build the exact, dimension-bound Zephyr invocation for one candidate."""
 
@@ -38,7 +39,7 @@ def west_build_command(
         str(build_dir),
         "--",
         f"-DAUTOROLE_GENERATED_DIR={generated_dir}",
-        "-DAUTOROLE_NODE_ID=0",
+        f"-DAUTOROLE_NODE_ID={node_id}",
         "-DAUTOROLE_DEBUG_LEDS=0",
         "-DAUTOROLE_TELEMETRY=1",
         "-DAUTOROLE_USB_RELAY=1",
