@@ -65,8 +65,9 @@ def _command(
     if model_evidence is None:
         return command
     use_cmsis = model_evidence.kernel == "cmsis_s8_s32_tile"
-    use_direct = model_evidence.kernel == "direct_dsp"
-    if use_cmsis:
+    use_direct = model_evidence.kernel == "direct_smlad_q7"
+    effective_tile = model_evidence.cmsis_output_tile or 64
+    if use_cmsis or use_direct:
         command[-1] = (
             f"-DEXTRA_CONF_FILE={marker_config};{ROOT / 'firmware/nrf52840/cmsis_nn.conf'}"
         )
@@ -76,7 +77,7 @@ def _command(
             "-DCMAKE_CXX_FLAGS="
             f"-DAUTOROLE_USE_CMSIS_NN={int(use_cmsis)} "
             f"-DAUTOROLE_USE_DIRECT_DSP={int(use_direct)} "
-            f"-DAUTOROLE_CMSIS_OUTPUT_TILE={model_evidence.cmsis_output_tile} "
+            f"-DAUTOROLE_CMSIS_OUTPUT_TILE={effective_tile} "
             f"-DAUTOROLE_CMSIS_MESSAGE_BATCH={model_evidence.cmsis_message_batch}",
         ]
     )

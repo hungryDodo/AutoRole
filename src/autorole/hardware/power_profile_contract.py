@@ -136,9 +136,17 @@ def _verified_model_evidence(manifest_path: Path, value: object) -> dict[str, ob
     if not isinstance(deployment, Mapping):
         raise PowerProfileContractError("resource deployment contract is missing")
     kernel = value.get("kernel")
-    if kernel not in {"scalar_q7", "direct_dsp", "cmsis_s8_s32_tile"}:
+    if kernel not in {"scalar_q7", "direct_smlad_q7", "cmsis_s8_s32_tile"}:
         raise PowerProfileContractError("power-profile kernel is unsupported")
-    tile = _positive_int(value.get("cmsis_output_tile"), "cmsis_output_tile")
+    tile_value = value.get("cmsis_output_tile")
+    if kernel == "cmsis_s8_s32_tile":
+        tile = _positive_int(tile_value, "cmsis_output_tile")
+    else:
+        if tile_value is not None:
+            raise PowerProfileContractError(
+                "cmsis_output_tile must be null for non-CMSIS kernels"
+            )
+        tile = None
     batch = _positive_int(value.get("cmsis_message_batch"), "cmsis_message_batch")
     if (
         deployment.get("kernel") != kernel

@@ -26,7 +26,7 @@ class ResourceModelEvidence:
     artifact_identity_sha256: str
     checkpoint_sha256: str
     kernel: str
-    cmsis_output_tile: int
+    cmsis_output_tile: int | None
     cmsis_message_batch: int
 
     def manifest_dict(self) -> dict[str, object]:
@@ -123,12 +123,15 @@ def load_resource_model_evidence(
     if not isinstance(deployment, Mapping):
         raise ValueError("resource candidate is missing its deployment contract")
     kernel = str(deployment.get("kernel", ""))
-    if kernel not in {"scalar_q7", "direct_dsp", "cmsis_s8_s32_tile"}:
+    if kernel not in {"scalar_q7", "direct_smlad_q7", "cmsis_s8_s32_tile"}:
         raise ValueError("resource candidate kernel is unsupported")
     tile = deployment.get("cmsis_output_tile")
     batch = deployment.get("cmsis_message_batch")
-    if not isinstance(tile, int) or isinstance(tile, bool) or tile <= 0:
-        raise ValueError("cmsis_output_tile must be a positive integer")
+    if kernel == "cmsis_s8_s32_tile":
+        if not isinstance(tile, int) or isinstance(tile, bool) or tile <= 0:
+            raise ValueError("cmsis_output_tile must be a positive integer for CMSIS")
+    elif tile is not None:
+        raise ValueError("cmsis_output_tile must be null for non-CMSIS kernels")
     if not isinstance(batch, int) or isinstance(batch, bool) or batch <= 0:
         raise ValueError("cmsis_message_batch must be a positive integer")
     generated_dir = Path(str(row.get("generated_dir", weights_path.parent))).expanduser()

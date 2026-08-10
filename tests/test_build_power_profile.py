@@ -178,3 +178,72 @@ def test_resource_bound_dry_run_derives_kernel_and_generated_dir(tmp_path: Path)
     assert "-DAUTOROLE_CMSIS_OUTPUT_TILE=16" in cxx_flags
     assert "-DAUTOROLE_CMSIS_MESSAGE_BATCH=2" in cxx_flags
     assert not out.exists()
+
+
+@pytest.mark.parametrize("kernel", ["scalar_q7", "direct_smlad_q7"])
+def test_non_cmsis_resource_profile_preserves_null_tile(
+    tmp_path: Path, kernel: str
+) -> None:
+    report, identity, _ = _resource_report(tmp_path)
+    payload = json.loads(report.read_text(encoding="utf-8"))
+    deployment = payload["candidates"][0]["deployment_contract"]
+    deployment["kernel"] = kernel
+    deployment["cmsis_output_tile"] = None
+    deployment["cmsis_message_batch"] = 1
+    report.write_text(json.dumps(payload), encoding="utf-8")
+
+    evidence = load_resource_model_evidence(report, identity)
+    hex_path = tmp_path / "zephyr.hex"
+    hex_path.write_bytes(b":00000001FF\n")
+    manifest_path, _ = publish_power_profile_artifact(
+        hex_path,
+        tmp_path / "artifact",
+        repeats=256,
+        role_seconds=30,
+        model_evidence=evidence,
+    )
+    binding = load_power_profile_build_manifest(manifest_path)
+
+    assert evidence.kernel == kernel
+    assert evidence.cmsis_output_tile is None
+    assert binding["model_evidence"]["cmsis_output_tile"] is None
+
+
+def test_direct_dry_run_includes_cmsis_support_headers(tmp_path: Path) -> None:
+    report, identity, _ = _resource_report(tmp_path)
+    payload = json.loads(report.read_text(encoding="utf-8"))
+    deployment = payload["candidates"][0]["deployment_contract"]
+    deployment.update(
+        {
+            "kernel": "direct_smlad_q7",
+            "cmsis_output_tile": None,
+            "cmsis_message_batch": 1,
+        }
+    )
+    report.write_text(json.dumps(payload), encoding="utf-8")
+
+    completed = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "scripts/hardware/build_power_profile.py"),
+            "--resource-report",
+            str(report),
+            "--artifact-identity",
+            identity,
+            "--build-dir",
+            str(tmp_path / "build"),
+            "--out-dir",
+            str(tmp_path / "artifact"),
+            "--dry-run",
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    command = json.loads(completed.stdout)["command"]
+    extra = next(part for part in command if part.startswith("-DEXTRA_CONF_FILE="))
+    flags = next(part for part in command if part.startswith("-DCMAKE_CXX_FLAGS="))
+    assert "cmsis_nn.conf" in extra
+    assert "-DAUTOROLE_USE_DIRECT_DSP=1" in flags
