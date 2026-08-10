@@ -1,5 +1,25 @@
 # Progress
 
+## 2026-08-10 Node-3 PPK2 Power-Domain Isolation Diagnosis
+
+- Kept the user-confirmed D0--D7 harness unchanged and ran one 5.5 s and two 10 s bounded Source
+  Meter probes with automatic output-off cleanup. All sample streams had zero counter gaps,
+  invalid ranges and ADC saturation, but all eight digital channels stayed low and UART emitted no
+  BOOT. Powered means were `2.529/2.522/2.515 uA`; raw hashes were `baa83317...0dfc`,
+  `834f30a7...5ff5`, and `b8558ad9...576d`. These are invalid diagnostic traces, not energy data.
+- During the third 3.0 V window, exact node-3 probe `001050299869` still reported
+  `VTarget=3.300 V` and DPIDR `0x2ba01477`; with PPK2 explicitly OFF it again reported the same
+  3.300 V. The MEM-AP is APPROTECT-locked, so a non-destructive OpenOCD reset could not be asserted.
+  No erase, recover or program was attempted.
+- The combined evidence means PPK2 is not the target's active supply: J2/board power still holds the
+  target domain, so toggling VOUT cannot create a power-on reset and PPK2 sees only microamp-level
+  leakage. This is distinct from the confirmed digital wiring. The next physical check is limited
+  to the SB40 cut and P22 `VDD_nRF` target-side contact; no multimeter value or D0--D7 rewiring is
+  requested. PPK2 output and sampling were explicitly stopped.
+- Stopped after the bounded diagnosis instead of recovering/reflashing or producing long captures.
+  The three invalid raw directories were removed after recording their hashes and summary; they are
+  reproducible diagnostics and were never paper-eligible.
+
 ## 2026-08-10 Node-4 Real-Board Capacity And Multi-Axis Runtime Bracket
 
 - Re-enumerated all five configured DKs and kept node 3/PPK2 untouched. Node 4 is probe

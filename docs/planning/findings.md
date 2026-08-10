@@ -1,5 +1,19 @@
 # Findings
 
+## 2026-08-10 Node-3 Power Isolation Finding
+
+- A correct digital harness cannot compensate for a target rail that never transfers to PPK2.
+  PPK2 OFF and Source Meter 3.0 V ON both produce J-Link `VTarget=3.300 V`, while PPK2 supplies only
+  about 2.52 uA and no UART BOOT or GPIO edge occurs. The target remains board-powered; VOUT does
+  not create a reset.
+- This functionally narrows the remaining physical issue to SB40/P22 target-domain isolation. It
+  does not prove whether the cut is incomplete, the contact is on the wrong P22 side, or another
+  board path is bridging the rail. Without a multimeter, do not claim resistance or continuity;
+  use a visual/cut/contact check and repeat only the short power-transfer gate.
+- APPROTECT prevents a normal SWD reset from serving as an unattended workaround. Recover would
+  erase the device and might run one capture after reprogramming, but it would not establish that
+  later PPK2 power cycles reset the target. Repeating recover/flash is therefore stopped.
+
 ## 2026-08-10 Board Runtime Frontier Findings
 
 - A model that nearly fills the release Flash budget can boot and repeat inference with safe

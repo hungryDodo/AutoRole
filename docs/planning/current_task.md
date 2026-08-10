@@ -10,8 +10,11 @@ shoes, object, ambient and UWB fields are excluded. The processed artifact has s
 `869387x5x13`, fingerprint `047f0d90...6f73`, and 12/6/6 run-safe train/validation/test segments.
 The frozen S3 upper-bound gate passed; it does not yet prove that an allowed-local selector can
 realize the oracle schedule. S4 remains held out. PPK2 stays off. The user has reconfirmed the
-node-3 D0--D7 wiring is correct, so the physical path has no open human action; the old marker
-preflight anomaly now waits on agent-side GPIO, pin-map and PPK2 sampling-chain diagnosis.
+node-3 D0--D7 wiring is correct. The digital harness is not an open action, but the latest bounded
+source-window diagnosis now isolates a separate physical power-domain issue: PPK2 OFF and 3.0 V ON
+both leave the J-Link reference at 3.300 V, while PPK2 supplies only about 2.52 uA and the target
+does not reboot. At a convenient human-access window, inspect the node-3 SB40 cut and confirm VOUT
+lands on P22 `VDD_nRF` target side; no digital wire needs moving. Other work remains unblocked.
 
 The single frozen S1/S2 selector execution is now complete and RED. Its result and captured stdout
 were byte-identical at SHA-256 `c468a28f...c127`; stderr was empty, the internal canonical result
@@ -472,11 +475,14 @@ the resource firmware's QAT checkpoint SHA to occur in the matching quality evid
    rerun reproduced it. Retain fixed-rate duty calibration as the baseline and do not expand this
    task to more seeds, credit models or scheduler temperatures. Dynamic continuous roles remain an
    interface and research goal, but require a later task with demonstrated state-dependent value.
-2. The marker image was hash-bound, written and verified on node 3/probe `001050299869`. The first
-   bounded digital preflight was invalid because D0 was constant high and D1--D7 constant low.
-   The user confirms the wiring is correct, so this is an agent-side diagnostic rather than a human
-   blocker. PPK2 is off. Audit GPIO/pin/channel/threshold/decoder semantics first, then announce and
-   run only the short preamble gate; start three power cycles only if it passes. Then compare
+2. The marker image was hash-bound, written and verified on node 3/probe `001050299869`. A fresh
+   bounded source window found PPK2 data integrity but no target power cycle: D0--D7 stayed low,
+   UART emitted no BOOT, PPK2 powered mean was only about 2.52 uA, and J-Link reported the same
+   3.300 V reference with PPK2 OFF and 3.0 V ON. This no longer points to the confirmed digital
+   harness; it functionally points to incomplete P22/SB40 target-domain isolation. PPK2 is off.
+   Do not recover, reflash or repeat captures until the user can visually inspect/re-cut SB40 and
+   confirm the P22 target-side contact. Then run only the short preamble gate; start three power
+   cycles only if it passes. Then compare
    scalar/direct-DSP/CMSIS tile-16 using total batch energy divided by operation count. Do not
    request a multimeter and do not rerun long invalid captures.
 3. Retain standard train-only z-score for the existing continuous-sensor artifacts, except for the
