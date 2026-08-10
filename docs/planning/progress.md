@@ -1,5 +1,18 @@
 # Progress
 
+## 2026-08-10 Joint Empty/Full-Mailbox Boundary Contract
+
+- Used the four completed A--D board points only to place, not judge, a three-point bracket around
+  the 20 ms four-neighbor boundary. The placement diagnostic is
+  `cycles ~= 638246 + 2.5024 * full_mailbox_MACs`; residuals on A--D are within about 15k cycles.
+- Froze E=`h104,se224,me8,m12,d4` (235,087 parameters, 234,836 full MACs),
+  F=`h120,se176,me8,m12,d4` (255,151, 254,884), and G=`h136,se224,me8,m12,d3`
+  (269,311, 269,108). All retain a 12-dimensional message but shrink the per-neighbor embedding to
+  8. No candidate had been built or measured when these values and the stop rule were recorded.
+- Each node-4 stride-4 image must provide same-boot empty and exact-four-neighbor segments with at
+  least 16 STEP and two MEM rows each, p95 under 20 ms and every reported stack at least 256 B.
+  Results cannot change the three candidates, threshold or sample minimum.
+
 ## 2026-08-10 Node-3 PPK2 Power-Domain Isolation Diagnosis
 
 - Kept the user-confirmed D0--D7 harness unchanged and ran one 5.5 s and two 10 s bounded Source

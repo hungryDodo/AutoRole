@@ -98,6 +98,17 @@ full-mailbox points fail the 20 ms gate: A/B/C/D p95 are respectively
 the no-neighbor winner is not the current-fleet schedule winner and that message-encoder shape is
 a first-class latency axis. It does not include radio airtime or energy.
 
+The next four-neighbor boundary bracket is frozen before build or board results. A least-squares
+diagnostic over A--D gives `cycles ~= 638246 + 2.5024 * full_mailbox_MACs`; it is used only to place
+three candidates around 20 ms, never as acceptance evidence. All keep message dimension 12,
+CMSIS tile 16/batch 2 and reduce the repeatedly traversed message embedding to 8: E
+`h104,se224,me8,m12,d4` has 235,087 parameters and 234,836 estimated full-mailbox MACs; F
+`h120,se176,me8,m12,d4` has 255,151 and 254,884; G `h136,se224,me8,m12,d3` has 269,311 and
+269,108. Use node 4 and one stride-4 image per shape; capture an empty-mailbox segment before
+injecting exactly four neighbors into the same boot. Each segment independently needs 16 exact-
+neighbor STEP rows, two MEM rows, p95 below 20 ms and minimum stack free at least 256 B. Stop after
+this three-point bracket: it is a local boundary experiment, not a quality or global NAS result.
+
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
 in either member allowlist. The S1/S2 train artifact is frozen: pending contract
