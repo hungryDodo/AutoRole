@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import time
 from typing import Mapping
@@ -72,6 +73,7 @@ class ExactPowerSession:
     current_limit_ma: float
     overcurrent_samples: int
     recover: bool
+    programmer_container_image: str
     evidence_scope: str
     model_evidence: Mapping[str, object]
 
@@ -97,6 +99,7 @@ class ExactPowerSession:
             "current_limit_ma": self.current_limit_ma,
             "overcurrent_samples": self.overcurrent_samples,
             "recover": self.recover,
+            "programmer_container_image": self.programmer_container_image,
             "evidence_scope": self.evidence_scope,
             "model_evidence": dict(self.model_evidence),
         }
@@ -129,6 +132,7 @@ def load_exact_power_session(path: str | Path) -> ExactPowerSession:
         "current_limit_ma",
         "overcurrent_samples",
         "recover",
+        "programmer_container_image",
         "evidence_scope",
     }
     if set(payload) != expected:
@@ -144,6 +148,9 @@ def load_exact_power_session(path: str | Path) -> ExactPowerSession:
             raise ValueError(f"{field} must be a non-empty string")
     if not isinstance(payload["recover"], bool):
         raise ValueError("recover must be boolean")
+    image = payload["programmer_container_image"]
+    if not isinstance(image, str) or not image.strip() or " " in image:
+        raise ValueError("programmer_container_image must be a non-empty image reference")
 
     manifest_path = _path(
         payload["power_profile_manifest"],
@@ -198,6 +205,7 @@ def load_exact_power_session(path: str | Path) -> ExactPowerSession:
             payload["overcurrent_samples"], "overcurrent_samples", maximum=100_000
         ),
         recover=payload["recover"],
+        programmer_container_image=image,
         evidence_scope=EVIDENCE_SCOPE,
         model_evidence=dict(model_evidence),
     )
@@ -211,11 +219,25 @@ def session_commands(
 ) -> dict[str, list[str]]:
     repo = Path(__file__).resolve().parents[3]
     root = Path(openocd_root).expanduser().resolve()
-    openocd = root / "bin/openocd"
     command = "init; "
     if session.recover:
         command += "nrf52_recover; "
     command += f"reset halt; program {session.hex_path} verify reset exit"
+    openocd_args = [
+        "/openocd/bin/openocd",
+        "-s",
+        "/openocd/openocd/scripts",
+        "-f",
+        "interface/jlink.cfg",
+        "-c",
+        "transport select swd",
+        "-c",
+        f"adapter serial {session.probe_serial}",
+        "-f",
+        "target/nordic/nrf52.cfg",
+        "-c",
+        command.replace(str(session.hex_path), "/firmware/zephyr.hex"),
+    ]
     return {
         "capture": [
             "uv",
@@ -247,19 +269,16 @@ def session_commands(
             "--confirm-source-meter-wiring",
         ],
         "flash": [
-            str(openocd),
-            "-s",
-            str(root / "openocd/scripts"),
-            "-f",
-            "interface/jlink.cfg",
-            "-c",
-            "transport select swd",
-            "-c",
-            f"adapter serial {session.probe_serial}",
-            "-f",
-            "target/nordic/nrf52.cfg",
-            "-c",
-            command,
+            "docker",
+            "run",
+            "--rm",
+            "--privileged",
+            "-v",
+            f"{root}:/openocd:ro",
+            "-v",
+            f"{session.hex_path.parent}:/firmware:ro",
+            session.programmer_container_image,
+            *openocd_args,
         ],
     }
 
@@ -283,9 +302,8 @@ def execute_session(
     """Run one bounded service flash while the independent PPK reader remains active."""
     if session.output_dir.exists():
         raise FileExistsError(f"capture output already exists: {session.output_dir}")
-    openocd = Path(commands["flash"][0])
-    if not openocd.is_file():
-        raise FileNotFoundError(f"OpenOCD executable is missing: {openocd}")
+    if shutil.which(commands["flash"][0]) is None:
+        raise FileNotFoundError(f"programmer executable is missing: {commands['flash'][0]}")
     repo = Path(__file__).resolve().parents[3]
     capture: subprocess.Popen[str] | None = None
     flash_result: subprocess.CompletedProcess[str] | None = None

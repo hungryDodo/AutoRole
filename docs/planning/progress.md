@@ -28,6 +28,11 @@
   five probes and the PPK2 with no human or reflash blocker; paper readiness stays false because
   the official conversion golden is absent. Focused hardware tests pass `38 passed`; the complete
   suite passes `829 passed, 2 skipped in 153.30 s`.
+- The first physical invocation stopped safely before programming because host OpenOCD lacked
+  libusb access to the root-owned J-Link node. PPK2 was explicitly shut down again and the 270,336
+  byte incomplete raw fragment was moved to the system trash; it is not an experiment repeat or
+  retained evidence. Bound the retry to the already-present PyTorch container used only as a
+  privileged OpenOCD host, with the OpenOCD tree and exact HEX mounted read-only.
 
 ## 2026-08-10 Node-3 Complete Marker Capture And Provisional Reward Feedback
 

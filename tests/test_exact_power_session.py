@@ -108,6 +108,7 @@ def _fixture(tmp_path: Path) -> Path:
                 "current_limit_ma": 50.0,
                 "overcurrent_samples": 100,
                 "recover": True,
+                "programmer_container_image": "pytorch/pytorch:test",
                 "evidence_scope": "single_cycle_uncalibrated_provisional",
             }
         ),
@@ -127,7 +128,9 @@ def test_exact_session_binds_image_identity_and_builds_commands(tmp_path: Path) 
     assert session.model_evidence["artifact_identity_sha256"] == "a" * 64
     assert commands["capture"][0:3] == ["uv", "run", "--frozen"]
     assert "--confirm-source-meter-wiring" in commands["capture"]
+    assert commands["flash"][:4] == ["docker", "run", "--rm", "--privileged"]
     assert "adapter serial 001050299869" in commands["flash"]
+    assert "pytorch/pytorch:test" in commands["flash"]
     assert any("nrf52_recover" in part for part in commands["flash"])
 
 
@@ -146,9 +149,6 @@ def test_flash_failure_terminates_capture_and_forces_ppk_off(
 ) -> None:
     session = load_exact_power_session(_fixture(tmp_path))
     openocd_root = tmp_path / "openocd"
-    executable = openocd_root / "bin/openocd"
-    executable.parent.mkdir(parents=True)
-    executable.write_text("stub", encoding="utf-8")
     commands = session_commands(
         session, ppk_port="/dev/fake", openocd_root=openocd_root
     )

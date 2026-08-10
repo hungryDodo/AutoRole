@@ -19,6 +19,12 @@
   Starting the programmer before a reader, or pausing the reader while flashing, can overflow the
   USB stream and invalidate both current and marker alignment. The bounded executor therefore owns
   both processes and forces VOUT off before and after every success/failure path.
+- Host OpenOCD cannot access the SEGGER USB nodes because they enumerate `root:root` without a
+  user ACL; this is independent of the already-correct `dialout` serial permission. The first
+  exact-G attempt therefore failed before target access with `LIBUSB_ERROR_ACCESS`, terminated the
+  capture and shut VOUT off. The frozen replacement runs only OpenOCD in an already-local
+  privileged container with the tool and HEX mounted read-only; PPK capture/artifacts remain owned
+  by the invoking human user.
 
 ## 2026-08-10 Node-3 Operator-Energy Mapping Boundary
 

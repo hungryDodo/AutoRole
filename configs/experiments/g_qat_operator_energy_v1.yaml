@@ -16,4 +16,5 @@ flash_timeout_seconds: 45.0
 current_limit_ma: 50.0
 overcurrent_samples: 100
 recover: true
+programmer_container_image: pytorch/pytorch:2.13.0-cuda13.2-cudnn9-runtime
 evidence_scope: single_cycle_uncalibrated_provisional
