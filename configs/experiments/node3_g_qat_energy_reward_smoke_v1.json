@@ -1,0 +1,36 @@
+{
+  "schema": "autorole.exploratory-energy-reward-smoke",
+  "schema_version": 1,
+  "design_id": "node3_g_qat_energy_reward_smoke_v1",
+  "status": "approved_exploratory",
+  "hypothesis": "A positive reward penalty using the exact-G complete-batch provisional profile produces a finite training trajectory and lowers normalized continuous-action energy relative to the same-seed zero-penalty smoke.",
+  "profile": "configs/hardware/energy_node3_g_qat_provisional.yaml",
+  "profile_sha256": "82c979864113c4fd194472f99b531fec5115b79d24099f4d0fc5f20861fe0fd3",
+  "profile_scope": "single-capture factory-uncalibrated exact-G complete operator batches; clipped reporter inference excluded",
+  "arms": {
+    "control": {
+      "energy_penalty_coefficient": 0.0,
+      "seed": 7
+    },
+    "penalized": {
+      "energy_penalty_coefficient": 0.2,
+      "seed": 7
+    }
+  },
+  "shared_workload": {
+    "nodes": 2,
+    "hidden_dim": 8,
+    "updates": 64,
+    "horizon": 8,
+    "parallel_envs": 48,
+    "ppo_epochs": 4,
+    "learning_rate": 0.003
+  },
+  "acceptance": [
+    "both commands exit zero",
+    "both outputs bind profile SHA 82c979864113c4fd194472f99b531fec5115b79d24099f4d0fc5f20861fe0fd3",
+    "all reported returns and normalized action energies are finite",
+    "the penalized arm reports lower final normalized action energy than control"
+  ],
+  "claim_limit": "Algorithm/interface smoke only; not convergence, calibrated energy, task quality, exact-G policy execution, or policy superiority."
+}
