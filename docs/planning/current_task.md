@@ -11,6 +11,18 @@ Freeze a validation-only, exact-K2 target-dropout information gate before openin
 Passing may admit one local-observation selector feasibility gate; failure stops this data route.
 S4 remains held out. PPK2 stays off and the physical node-3 path waits only for D0--D7 rewiring.
 
+The gate now bypasses the previously generated all-subject processed artifact. A phase-gated ZIP
+reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
+in either member allowlist. The S1/S2 train artifact is frozen: pending contract
+`f93727bb...e0471`, weights artifact `0c5ab6ef...7770`, manifest file `9b756f23...1fda`, and final
+execute contract `9801b465...50bc`. It contains 7,175 run-safe windows and 251,125 local/K2 rows.
+The first reference prepare timed out at the declared one-hour limit; an exact differential feature
+cache reduced the successful captured run to about 30 seconds without changing any row. Before the
+single S3 opening, commit and push this frozen code/binding, rerun focused/full tests, and perform a
+final read-only evidence audit. Passing permits only a local-observation selector feasibility gate;
+RED stops OPPORTUNITY without tuning. The 30 run-target cells are correlated coverage cells, not 30
+independent repetitions, and the 256 circular shifts are a seeded diagnostic rather than a p-value.
+
 Convert the completed data, CTDE, quantization and five-board plumbing into defensible comparative
 evidence. The immediate work is a measured-energy training loop, a real/virtual/hybrid topology
 curriculum, graph-lifetime peak-SRAM planning, true conditional execution and board-measured

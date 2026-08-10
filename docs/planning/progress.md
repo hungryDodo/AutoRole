@@ -1,5 +1,35 @@
 # Progress
 
+## 2026-08-09 OPPORTUNITY Frozen Train-Only Information Gate
+
+- Added a split-gated official archive path. `train_design` admits only S1/S2; the future
+  `validation_execute` phase admits S1/S2/S3; no gate phase can name or open S4. Dry planning hashes
+  the archive and bound code but opens no member. The old 24-run processed artifact remains general
+  data and cannot become this gate's formal source.
+- Froze a window-end 32-history/64-dropout task over all five native IMUs. Local, train-OOF static,
+  round-robin and target-aware oracle arms share one float64 ridge decoder; routed arms use exact
+  K=2 and 1,664 reporter scalars plus 1,664 mask bits per window. The oracle is explicitly
+  nondeployable and cannot establish local realizability, CTDE, radio, int8, compute or energy.
+- Closed a held-label OOF leak: every fold now fits its class weights from only the ten S1/S2 fit
+  groups. All-S1/S2 weights remain only for the final model and uniform OOF scoring. A held-label
+  mutation leaves the corresponding fold weights and model bit-identical. The label-circular null
+  was frozen at 256 run-local nonzero shifts shared across each run's five correlated targets.
+- The first captured prepare (`opportunity_information_prepare_v1`) hit its frozen one-hour timeout
+  and is retained as a failed run. It exposed repeated summary construction and a capture-tool
+  process-tree cleanup defect; the explicit orphan PID was terminated and no staging/output file
+  remained. A differential-tested cache computes each node/window summary once and reproduces the
+  public 322-dimensional feature reference element-for-element.
+- The second captured S1/S2-only prepare completed in about 30 seconds with empty stderr. It covers
+  12 runs, 7,175 windows and 251,125 expanded rows. Train artifact SHA-256 is
+  `0c5ab6efd94517caa0ac6b47a48088096a97f929bc231c6df191a9760ee07770`; manifest-file SHA-256 is
+  `9b756f2317733b7d2a7df64ca80aff1dfba0c1d3f0e7f69d7ee8467077281fda`; trace SHA-256 is
+  `c65c188b...e3f8`. It states `validation_or_test_opened=false`.
+- A two-state contract now prevents artifact resealing: prepare contract `f93727bb...e0471` was
+  pending; frozen execute contract `9801b465...50bc` externally pins both artifact and manifest-file
+  hashes. Execute refuses pending state, verifies both hashes, train-source snapshot, normalization,
+  arrays and paths, and then may open S3 once. Focused tests pass `28`; dry-run, compileall and
+  `git diff --check` pass. S3 and S4 remain unopened; PPK2 and all boards were untouched.
+
 ## 2026-08-09 OPPORTUNITY Source-Bound Five-Node Ingestion
 
 - Selected OPPORTUNITY as the next task-information route after screening at most three candidates.

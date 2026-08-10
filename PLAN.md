@@ -76,6 +76,15 @@
   target-aware exact-K2 task-information upper bound on S3; S4 remains unopened. It must call the
   official-data validator and fail closed on source, split, actor-column or run-boundary drift.
   Passing may admit one local-observation selector gate, not CTDE, QAT, radio, energy or deployment.
+- The OPPORTUNITY gate is now frozen immediately before its one allowed S3 execution. A phase-gated
+  archive reader keeps design/prepare on S1/S2 and excludes S4 from every gate allowlist. Strict
+  same-run-name OOF class weighting fits only ten non-held groups; the final model and uniform OOF
+  scoring use all-S1/S2 train weights. The frozen train artifact contains 7,175 windows and 251,125
+  rows and is externally bound by both artifact and manifest-file hashes. A 256-shift run-local
+  label null controls the same six-pair target-aware selection optimism. Treat 6 runs x 5 targets as
+  correlated coverage, not 30 replicates, and the null as a seeded diagnostic, not a p-value. The
+  single S3 execution is permitted only after this code and binding are committed, pushed and
+  independently rechecked; S4 remains unopened regardless of PASS or RED.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
   its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
   low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open

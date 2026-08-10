@@ -11,14 +11,17 @@ from autorole.data.opportunity import (
     ARCHIVE_SHA256,
     ARCHIVE_SIZE_BYTES,
     CHANNEL_NAMES,
+    GATE_PHASE_SUBJECTS,
     LABEL_COLUMNS,
     NODE_COLUMN_INDICES,
     NODE_IDS,
     load_opportunity_fixture,
     load_opportunity_dataset,
+    load_opportunity_gate_data,
+    official_data_members,
     parse_opportunity_column_schema,
-    validate_official_opportunity_data,
 )
+from autorole.data.opportunity_validation import validate_official_opportunity_data
 from autorole.data.types import load_sensor_graph, save_sensor_graph
 from autorole.sim.data_replay import build_replay_segments
 
@@ -122,6 +125,16 @@ def test_official_loader_rejects_source_or_profile_downgrade_before_io(tmp_path:
         load_opportunity_dataset(tmp_path, expected_archive_size_bytes=1)
 
 
+def test_gate_member_allowlist_rejects_validation_or_test_alias_before_io(tmp_path: Path) -> None:
+    train_members = official_data_members(GATE_PHASE_SUBJECTS["train_design"])
+    validation_members = official_data_members(GATE_PHASE_SUBJECTS["validation_execute"])
+    assert len(train_members) == 12 and all("/S3-" not in item for item in train_members)
+    assert len(validation_members) == 18 and all("/S4-" not in item for item in validation_members)
+    for phase in ("train", "validation", "test", "S4"):
+        with pytest.raises(ValueError, match="gate phase"):
+            load_opportunity_gate_data(tmp_path, phase=phase)
+
+
 def test_saved_unbound_fixture_cannot_be_relabelled_official(tmp_path: Path) -> None:
     schema, files = _fixture(tmp_path)
     data = load_opportunity_fixture(files, schema)
@@ -129,5 +142,5 @@ def test_saved_unbound_fixture_cannot_be_relabelled_official(tmp_path: Path) -> 
     save_sensor_graph(data, processed)
     reloaded = load_sensor_graph(processed, normalize=False)
 
-    with pytest.raises(ValueError, match="not complete official source-bound"):
+    with pytest.raises(ValueError, match="OPPORTUNITY"):
         validate_official_opportunity_data(reloaded)

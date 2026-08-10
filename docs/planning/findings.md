@@ -1,5 +1,32 @@
 # Findings
 
+## 2026-08-09 OPPORTUNITY Gate And Prepare Boundary
+
+- Formal split safety must exist at archive-member selection, not only as train/validation/test
+  arrays after loading. The earlier complete processed artifact had already opened S4 and is thus
+  unsuitable for a claim that S4 stayed sealed, even though its normalization was train-only.
+- A self-hashed model manifest is not an external evidence anchor. The successful S1/S2 artifact
+  and its complete manifest are both pinned in a separate frozen execute-contract state; replacing
+  weights and recomputing the manifest self-hash no longer passes the consumer.
+- OOF feature exclusion alone is insufficient when nuisance weights use held labels. Fold-fit class
+  weights must exclude both held same-name runs. Global S1/S2 weights may still define the final
+  decoder and one uniform train-only scoring metric if that narrower scope is explicit.
+- The OPPORTUNITY gate is a window-end counterfactual information test, not online recovery. The
+  target's current 64 steps are hidden, reporters expose their complete current 64-step window, and
+  the output is scored after the window. A pass only says a target-aware K2 upper bound contains
+  enough information/dynamicity to justify testing a causal local selector.
+- Six S3 runs times five targets form 30 correlated coverage cells, not independent replicates.
+  Likewise 256 seeded circular shifts control the same six-pair selection optimism but are not a
+  formal randomization p-value. Do not attach significance language to either threshold.
+- Exact algebra can still need substantial implementation optimization. The first scientifically
+  correct row builder repeated identical target/reporter summaries and timed out after one hour;
+  caching ten summaries per window made the design matrix bit-exact and reduced prepare to roughly
+  30 seconds. Cacheable, hash-bound sufficient statistics are the right future path if this task
+  enters repeated architecture search.
+- The generic experimental capture helper timed out its direct child but left a CPU-bound grandchild
+  alive. This run was explicitly terminated by PID and kept as failed evidence. Until that helper
+  gains process-group cleanup, long captured commands need an external process-tree check at timeout.
+
 ## 2026-08-09 OPPORTUNITY Five-Node Evidence Boundary
 
 - Five boards do not justify five data nodes by themselves. OPPORTUNITY is suitable because the

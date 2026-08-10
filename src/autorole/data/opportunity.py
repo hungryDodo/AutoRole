@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import io
 from pathlib import Path
 import re
 from typing import BinaryIO, Iterable, TextIO
@@ -59,6 +60,10 @@ _IMU_PATTERN = re.compile(
     r"^Column: (\d+) InertialMeasurementUnit (\S+) (\S+);"
 )
 _LABEL_PATTERN = re.compile(r"^Column: (\d+) (\S+)$")
+GATE_PHASE_SUBJECTS = {
+    "train_design": (1, 2),
+    "validation_execute": (1, 2, 3),
+}
 
 
 @dataclass(frozen=True)
@@ -122,10 +127,12 @@ def _sort_key(name: str) -> tuple[int, int]:
     return subject, _RUN_ORDER[run]
 
 
-def _official_data_members() -> list[str]:
+def official_data_members(subjects: tuple[int, ...] = (1, 2, 3, 4)) -> list[str]:
+    if not subjects or any(subject not in (1, 2, 3, 4) for subject in subjects):
+        raise ValueError("OPPORTUNITY subject allowlist is unsupported")
     return [
         f"{ARCHIVE_PREFIX}/S{subject}-{run}.dat"
-        for subject in range(1, 5)
+        for subject in subjects
         for run in (*[f"ADL{index}" for index in range(1, 6)], "Drill")
     ]
 
@@ -282,6 +289,71 @@ def load_opportunity_fixture(
     )
 
 
+def _load_official_subjects(
+    data_root: str | Path | None,
+    subjects: tuple[int, ...],
+    evidence_scope: str,
+    max_rows_per_file: int | None = None,
+) -> SensorGraphData:
+    root = opportunity_root(data_root)
+    archive_path = root / "_downloads" / ARCHIVE_NAME
+    if not archive_path.is_file():
+        raise FileNotFoundError(archive_path)
+    actual_sha256 = _sha256_path(archive_path)
+    if actual_sha256 != ARCHIVE_SHA256:
+        raise ValueError(f"OPPORTUNITY archive hash mismatch: {actual_sha256}")
+    if archive_path.stat().st_size != ARCHIVE_SIZE_BYTES:
+        raise ValueError("OPPORTUNITY archive size mismatch")
+    expected_files = official_data_members(subjects)
+    member_sha256: dict[str, str] = {}
+    with zipfile.ZipFile(archive_path) as archive:
+        members = set(archive.namelist())
+        schema_member = f"{ARCHIVE_PREFIX}/column_names.txt"
+        legend_member = f"{ARCHIVE_PREFIX}/label_legend.txt"
+        missing = sorted(set(expected_files + [schema_member, legend_member]) - members)
+        if missing:
+            raise ValueError(f"OPPORTUNITY archive is missing official members: {missing}")
+        schema_bytes = archive.read(schema_member)
+        legend_bytes = archive.read(legend_member)
+        if hashlib.sha256(schema_bytes).hexdigest() != COLUMN_SCHEMA_SHA256:
+            raise ValueError("OPPORTUNITY column schema SHA-256 mismatch")
+        if hashlib.sha256(legend_bytes).hexdigest() != LABEL_LEGEND_SHA256:
+            raise ValueError("OPPORTUNITY label legend SHA-256 mismatch")
+        schema = parse_opportunity_column_schema(schema_bytes.decode("utf-8"))
+        records = []
+        for member in expected_files:
+            member_bytes = archive.read(member)
+            member_sha256[Path(member).name] = hashlib.sha256(member_bytes).hexdigest()
+            selected = _read_selected(io.BytesIO(member_bytes), schema, max_rows_per_file)
+            timestamps = selected[:, 0]
+            if (
+                timestamps[0] != 0
+                or (len(timestamps) > 1 and not np.all(np.isin(np.diff(timestamps), (33, 34))))
+            ):
+                raise ValueError(f"OPPORTUNITY timestamp cadence is unsupported: {member}")
+            records.append((Path(member).name, selected))
+    data = _build_dataset(
+        records,
+        schema,
+        {
+            "kind": "official_uci_archive",
+            "archive": f"_downloads/{ARCHIVE_NAME}",
+            "archive_size_bytes": archive_path.stat().st_size,
+            "archive_sha256": ARCHIVE_SHA256,
+            "column_schema_sha256": COLUMN_SCHEMA_SHA256,
+            "label_legend_sha256": LABEL_LEGEND_SHA256,
+            "data_members": expected_files,
+            "data_member_sha256": member_sha256,
+            "timestamp_column_1_based": 1,
+            "timestamp_unit": "millisecond",
+            "observed_timestamp_deltas_ms": [33, 34],
+        },
+        evidence_scope,
+    )
+    data.metadata["allowed_subjects"] = list(subjects)
+    return data
+
+
 def load_opportunity_dataset(
     data_root: str | Path | None = None,
     *,
@@ -304,140 +376,38 @@ def load_opportunity_dataset(
         or float(normalization_q7_target) != NORMALIZATION_Q7_TARGET
     ):
         raise ValueError("OPPORTUNITY normalization profile is unsupported")
-    root = opportunity_root(data_root)
-    archive_path = root / "_downloads" / ARCHIVE_NAME
-    if not archive_path.is_file():
-        raise FileNotFoundError(archive_path)
-    actual_sha256 = _sha256_path(archive_path)
-    if actual_sha256 != ARCHIVE_SHA256:
-        raise ValueError(f"OPPORTUNITY archive hash mismatch: {actual_sha256}")
-    if archive_path.stat().st_size != ARCHIVE_SIZE_BYTES:
-        raise ValueError("OPPORTUNITY archive size mismatch")
-    expected_files = _official_data_members()
-    with zipfile.ZipFile(archive_path) as archive:
-        members = set(archive.namelist())
-        schema_member = f"{ARCHIVE_PREFIX}/column_names.txt"
-        legend_member = f"{ARCHIVE_PREFIX}/label_legend.txt"
-        missing = sorted(set(expected_files + [schema_member, legend_member]) - members)
-        if missing:
-            raise ValueError(f"OPPORTUNITY archive is missing official members: {missing}")
-        schema_bytes = archive.read(schema_member)
-        legend_bytes = archive.read(legend_member)
-        if hashlib.sha256(schema_bytes).hexdigest() != COLUMN_SCHEMA_SHA256:
-            raise ValueError("OPPORTUNITY column schema SHA-256 mismatch")
-        if hashlib.sha256(legend_bytes).hexdigest() != LABEL_LEGEND_SHA256:
-            raise ValueError("OPPORTUNITY label legend SHA-256 mismatch")
-        schema = parse_opportunity_column_schema(schema_bytes.decode("utf-8"))
-        records = []
-        for member in expected_files:
-            with archive.open(member) as source:
-                selected = _read_selected(source, schema, max_rows_per_file)
-            timestamps = selected[:, 0]
-            if (
-                timestamps[0] != 0
-                or (len(timestamps) > 1 and not np.all(np.isin(np.diff(timestamps), (33, 34))))
-            ):
-                raise ValueError(f"OPPORTUNITY timestamp cadence is unsupported: {member}")
-            records.append((Path(member).name, selected))
     scope = (
         "official_archive_bound_complete"
         if max_rows_per_file is None
         else "official_archive_bound_row_limited_smoke"
     )
-    data = _build_dataset(
-        records,
-        schema,
-        {
-            "kind": "official_uci_archive",
-            "archive": f"_downloads/{ARCHIVE_NAME}",
-            "archive_size_bytes": archive_path.stat().st_size,
-            "archive_sha256": ARCHIVE_SHA256,
-            "column_schema_sha256": COLUMN_SCHEMA_SHA256,
-            "label_legend_sha256": LABEL_LEGEND_SHA256,
-            "data_members": expected_files,
-            "timestamp_column_1_based": 1,
-            "timestamp_unit": "millisecond",
-            "observed_timestamp_deltas_ms": [33, 34],
-        },
-        scope,
+    data = _load_official_subjects(
+        data_root, (1, 2, 3, 4), scope, max_rows_per_file=max_rows_per_file
     )
     if max_rows_per_file is None:
+        from autorole.data.opportunity_validation import validate_official_opportunity_data
+
         validate_official_opportunity_data(data)
     return data
 
 
-def validate_official_opportunity_data(data: SensorGraphData) -> None:
-    """Reject processed or in-memory lookalikes that lack official source provenance."""
+def load_opportunity_gate_data(
+    data_root: str | Path | None = None, *, phase: str = "train_design"
+) -> SensorGraphData:
+    """Open only the archive members authorized by the frozen gate phase."""
 
-    metadata = data.metadata
-    if not isinstance(metadata, dict):
-        raise ValueError("OPPORTUNITY metadata must be a mapping")
-    source = metadata.get("source") if isinstance(metadata, dict) else None
-    group_ranges = metadata.get("group_ranges") if isinstance(metadata, dict) else None
-    expected_resets = (
-        [int(group["start"]) for group in group_ranges]
-        if isinstance(group_ranges, list) and all(isinstance(group, dict) for group in group_ranges)
-        else None
+    subjects = GATE_PHASE_SUBJECTS.get(phase)
+    if subjects is None:
+        raise ValueError("OPPORTUNITY gate phase is unsupported")
+    data = _load_official_subjects(
+        data_root, subjects, f"official_archive_bound_gate_{phase}"
     )
-    expected_mapping = {
-        node: [index + 1 for index in columns]
-        for node, columns in zip(NODE_IDS, NODE_COLUMN_INDICES, strict=True)
-    }
-    expected_files = [Path(member).name for member in _official_data_members()]
-    ranges_valid = isinstance(group_ranges, list) and len(group_ranges) == len(expected_files)
-    if ranges_valid:
-        previous_stop = 0
-        for group_id, (group, file_name) in enumerate(zip(group_ranges, expected_files, strict=True)):
-            subject, run = _file_identity(file_name)
-            ranges_valid = ranges_valid and group == {
-                "group_id": group_id,
-                "file_name": file_name,
-                "subject": subject,
-                "run": run,
-                "start": previous_stop,
-                "stop": int(group["stop"]),
-            }
-            previous_stop = int(group["stop"])
-        ranges_valid = ranges_valid and previous_stop == int(data.x.shape[0])
-    if (
-        metadata.get("dataset") != "uci_opportunity_upper_body_imu"
-        or metadata.get("evidence_scope") != "official_archive_bound_complete"
-        or metadata.get("node_construction") != "five_native_upper_body_imu_locations"
-        or metadata.get("node_column_mapping_1_based") != expected_mapping
-        or metadata.get("actor_feature_columns_1_based") != list(ACTOR_FEATURE_COLUMNS)
-        or metadata.get("label_columns_1_based") != LABEL_COLUMNS
-        or metadata.get("split_strategy")
-        != "subject_disjoint_s1_s2_train_s3_val_s4_test"
-        or metadata.get("sequence_reset_indices") != expected_resets
-        or not isinstance(source, dict)
-        or source.get("archive") != f"_downloads/{ARCHIVE_NAME}"
-        or source.get("archive_sha256") != ARCHIVE_SHA256
-        or source.get("archive_size_bytes") != ARCHIVE_SIZE_BYTES
-        or source.get("column_schema_sha256") != COLUMN_SCHEMA_SHA256
-        or source.get("label_legend_sha256") != LABEL_LEGEND_SHA256
-        or source.get("data_members") != _official_data_members()
-        or not ranges_valid
-    ):
-        raise ValueError("OPPORTUNITY data is not complete official source-bound evidence")
-    if (
-        tuple(data.node_ids) != NODE_IDS
-        or tuple(data.channel_names) != CHANNEL_NAMES
-        or data.x.ndim != 3
-        or data.x.shape[1:] != (len(NODE_IDS), len(CHANNEL_NAMES))
-        or set(LABEL_COLUMNS) - set(data.labels)
-        or set(ACTOR_FEATURE_COLUMNS) & set(LABEL_COLUMNS.values())
-        or len(data.timestamps) != data.x.shape[0]
-        or any(len(data.labels[name]) != data.x.shape[0] for name in LABEL_COLUMNS)
-    ):
-        raise ValueError("OPPORTUNITY actor and label schemas are inconsistent")
-    if data.split is None:
-        raise ValueError("OPPORTUNITY official data requires a split")
-    expected_split, expected_groups = _split_indices(group_ranges)
-    if metadata.get("split_groups") != expected_groups or any(
-        not np.array_equal(getattr(data.split, name), getattr(expected_split, name))
-        for name in ("train", "val", "test")
-    ):
-        raise ValueError("OPPORTUNITY subject/run split provenance is inconsistent")
+    data.metadata["gate_phase"] = phase
+    data.metadata["held_out_test_consulted"] = False
+    from autorole.data.opportunity_validation import validate_opportunity_gate_data
+
+    validate_opportunity_gate_data(data, phase)
+    return data
 
 
 __all__ = [
@@ -446,6 +416,7 @@ __all__ = [
     "ACTOR_FEATURE_COLUMNS",
     "CHANNEL_NAMES",
     "LABEL_COLUMNS",
+    "GATE_PHASE_SUBJECTS",
     "NORMALIZATION_METHOD",
     "NORMALIZATION_PERCENTILE",
     "NORMALIZATION_Q7_TARGET",
@@ -454,7 +425,8 @@ __all__ = [
     "OpportunityColumnSchema",
     "load_opportunity_dataset",
     "load_opportunity_fixture",
+    "load_opportunity_gate_data",
     "opportunity_root",
     "parse_opportunity_column_schema",
-    "validate_official_opportunity_data",
+    "official_data_members",
 ]
