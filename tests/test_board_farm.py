@@ -53,6 +53,13 @@ def test_board_build_identity_marker_is_explicit(tmp_path):
     ]
 
 
+def test_board_build_resolves_relative_build_root_before_west_changes_cwd():
+    command = BOARD_FARM["_build_command"](2, Path("relative-build"))
+    build_dir = command[command.index("--build-dir") + 1]
+
+    assert build_dir == str((ROOT / "relative-build/node_2").resolve())
+
+
 def test_west_commands_run_from_configured_workspace(monkeypatch, tmp_path):
     zephyr = tmp_path / "workspace" / "zephyr"
     monkeypatch.setenv("ZEPHYR_BASE", str(zephyr))

@@ -120,7 +120,7 @@ def _build_command(
         "nrf52840dk/nrf52840",
         str(ROOT / "firmware/nrf52840"),
         "--build-dir",
-        str(build_root / f"node_{node_id}"),
+        str((build_root / f"node_{node_id}").resolve()),
         "--",
         f"-DAUTOROLE_NODE_ID={node_id}",
         f"-DAUTOROLE_DEBUG_LEDS={1 if identify_leds else 0}",
@@ -225,7 +225,9 @@ def command_build(args) -> int:
         print(json.dumps(row))
         if not args.dry_run:
             subprocess.run(command, cwd=_west_cwd(), check=True)
-            resources = analyze_firmware(args.build_root / f"node_{board.node_id}")
+            resources = analyze_firmware(
+                (args.build_root / f"node_{board.node_id}").resolve()
+            )
             print(json.dumps({"node_id": board.node_id, "resources": _resource_summary(resources)}))
     return 0
 

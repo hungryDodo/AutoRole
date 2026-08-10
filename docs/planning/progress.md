@@ -1,5 +1,38 @@
 # Progress
 
+## 2026-08-10 Joint Empty/Full-Mailbox Boundary Result
+
+- Fixed a board-farm path bug exposed by this run: a relative `--build-root` was passed to `west`
+  after changing into the Zephyr workspace, then analyzed relative to the project. The build could
+  succeed outside the repository while the analyzer reported a missing ELF. Build and analysis
+  paths now resolve before the cwd change, with a focused regression test.
+- Added a 299-line phase profiler plus a six-line CLI wrapper instead of expanding the already
+  504-line board-farm command. It opens UART before flashing, discards stale pre-BOOT backlog,
+  validates node/kernel/tile/batch/stride, and captures empty and exact-four-neighbor segments from
+  one BOOT. RED tests covered pre-BOOT contamination and refresh during partial mailbox fill.
+- Rejected operational attempts rather than treating them as results: the first expected a generic
+  CMSIS label instead of firmware's `cmsis_s8_s32_tile`; 100 ms per source then exceeded the four-
+  inference mailbox TTL; and F reached only 15/16 STEP at the original 180 s collection timeout.
+  The accepted path uses 25 ms per source, refreshes after every STEP and allows 360 s collection.
+  Shapes, sample minima, stack threshold and the strict 20 ms latency gate did not change.
+- The frozen E/F/G bracket passed both phases on node 4/probe `001050272594`:
+  E (235,087 parameters, 266,612 B Flash, 14,744 B static SRAM) has empty/full p95
+  `15.3866/15.9260 ms` and minimum stack `432/400 B`; F (255,151, 286,676 B, 14,808 B)
+  has `16.6224/16.7295 ms` and `432/432 B`; G (269,311, 300,804 B, 14,936 B) has
+  `17.5610/17.6753 ms` and `432/416 B`. Every segment has at least 16 exact-neighbor STEP and two
+  MEM rows, one BOOT, no reset, p95 strictly below 20 ms and stack at least 256 B.
+- Independent raw-row recomputation reproduced every count, p95 and stack minimum. Raw SHA-256 is
+  E `64e2f41dc60aaa0d16cef7207b61ca4d23d51bea3a28f57257587c7de9116ee0`,
+  F `b9ab8dbc1d57fc60480bb23b0451e1601644eac5a437269a2ef93dc3bc0e92f5`, and
+  G `32a70656c95e67438069817ed9f1ad02b69a1dbf55c17c3fe4c9626fb58e65cc`; HEX hashes are
+  `aad9671b...a653`, `7327571a...aee4`, and `f92eb60a...e7d`. G is the largest passing point in
+  this frozen three-shape sample, not a global optimum or maximum-Flash model.
+- After the compact metrics and hashes were recorded, permanently removed the 63 MB project build/
+  raw scratch, the 63 MB wrong-cwd Zephyr duplicate and the 60 MB `/tmp` generation tree. These
+  disposable artifacts are not recoverable; the exact build/capture commands, source and HEX/raw
+  hashes remain in this log. The fresh full suite passes `817 passed, 2 skipped in 194.93s`; the
+  focused hardware/profile/hygiene suite passes 24/24, compileall and `git diff --check` pass.
+
 ## 2026-08-10 Joint Empty/Full-Mailbox Boundary Contract
 
 - Used the four completed A--D board points only to place, not judge, a three-point bracket around

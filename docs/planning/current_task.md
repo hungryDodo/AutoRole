@@ -109,6 +109,15 @@ injecting exactly four neighbors into the same boot. Each segment independently 
 neighbor STEP rows, two MEM rows, p95 below 20 ms and minimum stack free at least 256 B. Stop after
 this three-point bracket: it is a local boundary experiment, not a quality or global NAS result.
 
+That bracket is now complete. E/F/G all pass both phases. Their empty/full p95 latency is
+`15.3866/15.9260`, `16.6224/16.7295`, and `17.5610/17.6753 ms`; minimum stack free is respectively
+`432/400`, `432/432`, and `432/416 B`. G is the largest sampled joint pass at 269,311 parameters,
+300,804 B Flash and 14,936 B linked static SRAM. Because the largest predeclared point still has
+2.325 ms full-mailbox headroom, this run does not locate a failure boundary or global optimum. The
+next systems step is one newly frozen upward bracket from G, still screening empty and exact-four
+mailbox phases before any candidate can enter quality/NAS comparison. Do not reuse the earlier
+single-axis 320k result as a joint pass.
+
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
 in either member allowlist. The S1/S2 train artifact is frozen: pending contract

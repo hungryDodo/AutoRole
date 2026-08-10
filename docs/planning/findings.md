@@ -1,5 +1,26 @@
 # Findings
 
+## 2026-08-10 Joint Mailbox Boundary Finding
+
+- Shrinking `message_embed_dim` to 8 removed the earlier four-neighbor scheduling cliff without
+  forcing a tiny model. E/F/G all pass both empty and four-neighbor 20 ms gates; the largest tested
+  joint pass is G at 269,311 parameters and 17.6753 ms full-mailbox p95. This is a sampled lower
+  bound on deployable capacity, not proof of the maximum or best quality.
+- A same-boot comparison holds firmware, weights, board and boot state fixed while changing only
+  mailbox occupancy. The full-minus-empty p95 deltas for E/F/G are about
+  `0.5395/0.1070/0.1143 ms`; they exclude UART/radio airtime and cannot be interpreted as energy.
+- Role-gated cadence changes how long evidence collection takes without changing the measured
+  per-call cycle contract. F needed about 11.5 s between STEP rows and reached 15 samples just
+  before the original 180 s timeout. Collection timeout is not the strict 20 ms inference gate.
+- UART pacing must fit mailbox TTL. Four 100 ms-spaced updates can span more than four inference
+  opportunities and never yield a stable exact-four state. At 25 ms per source, all four RX_ACKs
+  remain stable; refreshing after every STEP prevents partial-fill deadlock. This remains a host-
+  relay mailbox-compute experiment rather than a direct-radio result.
+- Build roots must be resolved before invoking `west` from a different cwd. Otherwise the build can
+  land below the Zephyr workspace while resource analysis searches a second path. Generated Zephyr
+  trees must be removed after extraction so code-size audits do not mistake generated files for
+  hand-written modules.
+
 ## 2026-08-10 Node-3 Power Isolation Finding
 
 - A correct digital harness cannot compensate for a target rail that never transfers to PPK2.

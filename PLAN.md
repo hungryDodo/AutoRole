@@ -7,9 +7,12 @@
   61.50 ms p95. In a frozen four-shape ~320k bracket, three shapes pass 20 ms with an empty mailbox;
   no shape passes after four current-fleet neighbors are present. The fastest empty-mailbox shape
   becomes the slowest full-mailbox shape, so subsequent NAS must jointly screen local and message
-  paths rather than optimize width, parameter count or Flash occupancy alone. These measurements
-  exclude radio airtime and energy; node 3/PPK2 remains a separate diagnostic line with no human
-  rewiring blocker.
+  paths rather than optimize width, parameter count or Flash occupancy alone. A follow-up bracket
+  with message embedding fixed at 8 closes the first joint loop: all three 235k--269k shapes pass
+  empty and four-neighbor gates, with the largest G at 17.675 ms full-mailbox p95 and 416 B minimum
+  stack free. G is only the largest sampled joint pass; a new upward bracket is required to find
+  the first failure. These measurements exclude radio airtime and energy; node 3/PPK2 remains a
+  separate power-domain diagnostic line.
 
 - The Indoor Fire graph-distance reconstruction gate passes both PM channels, but its approximately
   99.99% RMSE reduction is construction-level plumbing evidence: an upstream node's previous value
