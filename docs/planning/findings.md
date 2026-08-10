@@ -14,6 +14,11 @@
 - The resource-bound marker image is ready for a separately frozen provisional board capture, but
   build success is not authorization to actuate hardware or an energy result. Calibration remains
   false and one exact-G capture would still be diagnostic rather than paper-grade.
+- The working service pattern is concurrent rather than sequential: PPK2 must keep draining its
+  100 ksample/s stream while OpenOCD performs the exact serial-targeted recover/program/verify.
+  Starting the programmer before a reader, or pausing the reader while flashing, can overflow the
+  USB stream and invalidate both current and marker alignment. The bounded executor therefore owns
+  both processes and forces VOUT off before and after every success/failure path.
 
 ## 2026-08-10 Node-3 Operator-Energy Mapping Boundary
 

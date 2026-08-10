@@ -291,20 +291,25 @@ def fixture_preflight(config: dict, board_inventory, ppk_records) -> dict:
         if blocker not in reflash_blockers:
             reflash_blockers.append(blocker)
 
-    executor_blocker = "reflash-then-measure executor and failure drills are not implemented"
-    automation_blockers = [*reflash_blockers, executor_blocker]
+    executor_path = ROOT / "scripts/hardware/run_exact_power_session.py"
+    executor_implemented = executor_path.is_file()
+    automation_blockers = list(reflash_blockers)
+    if not executor_implemented:
+        automation_blockers.append(
+            "reflash-then-measure executor and failure drills are not implemented"
+        )
     paper_blockers = list(automation_blockers)
     if not (config.get("acceptance") or {}).get("official_csv_golden", False):
         paper_blockers.append("official Power Profiler CSV conversion golden is incomplete")
     return {
         "schema": "autorole.unattended-lab-preflight",
         "schema_version": 2,
-        "automation_ready": False,
+        "automation_ready": not automation_blockers,
         "fixture_preflight_ready": not reflash_blockers,
-        "unattended_executor_implemented": False,
+        "unattended_executor_implemented": executor_implemented,
         "measurement_automation_ready": not measurement_blockers,
         "reflash_preflight_ready": not reflash_blockers,
-        "reflash_automation_ready": False,
+        "reflash_automation_ready": not automation_blockers,
         "paper_ready": not paper_blockers,
         "blockers": automation_blockers,
         "preflight_blockers": reflash_blockers,

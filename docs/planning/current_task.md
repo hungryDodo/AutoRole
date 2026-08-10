@@ -581,6 +581,10 @@ the resource firmware's QAT checkpoint SHA to occur in the matching quality evid
    neither blocks software training or simulator work. The exact-G marker image is now build- and
    lineage-bound (HEX `4722824a...982d`, CMSIS tile-16/batch-2) but has not been flashed; any capture
    must first freeze that one image, node 3, one service reflash and provisional-only acceptance.
+   That single-cycle contract and its fail-safe executor are now frozen in
+   `configs/experiments/g_qat_operator_energy_v1.yaml`: live preflight binds all five probes,
+   node 3, PPK2 and the exact image; an OpenOCD-failure drill terminates capture and issues a
+   second output-off. Execute it only once from a clean commit, then analyze/prune by hash.
 3. Retain standard train-only z-score for the existing continuous-sensor artifacts, except for the
    externally pinned MetroPT semantic-v1 analogue/binary profile. Keep explicit float
    teacher/student/AutoRole stages and QAT `best_val` under a 24-epoch upper bound as the common Q7

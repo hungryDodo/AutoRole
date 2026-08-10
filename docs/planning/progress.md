@@ -20,6 +20,14 @@
 - Verification after restoring the retained frontier's source-bound standalone CMake file:
   `uv run --frozen pytest -q` completed with 826 passed and 2 skipped in 151.70 s. The resource-
   bound power-profile files remain below the 500-line target, and `git diff --check` is clean.
+- Froze one node-3 exact-G session that binds probe `001050299869`, PPK2 `D9BCD57B39C3`, the exact
+  manifest/HEX hashes, 3.0 V Source Meter limits and a single 160 s powered window. Added a bounded
+  concurrent executor: PPK2 continuously drains samples while serial-targeted OpenOCD performs one
+  recover/program/verify/reset, and a `finally` path always forces PPK2 output off. A simulated
+  OpenOCD failure terminates the capture and observes two output-off calls. Live preflight sees all
+  five probes and the PPK2 with no human or reflash blocker; paper readiness stays false because
+  the official conversion golden is absent. Focused hardware tests pass `38 passed`; the complete
+  suite passes `829 passed, 2 skipped in 153.30 s`.
 
 ## 2026-08-10 Node-3 Complete Marker Capture And Provisional Reward Feedback
 

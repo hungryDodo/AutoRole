@@ -131,11 +131,12 @@ PPK2 supplies P22. The intended service sequence is:
 4. reject the service interval from energy analysis.
 
 The first execution completed recover/program/verify and a valid v3 cold boot. It also read FICR
-DEVICEID `0x0fc98ec93018ea1b6` and UICR APPROTECT `0x0000005a`. A later off/on transition left UART
-execution healthy but onboard SWD-DP reconnect failed. USB resetting only this J-Link, opening the
-VCOM, connect-under-reset and 3.3 V did not recover it. Until this is fixed, use the setup for
-bounded current measurement and explicitly supervised service; do not claim repeatable unattended
-flash-after-power-cycle.
+DEVICEID `0x0fc98ec93018ea1b6` and UICR APPROTECT `0x0000005a`. One historical off/on transition left
+UART execution healthy but onboard SWD-DP reconnect failed, and USB reset/connect-under-reset did
+not recover that attempt. A subsequent node-3 cold-power session did reconnect the exact onboard
+probe and completed recover/program/verify while PPK2 kept sampling. The fixed-DUT executor now
+reproduces that concurrent sequence and fails safe; five-cycle unattended acceptance and official
+calibration remain separate, unfinished gates.
 
 An active SWD session is not a valid normal-power condition: the nRF52840 enters Debug Interface
 mode and changes power/peripheral behavior. A future external P18 debugger or authenticated OTA

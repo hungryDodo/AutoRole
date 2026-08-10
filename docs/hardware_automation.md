@@ -21,10 +21,10 @@ Node 3 (probe `001050299869`) is now the fixed measurement DUT at `SW6=DEFAULT`,
 isolation hypothesis, not a measured open-circuit resistance. J2 remains
 connected to power the interface MCU/onboard J-Link. PPK2 VOUT supplies the target-side P22
 `VDD_nRF` pin and PPK2/DK grounds are common. The user has reconfirmed the D0--D7, logic-ground and
-3.0 V logic-reference wiring is correct. The latest bounded marker preflight nevertheless found D0
-constant high and D1--D7 constant low, so the marker GPIO/pin/channel/threshold/decoder chain
-remains unverified and long captures are forbidden. This is no longer a human rewiring action. J3
-is disconnected, VIN is unused, and PPK2 output and sampling are currently off.
+3.0 V logic-reference wiring is correct. A later exact-probe service reflash produced a complete
+150 s five-role capture with valid D7 preamble, closed D0 gate and D1--D5 activity, so the marker
+path is now verified. J3 is disconnected, VIN is unused, and PPK2 output and sampling are normally
+kept off between bounded sessions.
 
 This fixed wiring passed a bounded 3.0 V Source Meter preflight. With PPK2 powering the target, the
 exact node-3 onboard probe identified the nRF52840, performed one targeted recover/program/verify,
@@ -66,8 +66,9 @@ transport and update-energy costs keep it separate from maximum-Flash experiment
 SW6, SW10, SB40, PPK output/voltage/route, PPK digital path, J2, J3 and other-supply fields. The
 plan and every adjacent transition are validated before `unattended_lab.py preflight` starts board
 or PPK2 discovery. An incomplete, unknown, parallel-supply or unapproved cross-route plan fails
-closed. The current read-only preflight sees all five probes and PPK2 but deliberately reports the
-post-power-cycle SWD reconnect as a reflash blocker.
+closed. The current read-only preflight sees all five probes and PPK2. The successful node-3
+cold-power service reflash plus the bounded exact-session executor close the former SWD/executor
+blockers; this is fixed-DUT automation readiness, not paper-energy acceptance.
 `unattended_lab.py plan --dry-run` prints the normalized sequence without accessing devices.
 
 This gate validates operator declarations only. Its output deliberately reports

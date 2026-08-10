@@ -234,16 +234,14 @@ def test_preflight_separates_fixture_executor_and_paper_gates(tmp_path):
     payload = LAB.fixture_preflight(config, inventory, ppk)
 
     assert payload["fixture_preflight_ready"] is True
-    assert payload["automation_ready"] is False
-    assert payload["unattended_executor_implemented"] is False
+    assert payload["automation_ready"] is True
+    assert payload["unattended_executor_implemented"] is True
     assert payload["measurement_automation_ready"] is True
     assert payload["reflash_preflight_ready"] is True
-    assert payload["reflash_automation_ready"] is False
+    assert payload["reflash_automation_ready"] is True
     assert payload["paper_ready"] is False
     assert payload["preflight_blockers"] == []
-    assert payload["blockers"] == [
-        "reflash-then-measure executor and failure drills are not implemented"
-    ]
+    assert payload["blockers"] == []
     assert any(
         "official Power Profiler CSV" in blocker
         for blocker in payload["paper_blockers"]

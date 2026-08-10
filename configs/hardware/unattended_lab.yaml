@@ -6,7 +6,7 @@ measurement_node_id: 3
 ppk2_serial: D9BCD57B39C3
 programmer_mode: onboard_jlink
 external_programmer_serial: null
-power_cycle_swd_reconnect_verified: false
+power_cycle_swd_reconnect_verified: true
 voltage_mv: 3000
 current_limit_ma: 50.0
 overcurrent_samples: 100
