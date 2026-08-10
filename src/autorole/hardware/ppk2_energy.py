@@ -233,13 +233,17 @@ def add_operator_batch_contract(
         "calibration_evidence_eligible": binding["calibration_evidence_eligible"],
         "firmware_sha256": binding["firmware_sha256"],
         "build_manifest_sha256": binding["build_manifest_sha256"],
+        "all_role_operators_complete": True,
     }
     for role in summary.get("roles", []):
         derived = {}
         for name in ("sensing", "inference", "message", "mailbox"):
             marker = role[f"{name}_marker_energy"]
             burst_count = int(marker["burst_count"])
-            total_operations = burst_count * repeats
+            derivation_valid = not bool(marker["boundary_clipped"])
+            if not derivation_valid:
+                summary["operator_batch"]["all_role_operators_complete"] = False
+            total_operations = burst_count * repeats if derivation_valid else 0
             total_energy = float(marker["idle_subtracted_total_energy_uj"])
             median_batch = marker["idle_subtracted_median_energy_per_burst_uj"]
             p95_batch = marker["idle_subtracted_p95_energy_per_burst_uj"]
@@ -247,14 +251,19 @@ def add_operator_batch_contract(
                 "burst_count": burst_count,
                 "repeats_per_burst": repeats,
                 "total_operations": total_operations,
+                "derivation_valid": derivation_valid,
                 "idle_subtracted_mean_energy_per_operation_uj": (
                     total_energy / total_operations if total_operations else None
                 ),
                 "idle_subtracted_median_batch_energy_per_operation_uj": (
-                    float(median_batch) / repeats if median_batch is not None else None
+                    float(median_batch) / repeats
+                    if derivation_valid and median_batch is not None
+                    else None
                 ),
                 "idle_subtracted_p95_batch_energy_per_operation_uj": (
-                    float(p95_batch) / repeats if p95_batch is not None else None
+                    float(p95_batch) / repeats
+                    if derivation_valid and p95_batch is not None
+                    else None
                 ),
             }
         role["operator_batch_energy"] = derived

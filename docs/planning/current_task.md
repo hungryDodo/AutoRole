@@ -585,6 +585,10 @@ the resource firmware's QAT checkpoint SHA to occur in the matching quality evid
    `configs/experiments/g_qat_operator_energy_v1.yaml`: live preflight binds all five probes,
    node 3, PPK2 and the exact image; an OpenOCD-failure drill terminates capture and issues a
    second output-off. Execute it only once from a clean commit, then analyze/prune by hash.
+   The one execution is complete. Use only the complete sentinel/scout/relay operator batches;
+   reporter inference was boundary-clipped by the 160 s window and is explicitly rejected. The
+   resulting exact-G provisional profile supersedes the small-marker compute coefficient for new
+   reward smokes, while both profiles remain non-paper and factory-uncalibrated.
 3. Retain standard train-only z-score for the existing continuous-sensor artifacts, except for the
    externally pinned MetroPT semantic-v1 analogue/binary profile. Keep explicit float
    teacher/student/AutoRole stages and QAT `best_val` under a 24-epoch upper bound as the common Q7

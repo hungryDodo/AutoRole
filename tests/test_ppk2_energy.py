@@ -145,6 +145,19 @@ def test_operator_batch_contract_divides_marker_energy_by_repeat_count():
     assert summary["operator_batch"]["calibration_evidence_eligible"] is False
 
 
+def test_operator_batch_contract_rejects_boundary_clipped_derived_energy():
+    summary = summarize_role_energy(_role_words(), _metadata(), voltage_mv=3000)
+    summary["roles"][1]["inference_marker_energy"]["boundary_clipped"] = True
+
+    add_operator_batch_contract(summary, repeats=256)
+
+    derived = summary["roles"][1]["operator_batch_energy"]["inference"]
+    assert summary["operator_batch"]["all_role_operators_complete"] is False
+    assert derived["derivation_valid"] is False
+    assert derived["total_operations"] == 0
+    assert derived["idle_subtracted_mean_energy_per_operation_uj"] is None
+
+
 def test_analysis_rejects_free_repeat_divisor_without_explicit_unsafe(tmp_path):
     run_dir = _capture_dir(tmp_path)
     provenance = {

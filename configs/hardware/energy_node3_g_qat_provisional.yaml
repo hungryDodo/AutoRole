@@ -1,0 +1,88 @@
+schema: autorole.energy-cost-profile
+schema_version: 2
+profile_id: node3_ppk2_g_qat_cmsis_t16_mb2_provisional
+paper_eligible: false
+normalization_reference_uj: 293.14485462303037
+provenance:
+  platform: nRF52840 DK PCA10056
+  node_id: 3
+  probe_serial: "001050299869"
+  ppk2_serial: D9BCD57B39C3
+  voltage_mv: 3000
+  factory_calibrated_flag: false
+  absolute_energy_claim: false
+  independent_power_cycles: 1
+  raw_sha256:
+    - 6208d7c9b060e659947b6f149af524ad1d19834d903c038fd14fe80e2b68ca5f
+  capture_manifest_sha256: 32cf75483b30649243f6c900c4fb08988c356cc2ba0238103bdc129028735d02
+  service_session_sha256: 0308754a2c069ef5a2f595658eab9ea0e1c4669bd0f251a41f636630c67436a6
+  derived_analysis_sha256: 21309300df2e2dc810935f2fc6a8b959422529a16f47321153ba04567e323948
+  firmware_sha256: 4722824ae2c48b7e6a47d705a4f2bd4f788e3643db1c08103887c49b6e7b982d
+  build_manifest_sha256: fd80f80c16923d9d584a7c994de721744f59b53592430fa89a493db31488fc67
+  checkpoint_sha256: 8b762c4016ab9eb0471e8eb8627347eb44b2ca3f69f970367385c7f527bf4de5
+  artifact_identity_sha256: c5b0abad0c90a40895d768dc2954942f84bbe268fd0724895f545e8b88128611
+  kernel: cmsis_s8_s32_tile
+  cmsis_output_tile: 16
+  cmsis_message_batch: 2
+  marker_contract: operator_batch_v1
+  operator_batch_repeats: 256
+  all_role_operators_complete: false
+  rejected_operator_rows:
+    - reporter.inference_boundary_clipped
+  accepted_compute_roles: [sentinel, scout]
+  measurement_scope: idle_subtracted_exact_g_complete_operator_batches
+  communication_mapping:
+    mailbox_update_uj: 0.04404493698508144
+    one_neighbor_inference_delta_uj: 0.7225700211824915
+    combined_communication_gate_uj: 0.766614958167573
+  compute_mapping:
+    nonrelay_complete_roles: [sentinel, scout]
+    nonrelay_mean_uj: 292.3312648419729
+    relay_one_neighbor_uj: 293.0538348631554
+  note: >-
+    Single-capture, factory-uncalibrated exact trained-G diagnostic. The 160 s
+    acquisition truncated reporter inference, so that row is excluded and the
+    profile uses only complete operator batches. No radio airtime is measured.
+    Use only with allow_provisional for reward-shaping smoke and sensitivity.
+components_uj:
+  sensing:
+    value: 0.00436226746625615
+    source: ppk2_uncalibrated_mean_of_complete_exact_g_sensor_replay_operators
+    evidence_class: measured
+  communication:
+    value: 0.766614958167573
+    source: ppk2_uncalibrated_mailbox_update_plus_exact_g_one_neighbor_inference_delta
+    evidence_class: measured
+  compute:
+    value: 292.3312648419729
+    source: ppk2_uncalibrated_exact_g_complete_nonrelay_inference_batches
+    evidence_class: measured
+  message:
+    value: 0.04261255542364543
+    source: ppk2_uncalibrated_relay_full_message_dim_prepare_operator
+    evidence_class: measured
+  task:
+    value: 0.0
+    source: current_runtime_has_no_conditional_task_head_skip
+    evidence_class: zero_by_contract
+event_components_uj:
+  received_message:
+    value: 0.0
+    source: disabled_to_avoid_double_count_with_communication_gate
+    evidence_class: unmeasured_disabled
+  received_payload_element:
+    value: 0.0
+    source: disabled_to_avoid_double_count_with_full_message_operator
+    evidence_class: unmeasured_disabled
+  role_update:
+    value: 0.0
+    source: disabled_pending_isolated_operator_measurement
+    evidence_class: unmeasured_disabled
+  role_switch_l1:
+    value: 0.0
+    source: disabled_pending_isolated_transition_measurement
+    evidence_class: unmeasured_disabled
+  fault_recovery:
+    value: 0.0
+    source: disabled_pending_isolated_recovery_measurement
+    evidence_class: unmeasured_disabled

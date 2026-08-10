@@ -25,6 +25,11 @@
   capture and shut VOUT off. The frozen replacement runs only OpenOCD in an already-local
   privileged container with the tool and HEX mounted read-only; PPK capture/artifacts remain owned
   by the invoking human user.
+- A closed D0 edge alone is not proof that the firmware completed its schedule: target power-off
+  also pulls D0 low. Exact G stretched each 256-inference burst enough that the 160 s window ended
+  during reporter inference. The analyzer must therefore reject every boundary-clipped operator
+  derivation independently; valid sentinel/scout/relay batches remain usable, while the truncated
+  reporter inference is never averaged into the profile.
 
 ## 2026-08-10 Node-3 Operator-Energy Mapping Boundary
 

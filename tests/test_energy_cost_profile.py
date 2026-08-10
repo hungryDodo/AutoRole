@@ -11,6 +11,7 @@ from autorole.train.replay_evaluation import RealizedResourceCost
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = ROOT / "configs/hardware/energy_node0_provisional.yaml"
 NODE3_PROFILE = ROOT / "configs/hardware/energy_node3_marker_provisional.yaml"
+NODE3_G_PROFILE = ROOT / "configs/hardware/energy_node3_g_qat_provisional.yaml"
 
 
 def test_provisional_energy_profile_fails_closed_by_default():
@@ -92,6 +93,33 @@ def test_node3_marker_profile_binds_provisional_operator_energy_without_events()
     assert profile.provenance["firmware_sha256"] == (
         "d4ad96286c10e85277339c1781408302a1e78c31b7736ca4c5dbfaf72553c5c0"
     )
+
+
+def test_node3_exact_g_profile_uses_only_complete_operator_batches():
+    with pytest.raises(ValueError, match="provisional"):
+        load_energy_cost_profile(NODE3_G_PROFILE)
+
+    profile = load_energy_cost_profile(NODE3_G_PROFILE, allow_provisional=True)
+
+    assert profile.profile_id == "node3_ppk2_g_qat_cmsis_t16_mb2_provisional"
+    assert profile.weights_uj == pytest.approx(
+        (
+            0.00436226746625615,
+            0.766614958167573,
+            292.3312648419729,
+            0.04261255542364543,
+            0.0,
+        )
+    )
+    assert profile.normalization_reference_uj == pytest.approx(sum(profile.weights_uj))
+    assert profile.provenance["all_role_operators_complete"] is False
+    assert profile.provenance["rejected_operator_rows"] == [
+        "reporter.inference_boundary_clipped"
+    ]
+    assert profile.provenance["checkpoint_sha256"] == (
+        "8b762c4016ab9eb0471e8eb8627347eb44b2ca3f69f970367385c7f527bf4de5"
+    )
+    assert profile.event_weights_uj == (0.0,) * 5
 
 
 def test_realized_resource_cost_reports_energy_and_normalized_penalty():

@@ -33,6 +33,16 @@
   byte incomplete raw fragment was moved to the system trash; it is not an experiment repeat or
   retained evidence. Bound the retry to the already-present PyTorch container used only as a
   privileged OpenOCD host, with the OpenOCD tree and exact HEX mounted read-only.
+- The containerized retry completed one exact serial-targeted recover/program/verify and one
+  16,100,032-sample capture. Raw SHA is `6208d7c9...ca5f`; there are zero counter gaps, invalid
+  ranges or saturated samples, and D7/D0 framing passes. Factory calibration remains false.
+  The capture window ended during reporter inference, so the strengthened batch analyzer marks
+  `all_role_operators_complete=false` and suppresses that clipped derivation. Fourteen complete
+  sentinel/scout batches give exact-G non-relay inference `292.331265 uJ/op`; seven relay batches
+  give `293.053835 uJ/op`, with mailbox `0.044045 uJ/op`. The exact-G provisional profile therefore
+  uses compute `292.331265`, communication `0.766615`, sensing `0.004362` and message `0.042613 uJ`,
+  never the clipped reporter value and never as calibrated/paper evidence. Focused energy tests
+  pass `34 passed`; the complete suite passes `831 passed, 2 skipped in 148.88 s`.
 
 ## 2026-08-10 Node-3 Complete Marker Capture And Provisional Reward Feedback
 
