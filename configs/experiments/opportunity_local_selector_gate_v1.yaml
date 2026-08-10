@@ -1,0 +1,143 @@
+schema: autorole.opportunity-local-selector-gate.v1
+version: 1
+exploratory: true
+paper_eligible: false
+purpose: s1_s2_nested_oof_local_state_communication_selector_feasibility
+claim_scope: train_domain_cross_fitted_local_state_exact_k2_payload_selection
+authorization:
+  upstream_decision: allow_one_local_observation_selector_feasibility_gate
+  upstream_report: runs/opportunity/_exploratory/opportunity_information_gate_v1.json
+  upstream_report_sha256: 67d6a4dc6acf20f261d48ca5452ba29f7426e9da4b599dbebbc09aee043a5f13
+  upstream_result_sha256: d380ad3206ee773f7e497d8be50b8e033bbc059940cf7002590555636f85a880
+source:
+  dataset: uci_opportunity_upper_body_imu
+  archive_sha256: 3df913b5e5a987d309596350385087737784c9d4b811389536eb3a9bcaf6f1d0
+  archive_size_bytes: 306636009
+  node_ids: [BACK, RUA, RLA, LUA, LLA]
+  label_name: ML_Both_Arms
+  class_codes: [0, 404505, 404508, 404511, 404516, 404517, 404519, 404520,
+    405506, 406505, 406508, 406511, 406516, 406517, 406519, 406520,
+    407521, 408512]
+  normalization:
+    method: q7_robust_symmetric
+    fit_split: train_only_s1_s2
+    absolute_percentile: 99.9
+    q7_target: 0.95
+split:
+  fit_and_crossfit_subjects: [1, 2]
+  outer_folds: [ADL1, ADL2, ADL3, ADL4, ADL5, Drill]
+  outer_held_groups: both_subjects_with_same_run_name
+  outer_fit_groups: ten_groups_excluding_outer_held_run_name
+  inner_teacher_rule: exclude_outer_held_and_current_teacher_run_name
+  inner_fit_group_count: 8
+  validation_subject_s3_reuse: forbidden
+  reserved_final_test_subjects: [4]
+  held_out_test_consulted: false
+  evidence_level: train_domain_nested_cross_fitted_exploratory
+window:
+  target_history_steps: 32
+  dropout_steps: 64
+  stride_steps: 64
+  label_rule: majority_with_smallest_class_code_tie_break
+  targets_per_window: 5
+  bid_timing: after_current_64_step_local_summary_before_selected_payload
+  output_timing: after_four_bids_pair_request_and_two_payloads
+selector:
+  family: shared_additive_scalar_utility_ridge
+  individual_feature:
+    own_current_window_summary: [observed_mean, population_std, last_observed,
+      observed_fraction]
+    own_summary_dim: 52
+    target_one_hot_dim: 5
+    reporter_one_hot_dim: 5
+    total_dim: 62
+  forbidden_execution_inputs: [target_current_64, other_reporter_state,
+    task_label, six_pair_predictions, six_pair_losses, oracle_pair]
+  pair_score: sum_of_two_individual_bids
+  training_pair_target: local_decoder_loss_minus_pair_decoder_loss
+  utility_direction: larger_is_better_and_top2_must_maximize_predicted_additive_utility
+  additive_limitation: cannot_represent_pair_synergy_redundancy_or_conflict
+  ridge_lambda: 0.001
+  dtype: float64
+  top_k: 2
+  tie_break: descending_bid_then_lower_reporter_id
+teacher:
+  mode: centralized_train_only_privileged_pair_utility
+  decoder_family: same_shared_train_weighted_ridge_as_upstream
+  decoder_ridge_lambda: 0.001
+  nested_crossfit: true
+  outer_held_labels_in_fit_or_early_stop: forbidden
+  inner_teacher_labels_in_selector_execution: forbidden
+  missing_inner_class_support: fatal_preflight
+baselines:
+  local: empty_reporter_slots_lower_communication_reference
+  train_static: outer_fit_nested_oof_group_macro_pair_per_target
+  round_robin: lexicographic_pair_window_index_mod_6_reset_per_run
+  identity_only: target_and_reporter_ids_without_sensor_state
+  causal_clock_only: normalized_run_window_index_and_ids_without_sensor_state
+  schedule_temporal_shift: run_local_nonzero_circular_shift_of_learned_pair_schedule
+  target_aware_oracle: outer_held_label_min_pair_loss_nondeployable
+  controls_use_same_selector_evaluation_path: true
+  report_target_conditioned_pair_occupancy: true
+metric:
+  primary: outer_fit_class_weighted_onehot_mse
+  aggregation: equal_macro_over_60_cross_fitted_subject_run_target_groups
+  group_independence_claim: false
+  reference: minimum_aggregate_of_local_train_static_round_robin
+  oracle_headroom_recovery: learned_gain_divided_by_oracle_gain
+schedule_temporal_shift:
+  seed: 73
+  replicates: 256
+  shifts_nonzero: true
+  same_shift_shared_across_targets_and_reporters_within_run: true
+  percentile_method: numpy_linear
+gate:
+  min_learned_relative_gain: 0.03
+  min_oracle_headroom_recovery_fraction: 0.25
+  min_held_run_name_fold_wins: 4
+  expected_held_run_name_folds: 6
+  min_subject_run_wins: 8
+  expected_subject_runs: 12
+  min_subject_run_target_wins: 36
+  expected_subject_run_target_groups: 60
+  min_adjacent_pair_change_fraction: 0.20
+  min_gain_over_identity_only: 0.01
+  min_gain_over_clock_only: 0.01
+  min_gain_over_schedule_shift_p95: 0.01
+  max_schedule_shift_retained_positive_gain: 0.50
+  require_all_metrics_finite: true
+  require_all_checks: true
+budget:
+  accounting_unit: per_target_counterfactual_window
+  simultaneous_five_target_network_multiplier: 5
+  candidates_per_target: 4
+  selected_payload_reporters_k: 2
+  task_dependent_bid_scalars_per_window: 4
+  selected_pair_control_fields_per_window: 1
+  selected_payload_scalars_per_window: 1664
+  selected_payload_mask_bits_per_window: 1664
+  decoder_forwards_per_window: 1
+  retries_or_fallback: 0
+  all_candidates_sense_and_summarize_current_window: true
+  static_and_round_robin_reserve_same_logical_bid_slots: true
+  actual_selection_compute_equal: false
+  compute_airtime_or_energy_equality_claim: false
+  sensing_or_early_compute_gating_claim: false
+on_pass: allow_freeze_full_s1_s2_selector_and_q7_bid_parity_before_one_shot_s4
+on_failure: stop_opportunity_additive_scalar_bidder_v1_without_s3_or_s4_reuse
+claims:
+  local_observation_selector_feasibility: true
+  same_window_payload_selection: true
+  early_sensing_gate: false
+  online_recovery: false
+  full_ctde_or_role_learning: false
+  multidimensional_role_latent: false
+  deployable_int8: false
+  physical_radio_topology: false
+  energy_or_latency: false
+  held_out_test_consulted: false
+  negative_result_scope: additive_scalar_bidder_v1_not_all_local_selectors
+binding:
+  state: design_pending_source_and_contract_hashes
+output:
+  result: runs/opportunity/_exploratory/opportunity_local_selector_gate_v1.json

@@ -334,6 +334,46 @@
   of megabytes of semantically invalid data and is the correct use of the project's raw-data cleanup
   policy.
 
+## 2026-08-10 Node-3 Digital-Wiring Attribution Correction
+
+- The user reconfirmed that node-3 D0--D7, logic ground and 3.0 V logic-reference wiring is correct
+  and was already correct during the earlier preflight. The earlier conclusion that the harness
+  needed rewiring is withdrawn; it exceeded the evidence.
+- Preserve the actual negative observation: D0 was high for all 600,064 samples, D1--D7 were low
+  and the expected D7 preamble was absent. `Verified OK` binds the programmed image bytes but does
+  not prove GPIO execution, devicetree pin selection, PPK2 channel numbering/threshold or host
+  decoding.
+- The next step is agent-side inspection of that complete semantics chain. PPK2 remains off; no
+  human wiring, switch, J2, P22, SB40 or multimeter action is open. Another capture is allowed only
+  as an announced short preflight after the inspection, never as an immediate long run.
+- A fresh Zephyr build reproduced the retained marker HEX byte-for-byte at SHA-256
+  `d4ad96286c10e85277339c1781408302a1e78c31b7736ca4c5dbfaf72553c5c0`. Its final devicetree maps
+  marker 0--7 to `P1.03`, `.04`, `.05`, `.06`, `.07`, `.08`, `.10`, `.11`; the compile definitions
+  contain GPIO markers enabled, UART markers disabled and batch repeats 256. This rules out stale
+  source, missing overlay and disabled-marker build flags for the flashed image.
+- The firmware emits the four D7 pulses before raising D0, then spends its first 30 seconds in the
+  SLEEP role. The old observation of D0 high for the entire trace with D1--D7 low is therefore
+  consistent with a target that had already passed its preamble before capture and was not reset by
+  the VOUT transition. Historical accepted traces validate the host bit order: their D7 preamble
+  begins about 0.794 seconds into sampling and their D0 gate at about 0.802 seconds. The next short
+  diagnostic must discriminate target-power reset/backfeed from logic-reference/input hold; do not
+  reinterpret this hypothesis as an SB40 resistance measurement.
+
+## 2026-08-10 OPPORTUNITY Additive Selector Boundary
+
+- The first allowed-local selector is a same-window communication selector: all four reporters
+  sense and summarize their current 64-step window, each emits one scalar bid, and the target then
+  requests exact-K2 large payloads. It can reduce payload traffic but cannot support an early
+  sensing/compute-gating claim. Static and round-robin reserve the same logical control slots, but
+  actual selector compute, airtime and energy are not equal or measured.
+- Outer run-name folds hold both S1/S2 subjects; every fit-side teacher row uses a decoder excluding
+  both the outer-held run name and its own run name. This nested rotation is required because a
+  simpler OOF decoder would let an outer-held run influence teacher utilities indirectly.
+- The shared scalar bidder makes pair utility additive across the two selected reporters. It cannot
+  express pair synergy, redundancy or conflict. A failed frozen gate therefore rejects only
+  additive scalar-bidder v1; it does not prove that every target-side pair scorer or prior-window
+  local selector is unrealizable. S3 reuse remains forbidden and S4 remains sealed.
+
 ## 2026-08-09 Mailbox Capacity And Soft-Credit Boundary
 
 - `graph.max_neighbors` is a topology construction limit; `hardware.max_mailbox_neighbors` is the

@@ -1,5 +1,41 @@
 # Progress
 
+## 2026-08-10 Node-3 Dashboard And Attribution Correction
+
+- Recorded the user's confirmation that node-3 PPK2 D0--D7, logic-ground and 3.0 V reference wiring
+  is correct. Closed the stale dashboard human-rewire action and removed the obsolete claim that
+  hardware progress waits on the user.
+- Retained the earlier 5.5-second negative preflight as an observation, not a wiring diagnosis:
+  D0 was constant high, D1--D7 constant low and no D7 preamble was observed. The unresolved work is
+  now agent-side marker GPIO/devicetree, board pin mapping, PPK2 channel/threshold and decoder audit.
+- PPK2 remains off. No hardware command or new capture was run during this state correction.
+- Rebuilt the marker firmware in a temporary Zephyr directory. The resulting HEX is byte-identical
+  to the retained and flashed artifact (`d4ad9628...c5c0`), uses the expected eight P1 pins, enables
+  GPIO markers and fixes batch repeats at 256. A retained historical valid raw trace independently
+  confirms the PPK2 decoder bit order and framing logic.
+- Narrowed the next diagnosis to whether VOUT OFF/ON actually creates a target reset in the J2 +
+  open-SB40 topology, versus a held digital reference/input. No PPK2 output, target reset, debug
+  attach or Flash write was issued during this software-only audit.
+- Added a fail-closed offline probe classifier and CLI output. A full-trace D0 high pattern is now
+  classified as `gate_open_before_capture_or_d0_held_high` with
+  `wiring_error_proven=false`; all-low activity likewise cannot create a human rewiring action.
+  The new classifier plus existing PPK2 suite passes 24 tests.
+
+## 2026-08-10 OPPORTUNITY Local Selector Core
+
+- Implemented the pure same-window reporter-local feature/bidder and the nested S1/S2 cross-fit gate
+  core without reading S3 or S4. Six outer run-name folds, 30 doubly excluded inner decoders,
+  train-static/round-robin/local controls, identity/clock/256 run-local schedule-shift controls and 60/12/6
+  coverage aggregation are explicit. The implementation streams sufficient statistics rather than
+  retaining a multi-gigabyte design matrix.
+- Bound the utility direction as `local loss - pair loss`, added a semantic node-permutation test,
+  and scoped any RED to additive scalar-bidder v1 because sums of individual bids cannot represent
+  pair interactions. The logical budget includes four same-window bids, one pair-control field,
+  exact K=2 payload and one decoder; it makes no actual-compute, airtime or energy equality claim.
+- Fresh focused selector/information tests pass `30 passed in 68.77s`; adjacent model tests also
+  pass `24 passed in 4.56s`. Both hand-written selector modules remain below 500 lines. Formal
+  lifecycle binding, independent audit and dry plan remain required before any S1/S2 execution.
+
 ## 2026-08-09 OPPORTUNITY Formal Task-Information Result
 
 - Executed the frozen S3 namespace exactly once from clean pushed main commit `efdbee8` under

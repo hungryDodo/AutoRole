@@ -199,6 +199,14 @@ uv run west -z "$ZEPHYR_BASE" build -p always -b nrf52840dk/nrf52840 \
   -DEXTRA_CONF_FILE="$PWD/firmware/nrf52840/power_profile/marker.conf"
 ```
 
+A failed short probe is not, by itself, a wiring diagnosis. Run the offline verifier with
+`--require-probe-markers`; its `diagnosis` field keeps the attribution fail-closed. In particular,
+an entire trace with only D0 high is reported as
+`gate_open_before_capture_or_d0_held_high` and `wiring_error_proven=false`. That pattern is also
+consistent with the target having booted before sampling because VOUT OFF/ON did not create a real
+target reset. All-low digital activity likewise cannot distinguish firmware execution, reference,
+input and wiring causes. Only `valid_probe` permits moving to a long capture.
+
 The Windows operator build is the reproducible evidence-producing path:
 
 ```powershell

@@ -21,6 +21,7 @@ from autorole.hardware.ppk2_energy import (
     aggregate_role_captures,
     analyze_role_capture,
 )
+from autorole.hardware.ppk2_marker_diagnostic import diagnose_marker_probe_raw_file
 from autorole.hardware.ppk2_retention import prune_analyzed_raw
 from autorole.hardware.ppk2_series import (
     SameFirmwareSeriesConfig,
@@ -109,6 +110,7 @@ def command_verify(args: argparse.Namespace) -> int:
     elif args.require_probe_markers:
         markers = summarize_ppk2_probe_marker_raw_file(args.raw)
         payload["markers"] = markers.as_dict()
+        payload["diagnosis"] = diagnose_marker_probe_raw_file(args.raw).as_dict()
         valid = valid and markers.valid
     payload["valid"] = valid
     print(json.dumps(payload, indent=2, sort_keys=True))

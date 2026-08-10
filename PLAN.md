@@ -93,11 +93,12 @@
   realizable, nor CTDE, learned roles, physical radio topology, int8 parity, latency or energy.
   S4 remains unopened. Freeze the downstream selector protocol from S1/S2-only evidence before any
   further outcome access; do not reinterpret or rerun this completed upper-bound gate.
-- The active PPK2 fixture is bound to node 3/probe `001050299869`. The repository no longer claims
-  its D0--D7 mapping is verified: the last short preflight saw D0 constant high and D1--D7 constant
-  low, so long capture remains fail-closed. Without a multimeter, SB40 is operator-declared open
-  and only functionally supported by bounded current/UART/SWD evidence; no open-circuit resistance
-  or calibrated absolute energy is claimed.
+- The active PPK2 fixture is bound to node 3/probe `001050299869`. The user has reconfirmed the
+  D0--D7 wiring is correct, but the last short preflight still saw D0 constant high and D1--D7
+  constant low. Long capture therefore remains fail-closed while the agent audits GPIO, pin-map,
+  channel/threshold and decoder semantics; there is no open human rewiring action. Without a
+  multimeter, SB40 is operator-declared open and only functionally supported by bounded
+  current/UART/SWD evidence; no open-circuit resistance or calibrated absolute energy is claimed.
 - The 5--30 node fleet path now has a transport-independent execution controller above the existing
   planner/simulator. It performs pre-rollout and per-batch runtime attestation, defaults uncertain
   transfer failures to rollback, quarantines partial confirmation and requires hash-bound hardware

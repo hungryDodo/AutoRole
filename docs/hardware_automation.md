@@ -20,10 +20,11 @@ Node 3 (probe `001050299869`) is now the fixed measurement DUT at `SW6=DEFAULT`,
 `SW10=OFF`, `SW8=ON`; SB40 is operator-declared open. Without a multimeter this is a functional
 isolation hypothesis, not a measured open-circuit resistance. J2 remains
 connected to power the interface MCU/onboard J-Link. PPK2 VOUT supplies the target-side P22
-`VDD_nRF` pin and PPK2/DK grounds are common. The latest bounded marker preflight found D0
-constant high and D1--D7 constant low, so the D0--D7 mapping is currently unverified and long
-captures are forbidden. J3 is disconnected, VIN is unused, and PPK2 output and sampling are
-currently off.
+`VDD_nRF` pin and PPK2/DK grounds are common. The user has reconfirmed the D0--D7, logic-ground and
+3.0 V logic-reference wiring is correct. The latest bounded marker preflight nevertheless found D0
+constant high and D1--D7 constant low, so the marker GPIO/pin/channel/threshold/decoder chain
+remains unverified and long captures are forbidden. This is no longer a human rewiring action. J3
+is disconnected, VIN is unused, and PPK2 output and sampling are currently off.
 
 This fixed wiring passed a bounded 3.0 V Source Meter preflight. With PPK2 powering the target, the
 exact node-3 onboard probe identified the nRF52840, performed one targeted recover/program/verify,
@@ -98,6 +99,8 @@ Every transition is bounded and logged. Any failure jumps directly to `OFF_SAFE`
    SWD session is never part of accepted application energy.
 9. `CAPTURE`: require the four-pulse D7 preamble, one closed D0 trial gate and the declared D5 role/
    schedule sequence. D1--D4 mark actual short work intervals rather than role-wide permissions.
+   A short-probe D0-high-only or all-low result remains an agent diagnostic and must not create a
+   human rewiring action; only a valid framed probe may advance to long capture.
 10. `VERIFY`: reject raw counter gaps, partial words, illegal ranges, ADC saturation, open gates,
    unexpected marker edges, overcurrent or firmware/probe identity mismatch.
 11. `ANALYZE`: compute absolute and matched-idle energy, store hashes/provenance, then return to

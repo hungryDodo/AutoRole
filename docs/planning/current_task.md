@@ -9,8 +9,22 @@ authorized by the completed five-location task-information upper bound. UCI data
 shoes, object, ambient and UWB fields are excluded. The processed artifact has shape
 `869387x5x13`, fingerprint `047f0d90...6f73`, and 12/6/6 run-safe train/validation/test segments.
 The frozen S3 upper-bound gate passed; it does not yet prove that an allowed-local selector can
-realize the oracle schedule. S4 remains held out. PPK2 stays off and the physical node-3 path waits
-only for D0--D7 rewiring.
+realize the oracle schedule. S4 remains held out. PPK2 stays off. The user has reconfirmed the
+node-3 D0--D7 wiring is correct, so the physical path has no open human action; the old marker
+preflight anomaly now waits on agent-side GPIO, pin-map and PPK2 sampling-chain diagnosis.
+
+The downstream selector's pure model and nested cross-fit gate core are now implemented and await
+lifecycle/source-hash freezing before any data execution. They never reopen S3: six outer folds hold
+both S1/S2 groups with the same run name, and every fit-side teacher row uses an inner decoder that
+additionally excludes its own run name. Four reporters summarize only their own current 64-step
+window, emit one scalar bid through one shared ridge, and the target selects exact K=2 before
+requesting the two large payloads. The gate explicitly charges four bid scalars and one pair-control
+field and makes no sensing, compute, airtime or energy-equality claim.
+PASS requires at least 3% gain over the best local/static/round-robin reference, 25% recovery of
+the held oracle headroom, broad run/group coverage, at least 20% schedule change and state evidence
+above identity, clock and 256 run-local schedule-shift controls. Any failure closes the route without
+opening S3 or S4, and rejects only this additive scalar-bidder v1 rather than every possible local
+selector because additive bids cannot represent pair synergy, redundancy or conflict.
 
 The completed gate bypassed the previously generated all-subject processed artifact. A phase-gated ZIP
 reader opens only S1/S2 for design/prepare and only S1/S2/S3 for the one allowed execute; S4 is not
@@ -191,13 +205,17 @@ resistance of the SB40 cut or prove calibrated absolute current.
 The hash-bound `operator_batch_v1` marker image was built and written to node 3 after the exact
 probe first exposed APPROTECT. A bounded recover, program, verify and reset completed successfully;
 the HEX SHA-256 is `d4ad96286c10e85277339c1781408302a1e78c31b7736ca4c5dbfaf72553c5c0`.
-The subsequent 5.5-second marker preflight rejected the digital fixture: all `600064` D0 samples
+The subsequent 5.5-second marker preflight rejected the digital evidence: all `600064` D0 samples
 were high, D1--D7 were low and the required four-pulse D7 preamble was absent. The firmware is not
-the cause of this boundary because OpenOCD reported `Verified OK`. PPK2 is off and the invalid raw
+proven absent merely because OpenOCD reported `Verified OK`; that verifies the image bytes, not
+GPIO execution or the host-side digital interpretation. PPK2 is off and the invalid raw
 trace was deleted after hashing (`d657432eeb423c9c36bbd8989b6e1b652a51dd9316de2fa553862e7c5347f858`).
-The sole open human action is to move/check node-3 D0--D7 against Arduino D2--D9/P1.03, P1.04,
-P1.05, P1.06, P1.07, P1.08, P1.10 and P1.11, with common logic ground and a 3.0 V logic reference;
-D0 must not be tied to logic VCC. No P22, J2, switch or SB40 change is requested.
+The user has since reconfirmed node-3 D0--D7 are already wired against Arduino D2--D9/P1.03,
+P1.04, P1.05, P1.06, P1.07, P1.08, P1.10 and P1.11, with common logic ground and a 3.0 V logic
+reference. The previous wiring-mismatch diagnosis is therefore withdrawn. No human, P22, J2,
+switch or SB40 action is requested; inspect the marker GPIO configuration, board pin mapping,
+PPK2 channel numbering/threshold and capture decoder before deliberately scheduling another short
+preflight.
 
 The future 20--30-node path now has a schema-v2 host contract: every target binds a freshly hashed
 rollback image, and a deterministic simulator exercises canary/bounded batches, pre-confirmation
@@ -386,11 +404,12 @@ the resource firmware's QAT checkpoint SHA to occur in the matching quality evid
    task to more seeds, credit models or scheduler temperatures. Dynamic continuous roles remain an
    interface and research goal, but require a later task with demonstrated state-dependent value.
 2. The marker image was hash-bound, written and verified on node 3/probe `001050299869`. The first
-   bounded digital preflight rejected the fixture because D0 was constant high and D1--D7 constant
-   low. PPK2 is off. Wait only for the listed D0--D7 rewiring, rerun the short preamble gate and
-   start three power cycles only if it passes. Then compare scalar/direct-DSP/CMSIS tile-16 using
-   total batch energy divided by operation count. Do not request a multimeter and do not rerun long
-   invalid captures.
+   bounded digital preflight was invalid because D0 was constant high and D1--D7 constant low.
+   The user confirms the wiring is correct, so this is an agent-side diagnostic rather than a human
+   blocker. PPK2 is off. Audit GPIO/pin/channel/threshold/decoder semantics first, then announce and
+   run only the short preamble gate; start three power cycles only if it passes. Then compare
+   scalar/direct-DSP/CMSIS tile-16 using total batch energy divided by operation count. Do not
+   request a multimeter and do not rerun long invalid captures.
 3. Retain standard train-only z-score for the existing continuous-sensor artifacts, except for the
    externally pinned MetroPT semantic-v1 analogue/binary profile. Keep explicit float
    teacher/student/AutoRole stages and QAT `best_val` under a 24-epoch upper bound as the common Q7
