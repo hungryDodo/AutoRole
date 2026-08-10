@@ -48,6 +48,15 @@
   the complete plan after computation and preserves `S3 reused=false`, `S4 opened=false` and
   `held_out_test_consulted=false`. Contract/run/gate/model tests pass 23 tests. Formal execution is
   still unopened pending commit/push and final independent audit.
+- The first lifecycle audit correctly returned REVISE before execution. Hardened the wrapper so it
+  derives the decision from a strict boolean `checks.all`, rejects outcome/action inconsistency and
+  any collision with bound plan evidence, and rechecks all S3/S4/test flags. Execute now requires
+  an explicitly approved dry-plan source-snapshot SHA before loading S1/S2.
+- Replaced the overwrite-prone final `replace()` with an exclusive execution lease plus atomic
+  no-replace publication. Added attacks for arbitrary actions, non-boolean checks, plan collisions,
+  S3 flag changes, source mismatch before loader, second-plan drift, existing writers, fractional
+  pair indices and output traversal/symlink escape. The hardened contract/run/gate/model suite
+  passes 31 tests; result and lease remain absent and no archive member was opened.
 
 ## 2026-08-09 OPPORTUNITY Formal Task-Information Result
 

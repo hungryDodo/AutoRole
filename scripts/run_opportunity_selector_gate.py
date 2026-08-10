@@ -29,11 +29,18 @@ def main() -> int:
         default=ROOT / "configs/experiments/opportunity_local_selector_gate_v1.yaml",
     )
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--expected-source-snapshot-sha")
     args = parser.parse_args()
     try:
         contract, provenance = load_opportunity_selector_contract(args.contract)
         if args.execute:
-            result = execute_opportunity_selector_gate(contract, provenance)
+            if args.expected_source_snapshot_sha is None:
+                raise ValueError("--execute requires --expected-source-snapshot-sha")
+            result = execute_opportunity_selector_gate(
+                contract,
+                provenance,
+                expected_source_snapshot_sha256=args.expected_source_snapshot_sha,
+            )
         else:
             result = {
                 **opportunity_selector_plan(contract, provenance),

@@ -8,6 +8,7 @@ import sys
 import pytest
 
 from autorole.train.opportunity_selector_contract import (
+    _output_path,
     load_opportunity_selector_contract,
     opportunity_selector_plan,
 )
@@ -63,9 +64,31 @@ def test_plan_rejects_provenance_substitution() -> None:
         opportunity_selector_plan(contract, changed)
 
 
-def test_output_traversal_is_rejected() -> None:
+def test_output_traversal_is_rejected(tmp_path: Path) -> None:
     contract, provenance = load_opportunity_selector_contract(CONTRACT)
     changed = deepcopy(contract)
     changed["output"]["result"] = "runs/opportunity/_exploratory/../escaped.json"
     with pytest.raises(ValueError):
         opportunity_selector_plan(changed, provenance)
+
+    for escaped in (
+        Path("runs/opportunity/_exploratory/../escaped.json"),
+        ROOT / "absolute.json",
+    ):
+        direct = deepcopy(contract)
+        direct["output"]["result"] = str(escaped)
+        with pytest.raises(ValueError, match="escapes"):
+            _output_path(direct, ROOT)
+
+    outside = tmp_path / "outside"
+    link = tmp_path / "runs/opportunity/_exploratory/selector-link"
+    outside.mkdir(parents=True, exist_ok=True)
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.symlink_to(outside, target_is_directory=True)
+    try:
+        direct = deepcopy(contract)
+        direct["output"]["result"] = str(link.relative_to(tmp_path) / "escaped.json")
+        with pytest.raises(ValueError, match="escapes"):
+            _output_path(direct, tmp_path)
+    finally:
+        link.unlink()

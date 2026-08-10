@@ -381,6 +381,14 @@
   pushed parent `87f5d64`, only subjects S1/S2, upstream evidence and exact source snapshots. Even
   with `ready_to_execute=true`, execution waits for a clean pushed lifecycle commit and independent
   review. A CLI flag alone is never the authorization boundary.
+- A bound wrapper must never trust an unbound core's action or allow dictionary merge order to
+  overwrite source/subject/holdout evidence. The wrapper derives PASS/FAIL and its exact contract
+  action from strict `checks.all`, rejects all reserved-key collisions and requires an operator-
+  supplied source-snapshot SHA from the reviewed dry plan before it reads S1/S2.
+- A preflight `exists()` followed by atomic replace is not a one-shot guarantee: two processes can
+  both pass the check and the later replace can overwrite the first result. Use an exclusive lease
+  for the full run and publish via a no-replace filesystem operation; failure must leave neither a
+  partial result nor a stale agent-created lease.
 
 ## 2026-08-09 Mailbox Capacity And Soft-Credit Boundary
 
