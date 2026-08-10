@@ -14,6 +14,12 @@
   six-edge enumeration, bias-flipped selection, finite/shape/integer rejection, lexicographic ties,
   reporter permutation and actor API boundaries. The focused plus adjacent selector suite passes
   `29 passed in 24.53s`; the model is 263 lines and its test is 169 lines.
+- Added the no-I/O nested v2 gate core. It uses ten-group outer macro pair bias, eight-group
+  teacher-specific class weights, the same fold bias for local/identity/clock residual controls,
+  all-six-pair argmax and an exact differential v1 ablation. It reports 60/12/6 aggregation,
+  complete schedule/bias/model hashes, 256 temporal shifts and the full communication/compute
+  boundary. The expanded related suite passes `42 passed in 38.98s`; gate/test files are 379/207
+  lines. No formal gate ran and S3/S4 were not read.
 
 ## 2026-08-10 OPPORTUNITY Formal Local-Selector Result
 

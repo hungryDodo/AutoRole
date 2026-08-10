@@ -384,6 +384,26 @@
   the v1 RED. Even a PASS cannot become confirmatory S3/S4 evidence. A FAIL closes the full
   static-anchored additive residual family; it cannot trigger ridge, seed, bias-scale, dimension or
   threshold search on S1/S2.
+- Residual training must preserve the same nested nuisance boundary as v1. The pair bias may use
+  the ten outer-fit groups' fixed scoring weights, but every teacher-specific residual bidder row
+  must use class weights fitted from the same eight groups as that teacher's decoder. Reusing the
+  ten-group weights for bidder fitting would let the teacher label distribution alter its own
+  nuisance weights and invalidate the nested comparison.
+
+## 2026-08-10 Build-Screened MCU Resource Boundary
+
+- The current 1,019,575-parameter scalar build with 80 B free Flash, CMSIS tile16/batch2 with 332 B
+  free and direct-SMLAD batch7 with 448 B free are linker boundaries, not maximum stable deployable
+  models. They use deterministic untrained weights and lack boot, repeated inference, runtime stack
+  high-water, latency, energy and quality evidence.
+- Output-row tiling reduces int32 scratch/activation pressure and message batching reuses weight
+  traversal; neither creates Flash capacity beyond the remaining image space. Do not describe the
+  current tile path as a full graph-level weight-streaming engine.
+- Freeze the next host certificate at at least 32 KiB Flash release margin, exact 0-LSB integer/C++
+  parity and estimated total SRAM below 80% only when static, arena, scratch, configured/runtime
+  stack and explicit OS/radio/mailbox reserves remain separately auditable. Until board boot and
+  high-water evidence exist, call passing points `build-screened Pareto candidates`, not stable
+  deployment maxima.
 
 ## 2026-08-10 OPPORTUNITY Additive Selector Boundary
 

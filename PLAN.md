@@ -100,6 +100,13 @@
   of counterfactual headroom or switching. It closes only the v1 independent-score/additive-pair
   decomposition. Do not tune, rerun, reuse S3 or open S4. Any successor must use a new frozen
   causal representation and justify its additional target-side compute/control budget first.
+- The only approved successor is one post-v1 S1/S2 static-anchored residual gate. It freezes a
+  target/pair bias from each outer fold's ten-group nested-OOF macro losses, subtracts that bias from
+  teacher utilities, uses teacher-specific eight-group class weights, and evaluates all six
+  `bias+bid_left+bid_right` scores. Zero residual must equal train-static; identity and clock share
+  the same bias; the frozen v1 scorer remains an exact differential ablation. Communication stays
+  at four bids and K=2, while 30 constants and six target-side edge evaluations are newly charged.
+  Any original threshold failure kills the full residual family without tuning or S3/S4 access.
 - The active PPK2 fixture is bound to node 3/probe `001050299869`. The user has reconfirmed the
   D0--D7 wiring is correct, but the last short preflight still saw D0 constant high and D1--D7
   constant low. Long capture therefore remains fail-closed while the agent audits GPIO, pin-map,
