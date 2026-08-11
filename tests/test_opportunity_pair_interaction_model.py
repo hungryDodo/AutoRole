@@ -21,6 +21,10 @@ from autorole.train.opportunity_pair_interaction_model import (
     score_bilinear_pairs,
     symmetric_pair_design,
 )
+from autorole.train.opportunity_pair_interaction_fit import (
+    FROZEN_BILINEAR_FIT_PROTOCOL,
+    fit_protocol_sha256,
+)
 from autorole.train.opportunity_residual_model import (
     PairBias,
     bias_from_static_pairs,
@@ -233,6 +237,15 @@ def test_design_contract_has_no_execution_or_held_subject_authority() -> None:
     assert contract["source"]["validation_subject_s3_reuse"] == "forbidden"
     assert contract["source"]["reserved_final_test_subjects"] == [4]
     assert contract["source"]["held_out_test_consulted"] is False
-    assert contract["training"]["state"] == "design_pending_no_execution_authority"
+    assert contract["training"]["state"] == (
+        "deterministic_fit_protocol_frozen_no_s1_s2_execution_authority"
+    )
+    protocol = contract["training"]["fit_protocol"]
+    assert protocol["canonical_sha256"] == fit_protocol_sha256(
+        FROZEN_BILINEAR_FIT_PROTOCOL
+    )
+    assert protocol["epochs"] == 8
+    assert protocol["batch_size"] == 4096
+    assert contract["training"]["seed_or_dimension_sweep"] == "forbidden"
     assert contract["binding"]["execute_authorized"] is False
     assert contract["claims"]["local_observation_selector_feasibility"] is False

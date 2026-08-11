@@ -3,7 +3,7 @@ version: 3
 exploratory: true
 paper_eligible: false
 purpose: s1_s2_nested_oof_static_anchored_local_bilinear_pair_interaction_falsifier
-claim_scope: design_only_pending_source_bound_nested_cross_fitted_feasibility
+claim_scope: design_and_synthetic_fit_only_pending_source_bound_nested_cross_fitted_feasibility
 authorization:
   upstream_task_decision: allow_one_local_observation_selector_feasibility_gate
   upstream_task_report_sha256: 67d6a4dc6acf20f261d48ca5452ba29f7426e9da4b599dbebbc09aee043a5f13
@@ -62,9 +62,37 @@ selector:
   top_k: 2
   tie_break: highest_six_pair_score_then_lexicographic_pair
 training:
-  state: design_pending_no_execution_authority
-  required_before_execute: [deterministic_fit_protocol, nested_weight_contract,
-    unchanged_gate_metrics, source_hash_snapshot, lifecycle_attack_review]
+  state: deterministic_fit_protocol_frozen_no_s1_s2_execution_authority
+  utility_contract:
+    pair_bias: negative_outer_fit_ten_group_nested_oof_group_macro_pair_loss
+    teacher_decoder: exclude_outer_held_and_current_teacher_run_name
+    residual_target: local_loss_minus_pair_loss_minus_exact_pair_bias
+    sample_weight: teacher_specific_eight_group_class_weight_repeated_for_six_pairs
+    row_order: run_name_then_subject_then_window_then_target_then_canonical_pair
+    controls: identity_and_clock_use_identical_teacher_targets_weights_and_fit_protocol
+  fit_protocol:
+    schema: autorole.opportunity-bilinear-fit-protocol.v1
+    canonical_sha256: ee2d0d199f466384f9fa6491e44a968210dfaf30676ad45616e32a09b13b498d
+    dtype: numpy_cpu_float64
+    feature_preconditioner: weighted_endpoint_rms_folded_into_embedding_weights
+    feature_rms_floor: 0.001
+    initialization: supervised_target_moment_joint_eigenspace_then_exact_three_parameter_ridge
+    spectral_interaction_ridge: 0.001
+    optimizer: deterministic_minibatch_adam
+    seed: 83
+    epochs: 8
+    batch_size: 4096
+    learning_rate: 0.005
+    beta1: 0.9
+    beta2: 0.999
+    adam_epsilon: 1.0e-8
+    embedding_l2: 1.0e-5
+    interaction_l2: 1.0e-5
+    gradient_clip_norm: 10.0
+    checkpoint_selection: lowest_train_weighted_mse_among_zero_spectral_and_each_fixed_epoch_earliest_strict_improvement
+    synthetic_acceptance: analytic_gradient_determinism_zero_fallback_and_less_than_twenty_percent_baseline_mse
+  required_before_execute: [unchanged_gate_metrics, source_hash_snapshot,
+    lifecycle_attack_review]
   seed_or_dimension_sweep: forbidden
 baselines:
   local: unchanged_lower_communication_reference
@@ -100,6 +128,7 @@ on_failure: stop_opportunity_dynamic_selector_route_without_s3_s4
 claims:
   local_observation_selector_feasibility: false
   pair_interaction_expressivity_only: true
+  deterministic_fit_protocol_synthetic_only: true
   post_v1_v2_exploratory: true
   confirmatory_validation: false
   deployable_int8: false

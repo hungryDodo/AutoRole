@@ -50,8 +50,13 @@ Rank the next bounded routes as follows:
    shared two-dimensional local embedding; the target scores all six unordered pairs with a
    target-specific symmetric 2x2 bilinear matrix plus the frozen pair bias. Exact tests prove a
    non-additive utility table is representable, zero interaction reproduces static, and forbidden
-   teacher/current-target fields are absent. Training remains deliberately unspecified and
-   unauthorized until a deterministic fit/nested-weight/lifecycle contract is frozen.
+   teacher/current-target fields are absent. The train-only fit is now frozen before S1/S2 access:
+   teacher-specific eight-group weights feed a supervised joint-moment eigenspace initializer,
+   exact three-parameter interaction ridge, and eight deterministic CPU/float64 Adam epochs. The
+   earliest strict train-MSE improvement is selected from zero, spectral and fixed-epoch states.
+   Pure synthetic tests close gradients, determinism, recovery and exact zero fallback. Formal
+   S1/S2 execution remains unauthorized until the unchanged metrics, source snapshot and lifecycle
+   attacks are bound; S3/S4 remain forbidden.
 2. **Controlled state-dependent information/fault benchmark.** If the real-data route fails, use a
    new-version task whose hidden regime changes which local reports are useful, while actors see
    only causal local history and prior acknowledgements. First require a nondeployable oracle and a

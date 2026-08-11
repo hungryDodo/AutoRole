@@ -1,5 +1,25 @@
 # Findings
 
+## 2026-08-10 Pair-Interaction Optimizer Boundary
+
+- A random nonconvex optimizer would make a RED result ambiguous. The frozen v3 fit therefore
+  starts from a supervised train-only spectral subspace and an exact tiny interaction ridge before
+  applying a fixed refinement budget. Zero interaction is an explicit candidate, so optimization
+  can never make the selected train objective worse than the static anchor.
+- The shared two-dimensional embedding still has scale/rotation non-identifiability, but only the
+  folded runtime weight matrix and symmetric interaction matrices enter schedules and hashes.
+  Determinism is scoped to the source-bound NumPy/CPU/float64 environment; later lifecycle evidence
+  must bind NumPy and `uv.lock` rather than claiming platform-independent floating-point bytes.
+- Inner-teacher labels may supervise their own residual utility, but their decoder and class
+  weights must exclude both the outer-held run name and the teacher run name. Replacing those with
+  all-ten/all-twelve-group weights would leak held distribution into the selector and invalidate
+  the nested result even if the final score looked better.
+- Synthetic recovery proves the estimator can learn a clean rank-two pair interaction; it does not
+  prove the real 62-value local summary is observable or useful. The formal unchanged S1/S2 gate
+  remains the falsifier. A failure closes this last OPPORTUNITY selector route without changing
+  dimension, seed, optimizer, ridge or thresholds; a pass still would not establish MARL, int8,
+  board execution or energy benefit.
+
 ## 2026-08-10 Final-Goal Claim Boundary
 
 - “The firmware produces a continuous role latent” and “learned continuous roles improve the group

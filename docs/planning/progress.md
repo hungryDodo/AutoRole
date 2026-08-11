@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-08-10 Pair-Interaction Fit Protocol Frozen Before Data Access
+
+- Added a pure, file-free deterministic fit layer for the final OPPORTUNITY pair-interaction
+  route. It consumes already cross-fitted actor-legal reporter endpoint features, privileged
+  train-only residual utilities and positive teacher-specific sample weights. Exact target and
+  reporter one-hot identities plus canonical unordered pairs fail closed at construction.
+- Froze one protocol before reading S1/S2: weighted endpoint-RMS preconditioning folded back into
+  the runtime weights, supervised per-target moment matrices, a joint two-dimensional eigenspace,
+  exact three-parameter target-interaction ridge, then eight CPU/float64 Adam epochs with seed 83,
+  batch 4096, learning rate 0.005 and fixed regularization/clipping. Checkpoint selection sees only
+  train weighted MSE and takes the earliest strict improvement among zero, spectral and each fixed
+  epoch. Seed, dimension and optimizer sweeps are forbidden.
+- RED first failed because the fit module was absent. GREEN analytic gradients match centered
+  finite differences. On a 2,400-row non-additive synthetic problem, weighted MSE falls from
+  `0.909999` at zero to `0.030550` after spectral initialization and `0.005200` after the fixed
+  eighth epoch. Repeated fits are array-exact; a zero residual returns zero embedding/interaction
+  and exactly reproduces the frozen static bias.
+- Focused fit/model tests pass `13 passed`; both hand-written modules remain within the 500-line
+  target (`307` and `498` lines). The v3 YAML now binds protocol SHA
+  `ee2d0d19...b498d` and the nested-weight/row-order semantics, but remains
+  `execute_authorized: false`. No OPPORTUNITY member, S3/S4 artifact or hardware was accessed.
+
 ## 2026-08-10 Final-Goal Alignment Audit And CMSIS Tile Screen
 
 - Audited the project against three end claims rather than implementation milestones: automatic
