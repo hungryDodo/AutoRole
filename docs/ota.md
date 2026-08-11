@@ -154,6 +154,27 @@ execution, and OTA idle/update energy all remain open gates. Host-side rollback/
 state transitions now have deterministic coverage. Advertising is active whenever this prototype
 is disconnected, so its idle power cannot be inferred from the model-only image.
 
+### Release-bundle gate
+
+Before a transport adapter is authorized, the signed HEX and its release metadata can be checked
+without flashing or network access:
+
+```bash
+uv run --frozen python scripts/hardware/validate_ota_release.py \
+  --artifact zephyr.signed.hex --metadata release.json \
+  --current-version 1 2 0 0
+```
+
+The validator checks the artifact basename, SHA-256, byte count, MCUboot header/TLV structure and
+dual-slot release budget, rejects traversal, stale versions, test keys and metadata tampering, and
+emits JSON with `hardware_mutated=false`. HEX file bytes are metadata binding only; capacity uses
+populated address segments. A structurally valid bundle may be `static_bundle_accepted`, but
+remains `deployment_ready=false`: MCUboot's generic signature TLV does not identify its key, and
+this repository has neither a trusted key registry nor cryptographic verification. Device
+authorization, transfer, boot confirmation and recovery are separate gates. The optional
+`--output` is create-once and refuses existing, symlink, hardlink, or input paths. The frozen
+32 KiB release margin cannot be lowered; a larger margin is accepted.
+
 ## Slot-aware capacity gate
 
 The near-1 MiB capacity search is now explicitly bound to `single_image_no_ota`; it is an
@@ -174,7 +195,7 @@ With an explicit 32 KiB release margin, the current nRF52840 DK boundaries are:
 
 The current clean evidence reports 29,816 B linked/HEX for the no-OTA image, leaving 985,992 B
 inside its margined budget. The OTA sysbuild reports 166,208 B linked application Flash and a
-166,544 B signed HEX span, leaving 275,824 B inside the OTA budget. MCUboot uses 32,642 B of its
+166,512 B signed HEX span, leaving 275,856 B inside the OTA budget. MCUboot uses 32,642 B of its
 49,152 B partition, leaving 16,510 B. These are capacity/address-layout acceptances only: the report
 always emits `deployment_ready=false`, and identifies the current signing key as the bundled test
 key.
