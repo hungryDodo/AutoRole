@@ -91,22 +91,23 @@ training:
     gradient_clip_norm: 10.0
     checkpoint_selection: lowest_train_weighted_mse_among_zero_spectral_and_each_fixed_epoch_earliest_strict_improvement
     synthetic_acceptance: analytic_gradient_determinism_zero_fallback_and_less_than_twenty_percent_baseline_mse
-  required_before_execute: [unchanged_gate_metrics, source_hash_snapshot,
+  required_before_execute: [frozen_primary_threshold_conjunction, source_hash_snapshot,
     lifecycle_attack_review]
   seed_or_dimension_sweep: forbidden
 baselines:
   local: unchanged_lower_communication_reference
   train_static: exact_zero_interaction_pair_bias_argmax
   round_robin: unchanged
-  additive_v1: frozen_negative_ablation
-  residual_v2: frozen_negative_ablation
+  additive_v1: historical_frozen_negative_context_not_recomputed_by_v3_core
+  residual_v2: historical_frozen_negative_context_not_recomputed_by_v3_core
   identity_only: same_pair_bias_and_bilinear_family
   causal_clock_only: same_pair_bias_and_bilinear_family
   target_aware_oracle: unchanged_nondeployable_upper_bound
 gate:
-  metrics_and_thresholds: unchanged_from_frozen_v2
+  primary_threshold_conjunction: unchanged_from_frozen_v1_v2_gate
+  historical_v1_v2_ablation_metrics_recomputed: false
   require_all_checks: true
-  failure_scope: stop_opportunity_dynamic_selector_route
+  failure_scope: stop_opportunity_dynamic_selector_route_without_s3_s4
 budget:
   accounting_unit: per_target_counterfactual_window
   candidates_per_target: 4
@@ -115,6 +116,11 @@ budget:
   selected_pair_control_fields_per_window: 1
   target_pair_bias_constants: 30
   target_interaction_unique_constants: 15
+  reporter_embedding_shared_weight_parameters: 124
+  reporter_embedding_linear_map_shape: [62, 2]
+  reporter_embedding_scalar_dot_products_per_candidate_per_target: 2
+  reporter_embedding_multiply_accumulate_terms_per_candidate_per_target: 124
+  reporter_embedding_multiply_accumulate_terms_per_target_window: 496
   target_pair_edges_evaluated_per_window: 6
   selected_payload_scalars_per_window: 1664
   selected_payload_mask_bits_per_window: 1664
@@ -129,6 +135,8 @@ claims:
   local_observation_selector_feasibility: false
   pair_interaction_expressivity_only: true
   deterministic_fit_protocol_synthetic_only: true
+  negative_result_scope: frozen_two_dimensional_bilinear_representation_and_fit_protocol_only
+  failure_proves_all_pair_interaction_selectors_unrealizable: false
   post_v1_v2_exploratory: true
   confirmatory_validation: false
   deployable_int8: false
