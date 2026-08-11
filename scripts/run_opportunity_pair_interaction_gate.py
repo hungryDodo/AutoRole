@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plan OPPORTUNITY v3; formal execution remains disabled by its frozen contract."""
+"""Plan OPPORTUNITY v3; formal execution is reserved for its capture runner."""
 
 from __future__ import annotations
 
@@ -14,7 +14,6 @@ sys.path.insert(0, str(ROOT / "src"))
 from autorole.train.opportunity_pair_interaction_lifecycle import (  # noqa: E402
     DEFAULT_CONTRACT,
     build_dry_plan,
-    execute_gate,
     load_contract,
     plan_sha256,
     write_json_create_once,
@@ -37,20 +36,9 @@ def main() -> int:
     try:
         contract, provenance = load_contract(args.contract)
         if args.execute:
-            if args.write_dry_plan:
-                raise ValueError("--execute and --write-dry-plan are mutually exclusive")
-            if args.expected_plan_sha is None:
-                raise ValueError("--execute requires --expected-plan-sha")
-            result = execute_gate(
-                contract,
-                provenance,
-                expected_plan_sha256=args.expected_plan_sha,
-                expected_source_snapshot_sha256=args.expected_source_snapshot_sha,
-                approval_path=args.approval_artifact,
-                expected_approval_sha256=args.expected_approval_sha,
-                expected_commit_sha=args.expected_commit_sha,
-                runner_id=args.runner_id,
-                data_root=args.data_root,
+            raise ValueError(
+                "formal execution requires "
+                "scripts/capture_opportunity_pair_interaction_gate.py"
             )
         else:
             plan = build_dry_plan(contract, provenance, args.runner_id)

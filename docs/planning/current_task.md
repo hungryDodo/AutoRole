@@ -54,15 +54,27 @@ created and independently reviewed. G2 is limited to S1/S2; S3/S4 remain sealed.
   terminal success, while controlled execution failures cannot be retried.
 - The fresh post-reconciliation software suite passes `1095 passed, 2 skipped` without opening any
   OPPORTUNITY subject namespace.
+- The pre-data G2 science and one-shot freeze is committed as `2f7fe6c`. A separate authorized
+  successor now exists in the working tree with exact path/file/canonical pins and an allowlisted
+  structural diff limited to purpose, claim scope, training authority and frozen execution binding.
+  Its result claims remain false/pending; no approval, authorized plan artifact or formal output
+  has been created.
+- Create-once approval and formal-capture helpers are implemented. The ordinary design CLI cannot
+  execute; the capture entry point fixes one runner identity and binds command, commit, plan,
+  source, approval, streams, result and permanent attempt/terminal receipts. Synthetic and dry
+  lifecycle tests pass without opening experiment data. A post-review attack also confirmed that
+  a returned value alone cannot be reported as success: rc 0 now requires reopened terminal-success
+  attempt and result evidence with exact receipt, terminal, file and canonical-result hashes. The
+  fresh full suite is `1106 passed, 2 skipped`.
 
 ### In Progress
 
-1. Commit the independently accepted pre-data science/lifecycle freeze while retaining
-   `execute_authorized=false`.
-2. Create a lifecycle-only authorized successor and private immutable G2 approval artifact without
-   changing seed, K, features, optimizer, thresholds or decision actions.
-3. Independently review the authorized plan and exact source/runtime bindings before any S1/S2
-   access. Execute at most once only after that review passes.
+1. Independently review and commit the lifecycle-only authorized successor; do not create an
+   approval during the implementation/review worktree.
+2. From that clean reviewed commit, compute the exact formal-runner plan/source hashes and have an
+   independent human create the private immutable approval artifact once.
+3. Recheck the approval and capture dry plan, then execute exactly one formal S1/S2 attempt only
+   after the independent review passes.
 
 ### G0 Acceptance
 

@@ -41,7 +41,7 @@ def _authorized_plan(tmp_path: Path) -> tuple[dict, str, str]:
         "policy": deepcopy(lifecycle.ONE_SHOT_POLICY),
         "execution_identity": {
             "commit_sha": "4" * 40,
-            "runner_id": "synthetic-runner",
+            "runner_id": lifecycle.FORMAL_RUNNER_ID,
             "working_tree_clean": True,
         },
     }
@@ -81,7 +81,7 @@ def _patch_synthetic_run(
 
 
 def _execute(plan: dict, approval_path: str, approval_sha: str) -> dict:
-    return lifecycle.execute_gate(
+    return lifecycle._execute_gate(
         {"on_pass": PASS_ACTION, "on_failure": FAIL_ACTION},
         {},
         expected_plan_sha256=lifecycle.plan_sha256(plan),
@@ -89,7 +89,7 @@ def _execute(plan: dict, approval_path: str, approval_sha: str) -> dict:
         approval_path=approval_path,
         expected_approval_sha256=approval_sha,
         expected_commit_sha="4" * 40,
-        runner_id="synthetic-runner",
+        runner_id=lifecycle.FORMAL_RUNNER_ID,
     )
 
 
@@ -201,7 +201,7 @@ def test_crash_started_receipt_permanently_blocks_retry(
         source_snapshot_sha256=plan["source_snapshot"]["sha256"],
         approval_sha256=approval_sha,
         commit_sha="4" * 40,
-        runner_id="synthetic-runner",
+        runner_id=lifecycle.FORMAL_RUNNER_ID,
     )
     crashed = begin_attempt(tmp_path, ATTEMPT, bindings)
     crashed.release_lease()
@@ -245,14 +245,14 @@ def test_commit_mismatch_rejects_before_started_or_inputs(
         lifecycle, "validate_execution_inputs", lambda *_: pytest.fail("inputs")
     )
     with pytest.raises(ValueError, match="commit|runner"):
-        lifecycle.execute_gate(
+        lifecycle._execute_gate(
             {"on_pass": PASS_ACTION, "on_failure": FAIL_ACTION}, {},
             expected_plan_sha256=lifecycle.plan_sha256(plan),
             expected_source_snapshot_sha256=plan["source_snapshot"]["sha256"],
             approval_path=approval_path,
             expected_approval_sha256=approval_sha,
             expected_commit_sha="5" * 40,
-            runner_id="synthetic-runner",
+            runner_id=lifecycle.FORMAL_RUNNER_ID,
         )
     assert not (tmp_path / ATTEMPT).exists()
 

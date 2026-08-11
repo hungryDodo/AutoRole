@@ -3507,3 +3507,53 @@
   207 OPPORTUNITY-adjacent tests.
 - Fresh full suite after both accepted changes: `1095 passed, 2 skipped in 177.04s`. The contract
   remains `execute_authorized=false`; no S1/S2/S3/S4 member, formal result or hardware was accessed.
+
+## 2026-08-11 G2 Lifecycle-Only Authorized Successor (Pending Review)
+
+- Added a second, explicit authorized v3 YAML while leaving the default design YAML byte-for-byte
+  unchanged and non-executable. Both paths have external file and canonical SHA-256 pins. A
+  recursive structural-diff validator permits only purpose, claim scope, training authority state,
+  and binding state/authorization to differ; source, split, window, selector/fit, baselines,
+  historical context, thresholds, budgets, actions and result claims are identical.
+- The authorized dry plan binds its actual YAML, the pinned design dependency, ordinary plan CLI,
+  create-once approval helper, sole formal-capture helper, their complete AutoRole import closure,
+  dependency lock, numeric runtime, clean commit and fixed runner identity. Copies at an unapproved
+  path, hash drift, additional scientific differences, another runner or a dirty/unready plan fail
+  closed.
+- Added a mechanical approval candidate/check/create-once CLI using the existing strict approval
+  schema. It requires exact expected plan/source/commit/runner values, never writes by default, and
+  writes only to an explicit no-traversal/no-symlink/no-overwrite exploratory path. It does not
+  self-approve: the reviewer identity and final invocation remain external review inputs.
+- Disabled formal execution in both the ordinary planning CLI and the public lifecycle API. The
+  sole capture module uses one fixed runner and a create-once intent/terminal pair. Its terminal
+  evidence binds the canonical command, commit, plan, source, approval, stdout/stderr hashes,
+  result hash and permanent attempt/terminal receipt hashes. Its dry path is data-free.
+- RED was observed first as a missing authority module. Fresh GREEN evidence includes `95 passed`
+  across every pair-interaction test and `184 passed` across all OPPORTUNITY tests, including
+  structural attacks, data-free dry paths, approval traversal/overwrite rejection and synthetic
+  create-once capture. No S1/S2/S3/S4 data, formal result, hardware, network, real approval or
+  authorized plan output was accessed or created.
+- The first full-suite run found one repository-hygiene failure only: a pre-existing 600-line test
+  became 601 lines after the fixed runner field was split across two lines. Restoring equivalent
+  one-line formatting made the focused hygiene/lifecycle set pass `26 passed`; the fresh complete
+  rerun passed `1103 passed, 2 skipped`; after closing the public lifecycle-API bypass, the final
+  complete rerun passed `1104 passed, 2 skipped`. After also rejecting corrupt capture evidence
+  instead of relabeling it absent, the final current-tree rerun passes `1105 passed, 2 skipped in
+  180.42s`. CLI import/help checks, `git diff --check`, exact YAML hash revalidation and cache
+  cleanup also pass.
+
+### Capture terminal-consistency revision
+
+- Independent review supplied an exact synthetic attack in which the private executor returned
+  `{"schema":"bogus-success"}` without creating a started receipt, terminal receipt or result.
+  RED reproduced the defect: the capture wrapper returned rc 0 and published `completed` with all
+  three evidence bindings absent.
+- The wrapper now permits rc 0 only after `inspect_attempt` reopens a `terminal_success` state with
+  non-null result binding, and the independently reopened started receipt, terminal receipt and
+  result file match their receipt/file/canonical hashes. The returned result must equal the
+  reopened result document exactly; incomplete or inconsistent evidence is captured as rc 2/
+  `failed`.
+- Fresh software-only validation: the exact attack plus retained success path passed `2 passed`;
+  all OPPORTUNITY-adjacent tests passed `186 passed in 74.59s`; the complete suite passed
+  `1106 passed, 2 skipped in 177.52s`. No formal experiment, approval, subject data, hardware or
+  network was accessed.

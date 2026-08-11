@@ -75,7 +75,7 @@ def _plan(tmp_path: Path, *, authorized: bool = True) -> dict:
         "one_shot": {
             "policy": deepcopy(lifecycle.ONE_SHOT_POLICY),
             "execution_identity": {
-                "commit_sha": "4" * 40, "runner_id": "synthetic-runner",
+                "commit_sha": "4" * 40, "runner_id": lifecycle.FORMAL_RUNNER_ID,
                 "working_tree_clean": authorized},
         },
         "binding_state": "frozen" if authorized else "design_only_pending_source_and_lifecycle_hashes",
@@ -460,7 +460,7 @@ def test_unauthorized_execute_fails_before_inputs_or_loader(monkeypatch) -> None
     monkeypatch.setattr(lifecycle, "validate_execution_inputs", lambda *_: pytest.fail("inputs"))
     monkeypatch.setattr(lifecycle, "load_opportunity_gate_data", lambda **_: pytest.fail("loader"))
     with pytest.raises(ValueError, match="not authorized"):
-        lifecycle.execute_gate({}, {}, expected_plan_sha256="a" * 64)
+        lifecycle._execute_gate({}, {}, expected_plan_sha256="a" * 64)
 
 
 def test_authorized_synthetic_lifecycle_audits_members_and_publishes_once(
@@ -484,13 +484,13 @@ def test_authorized_synthetic_lifecycle_audits_members_and_publishes_once(
     )
     monkeypatch.setattr(lifecycle, "_train_runs", lambda _: _records())
     monkeypatch.setattr(lifecycle, "run_opportunity_pair_interaction_gate", lambda _: _unbound())
-    result = lifecycle.execute_gate(
+    result = lifecycle._execute_gate(
         {"on_pass": PASS_ACTION, "on_failure": FAIL_ACTION}, {},
         expected_plan_sha256=lifecycle.plan_sha256(plan),
         expected_source_snapshot_sha256=plan["source_snapshot"]["sha256"],
         approval_path=approval_path,
         expected_approval_sha256=approval,
-        expected_commit_sha="4" * 40, runner_id="synthetic-runner",
+        expected_commit_sha="4" * 40, runner_id=lifecycle.FORMAL_RUNNER_ID,
     )
     assert calls == [{"phase": "train_design"}]
     assert result["decision"] == FAIL_ACTION
@@ -498,13 +498,13 @@ def test_authorized_synthetic_lifecycle_audits_members_and_publishes_once(
     assert len(result["access_audit"]["opened_members"]) == 14
     assert all("/S3-" not in name and "/S4-" not in name for name in result["access_audit"]["opened_members"])
     with pytest.raises(ValueError, match="overwrite"):
-        lifecycle.execute_gate(
+        lifecycle._execute_gate(
             {"on_pass": PASS_ACTION, "on_failure": FAIL_ACTION}, {},
             expected_plan_sha256=lifecycle.plan_sha256(plan),
             expected_source_snapshot_sha256=plan["source_snapshot"]["sha256"],
             approval_path=approval_path,
             expected_approval_sha256=approval,
-            expected_commit_sha="4" * 40, runner_id="synthetic-runner",
+            expected_commit_sha="4" * 40, runner_id=lifecycle.FORMAL_RUNNER_ID,
         )
 
 
@@ -576,14 +576,14 @@ def test_plan_and_approval_drift_fail_before_loader(monkeypatch, tmp_path: Path)
     )
     monkeypatch.setattr(lifecycle, "load_opportunity_gate_data", lambda **_: pytest.fail("loader"))
     with pytest.raises(ValueError, match="approved plan"):
-        lifecycle.execute_gate(
+        lifecycle._execute_gate(
             {}, {}, expected_plan_sha256="f" * 64,
             expected_source_snapshot_sha256=plan["source_snapshot"]["sha256"],
             approval_path=approval_path,
             expected_approval_sha256=approval,
         )
     with pytest.raises(ValueError, match="source"):
-        lifecycle.execute_gate(
+        lifecycle._execute_gate(
             {}, {}, expected_plan_sha256=lifecycle.plan_sha256(plan),
             expected_source_snapshot_sha256="e" * 64,
             approval_path=approval_path,
@@ -592,7 +592,7 @@ def test_plan_and_approval_drift_fail_before_loader(monkeypatch, tmp_path: Path)
     artifact = tmp_path / approval_path
     artifact.write_text("{}", encoding="utf-8")
     with pytest.raises(ValueError, match="approval"):
-        lifecycle.execute_gate(
+        lifecycle._execute_gate(
             {}, {}, expected_plan_sha256=lifecycle.plan_sha256(plan),
             expected_source_snapshot_sha256=plan["source_snapshot"]["sha256"],
             approval_path=approval_path,

@@ -2383,6 +2383,21 @@
   linearization point is an external availability attack; formal operation forbids concurrent
   same-UID namespace, repository and approval mutators.
 
+## 2026-08-11 Authorization Is A Pinned Successor, Not A Mutation Of The Design Contract
+
+- The accepted design YAML remains the default and must stay non-executable. G2 authority is a
+  second exact-path artifact with independent file/canonical pins. Copying identical bytes to an
+  arbitrary path is not authority.
+- Authorization may change only five leaf paths representing four decisions: purpose, claim scope,
+  training authority state, and binding state plus its execute boolean. In particular, claims must
+  not be rewritten to say the selector passed before the one-shot result exists.
+- A valid approval binds an exact clean-commit plan and the fixed capture runner; a reviewer name
+  alone is not sufficient. The ordinary planning CLI is deliberately unable to execute, and the
+  capture runner records its command and both permanent one-shot receipts.
+- This is lifecycle authority plumbing, not approval and not a result. Until the successor is
+  independently reviewed, committed, re-planned from a clean tree and externally approved, S1/S2
+  remains unopened and S3/S4 remains forbidden.
+
 ## 2026-08-11 G2 Uses The New Convergence Thresholds, Not Legacy V1/V2 Checks
 
 - The convergence gate is authoritative: train-static is the fixed reference and the primary
@@ -2393,3 +2408,17 @@
 - A temporal-null scalar is not sufficient evidence for a primary gate. Per-cell shifted losses,
   canonical order, seeded offsets and schedule hashes must all be retained and independently
   re-derived before the null can affect PASS/FAIL.
+
+## 2026-08-11 A Return Value Is Not Formal-Capture Success
+
+- The formal capture may report rc 0 only when the permanent attempt reopens as terminal success,
+  both receipt files reopen with the hashes held by that state, and the result file matches the
+  terminal `ResultBinding` by path, file SHA-256 and canonical result SHA-256. The executor's
+  returned mapping must also equal the reopened result document.
+- A patched or defective internal executor that merely returns a plausible object is therefore a
+  controlled capture failure, not a completed experiment. This closes evidence consistency; it
+  does not make Python module privacy a security boundary.
+- The supported uniqueness claim is operational and evidentiary: public API and ordinary CLI
+  execution are disabled, and an accepted formal run requires the fixed capture command plus its
+  intent/terminal evidence. Arbitrary trusted-source Python can import private names, so `_execute_gate`
+  is an internal implementation boundary rather than an unforgeable capability.

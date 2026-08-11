@@ -60,13 +60,13 @@ def test_expected_hashes_precede_inputs_and_are_rechecked_after_core(
         lambda *args, **kwargs: order.append("expected") or {"sha256": approval_sha},
     )
     _synthetic_core(monkeypatch, order)
-    lifecycle.execute_gate(
+    lifecycle._execute_gate(
         {"on_pass": PASS_ACTION, "on_failure": FAIL_ACTION}, {},
         expected_plan_sha256=lifecycle.plan_sha256(plan),
         expected_source_snapshot_sha256=plan["source_snapshot"]["sha256"],
         approval_path=approval_path,
         expected_approval_sha256=approval_sha,
-        expected_commit_sha="4" * 40, runner_id="synthetic-runner",
+        expected_commit_sha="4" * 40, runner_id=lifecycle.FORMAL_RUNNER_ID,
     )
     first_expected = order.index("expected")
     core = order.index("core")
@@ -100,13 +100,13 @@ def test_post_core_source_drift_fails_before_second_input_validation(
     )
     _synthetic_core(monkeypatch, order)
     with pytest.raises(ValueError, match="approved plan"):
-        lifecycle.execute_gate(
+        lifecycle._execute_gate(
             {"on_pass": PASS_ACTION, "on_failure": FAIL_ACTION}, {},
             expected_plan_sha256=lifecycle.plan_sha256(plan),
             expected_source_snapshot_sha256=plan["source_snapshot"]["sha256"],
             approval_path=approval_path,
             expected_approval_sha256=approval_sha,
-            expected_commit_sha="4" * 40, runner_id="synthetic-runner",
+            expected_commit_sha="4" * 40, runner_id=lifecycle.FORMAL_RUNNER_ID,
         )
     assert order.count("inputs") == 1
     assert order[-1] == "core"

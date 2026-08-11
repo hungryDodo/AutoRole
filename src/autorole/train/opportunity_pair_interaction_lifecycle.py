@@ -36,6 +36,13 @@ from autorole.train.opportunity_pair_interaction_contract import (
     load_contract,
     repository_identity,
 )
+from autorole.train.opportunity_pair_interaction_approval_contract import (
+    APPROVAL_SCHEMA,
+    PLAN_KEYS,
+    approval_payload,
+    read_approval,
+)
+from autorole.train.opportunity_pair_interaction_authority import FORMAL_RUNNER_ID
 from autorole.train.opportunity_pair_interaction_environment import (
     FROZEN_TRAIN_SOURCE_SHA256_BY_GROUP,
     validate_numeric_runtime_evidence,
@@ -66,18 +73,7 @@ from autorole.train.opportunity_pair_interaction_validation import (
 )
 
 
-APPROVAL_SCHEMA = "autorole.opportunity-pair-interaction-approved-dry-plan.v1"
 RESULT_SCHEMA = "autorole.opportunity-pair-interaction-result.v3"
-
-_PLAN_KEYS = {
-    "schema", "contract", "declared_inputs", "source_snapshot",
-    "dependency_lock", "numeric_runtime", "access_policy", "output",
-    "binding_state", "execution_approval", "execute_authorized",
-    "ready_to_execute",
-    "publication",
-    "one_shot",
-}
-
 
 def _sha256(value: object) -> bool:
     return (
@@ -91,14 +87,8 @@ def plan_sha256(plan: Mapping) -> str:
     return canonical_sha256(plan)
 
 
-def approval_payload(plan: Mapping) -> dict[str, object]:
-    """Remove the approval pointer to avoid a self-referential artifact hash."""
-
-    return {key: plan[key] for key in sorted(_PLAN_KEYS - {"execution_approval"})}
-
-
 def _validate_plan(plan: Mapping) -> None:
-    if set(plan) != _PLAN_KEYS or plan.get("schema") != PLAN_SCHEMA:
+    if set(plan) != PLAN_KEYS or plan.get("schema") != PLAN_SCHEMA:
         raise ValueError("pair-interaction lifecycle plan keys changed")
     if plan.get("access_policy") != ACCESS_POLICY:
         raise ValueError("pair-interaction lifecycle access policy changed")
@@ -151,7 +141,7 @@ def _validate_plan(plan: Mapping) -> None:
         and len(commit_sha) in (40, 64)
         and all(character in "0123456789abcdef" for character in commit_sha)
         and isinstance(runner_id, str)
-        and bool(runner_id)
+        and runner_id == FORMAL_RUNNER_ID
         and runner_id == runner_id.strip()
         and len(runner_id) <= 256
         and all(character.isprintable() for character in runner_id)
@@ -170,26 +160,6 @@ def _validate_plan(plan: Mapping) -> None:
         raise ValueError("unauthorized pair-interaction plan cannot carry approval")
     if authorized and approval != REQUIRED_APPROVAL:
         raise ValueError("pair-interaction lifecycle lacks independent approval")
-
-
-def _validate_approval(
-    plan: Mapping, approval_path: str, expected_sha256: str
-) -> dict[str, object]:
-    if not _sha256(expected_sha256):
-        raise ValueError("pair-interaction approval SHA is invalid")
-    document, evidence = read_json(ROOT, approval_path)
-    if evidence["sha256"] != expected_sha256:
-        raise ValueError("pair-interaction approval artifact changed")
-    if (
-        set(document) != {"schema", "approval_kind", "reviewer", "approved_plan"}
-        or document.get("schema") != APPROVAL_SCHEMA
-        or document.get("approval_kind") != "independent_review"
-        or not isinstance(document.get("reviewer"), str)
-        or not document["reviewer"].strip()
-        or document.get("approved_plan") != approval_payload(plan)
-    ):
-        raise ValueError("pair-interaction approval content is invalid")
-    return evidence
 
 
 def _validate_expected_bindings(
@@ -220,7 +190,12 @@ def _validate_expected_bindings(
         raise ValueError("pair-interaction source differs from approved snapshot")
     if approval_path is None:
         raise ValueError("pair-interaction execution requires independent approval")
-    approval = _validate_approval(plan, approval_path, expected_approval_sha256)
+    approval = read_approval(
+        ROOT,
+        approval_path,
+        plan=plan,
+        expected_sha256=str(expected_approval_sha256),
+    )
     one_shot = plan["one_shot"]
     identity = one_shot["execution_identity"]
     if (
@@ -429,7 +404,7 @@ def _failure_type(error: BaseException) -> str:
     return "unexpected_exception"
 
 
-def execute_gate(
+def _execute_gate(
     contract: Mapping,
     provenance: Mapping,
     *,
@@ -579,6 +554,14 @@ def execute_gate(
             output.close()
 
 
+def execute_gate(*_args: object, **_kwargs: object) -> dict:
+    """Reject direct execution; only the source-bound capture module owns the runner."""
+
+    raise ValueError(
+        "pair-interaction formal execution requires the unique capture runner"
+    )
+
+
 __all__ = [
     "ACCESS_POLICY", "APPROVAL_SCHEMA", "ATTEMPT_PATH", "COUNT_KEYS", "DEFAULT_CONTRACT",
     "EXPECTED_BUDGET", "EXPECTED_COUNT_CONSTANTS", "EXPECTED_FLAGS",
@@ -588,5 +571,8 @@ __all__ = [
     "declared_input_bindings", "evaluate_gate_checks", "execute_gate",
     "lifecycle_source_paths", "load_contract", "loaded_access_audit", "official_data_members",
     "plan_sha256", "validate_execution_inputs", "validate_unbound",
-    "write_json_create_once",
+    "validate_expected_bindings", "validate_plan", "write_json_create_once",
 ]
+
+validate_plan = _validate_plan
+validate_expected_bindings = _validate_expected_bindings
