@@ -32,6 +32,7 @@ runs/
 logs/
 wandb/
 checkpoints/
+.researchops/
 /datasets/
 /data/
 *.npz

@@ -1,5 +1,52 @@
 # Findings
 
+## 2026-08-11 Closed Experiment Dry-Run Boundary
+
+- A historical experiment contract cannot be made current by replacing its source hashes after a
+  foundational runtime change. The soft-ranking v2 negative result remains retained historical
+  evidence, while its source lineage is invalid for reuse on the current tree.
+- A current-tree smoke for a closed route must be a separate non-executable lifecycle plan. It may
+  validate current source and historical contract identity, but it must not open the declared
+  validation data, model checkpoint, energy profile or historical result, run parity/rollout code,
+  or imply that the closed experiment is executable.
+- `write_free` and `data_free` are separate properties. This repair tests both: no requested output
+  appears, and the exact frozen plan succeeds when every experiment-artifact reader and runtime
+  parity entry point is replaced by a failing sentinel.
+- A self-hashing CLI needs one explicit cycle-breaking rule. The current canonical digest replaces
+  only `lineage.source_sha256["scripts/probe_reconstruction_soft_ranking.py"]` with a fixed
+  sentinel. The real script hash remains mandatory and is checked separately; no data, checkpoint,
+  profile, lifecycle, budget, retention or unknown field is excluded from the canonical pin.
+
+## 2026-08-11 Compact Evidence Registry Boundary
+
+- Evidence outcome, retention, local availability and paper eligibility are independent axes. A
+  `valid` record can be locally unavailable; a tracked provisional profile remains non-paper; and
+  an invalid or negative result stays registered rather than being deleted or silently relabelled.
+- The six initial records are externally pinned from the mutable JSON/schema by code-side semantic
+  digests and must remain the exact registry prefix. This closes seed deletion, in-place downgrade
+  and claim/retention rewriting. A later conclusion must append a new ID and use an allowed
+  supersession edge; valid/negative may only be invalidated, provisional may resolve to
+  valid/negative/invalid, and invalid is terminal.
+- Default validation does not open artifacts. Explicit `--check-local` is the path that hashes
+  referenced files and checks Git tracked/ignored status; it reports `missing`, `hash_mismatch` and
+  `present_hash_verified` separately. Presence, matching bytes and Git retention are separate
+  booleans and never alter claim scope or paper status.
+- The initial registry is compact governance metadata, not an artifact archive. Local ignored
+  OPPORTUNITY selector paths are not fresh-clone promises; the tracked compact information-gate
+  report and provisional energy profile are fresh-clone records. The Exact-G resource report with
+  no known retained path is metadata-only/external-required, and the deleted invalid raw trace is
+  non-recoverable.
+- No source-report snapshot was recoverable from existing compact metadata without inspecting
+  report members. Schema v1 therefore records this binding as explicitly null, requires the
+  `source_report_snapshot_bound` denial and rejects invented hashes. It also rejects every paper
+  status except `not_assessed`; later source binding or paper authority needs a separately reviewed
+  schema/policy version.
+- The registry authorizes evidence governance only. It does not guarantee local/external artifact
+  availability, paper eligibility, scientific correctness, or tamper resistance against a reviewer
+  deliberately changing both code-side pins and records in the same accepted patch. Newly appended
+  non-seed entries are protected operationally by create-once locking and review, not by an external
+  signature service.
+
 ## 2026-08-10 Pair-Interaction Optimizer Boundary
 
 - A random nonconvex optimizer would make a RED result ambiguous. The frozen v3 fit therefore
@@ -191,6 +238,10 @@
   wording that the current profiler leaves test unopened.
 
 ## 2026-08-10 Release Certificate Correctly Rejected Stale Build Reports
+
+> Historical pre-G0 finding. It was current when recorded, but is superseded by the
+> 2026-08-11 current-contract rebuild: `24/48` rows fit, no CMSIS row fits, and the minimum
+> release headroom is `428 B`.
 
 - The full suite returned 8 failures, all rooted in the same fail-closed check: the retained
   release-frontier reports bind an older `scripts/hardware/search_capacity.py` SHA. The later
@@ -1418,6 +1469,12 @@
 
 ## Skill Failures
 
+- 2026-08-11: Rechecked the `AGENTS.md` paths before AR-P0-005 evidence-registry work; both
+  `superpowers` and `planning-with-files` are unavailable. Continued with the repository's ordinary
+  test-first workflow and planning files.
+- 2026-08-11: Rechecked the `AGENTS.md` paths before AR-P0-003 documentation alignment; both
+  `superpowers` and `planning-with-files` are unavailable. Continued with the repository planning
+  workflow and no implementation/research execution.
 - 2026-08-09: Required `superpowers` and `planning-with-files` skill paths remain unavailable at
   their `AGENTS.md` locations; continued with the repository planning files and the installed
   `research-engineering` evidence workflow.
@@ -1441,6 +1498,10 @@
   collisions.
 
 ## 2026-08-10 Release Frontier Source-Binding Boundary
+
+> The source-binding rule remains current; the numerical `28/48` and `208 B` values below are a
+> historical pre-G0 observation. The latest source-bound rebuild supersedes them with `24/48`,
+> zero release-fit CMSIS rows and `428 B` minimum release headroom.
 
 - A fixed report SHA does not establish a current-firmware resource result. The report's own
   `build_source_snapshot` must be compared to every current source file it lists; otherwise later
@@ -2168,3 +2229,130 @@
 - The first exploratory pipeline run verified that preprocessing and 12 GPU-scheduled
   stage jobs can finish cleanly. It used only seed 7, 2 epochs, and 2048 time steps, so it is
   useful for runtime/stability evidence but not for final paper metrics.
+
+## 2026-08-11 Mailbox/Schema Parity Boundary (AR-P0-004)
+
+- The deployed dense Q7 mailbox encoder consumes fixed slot position, valid flag, age,
+  constant link feature, payload width, and `max_neighbors`; changing a slot count changes
+  the degree/position metadata and is therefore a model-input contract change, not merely a
+  capacity setting. Exported headers and board-farm builds now bind the slot count.
+- AR1 is the current USB-relay telemetry/wire version. `mailbox_schema=1` describes its
+  fixed-slot Q7 mailbox and is intentionally not evidence that the planned bounded
+  query/bid/evidence v1 protocol is implemented.
+- Sequence admission is now fail-closed for active sender slots: equal, old, and ambiguous
+  half-range uint16 values do not overwrite current payloads; forward wrap is allowed. A stale
+  or malformed reception must not be counted as `RX_OK`.
+- The audit remains a **mixed result, not final full transport parity**. The current firmware
+  uses a constant link metadata feature, while Python can deliberately run an `edge_weight`
+  simulation mode. That mode is not firmware-compatible. Also, physical AR1 slot placement is
+  arrival-order dependent whereas simulation and integer trajectories use declared incoming
+  topology order. No real-radio or out-of-order-arrival equivalence claim is authorized until a
+  separately frozen slot-order/link-lowering contract and differential test exist.
+
+### Superseding G0 conclusion (2026-08-11)
+
+- The preceding mixed-result paragraph is superseded for the **current AR1/Q7 mailbox
+  schema**. The frozen slot contract is `sender_id_ascending_compact_v1`: valid slots are
+  compact, ordered by sender ID, and invalid slots are zeroed/sentinel-filled. Python, C++,
+  tensorized exact-forward state, routing, and trajectory replay implement that same rule.
+- The frozen deployable link contract is `firmware_constant_q7_127`; `edge_weight` can only be
+  requested with explicit simulation-only intent and cannot enter export, capacity/resource, or
+  runtime evidence contracts. This does not claim a physical link-quality estimator exists.
+- Role/action identity is bound by `role_mode`, the Q7 quantization contract, and the explicit
+  action-decoder ID (`continuous_q7_role_decoder_v1` or `legacy_q8_role_table_v1`). BOOT and
+  resource joins fail closed on a mismatch.
+- Scope boundary remains: this establishes software/schema parity and C++ golden evidence. It is
+  not a five-board/radio/energy result and does not implement future query/bid/evidence transport.
+
+- Independent revision: `quant` and `task_scale_log2` are mandatory parts of canonical BOOT
+  evidence, not informational text. Their valid tuples are
+  `(legacy_q7_v1, legacy_discrete, 0)`, `(continuous_q7_v2, continuous, 0)`, and
+  `(continuous_q7_task_scale_v3, continuous, 1..7)`. Raw trace, declared runtime report, and
+  resource quantization metadata must agree exactly.
+
+## 2026-08-11 OPPORTUNITY v3 access and approval boundary
+
+- A G1 dry plan must not establish source binding by hashing the full OPPORTUNITY archive: that
+  reads bytes from a sealed namespace before execution authority exists. G1 binds frozen expected
+  archive/member/upstream hashes as declarations; only a later authorized path may revalidate
+  files and call the `train_design` loader.
+- Expected member names are not an access audit. The loader records exactly which members were
+  opened and their hashes, retains one no-follow descriptor across validation/parsing, hashes that
+  descriptor again after reads, and rejects duplicate ZIP names. The lifecycle accepts only two
+  metadata files plus twelve S1/S2 data files.
+- Putting an approval artifact hash inside the plan being approved is self-referential. An
+  authorized future plan instead declares `required_external_artifact`; execution receives the
+  independently created artifact path/hash separately and verifies its exact approved-plan
+  payload. Current G1 remains `pending_independent_review` and unauthorized.
+- A source hash alone is insufficient for deterministic float64 fitting. The dry plan also binds
+  the Python executable, NumPy distribution RECORD, exercised NumPy module closure, linked
+  BLAS/LAPACK files and NumPy build configuration.
+- This is lifecycle/code-acceptance plumbing only. It does not open S1/S2, reuse S3, open S4, run
+  the formal v3 optimizer, or support a local-selector/MARL/task-quality claim.
+- Unbound output validation cannot reconstruct trained model parameters from their hashes, but it
+  can and now does validate their complete fold/kind schema. Derived result fields are not trusted:
+  metrics, wins, memberships, schedule/shift hashes, occupancy and pair-bias hashes are recomputed
+  from the nested primitives before binding.
+- A held writer descriptor is the publication authority. A random temporary pathname is only a
+  cleanup name and may be renamed or replaced without redirecting the final hard link; inode/device
+  equality is checked before the parent directory is synced. If the platform cannot link the held
+  descriptor safely, publication fails closed rather than falling back to a path-based rename.
+- The held parent descriptor is not by itself a canonical-path guarantee: a directory can be
+  renamed while its descriptor remains valid. Publication therefore binds the full root-to-parent
+  directory device/inode chain and reopens that canonical chain both before linking and after the
+  directory sync. At those bounded validation points, the result must be present through the
+  reopened canonical parent and match the held source inode; detected drift fails and removes only
+  its own newly linked inode.
+- The realizable threat model is `single_writer_linkat_linearization_v1`, not an unbounded
+  same-permission namespace guarantee. No-replace `linkat` on a verified canonical-parent FD is the
+  linearization point. A same-UID mutator can rename directories after any final check, so that is
+  an external availability mutation. Formal operation requires no concurrent same-UID namespace
+  mutator, and consumers must reopen the canonical result and verify the expected SHA-256.
+- Plan identity has three independent expected values: plan SHA, source-snapshot SHA, and approval
+  artifact SHA. All three precede any bound input or core access and are re-read/rechecked after the
+  core. This is deliberately redundant with the plan payload so a self-consistent late drift cannot
+  be published.
+
+## 2026-08-11 Release Margin Is Sensitive To Contract Plumbing
+
+- Current role/mailbox attestation and canonical slot/link contracts add 636--736 B of linked
+  Flash across the frozen frontier without changing model parameters, shape, kernel flags or
+  static SRAM. A source-contract repair can therefore invalidate a previously fitting model even
+  when its weights and architecture are unchanged.
+- The four prior CMSIS release-fit rows now exceed the unchanged 1,015,808-byte release budget by
+  164--444 B. Record the current frontier as 24 fitting scalar/direct rows and zero fitting CMSIS
+  rows; do not continue to cite the old 28-fit/4-CMSIS boundary as current-source evidence.
+- Resource-fit membership and numeric kernel coverage answer different questions. A fit regression
+  must not silently shrink the Q7 parity matrix. The certificate now requires every one of the 48
+  retained rows to build, reports fit independently, and retains the frozen 16-shape/76-dimension,
+  1,976-case zero-LSB matrix.
+
+## 2026-08-11 A Minimum BOOT Trace Can Close Contract Identity Without Expanding Hardware Scope
+
+- One serial-targeted no-recover program/verify/reset on node 0 is sufficient to attest the
+  current generated continuous contract when the post-reset trace is gated on a new BOOT and that
+  BOOT binds quantization, task scale, role mode/decoder, mailbox schema/order/link and dimensions.
+- An existing STEP or MEM read before programming is stale runtime evidence even after clearing a
+  UART buffer. The accepted listener ignored all runtime lines until it observed the post-program
+  BOOT, then retained only the first RELAY/STEP/MEM records.
+- OpenOCD's `Adding extra erase range` for the final partial firmware sector is normal scoped
+  programming behavior. It is distinct from forbidden `nrf52_recover`, mass erase or chip erase;
+  evidence must retain both the reviewed command and service transcript to make that distinction.
+- This closes current node-0 identity plumbing only. A single sequence-0 STEP and MEM snapshot do
+  not establish latency distribution, long-run stability, five-board equivalence, physical radio,
+  task benefit or energy.
+
+## 2026-08-11 AR-P0-002C Artifact Identity Boundary
+
+- A fresh deterministic software rebuild from exact commit
+  `ffe3375a0d79d8b543285952432f66d7af3fd598` reproduced the flashed HEX exactly and reproduced
+  Flash/RAM resource numbers (`33468/13900` B). The generated header SHA and 3,799-byte parameter
+  count also match.
+- The original acceptance ELF SHA is retained only as historical metadata. Fresh ELF bytes differ
+  across isolated build paths, so ELF identity is explicitly `path_dependent_not_identity` and
+  `original_elf_retained=false`; no ELF byte-reproducibility claim is allowed.
+- The accepted artifact identity is therefore HEX. The ignored private join manifest binds source
+  commit, generated header SHA, HEX SHA, canonical BOOT fields, runtime build fields and resource
+  numbers, with the rebuilt ELF/map recorded as provenance rather than flashed identity.
+- This evidence remains one-board build/program/verify/BOOT contract attestation only. It does not
+  support latency, stability, five-board, radio, task-quality or energy claims.

@@ -1,5 +1,82 @@
 # Progress
 
+## 2026-08-11 G0 Fresh Full-Suite Closure
+
+- The first current-worktree full run exposed exactly one fail-closed lineage mismatch:
+  `test_soft_ranking_cli_dry_run_is_write_free`; it finished `1012 passed, 2 skipped, 1 failed`.
+  The failure was not skipped or weakened. The historical v2 contract/result stayed immutable and
+  the current entry point was separated into a strict, data-free, non-executable dry plan.
+- After the independently reviewed repair, reran the complete repository with bytecode and pytest
+  cache writes disabled:
+  `PYTHONDONTWRITEBYTECODE=1 uv run --frozen pytest -q -p no:cacheprovider`.
+  Fresh result: `1021 passed, 2 skipped in 191.01s`; no failure or unexpected skip remained.
+- This closes the software regression requirement for G0. It does not authorize the OPPORTUNITY
+  G2 execution, S3/S4 access, a new task result, or any new hardware/power claim.
+
+## 2026-08-11 G0 Soft-Ranking Historical-Lineage Closure
+
+- Approved scope: repair the one full-suite dry-run failure without changing the frozen v2
+  contract/result, rerunning the closed experiment, opening held-out data, or weakening lineage
+  checks. RED reproduced as exit 2 on stale `src/autorole/sim/parallel_env.py`; audit also found
+  `src/autorole/train/soft_role_transition.py` had changed. Historical contract/result SHA-256
+  remain `a0186502...dfd7` and `52adc63f...d5`.
+- Added a separately versioned current-tree dry-plan contract. It binds current source hashes,
+  retains the historical negative result, marks its source lineage invalid for current-tree reuse,
+  and has `execute_authorized=false`. Its CLI path returns before reading processed validation
+  data, checkpoint, provisional energy profile, historical result or runtime parity state; an
+  in-process test replaces every artifact reader/parity entry point with a failing sentinel.
+- The old v2 contract remains byte-identical. Explicit v2 dry-run fails closed on stale lineage,
+  and any non-dry current-plan invocation fails before artifact access. Neither path creates the
+  requested output. No formal experiment, held-out test, hardware, network or artifact write ran.
+- Independent REVISE found that the first draft accepted changed processed/checkpoint/profile
+  hashes and unknown top-level fields. All four attacks reproduced RED. The final validator checks
+  exact keys for the complete top-level and every nested section, then compares a code-pinned
+  canonical semantic digest. Canonicalization replaces only the CLI's self-source hash with one
+  named sentinel; every other semantic field remains covered, and every source hash is still
+  checked against its file. Raw contract SHA is `6d23f5f...05f7e`; canonical SHA is
+  `785555c7...f188`.
+- Fresh GREEN: focused CLI tests pass `8 passed in 8.54s`; adjacent soft-ranking, transition,
+  mailbox and reconstruction replay tests pass `39 passed in 9.04s`. Compileall, YAML parsing,
+  targeted `diff --check`, old contract/result hash checks and the 468-line CLI size audit pass.
+
+## 2026-08-11 AR-P0-005 Compact Evidence Registry
+
+- Independent attack RED showed that the first validator accepted deletion of all negative/invalid
+  records, in-place status downgrade, arbitrary broad claim tokens, random paper authority, schema
+  self-relaxation, private/bulky tracked paths, oversized/control-character paths and incoherent
+  retention. The committed test form produced `15 failed, 4 passed` before repair.
+- The six seed records and the complete schema semantics are now pinned by code-side canonical
+  digests. Seeds must remain an exact registry prefix; additions are append-only, duplicate artifact
+  identities require explicit supersession, and allowed status transitions remain monotonic.
+- Claim allow/deny tokens now use separate explicit vocabularies. Schema v1 permits only
+  `paper_eligibility=not_assessed` with null authority. Because no compact verified source snapshot
+  was available without opening source reports, every seed records a null
+  `source_report_snapshot_sha256` and explicitly denies `source_report_snapshot_bound`.
+- Corrected AR-EV-0002 from `local_ignored/local_only` to its actual tracked/fresh-clone state.
+  Metadata-only local audit verified all four artifact paths by stat/SHA-256 and Git state: AR-EV-
+  0002/0006 are tracked, AR-EV-0003/0004 are ignored, and all four hashes match. No artifact content
+  was interpreted or copied.
+- GREEN verification: focused plus adjacent registry/provenance tests pass `28 passed in 1.48s`;
+  `validate --check-local` passes all six records; per-file no-index `diff --check` passes. Hand-
+  written files are below 600 lines (validator 574, Git helper 43, policy 88, CLI 93, tests 434).
+  Ruff was unavailable in `.venv`; pytest import/execution and diff checks were used instead. No
+  hardware, network, formal experiment, sealed/raw read, commit or current-task rewrite occurred.
+
+## 2026-08-11 AR-P0-003 Stable Documentation Alignment
+
+- Corrected stable documentation against the current implementation without accessing S1--S4,
+  hardware, runs, artifacts, or data and without modifying source or configuration. Replay IPPO now explicitly uses
+  per-node realized rewards, local values, and per-node GAE; RMAPPO retains team-mean reward/return
+  GAE with the team advantage broadcast to shared actors.
+- Replaced the invented Stage-3 energy/communication/smoothness/damage supervised terms with the
+  official `autorole` objective: task + optional frozen-teacher distillation + continuous-action
+  budget. Realized energy is documented only as the replay-PPO realized-cost interface.
+- Distinguished deterministic capacity `G` from checkpoint-bound exact trained `G`, and made the
+  `p95 < 20 ms` runtime gate explicitly per inference call and strict in both mailbox phases;
+  `inference_stride` affects cadence, never deadline relief. The focused replay-credit test suite
+  passes `17 passed in 3.49s`; local Markdown-link checks pass for all four edited stable docs, and
+  `git diff --check` is clean.
+
 ## 2026-08-10 Pair-Interaction Fit Protocol Frozen Before Data Access
 
 - Added a pure, file-free deterministic fit layer for the final OPPORTUNITY pair-interaction
@@ -237,6 +314,10 @@
 
 ## 2026-08-10 Node-Identity-Aware Release Frontier Refresh
 
+> Historical snapshot, superseded by `2026-08-11 Current-Contract Release Frontier Refresh`
+> below. The `28` fitting rows and `208 B` minimum headroom in this section describe the
+> pre-G0 firmware contract and are not current-source release evidence.
+
 - The first post-node-ID full run correctly failed 8 release-certificate tests because all four
   retained resource reports bound an older `search_capacity.py`; the two planned quality runs were
   kept unopened while this was diagnosed.
@@ -445,6 +526,11 @@
 
 ## 2026-08-10 Node-4 Real-Board Capacity And Multi-Axis Runtime Bracket
 
+> Historical real-board result for the exact source/image named below. Its `208 B` release
+> headroom remains valid for that flashed historical artifact, but it is not the current G0
+> release-frontier boundary; the 2026-08-11 rebuild now reports `428 B` minimum headroom and no
+> release-fit CMSIS row.
+
 - Re-enumerated all five configured DKs and kept node 3/PPK2 untouched. Node 4 is probe
   `001050272594` on `/dev/ttyACM8`. The first no-recover write found APPROTECT; the user-authorized
   exact-probe recover then erased/unlocked only node 4, followed by program, verify and reset.
@@ -539,6 +625,10 @@
   impossible.
 
 ## 2026-08-10 Current-Source Release Frontier Rebuild
+
+> Historical pre-G0 snapshot, superseded by `2026-08-11 Current-Contract Release Frontier
+> Refresh`. Subsequent role/mailbox contract plumbing changed linked Flash, so the `28` fitting
+> rows, four fitting CMSIS rows and `208 B` minimum headroom below must not be cited as current.
 
 - A release-certificate review rejected direct reuse of the retained v1 resource reports: their
   build snapshot predates task-scale-v3 and binds `int8_nn.cpp` SHA `90a450...`, while current
@@ -3186,3 +3276,198 @@
   - outputs written under `runs/official/_exploratory/...`
   - all run manifests have `paper_eligible: false`
   - all metrics files contained finite losses
+
+## 2026-08-11 Phase-0 Mailbox/Schema Audit (AR-P0-004, current AR1/Q7 scope)
+
+- Observed RED before repair with focused tests: the generated Q7 header did not bind
+  `AUTOROLE_MAX_NEIGHBORS`; the Python mailbox had no sequence admission API; and the
+  phase profiler accepted BOOT telemetry without a mailbox schema or dimensions.
+- Added a generated max-neighbor dimension contract and propagated it through the production
+  board-farm build arguments. A firmware build now fails rather than silently using CMake's
+  default slot count when an exported header requests a different count.
+- Defined the current fixed-slot `mailbox_schema=1` telemetry contract. BOOT now attests
+  `mailbox_schema`, `message_dim`, `max_neighbors`, and `meta_dim`; phase and summary parsers
+  fail closed when those fields are absent or invalid.
+- Made AR1 mailbox admission reject equal/stale uint16 sequences (with the forward half-range
+  wrap rule), the reserved `0xffff` sender, malformed payloads, and malformed direct Python
+  API scalar types. Replacement of a full mailbox is now oldest-valid-slot in both Python and
+  C++; rejected firmware messages emit `AR1 RX_REJECT` rather than a false `RX_OK`.
+- Fresh validation (no hardware/data action):
+  - RED: `uv run --frozen pytest -q tests/test_mailbox.py tests/test_export.py tests/test_mailbox_phase_profile.py` produced 5 expected failures.
+  - GREEN: the focused export/mailbox/telemetry/C++ golden/parallel-env suite passed
+    `104 passed in 8.13s`; `uv run --frozen python -m compileall -q src scripts/hardware` passed.
+- This is only current AR1/Q7 mailbox-attestation plumbing. It neither deploys the future
+  query/bid/evidence protocol nor adds radio, task-quality, energy, or board evidence.
+
+### AR-P0-004 G0 completion update (2026-08-11)
+
+- Closed the remaining ordering/link/evidence gap for the current AR1/Q7 mailbox contract.
+  Active mailbox slots are compacted in ascending `sender_id` order in Python, C++,
+  tensorized exact-forward training state, routing, and trajectory replay. Expiry clears all
+  invalid metadata; full-slot replacement remains oldest-age, then canonicalizes.
+- Added attack-to-GREEN coverage for reverse arrival order, expiry, replacement, uint16 sequence
+  admission, and an integer/C++ inference golden: identical active sender/payload/age states
+  produce identical Q7 model outputs independently of arrival order.
+- Froze deployment link metadata at `firmware_constant_q7_127`. `edge_weight` is now an
+  explicit simulation-only routing mode and export/resource contract construction rejects it.
+- BOOT, phase profiling, profile summaries, resource contracts, and runtime-resource joins now
+  bind schema, sender-slot order, link mode, message/max-neighbor/meta dimensions, role mode,
+  and the role-action decoder contract. Exported headers bind the corresponding role-action
+  macro and C++ rejects incompatible generated headers at compile time.
+- Verification after this update:
+  - final combined protocol/deployment/replay/tensorized-parity suite: `128 passed in 6.22s`;
+  - full `uv run --frozen pytest -q` is currently blocked at collection by an unrelated,
+    concurrently introduced missing module:
+    `autorole.train.opportunity_pair_interaction_lifecycle`.
+
+### AR-P0-004 independent quantization review revision (2026-08-11)
+
+- Observed fail-open RED: BOOT parsers and runtime/resource joins accepted missing or fabricated
+  `quant` and `task_scale_log2` values, so numerical identity was present in firmware text but
+  absent from canonical evidence.
+- Canonical BOOT validation now accepts only `legacy_q7_v1`, `continuous_q7_v2`, or
+  `continuous_q7_task_scale_v3`, and enforces the corresponding role mode and task-output scale
+  domain. Profile summaries retain both fields and reject within-node drift.
+- Runtime reports now join declared and raw BOOT quantization fields to the resource artifact's
+  quantization contract and runtime task scale. Old evidence lacking these fields fails closed.
+- Fresh focused validation: `71 passed in 2.05s`; the broader mailbox/deployment suite passed
+  `146 passed in 7.96s`. Full-suite diagnostic reached `991 passed, 2 skipped, 9 failed`; eight
+  failures are the intentionally stale release-frontier certificate awaiting rebuild and one is
+  an unrelated reconstruction soft-ranking CLI failure.
+
+## 2026-08-11 AR-P0-006 OPPORTUNITY v3 lifecycle candidate
+
+- Observed RED before implementation: the lifecycle test could not import
+  `autorole.train.opportunity_pair_interaction_lifecycle`; no accepted source-bound wrapper was
+  present after the interrupted draft had been quarantined.
+- Reimplemented the wrapper from frozen requirements instead of applying the quarantined patch.
+  G1 dry planning reads only contract/code/lockfile/numeric-runtime inputs; it records declared
+  upstream/archive hashes without opening OPPORTUNITY S1/S2/S3/S4. The current contract remains
+  `execute_authorized=false` and `ready_to_execute=false`.
+- The future authorized path now has a no-follow same-descriptor archive read, duplicate-member
+  rejection, exact opened-member/hash evidence, S1/S2 `train_design` allowlisting,
+  source/lock/Python/NumPy/BLAS closure, external independent approval, an exclusive lease,
+  second-plan/second-input revalidation, and atomic create-once publication.
+- Strict unbound validation recomputes checks and the frozen failure action; verifies every one of
+  6 folds x 3 model kinds has exactly 5,400 fit rows; binds the 124 shared embedding parameters and
+  complete deterministic budget/flags; and rejects bound-key collisions or non-finite JSON.
+- G1 semantic coverage includes target-current isolation, reporter-current sensitivity and exact
+  randomized vectorized-versus-edgewise selection parity. No formal v3 fit was run.
+- Fresh verification: focused lifecycle/G1/loader `20 passed in 5.73s`; adjacent OPPORTUNITY
+  model/fit/gate/contract/run `44 passed in 24.49s`; two dry plans were byte-identical;
+  unauthorized CLI execute returned code 2 before input/loader access; compileall and
+  `git diff --check` passed.
+- Create-once dry-plan candidate:
+  `runs/opportunity/_exploratory/opportunity_pair_interaction_gate_v3_dry_plan.json`, mode `0600`,
+  file SHA-256 `f5968ee8513e13c356567fc0538452054cb034762e99749027166e57fa521381`,
+  plan SHA-256 `a19da67d148876cb62bc6b85efd221367a0bd422b571afa9ef02610bdcc4aa05`.
+  A second write was rejected. It is pending independent review and supplies no G2 authority.
+
+### AR-P0-006 independent-review revision closure (2026-08-11)
+
+- Observed eight attack REDs from the first independent review: six nested result fields could
+  be altered without rejection, publication still named the temporary path after closing its
+  writer, and no single sentinel established expected-hash validation order.
+- Strict validation now checks every nested fold/model/provenance field and recomputes arm/run/
+  fold metrics, gate counts, canonical memberships, schedule hashes and occupancy, temporal
+  shift hashes, pair-bias hashes, and the frozen decision. A synthetic full-core result passes
+  the same validator; targeted tampering of cells, summaries, membership, schedule/hash, or bias
+  fails closed.
+- Expected approval, source-snapshot, and plan hashes are checked before input validation,
+  loader, audit, or core, then checked again after the core and before the second input check.
+  A post-core source drift test publishes nothing.
+- Create-once publication retains the writer FD and uses Linux `linkat` from that FD (with a
+  `/proc/self/fd` held-FD fallback), verifies the published device/inode, and never follows the
+  replaceable temporary name. A rename-plus-symlink swap publishes the held safe inode rather
+  than attacker content.
+- Fresh software-only validation (no OPPORTUNITY subject access): lifecycle/security suite
+  `18 passed in 1.54s`; full synthetic core-to-validator integration `1 passed in 13.79s`;
+  adjacent OPPORTUNITY suite `128 passed in 72.43s`; compileall and
+  `git diff --check` passed.
+- Superseding dry-plan candidate: file SHA-256
+  `be13f29cdec48f792772a5641eded8952b7c4ae81c4b4c60860bedb6302cbe52`, plan SHA-256
+  `6048e0d8734b9ae7ffb3809c7fd985373b0119feb03559ab7e5f39ac06a28ebb`, source snapshot
+  `5f0115c745dff4896bebfb2c89ee5762f83245337b0d472f3e7b46eb8e4cef90`, mode `0600`.
+  A second write was rejected; unauthorized execute exited 2. Independent re-review remains
+  required and `execute_authorized=false`.
+
+### AR-P0-006 canonical-parent revision closure (2026-08-11)
+
+- Independent verifier found one remaining RED: after opening the output parent, renaming that
+  directory and replacing its canonical path let held-FD publication return success while the
+  canonical result path was absent.
+- Publication now records the trusted root-to-parent directory identity chain. Immediately before
+  linking and again after link plus directory `fsync`, it reopens the canonical chain with
+  no-follow directory descriptors, compares every directory device/inode, and verifies that the
+  canonical result is a regular file with the held source device/inode.
+- Pre-linearization parent replacement/symlink and intermediate-directory replacement fail closed.
+  The retained post-link checks also detect the bounded injected displacement window in tests; if
+  detected, they remove only the link matching the held source inode.
+- Fresh focused lifecycle/publication validation passed `23 passed in 1.63s`; adjacent
+  OPPORTUNITY validation passed `133 passed in 71.25s`. Formal execution remains unauthorized
+  and no OPPORTUNITY subject namespace was opened.
+- The frozen publication threat model is now
+  `single_writer_linkat_linearization_v1`. Its linearization point is no-replace `linkat` on the
+  verified canonical parent FD. A same-UID/same-permission rename after linearization is an
+  external availability mutation, not a guarantee the function can make about all future return
+  instants. Formal operation therefore forbids concurrent same-UID namespace mutators, and every
+  consumer must reopen the canonical path and verify its expected SHA-256.
+
+## 2026-08-11 Current-Contract Release Frontier Refresh
+
+- The role/mailbox G0 repairs correctly invalidated all four retained release-frontier reports.
+  After G0 source freeze, rebuilt the identical four ordered 12-shape sets with the pinned Zephyr
+  3.7/SDK 0.16.8 workspace, unchanged config, 32 KiB release margin, scalar/direct/CMSIS kernels,
+  CMSIS tile 16 and message batch 2. All 48 candidates linked; source snapshot is
+  `0853fc95...c603`.
+- Current report hashes are `2a1c71fa...4a02` scalar, `31ba3f7e...ce34` direct,
+  `ef699fdf...5d19` broad CMSIS and `ab738e69...bf15` CMSIS-fit. Fit distribution changed from
+  `12/12/0/4` to `12/12/0/0`: current contract growth adds 652--732 B to the CMSIS rows, leaving
+  the four formerly fitting points 164--444 B over the unchanged release budget. The total fit
+  count is therefore 24, a real negative resource drift rather than a threshold or shape change.
+- Separated numeric coverage from current resource-fit membership. The validator requires all 48
+  rows to be build-passed and preserves the prior 16-shape/76-dimension numeric matrix, so the
+  eight host variants still execute 1,976 Q7 cases at exactly 0 LSB even though no CMSIS row is
+  release-fit.
+- Fresh validation: release certificate `12 passed in 20.59s`; adjacent capacity/int8/workspace/
+  planner/slot/firmware tests `59 passed in 3.49s`; compileall and `git diff --check` pass. This is
+  build/resource and host-parity evidence only, not boot, board, latency, energy or task evidence.
+
+## 2026-08-11 Phase-0 Node-0 Continuous BOOT Acceptance
+
+- Read-only discovery found all five configured boards and uniquely mapped node 0 to probe
+  `001050215937` and writable UART `/dev/ttyACM4`. Built only node 0 from commit `ffe3375` in a
+  fresh `/tmp` root with the default continuous generated header. The image uses 33,468 B Flash,
+  13,900 B static SRAM and 3,799 parameter bytes; HEX SHA-256 is `b9fdebd1...1d4b`.
+- Reviewed and ran one exact-probe OpenOCD command with `recover=false`:
+  `init; reset halt; program ... verify reset exit`. It observed VTarget 3.300 V and DPIDR
+  `0x2ba01477`, then completed Programming, `Verified OK` and reset. No APPROTECT, recover, mass
+  erase or chip erase occurred; no second write attempt was needed.
+- The post-reset UART gate captured the first new BOOT plus one RELAY, STEP and MEM line. Canonical
+  parsing joined quant/task scale/role/decoder/mailbox schema/order/link/dimensions exactly to the
+  current export/resource contract: continuous Q7 v2, scale 0, continuous decoder v1, schema 1,
+  sender-ID compact order, constant-Q7 link and message/max-neighbor/meta `8/6/4`.
+- Compact ignored evidence is under
+  `.researchops/state/convergence/phase0/node0_hardware_acceptance_20260811/`; current acceptance
+  JSON SHA is `80a55a00583c1c2aaca4de05ccf1c3086ef2e35463218be9e708d7d3808e113c`, UART SHA
+  `1afebea0...f080`, and service SHA `2afb06e2...019`. Hash/parser
+  revalidation passed; adjacent parser/runtime join tests passed `54 passed in 1.06s`.
+- Scope is one-board current-contract build/program/verify/BOOT attestation. It is not five-board,
+  radio, latency, task-quality, energy or stability evidence. Node 1--4 and PPK2 were untouched.
+
+### AR-P0-002C software artifact identity closure (2026-08-11)
+
+- Rebuilt exact source commit `ffe3375a0d79d8b543285952432f66d7af3fd598` in an isolated temporary
+  worktree with node 0, telemetry enabled, base period 20 ms, stride 1, scalar kernel and a new
+  build root. The rebuild reproduced the flashed HEX exactly:
+  `b9fdebd11f7c7ef48c256b88ae0bd26889261d0fd2ee23a3ae3514cf94ea1d4b`; Flash/RAM remained
+  `33468/13900` B and exported parameters remained `3799` B.
+- The current acceptance identity is explicitly **HEX**, bound to the source commit, generated
+  header SHA `a57b42dbac974826f7f7a03dd79a4f19d46af4c3bed02bfea1bbd88d4fd65d19`, canonical BOOT
+  contract and resource numbers. Ignored evidence now retains the matching HEX, a rebuild ELF,
+  map, and `rebuild_resource_join.json`.
+- ELF bytes are not claimed reproducible: original acceptance ELF SHA
+  `0960e3e79fe91437aa69bd4c47ca368159866fe5db07fcf8268e35c5807df63d` is retained as historical
+  metadata with `original_elf_retained=false`; rebuild ELF SHA is
+  `bea964a624446de99c66a7740a92c5a2418b1e9be3ae06ef29942ceba64115be` and is marked
+  `path_dependent_not_identity`.

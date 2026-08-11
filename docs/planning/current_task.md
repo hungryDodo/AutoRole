@@ -11,7 +11,7 @@ The detailed convergence plan and internal technical report are private local in
 Git-ignored `.researchops/` tree. They must not be committed or pushed. Public planning files record
 only implementation state, evidence boundaries and reproducible commands suitable for collaborators.
 
-## Current Phase: Phase 0 / G0
+## Current Phase: Phase 0 / G0 Final Verification
 
 No formal OPPORTUNITY execution, S3/S4 access, hardware capture or PPK2 actuation is authorized
 while G0 is open.
@@ -27,23 +27,27 @@ while G0 is open.
 - Exact-G role mode is generated-contract attested in firmware BOOT and checked across raw parsing,
   runtime reports and resource joins. The historical conflicting trace remains unmodified and is
   invalid evidence.
+- The current AR1/Q7 mailbox contract uses compact ascending sender-ID slots, fail-closed uint16
+  sequence admission and fixed Q7 link metadata across Python, export, C++ and runtime evidence.
+- The compact tracked evidence registry is independently accepted and committed.
+- All 48 frozen release-frontier candidates were rebuilt against the accepted role/mailbox source.
+  Twenty-four scalar/direct rows fit; no CMSIS row fits the unchanged release budget. All 1,976
+  host integer cases remain exact at zero LSB.
+- Node 0 was built, programmed and verified without recover. Its source/header/HEX/resource/BOOT
+  contract join is independently accepted; this is one-board identity evidence only.
+- The OPPORTUNITY v3 lifecycle is independently accepted under a single-writer `linkat`
+  linearization contract. It remains non-executable and opened no S1/S2/S3/S4 data.
+- The closed soft-ranking v2 lineage remains immutable and stale. Its replacement entry point is
+  a source-bound, data-free and non-executable dry plan; no closed experiment was rerun.
+- The fresh current-worktree software suite passes `1021 passed, 2 skipped`; the two skips are
+  intentional existing platform/tooling skips, not hidden failures.
 
 ### In Progress
 
-1. Finish mailbox/schema parity across Python routing, exported headers and firmware:
-   canonical slot order, uint16 sequence handling, fixed Q7 link metadata, dimensions, schema and
-   role/quantization version must be explicit and fail closed.
-2. Finish the compact tracked evidence registry:
-   seed records are externally pinned, negative/invalid outcomes cannot be removed or relabelled,
-   claim scopes are allowlisted, paper eligibility cannot be self-authorized, and retention claims
-   must match Git/local facts.
-3. After firmware/schema sources freeze, rebuild all four frozen release-frontier sets (48 actual
-   Zephyr builds) from a new temporary root and rerun the 1,976-case host integer certificate.
-   Updating hashes without rebuilding is forbidden.
-4. Capture one minimum board BOOT trace from the accepted generated contract and verify the complete
-   role/mailbox contract join. This is the only Phase-0 hardware action currently planned.
-5. Restore the interrupted v3 lifecycle work from its private quarantine only under a new bounded
-   issue, then independently verify the sealed-data/source/output boundary without opening S3/S4.
+1. Run claim/link/privacy lint, remove only disposable caches, and commit the final public planning
+   state. Private `.researchops` plans, reports, ZIPs and hardware evidence remain ignored.
+2. Obtain one independent G0 review over the clean, committed tree. G2 remains unauthorized until
+   a separate immutable approval artifact is created and reviewed.
 
 ### G0 Acceptance
 
