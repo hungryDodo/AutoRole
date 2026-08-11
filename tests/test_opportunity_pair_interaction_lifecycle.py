@@ -31,12 +31,10 @@ from autorole.train.opportunity_pair_interaction_contract import (
 )
 from autorole.train.opportunity_selector_model import schedule_sha256
 
-
 NUMERIC_RUNTIME = numeric_runtime_evidence()
 
-
-PASS_ACTION = "allow_only_source_bound_lifecycle_freeze_for_pair_interaction_v3_review"
-FAIL_ACTION = "stop_opportunity_dynamic_selector_route_without_s3_s4"
+PASS_ACTION = "freeze_v3_candidate_for_constrained_marl_phase2"
+FAIL_ACTION = "close_frozen_v3_family_and_opportunity_original_selector_route"
 PUBLICATION_POLICY = {
     "threat_model": "single_writer_linkat_linearization_v1",
     "linearization_point": "no_replace_linkat_on_verified_canonical_parent_fd",
@@ -50,14 +48,12 @@ PUBLICATION_POLICY = {
     "formal_operations_requirement": "no_concurrent_same_uid_namespace_mutator",
 }
 
-
 def _file(name: str) -> dict[str, object]:
     return {
         "path": f"/bound/{name}",
         "size_bytes": 1,
         "sha256": hashlib.sha256(name.encode()).hexdigest(),
     }
-
 
 def _plan(tmp_path: Path, *, authorized: bool = True) -> dict:
     source_files = [{"path": "uv.lock", "size_bytes": 1, "sha256": "b" * 64}]
@@ -74,8 +70,14 @@ def _plan(tmp_path: Path, *, authorized: bool = True) -> dict:
         "dependency_lock": {"sha256": "b" * 64},
         "numeric_runtime": deepcopy(NUMERIC_RUNTIME),
         "access_policy": lifecycle.ACCESS_POLICY,
-        "output": "runs/opportunity/_exploratory/result.json",
+        "output": lifecycle.ONE_SHOT_POLICY["result_path"],
         "publication": deepcopy(PUBLICATION_POLICY),
+        "one_shot": {
+            "policy": deepcopy(lifecycle.ONE_SHOT_POLICY),
+            "execution_identity": {
+                "commit_sha": "4" * 40, "runner_id": "synthetic-runner",
+                "working_tree_clean": authorized},
+        },
         "binding_state": "frozen" if authorized else "design_only_pending_source_and_lifecycle_hashes",
         "execution_approval": lifecycle.PENDING_APPROVAL,
         "execute_authorized": authorized,
@@ -187,7 +189,10 @@ def _fit_diagnostics(row_count: int) -> dict[str, object]:
     }
 
 
-def _unbound(*, row_count: int = 5_400) -> dict:
+def _unbound(
+    *, row_count: int = 5_400, learned_offset: float = 0.07,
+    shift_retained: float = 0.0,
+) -> dict:
     groups = _group_names()
     arms = tuple(selector.ARMS)
     schedule_arms = tuple(arm for arm in arms if arm != "local")
@@ -211,7 +216,7 @@ def _unbound(*, row_count: int = 5_400) -> dict:
         "local": 0.10,
         "train_static": 0.08,
         "round_robin": 0.09,
-        "learned": 0.07,
+        "learned": learned_offset,
         "identity_only": 0.075,
         "clock_only": 0.076,
         "target_aware_oracle": 0.05,
@@ -233,10 +238,7 @@ def _unbound(*, row_count: int = 5_400) -> dict:
     metrics_by_arm = {
         arm: float(np.mean([cell["losses"][arm] for cell in cells])) for arm in arms
     }
-    reference_arm = min(
-        ("local", "train_static", "round_robin"),
-        key=lambda arm: (metrics_by_arm[arm], arm),
-    )
+    reference_arm = "train_static"
     reference = metrics_by_arm[reference_arm]
     gain = lambda arm: selector._relative_gain(reference, metrics_by_arm[arm])
     run_metrics = {
@@ -260,14 +262,22 @@ def _unbound(*, row_count: int = 5_400) -> dict:
     learned = {group: np.asarray(values) for group, values in schedules["learned"].items()}
     changes = sum(int(np.count_nonzero(values[1:] != values[:-1])) for values in learned.values())
     opportunities = sum((len(values) - 1) * 5 for values in learned.values())
-    shift_gains = [0.0] * 256
-    shifts = [{group: 1 for group in groups} for _ in range(256)]
-    shift_hashes = [
-        schedule_sha256({group: np.roll(values, 1, axis=0) for group, values in learned.items()})
-        for _ in range(256)
-    ]
     learned_gain, oracle_gain = gain("learned"), gain("target_aware_oracle")
-    shift_p95 = 0.0
+    requested_shift_gain = learned_gain * shift_retained
+    shifted_loss = float(reference * (1.0 - requested_shift_gain))
+    shift_loss_row = [shifted_loss] * 60
+    shift_gain = selector._relative_gain(
+        reference, float(np.mean(shift_loss_row))
+    )
+    shift_gains = [shift_gain] * 256
+    shift_losses = [list(shift_loss_row) for _ in range(256)]
+    shifted_schedules = [
+        selector.run_local_schedule_shift(learned, seed=73 + replicate)
+        for replicate in range(256)
+    ]
+    shifts = [offsets for _shifted, offsets in shifted_schedules]
+    shift_hashes = [schedule_sha256(shifted) for shifted, _offsets in shifted_schedules]
+    shift_p95 = shift_gain
     metrics = {
         "learned_relative_gain": learned_gain,
         "oracle_relative_gain": oracle_gain,
@@ -279,7 +289,10 @@ def _unbound(*, row_count: int = 5_400) -> dict:
         "gain_over_clock_only": learned_gain - gain("clock_only"),
         "schedule_shift_gain_p95": shift_p95,
         "gain_over_schedule_shift_p95": learned_gain - shift_p95,
-        "schedule_shift_retained_positive_gain": 0.0,
+        "schedule_shift_retained_positive_gain": float(
+            max(0.0, shift_p95)
+            / max(abs(learned_gain), np.finfo(float).eps)
+        ),
     }
     counts = {
         **lifecycle.EXPECTED_COUNT_CONSTANTS,
@@ -298,6 +311,7 @@ def _unbound(*, row_count: int = 5_400) -> dict:
         "adjacent_change_opportunities": opportunities,
     }
     checks = lifecycle.evaluate_gate_checks(metrics, counts)
+    passed = checks["all"]
     membership = _membership()
     pair_bias = {fold: np.zeros((5, 6), dtype=np.float64) for fold in RUN_NAMES}
     digest = hashlib.sha256(np.ascontiguousarray(np.zeros((5, 6)), dtype="<f8").tobytes()).hexdigest()
@@ -321,8 +335,8 @@ def _unbound(*, row_count: int = 5_400) -> dict:
     return {
         "schema": "autorole.opportunity-pair-interaction-result.unbound.v3",
         "evidence_scope": "in_memory_s1_s2_nested_oof_pair_interaction_unbound_v3",
-        "unbound_outcome": "FAIL",
-        "unbound_scope_action": FAIL_ACTION,
+        "unbound_outcome": "PASS" if passed else "FAIL",
+        "unbound_scope_action": PASS_ACTION if passed else FAIL_ACTION,
         "metrics_by_arm": metrics_by_arm,
         "metrics": metrics,
         "reference_arm": reference_arm,
@@ -346,6 +360,12 @@ def _unbound(*, row_count: int = 5_400) -> dict:
         "learned_pair_occupancy_by_target": selector._occupancy(learned),
         "schedule_temporal_shift": {
             "seed": 73,
+            "cell_order": [
+                {"group": cell["group"], "fold": cell["fold"],
+                 "target": cell["target"]}
+                for cell in cells
+            ],
+            "per_cell_losses": shift_losses,
             "gains": shift_gains,
             "run_shifts": shifts,
             "schedule_sha256": shift_hashes,
@@ -451,6 +471,8 @@ def test_authorized_synthetic_lifecycle_audits_members_and_publishes_once(
     approval = hashlib.sha256((tmp_path / approval_path).read_bytes()).hexdigest()
     monkeypatch.setattr(lifecycle, "ROOT", tmp_path)
     monkeypatch.setattr(lifecycle, "build_dry_plan", lambda *_: plan)
+    monkeypatch.setattr(lifecycle, "repository_identity", lambda *args: deepcopy(
+        plan["one_shot"]["execution_identity"]))
     monkeypatch.setattr(
         lifecycle, "validate_execution_inputs", lambda *_, **__: {"verified": True}
     )
@@ -468,6 +490,7 @@ def test_authorized_synthetic_lifecycle_audits_members_and_publishes_once(
         expected_source_snapshot_sha256=plan["source_snapshot"]["sha256"],
         approval_path=approval_path,
         expected_approval_sha256=approval,
+        expected_commit_sha="4" * 40, runner_id="synthetic-runner",
     )
     assert calls == [{"phase": "train_design"}]
     assert result["decision"] == FAIL_ACTION
@@ -481,6 +504,7 @@ def test_authorized_synthetic_lifecycle_audits_members_and_publishes_once(
             expected_source_snapshot_sha256=plan["source_snapshot"]["sha256"],
             approval_path=approval_path,
             expected_approval_sha256=approval,
+            expected_commit_sha="4" * 40, runner_id="synthetic-runner",
         )
 
 
@@ -495,13 +519,12 @@ def test_strict_unbound_validation_rejects_row_budget_and_action_forgery() -> No
     attacked["unbound_scope_action"] = PASS_ACTION
     with pytest.raises(ValueError, match="inconsistent"):
         lifecycle.validate_unbound(attacked, {"on_pass": PASS_ACTION, "on_failure": FAIL_ACTION})
-
-
 @pytest.mark.parametrize(
     "mutate",
     [
         lambda value: value["metrics_by_arm"].__setitem__("learned", 9.0),
         lambda value: value["cell_metrics"][0]["losses"].__setitem__("learned", 9.0),
+        lambda value: value.__setitem__("reference_arm", "local"),
         lambda value: value["nested_membership"]["ADL1"]["held_groups"].append("S3-ADL1"),
         lambda value: value["schedule_pair_indices_by_arm"]["learned"]["S1-ADL1"][0].__setitem__(0, 5),
         lambda value: value["schedule_sha256_by_arm"].__setitem__("learned", "f" * 64),

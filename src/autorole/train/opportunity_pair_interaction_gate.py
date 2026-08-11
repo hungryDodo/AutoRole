@@ -26,6 +26,11 @@ from autorole.train.opportunity_pair_interaction_fit import (
     PairInteractionTrainingRows,
     fit_static_anchored_bilinear,
 )
+from autorole.train.opportunity_pair_interaction_decision import (
+    FAILURE_SCOPE,
+    PASS_SCOPE,
+    evaluate_gate_checks,
+)
 from autorole.train.opportunity_pair_interaction_model import (
     StaticAnchoredBilinearModel,
 )
@@ -50,10 +55,7 @@ from autorole.train.opportunity_selector_model import (
 )
 
 
-FAILURE_SCOPE = "stop_opportunity_dynamic_selector_route_without_s3_s4"
-PASS_SCOPE = "allow_only_source_bound_lifecycle_freeze_for_pair_interaction_v3_review"
 ARMS = base.ARMS
-evaluate_gate_checks = base.evaluate_gate_checks
 
 
 def actor_pair_endpoint_features(

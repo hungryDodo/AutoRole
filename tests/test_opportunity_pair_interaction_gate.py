@@ -1,12 +1,17 @@
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import replace
+import math
 from pathlib import Path
 
 import numpy as np
+import pytest
 import yaml
 
+import autorole.train.opportunity_pair_interaction_contract as contract_module
 import autorole.train.opportunity_pair_interaction_gate as gate
+import autorole.train.opportunity_pair_interaction_reporting as reporting
 import autorole.train.opportunity_selector_gate as base
 from autorole.train.opportunity_information_model import (
     ML_BOTH_ARMS_CLASS_CODES,
@@ -266,18 +271,26 @@ def test_full_unbound_core_preserves_nested_weights_budget_and_gate(monkeypatch)
     )
 
 
-def test_v3_uses_the_original_frozen_threshold_conjunction() -> None:
+def test_v3_uses_the_authoritative_g2_primary_conjunction_only() -> None:
     metrics = {
         "learned_relative_gain": 0.03,
-        "oracle_headroom_recovery_fraction": 0.25,
-        "adjacent_pair_change_fraction": 0.20,
-        "gain_over_identity_only": 0.01,
-        "gain_over_clock_only": 0.01,
-        "gain_over_schedule_shift_p95": 0.01,
-        "schedule_shift_retained_positive_gain": 0.50,
+        "oracle_headroom_recovery_fraction": 0.20,
+        "schedule_shift_retained_positive_gain": 0.30,
+        # These remain diagnostics and deliberately fail their historical limits.
+        "adjacent_pair_change_fraction": 0.0,
+        "gain_over_identity_only": -1.0,
+        "gain_over_clock_only": -1.0,
+        "gain_over_schedule_shift_p95": -1.0,
     }
-    counts = {"fold_wins": 4, "run_wins": 8, "cell_wins": 36}
-    assert gate.evaluate_gate_checks(metrics, counts)["all"] is True
+    counts = {"fold_wins": 5, "run_wins": 9, "cell_wins": 0}
+    assert gate.evaluate_gate_checks(metrics, counts) == {
+        "learned_relative_gain": True,
+        "oracle_headroom_recovery_fraction": True,
+        "schedule_shift_retained_positive_gain": True,
+        "fold_wins": True,
+        "run_wins": True,
+        "all": True,
+    }
     contract = yaml.safe_load(
         Path("configs/experiments/opportunity_pair_interaction_gate_v3.yaml").read_text(
             encoding="utf-8"
@@ -286,4 +299,112 @@ def test_v3_uses_the_original_frozen_threshold_conjunction() -> None:
     assert gate.FAILURE_SCOPE == contract["gate"]["failure_scope"]
     assert gate.FAILURE_SCOPE == contract["on_failure"]
     assert contract["gate"]["historical_v1_v2_ablation_metrics_recomputed"] is False
-    assert "metrics_and_thresholds" not in contract["gate"]
+    assert contract["gate"]["reference_arm"] == "train_static"
+    assert contract["gate"]["non_gating_diagnostics"] == [
+        "adjacent_pair_change_fraction",
+        "gain_over_identity_only",
+        "gain_over_clock_only",
+        "cell_wins",
+        "gain_over_schedule_shift_p95",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("metric", "metric_value", "count", "count_value", "failed_check"),
+    [
+        ("learned_relative_gain", math.nextafter(0.03, -math.inf), None, None,
+         "learned_relative_gain"),
+        ("oracle_headroom_recovery_fraction", math.nextafter(0.20, -math.inf),
+         None, None, "oracle_headroom_recovery_fraction"),
+        ("schedule_shift_retained_positive_gain", math.nextafter(0.30, math.inf),
+         None, None, "schedule_shift_retained_positive_gain"),
+        (None, None, "fold_wins", 4, "fold_wins"),
+        (None, None, "run_wins", 8, "run_wins"),
+    ],
+)
+def test_g2_primary_boundaries_fail_immediately_beyond_the_limit(
+    metric, metric_value, count, count_value, failed_check
+) -> None:
+    metrics = {
+        "learned_relative_gain": 0.03,
+        "oracle_headroom_recovery_fraction": 0.20,
+        "schedule_shift_retained_positive_gain": 0.30,
+    }
+    counts = {"fold_wins": 5, "run_wins": 9}
+    if metric is not None:
+        metrics[metric] = metric_value
+    if count is not None:
+        counts[count] = count_value
+    checks = gate.evaluate_gate_checks(metrics, counts)
+    assert checks[failed_check] is False
+    assert checks["all"] is False
+
+
+def test_pair_interaction_aggregation_always_uses_train_static_reference(
+    monkeypatch,
+) -> None:
+    groups = [f"S{subject}-{fold}" for subject in (1, 2) for fold in RUN_NAMES]
+    losses = {
+        "local": 0.05,
+        "train_static": 0.10,
+        "round_robin": 0.11,
+        "learned": 0.09,
+        "identity_only": 0.12,
+        "clock_only": 0.13,
+        "target_aware_oracle": 0.05,
+    }
+    cells = [
+        {"group": group, "fold": group.split("-", 1)[1], "target": target,
+         "losses": {arm: float(value) for arm, value in losses.items()}}
+        for group in groups
+        for target in range(5)
+    ]
+    learned = {group: np.zeros((2, 5), dtype=np.int8) for group in groups}
+    context = {group: (None, None, None) for group in groups}
+    monkeypatch.setattr(
+        reporting.base,
+        "run_local_schedule_shift",
+        lambda schedules, seed: (schedules, {group: 1 for group in groups}),
+    )
+    monkeypatch.setattr(
+        reporting.base,
+        "_cell_losses",
+        lambda *args, **kwargs: {
+            target: {"shifted": 0.09} for target in range(5)
+        },
+    )
+    result = reporting.aggregate_pair_interaction(
+        cells, {"learned": learned}, context, 73, 1
+    )
+    _, metrics, counts, reference, *_ = result
+    assert reference == "train_static"
+    assert metrics["learned_relative_gain"] == pytest.approx(0.10)
+    assert counts["run_wins"] == 12
+    assert counts["fold_wins"] == 6
+
+
+@pytest.mark.parametrize(
+    ("mutate", "message"),
+    [
+        (lambda value: value["gate"]["primary_threshold_conjunction"].__setitem__(
+            "learned_relative_gain_min", 0.029), "G2 decision"),
+        (lambda value: value["gate"].__setitem__("reference_arm", "local"),
+         "G2 decision"),
+        (lambda value: value["historical_context"]["additive_v1"].__setitem__(
+            "arm_recomputed_by_v3_core", True), "historical context"),
+        (lambda value: value.__setitem__("on_pass", "review_again"),
+         "decision actions"),
+        (lambda value: value["binding"].__setitem__("execute_authorized", True),
+         "execution must remain unauthorized"),
+    ],
+)
+def test_g2_science_contract_attacks_fail_closed(mutate, message) -> None:
+    frozen = yaml.safe_load(
+        Path("configs/experiments/opportunity_pair_interaction_gate_v3.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    attacked = deepcopy(frozen)
+    mutate(attacked)
+    with pytest.raises(ValueError, match=message):
+        contract_module._validate_contract(attacked)

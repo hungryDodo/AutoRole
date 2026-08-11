@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import ast
+from copy import deepcopy
 from pathlib import Path
+import subprocess
 from typing import Mapping
 
 import yaml
@@ -12,7 +14,14 @@ from autorole.train.opportunity_pair_interaction_environment import (
     FROZEN_TRAIN_SOURCE_SHA256_BY_GROUP,
     numeric_runtime_evidence,
 )
+from autorole.train.opportunity_pair_interaction_decision import (
+    FAILURE_SCOPE,
+    NON_GATING_DIAGNOSTICS,
+    PASS_SCOPE,
+    REFERENCE_ARM,
+)
 from autorole.train.opportunity_pair_interaction_publication import canonical_sha256
+from autorole.train.one_shot_attempt import THREAT_MODEL as ATTEMPT_THREAT_MODEL
 from autorole.utils.provenance import file_evidence, source_snapshot
 
 
@@ -20,8 +29,8 @@ SCHEMA = "autorole.opportunity-pair-interaction-gate.v3"
 PLAN_SCHEMA = "autorole.opportunity-pair-interaction-plan.v3"
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_CONTRACT = ROOT / "configs/experiments/opportunity_pair_interaction_gate_v3.yaml"
-CONTRACT_FILE_SHA256 = "af79909903acd59c9fa43fa7be67d3dbfad859347bde77b3d64e432bdf07732f"
-CONTRACT_CANONICAL_SHA256 = "21b4a879f10fa2ed8ff73b4ddfc46979139cc39584e8f7520fe5889eb16e7548"
+CONTRACT_FILE_SHA256 = "6c4eae979b02273c0d0d9855c9bfbfc143b2a0dfc25bfba14a5be0cf07b03775"
+CONTRACT_CANONICAL_SHA256 = "3aaed539dd10a5c4a656edbcce4994232a46f8255beaa97b1c213b42d4840267"
 
 TASK_REPORT = "runs/opportunity/_exploratory/opportunity_information_gate_v1.json"
 TASK_REPORT_SHA256 = "67d6a4dc6acf20f261d48ca5452ba29f7426e9da4b599dbebbc09aee043a5f13"
@@ -60,6 +69,34 @@ PUBLICATION_POLICY = {
     "consumer_validation": "reopen_canonical_path_and_verify_expected_sha256",
     "formal_operations_requirement": "no_concurrent_same_uid_namespace_mutator",
 }
+OUTPUT_PATH = "runs/opportunity/_exploratory/opportunity_pair_interaction_gate_v3.json"
+ATTEMPT_PATH = (
+    "runs/opportunity/_exploratory/"
+    "opportunity_pair_interaction_gate_v3.attempt.json"
+)
+ONE_SHOT_POLICY = {
+    "schema": "autorole.opportunity-pair-interaction-one-shot-policy.v1",
+    "attempt_path": ATTEMPT_PATH,
+    "terminal_path": ATTEMPT_PATH.replace(
+        ".attempt.json", ".attempt.terminal.json"
+    ),
+    "result_path": OUTPUT_PATH,
+    "started_before": [
+        "validate_execution_inputs",
+        "opportunity_archive_evidence",
+        "load_opportunity_gate_data",
+    ],
+    "retry_after_started": "forbidden",
+    "crash_recovery": "permanent_started_blocks_retry",
+    "scientific_outcomes": {"PASS": "terminal_success", "FAIL": "terminal_success"},
+    "exceptions": "controlled_stage_and_type_terminal_failure",
+    "output_lease": "mutual_exclusion_only_not_one_shot_authority",
+    "threat_model": ATTEMPT_THREAT_MODEL,
+    "pre_input_revalidation": "plan_source_approval_commit_and_runner_after_started",
+    "formal_operations_requirement": (
+        "no_concurrent_same_uid_namespace_repository_or_approval_mutator"
+    ),
+}
 
 _STATIC_SOURCE_PATHS = (
     "configs/experiments/opportunity_pair_interaction_gate_v3.yaml",
@@ -81,8 +118,6 @@ def _mapping(value: object, name: str) -> Mapping:
 
 
 def _validate_contract(contract: Mapping) -> None:
-    if canonical_sha256(contract) != CONTRACT_CANONICAL_SHA256:
-        raise ValueError("pair-interaction v3 contract differs from frozen design")
     if (
         contract.get("schema") != SCHEMA
         or contract.get("version") != 3
@@ -112,19 +147,53 @@ def _validate_contract(contract: Mapping) -> None:
     }:
         raise ValueError("pair-interaction execution must remain unauthorized")
     if (
-        contract.get("on_pass")
-        != "allow_only_source_bound_lifecycle_freeze_for_pair_interaction_v3_review"
-        or contract.get("on_failure")
-        != "stop_opportunity_dynamic_selector_route_without_s3_s4"
+        contract.get("on_pass") != PASS_SCOPE
+        or contract.get("on_failure") != FAILURE_SCOPE
     ):
         raise ValueError("pair-interaction decision actions changed")
+    gate = _mapping(contract.get("gate"), "gate")
+    if gate != {
+        "reference_arm": REFERENCE_ARM,
+        "primary_threshold_conjunction": {
+            "learned_relative_gain_min": 0.03,
+            "minimum_run_wins": 9,
+            "total_runs": 12,
+            "minimum_fold_wins": 5,
+            "total_folds": 6,
+            "oracle_headroom_recovery_min": 0.20,
+            "temporal_shift_retained_positive_gain_max": 0.30,
+        },
+        "non_gating_diagnostics": list(NON_GATING_DIAGNOSTICS),
+        "historical_v1_v2_ablation_metrics_recomputed": False,
+        "require_all_checks": True,
+        "failure_scope": FAILURE_SCOPE,
+    }:
+        raise ValueError("pair-interaction G2 decision contract changed")
+    historical = _mapping(contract.get("historical_context"), "historical_context")
+    if historical != {
+        "additive_v1": {
+            "status": "historical_hash_context_only",
+            "report_sha256": V1_REPORT_SHA256,
+            "result_sha256": V1_RESULT_SHA256,
+            "arm_recomputed_by_v3_core": False,
+        },
+        "residual_v2": {
+            "status": "historical_hash_context_only",
+            "report_sha256": V2_REPORT_SHA256,
+            "result_sha256": V2_RESULT_SHA256,
+            "arm_recomputed_by_v3_core": False,
+        },
+    }:
+        raise ValueError("pair-interaction historical context changed")
     output = _mapping(contract.get("output"), "output")
     expected_output = {
-        "result": "runs/opportunity/_exploratory/opportunity_pair_interaction_gate_v3.json",
+        "result": OUTPUT_PATH,
         **{f"publication_{key}": value for key, value in PUBLICATION_POLICY.items()},
     }
     if output != expected_output:
         raise ValueError("pair-interaction publication threat model changed")
+    if canonical_sha256(contract) != CONTRACT_CANONICAL_SHA256:
+        raise ValueError("pair-interaction v3 contract differs from frozen design")
 
 
 def load_contract(path: str | Path = DEFAULT_CONTRACT) -> tuple[dict, dict]:
@@ -227,6 +296,34 @@ def lifecycle_source_paths(repository: Path = ROOT) -> tuple[str, ...]:
     return tuple(sorted(modules[name].relative_to(repository).as_posix() for name in visited))
 
 
+def repository_identity(
+    repository: Path = ROOT, runner_id: str | None = None
+) -> dict[str, object]:
+    """Bind a named runner to the exact Git HEAD and tracked/untracked cleanliness."""
+
+    def git(*arguments: str) -> str:
+        completed = subprocess.run(
+            ["git", *arguments], cwd=repository, check=False,
+            capture_output=True, text=True,
+        )
+        if completed.returncode != 0:
+            raise ValueError("pair-interaction repository identity is unavailable")
+        return completed.stdout.strip()
+
+    commit_sha = git("rev-parse", "--verify", "HEAD")
+    if (
+        len(commit_sha) not in (40, 64)
+        or any(character not in "0123456789abcdef" for character in commit_sha)
+    ):
+        raise ValueError("pair-interaction repository commit identity is invalid")
+    status = git("status", "--porcelain=v1", "--untracked-files=all")
+    return {
+        "commit_sha": commit_sha,
+        "runner_id": runner_id,
+        "working_tree_clean": not bool(status),
+    }
+
+
 def _output_path(contract: Mapping) -> str:
     raw = str(_mapping(contract.get("output"), "output").get("result", ""))
     path = Path(raw)
@@ -236,7 +333,9 @@ def _output_path(contract: Mapping) -> str:
     return path.as_posix()
 
 
-def build_dry_plan(contract: Mapping, provenance: Mapping) -> dict[str, object]:
+def build_dry_plan(
+    contract: Mapping, provenance: Mapping, runner_id: str | None = None
+) -> dict[str, object]:
     """Build a deterministic G1 plan without opening any dataset/result input."""
 
     current_path = Path(str(provenance.get("path", ""))).resolve()
@@ -249,10 +348,19 @@ def build_dry_plan(contract: Mapping, provenance: Mapping) -> dict[str, object]:
     ):
         raise ValueError("pair-interaction contract changed after validation")
     _validate_contract(contract)
+    identity_before = repository_identity(ROOT, runner_id)
     sources = source_snapshot(ROOT, (*_STATIC_SOURCE_PATHS, *lifecycle_source_paths()))
     lock = file_evidence(ROOT / "uv.lock", purpose="locked_python_dependencies")
     binding = _mapping(contract.get("binding"), "binding")
     authorized = binding.get("execute_authorized") is True
+    identity = repository_identity(ROOT, runner_id)
+    if identity != identity_before:
+        raise ValueError("pair-interaction repository changed during plan construction")
+    identity_ready = (
+        identity["working_tree_clean"] is True
+        and isinstance(identity["runner_id"], str)
+        and bool(identity["runner_id"])
+    )
     return {
         "schema": PLAN_SCHEMA,
         "contract": {**evidence, "contract_sha256": canonical_sha256(contract)},
@@ -263,10 +371,16 @@ def build_dry_plan(contract: Mapping, provenance: Mapping) -> dict[str, object]:
         "access_policy": dict(ACCESS_POLICY),
         "output": _output_path(contract),
         "publication": dict(PUBLICATION_POLICY),
+        "one_shot": {
+            "policy": deepcopy(ONE_SHOT_POLICY),
+            "execution_identity": identity,
+        },
         "binding_state": binding["state"],
         "execution_approval": dict(REQUIRED_APPROVAL if authorized else PENDING_APPROVAL),
         "execute_authorized": authorized,
-        "ready_to_execute": authorized and binding["state"] == "frozen",
+        "ready_to_execute": (
+            authorized and binding["state"] == "frozen" and identity_ready
+        ),
     }
 
 
@@ -275,6 +389,9 @@ __all__ = [
     "CONTRACT_CANONICAL_SHA256",
     "CONTRACT_FILE_SHA256",
     "DEFAULT_CONTRACT",
+    "ATTEMPT_PATH",
+    "ONE_SHOT_POLICY",
+    "OUTPUT_PATH",
     "PENDING_APPROVAL",
     "PUBLICATION_POLICY",
     "REQUIRED_APPROVAL",
@@ -284,4 +401,5 @@ __all__ = [
     "declared_input_bindings",
     "lifecycle_source_paths",
     "load_contract",
+    "repository_identity",
 ]

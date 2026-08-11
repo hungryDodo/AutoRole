@@ -18,6 +18,11 @@ from autorole.train.opportunity_pair_interaction_fit import (
     FROZEN_BILINEAR_FIT_PROTOCOL,
     fit_protocol_sha256,
 )
+from autorole.train.opportunity_pair_interaction_decision import (
+    REFERENCE_ARM,
+    SHIFT_CELL_ORDER,
+    shift_cell_order_records,
+)
 from autorole.train.opportunity_selector_model import schedule_sha256
 
 
@@ -151,38 +156,62 @@ def _validate_schedules(unbound: Mapping) -> tuple[dict[str, dict[str, np.ndarra
     return schedules, changes, opportunities
 
 
-def _validate_shift(value: object, learned: Mapping[str, np.ndarray]) -> float:
-    keys = {"seed", "gains", "run_shifts", "schedule_sha256", "input_state_was_shifted"}
+def _validate_shift(
+    value: object, learned: Mapping[str, np.ndarray], reference_loss: float
+) -> float:
+    keys = {
+        "seed", "cell_order", "per_cell_losses", "gains", "run_shifts",
+        "schedule_sha256", "input_state_was_shifted",
+    }
     if not isinstance(value, Mapping) or set(value) != keys:
         raise ValueError("pair-interaction temporal-shift schema changed")
-    gains, shifts, hashes = value["gains"], value["run_shifts"], value["schedule_sha256"]
+    gains = value["gains"]
+    losses = value["per_cell_losses"]
+    shifts = value["run_shifts"]
+    hashes = value["schedule_sha256"]
     if (
         value["seed"] != 73
+        or value["cell_order"] != shift_cell_order_records()
         or value["input_state_was_shifted"] is not False
         or not isinstance(gains, list)
         or len(gains) != 256
         or any(not _float(gain) for gain in gains)
+        or not isinstance(losses, list)
+        or len(losses) != 256
+        or any(
+            not isinstance(row, list)
+            or len(row) != len(SHIFT_CELL_ORDER)
+            or any(not _float(loss, nonnegative=True) for loss in row)
+            for row in losses
+        )
         or not isinstance(shifts, list)
         or len(shifts) != 256
         or not isinstance(hashes, list)
         or len(hashes) != 256
     ):
         raise ValueError("pair-interaction temporal-shift values changed")
-    for offsets, digest in zip(shifts, hashes, strict=True):
-        if not isinstance(offsets, Mapping) or set(offsets) != set(GROUPS) or not _sha(digest):
+    recomputed_gains = []
+    for replicate, (row, reported_gain, offsets, digest) in enumerate(zip(
+        losses, gains, shifts, hashes, strict=True
+    )):
+        if (
+            not isinstance(offsets, Mapping)
+            or set(offsets) != set(GROUPS)
+            or not _sha(digest)
+        ):
             raise ValueError("pair-interaction temporal-shift membership changed")
-        shifted = {}
-        for group in GROUPS:
-            offset = offsets[group]
-            if (
-                type(offset) is not int
-                or not 0 < offset < len(learned[group])
-            ):
-                raise ValueError("pair-interaction temporal shift must be nonzero")
-            shifted[group] = np.roll(learned[group], offset, axis=0)
+        shifted, expected_offsets = base.run_local_schedule_shift(
+            learned, seed=73 + replicate
+        )
+        if dict(offsets) != expected_offsets:
+            raise ValueError("pair-interaction temporal-shift seeded offsets changed")
         if schedule_sha256(shifted) != digest:
             raise ValueError("pair-interaction temporal-shift hash changed")
-    return float(np.percentile(gains, 95, method="linear"))
+        recomputed = base._relative_gain(reference_loss, float(np.mean(row)))
+        if reported_gain != recomputed:
+            raise ValueError("pair-interaction temporal-shift nested losses disagree")
+        recomputed_gains.append(recomputed)
+    return float(np.percentile(recomputed_gains, 95, method="linear"))
 
 
 def _validate_pair_contract(value: object) -> None:
@@ -321,7 +350,6 @@ def validate_nested(unbound: Mapping) -> tuple[dict[str, float], dict[str, int]]
     _validate_provenance(unbound["training_provenance_by_fold"], membership)
     _validate_pair_contract(unbound["pair_index_contract_by_target"])
     schedules, changes, opportunities = _validate_schedules(unbound)
-    shift_p95 = _validate_shift(unbound["schedule_temporal_shift"], schedules["learned"])
     pair_bias_raw = unbound["pair_bias_by_fold"]
     if not isinstance(pair_bias_raw, Mapping) or set(pair_bias_raw) != set(RUN_NAMES):
         raise ValueError("pair-interaction pair-bias folds changed")
@@ -342,12 +370,14 @@ def validate_nested(unbound: Mapping) -> tuple[dict[str, float], dict[str, int]]
     }
     if not _exact_float_mapping(unbound["metrics_by_arm"], arm_metrics):
         raise ValueError("pair-interaction arm metrics disagree with cells")
-    reference_arm = min(
-        ("local", "train_static", "round_robin"),
-        key=lambda arm: (arm_metrics[arm], arm),
-    )
+    reference_arm = REFERENCE_ARM
     if unbound["reference_arm"] != reference_arm:
         raise ValueError("pair-interaction reference arm changed")
+    shift_p95 = _validate_shift(
+        unbound["schedule_temporal_shift"],
+        schedules["learned"],
+        arm_metrics[reference_arm],
+    )
     run_metrics = {
         group: {
             arm: float(np.mean([cell["losses"][arm] for cell in cells if cell["group"] == group]))

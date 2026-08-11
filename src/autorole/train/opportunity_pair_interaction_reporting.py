@@ -8,6 +8,11 @@ import autorole.train.opportunity_selector_gate as base
 from autorole.train.opportunity_information_model import ML_BOTH_ARMS_CLASS_CODES
 from autorole.train.opportunity_pair_interaction_model import EMBEDDING_DIM
 from autorole.train.opportunity_information_prepare import RUN_NAMES
+from autorole.train.opportunity_pair_interaction_decision import (
+    REFERENCE_ARM,
+    SHIFT_CELL_ORDER,
+    shift_cell_order_records,
+)
 from autorole.train.opportunity_selector_model import BID_FEATURE_DIM, schedule_sha256
 
 
@@ -20,10 +25,7 @@ def aggregate_pair_interaction(
     arm_metrics = {
         arm: float(np.mean([cell["losses"][arm] for cell in cells])) for arm in ARMS
     }
-    reference_arm = min(
-        ("local", "train_static", "round_robin"),
-        key=lambda arm: (arm_metrics[arm], arm),
-    )
+    reference_arm = REFERENCE_ARM
     reference = arm_metrics[reference_arm]
     gain = lambda arm: base._relative_gain(reference, arm_metrics[arm])
     run_metrics = {
@@ -55,25 +57,30 @@ def aggregate_pair_interaction(
     opportunities = sum(
         (len(values) - 1) * 5 for values in schedules["learned"].values()
     )
-    shift_gains, shifts, shift_hashes = [], [], []
+    shift_gains, shift_losses, shifts, shift_hashes = [], [], [], []
     for replicate in range(shift_replicates):
         shifted, offsets = base.run_local_schedule_shift(
             schedules["learned"], seed=shift_seed + replicate
         )
-        shifted_cells = []
-        for group, indices in shifted.items():
+        losses_by_group = {}
+        for group in sorted(shifted):
+            indices = shifted[group]
             cube, labels, class_weights = context[group]
-            losses = base._cell_losses(
+            losses_by_group[group] = base._cell_losses(
                 cube,
                 labels,
                 {"shifted": indices},
                 ML_BOTH_ARMS_CLASS_CODES,
                 class_weights,
             )
-            shifted_cells.extend(losses[target]["shifted"] for target in range(5))
+        shifted_cells = [
+            float(losses_by_group[group][target]["shifted"])
+            for group, _fold, target in SHIFT_CELL_ORDER
+        ]
         shift_gains.append(
             base._relative_gain(reference, float(np.mean(shifted_cells)))
         )
+        shift_losses.append(shifted_cells)
         shifts.append(offsets)
         shift_hashes.append(schedule_sha256(shifted))
     learned_gain, oracle_gain = gain("learned"), gain("target_aware_oracle")
@@ -130,6 +137,8 @@ def aggregate_pair_interaction(
     }
     shift = {
         "seed": shift_seed,
+        "cell_order": shift_cell_order_records(),
+        "per_cell_losses": shift_losses,
         "gains": shift_gains,
         "run_shifts": shifts,
         "schedule_sha256": shift_hashes,

@@ -20,7 +20,9 @@ from autorole.train.opportunity_information_prepare import RUN_NAMES
 from autorole.train.opportunity_information_prepare import OpportunityTrainRun
 from autorole.train.opportunity_pair_interaction_contract import (
     ACCESS_POLICY,
+    ATTEMPT_PATH,
     DEFAULT_CONTRACT,
+    ONE_SHOT_POLICY,
     PENDING_APPROVAL,
     PLAN_SCHEMA,
     PUBLICATION_POLICY,
@@ -30,7 +32,9 @@ from autorole.train.opportunity_pair_interaction_contract import (
     TRAIN_MANIFEST,
     build_dry_plan,
     declared_input_bindings,
+    lifecycle_source_paths,
     load_contract,
+    repository_identity,
 )
 from autorole.train.opportunity_pair_interaction_environment import (
     FROZEN_TRAIN_SOURCE_SHA256_BY_GROUP,
@@ -38,6 +42,13 @@ from autorole.train.opportunity_pair_interaction_environment import (
 )
 from autorole.train.opportunity_pair_interaction_gate import (
     run_opportunity_pair_interaction_gate,
+)
+from autorole.train.one_shot_attempt import (
+    AttemptBindings,
+    FailureBinding,
+    ResultBinding,
+    begin_attempt,
+    inspect_attempt,
 )
 from autorole.train.opportunity_pair_interaction_publication import (
     AnchoredEvidenceFile,
@@ -64,6 +75,7 @@ _PLAN_KEYS = {
     "binding_state", "execution_approval", "execute_authorized",
     "ready_to_execute",
     "publication",
+    "one_shot",
 }
 
 
@@ -120,11 +132,38 @@ def _validate_plan(plan: Mapping) -> None:
     ):
         raise ValueError("pair-interaction source closure is invalid")
     validate_numeric_runtime_evidence(plan["numeric_runtime"])
+    one_shot = plan.get("one_shot")
+    if not isinstance(one_shot, Mapping) or set(one_shot) != {
+        "policy", "execution_identity",
+    }:
+        raise ValueError("pair-interaction one-shot plan binding is invalid")
+    if one_shot.get("policy") != ONE_SHOT_POLICY:
+        raise ValueError("pair-interaction one-shot policy changed")
+    identity = one_shot.get("execution_identity")
+    if not isinstance(identity, Mapping) or set(identity) != {
+        "commit_sha", "runner_id", "working_tree_clean",
+    }:
+        raise ValueError("pair-interaction execution identity is invalid")
+    commit_sha = identity.get("commit_sha")
+    runner_id = identity.get("runner_id")
+    identity_valid = (
+        isinstance(commit_sha, str)
+        and len(commit_sha) in (40, 64)
+        and all(character in "0123456789abcdef" for character in commit_sha)
+        and isinstance(runner_id, str)
+        and bool(runner_id)
+        and runner_id == runner_id.strip()
+        and len(runner_id) <= 256
+        and all(character.isprintable() for character in runner_id)
+        and identity.get("working_tree_clean") is True
+    )
     authorized = plan.get("execute_authorized")
     ready = plan.get("ready_to_execute")
     if type(authorized) is not bool or type(ready) is not bool:
         raise ValueError("pair-interaction lifecycle authority must be boolean")
-    if ready is not (authorized and plan.get("binding_state") == "frozen"):
+    if ready is not (
+        authorized and plan.get("binding_state") == "frozen" and identity_valid
+    ):
         raise ValueError("pair-interaction lifecycle readiness is inconsistent")
     approval = plan.get("execution_approval")
     if not authorized and approval != PENDING_APPROVAL:
@@ -160,6 +199,8 @@ def _validate_expected_bindings(
     expected_source_snapshot_sha256: str | None,
     approval_path: str | None,
     expected_approval_sha256: str | None,
+    expected_commit_sha: str | None,
+    runner_id: str | None,
 ) -> dict[str, object]:
     """Check all independent hashes before any bound input or core access."""
 
@@ -179,7 +220,19 @@ def _validate_expected_bindings(
         raise ValueError("pair-interaction source differs from approved snapshot")
     if approval_path is None:
         raise ValueError("pair-interaction execution requires independent approval")
-    return _validate_approval(plan, approval_path, expected_approval_sha256)
+    approval = _validate_approval(plan, approval_path, expected_approval_sha256)
+    one_shot = plan["one_shot"]
+    identity = one_shot["execution_identity"]
+    if (
+        not isinstance(expected_commit_sha, str)
+        or identity.get("commit_sha") != expected_commit_sha
+        or not isinstance(runner_id, str)
+        or identity.get("runner_id") != runner_id
+        or identity.get("working_tree_clean") is not True
+        or repository_identity(ROOT, runner_id) != identity
+    ):
+        raise ValueError("pair-interaction clean commit or runner identity changed")
+    return approval
 
 
 def _bound_report(binding: Mapping) -> dict[str, object]:
@@ -340,6 +393,42 @@ def write_json_create_once(relative: str | Path, payload: Mapping[str, object]) 
         evidence.publish_json(payload)
 
 
+def _require_unused_output(plan: Mapping) -> None:
+    output_path = str(plan["output"])
+    if (
+        plan["one_shot"]["policy"]["attempt_path"] != ATTEMPT_PATH
+        or plan["one_shot"]["policy"]["result_path"] != output_path
+    ):
+        raise ValueError("pair-interaction one-shot path binding changed")
+    with AnchoredEvidenceFile(ROOT, output_path) as output:
+        output.require_absent()
+        output.require_absent(f"{output.name}.lease")
+
+
+def _failure_type(error: BaseException) -> str:
+    if isinstance(error, FileNotFoundError):
+        return "file_not_found"
+    if isinstance(error, PermissionError):
+        return "permission_error"
+    if isinstance(error, KeyError):
+        return "key_error"
+    if isinstance(error, TypeError):
+        return "type_error"
+    if isinstance(error, ValueError):
+        return "value_error"
+    if isinstance(error, FloatingPointError):
+        return "floating_point_error"
+    if isinstance(error, MemoryError):
+        return "memory_error"
+    if isinstance(error, KeyboardInterrupt):
+        return "interrupted"
+    if isinstance(error, SystemExit):
+        return "system_exit"
+    if isinstance(error, OSError):
+        return "os_error"
+    return "unexpected_exception"
+
+
 def execute_gate(
     contract: Mapping,
     provenance: Mapping,
@@ -348,11 +437,13 @@ def execute_gate(
     expected_source_snapshot_sha256: str | None = None,
     approval_path: str | None = None,
     expected_approval_sha256: str | None = None,
+    expected_commit_sha: str | None = None,
+    runner_id: str | None = None,
     data_root: str | Path | None = None,
 ) -> dict:
     """Execute one approved S1/S2 gate; the current frozen contract always refuses."""
 
-    plan = build_dry_plan(contract, provenance)
+    plan = build_dry_plan(contract, provenance, runner_id)
     _validate_plan(plan)
     if plan["execute_authorized"] is not True or plan["ready_to_execute"] is not True:
         raise ValueError("pair-interaction lifecycle is not authorized for execution")
@@ -362,62 +453,140 @@ def execute_gate(
         expected_source_snapshot_sha256=expected_source_snapshot_sha256,
         approval_path=approval_path,
         expected_approval_sha256=expected_approval_sha256,
+        expected_commit_sha=expected_commit_sha,
+        runner_id=runner_id,
     )
-    with AnchoredEvidenceFile(ROOT, str(plan["output"])) as output:
+    _require_unused_output(plan)
+    attempt_bindings = AttemptBindings(
+        plan_sha256=expected_plan_sha256,
+        source_snapshot_sha256=str(expected_source_snapshot_sha256),
+        approval_sha256=str(expected_approval_sha256),
+        commit_sha=str(expected_commit_sha),
+        runner_id=str(runner_id),
+    )
+    attempt = begin_attempt(ROOT, ATTEMPT_PATH, attempt_bindings)
+    started = inspect_attempt(ROOT, ATTEMPT_PATH, expected_bindings=attempt_bindings)
+    if started.status != "started" or started.receipt_sha256 != attempt.receipt_sha256:
+        attempt.release_lease()
+        raise ValueError("pair-interaction started receipt did not reopen")
+    stage = "authority_revalidation"
+    output: AnchoredEvidenceFile | None = None
+    lease: tuple[str, tuple[int, int]] | None = None
+    try:
+        pre_input_plan = build_dry_plan(contract, provenance, runner_id)
+        _validate_plan(pre_input_plan)
+        pre_input_approval = _validate_expected_bindings(
+            pre_input_plan,
+            expected_plan_sha256=expected_plan_sha256,
+            expected_source_snapshot_sha256=expected_source_snapshot_sha256,
+            approval_path=approval_path,
+            expected_approval_sha256=expected_approval_sha256,
+            expected_commit_sha=expected_commit_sha,
+            runner_id=runner_id,
+        )
+        if pre_input_plan != plan or pre_input_approval != approval:
+            raise ValueError("pair-interaction authority changed before input access")
+        stage = "output_lease"
+        output = AnchoredEvidenceFile(ROOT, str(plan["output"]))
         output.require_absent()
-        lease, identity = output.acquire_lease()
-        try:
-            inputs = validate_execution_inputs(plan, data_root=data_root)
-            data = load_opportunity_gate_data(data_root, phase="train_design")
-            records = _validated_train_records(data)
-            audit = loaded_access_audit(data, records)
-            unbound = run_opportunity_pair_interaction_gate(records)
-            result_body, decision = validate_unbound(unbound, contract)
-            repeated_plan = build_dry_plan(contract, provenance)
-            _validate_plan(repeated_plan)
-            repeated_approval = _validate_expected_bindings(
-                repeated_plan,
-                expected_plan_sha256=expected_plan_sha256,
-                expected_source_snapshot_sha256=expected_source_snapshot_sha256,
-                approval_path=approval_path,
-                expected_approval_sha256=expected_approval_sha256,
-            )
-            repeated_inputs = validate_execution_inputs(
-                repeated_plan, data_root=data_root
-            )
+        lease = output.acquire_lease()
+        stage = "input_validation"
+        inputs = validate_execution_inputs(plan, data_root=data_root)
+        stage = "data_loader"
+        data = load_opportunity_gate_data(data_root, phase="train_design")
+        records = _validated_train_records(data)
+        stage = "access_audit"
+        audit = loaded_access_audit(data, records)
+        stage = "core_execution"
+        unbound = run_opportunity_pair_interaction_gate(records)
+        stage = "result_validation"
+        result_body, decision = validate_unbound(unbound, contract)
+        stage = "binding_revalidation"
+        repeated_plan = build_dry_plan(contract, provenance, runner_id)
+        _validate_plan(repeated_plan)
+        repeated_approval = _validate_expected_bindings(
+            repeated_plan,
+            expected_plan_sha256=expected_plan_sha256,
+            expected_source_snapshot_sha256=expected_source_snapshot_sha256,
+            approval_path=approval_path,
+            expected_approval_sha256=expected_approval_sha256,
+            expected_commit_sha=expected_commit_sha,
+            runner_id=runner_id,
+        )
+        repeated_inputs = validate_execution_inputs(repeated_plan, data_root=data_root)
+        if (
+            repeated_plan != plan
+            or repeated_approval != approval
+            or repeated_inputs != inputs
+        ):
+            raise ValueError("pair-interaction bindings changed during execution")
+        result = {
+            **plan,
+            **result_body,
+            "schema": RESULT_SCHEMA,
+            "access_audit": audit,
+            "execution_binding": {
+                "plan_sha256": expected_plan_sha256,
+                "approval": approval,
+                "inputs": inputs,
+                "attempt_path": ATTEMPT_PATH,
+                "attempt_receipt_sha256": started.receipt_sha256,
+            },
+            "decision": decision,
+        }
+        result["result_sha256"] = canonical_sha256(result)
+        stage = "result_publication"
+        output.publish_json(result)
+        stage = "result_reopen"
+        published, evidence = read_json(ROOT, str(plan["output"]))
+        if published != result:
+            raise ValueError("pair-interaction published result changed on reopen")
+        result_binding = ResultBinding(
+            path=str(plan["output"]),
+            file_sha256=str(evidence["sha256"]),
+            canonical_result_sha256=str(result["result_sha256"]),
+        )
+        stage = "terminal_publication"
+        attempt.finish_success(result_binding)
+        return published
+    except BaseException as error:
+        current = inspect_attempt(ROOT, ATTEMPT_PATH, expected_bindings=attempt_bindings)
+        if current.status == "started":
+            attempt.finish_failure(FailureBinding(stage, _failure_type(error)))
+        elif current.status == "terminal_success":
+            if current.result is None or current.result.path != str(plan["output"]):
+                raise ValueError(
+                    "pair-interaction terminal success result binding changed"
+                ) from error
+            recovered, evidence = read_json(ROOT, current.result.path)
+            recovered_body = dict(recovered)
+            claimed = recovered_body.pop("result_sha256", None)
             if (
-                repeated_plan != plan
-                or repeated_approval != approval
-                or repeated_inputs != inputs
+                evidence.get("sha256") != current.result.file_sha256
+                or claimed != current.result.canonical_result_sha256
+                or canonical_sha256(recovered_body) != claimed
             ):
-                raise ValueError("pair-interaction bindings changed during execution")
-            result = {
-                **plan,
-                **result_body,
-                "schema": RESULT_SCHEMA,
-                "access_audit": audit,
-                "execution_binding": {
-                    "plan_sha256": expected_plan_sha256,
-                    "approval": approval,
-                    "inputs": inputs,
-                },
-                "decision": decision,
-            }
-            result["result_sha256"] = canonical_sha256(result)
-            output.publish_json(result)
-            return result
-        finally:
-            output.release_lease(lease, identity)
+                raise ValueError(
+                    "pair-interaction recovered terminal result changed"
+                ) from error
+            return recovered
+        raise
+    finally:
+        attempt.release_lease()
+        if output is not None:
+            if lease is not None:
+                output.release_lease(*lease)
+            output.close()
 
 
 __all__ = [
-    "ACCESS_POLICY", "APPROVAL_SCHEMA", "COUNT_KEYS", "DEFAULT_CONTRACT",
+    "ACCESS_POLICY", "APPROVAL_SCHEMA", "ATTEMPT_PATH", "COUNT_KEYS", "DEFAULT_CONTRACT",
     "EXPECTED_BUDGET", "EXPECTED_COUNT_CONSTANTS", "EXPECTED_FLAGS",
     "FROZEN_TRAIN_SOURCE_SHA256_BY_GROUP", "METRIC_KEYS", "PENDING_APPROVAL",
-    "PUBLICATION_POLICY", "REQUIRED_APPROVAL",
+    "ONE_SHOT_POLICY", "PUBLICATION_POLICY", "REQUIRED_APPROVAL",
     "PLAN_SCHEMA", "ROOT", "approval_payload", "build_dry_plan",
     "declared_input_bindings", "evaluate_gate_checks", "execute_gate",
-    "load_contract", "loaded_access_audit", "official_data_members",
+    "lifecycle_source_paths", "load_contract", "loaded_access_audit", "official_data_members",
     "plan_sha256", "validate_execution_inputs", "validate_unbound",
     "write_json_create_once",
 ]

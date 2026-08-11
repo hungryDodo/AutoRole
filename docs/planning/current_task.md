@@ -45,12 +45,23 @@ created and independently reviewed. G2 is limited to S1/S2; S3/S4 remain sealed.
 - Independent final review accepted G0 on clean commit `4371194`; it also confirmed G1 lifecycle/
   code acceptance while preserving `execute_authorized=false`, `ready_to_execute=false` and no
   formal result.
+- The G2 science contract now matches the convergence gate exactly: train-static reference,
+  3% gain, 9/12 run wins, 5/6 fold wins, 20% oracle-headroom recovery and at most 30% retained
+  temporal-null gain. Nested shift evidence is independently re-derived from 256 seeded schedules
+  and 256x60 per-cell losses.
+- A durable one-shot receipt is integrated and independently accepted. A started formal attempt is
+  permanent even after failure or crash; PASS and scientific FAIL both bind an immutable result as
+  terminal success, while controlled execution failures cannot be retried.
+- The fresh post-reconciliation software suite passes `1095 passed, 2 skipped` without opening any
+  OPPORTUNITY subject namespace.
 
 ### In Progress
 
-1. Create the private, immutable G2 approval artifact from the accepted data-free dry plan without
-   changing seed, K, features, optimizer, thresholds or failure action.
-2. Independently review the authorized plan and exact source/runtime bindings before any S1/S2
+1. Commit the independently accepted pre-data science/lifecycle freeze while retaining
+   `execute_authorized=false`.
+2. Create a lifecycle-only authorized successor and private immutable G2 approval artifact without
+   changing seed, K, features, optimizer, thresholds or decision actions.
+3. Independently review the authorized plan and exact source/runtime bindings before any S1/S2
    access. Execute at most once only after that review passes.
 
 ### G0 Acceptance

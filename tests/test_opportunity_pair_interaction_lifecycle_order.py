@@ -66,12 +66,15 @@ def test_expected_hashes_precede_inputs_and_are_rechecked_after_core(
         expected_source_snapshot_sha256=plan["source_snapshot"]["sha256"],
         approval_path=approval_path,
         expected_approval_sha256=approval_sha,
+        expected_commit_sha="4" * 40, runner_id="synthetic-runner",
     )
     first_expected = order.index("expected")
     core = order.index("core")
     second_expected = order.index("expected", first_expected + 1)
-    assert first_expected < order.index("inputs") < order.index("loader") < core
-    assert core < second_expected < order.index("inputs", core)
+    third_expected = order.index("expected", second_expected + 1)
+    assert first_expected < second_expected < order.index("inputs")
+    assert order.index("inputs") < order.index("loader") < core
+    assert core < third_expected < order.index("inputs", core)
 
 
 def test_post_core_source_drift_fails_before_second_input_validation(
@@ -87,10 +90,14 @@ def test_post_core_source_drift_fails_before_second_input_validation(
         changed["source_snapshot"]["files"]
     )
     approval_path, approval_sha = _approval(tmp_path)
-    plans = iter((plan, changed))
+    plans = iter((plan, plan, changed))
     order: list[str] = []
     monkeypatch.setattr(lifecycle, "ROOT", tmp_path)
     monkeypatch.setattr(lifecycle, "build_dry_plan", lambda *_: next(plans))
+    monkeypatch.setattr(
+        lifecycle, "repository_identity",
+        lambda *args: deepcopy(plan["one_shot"]["execution_identity"]),
+    )
     _synthetic_core(monkeypatch, order)
     with pytest.raises(ValueError, match="approved plan"):
         lifecycle.execute_gate(
@@ -99,6 +106,7 @@ def test_post_core_source_drift_fails_before_second_input_validation(
             expected_source_snapshot_sha256=plan["source_snapshot"]["sha256"],
             approval_path=approval_path,
             expected_approval_sha256=approval_sha,
+            expected_commit_sha="4" * 40, runner_id="synthetic-runner",
         )
     assert order.count("inputs") == 1
     assert order[-1] == "core"

@@ -30,6 +30,8 @@ def main() -> int:
     parser.add_argument("--expected-source-snapshot-sha")
     parser.add_argument("--approval-artifact")
     parser.add_argument("--expected-approval-sha")
+    parser.add_argument("--expected-commit-sha")
+    parser.add_argument("--runner-id")
     parser.add_argument("--data-root", type=Path)
     args = parser.parse_args()
     try:
@@ -46,10 +48,12 @@ def main() -> int:
                 expected_source_snapshot_sha256=args.expected_source_snapshot_sha,
                 approval_path=args.approval_artifact,
                 expected_approval_sha256=args.expected_approval_sha,
+                expected_commit_sha=args.expected_commit_sha,
+                runner_id=args.runner_id,
                 data_root=args.data_root,
             )
         else:
-            plan = build_dry_plan(contract, provenance)
+            plan = build_dry_plan(contract, provenance, args.runner_id)
             result = {**plan, "plan_sha256": plan_sha256(plan), "dry_run": True}
             if args.write_dry_plan:
                 write_json_create_once(args.write_dry_plan, result)

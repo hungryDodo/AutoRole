@@ -3484,3 +3484,26 @@
   v3 plan remains `execute_authorized=false`, `ready_to_execute=false`, with no approval artifact
   and no formal result. G2 must use a separately frozen and independently reviewed approval before
   opening S1/S2; S3/S4 remain sealed.
+
+## 2026-08-11 G2 Pre-Data Contract And One-Shot Freeze
+
+- Reconciled the v3 evaluator with the user-supplied convergence gate before any subject data was
+  opened. The unique primary conjunction is train-static relative gain >=3%, at least 9/12 run
+  wins, at least 5/6 fold wins, oracle-headroom recovery >=20%, and temporal-shift retained gain
+  <=30%. Identity, clock, adjacent-change, cell-win and shift-p95 values remain diagnostics only.
+- Temporal-null evidence now stores a canonical 60-cell order and 256x60 per-cell shifted losses.
+  The validator replays offsets from exact seeds 73..328, rechecks every schedule hash, and derives
+  each gain, p95 and retained fraction from the nested losses. Independent attacks that changed
+  gains or offsets together with their summaries are rejected. Science review passed 125 focused
+  and adjacent tests.
+- Added a permanent create-once attempt receipt and a separate immutable terminal receipt. The
+  exact plan/source/approval/clean commit/runner identity is rechecked after `started` and before
+  any input/archive/loader access. A crash leaves `started` and spends the one attempt. A successful
+  scientific PASS or FAIL binds the reopened result file and canonical result hash; controlled
+  runtime failures record only bounded stage/type identifiers.
+- Independent lifecycle attacks covered concurrent runners, stale commit/runner, existing result/
+  lease/attempt, crash-started retries, result and terminal publication failures, and authoritative
+  recovery after a terminal-success reopen transient. Lifecycle review passed 76 focused tests and
+  207 OPPORTUNITY-adjacent tests.
+- Fresh full suite after both accepted changes: `1095 passed, 2 skipped in 177.04s`. The contract
+  remains `execute_authorized=false`; no S1/S2/S3/S4 member, formal result or hardware was accessed.

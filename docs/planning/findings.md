@@ -2368,3 +2368,28 @@
   fields before the formal gate may run.
 - S3 is already route-selection evidence and is not pristine; S4 remains the final unopened
   subject. Neither may be accessed by the G2 S1/S2 execution.
+
+## 2026-08-11 A Temporary Lease Is Not A One-Shot Experiment Contract
+
+- Releasing a mutex lease in `finally` after a data access failure makes a nominally one-shot gate
+  rerunnable. Formal one-shot semantics require a separate permanent started receipt created before
+  the first sealed input access. A crash or validation failure consumes the attempt even when no
+  result exists.
+- Scientific PASS and FAIL are both successful executions and therefore terminal-success states;
+  they differ only in the frozen decision. Infrastructure failure is a terminal-failure with a
+  controlled stage/type. Consumers must inspect the terminal receipt and its result binding rather
+  than trusting an orphan result file.
+- The honest threat model remains single-writer `linkat` linearization. Same-UID mutation after the
+  linearization point is an external availability attack; formal operation forbids concurrent
+  same-UID namespace, repository and approval mutators.
+
+## 2026-08-11 G2 Uses The New Convergence Thresholds, Not Legacy V1/V2 Checks
+
+- The convergence gate is authoritative: train-static is the fixed reference and the primary
+  conjunction is 3% gain, 9/12 run wins, 5/6 fold wins, 20% headroom recovery and at most 30%
+  temporal-null retention. Legacy identity/clock/change/cell checks remain diagnostics.
+- Additive v1 and residual v2 are immutable historical negative context, not recomputed v3 arms.
+  Their report hashes remain bound so later prose cannot silently relabel them as current ablations.
+- A temporal-null scalar is not sufficient evidence for a primary gate. Per-cell shifted losses,
+  canonical order, seeded offsets and schedule hashes must all be retained and independently
+  re-derived before the null can affect PASS/FAIL.
