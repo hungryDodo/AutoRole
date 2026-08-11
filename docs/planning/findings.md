@@ -2283,7 +2283,9 @@
 - Putting an approval artifact hash inside the plan being approved is self-referential. An
   authorized future plan instead declares `required_external_artifact`; execution receives the
   independently created artifact path/hash separately and verifies its exact approved-plan
-  payload. Current G1 remains `pending_independent_review` and unauthorized.
+  payload. Independent review accepted G1 lifecycle/code plumbing under the frozen
+  `single_writer_linkat_linearization_v1` threat model; G2 execution remains separately
+  unauthorized.
 - A source hash alone is insufficient for deterministic float64 fitting. The dry plan also binds
   the Python executable, NumPy distribution RECORD, exercised NumPy module closure, linked
   BLAS/LAPACK files and NumPy build configuration.
