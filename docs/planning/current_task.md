@@ -1,5 +1,61 @@
 # Current Task
 
+## Goal-Alignment Decision: Capability Is Ahead Of Learned-Role Evidence
+
+Keep three claims separate. The execution-capability claim is strong: the shared recurrent actor,
+five-dimensional continuous latent/action boundary, QAT/int8 export, Python/C++ parity, five-board
+program/verify/runtime harness and PPK2 energy loop all work. The group-benefit claim is not yet
+closed: the deployed five-board image executes the model and exchanges host-relayed messages, but
+no retained real-task experiment yet shows that a learned dynamic local policy beats matched
+static/no-role/local-only baselines on the boards. The learned-robustness claim is also open:
+loss/delay/disconnect/recovery plumbing passes, while task quality under a persistent fault and
+locally realized recovery has not passed a frozen gate.
+
+Use the following evidence ladder. Do not skip levels or promote an upper bound:
+
+1. `C0--C1` (closed): local-only actor interface, continuous Q7 latent/action execution, exact
+   integer parity, trained image on five boards, topology/fault transport smoke and measured
+   resource/energy instrumentation.
+2. `C2` (partly closed): a task must contain state-dependent group-information headroom. The
+   OPPORTUNITY target-aware oracle passes this level; Indoor Fire, MetroPT, LWSNDR, KAIST and the
+   first controlled reliability route have frozen negative or unsuitable outcomes.
+3. `C3` (open): an allowed-local policy must realize that headroom and beat train-frozen static,
+   round-robin and local references. OPPORTUNITY additive v1 and static-anchored additive residual
+   v2 both fail.
+4. `C4` (open): after C3, CTDE/MARL must beat no-role RMAPPO, IPPO/supervised selection and the
+   retained hand-coded controller under paired schedules.
+5. `C5` (open): the frozen policy must retain task quality under sensor/link/node faults and recover
+   without critic-only truth or current/future information.
+6. `C6` (open): the exact frozen model must reproduce the group-quality and recovery ordering on
+   five physical MCUs; USB relay may prove MCU execution, but direct-radio and energy claims remain
+   separately labelled.
+
+The current defensible project claim is therefore a deployable, resource/energy-aware CTDE/MARL
+framework with a continuous role-action interface and fault-capable execution harness. Do not yet
+claim that learned continuous roles outperform static scheduling, that the current actor is
+canonical RMAPPO, that USB relay proves direct-radio autonomy, or that transport recovery proves
+learned task recovery.
+
+Rank the next bounded routes as follows:
+
+1. **One final OPPORTUNITY pair-interaction feasibility route.** Replace the already-rejected
+   additive family with a frozen two-dimensional reporter embedding and explicit target-side
+   bilinear score over all six K=2 pairs. Keep the same S1/S2 nested split, decoder, local timing,
+   static/RR/local references, metrics and stop thresholds; add the eight-scalar control payload
+   and target compute honestly. The first budget is design/tests only. Formal execution requires a
+   separately frozen lifecycle audit, may not read S3/S4, and failure ends the OPPORTUNITY dynamic
+   selector route without width/depth/seed/ridge sweeps. A pass only authorizes one frozen final
+   selector and independent S4 governance; it does not directly authorize MARL or deployment.
+2. **Controlled state-dependent information/fault benchmark.** If the real-data route fails, use a
+   new-version task whose hidden regime changes which local reports are useful, while actors see
+   only causal local history and prior acknowledgements. First require a nondeployable oracle and a
+   causal hand-coded controller to beat static under equal communication opportunity; only then
+   train CTDE. This can validate mechanism and recovery but must remain labelled synthetic rather
+   than real-topology evidence.
+3. **Systems contribution in parallel.** Continue exact-QAT engine scheduling, Flash/SRAM/latency/
+   energy Pareto, five-node reproducible deployment and signed DFU/rollback. This route has the
+   strongest current evidence and remains the paper fallback, but it cannot substitute for C2--C5.
+
 ## Immediate Gate: Exact-G Kernel Energy Comparison
 
 The release frontier, bounded G quality replication and the exact-G cross-kernel comparison are
@@ -9,10 +65,13 @@ service-reflash/capture path is working; it is not a human action or blocker. Sc
 and CMSIS marker images now bind the same fold-0 QAT checkpoint and exported weights. Host
 certification covers 1,976 scalar/direct/CMSIS tile/batch cases at exact 0 LSB. Role-matched
 inference is 713.312/510.786/292.572 uJ per operation for scalar/direct/CMSIS; CMSIS is retained.
-Do not repeat these three kernel points. The next bounded systems increment is a minimal CMSIS
-tile/message-batch energy screen using the same exact weights, with the existing tile-16/batch-2
-point as the anchor. Keep all measurements `Calibrated=0`, single-cycle and provisional; reject
-clipped batches and do not claim radio or paper-grade absolute energy.
+Do not repeat these three kernel points. The minimal CMSIS tile screen is now complete at the same
+exact weights and message batch 2. Tile 4/16/64 role-matched inference is
+`384.333/292.572/269.553 uJ/op` over `24.246/17.683/16.155 ms`; accumulator scratch is
+`32/128/512 B`. Tile 64 saves 7.87% energy versus tile 16 for 384 B more accumulator and is the
+preferred exact-G point when that SRAM is available. All values remain `Calibrated=0`, single-cycle
+and provisional; no radio or paper-grade absolute-energy claim is allowed. Do not add a
+message-batch PPK sweep to the one-neighbor marker workload.
 
 ## Focus
 

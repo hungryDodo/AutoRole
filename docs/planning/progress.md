@@ -1,5 +1,43 @@
 # Progress
 
+## 2026-08-10 Final-Goal Alignment Audit And CMSIS Tile Screen
+
+- Audited the project against three end claims rather than implementation milestones: automatic
+  continuous roles, a MARL-trained group policy that beats matched individual/static behavior, and
+  learned fault tolerance. The continuous execution substrate is closed, but learned dynamic-role
+  utility and learned task recovery are not. The current framework claim is retained; superiority,
+  direct-radio autonomy and task-level robustness claims remain gated.
+- Strong current evidence includes the five-dimensional local recurrent role/action path, exact
+  QAT/Python/C++ contracts, five-board uniform program/verify/runtime, seven host-relayed topology
+  and fault scenarios, source-bound training/checkpoints, linked Flash/static-SRAM/stack/latency
+  evidence and unattended PPK2 sessions. The fresh read-only fixture preflight sees nodes 0--4 and
+  PPK2 `D9BCD57B39C3`, and reports `automation_ready`, `reflash_automation_ready` and
+  `measurement_automation_ready` with no blocker.
+- The central scientific gap is local realizability. The OPPORTUNITY target-aware oracle improves
+  train-static by 16.12%, but additive v1 loses by 3.55% and static-anchored additive residual v2
+  loses by 2.26%, with no run/fold wins. Earlier Indoor Fire, MetroPT, LWSNDR, KAIST and controlled
+  reliability gates likewise reject dynamicity, suitability or learned recovery under their frozen
+  claims. Frequent role changes, oracle target access, toy-RMAPPO optimization and transport-level
+  recovery are explicitly not substitutes for learned group benefit.
+- Ranked no more than three continuations: one final S1/S2-only explicit pair-interaction selector
+  feasibility design; a separately versioned controlled causal information/fault benchmark if that
+  fails; and the QAT/engine/OTA systems route in parallel. The pair route may receive design/test
+  budget only until a fresh contract/lifecycle review, cannot read S3/S4 and must stop the whole
+  OPPORTUNITY selector route if its unchanged gate fails.
+- Completed the exact-G CMSIS tile screen on node 3 with identical checkpoint, weights and message
+  batch 2. Tile 4/16/64 sentinel/scout/relay mean energy is
+  `384.332621/292.572122/269.552896 uJ/op`, active duration is
+  `24.245615/17.683039/16.154782 ms`, and incremental active power is
+  `15.8516/16.5454/16.6856 mW`. Tile 64 saves 7.8679% energy versus tile 16 and 29.8647% versus
+  tile 4, while using 512 B accumulator versus 128/32 B. Full-runtime Flash is effectively equal
+  (`300,416/300,416/300,432 B`) and static SRAM is `14,868/14,932/15,316 B`.
+- Tile-4 raw/service/analysis SHAs are `55374d37...3ffe` / `beb761cf...b96` /
+  `60b00ef2...7435`; all four role batches are complete. Tile-64 SHAs are
+  `60f978c0...2c0` / `74d3b6af...619` / `03ca2987...4a13`; its reporter inference is clipped and
+  excluded. Both sessions programmed, verified and reset exact probe `001050299869`, captured
+  17,100,032 samples and returned PPK2 output off. Their two hash-verified raw files were deleted,
+  reclaiming 136,800,256 B; compact manifests, analyses, service evidence and tombstones remain.
+
 ## 2026-08-10 Exact-G Cross-Kernel Build And Host Parity
 
 - Built scalar-Q7 and direct-SMLAD power-marker images from the same validation-median QAT G

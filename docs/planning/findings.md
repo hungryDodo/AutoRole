@@ -1,5 +1,50 @@
 # Findings
 
+## 2026-08-10 Final-Goal Claim Boundary
+
+- “The firmware produces a continuous role latent” and “learned continuous roles improve the group
+  task” are different claims. The former is supported by five-dimensional Q7 state/action, exact
+  Python/C++ execution and five-board runtime. The latter still lacks a locally realizable policy
+  that beats a matched static baseline on a state-dependent real task.
+- The current training algorithm is MAPPO-like gate-only PPO: the actor is recurrent and local, the
+  training critic is global but feed-forward, and task/message content is largely frozen. Call it a
+  CTDE/MARL candidate, not canonical RMAPPO or an end-to-end learned communication policy.
+- A target-aware validation oracle proves available task information, not decentralized
+  observability. OPPORTUNITY has 16.12% pair-dependent headroom, yet two different additive local
+  selectors lose to static. The next hypothesis must change the pair-interaction representation,
+  not add PPO epochs, energy coefficients or another additive width sweep.
+- A learned schedule that changes often is not evidence of useful roles. Likewise, successful
+  message loss, delayed delivery, disconnect/recovery and mailbox cleanup prove systems plumbing,
+  not maintained task quality or learned recovery. Robustness results must report both fault
+  mechanism and task degradation/recovery relative to matched static/local controls.
+- Five boards running the same trained image and host-relayed topologies prove homogeneous MCU
+  execution and decentralized actor inputs. They do not yet prove that the physical swarm beats a
+  single node, that RF transport is autonomous, or that all five represent independent data nodes.
+- The strongest defensible contribution today is the end-to-end systems substrate: source-bound
+  staged/QAT training, exact integer export, continuous role-action execution, resource-aware
+  kernels, repeatable five-board deployment, fault-capable relay and measured energy feedback. A
+  dynamic-role superiority claim remains conditional on the C2--C5 evidence ladder in
+  `current_task.md`.
+- Closest-work positioning remains bounded by the existing MAPPO/ROMA/RODE/LDSA/ATOC/DCC and
+  ETCNet/IMAC/SchedNet snapshot in `docs/ctde_training.md`. Absence of an updated collision search
+  is not novelty evidence; no new algorithmic novelty claim is authorized by this audit.
+
+## 2026-08-10 Exact-G CMSIS Tile Energy Boundary
+
+- With exact weights, batch 2 and output tile as the only changed implementation variable, tile
+  4/16/64 consumes `384.333/292.572/269.553 uJ/op`. The corresponding active durations are
+  `24.246/17.683/16.155 ms`; power rises slightly with tile size, but shorter time again dominates
+  energy. Tile 64 is the preferred exact-G execution point when 512 B accumulator scratch is
+  affordable.
+- Tile 4 is not “free” capacity merely because it minimizes accumulator scratch: saving 96 B versus
+  tile 16 costs 31.36% more energy and 37.11% more active time. Tile 16 remains a middle SRAM-energy
+  trade point, while tile 64 spends another 384 B for 7.87% less energy. These are Pareto tradeoffs,
+  not a universal optimum.
+- The runs are one physical cycle each and `Calibrated=0`. Their large within-fixture separation is
+  sufficient for the next engineering choice, not for a paper-grade absolute-current or population
+  claim. Reporter clipping in tile 64 is rejected; only complete sentinel/scout/relay batches enter
+  the three-way mean.
+
 ## 2026-08-10 Exact-G Kernel Comparison Boundary
 
 - The canonical deployment name is `direct_smlad_q7`, not the older `direct_dsp` search label.
