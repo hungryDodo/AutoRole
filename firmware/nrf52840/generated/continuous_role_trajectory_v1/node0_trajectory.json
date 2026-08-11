@@ -33,7 +33,7 @@
   "provenance": {
     "checkpoint_sha256": "8109d0469fc97341ed89e8f636f58f82e843a0d2a2aa78803591a8ef9244c74e",
     "checkpoint_stage": "multitask_qat",
-    "header_sha256": "e8d05e7a82ad4c5ee9a652e923ac4f53baaff8d68a85c2ca0ef2d0cb10a6ed97",
+    "header_sha256": "396a5bc49f200fb38a401e5ecd794f4d5e41b3600c59ee8f1e2e0cf93281aa8c",
     "node_id": "virtual_view_0",
     "processed_fingerprint": "fa3ed4c0895dae269a83ffb3dc845c9385fc0feeaa6d865f73299834e7c8018e"
   },
@@ -44,7 +44,7 @@
   "steps": 256,
   "task_output_scale_log2": 1,
   "topology": {
-    "mailbox_slot_order": "destination_incoming_source_order",
+    "mailbox_slot_order": "sender_id_ascending_compact_v1",
     "provenance": "seeded_virtual:random_connected:seed=23",
     "sha256": "8d86236048870f62ddcc14887a6db0992c0776c83a009f0455b3baf0ae3cad07"
   },

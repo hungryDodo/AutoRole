@@ -10,6 +10,7 @@ import pytest
 
 from autorole.export.integer_reference import IntegerAutoRoleReference
 from autorole.export.int8_export import export_model_header
+from autorole.graph.mailbox import Mailbox
 from autorole.utils.config import load_config
 
 
@@ -165,12 +166,107 @@ def test_python_integer_reference_matches_cpp_golden(tmp_path):
     _assert_golden_lines(cpp_lines, IntegerAutoRoleReference.from_header(HEADER))
 
 
+def test_canonical_mailbox_arrival_order_has_identical_integer_outputs(tmp_path):
+    """Sender-ordered slots make the deployed neural input arrival-order invariant."""
+    reference = IntegerAutoRoleReference.from_header(HEADER)
+    if reference.max_neighbors < 2:
+        pytest.skip("golden header needs two mailbox slots")
+    first = Mailbox(1, reference.max_neighbors, reference.message_dim, ttl=4)
+    second = Mailbox(1, reference.max_neighbors, reference.message_dim, ttl=4)
+    payload_one = _int8_pattern([9 + index * 3 for index in range(reference.message_dim)])
+    payload_two = _int8_pattern([-37 + index * 5 for index in range(reference.message_dim)])
+    for mailbox, deliveries in (
+        (first, ((2, payload_two), (1, payload_one))),
+        (second, ((1, payload_one), (2, payload_two))),
+    ):
+        for sender, payload in deliveries:
+            assert mailbox.accept(0, sender=sender, sequence=7, payload=payload)
+        assert mailbox.state.sender[0, :2].tolist() == [1, 2]
+
+    def slots(mailbox: Mailbox):
+        converted = reference.empty_slots()
+        for index, slot in enumerate(converted):
+            slot.payload[:] = mailbox.state.payload[0, index].astype(np.int8)
+            slot.age = int(mailbox.state.age[0, index])
+            slot.valid = bool(mailbox.state.valid[0, index])
+        return converted
+
+    sensor = _int8_pattern([index * 7 - 24 for index in range(reference.sensor_dim)])
+    mask = np.ones(reference.sensor_dim, dtype=np.uint8)
+    left = reference.step(reference.initial_state(), sensor, mask, slots(first))
+    right = reference.step(reference.initial_state(), sensor, mask, slots(second))
+    np.testing.assert_array_equal(left.hidden, right.hidden)
+    np.testing.assert_array_equal(left.role_latent, right.role_latent)
+    np.testing.assert_array_equal(left.outgoing, right.outgoing)
+    np.testing.assert_array_equal(left.task_logits, right.task_logits)
+    np.testing.assert_array_equal(left.action.gates, right.action.gates)
+
+    compiler = shutil.which("g++")
+    if compiler is None:
+        pytest.skip("g++ is required for the deployed canonical-order golden")
+    harness = tmp_path / "canonical_arrival.cpp"
+    binary = tmp_path / "canonical_arrival"
+    harness.write_text(
+        r'''
+#include <string.h>
+#include "int8_nn.h"
+#include "mailbox.h"
+int main() {
+  Mailbox first, second;
+  AutoRoleState left, right;
+  int8_t one[AUTOROLE_MESSAGE_DIM] = {};
+  int8_t two[AUTOROLE_MESSAGE_DIM] = {};
+  int8_t sensor[AUTOROLE_SENSOR_DIM] = {};
+  uint8_t mask[AUTOROLE_SENSOR_DIM];
+  for (int i = 0; i < AUTOROLE_MESSAGE_DIM; ++i) { one[i] = 9 + i * 3; two[i] = -37 + i * 5; }
+  for (int i = 0; i < AUTOROLE_SENSOR_DIM; ++i) { sensor[i] = i * 7 - 24; mask[i] = 1; }
+  mailbox_init(&first); mailbox_init(&second);
+  if (!mailbox_update(&first, 2U, 7U, two) || !mailbox_update(&first, 1U, 7U, one)) return 1;
+  if (!mailbox_update(&second, 1U, 7U, one) || !mailbox_update(&second, 2U, 7U, two)) return 2;
+  if (memcmp(&first, &second, sizeof(Mailbox)) != 0) return 3;
+  autorole_init(&left); autorole_init(&right);
+  autorole_step(&left, sensor, mask, &first); autorole_step(&right, sensor, mask, &second);
+  return memcmp(left.hidden, right.hidden, AUTOROLE_HIDDEN_DIM) ||
+         memcmp(left.role_latent, right.role_latent, AUTOROLE_ROLE_COUNT) ||
+         memcmp(left.outgoing, right.outgoing, AUTOROLE_MESSAGE_DIM) ||
+         memcmp(left.task_logits, right.task_logits, AUTOROLE_TASK_DIM) ||
+         memcmp(&left.action, &right.action, sizeof(RoleLatentAction));
+}
+''',
+        encoding="utf-8",
+    )
+    subprocess.run(
+        [
+            compiler, "-std=c++17", f"-I{ROOT / 'firmware/nrf52840/include'}",
+            f"-I{ROOT / 'firmware/nrf52840/generated'}", str(harness),
+            str(ROOT / "firmware/nrf52840/src/dense_q7.cpp"),
+            str(ROOT / "firmware/nrf52840/src/int8_nn.cpp"),
+            str(ROOT / "firmware/nrf52840/src/mailbox.cpp"),
+            str(ROOT / "firmware/nrf52840/src/roles.cpp"), "-o", str(binary),
+        ], check=True, capture_output=True, text=True,
+    )
+    subprocess.run([str(binary)], check=True, capture_output=True, text=True)
+
+
 def test_cpp_build_rejects_dimension_macro_that_disagrees_with_export(tmp_path):
     with pytest.raises(subprocess.CalledProcessError):
         _run_cpp_golden(
             tmp_path,
             ROOT / "firmware/nrf52840/generated",
             definitions=("-DAUTOROLE_SENSOR_DIM=3",),
+        )
+
+
+def test_cpp_build_rejects_mailbox_slot_count_that_disagrees_with_export(tmp_path):
+    cfg = deepcopy(load_config("configs/qat_q7_smoke.yaml"))
+    cfg["hardware"]["max_mailbox_neighbors"] = 4
+    header = tmp_path / "weights_autorole.h"
+    export_model_header(cfg, None, header)
+    with pytest.raises(subprocess.CalledProcessError):
+        _run_cpp_golden(
+            tmp_path,
+            tmp_path,
+            definitions=("-DAUTOROLE_MAX_NEIGHBORS=5",),
         )
 
 

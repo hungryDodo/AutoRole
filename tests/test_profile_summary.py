@@ -15,7 +15,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def _write_fixture(path: Path) -> None:
     records = [
-        {"time": 1.0, "port_node": 0, "line": "AR1 BOOT node=0 cycle_hz=32768"},
+        {
+            "time": 1.0,
+            "port_node": 0,
+            "line": "AR1 BOOT node=0 quant=continuous_q7_v2 task_scale_log2=0 role_mode=continuous role_action_contract=continuous_q7_role_decoder_v1 mailbox_schema=1 mailbox_slot_order=sender_id_ascending_compact_v1 mailbox_link_mode=firmware_constant_q7_127 message_dim=8 max_neighbors=6 meta_dim=4 cycle_hz=32768",
+        },
         {"time": 1.1, "port_node": 0, "line": "AR1 STEP node=0 seq=1 neighbors=0 cycles=10"},
         {"time": 1.2, "port_node": 0, "line": "AR1 STEP node=0 seq=2 neighbors=2 cycles=30"},
         {
@@ -32,7 +36,11 @@ def _write_fixture(path: Path) -> None:
         },
         {"time": 1.5, "port_node": 0, "line": "AR1 TX node=0 seq=2 payload=1,-2"},
         {"time": 1.6, "port_node": 0, "line": "AR1 RX_OK node=0 src=1 seq=3 neighbors=1"},
-        {"time": 1.7, "port_node": 1, "line": "AR1 BOOT node=1 cycle_hz=32768"},
+        {
+            "time": 1.7,
+            "port_node": 1,
+            "line": "AR1 BOOT node=1 quant=legacy_q7_v1 task_scale_log2=0 role_mode=legacy_discrete role_action_contract=legacy_q8_role_table_v1 mailbox_schema=1 mailbox_slot_order=sender_id_ascending_compact_v1 mailbox_link_mode=firmware_constant_q7_127 message_dim=8 max_neighbors=6 meta_dim=4 cycle_hz=32768",
+        },
         {"time": 1.8, "port_node": 1, "line": "AR1 STEP node=1 seq=3 neighbors=1 cycles=20"},
         {"time": 1.9, "port_node": 1, "line": "AR1 TX node=1 seq=3 payload=3,4"},
         {"time": 2.0, "port_node": 1, "line": "AR1 RX_OK node=1 src=0 seq=2 neighbors=1"},
@@ -71,7 +79,19 @@ def test_profile_summary_parses_telemetry_and_summary_without_line(tmp_path):
 
     node = summary["nodes"]["0"]
     assert node["boot_count"] == 1
-    assert node["boot_contract"] == {"cycle_hz": 32768}
+    assert node["boot_contract"] == {
+        "cycle_hz": 32768,
+        "quant": "continuous_q7_v2",
+        "task_scale_log2": 0,
+        "mailbox_schema": 1,
+        "mailbox_slot_order": "sender_id_ascending_compact_v1",
+        "mailbox_link_mode": "firmware_constant_q7_127",
+        "message_dim": 8,
+        "max_neighbors": 6,
+        "meta_dim": 4,
+        "role_mode": "continuous",
+        "role_action_contract": "continuous_q7_role_decoder_v1",
+    }
     assert node["tx_count"] == 1
     assert node["rx_count"] == 1
     assert node["step"]["cycles"] == {
@@ -130,4 +150,100 @@ def test_profile_summary_reports_invalid_json_line(tmp_path):
     source.write_text('{"line": "ok"}\nnot-json\n', encoding="utf-8")
 
     with pytest.raises(ValueError, match=r"broken\.jsonl:2: invalid JSON"):
+        summarize_profile_jsonl(source)
+
+
+@pytest.mark.parametrize(
+    "boot",
+    [
+        "AR1 BOOT node=0 mailbox_schema=1 message_dim=8 max_neighbors=6 meta_dim=4 cycle_hz=32768",
+        "AR1 BOOT node=0 role_mode=continuous_latent mailbox_schema=1 message_dim=8 max_neighbors=6 meta_dim=4 cycle_hz=32768",
+    ],
+)
+def test_profile_summary_rejects_missing_or_noncanonical_role_mode(
+    tmp_path: Path, boot: str
+) -> None:
+    source = tmp_path / "invalid-boot.jsonl"
+    source.write_text(json.dumps({"line": boot}) + "\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="role_mode"):
+        summarize_profile_jsonl(source)
+
+
+@pytest.mark.parametrize(
+    "line, error",
+    [
+        (
+            "AR1 STEP node=0 seq=1 neighbors=0 cycles=10 extra=1",
+            "unknown, empty, or duplicate",
+        ),
+        (
+            "AR1 STEP node=0 seq=1 seq=2 neighbors=0 cycles=10",
+            "unknown, empty, or duplicate",
+        ),
+    ],
+)
+def test_profile_summary_rejects_unknown_or_duplicate_telemetry_fields(
+    tmp_path: Path, line: str, error: str
+) -> None:
+    source = tmp_path / "invalid-telemetry.jsonl"
+    source.write_text(json.dumps({"line": line}) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match=error):
+        summarize_profile_jsonl(source)
+
+
+def test_profile_summary_rejects_nonmonotonic_step_sequence(tmp_path: Path) -> None:
+    source = tmp_path / "stale-step.jsonl"
+    source.write_text(
+        "\n".join(
+            json.dumps({"line": line})
+            for line in (
+                "AR1 STEP node=0 seq=7 neighbors=0 cycles=10",
+                "AR1 STEP node=0 seq=7 neighbors=0 cycles=10",
+            )
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="stale or out of order"):
+        summarize_profile_jsonl(source)
+
+
+def test_profile_summary_rejects_quantization_drift_within_node(tmp_path: Path) -> None:
+    source = tmp_path / "quant-drift.jsonl"
+    common = (
+        "role_mode=continuous role_action_contract=continuous_q7_role_decoder_v1 "
+        "mailbox_schema=1 mailbox_slot_order=sender_id_ascending_compact_v1 "
+        "mailbox_link_mode=firmware_constant_q7_127 message_dim=8 max_neighbors=6 "
+        "meta_dim=4 cycle_hz=32768"
+    )
+    lines = [
+        f"AR1 BOOT node=0 quant=continuous_q7_v2 task_scale_log2=0 {common}",
+        f"AR1 BOOT node=0 quant=continuous_q7_task_scale_v3 task_scale_log2=1 {common}",
+    ]
+    source.write_text(
+        "\n".join(json.dumps({"line": line}) for line in lines) + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="contract changed"):
+        summarize_profile_jsonl(source)
+
+
+@pytest.mark.parametrize(
+    "quant_fields",
+    ["", "quant=bogus task_scale_log2=0 ", "quant=continuous_q7_v2 task_scale_log2=999 "],
+)
+def test_profile_summary_rejects_old_or_invalid_quantization_evidence(
+    tmp_path: Path, quant_fields: str
+) -> None:
+    source = tmp_path / "invalid-quant.jsonl"
+    line = (
+        f"AR1 BOOT node=0 {quant_fields}role_mode=continuous "
+        "role_action_contract=continuous_q7_role_decoder_v1 mailbox_schema=1 "
+        "mailbox_slot_order=sender_id_ascending_compact_v1 "
+        "mailbox_link_mode=firmware_constant_q7_127 message_dim=8 max_neighbors=6 "
+        "meta_dim=4 cycle_hz=32768"
+    )
+    source.write_text(json.dumps({"line": line}) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="quant|task"):
         summarize_profile_jsonl(source)

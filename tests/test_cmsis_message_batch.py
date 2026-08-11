@@ -182,6 +182,8 @@ def _assert_reference(lines: list[str], header: Path) -> None:
                 slot.age += 1
                 if slot.age > 10:
                     slot.valid = False
+        active = [slot for slot in slots if slot.valid]
+        slots = active + reference.empty_slots()[: len(slots) - len(active)]
         sensor = np.array(
             [step * 17 + d * 9 - 31 for d in range(reference.sensor_dim)], dtype=np.int8
         )

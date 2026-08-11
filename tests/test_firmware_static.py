@@ -170,8 +170,33 @@ def test_firmware_int8_forward_uses_exported_weights():
 
     main = Path("firmware/nrf52840/src/main.cpp").read_text()
     assert 'role_mode=%s' in main
-    assert '"continuous_latent"' in main
-    assert '"legacy_discrete"' in main
+    assert 'role_action_contract=%s' in main
+    assert 'mailbox_schema=%u mailbox_slot_order=%s mailbox_link_mode=%s message_dim=%d max_neighbors=%d meta_dim=%d' in main
+    assert "autorole_role_mode_name()" in main
+    assert "autorole_role_action_contract_name()" in main
+    assert '"continuous_latent"' not in main
+    assert '"legacy_discrete"' not in main
+    assert "const char* autorole_role_mode_name()" in text
+    assert "const char* autorole_role_action_contract_name()" in text
+    assert 'return "continuous"' in text
+    assert 'return "legacy_discrete"' in text
+
+
+def test_firmware_mailbox_rejects_stale_sequences_and_reserves_empty_sender_id():
+    header = Path("firmware/nrf52840/include/mailbox.h").read_text()
+    source = Path("firmware/nrf52840/src/mailbox.cpp").read_text()
+    main = Path("firmware/nrf52840/src/main.cpp").read_text()
+
+    assert "kAutoRoleMailboxSchemaVersion = 1U" in header
+    assert "kAutoRoleMailboxEmptySenderId = 0xffffU" in header
+    assert 'kAutoRoleMailboxSlotOrder[] = "sender_id_ascending_compact_v1"' in header
+    assert 'kAutoRoleMailboxLinkMode[] = "firmware_constant_q7_127"' in header
+    assert "bool mailbox_update" in header
+    assert "void mailbox_canonicalize" in header
+    assert "sequence_is_newer" in source
+    assert "mailbox_canonicalize(box);" in source
+    assert "sender_id == kAutoRoleMailboxEmptySenderId" in source
+    assert "AR1 RX_REJECT" in main
 
 
 def test_firmware_has_activation_scale_header():

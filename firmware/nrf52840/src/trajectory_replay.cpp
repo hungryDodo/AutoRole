@@ -58,6 +58,7 @@ void load_mailbox(const uint8_t* input, Mailbox* mailbox) {
     memcpy(slot->payload, input + offset, AUTOROLE_MESSAGE_DIM);
     offset += AUTOROLE_MESSAGE_DIM;
   }
+  mailbox_canonicalize(mailbox);
 }
 
 uint16_t action_switch_l1(const AutoRoleState& state,

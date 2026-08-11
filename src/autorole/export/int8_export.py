@@ -10,6 +10,7 @@ import torch
 from autorole.export.integer_reference import IntegerAutoRoleReference
 from autorole.models.cell import AutoRoleCell
 from autorole.models.conditional_execution import ConditionalHeadExecution
+from autorole.hardware.capacity_estimates import deployment_io_contract
 from autorole.models.quant import (
     Q7_FRACTION_BITS,
     Q7_SCALE,
@@ -82,6 +83,7 @@ def export_model_header(cfg: Dict, checkpoint: str | Path | None, out_path: str 
     model = AutoRoleCell(cfg)
     if ckpt is not None:
         model.load_state_dict(ckpt["model"], strict=True)
+    deployment_io_contract(cfg)
     continuous_role = cfg.get("roles", {}).get("mode") == "continuous"
     task_output_scale_log2 = task_output_scale_log2_from_config(cfg)
     task_scaled_contract = continuous_role and task_output_scale_log2 > 0
@@ -122,6 +124,14 @@ def export_model_header(cfg: Dict, checkpoint: str | Path | None, out_path: str 
         f"#define AUTOROLE_ROLE_REPRESENTATION_CONTINUOUS_Q7 {1 if continuous_role else 0}\n"
     )
     lines.append(
+        "#define AUTOROLE_ROLE_ACTION_CONTRACT_CONTINUOUS_Q7_V1 "
+        f"{1 if continuous_role else 0}\n"
+    )
+    lines.append(
+        "#define AUTOROLE_ROLE_ACTION_CONTRACT_LEGACY_Q8_V1 "
+        f"{0 if continuous_role else 1}\n"
+    )
+    lines.append(
         "// Conditional heads: Q8 duty credit; skipped outputs retain prior values.\n"
     )
     lines.append(
@@ -158,6 +168,9 @@ def export_model_header(cfg: Dict, checkpoint: str | Path | None, out_path: str 
         "AUTOROLE_MSG_EMBED_DIM": cfg["model"].get("msg_embed_dim", 16),
         "AUTOROLE_STATE_DEPTH": cfg["model"].get("state_depth", 2),
         "AUTOROLE_ROLE_COUNT": cfg["model"]["role_count"],
+        "AUTOROLE_MAX_NEIGHBORS": cfg.get("hardware", {}).get(
+            "max_mailbox_neighbors", cfg.get("graph", {}).get("max_neighbors", 6)
+        ),
     }
     lines.extend(_dimension_contract(name, value) for name, value in dimensions.items())
     lines.append("\n")

@@ -17,6 +17,8 @@
 #define AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7 1
 #define AUTOROLE_ROLE_REPRESENTATION_LEGACY_ONE_HOT 0
 #define AUTOROLE_ROLE_REPRESENTATION_CONTINUOUS_Q7 1
+#define AUTOROLE_ROLE_ACTION_CONTRACT_CONTINUOUS_Q7_V1 1
+#define AUTOROLE_ROLE_ACTION_CONTRACT_LEGACY_Q8_V1 0
 // Conditional heads: Q8 duty credit; skipped outputs retain prior values.
 #define AUTOROLE_CONDITIONAL_HEAD_EXECUTION 0
 #define AUTOROLE_CONDITIONAL_HEAD_EXECUTION_MODE_SCHEDULED_DUTY_CYCLE 0
@@ -74,6 +76,11 @@ static const float autorole_q7_scale = 0.0078125f;
 #define AUTOROLE_ROLE_COUNT 5
 #elif AUTOROLE_ROLE_COUNT != 5
 #error "AUTOROLE_ROLE_COUNT disagrees with exported weights"
+#endif
+#ifndef AUTOROLE_MAX_NEIGHBORS
+#define AUTOROLE_MAX_NEIGHBORS 6
+#elif AUTOROLE_MAX_NEIGHBORS != 6
+#error "AUTOROLE_MAX_NEIGHBORS disagrees with exported weights"
 #endif
 
 // Sensor front-end must emit signed Q0.7 before autorole_step.

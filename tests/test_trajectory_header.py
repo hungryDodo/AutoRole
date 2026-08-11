@@ -18,5 +18,5 @@ def test_generated_trajectory_header_is_deterministic_and_current():
     assert "AUTOROLE_TRAJECTORY_RECORD_SIZE 122" in rendered
     assert "AUTOROLE_TRAJECTORY_EXPECTED_OUTPUT_CRC32 0xd93334c1U" in rendered
     assert sha256_file(ROOT / "weights_autorole.h") == (
-        "e8d05e7a82ad4c5ee9a652e923ac4f53baaff8d68a85c2ca0ef2d0cb10a6ed97"
+        "396a5bc49f200fb38a401e5ecd794f4d5e41b3600c59ee8f1e2e0cf93281aa8c"
     )

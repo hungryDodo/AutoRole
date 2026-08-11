@@ -107,7 +107,7 @@ def main() -> None:
                     "topology": {
                         "provenance": evaluation["topology_provenance"],
                         "sha256": evaluation["topology_sha256"],
-                        "mailbox_slot_order": "destination_incoming_source_order",
+                        "mailbox_slot_order": "sender_id_ascending_compact_v1",
                     },
                     "provenance": {
                         "processed_fingerprint": data_id,

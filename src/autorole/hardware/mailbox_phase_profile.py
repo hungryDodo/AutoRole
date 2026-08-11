@@ -10,6 +10,8 @@ from typing import Any, Callable, Mapping
 
 import serial
 
+from autorole.hardware.boot_contract import validate_boot_quantization
+
 
 _BOOT_PREFIX = "AR1 BOOT "
 _STEP_RE = re.compile(r"^AR1 STEP node=(\d+) seq=(\d+) neighbors=(\d+) cycles=(\d+)\b")
@@ -17,6 +19,23 @@ _MEM_RE = re.compile(
     r"^AR1 MEM node=(\d+) stack_free=([0-9,]+) stack_size=([0-9,]+)$"
 )
 _CLEAR_RE = re.compile(r"^AR1 CLEAR_OK node=(\d+)$")
+_ROLE_MODES = frozenset({"continuous", "legacy_discrete"})
+_MAILBOX_SLOT_ORDER = "sender_id_ascending_compact_v1"
+_MAILBOX_LINK_MODE = "firmware_constant_q7_127"
+_ROLE_ACTION_CONTRACTS = frozenset(
+    {"continuous_q7_role_decoder_v1", "legacy_q8_role_table_v1"}
+)
+_BOOT_FIELDS = frozenset(
+    {
+        "node", "quant", "task_scale_log2", "role_mode", "role_action_contract",
+        "mailbox_schema", "mailbox_slot_order", "mailbox_link_mode",
+        "message_dim", "max_neighbors", "meta_dim", "cycle_hz", "profile_hz",
+        "base_ms", "inference_stride", "state_depth", "identify_leds",
+        "identify_pattern", "identify_period_ms", "identify_on_ms", "kernel",
+        "kernel_scratch", "activation_workspace", "inference_scratch", "cmsis_nn",
+        "cmsis_tile", "cmsis_message_batch",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -30,7 +49,16 @@ class MailboxPhaseConfig:
     expected_kernel: str = "cmsis_s8_s32_tile"
     expected_cmsis_tile: int = 16
     expected_cmsis_message_batch: int = 2
+    expected_role_mode: str = "continuous"
+    expected_quantization_contract: str = "continuous_q7_v2"
+    expected_task_output_scale_log2: int = 0
+    expected_role_action_contract: str = "continuous_q7_role_decoder_v1"
+    expected_mailbox_schema: int = 1
+    expected_mailbox_slot_order: str = _MAILBOX_SLOT_ORDER
+    expected_mailbox_link_mode: str = _MAILBOX_LINK_MODE
     message_dim: int = 12
+    max_neighbors: int = 6
+    meta_dim: int = 4
     phase_timeout_s: float = 360.0
     boot_timeout_s: float = 30.0
     clear_timeout_s: float = 3.0
@@ -43,20 +71,42 @@ class MailboxPhaseConfig:
             raise ValueError("sample minimums must be positive")
         if self.deadline_ms <= 0 or self.minimum_stack_free_bytes < 0:
             raise ValueError("deadline and stack threshold must be valid")
-        if self.message_dim <= 0 or self.phase_timeout_s <= 0:
+        if (
+            self.message_dim <= 0
+            or self.max_neighbors <= 0
+            or self.meta_dim < 4
+            or self.expected_mailbox_schema <= 0
+            or self.phase_timeout_s <= 0
+        ):
             raise ValueError("message dimension and phase timeout must be positive")
         if self.boot_timeout_s <= 0 or self.clear_timeout_s <= 0:
             raise ValueError("BOOT and CLEAR timeouts must be positive")
         if self.refresh_delay_s < 0:
             raise ValueError("refresh delay must be non-negative")
+        if self.expected_role_mode not in _ROLE_MODES:
+            raise ValueError("expected_role_mode must be canonical")
+        validate_boot_quantization(
+            self.expected_quantization_contract,
+            self.expected_role_mode,
+            self.expected_task_output_scale_log2,
+        )
+        if self.expected_role_action_contract not in _ROLE_ACTION_CONTRACTS:
+            raise ValueError("expected_role_action_contract must be canonical")
+        if self.expected_mailbox_slot_order != _MAILBOX_SLOT_ORDER:
+            raise ValueError("expected_mailbox_slot_order must be canonical")
+        if self.expected_mailbox_link_mode != _MAILBOX_LINK_MODE:
+            raise ValueError("expected_mailbox_link_mode must be deployable")
 
 
 def _fields(line: str) -> dict[str, str]:
     fields: dict[str, str] = {}
     for token in line.split()[2:]:
-        if "=" in token:
-            key, value = token.split("=", 1)
-            fields[key] = value
+        if "=" not in token:
+            raise ValueError("AR1 BOOT contains a malformed field")
+        key, value = token.split("=", 1)
+        if key not in _BOOT_FIELDS or not value or key in fields:
+            raise ValueError("AR1 BOOT contains an unknown, empty, or duplicate field")
+        fields[key] = value
     return fields
 
 
@@ -64,19 +114,53 @@ def parse_boot_contract(line: str) -> dict[str, int | str]:
     if not line.startswith(_BOOT_PREFIX):
         raise ValueError("expected AR1 BOOT")
     fields = _fields(line)
+    if "role_mode" not in fields:
+        raise ValueError("AR1 BOOT lacks required role_mode")
+    if "quant" not in fields:
+        raise ValueError("AR1 BOOT lacks required quantization contract")
+    if "task_scale_log2" not in fields:
+        raise ValueError("AR1 BOOT lacks required task output scale")
     numeric = (
         "node",
+        "task_scale_log2",
         "profile_hz",
         "inference_stride",
         "cmsis_nn",
         "cmsis_tile",
         "cmsis_message_batch",
+        "mailbox_schema",
+        "message_dim",
+        "max_neighbors",
+        "meta_dim",
     )
     try:
         contract: dict[str, int | str] = {name: int(fields[name]) for name in numeric}
         contract["kernel"] = fields["kernel"]
+        contract["role_mode"] = fields["role_mode"]
+        contract["quant"] = fields["quant"]
+        contract["role_action_contract"] = fields["role_action_contract"]
+        contract["mailbox_slot_order"] = fields["mailbox_slot_order"]
+        contract["mailbox_link_mode"] = fields["mailbox_link_mode"]
     except (KeyError, ValueError) as exc:
         raise ValueError("AR1 BOOT lacks the required runtime contract") from exc
+    if contract["role_mode"] not in _ROLE_MODES:
+        raise ValueError("AR1 BOOT role_mode is not canonical")
+    validate_boot_quantization(
+        contract["quant"], contract["role_mode"], contract["task_scale_log2"]
+    )
+    if contract["role_action_contract"] not in _ROLE_ACTION_CONTRACTS:
+        raise ValueError("AR1 BOOT role action contract is not canonical")
+    expected_action = (
+        "continuous_q7_role_decoder_v1"
+        if contract["role_mode"] == "continuous"
+        else "legacy_q8_role_table_v1"
+    )
+    if contract["role_action_contract"] != expected_action:
+        raise ValueError("AR1 BOOT role mode and action contract disagree")
+    if contract["mailbox_slot_order"] != _MAILBOX_SLOT_ORDER:
+        raise ValueError("AR1 BOOT mailbox slot order is not canonical")
+    if contract["mailbox_link_mode"] != _MAILBOX_LINK_MODE:
+        raise ValueError("AR1 BOOT mailbox link mode is not deployable")
     return contract
 
 
@@ -137,6 +221,16 @@ class MailboxPhaseProfiler:
             "cmsis_nn": 1,
             "cmsis_tile": self.config.expected_cmsis_tile,
             "cmsis_message_batch": self.config.expected_cmsis_message_batch,
+            "role_mode": self.config.expected_role_mode,
+            "quant": self.config.expected_quantization_contract,
+            "task_scale_log2": self.config.expected_task_output_scale_log2,
+            "role_action_contract": self.config.expected_role_action_contract,
+            "mailbox_schema": self.config.expected_mailbox_schema,
+            "mailbox_slot_order": self.config.expected_mailbox_slot_order,
+            "mailbox_link_mode": self.config.expected_mailbox_link_mode,
+            "message_dim": self.config.message_dim,
+            "max_neighbors": self.config.max_neighbors,
+            "meta_dim": self.config.meta_dim,
         }
         for key, value in expected.items():
             if contract.get(key) != value:

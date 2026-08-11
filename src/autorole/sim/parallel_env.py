@@ -215,19 +215,13 @@ class AutoRoleParallelEnv:
             }
         return observations
 
-    def _mailbox_delivery(self, receiver: int, sender: int, payload: np.ndarray) -> None:
+    def _mailbox_delivery(
+        self, receiver: int, sender: int, sequence: int, payload: np.ndarray
+    ) -> bool:
         assert self.mailbox is not None
-        state = self.mailbox.state
-        candidates = np.where(state.sender[receiver] == sender)[0]
-        if candidates.size:
-            slot = int(candidates[0])
-        else:
-            empty = np.where(state.valid[receiver] == 0)[0]
-            slot = int(empty[0]) if empty.size else int(np.argmax(state.age[receiver]))
-        state.payload[receiver, slot] = payload
-        state.age[receiver, slot] = 0
-        state.valid[receiver, slot] = 1
-        state.sender[receiver, slot] = sender
+        return self.mailbox.accept(
+            receiver, sender=sender, sequence=sequence, payload=payload
+        )
 
     def step(self, actions: dict[str, dict]):
         if not self.agents:
@@ -293,9 +287,11 @@ class AutoRoleParallelEnv:
         received_messages = np.zeros(node_count, dtype=np.int64)
         received_payload_elements = np.zeros(node_count, dtype=np.int64)
         for message in delivered_messages:
-            self._mailbox_delivery(message.receiver, message.sender, message.payload)
-            received_messages[message.receiver] += 1
-            received_payload_elements[message.receiver] += message.payload_elements
+            if self._mailbox_delivery(
+                message.receiver, message.sender, message.sequence, message.payload
+            ):
+                received_messages[message.receiver] += 1
+                received_payload_elements[message.receiver] += message.payload_elements
 
         role_switch_l1 = (
             np.zeros(node_count, dtype=np.float32)

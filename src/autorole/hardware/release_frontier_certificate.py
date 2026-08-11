@@ -12,14 +12,15 @@ from typing import Mapping, Sequence
 import numpy as np
 
 REPORT_SHA256 = {
-    "cmsis_t16_mb2.json": "53000f07ff71c18aff5f583eeaaa99d7fbf3d69e8f8a9f1f886fadf8af634608",
-    "cmsis_t16_mb2_fit.json": "84e9f350843a00d6ba4abaeff88d4d5732c5499baf4f42da03f728f4a2851b53",
-    "direct.json": "543996fa44ea1d474f2c1747de788b4425f30ee7c2af96c167d87858418421e9",
-    "scalar.json": "740f3d6c3f6e513c110fdfbe87f799e8baa12fef9bd261050e512cc43965d4f8",
+    "cmsis_t16_mb2.json": "ef699fdff6e1519702dc3ce254d744b8e00e7c21f4e4ccfd849b9645d4ef5d19",
+    "cmsis_t16_mb2_fit.json": "ab738e69c8d9ebc8ca2de78883e2f0d610da624259806b9976349da6970fbf15",
+    "direct.json": "31ba3f7e86bbf341f62f219b222959c5613e2b60c9d8931e90c19c847687ce34",
+    "scalar.json": "2a1c71facd47f7deda76011ceb7c9e11186f240722e7d24ffa9fa5c85ea34a02",
 }
 EXPECTED_CANDIDATE_COUNT = 48
-EXPECTED_FIT_COUNT = 28
+EXPECTED_FIT_COUNT = 24
 EXPECTED_UNIQUE_SHAPE_COUNT = 16
+EXPECTED_UNIQUE_DENSE_DIMENSION_COUNT = 76
 EXPECTED_STACK_BYTES = 11_520
 PHYSICAL_FLASH_BYTES = 1_048_576
 RELEASE_MARGIN_BYTES = 32_768
@@ -28,7 +29,7 @@ FIRMWARE_SOURCE_SHA256 = {
     "firmware/nrf52840/src/dense_q7.cpp": "c415b8ea3475c14537ac7fe12b5279d4c0c761936788e2b051a4973b09802fbe",
     "firmware/nrf52840/include/dense_q7.h": "ff82ead2cee6b8a94b424fe184cf9c34f60b65bce747be4befac2bf66477f871",
     "firmware/nrf52840/include/autorole_config.h": "84d94ba99be4b03fb6d691bc13b930f0e2173adb4d14679cd49bdfce7ac66a53",
-    "firmware/nrf52840/src/int8_nn.cpp": "4936348b354fa4e0eb395baa9b694dbd1d5a4fc9166fd77b5e1234a29163a276",
+    "firmware/nrf52840/src/int8_nn.cpp": "179b7ec2fa36b1000871521632ebfd3d4ed0bfbe3e305c7d40ad5ce365a0e6d3",
 }
 RAM_BASE = 0x2000_0000
 RAM_CAPACITY_BYTES = 256 * 1024
@@ -89,6 +90,32 @@ class ModelShape:
     msg_embed_dim: int
     message_dim: int
     state_depth: int
+
+
+# Preserve the 1,976-case numeric matrix that was frozen before current-source
+# contract growth changed which CMSIS rows fit the 32 KiB release margin.  Fit
+# status remains a resource result; it must not silently remove kernel cases.
+FROZEN_NUMERIC_SHAPES = frozenset(
+    ModelShape(*values)
+    for values in (
+        (224, 128, 256, 16, 4),
+        (256, 32, 320, 12, 3),
+        (256, 128, 96, 8, 4),
+        (256, 320, 320, 32, 2),
+        (288, 128, 160, 32, 3),
+        (288, 192, 128, 8, 3),
+        (288, 320, 16, 32, 3),
+        (320, 32, 96, 12, 3),
+        (320, 32, 96, 16, 3),
+        (320, 64, 320, 16, 2),
+        (320, 96, 64, 8, 3),
+        (320, 160, 16, 32, 3),
+        (320, 192, 256, 24, 2),
+        (384, 64, 192, 4, 2),
+        (384, 128, 160, 4, 2),
+        (448, 128, 16, 32, 2),
+    )
+)
 
 @dataclass(frozen=True, order=True)
 class DenseDimension:
@@ -356,13 +383,16 @@ def validate_frontier_reports(report_root: str | Path) -> FrontierReportCertific
             release_fit = row.get("release_budget_fit")
             if not isinstance(build_passed, bool) or not isinstance(release_fit, bool):
                 raise ValueError("candidate build/release flags must be booleans")
+            if not build_passed:
+                raise ValueError("retained frontier candidate did not build")
+            shape, row_dimensions = _shape_and_dense_dimensions(row)
+            if shape in FROZEN_NUMERIC_SHAPES:
+                shapes.add(shape)
+                dimensions.update(row_dimensions)
             recomputed_fit = build_passed and used <= RELEASE_BUDGET_BYTES
             if release_fit != recomputed_fit:
                 release_mismatches += 1
             if release_fit:
-                shape, row_dimensions = _shape_and_dense_dimensions(row)
-                shapes.add(shape)
-                dimensions.update(row_dimensions)
                 fits.append((capacity - used, _integer(
                     _mapping(resources.get("ram"), "candidate RAM resources").get(
                         "static_used_bytes"
@@ -373,8 +403,12 @@ def validate_frontier_reports(report_root: str | Path) -> FrontierReportCertific
         raise ValueError("retained frontier candidate/fit count drifted")
     if release_mismatches or workspace_mismatches:
         raise ValueError("retained frontier resource recomputation failed")
-    if len(shapes) != EXPECTED_UNIQUE_SHAPE_COUNT or len(dimensions) != 76:
-        raise ValueError("release-fit shape/dense coverage drifted")
+    if (
+        shapes != FROZEN_NUMERIC_SHAPES
+        or len(shapes) != EXPECTED_UNIQUE_SHAPE_COUNT
+        or len(dimensions) != EXPECTED_UNIQUE_DENSE_DIMENSION_COUNT
+    ):
+        raise ValueError("retained candidate shape/dense coverage drifted")
     return FrontierReportCertificate(
         candidate_count=candidates,
         fit_count=len(fits),
@@ -504,7 +538,8 @@ def certify_release_frontier(
 
 __all__ = [
     "EXPECTED_CANDIDATE_COUNT", "EXPECTED_FIT_COUNT", "EXPECTED_STACK_BYTES",
-    "EXPECTED_UNIQUE_SHAPE_COUNT", "DenseDimension", "FrontierReportCertificate",
+    "EXPECTED_UNIQUE_DENSE_DIMENSION_COUNT", "EXPECTED_UNIQUE_SHAPE_COUNT",
+    "DenseDimension", "FrontierReportCertificate",
     "KernelVariant", "NumericCase", "NumericMatrixCertificate", "REPORT_SHA256",
     "ReleaseFrontierCertificate", "certify_release_frontier", "dense_q7_reference_int32",
     "expected_numeric_cases", "kernel_matrix", "validate_frontier_reports",

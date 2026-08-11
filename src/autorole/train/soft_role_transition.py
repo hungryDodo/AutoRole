@@ -80,12 +80,12 @@ class TensorizedRoleTransition:
             (self.node_count, self.mailbox_slots, self.message_dim)
         )
         self._mailbox_age = gates.new_full(
-            (self.node_count, self.mailbox_slots), float(self.mailbox_ttl + 1)
+            (self.node_count, self.mailbox_slots), 0.0
         )
         self._mailbox_valid = gates.new_zeros((self.node_count, self.mailbox_slots))
         self._mailbox_sender = torch.full(
             (self.node_count, self.mailbox_slots),
-            -1,
+            0xFFFF,
             dtype=torch.int64,
             device=gates.device,
         )
@@ -182,6 +182,35 @@ class TensorizedRoleTransition:
             return int(empty[0])
         return int(torch.argmax(self._mailbox_age[receiver].detach()))
 
+    def _canonicalize_mailbox(self) -> None:
+        """Match firmware's compact ascending-sender mailbox representation."""
+
+        assert self._mailbox_payload is not None
+        assert self._mailbox_age is not None
+        assert self._mailbox_valid is not None
+        assert self._mailbox_sender is not None
+        payload = self._mailbox_payload.new_zeros(self._mailbox_payload.shape)
+        age = self._mailbox_age.new_zeros(self._mailbox_age.shape)
+        valid = self._mailbox_valid.new_zeros(self._mailbox_valid.shape)
+        sender = torch.full_like(self._mailbox_sender, 0xFFFF)
+        for receiver in range(self.node_count):
+            active = torch.nonzero(
+                self._mailbox_valid[receiver].detach() > 0.5
+            ).flatten()
+            if not active.numel():
+                continue
+            order = torch.argsort(self._mailbox_sender[receiver, active])
+            active = active[order]
+            count = int(active.numel())
+            payload[receiver, :count] = self._mailbox_payload[receiver, active]
+            age[receiver, :count] = self._mailbox_age[receiver, active]
+            valid[receiver, :count] = self._mailbox_valid[receiver, active]
+            sender[receiver, :count] = self._mailbox_sender[receiver, active]
+        self._mailbox_payload = payload
+        self._mailbox_age = age
+        self._mailbox_valid = valid
+        self._mailbox_sender = sender
+
     def step(
         self, gates: torch.Tensor, messages: torch.Tensor, tasks: torch.Tensor
     ) -> TensorizedRoleOutput:
@@ -214,11 +243,17 @@ class TensorizedRoleTransition:
         self._sensor_active = sensor_active
         transmitted = self._cached_messages * element_mask
 
-        self._mailbox_age = self._mailbox_age + 1.0
+        active_slots = self._mailbox_valid.detach() > 0.5
+        self._mailbox_age = torch.where(
+            active_slots,
+            (self._mailbox_age + 1.0).clamp(max=255.0),
+            self._mailbox_age,
+        )
         self._mailbox_valid = (
             (self._mailbox_age <= self.mailbox_ttl).to(gates.dtype)
             * self._mailbox_valid
         )
+        self._canonicalize_mailbox()
         attempted = gates.new_zeros(self.node_count)
         received = gates.new_zeros(self.node_count)
         received_payload = gates.new_zeros(self.node_count)
@@ -255,6 +290,7 @@ class TensorizedRoleTransition:
                     self._mailbox_age[receiver, slot] = 0.0
                     self._mailbox_valid[receiver, slot] = 1.0
                     self._mailbox_sender[receiver, slot] = sender
+            self._canonicalize_mailbox()
 
         return TensorizedRoleOutput(
             active=active,

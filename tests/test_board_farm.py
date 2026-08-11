@@ -82,6 +82,7 @@ def test_board_build_uses_exported_model_dimensions(tmp_path):
     command = BOARD_FARM["_build_command"](0, tmp_path / "build", generated_dir=tmp_path)
 
     assert "-DAUTOROLE_SENSOR_DIM=5" in command
+    assert "-DAUTOROLE_MAX_NEIGHBORS=6" in command
     assert f"-DAUTOROLE_GENERATED_DIR={tmp_path.resolve()}" in command
 
 

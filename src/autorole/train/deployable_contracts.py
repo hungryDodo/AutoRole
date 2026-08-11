@@ -30,6 +30,9 @@ _MODEL_IO_FIELDS = {
     "role_latent_dim",
     "max_mailbox_neighbors",
     "role_mode",
+    "mailbox_schema_version",
+    "mailbox_slot_order",
+    "mailbox_link_mode",
 }
 _RUNTIME_QUANT_FIELDS = {
     "contract_id",
@@ -110,7 +113,9 @@ def _shape_key(shape: Mapping[str, int]) -> tuple[int, int, int, int, int]:
 def _validate_model_io(model_io: object, context: str) -> Mapping[str, object]:
     if not isinstance(model_io, Mapping) or not _MODEL_IO_FIELDS.issubset(model_io):
         raise ValueError(f"{context} is missing the complete model I/O contract")
-    dimensions = _MODEL_IO_FIELDS - {"role_mode"}
+    dimensions = _MODEL_IO_FIELDS - {
+        "role_mode", "mailbox_slot_order", "mailbox_link_mode"
+    }
     if any(
         not isinstance(model_io[name], int)
         or isinstance(model_io[name], bool)
@@ -122,6 +127,12 @@ def _validate_model_io(model_io: object, context: str) -> Mapping[str, object]:
         raise ValueError(f"{context} sensor and mask dimensions disagree")
     if model_io["role_mode"] not in {"legacy_discrete", "continuous"}:
         raise ValueError(f"{context} has an unsupported role mode")
+    if model_io["mailbox_schema_version"] != 1:
+        raise ValueError(f"{context} has an unsupported mailbox schema")
+    if model_io["mailbox_slot_order"] != "sender_id_ascending_compact_v1":
+        raise ValueError(f"{context} has an unsupported mailbox slot order")
+    if model_io["mailbox_link_mode"] != "firmware_constant_q7_127":
+        raise ValueError(f"{context} has an undeployable mailbox link mode")
     return model_io
 
 
@@ -148,6 +159,13 @@ def _validate_role_contract(
             or not all(name in behavior for name in names)
         ):
             raise ValueError(f"{context} legacy role table is incomplete")
+    expected_action = (
+        "continuous_q7_role_decoder_v1"
+        if roles.get("mode") == "continuous"
+        else "legacy_q8_role_table_v1"
+    )
+    if role.get("action_decoder_contract") != expected_action:
+        raise ValueError(f"{context} role action decoder contract is incomplete")
 
 
 def _validate_runtime_quantization(

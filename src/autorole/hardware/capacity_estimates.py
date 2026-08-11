@@ -15,6 +15,11 @@ from autorole.models.quant import (
 from autorole.models.sensor_quantization import sensor_input_contract_from_config
 
 
+MAILBOX_SCHEMA_VERSION = 1
+MAILBOX_SLOT_ORDER = "sender_id_ascending_compact_v1"
+MAILBOX_LINK_MODE = "firmware_constant_q7_127"
+
+
 class ShapeLike(Protocol):
     hidden_dim: int
     sensor_embed_dim: int
@@ -79,6 +84,11 @@ def deployment_role_contract(cfg: dict) -> dict[str, object]:
             cfg["model"].get("role_latent_dim", cfg["model"]["role_count"])
         ),
         "roles": dict(cfg.get("roles", {})),
+        "action_decoder_contract": (
+            "continuous_q7_role_decoder_v1"
+            if cfg.get("roles", {}).get("mode") == "continuous"
+            else "legacy_q8_role_table_v1"
+        ),
     }
     conditional = ConditionalHeadExecution.from_config(cfg)
     if conditional.enabled:
@@ -90,6 +100,16 @@ def deployment_io_contract(cfg: dict) -> dict[str, int | str]:
     """Return every tensor dimension at the firmware I/O boundary."""
 
     model = cfg["model"]
+    hardware = cfg.get("hardware", {})
+    graph = cfg.get("graph", {})
+    declared_link_mode = hardware.get(
+        "mailbox_link_quality_mode", graph.get("mailbox_link_quality_mode", MAILBOX_LINK_MODE)
+    )
+    if declared_link_mode != MAILBOX_LINK_MODE:
+        raise ValueError(
+            "deployment/export mailbox link quality must be firmware_constant_q7_127; "
+            "edge_weight is simulation-only"
+        )
     return {
         "sensor_dim": int(model["sensor_dim"]),
         "sensor_mask_dim": int(model["sensor_dim"]),
@@ -99,10 +119,11 @@ def deployment_io_contract(cfg: dict) -> dict[str, int | str]:
         "meta_dim": int(model.get("meta_dim", 4)),
         "role_count": int(model["role_count"]),
         "role_latent_dim": int(model.get("role_latent_dim", model["role_count"])),
-        "max_mailbox_neighbors": int(
-            cfg.get("hardware", {}).get("max_mailbox_neighbors", 6)
-        ),
+        "max_mailbox_neighbors": int(hardware.get("max_mailbox_neighbors", 6)),
         "role_mode": str(cfg.get("roles", {}).get("mode", "legacy_discrete")),
+        "mailbox_schema_version": MAILBOX_SCHEMA_VERSION,
+        "mailbox_slot_order": MAILBOX_SLOT_ORDER,
+        "mailbox_link_mode": MAILBOX_LINK_MODE,
     }
 
 
@@ -137,7 +158,8 @@ def deployment_config_projection(cfg: dict) -> dict[str, object]:
         "hardware": {
             "max_mailbox_neighbors": int(
                 cfg.get("hardware", {}).get("max_mailbox_neighbors", 6)
-            )
+            ),
+            "mailbox_link_quality_mode": deployment_io_contract(cfg)["mailbox_link_mode"],
         },
     }
 

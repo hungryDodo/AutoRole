@@ -5,9 +5,36 @@ import json
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
+from autorole.hardware.boot_contract import validate_boot_quantization
+
 
 _STACK_NAMES = ("sensor", "inference", "radio", "scheduler", "main")
 _TELEMETRY_KINDS = {"BOOT", "STEP", "TX", "RX_OK", "MEM"}
+_ROLE_MODES = frozenset({"continuous", "legacy_discrete"})
+_MAILBOX_SLOT_ORDER = "sender_id_ascending_compact_v1"
+_MAILBOX_LINK_MODE = "firmware_constant_q7_127"
+_ROLE_ACTION_CONTRACTS = frozenset(
+    {"continuous_q7_role_decoder_v1", "legacy_q8_role_table_v1"}
+)
+_TELEMETRY_FIELDS = {
+    "BOOT": frozenset(
+        {
+            "node", "quant", "task_scale_log2", "role_mode", "role_action_contract",
+            "mailbox_schema", "mailbox_slot_order", "mailbox_link_mode",
+            "message_dim", "max_neighbors", "meta_dim", "cycle_hz", "profile_hz",
+            "base_ms", "inference_stride", "state_depth", "identify_leds",
+            "identify_pattern", "identify_period_ms", "identify_on_ms", "kernel",
+            "kernel_scratch", "activation_workspace", "inference_scratch", "cmsis_nn",
+            "cmsis_tile", "cmsis_message_batch",
+        }
+    ),
+    "STEP": frozenset(
+        {"node", "seq", "neighbors", "cycles", "role_legacy", "latent", "action", "head_active", "task0"}
+    ),
+    "TX": frozenset({"node", "seq", "payload"}),
+    "RX_OK": frozenset({"node", "src", "seq", "neighbors"}),
+    "MEM": frozenset({"node", "stack_free", "stack_size"}),
+}
 
 
 def _percentile(values: list[int], fraction: float) -> float | None:
@@ -51,6 +78,7 @@ class _NodeProfile:
     stack_sizes: tuple[int, ...] | None = None
     mem_count: int = 0
     boot_contract: dict[str, int | str] | None = None
+    last_step_sequence: int | None = None
 
     def add_boot(self, fields: Mapping[str, str]) -> None:
         numeric = (
@@ -62,17 +90,62 @@ class _NodeProfile:
             "activation_workspace",
             "cmsis_tile",
             "cmsis_message_batch",
+            "mailbox_schema",
+            "message_dim",
+            "max_neighbors",
+            "meta_dim",
+            "task_scale_log2",
         )
         contract: dict[str, int | str] = {}
         for name in numeric:
             if name in fields:
                 contract[name] = _integer(fields, name, "BOOT")
+        for name in ("mailbox_schema", "message_dim", "max_neighbors", "meta_dim"):
+            if name not in contract or contract[name] <= 0:
+                raise ValueError(f"AR1 BOOT requires positive {name}")
         if "kernel" in fields:
             contract["kernel"] = fields["kernel"]
+        role_mode = fields.get("role_mode")
+        if role_mode not in _ROLE_MODES:
+            raise ValueError("AR1 BOOT role_mode is missing or noncanonical")
+        contract["role_mode"] = role_mode
+        quant = fields.get("quant")
+        contract["quant"], contract["task_scale_log2"] = validate_boot_quantization(
+            quant, role_mode, contract.get("task_scale_log2")
+        )
+        for name, expected in (
+            ("role_action_contract", _ROLE_ACTION_CONTRACTS),
+            ("mailbox_slot_order", {_MAILBOX_SLOT_ORDER}),
+            ("mailbox_link_mode", {_MAILBOX_LINK_MODE}),
+        ):
+            value = fields.get(name)
+            if value not in expected:
+                raise ValueError(f"AR1 BOOT {name} is missing or noncanonical")
+            contract[name] = value
+        expected_action = (
+            "continuous_q7_role_decoder_v1"
+            if role_mode == "continuous"
+            else "legacy_q8_role_table_v1"
+        )
+        if contract["role_action_contract"] != expected_action:
+            raise ValueError("AR1 BOOT role mode and action contract disagree")
         if self.boot_contract is not None and contract != self.boot_contract:
             raise ValueError("AR1 BOOT contract changed within one node profile")
         self.boot_contract = contract
         self.boot_count += 1
+        self.last_step_sequence = None
+
+    def add_step(self, fields: Mapping[str, str]) -> None:
+        sequence = _integer(fields, "seq", "STEP")
+        if sequence > 0xffff:
+            raise ValueError("AR1 STEP seq exceeds uint16 wire domain")
+        if self.last_step_sequence is not None:
+            delta = (sequence - self.last_step_sequence) & 0xffff
+            if delta == 0 or delta >= 0x8000:
+                raise ValueError("AR1 STEP sequence is stale or out of order")
+        self.last_step_sequence = sequence
+        self.cycles.append(_integer(fields, "cycles", "STEP"))
+        self.neighbors.append(_integer(fields, "neighbors", "STEP"))
 
     def add_mem(self, free: tuple[int, ...], sizes: tuple[int, ...]) -> None:
         if not free or len(free) != len(sizes):
@@ -119,12 +192,16 @@ def _telemetry_fields(line: str) -> tuple[str, dict[str, str]] | None:
     parts = line.strip().split()
     if len(parts) < 2 or parts[0] != "AR1" or parts[1] not in _TELEMETRY_KINDS:
         return None
+    kind = parts[1]
     fields = {}
     for token in parts[2:]:
-        if "=" in token:
-            key, value = token.split("=", 1)
-            fields[key] = value
-    return parts[1], fields
+        if "=" not in token:
+            raise ValueError(f"AR1 {kind} contains a malformed field")
+        key, value = token.split("=", 1)
+        if key not in _TELEMETRY_FIELDS[kind] or not value or key in fields:
+            raise ValueError(f"AR1 {kind} contains an unknown, empty, or duplicate field")
+        fields[key] = value
+    return kind, fields
 
 
 def _integer(fields: Mapping[str, str], key: str, kind: str) -> int:
@@ -172,8 +249,7 @@ def summarize_profile_records(
         if kind == "BOOT":
             node.add_boot(fields)
         elif kind == "STEP":
-            node.cycles.append(_integer(fields, "cycles", kind))
-            node.neighbors.append(_integer(fields, "neighbors", kind))
+            node.add_step(fields)
         elif kind == "TX":
             node.tx_count += 1
         elif kind == "RX_OK":

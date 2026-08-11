@@ -170,13 +170,19 @@ static void handle_relay_line(char* line) {
   if (!parse_relay_payload(cursor, payload)) return;
 
   k_mutex_lock(&state_mutex, K_FOREVER);
-  mailbox_update(&mailbox, sender, received_seq, payload);
+  const bool accepted = mailbox_update(&mailbox, sender, received_seq, payload);
   const uint8_t neighbor_count = mailbox_valid_count(&mailbox);
   k_mutex_unlock(&state_mutex);
   k_mutex_lock(&telemetry_mutex, K_FOREVER);
-  printk("AR1 RX_OK node=%d src=%u seq=%u neighbors=%u\n",
-         AUTOROLE_NODE_ID, static_cast<unsigned int>(sender),
-         static_cast<unsigned int>(received_seq), static_cast<unsigned int>(neighbor_count));
+  if (accepted) {
+    printk("AR1 RX_OK node=%d src=%u seq=%u neighbors=%u\n",
+           AUTOROLE_NODE_ID, static_cast<unsigned int>(sender),
+           static_cast<unsigned int>(received_seq), static_cast<unsigned int>(neighbor_count));
+  } else {
+    printk("AR1 RX_REJECT node=%d src=%u seq=%u reason=stale_or_invalid\n",
+           AUTOROLE_NODE_ID, static_cast<unsigned int>(sender),
+           static_cast<unsigned int>(received_seq));
+  }
   k_mutex_unlock(&telemetry_mutex);
 }
 
@@ -404,14 +410,14 @@ int main(void) {
 #else
   const bool relay_ready = false;
 #endif
-  printk("AR1 BOOT node=%d quant=%s task_scale_log2=%d role_mode=%s cycle_hz=%u profile_hz=%llu base_ms=%d inference_stride=%d state_depth=%d identify_leds=%d identify_pattern=%d identify_period_ms=%d identify_on_ms=%d kernel=%s kernel_scratch=%d activation_workspace=%d inference_scratch=%d cmsis_nn=%d cmsis_tile=%d cmsis_message_batch=%d\n",
+  printk("AR1 BOOT node=%d quant=%s task_scale_log2=%d role_mode=%s role_action_contract=%s mailbox_schema=%u mailbox_slot_order=%s mailbox_link_mode=%s message_dim=%d max_neighbors=%d meta_dim=%d cycle_hz=%u profile_hz=%llu base_ms=%d inference_stride=%d state_depth=%d identify_leds=%d identify_pattern=%d identify_period_ms=%d identify_on_ms=%d kernel=%s kernel_scratch=%d activation_workspace=%d inference_scratch=%d cmsis_nn=%d cmsis_tile=%d cmsis_message_batch=%d\n",
          AUTOROLE_NODE_ID, autorole_quant_contract_name(),
          autorole_task_output_scale_log2(),
-#if AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
-         "continuous_latent",
-#else
-         "legacy_discrete",
-#endif
+         autorole_role_mode_name(),
+         autorole_role_action_contract_name(),
+         static_cast<unsigned int>(kAutoRoleMailboxSchemaVersion),
+         kAutoRoleMailboxSlotOrder, kAutoRoleMailboxLinkMode,
+         AUTOROLE_MESSAGE_DIM, AUTOROLE_MAX_NEIGHBORS, AUTOROLE_META_DIM,
          static_cast<unsigned int>(CONFIG_SYS_CLOCK_HW_CYCLES_PER_SEC),
 #if AUTOROLE_TELEMETRY
          static_cast<unsigned long long>(timing_freq_get()),

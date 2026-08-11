@@ -21,6 +21,8 @@ void autorole_init(AutoRoleState* st);
 void autorole_step(AutoRoleState* st, const int8_t* sensor, const uint8_t* sensor_mask, const Mailbox* mailbox);
 const char* autorole_kernel_name();
 const char* autorole_quant_contract_name();
+const char* autorole_role_mode_name();
+const char* autorole_role_action_contract_name();
 int autorole_task_output_scale_log2();
 int autorole_kernel_scratch_bytes();
 int autorole_activation_workspace_bytes();

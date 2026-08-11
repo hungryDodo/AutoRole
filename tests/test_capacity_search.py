@@ -159,6 +159,9 @@ def test_capacity_dry_run_persists_report(tmp_path):
         "role_latent_dim": 5,
         "max_mailbox_neighbors": 6,
         "role_mode": "legacy_discrete",
+        "mailbox_schema_version": 1,
+        "mailbox_slot_order": "sender_id_ascending_compact_v1",
+        "mailbox_link_mode": "firmware_constant_q7_127",
     }
     assert report["schema"] == "autorole.capacity-search"
     assert report["schema_version"] == 2

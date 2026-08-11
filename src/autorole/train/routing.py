@@ -33,12 +33,15 @@ def route_neighbor_messages(
     topology: Topology | None = None,
     *,
     link_quality_mode: str = "firmware_constant",
+    simulation_only: bool = False,
     sender_active: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     if meta_dim < 4:
         raise ValueError("deployable mailbox routing requires at least four metadata values")
     if link_quality_mode not in {"firmware_constant", "edge_weight"}:
         raise ValueError(f"unknown link quality mode: {link_quality_mode}")
+    if link_quality_mode == "edge_weight" and not simulation_only:
+        raise ValueError("edge_weight link quality is simulation-only")
     batch, node_count, message_dim = outgoing.shape
     if sender_active is not None:
         if sender_active.shape != (batch, node_count):
@@ -80,6 +83,7 @@ def route_neighbor_messages(
             for source in topology.neighbors[destination]
             if int(source) >= 0
         ]
+    edges.sort(key=lambda item: (item[1], item[0]))
     weights = data.edge_weight
     for source, destination, edge_index in edges:
         if not (0 <= source < node_count and 0 <= destination < node_count):

@@ -116,6 +116,16 @@ class IntegerAutoRoleReference:
             macros.get("AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7", 0) == 1
         ):
             raise ValueError("role-message macro disagrees with the Q7 contract")
+        role_action_continuous = (
+            macros.get("AUTOROLE_ROLE_ACTION_CONTRACT_CONTINUOUS_Q7_V1", 0) == 1
+        )
+        role_action_legacy = (
+            macros.get("AUTOROLE_ROLE_ACTION_CONTRACT_LEGACY_Q8_V1", 0) == 1
+        )
+        if role_action_continuous == role_action_legacy:
+            raise ValueError("header must declare exactly one role action contract")
+        if role_action_continuous != self.continuous_role_message:
+            raise ValueError("role action macro disagrees with the Q7 contract")
         self.conditional_head_execution = (
             macros.get("AUTOROLE_CONDITIONAL_HEAD_EXECUTION", 0) == 1
         )

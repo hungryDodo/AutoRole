@@ -123,6 +123,7 @@ def test_integer_reconstruction_rejects_header_checkpoint_mismatch(
 
 def test_integer_mailbox_compacts_dropped_topology_slots(tmp_path: Path) -> None:
     _, checkpoint = _fixture()
+    checkpoint["cfg"]["hardware"]["max_mailbox_neighbors"] = 2
     checkpoint_path = tmp_path / "ptq.pt"
     torch.save(checkpoint, checkpoint_path)
     header = tmp_path / "weights_autorole.h"

@@ -58,7 +58,7 @@ def _identity(report: dict) -> dict:
         "topology": {
             "provenance": report["topology_provenance"],
             "sha256": report["topology_sha256"],
-            "mailbox_slot_order": "destination_incoming_source_order",
+            "mailbox_slot_order": "sender_id_ascending_compact_v1",
         },
         "provenance": {
             "processed_fingerprint": report["export_data_fingerprint"],

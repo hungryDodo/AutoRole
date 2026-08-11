@@ -9,8 +9,14 @@ from pathlib import Path
 from typing import Mapping
 
 from autorole.train.deployable_contracts import RESOURCE_KERNELS
+from autorole.hardware.boot_contract import validate_boot_quantization
 from autorole.hardware.profile_summary import summarize_profile_jsonl
 from autorole.utils.provenance import verify_file_evidence
+
+
+_ROLE_MODES = frozenset({"continuous", "legacy_discrete"})
+_MAILBOX_SLOT_ORDER = "sender_id_ascending_compact_v1"
+_MAILBOX_LINK_MODE = "firmware_constant_q7_127"
 
 
 def _sha256(value: object, label: str) -> str:
@@ -37,6 +43,12 @@ def _finite_positive(value: object, label: str) -> float:
     if not math.isfinite(number) or number <= 0:
         raise ValueError(f"{label} must be finite and positive")
     return number
+
+
+def _role_mode(value: object, label: str) -> str:
+    if value not in _ROLE_MODES:
+        raise ValueError(f"{label} must be a canonical role mode")
+    return str(value)
 
 
 def _thread_bytes(value: object, label: str) -> dict[str, int]:
@@ -141,6 +153,7 @@ def _validate_measurement(row: Mapping[str, object], *, paper_eligible: bool) ->
         raise ValueError("runtime measurement is missing its boot contract")
     validated_boot = {
         **dict(boot),
+        "role_mode": _role_mode(boot.get("role_mode"), "runtime BOOT role_mode"),
         "cycle_hz": _positive_integer(boot.get("cycle_hz"), "runtime cycle_hz"),
         "profile_hz": _positive_integer(boot.get("profile_hz"), "runtime profile_hz"),
         "activation_workspace_bytes": _nonnegative_integer(
@@ -149,7 +162,31 @@ def _validate_measurement(row: Mapping[str, object], *, paper_eligible: bool) ->
         "kernel_scratch_bytes": _nonnegative_integer(
             boot.get("kernel_scratch_bytes"), "kernel scratch"
         ),
+        "role_action_contract": boot.get("role_action_contract"),
+        "mailbox_schema_version": _positive_integer(
+            boot.get("mailbox_schema_version"), "mailbox schema"
+        ),
+        "mailbox_slot_order": boot.get("mailbox_slot_order"),
+        "mailbox_link_mode": boot.get("mailbox_link_mode"),
+        "message_dim": _positive_integer(boot.get("message_dim"), "message dimension"),
+        "max_mailbox_neighbors": _positive_integer(
+            boot.get("max_mailbox_neighbors"), "mailbox neighbor capacity"
+        ),
+        "meta_dim": _positive_integer(boot.get("meta_dim"), "mailbox metadata dimension"),
+        "quantization_contract": boot.get("quantization_contract"),
+        "task_output_scale_log2": boot.get("task_output_scale_log2"),
     }
+    validated_boot["quantization_contract"], validated_boot[
+        "task_output_scale_log2"
+    ] = validate_boot_quantization(
+        validated_boot["quantization_contract"],
+        validated_boot["role_mode"],
+        validated_boot["task_output_scale_log2"],
+    )
+    if validated_boot["mailbox_slot_order"] != _MAILBOX_SLOT_ORDER:
+        raise ValueError("runtime BOOT has an unsupported mailbox slot order")
+    if validated_boot["mailbox_link_mode"] != _MAILBOX_LINK_MODE:
+        raise ValueError("runtime BOOT has an undeployable mailbox link mode")
 
     metrics = row.get("metrics")
     if not isinstance(metrics, Mapping):
@@ -188,6 +225,7 @@ def _validate_measurement(row: Mapping[str, object], *, paper_eligible: bool) ->
         raise ValueError("runtime raw trace is missing the declared node BOOT")
     raw_boot = node_profile.get("boot_contract")
     required_boot = {
+        "role_mode": validated_boot["role_mode"],
         "cycle_hz": validated_boot["cycle_hz"],
         "profile_hz": validated_boot["profile_hz"],
         "base_ms": validated_workload["base_period_ms"],
@@ -196,6 +234,15 @@ def _validate_measurement(row: Mapping[str, object], *, paper_eligible: bool) ->
         "kernel_scratch": validated_boot["kernel_scratch_bytes"],
         "activation_workspace": validated_boot["activation_workspace_bytes"],
         "cmsis_message_batch": batch,
+        "role_action_contract": validated_boot["role_action_contract"],
+        "mailbox_schema": validated_boot["mailbox_schema_version"],
+        "mailbox_slot_order": validated_boot["mailbox_slot_order"],
+        "mailbox_link_mode": validated_boot["mailbox_link_mode"],
+        "message_dim": validated_boot["message_dim"],
+        "max_neighbors": validated_boot["max_mailbox_neighbors"],
+        "meta_dim": validated_boot["meta_dim"],
+        "quant": validated_boot["quantization_contract"],
+        "task_scale_log2": validated_boot["task_output_scale_log2"],
     }
     if kernel == "cmsis_s8_s32_tile":
         required_boot["cmsis_tile"] = int(tile)
@@ -314,6 +361,43 @@ def validate_deployable_runtime_join(
         paper_eligible=report_provenance.get("paper_eligible") is True,
     )
     boot = validated.get("boot_contract", {})
+    model_io = contract.get("model_io_contract")
+    if not isinstance(model_io, Mapping):
+        raise ValueError("resource deployment contract is missing model I/O identity")
+    resource_role_mode = _role_mode(
+        model_io.get("role_mode"), "resource role mode"
+    )
+    if boot.get("role_mode") != resource_role_mode:
+        raise ValueError("runtime BOOT and resource role mode disagree")
+    resource_quant = contract.get("quantization_contract")
+    resource_quant_runtime = contract.get("quantization_runtime_contract")
+    if not isinstance(resource_quant_runtime, Mapping):
+        raise ValueError("resource deployment contract is missing quantization runtime identity")
+    resource_quant, resource_task_scale = validate_boot_quantization(
+        resource_quant,
+        resource_role_mode,
+        resource_quant_runtime.get("task_output_scale_log2"),
+    )
+    if (
+        boot.get("quantization_contract") != resource_quant
+        or boot.get("task_output_scale_log2") != resource_task_scale
+    ):
+        raise ValueError("runtime BOOT and resource quantization contract disagree")
+    required_mailbox = {
+        "mailbox_schema_version": model_io.get("mailbox_schema_version"),
+        "mailbox_slot_order": model_io.get("mailbox_slot_order"),
+        "mailbox_link_mode": model_io.get("mailbox_link_mode"),
+        "message_dim": model_io.get("message_dim"),
+        "max_mailbox_neighbors": model_io.get("max_mailbox_neighbors"),
+        "meta_dim": model_io.get("meta_dim"),
+    }
+    if any(boot.get(name) != value for name, value in required_mailbox.items()):
+        raise ValueError("runtime BOOT and resource mailbox contract disagree")
+    role_contract = contract.get("role_contract")
+    if not isinstance(role_contract, Mapping) or boot.get("role_action_contract") != role_contract.get(
+        "action_decoder_contract"
+    ):
+        raise ValueError("runtime BOOT and resource role action contract disagree")
     if boot.get("activation_workspace_bytes") != estimates.get(
         "activation_workspace_bytes_estimate"
     ):

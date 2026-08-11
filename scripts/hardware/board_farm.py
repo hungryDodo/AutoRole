@@ -35,6 +35,7 @@ MODEL_MACROS = (
     "MSG_EMBED_DIM",
     "STATE_DEPTH",
     "ROLE_COUNT",
+    "MAX_NEIGHBORS",
 )
 
 

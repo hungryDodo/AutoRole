@@ -33,12 +33,26 @@ def test_runtime_join_keeps_sram_components_separate_and_adds_latency_axis(
     )
     _, resource_provenance = load_resource_report(resource_path)
     estimates = resource["estimates"]
+    deployment = resource["deployment_contract"]
+    model_io = deployment["model_io_contract"]
+    role_mode = model_io["role_mode"]
+    role_action_contract = deployment["role_contract"]["action_decoder_contract"]
+    quantization_contract = deployment["quantization_contract"]
+    task_scale_log2 = deployment["quantization_runtime_contract"][
+        "task_output_scale_log2"
+    ]
     raw = tmp_path / "runtime.jsonl"
     raw.write_text(
         "\n".join(
             json.dumps({"line": line})
             for line in (
-                "AR1 BOOT node=3 cycle_hz=32768 profile_hz=64000000 "
+                f"AR1 BOOT node=3 quant={quantization_contract} "
+                f"task_scale_log2={task_scale_log2} role_mode={role_mode} "
+                f"role_action_contract={role_action_contract} mailbox_schema={model_io['mailbox_schema_version']} "
+                f"mailbox_slot_order={model_io['mailbox_slot_order']} "
+                f"mailbox_link_mode={model_io['mailbox_link_mode']} "
+                f"message_dim={model_io['message_dim']} max_neighbors={model_io['max_mailbox_neighbors']} meta_dim={model_io['meta_dim']} cycle_hz=32768 "
+                "profile_hz=64000000 "
                 f"base_ms={resource['schedule']['base_period_ms']} "
                 f"inference_stride={resource['schedule']['inference_stride']} "
                 f"kernel={resource['deployment_contract']['kernel']} "
@@ -79,6 +93,16 @@ def test_runtime_join_keeps_sram_components_separate_and_adds_latency_axis(
             "neighbor_histogram": {"0": 1},
         },
         "boot_contract": {
+            "role_mode": role_mode,
+            "quantization_contract": quantization_contract,
+            "task_output_scale_log2": task_scale_log2,
+            "role_action_contract": role_action_contract,
+            "mailbox_schema_version": model_io["mailbox_schema_version"],
+            "mailbox_slot_order": model_io["mailbox_slot_order"],
+            "mailbox_link_mode": model_io["mailbox_link_mode"],
+            "message_dim": model_io["message_dim"],
+            "max_mailbox_neighbors": model_io["max_mailbox_neighbors"],
+            "meta_dim": model_io["meta_dim"],
             "cycle_hz": 32_768,
             "profile_hz": 64_000_000,
             "activation_workspace_bytes": estimates[

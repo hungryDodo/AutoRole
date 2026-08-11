@@ -30,6 +30,36 @@
 #error "weights_autorole.h must declare exactly one supported Q7 numerical contract"
 #endif
 
+#if !defined(AUTOROLE_ROLE_REPRESENTATION_LEGACY_ONE_HOT) || \
+    !defined(AUTOROLE_ROLE_REPRESENTATION_CONTINUOUS_Q7)
+#error "weights_autorole.h must declare the generated role representation contract"
+#endif
+
+#if (AUTOROLE_ROLE_REPRESENTATION_LEGACY_ONE_HOT + \
+     AUTOROLE_ROLE_REPRESENTATION_CONTINUOUS_Q7) != 1
+#error "weights_autorole.h must declare exactly one role representation"
+#endif
+
+#if AUTOROLE_ROLE_REPRESENTATION_CONTINUOUS_Q7 != \
+    AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
+#error "generated role representation and message contracts disagree"
+#endif
+
+#if !defined(AUTOROLE_ROLE_ACTION_CONTRACT_CONTINUOUS_Q7_V1) || \
+    !defined(AUTOROLE_ROLE_ACTION_CONTRACT_LEGACY_Q8_V1)
+#error "weights_autorole.h must declare the generated role action contract"
+#endif
+
+#if (AUTOROLE_ROLE_ACTION_CONTRACT_CONTINUOUS_Q7_V1 + \
+     AUTOROLE_ROLE_ACTION_CONTRACT_LEGACY_Q8_V1) != 1
+#error "weights_autorole.h must declare exactly one role action contract"
+#endif
+
+#if AUTOROLE_ROLE_ACTION_CONTRACT_CONTINUOUS_Q7_V1 != \
+    AUTOROLE_ROLE_REPRESENTATION_CONTINUOUS_Q7
+#error "generated role action and representation contracts disagree"
+#endif
+
 #if AUTOROLE_QUANT_CONTRACT_Q7_V1 && AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
 #error "legacy_q7_v1 requires argmax one-hot message conditioning"
 #endif
@@ -356,6 +386,22 @@ const char* autorole_quant_contract_name() {
   return "continuous_q7_v2";
 #else
   return "legacy_q7_v1";
+#endif
+}
+
+const char* autorole_role_mode_name() {
+#if AUTOROLE_ROLE_REPRESENTATION_CONTINUOUS_Q7
+  return "continuous";
+#else
+  return "legacy_discrete";
+#endif
+}
+
+const char* autorole_role_action_contract_name() {
+#if AUTOROLE_ROLE_ACTION_CONTRACT_CONTINUOUS_Q7_V1
+  return "continuous_q7_role_decoder_v1";
+#else
+  return "legacy_q8_role_table_v1";
 #endif
 }
 

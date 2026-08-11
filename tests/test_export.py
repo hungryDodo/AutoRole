@@ -1,5 +1,6 @@
 from pathlib import Path
 import torch
+import pytest
 
 from autorole.data.types import NormalizationStats, SensorGraphData, SplitInfo, save_sensor_graph
 from autorole.export.calibration import (
@@ -23,6 +24,7 @@ def test_export_header(tmp_path):
     assert 'AUTOROLE_META_DIM' in text
     assert 'AUTOROLE_SENSOR_EMBED_DIM' in text
     assert 'AUTOROLE_MSG_EMBED_DIM' in text
+    assert '#define AUTOROLE_MAX_NEIGHBORS 6' in text
     assert '#define AUTOROLE_STATE_DEPTH 2' in text
     assert '#elif AUTOROLE_SENSOR_DIM != 3' in text
     assert 'AUTOROLE_SENSOR_DIM disagrees with exported weights' in text
@@ -30,12 +32,20 @@ def test_export_header(tmp_path):
     assert '#define AUTOROLE_QUANT_CONTRACT_Q7_V1 1' in text
     assert '#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 0' in text
     assert '#define AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7 0' in text
+    assert '#define AUTOROLE_ROLE_ACTION_CONTRACT_LEGACY_Q8_V1 1' in text
     assert '#define AUTOROLE_Q7_FRACTION_BITS 7' in text
     assert '#define AUTOROLE_EXPORT_HAS_TRAINED_CHECKPOINT 0' in text
     assert '#define AUTOROLE_EXPORT_QAT_Q7 0' in text
     assert 'static const uint8_t autorole_legacy_action_table_q8[25]' in text
     assert '{15, 0, 15, 0, 0, 63, 63, 63, 26, 26' in text
     assert 'rounding=half_away_from_zero' in text
+
+
+def test_export_rejects_simulation_only_edge_weight_link_contract(tmp_path):
+    cfg = load_config('configs/default.yaml')
+    cfg.setdefault('hardware', {})['mailbox_link_quality_mode'] = 'edge_weight'
+    with pytest.raises(ValueError, match='simulation-only'):
+        export_model_header(cfg, None, tmp_path / 'weights.h')
 
 
 def test_export_uses_checkpoint_config_for_model_shape(tmp_path):
@@ -63,6 +73,7 @@ def test_export_uses_checkpoint_config_for_model_shape(tmp_path):
     text = out.read_text()
     assert '#define AUTOROLE_HIDDEN_DIM 8' in text
     assert '#define AUTOROLE_MESSAGE_DIM 4' in text
+    assert '#define AUTOROLE_MAX_NEIGHBORS 6' in text
     assert '#define AUTOROLE_EXPORT_HAS_TRAINED_CHECKPOINT 1' in text
     assert '#define AUTOROLE_EXPORT_DATA_FINGERPRINT "fixture-data-fingerprint"' in text
     assert '#define AUTOROLE_EXPORT_CHECKPOINT_STAGE "qat"' in text
@@ -80,6 +91,7 @@ def test_continuous_role_export_declares_v2_message_contract(tmp_path):
     assert '#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3 0' in text
     assert '#define AUTOROLE_TASK_OUTPUT_SCALE_LOG2 0' in text
     assert '#define AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7 1' in text
+    assert '#define AUTOROLE_ROLE_ACTION_CONTRACT_CONTINUOUS_Q7_V1 1' in text
     assert '#define AUTOROLE_EXPORT_CHECKPOINT_SHA256 "untrained"' in text
 
 

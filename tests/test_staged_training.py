@@ -323,6 +323,7 @@ def test_neighbor_routing_uses_sources_and_preserves_gradients() -> None:
         slots=2,
         meta_dim=4,
         link_quality_mode="edge_weight",
+        simulation_only=True,
     )
     assert torch.equal(messages[0, 1], outgoing.detach()[0, [0, 2]])
     assert torch.allclose(metadata[0, 1, :, 2], torch.tensor([0.25, 0.75]))
@@ -330,6 +331,18 @@ def test_neighbor_routing_uses_sources_and_preserves_gradients() -> None:
     assert torch.equal(outgoing.grad[0, 1], torch.zeros(2))
     assert torch.equal(outgoing.grad[0, 0], torch.ones(2))
     assert torch.equal(outgoing.grad[0, 2], torch.ones(2))
+
+
+def test_edge_weight_link_quality_requires_explicit_simulation_scope() -> None:
+    outgoing = torch.zeros(1, 2, 1)
+    data = SimpleNamespace(
+        edge_index=np.asarray([[0], [1]], dtype=np.int64),
+        edge_weight=np.asarray([0.25], dtype=np.float32),
+    )
+    with pytest.raises(ValueError, match="simulation-only"):
+        _route_neighbor_messages(
+            outgoing, data, slots=1, meta_dim=4, link_quality_mode="edge_weight"
+        )
 
 
 def test_neighbor_routing_marks_inactive_sender_payload_invalid() -> None:

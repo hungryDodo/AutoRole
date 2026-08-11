@@ -15,6 +15,7 @@ from autorole.hardware.release_frontier_certificate import (
     EXPECTED_CANDIDATE_COUNT,
     EXPECTED_FIT_COUNT,
     EXPECTED_STACK_BYTES,
+    EXPECTED_UNIQUE_DENSE_DIMENSION_COUNT,
     EXPECTED_UNIQUE_SHAPE_COUNT,
     KernelVariant,
     FIRMWARE_SOURCE_SHA256,
@@ -172,13 +173,17 @@ def _run_case(library: ctypes.CDLL, case) -> int:
 def test_report_certificate_binds_all_retained_resource_evidence() -> None:
     report = validate_frontier_reports(REPORT_ROOT)
     assert report.candidate_count == EXPECTED_CANDIDATE_COUNT == 48
-    assert report.fit_count == EXPECTED_FIT_COUNT == 28
+    assert report.fit_count == EXPECTED_FIT_COUNT == 24
     assert report.unique_shape_count == EXPECTED_UNIQUE_SHAPE_COUNT == 16
-    assert report.unique_dense_dimension_count == 76
+    assert (
+        report.unique_dense_dimension_count
+        == EXPECTED_UNIQUE_DENSE_DIMENSION_COUNT
+        == 76
+    )
     assert report.stack_bytes_by_candidate == (EXPECTED_STACK_BYTES,)
-    assert report.minimum_fit_flash_free_bytes == 32976
-    assert report.minimum_fit_release_headroom_bytes == 208
-    assert report.maximum_fit_static_ram_bytes == 18140
+    assert report.minimum_fit_flash_free_bytes == 33196
+    assert report.minimum_fit_release_headroom_bytes == 428
+    assert report.maximum_fit_static_ram_bytes == 17660
     assert report.workspace_mismatch_count == 0
     assert report.release_fit_mismatch_count == 0
 
@@ -334,4 +339,4 @@ def test_full_kernel_tile_batch_matrix_is_zero_lsb_and_release_qualified(
     assert numeric.variant_count == 8
     assert numeric.case_count == 1976
     assert final.release_qualified is True
-    assert final.report.fit_count == 28
+    assert final.report.fit_count == 24
