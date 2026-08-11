@@ -3471,3 +3471,16 @@
   metadata with `original_elf_retained=false`; rebuild ELF SHA is
   `bea964a624446de99c66a7740a92c5a2418b1e9be3ae06ef29942ceba64115be` and is marked
   `path_dependent_not_identity`.
+
+## 2026-08-11 G0 Final Independent Acceptance
+
+- Independent review covered clean commit `b0dc51c` and found no implementation, attribution,
+  privacy, test, evidence-registry, release-certificate, node-0 acceptance or sealed-data defect.
+  The only revision was two stale G1 review-status sentences.
+- Commit `4371194` changed only the public findings status. The same reviewer verified its parent,
+  exact documentation-only diff, human attribution and clean tree, then issued final `G0 = GO`
+  and `G1 = GO`.
+- The accepted boundary is repository/evidence consistency plus v3 lifecycle/code plumbing. The
+  v3 plan remains `execute_authorized=false`, `ready_to_execute=false`, with no approval artifact
+  and no formal result. G2 must use a separately frozen and independently reviewed approval before
+  opening S1/S2; S3/S4 remain sealed.

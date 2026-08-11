@@ -11,10 +11,11 @@ The detailed convergence plan and internal technical report are private local in
 Git-ignored `.researchops/` tree. They must not be committed or pushed. Public planning files record
 only implementation state, evidence boundaries and reproducible commands suitable for collaborators.
 
-## Current Phase: Phase 0 / G0 Final Verification
+## Current Phase: G2 One-Shot Approval Preparation
 
-No formal OPPORTUNITY execution, S3/S4 access, hardware capture or PPK2 actuation is authorized
-while G0 is open.
+G0 repository/evidence consistency and G1 lifecycle/code acceptance are independently complete.
+No formal OPPORTUNITY execution is authorized until a separate immutable G2 approval artifact is
+created and independently reviewed. G2 is limited to S1/S2; S3/S4 remain sealed.
 
 ### Completed
 
@@ -41,13 +42,16 @@ while G0 is open.
   a source-bound, data-free and non-executable dry plan; no closed experiment was rerun.
 - The fresh current-worktree software suite passes `1021 passed, 2 skipped`; the two skips are
   intentional existing platform/tooling skips, not hidden failures.
+- Independent final review accepted G0 on clean commit `4371194`; it also confirmed G1 lifecycle/
+  code acceptance while preserving `execute_authorized=false`, `ready_to_execute=false` and no
+  formal result.
 
 ### In Progress
 
-1. Run claim/link/privacy lint, remove only disposable caches, and commit the final public planning
-   state. Private `.researchops` plans, reports, ZIPs and hardware evidence remain ignored.
-2. Obtain one independent G0 review over the clean, committed tree. G2 remains unauthorized until
-   a separate immutable approval artifact is created and reviewed.
+1. Create the private, immutable G2 approval artifact from the accepted data-free dry plan without
+   changing seed, K, features, optimizer, thresholds or failure action.
+2. Independently review the authorized plan and exact source/runtime bindings before any S1/S2
+   access. Execute at most once only after that review passes.
 
 ### G0 Acceptance
 
@@ -70,9 +74,9 @@ while G0 is open.
 
 ## Next Gate Sequence
 
-1. G0 repository and evidence consistency.
-2. G1 v3 code/lifecycle acceptance with zero sealed-data access.
-3. One G2 S1/S2 nested-OOF execution under an immutable approved plan.
+1. G0 repository and evidence consistency. **Complete.**
+2. G1 v3 code/lifecycle acceptance with zero sealed-data access. **Complete.**
+3. One G2 S1/S2 nested-OOF execution under an immutable approved plan. **Preparing approval.**
 4. If G2 passes, freeze an allowed-local selector and enter constrained MARL; if it fails, close
    that selector family and move to the preregistered actor-observable persistent-fault task.
 

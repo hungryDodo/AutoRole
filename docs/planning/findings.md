@@ -2358,3 +2358,13 @@
   numbers, with the rebuilt ELF/map recorded as provenance rather than flashed identity.
 - This evidence remains one-board build/program/verify/BOOT contract attestation only. It does not
   support latency, stability, five-board, radio, task-quality or energy claims.
+
+## 2026-08-11 G0 And G1 Are Accepted, But Do Not Imply G2 Authority
+
+- Independent review accepted the clean repository/evidence state and the data-free v3 lifecycle
+  after one documentation-only status correction. This closes G0 and G1.
+- Lifecycle acceptance is not execution approval. An immutable external approval must bind the
+  exact plan, source/runtime closure, allowed S1/S2 members, one-shot policy and frozen science
+  fields before the formal gate may run.
+- S3 is already route-selection evidence and is not pristine; S4 remains the final unopened
+  subject. Neither may be accessed by the G2 S1/S2 execution.
