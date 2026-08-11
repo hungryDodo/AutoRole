@@ -111,6 +111,13 @@ The host runner must own new artifacts as the invoking human user even when a pr
 container supplies temporary serial permissions. Root-owned experiment directories are not an
 acceptable steady-state workflow.
 
+### Latency gate semantics
+
+The 20 ms runtime gate applies to each profiled `AR1 STEP` inference invocation, separately for
+the required empty and four-neighbor mailbox phases. The linear p95 must be **strictly** below
+20 ms; `inference_stride` changes the cadence between calls and does not multiply or otherwise
+relax that per-call deadline.
+
 ### Acceptance matrix
 
 The fixed-DUT reflash-and-measure loop is considered unattended only after all of these pass:

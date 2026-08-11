@@ -70,3 +70,16 @@ The role table is in `configs/default.yaml` and mirrored in `firmware/nrf52840/s
 - Offline logs: ring-buffer or serial dumps after an experiment.
 
 The paper must not count debug telemetry as algorithm communication.
+
+## Deployment evidence vocabulary
+
+Capacity-screen `G` and exact trained `G` are different artifacts. Capacity `G` is the deterministic
+untrained shape probe (`269,311` parameters; `300,804` B linked Flash), whereas exact trained `G`
+is the checkpoint-bound fold-0/seed-7 QAT artifact (`268,863` parameters; `300,416` B linked Flash
+and `14,932` B static SRAM). A shape name alone must never transfer capacity, quality, parity,
+latency, or energy evidence between them.
+
+The current 20 ms board gate is per `AR1 STEP` inference call in each required mailbox phase: its
+linear p95 must be strictly below 20 ms, with the configured stack minimum also satisfied.
+`inference_stride` changes invocation cadence only; it neither multiplies nor relaxes that per-call
+deadline.

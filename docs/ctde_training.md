@@ -94,10 +94,11 @@ The deployable actor signature contains only local sensor values/masks, recurren
 allowed-neighbor mailbox. The generic centralized critic receives the training batch of node
 sensors/masks and optionally critic-only global features; it reduces a variable node set with
 masked mean/max pooling. In real replay, `critic_mode=rmappo` uses that feed-forward team-value
-critic, while `critic_mode=ippo` uses a shared per-node critic with only local sensor/mask input.
-Both currently use team-mean rewards, and IPPO shares parameters rather than creating one network
-per node. The actor remains shared and local in both cases. The centralized teacher is another
-training-only module and is not an actor input.
+critic and computes GAE from the team-mean reward; its resulting advantage is broadcast to the
+shared local actors. `critic_mode=ippo` uses a shared per-node critic with only local sensor/mask
+input and computes per-node GAE from each node's realized reward. IPPO shares parameters rather
+than creating one network per node. The actor remains shared and local in both cases. The
+centralized teacher is another training-only module and is not an actor input.
 
 Consequently, a global event label, clean target, topology statistic or fault state may supervise
 the teacher/critic, but cannot be passed to a deployed role-update trigger. If a global event score
@@ -128,7 +129,8 @@ Energy-profile schema v2 separates five scheduled action terms from five realize
 received messages, received payload elements, role updates, role-switch L1 distance and fault
 recovery. Every term carries a source and evidence class, and the profile fixes a positive
 normalization reference so adding a newly measured term does not silently rescale the existing
-reward. The PPO coefficient remains dimensionless and multiplies normalized realized energy.
+reward. The replay-PPO coefficient remains dimensionless and multiplies normalized realized
+energy; it is not a supervised Stage-3 loss term.
 
 The provisional node-0 profile measures compute, uses explicit proxies for sensing,
 communication and outgoing message work, and leaves all newly introduced event weights at zero

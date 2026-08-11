@@ -33,7 +33,9 @@ change actor structure.
 
 ### Stage 3: role-gated student
 
-Role gates are enabled. The model is trained with task, distillation, energy, communication, role-budget, role-smoothness, and damage losses.
+Role gates are enabled. In the official `autorole` stage, the supervised objective is task loss,
+optional frozen-teacher distillation loss, and a continuous-action budget loss. It does not include
+energy, communication, role-smoothness, or damage losses.
 
 ### Stage 4: firmware-aligned QAT
 
@@ -48,13 +50,13 @@ state is frozen. Exported integer/C++ parity remains a separate acceptance gate.
 ```text
 L = L_task
   + lambda_distill * L_teacher
-  + lambda_energy * L_energy
-  + lambda_comm * L_comm
-  + lambda_role * L_role
-  + lambda_damage * L_damage
+  + lambda_role_budget * L_continuous_action_budget
 ```
 
-`L_task` includes reconstruction, event-region detection, and derived localization losses depending on the experiment mode.
+`L_task` includes reconstruction, event-region detection, and derived localization losses depending on the experiment mode. The frozen-teacher term is zero when no teacher is configured.
+
+Energy is instead charged by replay PPO through the realized action/event cost interface and its
+dimensionless coefficient; scheduled gate values and realized work remain distinct there.
 
 ## CTDE/MARL path
 
