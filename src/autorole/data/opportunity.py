@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 import hashlib
 import io
+import os
 from pathlib import Path
 import re
-from typing import BinaryIO, Iterable, TextIO
+import stat
+from typing import BinaryIO, Iterable, Iterator, TextIO
 import zipfile
 
 import numpy as np
@@ -78,12 +81,39 @@ def opportunity_root(data_root: str | Path | None = None) -> Path:
     return dataset_dir(data_root, "opportunity")
 
 
-def _sha256_path(path: Path) -> str:
+def _sha256_stream(source: BinaryIO) -> str:
     digest = hashlib.sha256()
-    with path.open("rb") as source:
-        for chunk in iter(lambda: source.read(1024 * 1024), b""):
-            digest.update(chunk)
+    for chunk in iter(lambda: source.read(1024 * 1024), b""):
+        digest.update(chunk)
     return digest.hexdigest()
+
+
+@contextmanager
+def _verified_archive(path: Path) -> Iterator[tuple[zipfile.ZipFile, os.stat_result]]:
+    """Keep archive validation and member reads on one no-follow descriptor."""
+
+    nofollow = getattr(os, "O_NOFOLLOW", None)
+    if nofollow is None:
+        raise RuntimeError("OPPORTUNITY archive loading requires O_NOFOLLOW")
+    descriptor = os.open(path, os.O_RDONLY | os.O_CLOEXEC | nofollow)
+    with os.fdopen(descriptor, "rb") as source:
+        before = os.fstat(source.fileno())
+        if not stat.S_ISREG(before.st_mode):
+            raise ValueError("OPPORTUNITY archive must be a regular file")
+        initial_sha256 = _sha256_stream(source)
+        if initial_sha256 != ARCHIVE_SHA256 or before.st_size != ARCHIVE_SIZE_BYTES:
+            raise ValueError("OPPORTUNITY archive hash or size mismatch")
+        source.seek(0)
+        with zipfile.ZipFile(source) as archive:
+            yield archive, before
+        source.seek(0)
+        final_sha256 = _sha256_stream(source)
+        after = os.fstat(source.fileno())
+        identity = lambda value: (
+            value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns
+        )
+        if identity(after) != identity(before) or final_sha256 != initial_sha256:
+            raise ValueError("OPPORTUNITY archive changed while loading")
 
 
 def parse_opportunity_column_schema(text: str) -> OpportunityColumnSchema:
@@ -297,17 +327,14 @@ def _load_official_subjects(
 ) -> SensorGraphData:
     root = opportunity_root(data_root)
     archive_path = root / "_downloads" / ARCHIVE_NAME
-    if not archive_path.is_file():
-        raise FileNotFoundError(archive_path)
-    actual_sha256 = _sha256_path(archive_path)
-    if actual_sha256 != ARCHIVE_SHA256:
-        raise ValueError(f"OPPORTUNITY archive hash mismatch: {actual_sha256}")
-    if archive_path.stat().st_size != ARCHIVE_SIZE_BYTES:
-        raise ValueError("OPPORTUNITY archive size mismatch")
     expected_files = official_data_members(subjects)
     member_sha256: dict[str, str] = {}
-    with zipfile.ZipFile(archive_path) as archive:
-        members = set(archive.namelist())
+    opened_member_sha256: dict[str, str] = {}
+    with _verified_archive(archive_path) as (archive, archive_stat):
+        member_names = archive.namelist()
+        if len(member_names) != len(set(member_names)):
+            raise ValueError("OPPORTUNITY archive contains duplicate member names")
+        members = set(member_names)
         schema_member = f"{ARCHIVE_PREFIX}/column_names.txt"
         legend_member = f"{ARCHIVE_PREFIX}/label_legend.txt"
         missing = sorted(set(expected_files + [schema_member, legend_member]) - members)
@@ -315,15 +342,21 @@ def _load_official_subjects(
             raise ValueError(f"OPPORTUNITY archive is missing official members: {missing}")
         schema_bytes = archive.read(schema_member)
         legend_bytes = archive.read(legend_member)
-        if hashlib.sha256(schema_bytes).hexdigest() != COLUMN_SCHEMA_SHA256:
+        schema_sha256 = hashlib.sha256(schema_bytes).hexdigest()
+        legend_sha256 = hashlib.sha256(legend_bytes).hexdigest()
+        if schema_sha256 != COLUMN_SCHEMA_SHA256:
             raise ValueError("OPPORTUNITY column schema SHA-256 mismatch")
-        if hashlib.sha256(legend_bytes).hexdigest() != LABEL_LEGEND_SHA256:
+        if legend_sha256 != LABEL_LEGEND_SHA256:
             raise ValueError("OPPORTUNITY label legend SHA-256 mismatch")
+        opened_member_sha256[schema_member] = schema_sha256
+        opened_member_sha256[legend_member] = legend_sha256
         schema = parse_opportunity_column_schema(schema_bytes.decode("utf-8"))
         records = []
         for member in expected_files:
             member_bytes = archive.read(member)
-            member_sha256[Path(member).name] = hashlib.sha256(member_bytes).hexdigest()
+            digest = hashlib.sha256(member_bytes).hexdigest()
+            member_sha256[Path(member).name] = digest
+            opened_member_sha256[member] = digest
             selected = _read_selected(io.BytesIO(member_bytes), schema, max_rows_per_file)
             timestamps = selected[:, 0]
             if (
@@ -338,12 +371,19 @@ def _load_official_subjects(
         {
             "kind": "official_uci_archive",
             "archive": f"_downloads/{ARCHIVE_NAME}",
-            "archive_size_bytes": archive_path.stat().st_size,
+            "archive_size_bytes": archive_stat.st_size,
             "archive_sha256": ARCHIVE_SHA256,
             "column_schema_sha256": COLUMN_SCHEMA_SHA256,
             "label_legend_sha256": LABEL_LEGEND_SHA256,
+            "metadata_members": [schema_member, legend_member],
+            "metadata_member_sha256": {
+                "column_names.txt": schema_sha256,
+                "label_legend.txt": legend_sha256,
+            },
             "data_members": expected_files,
             "data_member_sha256": member_sha256,
+            "opened_members": [schema_member, legend_member, *expected_files],
+            "opened_member_sha256": opened_member_sha256,
             "timestamp_column_1_based": 1,
             "timestamp_unit": "millisecond",
             "observed_timestamp_deltas_ms": [33, 34],
@@ -352,6 +392,20 @@ def _load_official_subjects(
     )
     data.metadata["allowed_subjects"] = list(subjects)
     return data
+
+
+def opportunity_archive_evidence(
+    data_root: str | Path | None = None,
+) -> dict[str, object]:
+    """Revalidate the official archive as a regular file without opening a member."""
+
+    path = opportunity_root(data_root) / "_downloads" / ARCHIVE_NAME
+    with _verified_archive(path) as (_, status):
+        return {
+            "path": str(path.resolve()),
+            "size_bytes": status.st_size,
+            "sha256": ARCHIVE_SHA256,
+        }
 
 
 def load_opportunity_dataset(
@@ -426,6 +480,7 @@ __all__ = [
     "load_opportunity_dataset",
     "load_opportunity_fixture",
     "load_opportunity_gate_data",
+    "opportunity_archive_evidence",
     "opportunity_root",
     "parse_opportunity_column_schema",
     "official_data_members",

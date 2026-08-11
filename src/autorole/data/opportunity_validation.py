@@ -52,6 +52,10 @@ def _validate_common(data: SensorGraphData, expected_scope: str, subjects: tuple
     source = metadata.get("source")
     ranges = metadata.get("group_ranges")
     members = official_data_members(subjects)
+    metadata_members = [
+        "OpportunityUCIDataset/dataset/column_names.txt",
+        "OpportunityUCIDataset/dataset/label_legend.txt",
+    ]
     file_names = [Path(member).name for member in members]
     member_hashes = source.get("data_member_sha256") if isinstance(source, dict) else None
     if not isinstance(ranges, list) or len(ranges) != len(file_names):
@@ -95,8 +99,22 @@ def _validate_common(data: SensorGraphData, expected_scope: str, subjects: tuple
         or source.get("archive_size_bytes") != ARCHIVE_SIZE_BYTES
         or source.get("column_schema_sha256") != COLUMN_SCHEMA_SHA256
         or source.get("label_legend_sha256") != LABEL_LEGEND_SHA256
-        or source.get("data_members") != members
         or not isinstance(member_hashes, dict)
+        or source.get("metadata_members") != metadata_members
+        or source.get("metadata_member_sha256") != {
+            "column_names.txt": COLUMN_SCHEMA_SHA256,
+            "label_legend.txt": LABEL_LEGEND_SHA256,
+        }
+        or source.get("data_members") != members
+        or source.get("opened_members") != metadata_members + members
+        or source.get("opened_member_sha256") != {
+            metadata_members[0]: COLUMN_SCHEMA_SHA256,
+            metadata_members[1]: LABEL_LEGEND_SHA256,
+            **{
+                member: member_hashes.get(Path(member).name)
+                for member in members
+            },
+        }
         or set(member_hashes) != set(file_names)
         or any(
             not isinstance(value, str)

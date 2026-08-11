@@ -25,6 +25,7 @@ from autorole.train.opportunity_pair_interaction_model import (
     StaticAnchoredBilinearModel,
     interaction_from_unique_parameters,
 )
+from autorole.train.opportunity_pair_interaction_validation import validate_unbound
 from autorole.train.opportunity_residual_model import PairBias
 from autorole.train.opportunity_selector_model import BID_FEATURE_DIM
 
@@ -65,6 +66,11 @@ def _zero_decoder() -> WeightedRidgeModel:
 
 def _zero_fit(pair_bias: PairBias, row_count: int = 1) -> BilinearFitResult:
     protocol_sha = fit_protocol_sha256(FROZEN_BILINEAR_FIT_PROTOCOL)
+    trace = (("spectral_initialization", 0.0),)
+    updates = 8
+    if row_count == 5_400:
+        trace += tuple((f"adam_epoch_{epoch}", 0.0) for epoch in range(1, 9))
+        updates = 16
     return BilinearFitResult(
         model=StaticAnchoredBilinearModel(
             pair_bias,
@@ -79,8 +85,8 @@ def _zero_fit(pair_bias: PairBias, row_count: int = 1) -> BilinearFitResult:
             final_weighted_mse=0.0,
             best_weighted_mse=0.0,
             selected_stage="zero_interaction",
-            optimizer_updates=8,
-            weighted_mse_by_stage=(("spectral_initialization", 0.0),),
+            optimizer_updates=updates,
+            weighted_mse_by_stage=trace,
             feature_rms_sha256="0" * 64,
         ),
     )
@@ -251,6 +257,13 @@ def test_full_unbound_core_preserves_nested_weights_budget_and_gate(monkeypatch)
     assert flags["failure_proves_all_pair_interaction_selectors_unrealizable"] is False
     assert result["checks"]["all"] is False
     assert result["unbound_scope_action"] == gate.FAILURE_SCOPE
+    validate_unbound(
+        result,
+        {
+            "on_pass": gate.PASS_SCOPE,
+            "on_failure": gate.FAILURE_SCOPE,
+        },
+    )
 
 
 def test_v3_uses_the_original_frozen_threshold_conjunction() -> None:

@@ -1,10 +1,16 @@
 from __future__ import annotations
 
+import hashlib
+import os
 from pathlib import Path
+from types import SimpleNamespace
+import zipfile
 
 import numpy as np
 import pytest
 import yaml
+
+import autorole.data.opportunity as opportunity
 
 from autorole.data.opportunity import (
     ACTOR_FEATURE_COLUMNS,
@@ -144,3 +150,82 @@ def test_saved_unbound_fixture_cannot_be_relabelled_official(tmp_path: Path) -> 
 
     with pytest.raises(ValueError, match="OPPORTUNITY"):
         validate_official_opportunity_data(reloaded)
+
+
+def test_official_archive_path_swap_keeps_the_verified_descriptor(
+    monkeypatch, tmp_path: Path
+) -> None:
+    root = tmp_path / "opportunity/_downloads"
+    root.mkdir(parents=True)
+    archive_path = root / opportunity.ARCHIVE_NAME
+    replacement = root / "replacement.zip"
+    member = f"{opportunity.ARCHIVE_PREFIX}/S1-ADL1.dat"
+    schema = f"{opportunity.ARCHIVE_PREFIX}/column_names.txt"
+    legend = f"{opportunity.ARCHIVE_PREFIX}/label_legend.txt"
+
+    def write_archive(path: Path, payload: bytes) -> None:
+        with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_STORED) as bundle:
+            bundle.writestr(schema, b"schema")
+            bundle.writestr(legend, b"legend")
+            bundle.writestr(member, payload)
+
+    original, swapped_payload = b"0 1\n", b"0 2\n"
+    write_archive(archive_path, original)
+    write_archive(replacement, swapped_payload)
+    assert archive_path.stat().st_size == replacement.stat().st_size
+    monkeypatch.setattr(
+        opportunity, "ARCHIVE_SHA256", hashlib.sha256(archive_path.read_bytes()).hexdigest()
+    )
+    monkeypatch.setattr(opportunity, "ARCHIVE_SIZE_BYTES", archive_path.stat().st_size)
+    monkeypatch.setattr(opportunity, "COLUMN_SCHEMA_SHA256", hashlib.sha256(b"schema").hexdigest())
+    monkeypatch.setattr(opportunity, "LABEL_LEGEND_SHA256", hashlib.sha256(b"legend").hexdigest())
+    monkeypatch.setattr(opportunity, "official_data_members", lambda _: [member])
+    monkeypatch.setattr(opportunity, "parse_opportunity_column_schema", lambda _: object())
+    monkeypatch.setattr(
+        opportunity,
+        "_read_selected",
+        lambda *_: np.asarray([[0.0], [33.0]], dtype=np.float64),
+    )
+    monkeypatch.setattr(
+        opportunity,
+        "_build_dataset",
+        lambda records, schema, source, scope: SimpleNamespace(metadata={"source": source}),
+    )
+    real_zipfile = zipfile.ZipFile
+    replaced = False
+
+    def swapping_zipfile(source, *args, **kwargs):
+        nonlocal replaced
+        if not replaced:
+            os.replace(replacement, archive_path)
+            replaced = True
+        return real_zipfile(source, *args, **kwargs)
+
+    monkeypatch.setattr(opportunity.zipfile, "ZipFile", swapping_zipfile)
+    data = opportunity._load_official_subjects(tmp_path, (1,), "test")
+    assert replaced is True
+    assert data.metadata["source"]["opened_member_sha256"][member] == hashlib.sha256(
+        original
+    ).hexdigest()
+
+
+def test_official_archive_duplicate_member_names_are_rejected(monkeypatch, tmp_path: Path) -> None:
+    root = tmp_path / "opportunity/_downloads"
+    root.mkdir(parents=True)
+    archive_path = root / opportunity.ARCHIVE_NAME
+    member = f"{opportunity.ARCHIVE_PREFIX}/S1-ADL1.dat"
+    schema = f"{opportunity.ARCHIVE_PREFIX}/column_names.txt"
+    legend = f"{opportunity.ARCHIVE_PREFIX}/label_legend.txt"
+    with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_STORED) as bundle:
+        bundle.writestr(schema, b"schema")
+        bundle.writestr(legend, b"legend")
+        bundle.writestr(member, b"0 1\n")
+        with pytest.warns(UserWarning, match="Duplicate name"):
+            bundle.writestr(member, b"0 2\n")
+    monkeypatch.setattr(
+        opportunity, "ARCHIVE_SHA256", hashlib.sha256(archive_path.read_bytes()).hexdigest()
+    )
+    monkeypatch.setattr(opportunity, "ARCHIVE_SIZE_BYTES", archive_path.stat().st_size)
+    monkeypatch.setattr(opportunity, "official_data_members", lambda _: [member])
+    with pytest.raises(ValueError, match="duplicate"):
+        opportunity._load_official_subjects(tmp_path, (1,), "test")

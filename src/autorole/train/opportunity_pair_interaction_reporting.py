@@ -91,8 +91,10 @@ def aggregate_pair_interaction(
         "gain_over_clock_only": learned_gain - gain("clock_only"),
         "schedule_shift_gain_p95": shift_p95,
         "gain_over_schedule_shift_p95": learned_gain - shift_p95,
-        "schedule_shift_retained_positive_gain": max(0.0, shift_p95)
-        / max(abs(learned_gain), np.finfo(float).eps),
+        "schedule_shift_retained_positive_gain": float(
+            max(0.0, shift_p95)
+            / max(abs(learned_gain), np.finfo(float).eps)
+        ),
     }
     counts = {
         "outer_folds": 6,

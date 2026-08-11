@@ -1,0 +1,287 @@
+"""Write-free, data-free planning contract for OPPORTUNITY v3."""
+
+from __future__ import annotations
+
+import ast
+from pathlib import Path
+from typing import Mapping
+
+import yaml
+
+from autorole.train.opportunity_pair_interaction_environment import (
+    FROZEN_TRAIN_SOURCE_SHA256_BY_GROUP,
+    numeric_runtime_evidence,
+)
+from autorole.train.opportunity_pair_interaction_publication import canonical_sha256
+from autorole.utils.provenance import file_evidence, source_snapshot
+
+
+SCHEMA = "autorole.opportunity-pair-interaction-gate.v3"
+PLAN_SCHEMA = "autorole.opportunity-pair-interaction-plan.v3"
+ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_CONTRACT = ROOT / "configs/experiments/opportunity_pair_interaction_gate_v3.yaml"
+CONTRACT_FILE_SHA256 = "af79909903acd59c9fa43fa7be67d3dbfad859347bde77b3d64e432bdf07732f"
+CONTRACT_CANONICAL_SHA256 = "21b4a879f10fa2ed8ff73b4ddfc46979139cc39584e8f7520fe5889eb16e7548"
+
+TASK_REPORT = "runs/opportunity/_exploratory/opportunity_information_gate_v1.json"
+TASK_REPORT_SHA256 = "67d6a4dc6acf20f261d48ca5452ba29f7426e9da4b599dbebbc09aee043a5f13"
+TASK_RESULT_SHA256 = "d380ad3206ee773f7e497d8be50b8e033bbc059940cf7002590555636f85a880"
+V1_REPORT = "runs/opportunity/_exploratory/opportunity_local_selector_gate_v1.json"
+V1_REPORT_SHA256 = "c468a28f64cd0bc1d7b013632a5b0934cc4f8c5f7c37827ffc583f13b9bdc127"
+V1_RESULT_SHA256 = "cd50d82daf1e374f1c8b091a170b59c8aa43ee2764e86bb3ecde9fd2d49275e3"
+V2_REPORT = "runs/opportunity/_exploratory/opportunity_residual_selector_gate_v2.json"
+V2_REPORT_SHA256 = "94ae25a5df0ffc6dd019cb0a86146b1e126f80625da9b18f91a128217ef8eceb"
+V2_RESULT_SHA256 = "58acd4041dd1b6da5e47c0dcc4f68627899d8e51fe6ccd8238f40fc67f1af8d3"
+TRAIN_ARTIFACT = "runs/opportunity/_exploratory/opportunity_information_gate_v1_train.npz"
+TRAIN_ARTIFACT_SHA256 = "0c5ab6efd94517caa0ac6b47a48088096a97f929bc231c6df191a9760ee07770"
+TRAIN_MANIFEST = "runs/opportunity/_exploratory/opportunity_information_gate_v1_train.json"
+TRAIN_MANIFEST_FILE_SHA256 = "9b756f2317733b7d2a7df64ca80aff1dfba0c1d3f0e7f69d7ee8467077281fda"
+TRAIN_MANIFEST_SHA256 = "5bf9d849c418eedc1360b239118e2015360271ac89088577af4596f9f457494b"
+TRAIN_TRACE_SHA256 = "c65c188bef54e8598671aa06fdb3dee2d6ac8debc8e0636494944dd3b89de3f8"
+
+ACCESS_POLICY = {
+    "loader_phase": "train_design",
+    "subjects": [1, 2],
+    "s3_reuse": False,
+    "s4_opened": False,
+    "held_out_test_consulted": False,
+}
+PENDING_APPROVAL = {"state": "pending_independent_review", "artifact": None}
+REQUIRED_APPROVAL = {"state": "required_external_artifact", "artifact": None}
+PUBLICATION_POLICY = {
+    "threat_model": "single_writer_linkat_linearization_v1",
+    "linearization_point": "no_replace_linkat_on_verified_canonical_parent_fd",
+    "pre_linearization_guarantee": (
+        "reject_temp_name_and_parent_or_intermediate_substitution"
+    ),
+    "post_linearization_same_uid_namespace_mutation": (
+        "external_availability_mutation_not_return_time_guarantee"
+    ),
+    "consumer_validation": "reopen_canonical_path_and_verify_expected_sha256",
+    "formal_operations_requirement": "no_concurrent_same_uid_namespace_mutator",
+}
+
+_STATIC_SOURCE_PATHS = (
+    "configs/experiments/opportunity_pair_interaction_gate_v3.yaml",
+    "pyproject.toml",
+    "scripts/run_opportunity_pair_interaction_gate.py",
+    "uv.lock",
+)
+_SOURCE_ENTRY_MODULES = (
+    "autorole.train.opportunity_pair_interaction_contract",
+    "autorole.train.opportunity_pair_interaction_lifecycle",
+    "autorole.train.opportunity_pair_interaction_gate",
+)
+
+
+def _mapping(value: object, name: str) -> Mapping:
+    if not isinstance(value, Mapping):
+        raise ValueError(f"pair-interaction contract section {name} is missing")
+    return value
+
+
+def _validate_contract(contract: Mapping) -> None:
+    if canonical_sha256(contract) != CONTRACT_CANONICAL_SHA256:
+        raise ValueError("pair-interaction v3 contract differs from frozen design")
+    if (
+        contract.get("schema") != SCHEMA
+        or contract.get("version") != 3
+        or contract.get("exploratory") is not True
+        or contract.get("paper_eligible") is not False
+    ):
+        raise ValueError("unsupported pair-interaction v3 contract")
+    source = _mapping(contract.get("source"), "source")
+    if (
+        source.get("fit_and_crossfit_subjects") != [1, 2]
+        or source.get("validation_subject_s3_reuse") != "forbidden"
+        or source.get("reserved_final_test_subjects") != [4]
+        or source.get("held_out_test_consulted") is not False
+    ):
+        raise ValueError("pair-interaction subject boundary changed")
+    training = _mapping(contract.get("training"), "training")
+    if (
+        training.get("state")
+        != "deterministic_fit_protocol_frozen_no_s1_s2_execution_authority"
+        or training.get("seed_or_dimension_sweep") != "forbidden"
+    ):
+        raise ValueError("pair-interaction training authority changed")
+    binding = _mapping(contract.get("binding"), "binding")
+    if binding != {
+        "state": "design_only_pending_source_and_lifecycle_hashes",
+        "execute_authorized": False,
+    }:
+        raise ValueError("pair-interaction execution must remain unauthorized")
+    if (
+        contract.get("on_pass")
+        != "allow_only_source_bound_lifecycle_freeze_for_pair_interaction_v3_review"
+        or contract.get("on_failure")
+        != "stop_opportunity_dynamic_selector_route_without_s3_s4"
+    ):
+        raise ValueError("pair-interaction decision actions changed")
+    output = _mapping(contract.get("output"), "output")
+    expected_output = {
+        "result": "runs/opportunity/_exploratory/opportunity_pair_interaction_gate_v3.json",
+        **{f"publication_{key}": value for key, value in PUBLICATION_POLICY.items()},
+    }
+    if output != expected_output:
+        raise ValueError("pair-interaction publication threat model changed")
+
+
+def load_contract(path: str | Path = DEFAULT_CONTRACT) -> tuple[dict, dict]:
+    source = Path(path).resolve()
+    contract = yaml.safe_load(source.read_bytes()) or {}
+    if not isinstance(contract, Mapping):
+        raise ValueError("pair-interaction v3 contract must be a mapping")
+    _validate_contract(contract)
+    evidence = file_evidence(source, purpose="opportunity_pair_interaction_v3_contract")
+    if evidence["sha256"] != CONTRACT_FILE_SHA256:
+        raise ValueError("pair-interaction v3 contract file changed")
+    return dict(contract), {
+        **evidence,
+        "contract_sha256": canonical_sha256(contract),
+    }
+
+
+def declared_input_bindings() -> dict[str, object]:
+    """Return frozen declarations without touching result files or the archive."""
+
+    return {
+        "archive": {
+            "sha256": "3df913b5e5a987d309596350385087737784c9d4b811389536eb3a9bcaf6f1d0",
+            "size_bytes": 306_636_009,
+        },
+        "task_information": {
+            "path": TASK_REPORT,
+            "file_sha256": TASK_REPORT_SHA256,
+            "result_sha256": TASK_RESULT_SHA256,
+            "decision": "allow_one_local_observation_selector_feasibility_gate",
+        },
+        "additive_v1_negative": {
+            "path": V1_REPORT,
+            "file_sha256": V1_REPORT_SHA256,
+            "result_sha256": V1_RESULT_SHA256,
+            "decision": "reject_v1_shared_additive_scalar_bidder_only",
+        },
+        "residual_v2_negative": {
+            "path": V2_REPORT,
+            "file_sha256": V2_REPORT_SHA256,
+            "result_sha256": V2_RESULT_SHA256,
+            "decision": "reject_static_anchored_additive_residual_v2_family",
+        },
+        "train_artifact": {"path": TRAIN_ARTIFACT, "sha256": TRAIN_ARTIFACT_SHA256},
+        "train_manifest": {
+            "path": TRAIN_MANIFEST,
+            "file_sha256": TRAIN_MANIFEST_FILE_SHA256,
+            "manifest_sha256": TRAIN_MANIFEST_SHA256,
+            "trace_sha256": TRAIN_TRACE_SHA256,
+            "source_sha256_by_group": dict(FROZEN_TRAIN_SOURCE_SHA256_BY_GROUP),
+        },
+    }
+
+
+def _module_index(repository: Path) -> dict[str, Path]:
+    modules = {}
+    for path in (repository / "src").rglob("*.py"):
+        parts = path.relative_to(repository / "src").with_suffix("").parts
+        modules[".".join(parts[:-1] if parts[-1] == "__init__" else parts)] = path
+    return modules
+
+
+def _resolve_import(current: str, level: int, name: str) -> str:
+    if level == 0:
+        return name
+    parts = current.split(".")[:-1]
+    return ".".join(parts[: len(parts) - level + 1] + ([name] if name else []))
+
+
+def lifecycle_source_paths(repository: Path = ROOT) -> tuple[str, ...]:
+    """Compute the complete static AutoRole import closure of the lifecycle."""
+
+    modules = _module_index(repository)
+    pending = list(_SOURCE_ENTRY_MODULES)
+    visited: set[str] = set()
+    while pending:
+        module = pending.pop()
+        if module in visited or module not in modules:
+            continue
+        visited.add(module)
+        parts = module.split(".")
+        pending.extend(
+            name
+            for end in range(1, len(parts))
+            if (name := ".".join(parts[:end])) in modules
+        )
+        tree = ast.parse(modules[module].read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                pending.extend(alias.name for alias in node.names if alias.name.startswith("autorole."))
+            elif isinstance(node, ast.ImportFrom):
+                base = _resolve_import(module, node.level, node.module or "")
+                if base.startswith("autorole."):
+                    pending.append(base)
+                pending.extend(
+                    f"{base}.{alias.name}"
+                    for alias in node.names
+                    if f"{base}.{alias.name}" in modules
+                )
+    return tuple(sorted(modules[name].relative_to(repository).as_posix() for name in visited))
+
+
+def _output_path(contract: Mapping) -> str:
+    raw = str(_mapping(contract.get("output"), "output").get("result", ""))
+    path = Path(raw)
+    prefix = ("runs", "opportunity", "_exploratory")
+    if path.is_absolute() or ".." in path.parts or tuple(path.parts[:3]) != prefix:
+        raise ValueError("pair-interaction output escapes exploratory directory")
+    return path.as_posix()
+
+
+def build_dry_plan(contract: Mapping, provenance: Mapping) -> dict[str, object]:
+    """Build a deterministic G1 plan without opening any dataset/result input."""
+
+    current_path = Path(str(provenance.get("path", ""))).resolve()
+    current = yaml.safe_load(current_path.read_bytes()) or {}
+    evidence = file_evidence(current_path, purpose="opportunity_pair_interaction_v3_contract")
+    if (
+        current != contract
+        or evidence["sha256"] != provenance.get("sha256")
+        or canonical_sha256(contract) != provenance.get("contract_sha256")
+    ):
+        raise ValueError("pair-interaction contract changed after validation")
+    _validate_contract(contract)
+    sources = source_snapshot(ROOT, (*_STATIC_SOURCE_PATHS, *lifecycle_source_paths()))
+    lock = file_evidence(ROOT / "uv.lock", purpose="locked_python_dependencies")
+    binding = _mapping(contract.get("binding"), "binding")
+    authorized = binding.get("execute_authorized") is True
+    return {
+        "schema": PLAN_SCHEMA,
+        "contract": {**evidence, "contract_sha256": canonical_sha256(contract)},
+        "declared_inputs": declared_input_bindings(),
+        "source_snapshot": sources,
+        "dependency_lock": lock,
+        "numeric_runtime": numeric_runtime_evidence(),
+        "access_policy": dict(ACCESS_POLICY),
+        "output": _output_path(contract),
+        "publication": dict(PUBLICATION_POLICY),
+        "binding_state": binding["state"],
+        "execution_approval": dict(REQUIRED_APPROVAL if authorized else PENDING_APPROVAL),
+        "execute_authorized": authorized,
+        "ready_to_execute": authorized and binding["state"] == "frozen",
+    }
+
+
+__all__ = [
+    "ACCESS_POLICY",
+    "CONTRACT_CANONICAL_SHA256",
+    "CONTRACT_FILE_SHA256",
+    "DEFAULT_CONTRACT",
+    "PENDING_APPROVAL",
+    "PUBLICATION_POLICY",
+    "REQUIRED_APPROVAL",
+    "PLAN_SCHEMA",
+    "ROOT",
+    "build_dry_plan",
+    "declared_input_bindings",
+    "lifecycle_source_paths",
+    "load_contract",
+]
