@@ -11,6 +11,8 @@ from typing import Any, Mapping, Sequence
 
 import yaml
 
+from autorole.hardware.fleet_artifact import mcuboot_image_sha256
+
 
 FLEET_SCHEMA = "autorole.fleet.v1"
 UPDATE_SCHEMA = "autorole.fleet-update.v2"
@@ -143,6 +145,9 @@ class FleetNode:
     current_image_sha256: str
     transport_capabilities: tuple[str, ...]
     probe_serial: str | None = None
+    # Host artifact bytes and an MCUboot image digest are different values.  The
+    # optional field preserves v1 manifests for the host-only simulator.
+    current_mcuboot_image_sha256: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         result: dict[str, Any] = {
@@ -153,6 +158,8 @@ class FleetNode:
         }
         if self.probe_serial is not None:
             result["probe_serial"] = self.probe_serial
+        if self.current_mcuboot_image_sha256 is not None:
+            result["current_mcuboot_image_sha256"] = self.current_mcuboot_image_sha256
         return result
 
 
@@ -183,15 +190,19 @@ class ImageArtifact:
     resolved_path: Path
     sha256: str
     size_bytes: int
+    mcuboot_image_sha256: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
-        return {
+        result: dict[str, Any] = {
             "image_id": self.image_id,
             "version": self.version,
             "artifact_path": self.artifact_path,
             "sha256": self.sha256,
             "size_bytes": self.size_bytes,
         }
+        if self.mcuboot_image_sha256 is not None:
+            result["mcuboot_image_sha256"] = self.mcuboot_image_sha256
+        return result
 
 
 @dataclass(frozen=True)
@@ -201,15 +212,21 @@ class TargetAssignment:
     expected_current_image_sha256: str
     image_id: str
     rollback_image_id: str
+    expected_current_mcuboot_image_sha256: str | None = None
 
     def as_dict(self) -> dict[str, str]:
-        return {
+        result = {
             "node_id": self.node_id,
             "hardware_uid": self.hardware_uid,
             "expected_current_image_sha256": self.expected_current_image_sha256,
             "image_id": self.image_id,
             "rollback_image_id": self.rollback_image_id,
         }
+        if self.expected_current_mcuboot_image_sha256 is not None:
+            result["expected_current_mcuboot_image_sha256"] = (
+                self.expected_current_mcuboot_image_sha256
+            )
+        return result
 
 
 @dataclass(frozen=True)
@@ -277,7 +294,7 @@ def load_fleet_manifest(path: str | Path) -> FleetManifest:
                 "current_image_sha256",
                 "transport_capabilities",
             },
-            optional={"probe_serial"},
+            optional={"probe_serial", "current_mcuboot_image_sha256"},
             context=context,
         )
         nodes.append(
@@ -296,6 +313,14 @@ def load_fleet_manifest(path: str | Path) -> FleetManifest:
                 probe_serial=(
                     _text(record["probe_serial"], f"{context}.probe_serial")
                     if "probe_serial" in record
+                    else None
+                ),
+                current_mcuboot_image_sha256=(
+                    _sha256(
+                        record["current_mcuboot_image_sha256"],
+                        f"{context}.current_mcuboot_image_sha256",
+                    )
+                    if "current_mcuboot_image_sha256" in record
                     else None
                 ),
             )
@@ -372,6 +397,7 @@ def load_update_manifest(path: str | Path) -> UpdateManifest:
         _keys(
             record,
             required={"image_id", "version", "artifact_path", "sha256", "size_bytes"},
+            optional={"mcuboot_image_sha256"},
             context=context,
         )
         declared_path = _text(record["artifact_path"], f"{context}.artifact_path")
@@ -384,6 +410,20 @@ def load_update_manifest(path: str | Path) -> UpdateManifest:
         size_bytes = _positive_integer(record["size_bytes"], f"{context}.size_bytes")
         if artifact.stat().st_size != size_bytes:
             raise ValueError(f"{context} artifact size does not match manifest")
+        declared_mcuboot = (
+            _sha256(
+                record["mcuboot_image_sha256"],
+                f"{context}.mcuboot_image_sha256",
+            )
+            if "mcuboot_image_sha256" in record
+            else None
+        )
+        if declared_mcuboot is not None:
+            derived_mcuboot = mcuboot_image_sha256(artifact)
+            if derived_mcuboot != declared_mcuboot:
+                raise ValueError(
+                    f"{context} MCUboot image SHA-256 does not match signed artifact"
+                )
         images.append(
             ImageArtifact(
                 image_id=_text(record["image_id"], f"{context}.image_id"),
@@ -392,6 +432,7 @@ def load_update_manifest(path: str | Path) -> UpdateManifest:
                 resolved_path=artifact,
                 sha256=declared_hash,
                 size_bytes=size_bytes,
+                mcuboot_image_sha256=declared_mcuboot,
             )
         )
     if not images:
@@ -411,6 +452,7 @@ def load_update_manifest(path: str | Path) -> UpdateManifest:
                 "image_id",
                 "rollback_image_id",
             },
+            optional={"expected_current_mcuboot_image_sha256"},
             context=context,
         )
         targets.append(
@@ -424,6 +466,14 @@ def load_update_manifest(path: str | Path) -> UpdateManifest:
                 image_id=_text(record["image_id"], f"{context}.image_id"),
                 rollback_image_id=_text(
                     record["rollback_image_id"], f"{context}.rollback_image_id"
+                ),
+                expected_current_mcuboot_image_sha256=(
+                    _sha256(
+                        record["expected_current_mcuboot_image_sha256"],
+                        f"{context}.expected_current_mcuboot_image_sha256",
+                    )
+                    if "expected_current_mcuboot_image_sha256" in record
+                    else None
                 ),
             )
         )

@@ -111,6 +111,9 @@ class FakeTransport:
         self.calls: list[tuple[str, str]] = []
         self.failure: tuple[str, str] | None = None
         self.failure_mutation_started: bool | None = None
+        self.failure_hardware_mutated = False
+        self.failure_evidence_class = "transport_observation_unclassified"
+        self.invalid_verification_observation = False
         self.attestation_counts: dict[str, int] = {}
         self.drift_on_reattest: str | None = None
 
@@ -140,9 +143,16 @@ class FakeTransport:
             return ActionObservation(
                 success=False,
                 mutation_started=self.failure_mutation_started,
+                hardware_mutated=self.failure_hardware_mutated,
+                evidence_class=self.failure_evidence_class,
                 detail="injected",
             )
         if action == "verify_unconfirmed_target_hash":
+            if self.invalid_verification_observation:
+                return ActionObservation(
+                    success=True, observed_image_sha256=self.old_sha,
+                    hardware_mutated=True, evidence_class="observed_test_transport",
+                )
             return ActionObservation(success=True, observed_image_sha256=self.new_sha)
         if action == "verify_confirmed_target_hash":
             return ActionObservation(
@@ -262,6 +272,46 @@ def test_transfer_can_skip_rollback_only_when_no_write_is_attested(tmp_path: Pat
 
     assert report["final_states"]["0"] == "blocked"
     assert ("0", "restore_or_reboot_previous_confirmed_image") not in transport.calls
+
+
+def test_failed_validation_preserves_observed_mutation_and_evidence(tmp_path: Path):
+    fleet, update, old_sha, new_sha = _inputs(tmp_path)
+    transport = FakeTransport(old_sha, new_sha, mutates_hardware=True)
+    transport.invalid_verification_observation = True
+    plan = build_rollout_plan(fleet, update)
+    authorization = HardwareExecutionAuthorization(
+        fleet.manifest_sha256, update.manifest_sha256,
+        plan["plan_sha256"], transport.name,
+    )
+
+    report = execute_fleet_rollout(
+        fleet, update, transport, authorization=authorization
+    )
+
+    assert report["hardware_mutated"] is True
+    assert report["hardware_mutation_observed"] is True
+    assert report["final_states"]["0"] in {"rolled_back", "manual_recovery_required"}
+    assert report["claim_scope"] == "hardware_mutation_observed"
+    assert "observed_test_transport" in report["observation_evidence_classes"]
+
+
+def test_observed_mutation_after_confirmation_requires_manual_recovery(tmp_path: Path):
+    fleet, update, old_sha, new_sha = _inputs(tmp_path)
+    transport = FakeTransport(old_sha, new_sha, mutates_hardware=True)
+    transport.failure = ("0", "verify_confirmed_target_hash")
+    transport.failure_hardware_mutated = True
+    plan = build_rollout_plan(fleet, update)
+    authorization = HardwareExecutionAuthorization(
+        fleet.manifest_sha256, update.manifest_sha256,
+        plan["plan_sha256"], transport.name,
+    )
+
+    report = execute_fleet_rollout(
+        fleet, update, transport, authorization=authorization
+    )
+
+    assert report["final_states"]["0"] == "manual_recovery_required"
+    assert report["hardware_mutation_observed"] is True
 
 
 def test_later_batch_is_reattested_before_any_new_mutation(tmp_path: Path):

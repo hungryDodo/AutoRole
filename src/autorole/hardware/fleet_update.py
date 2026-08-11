@@ -61,6 +61,11 @@ def _digest(value: Any, field: str) -> None:
         raise ValueError(f"{field} must be a normalized SHA-256 digest")
 
 
+def _optional_digest(value: Any, field: str) -> None:
+    if value is not None:
+        _digest(value, field)
+
+
 def _unique(values: list[str], field: str) -> None:
     if len(values) != len(set(values)):
         raise ValueError(f"rollout input contains duplicate {field}")
@@ -87,6 +92,10 @@ def _validate_plan_inputs(fleet: FleetManifest, update: UpdateManifest) -> None:
         _nonempty_text(node.node_id, "node_id")
         _nonempty_text(node.hardware_uid, "hardware_uid")
         _digest(node.current_image_sha256, "current_image_sha256")
+        _optional_digest(
+            node.current_mcuboot_image_sha256,
+            "current_mcuboot_image_sha256",
+        )
         _transport_set(node.transport_capabilities, "transport_capabilities")
         if node.probe_serial is not None:
             _nonempty_text(node.probe_serial, "probe_serial")
@@ -108,6 +117,7 @@ def _validate_plan_inputs(fleet: FleetManifest, update: UpdateManifest) -> None:
         _nonempty_text(image.version, "image version")
         _nonempty_text(image.artifact_path, "artifact_path")
         _digest(image.sha256, "target image sha256")
+        _optional_digest(image.mcuboot_image_sha256, "target MCUboot image sha256")
         _positive_integer(image.size_bytes, "target image size")
         if not isinstance(image.resolved_path, Path):
             raise ValueError("resolved artifact path must be a Path")
@@ -120,6 +130,10 @@ def _validate_plan_inputs(fleet: FleetManifest, update: UpdateManifest) -> None:
         _nonempty_text(target.node_id, "target node_id")
         _nonempty_text(target.hardware_uid, "target hardware_uid")
         _digest(target.expected_current_image_sha256, "expected current image sha256")
+        _optional_digest(
+            target.expected_current_mcuboot_image_sha256,
+            "expected current MCUboot image sha256",
+        )
         _nonempty_text(target.image_id, "target image_id")
         _nonempty_text(target.rollback_image_id, "target rollback_image_id")
         if target.image_id not in known_images:
@@ -142,6 +156,8 @@ def _node_plan(
     rollback_image: ImageArtifact,
     transport: str,
 ) -> dict[str, Any]:
+    artifact_stat = image.resolved_path.stat()
+    rollback_stat = rollback_image.resolved_path.stat()
     success_path = [
         {
             "action": "transfer_and_verify_hash",
@@ -182,7 +198,7 @@ def _node_plan(
             "failure_state": "manual_recovery_required",
         },
     ]
-    return {
+    result = {
         "node_id": node.node_id,
         "hardware_uid": node.hardware_uid,
         "probe_serial": node.probe_serial,
@@ -192,6 +208,9 @@ def _node_plan(
         "target_image_sha256": image.sha256,
         "target_image_size_bytes": image.size_bytes,
         "artifact_path": image.artifact_path,
+        "artifact_resolved_path": str(image.resolved_path),
+        "artifact_stat_device": artifact_stat.st_dev,
+        "artifact_stat_inode": artifact_stat.st_ino,
         "selected_transport": transport,
         "transport_evidence": "fleet_manifest_declaration_requires_runtime_reverification",
         "initial_state": "planned",
@@ -202,6 +221,9 @@ def _node_plan(
             "artifact_path": rollback_image.artifact_path,
             "artifact_sha256": rollback_image.sha256,
             "artifact_size_bytes": rollback_image.size_bytes,
+            "artifact_resolved_path": str(rollback_image.resolved_path),
+            "artifact_stat_device": rollback_stat.st_dev,
+            "artifact_stat_inode": rollback_stat.st_ino,
             "requires_state": "rollback_required",
             "action": "restore_or_reboot_previous_confirmed_image",
             "expected_image_sha256": node.current_image_sha256,
@@ -209,6 +231,20 @@ def _node_plan(
             "failure_state": "manual_recovery_required",
         },
     }
+    if image.mcuboot_image_sha256 is not None:
+        result["target_mcuboot_image_sha256"] = image.mcuboot_image_sha256
+        for step in (success_path[3], success_path[5]):
+            step["expected_mcuboot_image_sha256"] = image.mcuboot_image_sha256
+    if node.current_mcuboot_image_sha256 is not None:
+        result["current_mcuboot_image_sha256"] = node.current_mcuboot_image_sha256
+        result["rollback"]["expected_mcuboot_image_sha256"] = (
+            node.current_mcuboot_image_sha256
+        )
+    if rollback_image.mcuboot_image_sha256 is not None:
+        result["rollback"]["mcuboot_image_sha256"] = (
+            rollback_image.mcuboot_image_sha256
+        )
+    return result
 
 
 def build_rollout_plan(fleet: FleetManifest, update: UpdateManifest) -> dict[str, Any]:
@@ -245,6 +281,18 @@ def build_rollout_plan(fleet: FleetManifest, update: UpdateManifest) -> dict[str
         raise ValueError(
             f"rollout blocked: current image hash mismatch for {current_hash_mismatches}"
         )
+    current_mcuboot_hash_mismatches = [
+        target.node_id
+        for target in update.targets
+        if target.expected_current_mcuboot_image_sha256 is not None
+        and nodes[target.node_id].current_mcuboot_image_sha256
+        != target.expected_current_mcuboot_image_sha256
+    ]
+    if current_mcuboot_hash_mismatches:
+        raise ValueError(
+            "rollout blocked: current MCUboot image hash mismatch for "
+            f"{current_mcuboot_hash_mismatches}"
+        )
     rollback_hash_mismatches = [
         target.node_id
         for target in update.targets
@@ -256,6 +304,34 @@ def build_rollout_plan(fleet: FleetManifest, update: UpdateManifest) -> dict[str
             "rollout blocked: rollback artifact hash mismatch for "
             f"{rollback_hash_mismatches}"
         )
+    rollback_mcuboot_hash_mismatches = [
+        target.node_id
+        for target in update.targets
+        if target.expected_current_mcuboot_image_sha256 is not None
+        and images[target.rollback_image_id].mcuboot_image_sha256
+        != target.expected_current_mcuboot_image_sha256
+    ]
+    if rollback_mcuboot_hash_mismatches:
+        raise ValueError(
+            "rollout blocked: rollback MCUboot image hash mismatch for "
+            f"{rollback_mcuboot_hash_mismatches}"
+        )
+    incomplete_mcuboot_bindings = []
+    for target in update.targets:
+        values = (
+            nodes[target.node_id].current_mcuboot_image_sha256,
+            target.expected_current_mcuboot_image_sha256,
+            images[target.rollback_image_id].mcuboot_image_sha256,
+        )
+        if any(value is not None for value in values) and (
+            any(value is None for value in values) or len(set(values)) != 1
+        ):
+            incomplete_mcuboot_bindings.append(target.node_id)
+    if incomplete_mcuboot_bindings:
+        raise ValueError(
+            "rollout blocked: fleet current, assignment expected, and rollback "
+            f"MCUboot image hashes must agree for {incomplete_mcuboot_bindings}"
+        )
 
     planned = []
     already_current = []
@@ -263,17 +339,6 @@ def build_rollout_plan(fleet: FleetManifest, update: UpdateManifest) -> dict[str
     for target in update.targets:
         node = nodes[target.node_id]
         image = images[target.image_id]
-        if node.current_image_sha256 == image.sha256:
-            already_current.append(
-                {
-                    "node_id": node.node_id,
-                    "hardware_uid": node.hardware_uid,
-                    "current_image_sha256": node.current_image_sha256,
-                    "target_image_sha256": image.sha256,
-                    "state": "already_at_target",
-                }
-            )
-            continue
         transport = next(
             (
                 candidate
@@ -284,6 +349,45 @@ def build_rollout_plan(fleet: FleetManifest, update: UpdateManifest) -> dict[str
         )
         if transport is None:
             blocked.append(node.node_id)
+            continue
+        if node.current_image_sha256 == image.sha256:
+            if (
+                transport == "ble_smp"
+                and any(
+                    value is not None
+                    for value in (
+                        node.current_mcuboot_image_sha256,
+                        image.mcuboot_image_sha256,
+                    )
+                )
+                and node.current_mcuboot_image_sha256 != image.mcuboot_image_sha256
+            ):
+                raise ValueError(
+                    "rollout blocked: already-at-target host SHA has a different or "
+                    f"missing MCUboot image SHA for node {node.node_id}"
+                )
+            if node.current_mcuboot_image_sha256 is None:
+                row = {
+                    "node_id": node.node_id,
+                    "hardware_uid": node.hardware_uid,
+                    "current_image_sha256": node.current_image_sha256,
+                    "target_image_sha256": image.sha256,
+                    "state": "already_at_target",
+                }
+                if transport == "ble_smp":
+                    row["selected_transport"] = transport
+                    row["probe_serial"] = node.probe_serial
+                    row["runtime_attestation_required"] = True
+                    row["rollback"] = {
+                        "artifact_sha256": images[target.rollback_image_id].sha256
+                    }
+            else:
+                row = _node_plan(
+                    node, image, images[target.rollback_image_id], transport
+                )
+                row["state"] = "already_at_target"
+                row["runtime_attestation_required"] = True
+            already_current.append(row)
             continue
         planned.append(
             _node_plan(node, image, images[target.rollback_image_id], transport)
@@ -347,7 +451,9 @@ def build_rollout_plan(fleet: FleetManifest, update: UpdateManifest) -> dict[str
         "runtime_reverification_required": [
             "hardware_uid",
             "current_image_sha256",
+            "current_mcuboot_image_sha256_when_transport_requires_it",
             "artifact_sha256",
+            "mcuboot_image_sha256_when_transport_requires_it",
             "selected_transport_availability",
             "test_boot_capability",
             "rollback_path_availability",

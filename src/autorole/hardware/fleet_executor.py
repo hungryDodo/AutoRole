@@ -7,8 +7,8 @@ No concrete USB, SWD, BLE, or Mesh adapter is enabled in this module.
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
-from typing import Any, Protocol
+from dataclasses import asdict, replace
+from typing import Any
 
 from autorole.hardware.fleet_manifest import (
     FleetManifest,
@@ -17,6 +17,12 @@ from autorole.hardware.fleet_manifest import (
     node_sort_key,
 )
 from autorole.hardware.fleet_update import build_rollout_plan
+from autorole.hardware.fleet_transport_contract import (
+    ActionObservation,
+    DeviceAttestation,
+    FleetTransport,
+    HardwareExecutionAuthorization,
+)
 
 
 EXECUTION_SCHEMA = "autorole.fleet-rollout-execution.v1"
@@ -29,57 +35,15 @@ _ROLLBACK_STATES = {
 }
 
 
-@dataclass(frozen=True)
-class DeviceAttestation:
-    node_id: str
-    hardware_uid: str
-    probe_serial: str | None
-    current_image_sha256: str
-    available_transports: tuple[str, ...]
-    test_boot_available: bool
-    rollback_path_available: bool
-    rollback_artifact_sha256: str
-
-
-@dataclass(frozen=True)
-class ActionObservation:
-    success: bool
-    observed_image_sha256: str | None = None
-    confirmed: bool | None = None
-    mutation_started: bool | None = None
-    detail: str = ""
-
-
-@dataclass(frozen=True)
-class HardwareExecutionAuthorization:
-    """Explicit, hash-bound authority required by a mutating transport."""
-
-    fleet_manifest_sha256: str
-    update_manifest_sha256: str
-    plan_sha256: str
-    transport: str
-
-
-class FleetTransport(Protocol):
-    """Runtime boundary implemented later by wired, BLE, or Mesh adapters."""
-
-    name: str
-    evidence_class: str
-    mutates_hardware: bool
-
-    def attest(self, node: dict[str, Any]) -> DeviceAttestation: ...
-
-    def run_action(self, action: str, node: dict[str, Any]) -> ActionObservation: ...
-
-
 def _attest_node(node: dict[str, Any], observed: DeviceAttestation, transport: str) -> None:
-    expected = {
+    expected: dict[str, Any] = {
         "node_id": node["node_id"],
         "hardware_uid": node["hardware_uid"],
         "probe_serial": node["probe_serial"],
-        "current_image_sha256": node["current_image_sha256"],
-        "rollback_artifact_sha256": node["rollback"]["artifact_sha256"],
     }
+    if node.get("current_mcuboot_image_sha256") is None:
+        expected["current_image_sha256"] = node["current_image_sha256"]
+        expected["rollback_artifact_sha256"] = node["rollback"]["artifact_sha256"]
     actual = asdict(observed)
     mismatches = [name for name, value in expected.items() if actual[name] != value]
     if mismatches:
@@ -92,8 +56,21 @@ def _attest_node(node: dict[str, Any], observed: DeviceAttestation, transport: s
         )
     if not observed.test_boot_available:
         raise ValueError(f"test boot is unavailable for node {node['node_id']}")
+    if observed.self_test_available is False:
+        raise ValueError(f"self test is unavailable for node {node['node_id']}")
     if not observed.rollback_path_available:
         raise ValueError(f"rollback path is unavailable for node {node['node_id']}")
+    current_mcuboot = node.get("current_mcuboot_image_sha256")
+    if current_mcuboot is None:
+        return
+    if observed.current_mcuboot_image_sha256 != current_mcuboot:
+        raise ValueError(
+            f"runtime MCUboot image mismatch for node {node['node_id']}"
+        )
+    if observed.active_slot != 0 or observed.confirmed is not True:
+        raise ValueError(
+            f"runtime MCUboot slot/confirmation state is invalid for node {node['node_id']}"
+        )
 
 
 def _validated_observation(
@@ -106,29 +83,48 @@ def _validated_observation(
     if not observation.success:
         return observation
     expected_hash = None
+    expected_mcuboot_hash = None
     expected_confirmed = None
     if action == "verify_unconfirmed_target_hash":
         expected_hash = node["target_image_sha256"]
+        expected_mcuboot_hash = node.get("target_mcuboot_image_sha256")
+        expected_confirmed = False if expected_mcuboot_hash is not None else None
     elif action == "verify_confirmed_target_hash":
         expected_hash = node["target_image_sha256"]
+        expected_mcuboot_hash = node.get("target_mcuboot_image_sha256")
         expected_confirmed = True
     elif action == "restore_or_reboot_previous_confirmed_image":
         expected_hash = node["current_image_sha256"]
+        expected_mcuboot_hash = node.get("current_mcuboot_image_sha256")
+        expected_confirmed = True if expected_mcuboot_hash is not None else None
+    if expected_mcuboot_hash is not None:
+        expected_hash = None
     if expected_hash is not None and observation.observed_image_sha256 != expected_hash:
-        return ActionObservation(
-            False,
-            observed_image_sha256=observation.observed_image_sha256,
-            confirmed=observation.confirmed,
-            mutation_started=observation.mutation_started,
+        return replace(
+            observation,
+            success=False,
             detail=f"observed image SHA does not match {expected_hash}",
         )
     if expected_confirmed is not None and observation.confirmed is not expected_confirmed:
-        return ActionObservation(
-            False,
-            observed_image_sha256=observation.observed_image_sha256,
-            confirmed=observation.confirmed,
-            mutation_started=observation.mutation_started,
+        return replace(
+            observation,
+            success=False,
             detail="transport did not attest the confirmed state",
+        )
+    if (
+        expected_mcuboot_hash is not None
+        and observation.observed_mcuboot_image_sha256 != expected_mcuboot_hash
+    ):
+        return replace(
+            observation,
+            success=False,
+            detail=f"observed MCUboot image SHA does not match {expected_mcuboot_hash}",
+        )
+    if expected_mcuboot_hash is not None and observation.active_slot != 0:
+        return replace(
+            observation,
+            success=False,
+            detail="transport did not attest active MCUboot slot zero",
         )
     return observation
 
@@ -177,7 +173,13 @@ def execute_fleet_rollout(
                 f"hardware execution authorization mismatch: {mismatches}"
             )
     planned = [node for batch in plan["batches"] for node in batch["nodes"]]
-    selected = {node["selected_transport"] for node in planned}
+    already_attested = [
+        node
+        for node in plan["already_at_target"]
+        if node.get("runtime_attestation_required") is True
+    ]
+    attested_nodes = planned + already_attested
+    selected = {node["selected_transport"] for node in attested_nodes}
     if selected and selected != {transport_name}:
         raise ValueError(
             f"executor transport {transport_name!r} does not cover selected transports {selected}"
@@ -202,7 +204,7 @@ def execute_fleet_rollout(
             }
         )
 
-    for node in planned:
+    for node in attested_nodes:
         attest(node, "pre_rollout_inventory", None)
 
     states = {node["node_id"]: "planned" for node in planned}
@@ -237,12 +239,19 @@ def execute_fleet_rollout(
         )
         sequence += 1
 
+    observed_hardware_mutation = False
+    observation_evidence: set[str] = set()
+
     def observe(action: str, node: dict[str, Any]) -> ActionObservation:
+        nonlocal observed_hardware_mutation
         try:
             raw = transport.run_action(action, node)
         except Exception as exc:  # transport faults become explicit failed observations
             raw = ActionObservation(False, detail=f"{type(exc).__name__}: {exc}")
-        return _validated_observation(action, node, raw)
+        validated = _validated_observation(action, node, raw)
+        observed_hardware_mutation |= validated.hardware_mutated
+        observation_evidence.add(validated.evidence_class)
+        return validated
 
     def step(batch_id: int, node: dict[str, Any], action: str) -> bool:
         spec = next(item for item in node["success_path"] if item["action"] == action)
@@ -256,8 +265,12 @@ def execute_fleet_rollout(
         result = observe(action, node)
         after = spec["success_state"] if result.success else spec["failure_state"]
         if (
-            action == "transfer_and_verify_hash"
-            and not result.success
+            not result.success and result.hardware_mutated
+            and after not in {"rollback_required", "manual_recovery_required"}
+        ):
+            after = "rollback_required"
+        elif (
+            action == "transfer_and_verify_hash" and not result.success
             and result.mutation_started is not False
         ):
             after = "rollback_required"
@@ -429,14 +442,24 @@ def execute_fleet_rollout(
     succeeded = all(
         state in {"confirmed", "already_at_target"} for state in states.values()
     )
+    hardware_io_executed = getattr(transport, "hardware_io_executed", False)
+    if type(hardware_io_executed) is not bool:
+        raise TypeError("transport hardware_io_executed must be bool")
+    if observed_hardware_mutation:
+        claim_scope = "hardware_mutation_observed"
+    elif hardware_io_executed:
+        claim_scope = "hardware_io_transport_execution"
+    else:
+        claim_scope = "non_hardware_transport_execution"
     report: dict[str, Any] = {
         "schema": EXECUTION_SCHEMA,
-        "claim_scope": (
-            "hardware_transport_execution" if mutates_hardware else "non_hardware_transport_execution"
-        ),
+        "claim_scope": claim_scope,
         "transport": transport_name,
         "transport_evidence_class": evidence_class,
-        "hardware_mutated": mutates_hardware,
+        "hardware_mutated": observed_hardware_mutation,
+        "hardware_io_executed": hardware_io_executed,
+        "hardware_mutation_observed": observed_hardware_mutation,
+        "hardware_mutation_capable": mutates_hardware,
         "hardware_authorized": authorization is not None,
         "fleet_manifest_sha256": fleet.manifest_sha256,
         "update_manifest_sha256": update.manifest_sha256,
@@ -447,6 +470,7 @@ def execute_fleet_rollout(
         "state_counts": dict(sorted(state_counts.items())),
         "final_states": dict(sorted(states.items(), key=lambda item: node_sort_key(item[0]))),
         "journal": journal,
+        "observation_evidence_classes": sorted(observation_evidence),
     }
     return {**report, "report_sha256": canonical_sha256(report)}
 
