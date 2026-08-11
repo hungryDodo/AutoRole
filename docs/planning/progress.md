@@ -3557,3 +3557,17 @@
   all OPPORTUNITY-adjacent tests passed `186 passed in 74.59s`; the complete suite passed
   `1106 passed, 2 skipped in 177.52s`. No formal experiment, approval, subject data, hardware or
   network was accessed.
+## 2026-08-11 G2 Authorized Capture Lifecycle Freeze
+
+- Independent adversarial review accepted the lifecycle-only authorized successor after a
+  forged-success attack was closed: a capture may report success only when a reopened immutable
+  result, started receipt and terminal-success receipt agree on both file and canonical hashes.
+- Fresh evidence was `87 passed` for the focused lifecycle review, `186 passed` for the complete
+  OPPORTUNITY suite, and `1106 passed, 2 skipped` for the full repository suite. No S1/S2/S3/S4
+  member, formal result, approval artifact, hardware or network endpoint was accessed.
+- The reviewed successor was committed as `035ba0b`. Its data-free authorized dry plan reports
+  plan SHA `1a0c15898c066b90e1fefea8702bbf8186d02dfb128dd641827e32a8870898cc`
+  and source-snapshot SHA
+  `2d1f89c4ae98af5edbf59c1a5e2da99e6c89a06b62a976b5808b820cda1f38e`.
+- This closes code/contract freeze only. The next irreversible step is an independently created
+  private approval bound to the final clean commit and fixed capture runner; G2 has not executed.

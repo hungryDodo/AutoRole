@@ -69,12 +69,14 @@ created and independently reviewed. G2 is limited to S1/S2; S3/S4 remain sealed.
 
 ### In Progress
 
-1. Independently review and commit the lifecycle-only authorized successor; do not create an
-   approval during the implementation/review worktree.
-2. From that clean reviewed commit, compute the exact formal-runner plan/source hashes and have an
-   independent human create the private immutable approval artifact once.
-3. Recheck the approval and capture dry plan, then execute exactly one formal S1/S2 attempt only
-   after the independent review passes.
+1. The lifecycle-only authorized successor is independently accepted and committed as `035ba0b`.
+   The fixed public planner reports plan SHA `1a0c1589...98cc` and source-snapshot SHA
+   `2d1f89c4...f38e` without opening S1/S2/S3/S4.
+2. Have an independent human create the private immutable approval artifact once, bound to the
+   final clean commit, fixed capture runner, plan SHA and source-snapshot SHA. Do not treat code
+   acceptance or the dry plan as execution authority.
+3. Recheck the approval and capture dry bindings, confirm all formal paths are absent, then execute
+   exactly one formal S1/S2 attempt. S3/S4 remain forbidden.
 
 ### G0 Acceptance
 

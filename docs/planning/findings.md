@@ -2422,3 +2422,13 @@
   execution are disabled, and an accepted formal run requires the fixed capture command plus its
   intent/terminal evidence. Arbitrary trusted-source Python can import private names, so `_execute_gate`
   is an internal implementation boundary rather than an unforgeable capability.
+## 2026-08-11 A Successful Capture Requires Durable Result And Attempt Evidence
+
+- Process return code is not experiment evidence. A formal capture is successful only when the
+  canonical result, permanent started receipt and terminal-success receipt all exist, reopen
+  successfully and agree on raw and canonical hashes.
+- The authorized contract is a pinned successor rather than a mutation of the accepted design
+  contract, but it still has no authority until an independent private approval binds the exact
+  clean commit, plan, source snapshot and fixed runner.
+- Therefore G2 remains scientifically unexecuted after commit `035ba0b`; dry-plan hashes and a
+  passing software suite cannot be reported as local-selector performance.
