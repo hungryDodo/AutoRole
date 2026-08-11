@@ -1,0 +1,100 @@
+schema: autorole.reconstruction-soft-ranking-dry-plan
+schema_version: 1
+plan_id: uci_ps1_graphprop16_soft_scheduler_ranking_current_tree_dry_plan_v1
+classification: historical_compatibility_planning
+paper_eligible: false
+
+lifecycle:
+  execute_authorized: false
+  historical_contract: configs/experiments/uci_ps1_reconstruction_soft_ranking_v2.yaml
+  historical_contract_sha256: a01865025dd563e9ce52e882323711cf6a01d78e6737ac89f6ac0094d7a1dfd7
+  historical_result: runs/reconstruction_ctde/_exploratory/uci_ps1_soft_ranking_mailbox6_v2_seed7.json
+  historical_result_sha256: 52adc63f9ab0abe66411d0cddff327147318f90804858c471ae32daa30de84d5
+  historical_result_status: retained_negative
+  current_tree_reuse_status: invalid_source_lineage
+
+hypothesis:
+  statement: >-
+    The CLI emits a current-source-bound, data-free lifecycle plan that retains the historical
+    negative result while marking its source lineage invalid for current-tree reuse.
+  falsifier: >-
+    Reject the plan if it authorizes execution, changes the historical contract, accepts source
+    drift, opens declared artifacts, or writes the requested output.
+
+data:
+  processed: data/processed/official/uci_hydraulic_ps1_graphprop16
+  processed_fingerprint: fa3ed4c0895dae269a83ffb3dc845c9385fc0feeaa6d865f73299834e7c8018e
+  split: val
+  channel: 0
+  mask_ratio: 0.25
+  block_length: 8
+  validation_mask_seed: 100023
+  selection_seed: 7
+  held_out_test_consulted: false
+
+parent:
+  checkpoint: runs/multitask/_exploratory/uci_ps1_graphprop16_qat_seed7_e4_taskscale2_v1/multitask_qat.pt
+  sha256: 8677fb223712939b615eb4a86a94962be539237eec42fe414f6013cb4d6d0b8a
+  actor: qat_role_head_warm_start
+  actor_role_mode: direct
+  role_latent_dim: 5
+  beta_concentration: 8.0
+  freeze_cell_and_task_message_content: true
+
+resource:
+  profile: configs/hardware/energy_node0_provisional.yaml
+  profile_sha256: c4457c4d8b11d5821edf66c02ed7d126640ebc8698326706c5c75c12be9be893
+  allow_provisional_energy: true
+  coefficient: 0.15
+
+interventions:
+  horizon: 16
+  episodes: 8
+  episode_seed_offset: 500000
+  coordinate_source: frozen_stratified_nodes_cross_communication_and_message
+  node_indices: [0, 3, 7, 11, 15]
+  coordinate_count: 10
+  allowed_gates: [communication, message]
+  low_gate_value: 0.0
+  high_gate_value: 1.0
+  persistent_midpoint_value: 0.5
+  threshold_temperature: 0.1
+  runtime_parity_steps: 8
+  return_gamma: 0.97
+  hold_other_coordinates: deterministic_gate_mean
+  objective: negative_masked_mae_minus_normalized_realized_action_energy
+  fault_model: zero_loss_zero_delay_connected
+  mailbox_slots: 6
+  graph_max_neighbors: 4
+
+acceptance:
+  minimum_usable_pairs: 80
+  actual_delta_epsilon: 1.0e-8
+  minimum_sample_sign_agreement: 0.75
+  minimum_spearman_rank: 0.80
+  minimum_coordinate_median_sign_agreement: 0.80
+  require_all_finite: true
+  require_exact_pair_key_identity: true
+  require_low_high_schedule_identity: true
+  require_forward_parity_tests: true
+  prohibit_test_split: true
+
+budget:
+  arms: 1
+  temperature_values: [0.1]
+  midpoint_values: [0.5]
+  no_threshold_coordinate_episode_or_temperature_extension: true
+
+lineage:
+  source_sha256:
+    src/autorole/sim/parallel_env.py: b76c78bcc74eb14b35abe5d6898aebac9e616cba4e041cd99896dbdb7f5a1043
+    src/autorole/train/reconstruction_soft_ranking.py: 415cc9bb24638aa107e66bdc3b3f4446203ecaa5770a77a03bb6da92b7ff1c3a
+    src/autorole/train/reconstruction_soft_parity.py: 9aa34914dcf316288ee646a8918e28ddbcb1d77f533fe0127a35bd79f7e33965
+    src/autorole/train/soft_role_transition.py: 2d973c425748bea80cc01391a9875cdb53460aa2ef01f5d9ee4644ae7b05f39b
+    src/autorole/train/soft_duty_scheduler.py: 2876a183e5d581d9f04630f63c3b5685973bbb9658095019eb2033c6a9dd89e1
+    scripts/probe_reconstruction_soft_ranking.py: 88311299165b4d645f43c268fc5efa8472e184ef71f30f589e15d734d0241e88
+
+retention:
+  output: null
+  retain: [contract, stdout_plan]
+  delete: [all_runtime_outputs]
