@@ -24,6 +24,18 @@
   fails; and the QAT/engine/OTA systems route in parallel. The pair route may receive design/test
   budget only until a fresh contract/lifecycle review, cannot read S3/S4 and must stop the whole
   OPPORTUNITY selector route if its unchanged gate fails.
+- Added the design-only v3 contract and a 307-line pure pair-interaction module without reading any
+  OPPORTUNITY archive member. Each reporter maps the existing allowed 62-value local feature to a
+  two-scalar embedding; the target enumerates all six unordered pairs as frozen pair bias plus a
+  target-specific symmetric bilinear form. This spends eight bid scalars rather than four, stores
+  15 interaction constants and makes no communication/compute/energy-equality claim.
+- RED first failed on the absent module. GREEN tests prove exact static degeneration at zero
+  interaction, exact expression of a six-pair utility vector that no four-scalar additive score can
+  fit, symmetric pair ordering, lexicographic K=2 ties, node-permutation equivariance, identity
+  binding, forbidden actor inputs and a design contract with no execute/S3/S4 authority. The
+  focused test has 9 passes; the adjacent OPPORTUNITY suite has 60 passes in 44.52 s, and the full
+  repository passes 845 tests with 2 intentional skips in 150.67 s. No fit protocol, formal gate,
+  S1/S2 load, S3/S4 access or hardware action is authorized by this result.
 - Completed the exact-G CMSIS tile screen on node 3 with identical checkpoint, weights and message
   batch 2. Tile 4/16/64 sentinel/scout/relay mean energy is
   `384.332621/292.572122/269.552896 uJ/op`, active duration is

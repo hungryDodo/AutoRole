@@ -1,0 +1,113 @@
+schema: autorole.opportunity-pair-interaction-gate.v3
+version: 3
+exploratory: true
+paper_eligible: false
+purpose: s1_s2_nested_oof_static_anchored_local_bilinear_pair_interaction_falsifier
+claim_scope: design_only_pending_source_bound_nested_cross_fitted_feasibility
+authorization:
+  upstream_task_decision: allow_one_local_observation_selector_feasibility_gate
+  upstream_task_report_sha256: 67d6a4dc6acf20f261d48ca5452ba29f7426e9da4b599dbebbc09aee043a5f13
+  additive_v1_decision: reject_v1_shared_additive_scalar_bidder_only
+  additive_v1_report_sha256: c468a28f64cd0bc1d7b013632a5b0934cc4f8c5f7c37827ffc583f13b9bdc127
+  residual_v2_decision: reject_static_anchored_additive_residual_v2_family
+  residual_v2_report_sha256: 94ae25a5df0ffc6dd019cb0a86146b1e126f80625da9b18f91a128217ef8eceb
+  residual_v2_result_sha256: 58acd4041dd1b6da5e47c0dcc4f68627899d8e51fe6ccd8238f40fc67f1af8d3
+  post_v1_v2_route_selection: true
+source:
+  dataset: uci_opportunity_upper_body_imu
+  archive_sha256: 3df913b5e5a987d309596350385087737784c9d4b811389536eb3a9bcaf6f1d0
+  archive_size_bytes: 306636009
+  node_ids: [BACK, RUA, RLA, LUA, LLA]
+  label_name: ML_Both_Arms
+  fit_and_crossfit_subjects: [1, 2]
+  validation_subject_s3_reuse: forbidden
+  reserved_final_test_subjects: [4]
+  held_out_test_consulted: false
+split:
+  outer_folds: [ADL1, ADL2, ADL3, ADL4, ADL5, Drill]
+  outer_held_groups: both_subjects_with_same_run_name
+  outer_fit_groups: ten_groups_excluding_outer_held_run_name
+  inner_teacher_rule: exclude_outer_held_and_current_teacher_run_name
+  inner_fit_group_count: 8
+window:
+  target_history_steps: 32
+  dropout_steps: 64
+  stride_steps: 64
+  targets_per_window: 5
+  bid_timing: after_current_64_step_local_summary_before_selected_payload
+selector:
+  family: static_anchored_shared_two_dimensional_local_embedding_symmetric_bilinear
+  embedding_formula: z_reporter_equals_shared_no_intercept_linear_map_of_62_local_features
+  embedding_dim: 2
+  embedding_weight_shape: [62, 2]
+  pair_score_formula: pair_bias_target_pair_plus_z_left_transpose_symmetric_matrix_target_z_right
+  interaction_matrix_shape: [5, 2, 2]
+  interaction_unique_constants: 15
+  symmetry_required: true
+  pair_score_evaluation: enumerate_all_six_pairs_then_argmax
+  pair_bias_formula: unchanged_negative_outer_fit_ten_group_nested_oof_group_macro_pair_loss
+  pair_bias_shape: [5, 6]
+  pair_bias_forbidden_sources: [outer_held_values, outer_held_labels,
+    outer_held_decoder, all_twelve_group_weights, s3, s4, test]
+  individual_feature:
+    own_current_window_summary: [observed_mean, population_std, last_observed,
+      observed_fraction]
+    own_summary_dim: 52
+    target_one_hot_dim: 5
+    reporter_one_hot_dim: 5
+    total_dim: 62
+  forbidden_execution_inputs: [target_current_64, other_reporter_state,
+    task_label, six_pair_predictions, six_pair_losses, oracle_pair]
+  dtype: float64_host_design_only
+  top_k: 2
+  tie_break: highest_six_pair_score_then_lexicographic_pair
+training:
+  state: design_pending_no_execution_authority
+  required_before_execute: [deterministic_fit_protocol, nested_weight_contract,
+    unchanged_gate_metrics, source_hash_snapshot, lifecycle_attack_review]
+  seed_or_dimension_sweep: forbidden
+baselines:
+  local: unchanged_lower_communication_reference
+  train_static: exact_zero_interaction_pair_bias_argmax
+  round_robin: unchanged
+  additive_v1: frozen_negative_ablation
+  residual_v2: frozen_negative_ablation
+  identity_only: same_pair_bias_and_bilinear_family
+  causal_clock_only: same_pair_bias_and_bilinear_family
+  target_aware_oracle: unchanged_nondeployable_upper_bound
+gate:
+  metrics_and_thresholds: unchanged_from_frozen_v2
+  require_all_checks: true
+  failure_scope: stop_opportunity_dynamic_selector_route
+budget:
+  accounting_unit: per_target_counterfactual_window
+  candidates_per_target: 4
+  selected_payload_reporters_k: 2
+  task_dependent_bid_scalars_per_window: 8
+  selected_pair_control_fields_per_window: 1
+  target_pair_bias_constants: 30
+  target_interaction_unique_constants: 15
+  target_pair_edges_evaluated_per_window: 6
+  selected_payload_scalars_per_window: 1664
+  selected_payload_mask_bits_per_window: 1664
+  decoder_forwards_per_window: 1
+  communication_equal_to_v1_v2: false
+  payload_data_equal_to_v1_v2: true
+  target_selection_compute_equal_to_v1_v2: false
+  compute_airtime_or_energy_equality_claim: false
+on_pass: allow_only_source_bound_lifecycle_freeze_for_pair_interaction_v3_review
+on_failure: stop_opportunity_dynamic_selector_route_without_s3_s4
+claims:
+  local_observation_selector_feasibility: false
+  pair_interaction_expressivity_only: true
+  post_v1_v2_exploratory: true
+  confirmatory_validation: false
+  deployable_int8: false
+  full_ctde_or_role_learning: false
+  energy_or_latency: false
+  held_out_test_consulted: false
+binding:
+  state: design_only_pending_source_and_lifecycle_hashes
+  execute_authorized: false
+output:
+  result: runs/opportunity/_exploratory/opportunity_pair_interaction_gate_v3.json

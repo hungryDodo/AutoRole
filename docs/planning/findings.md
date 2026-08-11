@@ -28,6 +28,15 @@
 - Closest-work positioning remains bounded by the existing MAPPO/ROMA/RODE/LDSA/ATOC/DCC and
   ETCNet/IMAC/SchedNet snapshot in `docs/ctde_training.md`. Absence of an updated collision search
   is not novelty evidence; no new algorithmic novelty claim is authorized by this audit.
+- A symmetric two-dimensional bilinear pair score is the smallest current representation that
+  breaks the additive identity shared by v1/v2 while keeping reporter computation local. It raises
+  the control payload from four to eight scalars and adds six target-side edge evaluations; any
+  later benefit must be compared under that honest budget rather than called free role switching.
+- Expressivity is only a prerequisite. The design module can represent non-additive synergy, but it
+  does not show that the frozen 64-step local summary identifies the useful pair, that a stable
+  nested optimizer exists, or that the representation generalizes. Those are separate falsifiers
+  that must be fixed before data execution; failing any one ends the route without a dimension or
+  optimizer sweep.
 
 ## 2026-08-10 Exact-G CMSIS Tile Energy Boundary
 

@@ -46,6 +46,12 @@ Rank the next bounded routes as follows:
    separately frozen lifecycle audit, may not read S3/S4, and failure ends the OPPORTUNITY dynamic
    selector route without width/depth/seed/ridge sweeps. A pass only authorizes one frozen final
    selector and independent S4 governance; it does not directly authorize MARL or deployment.
+   The design-only contract and pure algebra are now implemented. Four reporters each expose a
+   shared two-dimensional local embedding; the target scores all six unordered pairs with a
+   target-specific symmetric 2x2 bilinear matrix plus the frozen pair bias. Exact tests prove a
+   non-additive utility table is representable, zero interaction reproduces static, and forbidden
+   teacher/current-target fields are absent. Training remains deliberately unspecified and
+   unauthorized until a deterministic fit/nested-weight/lifecycle contract is frozen.
 2. **Controlled state-dependent information/fault benchmark.** If the real-data route fails, use a
    new-version task whose hidden regime changes which local reports are useful, while actors see
    only causal local history and prior acknowledgements. First require a nondeployable oracle and a
