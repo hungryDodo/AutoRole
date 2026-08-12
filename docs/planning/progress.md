@@ -4066,3 +4066,22 @@
   (`24.75`--`40.02` microseconds per node-step) and become advantageous for larger candidates.
   These are engineering observations for campaign scheduling, not task quality, int8/MCU runtime,
   linked memory, radio, energy, MARL or continuous-role evidence.
+
+## 2026-08-12 N1 Real-Source And Publication Prerequisite
+
+- Added bounded, descriptor-held real-source readers and a create-once publication/audit layer for
+  the prospective Indoor/Intel prepared-v2 namespace. Source records are recomputed from canonical
+  held files and code-bound whole-source hashes; sealed row identities are checked against pinned
+  source offsets and digests. Outer JSON must be strict canonical bytes.
+- Independent review drove closure of coordinated source/sealed re-signing, duplicate/trailing JSON,
+  parent displacement, hardlink/extra-file, same-size inode replacement and audit-time replacement
+  attacks. The final audit checks the exact receipt-bound tree before visible reads and again before
+  return without opening sealed payloads. It proves identity at those checks, not filesystem
+  immutability after the final check.
+- Fresh focused tests passed `59`; all N1 tests passed `214`. Real read-only scans used about
+  `36--39 MiB` maximum RSS and failed closed before output: Indoor contains legitimate same-time
+  rows from different acquisitions, conflicting with the old global-time grouping; Intel has
+  multiple exact timestamps inside some integer epochs, conflicting with epoch-as-global-clock
+  aggregation. `--execute` remains disabled and `data/processed/official_v2` has no artifact.
+- Independent review returned GO only for this fail-closed prerequisite. No preparation,
+  publication, training, validation result or test-value claim was authorized.

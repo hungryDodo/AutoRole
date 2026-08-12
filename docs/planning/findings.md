@@ -2797,3 +2797,19 @@
   Canonical config loading, a before/after transitive source closure, actual device identity,
   finite-only JSON and root-anchored create-once publication prevent a fast exploratory result from
   being mistaken for a portable or silently mutated measurement.
+
+## 2026-08-12 Real Acquisition Semantics Override Convenient Prepared-Time Assumptions
+
+- A synthetic preparation contract can be internally rigorous and still be incompatible with real
+  source organization. Indoor Fire legitimately records different acquisitions at the same UTC
+  timestamp, so acquisition identity must define the group before within-acquisition chronology.
+  Treating timestamp as a global unique key rejects valid source rows.
+- Intel integer epochs are source metadata, not a synchronized fleet clock: one epoch can contain
+  multiple exact timestamps. The next version must canonicalize by parsed UTC timestamp and mote,
+  define tolerance/missing-cell/reset rules before values are inspected, and use bounded external
+  sort/merge plus ring-buffer windows. It must not fabricate timestamps or weaken the accepted old
+  validator after seeing this incompatibility.
+- Sealing a test file is not proved by merely avoiding reads. A publication receipt must bind the
+  exact tree and per-path inode/stat/content identity, and an audit must recheck those bindings on
+  both sides of visible-file inspection. This is a bounded two-instant identity claim, not a promise
+  that a same-UID mutator cannot change the namespace after the final check.

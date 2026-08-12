@@ -129,8 +129,12 @@ hardware operations; ordinary reversible software exploration is not blocked on 
    has not read values or generated artifacts. **UCI provenance ready; Indoor/Intel prepared-v2
    design complete. The reviewed parsed-row engine now implements outcome-free planning,
    observable train/validation materialization, train-only normalization and exact revalidation
-   for caller-supplied parsed rows. Raw readers, create-once publication, real preparation/audit
-   and all training children remain pending.**
+   for caller-supplied parsed rows. The independently reviewed real-source/publication prerequisite
+   now pins and nofollow-opens raw rosters, validates create-once publication and sealed-test audit
+   identities, and remains execution-disabled. Its real read-only scans reject the old contract:
+   Indoor requires acquisition-first grouping, while Intel cannot use integer epoch as a globally
+   synchronized clock. A versioned contract/engine revision with those real semantics, actual
+   prepared artifacts and all training children remain pending.**
 
 Parallel bounded systems work: a software-only, read-only BLE SMP attestation prerequisite now
 binds stable BLE locator, credential reference and strict identity/image evidence. Its live path
