@@ -1,5 +1,40 @@
 # Findings
 
+## 2026-08-12 Software Exploration Does Not Require Interactive Approval
+
+- Reversible exploratory software runs may proceed unattended when inputs, code/config identities,
+  seeds, budgets and output paths are recorded, outputs are isolated/create-once, and failures are
+  retained. This includes bounded NAS screens, training pilots and simulator/MARL experiments.
+- An approval artifact is an experiment-integrity lock, not a request for a human to click every
+  run. It prevents outcome-aware protocol drift and accidental one-shot execution. Stronger human
+  gates remain appropriate for consequential sealed-data access and unsafe or irreversible
+  hardware actions such as recover, mass erase, uncontrolled flashing or uncertain power wiring.
+- Exploratory authorization does not upgrade the evidence class. Provisional software cost units,
+  virtual radio graphs and uncalibrated energy coefficients remain engineering diagnostics until
+  later board/radio/power acceptance replaces them with bound measurements.
+
+## 2026-08-12 Foundation Transfer Needs A Held-Out Target Domain
+
+- Training a shared parent on UCI, Indoor and Intel and then fine-tuning back on one of those same
+  anchors tests multi-domain curriculum or warm-starting, not held-out cross-dataset inheritance.
+- The primary transfer comparison must leave the target anchor out of the parent, then compare
+  scratch, frozen-parent and fine-tuned-parent under matched seeds, update budgets and task heads.
+  Negative transfer is a valid result and must be reported per target rather than averaged away.
+- Dataset-specific adapters, normalization, heads and labels remain outside the shared core. Fixed
+  policy graphs also remain dataset-specific; UCI/Indoor virtual graphs cannot be called native or
+  physical, and Intel's coordinate graph is not a measured radio graph.
+
+## 2026-08-12 Exact Parameter Rosters Are Not Executable NAS Candidates
+
+- A closed-form parameter count does not establish forward semantics, gradient flow, activation or
+  scratch memory, operator/export support, latency or task quality. The N0 twelve-entry registry is
+  therefore only the candidate roster until each family has a tested model implementation whose
+  actual shared-core parameter count matches the frozen entry exactly.
+- Architecture filtering must first reject nonfinite, mask/state/permutation-invalid or runtime-
+  infeasible operators. Quality training follows only for survivors, and constrained MARL follows
+  representation selection. Joint NAS+MARL would confound architecture, transfer and credit
+  assignment and is not the active route.
+
 ## 2026-08-11 Skill Failures
 
 - The repository-mandated `superpowers` and `planning-with-files` skill paths are absent. The

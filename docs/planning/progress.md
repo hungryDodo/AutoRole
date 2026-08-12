@@ -1,5 +1,44 @@
 # Progress
 
+## 2026-08-12 Server-First Software Campaign Authorization And Ordering
+
+- User direction clarified that reversible software work should not wait for an interactive human.
+  Safe exploratory NAS, training, simulator and MARL runs may execute unattended with isolated
+  create-once outputs and honest exploratory labels. One-shot sealed-data access and unsafe or
+  irreversible hardware operations retain their stronger gates.
+- The active order is exact N0 executable families -> bounded forward/resource screen -> UCI
+  pilot -> multi-anchor scratch/frozen/fine-tune comparisons -> fixed-topology constrained MARL ->
+  QAT/int8/runtime -> five-board/radio/calibrated-power acceptance. Architecture and representation
+  selection stay separate from high-variance MARL so a later outcome remains attributable.
+- Transfer evidence will use leave-one-dataset-out parents for the primary inheritance claim. A
+  parent trained on all three anchors may still test multi-domain curriculum, but cannot establish
+  held-out cross-dataset generalization. Directional source-to-target transfer remains an explicit
+  secondary matrix with matched update budgets.
+- Existing readiness review confirmed an important execution gap: the twelve N0 entries are exact
+  structural rosters, not yet PyTorch models; current N1 adapters/scheduler/lineage are fixture
+  prerequisites, not a joint AdamW trainer; and the current replay PPO task interface is binary,
+  so it cannot be relabelled as reconstruction/localization MARL.
+
+## 2026-08-12 N1 Parsed-Row Preparation Engine And G2b Episode Replayer
+
+- Added a pure parsed-row N1 engine for the frozen Indoor/Intel prepared-v2 design. It validates
+  outcome-free grouping/splits, sealed-test isolation, canonical row/time order, missing-value
+  masks, reset/window boundaries, exact static graphs, train-only Q7 normalization and complete
+  recomputable manifests. Intel epochs may be non-consecutive but must be nonnegative and strictly
+  increasing; per-segment rows, blocks and tails are conserved exactly.
+- Independent review closed label and tail self-resealing, bool/nonfinite node IDs, reversed or
+  overlapping chronology, fabricated all-missing timesteps, hard-coded emitted splits, segment-row
+  transfers and an accidental consecutive-epoch assumption. Fresh focused tests passed `34`; all
+  N1 tests passed `155`. Lead-side combined focused replay with the G2b child passed `44`.
+- Added a G2b single-episode canonical rederivation child. It rejects mixed-runtime chimeras and
+  replays policy/accounting from actor-legal prior observations, but a whole value-identical trace
+  and snapshot from different runtime instances are observationally indistinguishable. The output
+  therefore states `runtime_ownership_bound=false` and `evidence_admissible=false`; independent
+  review passed dedicated `10` and all-G2b `204` tests under that narrow boundary.
+- Neither child creates a real prepared dataset, executes training, authorizes the 96-episode G2b
+  gate, measures MCU cycles/energy or establishes paper evidence. Raw readers/publication and an
+  ownership-bound formal runner remain separate work.
+
 ## 2026-08-11 Read-Only BLE SMP Attestation Prerequisite (Software-Only)
 
 - Froze a high-risk research-engineering spec and observed RED first: focused pytest collection

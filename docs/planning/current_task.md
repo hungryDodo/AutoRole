@@ -11,7 +11,7 @@ The detailed convergence plan and internal technical report are private local in
 Git-ignored `.researchops/` tree. They must not be committed or pushed. Public planning files record
 only implementation state, evidence boundaries and reproducible commands suitable for collaborators.
 
-## Current Phase: G2b Headroom Preflight And N1 Manifest Readiness
+## Current Phase: Server-First Architecture, Transfer And Constrained MARL
 
 G0 repository/evidence consistency and G1 lifecycle/code acceptance are independently complete.
 The sole OPPORTUNITY G2 S1/S2 attempt was started from clean commit `c56b0d8` under an immutable
@@ -20,6 +20,16 @@ no result, so it is neither a scientific PASS nor a scientific FAIL and must not
 remain sealed. The active scientific route is now the separately preregistered actor-observable
 persistent-fault G2b; data-free N0 structure registration and later UCI/Indoor/Intel anchor
 pretraining are an independent parallel capability line and cannot rescue or reinterpret G2.
+
+The active implementation order is server-first. Safe exploratory NAS, training, simulator and
+MARL runs may proceed without an interactive operator, provided they use isolated create-once
+outputs, retain failures and state their exploratory evidence class. The software sequence is:
+build the exact N0 candidate families, screen quality and deployability, compare scratch against
+held-out cross-dataset pretraining/fine-tuning, then run fixed-topology multi-stage constrained
+MARL with realized communication costs. Hardware is reserved for the selected software Pareto
+candidates: exact int8/runtime checks, five-board task/recovery, direct radio and calibrated power.
+An interactive approval is still required for consequential one-shot sealed-data access or unsafe
+hardware operations; ordinary reversible software exploration is not blocked on human presence.
 
 ### Completed
 
@@ -91,7 +101,10 @@ pretraining are an independent parallel capability line and cannot rescue or rei
    accounting/core/lifecycle now independently recompute unbound evidence. The separately reviewed
    cost/clock child freezes event-derived simulator accounting units and a virtual critical-path
    clock while explicitly denying measured MCU-cycle, energy or paper evidence. **Design and
-   unbound infrastructure complete; source-bound formal runner integration and approval pending.**
+   unbound infrastructure complete. A reviewed single-episode runner can independently rederive
+   canonical value-equivalent simulator evidence, but intentionally does not bind the issuing
+   runtime and remains inadmissible for the 96-episode gate. Runtime-owned snapshot provenance,
+   the formal 96-episode runner and independent formal approval remain pending.**
 4. The data-free N0 registry now contains the independently accepted exact roster of three simple
    families x four size tiers. The independently reviewed N1 design freezes UCI Hydraulic,
    Indoor Fire and Intel Lab as three dataset-specific anchors around one shared core, but remains
@@ -108,7 +121,10 @@ pretraining are an independent parallel capability line and cannot rescue or rei
    The separately reviewed Indoor/Intel prepared-v2 child now freezes outcome-free groups/splits,
    exact tensor/mask/window semantics, static graph construction and bounded Intel streaming, but
    has not read values or generated artifacts. **UCI provenance ready; Indoor/Intel prepared-v2
-   design complete; prepare/audit execution and all training children pending.**
+   design complete. The reviewed parsed-row engine now implements outcome-free planning,
+   observable train/validation materialization, train-only normalization and exact revalidation
+   for caller-supplied parsed rows. Raw readers, create-once publication, real preparation/audit
+   and all training children remain pending.**
 
 Parallel bounded systems work: a software-only, read-only BLE SMP attestation prerequisite now
 binds stable BLE locator, credential reference and strict identity/image evidence. Its live path
@@ -142,6 +158,13 @@ authenticated UID/boot-epoch endpoint; it does not change the G2 sequence or aut
    infrastructure failure; no scientific decision and no retry.**
 4. Freeze and execute the distinct actor-observable persistent-fault G2b. In parallel, keep N0/N1
    structure/pretraining work isolated from G2b outcomes and from S3/S4.
+5. Implement the exact twelve N0 candidates and run a bounded forward/resource screen before any
+   expensive quality campaign. Promote at most three family-balanced candidates plus Exact-G.
+6. Run UCI/Indoor/Intel scratch, leave-one-dataset-out pretraining and fine-tuning under matched
+   budgets. Treat a three-dataset joint parent as curriculum evidence, not held-out transfer.
+7. Run a fixed-topology multi-stage MARL matrix with actual TX/RX byte-hop, listen, retry, latency,
+   compute, sensing and role-switch costs. Dynamic roles/actions are allowed; topology rewriting is
+   not. Escalate only the software Pareto candidates to int8, boards, radio and calibrated energy.
 
 Durable historical commands and outcomes are in `docs/planning/progress.md`; decisions and pitfalls
 are in `docs/planning/findings.md`.
