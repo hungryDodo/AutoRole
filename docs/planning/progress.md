@@ -3869,3 +3869,21 @@
   all three anchors NOT_READY: source/split/graph/normalization manifests are not yet approved;
   Indoor lacks complete groups-by-time/window evidence and Intel lacks group/reset evidence. No
   data, manifest, checkpoint or training output was written.
+
+## 2026-08-12 N1 UCI Provenance Readiness
+
+- Reconstructed the UCI Hydraulic anchor from the already pinned raw/prepared bytes: `2,205`
+  complete 60-step acquisition-cycle spans, mutually consistent split/group/reset membership, the
+  fixed virtual PS1--PS6 graph, and fold-local train-group-only Q7-aware normalization. Source and
+  prepared identities are independently verified; observed train/validation saturation is zero.
+- Indoor remains NOT_READY because groups-by-time are not bound to the prepared tensor and full
+  windows cannot be traced to source unambiguously. Intel remains NOT_READY because neither the
+  chronological-block policy nor reset boundaries are frozen against the prepared tensor. The
+  readiness child does not infer either missing structure.
+- Initial review rejected a test-value saturation diagnostic: even a readiness audit cannot inspect
+  sealed test tensor values when the training contract forbids them. Test spans now bind only
+  provenance membership/indices; saturation and value/mask hashes cover train/validation only. A
+  test-poison sentinel proves the diagnostic path never indexes test rows, and injected test
+  diagnostics fail schema validation.
+- Independent final review returned GO. Fresh N1 replay passed `88`; repeated CLI output was
+  byte-identical. No raw/prepared bytes, manifests, checkpoints or training outputs were written.

@@ -100,7 +100,9 @@ pretraining are an independent parallel capability line and cannot rescue or rei
    A reviewed read-only audit now binds the canonical raw/prepared rosters, virtual/coordinate
    graphs and streaming slice identities, while correctly reporting unresolved provenance as
    NOT_READY. **N0/N1 design, runtime prerequisites and audit/streaming infrastructure complete;
-   provenance-repair and training children pending.**
+   The UCI anchor now has independently reviewed source/split/group/reset/graph and train-only Q7
+   provenance; Indoor and Intel remain NOT_READY without invented group/reset semantics.
+   **UCI provenance ready; Indoor/Intel provenance and all training children pending.**
 
 Parallel bounded systems work: a software-only, read-only BLE SMP attestation prerequisite now
 binds stable BLE locator, credential reference and strict identity/image evidence. Its live path

@@ -2666,3 +2666,12 @@
   node/coordinate roster, k, direction, distance precision, tie-break and edge order; the consumer
   recomputes all 216 edges and compares an independent roster digest. A virtual policy graph still
   does not become measured radio topology merely because its source sensors are real.
+
+## 2026-08-12 Readiness Audits Must Respect Sealed-Test Boundaries
+
+- Computing a seemingly harmless test saturation statistic still reads test outcomes and can guide
+  normalization or architecture decisions. A design contract that forbids test access applies to
+  audits as well as optimizers.
+- N1 therefore binds test split membership without selecting test tensor values. Fold-local Q7
+  statistics and saturation/value hashes use train, with validation diagnostics explicitly
+  non-selective; a poison sentinel makes accidental test indexing a deterministic failure.
