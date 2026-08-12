@@ -2780,3 +2780,20 @@
 - A prepared contract must also freeze missing-cell value and mask, duplicate policy, node roster,
   header bytes, graph recomputation, group-ID byte encoding and tail handling. These details are
   scientific provenance, not loader implementation trivia.
+
+## 2026-08-12 Small Host Screens Separate Training Throughput From Deployment Cost
+
+- A GPU is not automatically the faster inference target for tiny recurrent swarm models. In the
+  frozen N0 batch-8, five-node, eight-step workload, CPU inference was faster for every candidate
+  because CUDA launch and synchronization overhead dominated. CUDA was comparatively more useful
+  for full-loss backward passes as model size increased. Training-device choice and MCU deployment
+  choice therefore require separate measurements.
+- Static parameter/MAC counts and host fp32 timings are useful feasibility axes, but they cannot
+  select a scientific winner. The next screen must compare task quality under matched data splits,
+  optimizer updates and seeds, retain family balance, and join quality with resource evidence only
+  afterwards. A resource-only global winner would collapse architecture diversity before the
+  intended cross-dataset and MARL tests.
+- Reproducible profiling needs output isolation and source identity as much as benchmark loops.
+  Canonical config loading, a before/after transitive source closure, actual device identity,
+  finite-only JSON and root-anchored create-once publication prevent a fast exploratory result from
+  being mistaken for a portable or silently mutated measurement.

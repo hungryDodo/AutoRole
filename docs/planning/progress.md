@@ -4039,3 +4039,30 @@
   `003afabaa0601e7c66bcf9b49840722aee987fb8488a719ccf9eb51a41a19ec0`.
   Indoor/Intel remain unprepared and untrained until an independently reviewed execution child
   reads only the approved raw namespaces and writes a new create-once prepared-v2 namespace.
+
+## 2026-08-12 N0 Executable Host Resource Screen
+
+- Added a strict, source-closed exploratory screen for the exact twelve executable N0 shared cores.
+  The frozen workload uses seed `97`, batch `8`, five nodes, six mailbox slots, eight recurrent
+  steps, one CPU thread, ten warmups, fifty inference repetitions and twenty full-loss
+  forward/backward repetitions on CPU and CUDA. Static counts cover only the named affine, GRU,
+  convolution and attention multiply-accumulates; projected int8 weight bytes are a planning value,
+  not a linked firmware measurement.
+- Independent review replayed config-injection, output-symlink escape, overwrite, non-finite clock,
+  negative CUDA delta, seed overflow and mid-run source-drift attacks. The final create-once writer
+  anchors each output-directory component with `O_NOFOLLOW`, validates the destination before the
+  expensive screen, and preserves an existing result. The public run and dry-plan entry points
+  always reload the canonical raw/semantic-pinned config. Fresh focused/adjacent replay passed
+  `198`; the independent reviewer replay passed `190` on its selected adjacency.
+- The local ignored result is
+  `runs/n0/_exploratory/n0_executable_resource_screen_v1.json`, mode `0600`, `48,983` bytes, SHA-256
+  `66b4da04126bda8a88cf1e06b3ecbb4fe2b0953b16e0274e279ea171d25a1de8`. It contains exactly
+  `12 x {cpu,cuda:0}` rows, binds the i7-13700/RTX-3050 environment and seventeen-file source
+  closure, and has `selection_made=false`. All timing and allocator values are finite and
+  nonnegative; stdout was byte-identical to the stored JSON.
+- On this small fp32 host workload, CPU median inference ranged from about `6.13` to `22.49`
+  microseconds per node-step, while CUDA ranged from about `17.05` to `23.99`; launch overhead
+  dominates the small GPU inference workload. CUDA full-loss forward/backward medians were flatter
+  (`24.75`--`40.02` microseconds per node-step) and become advantageous for larger candidates.
+  These are engineering observations for campaign scheduling, not task quality, int8/MCU runtime,
+  linked memory, radio, energy, MARL or continuous-role evidence.
