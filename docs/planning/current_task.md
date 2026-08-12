@@ -133,8 +133,12 @@ hardware operations; ordinary reversible software exploration is not blocked on 
    now pins and nofollow-opens raw rosters, validates create-once publication and sealed-test audit
    identities, and remains execution-disabled. Its real read-only scans reject the old contract:
    Indoor requires acquisition-first grouping, while Intel cannot use integer epoch as a globally
-   synchronized clock. A versioned contract/engine revision with those real semantics, actual
-   prepared artifacts and all training children remain pending.**
+   synchronized clock. The independently reviewed v3 revision now freezes acquisition-first
+   Indoor semantics and a 30-second UTC-grid Intel timebase, and descriptor-bound read-only audits
+   match both canonical raw sources without parsing payloads, labels or test semantics. Public
+   caller-metadata builders are explicitly untrusted fixtures and cannot masquerade as real-source
+   plans. **The v3 design and canonical metadata audit are complete; source-bound plan emission,
+   train/validation materialization, publication and all training children remain pending.**
 
 Parallel bounded systems work: a software-only, read-only BLE SMP attestation prerequisite now
 binds stable BLE locator, credential reference and strict identity/image evidence. Its live path
@@ -180,8 +184,9 @@ authenticated UID/boot-epoch endpoint; it does not change the G2 sequence or aut
    task-quality training; the resource screen itself made no winner selection.
 6. Run UCI/Indoor/Intel scratch, leave-one-dataset-out pretraining and fine-tuning under matched
    budgets. Treat a three-dataset joint parent as curriculum evidence, not held-out transfer.
-   **In progress: version the real Indoor acquisition-first and Intel timestamp-first bounded
-   preparation semantics, then generate source-bound train/validation artifacts before training.**
+   **In progress: the real Indoor acquisition-first and Intel timestamp-grid semantics are now
+   independently accepted at the descriptor-bound metadata-audit layer. Next generate and validate
+   source-bound train/validation artifacts while keeping test values and labels sealed.**
 7. Run a fixed-topology multi-stage MARL matrix with actual TX/RX byte-hop, listen, retry, latency,
    compute, sensing and role-switch costs. Dynamic roles/actions are allowed; topology rewriting is
    not. Escalate only the software Pareto candidates to int8, boards, radio and calibrated energy.

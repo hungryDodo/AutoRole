@@ -1,0 +1,202 @@
+{
+  "schema": "autorole.n1.indoor-intel-prepared-v3.contract",
+  "schema_version": 1,
+  "contract_id": "autorole_n1_indoor_intel_prepared_v3_contract_v1",
+  "status": "frozen_design_metadata_audited_not_materialized",
+  "execution": {
+    "mode": "design_and_metadata_audit_only",
+    "execute_authorized": false,
+    "ready_to_materialize": false,
+    "ready_to_train": false,
+    "output_root": null
+  },
+  "shared_rules": {
+    "source_policy": "canonical_roster_regular_nofollow_descriptor_held_whole_file_sha256",
+    "caller_metadata_fixture_policy": "untrusted_design_fixture_only_never_real_source_evidence_or_materialization_input",
+    "real_source_evidence_policy": "canonical_descriptor_bound_audit_report_only_no_preparation_plan_emitted",
+    "legacy_policy": "preserve_v2_and_never_read_rewrite_or_reinterpret_it_as_v3",
+    "split_seed": 20260812,
+    "split_hash": {
+      "group_id_normalization": "unicode_nfc",
+      "text_encoding": "utf-8",
+      "payload": "contract_id_utf8||0x00||split_seed_uint64_little_endian||0x00||group_id_nfc_utf8",
+      "digest": "sha256",
+      "digest_slice": "bytes_0_through_7",
+      "digest_integer": "unsigned_little_endian",
+      "bucket_modulus": 20,
+      "train_buckets": [0, 13],
+      "val_buckets": [14, 16],
+      "test_buckets": [17, 19]
+    },
+    "split_before_payload": true,
+    "test_policy": "membership_and_raw_row_identity_only_no_value_or_label_decode",
+    "observable_payload_validation": "after_split_train_val_selected_rows_only_exact_channel_parse_nonfinite_or_nonfloat32_fail_closed_no_row_drop_test_deferred",
+    "observable_label_validation": "after_split_train_val_indoor_rows_only_test_deferred",
+    "missing_channel": "float32_zero_with_uint8_mask_zero",
+    "observed_channel": "finite_float32_with_uint8_mask_one",
+    "normalization": {
+      "fit_scope": "train_groups_only_observed_channels_only",
+      "center": "per_channel_median",
+      "denominator": "max(train_p99_9_abs_deviation_from_center_div_0_95,1e-6)",
+      "q7_target_abs": 0.95,
+      "quantile": 99.9
+    },
+    "topology": "fixed_per_dataset_policy_graph_dynamic_neighbors_false"
+  },
+  "anchors": [
+    {
+      "dataset_id": "indoor_fire",
+      "raw_root_name": "indoor_fire",
+      "raw_relative_path": "Indoor Fire Dataset with Distributed Multi-Sensor/indoor_fire_detection_multisensornodes_dataset.csv",
+      "raw_sha256": "091db2c5754f432ce71bdaecb95aa4f55ab805085b5c2b73083a112320614e06",
+      "header_line_bytes_sha256": "e1115c1b80f708458f7b415b1ff27be9a60bfcef5ec38f1fea5cdab7a79450af",
+      "metadata_fields": ["Unnamed: 0", "experiment_number", "Sensor_ID"],
+      "payload_fields": ["CO_Room", "H2_Room", "PM05_Room", "PM10_Room", "VOC_Room_RAW"],
+      "label_field": "fire_label",
+      "node_ids": [
+        "sensornode0008",
+        "sensornode0009",
+        "sensornode0010",
+        "sensornode0011",
+        "sensornode0012",
+        "sensornode0013",
+        "sensornode0014",
+        "sensornode0015",
+        "sensornode0016"
+      ],
+      "grouping": {
+        "order": "acquisition_id_nfc_then_timestamp_us_then_node_id_nfc",
+        "acquisition_first": true,
+        "ambiguous_timestamp": "drop_all_rows_if_one_utc_timestamp_occurs_in_multiple_acquisition_ids_before_split",
+        "segment_boundary": "first_remaining_timestamp_or_adjacent_gap_not_equal_to_10_seconds_within_acquisition",
+        "group_id": "raw_relative_path||0x1f||acquisition_id||0x1f||segment_ordinal_decimal",
+        "reset": "every_group_start",
+        "outcome_fields_allowed": false
+      },
+      "windows": {
+        "length_steps": 32,
+        "stride_steps": 8,
+        "cadence_us": 10000000,
+        "cross_group": "forbidden"
+      },
+      "graph": {
+        "semantics": "seeded_static_virtual_policy_graph_not_physical_or_native_geometry",
+        "seed": 20260812,
+        "directed": false,
+        "edges": [[0, 2], [1, 5], [2, 6], [3, 4], [3, 8], [4, 5], [6, 7], [7, 8]],
+        "edge_roster_sha256": "16a0a7f723c4f0a5c43580f8327be2592bd3201d069dd991d33159c4bd364e2b",
+        "dynamic_neighbors": false
+      },
+      "source_audit": {
+        "structural_row_count": 304920,
+        "ambiguous_cross_acquisition_timestamp_count": 50,
+        "ambiguous_row_count": 450,
+        "retained_row_count": 304470,
+        "group_count": 38,
+        "groups_with_windows": 36,
+        "window_count": 4098
+      },
+      "prepared_relative_root": "processed/official_v3/indoor_fire_n1"
+    },
+    {
+      "dataset_id": "intel_lab",
+      "raw_root_name": "intel_lab_data",
+      "raw_files": [
+        {"relative_path": "data.txt.gz", "sha256": "d99288c8f406ca6604d359ceaa0d8adfffa79e7095061a1e27dc4399f48c7225"},
+        {"relative_path": "data.txt", "sha256": "21d156880db48eb140390beffc18b017282777cdc41e30e665072544ecf0913e"},
+        {"relative_path": "mote_locs.txt", "sha256": "3865c0263110c24c40e3377690cecaa552e0575cf56cdb9f5f8bd17130b6bf04"},
+        {"relative_path": "connectivity.txt", "sha256": "267a2bf3fcfb911df7e6746a9aee38bfbdd124caa566e05d2466d8a11666a6d8"}
+      ],
+      "metadata_fields": ["date", "time", "epoch", "moteid"],
+      "payload_fields": ["temperature", "humidity", "light", "voltage"],
+      "node_ids": "integer_1_through_54_ascending_from_official_coordinates",
+      "timestamp_parse": "ascii_%Y-%m-%d_%H:%M:%S_with_optional_fractional_seconds_interpreted_utc",
+      "structural_filter": {
+        "field_count": 8,
+        "mote_roster": "1_through_54",
+        "incomplete_or_out_of_roster": "drop_before_payload_without_reading_channel_values",
+        "epoch_role": "source_diagnostic_only_not_clock_not_order_not_alignment"
+      },
+      "time_grid": {
+        "period_us": 30000000,
+        "bin_index": "floor(timestamp_us_div_30000000)",
+        "representative_timestamp": "bin_index_times_30000000_plus_15000000",
+        "cell_key": "bin_index_then_moteid",
+        "duplicate_selection": "minimum_tuple(abs(source_timestamp_us_minus_bin_center),source_timestamp_us,source_byte_offset)",
+        "segment_boundary": "first_occupied_bin_or_bin_index_not_equal_previous_plus_one",
+        "split_unit": "whole_contiguous_segment_all_complete_blocks_share_one_split",
+        "complete_segment_split_assignment": [
+          {"segment_ordinal": 0, "complete_blocks": 63, "split": "train"},
+          {"segment_ordinal": 1, "complete_blocks": 24, "split": "val"},
+          {"segment_ordinal": 2, "complete_blocks": 10, "split": "test"},
+          {"segment_ordinal": 4, "complete_blocks": 62, "split": "train"},
+          {"segment_ordinal": 5, "complete_blocks": 2, "split": "val"},
+          {"segment_ordinal": 6, "complete_blocks": 5, "split": "test"},
+          {"segment_ordinal": 7, "complete_blocks": 11, "split": "test"}
+        ],
+        "split_assignment_basis": "metadata_only_balanced_complete_block_counts_125_train_26_val_26_test_before_payload",
+        "block_steps": 512,
+        "tail": "drop_incomplete_bins_per_contiguous_segment",
+        "reset": "every_complete_block_start",
+        "interpolation": "forbidden"
+      },
+      "windows": {
+        "length_steps": 64,
+        "stride_steps": 16,
+        "cadence_us": 30000000,
+        "cross_block": "forbidden"
+      },
+      "graph": {
+        "semantics": "static_coordinate_derived_policy_graph_not_physical_radio",
+        "coordinate_source_sha256": "3865c0263110c24c40e3377690cecaa552e0575cf56cdb9f5f8bd17130b6bf04",
+        "coordinate_array_float32_sha256": "d911b8d8a7302b76f56b6831446cc2409c14af49f8d21849a72d00d8f4714919",
+        "mode": "directed_coordinate_k4",
+        "edge_count": 216,
+        "edge_roster_sha256": "a719bc1f2928f026dfe264dff022df3aba4496ca09c7f989977efbf8cf8a1669",
+        "dynamic_neighbors": false
+      },
+      "streaming": {
+        "metadata_order": "bounded_external_sort_by_bin_mote_selection_tuple",
+        "payload_reader": "descriptor_held_random_row_read_for_selected_train_val_rows_only",
+        "windowing": "64_step_ring_buffer_per_block",
+        "maximum_resident_payload_bytes": 67108864,
+        "full_tensor_materialization": "forbidden"
+      },
+      "source_audit": {
+        "physical_row_count": 2313682,
+        "structurally_eligible_row_count": 2210084,
+        "structurally_excluded_row_count": 103598,
+        "selected_cell_count": 2098431,
+        "duplicate_rows_dropped": 111653,
+        "occupied_bin_count": 92780,
+        "contiguous_segment_count": 158,
+        "complete_block_count": 177,
+        "retained_bin_count": 90624,
+        "dropped_tail_bin_count": 2156,
+        "retained_cell_count": 2070126,
+        "window_count": 5133,
+        "split_complete_block_counts": {"train": 125, "val": 26, "test": 26},
+        "split_window_counts": {"train": 3625, "val": 754, "test": 754}
+      },
+      "prepared_relative_root": "processed/official_v3/intel_lab_n1"
+    }
+  ],
+  "claims": {
+    "allowlist": [
+      "versioned_real_timebase_design",
+      "metadata_only_source_audit",
+      "fixed_policy_graph_untrusted_metadata_fixture"
+    ],
+    "denylist": [
+      "payload_materialized",
+      "test_values_or_labels_accessed",
+      "training_executed",
+      "architecture_selected",
+      "transfer_established",
+      "dynamic_neighbors",
+      "physical_radio",
+      "measured_runtime_or_energy",
+      "paper_ready_evidence"
+    ]
+  }
+}

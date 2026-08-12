@@ -2846,3 +2846,19 @@
   training control. It demonstrates reliance on received context but cannot distinguish useful
   communication learning from a model that simply adapted to the availability of that input. Later
   cross-dataset and MARL experiments need separately trained local-only/fixed-communication arms.
+
+## 2026-08-12 Caller-Supplied Metadata Is Not Real-Source Evidence
+
+- A deterministic grouping function and a self-consistent manifest do not prove that metadata came
+  from the canonical raw dataset. If a public builder accepts arbitrary tuples, the caller can
+  fabricate a complete time series and recompute every internal digest without opening the pinned
+  source. Embedding the design contract hash in that object makes the provenance claim worse, not
+  stronger.
+- Fixture APIs must state their evidence class at the type and schema boundary. N1 caller-metadata
+  fixtures are intentionally source-unbound, non-materializable and non-trainable, and carry no
+  contract raw/semantic or raw-source identity. A future materializer must reject them even when
+  their grouping/window arithmetic is valid.
+- Real-source evidence needs an independent capability: a canonical path roster, no-follow regular
+  file opens, held descriptors, frozen whole-file hashes and a consumer-side audit receipt. A
+  descriptor-bound metadata audit may establish source/timebase compatibility without thereby
+  authorizing plan emission, payload decoding, materialization or training.

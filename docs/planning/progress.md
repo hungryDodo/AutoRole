@@ -4145,3 +4145,33 @@
 - Independent result review returned GO only as exploratory train/validation evidence. It does not
   establish a final architecture optimum, test quality, cross-dataset transfer, foundation-model
   value, MCU/int8/runtime/energy evidence or a paper-complete claim.
+
+## 2026-08-12 N1 Real-Timebase v3 Design And Metadata Audit
+
+- Replaced the incompatible prepared-v2 time assumptions with a versioned, still non-executable
+  design. Indoor groups by acquisition before chronology and removes all rows at the 50 UTC
+  timestamps shared across acquisitions before the outcome-blind split. The canonical metadata
+  audit finds 304,920 structural rows, drops 450 ambiguous rows, retains 38 reset groups and 4,098
+  windows on the fixed nine-node virtual policy graph.
+- Intel now treats integer epoch as diagnostic metadata only. It parses UTC timestamps onto a fixed
+  30-second grid, deterministically chooses one row per grid-bin/mote cell, segments only contiguous
+  occupied bins and retains complete 512-bin blocks. The canonical audit finds 177 blocks, drops
+  2,156 tail bins and freezes 125/26/26 train/validation/test blocks with 3,625/754/754 windows on
+  the fixed 54-node coordinate-derived graph. The temporary metadata spool is 65,850,408 bytes and
+  is deleted before return; no full-RSS bound is claimed.
+- Independent review found that public tuple builders could self-sign fabricated caller metadata
+  while carrying the frozen contract identity. The final API makes those objects explicit
+  `untrusted_caller_supplied_metadata_fixture` records: they carry no contract raw/semantic or raw
+  source identity, set real-source/materialization/training authority false and are rejected by the
+  future real-source ingress. Only the canonical no-follow, descriptor-held, whole-file-hash audit
+  reports `real_source_bound=true`, while still emitting no preparation plan and authorizing no
+  materialization or training.
+- Fresh focused tests passed `16`; all N1 tests passed `230`. Indoor and Intel real audits were each
+  repeated twice with byte-identical output and no persistent writes; the independent reviewer
+  replayed fabricated Indoor and Intel attacks and returned GO for fixture semantics plus canonical
+  metadata audit only. Contract raw/semantic SHA-256 values are
+  `5e5be999461a72aef6f3644b9aabeea43bb7d7568da3ad93abe91191f546f580` and
+  `df3fa8a9fc6d42e76b8b5341574cb56f9fb263a3040d0c05920b1a692bb7a363`.
+- No official-v3 plan or artifact exists. Payloads, labels and test semantics were not parsed;
+  source-bound plan emission, bounded train/validation materialization, publication and training
+  remain separate gates.
