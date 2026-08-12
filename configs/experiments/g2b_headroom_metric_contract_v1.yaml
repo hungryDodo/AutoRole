@@ -1,0 +1,245 @@
+schema: autorole.g2b-headroom-metric-contract
+schema_version: 1
+contract_id: g2b_headroom_metric_contract_v1
+status: frozen_design_only_requires_independent_review
+classification: confirmatory_preflight_child
+paper_eligible: false
+
+execution:
+  mode: design_only
+  execute_authorized: false
+  ready_to_execute: false
+  approval_artifact: null
+  result_artifact: null
+  forbidden:
+    - simulator_rollout
+    - generator_materialization
+    - training
+    - evaluation
+    - result_write
+    - approval_create
+    - data
+    - hardware
+    - network
+
+parent:
+  contract_id: g2b_actor_observable_persistent_fault_v1
+  contract_sha256: 74a564ffe5b93a0045267214553273849c6ab978bc6a1a473b17e29f738f92cb
+  semantic_sha256: eb6d31c797dba8054fa537796edac284f0539689d575f06f1eeebd8a02bad156
+  graph_sha256: baf3efa138fd98a9ae29957a2ca41c3b1381b3ddcb3b1920407e41682a056ce5
+  route_table_sha256: 8311d760b7c039511dfa356fda2e5fabf06825873df78fc93d7645e57b980bbb
+  inherited_fields:
+    - headroom_preflight.seeds
+    - headroom_preflight.episodes_per_seed
+    - headroom_preflight.task_loss_relative_improvement_min
+    - headroom_preflight.fault_recovery_auc_relative_improvement_min
+    - headroom_preflight.minimum_seed_wins
+    - headroom_preflight.maximum_total_normalized_cost_increase
+    - headroom_preflight.ewma_alpha
+    - headroom_preflight.initial_link_delivery_estimate
+    - headroom_preflight.pass_rule
+    - headroom_preflight.on_fail
+
+route_decision:
+  selected: per_payload_inverse_polar_then_coordinate_mean
+  learned_decoder: false
+  one_sentence_story: deterministic_known_geometry_scores_only_the_information_that_actor_legal_routes_deliver
+  range_inverse: sqrt(max(1/max(range_signal,0.25)-0.05,0))
+  bearing_handling: wrap_to_minus_pi_inclusive_pi_exclusive
+  per_payload_coordinate: node_xy_plus_distance_times_cos_bearing_and_sin_bearing
+  coordinate_projection: clip_each_axis_to_closed_unit_interval
+  fusion: unweighted_arithmetic_mean_of_valid_h0_and_delivered_remote_estimates
+  missing_prediction_penalty: 2.0
+  selected_falsifier: fails_if_geometry_mapping_is_nonfinite_or_not_node_permutation_equivariant
+  rejected_routes:
+    - id: learned_decoder
+      reason: adds_training_split_and_model_selection_confounds_before_routing_headroom
+    - id: iterative_multilateration
+      reason: unnecessary_optimizer_and_missing_solution_policy_for_native_range_bearing_payloads
+  novelty_claim: none_metric_definition_only
+
+policy:
+  common:
+    graph: exact_parent_static_graph
+    eligible_data_paths: [p24, p34]
+    local_path: p4
+    step_cadence: every_step
+    node4_action: sense_query_and_fuse
+    selected_source_action: sense_and_respond_only_when_current_local_mask_is_true
+    unselected_source_action: idle_except_zero_role
+    relay_action: none_for_h1_preflight
+    use_prediction_inputs: valid_node4_h0_and_end_to_end_delivered_selected_source_response
+    role_vectors_by_node:
+      - [0.0, 0.0, 0.0, 0.0, 0.0]
+      - [0.0, 0.0, 0.0, 0.0, 0.0]
+      - [0.0, 0.0, 0.0, 0.0, 0.0]
+      - [0.0, 0.0, 0.0, 0.0, 0.0]
+      - [0.0, 0.0, 0.0, 0.0, 0.0]
+  reference:
+    ids: [fixed_budget_static_h1_p24, fixed_budget_static_h1_p34]
+    data_routes: [p24, p34]
+    selection: none_both_arms_retained
+    preflight_outcome_selection: forbidden
+    comparison_rule: candidate_must_pass_every_gate_against_each_reference_arm
+    cadence: every_step_same_arm_path
+    role_vectors_by_node:
+      - [0.0, 0.0, 0.0, 0.0, 0.0]
+      - [0.0, 0.0, 0.0, 0.0, 0.0]
+      - [0.0, 0.0, 0.0, 0.0, 0.0]
+      - [0.0, 0.0, 0.0, 0.0, 0.0]
+      - [0.0, 0.0, 0.0, 0.0, 0.0]
+    state: none
+  candidate:
+    id: causal_ack_mask_ewma_h1
+    data_paths: [p24, p34]
+    edge_by_path:
+      p24: [[2, 4]]
+      p34: [[3, 4]]
+    ewma_alpha: 0.125
+    initial_edge_delivery_estimate: 0.98
+    initial_cached_source_availability: 1.0
+    update_timing: before_action_t_from_node4_observation_completed_at_t_minus_1
+    ewma_update: selected_edge_only_equals_0.125_times_delayed_ack_plus_0.875_times_previous
+    availability_update: selected_source_only_equals_1_if_response_message_age_is_1_else_0
+    selection: maximize_cached_min_edge_ewma_times_cached_source_mask
+    tie_break: canonical_path_table_order
+    fallback: h0_node4_sense_and_fuse_only_when_all_path_scores_zero
+    source_gate: current_local_mask_controls_only_that_source_respond_action
+    uses_fault_labels: false
+    uses_current_or_future_ack: false
+    uses_oracle_or_global_state: false
+  message_protocol:
+    query_header_bytes: 9
+    query_payload_bytes: 1
+    response_header_bytes: 9
+    response_payload_bytes: 8
+    response_payload: two_float32_range_signal_and_bearing
+    response_receipt_test: prior_received_message_from_selected_source_with_age_exactly_1
+    actor_timing: actions_at_t_use_only_observations_completed_by_t_minus_1
+    current_runtime_implementation_status: requires_separate_implementation_child
+
+metric:
+  task:
+    truth: simulator_source_xy_at_same_step
+    estimate: route_decision_deterministic_coordinate_fusion
+    per_step: squared_euclidean_error_divided_by_2
+    normalizer: 2.0
+    normalizer_basis: maximum_squared_distance_on_closed_unit_square
+    missing_prediction_penalty: 2.0
+    missing_prediction_loss: 1.0
+    episode: arithmetic_mean_steps_0_through_255
+    seed_macro: arithmetic_mean_over_exact_32_episode_means
+    overall_macro: arithmetic_mean_over_exact_3_seed_macros
+    relative_improvement: reference_minus_candidate_divided_by_max_reference_and_1e-12
+  recovery:
+    eligible_faults: [persistent_sensor_dropout, persistent_link_impairment]
+    matched_counterfactual: same_seed_episode_scene_noise_mask_link_policy_graph_and_routes_with_only_realized_fault_replaced_by_no_fault
+    excess: max(0,faulted_step_loss-minus-matched_no_fault_step_loss)
+    auc_rule: arithmetic_mean_over_steps_64_through_255_inclusive
+    auc_endpoints: both_64_and_255_included_once_no_trapezoidal_half_weights
+    episode: one_auc_per_persistent_fault_episode
+    seed_macro: arithmetic_mean_over_persistent_fault_episode_auc_values
+    empty_seed_rule: invalid_preflight
+    overall_macro: arithmetic_mean_over_exact_3_seed_macros
+    relative_improvement: reference_minus_candidate_divided_by_max_reference_and_1e-12
+    within_10_percent_rule: faulted_loss_lte_1.10_times_matched_no_fault_loss_for_8_consecutive_steps
+    within_10_percent_persistence_steps: 8
+    zero_baseline_rule: threshold_equals_0_when_matched_no_fault_loss_equals_0
+    steps_to_recovery: earliest_qualifying_start_minus_64_or_null_if_unrecovered
+    tail: mean_faulted_loss_steps_192_through_255_divided_by_max(mean_matched_no_fault_same_steps,1e-12)
+    unrecovered: no_8_consecutive_qualifying_steps_starting_in_64_through_248
+    unrecovered_fraction: arithmetic_mean_boolean_over_persistent_fault_episodes_then_seed_macro
+  seed_win:
+    rule: candidate_task_seed_macro_lt_reference_and_candidate_recovery_seed_macro_lt_reference
+    ties: not_a_win
+
+cost:
+  components:
+    - tx_byte_hop
+    - rx_byte_hop
+    - listen_time_us
+    - retry_attempt
+    - decision_latency_us
+    - compute_cycles
+    - sense_operation
+    - role_switch_l1
+  evidence: exact_parent_realized_event_ledger
+  actual_costs_forced_equal: false
+  normalizer_fit: separate_per_reference_arm_componentwise_mean_episode_total_over_same_96_preflight_episodes
+  normalizer_fit_order: complete_both_reference_arm_ledgers_then_freeze_two_manifest_hashes_before_candidate_rollout
+  normalizer_outcome_exclusion: no_task_truth_prediction_loss_or_candidate_ledger
+  zero_normalizer_rule: replace_exact_zero_with_one_raw_unit
+  episode_scalar: mean_of_8_component_total_divided_by_frozen_component_normalizer_for_comparison_reference_arm
+  seed_macro: arithmetic_mean_over_exact_32_episode_scalars
+  overall_macro: arithmetic_mean_over_exact_3_seed_macros
+  increase: candidate_seed_macro_divided_by_same_reference_arm_seed_macro_minus_1
+  aggregate_increase: candidate_overall_macro_divided_by_same_reference_arm_overall_macro_minus_1
+  zero_reference_scalar_rule: invalid_preflight
+  maximum_increase: 0.02
+  budget_vector: exact_8_component_normalizer_from_each_reference_arm_manifest
+  violation: any_episode_component_total_strictly_greater_than_its_frozen_reference_normalizer
+  violation_rate: arithmetic_mean_episode_violation_boolean_then_seed_macro
+  action_projection:
+    frozen_envelope: at_most_two_sense_one_query_one_respond_zero_relay_one_fuse_and_zero_role_switch_per_step
+    parent_rule: lowest_cost_action_then_action_head_order
+    action_head_order: [sense, query, respond, relay, fuse, role]
+    candidate_selection_before_projection: highest_policy_score_then_canonical_path_order
+    over_budget_projection: remove_highest_nominal_cost_head_first_ties_by_reverse_action_head_order_until_feasible
+    fallback_order: selected_h1_then_other_h1_then_h0
+    nominal_same_hop_paths_equal_cost: true
+    over_envelope: reject_before_rollout
+  runtime_accounting:
+    compute_cycles: must_be_derived_from_executed_tiers_by_separate_source_bound_runner
+    decision_latency_us: must_be_end_to_end_and_derived_by_separate_source_bound_runner
+    arbitrary_caller_values: forbidden
+    status: unresolved_execution_precondition
+
+schedule:
+  phase: preflight
+  seeds: [101, 103, 107]
+  episode_ids: range_0_31_inclusive
+  episodes_per_seed: 32
+  expected_episode_count: 96
+  same_scene_fault_link_policy_graph_route_table_per_method: true
+  no_fault_pair_uses_same_common_counterfactual_identity: true
+  method_order: complete_both_reference_arm_cost_ledgers_freeze_arm_specific_normalizers_then_candidate
+  both_reference_arms_use_exact_same_preflight_schedules: true
+  candidate_compared_to_each_arm_without_reference_selection: true
+  schedule_regeneration: forbidden
+
+gate:
+  task_loss_relative_improvement_min: 0.08
+  fault_recovery_auc_relative_improvement_min: 0.10
+  minimum_joint_seed_wins: 2
+  maximum_total_normalized_cost_increase: 0.02
+  pass_rule: all_conjuncts
+  reference_arm_rule: all_conjuncts_must_pass_separately_against_p24_and_p34
+  decision: pass_admits_separate_marl_contract_fail_stops_without_threshold_change
+  result_state: not_run
+
+source_closure:
+  - path: configs/experiments/g2b_actor_observable_persistent_fault_v1.yaml
+    sha256: 74a564ffe5b93a0045267214553273849c6ab978bc6a1a473b17e29f738f92cb
+  - path: src/autorole/experiment/g2b_persistent_fault_contract.py
+    sha256: babefd047f202d2073566bb548a80761732c085ea3f003e72188a43af9e415fb
+  - path: src/autorole/experiment/g2b_persistent_fault_simulator.py
+    sha256: d632f63d57c62665180f034f09921bf43bd3509e2b9c97ac0d17c2e797d6bea7
+  - path: src/autorole/experiment/g2b_persistent_fault_simulator_geometry.py
+    sha256: 61da7ff18879bcabdcb99d431ad2814514e3383c3e6d78c20f44aa8a7e3ea888
+  - path: src/autorole/experiment/g2b_persistent_fault_simulator_ledger.py
+    sha256: dd625e802197df7670bb876237f764bba3772fd54f793cced2fcfae4e37d0ba1
+  - path: src/autorole/experiment/g2b_persistent_fault_simulator_runtime.py
+    sha256: bd6d984a2072239f2cb30a44e03306007d31358397d68f126ecfdf2495bdff5d
+
+claims:
+  allowlist:
+    - deterministic_headroom_metric_policy_and_cost_semantics_frozen
+    - no_learned_decoder_required_for_metric_definition
+  denylist:
+    - preflight_executed
+    - headroom_established
+    - marl_authorized
+    - learned_roles_or_recovery_established
+    - simulator_runtime_ready
+    - physical_or_energy_evidence
+    - paper_eligible_result

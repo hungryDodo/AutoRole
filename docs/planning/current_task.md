@@ -11,7 +11,7 @@ The detailed convergence plan and internal technical report are private local in
 Git-ignored `.researchops/` tree. They must not be committed or pushed. Public planning files record
 only implementation state, evidence boundaries and reproducible commands suitable for collaborators.
 
-## Current Phase: G2b Simulator And N1 Pretraining Design
+## Current Phase: G2b Headroom Preflight And N1 Manifest Readiness
 
 G0 repository/evidence consistency and G1 lifecycle/code acceptance are independently complete.
 The sole OPPORTUNITY G2 S1/S2 attempt was started from clean commit `c56b0d8` under an immutable
@@ -83,7 +83,10 @@ pretraining are an independent parallel capability line and cannot rescue or rei
    rules are independently accepted. The authoritative pure simulator now owns prior-only state,
    action projection, fixed-path communication, retry limits, schedule-bound raw cost evidence and
    matched fault/no-fault schedules. It has not executed the headroom gate, training or hardware.
-   **Design and simulator primitives complete; headroom lifecycle/execution child pending.**
+   A separately reviewed metric child now freezes deterministic geometric localization, paired
+   fault/no-fault recovery and fair p24+p34 static comparisons, while leaving compute/latency
+   derivation explicitly unresolved. **Design, simulator and metric contract complete; source-bound
+   accounting/headroom runner pending.**
 4. The data-free N0 registry now contains the independently accepted exact roster of three simple
    families x four size tiers. The independently reviewed N1 design freezes UCI Hydraulic,
    Indoor Fire and Intel Lab as three dataset-specific anchors around one shared core, but remains
@@ -92,7 +95,7 @@ pretraining are an independent parallel capability line and cannot rescue or rei
    The fixture-only runtime prerequisites now provide exact 1/5/4-dimensional adapters, balanced
    scheduling, prior-delivery context, externally bound cross-dataset lineage and sealed AdamW
    settings. Real manifests, data loaders, streaming batches and training remain pending.
-   **N0/N1 design and runtime prerequisites complete; real execution child pending.**
+   **N0/N1 design and runtime prerequisites complete; real manifest/streaming-loader child in progress.**
 
 Parallel bounded systems work: a software-only, read-only BLE SMP attestation prerequisite now
 binds stable BLE locator, credential reference and strict identity/image evidence. Its live path

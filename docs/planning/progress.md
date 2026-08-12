@@ -3829,3 +3829,23 @@
   independently recomputes frames, executed projection, prior-role state and contiguous step before
   recording. Former manual/copy/replay/cross-runtime attacks now fail. Final review returned GO;
   fresh focused/adjacent replay passed `151`. No headroom gate or formal simulator run occurred.
+
+## 2026-08-12 G2b Headroom Metric And Policy Child
+
+- A read-only throughput audit showed the planned software experiment is inexpensive: all 96
+  preflight schedules build in about `0.11 s`; 96 representative 256-step episodes run in about
+  `13.0 s`; two arms plus matched no-fault schedules are estimated around `46 s` and `53 MiB` before
+  scoring. The blocker was missing metric semantics, not server capacity.
+- Evaluated three decoder routes before any outcome. Selected deterministic inverse range/bearing
+  geometry plus known static node coordinates and valid-payload coordinate averaging. Rejected a
+  learned decoder as a new model/training confound and iterative multilateration as unnecessary
+  optimizer/failure semantics. Missing prediction, normalized loss, paired no-fault excess loss,
+  discrete recovery AUC, persistence, tail, unrecovered, seed macro and raw-cost rules are frozen.
+- Initial review rejected hardcoding `p24` as an unproven strongest static route, and rejected a
+  half-expanded h2/h3 revision that contradicted the zero-relay envelope. The final contract keeps
+  both fixed h1 static arms `p24` and `p34`, performs no outcome-dependent selection, and requires
+  the causal prior-ACK/receipt-mask EWMA candidate to pass every task/recovery/seed-win/cost
+  conjunct separately against both. Each reference supplies only its own matched cost normalizer.
+- Independent review returned GO; fresh focused/G2b adjacency passed `150`. The contract remains
+  design-only: compute-cycle and decision-latency derivation are unresolved source-bound execution
+  prerequisites, so no schedule, rollout, metric result or PASS/FAIL was produced.

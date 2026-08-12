@@ -2641,3 +2641,15 @@
   end-to-end frame, not independently to every hop. Planned path length, attempted hops and
   successful hops are distinct; a first-edge failure on an h3 path cannot be reported as three
   realized hops.
+
+## 2026-08-12 A Feasibility Baseline Cannot Be An Arbitrarily Chosen Static Route
+
+- Hardcoding one static route without a preregistered selection rule can manufacture apparent
+  headroom if another legal static route is stronger. Introducing a new train split after the
+  parent contract is frozen would create a different problem rather than repair fairness.
+- The minimal conservative G2b preflight therefore retains both eligible fixed h1 routes and
+  requires every candidate conjunct to pass against each route separately. This is stricter than
+  selecting a weak reference and does not use preflight outcomes to choose a baseline.
+- Multi-hop remains part of the full system scope, but one experiment must have internally
+  consistent action and cost semantics. The h1 preflight has zero relay; h2/h3 belongs in a later
+  contract with explicit intermediate actions, fallback and budget accounting.
