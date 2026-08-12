@@ -2813,3 +2813,17 @@
   exact tree and per-path inode/stat/content identity, and an audit must recheck those bindings on
   both sides of visible-file inspection. This is a bounded two-instant identity claim, not a promise
   that a same-UID mutator cannot change the namespace after the final check.
+
+## 2026-08-12 Architecture Quality Screens Need Separate Dataset And Role Boundaries
+
+- An executable shared core is not a complete dataset model. A fair cross-architecture screen must
+  report dataset-specific adapter/head parameters separately, freeze the shared role/action heads,
+  and optimize only the shared sensing/message/recurrent path plus task heads. Otherwise a proxy
+  task can accidentally become an unreported role-policy training experiment.
+- Architecture selection cannot use a single global resource winner. The first quality screen keeps
+  one provisional candidate per family under a predeclared tolerance, preserving mechanism diversity
+  for later UCI/Indoor/Intel and MARL evaluation. It is a pruning signal, not final NAS evidence.
+- "No test metric" is weaker than "no test semantic access." A compressed array loader can silently
+  decode the entire tensor even when later indexing only train/validation. The bounded loader now
+  consumes test x/mask bytes only to complete archive integrity checks and never passes them through
+  the numeric decoder; label members remain unopened.

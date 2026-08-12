@@ -4085,3 +4085,26 @@
   aggregation. `--execute` remains disabled and `data/processed/official_v2` has no artifact.
 - Independent review returned GO only for this fail-closed prerequisite. No preparation,
   publication, training, validation result or test-value claim was authorized.
+
+## 2026-08-12 N0 UCI Train/Validation Proxy Freeze
+
+- Froze an exploratory quality screen for all twelve exact N0 shared cores with seeds `31/47`,
+  `128` matched AdamW updates, complete 60-step UCI PS1--PS6 acquisition cycles, a fixed virtual
+  path and previous-step messages. The equal primary loss combines masked reconstruction and
+  next-step forecast; role/action heads remain byte-identical and unoptimized.
+- The loader verifies pinned prepared/source/split/graph/train-only-normalization evidence, opens
+  only `x.npy` and `mask.npy`, and decodes only train/validation cycles. Test payload bytes are
+  traversed opaquely to member EOF/CRC, never decoded, selected, summarized or returned; label
+  members are not opened. The provisional rule keeps the smallest member within 2% of each
+  family's best two-seed validation mean.
+- Independent review initially rejected partial resource validation, public replay/source bypass
+  flags, a long-run output-parent race and Python bool/int equality in result checks. The final
+  version pins the full reviewed resource artifact plus its static projection, exposes no
+  production validation bypass, rechecks source closure after deterministic replay, rebinds the
+  canonical output parent immediately before create-once publication, and uses exact types and
+  canonical comparisons. Fresh focused tests passed `22`; root adjacency passed `220`; reviewer
+  adjacency passed `212`. Repeated dry output SHA-256 was
+  `007d42fd52984abdb1d89fdb9398b439909db27b9dd37258c0111a6c13240dd3`.
+- Independent review returned GO for one exploratory `12 x 2` CPU execution only. No result had
+  been created at freeze time; final NAS, test quality, transfer, MARL/role benefit, robustness,
+  radio/energy, int8/MCU and paper-complete claims remain denied.

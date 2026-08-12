@@ -170,8 +170,11 @@ authenticated UID/boot-epoch endpoint; it does not change the G2 sequence or aut
    structure/pretraining work isolated from G2b outcomes and from S3/S4.
 5. Implement the exact twelve N0 candidates and run a bounded forward/resource screen before any
    expensive quality campaign. **Candidate implementation and host fp32 resource screen complete.**
-   Promote at most three family-balanced candidates plus Exact-G only after matched task-quality
-   training; the resource screen itself made no winner selection.
+   The independently reviewed UCI train/validation proxy now freezes 12 candidates x two seeds,
+   equal reconstruction/forecast loss and a provisional within-family 2% shortlist. Execute it
+   once and retain its result as exploratory evidence; it cannot select a final NAS winner.
+   Promote at most three family-balanced candidates plus Exact-G only after later matched
+   cross-dataset task-quality training; the resource screen itself made no winner selection.
 6. Run UCI/Indoor/Intel scratch, leave-one-dataset-out pretraining and fine-tuning under matched
    budgets. Treat a three-dataset joint parent as curriculum evidence, not held-out transfer.
 7. Run a fixed-topology multi-stage MARL matrix with actual TX/RX byte-hop, listen, retry, latency,
