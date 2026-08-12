@@ -3689,3 +3689,86 @@
   checkpoint compatibility, structural-only scope assertion, and an A-artifact/B-valid-source
   replacement attack that proves both report loading and Pareto revalidation fail closed. Fresh
   deployable/resource/capacity suite: `76 passed`; `git diff --check` passed.
+
+## 2026-08-12 G2 One-Shot Terminal Infrastructure Failure
+
+- The public tree was frozen and pushed at clean commit `c56b0d8`. Fresh full validation before
+  execution was `1265 passed, 2 skipped`. A private create-once approval bound plan SHA
+  `598b402e34afbf828de04026c4c149630cd7f1869db39af9b0f7000906f71ebe`, source snapshot
+  `2d1f89c4ae98af5edbf59c1a5e2da99e6c89a06b62a976b5808b820cda1f38e5`, commit and the fixed
+  formal runner. The approval is ignored/private and was not pushed.
+- The sole G2 S1/S2 attempt ended with return code 2. Its permanent terminal receipt reports
+  `result_validation/value_error`; the capture terminal has `result:null`, and no formal result
+  file exists. This is a valid infrastructure failure, not a scientific PASS or FAIL. The attempt
+  namespace is permanently consumed and must not be deleted, resumed or rerun. S3/S4 remained
+  forbidden.
+- Independent read-only audit identified the deterministic cause. The validator required every
+  fold/model to contain the synthetic fixture's 5,400 rows and 16 optimizer updates. The bound
+  formal geometry instead has 164,520--186,270 rows and 328--368 updates, derived from each outer
+  fold's actual window count, five targets, six pairs, eight epochs and batch size 4,096.
+- Future-facing infrastructure hardening now derives both diagnostics from validated schedule
+  lengths and the frozen optimizer protocol. A compact schedule test and all six formal manifest
+  geometries, including update-count attacks, are covered. This hardening does not authorize or
+  enable a G2 retry.
+- The scientific main line advances to a distinct actor-observable persistent-fault G2b. In
+  parallel, data-free N0 structure registration and later separately approved UCI/Indoor/Intel
+  anchor pretraining may proceed, but they cannot reinterpret or rescue the consumed G2 attempt.
+
+## 2026-08-12 Generic Pair-Interaction Validation Hardening
+
+- Replaced the synthetic-fixture constants in future result validation without changing the
+  consumed G2 receipts or authorizing a retry. Each held fold now derives rows as five targets x
+  six reporter pairs x the validated non-held schedule-window count. Optimizer updates are derived
+  from the frozen eight epochs and batch size 4,096.
+- Formal expected rows are `171270/186030/183660/184500/186270/164520`; corresponding updates are
+  `336/368/360/368/368/328`. Every fold rejects row and update `-1/+1` attacks. The 18-window
+  synthetic fixture remains self-consistent at `5400/16`, while a compact three-window fixture
+  validates end-to-end at `900/8`.
+- Split the expanded lifecycle tests by responsibility so the original file is 597 lines and the
+  new geometry test is 103 lines. Independent review returned GO for both production hardening and
+  the mechanical split. Fresh pair-interaction adjacency passed `98`; no formal runner or S1--S4
+  namespace was accessed.
+
+## 2026-08-12 N0 Exact Structure Registry
+
+- Added a pure, data-free registry for exactly 12 shared-core candidates: GRU+MLP, causal TCN+GRU
+  and set-message+GRU, each at micro/small/base/large. Exact parameter counts are independently
+  frozen in a code-side roster and recomputed by closed form; they span `6,059` to `233,723`.
+- Every entry records adapter exclusion, int8/aligned weight-planning bytes and null child-required
+  static-graph slots for UCI Hydraulic PS1, Indoor Fire and Intel Lab. All NAS-executed, quality,
+  MARL and topology-search claims remain false.
+- Two independent REVISE rounds closed self-resealed config drift, duplicate JSON keys, synchronized
+  digest replacement and Python bool-as-int acceptance. An attack that changed GRU-micro to a
+  still-in-tier `h=33/count=8500` fails even if both config digest constants are monkeypatched.
+  Independent final review returned GO; N0 focused passed `27`, adjacent multistage/N0 passed `114`.
+  No data resolver, training, NAS, OPPORTUNITY or hardware path ran.
+
+## 2026-08-12 G2b Actor-Observable Persistent-Fault Design Contract
+
+- Froze a design-only synthetic five-node localization task on one static policy/deployment-
+  assumption graph, not a measured physical graph. Seven canonical h0--h3 paths and their hash are
+  fixed. Faults change delivery/masks but never graph edges, neighbor tables or route discovery.
+- Actor actions are exactly `sense/query/respond/relay/fuse/role`. Actor inputs are local and causal;
+  fault truth, current/future ACK, global state and oracle routes are forbidden. The causal global
+  critic also excludes fault labels, future observations and oracle schedules.
+- The ledger charges actual header+payload TX byte-hops, delivered RX bytes, radio listen time,
+  retry attempts, end-to-end decision latency, executed compute/sense and role-switch L1. Hop count
+  is reported by h0--h3 and is not blindly penalized. All methods share scenes, faults, paths,
+  budgets and seeds; task and recovery must pass conjunctively at one preregistered budget.
+- Independent attacks forced two major revisions: semantic fields now fail closed even after a
+  synchronized semantic-pin re-sign, and the procedural generator now fixes exact keyed seed bytes,
+  six disjoint streams and draw order, motion/wrap/reflection equations, fault/link severity and
+  separate preflight/formal seed domains. The final reviewer exhaustively derived all 19,776
+  registered phase/seed/episode/stream seeds without collision and returned GO.
+- Final contract raw SHA is
+  `74a564ffe5b93a0045267214553273849c6ab978bc6a1a473b17e29f738f92cb`.
+  Focused tests passed `69`; expanded adjacency passed `195`. The contract remains
+  `execute_authorized=false`, `ready_to_execute=false`; no generator episode, simulator rollout,
+  training, data, board, radio or PPK2 action occurred.
+- Final integration validation used
+  `PYTHONDONTWRITEBYTECODE=1 uv run --frozen pytest -q -p no:cacheprovider` and passed
+  `1363 passed, 2 skipped in 184.97s`. The two skips are the existing intentional platform/tooling
+  skips. Repository-local pytest/bytecode caches were moved to the system trash afterward.
+- Lead-side pre-integration replay of the G2b/N0/multistage/pair-interaction contract and lifecycle
+  slice passed `217` tests in `26.15s`; both validation CLIs were byte-deterministic and write-free,
+  `git diff --check` passed, and the private technical report remained Git-ignored.

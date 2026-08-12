@@ -100,7 +100,9 @@ def _validate_cells(value: object) -> list[Mapping]:
     return value
 
 
-def _validate_schedules(unbound: Mapping) -> tuple[dict[str, dict[str, np.ndarray]], int, int]:
+def _validate_schedules(
+    unbound: Mapping,
+) -> tuple[dict[str, dict[str, np.ndarray]], dict[str, int], int, int]:
     raw = unbound["schedule_pair_indices_by_arm"]
     if not isinstance(raw, Mapping) or set(raw) != set(SCHEDULE_ARMS):
         raise ValueError("pair-interaction schedule arms changed")
@@ -153,7 +155,7 @@ def _validate_schedules(unbound: Mapping) -> tuple[dict[str, dict[str, np.ndarra
         int(np.count_nonzero(values[1:] != values[:-1])) for values in learned.values()
     )
     opportunities = sum((len(values) - 1) * 5 for values in learned.values())
-    return schedules, changes, opportunities
+    return schedules, window_counts, changes, opportunities
 
 
 def _validate_shift(
@@ -223,7 +225,7 @@ def _validate_pair_contract(value: object) -> None:
         raise ValueError("pair-interaction canonical pair contract changed")
 
 
-def _validate_diagnostics(value: object) -> None:
+def _validate_diagnostics(value: object, expected_row_count: int) -> None:
     keys = {
         "protocol_sha256", "row_count", "zero_weighted_mse",
         "spectral_weighted_mse", "final_weighted_mse", "best_weighted_mse",
@@ -232,15 +234,20 @@ def _validate_diagnostics(value: object) -> None:
     }
     if not isinstance(value, Mapping) or set(value) != keys:
         raise ValueError("pair-interaction fit diagnostics schema changed")
-    if type(value["row_count"]) is not int or value["row_count"] != 5_400:
-        raise ValueError(
-            "pair-interaction every fold/model must contain exactly 5,400 rows"
-        )
+    protocol = FROZEN_BILINEAR_FIT_PROTOCOL
+    expected_updates = protocol.epochs * math.ceil(
+        expected_row_count / protocol.batch_size
+    )
+    if (
+        type(value["row_count"]) is not int
+        or value["row_count"] != expected_row_count
+    ):
+        raise ValueError("pair-interaction fit row count disagrees with schedules")
     trace = value["weighted_mse_by_stage"]
     stages = ["spectral_initialization"] + [f"adam_epoch_{epoch}" for epoch in range(1, 9)]
     if (
-        value["protocol_sha256"] != fit_protocol_sha256(FROZEN_BILINEAR_FIT_PROTOCOL)
-        or value["optimizer_updates"] != 16
+        value["protocol_sha256"] != fit_protocol_sha256(protocol)
+        or value["optimizer_updates"] != expected_updates
         or not _sha(value["feature_rms_sha256"])
         or not isinstance(trace, (list, tuple))
         or len(trace) != len(stages)
@@ -267,7 +274,9 @@ def _validate_diagnostics(value: object) -> None:
         raise ValueError("pair-interaction fit diagnostics are inconsistent")
 
 
-def _validate_provenance(value: object, membership: Mapping) -> None:
+def _validate_provenance(
+    value: object, membership: Mapping, window_counts: Mapping[str, int]
+) -> None:
     keys = {
         "pair_bias_formula", "outer_fit_groups", "inner_fit_groups",
         "bidder_class_weights_by_teacher", "row_order", "fit_diagnostics_by_kind",
@@ -278,6 +287,11 @@ def _validate_provenance(value: object, membership: Mapping) -> None:
     for held in RUN_NAMES:
         row = value[held]
         teachers = {name for name in RUN_NAMES if name != held}
+        expected_row_count = (
+            sum(window_counts[group] for group in membership[held]["outer_fit_groups"])
+            * 5
+            * 6
+        )
         if (
             not isinstance(row, Mapping)
             or set(row) != keys
@@ -301,7 +315,7 @@ def _validate_provenance(value: object, membership: Mapping) -> None:
         if not isinstance(diagnostics, Mapping) or set(diagnostics) != set(KINDS):
             raise ValueError("pair-interaction fit kinds changed")
         for result in diagnostics.values():
-            _validate_diagnostics(result)
+            _validate_diagnostics(result, expected_row_count)
 
 
 def _validate_hashes(value: object, pair_bias: Mapping[str, np.ndarray]) -> None:
@@ -347,9 +361,11 @@ def validate_nested(unbound: Mapping) -> tuple[dict[str, float], dict[str, int]]
     membership = _expected_membership()
     if unbound["nested_membership"] != membership:
         raise ValueError("pair-interaction nested membership changed")
-    _validate_provenance(unbound["training_provenance_by_fold"], membership)
     _validate_pair_contract(unbound["pair_index_contract_by_target"])
-    schedules, changes, opportunities = _validate_schedules(unbound)
+    schedules, window_counts, changes, opportunities = _validate_schedules(unbound)
+    _validate_provenance(
+        unbound["training_provenance_by_fold"], membership, window_counts
+    )
     pair_bias_raw = unbound["pair_bias_by_fold"]
     if not isinstance(pair_bias_raw, Mapping) or set(pair_bias_raw) != set(RUN_NAMES):
         raise ValueError("pair-interaction pair-bias folds changed")

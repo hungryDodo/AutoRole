@@ -3,6 +3,7 @@ from __future__ import annotations
 from copy import deepcopy
 import hashlib
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
@@ -183,15 +184,18 @@ def _fit_diagnostics(row_count: int) -> dict[str, object]:
         "final_weighted_mse": 1.0,
         "best_weighted_mse": 1.0,
         "selected_stage": "zero_interaction",
-        "optimizer_updates": 16,
+        "optimizer_updates": (
+            FROZEN_BILINEAR_FIT_PROTOCOL.epochs
+            * math.ceil(row_count / FROZEN_BILINEAR_FIT_PROTOCOL.batch_size)
+        ),
         "weighted_mse_by_stage": trace,
         "feature_rms_sha256": "e" * 64,
     }
 
 
 def _unbound(
-    *, row_count: int = 5_400, learned_offset: float = 0.07,
-    shift_retained: float = 0.0,
+    *, row_count: int | None = None, windows_per_group: int = 18,
+    learned_offset: float = 0.07, shift_retained: float = 0.0,
 ) -> dict:
     groups = _group_names()
     arms = tuple(selector.ARMS)
@@ -203,14 +207,16 @@ def _unbound(
                     (window % 6 if arm == "round_robin" else (window + target) % 6)
                     for target in range(5)
                 ]
-                for window in range(3)
+                for window in range(windows_per_group)
             ]
             for group in groups
         }
         for arm in schedule_arms
     }
     for group in groups:
-        schedules["train_static"][group] = [[target % 6 for target in range(5)]] * 3
+        schedules["train_static"][group] = [
+            [target % 6 for target in range(5)]
+        ] * windows_per_group
     cells = []
     arm_offsets = {
         "local": 0.10,
@@ -313,6 +319,8 @@ def _unbound(
     checks = lifecycle.evaluate_gate_checks(metrics, counts)
     passed = checks["all"]
     membership = _membership()
+    if row_count is None:
+        row_count = 10 * windows_per_group * 5 * 6
     pair_bias = {fold: np.zeros((5, 6), dtype=np.float64) for fold in RUN_NAMES}
     digest = hashlib.sha256(np.ascontiguousarray(np.zeros((5, 6)), dtype="<f8").tobytes()).hexdigest()
     provenance = {
@@ -508,17 +516,6 @@ def test_authorized_synthetic_lifecycle_audits_members_and_publishes_once(
         )
 
 
-def test_strict_unbound_validation_rejects_row_budget_and_action_forgery() -> None:
-    with pytest.raises(ValueError, match="5,400"):
-        lifecycle.validate_unbound(_unbound(row_count=5_399), {"on_pass": PASS_ACTION, "on_failure": FAIL_ACTION})
-    attacked = _unbound()
-    attacked["budget"]["reporter_embedding_shared_weight_parameters"] = 123
-    with pytest.raises(ValueError, match="budget"):
-        lifecycle.validate_unbound(attacked, {"on_pass": PASS_ACTION, "on_failure": FAIL_ACTION})
-    attacked = _unbound()
-    attacked["unbound_scope_action"] = PASS_ACTION
-    with pytest.raises(ValueError, match="inconsistent"):
-        lifecycle.validate_unbound(attacked, {"on_pass": PASS_ACTION, "on_failure": FAIL_ACTION})
 @pytest.mark.parametrize(
     "mutate",
     [

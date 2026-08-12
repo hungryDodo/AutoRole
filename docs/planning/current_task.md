@@ -11,11 +11,15 @@ The detailed convergence plan and internal technical report are private local in
 Git-ignored `.researchops/` tree. They must not be committed or pushed. Public planning files record
 only implementation state, evidence boundaries and reproducible commands suitable for collaborators.
 
-## Current Phase: G2 One-Shot Approval Preparation
+## Current Phase: G2 Infrastructure Failure Closure And G2b/N0 Start
 
 G0 repository/evidence consistency and G1 lifecycle/code acceptance are independently complete.
-No formal OPPORTUNITY execution is authorized until a separate immutable G2 approval artifact is
-created and independently reviewed. G2 is limited to S1/S2; S3/S4 remain sealed.
+The sole OPPORTUNITY G2 S1/S2 attempt was started from clean commit `c56b0d8` under an immutable
+private approval. It ended in a controlled `result_validation/value_error` terminal failure with
+no result, so it is neither a scientific PASS nor a scientific FAIL and must not be retried. S3/S4
+remain sealed. The active scientific route is now the separately preregistered actor-observable
+persistent-fault G2b; data-free N0 structure registration and later UCI/Indoor/Intel anchor
+pretraining are an independent parallel capability line and cannot rescue or reinterpret G2.
 
 ### Completed
 
@@ -69,14 +73,19 @@ created and independently reviewed. G2 is limited to S1/S2; S3/S4 remain sealed.
 
 ### In Progress
 
-1. The lifecycle-only authorized successor is independently accepted and committed as `035ba0b`.
-   The fixed public planner reports plan SHA `1a0c1589...98cc` and source-snapshot SHA
-   `2d1f89c4...f38e` without opening S1/S2/S3/S4.
-2. Have an independent human create the private immutable approval artifact once, bound to the
-   final clean commit, fixed capture runner, plan SHA and source-snapshot SHA. Do not treat code
-   acceptance or the dry plan as execution authority.
-3. Recheck the approval and capture dry bindings, confirm all formal paths are absent, then execute
-   exactly one formal S1/S2 attempt. S3/S4 remain forbidden.
+1. Preserve the G2 started/terminal/capture receipts and record the execution as a valid
+   infrastructure failure. Do not delete, replace, resume or rerun its namespace. **Complete.**
+2. Repair the validator generically from frozen schedule and optimizer evidence rather than the
+   18-window synthetic fixture. This future-only hardening is independently accepted and does not
+   reopen G2. **Complete.**
+3. Freeze a new G2b actor-observable persistent-fault contract on a static five-node policy graph.
+   Its canonical paths, generator streams, causal inputs, realized costs, matched controls and stop
+   rules are independently accepted. It has not executed simulator, training or hardware.
+   **Design complete; execution child pending.**
+4. The data-free N0 registry now contains the independently accepted exact roster of three simple
+   families x four size tiers. It has not run NAS or quality training. The next independent child
+   is N1 UCI/Indoor/Intel anchor pretraining; OPPORTUNITY, selector, MARL and transfer-result claims
+   remain forbidden in that child. **N0 complete; N1 pending.**
 
 Parallel bounded systems work: a software-only, read-only BLE SMP attestation prerequisite now
 binds stable BLE locator, credential reference and strict identity/image evidence. Its live path
@@ -106,9 +115,10 @@ authenticated UID/boot-epoch endpoint; it does not change the G2 sequence or aut
 
 1. G0 repository and evidence consistency. **Complete.**
 2. G1 v3 code/lifecycle acceptance with zero sealed-data access. **Complete.**
-3. One G2 S1/S2 nested-OOF execution under an immutable approved plan. **Preparing approval.**
-4. If G2 passes, freeze an allowed-local selector and enter constrained MARL; if it fails, close
-   that selector family and move to the preregistered actor-observable persistent-fault task.
+3. One G2 S1/S2 nested-OOF execution under an immutable approved plan. **Consumed by controlled
+   infrastructure failure; no scientific decision and no retry.**
+4. Freeze and execute the distinct actor-observable persistent-fault G2b. In parallel, keep N0/N1
+   structure/pretraining work isolated from G2b outcomes and from S3/S4.
 
 Durable historical commands and outcomes are in `docs/planning/progress.md`; decisions and pitfalls
 are in `docs/planning/findings.md`.

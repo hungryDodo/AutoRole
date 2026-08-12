@@ -2542,3 +2542,61 @@
 - The repository-requested `superpowers` and `planning-with-files` paths remained unavailable.
   The revision therefore followed the available research-engineering attack/RED/GREEN protocol
   and experimental-research design protocol without blocking.
+
+## 2026-08-12 A One-Shot Infrastructure Failure Is Neither A Scientific RED Nor Retriable
+
+- The frozen G2 attempt completed core execution but failed before result publication at strict
+  result validation. Its permanent started and terminal-failure receipts are the authoritative
+  record; there is no G2 metric result to interpret.
+- The defect was test-fixture leakage into production validation: constants for 18 windows per
+  synthetic group (`5,400` pair rows and `16` Adam updates) were treated as scientific invariants.
+  Formal groups have unequal window counts, so both checks were guaranteed to reject a correct
+  core result.
+- Production validators must derive shape-dependent diagnostics from independently validated
+  evidence plus the frozen protocol. Here, per-fold rows are `30 * sum(non-held group windows)` and
+  updates are `epochs * ceil(rows / batch_size)`. Retaining the checks is important; replacing one
+  toy constant with one formal constant would merely create a second fixture.
+- Fixing the validator is future infrastructure hardening. It does not erase the started receipt,
+  authorize a retry, prove the bilinear method good or bad, or allow S3/S4 access. The honest route
+  is a new scientific question and namespace: actor-observable persistent-fault G2b.
+
+## 2026-08-12 Static Topology And Dynamic Roles Are Separate Axes
+
+- The physical/policy graph is preregistered and fixed for every method, seed and budget within an
+  experiment. Node failure changes availability evidence, not the graph definition; policies may
+  stop using an unavailable endpoint but may not add/remove edges or rewrite route tables.
+- Role, sensing, query, response, relay and fusion actions may change. Multi-hop is allowed through
+  the deterministic fixed-graph path up to the frozen cap; hop count is reported, not blindly
+  penalized. Reward/cost uses realized TX/RX byte-hops, listen time, retries, latency, compute,
+  sensing and role-switch events.
+- Cross-dataset pretraining shares only the sensor/mailbox/recurrent/message core. Raw adapters,
+  normalization, task heads and label mappings remain dataset-specific; transfer must be compared
+  against scratch under matched updates before any foundation-model claim is considered.
+
+## 2026-08-12 A Frozen Shape Registry Needs An Independent Exact Roster
+
+- Raw and semantic config digests prevent accidental drift but do not, by themselves, preserve a
+  scientific choice if a reviewer edits both the config and its code-side pins. Tier membership and
+  a self-consistent parameter formula likewise cannot distinguish the selected `h=32/count=8019`
+  from a different valid micro candidate such as `h=33/count=8500`.
+- N0 therefore retains a second, independently expressed exact 12-entry roster and compares every
+  family, tier, shape and count to it. This is deliberate duplication at a consequential selection
+  boundary, not generated-source redundancy. Config digests, formula checks and the exact roster
+  answer different questions and all must agree.
+- Python booleans compare equal to integers. Scientific schema validators must use type-exact,
+  bool-rejecting integer checks for versions, counts, seeds, dimensions and byte totals rather than
+  relying on `value == 1` or `isinstance(value, int)` alone.
+
+## 2026-08-12 A Reproducible Procedural Task Must Freeze Random-Stream Semantics
+
+- A seed list and RNG algorithm name do not uniquely define a procedural experiment. The contract
+  must also define the exact seed payload bytes, digest-to-integer conversion, named stream domains,
+  draw/index order and state-update equations. Otherwise two reasonable implementations can share
+  one YAML and still produce different faults, scenes and link traces.
+- G2b uses keyed disjoint `scene/noise/mask/fault/link/policy` streams. Preflight and formal phases
+  have separate allowlisted seeds and episode ranges; crossing phase boundaries fails closed.
+  Motion order, angular wrap, repeated overshoot reflection and corner behavior are also fixed and
+  checked by known vectors.
+- This determinism establishes future schedule reproducibility only. It does not show that the task
+  has actor-observable headroom or that a learned policy improves quality or recovery; those remain
+  outcomes of separately approved simulator and training children.
