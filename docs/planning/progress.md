@@ -3849,3 +3849,23 @@
 - Independent review returned GO; fresh focused/G2b adjacency passed `150`. The contract remains
   design-only: compute-cycle and decision-latency derivation are unresolved source-bound execution
   prerequisites, so no schedule, rollout, metric result or PASS/FAIL was produced.
+
+## 2026-08-12 N1 Source, Graph, Manifest And Streaming Audit
+
+- Added read-only source/prepared roster validation for the three anchors, explicit static virtual
+  graph semantics for UCI/Indoor, and an official-coordinate-derived Intel policy graph. Source
+  walks are canonical-root confined, nofollow and regular-file only; callers cannot inject their
+  own source SHA, alternate path or symlink and reseal a manifest.
+- Added fold-local train-only Q7 statistics manifest primitives and streaming slices that carry and
+  verify exact group/start/stop/reset identity. This avoids Intel's previous full-target
+  materialization path and rejects a callback that returns data for a different requested range.
+- Initial review rejected incorrect raw/prepared discovery, arbitrary source hashes and trusted
+  streaming callbacks. A second review rejected self-declared Intel coordinates/edges. The final
+  implementation independently pins official node IDs 1--54 and coordinates, recomputes directed
+  k=4 edges with frozen tie/order rules, and verifies the exact 216-edge roster. All graph
+  re-sign attacks fail; real prepared coordinates/edges match the independent recomputation.
+- Final review returned GO. All `tests/test_n1*.py` passed `80`; a broader author run passed `101`.
+  The real audit is deterministic and finds every raw/prepared expected file, but correctly reports
+  all three anchors NOT_READY: source/split/graph/normalization manifests are not yet approved;
+  Indoor lacks complete groups-by-time/window evidence and Intel lacks group/reset evidence. No
+  data, manifest, checkpoint or training output was written.

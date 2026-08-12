@@ -95,7 +95,10 @@ pretraining are an independent parallel capability line and cannot rescue or rei
    The fixture-only runtime prerequisites now provide exact 1/5/4-dimensional adapters, balanced
    scheduling, prior-delivery context, externally bound cross-dataset lineage and sealed AdamW
    settings. Real manifests, data loaders, streaming batches and training remain pending.
-   **N0/N1 design and runtime prerequisites complete; real manifest/streaming-loader child in progress.**
+   A reviewed read-only audit now binds the canonical raw/prepared rosters, virtual/coordinate
+   graphs and streaming slice identities, while correctly reporting unresolved provenance as
+   NOT_READY. **N0/N1 design, runtime prerequisites and audit/streaming infrastructure complete;
+   provenance-repair and training children pending.**
 
 Parallel bounded systems work: a software-only, read-only BLE SMP attestation prerequisite now
 binds stable BLE locator, credential reference and strict identity/image evidence. Its live path

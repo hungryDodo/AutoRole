@@ -2653,3 +2653,16 @@
 - Multi-hop remains part of the full system scope, but one experiment must have internally
   consistent action and cost semantics. The h1 preflight has zero relay; h2/h3 belongs in a later
   contract with explicit intermediate actions, fallback and budget accounting.
+
+## 2026-08-12 Dataset Discovery And Graph Manifests Must Be Independently Recomputable
+
+- A read-only audit that searches the wrong root can confidently report that existing data is
+  absent. N1 distinguishes the canonical project prepared root from the configured external raw
+  root and reports raw, prepared and provenance readiness separately.
+- Accepting an arbitrary 64-hex source or coordinate digest is self-attestation. Official/raw file
+  rosters, relative paths and hashes are externally fixed; source walks reject traversal, symlinks
+  and non-regular files. Streaming readers must echo the exact group/range identity they served.
+- A coordinate-derived graph needs more than a claimed coordinate SHA. Intel fixes the complete
+  node/coordinate roster, k, direction, distance precision, tie-break and edge order; the consumer
+  recomputes all 216 edges and compares an independent roster digest. A virtual policy graph still
+  does not become measured radio topology merely because its source sensors are real.
