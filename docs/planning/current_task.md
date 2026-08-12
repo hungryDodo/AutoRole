@@ -88,7 +88,9 @@ pretraining are an independent parallel capability line and cannot rescue or rei
    A separately reviewed metric child now freezes deterministic geometric localization, paired
    fault/no-fault recovery and fair p24+p34 static comparisons, while leaving compute/latency
    derivation explicitly unresolved. **Design, simulator and metric contract complete; source-bound
-   accounting/headroom runner pending.**
+   accounting/core/lifecycle now independently recompute unbound evidence but keep compute cycles,
+   the runner clock and approval unresolved. **All pre-execution infrastructure complete; formal
+   headroom runner authorization still pending.**
 4. The data-free N0 registry now contains the independently accepted exact roster of three simple
    families x four size tiers. The independently reviewed N1 design freezes UCI Hydraulic,
    Indoor Fire and Intel Lab as three dataset-specific anchors around one shared core, but remains

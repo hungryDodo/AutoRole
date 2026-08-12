@@ -2675,3 +2675,13 @@
 - N1 therefore binds test split membership without selecting test tensor values. Fold-local Q7
   statistics and saturation/value hashes use train, with validation diagnostics explicitly
   non-selective; a poison sentinel makes accidental test indexing a deterministic failure.
+
+## 2026-08-12 Matched Counterfactuals Must Share The Same Truth, Not Just A Schedule Label
+
+- Sensor/link faults in G2b do not alter the latent scene or source position. A matched no-fault
+  counterfactual must therefore contain byte-identical truth coordinates. Matching only seed,
+  episode, scene and policy identifiers still lets a caller substitute healthy truth and manipulate
+  excess-loss AUC, recovery time and tail metrics.
+- The headroom consumer checks truth equality before decoding healthy estimates or computing any
+  recovery metric. Schedule, binding and result hashes remain necessary but cannot replace this
+  semantic invariant.

@@ -3887,3 +3887,21 @@
   diagnostics fail schema validation.
 - Independent final review returned GO. Fresh N1 replay passed `88`; repeated CLI output was
   byte-identical. No raw/prepared bytes, manifests, checkpoints or training outputs were written.
+
+## 2026-08-12 G2b Headroom Accounting, Core And Dry Lifecycle
+
+- Added a source-closed dry plan, authoritative accounting adapter and strict unbound core/result
+  recomputation for the frozen 96-episode preflight. Event latency comes only from sealed runtime
+  start/completion evidence; caller-supplied nonzero compute cycles are rejected. Logical executed
+  operation counts may be audited, but they do not silently substitute for MCU compute cycles.
+- The core fixes both p24/p34 references, the causal prior-only EWMA arm, matched fault/no-fault
+  schedules, per-reference normalizers, localization/recovery/cost arithmetic and conjunctive gate
+  checks. Dry CLI is deterministic and imports no simulator execution path; `--execute`/`--output`
+  are rejected.
+- Independent review found that a caller could replace matched no-fault truth while keeping the
+  binding, changing recovery metrics. The final schema requires exact fault/no-fault truth equality
+  before any healthy loss or recovery calculation, and the constructed attack now fails.
+- Final review returned GO; dedicated tests passed `19` and all G2b adjacency passed `169`. The
+  plan remains `execute_authorized=false`, `ready_to_execute=false`, with compute-cycle derivation,
+  source-bound runner clock and independent approval unresolved. No 96-episode rollout or result
+  exists; this is execution infrastructure, not headroom evidence.
