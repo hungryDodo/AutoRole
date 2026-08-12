@@ -154,6 +154,52 @@ execution, and OTA idle/update energy all remain open gates. Host-side rollback/
 state transitions now have deterministic coverage. Advertising is active whenever this prototype
 is disconnected, so its idle power cannot be inferred from the model-only image.
 
+### Read-only BLE SMP attestation prerequisite
+
+The first concrete transport slice is intentionally narrower than the injected fleet transport:
+it can only attest, and exposes no upload, reset, test-boot or confirmation command. Its manifest
+binds one node to an uppercase controller address, stable peer identity address, expected hardware
+UID, expected active MCUboot digest, minimum boot epoch, and a credential *reference*. The only
+accepted form is an approved scheme plus opaque key ID, such as
+`bluez-agent:autorole-node-4`; paths, authorities, query strings, fragments and IDs containing
+secret/token/material/password/passkey/private terminology are rejected. Inline credentials or key
+material are not manifest fields.
+
+The default CLI is a dry plan and performs no Bluetooth I/O:
+
+```bash
+uv run --frozen python scripts/hardware/attest_ble_smp.py \
+  --manifest BLE_ATTESTATION.json
+```
+
+`--execute` is currently fail-closed before starting a subprocess. The non-production firmware
+advertises the standard image-management service but has `CONFIG_BT_SMP=n` and no authenticated
+read-only endpoint for hardware UID and monotonic boot epoch. The host also has BlueZ utilities but
+no compatible hash-bound external mcumgr JSON attestation tool. Both capabilities require separate
+review before the source constant can be enabled.
+
+A future compatible tool must emit one bounded, duplicate-key-free JSON document under protocol
+`autorole-external-mcumgr-json-v1`. The parser requires a fresh 256-bit challenge echo, exact
+controller/peer locator, connected+bonded+authenticated+encrypted state, matching UID, non-stale
+boot epoch, exactly one active confirmed slot-zero image, the expected MCUboot digest, and explicit
+`mutation.requested=false` / `mutation.performed=false`. Unknown fields, truncated/non-UTF8 JSON,
+duplicate keys/slots/digests and non-exact booleans fail closed. Accepted evidence binds the
+manifest, response, tool and host source hashes.
+
+Live stdout is bounded while it is drained; neither `communicate()` nor post-hoc capture-size
+checking is used. Replay files are likewise read through one no-follow regular-file descriptor with
+a hard `64 KiB + 1` probe. For live execution, the host opens and hashes the single-link executable,
+keeps that descriptor open, executes `/proc/self/fd/N` with only that FD inherited, then rechecks
+the descriptor and named path stat/hash. A replacement, unlink, rewrite, oversize response or
+timeout fails closed before evidence publication. Successful evidence records both pre/post tool
+snapshots and `descriptor_executed=true`.
+
+`--replay-json` exists only for offline parser verification and is always labeled
+`replay_parser_only_no_hardware_evidence`, `fake_or_replay=true` and `real_hil=false`. Injected
+subprocess tests receive the same non-HIL treatment. Requested output files use create-once mode;
+an existing output is never overwritten. No live BLE, hardware or network command was run while
+implementing this slice.
+
 ### Release-bundle gate
 
 Before a transport adapter is authorized, the signed HEX and its release metadata can be checked

@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Mapping
+from typing import Iterable, Mapping
 
 from autorole.hardware.capacity_estimates import canonical_sha256
 from autorole.train.deployable_contracts import (
@@ -148,6 +148,69 @@ def _validate_report_contract(report: Mapping[str, object]) -> None:
         raise ValueError("non-CMSIS resource report must use tile=null and batch=1")
 
 
+def _canonical_weight_source_identity(
+    weight_source: Mapping[str, object],
+) -> dict[str, object]:
+    """Rebuild the signed identity from one complete capacity weight source."""
+
+    if weight_source.get("schema") != "autorole.capacity-weight-source-v1":
+        raise ValueError("resource weight source has an unsupported schema")
+    kind = weight_source.get("kind")
+    if kind == "deterministic_untrained":
+        expected = {"schema", "kind", "seed"}
+        if set(weight_source) != expected:
+            raise ValueError("deterministic weight source has unexpected identity fields")
+        seed = weight_source.get("seed")
+        if not isinstance(seed, int) or isinstance(seed, bool):
+            raise ValueError("deterministic weight source has an invalid seed")
+        return {
+            "schema": "autorole.capacity-weight-source-v1",
+            "kind": kind,
+            "seed": seed,
+        }
+    if kind != "qat_checkpoint":
+        raise ValueError("resource weight source has an unsupported kind")
+    expected = {
+        "schema",
+        "kind",
+        "checkpoint_sha256",
+        "stage",
+        "data_fingerprint",
+        "split_id",
+        "chain_id",
+        "config_fingerprint",
+        "checkpoint",
+        "run_manifest",
+        "evaluation",
+    }
+    if set(weight_source) != expected:
+        raise ValueError("QAT weight source has unexpected identity fields")
+    stage = weight_source.get("stage")
+    if not isinstance(stage, str) or not stage:
+        raise ValueError("QAT weight source has an invalid stage")
+    identity = {
+        "schema": "autorole.capacity-weight-source-v1",
+        "kind": kind,
+        "checkpoint_sha256": _require_sha256(
+            weight_source.get("checkpoint_sha256"), "QAT resource checkpoint"
+        ),
+        "stage": stage,
+        "data_fingerprint": _require_sha256(
+            weight_source.get("data_fingerprint"), "QAT resource data fingerprint"
+        ),
+        "split_id": _require_sha256(
+            weight_source.get("split_id"), "QAT resource split ID"
+        ),
+        "chain_id": _require_sha256(
+            weight_source.get("chain_id"), "QAT resource chain ID"
+        ),
+        "config_fingerprint": _require_sha256(
+            weight_source.get("config_fingerprint"), "QAT resource config fingerprint"
+        ),
+    }
+    return identity
+
+
 def _validate_candidate_row(
     report: Mapping[str, object], row: Mapping[str, object], *, verify_files: bool
 ) -> dict:
@@ -210,11 +273,16 @@ def _validate_candidate_row(
     if (
         not isinstance(weight_source, Mapping)
         or not isinstance(weight_source_identity, Mapping)
-        or weight_source.get("schema") != "autorole.capacity-weight-source-v1"
-        or weight_source.get("kind") not in {"deterministic_untrained", "qat_checkpoint"}
-        or identity.get("weight_source") != weight_source_identity
     ):
         raise ValueError("candidate identity is missing its weight source")
+    canonical_weight_source_identity = _canonical_weight_source_identity(weight_source)
+    if (
+        dict(weight_source_identity) != canonical_weight_source_identity
+        or identity.get("weight_source") != canonical_weight_source_identity
+    ):
+        raise ValueError(
+            "candidate identity disagrees with canonical weight source identity"
+        )
     if weight_source.get("kind") == "qat_checkpoint":
         for name in ("checkpoint", "run_manifest", "evaluation"):
             evidence = weight_source.get(name)
@@ -409,12 +477,17 @@ def load_resource_report(
     return rows, provenance
 
 
-def validate_resource_join(
+def validate_structural_resource_join(
     quality_contract: Mapping[str, object],
     resource: Mapping[str, object],
     provenance: Mapping[str, object] | None,
 ) -> dict[str, object]:
-    """Validate all semantic and provenance fields used by a Pareto join."""
+    """Validate an explicitly unbound structural resource join.
+
+    This API checks shape/config/kernel/report structure only.  Its result is
+    not evidence-bearing and must not be used as a quality/resource Pareto
+    claim without a separate checkpoint-bound join.
+    """
 
     validate_quality_contract(quality_contract)
     resource_contract = resource.get("deployment_contract")
@@ -453,6 +526,55 @@ def validate_resource_join(
     return dict(resource_contract)
 
 
+def validate_resource_join(
+    quality_contract: Mapping[str, object],
+    resource: Mapping[str, object],
+    provenance: Mapping[str, object] | None,
+    *,
+    quality_checkpoint_sha256s: Iterable[object] | None = None,
+) -> dict[str, object]:
+    """Validate an evidence-bearing quality/resource join.
+
+    A resource row can participate in an evidence-bearing quality/resource
+    comparison only when its firmware weight source is a QAT checkpoint whose
+    SHA is one of the independently validated quality evidence checkpoints.
+    Contract-only historical callers must use
+    :func:`validate_structural_resource_join` explicitly.
+    """
+
+    if quality_checkpoint_sha256s is None:
+        raise ValueError(
+            "evidence-bearing resource join requires quality checkpoint evidence"
+        )
+    checkpoint_sha256s = {
+        _require_sha256(value, "quality checkpoint")
+        for value in quality_checkpoint_sha256s
+    }
+    if not checkpoint_sha256s:
+        raise ValueError(
+            "evidence-bearing resource join requires quality checkpoint evidence"
+        )
+    resource_contract = validate_structural_resource_join(
+        quality_contract, resource, provenance
+    )
+    weight_source = resource.get("weight_source")
+    if not isinstance(weight_source, Mapping):
+        raise ValueError("evidence-bearing resource join requires a weight source")
+    if weight_source.get("kind") != "qat_checkpoint":
+        raise ValueError(
+            "evidence-bearing resource join requires a QAT checkpoint weight source"
+        )
+    resource_checkpoint_sha256 = _require_sha256(
+        weight_source.get("checkpoint_sha256"),
+        "resource checkpoint",
+    )
+    if resource_checkpoint_sha256 not in checkpoint_sha256s:
+        raise ValueError(
+            "resource QAT checkpoint SHA is absent from quality evidence"
+        )
+    return resource_contract
+
+
 __all__ = [
     "RESOURCE_KERNELS",
     "load_resource_report",
@@ -461,4 +583,5 @@ __all__ = [
     "validate_quality_contract",
     "validate_quality_contracts",
     "validate_resource_join",
+    "validate_structural_resource_join",
 ]

@@ -7,12 +7,14 @@ import json
 import statistics
 from typing import Iterable, Mapping
 
+from autorole.train.deployable_contracts import _require_sha256
 from autorole.train.deployable_resources import (
     load_resource_report,
     quality_deployment_contract,
     resource_rows,
     validate_quality_contracts,
     validate_resource_join,
+    validate_structural_resource_join,
 )
 from autorole.train.deployable_energy import (
     load_deployable_energy_report,
@@ -76,6 +78,29 @@ DEFAULT_DEPLOYABLE_CANDIDATES = (
     DeployableCandidate("deep_d3", 104, 16, 16, state_depth=3),
     DeployableCandidate("deep_narrow_d4", 80, 64, 16, state_depth=4),
 )
+
+
+def _quality_checkpoint_sha256s(
+    axis_evidence: object,
+) -> list[str]:
+    if not isinstance(axis_evidence, list) or not axis_evidence:
+        raise ValueError("quality evidence must include checkpoint evidence")
+    checkpoint_sha256s: list[str] = []
+    for record in axis_evidence:
+        provenance = (
+            record.get("training_provenance")
+            if isinstance(record, Mapping)
+            else None
+        )
+        checkpoint = (
+            provenance.get("checkpoint") if isinstance(provenance, Mapping) else None
+        )
+        if not isinstance(checkpoint, Mapping):
+            raise ValueError("quality evidence is missing its checkpoint evidence")
+        checkpoint_sha256s.append(
+            _require_sha256(checkpoint.get("sha256"), "quality checkpoint")
+        )
+    return checkpoint_sha256s
 
 
 def parse_candidate(text: str) -> DeployableCandidate:
@@ -154,9 +179,22 @@ def summarize_candidate(
     if resource is not None:
         if quality_contract is None:
             raise ValueError("resource join requires the QAT deployment contract")
-        resource_contract = validate_resource_join(
-            quality_contract, resource, resource_report
-        )
+        if axis_evidence is None:
+            resource_contract = validate_structural_resource_join(
+                quality_contract, resource, resource_report
+            )
+            resource_claim_scope = "unbound_structural_only"
+        else:
+            quality_checkpoint_sha256s = _quality_checkpoint_sha256s(axis_evidence)
+            resource_contract = validate_resource_join(
+                quality_contract,
+                resource,
+                resource_report,
+                quality_checkpoint_sha256s=quality_checkpoint_sha256s,
+            )
+            resource_claim_scope = (
+                "linked_build_and_static_estimate_not_board_latency"
+            )
         resources = resource["resources"]
         estimates = resource["estimates"]
         summary["parameters"] = int(resource["parameters"])
@@ -180,9 +218,7 @@ def summarize_candidate(
         summary["peak_sram_evidence"] = (
             "incomplete_do_not_sum_linked_reservations_planner_arena_and_stack_highwater"
         )
-        summary["resource_claim_scope"] = (
-            "linked_build_and_static_estimate_not_board_latency"
-        )
+        summary["resource_claim_scope"] = resource_claim_scope
         summary["resource_deployment_contract"] = resource_contract
         summary["resource_artifact_identity_sha256"] = resource[
             "artifact_identity_sha256"
@@ -327,23 +363,20 @@ def pareto_names(
         quality_contract = row.get("quality_deployment_contract")
         if not isinstance(quality_contract, Mapping):
             raise ValueError("deployable Pareto requires its quality deployment contract")
-        validate_resource_join(quality_contract, resource, provenance)
-        quality = validate_quality_axis(
-            row, require_file_evidence=True
-        )
+        if row.get("quality_axis_evidence") is None:
+            quality = validate_quality_axis(row, require_file_evidence=True)
+        else:
+            validate_resource_join(
+                quality_contract,
+                resource,
+                provenance,
+                quality_checkpoint_sha256s=_quality_checkpoint_sha256s(
+                    row.get("quality_axis_evidence")
+                ),
+            )
+            quality = validate_quality_axis(row, require_file_evidence=True)
         quality_values[id(row)] = float(quality["mean_qat_val_auprc"])
         quality_comparison_contracts[id(row)] = quality["comparison_contract"]
-        if include_measured_energy or include_measured_latency:
-            weight_source = resource.get("weight_source")
-            if (
-                not isinstance(weight_source, Mapping)
-                or weight_source.get("kind") != "qat_checkpoint"
-                or weight_source.get("checkpoint_sha256")
-                not in quality["checkpoint_sha256s"]
-            ):
-                raise ValueError(
-                    "measured Pareto requires firmware built from a bound QAT checkpoint"
-                )
         expected = {
             "flash_bytes": resource["resources"]["flash"]["used_bytes"],
             "static_ram_bytes": resource["resources"]["ram"]["static_used_bytes"],

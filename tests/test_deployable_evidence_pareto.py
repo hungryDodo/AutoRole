@@ -23,6 +23,109 @@ from deployable_profile_fixtures import (
 )
 
 
+def _make_distinct_checkpoint(run: dict, checkpoint: Path) -> None:
+    payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    payload["audit_marker"] = "distinct-checkpoint"
+    torch.save(payload, checkpoint)
+    checkpoint_evidence = file_evidence(
+        checkpoint, purpose="qat_checkpoint", reproducible=False
+    )
+    manifest_path = checkpoint.with_name("run_manifest.json")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["checkpoint_sha256"] = checkpoint_evidence["sha256"]
+    manifest["evaluation_checkpoint_sha256"] = checkpoint_evidence["sha256"]
+    manifest_path.write_text(
+        json.dumps(manifest, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    provenance = run["training_provenance"]
+    provenance["checkpoint"] = checkpoint_evidence
+    provenance["run_manifest"] = file_evidence(
+        manifest_path, purpose="training_lineage_manifest", reproducible=False
+    )
+
+
+def test_quality_resource_join_rejects_same_shape_different_checkpoint(
+    tmp_path: Path,
+) -> None:
+    candidate = DeployableCandidate("same_shape", 8, 8, 8)
+    quality_a = quality_run(candidate, tmp_path / "quality-a")
+    quality_b = quality_run(candidate, tmp_path / "quality-b")
+    checkpoint_b = tmp_path / "quality-b" / "qat.pt"
+    _make_distinct_checkpoint(quality_b, checkpoint_b)
+    _, resource_b, resource_path = resource_fixture(tmp_path, candidate, checkpoint_b)
+    _, resource_provenance = load_resource_report(resource_path)
+
+    with pytest.raises(ValueError, match="checkpoint SHA"):
+        summarize_candidate(
+            candidate, [quality_a], resource_b, resource_provenance
+        )
+
+    bound_summary = summarize_candidate(
+        candidate, [quality_b], resource_b, resource_provenance
+    )
+    quality_a_summary = summarize_candidate(candidate, [quality_a])
+    bound_summary["quality_axis_evidence"] = deepcopy(
+        quality_a_summary["quality_axis_evidence"]
+    )
+    bound_summary["quality_source_config_sha256s"] = deepcopy(
+        quality_a_summary["quality_source_config_sha256s"]
+    )
+    with pytest.raises(ValueError, match="checkpoint SHA"):
+        pareto_names([bound_summary])
+
+
+def test_quality_resource_join_accepts_matching_checkpoint(
+    tmp_path: Path,
+) -> None:
+    candidate = DeployableCandidate("same_shape", 8, 8, 8)
+    quality = quality_run(candidate, tmp_path / "quality")
+    _, resource, resource_path = resource_fixture(
+        tmp_path, candidate, tmp_path / "quality" / "qat.pt"
+    )
+    _, resource_provenance = load_resource_report(resource_path)
+    summary = summarize_candidate(candidate, [quality], resource, resource_provenance)
+
+    assert pareto_names([summary]) == ["same_shape"]
+
+
+def test_resource_loader_rejects_a_artifact_b_weight_source_replacement(
+    tmp_path: Path,
+) -> None:
+    candidate = DeployableCandidate("same_shape", 8, 8, 8)
+    quality_a = quality_run(candidate, tmp_path / "quality-a")
+    quality_b = quality_run(candidate, tmp_path / "quality-b")
+    _make_distinct_checkpoint(quality_b, tmp_path / "quality-b" / "qat.pt")
+    _, _, resource_a_path = resource_fixture(
+        tmp_path / "resource-a",
+        candidate,
+        tmp_path / "quality-a" / "qat.pt",
+    )
+    _, resource_b, _ = resource_fixture(
+        tmp_path / "resource-b",
+        candidate,
+        tmp_path / "quality-b" / "qat.pt",
+    )
+    resource_a, resource_a_provenance = load_resource_report(resource_a_path)
+    summary_a = summarize_candidate(
+        candidate,
+        [quality_a],
+        resource_a[tuple(candidate.shape.values())],
+        resource_a_provenance,
+    )
+    report_a = json.loads(resource_a_path.read_text(encoding="utf-8"))
+    report_a["candidates"][0]["weight_source"] = deepcopy(
+        resource_b["weight_source"]
+    )
+    resource_a_path.write_text(
+        json.dumps(report_a, sort_keys=True) + "\n", encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError, match="canonical weight source identity"):
+        load_resource_report(resource_a_path)
+    with pytest.raises(ValueError, match="canonical weight source identity"):
+        pareto_names([summary_a])
+
+
 def test_runtime_join_keeps_sram_components_separate_and_adds_latency_axis(
     tmp_path: Path,
 ) -> None:
@@ -315,7 +418,11 @@ def test_deployable_pareto_rejects_cross_shape_quality_bundle(tmp_path: Path) ->
     )
 
     with pytest.raises(
-        ValueError, match="incompatible deployment contracts|checkpoint shape disagrees"
+        ValueError,
+        match=(
+            "incompatible deployment contracts|checkpoint shape disagrees|"
+            "checkpoint SHA"
+        ),
     ):
         pareto_names([relabeled])
 

@@ -1,0 +1,589 @@
+schema: autorole.multistage-nas-crossdata-marl.design
+schema_version: 1
+contract_id: autorole_multistage_nas_crossdata_marl_design_v1
+status: frozen_design_not_executed
+classification: exploratory_staged_pre_and_post_g2_design
+paper_eligible: false
+
+execution:
+  mode: design_only
+  execute_authorized: false
+  ready_to_execute: false
+  approval_artifact: null
+  result_artifact: null
+  nas_executed: false
+  data_pretraining_executed: false
+  marl_executed: false
+  hardware_executed: false
+  forbidden_entrypoints: [data_load, nas_search, training, marl_rollout, board, radio, ppk2]
+
+scope:
+  primary_domain: opportunity_upper_body_imu
+  deployment_anchors: [uci_hydraulic_ps1, indoor_fire]
+  topology_anchor: per_experiment_preregistered_static_graph_suite
+  sequence:
+    - n0_structure_and_graph_suite_freeze
+    - n1_anchor_pretraining
+    - g2_parent_gate
+    - n2_opportunity_transfer
+    - n3_pareto_promotion
+    - n4_marl_screen
+    - g3_formal_comparison
+  preserves_current_g2_contract_byte_for_byte: true
+  modifies_ota_or_wired_or_deployable_paths: false
+  historical_negative_routes_rerun: false
+
+route_evaluation:
+  closest_work_snapshot: project_verified_snapshot_2026_08_11
+  routes:
+    - rank: 1
+      id: bounded_nas_crossdata_pretrain_then_marl
+      disposition: selected
+      one_sentence_story: >-
+        Select a tiny shared recurrent communication core from a bounded deployable family,
+        pretrain it across isolated sensor domains, and admit only a small Pareto set to a
+        constrained continuous-role MARL comparison on a fixed per-experiment graph.
+      hypothesis: Cross-domain representation learning improves post-G2 sample efficiency without
+        erasing the task/resource Pareto advantage of a shared MCU core.
+      falsifier: No candidate survives provenance, quality, resource, transfer, and G3 gates.
+      decisive_probe: n0_to_n4_bounded_pipeline_with_three_seed_marl_screen
+      resource_fit: bounded_twelve_candidates_then_at_most_three_marl_candidates
+      negative_value: Separates representation failure, architecture infeasibility, and MARL failure.
+    - rank: 2
+      id: reuse_exact_g_without_nas
+      disposition: retained_pivot_and_baseline
+      one_sentence_story: Use the existing exact-G class as a fixed architecture control.
+      hypothesis: Most gain comes from training and protocol rather than architecture choice.
+      falsifier: A promoted bounded-NAS point strictly dominates exact-G under matched evidence.
+      decisive_probe: exact_g_class_control_in_promotion_table
+      resource_fit: lowest_new_implementation_cost
+      negative_value: A strong null for NAS contribution.
+    - rank: 3
+      id: joint_nas_and_marl_end_to_end
+      disposition: rejected_fatal_flaw
+      one_sentence_story: Optimize architecture and decentralized policy in one outer loop.
+      hypothesis: Joint optimization finds a better task/resource point.
+      falsifier: Architecture, pretraining, and policy credit cannot be causally separated.
+      decisive_probe: none_rejected_before_implementation
+      resource_fit: unbounded_and_not_lifecycle_fit
+      negative_value: Documents why joint search is not an admissible current experiment.
+
+entry_gate:
+  pre_g2:
+    allowed_stages: [n0_structure_and_graph_suite_freeze, n1_anchor_pretraining]
+    allowed_datasets: [uci_hydraulic_ps1, indoor_fire, intel_lab]
+    required_separate_child_approval: true
+    opportunity_access: forbidden
+    marl_or_result_claim: forbidden
+    task_selector_or_role_policy_training: forbidden
+  parent_gate:
+    required_predecessor: current_opportunity_g2_one_shot
+    required_terminal_decision: pass
+    required_claim: allowed_local_pair_interaction_candidate_only
+    on_pass: freeze_post_g2_child_with_source_split_graph_checkpoint_and_budget_hashes
+    on_failure: stop_this_contract_and_follow_existing_persistent_fault_g2b_route
+    g2_data_reuse_for_rescue: forbidden
+  post_g2:
+    allowed_stages: [n2_opportunity_transfer, n3_pareto_promotion, n4_marl_screen, g3_formal_comparison]
+    opportunity_access: approved_child_only
+    marl_access: approved_child_only_after_transfer_and_promotion
+  s3_access: forbidden
+  s4_access: forbidden
+
+hypotheses:
+  primary: >-
+    Among candidates that meet the same fixed-topology protocol and MCU resource gates, at least
+    one cross-data pretrained shared core yields a nondominated OPPORTUNITY design score and then
+    gives constrained AutoRole a G3 advantage over the strongest deployable baseline.
+  architecture_falsifier: No cross-data checkpoint is nondominated after exact quality/resource joins.
+  transfer_falsifier: Pretrained-frozen and pretrained-finetune both fail to improve over scratch.
+  marl_falsifier: AutoRole misses every preregistered G3 task, efficiency, and recovery alternative.
+  mechanism_test: role_shuffle_intervention_and_parameter_matched_no_role_control
+
+datasets:
+  - id: opportunity_upper_body_imu
+    role: primary_task_and_g3_domain
+    node_semantics: [BACK, RUA, RLA, LUA, LLA]
+    source_binding: official_archive_and_member_hashes_required_in_child_contract
+    group_unit: subject_run_sequence
+    allowed_train_design: [S1, S2]
+    forbidden_namespaces: [S3, S4]
+    split_groups_pairwise_disjoint: true
+    split_manifest_hash_required: true
+    window_cross_group: forbidden
+    reset_at_group_boundary: true
+    normalization: {method: channelwise_robust_q7_aware, fit_scope: train_groups_within_outer_fold_only, statistics_shared_across_datasets: false, missing_value: numeric_zero_plus_binary_mask_zero}
+    adapter: {ownership: dataset_specific, input_channels_per_node: 13, output_width_matches_shared_core: true}
+  - id: uci_hydraulic_ps1
+    role: reconstruction_and_deployment_quality_anchor
+    node_semantics: six_native_pressure_sensors
+    source_binding: processed_fingerprint_and_source_manifest_required_in_child_contract
+    group_unit: acquisition_cycle_block
+    allowed_train_design: [train, validation]
+    forbidden_namespaces: [test]
+    split_groups_pairwise_disjoint: true
+    split_manifest_hash_required: true
+    window_cross_group: forbidden
+    reset_at_group_boundary: true
+    normalization: {method: train_only_channel_affine_q7_aware, fit_scope: train_groups_within_outer_fold_only, statistics_shared_across_datasets: false, missing_value: numeric_zero_plus_binary_mask_zero}
+    adapter: {ownership: dataset_specific, input_channels_per_node: 1, output_width_matches_shared_core: true}
+  - id: indoor_fire
+    role: event_quality_and_linked_runtime_anchor
+    node_semantics: native_sensor_id_groups_only
+    source_binding: processed_fingerprint_and_group_manifest_required_in_child_contract
+    group_unit: experiment_group
+    allowed_train_design: [train, validation]
+    forbidden_namespaces: [test]
+    split_groups_pairwise_disjoint: true
+    split_manifest_hash_required: true
+    window_cross_group: forbidden
+    reset_at_group_boundary: true
+    normalization: {method: train_only_channel_affine_q7_aware, fit_scope: train_groups_within_outer_fold_only, statistics_shared_across_datasets: false, missing_value: numeric_zero_plus_binary_mask_zero}
+    adapter: {ownership: dataset_specific, input_channels_per_node: 15, output_width_matches_shared_core: true}
+  - id: intel_lab
+    role: fixed_real_coordinate_topology_and_graph_context_anchor
+    node_semantics: official_mote_ids_with_registered_coordinates_only
+    source_binding: processed_fingerprint_a188c2d151af927fc751bb63dd0b8157723e1aea425cf323b43f5ea1d1bfc23e
+    group_unit: chronological_source_block
+    allowed_train_design: [train, validation]
+    forbidden_namespaces: [test]
+    split_groups_pairwise_disjoint: true
+    split_manifest_hash_required: true
+    window_cross_group: forbidden
+    reset_at_group_boundary: true
+    normalization: {method: train_only_channel_affine_q7_aware, fit_scope: train_groups_within_outer_fold_only, statistics_shared_across_datasets: false, missing_value: numeric_zero_plus_binary_mask_zero}
+    adapter: {ownership: dataset_specific, input_channels_per_node: 4, output_width_matches_shared_core: true}
+
+topology:
+  mode: per_experiment_preregistered_static_graph_suite
+  physical_topology_mutable: false
+  topology_is_search_axis: false
+  dynamic_edge_addition_or_removal: forbidden
+  graph_hash_required_before_experiment_access: true
+  graph_hash_must_match_approved_child: true
+  same_graph_for_all_methods_seeds_budgets_within_experiment: true
+  graph_suite:
+    - {experiment_scope: uci_anchor_pretraining, dataset_id: uci_hydraulic_ps1,
+       graph_semantics: registered_static_native_sensor_graph, graph_sha256: null, hash_state: required_in_approved_child_before_experiment}
+    - {experiment_scope: indoor_anchor_pretraining, dataset_id: indoor_fire,
+       graph_semantics: registered_static_native_sensor_graph, graph_sha256: null, hash_state: required_in_approved_child_before_experiment}
+    - {experiment_scope: intel_anchor_pretraining, dataset_id: intel_lab,
+       graph_semantics: registered_static_coordinate_graph, graph_sha256: null, hash_state: required_in_approved_child_before_experiment}
+    - {experiment_scope: opportunity_post_g2_transfer_and_marl, dataset_id: opportunity_upper_body_imu,
+       graph_semantics: registered_static_policy_graph_not_physical_radio_measurement, graph_sha256: null, hash_state: required_in_approved_child_before_experiment}
+  physical_opportunity_radio_claim: false
+  cross_dataset_topology_transfer_claim: false
+
+runtime_actions:
+  dynamic_actions: [sense, query, respond, relay, fuse, role]
+  forbidden_dynamic_actions: [edge_add, edge_remove, node_move, topology_select, route_table_rewrite]
+  slow_role:
+    role_latent_dim: 5
+    role_epoch_steps: 4
+    minimum_hold_role_epochs: 2
+    emergency_update: allowed_only_by_frozen_local_guard
+  hard_projection_required: true
+  policy_action_and_executed_action_both_logged: true
+
+routing:
+  allowed_hops: [0, 1, 2, 3]
+  hop_zero_semantics: local_only_no_frame
+  path_rule: deterministic_shortest_path_on_fixed_directed_graph_then_lexicographic_tie_break
+  realized_hop_definition: count_of_successful_forwarding_edges_for_delivered_payload
+  attempted_hop_definition: count_of_all_tx_attempt_edges_including_retries
+  over_hop_cap_action: drop_and_charge_realized_attempts
+  hop_count_penalty: null
+  hop_is_reporting_stratum_not_objective: true
+  no_free_critic_only_multihop_context: true
+
+nas:
+  search_type: bounded_structural_enumeration_not_open_ended_automl
+  topology_is_search_axis: false
+  families:
+    - id: gru_mlp
+      block: channel_adapter_then_gru_then_small_mlp_heads
+    - id: tcn_gru
+      block: causal_depthwise_tcn_then_gru_then_small_mlp_heads
+    - id: set_message_gru
+      block: masked_set_message_encoder_then_gru_then_pair_aware_heads
+  parameter_tiers:
+    - id: micro
+      minimum_shared_parameters: 1000
+      maximum_shared_parameters: 12000
+    - id: small
+      minimum_shared_parameters: 12001
+      maximum_shared_parameters: 48000
+    - id: base
+      minimum_shared_parameters: 48001
+      maximum_shared_parameters: 120000
+    - id: large
+      minimum_shared_parameters: 120001
+      maximum_shared_parameters: 280000
+  one_candidate_per_family_tier: true
+  candidate_grid_size: 12
+  exact_parameter_count_required: true
+  dataset_adapter_parameters_reported_separately: true
+  shared_core_parameters_identical_across_datasets: true
+  architecture_seed: 41
+  search_budget:
+    structural_candidates: 12
+    pretraining_seeds_per_candidate: [31, 47]
+    self_supervised_epochs: 12
+    supervised_epochs: 8
+    early_stopping: forbidden
+  exact_g_class_control_included: true
+  transformer_or_large_expert_family: forbidden
+
+pretraining:
+  pre_g2_allowed_datasets: [uci_hydraulic_ps1, indoor_fire, intel_lab]
+  opportunity_access_before_g2: forbidden
+  marl_or_role_policy_optimization_before_g2: forbidden
+  shared_components: [sensor_encoder_core, mailbox_encoder, recurrent_state, message_core]
+  dataset_specific_components: [raw_adapter, normalization, task_head, label_mapping]
+  self_supervised_objectives:
+    - masked_local_reconstruction
+    - causal_next_step_prediction
+    - received_context_recovery
+  pre_g2_anchor_supervised_objectives:
+    - uci_reconstruction_head
+    - indoor_event_head
+    - intel_graph_context_head
+  post_g2_opportunity_objectives:
+    - opportunity_activity_or_persistent_recovery_head
+  dataset_batch_policy: equal_dataset_probability_then_group_balanced_sampling
+  optimizer: adamw
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  gradient_clip_norm: 1.0
+  dtype: fp32_with_optional_amp_optimization_only
+  checkpoint_selection: earliest_best_inner_design_macro_score
+  selection_never_reads_outer_held_or_sealed_test: true
+  parent_lineage_and_adapter_hashes_required: true
+
+transfer_comparison:
+  regimes: [scratch, pretrained_frozen, pretrained_finetune]
+  scratch: random_shared_core_same_initialization_seed_table
+  pretrained_frozen: freeze_shared_core_train_only_dataset_adapter_heads_and_role_decoder
+  pretrained_finetune: unfreeze_shared_core_after_two_adapter_head_warmup_epochs
+  matched_total_update_budget: true
+  matched_optimizer_and_batch_schedule: true
+  no_extra_finetune_epochs: true
+  report_negative_transfer_per_dataset_and_group: true
+
+promotion:
+  prerequisite_filters:
+    - complete_cross_dataset_lineage
+    - finite_group_metrics
+    - exact_parameter_count
+    - linked_flash_with_release_margin
+    - whole_static_sram_report
+    - activation_and_scratch_plan
+    - no_cross_checkpoint_quality_resource_join
+  pareto_axes:
+    maximize:
+      - opportunity_inner_design_primary_quality
+      - cross_dataset_normalized_anchor_score
+    minimize:
+      - linked_flash_bytes
+      - whole_static_sram_bytes
+      - activation_arena_bytes
+      - kernel_scratch_bytes
+      - full_mailbox_macs
+  dominance_requires_comparable_evidence_class: true
+  provisional_energy_is_not_pareto_axis: true
+  measured_energy_is_not_available: true
+  maximum_marl_candidates: 3
+  at_most_one_per_family_before_fill: true
+  overflow_rule: normalized_train_design_knee_then_family_tier_lexicographic
+  no_validation_or_test_tiebreak: true
+  empty_pareto_action: kill_before_marl
+
+g3_matrix:
+  n4_screen:
+    candidates: at_most_three_promoted_pareto_points
+    transfer_regimes: [scratch, pretrained_frozen, pretrained_finetune]
+    seeds: [7, 13, 23]
+    budget_point: medium
+    maximum_training_runs: 27
+    selection_rule: paired_train_design_score_then_lower_realized_cost_then_lexicographic_id
+    claim_scope: architecture_and_initialization_screen_only_not_g3_result
+  formal_seeds: [7, 13, 23, 31, 47]
+  budget_points: [tight, medium, loose]
+  core_methods:
+    - causal_hand_controller
+    - supervised_selector
+    - ippo_lagrangian
+    - mappo_no_role_lagrangian
+    - legacy_discrete_role_lagrangian
+    - continuous_ungrounded_lagrangian
+    - autorole_fixed_penalty
+    - autorole_lagrangian
+  transfer_ablation_method: autorole_lagrangian
+  transfer_ablation_budget: medium
+  transfer_ablation_regimes: [scratch, pretrained_frozen, pretrained_finetune]
+  maximum_formal_training_runs: 130
+  same_windows_faults_topology_and_protocol: true
+  deterministic_hard_policy_evaluation: true
+  task_off_nodes_in_system_metric: true
+  strongest_deployable_baseline_selected_without_test: true
+
+baselines:
+  information:
+    - local_only
+    - train_frozen_best_single
+    - train_frozen_static_pair_k2
+    - round_robin_pair_k2
+    - all_reporters
+    - target_aware_oracle_nondeployable
+  selector:
+    - uncertainty_threshold
+    - prior_ack_ewma
+    - additive_v1_historical_no_rerun
+    - residual_v2_historical_no_rerun
+    - bilinear_v3_g2_parent
+    - identity_only
+    - clock_only
+    - state_shuffle
+  system:
+    - all_on
+    - fixed_duty
+    - fixed_k2
+    - static_safe_pair
+    - no_progressive_execution
+  parameter_matching:
+    no_role_extra_hidden_or_mlp: required
+    discrete_and_continuous_parameter_delta_reported: true
+    separate_encoder_fleet_and_per_node_flash_reported: true
+
+cost_model:
+  source_stage_at_design: event_counts_plus_provisional_component_coefficients
+  charged_components:
+    - sense
+    - tx_byte_hop
+    - rx_byte_hop
+    - listen_time_us
+    - retry_attempt
+    - decision_latency_us
+    - compute_tier_cycles
+    - role_switch_l1
+  tx_byte_hop_includes_headers_and_all_attempts: true
+  rx_byte_hop_counts_delivered_frame_bytes_per_receiver: true
+  retry_cost_not_double_counted:
+    tx_energy_uses_attempt_bytes: true
+    retry_attempt_is_separate_protocol_constraint_and_diagnostic: true
+  listen_cost_uses_actual_radio_on_time: true
+  compute_cost_uses_executed_tiers_not_requested_gates: true
+  switch_cost_uses_executed_role_change: true
+  no_blind_hop_penalty: true
+  lagrangian:
+    reward: task_quality_or_recovery_return
+    independent_cost_critics: [byte_hop, listen, retry, latency, compute, switch]
+    update: lambda_q_equals_clamp_nonnegative_lambda_q_plus_eta_times_cost_minus_budget
+    lambda_learning_rate: 0.01
+    lambda_min: 0.0
+    lambda_max: 100.0
+    raw_units_retained_for_reporting: true
+    normalization_only_inside_optimizer: true
+  budget_freeze:
+    source: train_design_only_feasibility_anchors
+    formulas:
+      tight: local_cost_plus_0_50_times_static_k2_minus_local_cost
+      medium: local_cost_plus_0_75_times_static_k2_minus_local_cost
+      loose: local_cost_plus_1_00_times_static_k2_minus_local_cost
+    infeasible_if_oracle_cannot_improve_within_budget: true
+    child_budget_manifest_hash_required_before_n4: true
+  deadline:
+    actor_compute_p95_ms_strictly_less_than: 20.0
+    application_decision_deadline_ms: 250.0
+    violation_probability_max: 0.01
+
+metrics:
+  primary_task:
+    optional_mode: macro_f1
+    required_mode: macro_rmse
+    direction_optional: maximize
+    direction_required: minimize
+  primary_g3_alternatives:
+    task_relative_improvement_min: 0.03
+    same_quality_cost_reduction_min: 0.15
+    recovery_auc_relative_improvement_min: 0.10
+  collaboration:
+    - oracle_headroom
+    - allowed_local_headroom_recovery
+    - useful_message_ratio
+    - harmful_collaboration_rate
+    - bytes_per_corrected_error
+    - pair_change_rate
+    - byte_hop_tx
+    - byte_hop_rx
+  routing:
+    - delivered_quality_by_h_0_1_2_3
+    - attempted_byte_hop_by_h_0_1_2_3
+    - retry_count_by_h_0_1_2_3
+    - listen_time_by_h_0_1_2_3
+    - end_to_end_latency_by_h_0_1_2_3
+  role:
+    - dwell
+    - switch_rate
+    - role_to_action_predictability
+    - role_intervention_effect
+    - role_shuffle_drop
+    - reassignment_latency
+    - identity_leakage_score
+  recovery:
+    - prefault_quality
+    - nadir
+    - degradation
+    - role_reassignment_latency
+    - recovery_time
+    - recovery_auc
+    - postfault_quality
+    - unrecovered_ratio
+  constraint:
+    - mean_cost
+    - p95_cost
+    - violation_rate
+    - lambda_trace
+    - feasible_episode_ratio
+  system:
+    - linked_flash_bytes
+    - whole_static_sram_bytes
+    - activation_arena_bytes
+    - kernel_scratch_bytes
+    - measured_stack_high_water_bytes
+    - actor_compute_p50_p95_p99_ms
+    - end_to_end_decision_p50_p95_p99_ms
+    - deadline_miss_rate
+    - provisional_energy_uj
+    - measured_energy_uj
+
+statistics:
+  formal_seed_count: 5
+  independent_units: [subject, run, source_group, scenario]
+  seeds_are_not_independent_data_units: true
+  paired_by: [window, fault_schedule, topology, budget, seed]
+  paired_bootstrap_ci: 0.95
+  bootstrap_unit: subject_run
+  minimum_direction_consistent_seeds: 4
+  g3_ci_must_exclude_zero: true
+  no_lucky_seed_extension: true
+  no_metric_or_threshold_change_after_outcome: true
+  sealed_test_consulted: false
+
+resource_evidence:
+  quality:
+    definition: validation_metric_recomputed_from_exact_checkpoint_and_split_manifest
+    aggregation: separate
+    evidence_class: exact_checkpoint_bound
+  flash:
+    definition: linked_flash_sections_for_exact_generated_weights_and_firmware_contract
+    aggregation: separate
+    release_limit_bytes: 1015808
+    evidence_class: exact_link_build
+  whole_static_sram:
+    definition: complete_linked_static_ram_span_including_reserved_stacks_and_workspace
+    aggregation: separate
+    evidence_class: exact_link_build
+  activation:
+    definition: static_lifetime_planner_peak_arena
+    aggregation: separate
+    evidence_class: planner_predicted_then_symbol_checked
+  scratch:
+    definition: selected_kernel_tile_and_message_batch_scratch
+    aggregation: separate
+    evidence_class: kernel_contract
+  stack:
+    definition: runtime_stack_high_water_for_exact_image_and_workload
+    aggregation: separate
+    unavailable_value: null
+    evidence_class: board_measured_only
+  runtime:
+    definition: exact_image_per_call_compute_and_protocol_end_to_end_latency
+    aggregation: separate
+    compute_and_end_to_end_separate: true
+    host_or_model_estimate_is_provisional: true
+    evidence_class: board_measured_required_for_final_axis
+  provisional_energy:
+    definition: uncalibrated_or_component_estimated_energy
+    aggregation: separate
+    pareto_eligible: false
+    paper_eligible: false
+    evidence_class: diagnostic_only
+  measured_energy:
+    definition: calibrated_exact_artifact_marker_bound_energy_with_tx_rx_listen_retry_and_switch
+    aggregation: separate
+    available_at_design: false
+    value: null
+    pareto_eligible_only_after_g6: true
+    evidence_class: unavailable_pending_calibrated_hardware
+  combined_peak_sram:
+    value: null
+    reason: do_not_sum_overlapping_linked_arena_scratch_and_stack_reservations
+
+kill_criteria:
+  before_nas:
+    - pre_g2_child_approval_missing
+    - opportunity_present_in_pre_g2_dataset_roster
+    - anchor_source_split_or_graph_hash_unbound
+  during_nas:
+    - candidate_count_not_twelve
+    - cross_checkpoint_quality_resource_join
+    - no_candidate_meets_release_and_quality_filters
+  during_pretraining:
+    - normalization_or_window_crosses_group_or_dataset_boundary
+    - nonfinite_training_or_group_metric
+    - both_pretrained_regimes_fail_scratch_on_all_primary_and_anchor_metrics
+  before_opportunity_transfer:
+    - g2_not_passed
+    - post_g2_child_approval_missing
+    - opportunity_source_split_or_graph_hash_unbound
+  before_marl:
+    - empty_pareto_set
+    - more_than_three_promoted_candidates
+    - budget_manifest_not_frozen
+    - actor_observation_contains_global_fault_label_future_ack_or_target
+  during_g3:
+    - fewer_than_four_of_five_seeds_directionally_agree
+    - paired_bootstrap_ci_crosses_zero
+    - no_registered_g3_primary_alternative_passes
+    - constraint_violation_exceeds_threshold
+    - parameter_matched_no_role_control_explains_gain
+    - role_shuffle_or_intervention_fails_mechanism_test
+  failure_action: retain_best_supervised_selector_and_stop_marl_budget_expansion
+
+retention:
+  output_root: runs/multistage_nas_marl/_exploratory/design_v1
+  output_must_not_exist_for_design_acceptance: true
+  future_create_once: true
+  retain:
+    - approved_child_contract
+    - source_and_split_manifests
+    - normalization_and_adapter_hashes
+    - candidate_registry
+    - every_failed_and_negative_run_manifest
+    - pareto_table
+    - compact_group_metrics
+    - lambda_and_cost_traces
+    - exact_checkpoint_and_resource_joins
+  never_retain_as_primary_evidence:
+    - smoke_artifacts
+    - unbound_summary_scalars
+    - provisional_energy_as_measured
+
+claims:
+  allowlist:
+    - design_defines_bounded_post_g2_pipeline
+    - physical_topology_is_fixed_within_all_comparisons
+    - multihop_is_charged_by_realized_events_not_hop_number
+    - at_most_three_pareto_candidates_may_enter_marl_screen
+  denylist:
+    - experiment_executed
+    - g2_passed
+    - architecture_optimal
+    - pretraining_improves_quality
+    - marl_converged
+    - continuous_roles_superior
+    - opportunity_has_physical_radio_topology
+    - provisional_energy_is_measured
+    - absolute_energy_claim
+    - deployment_or_hardware_acceptance

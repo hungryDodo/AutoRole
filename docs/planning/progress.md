@@ -1,5 +1,59 @@
 # Progress
 
+## 2026-08-11 Read-Only BLE SMP Attestation Prerequisite (Software-Only)
+
+- Froze a high-risk research-engineering spec and observed RED first: focused pytest collection
+  failed because no read-only BLE SMP attestation module existed. The new slice is separate from
+  the existing injected mutating fleet contract and exposes only strict attestation plus an
+  unconditional mutation rejection seam.
+- Added a strict JSON manifest for stable controller and peer identity addresses, hardware UID,
+  expected active MCUboot digest, minimum boot epoch, credential reference, timeout and exact
+  external-tool path/hash/protocol. Inline secrets and unknown/duplicate fields are rejected.
+- Added strict external-mcumgr JSON parsing for challenge, controller/peer security, UID, active
+  slot, confirmation, digest, boot epoch and explicit no-mutation state. Evidence binds manifest,
+  response, tool and host source hashes. Replay, injected parser and injected subprocess paths are
+  always fake/non-HIL.
+- The CLI is dry by default and its optional output is create-once. Live mode fails before any
+  subprocess or Bluetooth I/O because the current non-production firmware has neither BLE SMP
+  authentication nor the required UID/boot-epoch endpoint. No upload/reset/test-boot/confirm,
+  hardware, network or formal OTA action was performed.
+- Focused GREEN is `27 passed in 0.21s`; the adjacent BLE SMP/fleet/OTA suite is `108 passed,
+  1 skipped in 1.41s`, where the skip is the existing opt-in Zephyr build. Compileall and
+  `git diff --check` pass. The Python sources are 546/83 lines and the test is 337 lines, all below
+  600. Ruff is not installed in the frozen environment. Evidence is captured in
+  `docs/planning/ble_smp_attestation_evidence.json`.
+- Independent REVISE added bounded-at-read replay/live paths, descriptor-bound `/proc/self/fd/N`
+  execution with pre/post FD and named-path stat/hash checks, and opaque credential key IDs. The
+  revision RED was `30 failed, 11 passed`; focused GREEN is now `44 passed`, including separate
+  controller, peer, authenticated, encrypted, digest, slot-zero, confirmed, duplicate-digest,
+  replay/live oversize and executable-swap attacks. Adjacent BLE SMP/fleet/OTA validation is
+  `125 passed, 1 skipped in 2.55s`. No Bluetooth, network or hardware I/O occurred.
+
+## 2026-08-11 Five-Node Wired-Service Orchestrator (Software-Only)
+
+- Wrote a medium-risk compact specification and observed RED first: the current-contract
+  five-node wired-service orchestrator module did not exist. The new pure module binds exactly
+  nodes 0--4, their probe serials and HEX identities, reserves node 3 as the sole PPK DUT, and
+  requires a parsed matching post-service BOOT contract for every node.
+- The public CLI only renders a hash/identity-bound dry plan; it has no `--execute` route and makes
+  no device discovery, serial, OpenOCD, PPK2, power, network or hardware call. Injected tests cover
+  successful order, node/probe/HEX relabelling, any non-DUT or exact node-3 failure, BOOT mismatch,
+  thrown action exceptions and a shutdown exception. All paths attempt node-3 output-off in
+  `finally`; reports remain `not_physical_acceptance=true`, `one_ppk_one_dut=true` and
+  `calibrated=false`.
+- Fresh validation without hardware: the new and adjacent exact-session/unattended-lab/board-farm/
+  BOOT-parser/service-power tests pass `83 passed in 1.67s`; compileall and `git diff --check` pass.
+  New source, CLI and test files are 283/44/225 lines. No calibration, RF, OTA/DFU, five-way PPK or
+  physical five-board acceptance claim is created.
+- Independent REVISE found that the original BOOT parser discarded base cadence, state depth,
+  identity signalling and scratch/workspace fields, so their tampering could pass the new join; it
+  also found that injected execution reported `hardware_mutated=false` without an attestation.
+  The canonical parser now returns every declared BOOT field and nine field-specific attacks fail
+  closed. Injected reports now use `hardware_mutated=null`,
+  `observed_hardware_mutation=null` and `hardware_mutation_attestation=not_attested`. Fresh
+  wired-service/BOOT/exact-session/unattended-lab/board-farm/service-power tests pass
+  `92 passed in 0.98s`; no hardware action occurred.
+
 ## 2026-08-11 G0 Fresh Full-Suite Closure
 
 - The first current-worktree full run exposed exactly one fail-closed lineage mismatch:
@@ -3557,6 +3611,52 @@
   all OPPORTUNITY-adjacent tests passed `186 passed in 74.59s`; the complete suite passed
   `1106 passed, 2 skipped in 177.52s`. No formal experiment, approval, subject data, hardware or
   network was accessed.
+
+## 2026-08-11 Initial Multistage Design (Superseded By 2026-08-12 Revision)
+
+- Added a standalone design, machine-readable frozen YAML, strict read-only validator/CLI, and
+  attack-oriented tests for a future bounded NAS → isolated cross-data pretraining → Pareto →
+  MARL experiment. The YAML remains `execute_authorized=false`; no data, NAS, training, MARL,
+  hardware, radio, PPK2, current G2, OTA, wired, or deployable path was executed or changed.
+- The design fixes the Intel-derived five-node topology; permits only
+  `sense/query/respond/relay/fuse/role`; reports `h=0/1/2/3`; charges realized TX/RX byte-hop,
+  listen, retry, latency, compute, sensing, and role-switch events; and never substitutes a blind
+  hop-count penalty. Three simple families × four parameter tiers yield exactly 12 NAS entries,
+  and at most three same-checkpoint quality/resource Pareto points may enter MARL.
+- Cross-dataset shared-core pretraining keeps OPPORTUNITY primary, UCI/Indoor as deployment
+  anchors, and Intel as topology/context anchor, with per-dataset adapters and fold-local,
+  train-group-only normalization. The registered comparison is scratch versus pretrained-frozen
+  versus pretrained-finetune under matched update budgets. G3 is downstream of a current G2 PASS,
+  uses five fixed seeds, and preserves the existing G2b failure route and S3/S4 prohibitions.
+- RED was observed first as a missing validator module and then for four unfrozen semantic attack
+  surfaces. Fresh GREEN evidence is `23 passed` for the new adversarial contract suite and `40 passed`
+  for the combined contract/pretraining/CTDE/
+  repository-hygiene set. The read-only CLI validated the canonical SHA-256
+  `f053d7dd7d5d5cd056a799c9c4a0a6b2107c426ff548c1117f05559c84c18f3d`; targeted compile and both
+  tracked and untracked whitespace diff checks passed. Every new file is below 600 lines.
+
+### 2026-08-12 Strict Nested-Schema And Staged-Authority Revision
+
+- Independent attacks reproduced RED: the first validator accepted unknown/deleted routing fields,
+  free over-cap drops, uncharged TX attempts, a truncated dataset-adapter boundary, a false
+  OPPORTUNITY physical-radio claim, and unknown/deleted inner cost fields. The old stage order also
+  lacked a pre-G2 anchor-only boundary and a per-experiment graph registry.
+- The design now permits, only through separately approved child contracts, pre-G2 N0 pure
+  structural/graph-suite freeze and N1 UCI/Indoor/Intel anchor pretraining. OPPORTUNITY loading,
+  selector/role-policy training, MARL, and result claims are forbidden pre-G2. OPPORTUNITY
+  transfer, Pareto promotion, N4, and G3 require the current one-shot G2 to PASS and a new approved
+  child; G2 failure retains the existing G2b route.
+- Each anchor experiment and the post-G2 OPPORTUNITY experiment has its own preregistered static
+  graph-suite slot and child-bound SHA-256. Null design hashes are non-authority, all arms within
+  one experiment share one graph hash, and the OPPORTUNITY entry is explicitly a policy graph—not
+  an Intel projection or physical-radio measurement.
+- Exact-schema validation now covers every mapping recursively, including list-item mappings, and
+  the semantic digest pins all frozen scalar/list content. Focused GREEN is `87 passed`; combined
+  contract/pretraining/CTDE/repository-hygiene GREEN is `104 passed`. The read-only CLI reports raw
+  SHA `c910cf186b64e66d76dcaff0cf5f7d997a850fb2a29206c44efd720879a07817` and semantic SHA
+  `b629107a352d9cf248908dcb2807de28755f9a45133d0b7200b071b66d39fa43`. No data, NAS, training,
+  MARL, hardware, radio, G2, OTA, wired, or deployable action ran.
+
 ## 2026-08-11 G2 Authorized Capture Lifecycle Freeze
 
 - Independent adversarial review accepted the lifecycle-only authorized successor after a
@@ -3571,3 +3671,21 @@
   `2d1f89c4ae98af5edbf59c1a5e2da99e6c89a06b62a976b5808b820cda1f38e`.
 - This closes code/contract freeze only. The next irreversible step is an independently created
   private approval bound to the final clean commit and fixed capture runner; G2 has not executed.
+## 2026-08-11 Runtime/NAS Quality-Resource Join Closure
+
+- Research-engineering RED was reproduced before the fix: two independently file-bound QAT
+  checkpoints with the same model shape produced a quality-A/resource-B summary that entered
+  ordinary `pareto_names` (`['same_shape']`). No NAS sweep, threshold, historical artifact,
+  hardware, PPK/OTA, or G2 path was accessed.
+- The revised closure first reconstructs a canonical identity from every complete weight source:
+  QAT binds schema/kind, checkpoint, stage, data/split/chain/config fingerprints; deterministic
+  builds bind schema/kind/seed. It requires that identity to equal both
+  `row.weight_source_identity` and `artifact_identity.weight_source` before an evidence-bearing
+  join may use its QAT checkpoint SHA. The check fails closed during report load, summary
+  construction and Pareto revalidation. Historical contract-only joins remain available only
+  through the explicitly named `validate_structural_resource_join` API and are marked
+  `unbound_structural_only`; they cannot enter evidence-bearing Pareto selection.
+- Added direct-API omission/mismatch attacks, same-shape different-checkpoint rejection, matching
+  checkpoint compatibility, structural-only scope assertion, and an A-artifact/B-valid-source
+  replacement attack that proves both report loading and Pareto revalidation fail closed. Fresh
+  deployable/resource/capacity suite: `76 passed`; `git diff --check` passed.

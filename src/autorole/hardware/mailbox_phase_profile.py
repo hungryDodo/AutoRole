@@ -25,16 +25,20 @@ _MAILBOX_LINK_MODE = "firmware_constant_q7_127"
 _ROLE_ACTION_CONTRACTS = frozenset(
     {"continuous_q7_role_decoder_v1", "legacy_q8_role_table_v1"}
 )
+_BOOT_NUMERIC_FIELDS = (
+    "node", "task_scale_log2", "cycle_hz", "profile_hz", "base_ms",
+    "inference_stride", "state_depth", "identify_leds", "identify_pattern",
+    "identify_period_ms", "identify_on_ms", "kernel_scratch",
+    "activation_workspace", "inference_scratch", "cmsis_nn", "cmsis_tile",
+    "cmsis_message_batch", "mailbox_schema", "message_dim", "max_neighbors",
+    "meta_dim",
+)
+_BOOT_TEXT_FIELDS = (
+    "kernel", "role_mode", "quant", "role_action_contract",
+    "mailbox_slot_order", "mailbox_link_mode",
+)
 _BOOT_FIELDS = frozenset(
-    {
-        "node", "quant", "task_scale_log2", "role_mode", "role_action_contract",
-        "mailbox_schema", "mailbox_slot_order", "mailbox_link_mode",
-        "message_dim", "max_neighbors", "meta_dim", "cycle_hz", "profile_hz",
-        "base_ms", "inference_stride", "state_depth", "identify_leds",
-        "identify_pattern", "identify_period_ms", "identify_on_ms", "kernel",
-        "kernel_scratch", "activation_workspace", "inference_scratch", "cmsis_nn",
-        "cmsis_tile", "cmsis_message_batch",
-    }
+    set(_BOOT_NUMERIC_FIELDS) | set(_BOOT_TEXT_FIELDS)
 )
 
 
@@ -120,27 +124,11 @@ def parse_boot_contract(line: str) -> dict[str, int | str]:
         raise ValueError("AR1 BOOT lacks required quantization contract")
     if "task_scale_log2" not in fields:
         raise ValueError("AR1 BOOT lacks required task output scale")
-    numeric = (
-        "node",
-        "task_scale_log2",
-        "profile_hz",
-        "inference_stride",
-        "cmsis_nn",
-        "cmsis_tile",
-        "cmsis_message_batch",
-        "mailbox_schema",
-        "message_dim",
-        "max_neighbors",
-        "meta_dim",
-    )
     try:
-        contract: dict[str, int | str] = {name: int(fields[name]) for name in numeric}
-        contract["kernel"] = fields["kernel"]
-        contract["role_mode"] = fields["role_mode"]
-        contract["quant"] = fields["quant"]
-        contract["role_action_contract"] = fields["role_action_contract"]
-        contract["mailbox_slot_order"] = fields["mailbox_slot_order"]
-        contract["mailbox_link_mode"] = fields["mailbox_link_mode"]
+        contract: dict[str, int | str] = {
+            name: int(fields[name]) for name in _BOOT_NUMERIC_FIELDS
+        }
+        contract.update({name: fields[name] for name in _BOOT_TEXT_FIELDS})
     except (KeyError, ValueError) as exc:
         raise ValueError("AR1 BOOT lacks the required runtime contract") from exc
     if contract["role_mode"] not in _ROLE_MODES:

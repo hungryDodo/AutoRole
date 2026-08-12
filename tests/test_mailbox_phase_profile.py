@@ -60,6 +60,15 @@ def test_parse_boot_contract_requires_the_frozen_runtime():
     assert contract["cmsis_tile"] == 16
     assert contract["cmsis_message_batch"] == 2
     assert contract["inference_stride"] == 4
+    assert contract["base_ms"] == 20
+    assert contract["state_depth"] == 4
+    assert contract["identify_leds"] == 0
+    assert contract["identify_pattern"] == 0
+    assert contract["identify_period_ms"] == 1000
+    assert contract["identify_on_ms"] == 200
+    assert contract["kernel_scratch"] == 384
+    assert contract["activation_workspace"] == 892
+    assert contract["inference_scratch"] == 1276
     assert contract["role_mode"] == "continuous"
     assert contract["role_action_contract"] == "continuous_q7_role_decoder_v1"
     assert contract["mailbox_slot_order"] == "sender_id_ascending_compact_v1"

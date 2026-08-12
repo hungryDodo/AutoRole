@@ -1,5 +1,55 @@
 # Findings
 
+## 2026-08-11 Skill Failures
+
+- The repository-mandated `superpowers` and `planning-with-files` skill paths are absent. The
+  research-engineering helper also could not start through its documented `python` command because
+  this environment exposes only `python3`. This software-only orchestration task continues under
+  the loaded research-engineering procedure; no hardware path is invoked.
+
+## 2026-08-11 Read-Only BLE SMP Attestation Boundary
+
+- A standard image-list response is insufficient for a real OTA preflight. Accepted evidence must
+  join the stable BlueZ controller/peer identity, bonded/authenticated/encrypted connection, device
+  UID, active slot, confirmed flag, MCUboot digest and monotonic boot epoch under a fresh challenge;
+  the manifest, response, external tool and parsing sources are separate hash-bound identities.
+- Credential material does not belong in a fleet or attestation manifest. The contract stores only
+  a restricted credential reference and passes that reference to a future bound tool; strict
+  manifest fields reject inline password/passkey/token/key additions.
+- The current `prj_ota.conf` has `CONFIG_BT_SMP=n` and firmware exposes no UID/boot-epoch management
+  endpoint. A compatible external mcumgr JSON tool is also absent. Therefore live attestation must
+  fail before subprocess/Bluetooth I/O; enabling the endpoint constant requires a reviewed firmware
+  and tool change, not a manifest assertion.
+- Parser success is not HIL. Replay files, fake responses and injected subprocesses always retain
+  `real_hil=false` and a no-hardware evidence class. This slice proves adapter/parser behavior only
+  and does not authorize upload, reset, test boot, confirmation, OTA execution or a production BLE
+  profile.
+- Independent REVISE exposed two post-hoc checks that were not resource bounds: CLI replay used
+  `read_bytes()`, and live subprocess capture could allocate all stdout before parser rejection.
+  Both paths now stop reading at 64 KiB+1; live stderr is discarded rather than captured.
+- Hashing an executable pathname before `Popen` does not bind the executed bytes. Live execution
+  now retains the hashed no-follow descriptor, invokes `/proc/self/fd/N`, and compares descriptor
+  plus named-path stat/hash after exit. Unlink/replacement changes are fatal even when stdout is a
+  syntactically valid attestation response.
+- Credential references are capability identifiers, not URLs. Allow only an approved scheme and
+  opaque `[A-Za-z0-9._-]` key ID with no path/query/fragment or sensitive material terminology.
+
+## 2026-08-11 Wired-Service Orchestration Boundary
+
+- The current-contract five-node wired-service module is deliberately a pure planner plus injected
+  execution seam. Its CLI has no execute option, so a dry plan cannot discover devices or reach
+  serial, OpenOCD, PPK2, power or network code. A future concrete adapter needs separate explicit
+  hardware authority and physical acceptance evidence.
+- Program/verify observations are bound to node/probe/HEX and are insufficient until a fresh parsed
+  BOOT matches the expected runtime contract. Any action, identity or BOOT failure stops later work;
+  node-3 shutdown is still attempted. This only closes a software composition gap: it is neither
+  unattended five-cycle acceptance nor five-board current-contract runtime, calibrated energy,
+  radio, OTA/DFU, G4, G5 or G6 evidence.
+- A complete BOOT join must compare every canonical field, including cadence, state depth, identity
+  signalling and all reported scratch/workspace totals; retaining only fields convenient to a
+  latency profiler lets a different current-contract image pass. An injected adapter supplies no
+  mutation attestation, so its report must use unknown/null rather than claim no mutation occurred.
+
 ## 2026-08-11 Closed Experiment Dry-Run Boundary
 
 - A historical experiment contract cannot be made current by replacing its source hashes after a
@@ -2432,3 +2482,63 @@
   clean commit, plan, source snapshot and fixed runner.
 - Therefore G2 remains scientifically unexecuted after commit `035ba0b`; dry-plan hashes and a
   passing software suite cannot be reported as local-selector performance.
+
+## 2026-08-11 Runtime/NAS Evidence-Binding Closure
+
+- Ordinary evidence-bearing quality/resource comparisons previously accepted a same-shape
+  resource built from a different QAT checkpoint. This was reproduced as a precise RED before
+  implementation; the defect was in join identity, not model shape or resource thresholds.
+- A QAT resource source is first canonicalized from its complete source object: schema/kind,
+  checkpoint, stage, data/split/chain/config fingerprints; deterministic sources bind only
+  schema/kind/seed. The reconstructed identity must equal both the row summary and the signed
+  artifact identity before the checkpoint SHA may join quality evidence. This is enforced while
+  loading reports, at summary construction and during Pareto revalidation, including direct API
+  calls. Contract-only historical joins are explicitly unbound through
+  `validate_structural_resource_join` and are marked `unbound_structural_only`; they are not
+  eligible for evidence-bearing Pareto selection.
+- This closure does not recalibrate or relabel energy, latency, memory, Flash, NAS, or historical
+  artifacts; it only prevents cross-checkpoint joins and inconsistent source/identity replacement.
+
+## 2026-08-11 Initial Multistage Boundaries (Superseded By 2026-08-12 Revision)
+
+- The selected route is bounded NAS → isolated cross-data pretraining → same-checkpoint Pareto →
+  MARL. Exact-G reuse remains a required pivot/baseline; joint NAS+MARL is rejected because it
+  confounds architecture, representation, and credit assignment in an unbounded high-variance
+  outer loop. This route ranking supports experiment design only, not a novelty claim.
+- The child experiment is invalid unless the current one-shot G2 ends in PASS. A G2 failure stops
+  this contract and follows the existing persistent-fault G2b route; NAS or pretraining cannot
+  rescue G2, and S3/S4 remain forbidden.
+- Physical topology is fixed before search. Hop count is a reporting stratum, while optimization
+  and Lagrangian constraints use realized byte-hop TX/RX, listen, retry, latency, compute, sensing,
+  and role-switch traces. Quality, Flash, whole static SRAM, activation, scratch, stack, runtime,
+  provisional energy, and measured energy retain distinct evidence classes; provisional energy is
+  diagnostic and measured energy remains null pending calibrated post-G6 evidence.
+
+## 2026-08-11 Skill Failures (Post-G2 Multistage Design)
+
+- The repository-requested `superpowers` and `planning-with-files` skill files were unavailable at
+  `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`
+  and
+  `.claude/plugins/cache/planning-with-files/planning-with-files/2.35.0/skills/planning-with-files/SKILL.md`.
+  Per `AGENTS.md`, work continued with the available research-route-evaluator and
+  experimental-research design protocols plus ordinary file-backed planning.
+
+## 2026-08-12 A Strict Experiment Contract Needs Recursive Shape And Semantic Pins
+
+- Top-level exact keys plus a few semantic checks are insufficient: unknown or removed fields in
+  routing, retry accounting, Lagrangian, topology, and pretraining can silently relax the intended
+  experiment. Every mapping, including mappings nested inside lists, must have an exact registered
+  shape; frozen lists and scalar semantics also need validation. A code-side canonical semantic
+  digest closes remaining unenumerated value drift while the raw file hash closes byte drift.
+- “Fixed topology” means a preregistered static graph and graph hash per experiment, shared across
+  every method/seed/budget in that experiment. An Intel coordinate graph is an Intel anchor only;
+  it cannot be projected onto OPPORTUNITY and described as physical body-radio topology.
+- Pre-G2 work is limited to pure structural registration and separately approved UCI/Indoor/Intel
+  anchor pretraining. OPPORTUNITY transfer and any selector/role-policy/MARL claim stay behind the
+  current G2 PASS and a distinct post-G2 child approval.
+
+## 2026-08-12 Skill Failures (Multistage Strict-Schema Revision)
+
+- The repository-requested `superpowers` and `planning-with-files` paths remained unavailable.
+  The revision therefore followed the available research-engineering attack/RED/GREEN protocol
+  and experimental-research design protocol without blocking.

@@ -17,6 +17,7 @@ from autorole.train.deployable_profile import (
     resource_rows,
     summarize_candidate,
 )
+from autorole.train.deployable_resources import validate_resource_join
 from autorole.train.checkpoints import config_fingerprint, sha256_file
 from autorole.train.evaluation import EVALUATION_PROTOCOL
 from autorole.utils.config import load_config
@@ -85,6 +86,7 @@ def test_resource_join_records_validated_report_path_and_hash(tmp_path: Path) ->
     ]
     assert summary["resource_report"]["path"] == str(path.resolve())
     assert len(summary["resource_report"]["sha256"]) == 64
+    assert summary["resource_claim_scope"] == "unbound_structural_only"
     assert summary["resource_artifacts"]["firmware_image"]["format"] == "intel_hex"
     assert summary["resource_artifacts"]["diagnostic_elf"]["reproducible"] is False
 
@@ -235,6 +237,33 @@ def test_resource_join_rejects_missing_provenance(tmp_path: Path) -> None:
             [_quality_run(candidate)],
             indexed[tuple(candidate.shape.values())],
         )
+
+
+def test_evidence_resource_join_direct_api_requires_checkpoint_binding(
+    tmp_path: Path,
+) -> None:
+    candidate = DeployableCandidate("small", 8, 8, 8)
+    quality = _quality_run(candidate, tmp_path / "quality")
+    _, resource, path = _resource_fixture(
+        tmp_path, candidate, tmp_path / "quality" / "qat.pt"
+    )
+    _, provenance = load_resource_report(path)
+    contract = quality["deployment_contract"]
+    with pytest.raises(ValueError, match="requires quality checkpoint evidence"):
+        validate_resource_join(contract, resource, provenance)
+    with pytest.raises(ValueError, match="absent from quality evidence"):
+        validate_resource_join(
+            contract,
+            resource,
+            provenance,
+            quality_checkpoint_sha256s=["a" * 64],
+        )
+    assert validate_resource_join(
+        contract,
+        resource,
+        provenance,
+        quality_checkpoint_sha256s=[resource["weight_source"]["checkpoint_sha256"]],
+    ) == resource["deployment_contract"]
 
 
 def test_seed_specific_config_hashes_can_share_one_deployment_contract() -> None:

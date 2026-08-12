@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "spec_path": "docs/planning/five_node_wired_orchestrator_spec.json",
+  "commands": [
+    "uv run --frozen pytest -q tests/test_wired_service_orchestrator.py tests/test_mailbox_phase_profile.py tests/test_exact_power_session.py tests/test_unattended_lab.py tests/test_board_farm.py tests/test_service_power.py",
+    "uv run --frozen python -m compileall -q src/autorole/hardware/wired_service_orchestrator.py scripts/hardware/plan_five_node_wired_service.py tests/test_wired_service_orchestrator.py",
+    "git diff --check"
+  ],
+  "environment": {
+    "python": "uv locked environment",
+    "hardware_execution": false,
+    "network_execution": false,
+    "validation_date": "2026-08-11"
+  },
+  "checks": [
+    "Initial RED observed a missing orchestrator module.",
+    "Independent REVISE RED observed nine previously discarded BOOT fields and an unsupported false hardware-mutation report.",
+    "92 focused tests passed: new fake-execution attacks plus exact-session, unattended-lab, board-farm, complete BOOT parser, and service-power contracts.",
+    "Compileall and diff check passed.",
+    "All new hand-written code files are below 600 lines."
+  ],
+  "residual_risks": [
+    "No concrete hardware adapter, serial access, OpenOCD, PPK2, power, RF, OTA, or network operation was introduced or exercised; injected execution cannot attest mutation.",
+    "A future real adapter needs separate explicit authority and physical acceptance; this software result does not satisfy G4, G5, G6, calibration, or five-way PPK measurement."
+  ],
+  "artifacts": [
+    "src/autorole/hardware/wired_service_orchestrator.py",
+    "scripts/hardware/plan_five_node_wired_service.py",
+    "tests/test_wired_service_orchestrator.py"
+  ]
+}

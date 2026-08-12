@@ -78,6 +78,11 @@ created and independently reviewed. G2 is limited to S1/S2; S3/S4 remain sealed.
 3. Recheck the approval and capture dry bindings, confirm all formal paths are absent, then execute
    exactly one formal S1/S2 attempt. S3/S4 remain forbidden.
 
+Parallel bounded systems work: a software-only, read-only BLE SMP attestation prerequisite now
+binds stable BLE locator, credential reference and strict identity/image evidence. Its live path
+remains fail-closed before Bluetooth I/O because the current non-production firmware lacks the
+authenticated UID/boot-epoch endpoint; it does not change the G2 sequence or authorize OTA.
+
 ### G0 Acceptance
 
 - current worktree is documented and attributable;
