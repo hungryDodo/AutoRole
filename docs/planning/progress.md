@@ -3791,3 +3791,19 @@
   After exact contract/test corrections, final design-only review returned GO. Fresh N1/N0/
   multistage adjacency passed `139`; the CLI rejects `--execute` and `--write` and is write-free.
   This is not data access, training execution or a transfer result.
+
+## 2026-08-12 N1 Runtime Prerequisites
+
+- Added fixture-only adapters for UCI/Indoor/Intel input dimensions `1/5/4` into one immutable
+  float32 shared width of 16, without sharing normalization or task heads. Added deterministic
+  equal-dataset/group-balanced scheduling with split/group overlap rejection, and a causal context
+  builder that consumes only previously delivered messages with explicit age, mask and TTL.
+- Added a separate cross-dataset shared-core lineage schema. Validation requires external expected
+  bindings for parent and child checkpoint/source/config plus source/split/graph/normalization
+  manifests; an ordinary same-dataset checkpoint cannot relabel itself as an N1 parent. Persistent
+  create-once consumption remains a future lifecycle responsibility rather than a claim of this
+  pure validator. AdamW values are guarded by an independently hashed canonical specification.
+- Three independent REVISE rounds closed self-declared lineage, bool/dimension drift, mismatched
+  shared widths, mutable NumPy evidence, monkeypatchable optimizer constants, missing normalization
+  provenance, and direct-context prior/type bypasses. Final review returned GO; focused/adjacent
+  replay passed `182`. No real data, optimizer step, checkpoint, output or result was created.

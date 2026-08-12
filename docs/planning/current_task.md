@@ -87,7 +87,10 @@ pretraining are an independent parallel capability line and cannot rescue or rei
    Indoor Fire and Intel Lab as three dataset-specific anchors around one shared core, but remains
    non-executable until source/split/graph/normalization manifests and the joint training machinery
    exist. OPPORTUNITY, selector, MARL and transfer-result claims remain forbidden in that child.
-   **N0 and N1 design complete; N1 execution implementation pending.**
+   The fixture-only runtime prerequisites now provide exact 1/5/4-dimensional adapters, balanced
+   scheduling, prior-delivery context, externally bound cross-dataset lineage and sealed AdamW
+   settings. Real manifests, data loaders, streaming batches and training remain pending.
+   **N0/N1 design and runtime prerequisites complete; real execution child pending.**
 
 Parallel bounded systems work: a software-only, read-only BLE SMP attestation prerequisite now
 binds stable BLE locator, credential reference and strict identity/image evidence. Its live path

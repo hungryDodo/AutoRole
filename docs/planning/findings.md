@@ -2615,3 +2615,15 @@
   for audit and interface smoke tests, but the joint group-balanced AdamW runner, causal received-
   context objective, fold-local Q7-aware manifests and Intel streaming masker must exist before an
   N1 run can be authorized.
+
+## 2026-08-12 Read-Only NumPy Flags And Self-Declared Lineage Are Not Evidence
+
+- `array.setflags(write=False)` on an owning NumPy allocation is advisory: a caller can often set
+  it back to writable. Evidence-facing adapter parameters, message payloads and context outputs now
+  use immutable bytes-backed float32 buffers and are revalidated at the consumer boundary.
+- A checkpoint cannot prove that it is a cross-dataset parent by embedding its own label and
+  recomputing a hash. The consumer must receive independently frozen expected parent and child
+  bindings, including source, split, graph and normalization manifests. Create-once consumption is
+  a separate lifecycle property and must not be implied by a pure in-memory reservation check.
+- Python `Final` is a typing hint, not an immutable scientific constant. Optimizer defaults need
+  an independent canonical payload/digest and exact consumer checks, just like experiment configs.
