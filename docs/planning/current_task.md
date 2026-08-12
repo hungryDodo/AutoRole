@@ -80,8 +80,10 @@ pretraining are an independent parallel capability line and cannot rescue or rei
    reopen G2. **Complete.**
 3. Freeze a new G2b actor-observable persistent-fault contract on a static five-node policy graph.
    Its canonical paths, generator streams, causal inputs, realized costs, matched controls and stop
-   rules are independently accepted. It has not executed simulator, training or hardware.
-   **Design complete; pure simulator and cost-ledger implementation in progress.**
+   rules are independently accepted. The authoritative pure simulator now owns prior-only state,
+   action projection, fixed-path communication, retry limits, schedule-bound raw cost evidence and
+   matched fault/no-fault schedules. It has not executed the headroom gate, training or hardware.
+   **Design and simulator primitives complete; headroom lifecycle/execution child pending.**
 4. The data-free N0 registry now contains the independently accepted exact roster of three simple
    families x four size tiers. The independently reviewed N1 design freezes UCI Hydraulic,
    Indoor Fire and Intel Lab as three dataset-specific anchors around one shared core, but remains

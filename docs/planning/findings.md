@@ -2627,3 +2627,17 @@
   a separate lifecycle property and must not be implied by a pure in-memory reservation check.
 - Python `Final` is a typing hint, not an immutable scientific constant. Optimizer defaults need
   an independent canonical payload/digest and exact consumer checks, just like experiment configs.
+
+## 2026-08-12 A Cost Ledger Must Be Issued By The Runtime It Measures
+
+- Valid-looking event dataclasses are not execution evidence. If a public caller can construct an
+  action/frame/delivery row and submit it to a public ledger, it can also submit an all-idle row for
+  a proposal that should communicate and obtain a forged zero-cost result.
+- G2b therefore keeps projection, frame construction and ledger mutation inside one authoritative
+  episode runtime. Events are bound to one runtime and schedule, sealed for integrity, and checked
+  by independently recomputing frames, exact executed actions, previous-role state and step order.
+  Copy, mutation, replay and cross-runtime reuse are rejected.
+- Retry and hop semantics need explicit scopes. The frozen retry bound applies to the whole
+  end-to-end frame, not independently to every hop. Planned path length, attempted hops and
+  successful hops are distinct; a first-edge failure on an h3 path cannot be reported as three
+  realized hops.

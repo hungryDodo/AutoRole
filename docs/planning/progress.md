@@ -3807,3 +3807,25 @@
   shared widths, mutable NumPy evidence, monkeypatchable optimizer constants, missing normalization
   provenance, and direct-context prior/type bypasses. Final review returned GO; focused/adjacent
   replay passed `182`. No real data, optimizer step, checkpoint, output or result was created.
+
+## 2026-08-12 G2b Authoritative Simulator And Raw Cost Ledger
+
+- Added a deterministic synthetic episode generator using the contract's six keyed streams, static
+  five-node graph and canonical h0--h3 paths. Persistent sensor/link faults, scene motion, fault and
+  no-fault matched counterfactual schedules, boundary reflection and node permutations are covered.
+- The episode runtime owns prior-only mailbox/ACK/history state and episode reset. It consumes five
+  node actions, hard-projects sense/query/respond/relay/fuse/role, executes the fixed per-edge path,
+  applies at most two retries across an entire end-to-end frame, and records planned, attempted and
+  successful hops separately. Actor observations reject fault truth, current/future ACK, global or
+  oracle fields and non-finite/misaligned history.
+- The raw ledger reports actual header+payload TX attempts, delivered RX bytes, listen time, retry,
+  end-to-end latency, executed compute/sense and executed-role L1 change, with h0--h3 totals and
+  exact schedule/graph/route/fault/link bindings. It does not convert these values to calibrated
+  energy and does not claim task quality, recovery, headroom, critic, training or hardware results.
+- Independent review found and forced closure of four evidence flaws: per-hop rather than per-frame
+  retry limits; actions/frames/costs that were not node/path-bound; planned-hop labels used as
+  realized hops; and a public event/ledger path that could forge a full proposal as zero-cost idle.
+  The final design uses a runtime-private ledger, per-runtime capability and integrity seal, and
+  independently recomputes frames, executed projection, prior-role state and contiguous step before
+  recording. Former manual/copy/replay/cross-runtime attacks now fail. Final review returned GO;
+  fresh focused/adjacent replay passed `151`. No headroom gate or formal simulator run occurred.
