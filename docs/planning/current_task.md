@@ -115,7 +115,10 @@ hardware operations; ordinary reversible software exploration is not blocked on 
    settings. Real manifests, data loaders, streaming batches and training remain pending.
    A reviewed read-only audit now binds the canonical raw/prepared rosters, virtual/coordinate
    graphs and streaming slice identities, while correctly reporting unresolved provenance as
-   NOT_READY. **N0/N1 design, runtime prerequisites and audit/streaming infrastructure complete;
+   NOT_READY. The exact twelve N0 roster members now also have independently reviewed executable
+   fp32 shared-core implementations with strict local-input, mailbox identity, recurrent-state,
+   mask, causality and set-permutation contracts. **N0 executable-family implementation complete;
+   N1 design, runtime prerequisites and audit/streaming infrastructure complete;
    The UCI anchor now has independently reviewed source/split/group/reset/graph and train-only Q7
    provenance; Indoor and Intel remain NOT_READY without invented group/reset semantics.
    The separately reviewed Indoor/Intel prepared-v2 child now freezes outcome-free groups/splits,
@@ -159,7 +162,8 @@ authenticated UID/boot-epoch endpoint; it does not change the G2 sequence or aut
 4. Freeze and execute the distinct actor-observable persistent-fault G2b. In parallel, keep N0/N1
    structure/pretraining work isolated from G2b outcomes and from S3/S4.
 5. Implement the exact twelve N0 candidates and run a bounded forward/resource screen before any
-   expensive quality campaign. Promote at most three family-balanced candidates plus Exact-G.
+   expensive quality campaign. **Candidate implementation complete; forward/resource screen in
+   progress.** Promote at most three family-balanced candidates plus Exact-G.
 6. Run UCI/Indoor/Intel scratch, leave-one-dataset-out pretraining and fine-tuning under matched
    budgets. Treat a three-dataset joint parent as curriculum evidence, not held-out transfer.
 7. Run a fixed-topology multi-stage MARL matrix with actual TX/RX byte-hop, listen, retry, latency,

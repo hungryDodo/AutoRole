@@ -1,5 +1,19 @@
 # Findings
 
+## 2026-08-12 Nonzero Gradients Do Not Prove An Architecture Has No Redundant Parameters
+
+- A model can give every scalar a finite nonzero gradient while still containing an exact
+  parameter nullspace. Repeating message columns makes two key-weight columns observable only
+  through their sum, so equal-and-opposite perturbations leave every downstream value unchanged.
+- Executable NAS candidates therefore need both participation tests and cancellation/rank attacks.
+  The N0 set-message family now uses bounded Chebyshev basis functions whose sampled lift has full
+  column rank at every frozen tier; old repeated-column perturbations change a multi-step output
+  signature instead of silently cancelling.
+- Mailbox identity is part of the model contract, not incidental metadata. Valid sender IDs are
+  exact int64, nonnegative and unique per node; invalid slots use exactly `-1`. This lets later
+  fixed-topology and fault experiments distinguish missing delivery from duplicate or fabricated
+  neighbor evidence without making the physical topology dynamic.
+
 ## 2026-08-12 Software Exploration Does Not Require Interactive Approval
 
 - Reversible exploratory software runs may proceed unattended when inputs, code/config identities,

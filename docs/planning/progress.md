@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-08-12 Executable N0 Candidate Families
+
+- Implemented the exact frozen N0 roster as twelve real fp32 PyTorch shared cores: GRU+MLP,
+  temporal-convolution+GRU and set-message+GRU, each at micro/small/base/large. Actual shared
+  parameter counts exactly match the independent roster (`6,059`--`233,723`); dataset adapters,
+  normalization and task heads remain outside this count.
+- The first implementation was rejected because the set-message family contained unreachable or
+  exactly cancelling padded key columns, arbitrary direct construction could bypass the roster,
+  mailbox sender identity was incomplete and extreme finite inputs could create non-finite output.
+  The final implementation uses a bounded parameter-free Chebyshev lift, strict exact-roster
+  construction, int64 sender IDs with `-1` invalid-slot sentinel, a frozen safe input magnitude and
+  fail-closed output/state checks.
+- Independent review recomputed lift ranks `24/64/112/160`, replayed all former `+delta/-delta`
+  cancellation attacks, and found no missing, zero or non-finite parameter gradients across all
+  twelve models. Mask poison, empty/all-invalid mailbox, sender duplication/type attacks, TCN
+  causal replay, set permutation, state/temporal shape and numeric boundary attacks all passed.
+- Fresh lead-side no-cache validation passed `179` tests. The implementation/test files are
+  `595/599` lines, below the 600-line hard review threshold, with SHA-256
+  `231b3329...c65312` / `c5884ab0...cd30df`. This establishes executable interface and gradient
+  semantics only; resource screening, task training, int8 lowering, MCU runtime and quality remain
+  separate gates.
+
 ## 2026-08-12 Server-First Software Campaign Authorization And Ordering
 
 - User direction clarified that reversible software work should not wait for an interactive human.
