@@ -35,6 +35,24 @@
   representation selection. Joint NAS+MARL would confound architecture, transfer and credit
   assignment and is not the active route.
 
+## 2026-08-12 Intel Gate-Only Credit Does Not Ground Continuous Roles
+
+- A complete short-budget Intel matrix shows that optimization can improve its own replay reward
+  without establishing the desired held task behavior. Every learned gate arm was beaten on both
+  held AUPRC and reward by the all-on intervention, so an apparently improving PPO return is not a
+  sufficient role-learning criterion.
+- The provisional resource coefficient produced a clear action response for IPPO but almost none
+  for the centralized-critic MAPPO-like arms. This is useful interface evidence: the cost signal is
+  connected, yet the optimizer/credit path is algorithm-dependent and must be tested per method.
+  It cannot be assumed that adding an energy term automatically enforces a useful constraint.
+- Latent shuffle changed reward negligibly and latent-vs-direct directions reversed across cost and
+  critic modes. Continuous representation remains a candidate interface, not a learned semantic
+  role. The next method matrix needs all-on, no-role and parameter-matched controls, task-aligned
+  constrained objectives, explicit dual variables and intervention gates before any larger run.
+- Static ring replay does not test dynamic neighbors, held-out line topology or multi-hop routing.
+  The physical/policy graph remains fixed; future robustness varies availability and realized
+  delivery costs while preserving the preregistered graph and deterministic paths.
+
 ## 2026-08-11 Skill Failures
 
 - The repository-mandated `superpowers` and `planning-with-files` skill paths are absent. The

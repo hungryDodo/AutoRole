@@ -1,0 +1,36 @@
+schema: autorole.replay-ppo-experiment
+schema_version: 1
+arguments:
+  processed: data/processed/official/intel_event_seed23
+  checkpoint: runs/intel_rl/_exploratory/topology_warm_start/student/student.pt
+  methods: [ippo_direct, rmappo_direct, ippo_latent, rmappo_latent]
+  latent_dims: [5]
+  seeds: [7, 13, 23]
+  resource_coefficients: [0.0, 0.15]
+  energy_profile: configs/hardware/energy_node0_provisional.yaml
+  allow_provisional_energy: true
+  horizon: 16
+  parallel_envs: 4
+  updates: 24
+  ppo_epochs: 3
+  evaluation_episodes: 16
+  topology: ring
+  topology_seed: 23
+  topology_regime: static
+  train_topology_families: [ring, random_connected]
+  held_out_topology_families: [line]
+  virtual_topology_probability: 0.5
+  extra_edge_probability: 0.25
+  signal_holdout_fraction: 0.25
+  signal_holdout_channel: 0
+  signal_holdout_seed: 41
+  selection_seed: 7
+  sampling_policy: auto
+  device: cuda
+  evaluation_split: val
+  role_update_mode: periodic
+  role_update_interval: 4
+  role_min_hold: 2
+  role_max_hold: 16
+  role_update_penalty: 0.01
+  role_switch_penalty: 0.01

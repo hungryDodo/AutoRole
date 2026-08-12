@@ -39,6 +39,34 @@
   gate, measures MCU cycles/energy or establishes paper evidence. Raw readers/publication and an
   ownership-bound formal runner remain separate work.
 
+## 2026-08-12 Intel Gate-Only IPPO And MAPPO-Like Diagnostic
+
+- Executed one preregistered exploratory matrix on the legacy Intel binary-event warm start:
+  direct/latent IPPO and direct/latent centralized-critic MAPPO-like, resource coefficients
+  `0/.15`, seeds `7/13/23`, 24 updates and validation-only static-ring replay. The complete matrix
+  contains `24/24` runs and 24 policy checkpoints; each seed uses one exact paired train/validation
+  schedule across every method and coefficient. No test schedule appears in the manifest.
+- Config SHA-256 is `7752653cea16ba8481053d60922768232026a9b5a94f30c554b1de13b7e05725`;
+  result SHA-256 is `a320b108453dc71f0696b98ccc95ffb76237230e68c67ede13c8192dc1fd31bc`.
+  The result remains ignored under `runs/`; only its reproducible exploratory config is public.
+  Independent analysis reloaded all 24 policies and matched their final actor fingerprints.
+- Mean initial held AUPRC was `0.0940632` for every arm. The best final group was IPPO-latent/cost0
+  at `0.1001657`, followed closely by MAPPO-like-direct/cost0 at `0.0993973`; directions changed by
+  seed, role mode and cost, so neither latent roles nor centralized-critic MAPPO-like is superior.
+- The `.15` penalty reduced provisional resource/energy by `29.24%` for IPPO-direct and `34.53%`
+  for IPPO-latent, but reduced held AUPRC by `3.52%` and `8.42%`. MAPPO-like resource changes were
+  only `-2.57%` and `-0.22%`; all four mean held-quality effects were non-positive. Energy equals
+  resource times one provisional normalization constant, so it is not an independent measurement.
+- The decisive mechanism diagnostic is negative: forcing all gates on raised held AUPRC and reward
+  for all eight method/coefficient groups, with `3/3` seed wins per group and held improvements of
+  about `0.0595--0.0679`. Latent shuffle changed reward by at most about `7.5e-4` in group mean,
+  while held effects were inconsistent. Current gate-only credit and continuous latent grounding
+  therefore do not pass a role-value gate.
+- Claim boundary: this is a complete short-budget exploratory validation diagnostic, not canonical
+  RMAPPO, test quality, line-topology generalization, convergence, robustness or paper-eligible
+  energy. The next MARL implementation must align reward with held task quality, use explicit
+  Lagrangian costs and compare against all-on/no-role controls before expanding training budgets.
+
 ## 2026-08-11 Read-Only BLE SMP Attestation Prerequisite (Software-Only)
 
 - Froze a high-risk research-engineering spec and observed RED first: focused pytest collection
