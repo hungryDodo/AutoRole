@@ -1,0 +1,10 @@
+{
+  "schema": "autorole.experiment-authorization-basis.v1",
+  "authorized_on": "2026-08-12",
+  "basis": "The user explicitly authorized reversible server-side experiments without further manual approval when scientific semantics remain unchanged.",
+  "permits": "The exact reviewed 18-run N0 UCI train-validation optimization/capacity follow-up only.",
+  "does_not_permit": [
+    "scientific_protocol_changes", "extra_seeds_or_updates", "test_semantics_access",
+    "hardware_actuation", "network_access", "cross_family_winner_or_paper_claims"
+  ]
+}

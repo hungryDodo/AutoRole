@@ -2862,3 +2862,16 @@
   file opens, held descriptors, frozen whole-file hashes and a consumer-side audit receipt. A
   descriptor-bound metadata audit may establish source/timebase compatibility without thereby
   authorizing plan emission, payload decoding, materialization or training.
+
+## 2026-08-12 Self-Consistent Training Reports Are Not Training Evidence
+
+- Re-deriving losses, aggregates, family decisions and a result SHA proves only internal
+  consistency. A caller can invent an entire finite training history, validation table and model
+  state identities, then recompute every derived field unless the consumer independently reruns the
+  frozen deterministic training computation or verifies an equally strong externally bound trace.
+- Long deterministic exploratory screens should use the same rule as their producer: reload the
+  canonical data/config/resource/source closure, restore the exact thread and deterministic settings,
+  replay every candidate/seed, compare complete rows, and recheck source identity after replay.
+- When a follow-up claims to extend an earlier run, matching seed and schedule hashes is insufficient.
+  The overlapping prefix history, checkpoint state and validation evidence must exactly match the
+  pinned parent result before the later segment can be interpreted as additional optimization.

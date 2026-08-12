@@ -4175,3 +4175,34 @@
 - No official-v3 plan or artifact exists. Payloads, labels and test semantics were not parsed;
   source-bound plan emission, bounded train/validation materialization, publication and training
   remain separate gates.
+
+## 2026-08-12 N0 Optimization/Capacity Follow-up Review RED
+
+- A frozen exploratory follow-up now specifies exactly the base/large member of each N0 family,
+  seeds `31/47/73`, `512` matched CPU updates and validation checkpoints at
+  `128/256/384/512`. It remains `execute_authorized=false`; no 18-run result exists.
+- Fresh focused and adjacent tests passed `223`, but an independent constructed attack exposed a
+  result-integrity defect: the production validator checked schemas, arithmetic, schedules,
+  aggregates and an outer result SHA without replaying optimization. Eighteen fabricated histories,
+  checkpoint metrics and model-state hashes could be self-consistently re-signed and accepted
+  (`FABRICATED_RESULT_ACCEPTED 18 True`).
+- The follow-up is therefore REVISE and must not execute yet. Its production validator must replay
+  all eighteen frozen runs from canonical data/config/source/resource bindings and compare the
+  complete reported rows. For seeds `31/47`, the first 128 updates and checkpoint-128 evidence must
+  also exactly reproduce the pinned parent artifact; seed `73` has no parent equality claim.
+- The repair split deterministic validation into a separate `213`-line module. Both public
+  validators expose only `(result)`, all eighteen runs are replayed under frozen CPU-thread and
+  deterministic-algorithm settings, and complete rows are byte-compared before the parent-prefix
+  proof. The original fabricated-result, re-signed state/history/checkpoint and parent-prefix
+  attacks now fail. Fresh focused tests passed `16`; the selected N0/N1-design adjacency passed
+  `254`; dry output SHA-256 remained
+  `8103e178fa99d2eb74b2d26cd78457d13bd923373c5343cda9828e8f7d7e0832`.
+- Independent review accepted the code/design freeze. A versioned authorized successor has raw and
+  semantic SHA-256 values `fe18648f26cf1081890f79ab2af798b679985c8cb660952a3e4ef304c4cb8ad4`
+  and `694f09156d3b6d9934621df35a7b8112b990167881b9a50c411bac38ea0e144d`;
+  its exact structural diff from the reviewed design is only
+  `execution.execute_authorized: false -> true`. The user authorization basis is separately pinned
+  by SHA-256 `aa192e651832298d7162967556d7b239ea184971661908ccecc4a33b260e5aaa`.
+  The authorized plan canonical SHA-256 is
+  `54283435968a33f67b6dd6ecd0a97b58993d17887da9c49d9f8ffce5629f9250`.
+  No 18-run result existed at review completion.

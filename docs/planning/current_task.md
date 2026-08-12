@@ -137,8 +137,9 @@ hardware operations; ordinary reversible software exploration is not blocked on 
    Indoor semantics and a 30-second UTC-grid Intel timebase, and descriptor-bound read-only audits
    match both canonical raw sources without parsing payloads, labels or test semantics. Public
    caller-metadata builders are explicitly untrusted fixtures and cannot masquerade as real-source
-   plans. **The v3 design and canonical metadata audit are complete; source-bound plan emission,
-   train/validation materialization, publication and all training children remain pending.**
+   plans. **The v3 design and canonical metadata audit are complete. A source-bound plan,
+   train/validation streaming materializer, sealed-test publication and external-receipt lifecycle
+   child is now under independent review; no canonical materialization or training has run.**
 
 Parallel bounded systems work: a software-only, read-only BLE SMP attestation prerequisite now
 binds stable BLE locator, credential reference and strict identity/image evidence. Its live path
@@ -179,7 +180,12 @@ authenticated UID/boot-epoch endpoint; it does not change the G2 sequence or aut
    once and retain its result as exploratory evidence; it cannot select a final NAS winner.
    **Complete: the reviewed result provisionally retains the large GRU, TCN-GRU and set-message-GRU
    members, but all three size curves still improve through the largest tier and the final training
-   segment is still descending. Capacity/training convergence is not established.** Promote at
+   segment is still descending. Capacity/training convergence is not established.** A versioned
+   follow-up now freezes the base/large member of each family, seeds `31/47/73`, `512` updates and
+   four fixed checkpoints. Its result validator independently replays all eighteen runs and proves
+   the seed-31/47 first-128 prefix against the existing result; an authorized successor changes only
+   the execution boolean. **Code/contract review complete; the create-once exploratory run is the
+   active server experiment and has not yet produced a result.** Promote at
    most three family-balanced candidates plus Exact-G only after later matched cross-dataset
    task-quality training; the resource screen itself made no winner selection.
 6. Run UCI/Indoor/Intel scratch, leave-one-dataset-out pretraining and fine-tuning under matched
