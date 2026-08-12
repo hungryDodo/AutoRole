@@ -3772,3 +3772,22 @@
 - Lead-side pre-integration replay of the G2b/N0/multistage/pair-interaction contract and lifecycle
   slice passed `217` tests in `26.15s`; both validation CLIs were byte-deterministic and write-free,
   `git diff --check` passed, and the private technical report remained Git-ignored.
+
+## 2026-08-12 N1 Cross-Dataset Pretraining Design Contract
+
+- Froze a data-free design around the exact 12-candidate N0 roster and three anchors: UCI Hydraulic
+  PS1--PS6, Indoor Fire and Intel Lab. Only sensor/mailbox/recurrent/message components are shared;
+  raw adapters, normalization, heads and labels remain dataset-specific. Scratch, frozen-pretrained
+  and fine-tuned-pretrained regimes use matched update and parameter budgets.
+- UCI and Indoor graphs are explicitly seeded static virtual policy graphs, not native geometry,
+  radio measurements or physical topology. All source, split, graph and fold-local Q7-aware
+  normalization manifests remain pending an approved child; execution and training are disabled.
+- A read-only data audit verified all three raw and prepared sources and their existing SHA-256
+  pins, but found that the current training path is not an N1 runner. It lacks 1/5/4-dimensional
+  dataset adapters, the three heads, balanced three-dataset AdamW scheduling, prior-delivered
+  context recovery and cross-dataset checkpoint lineage. Indoor lacks complete group/window
+  provenance, Intel lacks group/reset manifests, and Intel needs a streaming/optimized masker.
+- Independent review first returned REVISE for overstated graph semantics and incomplete blockers.
+  After exact contract/test corrections, final design-only review returned GO. Fresh N1/N0/
+  multistage adjacency passed `139`; the CLI rejects `--execute` and `--write` and is write-free.
+  This is not data access, training execution or a transfer result.

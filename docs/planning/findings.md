@@ -2600,3 +2600,18 @@
 - This determinism establishes future schedule reproducibility only. It does not show that the task
   has actor-observable headroom or that a learned policy improves quality or recovery; those remain
   outcomes of separately approved simulator and training children.
+
+## 2026-08-12 Cross-Dataset Pretraining Needs Explicit Non-Shared Boundaries
+
+- A shared-core or foundation-model claim cannot be obtained by loading one existing single-dataset
+  checkpoint into another dataset. Current checkpoint safety correctly binds one data fingerprint
+  and split, so N1 needs a distinct cross-dataset parent-lineage contract rather than bypassing that
+  check.
+- Only the sensor/mailbox/recurrent/message core may transfer. UCI, Indoor and Intel have different
+  raw dimensions, group/reset evidence, labels and graph provenance; their adapters, train-only
+  normalization, heads and label mappings must remain separate. A virtual policy graph over native
+  sensor channels is not a native or measured radio topology.
+- Local availability is not execution readiness. The existing three prepared artifacts are useful
+  for audit and interface smoke tests, but the joint group-balanced AdamW runner, causal received-
+  context objective, fold-local Q7-aware manifests and Intel streaming masker must exist before an
+  N1 run can be authorized.

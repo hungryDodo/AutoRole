@@ -11,7 +11,7 @@ The detailed convergence plan and internal technical report are private local in
 Git-ignored `.researchops/` tree. They must not be committed or pushed. Public planning files record
 only implementation state, evidence boundaries and reproducible commands suitable for collaborators.
 
-## Current Phase: G2 Infrastructure Failure Closure And G2b/N0 Start
+## Current Phase: G2b Simulator And N1 Pretraining Design
 
 G0 repository/evidence consistency and G1 lifecycle/code acceptance are independently complete.
 The sole OPPORTUNITY G2 S1/S2 attempt was started from clean commit `c56b0d8` under an immutable
@@ -81,11 +81,13 @@ pretraining are an independent parallel capability line and cannot rescue or rei
 3. Freeze a new G2b actor-observable persistent-fault contract on a static five-node policy graph.
    Its canonical paths, generator streams, causal inputs, realized costs, matched controls and stop
    rules are independently accepted. It has not executed simulator, training or hardware.
-   **Design complete; execution child pending.**
+   **Design complete; pure simulator and cost-ledger implementation in progress.**
 4. The data-free N0 registry now contains the independently accepted exact roster of three simple
-   families x four size tiers. It has not run NAS or quality training. The next independent child
-   is N1 UCI/Indoor/Intel anchor pretraining; OPPORTUNITY, selector, MARL and transfer-result claims
-   remain forbidden in that child. **N0 complete; N1 pending.**
+   families x four size tiers. The independently reviewed N1 design freezes UCI Hydraulic,
+   Indoor Fire and Intel Lab as three dataset-specific anchors around one shared core, but remains
+   non-executable until source/split/graph/normalization manifests and the joint training machinery
+   exist. OPPORTUNITY, selector, MARL and transfer-result claims remain forbidden in that child.
+   **N0 and N1 design complete; N1 execution implementation pending.**
 
 Parallel bounded systems work: a software-only, read-only BLE SMP attestation prerequisite now
 binds stable BLE locator, credential reference and strict identity/image evidence. Its live path
