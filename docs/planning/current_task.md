@@ -40,12 +40,15 @@ pretraining are an independent parallel capability line and cannot rescue or rei
   host integer cases remain exact at zero LSB.
 - Node 0 was built, programmed and verified without recover. Its source/header/HEX/resource/BOOT
   contract join is independently accepted; this is one-board identity evidence only.
-- The OPPORTUNITY v3 lifecycle is independently accepted under a single-writer `linkat`
-  linearization contract. It remains non-executable and opened no S1/S2/S3/S4 data.
+- Before the one-shot G2 attempt, the OPPORTUNITY v3 lifecycle was independently accepted under a
+  single-writer `linkat` linearization contract and its design-only audit opened no S1/S2/S3/S4.
+  The later authorized attempt opened only S1/S2 and ended in the infrastructure failure recorded
+  below; S3/S4 remained sealed.
 - The closed soft-ranking v2 lineage remains immutable and stale. Its replacement entry point is
   a source-bound, data-free and non-executable dry plan; no closed experiment was rerun.
-- The fresh current-worktree software suite passes `1021 passed, 2 skipped`; the two skips are
-  intentional existing platform/tooling skips, not hidden failures.
+- The historical G0 worktree suite passed `1021 passed, 2 skipped`; later broader current-tree
+  validation reached `1363 passed, 2 skipped`. The two skips are intentional existing
+  platform/tooling skips, not hidden failures.
 - Independent final review accepted G0 on clean commit `4371194`; it also confirmed G1 lifecycle/
   code acceptance while preserving `execute_authorized=false`, `ready_to_execute=false` and no
   formal result.
@@ -56,20 +59,19 @@ pretraining are an independent parallel capability line and cannot rescue or rei
 - A durable one-shot receipt is integrated and independently accepted. A started formal attempt is
   permanent even after failure or crash; PASS and scientific FAIL both bind an immutable result as
   terminal success, while controlled execution failures cannot be retried.
-- The fresh post-reconciliation software suite passes `1095 passed, 2 skipped` without opening any
+- The historical post-reconciliation suite passed `1095 passed, 2 skipped` without opening any
   OPPORTUNITY subject namespace.
-- The pre-data G2 science and one-shot freeze is committed as `2f7fe6c`. A separate authorized
-  successor now exists in the working tree with exact path/file/canonical pins and an allowlisted
-  structural diff limited to purpose, claim scope, training authority and frozen execution binding.
-  Its result claims remain false/pending; no approval, authorized plan artifact or formal output
-  has been created.
+- The pre-data G2 science and one-shot freeze was committed as `2f7fe6c`. Its separately reviewed
+  authorized successor was later cleanly frozen, approved once and consumed by the single S1/S2
+  attempt. The permanent terminal is `result_validation/value_error`; no scientific result exists
+  and the namespace cannot be retried.
 - Create-once approval and formal-capture helpers are implemented. The ordinary design CLI cannot
   execute; the capture entry point fixes one runner identity and binds command, commit, plan,
   source, approval, streams, result and permanent attempt/terminal receipts. Synthetic and dry
   lifecycle tests pass without opening experiment data. A post-review attack also confirmed that
   a returned value alone cannot be reported as success: rc 0 now requires reopened terminal-success
   attempt and result evidence with exact receipt, terminal, file and canonical-result hashes. The
-  fresh full suite is `1106 passed, 2 skipped`.
+  historical successor-implementation full suite was `1106 passed, 2 skipped`.
 
 ### In Progress
 
