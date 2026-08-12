@@ -2685,3 +2685,31 @@
 - The headroom consumer checks truth equality before decoding healthy estimates or computing any
   recovery metric. Schedule, binding and result hashes remain necessary but cannot replace this
   semantic invariant.
+
+## 2026-08-12 Simulator Accounting Units Are Not MCU Measurements
+
+- A sealed runtime event can support deterministic logical operation and communication counts, but
+  it cannot turn caller timestamps or Python execution time into measured MCU cycles. A synthetic
+  integer unit table and virtual critical-path clock are useful for a preregistered simulator
+  budget only when their evidence class is explicit and their values are frozen before outcomes.
+- Communication accounting must follow actual frame chains and attempts: headers and payloads on
+  every TX attempt, RX only on delivered attempts, retries and listen on the actual event, and no
+  phantom response after a failed query. Candidate EWMA work and the common task head must also be
+  charged, including missing-input and fallback steps, or the comparison silently favors one arm.
+- These units may gate a software headroom preflight but cannot be relabelled as board runtime,
+  calibrated energy or paper-eligible hardware evidence. The later QAT/board/PPK2 gates remain
+  independent measurements.
+
+## 2026-08-12 Prospective Dataset Preparation Must Not Use Outcome Labels
+
+- Raw-to-prepared grouping, resets and split assignment must be fixed from source/acquisition/time
+  identity before scenario, progress or target labels are inspected. Filtering on a phase label or
+  using label transitions to define segments makes the split outcome-dependent even if the final
+  train/validation/test files are disjoint.
+- Multi-node time series need a precise aggregation level. Intel rows first aggregate by integer
+  epoch, all rows in an epoch must share one timestamp, and only the distinct-epoch sequence drives
+  order, gap, block, reset, tail and window rules. Applying non-increasing checks row by row would
+  incorrectly reject legitimate multiple motes at one epoch.
+- A prepared contract must also freeze missing-cell value and mask, duplicate policy, node roster,
+  header bytes, graph recomputation, group-ID byte encoding and tail handling. These details are
+  scientific provenance, not loader implementation trivia.

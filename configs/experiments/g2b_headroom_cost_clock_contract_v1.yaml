@@ -1,0 +1,175 @@
+schema: autorole.g2b-headroom-cost-clock-contract
+schema_version: 1
+contract_id: g2b_headroom_cost_clock_contract_v1
+classification: design_only_synthetic_simulator_accounting_profile
+risk: high_scientific_design
+claim: simulator_accounting_units_not_measured_mcu_cycles
+
+route_evaluation:
+  selected: exact_logical_primitives_times_predeclared_target_like_unit_table
+  alternatives:
+    - id: exact_logical_primitives_times_predeclared_target_like_unit_table
+      disposition: selected_minimal_deterministic_falsifiable
+    - id: host_wall_clock_time
+      disposition: rejected_nondeterministic_scheduler_and_host_confound
+    - id: c_reference_instruction_accounting
+      disposition: rejected_extra_compiler_and_reference_implementation_confound
+
+source_bindings:
+  parent_contract:
+    path: configs/experiments/g2b_actor_observable_persistent_fault_v1.yaml
+    sha256: 74a564ffe5b93a0045267214553273849c6ab978bc6a1a473b17e29f738f92cb
+  metric_contract:
+    path: configs/experiments/g2b_headroom_metric_contract_v1.yaml
+    sha256: c566598581d9730b6d280bba3f2f38b25ed3596cc12a21220f6fc9e4cc32b104
+  event_ledger:
+    path: src/autorole/experiment/g2b_persistent_fault_simulator_ledger.py
+    sha256: dd625e802197df7670bb876237f764bba3772fd54f793cced2fcfae4e37d0ba1
+  runtime:
+    path: src/autorole/experiment/g2b_persistent_fault_simulator_runtime.py
+    sha256: bd6d984a2072239f2cb30a44e03306007d31358397d68f126ecfdf2495bdff5d
+  policy_core:
+    path: src/autorole/experiment/g2b_headroom_core.py
+    sha256: c43fdc446c77dc25b990f3efba69f84323e62f3998477942913efef1007248c6
+  unresolved_accounting_parent:
+    path: src/autorole/experiment/g2b_headroom_accounting.py
+    sha256: 893611b9a75d2333d64ca9885c5adcdf24a4e5f6cd691fa1a32160fe2df07a0d
+  environment_lock:
+    path: uv.lock
+    sha256: 899a6e2f840dbe607a4bf39a9ab302ddef0d8fa92d501ca0d5066ea195c5f07a
+
+evidence_boundary:
+  accounting_unit: synthetic_target_like_compute_unit
+  evidence_class: deterministic_simulator_accounting_only
+  measured_mcu_cycles: false
+  calibrated_energy: false
+  host_elapsed_time_used: false
+  decision_event_timestamps_used: false
+  hardware_or_network: false
+  paper_eligible: false
+  admissible_after_design_validation: false
+
+compute_profile:
+  virtual_frequency_hz: 64000000
+  maximum_intermediate_integer: 9223372036854775807
+  overflow_rule: reject_before_integer_add_or_multiply
+  primitive_units:
+    static_route_selection: 8
+    causal_ewma_selected_edge_delivery_update: 14
+    causal_selected_source_availability_update: 8
+    causal_path_score_per_path: 6
+    causal_path_argmax_and_canonical_tie_break: 8
+    causal_zero_score_fallback_test: 4
+    selected_source_mask_gate: 4
+    sense_head: 24
+    query_head: 12
+    respond_head: 12
+    relay_head_per_executed_chain_hop: 12
+    fuse_task_head: 96
+    role_head_per_node: 16
+    role_state_write_per_changed_coordinate: 4
+    tx_attempt_prepare_base: 10
+    tx_attempt_prepare_per_frame_byte: 1
+    rx_delivered_parse_base: 8
+    rx_delivered_parse_per_frame_byte: 1
+    retry_control_per_retry_attempt: 6
+  method_rules:
+    static_reference: static_route_selection_every_step
+    causal_candidate: >-
+      score_both_paths_argmax_and_fallback_test_every_step_plus_selected_edge_delivery_and
+      availability_update_only_when_the_previous_step_selected_a_remote_path
+    equal_task_head_costs_across_methods: true
+    fuse_task_head_rule: exactly_once_per_method_step_including_missing_input_and_h0_fallback
+    query_respond_relay_source: exact_executed_FrameEvent_chain_not_authorization_tuple
+    role_head_rule: all_five_nodes_every_step_then_charge_only_changed_coordinate_writes
+    source_mask_rule: charge_one_selected_source_gate_for_any_selected_remote_path
+    fallback_rule: no_source_gate_query_respond_or_radio_when_selected_path_is_null
+  compute_cycle_field_semantics: sum_of_executed_synthetic_compute_units_across_all_five_nodes
+
+radio_profile:
+  virtual_phy_bitrate_bits_per_second: 1000000
+  fixed_radio_setup_us_per_attempt: 20
+  attempt_listen_time_us: 100
+  inter_attempt_turnaround_us: 16
+  inter_frame_turnaround_us: 24
+  query:
+    header_bytes: 9
+    payload_bytes: 1
+    frame_bytes: 10
+  response:
+    header_bytes: 9
+    payload_bytes: 8
+    frame_bytes: 17
+  maximum_retries_per_end_to_end_frame: 2
+  attempt_airtime_us: fixed_setup_plus_ceil_frame_bits_times_1e6_divided_by_bitrate
+  attempt_span_us: max_attempt_listen_time_and_attempt_airtime
+  ordering: exact_FrameEvent_order_then_attempt_tuple_order
+  tx_rule: every_attempt_charges_full_header_plus_payload_and_tx_prepare
+  rx_rule: only_delivered_attempt_charges_full_frame_rx_and_rx_parse
+  retry_rule: retry_index_greater_than_zero_charges_retry_diagnostic_and_retry_control
+  failed_query_rule: absent_response_FrameEvent_means_zero_response_or_phantom_radio_cost
+
+latency_profile:
+  clock: fixed_virtual_64000000_hz_simulator_clock
+  source: sealed_frame_attempts_plus_rederived_compute_schedule_only
+  caller_started_completed_us: ignored_even_when_event_sealed
+  dag_stages:
+    - policy_compute_on_node4
+    - maximum_of_five_concurrent_pre_radio_action_compute_paths
+    - serialized_frame_attempt_tx_compute_airtime_rx_compute_with_frozen_turnarounds
+    - one_common_fuse_task_head_on_node4_including_missing_input
+  compute_work_aggregation: sum_across_nodes_for_compute_field_but_never_for_latency
+  conversion: ceil_total_critical_path_virtual_ticks_times_1e6_divided_by_virtual_frequency
+  empty_radio_path: zero_radio_ticks
+  no_phantom_response: true
+
+trace_contract:
+  runtime_event_requirement: integrity_sealed_DecisionEvent_with_zero_caller_compute_cycles
+  runtime_event_seal_is_clock_authority: false
+  policy_trace_requirement: source_bound_replay_of_exact_policy_core_and_actor_legal_prior_state
+  candidate_trace_fields:
+    - previous_selected_path
+    - delayed_ack_t_minus_1_or_older
+    - prior_message_age_receipt_mask
+    - updated_delivery_ewma
+    - updated_source_availability
+    - both_path_scores
+    - selected_path_or_h0_fallback
+  selection_join: selected_path_must_equal_event_proposal_and_executed_frame_path
+  episode_replay: previous_selected_path_at_t_equals_selected_path_at_t_minus_1_with_null_at_t0
+  source_mask_join: selected_source_current_local_mask_must_match_proposed_sense_respond_gate
+  admissibility: no_record_is_evidence_until_fixed_source_bound_runner_rederives_both_event_and_policy_trace
+
+cost_scope:
+  primary_faulted_rollout_costs: included
+  matched_no_fault_counterfactual_costs: diagnostic_only_excluded_from_primary_normalizers
+  rejected_projection_and_fallback_alternatives: excluded
+  reference_normalizers: faulted_executed_p24_or_p34_arm_only
+  candidate_primary_costs: faulted_executed_candidate_arm_only
+  tx_rx_retry_listen: rederived_from_every_exact_attempt
+  thresholds_unchanged: true
+
+gate_identity:
+  reference_ids: [fixed_budget_static_h1_p24, fixed_budget_static_h1_p34]
+  candidate_id: causal_ack_mask_ewma_h1
+  task_loss_relative_improvement_min: 0.08
+  fault_recovery_auc_relative_improvement_min: 0.10
+  minimum_joint_seed_wins: 2
+  maximum_total_normalized_cost_increase: 0.02
+  pass_rule: all_conjuncts_separately_against_both_references
+
+execution:
+  execute_authorized: false
+  ready_to_execute: false
+  approval_artifact: null
+  result_artifact: null
+  blockers:
+    - fixed_source_bound_runner_has_not_integrated_event_and_policy_trace_rederivation
+    - independent_execution_approval_absent
+  forbidden:
+    - rollout
+    - outcome
+    - training
+    - hardware
+    - network
+    - artifact_write

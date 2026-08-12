@@ -1,0 +1,274 @@
+{
+  "schema": "autorole.n1.indoor-intel-prepared-v2.contract",
+  "schema_version": 1,
+  "contract_id": "autorole_n1_indoor_intel_prepared_v2_contract_v1",
+  "status": "frozen_design_not_executed",
+  "execution": {
+    "mode": "design_only_header_hash_config_validation",
+    "execute_authorized": false,
+    "ready_to_execute": false,
+    "raw_value_access": "forbidden_pending_approved_prepare_child",
+    "output_root": null
+  },
+  "shared_rules": {
+    "source_walk": "canonical_configured_raw_root_regular_files_only_nofollow_no_symlinks",
+    "prepared_artifact_policy": "new_prepared_v2_only_never_read_or_rewrite_legacy_prepared_artifacts",
+    "split_hash": {
+      "group_id_normalization": "unicode_nfc",
+      "text_encoding": "utf-8",
+      "payload": "contract_id_utf8||0x00||split_seed_uint64_little_endian||0x00||group_id_nfc_utf8",
+      "digest": "sha256",
+      "digest_slice": "bytes_0_through_7",
+      "digest_integer": "unsigned_little_endian",
+      "bucket_modulus": 20
+    },
+    "split_seed": 20260812,
+    "split_buckets": {
+      "train": [
+        0,
+        13
+      ],
+      "val": [
+        14,
+        16
+      ],
+      "test": [
+        17,
+        19
+      ]
+    },
+    "test_policy": "membership_only_sealed_no_values_or_labels_read_for_design_or_selection",
+    "fold_local_normalization": {
+      "fit_scope": "train_groups_only_observed_values_only",
+      "center": "per_channel_median",
+      "denominator": "max(train_p99_9_abs_deviation_from_center_div_0_95,1e-6)",
+      "q7_target_abs": 0.95,
+      "quantile": 99.9
+    },
+    "output": {
+      "schema": "pending_approved_prepare_child",
+      "path": "pending_approved_prepare_child",
+      "writes": "forbidden"
+    }
+  },
+  "anchors": [
+    {
+      "dataset_id": "indoor_fire",
+      "raw_root_name": "indoor_fire",
+      "raw_files": [
+        {
+          "relative_path": "Indoor Fire Dataset with Distributed Multi-Sensor/indoor_fire_detection_multisensornodes_dataset.csv",
+          "sha256": "091db2c5754f432ce71bdaecb95aa4f55ab805085b5c2b73083a112320614e06"
+        }
+      ],
+      "source_format": {
+        "encoding": "utf-8-sig",
+        "delimiter": ",",
+        "header": true,
+        "header_line_bytes_sha256": "e1115c1b80f708458f7b415b1ff27be9a60bfcef5ec38f1fea5cdab7a79450af",
+        "required_columns": [
+          "Unnamed: 0",
+          "Sensor_ID",
+          "CO_Room",
+          "H2_Room",
+          "PM05_Room",
+          "PM10_Room",
+          "VOC_Room_RAW",
+          "experiment_number",
+          "fire_label"
+        ],
+        "timestamp_column": "Unnamed: 0",
+        "timestamp_format": "rfc3339_utc_parse_required",
+        "acquisition_column": "experiment_number",
+        "node_column": "Sensor_ID",
+        "node_rule": "nonempty_source_native_sensor_id_lexicographic_ascending_no_virtual_copies",
+        "channels": [
+          "CO_Room",
+          "H2_Room",
+          "PM05_Room",
+          "PM10_Room",
+          "VOC_Room_RAW"
+        ],
+        "label_column": "fire_label",
+        "cadence_seconds": 10,
+        "cadence_tolerance_seconds": 0
+      },
+      "row_filter": {
+        "retain": "only_rows_with_parseable_timestamp_nonempty_acquisition_nonempty_sensor_id_and_finite_all_five_channels",
+        "outcome_or_progress_filter": "forbidden",
+        "duplicate_time_node": "reject_prepare_child",
+        "aggregate": "forbidden"
+      },
+      "prospective_group_reset": {
+        "claim": "prospective_raw_file_acquisition_timestamp_policy_not_recovered_official_experiment_truth",
+        "group_id": "raw_relative_path_nfc||0x1f||acquisition_id_nfc||0x1f||segment_ordinal_decimal",
+        "start": "first_retained_row_or_change_in_acquisition_id_or_timestamp_gap_greater_than_10_seconds",
+        "reset": "every_group_start",
+        "ordering": "strict_ascending_utc_timestamp_then_lexicographic_sensor_id",
+        "out_of_order_timestamp": "reject_prepare_child",
+        "labels": "attached_only_after_group_split"
+      },
+      "tensor": {
+        "node_roster": "all_retained_native_node_ids_lexicographic_once_per_source_file",
+        "cell": "one_row_per_timestamp_node",
+        "missing_cell": "float32_zero_and_uint8_mask_zero",
+        "observed_cell": "float32_raw_channel_values_and_uint8_mask_one",
+        "missing_node_at_timestamp": "allowed_masked",
+        "cross_node_acquisition_consistency": "reject_prepare_child_if_same_timestamp_has_more_than_one_acquisition_id"
+      },
+      "windows": {
+        "length_steps": 32,
+        "stride_steps": 8,
+        "validity": "all_32_aligned_timestamps_exactly_10_seconds_apart_and_inside_one_group_and_reset",
+        "cross_group_or_reset": "forbidden"
+      },
+      "graph": {
+        "semantics": "seeded_static_virtual_policy_graph_not_physical_or_native_geometry",
+        "seed": 20260812,
+        "construction": "numpy_pcg64_lexicographic_native_node_permutation_hamiltonian_path",
+        "directed": false,
+        "edge_order": "canonical_min_node_index_then_max_node_index",
+        "edge_roster_sha256": "pending_node_roster_approved_prepare_child",
+        "dynamic_neighbors": false
+      },
+      "prepared_v2": {
+        "relative_root": "processed/official_v2/indoor_fire_n1",
+        "status": "pending_approved_prepare_child"
+      }
+    },
+    {
+      "dataset_id": "intel_lab",
+      "raw_root_name": "intel_lab_data",
+      "raw_files": [
+        {
+          "relative_path": "data.txt.gz",
+          "sha256": "d99288c8f406ca6604d359ceaa0d8adfffa79e7095061a1e27dc4399f48c7225"
+        },
+        {
+          "relative_path": "data.txt",
+          "sha256": "21d156880db48eb140390beffc18b017282777cdc41e30e665072544ecf0913e"
+        },
+        {
+          "relative_path": "mote_locs.txt",
+          "sha256": "3865c0263110c24c40e3377690cecaa552e0575cf56cdb9f5f8bd17130b6bf04"
+        },
+        {
+          "relative_path": "connectivity.txt",
+          "sha256": "267a2bf3fcfb911df7e6746a9aee38bfbdd124caa566e05d2466d8a11666a6d8"
+        }
+      ],
+      "source_format": {
+        "data_file": "data.txt",
+        "encoding": "utf-8",
+        "delimiter": "whitespace",
+        "header": false,
+        "header_line_bytes_sha256": null,
+        "record_column_count": 8,
+        "required_columns": [
+          "date",
+          "time",
+          "epoch",
+          "moteid",
+          "temperature",
+          "humidity",
+          "light",
+          "voltage"
+        ],
+        "timestamp_columns": [
+          "date",
+          "time"
+        ],
+        "timestamp_format": "%Y-%m-%d %H:%M:%S.%f",
+        "epoch_column": "epoch",
+        "node_column": "moteid",
+        "node_rule": "integer_source_native_mote_id_exactly_1_through_54_ascending",
+        "channels": [
+          "temperature",
+          "humidity",
+          "light",
+          "voltage"
+        ],
+        "cadence": "irregular_no_resampling_or_interpolation",
+        "maximum_forward_gap_seconds": 900
+      },
+      "row_filter": {
+        "retain": "only_parseable_timestamp_integer_epoch_coordinate_roster_mote_and_finite_all_four_channels",
+        "outcome_or_progress_filter": "forbidden",
+        "duplicate_epoch_node": "reject_prepare_child",
+        "epoch_aggregation": "required_metadata_grouping_no_numeric_channel_aggregation",
+        "connectivity": "source_bound_but_not_used_for_coordinate_k4_policy_graph"
+      },
+      "prospective_group_reset": {
+        "claim": "prospective_raw_epoch_timestamp_policy_not_recovered_official_session_truth",
+        "group_id": "data.txt||0x1f||segment_ordinal_decimal||0x1f||block_ordinal_decimal",
+        "epoch_aggregation": "group_rows_by_integer_epoch_before_any_temporal_rule",
+        "epoch_timestamp": "all_rows_of_one_epoch_must_have_identical_parsed_utc_timestamp_else_reject",
+        "epoch_node_order": "integer_moteid_ascending_within_each_aggregated_epoch",
+        "distinct_epoch_order": "aggregated_integer_epochs_must_be_strictly_increasing_else_reject",
+        "distinct_timestamp_order": "aggregated_epoch_utc_timestamps_must_be_strictly_increasing_else_reject",
+        "segment_start": "first_aggregated_distinct_epoch_or_adjacent_aggregated_epoch_utc_gap_greater_than_900_seconds",
+        "block": "512_strictly_increasing_distinct_aggregated_epochs_within_each_segment",
+        "tail": "drop_incomplete_distinct_epoch_block_per_segment",
+        "reset": "every_complete_512_distinct_epoch_block_start",
+        "same_epoch_multiple_motes": "allowed",
+        "raw_row_order": "ignored_except_rows_are_canonicalized_by_integer_moteid_within_epoch"
+      },
+      "tensor": {
+        "node_roster": "integer_1_through_54_ascending_from_official_coordinate_roster",
+        "cell": "one_row_per_aggregated_epoch_node",
+        "missing_cell": "float32_zero_and_uint8_mask_zero",
+        "observed_cell": "float32_raw_channel_values_and_uint8_mask_one",
+        "missing_node_at_epoch": "allowed_masked",
+        "same_timestamp_multiple_motes": "allowed_after_identical_timestamp_check"
+      },
+      "windows": {
+        "length_steps": 64,
+        "stride_steps": 16,
+        "validity": "all_64_distinct_aggregated_epochs_strictly_increasing_with_adjacent_aggregated_timestamp_gap_at_most_900_seconds_and_inside_one_complete_512_epoch_block",
+        "cross_group_or_reset": "forbidden"
+      },
+      "graph": {
+        "semantics": "static_coordinate_derived_policy_graph_not_physical_radio",
+        "coordinate_file": "mote_locs.txt",
+        "coordinate_file_schema": "54_lines_nodeid_int_x_float_y_float_no_header",
+        "coordinate_source_sha256": "3865c0263110c24c40e3377690cecaa552e0575cf56cdb9f5f8bd17130b6bf04",
+        "node_roster": "integer_1_through_54",
+        "coordinate_array_float32_sha256": "d911b8d8a7302b76f56b6831446cc2409c14af49f8d21849a72d00d8f4714919",
+        "mode": "directed_coordinate_k4",
+        "distance": "squared_euclidean_float64",
+        "tie_break": "distance_then_source_node_id",
+        "edge_order": "source_then_destination",
+        "edge_count": 216,
+        "edge_roster_sha256": "a719bc1f2928f026dfe264dff022df3aba4496ca09c7f989977efbf8cf8a1669",
+        "dynamic_neighbors": false
+      },
+      "streaming": {
+        "reader": "bounded_line_iterator_with_nofollow_source_identity_check",
+        "normalization": "three_pass_train_only_external_merge_sort_per_channel",
+        "windowing": "64_step_ring_buffer_per_group",
+        "maximum_resident_payload_bytes": 67108864,
+        "temporary_spools": "approved_prepare_child_only_hash_bound_and_delete_after_manifest_seal",
+        "full_tensor_materialization": "forbidden"
+      },
+      "prepared_v2": {
+        "relative_root": "processed/official_v2/intel_lab_n1",
+        "status": "pending_approved_prepare_child"
+      }
+    }
+  ],
+  "claims": {
+    "allowlist": [
+      "design_only_raw_to_prepared_v2_contract"
+    ],
+    "denylist": [
+      "raw_values_accessed",
+      "legacy_prepared_artifact_read",
+      "prepared_artifact_written",
+      "test_values_accessed",
+      "training_executed",
+      "transfer_result",
+      "physical_radio_topology",
+      "dynamic_neighbors"
+    ]
+  }
+}

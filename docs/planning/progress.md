@@ -3905,3 +3905,48 @@
   plan remains `execute_authorized=false`, `ready_to_execute=false`, with compute-cycle derivation,
   source-bound runner clock and independent approval unresolved. No 96-episode rollout or result
   exists; this is execution infrastructure, not headroom evidence.
+
+## 2026-08-12 G2b Simulator Cost/Clock Design
+
+- Selected a deterministic simulator-only accounting route: exact logical primitives derived from
+  sealed runtime events and a source-bound policy trace are multiplied by a frozen integer unit
+  table. Host elapsed time and compiler/instruction estimates were rejected because they add
+  nondeterminism or a new toolchain confound. The evidence class is explicitly
+  `simulator_accounting_units_not_measured_mcu_cycles`.
+- The design ignores caller timestamps and cycles. It charges candidate prior-ACK/receipt EWMA
+  work, actual query/respond/relay frame chains, every TX/RX/retry/listen event, and one common
+  task-head evaluation for every method-step including missing-input and h0 fallback. Failed query
+  delivery cannot create a response. Virtual decision latency uses a frozen 64 MHz critical-path
+  DAG and integer ceiling, not a sum of all-node work. Matched no-fault costs remain diagnostic and
+  cannot enter the primary normalizers.
+- Independent review first found unequal task-head charging on fallback steps. After the common
+  per-step charge was frozen, final review returned GO. Fresh focused tests passed `25`; all G2b
+  adjacency passed `194`. Raw/semantic contract SHA-256 values are
+  `1ccc1d2c2c92b9e0479588b34db7e0db5808a5c970181f4a2e443eb83d46f1a7` and
+  `51522006ae62403427e3c36b4e23ac575cbf1f50612b1f22010a8cae09a8e289`.
+  The contract remains non-executable and produced no rollout, outcome, measured cycle or energy
+  result.
+
+## 2026-08-12 N1 Indoor/Intel Prepared-v2 Design
+
+- Froze a prospective raw-to-prepared-v2 contract without reading raw/test values or generating an
+  artifact. Indoor filtering, acquisition groups and split membership use only source identity,
+  acquisition ID and timestamp; scenario/progress/outcome labels are attached only after the split.
+  Group assignment has an exact NFC/UTF-8 payload, NUL separators, little-endian seed encoding and
+  first-eight-byte little-endian SHA bucket rule.
+- Both anchors now define exact float32-zero/uint8-mask-zero missing cells, duplicate rejection,
+  node rosters, no-cross-reset windows and train-only Q7 normalization. Indoor freezes its header
+  bytes and an undirected canonical virtual-policy graph. Intel binds the official coordinate
+  schema and exact 216-edge directed k=4 roster, uses bounded streaming, and drops incomplete
+  512-distinct-epoch tails.
+- Initial reviews rejected outcome-dependent Indoor grouping, incomplete split bytes, ambiguous
+  tensor/mask and graph semantics, missing header/data-access attacks, and an Intel row-versus-epoch
+  timing contradiction. The final design aggregates rows by integer epoch first, requires one exact
+  UTC timestamp per epoch, canonicalizes motes, and applies strict order, 900-second segmentation,
+  blocks, resets, tails and windows only to distinct aggregated epochs.
+- Independent final review returned GO. Fresh focused tests passed `33`; N1 adjacency passed `121`;
+  repeated CLI output and worktree status were stable. Raw/semantic contract SHA-256 values are
+  `2ad8da1599bdf76f0f21ad502425ddb93a113a1989bb72914c85a7c8d93c2bf3` and
+  `003afabaa0601e7c66bcf9b49840722aee987fb8488a719ccf9eb51a41a19ec0`.
+  Indoor/Intel remain unprepared and untrained until an independently reviewed execution child
+  reads only the approved raw namespaces and writes a new create-once prepared-v2 namespace.
