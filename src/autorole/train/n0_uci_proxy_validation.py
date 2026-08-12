@@ -49,6 +49,13 @@ def _finite(value: object, label: str, *, nonnegative: bool = True) -> float:
     return value
 
 
+def _training_loss_float32(reconstruction: float, forecast: float) -> float:
+    """Reproduce the scalar torch.float32 arithmetic used by the optimizer."""
+
+    values = torch.tensor((reconstruction, forecast), dtype=torch.float32)
+    return float((values[0] + values[1]) / 2.0)
+
+
 def _validate_cycle_rows(
     rows: object, cycle_ids: tuple[str, ...], label: str,
 ) -> tuple[list[dict[str, Any]], dict[str, float]]:
@@ -163,7 +170,9 @@ def _validate_run(
         reconstruction = _finite(record["reconstruction_mse"], "training reconstruction MSE")
         forecast = _finite(record["forecast_mse"], "training forecast MSE")
         _finite(record["preclip_gradient_norm"], "preclip gradient norm")
-        if _finite(record["loss"], "training loss") != (reconstruction + forecast) / 2.0:
+        if _finite(record["loss"], "training loss") != _training_loss_float32(
+            reconstruction, forecast
+        ):
             raise ValueError("N0 UCI proxy training loss was not re-derived")
     _, expected_validation = _validate_cycle_rows(
         row["validation_cycles"], context.validation_cycle_ids, candidate

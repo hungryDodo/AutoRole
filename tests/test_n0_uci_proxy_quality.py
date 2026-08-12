@@ -37,7 +37,7 @@ from autorole.train.n0_uci_proxy_runner import (
     select_family_shortlist,
     source_manifest,
 )
-from autorole.train.n0_uci_proxy_validation import validate_result
+from autorole.train.n0_uci_proxy_validation import _training_loss_float32, validate_result
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -236,6 +236,14 @@ def test_tiny_real_training_is_reproducible_and_freezes_role_action_heads() -> N
     assert first["validation"]["primary"] > 0
 
 
+def test_training_loss_validation_replays_torch_float32_not_python_float64() -> None:
+    expected = float(
+        (torch.tensor(0.1, dtype=torch.float32) + torch.tensor(0.2, dtype=torch.float32)) / 2.0
+    )
+    assert _training_loss_float32(0.1, 0.2) == expected
+    assert _training_loss_float32(0.1, 0.2) != (0.1 + 0.2) / 2.0
+
+
 def test_family_shortlist_is_smallest_candidate_within_tolerance() -> None:
     rows = []
     values = {
@@ -317,9 +325,9 @@ def test_result_validator_recomputes_metrics_shortlist_and_result_hash(
                 "training_history": [
                     {
                         "update": update,
-                        "reconstruction_mse": 1.0,
-                        "forecast_mse": 1.0,
-                        "loss": 1.0,
+                        "reconstruction_mse": 0.1,
+                        "forecast_mse": 0.2,
+                        "loss": _training_loss_float32(0.1, 0.2),
                         "preclip_gradient_norm": 1.0,
                     }
                     for update in range(1, 129)
@@ -375,6 +383,13 @@ def test_result_validator_recomputes_metrics_shortlist_and_result_hash(
     unsigned = {key: value for key, value in changed.items() if key != "result_sha256"}
     changed["result_sha256"] = hashlib.sha256(canonical_bytes(unsigned)).hexdigest()
     with pytest.raises(ValueError, match="shortlist"):
+        validate_result(changed)
+
+    changed = copy.deepcopy(result)
+    changed["rows"][0]["training_history"][0]["loss"] = (0.1 + 0.2) / 2.0
+    unsigned = {key: value for key, value in changed.items() if key != "result_sha256"}
+    changed["result_sha256"] = hashlib.sha256(canonical_bytes(unsigned)).hexdigest()
+    with pytest.raises(ValueError, match="training loss"):
         validate_result(changed)
 
     changed = copy.deepcopy(result)

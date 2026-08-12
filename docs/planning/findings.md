@@ -2827,3 +2827,7 @@
   decode the entire tensor even when later indexing only train/validation. The bounded loader now
   consumes test x/mask bytes only to complete archive integrity checks and never passes them through
   the numeric decoder; label members remain unopened.
+- Exact validation must replay the arithmetic domain, not merely the formula text. A scalar loss
+  computed as torch float32 can differ from the same expression over Python float64 after its two
+  components are serialized. The validator must explicitly reproduce float32 add/divide semantics;
+  otherwise a valid full training campaign can fail before publication despite unchanged science.

@@ -13,8 +13,8 @@ from autorole.models.n0_candidates import n0_candidate_specs
 PROJECT_ROOT: Final = Path(__file__).resolve().parents[3]
 CONFIG_PATH: Final = PROJECT_ROOT / "configs" / "experiments" / "n0_uci_proxy_quality_screen_v1.json"
 RESOURCE_PATH: Final = PROJECT_ROOT / "runs" / "n0" / "_exploratory" / "n0_executable_resource_screen_v1.json"
-EXPECTED_CONFIG_RAW_SHA256: Final = "7690846caa942d2d00f037dce27edd1d82032e992573bd3f6a6d1adb194d17cc"
-EXPECTED_CONFIG_SEMANTIC_SHA256: Final = "89a37ab4a7ce2b947d8b6be4f26c6ac901a140627b49f24e4d365de8e59fd28d"
+EXPECTED_CONFIG_RAW_SHA256: Final = "1bb8a37c86aaca1d34dfa9519120957bbee5ad2782c307d7972f090533188e6c"
+EXPECTED_CONFIG_SEMANTIC_SHA256: Final = "32dbe13fad7c8ea1eb85cb1476a9b8eba94899af97b806da1d3d8ebf3e55eb2e"
 EXPECTED_RESOURCE_FILE_SHA256: Final = "66b4da04126bda8a88cf1e06b3ecbb4fe2b0953b16e0274e279ea171d25a1de8"
 EXPECTED_RESOURCE_PROJECTION_SHA256: Final = "afa5a2a5488969adeec9b509e62009a4fc253c35658e7a215a0fca18334be803"
 
@@ -132,8 +132,8 @@ def validate_config(config: Mapping[str, Any]) -> dict[str, Any]:
 
     training = _exact(top["training"], {
         "seeds", "updates", "batch_cycles", "mask_ratio", "mask_seed", "optimizer",
-        "learning_rate", "weight_decay", "gradient_clip_norm", "loss", "device", "cpu_threads",
-        "early_stopping", "mixed_precision",
+        "learning_rate", "weight_decay", "gradient_clip_norm", "loss", "loss_arithmetic",
+        "device", "cpu_threads", "early_stopping", "mixed_precision",
     }, "N0 UCI proxy training")
     if (
         training["seeds"] != [31, 47]
@@ -142,6 +142,7 @@ def validate_config(config: Mapping[str, Any]) -> dict[str, Any]:
         or _exact_int(training["mask_seed"], "mask seed") != 20260812
         or training["optimizer"] != "adamw"
         or training["loss"] != "equal_mean_of_masked_reconstruction_mse_and_next_step_mse"
+        or training["loss_arithmetic"] != "torch_float32_add_then_divide_by_two"
         or training["device"] != "cpu"
         or _exact_int(training["cpu_threads"], "CPU threads") != 4
         or training["early_stopping"] is not False

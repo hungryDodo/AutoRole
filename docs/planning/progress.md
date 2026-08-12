@@ -4108,3 +4108,8 @@
 - Independent review returned GO for one exploratory `12 x 2` CPU execution only. No result had
   been created at freeze time; final NAS, test quality, transfer, MARL/role benefit, robustness,
   radio/energy, int8/MCU and paper-complete claims remain denied.
+- The first authorized execution at clean commit `7a8169c` completed the 24 training runs but
+  stopped before publication: the validator recomputed a reported torch-float32 training loss with
+  Python float64 arithmetic and rejected it. No JSON result or shortlist was created. This is an
+  infrastructure RED, not evidence for or against any architecture; the retryable exploratory
+  screen remains scientifically unobserved.

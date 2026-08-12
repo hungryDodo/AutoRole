@@ -63,6 +63,7 @@
     "weight_decay": 0.0001,
     "gradient_clip_norm": 1.0,
     "loss": "equal_mean_of_masked_reconstruction_mse_and_next_step_mse",
+    "loss_arithmetic": "torch_float32_add_then_divide_by_two",
     "device": "cpu",
     "cpu_threads": 4,
     "early_stopping": false,
