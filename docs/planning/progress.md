@@ -4113,3 +4113,35 @@
   Python float64 arithmetic and rejected it. No JSON result or shortlist was created. This is an
   infrastructure RED, not evidence for or against any architecture; the retryable exploratory
   screen remains scientifically unobserved.
+
+## 2026-08-12 N0 UCI Proxy Result
+
+- After independently reviewing the float32 validation repair, one clean retry from commit
+  `4fcc82e` completed all 24 runs and a full deterministic training replay before create-once
+  publication. The ignored mode-`0600` result is
+  `runs/n0/_exploratory/n0_uci_proxy_quality_screen_v1.json`, `3,018,770` bytes, file SHA-256
+  `fcee054baced36a2efc55197b0a0f5e4939d855e5abeeac44d5145be6763d6f0`; its canonical unsigned
+  result SHA-256 is `78642f60bfc7b52e20b1c50a5c31cccf65245ccef8170d3e066be55ee7126b1a`.
+- Independent read-only result audit verified exact config/resource/data/environment and 25-file
+  source closure joins, 24 x 128 training rows, 24 x 236 validation-cycle rows, byte-identical
+  frozen role/action heads, all float32 loss/per-cycle/aggregate/message-ablation arithmetic and
+  the provisional shortlist. The loader decoded `1,705` train and `236` validation cycles, decoded
+  zero test cycles and opened no label member; `test_metrics_computed=false`.
+- Two-seed validation primary means by tier were GRU `0.10362/0.08380/0.07702/0.06595`, TCN-GRU
+  `0.10893/0.10311/0.09974/0.09476`, and set-message-GRU
+  `0.18888/0.09432/0.08116/0.06352` for micro/small/base/large. The frozen 2% rule therefore
+  provisionally retains `gru_mlp_large`, `tcn_gru_large` and `set_message_gru_large`.
+- This does not show capacity convergence: base is still `16.77%`, `5.25%` and `27.77%` worse than
+  large within the three families, and the final 16-update loss segment still improves by about
+  `15.0%`, `4.6%` and `18.5%` for the retained models. Set-large is `3.69%` better than GRU-large
+  on this proxy but uses `4.14%` more shared parameters and `29.54%` more full-mailbox affine MACs;
+  TCN-large is dominated by GRU-large on this one quality/resource projection.
+- Every one of the 24 run-level full-mailbox aggregates beats its same-trained-model zero-mailbox
+  ablation. Mean relative gain for the retained models is about `4.24%` GRU, `2.47%` TCN-GRU and
+  `20.82%` set-message-GRU. This shows that these trained proxies use prior-step messages on the
+  fixed virtual path; it is not a separately trained no-communication baseline and does not prove
+  MARL, role, radio, robustness or energy benefit. Two seeds are insufficient for uncertainty;
+  set-message micro is notably unstable (`44.8%` seed range relative to its mean).
+- Independent result review returned GO only as exploratory train/validation evidence. It does not
+  establish a final architecture optimum, test quality, cross-dataset transfer, foundation-model
+  value, MCU/int8/runtime/energy evidence or a paper-complete claim.

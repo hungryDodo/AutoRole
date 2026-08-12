@@ -2831,3 +2831,18 @@
   computed as torch float32 can differ from the same expression over Python float64 after its two
   components are serialized. The validator must explicitly reproduce float32 add/divide semantics;
   otherwise a valid full training campaign can fail before publication despite unchanged science.
+
+## 2026-08-12 The First UCI Quality Curve Has Not Reached The Architecture Decision Point
+
+- All three families improve monotonically through the largest frozen tier, and their retained
+  models are still improving late in the 128-update budget. The correct conclusion is not "large is
+  final"; it is that this short proxy has not separated capacity from optimization convergence.
+  Longer matched learning curves are required before extending or pruning the size roster.
+- Set-message-GRU-large has the best proxy primary and the largest message-ablation effect, but its
+  modest quality edge over GRU-large comes with a much larger MAC premium. GRU-large is therefore
+  the current conservative quality/resource anchor; set-large remains the mechanism-rich candidate;
+  TCN-large stays as a family control until other datasets show whether temporal convolution helps.
+- Zeroing a trained mailbox is an intervention on one checkpoint, not a matched no-communication
+  training control. It demonstrates reliance on received context but cannot distinguish useful
+  communication learning from a model that simply adapted to the availability of that input. Later
+  cross-dataset and MARL experiments need separately trained local-only/fixed-communication arms.

@@ -173,10 +173,15 @@ authenticated UID/boot-epoch endpoint; it does not change the G2 sequence or aut
    The independently reviewed UCI train/validation proxy now freezes 12 candidates x two seeds,
    equal reconstruction/forecast loss and a provisional within-family 2% shortlist. Execute it
    once and retain its result as exploratory evidence; it cannot select a final NAS winner.
-   Promote at most three family-balanced candidates plus Exact-G only after later matched
-   cross-dataset task-quality training; the resource screen itself made no winner selection.
+   **Complete: the reviewed result provisionally retains the large GRU, TCN-GRU and set-message-GRU
+   members, but all three size curves still improve through the largest tier and the final training
+   segment is still descending. Capacity/training convergence is not established.** Promote at
+   most three family-balanced candidates plus Exact-G only after later matched cross-dataset
+   task-quality training; the resource screen itself made no winner selection.
 6. Run UCI/Indoor/Intel scratch, leave-one-dataset-out pretraining and fine-tuning under matched
    budgets. Treat a three-dataset joint parent as curriculum evidence, not held-out transfer.
+   **In progress: version the real Indoor acquisition-first and Intel timestamp-first bounded
+   preparation semantics, then generate source-bound train/validation artifacts before training.**
 7. Run a fixed-topology multi-stage MARL matrix with actual TX/RX byte-hop, listen, retry, latency,
    compute, sensing and role-switch costs. Dynamic roles/actions are allowed; topology rewriting is
    not. Escalate only the software Pareto candidates to int8, boards, radio and calibrated energy.
