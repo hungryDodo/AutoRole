@@ -99,9 +99,9 @@ negative. There is no broad target-independent transfer claim.
   improved random pretraining by `4.05%` and scratch by `5.68%`, but aligned weighting was `0.89%`
   worse than uniform real pretraining and slightly worse than the deranged-target control. DSADS
   subjects 6--8 remain unopened for outcome evaluation.
-- Internal review recovery artifact:
-  `AutoRole_internal_review_latest_20260826.zip`, SHA-256
-  `5b38fca525b8f65a66be8600b0fc50ad74e0628ce2b87cb1eb2003901b354cec`.
+- Current internal-review artifact: `AutoRole_internal_review_latest_20260830.zip`. It is generated
+  from the final paused commit, contains the unified-index evidence plus current code/documents,
+  and is verified independently at delivery rather than embedding a circular self-hash here.
 - Pre-convergence unmerged-work snapshot (outside the repository):
   `/home/dodo/projects/AutoRole_preconvergence_unmerged_20260830.tar.gz`, SHA-256
   `680c66c773b462ee81195da886d092db46663a3cb01f7844233fc8928ea2d32b`
