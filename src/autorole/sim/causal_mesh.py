@@ -14,7 +14,7 @@ from typing import Literal
 
 import numpy as np
 
-from autorole.graph.topology import Topology, named_topology
+from autorole.graph.topology import Topology, copy_symmetric_topology, named_topology
 from autorole.sim.event_network import (
     BurstLossConfig,
     DetailedEventNetworkBackend,
@@ -23,6 +23,7 @@ from autorole.sim.event_network import (
     TxRequest,
 )
 from autorole.sim.keyed_link_outcomes import KeyedLinkOutcomes, KeyedPacketIdentity
+from autorole.sim.physical_world import PhysicalRadioGraph
 
 
 Horizon = Literal[0, 1, 2, 3, "adaptive"]
@@ -97,7 +98,7 @@ class NetworkAccounting:
 
 
 class CausalMeshSimulator:
-    """N-node topology with prior-only views and physical-hop route charging.
+    """N-node topology with prior-only views and graph-edge route charging.
 
     Fixed horizons are exactly 0--3.  ``"adaptive"`` is an action surface: the
     caller must supply the integer ``adaptive_hops`` selected from its legal
@@ -109,7 +110,9 @@ class CausalMeshSimulator:
         self,
         *,
         node_count: int,
-        topology: TopologyName = "ring",
+        topology: TopologyName | None = "ring",
+        exact_topology: Topology | None = None,
+        physical_radio_graph: PhysicalRadioGraph | None = None,
         max_neighbors: int | None = None,
         seed: int = 0,
         radio: RadioProfile | None = None,
@@ -128,34 +131,61 @@ class CausalMeshSimulator:
             raise ValueError("transport_seed must be a non-negative integer or None")
         if type(keyed_transport) is not bool:
             raise ValueError("keyed_transport must be a boolean")
-        if topology not in ("line", "star", "ring", "mesh", "random_connected"):
-            raise ValueError("unknown topology")
+        if physical_radio_graph is not None:
+            if topology is not None or exact_topology is not None:
+                raise ValueError(
+                    "pass exactly one of topology, exact_topology, or physical_radio_graph"
+                )
+            if max_neighbors is not None:
+                raise ValueError("max_neighbors is derived from physical_radio_graph")
+            exact_topology = physical_radio_graph.topology
+        if exact_topology is None:
+            if topology not in ("line", "star", "ring", "mesh", "random_connected"):
+                raise ValueError("unknown topology")
+        elif topology is not None:
+            raise ValueError("pass either topology or exact_topology, not both")
+        elif max_neighbors is not None:
+            raise ValueError("max_neighbors is derived from exact_topology")
         self.node_count = node_count
-        self.topology_name = topology
+        self.topology_name = (
+            "physical" if physical_radio_graph is not None
+            else "exact" if exact_topology is not None
+            else topology
+        )
         self.seed = seed
         self.transport_seed = seed if transport_seed is None else transport_seed
         self.keyed_transport = keyed_transport
-        if max_neighbors is None:
-            if topology in ("star", "mesh"):
-                max_neighbors = node_count - 1
-            elif topology == "random_connected":
-                max_neighbors = min(4, node_count - 1)
-            else:
-                max_neighbors = min(2, node_count - 1)
-        self.topology: Topology = named_topology(
-            node_count,
-            topology,
-            max_neighbors=max_neighbors,
-            seed=seed,
-        )
+        if exact_topology is not None:
+            self.topology = copy_symmetric_topology(
+                exact_topology, expected_nodes=node_count
+            )
+        else:
+            if max_neighbors is None:
+                if topology in ("star", "mesh"):
+                    max_neighbors = node_count - 1
+                elif topology == "random_connected":
+                    max_neighbors = min(4, node_count - 1)
+                else:
+                    max_neighbors = min(2, node_count - 1)
+            self.topology = named_topology(
+                node_count,
+                topology,
+                max_neighbors=max_neighbors,
+                seed=seed,
+            )
         self.radio = radio or RadioProfile()
         self.burst_loss = burst_loss or BurstLossConfig()
         self._trace: list[dict[str, object]] = []
-        scenario = NetworkScenario.from_topology(
-            self.topology,
-            seed=self.transport_seed,
-            run_id=run_id or f"causal-mesh-n{node_count}-{topology}-s{seed}",
+        scenario_args = {
+            "seed": self.transport_seed,
+            "run_id": run_id or f"causal-mesh-n{node_count}-{self.topology_name}-s{seed}",
+        }
+        scenario = (
+            NetworkScenario.from_physical_radio_graph(physical_radio_graph, **scenario_args)
+            if physical_radio_graph is not None
+            else NetworkScenario.from_topology(self.topology, **scenario_args)
         )
+        self.scenario = scenario
         self._backend = DetailedEventNetworkBackend(
             scenario,
             self.radio,
@@ -174,6 +204,10 @@ class CausalMeshSimulator:
     @property
     def trace(self) -> tuple[dict[str, object], ...]:
         return tuple(dict(row) for row in self._trace)
+
+    @property
+    def scenario_hash(self) -> str:
+        return self._backend.scenario_hash
 
     def resolve_horizon(
         self,

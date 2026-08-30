@@ -17,6 +17,8 @@ class NetworkScenario:
     seed: int = 0
     run_id: str = "event-network"
     start_time_us: int = 0
+    directed_link_distances_m: tuple[tuple[int, int, float], ...] = ()
+    coordinate_sha256: str | None = None
 
     def __post_init__(self) -> None:
         links = tuple(
@@ -30,6 +32,30 @@ class NetworkScenario:
         object.__setattr__(self, "seed", int(self.seed))
         object.__setattr__(self, "run_id", str(self.run_id))
         object.__setattr__(self, "start_time_us", int(self.start_time_us))
+        distance_map: dict[tuple[int, int], float] = {}
+        for source_value, destination_value, distance_value in self.directed_link_distances_m:
+            edge = (int(source_value), int(destination_value))
+            distance = float(distance_value)
+            if edge in distance_map:
+                raise ValueError("directed_link_distances_m contains a duplicate edge")
+            distance_map[edge] = distance
+        object.__setattr__(
+            self,
+            "directed_link_distances_m",
+            tuple((source, destination, distance_map[(source, destination)])
+                  for source, destination in sorted(distance_map)),
+        )
+        if self.coordinate_sha256 is not None:
+            text = str(self.coordinate_sha256)
+            if len(text) != 64:
+                raise ValueError("coordinate_sha256 must be a hexadecimal SHA-256")
+            try:
+                canonical = bytes.fromhex(text).hex()
+            except ValueError as error:
+                raise ValueError("coordinate_sha256 must be a hexadecimal SHA-256") from error
+            if len(canonical) != 64:
+                raise ValueError("coordinate_sha256 must be a hexadecimal SHA-256")
+            object.__setattr__(self, "coordinate_sha256", canonical)
 
     def validate(self) -> None:
         if self.node_count <= 0:
@@ -43,6 +69,20 @@ class NetworkScenario:
                 raise ValueError("directed_links contain an unknown node")
             if source == destination:
                 raise ValueError("self links are not supported")
+        distances = {
+            (source, destination): distance
+            for source, destination, distance in self.directed_link_distances_m
+        }
+        if distances:
+            if self.coordinate_sha256 is None:
+                raise ValueError("physical link distances require coordinate_sha256")
+            if set(distances) != set(self.directed_links):
+                raise ValueError("physical link distances must cover every directed link exactly")
+            if any(not math.isfinite(distance) or distance <= 0.0
+                   for distance in distances.values()):
+                raise ValueError("physical link distances must be finite and positive")
+        elif self.coordinate_sha256 is not None:
+            raise ValueError("coordinate_sha256 requires physical link distances")
 
     @classmethod
     def from_topology(
@@ -65,6 +105,33 @@ class NetworkScenario:
             seed=seed,
             run_id=run_id,
             start_time_us=start_time_us,
+        )
+
+    @classmethod
+    def from_physical_radio_graph(
+        cls,
+        graph,
+        *,
+        seed: int = 0,
+        run_id: str = "event-network",
+        start_time_us: int = 0,
+    ) -> "NetworkScenario":
+        from autorole.sim.physical_world import PhysicalRadioGraph
+
+        if not isinstance(graph, PhysicalRadioGraph):
+            raise TypeError("graph must be PhysicalRadioGraph")
+        links = tuple(
+            (source, destination)
+            for source, destination, _ in graph.directed_link_distances_m
+        )
+        return cls(
+            graph.topology.num_nodes,
+            links,
+            seed=seed,
+            run_id=run_id,
+            start_time_us=start_time_us,
+            directed_link_distances_m=graph.directed_link_distances_m,
+            coordinate_sha256=graph.coordinate_sha256,
         )
 
 

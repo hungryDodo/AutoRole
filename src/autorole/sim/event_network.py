@@ -94,6 +94,10 @@ class DetailedEventNetworkBackend:
     def _scenario_hash(self) -> str:
         scenario_document = asdict(self.scenario)
         scenario_document.pop("run_id")
+        if not scenario_document["directed_link_distances_m"]:
+            scenario_document.pop("directed_link_distances_m")
+        if scenario_document["coordinate_sha256"] is None:
+            scenario_document.pop("coordinate_sha256")
         document = {
             "scenario": scenario_document,
             "radio": asdict(self.radio),

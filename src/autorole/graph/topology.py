@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Literal
 
 import numpy as np
 
 
-@dataclass
+@dataclass(frozen=True)
 class Topology:
     neighbors: np.ndarray  # [N, M_max], -1 means empty slot
     distances: np.ndarray  # [N, M_max]
@@ -227,3 +228,69 @@ def is_connected(topology: Topology) -> bool:
                 visited.add(neighbor)
                 frontier.append(neighbor)
     return len(visited) == topology.num_nodes
+
+
+def copy_symmetric_topology(
+    topology: Topology,
+    *,
+    expected_nodes: int | None = None,
+) -> Topology:
+    """Validate and freeze an externally supplied undirected topology.
+
+    ``Topology.neighbors[receiver]`` normally supports directed mailbox graphs.  The
+    causal mesh currently uses the same rows for bidirectional BFS routing, so its
+    exact-topology seam deliberately rejects asymmetric input instead of silently
+    reversing or inventing links.
+    """
+
+    if not isinstance(topology, Topology):
+        raise TypeError("topology must be Topology")
+    neighbors = np.asarray(topology.neighbors)
+    distances = np.asarray(topology.distances)
+    if neighbors.ndim != 2 or distances.shape != neighbors.shape:
+        raise ValueError("topology arrays must have one matching two-dimensional shape")
+    if expected_nodes is not None and neighbors.shape[0] != expected_nodes:
+        raise ValueError("exact topology node count does not match node_count")
+    if not np.issubdtype(neighbors.dtype, np.integer):
+        raise ValueError("topology neighbors must use an integer dtype")
+    if not np.issubdtype(distances.dtype, np.floating):
+        raise ValueError("topology distances must use a floating dtype")
+    node_count = int(neighbors.shape[0])
+    rows: list[dict[int, float]] = []
+    for receiver in range(node_count):
+        row: dict[int, float] = {}
+        for source_value, distance_value in zip(neighbors[receiver], distances[receiver]):
+            source, distance = int(source_value), float(distance_value)
+            if source < 0:
+                if not math.isinf(distance):
+                    raise ValueError("empty topology slots must have infinite distance")
+                continue
+            if not 0 <= source < node_count:
+                raise ValueError("topology contains an out-of-range neighbor")
+            if source == receiver:
+                raise ValueError("topology contains a self-loop")
+            if source in row:
+                raise ValueError("topology contains a duplicate neighbor")
+            if not math.isfinite(distance) or distance <= 0.0:
+                raise ValueError("populated topology distances must be finite and positive")
+            row[source] = distance
+        rows.append(row)
+    for receiver, row in enumerate(rows):
+        for source, distance in row.items():
+            reverse = rows[source].get(receiver)
+            if reverse is None:
+                raise ValueError("causal mesh exact topology must be symmetric")
+            if not math.isclose(distance, reverse, rel_tol=1e-9, abs_tol=1e-12):
+                raise ValueError("symmetric topology distances must match")
+    copied = Topology(
+        neighbors=_immutable_array_copy(neighbors, np.int32),
+        distances=_immutable_array_copy(distances),
+    )
+    if not is_connected(copied):
+        raise ValueError("causal mesh exact topology must be connected")
+    return copied
+
+
+def _immutable_array_copy(array: np.ndarray, dtype=None) -> np.ndarray:
+    contiguous = np.ascontiguousarray(array, dtype=dtype)
+    return np.frombuffer(contiguous.tobytes(), dtype=contiguous.dtype).reshape(contiguous.shape)

@@ -21,12 +21,16 @@ configs by SHA-256 and byte size (`247,212,268` referenced bytes; index SHA-256
 `228925f4e1f3911447ef10b7f2aefbf42bfef5eb82549c4e4bc653616fcda5f4`). The old 74-version
 terminal-registry chain is retired and is no longer an execution gate.
 
-Repository convergence is complete enough for a clean handoff. The broad host regression passes
-with `1546 passed, 2 skipped`; the compact gate passes with `73 passed`; and the firmware
+Repository convergence is complete, and the first post-convergence engineering slice is closed.
+It adds an opt-in physical-world v2 path in which coordinates, field correlation and geometric
+radio candidates share one immutable source. The broad host regression passes with `1572 passed,
+2 skipped`; the compact gate now includes the physical-world acceptance suite and passes with `99
+passed`; and the firmware
 static/direct-radio subset passes with `14 passed`. A native Zephyr firmware rebuild was not
 repeated because `cmake` is absent from this workstation environment; this is an environment
-verification gap, not a recorded firmware failure. Work is paused pending owner direction, with no
-new experiment or hardware activity authorized.
+verification gap, not a recorded firmware failure. Work is paused at this milestone pending owner
+direction. No new scientific experiment or hardware activity is authorized; PPK2 remains
+disconnected.
 
 ## What is established
 
@@ -38,6 +42,10 @@ new experiment or hardware activity authorized.
   random-connected graphs. This proves execution coverage, not a learned cross-scale policy.
 - Cross-arm RNG and full-Q/action-mask defects found during earlier studies have been repaired in
   reusable seams.
+- The new `shared_world_v1` path generates node-keyed metre coordinates, a prefix-stable latent
+  field and radius-based radio candidates from the same world. Physical link distances and the
+  coordinate hash survive into the event-network scenario. Tests cover `N=5..200`, topology-only
+  interventions, query-order independence and `H={0,1,2,3,adaptive}` route legality.
 
 ### Real data
 
@@ -76,12 +84,10 @@ negative. There is no broad target-independent transfer claim.
   weak controls. Reporter selection, local thresholds, low-rank action factorization, synchronized
   predictors, harmonic decoding, slow resource modes and fixed relay leases all have terminal
   negative evidence under their tested semantics.
-- Existing synthetic tasks do not consistently share one physical coordinate system between field
-  correlation and radio topology. In the retained scale benchmark, sensing positions and the radio
-  graph are generated independently; common node IDs can move when `N` changes, and the topology
-  distance field mixes Euclidean, unit-edge and reciprocal-weight meanings before the event network
-  drops it. This blocks physical interpretation of topology and cross-`N` effects; the affected
-  results remain execution/coverage evidence only.
+- Retained legacy synthetic tasks still do not consistently share one physical coordinate system;
+  their results remain execution/coverage evidence only. The new v2 seam fixes this for the causal
+  field path, but it has not yet produced an admitted scientific task result. Radio loss, airtime
+  and propagation are still protocol-level synthetic abstractions, not a calibrated RF model.
 - The same policy/config/Q7 artifact has not yet been carried through the complete oracle-to-HIL
   ladder.
 - There is no matched five-board + PPK2 task/communication/energy Pareto result and no N=200 result.

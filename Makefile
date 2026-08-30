@@ -9,6 +9,7 @@ CORE_TESTS := \
 	tests/test_energy.py \
 	tests/test_event_network.py \
 	tests/test_causal_mesh.py \
+	tests/test_physical_world.py \
 	tests/test_keyed_link_outcomes.py \
 	tests/test_direct_radio_runtime.py \
 	tests/test_dataset_catalog.py \

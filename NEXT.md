@@ -4,22 +4,22 @@ Updated: 2026-08-30
 
 ## Current state
 
-### Paused pending owner direction
+### Paused after the physical-world milestone
 
-Repository convergence has reached a handoff point. The single evidence index validates 191 rows
-and 674 artifacts; the full host regression passes with `1546 passed, 2 skipped`; the compact gate
-passes with `73 passed`; and no new experiment or hardware action is in progress. PPK2 remains
-disconnected.
+Repository convergence and the shared-geometry foundation are complete. The single evidence index
+still validates 191 rows and 674 artifacts. The full host regression passes with `1572 passed,
+2 skipped`, and the compact gate passes with `99 passed`. No scientific run or hardware action is
+in progress; PPK2 remains disconnected.
 
-Do not begin the next implementation, scientific run, board operation or PPK2 work until the owner
-provides a new direction. The first technically justified implementation candidate, if the owner
-chooses to continue the current scientific route, is recorded below.
+The owner asked for the current work to be closed at a clean stopping point while the project goal
+is reconsidered. Do not begin either task below, a new experiment, a board operation or PPK2 work
+until the owner provides the next direction.
 
-## First candidate after resume
+## Completed foundation
 
 ### Unify physical semantics
 
-Introduce one `PhysicalWorld` owner for node coordinates, sensing geometry and radio geometry.
+One `PhysicalWorld` now owns node coordinates, sensing geometry and radio geometry.
 Sensing and communication edges may differ, but both must derive from the same positions and an
 explicit environment. Task motion/amplitude, node background and transport use separate keyed RNG
 streams. Changing radio topology must not silently relocate sensors or change the physical field.
@@ -33,10 +33,16 @@ Acceptance tests:
 - topology-only interventions leave the field bit-identical;
 - all selected routes are legal under `H={0,1,2,3,adaptive}`.
 
-This step is not started. Existing cross-scale results remain execution coverage because sensing
-coordinates and radio topology are not yet owned by one physical-world object.
+All acceptance properties above are now deterministic tests. The v2 runner refuses retained runs
+from a dirty worktree and writes strict, exclusive JSON. Legacy v1 output is protected by a full
+canonical-result digest and is not reinterpreted. Existing legacy cross-scale results remain
+execution coverage; only new `shared_world_v1` results may use the coherent-geometry boundary.
 
-### Freeze two primary causal tasks
+## First scientific candidate after resume
+
+### Freeze and test two primary causal tasks
+
+This step is designed but not started.
 
 1. **Persistent signed field reconstruction:** multiple moving positive/negative events, background
    drift and resource regimes; score all nodes at every step.

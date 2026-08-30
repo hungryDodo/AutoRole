@@ -16,8 +16,10 @@ from typing import Iterable
 
 import numpy as np
 
+from autorole.graph.topology import Topology
 from autorole.sim.causal_mesh import CausalMeshSimulator, Horizon, TopologyName
 from autorole.sim.event_network import BurstLossConfig, RadioProfile
+from autorole.sim.physical_world import PhysicalRadioGraph
 
 
 BASELINE_POLICIES = (
@@ -142,6 +144,9 @@ def _run_policy(
     values: np.ndarray,
     centers: np.ndarray,
     static_nodes: tuple[int, ...] | dict[int, tuple[int, ...]],
+    *,
+    exact_topology: Topology | None = None,
+    physical_radio_graph: PhysicalRadioGraph | None = None,
 ) -> dict[str, object]:
     radio = RadioProfile(
         bitrate_bps=config.bitrate_bps,
@@ -160,7 +165,10 @@ def _run_policy(
     )
     simulator = CausalMeshSimulator(
         node_count=config.node_count,
-        topology=config.topology,
+        topology=(config.topology if exact_topology is None and physical_radio_graph is None
+                  else None),
+        exact_topology=exact_topology,
+        physical_radio_graph=physical_radio_graph,
         seed=config.seed if config.topology_seed is None else config.topology_seed,
         transport_seed=config.transport_seed,
         keyed_transport=config.keyed_transport,
@@ -240,7 +248,7 @@ def _run_policy(
         selected_hops.append(actual_hops)
     network = simulator.accounting().as_dict()
     changes = sum(left != right for left, right in zip(selected_rows, selected_rows[1:]))
-    return {
+    result = {
         "mean_localization_error": float(math.fsum(errors) / len(errors)),
         "schedule_change_fraction": changes / max(len(selected_rows) - 1, 1),
         "delivery_fraction": sum(map(len, delivered_rows)) / max(sum(map(len, selected_rows)), 1),
@@ -252,6 +260,11 @@ def _run_policy(
         "selected_hops": selected_hops,
         "network": network,
     }
+    if exact_topology is not None or physical_radio_graph is not None:
+        result["network_scenario_hash"] = simulator.scenario_hash
+    if physical_radio_graph is not None:
+        result["coordinate_sha256"] = physical_radio_graph.coordinate_sha256
+    return result
 
 
 def _select_nodes(
@@ -316,10 +329,15 @@ def _select_static_nodes(
     centers: np.ndarray,
     *,
     horizon: int | None = None,
+    exact_topology: Topology | None = None,
+    physical_radio_graph: PhysicalRadioGraph | None = None,
 ) -> tuple[int, ...]:
     simulator = CausalMeshSimulator(
         node_count=config.node_count,
-        topology=config.topology,
+        topology=(config.topology if exact_topology is None and physical_radio_graph is None
+                  else None),
+        exact_topology=exact_topology,
+        physical_radio_graph=physical_radio_graph,
         seed=config.seed if config.topology_seed is None else config.topology_seed,
     )
     maximum_hops = ((3 if config.horizon == "adaptive" else int(config.horizon))
