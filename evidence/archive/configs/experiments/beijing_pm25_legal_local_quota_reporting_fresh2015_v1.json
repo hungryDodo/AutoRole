@@ -1,0 +1,32 @@
+{
+  "contract_id": "autorole-beijing-pm25-legal-local-quota-reporting-fresh2015-v1",
+  "schema": "autorole.beijing-fresh-period-contract.v1",
+  "evidence_class": "once_only_real_multistation_temporal_fresh_legal_local_reporting",
+  "hypothesis": "The exact tune-frozen threshold-0.1, max-age-8, quota-5 station-local reporting rule preserves task and modeled no-loss star-network Pareto improvement on the untouched March 2015-February 2016 period.",
+  "stop_rule": "Before fresh access, reproduce the complete parent result with the exact source and contract. Then create one exclusive marker and decode March 2015-February 2016 once. Reuse every predictor, normalization, static subset, threshold, age, quota, payload, topology and gate setting. Require at least 100 complete 24-hour blocks, 15 percent task gain, 5/6 contiguous-case task wins, 10 percent score-permutation and diagonal-decoder gains with 5/6 wins, and aggregate plus 5/6 modeled network-work non-inferiority. Any failure consumes and closes this fresh period; do not tune or open March 2016-February 2017.",
+  "parent": {
+    "contract_path": "configs/experiments/beijing_pm25_legal_local_quota_reporting_design_v1.json",
+    "contract_sha256": "3828342ca2591ec12a88acb80f54c67a606d8dc890ac7f0f36faf870c9ddd04d",
+    "result_path": "outputs/exploratory/beijing_pm25_legal_local_quota_reporting_design_v1.json",
+    "result_sha256": "cf596cfb346f23851cabe2502d2c8cff4b0229b460bd4dec0e008960c74ee769",
+    "decision": "AUTHORIZE_BEIJING_FRESH_PERIOD_LEGAL_LOCAL_EVALUATION",
+    "selected_spec": {"threshold": 0.1, "max_age": 8}
+  },
+  "source": {
+    "archive_path": "/home/dodo/projects/datasets/beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip",
+    "archive_sha256": "b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4",
+    "design_start": "2013-03-01T00:00:00",
+    "design_stop": "2015-03-01T00:00:00",
+    "fresh_start": "2015-03-01T00:00:00",
+    "fresh_stop": "2016-03-01T00:00:00",
+    "remaining_period_reserved": "2016-03-01T00:00:00/2017-03-01T00:00:00"
+  },
+  "fresh": {
+    "output_json": "outputs/exploratory/beijing_pm25_legal_local_quota_reporting_fresh2015_v1.json",
+    "marker_json": "outputs/exploratory/beijing_pm25_legal_local_quota_reporting_fresh2015_v1_accessed.json",
+    "fresh_start": "2015-03-01T00:00:00",
+    "fresh_stop": "2016-03-01T00:00:00",
+    "min_fresh_blocks": 100
+  },
+  "claim_boundary": "This is a new time period from the same twelve-station deployment, not new sites or population generalization. Network accounting uses a synthetic deterministic one-hop star, not Beijing radio traces or measured energy. A pass supports a legal-local adaptive reporting mechanism and may authorize software robustness/integer work only; it does not establish role, physical topology, MCU parity or hardware readiness."
+}

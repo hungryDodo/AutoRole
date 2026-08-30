@@ -1,0 +1,153 @@
+{
+  "schema": "autorole.s4-q7-forecast-cap-extension.contract.v1",
+  "schema_version": 1,
+  "contract_id": "autorole_s4_q7_forecast_cap_extension_dev_v1",
+  "status": "frozen_executable_software_bounded_cap_extension",
+  "classification": "source_bound_bounded_s3_training_cap_extension_v1",
+  "paper_eligible": false,
+  "hypothesis": "S3's near-threshold result was limited by its frozen 128-epoch cap: with the identical shared 297-parameter forecaster, optimizer, train/selection/model seeds, controls, thresholds and interventions, selection only among epochs 160/192/224/256 will pass on fresh evaluation seeds.",
+  "lineage": {
+    "s3_contract_id": "autorole_s3_q7_forecast_residual_reporter_dev_v1",
+    "s3_terminal_decision": "FAIL_STOP_S3_Q7_FORECAST_RESIDUAL_REPORTER_DEV_V1",
+    "s3_result_sha256": "911472365e9d2897f0f956a735548510a10a8581558b7d5abbbf619a8e905222",
+    "diagnostic": "All three S3 model seeds selected epoch 128 and all three selection losses decreased from epoch 112 to 128.",
+    "independent_namespace": true,
+    "prior_namespace_reuse_or_rerun": "forbidden",
+    "only_delta": "Extend the fixed training cap from 128 to 256, select only post-S3 checkpoints 160/192/224/256, and use five unopened evaluation seeds."
+  },
+  "protocol": {
+    "actor_hidden_dim": 8,
+    "actor_input_names": [
+      "previous_local_q7",
+      "previous_local_delta_q7"
+    ],
+    "actor_parameter_count": 297,
+    "contract_id": "autorole_s4_q7_forecast_cap_extension_dev_v1",
+    "evaluation_seeds": [907, 911, 919, 929, 937],
+    "external_data": false,
+    "external_sensor_required": false,
+    "frozen_static_pair": [2, 3],
+    "hardware": false,
+    "learning_rate": 0.003,
+    "model_seeds": [4903, 5903, 6907],
+    "selection_epochs": [160, 192, 224, 256],
+    "selection_seeds": [701, 709, 719],
+    "strong_controls": [
+      "persistence",
+      "linear_extrapolation"
+    ],
+    "thresholds": {
+      "actor_control_gain_min": 0.1,
+      "actor_schedule_change_min": 0.2,
+      "actor_strong_control_ratio_max": 0.97,
+      "actor_strong_env_wins_min": 4,
+      "bid_between_node_std_min": 0.01,
+      "forecast_best_control_ratio_max": 0.95,
+      "hidden_reset_penalty_min": 0.02,
+      "hidden_reset_positive_model_seeds_min": 2,
+      "model_seed_wins_min": 2,
+      "privileged_strong_gain_min": 0.05,
+      "residual_abs_mean_min": 0.005,
+      "schedule_roll_penalty_min": 0.02,
+      "schedule_roll_positive_model_seeds_min": 2
+    },
+    "train_seeds": [601, 607, 613, 617, 619],
+    "training_epochs": 256
+  },
+  "decision_rule": {
+    "fixed_from_s3": "Architecture, inputs, tanh residual, one-step residual MSE, Adam learning rate 0.003, train/selection/model seeds, Q7 task, K=2, static/periodic/persistence/linear/privileged controls, hidden reset, 32-step count-preserving roll, metrics and every threshold are unchanged.",
+    "extension": "Train from the same seeded initialization through epoch 256 and select the lowest selection MSE only among epochs 160,192,224,256, earliest exact tie.",
+    "evaluation": "Use only fresh seeds 907,911,919,929,937; compare against the better persistence or linear-extrapolation legal control independently per environment.",
+    "pass": "PASS_S4_Q7_FORECAST_CAP_EXTENSION_DEV_V1",
+    "fail": "FAIL_STOP_S4_Q7_FORECAST_CAP_EXTENSION_DEV_V1",
+    "on_pass": "Authorize one separately frozen exact Q7/int8 forecast-actor parity and resource Gate.",
+    "on_fail": "Close the Q7 forecast-residual family. Do not add epochs, seeds, width, objectives, thresholds or another cap extension. Return to task/representation diagnosis before any new actor family."
+  },
+  "falsifier": "Apply every S3 conjunct unchanged. A near miss, aggregate-only win, cap-selected checkpoint or causal intervention pass cannot rescue any failed conjunct. No second extension is allowed.",
+  "claim_boundary": [
+    "This is one deterministic float32 software-only cap extension and is not paper eligible.",
+    "A pass supports only the same shared local Q7 forecast reporter under dense sensing and logical bid allgather.",
+    "The extension does not establish continuous resource roles, RF, latency, memory, current, energy or Pareto superiority.",
+    "No VL53L1X, external sensor, hardware, firmware, board, PPK2, network or external dataset is required or touched."
+  ],
+  "resource_limits": {
+    "concurrent_heavy_experiments": 1,
+    "device": "cpu",
+    "external_data": false,
+    "external_sensor_required": false,
+    "hardware": false,
+    "max_wallclock_seconds_per_run": 600,
+    "network": false,
+    "numerical_threads": 1,
+    "runtime_workers": 1
+  },
+  "execution": {
+    "create_once": true,
+    "execute_authorized": true,
+    "non_dry_runs_allowed": 2,
+    "primary_and_full_replay_required": true,
+    "primary_output": ".researchops/state/experiments/s4_q7_forecast_cap_extension_dev_v1_2026-08-20/primary",
+    "ready_to_execute": true,
+    "replay_output": ".researchops/state/experiments/s4_q7_forecast_cap_extension_dev_v1_2026-08-20/independent_replay_v1",
+    "runner_canonical_sha256": "d031e458972ece72101cba62051c054bbdf0def935c000a137bf394b03c1bbc3",
+    "runner_canonicalization": "replace_expected_contract_sha256_assignment_with_sentinel",
+    "runner_path": "scripts/run_s4_q7_forecast_cap_extension_dev_v1.py",
+    "terminal_preflight_required": true
+  },
+  "source_closure": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "823e33fa6cb1aeeb4a1224615cce92c4929b1306c73fc14d918bbbbf211f7e32"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "899a6e2f840dbe607a4bf39a9ab302ddef0d8fa92d501ca0d5066ea195c5f07a"
+    },
+    {
+      "path": "configs/experiments/terminal_namespace_registry_v29.json",
+      "sha256": "84b8cf831d7b1ba0a82a698e3ade5fa5821071a77a6d8b7e8e23a47ff50601bd"
+    },
+    {
+      "path": "src/autorole/experiment/terminal_namespace_registry.py",
+      "sha256": "ec417c6c1da9217b5d65d6eeeb76732189db2c0bb043a385ac2408fe16f3caf9"
+    },
+    {
+      "path": "src/autorole/experiment/s1_dynamic_reporting_headroom.py",
+      "sha256": "b064e74085c062ce979a99fd9f8d6d4fed849f712e5e51b8a810639eb6a987b8"
+    },
+    {
+      "path": "src/autorole/experiment/s3_shared_q7_forecast_actor.py",
+      "sha256": "b0eca6f3c4c964ec5c38bee4d2a3b9becc24844d2fcbbfd6b0cfa2dcca61757e"
+    },
+    {
+      "path": "src/autorole/experiment/s3_q7_forecast_reporter_evaluation.py",
+      "sha256": "c490d94a592868b6910e8e7da343a42068042c82ec911a7ba0f9156be4087ae9"
+    },
+    {
+      "path": "src/autorole/experiment/s4_q7_forecast_cap_extension.py",
+      "sha256": "f78c61ec68b563774bdc6b42f35c858048eb993bde2e59d235301cb57d4ebff1"
+    },
+    {
+      "path": "scripts/validate_s4_q7_forecast_cap_extension_dev_v1.py",
+      "sha256": "ef2bc781b328db99c154d592d2891bbde546e13fc92dbbba526d81207bf568fd"
+    }
+  ],
+  "evidence_closure": [
+    {
+      "path": "configs/experiments/s3_q7_forecast_residual_reporter_dev_v1.json",
+      "sha256": "fa00bbf48534d9ee1baea35dc63917ccce8a19ea6ac91500db357ed09a8768e2"
+    },
+    {
+      "path": ".researchops/state/experiments/s3_q7_forecast_residual_reporter_dev_v1_2026-08-20/primary/result.json",
+      "sha256": "911472365e9d2897f0f956a735548510a10a8581558b7d5abbbf619a8e905222"
+    },
+    {
+      "path": ".researchops/state/experiments/s3_q7_forecast_residual_reporter_dev_v1_2026-08-20/independent_replay_v1/result.json",
+      "sha256": "911472365e9d2897f0f956a735548510a10a8581558b7d5abbbf619a8e905222"
+    },
+    {
+      "path": ".researchops/state/audits/s3_q7_forecast_residual_reporter_dev_v1_terminal_audit_20260820.json",
+      "sha256": "0d45cb77b14d59a8065f7ce6acde4973d159a0bb96e588f533dd9acf28e0a903"
+    }
+  ]
+}

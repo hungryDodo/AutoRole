@@ -13,7 +13,8 @@ import unicodedata
 
 PROJECT_ROOT: Final[Path] = Path(__file__).resolve().parents[3]
 CONFIG_PATH: Final[Path] = (
-    PROJECT_ROOT / "configs/experiments/n1_indoor_intel_prepared_v3_contract.json"
+    PROJECT_ROOT
+    / "evidence/archive/configs/experiments/n1_indoor_intel_prepared_v3_contract.json"
 )
 CONTRACT_ID: Final[str] = "autorole_n1_indoor_intel_prepared_v3_contract_v1"
 SPLIT_SEED: Final[int] = 20260812

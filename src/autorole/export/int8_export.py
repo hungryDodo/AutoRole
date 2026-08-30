@@ -10,6 +10,11 @@ import torch
 from autorole.export.integer_reference import IntegerAutoRoleReference
 from autorole.models.cell import AutoRoleCell
 from autorole.models.conditional_execution import ConditionalHeadExecution
+from autorole.models.message_routing import (
+    HARD_DUAL_EXPERT_V1,
+    ROLE_GATED_RESIDUAL_V1,
+    message_head_mode_from_config,
+)
 from autorole.hardware.capacity_estimates import deployment_io_contract
 from autorole.models.quant import (
     Q7_FRACTION_BITS,
@@ -91,6 +96,9 @@ def export_model_header(cfg: Dict, checkpoint: str | Path | None, out_path: str 
     sensor_input = sensor_input_contract_from_config(cfg)
     affine_sensor_input = sensor_input["encoding"] == "affine_normalize_then_q0.7"
     contract = q7_quantization_contract_from_config(cfg)
+    message_head_mode = message_head_mode_from_config(cfg)
+    hard_dual_expert = message_head_mode == HARD_DUAL_EXPERT_V1
+    role_gated_residual = message_head_mode == ROLE_GATED_RESIDUAL_V1
     lines = [HEADER]
     lines.append(f"// Quantization contract: {contract}.\n")
     lines.append("// weights/activations/bias: signed Q0.7; requant: shift 7, half away from zero.\n")
@@ -117,6 +125,10 @@ def export_model_header(cfg: Dict, checkpoint: str | Path | None, out_path: str 
     lines.append(
         f"#define AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7 {1 if continuous_role else 0}\n"
     )
+    if hard_dual_expert:
+        lines.append("#define AUTOROLE_MESSAGE_HEAD_HARD_DUAL_EXPERT_V1 1\n")
+    if role_gated_residual:
+        lines.append("#define AUTOROLE_MESSAGE_HEAD_ROLE_GATED_RESIDUAL_V1 1\n")
     lines.append(
         f"#define AUTOROLE_ROLE_REPRESENTATION_LEGACY_ONE_HOT {0 if continuous_role else 1}\n"
     )

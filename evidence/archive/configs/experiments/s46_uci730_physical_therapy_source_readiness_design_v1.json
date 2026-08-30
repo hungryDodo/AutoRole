@@ -1,0 +1,127 @@
+{
+  "schema": "autorole.s46-uci730-physical-therapy-source-readiness.design.v1",
+  "schema_version": 1,
+  "design_id": "autorole_s46_uci730_physical_therapy_source_readiness_design_v1",
+  "contract_id": "autorole_s46_uci730_physical_therapy_source_readiness_v1",
+  "status": "frozen_before_archive_download_or_task_value_access",
+  "paper_eligible": false,
+  "hypothesis": "UCI Dataset 730 contains a first-use, safely auditable five-unit continuous-session source whose documented synchronization, subject/session grouping, exercise/idle boundaries and execution-quality truth are sufficient to define a later pre-observation exact-K2 logical sensing/sleep headroom Gate without artificial faults, ACKs, transitions or external hardware.",
+  "falsifier": "Stop S46 before any task metric or actor if the archive identity or safety fails; the five MTx units are not row-synchronous and identically structured; continuous test-session exercise/idle and execution-quality boundaries cannot be reconstructed without current-label or schedule leakage; subject-disjoint unopened outcomes cannot be reserved; or the only defensible action observes the current five-unit window before selection.",
+  "source": {
+    "publisher": "UCI Machine Learning Repository",
+    "dataset_id": 730,
+    "dataset_name": "Physical Therapy Exercises",
+    "doi": "10.24432/C5JK60",
+    "license": "CC-BY-4.0",
+    "repository_url": "https://archive.ics.uci.edu/dataset/730/physical+therapy+exercises+dataset",
+    "metadata_url": "https://archive.ics.uci.edu/api/dataset?id=730",
+    "archive_url": "https://archive.ics.uci.edu/static/public/730/physical%2Btherapy%2Bexercises%2Bdataset.zip",
+    "reported_archive_size": "45.7 MB",
+    "reported_file_count": 441,
+    "reported_instances": 268881,
+    "reported_missing_values": false,
+    "reported_subjects": 5,
+    "reported_identical_units": 5,
+    "unit_model": "XSens MTx",
+    "axes_per_unit": 9,
+    "sampling_hz": 25,
+    "exercise_classes": 8,
+    "execution_types": ["correct", "fast", "low_amplitude"],
+    "official_split": ["training_template_recordings", "test_simulated_continuous_sessions"]
+  },
+  "source_readiness_execution": {
+    "execute_authorized": true,
+    "single_archive_download_authorized": true,
+    "maximum_download_bytes": 67108864,
+    "maximum_uncompressed_bytes": 536870912,
+    "network_hosts_allowlist": ["archive.ics.uci.edu"],
+    "raw_root": "data/raw/uci730_physical_therapy_source_v1",
+    "result_root": ".researchops/state/experiments/s46_uci730_physical_therapy_source_readiness_v1_20260821",
+    "create_once": true,
+    "task_metric_authorized": false,
+    "task_value_inspection_authorized": false,
+    "training_authorized": false,
+    "headroom_authorized": false,
+    "hardware_authorized": false
+  },
+  "archive_audit": {
+    "member_policy": "unique_safe_relative_unencrypted_non_symlink_members_without_bulk_extraction",
+    "retain_raw_archive": true,
+    "retain_per_member_path_size_crc_sha256": true,
+    "description_member": "exactly_one_case_insensitive_basename_Description.pdf",
+    "description_extractor": {
+      "path": "/usr/bin/pdftotext",
+      "sha256": "5bc8817737f5a4c94240e3f642943ec085669e22b85af33bae22786a45c8d49e",
+      "version": "26.01.0"
+    },
+    "read_task_members_policy": "hash and structural metadata only; do not parse numeric task values during source readiness"
+  },
+  "documentation_questions": [
+    "Do all five MTx units contribute one synchronized nine-axis block at every retained row?",
+    "What do the s, e and u directory indices mean and which index is the human subject?",
+    "How are training templates and continuous test sessions represented?",
+    "How are exercise identity, correct/fast/low-amplitude execution and idle intervals encoded?",
+    "Can exercise and idle boundaries be reconstructed without reading the current action label before selection?",
+    "Can subjects and complete sessions be separated into train, design and sealed groups without overlap?"
+  ],
+  "conditional_downstream_gate": {
+    "admitted_only_after_all_documentation_questions_pass": true,
+    "logical_nodes": "the five identical MTx units only",
+    "action_timing": "choose exactly two units before reading the current window",
+    "selected_action": "sample_full_nine_axis_window_run_task_compute_and_emit_bounded_message",
+    "unselected_action": "sleep_with_current_window_hidden",
+    "legal_actor_state": [
+      "own prior selected observations",
+      "own prior action and age",
+      "prior bounded neighbor messages",
+      "persistent local hidden state"
+    ],
+    "forbidden_actor_state": [
+      "current unselected sample",
+      "current five-unit summary",
+      "current exercise or execution label",
+      "future session schedule",
+      "subject identity",
+      "artificial fault, ACK, urgency or onset"
+    ],
+    "native_task": "continuous idle-versus-exercise detection plus eight-exercise by three-execution-type evaluation",
+    "minimum_controls": [
+      "train-only best static pair",
+      "exact-count random",
+      "periodic all-ten-pair rotation",
+      "time-phase schedule without subject identity",
+      "previous-predicted-class-to-pair LUT",
+      "last-confidence-plus-age sequential policy"
+    ],
+    "privileged_current_truth": "diagnostic upper bound only",
+    "provisional_subject_split_if_documented": {
+      "train": [1, 2, 3],
+      "design": [4],
+      "sealed": [5]
+    }
+  },
+  "terminal_stop_rules": [
+    "unsafe or drifting source identity",
+    "no five-unit row synchronization",
+    "no reconstructible complete continuous sessions",
+    "no subject-disjoint sealed group",
+    "current-label or predetermined-schedule leakage is required for action",
+    "pre-window action semantics cannot hide unselected current samples",
+    "source must be modified with synthetic persistence, fault, ACK, onset or urgency"
+  ],
+  "resource_limits": {
+    "runtime_workers": 1,
+    "numerical_threads": 1,
+    "concurrent_downloads": 1,
+    "build_jobs_max": 2,
+    "request_timeout_seconds": 60,
+    "temporary_root": "/var/tmp"
+  },
+  "claim_boundary": [
+    "Source readiness is not task headroom, an actor result, int8 evidence or a paper result.",
+    "Offline replay may support logical sensing, compute, sleep and payload-count counterfactuals because the passive human trajectory is not changed by sensor selection.",
+    "The dataset contains no source-native RF channel; it cannot establish physical airtime, latency, radio energy or RF recovery.",
+    "Existing nRF52840 boards remain downstream runtime/radio/resource instruments and PPK2 remains the downstream current/energy instrument.",
+    "VL53L1X and all other external sensors are unused, unnecessary and non-blocking."
+  ]
+}

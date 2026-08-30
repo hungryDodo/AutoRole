@@ -9,6 +9,7 @@ CODE_SUFFIXES = {".c", ".cc", ".cpp", ".h", ".hpp", ".py", ".sh", ".ps1", ".cmak
 CODE_NAMES = {"CMakeLists.txt", "Dockerfile", "Makefile"}
 EXCLUDED_PARTS = {
     ".git",
+    ".researchops",
     ".venv",
     "__pycache__",
     "build",

@@ -1,0 +1,111 @@
+{
+  "schema": "autorole.s1-synthetic-dynamic-reporting-headroom.contract.v1",
+  "schema_version": 1,
+  "contract_id": "autorole_s1_synthetic_dynamic_reporting_headroom_v1",
+  "status": "frozen_executable_software_task_admission",
+  "classification": "source_bound_synthetic_q7_dynamic_reporter_information_gate_v1",
+  "paper_eligible": false,
+  "hypothesis": "In a five-node moving-field Q7 reconstruction task with exactly two current reports per step, a one-step-delayed local age-plus-innovation bidding rule can improve validation error by at least 8% over both the train-selected best static pair and an equal-budget periodic all-pairs schedule, while a privileged current-error greedy retains at least 5% additional headroom for a learned shared reporter policy.",
+  "falsifier": "Stop this exact synthetic reporting task if collaboration, privileged dynamicity, legal delayed dynamicity, static/periodic seed wins, schedule change, count-preserving schedule-roll causality, or exact report-budget Gate fails. Do not change generator constants, positions, seeds, Q7 mapping, decoder, K, heuristic family, thresholds, roll, controls or scoring after outcome access.",
+  "lineage": {
+    "g2f_result": "The actor-legal two-port task-value scheduler beat weak controls but lost substantially to a sufficient-state EWMA heuristic and is terminally consumed.",
+    "route_delta": "Move from sink-only route choice to homogeneous per-node reporter allocation where a local action determines which new Q7 field values enter the reconstruction state.",
+    "training": "none_in_this_gate",
+    "independent_namespace": true,
+    "prior_namespace_reuse_or_rerun": "forbidden"
+  },
+  "claim_boundary": [
+    "This is a deterministic software-only task-admission Gate and is not paper eligible.",
+    "All five nodes sense densely. Only reporter selection is dynamic, so a pass does not yet establish sensing, compute, sleep, receive or relay roles.",
+    "The legal heuristic uses only previous local Q7 sensor value, own last report value and age; one logical bid allgather is assumed and not implemented as RF.",
+    "The privileged current-error greedy consumes current truth and is an evaluator-only headroom comparator, not an executable policy or oracle-optimal horizon solution.",
+    "Exactly two one-byte Q7 reports per step are counted. Bid transport, compute, latency, radio airtime and energy are not measured or included in a Pareto claim.",
+    "A pass authorizes only a separately frozen shared local reporter-bid actor in this software task.",
+    "No external sensor, hardware, firmware, board, PPK2, network or external dataset is required or touched."
+  ],
+  "protocol": {
+    "contract_id": "autorole_s1_synthetic_dynamic_reporting_headroom_v1",
+    "node_count": 5,
+    "report_budget": 2,
+    "episode_steps": 192,
+    "q7_scale": 127,
+    "train_seeds": [101, 103, 107, 109, 113],
+    "validation_seeds": [211, 223, 227, 229, 233],
+    "age_weight_candidates": [0, 1, 2, 4, 8],
+    "node_positions_sha256": "390b8f30ca04750c8899e471ed3c3deaa7dc9cbe22c43421842ef12412f3086b",
+    "methods": [
+      "no_report",
+      "train_best_static_pair",
+      "periodic_all_pairs",
+      "legal_delayed_age_innovation",
+      "privileged_current_error_greedy"
+    ],
+    "thresholds": {
+      "static_over_no_report_gain_min": 0.2,
+      "privileged_over_static_gain_min": 0.15,
+      "legal_over_static_gain_min": 0.08,
+      "legal_over_periodic_gain_min": 0.08,
+      "privileged_over_legal_gain_min": 0.05,
+      "legal_static_seed_wins_min": 4,
+      "legal_periodic_seed_wins_min": 4,
+      "privileged_legal_seed_wins_min": 4,
+      "legal_schedule_change_fraction_min": 0.2,
+      "legal_roll_penalty_min": 0.02,
+      "legal_roll_positive_seeds_min": 4
+    },
+    "hardware": false,
+    "external_data": false,
+    "external_sensor_required": false
+  },
+  "decision_rule": {
+    "metric": "validation_seed_macro_mean_absolute_q7_reconstruction_error_divided_by_127",
+    "decoder": "per_node_last_report_hold_initialized_at_zero",
+    "static_selection": "minimum_train_seed_macro_loss_over_all_ten_pairs_lexicographic_tie",
+    "heuristic_selection": "minimum_train_seed_macro_loss_over_age_weights_0_1_2_4_8_lowest_weight_tie",
+    "legal_bid": "abs(previous_local_q7_minus_own_last_report_q7)+selected_train_age_weight*min(report_age,16)",
+    "legal_selection": "top_two_bids_descending_node_id_ascending_tie_after_one_step_logical_allgather",
+    "privileged_selection": "top_two_abs_current_truth_q7_minus_hold_errors",
+    "periodic_control": "lexicographic_cycle_over_all_ten_pairs",
+    "schedule_roll": "circular_shift_by_32_steps_preserving_each_node_report_count",
+    "pass": "PASS_S1_SYNTHETIC_DYNAMIC_REPORTING_HEADROOM_V1",
+    "fail": "FAIL_STOP_S1_SYNTHETIC_DYNAMIC_REPORTING_HEADROOM_V1",
+    "on_fail": "close_s1_without_generator_seed_position_q7_decoder_budget_heuristic_threshold_roll_or_control_change",
+    "on_pass": "freeze_one_shared_local_reporter_bid_actor_gate_before_any_ctde_marl_or_hardware"
+  },
+  "execution": {
+    "primary_output": ".researchops/state/experiments/s1_synthetic_dynamic_reporting_headroom_v1_2026-08-20/primary",
+    "replay_output": ".researchops/state/experiments/s1_synthetic_dynamic_reporting_headroom_v1_2026-08-20/independent_replay_v1",
+    "execute_authorized": true,
+    "ready_to_execute": true,
+    "create_once": true,
+    "primary_and_full_replay_required": true,
+    "terminal_preflight_required": true,
+    "non_dry_runs_allowed": 2,
+    "runner_path": "scripts/run_s1_synthetic_dynamic_reporting_headroom_v1.py",
+    "runner_canonicalization": "replace_expected_contract_sha256_assignment_with_sentinel",
+    "runner_canonical_sha256": "9481fc52514a859008ad41d22c264400faaf73fcf72edfe7658d5a459af35147"
+  },
+  "resource_limits": {
+    "runtime_workers": 1,
+    "numerical_threads": 1,
+    "concurrent_heavy_experiments": 1,
+    "max_wallclock_seconds_per_run": 300,
+    "device": "cpu",
+    "hardware": false,
+    "network": false,
+    "external_data": false,
+    "external_sensor_required": false
+  },
+  "source_closure": [
+    {"path": "pyproject.toml", "sha256": "823e33fa6cb1aeeb4a1224615cce92c4929b1306c73fc14d918bbbbf211f7e32"},
+    {"path": "uv.lock", "sha256": "899a6e2f840dbe607a4bf39a9ab302ddef0d8fa92d501ca0d5066ea195c5f07a"},
+    {"path": "configs/experiments/terminal_namespace_registry_v26.json", "sha256": "08558ee9206319c4ad158765ddf00ce200b1ec68d09e0d1caac9c62c6b02e524"},
+    {"path": "src/autorole/experiment/terminal_namespace_registry.py", "sha256": "8eae065b8fda9f89c9428d355490093d3f3c12609d4e732521956856c3fb491e"},
+    {"path": "src/autorole/experiment/s1_dynamic_reporting_headroom.py", "sha256": "b064e74085c062ce979a99fd9f8d6d4fed849f712e5e51b8a810639eb6a987b8"},
+    {"path": "scripts/validate_s1_synthetic_dynamic_reporting_headroom_v1.py", "sha256": "8ff39ab150e587057cfb69d9f75e44825d5c77e663469d39f7f30aa6e45e80f0"}
+  ],
+  "evidence_closure": [
+    {"path": "configs/experiments/g2f_task_value_local_route_scheduler_dev_v1.json", "sha256": "611ed226721897074b98e6393e5c085f92931c23b83dfbb7fc9798df3b2b4334"},
+    {"path": ".researchops/state/audits/g2f_task_value_local_route_scheduler_dev_v1_terminal_audit_20260820.json", "sha256": "78c81684e6d5fc9c749d613f402f5a2e52255d0a89f0e45b2bbc2ea3bc094a9f"}
+  ]
+}

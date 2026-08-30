@@ -65,6 +65,7 @@ class TensorizedRoleTransition:
 
     def reset(self) -> None:
         self.scheduler.reset()
+        self._forced_action_mode: bool | None = None
         self._cached_messages: torch.Tensor | None = None
         self._cached_predictions: torch.Tensor | None = None
         self._mailbox_payload: torch.Tensor | None = None
@@ -140,6 +141,28 @@ class TensorizedRoleTransition:
             raise ValueError("tensorized role inputs must share dtype and device")
         if any(not torch.isfinite(value).all() for value in values):
             raise ValueError("tensorized role inputs must be finite")
+        if torch.any(gates < 0.0) or torch.any(gates > 1.0):
+            raise ValueError("tensorized role gates must be in [0,1]")
+
+    def _active_actions(
+        self, gates: torch.Tensor, forced_active: torch.Tensor | None
+    ) -> torch.Tensor:
+        forced_mode = forced_active is not None
+        if self._forced_action_mode is None:
+            self._forced_action_mode = forced_mode
+        elif self._forced_action_mode != forced_mode:
+            raise ValueError("forced and scheduled action modes cannot mix before reset")
+        if forced_active is None:
+            return self.scheduler.step(gates)
+        if (
+            forced_active.shape != gates.shape
+            or forced_active.dtype != gates.dtype
+            or forced_active.device != gates.device
+            or not torch.isfinite(forced_active).all()
+            or not torch.all((forced_active == 0.0) | (forced_active == 1.0))
+        ):
+            raise ValueError("forced actions must be hard bits matching the role gates")
+        return forced_active
 
     def _payload_masks(
         self, message_gates: torch.Tensor
@@ -212,7 +235,12 @@ class TensorizedRoleTransition:
         self._mailbox_sender = sender
 
     def step(
-        self, gates: torch.Tensor, messages: torch.Tensor, tasks: torch.Tensor
+        self,
+        gates: torch.Tensor,
+        messages: torch.Tensor,
+        tasks: torch.Tensor,
+        *,
+        forced_active: torch.Tensor | None = None,
     ) -> TensorizedRoleOutput:
         self._validate(gates, messages, tasks)
         if self._cached_messages is None:
@@ -224,7 +252,7 @@ class TensorizedRoleTransition:
         assert self._mailbox_valid is not None
         assert self._mailbox_sender is not None
 
-        active = self.scheduler.step(gates)
+        active = self._active_actions(gates, forced_active)
         compute = active[:, 2]
         compute_rows = compute.unsqueeze(-1).expand_as(messages)
         self._cached_messages = exact_forward_select(

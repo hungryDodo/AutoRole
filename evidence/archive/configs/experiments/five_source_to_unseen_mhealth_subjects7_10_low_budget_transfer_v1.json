@@ -1,0 +1,73 @@
+{
+  "admission": {
+    "component_max_mean_degradation_percent_each_baseline": 1.0,
+    "failure_action": "STOP_NO_TUNING_HELD_SUBJECTS_CONSUMED",
+    "mean_improvement_percent_each_baseline": 2.0,
+    "paired_seed_wins_each_baseline": 2,
+    "paired_subject_wins_each_baseline": 3
+  },
+  "batch_size": 4,
+  "conditions": [
+    "scratch",
+    "random_pretrain_finetune",
+    "real_pretrain_finetune",
+    "random_pretrain_frozen",
+    "real_pretrain_frozen"
+  ],
+  "contract_id": "five_source_to_unseen_mhealth_subjects7_10_low_budget_transfer_v1",
+  "held_access": "once_only_after_namespace_preflight_and_three_exact_reproductions",
+  "held_access_marker": "runs/five_source_to_unseen_mhealth_subjects7_10_low_budget_transfer_v1/held_subjects_accessed.json",
+  "held_metric_protocol": {
+    "across_subjects": "equal_macro_mean_across_exact_four_subjects",
+    "combined": "half_reconstruction_subject_mse_plus_half_forecast_subject_mse",
+    "nonpositive_count_action": "FAIL_CLOSED",
+    "within_subject": "per_task_sum_sse_divided_by_sum_valid_cell_count"
+  },
+  "held_window_protocol": {
+    "all_conditions_reuse_exact_batch_objects": true,
+    "exact_unique_windows_per_subject": 16,
+    "insufficient_pool_action": "FAIL_CLOSED",
+    "mask_rng": "separate_sha256_keyed_after_fixed_starts",
+    "selection": "without_replacement_from_all_reset_safe_activity_segments_per_subject",
+    "start_rng": "sha256_keyed_by_seed_and_subject"
+  },
+  "held_windows_per_subject": 16,
+  "hidden_dim": 16,
+  "learning_rate": 0.003,
+  "mask_ratio": 0.2,
+  "mhealth_archive": "/home/dodo/projects/datasets/mhealth/_downloads/mhealth+dataset.zip",
+  "output_json": "runs/five_source_to_unseen_mhealth_subjects7_10_low_budget_transfer_v1/result.json",
+  "pretrain_control": {
+    "compute_matched_to_real_pretrain": true,
+    "fixed_points": 0,
+    "inputs_unchanged": true,
+    "kind": "deterministic_within_microbatch_target_and_mask_derangement"
+  },
+  "seeds": [20260911, 20260912, 20260913],
+  "sequence_length": 32,
+  "source_subject_boundaries": {
+    "pamap2_closed": [107, 108, 109],
+    "pamap2_open": [101, 102, 103, 104, 105, 106],
+    "wesad_closed": ["S11", "S13", "S14", "S15", "S16", "S17"],
+    "wesad_open": ["S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"]
+  },
+  "source_updates": 128,
+  "sources": {
+    "opportunity": "data/processed/official/opportunity_upper_body_imu",
+    "metropt3": "data/processed/official/metropt3_apu_semantics_q7_v1",
+    "pamap2": "/home/dodo/projects/datasets/pamap2",
+    "uci_hydraulic": ".researchops/state/materializations/uci_hydraulic_native_v1_2026-08-19/primary/uci_hydraulic_six_pressure_q7",
+    "wesad": "/home/dodo/projects/datasets"
+  },
+  "target_adaptation_updates": 16,
+  "target_boundary": {
+    "adapt_subjects": [1, 2, 3, 4, 5, 6],
+    "archive_sha256": "16ad0ce709f3f00df18f348610d15bce0884b79e2143f57f446493673f02b8e0",
+    "evidence_scope": "repo_defined_subject_disjoint_once_only_prospective_transfer",
+    "held_decode_after_three_reproductions_only": true,
+    "held_members_previously_opened": false,
+    "held_subjects": [7, 8, 9, 10],
+    "official_uci_train_validation_test_split": false,
+    "previous_mhealth_diagnostics_opened_subjects1_6_only": true
+  }
+}

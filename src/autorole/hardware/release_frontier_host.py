@@ -164,6 +164,7 @@ def _compile_variant(
     variant: KernelVariant,
     compiler: str,
     flags: Sequence[str],
+    source_root: Path,
 ) -> tuple[ctypes.CDLL, dict]:
     build = tmp / variant.key
     build.mkdir(parents=True, exist_ok=True)
@@ -177,7 +178,7 @@ def _compile_variant(
         compiler,
         *flags,
         f"-I{build}",
-        f"-I{ROOT / 'firmware/nrf52840/include'}",
+        f"-I{source_root / 'firmware/nrf52840/include'}",
         f"-DAUTOROLE_USE_CMSIS_NN={int(variant.kernel == 'cmsis')}",
         f"-DAUTOROLE_USE_DIRECT_DSP={int(variant.kernel == 'direct')}",
         f"-DAUTOROLE_CMSIS_OUTPUT_TILE={variant.tile}",
@@ -199,7 +200,7 @@ def _compile_variant(
     command.extend(
         [
             str(wrapper),
-            str(ROOT / "firmware/nrf52840/src/dense_q7.cpp"),
+            str(source_root / "firmware/nrf52840/src/dense_q7.cpp"),
             "-o",
             str(library),
         ]
@@ -241,7 +242,12 @@ def _compile_variant(
     }
 
 
-def execute_numeric_matrix(report, tmp_root: str | Path) -> tuple[dict[str, dict[str, int]], dict]:
+def execute_numeric_matrix(
+    report,
+    tmp_root: str | Path,
+    *,
+    source_root: str | Path | None = None,
+) -> tuple[dict[str, dict[str, int]], dict]:
     compiler = shutil.which("g++")
     if not compiler:
         raise ValueError("release certificate requires an available g++ compiler")
@@ -250,13 +256,20 @@ def execute_numeric_matrix(report, tmp_root: str | Path) -> tuple[dict[str, dict
     artifacts: dict[str, dict] = {}
     all_case_keys = []
     root = Path(tmp_root)
+    firmware_root = ROOT if source_root is None else Path(source_root).resolve()
     certificate = __import__(
         "autorole.hardware.release_frontier_certificate", fromlist=["kernel_matrix"]
     )
     for variant in certificate.kernel_matrix():
         if variant.kernel == "cmsis":
             _validate_cmsis_sources()
-        library, artifact = _compile_variant(root, variant, compiler, flags)
+        library, artifact = _compile_variant(
+            root,
+            variant,
+            compiler,
+            flags,
+            firmware_root,
+        )
         rows: dict[str, int] = {}
         cases_evidence: dict[str, dict] = {}
         for case in expected_numeric_cases(report.dense_dimensions, variant):

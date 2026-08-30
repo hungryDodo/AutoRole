@@ -1,0 +1,188 @@
+{
+  "schema": "autorole.g2d-recoverable-reprobe.contract.v1",
+  "schema_version": 1,
+  "contract_id": "autorole_g2d_recoverable_reprobe_dev_v1",
+  "status": "frozen_executable_development_validation",
+  "classification": "source_bound_synthetic_actor_legal_bounded_reprobe_sequential_resource_assignment_gate_v1",
+  "paper_eligible": false,
+  "hypothesis": "On the frozen five-node persistent-fault simulator, a causal end-to-end delivery EWMA with deterministic bounded reprobes can keep exactly one remote reporter active per step, avoid the historical absorbing h0 state, and improve affected-fault localization and recovery over both fixed one-hop routes and both phases of an equal-rate open-loop alternator without materially increasing realized communication or sensing cost.",
+  "falsifier": "Stop the G2d bounded-reprobe family if any fixed/alternating comparison, no-fault quality, history-alignment intervention, healthy-path occupancy, bounded-reprobe, or realized-resource conjunct fails. Do not change alpha, reprobe interval, fault onset, roster, threshold, or seed after outcome access.",
+  "lineage": {
+    "historical_negative": "G2c v2 showed that causal_ack_mask_ewma_h1 was worse than both fixed paths in every sampled seed and saved cost by entering a communication-off absorbing state.",
+    "mechanism_delta": "Remove the one-step binary availability multiplier and permanent h0 fallback; update only a soft end-to-end success EWMA and force a deterministic probe of any path not selected for eight steps.",
+    "not_a_retry": "This contract does not execute, modify, rename, or make a formal decision for G2b/G2c and uses a new method, contract ID, output root, control roster, retained rows, and terminal lifecycle.",
+    "full_same_ewma_g2b_forbidden": true
+  },
+  "claim_boundary": [
+    "This is a software-only, synthetic, development validation; no result is paper eligible.",
+    "The candidate is a hand-designed causal heuristic, not a learned actor, CTDE/MARL policy, continuous role vector, hard expert, or novelty claim.",
+    "The executable differentiation is limited to which of nodes 2 and 3 senses/responds on p24 or p34 while node 4 queries/fuses; every role vector remains exactly zero.",
+    "A pass supports only actor-legal sequential one-hop resource-assignment headroom and may justify a separately frozen learned-policy design. It never authorizes MARL, firmware, radio, power, or hardware execution by itself.",
+    "The primary affected-fault analysis includes only sensor faults on nodes 2/3 and link faults on edges 2-4/3-4; all 96 schedules are still retained and no-fault regression is gated separately.",
+    "Fault labels and targets are used only by the evaluator to define affected strata and healthy-path diagnostics; the policy receives only the frozen actor observation and prior history.",
+    "The candidate ignores actor-visible clock phase. The generator still has a fixed step-64 onset, so a future learned route must randomize or hide onset before confirmatory use.",
+    "Remote and local range/bearing payloads are rounded through an explicit little-endian two-float/8-byte projection before task decoding; this is not Q7 or a radio serialization test.",
+    "The resource Gate includes only exact realized tx bytes, delivered rx bytes, listen time, retries, and sense operations. Compute, latency, role switching, MCU energy, Flash, SRAM, and stack are unmeasured or zero-sentinel and excluded.",
+    "The 64-step circular history roll preserves each affected episode's exact p24/p34 proposal counts but may change realized delivery/retry cost; it is a causal timing intervention, not a resource-identical task intervention.",
+    "The fixed topology and simulated link draws are deployment assumptions, not physical RF evidence.",
+    "The current dirty worktree is bound by exact file hashes rather than represented as a clean integrated commit; this does not satisfy the older G2b formal prerequisite's clean-human-integration requirement."
+  ],
+  "protocol": {
+    "generator": "g2b_preflight_procedural_pcg64dxsm_exact_existing_bytes",
+    "base_task": "five_node_event_source_2d_localization",
+    "seeds": [101, 103, 107],
+    "episodes_per_seed": 32,
+    "steps_per_episode": 256,
+    "fault_onset_step": 64,
+    "full_g2b_v1_execution": "forbidden",
+    "methods": [
+      "fixed_budget_static_h1_p24",
+      "fixed_budget_static_h1_p34",
+      "open_loop_alternating_h1_p24_first",
+      "open_loop_alternating_h1_p34_first",
+      "causal_delivery_ewma_bounded_reprobe_h1_v1"
+    ],
+    "candidate": {
+      "delivery_ewma_alpha": 0.125,
+      "initial_delivery": 0.98,
+      "observed_success": "previous_selected_path_query_ack_true_and_response_message_age_exactly_one",
+      "availability_multiplier": "removed",
+      "h0_fallback": "forbidden",
+      "reprobe_interval_steps": 8,
+      "stale_tie_break": "oldest_then_p24",
+      "score_tie_break": "higher_delivery_then_p24",
+      "actor_clock_phase_used": false,
+      "fault_label_or_target_used": false,
+      "future_or_current_ack_used": false
+    },
+    "reprobe_interval_steps": 8,
+    "history_roll_steps": 64,
+    "history_roll_scope": "42_faults_that_directly_affect_p24_or_p34",
+    "payload_projection": "little_endian_float32_pair_8_bytes_before_decoder",
+    "resource_gate_components": [
+      "tx_byte_hop",
+      "rx_byte_hop",
+      "listen_time_us",
+      "retry_attempt",
+      "sense_operation"
+    ],
+    "excluded_resource_claims": [
+      "compute_cycles",
+      "decision_latency_us",
+      "role_switch_l1",
+      "measured_energy",
+      "flash",
+      "sram",
+      "stack"
+    ],
+    "counterfactual": "every_persistent_fault_primary_has_same_scene_noise_mask_link_policy_no_fault_counterpart",
+    "checkpoint_or_training": "none",
+    "roster_preflight": {
+      "seeds": [101, 103, 107],
+      "episodes_per_seed": 32,
+      "base_schedules": 96,
+      "methods": [
+        "fixed_budget_static_h1_p24",
+        "fixed_budget_static_h1_p34",
+        "open_loop_alternating_h1_p24_first",
+        "open_loop_alternating_h1_p34_first",
+        "causal_delivery_ewma_bounded_reprobe_h1_v1"
+      ],
+      "primary_rows": 480,
+      "persistent_faults_per_method": 73,
+      "affected_fault_rows": 42,
+      "affected_fault_rows_by_seed": {
+        "101": 18,
+        "103": 9,
+        "107": 15
+      },
+      "fault_counts_by_seed": {
+        "101": {
+          "no_fault": 5,
+          "persistent_sensor_dropout": 14,
+          "persistent_link_impairment": 13
+        },
+        "103": {
+          "no_fault": 11,
+          "persistent_sensor_dropout": 15,
+          "persistent_link_impairment": 6
+        },
+        "107": {
+          "no_fault": 7,
+          "persistent_sensor_dropout": 15,
+          "persistent_link_impairment": 10
+        }
+      },
+      "underlying_runtime_episodes": 887,
+      "base_schedule_sha256": "d5febbe39cd421c82bf69d0b738905deba8e55e9f46d287ba82da95c4d5abe56"
+    }
+  },
+  "decision_rule": {
+    "aggregation": "episode_then_seed_macro_on_42_affected_faults; no_fault_and_resource_controls_reported_separately",
+    "each_reference_must_pass_separately": true,
+    "minimum_affected_task_relative_improvement": 0.08,
+    "minimum_affected_recovery_auc_relative_improvement": 0.10,
+    "zero_reference_recovery_rule": "candidate_absolute_auc_must_be_no_greater",
+    "minimum_joint_task_and_recovery_seed_wins": 2,
+    "maximum_realized_resource_cost_increase": 0.02,
+    "maximum_candidate_over_best_reference_no_fault_task_loss": 1.05,
+    "minimum_history_roll_relative_fault_window_penalty": 0.05,
+    "minimum_positive_history_roll_seeds": 2,
+    "minimum_mean_healthy_path_fraction_after_eight_step_adaptation": 0.80,
+    "maximum_path_selection_gap_steps": 8,
+    "h0_path_steps_allowed": 0,
+    "pass": "PASS_G2D_REPROBE_SEQUENTIAL_VALUE_DEV_V1",
+    "fail": "FAIL_STOP_G2D_REPROBE_SEQUENTIAL_VALUE_DEV_V1",
+    "on_fail": "close_bounded_reprobe_v1_without_alpha_interval_onset_roster_threshold_or_seed_change",
+    "on_pass": "freeze_a_separate_random_onset_and_learned_actor_design_before_any_training"
+  },
+  "execution": {
+    "primary_output": ".researchops/state/experiments/g2d_recoverable_reprobe_dev_v1_2026-08-20/primary",
+    "replay_output": ".researchops/state/experiments/g2d_recoverable_reprobe_dev_v1_2026-08-20/independent_replay_v1",
+    "execute_authorized": true,
+    "ready_to_execute": true,
+    "create_once": true,
+    "primary_and_full_replay_required": true,
+    "terminal_preflight_required": true,
+    "non_dry_runs_allowed": 2,
+    "runner_path": "scripts/run_g2d_recoverable_reprobe_dev_v1.py",
+    "runner_canonicalization": "replace_expected_contract_sha256_assignment_with_sentinel",
+    "runner_canonical_sha256": "97a212cb84723fe79271c83d2da9212a7bf44b744fc7772af211a411b395e7f8"
+  },
+  "resource_limits": {
+    "runtime_workers": 1,
+    "numerical_threads": 1,
+    "concurrent_heavy_experiments": 1,
+    "max_wallclock_seconds_per_run": 900,
+    "device": "cpu",
+    "network": false,
+    "hardware": false
+  },
+  "source_closure": [
+    {"path": "pyproject.toml", "sha256": "823e33fa6cb1aeeb4a1224615cce92c4929b1306c73fc14d918bbbbf211f7e32"},
+    {"path": "uv.lock", "sha256": "899a6e2f840dbe607a4bf39a9ab302ddef0d8fa92d501ca0d5066ea195c5f07a"},
+    {"path": "configs/experiments/g2b_actor_observable_persistent_fault_v1.yaml", "sha256": "74a564ffe5b93a0045267214553273849c6ab978bc6a1a473b17e29f738f92cb"},
+    {"path": "src/autorole/experiment/g2b_persistent_fault_contract.py", "sha256": "babefd047f202d2073566bb548a80761732c085ea3f003e72188a43af9e415fb"},
+    {"path": "src/autorole/experiment/g2b_persistent_fault_simulator.py", "sha256": "d632f63d57c62665180f034f09921bf43bd3509e2b9c97ac0d17c2e797d6bea7"},
+    {"path": "src/autorole/experiment/g2b_persistent_fault_simulator_geometry.py", "sha256": "61da7ff18879bcabdcb99d431ad2814514e3383c3e6d78c20f44aa8a7e3ea888"},
+    {"path": "src/autorole/experiment/g2b_persistent_fault_simulator_ledger.py", "sha256": "ab703aa15c7e855285051f4db588584b8a79ad8b3351fd423c2caab7129a129d"},
+    {"path": "src/autorole/experiment/g2b_persistent_fault_simulator_ledger_validators.py", "sha256": "d5b734d1c90e6a6b47f358b0a6e741dde2a5d0b73afb72d0d09626b9cbe993ef"},
+    {"path": "src/autorole/experiment/g2b_persistent_fault_simulator_snapshot.py", "sha256": "22d1c414036df78dfdacea96922554215ee83477b0ec66a8e7ffabd0cabff1b0"},
+    {"path": "src/autorole/experiment/g2b_persistent_fault_simulator_runtime.py", "sha256": "bd6d984a2072239f2cb30a44e03306007d31358397d68f126ecfdf2495bdff5d"},
+    {"path": "src/autorole/experiment/g2b_headroom_core.py", "sha256": "c43fdc446c77dc25b990f3efba69f84323e62f3998477942913efef1007248c6"},
+    {"path": "src/autorole/experiment/g2b_headroom_decoder.py", "sha256": "db5da009fec745d2a19a97250181b640c86062b180660375c9b7aad69b84c097"},
+    {"path": "src/autorole/experiment/g2b_headroom_accounting.py", "sha256": "893611b9a75d2333d64ca9885c5adcdf24a4e5f6cd691fa1a32160fe2df07a0d"},
+    {"path": "src/autorole/experiment/g2d_reprobe_policy.py", "sha256": "3510dc050d73ba403758cf4340b2b5aa9bde134b12d68c67dd09e6473c49b136"},
+    {"path": "src/autorole/experiment/g2d_reprobe_runtime.py", "sha256": "4e7c41440fa12d9a0eb22501acb52adebd9e5a0d68d436e2e8d1fe3f9954d542"},
+    {"path": "src/autorole/experiment/g2d_reprobe_validation.py", "sha256": "4873a2e0c042fc10779189d4f6c9d5ca173387bcf6ee63a2dd88535efdb1d530"},
+    {"path": "src/autorole/experiment/terminal_namespace_registry.py", "sha256": "6d5634da498db2e63bf089e96b4e275a16816c20d75135854a9dc94f4b6550a0"},
+    {"path": "configs/experiments/terminal_namespace_registry_v14.json", "sha256": "809480b63576f54b68aad0206023996ebaa406cb718f79f72ebc9613636314f4"}
+  ],
+  "evidence_closure": [
+    {"path": ".researchops/state/experiments/g2c_owner_authorized_exploratory_preflight_2026-08-18/contract_v2.json", "sha256": "c655e30662de9c603fa72b3470cab673363252b8b6c1d88f6aef1ebfc2c25000"},
+    {"path": ".researchops/state/experiments/g2c_owner_authorized_exploratory_preflight_2026-08-18/evidence_v2.json", "sha256": "5340856db771568f62de39b226fff967b13f36aa009cedd7b146da547b50019a"},
+    {"path": ".researchops/state/runs/g2c_owner_authorized_exploratory_preflight_20260818_v2/result.json", "sha256": "8f3486f3da51c04dfb279b095f627cd4966937e6cb0e7495b4fdf6c22de3e894"},
+    {"path": "configs/experiments/uci_hydraulic_hard_dual_expert_dev_v1.json", "sha256": "ed9a452fe0e3f4a5ecf85a6d67777c118750627d4d2942fd5e450862f07ba6d1"},
+    {"path": ".researchops/state/experiments/uci_hydraulic_hard_dual_expert_dev_v1_2026-08-20/primary/result.json", "sha256": "79f5b645257fe712bd019f601cbb8edb0199fe561e227e7a3fb0ac53b4ecc529"}
+  ]
+}

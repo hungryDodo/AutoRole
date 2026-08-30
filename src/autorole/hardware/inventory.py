@@ -76,7 +76,7 @@ def _mass_storage_mounts(by_id: Path) -> dict[str, Path]:
         if not match:
             continue
         result = subprocess.run(
-            ["findmnt", "-rn", "-S", str(link.resolve()), "-o", "TARGET"],
+            ["/usr/bin/findmnt", "-rn", "-S", str(link.resolve()), "-o", "TARGET"],
             check=False,
             capture_output=True,
             text=True,

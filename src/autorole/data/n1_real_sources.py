@@ -19,6 +19,8 @@ from pathlib import Path, PurePosixPath
 import stat
 from typing import Any, BinaryIO, Final
 
+from autorole.data.n1_path_safety_v3 import exact_absolute_path, open_absolute_directory
+
 
 _HEX: Final = frozenset("0123456789abcdef")
 DEFAULT_MAX_LINE_BYTES: Final[int] = 1 << 20
@@ -45,17 +47,10 @@ def _relative_parts(relative_path: object) -> tuple[str, ...]:
 
 
 def _open_root(root: Path) -> int:
-    if not root.is_absolute():
-        raise ValueError("raw source root must be absolute")
-    flags = os.O_RDONLY | os.O_DIRECTORY | getattr(os, "O_CLOEXEC", 0) | getattr(os, "O_NOFOLLOW", 0)
     try:
-        descriptor = os.open(root, flags)
-    except OSError as error:
-        raise ValueError("raw source root must be an existing non-symlink directory") from error
-    if not stat.S_ISDIR(os.fstat(descriptor).st_mode):
-        os.close(descriptor)
-        raise ValueError("raw source root must be a directory")
-    return descriptor
+        return open_absolute_directory(root, "raw source root")
+    except (OSError, ValueError) as error:
+        raise ValueError("raw source root must be a canonical absolute existing no-symlink directory") from error
 
 
 def _open_below(root_fd: int, parts: Sequence[str]) -> int:
@@ -126,10 +121,10 @@ class BoundRawSource:
     ) -> None:
         if type(max_line_bytes) is not int or max_line_bytes <= 0 or max_line_bytes > MAX_RESIDENT_PAYLOAD_BYTES:
             raise ValueError("maximum line size must be within the 64 MiB payload bound")
-        self.root = root
+        self.root = exact_absolute_path(root, "raw source root")
         self.relative_path = relative_path
         self._parts = _relative_parts(relative_path)
-        self._root_fd = _open_root(root)
+        self._root_fd = _open_root(self.root)
         self._root_stat = os.fstat(self._root_fd)
         try:
             self._fd = _open_below(self._root_fd, self._parts)

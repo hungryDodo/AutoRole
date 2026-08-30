@@ -1,0 +1,205 @@
+{
+  "schema": "autorole.r8.wds-eventdb-source-readiness-audit.contract",
+  "schema_version": 1,
+  "contract_id": "autorole_r8_wds_eventdb_source_readiness_audit_v1",
+  "status": "active_owner_authorized_public_source_readiness_audit",
+  "paper_eligible": false,
+  "authorization": {
+    "authority": "explicit_project_owner_authorization",
+    "recorded_from": "user_instruction_2026-08-18_autonomous_execute",
+    "scope": "one single-workstation, read-only WDSEventDB public-source readiness audit only",
+    "independent_review_completed": false,
+    "prohibits_claiming": [
+      "water-network topology inferred from sensor columns",
+      "per-sensor repair or recovery result",
+      "model training or task metric",
+      "synthetic fault-injection result",
+      "radio, energy, or hardware result",
+      "paper eligibility"
+    ]
+  },
+  "execution": {
+    "execute_authorized": true,
+    "raw_source_read_authorized": true,
+    "training_authorized": false,
+    "task_metric_authorized": false,
+    "result_scope": "source_identity_archive_safety_xlsx_schema_native_file_level_event_labels_and_explicit_source_limitations_only",
+    "stdout_receipt": "exact_canonical_json"
+  },
+  "source": {
+    "dataset_id": "wdseventdb_water_distribution_events",
+    "publisher_doi": "10.5281/zenodo.17547955",
+    "related_data_descriptor_doi": "10.1016/j.dib.2023.109148",
+    "license": "CC-BY-4.0",
+    "data_root": "/home/dodo/projects/datasets",
+    "source_relative_path": "wds_eventdb/_downloads/WDSEventDB.zip",
+    "local_source_bytes": 2265766,
+    "local_source_sha256": "d1452c4a311f2c3132ddda1b78caab4c782f5c658553c5e32266cee230db459c",
+    "publisher_file_md5": "4ac57517151a5958ebc2226954254f8d",
+    "expected_archive_member_count": 38,
+    "event_files": {
+      "WDSEventDB/Clean/CleanData.xlsx": "clean",
+      "WDSEventDB/Leakage/LeakEvent1.xlsx": "leakage",
+      "WDSEventDB/Leakage/LeakEvent2.xlsx": "leakage",
+      "WDSEventDB/Leakage/LeakEvent3.xlsx": "leakage",
+      "WDSEventDB/Sensor Failure/SensorEvent1.xlsx": "sensor_failure",
+      "WDSEventDB/Sensor Failure/SensorEvent23.xlsx": "sensor_failure",
+      "WDSEventDB/Sensor Failure/SensorEvent45.xlsx": "sensor_failure",
+      "WDSEventDB/Sensor Failure/SensorEvent67.xlsx": "sensor_failure",
+      "WDSEventDB/Cyberattack/CyberEvent1-4.xlsx": "cyberattack"
+    }
+  },
+  "audit": {
+    "archive_member_policy": "require_unique_safe_relative_unencrypted_non_symlink_members_without_extraction",
+    "expected_uncompressed_bytes": 2325417,
+    "maximum_uncompressed_bytes": 4194304,
+    "expected_xlsx_file_count": 9,
+    "maximum_xlsx_file_bytes": 1048576,
+    "maximum_xlsx_uncompressed_bytes": 8388608,
+    "maximum_xlsx_xml_part_bytes": 8388608,
+    "xlsx_member_policy": "require_unique_safe_relative_unencrypted_non_symlink_inner_members_and_only_one_bound_worksheet",
+    "expected_worksheet_member": "xl/worksheets/sheet1.xml",
+    "expected_worksheet_count": 1,
+    "expected_header": [
+      "Pressure 1 Out",
+      "Pressure 2 Out",
+      "Pressure 3 In",
+      "Pressure 4 In",
+      "Water Flow 1",
+      "Water Flow 2",
+      "Water Flow 3",
+      "Water Flow 4",
+      "VFD 1",
+      "VFD 2",
+      "VFD 3",
+      "VFD 4-1",
+      "VFD 4-2",
+      "Analog Valve 1",
+      "Analog Valve 2",
+      "Labels"
+    ],
+    "measurement_column_count": 15,
+    "label_column_index_zero_based": 15,
+    "allowed_label_values": [
+      0,
+      1
+    ],
+    "expected_file_summaries": {
+      "WDSEventDB/Clean/CleanData.xlsx": {
+        "inner_member_count": 10,
+        "data_row_count": 9743,
+        "label_counts": {
+          "0": 9743,
+          "1": 0
+        },
+        "positive_segments_data_row_1_based": []
+      },
+      "WDSEventDB/Leakage/LeakEvent1.xlsx": {
+        "inner_member_count": 10,
+        "data_row_count": 1368,
+        "label_counts": {
+          "0": 540,
+          "1": 828
+        },
+        "positive_segments_data_row_1_based": [[541, 1368, 828]]
+      },
+      "WDSEventDB/Leakage/LeakEvent2.xlsx": {
+        "inner_member_count": 11,
+        "data_row_count": 1385,
+        "label_counts": {
+          "0": 771,
+          "1": 614
+        },
+        "positive_segments_data_row_1_based": [[536, 1149, 614]]
+      },
+      "WDSEventDB/Leakage/LeakEvent3.xlsx": {
+        "inner_member_count": 10,
+        "data_row_count": 1355,
+        "label_counts": {
+          "0": 659,
+          "1": 696
+        },
+        "positive_segments_data_row_1_based": [[660, 1355, 696]]
+      },
+      "WDSEventDB/Sensor Failure/SensorEvent1.xlsx": {
+        "inner_member_count": 10,
+        "data_row_count": 1360,
+        "label_counts": {
+          "0": 1183,
+          "1": 177
+        },
+        "positive_segments_data_row_1_based": [[1184, 1360, 177]]
+      },
+      "WDSEventDB/Sensor Failure/SensorEvent23.xlsx": {
+        "inner_member_count": 10,
+        "data_row_count": 1362,
+        "label_counts": {
+          "0": 1210,
+          "1": 152
+        },
+        "positive_segments_data_row_1_based": [[1, 121, 121], [919, 949, 31]]
+      },
+      "WDSEventDB/Sensor Failure/SensorEvent45.xlsx": {
+        "inner_member_count": 17,
+        "data_row_count": 1361,
+        "label_counts": {
+          "0": 1202,
+          "1": 159
+        },
+        "positive_segments_data_row_1_based": [[286, 345, 60], [854, 952, 99]]
+      },
+      "WDSEventDB/Sensor Failure/SensorEvent67.xlsx": {
+        "inner_member_count": 10,
+        "data_row_count": 1362,
+        "label_counts": {
+          "0": 1240,
+          "1": 122
+        },
+        "positive_segments_data_row_1_based": [[556, 623, 68], [1242, 1295, 54]]
+      },
+      "WDSEventDB/Cyberattack/CyberEvent1-4.xlsx": {
+        "inner_member_count": 22,
+        "data_row_count": 5869,
+        "label_counts": {
+          "0": 5154,
+          "1": 715
+        },
+        "positive_segments_data_row_1_based": [[1, 174, 174], [1763, 1944, 182], [3680, 3862, 183], [5049, 5224, 176]]
+      }
+    },
+    "source_limitation_policy": "record file-level category labels and filename tokens without interpreting them as a physical peer graph or row-level sensor attribution; do not infer a sample rate from workbook names",
+    "future_route_boundary": "A separate route must bind a primary-source physical peer topology, causal availability/failure representation, independently split episode protocol, closest-work delta, and matched controls before any training or source-bounded feasibility experiment."
+  },
+  "publication": {
+    "result_relative_path": ".researchops/state/experiments/r8_wds_eventdb_source_readiness_audit_2026-08-18/result.json",
+    "create_once": true,
+    "file_mode": "0400"
+  },
+  "resource_limits": {
+    "runtime_workers": 1,
+    "numerical_threads": 1,
+    "build_jobs_max": 2,
+    "concurrent_heavy_experiments": 1,
+    "archive_scan_parallelism": 1,
+    "maximum_resident_xlsx_bytes": 1048576
+  },
+  "claims": {
+    "allowlist": [
+      "exact local source identity",
+      "archive and nested-workbook safety",
+      "event-file roster and shared tabular schema",
+      "file-level binary-label support and contiguous positive segments",
+      "explicit missing per-row timing, row-level attribution, and peer-topology evidence"
+    ],
+    "denylist": [
+      "water-network topology inferred from columns",
+      "sensor-repair effectiveness",
+      "decentralized inference benefit",
+      "dynamic role allocation novelty",
+      "task metric",
+      "radio latency",
+      "energy",
+      "paper-ready result"
+    ]
+  }
+}

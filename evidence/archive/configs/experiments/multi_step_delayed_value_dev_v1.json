@@ -1,0 +1,198 @@
+{
+  "analysis": {
+    "aggregation": "median across the 8 evaluation seeds within each delay horizon; report all rows",
+    "decision": "PASS_DESIGN_GATE_ADVANCE_TO_IMPLEMENTATION if all four thresholds cleared; otherwise FAIL_STOP_MULTI_STEP_DELAYED_VALUE_V1.",
+    "oracle_headroom": "oracle-with-full-delay macro-RMSE minus actor macro-RMSE",
+    "primary_delta": "actor macro-RMSE minus single-round-greedy-baseline macro-RMSE",
+    "primary_metric": "median macro-RMSE over held-out delay-horizon evaluation seeds",
+    "report_all_rows": true,
+    "shuffle_loss": "actor macro-RMSE minus shuffled-allocation actor macro-RMSE",
+    "thresholds": {
+      "frozen_max_no_message_actor_delta": 0.01,
+      "frozen_min_actor_delta": 0.04,
+      "frozen_min_oracle_headroom": 0.0,
+      "frozen_min_shuffle_loss": 0.02
+    }
+  },
+  "authorization": {
+    "authority": "owner_authorized_research_design",
+    "recorded_from": "post-final-audit successor survey 2026-08-18",
+    "scope": "design_only_no_execution"
+  },
+  "benchmark": {
+    "axes": [
+      "inter_round_value_delay"
+    ],
+    "delay_horizons_k": [
+      2,
+      4,
+      6
+    ],
+    "nodes": 6,
+    "reporting_grid": "3x3 (delay_horizon x method)",
+    "selected_k": 2,
+    "statistical_unit": "evaluation_seed",
+    "steps_per_episode": 16
+  },
+  "claim_allowlist": [
+    "synthetic development-only diagnostic sensitivity to a single inter-round-delay axis",
+    "budget-matched advantage over a single-round-greedy baseline"
+  ],
+  "claim_denylist": [
+    "real-task, source generalization or physical-deployment result",
+    "paper-eligibility, A-tier sufficiency or venue acceptance",
+    "int8, MCU, direct-radio, energy, power or hardware evidence",
+    "BayesCPF, BLE link adaptation, role/tie-breaking theory or any other closest-work family replacement",
+    "reopening any frozen/terminal namespace (G2/R1a/R1d/R4/R5/R6/R7/R8/G2c, P1, CMCD, Role-Actionability Factorial, Broader-v1, Routes A-O, post-R6/post-P1/post-CMCD/post-Factorial/post-Broader-v1/post-final-audit iterations)"
+  ],
+  "classification": "synthetic_inter_round_value_delay_diagnostic_design_only",
+  "code_manifest": [
+    {
+      "path": ".researchops/state/survey/post_final_audit_successor_2026-08-18/brief.md",
+      "role": "survey_brief",
+      "sha256": "f549f05091aeebc9ecffdd30f82374ddadd926edf9204d8f2fb8ed4df674b10c"
+    },
+    {
+      "path": ".researchops/state/survey/post_final_audit_successor_2026-08-18/route_evaluation.md",
+      "role": "survey_route_evaluation",
+      "sha256": "42665e2aa3e3437eb18952a5fa8ed7edfde2262fc433ad0c80fdc94338a946e0"
+    },
+    {
+      "path": ".researchops/state/survey/post_final_audit_successor_2026-08-18/manifest.json",
+      "role": "survey_manifest",
+      "sha256": "d25bd89d5db6c6bf74851f1204eb6bc02c5c117a212dd4f1e605732f9c43496e"
+    },
+    {
+      "path": "docs/planning/a_tier_route_minimum_requirements_20260818_post_broader_v1.md",
+      "role": "threshold_post_broader_v1",
+      "sha256": "12dd795a3e4849bbe3acf38e8f4b4cfcf6099253c0a655ad3277010bb13a8745"
+    },
+    {
+      "path": "docs/planning/a_tier_route_minimum_requirements_20260818.md",
+      "role": "threshold_predecessor",
+      "sha256": "0a9f1bb23ed86f8df471f186d6d009b5e03769773b2265d1dced478df094ec76"
+    },
+    {
+      "path": "docs/planning/final_audit_20260818.md",
+      "role": "final_audit",
+      "sha256": "9e89cd3bc516e4f8cda7a3c40fadadd97472a6e061b9ab58e694c3ad93ba3081"
+    },
+    {
+      "path": "configs/experiments/terminal_namespace_registry_v6.json",
+      "role": "terminal_registry_v6",
+      "sha256": "aab106d204378325e8aeded271ad6bfbc7c7f193ea790a75cd34c2316ad9c073"
+    },
+    {
+      "note": "Minimum-viable generator (inter-round delayed-value kernel), probe (linear-scalar / pairwise-quadratic), control schedules (single-round-greedy baseline, static-delay-agnostic, shuffled-allocation, no-mailbox intervention) and gate (4 frozen thresholds) are implemented. execute_authorized remains False until ResearchOps Gauntlet/Pre-flight passes.",
+      "path": "src/autorole/experiment/multi_step_delayed_value_dev_v1.py",
+      "role": "implementation_module",
+      "sha256": "751199b2c5da52cab3ac95ab2627b0155fbdd90703a230bc03eefb1a5d6ef865"
+    },
+    {
+      "note": "ResearchOps Gauntlet/Pre-flight script: schema check, identity check, frozen-namespace exclusion, workstation safety envelope check, dry_plan non-execution check.",
+      "path": "scripts/check_multi_step_delayed_value_dev_v1.py",
+      "role": "gauntlet_preflight_script",
+      "sha256": "12673ef6698aeb9bf930a988b9e54679e7f0be87f26cb653bc7c214c60b9eb60"
+    }
+  ],
+  "contract_id": "autorole_multi_step_delayed_value_dev_v1",
+  "controls": {
+    "intervention_allocation_shuffle": "permute allocation map within matched budget",
+    "intervention_no_message": "disable mailbox to isolate learned-policy vs message-coordination contribution",
+    "oracle_with_full_delay_knowledge": "oracle that knows the interaction kernel and selects optimally",
+    "single_round_greedy_baseline": "single-round policy with full information at round t",
+    "static_delay_agnostic": "static schedule that does not adapt to delay horizon"
+  },
+  "cost_boundary": {
+    "action_budget": "every actor, control and oracle selects exactly two of six nodes every step",
+    "cross_method_communication_or_compute_equality": false,
+    "pairwise_probe_local_feature_scalars_per_step": 18,
+    "pairwise_scores_per_step": 15,
+    "scalar_probe_bid_scalars_per_step": 6
+  },
+  "execution": {
+    "build_jobs_max": 2,
+    "concurrent_heavy_jobs": 1,
+    "device": "cpu_only",
+    "execute_authorized": false,
+    "implementation_status": "minimum_viable_generator_probe_and_gate_implemented; awaiting ResearchOps Gauntlet/Pre-flight; no execution attempted",
+    "max_child_seconds": 60,
+    "numerical_threads": 1,
+    "run_roots": [],
+    "runtime_workers": 1
+  },
+  "falsifier": "Stop and freeze as FAIL_STOP_MULTI_STEP_DELAYED_VALUE_V1 if the preregistered actor-delta threshold (median actor delta vs single-round-greedy-baseline < frozen_min_actor_delta) is not cleared at any delay horizon; if the actor delta collapses to zero when message exchange is disabled; or if the budget-matched comparison is violated.",
+  "generator": {
+    "no_intermediate_credit_signal": "no credit between t and t+k; only the realized reward at t+k",
+    "value_function": "sum over (round_t action, round_t+k action) of a fixed interaction kernel",
+    "value_relevant_action_at_round_t": "selects a K=2 subset that contributes to reward at round t+k"
+  },
+  "hypothesis": "A synthetic generator whose value-relevant action at round t only contributes to the realized reward at round t+k (fixed delay k > 1) can be tracked above a single-round-greedy baseline by a learned role-policy with hidden state and legal local message exchange. The advantage is budget-matched across delay horizons and persists across k=2, k=4, k=8.",
+  "inputs": {
+    "final_audit_sha256": "9e89cd3bc516e4f8cda7a3c40fadadd97472a6e061b9ab58e694c3ad93ba3081",
+    "survey_brief_sha256": "f549f05091aeebc9ecffdd30f82374ddadd926edf9204d8f2fb8ed4df674b10c",
+    "survey_manifest_sha256": "d25bd89d5db6c6bf74851f1204eb6bc02c5c117a212dd4f1e605732f9c43496e",
+    "survey_route_evaluation_sha256": "42665e2aa3e3437eb18952a5fa8ed7edfde2262fc433ad0c80fdc94338a946e0",
+    "terminal_registry_v6_sha256": "aab106d204378325e8aeded271ad6bfbc7c7f193ea790a75cd34c2316ad9c073",
+    "threshold_post_broader_v1_sha256": "12dd795a3e4849bbe3acf38e8f4b4cfcf6099253c0a655ad3277010bb13a8745",
+    "threshold_predecessor_sha256": "0a9f1bb23ed86f8df471f186d6d009b5e03769773b2265d1dced478df094ec76"
+  },
+  "limitations": [
+    "Synthetic generator only; no real-task source; no physical deployment.",
+    "Single fixed-delay structure; no compound or stochastic delay distribution.",
+    "Hidden state and mailbox identity follow the existing N0/N1 mailbox contract.",
+    "Does not bypass F1/F2/F3 external floors.",
+    "Cannot establish int8 / direct-radio / calibrated-energy / prospective-statistics / legal-local-actionability claim; only the headroom \u00d7 inter-round-delay axis."
+  ],
+  "methods": {
+    "actor_probes": [
+      "linear_scalar",
+      "pairwise_quadratic"
+    ],
+    "control_probes": [
+      "single_round_greedy_baseline",
+      "static_delay_agnostic_schedule",
+      "drift_aware_oracle_with_full_delay_knowledge"
+    ],
+    "forbidden_inputs": "test labels, ground-truth reward at t+k, peer hidden states",
+    "probes": [
+      "linear_scalar",
+      "pairwise_quadratic",
+      "single_round_greedy_baseline",
+      "static_delay_agnostic_schedule",
+      "drift_aware_oracle_with_full_delay_knowledge"
+    ],
+    "role_policy_shared": "shared local actor with role latent and hidden-state update across rounds",
+    "shared_inputs": "current local observation + mailbox + hidden state, no test consultation",
+    "training_targets": "delayed-reward regression proxy, propagated via eligibility traces"
+  },
+  "paper_eligible": false,
+  "publication": {
+    "create_once": true,
+    "independent_replay_byte_equal_required": true,
+    "primary_root": ".researchops/state/experiments/multi_step_delayed_value_dev_v1_2026-08-18/",
+    "replay_root": ".researchops/state/experiments/multi_step_delayed_value_dev_v1_2026-08-18/independent_replay_v1/",
+    "result_file": "result.json"
+  },
+  "schema": "autorole.multi-step-delayed-value.dev.v1",
+  "schema_version": 1,
+  "seeds": {
+    "evaluation_seeds": [
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408
+    ],
+    "train_seeds": [
+      301,
+      303,
+      307,
+      309
+    ]
+  },
+  "status": "implementation_bound_awaiting_gauntlet"
+}

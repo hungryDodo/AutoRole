@@ -7,6 +7,12 @@ from typing import Protocol
 from autorole.export.deploy_graph import lower_autorole_cell
 from autorole.hardware.memory_planner import plan_memory
 from autorole.models.conditional_execution import ConditionalHeadExecution
+from autorole.models.message_routing import (
+    AFFINE_ROLE_CONDITIONED_V1,
+    HARD_DUAL_EXPERT_V1,
+    ROLE_GATED_RESIDUAL_V1,
+    message_head_mode_from_config,
+)
 from autorole.models.quant import (
     Q7_SCALE,
     q7_quantization_contract_from_config,
@@ -78,12 +84,17 @@ def deployment_quantization_contract(cfg: dict) -> dict[str, object]:
 def deployment_role_contract(cfg: dict) -> dict[str, object]:
     """Return the complete role configuration that reaches export/runtime."""
 
+    roles = dict(cfg.get("roles", {}))
+    # Initialization is checkpoint-training provenance, not deployed behavior.
+    # The full source-config hash still binds it; seed-specific initialization
+    # must not split otherwise identical firmware deployment contracts.
+    roles.pop("heterogeneous_role_head_init", None)
     contract = {
         "model_role_count": int(cfg["model"]["role_count"]),
         "model_role_latent_dim": int(
             cfg["model"].get("role_latent_dim", cfg["model"]["role_count"])
         ),
-        "roles": dict(cfg.get("roles", {})),
+        "roles": roles,
         "action_decoder_contract": (
             "continuous_q7_role_decoder_v1"
             if cfg.get("roles", {}).get("mode") == "continuous"
@@ -151,6 +162,9 @@ def deployment_config_projection(cfg: dict) -> dict[str, object]:
         "role_count": role_count,
         "role_latent_dim": int(model.get("role_latent_dim", role_count)),
     }
+    message_head_mode = message_head_mode_from_config(cfg)
+    if message_head_mode != AFFINE_ROLE_CONDITIONED_V1:
+        projected_model["message_head_mode"] = message_head_mode
     return {
         "model": projected_model,
         "role_contract": deployment_role_contract(cfg),
@@ -234,7 +248,16 @@ def estimate_candidate(
     state_macs = (2 * h) * state_input + h * (2 * h)
     state_macs += (shape.state_depth - 2) * (2 * h) * (2 * h)
     role_head_macs = roles * h
-    message_head_macs = message * (h + roles)
+    message_head_mode = message_head_mode_from_config(cfg)
+    hard_dual_expert = message_head_mode == HARD_DUAL_EXPERT_V1
+    role_gated_residual = message_head_mode == ROLE_GATED_RESIDUAL_V1
+    message_head_macs = (
+        2 * roles + message * h
+        if hard_dual_expert
+        else 2 * message * h
+        if role_gated_residual
+        else message * (h + roles)
+    )
     task_head_macs = task * h
     head_macs = role_head_macs + message_head_macs + task_head_macs
     no_neighbor_macs = sensor_macs + state_macs + head_macs
@@ -269,6 +292,7 @@ def estimate_candidate(
         roles=roles,
         state_depth=shape.state_depth,
         message_batch=cmsis_message_batch,
+        message_head_mode=message_head_mode,
     )
     if activation_workspace != legacy_workspace:
         raise AssertionError(
@@ -307,6 +331,10 @@ def estimate_candidate(
             "compiler stack and runtime high-water are separate evidence"
         ),
     }
+    if message_head_mode != AFFINE_ROLE_CONDITIONED_V1:
+        estimates["message_head_mode"] = message_head_mode
+    if role_gated_residual:
+        estimates["message_gate_scalar_mul_adds"] = 2 * message
     conditional = ConditionalHeadExecution.from_config(cfg)
     if conditional.enabled:
         estimates["conditional_head_execution"] = conditional.as_dict()
@@ -332,12 +360,18 @@ def _legacy_activation_workspace(
     roles: int,
     state_depth: int,
     message_batch: int,
+    message_head_mode: str,
 ) -> int:
     """Temporary oracle for the hand-written arenas in ``int8_nn.cpp``."""
 
     align4 = lambda value: (value + 3) // 4 * 4
     state_input = hidden + sensor_embed + 2 * msg_embed + 2
-    primary = align4(max(state_input, hidden, roles, hidden + roles))
+    message_temporary = (
+        message
+        if message_head_mode in {HARD_DUAL_EXPERT_V1, ROLE_GATED_RESIDUAL_V1}
+        else hidden + roles
+    )
+    primary = align4(max(state_input, hidden, roles, message_temporary))
     sensor_phase = 2 * sensor + sensor_embed
     mailbox_phase = (
         5 * msg_embed

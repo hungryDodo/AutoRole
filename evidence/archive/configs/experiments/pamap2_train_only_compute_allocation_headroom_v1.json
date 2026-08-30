@@ -1,0 +1,37 @@
+{
+  "contract_id": "autorole-pamap2-train-only-compute-allocation-headroom-v1",
+  "schema": "autorole.pamap2-compute-allocation-headroom-contract.v1",
+  "evidence_class": "train_only_real_activity_compute_action_headroom_exploration",
+  "hypothesis": "For three native PAMAP2 IMUs that all sense and emit the same 12-class logit payload, dynamically assigning exactly one richer temporal classifier can reduce held-subject activity error over an outcome-aware best-fixed richer-node envelope, establishing compute-allocation headroom without changing reporter count or radio payload.",
+  "stop_rule": "The richer all-node path must improve subject-macro balanced error by at least 5 percent with at least 5/6 subject wins. The same-window label oracle must then improve the held-subject best-fixed exact-K1 envelope by at least 15 percent with at least 5/6 subject wins and change action on at least 15 percent of windows. Otherwise stop before any selector, packet replay, Q7 or hardware. Subjects 107--109 remain unopened under every outcome.",
+  "experiment": {
+    "archive_path": "/home/dodo/projects/datasets/pamap2/_downloads/PAMAP2_Dataset.zip",
+    "output_json": "outputs/exploratory/pamap2_train_only_compute_allocation_headroom_v1.json",
+    "train_subjects": [101, 102, 103, 104, 105, 106],
+    "outcome_closed_subjects": [107, 108, 109],
+    "window_steps": 64,
+    "window_stride": 64,
+    "label_purity_count": 58,
+    "temporal_bins": 8,
+    "tiny_hidden": 0,
+    "rich_hidden": 64,
+    "epochs": 20,
+    "batch_size": 512,
+    "learning_rate": 0.003,
+    "weight_decay": 0.0001,
+    "base_seed": 20260826,
+    "min_full_path_gain": 0.05,
+    "min_full_path_subject_wins": 5,
+    "min_oracle_gain": 0.15,
+    "min_oracle_subject_wins": 5,
+    "min_schedule_change": 0.15
+  },
+  "frozen_semantics": {
+    "source": "Only official Protocol subjects 101--106 are opened. Subjects 107--109 are audited present but their payload members remain unopened/decompressed/decoded.",
+    "window": "Non-overlapping reset-safe 64-step windows; the majority activity must occupy at least 58/64 rows. Subject is the only independent evaluation unit.",
+    "models": "Both classifiers are shared across hand/chest/ankle and receive no node identity. Tiny is linear 27-to-12 (336 parameters, 324 MAC); richer is fixed 216-to-64-to-12 ReLU (14,668 parameters, 14,592 MAC). One deterministic 20-epoch recipe is used for all six outer folds.",
+    "action": "All nodes first run tiny inference. Every exact-K1 arm then runs the richer path at one node. All arms retain three sensing nodes and 36 final logit elements per window; only which node receives richer compute changes.",
+    "metrics": "Primary loss is activity-class-macro error within each held subject, then equal six-subject macro. The held-subject best-fixed action is an outcome-aware conservative reference envelope. Oracle ties retain that fixed action and change only for a strict correction.",
+    "boundary": "This is post-window compute headroom with logical payload accounting, not native radio, latency, energy, live sensing, forecasting, persistent role or deployable selection. A PASS authorizes one legal-local selector design only."
+  }
+}

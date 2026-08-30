@@ -173,6 +173,8 @@ def validate_execution_contract(
     evidence: Mapping,
     report: FrontierReportCertificate,
     temporary_root: str | Path,
+    *,
+    source_root: str | Path | None = None,
 ) -> Mapping:
     from autorole.hardware.release_frontier_certificate import (
         FIRMWARE_SOURCE_SHA256,
@@ -188,10 +190,11 @@ def validate_execution_contract(
         CMSIS_ROOT,
         ROOT,
     )
+    firmware_root = ROOT if source_root is None else Path(source_root).resolve()
 
     def validate_pinned_sources() -> None:
         for relative, expected_sha in FIRMWARE_SOURCE_SHA256.items():
-            source = ROOT / relative
+            source = firmware_root / relative
             if (
                 not source.is_file()
                 or hashlib.sha256(source.read_bytes()).hexdigest() != expected_sha
@@ -328,7 +331,7 @@ def validate_execution_contract(
             "-shared",
             "-fPIC",
             f"-I{build}",
-            f"-I{ROOT / 'firmware/nrf52840/include'}",
+            f"-I{firmware_root / 'firmware/nrf52840/include'}",
             f"-DAUTOROLE_USE_CMSIS_NN={int(kernel_variant.kernel == 'cmsis')}",
             f"-DAUTOROLE_USE_DIRECT_DSP={int(kernel_variant.kernel == 'direct')}",
             f"-DAUTOROLE_CMSIS_OUTPUT_TILE={kernel_variant.tile}",
@@ -348,7 +351,7 @@ def validate_execution_contract(
         expected_command.extend(
             [
                 str(build / "wrapper.cpp"),
-                str(ROOT / "firmware/nrf52840/src/dense_q7.cpp"),
+                str(firmware_root / "firmware/nrf52840/src/dense_q7.cpp"),
                 "-o",
                 str(build / "libdense.so"),
             ]

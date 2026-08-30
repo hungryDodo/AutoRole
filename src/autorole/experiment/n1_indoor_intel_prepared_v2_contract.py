@@ -21,7 +21,10 @@ from autorole.data.n1_anchor_manifests import (
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-CONFIG_PATH = PROJECT_ROOT / "configs/experiments/n1_indoor_intel_prepared_v2_contract.json"
+CONFIG_PATH = (
+    PROJECT_ROOT
+    / "evidence/archive/configs/experiments/n1_indoor_intel_prepared_v2_contract.json"
+)
 EXPECTED_CONFIG_RAW_SHA256 = "2ad8da1599bdf76f0f21ad502425ddb93a113a1989bb72914c85a7c8d93c2bf3"
 EXPECTED_CONFIG_SEMANTIC_SHA256 = "003afabaa0601e7c66bcf9b49840722aee987fb8488a719ccf9eb51a41a19ec0"
 EXPECTED_ANCHOR_SHA256 = (

@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 import pytest
 
@@ -255,7 +256,7 @@ def test_design_cli_direct_execute_is_fail_closed_and_write_free(tmp_path: Path)
     requested = "runs/opportunity/_exploratory/should-not-exist.json"
     completed = subprocess.run(
         [
-            "uv", "run", "--frozen", "python",
+            sys.executable,
             "scripts/run_opportunity_pair_interaction_gate.py",
             "--execute", "--expected-plan-sha", "a" * 64,
             "--write-dry-plan", requested,

@@ -1,0 +1,26 @@
+{
+  "contract_id": "autorole-causal-explicit-budget-dagger-random-connected-n20-h3-exploration-v1",
+  "schema": "autorole.causal-budget-dagger-contract.v1",
+  "evidence_class": "exploratory_not_confirmatory",
+  "budget_source": "legal_heuristic_mean_actual_train_tx_byte_hops_per_step",
+  "teacher": "central_current_field_value_ranking_restricted_to_preaction_budget_actions",
+  "selection": "lowest_train_closed_loop_task_loss_among_actual_tx_feasible_rounds",
+  "validation_use": "blind_after_round_selection_only",
+  "experiment": {
+    "node_count": 20,
+    "horizon": 3,
+    "topology": "random_connected",
+    "topology_seed": 20260825,
+    "steps": 128,
+    "train_seeds": [101, 103, 107, 109, 113, 127],
+    "validation_seeds": [211, 223, 227],
+    "epochs": 100,
+    "learning_rate": 0.003,
+    "temperature": 0.05,
+    "drop_probability": 0.08,
+    "max_retries": 2,
+    "payload_bytes": 4,
+    "student_kind": "recurrent_current",
+    "dagger_rounds": 3
+  }
+}

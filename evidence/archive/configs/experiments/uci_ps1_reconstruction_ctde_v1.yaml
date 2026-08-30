@@ -1,0 +1,122 @@
+schema: autorole.reconstruction-ctde-experiment
+schema_version: 1
+experiment_id: uci_ps1_graphprop16_reconstruction_ctde_v1
+classification: exploratory_feasibility
+paper_eligible: false
+
+hypothesis:
+  statement: >-
+    A shared decentralized continuous-role gate actor trained with a centralized critic can
+    preserve the QAT reconstruction checkpoint's validation quality while reducing realized
+    sensing, communication, compute, message and task activity relative to all-on execution.
+  falsifier: >-
+    Reject the reconnect if fewer than two of three seeds improve validation resource use without
+    exceeding the frozen RMSE noninferiority margin, or if actor observations contain target or
+    global-state fields.
+
+data:
+  processed: data/processed/official/uci_hydraulic_ps1_graphprop16
+  processed_fingerprint: fa3ed4c0895dae269a83ffb3dc845c9385fc0feeaa6d865f73299834e7c8018e
+  topology_source: dataset_edge_index
+  task: masked_reconstruction
+  channel: 0
+  mask_mode: node_block
+  mask_ratio: 0.25
+  block_length: 8
+  train_mask_seed_offset: 200000
+  validation_mask_seed: 100023
+  selection_seed: 7
+  train_split: train
+  selection_split: val
+  held_out_test_consulted: false
+
+parents:
+  required_stage: multitask_qat
+  required_quantization_mode: qat_q7
+  required_task_output_scale_log2: 1
+  freeze_cell_and_task_message_content: true
+  checkpoints:
+    - seed: 7
+      checkpoint: runs/multitask/_exploratory/uci_ps1_graphprop16_qat_seed7_e4_taskscale2_v1/multitask_qat.pt
+      sha256: 8677fb223712939b615eb4a86a94962be539237eec42fe414f6013cb4d6d0b8a
+    - seed: 13
+      checkpoint: runs/multitask/_exploratory/uci_ps1_graphprop16_qat_seed13_e4_taskscale2_v1/multitask_qat.pt
+      sha256: 54b65242362a648fa7eca916fcb840800bb3be3508d5c2440a64704a9b5c4eb8
+    - seed: 23
+      checkpoint: runs/multitask/_exploratory/uci_ps1_graphprop16_qat_seed23_e4_taskscale2_v1/multitask_qat.pt
+      sha256: 8109d0469fc97341ed89e8f636f58f82e843a0d2a2aa78803591a8ef9244c74e
+
+ctde:
+  critic: permutation_invariant_global_sensor_target_mask
+  actor_observation: local_sensor_mask_history_and_received_mailbox_only
+  actor_role_mode: direct
+  role_latent_dim: 5
+  role_update_mode: every_step
+  beta_concentration: 8.0
+  horizon: 16
+  parallel_envs: 4
+  updates: 32
+  ppo_epochs: 3
+  evaluation_episodes: 8
+  learning_rate: 0.0005
+  gamma: 0.97
+  gae_lambda: 0.95
+  clip_ratio: 0.2
+  entropy_coefficient: 0.001
+  value_coefficient: 0.5
+  max_grad_norm: 1.0
+
+resource:
+  profile: configs/hardware/energy_node0_provisional.yaml
+  profile_sha256: c4457c4d8b11d5821edf66c02ed7d126640ebc8698326706c5c75c12be9be893
+  allow_provisional_energy: true
+  coefficients: [0.0, 0.15]
+  report_task_and_energy_separately: true
+
+baselines:
+  methods:
+    - all_on
+    - fixed_half
+    - forced_local_only
+    - initial_untrained_gate_actor
+  paired_validation_windows: true
+
+metrics:
+  primary_quality: masked_validation_rmse
+  training_reward: negative_masked_mae_minus_normalized_realized_energy
+  quality_secondary: [masked_validation_mae, message_vs_local_rmse_reduction]
+  resources:
+    - normalized_realized_energy
+    - realized_action_rates
+    - payload_elements
+    - attempted_hops
+  role_dynamics:
+    - requested_gate_means
+    - realized_action_rates
+    - gate_switch_l1
+  rmse_noninferiority_relative_to_all_on: 0.05
+
+acceptance:
+  minimum_seed_wins: 2
+  require_all_finite: true
+  require_train_val_source_disjoint: true
+  require_identical_validation_schedule_across_arms: true
+  require_actor_local_only_contract_test: true
+  require_checkpoint_and_data_hash_match: true
+  prohibit_test_split: true
+  stop_on:
+    - provenance_mismatch
+    - nonfinite_metric
+    - actor_global_state_leak
+    - checkpoint_contract_mismatch
+    - fewer_than_two_seed_noninferior_energy_wins
+
+budget:
+  seeds: [7, 13, 23]
+  maximum_arms_per_seed: 2
+  no_posthoc_epoch_or_threshold_extension: true
+
+retention:
+  output_root: runs/reconstruction_ctde/_exploratory/uci_ps1_graphprop16_v1
+  retain: [contract, manifest, compact_metrics, selected_actor_state]
+  delete: [rollout_tensors, temporary_checkpoints, duplicate_plots]

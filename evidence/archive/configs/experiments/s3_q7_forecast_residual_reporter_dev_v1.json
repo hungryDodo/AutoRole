@@ -1,0 +1,157 @@
+{
+  "schema": "autorole.s3-q7-forecast-residual-reporter.contract.v1",
+  "schema_version": 1,
+  "contract_id": "autorole_s3_q7_forecast_residual_reporter_dev_v1",
+  "status": "frozen_executable_software_forecast_reporter_gate",
+  "classification": "source_bound_synthetic_shared_local_q7_forecast_reporter_gate_v1",
+  "paper_eligible": false,
+  "hypothesis": "A 297-parameter GRU8 forecaster shared exactly across homogeneous nodes can learn a one-step local Q7 residual that improves both forecast MSE and exact-K reporting loss over the best of persistence and deterministic linear extrapolation, while recurrent state and schedule timing remain causally necessary.",
+  "lineage": {
+    "s1_terminal_decision": "PASS_S1_SYNTHETIC_DYNAMIC_REPORTING_HEADROOM_V1",
+    "s2_terminal_decision": "FAIL_STOP_S2_SHARED_LOCAL_REPORTER_ACTOR_DEV_V1",
+    "independent_namespace": true,
+    "prior_namespace_reuse_or_rerun": "forbidden",
+    "route_delta": "Replace S2's free current-error bid regression with action-independent one-step Q7 residual forecasting. Derive each executable bid as absolute predicted-current versus own-held error, making zero residual exactly equal to the admitted S1 innovation heuristic. Add deterministic linear extrapolation as a second strong legal control."
+  },
+  "protocol": {
+    "actor_hidden_dim": 8,
+    "actor_input_names": [
+      "previous_local_q7",
+      "previous_local_delta_q7"
+    ],
+    "actor_parameter_count": 297,
+    "checkpoint_interval": 16,
+    "contract_id": "autorole_s3_q7_forecast_residual_reporter_dev_v1",
+    "evaluation_seeds": [809, 811, 821, 823, 827],
+    "external_data": false,
+    "external_sensor_required": false,
+    "frozen_static_pair": [2, 3],
+    "hardware": false,
+    "learning_rate": 0.003,
+    "model_seeds": [4903, 5903, 6907],
+    "selection_seeds": [701, 709, 719],
+    "strong_controls": [
+      "persistence",
+      "linear_extrapolation"
+    ],
+    "thresholds": {
+      "actor_control_gain_min": 0.1,
+      "actor_schedule_change_min": 0.2,
+      "actor_strong_control_ratio_max": 0.97,
+      "actor_strong_env_wins_min": 4,
+      "bid_between_node_std_min": 0.01,
+      "forecast_best_control_ratio_max": 0.95,
+      "hidden_reset_penalty_min": 0.02,
+      "hidden_reset_positive_model_seeds_min": 2,
+      "model_seed_wins_min": 2,
+      "privileged_strong_gain_min": 0.05,
+      "residual_abs_mean_min": 0.005,
+      "schedule_roll_penalty_min": 0.02,
+      "schedule_roll_positive_model_seeds_min": 2
+    },
+    "train_seeds": [601, 607, 613, 617, 619],
+    "training_epochs": 128
+  },
+  "decision_rule": {
+    "execution_input": "For each node: previous local Q7 value and previous local Q7 delta only. Current Q7, held value, node ID, position, global state, peer state and truth do not enter the recurrent forecaster.",
+    "training": "Action-independent dense local one-step Q7 residual supervision on five train seeds; step zero is excluded from MSE. Adam learning rate 0.003 for 128 full-batch epochs.",
+    "checkpoint_selection": "Choose lowest residual MSE at epochs 16 through 128 on three disjoint selection seeds; earliest exact tie.",
+    "actor_execution": "Reconstruct predicted current normalized Q7 as clip(previous/127+tanh_residual,0,1); define bid as absolute predicted current minus own held Q7/127; top-two descending bids with ascending node tie break after one logical allgather.",
+    "zero_residual_identity": "At every step, zero forecast residual must produce exactly the same selected pair and task error as S1 age-weight-zero legal delayed innovation.",
+    "strong_controls": "Persistence forecast and deterministic one-step linear extrapolation clip(previous+previous_delta,0,127); the reference takes the better legal control independently per held-out environment.",
+    "other_controls": "Frozen S1 train-best static pair 2,3; equal-budget periodic pairs; evaluator-only privileged current-error greedy.",
+    "interventions": "Reset actor recurrent hidden before every step; circularly roll each factual report schedule by 32 steps while preserving each node's total reports.",
+    "task_metric": "Mean absolute five-node Q7 held-reconstruction error divided by 127, macro over three model seeds and five held-out environments.",
+    "forecast_metric": "Mean squared normalized current-Q7 forecast error over steps 1 through 191 and all nodes.",
+    "pass": "PASS_S3_Q7_FORECAST_RESIDUAL_REPORTER_DEV_V1",
+    "fail": "FAIL_STOP_S3_Q7_FORECAST_RESIDUAL_REPORTER_DEV_V1",
+    "on_pass": "Authorize one separately frozen exact Q7/int8 forecast-actor parity and resource-accounting Gate before firmware or hardware measurement.",
+    "on_fail": "Close this exact forecast-residual route without changing seeds, features, hidden size, target, tanh, epochs, checkpoint rule, controls, thresholds, task generator, K or interventions after outcome access."
+  },
+  "falsifier": "Fail if actor task loss is not at least 3% below the per-environment better legal forecast control, if it wins fewer than four of five environments or fewer than two of three model seeds, if forecast MSE is not at least 5% below the better forecast control, if privileged headroom is below 5%, if hidden reset or count-preserving schedule roll lacks at least 2% macro penalty and two positive model seeds, if dynamicity/bid/residual magnitude is degenerate, if static/periodic gains are below 10%, or if exact K=2 accounting changes.",
+  "claim_boundary": [
+    "This is a deterministic float32 software-only forecast and reporter-allocation Gate; it is not paper eligible.",
+    "The recurrent predictor is shared across homogeneous nodes and uses only dense local delayed samples. Held state enters only the fixed absolute-error bid computation.",
+    "The trainer sees future residual targets. Those targets, current truth and the privileged comparator never enter actor execution.",
+    "All nodes still sense densely and five scalar bids are logically allgathered. A pass establishes only dynamic reporting allocation, not sensing, compute, sleep, receive or relay roles.",
+    "Actor compute is 297 float32 parameters. No latency, memory, radio airtime, current, energy or Pareto equality is claimed here.",
+    "A pass authorizes only a separately frozen Q7/int8 parity Gate. It does not itself authorize firmware, physical execution, CTDE or MARL.",
+    "No VL53L1X, external sensor, hardware, firmware, board, PPK2, network or external dataset is required or touched."
+  ],
+  "resource_limits": {
+    "concurrent_heavy_experiments": 1,
+    "device": "cpu",
+    "external_data": false,
+    "external_sensor_required": false,
+    "hardware": false,
+    "max_wallclock_seconds_per_run": 600,
+    "network": false,
+    "numerical_threads": 1,
+    "runtime_workers": 1
+  },
+  "execution": {
+    "create_once": true,
+    "execute_authorized": true,
+    "non_dry_runs_allowed": 2,
+    "primary_and_full_replay_required": true,
+    "primary_output": ".researchops/state/experiments/s3_q7_forecast_residual_reporter_dev_v1_2026-08-20/primary",
+    "ready_to_execute": true,
+    "replay_output": ".researchops/state/experiments/s3_q7_forecast_residual_reporter_dev_v1_2026-08-20/independent_replay_v1",
+    "runner_canonical_sha256": "eba5373a56efb4bcfe3844bfa5a47840f2eded9e120ea6e35f31beb23edcd17d",
+    "runner_canonicalization": "replace_expected_contract_sha256_assignment_with_sentinel",
+    "runner_path": "scripts/run_s3_q7_forecast_residual_reporter_dev_v1.py",
+    "terminal_preflight_required": true
+  },
+  "source_closure": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "823e33fa6cb1aeeb4a1224615cce92c4929b1306c73fc14d918bbbbf211f7e32"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "899a6e2f840dbe607a4bf39a9ab302ddef0d8fa92d501ca0d5066ea195c5f07a"
+    },
+    {
+      "path": "configs/experiments/terminal_namespace_registry_v28.json",
+      "sha256": "8f4b7b96b51be9ecd607bab7a11357c51ce60385cb5607dcd07f44d64cb4e396"
+    },
+    {
+      "path": "src/autorole/experiment/terminal_namespace_registry.py",
+      "sha256": "2d1dc9f1d67f7745bf19abbf3327d5a6973bee2882138e1d7ccfed5b7d73e0ad"
+    },
+    {
+      "path": "src/autorole/experiment/s1_dynamic_reporting_headroom.py",
+      "sha256": "b064e74085c062ce979a99fd9f8d6d4fed849f712e5e51b8a810639eb6a987b8"
+    },
+    {
+      "path": "src/autorole/experiment/s3_shared_q7_forecast_actor.py",
+      "sha256": "b0eca6f3c4c964ec5c38bee4d2a3b9becc24844d2fcbbfd6b0cfa2dcca61757e"
+    },
+    {
+      "path": "src/autorole/experiment/s3_q7_forecast_reporter_evaluation.py",
+      "sha256": "c490d94a592868b6910e8e7da343a42068042c82ec911a7ba0f9156be4087ae9"
+    },
+    {
+      "path": "scripts/validate_s3_q7_forecast_residual_reporter_dev_v1.py",
+      "sha256": "5365d8b7b56cfb3d247210fd360781d25cb64d2ecf96efdfd1a0daa6944e1841"
+    }
+  ],
+  "evidence_closure": [
+    {
+      "path": "configs/experiments/s1_synthetic_dynamic_reporting_headroom_v1.json",
+      "sha256": "4e0f96a336a528478cd1127a3c07abe740786ded249b78f1f11a0f00cfd869b6"
+    },
+    {
+      "path": ".researchops/state/audits/s1_synthetic_dynamic_reporting_headroom_v1_terminal_audit_20260820.json",
+      "sha256": "02ef958988dc5e044e1c11578d2ec9a8024ee431d5823093155cc54e0375d61d"
+    },
+    {
+      "path": "configs/experiments/s2_shared_local_reporter_actor_dev_v1.json",
+      "sha256": "9c0b04a2deaf06fd547e8c7d9dc3bb82201ada7ebf5c2b4502d4a77b77a3a906"
+    },
+    {
+      "path": ".researchops/state/audits/s2_shared_local_reporter_actor_dev_v1_terminal_audit_20260820.json",
+      "sha256": "1b1f4df420d418ef916dcbfdaba6a826e04c586ae2b770e23882de0d0e69cc41"
+    }
+  ]
+}

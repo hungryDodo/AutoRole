@@ -32,12 +32,17 @@ def main() -> None:
     parser.add_argument("--paper-eligible", action="store_true")
     args = parser.parse_args()
 
-    paper_eligible = bool(args.paper_eligible and args.run_kind == "official")
+    if args.paper_eligible:
+        parser.error(
+            "legacy manifests cannot self-declare paper eligibility; "
+            "register a separately frozen and validated evidence authority"
+        )
+
     path = write_run_manifest(
         args.out,
         {
             "run_kind": args.run_kind,
-            "paper_eligible": paper_eligible,
+            "paper_eligible": False,
             "task": args.task,
             "method": args.method,
             "seed": int(args.seed),

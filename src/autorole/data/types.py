@@ -316,6 +316,7 @@ class SensorGraphData:
         contract: Dict[str, Any] = {
             "method": method,
             "fit_split": "train_only",
+            "train_split_sha256": _split_sha256(split.train),
         }
         if q7_method:
             contract.update(
@@ -333,7 +334,6 @@ class SensorGraphData:
                     "profile": normalization_profile
                     or "mixed_analogue_binary_q7_v1",
                     "channel_semantics": semantics,
-                    "train_split_sha256": _split_sha256(split.train),
                     "analogue_transform": {
                         "method": "train_mean_q7_robust_symmetric",
                         "absolute_percentile": float(percentile),
@@ -364,8 +364,8 @@ class SensorGraphData:
         self.normalization = NormalizationStats(
             means, stds, list(self.channel_names), contract
         )
+        seal_normalization_stats(self.normalization)
         if method == "mixed_q7_semantic":
-            seal_normalization_stats(self.normalization)
             validated_normalization_stats(
                 self.normalization,
                 self.channel_names,

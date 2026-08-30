@@ -1,0 +1,44 @@
+{
+  "contract_id": "autorole-flocklab-prior-link-relay-headroom-july2019-v1",
+  "schema": "autorole.flocklab-prior-link-relay-headroom-contract.v1",
+  "evidence_class": "exploratory_real_link_trace_observability_headroom",
+  "hypothesis": "On July 2019 FlockLab SKY link traces, a centralized relay selector using only prior all-pairs PRR snapshots can improve expected two-hop delivery over a train-fitted static relay while keeping exactly one relay and two task-link transmissions per source/test.",
+  "stop_rule": "Use the first 74 tests only for sink/source/static fitting, the next 74 only to choose among four frozen analytic prior predictors, and the last 75 only once for evaluation. Pass requires at least 15 percent macro improvement, 5 of 6 contiguous evaluation-case wins, 60 of 75 individual test wins, at least 20 percent current-oracle headroom, at least 50 percent oracle-gap capture, at least 15 percent relay changes from static, and exact equal two-link task work. Failure closes this prior-observability route. Pass authorizes only design of paid/local observations; it does not authorize a learner, a fresh month, hardware, or a Pareto/role claim.",
+  "source": {
+    "archive_path": "/home/dodo/projects/datasets/flocklab_link_quality/_downloads/2019-07_preprocessed_all.zip",
+    "source_page": "https://zenodo.org/records/3731498",
+    "doi": "10.5281/zenodo.3731498",
+    "license": "CC BY 4.0",
+    "archive_sha256": "bb1f4d2f7a58c70b2a83c43d10ff24e100bcead0fd1684c650dffc83573b7298",
+    "archive_bytes": 13660728,
+    "opened_member": "2019-07/2019-07_FlockLab_sky.csv",
+    "unopened_member": "2019-07/2019-07_FlockLab_dpp-cc430.csv",
+    "later_months_opened": false
+  },
+  "experiment": {
+    "output_json": "outputs/exploratory/flocklab_prior_link_relay_headroom_july2019_v1.json",
+    "fit_tests": 74,
+    "tune_tests": 74,
+    "evaluation_tests": 75,
+    "direct_prr_max": 0.5,
+    "static_two_hop_prr_min": 0.5,
+    "daily_lag": 12,
+    "rolling_window": 12,
+    "blend_last_weight": 0.5,
+    "evaluation_cases": 6,
+    "min_macro_improvement": 0.15,
+    "min_positive_cases": 5,
+    "min_test_wins": 60,
+    "min_oracle_improvement": 0.2,
+    "min_oracle_gap_capture": 0.5,
+    "min_schedule_change": 0.15
+  },
+  "frozen_semantics": {
+    "source_scope": "Only the reviewed July 2019 preprocessed ZIP is pinned. The loader opens SKY only. CC430 and every later month remain unopened.",
+    "time": "Tests are strictly chronological. A causal predictor at test t sees only complete all-pairs PRR snapshots ending at t-1; the current-snapshot selector is privileged diagnostic only.",
+    "actions": "Every retained source selects exactly one relay distinct from source and sink. Static fitting and all ties are frozen from fit/tune only. No direct-vs-relay, reporter-count, route-length or payload action is exposed.",
+    "metric": "A path value is PRR(source,relay)*PRR(relay,sink), interpreted as independent-link expected two-hop delivery from two separately characterized directed edges. It is not an actual routed packet trace.",
+    "work": "All evaluated arms use exactly two task-link transmissions per source/test. The expensive all-pairs characterization sweep is common but excluded and therefore prevents any complete communication/energy Pareto claim.",
+    "claim_boundary": "A pass is centralized prior-link observability headroom on one real July trace. It authorizes only a future paid/local-observation design, not decentralization, learned role state, fresh-month generalization, physical radio behavior, MCU execution, energy or hardware."
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "contract_id": "autorole-causal-field-n50-n100-full-horizon-topology-exploration-v1",
+  "schema": "autorole.causal-field-large-scale-matrix-contract.v1",
+  "evidence_class": "exploratory_software_scale_coverage",
+  "hypothesis": "The existing causal-field task, unchanged five-policy roster and detailed routed network accounting execute without action-vector materialization at N=50/100 for H=0/1/2/3/adaptive on bounded-degree random-connected and sparse ring graphs.",
+  "stop_rule": "This is coverage, not a task-quality admission gate. Stop if any frozen topology is disconnected, any matrix cell cannot execute with the exact existing policy roster, any raw row lacks drop/retry/latency/TX/RX/listening accounting, semantic keyed pairing fails, or exact-K2 selection materializes a flat action vector. No learner, MARL, QAT or hardware step is authorized.",
+  "experiment": {
+    "output_json": "outputs/exploratory/causal_field_n50_n100_full_horizon_topology_exploration_v1.json",
+    "node_counts": [50, 100],
+    "horizons": [0, 1, 2, 3, "adaptive"],
+    "topologies": ["random_connected", "ring"],
+    "policies": ["best_static", "periodic", "legal_heuristic", "global_oracle", "h_hop_causal_oracle"],
+    "task_seeds": [151, 163, 179],
+    "topology_seeds": [5101, 5113, 5119],
+    "transport_seeds": [8101, 8111, 8117],
+    "steps": 24,
+    "report_budget": 2,
+    "payload_bytes": 4,
+    "drop_probability": 0.08,
+    "max_retries": 2,
+    "bitrate_bps": 1000000,
+    "keyed_transport": true,
+    "scale_invariant_field": true
+  },
+  "frozen_semantics": {
+    "task": "The existing moving Gaussian causal localization benchmark is unchanged except that task motion/amplitude and per-node background use separate RNG domains. Center and amplitude are bit-identical across N for one task seed; each common node's background stream is a bit-identical prefix across N.",
+    "seed_pairing": "Task, topology and transport seeds are three independent paired rosters. All five arms in one cell share exact field, graph and semantic keyed transport seeds. Key identity is logical step plus stable source node, never an arm-local packet ordinal.",
+    "actions": "Report budget is exact K=min(2,eligible candidate count). Every selected row is hard-checked for uniqueness, exact eligible count and membership in the actual-hop candidates. Every selected route is hard-checked never to return outside_horizon. Global and H-hop oracle combinations are streamed iterators; no 2^N or materialized flat action vector is permitted.",
+    "adaptive": "The existing adaptive rule selects only H0/1/2/3 from prior sink value and failure streak. It does not inspect current/future field or transport outcome. Best-static is fit train-only as four separate H0/H1/H2/H3 eligible node sets and indexes the frozen set by actual_hops; non-adaptive static fitting retains its original single-horizon behavior.",
+    "network": "CausalMesh uses DetailedEventNetworkBackend with 8 percent independent frame drop, up to two retries, one-megabit radio timing, nine-byte frame overhead, five-byte ACK, routed physical hops and semantic keyed outcomes. Raw and aggregate ledgers retain attempts, retries, TX/RX byte-hops, RX listening and latency p50/p95/p99/max.",
+    "topologies": "random_connected is connected with maximum degree four; ring is the second sparse control. H3 coverage is local on both and is not claimed as whole-network visibility.",
+    "boundary": "Software simulator scale and accounting coverage only. Existing policy names retain their original information boundaries. This contract does not establish superiority, decentralization, learned roles, MCU feasibility, energy or hardware behavior."
+  }
+}

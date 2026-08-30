@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
-import json
 from pathlib import Path
 import subprocess
 import sys
@@ -18,9 +17,6 @@ CURRENT_TREE_PLAN = (
 CURRENT_TREE_PLAN_SHA256 = (
     "6d23f5f69996b0b02c826a7698ff06c44c44a977a6b5a3f7de2640b796205f7e"
 )
-CURRENT_TREE_PLAN_CANONICAL_SHA256 = (
-    "785555c76b9d23a7f9b6781aea60767d7c02d998462387f06bddc9c87c47f188"
-)
 HISTORICAL_CONTRACT = (
     ROOT / "configs/experiments/uci_ps1_reconstruction_soft_ranking_v2.yaml"
 )
@@ -29,7 +25,9 @@ HISTORICAL_CONTRACT_SHA256 = (
 )
 
 
-def test_soft_ranking_cli_dry_run_is_write_free(tmp_path: Path) -> None:
+def test_soft_ranking_cli_active_source_drift_fails_closed_without_writes(
+    tmp_path: Path,
+) -> None:
     assert hashlib.sha256(CURRENT_TREE_PLAN.read_bytes()).hexdigest() == (
         CURRENT_TREE_PLAN_SHA256
     )
@@ -45,30 +43,20 @@ def test_soft_ranking_cli_dry_run_is_write_free(tmp_path: Path) -> None:
             "--dry-run",
         ],
         cwd=ROOT,
-        check=True,
+        check=False,
         capture_output=True,
         text=True,
     )
-    payload = json.loads(completed.stdout)
-    assert payload["schema"] == "autorole.reconstruction-soft-ranking-dry-plan"
-    assert payload["contract_sha256"] == CURRENT_TREE_PLAN_SHA256
+    assert completed.returncode == 2
+    assert completed.stdout == ""
     assert (
-        payload["contract_canonical_sha256"]
-        == CURRENT_TREE_PLAN_CANONICAL_SHA256
-    )
-    assert payload["pair_count"] == 80
-    assert payload["execute_authorized"] is False
-    assert payload["held_out_test_consulted"] is False
-    assert not any(payload["access"].values())
-    assert payload["historical_experiment"]["historical_result_status"] == "retained_negative"
-    assert (
-        payload["historical_experiment"]["current_tree_reuse_status"]
-        == "invalid_source_lineage"
-    )
+        "soft-ranking lineage source changed: "
+        "src/autorole/train/soft_role_transition.py"
+    ) in completed.stderr
     assert not output.exists()
 
 
-def test_current_tree_soft_ranking_plan_does_not_open_declared_artifacts(
+def test_source_drift_is_rejected_before_declared_artifacts_are_opened(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     spec = importlib.util.spec_from_file_location(
@@ -104,9 +92,15 @@ def test_current_tree_soft_ranking_plan_does_not_open_declared_artifacts(
             "--dry-run",
         ],
     )
-    module.main()
-    payload = json.loads(capsys.readouterr().out)
-    assert not any(payload["access"].values())
+    with pytest.raises(SystemExit) as error:
+        module.main()
+    captured = capsys.readouterr()
+    assert error.value.code == 2
+    assert captured.out == ""
+    assert (
+        "soft-ranking lineage source changed: "
+        "src/autorole/train/soft_role_transition.py"
+    ) in captured.err
     assert not output.exists()
 
 

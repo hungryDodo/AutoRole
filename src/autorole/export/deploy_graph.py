@@ -6,6 +6,11 @@ from typing import Protocol
 
 from autorole.hardware.compute_graph import DeployGraph, OpSpec, ScratchSpec, TensorSpec
 from autorole.models.conditional_execution import ConditionalHeadExecution
+from autorole.models.message_routing import (
+    HARD_DUAL_EXPERT_V1,
+    ROLE_GATED_RESIDUAL_V1,
+    message_head_mode_from_config,
+)
 from autorole.models.quant import (
     q7_quantization_contract_from_config,
     task_output_scale_log2_from_config,
@@ -67,6 +72,13 @@ def lower_autorole_cell(
     )
     contract = q7_quantization_contract_from_config(cfg)
     task_output_scale_log2 = task_output_scale_log2_from_config(cfg)
+    message_head_mode = message_head_mode_from_config(cfg)
+    hard_dual_expert = message_head_mode == HARD_DUAL_EXPERT_V1
+    role_gated_residual = message_head_mode == ROLE_GATED_RESIDUAL_V1
+    if hard_dual_expert:
+        role_message_condition = "hard_role_router_dual_expert_q7"
+    elif role_gated_residual:
+        role_message_condition = "continuous_role_q7_gated_residual_q8"
 
     state_input_dim = hidden + sensor_embed + 2 * msg_embed + 2
     state_hidden_dim = 2 * hidden
@@ -83,12 +95,33 @@ def lower_autorole_cell(
             "state_hidden", (hidden,), storage="external", mutable=True
         ),
         TensorSpec("role_latent", (roles,), storage="external"),
-        TensorSpec("outgoing", (message,), storage="external"),
+        TensorSpec(
+            "outgoing",
+            (message,),
+            storage="external",
+            mutable=hard_dual_expert or role_gated_residual,
+        ),
         TensorSpec("task_logits", (task,), storage="external"),
         TensorSpec("state_input", (state_input_dim,), bank="primary", mutable=True),
         TensorSpec("delta", (hidden,), bank="primary"),
         TensorSpec("role_logits", (roles,), bank="primary"),
-        TensorSpec("message_input", (hidden + roles,), bank="primary"),
+        TensorSpec(
+            (
+                "message_route_logits"
+                if hard_dual_expert
+                else "message_residual"
+                if role_gated_residual
+                else "message_input"
+            ),
+            (
+                2
+                if hard_dual_expert
+                else message
+                if role_gated_residual
+                else hidden + roles
+            ,),
+            bank="primary",
+        ),
         TensorSpec("sensor_input", (2 * sensor,), bank="secondary"),
         TensorSpec("sensor_hidden", (sensor_embed,), bank="secondary"),
         TensorSpec(
@@ -124,6 +157,7 @@ def lower_autorole_cell(
         relu: bool,
         predicate: str = "always",
         attrs: dict[str, int | str | bool] | None = None,
+        extra_inputs: tuple[str, ...] = (),
     ) -> OpSpec:
         op_attrs: dict[str, int | str | bool] = {"relu": relu}
         if attrs:
@@ -131,7 +165,7 @@ def lower_autorole_cell(
         return OpSpec(
             name=name,
             kind="dense_q7",
-            inputs=(input_name,),
+            inputs=(input_name, *extra_inputs),
             outputs=(output_name,),
             kernel_id=dense_kernel_id,
             scratch=dense_scratch,
@@ -208,45 +242,118 @@ def lower_autorole_cell(
                 inputs=("role_logits",),
                 outputs=("role_latent",),
             ),
-            OpSpec(
-                "message_head_pack",
-                "role_condition_pack",
-                inputs=("state_hidden", "role_latent"),
-                outputs=("message_input",),
-                predicate=message_predicate,
-                attrs={
-                    "role_message_condition": role_message_condition,
-                    **(
-                        {"off_output": "retain_previous"}
-                        if conditional.enabled
-                        else {}
-                    ),
-                },
-            ),
-            dense(
-                "message_head",
-                "message_input",
-                "outgoing",
-                relu=False,
-                predicate=message_predicate,
-                attrs={"off_output": "retain_previous"} if conditional.enabled else None,
-            ),
-            dense(
-                "task_head",
-                "state_hidden",
-                "task_logits",
-                relu=False,
-                predicate=task_predicate,
-                attrs={
-                    "task_output_scale_log2": task_output_scale_log2,
-                    **(
-                        {"off_output": "retain_previous"}
-                        if conditional.enabled
-                        else {}
-                    ),
-                },
-            ),
         ]
+    )
+    if hard_dual_expert:
+        route0_predicate = f"({message_predicate})&&message_route_index==0"
+        route1_predicate = f"({message_predicate})&&message_route_index==1"
+        ops.extend(
+            [
+                dense(
+                    "message_router",
+                    "role_latent",
+                    "message_route_logits",
+                    relu=False,
+                    predicate=message_predicate,
+                    attrs={"argmax_tie": "first"},
+                ),
+                dense(
+                    "message_expert0",
+                    "state_hidden",
+                    "outgoing",
+                    relu=False,
+                    predicate=route0_predicate,
+                    extra_inputs=("message_route_logits",),
+                    attrs={"route_index": 0},
+                ),
+                dense(
+                    "message_expert1",
+                    "state_hidden",
+                    "outgoing",
+                    relu=False,
+                    predicate=route1_predicate,
+                    extra_inputs=("message_route_logits",),
+                    attrs={"route_index": 1},
+                ),
+            ]
+        )
+    elif role_gated_residual:
+        ops.extend(
+            [
+                dense(
+                    "message_base",
+                    "state_hidden",
+                    "outgoing",
+                    relu=False,
+                    predicate=message_predicate,
+                ),
+                dense(
+                    "message_residual",
+                    "state_hidden",
+                    "message_residual",
+                    relu=False,
+                    predicate=message_predicate,
+                ),
+                OpSpec(
+                    "message_role_gate",
+                    "q7_q8_gated_saturating_add",
+                    inputs=("outgoing", "message_residual", "role_latent"),
+                    outputs=("outgoing",),
+                    predicate=message_predicate,
+                    attrs={
+                        "gate_action_index": 3,
+                        "gate_denominator": 255,
+                        "rounding": "magnitude_plus_127",
+                    },
+                ),
+            ]
+        )
+    else:
+        ops.extend(
+            [
+                OpSpec(
+                    "message_head_pack",
+                    "role_condition_pack",
+                    inputs=("state_hidden", "role_latent"),
+                    outputs=("message_input",),
+                    predicate=message_predicate,
+                    attrs={
+                        "role_message_condition": role_message_condition,
+                        **(
+                            {"off_output": "retain_previous"}
+                            if conditional.enabled
+                            else {}
+                        ),
+                    },
+                ),
+                dense(
+                    "message_head",
+                    "message_input",
+                    "outgoing",
+                    relu=False,
+                    predicate=message_predicate,
+                    attrs={"off_output": "retain_previous"}
+                    if conditional.enabled
+                    else None,
+                ),
+            ]
+        )
+    ops.append(
+        dense(
+            "task_head",
+            "state_hidden",
+            "task_logits",
+            relu=False,
+            predicate=task_predicate,
+            attrs={
+                "task_output_scale_log2": task_output_scale_log2,
+                **(
+                    {"off_output": "retain_previous"}
+                    if conditional.enabled
+                    else {}
+                ),
+            },
+        )
     )
     metadata = {
         "lowerer": "autorole_dense_cell_v1",
@@ -259,6 +366,7 @@ def lower_autorole_cell(
         "task_output_scale_log2": task_output_scale_log2,
         "role_mode": role_mode,
         "role_message_condition": role_message_condition,
+        "message_head_mode": message_head_mode,
     }
     if conditional.enabled:
         metadata["conditional_head_execution"] = conditional.as_dict()

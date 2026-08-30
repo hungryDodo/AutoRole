@@ -1,0 +1,43 @@
+{
+  "contract_id": "autorole-beijing-pm25-forecast-reporting-headroom-design-v1",
+  "schema": "autorole.beijing-pm25-headroom-contract.v1",
+  "evidence_class": "train_only_real_multistation_future_field_reporting_headroom",
+  "hypothesis": "On twelve real synchronized Beijing stations, an exact-K local current-innovation value rule can improve one-hour-ahead whole-field PM2.5 prediction over train-fitted static and round-robin schedules, with benefit that depends on correct current messages and cross-station decoder coupling.",
+  "stop_rule": "Use only March 2013 through February 2015. Fit the normalization, linear predictor and static subset on the first year; use March-August 2014 for the fixed tune gate and September 2014-February 2015 as six design-evaluation cases only after tune passes. Stop unless the local rule beats the strongest reference by 15 percent in at least 5/6 cases, beats its score-shuffle and diagonal-decoder ablations by 10 percent, captures half of the current-global teacher gap and changes schedules materially. A pass authorizes only a paid bid/network design. It does not open March 2015-February 2017, train a learner or authorize hardware.",
+  "source": {
+    "archive_path": "/home/dodo/projects/datasets/beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip",
+    "archive_sha256": "b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4",
+    "archive_bytes": 8192212,
+    "uci_id": 501,
+    "doi": "10.24432/C5RK5G",
+    "license": "CC BY 4.0",
+    "decoded_start": "2013-03-01T00:00:00",
+    "decoded_stop_exclusive": "2015-03-01T00:00:00",
+    "later_rows_reserved": true
+  },
+  "experiment": {
+    "output_json": "outputs/exploratory/beijing_pm25_forecast_reporting_headroom_design_v1.json",
+    "fit_stop": "2014-03-01T00:00:00",
+    "tune_stop": "2014-09-01T00:00:00",
+    "design_stop": "2015-03-01T00:00:00",
+    "reporters": 3,
+    "block_hours": 24,
+    "ridge": 0.01,
+    "min_tune_gain": 0.10,
+    "min_eval_gain": 0.15,
+    "min_teacher_gain": 0.15,
+    "min_ablation_gain": 0.10,
+    "evaluation_cases": 6,
+    "min_case_wins": 5,
+    "min_gap_capture": 0.50,
+    "min_schedule_change": 0.15
+  },
+  "frozen_semantics": {
+    "task": "Within each non-overlapping 24-hour fully observed contiguous block, exactly three stations report current PM2.5 after a common paid all-station block bootstrap. A train-only linear predictor estimates the next-hour twelve-station standardized PM2.5 field from the sink cache. Evaluation blocks are divided chronologically into six non-overlapping cases.",
+    "legal_local_rule": "Each node score is its squared current-minus-last-delivered innovation times a train-only static predictor-column norm. Top-K coordination is centralized and bid cost is not modeled in this first information diagnostic.",
+    "oracle_ladder": "The current-global teacher sees all current station values but no next-hour truth. The future-truth arm sees the next hour and is diagnostic only. Neither can authorize deployment.",
+    "collaboration_ablation": "Replay the exact local schedule through a separately fit diagonal temporal predictor. Full-versus-diagonal improvement diagnoses cross-station predictive coupling, not radio collaboration by itself.",
+    "work_boundary": "All primary schedules have identical report count and scalar payload count. Bid, routing, loss, retry, latency, RX-listening, sensing and compute energy are unmodeled, so no network or energy Pareto claim is possible.",
+    "deployment_boundary": "Stations are monitoring sites, not nRF52840 motes; no physical station topology is released or inferred. No learner, Q7, BLE, board, PPK2 or hardware action is authorized."
+  }
+}

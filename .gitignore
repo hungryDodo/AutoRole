@@ -87,6 +87,10 @@ paper/main.pdf
 paper/*.synctex.gz
 paper/*.toc
 
+# Local internal-review handoff retained in the repository root but not versioned.
+/AutoRole_internal_review_latest_20260826.zip
+/review_guidance/
+
 # Editor/OS files
 .DS_Store
 Thumbs.db

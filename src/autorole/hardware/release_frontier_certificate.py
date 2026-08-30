@@ -323,9 +323,17 @@ def _validate_static_ram(candidate: Mapping, resources: Mapping, estimates: Mapp
         raise ValueError("whole static RAM cannot contain its stacks and workspaces")
     return stack_bytes
 
-def validate_frontier_reports(report_root: str | Path) -> FrontierReportCertificate:
+def validate_frontier_reports(
+    report_root: str | Path,
+    *,
+    source_root: str | Path | None = None,
+) -> FrontierReportCertificate:
     root = Path(report_root)
-    repository = Path(__file__).resolve().parents[3]
+    repository = (
+        Path(__file__).resolve().parents[3]
+        if source_root is None
+        else Path(source_root).resolve()
+    )
     for relative, expected in FIRMWARE_SOURCE_SHA256.items():
         actual = hashlib.sha256((repository / relative).read_bytes()).hexdigest()
         if actual != expected:
@@ -527,13 +535,25 @@ def validate_numeric_matrix(
 
 def certify_release_frontier(
     report_root: str | Path,
+    *,
+    source_root: str | Path | None = None,
 ) -> ReleaseFrontierCertificate:
-    report = validate_frontier_reports(report_root)
+    report = validate_frontier_reports(report_root, source_root=source_root)
     from autorole.hardware.release_frontier_host import execute_numeric_matrix
     with tempfile.TemporaryDirectory(prefix="autorole-release-frontier-") as temporary:
-        evidence, execution = execute_numeric_matrix(report, temporary)
+        evidence, execution = execute_numeric_matrix(
+            report,
+            temporary,
+            source_root=source_root,
+        )
         from autorole.hardware.release_frontier_numeric import validate_execution_contract
-        numeric = validate_execution_contract(execution, evidence, report, temporary)
+        numeric = validate_execution_contract(
+            execution,
+            evidence,
+            report,
+            temporary,
+            source_root=source_root,
+        )
     return ReleaseFrontierCertificate(report, numeric, release_qualified=True)
 
 __all__ = [

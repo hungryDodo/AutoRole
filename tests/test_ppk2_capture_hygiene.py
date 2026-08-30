@@ -89,6 +89,7 @@ class DelayedStaleSerial:
 
 
 def test_capture_drains_delayed_binary_stream_before_metadata(tmp_path):
+    output_enabled_events: list[str] = []
     result = capture_source_meter(
         SourceCaptureConfig(
             port="/dev/fake",
@@ -100,6 +101,7 @@ def test_capture_drains_delayed_binary_stream_before_metadata(tmp_path):
             read_chunk_bytes=4,
         ),
         serial_factory=DelayedStaleSerial,
+        on_output_enabled=lambda: output_enabled_events.append("on"),
     )
 
     manifest = json.loads(result.manifest_path.read_text(encoding="utf-8"))
@@ -113,3 +115,4 @@ def test_capture_drains_delayed_binary_stream_before_metadata(tmp_path):
     assert manifest["power_profile"]["calibration_evidence_eligible"] is False
     assert DelayedStaleSerial.instance is not None
     assert DelayedStaleSerial.instance.closed
+    assert output_enabled_events == ["on"]

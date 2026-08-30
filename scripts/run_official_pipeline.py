@@ -156,6 +156,11 @@ def build_jobs(
     log_dir: Path,
     available_datasets: set[str] | None = None,
 ) -> list[Job]:
+    if args.paper_eligible:
+        raise ValueError(
+            "legacy official pipeline cannot self-declare paper eligibility; "
+            "run as preliminary and validate evidence separately"
+        )
     pretrain_checkpoint = getattr(args, "pretrain_checkpoint", None)
     pretrain_sha256 = getattr(args, "pretrain_checkpoint_sha256", None)
     if (pretrain_checkpoint is None) != (pretrain_sha256 is None):
@@ -259,8 +264,6 @@ def build_jobs(
                     cmd.extend([parent_flag, str(parent_path.relative_to(ROOT))])
                     if parent_stage in selected_methods:
                         dependencies = (f"{task_name}.{parent_stage}.seed_{seed}",)
-                if args.paper_eligible and args.profile == "official":
-                    cmd.append("--paper-eligible")
                 jobs.append(
                     Job(
                         job_name,
@@ -392,6 +395,12 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--task-from-config-name", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
+
+    if args.paper_eligible:
+        parser.error(
+            "legacy official pipeline cannot self-declare paper eligibility; "
+            "run as preliminary and validate evidence separately"
+        )
 
     matrix = _load_yaml(ROOT / args.matrix)
     available_datasets = None

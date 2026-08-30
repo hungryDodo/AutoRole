@@ -1,0 +1,130 @@
+{
+  "schema": "autorole.cmcd-message-contribution-proxy.dev.v1",
+  "schema_version": 1,
+  "contract_id": "autorole_cmcd_message_contribution_proxy_dev_v1",
+  "status": "frozen_owner_authorized_development_only",
+  "classification": "post_negative_route_falsifier_not_confirmatory_evidence",
+  "paper_eligible": false,
+  "hypothesis": "A small identity-free predictor of paired message benefit can schedule communication/message actions at 50 percent duty and improve participant-level macro-F1 over every equal-budget static, periodic and random schedule when executed through the same frozen dense P1 actor.",
+  "falsifier": "Stop the CMCD route when the participant-median gain is below +0.03, fewer than 6 of 8 opened participants have positive seed-mean gain, action shuffling removes less than half the median gain, or any schedule budget differs.",
+  "limitations": [
+    "The target is paired full-path message-ablation loss, not an exact single-node or single-action causal marginal.",
+    "P_01--P_08 are all development-visible; no row is a fresh confirmatory or paper result.",
+    "A pass permits only design of a full CMCD development contract, not opening P_09+, hardware escalation or a novelty claim."
+  ],
+  "authorization": {
+    "authority": "explicit_project_owner_authorization",
+    "recorded_from": "user_instruction_2026-08-18_execute_all_needed_experiments_without_waiting",
+    "scope": "software-only analysis of already opened P1 bytes; sequential CPU execution only"
+  },
+  "inputs": {
+    "route_survey_manifest": ".researchops/state/survey/post_p1_successor_evaluation_2026-08-18/manifest.json",
+    "route_survey_manifest_sha256": "c4dbde685e4edc460c7f2382265dbbb6af2b3da609039675b3aa627edb688636",
+    "p1_execution_design": "configs/experiments/p1_imu_har_il_actor_execution_v10.json",
+    "p1_execution_design_raw_sha256": "33baed09cc1d89050400ef129af299cc4aa233ba7deb3f35fc0de63b65065cba",
+    "p1_result": ".researchops/state/experiments/p1_imu_har_il_causal_actor_gate_v1_2026-08-18/result.json",
+    "p1_result_file_sha256": "65323d3e811a544f04c3bc45cd34a4de1257459560057fe4d2139dc688eafb24",
+    "p1_result_sha256": "3867ec3d3c9ccb436244106d5774ed071a84c4236cc686bad2419c969ebd25cc",
+    "normalization": ".researchops/state/experiments/p1_imu_har_il_causal_actor_gate_v1_2026-08-18/normalization.json",
+    "normalization_file_sha256": "845233b04d9213e26c4c069d36788d26c199271a8bed6390b6782aceb22debd9",
+    "normalization_sha256": "ef88237165eff1011222ba893bfdcb9232767d173a4b546ab35102880d8fa059",
+    "dense_checkpoint_file_sha256": {
+      "17": "1f04c44a7fb516a142fb99105556ab22b7a6a6ab199988c01f815df3f3278371",
+      "29": "cf0a255a1bf6ef1aad0f92471da0ddb610cfe584db8e4a9f11edab080ae2bacb",
+      "43": "65d9519da4ea18d5eab6c139f1c5d79cf9a96149fde1f6bd86ef9771afbf561a"
+    }
+  },
+  "participants": {
+    "development": ["P_01", "P_02", "P_03", "P_04", "P_05", "P_06", "P_07", "P_08"],
+    "development_use": "leave-one-opened-participant-out only; every participant is already outcome-visible from P1 lineage",
+    "statistical_unit": "participant",
+    "sealed": "P_09--P_50"
+  },
+  "teacher_seeds": [17, 29, 43],
+  "method": {
+    "target": "per-window per-node cross_entropy(global_message_ablation)-cross_entropy(full_dense_messages)",
+    "predictor_inputs": "current normalized local 45-vector only",
+    "forbidden_predictor_inputs": [
+      "activity or evaluator label",
+      "participant identity",
+      "node identity or source path",
+      "peer values or outputs",
+      "future rows"
+    ],
+    "feature_map": "[constant, x, x_squared] in fixed order; 91 coefficients",
+    "fit": "closed-form ridge on seven participants; held participant excluded by sufficient-statistic subtraction",
+    "ridge_coefficient": 0.1,
+    "communication_duty": 0.5,
+    "candidate_schedule": "global deterministic top half predicted target per participant/activity",
+    "actions_fixed_on": ["sensing", "compute", "task"],
+    "actions_scheduled_together": ["communication", "message"],
+    "checkpoint_selection": "none; exact final P1 dense checkpoint only"
+  },
+  "controls": {
+    "static": "first half of nodes always on; same global action count",
+    "periodic": "time-node checkerboard; same global action count",
+    "random": "deterministic PCG64 half of time-node cells; same global action count",
+    "intervention": "deterministic per-step node rotation of the candidate schedule; same count"
+  },
+  "analysis": {
+    "cell": "development participant x teacher seed",
+    "metric": "mean six-node four-class macro-F1 across the four frozen activities",
+    "primary_delta": "candidate minus maximum of static, periodic and random in the same cell",
+    "participant_aggregation": "mean primary delta across three teacher seeds, then median across eight participants",
+    "clauses": {
+      "participant_median_delta_ge_0_03": 0.03,
+      "positive_participants_ge_6_of_8": 6,
+      "shuffle_median_loss_ge_half_primary_gain": 0.5,
+      "all_schedule_budgets_equal": true
+    },
+    "decision": "all clauses PASS_ADVANCE_TO_FULL_CMCD_DESIGN; otherwise FAIL_STOP_CMCD_MESSAGE_PROXY",
+    "report_all_cells": true,
+    "post_hoc_changes": "forbidden"
+  },
+  "execution": {
+    "execute_authorized": true,
+    "seed_order": [17, 29, 43],
+    "run_roots": ["primary", "independent_replay_v1"],
+    "one_seed_per_process": true,
+    "max_child_seconds": 55,
+    "runtime_workers": 1,
+    "numerical_threads": 1,
+    "concurrent_heavy_jobs": 1,
+    "build_jobs_max": 2,
+    "device": "cpu",
+    "dtype": "float32 actor and float64 ridge sufficient statistics",
+    "network": false,
+    "hardware": false,
+    "retries": 0
+  },
+  "publication": {
+    "primary_root": ".researchops/state/experiments/cmcd_message_contribution_proxy_dev_v1_2026-08-18",
+    "replay_root": ".researchops/state/experiments/cmcd_message_contribution_proxy_dev_v1_2026-08-18/independent_replay_v1",
+    "seed_files": "seed_017.json, seed_029.json, seed_043.json",
+    "result_file": "result.json",
+    "create_once": true,
+    "independent_replay_byte_equal_required": true
+  },
+  "claim_allowlist": [
+    "development-only predictability of the fixed paired message-ablation proxy",
+    "development-only equal-budget schedule comparison on P_01--P_08"
+  ],
+  "claim_denylist": [
+    "exact causal marginal contribution",
+    "fresh held-out validation or generalization",
+    "CMCD novelty or superiority",
+    "paper eligibility or A-tier sufficiency",
+    "int8, MCU, direct radio, energy, power, hardware or physical deployment"
+  ],
+  "code_manifest": [
+    {"path": "src/autorole/experiment/cmcd_message_contribution_proxy.py", "sha256": "d607214d67886a85523acbce7ba0f0a708176fc70adc208311865a1ede8bb98a"},
+    {"path": "scripts/run_cmcd_message_contribution_proxy_v1.py", "sha256": "21d677db9295ee49eb5fc3d4e296a3b7bce883358de43ad3bd10e5e43b5832dd"},
+    {"path": "scripts/finalize_cmcd_message_contribution_proxy_v1.py", "sha256": "55b8eac548c8c99f2903f7e325193b288259086d475a8a750026b93844f78efc"},
+    {"path": "scripts/validate_cmcd_message_contribution_proxy_v1.py", "sha256": "708f53f5c40c405a07349b695f86f41e840ebbf9414ec6b2f872b5a7b7b9255b"}
+  ],
+  "engineering_spec": {
+    "path": ".researchops/state/engineering/cmcd_message_contribution_proxy_dev_2026-08-18/spec.json",
+    "file_sha256": "8735f645f032a9679f5b96d7140183eb57d4c5779923ac0b1450bdabae6057e6",
+    "spec_hash": "48a49434fc32c31a481ef12f3c07106c659e7165441d70b9809e00aba08d1ca6"
+  }
+}

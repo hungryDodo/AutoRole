@@ -1,0 +1,168 @@
+{
+  "schema": "autorole.p0-suite-support-manifest.v1",
+  "schema_version": 1,
+  "files": [
+    {
+      "path": "data/processed/official/indoor_fire_detection/data.npz",
+      "sha256": "75711fb4b2b250122eee1eb779cf0d9401c7164f366be2dce08b22961422ccde",
+      "size_bytes": 1343360,
+      "mode": "0664"
+    },
+    {
+      "path": "data/processed/official/indoor_fire_detection/metadata.json",
+      "sha256": "1ecafc938c552333dc74204a197fc75de38a58bcb25262c27625b426891a362f",
+      "size_bytes": 405312,
+      "mode": "0664"
+    },
+    {
+      "path": "data/processed/official/intel_full/data.npz",
+      "sha256": "f4f5d819b59dba2681337481469e1ebe0c03ea28949c3f8ea3973ab30d4ecd7b",
+      "size_bytes": 13566759,
+      "mode": "0664"
+    },
+    {
+      "path": "data/processed/official/intel_full/metadata.json",
+      "sha256": "137540b03ea3d48790cd2ab90673487abe7d0c4298ca59ff9cd4fac394fe0e31",
+      "size_bytes": 842073,
+      "mode": "0664"
+    },
+    {
+      "path": "data/processed/official/kaist_vibration_features/data.npz",
+      "sha256": "a7b0c56cdee62be2cec87de567d167c35f5e703161dc961aefdc24d954107aa8",
+      "size_bytes": 3044308,
+      "mode": "0664"
+    },
+    {
+      "path": "data/processed/official/kaist_vibration_features/metadata.json",
+      "sha256": "065e60f0eb4784c959fcfa7cf45821c257441df8cffbb875f2fc76aaa88c9465",
+      "size_bytes": 1123887,
+      "mode": "0664"
+    },
+    {
+      "path": "data/processed/official/metropt3_apu/data.npz",
+      "sha256": "2d306c73311ee54a0d57cdf348113057a9c6df7bc9159733f10ce9666b6ed1e1",
+      "size_bytes": 19815677,
+      "mode": "0664"
+    },
+    {
+      "path": "data/processed/official/metropt3_apu/metadata.json",
+      "sha256": "00b77b28afe165239bf08ac22f480caee74678e67721138a748ad29fe231a536",
+      "size_bytes": 19322,
+      "mode": "0664"
+    },
+    {
+      "path": "data/processed/official/uci_hydraulic_pressure/data.npz",
+      "sha256": "677db02b9f5146939c758e674bbca829631f56c6f7672c68c8dc1a10d9581970",
+      "size_bytes": 2459038,
+      "mode": "0664"
+    },
+    {
+      "path": "data/processed/official/uci_hydraulic_pressure/metadata.json",
+      "sha256": "2e8292568237ffb5319df3ca31a2a31add71f1d5c37c52fa1bd7435c3cb0268e",
+      "size_bytes": 3139225,
+      "mode": "0664"
+    },
+    {
+      "path": "data/processed/official/uci_hydraulic_ps1_graphprop16/data.npz",
+      "sha256": "c1bcd0fe2f7252f29deb7248f7a690d46fb6523e7c5728aaf767e32972fd692f",
+      "size_bytes": 7563595,
+      "mode": "0664"
+    },
+    {
+      "path": "data/processed/official/uci_hydraulic_ps1_graphprop16/metadata.json",
+      "sha256": "754fac83515b77c3cdd2d29ecb2826e032b144756f25802678c6fd2003a56e4b",
+      "size_bytes": 1661338,
+      "mode": "0664"
+    },
+    {
+      "path": "runs/ctde_unified_recipe_5ds/20260819T174112Z/independent_replay_v1/results.json",
+      "sha256": "34cc0424f494c16ad67197fd95de15259734bfeb8ee0d221bb8786353bb81057",
+      "size_bytes": 2236,
+      "mode": "0664"
+    },
+    {
+      "path": "runs/ctde_unified_recipe_5ds/20260819T174112Z/results.json",
+      "sha256": "34cc0424f494c16ad67197fd95de15259734bfeb8ee0d221bb8786353bb81057",
+      "size_bytes": 2236,
+      "mode": "0664"
+    },
+    {
+      "path": "runs/ctde_unified_recipe_multiseed/20260819T174357Z/independent_replay_v1/results.json",
+      "sha256": "511e234378571578fe46d1a295dfa70fa2592f4b230386cde560f5aaaeb97c27",
+      "size_bytes": 8326,
+      "mode": "0664"
+    },
+    {
+      "path": "runs/ctde_unified_recipe_multiseed/20260819T174357Z/results.json",
+      "sha256": "511e234378571578fe46d1a295dfa70fa2592f4b230386cde560f5aaaeb97c27",
+      "size_bytes": 8326,
+      "mode": "0664"
+    },
+    {
+      "path": "runs/ctde_unified_recipe_multiseed/20260819T174357Z/run_meta.json",
+      "sha256": "5b32744c0d1425e9e504c6eb46388da5164ce0f5196952d90d1b7287a618a6b8",
+      "size_bytes": 1759,
+      "mode": "0664"
+    },
+    {
+      "path": "runs/multitask/_exploratory/uci_ps1_graphprop16_qat_seed13_e4_taskscale2_v1/multitask_qat.pt",
+      "sha256": "54b65242362a648fa7eca916fcb840800bb3be3508d5c2440a64704a9b5c4eb8",
+      "size_bytes": 54799,
+      "mode": "0664"
+    },
+    {
+      "path": "runs/multitask/_exploratory/uci_ps1_graphprop16_qat_seed23_e4_taskscale2_v1/multitask_qat.pt",
+      "sha256": "8109d0469fc97341ed89e8f636f58f82e843a0d2a2aa78803591a8ef9244c74e",
+      "size_bytes": 54799,
+      "mode": "0664"
+    },
+    {
+      "path": "runs/multitask/_exploratory/uci_ps1_graphprop16_qat_seed7_e4_taskscale2_v1/multitask_qat.pt",
+      "sha256": "8677fb223712939b615eb4a86a94962be539237eec42fe414f6013cb4d6d0b8a",
+      "size_bytes": 54799,
+      "mode": "0664"
+    },
+    {
+      "path": "runs/n0/_exploratory/n0_executable_resource_screen_v1.json",
+      "sha256": "66b4da04126bda8a88cf1e06b3ecbb4fe2b0953b16e0274e279ea171d25a1de8",
+      "size_bytes": 48983,
+      "mode": "0600"
+    },
+    {
+      "path": "runs/n0/_exploratory/n0_uci_optimization_capacity_followup_v1.json",
+      "sha256": "0a38715338690cbae340d7304901e15ed11d79bdc8ce0a84883f5988f3542a28",
+      "size_bytes": 9670972,
+      "mode": "0600"
+    },
+    {
+      "path": "runs/n0/_exploratory/n0_uci_proxy_quality_screen_v1.json",
+      "sha256": "fcee054baced36a2efc55197b0a0f5e4939d855e5abeeac44d5145be6763d6f0",
+      "size_bytes": 3018770,
+      "mode": "0600"
+    },
+    {
+      "path": "runs/opportunity/_exploratory/opportunity_local_selector_gate_v1.json",
+      "sha256": "c468a28f64cd0bc1d7b013632a5b0934cc4f8c5f7c37827ffc583f13b9bdc127",
+      "size_bytes": 3821371,
+      "mode": "0664"
+    },
+    {
+      "path": "runs/opportunity/_exploratory/opportunity_residual_selector_gate_v2.json",
+      "sha256": "94ae25a5df0ffc6dd019cb0a86146b1e126f80625da9b18f91a128217ef8eceb",
+      "size_bytes": 4563673,
+      "mode": "0600"
+    },
+    {
+      "path": "runs/reconstruction_ctde/_exploratory/uci_ps1_counterfactual_q_v1_seed7.json",
+      "sha256": "6dafdef4d6ae6729dc1b919a831b775e46dd099ba9365baf3f3250067b8435e0",
+      "size_bytes": 34017,
+      "mode": "0664"
+    },
+    {
+      "path": "runs/reconstruction_ctde/_exploratory/uci_ps1_credit_probe_v1.json",
+      "sha256": "a53a0a60bd1cf07ea1b4c936f0075ae86d5b9e89956b380d1a40ad5402d4c38c",
+      "size_bytes": 649628,
+      "mode": "0664"
+    }
+  ]
+}

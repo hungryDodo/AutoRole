@@ -3,7 +3,7 @@ artifact_policy:
   smoke_run_root: runs/_smoke
   official_processed_root: data/processed/official
   official_run_root: runs/official
-  paper_eligible_requires_manifest: true
+  legacy_pipeline_paper_eligible: false
   forbid_smoke_in_paper_tables: true
 
 seeds: [7, 13, 23, 42, 101]

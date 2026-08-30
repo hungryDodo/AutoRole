@@ -59,6 +59,11 @@ def main() -> None:
         help="Required expected SHA-256 when --pretrain-checkpoint is supplied.",
     )
     args = parser.parse_args()
+    if args.paper_eligible:
+        parser.error(
+            "legacy staged training cannot self-declare paper eligibility; "
+            "validate evidence separately after execution"
+        )
     try:
         cfg = apply_overrides(load_config(args.config), args.overrides)
     except ValueError as error:

@@ -12,6 +12,7 @@ import pytest
 import torch
 
 from autorole.data.types import SensorGraphData, SplitInfo, save_sensor_graph
+from autorole.experiment.manifest import write_run_manifest
 from autorole.train.checkpoint_evaluation import (
     evaluation_protocol_current,
     reevaluate_stage_checkpoint,
@@ -509,6 +510,40 @@ def test_pipeline_accepts_explicit_per_stage_epoch_budgets(tmp_path: Path) -> No
         budget(["qat=4", "qat=8"], 2)
     with pytest.raises(ValueError, match="positive"):
         budget(["student=0"], 2)
+
+
+def test_legacy_paper_eligibility_self_declaration_fails_closed(tmp_path: Path) -> None:
+    matrix = PIPELINE["_load_yaml"]("configs/official_runs.yaml")
+    args = SimpleNamespace(paper_eligible=True)
+    with pytest.raises(ValueError, match="cannot self-declare"):
+        PIPELINE["build_jobs"](args, matrix, tmp_path / "logs")
+
+    processed = _processed_fixture(tmp_path)
+    output = tmp_path / "must_not_publish"
+    with pytest.raises(ValueError, match="cannot self-declare"):
+        train_official_stage(
+            "teacher",
+            _config(),
+            str(processed),
+            str(output),
+            task="labelled_event_detection",
+            method="teacher",
+            seed=11,
+            epochs=1,
+            max_steps=1,
+            device="cpu",
+            run_kind="official",
+            paper_eligible=True,
+        )
+    assert not output.exists()
+
+    manifest_output = tmp_path / "must_not_register"
+    with pytest.raises(ValueError, match="cannot self-declare"):
+        write_run_manifest(
+            manifest_output,
+            {"run_kind": "official", "paper_eligible": True},
+        )
+    assert not manifest_output.exists()
 
 
 def test_pipeline_skips_only_absent_unrequested_manual_data(

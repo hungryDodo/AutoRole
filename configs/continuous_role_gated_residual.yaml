@@ -1,0 +1,11 @@
+include: qat_q7_smoke.yaml
+
+roles:
+  mode: continuous
+
+model:
+  # The continuous message action coordinate modulates outgoing content through
+  # an exact Q7-by-Q8 residual. Scheduling remains a separate runtime contract.
+  message_head_mode: role_gated_residual_v1
+  conditional_head_execution:
+    mode: disabled

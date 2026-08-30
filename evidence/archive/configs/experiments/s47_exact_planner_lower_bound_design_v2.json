@@ -1,0 +1,133 @@
+{
+  "schema": "autorole.s47-exact-planner-lower-bound.design.v2",
+  "schema_version": 2,
+  "design_id": "autorole_s47_exact_planner_lower_bound_design_v2",
+  "contract_id": "autorole_s47_exact_planner_lower_bound_v2",
+  "status": "frozen_before_v2_boundary_helper_or_execution",
+  "classification": "software_only_v1_coverage_correction",
+  "paper_eligible": false,
+  "v1_terminal_lineage": {
+    "contract_id": "autorole_s47_exact_planner_lower_bound_v1",
+    "design_sha256": "908c60f4a4624fe6e65ac96dbb1328b5508d0ab338b4f6925adefa4007b86d7d",
+    "result_sha256": "202337f44e62660d942f13e0299e3b3ad9b6aebd6ef032e33cc4ea1aad706656",
+    "terminal_audit_sha256": "be258d64566a1991d8c02290202ff4b94851cccbeb09a0d583f967337a444000",
+    "terminal_registry": "configs/experiments/terminal_namespace_registry_v66.json",
+    "v1_status": "terminal_FAIL_missing_equality_boundary_coverage",
+    "v1_remains_terminal_regardless_of_v2": true
+  },
+  "only_authorized_delta": "Factor the already frozen partial >= incumbent predicate into one internal helper used by the production branch and expose that same helper only in audit builds. Execute explicit lower, equality and greater truth-table rows. No algorithm, threshold, corpus, pair order, model, arithmetic or work metric may change.",
+  "frozen_unchanged_contract": {
+    "random_property_seed": 47047,
+    "random_cases_per_pair_count": 8192,
+    "eligible_pair_counts": [
+      1,
+      4,
+      10
+    ],
+    "retained_artifact_seeds": [
+      8803,
+      8819,
+      8821
+    ],
+    "trace_steps": 64,
+    "hidden_reset_each_step": [
+      false,
+      true
+    ],
+    "role_roll_from_step": [
+      null,
+      32
+    ],
+    "full_pair_count_mean_skip_fraction_min": 0.2,
+    "four_pair_count_mean_skip_fraction_min": 0.05,
+    "one_pair_count_bound_skip_fraction_exact": 0.0,
+    "retained_trace_multi_pair_skip_fraction_min": 0.1,
+    "integer_sqrt_evaluation_increase_max": 0,
+    "planner_proxy_mean_reduction_full_pair_min": 0.05,
+    "per_case_planner_proxy_regression_max": 0.05,
+    "all_exposed_bytes_must_match": true
+  },
+  "explicit_boundary_gate": {
+    "helper": "planner_bound_cannot_beat(partial, incumbent)",
+    "actual_production_branch_must_call_helper": true,
+    "truth_table": [
+      {
+        "partial": 99,
+        "incumbent": 100,
+        "expected": false
+      },
+      {
+        "partial": 100,
+        "incumbent": 100,
+        "expected": true
+      },
+      {
+        "partial": 101,
+        "incumbent": 100,
+        "expected": true
+      },
+      {
+        "partial": 0,
+        "incumbent": 0,
+        "expected": true
+      },
+      {
+        "partial": 9223372036854775806,
+        "incumbent": 9223372036854775807,
+        "expected": false
+      },
+      {
+        "partial": 9223372036854775807,
+        "incumbent": 9223372036854775807,
+        "expected": true
+      }
+    ]
+  },
+  "v1_implementation_closure": [
+    {
+      "path": "firmware/nrf52840/src/q7_structured_role.cpp",
+      "sha256": "3063606f4d1ca7104f8561da7f3211b2d17ebd01473e9ef02a79788aa6c6bc7a"
+    },
+    {
+      "path": "firmware/nrf52840/src/q7_structured_role_planner.inc",
+      "sha256": "d21c50be4adbd1d0845725037d48d50f075ad94f8a36ba18305d7ffdd8012ebe"
+    },
+    {
+      "path": "firmware/nrf52840/src/q7_structured_role_planner_cache.inc",
+      "sha256": "e9662309e4a43d2a86f7f9f8cdabc372fa648efb91ccff3967cfd87863d81e4c"
+    },
+    {
+      "path": "firmware/nrf52840/src/q7_structured_role_planner_bound.inc",
+      "sha256": "3e5a05b27d34b42e760300bd95621548a284f679c73912669e5057f5f543f6db"
+    }
+  ],
+  "decision_rule": {
+    "pass": "PASS_S47_EXACT_PLANNER_LOWER_BOUND_V2",
+    "fail": "FAIL_STOP_S47_EXACT_PLANNER_LOWER_BOUND_V2",
+    "pass_requires": [
+      "all v1 semantic parity checks rerun and pass",
+      "all unchanged work thresholds except random equality occurrence pass",
+      "the exact production predicate helper passes every explicit truth-table row",
+      "random equality occurrence remains a diagnostic and is not reinterpreted"
+    ],
+    "on_fail": "consume v2 and stop this lower-bound family without another coverage or threshold repair",
+    "on_pass": "select v2 bytes for only one separately frozen matched existing-board runtime comparison"
+  },
+  "execution": {
+    "single_software_primary_authorized": true,
+    "task_values_authorized": false,
+    "training_authorized": false,
+    "hardware_authorized": false,
+    "network": false,
+    "external_data": false,
+    "external_sensor_required": false,
+    "runtime_workers": 1,
+    "numerical_threads": 1
+  },
+  "claim_boundary": [
+    "V2 corrects one missing pre-frozen boundary test; it does not convert v1 into a PASS or discard its receipt.",
+    "V2 retains the same controller, task semantics, integer arithmetic, random corpus and work thresholds.",
+    "A PASS proves byte equality and deterministic planner work reduction, not measured runtime, current, energy or Pareto superiority.",
+    "No task data, board, PPK2, radio, VL53L1X or other external sensor is used."
+  ]
+}

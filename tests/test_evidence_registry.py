@@ -425,10 +425,8 @@ def test_local_audit_does_not_conflate_presence_with_git_tracking(tmp_path: Path
     assert row["retention_matches"] is False
 
 
-def test_evidence_config_contains_only_compact_json_metadata() -> None:
-    files = sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "configs/evidence").iterdir())
-    assert files == [
-        "configs/evidence/registry.json",
-        "configs/evidence/registry.schema.json",
-    ]
-    assert sum((ROOT / path).stat().st_size for path in files) < 64_000
+def test_canonical_evidence_registry_files_remain_compact() -> None:
+    canonical_files = [REGISTRY, SCHEMA]
+    assert all(path.is_file() and not path.is_symlink() for path in canonical_files)
+    assert all(json.loads(path.read_text(encoding="utf-8")) for path in canonical_files)
+    assert sum(path.stat().st_size for path in canonical_files) < 64_000

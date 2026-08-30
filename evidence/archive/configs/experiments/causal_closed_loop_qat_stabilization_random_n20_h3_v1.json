@@ -1,0 +1,38 @@
+{
+  "contract_id": "autorole-causal-closed-loop-qat-stabilization-random-n20-h3-v1",
+  "schema": "autorole.causal-closed-loop-qat-contract.v1",
+  "evidence_class": "exploratory_not_confirmatory",
+  "protocol": "float recurrent warm start; frozen train-calibrated power-of-two scales; STE fake quant; listwise teacher ranking plus fixed action margin; one train-only closed-loop state-aggregation round; blind validation",
+  "decision_rule": "retain only if mean QAT headroom capture is positive, at least two of three validation seeds have positive capture, and QAT preserves at least 50% of float mean capture; otherwise stop this quantization route for architecture redesign",
+  "explicit_non_claims": [
+    "MCU or C++ bit-exact parity",
+    "deployed integer accumulator or nonlinear LUT parity",
+    "deployed latency, memory, radio, or energy"
+  ],
+  "closed_loop": {
+    "node_count": 20,
+    "horizon": 3,
+    "topology": "random_connected",
+    "topology_seed": 20260825,
+    "steps": 128,
+    "train_seeds": [101, 103, 107, 109, 113, 127],
+    "validation_seeds": [211, 223, 227],
+    "epochs": 100,
+    "learning_rate": 0.003,
+    "temperature": 0.05,
+    "drop_probability": 0.08,
+    "max_retries": 2,
+    "payload_bytes": 4,
+    "student_kind": "recurrent_current"
+  },
+  "qat": {
+    "qat_epochs": 30,
+    "aggregation_rounds": 1,
+    "aggregation_epochs_per_round": 20,
+    "qat_learning_rate": 0.0003,
+    "action_margin": 0.05,
+    "action_margin_weight": 0.1,
+    "gradient_clip_norm": 1.0,
+    "minimum_float_capture_preservation": 0.5
+  }
+}

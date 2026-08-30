@@ -188,10 +188,10 @@ def train_official_stage(
         )
     torch.manual_seed(int(seed))
     data = load_sensor_graph(processed)
-    if paper_eligible and data.metadata.get("split_paper_eligible") is False:
+    if paper_eligible:
         raise ValueError(
-            "processed split is exploratory; complete the declared multi-fold protocol "
-            "before marking a run paper-eligible"
+            "legacy staged training cannot self-declare paper eligibility; "
+            "register a separately frozen and validated evidence authority after execution"
         )
     cfg = stage_config_for_data(cfg, data, task, stage)
     cfg["seed"] = int(seed)

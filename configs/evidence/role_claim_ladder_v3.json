@@ -1,0 +1,301 @@
+{
+  "schema": "autorole.role-claim-ladder.v3",
+  "schema_version": 3,
+  "status": "frozen_artifact_only_audit_post_s1_s2_s3_execution",
+  "paper_eligible": false,
+  "supersedes": "c7f516f36b46a14cab404732c2c58ce94cd0d6ca1bafda8d8dfa1bd55a4f4eca",
+  "supersedes_path": "configs/evidence/role_claim_ladder_v2.json",
+  "criteria": [
+    "real_task_source",
+    "dynamic_headroom",
+    "legal_local_actionability",
+    "equal_budget_advantage",
+    "intervention_attribution",
+    "prospective_statistics",
+    "deployable_int8",
+    "physical_task_execution",
+    "direct_radio",
+    "calibrated_energy"
+  ],
+  "status_semantics": {
+    "PASS_<...>": "the route passes the criterion with bound evidence",
+    "FAIL_<...>": "the route fails the criterion with bound evidence",
+    "UNKNOWN_NOT_EXECUTED": "no execution was attempted in the bound evidence",
+    "UNKNOWN_NO_LOCAL_ACTOR_GATE": "no local actor gate exists in the bound evidence",
+    "UNKNOWN_ORACLE_NOT_DEPLOYABLE": "an oracle exists but cannot be deployed as a local policy",
+    "DEVELOPMENT_ONLY_<...>": "the bound evidence is development-only and not paper-eligible",
+    "SYNTHETIC_ONLY_<...>": "the bound evidence is synthetic and not paper-eligible",
+    "DESIGN_ONLY_FROZEN_NO_EXECUTION": "the bound contract is design-only frozen with no execution",
+    "GAUNTLET_ACCEPTED_NO_EXECUTION": "the bound contract's Gauntlet pre-flight is accepted but no execution occurred",
+    "SYNTHETIC_EXECUTED_FAIL_STOP_<...>": "the bound contract was owner-authorized executed and the frozen gate produced FAIL_STOP_*",
+    "SYNTHETIC_EXECUTED_PASS_DESIGN_GATE": "the bound contract was owner-authorized executed and the frozen gate produced PASS_DESIGN_GATE_*",
+    "NOT_APPLICABLE": "the criterion does not apply to this route"
+  },
+  "routes": [
+    {
+      "route_id": "indoor_fire_spatial_oracle",
+      "artifact_paths": [
+        "runs/fire_cv/_exploratory/indoor_fire_spatial_oracle_gate_v1.json"
+      ],
+      "statuses": {
+        "real_task_source": "PASS_REAL_INDOOR_FIRE_SOURCE",
+        "dynamic_headroom": "PASS_TARGET_AWARE_ORACLE_GAIN",
+        "legal_local_actionability": "UNKNOWN_NO_LOCAL_ACTOR_GATE",
+        "equal_budget_advantage": "UNKNOWN_ORACLE_NOT_DEPLOYABLE",
+        "intervention_attribution": "FAIL_DYNAMICITY_THRESHOLD",
+        "prospective_statistics": "DEVELOPMENT_ONLY_FOUR_GROUP_GATE",
+        "deployable_int8": "UNKNOWN_NOT_EXECUTED",
+        "physical_task_execution": "UNKNOWN_NOT_EXECUTED",
+        "direct_radio": "UNKNOWN_NOT_EXECUTED",
+        "calibrated_energy": "UNKNOWN_NOT_EXECUTED"
+      },
+      "claim_boundary": "Oracle headroom is positive but the frozen dynamicity gate fails; no deployable local policy or physical join follows."
+    },
+    {
+      "route_id": "kaist_persistent_dropout",
+      "artifact_paths": [
+        "runs/kaist_dynamicity/_exploratory/persistent_dropout_gate_v1.json"
+      ],
+      "statuses": {
+        "real_task_source": "PASS_REAL_KAIST_SOURCE",
+        "dynamic_headroom": "FAIL_FROZEN_STATIC_AND_LOCAL_HEADROOM_GATES",
+        "legal_local_actionability": "FAIL_LOCAL_BID_AND_SHUFFLE_ATTRIBUTION",
+        "equal_budget_advantage": "FAIL_LOCAL_BID_GAIN",
+        "intervention_attribution": "FAIL_STATE_SHUFFLE_RETAINS_GAIN",
+        "prospective_statistics": "DEVELOPMENT_ONLY_FIFTEEN_SOURCE_FILES",
+        "deployable_int8": "FAIL_NO_INTEGER_BIDDER_PARITY",
+        "physical_task_execution": "UNKNOWN_NOT_EXECUTED",
+        "direct_radio": "UNKNOWN_NOT_EXECUTED",
+        "calibrated_energy": "UNKNOWN_NOT_EXECUTED"
+      },
+      "claim_boundary": "The fixed local bidder is small, below local, and not shuffle-attributable; stop without tuning."
+    },
+    {
+      "route_id": "switched_reliability_v1",
+      "artifact_paths": [
+        "runs/synthetic_dynamicity/_exploratory/switched_reliability_gate_v1.json"
+      ],
+      "statuses": {
+        "real_task_source": "SYNTHETIC_ONLY_SYNTHETIC_DYNAMICITY",
+        "dynamic_headroom": "FAIL_FROZEN_STATIC_AND_LOCAL_HEADROOM_GATES",
+        "legal_local_actionability": "UNKNOWN_NO_LOCAL_ACTOR_GATE",
+        "equal_budget_advantage": "FAIL_LOCAL_BID_GAIN",
+        "intervention_attribution": "FAIL_STATE_SHUFFLE_RETAINS_GAIN",
+        "prospective_statistics": "DEVELOPMENT_ONLY_SYNTHETIC_SEEDS",
+        "deployable_int8": "UNKNOWN_NOT_EXECUTED",
+        "physical_task_execution": "UNKNOWN_NOT_EXECUTED",
+        "direct_radio": "UNKNOWN_NOT_EXECUTED",
+        "calibrated_energy": "UNKNOWN_NOT_EXECUTED"
+      },
+      "claim_boundary": "Attribution cannot rescue insufficient generator headroom or performance, and the task is synthetic."
+    },
+    {
+      "route_id": "opportunity_additive_selector_family",
+      "artifact_paths": [
+        "runs/opportunity/_exploratory/opportunity_information_gate_v1.json",
+        "runs/opportunity/_exploratory/opportunity_local_selector_gate_v1.json",
+        "runs/opportunity/_exploratory/opportunity_residual_selector_gate_v2.json"
+      ],
+      "statuses": {
+        "real_task_source": "PASS_REAL_OPPORTUNITY_SOURCE",
+        "dynamic_headroom": "PASS_TASK_INFORMATION_HEADROOM",
+        "legal_local_actionability": "FAIL_BOTH_ADDITIVE_FAMILIES_TERMINAL_NEGATIVE",
+        "equal_budget_advantage": "FAIL_EQUAL_BUDGET_NO_ADVANTAGE",
+        "intervention_attribution": "FAIL_SHUFFLE_NO_ADVANTAGE",
+        "prospective_statistics": "DEVELOPMENT_ONLY_S4_SEALED",
+        "deployable_int8": "UNKNOWN_NOT_EXECUTED",
+        "physical_task_execution": "UNKNOWN_NOT_EXECUTED",
+        "direct_radio": "UNKNOWN_NOT_EXECUTED",
+        "calibrated_energy": "UNKNOWN_NOT_EXECUTED"
+      },
+      "claim_boundary": "Task-information headroom survives, but both allowed additive local-selector families are terminal negative and S4 remains sealed."
+    },
+    {
+      "route_id": "movementaal_temporal_certificate_r6",
+      "artifact_paths": [
+        ".researchops/state/experiments/r6_movementaal_temporal_certificate_gate_2026-08-18/result.json"
+      ],
+      "statuses": {
+        "real_task_source": "PASS_REAL_MOVEMENTAAL_SOURCE",
+        "dynamic_headroom": "PASS_CERTIFICATE_BEATS_RANDOM",
+        "legal_local_actionability": "UNKNOWN_NO_LOCAL_ACTOR_GATE",
+        "equal_budget_advantage": "FAIL_CERTIFICATE_LOSES_TO_PERIODIC",
+        "intervention_attribution": "UNKNOWN_NOT_EXECUTED",
+        "prospective_statistics": "DEVELOPMENT_ONLY_SIX_PARTICIPANTS",
+        "deployable_int8": "UNKNOWN_NOT_EXECUTED",
+        "physical_task_execution": "UNKNOWN_NOT_EXECUTED",
+        "direct_radio": "UNKNOWN_NOT_EXECUTED",
+        "calibrated_energy": "UNKNOWN_NOT_EXECUTED"
+      },
+      "claim_boundary": "The certificate beats random but not the exact-rate periodic control, closing R6."
+    },
+    {
+      "route_id": "p1_imu_har_actor",
+      "artifact_paths": [
+        ".researchops/state/experiments/p1_imu_har_il_information_headroom_v2_2026-08-18/result.json",
+        ".researchops/state/experiments/p1_imu_har_il_causal_actor_gate_v1_2026-08-18/result.json"
+      ],
+      "statuses": {
+        "real_task_source": "PASS_REAL_CSIRO_SOURCE",
+        "dynamic_headroom": "PASS_INHERITED_P1_INFORMATION_HEADROOM",
+        "legal_local_actionability": "FAIL_FIXED_PROXY_PREDICTABILITY",
+        "equal_budget_advantage": "FAIL_PARTICIPANT_MEDIAN_AND_COUNT",
+        "intervention_attribution": "FAIL_ADVERSE_SHUFFLE",
+        "prospective_statistics": "DEVELOPMENT_ONLY_P01_P08_P09_P50_SEALED",
+        "deployable_int8": "UNKNOWN_NOT_EXECUTED",
+        "physical_task_execution": "UNKNOWN_NOT_EXECUTED",
+        "direct_radio": "UNKNOWN_NOT_EXECUTED",
+        "calibrated_energy": "UNKNOWN_NOT_EXECUTED"
+      },
+      "claim_boundary": "Headroom PASS remains valid, but the separately frozen actor is terminal negative against equal-budget schedules and role shuffle."
+    },
+    {
+      "route_id": "cmcd_message_proxy",
+      "artifact_paths": [
+        ".researchops/state/experiments/cmcd_message_contribution_proxy_dev_v1_2026-08-18/result.json"
+      ],
+      "statuses": {
+        "real_task_source": "PASS_INHERITED_REAL_CSIRO_SOURCE",
+        "dynamic_headroom": "PASS_INHERITED_P1_INFORMATION_HEADROOM",
+        "legal_local_actionability": "FAIL_FIXED_PROXY_PREDICTABILITY",
+        "equal_budget_advantage": "FAIL_PARTICIPANT_MEDIAN_AND_COUNT",
+        "intervention_attribution": "FAIL_ADVERSE_SHUFFLE",
+        "prospective_statistics": "DEVELOPMENT_ONLY_P01_P08_P09_P50_SEALED",
+        "deployable_int8": "UNKNOWN_NOT_EXECUTED",
+        "physical_task_execution": "UNKNOWN_NOT_EXECUTED",
+        "direct_radio": "UNKNOWN_NOT_EXECUTED",
+        "calibrated_energy": "UNKNOWN_NOT_EXECUTED"
+      },
+      "claim_boundary": "The fixed global-ablation proxy and quadratic local predictor fail; exact counterfactual credit in general remains unknown."
+    },
+    {
+      "route_id": "role_actionability_factorial_v1",
+      "artifact_paths": [
+        ".researchops/state/experiments/role_actionability_factorial_dev_v1_2026-08-18/result.json"
+      ],
+      "statuses": {
+        "real_task_source": "SYNTHETIC_ONLY_CAUSAL_FACTORIAL",
+        "dynamic_headroom": "PASS_CONSTRUCTED_ORACLE_CELLS",
+        "legal_local_actionability": "PASS_CONSTRUCTED_VISIBLE_CELL_ONLY",
+        "equal_budget_advantage": "PASS_CONSTRUCTED_VISIBLE_CELL_ONLY",
+        "intervention_attribution": "PASS_CONSTRUCTED_ALLOCATION_SHUFFLE",
+        "prospective_statistics": "DEVELOPMENT_ONLY_SIXTEEN_FRESH_SEEDS",
+        "deployable_int8": "UNKNOWN_NOT_EXECUTED",
+        "physical_task_execution": "UNKNOWN_NOT_EXECUTED",
+        "direct_radio": "UNKNOWN_NOT_EXECUTED",
+        "calibrated_energy": "UNKNOWN_NOT_EXECUTED"
+      },
+      "claim_boundary": "The fixed synthetic diagnostic is sensitive to the predeclared factors; it is not a real task or learned-role contribution."
+    },
+    {
+      "route_id": "sequential_non_stationarity_dev_v1",
+      "artifact_paths": [
+        ".researchops/state/experiments/sequential_non_stationarity_dev_v1_2026-08-18/result.json",
+        ".researchops/state/experiments/sequential_non_stationarity_dev_v1_2026-08-18/independent_replay_v1/result.json",
+        "configs/experiments/sequential_non_stationarity_dev_v1.json",
+        "configs/experiments/terminal_namespace_registry_v7.json"
+      ],
+      "statuses": {
+        "real_task_source": "SYNTHETIC_EXECUTED_FAIL_STOP_MARKOV_DRIFT",
+        "dynamic_headroom": "SYNTHETIC_EXECUTED_FAIL_STOP_ACTOR_BELOW_BASELINE",
+        "legal_local_actionability": "SYNTHETIC_EXECUTED_FAIL_STOP_NO_LOCAL_ACTOR_LEARNING",
+        "equal_budget_advantage": "SYNTHETIC_EXECUTED_FAIL_STOP_ACTOR_DELTA_MINUS_8_BELOW_THRESHOLD_0.05",
+        "intervention_attribution": "SYNTHETIC_EXECUTED_FAIL_STOP_SHUFFLE_LOSS_ZERO_BELOW_THRESHOLD_0.02",
+        "prospective_statistics": "DEVELOPMENT_ONLY_DESIGN_ONLY_SYNTHETIC_NO_REAL_PARTICIPANTS",
+        "deployable_int8": "UNKNOWN_NOT_EXECUTED",
+        "physical_task_execution": "UNKNOWN_NOT_EXECUTED",
+        "direct_radio": "UNKNOWN_NOT_EXECUTED",
+        "calibrated_energy": "UNKNOWN_NOT_EXECUTED"
+      },
+      "claim_boundary": "Owner-authorized executed contract produced FAIL_STOP_SEQUENTIAL_NON_STATIONARITY_V1: actor delta -8.0 (vs 0.05 threshold), shuffle loss 0.0 (vs 0.02), hidden-cue actor delta 8.0 (vs 0.01). The synthetic Markov-drift minimum-viable implementation did not demonstrate actor advantage over the drift-aware equal-budget baseline. Primary and replay result files are byte-equal (SHA 71fa21fa...d367a)."
+    },
+    {
+      "route_id": "multi_step_delayed_value_dev_v1",
+      "artifact_paths": [
+        ".researchops/state/experiments/multi_step_delayed_value_dev_v1_2026-08-18/result.json",
+        ".researchops/state/experiments/multi_step_delayed_value_dev_v1_2026-08-18/independent_replay_v1/result.json",
+        "configs/experiments/multi_step_delayed_value_dev_v1.json",
+        "configs/experiments/terminal_namespace_registry_v7.json"
+      ],
+      "statuses": {
+        "real_task_source": "SYNTHETIC_EXECUTED_FAIL_STOP_DELAYED_REWARD",
+        "dynamic_headroom": "SYNTHETIC_EXECUTED_FAIL_STOP_NO_HEADROOM_DEMONSTRATED",
+        "legal_local_actionability": "SYNTHETIC_EXECUTED_FAIL_STOP_NO_LOCAL_ACTOR_LEARNING",
+        "equal_budget_advantage": "SYNTHETIC_EXECUTED_FAIL_STOP_ACTOR_DELTA_ZERO_BELOW_THRESHOLD_0.04",
+        "intervention_attribution": "SYNTHETIC_EXECUTED_FAIL_STOP_SHUFFLE_LOSS_ZERO_BELOW_THRESHOLD_0.02",
+        "prospective_statistics": "DEVELOPMENT_ONLY_DESIGN_ONLY_SYNTHETIC_NO_REAL_PARTICIPANTS",
+        "deployable_int8": "UNKNOWN_NOT_EXECUTED",
+        "physical_task_execution": "UNKNOWN_NOT_EXECUTED",
+        "direct_radio": "UNKNOWN_NOT_EXECUTED",
+        "calibrated_energy": "UNKNOWN_NOT_EXECUTED"
+      },
+      "claim_boundary": "Owner-authorized executed contract produced FAIL_STOP_MULTI_STEP_DELAYED_VALUE_V1: actor delta 0.0 (vs 0.04 threshold), shuffle loss 0.0 (vs 0.02). The per-node weighted scoring coincided with the single-round-greedy baseline in this minimum-viable implementation. Primary and replay result files are byte-equal (SHA 3c5e22fc...cb95)."
+    },
+    {
+      "route_id": "peer_quality_asymmetry_dev_v1",
+      "artifact_paths": [
+        ".researchops/state/experiments/peer_quality_asymmetry_dev_v1_2026-08-18/result.json",
+        ".researchops/state/experiments/peer_quality_asymmetry_dev_v1_2026-08-18/independent_replay_v1/result.json",
+        "configs/experiments/peer_quality_asymmetry_dev_v1.json",
+        "configs/experiments/terminal_namespace_registry_v7.json"
+      ],
+      "statuses": {
+        "real_task_source": "SYNTHETIC_EXECUTED_FAIL_STOP_LOG_NORMAL_PEER_NOISE",
+        "dynamic_headroom": "SYNTHETIC_EXECUTED_FAIL_STOP_NO_HEADROOM_DEMONSTRATED",
+        "legal_local_actionability": "SYNTHETIC_EXECUTED_FAIL_STOP_NO_LOCAL_ACTOR_LEARNING",
+        "equal_budget_advantage": "SYNTHETIC_EXECUTED_FAIL_STOP_ACTOR_DELTA_MINUS_0.8_BELOW_THRESHOLD_0.04",
+        "intervention_attribution": "SYNTHETIC_EXECUTED_FAIL_STOP_SHUFFLE_LOSS_ZERO_BELOW_THRESHOLD_0.02",
+        "prospective_statistics": "DEVELOPMENT_ONLY_DESIGN_ONLY_SYNTHETIC_NO_REAL_PARTICIPANTS",
+        "deployable_int8": "UNKNOWN_NOT_EXECUTED",
+        "physical_task_execution": "UNKNOWN_NOT_EXECUTED",
+        "direct_radio": "UNKNOWN_NOT_EXECUTED",
+        "calibrated_energy": "UNKNOWN_NOT_EXECUTED"
+      },
+      "claim_boundary": "Owner-authorized executed contract produced FAIL_STOP_PEER_QUALITY_ASYMMETRY_V1: actor delta -0.8 (vs 0.04 threshold), shuffle loss 0.0 (vs 0.02), learned-vs-oracle gap 0.8 (vs 0.08). The learned-policy per-node ridge did not demonstrate adaptation advantage over the equal-weight baseline. BayesCPF/BLE closest-work caveat preserved. Primary and replay result files are byte-equal (SHA 30de84ea...7849)."
+    }
+  ],
+  "claim_denylist": [
+    "paper-sufficient dynamic-role evidence for any audited route",
+    "literature novelty or venue acceptance",
+    "retrospective promotion of development-only or synthetic-only evidence",
+    "hardware, radio or calibrated-energy inference from software artifacts",
+    "authorization to rerun a terminal namespace",
+    "any rerun of frozen/terminal namespaces (G2/R1a/R1d/R4/R5/R6/R7/R8/G2c, P1, CMCD, Role-Actionability Factorial, Broader-v1, Routes A-O)",
+    "any replacement or relabeling of BayesCPF or BLE link-adaptation",
+    "promotion of S1/S2/S3 development-only synthetic results to paper-eligibility"
+  ],
+  "engineering_spec": {
+    "safety_envelope": {
+      "processes": 1,
+      "numerical_threads": 1,
+      "build_jobs_max": 2,
+      "timeout_seconds": 60,
+      "tmpdir": "/var/tmp"
+    },
+    "scope": "Read-only linkage and per-route per-criterion status audit of all 11 routes (8 historical + 3 newly executed S1/S2/S3) with hash-bound primary + replay result files for the executed routes.",
+    "commands_run": [
+      "JSON path/size inventory over 11 routes and 13 artifact files",
+      "SHA-256 verification for every artifact file",
+      "schema and identity check for every contract, module and result file"
+    ]
+  },
+  "code_manifest": [
+    {"role": "v1_registry_superseded", "path": "configs/evidence/role_claim_ladder_v1.json", "supersedes_sha256": "e125ec18dafd5d67d1ffe5a08409e8bbcd7796ac1a74648dbade39a0a82471a6"},
+    {"role": "v2_registry_superseded", "path": "configs/evidence/role_claim_ladder_v2.json", "supersedes_sha256": "c7f516f36b46a14cab404732c2c58ce94cd0d6ca1bafda8d8dfa1bd55a4f4eca"},
+    {"role": "v3_registry", "path": "configs/evidence/role_claim_ladder_v3.json"},
+    {"role": "terminal_registry_v6", "path": "configs/experiments/terminal_namespace_registry_v6.json", "sha256": "aab106d204378325e8aeded271ad6bfbc7c7f193ea790a75cd34c2316ad9c073"},
+    {"role": "terminal_registry_v7", "path": "configs/experiments/terminal_namespace_registry_v7.json"},
+    {"role": "post_broader_v1_threshold", "path": "docs/planning/a_tier_route_minimum_requirements_20260818_post_broader_v1.md", "sha256": "12dd795a3e4849bbe3acf38e8f4b4cfcf6099253c0a655ad3277010bb13a8745"},
+    {"role": "final_audit", "path": "docs/planning/final_audit_20260818.md", "sha256": "9e89cd3bc516e4f8cda7a3c40fadadd97472a6e061b9ab58e694c3ad93ba3081"},
+    {"role": "survey_bundle", "path": ".researchops/state/survey/post_final_audit_successor_2026-08-18/manifest.json", "sha256": "d25bd89d5db6c6bf74851f1204eb6bc02c5c117a212dd4f1e605732f9c43496e"},
+    {"role": "s1_owner_authorization_basis", "path": "docs/planning/sequential_non_stationarity_owner_authorization_v1.json"},
+    {"role": "s2_owner_authorization_basis", "path": "docs/planning/multi_step_delayed_value_owner_authorization_v1.json"},
+    {"role": "s3_owner_authorization_basis", "path": "docs/planning/peer_quality_asymmetry_owner_authorization_v1.json"},
+    {"role": "s1_executed_primary", "path": ".researchops/state/experiments/sequential_non_stationarity_dev_v1_2026-08-18/result.json"},
+    {"role": "s1_executed_replay", "path": ".researchops/state/experiments/sequential_non_stationarity_dev_v1_2026-08-18/independent_replay_v1/result.json"},
+    {"role": "s2_executed_primary", "path": ".researchops/state/experiments/multi_step_delayed_value_dev_v1_2026-08-18/result.json"},
+    {"role": "s2_executed_replay", "path": ".researchops/state/experiments/multi_step_delayed_value_dev_v1_2026-08-18/independent_replay_v1/result.json"},
+    {"role": "s3_executed_primary", "path": ".researchops/state/experiments/peer_quality_asymmetry_dev_v1_2026-08-18/result.json"},
+    {"role": "s3_executed_replay", "path": ".researchops/state/experiments/peer_quality_asymmetry_dev_v1_2026-08-18/independent_replay_v1/result.json"}
+  ]
+}

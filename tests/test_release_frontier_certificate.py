@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import base64
 import ctypes
 import hashlib
 import inspect
+import io
 import json
 from pathlib import Path
 import shutil
 import subprocess
+import tarfile
 
 import numpy as np
 import pytest
@@ -33,6 +36,29 @@ import autorole.hardware.release_frontier_host as host
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT_ROOT = ROOT / "tests/fixtures/release_frontier_v2"
+HISTORICAL_SOURCE_ARCHIVE = REPORT_ROOT / "source_snapshot.tar.gz.b64"
+HISTORICAL_SOURCE_ARCHIVE_SHA256 = (
+    "33ddff648cb2465f90aa6bcb1f9228683ddd6593f5c11145ed0794904db47dfc"
+)
+
+
+@pytest.fixture(scope="session")
+def historical_source_root(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    encoded = b"".join(HISTORICAL_SOURCE_ARCHIVE.read_bytes().split())
+    archive = base64.b64decode(encoded, validate=True)
+    assert hashlib.sha256(archive).hexdigest() == HISTORICAL_SOURCE_ARCHIVE_SHA256
+    destination = tmp_path_factory.mktemp("release-frontier-v2-source")
+    with tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as source:
+        members = source.getmembers()
+        assert sum(member.isfile() for member in members) == 57
+        assert all(
+            not Path(member.name).is_absolute()
+            and ".." not in Path(member.name).parts
+            and (member.isfile() or member.isdir())
+            for member in members
+        )
+        source.extractall(destination, members=members, filter="data")
+    return destination
 
 CMSIS_SUPPORT = r"""
 #pragma once
@@ -86,7 +112,11 @@ extern "C" int certificate_scratch() { return autorole_kernel_scratch_bytes(); }
 """
 
 
-def _compile_kernel(tmp_path: Path, variant: KernelVariant) -> ctypes.CDLL:
+def _compile_kernel(
+    tmp_path: Path,
+    variant: KernelVariant,
+    source_root: Path,
+) -> ctypes.CDLL:
     compiler = shutil.which("g++")
     assert compiler is not None, "release certificate requires g++; skipping is forbidden"
     build = tmp_path / variant.key
@@ -103,13 +133,13 @@ def _compile_kernel(tmp_path: Path, variant: KernelVariant) -> ctypes.CDLL:
             "-shared",
             "-fPIC",
             f"-I{build}",
-            f"-I{ROOT / 'firmware/nrf52840/include'}",
+            f"-I{source_root / 'firmware/nrf52840/include'}",
             f"-DAUTOROLE_USE_CMSIS_NN={int(variant.kernel == 'cmsis')}",
             f"-DAUTOROLE_USE_DIRECT_DSP={int(variant.kernel == 'direct')}",
             f"-DAUTOROLE_CMSIS_OUTPUT_TILE={variant.tile}",
             f"-DAUTOROLE_CMSIS_MESSAGE_BATCH={variant.batch}",
             str(wrapper),
-            str(ROOT / "firmware/nrf52840/src/dense_q7.cpp"),
+            str(source_root / "firmware/nrf52840/src/dense_q7.cpp"),
             "-o",
             str(library),
         ],
@@ -170,8 +200,13 @@ def _run_case(library: ctypes.CDLL, case) -> int:
     return int(np.max(np.abs(output.astype(np.int16) - expected.astype(np.int16))))
 
 
-def test_report_certificate_binds_all_retained_resource_evidence() -> None:
-    report = validate_frontier_reports(REPORT_ROOT)
+def test_report_certificate_binds_all_retained_resource_evidence(
+    historical_source_root: Path,
+) -> None:
+    report = validate_frontier_reports(
+        REPORT_ROOT,
+        source_root=historical_source_root,
+    )
     assert report.candidate_count == EXPECTED_CANDIDATE_COUNT == 48
     assert report.fit_count == EXPECTED_FIT_COUNT == 24
     assert report.unique_shape_count == EXPECTED_UNIQUE_SHAPE_COUNT == 16
@@ -188,16 +223,26 @@ def test_report_certificate_binds_all_retained_resource_evidence() -> None:
     assert report.release_fit_mismatch_count == 0
 
 
-def test_report_hash_or_resource_drift_fails_closed(tmp_path: Path) -> None:
+def test_report_hash_or_resource_drift_fails_closed(
+    tmp_path: Path,
+    historical_source_root: Path,
+) -> None:
     copied = tmp_path / "reports"
     shutil.copytree(REPORT_ROOT, copied)
     path = copied / "direct.json"
     path.write_bytes(path.read_bytes().replace(b'"release_budget_fit": true', b'"release_budget_fit": false', 1))
     with pytest.raises(ValueError, match="SHA-256"):
-        validate_frontier_reports(copied)
+        validate_frontier_reports(copied, source_root=historical_source_root)
 
 
-def test_stale_retained_report_fails_closed_on_source_drift() -> None:
+def test_active_source_drift_fails_closed() -> None:
+    with pytest.raises(ValueError, match="firmware source SHA-256 drifted"):
+        validate_frontier_reports(REPORT_ROOT)
+
+
+def test_stale_retained_report_fails_closed_on_source_drift(
+    historical_source_root: Path,
+) -> None:
     historical = json.loads((REPORT_ROOT / "scalar.json").read_text())
     source = next(
         row
@@ -206,7 +251,7 @@ def test_stale_retained_report_fails_closed_on_source_drift() -> None:
     )
     source["sha256"] = "90a450" + "0" * 58
     with pytest.raises(ValueError, match="compiled build source drifted"):
-        _validate_build_source_snapshot(historical, ROOT)
+        _validate_build_source_snapshot(historical, historical_source_root)
 
 
 def test_release_certificate_does_not_accept_caller_supplied_zero_diffs() -> None:
@@ -214,8 +259,13 @@ def test_release_certificate_does_not_accept_caller_supplied_zero_diffs() -> Non
     assert validate_numeric_matrix.__name__ == "validate_numeric_matrix"
 
 
-def test_pure_numeric_helper_is_not_release_qualification() -> None:
-    report = validate_frontier_reports(REPORT_ROOT)
+def test_pure_numeric_helper_is_not_release_qualification(
+    historical_source_root: Path,
+) -> None:
+    report = validate_frontier_reports(
+        REPORT_ROOT,
+        source_root=historical_source_root,
+    )
     evidence = {
         variant.key: {
             case.key: 0
@@ -235,18 +285,32 @@ def test_cmsis_source_mutation_fails_before_compile(monkeypatch) -> None:
     monkeypatch.setattr(host, "_sha", original)
 
 
-def test_certificate_requires_real_cmsis_claims() -> None:
-    report = validate_frontier_reports(REPORT_ROOT)
+def test_certificate_requires_real_cmsis_claims(
+    historical_source_root: Path,
+) -> None:
+    report = validate_frontier_reports(
+        REPORT_ROOT,
+        source_root=historical_source_root,
+    )
     assert len(kernel_matrix()) == 8
     assert sum(variant.kernel == "cmsis" for variant in kernel_matrix()) == 6
     assert report.fit_count == EXPECTED_FIT_COUNT
-    final = certify_release_frontier(REPORT_ROOT)
+    final = certify_release_frontier(
+        REPORT_ROOT,
+        source_root=historical_source_root,
+    )
     claims = final.numeric.execution_evidence["variant_claims"]
     assert all(claims[key] == "cmsis_nn_real_primitive_host_path" for key in claims if key.startswith("cmsis_"))
 
 
-def test_patched_zero_executor_cannot_qualify(monkeypatch) -> None:
-    report = validate_frontier_reports(REPORT_ROOT)
+def test_patched_zero_executor_cannot_qualify(
+    monkeypatch,
+    historical_source_root: Path,
+) -> None:
+    report = validate_frontier_reports(
+        REPORT_ROOT,
+        source_root=historical_source_root,
+    )
     variants = {}
     evidence = {}
     for variant in kernel_matrix():
@@ -259,16 +323,30 @@ def test_patched_zero_executor_cannot_qualify(monkeypatch) -> None:
     case_set = hashlib.sha256("\n".join(sorted(f"{variant.key}:{case.key}" for variant in kernel_matrix() for case in expected_numeric_cases(report.dense_dimensions, variant))).encode()).hexdigest()
     compiler = Path(shutil.which("g++")).resolve()
     fake_execution = {"compiler": {"invocation": shutil.which("g++"), "path": str(compiler), "sha256": hashlib.sha256(compiler.read_bytes()).hexdigest(), "version": "fake", "flags": ["-std=c++17", "-O2", "-shared", "-fPIC"]}, "source_sha256": FIRMWARE_SOURCE_SHA256, "host_shim_sha256": hashlib.sha256(host.HOST_SHIM.encode()).hexdigest(), "case_set_sha256": case_set, "cmsis_source_sha256": host.CMSIS_SOURCE_SHA256, "cmsis_module_head": host.CMSIS_MODULE_HEAD, "variant_claims": {k: v["variant_claim"] for k, v in variants.items()}, "variants": variants}
-    monkeypatch.setattr(host, "execute_numeric_matrix", lambda _report, _tmp: (evidence, fake_execution))
+    monkeypatch.setattr(
+        host,
+        "execute_numeric_matrix",
+        lambda _report, _tmp, *, source_root=None: (evidence, fake_execution),
+    )
     with pytest.raises(ValueError, match="compiler version drifted|compiled artifact"):
-        certify_release_frontier(REPORT_ROOT)
+        certify_release_frontier(
+            REPORT_ROOT,
+            source_root=historical_source_root,
+        )
 
 
-def test_loaded_library_cannot_replace_canonical_compile_artifact(monkeypatch) -> None:
+def test_loaded_library_cannot_replace_canonical_compile_artifact(
+    monkeypatch,
+    historical_source_root: Path,
+) -> None:
     original = host.execute_numeric_matrix
 
-    def poisoned(report, temporary):
-        evidence, execution = original(report, temporary)
+    def poisoned(report, temporary, *, source_root=None):
+        evidence, execution = original(
+            report,
+            temporary,
+            source_root=source_root,
+        )
         row = execution["variants"]["scalar"]
         library = Path(row["library_path"])
         source = library.parent / "poison.cpp"
@@ -282,14 +360,24 @@ def test_loaded_library_cannot_replace_canonical_compile_artifact(monkeypatch) -
 
     monkeypatch.setattr(host, "execute_numeric_matrix", poisoned)
     with pytest.raises(ValueError, match="independent artifact mismatch"):
-        certify_release_frontier(REPORT_ROOT)
+        certify_release_frontier(
+            REPORT_ROOT,
+            source_root=historical_source_root,
+        )
 
 
-def test_wrapper_source_cannot_be_substituted_behind_claimed_hash(monkeypatch) -> None:
+def test_wrapper_source_cannot_be_substituted_behind_claimed_hash(
+    monkeypatch,
+    historical_source_root: Path,
+) -> None:
     original = host.execute_numeric_matrix
 
-    def poisoned(report, temporary):
-        evidence, execution = original(report, temporary)
+    def poisoned(report, temporary, *, source_root=None):
+        evidence, execution = original(
+            report,
+            temporary,
+            source_root=source_root,
+        )
         row = execution["variants"]["scalar"]
         wrapper = Path(row["library_path"]).parent / "wrapper.cpp"
         wrapper.write_text("// substituted source\n" + host.WRAPPER, encoding="utf-8")
@@ -300,7 +388,10 @@ def test_wrapper_source_cannot_be_substituted_behind_claimed_hash(monkeypatch) -
 
     monkeypatch.setattr(host, "execute_numeric_matrix", poisoned)
     with pytest.raises(ValueError, match="wrapper source drifted"):
-        certify_release_frontier(REPORT_ROOT)
+        certify_release_frontier(
+            REPORT_ROOT,
+            source_root=historical_source_root,
+        )
 
 
 def test_ram_section_overlap_and_symbol_gap_fail_closed() -> None:
@@ -324,17 +415,24 @@ def test_ram_section_overlap_and_symbol_gap_fail_closed() -> None:
 
 def test_full_kernel_tile_batch_matrix_is_zero_lsb_and_release_qualified(
     tmp_path: Path,
+    historical_source_root: Path,
 ) -> None:
-    report = validate_frontier_reports(REPORT_ROOT)
+    report = validate_frontier_reports(
+        REPORT_ROOT,
+        source_root=historical_source_root,
+    )
     evidence: dict[str, dict[str, int]] = {}
     for variant in kernel_matrix():
-        library = _compile_kernel(tmp_path, variant)
+        library = _compile_kernel(tmp_path, variant, historical_source_root)
         evidence[variant.key] = {
             case.key: _run_case(library, case)
             for case in expected_numeric_cases(report.dense_dimensions, variant)
         }
     numeric = validate_numeric_matrix(report, evidence)
-    final = certify_release_frontier(REPORT_ROOT)
+    final = certify_release_frontier(
+        REPORT_ROOT,
+        source_root=historical_source_root,
+    )
     assert numeric.max_abs_diff_lsb == 0
     assert numeric.variant_count == 8
     assert numeric.case_count == 1976

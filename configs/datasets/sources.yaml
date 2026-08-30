@@ -38,6 +38,131 @@ datasets:
         destination: _downloads/MultiHopLebelledReadings.zip
         extract: {kind: zip, destination: .}
 
+  flocklab_link_quality:
+    title: Wireless Link Quality Estimation on FlockLab - and Beyond
+    root_dir: flocklab_link_quality
+    access: automatic
+    source_page: https://zenodo.org/records/3731498
+    rights_note: >-
+      CC BY 4.0; Zenodo record 3731498, DOI 10.5281/zenodo.3731498.
+      Cite the FlockLab link-quality dataset and its DATA 2019 publication. This pin
+      initially covered July 2019; August was pinned only after the July local-feedback
+      gate passed, and September only after August failed source completeness. October
+      and later months remain unopened evaluation candidates.
+    files:
+      - name: july_2019_preprocessed
+        url: https://zenodo.org/api/records/3731498/files/2019-07_preprocessed_all.zip/content
+        sha256: bb1f4d2f7a58c70b2a83c43d10ff24e100bcead0fd1684c650dffc83573b7298
+        bytes: 13660728
+        destination: _downloads/2019-07_preprocessed_all.zip
+      - name: august_2019_preprocessed
+        url: https://zenodo.org/api/records/3731498/files/2019-08_preprocessed_all.zip/content
+        sha256: 4b718212b4c8bb4116292dd196ab10ac06e05b9f85667e80afd725fd2aed6b25
+        bytes: 16617554
+        destination: _downloads/2019-08_preprocessed_all.zip
+      - name: september_2019_preprocessed
+        url: https://zenodo.org/api/records/3731498/files/2019-09_preprocessed_all.zip/content
+        sha256: d2fdb72bf515b1e3aa3b74c63e6fff403506ee80b08a5267aa2a8e7e30c58bee
+        bytes: 19486095
+        destination: _downloads/2019-09_preprocessed_all.zip
+
+  beijing_air_quality:
+    title: Beijing Multi-Site Air Quality
+    root_dir: beijing_air_quality
+    access: automatic
+    source_page: https://archive.ics.uci.edu/dataset/501/beijingmultisiteairqualitydata
+    rights_note: >-
+      CC BY 4.0; UCI dataset 501, DOI 10.24432/C5RK5G. The initial AutoRole
+      diagnostic opens only March 2013 through February 2015; later rows are
+      reserved and must not be used for recipe selection.
+    files:
+      - name: official_archive
+        url: https://archive.ics.uci.edu/static/public/501/beijing+multi+site+air+quality+data.zip
+        sha256: b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4
+        bytes: 8192212
+        destination: _downloads/beijing+multi+site+air+quality+data.zip
+
+  freiburg_weather:
+    title: Freiburg Street-Level Weather Station Network
+    root_dir: freiburg_weather
+    access: automatic
+    source_page: https://zenodo.org/records/12732565
+    rights_note: >-
+      CC BY 4.0; Zenodo records 12732565 (hourly temperature/humidity) and
+      12732552 (station metadata). Cite Plein et al. and the associated Urban
+      Climate article, DOI 10.1016/j.uclim.2025.102496. Initial AutoRole
+      design work may decode only 2022-09-01 through 2023-04-30; May-August
+      2023 outcomes remain sealed behind a separate terminal contract.
+    files:
+      - name: hourly_temperature_humidity
+        url: https://zenodo.org/api/records/12732565/files/Freiburg_AWS_20220901_20230831_gap_filled_data_ta_rh_Plein_et_al.csv/content
+        sha256: 75041f47a24327a6742fbbfa4d117d8b17fad6447d63cb997f18c7380da60c78
+        bytes: 38521975
+        destination: _downloads/Freiburg_AWS_20220901_20230831_gap_filled_data_ta_rh_Plein_et_al.csv
+      - name: station_metadata
+        url: https://zenodo.org/api/records/12732552/files/Freiburg-Street-Level-Weather-Station-Network-MetaData-V1-0.csv/content
+        sha256: 57c29aab2ab66ef91cd426f631a58e2ec80d8a49150822d53835e2fb019883f2
+        bytes: 9135
+        destination: _downloads/Freiburg-Street-Level-Weather-Station-Network-MetaData-V1-0.csv
+
+  lora_gps_gateway:
+    title: LoRa Signal Quality and GPS Positioning Time Series
+    root_dir: lora_gps_gateway
+    access: automatic
+    source_page: https://zenodo.org/records/13835721
+    rights_note: >-
+      CC BY 4.0; Zenodo record 13835721, DOI 10.5281/zenodo.13835721.
+      The source contains same-packet outcomes at three passive gateways. AutoRole
+      uses the complete file only as a retrospective development falsifier; no row
+      remains fresh after the 2026-08-26 source audit.
+    files:
+      - name: gateway_signal_quality_csv
+        url: https://zenodo.org/api/records/13835721/files/dataset.csv/content
+        sha256: a0570a19657b337f6dca0c6ad774e77236462756a8ab6def106186bb0dd8912f
+        bytes: 104611
+        destination: _downloads/dataset.csv
+
+  aerpaw_lorawan:
+    title: LoRaWAN Gateway Performance and Vehicle Tracking Data in AERPAW
+    root_dir: aerpaw_lorawan
+    access: manual
+    source_page: https://datadryad.org/dataset/doi:10.5061/dryad.w0vt4b939
+    rights_note: >-
+      CC0 1.0; Dryad DOI 10.5061/dryad.w0vt4b939, published 2025-02-04.
+      Cite Vargas Villar et al. as a scholarly courtesy. The archive contains one
+      mobile transmitter and six passive gateway receivers; it is not a peer-mesh
+      or relay trace. The complete source is used only for retrospective readiness,
+      so no packet remains fresh after the source audit.
+    manual_instruction: >-
+      Download Dryad file 3840956, LoRaWAN_Gateway_Performance_and_Vehicle_Tracking_Data.7z,
+      through the official dataset page and place it under
+      aerpaw_lorawan/_downloads/. Verify the pinned SHA-256 and byte count, then use
+      a 7z-compatible tool to extract the four pinned members into
+      aerpaw_lorawan/_downloads/extracted/. The repository intentionally does not
+      automate Dryad's browser proof-of-work challenge.
+    files:
+      - name: official_archive
+        url: https://datadryad.org/stash/downloads/file_stream/3840956
+        sha256: 399fc4963194538e64fbe968f2acbcc53152b6e477be9a9eecc79b654db785bb
+        bytes: 1325002
+        destination: _downloads/LoRaWAN_Gateway_Performance_and_Vehicle_Tracking_Data.7z
+      - name: sigmf_metadata_member
+        sha256: 2325142c9da5a29c8df641d4f08d8fc61ede73b05ae7d2d54566cd9c1bda4912
+        bytes: 120507036
+        destination: _downloads/extracted/LoRa_meta.sigmf-meta
+      - name: sigmf_data_member
+        sha256: 1f60330a77ffea889019348fc6abbe54fb238c363e2adf1d2912980e890c4cac
+        bytes: 694120
+        destination: _downloads/extracted/LoRa_data.sigmf-data
+      - name: failed_packets_member
+        sha256: d30a7b7980fbc6659d602cc17b3f762bb23fab0ce3b9d6efddc758f2f9ca785c
+        bytes: 87203
+        destination: _downloads/extracted/failed_tx_packages.csv
+      - name: gateway_count_table_member
+        sha256: 6c25d73adf81f721513af8adae824056a111d264541cc4668c0652a83c936eb8
+        bytes: 212
+        destination: _downloads/extracted/Gateway-dataRate-pk-Table.csv
+
   uci_hydraulic:
     title: Condition Monitoring of Hydraulic Systems
     root_dir: uci_hydraulic
@@ -75,6 +200,89 @@ datasets:
         sha256: 3df913b5e5a987d309596350385087737784c9d4b811389536eb3a9bcaf6f1d0
         bytes: 306636009
         destination: _downloads/opportunity_activity_recognition.zip
+
+  pamap2:
+    title: PAMAP2 Physical Activity Monitoring
+    root_dir: pamap2
+    access: automatic
+    source_page: https://archive.ics.uci.edu/dataset/231/pamap2+physical+activity+monitoring
+    rights_note: CC BY 4.0; UCI dataset 231, DOI 10.24432/C5NW2H.
+    files:
+      - name: official_archive
+        url: https://archive.ics.uci.edu/static/public/231/pamap2+physical+activity+monitoring.zip
+        sha256: 76b3580bd5a804121f507717cb498c66a312ef5c774f4a78ac470e6558add352
+        bytes: 688226940
+        destination: _downloads/pamap2+physical+activity+monitoring.zip
+        extract: {kind: zip, destination: _downloads}
+
+  mhealth:
+    title: UCI MHEALTH Mobile Health
+    root_dir: mhealth
+    access: automatic
+    source_page: https://archive.ics.uci.edu/dataset/319/mhealth+dataset
+    rights_note: >-
+      CC BY 4.0; UCI dataset 319, DOI 10.24432/C5TW22. Cite Banos,
+      Garcia and Saez plus the mHealthDroid reference requested in the official
+      README. The first AutoRole diagnostic may open only subjects 1-6;
+      subjects 7-10 remain outcome-closed behind a separate decision.
+    files:
+      - name: official_archive
+        url: https://archive.ics.uci.edu/static/public/319/mhealth+dataset.zip
+        sha256: 16ad0ce709f3f00df18f348610d15bce0884b79e2143f57f446493673f02b8e0
+        bytes: 75567983
+        destination: _downloads/mhealth+dataset.zip
+
+  dsads:
+    title: UCI Daily and Sports Activities
+    root_dir: dsads
+    access: automatic
+    source_page: https://archive.ics.uci.edu/dataset/256/daily+and+sports+activities
+    rights_note: >-
+      CC BY 4.0; UCI dataset 256, DOI 10.24432/C5C59F. Five synchronized
+      Xsens MTx units record the same nine motion channels at 25 Hz. The
+      source-admission CRC audit touched every archive member but decoded
+      values only from subject 1; later prospective work must distinguish
+      byte-level archive validation from scientific outcome access.
+    files:
+      - name: official_archive
+        url: https://archive.ics.uci.edu/static/public/256/daily+and+sports+activities.zip
+        sha256: f42ad7744ecf14151c9fa3a86dfb5b24de9d7cb7ffe956ef5de242983459c77e
+        bytes: 170800010
+        destination: _downloads/daily+and+sports+activities.zip
+
+  daphnet_fog:
+    title: UCI Daphnet Freezing of Gait
+    root_dir: daphnet_fog
+    access: automatic
+    source_page: https://archive.ics.uci.edu/dataset/245/daphnet+freezing+of+gait
+    rights_note: >-
+      CC BY 4.0; UCI dataset 245, DOI 10.24432/C56K78. Cite Baechlin
+      et al., IEEE Transactions on Information Technology in Biomedicine 14(2),
+      2010. The initial AutoRole model/readiness view may open only subjects
+      1-6. A one-time source audit already decoded label counts for subjects
+      7-10, so they are reserved from model selection but are not globally fresh.
+    files:
+      - name: official_archive
+        url: https://archive.ics.uci.edu/static/public/245/daphnet+freezing+of+gait.zip
+        sha256: 27c6173b3acee75a69284903756b9011a00766c1bbb743c37fc884c5dbc39399
+        bytes: 21443961
+        destination: _downloads/daphnet+freezing+of+gait.zip
+
+  wesad:
+    title: WESAD Wearable Stress and Affect Detection
+    root_dir: wesad
+    access: automatic
+    source_page: https://ubicomp.eti.uni-siegen.de/home/datasets/icmi18/
+    rights_note: >-
+      Research/non-commercial use only; user authorization recorded 2026-08-25.
+      Publications must cite Schmidt et al., ICMI 2018, DOI 10.1145/3242969.3242985.
+    files:
+      - name: official_archive
+        url: https://uni-siegen.sciebo.de/s/HGdUkoNlW1Ub0Gx/download
+        sha256: 5e15d2606adf16d819ba535c1786d92e94bae5ff5392f7ae01fb63f9938fd71c
+        bytes: 2249444501
+        destination: _downloads/WESAD.zip
+        extract: {kind: zip, destination: .}
 
   indoor_fire:
     title: EN54 Fire Detection Dataset v2

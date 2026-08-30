@@ -39,6 +39,153 @@ Official processed artifacts use `data/processed/official/`. Disposable smoke ar
 
 ## Current source roles
 
+### UCI MHEALTH
+
+UCI dataset [`319`](https://archive.ics.uci.edu/dataset/319/mhealth+dataset), DOI
+`10.24432/C5TW22`, is licensed CC BY 4.0 and contains 50 Hz recordings from native chest,
+left-ankle and right-lower-arm devices for ten subjects and twelve activities. The source-bound
+AutoRole view uses only the three accelerometer axes common to all devices; ECG and the
+ankle/arm-only gyroscope and magnetometer channels are excluded from the shared-node input.
+
+```bash
+.venv/bin/python scripts/download_datasets.py --dataset mhealth
+.venv/bin/python scripts/download_datasets.py --dataset mhealth --verify-only
+.venv/bin/python scripts/probe_mhealth_train_subset.py --dry-run
+```
+
+The compute/payload diagnostics opened only subjects 1--6. Activity-zero intervals and label
+changes are reset boundaries, and their 64-sample windows never cross them. A later, independently
+frozen representation-transfer contract opened subjects 7--10 once, only after three complete
+training reproductions matched; those subjects are now consumed and must not be reused for tuning
+or another held evaluation. The source has no measured radio topology or energy ledger, so it
+supports post-window compute, representation and classification diagnostics, not network, relay or
+physical-energy claims.
+
+### UCI Daily and Sports Activities
+
+UCI dataset [`256`](https://archive.ics.uci.edu/dataset/256/daily+and+sports+activities), DOI
+`10.24432/C5C59F`, is licensed CC BY 4.0.  It records 19 activities from eight subjects with five
+synchronized, identical Xsens MTx units on the torso, both arms and both legs.  Every unit provides
+the same accelerometer, gyroscope and magnetometer axes at 25 Hz; each subject/activity has 60
+independent five-second segments of 125 samples.
+
+```bash
+.venv/bin/python scripts/download_datasets.py --dataset dsads
+.venv/bin/python scripts/download_datasets.py --dataset dsads --verify-only
+.venv/bin/python scripts/probe_dsads_adapter.py --dry-run
+```
+
+The official archive is pinned at 170,800,010 bytes with SHA-256
+`f42ad7744ecf14151c9fa3a86dfb5b24de9d7cb7ffe956ef5de242983459c77e`.  A source-admission CRC
+check decompressed all members, so subjects 6--8 are not byte-unopened; their values have not been
+decoded or scored by the AutoRole adapter.  The first view opens only subjects 1--5 and preserves
+each 125-step recording as an independent reset group.  This source is being prepared as a
+prospective representation/negative-transfer target, not as another same-window reporter-selection
+experiment.  It has no measured peer-radio topology, packet ledger or energy trace.
+
+### UCI Daphnet Freezing of Gait
+
+UCI dataset [`245`](https://archive.ics.uci.edu/dataset/245/daphnet+freezing+of+gait),
+DOI `10.24432/C56K78`, is licensed CC BY 4.0. It contains three synchronized 64 Hz
+accelerometers at the ankle, thigh and trunk/hip of ten people with Parkinson's disease.
+The official annotations distinguish experiment-external samples, normal experiment activity
+and freezing-of-gait events. The archive contains 17 recording files, 1,917,887 samples and
+237 annotated freeze onsets.
+
+```bash
+.venv/bin/python scripts/download_datasets.py --dataset daphnet_fog
+.venv/bin/python scripts/download_datasets.py --dataset daphnet_fog --verify-only
+.venv/bin/python scripts/probe_daphnet_train_subset.py --dry-run
+```
+
+The first model/readiness view opens only subjects 1--6. These six subjects contain 734,422
+in-experiment samples across 22 uninterrupted experiment segments and 172 freeze onsets; subject
+4 is an important no-freeze negative. During source admission, a one-time archive audit decoded
+the per-subject label/event counts for all ten subjects. Subjects 7--10 are therefore reserved from
+model selection but cannot be called globally blind or fresh. The three body sites are native
+sensing locations but do not define a measured radio topology, so the source can test causal
+sensing/compute/reporting hypotheses only with explicitly modeled communication and work.
+
+### Freiburg Street-Level Weather Station Network
+
+The University of Freiburg/Urbisphere source is pinned from Zenodo records
+[`12732565`](https://zenodo.org/records/12732565) and
+[`12732552`](https://zenodo.org/records/12732552), licensed CC BY 4.0. It contains 41 native
+street-level stations with hourly air temperature and relative humidity from September 2022 through
+August 2023; the metadata table describes 42 stations because `FRTECH` is absent from the L2 data.
+Coordinates, LCZ and installation metadata describe sensing sites, not a peer-radio topology.
+
+The publisher data header has four quoted cells while each data row has five columns; the adapter
+locks this exact source defect rather than using a permissive DictReader. It also excludes seven
+temperature-only hours beyond the common interval. Most importantly, `data_type=imputed` values are
+never exposed as measurements or truth: they become `NaN` plus `mask=false`.
+
+```bash
+.venv/bin/python scripts/download_datasets.py --dataset freiburg_weather
+.venv/bin/python scripts/download_datasets.py --dataset freiburg_weather --verify-only
+.venv/bin/python scripts/probe_freiburg_weather.py --dry-run
+```
+
+The initial design range ends at 2023-05-01. May-August outcomes remain sealed after the negative
+persistent K6 daily-mode information gate. This source supports masked environmental field
+reconstruction/forecast diagnostics, but not measured radio, relay, retry or energy claims.
+
+### LoRa signal quality and GPS multi-gateway trace
+
+Zenodo record [`13835721`](https://zenodo.org/records/13835721), DOI
+`10.5281/zenodo.13835721`, is licensed CC BY 4.0. Its 1,210 packet rows contain contemporaneous
+RSSI/SNR outcomes at three passive gateways, spreading factor, timestamp and GPS. The adapter treats
+RSSI zero as no reception; zero SNR with nonzero RSSI is valid. It resets each device at gaps
+strictly greater than 300 seconds.
+
+```bash
+.venv/bin/python scripts/download_datasets.py --dataset lora_gps_gateway
+.venv/bin/python scripts/download_datasets.py --dataset lora_gps_gateway --verify-only
+.venv/bin/python scripts/probe_lora_gps_gateway.py --dry-run
+```
+
+The complete file was inspected during the 2026-08-26 feasibility audit, so it is development-only
+and has no fresh split. The exact-K1 action is a counterfactual listener allocation over real
+same-packet outcomes; gateway control, feedback traffic, idle listening, latency and energy are not
+available. The source therefore cannot support network/energy Pareto, decentralized-role or MCU
+deployment claims.
+
+### AERPAW mobile LoRaWAN gateway trace
+
+Dryad DOI [`10.5061/dryad.w0vt4b939`](https://datadryad.org/dataset/doi:10.5061/dryad.w0vt4b939)
+is published under CC0 1.0. The source records one mobile transmitter cycling DR0--DR3 and six
+passive gateways. It is useful for real link reception/RSSI/SNR calibration, but it is not a
+peer-swarm, routing or relay trace.
+
+Dryad currently protects the browser download with a proof-of-work page, so this source is manual
+and hash-pinned rather than automated. Place file 3840956 at the path below and extract the four
+pinned members with a 7z-compatible tool:
+
+```text
+aerpaw_lorawan/_downloads/LoRaWAN_Gateway_Performance_and_Vehicle_Tracking_Data.7z
+aerpaw_lorawan/_downloads/extracted/LoRa_meta.sigmf-meta
+aerpaw_lorawan/_downloads/extracted/LoRa_data.sigmf-data
+aerpaw_lorawan/_downloads/extracted/failed_tx_packages.csv
+aerpaw_lorawan/_downloads/extracted/Gateway-dataRate-pk-Table.csv
+```
+
+```bash
+.venv/bin/python scripts/download_datasets.py --dataset aerpaw_lorawan --dry-run
+.venv/bin/python scripts/probe_aerpaw_lorawan.py --dry-run
+```
+
+The publisher SigMF metadata repeats each distinct packet--gateway reception `n` times when `n`
+gateways received that packet. The source-bound adapter verifies that every repeated row and RSSI/SNR
+pair is identical, then reduces 86,765 capture rows to 25,013 distinct gateway receptions over
+8,602 packets. It also joins 462 all-gateway failures and maps the publisher's blank failed-packet
+DR field to DR0, consistent with the DR0/SF10 cycle.
+
+The complete readiness screen is terminal for dynamic gateway roles: the best fixed gateway receives
+93.98% of packets, while an any-gateway hindsight choice reaches 94.63%, only 0.65 percentage points
+or 10.81% miss-loss reduction. The same gateway is best in 15/16 chronological blocks. This is below
+the frozen 15% information gate, all source outcomes are now development-consumed, and no gateway
+learner, fresh split, peer-network claim or hardware follow-up is authorized.
+
 ### Intel Berkeley Lab Sensor Data
 
 Downloaded and hash-verified files:
@@ -277,9 +424,10 @@ The original exploratory eight-episode replay selected a source-file segment uni
 only one Normal file among 15, the probability that eight independent episodes contain no Normal
 file is `(14/15)^8 = 57.58%`. This occurred for seeds 13 and 23: all 512 node targets were positive,
 so AUROC and AUPRC were undefined. Seed 7 happened to contain one Normal episode and had 448
-positive plus 64 negative targets. Consequently `runs/kaist_rl/_exploratory/gate_ppo.json` is an
-audit artifact only; its historical aggregate treated an absent AUPRC as zero, so neither that
-aggregate nor its method ordering can support a gate comparison.
+positive plus 64 negative targets. The historical path
+`runs/kaist_rl/_exploratory/gate_ppo.json` is no longer present in the current workspace, so its
+bytes cannot be revalidated. Its recorded aggregate treated an absent AUPRC as zero; neither that
+historical aggregate nor its method ordering can support a gate comparison.
 
 KAIST now records `binary_balanced_segment_then_uniform_offset` as its recommended replay policy.
 It alternates between all-Normal and all-fault reset-safe file segments, then selects an offset
@@ -310,8 +458,10 @@ final model-quality results.
 
 #### Final exploratory gate-only replay artifact
 
-`runs/kaist_rl/_exploratory/gate_ppo_balanced.json` (SHA-256
-`e4b77497da2bbfd745aa0283ae7f6839bb6d2db9a04f40518f4f3bc9bf5aa555`) contains 24 paired runs:
+`runs/kaist_rl/_exploratory/gate_ppo_balanced.json` (current compacted-file SHA-256
+`5af6f62541fc4e25c48f343c219744aca69d61d1ecf68612cb1b55985db7d400`) contains 24 paired runs.
+Its `compaction.source_sha256` records the distinct pre-compaction source SHA-256
+`e4b77497da2bbfd745aa0283ae7f6839bb6d2db9a04f40518f4f3bc9bf5aa555`:
 three seeds, four gate-policy variants, two resource coefficients and eight PPO updates. Every
 evaluation uses eight 16-step episodes on four nodes and contains exactly 256 positive plus 256
 negative targets. Train/evaluation schedule hashes are paired across variants. Event bookkeeping

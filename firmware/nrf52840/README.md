@@ -8,7 +8,8 @@ Recommended first prototype path:
 
 1. Use **hand-written int8 kernels** for the small AutoRole Cell.
 2. Keep weights in `generated/weights_autorole.h`, exported from Python.
-3. Run a timer-driven loop: sample/replay -> infer -> role schedule -> radio/mailbox -> log.
+3. Run sampling, inference, mailbox ageing, and radio opportunities from one global
+   base-period clock while keeping their role-controlled cadences independent.
 4. Keep debug telemetry and LED behavior behind compile-time flags.
 
 Optional later path:
@@ -20,16 +21,47 @@ Optional later path:
 The firmware is a Zephyr RTOS application, not a bare-metal image. The current bring-up
 build uses Zephyr threads and message queues to keep responsibilities separated:
 
-- `sensor_thread`: owns replay/live sensor sampling cadence.
-- `inference_thread`: consumes sensor frames, ticks the mailbox, and runs `autorole_step`.
-- `radio_thread`: owns outgoing-message cadence and the future BLE, ESB, or 802.15.4
-  transport callbacks.
-- `scheduler_thread`: publishes the current `RoleBehavior` so sampling and inference
-  rates can follow the learned role.
+- `sensor_thread`: emits one frame per global base tick, samples only when the sensing
+  cadence is due, and otherwise carries the last sampled values and masks. It reads one
+  mutex-protected schedule snapshot at tick release and sends that snapshot and decision
+  with the frame.
+- `inference_thread`: ages the mailbox once per base tick, runs `autorole_step` only when
+  the independent compute cadence is due, and uses the frame's schedule rather than
+  rereading mutable state. A completed model call transactionally publishes the next
+  schedule generation. `AR1 STEP` is emitted only for actual model calls.
+- `radio_thread`: receives one opportunity per base tick and applies the last completed
+  action and outgoing payload until a later inference replaces them. This lets a node keep
+  receiving or forwarding while it samples or computes less often.
+- `scheduler_thread`: services only the optional identity LED. It never republishes a
+  stale model action.
+
+The periods are not multiplied together: for example, `sample_period=4` and
+`infer_period=2` mean four samples and eight inference calls over sixteen base ticks
+(before any separately configured inference stride), not one inference every eight
+sampling waits. Mailbox age is measured in base ticks. Queue/deadline behavior and the
+exact receive-to-next-inference boundary still require board-level timing evidence; a
+successful build or host cadence test is not that evidence.
 
 The bring-up transport is the bounded `AR1` UART protocol. A host relay selects the graph and
-injects loss/delay/disconnect faults while every MCU runs the real int8 cell. Direct radio
-remains a replaceable later backend and does not block the hardware loop.
+injects loss/delay/disconnect faults while every MCU runs the real int8 cell. The opt-in
+`AUTOROLE_DIRECT_RADIO=1` profile instead compiles a non-connectable BLE broadcaster/observer
+mailbox adapter and requires `AUTOROLE_USB_RELAY=0`; it therefore has no host payload path.
+The adapter carries a fixed version/sender/sequence/int8-payload/CRC frame, filters self and
+malformed frames before the mailbox, and exposes neither BLE address nor signal metadata to the
+actor. It deliberately has no authentication, ACK, retry, GATT, connection, MCUmgr, or production
+company identifier, so build evidence is not radio-reliability, energy, security, or task evidence.
+Bluetooth starts with scanning and advertising closed. On each global base tick,
+`communication_q8` opens a passive-scan window for
+`round(q8 * AUTOROLE_BASE_PERIOD_MS / 255)` milliseconds; only a packet admitted in that
+window can affect a later inference. A persistent denominator-255 credit accumulator converts
+the held `message_q8` action into fixed 50 ms transmit windows. When selected and the last
+completed message head is active, a window carries the held outgoing payload with the current
+base-tick wire sequence; producing a new payload is not required on that same tick. Those windows
+use an explicit 30 ms advertising interval, and the fixed wire frame always carries the full
+configured message dimension. RX and TX close independently, and `AR1 RADIO` telemetry reports
+requested windows, errors, elapsed time, and queue counters.
+This makes the action boundary executable but still does not guarantee that an advertisement was
+emitted or received; that requires a separately frozen multi-board HIL receipt.
 
 ## Inference and quantization status
 
@@ -124,6 +156,35 @@ uv run python scripts/hardware/board_farm.py build --telemetry 1 --base-period-m
 uv run python scripts/hardware/board_farm.py flash --method openocd --docker-image nvidia/cuda:13.2.1-base-ubuntu24.04 --recover
 ```
 
+The direct-radio readiness build is isolated from the UART relay and does not flash or access a
+board. It is a non-production compile check only; keep build parallelism bounded on a workstation:
+
+```bash
+CMAKE_BUILD_PARALLEL_LEVEL=2 west build -b nrf52840dk/nrf52840 \
+  -d /var/tmp/autorole_direct_radio_build -p always -o=-j2 firmware/nrf52840 -- \
+  -DEXTRA_CONF_FILE=$PWD/firmware/nrf52840/prj_direct_radio.conf \
+  -DAUTOROLE_DIRECT_RADIO=1 -DAUTOROLE_USB_RELAY=0
+```
+
+`prj_direct_radio.conf` uses the test-only `0xffff` manufacturer-data prefix used by Zephyr's
+scan/advertise example. Replacing it with a Bluetooth SIG assigned identifier, authentication,
+and hardware reliability/energy evidence is a separate, explicitly frozen future milestone.
+
+The on-chip-temperature readiness build is likewise opt-in and build-only. It uses the nRF52840
+die-temperature peripheral (not an external or ambient sensor), maps its 0.25°C value only to
+sensor dimension zero, and marks every other model input invalid. It never silently substitutes
+replay data after a live-read failure:
+
+```bash
+CMAKE_BUILD_PARALLEL_LEVEL=2 west build -b nrf52840dk/nrf52840 \
+  -d /var/tmp/autorole_onchip_temp_build -p always -o=-j2 firmware/nrf52840 -- \
+  -DEXTRA_CONF_FILE=$PWD/firmware/nrf52840/prj_onchip_temp.conf \
+  -DAUTOROLE_ONCHIP_TEMP=1
+```
+
+This verifies a firmware interface only. It does not flash a board or establish physical
+temperature accuracy, calibration, task performance, swarm behavior, energy, or a paper claim.
+
 The identification build emits a deliberately slow pulse: the node's two-LED code is on for
 200 ms once per 1,000 ms. Codes are node 0=`12`, node 1=`13`, node 2=`14`, node 3=`23`, and
 node 4=`24`. The same code, period, node ID, kernel, and scratch size are printed in `AR1 BOOT`,
@@ -181,8 +242,9 @@ is a real compiled cadence control. Communication rounds currently change only a
 compute/traffic estimates because the relay does not yet implement synchronized multi-round
 exchange. A successful
 link is only a candidate: flash it, require BOOT/STEP/MEM telemetry and inspect runtime stack
-high-water before calling it stable. The measured 2026-07-30 boundary and its latency caveat
-are recorded in `docs/planning/capacity_20260730.md`.
+high-water before calling it stable. The measured 2026-07-30 boundary and its latency caveat are
+retained in Git history and the checksum-verified pre-convergence recovery snapshot; they are not a
+current release certificate.
 The optional CMSIS path uses an output-row tile to bound visible int32 scratch while preserving
 the exact Q7 bias/requantization contract. The measured default is 64 rows; `--direct-dsp`
 selects a zero-scratch hand-written Cortex-M4 SMLAD baseline. `--cmsis-message-batch 2`

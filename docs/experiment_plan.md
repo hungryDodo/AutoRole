@@ -10,17 +10,18 @@ Smoke artifacts are disposable and must never be used for paper statistics.
 - Official runs: `runs/official/`
 - Official paper figures and tables: `paper/figures/`
 
-Every official run must have a `run_manifest.json` with `paper_eligible: true`, the exact
-config path, processed-data path, seed, git commit, method, task, and metrics file paths.
-Smoke manifests must use `paper_eligible: false`.
+The `runs/official/` name is historical and does not establish publication eligibility. This
+legacy pipeline always writes `paper_eligible: false`; a training command or processed-data flag
+cannot promote its own output. A result becomes publication evidence only through a separately
+frozen evidence authority and result validator that bind the source, split, protocol, artifacts and
+outcome. Smoke manifests also use `paper_eligible: false`.
 
-Manifest registration example:
+Preliminary manifest registration example:
 
 ```bash
 python scripts/write_run_manifest.py \
   --out runs/official/intel_masked_reconstruction/autorole/seed_7 \
   --run-kind official \
-  --paper-eligible \
   --task intel_masked_reconstruction \
   --method autorole \
   --seed 7 \
@@ -102,7 +103,7 @@ This preliminary profile uses the official processed-data namespace and all core
 writes under `runs/official/_exploratory/` with `paper_eligible: false`. It is meant to shake
 out long-run failures before paper-eligible runs.
 
-Paper-eligible run:
+Long preliminary run (still `paper_eligible: false`):
 
 ```bash
 python scripts/run_official_pipeline.py \
@@ -112,9 +113,12 @@ python scripts/run_official_pipeline.py \
   --epochs 50 \
   --max-steps 0 \
   --device cuda \
-  --parallel-gpus 1 \
-  --paper-eligible
+  --parallel-gpus 1
 ```
+
+Do not add `--paper-eligible` to any legacy command. That deprecated self-declaration fails closed.
+After execution, use the active ResearchOps contract, independent validation and evidence registry
+for any publication claim.
 
 ## Paper Figures
 

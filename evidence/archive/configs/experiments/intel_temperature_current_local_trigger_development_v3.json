@@ -1,0 +1,36 @@
+{
+  "contract_id": "autorole-intel-temperature-current-local-trigger-development-v3",
+  "schema": "autorole.intel-temperature-current-local-trigger-contract.v3",
+  "evidence_class": "exploratory_real_signal_synthetic_transport_development_validation_falsifier",
+  "hypothesis": "On fixed Intel temperature Q7 replays, an ACK-free per-node send-on-delta rule can reduce equal-block-macro post-delivery sample-and-hold MSE by at least 5 percent versus train-TX-matched periodic and keyed-Bernoulli controls without greater development-validation TX, RX, or listening work.",
+  "stop_rule": "If no train threshold clears both 5 percent gains and 90 percent cost matching, do not open development-validation. Otherwise freeze all policies, open the already non-fresh three development-validation blocks once, and STOP unless paired task and per-block network conditions all pass.",
+  "experiment": {
+    "input_path": "data/processed/exploratory/intel_utc30s_reset_safe_v2",
+    "output_json": "outputs/exploratory/intel_temperature_current_local_trigger_development_v3.json",
+    "train_blocks": [[0, 0], [0, 31], [4, 0]],
+    "validation_blocks": [[1, 0], [1, 12], [5, 0]],
+    "remote_nodes": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53],
+    "overlay_name": "causal_mesh_star_n54_seed20260825_v1",
+    "overlay_hop_counts": [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    "delta_thresholds": [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64],
+    "periodic_periods": [1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256, 384, 512],
+    "bernoulli_rates": [0.001953125, 0.0026041666666666665, 0.00390625, 0.005208333333333333, 0.0078125, 0.010416666666666666, 0.015625, 0.020833333333333332, 0.03125, 0.041666666666666664, 0.0625, 0.08333333333333333, 0.125, 0.16666666666666666, 0.25, 0.3333333333333333, 0.5, 0.6666666666666666, 1.0],
+    "static_reporter_counts": [1, 2, 4, 8, 16, 32, 53],
+    "refresh_age": 64,
+    "payload_bytes": 1,
+    "train_relative_gain": 0.05,
+    "minimum_cost_match_ratio": 0.9,
+    "bernoulli_seed": 20260825,
+    "overlay_seed": 20260825
+  },
+  "frozen_semantics": {
+    "task": "temperature channel only; sink node 0 excluded; nodes 1..53 fixed; mask0 omitted; post-current-delivery sample-and-hold Q7 MSE; three blocks equal-weight macro primary plus cell-micro and node-macro",
+    "prior": "Q7 code 0 is the all-125-train-block temperature median prior; every block resets sink cache/validity, local last-attempt/validity/age, clock, budgets, and network ledger; no free bootstrap",
+    "local_policy": "current observed own Q7 versus own last attempted Q7 in int16, or observed-age refresh; every attempt updates local state without ACK; missing updates no value or age state",
+    "transport": "real Intel Q7 signal on wholly synthetic CausalMesh named star; H=3 route allowance; deterministic no-loss ACK-bearing DetailedEventNetwork; 1-byte payload plus frozen frame and ACK overhead; no Intel topology claim",
+    "controls": "no-report; closest-not-above train actual-TX periodic; independent keyed-Bernoulli policy RNG; train-fitted cadence/phase/round-robin; same-step-budget global causal greedy diagnostic",
+    "development_validation": "these three blocks were previously used for v1/v2 saturation and are development-only, non-fresh, non-test, non-generalization evidence; values load only after train admission and never tune a policy",
+    "test": "no test block or test payload is opened",
+    "claims": "all-node sensing and compute are common and unaccounted; no physical radio, Intel radio topology, collision-MAC, MCU-exact-Q7, runtime, energy, or generalization claim"
+  }
+}

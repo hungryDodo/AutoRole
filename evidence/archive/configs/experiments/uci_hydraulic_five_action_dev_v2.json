@@ -1,0 +1,263 @@
+{
+  "schema": "autorole.uci-hydraulic-five-action.contract.v2",
+  "schema_version": 2,
+  "contract_id": "autorole_uci_hydraulic_five_action_dev_v2",
+  "status": "frozen_executable_development_validation",
+  "classification": "source_bound_sequential_reuse_exact_q7_five_action_mechanism_gate_v2",
+  "paper_eligible": false,
+  "hypothesis": "On six native UCI Hydraulic pressure nodes, a shared QAT-Q7 actor can learn state-dependent exact-hard sensing, communication, compute, message, and task schedules that improve masked next-step reconstruction over the strongest predeclared equal-budget static schedule, and both action assignment and role-conditioned message content are causally necessary under exact resource-matched interventions.",
+  "falsifier": "Fail the current actor if peer headroom exists but any Pareto, persistence, differentiation, equal-resource intervention, or causal-penalty guard fails; stop the UCI route if dense peers lack validation headroom over local-only.",
+  "claim_boundary": [
+    "The independently named v2 corrects only the frozen v1 validation-roster precondition: v1 is terminal after six validation groups were found to contain one cycle, and no v1 result or checkpoint was persisted.",
+    "This is a development-only sequential-reuse result: older scripts previously byte-opened UCI test inputs and labels, although they did not compute the native classification test metric.",
+    "No model output is scored against test targets; all learning and scoring use the prospectively bound train and validation profile-run groups only.",
+    "The primary target is masked causal next-step reconstruction of native pressure values, not pump-leakage classification or event localization.",
+    "The six pressure sensors are native homogeneous-interface nodes, but the degree-two ring is a virtual communication stress graph because the source has no physical coordinates or radio topology.",
+    "Action-assignment and content-role interventions clamp the factual hard ledger open-loop; they estimate controlled direct effects, while the closed-loop role roll is reported separately as a total adaptive diagnostic.",
+    "Dense is a quality/headroom control, local-only is a diagnostic with lower communication cost, and static-periodic is the primary predeclared budget control.",
+    "A PASS permits structural and deployment validation only; it does not establish paper eligibility, novelty, RF behavior, energy savings, low-power sleep, or hardware evidence."
+  ],
+  "protocol": {
+    "dataset": "uci_hydraulic_six_pressure_q7",
+    "task": "next_step_native_pressure_reconstruction",
+    "split": "train_and_validation_profile_run_groups_only",
+    "test_policy": "no_model_output_test_scoring",
+    "seeds": [
+      1901,
+      2903,
+      3907
+    ],
+    "updates": 80,
+    "learning_rate": 0.0005,
+    "optimizer": "adam_fixed_final_update_no_outcome_selection",
+    "mask_seed": 65537,
+    "masked_fraction": 0.25,
+    "mask_formula": "visible=((global_row*17+node*29+mask_seed)%4)!=0",
+    "cycles_per_validation_group": 1,
+    "score_warmup_steps": 2,
+    "independent_statistical_unit": "profile_run_group",
+    "actor": {
+      "sharing": "one_shared_actor_all_nodes_no_node_parameters",
+      "arithmetic": "qat_q7_from_initialization",
+      "sensor_dim": 1,
+      "hidden_dim": 16,
+      "message_dim": 4,
+      "task_dim": 1,
+      "role_count": 5,
+      "role_latent_dim": 5,
+      "conditional_head_execution": "disabled",
+      "role_initializer": "pytorch_default_no_heterogeneous_initializer"
+    },
+    "topology": "virtual_ring_degree_2_not_physical_geometry",
+    "mailbox": "prior_step_fixed_two_slot_ttl4",
+    "actions": [
+      "sensing",
+      "communication",
+      "compute",
+      "message",
+      "task"
+    ],
+    "learned_upper_budget": [
+      0.75,
+      0.5,
+      0.75,
+      0.5,
+      0.75
+    ],
+    "resource_weights": [
+      0.2,
+      1,
+      0.5,
+      1,
+      0.25
+    ],
+    "budget_penalty_weight": 0.5,
+    "resource_objective_weight": 0.01,
+    "arms": {
+      "learned": "shared_actor_role_gates_exact_hard_scheduled",
+      "static_periodic": [
+        0.75,
+        0.5,
+        0.75,
+        0.5,
+        0.75
+      ],
+      "dense": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "local_only": [
+        0.75,
+        0,
+        0.75,
+        0,
+        0.75
+      ]
+    },
+    "learned_checkpoint_interventions": [
+      "identity",
+      "action_assignment_roll_1",
+      "content_role_roll_1",
+      "closed_loop_role_roll_1",
+      "homogeneous_role",
+      "no_message"
+    ],
+    "checkpoint_selection": "fixed_final_update",
+    "checkpoint_storage": "deterministic_per_tensor_npy_plus_hash_manifest",
+    "validation_roster_preflight": {
+      "validation_profile_run_groups": 29,
+      "validation_complete_cycles": 236,
+      "cycles_per_group_distribution": {
+        "1": 6,
+        "10": 23
+      },
+      "selected_cycles": 29,
+      "selected_starts_sha256": "6614cc1d288c2cffb0c975340f5d75cc48939294c976c0762385d00cf83df430"
+    }
+  },
+  "decision_rule": {
+    "aggregation": "macro_over_29_validation_profile_run_groups_then_mean_over_three_seeds",
+    "headroom": {
+      "maximum_mean_dense_over_local_rmse": 0.97,
+      "minimum_seeds_dense_better_than_local": 2
+    },
+    "learned_static_pareto_either": [
+      {
+        "maximum_mean_learned_over_static_rmse": 0.97,
+        "maximum_mean_learned_over_static_payload": 1.05
+      },
+      {
+        "maximum_mean_learned_over_static_rmse": 1.02,
+        "maximum_mean_learned_over_static_payload": 0.8
+      }
+    ],
+    "minimum_seeds_learned_better_than_static": 2,
+    "maximum_each_seed_learned_over_persistence_rmse": 0.95,
+    "minimum_mean_action_assignment_relative_rmse_penalty": 0.03,
+    "minimum_positive_action_assignment_seeds": 2,
+    "minimum_mean_content_role_relative_rmse_penalty": 0.02,
+    "minimum_positive_content_role_seeds": 2,
+    "minimum_mean_no_message_relative_rmse_penalty": 0.02,
+    "minimum_mean_instantaneous_between_node_role_gate_rms": 0.1,
+    "minimum_mean_signature_between_node_role_gate_rms": 0.05,
+    "minimum_action_dimensions_with_mean_rms_0_05": 2,
+    "equal_resource_action_and_content_interventions_required": true,
+    "pass": "PASS_UCI_FIVE_ACTION_DEV_V2",
+    "fail_with_headroom": "FAIL_PROMOTE_LOCAL_FIRST_ROLE_GATED_RESIDUAL_V2",
+    "fail_without_headroom": "FAIL_STOP_UCI_NATIVE_RECONSTRUCTION_NO_HEADROOM_V2"
+  },
+  "execution": {
+    "primary_output": ".researchops/state/experiments/uci_hydraulic_five_action_dev_v2_2026-08-19/primary",
+    "replay_output": ".researchops/state/experiments/uci_hydraulic_five_action_dev_v2_2026-08-19/independent_replay_v1",
+    "execute_authorized": true,
+    "ready_to_execute": true,
+    "create_once": true,
+    "primary_and_full_replay_required": true,
+    "terminal_preflight_required": true,
+    "non_dry_runs_allowed": 2,
+    "runner_path": "scripts/run_uci_hydraulic_five_action_dev_v2.py",
+    "runner_canonicalization": "replace_expected_contract_sha256_assignment_with_sentinel",
+    "runner_canonical_sha256": "c54b554c9a5d2dfef5d8914c130fc5376fc0c64b9c2c956144be3e609ab13d1d"
+  },
+  "resource_limits": {
+    "runtime_workers": 1,
+    "numerical_threads": 1,
+    "concurrent_heavy_experiments": 1,
+    "seed_parallelism": 1,
+    "max_wallclock_seconds_per_run": 900,
+    "device": "cpu",
+    "network": false,
+    "hardware": false
+  },
+  "source_closure": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "823e33fa6cb1aeeb4a1224615cce92c4929b1306c73fc14d918bbbbf211f7e32"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "899a6e2f840dbe607a4bf39a9ab302ddef0d8fa92d501ca0d5066ea195c5f07a"
+    },
+    {
+      "path": "src/autorole/data/types.py",
+      "sha256": "3fca5c32854d46328bb1841c54535016211732d07a837c522c7f349bd63c964d"
+    },
+    {
+      "path": "src/autorole/data/uci_hydraulic_native_materialization.py",
+      "sha256": "d54685d5fc6ac3b965eb4ff186de3876beab70810d2054e1504016bb33f0152b"
+    },
+    {
+      "path": "src/autorole/models/cell.py",
+      "sha256": "ec969150e57bba3a838963ebca3cbe8c3e9cff800762d8dc6ae7d75121cf90d7"
+    },
+    {
+      "path": "src/autorole/models/quant.py",
+      "sha256": "6db8025e8805835afa0fbced9eb54cbbabd6d0077582c4968d5f26c8aac6b437"
+    },
+    {
+      "path": "src/autorole/models/role_decoder.py",
+      "sha256": "64aa4d0bf6654be5ea0ae00045ba8a9a37b93e789d3fe00c7d2c9b7b3b0132cb"
+    },
+    {
+      "path": "src/autorole/models/conditional_execution.py",
+      "sha256": "39483b280b34cc12976c313467115f02514a8744d3d59d2152990303a2ea1fc3"
+    },
+    {
+      "path": "src/autorole/train/soft_duty_scheduler.py",
+      "sha256": "2876a183e5d581d9f04630f63c3b5685973bbb9658095019eb2033c6a9dd89e1"
+    },
+    {
+      "path": "src/autorole/train/soft_role_transition.py",
+      "sha256": "cdf689f1c3057f34772a70ef4ed55e22bb4b4d1a7def877f2ece4de1dc88149d"
+    },
+    {
+      "path": "src/autorole/experiment/role_head_causal_metrics.py",
+      "sha256": "4f40b1da39a7c7d04161201303b65c0f0eb0e3813a04496c4f5fd7e812916c42"
+    },
+    {
+      "path": "src/autorole/experiment/uci_hydraulic_five_action_runtime.py",
+      "sha256": "2b4b59db5b0acf12f8c42d818d0b2d84dbfbb794fc9f87385b24eac41cc0c703"
+    },
+    {
+      "path": "src/autorole/experiment/uci_hydraulic_five_action_validation.py",
+      "sha256": "f08aa52e10f3108080e50e9740e67ef260090459075b12aba86b97bd80630c70"
+    },
+    {
+      "path": "src/autorole/experiment/terminal_namespace_registry.py",
+      "sha256": "0699c35397f555ceb02b15344e8054a845d6c2f38a36f02479489ec26c35b24a"
+    },
+    {
+      "path": "configs/experiments/terminal_namespace_registry_v12.json",
+      "sha256": "be77942d1fbb3d56cf37d74b99cab4f4bdbd3d170d5e355a6dde7b4adef47b52"
+    }
+  ],
+  "input_closure": [
+    {
+      "path": "configs/experiments/uci_hydraulic_native_materialization_v1.json",
+      "sha256": "c3e4aa6748e6c237e74bcb786f1200d42ca06ee73419a2d7ac942defeb1441c9"
+    },
+    {
+      "path": ".researchops/state/materializations/uci_hydraulic_native_v1_2026-08-19/primary/result.json",
+      "sha256": "40b85a372fce763a0ae4c3ecca147a7768f28eced7b9460ec8af11f29b12cbdb"
+    },
+    {
+      "path": ".researchops/state/materializations/uci_hydraulic_native_v1_2026-08-19/primary/uci_hydraulic_six_pressure_q7/data.npz",
+      "sha256": "919aaeaf5f2ce3275f833afd041274397a15dd97c902bda4dae3932213efe0c4"
+    },
+    {
+      "path": ".researchops/state/materializations/uci_hydraulic_native_v1_2026-08-19/primary/uci_hydraulic_six_pressure_q7/metadata.json",
+      "sha256": "d6a4e00fb30738f8cb761cf326272a550c707852548191afb26bce1a02d6a902"
+    },
+    {
+      "path": "configs/experiments/uci_hydraulic_five_action_dev_v1.json",
+      "sha256": "fbf697fdc40fa3d56d74f033ae49bd60fe1394cceaf18fe460f0225c75b10e9d"
+    },
+    {
+      "path": ".researchops/state/experiments/uci_hydraulic_five_action_dev_v1_2026-08-19/primary/failure.json",
+      "sha256": "553f0c5066a827dbe7d55db71d1113812272fe7449c2d27d9cf2b6bddd2b4d4b"
+    }
+  ]
+}

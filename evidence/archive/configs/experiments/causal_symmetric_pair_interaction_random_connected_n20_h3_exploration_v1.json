@@ -1,0 +1,30 @@
+{
+  "contract_id": "autorole-causal-symmetric-pair-interaction-random-connected-n20-h3-exploration-v1",
+  "schema": "autorole.symmetric-pair-interaction-contract.v1",
+  "evidence_class": "exploratory_not_confirmatory",
+  "teacher": "canonical_best_free_zero_then_paid_gain_per_byte",
+  "states": "fixed_teacher_actor_states_full_211_counterfactual_q_dynamic_mask_only_for_decision",
+  "pair_fit": "masked_observed_offdiagonal_signed_symmetric_warm_started",
+  "ranks": [1, 2, 4],
+  "admission": "train_only_smallest_passing_rank_then_single_fresh_blind",
+  "student_trained": false,
+  "experiment": {
+    "node_count": 20,
+    "horizon": 3,
+    "topology": "random_connected",
+    "topology_seed": 20260825,
+    "steps": 128,
+    "train_seeds": [401, 409, 419, 421, 431, 433],
+    "validation_seeds": [457, 461, 463],
+    "train_transport_seeds": [10401, 10409, 10419, 10421, 10431, 10433],
+    "blind_transport_seeds": [10457, 10461, 10463],
+    "epochs": 1,
+    "learning_rate": 0.003,
+    "temperature": 0.05,
+    "drop_probability": 0.08,
+    "max_retries": 2,
+    "payload_bytes": 4,
+    "student_kind": "recurrent_current",
+    "budget_scale": 0.98
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "schema": "autorole.role-head-causal-message-materialization.contract.v1",
+  "schema_version": 1,
+  "contract_id": "autorole_role_head_causal_message_materialization_v1",
+  "status": "frozen_executable_source_materialization",
+  "classification": "real_source_development_child_materialization",
+  "paper_eligible": false,
+  "purpose": "Create independently named fire-series children with group-safe causal pair ledgers, exact virtual-ring delivery ledgers, and sealed train-only Q7 normalization for the dry-only causal-message design.",
+  "claim_boundary": [
+    "This materialization does not train or evaluate a model.",
+    "Both child splits remain development-only and paper_eligible=false.",
+    "Industrial Fire retains binary_stratified_debug; the child closes byte, group, reset, pair, and normalization provenance but does not convert the split into a confirmatory protocol.",
+    "The ring is a deterministic virtual policy topology, not measured physical geometry or radio delivery."
+  ],
+  "protocol": {
+    "datasets": [
+      "indoor_fire_fold_0_q7",
+      "industrial_fire_external_q7"
+    ],
+    "channels": [
+      "CO_Room",
+      "H2_Room",
+      "PM05_Room",
+      "PM10_Room",
+      "VOC_Room_RAW"
+    ],
+    "normalization": {
+      "method": "q7_robust_symmetric",
+      "absolute_percentile": 99.9,
+      "q7_target": 0.95,
+      "fit_split": "train_only",
+      "sealed_transform_required": true
+    },
+    "indoor_split": "scenario_run_fold_0",
+    "industrial_split": "binary_stratified_debug",
+    "pair_target_offset": 1,
+    "pair_requires_same_split": true,
+    "pair_requires_same_group": true,
+    "pair_target_cannot_be_reset": true,
+    "topology": "nine_node_ring_degree_2",
+    "directed_deliveries_per_step": 18
+  },
+  "execution": {
+    "primary_output": ".researchops/state/materializations/role_head_causal_message_data_v1_2026-08-19/primary",
+    "replay_output": ".researchops/state/materializations/role_head_causal_message_data_v1_2026-08-19/independent_replay_v1",
+    "create_once": true,
+    "primary_and_full_replay_required": true,
+    "terminal_preflight_required": true,
+    "non_dry_runs_allowed": 2
+  },
+  "resource_limits": {
+    "runtime_workers": 1,
+    "numerical_threads": 1,
+    "concurrent_heavy_processes": 1,
+    "max_wallclock_seconds_per_run": 300,
+    "network": false,
+    "hardware": false,
+    "write_root": ".researchops/state/materializations/"
+  },
+  "external_inputs": [
+    {
+      "dataset": "indoor_fire",
+      "path": "/home/dodo/projects/datasets/indoor_fire/Indoor Fire Dataset with Distributed Multi-Sensor/indoor_fire_detection_multisensornodes_dataset.csv",
+      "size_bytes": 52891092,
+      "sha256": "091db2c5754f432ce71bdaecb95aa4f55ab805085b5c2b73083a112320614e06"
+    },
+    {
+      "dataset": "industrial_fire",
+      "path": "/home/dodo/projects/datasets/indoor_fire_industrial/Indoor Fire Dataset with Distributed Multi-Sensor Nodes (Industrial Hall)/Indoor Fire Dataset with Distributed Multi-Sensor Nodes_Industrial Hall.csv",
+      "size_bytes": 35800222,
+      "sha256": "b431b611a44e4282510bd53158aaa71512554481433d8f3a90f9475c17134839"
+    }
+  ],
+  "source_closure": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "823e33fa6cb1aeeb4a1224615cce92c4929b1306c73fc14d918bbbbf211f7e32"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "899a6e2f840dbe607a4bf39a9ab302ddef0d8fa92d501ca0d5066ea195c5f07a"
+    },
+    {
+      "path": "configs/datasets/indoor_fire.yaml",
+      "sha256": "8fc976e02289f79f9eb94709d78d798b08b33d3796670d1a14f5ab3384646301"
+    },
+    {
+      "path": "configs/datasets/industrial_fire.yaml",
+      "sha256": "a180e7382f1e629a5ba0bff2a9b5c4bc8d7e73efe22a727772492a6d974e82e6"
+    },
+    {
+      "path": "src/autorole/data/role_head_causal_materialization.py",
+      "sha256": "351d2553e16f08a10b69258cb44e7ef5bcd692a3adc5a3aaabb70f983a825d57"
+    },
+    {
+      "path": "src/autorole/data/types.py",
+      "sha256": "3fca5c32854d46328bb1841c54535016211732d07a837c522c7f349bd63c964d"
+    },
+    {
+      "path": "src/autorole/data/fire_series.py",
+      "sha256": "87735419d241a237cda011b0291064bad7035bd464156a290372900639d4b90c"
+    },
+    {
+      "path": "src/autorole/data/fire_splits.py",
+      "sha256": "7478ec71da0aed21480212e1c2a120ec4f595556612288c1f08e365da9143601"
+    },
+    {
+      "path": "src/autorole/data/fire_schema.py",
+      "sha256": "a319ed75a953c3b90bf1fdaf2d7e0af7076e4f5cd602773c0558dca45a8c7ec1"
+    },
+    {
+      "path": "src/autorole/data/indoor_fire.py",
+      "sha256": "450ac6a78fb8c8abb7f8657cef1fa37eff5edfcda7d4cbbee8be3bfb14f82387"
+    },
+    {
+      "path": "src/autorole/data/industrial_fire.py",
+      "sha256": "82f106a9964f469f694db3254835f276321ff7e1b95c3951b83b58eaee37b93b"
+    },
+    {
+      "path": "src/autorole/data/paths.py",
+      "sha256": "ea401bea99569ce98daba59aa27a57821647bc2b41ad3892a82c982b5c702803"
+    },
+    {
+      "path": "src/autorole/graph/topology.py",
+      "sha256": "8d7b09773a8fa50ef693480acbc12331afe35866976729480423d5b105a40c50"
+    }
+  ]
+}

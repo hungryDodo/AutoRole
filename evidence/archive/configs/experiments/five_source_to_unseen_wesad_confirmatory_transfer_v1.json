@@ -1,0 +1,52 @@
+{
+  "admission": {
+    "combined_mean_improvement_percent_each_baseline": 2.0,
+    "combined_paired_seed_wins_each_baseline": 2,
+    "component_max_mean_degradation_percent_each_baseline": 1.0,
+    "failure_action": "STOP_CONFIRMATORY_FAIL_NO_TUNING_TEST_CONSUMED"
+  },
+  "batch_size": 4,
+  "conditions": [
+    "scratch",
+    "random_pretrain_finetune",
+    "real_pretrain_finetune",
+    "random_pretrain_frozen",
+    "real_pretrain_frozen"
+  ],
+  "contract_id": "five_source_to_unseen_wesad_confirmatory_transfer_v1",
+  "hidden_dim": 16,
+  "learning_rate": 0.003,
+  "mask_ratio": 0.2,
+  "pamap2_max_rows_per_subject": 20000,
+  "pretrain_control": {
+    "compute_matched_to_real_pretrain": true,
+    "fixed_points": 0,
+    "inputs_unchanged": true,
+    "kind": "deterministic_within_microbatch_target_and_mask_derangement"
+  },
+  "seeds": [20260911, 20260912, 20260913],
+  "sequence_length": 32,
+  "source_updates": 128,
+  "sources": {
+    "intel_lab": "data/processed/official/intel_full",
+    "metropt3": "data/processed/official/metropt3_apu_semantics_q7_v1",
+    "opportunity": "data/processed/official/opportunity_upper_body_imu",
+    "pamap2": "/home/dodo/projects/datasets/pamap2",
+    "uci_hydraulic": ".researchops/state/materializations/uci_hydraulic_native_v1_2026-08-19/primary/uci_hydraulic_six_pressure_q7"
+  },
+  "target_adaptation_updates": 16,
+  "target_split": {
+    "official_wesad_split": false,
+    "repo_test": ["S15", "S16", "S17"],
+    "train": ["S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"],
+    "validation_unused": ["S11", "S13", "S14"]
+  },
+  "test_rng_offset": 809,
+  "test_windows_per_subject": 16,
+  "validation_reference": {
+    "path": "runs/five_source_to_unseen_wesad_transfer/20260825T_five_to_unseen_wesad_v1/result.json",
+    "required_tail_reproduction_before_test_open": true,
+    "sha256": "86f53aefae2a460b7c2771bf980626d78206953fc5c4c087ca0f34b4edd2ef74"
+  },
+  "wesad_data_root": "/home/dodo/projects/datasets"
+}

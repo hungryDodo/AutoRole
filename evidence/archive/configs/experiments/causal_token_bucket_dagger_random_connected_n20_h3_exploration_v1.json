@@ -1,0 +1,27 @@
+{
+  "contract_id": "autorole-causal-token-bucket-dagger-random-connected-n20-h3-exploration-v1",
+  "schema": "autorole.causal-token-bucket-dagger-contract.v1",
+  "evidence_class": "exploratory_not_confirmatory",
+  "budget_source": "legal_heuristic_mean_actual_train_tx_byte_hops_episode_total",
+  "mask": "remaining_tokens_minus_future_minimum_action_reserve",
+  "teacher_student_budget_parity": true,
+  "selection": "lowest_train_loss_among_actual_tx_feasible_model_rounds",
+  "validation_use": "blind_after_round_selection_only",
+  "experiment": {
+    "node_count": 20,
+    "horizon": 3,
+    "topology": "random_connected",
+    "topology_seed": 20260825,
+    "steps": 128,
+    "train_seeds": [101, 103, 107, 109, 113, 127],
+    "validation_seeds": [211, 223, 227],
+    "epochs": 100,
+    "learning_rate": 0.003,
+    "temperature": 0.05,
+    "drop_probability": 0.08,
+    "max_retries": 2,
+    "payload_bytes": 4,
+    "student_kind": "recurrent_current",
+    "on_policy_rounds": 2
+  }
+}

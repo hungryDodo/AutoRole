@@ -176,6 +176,18 @@ class IntegerAutoRoleReference:
         if self.state_depth < 2 or self.state_depth > 4:
             raise ValueError("integer reference supports AUTOROLE_STATE_DEPTH 2..4")
         self.role_count = macros["AUTOROLE_ROLE_COUNT"]
+        self.hard_dual_expert_message = (
+            macros.get("AUTOROLE_MESSAGE_HEAD_HARD_DUAL_EXPERT_V1", 0) == 1
+        )
+        self.role_gated_residual_message = (
+            macros.get("AUTOROLE_MESSAGE_HEAD_ROLE_GATED_RESIDUAL_V1", 0) == 1
+        )
+        if self.hard_dual_expert_message and self.role_gated_residual_message:
+            raise ValueError("message-head architecture macros are mutually exclusive")
+        if (
+            self.hard_dual_expert_message or self.role_gated_residual_message
+        ) and not self.continuous_role_message:
+            raise ValueError("role-routed message heads require continuous roles")
         self.max_neighbors = int(macros.get("AUTOROLE_MAX_NEIGHBORS", 6))
         if not self.continuous_role_message:
             table = self.uint8_arrays.get("autorole_legacy_action_table_q8")
@@ -441,12 +453,44 @@ class IntegerAutoRoleReference:
         else:
             message_active = task_active = True
         if message_active:
-            outgoing = self._dense(
-                np.concatenate([hidden, role_condition]),
-                "msg_head",
-                self.message_dim,
-                relu=False,
-            )
+            if self.hard_dual_expert_message:
+                route_logits = self._dense(
+                    role_logits, "msg_head_router", 2, relu=False
+                )
+                expert = (
+                    "msg_head_expert0"
+                    if int(route_logits[0]) >= int(route_logits[1])
+                    else "msg_head_expert1"
+                )
+                outgoing = self._dense(hidden, expert, self.message_dim, relu=False)
+            elif self.role_gated_residual_message:
+                base = self._dense(
+                    hidden, "msg_head_base", self.message_dim, relu=False
+                )
+                residual = self._dense(
+                    hidden, "msg_head_residual", self.message_dim, relu=False
+                )
+                gate_q8 = int(action.gates[3])
+                outgoing = np.array(
+                    [
+                        _clamp_s8(
+                            int(base_value)
+                            + (
+                                (abs(int(residual_value)) * gate_q8 + 127) // 255
+                            )
+                            * (-1 if int(residual_value) < 0 else 1)
+                        )
+                        for base_value, residual_value in zip(base, residual)
+                    ],
+                    dtype=np.int8,
+                )
+            else:
+                outgoing = self._dense(
+                    np.concatenate([hidden, role_condition]),
+                    "msg_head",
+                    self.message_dim,
+                    relu=False,
+                )
             self._head_execution_counters["message_head_calls"] += 1
         else:
             outgoing = state.outgoing.copy()

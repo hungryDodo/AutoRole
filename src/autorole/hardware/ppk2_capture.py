@@ -161,6 +161,7 @@ def _atomic_json(path: Path, payload: dict) -> None:
 def capture_source_meter(
     config: SourceCaptureConfig,
     serial_factory: Callable[..., _CapturePort] = serial.Serial,
+    on_output_enabled: Callable[[], None] | None = None,
 ) -> SourceCaptureResult:
     """Capture raw samples and always issue DUT-off/stop before closing the port."""
     config.validate()
@@ -270,6 +271,8 @@ def capture_source_meter(
         )
         send("output_on", DEVICE_OUTPUT_ON)
         output_enabled = True
+        if on_output_enabled is not None:
+            on_output_enabled()
         manifest["powered_samples"] = capture_samples(
             round(config.powered_seconds * SAMPLE_RATE_HZ), monitor_current=True
         )

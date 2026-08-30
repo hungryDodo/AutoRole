@@ -1,0 +1,39 @@
+{
+  "contract_id": "autorole-signed-multievent-current-reconstruction-n20-h3-exploration-v1",
+  "schema": "autorole.signed-multievent-reconstruction-contract.v1",
+  "evidence_class": "exploratory_train_gated_fresh_synthetic_causal_reconstruction",
+  "hypothesis": "On a signed drifting multi-event field where magnitude is not the answer, a shared current-local predictive-residual or last-attempt-delta trigger can improve whole-field current reconstruction over value-blind periodic and a fixed legal local heuristic without increasing planned work, retry-inclusive TX, RX byte-hops, or RX listening.",
+  "stop_rule": "Select one of six fixed local rules using only six train task/transport pairs. Open four fresh pairs only if the selected rule is per-seed task/work Pareto against both value-blind periodic and the legal heuristic on every train pair. Fresh evidence passes only if the same four-dimensional Pareto relation holds on every fresh pair; otherwise stop this exact experiment without tuning.",
+  "experiment": {
+    "output_json": "outputs/exploratory/signed_multievent_current_reconstruction_n20_h3_v1.json",
+    "node_count": 20,
+    "steps": 64,
+    "horizon": 3,
+    "topology": "random_connected",
+    "topology_seed": 100,
+    "train_task_seeds": [1201, 1213, 1217, 1223, 1229, 1231],
+    "fresh_task_seeds": [1237, 1249, 1259, 1277],
+    "train_transport_seeds": [31201, 31219, 31223, 31231, 31237, 31247],
+    "fresh_transport_seeds": [31253, 31259, 31267, 31271],
+    "delta_thresholds": [0.12, 0.24, 0.4],
+    "predictive_thresholds": [0.08, 0.16, 0.28],
+    "per_node_attempt_cap": 6,
+    "minimum_attempt_gap": 6,
+    "periodic_period": 10,
+    "legal_threshold": 0.24,
+    "legal_refresh_age": 12,
+    "payload_bytes": 4,
+    "drop_probability": 0.08,
+    "max_retries": 2
+  },
+  "frozen_semantics": {
+    "field": "Three moving Gaussian events have guaranteed mixed signs, distinct widths and drifting amplitudes, with signed background drift and local noise. The task is the current 20-node field vector, not an event center, maximum, absolute value, or reporter identity.",
+    "task": "After current-step actual deliveries, sink node 0 uses its free current local sample and sample-holds each remote node's last delivered four-byte measurement from a zero prior. MSE is over all 20 current values and all 64 steps.",
+    "local_information": "A node may use only own current sample, prior own sensed samples, ACK-free last-attempt value/age, local clock and the shared per-node regulator. Current is inserted into local history only after the decision. No other-node value, sink cache, delivery outcome, global rank, truth or future value is legal.",
+    "no_send": "The sink performs sample-hold and makes no implicit numerical update from silence. Predictive residual is therefore only a local scheduling score, not a shared-predictor innovation, MMSE estimator or set-valued no-send update.",
+    "regulator": "Every arm uses the same reset-local maximum six source attempts per remote node and minimum six-step inter-attempt gap. No unused allowance moves between nodes or episodes.",
+    "transport": "All same task-seed arms share one keyed transport seed; logical packet identity is step plus source node, not arm-local issue order. The fixed random-connected graph has all 20 nodes within H=3. DetailedEventNetwork charges real route hops, ACK, retries, TX, RX and listening.",
+    "controls": "No-report, node-staggered value-blind periodic, a fixed legal current-local delta/age heuristic, and a privileged global-current causal greedy oracle constrained by the selected local rule's per-step planned byte-hop budget.",
+    "claims": "All nodes sense and execute the small local rule every step; sensing/compute are common and unaccounted. This is synthetic reconstruction and serialized network accounting, not collision MAC, physical radio, MCU runtime, energy, role, or broad generalization evidence."
+  }
+}

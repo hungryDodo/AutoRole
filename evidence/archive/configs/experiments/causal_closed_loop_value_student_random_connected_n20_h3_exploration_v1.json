@@ -1,0 +1,25 @@
+{
+  "contract_id": "autorole-causal-closed-loop-value-student-random-connected-n20-h3-exploration-v1",
+  "schema": "autorole.causal-closed-loop-distillation-contract.v1",
+  "evidence_class": "exploratory_not_confirmatory",
+  "teacher_information": "current_global_field_and_target_truth_without_future_link_draw",
+  "student_information": "prior_actual_delivery_cache_ack_age_estimate_and_legal_clock_only",
+  "static_fit": "complete_train_seed_action_losses_only",
+  "topology_scope": "one_fixed_random_connected_graph_across_disjoint_task_seeds",
+  "experiment": {
+    "node_count": 20,
+    "horizon": 3,
+    "topology": "random_connected",
+    "topology_seed": 20260825,
+    "steps": 128,
+    "train_seeds": [101, 103, 107, 109, 113, 127],
+    "validation_seeds": [211, 223, 227],
+    "epochs": 100,
+    "learning_rate": 0.003,
+    "temperature": 0.05,
+    "drop_probability": 0.08,
+    "max_retries": 2,
+    "payload_bytes": 4,
+    "student_kind": "recurrent_current"
+  }
+}

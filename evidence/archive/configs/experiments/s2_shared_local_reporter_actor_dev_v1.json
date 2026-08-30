@@ -1,0 +1,152 @@
+{
+  "schema": "autorole.s2-shared-local-reporter-actor.contract.v1",
+  "schema_version": 1,
+  "contract_id": "autorole_s2_shared_local_reporter_actor_dev_v1",
+  "status": "frozen_executable_software_shared_actor_gate",
+  "classification": "source_bound_synthetic_shared_local_reporter_actor_gate_v1",
+  "paper_eligible": false,
+  "hypothesis": "A 369-parameter GRU8 scalar-bid actor shared exactly across five homogeneous nodes can use only one-step-delayed local Q7 history to beat the frozen legal innovation heuristic by at least 3% under exactly two reports per step, while retaining dynamic, history-dependent and schedule-causal behavior across held-out environments and model seeds.",
+  "lineage": {
+    "s1_contract_id": "autorole_s1_synthetic_dynamic_reporting_headroom_v1",
+    "s1_terminal_decision": "PASS_S1_SYNTHETIC_DYNAMIC_REPORTING_HEADROOM_V1",
+    "s1_result_sha256": "7649a93947d71fc49cc190acb119de732d681ecb2e810f23b967acc05fe8ecee",
+    "independent_namespace": true,
+    "prior_namespace_reuse_or_rerun": "forbidden",
+    "route_delta": "Replace S1's fixed legal heuristic with one shared recurrent local actor trained on disjoint software seeds; preserve the exact generator, Q7 reconstruction task, K=2 budget, static/periodic/heuristic/privileged controls and logical bid allgather."
+  },
+  "protocol": {
+    "actor_hidden_dim": 8,
+    "actor_input_names": [
+      "previous_local_q7",
+      "own_last_report_q7",
+      "previous_local_innovation_q7",
+      "own_report_age",
+      "selected_previous_step"
+    ],
+    "actor_parameter_count": 369,
+    "checkpoint_interval": 16,
+    "contract_id": "autorole_s2_shared_local_reporter_actor_dev_v1",
+    "evaluation_seeds": [503, 509, 521, 523, 541],
+    "external_data": false,
+    "external_sensor_required": false,
+    "frozen_heuristic_age_weight": 0,
+    "frozen_static_pair": [2, 3],
+    "hardware": false,
+    "learning_rate": 0.003,
+    "model_seeds": [1901, 2903, 3907],
+    "selection_seeds": [401, 409, 419],
+    "thresholds": {
+      "actor_control_gain_min": 0.1,
+      "actor_heuristic_env_wins_min": 4,
+      "actor_heuristic_ratio_max": 0.97,
+      "actor_schedule_change_min": 0.2,
+      "bid_between_node_std_min": 0.01,
+      "hidden_reset_penalty_min": 0.02,
+      "hidden_reset_positive_model_seeds_min": 2,
+      "model_seed_wins_min": 2,
+      "schedule_roll_penalty_min": 0.02,
+      "schedule_roll_positive_model_seeds_min": 2
+    },
+    "train_seeds": [307, 311, 313, 317, 331],
+    "training_epochs": 128
+  },
+  "decision_rule": {
+    "execution_input": "For each node: previous local Q7 value, own held report value, their absolute difference, own clipped report age and whether that node reported on the previous step. No current sample, node ID, position, global state, peer state or truth enters the actor.",
+    "training_collection": "Outcome-independent lexicographic periodic all-pairs reporting on five train seeds; trainer-only target is current pre-report absolute reconstruction error divided by 127.",
+    "checkpoint_selection": "Adam learning rate 0.003 for 128 full-batch epochs; select the lowest MSE checkpoint at epochs 16 through 128 on three disjoint selection seeds, earliest tie.",
+    "execution": "Apply the same GRU8 and scalar head independently to all nodes; deterministically choose descending top-two bids with ascending node-index tie break after one logical bid allgather; update only the two chosen held values.",
+    "controls": "Frozen S1 train-best static pair 2,3; equal-budget periodic all-pairs; frozen legal delayed innovation heuristic with age weight 0; evaluator-only privileged current-error greedy.",
+    "interventions": "Reset recurrent hidden state before every actor step and independently circularly roll each factual schedule by 32 steps while preserving every node's report count.",
+    "metric": "Mean absolute five-node Q7 hold-reconstruction error divided by 127, macro over all three model seeds and five held-out environment seeds.",
+    "pass": "PASS_S2_SHARED_LOCAL_REPORTER_ACTOR_DEV_V1",
+    "fail": "FAIL_STOP_S2_SHARED_LOCAL_REPORTER_ACTOR_DEV_V1",
+    "on_pass": "Authorize one separately frozen exact Q7/int8 actor parity and resource-accounting Gate before any firmware or hardware measurement.",
+    "on_fail": "Close this exact supervised GRU8 reporter actor without changing seeds, labels, features, hidden size, epochs, checkpoint rule, optimizer, thresholds, task generator, controls, report budget or interventions after outcome access."
+  },
+  "falsifier": "Fail if the actor does not beat the legal heuristic by 3% in macro, win at least four of five environment seeds, produce at least two of three model-seed wins, beat static and periodic controls by 10%, change schedule on at least 20% of transitions, exhibit nonzero between-node bids, incur at least 2% error under both hidden reset and count-preserving schedule roll with at least two positive model seeds each, or preserve exactly two reports per step.",
+  "claim_boundary": [
+    "This is a deterministic float32 software-only learnability Gate and is not paper eligible.",
+    "The actor is shared across homogeneous nodes and is actor-legal, but a logical allgather of five scalar bids is assumed rather than implemented as RF.",
+    "All nodes still sense densely; only which two current Q7 values enter the held reconstruction is controlled. A pass establishes a reporter allocation policy, not sensing, compute, sleep, receive or relay roles.",
+    "The privileged control and current-error training labels are trainer/evaluator-only. Neither enters actor execution.",
+    "Actor compute is larger than the fixed heuristic and is reported as 369 float32 parameters; no latency, memory, airtime, current, energy or Pareto equality is claimed here.",
+    "A pass authorizes only a separately frozen Q7/int8 parity and deployment-resource Gate. It does not itself authorize firmware, boards, PPK2, CTDE or MARL.",
+    "No VL53L1X, external sensor, hardware, firmware, board, PPK2, network or external dataset is required or touched."
+  ],
+  "resource_limits": {
+    "concurrent_heavy_experiments": 1,
+    "device": "cpu",
+    "external_data": false,
+    "external_sensor_required": false,
+    "hardware": false,
+    "max_wallclock_seconds_per_run": 600,
+    "network": false,
+    "numerical_threads": 1,
+    "runtime_workers": 1
+  },
+  "execution": {
+    "create_once": true,
+    "execute_authorized": true,
+    "non_dry_runs_allowed": 2,
+    "primary_and_full_replay_required": true,
+    "primary_output": ".researchops/state/experiments/s2_shared_local_reporter_actor_dev_v1_2026-08-20/primary",
+    "ready_to_execute": true,
+    "replay_output": ".researchops/state/experiments/s2_shared_local_reporter_actor_dev_v1_2026-08-20/independent_replay_v1",
+    "runner_canonical_sha256": "069a93fcc21a8e5d63fb25cae38dfd25409dddb4ab6cfa45fdc33717ae837251",
+    "runner_canonicalization": "replace_expected_contract_sha256_assignment_with_sentinel",
+    "runner_path": "scripts/run_s2_shared_local_reporter_actor_dev_v1.py",
+    "terminal_preflight_required": true
+  },
+  "source_closure": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "823e33fa6cb1aeeb4a1224615cce92c4929b1306c73fc14d918bbbbf211f7e32"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "899a6e2f840dbe607a4bf39a9ab302ddef0d8fa92d501ca0d5066ea195c5f07a"
+    },
+    {
+      "path": "configs/experiments/terminal_namespace_registry_v27.json",
+      "sha256": "036f6e8e664350eb41543809e3c83a63537af2f31102393d7c14f1f3f7e1b086"
+    },
+    {
+      "path": "src/autorole/experiment/terminal_namespace_registry.py",
+      "sha256": "fe6f08d1ed4fc13d574ec9ed2847fc3e6dcecd0082c798b9951227b8293b5b7e"
+    },
+    {
+      "path": "src/autorole/experiment/s1_dynamic_reporting_headroom.py",
+      "sha256": "b064e74085c062ce979a99fd9f8d6d4fed849f712e5e51b8a810639eb6a987b8"
+    },
+    {
+      "path": "src/autorole/experiment/s2_shared_reporter_actor.py",
+      "sha256": "d97c658b792e71df46e5d1963b38dd503cafe44e3d606f72074e9aa3a88eeec6"
+    },
+    {
+      "path": "src/autorole/experiment/s2_shared_reporter_evaluation.py",
+      "sha256": "0ad625934029382141fb264ff2be62827c4472ec2e06baeca273935ccf0bbbc7"
+    },
+    {
+      "path": "scripts/validate_s2_shared_local_reporter_actor_dev_v1.py",
+      "sha256": "61e143ff0095d17abbf2b61b713a49fb725dbbb2b4b59eec08015c6e08b8464e"
+    }
+  ],
+  "evidence_closure": [
+    {
+      "path": "configs/experiments/s1_synthetic_dynamic_reporting_headroom_v1.json",
+      "sha256": "4e0f96a336a528478cd1127a3c07abe740786ded249b78f1f11a0f00cfd869b6"
+    },
+    {
+      "path": ".researchops/state/experiments/s1_synthetic_dynamic_reporting_headroom_v1_2026-08-20/primary/result.json",
+      "sha256": "7649a93947d71fc49cc190acb119de732d681ecb2e810f23b967acc05fe8ecee"
+    },
+    {
+      "path": ".researchops/state/experiments/s1_synthetic_dynamic_reporting_headroom_v1_2026-08-20/independent_replay_v1/result.json",
+      "sha256": "7649a93947d71fc49cc190acb119de732d681ecb2e810f23b967acc05fe8ecee"
+    },
+    {
+      "path": ".researchops/state/audits/s1_synthetic_dynamic_reporting_headroom_v1_terminal_audit_20260820.json",
+      "sha256": "02ef958988dc5e044e1c11578d2ec9a8024ee431d5823093155cc54e0375d61d"
+    }
+  ]
+}

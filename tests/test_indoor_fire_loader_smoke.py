@@ -122,13 +122,14 @@ def test_fire_loader_records_train_only_q7_normalization(tmp_path):
         normalization_q7_target=0.9,
     )
 
-    assert data.normalization.contract == {
-        "method": "q7_robust_symmetric",
-        "fit_split": "train_only",
-        "absolute_percentile": 99.0,
-        "q7_target": 0.9,
-        "representable_range": [-1.0, 127.0 / 128.0],
-    }
+    contract = data.normalization.contract
+    assert contract["method"] == "q7_robust_symmetric"
+    assert contract["fit_split"] == "train_only"
+    assert contract["absolute_percentile"] == 99.0
+    assert contract["q7_target"] == 0.9
+    assert contract["representable_range"] == [-1.0, 127.0 / 128.0]
+    assert len(contract["train_split_sha256"]) == 64
+    assert len(contract["transform_sha256"]) == 64
 
 
 def test_indoor_fire_real_loader_smoke_when_manually_available():

@@ -1,0 +1,129 @@
+{
+  "schema": "autorole.s5-q7-forecast-integer-parity.contract.v1",
+  "schema_version": 1,
+  "contract_id": "autorole_s5_q7_forecast_integer_parity_dev_v1",
+  "status": "frozen_executable_software_integer_parity_gate",
+  "classification": "source_bound_host_integer_quality_cpp_parity_resource_gate_v1",
+  "paper_eligible": false,
+  "hypothesis": "The terminal-PASS S4 shared local reporter retains its software task advantage after the frozen Q7/int8 lowering, matches the independent C++ kernel exactly, and fits the prospectively bounded static flash, state, scratch and MAC budgets.",
+  "lineage": {
+    "s4_contract_id": "autorole_s4_q7_forecast_cap_extension_dev_v1",
+    "s4_terminal_decision": "PASS_S4_Q7_FORECAST_CAP_EXTENSION_DEV_V1",
+    "s4_result_sha256": "613223bb921897b3d9bf17ef1165c89bbe8b842148b53d4e5544f8d67701ecf5",
+    "independent_namespace": true,
+    "prior_namespace_reuse_or_rerun": "forbidden",
+    "only_delta": "Deterministically lower the three frozen S4 checkpoints to one exact integer contract, evaluate on five unopened software seeds, compile the same integer kernel for host C++ parity, and account static resources."
+  },
+  "protocol": {
+    "contract_id": "autorole_s5_q7_forecast_integer_parity_dev_v1",
+    "source_s4_result_sha256": "613223bb921897b3d9bf17ef1165c89bbe8b842148b53d4e5544f8d67701ecf5",
+    "evaluation_seeds": [1103, 1109, 1117, 1123, 1129],
+    "model_seeds": [4903, 5903, 6907],
+    "integer_contract": {
+      "weights": "signed_q7_round_half_away_saturating",
+      "biases": "signed_int16_q7_round_half_away",
+      "gate_activation": "257_entry_sigmoid_q8_lut_preact_step_q7_8_range_minus8_plus8",
+      "candidate_and_head_activation": "257_entry_tanh_q7_lut_preact_step_q7_8_range_minus8_plus8",
+      "gru_gate_order": "pytorch_r_z_n",
+      "gru_update": "round_half_away_div255_of_(255-z)*n+z*h",
+      "predicted_q7": "clamp_previous_plus_residual_0_127",
+      "bid": "absolute_predicted_minus_held_q7",
+      "selection": "descending_top2_ascending_node_tie"
+    },
+    "thresholds": {
+      "float_strong_ratio_max": 0.97,
+      "integer_strong_ratio_max": 0.995,
+      "integer_float_task_ratio_max": 1.05,
+      "integer_float_forecast_ratio_max": 1.15,
+      "pair_agreement_min": 0.85,
+      "environment_wins_min": 4,
+      "model_seed_wins_min": 2,
+      "artifact_flash_bytes_max": 1024,
+      "runtime_state_bytes_max": 64,
+      "scratch_bytes_max": 64,
+      "macs_five_node_step_max": 1500
+    },
+    "exact_resources": {
+      "artifact_flash_bytes": 860,
+      "runtime_state_bytes_five_nodes": 40,
+      "scratch_bytes": 32,
+      "macs_five_node_step": 1240
+    },
+    "cpp_parity": {
+      "compiler_path": "/usr/bin/x86_64-linux-gnu-g++-15",
+      "compiler_sha256": "e6718f7e0c7d057c3ff77b550c603da9bc4030e3ede3c053705acce1293dbe4d",
+      "steps_per_artifact": 64,
+      "all_three_artifacts": true
+    },
+    "hardware": false,
+    "external_data": false,
+    "external_sensor_required": false
+  },
+  "decision_rule": {
+    "conjunctive": "Every source-frozen quality, parity, exact-budget and static-resource check in the evaluator must pass; no aggregate result rescues a failed conjunct.",
+    "pass": "PASS_S5_Q7_FORECAST_INTEGER_PARITY_DEV_V1",
+    "fail": "FAIL_STOP_S5_Q7_FORECAST_INTEGER_PARITY_DEV_V1",
+    "on_pass": "Authorize design of one separately named and frozen existing-nRF52840 runtime/memory/BLE measurement and one separately named existing-PPK2 power measurement. Do not flash directly from this result.",
+    "on_fail": "Stop this integer lowering. Do not relax thresholds, reuse evaluation seeds, add precision selectively, or proceed to hardware measurement under this candidate."
+  },
+  "falsifier": "Any material integer quality loss, fewer than the required environment/model wins, insufficient float/integer schedule agreement, Python/C++ mismatch, report-budget mismatch, non-unique artifact, or resource-bound violation is terminal failure.",
+  "claim_boundary": [
+    "This is a pure-software, host-side integer quality, C++ semantic parity and static resource-accounting Gate; it does not touch a board, radio, PPK2 or sensor.",
+    "A pass does not establish nRF52840 compilation, on-device latency, RAM/stack, BLE behavior, current, energy or Pareto superiority; those require separately frozen measurements on the existing hardware.",
+    "Algorithm correctness and task quality are evaluated in software. No VL53L1X, external sensor, new hardware, network or external dataset is required.",
+    "The bound host compiler executables are identified, but the host sysroot and standard-library closure are not claimed as a portable reproducible toolchain; retained behavioral parity is independently recomputed."
+  ],
+  "resource_limits": {
+    "concurrent_heavy_experiments": 1,
+    "device": "cpu",
+    "external_data": false,
+    "external_sensor_required": false,
+    "hardware": false,
+    "max_wallclock_seconds_per_run": 600,
+    "network": false,
+    "numerical_threads": 1,
+    "runtime_workers": 1
+  },
+  "execution": {
+    "create_once": true,
+    "execute_authorized": true,
+    "non_dry_runs_allowed": 2,
+    "primary_and_full_replay_required": true,
+    "primary_output": ".researchops/state/experiments/s5_q7_forecast_integer_parity_dev_v1_2026-08-20/primary",
+    "ready_to_execute": true,
+    "replay_output": ".researchops/state/experiments/s5_q7_forecast_integer_parity_dev_v1_2026-08-20/independent_replay_v1",
+    "runner_canonical_sha256": "834aac71c8a95db0ee587414c4b898acabb9baab5898b0c206337ba4f2d8de87",
+    "runner_canonicalization": "replace_expected_contract_sha256_assignment_with_sentinel",
+    "runner_path": "scripts/run_s5_q7_forecast_integer_parity_dev_v1.py",
+    "terminal_preflight_required": true
+  },
+  "source_closure": [
+    {"path": "pyproject.toml", "sha256": "823e33fa6cb1aeeb4a1224615cce92c4929b1306c73fc14d918bbbbf211f7e32"},
+    {"path": "uv.lock", "sha256": "899a6e2f840dbe607a4bf39a9ab302ddef0d8fa92d501ca0d5066ea195c5f07a"},
+    {"path": "configs/experiments/terminal_namespace_registry_v30.json", "sha256": "5d46d6cf0bd62c370edc1b6c2bc8b43a9ecdbe506c3e4fe7eedeb922d1edad41"},
+    {"path": "src/autorole/experiment/terminal_namespace_registry.py", "sha256": "dd5c6d40067898c7e54a4d3a87b532fef015fce8da2f4588e3c5fb9acd36a488"},
+    {"path": "src/autorole/experiment/s1_dynamic_reporting_headroom.py", "sha256": "b064e74085c062ce979a99fd9f8d6d4fed849f712e5e51b8a810639eb6a987b8"},
+    {"path": "src/autorole/experiment/s3_shared_q7_forecast_actor.py", "sha256": "b0eca6f3c4c964ec5c38bee4d2a3b9becc24844d2fcbbfd6b0cfa2dcca61757e"},
+    {"path": "src/autorole/experiment/s3_q7_forecast_reporter_evaluation.py", "sha256": "c490d94a592868b6910e8e7da343a42068042c82ec911a7ba0f9156be4087ae9"},
+    {"path": "src/autorole/experiment/s4_q7_forecast_cap_extension.py", "sha256": "f78c61ec68b563774bdc6b42f35c858048eb993bde2e59d235301cb57d4ebff1"},
+    {"path": "src/autorole/experiment/s5_q7_forecast_integer.py", "sha256": "23d66da1354876eb23cee93fa8b14817ddf5773196634db5974ddb78332e5b07"},
+    {"path": "src/autorole/experiment/s5_q7_forecast_cpp_parity.py", "sha256": "72345746e413a0f91b4a5d7d2f7fb5c4d023857d1d9b3b51099f813c79c52aa2"},
+    {"path": "src/autorole/experiment/s5_q7_forecast_integer_evaluation.py", "sha256": "7ece46011677eff0a9c7104aa4b74e130ede56ffe832bd193411163374c2386b"},
+    {"path": "firmware/nrf52840/include/q7_forecast_reporter.h", "sha256": "1861d7bddffc793ddaeec013e15d4742ce019da0904880b0a1e237576225665c"},
+    {"path": "firmware/nrf52840/src/q7_forecast_reporter.cpp", "sha256": "1cdb3bfea13406b88c9e63109d570dff4b5438f438099032206d0c0a9065dd44"},
+    {"path": "scripts/validate_s5_q7_forecast_integer_parity_dev_v1.py", "sha256": "a117bfd331e0bde86c06a7471cb1bda15be405536e1f7d309559cf770f735526"}
+  ],
+  "evidence_closure": [
+    {"path": "configs/experiments/s4_q7_forecast_cap_extension_dev_v1.json", "sha256": "4fddb7de13527c49b8e9f508bd28d02e6d4e61f1df0374b594f44d03037cd14d"},
+    {"path": ".researchops/state/experiments/s4_q7_forecast_cap_extension_dev_v1_2026-08-20/primary/result.json", "sha256": "613223bb921897b3d9bf17ef1165c89bbe8b842148b53d4e5544f8d67701ecf5"},
+    {"path": ".researchops/state/experiments/s4_q7_forecast_cap_extension_dev_v1_2026-08-20/independent_replay_v1/result.json", "sha256": "613223bb921897b3d9bf17ef1165c89bbe8b842148b53d4e5544f8d67701ecf5"},
+    {"path": ".researchops/state/audits/s4_q7_forecast_cap_extension_dev_v1_terminal_audit_20260820.json", "sha256": "8bf866b080a75be1ba6eafaf2b011d89e7e69f01f6cde0c20b86069c87b544db"}
+  ],
+  "tool_closure": [
+    {"path": "/usr/bin/x86_64-linux-gnu-g++-15", "sha256": "e6718f7e0c7d057c3ff77b550c603da9bc4030e3ede3c053705acce1293dbe4d", "size_bytes": 1305304},
+    {"path": "/usr/libexec/gcc/x86_64-linux-gnu/15/cc1plus", "sha256": "6f2b2c0e3fd32042eb2acace19a57fdb0b229d9c24cdd5e2cc100639c77e9ff0", "size_bytes": 39797952},
+    {"path": "/usr/bin/x86_64-linux-gnu-as", "sha256": "4e5fcaa3cdc160173cb5cfe7aa35dc39d7aa1f06ba8d75b8d923bbae5473991b", "size_bytes": 826608},
+    {"path": "/usr/libexec/gcc/x86_64-linux-gnu/15/collect2", "sha256": "8ab5d946ba2c948e5ea5c91e25a104439302e0599a521785770d10690c565437", "size_bytes": 479104},
+    {"path": "/usr/bin/x86_64-linux-gnu-ld.bfd", "sha256": "97f48d93b8b076a92d2809ec29dcb17f0f37c8827358f832255e2ed22fef6075", "size_bytes": 1890472}
+  ]
+}

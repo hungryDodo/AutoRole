@@ -1,0 +1,18 @@
+{
+  "batch_size": 2,
+  "contract_id": "real_multidataset_gradient_balance_3seed_v1",
+  "hidden_dim": 16,
+  "learning_rate": 0.003,
+  "mask_ratio": 0.2,
+  "seeds": [20260825, 20260826, 20260827],
+  "sequence_length": 16,
+  "sources": {
+    "intel_lab": "data/processed/official/intel_full",
+    "metropt3": "data/processed/official/metropt3_apu_semantics_q7_v1",
+    "opportunity": "data/processed/official/opportunity_upper_body_imu"
+  },
+  "updates": 16,
+  "validation_batches": 4,
+  "weight_maximum": 4.0,
+  "weight_minimum": 0.25
+}

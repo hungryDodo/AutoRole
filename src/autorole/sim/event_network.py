@@ -4,7 +4,7 @@ from dataclasses import asdict, dataclass
 import hashlib
 import heapq
 import json
-from typing import Iterable
+from typing import Iterable, Mapping
 
 import numpy as np
 
@@ -16,12 +16,18 @@ from autorole.sim.event_network_types import (
     RxEvent,
     TxRequest,
 )
+from autorole.sim.keyed_link_outcomes import (
+    FrameType,
+    KeyedLinkOutcomes,
+    KeyedPacketIdentity,
+)
 from autorole.sim.network_trace import CanonicalTraceEmitter, TraceSink
 
 
 @dataclass
 class _PacketState:
     request: TxRequest
+    outcome_key: KeyedPacketIdentity | None = None
     attempts: int = 0
     cumulative_airtime_us: int = 0
     first_rx_us: int | None = None
@@ -51,6 +57,7 @@ class DetailedEventNetworkBackend:
         burst_loss: BurstLossConfig | None = None,
         *,
         trace_sink: TraceSink | None = None,
+        keyed_outcomes: KeyedLinkOutcomes | None = None,
     ) -> None:
         scenario.validate()
         self.scenario = scenario
@@ -58,11 +65,15 @@ class DetailedEventNetworkBackend:
         self.burst_loss = burst_loss or BurstLossConfig()
         self.radio.validate()
         self.burst_loss.validate()
+        if keyed_outcomes is not None and keyed_outcomes.transport_seed != scenario.seed:
+            raise ValueError("keyed outcome transport seed must match scenario seed")
+        self._keyed_outcomes = keyed_outcomes
         self._links = set(scenario.directed_links)
         self._rng = np.random.default_rng(scenario.seed)
         self._queue: list[tuple[int, int, int, str, object]] = []
         self._order = 0
         self._states: dict[str, _PacketState] = {}
+        self._used_outcome_keys: set[KeyedPacketIdentity] = set()
         self._ready_outcomes: list[RxEvent] = []
         self._radio_available_us = [scenario.start_time_us] * scenario.node_count
         self._disconnected: set[int] = set()
@@ -88,6 +99,8 @@ class DetailedEventNetworkBackend:
             "radio": asdict(self.radio),
             "burst_loss": asdict(self.burst_loss),
         }
+        if self._keyed_outcomes is not None:
+            document["keyed_outcomes"] = self._keyed_outcomes.descriptor
         encoded = json.dumps(document, sort_keys=True, separators=(",", ":")).encode()
         return hashlib.sha256(encoded).hexdigest()[:16]
 
@@ -113,15 +126,38 @@ class DetailedEventNetworkBackend:
         heapq.heappush(self._queue, (int(time_us), priority, self._order, kind, payload))
         self._order += 1
 
-    def submit(self, requests: TxRequest | Iterable[TxRequest]) -> None:
+    def submit(
+        self,
+        requests: TxRequest | Iterable[TxRequest],
+        *,
+        outcome_keys: Mapping[str, KeyedPacketIdentity] | None = None,
+    ) -> None:
         items = [requests] if isinstance(requests, TxRequest) else list(requests)
         packet_ids = [request.packet_id for request in items]
         if len(packet_ids) != len(set(packet_ids)):
             raise ValueError("one submit batch contains duplicate packet IDs")
+        keys = dict(outcome_keys or {})
+        if self._keyed_outcomes is None and keys:
+            raise ValueError("outcome keys require a keyed outcome provider")
+        if self._keyed_outcomes is not None and set(keys) != set(packet_ids):
+            raise ValueError("keyed mode requires exactly one outcome key per packet")
         for request in items:
             self._validate_request(request)
+            identity = keys.get(request.packet_id)
+            if identity is not None:
+                if not isinstance(identity, KeyedPacketIdentity):
+                    raise TypeError("outcome keys must be KeyedPacketIdentity values")
+                if (identity.link_src, identity.link_dst) != (request.src, request.dst):
+                    raise ValueError("outcome key link endpoints disagree with request")
+                if identity in self._used_outcome_keys:
+                    raise ValueError("keyed packet identity was already submitted")
+        if len(set(keys.values())) != len(keys):
+            raise ValueError("one submit batch contains duplicate keyed packet identities")
         for request in items:
-            state = _PacketState(request)
+            identity = keys.get(request.packet_id)
+            if identity is not None:
+                self._used_outcome_keys.add(identity)
+            state = _PacketState(request, identity)
             self._states[request.packet_id] = state
             self._trace.emit(
                 "tx_enqueue",
@@ -287,7 +323,9 @@ class DetailedEventNetworkBackend:
         reason = None
         if request.src in self._disconnected or request.dst in self._disconnected:
             reason = "disconnected"
-        elif self._frame_lost(state, request.src, request.dst, "data"):
+        elif self._frame_lost(
+            state, request.src, request.dst, "data", retry_attempt=attempt
+        ):
             reason = "burst_loss"
         if reason is not None:
             self._trace_packet("data_drop", state, attempt=attempt, drop_reason=reason)
@@ -355,7 +393,9 @@ class DetailedEventNetworkBackend:
             reason = "no_reverse_link"
         elif request.src in self._disconnected or request.dst in self._disconnected:
             reason = "disconnected"
-        elif self._frame_lost(state, request.dst, request.src, "ack"):
+        elif self._frame_lost(
+            state, request.dst, request.src, "ack", retry_attempt=attempt
+        ):
             reason = "burst_loss"
         if reason is not None:
             self._trace_packet("ack_drop", state, attempt=attempt, drop_reason=reason)
@@ -369,24 +409,58 @@ class DetailedEventNetworkBackend:
         state: _PacketState,
         source: int,
         destination: int,
-        frame_type: str,
+        frame_type: FrameType,
+        *,
+        retry_attempt: int,
     ) -> bool:
-        key = (source, destination)
-        bad_before = self._loss_bad.get(key, self.burst_loss.initial_bad)
-        drop_probability = (
-            self.burst_loss.bad_drop_probability
-            if bad_before
-            else self.burst_loss.good_drop_probability
-        )
-        lost = bool(self._rng.random() < drop_probability)
-        transition_probability = (
-            self.burst_loss.bad_to_good_probability
-            if bad_before
-            else self.burst_loss.good_to_bad_probability
-        )
-        changed = bool(self._rng.random() < transition_probability)
-        bad_after = not bad_before if changed else bad_before
-        self._loss_bad[key] = bad_after
+        keyed_fields: dict[str, object] = {}
+        if self._keyed_outcomes is None:
+            key = (source, destination)
+            bad_before = self._loss_bad.get(key, self.burst_loss.initial_bad)
+            drop_probability = (
+                self.burst_loss.bad_drop_probability
+                if bad_before
+                else self.burst_loss.good_drop_probability
+            )
+            lost = bool(self._rng.random() < drop_probability)
+            transition_probability = (
+                self.burst_loss.bad_to_good_probability
+                if bad_before
+                else self.burst_loss.good_to_bad_probability
+            )
+            changed = bool(self._rng.random() < transition_probability)
+            bad_after = not bad_before if changed else bad_before
+            self._loss_bad[key] = bad_after
+        else:
+            identity = state.outcome_key
+            if identity is None:
+                raise RuntimeError("keyed backend packet has no outcome identity")
+            expected_link = (
+                (identity.link_src, identity.link_dst)
+                if frame_type == "data"
+                else (identity.link_dst, identity.link_src)
+            )
+            if (source, destination) != expected_link:
+                raise RuntimeError("keyed frame link disagrees with packet identity")
+            sample = self._keyed_outcomes.sample(
+                identity,
+                retry_attempt=retry_attempt,
+                frame_type=frame_type,
+                burst_loss=self.burst_loss,
+            )
+            bad_before = sample.bad_before
+            bad_after = sample.bad_after
+            drop_probability = sample.drop_probability
+            lost = sample.lost
+            keyed_fields = {
+                "outcome_mode": "keyed",
+                "outcome_schema": self._keyed_outcomes.SCHEMA,
+                "logical_step": identity.logical_step,
+                "logical_packet": identity.logical_packet,
+                "packet_src": identity.packet_src,
+                "packet_dst": identity.packet_dst,
+                "path_hop": identity.path_hop,
+            }
         self._trace_packet(
             "loss_sample",
             state,
@@ -397,6 +471,7 @@ class DetailedEventNetworkBackend:
             loss_state_after="bad" if bad_after else "good",
             drop_probability=drop_probability,
             lost=lost,
+            **keyed_fields,
         )
         return lost
 

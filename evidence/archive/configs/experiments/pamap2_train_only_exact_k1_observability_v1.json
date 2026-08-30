@@ -1,0 +1,42 @@
+{
+  "contract_id": "autorole-pamap2-train-only-post-window-exact-k1-observability-v1",
+  "schema": "autorole.pamap2-train-only-exact-k1-observability-contract.v1",
+  "evidence_class": "train_only_real_data_post_window_communication_observability_diagnostic",
+  "hypothesis": "After all three native IMUs sense a non-overlapping 64-step PAMAP2 window, choosing exactly one of the two non-target IMUs to report its complete nine-motion-channel window can improve fixed fold-train recovery of the non-reporting target IMU, and some of that same-window oracle gap is predictable from candidate-local motion summaries.",
+  "stop_rule": "First require the same-window target-loss oracle to improve subject-macro motion MSE over the outcome-aware held-subject best-fixed-K1 diagnostic by at least 15 percent, win at least 5 of 6 held subjects, and change the fixed schedule on at least 15 percent of windows. Exact oracle ties retain the held-subject fixed action and do not count as schedule changes. Only then interpret the frozen ridge probes. The centralized ridge must capture at least 50 percent of the conservative held-subject legal-arm-envelope-to-oracle gap, win 5 of 6 subjects, and beat both deterministic time- and label-shuffle controls. The shared own-current scalar bidder must capture 25 percent, improve task by at least 5 percent, win 5 of 6, and strictly beat its capacity-matched label-shuffle control to authorize one legal shared-parameter plus static-node-feature successor. Failure closes only this fixed-ridge probe ladder and is not an information impossibility theorem. Subjects 107--109 remain unopened regardless of outcome.",
+  "experiment": {
+    "archive_path": "/home/dodo/projects/datasets/pamap2/_downloads/PAMAP2_Dataset.zip",
+    "output_json": "outputs/exploratory/pamap2_train_only_exact_k1_observability_v1.json",
+    "train_subjects": [101, 102, 103, 104, 105, 106],
+    "outcome_closed_subjects": [107, 108, 109],
+    "target_nodes": ["hand", "chest", "ankle"],
+    "motion_channels": ["acc16_x", "acc16_y", "acc16_z", "gyro_x", "gyro_y", "gyro_z", "magnetic_x", "magnetic_y", "magnetic_z"],
+    "temperature_channel": "temperature",
+    "sample_stride": 1,
+    "window_steps": 64,
+    "window_stride": 64,
+    "decoder_penalty": 0.001,
+    "probe_penalty": 0.01,
+    "shuffle_seed": 20260825,
+    "payload_motion_values_per_window": 576,
+    "payload_motion_mask_bits_per_window": 576,
+    "min_oracle_gain_over_held_fixed": 0.15,
+    "min_oracle_subject_wins": 5,
+    "min_oracle_schedule_change": 0.15,
+    "min_central_gap_capture": 0.50,
+    "min_central_subject_wins": 5,
+    "min_bidder_gap_capture": 0.25,
+    "min_bidder_task_gain": 0.05,
+    "min_bidder_subject_wins": 5
+  },
+  "frozen_boundaries": {
+    "source": "Only official Protocol members subject101.dat through subject106.dat may be opened, decompressed or decoded. Members 107--109 are audited present but outcome closed. Whole-container SHA-256 verification streams archive bytes but does not open those member payloads.",
+    "window": "Use every labeled Protocol row. Build non-overlapping 64-step windows only within resets declared by activity-zero row gaps, raw-row gaps or timestamp discontinuity. Activity-label changes alone do not reset or enter any model feature.",
+    "task": "Rotate each of hand, chest and ankle as a fixed non-reporting target. Among the other two reporters choose exact K1 after the complete window has been locally sensed. Primary loss first computes target MSE separately for each of nine motion channels, then gives each channel equal weight, each target equal weight, and each held subject equal weight. A window is excluded for all arms if any target motion channel has zero observed samples. Temperature is a separate counterfactual diagnostic and enters no task gate.",
+    "decoder": "For each outer held subject, normalization and fixed reporter-to-target ridge decoders fit only the other five subjects. Ranker and bidder utility targets are produced by inner leave-one-subject-out decoders that exclude both the outer-held and utility-label subject.",
+    "policies": "Outer-train static and round-robin are legal references; choosing their better held-subject aggregate forms a conservative outcome-aware envelope, not an executable selector. Held-subject best fixed K1 and same-window target-loss oracle are outcome-aware diagnostics. The centralized ridge sees both reporter summaries. A separate shared-bidder ridge is fit per outer fold and target rotation; within that target it applies one reporter-node-ID-free ridge to each reporter's own summary and compares two scalar bids. No subject, activity, clock, target mask or outcome feature is accepted.",
+    "controls": "Use one deterministic within-reset-segment temporal permutation and one deterministic within-teacher-subject label shuffle for the central probe, plus a capacity-matched within-teacher-subject label shuffle for the shared bidder. These are null controls, not causal baselines. Frozen ridge penalties and shuffle seed are not selected from outcomes.",
+    "accounting": "All arms sense all three nodes and report one 64x9 motion window plus its 64x9 mask: 576 values and 576 mask bits. Central summaries and bidder scalars are separately reported selector side information. No byte count, radio, MAC, latency, total communication or energy claim is made.",
+    "scope": "Train-only software diagnostic. It is post-window communication-only dropout recovery, not live sensing selection, future prediction, role discovery, deployable Pareto evidence or hardware evidence. No fresh/evaluation/test PAMAP2 outcome may be accessed."
+  }
+}

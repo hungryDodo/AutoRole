@@ -1,0 +1,27 @@
+{
+  "contract_id": "autorole-causal-value-distillation-exploration-v1",
+  "schema": "autorole.causal-value-distillation-contract.v1",
+  "evidence_class": "exploratory_not_confirmatory",
+  "teacher": "centralized_complete_per_action_task_loss_ranking",
+  "student_observation": "legal_prior_delivered_cache_age_reliability_and_prior_estimate",
+  "primary_metric": "held_out_mean_task_regret_to_per_step_teacher",
+  "experiment": {
+    "node_count": 20,
+    "horizon": 3,
+    "steps": 128,
+    "train_seeds": [101, 103, 107, 109, 113, 127],
+    "validation_seeds": [211, 223, 227],
+    "epochs": 100,
+    "learning_rate": 0.003,
+    "temperature": 0.05,
+    "drop_probability": 0.08,
+    "max_retries": 2,
+    "objective": "soft_value_listwise",
+    "student_kinds": [
+      "contextual_small",
+      "contextual_current",
+      "contextual_large",
+      "recurrent_current"
+    ]
+  }
+}

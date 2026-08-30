@@ -1,0 +1,27 @@
+{
+  "contract_id": "autorole-causal-student-q7-random-connected-proxy-exploration-v1",
+  "evidence_class": "exploratory_not_confirmatory",
+  "purpose": "Compare float contextual/recurrent causal students with a deterministic fixed-Q0.7 PTQ proxy on one fixed random-connected N20/H3 graph.",
+  "topology": "random_connected",
+  "topology_seed": 20260825,
+  "quantization_boundary": "weights, biases, inputs, hidden state, and intermediate activations",
+  "explicit_non_claims": [
+    "MCU or C++ bit-exact parity",
+    "integer accumulator or nonlinear LUT parity",
+    "cross-topology generalization or promising-route performance",
+    "deployed latency, memory, radio, or energy"
+  ],
+  "default_node_count": 20,
+  "default_horizon": 3,
+  "default_steps": 48,
+  "default_epochs": 40,
+  "default_train_seeds": [7, 13],
+  "default_validation_seeds": [41, 47],
+  "default_model_seed": 20260825,
+  "students": [
+    "contextual_small",
+    "contextual_current",
+    "contextual_large",
+    "recurrent_current"
+  ]
+}

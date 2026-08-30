@@ -39,18 +39,243 @@ def test_dataset_source_manifest_pins_automatic_downloads():
     automatic = (
         "intel",
         "lwsndr",
+        "flocklab_link_quality",
+        "beijing_air_quality",
+        "freiburg_weather",
+        "lora_gps_gateway",
         "uci_hydraulic",
         "indoor_fire",
         "industrial_fire",
         "kaist_vibration",
         "metropt3",
         "opportunity",
+        "pamap2",
+        "mhealth",
+        "dsads",
+        "daphnet_fog",
+        "wesad",
     )
     for name in automatic:
         assert datasets[name]["access"] == "automatic"
         for source in datasets[name]["files"]:
             assert source["url"].startswith("https://")
             assert len(source["sha256"]) == 64
+
+
+def test_beijing_air_source_pins_official_uci_archive_and_design_boundary():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    dataset = datasets["beijing_air_quality"]
+    source = dataset["files"][0]
+
+    assert dataset["source_page"].endswith("/dataset/501/beijingmultisiteairqualitydata")
+    assert source["url"] == (
+        "https://archive.ics.uci.edu/static/public/501/"
+        "beijing+multi+site+air+quality+data.zip"
+    )
+    assert source["sha256"] == (
+        "b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4"
+    )
+    assert source["bytes"] == 8192212
+    assert source["destination"] == "_downloads/beijing+multi+site+air+quality+data.zip"
+    assert "CC BY 4.0" in dataset["rights_note"]
+    assert "later rows are reserved" in dataset["rights_note"]
+
+
+def test_pamap2_source_pins_reviewed_outer_archive_and_catalog_layout():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    source = datasets["pamap2"]["files"][0]
+
+    assert source["url"] == (
+        "https://archive.ics.uci.edu/static/public/231/"
+        "pamap2+physical+activity+monitoring.zip"
+    )
+    assert source["sha256"] == (
+        "76b3580bd5a804121f507717cb498c66a312ef5c774f4a78ac470e6558add352"
+    )
+    assert source["bytes"] == 688226940
+    assert source["destination"] == "_downloads/pamap2+physical+activity+monitoring.zip"
+    assert source["extract"] == {"kind": "zip", "destination": "_downloads"}
+
+
+def test_mhealth_source_pins_official_archive_and_closed_subject_boundary():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    dataset = datasets["mhealth"]
+    source = dataset["files"][0]
+
+    assert dataset["source_page"].endswith("/dataset/319/mhealth+dataset")
+    assert source["url"] == (
+        "https://archive.ics.uci.edu/static/public/319/mhealth+dataset.zip"
+    )
+    assert source["sha256"] == (
+        "16ad0ce709f3f00df18f348610d15bce0884b79e2143f57f446493673f02b8e0"
+    )
+    assert source["bytes"] == 75567983
+    assert source["destination"] == "_downloads/mhealth+dataset.zip"
+    assert "CC BY 4.0" in dataset["rights_note"]
+    assert "subjects 7-10 remain outcome-closed" in dataset["rights_note"]
+
+
+def test_dsads_source_pins_official_archive_and_native_five_node_layout():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    dataset = datasets["dsads"]
+    source = dataset["files"][0]
+
+    assert dataset["source_page"].endswith("/dataset/256/daily+and+sports+activities")
+    assert source["url"] == (
+        "https://archive.ics.uci.edu/static/public/256/"
+        "daily+and+sports+activities.zip"
+    )
+    assert source["sha256"] == (
+        "f42ad7744ecf14151c9fa3a86dfb5b24de9d7cb7ffe956ef5de242983459c77e"
+    )
+    assert source["bytes"] == 170_800_010
+    assert source["destination"] == "_downloads/daily+and+sports+activities.zip"
+    assert "CC BY 4.0" in dataset["rights_note"]
+    assert "Five synchronized" in dataset["rights_note"]
+    assert "CRC audit touched every archive member" in dataset["rights_note"]
+
+
+def test_daphnet_source_pins_official_archive_and_closed_subject_boundary():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    dataset = datasets["daphnet_fog"]
+    source = dataset["files"][0]
+
+    assert dataset["source_page"].endswith("/dataset/245/daphnet+freezing+of+gait")
+    assert source["url"] == (
+        "https://archive.ics.uci.edu/static/public/245/"
+        "daphnet+freezing+of+gait.zip"
+    )
+    assert source["sha256"] == (
+        "27c6173b3acee75a69284903756b9011a00766c1bbb743c37fc884c5dbc39399"
+    )
+    assert source["bytes"] == 21_443_961
+    assert source["destination"] == "_downloads/daphnet+freezing+of+gait.zip"
+    assert "CC BY 4.0" in dataset["rights_note"]
+    assert "subjects 7-10" in dataset["rights_note"]
+    assert "not globally fresh" in dataset["rights_note"]
+
+
+def test_freiburg_source_pins_official_records_and_fresh_boundary():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    dataset = datasets["freiburg_weather"]
+    sources = {source["name"]: source for source in dataset["files"]}
+
+    data = sources["hourly_temperature_humidity"]
+    assert data["url"].startswith("https://zenodo.org/api/records/12732565/files/")
+    assert data["sha256"] == (
+        "75041f47a24327a6742fbbfa4d117d8b17fad6447d63cb997f18c7380da60c78"
+    )
+    assert data["bytes"] == 38521975
+    metadata = sources["station_metadata"]
+    assert metadata["url"].startswith("https://zenodo.org/api/records/12732552/files/")
+    assert metadata["sha256"] == (
+        "57c29aab2ab66ef91cd426f631a58e2ec80d8a49150822d53835e2fb019883f2"
+    )
+    assert metadata["bytes"] == 9135
+    assert "CC BY 4.0" in dataset["rights_note"]
+    assert "May-August" in dataset["rights_note"]
+
+
+def test_lora_gateway_source_pins_official_record_and_consumed_boundary():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    dataset = datasets["lora_gps_gateway"]
+    source = dataset["files"][0]
+
+    assert source["url"] == (
+        "https://zenodo.org/api/records/13835721/files/dataset.csv/content"
+    )
+    assert source["sha256"] == (
+        "a0570a19657b337f6dca0c6ad774e77236462756a8ab6def106186bb0dd8912f"
+    )
+    assert source["bytes"] == 104611
+    assert source["destination"] == "_downloads/dataset.csv"
+    assert "CC BY 4.0" in dataset["rights_note"]
+    assert "no row remains fresh" in dataset["rights_note"]
+
+
+def test_aerpaw_source_pins_manual_dryad_archive_and_extracted_members():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    dataset = datasets["aerpaw_lorawan"]
+    sources = {source["name"]: source for source in dataset["files"]}
+    archive = sources["official_archive"]
+
+    assert dataset["access"] == "manual"
+    assert dataset["source_page"].endswith("10.5061/dryad.w0vt4b939")
+    assert archive["url"].endswith("/3840956")
+    assert archive["sha256"] == (
+        "399fc4963194538e64fbe968f2acbcc53152b6e477be9a9eecc79b654db785bb"
+    )
+    assert archive["bytes"] == 1325002
+    assert "proof-of-work" in dataset["manual_instruction"]
+    assert "CC0 1.0" in dataset["rights_note"]
+    assert "not a peer-mesh" in dataset["rights_note"]
+    assert set(sources) == {
+        "official_archive", "sigmf_metadata_member", "sigmf_data_member",
+        "failed_packets_member", "gateway_count_table_member",
+    }
+    for name, source in sources.items():
+        assert len(source["sha256"]) == 64, name
+        assert source["bytes"] > 0, name
+
+
+def test_wesad_source_pins_reviewed_archive_and_authorized_scope():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    dataset = datasets["wesad"]
+    source = dataset["files"][0]
+
+    assert source["url"] == "https://uni-siegen.sciebo.de/s/HGdUkoNlW1Ub0Gx/download"
+    assert source["sha256"] == (
+        "5e15d2606adf16d819ba535c1786d92e94bae5ff5392f7ae01fb63f9938fd71c"
+    )
+    assert source["bytes"] == 2249444501
+    assert source["destination"] == "_downloads/WESAD.zip"
+    assert source["extract"] == {"kind": "zip", "destination": "."}
+    assert "Research/non-commercial" in dataset["rights_note"]
+    assert "2026-08-25" in dataset["rights_note"]
+    assert "10.1145/3242969.3242985" in dataset["rights_note"]
+
+
+def test_flocklab_source_pins_reviewed_july_and_gated_august_archives():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    dataset = datasets["flocklab_link_quality"]
+    sources = {source["name"]: source for source in dataset["files"]}
+    source = sources["july_2019_preprocessed"]
+
+    assert source["url"] == (
+        "https://zenodo.org/api/records/3731498/files/"
+        "2019-07_preprocessed_all.zip/content"
+    )
+    assert source["sha256"] == (
+        "bb1f4d2f7a58c70b2a83c43d10ff24e100bcead0fd1684c650dffc83573b7298"
+    )
+    assert source["bytes"] == 13660728
+    assert source["destination"] == "_downloads/2019-07_preprocessed_all.zip"
+    august = sources["august_2019_preprocessed"]
+    assert august["url"] == (
+        "https://zenodo.org/api/records/3731498/files/"
+        "2019-08_preprocessed_all.zip/content"
+    )
+    assert august["sha256"] == (
+        "4b718212b4c8bb4116292dd196ab10ac06e05b9f85667e80afd725fd2aed6b25"
+    )
+    assert august["bytes"] == 16617554
+    assert august["destination"] == "_downloads/2019-08_preprocessed_all.zip"
+    september = sources["september_2019_preprocessed"]
+    assert september["url"] == (
+        "https://zenodo.org/api/records/3731498/files/"
+        "2019-09_preprocessed_all.zip/content"
+    )
+    assert september["sha256"] == (
+        "d2fdb72bf515b1e3aa3b74c63e6fff403506ee80b08a5267aa2a8e7e30c58bee"
+    )
+    assert september["bytes"] == 19486095
+    assert september["destination"] == "_downloads/2019-09_preprocessed_all.zip"
+    assert set(sources) == {
+        "july_2019_preprocessed", "august_2019_preprocessed",
+        "september_2019_preprocessed",
+    }
+    assert "CC BY 4.0" in dataset["rights_note"]
+    assert "October" in dataset["rights_note"]
 
 
 def test_dataset_downloader_has_write_free_dry_run(tmp_path):

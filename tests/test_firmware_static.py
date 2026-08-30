@@ -1,3 +1,4 @@
+import ast
 from pathlib import Path
 
 
@@ -110,6 +111,9 @@ def test_ota_config_is_an_explicit_nonproduction_ble_smp_prototype():
 
 def test_firmware_main_uses_zephyr_threads_and_queues():
     text = Path("firmware/nrf52840/src/main.cpp").read_text()
+    telemetry = Path("firmware/nrf52840/src/runtime_telemetry.cpp").read_text()
+    boot = Path("firmware/nrf52840/src/runtime_boot_report.cpp").read_text()
+    relay = Path("firmware/nrf52840/src/runtime_usb_relay.cpp").read_text()
 
     assert "K_MSGQ_DEFINE(sensor_queue" in text
     assert "K_MSGQ_DEFINE(radio_queue" in text
@@ -118,24 +122,25 @@ def test_firmware_main_uses_zephyr_threads_and_queues():
     assert "radio_thread" in text
     assert "scheduler_thread" in text
     assert "k_thread_create" in text
-    assert '"AR1 BOOT node=%d' in text
+    assert '"AR1 BOOT node=%d' in boot
     assert '"AR1 STEP node=%d' in text
-    assert '"AR1 MEM node=%d' in text
-    assert "k_thread_stack_space_get" in text
+    assert '"AR1 MEM node=%d' in telemetry
+    assert "k_thread_stack_space_get" in telemetry
     assert "timing_counter_get" in text
     assert "timing_cycles_get" in text
-    assert "profile_hz=%llu" in text
+    assert "profile_hz=%llu" in boot
     assert "AUTOROLE_INFERENCE_STRIDE" in text
-    assert '"AR1 TX node=%d' in text
-    assert '"AR1 RX src="' in text
-    assert "sscanf" not in text
-    assert "strtol" not in text
-    assert "mailbox_update(&mailbox" in text
-    assert 'strcmp(line, "AR1 CLEAR")' in text
-    assert 'printk("AR1 CLEAR_OK node=%d\\n"' in text
-    assert "mailbox_init(&mailbox)" in text
-    assert "uart_irq_rx_enable" in text
-    assert "relay_rx_queue" in text
+    assert '"AR1 TX node=%d' in relay
+    assert '"AR1 RX src="' in relay
+    assert "sscanf" not in relay
+    assert "strtol" not in relay
+    assert "const bool accepted = mailbox_update(" in relay
+    assert "relay_mailbox, sender, received_seq, payload" in relay
+    assert 'strcmp(line, "AR1 CLEAR")' in relay
+    assert 'printk("AR1 CLEAR_OK node=%d\\n"' in relay
+    assert "mailbox_init(relay_mailbox)" in relay
+    assert "uart_irq_rx_enable" in relay
+    assert "relay_rx_queue" in relay
 
 
 def test_firmware_int8_forward_uses_exported_weights():
@@ -168,14 +173,14 @@ def test_firmware_int8_forward_uses_exported_weights():
     assert "int8_t sensor_encoded[" not in text
     assert "int8_t mailbox_aggregate[" not in text
 
-    main = Path("firmware/nrf52840/src/main.cpp").read_text()
-    assert 'role_mode=%s' in main
-    assert 'role_action_contract=%s' in main
-    assert 'mailbox_schema=%u mailbox_slot_order=%s mailbox_link_mode=%s message_dim=%d max_neighbors=%d meta_dim=%d' in main
-    assert "autorole_role_mode_name()" in main
-    assert "autorole_role_action_contract_name()" in main
-    assert '"continuous_latent"' not in main
-    assert '"legacy_discrete"' not in main
+    boot = Path("firmware/nrf52840/src/runtime_boot_report.cpp").read_text()
+    assert 'role_mode=%s' in boot
+    assert 'role_action_contract=%s' in boot
+    assert 'mailbox_schema=%u mailbox_slot_order=%s mailbox_link_mode=%s message_dim=%d max_neighbors=%d meta_dim=%d' in boot
+    assert "autorole_role_mode_name()" in boot
+    assert "autorole_role_action_contract_name()" in boot
+    assert '"continuous_latent"' not in boot
+    assert '"legacy_discrete"' not in boot
     assert "const char* autorole_role_mode_name()" in text
     assert "const char* autorole_role_action_contract_name()" in text
     assert 'return "continuous"' in text
@@ -185,7 +190,7 @@ def test_firmware_int8_forward_uses_exported_weights():
 def test_firmware_mailbox_rejects_stale_sequences_and_reserves_empty_sender_id():
     header = Path("firmware/nrf52840/include/mailbox.h").read_text()
     source = Path("firmware/nrf52840/src/mailbox.cpp").read_text()
-    main = Path("firmware/nrf52840/src/main.cpp").read_text()
+    relay = Path("firmware/nrf52840/src/runtime_usb_relay.cpp").read_text()
 
     assert "kAutoRoleMailboxSchemaVersion = 1U" in header
     assert "kAutoRoleMailboxEmptySenderId = 0xffffU" in header
@@ -196,7 +201,7 @@ def test_firmware_mailbox_rejects_stale_sequences_and_reserves_empty_sender_id()
     assert "sequence_is_newer" in source
     assert "mailbox_canonicalize(box);" in source
     assert "sender_id == kAutoRoleMailboxEmptySenderId" in source
-    assert "AR1 RX_REJECT" in main
+    assert "AR1 RX_REJECT" in relay
 
 
 def test_firmware_has_activation_scale_header():
@@ -204,3 +209,44 @@ def test_firmware_has_activation_scale_header():
 
     assert "AUTOROLE_ACT_SENSOR_INPUT_SCALE" in text
     assert "AUTOROLE_ACT_TASK_LOGITS_SCALE" in text
+
+
+def test_active_firmware_has_no_retired_hil_dependencies():
+    active_paths = (
+        Path("firmware/nrf52840/CMakeLists.txt"),
+        Path("firmware/nrf52840/README.md"),
+        Path("firmware/nrf52840/include/autorole_config.h"),
+        Path("firmware/nrf52840/src/main.cpp"),
+        Path("firmware/nrf52840/src/runtime_boot_report.cpp"),
+        Path("scripts/hardware/profile_firmware.py"),
+    )
+    retired_tokens = (
+        "AUTOROLE_CADENCE_HIL",
+        "AUTOROLE_RADIO_CAUSALITY_HIL",
+        "runtime_cadence_hil",
+        "runtime_radio_causality_hil",
+        "radio_causality_boot_arm",
+        "ble_mailbox_phase_filter",
+    )
+    for path in active_paths:
+        text = path.read_text(encoding="utf-8")
+        for token in retired_tokens:
+            assert token not in text, f"{path} still references {token}"
+
+
+def test_firmware_profile_source_snapshot_paths_exist():
+    tree = ast.parse(
+        Path("scripts/hardware/profile_firmware.py").read_text(encoding="utf-8")
+    )
+    assignment = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "FIRMWARE_SOURCE_PATHS"
+            for target in node.targets
+        )
+    )
+    paths = ast.literal_eval(assignment.value)
+    assert paths
+    assert all(Path(path).is_file() for path in paths)

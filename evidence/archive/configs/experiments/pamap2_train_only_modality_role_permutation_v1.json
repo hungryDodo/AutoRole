@@ -1,0 +1,41 @@
+{
+  "contract_id": "autorole-pamap2-train-only-modality-role-permutation-v1",
+  "schema": "autorole.pamap2-modality-role-headroom-contract.v1",
+  "evidence_class": "train_only_real_activity_equal_work_functional_specialization_headroom",
+  "hypothesis": "With all three homogeneous PAMAP2 IMU nodes active, assigning one equal-cost accelerometer, gyroscope and magnetometer expert as a node permutation can provide material activity-classification value over both homogeneous expert use and an outcome-aware best-fixed permutation, without changing node count, expert forward count or logical payload size.",
+  "stop_rule": "Use only subjects 101-106 in six outer leave-one-subject-out folds. Stop unless the outcome-aware best fixed one-of-each permutation improves the outcome-aware best homogeneous expert by at least 5 percent with at least 5/6 subject directions; the same-window label oracle then improves the held-subject best-fixed permutation by at least 15 percent with at least 5/6 wins and changes permutation on at least 15 percent of windows; and cyclically rolling its node-role assignment loses at least 10 percent of the fixed-reference loss with at least 5/6 subject directions. A failure closes this modality-role falsifier before a bidder, subjects 107-109, packet coordination, Q7 or hardware.",
+  "experiment": {
+    "archive_path": "/home/dodo/projects/datasets/pamap2/_downloads/PAMAP2_Dataset.zip",
+    "output_json": "outputs/exploratory/pamap2_train_only_modality_role_permutation_v1.json",
+    "train_subjects": [101, 102, 103, 104, 105, 106],
+    "outcome_closed_subjects": [107, 108, 109],
+    "window_steps": 64,
+    "window_stride": 64,
+    "label_purity_count": 58,
+    "temporal_bins": 8,
+    "expert_hidden": 32,
+    "epochs": 20,
+    "batch_size": 512,
+    "learning_rate": 0.003,
+    "weight_decay": 0.0001,
+    "base_seed": 20260827,
+    "min_specialization_gain": 0.05,
+    "min_specialization_subject_wins": 5,
+    "min_oracle_gain": 0.15,
+    "min_oracle_subject_wins": 5,
+    "min_schedule_change": 0.15,
+    "min_role_roll_effect": 0.10,
+    "min_role_roll_subject_wins": 5
+  },
+  "frozen_semantics": {
+    "source": "Only official Protocol subjects 101-106 are opened. Subjects 107-109 are audited present but their payload members remain unopened, decompressed and decoded.",
+    "window": "Non-overlapping reset-safe 64-step windows; the majority activity occupies at least 58/64 rows. Subject is the only independent evaluation unit.",
+    "experts": "The shared bank has three identical 72-to-32-to-12 architectures. Each expert receives the eight-bin mean, standard deviation and observed fraction for exactly one three-axis modality. Expert parameters differ by modality but never by node, and every node stores the same bank.",
+    "action": "Every one-of-each action is one of the six permutations assigning accelerometer, gyroscope and magnetometer experts to hand, chest and ankle. All nodes already sensed all nine motion channels; this action changes only which equal-size expert each node executes after the window.",
+    "controls": "The conservative primary references are the held-subject outcome-aware best homogeneous expert and best fixed one-of-each permutation. Outer-train static and round-robin are executable controls. The same-window label oracle and its count-preserving cyclic node-role roll are noncausal diagnostics.",
+    "metrics": "Primary loss is activity-class-macro error within each held subject, then an equal six-subject macro. Oracle ties retain the held best fixed permutation and change only for a strict window correction.",
+    "work": "Every arm uses three sensing nodes, nine raw motion channels per node, three 2688-MAC expert forwards, 36 final logit elements and one resident shared 8196-parameter expert bank per node. Selector and coordination work are absent and unclaimed.",
+    "prior_art_boundary": "Dynamic wearable sensor selection and multimodal HAR are established prior art. This experiment can only test whether structurally balanced functional specialization is worth a later AutoRole mechanism; it is not a new HAR algorithm or deployment result.",
+    "deployment_boundary": "This is post-window train-only headroom. It models no coordination messages, radio, loss, retry, latency, energy, Q7 parity or hardware. A pass authorizes one shared legal local bidder design only."
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "artifact": {
+    "build_manifest": {
+      "path": ".researchops/state/engineering/structured_role_one_board_hil_v1_20260821/artifacts/build_manifest.json",
+      "sha256": "61339d0a9c6c0048238ff2d691b3a38bb9fd4304e44d98726ab89ad0ee2b87c6",
+      "size_bytes": 7888
+    },
+    "config": {
+      "path": ".researchops/state/engineering/structured_role_one_board_hil_v1_20260821/artifacts/.config",
+      "sha256": "56085cbd5586332e832dcfc63642f0538cb5f4eb57150d038508b7239ce9bc50",
+      "size_bytes": 32989
+    },
+    "elf": {
+      "path": ".researchops/state/engineering/structured_role_one_board_hil_v1_20260821/artifacts/zephyr.elf",
+      "sha256": "e25c4ceba9292dffdd0c1634e79f575faca8f57fdd949a714d427dd4aa8b8484",
+      "size_bytes": 593008
+    },
+    "hex": {
+      "path": ".researchops/state/engineering/structured_role_one_board_hil_v1_20260821/artifacts/zephyr.hex",
+      "sha256": "9633492cefb9bea1957e1fe7a793330226e8eeeef989d91e6a605c34887b76bc",
+      "size_bytes": 65995
+    },
+    "map": {
+      "path": ".researchops/state/engineering/structured_role_one_board_hil_v1_20260821/artifacts/zephyr.map",
+      "sha256": "8133a053867bf0202effd90f3cd981f7ec0c8506046b5e2d007f4042ede429ff",
+      "size_bytes": 272519
+    }
+  },
+  "claim_boundary": {
+    "does_not_support": [
+      "algorithm_accuracy_or_task_quality_beyond_terminal_software_S11",
+      "BLE_or_neighbor_message_causality",
+      "current_energy_or_Pareto_superiority",
+      "external_sensor_or_physical_localization",
+      "paper_claim"
+    ],
+    "supports": [
+      "selected_seed_8821_exact_integer_trace_on_one_existing_nrf52840",
+      "on_device_kernel_runtime_under_frozen_20ms_step_bound",
+      "on_device_main_stack_free_and_retained_static_resource_ledger"
+    ]
+  },
+  "contract_id": "autorole_structured_role_one_board_hil_v1",
+  "execution": {
+    "automatic_retry": false,
+    "capture_timeout_seconds": 20,
+    "create_once": true,
+    "execute_authorized": true,
+    "jlink": {
+      "device": "nRF52840_xxAA",
+      "interface": "SWD",
+      "path": "/opt/SEGGER/JLink/JLinkExe",
+      "sha256": "4f0433e2142a04300a576392c676823da7cb3259a0970e074caf745cbb62a642",
+      "speed_khz": 4000
+    },
+    "jlink_timeout_seconds": 30,
+    "non_dry_runs_allowed": 2,
+    "output_paths": {
+      "primary": ".researchops/state/experiments/structured_role_one_board_hil_v1_2026-08-21/primary",
+      "replay": ".researchops/state/experiments/structured_role_one_board_hil_v1_2026-08-21/independent_replay_v1"
+    },
+    "quiet_tail_ms": 250,
+    "run_roster": [
+      "primary",
+      "replay"
+    ],
+    "runner_canonical_sha256": "866216237583d47d366929a397838c10e37b6cd8d04ed48ab4baab2d45987158",
+    "runner_path": "scripts/hardware/run_structured_role_one_board_hil_v1.py",
+    "terminal_preflight_required": true,
+    "validator_canonical_sha256": "21f58e374cf288f32b4041c895cc0e05bb77ac58def0d4d0e3abc56ad1d86ee1",
+    "validator_path": "scripts/hardware/validate_structured_role_one_board_hil_v1.py"
+  },
+  "hardware": {
+    "manifest_path": "configs/hardware/nrf52840_nodes.yaml",
+    "manifest_sha256": "89f99762405278c955f6a09650a428fd2b17d7baab79a767aa5a95adb98dc37d",
+    "node_id": 4,
+    "probe_serial": "001050272594"
+  },
+  "paper_eligible": false,
+  "protocol": {
+    "artifact_sha256": "6b55be268a0a82da6c3172c9550ab62c659b956909646b5f5665a600200ce335",
+    "expected_final_checksum": "6ac4f43f",
+    "expected_ledger_bytes": 1536,
+    "expected_trace_sha256": "fd5446adea63b954a810a919cbc502a3bfde91b2617f364fcaf36615d9bbf243",
+    "external_sensor_required": false,
+    "logical_node_count": 5,
+    "maximum_step_nanoseconds": 20000000,
+    "minimum_main_stack_free_bytes": 512,
+    "model_seed": 8821,
+    "role_dimension": 2,
+    "role_roll_start_step": 32,
+    "runtime_clock": "zephyr_timing_counter",
+    "steps": 64
+  },
+  "retained_build": {
+    "controller_stack_bytes_static": 208,
+    "flash_bytes": 23432,
+    "main_stack_bytes_static": 336,
+    "materialization_receipt": {
+      "path": ".researchops/state/engineering/structured_role_one_board_hil_v1_20260821/build_materialization_receipt.json",
+      "sha256": "f21a84682ec21db765aaba5e7afbc412e72bbeb103d1b970be28de60996f1bdc",
+      "size_bytes": 820
+    },
+    "static_ram_bytes": 8960,
+    "validation_decision": "PASS"
+  },
+  "schema": "autorole.structured-role-one-board-hil.contract.v1",
+  "schema_version": 1,
+  "source_closure": [
+    {
+      "path": "configs/experiments/terminal_namespace_registry_v37.json",
+      "sha256": "37e41c1e07ae0c136211442ba97d974fb68d5a80d94b5baf4356f878d4765207"
+    },
+    {
+      "path": "configs/hardware/nrf52840_nodes.yaml",
+      "sha256": "89f99762405278c955f6a09650a428fd2b17d7baab79a767aa5a95adb98dc37d"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "823e33fa6cb1aeeb4a1224615cce92c4929b1306c73fc14d918bbbbf211f7e32"
+    },
+    {
+      "path": "scripts/check_terminal_namespace.py",
+      "sha256": "fcc76131b7cc7cbeeff165eab96d9c42bbef61060ef673f91a8131c93943155b"
+    },
+    {
+      "path": "scripts/hardware/freeze_structured_role_one_board_hil_v1.py",
+      "sha256": "6cf23a17e86613d0f2ace981dbb31dfa041e684534a485e667ab776eb2808c04"
+    },
+    {
+      "path": "src/autorole/__init__.py",
+      "sha256": "ab584b0eda2bd2cb338db34044a076c71c4a930a2d1b1bd72dfeac56808f0bfd"
+    },
+    {
+      "path": "src/autorole/experiment/__init__.py",
+      "sha256": "d5193b6d69a9a12d9467d33c318b7e858174d88d3a4b53531c2773cc0905662e"
+    },
+    {
+      "path": "src/autorole/experiment/terminal_namespace_registry.py",
+      "sha256": "b0173c51935b896f4efbeee00f7d74f6d69137949ea3a8ac1b795b26da5cd8ed"
+    },
+    {
+      "path": "src/autorole/hardware/__init__.py",
+      "sha256": "cec27606bb1311a9ca390fe182e9a7da70baf3fd8677fb478752119e8517a2b6"
+    },
+    {
+      "path": "src/autorole/hardware/inventory.py",
+      "sha256": "f7d37ac281292f9f6531715f082271d4099905b0f8669f68c366ac3d2f6d8812"
+    },
+    {
+      "path": "src/autorole/hardware/radio_causality_runner_inputs.py",
+      "sha256": "00a077842eee5e78d9a504fdacf0b92c541aa798f5eed9759799b8336b3ad64d"
+    },
+    {
+      "path": "src/autorole/hardware/structured_role_hil_build_validation.py",
+      "sha256": "4a59bcbdd5bf59078efa6d9b1bcb644bec016d07602b5abcefd7d675d0f23556"
+    },
+    {
+      "path": "src/autorole/hardware/structured_role_hil_evidence.py",
+      "sha256": "e26f8f42d96469a6cba368bcb7239cfe009f96753b7469ccb29a7d864aef4f2f"
+    },
+    {
+      "path": "src/autorole/hardware/structured_role_hil_freeze.py",
+      "sha256": "b6e6a3cdf6d1f85c8683f8d8552f74cdf1b828af854acf6f207dccae9ba3e947"
+    },
+    {
+      "path": "src/autorole/hardware/structured_role_hil_independent.py",
+      "sha256": "b5d4bf41923df78988ebad9c3d7107e760bafa48ac9c7c07883473ca7aafb610"
+    },
+    {
+      "path": "src/autorole/hardware/structured_role_hil_runner.py",
+      "sha256": "4d9c280d3bb7cd433591adca8e2cc78e928d9bfdeda7e190290ae16d30aa3ecf"
+    },
+    {
+      "path": "src/autorole/hardware/vl53l1x_prereq_inputs.py",
+      "sha256": "f29a51bbf0784ad43b697cce96c149ead7019c510cfef993a8fac16e2b879035"
+    },
+    {
+      "path": "tests/test_structured_role_hil_build_validation.py",
+      "sha256": "95bbe63fb0e6ea50b0f06084ae9c2584d3783ef74afd75b782aca9ee0c53a8ad"
+    },
+    {
+      "path": "tests/test_structured_role_hil_contract.py",
+      "sha256": "d87375e360dee22e9eacc03f1d258e54347dcb5bf2e142c1a90bedf168372e95"
+    },
+    {
+      "path": "tests/test_structured_role_hil_evidence.py",
+      "sha256": "f6c02b96e25b5187f41fe1bba5965006fb054c18d083bafcefe3dfe9a42c2c6e"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "899a6e2f840dbe607a4bf39a9ab302ddef0d8fa92d501ca0d5066ea195c5f07a"
+    }
+  ],
+  "source_snapshot_receipt": {
+    "path": ".researchops/state/engineering/structured_role_one_board_hil_contract_v1_20260821/source_snapshot_receipt.json",
+    "sha256": "51bbb1655a9e55d63bf6050cfcedb4e7914348aeadc3e81b8e12af42ea4c7d20"
+  },
+  "status": "frozen_executable_engineering_hil"
+}

@@ -1,0 +1,114 @@
+{
+  "schema": "autorole.p1-collaboration-headroom-retrospective-audit.manifest.v1",
+  "schema_version": 1,
+  "audit_id": "RETROSPECTIVE_P1_PASS_S8_REPORTER_HEADROOM_20260823",
+  "protocol": {
+    "candidate_contract_id": "autorole_s8_fault_aware_localization_headroom_v1",
+    "evaluation_seeds": [
+      8001,
+      8002,
+      8003,
+      8004,
+      8005,
+      8006,
+      8007,
+      8008,
+      8009,
+      8010,
+      8011,
+      8012,
+      8013,
+      8014,
+      8015,
+      8016,
+      8017,
+      8018,
+      8019,
+      8020
+    ],
+    "baseline_method": "legal_innovation_fault_posterior",
+    "oracle_method": "privileged_current_delivery",
+    "statistic": "1-mean(oracle_seed_loss)/mean(legal_seed_loss)",
+    "effect_floor": 0.25,
+    "minimum_seed_wins": 18,
+    "bootstrap": {
+      "unit": "paired_evaluation_seed_episode",
+      "draws": 100000,
+      "sample_size": 20,
+      "with_replacement": true,
+      "numpy_version": "2.5.1",
+      "bit_generator": "PCG64",
+      "seed": 20260823,
+      "quantiles": [0.025, 0.975],
+      "quantile_method": "linear"
+    }
+  },
+  "claim_boundary": {
+    "read_only": true,
+    "reruns_experiments": false,
+    "changes_frozen_s8": false,
+    "retrospective_gate_audit": true,
+    "task_scope": "s8_exact_k2_reporter_allocation_only",
+    "project_wide_p1": false,
+    "full_action_p1": false,
+    "unlocks_only": "p2_retained_evidence_audit_for_the_same_s8_task",
+    "hardware_mutated": false,
+    "paper_eligible": false
+  },
+  "files": [
+    {
+      "role": "review_gate_v2",
+      "path": "review_guidance/20260823/AutoRole_stage_review_response_20260823/AutoRole_Gates_v2.yaml",
+      "sha256": "8514e28aa2b0c1f8da3663b1b75234ab722d30e424adfdc1dbe6cc9864f444a0",
+      "size_bytes": 5253
+    },
+    {
+      "role": "terminal_registry_v70",
+      "path": "configs/experiments/terminal_namespace_registry_v70.json",
+      "sha256": "22ab4fbf2dcb5a66d161a8b16106b677160bf1fe8a051c2e5d3921e8d26c80ae",
+      "size_bytes": 3528
+    },
+    {
+      "role": "s8_contract",
+      "path": "configs/experiments/s8_fault_aware_localization_headroom_v1.json",
+      "sha256": "5e54f9aecbcc50f4926a4a435331c93fdd6542fb63d4fba4e9f0a52c448f6552",
+      "size_bytes": 8861
+    },
+    {
+      "role": "s8_primary",
+      "path": ".researchops/state/experiments/s8_fault_aware_localization_headroom_v1_2026-08-20/primary/result.json",
+      "sha256": "556c71490c849d355c79ad63d86061fc8d2c6146d9b95929ff48a54f208fc4a0",
+      "size_bytes": 50007
+    },
+    {
+      "role": "s8_replay",
+      "path": ".researchops/state/experiments/s8_fault_aware_localization_headroom_v1_2026-08-20/independent_replay_v1/result.json",
+      "sha256": "556c71490c849d355c79ad63d86061fc8d2c6146d9b95929ff48a54f208fc4a0",
+      "size_bytes": 50007
+    },
+    {
+      "role": "s8_terminal_audit",
+      "path": ".researchops/state/audits/s8_fault_aware_localization_headroom_v1_terminal_audit_20260820.json",
+      "sha256": "4a7ac620bc706520a0cef7dc8233b8412426a6c6e34891ee673660175b80e0a2",
+      "size_bytes": 2901
+    },
+    {
+      "role": "s8_metric_source",
+      "path": "src/autorole/experiment/s8_fault_aware_headroom_evaluation.py",
+      "sha256": "dcee2d881774108a613f24c1b74cf807874dcbe259074b9b1440ac61677bbf62",
+      "size_bytes": 14257
+    },
+    {
+      "role": "s8_independent_validator",
+      "path": "scripts/validate_s8_fault_aware_localization_headroom_v1.py",
+      "sha256": "39e5b4609f9f61f57d8280fcec63d7d53c8b9c97f660b173ad998d65225f0ea1",
+      "size_bytes": 2050
+    },
+    {
+      "role": "dependency_lock",
+      "path": "uv.lock",
+      "sha256": "899a6e2f840dbe607a4bf39a9ab302ddef0d8fa92d501ca0d5066ea195c5f07a",
+      "size_bytes": 786719
+    }
+  ]
+}

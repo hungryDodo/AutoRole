@@ -1,0 +1,30 @@
+{
+  "contract_id": "autorole-causal-corrected-factorization-random-connected-n20-h3-exploration-v2",
+  "schema": "autorole.corrected-bounded-factorization-contract.v2",
+  "evidence_class": "exploratory_not_confirmatory",
+  "v1_interpretation": "restricted_teacher_diagnostic_not_route_closure",
+  "action_space": "zero_one_or_two_reporters_211_actions",
+  "teacher": "best_zero_cost_baseline_then_positive_gain_per_planned_byte",
+  "layer_a_primary": "fixed_teacher_state_actual_q_additive_fit",
+  "layer_b": "hard_masked_shared_legal_node_scorer_and_count_head",
+  "transport": "fixed_topology_seed_separate_fresh_task_specific_transport_seeds",
+  "experiment": {
+    "node_count": 20,
+    "horizon": 3,
+    "topology": "random_connected",
+    "topology_seed": 20260825,
+    "steps": 128,
+    "train_seeds": [401, 409, 419, 421, 431, 433],
+    "validation_seeds": [439, 443, 449],
+    "train_transport_seeds": [10401, 10409, 10419, 10421, 10431, 10433],
+    "blind_transport_seeds": [10439, 10443, 10449],
+    "epochs": 120,
+    "learning_rate": 0.003,
+    "temperature": 0.05,
+    "drop_probability": 0.08,
+    "max_retries": 2,
+    "payload_bytes": 4,
+    "student_kind": "recurrent_current",
+    "budget_scale": 0.98
+  }
+}

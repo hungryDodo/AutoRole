@@ -1,114 +1,8 @@
 #include "int8_nn.h"
 #include "dense_q7.h"
 #include "weights_autorole.h"
+#include "int8_nn_contract.h"
 #include <string.h>
-
-#ifndef AUTOROLE_CONDITIONAL_HEAD_EXECUTION
-#define AUTOROLE_CONDITIONAL_HEAD_EXECUTION 0
-#endif
-#ifndef AUTOROLE_CONDITIONAL_HEAD_EXECUTION_MODE_SCHEDULED_DUTY_CYCLE
-#define AUTOROLE_CONDITIONAL_HEAD_EXECUTION_MODE_SCHEDULED_DUTY_CYCLE 0
-#endif
-#ifndef AUTOROLE_HEAD_CREDIT_DENOMINATOR_Q8
-#define AUTOROLE_HEAD_CREDIT_DENOMINATOR_Q8 255
-#endif
-#ifndef AUTOROLE_MESSAGE_HEAD_OFF_RETAIN_PREVIOUS
-#define AUTOROLE_MESSAGE_HEAD_OFF_RETAIN_PREVIOUS 1
-#endif
-#ifndef AUTOROLE_TASK_HEAD_OFF_RETAIN_PREVIOUS
-#define AUTOROLE_TASK_HEAD_OFF_RETAIN_PREVIOUS 1
-#endif
-#ifndef AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3
-#define AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3 0
-#endif
-#ifndef AUTOROLE_TASK_OUTPUT_SCALE_LOG2
-#define AUTOROLE_TASK_OUTPUT_SCALE_LOG2 0
-#endif
-
-#if (AUTOROLE_QUANT_CONTRACT_Q7_V1 + AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 + \
-     AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3) != 1
-#error "weights_autorole.h must declare exactly one supported Q7 numerical contract"
-#endif
-
-#if !defined(AUTOROLE_ROLE_REPRESENTATION_LEGACY_ONE_HOT) || \
-    !defined(AUTOROLE_ROLE_REPRESENTATION_CONTINUOUS_Q7)
-#error "weights_autorole.h must declare the generated role representation contract"
-#endif
-
-#if (AUTOROLE_ROLE_REPRESENTATION_LEGACY_ONE_HOT + \
-     AUTOROLE_ROLE_REPRESENTATION_CONTINUOUS_Q7) != 1
-#error "weights_autorole.h must declare exactly one role representation"
-#endif
-
-#if AUTOROLE_ROLE_REPRESENTATION_CONTINUOUS_Q7 != \
-    AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
-#error "generated role representation and message contracts disagree"
-#endif
-
-#if !defined(AUTOROLE_ROLE_ACTION_CONTRACT_CONTINUOUS_Q7_V1) || \
-    !defined(AUTOROLE_ROLE_ACTION_CONTRACT_LEGACY_Q8_V1)
-#error "weights_autorole.h must declare the generated role action contract"
-#endif
-
-#if (AUTOROLE_ROLE_ACTION_CONTRACT_CONTINUOUS_Q7_V1 + \
-     AUTOROLE_ROLE_ACTION_CONTRACT_LEGACY_Q8_V1) != 1
-#error "weights_autorole.h must declare exactly one role action contract"
-#endif
-
-#if AUTOROLE_ROLE_ACTION_CONTRACT_CONTINUOUS_Q7_V1 != \
-    AUTOROLE_ROLE_REPRESENTATION_CONTINUOUS_Q7
-#error "generated role action and representation contracts disagree"
-#endif
-
-#if AUTOROLE_QUANT_CONTRACT_Q7_V1 && AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
-#error "legacy_q7_v1 requires argmax one-hot message conditioning"
-#endif
-
-#if (AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_V2 || \
-     AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3) && \
-    !AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
-#error "continuous Q7 contracts require continuous role-latent message conditioning"
-#endif
-
-#if AUTOROLE_QUANT_CONTRACT_CONTINUOUS_Q7_TASK_SCALE_V3 != \
-    (AUTOROLE_TASK_OUTPUT_SCALE_LOG2 > 0)
-#error "task-output scale and numerical contract disagree"
-#endif
-
-#if AUTOROLE_TASK_OUTPUT_SCALE_LOG2 < 0 || AUTOROLE_TASK_OUTPUT_SCALE_LOG2 > 7
-#error "task-output scale log2 must be between zero and seven"
-#endif
-
-#if AUTOROLE_CONDITIONAL_HEAD_EXECUTION && !AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7
-#error "conditional head execution requires the continuous role contract"
-#endif
-
-#if AUTOROLE_CONDITIONAL_HEAD_EXECUTION != \
-    AUTOROLE_CONDITIONAL_HEAD_EXECUTION_MODE_SCHEDULED_DUTY_CYCLE
-#error "conditional head execution enable and mode macros disagree"
-#endif
-
-#if AUTOROLE_HEAD_CREDIT_DENOMINATOR_Q8 != 255
-#error "conditional head credit denominator must be 255"
-#endif
-
-#if AUTOROLE_CONDITIONAL_HEAD_EXECUTION && \
-    (!AUTOROLE_MESSAGE_HEAD_OFF_RETAIN_PREVIOUS || \
-     !AUTOROLE_TASK_HEAD_OFF_RETAIN_PREVIOUS)
-#error "conditional skipped heads must retain their previous outputs"
-#endif
-
-#if !defined(AUTOROLE_Q7_FRACTION_BITS) || AUTOROLE_Q7_FRACTION_BITS != 7
-#error "legacy_q7_v1 requires seven fractional bits"
-#endif
-
-static_assert(AUTOROLE_ROLE_COUNT == 5,
-              "the current legacy-role enum and continuous action decoder require five latent dimensions");
-static_assert(AUTOROLE_STATE_DEPTH >= 2 && AUTOROLE_STATE_DEPTH <= 4,
-              "the exported state-update depth must be between two and four");
-static_assert(AUTOROLE_CMSIS_MESSAGE_BATCH > 0 &&
-                  AUTOROLE_CMSIS_MESSAGE_BATCH <= AUTOROLE_MAX_NEIGHBORS,
-              "message batch must fit the mailbox");
 
 namespace {
 
@@ -117,7 +11,12 @@ constexpr int kMessageInputDim = AUTOROLE_MESSAGE_DIM + AUTOROLE_META_DIM;
 constexpr int kStateInputDim =
     AUTOROLE_HIDDEN_DIM + AUTOROLE_SENSOR_EMBED_DIM + AUTOROLE_MSG_EMBED_DIM * 2 + 2;
 constexpr int kStateHiddenDim = AUTOROLE_HIDDEN_DIM * 2;
+#if AUTOROLE_MESSAGE_HEAD_HARD_DUAL_EXPERT_V1 || \
+    AUTOROLE_MESSAGE_HEAD_ROLE_GATED_RESIDUAL_V1
+constexpr int kMsgHeadInputDim = AUTOROLE_MESSAGE_DIM;
+#else
 constexpr int kMsgHeadInputDim = AUTOROLE_HIDDEN_DIM + AUTOROLE_ROLE_COUNT;
+#endif
 constexpr int kMessageIoDim = kMessageInputDim > AUTOROLE_MSG_EMBED_DIM
                                   ? kMessageInputDim
                                   : AUTOROLE_MSG_EMBED_DIM;
@@ -197,6 +96,15 @@ static int8_t q7_fraction(int numerator, int denominator) {
   if (denominator <= 0) return 0;
   return clamp_s8((numerator * 127) / denominator);
 }
+
+#if AUTOROLE_MESSAGE_HEAD_ROLE_GATED_RESIDUAL_V1
+static int8_t q7_q8_scaled_residual(int8_t value, uint8_t gate_q8) {
+  const int magnitude = value < 0 ? -static_cast<int>(value)
+                                  : static_cast<int>(value);
+  const int scaled = (magnitude * static_cast<int>(gate_q8) + 127) / 255;
+  return static_cast<int8_t>(value < 0 ? -scaled : scaled);
+}
+#endif
 
 #if AUTOROLE_CONDITIONAL_HEAD_EXECUTION
 static bool duty_credit_step(uint16_t* credit, uint8_t gate_q8) {
@@ -538,6 +446,47 @@ void autorole_step(AutoRoleState* st, const int8_t* sensor, const uint8_t* senso
   st->task_head_active = task_head_active ? 1U : 0U;
 
   if (message_head_active) {
+#if AUTOROLE_MESSAGE_HEAD_HARD_DUAL_EXPERT_V1
+    autorole_dense_q7(st->role_latent,
+             AUTOROLE_ROLE_COUNT,
+             autorole_msg_head_router_weight,
+             autorole_msg_head_router_bias,
+             2,
+             activation_workspace.primary.role_logits,
+             false);
+    const bool route_expert0 = activation_workspace.primary.role_logits[0] >=
+                               activation_workspace.primary.role_logits[1];
+    autorole_dense_q7(st->hidden,
+             AUTOROLE_HIDDEN_DIM,
+             route_expert0 ? autorole_msg_head_expert0_weight
+                           : autorole_msg_head_expert1_weight,
+             route_expert0 ? autorole_msg_head_expert0_bias
+                           : autorole_msg_head_expert1_bias,
+             AUTOROLE_MESSAGE_DIM,
+             st->outgoing,
+             false);
+#elif AUTOROLE_MESSAGE_HEAD_ROLE_GATED_RESIDUAL_V1
+    autorole_dense_q7(st->hidden,
+             AUTOROLE_HIDDEN_DIM,
+             autorole_msg_head_base_weight,
+             autorole_msg_head_base_bias,
+             AUTOROLE_MESSAGE_DIM,
+             st->outgoing,
+             false);
+    autorole_dense_q7(st->hidden,
+             AUTOROLE_HIDDEN_DIM,
+             autorole_msg_head_residual_weight,
+             autorole_msg_head_residual_bias,
+             AUTOROLE_MESSAGE_DIM,
+             activation_workspace.primary.message_input,
+             false);
+    for (int i = 0; i < AUTOROLE_MESSAGE_DIM; ++i) {
+      st->outgoing[i] = clamp_s8(
+          static_cast<int32_t>(st->outgoing[i]) +
+          q7_q8_scaled_residual(activation_workspace.primary.message_input[i],
+                                st->action.message_q8));
+    }
+#else
     offset = 0;
     for (int i = 0; i < AUTOROLE_HIDDEN_DIM; ++i) {
       activation_workspace.primary.message_input[offset++] = st->hidden[i];
@@ -556,6 +505,7 @@ void autorole_step(AutoRoleState* st, const int8_t* sensor, const uint8_t* senso
              AUTOROLE_MESSAGE_DIM,
              st->outgoing,
              false);
+#endif
   }
   record_head_execution(true, message_head_active);
 

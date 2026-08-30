@@ -384,6 +384,23 @@ def _not_ready(dataset_id: str, gaps: list[str]) -> dict[str, Any]:
     return {"dataset_id": dataset_id, "status": "NOT_READY", "missing_evidence": gaps, "evidence": None}
 
 
+N1_ANCHOR_READINESS_FACTS = (
+    ("uci_hydraulic_ps1", "READY", ()),
+    ("indoor_fire", "NOT_READY", (
+        "groups_by_time_not_bound_to_prepared_tensor", "full_window_to_source_binding_missing",
+    )),
+    ("intel_lab", "NOT_READY", (
+        "chronological_block_policy_not_frozen", "reset_boundaries_not_bound_to_prepared_tensor",
+    )),
+)
+
+
+def data_free_n1_anchor_readiness_facts() -> tuple[tuple[str, str, tuple[str, ...]], ...]:
+    """Return code-owned readiness facts without resolving or opening any dataset."""
+
+    return N1_ANCHOR_READINESS_FACTS
+
+
 def build_n1_anchor_provenance_report(
     data_root: Path = PROJECT_DATA_ROOT, external_raw_root: Path | None = None,
 ) -> dict[str, Any]:

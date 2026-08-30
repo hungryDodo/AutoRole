@@ -1,0 +1,78 @@
+{
+  "schema": "autorole.p0-external-raw-input-manifest.v1",
+  "schema_version": 1,
+  "data_root": "/home/dodo/projects/datasets",
+  "distribution": "external_official_sources_not_bundled",
+  "files": [
+    {
+      "path": "indoor_fire/Indoor Fire Dataset with Distributed Multi-Sensor/indoor_fire_detection_multisensornodes_dataset.csv",
+      "sha256": "091db2c5754f432ce71bdaecb95aa4f55ab805085b5c2b73083a112320614e06",
+      "size_bytes": 52891092
+    },
+    {
+      "path": "intel_lab_data/connectivity.txt",
+      "sha256": "267a2bf3fcfb911df7e6746a9aee38bfbdd124caa566e05d2466d8a11666a6d8",
+      "size_bytes": 82677
+    },
+    {
+      "path": "intel_lab_data/data.txt",
+      "sha256": "21d156880db48eb140390beffc18b017282777cdc41e30e665072544ecf0913e",
+      "size_bytes": 150910946
+    },
+    {
+      "path": "intel_lab_data/data.txt.gz",
+      "sha256": "d99288c8f406ca6604d359ceaa0d8adfffa79e7095061a1e27dc4399f48c7225",
+      "size_bytes": 34422518
+    },
+    {
+      "path": "intel_lab_data/mote_locs.txt",
+      "sha256": "3865c0263110c24c40e3377690cecaa552e0575cf56cdb9f5f8bd17130b6bf04",
+      "size_bytes": 552
+    },
+    {
+      "path": "opportunity/_downloads/opportunity_activity_recognition.zip",
+      "sha256": "3df913b5e5a987d309596350385087737784c9d4b811389536eb3a9bcaf6f1d0",
+      "size_bytes": 306636009
+    },
+    {
+      "path": "uci_hydraulic/_downloads/condition_monitoring_hydraulic.zip",
+      "sha256": "24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2",
+      "size_bytes": 76601704
+    },
+    {
+      "path": "uci_hydraulic/raw/PS1.txt",
+      "sha256": "168e2e663bb511043a15a9c978b93a6e0280b27b113133d0a26f738170af39c0",
+      "size_bytes": 91391892
+    },
+    {
+      "path": "uci_hydraulic/raw/PS2.txt",
+      "sha256": "2c283dac9a874828ac98badd172a136d52b1de580afb05311c47dc02e5e420c5",
+      "size_bytes": 82373611
+    },
+    {
+      "path": "uci_hydraulic/raw/PS3.txt",
+      "sha256": "e671e83d99f37bcfe001fed22cb429002a9da8cad026f8abe4c1b7b284c8637f",
+      "size_bytes": 69916801
+    },
+    {
+      "path": "uci_hydraulic/raw/PS4.txt",
+      "sha256": "fb58417e4a2c4f11d5614b31813b6942eb97f50690688d045090e3e4db2b252f",
+      "size_bytes": 46698180
+    },
+    {
+      "path": "uci_hydraulic/raw/PS5.txt",
+      "sha256": "42b08cddc1fda06ae0b1c665e208680deb7ad1fff9b9cd9b9879a5820fdf4eca",
+      "size_bytes": 77776429
+    },
+    {
+      "path": "uci_hydraulic/raw/PS6.txt",
+      "sha256": "9588d363210ab250cf179d930b6b8831643b55bfd8460e54374df18f37456573",
+      "size_bytes": 77875407
+    },
+    {
+      "path": "uci_hydraulic/raw/profile.txt",
+      "sha256": "867987ca884b2f0fd607ad3918329eba887d095af2befa21122cea518eaa584a",
+      "size_bytes": 31196
+    }
+  ]
+}

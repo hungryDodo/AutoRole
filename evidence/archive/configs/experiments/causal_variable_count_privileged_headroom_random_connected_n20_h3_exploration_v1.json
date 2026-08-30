@@ -1,0 +1,28 @@
+{
+  "contract_id": "autorole-causal-variable-count-privileged-headroom-random-connected-n20-h3-exploration-v1",
+  "schema": "autorole.variable-count-headroom-contract.v1",
+  "evidence_class": "exploratory_not_confirmatory",
+  "action_space": "zero_one_or_two_reporters",
+  "teacher_information": "current_global_field_and_target_without_current_or_future_delivery_draw",
+  "budget": "legal_train_mean_planned_tokens_with_actual_retry_tx_checked_separately",
+  "teacher_selection": "train_only_best_actual_tx_feasible_greedy_policy",
+  "diagnostic_use": "fresh_seeds_after_teacher_selection_only",
+  "student_trained": false,
+  "experiment": {
+    "node_count": 20,
+    "horizon": 3,
+    "topology": "random_connected",
+    "topology_seed": 20260825,
+    "steps": 128,
+    "train_seeds": [101, 103, 107],
+    "validation_seeds": [307, 311, 313],
+    "diagnostic_seeds": [307, 311, 313],
+    "epochs": 1,
+    "learning_rate": 0.003,
+    "temperature": 0.05,
+    "drop_probability": 0.08,
+    "max_retries": 2,
+    "payload_bytes": 4,
+    "student_kind": "recurrent_current"
+  }
+}

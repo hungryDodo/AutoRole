@@ -1,0 +1,41 @@
+{
+  "contract_id": "autorole-intel-temperature-same-regulator-delta-value-v6",
+  "schema": "autorole.intel-temperature-regulator-delta-contract.v6",
+  "evidence_class": "one_shot_real_signal_synthetic_transport_train_gated_fresh_evaluation_falsifier",
+  "hypothesis": "Under the exact same local Q2 cap and observed-opportunity pacing regulator, reading own Q7 delta improves reconstruction relative to two value-blind schedules without exceeding either control in any train block.",
+  "stop_rule": "This is the final Intel branch run. Use only fixed Q2; do not tune Q, gap, rate, seed or controls. Tail-verify the frozen train work vectors, aggregate ratio 1131/1054, per-block control work not below trigger, and control schedule independence. Then require at least 5 percent block-macro MSE gain, 12/16 paired block wins, 16/16 source-attempt/TX/RX/listening comparisons, at least 75 percent valid quarter and final-quarter wins, and the same-Q cap-only burst-shift gate. On any failure STOP without fresh. If all pass, open the fixed fresh8 once and require the corresponding 6/8 and 8/8 gates. Never parse official test. Stop this Intel branch after the run regardless of outcome.",
+  "experiment": {
+    "raw_root_name": "intel_lab_data",
+    "calibration_metadata_path": "data/processed/exploratory/intel_utc30s_reset_safe_v2/metadata.json",
+    "output_path": "data/processed/exploratory/intel_temperature_same_regulator_delta_value_v6",
+    "train_blocks": [[0,4],[0,12],[0,20],[0,28],[0,36],[0,44],[0,52],[0,60],[4,4],[4,12],[4,20],[4,28],[4,36],[4,44],[4,52],[4,60]],
+    "fresh_evaluation_blocks": [[1,2],[1,5],[1,8],[1,11],[1,15],[1,18],[1,21],[5,1]],
+    "remote_nodes": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53],
+    "overlay_name": "causal_mesh_star_n54_seed20260825_v1",
+    "overlay_hop_counts": [0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    "regulator_episode_cap": 2,
+    "regulator_gap_observed_opportunities": 256,
+    "regulator_bernoulli_rate": 0.88,
+    "expected_trigger_attempts_by_block": [87,81,73,72,80,77,93,88,71,68,45,56,44,39,41,39],
+    "expected_control_attempts_by_block": [87,81,74,72,85,89,93,95,73,71,46,68,48,43,45,61],
+    "expected_control_shared_attempts": 980,
+    "expected_control_unique_attempts_each": 151,
+    "temperature_center": 22.399200439453125,
+    "temperature_denominator": 106.404052734375,
+    "payload_bytes": 1,
+    "task_gain_floor": 0.05,
+    "paired_win_fraction_floor": 0.75,
+    "control_work_upper_ratio": 1.1,
+    "bernoulli_seed": 20260826,
+    "overlay_seed": 20260825
+  },
+  "frozen_semantics": {
+    "scientific_question": "Value of current-local delta under the same quota regulator; not quota versus unconstrained periodic or random baselines.",
+    "trigger": "Exact v5 Q2 fixed-delta mechanism: own Q7 delta>=1, cap2, nonaccumulating gap256 observed opportunities, missing inert, attempt updates last-attempt without ACK.",
+    "controls": "Both controls are value-blind and share cap2, gap256, reset and mask semantics. Observed-periodic attempts at each ready local opportunity. Keyed-Bernoulli uses one global frozen rate 0.88 and seed 20260826 only at ready opportunities. Neither reads Q7/task values, ACK, sink, global state or other nodes.",
+    "work_fixture": "Train trigger totals 1054, each control 1131, ratio 1.073055; controls are no lower in all 16 blocks. Control schedules share 980 attempts and each has 151 unique attempts, so they are not identical.",
+    "ablation": "Same-Q cap-only is generated only after the fixed candidate passes the value-blind control gate; it is not a selection candidate.",
+    "data": "Exact v2 Q7 temperature calibration and v5 rosters. Fresh8 decoded once only after all train gates. Official-test payload values prohibited.",
+    "claim_boundary": "Real Intel temperature over a wholly synthetic deterministic no-loss CausalMesh star. All-node sensing/compute common but unaccounted. No quota-vs-plain-baseline, Intel topology, collision MAC, physical energy, runtime, MCU-exact, official-test or broad-generalization claim."
+  }
+}

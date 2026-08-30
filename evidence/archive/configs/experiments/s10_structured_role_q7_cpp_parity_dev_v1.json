@@ -1,0 +1,144 @@
+{
+  "schema":"autorole.s10-structured-role-q7-cpp-parity.contract.v1",
+  "schema_version":1,
+  "contract_id":"autorole_s10_structured_role_q7_cpp_parity_dev_v1",
+  "status":"frozen_executable_software_integer_parity_gate",
+  "classification":"source_bound_exact_q7_structured_role_cpp_parity_v1",
+  "paper_eligible":false,
+  "hypothesis":"The terminal-PASS S9 shared continuous-role controller can be lowered to a fully integer Q7/Q8/Q15 state machine that retains software task quality and causal history/role-message dependence while matching one host-compiled C++ implementation at every exposed state field within prospective static resource bounds.",
+  "falsifier":"Stop S10 and forbid promotion to an nRF52840 runtime Gate if any aggregate or per-model task threshold, per-seed win count, float-retention threshold, history intervention, role-message intervention, paired no-shadow control, exact-K2 schedule, bounded reprobe, artifact identity, Python/C++ state parity or prospective resource bound fails. Do not change task dynamics, seeds, checkpoints, quantization, planner arithmetic, thresholds, compiler, output paths or interpretation after outcome access.",
+  "lineage":{
+    "s9_terminal_result":"S9 is terminal PASS with byte-identical Primary and Replay; both slots are consumed and only exact integer/Python/C++ evaluation is authorized.",
+    "design_evidence":"The complete integer controller passed 24 design episodes and 100 additional disjoint design episodes across all three model seeds before this namespace was frozen.",
+    "route_delta":"Replace floating GRU roles, reliability, estimate and geometric planner with signed-Q7 hidden/features, Q8 roles/reliability, Q15 centroids, int64 outcome costs and floor integer square root while preserving the frozen policy structure.",
+    "independent_namespace":true,
+    "prior_namespace_reuse_or_rerun":"forbidden"
+  },
+  "claim_boundary":[
+    "This is a deterministic synthetic software-only exact-integer quality/parity Gate and is not paper eligible.",
+    "The C++ kernel is compiled and executed on the host solely for exact semantic comparison; it is not an nRF52840 runtime or timing measurement.",
+    "The 104-byte controller state is an exact C++ layout assertion. The 368-byte observed host stack is compiler-specific; actual nRF52840 stack, latency, flash and RAM remain a separate Gate.",
+    "A pass authorizes only a separately named and frozen runtime/BLE/resource Gate using the existing nRF52840 boards, followed later by a separately frozen PPK2 energy Gate.",
+    "No new sensor is required. In particular VL53L1X, external truth hardware, physical localization and sensor-control bring-up are outside this route.",
+    "No board, J-Link, serial port, radio, PPK2, external dataset, network or external sensor is accessed by S10.",
+    "A pass does not establish physical task accuracy, RF benefit, energy, Pareto superiority or paper eligibility."
+  ],
+  "protocol":{
+    "schema":"autorole.s10-structured-role-q7-cpp-parity.plan.v1",
+    "contract_id":"autorole_s10_structured_role_q7_cpp_parity_dev_v1",
+    "source_s9_result_sha256":"aae3aa16f6f1fc4ebebb617d6133d542170637d48608a523d4cb5bafbeed425e",
+    "task_id":"s9_spatial_shadow_localization_v1",
+    "evaluation_seeds":[14001,14002,14003,14004,14005,14006,14007,14008,14009,14010,14011,14012,14013,14014,14015,14016,14017,14018,14019,14020],
+    "model_seeds":[8803,8819,8821],
+    "integer_contract":{
+      "weights_and_hidden":"signed_q7_round_half_away_saturating",
+      "roles":"unsigned_q8_257_entry_sigmoid_lut",
+      "estimate":"signed_q15_weighted_centroid_round_half_away",
+      "planner":"int64_exact_delivery_outcome_cost_and_floor_integer_sqrt",
+      "guard":"frozen_q7_grid_margin_converted_to_integer_cost_units",
+      "reprobe":"same_age6_lexicographic_bounded_reprobe_as_s9",
+      "role_intervention":"roll_raw_q8_role_vectors_one_node_from_step32"
+    },
+    "thresholds":{
+      "integer_ewma_gain_min":0.005,
+      "model_ewma_ratio_max":0.995,
+      "model_seed_wins_min":11,
+      "integer_float_ratio_max":1.02,
+      "history_reset_penalty_min":0.04,
+      "role_message_roll_penalty_min":0.2,
+      "no_shadow_ratio_max":1.03,
+      "artifact_flash_bytes_max":4096,
+      "runtime_state_bytes_max":128,
+      "node_step_scratch_estimate_max":128,
+      "macs_five_node_step_max":10000,
+      "host_controller_stack_bytes_max":512,
+      "maximum_probe_gap_max":8
+    },
+    "exact_resources":{
+      "weight_bytes":1472,
+      "bias_bytes":196,
+      "lut_bytes":514,
+      "artifact_flash_bytes":2182,
+      "recurrent_state_bytes_five_nodes":80,
+      "runtime_state_bytes_five_nodes":104,
+      "node_step_scratch_bytes_estimate":96,
+      "macs_per_node_step":1472,
+      "macs_five_node_step":7360
+    },
+    "cpp_parity":{
+      "compiler_path":"/usr/bin/x86_64-linux-gnu-g++-15",
+      "compiler_sha256":"e6718f7e0c7d057c3ff77b550c603da9bc4030e3ede3c053705acce1293dbe4d",
+      "steps_per_artifact":64,
+      "all_three_artifacts":true
+    },
+    "runtime_workers":1,
+    "numerical_threads":1,
+    "hardware_mutated":false,
+    "network":false,
+    "external_data":false,
+    "external_sensor_required":false
+  },
+  "decision_rule":{
+    "primary_metric":"evaluation_seed_and_model_seed_macro_mean_normalized_euclidean_event_center_error",
+    "strong_control":"same_legal_per_node_ack_ewma_alpha_0.2_and_bounded_reprobe_as_s9",
+    "float_reference":"terminal_s9_shared_gru16_reconstructed_from_source_and_checkpoint_hash",
+    "integer_actor":"signed_q7_gru16_hidden_and_inputs_with_q8_sigmoid_signal_delivery_roles",
+    "integer_planner":"q15_weighted_centroids_int64_delivery_outcome_cost_floor_isqrt_and_frozen_integer_margin",
+    "history_intervention":"reset_every_integer_gru_hidden_before_every_step",
+    "role_message_intervention":"from_step32_roll_all_raw_q8_role_vectors_by_one_node_before_integer_planning",
+    "cpp_parity":"three_artifacts_times64_deterministic_steps_exact_role_pair_hidden_reliability_age_estimate_previous_feature_and_ack_state",
+    "pass":"PASS_S10_STRUCTURED_ROLE_Q7_CPP_PARITY_DEV_V1",
+    "fail":"FAIL_STOP_S10_STRUCTURED_ROLE_Q7_CPP_PARITY_DEV_V1",
+    "on_fail":"close_s10_without_seed_checkpoint_quantization_planner_threshold_compiler_or_intervention_change",
+    "on_pass":"freeze_one_existing_nrf52840_runtime_ble_resource_gate_without_new_sensors_before_any_hardware_action"
+  },
+  "execution":{
+    "primary_output":".researchops/state/experiments/s10_structured_role_q7_cpp_parity_dev_v1_2026-08-20/primary",
+    "replay_output":".researchops/state/experiments/s10_structured_role_q7_cpp_parity_dev_v1_2026-08-20/independent_replay_v1",
+    "execute_authorized":true,
+    "ready_to_execute":true,
+    "create_once":true,
+    "primary_and_full_replay_required":true,
+    "terminal_preflight_required":true,
+    "non_dry_runs_allowed":2,
+    "runner_path":"scripts/run_s10_structured_role_q7_cpp_parity_dev_v1.py",
+    "runner_canonicalization":"replace_expected_contract_sha256_assignment_with_sentinel",
+    "runner_canonical_sha256":"3d7b6eb210c2c01ac85332e800f7e908c9e7c2362532cd28a8dd697f97c6941a"
+  },
+  "resource_limits":{
+    "runtime_workers":1,
+    "numerical_threads":1,
+    "concurrent_heavy_experiments":1,
+    "max_wallclock_seconds_per_run":900,
+    "device":"cpu",
+    "hardware":false,
+    "network":false,
+    "external_data":false,
+    "external_sensor_required":false
+  },
+  "source_closure":[
+    {"path":"pyproject.toml","sha256":"823e33fa6cb1aeeb4a1224615cce92c4929b1306c73fc14d918bbbbf211f7e32"},
+    {"path":"uv.lock","sha256":"899a6e2f840dbe607a4bf39a9ab302ddef0d8fa92d501ca0d5066ea195c5f07a"},
+    {"path":"configs/experiments/terminal_namespace_registry_v35.json","sha256":"3e493c199ebae46471985fc9a4ccba20ce4e72cf7e97848b46f880d93538425a"},
+    {"path":"src/autorole/experiment/terminal_namespace_registry.py","sha256":"0c353732eba39c602de2f1cd26de097a46fa549253200fb0c0be35cd85613bae"},
+    {"path":"src/autorole/experiment/s1_dynamic_reporting_headroom.py","sha256":"b064e74085c062ce979a99fd9f8d6d4fed849f712e5e51b8a810639eb6a987b8"},
+    {"path":"src/autorole/experiment/s8_fault_aware_reporting_headroom.py","sha256":"8bdff53bcdc59aa9669da24f34557138bc32228dcf130cab2afaf00069467c20"},
+    {"path":"src/autorole/experiment/s9_spatial_shadow_task.py","sha256":"1071ba47d743436160d9a3a152f8d38bab9a2e9bf5d9ecc2ef453b1d4c796f82"},
+    {"path":"src/autorole/experiment/s9_structured_role_actor.py","sha256":"c3ba8aa0005c2c4d1e24b8a2f2d08b4a2ef57b99f7823e58a3a3784992051507"},
+    {"path":"src/autorole/experiment/s10_structured_role_integer.py","sha256":"5bd39d9bcc9dd3ae9ba1b06f9b9f8457b50059bb5a1826717e1994eb7fa5257c"},
+    {"path":"src/autorole/experiment/s10_structured_role_integer_runtime.py","sha256":"f42bc441688e4744f6a8d50748347f82ade1e9cd4d589f1295b684aa75d0aca8"},
+    {"path":"src/autorole/experiment/s10_structured_role_cpp_parity.py","sha256":"9536a997ee066d8544e6c5e6b16f017782f75a7210c35771fba035c47b795f9c"},
+    {"path":"src/autorole/experiment/s10_structured_role_integer_evaluation.py","sha256":"9539cc0fb141eff56e561743b020198626c446d8aba7f834bc853add62d1a40c"},
+    {"path":"firmware/nrf52840/include/q7_structured_role.h","sha256":"907fd9696375e52bbae3339f5f84cd3115f2e25314a51382c34dc036d8efcc56"},
+    {"path":"firmware/nrf52840/src/q7_structured_role.cpp","sha256":"67ccf97f1cbcd3c412d107bd48c4efa70ed9f6af72d05b826a0d793c5167d92d"},
+    {"path":"scripts/validate_s10_structured_role_q7_cpp_parity_dev_v1.py","sha256":"8c036618739189c865449702f56cbabf48e8e354852db36c0837bfe33e294342"}
+  ],
+  "evidence_closure":[
+    {"path":"configs/experiments/s9_guarded_structured_role_dev_v1.json","sha256":"b874afb9c4be39b13bc9b8b0fcdc57a0a645f4a2159e594bf0f3a35ed5d80286"},
+    {"path":".researchops/state/experiments/s9_guarded_structured_role_dev_v1_2026-08-20/primary/result.json","sha256":"aae3aa16f6f1fc4ebebb617d6133d542170637d48608a523d4cb5bafbeed425e"},
+    {"path":".researchops/state/audits/s9_guarded_structured_role_dev_v1_terminal_audit_20260820.json","sha256":"db1288aedb55f5d2ad15550dc6db017a95499d9a36f15ec1d15d7b3cabf9c5a9"}
+  ],
+  "tool_closure":[
+    {"path":"/usr/bin/x86_64-linux-gnu-g++-15","sha256":"e6718f7e0c7d057c3ff77b550c603da9bc4030e3ede3c053705acce1293dbe4d","size_bytes":1305304}
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "contract_id": "autorole-causal-value-student-calibrated-ptq-random-n20-h3-v1",
+  "schema": "autorole.causal-value-calibrated-ptq-contract.v1",
+  "evidence_class": "exploratory_not_confirmatory",
+  "calibration": "training-seed max-abs rounded to one static power-of-two semantic multiplier per activation tensor",
+  "storage": "signed int8 Q0.7 code; dequantized by the static per-tensor multiplier",
+  "comparisons": ["float", "naive_fixed_q0_7", "calibrated_power2_ptq"],
+  "explicit_non_claims": [
+    "quantization-aware training",
+    "MCU or C++ bit-exact parity",
+    "integer accumulator or nonlinear LUT parity",
+    "deployed latency, memory, radio, or energy"
+  ],
+  "experiment": {
+    "node_count": 20,
+    "horizon": 3,
+    "topology": "random_connected",
+    "topology_seed": 20260825,
+    "steps": 128,
+    "train_seeds": [101, 103, 107, 109, 113, 127],
+    "validation_seeds": [211, 223, 227],
+    "epochs": 100,
+    "learning_rate": 0.003,
+    "temperature": 0.05,
+    "drop_probability": 0.08,
+    "max_retries": 2,
+    "objective": "soft_value_listwise",
+    "student_kinds": ["contextual_current", "recurrent_current"]
+  }
+}

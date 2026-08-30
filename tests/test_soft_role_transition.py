@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 import torch
 
 from autorole.graph.topology import named_topology
@@ -173,3 +174,41 @@ def test_tensorized_transition_preserves_full_local_policy_forward() -> None:
         transition.step(
             soft_output.gate_mean[0], soft_output.outgoing[0], soft_output.task_output[0]
         )
+
+
+def test_forced_hard_actions_preserve_declared_schedule_and_payload_gate() -> None:
+    topology = named_topology(3, "line", max_neighbors=2)
+    transition = TensorizedRoleTransition(
+        topology.neighbors, message_dim=4, mailbox_slots=2
+    )
+    gates = torch.tensor(
+        [
+            [0.1, 0.2, 0.3, 0.4, 0.5],
+            [0.6, 0.7, 0.8, 0.9, 1.0],
+            [0.5, 0.4, 0.3, 0.2, 0.1],
+        ],
+        dtype=torch.float32,
+    )
+    forced = torch.tensor(
+        [[1, 0, 1, 0, 1], [0, 1, 0, 1, 0], [1, 1, 1, 1, 1]],
+        dtype=torch.float32,
+    )
+    output = transition.step(
+        gates, torch.ones(3, 4), torch.ones(3), forced_active=forced
+    )
+    assert torch.equal(output.active, forced)
+    assert torch.equal(output.payload_elements, torch.tensor([2, 4, 1]))
+
+
+def test_forced_and_scheduled_modes_cannot_mix_without_reset() -> None:
+    transition = TensorizedRoleTransition(
+        named_topology(2, "line", max_neighbors=1).neighbors,
+        message_dim=2,
+        mailbox_slots=1,
+    )
+    gates = torch.full((2, 5), 0.5)
+    transition.step(gates, torch.ones(2, 2), torch.ones(2), forced_active=torch.ones_like(gates))
+    with pytest.raises(ValueError, match="cannot mix"):
+        transition.step(gates, torch.ones(2, 2), torch.ones(2))
+    transition.reset()
+    transition.step(gates, torch.ones(2, 2), torch.ones(2))

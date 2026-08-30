@@ -1,0 +1,190 @@
+{
+  "schema": "autorole.s47-exact-planner-lower-bound.design.v1",
+  "schema_version": 1,
+  "design_id": "autorole_s47_exact_planner_lower_bound_design_v1",
+  "contract_id": "autorole_s47_exact_planner_lower_bound_v1",
+  "status": "frozen_before_implementation_or_work_measurement",
+  "classification": "software_only_byte_exact_role_dependent_planner_lowering",
+  "paper_eligible": false,
+  "hypothesis": "The qualified fixed-K2 GRU16 controller can skip some two-success centroid and integer-square-root evaluations when the exact nonnegative partial expected cost already proves that a pair cannot beat the current exact incumbent, while preserving every exposed byte.",
+  "falsifier": "Stop S47 if extraction changes baseline bytes; any bound changes features, hidden, roles, selected pair, guard result or shared state; a non-exact fallback cost is used; any integer-square-root count increases; or the prospectively frozen deterministic work gates fail. Do not tune pair order, bound, thresholds, corpus, weights or model after observing results.",
+  "lineage": {
+    "qualified_controller": "terminal S11 seed-8821 fixed-K2 GRU16 exact-Q7 controller",
+    "selected_runtime_lowering": "S42 combined planner-CSE plus packed-SMLAD implementation",
+    "s42_result_sha256": "62490687bc82b21f329067ebdbbf2c09e457b8ed3f400647f6f78cc8aec059b7",
+    "s43_primary_result_sha256": "6c1747d3d37f79621c006acede79e63fa15ddcba1a0c0f3740615220b45ac634",
+    "s43_terminal_audit_sha256": "31086111a16676901b87b2e257ff55231a380e36d52d2eadff8389cf8cae6a82",
+    "baseline_snapshot_root": ".researchops/state/engineering/s43_matched_s42_runtime_build_v4_20260821/source_snapshot",
+    "new_strategy_or_training": false,
+    "new_task_or_source": false
+  },
+  "variants": [
+    {
+      "name": "combined_exact_baseline",
+      "planner_cse": true,
+      "packed_smlad": true,
+      "planner_lower_bound": false
+    },
+    {
+      "name": "combined_exact_lower_bound",
+      "planner_cse": true,
+      "packed_smlad": true,
+      "planner_lower_bound": true
+    }
+  ],
+  "implementation_contract": {
+    "file_size_refactor": "Move cohesive planner-only functions from q7_structured_role.cpp into q7_structured_role_planner.inc so the hand-written translation unit remains below 600 lines; the lower-bound-disabled build must remain byte-exact to the pre-S47 baseline.",
+    "pair_expected_cost_order": [
+      "neither_success",
+      "right_only_success",
+      "left_only_success",
+      "both_success"
+    ],
+    "lower_bound": "partial = p00*d0 + p01*d_right + p10*d_left; because p11*d_both is nonnegative, partial is an exact lower bound on total pair cost",
+    "skip_rule": "For a non-fallback pair after an exact incumbent exists, skip d_both only when partial >= incumbent_cost. Strict-less candidate selection means the skipped pair cannot win, including equality.",
+    "exact_rules": [
+      "the first eligible pair is evaluated exactly",
+      "the train-frozen fallback pair is evaluated exactly unless its p11 coefficient is zero, in which case partial is already exact",
+      "any pair with partial < incumbent_cost evaluates d_both and its full cost exactly",
+      "a new incumbent is assigned only from an exact full cost",
+      "fallback_cost and candidate_cost entering the frozen margin guard are exact",
+      "all probabilities, distances, products and sums retain their current integer types and arithmetic"
+    ],
+    "preserve": [
+      "eligible pair roster and order",
+      "strict-less candidate tie behavior",
+      "fallback score and pair",
+      "margin_cost_threshold and guard",
+      "centroid_q15 and integer_sqrt arithmetic",
+      "singleton and no-success CSE",
+      "exact K=2 and gap-eight reprobe",
+      "zero heap and all state/artifact bytes"
+    ]
+  },
+  "parity_corpus": {
+    "retained_artifacts": [
+      {
+        "model_seed": 8803,
+        "path": ".researchops/state/experiments/s10_structured_role_q7_cpp_parity_dev_v1_2026-08-20/primary/weights_structured_role_seed_8803.h"
+      },
+      {
+        "model_seed": 8819,
+        "path": ".researchops/state/experiments/s10_structured_role_q7_cpp_parity_dev_v1_2026-08-20/primary/weights_structured_role_seed_8819.h"
+      },
+      {
+        "model_seed": 8821,
+        "path": ".researchops/state/experiments/s10_structured_role_q7_cpp_parity_dev_v1_2026-08-20/primary/weights_structured_role_seed_8821.h"
+      }
+    ],
+    "controller_traces": {
+      "steps": 64,
+      "hidden_reset_each_step": [
+        false,
+        true
+      ],
+      "role_roll_from_step": [
+        null,
+        32
+      ],
+      "exact_fields": [
+        "features_q7",
+        "hidden_q7",
+        "role_q8",
+        "selected_pair",
+        "reliability_q8",
+        "probe_age",
+        "estimate_q15",
+        "previous_q7",
+        "previous_success",
+        "local_state_bytes",
+        "shared_state_bytes"
+      ]
+    },
+    "planner_properties": {
+      "cases_per_eligible_pair_count": 8192,
+      "eligible_pair_counts": [
+        1,
+        4,
+        10
+      ],
+      "deterministic_prng_seed": 47047,
+      "adversarial_delivery_rows": [
+        "all_zero",
+        "all_255",
+        "alternating_extremes",
+        "partial_equal_to_incumbent",
+        "fallback_not_first",
+        "zero_both_success_coefficient"
+      ]
+    }
+  },
+  "software_work_gate": {
+    "primary_metric": "two_success_distance_evaluations_avoided",
+    "full_pair_count_mean_skip_fraction_min": 0.2,
+    "four_pair_count_mean_skip_fraction_min": 0.05,
+    "one_pair_count_bound_skip_fraction_exact": 0.0,
+    "retained_trace_multi_pair_skip_fraction_min": 0.1,
+    "integer_sqrt_evaluation_increase_max": 0,
+    "planner_proxy_mean_reduction_full_pair_min": 0.05,
+    "per_case_planner_proxy_regression_max": 0.05,
+    "proxy_scope": "planner-only centroid loops, integer-sqrt loop iterations and one bound comparison per eligible non-exact attempt",
+    "claim_limit": "This work model is not a measured Cortex-M4 runtime or energy result."
+  },
+  "resource_invariants": {
+    "local_state_bytes": 16,
+    "shared_state_bytes": 24,
+    "monolithic_state_bytes": 104,
+    "artifact_bytes": 2182,
+    "parameters": 1668,
+    "exact_k": 2,
+    "maximum_probe_gap": 8,
+    "heap_bytes": 0
+  },
+  "decision_rule": {
+    "pass": "PASS_S47_EXACT_PLANNER_LOWER_BOUND_V1",
+    "fail": "FAIL_STOP_S47_EXACT_PLANNER_LOWER_BOUND_V1",
+    "all_exposed_bytes_must_match": true,
+    "all_work_conjuncts_must_pass": true,
+    "on_fail": "retain the result, consume the namespace and stop without a second bound, reordered pairs, threshold change or corpus change",
+    "on_pass": "select the exact lower-bound build for one separately frozen matched existing-board runtime comparison; task and energy claims remain unchanged"
+  },
+  "source_closure": [
+    {
+      "path": "firmware/nrf52840/src/q7_structured_role.cpp",
+      "sha256": "b381363817a7f4655feef7bfcabcc5dcf844ae3c028cd7f96692954ec9ea06d0"
+    },
+    {
+      "path": "firmware/nrf52840/src/q7_structured_role_planner_cache.inc",
+      "sha256": "c66d16021df500788f656492b9d49a998a6abd6860e37fa1b1aef282d34aba12"
+    },
+    {
+      "path": "firmware/nrf52840/include/q7_structured_role.h",
+      "sha256": "eab1c4f4bf8033dc2bde867ac70499f7f26760798d76b1bc978a86b3e8500a49"
+    },
+    {
+      "path": "firmware/nrf52840/include/q7_structured_role_packed.h",
+      "sha256": "1044daeadcdd2dc7689840a879a6e752fce8b9a01a295ae9975cc5710278c534"
+    },
+    {
+      "path": "src/autorole/experiment/s42_exact_q7_microkernel.py",
+      "sha256": "d1b19374ae59d527dc3bcde496a9ddf1767dc9e524023ff8a33dbfe446345793"
+    }
+  ],
+  "execution": {
+    "single_software_primary_authorized": true,
+    "task_values_authorized": false,
+    "training_authorized": false,
+    "hardware_authorized": false,
+    "network": false,
+    "external_data": false,
+    "external_sensor_required": false,
+    "runtime_workers": 1,
+    "numerical_threads": 1
+  },
+  "claim_boundary": [
+    "S47 changes only how an already selected exact-Q7 pair cost is computed. It cannot rescue or reinterpret S45, S46 or any terminal task result.",
+    "A PASS proves byte equality and deterministic planner work reduction only; it does not prove measured runtime, current, energy or Pareto superiority.",
+    "Existing nRF52840 is relevant only to a later matched runtime Gate and PPK2 only to a later safe-fixture energy Gate.",
+    "VL53L1X and all external sensors are unused, unnecessary and non-blocking."
+  ]
+}

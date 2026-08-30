@@ -1,4 +1,8 @@
 from pathlib import Path
+
+import re
+
+import numpy as np
 import torch
 import pytest
 
@@ -12,6 +16,15 @@ from autorole.export.int8_export import export_model_header
 from autorole.models.cell import AutoRoleCell
 from autorole.models.quant import Q7_SCALE, quantize_array_q7
 from autorole.utils.config import load_config
+
+
+def _header_int8_array(text: str, name: str) -> np.ndarray:
+    match = re.search(
+        rf"static const int8_t {re.escape(name)}\[\d+\] = \{{([^}}]*)\}};",
+        text,
+    )
+    assert match is not None
+    return np.fromstring(match.group(1), sep=",", dtype=np.int16).astype(np.int8)
 
 
 def test_export_header(tmp_path):
@@ -93,6 +106,38 @@ def test_continuous_role_export_declares_v2_message_contract(tmp_path):
     assert '#define AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7 1' in text
     assert '#define AUTOROLE_ROLE_ACTION_CONTRACT_CONTINUOUS_Q7_V1 1' in text
     assert '#define AUTOROLE_EXPORT_CHECKPOINT_SHA256 "untrained"' in text
+
+
+def test_unified_initializer_is_exported_as_q7_with_dense_heads(tmp_path):
+    cfg = load_config("configs/continuous_role_unified.yaml")
+    out = tmp_path / "weights_unified.h"
+
+    export_model_header(cfg, None, out)
+
+    text = out.read_text(encoding="utf-8")
+    rng = np.random.default_rng(cfg["seed"])
+    role_count = cfg["model"]["role_count"]
+    hidden_dim = cfg["model"]["hidden_dim"]
+    expected_weight = rng.uniform(-2.0, 2.0, (role_count, hidden_dim)).astype(
+        np.float32
+    )
+    expected_bias = rng.uniform(-2.0, 2.0, (role_count,)).astype(np.float32)
+    expected_weight_q7, _ = quantize_array_q7(expected_weight)
+    expected_bias_q7, _ = quantize_array_q7(expected_bias)
+
+    np.testing.assert_array_equal(
+        _header_int8_array(text, "autorole_role_head_weight"),
+        expected_weight_q7.reshape(-1),
+    )
+    np.testing.assert_array_equal(
+        _header_int8_array(text, "autorole_role_head_bias"),
+        expected_bias_q7,
+    )
+    assert "#define AUTOROLE_CONDITIONAL_HEAD_EXECUTION 0" in text
+    assert (
+        "#define AUTOROLE_CONDITIONAL_HEAD_EXECUTION_MODE_SCHEDULED_DUTY_CYCLE 0"
+        in text
+    )
 
 
 def test_scaled_task_output_declares_v3_contract(tmp_path):

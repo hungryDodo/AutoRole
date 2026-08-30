@@ -1,0 +1,111 @@
+{
+  "schema": "autorole.p1.imu-har-il-causal-actor-gate.execution.v10",
+  "contract_id": "autorole_p1_imu_har_il_causal_actor_gate_execution_v10",
+  "status": "strict_train_validation_process_separation_freeze",
+  "parent_closure_raw_sha256": "475d36031c579b8cf7953cd8c4307b0d4d097a528e43af070fe408135a86ca0c",
+  "superseded_execution_raw_sha256": "a53aee5177265f106ff30bc5bb8d3744bad5e5b3d0f8fe011f9c361385c1026b",
+  "transport_v8_raw_sha256": "c8a3715955b28d204f2c7e52d5985a47d59df753d2500f4f2c74296dae84ae45",
+  "scientific_contract_changes": [],
+  "reason": "Before the first formal training process, replace a misleading validation_accessed=false receipt with strict process separation: training processes parse only P_01--P_04 numeric signals; validation processes parse P_05--P_08 only after all checkpoints are fixed.",
+  "process_separation": {
+    "source_closure_audit": "May hash all 192 immutable files and receipts without parsing numeric CSV values.",
+    "training_process": "Loads and normalizes only P_01--P_04; P_05--P_08 CSV values are not parsed.",
+    "evaluation_process": "Loads P_01--P_08 only after all seven fixed-final checkpoints for that seed exist; validation is used only for frozen metrics.",
+    "receipt_language": "validation_used_for_fit_or_selection=false; no claim of zero validation access is made by an evaluation process."
+  },
+  "implementation_inheritance": {
+    "source": "configs/experiments/p1_imu_har_il_actor_execution_v9.json",
+    "inherited_without_change": [
+      "all scientific hypotheses, arms, metrics and pass clauses",
+      "fresh child optimizers and common warmup state",
+      "matched PCG64 samples and complete-group schedules",
+      "canonical checkpoints, fixed-final selection and tie break",
+      "stage order, resource caps, primary run and full replay"
+    ]
+  },
+  "required_input": {
+    "file_count": 192,
+    "source_bytes": 147545259,
+    "part_receipt_count": 32,
+    "group_receipt_count": 16,
+    "raw_manifest_sha256": "bff724e34763af611f0e29c76a3ef7b5a42ab2424a86ee56e0ac1bb3a8bf5311",
+    "source_closure_run_file_sha256": "91c47c191c96e4532873ce6c4139dd4b7fc91005ff5bcbde0acb75f47d14809d",
+    "sealed_future_participants": "P_09 through P_50"
+  },
+  "execution": {
+    "validation_signal_access_before_freeze": false,
+    "seed_order": [17, 29, 43],
+    "stage_order_per_seed": [
+      "warmup",
+      "learned_actor",
+      "dense_shared_actor",
+      "local_only_dense_actor",
+      "train_rate_matched_static_node_schedule",
+      "train_rate_matched_periodic_schedule",
+      "train_rate_matched_random_schedule",
+      "seed_evaluation"
+    ],
+    "one_stage_per_process": true,
+    "max_stage_seconds": 55,
+    "max_concurrent_heavy_tasks": 1,
+    "numerical_threads": 1,
+    "device": "cpu",
+    "dtype": "float32",
+    "checkpoint_selection": "fixed final update only"
+  },
+  "publication": {
+    "primary_root": ".researchops/state/experiments/p1_imu_har_il_causal_actor_gate_v1_2026-08-18",
+    "independent_replay_root": ".researchops/state/experiments/p1_imu_har_il_causal_actor_gate_v1_2026-08-18/independent_replay_v1",
+    "negative_results_retained": true,
+    "paper_eligible": false
+  },
+  "code_manifest": [
+    {"path": "configs/experiments/p1_imu_har_il_actor_execution_v9.json", "sha256": "a53aee5177265f106ff30bc5bb8d3744bad5e5b3d0f8fe011f9c361385c1026b"},
+    {"path": "configs/experiments/p1_imu_har_il_actor_gate_transport_v8.json", "sha256": "c8a3715955b28d204f2c7e52d5985a47d59df753d2500f4f2c74296dae84ae45"},
+    {"path": "src/autorole/models/cell.py", "sha256": "bd7379c170586faeecbcd145a3449d4fa84d371b691ee5420f4ad6dcacfabf5e"},
+    {"path": "src/autorole/models/role_decoder.py", "sha256": "64aa4d0bf6654be5ea0ae00045ba8a9a37b93e789d3fe00c7d2c9b7b3b0132cb"},
+    {"path": "src/autorole/models/conditional_execution.py", "sha256": "39483b280b34cc12976c313467115f02514a8744d3d59d2152990303a2ea1fc3"},
+    {"path": "src/autorole/train/soft_duty_scheduler.py", "sha256": "2876a183e5d581d9f04630f63c3b5685973bbb9658095019eb2033c6a9dd89e1"},
+    {"path": "src/autorole/experiment/p1_imu_har_il_information_headroom_analysis.py", "sha256": "1b6397269607a55e7662c74da279363f74c6d5eda28f7fac5123ce911da653ef"},
+    {"path": "src/autorole/experiment/p1_imu_har_il_actor_roster.py", "sha256": "db22a83bb00921cb4f76adcfe4d980d4e3b8d38cce129a706e3371a257a23058"},
+    {"path": "src/autorole/experiment/p1_imu_har_il_actor_acquisition.py", "sha256": "16d047c196507549e59661a02ed67e821548d026695574959bcfa09475ac29ee"},
+    {"path": "src/autorole/experiment/p1_imu_har_il_actor_contract.py", "sha256": "ced2edc30beeba2a180be11f17c177d06254750618b4624488a2e3d5a13fa08c"},
+    {"path": "src/autorole/experiment/p1_imu_har_il_actor_data.py", "sha256": "a8f59414bb3f5c3083bdf64bed74c0062e3750b4ccb9bbd6d8cdc8f1e21230e0"},
+    {"path": "src/autorole/experiment/p1_imu_har_il_actor_runtime.py", "sha256": "a023911698e7d58c75d80a39b15e86595a5202bb3f9240abcb50ef616ad350b3"},
+    {"path": "src/autorole/experiment/p1_imu_har_il_actor_checkpoint.py", "sha256": "42cd47cfff49ace80b98e46f9233ee1dd7558e4db6fdb2e0b21e63672ee78034"},
+    {"path": "src/autorole/experiment/p1_imu_har_il_actor_training.py", "sha256": "349cd3794b2f5819f9588c0ce0c4f47b36ace3c15642fc214f639211e214b148"},
+    {"path": "src/autorole/experiment/p1_imu_har_il_actor_evaluation.py", "sha256": "b167d6fbfd69964332abdb2abeccb1c2fd2998b146b64f1de2a8770fb0313cba"},
+    {"path": "src/autorole/experiment/p1_imu_har_il_actor_execution.py", "sha256": "9cdaf11e6aeee9aadc0797904b1d9b1cf2ee203966372bd836a94ffa68e1b9dc"},
+    {"path": "src/autorole/experiment/p1_imu_har_il_actor_publication.py", "sha256": "3d42233c45b015416ec3b553c5019181995ce9eab13d4a3044abee10871ae645"},
+    {"path": "scripts/acquire_p1_imu_har_il_actor_gate_v1.py", "sha256": "e930bd73fc835c7e6467f126a1003349871454c86a36e19a4ad44dca708bbcbc"},
+    {"path": "scripts/run_p1_imu_har_il_actor_stage_v1.py", "sha256": "f78da290be627ac36b5f082d681320485ad3f51b71decfc5bb5fd4de7047d1da"},
+    {"path": "scripts/evaluate_p1_imu_har_il_actor_seed_v1.py", "sha256": "7cef6e0c4a168687ffac13ea8986d89ef3267d118f0f58a96df97e0ae2269943"},
+    {"path": "scripts/finalize_p1_imu_har_il_actor_result_v1.py", "sha256": "37737f7e9b6ea1cda67142b81faa8a3039bc5c58b77fce51583d315d11faa8fc"},
+    {"path": "scripts/validate_p1_imu_har_il_actor_result_v1.py", "sha256": "4483614264eee214388bc78b5262669d03b9fd7aa85aef8e49905a2cc20483d8"},
+    {"path": "tests/test_p1_imu_har_il_actor_runtime.py", "sha256": "dfaecf8daa044f6cdcd3ec9ce28a460c9e56c5ce4bdcbeca5e6aa43e3d62c3fc"},
+    {"path": "tests/test_p1_imu_har_il_actor_training.py", "sha256": "517f592c56232d7e5016b3757405fa3386e7055ab4e41af9b96014e1bf2c53ca"},
+    {"path": "tests/test_p1_imu_har_il_actor_evaluation.py", "sha256": "3a4fc4aa907ed49f0a3f004c6dabf6d162cfd234dab465a3526e139ae9b0ae03"},
+    {"path": "tests/test_p1_imu_har_il_actor_acquisition.py", "sha256": "4485b29d870084323472b81dd61ce5942b68e4cd6955ddd2158a7a3a5e50c46a"},
+    {"path": "tests/test_p1_imu_har_il_actor_roster.py", "sha256": "a3b46f12b38722035db61d06afa1fa4fe99d8622c4b5f21bf7d028cca06126c1"}
+  ],
+  "resource_limits": {
+    "max_numerical_threads": 1,
+    "max_concurrent_heavy_tasks": 1,
+    "max_command_seconds": 60,
+    "max_training_child_seconds": 55,
+    "build_jobs": 2,
+    "temporary_root": "/var/tmp"
+  },
+  "stop_conditions": [
+    "Any v1--v10 contract, code-manifest, source, receipt, checkpoint, evaluation or result identity drift.",
+    "Any training-process validation signal parsing or validation-derived fit, schedule, threshold, checkpoint or architecture choice.",
+    "Any sealed-participant access, output overwrite, nonfinite optimization or resource-limit violation.",
+    "Terminal FAIL_STOP_P1_ACTOR when any fixed route-gate clause fails."
+  ],
+  "authorization": {
+    "authority": "explicit_project_owner_authorization",
+    "recorded_from": "user_instruction_2026-08-18_autonomous_execute_with_workstation_safety",
+    "hardware_authorized": false,
+    "paper_eligible": false
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "contract_id": "autorole-causal-scale-normalized-trigger-random-connected-n20-h3-exploration-v1",
+  "schema": "autorole.scale-normalized-trigger-contract.v1",
+  "evidence_class": "exploratory_not_confirmatory",
+  "policy": "strictly_causal_per_node_rolling_upper_tail_rank",
+  "information": "own_current_and_W_strictly_prior_own_sensed_samples_only",
+  "warmup": "no_report_until_window_full",
+  "absolute80": "comparison_baseline_never_reselected",
+  "stress_selection": "all_five_conditions_train_admission_before_blind",
+  "experiment": {
+    "node_count": 20,
+    "horizon": 3,
+    "topology": "random_connected",
+    "topology_seed": 20260825,
+    "steps": 128,
+    "train_seeds": [659, 661, 673, 677, 683, 691],
+    "validation_seeds": [701, 709, 719, 727, 733, 739],
+    "train_transport_seeds": [27659, 27661, 27673, 27677, 27683, 27691],
+    "blind_transport_seeds": [28701, 28709, 28719, 28727, 28733, 28739],
+    "calibration_seed": 2026082701,
+    "candidates": [[8, 1], [16, 1], [16, 2], [32, 1], [32, 2], [32, 4]],
+    "epochs": 1,
+    "learning_rate": 0.003,
+    "temperature": 0.05,
+    "drop_probability": 0.08,
+    "max_retries": 2,
+    "payload_bytes": 4,
+    "student_kind": "recurrent_current"
+  }
+}

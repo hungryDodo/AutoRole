@@ -319,5 +319,5 @@ uv run python scripts/hardware/ppk2.py prune-raw \
 ```
 
 Paper-eligible raw captures are not pruned; keep them locally or move them to a named, checksum-
-verified external archive. Aborted and superseded local traces can be deleted after their diagnostic
-finding is recorded in `docs/planning/findings.md`.
+verified external archive. Aborted and superseded local traces can be deleted only after their
+diagnostic conclusion and retained artifacts are recorded in `EXPERIMENT_INDEX.jsonl`.

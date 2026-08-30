@@ -1,0 +1,14 @@
+include: qat_q7_smoke.yaml
+
+roles:
+  mode: continuous
+  heterogeneous_role_head_init:
+    enabled: true
+    distribution: uniform
+    scale: 2.0
+
+model:
+  # The replicated unified recipe keeps both heads dense. Conditional head
+  # scheduling remains an independently selectable deployment experiment.
+  conditional_head_execution:
+    mode: disabled

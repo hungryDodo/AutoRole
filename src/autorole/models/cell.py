@@ -1,12 +1,21 @@
 from __future__ import annotations
 
+import math
+from collections.abc import Mapping
 from typing import Dict, Tuple
 
+import numpy as np
 import torch
 from torch import nn
 import torch.nn.functional as F
 
 from autorole.models.conditional_execution import ConditionalHeadExecution
+from autorole.models.message_routing import (
+    HardDualExpertMessageHead,
+    RoleGatedResidualMessageHead,
+    build_message_head,
+    message_head_mode_from_config,
+)
 from autorole.models.quant import (
     Q7_SCALE,
     fake_quant_q7,
@@ -60,6 +69,7 @@ class AutoRoleCell(nn.Module):
                 "continuous role_latent_dim must equal role_count in the legacy export-compatible cell"
             )
         self.conditional_head_execution = ConditionalHeadExecution.from_config(cfg)
+        self.message_head_mode = message_head_mode_from_config(cfg)
 
         self.sensor_encoder = nn.Sequential(
             nn.Linear(self.sensor_dim * 2, se), nn.ReLU(), nn.Linear(se, se), nn.ReLU()
@@ -79,11 +89,95 @@ class AutoRoleCell(nn.Module):
         state_layers.append(nn.Linear(self.hidden_dim * 2, self.hidden_dim))
         self.state_update = nn.Sequential(*state_layers)
         self.role_head = nn.Linear(self.hidden_dim, role_count)
-        self.msg_head = nn.Linear(self.hidden_dim + role_count, self.message_dim)
+        self.msg_head = build_message_head(
+            cfg, self.hidden_dim, role_count, self.message_dim
+        )
         self.task_head = nn.Linear(self.hidden_dim, self.task_dim)
         self.role_decoder = build_role_decoder(cfg)
+        self.role_head_initialization = self._initialize_role_head(cfg)
         self.reset_head_execution_counters()
         self.reset_head_execution_schedule()
+
+    @torch.no_grad()
+    def _initialize_role_head(self, cfg: Mapping[str, object]) -> dict[str, object]:
+        """Apply the opt-in initializer used by the unified CTDE recipe.
+
+        The dedicated NumPy generator deliberately reproduces the frozen
+        monkey-patch experiments without mutating NumPy or PyTorch global RNG
+        state. Checkpoint loading still replaces these initial values normally.
+        """
+
+        roles = cfg.get("roles", {})
+        if not isinstance(roles, Mapping):
+            raise ValueError("roles config must be a mapping")
+        raw = roles.get("heterogeneous_role_head_init")
+        if raw is None or raw is False:
+            return {"enabled": False}
+        if raw is True:
+            raw = {}
+        if not isinstance(raw, Mapping):
+            raise ValueError(
+                "roles.heterogeneous_role_head_init must be a boolean or mapping"
+            )
+        unknown = set(raw) - {"enabled", "distribution", "scale", "seed"}
+        if unknown:
+            raise ValueError(
+                "unknown heterogeneous role-head init fields: "
+                + ", ".join(sorted(str(name) for name in unknown))
+            )
+        enabled = raw.get("enabled", True)
+        if not isinstance(enabled, bool):
+            raise ValueError("heterogeneous role-head init enabled must be boolean")
+        if not enabled:
+            return {"enabled": False}
+        if self.role_mode != "continuous":
+            raise ValueError(
+                "heterogeneous role-head initialization requires continuous role mode"
+            )
+        distribution = str(raw.get("distribution", "uniform"))
+        if distribution != "uniform":
+            raise ValueError("heterogeneous role-head distribution must be uniform")
+        scale_raw = raw.get("scale", 2.0)
+        if isinstance(scale_raw, bool):
+            raise ValueError("heterogeneous role-head scale must be finite and positive")
+        try:
+            scale = float(scale_raw)
+        except (TypeError, ValueError) as error:
+            raise ValueError(
+                "heterogeneous role-head scale must be finite and positive"
+            ) from error
+        if not math.isfinite(scale) or scale <= 0:
+            raise ValueError("heterogeneous role-head scale must be finite and positive")
+        seed_raw = raw.get("seed", cfg.get("seed", 0))
+        if seed_raw is None:
+            seed_raw = cfg.get("seed", 0)
+        if not isinstance(seed_raw, int) or isinstance(seed_raw, bool) or seed_raw < 0:
+            raise ValueError("heterogeneous role-head seed must be a non-negative integer")
+        seed = int(seed_raw)
+
+        rng = np.random.default_rng(seed)
+        weight = rng.uniform(
+            -scale, scale, (self.role_head.out_features, self.role_head.in_features)
+        ).astype(np.float32)
+        bias = rng.uniform(-scale, scale, (self.role_head.out_features,)).astype(
+            np.float32
+        )
+        self.role_head.weight.copy_(
+            torch.from_numpy(weight).to(
+                device=self.role_head.weight.device, dtype=self.role_head.weight.dtype
+            )
+        )
+        self.role_head.bias.copy_(
+            torch.from_numpy(bias).to(
+                device=self.role_head.bias.device, dtype=self.role_head.bias.dtype
+            )
+        )
+        return {
+            "enabled": True,
+            "distribution": distribution,
+            "scale": scale,
+            "seed": seed,
+        }
 
     @property
     def qat_q7(self) -> bool:
@@ -182,7 +276,7 @@ class AutoRoleCell(nn.Module):
     def _execute_head(
         self,
         name: str,
-        layer: nn.Linear,
+        layer: nn.Module,
         inputs: torch.Tensor,
         active: torch.Tensor | None,
         *,
@@ -210,7 +304,12 @@ class AutoRoleCell(nn.Module):
 
         self._head_execution_counters[f"{name}_calls"] += 1
         self._head_execution_counters[f"{name}_rows"] += active_count
-        output = q7_linear(selected, layer, relu=False) if qat_q7 else layer(selected)
+        if qat_q7 and isinstance(
+            layer, (HardDualExpertMessageHead, RoleGatedResidualMessageHead)
+        ):
+            output = layer.q7_forward(selected)
+        else:
+            output = q7_linear(selected, layer, relu=False) if qat_q7 else layer(selected)
         if tanh and not qat_q7:
             output = torch.tanh(output)
         if active_flat is None:

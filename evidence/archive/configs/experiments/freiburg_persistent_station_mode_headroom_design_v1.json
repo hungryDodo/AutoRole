@@ -1,0 +1,49 @@
+{
+  "contract_id": "autorole-freiburg-persistent-station-mode-headroom-design-v1",
+  "schema": "autorole.freiburg-station-mode-headroom-contract.v1",
+  "evidence_class": "real_multistation_persistent_daily_mode_information_headroom",
+  "hypothesis": "On 41 real Freiburg weather stations, one shared station-local bidder using only the preceding day's own observed history and public fixed coordinates can choose a persistent six-station reporting mode for the next day that improves masked two-channel field reconstruction over train-fitted static, round-robin and prior-availability references at exactly equal station-day and fixed-payload-slot work.",
+  "stop_rule": "Fit normalization, the geographic decoder, static set, current-day training labels and the shared bidder only on 2022-09-01 through 2023-02-28. Evaluate once on 2023-03-01 through 2023-04-30. Stop unless the local bidder improves the conservative held-out reference envelope by at least 15 percent in at least 5/6 contiguous cases, the privileged prior-replay and current-truth diagnostics each show at least 15 percent headroom, the bidder captures at least half of the privileged-prior gap, station-label shuffle, week-stale history and same-schedule geometry permutation each lose at least 10 percent with at least 5/6 paired case directions, and daily modes change at least 15 percent. A pass authorizes only a separately costed paid local-summary/bid design. May-August outcomes, learners, Q7, networking and hardware remain closed.",
+  "source": {
+    "data_path": "/home/dodo/projects/datasets/freiburg_weather/_downloads/Freiburg_AWS_20220901_20230831_gap_filled_data_ta_rh_Plein_et_al.csv",
+    "data_sha256": "75041f47a24327a6742fbbfa4d117d8b17fad6447d63cb997f18c7380da60c78",
+    "data_bytes": 38521975,
+    "metadata_path": "/home/dodo/projects/datasets/freiburg_weather/_downloads/Freiburg-Street-Level-Weather-Station-Network-MetaData-V1-0.csv",
+    "metadata_sha256": "57c29aab2ab66ef91cd426f631a58e2ec80d8a49150822d53835e2fb019883f2",
+    "metadata_bytes": 9135,
+    "zenodo_data_record": 12732565,
+    "zenodo_metadata_record": 12732552,
+    "license": "CC BY 4.0",
+    "decoded_start": "2022-09-01T00:00:00",
+    "decoded_stop_exclusive": "2023-05-01T00:00:00",
+    "fresh_start": "2023-05-01T00:00:00",
+    "fresh_outcomes_reserved": true
+  },
+  "experiment": {
+    "output_json": "outputs/exploratory/freiburg_persistent_station_mode_headroom_design_v1.json",
+    "fit_stop": "2023-03-01T00:00:00",
+    "selection_stop": "2023-05-01T00:00:00",
+    "reporters": 6,
+    "block_hours": 24,
+    "ridge": 0.01,
+    "label_shuffle_days": 17,
+    "stale_days": 7,
+    "selection_cases": 6,
+    "min_case_wins": 5,
+    "min_reference_gain": 0.15,
+    "min_ablation_gain": 0.10,
+    "min_privileged_gain": 0.15,
+    "min_gap_capture": 0.50,
+    "min_schedule_change": 0.15,
+    "fixed_payload_bytes": 5
+  },
+  "frozen_semantics": {
+    "source_truth": "Only source rows marked observed may enter the decoder or loss. Zenodo imputed values are converted to NaN with a separate false mask and never used as inputs, targets or station summaries.",
+    "action_time": "At the start of each UTC day, every station computes one score from only its own completed preceding-day normalized values/masks and its public fixed coordinates. The six highest scores persist for all 24 hours. Current-day values, masks, other-station history and future outcomes are unavailable to this bidder.",
+    "task": "Each chosen station owns one fixed five-byte temperature/humidity-plus-mask reporting slot per hour. A deterministic inverse-distance decoder reconstructs both normalized fields. Loss is cell-micro within channel/day, equally averaged across temperature and humidity, then day/case macro. Ground-truth masks are identical across arms.",
+    "teacher_and_controls": "Fit-day current-truth greedy sets supervise a shared ridge membership scorer. A same-capacity day-shuffled-label scorer, a seven-day-stale replay and a same-schedule station-geometry permutation are matched nulls. Privileged prior replay sees the complete preceding-day field; current-truth greedy sees the current day and is noncausal. Neither diagnostic can authorize deployment.",
+    "reference_boundary": "The strongest-reference number is a conservative held-out outcome envelope over three separate executable arms: train-fit static, fixed round-robin and preceding-day own-observation-rate ranking. It is not itself an executable policy.",
+    "work_boundary": "All arms have exactly six persistent station modes, 144 fixed report slots and five payload bytes per day, including a mask payload when the source observation is imputed. Selector/bid compute, radio topology, loss, retry, latency, RX listening, sensing energy and physical station downtime are unmodeled; no network, energy or total-system Pareto claim is allowed.",
+    "scope_boundary": "This is a source-bound information/measurement-allocation falsifier over monitoring stations, not a released peer mesh, nRF52840 deployment or role claim. A pass can only motivate a separately admitted paid-summary design. Fresh May-August 2023, BLE, boards and PPK2 remain closed."
+  }
+}

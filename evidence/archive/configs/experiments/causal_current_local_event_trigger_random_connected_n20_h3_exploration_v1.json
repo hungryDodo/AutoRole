@@ -1,0 +1,31 @@
+{
+  "contract_id": "autorole-causal-current-local-event-trigger-random-connected-n20-h3-exploration-v1",
+  "schema": "autorole.current-local-event-trigger-contract.v1",
+  "evidence_class": "exploratory_not_confirmatory",
+  "policy_information": "own_current_sample_last_successful_sample_age_static_hop_cost_clock_only",
+  "coordination": "none_shared_deterministic_nodewise_trigger",
+  "measurement": "unchanged_4B_current_sample",
+  "selection": "train_only_minimum_task_loss_among_actual_tx_feasible_thresholds",
+  "blind_use": "once_after_train_feasibility_and_selection",
+  "experiment": {
+    "node_count": 20,
+    "horizon": 3,
+    "topology": "random_connected",
+    "topology_seed": 20260825,
+    "steps": 128,
+    "train_seeds": [503, 509, 521, 523, 541, 547],
+    "validation_seeds": [467, 479, 487],
+    "train_transport_seeds": [20503, 20509, 20521, 20523, 20541, 20547],
+    "blind_transport_seeds": [21467, 21479, 21487],
+    "absolute_thresholds": [64.0, 80.0, 96.0, 112.0, 120.0, 128.0],
+    "innovation_thresholds": [8.0, 16.0, 24.0, 32.0, 48.0, 64.0],
+    "innovation_max_age": 32,
+    "epochs": 1,
+    "learning_rate": 0.003,
+    "temperature": 0.05,
+    "drop_probability": 0.08,
+    "max_retries": 2,
+    "payload_bytes": 4,
+    "student_kind": "recurrent_current"
+  }
+}

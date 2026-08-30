@@ -1,0 +1,39 @@
+{
+  "contract_id": "autorole-clock-phase-headroom-n20-h3-exploration-v1",
+  "schema": "autorole.clock-phase-headroom-contract.v1",
+  "evidence_class": "train_gated_synthetic_persistent_clock_control_headroom",
+  "hypothesis": "With every node sensing and reporting exactly once per epoch, persistent node-local clock phase/skew may leave task headroom beyond a strong prior-timestamp PLL and sink-only timestamp interpolation.",
+  "stop_rule": "Do not train a model or open fresh cases unless the privileged servo improves MSE by at least 15 percent over the legal outcome envelope on all four train cases and causal full-history LS/PI PLL plus the common interpolation decoder improves at least 10 percent over the nonadaptive envelope, wins 4/4, captures at least half the oracle gap, and beats shuffled and reset controls by at least 5 percent mean MSE with 4/4 wins. If any gate fails, close without changing clock ranges, phase step, field dynamics, or decoder.",
+  "experiment": {
+    "output_json": "outputs/exploratory/clock_phase_headroom_n20_h3_v1.json",
+    "node_count": 20,
+    "epochs": 8,
+    "horizon": 3,
+    "topology": "random_connected",
+    "topology_seed": 100,
+    "train_task_seeds": [1409, 1423, 1427, 1429],
+    "train_clock_seeds": [51409, 51423, 51427, 51429],
+    "fresh_task_seeds": [1433, 1439, 1447, 1451],
+    "fresh_clock_seeds": [51433, 51439, 51447, 51451],
+    "target_phase": 0.78,
+    "phase_step": 0.02,
+    "phase_limit": 0.1,
+    "offset_limit": 0.08,
+    "skew_ppm_limit": 800.0,
+    "wander_std": 0.002,
+    "timestamp_delay_min": 0.001,
+    "timestamp_delay_max": 0.009,
+    "timestamp_quantum": 0.0005,
+    "sample_payload_bytes": 8,
+    "sync_request_bytes": 8,
+    "sync_response_bytes": 16
+  },
+  "frozen_semantics": {
+    "action": "Only the next epoch local alarm phase changes in increments {-0.02,0,+0.02}, with persistent command state clipped to +/-0.10. Reporter set, K, sample count, payload, path, retries and traffic order never change.",
+    "causality": "At epoch e, legal controls and the common sink decoder fit one affine clock model to all completed exchanges through epoch e-1 and see their own prior phase command. They never see the epoch-e exchange, current/future field, current latent clock state, other measurements or transport outcomes.",
+    "task": "This is a post-epoch retrospective synchronized snapshot: each sample is taken in the frozen [0.45,0.98] epoch interval, then all fixed sample reports complete and the public target is scored. Only afterward is the epoch-e sync exchange performed for use in epoch e+1. The sink sample is exact. No online deadline or latency claim is made.",
+    "controls": "The primary schedule arms all use the same prior-only affine sink interpolation decoder. They compare no correction, one common phase, per-node causal PLL, node-history permutation, per-epoch state reset, and a current-latent-clock privileged servo. Hold decoding is only a same-schedule diagnostic. Privileged sees clocks, never field values.",
+    "accounting": "Every arm has 160 sensing operations, 152 sample reports and 152 two-way timestamp exchanges. One shared detailed no-loss network trace proves identical packet, byte-hop, RX and listening work; its latency is not joined to the independent synthetic timestamp-delay observation channel. Selector/decoder compute is separately reported as out of scope.",
+    "claims": "This is a synthetic software headroom diagnostic. It is not a learned role, physical synchronization, MCU parity, radio, energy or hardware result."
+  }
+}

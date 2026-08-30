@@ -27,6 +27,11 @@ def require_smoke_path(path: str | Path) -> None:
 
 
 def write_run_manifest(out_dir: str | Path, manifest: Dict[str, Any]) -> Path:
+    if manifest.get("paper_eligible") is True:
+        raise ValueError(
+            "legacy run manifests cannot self-declare paper eligibility; "
+            "register a separately frozen and validated evidence authority"
+        )
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     payload = {

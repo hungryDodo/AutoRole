@@ -1,10 +1,18 @@
 from __future__ import annotations
 
+from copy import deepcopy
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
 import torch
 
+from autorole.data.types import NormalizationStats
+from autorole.hardware.capacity_estimates import deployment_config_sha256
 from autorole.models.cell import AutoRoleCell
 from autorole.models.role_decoder import ContinuousRoleDecoder, LegacyDiscreteRoleDecoder
 from autorole.sim.simulator import AutoRoleSimulator
+from autorole.train.official import stage_config_for_data
 from autorole.utils.config import load_config
 
 
@@ -82,3 +90,188 @@ def test_simulator_exposes_latent_and_action_summary():
 
     assert sample["role_latent"].shape[-1] == 5
     assert sample["role_actions"].shape == sample["role_latent"].shape
+
+
+def test_unified_role_head_init_exactly_matches_frozen_numpy_recipe():
+    cfg = load_config("configs/continuous_role_unified.yaml")
+    cell = AutoRoleCell(cfg)
+
+    scale = 2.0
+    rng = np.random.default_rng(cfg["seed"])
+    expected_weight = rng.uniform(
+        -scale, scale, (cell.role_head.out_features, cell.role_head.in_features)
+    ).astype(np.float32)
+    expected_bias = rng.uniform(
+        -scale, scale, (cell.role_head.out_features,)
+    ).astype(np.float32)
+
+    torch.testing.assert_close(
+        cell.role_head.weight, torch.from_numpy(expected_weight), rtol=0, atol=0
+    )
+    torch.testing.assert_close(
+        cell.role_head.bias, torch.from_numpy(expected_bias), rtol=0, atol=0
+    )
+    assert cell.role_head_initialization == {
+        "enabled": True,
+        "distribution": "uniform",
+        "scale": 2.0,
+        "seed": cfg["seed"],
+    }
+    assert not cell.conditional_head_execution.enabled
+
+
+def test_boolean_role_head_init_uses_uniform_scale_two_and_run_seed():
+    cfg = load_config("configs/continuous_role_smoke.yaml")
+    cfg["roles"]["heterogeneous_role_head_init"] = True
+
+    cell = AutoRoleCell(cfg)
+
+    assert cell.role_head_initialization == {
+        "enabled": True,
+        "distribution": "uniform",
+        "scale": 2.0,
+        "seed": cfg["seed"],
+    }
+
+
+def test_disabled_role_head_init_preserves_pytorch_default():
+    absent = load_config("configs/default.yaml")
+    configured = deepcopy(absent)
+    configured["roles"]["heterogeneous_role_head_init"] = {
+        "enabled": False,
+        "distribution": "uniform",
+        "scale": 2.0,
+    }
+
+    torch.manual_seed(19)
+    configured_cell = AutoRoleCell(configured)
+    torch.manual_seed(19)
+    absent_cell = AutoRoleCell(absent)
+
+    assert configured_cell.role_head_initialization == {"enabled": False}
+    for name, value in configured_cell.state_dict().items():
+        torch.testing.assert_close(value, absent_cell.state_dict()[name], rtol=0, atol=0)
+
+
+def test_heterogeneous_init_changes_only_role_head_initial_values():
+    baseline_cfg = load_config("configs/qat_q7_smoke.yaml")
+    heterogeneous_cfg = load_config("configs/continuous_role_unified.yaml")
+
+    torch.manual_seed(29)
+    baseline = AutoRoleCell(baseline_cfg)
+    torch.manual_seed(29)
+    heterogeneous = AutoRoleCell(heterogeneous_cfg)
+
+    for name, value in baseline.state_dict().items():
+        if name.startswith("role_head."):
+            assert not torch.equal(value, heterogeneous.state_dict()[name])
+        else:
+            torch.testing.assert_close(
+                value, heterogeneous.state_dict()[name], rtol=0, atol=0
+            )
+
+
+@pytest.mark.parametrize(
+    "value, message",
+    [
+        ({"enabled": "yes"}, "enabled must be boolean"),
+        ({"distribution": "normal"}, "distribution must be uniform"),
+        ({"scale": 0}, "scale must be finite and positive"),
+        ({"scale": float("inf")}, "scale must be finite and positive"),
+        ({"scale": "wide"}, "scale must be finite and positive"),
+        ({"seed": -1}, "seed must be a non-negative integer"),
+        ({"extra": 1}, "unknown heterogeneous role-head init fields"),
+    ],
+)
+def test_heterogeneous_role_head_init_rejects_invalid_contract(value, message):
+    cfg = load_config("configs/continuous_role_smoke.yaml")
+    cfg["roles"]["heterogeneous_role_head_init"] = value
+
+    with pytest.raises(ValueError, match=message):
+        AutoRoleCell(cfg)
+
+
+def test_heterogeneous_role_head_init_rejects_legacy_role_mode():
+    cfg = load_config("configs/default.yaml")
+    cfg["roles"]["heterogeneous_role_head_init"] = True
+
+    with pytest.raises(ValueError, match="requires continuous role mode"):
+        AutoRoleCell(cfg)
+
+
+def test_role_head_initializer_is_training_only_deployment_provenance():
+    baseline = load_config("configs/qat_q7_smoke.yaml")
+    heterogeneous = load_config("configs/continuous_role_unified.yaml")
+
+    assert baseline["roles"]["mode"] == heterogeneous["roles"]["mode"]
+    assert deployment_config_sha256(baseline) == deployment_config_sha256(
+        heterogeneous
+    )
+
+
+def test_checkpoint_load_replaces_configured_role_head_initialization():
+    source = AutoRoleCell(load_config("configs/qat_q7_smoke.yaml"))
+    with torch.no_grad():
+        source.role_head.weight.fill_(0.25)
+        source.role_head.bias.fill_(-0.5)
+    target = AutoRoleCell(load_config("configs/continuous_role_unified.yaml"))
+
+    target.load_state_dict(source.state_dict(), strict=True)
+
+    torch.testing.assert_close(
+        target.role_head.weight, source.role_head.weight, rtol=0, atol=0
+    )
+    torch.testing.assert_close(
+        target.role_head.bias, source.role_head.bias, rtol=0, atol=0
+    )
+
+
+def test_staged_actor_configs_preserve_unified_init_and_dense_heads():
+    cfg = load_config("configs/continuous_role_unified.yaml")
+    sensor_dim = cfg["model"]["sensor_dim"]
+    data = SimpleNamespace(
+        node_ids=["a", "b"],
+        x=np.zeros((4, 2, sensor_dim), dtype=np.float32),
+        normalization=NormalizationStats(
+            mean=np.zeros(sensor_dim, dtype=np.float32),
+            std=np.ones(sensor_dim, dtype=np.float32),
+            channel_names=[f"sensor_{index}" for index in range(sensor_dim)],
+            contract={"method": "fixture", "fit_split": "train_only"},
+        ),
+    )
+
+    for stage in ("student", "autorole", "qat"):
+        resolved = stage_config_for_data(
+            cfg, data, "labelled_event_detection", stage
+        )
+        assert resolved["roles"]["heterogeneous_role_head_init"] == {
+            "enabled": True,
+            "distribution": "uniform",
+            "scale": 2.0,
+        }
+        assert resolved["model"]["conditional_head_execution"] == {
+            "mode": "disabled"
+        }
+        cell = AutoRoleCell(resolved)
+        assert cell.role_head_initialization["enabled"] is True
+        assert not cell.conditional_head_execution.enabled
+
+
+def test_explicit_role_head_seed_overrides_run_seed():
+    left = load_config("configs/continuous_role_unified.yaml")
+    right = deepcopy(left)
+    left["seed"] = 1
+    right["seed"] = 999
+    for cfg in (left, right):
+        cfg["roles"]["heterogeneous_role_head_init"]["seed"] = 17
+
+    left_cell = AutoRoleCell(left)
+    right_cell = AutoRoleCell(right)
+
+    torch.testing.assert_close(
+        left_cell.role_head.weight, right_cell.role_head.weight, rtol=0, atol=0
+    )
+    torch.testing.assert_close(
+        left_cell.role_head.bias, right_cell.role_head.bias, rtol=0, atol=0
+    )
+    assert left_cell.role_head_initialization["seed"] == 17

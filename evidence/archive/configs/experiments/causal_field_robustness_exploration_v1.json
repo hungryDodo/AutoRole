@@ -1,0 +1,18 @@
+{
+  "contract_id": "autorole-causal-field-robustness-exploration-v1",
+  "evidence_class": "exploratory_not_confirmatory",
+  "node_counts": [10, 20],
+  "horizons": [1, 2, 3, "adaptive"],
+  "topologies": ["line", "ring", "random_connected"],
+  "drop_probabilities": [0.0, 0.08, 0.2],
+  "seeds": [7, 13, 23],
+  "steps": 32,
+  "policies": [
+    "best_static",
+    "periodic",
+    "legal_heuristic",
+    "global_oracle",
+    "h_hop_causal_oracle"
+  ],
+  "notes": "Matched robustness matrix for topology, communication horizon and independent packet loss."
+}
