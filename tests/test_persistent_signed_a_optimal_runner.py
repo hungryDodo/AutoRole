@@ -69,7 +69,7 @@ def test_dry_run_is_public_only_and_write_free() -> None:
     result = json.loads(process.stdout)
     assert result["scientific_run"] is False
     assert result["writes_output"] is False
-    assert result["contract"]["screen_authorized"] is False
+    assert result["contract"]["screen_authorized"] is True
     assert len(result["cases"]) == 8
     assert all(
         not row["task_fault_link_resource_transport_materialized"]

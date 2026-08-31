@@ -40,11 +40,11 @@ def _load(document: dict[str, object]):
     )
 
 
-def test_canonical_contract_is_pending_new_seeded_and_source_bound() -> None:
+def test_canonical_contract_is_authorized_new_seeded_and_source_bound() -> None:
     contract = load_a_optimal_contract(CONFIG)
-    assert not contract.execution.tune_actual_authorized
+    assert contract.execution.tune_actual_authorized
     assert not contract.execution.admission_actual_authorized
-    assert contract.config_sha256 == FROZEN_DESIGN_SHA256
+    assert contract.config_sha256 != FROZEN_DESIGN_SHA256
     assert contract.candidates[0].name == "gaussian_sigma12m_q12"
     assert contract.manifest()["complete_control_order"] == list(COMPLETE_CONTROL_ORDER)
     assert not contract.admission_cases
@@ -89,13 +89,13 @@ def test_authority_is_only_one_paired_normalized_transition() -> None:
     document = _document()
     execution = document["execution"]
     assert isinstance(execution, dict)
-    execution["screen_review_status"] = "go"
+    execution["screen_review_status"] = "pending"
     with pytest.raises(ValueError, match="paired state"):
         _load(document)
-    execution["screen_authorized"] = True
+    execution["screen_authorized"] = False
     contract = _load(document)
-    assert contract.execution.tune_actual_authorized
-    assert contract.config_sha256 != FROZEN_DESIGN_SHA256
+    assert not contract.execution.tune_actual_authorized
+    assert contract.config_sha256 == FROZEN_DESIGN_SHA256
     normalized = json.loads(contract.canonical_json)
     normalized["execution"].update(
         {"screen_review_status": "pending", "screen_authorized": False}
