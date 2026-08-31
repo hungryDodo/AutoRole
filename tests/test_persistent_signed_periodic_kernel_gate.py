@@ -209,7 +209,14 @@ def test_gate_type_requires_five_cases_aggregate_gain_and_repair() -> None:
 
 
 def test_pending_gate_rejects_before_any_row_validation() -> None:
-    contract = load_periodic_kernel_contract(CONFIG)
+    document = json.loads(CONFIG.read_text(encoding="utf-8"))
+    document["execution"].update({
+        "screen_review_status": "pending",
+        "screen_authorized": False,
+    })
+    contract = load_periodic_kernel_contract(
+        CONFIG, snapshot_bytes=json.dumps(document).encode("utf-8")
+    )
     with pytest.raises(RuntimeError, match="requires go/true"):
         evaluate_periodic_kernel_gate(
             contract,
@@ -219,13 +226,6 @@ def test_pending_gate_rejects_before_any_row_validation() -> None:
         )
 
 
-def test_go_copy_loads_only_through_paired_authority() -> None:
-    document = json.loads(CONFIG.read_text(encoding="utf-8"))
-    document["execution"].update({
-        "screen_review_status": "go",
-        "screen_authorized": True,
-    })
-    contract = load_periodic_kernel_contract(
-        CONFIG, snapshot_bytes=json.dumps(document).encode("utf-8")
-    )
+def test_canonical_go_loads_only_through_paired_authority() -> None:
+    contract = load_periodic_kernel_contract(CONFIG)
     assert contract.execution.tune_actual_authorized

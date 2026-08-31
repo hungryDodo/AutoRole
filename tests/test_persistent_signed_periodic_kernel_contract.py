@@ -43,11 +43,11 @@ def _load(document: dict[str, object]):
     )
 
 
-def test_canonical_contract_is_pending_fixed_and_source_bound() -> None:
+def test_canonical_contract_is_go_fixed_and_source_bound() -> None:
     contract = load_periodic_kernel_contract(CONFIG)
-    assert not contract.execution.tune_actual_authorized
+    assert contract.execution.tune_actual_authorized
     assert not contract.execution.admission_actual_authorized
-    assert contract.config_sha256 == FROZEN_DESIGN_SHA256
+    assert contract.config_sha256 != FROZEN_DESIGN_SHA256
     assert contract.candidates[0].name == "gaussian_sigma12m_q12"
     assert contract.manifest()["fixed_trace_arm"] == FIXED_TRACE_ARM
     assert [row.case_id for row in contract.fit_cases] == ["fit_0", "fit_1"]
@@ -92,13 +92,13 @@ def test_authority_is_one_paired_transition() -> None:
     document = _document()
     execution = document["execution"]
     assert isinstance(execution, dict)
-    execution["screen_authorized"] = True
+    execution["screen_review_status"] = "pending"
     with pytest.raises(ValueError, match="paired state"):
         _load(document)
-    execution["screen_review_status"] = "go"
+    execution["screen_authorized"] = False
     contract = _load(document)
-    assert contract.execution.tune_actual_authorized
-    assert contract.config_sha256 != FROZEN_DESIGN_SHA256
+    assert not contract.execution.tune_actual_authorized
+    assert contract.config_sha256 == FROZEN_DESIGN_SHA256
 
 
 def test_frozen_digest_normalizes_only_screen_authority() -> None:
@@ -138,7 +138,14 @@ def test_dry_readiness_is_public_topology_only(
 def test_pending_screen_rejects_before_lineage_or_task(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    contract = load_periodic_kernel_contract(CONFIG)
+    document = _document()
+    execution = document["execution"]
+    assert isinstance(execution, dict)
+    execution.update({
+        "screen_review_status": "pending",
+        "screen_authorized": False,
+    })
+    contract = _load(document)
 
     def forbidden(*_args, **_kwargs):
         pytest.fail("pending screen reached lineage or task materialization")

@@ -4,7 +4,7 @@ Updated: 2026-08-31
 
 ## Current state
 
-### Pending at the low-work periodic-kernel Pareto screen boundary
+### Authorized at the low-work periodic-kernel Pareto screen boundary
 
 Repository convergence, shared geometry and the common causal episode seam are complete. The seam
 covers paid pre-sense commitments, actual routed payloads, relay/listen gating, delayed
@@ -46,8 +46,9 @@ new train-only screen, `persistent_signed_periodic_kernel_pareto_train_v1`, that
 revealed acquisition/listening cost without reusing the consumed tune outcomes. It fixes
 `gaussian_sigma12m_q12`, uses the low-work periodic scalar trace, two independent fit cases and six
 new screen cases, and compares complete matched-direct/static/periodic/legal controls. Its pending
-software tuple is deterministic and regression-clean; the formal task tapes and retained output
-remain unopened. Do not open learner, fresh, Q7, board or PPK2 stages from this boundary.
+software tuple is deterministic and regression-clean. The paired screen authority alone is now
+`go/true`; formal task tapes and the retained output remain unopened until the one clean execution.
+Do not open admission, learner, fresh, Q7, board or PPK2 stages from this boundary.
 
 ## Completed foundation
 

@@ -188,3 +188,8 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   hardware authorization. Focused verification passed `60` tests, `make check` passed `378`, and
   the full host suite passed `1855` with `2` skipped. The only full-suite repair was syncing one
   stale experiment-index test from `194/159/677` to the already validated `195/160/678` counts.
+- 2026-08-31: Committed the pending executable boundary as `0ffc5ee`, then repeated clean-commit
+  preflight: config bytes matched the commit blob, source-result SHA matched, the output and index ID
+  remained absent, and topology-only dry readiness stayed write-free. Changed only the paired
+  screen authority to `go/true` at the scientific-design level; admission, learner, fresh, Q7 and
+  hardware remain false.

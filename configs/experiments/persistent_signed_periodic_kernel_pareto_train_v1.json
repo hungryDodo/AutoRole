@@ -5,8 +5,8 @@
   "hypothesis": "The fixed sigma12 Q12 causal kernel can turn the low-work periodic scalar acquisition trace into a new task-resource Pareto point, retaining its exact sensing, messaging, transport and availability while repairing the legal-local trace's sensing, listening and prediction-age excess.",
   "execution": {
     "scope": "train_only",
-    "screen_review_status": "pending",
-    "screen_authorized": false,
+    "screen_review_status": "go",
+    "screen_authorized": true,
     "cpu_threads": 1,
     "output_path": "outputs/exploratory/persistent_signed_periodic_kernel_pareto_train_v1.json",
     "learner_authorized": false,

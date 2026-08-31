@@ -75,8 +75,9 @@ cases. The complete gate compares the candidate with the exact same-trace sample
 all four whole-arm controls, requires `15%` case/aggregate task gains, at least `5/6` passing cases,
 Pareto non-domination, and at most `0.60x` of the legal-local trace's aggregate sensing/listening
 work without worse p99 prediction age. The implementation and provenance guards are regression-
-clean, but the contract remains `pending/false`: no new formal task outcome or retained result has
-been materialized, and learner, fresh, Q7 and hardware remain closed.
+clean, and only this train-only screen is now `go/true` after a clean-commit preflight. No new
+formal task outcome or retained result has yet been materialized; admission, learner, fresh, Q7 and
+hardware remain closed.
 
 ## What is established
 

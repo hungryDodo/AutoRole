@@ -41,7 +41,7 @@ def test_launch_state_is_captured_before_project_imports() -> None:
     )
 
 
-def test_dry_run_is_topology_only_write_free_and_pending() -> None:
+def test_dry_run_is_topology_only_write_free_and_authorized() -> None:
     document = json.loads(CONFIG.read_text(encoding="utf-8"))
     output = ROOT / document["execution"]["output_path"]
     assert not output.exists() and not output.is_symlink()
@@ -57,7 +57,7 @@ def test_dry_run_is_topology_only_write_free_and_pending() -> None:
     result = json.loads(process.stdout)
     assert result["scientific_run"] is False
     assert result["writes_output"] is False
-    assert result["screen_authorized"] is False
+    assert result["screen_authorized"] is True
     assert len(result["cases"]) == 8
     assert [row["roster"] for row in result["cases"]] == [
         "fit", "fit", "screen", "screen", "screen", "screen", "screen", "screen"
@@ -77,7 +77,12 @@ def test_pending_actual_stops_before_output_or_compute(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
         capture_output=True, text=True,
     ).stdout.strip()
-    payload = CONFIG.read_bytes()
+    document = json.loads(CONFIG.read_text(encoding="utf-8"))
+    document["execution"].update({
+        "screen_review_status": "pending",
+        "screen_authorized": False,
+    })
+    payload = json.dumps(document).encode("utf-8")
     state = (commit, "")
     monkeypatch.setattr(module, "LAUNCH_REPOSITORY_STATE", state)
     monkeypatch.setattr(module, "_repository_state", lambda: state)
