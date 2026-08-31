@@ -133,3 +133,7 @@ startup-workflow compatibility events.
   denominator even when no metric was retained. The accidentally in-memory-scored 823 seed bundle
   was retired without using its outcome, and the frozen tune roster moved to previously unused
   873-domain seeds before execution.
+- 2026-08-30: A final Git-status check followed by a later config-file hash read is still a
+  provenance race: computation can use one document while publication records another. Retained
+  runners must parse and hash the same immutable byte snapshot, bind it to the launch commit blob,
+  then recheck both exact bytes and repository state after computation and before publication.

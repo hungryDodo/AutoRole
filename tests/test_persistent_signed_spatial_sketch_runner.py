@@ -71,6 +71,12 @@ def test_dry_run_is_topology_only_write_free_and_keeps_downstream_closed(
 
 def test_pending_actual_stops_before_output_or_compute(monkeypatch) -> None:
     module = _module()
+    launch = ("c" * 40, "")
+    monkeypatch.setattr(module, "LAUNCH_REPOSITORY_STATE", launch)
+    monkeypatch.setattr(module, "_repository_state", lambda: launch)
+    monkeypatch.setattr(
+        module, "_tracked_config_bytes", lambda _commit: CONFIG.read_bytes()
+    )
     monkeypatch.setattr(
         module,
         "_safe_output",
@@ -96,6 +102,9 @@ def test_fake_authorized_path_rechecks_clean_state_around_compute(
     published: list[dict[str, object]] = []
     monkeypatch.setattr(module, "LAUNCH_REPOSITORY_STATE", launch)
     monkeypatch.setattr(
+        module, "_tracked_config_bytes", lambda _commit: config.read_bytes()
+    )
+    monkeypatch.setattr(
         module, "_repository_state", lambda: (events.append("state") or launch)
     )
     monkeypatch.setattr(module, "_safe_output", lambda _path: tmp_path / "result.json")
@@ -115,7 +124,7 @@ def test_fake_authorized_path_rechecks_clean_state_around_compute(
         ),
     )
     assert module.main(["--config", str(config), "--run-tune"]) == 0
-    assert events == ["state", "compute", "state", "publish"]
+    assert events == ["state", "compute", "state", "state", "publish"]
     provenance = published[0]["provenance"]
     assert provenance["git_commit"] == launch[0]
     assert provenance["admission_opened"] is False
@@ -134,6 +143,35 @@ def test_noncanonical_go_copy_cannot_execute(
     )
     with pytest.raises(ValueError, match="canonical repository config path"):
         module.main(["--config", str(config), "--run-tune"])
+
+
+def test_config_mutation_after_compute_stops_before_publication(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    module = _module()
+    config = _go_config(tmp_path)
+    original = config.read_bytes()
+    mutated = original + b"\n"
+    captures = iter((original, mutated))
+    launch = ("b" * 40, "")
+    published = []
+    monkeypatch.setattr(module, "DEFAULT_CONFIG", config)
+    monkeypatch.setattr(module, "LAUNCH_REPOSITORY_STATE", launch)
+    monkeypatch.setattr(module, "_repository_state", lambda: launch)
+    monkeypatch.setattr(module, "_capture_config_bytes", lambda _path: next(captures))
+    monkeypatch.setattr(module, "_tracked_config_bytes", lambda _commit: original)
+    monkeypatch.setattr(module, "_safe_output", lambda _path: tmp_path / "result.json")
+    monkeypatch.setattr(
+        module,
+        "run_direct_tune_screen",
+        lambda _contract: {"gate": {"decision": "STOP_NO_DIRECT_SPATIAL_HEADROOM"}},
+    )
+    monkeypatch.setattr(
+        module, "_exclusive_write", lambda *_args: published.append(True)
+    )
+    with pytest.raises(RuntimeError, match="config changed during tune"):
+        module.main(["--config", str(config), "--run-tune"])
+    assert not published
 
 
 def test_exclusive_writer_refuses_overwrite(tmp_path: Path) -> None:

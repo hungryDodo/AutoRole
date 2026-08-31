@@ -475,14 +475,25 @@ def _validate_accounting(root: Mapping[str, object]) -> None:
         raise ValueError("primitive/MAC work must remain separate and non-energy")
 
 
-def load_spatial_sketch_contract(path: str | Path) -> SpatialSketchContract:
+def load_spatial_sketch_contract(
+    path: str | Path,
+    *,
+    snapshot_bytes: bytes | None = None,
+) -> SpatialSketchContract:
     source = Path(path)
     try:
+        if snapshot_bytes is not None and type(snapshot_bytes) is not bytes:
+            raise TypeError("snapshot_bytes must be immutable bytes")
+        text = (
+            source.read_text(encoding="utf-8")
+            if snapshot_bytes is None
+            else snapshot_bytes.decode("utf-8")
+        )
         document = json.loads(
-            source.read_text(encoding="utf-8"), object_pairs_hook=_no_duplicate_object,
+            text, object_pairs_hook=_no_duplicate_object,
             parse_constant=lambda token: (_ for _ in ()).throw(ValueError(f"non-finite JSON token {token}")),
         )
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise ValueError(f"unable to load spatial-sketch config: {source}") from error
     root = _mapping(document, "config")
     expected_root = (

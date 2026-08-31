@@ -119,3 +119,9 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   `873001..873008` bundle. Final verification passed `53` spatial focused tests, `make check`
   passed `321`, and the full host suite passed `1794` with `2` skipped. Both formal outputs remain
   absent and both execution authorities remain pending/false.
+- 2026-08-30: Independent preauthorization review found and closed one runner-provenance race.
+  Actual execution now parses the contract from one immutable no-follow config snapshot, requires
+  those bytes to equal the canonical blob at the launch commit, and compares both config bytes and
+  repository state again before O_EXCL publication. The mutation poison fails before publication;
+  independent runner/contract verification passed `20` tests and returned
+  `GO_FOR_TUNE_AUTHORIZATION`. No scientific run occurred during this review.

@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import shlex
+import stat
 import subprocess
 import sys
 
@@ -62,9 +63,6 @@ from autorole.experiment.persistent_signed_spatial_sketch_runtime import (  # no
 from autorole.experiment.persistent_signed_spatial_sketch_tune import (  # noqa: E402
     run_direct_tune_screen,
 )
-from autorole.utils.provenance import sha256_path  # noqa: E402
-
-
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
@@ -107,6 +105,49 @@ def _require_canonical_actual_config(path: Path) -> None:
         raise ValueError("retained tune requires the canonical repository config path")
 
 
+def _capture_config_bytes(path: Path) -> bytes:
+    """Read one regular, non-symlink config inode into an immutable snapshot."""
+
+    flags = os.O_RDONLY
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(path, flags)
+    try:
+        before = os.fstat(descriptor)
+        if not stat.S_ISREG(before.st_mode):
+            raise ValueError("retained tune config must be a regular file")
+        chunks = []
+        while True:
+            chunk = os.read(descriptor, 65_536)
+            if not chunk:
+                break
+            chunks.append(chunk)
+        after = os.fstat(descriptor)
+    finally:
+        os.close(descriptor)
+    identity = lambda row: (
+        row.st_dev, row.st_ino, row.st_size, row.st_mtime_ns, row.st_ctime_ns
+    )
+    payload = b"".join(chunks)
+    if identity(before) != identity(after) or len(payload) != before.st_size:
+        raise RuntimeError("retained tune config changed while being captured")
+    return payload
+
+
+def _tracked_config_bytes(commit: str) -> bytes:
+    relative = DEFAULT_CONFIG.resolve(strict=True).relative_to(ROOT).as_posix()
+    process = subprocess.run(
+        ["git", "-C", str(ROOT), "show", f"{commit}:{relative}"],
+        check=False,
+        capture_output=True,
+        text=False,
+        timeout=10,
+    )
+    if process.returncode != 0:
+        raise RuntimeError("unable to read the canonical config from the launch commit")
+    return process.stdout
+
+
 def _exclusive_write(path: Path, document: dict[str, object]) -> None:
     encoded = json.dumps(document, indent=2, sort_keys=True, allow_nan=False) + "\n"
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
@@ -123,7 +164,19 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError("spatial tune requires exactly one CPU thread")
     if args.run_tune:
         _require_canonical_actual_config(args.config)
-    contract = load_spatial_sketch_contract(args.config)
+        commit, launch_status = LAUNCH_REPOSITORY_STATE
+        if launch_status:
+            raise RuntimeError("retained tune execution requires a clean Git worktree")
+        config_bytes = _capture_config_bytes(args.config)
+        if config_bytes != _tracked_config_bytes(commit):
+            raise RuntimeError("canonical config bytes differ from the launch commit")
+        contract = load_spatial_sketch_contract(
+            args.config, snapshot_bytes=config_bytes,
+        )
+        if _repository_state() != LAUNCH_REPOSITORY_STATE:
+            raise RuntimeError("repository changed before tune execution")
+    else:
+        contract = load_spatial_sketch_contract(args.config)
     if contract.execution.cpu_threads != 1:
         raise ValueError("the frozen contract must require one CPU thread")
     if args.dry_run:
@@ -134,14 +187,13 @@ def main(argv: list[str] | None = None) -> int:
     if contract.execution.admission_actual_authorized:
         raise RuntimeError("the direct-tune runner refuses admission authority")
     output = _safe_output(Path(contract.execution.tune_output_path))
-    commit, launch_status = LAUNCH_REPOSITORY_STATE
-    if launch_status:
-        raise RuntimeError("retained tune execution requires a clean Git worktree")
-    if _repository_state() != LAUNCH_REPOSITORY_STATE:
-        raise RuntimeError("repository changed before tune execution")
     result = run_direct_tune_screen(contract)
     if _repository_state() != LAUNCH_REPOSITORY_STATE:
         raise RuntimeError("repository changed during tune; refusing to publish")
+    if _capture_config_bytes(args.config) != config_bytes:
+        raise RuntimeError("canonical config changed during tune; refusing to publish")
+    if _repository_state() != LAUNCH_REPOSITORY_STATE:
+        raise RuntimeError("repository changed before tune publication")
     provenance = {
         "schema": "autorole.persistent-signed-spatial-tune-provenance.v1",
         "git_commit": commit,
@@ -149,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
         "worktree_status_sha256": hashlib.sha256(launch_status.encode()).hexdigest(),
         "repository_state_verified_before_and_after_compute": True,
         "config_path": str(args.config.resolve()),
-        "config_file_sha256": sha256_path(args.config),
+        "config_file_sha256": hashlib.sha256(config_bytes).hexdigest(),
         "config_document_sha256": contract.config_sha256,
         "frozen_normalized_design_sha256": FROZEN_DESIGN_SHA256,
         "command": " ".join(shlex.quote(item) for item in sys.argv),
