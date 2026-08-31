@@ -14,3 +14,16 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
 - 2026-08-30: Closed the milestone without starting a scientific run. Legacy v1 retains its exact
   canonical result digest, the v2 runner refuses dirty retained runs and pre-existing outputs, and
   PPK2/hardware remain unused. Work is paused pending owner direction.
+- 2026-08-30: Resumed software work after owner direction. Froze the next implementation boundary:
+  paid pre-sense decisions, actual routed payloads, relay/listen gating, delayed ACK visibility,
+  persistent resource/fault tapes and task/work scoring shared by two physical-world tasks. No
+  experiment, learner or hardware run has started.
+- 2026-08-30: Completed the shared causal episode seam. All nodes pass combined resource/battery
+  preflight before any current truth is read; policy calls receive only outcome-free receipts;
+  evaluator truth remains sealed until episode completion. Relay capacity is admitted as a
+  continuous path prefix, unreachable requests settle with zero logical work, and result types
+  enforce exact causal-context/resource/logical/physical ledger joins.
+- 2026-08-30: Verification passed: focused shared-task suite `75 passed`; compact `make check`
+  `174 passed`; full host regression `1647 passed, 2 skipped`; `git diff --check` clean. The only
+  first full-suite failure was a 609-line test file, which was split by responsibility before the
+  passing rerun. No experiment/index row or hardware evidence was created. Work is paused here.

@@ -4,16 +4,17 @@ Updated: 2026-08-30
 
 ## Current state
 
-### Paused after the physical-world milestone
+### Paused after the first shared-world causal task seam
 
-Repository convergence and the shared-geometry foundation are complete. The single evidence index
-still validates 191 rows and 674 artifacts. The full host regression passes with `1572 passed,
-2 skipped`, and the compact gate passes with `99 passed`. No scientific run or hardware action is
-in progress; PPK2 remains disconnected.
+Repository convergence, shared geometry and the common causal episode seam are complete. The seam
+now covers paid pre-sense commitments, actual routed payloads, relay/listen gating, delayed
+messages/ACKs, persistent resource/fault/link state, task and recovery scoring, and separate logical
+and retry-inclusive transport ledgers. The focused suite passed `75` tests, `make check` passed
+`174`, and the full host suite passed `1647` with `2` skipped.
 
-The owner asked for the current work to be closed at a clean stopping point while the project goal
-is reconsidered. Do not begin either task below, a new experiment, a board operation or PPK2 work
-until the owner provides the next direction.
+No scientific result run, learner training or hardware action has started; PPK2 remains
+disconnected. The owner asked to stop at the nearest clean boundary. Do not start the headroom
+experiment, open a new evaluation roster, operate a board or reconnect PPK2 until further direction.
 
 ## Completed foundation
 
@@ -42,7 +43,8 @@ execution coverage; only new `shared_world_v1` results may use the coherent-geom
 
 ### Freeze and test two primary causal tasks
 
-This step is designed but not started.
+The implementation and deterministic acceptance tests are complete. A scientific runner and
+frozen train-case contract have deliberately not been created or executed.
 
 1. **Persistent signed field reconstruction:** multiple moving positive/negative events, background
    drift and resource regimes; score all nodes at every step.

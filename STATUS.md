@@ -10,7 +10,7 @@ A-class paper. The central gap is no longer basic plumbing: it is converting sam
 causal headroom into a stable local policy on a physically coherent task, then carrying the exact
 policy and Q7 artifact through runtime and hardware.
 
-The repository is converging from hundreds of one-shot contracts/tests and more than 27,000 lines
+The repository converged from hundreds of one-shot contracts/tests and more than 27,000 lines
 of default planning into this status, `OPERATING_RULES.md`, `NEXT.md` and one experiment index. A
 recoverable pre-convergence snapshot exists outside the repository; no scientific raw result is to
 be discarded by cleanup.
@@ -21,16 +21,17 @@ configs by SHA-256 and byte size (`247,212,268` referenced bytes; index SHA-256
 `228925f4e1f3911447ef10b7f2aefbf42bfef5eb82549c4e4bc653616fcda5f4`). The old 74-version
 terminal-registry chain is retired and is no longer an execution gate.
 
-Repository convergence is complete, and the first post-convergence engineering slice is closed.
-It adds an opt-in physical-world v2 path in which coordinates, field correlation and geometric
-radio candidates share one immutable source. The broad host regression passes with `1572 passed,
-2 skipped`; the compact gate now includes the physical-world acceptance suite and passes with `99
-passed`; and the firmware
-static/direct-radio subset passes with `14 passed`. A native Zephyr firmware rebuild was not
-repeated because `cmake` is absent from this workstation environment; this is an environment
-verification gap, not a recorded firmware failure. Work is paused at this milestone pending owner
-direction. No new scientific experiment or hardware activity is authorized; PPK2 remains
-disconnected.
+Repository convergence and the first two post-convergence engineering slices are closed. The first
+added an opt-in physical-world v2 path in which coordinates, field correlation and geometric radio
+candidates share one immutable source. The second added a shared causal episode with paid sensing,
+persistent resource/fault/link tapes, actual payload routing, capacity-gated relay forwarding,
+delayed messages/ACKs, full task/recovery scoring and separated logical versus retry-inclusive
+transport ledgers. The broad host regression passes with `1647 passed, 2 skipped`; the compact gate
+passes with `174 passed`; and the firmware static/direct-radio subset remains at `14 passed`. A
+native Zephyr firmware rebuild was not repeated because `cmake` is absent from this workstation
+environment; this is an environment verification gap, not a recorded firmware failure. No new
+scientific result or hardware activity started; PPK2 remains disconnected. Work is paused at this
+engineering boundary pending owner direction.
 
 ## What is established
 
@@ -46,6 +47,15 @@ disconnected.
   field and radius-based radio candidates from the same world. Physical link distances and the
   coordinate hash survive into the event-network scenario. Tests cover `N=5..200`, topology-only
   interventions, query-order independence and `H={0,1,2,3,adaptive}` route legality.
+- The new causal episode enforces one all-node pre-sense commitment before any current truth is
+  read. It returns only actor-safe receipts during execution; fault, delivery, ACK, harvest and
+  full accounting rows remain sealed until every episode action has committed.
+- Relay admission is a per-packet continuous path prefix. A rejected upstream relay cannot reserve
+  downstream capacity, retry attempts do not multiply logical resource credits, and unreachable or
+  outside-horizon requests settle as zero logical work rather than invalidating an episode.
+- Persistent signed-field/event-region tapes, sensor/node/link faults, resource/harvest regimes and
+  censored recovery scoring now share the same world, node roster, causal clock and manifest-bound
+  configuration. Battery units remain abstract action credits, not calibrated physical energy.
 
 ### Real data
 
@@ -85,9 +95,10 @@ negative. There is no broad target-independent transfer claim.
   predictors, harmonic decoding, slow resource modes and fixed relay leases all have terminal
   negative evidence under their tested semantics.
 - Retained legacy synthetic tasks still do not consistently share one physical coordinate system;
-  their results remain execution/coverage evidence only. The new v2 seam fixes this for the causal
-  field path, but it has not yet produced an admitted scientific task result. Radio loss, airtime
-  and propagation are still protocol-level synthetic abstractions, not a calibrated RF model.
+  their results remain execution/coverage evidence only. The new v2 world and episode seams fix the
+  implementation boundary, but they have not yet produced an admitted scientific task result.
+  Radio loss, airtime and propagation are still protocol-level synthetic abstractions, not a
+  calibrated RF model.
 - The same policy/config/Q7 artifact has not yet been carried through the complete oracle-to-HIL
   ladder.
 - There is no matched five-board + PPK2 task/communication/energy Pareto result and no N=200 result.

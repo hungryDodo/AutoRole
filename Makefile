@@ -10,6 +10,16 @@ CORE_TESTS := \
 	tests/test_event_network.py \
 	tests/test_causal_mesh.py \
 	tests/test_physical_world.py \
+	tests/test_persistent_physical_tasks.py \
+	tests/test_persistent_fault_adapters.py \
+	tests/test_persistent_resource_tape.py \
+	tests/test_resource_control.py \
+	tests/test_routed_event_transport.py \
+	tests/test_routed_event_transport_gates.py \
+	tests/test_routed_logical_work.py \
+	tests/test_causal_physical_episode.py \
+	tests/test_causal_physical_episode_guards.py \
+	tests/test_persistent_recovery_scoring.py \
 	tests/test_keyed_link_outcomes.py \
 	tests/test_direct_radio_runtime.py \
 	tests/test_dataset_catalog.py \

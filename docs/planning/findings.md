@@ -29,3 +29,18 @@ startup-workflow compatibility events.
 - 2026-08-30: The engineering seam alone is not a scientific result. No causal-task headroom,
   learner, Q7 or hardware claim is authorized until the owner resumes the project and a new task
   is admitted under the `shared_world_v1` boundary.
+
+## Causal Episode Boundary
+
+- 2026-08-30: A resource mask's separate axis limits are insufficient to prove a paid sensing cut.
+  Every node's complete power intent must pass combined budget and battery preflight before any
+  current sample is read.
+- 2026-08-30: Transport/fault/harvest results are evaluator evidence, not actor observations. Step
+  commits therefore return outcome-free receipts, while complete evaluator rows remain sealed
+  until all episode actions have committed.
+- 2026-08-30: Resource-controller battery values are abstract logical action credits. Retry/frame/
+  ACK/RX costs live in a separate transport ledger and must not be added to logical credits or
+  reported as calibrated energy.
+- 2026-08-30: This milestone closes an engineering seam only. The causal-global headroom gate has
+  not run, so there is still no positive task, collaboration, persistent-role or deployability
+  result from the new shared-world tasks.
