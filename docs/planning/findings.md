@@ -23,6 +23,10 @@ startup-workflow compatibility events.
 - 2026-08-30: `SPEC.md`, `PLAN.md` and the three legacy planning entry points were absent after
   repository convergence. Restored only small pointers/logs; retired planning history remains in
   Git and the documented pre-convergence snapshot.
+- 2026-08-31: The externally supplied workflow still required
+  `scripts/check_terminal_namespace.py`, while convergence had removed it with the chained
+  registries. The replacement checks only the validated unified experiment index; it is a small
+  compatibility command, not a second terminal ledger or approval layer.
 
 ## Physical Semantics
 

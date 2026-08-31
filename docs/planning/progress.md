@@ -238,3 +238,9 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   passed; all handwritten files remain below 600 lines. The dry-run reports no task/fault/link/
   resource/transport materialization, and the retained output is absent. No scientific run,
   learner, fresh evaluation, Q7 or hardware action occurred.
+- 2026-08-31: Restored the user-required `scripts/check_terminal_namespace.py` command without
+  restoring the retired versioned terminal-registry chain. The compatibility preflight validates
+  the single unified experiment index, rejects any matching terminal ID or config path, accepts
+  both `contract_id` and `experiment_id` documents, and fails closed on identity/path/JSON errors.
+  Three focused tests passed, the exact A-optimal preflight returned `namespace_open`, and the
+  compact repository gate passed `416` tests.
