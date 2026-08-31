@@ -24,8 +24,11 @@ def _module():
     return module
 
 
-def _canonical_config_copy(tmp_path: Path) -> Path:
+def _authorized_config(tmp_path: Path) -> Path:
     document = json.loads(CONFIG.read_text(encoding="utf-8"))
+    document["execution"].update(
+        {"screen_review_status": "go", "screen_authorized": True}
+    )
     target = tmp_path / "go.json"
     target.write_text(json.dumps(document), encoding="utf-8")
     return target
@@ -66,7 +69,7 @@ def test_dry_run_is_public_only_and_write_free() -> None:
     result = json.loads(process.stdout)
     assert result["scientific_run"] is False
     assert result["writes_output"] is False
-    assert result["contract"]["screen_authorized"] is True
+    assert result["contract"]["screen_authorized"] is False
     assert len(result["cases"]) == 8
     assert all(
         not row["task_fault_link_resource_transport_materialized"]
@@ -108,7 +111,7 @@ def test_fake_authorized_path_rechecks_state_config_and_lineage(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     module = _module()
-    config = _canonical_config_copy(tmp_path)
+    config = _authorized_config(tmp_path)
     payload = config.read_bytes()
     launch = ("a" * 40, "")
     events: list[str] = []
@@ -155,7 +158,7 @@ def test_noncanonical_go_copy_cannot_execute(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     module = _module()
-    config = _canonical_config_copy(tmp_path)
+    config = _authorized_config(tmp_path)
     monkeypatch.setattr(
         module,
         "run_a_optimal_screen",
@@ -169,7 +172,7 @@ def test_config_mutation_after_compute_stops_before_publication(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     module = _module()
-    config = _canonical_config_copy(tmp_path)
+    config = _authorized_config(tmp_path)
     original = config.read_bytes()
     captures = iter((original, original + b"\n"))
     launch = ("b" * 40, "")

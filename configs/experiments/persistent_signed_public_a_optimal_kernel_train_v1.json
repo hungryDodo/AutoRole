@@ -5,8 +5,8 @@
   "hypothesis": "A public-geometry A-optimal reporter table can remove the cross-case coverage instability of node-index round robin while keeping acquisition fully causal and lower-work: four geometry-selected reporters sample each step, nonreporters do not probe, and the already frozen sigma12 Q12 sink decoder remains unchanged.",
   "execution": {
     "scope": "train_only",
-    "screen_review_status": "go",
-    "screen_authorized": true,
+    "screen_review_status": "pending",
+    "screen_authorized": false,
     "cpu_threads": 1,
     "output_path": "outputs/exploratory/persistent_signed_public_a_optimal_kernel_train_v1.json",
     "learner_authorized": false,

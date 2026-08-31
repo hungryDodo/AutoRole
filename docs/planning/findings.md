@@ -238,3 +238,10 @@ startup-workflow compatibility events.
 - 2026-08-31: Software readiness is not outcome evidence. The contract remains
   `pending/false`; dry-run is public-geometry only, the retained output is
   absent, and learner, fresh, Q7 and hardware continuations remain closed.
+- 2026-08-31: The fixed kernel decoder and the signed scientific registry had different lower
+  saturation bounds. The physical task, sensor-fault path, basis decoder and scientific scorer use
+  symmetric Q7 `[-127,127]`, while the sequential innovation update alone clipped to `-128`.
+  Multiple valid negative observations can therefore produce an invalid prediction even though no
+  input sample is out of range. This is a deterministic representation-boundary defect; repairing
+  the clip to `-127` does not change the frozen seeds, reporter schedule, control roster, gate or
+  kernel weights.

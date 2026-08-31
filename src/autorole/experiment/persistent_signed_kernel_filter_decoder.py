@@ -230,8 +230,11 @@ class FixedKernelInnovationDecoder:
                     self.geometry.weights_q[target][source] * innovation,
                     scale,
                 )
+                # The signed physical task and scientific prediction contract use
+                # symmetric Q7 [-127, 127].  Multiple sequential innovations may
+                # overshoot even though every observed sample is in range.
                 self._values[target] = max(
-                    -128, min(127, self._values[target] + delta)
+                    -127, min(127, self._values[target] + delta)
                 )
             self._observed_steps[source] = sink_input.step
         known = tuple(step for step in self._observed_steps if step is not None)

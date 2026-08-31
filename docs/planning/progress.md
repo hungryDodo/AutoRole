@@ -244,3 +244,17 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   both `contract_id` and `experiment_id` documents, and fails closed on identity/path/JSON errors.
   Three focused tests passed, the exact A-optimal preflight returned `namespace_open`, and the
   compact repository gate passed `416` tests.
+- 2026-08-31: Committed the reviewed A-optimal screen authority and invoked the frozen train-only
+  runner once. It stopped before O_EXCL publication while decoding the first newly enabled static
+  kernel control: the state update could emit `-128`, but the scientific prediction roster
+  correctly accepts only the task's symmetric signed-Q7 range `[-127,127]`. The retained output is
+  absent and no task metric, selected fit row or gate decision was printed or used. This is an
+  infrastructure failure, not a scientific result; the contract was immediately relocked to
+  `pending/false` before the outcome-independent repair.
+- 2026-08-31: Unified the fixed kernel's sequential state saturation with the task and scientific
+  registry at symmetric Q7 `[-127,127]`. A synthetic two-observation overshoot regression and a
+  complete 64-step static-kernel decode on an already consumed development case now pass. Related
+  focused verification passed `54` tests, `make check` passed `418`, and the full host suite passed
+  `1891` with `2` skipped; compile, dry-run, index validation and `git diff --check` also passed.
+  The canonical A-optimal contract remains `pending/false`, its output remains absent, and no
+  learner, fresh evaluation, Q7 deployment or hardware path was opened.
