@@ -1,10 +1,10 @@
 # AutoRole Next
 
-Updated: 2026-08-30
+Updated: 2026-08-31
 
 ## Current state
 
-### Paused after three terminal train-only screens
+### One bounded causal kernel-filter screen is pending execution review
 
 Repository convergence, shared geometry and the common causal episode seam are complete. The seam
 covers paid pre-sense commitments, actual routed payloads, relay/listen gating, delayed
@@ -31,8 +31,19 @@ candidate, `rbf6_q10_ridge64`, had aggregate MSE `0.13524535` versus `0.00898014
 whole-arm controls, a `1406.05%` regression, and passed `0/2` cases. Its aggregation admission
 remains pending/false and must not be materialized. Do not tune or rerun any of the three failed
 mechanisms, open a fresh roster, train a learner, continue to Q7, operate a board or reconnect PPK2.
-The project is paused for internal review and owner direction; there is no defensible immediate
-experiment on the current task family.
+
+The active bounded successor is
+`persistent_signed_causal_kernel_filter_train_v1`. It reuses the exact strongest legal-local
+one-byte trace and changes only the fixed sink decoder: previous Q7 state plus same-step paid sink
+sample and actually delivered scalar innovations, weighted by one of three predeclared public-
+geometry Q12 Gaussian kernels. Fit selects one kernel; both untouched tune cases must improve the
+same-trace sample-hold and strongest whole-arm reference by at least 15%, while requested,
+realized, retry-inclusive transport, latency, availability and conservatively padded integer work
+do not increase. Candidate and sample-hold are decoded from one official release rather than
+separate rollouts. The software boundary is implemented and fully regressed, but tune and
+admission remain pending/false. Next: commit this pending tuple, perform a final pre-run audit, then
+execute at most one train-only tune. A tune STOP closes the mechanism immediately; only a retained
+PASS may justify separately opening the six-case admission roster.
 
 ## Completed foundation
 

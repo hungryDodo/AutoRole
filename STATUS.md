@@ -1,6 +1,6 @@
 # AutoRole Status
 
-Updated: 2026-08-30
+Updated: 2026-08-31
 
 ## Executive state
 
@@ -54,8 +54,17 @@ a paid integer spatial sketch with a possible later cross-step application-layer
 The direct sufficiency screen executed once and also returned terminal
 `STOP_NO_DIRECT_SPATIAL_HEADROOM`: the best fixed candidate, `rbf6_q10_ridge64`, had aggregate MSE
 `0.13524535` versus `0.00898014` for the strongest whole-arm controls, a `1406.05%` regression,
-and passed `0/2` tune cases. Aggregation admission therefore remained unopened. Work is paused;
-there is no authorized learner, fresh roster, Q7 continuation or hardware activity.
+and passed `0/2` tune cases. Aggregation admission therefore remained unopened.
+
+Work resumed on one narrower, non-duplicate signed-task hypothesis: keep the strongest legal-local
+one-byte acquisition trace exactly fixed and replace only the sink's sample-hold decoder with a
+public-geometry Q12 Gaussian innovation state update. The pending package freezes three kernels,
+two fit cases, two untouched tune cases, six separately closed admission cases and a 15% task plus
+whole-arm work gate. Candidate and sample-hold rows must come from the same evaluator-issued trace,
+so sensing, actions, bytes, routes, retries, latency and availability cannot differ. Engineering
+verification passed 33 focused tests, `make check` passed 355 tests, and the full host suite passed
+1828 with 2 skipped. Both execution authorities remain pending/false: no tune outcome, admission,
+learner, fresh roster, Q7 continuation or hardware activity has been opened.
 
 ## What is established
 
@@ -121,6 +130,9 @@ negative. There is no broad target-independent transfer claim.
   screen. This closes those representations under the frozen acquisition/transport recipe, not
   every possible spatial representation. Aggregation admission was never opened, and no learner or
   deployment stage exists for this route.
+- The causal kernel-filter successor is only a reviewed software hypothesis at this point. Its
+  development-only task probe is not fault/resource/network evidence, its five-millisecond decode
+  margin is not wall-clock validated, and no formal tune result exists yet.
 - Several apparent gains depended on current global truth, future labels, sample-hold shortcuts or
   weak controls. Reporter selection, local thresholds, low-rank action factorization, synchronized
   predictors, harmonic decoding, slow resource modes and fixed relay leases all have terminal

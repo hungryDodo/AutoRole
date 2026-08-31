@@ -144,3 +144,21 @@ startup-workflow compatibility events.
   `49.89%` route failures for the selected candidate versus `5.33%` for the legal control. This
   closes these three direct representations and blocks the unopened aggregation admission; it does
   not prove that every possible spatial representation is impossible.
+
+## Causal Kernel-Filter Successor Boundary
+
+- 2026-08-31: The next hypothesis changes only the sink decoder on the exact legal-local scalar
+  trace. It is not another threshold, cadence, relay lease, predictor, harmonic interpolation or
+  high-byte spatial-sketch arm. A fit-selected public-geometry Q12 innovation kernel must beat both
+  same-trace sample-hold and the strongest complete control by 15% on both tune cases.
+- 2026-08-31: Same-trace evidence is one capability, not two deterministic reruns. One official
+  episode release issues the sample-hold row and all allowed kernel rows; their action, requested,
+  realized, transport, latency and availability binding hashes must match exactly. A second
+  capability layer prevents a caller-constructed generic evaluator release from entering scoring.
+- 2026-08-31: The sink's rich four-unit compute tier and conservative maximum integer-update budget
+  are held equal across arms. Primitive multiply/round/add/clip counts remain explicit, but this
+  software screen does not validate the physical five-millisecond decode margin or calibrated
+  energy.
+- 2026-08-31: Dry readiness may build only coordinates, the geometric radio graph and rooted H3
+  tree. Formal tune/admission task, fault, resource and transport tapes remain unmaterialized until
+  their corresponding execution boundary; pending admission is rejected before any task generator.

@@ -1,19 +1,18 @@
 # Current Task
 
-Work is paused after the one authorized train-only direct-sufficiency screen for
-`persistent_signed_step_end_spatial_sketch_train_v1` returned
-`STOP_NO_DIRECT_SPATIAL_HEADROOM`. The best of the three frozen candidates,
-`rbf6_q10_ridge64`, had aggregate MSE `0.135245350875` versus `0.008980136686` for the
-strongest whole-arm controls: a `1406.05%` regression, with `0/2` tune cases passing.
+The active bounded successor is
+`persistent_signed_causal_kernel_filter_train_v1`. It keeps the exact strongest legal-local
+one-byte acquisition trace fixed and compares sample-hold with three public-geometry Q12 Gaussian
+innovation filters from the same evaluator-issued release. Therefore sensing, actions, messages,
+routes, retries, latency and availability are mechanically identical within each same-trace
+comparison.
 
-The retained result is
-`outputs/exploratory/persistent_signed_step_end_spatial_sketch_tune_v1.json`, 245,160 bytes,
-SHA-256 `9a4828e22841e2c6d61b3ee93ccf0ff7cf23bab9385f833b045dcb6cd3902af4`.
-Its strict finite JSON, config/commit provenance, exact fit/tune rosters, `64x20` task
-denominators, paired environments, static/candidate selection and terminal gate were
-recomputed without mismatch.
+Fit uses two cases to choose one kernel and the five-set static control. The two untouched tune
+cases require at least 15% improvement versus both same-trace sample-hold and the strongest complete
+control arm, plus non-increase of requested, realized, retry-inclusive transport, latency,
+availability and padded integer work. Six admission cases remain separately closed.
 
-Aggregation admission remains `pending_independent_review/false` and was not materialized.
-Learner, fresh evaluation, Q7 and hardware also remain closed. Do not rerun, retune or rescue
-this consumed direct screen. The next action is internal review and owner direction, not another
-experiment.
+The implementation has passed 33 focused tests, `make check` (355 tests), and the full host suite
+(1828 passed, 2 skipped). Both tune and admission authority are still pending/false; no formal
+outcome, learner, fresh evaluation, Q7 artifact or hardware action exists. The next action is a
+clean pending commit followed by final pre-run review.

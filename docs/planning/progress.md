@@ -141,3 +141,19 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   the unified index, now 194 rows, 159 contract IDs, 677 unique artifacts and 250,558,482 referenced
   bytes. Aggregation admission, learner, fresh evaluation, Q7 and hardware remained unopened; work
   is paused for internal review.
+- 2026-08-31: Resumed from the three terminal signed/event/spatial negatives and selected one
+  non-duplicate decoder-only hypothesis. A development-only eight-task probe showed that a
+  sequential public-geometry Gaussian innovation update reduced macro MSE from `0.00478051` to
+  `0.00308394` on all `8/8` task tapes; those seeds are recorded as consumed design probes and are
+  disjoint from every formal roster. This is hypothesis selection only, not network or system
+  evidence.
+- 2026-08-31: Implemented the frozen causal kernel-filter package. The formal candidate reuses the
+  exact legal-local scalar trace, produces sample-hold and three Q12 kernel rows from one official
+  evaluator release, locks full `64x20` denominators, and compares against the strongest whole-arm
+  controls with requested/realized/transport/latency/availability/padded-integer non-inferiority.
+  All ten public topologies pass connected H<=3 dry readiness without task materialization;
+  pending admission fails before task generation.
+- 2026-08-31: Verification passed 33 focused tests, `make check` passed 355 tests, and the full host
+  suite passed 1828 with 2 skipped; compile and `git diff --check` passed. All new handwritten files
+  remain below 600 lines. Tune/admission stay pending/false, and no formal output, learner, fresh
+  data, Q7 or hardware path was opened.
