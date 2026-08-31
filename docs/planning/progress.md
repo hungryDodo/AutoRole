@@ -129,3 +129,15 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   authority pair to `go/true`; admission stayed `pending_independent_review/false`. Canonical tests
   now use the committed GO document, while rejection tests construct a paired pending/false copy.
   No task outcome or retained output was opened by the authority transition itself.
+- 2026-08-30: Executed the bounded spatial-sketch fit-plus-two-case tune exactly once from clean
+  commit `94adda05a85b5e201872aea526629fd5d24283ee`. It returned
+  `STOP_NO_DIRECT_SPATIAL_HEADROOM`: the selected `rbf6_q10_ridge64` candidate had aggregate MSE
+  `0.135245350875` versus `0.008980136686` for the strongest whole-arm controls, a `1406.05%`
+  regression, and passed `0/2` cases. The retained 245,160-byte result SHA-256 is
+  `9a4828e22841e2c6d61b3ee93ccf0ff7cf23bab9385f833b045dcb6cd3902af4`.
+- 2026-08-30: Recomputed the strict JSON/provenance, exact `5x2` fit and `3x2 + 4x2` tune rosters,
+  `64x20` task denominators, paired environment/spec/tree hashes, selected static reporter set
+  `(5,6,7,8)`, selected candidate and terminal gate without mismatch. Added the closed result to
+  the unified index, now 194 rows, 159 contract IDs, 677 unique artifacts and 250,558,482 referenced
+  bytes. Aggregation admission, learner, fresh evaluation, Q7 and hardware remained unopened; work
+  is paused for internal review.

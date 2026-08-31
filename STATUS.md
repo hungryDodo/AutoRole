@@ -15,11 +15,11 @@ of default planning into this status, `OPERATING_RULES.md`, `NEXT.md` and one ex
 recoverable pre-convergence snapshot exists outside the repository; no scientific raw result is to
 be discarded by cleanup.
 
-The unified index now contains 193 evidence/run rows, including all previously retained terminal
-contracts, 32 historically unindexed campaigns and the two post-convergence headroom runs. It
-binds 676 unique artifacts plus their configs by SHA-256 and byte size (`250,313,322` referenced
+The unified index now contains 194 evidence/run rows, including all previously retained terminal
+contracts, 32 historically unindexed campaigns and the three post-convergence headroom runs. It
+binds 677 unique artifacts plus their configs by SHA-256 and byte size (`250,558,482` referenced
 bytes; index SHA-256
-`ee300599fb3d4b8fa42993fb724833aaed0de83bb315e3b24b010bb7822bb868`). The old 74-version
+`a65aa4ea614fe943da522197d5c44232c9533b1591dd030f6fb04939c6bd2f96`). The old 74-version
 terminal-registry chain is retired and is no longer an execution gate.
 
 Repository convergence and the first two post-convergence engineering slices are closed. The first
@@ -48,14 +48,14 @@ checked strict finite JSON, full denominators, case/arm pairing, config and comm
 found no mismatch. No learner, fresh roster, Q7 continuation or hardware activity was opened.
 PPK2 remains disconnected.
 
-The owner then authorized a bounded successor pass. Failure decomposition showed that
-the signed candidate's remaining gap was concentrated in transport work, so the only selected new
-mechanism is a paid integer spatial sketch with cross-step application-layer aggregation. Its
-contract, independent seed roster, physical rooted tree and codec are implemented and reviewed; all
-ten cases pass topology-only readiness. A fixed direct decoder, paid candidate/control execution,
-sealed evaluator, exact scoring/gate and retained train-only tune runner now exist and pass the full
-host regression. There is still no new result: independent review authorized only the direct tune,
-admission remains pending/false, and both output paths are absent.
+The owner then authorized one bounded successor screen. Failure decomposition showed that the
+signed candidate's remaining gap was concentrated in transport work, so the selected mechanism was
+a paid integer spatial sketch with a possible later cross-step application-layer aggregation stage.
+The direct sufficiency screen executed once and also returned terminal
+`STOP_NO_DIRECT_SPATIAL_HEADROOM`: the best fixed candidate, `rbf6_q10_ridge64`, had aggregate MSE
+`0.13524535` versus `0.00898014` for the strongest whole-arm controls, a `1406.05%` regression,
+and passed `0/2` tune cases. Aggregation admission therefore remained unopened. Work is paused;
+there is no authorized learner, fresh roster, Q7 continuation or hardware activity.
 
 ## What is established
 
@@ -117,10 +117,10 @@ negative. There is no broad target-independent transfer claim.
 - The two new shared-world tasks did not admit a learner: the signed task retains only a
   privileged observability gap, while the event task lacks even a useful causal-global-union
   diagnostic under its frozen decoder. Neither result supports a persistent-role claim.
-- The spatial-sketch successor has a reviewed executable direct-tune path but no result. Its older
-  generic trusted-Python fold remains explicitly ineligible; only the new fixed decoder and
-  evaluator-issued scorer may create tune evidence. Admission aggregation, learner and deployment
-  stages do not yet exist.
+- The three fixed direct spatial-sketch candidates all failed the frozen train-only sufficiency
+  screen. This closes those representations under the frozen acquisition/transport recipe, not
+  every possible spatial representation. Aggregation admission was never opened, and no learner or
+  deployment stage exists for this route.
 - Several apparent gains depended on current global truth, future labels, sample-hold shortcuts or
   weak controls. Reporter selection, local thresholds, low-rank action factorization, synchronized
   predictors, harmonic decoding, slow resource modes and fixed relay leases all have terminal
@@ -136,6 +136,11 @@ negative. There is no broad target-independent transfer claim.
 
 ## Latest terminal evidence
 
+- Persistent signed direct spatial-sketch train-only tune:
+  `STOP_NO_DIRECT_SPATIAL_HEADROOM`. The best fixed candidate, `rbf6_q10_ridge64`, passed `0/2`;
+  aggregate MSE was `0.13524535` versus `0.00898014` for the strongest whole-arm controls, a
+  `1406.05%` regression. Aggregation admission remained unopened. Raw result SHA-256:
+  `9a4828e22841e2c6d61b3ee93ccf0ff7cf23bab9385f833b045dcb6cd3902af4`.
 - Persistent signed paid-H3 train-only headroom:
   `completed_stop_no_paid_h3_headroom`. The candidate passed `0/6`, regressed `2.6737%` in aggregate
   task loss and failed aggregate work non-inferiority. Message content and persistence have value

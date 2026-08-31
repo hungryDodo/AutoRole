@@ -12,7 +12,7 @@ validate_index = MODULE.validate_index
 
 
 def test_unified_experiment_index_is_complete_and_hash_bound():
-    summary = validate_index(ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=193)
-    assert summary["unique_ids"] == 193
-    assert summary["unique_contract_ids"] == 158
-    assert summary["unique_artifacts"] == 676
+    summary = validate_index(ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=194)
+    assert summary["unique_ids"] == 194
+    assert summary["unique_contract_ids"] == 159
+    assert summary["unique_artifacts"] == 677

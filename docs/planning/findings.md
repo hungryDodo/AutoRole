@@ -137,3 +137,10 @@ startup-workflow compatibility events.
   provenance race: computation can use one document while publication records another. Retained
   runners must parse and hash the same immutable byte snapshot, bind it to the launch commit blob,
   then recheck both exact bytes and repository state after computation and before publication.
+- 2026-08-30: The one retained direct spatial-sketch screen is terminal negative, not an
+  infrastructure failure. `rbf6_q10_ridge64` was the best of three fixed candidates but had
+  aggregate MSE `0.13524535` versus `0.00898014` for the strongest complete controls, a
+  `1406.05%` regression with `0/2` passing cases. The frozen acquisition/transport recipe also had
+  `49.89%` route failures for the selected candidate versus `5.33%` for the legal control. This
+  closes these three direct representations and blocks the unopened aggregation admission; it does
+  not prove that every possible spatial representation is impossible.

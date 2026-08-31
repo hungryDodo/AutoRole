@@ -1,19 +1,19 @@
 # Current Task
 
-The active focus is the bounded train-only direct-sufficiency screen for
-`persistent_signed_step_end_spatial_sketch_train_v1`. The fixed public-geometry bases, integer
-codec, paid node-local policies, evaluator-sealed decoder, whole-arm controls, exact task/work
-rows, two-case 15% tune stop and retained runner are implemented. The runner's dry path is
-topology-only and does not materialize task, fault, link, resource or transport tapes.
+Work is paused after the one authorized train-only direct-sufficiency screen for
+`persistent_signed_step_end_spatial_sketch_train_v1` returned
+`STOP_NO_DIRECT_SPATIAL_HEADROOM`. The best of the three frozen candidates,
+`rbf6_q10_ridge64`, had aggregate MSE `0.135245350875` versus `0.008980136686` for the
+strongest whole-arm controls: a `1406.05%` regression, with `0/2` tune cases passing.
 
-Independent review returned `GO_FOR_TUNE_AUTHORIZATION`, and only the tune review/status pair is
-now `go/true`; admission remains `pending_independent_review/false`. Neither stage has run and both
-output paths are absent. The next action is the single retained fit-plus-two-case tune invocation
-from this clean committed tuple. A tune STOP closes the route immediately. A tune PASS still does
-not open admission without a separate implementation and review. Learner, fresh evaluation, Q7
-and hardware remain closed.
+The retained result is
+`outputs/exploratory/persistent_signed_step_end_spatial_sketch_tune_v1.json`, 245,160 bytes,
+SHA-256 `9a4828e22841e2c6d61b3ee93ccf0ff7cf23bab9385f833b045dcb6cd3902af4`.
+Its strict finite JSON, config/commit provenance, exact fit/tune rosters, `64x20` task
+denominators, paired environments, static/candidate selection and terminal gate were
+recomputed without mismatch.
 
-The former `823001..823008` tune bundle is excluded from formal evidence because an earlier test
-briefly scored it in memory before the fixed scientific boundary was complete. No metric was
-printed or used, and no artifact was written; the formal `tune_0` bundle is the previously unused
-`873001..873008` roster.
+Aggregation admission remains `pending_independent_review/false` and was not materialized.
+Learner, fresh evaluation, Q7 and hardware also remain closed. Do not rerun, retune or rescue
+this consumed direct screen. The next action is internal review and owner direction, not another
+experiment.

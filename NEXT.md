@@ -4,7 +4,7 @@ Updated: 2026-08-30
 
 ## Current state
 
-### Paused at one reviewed engineering-design boundary
+### Paused after three terminal train-only screens
 
 Repository convergence, shared geometry and the common causal episode seam are complete. The seam
 covers paid pre-sense commitments, actual routed payloads, relay/listen gating, delayed
@@ -20,20 +20,19 @@ non-inferiority. Event-region paid-H3 also passed `0/6`, with aggregate loss `1.
 postmortems reproduced both gates and found no integrity mismatch. The two outputs are now
 hash-bound in `EXPERIMENT_INDEX.jsonl`; their IDs and recipes are closed and must not be rerun.
 
-The owner briefly resumed the project after this terminal boundary. A read-only failure decomposition and
-mechanism audit found that sensing, compute and listening were already below the whole-arm
-reference, while origin/relay/planned/TX/RX/retry work was roughly `1.28--1.33x`; the remaining
-scientific clue is therefore a transmission-representation problem. The only selected design is a
-new causal spatial-innovation sketch with paid application-layer aggregation. It must use new
-fit/tune/admission seeds and stop at tune if the fully paid direct sketch lacks task headroom.
+The owner briefly resumed the project after this terminal boundary. A read-only failure decomposition
+found that sensing, compute and listening were already below the whole-arm reference, while
+origin/relay/planned/TX/RX/retry work was roughly `1.28--1.33x`. That motivated one new
+transmission representation: a fixed public-geometry integer spatial sketch, screened directly
+before any aggregation admission.
 
-Do not tune either failed mechanism, open a fresh roster, train a learner, continue to Q7, operate
-a board or reconnect PPK2. The new design now has a bounded direct-tune implementation and runner,
-and both outputs are absent. The exact software tuple passed independent review, and only its tune
-authority is now `go/true`; admission remains pending/false. Execute fit plus the two new tune cases
-once. A `STOP_NO_DIRECT_SPATIAL_HEADROOM` ends the route immediately. A PASS still
-requires a separately implemented and reviewed aggregation admission before its six cases can be
-materialized.
+The one authorized direct tune has now run and returned `STOP_NO_DIRECT_SPATIAL_HEADROOM`. The best
+candidate, `rbf6_q10_ridge64`, had aggregate MSE `0.13524535` versus `0.00898014` for the strongest
+whole-arm controls, a `1406.05%` regression, and passed `0/2` cases. Its aggregation admission
+remains pending/false and must not be materialized. Do not tune or rerun any of the three failed
+mechanisms, open a fresh roster, train a learner, continue to Q7, operate a board or reconnect PPK2.
+The project is paused for internal review and owner direction; there is no defensible immediate
+experiment on the current task family.
 
 ## Completed foundation
 
@@ -82,17 +81,19 @@ The event task has no corresponding causal-observability clue: causal-global-uni
 (`0.161721`). Park this task/decoder family unless a new train-only task formulation independently
 demonstrates same-cut causal headroom.
 
-The selected successor is `persistent_signed_step_end_spatial_sketch_train_v1`. It is not allowed
-to reuse the consumed 610xx/710xx rosters or the closed paid-H3 contract. Its first slice provides
+The bounded successor was `persistent_signed_step_end_spatial_sketch_train_v1`. It did not reuse
+the consumed 610xx/710xx rosters or the closed paid-H3 contract. Its first slice provides
 a fixed integer codec, a physical one-hop rooted tree and an engineering-only causal step-end
 projection. The implementation is deliberately cross-step store-and-forward because the shared
 episode exposes a child delivery to policy code only on the next step; transparent same-step relay
 rewriting is not silently assumed. All ten frozen cases pass connected/H<=3 topology preflight.
-The generic fold cannot issue scientific evidence. The new direct screen instead binds three fixed
+The generic fold cannot issue scientific evidence. The direct screen instead bound three fixed
 public-geometry decoders to evaluator-issued capabilities, fully paid same-cut controls and exact
 whole-arm task/work rows. Its dry-run is topology-only. The former 823 tune bundle was retired after
-an unretained development-test touch and replaced by unused 873-domain seeds. The direct-sketch
-tune stop must precede any admission execution.
+an unretained development-test touch and replaced by unused 873-domain seeds. The formal screen
+returned `STOP`: `rbf6_q10_ridge64` was `1406.05%` worse than the whole-arm controls and passed
+`0/2`. This closes the three fixed direct representations and permanently blocks the frozen
+aggregation admission; it does not establish that all spatial representations are impossible.
 
 ## Only after a future task admission
 
