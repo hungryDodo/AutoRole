@@ -2,7 +2,7 @@
 
 ## Evidence state
 
-- The unified index contains 207 evidence rows and 690 unique artifacts, including positive and
+- The unified index contains 207 evidence rows and 606 unique artifacts, including positive and
   negative software, real-data and hardware evidence.
 - The latest internal-review ZIP is retained at the repository root; a separate pre-convergence
   snapshot remains outside the repository.
@@ -23,7 +23,10 @@
   `tests/SUITES.md` and the `Makefile`.
 - Final validation: `make check` passed 123 unit, 66 integration and 28 confirmatory tests;
   `make test-hardware` passed 77 host-only tests; the broad regression passed 1,590 with 2 skips.
-- Final repository size is 787 MiB, down from about 6.7 GiB. The exact deletion inventory,
+- Final repository size is 753 MiB, down from about 6.7 GiB. The exact deletion inventory,
   retained bulk data and bounded manual-review list are in `CLEANUP_REPORT.md`.
+- Exact duplicate evidence was consolidated after the completion audit: 19 archived config copies
+  now resolve to their active canonical paths, and 84 byte-identical replay copies were removed
+  while their replay status and matching digest remain in the terminal evidence rows.
 
 Final cleanup sizes and validation commands are recorded in `CLEANUP_REPORT.md`.

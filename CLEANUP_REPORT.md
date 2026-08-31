@@ -11,13 +11,13 @@ hardware measurement was performed during cleanup.
 
 | Measure | Before cleanup | Final handoff |
 |---|---:|---:|
-| Repository size (`du -sh`) | about 6.7 GiB | 787 MiB |
-| Ignored files | 48,706 | 852 |
-| Tracked files after commit | 1,103 | 981 |
-| Mandatory startup text | 512 lines | 164 lines |
+| Repository size (`du -sh`) | about 6.7 GiB | 753 MiB |
+| Ignored files | 48,706 | 768 |
+| Tracked files after commit | 1,103 | 959 |
+| Mandatory startup text | 512 lines | 167 lines |
 | Registered worktrees | 8 including main | main only |
 | Evidence rows | 197 | 207 |
-| Unique indexed artifacts | 680 | 690 |
+| Unique indexed artifacts | 680 | 606 |
 
 The retained review archive is `AutoRole_internal_review_latest_20260831.zip` (`84,245,537`
 bytes, SHA-256 `70310bd812dce6492bdb03b3f91d8fc9c29a98a14385e756c07c0463ce9c4fc3`). It is the
@@ -28,7 +28,7 @@ only ZIP at the repository root and passes `unzip -t`.
 - Shared simulator, `PhysicalWorld`, causal episode, routed transport, task/fault/resource tapes,
   data adapters, integer export/runtime, nRF52840 firmware and host hardware utilities.
 - `EXPERIMENT_INDEX.jsonl` as the single active evidence ledger: 207 unique rows, 162 unique
-  contract IDs, 690 unique artifacts and `252,230,687` verified artifact bytes.
+  contract IDs, 606 unique artifacts and `216,899,668` verified bytes with references.
 - Every config and artifact referenced by the index, including positive and negative outcomes.
 - Third-party raw data (`199,538,297` bytes), the five indexed processed results (`1,019,179`
   bytes), hardware records and power captures.
@@ -45,9 +45,11 @@ Tour Perret and Route-A supersession.
 - Removed seven detached worktrees after checking unique commits and recovery refs. A separate
   exact-prefix cleanup removed 128 stale `/var/tmp/autorole-*` directories: 120,095 files and
   `11,941,579,782` bytes outside the repository.
-- Deleted 124 tracked obsolete files and 32,024 hand-written/history lines: 55 closed
+- Deleted 146 tracked obsolete files and 33,248 hand-written/history lines: 55 closed
   experiment-only modules, 20 one-shot runners, 40 dedicated one-shot tests, seven duplicate
-  governance/planning documents and two unindexed OPPORTUNITY intermediates.
+  governance/planning documents, two unindexed OPPORTUNITY intermediates and 19 byte-identical
+  archived config copies. Three non-build placeholder PDFs were also removed. The active config
+  paths are now the indexed canonical copies.
 - Consolidated root governance into the six mandatory startup files. `OPERATING_RULES.md`,
   `STATUS.md`, `NEXT.md` and four superseded planning reports were retired; Git and the review
   archive remain their recovery path.
@@ -55,11 +57,14 @@ Tour Perret and Route-A supersession.
   (`255,757,622` bytes), and 165 unbound processed-data files (`328,724,835` bytes). Indexed paths
   were checked after each pass; five accidentally encountered read-only indexed files were
   restored byte-for-byte from the review ZIP before cleanup continued.
+- Consolidated 84 byte-identical primary/replay artifacts (`35,331,019` bytes). One canonical
+  result remains for each digest; the independent-replay completion status and exact matching hash
+  remain in the corresponding terminal audit/index row.
 - Removed derived firmware exports, superseded review-guidance copies, build products, Python and
   pytest caches, and the reproducible `.venv` (`5,104,826,032` bytes). Recreate dependencies with
   `uv sync --frozen`.
 
-Retained bulk areas are now bounded: `.researchops` `178,112,232` bytes, `runs` `44,282,251`,
+Retained bulk areas are now bounded: `.researchops` `142,794,513` bytes, `runs` `44,268,951`,
 `outputs` `17,052,986`, `data` `200,557,476`, and `artifacts` `190,418,919`.
 
 ## Test and integrity validation
