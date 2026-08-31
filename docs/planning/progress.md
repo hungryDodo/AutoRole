@@ -157,3 +157,8 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   suite passed 1828 with 2 skipped; compile and `git diff --check` passed. All new handwritten files
   remain below 600 lines. Tune/admission stay pending/false, and no formal output, learner, fresh
   data, Q7 or hardware path was opened.
+- 2026-08-31: Committed the pending executable tuple as `a68903c`, then verified a clean worktree,
+  exact config blob equality, absent/ignored retained outputs, an unused experiment ID, and no
+  earlier history/index/output occurrence of either tune seed bundle. The runner exposes no
+  admission mode. Final pre-run review therefore changed only the tune authority pair to
+  `go/true`; admission, learner, fresh evaluation, Q7 and hardware remain closed.

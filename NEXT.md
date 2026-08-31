@@ -40,10 +40,10 @@ geometry Q12 Gaussian kernels. Fit selects one kernel; both untouched tune cases
 same-trace sample-hold and strongest whole-arm reference by at least 15%, while requested,
 realized, retry-inclusive transport, latency, availability and conservatively padded integer work
 do not increase. Candidate and sample-hold are decoded from one official release rather than
-separate rollouts. The software boundary is implemented and fully regressed, but tune and
-admission remain pending/false. Next: commit this pending tuple, perform a final pre-run audit, then
-execute at most one train-only tune. A tune STOP closes the mechanism immediately; only a retained
-PASS may justify separately opening the six-case admission roster.
+separate rollouts. The software boundary is implemented and fully regressed; final pre-run review
+found no blocker, and only tune is now `go/true`. Admission remains pending/false. Next: commit the
+exact authority transition and execute one train-only tune. A tune STOP closes the mechanism
+immediately; only a retained PASS may justify separately opening the six-case admission roster.
 
 ## Completed foundation
 

@@ -122,7 +122,14 @@ def test_same_trace_work_guard_detects_any_physical_regression(
 
 
 def test_pending_authority_blocks_gate_before_row_validation() -> None:
-    pending = load_kernel_filter_contract(CONFIG)
+    document = json.loads(CONFIG.read_text(encoding="utf-8"))
+    document["execution"].update({
+        "tune_review_status": "pending",
+        "tune_authorized": False,
+    })
+    pending = load_kernel_filter_contract(
+        CONFIG, snapshot_bytes=json.dumps(document).encode("utf-8")
+    )
     with pytest.raises(RuntimeError, match="requires go/true"):
         evaluate_kernel_tune_gate(
             pending,

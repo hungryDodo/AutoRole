@@ -51,11 +51,17 @@ def test_pending_actual_stops_before_output_or_compute(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
         capture_output=True, text=True,
     ).stdout.strip()
-    payload = CONFIG.read_bytes()
+    document = json.loads(CONFIG.read_text(encoding="utf-8"))
+    document["execution"].update({
+        "tune_review_status": "pending",
+        "tune_authorized": False,
+    })
+    payload = json.dumps(document).encode("utf-8")
     state = (commit, "")
     monkeypatch.setattr(module, "LAUNCH_REPOSITORY_STATE", state)
     monkeypatch.setattr(module, "_repository_state", lambda: state)
     monkeypatch.setattr(module, "_tracked_config_bytes", lambda _commit: payload)
+    monkeypatch.setattr(module, "_capture_config_bytes", lambda _path: payload)
 
     def forbidden(*_args, **_kwargs):
         pytest.fail("pending runner reached output handling or scientific compute")

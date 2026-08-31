@@ -37,10 +37,10 @@ def _load_document(document: dict[str, object]):
     )
 
 
-def test_canonical_contract_is_pending_and_fully_frozen() -> None:
+def test_canonical_contract_is_tune_authorized_and_design_frozen() -> None:
     contract = load_kernel_filter_contract(CONFIG)
-    assert contract.config_sha256 == FROZEN_DESIGN_SHA256
-    assert not contract.execution.tune_actual_authorized
+    assert contract.config_sha256 != FROZEN_DESIGN_SHA256
+    assert contract.execution.tune_actual_authorized
     assert not contract.execution.admission_actual_authorized
     assert [row.name for row in contract.candidates] == [
         "gaussian_sigma8m_q12",
@@ -93,16 +93,16 @@ def test_authority_must_change_as_a_pair() -> None:
     document = _document()
     execution = document["execution"]
     assert isinstance(execution, dict)
-    execution["tune_authorized"] = True
+    execution["tune_authorized"] = False
     with pytest.raises(ValueError, match="authority must change"):
         _load_document(document)
     document = _document()
     execution = document["execution"]
     assert isinstance(execution, dict)
-    execution.update({"tune_review_status": "go", "tune_authorized": True})
+    execution.update({"tune_review_status": "pending", "tune_authorized": False})
     loaded = _load_document(document)
-    assert loaded.execution.tune_actual_authorized
-    assert loaded.config_sha256 != FROZEN_DESIGN_SHA256
+    assert not loaded.execution.tune_actual_authorized
+    assert loaded.config_sha256 == FROZEN_DESIGN_SHA256
 
 
 def test_dry_readiness_checks_all_ten_public_topologies_only(

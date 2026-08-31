@@ -63,8 +63,9 @@ two fit cases, two untouched tune cases, six separately closed admission cases a
 whole-arm work gate. Candidate and sample-hold rows must come from the same evaluator-issued trace,
 so sensing, actions, bytes, routes, retries, latency and availability cannot differ. Engineering
 verification passed 33 focused tests, `make check` passed 355 tests, and the full host suite passed
-1828 with 2 skipped. Both execution authorities remain pending/false: no tune outcome, admission,
-learner, fresh roster, Q7 continuation or hardware activity has been opened.
+1828 with 2 skipped. Final pre-run review found no remaining software/evidence blocker, so only the
+train-only tune is now `go/true`; admission remains pending/false. No tune outcome, admission,
+learner, fresh roster, Q7 continuation or hardware activity has yet been opened.
 
 ## What is established
 

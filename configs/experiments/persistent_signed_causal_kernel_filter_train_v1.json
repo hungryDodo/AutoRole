@@ -5,8 +5,8 @@
   "hypothesis": "On the exact strongest legal-local scalar-message trace, a fixed public-geometry integer kernel-innovation state update can reconstruct the signed field materially better than sample-hold without changing sensing, actions, payloads, routes, retries, latency or logical compute tier.",
   "execution": {
     "scope": "train_only",
-    "tune_review_status": "pending",
-    "tune_authorized": false,
+    "tune_review_status": "go",
+    "tune_authorized": true,
     "admission_review_status": "pending",
     "admission_authorized": false,
     "cpu_threads": 1,

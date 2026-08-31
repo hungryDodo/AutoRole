@@ -13,6 +13,6 @@ control arm, plus non-increase of requested, realized, retry-inclusive transport
 availability and padded integer work. Six admission cases remain separately closed.
 
 The implementation has passed 33 focused tests, `make check` (355 tests), and the full host suite
-(1828 passed, 2 skipped). Both tune and admission authority are still pending/false; no formal
-outcome, learner, fresh evaluation, Q7 artifact or hardware action exists. The next action is a
-clean pending commit followed by final pre-run review.
+(1828 passed, 2 skipped). Final pre-run review found no blocker, so tune alone is now `go/true`;
+admission remains pending/false. No formal outcome, learner, fresh evaluation, Q7 artifact or
+hardware action exists yet. The next action is one clean, retained train-only tune invocation.
