@@ -1,0 +1,184 @@
+{
+  "schema": "autorole.persistent-event-region-headroom-contract.v1",
+  "contract_id": "autorole-persistent-event-region-headroom-train-v1",
+  "output_json": "outputs/exploratory/persistent_event_region_headroom_train_v1.json",
+  "evidence_class": "synthetic_train_only_same_information_headroom",
+  "authorization": {
+    "dry_run": true,
+    "review_status": "pending_independent_review",
+    "scientific_run_authorized": false,
+    "learner": false,
+    "fresh_cases": false,
+    "hardware": false,
+    "reviewer_go_required": true
+  },
+  "episode": {
+    "physical_semantics": "shared_world_v1",
+    "node_count": 20,
+    "steps": 64,
+    "extent_m": [100.0, 100.0],
+    "sensing_neighbors": 4,
+    "radio_graph_kind": "geometric_radius",
+    "max_range_m": 40.0,
+    "step_duration_us": 100000,
+    "ack_delay_steps": 1,
+    "sink_node": 0
+  },
+  "task": {
+    "kind": "event_region",
+    "region_radius_m": 24.0,
+    "event_sigma_m": 15.0,
+    "velocity_std_m": 0.8,
+    "maximum_speed_m": 1.5
+  },
+  "faults": {
+    "sensor_fault_probability": 0.12,
+    "node_fault_probability": 0.06,
+    "minimum_duration": 4,
+    "maximum_duration": 8,
+    "recovery_tail_steps": 4,
+    "sensor_bias_q7": 24
+  },
+  "links": {
+    "link_fault_probability": 0.025,
+    "minimum_duration": 4,
+    "maximum_duration": 8,
+    "recovery_tail_steps": 4
+  },
+  "resources": {
+    "cadence_steps": 8,
+    "scarcity_probability": 0.65,
+    "minimum_scarce_epochs": 2,
+    "maximum_scarce_epochs": 4,
+    "recovery_tail_epochs": 1,
+    "normal_harvest_units": 10,
+    "scarce_harvest_units": 3,
+    "initial_battery_units": 96,
+    "battery_capacity_units": 128,
+    "state": {
+      "sensing_budget": 8,
+      "compute_budget_units": 128,
+      "listen_budget_us": 800000,
+      "tx_budget_bytes": 128,
+      "relay_budget_logical_byte_hops": 64,
+      "max_payload_bytes": 4,
+      "max_hops": 3
+    },
+    "cost_model": {
+      "tiny_compute_units": 1,
+      "rich_compute_units": 4,
+      "relay_compute_units_per_logical_byte_hop": 1,
+      "battery_per_sensing_op": 2,
+      "battery_per_compute_unit": 1,
+      "battery_per_radio_wakeup": 1,
+      "listen_quantum_us": 10000,
+      "battery_per_listen_quantum": 1,
+      "battery_per_tx_byte": 1,
+      "battery_per_mode_switch": 1
+    }
+  },
+  "radio": {
+    "bitrate_bps": 250000,
+    "frame_overhead_bytes": 9,
+    "ack_bytes": 5,
+    "propagation_delay_us": 1,
+    "ack_turnaround_us": 192,
+    "interframe_gap_us": 0,
+    "retry_backoff_us": 320,
+    "max_retries": 2,
+    "good_drop_probability": 0.08,
+    "bad_drop_probability": 0.45,
+    "good_to_bad_probability": 0.08,
+    "bad_to_good_probability": 0.35,
+    "initial_bad": false
+  },
+  "actions_decoder": {
+    "causal_cut": "slow state before begin_step at cadence boundary from prior local DTO; PowerIntent from own pre_sense DTO; prediction and FastDecision from own paid post_sense DTO before commit_fast_decisions",
+    "planner_input": "one LocalPlannerFeature only; peer values only in episode-delivered delayed CausalMessage and keyed hop feedback; no all-node tuple, episode, tape, fault, link, harvest regime, same-step delivery, unsensed sample, or future",
+    "shared_candidate_rule": "same train-only conditional-value table, four action templates, feature bins, parameter count, tiny compute charge, H3 routing, packet codec and decoder for paid_h3_persistent and matched_direct",
+    "persistent_rule": "paid_h3_persistent applies the shared candidate only at step mod 8 equals 0 and holds it for the epoch; matched_direct applies that same candidate every step; this cadence hold is their sole semantic difference",
+    "outage_reset": "node outage clears volatile decoder/action history; recovery starts sentinel",
+    "power_actions": ["sentinel", "reporter", "relay", "sleep"],
+    "fast_action": "silent or one immutable <=4-byte task/control payload with stable semantic slot, destination and H<=3; origin never claims relay work",
+    "decoder": "sink node 0 commits presence probability, 20 node-region probabilities and one finite in-bounds center at post_sense using only its LocalPlannerFeature, static coordinate manifest and held decoder state",
+    "prediction_row": "immutable target_step=t and consumer=node:0; when node0 is available it issues at post_sense:t with application_age=0; during node0 outage no decoder call or issue occurs and the external application holds the last committed row, or all-zero before any commit, with increasing application_age",
+    "no_messages_intervention": "replay the exact paid_h3_persistent PowerIntent, FastDecision, semantic packet IDs, routes and transport seed; hide only delivered payload content from the sink decoder, retain delayed keyed ACK, and require bit-exact requested/realized/planned/physical work, retries, route status and latency",
+    "strong_legal_history_control": {
+      "lineage_index_id": "autorole_s8_fault_aware_localization_headroom_v1",
+      "lineage_contract_path": "evidence/archive/configs/experiments/s8_fault_aware_localization_headroom_v1.json",
+      "lineage_contract_sha256": "5e54f9aecbcc50f4926a4a435331c93fdd6542fb63d4fba4e9f0a52c448f6552",
+      "nominal_delivery": 0.96,
+      "fault_delivery": 0.08,
+      "fault_hazard": 0.003,
+      "reprobe_trigger_age": 6,
+      "maximum_probe_gap": 8,
+      "posterior_observation": "own-origin task packet exact t+1 path_hop=0 ACK only; first-hop delivery posterior, never end-to-end delivery truth or relay feedback",
+      "legal_score": "max(previous_local_q7,0)/127 times posterior_expected_delivery; threshold derives only from fitted fit/tune threshold_q7",
+      "distributed_selection": "each node reports when score passes or local probe age reaches 6; no free central top-K or peer state",
+      "state_rule": "full causal feedback key deduplicated; local_reset clears posterior, pending keys and age to initial due state; probe age resets to 0 only after accepted FastDecision commit and caps at 8"
+    },
+    "privileged_ceiling": "causal_global_union may union all-node same-cut contexts only as an unaccounted observability ceiling and is structurally barred from admission",
+    "future_aware_ceiling": "future_aware_global reads the full event truth tape only as a noncausal task-observability diagnostic; it cannot fit, tune, account work, form a reference, or enter admission"
+  },
+  "arms": [
+    {"name": "paid_h3_persistent", "kind": "target", "admission_eligible": true, "telemetry_accounted": true, "information": "single-node DTO plus actually delivered H<=3 messages and hop feedback; cadence-held role state", "noncausal": false},
+    {"name": "matched_direct", "kind": "control", "admission_eligible": true, "telemetry_accounted": true, "information": "identical DTO, candidate rule, templates, decoder and charges; candidate reapplied every step", "noncausal": false},
+    {"name": "train_best_static", "kind": "control", "admission_eligible": true, "telemetry_accounted": true, "information": "fit-only frozen node roster; execution sees one local DTO per node", "noncausal": false},
+    {"name": "periodic", "kind": "control", "admission_eligible": true, "telemetry_accounted": true, "information": "fixed node-id phase schedule with no case or truth feature", "noncausal": false},
+    {"name": "legal_heuristic", "kind": "control", "admission_eligible": true, "telemetry_accounted": true, "information": "S8-lineage per-node previous paid Q7 times causal own first-hop ACK posterior plus age-6 bounded reprobe; no central top-K/current truth/latent fault", "noncausal": false},
+    {"name": "no_messages", "kind": "intervention", "admission_eligible": false, "telemetry_accounted": true, "information": "exact paid_h3_persistent action/route replay with delivered payload content hidden only at the sink decoder; ACK and every work/transport outcome remain", "noncausal": false},
+    {"name": "causal_global_union", "kind": "privileged_ceiling", "admission_eligible": false, "telemetry_accounted": false, "information": "free all-node same-cut context union; observability diagnostic only", "noncausal": false},
+    {"name": "future_aware_global", "kind": "noncausal_ceiling", "admission_eligible": false, "telemetry_accounted": false, "information": "full event truth tape across all target and future steps; task-observability diagnostic only", "noncausal": true}
+  ],
+  "fit_cases": [
+    {"case_id": "fit_1", "split": "fit", "layout_seed": 1201, "graph_seed": 4201, "event_seed": 5201, "fault_seed": 6201, "link_seed": 7201, "resource_seed": 8201, "transport_seed": 9201, "expected_active_steps": 28, "expected_sensor_intervals": 0, "expected_node_intervals": 0, "expected_link_intervals": 0},
+    {"case_id": "fit_2", "split": "fit", "layout_seed": 1213, "graph_seed": 4211, "event_seed": 5213, "fault_seed": 6211, "link_seed": 7213, "resource_seed": 8219, "transport_seed": 9221, "expected_active_steps": 37, "expected_sensor_intervals": 0, "expected_node_intervals": 0, "expected_link_intervals": 0},
+    {"case_id": "fit_3", "split": "fit", "layout_seed": 1229, "graph_seed": 4229, "event_seed": 5227, "fault_seed": 6229, "link_seed": 7229, "resource_seed": 8231, "transport_seed": 9239, "expected_active_steps": 31, "expected_sensor_intervals": 0, "expected_node_intervals": 0, "expected_link_intervals": 0},
+    {"case_id": "fit_4", "split": "fit", "layout_seed": 1249, "graph_seed": 4241, "event_seed": 5237, "fault_seed": 6247, "link_seed": 7243, "resource_seed": 8243, "transport_seed": 9257, "expected_active_steps": 26, "expected_sensor_intervals": 0, "expected_node_intervals": 0, "expected_link_intervals": 0}
+  ],
+  "tune_cases": [
+    {"case_id": "tune_1", "split": "tune", "layout_seed": 1301, "graph_seed": 4303, "event_seed": 5303, "fault_seed": 6301, "link_seed": 7307, "resource_seed": 8303, "transport_seed": 9301, "expected_active_steps": 29, "expected_sensor_intervals": 0, "expected_node_intervals": 0, "expected_link_intervals": 0},
+    {"case_id": "tune_2", "split": "tune", "layout_seed": 1319, "graph_seed": 4327, "event_seed": 5323, "fault_seed": 6317, "link_seed": 7321, "resource_seed": 8317, "transport_seed": 9323, "expected_active_steps": 28, "expected_sensor_intervals": 0, "expected_node_intervals": 0, "expected_link_intervals": 0}
+  ],
+  "admission_cases": [
+    {"case_id": "admission_1", "split": "admission", "layout_seed": 1103, "graph_seed": 2103, "event_seed": 3109, "fault_seed": 22024, "link_seed": 32002, "resource_seed": 4103, "transport_seed": 5101, "expected_active_steps": 21, "expected_sensor_intervals": 2, "expected_node_intervals": 1, "expected_link_intervals": 1},
+    {"case_id": "admission_2", "split": "admission", "layout_seed": 1117, "graph_seed": 2111, "event_seed": 3121, "fault_seed": 23001, "link_seed": 33001, "resource_seed": 4111, "transport_seed": 5113, "expected_active_steps": 35, "expected_sensor_intervals": 6, "expected_node_intervals": 1, "expected_link_intervals": 1},
+    {"case_id": "admission_3", "split": "admission", "layout_seed": 1129, "graph_seed": 2129, "event_seed": 3137, "fault_seed": 24062, "link_seed": 34003, "resource_seed": 4127, "transport_seed": 5129, "expected_active_steps": 24, "expected_sensor_intervals": 2, "expected_node_intervals": 1, "expected_link_intervals": 2},
+    {"case_id": "admission_4", "split": "admission", "layout_seed": 1151, "graph_seed": 2141, "event_seed": 3163, "fault_seed": 25000, "link_seed": 35002, "resource_seed": 4139, "transport_seed": 5147, "expected_active_steps": 23, "expected_sensor_intervals": 1, "expected_node_intervals": 1, "expected_link_intervals": 3},
+    {"case_id": "admission_5", "split": "admission", "layout_seed": 1163, "graph_seed": 2153, "event_seed": 3181, "fault_seed": 26022, "link_seed": 36010, "resource_seed": 4153, "transport_seed": 5167, "expected_active_steps": 41, "expected_sensor_intervals": 3, "expected_node_intervals": 1, "expected_link_intervals": 2},
+    {"case_id": "admission_6", "split": "admission", "layout_seed": 1181, "graph_seed": 2161, "event_seed": 3191, "fault_seed": 27016, "link_seed": 37001, "resource_seed": 4177, "transport_seed": 5189, "expected_active_steps": 41, "expected_sensor_intervals": 2, "expected_node_intervals": 1, "expected_link_intervals": 3}
+  ],
+  "outcome_closed_cases": {
+    "status": "sealed_no_runner_access",
+    "count": 6,
+    "seed_commitment_sha256": "58adf667a640c78df3d80c6d116519d81250f78c3325d8213184ee514f33d82f"
+  },
+  "metrics": {
+    "primary_components": ["presence_brier", "node_region_brier", "active_region_iou_loss", "localization_rmse_fraction", "recovery_delay_fraction"],
+    "component_weights": [0.2, 0.2, 0.2, 0.2, 0.2],
+    "presence_denominator": "all_steps",
+    "node_region_denominator": "all_steps_times_all_nodes",
+    "iou_report": "all_steps_and_all_active_steps; primary_uses_active",
+    "localization_denominator": "all_active_steps",
+    "task_availability": "all_steps; node0 outage is consumer_available=false, issued=false, held application, and one availability failure",
+    "recovery_denominator": "all_applied_sensor_node_link_intervals_censored",
+    "requested_gate_axes": ["sensing_ops", "compute_units", "radio_listen_us", "origin_payload_bytes", "relay_logical_payload_byte_hops"],
+    "realized_gate_axes": ["sensing_ops", "compute_units", "radio_listen_us", "origin_payload_bytes", "relay_logical_payload_byte_hops"],
+    "physical_gate_axes": ["tx_frame_bytes", "tx_airtime_us", "rx_frame_bytes", "rx_airtime_us", "idle_listen_us", "retry_attempts"],
+    "planned_gate_axes": ["planned_frame_byte_hops"],
+    "accounting": "requested_resource_plus_reserved_logical_plus_realized_resource_plus_realized_logical_plus_retry_inclusive_transport",
+    "latency": "all_requested_routes; deadline derived only from sealed episode spec; delivered in [0,deadline], undelivered_or_failed censored at deadline_plus_1us; pooled_nearest_rank_p99_plus_failure_rate"
+  },
+  "gates": {
+    "minimum_case_gain_fraction": 0.15,
+    "minimum_case_wins": 5,
+    "minimum_message_gain_removed_fraction": 0.1,
+    "minimum_persistence_gain_removed_fraction": 0.1,
+    "work_noninferiority": "casewise_and_aggregate_each_requested_realized_planned_and_retry_inclusive_physical_axis_target_le_same_whole_case_reference",
+    "latency_noninferiority": "pooled_failure_censored_p99_target_le_reference",
+    "failure_noninferiority": "pooled_failed_over_requested_target_le_reference",
+    "prediction_availability_noninferiority": "casewise_and_aggregate_failed_target_rate_p99_and_max_application_age_target_le_same_whole_case_reference",
+    "reference": "lowest_primary_loss_whole_arm_among_declared_controls_per_case_outcome_aware_not_deployable"
+  },
+  "stop_rule": "STOP before any learner, fresh case, or hardware if paid_h3_persistent lacks >=15% whole-arm gain in 5/6 admission cases against the outcome-aware whole-arm envelope including the S8-lineage node-local history/reprobe control, any requested or retry-inclusive physical axis regresses, failure-censored pooled p99 or failure rate regresses, either intervention removes <10% of gain, no_messages differs from target in any action, packet ID, route, requested/realized/planned/physical work, retry, status, ACK or latency, any full denominator/interval/alignment/causal-key check fails, or any admission actor sees a case seed, tape, evaluator handle, all-node context tuple, same-step delivery, unsensed sample, latent fault/end-to-end outcome, or future. Scientific execution requires independent reviewer GO."
+}

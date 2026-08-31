@@ -44,3 +44,23 @@ startup-workflow compatibility events.
 - 2026-08-30: This milestone closes an engineering seam only. The causal-global headroom gate has
   not run, so there is still no positive task, collaboration, persistent-role or deployability
   result from the new shared-world tasks.
+- 2026-08-30: Resuming work does not waive the information gate. A future-aware or hidden-state
+  diagnostic cannot authorize a learner: the primary reference must use the same causal information
+  exposed by the episode, beat the strongest complete control arm, and carry its own task and work
+  row without cross-arm task/work splicing.
+
+## Headroom Pre-Execution Boundary
+
+- 2026-08-30: Free union of all nodes' same-cut observations is privileged telemetry. It is useful
+  only as an observability ceiling; scientific admission belongs to the paid H-hop arm whose task,
+  requested work, realized logical work and retry-inclusive transport all come from one episode.
+- 2026-08-30: A message ablation must preserve the candidate's action, route, packet identity, ACK,
+  loss/retry realization, work and latency, and hide only delivered payload content. Otherwise the
+  measured difference cannot be attributed to message information.
+- 2026-08-30: Strong historical controls remain mandatory even on the new shared-world task. The
+  signed task therefore carries the retained current-local Q7 delta/age rule, and the event task
+  carries the retained node-local delayed-ACK posterior and bounded reprobe rule. Neither imports
+  current global truth or a free central top-K decision.
+- 2026-08-30: `GO_FOR_REVIEW` means the frozen software design has no known pre-execution P0. It is
+  not authorization to run, not task headroom evidence and not a role claim. Both contracts remain
+  pending/false, and the absence of an experiment-index row is intentional.

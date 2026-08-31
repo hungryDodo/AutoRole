@@ -1,4 +1,5 @@
 # AutoRole Plan Pointer
 
-The active plan is [`NEXT.md`](NEXT.md). The shared `PhysicalWorld` and first causal episode seam
-are complete. Work is paused before any new scientific experiment, learner or hardware step.
+The active plan is [`NEXT.md`](NEXT.md). The shared `PhysicalWorld`, causal episode seam and two
+train-only headroom packages are complete and reviewed. Work is paused before either scientific
+execution, learner, fresh evaluation or hardware step.

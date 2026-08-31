@@ -4,17 +4,20 @@ Updated: 2026-08-30
 
 ## Current state
 
-### Paused after the first shared-world causal task seam
+### Paused at the reviewed pre-execution task gate
 
 Repository convergence, shared geometry and the common causal episode seam are complete. The seam
 now covers paid pre-sense commitments, actual routed payloads, relay/listen gating, delayed
 messages/ACKs, persistent resource/fault/link state, task and recovery scoring, and separate logical
-and retry-inclusive transport ledgers. The focused suite passed `75` tests, `make check` passed
-`174`, and the full host suite passed `1647` with `2` skipped.
+and retry-inclusive transport ledgers. Including the two reviewed headroom packages, `make check`
+passes `249` tests and the full host suite passes `1722` with `2` skipped.
 
 No scientific result run, learner training or hardware action has started; PPK2 remains
-disconnected. The owner asked to stop at the nearest clean boundary. Do not start the headroom
-experiment, open a new evaluation roster, operate a board or reconnect PPK2 until further direction.
+disconnected. The two train-only headroom contracts below are now implemented, frozen and
+independently reviewed as `GO_FOR_REVIEW`. Their authorization fields remain
+`pending_independent_review/false`, so public scored APIs and runners fail closed. Work is paused
+here pending owner direction; do not execute either contract, open a fresh roster, operate a board
+or reconnect PPK2.
 
 ## Completed foundation
 
@@ -43,8 +46,9 @@ execution coverage; only new `shared_world_v1` results may use the coherent-geom
 
 ### Freeze and test two primary causal tasks
 
-The implementation and deterministic acceptance tests are complete. A scientific runner and
-frozen train-case contract have deliberately not been created or executed.
+The implementation, deterministic acceptance tests, scientific runners and frozen train-case
+contracts are complete. Both runners have only been used in dry mode; neither contract has been
+authorized or executed.
 
 1. **Persistent signed field reconstruction:** multiple moving positive/negative events, background
    drift and resource regimes; score all nodes at every step.
@@ -55,10 +59,16 @@ Both tasks use slow role/resource state every 8--16 steps and fast per-step acti
 sensing, compute, sleep, radio, payload, relay and hop range. Strong controls include matched direct
 control, static, periodic, legal heuristic and communication ablations.
 
-Acceptance: a causal-global same-information reference beats the strongest legal/direct envelope by
-at least 15% in 5/6 train cases with no worse aggregate sensing, compute, TX, RX/listening and
-latency; removing messages or persistent state removes at least 10% of the gain. Otherwise redesign
-the task/information seam before training.
+Acceptance: the paid-H3 persistent arm must beat the strongest complete legal/direct arm by at least
+15% in 5/6 train cases and in aggregate, while its requested, realized and retry-inclusive transport
+work, failure rate and censored latency remain non-inferior. Free causal-global and future-aware
+views are diagnostic ceilings only and cannot pass admission. Removing message content or persistent
+state must each remove at least 10% of the paid arm's gain. Failure closes that task without learner,
+fresh evaluation or hardware work.
+
+Verification at this pause point: signed focused `40 passed`; event focused `35 passed`;
+`make check` `249 passed`; full host suite `1722 passed, 2 skipped`; both dry-runs report no writes
+and no scientific execution.
 
 ## After task admission
 

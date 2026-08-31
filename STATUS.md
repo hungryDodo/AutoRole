@@ -26,12 +26,18 @@ added an opt-in physical-world v2 path in which coordinates, field correlation a
 candidates share one immutable source. The second added a shared causal episode with paid sensing,
 persistent resource/fault/link tapes, actual payload routing, capacity-gated relay forwarding,
 delayed messages/ACKs, full task/recovery scoring and separated logical versus retry-inclusive
-transport ledgers. The broad host regression passes with `1647 passed, 2 skipped`; the compact gate
-passes with `174 passed`; and the firmware static/direct-radio subset remains at `14 passed`. A
-native Zephyr firmware rebuild was not repeated because `cmake` is absent from this workstation
-environment; this is an environment verification gap, not a recorded firmware failure. No new
-scientific result or hardware activity started; PPK2 remains disconnected. Work is paused at this
-engineering boundary pending owner direction.
+transport ledgers. Two bounded train-only headroom packages now sit on that seam: persistent signed
+field reconstruction and persistent event-region detection/localization. Both freeze paid-H3
+primary arms, strong whole-arm controls, fit/admission separation, full denominators, message and
+persistence ablations, and separate requested/realized/transport accounting. Independent review
+found no remaining pre-execution P0; this is `GO_FOR_REVIEW`, not scientific authorization or a
+positive result.
+
+The broad host regression passes with `1722 passed, 2 skipped`; the compact gate passes with
+`249 passed`; signed and event focused suites pass `40` and `35` tests respectively. Both dry-runs report
+`scientific_run=false`; no output, experiment-index row, learner, fresh roster or hardware activity
+was created. PPK2 remains disconnected. Work is paused at this pre-execution boundary pending owner
+direction.
 
 ## What is established
 

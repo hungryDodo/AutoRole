@@ -27,3 +27,21 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   `174 passed`; full host regression `1647 passed, 2 skipped`; `git diff --check` clean. The only
   first full-suite failure was a 609-line test file, which was split by responsibility before the
   passing rerun. No experiment/index row or hardware evidence was created. Work is paused here.
+- 2026-08-30: Resumed at the owner-defined experimental objective. Began two bounded train-only
+  causal-global headroom implementations on the shared episode: signed-field reconstruction and
+  event-region detection/localization with recovery scoring. Scientific execution remains blocked
+  on deterministic tests and independent review; learner, fresh evaluation and hardware remain off.
+- 2026-08-30: Froze the signed-field headroom package with a paid-H3 persistent primary, fixed
+  node-0 consumer, matched direct/static/periodic controls, and the retained current-local Q7
+  delta/age control (`delta=31`, refresh `12`, gap `6`, cap `6`). Its fit-only static selector uses
+  five predeclared grids; free causal-global and future-aware views are diagnostics only. Focused
+  verification passed `40` tests and the dry-run reported `scientific_run=false` with no writes.
+- 2026-08-30: Froze the event-region package with full presence/region/IoU/center/recovery
+  denominators and the retained S8-style node-local delayed-ACK posterior plus age-bounded reprobe
+  control (`trigger=6`, maximum gap `8`). Message ablation replays the exact paid arm and masks only
+  delivered content. Focused verification passed `35` tests and the dry-run reported ready while
+  keeping scientific execution, learner, fresh data and hardware false.
+- 2026-08-30: Independent first-P0 review returned `GO_FOR_REVIEW` for both packages. Final compact
+  verification passed `249` tests; the full host suite passed `1722` with `2` skipped; compile and
+  `git diff --check` passed. No actual scientific run, output artifact or index row was created.
+  Work is paused at this reviewed pre-execution boundary.
