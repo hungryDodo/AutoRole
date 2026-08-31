@@ -74,6 +74,16 @@ CONFIG = (
 SHA = "1" * 64
 
 
+def _pending_contract():
+    document = json.loads(CONFIG.read_text(encoding="utf-8"))
+    document["execution"].update(
+        {"screen_review_status": "pending", "screen_authorized": False}
+    )
+    return load_a_optimal_contract(
+        CONFIG, snapshot_bytes=json.dumps(document, sort_keys=True).encode("utf-8")
+    )
+
+
 def _mask() -> ActionMask:
     return ActionMask(True, True, ("none", "tiny", "rich"), True, True, True, 95_000, 1, 3)
 
@@ -165,7 +175,7 @@ def test_candidate_fast_action_sends_only_paid_reporter_sample() -> None:
 def test_pending_candidate_execution_stops_before_world_or_task(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    contract = load_a_optimal_contract(CONFIG)
+    contract = _pending_contract()
 
     def forbidden(*_args, **_kwargs):
         pytest.fail("pending A-optimal execution reached world/task construction")
@@ -311,7 +321,7 @@ def test_gate_type_requires_five_cases_and_aggregate_work() -> None:
 
 
 def test_pending_gate_rejects_before_capability_validation() -> None:
-    contract = load_a_optimal_contract(CONFIG)
+    contract = _pending_contract()
     with pytest.raises(RuntimeError, match="requires go/true"):
         evaluate_a_optimal_gate(
             contract,
