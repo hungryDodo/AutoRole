@@ -1,13 +1,15 @@
-# AutoRole Plan Pointer
+# AutoRole plan
 
-The active plan is [`NEXT.md`](NEXT.md). The shared `PhysicalWorld` and causal episode seam are
-complete. The signed paid-H3, event-region paid-H3, bounded direct spatial-sketch, causal
-kernel-filter and low-work periodic-kernel screens all returned terminal `STOP`. The periodic
-screen nevertheless isolated a case-stability problem after aggregate work and pooled task quality
-had improved.
+The active plan is to stop at the repository-cleanup handoff and wait for human review.
 
-One new, bounded falsifier is implemented and remains pending independent review:
-`persistent_signed_public_a_optimal_kernel_train_v1`. It replaces node-index periodic acquisition
-with a deterministic public-geometry A-optimal reporter table while keeping the fixed sigma-12 Q12
-decoder. No task outcome has been materialized. Scientific execution, learner, fresh evaluation,
-Q7 continuation and hardware remain closed until the reviewed contract is separately authorized.
+Completed cleanup scope:
+
+- consolidate startup, status and decisions into the six short mandatory files;
+- retain one canonical experiment index and all paths it binds;
+- retain shared source, formal layered tests, core configs and hardware measurements;
+- retire closed one-shot execution packages, duplicate planning and disposable build/cache data;
+- remove stale detached worktrees after checking their unique human commits and recovery refs;
+- produce a concise cleanup report with before/after measurements and manual-review items.
+
+No experiment, training, paper, learner, fresh evaluation, firmware flash or measurement is part
+of this plan. After validation, stop and await the owner's next instruction.

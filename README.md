@@ -7,14 +7,14 @@ and communication-range actions.
 
 The project is implementation-first. It contains a PyTorch simulator/training stack, real sensor
 dataset adapters, integer export/runtime code, a Zephyr/C++ nRF52840 target and experimental
-evidence. It is not yet a paper-ready end-to-end result; see [STATUS.md](STATUS.md) for the current
-scientific boundary and [NEXT.md](NEXT.md) for the active sequence.
+evidence. It is not yet a paper-ready end-to-end result; see [SPEC.md](SPEC.md) for the current
+scientific boundary and [PLAN.md](PLAN.md) for the paused work state.
 
 ## Start here
 
-- [OPERATING_RULES.md](OPERATING_RULES.md): scope, evidence and engineering rules.
-- [STATUS.md](STATUS.md): what is established, negative evidence and open gaps.
-- [NEXT.md](NEXT.md): immediate implementation and experiment sequence.
+- [AGENTS.md](AGENTS.md): working rules and the short mandatory startup sequence.
+- [SPEC.md](SPEC.md): scope, evidence contract and current claim boundary.
+- [PLAN.md](PLAN.md): current pause and cleanup handoff.
 - [EXPERIMENT_INDEX.jsonl](EXPERIMENT_INDEX.jsonl): canonical positive and negative experiment
   ledger.
 
@@ -25,7 +25,7 @@ configs/                 reusable data, task, model and runtime configurations
 src/autorole/            simulator, data, models, training, export and host runtime
 scripts/                 bounded CLIs and experiment runners
 firmware/nrf52840/       Zephyr/C++ deployment target
-tests/                   core and explicit full-regression tests
+tests/                   unit, integration, hardware-host and confirmatory suites
 runs/, outputs/          ignored raw evidence referenced by the experiment index
 ```
 
@@ -61,7 +61,7 @@ hosts may use `/data/shared/datasets`. Source URLs, hashes, licenses and support
 dataset that provides only sensor channels or coordinates.
 
 Current real-data paths include OPPORTUNITY, Intel Lab, MetroPT-3, PAMAP2, WESAD, UCI Hydraulic,
-DSADS and MHEALTH. Their scientific boundaries are summarized in `STATUS.md`.
+DSADS and MHEALTH. Their detailed outcomes are recorded in `EXPERIMENT_INDEX.jsonl`.
 
 ## Firmware and hardware
 
