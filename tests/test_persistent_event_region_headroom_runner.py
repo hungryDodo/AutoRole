@@ -44,11 +44,13 @@ def test_repository_state_capture_rejects_head_race(monkeypatch) -> None:
 
 def test_fake_actual_rechecks_state_around_compute(
     monkeypatch,
+    tmp_path: Path,
 ) -> None:
     main = runpy.run_path(str(RUNNER))["main"]
     launch = ("a" * 40, "")
     events: list[str] = []
     published: list[dict[str, object]] = []
+    monkeypatch.setitem(main.__globals__, "ROOT", tmp_path)
     monkeypatch.setitem(main.__globals__, "_require_one_thread", lambda: None)
     monkeypatch.setitem(main.__globals__, "LAUNCH_REPOSITORY_STATE", launch)
     monkeypatch.setitem(

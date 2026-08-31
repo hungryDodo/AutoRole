@@ -74,3 +74,21 @@ startup-workflow compatibility events.
 - 2026-08-30: The stopped signed-field invocation exposed no retained task result and published no
   evaluator output. It cannot be interpreted as a positive or negative headroom outcome; the event
   task was deliberately left unexecuted while the shared defect was repaired.
+
+## Headroom Terminal Results
+
+- 2026-08-30: After the affordability repair, the retained signed paid-H3 result is a valid
+  scientific `STOP`, not an infrastructure failure. It passed `0/6`; candidate MSE was `2.6737%`
+  worse than the strongest whole-arm envelope and aggregate work non-inferiority failed. Exact
+  message masking proves content matters inside this failed mechanism, while the privileged
+  causal-global-union MSE `0.0097270` shows only an unaccounted observability gap. This closes the
+  frozen acquisition/persistence rule, not every possible paid-H3 mechanism.
+- 2026-08-30: The retained event-region result is also a valid scientific `STOP`: `0/6`, aggregate
+  loss `31.367%` worse than the whole-arm envelope, with compute/listening/route-failure/prediction-
+  age regressions. Its free causal-global-union diagnostic was itself worse than the paid arm and
+  reference, so this task/decoder family has no present causal headroom basis for a learner.
+- 2026-08-30: Neither negative result authorizes learner, fresh evaluation, Q7 continuation or
+  hardware. Do not rescue either closed contract by tuning thresholds, cadence, leases, output
+  paths or adjacent seeds. A signed-task successor must be a genuinely new, fully paid causal
+  information-acquisition/value mechanism; the event task remains parked absent a new independent
+  task-level headroom result.

@@ -4,22 +4,24 @@ Updated: 2026-08-30
 
 ## Current state
 
-### Paused after repairing the pre-output affordability failure
+### Paused after two terminal train-only headroom failures
 
 Repository convergence, shared geometry and the common causal episode seam are complete. The seam
-now covers paid pre-sense commitments, actual routed payloads, relay/listen gating, delayed
+covers paid pre-sense commitments, actual routed payloads, relay/listen gating, delayed
 messages/ACKs, persistent resource/fault/link state, task and recovery scoring, and separate logical
-and retry-inclusive transport ledgers. Including the two reviewed headroom packages, `make check`
-passes `268` tests and the full host suite passes `1741` with `2` skipped.
+and retry-inclusive transport ledgers. After the combined-intent affordability repair and
+independent pre-run review, both frozen train-only headroom contracts executed once from clean
+commit `5b52751c982f9f5de862cf418e33319a36d5c5f0`.
 
-One signed-field invocation was attempted after temporary review authorization, but it stopped in
-the fit roster before publishing output because a policy combined individually legal action axes
-into an unaffordable whole intent. The event task was not executed. Both packages now apply the
-same frozen complete-intent battery calculation as the resource controller, and the post-fix review
-returned `GO_FOR_REVIEW`. This is still not a scientific result. Their authorization fields are
-relocked to `pending_independent_review/false`, so public scored APIs and runners fail closed. Work
-is paused here pending owner direction; do not execute either contract, open a fresh roster,
-operate a board or reconnect PPK2.
+Both tasks are terminal negative evidence. Signed paid-H3 passed `0/6`, with aggregate MSE
+`0.0152975` versus `0.0148992` for the whole-arm reference envelope and failed work
+non-inferiority. Event-region paid-H3 also passed `0/6`, with aggregate loss `1.274681` versus
+`0.970323`, while compute, listening, route failure and prediction age also regressed. Independent
+postmortems reproduced both gates and found no integrity mismatch. The two outputs are now
+hash-bound in `EXPERIMENT_INDEX.jsonl`; their IDs and recipes are closed and must not be rerun.
+
+Work is paused here pending owner direction. Do not tune either failed mechanism, open a fresh
+roster, train a learner, continue to Q7, operate a board or reconnect PPK2.
 
 ## Completed foundation
 
@@ -44,36 +46,35 @@ from a dirty worktree and writes strict, exclusive JSON. Legacy v1 output is pro
 canonical-result digest and is not reinterpreted. Existing legacy cross-scale results remain
 execution coverage; only new `shared_world_v1` results may use the coherent-geometry boundary.
 
-## First scientific candidate after resume
+## Closed first scientific candidates
 
-### Freeze and test two primary causal tasks
+### Train-only paid-H3 headroom results
 
 The implementation, deterministic acceptance tests, scientific runners and frozen train-case
-contracts are complete. The signed runner had one pre-output infrastructure stop as described
-above; it produced no task result. The event runner has not been executed. Neither contract is
-currently authorized.
+contracts are complete, and both retained train-only runs ended in `STOP`:
 
 1. **Persistent signed field reconstruction:** multiple moving positive/negative events, background
    drift and resource regimes; score all nodes at every step.
 2. **Persistent event-region detection/localization under faults:** event appearance/motion plus
    sensor, node and link regimes; score detection, localization, recovery delay and full work.
 
-Both tasks use slow role/resource state every 8--16 steps and fast per-step actions controlling
-sensing, compute, sleep, radio, payload, relay and hop range. Strong controls include matched direct
-control, static, periodic, legal heuristic and communication ablations.
+The signed task still shows a gap between the privileged causal-global-union diagnostic
+(`0.0097270` MSE) and the strongest whole-arm envelope (`0.0148992`). That is a narrowly scoped
+information-access clue, not an admitted controller: free centralized telemetry is unaccounted and
+the tested paid-H3 persistent rule was worse than the envelope. Any future signed-task work must be
+a genuinely new, same-information, fully paid acquisition/value mechanism; adjacent threshold,
+lease or cadence tuning of the closed rule is not admissible.
 
-Acceptance: the paid-H3 persistent arm must beat the strongest complete legal/direct arm by at least
-15% in 5/6 train cases and in aggregate, while its requested, realized and retry-inclusive transport
-work, failure rate and censored latency remain non-inferior. Free causal-global and future-aware
-views are diagnostic ceilings only and cannot pass admission. Removing message content or persistent
-state must each remove at least 10% of the paid arm's gain. Failure closes that task without learner,
-fresh evaluation or hardware work.
+The event task has no corresponding causal-observability clue: causal-global-union loss
+(`0.227026`) was worse than the paid candidate (`0.212447`) and the reference envelope
+(`0.161721`). Park this task/decoder family unless a new train-only task formulation independently
+demonstrates same-cut causal headroom.
 
-Verification at this pause point: signed focused `46 passed`; event focused `48 passed`;
-combined focused `94 passed`; `make check` `268 passed`; full host suite
-`1741 passed, 2 skipped`; both dry-runs report no writes and no scientific execution.
+No successor experiment is selected at this pause. A proposed successor must first show that it is
+not a renamed historical reporter/lease/predictor route and must retain the same complete
+whole-arm task/work gate before any learner or fresh evaluation is authorized.
 
-## After task admission
+## Only after a future task admission
 
 ### Representation and policy ladder
 

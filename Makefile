@@ -43,7 +43,7 @@ compile:
 	$(UV) run python -m compileall -q src scripts
 
 index:
-	$(UV) run python scripts/validate_experiment_index.py --expect-rows 191
+	$(UV) run python scripts/validate_experiment_index.py --expect-rows 193
 
 test:
 	$(THREAD_ENV) $(UV) run pytest -q $(CORE_TESTS)

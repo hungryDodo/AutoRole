@@ -34,7 +34,9 @@ def test_runner_dry_run_is_read_only_and_single_thread(capsys) -> None:
         assert os.environ[name] == "1"
 
 
-def test_runner_pending_review_blocks_actual_before_output(tmp_path: Path) -> None:
+def test_runner_pending_review_blocks_actual_before_output(
+    tmp_path: Path, monkeypatch,
+) -> None:
     module = _runner_module()
     source = (
         ROOT / "configs/experiments/persistent_signed_paid_h3_headroom_train_v1.json"
@@ -44,17 +46,13 @@ def test_runner_pending_review_blocks_actual_before_output(tmp_path: Path) -> No
     document["execution"]["scientific_run_authorized"] = False
     pending = tmp_path / "pending.json"
     pending.write_text(json.dumps(document), encoding="utf-8")
+
+    def forbid_output(_path: Path) -> Path:
+        pytest.fail("pending run reached output handling")
+
+    monkeypatch.setattr(module, "_safe_output", forbid_output)
     with pytest.raises(RuntimeError, match="review_status=go"):
         module.main(["--config", str(pending), "--run"])
-    from autorole.experiment.persistent_signed_headroom_contract import (
-        load_signed_headroom_contract,
-    )
-
-    contract = load_signed_headroom_contract(source)
-    assert contract.execution.actual_authorized
-    output = ROOT / contract.execution.retained_output_path
-    assert not output.exists()
-    assert not output.is_symlink()
 
 
 def test_exclusive_writer_refuses_overwrite(tmp_path: Path) -> None:

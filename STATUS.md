@@ -15,10 +15,11 @@ of default planning into this status, `OPERATING_RULES.md`, `NEXT.md` and one ex
 recoverable pre-convergence snapshot exists outside the repository; no scientific raw result is to
 be discarded by cleanup.
 
-The unified index now contains 191 evidence/run rows, including all previously retained terminal
-contracts and 32 historically unindexed campaigns. It binds 674 unique artifacts plus their
-configs by SHA-256 and byte size (`247,212,268` referenced bytes; index SHA-256
-`228925f4e1f3911447ef10b7f2aefbf42bfef5eb82549c4e4bc653616fcda5f4`). The old 74-version
+The unified index now contains 193 evidence/run rows, including all previously retained terminal
+contracts, 32 historically unindexed campaigns and the two post-convergence headroom runs. It
+binds 676 unique artifacts plus their configs by SHA-256 and byte size (`250,313,322` referenced
+bytes; index SHA-256
+`ee300599fb3d4b8fa42993fb724833aaed0de83bb315e3b24b010bb7822bb868`). The old 74-version
 terminal-registry chain is retired and is no longer an execution gate.
 
 Repository convergence and the first two post-convergence engineering slices are closed. The first
@@ -26,25 +27,26 @@ added an opt-in physical-world v2 path in which coordinates, field correlation a
 candidates share one immutable source. The second added a shared causal episode with paid sensing,
 persistent resource/fault/link tapes, actual payload routing, capacity-gated relay forwarding,
 delayed messages/ACKs, full task/recovery scoring and separated logical versus retry-inclusive
-transport ledgers. Two bounded train-only headroom packages now sit on that seam: persistent signed
-field reconstruction and persistent event-region detection/localization. Both freeze paid-H3
+transport ledgers. Two bounded train-only headroom packages then ran once on that seam: persistent
+signed-field reconstruction and persistent event-region detection/localization. Both froze paid-H3
 primary arms, strong whole-arm controls, fit/admission separation, full denominators, message and
-persistence ablations, and separate requested/realized/transport accounting. Independent review
-found no remaining pre-execution P0 after a combined-action affordability repair; this is
-`GO_FOR_REVIEW`, not scientific authorization or a positive result.
+persistence ablations, and separate requested/realized/transport accounting. Their earlier
+combined-action affordability defect was repaired and independently reviewed before the retained
+runs; it did not contaminate either published result.
 
-The first temporarily authorized signed-field invocation stopped in its fit roster before output:
-its policy combined separately legal sensing/compute/radio/listen axes into a request that exceeded
-the remaining logical battery. This was a pre-publication infrastructure failure, not a scientific
-result; the event task was not executed. Both packages now price the complete requested intent with
-the controller's frozen cost model and advance intent history only after successful all-node power
-commit. Their canonical contracts are relocked to `pending_independent_review/false`.
+Both scientific gates returned terminal `STOP`. The signed-field candidate passed `0/6` cases and
+had mean MSE `0.0152975` versus `0.0148992` for the strongest whole-arm references, a `2.6737%`
+regression with aggregate work non-inferiority also failing. Its privileged, unaccounted
+causal-global-union diagnostic reached `0.0097270`, so information exists at the free centralized
+ceiling, but the current paid-H3 persistent acquisition rule did not convert it into system value.
+The event-region candidate also passed `0/6`: aggregate loss was `1.274681` versus `0.970323`, a
+`31.367%` regression, and compute, listening, route-failure and prediction-age gates failed. Its
+free causal-global-union diagnostic was worse than both the paid arm and the reference envelope.
 
-The broad host regression passes with `1741 passed, 2 skipped`; the compact gate passes with
-`268 passed`; signed and event focused suites pass `46` and `48` tests respectively. Both dry-runs
-report `scientific_run=false`; no retained output, experiment-index row, learner, fresh roster or
-hardware activity was created. PPK2 remains disconnected. Work is paused at this pre-execution
-boundary pending owner direction.
+Three independent read-only audits reproduced the signed and event gates from the retained rows,
+checked strict finite JSON, full denominators, case/arm pairing, config and commit identity, and
+found no mismatch. No learner, fresh roster, Q7 continuation or hardware activity was opened.
+PPK2 remains disconnected. Work is paused at this terminal task boundary pending owner direction.
 
 ## What is established
 
@@ -103,6 +105,9 @@ negative. There is no broad target-independent transfer claim.
 
 - No legal-local learned policy has captured a material, stable fraction of causal teacher
   headroom while matching strong static/direct controls and all relevant work axes.
+- The two new shared-world tasks did not admit a learner: the signed task retains only a
+  privileged observability gap, while the event task lacks even a useful causal-global-union
+  diagnostic under its frozen decoder. Neither result supports a persistent-role claim.
 - Several apparent gains depended on current global truth, future labels, sample-hold shortcuts or
   weak controls. Reporter selection, local thresholds, low-rank action factorization, synchronized
   predictors, harmonic decoding, slow resource modes and fixed relay leases all have terminal
@@ -118,6 +123,15 @@ negative. There is no broad target-independent transfer claim.
 
 ## Latest terminal evidence
 
+- Persistent signed paid-H3 train-only headroom:
+  `completed_stop_no_paid_h3_headroom`. The candidate passed `0/6`, regressed `2.6737%` in aggregate
+  task loss and failed aggregate work non-inferiority. Message content and persistence have value
+  inside the failed mechanism, but their frozen attribution gate did not pass. Raw result SHA-256:
+  `bae0a1a5d000b042d8df509f5a1a699815f999a8af37c2c39dfedfc80316bd7f`.
+- Persistent event-region paid-H3 train-only headroom:
+  `completed_stop_no_paid_h3_headroom`. The candidate passed `0/6`, regressed `31.367%` in aggregate
+  primary loss and failed compute/listening/failure/age guards. Raw result SHA-256:
+  `f9fc189257358ceed498b2ad077d47f5c8ca3c867d2aa584fb804bf2e344ef96`.
 - DSADS design-only source weighting:
   `STOP_DSADS_TARGET_GRADIENT_WEIGHTING_NO_DESIGN_LOSO_GAIN`. Real multi-source initialization
   improved random pretraining by `4.05%` and scratch by `5.68%`, but aligned weighting was `0.89%`

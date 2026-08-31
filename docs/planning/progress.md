@@ -58,3 +58,25 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   `GO_FOR_REVIEW`; both canonical contracts were relocked to
   `pending_independent_review/false`. No retained output, experiment-index row, learner, fresh
   evaluation or hardware action was created. Work is paused.
+- 2026-08-30: Reauthorized only the two reviewed train-only contracts, reran the focused authority
+  fixtures, and committed the exact executable tuple as
+  `5b52751c982f9f5de862cf418e33319a36d5c5f0`. Both dry-runs remained write-free; no learner,
+  fresh roster or hardware path was enabled.
+- 2026-08-30: Executed the signed paid-H3 headroom contract once. It returned `STOP`: `0/6` cases
+  passed, candidate mean MSE was `0.0152975` versus `0.0148992` for the strongest whole-arm
+  references (`-2.6737%` gain), and aggregate work non-inferiority failed. The retained result is
+  448,584 bytes with SHA-256
+  `bae0a1a5d000b042d8df509f5a1a699815f999a8af37c2c39dfedfc80316bd7f`.
+- 2026-08-30: Executed the event-region paid-H3 headroom contract once. It returned `STOP`: `0/6`
+  cases passed, aggregate loss was `1.274681` versus `0.970323` (`-31.367%` gain), and compute,
+  listening, route-failure and prediction-age guards failed. The retained result is 2,652,470 bytes
+  with SHA-256 `f9fc189257358ceed498b2ad077d47f5c8ca3c867d2aa584fb804bf2e344ef96`.
+- 2026-08-30: Three independent read-only audits reproduced the retained gates, verified strict
+  finite JSON, complete denominators, arm/case pairing, config/commit identity and exact
+  no-message replay, with zero mismatches. Added both terminal negative results to the unified
+  experiment index; it now validates 193 rows, 158 contract IDs, 676 unique artifacts and
+  250,313,322 referenced bytes.
+- 2026-08-30: Updated the two runner tests that had intentionally assumed a retained output did not
+  yet exist. They now use isolated output handling while preserving pending-authority and Git-state
+  ordering checks. Final `make check` passed `268` tests, compileall and index validation; no
+  experiment, learner, fresh-data or hardware action was triggered by verification.
