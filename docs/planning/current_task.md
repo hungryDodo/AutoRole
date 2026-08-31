@@ -1,14 +1,20 @@
 # Current Task
 
-The current experimental series is closed and paused for owner review.
+The active task is the pending software boundary for
+`persistent_signed_periodic_kernel_pareto_train_v1`.
 
-The last bounded task, `persistent_signed_causal_kernel_filter_train_v1`, ran its train-only tune
-exactly once. The fit-selected `gaussian_sigma12m_q12` decoder improved the exact same legal-local
-trace over sample-hold by `36.961%` in aggregate and improved task loss versus the strongest
-whole-arm references by `27.701%`. It nevertheless passed only `1/2` tune cases: aggregate sensing,
-compute, listening, idle-listen and prediction-age guards failed. The terminal decision is
-`STOP_NO_CAUSAL_KERNEL_FILTER_HEADROOM`.
+The predecessor established that `gaussian_sigma12m_q12` improves the exact legal-local scalar
+trace, but the acquisition itself consumed too much sensing/listening work and passed only `1/2`
+cases. The new hypothesis does not tune that result or reuse its consumed 921/922 outcomes. It
+holds the decoder fixed and applies it to the already defined low-work
+`periodic_round_robin_same_cut` acquisition on two new fit cases and six new train-only screen
+cases.
 
-The result is bound in `EXPERIMENT_INDEX.jsonl` and independently reproduced from its raw rows.
-The six-case admission roster remains pending/false and unopened. Do not start a new experiment,
-learner, fresh evaluation, Q7 continuation or hardware action until the owner gives new direction.
+The gate requires exact candidate/sample-hold trace equality, at least `15%` MSE improvement over
+both the same periodic trace and each case's strongest complete control, at least `5/6` cases,
+aggregate task improvement, Pareto non-domination, and aggregate sensing/listening repair to at
+most `0.60x` the legal-local trace without worse p99 prediction age. The implementation is pending/
+false, all eight public topologies are connected with depth at most three, focused tests passed
+`60`, `make check` passed `378`, and the full host suite passed `1855` with `2` skipped. No formal
+task/fault/resource/transport outcome, retained output, learner, fresh evaluation, Q7 or hardware
+path has been opened.

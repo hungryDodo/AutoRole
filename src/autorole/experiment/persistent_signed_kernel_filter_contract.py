@@ -122,6 +122,8 @@ class KernelCandidate:
 
 @dataclass(frozen=True, eq=False)
 class KernelFilterContract:
+    experiment_id: str
+    design_base_commit: str
     execution: KernelExecution
     protocol: KernelProtocol
     candidates: tuple[KernelCandidate, ...]
@@ -158,8 +160,8 @@ class KernelFilterContract:
     def manifest(self) -> dict[str, object]:
         result = {
             "schema": "autorole.persistent-signed-kernel-filter-manifest.v1",
-            "experiment_id": EXPERIMENT_ID,
-            "design_base_commit": DESIGN_BASE_COMMIT,
+            "experiment_id": self.experiment_id,
+            "design_base_commit": self.design_base_commit,
             "config_sha256": self.config_sha256,
             "execution": asdict(self.execution),
             "candidate_order": [row.name for row in self.candidates],
@@ -178,6 +180,17 @@ _LOADED: weakref.WeakSet[KernelFilterContract] = weakref.WeakSet()
 def require_loaded_kernel_filter_contract(value: object) -> KernelFilterContract:
     if not isinstance(value, KernelFilterContract) or value not in _LOADED:
         raise TypeError("kernel execution requires a parser-issued contract")
+    return value
+
+
+def _register_kernel_filter_contract(
+    value: KernelFilterContract,
+) -> KernelFilterContract:
+    """Register one contract issued by a strict sibling loader."""
+
+    if not isinstance(value, KernelFilterContract):
+        raise TypeError("only KernelFilterContract can enter the trusted loader set")
+    _LOADED.add(value)
     return value
 
 
@@ -415,6 +428,8 @@ def load_kernel_filter_contract(
     if hashlib.sha256(frozen.encode("utf-8")).hexdigest() != FROZEN_DESIGN_SHA256:
         raise ValueError("config differs from the frozen kernel-filter design")
     contract = KernelFilterContract(
+        experiment_id=EXPERIMENT_ID,
+        design_base_commit=DESIGN_BASE_COMMIT,
         execution=execution,
         protocol=protocol,
         candidates=candidates,

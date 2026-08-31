@@ -13,10 +13,12 @@ from autorole.experiment.persistent_signed_kernel_filter_decoder import (
     FixedKernelInnovationDecoder,
     build_kernel_geometry,
     decode_kernel_release,
+    decode_kernel_release_for_arm,
     require_issued_kernel_decode,
     signed_round_half_even,
 )
 from autorole.experiment.persistent_signed_kernel_filter_evaluation import (
+    evaluate_kernel_trace_bundle,
     evaluate_legal_trace_bundle,
 )
 from autorole.experiment.persistent_signed_kernel_filter_execution import (
@@ -174,3 +176,36 @@ def test_one_fit_release_issues_all_candidate_rows_on_the_exact_same_trace() -> 
         == bundle.control.primitive.padded_target_update_budget
         for row in bundle.candidates
     )
+
+
+def test_generic_decoder_binds_one_periodic_trace_without_actor_reexecution() -> None:
+    contract = _go_contract()
+    released = execute_kernel_trace(
+        contract,
+        contract.fit_cases[0],
+        mode="periodic_round_robin_same_cut",
+    )
+    candidate = contract.candidates[1]
+    decoded = decode_kernel_release_for_arm(
+        contract,
+        released,
+        candidate,
+        expected_arm="periodic_round_robin_same_cut",
+    )
+    assert decoded.trace_arm == "periodic_round_robin_same_cut"
+    bundle = evaluate_kernel_trace_bundle(
+        contract,
+        released,
+        expected_trace_arm="periodic_round_robin_same_cut",
+        candidates=(candidate,),
+    )
+    assert bundle.trace_arm == "periodic_round_robin_same_cut"
+    assert len(bundle.candidates) == 1
+    assert bundle.candidates[0].trace_binding_sha256 == bundle.control.trace_binding_sha256
+    with pytest.raises(ValueError, match="exact requested scalar trace"):
+        decode_kernel_release_for_arm(
+            contract,
+            released,
+            candidate,
+            expected_arm="matched_direct_same_cut",
+        )

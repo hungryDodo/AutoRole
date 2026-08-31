@@ -4,7 +4,7 @@ Updated: 2026-08-31
 
 ## Current state
 
-### Paused at the terminal causal kernel-filter tune boundary
+### Pending at the low-work periodic-kernel Pareto screen boundary
 
 Repository convergence, shared geometry and the common causal episode seam are complete. The seam
 covers paid pre-sense commitments, actual routed payloads, relay/listen gating, delayed
@@ -41,11 +41,13 @@ whole-arm reference by `29.910%` and `23.029%`. Those task gains are real and sa
 compute, listening, idle-listen and prediction-age guards also failed. The six-case admission
 roster therefore stays pending/false and unopened.
 
-The current series is closed and paused for internal review. Do not rerun or tune the signed
-paid-H3, event-region, direct-spatial-sketch or legal-local-plus-kernel recipes; do not open an
-admission/fresh roster, learner, Q7 continuation, board or PPK2 path. Any resumed work needs a new
-owner-approved hypothesis that addresses the acquisition/listening/age cost revealed here without
-retroactively reusing the consumed tune outcomes.
+The four completed recipes remain closed and must not be rerun or tuned. The active successor is a
+new train-only screen, `persistent_signed_periodic_kernel_pareto_train_v1`, that addresses the
+revealed acquisition/listening cost without reusing the consumed tune outcomes. It fixes
+`gaussian_sigma12m_q12`, uses the low-work periodic scalar trace, two independent fit cases and six
+new screen cases, and compares complete matched-direct/static/periodic/legal controls. Its pending
+software tuple is deterministic and regression-clean; the formal task tapes and retained output
+remain unopened. Do not open learner, fresh, Q7, board or PPK2 stages from this boundary.
 
 ## Completed foundation
 

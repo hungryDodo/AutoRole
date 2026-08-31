@@ -176,3 +176,15 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   now 195 rows, 160 contract IDs, 678 unique artifacts and 250,820,016 referenced bytes. The
   exact recipe is closed; admission, learner, fresh evaluation, Q7 and hardware remain unopened.
   Work is paused for owner review.
+- 2026-08-31: Decomposed the terminal kernel result into decoder benefit versus acquisition cost.
+  The successor fixes `gaussian_sigma12m_q12` without another parameter choice and moves it to the
+  pre-existing low-work periodic scalar trace. It freezes two new fit and six new train-only screen
+  cases, four complete controls and a `5/6` plus aggregate task/resource Pareto gate. The experiment
+  ID and all 64 seeds are absent from prior Git history and the unified index; the retained output
+  is absent and ignored.
+- 2026-08-31: Completed the pending periodic-kernel software boundary without materializing formal
+  task outcomes. All eight public radio graphs are connected with rooted depth at most three; the
+  dry-run reports no task/fault/link/resource/transport materialization and no learner/fresh/Q7/
+  hardware authorization. Focused verification passed `60` tests, `make check` passed `378`, and
+  the full host suite passed `1855` with `2` skipped. The only full-suite repair was syncing one
+  stale experiment-index test from `194/159/677` to the already validated `195/160/678` counts.

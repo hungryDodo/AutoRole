@@ -68,6 +68,16 @@ listening, idle-listen and prediction-age guards failed. The terminal decision i
 decoder, not system admission. The exact legal-local acquisition-plus-kernel recipe is closed;
 its six-case admission, learner, fresh roster, Q7 continuation and hardware stages remain unopened.
 
+The active prospective successor now addresses that acquisition-cost diagnosis directly. It keeps
+`gaussian_sigma12m_q12` fixed and applies it to the lower-work
+`periodic_round_robin_same_cut` scalar trace on two new fit cases and six new train-only screen
+cases. The complete gate compares the candidate with the exact same-trace sample-hold decoder and
+all four whole-arm controls, requires `15%` case/aggregate task gains, at least `5/6` passing cases,
+Pareto non-domination, and at most `0.60x` of the legal-local trace's aggregate sensing/listening
+work without worse p99 prediction age. The implementation and provenance guards are regression-
+clean, but the contract remains `pending/false`: no new formal task outcome or retained result has
+been materialized, and learner, fresh, Q7 and hardware remain closed.
+
 ## What is established
 
 ### Simulator and accounting

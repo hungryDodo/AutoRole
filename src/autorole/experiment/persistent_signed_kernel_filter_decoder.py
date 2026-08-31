@@ -9,6 +9,7 @@ import json
 import weakref
 
 from autorole.experiment.persistent_signed_kernel_filter_contract import (
+    CONTROL_ORDER,
     KernelCandidate,
     KernelFilterContract,
     require_loaded_kernel_filter_contract,
@@ -248,6 +249,7 @@ class FixedKernelInnovationDecoder:
 class KernelDecodedEvaluation:
     case_id: str
     case_roster: str
+    trace_arm: str
     candidate_name: str
     contract_config_sha256: str
     environment_sha256: str
@@ -260,6 +262,7 @@ class KernelDecodedEvaluation:
         if (
             not self.case_id
             or self.case_roster not in ("fit", "tune", "admission")
+            or self.trace_arm not in CONTROL_ORDER
             or self.candidate_name != self.geometry.candidate_name
             or len(self.predictions) != 64
             or tuple(row.target_step for row in self.predictions) != tuple(range(64))
@@ -278,15 +281,19 @@ def require_issued_kernel_decode(value: object) -> KernelDecodedEvaluation:
     return value
 
 
-def decode_kernel_release(
+def decode_kernel_release_for_arm(
     contract: KernelFilterContract,
     trace: KernelTraceRelease,
     candidate: KernelCandidate,
+    *,
+    expected_arm: str,
 ) -> KernelDecodedEvaluation:
-    """Decode one authentic legal trace without re-executing any actor action."""
+    """Decode one authentic scalar trace without re-executing actor actions."""
 
     require_loaded_kernel_filter_contract(contract)
     contract.require_tune_authority()
+    if expected_arm not in CONTROL_ORDER or expected_arm == "fit_grid_static_reporters_same_cut":
+        raise ValueError("kernel decoding requires one predeclared non-static trace")
     trace = require_issued_kernel_trace(trace)
     released = require_issued_spatial_evaluation(trace.released)
     if (
@@ -299,11 +306,11 @@ def decode_kernel_release(
         raise ValueError("candidate must be one parser-issued frozen object")
     if (
         released.contract_config_sha256 != contract.config_sha256
-        or released.arm_name != LEGAL_TRACE_ARM
+        or released.arm_name != expected_arm
         or released.candidate_name is not None
         or released.static_reporters is not None
     ):
-        raise ValueError("kernel decoding requires the exact legal scalar trace")
+        raise ValueError("kernel decoding requires the exact requested scalar trace")
     cases = {
         row.case_id: row
         for row in contract.fit_cases + contract.tune_cases + contract.admission_cases
@@ -359,6 +366,7 @@ def decode_kernel_release(
     decoded = KernelDecodedEvaluation(
         case_id=released.case_id,
         case_roster=released.case_roster,
+        trace_arm=expected_arm,
         candidate_name=candidate.name,
         contract_config_sha256=contract.config_sha256,
         environment_sha256=released.environment_sha256,
@@ -378,9 +386,22 @@ def decode_kernel_release(
     return decoded
 
 
+def decode_kernel_release(
+    contract: KernelFilterContract,
+    trace: KernelTraceRelease,
+    candidate: KernelCandidate,
+) -> KernelDecodedEvaluation:
+    """Decode the closed experiment's authentic legal-local scalar trace."""
+
+    return decode_kernel_release_for_arm(
+        contract, trace, candidate, expected_arm=LEGAL_TRACE_ARM
+    )
+
+
 __all__ = [
     "LEGAL_TRACE_ARM", "FixedKernelInnovationDecoder", "KernelDecodedEvaluation",
     "KernelGeometry", "KernelIntegerWork", "build_kernel_geometry",
-    "decode_kernel_release", "require_issued_kernel_decode",
+    "decode_kernel_release", "decode_kernel_release_for_arm",
+    "require_issued_kernel_decode",
     "signed_round_half_even",
 ]

@@ -26,6 +26,7 @@ from autorole.experiment.persistent_signed_kernel_filter_decoder import (
     LEGAL_TRACE_ARM,
     KernelDecodedEvaluation,
     decode_kernel_release,
+    decode_kernel_release_for_arm,
     require_issued_kernel_decode,
 )
 from autorole.experiment.persistent_signed_kernel_filter_execution import (
@@ -181,17 +182,20 @@ class KernelTraceBundle:
     case_id: str
     control: KernelArmResult
     candidates: tuple[KernelArmResult, ...]
+    trace_arm: str = LEGAL_TRACE_ARM
 
     def __post_init__(self) -> None:
         if (
             self.control.case_id != self.case_id
-            or self.control.arm != LEGAL_TRACE_ARM
+            or self.trace_arm not in CONTROL_ORDER
+            or self.trace_arm == STATIC_ARM
+            or self.control.arm != self.trace_arm
             or len(self.candidates) not in (1, 3)
             or len({row.candidate_name for row in self.candidates}) != len(self.candidates)
             or any(row.case_id != self.case_id or row.arm != KERNEL_ARM for row in self.candidates)
             or any(row.trace_binding_sha256 != self.control.trace_binding_sha256 for row in self.candidates)
         ):
-            raise ValueError("kernel bundle must come from one exact legal trace")
+            raise ValueError("kernel bundle must come from one exact scalar trace")
 
 
 _ISSUED_BUNDLES: weakref.WeakSet[KernelTraceBundle] = weakref.WeakSet()
@@ -325,6 +329,7 @@ def _evaluate_decode(
     if (
         decoded.case_id != released.case_id
         or decoded.case_roster != released.case_roster
+        or decoded.trace_arm != released.arm_name
         or decoded.contract_config_sha256 != contract.config_sha256
         or decoded.environment_sha256 != released.environment_sha256
     ):
@@ -378,9 +383,28 @@ def evaluate_legal_trace_bundle(
     *,
     candidates: tuple[KernelCandidate, ...] | None = None,
 ) -> KernelTraceBundle:
+    return evaluate_kernel_trace_bundle(
+        contract,
+        trace,
+        expected_trace_arm=LEGAL_TRACE_ARM,
+        candidates=candidates,
+    )
+
+
+def evaluate_kernel_trace_bundle(
+    contract: KernelFilterContract,
+    trace: KernelTraceRelease,
+    *,
+    expected_trace_arm: str,
+    candidates: tuple[KernelCandidate, ...] | None = None,
+) -> KernelTraceBundle:
     released = _validate_release(contract, trace)
-    if released.arm_name != LEGAL_TRACE_ARM:
-        raise ValueError("kernel bundle requires the frozen legal-local trace")
+    if (
+        expected_trace_arm not in CONTROL_ORDER
+        or expected_trace_arm == STATIC_ARM
+        or released.arm_name != expected_trace_arm
+    ):
+        raise ValueError("kernel bundle requires the frozen requested trace")
     control = evaluate_control_release(contract, trace)
     selected = contract.candidates if candidates is None else tuple(candidates)
     if not selected or any(
@@ -390,11 +414,24 @@ def evaluate_legal_trace_bundle(
         raise ValueError("kernel bundle candidates must be unique parser-issued objects")
     candidate_rows = tuple(
         _evaluate_decode(
-            contract, trace, decode_kernel_release(contract, trace, candidate)
+            contract,
+            trace,
+            (
+                decode_kernel_release(contract, trace, candidate)
+                if expected_trace_arm == LEGAL_TRACE_ARM
+                else decode_kernel_release_for_arm(
+                    contract,
+                    trace,
+                    candidate,
+                    expected_arm=expected_trace_arm,
+                )
+            ),
         )
         for candidate in selected
     )
-    bundle = KernelTraceBundle(released.case_id, control, candidate_rows)
+    bundle = KernelTraceBundle(
+        released.case_id, control, candidate_rows, expected_trace_arm
+    )
     _ISSUED_BUNDLES.add(bundle)
     return bundle
 
@@ -457,7 +494,8 @@ def select_kernel_candidate(
 
 __all__ = [
     "KERNEL_ARM", "KernelArmResult", "KernelPrimitiveWork", "KernelTraceBundle",
-    "evaluate_control_release", "evaluate_legal_trace_bundle",
+    "evaluate_control_release", "evaluate_kernel_trace_bundle",
+    "evaluate_legal_trace_bundle",
     "require_issued_kernel_bundles", "require_issued_kernel_rows",
     "select_kernel_candidate", "select_static_reporters",
 ]

@@ -36,6 +36,9 @@ CORE_TESTS := \
 	tests/test_persistent_signed_kernel_filter_decoder.py \
 	tests/test_persistent_signed_kernel_filter_evaluation.py \
 	tests/test_persistent_signed_kernel_filter_runner.py \
+	tests/test_persistent_signed_periodic_kernel_contract.py \
+	tests/test_persistent_signed_periodic_kernel_gate.py \
+	tests/test_persistent_signed_periodic_kernel_runner.py \
 	tests/test_persistent_event_region_headroom.py \
 	tests/test_persistent_event_region_headroom_runtime.py \
 	tests/test_persistent_event_region_headroom_runner.py \

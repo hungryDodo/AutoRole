@@ -5,6 +5,12 @@ startup-workflow compatibility events.
 
 ## Skill Failures
 
+- 2026-08-31: The requested `superpowers` skill was unavailable at
+  `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`.
+  Continued with the ordinary repository workflow.
+- 2026-08-31: The requested `planning-with-files` skill was unavailable at
+  `.claude/plugins/cache/planning-with-files/planning-with-files/2.35.0/skills/planning-with-files/SKILL.md`.
+  Continued with the ordinary repository workflow.
 - 2026-08-30: The requested `superpowers` skill was unavailable at
   `.claude/plugins/cache/superpowers-marketplace/superpowers/5.0.7/skills/using-superpowers/SKILL.md`.
   Continued with the ordinary repository workflow.
@@ -172,3 +178,20 @@ startup-workflow compatibility events.
   rescued with post-outcome threshold, cadence, kernel or roster changes. A future hypothesis may
   use the decoder insight only with a genuinely new, prospectively frozen lower-work acquisition
   mechanism; it may not retroactively decode or rerun the consumed tune cases.
+
+## Periodic Kernel Pareto Successor Boundary
+
+- 2026-08-31: The new screen transfers only the already selected sigma-12 Q12 decoder identity.
+  It does not reuse the consumed 921/922 task outcomes and does not change the periodic acquisition
+  rule after seeing its six new cases. The two fit and six screen seed bundles were absent from the
+  repository, Git history and experiment index before freezing.
+- 2026-08-31: A decoder gain is insufficient on its own. Each screen case must improve at least
+  `15%` over both its exact periodic sample-hold trace and the strongest complete control, and at
+  least five of six cases plus the pooled result must pass. Candidate and same-trace control share
+  exact actions, requested/realized work, retry-inclusive transport, latency, availability and
+  padded compute; the strongest reference contributes a whole arm rather than spliced task/work.
+- 2026-08-31: Pareto admission also requires the new acquisition to repair the predecessor's
+  specific cost failure: pooled requested/realized sensing, requested/realized listening and idle
+  listening must each be no more than `0.60x` the legal-local trace, with p99 prediction age no
+  worse. A PASS would authorize only a new learner design; it would not open fresh evaluation, Q7
+  or hardware.
