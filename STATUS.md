@@ -54,8 +54,8 @@ mechanism is a paid integer spatial sketch with cross-step application-layer agg
 contract, independent seed roster, physical rooted tree and codec are implemented and reviewed; all
 ten cases pass topology-only readiness. A fixed direct decoder, paid candidate/control execution,
 sealed evaluator, exact scoring/gate and retained train-only tune runner now exist and pass the full
-host regression. There is still no new result: both execution authorities remain pending/false and
-both output paths are absent.
+host regression. There is still no new result: independent review authorized only the direct tune,
+admission remains pending/false, and both output paths are absent.
 
 ## What is established
 

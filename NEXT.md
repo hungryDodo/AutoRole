@@ -29,9 +29,9 @@ fit/tune/admission seeds and stop at tune if the fully paid direct sketch lacks 
 
 Do not tune either failed mechanism, open a fresh roster, train a learner, continue to Q7, operate
 a board or reconnect PPK2. The new design now has a bounded direct-tune implementation and runner,
-but both execution authorities remain pending/false and both outputs are absent. Commit and review
-that exact software tuple first; then only the tune authority may change. Execute fit plus the two
-new tune cases once. A `STOP_NO_DIRECT_SPATIAL_HEADROOM` ends the route immediately. A PASS still
+and both outputs are absent. The exact software tuple passed independent review, and only its tune
+authority is now `go/true`; admission remains pending/false. Execute fit plus the two new tune cases
+once. A `STOP_NO_DIRECT_SPATIAL_HEADROOM` ends the route immediately. A PASS still
 requires a separately implemented and reviewed aggregation admission before its six cases can be
 materialized.
 

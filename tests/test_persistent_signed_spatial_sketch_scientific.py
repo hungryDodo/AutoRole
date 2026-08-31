@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import json
 from pathlib import Path
 
 import pytest
@@ -185,7 +186,12 @@ def test_each_control_completes_as_an_unscored_engineering_smoke(mode: str) -> N
 
 
 def test_pending_contract_cannot_execute_scored_case(tmp_path: Path) -> None:
-    pending = load_spatial_sketch_contract(CONFIG)
+    document = json.loads(CONFIG.read_text(encoding="utf-8"))
+    document["execution"]["tune_screen_review_status"] = "pending_independent_review"
+    document["execution"]["tune_screen_authorized"] = False
+    path = tmp_path / "pending.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    pending = load_spatial_sketch_contract(path)
     with pytest.raises(RuntimeError, match="tune-screen GO"):
         execute_direct_case(
             pending,

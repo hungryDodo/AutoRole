@@ -125,3 +125,7 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   repository state again before O_EXCL publication. The mutation poison fails before publication;
   independent runner/contract verification passed `20` tests and returned
   `GO_FOR_TUNE_AUTHORIZATION`. No scientific run occurred during this review.
+- 2026-08-30: Committed the reviewed pending executable boundary, then changed only the tune
+  authority pair to `go/true`; admission stayed `pending_independent_review/false`. Canonical tests
+  now use the committed GO document, while rejection tests construct a paired pending/false copy.
+  No task outcome or retained output was opened by the authority transition itself.

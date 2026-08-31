@@ -29,6 +29,15 @@ def _go_config(tmp_path: Path) -> Path:
     return target
 
 
+def _pending_config(tmp_path: Path) -> Path:
+    document = json.loads(CONFIG.read_text(encoding="utf-8"))
+    document["execution"]["tune_screen_review_status"] = "pending_independent_review"
+    document["execution"]["tune_screen_authorized"] = False
+    target = tmp_path / "pending.json"
+    target.write_text(json.dumps(document), encoding="utf-8")
+    return target
+
+
 def test_launch_state_is_captured_before_project_imports() -> None:
     source = SCRIPT.read_text(encoding="utf-8")
     launch = source.index("LAUNCH_REPOSITORY_STATE = _repository_state()")
@@ -69,13 +78,17 @@ def test_dry_run_is_topology_only_write_free_and_keeps_downstream_closed(
     assert not result["hardware"]
 
 
-def test_pending_actual_stops_before_output_or_compute(monkeypatch) -> None:
+def test_pending_actual_stops_before_output_or_compute(
+    tmp_path: Path, monkeypatch,
+) -> None:
     module = _module()
+    config = _pending_config(tmp_path)
     launch = ("c" * 40, "")
+    monkeypatch.setattr(module, "DEFAULT_CONFIG", config)
     monkeypatch.setattr(module, "LAUNCH_REPOSITORY_STATE", launch)
     monkeypatch.setattr(module, "_repository_state", lambda: launch)
     monkeypatch.setattr(
-        module, "_tracked_config_bytes", lambda _commit: CONFIG.read_bytes()
+        module, "_tracked_config_bytes", lambda _commit: config.read_bytes()
     )
     monkeypatch.setattr(
         module,
@@ -88,7 +101,7 @@ def test_pending_actual_stops_before_output_or_compute(monkeypatch) -> None:
         lambda _contract: pytest.fail("pending tune reached scientific compute"),
     )
     with pytest.raises(RuntimeError, match="tune-screen GO"):
-        module.main(["--run-tune"])
+        module.main(["--config", str(config), "--run-tune"])
 
 
 def test_fake_authorized_path_rechecks_clean_state_around_compute(

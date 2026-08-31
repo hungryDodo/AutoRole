@@ -6,9 +6,10 @@ codec, paid node-local policies, evaluator-sealed decoder, whole-arm controls, e
 rows, two-case 15% tune stop and retained runner are implemented. The runner's dry path is
 topology-only and does not materialize task, fault, link, resource or transport tapes.
 
-The executable tuple is still `pending_independent_review/false`; neither tune nor admission has
-run and both output paths are absent. After committing this exact pending software boundary, only
-the tune authority may change. A tune STOP closes the route immediately. A tune PASS still does
+Independent review returned `GO_FOR_TUNE_AUTHORIZATION`, and only the tune review/status pair is
+now `go/true`; admission remains `pending_independent_review/false`. Neither stage has run and both
+output paths are absent. The next action is the single retained fit-plus-two-case tune invocation
+from this clean committed tuple. A tune STOP closes the route immediately. A tune PASS still does
 not open admission without a separate implementation and review. Learner, fresh evaluation, Q7
 and hardware remain closed.
 

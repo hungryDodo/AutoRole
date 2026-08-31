@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -28,9 +29,25 @@ def _write(tmp_path: Path, document: dict[str, object], name: str = "config.json
     return target
 
 
-def test_pending_contract_freezes_rosters_candidates_cuts_and_cost_layers() -> None:
+def test_authorized_tune_contract_freezes_rosters_candidates_cuts_and_cost_layers() -> None:
     contract = load_spatial_sketch_contract(CONFIG)
-    assert contract.config_sha256 == FROZEN_DESIGN_SHA256
+    document = _document()
+    expected_canonical = json.dumps(
+        document, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    )
+    assert contract.config_sha256 == hashlib.sha256(
+        expected_canonical.encode("utf-8")
+    ).hexdigest()
+    normalized = json.loads(expected_canonical)
+    normalized["execution"].update({
+        "tune_screen_review_status": "pending_independent_review",
+        "tune_screen_authorized": False,
+        "admission_review_status": "pending_independent_review",
+        "admission_authorized": False,
+    })
+    assert hashlib.sha256(json.dumps(
+        normalized, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")).hexdigest() == FROZEN_DESIGN_SHA256
     assert len(contract.fit_cases) == 2
     assert len(contract.tune_cases) == 2
     assert len(contract.admission_cases) == 6
@@ -55,7 +72,7 @@ def test_pending_contract_freezes_rosters_candidates_cuts_and_cost_layers() -> N
     assert contract.protocol.sink_decoder_logical_compute_units == 4
     assert contract.resource_cost.rich_compute_units == 4
     execution = contract.execution
-    assert not execution.tune_screen_actual_authorized
+    assert execution.tune_screen_actual_authorized
     assert not execution.admission_actual_authorized
     assert execution.tune_output_path != execution.admission_output_path
     assert contract.direct_screen.cadence_steps == 8
@@ -70,8 +87,7 @@ def test_pending_contract_freezes_rosters_candidates_cuts_and_cost_layers() -> N
     assert "no_supplementary_aggregation_metric_may_be_added_to_or_substitute" in aggregation_rule
     assert contract.document["admission_gate"]["maximum_relative_mse_regression_vs_selected_direct"] == 0.05
     assert contract.document["admission_gate"]["minimum_aggregate_transport_byte_reduction_vs_selected_direct"] == 0.15
-    with pytest.raises(RuntimeError, match="tune-screen GO"):
-        contract.require_tune_screen_authority()
+    contract.require_tune_screen_authority()
     with pytest.raises(RuntimeError, match="retained direct tune-screen PASS"):
         contract.require_admission_authority(retained_tune_screen_passed=False)
 
@@ -102,6 +118,8 @@ def test_two_review_authorities_are_independent_and_atomic(tmp_path: Path) -> No
             load_spatial_sketch_contract(_write(tmp_path, bad, f"bad-{status}.json"))
 
     admission_first = _document()
+    admission_first["execution"]["tune_screen_review_status"] = "pending_independent_review"
+    admission_first["execution"]["tune_screen_authorized"] = False
     admission_first["execution"]["admission_review_status"] = "go"
     admission_first["execution"]["admission_authorized"] = True
     with pytest.raises(ValueError, match="before the tune screen"):
