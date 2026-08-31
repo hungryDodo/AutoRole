@@ -1,19 +1,32 @@
 # Current Task
 
-The active task is the postmortem and non-duplicate successor audit after the terminal
-`persistent_signed_periodic_kernel_pareto_train_v1` result.
+The active task is the pre-execution review of
+`persistent_signed_public_a_optimal_kernel_train_v1`.
 
-The fixed `gaussian_sigma12m_q12` decoder on the low-work periodic trace improved pooled MSE by
-`34.541%` versus its exact same-trace sample-hold decoder and by `25.836%` versus the strongest
-complete per-case references. All five predecessor-repair ratios passed (`<=0.479x`), p99 prediction
-age improved from `34` to `28`, and the candidate was Pareto-nondominated. The strict stability gate
-still failed: only `4/6` cases exceeded the required `15%` task gain versus the strongest complete
-reference; the two failures were `1.125%` and `10.652%`.
+The preceding periodic-plus-fixed-kernel screen is terminal: it produced a strong pooled task
+gain (`25.836%` versus the strongest complete references) and repaired the aggregate work
+failures, but passed only `4/6` cases because two cases improved by only `1.125%` and `10.652%`.
+Read-only decomposition therefore keeps the fixed `gaussian_sigma12m_q12` decoder and changes only
+how four reporters are selected in each eight-step epoch.
 
-The strict JSON, source/config/commit provenance, exact `5x2` fit roster, `4x6` control roster,
-same-trace bindings, full `64x20` denominators, Pareto metrics and terminal decision were independently
-recomputed with zero mismatch. The exact periodic-plus-kernel recipe and its 932-domain screen roster
-are closed. Do not tune cadence, kernel, thresholds or seeds, and do not open admission, learner,
-fresh evaluation, Q7 or hardware. The next experiment, if any, must address the case-instability with
-a genuinely new causal acquisition/value mechanism and retain the now-strong periodic-kernel arm as
-a control.
+The new falsifier uses only public shared-world geometry and a frozen Q12 covariance model. A
+deterministic A-optimal schedule selects four reporters for each of eight epochs before task,
+fault, resource or transport outcomes exist. It sends no assignment/control messages and gives
+non-reporting, non-relay nodes no scout probes. The screen compares the candidate with eight
+complete whole-arm controls: matched-direct, fit-selected static, periodic and legal-local
+acquisition, each decoded by both sample-hold and the same fixed kernel. It also emits an exact
+same-trace sample-hold row for the candidate.
+
+Two new fit-only cases and six new train-only screen cases are frozen. All eight public geometric
+radio graphs are connected, have rooted depth at most two, and produce deterministic schedule
+hashes. The strict gate requires at least `15%` improvement in at least `5/6` cases and in
+aggregate, full requested/realized/transport/latency/availability/padded-compute non-inferiority,
+and Pareto non-domination against one complete reference arm per case.
+
+The implementation, dry-run and tests are complete, but both scientific authority fields remain
+`pending/false`. The dry-run constructs public coordinates, topology and
+schedule only; it does not materialize task, fault, link, resource or transport tapes. No retained
+output exists. Do not authorize or execute the screen until an independent review confirms the
+contract, runner provenance, complete-control roster and information boundary. A PASS would open
+only the design of a separately paid dynamic-assignment mechanism; it would not authorize a
+learner, fresh evaluation, Q7, boards or PPK2.

@@ -188,7 +188,6 @@ class KernelTraceBundle:
         if (
             self.control.case_id != self.case_id
             or self.trace_arm not in CONTROL_ORDER
-            or self.trace_arm == STATIC_ARM
             or self.control.arm != self.trace_arm
             or len(self.candidates) not in (1, 3)
             or len({row.candidate_name for row in self.candidates}) != len(self.candidates)
@@ -401,7 +400,6 @@ def evaluate_kernel_trace_bundle(
     released = _validate_release(contract, trace)
     if (
         expected_trace_arm not in CONTROL_ORDER
-        or expected_trace_arm == STATIC_ARM
         or released.arm_name != expected_trace_arm
     ):
         raise ValueError("kernel bundle requires the frozen requested trace")

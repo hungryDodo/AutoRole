@@ -39,6 +39,10 @@ CORE_TESTS := \
 	tests/test_persistent_signed_periodic_kernel_contract.py \
 	tests/test_persistent_signed_periodic_kernel_gate.py \
 	tests/test_persistent_signed_periodic_kernel_runner.py \
+	tests/test_persistent_signed_a_optimal_contract.py \
+	tests/test_persistent_signed_a_optimal_schedule.py \
+	tests/test_persistent_signed_a_optimal_policy_gate.py \
+	tests/test_persistent_signed_a_optimal_runner.py \
 	tests/test_persistent_event_region_headroom.py \
 	tests/test_persistent_event_region_headroom_runtime.py \
 	tests/test_persistent_event_region_headroom_runner.py \

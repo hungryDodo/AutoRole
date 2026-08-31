@@ -205,3 +205,36 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   `5c421a4b4367420f269b6ddbecb09582166b23e39014286ac8be9d98f3e4d49f`) to the unified index,
   now 196 rows, 161 contract IDs, 679 unique artifacts and 251,316,369 referenced bytes. Admission,
   learner, fresh, Q7 and hardware remained unopened; final `make check` passed `382` tests.
+- 2026-08-31: Decomposed the two unstable periodic-kernel cases before defining a successor. The
+  retained kernel remained useful, while reporter coverage varied across public geometries. A
+  repository-wide exact search found no existing A-optimal/covariance-based public-geometry
+  acquisition implementation, so the next falsifier changes reporter selection rather than
+  retuning cadence, thresholds or the decoder.
+- 2026-08-31: Implemented the pending
+  `persistent_signed_public_a_optimal_kernel_train_v1` package. A frozen fixed-point covariance
+  update chooses four reporters in each of eight epochs using only public positions; no task,
+  fault, resource or transport outcomes enter the table. Nonreporting, non-relay nodes do not run
+  scout probes, and no assignment/control packets are sent.
+- 2026-08-31: Expanded the complete reference envelope to matched-direct, fit-selected static,
+  periodic and legal-local acquisition, each decoded by both sample-hold and the same fixed kernel.
+  The sample-hold and kernel static variants each select from the same five predeclared reporter
+  sets using only the two fit cases. The candidate also emits an exact same-trace sample-hold row.
+  The strict gate retains full
+  `64x20` denominators, `15%` case/aggregate gain, `5/6` case stability, whole-arm work/latency/
+  availability/padded-compute non-inferiority and Pareto non-domination.
+- 2026-08-31: Froze two new fit-only and six new screen seed bundles. Topology-only readiness found
+  all eight public radio graphs connected, rooted depth at most two, and schedule hashes
+  deterministic; no scientific tape was materialized. The canonical normalized config SHA-256 is
+  `17cdf371f44b7cb08adadce6a5df665d239a83691e7a89caf618d23b437fe320` and authority remains
+  `pending/false`.
+- 2026-08-31: Pre-execution static review found two pending-only defects before any outcome was
+  opened. The generic kernel bundle still rejected static traces despite the new decoder path, and
+  the public covariance forecast carried four temporary greedy-selection updates into the next
+  epoch in addition to all eight planned observations. Static kernel bundles are now accepted and
+  tested; greedy selection uses a scratch covariance while the eight-step forecast starts from the
+  true epoch prior.
+- 2026-08-31: Verification passed `91` new/related focused tests, `make check` passed `413`, and the
+  full host suite passed `1886` with `2` skipped. Compile, strict dry-run and `git diff --check`
+  passed; all handwritten files remain below 600 lines. The dry-run reports no task/fault/link/
+  resource/transport materialization, and the retained output is absent. No scientific run,
+  learner, fresh evaluation, Q7 or hardware action occurred.

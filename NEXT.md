@@ -50,11 +50,25 @@ legal-local trace. Pooled task gain versus strongest complete references was `25
 932-domain roster is consumed. Do not rescue it with cadence, kernel, threshold or seed changes,
 and do not open admission, learner, fresh, Q7, board or PPK2 stages.
 
-The first unfinished item is now a read-only decomposition of the two unstable cases and a
-repository-wide duplicate-mechanism audit. Any successor must retain the periodic-kernel result as
-a strong complete control, use new train-only cases, and introduce a materially new causal
-acquisition/value mechanism rather than an adjacent periodic schedule or threshold sweep. No new
-scientific runner is authorized until that mechanism has a falsifiable information/work advantage.
+The read-only decomposition and repository-wide duplicate-mechanism audit are now complete. The
+two misses point to reporter coverage/value instability rather than another kernel choice, and no
+existing A-optimal/covariance-based public-geometry acquisition implementation was found. The
+smallest new falsifier is therefore implemented as
+`persistent_signed_public_a_optimal_kernel_train_v1`.
+
+The candidate freezes a deterministic `8 epoch x 4 reporter` table from public positions and a
+fixed Q12 covariance model before any task, fault, resource or transport outcome exists. It sends
+no assignment messages, gives nonreporters no scout probes, and keeps
+`gaussian_sigma12m_q12` unchanged. Its envelope contains eight complete controls: matched-direct,
+fit-selected static, periodic and legal-local acquisition, each with sample-hold and the same fixed
+kernel. Two new fit cases and six new screen cases pass topology-only connected/H<=3 readiness.
+
+The software, strict pending runner and deterministic tests are complete, but the canonical
+contract remains `pending/false`; dry-run materializes only public geometry,
+radio topology and schedule, and no retained output exists. The next action is an independent
+pre-execution review. Do not authorize or execute the scientific screen before that review. Even a
+PASS would open only a separately designed paid dynamic-assignment stage, not a learner, fresh
+roster, Q7 continuation or hardware.
 
 ## Completed foundation
 

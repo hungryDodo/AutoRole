@@ -292,8 +292,8 @@ def decode_kernel_release_for_arm(
 
     require_loaded_kernel_filter_contract(contract)
     contract.require_tune_authority()
-    if expected_arm not in CONTROL_ORDER or expected_arm == "fit_grid_static_reporters_same_cut":
-        raise ValueError("kernel decoding requires one predeclared non-static trace")
+    if expected_arm not in CONTROL_ORDER:
+        raise ValueError("kernel decoding requires one predeclared scalar trace")
     trace = require_issued_kernel_trace(trace)
     released = require_issued_spatial_evaluation(trace.released)
     if (
@@ -308,9 +308,13 @@ def decode_kernel_release_for_arm(
         released.contract_config_sha256 != contract.config_sha256
         or released.arm_name != expected_arm
         or released.candidate_name is not None
-        or released.static_reporters is not None
     ):
         raise ValueError("kernel decoding requires the exact requested scalar trace")
+    if expected_arm == "fit_grid_static_reporters_same_cut":
+        if released.static_reporters not in contract.direct_screen.static_candidate_reporters:
+            raise ValueError("static kernel trace differs from the frozen reporter grid")
+    elif released.static_reporters is not None:
+        raise ValueError("only the static kernel trace may carry reporter identities")
     cases = {
         row.case_id: row
         for row in contract.fit_cases + contract.tune_cases + contract.admission_cases

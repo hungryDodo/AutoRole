@@ -81,6 +81,17 @@ cases cleared the casewise threshold, however, because the two misses improved j
 `10.652%`. The result is valid mixed evidence, but not task admission. Learner, fresh, Q7 and
 hardware remain closed.
 
+Read-only decomposition of the two unstable cases then isolated reporter coverage/value as the
+next falsifiable boundary. A new pending package,
+`persistent_signed_public_a_optimal_kernel_train_v1`, replaces the node-index periodic schedule
+with a deterministic public-geometry A-optimal reporter table while keeping the fixed sigma-12 Q12
+kernel. The table is computed before task, fault, resource or transport outcomes exist; it sends no
+control traffic and gives nonreporters no scout probes. Eight complete controls cover the four
+strong acquisition families with both sample-hold and the same kernel. All eight new public
+fit/screen topologies are connected with rooted depth at most two, and the dry-run does not
+materialize scientific tapes. This is implemented software only: authority remains
+`pending/false`, no retained output exists, and it is not a scientific result.
+
 ## What is established
 
 ### Simulator and accounting
@@ -153,6 +164,9 @@ negative. There is no broad target-independent transfer claim.
   produced a `25.836%` pooled gain versus strongest complete references, but the improvement was
   not case-stable: only `4/6` cases cleared `15%`. This remains below the frozen task-admission
   standard and does not authorize a learner or deployment continuation.
+- The public A-optimal reporter schedule has not been scientifically executed. Its implementation
+  and deterministic topology/schedule tests establish only a prospective, outcome-blind
+  acquisition falsifier; they do not establish task gain, dynamic roles or system Pareto value.
 - Several apparent gains depended on current global truth, future labels, sample-hold shortcuts or
   weak controls. Reporter selection, local thresholds, low-rank action factorization, synchronized
   predictors, harmonic decoding, slow resource modes and fixed relay leases all have terminal

@@ -205,3 +205,32 @@ startup-workflow compatibility events.
   decoder clue, but it cannot be promoted to task admission or rescued by changing cadence, kernel,
   threshold, seed or the `5/6` rule after outcome. A successor must explain cross-case acquisition
   coverage/value rather than simply repeat the same periodic schedule.
+
+## Public A-Optimal Acquisition Boundary
+
+- 2026-08-31: The periodic-kernel result repaired aggregate sensing/listening cost and showed a
+  `25.836%` pooled gain, but its `4/6` stability failure varied with reporter coverage. This makes a
+  prospectively frozen geometry-aware selection rule a different hypothesis from another cadence,
+  threshold, kernel or seed sweep.
+- 2026-08-31: The new A-optimal table is a public, outcome-blind topology artifact. It is derived
+  only from shared-world coordinates and frozen Q12 covariance/noise constants before task, fault,
+  resource or transport tapes exist. It must not read labels, current samples, fault state,
+  battery, delivery outcomes or case-specific fitted parameters.
+- 2026-08-31: This screen is deliberately not a dynamic assignment protocol. The full eight-epoch
+  reporter table is available as public topology state, carries no control-message work, and gives
+  sleeping nonreporters no free scout samples. A PASS could justify designing a separately paid
+  dynamic assignment mechanism; a STOP would make that added complexity unjustified under the
+  fixed task and decoder.
+- 2026-08-31: Fairness requires kernel-strengthened controls, not only legacy sample-hold controls.
+  Matched-direct, fit-selected static, periodic and legal-local acquisition therefore each appear
+  as complete sample-hold and fixed-kernel arms. The two static decoder variants independently
+  select from the same five predeclared reporter sets on the same two fit-only cases; neither is
+  forced to use the reporter set preferred by the other decoder. The strongest screen reference
+  contributes its entire task/work/latency row without cross-arm splicing.
+- 2026-08-31: Greedy A-optimal batch selection and epoch forecasting are separate operations. The
+  temporary posterior used to avoid choosing redundant reporters must not be carried into the
+  eight-step forecast, or each selected reporter is silently counted nine times. The final schedule
+  uses scratch covariance for selection and exactly eight planned sink/reporter updates per epoch.
+- 2026-08-31: Software readiness is not outcome evidence. The contract remains
+  `pending/false`; dry-run is public-geometry only, the retained output is
+  absent, and learner, fresh, Q7 and hardware continuations remain closed.
