@@ -22,6 +22,7 @@ CORE_TESTS := \
 	tests/test_persistent_signed_headroom_contract.py \
 	tests/test_persistent_signed_headroom_evaluation.py \
 	tests/test_persistent_signed_headroom_execution.py \
+	tests/test_persistent_signed_headroom_affordability.py \
 	tests/test_persistent_signed_headroom_runner.py \
 	tests/test_persistent_signed_legal_control.py \
 	tests/test_persistent_event_region_headroom.py \

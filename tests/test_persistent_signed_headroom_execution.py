@@ -126,6 +126,11 @@ def _mini_contract(*, drop_probability: float = 0.0, max_retries: int = 0):
     )
     return replace(
         base,
+        execution=replace(
+            base.execution,
+            review_status="go",
+            scientific_run_authorized=True,
+        ),
         protocol=protocol,
         canonical_json=canonical,
         config_sha256=hashlib.sha256(canonical.encode()).hexdigest(),
@@ -301,7 +306,13 @@ def test_recovery_clears_poison_state_and_immediately_uses_default_role() -> Non
     )
     assert role.scout and not role.reporter and not role.relay
     pre = _policy_input(1, 5, "pre_sense", local_reset=True)
-    assert power_intent_for(role, pre, contract.protocol) == PowerIntent.sleeping()
+    assert power_intent_for(
+        role,
+        pre,
+        contract.protocol,
+        previous_requested_intent=PowerIntent.sleeping(),
+        cost_model=contract.resource_cost,
+    ) == PowerIntent.sleeping()
     post = _policy_input(1, 5, "post_sense")
     assert fast_decision_for(
         role,
@@ -322,7 +333,13 @@ def test_recovery_clears_poison_state_and_immediately_uses_default_role() -> Non
     )
     assert legal_role.reporter and not legal_role.scout
     legal_pre = _policy_input(1, 5, "pre_sense", local_reset=True)
-    legal_intent = power_intent_for(legal_role, legal_pre, contract.protocol)
+    legal_intent = power_intent_for(
+        legal_role,
+        legal_pre,
+        contract.protocol,
+        previous_requested_intent=PowerIntent.sleeping(),
+        cost_model=contract.resource_cost,
+    )
     assert legal_intent.sense
     assert legal_intent.compute_tier == "tiny"
     assert legal_intent.radio_on

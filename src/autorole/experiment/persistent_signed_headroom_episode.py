@@ -51,7 +51,6 @@ from autorole.sim.physical_world import (
     PhysicalWorldSpec,
     RadioGraphSpec,
 )
-from autorole.sim.resource_accounting import ResourceCostModel
 
 
 @dataclass(frozen=True)
@@ -436,8 +435,7 @@ def build_signed_episode(
     document = contract.document
     physical = document["physical"]
     transport = document["transport"]
-    costs = document["resource_cost"]
-    assert isinstance(physical, dict) and isinstance(transport, dict) and isinstance(costs, dict)
+    assert isinstance(physical, dict) and isinstance(transport, dict)
     protocol = contract.protocol
     world = PhysicalWorld.generate(PhysicalWorldSpec(
         node_count=protocol.node_count,
@@ -515,7 +513,7 @@ def build_signed_episode(
             "good_to_bad_probability", "bad_to_good_probability",
         )
     })
-    cost_model = ResourceCostModel(**costs)
+    cost_model = contract.resource_cost
     initial = _initial_resource_state(contract)
     episode = CausalPhysicalEpisode(
         world,

@@ -21,6 +21,7 @@ from autorole.sim.episode_types import (
     PreSenseContext,
     ResourceState,
 )
+from autorole.sim.resource_accounting import ResourceCostModel
 
 
 PaidArm = Literal[
@@ -184,6 +185,7 @@ class NodeRecurrentState:
     paid_message_arrivals: int = 0
     local_reset_count: int = 0
     legal_last_attempt_q7: int | None = None
+    previous_requested_intent: PowerIntent = PowerIntent.sleeping()
 
     def __post_init__(self) -> None:
         for name in (
@@ -201,6 +203,8 @@ class NodeRecurrentState:
             or not -127 <= self.legal_last_attempt_q7 <= 127
         ):
             raise ValueError("legal_last_attempt_q7 must be signed Q7 or None")
+        if not isinstance(self.previous_requested_intent, PowerIntent):
+            raise ValueError("previous_requested_intent must be a PowerIntent")
 
     @classmethod
     def initial(cls, node_id: int) -> "NodeRecurrentState":
@@ -431,8 +435,42 @@ def _probe_due(role: NodeRole, step: int, protocol: ProtocolContract) -> bool:
     ) % protocol.cadence_steps
 
 
+def power_intent_battery_cost(
+    intent: PowerIntent,
+    previous_requested_intent: PowerIntent,
+    cost_model: ResourceCostModel,
+) -> int:
+    """Exact signed-policy projection of the controller's pre-sense cost."""
+
+    if not isinstance(intent, PowerIntent) or not isinstance(
+        previous_requested_intent, PowerIntent
+    ):
+        raise TypeError("intent history must contain PowerIntent values")
+    if not isinstance(cost_model, ResourceCostModel):
+        raise TypeError("cost_model must be ResourceCostModel")
+    listen_quanta = (
+        (intent.listen_us + cost_model.listen_quantum_us - 1)
+        // cost_model.listen_quantum_us
+        if intent.listen_us else 0
+    )
+    return (
+        int(intent.sense) * cost_model.battery_per_sensing_op
+        + cost_model.compute_units(intent.compute_tier)
+        * cost_model.battery_per_compute_unit
+        + int(intent.radio_on) * cost_model.battery_per_radio_wakeup
+        + listen_quanta * cost_model.battery_per_listen_quantum
+        + int(intent != previous_requested_intent)
+        * cost_model.battery_per_mode_switch
+    )
+
+
 def power_intent_for(
-    role: NodeRole, observation: NodePolicyInput, protocol: ProtocolContract
+    role: NodeRole,
+    observation: NodePolicyInput,
+    protocol: ProtocolContract,
+    *,
+    previous_requested_intent: PowerIntent,
+    cost_model: ResourceCostModel,
 ) -> PowerIntent:
     if observation.phase != "pre_sense" or observation.node_id != role.node_id:
         raise ValueError("power intent requires this role's pre-sense input")
@@ -444,17 +482,45 @@ def power_intent_for(
     listen = min(protocol.listen_window_us, observation.limits.max_listen_us) if radio else 0
     relay = role.relay and radio and listen > 0 and observation.limits.can_relay
     compute = "tiny" if sense and observation.limits.can_tiny_compute else "none"
-    if not (sense or radio or compute != "none"):
-        return PowerIntent.sleeping()
-    return PowerIntent(
-        sleep=False,
-        sense=sense,
-        compute_tier=compute,
-        radio_on=radio,
-        listen_us=listen,
-        relay_ready=relay,
-        hop_limit=min(protocol.max_hops, observation.limits.max_hops) if radio else 0,
+    desired = (
+        PowerIntent(
+            sleep=False,
+            sense=sense,
+            compute_tier=compute,
+            radio_on=radio,
+            listen_us=listen,
+            relay_ready=relay,
+            hop_limit=(
+                min(protocol.max_hops, observation.limits.max_hops) if radio else 0
+            ),
+        )
+        if sense or radio or compute != "none" else PowerIntent.sleeping()
     )
+    if power_intent_battery_cost(
+        desired, previous_requested_intent, cost_model
+    ) <= observation.battery_units:
+        return desired
+    sleeping = PowerIntent.sleeping()
+    if (
+        not observation.limits.can_sleep
+        or power_intent_battery_cost(
+            sleeping, previous_requested_intent, cost_model
+        ) > observation.battery_units
+    ):
+        raise ValueError(
+            "desired power intent and sleeping fallback exceed remaining battery"
+        )
+    return sleeping
+
+
+def record_committed_power_intent(
+    state: NodeRecurrentState, intent: PowerIntent
+) -> NodeRecurrentState:
+    """Advance own requested-intent history only after the episode commits it."""
+
+    if not isinstance(state, NodeRecurrentState) or not isinstance(intent, PowerIntent):
+        raise TypeError("committed power history requires state and PowerIntent")
+    return replace(state, previous_requested_intent=intent)
 
 
 def fast_decision_for(
@@ -525,5 +591,6 @@ __all__ = [
     "NodeRole", "NodeRouteSlice", "PaidArm", "arm_includes_messages", "consume_post_input",
     "consume_pre_input", "fast_decision_for", "power_intent_for",
     "project_node_policy_input", "resource_state_for_role", "transition_epoch_role",
+    "power_intent_battery_cost", "record_committed_power_intent",
     "record_legal_attempt_value", "recovery_default_role",
 ]

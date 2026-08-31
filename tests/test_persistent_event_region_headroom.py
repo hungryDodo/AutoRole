@@ -14,6 +14,7 @@ import pytest
 from autorole.experiment import persistent_event_region_headroom_execution as execution
 from autorole.experiment import persistent_event_region_headroom_fit as fit_module
 from autorole.experiment import persistent_event_region_headroom_diagnostics as diagnostics
+from autorole.experiment import persistent_event_region_headroom as contract_module
 from autorole.experiment.persistent_event_region_headroom import (
     FUTURE_ARM,
     PHYSICAL_GATE_AXES,
@@ -68,18 +69,25 @@ RUNNER = ROOT / "scripts/run_persistent_event_region_headroom.py"
 @pytest.fixture(scope="module")
 def contract():
     loaded = load_contract(CONTRACT)
+    assert not loaded.actual_authorized
+    return loaded
+
+
+@pytest.fixture(scope="module")
+def go_contract(tmp_path_factory):
+    payload = json.loads(CONTRACT.read_text(encoding="utf-8"))
+    payload["authorization"]["review_status"] = "go"
+    payload["authorization"]["scientific_run_authorized"] = True
+    path = tmp_path_factory.mktemp("event-authority") / "go.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    loaded = load_contract(path)
     assert loaded.actual_authorized
     return loaded
 
 
 @pytest.fixture(scope="module")
-def pending_contract(tmp_path_factory):
-    payload = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    payload["authorization"]["review_status"] = "pending_independent_review"
-    payload["authorization"]["scientific_run_authorized"] = False
-    path = tmp_path_factory.mktemp("event-authority") / "pending.json"
-    path.write_text(json.dumps(payload), encoding="utf-8")
-    return load_contract(path)
+def pending_contract(contract):
+    return contract  # Canonical pending poison fixture.
 
 
 def test_complete_contract_hash_locks_cases_arms_gates_and_stop(tmp_path: Path) -> None:
@@ -88,6 +96,7 @@ def test_complete_contract_hash_locks_cases_arms_gates_and_stop(tmp_path: Path) 
         ("admission seed", lambda row: row["admission_cases"][0].__setitem__("event_seed", 999)),
         ("interval count", lambda row: row["admission_cases"][0].__setitem__("expected_link_intervals", 9)),
         ("arm boundary", lambda row: row["arms"][0].__setitem__("information", "free truth")),
+        ("battery projection", lambda row: row["actions_decoder"].__setitem__("battery_projection", "axis mask only")),
         ("S8 legal constant", lambda row: row["actions_decoder"]["strong_legal_history_control"].__setitem__("fault_hazard", 0.01)),
         ("gate", lambda row: row["gates"].__setitem__("minimum_case_wins", 4)),
         ("stop", lambda row: row.__setitem__("stop_rule", "continue")),
@@ -102,11 +111,31 @@ def test_complete_contract_hash_locks_cases_arms_gates_and_stop(tmp_path: Path) 
         assert label
 
 
-def test_actual_authority_is_atomic_and_checked_inside_public_api(
-    contract, pending_contract, tmp_path: Path, monkeypatch,
+def test_battery_projection_parser_requires_exact_text_after_document_hash(
+    tmp_path: Path, monkeypatch,
 ) -> None:
-    assert contract.actual_authorized
-    contract.require_actual_authority()
+    payload = json.loads(CONTRACT.read_text(encoding="utf-8"))
+    payload["actions_decoder"]["battery_projection"] = "axis mask only"
+    normalized = json.loads(json.dumps(payload))
+    normalized["authorization"]["review_status"] = "pending_independent_review"
+    normalized["authorization"]["scientific_run_authorized"] = False
+    canonical = json.dumps(
+        normalized, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")
+    monkeypatch.setattr(
+        contract_module, "FROZEN_DOCUMENT_SHA256", hashlib.sha256(canonical).hexdigest(),
+    )
+    path = tmp_path / "rehashed-invalid-projection.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="whole-intent battery projection"):
+        load_contract(path)
+
+
+def test_actual_authority_is_atomic_and_checked_inside_public_api(
+    contract, go_contract, pending_contract, tmp_path: Path, monkeypatch,
+) -> None:
+    assert not contract.actual_authorized and pending_contract is contract
+    go_contract.require_actual_authority()
 
     with pytest.raises(RuntimeError, match="review_status=go"):
         pending_contract.require_actual_authority()
@@ -143,7 +172,7 @@ def test_actual_authority_is_atomic_and_checked_inside_public_api(
 
     monkeypatch.setattr(execution, "fit_reference", reached_fit)
     with pytest.raises(ReachedFit):
-        execution.run_headroom_experiment(contract)
+        execution.run_headroom_experiment(go_contract)
 
 
 def test_every_public_scored_arm_and_diagnostic_requires_authority(
@@ -269,8 +298,9 @@ def _passing_rows(contract):
 
 
 def test_whole_arm_gate_passes_and_privileged_or_mixed_environment_is_rejected(
-    contract,
+    go_contract,
 ) -> None:
+    contract = go_contract
     rows = _passing_rows(contract)
     result = evaluate_admission(contract, rows)
     assert result["decision"] == "GO_DESIGN"
@@ -301,30 +331,30 @@ def test_whole_arm_gate_passes_and_privileged_or_mixed_environment_is_rejected(
         evaluate_admission(contract, list(rows) + [diagnostic])
 
 
-def test_five_case_wins_cannot_hide_a_failed_aggregate_task_gate(contract) -> None:
-    rows = _passing_rows(contract)
-    for case_index, case in enumerate(contract.admission_cases):
+def test_five_case_wins_cannot_hide_a_failed_aggregate_task_gate(go_contract) -> None:
+    rows = _passing_rows(go_contract)
+    for case_index, case in enumerate(go_contract.admission_cases):
         target_loss = 0.84 if case_index < 5 else 2.0
         for index, row in enumerate(rows):
             if row.case_id == case.case_id and row.arm == "paid_h3_persistent":
                 rows[index] = replace(row, primary_loss=target_loss)
             elif row.case_id == case.case_id and row.arm == "no_messages":
                 rows[index] = replace(row, primary_loss=target_loss + 0.1)
-    result = evaluate_admission(contract, rows)
+    result = evaluate_admission(go_contract, rows)
     assert result["gates"]["paired_case_wins"] is True
     assert result["gates"]["aggregate_task_gain_15_percent"] is False
     assert result["decision"] == "STOP"
 
 
-def test_aggregate_message_effect_requires_five_paired_case_effects(contract) -> None:
-    rows = _passing_rows(contract)
+def test_aggregate_message_effect_requires_five_paired_case_effects(go_contract) -> None:
+    rows = _passing_rows(go_contract)
     for index, row in enumerate(rows):
         if row.arm == "no_messages":
             rows[index] = replace(
                 row,
                 primary_loss=(0.94 if row.case_id == "admission_1" else 0.8),
             )
-    result = evaluate_admission(contract, rows)
+    result = evaluate_admission(go_contract, rows)
     assert result["gates"]["messages_remove_ten_percent_gain"] is True
     assert result["message_gain_removed_passing_cases"] == 1
     assert (
@@ -363,8 +393,9 @@ def test_observability_ceilings_are_hard_typed_and_work_free(contract) -> None:
     ),
 )
 def test_retry_planned_and_failure_regressions_fail_independently(
-    contract, field: str, value: int, failed_gate: str,
+    go_contract, field: str, value: int, failed_gate: str,
 ) -> None:
+    contract = go_contract
     rows = _passing_rows(contract)
     target = rows[0]
     replacements = {"physical": 5, "realized": 5, "planned": 5, "delivered": 9}
@@ -398,8 +429,9 @@ def test_arm_case_result_rejects_zero_route_denominator(contract) -> None:
 
 
 def test_gate_rejects_contract_or_denominator_mix_and_stops_availability_poison(
-    contract,
+    go_contract,
 ) -> None:
+    contract = go_contract
     rows = _passing_rows(contract)
     target = rows[0]
     mixed_contract = list(rows)
@@ -445,8 +477,9 @@ def test_gate_rejects_contract_or_denominator_mix_and_stops_availability_poison(
     ),
 )
 def test_gate_rejects_forged_no_message_replay(
-    contract, field: str, value,
+    go_contract, field: str, value,
 ) -> None:
+    contract = go_contract
     rows = _passing_rows(contract)
     index = next(row for row, value_row in enumerate(rows) if value_row.arm == "no_messages")
     intervention = rows[index]
@@ -459,7 +492,7 @@ def test_gate_rejects_forged_no_message_replay(
 
 
 def test_fit_reference_never_constructs_an_admission_case(
-    contract, monkeypatch,
+    go_contract, monkeypatch,
 ) -> None:
     calls = []
     original = fit_module.build_case_runtime
@@ -469,15 +502,15 @@ def test_fit_reference_never_constructs_an_admission_case(
         return original(current_contract, case)
 
     monkeypatch.setattr(fit_module, "build_case_runtime", tracked)
-    fitted = fit_reference(contract)
+    fitted = fit_reference(go_contract)
     assert calls == ["fit"] * 4 + ["tune"] * 2
     assert len(fitted.static_reporters) == 5 and fitted.threshold_q7 in (16, 32, 48, 64)
 
 
 def test_replaced_fit_capability_is_rejected_before_rollout(
-    contract, monkeypatch,
+    go_contract, monkeypatch,
 ) -> None:
-    fitted = fit_reference(contract)
+    fitted = fit_reference(go_contract)
     rollout_calls = 0
 
     def forbidden_rollout(*_args, **_kwargs):
@@ -495,7 +528,7 @@ def test_replaced_fit_capability_is_rejected_before_rollout(
     for poisoned in poisons:
         with pytest.raises(ValueError, match="fit_reference-issued"):
             execution.run_paid_arm(
-                contract, contract.admission_cases[0],
+                go_contract, go_contract.admission_cases[0],
                 poisoned, "paid_h3_persistent",
             )
     assert rollout_calls == 0

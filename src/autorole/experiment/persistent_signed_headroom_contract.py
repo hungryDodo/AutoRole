@@ -13,15 +13,26 @@ import json
 from pathlib import Path
 from typing import Literal, Mapping
 
+from autorole.sim.resource_accounting import ResourceCostModel
+
 
 SCHEMA = "autorole.persistent-signed-paid-h3-headroom-train.v1"
 DESIGN_BASE_COMMIT = "48590f9a8a4cf4009bf4fc2b5272cf90b8bf3166"
 # SHA of the complete canonical config after normalizing only the two review-GO
 # fields back to their pending values.  Thus review may authorize execution, but
 # no task, seed, arm, physical, transport, cost, decoder, or gate field can drift.
-FROZEN_DESIGN_SHA256 = "3b1cea16ec2cecc2dd97cb4f0631ffe3077a21285415875d8b437937bc5ad98e"
+FROZEN_DESIGN_SHA256 = "f88f19eac33edc1b4fe25203295ca28ff0f0595745e41ed241d4eb3e5b4aa4f7"
 FROZEN_NODE_COUNT = 20
 FROZEN_STEPS = 64
+POWER_AFFORDABILITY_RULE = (
+    "all_paid_arms_exactly_cost_the_complete_desired_PowerIntent_from_own_"
+    "pre_sense_battery_own_last_successfully_all_node_committed_requested_"
+    "PowerIntent_and_frozen_ResourceCostModel;local_reset_restores_previous_"
+    "requested_intent_to_sleeping;if_desired_is_unaffordable_choose_"
+    "PowerIntent.sleeping_only_when_its_exact_transition_cost_is_affordable_"
+    "else_fail_before_any_current_truth_read;previous_requested_intent_"
+    "advances_only_after_successful_all_node_power_commit"
+)
 ARM_ORDER = (
     "paid_h3_persistent",
     "matched_direct",
@@ -250,6 +261,7 @@ class SignedHeadroomContract:
     design_base_commit: str
     execution: ExecutionContract
     protocol: ProtocolContract
+    resource_cost: ResourceCostModel
     gate: GateContract
     fit_cases: tuple[SeedCase, ...]
     admission_cases: tuple[SeedCase, ...]
@@ -420,6 +432,16 @@ def _parse_gate(document: Mapping[str, object]) -> GateContract:
     return gate
 
 
+def _parse_resource_cost(document: Mapping[str, object]) -> ResourceCostModel:
+    value = _mapping(document["resource_cost"], "resource_cost")
+    fields = tuple(ResourceCostModel.__dataclass_fields__)
+    _keys(value, fields, "resource_cost")
+    return ResourceCostModel(**{
+        field: _integer(value[field], f"resource_cost.{field}")
+        for field in fields
+    })
+
+
 def _validate_accounting(document: Mapping[str, object]) -> None:
     value = _mapping(document["accounting_contract"], "accounting_contract")
     _keys(value, ("primary_six_requested_axes", "realized_guard_axes", "transport_guard_axes", "layer_rule"), "accounting_contract")
@@ -481,6 +503,7 @@ def load_signed_headroom_contract(path: str | Path) -> SignedHeadroomContract:
     ):
         raise ValueError("review status and scientific authority must change atomically")
     protocol = _parse_protocol(root)
+    resource_cost = _parse_resource_cost(root)
     gate = _parse_gate(root)
     _validate_accounting(root)
     _validate_prediction_availability(root)
@@ -509,6 +532,8 @@ def load_signed_headroom_contract(path: str | Path) -> SignedHeadroomContract:
             raise ValueError(f"observation contract must forbid {token}")
     if observation.get("consumer") != "node_0_sink_only":
         raise ValueError("the only primary prediction consumer must be node 0")
+    if observation.get("power_affordability") != POWER_AFFORDABILITY_RULE:
+        raise ValueError("observation_contract.power_affordability differs")
     latency = _mapping(root["latency_contract"], "latency_contract")
     if latency.get("population") != "every_requested_task_route" or latency.get("quantile") != "nearest_rank_p99":
         raise ValueError("latency must include every requested task route with nearest-rank p99")
@@ -529,6 +554,7 @@ def load_signed_headroom_contract(path: str | Path) -> SignedHeadroomContract:
         design_base_commit=commit,
         execution=execution,
         protocol=protocol,
+        resource_cost=resource_cost,
         gate=gate,
         fit_cases=fit,
         admission_cases=admission,
@@ -540,7 +566,7 @@ def load_signed_headroom_contract(path: str | Path) -> SignedHeadroomContract:
 
 __all__ = [
     "ABLATION_SOURCES", "ARM_ORDER", "CONTROL_ORDER", "MESSAGE_ABLATION_ARM",
-    "PERSISTENCE_ABLATION_LABEL", "REALIZED_AXES",
+    "PERSISTENCE_ABLATION_LABEL", "POWER_AFFORDABILITY_RULE", "REALIZED_AXES",
     "REQUESTED_AXES", "TRANSPORT_AXES", "FROZEN_NODE_COUNT", "FROZEN_STEPS",
     "ArmContract", "GateContract",
     "ProtocolContract", "SeedCase", "SignedHeadroomContract",

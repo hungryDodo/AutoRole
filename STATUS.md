@@ -30,14 +30,21 @@ transport ledgers. Two bounded train-only headroom packages now sit on that seam
 field reconstruction and persistent event-region detection/localization. Both freeze paid-H3
 primary arms, strong whole-arm controls, fit/admission separation, full denominators, message and
 persistence ablations, and separate requested/realized/transport accounting. Independent review
-found no remaining pre-execution P0; this is `GO_FOR_REVIEW`, not scientific authorization or a
-positive result.
+found no remaining pre-execution P0 after a combined-action affordability repair; this is
+`GO_FOR_REVIEW`, not scientific authorization or a positive result.
 
-The broad host regression passes with `1722 passed, 2 skipped`; the compact gate passes with
-`249 passed`; signed and event focused suites pass `40` and `35` tests respectively. Both dry-runs report
-`scientific_run=false`; no output, experiment-index row, learner, fresh roster or hardware activity
-was created. PPK2 remains disconnected. Work is paused at this pre-execution boundary pending owner
-direction.
+The first temporarily authorized signed-field invocation stopped in its fit roster before output:
+its policy combined separately legal sensing/compute/radio/listen axes into a request that exceeded
+the remaining logical battery. This was a pre-publication infrastructure failure, not a scientific
+result; the event task was not executed. Both packages now price the complete requested intent with
+the controller's frozen cost model and advance intent history only after successful all-node power
+commit. Their canonical contracts are relocked to `pending_independent_review/false`.
+
+The broad host regression passes with `1741 passed, 2 skipped`; the compact gate passes with
+`268 passed`; signed and event focused suites pass `46` and `48` tests respectively. Both dry-runs
+report `scientific_run=false`; no retained output, experiment-index row, learner, fresh roster or
+hardware activity was created. PPK2 remains disconnected. Work is paused at this pre-execution
+boundary pending owner direction.
 
 ## What is established
 

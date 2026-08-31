@@ -64,3 +64,13 @@ startup-workflow compatibility events.
 - 2026-08-30: `GO_FOR_REVIEW` means the frozen software design has no known pre-execution P0. It is
   not authorization to run, not task headroom evidence and not a role claim. Both contracts remain
   pending/false, and the absence of an experiment-index row is intentional.
+- 2026-08-30: Per-axis action masks do not guarantee that the combined requested action is
+  affordable. A policy must price sensing, compute, radio wake, ceiling-quantized listen time and
+  requested-intent mode switching together before the paid-sensing cut, using the same frozen
+  `ResourceCostModel` as the controller.
+- 2026-08-30: Policy intent history is transactional evidence state: it may advance only after the
+  all-node power commitment succeeds, and recovery must reset it when the resource controller
+  resets its volatile requested-intent history. Falling back to sleep must itself be priced.
+- 2026-08-30: The stopped signed-field invocation exposed no retained task result and published no
+  evaluator output. It cannot be interpreted as a positive or negative headroom outcome; the event
+  task was deliberately left unexecuted while the shared defect was repaired.

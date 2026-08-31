@@ -9,6 +9,7 @@ import math
 import numpy as np
 
 from autorole.experiment.persistent_event_region_headroom import (
+    EVENT_RESOURCE_COST_MODEL,
     RESULT_ARMS,
     ROLE_ACTIONS,
     TARGET_ARM,
@@ -55,10 +56,30 @@ from autorole.experiment.persistent_event_region_headroom_replay import (
 from autorole.experiment.persistent_event_region_headroom_policy import (
     LocalDeliveryHistory,
 )
-from autorole.sim.episode_types import ActionMask, FastDecision, PowerIntent
+from autorole.sim.episode_types import (
+    ActionMask, FastDecision, PowerIntent, validate_power_intent,
+)
 
 
 PredictionRow = FrozenEventPrediction
+
+
+def _power_intent_battery_cost(intent: PowerIntent, previous: PowerIntent) -> int:
+    """Price one event pre-sense request exactly like ResourceController."""
+
+    if not isinstance(intent, PowerIntent) or not isinstance(previous, PowerIntent):
+        raise TypeError("event battery pricing requires two PowerIntent values")
+    costs = EVENT_RESOURCE_COST_MODEL
+    listen_quanta = (
+        math.ceil(intent.listen_us / costs.listen_quantum_us) if intent.listen_us else 0
+    )
+    return (
+        int(intent.sense) * costs.battery_per_sensing_op
+        + costs.compute_units(intent.compute_tier) * costs.battery_per_compute_unit
+        + int(intent.radio_on) * costs.battery_per_radio_wakeup
+        + listen_quanta * costs.battery_per_listen_quantum
+        + int(intent != previous) * costs.battery_per_mode_switch
+    )
 
 
 class LocalNodeActor:
@@ -85,6 +106,8 @@ class LocalNodeActor:
         self.role: str | None = None
         self.last_sent_q7: int | None = None
         self.delivery_history = LocalDeliveryHistory(node_id)
+        self._previous_requested_intent = PowerIntent.sleeping()
+        self._pending_power: tuple[int, PowerIntent] | None = None
 
     def choose_power(
         self, feature: LocalPlannerFeature, mask: ActionMask
@@ -96,6 +119,8 @@ class LocalNodeActor:
             raise TypeError("actor mask must be ActionMask")
         if feature.local_reset:
             self.role, self.last_sent_q7 = "sentinel", None
+            self._previous_requested_intent = PowerIntent.sleeping()
+            self._pending_power = None
         if self.arm == "legal_heuristic":
             self.delivery_history.observe_pre(feature)
         candidate = self._candidate(feature)
@@ -105,22 +130,36 @@ class LocalNodeActor:
             persistent=persistent,
         )
         if self.role == "sleep" and mask.can_sleep:
-            return PowerIntent.sleeping()
-        sense = self.role in ("sentinel", "reporter") and mask.can_sense
-        tier = "tiny" if "tiny" in mask.compute_tiers else "none"
-        radio = mask.can_radio and mask.max_listen_us > 0
-        listen = min(100000, mask.max_listen_us) if radio else 0
-        hops = min(3, mask.max_hops) if radio else 0
-        relay = (
-            self.node_id != 0 and radio and listen > 0 and hops > 0
-            and mask.can_relay and self.role != "sleep"
-        )
-        if not (sense or tier != "none" or radio):
-            return PowerIntent.sleeping()
-        return PowerIntent(
-            sleep=False, sense=sense, compute_tier=tier, radio_on=radio,
-            listen_us=listen, relay_ready=relay, hop_limit=hops,
-        )
+            desired = PowerIntent.sleeping()
+        else:
+            sense = self.role in ("sentinel", "reporter") and mask.can_sense
+            tier = "tiny" if "tiny" in mask.compute_tiers else "none"
+            radio = mask.can_radio and mask.max_listen_us > 0
+            listen = min(100000, mask.max_listen_us) if radio else 0
+            hops = min(3, mask.max_hops) if radio else 0
+            relay = (
+                self.node_id != 0 and radio and listen > 0 and hops > 0
+                and mask.can_relay and self.role != "sleep"
+            )
+            desired = (
+                PowerIntent.sleeping()
+                if not (sense or tier != "none" or radio)
+                else PowerIntent(
+                    sleep=False, sense=sense, compute_tier=tier, radio_on=radio,
+                    listen_us=listen, relay_ready=relay, hop_limit=hops,
+                )
+            )
+        return self._affordable_power(feature, mask, desired)
+
+    def commit_power(self, step: int, intent: PowerIntent) -> None:
+        """Advance requested-intent history only after the all-node power cut."""
+
+        if type(step) is not int or step < 0 or not isinstance(intent, PowerIntent):
+            raise TypeError("committed power requires a step and PowerIntent")
+        if self._pending_power != (step, intent):
+            raise ValueError("committed power does not match this actor's pending intent")
+        self._previous_requested_intent = intent
+        self._pending_power = None
 
     def choose_fast(
         self,
@@ -184,6 +223,25 @@ class LocalNodeActor:
         if negative_ack:
             return "relay"
         return "sentinel" if (feature.step + self.node_id) % 3 == 0 else "relay"
+
+    def _affordable_power(
+        self, feature: LocalPlannerFeature, mask: ActionMask, desired: PowerIntent,
+    ) -> PowerIntent:
+        validate_power_intent(desired, mask)
+        chosen = desired
+        if _power_intent_battery_cost(
+            desired, self._previous_requested_intent
+        ) > feature.battery_units:
+            chosen = PowerIntent.sleeping()
+            validate_power_intent(chosen, mask)
+            if _power_intent_battery_cost(
+                chosen, self._previous_requested_intent
+            ) > feature.battery_units:
+                raise ValueError(
+                    "event actor has no affordable power intent before current truth"
+                )
+        self._pending_power = (feature.step, chosen)
+        return chosen
 
     def _validate_feature(self, feature: LocalPlannerFeature) -> None:
         if not isinstance(feature, LocalPlannerFeature) or feature.node_id != self.node_id:
@@ -317,6 +375,9 @@ def _run_paid_arm(
         else:
             intents = replay_step.intents
         post = rollout.commit_power_intents(intents)
+        if not replaying:
+            for actor, intent in zip(actors, intents, strict=True):
+                actor.commit_power(rollout.step, intent)
         sink_feature = local_planner_feature(
             post[0].observation, messages_enabled=not replaying,
         )
@@ -427,6 +488,8 @@ def run_privileged_union(
             for node, actor in enumerate(actors)
         )
         post = rollout.commit_power_intents(intents)
+        for actor, intent in zip(actors, intents, strict=True):
+            actor.commit_power(rollout.step, intent)
 
         def produce_union_prediction() -> PredictionRow:
             nonlocal center

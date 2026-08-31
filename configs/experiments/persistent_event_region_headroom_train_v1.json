@@ -5,8 +5,8 @@
   "evidence_class": "synthetic_train_only_same_information_headroom",
   "authorization": {
     "dry_run": true,
-    "review_status": "go",
-    "scientific_run_authorized": true,
+    "review_status": "pending_independent_review",
+    "scientific_run_authorized": false,
     "learner": false,
     "fresh_cases": false,
     "hardware": false,
@@ -97,6 +97,7 @@
     "planner_input": "one LocalPlannerFeature only; peer values only in episode-delivered delayed CausalMessage and keyed hop feedback; no all-node tuple, episode, tape, fault, link, harvest regime, same-step delivery, unsensed sample, or future",
     "shared_candidate_rule": "same train-only conditional-value table, four action templates, feature bins, parameter count, tiny compute charge, H3 routing, packet codec and decoder for paid_h3_persistent and matched_direct",
     "persistent_rule": "paid_h3_persistent applies the shared candidate only at step mod 8 equals 0 and holds it for the epoch; matched_direct applies that same candidate every step; this cadence hold is their sole semantic difference",
+    "battery_projection": "every recomputed paid/control actor prices its complete desired PowerIntent from only its own battery, its own previous requested PowerIntent and the frozen event ResourceCostModel; an unaffordable desired intent becomes sleeping only when the exact sleeping transition cost is affordable, otherwise execution fails before current truth; previous requested intent advances only after the all-node power commit succeeds and local_reset restores sleeping; no_messages exactly replays target intents",
     "outage_reset": "node outage clears volatile decoder/action history; recovery starts sentinel",
     "power_actions": ["sentinel", "reporter", "relay", "sleep"],
     "fast_action": "silent or one immutable <=4-byte task/control payload with stable semantic slot, destination and H<=3; origin never claims relay work",

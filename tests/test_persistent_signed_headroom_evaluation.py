@@ -4,6 +4,7 @@ from dataclasses import replace
 import hashlib
 import json
 from pathlib import Path
+import tempfile
 
 import pytest
 
@@ -45,7 +46,18 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = (
     ROOT / "configs/experiments/persistent_signed_paid_h3_headroom_train_v1.json"
 )
-CONFIG_SHA256 = load_signed_headroom_contract(CONFIG).config_sha256
+
+
+def _authorized_document() -> dict[str, object]:
+    document = json.loads(CONFIG.read_text(encoding="utf-8"))
+    document["execution"]["review_status"] = "go"
+    document["execution"]["scientific_run_authorized"] = True
+    return document
+
+
+CONFIG_SHA256 = hashlib.sha256(json.dumps(
+    _authorized_document(), sort_keys=True, separators=(",", ":"), allow_nan=False,
+).encode("utf-8")).hexdigest()
 
 
 def _result(
@@ -88,7 +100,11 @@ def _result(
 
 
 def _canonical_contract():
-    contract = load_signed_headroom_contract(CONFIG)
+    document = _authorized_document()
+    with tempfile.TemporaryDirectory() as directory:
+        path = Path(directory) / "authorized.json"
+        path.write_text(json.dumps(document), encoding="utf-8")
+        contract = load_signed_headroom_contract(path)
     assert contract.execution.actual_authorized
     return contract
 

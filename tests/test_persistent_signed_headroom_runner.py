@@ -40,8 +40,6 @@ def test_runner_pending_review_blocks_actual_before_output(tmp_path: Path) -> No
         ROOT / "configs/experiments/persistent_signed_paid_h3_headroom_train_v1.json"
     )
     document = json.loads(source.read_text(encoding="utf-8"))
-    document["execution"]["review_status"] = "pending_independent_review"
-    document["execution"]["scientific_run_authorized"] = False
     pending = tmp_path / "pending.json"
     pending.write_text(json.dumps(document), encoding="utf-8")
     with pytest.raises(RuntimeError, match="review_status=go"):
@@ -51,7 +49,7 @@ def test_runner_pending_review_blocks_actual_before_output(tmp_path: Path) -> No
     )
 
     contract = load_signed_headroom_contract(source)
-    assert contract.execution.actual_authorized
+    assert not contract.execution.actual_authorized
     output = ROOT / contract.execution.retained_output_path
     assert not output.exists()
     assert not output.is_symlink()

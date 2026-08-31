@@ -69,7 +69,28 @@ from autorole.sim.resource_accounting import ResourceCostModel
 
 
 SCHEMA = "autorole.persistent-event-region-headroom-contract.v1"
-FROZEN_DOCUMENT_SHA256 = "334bbf9c4a77c0cdb3990a00e6a52abcc036af580b1d3039e123ad330c3a0b84"
+FROZEN_DOCUMENT_SHA256 = "7324dc9ca764eb6f70f7ba19dae6c255120a0a4e57db8b8420ac7f7492a59ed3"
+BATTERY_PROJECTION = (
+    "every recomputed paid/control actor prices its complete desired PowerIntent "
+    "from only its own battery, its own previous requested PowerIntent and the "
+    "frozen event ResourceCostModel; an unaffordable desired intent becomes "
+    "sleeping only when the exact sleeping transition cost is affordable, "
+    "otherwise execution fails before current truth; previous requested intent "
+    "advances only after the all-node power commit succeeds and local_reset "
+    "restores sleeping; no_messages exactly replays target intents"
+)
+EVENT_RESOURCE_COST_MODEL = ResourceCostModel(
+    tiny_compute_units=1,
+    rich_compute_units=4,
+    relay_compute_units_per_logical_byte_hop=1,
+    battery_per_sensing_op=2,
+    battery_per_compute_unit=1,
+    battery_per_radio_wakeup=1,
+    listen_quantum_us=10000,
+    battery_per_listen_quantum=1,
+    battery_per_tx_byte=1,
+    battery_per_mode_switch=1,
+)
 TARGET_ARM = "paid_h3_persistent"
 PRIVILEGED_ARM = "causal_global_union"
 FUTURE_ARM = "future_aware_global"
@@ -333,10 +354,12 @@ def load_contract(path: Path) -> EventHeadroomContract:
     actions = payload["actions_decoder"]
     _exact_keys(actions, {
         "causal_cut", "planner_input", "shared_candidate_rule", "persistent_rule",
-        "outage_reset", "power_actions", "fast_action", "decoder",
+        "battery_projection", "outage_reset", "power_actions", "fast_action", "decoder",
         "prediction_row", "no_messages_intervention", "strong_legal_history_control",
         "privileged_ceiling", "future_aware_ceiling",
     }, "actions_decoder")
+    if actions["battery_projection"] != BATTERY_PROJECTION:
+        raise ValueError("event whole-intent battery projection changed")
     expected_legal = {
         "lineage_index_id": S8_INDEX_ID,
         "lineage_contract_path": S8_CONTRACT_PATH,
@@ -431,14 +454,6 @@ def build_case_runtime(
         tx_budget_bytes=128, relay_budget_logical_byte_hops=64,
         max_payload_bytes=4, max_hops=3,
     )
-    costs = ResourceCostModel(
-        tiny_compute_units=1, rich_compute_units=4,
-        relay_compute_units_per_logical_byte_hop=1,
-        battery_per_sensing_op=2, battery_per_compute_unit=1,
-        battery_per_radio_wakeup=1, listen_quantum_us=10000,
-        battery_per_listen_quantum=1, battery_per_tx_byte=1,
-        battery_per_mode_switch=1,
-    )
     radio_values = {
         "bitrate_bps": 250000, "frame_overhead_bytes": 9, "ack_bytes": 5,
         "propagation_delay_us": 1, "ack_turnaround_us": 192,
@@ -457,7 +472,8 @@ def build_case_runtime(
         world, graph, task, faults, links, resources, (state,) * 20,
         transport_seed=case.transport_seed,
         spec=CausalEpisodeSpec(step_duration_us=100000, ack_delay_steps=1),
-        cost_model=costs, radio=RadioProfile(**radio_values), burst_loss=loss,
+        cost_model=EVENT_RESOURCE_COST_MODEL,
+        radio=RadioProfile(**radio_values), burst_loss=loss,
     )
     runtime = CaseRuntime(case, world, task, faults, links, episode)
     if case.split == "admission":
@@ -505,7 +521,8 @@ def _intervals(mask: np.ndarray) -> tuple[tuple[int, int], ...]:
 
 
 __all__ = [
-    "ADMISSION_ARMS", "CONTROL_ARMS", "DIAGNOSTIC_ARMS", "FUTURE_ARM",
+    "ADMISSION_ARMS", "BATTERY_PROJECTION", "CONTROL_ARMS", "DIAGNOSTIC_ARMS",
+    "EVENT_RESOURCE_COST_MODEL", "FUTURE_ARM",
     "PHYSICAL_GATE_AXES", "PLANNED_GATE_AXES", "PRIMARY_COMPONENTS",
     "PRIVILEGED_ARM", "REALIZED_GATE_AXES", "REQUESTED_GATE_AXES", "RESULT_ARMS",
     "SCHEMA", "TARGET_ARM", "ArmSpec", "CaseRuntime",

@@ -45,3 +45,16 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   verification passed `249` tests; the full host suite passed `1722` with `2` skipped; compile and
   `git diff --check` passed. No actual scientific run, output artifact or index row was created.
   Work is paused at this reviewed pre-execution boundary.
+- 2026-08-30: After temporary review authorization, the first signed-field invocation stopped in
+  its fit roster before publishing output. Each power-action axis passed its mask, but the combined
+  sensing/compute/radio/listen request exceeded the remaining logical battery. The event task was
+  not executed; this is an infrastructure failure, not a scientific result.
+- 2026-08-30: Closed the combined-action defect in both task packages. Every recomputed arm now
+  prices its complete requested `PowerIntent` against its own previous successfully committed
+  request and the frozen cost model. An unaffordable request falls back to sleep only when that
+  transition is affordable, and intent history advances only after the all-node power commit.
+- 2026-08-30: Post-fix verification passed `94` combined focused tests, `make check` passed `268`,
+  and the full host suite passed `1741` with `2` skipped. Independent review returned
+  `GO_FOR_REVIEW`; both canonical contracts were relocked to
+  `pending_independent_review/false`. No retained output, experiment-index row, learner, fresh
+  evaluation or hardware action was created. Work is paused.

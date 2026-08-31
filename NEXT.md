@@ -4,20 +4,22 @@ Updated: 2026-08-30
 
 ## Current state
 
-### Paused at the reviewed pre-execution task gate
+### Paused after repairing the pre-output affordability failure
 
 Repository convergence, shared geometry and the common causal episode seam are complete. The seam
 now covers paid pre-sense commitments, actual routed payloads, relay/listen gating, delayed
 messages/ACKs, persistent resource/fault/link state, task and recovery scoring, and separate logical
 and retry-inclusive transport ledgers. Including the two reviewed headroom packages, `make check`
-passes `249` tests and the full host suite passes `1722` with `2` skipped.
+passes `268` tests and the full host suite passes `1741` with `2` skipped.
 
-No scientific result run, learner training or hardware action has started; PPK2 remains
-disconnected. The two train-only headroom contracts below are now implemented, frozen and
-independently reviewed as `GO_FOR_REVIEW`. Their authorization fields remain
-`pending_independent_review/false`, so public scored APIs and runners fail closed. Work is paused
-here pending owner direction; do not execute either contract, open a fresh roster, operate a board
-or reconnect PPK2.
+One signed-field invocation was attempted after temporary review authorization, but it stopped in
+the fit roster before publishing output because a policy combined individually legal action axes
+into an unaffordable whole intent. The event task was not executed. Both packages now apply the
+same frozen complete-intent battery calculation as the resource controller, and the post-fix review
+returned `GO_FOR_REVIEW`. This is still not a scientific result. Their authorization fields are
+relocked to `pending_independent_review/false`, so public scored APIs and runners fail closed. Work
+is paused here pending owner direction; do not execute either contract, open a fresh roster,
+operate a board or reconnect PPK2.
 
 ## Completed foundation
 
@@ -47,8 +49,9 @@ execution coverage; only new `shared_world_v1` results may use the coherent-geom
 ### Freeze and test two primary causal tasks
 
 The implementation, deterministic acceptance tests, scientific runners and frozen train-case
-contracts are complete. Both runners have only been used in dry mode; neither contract has been
-authorized or executed.
+contracts are complete. The signed runner had one pre-output infrastructure stop as described
+above; it produced no task result. The event runner has not been executed. Neither contract is
+currently authorized.
 
 1. **Persistent signed field reconstruction:** multiple moving positive/negative events, background
    drift and resource regimes; score all nodes at every step.
@@ -66,9 +69,9 @@ views are diagnostic ceilings only and cannot pass admission. Removing message c
 state must each remove at least 10% of the paid arm's gain. Failure closes that task without learner,
 fresh evaluation or hardware work.
 
-Verification at this pause point: signed focused `40 passed`; event focused `35 passed`;
-`make check` `249 passed`; full host suite `1722 passed, 2 skipped`; both dry-runs report no writes
-and no scientific execution.
+Verification at this pause point: signed focused `46 passed`; event focused `48 passed`;
+combined focused `94 passed`; `make check` `268 passed`; full host suite
+`1741 passed, 2 skipped`; both dry-runs report no writes and no scientific execution.
 
 ## After task admission
 

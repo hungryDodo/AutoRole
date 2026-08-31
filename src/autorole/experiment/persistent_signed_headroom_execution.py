@@ -48,6 +48,7 @@ from autorole.experiment.persistent_signed_headroom_policy import (
     power_intent_for,
     project_node_policy_input,
     recovery_default_role,
+    record_committed_power_intent,
     record_legal_attempt_value,
     resource_state_for_role,
     transition_epoch_role,
@@ -247,10 +248,18 @@ def _execute_episode(
             if masked_cache is not None:
                 masked_cache.reset()
         intents = tuple(
-            power_intent_for(roles[node], pre_inputs[node], protocol)  # type: ignore[arg-type]
+            power_intent_for(
+                roles[node], pre_inputs[node], protocol,  # type: ignore[arg-type]
+                previous_requested_intent=(
+                    states[node].previous_requested_intent
+                ),
+                cost_model=contract.resource_cost,
+            )
             for node in range(runtime.node_count)
         )
         post = runtime.commit_power_intents(intents)
+        for node, intent in enumerate(intents):
+            states[node] = record_committed_power_intent(states[node], intent)
         post_inputs: list[NodePolicyInput | None] = [None] * runtime.node_count
         for node in order:
             observation = project_node_policy_input(

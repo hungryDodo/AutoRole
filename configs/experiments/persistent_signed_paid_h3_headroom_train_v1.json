@@ -4,8 +4,8 @@
   "design_base_commit": "48590f9a8a4cf4009bf4fc2b5272cf90b8bf3166",
   "execution": {
     "scope": "train_only",
-    "review_status": "go",
-    "scientific_run_authorized": true,
+    "review_status": "pending_independent_review",
+    "scientific_run_authorized": false,
     "hardware_authorized": false,
     "learner_authorized": false,
     "fresh_evaluation_authorized": false,
@@ -16,6 +16,7 @@
   "observation_contract": {
     "decision_cut": "resource_state_before_begin_step; power_intent_after_one_local_pre_sense_context; fast_decision_after_same_node_post_sense_context",
     "primary_input": "one_node_policy_dto_projected_from_that_nodes_LocalCausalObservation_and_ActionMask_only",
+    "power_affordability": "all_paid_arms_exactly_cost_the_complete_desired_PowerIntent_from_own_pre_sense_battery_own_last_successfully_all_node_committed_requested_PowerIntent_and_frozen_ResourceCostModel;local_reset_restores_previous_requested_intent_to_sleeping;if_desired_is_unaffordable_choose_PowerIntent.sleeping_only_when_its_exact_transition_cost_is_affordable_else_fail_before_any_current_truth_read;previous_requested_intent_advances_only_after_successful_all_node_power_commit",
     "message_visibility": "only_episode_released_mailbox_and_hop_feedback_at_available_step",
     "forbidden_inputs": [
       "case_id_or_any_seed",
