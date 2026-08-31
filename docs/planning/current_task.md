@@ -1,11 +1,14 @@
 # Current Task
 
-The `PhysicalWorld` and shared causal episode seams described in [`../../NEXT.md`](../../NEXT.md)
-are implemented and verified, with legacy simulator behavior preserved behind an explicit legacy
-path. After repairing and independently reviewing the combined-intent affordability defect, the
-signed-field and event-region train-only paid-H3 contracts each executed once from clean commit
-`5b52751c982f9f5de862cf418e33319a36d5c5f0`. Both returned terminal `STOP` and passed independent
-integrity/gate reconstruction: signed regressed `2.6737%` and event regressed `31.367%` against
-their strongest whole-arm reference envelopes, with `0/6` qualifying cases each. Both outputs are
-hash-bound in the unified index. No learner, fresh evaluation, Q7 continuation or hardware
-operation is in progress. Work is paused at this safe terminal boundary pending owner direction.
+Work is paused at a reviewed engineering-design boundary pending owner direction. The new
+train-only successor is `persistent_signed_step_end_spatial_sketch_train_v1`, a causal integer
+spatial sketch rather than a threshold, lease, cadence, predictor, harmonic-decoder or CTDE retry.
+Its independent fit/tune/admission roster, physical one-hop tree, fixed-length codec, cross-step
+store-and-forward semantics, accounting rules and direct-sufficiency stop are frozen and pass
+topology-only readiness.
+
+Only engineering components exist: contract/parser, tree, codec and an admission-ineligible
+step-end projection that accepts paid, deadline-bounded deliveries and exact sink compute. There is
+no scientific runner or retained result. Both tune and admission authorities remain
+`pending_independent_review/false`; no learner, fresh evaluation, Q7 continuation or hardware
+operation is authorized. The next action requires explicit owner direction after internal review.

@@ -92,3 +92,33 @@ startup-workflow compatibility events.
   paths or adjacent seeds. A signed-task successor must be a genuinely new, fully paid causal
   information-acquisition/value mechanism; the event task remains parked absent a new independent
   task-level headroom result.
+
+## Spatial Sketch Successor Boundary
+
+- 2026-08-30: Read-only deduplication rejected another local delta/residual, fixed relay lease,
+  cadence/threshold sweep, constant-velocity predictor, harmonic decoder, scalar paid bid, flat
+  value student or CTDE run. The only untested mechanism selected for design is a public-geometry
+  linear spatial sketch with paid in-network aggregation.
+- 2026-08-30: `CausalPhysicalEpisode` fixes all fast decisions before one transport batch and the
+  routed backend forwards immutable payload bytes. Same-step child receive, aggregate and resend is
+  therefore not available. The first implementation must use application-layer store-and-forward:
+  every one-hop aggregate is a new paid origin packet, child information is visible one step later,
+  and age grows with tree depth. Offline same-step summation would be invalid evidence.
+- 2026-08-30: The successor uses a sink step-end cut only for actually delivered, deadline-bounded
+  payloads and paid sink compute. Direct sketch sufficiency is checked before aggregation
+  admission; a failed tune stop ends the route without opening admission, learner, fresh, Q7 or
+  hardware stages.
+- 2026-08-30: A public frozen Python dataclass is not an authenticity capability, and a no-closure
+  callback check is not a sandbox. The current generic step-end registry is therefore explicitly
+  engineering-only and structurally emits `scientific_evidence=false` and
+  `admission_eligible=false`. Any future scored path must bind a fixed reviewed decoder to an
+  evaluator-issued capability rather than accept a caller-supplied fold or result row.
+- 2026-08-30: Step-end remote evidence is accepted only when its bytes, semantic key and receipt
+  time match one successful routed result, the source reservation and realized logical/resource
+  origin work, and positive source-TX/sink-RX ledgers. Paid sink decoding also requires the exact
+  frozen rich-tier charge of four logical compute units. These are abstract work/provenance checks,
+  not a calibrated claim that decoding finishes within five physical milliseconds.
+- 2026-08-30: Every frozen case roster must pass topology-only readiness before review. The first
+  admission roster contained one disconnected graph; replacing its unused complete seed bundle and
+  testing all ten cases closed the defect without observing any task outcome. Skipping an invalid
+  case would have broken the complete denominator and was not allowed.

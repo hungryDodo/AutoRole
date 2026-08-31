@@ -80,3 +80,26 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   yet exist. They now use isolated output handling while preserving pending-authority and Git-state
   ordering checks. Final `make check` passed `268` tests, compileall and index validation; no
   experiment, learner, fresh-data or hardware action was triggered by verification.
+- 2026-08-30: Decomposed the signed paid-H3 failure before choosing a successor. Relative to the
+  whole-arm reference, the failed candidate used only `0.607/0.707/0.729x` sensing/compute/listen
+  work but roughly `1.28--1.33x` origin, relay, planned, TX, RX and retry work. Repository-wide
+  deduplication therefore selected one new transmission representation: a public-geometry integer
+  spatial sketch with paid application-layer aggregation, rather than another threshold, lease,
+  predictor, harmonic decoder or flat student.
+- 2026-08-30: Froze the engineering design for
+  `persistent_signed_step_end_spatial_sketch_train_v1`: ten new fit/tune/admission cases, three
+  fixed integer sketch candidates, a physical rooted one-hop tree, exact additive/duplicate/
+  saturation rules, cross-step store-and-forward ages, separate logical and physical accounting,
+  and a tune stop before admission. Both execution authorities remain
+  `pending_independent_review/false`.
+- 2026-08-30: Closed two review defects before pausing. Step-end task bytes now require an exact
+  successful-route, source reservation, realized origin-work, TX and RX join, while sink decoding
+  requires the frozen rich tier's exact four logical compute units. The generic Python fold is
+  explicitly engineering-only and cannot emit scientific/admission-eligible evidence. A
+  disconnected admission topology was replaced with the unused `831001..831008` seed bundle, and
+  all ten frozen cases now pass connected/H<=3/physical-edge preflight.
+- 2026-08-30: Final verification passed `50` focused/shared transport tests and `make check` passed
+  `297` tests with compile and unified-index validation; `git diff --check` was clean. Independent
+  review returned `GO_FOR_PAUSE`, scoped only to the engineering design. No tune/admission runner,
+  actual experiment, output artifact, index row, learner, fresh evaluation, Q7 or hardware action
+  was created. Work is paused pending owner direction.

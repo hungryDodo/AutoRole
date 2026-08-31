@@ -46,7 +46,15 @@ free causal-global-union diagnostic was worse than both the paid arm and the ref
 Three independent read-only audits reproduced the signed and event gates from the retained rows,
 checked strict finite JSON, full denominators, case/arm pairing, config and commit identity, and
 found no mismatch. No learner, fresh roster, Q7 continuation or hardware activity was opened.
-PPK2 remains disconnected. Work is paused at this terminal task boundary pending owner direction.
+PPK2 remains disconnected.
+
+The owner then authorized a short design-only successor pass. Failure decomposition showed that
+the signed candidate's remaining gap was concentrated in transport work, so the only selected new
+mechanism is a paid integer spatial sketch with cross-step application-layer aggregation. Its
+contract, independent seed roster, physical rooted tree, codec and admission-ineligible step-end
+projection are implemented and reviewed; all ten cases pass topology-only readiness. There is no
+scientific runner or new result, both execution authorities remain pending/false, and work is now
+paused for owner review.
 
 ## What is established
 
@@ -108,6 +116,9 @@ negative. There is no broad target-independent transfer claim.
 - The two new shared-world tasks did not admit a learner: the signed task retains only a
   privileged observability gap, while the event task lacks even a useful causal-global-union
   diagnostic under its frozen decoder. Neither result supports a persistent-role claim.
+- The spatial-sketch successor is only a reviewed engineering design. Its generic trusted-Python
+  fold is explicitly ineligible for scientific evidence; a fixed decoder, evaluator capability,
+  full paid controls and a reviewed runner do not yet exist.
 - Several apparent gains depended on current global truth, future labels, sample-hold shortcuts or
   weak controls. Reporter selection, local thresholds, low-rank action factorization, synchronized
   predictors, harmonic decoding, slow resource modes and fixed relay leases all have terminal

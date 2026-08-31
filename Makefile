@@ -25,6 +25,10 @@ CORE_TESTS := \
 	tests/test_persistent_signed_headroom_affordability.py \
 	tests/test_persistent_signed_headroom_runner.py \
 	tests/test_persistent_signed_legal_control.py \
+	tests/test_persistent_signed_spatial_sketch_contract.py \
+	tests/test_persistent_signed_spatial_sketch_topology.py \
+	tests/test_persistent_signed_spatial_sketch_codec.py \
+	tests/test_persistent_signed_spatial_sketch_step_end.py \
 	tests/test_persistent_event_region_headroom.py \
 	tests/test_persistent_event_region_headroom_runtime.py \
 	tests/test_persistent_event_region_headroom_runner.py \

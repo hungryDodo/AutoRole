@@ -4,7 +4,7 @@ Updated: 2026-08-30
 
 ## Current state
 
-### Paused after two terminal train-only headroom failures
+### Paused at one reviewed engineering-design boundary
 
 Repository convergence, shared geometry and the common causal episode seam are complete. The seam
 covers paid pre-sense commitments, actual routed payloads, relay/listen gating, delayed
@@ -20,8 +20,17 @@ non-inferiority. Event-region paid-H3 also passed `0/6`, with aggregate loss `1.
 postmortems reproduced both gates and found no integrity mismatch. The two outputs are now
 hash-bound in `EXPERIMENT_INDEX.jsonl`; their IDs and recipes are closed and must not be rerun.
 
-Work is paused here pending owner direction. Do not tune either failed mechanism, open a fresh
-roster, train a learner, continue to Q7, operate a board or reconnect PPK2.
+The owner briefly resumed the project after this terminal boundary. A read-only failure decomposition and
+mechanism audit found that sensing, compute and listening were already below the whole-arm
+reference, while origin/relay/planned/TX/RX/retry work was roughly `1.28--1.33x`; the remaining
+scientific clue is therefore a transmission-representation problem. The only selected design is a
+new causal spatial-innovation sketch with paid application-layer aggregation. It must use new
+fit/tune/admission seeds and stop at tune if the fully paid direct sketch lacks task headroom.
+
+Do not tune either failed mechanism, open a fresh roster, train a learner, continue to Q7, operate
+a board or reconnect PPK2. The new design has reached an independently reviewed engineering-only
+pause; both of its execution authorities remain pending/false, and owner direction is required
+before adding a scientific runner or changing either authority.
 
 ## Completed foundation
 
@@ -70,9 +79,15 @@ The event task has no corresponding causal-observability clue: causal-global-uni
 (`0.161721`). Park this task/decoder family unless a new train-only task formulation independently
 demonstrates same-cut causal headroom.
 
-No successor experiment is selected at this pause. A proposed successor must first show that it is
-not a renamed historical reporter/lease/predictor route and must retain the same complete
-whole-arm task/work gate before any learner or fresh evaluation is authorized.
+The selected successor is `persistent_signed_step_end_spatial_sketch_train_v1`. It is not allowed
+to reuse the consumed 610xx/710xx rosters or the closed paid-H3 contract. Its first slice provides
+a fixed integer codec, a physical one-hop rooted tree and an engineering-only causal step-end
+projection. The implementation is deliberately cross-step store-and-forward because the shared
+episode exposes a child delivery to policy code only on the next step; transparent same-step relay
+rewriting is not silently assumed. All ten frozen cases pass connected/H<=3 topology preflight.
+The generic fold cannot issue scientific evidence; a future scored path still needs a fixed
+reviewed decoder and evaluator-issued capability. A direct-sketch tune stop must precede any
+admission execution, and the final gate must retain complete whole-arm task/work rows.
 
 ## Only after a future task admission
 
