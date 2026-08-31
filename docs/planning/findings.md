@@ -195,3 +195,13 @@ startup-workflow compatibility events.
   listening must each be no more than `0.60x` the legal-local trace, with p99 prediction age no
   worse. A PASS would authorize only a new learner design; it would not open fresh evaluation, Q7
   or hardware.
+- 2026-08-31: The retained result is a valid mixed scientific `STOP`, not an infrastructure
+  failure. Aggregate same-trace and strongest-reference gains were `34.541%` and `25.836%`; all five
+  sensing/listening repair ratios were at most `0.479`, p99 prediction age improved `34 -> 28`, and
+  the arm was Pareto-nondominated. Stability failed because only `4/6` cases cleared the exact
+  `15%` strongest-reference threshold; the two misses were `1.125%` and `10.652%`.
+- 2026-08-31: This result closes the exact node-index periodic acquisition plus sigma-12 Q12 kernel
+  on the consumed 932 roster. The positive aggregate result may be retained as a strong control and
+  decoder clue, but it cannot be promoted to task admission or rescued by changing cadence, kernel,
+  threshold, seed or the `5/6` rule after outcome. A successor must explain cross-case acquisition
+  coverage/value rather than simply repeat the same periodic schedule.

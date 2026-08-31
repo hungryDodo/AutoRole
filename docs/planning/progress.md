@@ -185,7 +185,7 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
 - 2026-08-31: Completed the pending periodic-kernel software boundary without materializing formal
   task outcomes. All eight public radio graphs are connected with rooted depth at most three; the
   dry-run reports no task/fault/link/resource/transport materialization and no learner/fresh/Q7/
-  hardware authorization. Focused verification passed `60` tests, `make check` passed `378`, and
+  hardware authorization. Focused verification passed `60` tests, `make check` passed `382`, and
   the full host suite passed `1855` with `2` skipped. The only full-suite repair was syncing one
   stale experiment-index test from `194/159/677` to the already validated `195/160/678` counts.
 - 2026-08-31: Committed the pending executable boundary as `0ffc5ee`, then repeated clean-commit
@@ -193,3 +193,15 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   remained absent, and topology-only dry readiness stayed write-free. Changed only the paired
   screen authority to `go/true` at the scientific-design level; admission, learner, fresh, Q7 and
   hardware remain false.
+- 2026-08-31: Committed the paired screen authority as `f4c1e19` and executed the fixed train-only
+  screen exactly once. It returned `STOP_NO_PERIODIC_KERNEL_PARETO_HEADROOM`: the candidate improved
+  aggregate MSE by `34.541%` versus same-trace sample-hold and `25.836%` versus the strongest complete
+  references, passed every aggregate sensing/listening/age repair and was Pareto-nondominated, but
+  only `4/6` cases cleared the frozen `15%` task threshold instead of the required `5/6`.
+- 2026-08-31: Independently verified strict finite JSON, mode `0600`, clean-commit/config/source
+  provenance, exact `5x2` static fit and `4x6` control rosters, six one-release same-trace joins,
+  full denominators, Pareto axes, aggregate repair and the terminal decision with zero mismatch.
+  Added the 496,353-byte result (SHA-256
+  `5c421a4b4367420f269b6ddbecb09582166b23e39014286ac8be9d98f3e4d49f`) to the unified index,
+  now 196 rows, 161 contract IDs, 679 unique artifacts and 251,316,369 referenced bytes. Admission,
+  learner, fresh, Q7 and hardware remained unopened; final `make check` passed `382` tests.

@@ -15,11 +15,11 @@ of default planning into this status, `OPERATING_RULES.md`, `NEXT.md` and one ex
 recoverable pre-convergence snapshot exists outside the repository; no scientific raw result is to
 be discarded by cleanup.
 
-The unified index now contains 195 evidence/run rows, including all previously retained terminal
-contracts, 32 historically unindexed campaigns and the four post-convergence headroom runs. It
-binds 678 unique artifacts plus their configs by SHA-256 and byte size (`250,820,016` referenced
+The unified index now contains 196 evidence/run rows, including all previously retained terminal
+contracts, 32 historically unindexed campaigns and the five post-convergence headroom runs. It
+binds 679 unique artifacts plus their configs by SHA-256 and byte size (`251,316,369` referenced
 bytes; index SHA-256
-`19ef8a271c02d3020540ed48dbc92f744aeb5f316cc7082b9c6d489e4863e8f3`). The old 74-version
+`dc94b974ee47c798a0895924d267029d1dedb2795d5ff9776506de62d0099a6a`). The old 74-version
 terminal-registry chain is retired and is no longer an execution gate.
 
 Repository convergence and the first two post-convergence engineering slices are closed. The first
@@ -68,15 +68,17 @@ listening, idle-listen and prediction-age guards failed. The terminal decision i
 decoder, not system admission. The exact legal-local acquisition-plus-kernel recipe is closed;
 its six-case admission, learner, fresh roster, Q7 continuation and hardware stages remain unopened.
 
-The active prospective successor now addresses that acquisition-cost diagnosis directly. It keeps
+The final bounded successor addressed that acquisition-cost diagnosis directly. It kept
 `gaussian_sigma12m_q12` fixed and applies it to the lower-work
 `periodic_round_robin_same_cut` scalar trace on two new fit cases and six new train-only screen
 cases. The complete gate compares the candidate with the exact same-trace sample-hold decoder and
 all four whole-arm controls, requires `15%` case/aggregate task gains, at least `5/6` passing cases,
 Pareto non-domination, and at most `0.60x` of the legal-local trace's aggregate sensing/listening
-work without worse p99 prediction age. The implementation and provenance guards are regression-
-clean, and only this train-only screen is now `go/true` after a clean-commit preflight. No new
-formal task outcome or retained result has yet been materialized; admission, learner, fresh, Q7 and
+work without worse p99 prediction age. It returned `STOP_NO_PERIODIC_KERNEL_PARETO_HEADROOM`.
+Aggregate MSE improved `34.541%` versus same-trace sample-hold and `25.836%` versus the strongest
+complete per-case references; all repair ratios and aggregate Pareto checks passed. Only `4/6`
+cases cleared the casewise threshold, however, because the two misses improved just `1.125%` and
+`10.652%`. The result is valid mixed evidence, but not task admission. Learner, fresh, Q7 and
 hardware remain closed.
 
 ## What is established
@@ -147,6 +149,10 @@ negative. There is no broad target-independent transfer claim.
   It passed only `1/2` cases and failed aggregate sensing, compute, listening, idle-listen and
   prediction-age guards. Its five-millisecond decode margin is not wall-clock validated, and the
   closed tune does not authorize admission or deployment.
+- Moving the fixed kernel to the lower-work periodic trace repaired those aggregate costs and
+  produced a `25.836%` pooled gain versus strongest complete references, but the improvement was
+  not case-stable: only `4/6` cases cleared `15%`. This remains below the frozen task-admission
+  standard and does not authorize a learner or deployment continuation.
 - Several apparent gains depended on current global truth, future labels, sample-hold shortcuts or
   weak controls. Reporter selection, local thresholds, low-rank action factorization, synchronized
   predictors, harmonic decoding, slow resource modes and fixed relay leases all have terminal
@@ -162,6 +168,12 @@ negative. There is no broad target-independent transfer claim.
 
 ## Latest terminal evidence
 
+- Persistent signed periodic-kernel Pareto train-only screen:
+  `STOP_NO_PERIODIC_KERNEL_PARETO_HEADROOM`. The fixed sigma-12 Q12 kernel improved pooled MSE by
+  `34.541%` versus same-trace sample-hold and `25.836%` versus strongest complete references. All
+  aggregate sensing/listening repair and Pareto checks passed, but only `4/6` cases cleared the
+  required `15%`; the two misses were `1.125%` and `10.652%`. Raw result SHA-256:
+  `5c421a4b4367420f269b6ddbecb09582166b23e39014286ac8be9d98f3e4d49f`.
 - Persistent signed causal kernel-filter train-only tune:
   `STOP_NO_CAUSAL_KERNEL_FILTER_HEADROOM`. The selected `gaussian_sigma12m_q12` decoder improved
   the exact same legal-local trace over sample-hold by `36.961%` in aggregate and beat the
@@ -188,8 +200,8 @@ negative. There is no broad target-independent transfer claim.
   improved random pretraining by `4.05%` and scratch by `5.68%`, but aligned weighting was `0.89%`
   worse than uniform real pretraining and slightly worse than the deranged-target control. DSADS
   subjects 6--8 remain unopened for outcome evaluation.
-- Current internal-review artifact: `AutoRole_internal_review_latest_20260831.zip`. It is generated
-  from the final paused commit, contains the unified-index evidence plus current code/documents,
+- Last internal-review artifact: `AutoRole_internal_review_latest_20260831.zip`. It was generated
+  from the earlier paused commit, contains that commit's unified-index evidence plus code/documents,
   and is verified independently at delivery rather than embedding a circular self-hash here.
 - Pre-convergence unmerged-work snapshot (outside the repository):
   `/home/dodo/projects/AutoRole_preconvergence_unmerged_20260830.tar.gz`, SHA-256

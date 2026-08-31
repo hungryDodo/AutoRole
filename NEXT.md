@@ -4,7 +4,7 @@ Updated: 2026-08-31
 
 ## Current state
 
-### Authorized at the low-work periodic-kernel Pareto screen boundary
+### Terminal at the low-work periodic-kernel Pareto screen boundary
 
 Repository convergence, shared geometry and the common causal episode seam are complete. The seam
 covers paid pre-sense commitments, actual routed payloads, relay/listen gating, delayed
@@ -41,14 +41,20 @@ whole-arm reference by `29.910%` and `23.029%`. Those task gains are real and sa
 compute, listening, idle-listen and prediction-age guards also failed. The six-case admission
 roster therefore stays pending/false and unopened.
 
-The four completed recipes remain closed and must not be rerun or tuned. The active successor is a
-new train-only screen, `persistent_signed_periodic_kernel_pareto_train_v1`, that addresses the
-revealed acquisition/listening cost without reusing the consumed tune outcomes. It fixes
-`gaussian_sigma12m_q12`, uses the low-work periodic scalar trace, two independent fit cases and six
-new screen cases, and compares complete matched-direct/static/periodic/legal controls. Its pending
-software tuple is deterministic and regression-clean. The paired screen authority alone is now
-`go/true`; formal task tapes and the retained output remain unopened until the one clean execution.
-Do not open admission, learner, fresh, Q7, board or PPK2 stages from this boundary.
+The fifth bounded recipe is now also closed. The one execution of
+`persistent_signed_periodic_kernel_pareto_train_v1` returned
+`STOP_NO_PERIODIC_KERNEL_PARETO_HEADROOM`. It fixed `gaussian_sigma12m_q12`, used the low-work
+periodic scalar trace and repaired every aggregate sensing/listening/age failure from the previous
+legal-local trace. Pooled task gain versus strongest complete references was `25.836%`, but only
+`4/6` cases cleared the frozen `15%` threshold; the misses were `1.125%` and `10.652%`. The exact
+932-domain roster is consumed. Do not rescue it with cadence, kernel, threshold or seed changes,
+and do not open admission, learner, fresh, Q7, board or PPK2 stages.
+
+The first unfinished item is now a read-only decomposition of the two unstable cases and a
+repository-wide duplicate-mechanism audit. Any successor must retain the periodic-kernel result as
+a strong complete control, use new train-only cases, and introduce a materially new causal
+acquisition/value mechanism rather than an adjacent periodic schedule or threshold sweep. No new
+scientific runner is authorized until that mechanism has a falsifiable information/work advantage.
 
 ## Completed foundation
 

@@ -1,20 +1,19 @@
 # Current Task
 
-The active task is the authorized train-only execution boundary for
-`persistent_signed_periodic_kernel_pareto_train_v1`.
+The active task is the postmortem and non-duplicate successor audit after the terminal
+`persistent_signed_periodic_kernel_pareto_train_v1` result.
 
-The predecessor established that `gaussian_sigma12m_q12` improves the exact legal-local scalar
-trace, but the acquisition itself consumed too much sensing/listening work and passed only `1/2`
-cases. The new hypothesis does not tune that result or reuse its consumed 921/922 outcomes. It
-holds the decoder fixed and applies it to the already defined low-work
-`periodic_round_robin_same_cut` acquisition on two new fit cases and six new train-only screen
-cases.
+The fixed `gaussian_sigma12m_q12` decoder on the low-work periodic trace improved pooled MSE by
+`34.541%` versus its exact same-trace sample-hold decoder and by `25.836%` versus the strongest
+complete per-case references. All five predecessor-repair ratios passed (`<=0.479x`), p99 prediction
+age improved from `34` to `28`, and the candidate was Pareto-nondominated. The strict stability gate
+still failed: only `4/6` cases exceeded the required `15%` task gain versus the strongest complete
+reference; the two failures were `1.125%` and `10.652%`.
 
-The gate requires exact candidate/sample-hold trace equality, at least `15%` MSE improvement over
-both the same periodic trace and each case's strongest complete control, at least `5/6` cases,
-aggregate task improvement, Pareto non-domination, and aggregate sensing/listening repair to at
-most `0.60x` the legal-local trace without worse p99 prediction age. The reviewed design is now
-`go/true` only for this screen; all eight public topologies are connected with depth at most three,
-focused tests passed `60`, `make check` passed `378`, and the full host suite passed `1855` with `2`
-skipped. No formal task/fault/resource/transport outcome, retained output, learner, fresh evaluation,
-Q7 or hardware path has been opened yet. Admission and every downstream authority remain false.
+The strict JSON, source/config/commit provenance, exact `5x2` fit roster, `4x6` control roster,
+same-trace bindings, full `64x20` denominators, Pareto metrics and terminal decision were independently
+recomputed with zero mismatch. The exact periodic-plus-kernel recipe and its 932-domain screen roster
+are closed. Do not tune cadence, kernel, thresholds or seeds, and do not open admission, learner,
+fresh evaluation, Q7 or hardware. The next experiment, if any, must address the case-instability with
+a genuinely new causal acquisition/value mechanism and retain the now-strong periodic-kernel arm as
+a control.

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -44,7 +45,14 @@ def test_launch_state_is_captured_before_project_imports() -> None:
 def test_dry_run_is_topology_only_write_free_and_authorized() -> None:
     document = json.loads(CONFIG.read_text(encoding="utf-8"))
     output = ROOT / document["execution"]["output_path"]
-    assert not output.exists() and not output.is_symlink()
+    assert not output.is_symlink()
+    before = None
+    if output.exists():
+        before = (
+            output.stat().st_size,
+            output.stat().st_mtime_ns,
+            hashlib.sha256(output.read_bytes()).hexdigest(),
+        )
     process = subprocess.run(
         [str(ROOT / ".venv/bin/python"), str(SCRIPT), "--dry-run"],
         cwd=ROOT,
@@ -66,7 +74,15 @@ def test_dry_run_is_topology_only_write_free_and_authorized() -> None:
         not row["task_fault_link_resource_transport_materialized"]
         for row in result["cases"]
     )
-    assert not output.exists() and not output.is_symlink()
+    assert not output.is_symlink()
+    after = None
+    if output.exists():
+        after = (
+            output.stat().st_size,
+            output.stat().st_mtime_ns,
+            hashlib.sha256(output.read_bytes()).hexdigest(),
+        )
+    assert after == before
 
 
 def test_pending_actual_stops_before_output_or_compute(
