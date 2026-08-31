@@ -103,3 +103,19 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   review returned `GO_FOR_PAUSE`, scoped only to the engineering design. No tune/admission runner,
   actual experiment, output artifact, index row, learner, fresh evaluation, Q7 or hardware action
   was created. Work is paused pending owner direction.
+- 2026-08-30: Resumed the bounded direct-sufficiency implementation. Added three fixed
+  public-geometry decoders, fully paid direct candidate/control rollouts, evaluator-issued scoring,
+  exact `64x20` task denominators, requested/realized/transport/primitive ledgers, five-set
+  fit-only static selection, the two-tune-case 15% stop and an O_EXCL retained runner. Admission,
+  learner, fresh evaluation, Q7 and hardware paths remain absent from this runner.
+- 2026-08-30: Closed two pre-execution access defects. The dry-run now constructs only public
+  coordinates, radio graphs and rooted trees for all ten cases; admission task materialization is
+  rejected before any task/fault/link/resource generator unless separate admission authority is
+  present. Retained execution also rejects a GO config copied outside the canonical repository
+  path, so authorization must belong to the clean committed tuple.
+- 2026-08-30: One development test had briefly scored the old `823001..823008` tune bundle in
+  memory, without printing a metric, selecting a design or writing an artifact. That bundle was
+  removed from formal evidence and replaced before any retained run by the repository-unused
+  `873001..873008` bundle. Final verification passed `53` spatial focused tests, `make check`
+  passed `321`, and the full host suite passed `1794` with `2` skipped. Both formal outputs remain
+  absent and both execution authorities remain pending/false.

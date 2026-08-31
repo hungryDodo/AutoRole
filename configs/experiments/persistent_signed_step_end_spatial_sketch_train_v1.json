@@ -14,7 +14,8 @@
     "q7_authorized": false,
     "fresh_cases": [],
     "cpu_threads": 1,
-    "retained_output_path": "outputs/exploratory/persistent_signed_step_end_spatial_sketch_train_v1.json"
+    "tune_output_path": "outputs/exploratory/persistent_signed_step_end_spatial_sketch_tune_v1.json",
+    "admission_output_path": "outputs/exploratory/persistent_signed_step_end_spatial_sketch_admission_v1.json"
   },
   "causal_contract": {
     "selection_cut": "step_t_sensing_and_route_intents_use_only_state_and_messages_released_before_step_t_sensing",
@@ -69,7 +70,7 @@
     {
       "name": "poly4_q10_ridge64",
       "component_count": 4,
-      "geometry_basis": "fixed_polynomial_1_x_y_xy_q10_from_physical_coordinates",
+      "geometry_basis": "fixed_polynomial_1_x_y_xy_q10_extent_normalized_minus1_plus1",
       "basis_fraction_bits": 10,
       "decoder_ridge_denominator": 64,
       "wire_payload_bytes": 20
@@ -77,7 +78,7 @@
     {
       "name": "rbf6_q10_ridge64",
       "component_count": 6,
-      "geometry_basis": "public_geometry_only_bias_plus_five_fixed_extent_rbf_centers_q10_no_truth_fit",
+      "geometry_basis": "public_geometry_bias_plus_five_fixed_extent_rbf_centers_sigma0p70_q10_no_truth_fit",
       "basis_fraction_bits": 10,
       "decoder_ridge_denominator": 64,
       "wire_payload_bytes": 24
@@ -85,14 +86,35 @@
     {
       "name": "rbf8_q9_ridge32",
       "component_count": 8,
-      "geometry_basis": "public_geometry_only_eight_fixed_extent_rbf_centers_q9_no_truth_fit",
+      "geometry_basis": "public_geometry_eight_fixed_extent_rbf_centers_sigma0p70_q9_no_truth_fit",
       "basis_fraction_bits": 9,
       "decoder_ridge_denominator": 32,
       "wire_payload_bytes": 28
     }
   ],
+  "direct_screen_protocol": {
+    "cadence_steps": 8,
+    "reporter_quota": 4,
+    "probe_stride": 5,
+    "control_payload_bytes": 1,
+    "matched_direct_delta_q7": 12,
+    "legal_current_delta_q7": 31,
+    "legal_refresh_age_steps": 12,
+    "legal_minimum_attempt_gap_steps": 6,
+    "legal_attempt_cap": 6,
+    "static_candidate_reporters": [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [1, 17, 18, 19]],
+    "candidate_acquisition": "each_epoch_uses_the_same_public_periodic_round_robin_four_reporters_as_the_periodic_control;reporters_paid_sense_and_send_each_step;every_other_remote_has_one_node_keyed_paid_probe_per_epoch;all_frames_use_actual_H_le_3_routes",
+    "matched_direct_control": "epoch_zero_uses_public_periodic_reporters_then_each_remote_recomputes_reporter_mode_at_each_cadence_from_only_its_latest_paid_absolute_q7_delta_ge_12;scouts_keep_the_same_one_probe_per_epoch",
+    "static_control": "one_four_reporter_set_is_selected_only_from_the_five_predeclared_sets_on_both_fit_cases_then_frozen_for_both_tune_cases;nonreporters_keep_the_same_one_probe_per_epoch",
+    "periodic_control": "same_public_epoch_reporter_and_probe_schedule_as_every_spatial_sketch_candidate_but_transmits_one_raw_signed_q7_byte_and_uses_sink_sample_hold",
+    "legal_control": "every_remote_paid_senses_and_prepares_radio_each_step_then_uses_only_its_own_current_post_sense_q7_value_to_send_on_abs_delta_ge_31_or_age_ge_12_subject_to_min_gap_6_and_episode_cap_6",
+    "sink_control": "node_0_paid_senses_and_requests_exact_rich_compute_each_step;all_decoders_freeze_only_after_the_same_95ms_transport_cut",
+    "power_affordability": "all_arms_price_the_complete_desired_PowerIntent_against_own_pre_sense_battery_own_last_successfully_committed_requested_intent_and_the_frozen_ResourceCostModel;unaffordable_desired_intent_falls_back_to_sleep_only_when_that_transition_is_affordable;history_advances_only_after_all_node_commit",
+    "resource_envelope": "cadence_held_resource_states_bound_sensing_compute_listening_origin_and_relay_capacity_for_each_public_mode;all_arms_share_the_same_large_initial_state_and_actual_requested_realized_and_transport_work_remain_separate",
+    "primitive_formulas": "for_p_components_local_basis_projection_is_p_MACs_per_encoded_origin_plus_per_paid_sink_local_sample;codec_encode_is_7_plus_p_primitives_per_encoded_origin;codec_decode_is_7_plus_p_per_deadline_accepted_frame;merge_is_p_times_max_contributor_count_minus_1_zero_per_step;sink_decoder_is_m_times_p_squared_plus_p_cubed_plus_20_times_p_MACs_per_issued_step;these_are_report_only"
+  },
   "candidate_selection": {
-    "fit_use": "fit_roster_may_verify_fixed_integer_ranges_and_fit_no_geometry_center_or_task_truth_parameter;all_basis_centers_and_decoder_ridges_are_predeclared",
+    "fit_use": "fit_roster_selects_only_one_of_five_predeclared_static_reporter_controls_by_pooled_MSE;candidate_integer_ranges_may_be_verified_but_no_candidate_geometry_center_ridge_or_other_task_truth_parameter_is_fit;all_candidate_values_are_predeclared",
     "tune_use": "run_all_three_whole_arm_fully_paid_direct_candidates_and_all_step_end_controls_on_both_tune_cases_without_tree_aggregation",
     "selection": "lowest_aggregate_tune_mse_tie_by_declared_candidate_order_without_task_work_or_case_splicing",
     "direct_tune_stop_reference": "lowest_mse_whole_step_end_control_per_case_tie_by_declared_control_order",
@@ -163,7 +185,7 @@
     {"case_id": "fit_1", "layout_seed": 822001, "radio_seed": 822002, "event_seed": 822003, "background_seed": 822004, "fault_seed": 822005, "link_seed": 822006, "resource_seed": 822007, "transport_seed": 822008}
   ],
   "tune_cases": [
-    {"case_id": "tune_0", "layout_seed": 823001, "radio_seed": 823002, "event_seed": 823003, "background_seed": 823004, "fault_seed": 823005, "link_seed": 823006, "resource_seed": 823007, "transport_seed": 823008},
+    {"case_id": "tune_0", "layout_seed": 873001, "radio_seed": 873002, "event_seed": 873003, "background_seed": 873004, "fault_seed": 873005, "link_seed": 873006, "resource_seed": 873007, "transport_seed": 873008},
     {"case_id": "tune_1", "layout_seed": 824001, "radio_seed": 824002, "event_seed": 824003, "background_seed": 824004, "fault_seed": 824005, "link_seed": 824006, "resource_seed": 824007, "transport_seed": 824008}
   ],
   "admission_cases": [
@@ -194,7 +216,7 @@
     "layer_rule": "requested_realized_retry_inclusive_transport_and_exact_primitive_or_MAC_layers_are_reported_and_compared_separately_never_summed_or_substituted"
   },
   "latency_contract": {
-    "population": "every_expected_nonroot_tree_frame_per_step_plus_every_target_prediction_step",
+    "population": "direct_tune_route_latency_contains_every_actual_task_FastDecision_request_with_undelivered_requests_censored;predecision_resource_or_fault_denial_remains_visible_in_requested_realized_work_and_prediction_availability_not_as_a_fabricated_route;future_aggregation_admission_must_cover_every_expected_nonroot_tree_frame_per_step;prediction_age_and_issue_failure_cover_all_64_target_steps_separately",
     "delivered_delay": "successful_round_delivery_time_us_minus_step_start_us",
     "undelivered_delay": "step_deadline_minus_step_start_plus_one_us",
     "quantile": "nearest_rank_p99",

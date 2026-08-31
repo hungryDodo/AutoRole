@@ -122,3 +122,14 @@ startup-workflow compatibility events.
   admission roster contained one disconnected graph; replacing its unused complete seed bundle and
   testing all ten cases closed the defect without observing any task outcome. Skipping an invalid
   case would have broken the complete denominator and was not allowed.
+- 2026-08-30: Dry-run readiness must never instantiate a scientific task merely to validate
+  topology. Public coordinates, radio edges, connectivity and depth are sufficient; task, fault,
+  link, resource and transport tapes stay unmaterialized, especially for the unopened admission
+  roster.
+- 2026-08-30: A paired GO flag in an arbitrary copied config is not retained-run authority. The
+  scientific runner must use the exact canonical repository config from the clean captured commit;
+  otherwise an external temporary copy could bypass the reviewed Git transition.
+- 2026-08-30: An outcome touched by a development test is not suitable as a later formal tune
+  denominator even when no metric was retained. The accidentally in-memory-scored 823 seed bundle
+  was retired without using its outcome, and the frozen tune roster moved to previously unused
+  873-domain seeds before execution.

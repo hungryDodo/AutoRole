@@ -39,7 +39,7 @@ def test_pending_contract_freezes_rosters_candidates_cuts_and_cost_layers() -> N
         for case in contract.fit_cases + contract.tune_cases + contract.admission_cases
         for field in SEED_FIELDS
     ]
-    assert EXPECTED_CASE_BASES == (821, 822, 823, 824, 825, 826, 827, 828, 831, 830)
+    assert EXPECTED_CASE_BASES == (821, 822, 873, 824, 825, 826, 827, 828, 831, 830)
     assert seeds == [
         base * 1000 + domain
         for base in EXPECTED_CASE_BASES
@@ -57,6 +57,10 @@ def test_pending_contract_freezes_rosters_candidates_cuts_and_cost_layers() -> N
     execution = contract.execution
     assert not execution.tune_screen_actual_authorized
     assert not execution.admission_actual_authorized
+    assert execution.tune_output_path != execution.admission_output_path
+    assert contract.direct_screen.cadence_steps == 8
+    assert contract.direct_screen.matched_direct_delta_q7 == 12
+    assert contract.direct_screen.legal_current_delta_q7 == 31
     assert contract.document["execution"]["fresh_cases"] == []
     assert contract.document["candidate_selection"]["minimum_relative_mse_gain"] == 0.15
     assert "do_not_use" in contract.document["candidate_selection"]["direct_work_latency_and_availability"]
@@ -114,6 +118,7 @@ def test_two_review_authorities_are_independent_and_atomic(tmp_path: Path) -> No
         ("candidate_selection", "minimum_relative_mse_gain", 0.14),
         ("causal_contract", "same_cut_controls", "reuse_old_scores"),
         ("resource_cost", "rich_compute_units", 5),
+        ("direct_screen_protocol", "matched_direct_delta_q7", 13),
         ("admission_gate", "minimum_aggregate_transport_byte_reduction_vs_selected_direct", 0.0),
     ],
 )
@@ -139,3 +144,10 @@ def test_seed_overlap_and_duplicate_json_keys_fail_closed(tmp_path: Path) -> Non
     duplicate.write_text('{"schema":"first","schema":"second"}', encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate JSON key"):
         load_spatial_sketch_contract(duplicate)
+
+
+def test_tune_and_admission_outputs_cannot_alias(tmp_path: Path) -> None:
+    document = _document()
+    document["execution"]["admission_output_path"] = document["execution"]["tune_output_path"]
+    with pytest.raises(ValueError, match="distinct"):
+        load_spatial_sketch_contract(_write(tmp_path, document, "alias.json"))

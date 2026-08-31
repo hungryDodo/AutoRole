@@ -48,13 +48,14 @@ checked strict finite JSON, full denominators, case/arm pairing, config and comm
 found no mismatch. No learner, fresh roster, Q7 continuation or hardware activity was opened.
 PPK2 remains disconnected.
 
-The owner then authorized a short design-only successor pass. Failure decomposition showed that
+The owner then authorized a bounded successor pass. Failure decomposition showed that
 the signed candidate's remaining gap was concentrated in transport work, so the only selected new
 mechanism is a paid integer spatial sketch with cross-step application-layer aggregation. Its
-contract, independent seed roster, physical rooted tree, codec and admission-ineligible step-end
-projection are implemented and reviewed; all ten cases pass topology-only readiness. There is no
-scientific runner or new result, both execution authorities remain pending/false, and work is now
-paused for owner review.
+contract, independent seed roster, physical rooted tree and codec are implemented and reviewed; all
+ten cases pass topology-only readiness. A fixed direct decoder, paid candidate/control execution,
+sealed evaluator, exact scoring/gate and retained train-only tune runner now exist and pass the full
+host regression. There is still no new result: both execution authorities remain pending/false and
+both output paths are absent.
 
 ## What is established
 
@@ -116,9 +117,10 @@ negative. There is no broad target-independent transfer claim.
 - The two new shared-world tasks did not admit a learner: the signed task retains only a
   privileged observability gap, while the event task lacks even a useful causal-global-union
   diagnostic under its frozen decoder. Neither result supports a persistent-role claim.
-- The spatial-sketch successor is only a reviewed engineering design. Its generic trusted-Python
-  fold is explicitly ineligible for scientific evidence; a fixed decoder, evaluator capability,
-  full paid controls and a reviewed runner do not yet exist.
+- The spatial-sketch successor has a reviewed executable direct-tune path but no result. Its older
+  generic trusted-Python fold remains explicitly ineligible; only the new fixed decoder and
+  evaluator-issued scorer may create tune evidence. Admission aggregation, learner and deployment
+  stages do not yet exist.
 - Several apparent gains depended on current global truth, future labels, sample-hold shortcuts or
   weak controls. Reporter selection, local thresholds, low-rank action factorization, synchronized
   predictors, harmonic decoding, slow resource modes and fixed relay leases all have terminal

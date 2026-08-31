@@ -1,14 +1,18 @@
 # Current Task
 
-Work is paused at a reviewed engineering-design boundary pending owner direction. The new
-train-only successor is `persistent_signed_step_end_spatial_sketch_train_v1`, a causal integer
-spatial sketch rather than a threshold, lease, cadence, predictor, harmonic-decoder or CTDE retry.
-Its independent fit/tune/admission roster, physical one-hop tree, fixed-length codec, cross-step
-store-and-forward semantics, accounting rules and direct-sufficiency stop are frozen and pass
-topology-only readiness.
+The active focus is the bounded train-only direct-sufficiency screen for
+`persistent_signed_step_end_spatial_sketch_train_v1`. The fixed public-geometry bases, integer
+codec, paid node-local policies, evaluator-sealed decoder, whole-arm controls, exact task/work
+rows, two-case 15% tune stop and retained runner are implemented. The runner's dry path is
+topology-only and does not materialize task, fault, link, resource or transport tapes.
 
-Only engineering components exist: contract/parser, tree, codec and an admission-ineligible
-step-end projection that accepts paid, deadline-bounded deliveries and exact sink compute. There is
-no scientific runner or retained result. Both tune and admission authorities remain
-`pending_independent_review/false`; no learner, fresh evaluation, Q7 continuation or hardware
-operation is authorized. The next action requires explicit owner direction after internal review.
+The executable tuple is still `pending_independent_review/false`; neither tune nor admission has
+run and both output paths are absent. After committing this exact pending software boundary, only
+the tune authority may change. A tune STOP closes the route immediately. A tune PASS still does
+not open admission without a separate implementation and review. Learner, fresh evaluation, Q7
+and hardware remain closed.
+
+The former `823001..823008` tune bundle is excluded from formal evidence because an earlier test
+briefly scored it in memory before the fixed scientific boundary was complete. No metric was
+printed or used, and no artifact was written; the formal `tune_0` bundle is the previously unused
+`873001..873008` roster.

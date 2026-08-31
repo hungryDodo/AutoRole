@@ -222,3 +222,33 @@ def test_empty_reset_identity_and_accumulator_finalize_once() -> None:
         accumulator.finalize()
     with pytest.raises(RuntimeError, match="after accumulator finalization"):
         accumulator.add_child(2, child)
+
+
+def test_direct_step_end_fold_accepts_only_unique_current_single_origin_frames() -> None:
+    codec = IntegerLinearSketchCodec(SketchSpec(component_count=2, node_count=4))
+    local = codec.local_frame(
+        node=0, source_step=3, source_depth=0, reset_epoch=0,
+        contribution_age=0, components=(2, 4),
+    )
+    remote = codec.local_frame(
+        node=2, source_step=3, source_depth=2, reset_epoch=0,
+        contribution_age=0, components=(5, -1),
+    )
+    folded = codec.fold_direct_step_end(
+        local, ((2, remote),), sink_node=0, source_depths=(0, 1, 2, 1),
+        source_step=3, reset_epoch=0,
+    )
+    assert folded.components == (7, 3)
+    assert folded.contributor_bitmap == (1 << 0) | (1 << 2)
+    assert folded.max_contribution_age == 0
+    with pytest.raises(ValueError, match="one current unique origin"):
+        codec.fold_direct_step_end(
+            local, ((2, replace(remote, max_contribution_age=1)),),
+            sink_node=0, source_depths=(0, 1, 2, 1),
+            source_step=3, reset_epoch=0,
+        )
+    with pytest.raises(ValueError, match="unique known"):
+        codec.fold_direct_step_end(
+            local, ((2, remote), (2, remote)), sink_node=0,
+            source_depths=(0, 1, 2, 1), source_step=3, reset_epoch=0,
+        )

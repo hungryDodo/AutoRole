@@ -28,9 +28,12 @@ new causal spatial-innovation sketch with paid application-layer aggregation. It
 fit/tune/admission seeds and stop at tune if the fully paid direct sketch lacks task headroom.
 
 Do not tune either failed mechanism, open a fresh roster, train a learner, continue to Q7, operate
-a board or reconnect PPK2. The new design has reached an independently reviewed engineering-only
-pause; both of its execution authorities remain pending/false, and owner direction is required
-before adding a scientific runner or changing either authority.
+a board or reconnect PPK2. The new design now has a bounded direct-tune implementation and runner,
+but both execution authorities remain pending/false and both outputs are absent. Commit and review
+that exact software tuple first; then only the tune authority may change. Execute fit plus the two
+new tune cases once. A `STOP_NO_DIRECT_SPATIAL_HEADROOM` ends the route immediately. A PASS still
+requires a separately implemented and reviewed aggregation admission before its six cases can be
+materialized.
 
 ## Completed foundation
 
@@ -85,9 +88,11 @@ a fixed integer codec, a physical one-hop rooted tree and an engineering-only ca
 projection. The implementation is deliberately cross-step store-and-forward because the shared
 episode exposes a child delivery to policy code only on the next step; transparent same-step relay
 rewriting is not silently assumed. All ten frozen cases pass connected/H<=3 topology preflight.
-The generic fold cannot issue scientific evidence; a future scored path still needs a fixed
-reviewed decoder and evaluator-issued capability. A direct-sketch tune stop must precede any
-admission execution, and the final gate must retain complete whole-arm task/work rows.
+The generic fold cannot issue scientific evidence. The new direct screen instead binds three fixed
+public-geometry decoders to evaluator-issued capabilities, fully paid same-cut controls and exact
+whole-arm task/work rows. Its dry-run is topology-only. The former 823 tune bundle was retired after
+an unretained development-test touch and replaced by unused 873-domain seeds. The direct-sketch
+tune stop must precede any admission execution.
 
 ## Only after a future task admission
 

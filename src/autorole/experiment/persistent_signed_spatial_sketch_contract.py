@@ -12,16 +12,21 @@ import hashlib
 import json
 from pathlib import Path
 from typing import Literal, Mapping
+import weakref
 
 from autorole.sim.resource_accounting import ResourceCostModel
+from autorole.experiment.persistent_signed_spatial_sketch_direct_contract import (
+    DirectScreenProtocol,
+    parse_direct_screen_protocol,
+)
 
 
 SCHEMA = "autorole.persistent-signed-step-end-spatial-sketch-train.v1"
 DESIGN_BASE_COMMIT = "21410dcc0df82dc541341fe9dc60869f725376f3"
-FROZEN_DESIGN_SHA256 = "e60ac7f2da3317a8762fdfcc1a23d738892ef3b8896ab41289dadf6d00871246"
+FROZEN_DESIGN_SHA256 = "bc2508552bf0a8a97d226e4bb763ef8d394c4626f6ff35377ddae96c07cb9382"
 FROZEN_NODE_COUNT = 20
 FROZEN_STEPS = 64
-EXPECTED_CASE_BASES = (821, 822, 823, 824, 825, 826, 827, 828, 831, 830)
+EXPECTED_CASE_BASES = (821, 822, 873, 824, 825, 826, 827, 828, 831, 830)
 SEED_FIELDS = (
     "layout_seed", "radio_seed", "event_seed", "background_seed",
     "fault_seed", "link_seed", "resource_seed", "transport_seed",
@@ -130,7 +135,8 @@ class ExecutionAuthority:
     admission_review_status: str
     admission_authorized: bool
     cpu_threads: int
-    retained_output_path: str
+    tune_output_path: str
+    admission_output_path: str
 
     @property
     def tune_screen_actual_authorized(self) -> bool:
@@ -226,13 +232,14 @@ class ArmContract:
         )
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class SpatialSketchContract:
     experiment_id: str
     design_base_commit: str
     execution: ExecutionAuthority
     protocol: ProtocolContract
     direct_candidates: tuple[DirectCandidateContract, ...]
+    direct_screen: DirectScreenProtocol
     resource_cost: ResourceCostModel
     fit_cases: tuple[SeedCase, ...]
     tune_cases: tuple[SeedCase, ...]
@@ -253,6 +260,12 @@ class SpatialSketchContract:
 
     def candidate(self, name: str) -> DirectCandidateContract:
         rows = tuple(row for row in self.direct_candidates if row.name == name)
+        if len(rows) != 1:
+            raise KeyError(name)
+        return rows[0]
+
+    def arm(self, name: str) -> ArmContract:
+        rows = tuple(row for row in self.arms if row.name == name)
         if len(rows) != 1:
             raise KeyError(name)
         return rows[0]
@@ -278,11 +291,23 @@ class SpatialSketchContract:
             "tune_case_ids": [row.case_id for row in self.tune_cases],
             "admission_case_ids": [row.case_id for row in self.admission_cases],
             "candidate_order": [row.name for row in self.direct_candidates],
+            "direct_screen": asdict(self.direct_screen),
             "step_end_same_cut_controls": True,
             "fresh_evaluation_present": False,
         }
         json.dumps(result, sort_keys=True, allow_nan=False)
         return result
+
+
+_LOADED_CONTRACTS: weakref.WeakSet[SpatialSketchContract] = weakref.WeakSet()
+
+
+def require_loaded_spatial_sketch_contract(
+    value: object,
+) -> SpatialSketchContract:
+    if not isinstance(value, SpatialSketchContract) or value not in _LOADED_CONTRACTS:
+        raise TypeError("spatial execution requires a parser-issued contract capability")
+    return value
 
 
 def _parse_execution(root: Mapping[str, object]) -> ExecutionAuthority:
@@ -291,7 +316,7 @@ def _parse_execution(root: Mapping[str, object]) -> ExecutionAuthority:
         "scope", "tune_screen_review_status", "tune_screen_authorized",
         "admission_review_status", "admission_authorized", "hardware_authorized",
         "learner_authorized", "fresh_evaluation_authorized", "q7_authorized",
-        "fresh_cases", "cpu_threads", "retained_output_path",
+        "fresh_cases", "cpu_threads", "tune_output_path", "admission_output_path",
     )
     _keys(value, expected, "execution")
     if value["scope"] != "train_only":
@@ -311,13 +336,23 @@ def _parse_execution(root: Mapping[str, object]) -> ExecutionAuthority:
         raise ValueError("admission review and authority must change atomically")
     if admission_authorized and not tune_authorized:
         raise ValueError("admission cannot be authorized before the tune screen")
-    retained = value["retained_output_path"]
-    if type(retained) is not str or not retained:
-        raise ValueError("execution.retained_output_path must be nonempty")
+    tune_output = value["tune_output_path"]
+    admission_output = value["admission_output_path"]
+    if (
+        type(tune_output) is not str
+        or not tune_output
+        or type(admission_output) is not str
+        or not admission_output
+        or tune_output == admission_output
+    ):
+        raise ValueError("tune and admission output paths must be distinct nonempty strings")
     threads = _integer(value["cpu_threads"], "execution.cpu_threads", 1)
     if threads != 1:
         raise ValueError("train-only execution is frozen to one CPU thread")
-    return ExecutionAuthority(str(tune_status), tune_authorized, str(admission_status), admission_authorized, threads, str(retained))
+    return ExecutionAuthority(
+        str(tune_status), tune_authorized, str(admission_status),
+        admission_authorized, threads, str(tune_output), str(admission_output),
+    )
 
 
 def _parse_protocol(root: Mapping[str, object]) -> ProtocolContract:
@@ -452,7 +487,8 @@ def load_spatial_sketch_contract(path: str | Path) -> SpatialSketchContract:
     root = _mapping(document, "config")
     expected_root = (
         "schema", "experiment_id", "design_base_commit", "execution", "causal_contract",
-        "protocol", "direct_candidates", "candidate_selection", "physical", "transport",
+        "protocol", "direct_candidates", "direct_screen_protocol",
+        "candidate_selection", "physical", "transport",
         "resource_cost", "fit_cases", "tune_cases", "admission_cases", "arms",
         "accounting_contract", "latency_contract", "admission_gate",
     )
@@ -470,6 +506,7 @@ def load_spatial_sketch_contract(path: str | Path) -> SpatialSketchContract:
     candidates = tuple(DirectCandidateContract.parse(row, index, header_bytes=protocol.header_bytes) for index, row in enumerate(_sequence(root["direct_candidates"], "direct_candidates")))
     if not 1 <= len(candidates) <= 3 or len({row.name for row in candidates}) != len(candidates):
         raise ValueError("one to three uniquely named direct candidates are required")
+    direct_screen = parse_direct_screen_protocol(root["direct_screen_protocol"])
     _validate_selection_and_gate(root)
     _validate_accounting(root)
     causal = _mapping(root["causal_contract"], "causal_contract")
@@ -519,13 +556,16 @@ def load_spatial_sketch_contract(path: str | Path) -> SpatialSketchContract:
     frozen = json.dumps(normalized, sort_keys=True, separators=(",", ":"), allow_nan=False)
     if hashlib.sha256(frozen.encode("utf-8")).hexdigest() != FROZEN_DESIGN_SHA256:
         raise ValueError("config differs from the frozen spatial-sketch design")
-    return SpatialSketchContract(
+    contract = SpatialSketchContract(
         experiment_id=str(experiment_id), design_base_commit=DESIGN_BASE_COMMIT,
         execution=execution, protocol=protocol, direct_candidates=candidates,
+        direct_screen=direct_screen,
         resource_cost=resource_cost, fit_cases=fit, tune_cases=tune,
         admission_cases=admission, arms=arms, canonical_json=canonical,
         config_sha256=hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
     )
+    _LOADED_CONTRACTS.add(contract)
+    return contract
 
 
 load_persistent_signed_spatial_sketch_contract = load_spatial_sketch_contract
@@ -536,7 +576,8 @@ __all__ = [
     "FROZEN_NODE_COUNT", "FROZEN_STEPS", "PRIMITIVE_OR_MAC_AXES",
     "REALIZED_AXES", "REQUESTED_AXES",
     "SCHEMA", "SEED_FIELDS", "TRANSPORT_AXES", "ArmContract",
-    "DirectCandidateContract", "ExecutionAuthority", "ProtocolContract", "SeedCase",
+    "DirectCandidateContract", "DirectScreenProtocol", "ExecutionAuthority",
+    "ProtocolContract", "SeedCase",
     "SpatialSketchContract", "load_persistent_signed_spatial_sketch_contract",
-    "load_spatial_sketch_contract",
+    "load_spatial_sketch_contract", "require_loaded_spatial_sketch_contract",
 ]

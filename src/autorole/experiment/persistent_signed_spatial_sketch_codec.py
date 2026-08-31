@@ -266,6 +266,95 @@ class IntegerLinearSketchCodec:
             reset_epoch=reset_epoch, child_step_delay=0,
         )
 
+    def fold_direct_step_end(
+        self,
+        local_frame: SketchFrame,
+        source_frames: Iterable[tuple[int, SketchFrame]],
+        *,
+        sink_node: int,
+        source_depths: Iterable[int],
+        source_step: int,
+        reset_epoch: int,
+    ) -> SketchFrame:
+        """Fold current local-origin frames delivered over opaque H<=3 routes.
+
+        Unlike tree aggregation, each remote frame still represents exactly its
+        origin node.  Multi-hop transport may forward it unchanged, but it does
+        not age within the 95 ms step-end cut or become relay logical work here.
+        """
+
+        sink = _integer(sink_node, "sink_node", 0, self.spec.node_count - 1)
+        step = _integer(source_step, "source_step", 0, UINT16_MAX)
+        reset = _integer(reset_epoch, "reset_epoch", 0, UINT16_MAX)
+        depths = tuple(source_depths)
+        if len(depths) != self.spec.node_count or any(
+            type(depth) is not int or not 0 <= depth <= self.spec.maximum_depth
+            for depth in depths
+        ):
+            raise ValueError("source_depths must cover the exact H<=3 node roster")
+        if depths[sink] != 0:
+            raise ValueError("the direct-fold sink must have depth zero")
+        self._validate_merge_input(
+            local_frame,
+            expected_step=step,
+            expected_reset=reset,
+            expected_depth=0,
+            name="local_frame",
+        )
+        if local_frame.valid and local_frame.contributor_bitmap != 1 << sink:
+            raise ValueError("valid local_frame must represent exactly the sink")
+        delivered = tuple(source_frames)
+        sources = tuple(source for source, _ in delivered)
+        if (
+            any(type(source) is not int or not 0 <= source < self.spec.node_count for source in sources)
+            or sink in sources
+            or len(sources) != len(set(sources))
+        ):
+            raise ValueError("direct source frames must be unique known non-sink nodes")
+        frames = [local_frame]
+        occupied = local_frame.contributor_bitmap
+        for source, frame in delivered:
+            self._validate_merge_input(
+                frame,
+                expected_step=step,
+                expected_reset=reset,
+                expected_depth=depths[source],
+                name=f"source {source}",
+            )
+            if (
+                not frame.valid
+                or frame.contributor_bitmap != 1 << source
+                or frame.max_contribution_age != 0
+                or occupied & frame.contributor_bitmap
+            ):
+                raise ValueError("direct frame must contain one current unique origin")
+            occupied |= frame.contributor_bitmap
+            frames.append(frame)
+        valid_frames = tuple(frame for frame in frames if frame.valid)
+        if not valid_frames:
+            return self.empty_frame(
+                reset_epoch=reset, source_step=step, source_depth=0
+            )
+        raw_sums = tuple(
+            sum(frame.components[index] for frame in valid_frames)
+            for index in range(self.spec.component_count)
+        )
+        clipped = tuple(_clamp_int16(value) for value in raw_sums)
+        return SketchFrame(
+            version=self.spec.version,
+            reset_epoch=reset,
+            source_step=step,
+            source_depth=0,
+            max_contribution_age=0,
+            valid=True,
+            saturated=(
+                any(frame.saturated for frame in valid_frames)
+                or any(row[1] for row in clipped)
+            ),
+            contributor_bitmap=occupied,
+            components=tuple(row[0] for row in clipped),
+        )
+
     def _merge(
         self,
         local_frame: SketchFrame,
