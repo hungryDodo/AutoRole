@@ -172,14 +172,24 @@ def evaluate_admission(
         )
         target = keyed[(case.case_id, TARGET_ARM)]
         message = keyed[(case.case_id, "no_messages")]
+        direct = keyed[(case.case_id, "matched_direct")]
         _validate_message_replay_pair(target, message)
         if reference.primary_loss <= 0.0:
             raise ValueError("reference loss must be positive for relative headroom")
         gain = (reference.primary_loss - target.primary_loss) / reference.primary_loss
+        case_gap = reference.primary_loss - target.primary_loss
+        message_removed_case = (
+            (message.primary_loss - target.primary_loss) / case_gap
+            if case_gap > 0.0 else 0.0
+        )
+        persistence_removed_case = (
+            (direct.primary_loss - target.primary_loss) / case_gap
+            if case_gap > 0.0 else 0.0
+        )
         noninferiority = _case_noninferiority(target, reference)
         references.append(reference); targets.append(target)
         messages.append(message)
-        persistence.append(keyed[(case.case_id, "matched_direct")])
+        persistence.append(direct)
         case_rows.append({
             "case_id": case.case_id,
             "reference_arm": reference.arm,
@@ -188,6 +198,8 @@ def evaluate_admission(
             "reference_loss": reference.primary_loss,
             "gain_fraction": gain,
             "passes_15_percent": gain >= 0.15,
+            "message_gain_removed_fraction": message_removed_case,
+            "persistence_gain_removed_fraction": persistence_removed_case,
             "noninferiority": noninferiority,
         })
 
@@ -216,13 +228,21 @@ def evaluate_admission(
     reference_ages = tuple(value for row in references for value in row.prediction_availability.application_age)
     target_issue_failure = sum(row.prediction_availability.failed_target_steps for row in targets) / len(target_ages)
     reference_issue_failure = sum(row.prediction_availability.failed_target_steps for row in references) / len(reference_ages)
-    gap = math.fsum(row.primary_loss for row in references) - math.fsum(
-        row.primary_loss for row in targets
-    )
+    reference_loss_sum = math.fsum(row.primary_loss for row in references)
+    target_loss_sum = math.fsum(row.primary_loss for row in targets)
+    gap = reference_loss_sum - target_loss_sum
+    aggregate_task_gain = gap / reference_loss_sum
     message_removed = _removed_gain(messages, targets, gap)
     persistence_removed = _removed_gain(persistence, targets, gap)
+    message_removal_case_wins = sum(
+        float(row["message_gain_removed_fraction"]) >= 0.10 for row in case_rows
+    )
+    persistence_removal_case_wins = sum(
+        float(row["persistence_gain_removed_fraction"]) >= 0.10 for row in case_rows
+    )
     gates = {
         "paired_case_wins": sum(bool(row["passes_15_percent"]) for row in case_rows) >= 5,
+        "aggregate_task_gain_15_percent": aggregate_task_gain >= 0.15,
         "casewise_noninferiority": all(
             all(row["noninferiority"].values()) for row in case_rows  # type: ignore[union-attr]
         ),
@@ -238,7 +258,13 @@ def evaluate_admission(
         ),
         "prediction_failure_noninferior": target_issue_failure <= reference_issue_failure,
         "messages_remove_ten_percent_gain": message_removed >= 0.10,
+        "messages_remove_ten_percent_gain_in_five_cases": (
+            message_removal_case_wins >= 5
+        ),
         "persistence_removes_ten_percent_gain": persistence_removed >= 0.10,
+        "persistence_removes_ten_percent_gain_in_five_cases": (
+            persistence_removal_case_wins >= 5
+        ),
     }
     return {
         "schema": "autorole.persistent-event-region-headroom-admission.v1",
@@ -255,8 +281,11 @@ def evaluate_admission(
         "reference_prediction_p99_age": _nearest_rank(reference_ages, 0.99),
         "target_prediction_failure_rate": target_issue_failure,
         "reference_prediction_failure_rate": reference_issue_failure,
+        "aggregate_task_gain_fraction": aggregate_task_gain,
         "message_gain_removed_fraction": message_removed,
+        "message_gain_removed_passing_cases": message_removal_case_wins,
         "persistence_gain_removed_fraction": persistence_removed,
+        "persistence_gain_removed_passing_cases": persistence_removal_case_wins,
         "reference_boundary": (
             "per-case lowest-loss whole declared control supplies its own task, work, "
             "availability, failures and latency; outcome-aware and not deployable"

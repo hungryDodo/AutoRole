@@ -5,8 +5,8 @@
   "evidence_class": "synthetic_train_only_same_information_headroom",
   "authorization": {
     "dry_run": true,
-    "review_status": "pending_independent_review",
-    "scientific_run_authorized": false,
+    "review_status": "go",
+    "scientific_run_authorized": true,
     "learner": false,
     "fresh_cases": false,
     "hardware": false,

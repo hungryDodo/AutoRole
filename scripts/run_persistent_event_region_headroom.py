@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -15,24 +16,37 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+
+def _git(command: list[str]) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", *command], cwd=ROOT, check=False, capture_output=True, text=True,
+        timeout=10,
+    )
+
+
+def _repository_state() -> tuple[str, str]:
+    before = _git(["rev-parse", "HEAD"])
+    status = _git(["status", "--porcelain=v1", "--untracked-files=all"])
+    after = _git(["rev-parse", "HEAD"])
+    if (
+        before.returncode or status.returncode or after.returncode
+        or before.stdout.strip() != after.stdout.strip()
+        or len(before.stdout.strip()) != 40
+    ):
+        raise RuntimeError("unable to atomically capture repository state")
+    return before.stdout.strip(), status.stdout
+
+
+# Capture the code identity before importing project code. Retained execution must
+# compute and publish against this exact clean state.
+LAUNCH_REPOSITORY_STATE = _repository_state()
+
+
 from autorole.experiment.persistent_event_region_headroom import load_contract  # noqa: E402
 from autorole.experiment.persistent_event_region_headroom_execution import (  # noqa: E402
     dry_run_plan,
     run_headroom_experiment,
 )
-
-
-def _git(command: list[str]) -> str:
-    return subprocess.run(
-        ["git", *command], cwd=ROOT, check=True, capture_output=True, text=True,
-    ).stdout.strip()
-
-
-def _clean_commit() -> str:
-    status = _git(["status", "--porcelain=v1", "--untracked-files=all"])
-    if status:
-        raise ValueError("reviewed scientific execution requires a clean worktree")
-    return _git(["rev-parse", "HEAD"])
 
 
 def _require_one_thread() -> None:
@@ -84,10 +98,14 @@ def main() -> int:
                 f"actual execution requires --reviewer-go {expected_go}"
             )
         _require_one_thread()
-        commit = _clean_commit()
+        commit, launch_status = LAUNCH_REPOSITORY_STATE
+        if launch_status:
+            raise ValueError("reviewed scientific execution requires a clean worktree")
         output = ROOT / contract.output_json
         if output.exists() or output.is_symlink():
             raise ValueError(f"experiment output already exists: {output}")
+        if _repository_state() != LAUNCH_REPOSITORY_STATE:
+            raise RuntimeError("repository changed before execution")
         result = run_headroom_experiment(contract)
         result["provenance"] = {
             "commit": commit,
@@ -95,9 +113,17 @@ def main() -> int:
             "created_at_utc": datetime.now(timezone.utc).isoformat(),
             "command": " ".join(shlex.quote(value) for value in sys.argv),
             "worktree_clean_before_run": True,
+            "worktree_status_sha256": hashlib.sha256(
+                launch_status.encode()
+            ).hexdigest(),
+            "repository_state_verified_before_and_after": True,
             "single_thread": True,
             "reviewer_go": expected_go,
         }
+        if _repository_state() != LAUNCH_REPOSITORY_STATE:
+            raise RuntimeError(
+                "repository changed during execution; refusing to publish"
+            )
         _exclusive_json(output, result)
         print(json.dumps({
             "decision": result["admission"]["decision"],

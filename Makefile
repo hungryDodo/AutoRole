@@ -26,6 +26,7 @@ CORE_TESTS := \
 	tests/test_persistent_signed_legal_control.py \
 	tests/test_persistent_event_region_headroom.py \
 	tests/test_persistent_event_region_headroom_runtime.py \
+	tests/test_persistent_event_region_headroom_runner.py \
 	tests/test_persistent_recovery_scoring.py \
 	tests/test_keyed_link_outcomes.py \
 	tests/test_direct_radio_runtime.py \

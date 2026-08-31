@@ -398,20 +398,20 @@ def test_historical_legal_control_pays_current_sensing_compute_and_radio() -> No
 
 
 def test_paid_executor_rejects_global_reader_and_node_order_is_invariant() -> None:
-    contract = _mini_contract()
+    authorized = _mini_contract()
     POISON_SEEN.clear()
-    authorized = replace(
-        contract,
+    pending = replace(
+        authorized,
         execution=replace(
-            contract.execution,
-            review_status="go",
-            scientific_run_authorized=True,
+            authorized.execution,
+            review_status="pending_independent_review",
+            scientific_run_authorized=False,
         ),
     )
-    runtime, evaluator = build_signed_episode(contract, contract.fit_cases[0])
+    runtime, evaluator = build_signed_episode(pending, pending.fit_cases[0])
     with pytest.raises(RuntimeError, match="review_status=go"):
         execute_paid_episode(
-            contract, runtime, evaluator, arm="periodic_round_robin"
+            pending, runtime, evaluator, arm="periodic_round_robin"
         )
     runtime, evaluator = build_signed_episode(authorized, authorized.fit_cases[0])
     with pytest.raises(ValueError, match="fixes actor_transition"):
@@ -424,13 +424,13 @@ def test_paid_executor_rejects_global_reader_and_node_order_is_invariant() -> No
         )
     assert POISON_SEEN == []
 
-    runtime_a, evaluator_a = build_signed_episode(contract, contract.fit_cases[1])
-    runtime_b, evaluator_b = build_signed_episode(contract, contract.fit_cases[1])
+    runtime_a, evaluator_a = build_signed_episode(authorized, authorized.fit_cases[1])
+    runtime_b, evaluator_b = build_signed_episode(authorized, authorized.fit_cases[1])
     canonical = execute_engineering_smoke(
-        contract, runtime_a, evaluator_a, arm="periodic_round_robin"
+        authorized, runtime_a, evaluator_a, arm="periodic_round_robin"
     ).result
     reversed_order = execute_engineering_smoke(
-        contract,
+        authorized,
         runtime_b,
         evaluator_b,
         arm="periodic_round_robin",

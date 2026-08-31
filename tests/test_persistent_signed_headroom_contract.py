@@ -62,8 +62,8 @@ def test_frozen_rosters_seed_split_and_privileged_ineligibility() -> None:
     assert not union.admission_eligible and not union.telemetry_accounted
     assert not future.admission_eligible and not future.telemetry_accounted
     assert future.information_scope == "noncausal_future_truth"
-    with pytest.raises(RuntimeError, match="review_status=go"):
-        contract.require_actual_authority()
+    assert contract.execution.actual_authorized
+    contract.require_actual_authority()
 
 
 @pytest.mark.parametrize(
@@ -111,14 +111,22 @@ def test_base_seed_and_arm_mutations_fail_closed(tmp_path: Path) -> None:
             load_signed_headroom_contract(target)
 
 
-def test_review_go_is_the_only_allowed_atomic_config_change(tmp_path: Path) -> None:
-    document = _document()
-    document["execution"]["review_status"] = "go"
-    document["execution"]["scientific_run_authorized"] = True
-    contract = load_signed_headroom_contract(_write(tmp_path, document))
-    assert contract.execution.actual_authorized
+def test_canonical_authority_and_pending_copy_preserve_atomic_transition(
+    tmp_path: Path,
+) -> None:
+    canonical = load_signed_headroom_contract(CONFIG)
+    assert canonical.execution.actual_authorized
+    canonical.require_actual_authority()
 
+    document = _document()
+    document["execution"]["review_status"] = "pending_independent_review"
     document["execution"]["scientific_run_authorized"] = False
+    pending = load_signed_headroom_contract(_write(tmp_path, document))
+    assert not pending.execution.actual_authorized
+    with pytest.raises(RuntimeError, match="review_status=go"):
+        pending.require_actual_authority()
+
+    document["execution"]["scientific_run_authorized"] = True
     with pytest.raises(ValueError, match="change atomically"):
         load_signed_headroom_contract(_write(tmp_path, document))
 
@@ -129,6 +137,8 @@ def test_dry_readiness_is_hash_stable_and_never_scientific() -> None:
     second = dry_run_readiness(contract)
     assert first == second
     assert first["scientific_run"] is False
+    assert first["contract"]["execution"]["review_status"] == "go"
+    assert first["contract"]["execution"]["scientific_run_authorized"] is True
     assert first["fresh_evaluation_present"] is False
     assert len(first["cases"]) == 8
     assert all(row["maximum_path_hops"] <= 3 for row in first["cases"])

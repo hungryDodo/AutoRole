@@ -47,15 +47,17 @@ CONTRACT = ROOT / "configs/experiments/persistent_event_region_headroom_train_v1
 
 @pytest.fixture(scope="module")
 def contract():
-    return load_contract(CONTRACT)
+    loaded = load_contract(CONTRACT)
+    assert loaded.actual_authorized
+    return loaded
 
 
 @pytest.fixture(scope="module")
-def approved_contract(tmp_path_factory):
+def pending_contract(tmp_path_factory):
     payload = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    payload["authorization"]["review_status"] = "go"
-    payload["authorization"]["scientific_run_authorized"] = True
-    path = tmp_path_factory.mktemp("event-runtime-authority") / "approved.json"
+    payload["authorization"]["review_status"] = "pending_independent_review"
+    payload["authorization"]["scientific_run_authorized"] = False
+    path = tmp_path_factory.mktemp("event-runtime-authority") / "pending.json"
     path.write_text(json.dumps(payload), encoding="utf-8")
     return load_contract(path)
 
@@ -71,10 +73,10 @@ def test_local_planner_dto_cannot_receive_episode_or_all_node_context(contract) 
 
 
 def test_rollout_facade_separates_truth_and_requires_issue_time_prediction(
-    approved_contract,
+    contract,
 ) -> None:
     rollout, evaluator = build_event_handles(
-        approved_contract, approved_contract.admission_cases[0]
+        contract, contract.admission_cases[0]
     )
     for forbidden in ("task_tape", "fault_tape", "link_tape", "manifest", "case", "seed"):
         assert not hasattr(rollout, forbidden)
@@ -95,8 +97,12 @@ def _zero_prediction(step: int) -> PredictionRow:
     )
 
 
-def test_pending_complete_rollout_cannot_release_scientific_evaluation(contract) -> None:
-    rollout, evaluator = build_event_handles(contract, contract.admission_cases[0])
+def test_pending_complete_rollout_cannot_release_scientific_evaluation(
+    pending_contract,
+) -> None:
+    rollout, evaluator = build_event_handles(
+        pending_contract, pending_contract.admission_cases[0]
+    )
     while rollout.phase != "complete":
         rollout.begin_step()
         rollout.commit_power_intents(tuple(PowerIntent.sleeping() for _ in range(20)))
@@ -364,9 +370,8 @@ def test_sink_recovery_reset_precedes_compute_denial_and_clears_every_cache() ->
 
 
 def test_event_score_locks_task_availability_and_every_task_denominator(
-    approved_contract,
+    contract,
 ) -> None:
-    contract = approved_contract
     runtime = build_case_runtime(contract, contract.admission_cases[0])
     tape = runtime.task_tape
     rollout, evaluator = build_event_handles(contract, contract.admission_cases[0])
@@ -419,13 +424,13 @@ def test_event_score_locks_task_availability_and_every_task_denominator(
 
 
 def test_released_truth_bundle_cannot_be_hand_built_or_copied_before_scoring(
-    approved_contract,
+    contract,
 ) -> None:
     poison = SimpleNamespace()
     with pytest.raises(TypeError, match="only be issued by SealedEventEvaluator"):
         ReleasedEventEvaluation(
             _issuer=object(), case_id="admission_1",
-            contract_sha256=approved_contract.document_sha256,
+            contract_sha256=contract.document_sha256,
             extent_m=(1.0, 1.0), task_tape=poison, fault_tape=poison,
             link_tape=poison, expected_recovery_intervals=(1, 1, 1),
             predictions=(), results=(), environment_json="{}",

@@ -4,8 +4,8 @@
   "design_base_commit": "48590f9a8a4cf4009bf4fc2b5272cf90b8bf3166",
   "execution": {
     "scope": "train_only",
-    "review_status": "pending_independent_review",
-    "scientific_run_authorized": false,
+    "review_status": "go",
+    "scientific_run_authorized": true,
     "hardware_authorized": false,
     "learner_authorized": false,
     "fresh_evaluation_authorized": false,

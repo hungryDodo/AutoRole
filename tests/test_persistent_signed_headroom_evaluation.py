@@ -87,20 +87,14 @@ def _result(
     )
 
 
-def _authorized_contract():
+def _canonical_contract():
     contract = load_signed_headroom_contract(CONFIG)
-    return replace(
-        contract,
-        execution=replace(
-            contract.execution,
-            review_status="go",
-            scientific_run_authorized=True,
-        ),
-    )
+    assert contract.execution.actual_authorized
+    return contract
 
 
 def _passing_matrix(*, one_task_failure: bool = True) -> tuple[ArmCaseResult, ...]:
-    contract = _authorized_contract()
+    contract = _canonical_contract()
     rows = []
     for index, case in enumerate(contract.admission_cases):
         candidate_mse = 7.0 if one_task_failure and index == 5 else 6.0
@@ -116,7 +110,7 @@ def _passing_matrix(*, one_task_failure: bool = True) -> tuple[ArmCaseResult, ..
 
 
 def _fit_matrix():
-    contract = _authorized_contract()
+    contract = _canonical_contract()
     result = {}
     for index, reporters in enumerate(contract.protocol.static_candidate_reporters):
         result[reporters] = tuple(
@@ -130,7 +124,7 @@ def _fit_matrix():
 
 
 def test_gate_uses_whole_reference_arm_and_exact_case_thresholds() -> None:
-    contract = _authorized_contract()
+    contract = _canonical_contract()
     gate = evaluate_train_gate(contract, _passing_matrix())
     assert gate["passing_cases"] == 5
     assert gate["decision"] == "GO_TRAIN_HEADROOM"
@@ -180,7 +174,7 @@ def test_fit_selector_requires_exact_ordered_paired_roster() -> None:
 
 
 def test_gate_fails_environment_pairing_instead_of_using_case_id() -> None:
-    contract = _authorized_contract()
+    contract = _canonical_contract()
     rows = list(_passing_matrix())
     target = next(
         index for index, row in enumerate(rows)
@@ -192,7 +186,7 @@ def test_gate_fails_environment_pairing_instead_of_using_case_id() -> None:
 
 
 def test_gate_rejects_a_row_from_another_contract_identity() -> None:
-    contract = _authorized_contract()
+    contract = _canonical_contract()
     rows = list(_passing_matrix())
     rows[0] = replace(rows[0], contract_config_sha256="f" * 64)
     with pytest.raises(ValueError, match="exact admission contract identity"):
@@ -213,7 +207,7 @@ def test_scientific_rows_reject_short_denominators_and_forged_ages() -> None:
 
 
 def test_gate_rejects_any_no_message_trace_or_availability_drift() -> None:
-    contract = _authorized_contract()
+    contract = _canonical_contract()
     baseline = list(_passing_matrix())
     index = next(
         offset for offset, row in enumerate(baseline)
@@ -242,7 +236,7 @@ def test_gate_rejects_any_no_message_trace_or_availability_drift() -> None:
 
 
 def test_no_gain_has_finite_zero_attribution_and_stops() -> None:
-    contract = _authorized_contract()
+    contract = _canonical_contract()
     rows = []
     for case in contract.admission_cases:
         rows.extend(
@@ -296,7 +290,9 @@ def test_diagnostics_are_distinct_no_work_types_and_never_gate_rows() -> None:
     assert not isinstance(future, ArmCaseResult)
 
 
-def test_pending_diagnostics_reject_engineering_truth_before_access() -> None:
+def test_pending_diagnostics_reject_engineering_truth_before_access(
+    tmp_path: Path,
+) -> None:
     class PoisonTruth:
         def __getattribute__(self, name):
             raise AssertionError(f"diagnostic touched poison truth: {name}")
@@ -311,7 +307,12 @@ def test_pending_diagnostics_reject_engineering_truth_before_access() -> None:
         environment_json=canonical,
         environment_sha256=hashlib.sha256(canonical.encode()).hexdigest(),
     )
-    pending = load_signed_headroom_contract(CONFIG)
+    document = json.loads(CONFIG.read_text(encoding="utf-8"))
+    document["execution"]["review_status"] = "pending_independent_review"
+    document["execution"]["scientific_run_authorized"] = False
+    pending_path = tmp_path / "pending.json"
+    pending_path.write_text(json.dumps(document), encoding="utf-8")
+    pending = load_signed_headroom_contract(pending_path)
     with pytest.raises(RuntimeError, match="review_status=go"):
         evaluate_privileged_union(
             pending, released, source_paid_arm="paid_h3_persistent"  # type: ignore[arg-type]
@@ -319,7 +320,7 @@ def test_pending_diagnostics_reject_engineering_truth_before_access() -> None:
     with pytest.raises(RuntimeError, match="review_status=go"):
         evaluate_future_aware(pending, released)  # type: ignore[arg-type]
 
-    authorized = _authorized_contract()
+    authorized = _canonical_contract()
     with pytest.raises(TypeError, match="scientific released truth"):
         evaluate_privileged_union(
             authorized, released, source_paid_arm="paid_h3_persistent"  # type: ignore[arg-type]
