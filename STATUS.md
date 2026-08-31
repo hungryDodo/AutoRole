@@ -15,11 +15,11 @@ of default planning into this status, `OPERATING_RULES.md`, `NEXT.md` and one ex
 recoverable pre-convergence snapshot exists outside the repository; no scientific raw result is to
 be discarded by cleanup.
 
-The unified index now contains 196 evidence/run rows, including all previously retained terminal
-contracts, 32 historically unindexed campaigns and the five post-convergence headroom runs. It
-binds 679 unique artifacts plus their configs by SHA-256 and byte size (`251,316,369` referenced
+The unified index now contains 197 evidence/run rows, including all previously retained terminal
+contracts, 32 historically unindexed campaigns and the six post-convergence headroom runs. It
+binds 680 unique artifacts plus their configs by SHA-256 and byte size (`252,172,570` referenced
 bytes; index SHA-256
-`dc94b974ee47c798a0895924d267029d1dedb2795d5ff9776506de62d0099a6a`). The old 74-version
+`9caebb72f974a169007d6a34a39e5ebc1459af24eacf10a597685091d30eda1f`). The old 74-version
 terminal-registry chain is retired and is no longer an execution gate.
 
 Repository convergence and the first two post-convergence engineering slices are closed. The first
@@ -82,15 +82,18 @@ cases cleared the casewise threshold, however, because the two misses improved j
 hardware remain closed.
 
 Read-only decomposition of the two unstable cases then isolated reporter coverage/value as the
-next falsifiable boundary. A new pending package,
-`persistent_signed_public_a_optimal_kernel_train_v1`, replaces the node-index periodic schedule
-with a deterministic public-geometry A-optimal reporter table while keeping the fixed sigma-12 Q12
-kernel. The table is computed before task, fault, resource or transport outcomes exist; it sends no
-control traffic and gives nonreporters no scout probes. Eight complete controls cover the four
-strong acquisition families with both sample-hold and the same kernel. All eight new public
-fit/screen topologies are connected with rooted depth at most two, and the dry-run does not
-materialize scientific tapes. This is implemented software only: authority remains
-`pending/false`, no retained output exists, and it is not a scientific result.
+next falsifiable boundary. The resulting
+`persistent_signed_public_a_optimal_kernel_train_v1` screen replaced the node-index periodic
+schedule with a deterministic public-geometry A-optimal reporter table while keeping the fixed
+sigma-12 Q12 kernel. After one pre-publication Q7 boundary failure was mechanically repaired, the
+train-only screen completed from clean commit `e4639b6` and returned terminal
+`STOP_NO_PUBLIC_A_OPTIMAL_ACQUISITION_HEADROOM`. The decoder improved the candidate's exact
+same-trace sample-hold MSE by `45.174%`, but the candidate passed `0/6` cases: aggregate MSE was
+`0.0258436` versus `0.00753871` for the strongest whole-arm references, a `242.812%` regression.
+Latency failure rate and p99 prediction age also regressed. Independent reconstruction verified
+all 80 result rows, the `5x2` fit, `8x6` control roster, full denominators, same-trace bindings and
+gate with zero mismatch. The exact A-optimal recipe is closed; its PASS-only paid dynamic
+assignment continuation did not open.
 
 ## What is established
 
@@ -164,9 +167,11 @@ negative. There is no broad target-independent transfer claim.
   produced a `25.836%` pooled gain versus strongest complete references, but the improvement was
   not case-stable: only `4/6` cases cleared `15%`. This remains below the frozen task-admission
   standard and does not authorize a learner or deployment continuation.
-- The public A-optimal reporter schedule has not been scientifically executed. Its implementation
-  and deterministic topology/schedule tests establish only a prospective, outcome-blind
-  acquisition falsifier; they do not establish task gain, dynamic roles or system Pareto value.
+- The public A-optimal reporter schedule failed its train-only screen `0/6`. It improved its own
+  sample-hold trace but was far worse than matched-direct/static kernel controls, so public
+  covariance coverage did not identify task-valuable reporters under the frozen physical task.
+  This closes that exact table and does not authorize paid dynamic assignment, a learner or
+  deployment.
 - Several apparent gains depended on current global truth, future labels, sample-hold shortcuts or
   weak controls. Reporter selection, local thresholds, low-rank action factorization, synchronized
   predictors, harmonic decoding, slow resource modes and fixed relay leases all have terminal

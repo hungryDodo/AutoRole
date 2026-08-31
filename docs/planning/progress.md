@@ -258,3 +258,19 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   `1891` with `2` skipped; compile, dry-run, index validation and `git diff --check` also passed.
   The canonical A-optimal contract remains `pending/false`, its output remains absent, and no
   learner, fresh evaluation, Q7 deployment or hardware path was opened.
+- 2026-08-31: Independently reviewed the clean repair commit, reauthorized only the paired
+  screen-authority state, repeated the mandatory namespace/config/source/output preflight, and ran
+  the unchanged train-only screen. It returned
+  `STOP_NO_PUBLIC_A_OPTIMAL_ACQUISITION_HEADROOM`: candidate MSE was `0.0258436` versus
+  `0.00753871` for the strongest whole-arm references, a `242.812%` regression, and `0/6` cases
+  passed. The candidate still improved its exact same trace over sample-hold by `45.174%`, but
+  latency failure rate and p99 prediction age also failed.
+- 2026-08-31: Independently re-parsed the strict finite mode-0600 result and exactly reconstructed
+  clean-commit/config/source provenance, all 80 task rows, `5x2` static fit, `8x6` complete control
+  roster, six candidate same-trace joins, full denominators, selected static set `(1,17,18,19)`,
+  work/Pareto axes and the terminal gate. Added the 856,201-byte result (SHA-256
+  `0f70fcf95a45ccfd341e1e6f72c4fed09d2e9b46d089d4368d1d0e5928732857`) to the unified index,
+  now 197 rows, 162 contract IDs, 680 unique artifacts and 252,172,570 referenced bytes. Paid
+  dynamic assignment, learner, fresh evaluation, Q7 and hardware remain unopened. The retained
+  output-aware runner test and final compact gate passed `11` and `418` tests respectively;
+  compile, index validation and `git diff --check` passed. Work pauses.

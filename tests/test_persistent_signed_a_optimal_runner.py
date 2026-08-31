@@ -56,7 +56,8 @@ def test_launch_state_is_captured_before_project_imports() -> None:
 def test_dry_run_is_public_only_and_write_free() -> None:
     document = json.loads(CONFIG.read_text(encoding="utf-8"))
     output = ROOT / document["execution"]["output_path"]
-    assert not output.exists() and not output.is_symlink()
+    assert output.is_file() and not output.is_symlink()
+    retained_before = output.read_bytes()
     process = subprocess.run(
         [str(ROOT / ".venv/bin/python"), str(SCRIPT), "--dry-run"],
         cwd=ROOT,
@@ -75,7 +76,7 @@ def test_dry_run_is_public_only_and_write_free() -> None:
         not row["task_fault_link_resource_transport_materialized"]
         for row in result["cases"]
     )
-    assert not output.exists() and not output.is_symlink()
+    assert output.read_bytes() == retained_before
 
 
 def test_pending_actual_stops_before_output_or_compute(

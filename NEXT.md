@@ -4,7 +4,7 @@ Updated: 2026-08-31
 
 ## Current state
 
-### Terminal at the low-work periodic-kernel Pareto screen boundary
+### Terminal at the public A-optimal acquisition boundary
 
 Repository convergence, shared geometry and the common causal episode seam are complete. The seam
 covers paid pre-sense commitments, actual routed payloads, relay/listen gating, delayed
@@ -63,12 +63,22 @@ no assignment messages, gives nonreporters no scout probes, and keeps
 fit-selected static, periodic and legal-local acquisition, each with sample-hold and the same fixed
 kernel. Two new fit cases and six new screen cases pass topology-only connected/H<=3 readiness.
 
-The software, strict pending runner and deterministic tests are complete, but the canonical
-contract remains `pending/false`; dry-run materializes only public geometry,
-radio topology and schedule, and no retained output exists. The next action is an independent
-pre-execution review. Do not authorize or execute the scientific screen before that review. Even a
-PASS would open only a separately designed paid dynamic-assignment stage, not a learner, fresh
-roster, Q7 continuation or hardware.
+The authorized screen has now completed and returned
+`STOP_NO_PUBLIC_A_OPTIMAL_ACQUISITION_HEADROOM`. Its fixed kernel improved the exact candidate
+trace over sample-hold by `45.174%`, but the public reporter table passed `0/6` cases against the
+strongest complete controls. Aggregate candidate MSE was `0.0258436` versus `0.00753871`, a
+`242.812%` regression, and latency-failure and prediction-age guards also failed. The retained
+856,201-byte result has SHA-256
+`0f70fcf95a45ccfd341e1e6f72c4fed09d2e9b46d089d4368d1d0e5928732857`; its strict JSON,
+provenance, fit selection, complete arm roster, same-trace joins and gate were independently
+recomputed without mismatch.
+
+This exact public A-optimal schedule is consumed and closed. Its PASS-only paid dynamic-assignment
+continuation must not open, and the failed screen cannot be rescued by changing covariance noise,
+reporter quota, cadence, kernel, thresholds or seeds. No immediate software experiment is
+authorized. Pause for owner review; any later successor must begin with a new, train-only,
+mechanistically distinct information/value hypothesis and a new contract. Learner, fresh roster,
+Q7, boards and PPK2 remain closed.
 
 ## Completed foundation
 

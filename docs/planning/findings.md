@@ -245,3 +245,11 @@ startup-workflow compatibility events.
   input sample is out of range. This is a deterministic representation-boundary defect; repairing
   the clip to `-127` does not change the frozen seeds, reporter schedule, control roster, gate or
   kernel weights.
+- 2026-08-31: The public A-optimal acquisition hypothesis failed decisively rather than narrowly.
+  Its fixed kernel extracted substantial value from the chosen packets relative to same-trace
+  sample-hold (`45.174%` aggregate gain), but the reporter table itself selected much less useful
+  measurements than the complete acquisition controls: candidate MSE was `3.428x` the strongest
+  reference MSE and every one of six cases regressed. Public covariance coverage alone is not a
+  sufficient reporter-value model for this task. Because the contract allowed paid dynamic
+  assignment design only after PASS, that continuation remains closed; do not rescue this branch
+  by retuning covariance noise, quota, cadence, kernel, thresholds or seeds.

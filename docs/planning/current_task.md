@@ -1,6 +1,6 @@
 # Current Task
 
-The active task is the pre-execution review of
+The active task is the terminal closure and pause for
 `persistent_signed_public_a_optimal_kernel_train_v1`.
 
 The preceding periodic-plus-fixed-kernel screen is terminal: it produced a strong pooled task
@@ -26,11 +26,16 @@ and Pareto non-domination against one complete reference arm per case.
 The first authorized invocation stopped before publication in the newly enabled static-kernel
 control path: sequential innovations produced `-128`, while the scientific signed-Q7 registry
 correctly requires the task's symmetric `[-127,127]` range. No result, metric, fit selection or
-gate was published. The mechanical decoder boundary is repaired and fully regression-tested; the
-contract remains relocked to `pending/false` until the exact fix is reviewed. The dry-run constructs
-public coordinates, topology and
-schedule only; it does not materialize task, fault, link, resource or transport tapes. No retained
-output exists. Do not authorize or execute the screen until verification confirms the fix does
-not alter seeds, controls, thresholds or the hypothesis. A PASS would open
-only the design of a separately paid dynamic-assignment mechanism; it would not authorize a
-learner, fresh evaluation, Q7, boards or PPK2.
+gate was published. The mechanical decoder boundary was repaired, reviewed and regression-tested
+without changing any seed, schedule, control, threshold or kernel weight.
+
+The repaired screen then executed from clean commit `e4639b6` and returned
+`STOP_NO_PUBLIC_A_OPTIMAL_ACQUISITION_HEADROOM`. Candidate MSE improved `45.174%` versus its exact
+same-trace sample-hold decoder but was `242.812%` worse than the casewise strongest complete
+references in aggregate (`0.0258436` versus `0.00753871`), with `0/6` cases passing. Latency
+failure rate and p99 prediction age also failed. The 856,201-byte retained result SHA-256 is
+`0f70fcf95a45ccfd341e1e6f72c4fed09d2e9b46d089d4368d1d0e5928732857`.
+
+The unified index now consumes the contract ID and config path. Do not rerun or tune this recipe,
+and do not open its paid dynamic-assignment continuation, learner, fresh evaluation, Q7, boards or
+PPK2. Work is paused here for owner review.

@@ -35,12 +35,11 @@ def _run(contract_id: str, path: Path) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_unindexed_a_optimal_namespace_is_open() -> None:
+def test_indexed_a_optimal_namespace_is_terminal() -> None:
     result = _run("persistent_signed_public_a_optimal_kernel_train_v1", A_OPTIMAL)
-    assert result.returncode == 0, result.stderr
-    assert result.stdout.strip() == (
-        "namespace_open=persistent_signed_public_a_optimal_kernel_train_v1"
-    )
+    assert result.returncode != 0
+    assert "terminal and consumed" in result.stderr
+    assert "persistent-signed-public-a-optimal-kernel-screen-20260831" in result.stderr
 
 
 def test_indexed_periodic_namespace_is_terminal() -> None:
