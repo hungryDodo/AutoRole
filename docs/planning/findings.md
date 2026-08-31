@@ -162,3 +162,13 @@ startup-workflow compatibility events.
 - 2026-08-31: Dry readiness may build only coordinates, the geometric radio graph and rooted H3
   tree. Formal tune/admission task, fault, resource and transport tapes remain unmaterialized until
   their corresponding execution boundary; pending admission is rejected before any task generator.
+- 2026-08-31: The fixed causal integer kernel is a positive decoder result but a negative system
+  result. `gaussian_sigma12m_q12` reduced same-trace sample-hold MSE by `36.961%` in aggregate and
+  beat the strongest whole-arm task references by `27.701%`, so the gain is not a decoder artifact.
+  However, the frozen legal-local acquisition demanded more sensing, compute and listening than
+  the periodic whole-arm reference, increased idle listening and prediction age, and passed only
+  `1/2` cases. A strong task metric cannot override a failed resource/Pareto gate.
+- 2026-08-31: The exact legal-local acquisition-plus-kernel recipe is terminal and must not be
+  rescued with post-outcome threshold, cadence, kernel or roster changes. A future hypothesis may
+  use the decoder insight only with a genuinely new, prospectively frozen lower-work acquisition
+  mechanism; it may not retroactively decode or rerun the consumed tune cases.

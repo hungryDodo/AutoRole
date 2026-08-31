@@ -4,7 +4,7 @@ Updated: 2026-08-31
 
 ## Current state
 
-### One bounded causal kernel-filter screen is pending execution review
+### Paused at the terminal causal kernel-filter tune boundary
 
 Repository convergence, shared geometry and the common causal episode seam are complete. The seam
 covers paid pre-sense commitments, actual routed payloads, relay/listen gating, delayed
@@ -32,18 +32,20 @@ whole-arm controls, a `1406.05%` regression, and passed `0/2` cases. Its aggrega
 remains pending/false and must not be materialized. Do not tune or rerun any of the three failed
 mechanisms, open a fresh roster, train a learner, continue to Q7, operate a board or reconnect PPK2.
 
-The active bounded successor is
-`persistent_signed_causal_kernel_filter_train_v1`. It reuses the exact strongest legal-local
-one-byte trace and changes only the fixed sink decoder: previous Q7 state plus same-step paid sink
-sample and actually delivered scalar innovations, weighted by one of three predeclared public-
-geometry Q12 Gaussian kernels. Fit selects one kernel; both untouched tune cases must improve the
-same-trace sample-hold and strongest whole-arm reference by at least 15%, while requested,
-realized, retry-inclusive transport, latency, availability and conservatively padded integer work
-do not increase. Candidate and sample-hold are decoded from one official release rather than
-separate rollouts. The software boundary is implemented and fully regressed; final pre-run review
-found no blocker, and only tune is now `go/true`. Admission remains pending/false. Next: commit the
-exact authority transition and execute one train-only tune. A tune STOP closes the mechanism
-immediately; only a retained PASS may justify separately opening the six-case admission roster.
+The bounded successor `persistent_signed_causal_kernel_filter_train_v1` has now executed exactly
+once and returned `STOP_NO_CAUSAL_KERNEL_FILTER_HEADROOM`. Fit selected
+`gaussian_sigma12m_q12`. On the two untouched tune cases it improved the exact same legal-local
+trace over sample-hold by `42.376%` and `23.029%`, and improved task loss versus each strongest
+whole-arm reference by `29.910%` and `23.029%`. Those task gains are real and same-trace, but only
+`1/2` cases passed: the first case failed whole-arm work non-inferiority, while aggregate sensing,
+compute, listening, idle-listen and prediction-age guards also failed. The six-case admission
+roster therefore stays pending/false and unopened.
+
+The current series is closed and paused for internal review. Do not rerun or tune the signed
+paid-H3, event-region, direct-spatial-sketch or legal-local-plus-kernel recipes; do not open an
+admission/fresh roster, learner, Q7 continuation, board or PPK2 path. Any resumed work needs a new
+owner-approved hypothesis that addresses the acquisition/listening/age cost revealed here without
+retroactively reusing the consumed tune outcomes.
 
 ## Completed foundation
 

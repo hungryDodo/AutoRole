@@ -1,18 +1,14 @@
 # Current Task
 
-The active bounded successor is
-`persistent_signed_causal_kernel_filter_train_v1`. It keeps the exact strongest legal-local
-one-byte acquisition trace fixed and compares sample-hold with three public-geometry Q12 Gaussian
-innovation filters from the same evaluator-issued release. Therefore sensing, actions, messages,
-routes, retries, latency and availability are mechanically identical within each same-trace
-comparison.
+The current experimental series is closed and paused for owner review.
 
-Fit uses two cases to choose one kernel and the five-set static control. The two untouched tune
-cases require at least 15% improvement versus both same-trace sample-hold and the strongest complete
-control arm, plus non-increase of requested, realized, retry-inclusive transport, latency,
-availability and padded integer work. Six admission cases remain separately closed.
+The last bounded task, `persistent_signed_causal_kernel_filter_train_v1`, ran its train-only tune
+exactly once. The fit-selected `gaussian_sigma12m_q12` decoder improved the exact same legal-local
+trace over sample-hold by `36.961%` in aggregate and improved task loss versus the strongest
+whole-arm references by `27.701%`. It nevertheless passed only `1/2` tune cases: aggregate sensing,
+compute, listening, idle-listen and prediction-age guards failed. The terminal decision is
+`STOP_NO_CAUSAL_KERNEL_FILTER_HEADROOM`.
 
-The implementation has passed 33 focused tests, `make check` (355 tests), and the full host suite
-(1828 passed, 2 skipped). Final pre-run review found no blocker, so tune alone is now `go/true`;
-admission remains pending/false. No formal outcome, learner, fresh evaluation, Q7 artifact or
-hardware action exists yet. The next action is one clean, retained train-only tune invocation.
+The result is bound in `EXPERIMENT_INDEX.jsonl` and independently reproduced from its raw rows.
+The six-case admission roster remains pending/false and unopened. Do not start a new experiment,
+learner, fresh evaluation, Q7 continuation or hardware action until the owner gives new direction.

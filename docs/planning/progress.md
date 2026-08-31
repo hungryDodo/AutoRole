@@ -162,3 +162,17 @@ state remains in [`../../STATUS.md`](../../STATUS.md), and retained experiments 
   earlier history/index/output occurrence of either tune seed bundle. The runner exposes no
   admission mode. Final pre-run review therefore changed only the tune authority pair to
   `go/true`; admission, learner, fresh evaluation, Q7 and hardware remain closed.
+- 2026-08-31: Executed the authorized causal kernel-filter tune exactly once from clean commit
+  `77f61bfda4098a66ed606b6b1f459472dcf7012d`. It selected
+  `gaussian_sigma12m_q12` and returned `STOP_NO_CAUSAL_KERNEL_FILTER_HEADROOM`. Same-trace task
+  gains versus sample-hold were `42.376%` and `23.029%` (`36.961%` aggregate); gains versus the
+  strongest whole-arm task references were `29.910%` and `23.029%` (`27.701%` aggregate).
+  Only `1/2` cases passed because the first case failed whole-arm work non-inferiority and
+  aggregate sensing, compute, listening, idle-listen and prediction-age guards failed.
+- 2026-08-31: Independently re-parsed the strict finite JSON and reproduced the fit selection,
+  full `64x20` denominators, same-trace action/work/latency/availability joins and terminal gate
+  without mismatch. Added the 261,534-byte result (SHA-256
+  `1c53b23beaa63b075b84b40792b84f7f18697b71c69dd78370e0927a4adfe114`) to the unified index,
+  now 195 rows, 160 contract IDs, 678 unique artifacts and 250,820,016 referenced bytes. The
+  exact recipe is closed; admission, learner, fresh evaluation, Q7 and hardware remain unopened.
+  Work is paused for owner review.

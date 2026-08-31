@@ -15,11 +15,11 @@ of default planning into this status, `OPERATING_RULES.md`, `NEXT.md` and one ex
 recoverable pre-convergence snapshot exists outside the repository; no scientific raw result is to
 be discarded by cleanup.
 
-The unified index now contains 194 evidence/run rows, including all previously retained terminal
-contracts, 32 historically unindexed campaigns and the three post-convergence headroom runs. It
-binds 677 unique artifacts plus their configs by SHA-256 and byte size (`250,558,482` referenced
+The unified index now contains 195 evidence/run rows, including all previously retained terminal
+contracts, 32 historically unindexed campaigns and the four post-convergence headroom runs. It
+binds 678 unique artifacts plus their configs by SHA-256 and byte size (`250,820,016` referenced
 bytes; index SHA-256
-`a65aa4ea614fe943da522197d5c44232c9533b1591dd030f6fb04939c6bd2f96`). The old 74-version
+`19ef8a271c02d3020540ed48dbc92f744aeb5f316cc7082b9c6d489e4863e8f3`). The old 74-version
 terminal-registry chain is retired and is no longer an execution gate.
 
 Repository convergence and the first two post-convergence engineering slices are closed. The first
@@ -58,14 +58,15 @@ and passed `0/2` tune cases. Aggregation admission therefore remained unopened.
 
 Work resumed on one narrower, non-duplicate signed-task hypothesis: keep the strongest legal-local
 one-byte acquisition trace exactly fixed and replace only the sink's sample-hold decoder with a
-public-geometry Q12 Gaussian innovation state update. The pending package freezes three kernels,
-two fit cases, two untouched tune cases, six separately closed admission cases and a 15% task plus
-whole-arm work gate. Candidate and sample-hold rows must come from the same evaluator-issued trace,
-so sensing, actions, bytes, routes, retries, latency and availability cannot differ. Engineering
-verification passed 33 focused tests, `make check` passed 355 tests, and the full host suite passed
-1828 with 2 skipped. Final pre-run review found no remaining software/evidence blocker, so only the
-train-only tune is now `go/true`; admission remains pending/false. No tune outcome, admission,
-learner, fresh roster, Q7 continuation or hardware activity has yet been opened.
+public-geometry Q12 Gaussian innovation state update. The one authorized tune selected
+`gaussian_sigma12m_q12` and produced strong task-only gains: `42.376%` and `23.029%` versus the
+same trace decoded by sample-hold (`36.961%` aggregate), and `29.910%` and `23.029%` versus each
+case's strongest whole-arm task reference (`27.701%` aggregate). It nevertheless passed only
+`1/2` cases. The first case failed whole-arm work non-inferiority, and aggregate sensing, compute,
+listening, idle-listen and prediction-age guards failed. The terminal decision is therefore
+`STOP_NO_CAUSAL_KERNEL_FILTER_HEADROOM`. This is positive evidence for the fixed causal integer
+decoder, not system admission. The exact legal-local acquisition-plus-kernel recipe is closed;
+its six-case admission, learner, fresh roster, Q7 continuation and hardware stages remain unopened.
 
 ## What is established
 
@@ -131,9 +132,10 @@ negative. There is no broad target-independent transfer claim.
   screen. This closes those representations under the frozen acquisition/transport recipe, not
   every possible spatial representation. Aggregation admission was never opened, and no learner or
   deployment stage exists for this route.
-- The causal kernel-filter successor is only a reviewed software hypothesis at this point. Its
-  development-only task probe is not fault/resource/network evidence, its five-millisecond decode
-  margin is not wall-clock validated, and no formal tune result exists yet.
+- The causal kernel-filter tune established decoder-level task benefit but not whole-system value.
+  It passed only `1/2` cases and failed aggregate sensing, compute, listening, idle-listen and
+  prediction-age guards. Its five-millisecond decode margin is not wall-clock validated, and the
+  closed tune does not authorize admission or deployment.
 - Several apparent gains depended on current global truth, future labels, sample-hold shortcuts or
   weak controls. Reporter selection, local thresholds, low-rank action factorization, synchronized
   predictors, harmonic decoding, slow resource modes and fixed relay leases all have terminal
@@ -149,6 +151,13 @@ negative. There is no broad target-independent transfer claim.
 
 ## Latest terminal evidence
 
+- Persistent signed causal kernel-filter train-only tune:
+  `STOP_NO_CAUSAL_KERNEL_FILTER_HEADROOM`. The selected `gaussian_sigma12m_q12` decoder improved
+  the exact same legal-local trace over sample-hold by `36.961%` in aggregate and beat the
+  strongest whole-arm task references by `27.701%`, but only `1/2` cases passed and aggregate
+  sensing, compute, listening, idle-listen and prediction-age guards failed. Admission remained
+  unopened. Raw result SHA-256:
+  `1c53b23beaa63b075b84b40792b84f7f18697b71c69dd78370e0927a4adfe114`.
 - Persistent signed direct spatial-sketch train-only tune:
   `STOP_NO_DIRECT_SPATIAL_HEADROOM`. The best fixed candidate, `rbf6_q10_ridge64`, passed `0/2`;
   aggregate MSE was `0.13524535` versus `0.00898014` for the strongest whole-arm controls, a
@@ -168,7 +177,7 @@ negative. There is no broad target-independent transfer claim.
   improved random pretraining by `4.05%` and scratch by `5.68%`, but aligned weighting was `0.89%`
   worse than uniform real pretraining and slightly worse than the deranged-target control. DSADS
   subjects 6--8 remain unopened for outcome evaluation.
-- Current internal-review artifact: `AutoRole_internal_review_latest_20260830.zip`. It is generated
+- Current internal-review artifact: `AutoRole_internal_review_latest_20260831.zip`. It is generated
   from the final paused commit, contains the unified-index evidence plus current code/documents,
   and is verified independently at delivery rather than embedding a circular self-hash here.
 - Pre-convergence unmerged-work snapshot (outside the repository):
