@@ -63,7 +63,9 @@ def test_frozen_rosters_seed_split_and_privileged_ineligibility() -> None:
     assert not union.admission_eligible and not union.telemetry_accounted
     assert not future.admission_eligible and not future.telemetry_accounted
     assert future.information_scope == "noncausal_future_truth"
-    assert not contract.execution.actual_authorized
+    assert contract.execution.review_status == "go"
+    assert contract.execution.scientific_run_authorized is True
+    assert contract.execution.actual_authorized
     assert contract.document["observation_contract"][
         "power_affordability"
     ] == POWER_AFFORDABILITY_RULE
@@ -71,8 +73,7 @@ def test_frozen_rosters_seed_split_and_privileged_ineligibility() -> None:
         name: getattr(contract.resource_cost, name)
         for name in contract.resource_cost.__dataclass_fields__
     }
-    with pytest.raises(RuntimeError, match="review_status=go"):
-        contract.require_actual_authority()
+    contract.require_actual_authority()
 
 
 @pytest.mark.parametrize(
@@ -121,24 +122,30 @@ def test_base_seed_and_arm_mutations_fail_closed(tmp_path: Path) -> None:
             load_signed_headroom_contract(target)
 
 
-def test_canonical_pending_and_authorized_copy_preserve_atomic_transition(
+def test_canonical_go_and_pending_copy_preserve_atomic_transition(
     tmp_path: Path,
 ) -> None:
     canonical = load_signed_headroom_contract(CONFIG)
-    assert not canonical.execution.actual_authorized
-    with pytest.raises(RuntimeError, match="review_status=go"):
-        canonical.require_actual_authority()
+    assert canonical.execution.actual_authorized
+    canonical.require_actual_authority()
 
     document = _document()
-    document["execution"]["review_status"] = "go"
-    document["execution"]["scientific_run_authorized"] = True
-    authorized = load_signed_headroom_contract(_write(tmp_path, document))
-    assert authorized.execution.actual_authorized
-    authorized.require_actual_authority()
-
     document["execution"]["review_status"] = "pending_independent_review"
-    with pytest.raises(ValueError, match="change atomically"):
-        load_signed_headroom_contract(_write(tmp_path, document))
+    document["execution"]["scientific_run_authorized"] = False
+    pending = load_signed_headroom_contract(_write(tmp_path, document))
+    assert not pending.execution.actual_authorized
+    with pytest.raises(RuntimeError, match="review_status=go"):
+        pending.require_actual_authority()
+
+    for status, authority in (
+        ("go", False),
+        ("pending_independent_review", True),
+    ):
+        mismatched = _document()
+        mismatched["execution"]["review_status"] = status
+        mismatched["execution"]["scientific_run_authorized"] = authority
+        with pytest.raises(ValueError, match="change atomically"):
+            load_signed_headroom_contract(_write(tmp_path, mismatched))
 
 
 def test_dry_readiness_is_hash_stable_and_never_scientific() -> None:
@@ -147,8 +154,8 @@ def test_dry_readiness_is_hash_stable_and_never_scientific() -> None:
     second = dry_run_readiness(contract)
     assert first == second
     assert first["scientific_run"] is False
-    assert first["contract"]["execution"]["review_status"] == "pending_independent_review"
-    assert first["contract"]["execution"]["scientific_run_authorized"] is False
+    assert first["contract"]["execution"]["review_status"] == "go"
+    assert first["contract"]["execution"]["scientific_run_authorized"] is True
     assert first["fresh_evaluation_present"] is False
     assert len(first["cases"]) == 8
     assert all(row["maximum_path_hops"] <= 3 for row in first["cases"])

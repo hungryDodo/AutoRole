@@ -5,13 +5,13 @@ from pathlib import Path
 import runpy
 import subprocess
 import sys
-from types import SimpleNamespace
 
 import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "scripts/run_persistent_event_region_headroom.py"
+CONTRACT = ROOT / "configs/experiments/persistent_event_region_headroom_train_v1.json"
 
 
 def test_launch_state_precedes_import_and_checks_bracket_compute() -> None:
@@ -43,18 +43,12 @@ def test_repository_state_capture_rejects_head_race(monkeypatch) -> None:
 
 
 def test_fake_actual_rechecks_state_around_compute(
-    tmp_path: Path, monkeypatch,
+    monkeypatch,
 ) -> None:
     main = runpy.run_path(str(RUNNER))["main"]
     launch = ("a" * 40, "")
     events: list[str] = []
     published: list[dict[str, object]] = []
-    contract = SimpleNamespace(
-        contract_id="fake",
-        output_json=str(tmp_path / "never-written.json"),
-        require_actual_authority=lambda: None,
-    )
-    monkeypatch.setitem(main.__globals__, "load_contract", lambda _path: contract)
     monkeypatch.setitem(main.__globals__, "_require_one_thread", lambda: None)
     monkeypatch.setitem(main.__globals__, "LAUNCH_REPOSITORY_STATE", launch)
     monkeypatch.setitem(
@@ -77,8 +71,9 @@ def test_fake_actual_rechecks_state_around_compute(
         sys,
         "argv",
         [
-            str(RUNNER), "--contract", "unused", "--execute-reviewed",
-            "--reviewer-go", "GO:fake",
+            str(RUNNER), "--contract", str(CONTRACT),
+            "--execute-reviewed", "--reviewer-go",
+            "GO:autorole-persistent-event-region-headroom-train-v1",
         ],
     )
     assert main() == 0

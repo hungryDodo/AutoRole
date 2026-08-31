@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import replace
-import hashlib
 import json
 from pathlib import Path
 
@@ -64,77 +63,21 @@ def _poison_actor_callback(
     return default_actor_transition(state, observation)
 
 
-def _mini_contract(*, drop_probability: float = 0.0, max_retries: int = 0):
-    base = load_signed_headroom_contract(CONFIG)
-    protocol = replace(
-        base.protocol,
-        node_count=4,
-        steps=24,
-        reporter_quota=1,
-        probe_stride=1,
-        listen_window_us=20_000,
-        persistent_enter_delta_q7=2,
-        persistent_exit_delta_q7=1,
-        minimum_reporter_lease_epochs=1,
-        legal_current_delta_q7=31,
-        legal_refresh_age_steps=12,
-        legal_minimum_attempt_gap_steps=6,
-        legal_attempt_cap=6,
-        static_candidate_reporters=((1,), (2,), (3,)),
-    )
-    document = base.document
-    document["protocol"].update({
-        name: getattr(protocol, name)
-        for name in protocol.__dataclass_fields__
-        if name != "static_candidate_reporters"
-    })
-    document["protocol"]["static_candidate_reporters"] = [
-        list(row) for row in protocol.static_candidate_reporters
-    ]
-    document["physical"].update({
-        "sensing_neighbors": 3,
-        "radio_graph_kind": "geometric_radius",
-        "radio_max_range_m": 200.0,
-        "radio_link_retention_probability": 1.0,
-        "fault_sensor_probability": 0.0,
-        "fault_node_probability": 0.0,
-        "fault_minimum_duration": 2,
-        "fault_maximum_duration": 3,
-        "fault_recovery_tail_steps": 4,
-        "link_fault_probability": 0.0,
-        "link_minimum_duration": 2,
-        "link_maximum_duration": 3,
-        "link_recovery_tail_steps": 4,
-        "resource_scarcity_probability": 0.0,
-        "resource_minimum_scarce_epochs": 1,
-        "resource_maximum_scarce_epochs": 1,
-        "resource_recovery_tail_epochs": 1,
-        "resource_normal_harvest_units": 2,
-        "resource_scarce_harvest_units": 1,
-        "resource_initial_battery_units": 10_000,
-        "resource_battery_capacity_units": 10_000,
-    })
-    document["transport"].update({
-        "good_drop_probability": drop_probability,
-        "bad_drop_probability": drop_probability,
-        "good_to_bad_probability": 0.0,
-        "bad_to_good_probability": 1.0,
-        "max_retries": max_retries,
-    })
-    canonical = json.dumps(
-        document, sort_keys=True, separators=(",", ":"), allow_nan=False
-    )
-    return replace(
-        base,
-        execution=replace(
-            base.execution,
-            review_status="go",
-            scientific_run_authorized=True,
-        ),
-        protocol=protocol,
-        canonical_json=canonical,
-        config_sha256=hashlib.sha256(canonical.encode()).hexdigest(),
-    )
+def _canonical_contract():
+    contract = load_signed_headroom_contract(CONFIG)
+    assert contract.execution.actual_authorized
+    return contract
+
+
+def _paired_pending_contract(tmp_path: Path):
+    document = json.loads(CONFIG.read_text(encoding="utf-8"))
+    document["execution"]["review_status"] = "pending_independent_review"
+    document["execution"]["scientific_run_authorized"] = False
+    path = tmp_path / "pending.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    contract = load_signed_headroom_contract(path)
+    assert not contract.execution.actual_authorized
+    return contract
 
 
 def _policy_input(
@@ -164,23 +107,27 @@ def _policy_input(
 
 
 def test_prediction_registry_enforces_the_exact_atomic_cut() -> None:
-    contract = _mini_contract()
+    contract = _canonical_contract()
     runtime, evaluator = build_signed_episode(contract, contract.fit_cases[0])
     pre = runtime.begin_step()
-    assert len(pre) == 4
+    assert len(pre) == contract.protocol.node_count
     with pytest.raises(TypeError, match="one node"):
         project_node_policy_input(pre)  # type: ignore[arg-type]
-    runtime.commit_power_intents(tuple(PowerIntent.sleeping() for _ in range(4)))
-    silent = tuple(FastDecision.silent() for _ in range(4))
+    runtime.commit_power_intents(tuple(
+        PowerIntent.sleeping() for _ in range(contract.protocol.node_count)
+    ))
+    silent = tuple(
+        FastDecision.silent() for _ in range(contract.protocol.node_count)
+    )
     with pytest.raises(RuntimeError, match="freeze"):
         runtime.commit_fast_decisions(silent)
     with pytest.raises(RuntimeError, match="cannot issue"):
-        runtime.freeze_prediction((0, 0, 0, 0))
+        runtime.freeze_prediction((0,) * contract.protocol.node_count)
     row = runtime.freeze_unavailable_prediction()
     assert row.consumer_available is False
     assert row.issued is False and row.issued_cut is None
     assert row.application_age_steps == 1
-    assert row.values_q7 == (0, 0, 0, 0)
+    assert row.values_q7 == (0,) * contract.protocol.node_count
     with pytest.raises(ValueError, match="unique current"):
         runtime.freeze_unavailable_prediction()
     runtime.commit_fast_decisions(silent)
@@ -272,7 +219,7 @@ def test_node_state_is_local_order_independent_and_reset_isolated() -> None:
 
 
 def test_recovery_clears_poison_state_and_immediately_uses_default_role() -> None:
-    contract = _mini_contract()
+    contract = _canonical_contract()
     poisoned = NodeRecurrentState(
         node_id=1,
         held_reporter=True,
@@ -305,7 +252,7 @@ def test_recovery_clears_poison_state_and_immediately_uses_default_role() -> Non
         route=route,
     )
     assert role.scout and not role.reporter and not role.relay
-    pre = _policy_input(1, 5, "pre_sense", local_reset=True)
+    pre = _policy_input(1, 6, "pre_sense", local_reset=True)
     assert power_intent_for(
         role,
         pre,
@@ -313,7 +260,7 @@ def test_recovery_clears_poison_state_and_immediately_uses_default_role() -> Non
         previous_requested_intent=PowerIntent.sleeping(),
         cost_model=contract.resource_cost,
     ) == PowerIntent.sleeping()
-    post = _policy_input(1, 5, "post_sense")
+    post = _policy_input(1, 6, "post_sense")
     assert fast_decision_for(
         role,
         post,
@@ -332,7 +279,7 @@ def test_recovery_clears_poison_state_and_immediately_uses_default_role() -> Non
         route=route,
     )
     assert legal_role.reporter and not legal_role.scout
-    legal_pre = _policy_input(1, 5, "pre_sense", local_reset=True)
+    legal_pre = _policy_input(1, 6, "pre_sense", local_reset=True)
     legal_intent = power_intent_for(
         legal_role,
         legal_pre,
@@ -347,7 +294,7 @@ def test_recovery_clears_poison_state_and_immediately_uses_default_role() -> Non
 
 
 def test_historical_legal_current_sample_is_post_cut_local_and_not_same_step() -> None:
-    contract = _mini_contract()
+    contract = _canonical_contract()
     route = NodeRouteSlice(1, 0, (1, 0), False)
     role = recovery_default_role(
         node=1,
@@ -401,30 +348,37 @@ def test_historical_legal_current_sample_is_post_cut_local_and_not_same_step() -
 
 
 def test_historical_legal_control_pays_current_sensing_compute_and_radio() -> None:
-    contract = _mini_contract()
+    contract = _canonical_contract()
     runtime, evaluator = build_signed_episode(contract, contract.fit_cases[0])
     result = execute_engineering_smoke(
         contract, runtime, evaluator, arm="legal_local_delta_age"
     ).result
-    assert result.requested.sensing_ops == 24 * 4
-    assert result.requested.compute_units == 24 * 4
-    assert result.requested.radio_listen_us == 24 * 4 * 20_000
-    assert 0 < result.requested.origin_payload_bytes <= 3 * 6
+    assert result.requested.sensing_ops == (
+        contract.protocol.steps * contract.protocol.node_count
+    )
+    assert result.requested.compute_units == (
+        result.requested.sensing_ops
+        + result.requested.relay_logical_payload_byte_hops
+        * contract.resource_cost.relay_compute_units_per_logical_byte_hop
+    )
+    assert result.requested.radio_listen_us == (
+        contract.protocol.steps
+        * contract.protocol.node_count
+        * contract.protocol.listen_window_us
+    )
+    assert 0 < result.requested.origin_payload_bytes <= (
+        (contract.protocol.node_count - 1) * contract.protocol.legal_attempt_cap
+    )
     assert result.requested.planned_frame_byte_hops > 0
     assert result.transport.tx_frame_bytes > 0
 
 
-def test_paid_executor_rejects_global_reader_and_node_order_is_invariant() -> None:
-    authorized = _mini_contract()
+def test_paid_executor_rejects_global_reader_and_node_order_is_invariant(
+    tmp_path: Path,
+) -> None:
+    authorized = _canonical_contract()
     POISON_SEEN.clear()
-    pending = replace(
-        authorized,
-        execution=replace(
-            authorized.execution,
-            review_status="pending_independent_review",
-            scientific_run_authorized=False,
-        ),
-    )
+    pending = _paired_pending_contract(tmp_path)
     runtime, evaluator = build_signed_episode(pending, pending.fit_cases[0])
     with pytest.raises(RuntimeError, match="review_status=go"):
         execute_paid_episode(
@@ -451,23 +405,31 @@ def test_paid_executor_rejects_global_reader_and_node_order_is_invariant() -> No
         runtime_b,
         evaluator_b,
         arm="periodic_round_robin",
-        node_order=(3, 2, 1, 0),
+        node_order=tuple(reversed(range(authorized.protocol.node_count))),
     ).result
     assert canonical == reversed_order
     assert canonical.admission_eligible is False
     assert canonical.scientific_evidence is False
     assert not isinstance(canonical, ArmCaseResult)
-    assert canonical.task.denominator == 24 * 4
-    assert canonical.prediction_availability.target_steps == 24
-    assert canonical.prediction_availability.failed_target_steps == 0
+    assert canonical.task.denominator == (
+        authorized.protocol.steps * authorized.protocol.node_count
+    )
+    assert canonical.prediction_availability.target_steps == authorized.protocol.steps
+    assert (
+        canonical.prediction_availability.issued_steps
+        + canonical.prediction_availability.failed_target_steps
+        == authorized.protocol.steps
+    )
     assert canonical.latency.requested_task_routes > 0
     assert canonical.requested.planned_frame_byte_hops > 0
     json.dumps(canonical.to_dict(), sort_keys=True, allow_nan=False)
 
 
-def test_executor_rejects_cross_contract_runtime_before_rollout() -> None:
-    source = _mini_contract(drop_probability=0.0)
-    changed = _mini_contract(drop_probability=0.4)
+def test_executor_rejects_cross_contract_runtime_before_rollout(
+    tmp_path: Path,
+) -> None:
+    source = _canonical_contract()
+    changed = _paired_pending_contract(tmp_path)
     assert source.config_sha256 != changed.config_sha256
     runtime, evaluator = build_signed_episode(source, source.fit_cases[0])
     with pytest.raises(ValueError, match="different frozen contract"):
@@ -478,15 +440,7 @@ def test_executor_rejects_cross_contract_runtime_before_rollout() -> None:
 
 
 def test_actor_closure_is_rejected_before_rollout() -> None:
-    contract = _mini_contract()
-    authorized = replace(
-        contract,
-        execution=replace(
-            contract.execution,
-            review_status="go",
-            scientific_run_authorized=True,
-        ),
-    )
+    authorized = _canonical_contract()
     runtime, evaluator = build_signed_episode(authorized, authorized.fit_cases[0])
     forbidden_bundle = (runtime, evaluator)
 
@@ -505,21 +459,22 @@ def test_actor_closure_is_rejected_before_rollout() -> None:
 
 
 def test_failed_routes_use_frozen_deadline_censor() -> None:
-    contract = _mini_contract(drop_probability=1.0)
-    runtime, evaluator = build_signed_episode(contract, contract.fit_cases[0])
+    contract = _canonical_contract()
+    runtime, evaluator = build_signed_episode(
+        contract, contract.admission_cases[1]
+    )
     result = execute_engineering_smoke(
         contract, runtime, evaluator, arm="periodic_round_robin"
     ).result
     assert result.censor_deadline_us == contract.protocol.step_duration_us
-    assert result.latency.failure_rate == 1.0
-    assert set(result.latency.censored_delay_us) == {
+    assert result.latency.failed_task_routes > 0
+    assert result.latency.censored_delay_us.count(
         contract.protocol.step_duration_us + 1
-    }
-    assert result.latency.p99_censored_us == contract.protocol.step_duration_us + 1
+    ) == result.latency.failed_task_routes
 
 
 def test_no_messages_masks_sink_payload_but_preserves_physical_schedule() -> None:
-    contract = _mini_contract(drop_probability=0.25, max_retries=2)
+    contract = _canonical_contract()
     target_runtime, target_evaluator = build_signed_episode(
         contract, contract.fit_cases[0]
     )

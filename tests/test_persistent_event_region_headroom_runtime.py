@@ -51,25 +51,24 @@ CONTRACT = ROOT / "configs/experiments/persistent_event_region_headroom_train_v1
 @pytest.fixture(scope="module")
 def contract():
     loaded = load_contract(CONTRACT)
-    assert not loaded.actual_authorized
-    return loaded
-
-
-@pytest.fixture(scope="module")
-def go_contract(tmp_path_factory):
-    payload = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    payload["authorization"]["review_status"] = "go"
-    payload["authorization"]["scientific_run_authorized"] = True
-    path = tmp_path_factory.mktemp("event-runtime-authority") / "go.json"
-    path.write_text(json.dumps(payload), encoding="utf-8")
-    loaded = load_contract(path)
+    assert loaded.review_status == "go"
+    assert loaded.scientific_run_authorized is True
     assert loaded.actual_authorized
     return loaded
 
 
 @pytest.fixture(scope="module")
-def pending_contract(contract):
-    return contract  # Canonical pending poison fixture.
+def pending_contract(tmp_path_factory):
+    payload = json.loads(CONTRACT.read_text(encoding="utf-8"))
+    payload["authorization"]["review_status"] = "pending_independent_review"
+    payload["authorization"]["scientific_run_authorized"] = False
+    path = tmp_path_factory.mktemp("event-runtime-authority") / "pending.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    loaded = load_contract(path)
+    assert loaded.review_status == "pending_independent_review"
+    assert loaded.scientific_run_authorized is False
+    assert not loaded.actual_authorized
+    return loaded
 
 
 def test_local_planner_dto_cannot_receive_episode_or_all_node_context(contract) -> None:
@@ -83,10 +82,10 @@ def test_local_planner_dto_cannot_receive_episode_or_all_node_context(contract) 
 
 
 def test_rollout_facade_separates_truth_and_requires_issue_time_prediction(
-    go_contract,
+    contract,
 ) -> None:
     rollout, evaluator = build_event_handles(
-        go_contract, go_contract.admission_cases[0]
+        contract, contract.admission_cases[0]
     )
     for forbidden in ("task_tape", "fault_tape", "link_tape", "manifest", "case", "seed"):
         assert not hasattr(rollout, forbidden)
@@ -489,9 +488,8 @@ def test_sink_recovery_reset_precedes_compute_denial_and_clears_every_cache() ->
 
 
 def test_event_score_locks_task_availability_and_every_task_denominator(
-    go_contract,
+    contract,
 ) -> None:
-    contract = go_contract
     runtime = build_case_runtime(contract, contract.admission_cases[0])
     tape = runtime.task_tape
     rollout, evaluator = build_event_handles(contract, contract.admission_cases[0])
