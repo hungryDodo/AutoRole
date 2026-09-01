@@ -1,14 +1,14 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T09:43:14-07:00"
+updated_at: "2026-09-01T09:54:29-07:00"
 status: ACTIVE
-phase: P1R_OPPORTUNITY_SEQUENTIAL_ACQUISITION_PILOT
+phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 0581bfdb744b8b6f69be33db6a4aae2ff616c86e
+head: 0c9b16a9327dfe2ef523fd189c611c8aefc86bdf
 active_thesis: >-
-  Test whether OPPORTUNITY reporter selection becomes identifiable when the decision is truly
-  sequential: acquire one fixed train-selected anchor observation, then choose the second reporter
-  from that current paid observation. This changes the legal information cut that simultaneous
-  local pair scorers lacked while preserving the same decoder and exact-K2 sensing budget.
+  Determine whether the FlockLab month-to-month reversal is a non-stationarity problem that a
+  causal online-feedback controller can track, rather than evidence that link adaptation itself is
+  absent. Use already-consumed months to distinguish drift-aware control from another frozen-rule
+  retune before opening any new temporal holdout.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -27,6 +27,7 @@ supported_claims:
   - With sensing and payload fixed, exact-K1 rich compute has 41.23% PAMAP2 and 62.87% MHEALTH outcome-aware oracle gain, with 6/6 subject directions on both sources; no legal learned bidder was executed because schedule change was only 9.89% and 10.70% versus an old 15% floor.
   - The first nested-LOSO shared local bidder changed allocation on 49.18% of MHEALTH windows but lost 8.90% to the strongest executable whole control and won only 2/6 subjects; the failure is predictive, not a lack of switching.
   - A fixed k=64 acquisition-conditioned reference using all three paid tiny-logit vectors lost 23.30% to static and won only 1/6 subjects, so the tested tiny-output state does not identify cross-subject rich-path value.
+  - OPPORTUNITY's fixed-anchor illegal oracle retains 10.39% opportunity, but the legal k=64 paid-anchor selector loses 0.17% to the strongest indexed bilinear-clock whole control and wins only 1/6 folds.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -43,10 +44,11 @@ rejected_claims:
   - Existing one-board Runtime gains establish a multi-model or whole-system Runtime contribution; all matched positives are one artifact/family, with no RF, measured energy, or second-model closure.
   - A shared node-local regression bidder can recover the MHEALTH exact-K1 rich-compute opportunity from own tiny moments/logits under the tested recipe.
   - A fixed-k acquisition-conditioned selector can recover that opportunity from the union of all paid tiny logits under the tested recipe.
+  - A fixed k=64 paid-anchor conditional-loss selector recovers OPPORTUNITY pair headroom under the tested nested-OOF recipe.
 unresolved_claims:
-  - Whether one paid current anchor observation makes the OPPORTUNITY second-reporter value conditionally identifiable under the same nested-OOF decoder.
-  - Whether the anchor-constrained illegal action-space ceiling retains at least 3% opportunity versus the unrestricted train-static pair.
-  - Whether low-frequency allocation changes are a useful persistent multi-rate resource state rather than evidence that adaptation is unnecessary.
+  - Whether the October/November FlockLab reversal is predictable from causal delayed link feedback using a drift-aware online controller without month-specific labels or retuning.
+  - Whether a parameter-free or validation-frozen change-adaptive policy improves both aggregate expected two-hop loss and dependence-aware block consistency over every frozen whole control.
+  - Whether the remaining OPPORTUNITY action-space gap needs a learned belief state or a different task, rather than another nearest-neighbor selector.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
@@ -57,6 +59,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-opportunity-pair-interaction-replay-20260901
   - autorole-p1r-mhealth-compute-acquisition-pilot-20260901
   - autorole-p1r-mhealth-paid-tiny-union-aco-20260901
+  - autorole-p1r-opportunity-sequential-anchor-acquisition-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -112,32 +115,32 @@ method_sources:
     consequence: Do not infer that the frozen July link rule exhausts online adaptation; require a separately bounded online-feedback pilot if promoted.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Sequential acquisition from one paid anchor observation can recover OPPORTUNITY pair headroom that simultaneous additive and bilinear selectors miss.
-    smallest_test: S1/S2 nested-run approximate acquisition-conditioned K=2 policy with a fixed first reporter and conditioned second reporter.
-    stop_rule: Stop if anchor-constrained causal opportunity is below 3% or the deployable policy wins fewer than 9/12 runs and 5/6 folds.
+    hypothesis: FlockLab's month drift needs causal non-stationary online feedback adaptation rather than another frozen EMA rule.
+    smallest_test: Audit the existing feedback cut, then run one literature-grounded drift-aware policy on already-consumed October and November with July-only initialization and matched task-link accounting.
+    stop_rule: Reject the mechanism if it cannot beat the strongest frozen whole control on both consumed months or if its advantage disappears under contiguous-block analysis.
   - rank: 2
-    hypothesis: FlockLab's month drift needs online non-stationary feedback adaptation rather than another frozen EMA rule.
-    smallest_test: July-fit parameter-free discounted/sliding-window bandit replay on October development with November retained only for a newly frozen decision if development is strong.
-    stop_rule: Stop before fresh access if no online policy beats the strongest frozen whole control under identical feedback and task-link accounting.
+    hypothesis: OPPORTUNITY's surviving paid-anchor oracle gap requires a compact recurrent conditional value model rather than a memoryless kNN selector.
+    smallest_test: Only if link adaptation fails, compare a tiny train-only recurrent belief scorer to static and bilinear-clock whole controls on S1/S2 without opening S3/S4.
+    stop_rule: Reject before fresh access if aggregate gain is below 3% or fewer than 9/12 runs and 5/6 folds improve.
   - rank: 3
     hypothesis: If sequential acquisition fails, the remaining value may lie in fault-aware event-triggered sensing with real native missingness rather than retrospective activity classification.
     smallest_test: Train-only missingness-conditioned value-of-information pilot on one representation source with a matched always-on and static redundancy control.
     stop_rule: Stop before learner or fresh access if a label-free causal reference cannot recover at least 5% task loss under matched sensing and message budgets.
 current_experiment:
-  id: opportunity-sequential-anchor-acquisition-pilot-v1
-  hypothesis: A current anchor reporter summary contains interaction information that predicts which of the remaining three reporters should complete an exact-K2 pair.
-  failure_mechanism: Prior additive and bilinear selectors scored all reporters simultaneously from independent local features, so neither could condition the second choice on an acquired peer observation.
-  smallest_decisive_experiment: On S1/S2 only, keep the historical nested-OOF decoder and six run-name folds; choose one anchor per target from outer-train anchor-constrained oracle loss, then use fixed k=64 nearest-neighbor conditional pair loss to select the second reporter on the held run.
-  information_set: Target's prior 32-step history, one paid current 64-step anchor summary, public target/anchor identity and window clock; no second-reporter current value before selection, current label, future, S3/S4, or packet outcome.
-  primary_metric: Equal mean of class-weighted MSE over all 60 held subject-run-target cells.
-  matched_baseline: Strongest whole arm among historical nested-OOF local, unrestricted train-static, round-robin, and clock-only controls under the identical outer decoder and class weights.
-  criterion: Require at least 3% anchor-constrained illegal headroom, 3% candidate gain, 9/12 run wins, 5/6 fold wins, 20% recovery of anchor-constrained headroom, and failure of a within-run schedule-shift alignment control.
-  maximum_pilot_cost: One deterministic CPU1 S1/S2 historical-core replay plus a fixed k=64 sequential selector; no sweep, S3/S4 access, network admission, Q7, or hardware.
-  last_decision: SEQUENTIAL_ACQUISITION_IMPLEMENTED_AND_UNIT_VALIDATED_READY_FOR_ONE_CLEAN_PILOT
+  id: flocklab-nonstationary-online-feedback-audit-v1
+  hypothesis: A controller that explicitly discounts stale link evidence or detects changes can retain the October gain without the November collapse of the July-frozen EMA rule.
+  failure_mechanism: The frozen controller assumes a stable link-quality ordering; the 36.40% October gain and 10.96% November gain indicate temporal drift that a single fixed memory constant may track inconsistently.
+  smallest_decisive_experiment: Inspect the exact causal feedback and work accounting, choose one primary-source-backed online algorithm, and replay it on already-consumed October and November using July only for initialization and any fixed hyperparameters.
+  information_set: Past attempted-link outcomes and public schedule only; no current unattempted link state, future snapshots, month label, hidden packet outcome, or fresh month.
+  primary_metric: Expected two-hop loss with paired contiguous-block effects, block wins, schedule change, and exact task/control link accounting.
+  matched_baseline: Strongest whole frozen static or July-fitted feedback policy on each consumed month; no metric-wise arm stitching.
+  criterion: Require positive aggregate gain over the strongest whole control on both October and November, a positive dependence-aware lower interval on both, at least 5/6 block wins per month, and identical modeled task/control work.
+  maximum_pilot_cost: One deterministic CPU1 replay over already-downloaded July, October, and November snapshots; one algorithm family and no open-ended sweep, fresh month, hardware, or energy claim.
+  last_decision: OPPORTUNITY_SEQUENTIAL_K64_REJECTED_PIVOT_TO_NONSTATIONARY_LINK_AUDIT
 hard_blockers: []
 independent_work_available:
-  - Implement and unit-test the fixed-anchor sequential conditional-loss selector.
-  - Reuse the immutable historical decoder core without restoring retired one-shot files.
-  - Run one clean S1/S2 pilot and index either outcome.
+  - Audit the retained FlockLab causal feedback and month partition without opening another month.
+  - Select one primary-source-grounded non-stationary controller and add focused legality tests.
+  - Run a bounded consumed-month pilot and index either outcome.
 next_action: >-
-  Commit the fixed-anchor sequential selector and historical-core runner, then run one bounded S1/S2 pilot and index either outcome.
+  Validate and commit the OPPORTUNITY negative evidence, then inspect the FlockLab implementation and primary literature before freezing one consumed-month online-feedback pilot.
