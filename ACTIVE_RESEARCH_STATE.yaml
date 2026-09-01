@@ -1,17 +1,16 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T13:01:51-07:00"
+updated_at: "2026-09-01T13:13:52-07:00"
 status: ACTIVE
-phase: P1R_DAPHNET_TEMPORAL_RESOURCE_CEILING
+phase: P1R_DAPHNET_CAUSAL_EVENT_CONTROLLER
 branch: research/p1-data-semantics-20260901
-head: 2ff92d8d6bcf6fc190990f04cf3501be7c2cc12f
+head: c135758bb31c33f1f799b4b523d126f72e3a9ed3
 active_thesis: >-
-  Test whether persistent resource state is useful when it controls when scarce high-rate sensing
-  is concentrated around real freezing-of-gait events, rather than which body site is selected on
-  every block. OPPORTUNITY's fixed- and dynamic-anchor failures show that prior history does not
-  predict current-window reporter value, while Daphnet retains real event persistence and a proven
-  full-path sensing benefit. The next step is therefore an equal-budget, label-aware temporal
-  allocation ceiling before any causal controller. If that ceiling is weak, pivot to persistent
-  sensor-fault allocation with a static robust-fusion comparator instead of tuning old selectors.
+  Convert Daphnet's strong real-event temporal-allocation opportunity into a causal controller that
+  decides before each four-second block from prior paid low-rate history. The equal-work label oracle
+  improves loss by 25.12% with 6/6 subject wins, so the scientific question is now how much of that
+  timing value survives without current labels or future knowledge, and whether explicit held
+  event/resource state adds value beyond a matched memoryless trigger. Body-site ranking remains
+  secondary; the mechanism under test is when to concentrate high-rate sensing.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -49,6 +48,8 @@ supported_claims:
   - A causal-global dynamic first-anchor model changes 66.46% of anchors but gains only 0.0168%, wins 7/12 runs and 3/6 folds, and recovers 0.26% of the unrestricted oracle gap; prior global history does not explain current-window anchor value under the tested task.
   - OPPORTUNITY native missingness is synchronous across all five nodes, so it offers no alternate-node recovery decision; PAMAP2 native node-level missingness is asynchronous but sustained 64-step outages are rare and concentrate least on the historically strongest chest node.
   - Daphnet provides real FOG events with six-second median duration and 86.64% one-step continuation in the retained train-only evidence; the previous experiment selected one rich body site every block and did not test temporal concentration of a fixed rich-sensing budget.
+  - The Daphnet temporal-allocation pipeline exactly reproduces the historical sentinel, held-best-fixed and body-site-oracle means to at most 1.11e-16 absolute error before evaluating the redesigned task.
+  - At identical per-segment high-rate node-block work and under one shared masked decoder, a current-label temporal oracle improves Daphnet loss by 25.12%, wins 6/6 subjects, lowers balanced error by 46.85% and reduces mean onset delay from 0.636 to 0.086 epochs.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -77,8 +78,8 @@ rejected_claims:
   - A causal-global pre-anchor risk model recovers dynamic first-anchor value under the tested OPPORTUNITY task: its 0.0168% gain and 0.26% oracle recovery fail every material gate despite privileged global history and a privileged second-stage partner.
   - OPPORTUNITY's native missingness can support adaptive sensor replacement: every node is absent on exactly the same rows.
 unresolved_claims:
-  - Whether Daphnet's real persistent FOG events create enough value for temporally concentrating a fixed total high-rate sensing budget, as distinct from choosing one body site on every block.
   - Whether a causal event-belief controller can recover a meaningful fraction of any temporal-allocation ceiling while beating a matched memoryless trigger and fixed/periodic schedules.
+  - Whether an explicit held resource/event state is necessary once prior low-rate evidence, the same action set and an online budget constraint are matched.
   - Whether held-duration persistent sensor faults plus static robust fusion provide a stronger fallback task if real event-triggered temporal allocation is saturated.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
@@ -101,6 +102,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-flocklab-exp3s-probe-passive-mode-20260901
   - autorole-p1r-opportunity-recurrent-acquisition-conditioned-loss-20260901
   - autorole-p1r-opportunity-causal-global-dynamic-anchor-20260901
+  - autorole-p1r-daphnet-temporal-allocation-ceiling-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -240,20 +242,20 @@ ranked_hypotheses:
     smallest_test: If the Daphnet ceiling fails, calibrate sensor-level fault duration from train/native missingness, hold severity/duration out, and compare a current-availability oracle with masked static robust fusion under exact K1 rich compute.
     stop_rule: Reject the fault route if the illegal availability-aware ceiling is below 10% or a static robust-fusion model removes all but 5% of the opportunity.
 current_experiment:
-  id: daphnet-temporal-high-rate-allocation-ceiling-v1
-  hypothesis: Native FOG persistence creates more value in deciding when to spend a fixed high-rate sensing budget than in choosing one rich body site on every four-second block.
-  failure_mechanism: The prior Daphnet oracle changed body sites on 50.53% of blocks but gained only 9.65%; it never allowed quiet periods to bank budget for event transitions, so it did not test temporal resource concentration.
-  smallest_decisive_experiment: Reconstruct the historical train-only feature and classifier pipeline, verify its aggregate baselines against retained evidence, then compare the strongest whole fixed/periodic equal-budget schedule with a label-aware temporal allocation oracle on subjects 1-6 only.
-  information_set: The oracle may use current FOG labels only as an admission-ineligible opportunity ceiling. All causal successors may use only prior paid low-rate observations, prior predictions, public time and held state. Subjects 7-10 remain outside model selection.
-  primary_metric: Subject-balanced event log loss with FOG balanced error and onset delay as guards, plus exact high-rate node-block count, switching count, dwell time and per-subject paired effects.
-  matched_baseline: The strongest complete train-static or periodic schedule under the identical total high-rate node-block budget and the same decoder/classifier; no row-wise task/work stitching.
-  criterion: Continue to a causal event-belief controller only if the temporal oracle gains at least 10%, wins 5/6 held subjects and improves onset-sensitive error at identical high-rate work; otherwise pivot once to persistent-fault allocation with robust static fusion.
-  maximum_pilot_cost: One deterministic feature reconstruction and combinatorial budget allocation on CPU1 over subjects 1-6; no learner sweep, subjects 7-10, network, Q7, hardware, BLE, energy or deployment claim.
-  last_decision: OPPORTUNITY_DYNAMIC_ANCHOR_REJECTED_0P0168_PERCENT_7OF12_RUNS_3OF6_FOLDS_31OF60_CELLS
+  id: daphnet-prior-block-event-value-controller-v1
+  hypothesis: Prior paid low-rate history predicts whether the next four-second block merits an all-node high-rate burst, and an explicit held credit/event state improves over a matched memoryless threshold.
+  failure_mechanism: The oracle's 25.12% gain is useful only if event persistence makes temporal value causally observable; current-label allocation and global budget optimization are otherwise too privileged.
+  smallest_decisive_experiment: Generate nested subject-out-of-fold targets for the loss reduction of all-three-rich versus sentinel-only, fit one bounded prior-block value model, select its threshold on inner subjects only, and compare persistent token-bucket/lease control with a memoryless trigger and the full fixed/periodic whole-control envelope.
+  information_set: Previous completed block's paid low-rate features, prior prediction/value score, public reset and the controller's own credit/lease state. No current-block samples, FOG label, future, held-subject fit, subjects 7-10 or hidden outcome.
+  primary_metric: Subject-balanced Brier loss with balanced error, onset delay, exact requested high-rate node-block work, switching and per-subject paired effects; report recovery of the 25.12% oracle gap.
+  matched_baseline: Strongest whole fixed/round-robin/periodic schedule plus a same-score memoryless threshold; identical decoder and no greater total high-rate work.
+  criterion: Promote the causal event controller if it gains at least 10%, wins 5/6 subjects, is noninferior on balanced error/onset delay/work, and the persistent arm beats the matched direct arm by at least 5%; otherwise drop the explicit state claim or pivot to persistent faults.
+  maximum_pilot_cost: One ridge value model, one predeclared threshold grid and one fixed credit/lease recipe under nested subjects on CPU1; no sweep, subjects 7-10, network, Q7, hardware, BLE or energy claim.
+  last_decision: TEMPORAL_LABEL_ORACLE_POSITIVE_25P12_PERCENT_6OF6_EXACT_WORK
 hard_blockers: []
 independent_work_available:
-  - Index and commit the completed dynamic-anchor negative with its privileged information boundary.
-  - Reconstruct and byte/numerically cross-check the historical Daphnet feature/classifier pipeline from subjects 1-6 only.
-  - Run the equal-budget temporal allocation ceiling before implementing any causal event controller.
+  - Index and commit the completed Daphnet temporal opportunity ceiling with its current-label boundary.
+  - Implement nested prior-block value targets and a matched memoryless trigger without opening subjects 7-10.
+  - Compare the explicit credit/lease state against the direct trigger before any networking, Q7 or hardware work.
 next_action: >-
-  Validate and commit the dynamic-anchor negative, then implement the Daphnet temporal high-rate allocation ceiling with an exact historical-baseline reproduction guard and subjects 1-6 only; use its frozen gate to choose between a causal persistent event controller and the robust persistent-fault fallback.
+  Validate and commit the temporal ceiling, then implement one nested-LOSO prior-block value controller with a predeclared token-bucket/lease state and matched memoryless trigger; run a CPU1 pilot and use the frozen gate to retain a persistent-state claim, narrow to direct adaptive sensing, or pivot to persistent-fault allocation.
