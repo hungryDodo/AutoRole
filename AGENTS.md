@@ -13,10 +13,11 @@ only the matching rows or artifacts.
 
 ## Current boundary
 
-The repository is paused after cleanup and awaits human review. Until the owner gives a new task,
-do not start research development, training, scientific runs, fresh evaluation, paper work,
-simulator redesign, firmware execution, board access, or PPK2 capture. Read-only inspection and
-small deterministic engineering checks are allowed.
+The owner has authorized autonomous continuation after P1. Read `ACTIVE_RESEARCH_STATE.yaml` for
+the current phase, hypothesis, evidence boundary, and exact next action. Phase gates are internal
+scientific decisions; preserve negative evidence and continue while useful software work remains.
+Physical board/PPK2 actions, remote publication/push, purchases, and other irreversible external
+actions still require direct owner authority.
 
 ## Repository rules
 
@@ -35,7 +36,8 @@ small deterministic engineering checks are allowed.
 - `docs/datasets.md` records dataset sources and licenses.
 - `docs/evidence.md` explains evidence retention and the single index.
 - `tests/SUITES.md` defines test layers.
-- `cleanup_review/CLEANUP_SUMMARY.md` is the current cleanup handoff.
+- `ACTIVE_RESEARCH_STATE.yaml` is the single compact current research handoff.
+- `cleanup_review/CLEANUP_SUMMARY.md` remains the cleanup baseline, not an active stop instruction.
 
 Historical plans, contracts, receipts, runners, and reports remain recoverable from Git history;
 they are not active instructions.

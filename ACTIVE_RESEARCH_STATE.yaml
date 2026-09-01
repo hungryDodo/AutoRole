@@ -1,0 +1,51 @@
+schema: autorole.active_research_state.v1
+updated_at: "2026-09-01T04:45:00-07:00"
+status: ACTIVE
+phase: P1R
+branch: research/p1-data-semantics-20260901
+head: d7b24057e90c87a6c2c6ebf7587dee09d686a419
+active_thesis: >-
+  Determine whether native spatial traces contain legal causal value for adaptive sensing; if not,
+  promote fault-aware monitoring or a narrower adaptive resource-controller contribution.
+supported_claims:
+  - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
+  - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
+  - Fixed representation probes show bounded signal but are diagnostics, not trained contributions.
+rejected_claims:
+  - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
+  - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
+unresolved_claims:
+  - Whether selection age/state timing is implemented according to the declared decision cut.
+  - Whether a train-only causal state-space decoder/selector has stable paired headroom.
+  - Whether held-region or fault-aware Task B exposes legitimate adaptive opportunity.
+latest_decisive_evidence_ids:
+  - autorole-p1-data-semantics-headroom-20260901
+ranked_hypotheses:
+  - rank: 1
+    hypothesis: O2-lite failed because its hand-written age heuristic and frozen decoder are mismatched.
+    smallest_test: Reproduce P1, audit cuts, then compare causal state-space and frozen spatial decoders under identical selectors.
+    stop_rule: Reject if no paired positive validation signal under either native spatial source and budget.
+  - rank: 2
+    hypothesis: Task A is static-saturated globally but has value under native held regions or regimes.
+    smallest_test: Paired held-region sensitivity on Intel and Freiburg with fixed K and fixed fraction.
+    stop_rule: Reject if corrected causal reference does not beat whole static baseline with positive paired interval.
+  - rank: 3
+    hypothesis: Fault-aware Task B has more legitimate adaptive value than smooth-field Task A.
+    smallest_test: Bounded train-calibrated fault pilot only after the two recorded Task-A successors.
+    stop_rule: Reject if strong analytic/static redundancy controls absorb recovery opportunity.
+current_experiment:
+  id: p1r-reproduce-and-audit-v1
+  hypothesis: The retained result is deterministic and its failure can be localized to selector/decoder semantics.
+  failure_mechanism: Weak or incorrectly aged O2-lite state and selector-decoder mismatch.
+  information_set: O0/O1/O2 fields exactly as frozen in configs/tasks/information_sets.yaml.
+  primary_metric: Paired eight-block full-field MSE with unselected-cell and regime diagnostics added in audit.
+  matched_baseline: Validation-selected whole O0 arm under identical dataset, mask, and budget.
+  criterion: Exact retained reproduction, then an implementation-level legality/fairness diagnosis.
+  maximum_pilot_cost: Two spatial datasets by two budgets; one CPU reproduction; no training or sweep.
+hard_blockers: []
+independent_work_available:
+  - Retained-result reproduction and timing/metric audit.
+  - Two bounded P1R successor implementations and pilots.
+next_action: >-
+  Reproduce outputs/p1_data_semantics/p1_data_semantics_20260901T1220Z to a new ignored directory,
+  compare decision-bearing bytes/numbers, then inspect p1_headroom.py and TaskSpec timing.
