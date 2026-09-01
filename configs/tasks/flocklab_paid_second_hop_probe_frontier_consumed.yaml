@@ -1,0 +1,63 @@
+schema: autorole.flocklab_paid_second_hop_probe_frontier_consumed.v1
+task_id: flocklab_paid_second_hop_probe_frontier_consumed_v1
+source:
+  development_month: 2019-07
+  consumed_evaluation_months:
+    2019-10: 130
+    2019-11: 108
+    2019-12: 100
+  platform: sky
+  common_node_ids: [1, 2, 3, 4, 6, 8, 10, 11, 13, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 32, 33]
+  july_retained_tests: 223
+recipe:
+  fit_tests: 74
+  tune_tests: 74
+  development_tests: 75
+  candidate_pool_size: 3
+  direct_prr_max: 0.5
+  static_two_hop_prr_min: 0.5
+  source_count: 16
+  frozen_sink_node_id: 10
+  frozen_probe_relay_node_ids: [1, 2, 3, 11, 15, 20, 23, 25, 26, 32]
+  base_task_packets_per_source: 100
+  block_ack_link_hops_per_source_test: 2
+  route_command_link_hops_per_source_test: 2
+probe:
+  phase: before_current_task_route_decision
+  packets_per_relay_frontier: [4, 8, 16, 32]
+  paired_probe_seeds: [9101, 9109, 9127, 9133, 9151, 9173]
+  outcome_model: keyed_nested_bernoulli_draws_from_current_relay_to_sink_prr
+  posterior: beta_binomial_mean
+  prior_alpha: 1.0
+  prior_beta: 1.0
+  first_hop_model: july_fit_mean_source_to_relay
+  route_score: july_first_hop_mean_times_current_probe_posterior
+  probe_ack_transmissions: 0
+  rationale: sink_directly_counts_received_probe_packets
+  wrong_identity_control: cyclic_shift_probe_posterior_over_sorted_relay_ids
+  exact_current_second_hop_ceiling: same_task_capacity_and_probe_cost_but_true_current_prr
+work:
+  baseline_total_link_transmissions_per_test: 3264
+  fixed_control_link_transmissions_per_test: 64
+  candidate_task_packets_per_source_rule: floor_remaining_link_budget_divided_by_two_hops_and_16_sources
+  leftover_link_transmissions: dummy_and_task_ineligible
+  require_exact_total_equality: true
+  task_loss: one_minus_expected_successful_task_packets_divided_by_1600_baseline_capacity
+evaluation:
+  cases_per_month: 6
+  min_existing_improvement: 0.05
+  min_seed_wins: 5
+  min_identity_shuffle_improvement: 0.10
+  require_block_interval_low_above_zero: true
+  require_all_three_months: true
+  selection: lowest_probe_count_passing_every_gate
+  promotion_only: freeze_one_budget_for_january_confirmation
+information_boundary:
+  candidate_status: paid_link_task_controller
+  deployment_claim: false
+  probe_cut: all probe transmissions complete before all current task routes are selected
+  data_cut: candidate sees only keyed received probe counts, July-fit first-hop means, and public identities
+  matched_controls: static, round-robin, old EMA, standard KL-UCB, and path KL-UCB+ retain 100 task packets and the same total link-transmission budget
+  ceiling: true current second-hop PRR is privileged and cannot select a deployable arm or substitute for probe samples
+  forbidden: [current_source_to_relay_prr, unprobed_current_value, future_value, outcome_selected_seed, outcome_selected_frontier, january_or_later, learner, hardware, BLE, physical_energy_claim, deployment_claim]
+primary_source: https://doi.org/10.1109/ISIT57864.2024.10619238

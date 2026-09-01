@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T11:06:06-07:00"
+updated_at: "2026-09-01T11:15:37-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 332858a0d93bf7318652a04f011668d38764f1b5
+head: bdaa4672319de85ae3eb45c94014cd72f444888f
 active_thesis: >-
   Determine whether the stable FlockLab opportunity is paid probe-before-route sensing of the
   current shared relay-to-sink state, rather than passive bandit exploration. Independent path and
@@ -180,11 +180,11 @@ current_experiment:
   matched_baseline: Strongest entire no-probe arm among static, round-robin, old EMA, standard KL-UCB, and path KL-UCB+ at 100 task packets; candidate probe/data/control/dummy transmissions sum to exactly the same budget.
   criterion: Select the smallest predeclared P that gains at least 5% over the strongest whole baseline in all three consumed months, has a positive block lower bound and at least 5/6 seed wins in each, loses at least 10% when probe identities are shifted, and matches total transmissions exactly. Otherwise reject paid probing before any January access.
   maximum_pilot_cost: Four fixed probe counts times six keyed seeds over three consumed months on CPU1; no adaptive subset, learned model, extra budget, January/later data, hardware, BLE, physical energy, or deployment claim.
-  last_decision: PASSIVE_FACTORIZED_TEACHER_REJECTED_AND_CURRENT_SECOND_HOP_CEILING_SUPPORTS_ONE_PAID_PROBE_FRONTIER
+  last_decision: PAID_PROBE_FRONTIER_IMPLEMENTED_AND_299_UNIT_TESTS_PASS_PENDING_CLEAN_COMMIT_AND_ONE_CONSUMED_RUN
 hard_blockers: []
 independent_work_available:
-  - Commit the factorized teacher negative and single-index update.
-  - Implement and test the fixed-work probe simulator, keyed paired outcomes, Beta posterior, identity control, and bounded four-budget reducer.
-  - Run one consumed frontier; only a robust positive budget may be frozen for January, while a negative redirects to the recurrent OPPORTUNITY or native-missingness routes.
+  - Commit the validated fixed-work probe simulator, keyed paired outcomes, Beta posterior, identity control, and bounded four-budget reducer.
+  - Run one consumed frontier from the clean implementation commit and independently recompute its frozen gates.
+  - Only a robust positive budget may be frozen for January; a negative redirects immediately to the recurrent OPPORTUNITY or native-missingness routes.
 next_action: >-
-  Validate and commit the factorized negative, then implement the predeclared paid-probe frontier and its fixed-capacity accounting without opening January or treating the exact-current ceiling as deployable evidence.
+  Commit the validated paid-probe implementation, run the one predeclared consumed frontier from that clean commit, independently recompute the gate, index the result, and continue from the mechanism evidence without opening January unless a budget passes every frozen check.

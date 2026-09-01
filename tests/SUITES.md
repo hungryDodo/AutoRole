@@ -49,6 +49,12 @@ selected-route work, admission-ineligible global boundary, and non-writing CLI a
 `test_p1r_flocklab_factorized_teacher.py`. Its three-month real replay is one bounded headroom
 diagnostic, not a deployable or fresh-evaluation claim.
 
+The paid relay-to-sink probe frontier's keyed nested Bernoulli observations, no-current-first-hop
+cut, Beta posterior, wrong-identity pairing, four frozen budgets, six seeds, full denominators,
+fixed task/probe/dummy transmission capacity, privileged ceiling, and non-writing CLI are unit
+tests in `test_p1r_flocklab_paid_probe.py`. The real frontier uses consumed months only and cannot
+open January or establish hardware, BLE, latency, energy, or deployment claims.
+
 The OPPORTUNITY historical-core replay config, strict result derivation, S1/S2-only boundary, and
 non-writing CLI are unit tests in `test_p1r_opportunity_pair_replay.py`. The multi-minute nested
 OOF replay itself is an explicit evidence run and is never part of a test suite.
