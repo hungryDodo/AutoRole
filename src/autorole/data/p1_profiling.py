@@ -275,9 +275,20 @@ def fixed_linear_probe(
     def score(select: np.ndarray) -> dict[str, float]:
         predicted = classes[np.argmax(np.column_stack((np.ones(select.sum()), normalized[select])) @ weights, axis=1)]
         actual = labels[select]
-        recalls = [float(np.mean(predicted[actual == value] == value)) for value in np.unique(actual)]
+        actual_classes = np.unique(actual)
+        recalls = [float(np.mean(predicted[actual == value] == value)) for value in actual_classes]
         majority = int(np.max(np.unique(labels[train], return_counts=True)[1])) / int(train.sum())
-        return {"accuracy": float(np.mean(predicted == actual)), "macro_recall": float(np.mean(recalls)), "train_majority_accuracy": majority}
+        train_values, train_counts = np.unique(labels[train], return_counts=True)
+        majority_class = train_values[np.argmax(train_counts)]
+        majority_macro = (
+            1.0 / len(actual_classes) if majority_class in actual_classes else 0.0
+        )
+        return {
+            "accuracy": float(np.mean(predicted == actual)),
+            "macro_recall": float(np.mean(recalls)),
+            "train_majority_accuracy": majority,
+            "train_majority_macro_recall": majority_macro,
+        }
 
     return {
         "schema": "autorole.p1_fixed_linear_probe",
