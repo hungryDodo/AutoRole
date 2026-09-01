@@ -1,12 +1,12 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T07:13:38-07:00"
-status: ACTIVE
-phase: P1R
+updated_at: "2026-09-01T07:24:00-07:00"
+status: PIVOTED
+phase: P1R_ADJACENT_LINK
 branch: research/p1-data-semantics-20260901
-head: 85fe6b57afc4b87591e3fb6190fd53b716cb67d7
+head: cbde92b340e0a17cbaa69935b309a4ed871a04fc
 active_thesis: >-
-  Determine whether native spatial traces contain legal causal value for adaptive sensing; if not,
-  promote fault-aware monitoring or a narrower adaptive resource-controller contribution.
+  Test whether real link dynamics support causal message-age/local-feedback adaptation after native
+  spatial Task A and the bounded Task-B fault route both failed decisive cross-source gates.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -15,6 +15,7 @@ supported_claims:
   - The P1R state-space and held-region validation completed on a clean committed tree without opening test or fresh data.
   - A privileged sampled enriched oracle shows post-outcome action-space opportunity, but it is not causal or admission-eligible.
   - The fixed-K Task-B pilot completed on disjoint validation faults with identical sensing attempts and no test/fresh access.
+  - A same-tape illegal current-fault-label ceiling eliminated every selected-fault attempt, so the remaining weak task gain is a source/task boundary rather than merely a weak detector.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -24,12 +25,15 @@ rejected_claims:
   - Persistent fault-belief replacement beats the tune-selected whole control on the two native spatial sources.
   - The matched direct fault controller has cross-source recovery value; its Intel task gain does not replicate on Freiburg.
   - Innovation saturation alone improves the fixed static reconstruction baseline on either source.
+  - Task B has material cross-source reconstruction opportunity under the frozen low-prevalence process: even current fault labels yielded only 0.21% Intel and 4.89% Freiburg gain.
 unresolved_claims:
-  - Whether the frozen low-prevalence Task-B tape contains meaningful current-fault-avoidance opportunity at all.
-  - Whether Task B failed because causal detection was weak or because strong static/random controls rarely encounter a fault.
+  - Whether the July-frozen FlockLab local-feedback method generalizes to the complete, unconsumed October 2019 month.
+  - Whether the link result survives a fixed full-snapshot denominator, equal messages, and strong static/causal-prior controls.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
+  - autorole-p1r-task-b-fault-recovery-validation-20260901
+  - autorole-p1r-task-b-fault-label-oracle-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -51,32 +55,37 @@ method_sources:
     accessed: "2026-09-01"
     supports: Saturating measurement innovations can bound the effect of sensor outliers in a causal state estimator.
     consequence: Fit innovation scales on train and clip selected corrupt measurements without exposing fault labels.
+  - url: https://zenodo.org/records/3731498
+    accessed: "2026-09-01"
+    supports: The final FlockLab link-quality release includes October 2019 and identifies its platform CSV archives and CC-BY source record.
+    consequence: Use July only to freeze the existing method and reserve the complete October archive for a single cross-month evaluation after structural preflight.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: The causal policy failed despite a real current-fault-avoidance opportunity.
-    smallest_test: Add fault-label avoidance only to each tune-selected reference on the exact same pilot tape.
-    stop_rule: Retain Task B only if the privileged ceiling has paired task and recovery gains on both sources.
+    hypothesis: Causal local link feedback and message age generalize from July to a complete later FlockLab month.
+    smallest_test: Freeze the indexed July recipe, preflight October completeness, then run one paired cross-month pilot without retuning.
+    stop_rule: Close the link route if October gain is below 15%, lacks paired support, or increases modeled task/feedback transmissions.
   - rank: 2
-    hypothesis: Single sequential node faults are too sparse for adaptive replacement to matter against a fixed K=4 roster.
-    smallest_test: Measure the reference's selected-fault attempts and the gain after eliminating every such attempt.
-    stop_rule: Close Task B on these sources if the illegal ceiling also lacks cross-source value.
+    hypothesis: OPPORTUNITY needs a non-additive finite-hop selector rather than the failed scalar additive family.
+    smallest_test: Reconstruct the strongest closed controls and run one bounded finite-hop/message-aware pilot on unopened development data.
+    stop_rule: Stop if the legal-local pilot cannot recover at least 15% over the strongest whole control.
   - rank: 3
-    hypothesis: The native spatial sources are unsuitable for both Task A and the frozen Task-B process.
-    smallest_test: Treat the same-tape privileged ceiling as the final source-suitability diagnostic.
-    stop_rule: Pivot rather than change fault prevalence or tune belief thresholds after the result.
+    hypothesis: Runtime optimization is the strongest remaining contribution only if gains generalize beyond one task/model.
+    smallest_test: Re-audit existing exact-board artifacts and define a two-or-more-model host/one-board matched replay pilot.
+    stop_rule: Reject a general Runtime claim if benefits remain tied to one architecture or lack whole-system resource evidence.
 current_experiment:
-  id: p1r-task-b-current-fault-label-oracle-v1
-  hypothesis: The frozen Task-B process has enough action opportunity, but the causal detector cannot locate it.
-  failure_mechanism: Each node faults once in sequence, so a fixed K=4 roster is exposed during few intervals and may saturate the task.
-  information_set: Privileged current fault labels only for replacing a reference-selected faulty reporter; no clean or future values.
-  primary_metric: Paired clean-field full and unselected MSE with full-roster recovery and excess loss.
-  matched_baseline: The exact tune-selected whole control with otherwise identical policy, decoder, tape, and sensing attempts.
-  criterion: Task B remains open only if the privileged ceiling passes the same 5% paired task/recovery gate on both sources.
-  maximum_pilot_cost: Two deterministic same-tape reference/oracle pairs; no new fault process, sweep, test, fresh, training, or hardware.
-  last_decision: REJECT_TASK_B_SPATIAL_PILOT
+  id: flocklab-october-cross-month-readiness-v1
+  hypothesis: The indexed July local-feedback mechanism has transferable causal value on a complete later real link month.
+  failure_mechanism: July may contain month-specific link regimes, while August/September were structurally incomplete and cannot decide generalization.
+  information_set: July development outcomes for method freezing; October actions use only prior delivered feedback and message age, never current hidden reception outcomes.
+  primary_metric: Full-snapshot expected two-hop loss with paired intervals, delivery/failure denominators, change rate, and modeled transmission counts.
+  matched_baseline: The strongest whole frozen static or causal-prior July control under identical snapshots, routes, and message budget.
+  criterion: Proceed only if October is complete and the frozen local-feedback arm gains at least 15% with paired support and no transmission increase.
+  maximum_pilot_cost: One structural October preflight and one frozen cross-month evaluation; no sweep, learner, BLE, energy, fresh retuning, or hardware.
+  last_decision: CLOSE_TASK_B_SPATIAL_SOURCE_ROUTE
 hard_blockers: []
 independent_work_available:
-  - Same-tape privileged Task-B opportunity diagnostic.
-  - Evidence-led adjacent route selection if the Task-B source task is closed.
+  - Verify the official October archive and reconstruct the exact indexed July recipe.
+  - Run the single bounded cross-month link pilot if and only if October passes completeness checks.
+  - Audit the OPPORTUNITY or Runtime route if the link route closes or is externally unavailable.
 next_action: >-
-  Validate and run the same-reference current-fault-label avoidance ceiling, then close or retain Task B without retuning.
+  Register and structurally preflight the verified October FlockLab archive, freeze the indexed July method and controls, then execute one no-retune cross-month pilot if admissible.
