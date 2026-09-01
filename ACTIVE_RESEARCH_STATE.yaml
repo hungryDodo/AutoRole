@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T11:43:00-07:00"
+updated_at: "2026-09-01T11:45:40-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 1b5112b1249b37253d00a3fad6372430839db40f
+head: dc3a645271aa61d6ef96e6205b637442fe880b34
 active_thesis: >-
   Determine whether FlockLab supports a persistent multi-rate link-state controller that pays for
   occasional relay-to-sink probes and reuses the causal belief between refreshes. Current shared
@@ -40,6 +40,7 @@ supported_claims:
   - Paid uniform current-second-hop probing has a reproducible but regime-dependent signal: 4 probes per each of ten relays improves the strongest whole no-probe arm by 8.05%/6.67%/5.47% across October/November/December, with 6/6 seed wins and strong identity controls at exactly matched total transmissions.
   - At the promising 4-probe point, integer task-packet accounting leaves 24 of 3,264 transmissions as task-ineligible dummy work; a 64-probe refresh can use those slots while retaining the same 98 task packets per source.
   - July tune selects a two-snapshot refresh cadence for both structural and uniform 64-probe allocations. The uniform persistent control improves the strongest no-probe arm by 11.36%/8.17%/6.79% across the three consumed months with 6/6 seed wins; held state is materially better than clearing it, but December remains temporally heterogeneous.
+  - A causal full-information previous-winner ceiling between uniform periodic probing and the strongest passive whole arm improves the passive reference by 9.99%/6.25%/8.96%; the sign of the better mode persists on 56.6%/64.5%/69.7% of adjacent tests. This diagnoses switch opportunity but is not deployable because it sees both prior counterfactual losses.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -62,9 +63,10 @@ rejected_claims:
   - Product-of-component KL-UCB+ pooling is a sufficient causal-global teacher: it has zero qualifying months and negative mean improvement versus the strongest whole-arm envelope.
   - Uniformly probing every frozen relay on every snapshot passes the strict consumed robustness gate: October and December intervals cross zero, and no tested probe count passes all months even though low budgets have positive aggregate effects.
   - July candidate-pool incidence is a valid proxy for probe value: the incidence-weighted persistent primary loses to equal-cost uniform allocation by 0.58%/2.63%/3.64% across October/November/December.
+  - Mean top-versus-backup route-score ambiguity is sufficient to schedule paid refresh: the July-selected 2/8-step rule loses 9.16%/8.21%/5.45% to the strongest whole arm with 0/6 seed wins in every month.
 unresolved_claims:
-  - Whether a causal belief-margin rule can switch between two-step and eight-step uniform refresh using only the last paid posterior, preserving the positive persistent signal while avoiding low-value December refresh blocks.
-  - Whether the remaining block heterogeneity is predictable from legal belief state at all, or requires an online mode bandit or a different task/source.
+  - Whether an EXP3.S-style fixed-share controller can track paid-probe versus passive mode using only the selected mode's realized fixed-capacity reward.
+  - Whether the positive full-information switching ceiling survives bandit feedback and stateful whole-mode execution; otherwise this FlockLab mechanism family should close before fresh access.
   - Whether the remaining OPPORTUNITY action-space gap needs a learned belief state or a different task, rather than another nearest-neighbor selector.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
@@ -83,6 +85,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-flocklab-factorized-selected-hop-teacher-20260901
   - autorole-p1r-flocklab-paid-second-hop-probe-frontier-20260901
   - autorole-p1r-flocklab-persistent-periodic-probe-20260901
+  - autorole-p1r-flocklab-belief-margin-probe-or-hold-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -176,34 +179,38 @@ method_sources:
     accessed: "2026-09-01"
     supports: In non-stationary environments, comparison only to one best fixed policy can hide switching opportunity; valid adaptive methods must use causal statistical evidence rather than outcome-selected regimes.
     consequence: Test one predeclared belief-state probe-or-hold rule against the entire fixed periodic arm, and keep per-block effects rather than selecting favorable blocks after outcomes.
+  - url: https://www.schapire.net/papers/AuerCeFrSc01.pdf
+    accessed: "2026-09-01"
+    supports: EXP3.S uses importance-weighted selected-arm reward plus fixed weight sharing to compete with arm sequences that switch, without observing unselected-arm rewards.
+    consequence: Use one two-mode fixed-share bandit with July-only parameter selection; prohibit counterfactual mode losses and compare against each complete periodic/passive arm.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A causal margin of uncertainty in the held relay posterior can decide whether the next refresh is worth its lost task capacity, selecting short or long dwell without seeing current links.
-    smallest_test: Fix uniform 64-probe refreshes, min/max dwell 2/8, select one ambiguity threshold from [0.35,0.50,0.65] on July tune only, and evaluate six new keyed seeds with forced-schedule wrong-identity/no-persistence ablations against the whole uniform-periodic control on consumed months.
-    stop_rule: Reject the analytic VoI rule unless it improves the strongest whole arm by at least 3% in every month, has positive six-block intervals and at least 5/6 seed wins, exact work, identity separation, and at least 10% gain removal without state.
+    hypothesis: Selected-mode reward is sufficient for a fixed-share bandit to learn when paid current probing is better than passive EMA routing under non-stationary link regimes.
+    smallest_test: Select one of three frozen EXP3.S gamma/share pairs on July tune, then run six new keyed seeds over consumed months with modes paid-uniform-current-probe and passive selected-route EMA; update only the chosen mode and shared executed-route history.
+    stop_rule: Reject mode learning unless it improves the strongest complete whole arm by at least 3% in every month, has positive six-block intervals and at least 5/6 seed wins, mode-reward identity separation, and exact per-test work.
   - rank: 2
-    hypothesis: If a fixed analytic belief margin is insufficient, a two-mode bandit can track whether paid refresh or passive routing is currently better from selected-mode reward only.
-    smallest_test: Evaluate one published switching-bandit meta-controller with parameters chosen on July tune, treating complete paid-refresh and passive controllers as whole modes and charging all mode-specific work.
-    stop_rule: Reject online mode selection unless it improves the best analytic whole arm by at least 3% with positive effects in all consumed months and no counterfactual mode feedback.
-  - rank: 3
     hypothesis: OPPORTUNITY's surviving paid-anchor oracle gap requires a compact recurrent conditional value model rather than a memoryless kNN selector.
-    smallest_test: If link factorization fails, compare one tiny train-only recurrent belief scorer to static and bilinear-clock whole controls on consumed S1/S2 without opening S3/S4.
+    smallest_test: Compare one tiny train-only recurrent belief scorer to static and bilinear-clock whole controls on consumed S1/S2 without opening S3/S4.
     stop_rule: Reject before fresh access if aggregate gain is below 3% or fewer than 9/12 runs and 5/6 folds improve.
+  - rank: 3
+    hypothesis: Native missingness or fault-recovery tasks may contain more legitimate adaptive value than smooth reconstruction or link-mode selection.
+    smallest_test: Re-rank existing source-native missingness evidence and run one held-source pilot only after the switching and recurrent acquisition routes are resolved.
+    stop_rule: Reject any task whose illegal current-state ceiling is below 10% or whose strongest causal control leaves under 5% opportunity.
 current_experiment:
-  id: flocklab-belief-margin-probe-or-hold-consumed-v1
-  hypothesis: The held posterior's source-level top-versus-backup route margin predicts when a paid refresh has enough value to justify losing two task packets per source.
-  failure_mechanism: Fixed cadence 2 is aggregate-positive and state-dependent, but it refreshes during December blocks where even perfect current second-hop information cannot beat the passive whole arm after cost; pool-frequency weighting does not predict those blocks.
-  smallest_decisive_experiment: At each legal pre-probe cut, compute the mean second-best/top route-score ratio from the held posterior; after at least two steps refresh if the ratio exceeds a July-tune-selected threshold, otherwise force refresh at age eight. Use 64 uniform probes and six new keyed seeds.
-  information_set: July-fit first-hop means, current public clock/age, and the last paid relay posterior only; no current unprobed outcome, current first hop, future value, counterfactual baseline loss, consumed-outcome-selected threshold, or January/later data.
-  primary_metric: Fixed-capacity full-test loss, six-block interval and seed wins in every month, refresh rate, forced-schedule identity/no-state attribution, and exact 3,264 transmissions per test.
-  matched_baseline: Strongest entire arm including uniform periodic cadence 2, always-probe controls, static/round-robin/EMA/KL/KL+, with no block-wise or metric-wise stitching.
-  criterion: At least 3% improvement over the strongest whole arm in every consumed month, positive block lower bounds, at least 5/6 seed wins, at least 10% identity separation and persistence gain removal, and exact work; otherwise reject the analytic margin rule before fresh access.
-  maximum_pilot_cost: Three fixed ambiguity thresholds selected only on July tune, then one threshold times six new seeds over three consumed months on CPU1; no learned selector, online mode bandit, January/later data, hardware, BLE, energy, or deployment claim.
-  last_decision: BELIEF_MARGIN_PROBE_OR_HOLD_IMPLEMENTED_AND_320_UNIT_TESTS_PASS_PENDING_CLEAN_COMMIT_AND_ONE_CONSUMED_RUN
+  id: flocklab-exp3s-probe-passive-mode-consumed-v1
+  hypothesis: A slow two-mode fixed-share bandit can track paid current probing versus passive EMA using only the reward of the executed mode, capturing the diagnosed persistent regime switches without counterfactual feedback.
+  failure_mechanism: Fixed cadence is robust on average but not every temporal block, while static belief margin is anti-predictive; the remaining legal signal is the realized reward history of the chosen whole mode.
+  smallest_decisive_experiment: Freeze two whole modes, three EXP3.S gamma/share pairs selected on July tune, and six new keyed seeds; sample the mode before probes, execute its full route/work path, then importance-update only that mode and share weight.
+  information_set: Public clock and identities, July-fit route state, prior chosen modes/rewards, and executed-route feedback; the probe mode additionally sees only its paid current probe counts after selection. No current hidden link, unchosen-mode reward, future value, or fresh month.
+  primary_metric: Full fixed-capacity loss, six-block intervals and seed wins per month, mode choice/switch/dwell rates, reward-identity control, and exact 3,264 transmissions per test.
+  matched_baseline: Strongest complete arm among uniform periodic c2, uniform always-probe P4/P8, EMA, KL/KL+, static and round-robin; no per-step oracle or state advancement from unchosen outcomes.
+  criterion: At least 3% improvement over the strongest whole arm in every consumed month, positive block lower bounds, at least 5/6 seed wins, at least 10% reward-identity separation, and exact work. Otherwise close FlockLab probe/passive online adaptation before fresh access.
+  maximum_pilot_cost: Three fixed parameter pairs on July tune and one selected pair times six new seeds on three consumed months on CPU1; no counterfactual mode feedback, learner, January/later data, hardware, BLE, energy, or deployment claim.
+  last_decision: BELIEF_MARGIN_RULE_REJECTED_AND_SELECTED_FEEDBACK_SWITCHING_IS_THE_FINAL_FLOCKLAB_SUCCESSOR
 hard_blockers: []
 independent_work_available:
-  - Commit the validated fixed 2/8 dwell belief-margin rule, July-only threshold selection, forced-schedule ablations, and exact accounting tests.
-  - Run one consumed analytic-VoI pilot from the clean implementation commit and independently recompute every gate.
-  - A positive can freeze a fresh-month confirmation; a negative redirects immediately to one online mode bandit or OPPORTUNITY recurrent acquisition.
+  - Validate and commit the belief-margin negative in the single evidence index.
+  - Implement the fixed-share two-mode controller, chosen-mode-only update, July-only parameter selection, identity control, and exact accounting tests.
+  - Run one consumed switching pilot; a negative closes this FlockLab family and redirects to OPPORTUNITY recurrent acquisition without fresh access.
 next_action: >-
-  Commit the validated belief-margin implementation, run the one consumed pilot, independently recompute and index it, then continue without fresh access unless every frozen gate passes.
+  Commit the indexed belief-margin negative, then implement and test the final FlockLab selected-feedback switching successor without opening January or using unchosen-mode outcomes.
