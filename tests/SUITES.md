@@ -13,6 +13,11 @@ Tests stay in one directory to avoid import and fixture churn, but commands are 
 `make check` runs compile, metadata-index, unit, integration, and confirmatory layers. It does not
 run the hardware-host or training-heavy long-run layer.
 
+P1 semantic contracts and bounded synthetic analysis are unit tests in
+`test_p1_semantic_contracts.py` and `test_p1_analysis.py`. Source-bound P1 adapters are integration
+tests in `test_p1_data_adapters.py`; they skip when optional public data is absent. The P1 CLI test
+uses only its non-writing dry-run path.
+
 Hardware-host tests use fixtures and subprocess construction; they do not authorize flashing,
 powering, BLE activity, or measurement. Long-run and confirmatory names describe test scope, not
 permission to regenerate evidence.

@@ -1,0 +1,249 @@
+schema: autorole.dataset_registry
+schema_version: 1
+source_catalog: configs/datasets/sources.yaml
+portfolio:
+  spatial: [intel_lab, freiburg_weather]
+  representation: [opportunity, pamap2, mhealth]
+  process_controls: [uci_hydraulic, metropt3]
+  link: [flocklab_link_quality]
+  fallbacks: [sensorscope, wesad]
+datasets:
+  - id: intel_lab
+    tier: T1
+    family: environment
+    title: Intel Berkeley Research Lab Sensor Data
+    source_id: intel
+    version: official_2004_release
+    doi_or_record: null
+    rights: {status: verified, note: Official page permits reuse and requests acknowledgement.}
+    native_units:
+      node_meaning: fixed Mica2Dot environmental mote
+      channels: [temperature, humidity, light, voltage]
+      channel_units: {temperature: degC, humidity: percent_RH, light: lux, voltage: V}
+    clock:
+      timestamp_semantics: source timestamp plus per-mote monotonic epoch
+      sampling_rate_hz: null
+      synchronization: equal epoch identifies approximately contemporaneous mote readings
+      gap_policy: preserve missing epochs and per-cell observed mask
+    missingness:
+      raw_policy: invalid values remain unobserved; undocumented mote IDs are rejected or recorded
+      imputation_policy: never expose silent imputation as truth
+    labels: {targets: [], decision_time_availability: no native event label}
+    structure:
+      g_sense: {type: native_2d_coordinates, provenance: mote_locs.txt}
+      g_radio: {type: aggregate_directed_probability, provenance: connectivity.txt, time_varying: false}
+      g_interact: null
+      coordinates: {type: native_metric_xy, provenance: mote_locs.txt}
+    split:
+      raw_unit: contiguous epoch block
+      policy: chronological blocks before masks or windows
+      sealed_boundary: historical source is fully inspected; no fresh claim
+    normalization: {fit_on: train_only, grouping: per physical channel}
+    tasks:
+      allowed: [field_reconstruction, event_tracking, budgeted_sensor_selection, fault_monitoring]
+      forbidden_claims: [packet_trace_radio, native_event_labels, fresh_source]
+    implementation:
+      adapter: autorole.data.intel.load_intel_dataset
+      profile_artifact: profiles/intel_lab/profile.json
+    admission: {status: admitted, reasons: [native coordinates, multiple environmental channels, explicit missingness]}
+
+  - id: freiburg_weather
+    tier: T1
+    family: environment
+    title: Freiburg Street-Level Weather Station Network
+    source_id: freiburg_weather
+    version: zenodo_12732552_12732565
+    doi_or_record: 10.5281/zenodo.12732552;10.5281/zenodo.12732565
+    rights: {status: verified, note: CC BY 4.0 on the official records.}
+    native_units:
+      node_meaning: fixed street-level automatic weather station
+      channels: [air_temperature, relative_humidity]
+      channel_units: {air_temperature: degC, relative_humidity: percent_RH}
+    clock:
+      timestamp_semantics: UTC start of each hourly averaging interval
+      sampling_rate_hz: null
+      synchronization: common hourly table across stations
+      gap_policy: preserve observed versus source-imputed data_type
+    missingness:
+      raw_policy: data_type=imputed is unavailable for truth-sensitive inputs and targets
+      imputation_policy: source values may be retained for provenance but mask remains zero
+    labels: {targets: [], decision_time_availability: no native event label}
+    structure:
+      g_sense: {type: native_geographic_station_context, provenance: Zenodo station metadata}
+      g_radio: null
+      g_interact: null
+      coordinates: {type: native_lat_lon_elevation, provenance: Zenodo station metadata}
+    split:
+      raw_unit: contiguous UTC time block
+      policy: 2022-09--12 train, 2023-01--02 validation, 2023-03--04 P1 test
+      sealed_boundary: rows at or after 2023-05-01 remain unopened
+    normalization: {fit_on: train_only, grouping: per physical channel}
+    tasks:
+      allowed: [field_reconstruction, event_tracking, budgeted_sensor_selection, fault_monitoring]
+      forbidden_claims: [peer_radio_topology, measured_relay, imputed_truth, fresh_source]
+    implementation:
+      adapter: autorole.data.freiburg_weather.load_freiburg_weather_dataset
+      profile_artifact: profiles/freiburg_weather/profile.json
+    admission: {status: admitted, reasons: [41-station hourly field, native metadata, explicit observed/imputed flag]}
+
+  - id: sensorscope
+    tier: T1
+    family: environment
+    title: SensorScope Environmental Deployment Archive
+    source_id: null
+    source_page: https://zenodo.org/records/2654726
+    version: zenodo_2654726
+    doi_or_record: 10.5281/zenodo.2654726
+    rights: {status: unclear, note: Per-record file license must be reverified before use.}
+    native_units: {node_meaning: deployment-specific environmental station, channels: [], channel_units: {}}
+    clock: {timestamp_semantics: deployment-specific, sampling_rate_hz: null, synchronization: not yet selected, gap_policy: NaN is unavailable}
+    missingness: {raw_policy: source uses NaN for unavailable data, imputation_policy: none until deployment audit}
+    labels: {targets: [], decision_time_availability: no assumed labels}
+    structure: {g_sense: null, g_radio: null, g_interact: null, coordinates: null}
+    split: {raw_unit: one selected deployment and contiguous block, policy: undefined until selection, sealed_boundary: source unopened in P1 preferred path}
+    normalization: {fit_on: train_only, grouping: deployment-specific}
+    tasks: {allowed: [field_reconstruction], forbidden_claims: [admitted_source, radio_topology, cross_deployment_sync]}
+    implementation: {adapter: null, profile_artifact: null}
+    admission: {status: fallback, reasons: [only select one documented deployment if Freiburg fails]}
+
+  - id: opportunity
+    tier: T2
+    family: body
+    title: OPPORTUNITY Activity Recognition
+    source_id: opportunity
+    version: UCI_226
+    doi_or_record: 10.24432/C5M027
+    rights: {status: verified, note: CC BY 4.0 on UCI.}
+    native_units:
+      node_meaning: five selected native upper-body IMU locations
+      channels: [accX, accY, accZ, gyroX, gyroY, gyroZ, magneticX, magneticY, magneticZ, Quaternion1, Quaternion2, Quaternion3, Quaternion4]
+      channel_units: {}
+    clock: {timestamp_semantics: per-run milliseconds, sampling_rate_hz: 30, synchronization: source run, gap_policy: raw NaN to zero plus mask}
+    missingness: {raw_policy: preserve NaN mask, imputation_policy: no label-aware imputation}
+    labels: {targets: [locomotion, high_level_activity, arm_gestures], decision_time_availability: unavailable to deployable observation}
+    structure: {g_sense: {type: native_body_locations, provenance: official column map}, g_radio: null, g_interact: null, coordinates: null}
+    split: {raw_unit: subject and run, policy: subjects 1-2 train, 3 validation, 4 test before windows, sealed_boundary: fully inspected historical source}
+    normalization: {fit_on: train_only, grouping: per ordered IMU channel}
+    tasks: {allowed: [activity_classification, missing_modality, sensor_selection], forbidden_claims: [campus_radio_topology, fresh_source]}
+    implementation: {adapter: autorole.data.opportunity.load_opportunity_dataset, profile_artifact: profiles/opportunity/profile.json}
+    admission: {status: admitted, reasons: [native multi-position IMUs, subject/run grouping, existing hash-bound adapter]}
+
+  - id: pamap2
+    tier: T2
+    family: body
+    title: PAMAP2 Physical Activity Monitoring
+    source_id: pamap2
+    version: UCI_231
+    doi_or_record: 10.24432/C5NW2H
+    rights: {status: verified, note: CC BY 4.0 on UCI.}
+    native_units:
+      node_meaning: dominant wrist, chest, and dominant ankle IMUs plus global heart rate
+      channels: [temperature, accel16_x, accel16_y, accel16_z, accel6_x, accel6_y, accel6_z, gyro_x, gyro_y, gyro_z, magnet_x, magnet_y, magnet_z]
+      channel_units: {temperature: degC, acceleration: m_s2, gyroscope: rad_s, magnetometer: microtesla}
+    clock: {timestamp_semantics: seconds within subject/session, sampling_rate_hz: 100, synchronization: source session, gap_policy: NaN remains masked}
+    missingness: {raw_policy: official NaN is unavailable, imputation_policy: train-only declared transform}
+    labels: {targets: [activity, heart_rate], decision_time_availability: activity unavailable; heart rate is measured global context only}
+    structure: {g_sense: {type: native_body_locations, provenance: official PAMAP2 column map}, g_radio: null, g_interact: null, coordinates: null}
+    split: {raw_unit: subject/session, policy: subjects 101-104 train, 105 validation, 106 P1 test before windows, sealed_boundary: subjects 107-109 remain outcome-closed}
+    normalization: {fit_on: train_only, grouping: per location/channel family}
+    tasks: {allowed: [activity_classification, missing_modality, sensor_selection], forbidden_claims: [measured_wireless_topology, subjects_107_109_outcomes]}
+    implementation: {adapter: autorole.data.pamap2.load_pamap2_dataset, profile_artifact: profiles/pamap2/profile.json}
+    admission: {status: admitted, reasons: [three synchronized body IMUs, subject split, explicit NaN]}
+
+  - id: mhealth
+    tier: T2
+    family: body
+    title: MHEALTH
+    source_id: mhealth
+    version: UCI_319
+    doi_or_record: 10.24432/C5TW22
+    rights: {status: verified, note: CC BY 4.0 on UCI; retain requested citations.}
+    native_units:
+      node_meaning: chest, left ankle, and right wrist wearable sensors
+      channels: [accel_x, accel_y, accel_z, gyro_x, gyro_y, gyro_z, magnet_x, magnet_y, magnet_z, ecg_1, ecg_2]
+      channel_units: {acceleration: m_s2, gyroscope: deg_s, magnetometer: local, ecg: mV}
+    clock: {timestamp_semantics: ordered subject log at 50 Hz, sampling_rate_hz: 50, synchronization: source log, gap_policy: reject nonfinite observed values}
+    missingness: {raw_policy: official source declares no missing values, imputation_policy: none}
+    labels: {targets: [activity], decision_time_availability: unavailable to deployable observation}
+    structure: {g_sense: {type: native_body_locations, provenance: official README}, g_radio: null, g_interact: null, coordinates: null}
+    split: {raw_unit: subject, policy: subjects 1-4 train, 5 validation, 6 P1 test before windows, sealed_boundary: subjects 7-10 remain outcome-closed}
+    normalization: {fit_on: train_only, grouping: per location/channel family}
+    tasks: {allowed: [activity_classification, missing_modality, sensor_selection], forbidden_claims: [measured_wireless_topology, subjects_7_10_outcomes]}
+    implementation: {adapter: autorole.data.mhealth.load_mhealth_dataset, profile_artifact: profiles/mhealth/profile.json}
+    admission: {status: admitted, reasons: [three body locations, 50 Hz synchronized logs, subject split]}
+
+  - id: wesad
+    tier: T2
+    family: body
+    title: WESAD Wearable Stress and Affect Detection
+    source_id: wesad
+    version: official_archive
+    doi_or_record: 10.1145/3242969.3242985
+    rights: {status: restricted, note: Research/non-commercial only; citation required.}
+    native_units: {node_meaning: chest and wrist devices, channels: [], channel_units: {}}
+    clock: {timestamp_semantics: subject recordings, sampling_rate_hz: null, synchronization: modality-specific, gap_policy: adapter-specific}
+    missingness: {raw_policy: source-bound, imputation_policy: none without train-only contract}
+    labels: {targets: [affect, stress], decision_time_availability: unavailable to deployable observation}
+    structure: {g_sense: {type: native_body_locations, provenance: official source}, g_radio: null, g_interact: null, coordinates: null}
+    split: {raw_unit: subject, policy: preserve existing subject boundary, sealed_boundary: prior route consumed; do not reopen unless preferred T2 fails}
+    normalization: {fit_on: train_only, grouping: per device/modality}
+    tasks: {allowed: [representation_fallback], forbidden_claims: [fresh_source, commercial_use, measured_wireless_topology]}
+    implementation: {adapter: null, profile_artifact: null}
+    admission: {status: fallback, reasons: [large restricted archive and prior consumed route]}
+
+  - id: uci_hydraulic
+    tier: T3
+    family: process
+    title: Condition Monitoring of Hydraulic Systems
+    source_id: uci_hydraulic
+    version: UCI_447
+    doi_or_record: 10.24432/C5CW21
+    rights: {status: verified, note: CC BY 4.0 on UCI.}
+    native_units: {node_meaning: documented process sensors on one hydraulic rig, channels: [pressure, motor_power, flow, temperature, vibration, virtual_efficiency], channel_units: {}}
+    clock: {timestamp_semantics: 2205 independent 60-second cycles, sampling_rate_hz: null, synchronization: within-cycle source alignment, gap_policy: source declares no missing values}
+    missingness: {raw_policy: no official missing values, imputation_policy: none}
+    labels: {targets: [cooler, valve, pump, accumulator, stability], decision_time_availability: cycle condition unavailable to deployable observation}
+    structure: {g_sense: null, g_radio: null, g_interact: null, coordinates: null}
+    split: {raw_unit: cycle/run group, policy: grouped chronological condition-aware split before windows, sealed_boundary: historical train/validation control}
+    normalization: {fit_on: train_only, grouping: per physical sensor channel}
+    tasks: {allowed: [fault_classification, negative_transfer_control], forbidden_claims: [spatial_hop_graph, channel_as_node_without_metadata]}
+    implementation: {adapter: autorole.data.uci_hydraulic.load_uci_hydraulic_dataset, profile_artifact: profiles/uci_hydraulic/profile.json}
+    admission: {status: admitted, reasons: [real controlled component faults, complete cycles, existing adapter]}
+
+  - id: metropt3
+    tier: T3
+    family: process
+    title: MetroPT-3 Air Production Unit Dataset
+    source_id: metropt3
+    version: UCI_791
+    doi_or_record: 10.24432/C5VW3R
+    rights: {status: verified, note: CC BY 4.0 on UCI.}
+    native_units: {node_meaning: one train compressor APU with 15 analogue/digital channels, channels: [pressure, temperature, motor_current, valve_state], channel_units: {}}
+    clock: {timestamp_semantics: UTC-like source timestamp at 1 Hz, sampling_rate_hz: 1, synchronization: one embedded logger, gap_policy: preserve timestamp gaps}
+    missingness: {raw_policy: UCI declares no missing values, imputation_policy: none}
+    labels: {targets: [reported_air_leak_intervals], decision_time_availability: failure reports unavailable to deployable observation}
+    structure: {g_sense: null, g_radio: null, g_interact: null, coordinates: null}
+    split: {raw_unit: contiguous time/failure block, policy: first month train then later blocked evaluation, sealed_boundary: historical process control}
+    normalization: {fit_on: train_only, grouping: per APU signal}
+    tasks: {allowed: [anomaly_detection, failure_prediction, negative_transfer_control], forbidden_claims: [spatial_hop_graph, channel_as_node]}
+    implementation: {adapter: autorole.data.metropt3.load_metropt3_dataset, profile_artifact: profiles/metropt3/profile.json}
+    admission: {status: admitted, reasons: [real operational trace, timestamped failure reports, existing adapter]}
+
+  - id: flocklab_link_quality
+    tier: LINK
+    family: link
+    title: Wireless Link Quality Estimation on FlockLab
+    source_id: flocklab_link_quality
+    version: Zenodo_3731498
+    doi_or_record: 10.5281/zenodo.3731498
+    rights: {status: verified, note: CC BY 4.0 per the official record/source manifest.}
+    native_units: {node_meaning: FlockLab transmitter/receiver pair, channels: [packet_reception], channel_units: {packet_reception: successes_per_100_strobes}}
+    clock: {timestamp_semantics: timestamped 100-strobe test, sampling_rate_hz: null, synchronization: FlockLab test schedule, gap_policy: preserve test sessions and zero receptions}
+    missingness: {raw_policy: absent pair is not imputed, imputation_policy: none}
+    labels: {targets: [pairwise_prr], decision_time_availability: current packet outcome unavailable before transmission}
+    structure: {g_sense: null, g_radio: {type: empirical_directed_pairwise_time_varying_link, provenance: preprocessed FlockLab tests}, g_interact: null, coordinates: null}
+    split: {raw_unit: test number/month/PHY, policy: descriptive consumed-month profile only, sealed_boundary: July-September consumed; no fresh month opened}
+    normalization: {fit_on: train_only, grouping: per PHY/channel/power}
+    tasks: {allowed: [link_variability_profile, asymmetry_profile, radio_model_prior], forbidden_claims: [nrf52840_ble_equivalence, energy_cost, fresh_source]}
+    implementation: {adapter: autorole.data.flocklab_link_quality.load_flocklab_link_profile, profile_artifact: profiles/flocklab_link_quality/profile.json}
+    admission: {status: admitted, reasons: [real repeated directed link tests, PHY/channel variation, explicit non-BLE boundary]}

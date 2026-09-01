@@ -1,0 +1,15 @@
+schema: autorole.budget_specs
+schema_version: 1
+budgets:
+  - id: fixed_k_4
+    mode: fixed_k
+    value: 4
+    unit: selected_reporters_per_window
+    active_resource: current reporter samples
+    inactive_resources: [sampling_rate, compute_tier, payload_bytes, recipients, hops, relay, sleep, energy]
+  - id: fixed_fraction_20pct
+    mode: fixed_fraction
+    value: 0.20
+    unit: fraction_of_native_nodes_per_window
+    active_resource: current reporter samples
+    inactive_resources: [sampling_rate, compute_tier, payload_bytes, recipients, hops, relay, sleep, energy]

@@ -14,6 +14,8 @@ UNIT_TESTS := \
 	tests/test_graph_building.py \
 	tests/test_graph_regimes.py \
 	tests/test_mailbox.py \
+	tests/test_p1_analysis.py \
+	tests/test_p1_semantic_contracts.py \
 	tests/test_energy_cost_profile.py \
 	tests/test_evaluation.py \
 	tests/test_persistent_fault_adapters.py \
@@ -65,6 +67,8 @@ INTEGRATION_TESTS := \
 	tests/test_metropt3.py \
 	tests/test_online_virtual_views.py \
 	tests/test_opportunity.py \
+	tests/test_p1_data_adapters.py \
+	tests/test_p1_data_semantics_cli.py \
 	tests/test_prepare_replay_task.py \
 	tests/test_reconstruction_evaluation.py \
 	tests/test_replay_faults.py \

@@ -1,0 +1,34 @@
+schema: autorole.task_spec
+schema_version: 1
+task_id: task_a_budgeted_field_reconstruction
+dataset_ids: [intel_lab, freiburg_weather]
+state:
+  values: native node-by-channel field and observed mask
+  geometry: native coordinates only
+observation:
+  decision_cut: reporter set is frozen before current values are exposed
+  selected_current_values: available only after selection
+action:
+  active: {reporter_selection: at_most_budget}
+  declared_inactive: [sampling_rate, compute_tier, payload, recipient, hop_limit, relay, sleep]
+transition: {mode: offline consecutive native windows, reset: dataset gap or split boundary}
+target:
+  primary: all observed node/channel cells in the current window
+  reporter_cells: copied exactly but remain in the fixed full-field denominator
+metric:
+  primary: normalized_full_field_mse
+  secondary: [normalized_mae, per_channel_mse, selection_stability]
+  uncertainty: paired_contiguous_block_bootstrap_95pct
+info_sets: [O0, O1, O2_LITE]
+budgets: [fixed_k_4, fixed_fraction_20pct]
+forbidden_inputs:
+  - future_values
+  - current_unselected_values
+  - test_fit_statistics
+  - source_imputed_truth
+  - invented_coordinates
+  - radio_claim_from_sensing_geometry
+graphs:
+  g_sense: {source: registry native coordinates, use: train-fitted spatial interpolation}
+  g_radio: null
+  g_interact: {source: selected reporters to one abstract evaluator, claim: selection only not network}

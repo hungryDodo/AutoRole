@@ -1,0 +1,37 @@
+schema: autorole.information_sets
+schema_version: 1
+information_sets:
+  - id: O0
+    decision_cut: before current decision-window samples are revealed
+    available:
+      - train-fitted statistics and geometry
+      - reporter history actually retained by the baseline
+      - public clock and fixed budget
+    forbidden:
+      - current values at any node before selection
+      - future values or labels
+      - validation/test-fitted parameters
+    privileged: false
+    admission_eligible: true
+  - id: O1
+    decision_cut: diagnostic outcome-aware ceiling only
+    available:
+      - O0 inputs
+      - current complete masked field for choosing reporters
+    forbidden:
+      - future values or labels
+      - validation/test-fitted parameters
+    privileged: true
+    admission_eligible: false
+  - id: O2_LITE
+    decision_cut: before current decision-window samples are revealed
+    available:
+      - train-fitted statistics and geometry
+      - complete global history through the previous window
+      - public clock and fixed budget
+    forbidden:
+      - current values at any node before selection
+      - future values or labels
+      - validation/test-fitted parameters
+    privileged: true
+    admission_eligible: false

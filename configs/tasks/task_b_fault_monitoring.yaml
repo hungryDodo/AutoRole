@@ -1,0 +1,35 @@
+schema: autorole.task_spec
+schema_version: 1
+task_id: task_b_fault_aware_monitoring_screen
+dataset_ids: [intel_lab, freiburg_weather]
+state:
+  values: same native field and masks as Task A
+  faults: deterministic train-scaled bias stuck gain drift noise and unavailability intervals
+observation:
+  decision_cut: fault onset label and current hidden peer values are unavailable
+  history: causal residual and actual prior selections only
+action:
+  active: {reporter_selection: at_most_budget}
+  declared_inactive: [repair, reroute, sampling_rate, compute_tier, payload, relay, sleep]
+transition: {mode: offline deterministic fault injection, recovery: no closed-loop action in P1}
+target:
+  primary: current clean field reconstruction
+  fault_secondary: node fault belief and detection delay
+metric:
+  primary: normalized_full_field_mse
+  secondary: [fault_auprc, detection_delay_windows, excess_loss_area]
+  uncertainty: paired_contiguous_block_bootstrap_95pct
+info_sets: [O0, O1, O2_LITE]
+budgets: [fixed_k_4, fixed_fraction_20pct]
+forbidden_inputs:
+  - future_values
+  - current_unselected_values
+  - test_fit_statistics
+  - future_fault_onset
+  - fault_labels_in_selector
+  - invented_coordinates
+  - radio_claim_from_sensing_geometry
+graphs:
+  g_sense: {source: registry native coordinates, use: causal peer-residual screen}
+  g_radio: null
+  g_interact: {source: selected reporters to one abstract evaluator, claim: selection only not network}
