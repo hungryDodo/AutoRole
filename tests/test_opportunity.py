@@ -11,6 +11,7 @@ import pytest
 import yaml
 
 import autorole.data.opportunity as opportunity
+import autorole.data.opportunity_validation as opportunity_validation
 
 from autorole.data.opportunity import (
     ACTOR_FEATURE_COLUMNS,
@@ -110,6 +111,16 @@ def test_unbound_fixture_preserves_masks_and_subject_run_splits(tmp_path: Path) 
     assert data.coords is None and data.edge_index is None
     train_segments = build_replay_segments(data, split="train")
     assert [segment.indices for segment in train_segments] == [tuple(range(4)), tuple(range(4, 8))]
+
+
+def test_q7_normalization_validator_accepts_current_sealed_contract(tmp_path: Path) -> None:
+    schema, files = _fixture(tmp_path)
+    data = load_opportunity_fixture(files, schema)
+
+    opportunity_validation._validate_q7_normalization(data)
+    data.normalization.contract["train_split_sha256"] = "0" * 64
+    with pytest.raises(ValueError, match="normalization contract"):
+        opportunity_validation._validate_q7_normalization(data)
 
 
 def test_column_schema_rejects_location_drift(tmp_path: Path) -> None:

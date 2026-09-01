@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 
 import numpy as np
@@ -20,7 +21,7 @@ from autorole.data.opportunity import (
     NODE_IDS,
     official_data_members,
 )
-from autorole.data.types import SensorGraphData
+from autorole.data.types import SensorGraphData, normalization_transform_sha256
 
 
 def _expected_mapping() -> dict[str, list[int]]:
@@ -43,6 +44,41 @@ def _expected_split(ranges: list[dict[str, object]]) -> tuple[dict[str, np.ndarr
         for name, values in parts.items()
     }
     return arrays, groups
+
+
+def _split_sha256(indices: np.ndarray) -> str:
+    values = np.asarray(indices, dtype="<i8")
+    digest = hashlib.sha256()
+    digest.update(str(values.shape).encode("ascii"))
+    digest.update(values.tobytes())
+    return digest.hexdigest()
+
+
+def _validate_q7_normalization(data: SensorGraphData) -> None:
+    stats = data.normalization
+    if data.split is None or stats is None:
+        raise ValueError("OPPORTUNITY normalization is missing")
+    if (
+        stats.channel_names != list(CHANNEL_NAMES)
+        or stats.mean.shape != (len(CHANNEL_NAMES),)
+        or stats.std.shape != (len(CHANNEL_NAMES),)
+        or not np.all(np.isfinite(stats.mean))
+        or not np.all(np.isfinite(stats.std))
+        or np.any(stats.std <= 0)
+    ):
+        raise ValueError("OPPORTUNITY normalization arrays are inconsistent")
+    contract = stats.contract
+    expected = {
+        "method": "q7_robust_symmetric",
+        "fit_split": "train_only",
+        "train_split_sha256": _split_sha256(data.split.train),
+        "absolute_percentile": 99.9,
+        "q7_target": 0.95,
+        "representable_range": [-1.0, 127.0 / 128.0],
+        "transform_sha256": normalization_transform_sha256(stats),
+    }
+    if contract != expected:
+        raise ValueError("OPPORTUNITY normalization contract is inconsistent")
 
 
 def _validate_common(data: SensorGraphData, expected_scope: str, subjects: tuple[int, ...]) -> None:
@@ -81,6 +117,7 @@ def _validate_common(data: SensorGraphData, expected_scope: str, subjects: tuple
             raise ValueError("OPPORTUNITY group range changed")
         previous_stop = int(group["stop"])
     expected_resets = [int(group["start"]) for group in ranges]
+    _validate_q7_normalization(data)
     if (
         previous_stop != int(data.x.shape[0])
         or metadata.get("dataset") != "uci_opportunity_upper_body_imu"
@@ -137,22 +174,6 @@ def _validate_common(data: SensorGraphData, expected_scope: str, subjects: tuple
         or set(ACTOR_FEATURE_COLUMNS) & set(LABEL_COLUMNS.values())
         or len(data.timestamps) != data.x.shape[0]
         or any(len(data.labels[name]) != data.x.shape[0] for name in LABEL_COLUMNS)
-        or data.split is None
-        or data.normalization is None
-        or data.normalization.channel_names != list(CHANNEL_NAMES)
-        or data.normalization.contract
-        != {
-            "method": "q7_robust_symmetric",
-            "fit_split": "train_only",
-            "absolute_percentile": 99.9,
-            "q7_target": 0.95,
-            "representable_range": [-1.0, 127.0 / 128.0],
-        }
-        or data.normalization.mean.shape != (len(CHANNEL_NAMES),)
-        or data.normalization.std.shape != (len(CHANNEL_NAMES),)
-        or not np.all(np.isfinite(data.normalization.mean))
-        or not np.all(np.isfinite(data.normalization.std))
-        or np.any(data.normalization.std <= 0)
     ):
         raise ValueError("OPPORTUNITY actor and label schemas are inconsistent")
     expected_split, expected_groups = _expected_split(ranges)
