@@ -20,14 +20,14 @@ human work was deleted.
 
 | Metric | Before cleanup | After cleanup | Change |
 |---|---:|---:|---:|
-| Tracked files | 959 | 393 | -566 (-59.0%) |
-| Tracked text lines | 313,285 | 75,737 | -237,548 (-75.8%) |
-| Tracked bytes | 14,966,865 | 4,034,111 | -10,932,754 (-73.0%) |
+| Tracked files | 959 | 394 | -565 (-58.9%) |
+| Tracked text lines | 313,285 | 75,757 | -237,528 (-75.8%) |
+| Tracked bytes | 14,966,865 | 4,035,994 | -10,930,871 (-73.0%) |
 | Experiment-index rows | 207 | 206 | -1 governance-only row |
 | Indexed raw files | not unified | 514 | all present and verified |
 
 After caches and the temporary validation environment were removed, the working directory excluding
-`.git` was 209,376,636 bytes with 907 files. This includes 205,342,525 declared bytes of indexed
+`.git` was 209,378,519 bytes with 908 files. This includes 205,342,525 declared bytes of indexed
 raw evidence.
 
 The second deletion pass specifically reduced:
@@ -140,5 +140,22 @@ tests, firmware build/flash, BLE, PPK2, hardware access, or the long-run test bo
 2. Choose an external backup location for the 514 ignored raw evidence files.
 3. Recover any later-needed historical implementation by exact Git path/commit; do not restore the
    retired planning/contract trees wholesale.
+
+## Final full-directory audit
+
+The 2026-09-01 closing audit found no remaining cache, virtual environment, build/dist tree,
+temporary log, stale archive, untracked file, or unindexed evidence file in the project root.
+Accordingly it did not delete protected evidence merely to create another cleanup delta. It added
+the small `HUMAN_REVIEW_QUEUE.csv`, refreshed this summary, and generated the external Review
+Package requested by the owner.
+
+The default startup surface is only `AGENTS.md` at 56 lines. It does not require planning logs,
+contracts, receipts, namespace preflights, or approval chains. The queue contains two human items:
+the 29 local commits on `main` that are not on `origin/main`, and external backup of the 514 ignored
+indexed evidence files. There are no unidentified untracked human files.
+
+Final audit verdict: **YES — the cleaned branch is a suitable engineering/research starting point
+after human review and merge.** This is a repository-readiness judgment, not authorization to run
+an experiment, access hardware, or reopen a closed evidence route.
 
 Cleanup stops at this point and awaits human review.
