@@ -1,16 +1,17 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T13:24:00-07:00"
+updated_at: "2026-09-01T13:27:03-07:00"
 status: ACTIVE
-phase: P1R_DAPHNET_CAUSAL_EVENT_CONTROLLER
+phase: P1R_DAPHNET_ACTIVE_PROBE_EVENT_CONTROLLER
 branch: research/p1-data-semantics-20260901
-head: e020020894b3c8dde7194b6bb36003051af5c9fd
+head: 4f955428dd85e2a86da062226c43fe3466c18c02
 active_thesis: >-
-  Convert Daphnet's strong real-event temporal-allocation opportunity into a causal controller that
-  decides before each four-second block from prior paid low-rate history. The equal-work label oracle
-  improves loss by 25.12% with 6/6 subject wins, so the scientific question is now how much of that
-  timing value survives without current labels or future knowledge, and whether explicit held
-  event/resource state adds value beyond a matched memoryless trigger. Body-site ranking remains
-  secondary; the mechanism under test is when to concentrate high-rate sensing.
+  Convert Daphnet's strong real-event temporal-allocation opportunity into an active sensing
+  controller. The equal-work label oracle improves loss by 25.12% with 6/6 subject wins, but a
+  passive prior-block trigger loses 8.05% and spends only 64% of the reference budget because the
+  discriminative 3-8 Hz freeze index is unavailable until high-rate sensing has already been bought.
+  The next mechanism therefore schedules low-duty paid probes to acquire that evidence, then uses
+  causal event belief and a bounded resource state to concentrate high-rate sensing. Body-site
+  ranking remains secondary; the mechanism under test is when information is worth purchasing.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -50,6 +51,7 @@ supported_claims:
   - Daphnet provides real FOG events with six-second median duration and 86.64% one-step continuation in the retained train-only evidence; the previous experiment selected one rich body site every block and did not test temporal concentration of a fixed rich-sensing budget.
   - The Daphnet temporal-allocation pipeline exactly reproduces the historical sentinel, held-best-fixed and body-site-oracle means to at most 1.11e-16 absolute error before evaluating the redesigned task.
   - At identical per-segment high-rate node-block work and under one shared masked decoder, a current-label temporal oracle improves Daphnet loss by 25.12%, wins 6/6 subjects, lowers balanced error by 46.85% and reduces mean onset delay from 0.636 to 0.086 epochs.
+  - The first legal prior-block controller improves onset delay from 0.885 to 0.519 epochs but loses 8.05% in Brier loss, wins only 1/6 subjects and uses 307.5 versus 477.3 reference high-rate node-blocks; its failure exposes an active-information acquisition gap rather than exhausting temporal allocation.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -77,9 +79,10 @@ rejected_claims:
   - A shared hidden-16 recurrent conditional-loss model recovers the fixed-anchor OPPORTUNITY gap: it loses 0.81% to the strongest sequential-kNN whole control, wins 2/12 runs, 0/6 folds and 20/60 target cells, despite changing most actions.
   - A causal-global pre-anchor risk model recovers dynamic first-anchor value under the tested OPPORTUNITY task: its 0.0168% gain and 0.26% oracle recovery fail every material gate despite privileged global history and a privileged second-stage partner.
   - OPPORTUNITY's native missingness can support adaptive sensor replacement: every node is absent on exactly the same rows.
+  - A passive prior-block value trigger recovers the Daphnet temporal opportunity: persistent and matched-direct variants lose 8.05% and 8.19% to their validation-selected references, while explicit two-block state adds only 0.14%.
 unresolved_claims:
-  - Whether a causal event-belief controller can recover a meaningful fraction of any temporal-allocation ceiling while beating a matched memoryless trigger and fixed/periodic schedules.
-  - Whether an explicit held resource/event state is necessary once prior low-rate evidence, the same action set and an online budget constraint are matched.
+  - Whether low-duty paid high-rate probes can close the observability loop and let a causal event controller recover a meaningful fraction of the 25.12% temporal-allocation ceiling.
+  - Whether an explicit held event/resource state adds value beyond a matched direct probe-trigger policy once both receive the same paid evidence and budget.
   - Whether held-duration persistent sensor faults plus static robust fusion provide a stronger fallback task if real event-triggered temporal allocation is saturated.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
@@ -103,6 +106,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-opportunity-recurrent-acquisition-conditioned-loss-20260901
   - autorole-p1r-opportunity-causal-global-dynamic-anchor-20260901
   - autorole-p1r-daphnet-temporal-allocation-ceiling-20260901
+  - autorole-p1r-daphnet-prior-block-event-controller-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -234,32 +238,32 @@ method_sources:
     consequence: Give both persistent and matched-direct arms the freeze-index feature only after a high-rate block was actually acquired; masked nodes cannot expose that high-frequency evidence.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Real FOG transitions make the marginal value of high-rate sensing strongly time-dependent even though choosing among body sites every block has weak headroom.
-    smallest_test: Rebuild only subjects 1-6 with the historical 64-sample epoch and four-epoch lease, then compute an illegal label-aware schedule that uses exactly the same total high-rate node-block budget as the strongest fixed or periodic whole schedule.
-    stop_rule: Do not build a causal controller unless the temporal oracle improves event loss by at least 10%, is positive on 5/6 held subjects, and improves onset-sensitive error without increasing the frozen high-rate budget.
+    hypothesis: Sparse scheduled high-rate probes expose the freeze-band evidence that the passive controller lacked, allowing a causal probe-then-burst policy to concentrate sensing near real FOG transitions without exceeding the fixed reference budget.
+    smallest_test: Add one predeclared single-site probe cadence and a triggered all-site burst to the same nested-LOSO decoder/value pipeline; compare it with the passive controller, the identical probe schedule without triggering, matched direct triggering and the whole fixed reference.
+    stop_rule: Reject probe-then-burst if it fails to improve Brier loss by 10%, win 5/6 subjects, preserve balanced error/onset delay and stay within each subject's fixed-reference high-rate work.
   - rank: 2
-    hypothesis: If the temporal ceiling exists, prior low-rate event belief and confidence can causally trigger a held high-rate mode and improve over matched direct and fixed schedules.
-    smallest_test: Fit one train-only event-belief model and compare an 8-second held state with a memoryless confidence trigger, train-static duty cycle and periodic schedule under identical node-block work.
-    stop_rule: Reject the explicit persistent-state claim unless it improves task loss by 10%, wins 5/6 subjects and beats the matched direct trigger after switching cost.
+    hypothesis: If learned value remains unstable, the original train-fitted freeze-index detector can provide a stronger analytic paid-probe trigger than a cross-subject regression score.
+    smallest_test: Fit one nested train-only threshold on the actually acquired single-site freeze index and compare its same-budget triggered schedule with the learned value trigger under identical probe observations.
+    stop_rule: Keep the analytic route only if it is positive on at least 5/6 held subjects and materially improves the whole passive/probe envelope without hidden current evidence.
   - rank: 3
     hypothesis: Persistent sensor loss, rather than native point missingness, creates a defensible allocation task when robust static fusion is insufficient.
     smallest_test: If the Daphnet ceiling fails, calibrate sensor-level fault duration from train/native missingness, hold severity/duration out, and compare a current-availability oracle with masked static robust fusion under exact K1 rich compute.
     stop_rule: Reject the fault route if the illegal availability-aware ceiling is below 10% or a static robust-fusion model removes all but 5% of the opportunity.
 current_experiment:
-  id: daphnet-prior-block-event-value-controller-v1
-  hypothesis: Prior paid low-rate history predicts whether the next four-second block merits an all-node high-rate burst, and an explicit held credit/event state improves over a matched memoryless threshold.
-  failure_mechanism: The oracle's 25.12% gain is useful only if event persistence makes temporal value causally observable; current-label allocation and global budget optimization are otherwise too privileged.
-  smallest_decisive_experiment: Generate nested subject-out-of-fold targets for the loss reduction of all-three-rich versus sentinel-only, fit one bounded prior-block value model, select its threshold on inner subjects only, and compare persistent token-bucket/lease control with a memoryless trigger and the full fixed/periodic whole-control envelope.
-  information_set: Previous completed block's paid low-rate features, the executed prior action's decoder output and masked freeze index, public reset and the controller's own credit/lease state. Unselected nodes expose no freeze index. No current-block samples, FOG label, future, held-subject fit, subjects 7-10 or hidden outcome.
+  id: daphnet-paid-probe-triggered-burst-v1
+  hypothesis: A scheduled low-duty single-site high-rate probe supplies the missing causal freeze-band signal, after which a bounded persistent controller can allocate an all-site burst more effectively than fixed sensing, passive triggering or probing alone.
+  failure_mechanism: The passive controller must decide whether to buy high-rate sensing using features that omit the high-frequency freeze index whenever the previous action was sentinel-only; it therefore under-spends and cannot bootstrap event evidence.
+  smallest_decisive_experiment: Insert one frozen probe cadence and site into the existing nested-LOSO rollout, expose its freeze index only after that paid probe, then compare probe-plus-persistent-burst, matched direct probe trigger, probe-only, the closed passive controller and the preselected whole fixed control.
+  information_set: Previous completed block's sentinel state, decoder output, executed action and only the freeze indices actually acquired by the paid probe/burst; public segment clock and the controller's own credit/lease. No current block, labels, future, held-subject fit, subjects 7-10 or packet outcomes.
   primary_metric: Subject-balanced Brier loss with balanced error, onset delay, exact requested high-rate node-block work, switching and per-subject paired effects; report recovery of the 25.12% oracle gap.
-  matched_baseline: Strongest whole fixed/round-robin/periodic schedule plus a same-score memoryless threshold; identical decoder and no greater total high-rate work.
-  criterion: Promote the causal event controller if it gains at least 10%, wins 5/6 subjects, is noninferior on balanced error/onset delay/work, and the persistent arm beats the matched direct arm by at least 5%; otherwise drop the explicit state claim or pivot to persistent faults.
-  maximum_pilot_cost: One ridge value model, one predeclared threshold grid and one fixed credit/lease recipe under nested subjects on CPU1; no sweep, subjects 7-10, network, Q7, hardware, BLE or energy claim.
-  last_decision: TEMPORAL_LABEL_ORACLE_POSITIVE_25P12_PERCENT_6OF6_EXACT_WORK
+  matched_baseline: Strongest validation-selected whole fixed/direct schedule and the same scheduled probe without event-triggered bursts; identical decoder, causal cut and no greater per-subject high-rate work.
+  criterion: Promote only if the probe-triggered arm gains at least 10%, wins 5/6 subjects, is noninferior on balanced error/onset delay and each-subject work, and persistent state adds at least 5% over matched direct; otherwise retain only any narrower direct active-sensing result or pivot to a held-fault opportunity ceiling.
+  maximum_pilot_cost: One single-site probe cadence, the existing ridge value model and threshold grid, one fixed credit/lease recipe under nested subjects on CPU1; no cadence/site sweep, subjects 7-10, network, Q7, hardware, BLE or energy claim.
+  last_decision: PASSIVE_PRIOR_BLOCK_CONTROLLER_REJECTED_MINUS_8P05_PERCENT_1OF6_ACTIVE_PROBE_SUCCESSOR
 hard_blockers: []
 independent_work_available:
-  - Index and commit the completed Daphnet temporal opportunity ceiling with its current-label boundary.
-  - Implement nested prior-block value targets and a matched memoryless trigger without opening subjects 7-10.
-  - Compare the explicit credit/lease state against the direct trigger before any networking, Q7 or hardware work.
+  - Implement and unit-test the paid probe scheduler without opening subjects 7-10.
+  - Run one CPU1 nested-LOSO probe-trigger pilot and compare exact per-subject work with the closed passive result.
+  - If it fails, compute a held-duration sensor-fault allocation ceiling before committing to a new controller family.
 next_action: >-
-  Validate and commit the temporal ceiling, then implement one nested-LOSO prior-block value controller with a predeclared token-bucket/lease state and matched memoryless trigger; run a CPU1 pilot and use the frozen gate to retain a persistent-state claim, narrow to direct adaptive sensing, or pivot to persistent-fault allocation.
+  Validate and commit the passive-controller negative, then implement one paid single-site probe plus triggered all-site burst with the same decoder/value model and nested LOSO boundary. Run the bounded CPU1 pilot, compare whole-arm task/work/onset metrics, and either retain the active-probe mechanism, narrow to an analytic detector, or pivot to a held-fault allocation ceiling.
