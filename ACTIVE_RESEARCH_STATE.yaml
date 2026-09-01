@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T10:41:37-07:00"
+updated_at: "2026-09-01T10:45:26-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 20fa45158332195e455dffca17617550fd9bdeca
+head: ffe894b3d16428a77e75fb312e75d0bb91bc0932
 active_thesis: >-
   Determine whether the FlockLab month-to-month reversal is a non-stationarity problem that a
   causal online-feedback controller can track, rather than evidence that link adaptation itself is
@@ -156,11 +156,11 @@ current_experiment:
   matched_baseline: The frozen July-fit static schedule is primary; old EMA and standard reset KL-UCB are reported as unchanged whole arms, never stitched by metric.
   criterion: Require at least 15% aggregate gain over static, a strictly positive six-block bootstrap lower bound, at least 4/6 positive blocks, at least 3% gain over the strongest pre-existing static/EMA arm, at least 10% identity-control separation, at least 15% schedule change, and identical modeled work. Also report whether KL-UCB+ improves standard KL-UCB, but do not retune either policy.
   maximum_pilot_cost: One official-archive metadata query, one structure-only preflight, and one deterministic CPU1 December run; no sweep, adaptive-window successor, later month, training, hardware, BLE, energy, or Q7 work.
-  last_decision: KL_UCB_PLUS_PASSED_CONSUMED_PROMOTION_AND_AUTHORIZES_ONE_PREFROZEN_FRESH_MONTH_CONFIRMATION
+  last_decision: DECEMBER_SOURCE_PREFLIGHT_PASSED_AND_ONE_FROZEN_CONFIRMATION_IS_IMPLEMENTED_PENDING_CLEAN_COMMIT
 hard_blockers: []
 independent_work_available:
-  - Commit the exact December SHA-256, member roster, retained-test count, and integrity counts into the strict source loader and existing source register.
-  - Run the strict loader integration check only after that source spec is committed.
-  - Execute exactly one December confirmation from a clean commit and index either outcome before selecting the next literature-grounded successor.
+  - Validate and commit the one-run confirmation reducer, CLI, full denominator, work equality, and information-cut tests.
+  - Execute exactly one December confirmation from that clean commit and independently recompute its gate.
+  - Index either result, then use its mechanism-level failure or success pattern to select the next literature-grounded successor.
 next_action: >-
-  Commit the transcribed December source spec without running a policy, validate the strict loader from that clean source-spec commit, then implement the already-frozen one-run confirmation path without changing its gate or roster.
+  Run the full fast unit and strict-source checks, commit the frozen December confirmation implementation, verify the retained output is absent and the tree clean, then execute its one CPU1 command exactly once.

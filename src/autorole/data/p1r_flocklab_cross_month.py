@@ -68,7 +68,7 @@ class CrossMonthConfig:
         if self.evaluation_cases != 6 or not 0 <= self.min_positive_cases <= 6:
             raise ValueError("FlockLab case gate changed")
         if (self.evaluation_month, self.evaluation_tests) not in {
-            ("2019-10", 130), ("2019-11", 108)
+            ("2019-10", 130), ("2019-11", 108), ("2019-12", 100)
         }:
             raise ValueError("FlockLab evaluation source denominator changed")
         if not isinstance(self.enforce_snapshot_win_gate, bool):

@@ -21,6 +21,7 @@ UNIT_TESTS := \
 	tests/test_p1r_task_b.py \
 	tests/test_p1r_flocklab_cross_month.py \
 	tests/test_flocklab_fresh_source.py \
+	tests/test_p1r_flocklab_fresh_confirmation.py \
 	tests/test_p1r_flocklab_online_feedback.py \
 	tests/test_p1r_opportunity_pair_replay.py \
 	tests/test_p1_semantic_contracts.py \
