@@ -3,7 +3,7 @@ updated_at: "2026-09-01T12:28:42-07:00"
 status: ACTIVE
 phase: P1R_OPPORTUNITY_DYNAMIC_ANCHOR_CEILING
 branch: research/p1-data-semantics-20260901
-head: bb9e57b88da8c0368df632e3dc94572ab8eadead
+head: a89b7dbba17a17e23682c353b4c0d9d40733b6b6
 active_thesis: >-
   Determine whether OPPORTUNITY's remaining acquisition opportunity lies in choosing the first
   paid anchor rather than scoring the second reporter after a fixed anchor. The fixed-anchor GRU
@@ -200,10 +200,14 @@ method_sources:
     accessed: "2026-09-01"
     supports: Evaluating active acquisition can incur policy-induced distribution shift and requires explicit assumptions about whether acquisition changes the underlying values and how historical acquisition was assigned.
     consequence: Keep the OPPORTUNITY pilot on fully observed retrospective windows where acquisition does not change the signal, use exact counterfactual decoder losses only for train targets and scoring, and make no online deployment claim.
+  - url: https://arxiv.org/abs/2608.02305
+    accessed: "2026-09-01"
+    supports: Budget-specific risk-to-go functions can be fitted backward from terminal loss and choose acquisitions using only observed state, candidate identity and remaining budget; the reported benefit is mechanism-specific rather than universal.
+    consequence: Treat first-anchor selection as the budget-two risk layer, train it only on nested OOF terminal risks, and keep the privileged second-stage partner diagnostic separate from any deployable two-stage claim.
 ranked_hypotheses:
   - rank: 1
     hypothesis: OPPORTUNITY's remaining action-space opportunity may be concentrated in choosing the first paid anchor, which the completed fixed-anchor methods never vary.
-    smallest_test: Fit one bounded causal pre-anchor expected-loss model on nested S1/S2 OOF rows, then pair its chosen anchor with a privileged best-partner diagnostic to isolate first-decision value without claiming deployability.
+    smallest_test: Fit one bounded causal-global pre-anchor risk-to-go model on nested S1/S2 OOF rows, then pair its chosen anchor with a privileged best-partner diagnostic to isolate first-decision value without claiming deployability.
     stop_rule: Do not build a legal two-stage policy unless the causal-anchor diagnostic adds at least 5% relative gain over the strongest fixed-anchor privileged-partner control and is positive on at least 5/6 held-run folds.
   - rank: 2
     hypothesis: If first-anchor value exists, a fully legal two-stage acquisition-conditioned oracle can recover it without current unacquired values or outcome labels.
@@ -217,8 +221,8 @@ current_experiment:
   id: opportunity-causal-dynamic-anchor-ceiling-v1
   hypothesis: Legal pre-anchor history contains transferable information about which first reporter will make the best two-reporter reconstruction possible, even though fixed-anchor second-stage recurrence fails.
   failure_mechanism: The completed fixed-anchor GRU loses 0.81% with 2/12 run and 0/6 fold wins while changing 59.43% of actions and showing 36.96% seed disagreement; the likely missing decision is anchor choice or the value mapping is not transferable.
-  smallest_decisive_experiment: Reuse the immutable nested-OOF decoder losses, train one bounded shared pre-anchor expected-best-loss model for all candidate anchors, choose the anchor using only target prior history and public identity/phase, and use a privileged current-label best partner only after that choice to isolate anchor value.
-  information_set: Causal target history through the prior window, public target/candidate-anchor identity and normalized phase. No current reporter value before anchor choice, held-run training row, S3/S4, future, packet outcome or current label. The second-stage partner oracle is explicitly privileged and admission-ineligible.
+  smallest_decisive_experiment: Reuse the immutable nested-OOF decoder losses, train one bounded shared budget-two risk-to-go model for all candidate anchors, choose the anchor using only the causal-global union of prior local histories plus public target/phase, and use a privileged current-label best partner only after that choice to isolate anchor value.
+  information_set: Privileged causal-global union of every node's prior 32-step local summary, public target identity and normalized phase. No current reporter value before anchor choice, held-run training row, S3/S4, future, packet outcome or current label. Global telemetry is unaccounted and the second-stage partner oracle is privileged, so the diagnostic is admission-ineligible.
   primary_metric: Downstream decoder loss versus the strongest fixed-anchor privileged-partner whole control, with aggregate relative gain, 12 run wins, 6 fold wins, 60 target-cell wins, anchor-change rate, schedule-shift separation and distance to unrestricted pair oracle.
   matched_baseline: Complete fixed-anchor privileged-partner schedules for the train-selected anchor and every public fixed anchor; select the strongest whole control without row-wise stitching.
   criterion: Open one fully legal two-stage selector only if causal anchor choice adds at least 5% aggregate gain, wins at least 9/12 runs, 5/6 folds and 36/60 cells, and exceeds the 95th percentile of within-run shifted schedules by at least 1%; otherwise pivot to a source-native missingness/fault ceiling.

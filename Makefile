@@ -44,6 +44,7 @@ UNIT_TESTS := \
 	tests/test_operator_profile.py \
 	tests/test_opportunity_sequential_acquisition.py \
 	tests/test_opportunity_recurrent_acquisition.py \
+	tests/test_opportunity_dynamic_anchor.py \
 	tests/test_provenance.py \
 	tests/test_reconstruction_quantization.py \
 	tests/test_reconstruction_quantization_reporting.py \

@@ -1,0 +1,104 @@
+schema: autorole.opportunity_causal_global_dynamic_anchor.v1
+task_id: opportunity-causal-global-dynamic-anchor-ceiling-v1
+source:
+  dataset: uci_opportunity_upper_body_imu
+  archive_sha256: 3df913b5e5a987d309596350385087737784c9d4b811389536eb3a9bcaf6f1d0
+  allowed_subjects: [1, 2]
+  forbidden_subjects: [3, 4]
+  label: ML_Both_Arms
+historical_core:
+  commit: 2f7fe6c5fd57dd9f52201271a63acc921f9ca286
+  decoder_config_path: configs/experiments/opportunity_pair_interaction_gate_v3.yaml
+  decoder_config_sha256: 6c4eae979b02273c0d0d9855c9bfbfc143b2a0dfc25bfba14a5be0cf07b03775
+  input_trace_sha256: 171ae18c7a93133adb23761e6f215daf687f6f54ffd591a54fa9f51f30ca2908
+prior_evidence:
+  sequential_path: outputs/p1r_opportunity/opportunity_sequential_anchor_acquisition_v1.json
+  sequential_sha256: 496707e00d0e3341203ecbec2dab324eb42582fb3c791696ccb103c7eee6457e
+  recurrent_path: outputs/p1r_opportunity/opportunity_recurrent_acquisition_conditioned_loss_v1.json
+  recurrent_sha256: 98dc938e1c958096f19a0928259372139cbb0bd33865d485b206e37408a939d4
+decoder:
+  history_steps: 32
+  current_reporter_steps: 64
+  stride_steps: 64
+  selected_reporters: 2
+  ridge: 0.001
+method:
+  type: causal_global_budget_two_risk_to_go_gru
+  outer_folds: [ADL1, ADL2, ADL3, ADL4, ADL5, Drill]
+  training_target: nested_oof_anchor_constrained_privileged_partner_loss
+  hidden_size: 16
+  initialization_seeds: [9901, 9919, 9931]
+  epochs: 40
+  learning_rate: 0.003
+  weight_decay: 0.0001
+  gradient_clip_norm: 1.0
+  ensemble: mean_predicted_risk_then_argmin
+  sequence_reset: each_subject_run_and_target
+  sequence_weighting: equal_subject_run_target_then_class_balanced
+  input:
+    - all_nodes_prior_32_step_summaries
+    - public_target_identity
+    - public_normalized_window_phase
+  forbidden_input:
+    - any_current_reporter_value_before_anchor_selection
+    - current_label
+    - future
+    - held_outer_run_training_rows
+    - subjects_3_4
+    - packet_outcome
+  first_action: choose_one_of_four_reporter_anchors
+  diagnostic_second_action: privileged_current_label_best_partner_for_chosen_anchor
+controls:
+  whole_fixed_anchor_arms:
+    - train_oof_best_anchor
+    - fixed_offset_1
+    - fixed_offset_2
+    - fixed_offset_3
+    - fixed_offset_4
+  diagnostic: unrestricted_current_label_pair_oracle
+  ablations:
+    - recurrent_reset_each_window
+    - within_run_anchor_schedule_shift
+  schedule_shift_seed: 271
+  schedule_shift_replicates: 128
+gate:
+  minimum_unrestricted_oracle_relative_gain: 0.05
+  minimum_candidate_relative_gain: 0.05
+  minimum_run_wins: 9
+  total_runs: 12
+  minimum_fold_wins: 5
+  total_folds: 6
+  minimum_cell_wins: 36
+  total_cells: 60
+  minimum_oracle_headroom_recovery: 0.20
+  minimum_anchor_change_fraction: 0.10
+  minimum_gain_over_shift_p95: 0.01
+decision:
+  pass: OPEN_BRIG_TWO_STAGE_LEGAL_ACQUISITION_PILOT
+  fail: PIVOT_NATIVE_MISSINGNESS_FAULT_CEILING
+  scope: causal_global_first_action_diagnostic_privileged_second_action_not_admission_eligible
+information_boundary:
+  causal_global_union: true
+  causal_global_telemetry_accounted: false
+  privileged_partner_oracle: true
+  admission_eligible: false
+  acquisition_does_not_change_recorded_signal: true
+  fixed_controls_are_whole_schedules: true
+  deployment_claim: false
+  forbidden:
+    - s3
+    - s4
+    - held_run_fit
+    - current_value_before_first_action
+    - label_at_first_action
+    - future
+    - network_admission
+    - Q7
+    - hardware
+    - BLE
+    - energy
+    - deployment_claim
+primary_sources:
+  - https://arxiv.org/abs/2608.02305
+  - https://proceedings.mlr.press/v235/valancius24a.html
+  - https://arxiv.org/abs/2312.01530
