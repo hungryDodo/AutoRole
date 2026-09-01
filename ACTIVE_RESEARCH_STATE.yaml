@@ -1,12 +1,12 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T08:31:00-07:00"
+updated_at: "2026-09-01T08:09:58-07:00"
 status: PIVOTED
-phase: P1R_ADJACENT_LINK
+phase: P1R_OPPORTUNITY_PAIR_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 5bd5c03d69c4e4055352e475b9eb595adc516084
+head: 4c752415e07db96f200b311bb4f77940788e3c2e
 active_thesis: >-
-  Test whether real link dynamics support causal message-age/local-feedback adaptation after native
-  spatial Task A and the bounded Task-B fault route both failed decisive cross-source gates.
+  Determine whether OPPORTUNITY retains causal pair-selection information that the closed additive
+  selectors could not express, after native spatial, bounded fault, and cross-month link routes failed.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -71,6 +71,14 @@ method_sources:
     accessed: "2026-09-01"
     supports: Resampling contiguous blocks, rather than individual observations, preserves dependence when estimating uncertainty for stationary sequences.
     consequence: Treat raw snapshot wins as descriptive and gate the fresh successor on predeclared contiguous-block effects, intervals, and whole-block wins.
+  - url: https://proceedings.neurips.cc/paper_files/paper/2017/file/f22e4747da1aa27e363d86d40ff442fe-Paper.pdf
+    accessed: "2026-09-01"
+    supports: Permutation-invariant set functions require shared element processing followed by symmetric aggregation.
+    consequence: Treat reporter pairs as unordered sets and reject order-sensitive endpoint models.
+  - url: https://proceedings.mlr.press/v97/lee19d.html
+    accessed: "2026-09-01"
+    supports: Attention-based set models can represent interactions that independent element scoring plus pooling misses.
+    consequence: Test the already frozen symmetric bilinear interaction before declaring the additive OPPORTUNITY failures exhaustive.
 ranked_hypotheses:
   - rank: 1
     hypothesis: OPPORTUNITY's legal gap requires a non-additive finite-hop message-aware selector rather than another scalar additive residual rule.
@@ -85,19 +93,20 @@ ranked_hypotheses:
     smallest_test: Reconcile Task A, Task B, FlockLab, OPPORTUNITY, and Runtime evidence against explicit remaining seams.
     stop_rule: Close honestly if neither audit exposes a genuinely untested, falsifiable mechanism with sufficient headroom.
 current_experiment:
-  id: remaining-route-mechanism-audit-v1
-  hypothesis: At most one genuine legal selector or multi-model Runtime seam remains untested after the spatial, fault, and link closures.
-  failure_mechanism: Historical positive ceilings may be privileged or task-specific while legal families and release closure are already negative.
-  information_set: Existing indexed configs/results/code plus primary literature; no new outcome partition is opened during the audit.
-  primary_metric: Explicit novelty/information seam, strongest matched control, available headroom, and smallest falsifiable pilot cost.
-  matched_baseline: All terminal methods and current whole-arm controls on the same task, not a renamed weaker baseline.
-  criterion: Implement only a materially non-duplicate route with at least 15% pre-existing headroom and a bounded legal pilot; otherwise declare scientific exhaustion.
-  maximum_pilot_cost: One targeted OPPORTUNITY audit and one Runtime generalization audit before choosing at most one final pilot.
-  last_decision: CLOSE_FLOCKLAB_LOCAL_FEEDBACK_CROSS_MONTH_ROUTE
+  id: opportunity-pair-interaction-historical-core-replay-diagnostic-v1
+  hypothesis: A symmetric non-additive pair score can recover material OPPORTUNITY headroom that additive and residual scalar bids missed.
+  failure_mechanism: The sole historical S1/S2 execution completed the core but lost its result to a validator that imposed toy row and update counts; it never produced a scientific decision.
+  smallest_decisive_experiment: Replay the immutable two-dimensional symmetric bilinear core from commit 2f7fe6c on S1/S2 nested run-name OOF only, under a new diagnostic identity and without the retired lifecycle.
+  information_set: Each reporter's current 64-step local summary, target/reporter identity, train-only nested decoder targets, and no S3/S4 or current target label/value at inference.
+  primary_metric: Group-macro class-weighted loss relative to the same outer-fit static pair, plus run/fold wins and recovered illegal-oracle headroom.
+  matched_baseline: The exact train-static, identity-only, clock-only, round-robin, and target-aware oracle arms emitted by the same decoder and outer folds.
+  criterion: Require at least 3% gain, 9/12 run wins, 5/6 fold wins, at least 20% oracle-headroom recovery, and temporal-shift retention at most 30%; otherwise close the pair-interaction route.
+  maximum_pilot_cost: One deterministic CPU/float64 S1/S2 replay with seed 83, embedding dimension 2, eight epochs, and no sweep or validation/test access.
+  last_decision: READY_FOR_BOUNDED_REPLAY_DIAGNOSTIC
 hard_blockers: []
 independent_work_available:
   - Targeted OPPORTUNITY mechanism/deduplication audit.
   - Targeted Runtime cross-model evidence audit.
   - Evidence-complete closure if neither exposes a credible untested seam.
 next_action: >-
-  Audit indexed OPPORTUNITY and Runtime evidence against current code/history, rank only genuinely untested seams, and execute at most one final bounded pilot or close as scientifically exhausted.
+  Execute the bounded historical-core replay diagnostic from a clean temporary archive, validate its information timing and metrics, then either implement a current minimal successor if positive or close OPPORTUNITY and complete the Runtime/exhaustion audit.
