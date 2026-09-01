@@ -1,14 +1,14 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T09:20:03-07:00"
+updated_at: "2026-09-01T09:24:52-07:00"
 status: ACTIVE
-phase: P1R_MULTI_RATE_COMPUTE_ACQUISITION_PILOT
+phase: P1R_PAID_TINY_UNION_ACO_PILOT
 branch: research/p1-data-semantics-20260901
-head: 49f4a84963e82f2e1180f75be5c50b7159bf369b
+head: 16b3939f6ab51309a1bc8d2caacb1cf84e069d0f
 active_thesis: >-
-  Test whether homogeneous wearable nodes can use a shared local value bidder to allocate one rich
-  compute path only when its paid tiny inference predicts material task value. This multi-rate
-  compute-acquisition route follows the large cross-source oracle headroom that the previous
-  dynamicity floor prematurely stopped, without reopening failed spatial reporter heuristics.
+  Test whether a sink can use the already-paid union of all three nodes' tiny logits to estimate
+  conditional downstream loss and request exactly one rich compute path. This sequential
+  acquisition route preserves homogeneous shared tiny/rich models while testing whether the
+  local-bidder failure is an observability/compression gap rather than absent task opportunity.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -25,6 +25,7 @@ supported_claims:
   - The previously unreported OPPORTUNITY two-dimensional symmetric bilinear core was replayed on exact S1/S2 nested OOF data under a new diagnostic identity, with no S3/S4 access or sweep.
   - The Runtime audit finds that the 0.8303x and 0.7062x/0.7082x positives share artifact SHA 6b55be26 and model seed 8821; the only additional lowering on that same artifact reached 0.9982x and failed its frozen threshold.
   - With sensing and payload fixed, exact-K1 rich compute has 41.23% PAMAP2 and 62.87% MHEALTH outcome-aware oracle gain, with 6/6 subject directions on both sources; no legal learned bidder was executed because schedule change was only 9.89% and 10.70% versus an old 15% floor.
+  - The first nested-LOSO shared local bidder changed allocation on 49.18% of MHEALTH windows but lost 8.90% to the strongest executable whole control and won only 2/6 subjects; the failure is predictive, not a lack of switching.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -39,9 +40,10 @@ rejected_claims:
   - The July-frozen FlockLab mechanism generalizes across later months: November gain is 10.96%, its block interval crosses zero, and only 3/6 blocks win.
   - The frozen OPPORTUNITY non-additive pair mechanism recovers the illegal-oracle gap: it loses 2.3889% to static, wins 0/12 runs and 0/6 folds, and recovers -14.82% of the 16.12% oracle headroom.
   - Existing one-board Runtime gains establish a multi-model or whole-system Runtime contribution; all matched positives are one artifact/family, with no RF, measured energy, or second-model closure.
+  - A shared node-local regression bidder can recover the MHEALTH exact-K1 rich-compute opportunity from own tiny moments/logits under the tested recipe.
 unresolved_claims:
-  - Whether a shared node-local bidder trained only on nested OOF tiny-output state can recover useful exact-K1 rich-compute allocation value without labels, peer features, or free global telemetry.
-  - Whether any MHEALTH pilot signal replicates under the identical mechanism on PAMAP2 before opening held subjects or adding network/runtime claims.
+  - Whether an acquisition-conditioned selector using all three already-transmitted tiny logit vectors can recover useful exact-K1 rich-compute value without labels, rich output, or future values.
+  - Whether a positive paid-tiny-union reference can later be compressed into smaller messages or decentralized without losing its gain.
   - Whether low-frequency allocation changes are a useful persistent multi-rate resource state rather than evidence that adaptation is unnecessary.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
@@ -51,6 +53,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-flocklab-october-cross-month-20260901
   - autorole-p1r-flocklab-november-confirmation-20260901
   - autorole-p1r-opportunity-pair-interaction-replay-20260901
+  - autorole-p1r-mhealth-compute-acquisition-pilot-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -106,9 +109,9 @@ method_sources:
     consequence: Do not infer that the frozen July link rule exhausts online adaptation; require a separately bounded online-feedback pilot if promoted.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Rare activity-dependent switches can make a shared local rich-compute bidder valuable even though the oracle changes node on only about ten percent of windows.
-    smallest_test: Nested-LOSO MHEALTH S1-S6 pilot with three shared tiny forwards, one shared rich forward, and one scalar bid per node; no S7-S10 access.
-    stop_rule: Stop this mechanism if it fails to improve the strongest executable static/entropy/round-robin whole arm by 5% with at least 5/6 subject wins or fails alignment controls.
+    hypothesis: Cross-node interactions in the already-paid tiny logits contain conditional rich-path value that cannot be inferred from three independent scalar bidders.
+    smallest_test: Nested-LOSO MHEALTH S1-S6 approximate acquisition-conditioned K=1 selector using standardized all-node tiny logits and one fixed k-nearest-neighbor conditional-loss estimate.
+    stop_rule: Stop the paid-tiny-union mechanism if it fails 5% aggregate gain, 5/6 subject wins, 20% oracle-gap recovery, or the within-segment alignment control.
   - rank: 2
     hypothesis: Sequential acquisition from one paid anchor observation can recover OPPORTUNITY pair headroom that simultaneous additive and bilinear selectors miss.
     smallest_test: S1/S2 nested-run approximate acquisition-conditioned K=2 policy with a fixed first reporter and conditioned second reporter.
@@ -118,20 +121,20 @@ ranked_hypotheses:
     smallest_test: July-fit parameter-free discounted/sliding-window bandit replay on October development with November retained only for a newly frozen decision if development is strong.
     stop_rule: Stop before fresh access if no online policy beats the strongest frozen whole control under identical feedback and task-link accounting.
 current_experiment:
-  id: mhealth-shared-local-compute-acquisition-pilot-v1
-  hypothesis: A shared bidder can predict which one of three nodes benefits from rich temporal compute using only that node's paid tiny features and logits.
-  failure_mechanism: The old family stopped on an arbitrary 15% switching floor after running only entropy; it never tested learned legal observability despite 62.87% MHEALTH oracle gain.
-  smallest_decisive_experiment: Six outer held-subject cases; within each, inner LOSO tiny/rich models create OOF per-node utility targets, then one fixed shared bidder selects exact-K1 on the outer-held subject.
-  information_set: Own normalized nine tiny moment features, own 12 tiny log-probabilities, entropy, margin, public clock, and shared bidder weights; no label, peer feature/logit, rich output, future, held-subject fit, or sealed subject.
+  id: mhealth-paid-tiny-union-aco-pilot-v1
+  hypothesis: The complete paid tiny-logit state is sufficient to predict which one of three rich paths reduces downstream classification loss.
+  failure_mechanism: Independent node-local bidders cannot condition a node's value on the other two nodes' uncertainty and over-switch relative to the task-aware oracle.
+  smallest_decisive_experiment: Reuse the six outer held-subject cases and inner-LOSO counterfactual utilities, but estimate each action's expected utility from the 64 nearest standardized all-node tiny-logit states plus public phase.
+  information_set: All three paid tiny log-probability vectors and public window phase at the sink; no current label, rich output, future, held-subject fit row, sealed subject, raw peer moment, or hidden outcome.
   primary_metric: Equal-subject macro balanced error of the candidate exact-K1 whole arm.
   matched_baseline: Strongest whole executable arm among outer-train static K1, shared local tiny-entropy K1, and round-robin K1, with identical sensing and tiny/rich classifier work.
   criterion: Require at least 5% aggregate gain, 5/6 subject wins, at least 20% recovery of the same-window oracle gap, at least 2% action change, and loss of at least half the candidate gain under within-segment action shift; otherwise reject before PAMAP2, held subjects, networking, Q7, or hardware.
-  maximum_pilot_cost: One deterministic CPU-only MHEALTH S1-S6 nested LOSO run; 72 fixed tiny/rich fits plus six shared bidder fits, no hyperparameter sweep, one thread, and no S7-S10 member access.
-  last_decision: IMPLEMENTED_AND_UNIT_VALIDATED_READY_FOR_ONE_CLEAN_PILOT
+  maximum_pilot_cost: One deterministic CPU-only MHEALTH S1-S6 nested-LOSO run with fixed k=64; no hyperparameter sweep, no S7-S10 access, networking, Q7, or hardware.
+  last_decision: LOCAL_BIDDER_REJECTED_OPEN_PAID_TINY_UNION_ACO
 hard_blockers: []
 independent_work_available:
-  - Implement and unit-test the MHEALTH shared local compute-acquisition pilot.
-  - Run the exact pilot from a clean committed tree and index either outcome.
-  - Replicate on PAMAP2 only after the MHEALTH gate passes.
+  - Implement and unit-test the fixed-k paid-tiny-union conditional-loss reference.
+  - Run one clean MHEALTH pilot and index either outcome.
+  - Move to sequential OPPORTUNITY acquisition if paid tiny state still cannot recover value.
 next_action: >-
-  Commit the validated bounded MHEALTH nested-LOSO bidder and clean-tree runner, then run exactly one pilot without opening subjects 7-10 and index either outcome.
+  Commit the indexed local-bidder negative, then implement a fixed-k acquisition-conditioned MHEALTH reference using only already-paid tiny logits and run one bounded clean pilot.
