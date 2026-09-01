@@ -242,7 +242,7 @@ datasets:
     missingness: {raw_policy: absent pair is not imputed, imputation_policy: none}
     labels: {targets: [pairwise_prr], decision_time_availability: current packet outcome unavailable before transmission}
     structure: {g_sense: null, g_radio: {type: empirical_directed_pairwise_time_varying_link, provenance: preprocessed FlockLab tests}, g_interact: null, coordinates: null}
-    split: {raw_unit: test number/month/PHY, policy: July development and later-month cross-month validation, sealed_boundary: August-September consumed incomplete; October source identity and structure opened, outcomes reserved until the frozen pilot}
+    split: {raw_unit: test number/month/PHY, policy: July development and later-month cross-month validation, sealed_boundary: August-September consumed incomplete; October consumed by one frozen strict-gate evaluation; November and later unopened}
     normalization: {fit_on: train_only, grouping: per PHY/channel/power}
     tasks: {allowed: [link_variability_profile, asymmetry_profile, radio_model_prior], forbidden_claims: [nrf52840_ble_equivalence, energy_cost, fresh_source]}
     implementation: {adapter: autorole.data.flocklab_link_quality.load_flocklab_link_profile, profile_artifact: profiles/flocklab_link_quality/profile.json}
