@@ -80,7 +80,7 @@ On an evidence-bearing workstation, verify all local bytes with:
 
 ```bash
 uv run python scripts/evidence/validate_experiment_index.py \
-  --expect-rows 217 --require-local
+  --expect-rows 218 --require-local
 ```
 
 Raw evidence is not uploaded by ordinary Git synchronization. Back it up separately before
