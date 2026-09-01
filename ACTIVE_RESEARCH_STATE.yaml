@@ -1,14 +1,14 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T09:30:59-07:00"
+updated_at: "2026-09-01T09:32:03-07:00"
 status: ACTIVE
-phase: P1R_PAID_TINY_UNION_ACO_PILOT
+phase: P1R_OPPORTUNITY_SEQUENTIAL_ACQUISITION_PILOT
 branch: research/p1-data-semantics-20260901
-head: a23edae800871dc480c443363a5801a263552d7e
+head: 2bf6097cd2a42522f17ae777be13788a3d5b5b22
 active_thesis: >-
-  Test whether a sink can use the already-paid union of all three nodes' tiny logits to estimate
-  conditional downstream loss and request exactly one rich compute path. This sequential
-  acquisition route preserves homogeneous shared tiny/rich models while testing whether the
-  local-bidder failure is an observability/compression gap rather than absent task opportunity.
+  Test whether OPPORTUNITY reporter selection becomes identifiable when the decision is truly
+  sequential: acquire one fixed train-selected anchor observation, then choose the second reporter
+  from that current paid observation. This changes the legal information cut that simultaneous
+  local pair scorers lacked while preserving the same decoder and exact-K2 sensing budget.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -26,6 +26,7 @@ supported_claims:
   - The Runtime audit finds that the 0.8303x and 0.7062x/0.7082x positives share artifact SHA 6b55be26 and model seed 8821; the only additional lowering on that same artifact reached 0.9982x and failed its frozen threshold.
   - With sensing and payload fixed, exact-K1 rich compute has 41.23% PAMAP2 and 62.87% MHEALTH outcome-aware oracle gain, with 6/6 subject directions on both sources; no legal learned bidder was executed because schedule change was only 9.89% and 10.70% versus an old 15% floor.
   - The first nested-LOSO shared local bidder changed allocation on 49.18% of MHEALTH windows but lost 8.90% to the strongest executable whole control and won only 2/6 subjects; the failure is predictive, not a lack of switching.
+  - A fixed k=64 acquisition-conditioned reference using all three paid tiny-logit vectors lost 23.30% to static and won only 1/6 subjects, so the tested tiny-output state does not identify cross-subject rich-path value.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -41,9 +42,10 @@ rejected_claims:
   - The frozen OPPORTUNITY non-additive pair mechanism recovers the illegal-oracle gap: it loses 2.3889% to static, wins 0/12 runs and 0/6 folds, and recovers -14.82% of the 16.12% oracle headroom.
   - Existing one-board Runtime gains establish a multi-model or whole-system Runtime contribution; all matched positives are one artifact/family, with no RF, measured energy, or second-model closure.
   - A shared node-local regression bidder can recover the MHEALTH exact-K1 rich-compute opportunity from own tiny moments/logits under the tested recipe.
+  - A fixed-k acquisition-conditioned selector can recover that opportunity from the union of all paid tiny logits under the tested recipe.
 unresolved_claims:
-  - Whether an acquisition-conditioned selector using all three already-transmitted tiny logit vectors can recover useful exact-K1 rich-compute value without labels, rich output, or future values.
-  - Whether a positive paid-tiny-union reference can later be compressed into smaller messages or decentralized without losing its gain.
+  - Whether one paid current anchor observation makes the OPPORTUNITY second-reporter value conditionally identifiable under the same nested-OOF decoder.
+  - Whether the anchor-constrained illegal action-space ceiling retains at least 3% opportunity versus the unrestricted train-static pair.
   - Whether low-frequency allocation changes are a useful persistent multi-rate resource state rather than evidence that adaptation is unnecessary.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
@@ -54,6 +56,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-flocklab-november-confirmation-20260901
   - autorole-p1r-opportunity-pair-interaction-replay-20260901
   - autorole-p1r-mhealth-compute-acquisition-pilot-20260901
+  - autorole-p1r-mhealth-paid-tiny-union-aco-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -109,32 +112,32 @@ method_sources:
     consequence: Do not infer that the frozen July link rule exhausts online adaptation; require a separately bounded online-feedback pilot if promoted.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Cross-node interactions in the already-paid tiny logits contain conditional rich-path value that cannot be inferred from three independent scalar bidders.
-    smallest_test: Nested-LOSO MHEALTH S1-S6 approximate acquisition-conditioned K=1 selector using standardized all-node tiny logits and one fixed k-nearest-neighbor conditional-loss estimate.
-    stop_rule: Stop the paid-tiny-union mechanism if it fails 5% aggregate gain, 5/6 subject wins, 20% oracle-gap recovery, or the within-segment alignment control.
-  - rank: 2
     hypothesis: Sequential acquisition from one paid anchor observation can recover OPPORTUNITY pair headroom that simultaneous additive and bilinear selectors miss.
     smallest_test: S1/S2 nested-run approximate acquisition-conditioned K=2 policy with a fixed first reporter and conditioned second reporter.
     stop_rule: Stop if anchor-constrained causal opportunity is below 3% or the deployable policy wins fewer than 9/12 runs and 5/6 folds.
-  - rank: 3
+  - rank: 2
     hypothesis: FlockLab's month drift needs online non-stationary feedback adaptation rather than another frozen EMA rule.
     smallest_test: July-fit parameter-free discounted/sliding-window bandit replay on October development with November retained only for a newly frozen decision if development is strong.
     stop_rule: Stop before fresh access if no online policy beats the strongest frozen whole control under identical feedback and task-link accounting.
+  - rank: 3
+    hypothesis: If sequential acquisition fails, the remaining value may lie in fault-aware event-triggered sensing with real native missingness rather than retrospective activity classification.
+    smallest_test: Train-only missingness-conditioned value-of-information pilot on one representation source with a matched always-on and static redundancy control.
+    stop_rule: Stop before learner or fresh access if a label-free causal reference cannot recover at least 5% task loss under matched sensing and message budgets.
 current_experiment:
-  id: mhealth-paid-tiny-union-aco-pilot-v1
-  hypothesis: The complete paid tiny-logit state is sufficient to predict which one of three rich paths reduces downstream classification loss.
-  failure_mechanism: Independent node-local bidders cannot condition a node's value on the other two nodes' uncertainty and over-switch relative to the task-aware oracle.
-  smallest_decisive_experiment: Reuse the six outer held-subject cases and inner-LOSO counterfactual utilities, but estimate each action's expected utility from the 64 nearest standardized all-node tiny-logit states plus public phase.
-  information_set: All three paid tiny log-probability vectors and public window phase at the sink; no current label, rich output, future, held-subject fit row, sealed subject, raw peer moment, or hidden outcome.
-  primary_metric: Equal-subject macro balanced error of the candidate exact-K1 whole arm.
-  matched_baseline: Strongest whole executable arm among outer-train static K1, shared local tiny-entropy K1, and round-robin K1, with identical sensing and tiny/rich classifier work.
-  criterion: Require at least 5% aggregate gain, 5/6 subject wins, at least 20% recovery of the same-window oracle gap, at least 2% action change, and loss of at least half the candidate gain under within-segment action shift; otherwise reject before PAMAP2, held subjects, networking, Q7, or hardware.
-  maximum_pilot_cost: One deterministic CPU-only MHEALTH S1-S6 nested-LOSO run with fixed k=64; no hyperparameter sweep, no S7-S10 access, networking, Q7, or hardware.
-  last_decision: PAID_TINY_UNION_ACO_IMPLEMENTED_AND_UNIT_VALIDATED_READY_FOR_ONE_CLEAN_PILOT
+  id: opportunity-sequential-anchor-acquisition-pilot-v1
+  hypothesis: A current anchor reporter summary contains interaction information that predicts which of the remaining three reporters should complete an exact-K2 pair.
+  failure_mechanism: Prior additive and bilinear selectors scored all reporters simultaneously from independent local features, so neither could condition the second choice on an acquired peer observation.
+  smallest_decisive_experiment: On S1/S2 only, keep the historical nested-OOF decoder and six run-name folds; choose one anchor per target from outer-train anchor-constrained oracle loss, then use fixed k=64 nearest-neighbor conditional pair loss to select the second reporter on the held run.
+  information_set: Target's prior 32-step history, one paid current 64-step anchor summary, public target/anchor identity and window clock; no second-reporter current value before selection, current label, future, S3/S4, or packet outcome.
+  primary_metric: Equal mean of class-weighted MSE over all 60 held subject-run-target cells.
+  matched_baseline: Historical nested-OOF unrestricted train-static exact-K2 pair under the identical outer decoder and class weights.
+  criterion: Require at least 3% anchor-constrained illegal headroom, 3% candidate gain, 9/12 run wins, 5/6 fold wins, 20% recovery of anchor-constrained headroom, and failure of a within-run schedule-shift alignment control.
+  maximum_pilot_cost: One deterministic CPU1 S1/S2 historical-core replay plus a fixed k=64 sequential selector; no sweep, S3/S4 access, network admission, Q7, or hardware.
+  last_decision: MHEALTH_PAID_TINY_UNION_REJECTED_OPEN_SEQUENTIAL_ACQUISITION
 hard_blockers: []
 independent_work_available:
-  - Implement and unit-test the fixed-k paid-tiny-union conditional-loss reference.
-  - Run one clean MHEALTH pilot and index either outcome.
-  - Move to sequential OPPORTUNITY acquisition if paid tiny state still cannot recover value.
+  - Implement and unit-test the fixed-anchor sequential conditional-loss selector.
+  - Reuse the immutable historical decoder core without restoring retired one-shot files.
+  - Run one clean S1/S2 pilot and index either outcome.
 next_action: >-
-  Commit the fixed-k acquisition-conditioned MHEALTH reference, then run one bounded clean pilot using only already-paid tiny logits and index either outcome.
+  Commit the indexed paid-tiny-union negative, then implement and run one bounded OPPORTUNITY sequential-anchor acquisition pilot on S1/S2 only.
