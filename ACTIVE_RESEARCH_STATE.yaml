@@ -1,14 +1,14 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T10:58:32-07:00"
+updated_at: "2026-09-01T11:06:06-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 3492201f44212f0aaaf5a7d092f669379c530eb2
+head: 332858a0d93bf7318652a04f011668d38764f1b5
 active_thesis: >-
-  Determine whether FlockLab route adaptation needs factorized, cross-source causal state rather
-  than an independent path reward per source. The fresh KL-UCB+ negative rejects simple
-  per-source exploration as a transferable mechanism, while identity controls and the causal
-  previous-matrix ceiling leave a narrower shared-feedback opportunity to test explicitly.
+  Determine whether the stable FlockLab opportunity is paid probe-before-route sensing of the
+  current shared relay-to-sink state, rather than passive bandit exploration. Independent path and
+  pooled factorized histories both fail across months; a bounded equal-work active-probe frontier
+  now tests whether buying current information changes the task itself in a useful way.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -35,6 +35,8 @@ supported_claims:
   - The committed structure-only preflight verified December SHA-256 ac2eea03abcb8ccfc68827c62856d4d5fed3eef83dcd392d72c12c9918e1fb82, the same 27-node archive roster, and 100/101 complete tests on the pre-frozen 24-node roster; test 80201 is the sole incomplete snapshot and no policy metric was computed.
   - December is now a valid consumed confirmation negative: KL-UCB+ improves static by only 2.88%, loses 1.08% to the old EMA arm, and has a -5.36% to 14.29% block interval, while remaining 2.69% better than standard KL-UCB and 54.75% better than its identity shuffle at equal modeled work.
   - The December previous-full-matrix causal diagnostic has loss 0.303317 versus KL-UCB+'s 0.347430, so the remaining opportunity is cross-source/state sharing rather than more independent-arm optimism.
+  - The fixed factorized selected-hop teacher improves October by 3.45% but loses 5.11%/5.92% on November/December; component identity remains informative, yet passive cross-source pooling is not temporally robust.
+  - A consumed mechanism decomposition localizes most actionable information to the current shared relay-to-sink component: using current second-hop state with July-fit first-hop means yields loss 0.152695/0.351704/0.290784 on October/November/December, far below the current-first-only alternatives 0.314594/0.477552/0.334817. This is an exploratory ceiling, not deployable evidence.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -54,9 +56,10 @@ rejected_claims:
   - A fixed k=64 paid-anchor conditional-loss selector recovers OPPORTUNITY pair headroom under the tested nested-OOF recipe.
   - Standard reset c=0 KL-UCB is stable enough for fresh-month promotion: November's six-block interval crosses zero despite a positive aggregate effect and 4/6 block wins.
   - KL-UCB+'s consumed-month promotion establishes transferable cross-month performance: the pre-frozen December run misses both the 15% static gate and the stronger old-feedback comparison.
+  - Product-of-component KL-UCB+ pooling is a sufficient causal-global teacher: it has zero qualifying months and negative mean improvement versus the strongest whole-arm envelope.
 unresolved_claims:
-  - Whether factorized selected-hop feedback pooled across sources can recover the causal previous-matrix gap without current unselected links or future outcomes.
-  - Whether a positive factorized causal-global teacher can be converted into a paid finite-message protocol; until then it is headroom only, not a deployable controller.
+  - Whether a fixed, explicitly paid relay-to-sink probe phase can recover enough current shared state to beat no-probe controls after charging its lost task-packet capacity.
+  - Whether probing all ten July-fit candidate relays is sufficient, or a later adaptive probe subset is needed; no adaptive subset is allowed until the bounded full-probe feasibility frontier is positive.
   - Whether the remaining OPPORTUNITY action-space gap needs a learned belief state or a different task, rather than another nearest-neighbor selector.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
@@ -72,6 +75,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-flocklab-reset-kl-ucb-consumed-20260901
   - autorole-p1r-flocklab-kl-ucb-plus-consumed-20260901
   - autorole-p1r-flocklab-kl-ucb-plus-december-confirmation-20260901
+  - autorole-p1r-flocklab-factorized-selected-hop-teacher-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -149,34 +153,38 @@ method_sources:
     accessed: "2026-09-01"
     supports: Non-stationary combinatorial semi-bandits distinguish switching and dynamic regimes and admit parameter-free methods in the linear exact-oracle case.
     consequence: Only add adaptive windows after establishing that factorized semi-bandit state, rather than a path-level bandit, contains reproducible opportunity.
+  - url: https://doi.org/10.1109/ISIT57864.2024.10619238
+    accessed: "2026-09-01"
+    supports: Multi-armed bandits with probing explicitly trade a paid pre-action observation against the reward of the subsequent pull and require the probe cost in the decision objective.
+    consequence: Redefine the link task as a two-phase probe-then-route decision and charge probe transmissions by reducing task-packet capacity under an identical total link-attempt budget.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: The missing state is factorized and shared: selected first-hop and relay-to-sink outcomes can form a causal combinatorial semi-bandit teacher that transfers information across sources, whereas one path reward per source cannot.
-    smallest_test: On consumed October through December, compare one fixed factorized KL-UCB+ teacher to path KL-UCB+, static, round-robin, and EMA using simultaneous actions and only post-action selected-hop outcomes; add a component-identity shuffle and keep global pooling explicitly admission-ineligible.
-    stop_rule: Do not build a paid protocol unless the teacher gains at least 5% over the strongest deployable whole arm in at least two months, is not worse by more than 1% in any month, separates its identity control by at least 10%, and keeps selected-route work equal.
+    hypothesis: Current relay-to-sink state is worth explicitly buying: a small probe phase can outperform strong no-probe whole arms even after the same total link-transmission budget reduces task capacity.
+    smallest_test: Evaluate the fixed probe counts [4,8,16,32] per each of ten July-fit relays with six keyed seeds, a uniform-Beta posterior, static July first-hop means, exact work normalization, wrong-probe-identity control, and current-second-hop upper ceiling on consumed October through December.
+    stop_rule: Reject paid probing unless one lowest qualifying budget gains at least 5% over the strongest no-probe whole arm in every month, has a positive six-block interval and at least 5/6 seed wins per month, separates wrong identity by 10%, and exactly matches total link transmissions.
   - rank: 2
-    hypothesis: If factorization contains signal but raw pooling is unstable, a published adaptive-window or GLR change detector is needed on the shared component state rather than on independent path arms.
-    smallest_test: Only after a positive factorized teacher, compare one literature-default global window/change detector without tuning on December or opening January.
-    stop_rule: Reject the detector if it does not improve the fixed factorized teacher on all consumed-month aggregate loss or if its gains depend on outcome-chosen parameters.
+    hypothesis: If full probing is feasible but too expensive, a learned or analytic uncertainty-ranked subset can preserve the same information with fewer probes.
+    smallest_test: Only after a positive fixed full-probe budget, compare one train-fitted variance-reduction subset against equal-cost periodic and random probe subsets before opening January.
+    stop_rule: Reject adaptive subset selection unless it is noninferior to full probing in every consumed month and strictly reduces probe transmissions without hidden current values.
   - rank: 3
     hypothesis: OPPORTUNITY's surviving paid-anchor oracle gap requires a compact recurrent conditional value model rather than a memoryless kNN selector.
     smallest_test: If link factorization fails, compare one tiny train-only recurrent belief scorer to static and bilinear-clock whole controls on consumed S1/S2 without opening S3/S4.
     stop_rule: Reject before fresh access if aggregate gain is below 3% or fewer than 9/12 runs and 5/6 folds improve.
 current_experiment:
-  id: flocklab-factorized-selected-hop-teacher-consumed-pilot-v1
-  hypothesis: Decomposing each selected route into its observed first-hop and shared relay-to-sink components exposes transferable causal state that the rejected per-source path bandit discarded.
-  failure_mechanism: Path KL-UCB+ treats every source-relay pair as independent, so it cannot reuse a selected relay-to-sink observation across simultaneous sources and pays repeated exploration after each reset.
-  smallest_decisive_experiment: Implement one simultaneous-action factorized KL-UCB+ teacher, update only the two actually selected directed hops after the cut, pool shared second-hop evidence across sources, and replay the now-consumed October/November/December months against unchanged whole arms and a component-identity shuffle.
-  information_set: Past selected first-hop and second-hop outcomes plus public candidate identities; no current unselected edge, current outcome before action, future matrix, month feature, January/later outcome, or post-outcome parameter choice.
-  primary_metric: Expected two-hop loss per month and six contiguous blocks, improvement over the strongest whole deployable arm and path KL-UCB+, component-identity separation, schedule/action change, and exact selected-route work.
-  matched_baseline: The entire static, round-robin, old EMA, path KL-UCB+, and standard KL-UCB arms are compared without metric stitching; global pooling is marked unaccounted and admission-ineligible.
-  criterion: Promote only to paid-protocol design if the teacher gains at least 5% over the strongest deployable whole arm in at least two of three consumed months, loses no month by more than 1%, improves its component-identity shuffle by at least 10%, changes schedule, and preserves selected-route work.
-  maximum_pilot_cost: One deterministic CPU1 replay of the three already-consumed months, one factorized update rule, no parameter sweep, adaptive window, January/later data, learner, hardware, BLE, energy, or deployment claim.
-  last_decision: FACTORIZED_SELECTED_HOP_TEACHER_IMPLEMENTED_WITH_FIXED_GATE_PENDING_CLEAN_COMMIT
+  id: flocklab-paid-second-hop-probe-frontier-consumed-v1
+  hypothesis: The cross-month signal lives in current shared relay-to-sink conditions and can survive an explicit probe cost, whereas passive historical exploration cannot.
+  failure_mechanism: Every rejected online arm waits for route failures before learning; by then the 100-packet task batch is already spent, and sparse history cannot track the current shared second hop.
+  smallest_decisive_experiment: Before each consumed snapshot, send P in [4,8,16,32] one-hop probes from each of ten frozen relays to the sink, form a Beta(1,1) posterior from keyed binomial outcomes, combine it with July-fit first-hop means, route the remaining task packets, and compare six seeds under the exact baseline total-transmission budget.
+  information_set: Current outcomes only from paid relay-to-sink probes before the task decision, July-fit first-hop means, public relay identities, and keyed probe randomness; no current source-to-relay value, unprobed current link, future value, January/later outcome, or outcome-tuned posterior.
+  primary_metric: Fixed-capacity task loss including task packets forfeited to probes, with per-month six-block intervals, six paired probe seeds, identity control, exact total link transmissions, and the privileged exact-current-second ceiling reported separately.
+  matched_baseline: Strongest entire no-probe arm among static, round-robin, old EMA, standard KL-UCB, and path KL-UCB+ at 100 task packets; candidate probe/data/control/dummy transmissions sum to exactly the same budget.
+  criterion: Select the smallest predeclared P that gains at least 5% over the strongest whole baseline in all three consumed months, has a positive block lower bound and at least 5/6 seed wins in each, loses at least 10% when probe identities are shifted, and matches total transmissions exactly. Otherwise reject paid probing before any January access.
+  maximum_pilot_cost: Four fixed probe counts times six keyed seeds over three consumed months on CPU1; no adaptive subset, learned model, extra budget, January/later data, hardware, BLE, physical energy, or deployment claim.
+  last_decision: PASSIVE_FACTORIZED_TEACHER_REJECTED_AND_CURRENT_SECOND_HOP_CEILING_SUPPORTS_ONE_PAID_PROBE_FRONTIER
 hard_blockers: []
 independent_work_available:
-  - Run the complete fast unit, compile, and index checks, then commit the fixed factorized teacher implementation.
-  - Execute one consumed three-month pilot from that clean commit and independently recompute its whole-arm gate.
-  - Only a positive teacher authorizes designing and accounting a paid finite-message protocol before any January access; a negative returns to the ranked literature routes.
+  - Commit the factorized teacher negative and single-index update.
+  - Implement and test the fixed-work probe simulator, keyed paired outcomes, Beta posterior, identity control, and bounded four-budget reducer.
+  - Run one consumed frontier; only a robust positive budget may be frozen for January, while a negative redirects to the recurrent OPPORTUNITY or native-missingness routes.
 next_action: >-
-  Validate and commit the factorized teacher, confirm its retained output is absent and the tree clean, then execute the single CPU1 consumed-month headroom run with no parameter sweep or January access.
+  Validate and commit the factorized negative, then implement the predeclared paid-probe frontier and its fixed-capacity accounting without opening January or treating the exact-current ceiling as deployable evidence.
