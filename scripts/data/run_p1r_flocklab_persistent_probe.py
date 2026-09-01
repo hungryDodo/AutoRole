@@ -97,10 +97,10 @@ def run(config_path: Path, data_root: Path, output_json: Path) -> dict[str, obje
             "hardware": False,
         },
     }
+    serialized = json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"
     output_json.parent.mkdir(parents=True, exist_ok=True)
     with output_json.open("x", encoding="utf-8") as stream:
-        json.dump(payload, stream, indent=2, sort_keys=True, allow_nan=False)
-        stream.write("\n")
+        stream.write(serialized)
     return {
         "decision": result["decision"],
         "selected_cadence": result["selected_cadence"],

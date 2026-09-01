@@ -176,6 +176,7 @@ def test_full_pilot_has_frozen_tune_choice_and_complete_consumed_denominators() 
         assert row["checks"]["exact_total_work"] is True
         assert row["checks"]["ablation_schedule_equal"] is True
     assert result["information_boundary"]["january_or_later_opened"] is False
+    json.dumps(result, sort_keys=True, allow_nan=False)
 
 
 def test_dry_run_does_not_open_data_or_write(tmp_path: Path) -> None:

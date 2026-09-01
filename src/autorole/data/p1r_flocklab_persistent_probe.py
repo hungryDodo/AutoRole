@@ -485,9 +485,9 @@ def run_persistent_probe_pilot(
         gain = _improvement(float(reference.mean()), float(candidate.mean()))
         identity_gain = _improvement(float(wrong_values.mean()), float(candidate.mean()))
         denominator = float(reference.mean() - candidate.mean())
-        persistence_removed = (
+        persistence_removed: float | None = (
             float(no_persistence_values.mean() - candidate.mean()) / denominator
-            if denominator > 0 else float("-inf")
+            if denominator > 0 else None
         )
         interval = _block_interval(
             reference, candidate, _case_slices(expected_tests, config.cases_per_month)
@@ -506,7 +506,10 @@ def run_persistent_probe_pilot(
             "block_interval": interval[0] > 0,
             "seed_wins": seed_wins >= config.min_seed_wins,
             "identity_shuffle_improvement": identity_gain >= config.min_identity_improvement,
-            "persistence_removed_gain": persistence_removed >= config.min_persistence_removed_gain,
+            "persistence_removed_gain": (
+                persistence_removed is not None
+                and persistence_removed >= config.min_persistence_removed_gain
+            ),
             "exact_total_work": work_equal,
             "ablation_schedule_equal": same_schedule,
         }
