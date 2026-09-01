@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T05:05:00-07:00"
+updated_at: "2026-09-01T05:45:00-07:00"
 status: ACTIVE
 phase: P1R
 branch: research/p1-data-semantics-20260901
-head: dd9cab8ecaf316bf03b113831dce999e960ad46d
+head: ed5f134f22f09c97ab79bf81c71ddf0551ea6d7b
 active_thesis: >-
   Determine whether native spatial traces contain legal causal value for adaptive sensing; if not,
   promote fault-aware monitoring or a narrower adaptive resource-controller contribution.
@@ -56,10 +56,12 @@ current_experiment:
   matched_baseline: Strongest whole static/periodic arm under the same state-space or frozen spatial decoder.
   criterion: Continue only if a causal candidate has positive paired validation signal and survives reset/mapping controls.
   maximum_pilot_cost: Two datasets by two budgets, fixed model settings, four coordinate-defined held regions, no sweep.
+  last_attempt: >-
+    Infrastructure-only failure after compute and before any result write because the ignored parent
+    output directory did not exist; no scientific output was observed or retained.
 hard_blockers: []
 independent_work_available:
   - Retained-result reproduction and timing/metric audit.
   - Two bounded P1R successor implementations and pilots.
 next_action: >-
-  Implement the fixed state-space/selector-decoder matrix, held-region sensitivity, and sampled
-  greedy current oracle with focused causal/reset/fairness tests; commit before the validation pilot.
+  Commit the parent-directory publication fix, then rerun the unchanged validation-only P1R pilot.

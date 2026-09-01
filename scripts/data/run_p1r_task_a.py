@@ -134,6 +134,7 @@ def run(data_root: Path, destination: Path) -> dict[str, Any]:
         "intel_lab": load_intel_dataset(data_root),
         "freiburg_weather": load_freiburg_weather_dataset(data_root),
     }
+    destination.parent.mkdir(parents=True, exist_ok=True)
     if _repository_state() != LAUNCH_STATE:
         raise RuntimeError("repository state changed before P1R compute")
     result = run_p1r_task_a_validation(datasets, task.budgets)
