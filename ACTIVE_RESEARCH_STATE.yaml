@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T06:52:06-07:00"
+updated_at: "2026-09-01T07:07:39-07:00"
 status: ACTIVE
 phase: P1R
 branch: research/p1-data-semantics-20260901
-head: fd88484b1a6a9efce33c415909484b8d73cc0955
+head: 347848e8e47fc2443132f4e3b40d28752dfb5f63
 active_thesis: >-
   Determine whether native spatial traces contain legal causal value for adaptive sensing; if not,
   promote fault-aware monitoring or a narrower adaptive resource-controller contribution.
@@ -39,6 +39,14 @@ method_sources:
     accessed: "2026-09-01"
     supports: Resource-constrained sensor scheduling for dynamic state estimation requires temporal covariance-aware selection.
     consequence: Evaluate a state-space selector/decoder matrix while keeping the pilot horizon and method family fixed.
+  - url: https://doi.org/10.1016/S0967-0661(98)00027-6
+    accessed: "2026-09-01"
+    supports: Multivariate normal-operation correlations can detect, isolate, and reconstruct sensor faults through residual structure.
+    consequence: Separate robust reconstruction from reporter replacement and include a monitoring-only control.
+  - url: https://arxiv.org/abs/1904.00335
+    accessed: "2026-09-01"
+    supports: Saturating measurement innovations can bound the effect of sensor outliers in a causal state estimator.
+    consequence: Fit innovation scales on train and clip selected corrupt measurements without exposing fault labels.
 ranked_hypotheses:
   - rank: 1
     hypothesis: Persistent reporter faults create recoverable value that smooth native Task A does not expose.
@@ -61,6 +69,8 @@ current_experiment:
   matched_baseline: Strongest whole robust-static, periodic-rotation, and direct analytic arm on a disjoint validation tune prefix.
   criterion: Continue only with paired positive task-quality and recovery signal on both native sources without higher sensing budget.
   maximum_pilot_cost: Two datasets, fixed K=4 first, six predeclared fault families, fixed validation tape, no sweep or test access.
+  tune_faults: bias/stuck/noise at 2.0 train scales for 4 steps with 2-step recovery.
+  held_out_pilot_faults: gain/drift/unavailable at 2.5 train scales for 12 steps with 6-step recovery.
   last_decision: PROMOTE_TASK_B_VALIDATION_PILOT
 hard_blockers: []
 independent_work_available:

@@ -19,7 +19,9 @@ tests in `test_p1_data_adapters.py`; they skip when optional public data is abse
 uses only its non-writing dry-run path.
 
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
-the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`.
+the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
+persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery
+metrics, and non-writing Task-B CLI are unit tests in `test_p1r_task_b.py`.
 
 Hardware-host tests use fixtures and subprocess construction; they do not authorize flashing,
 powering, BLE activity, or measurement. Long-run and confirmatory names describe test scope, not

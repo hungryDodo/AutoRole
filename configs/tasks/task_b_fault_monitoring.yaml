@@ -1,23 +1,27 @@
 schema: autorole.task_spec
 schema_version: 1
-task_id: task_b_fault_aware_monitoring_screen
+task_id: task_b_persistent_fault_recovery_validation
 dataset_ids: [intel_lab, freiburg_weather]
 state:
-  values: same native field and masks as Task A
-  faults: deterministic train-scaled bias stuck gain drift noise and unavailability intervals
+  values: same normalized native field and native missingness mask as Task A
+  faults: arm-independent persistent train-scaled intervals with full recovery tails
 observation:
-  decision_cut: fault onset label and current hidden peer values are unavailable
-  history: causal residual and actual prior selections only
+  decision_cut: reporter set is frozen before current corrupt samples are exposed
+  history: train-fitted state plus prior selected samples fault belief probe age and decisions
 action:
   active: {reporter_selection: at_most_budget}
   declared_inactive: [repair, reroute, sampling_rate, compute_tier, payload, relay, sleep]
-transition: {mode: offline deterministic fault injection, recovery: no closed-loop action in P1}
+transition:
+  mode: offline validation replay with tune and disjoint held-out fault tapes
+  fault_tune: {families: [bias, stuck, noise], severity_train_scale: 2.0, duration_steps: 4, recovery_steps: 2}
+  fault_pilot: {families: [gain, drift, unavailable], severity_train_scale: 2.5, duration_steps: 12, recovery_steps: 6}
+  reset: split start gap source reset or episode boundary
 target:
   primary: current clean field reconstruction
-  fault_secondary: node fault belief and detection delay
+  fault_secondary: full-roster detection and recovery without fault labels at the policy
 metric:
   primary: normalized_full_field_mse
-  secondary: [fault_auprc, detection_delay_windows, excess_loss_area]
+  secondary: [unselected_cell_mse, reporter_cell_mse, fault_auprc_full_node_step, detection_delay_steps, recovery_delay_steps, positive_excess_loss_area, selection_change_rate, dwell_steps]
   uncertainty: paired_contiguous_block_bootstrap_95pct
 info_sets: [O0, O1, O2_LITE]
 budgets: [fixed_k_4, fixed_fraction_20pct]
@@ -30,6 +34,6 @@ forbidden_inputs:
   - invented_coordinates
   - radio_claim_from_sensing_geometry
 graphs:
-  g_sense: {source: registry native coordinates, use: causal peer-residual screen}
+  g_sense: {source: registry native coordinates, use: train-fitted state covariance and reconstruction}
   g_radio: null
-  g_interact: {source: selected reporters to one abstract evaluator, claim: selection only not network}
+  g_interact: {source: selected reporters to one abstract evaluator, claim: causal-global teacher only not deployment or network}
