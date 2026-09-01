@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T08:18:00-07:00"
+updated_at: "2026-09-01T08:31:00-07:00"
 status: PIVOTED
 phase: P1R_ADJACENT_LINK
 branch: research/p1-data-semantics-20260901
-head: 96de22c28248ea963223e6ed70f674656ea53f8a
+head: 5bd5c03d69c4e4055352e475b9eb595adc516084
 active_thesis: >-
   Test whether real link dynamics support causal message-age/local-feedback adaptation after native
   spatial Task A and the bounded Task-B fault route both failed decisive cross-source gates.
@@ -19,6 +19,7 @@ supported_claims:
   - The official October FlockLab archive passes hash/member/header checks and retains 130 complete SKY snapshots on a source-structural 24-node July/October roster; test 74914 is the sole incomplete snapshot.
   - On the consumed July rows and 24-node common roster, the unchanged pool-3/EMA-0.25/stale-0.05 rule retains a 27.14% development gain over the July-tune-selected static reference with 16 fit-only sources and sink node 10.
   - On the no-retune October evaluation, the same rule improves aggregate expected two-hop loss by 36.40%, has a positive six-block interval and 5/6 case wins, and preserves exactly equal modeled task/control link counts.
+  - The fresh November confirmation is complete on 108 snapshots with the unchanged recipe and matched work; it provides a decisive cross-month generalization test.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -30,15 +31,17 @@ rejected_claims:
   - Innovation saturation alone improves the fixed static reconstruction baseline on either source.
   - Task B has material cross-source reconstruction opportunity under the frozen low-prevalence process: even current fault labels yielded only 0.21% Intel and 4.89% Freiburg gain.
   - The exact frozen October FlockLab admission gate passes: only 87/130 snapshots beat static versus the preregistered 104, so the artifact decision is a strict negative despite its aggregate signal.
+  - The July-frozen FlockLab mechanism generalizes across later months: November gain is 10.96%, its block interval crosses zero, and only 3/6 blocks win.
 unresolved_claims:
-  - Whether the October aggregate effect replicates on an unopened later month under a dependence-aware gate frozen before access.
-  - Whether the 80% per-snapshot win threshold is scientifically appropriate for serially dependent link snapshots; it cannot be changed for the consumed October result.
+  - Whether OPPORTUNITY has an untested legal non-additive finite-hop selector that is materially different from the closed additive/residual families.
+  - Whether existing Runtime gains generalize across multiple representative models and survive whole-system matched accounting.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
   - autorole-p1r-task-b-fault-recovery-validation-20260901
   - autorole-p1r-task-b-fault-label-oracle-20260901
   - autorole-p1r-flocklab-october-cross-month-20260901
+  - autorole-p1r-flocklab-november-confirmation-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -70,31 +73,31 @@ method_sources:
     consequence: Treat raw snapshot wins as descriptive and gate the fresh successor on predeclared contiguous-block effects, intervals, and whole-block wins.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: The October aggregate local-feedback effect is real but the legacy independent-snapshot win threshold is over-stringent for serially dependent data.
-    smallest_test: Freeze the unchanged recipe and a paired block/case/equal-work gate, then run it once on structurally complete unopened November data.
-    stop_rule: Close the link route if November lacks 15% aggregate gain, positive block interval, 5/6 case wins, identity-control separation, or equal modeled work.
+    hypothesis: OPPORTUNITY's legal gap requires a non-additive finite-hop message-aware selector rather than another scalar additive residual rule.
+    smallest_test: Audit all closed OPPORTUNITY methods and identify one genuinely new bounded selector with the same split, action, decoder, and work budget.
+    stop_rule: Do not implement if the proposed information/mechanism is already terminal or cannot preserve legal-local timing and matched controls.
   - rank: 2
-    hypothesis: OPPORTUNITY needs a non-additive finite-hop selector rather than the failed scalar additive family.
-    smallest_test: Reconstruct the strongest closed controls and run one bounded finite-hop/message-aware pilot on unopened development data.
-    stop_rule: Stop if the legal-local pilot cannot recover at least 15% over the strongest whole control.
-  - rank: 3
     hypothesis: Runtime optimization is the strongest remaining contribution only if gains generalize beyond one task/model.
-    smallest_test: Re-audit existing exact-board artifacts and define a two-or-more-model host/one-board matched replay pilot.
-    stop_rule: Reject a general Runtime claim if benefits remain tied to one architecture or lack whole-system resource evidence.
+    smallest_test: Audit exact-board and host artifacts to identify two representative models with matched baseline/compiler/resource evidence.
+    stop_rule: Reject a general Runtime route if benefits remain one-architecture, proxy-only, or lack whole-system Flash/SRAM/stack/p99 closure.
+  - rank: 3
+    hypothesis: The original adaptive-collaboration thesis and its highest-value source/task successors are scientifically exhausted.
+    smallest_test: Reconcile Task A, Task B, FlockLab, OPPORTUNITY, and Runtime evidence against explicit remaining seams.
+    stop_rule: Close honestly if neither audit exposes a genuinely untested, falsifiable mechanism with sufficient headroom.
 current_experiment:
-  id: flocklab-november-dependence-aware-confirmation-v1
-  hypothesis: The unchanged local-feedback mechanism has repeatable aggregate value across later real link months when inference respects temporal dependence.
-  failure_mechanism: The legacy 80% snapshot-win count treats highly serial snapshots as independent and rejects a large positive effect with a positive six-block interval.
-  information_set: July fit and frozen analytic recipe only; November actions may use only prior selected-route feedback and decision-opportunity age.
-  primary_metric: Full-snapshot expected two-hop loss with paired intervals, delivery/failure denominators, change rate, and modeled transmission counts.
-  matched_baseline: The strongest whole frozen static or causal-prior July control under identical snapshots, routes, and message budget.
-  criterion: A fresh later month must show at least 15% gain, positive six-block interval, 5/6 case wins, at least 10% identity-shuffle separation, 15% schedule change, and exact work equality; snapshot wins remain descriptive.
-  maximum_pilot_cost: One official November source preflight and one unchanged-recipe evaluation; no sweep, outcome tuning, learner, BLE, energy, or hardware.
-  last_decision: CLOSE_FLOCKLAB_LOCAL_FEEDBACK_UNDER_FROZEN_STRICT_GATE
+  id: remaining-route-mechanism-audit-v1
+  hypothesis: At most one genuine legal selector or multi-model Runtime seam remains untested after the spatial, fault, and link closures.
+  failure_mechanism: Historical positive ceilings may be privileged or task-specific while legal families and release closure are already negative.
+  information_set: Existing indexed configs/results/code plus primary literature; no new outcome partition is opened during the audit.
+  primary_metric: Explicit novelty/information seam, strongest matched control, available headroom, and smallest falsifiable pilot cost.
+  matched_baseline: All terminal methods and current whole-arm controls on the same task, not a renamed weaker baseline.
+  criterion: Implement only a materially non-duplicate route with at least 15% pre-existing headroom and a bounded legal pilot; otherwise declare scientific exhaustion.
+  maximum_pilot_cost: One targeted OPPORTUNITY audit and one Runtime generalization audit before choosing at most one final pilot.
+  last_decision: CLOSE_FLOCKLAB_LOCAL_FEEDBACK_CROSS_MONTH_ROUTE
 hard_blockers: []
 independent_work_available:
-  - Verify the official October archive and reconstruct the exact indexed July recipe.
-  - Run the single bounded cross-month link pilot if and only if October passes completeness checks.
-  - Audit the OPPORTUNITY or Runtime route if the link route closes or is externally unavailable.
+  - Targeted OPPORTUNITY mechanism/deduplication audit.
+  - Targeted Runtime cross-model evidence audit.
+  - Evidence-complete closure if neither exposes a credible untested seam.
 next_action: >-
-  Freeze the unchanged July recipe and November 108-snapshot denominator with the dependence-aware successor gate, validate the clean runner, commit, and run one November confirmation without outcome tuning.
+  Audit indexed OPPORTUNITY and Runtime evidence against current code/history, rank only genuinely untested seams, and execute at most one final bounded pilot or close as scientifically exhausted.
