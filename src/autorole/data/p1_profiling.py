@@ -215,8 +215,10 @@ def profile_flocklab(data: FlockLabLinkProfile) -> dict[str, Any]:
     }
 
 
-def _window_rows(data: SensorGraphData, window: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    if "activity" not in data.labels:
+def _window_rows(
+    data: SensorGraphData, window: int, label_name: str
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    if label_name not in data.labels:
         raise ValueError("fixed probe requires an activity label")
     reset = list(data.metadata.get("sequence_reset_indices", [0])) + [len(data.x)]
     split_owner = np.full(len(data.x), -1, dtype=np.int8)
@@ -240,7 +242,7 @@ def _window_rows(data: SensorGraphData, window: int) -> tuple[np.ndarray, np.nda
                 where=count > 0,
             )
             feature = np.concatenate((mean.ravel(), np.sqrt(variance).ravel(), (count / window).ravel()))
-            raw_labels = np.asarray(data.labels["activity"])[left:right].astype(np.int64)
+            raw_labels = np.asarray(data.labels[label_name])[left:right].astype(np.int64)
             unique, counts = np.unique(raw_labels, return_counts=True)
             features.append(feature)
             labels.append(int(unique[np.argmax(counts)]))
@@ -248,8 +250,17 @@ def _window_rows(data: SensorGraphData, window: int) -> tuple[np.ndarray, np.nda
     return np.asarray(features), np.asarray(labels), np.asarray(owners)
 
 
-def fixed_linear_probe(data: SensorGraphData, *, window: int = 32, ridge: float = 1e-2) -> dict[str, Any]:
-    features, labels, owners = _window_rows(data, window)
+def fixed_linear_probe(
+    data: SensorGraphData,
+    *,
+    window: int = 32,
+    ridge: float = 1e-2,
+    label_name: str | None = None,
+) -> dict[str, Any]:
+    selected_label = label_name or (
+        "activity" if "activity" in data.labels else "Locomotion"
+    )
+    features, labels, owners = _window_rows(data, window, selected_label)
     train, val, test = (owners == value for value in range(3))
     if min(train.sum(), val.sum(), test.sum()) == 0:
         raise ValueError("fixed probe has an empty split")
@@ -270,6 +281,7 @@ def fixed_linear_probe(data: SensorGraphData, *, window: int = 32, ridge: float 
 
     return {
         "schema": "autorole.p1_fixed_linear_probe",
+        "target_label": selected_label,
         "window_rows": window,
         "feature_count": int(features.shape[1]),
         "train_windows": int(train.sum()),

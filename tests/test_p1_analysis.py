@@ -43,6 +43,7 @@ def test_profile_and_fixed_probe_are_train_split_bound(tmp_path: Path) -> None:
     assert profile["shape"] == [240, 8, 1]
     assert profile["split"]["train"]["count"] == 120
     assert profile["normalization"]["fit_split"] == "train_only"
+    assert probe["target_label"] == "activity"
     assert probe["train_windows"] == 15
     assert (tmp_path / "profile.json").is_file()
     assert (tmp_path / "channels.csv").is_file()

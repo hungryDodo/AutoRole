@@ -39,8 +39,8 @@ def _train_threshold(data: SensorGraphData, indices: np.ndarray) -> tuple[np.nda
         out=np.zeros(x.shape[1:], dtype=np.float64),
         where=count > 0,
     )
-    residual = np.where(mask[indices], np.abs(x[indices] - mean), np.nan)
-    node_score = np.nanmax(residual, axis=2)
+    residual = np.where(mask[indices], np.abs(x[indices] - mean), -np.inf)
+    node_score = np.max(residual, axis=2)
     finite = node_score[np.isfinite(node_score)]
     return x, mask, float(np.quantile(finite, 0.99))
 
