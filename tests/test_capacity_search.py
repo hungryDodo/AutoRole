@@ -252,9 +252,9 @@ def test_capacity_dry_run_binds_exact_qat_checkpoint(tmp_path):
         "schema": "autorole.sensor-input-quantization",
         "schema_version": 1,
         "encoding": "affine_normalize_then_q0.7",
-        "channel_names": ["pm05", "pm10"],
-        "mean": [10.0, 2.0],
-        "denominator": [4.0, 8.0],
+        "channel_names": ["pm05", "pm10", "voc"],
+        "mean": [10.0, 2.0, 1.0],
+        "denominator": [4.0, 8.0, 2.0],
         "normalization_contract": {
             "method": "standard_zscore",
             "fit_split": "train_only",
@@ -344,6 +344,7 @@ def test_capacity_dry_run_binds_exact_qat_checkpoint(tmp_path):
     assert report["quantization_runtime_contract"]["sensor_input"]["mean"] == [
         10.0,
         2.0,
+        1.0,
     ]
     assert row["deployment_contract"]["quantization_runtime_contract"][
         "sensor_input"

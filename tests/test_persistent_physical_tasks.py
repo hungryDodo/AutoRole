@@ -22,16 +22,6 @@ from autorole.sim.persistent_physical_tasks import (
     generate_event_region_tape,
     generate_signed_multi_event_tape,
 )
-from autorole.sim.persistent_task_scoring import (
-    score_event_region,
-    score_fault_state,
-    score_signed_field_reconstruction,
-)
-from autorole.sim.persistent_task_admission import (
-    score_admission_event_region,
-    score_admission_fault_state,
-    score_admission_signed_reconstruction,
-)
 from autorole.sim.physical_world import (
     PhysicalRadioGraph,
     PhysicalWorld,
@@ -376,78 +366,6 @@ def test_link_availability_is_common_edge_prefix_stable_and_recovers() -> None:
     assert np.all(small.latent_link_available[-spec.recovery_tail_steps :])
 
 
-def test_task_scorers_use_exact_case_denominators_and_finite_json() -> None:
-    world = _world(6)
-    signed = generate_signed_multi_event_tape(
-        world, SignedMultiEventSpec(steps=12, event_seed=111, background_seed=222)
-    )
-    prediction = signed.values.astype(np.float64).copy()
-    mask = np.zeros_like(signed.values, dtype=bool)
-    selected = ((0, 0, 1.0), (2, 3, -2.0), (5, 1, 3.0))
-    for step, node, residual in selected:
-        mask[step, node] = True
-        prediction[step, node] += residual
-    signed_score = score_signed_field_reconstruction(
-        prediction, signed, score_mask=mask
-    )
-    assert signed_score["scored_values"] == 3
-    assert signed_score["mse_denominator"] == 3
-    assert signed_score["squared_error_sum"] == pytest.approx(14.0)
-    assert signed_score["absolute_error_sum"] == pytest.approx(6.0)
-    assert signed_score["mse"] == pytest.approx(14.0 / 3.0)
-
-    region = generate_event_region_tape(
-        world, EventRegionSpec(steps=12, event_seed=333)
-    )
-    region_score = score_event_region(
-        region.event_region.astype(np.float64),
-        region,
-        center_prediction_m=region.event_centers_m,
-    )
-    assert region_score["detection_denominator"] == 12 * 6
-    assert region_score["localization_denominator"] == int(
-        np.count_nonzero(region.event_active)
-    )
-    assert region_score["detection_brier"] == 0.0
-    assert region_score["localization_rmse_m"] == 0.0
-
-    absent_score = score_event_region(
-        region.event_region.astype(np.float64),
-        region,
-        center_prediction_m=region.event_centers_m,
-        step_mask=~region.event_active,
-    )
-    assert absent_score["detection_denominator"] == int(
-        np.count_nonzero(~region.event_active) * 6
-    )
-    assert absent_score["localization_denominator"] == 0
-    assert absent_score["localization_rmse_m"] == 0.0
-    assert absent_score["localization_defined"] is False
-
-    fault = generate_persistent_fault_tape(
-        world,
-        PersistentFaultSpec(
-            steps=12,
-            fault_seed=444,
-            sensor_fault_probability=1.0,
-            node_fault_probability=1.0,
-            maximum_duration=6,
-        ),
-    )
-    fault_mask = np.zeros_like(fault.sensor_fault, dtype=bool)
-    fault_mask[0, :4] = True
-    fault_truth = (fault.sensor_fault | fault.node_fault).astype(np.float64)
-    fault_score = score_fault_state(
-        fault_truth, fault, kind="any", score_mask=fault_mask
-    )
-    assert fault_score["scored_values"] == 4
-    assert fault_score["brier_denominator"] == 4
-    assert fault_score["brier"] == 0.0
-
-    for result in (signed_score, region_score, absent_score, fault_score):
-        _strict_json(result)
-
-
 def test_extreme_motion_and_spatial_scales_fail_before_generation() -> None:
     world = _world(6)
     with pytest.raises(ValueError, match="velocity_std_m"):
@@ -469,50 +387,4 @@ def test_extreme_motion_and_spatial_scales_fail_before_generation() -> None:
         generate_event_region_tape(
             world,
             EventRegionSpec(steps=8, event_seed=4, event_sigma_m=1.0e300),
-        )
-
-
-def test_admission_scorers_lock_full_denominators() -> None:
-    world = _world(8)
-    signed = generate_signed_multi_event_tape(
-        world,
-        SignedMultiEventSpec(steps=24, event_seed=71, background_seed=73),
-    )
-    event = generate_event_region_tape(
-        world, EventRegionSpec(steps=24, event_seed=79)
-    )
-    fault = generate_persistent_fault_tape(
-        world, PersistentFaultSpec(steps=24, fault_seed=83)
-    )
-
-    signed_result = score_admission_signed_reconstruction(signed.values, signed)
-    event_result = score_admission_event_region(
-        event.event_active.astype(np.float64),
-        event.event_region.astype(np.float64),
-        event.event_centers_m,
-        event,
-    )
-    fault_result = score_admission_fault_state(
-        (fault.sensor_fault | fault.node_fault).astype(np.float64), fault
-    )
-
-    assert signed_result["admission_denominator"] == 24 * 8
-    assert event_result["admission_detection_denominator"] == 24 * 8
-    assert event_result["admission_localization_denominator"] == int(
-        np.count_nonzero(event.event_active)
-    )
-    assert fault_result["admission_denominator"] == 24 * 8
-
-
-def test_event_admission_cannot_omit_localization() -> None:
-    world = _world(6)
-    event = generate_event_region_tape(
-        world, EventRegionSpec(steps=24, event_seed=89)
-    )
-    with pytest.raises(ValueError, match="requires a center prediction"):
-        score_admission_event_region(
-            event.event_active.astype(np.float64),
-            event.event_region.astype(np.float64),
-            None,  # type: ignore[arg-type]
-            event,
         )

@@ -5,47 +5,110 @@ THREAD_ENV := PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPEN
 
 UNIT_TESTS := \
 	tests/test_cell_shapes.py \
+	tests/test_checkpoint_selection.py \
+	tests/test_ctde_interfaces.py \
+	tests/test_data_scripts.py \
+	tests/test_data_types.py \
+	tests/test_deployable_energy.py \
+	tests/test_deployable_pareto.py \
 	tests/test_graph_building.py \
+	tests/test_graph_regimes.py \
 	tests/test_mailbox.py \
-	tests/test_energy.py \
-	tests/test_physical_world.py \
+	tests/test_energy_cost_profile.py \
+	tests/test_evaluation.py \
 	tests/test_persistent_fault_adapters.py \
+	tests/test_persistent_physical_tasks.py \
 	tests/test_persistent_resource_tape.py \
 	tests/test_persistent_recovery_scoring.py \
 	tests/test_resource_control.py \
 	tests/test_keyed_link_outcomes.py \
-	tests/test_dataset_catalog.py \
 	tests/test_export.py \
 	tests/test_memory_planner.py \
-	tests/test_int8_golden.py
+	tests/test_int8_golden.py \
+	tests/test_operator_profile.py \
+	tests/test_provenance.py \
+	tests/test_reconstruction_quantization.py \
+	tests/test_reconstruction_quantization_reporting.py \
+	tests/test_reconstruction_reporting.py \
+	tests/test_replay_reporting.py \
+	tests/test_role_transition.py \
+	tests/test_sensor_quantization.py \
+	tests/test_split_audit.py \
+	tests/test_tasks.py \
+	tests/test_temporal_multitask.py \
+	tests/test_topology.py \
+	tests/test_training_precision.py \
+	tests/test_trajectory_header.py \
+	tests/test_variable_degree_aggregation.py \
+	tests/test_virtual_views.py
 
 INTEGRATION_TESTS := \
 	tests/test_event_network.py \
 	tests/test_causal_mesh.py \
+	tests/test_causal_field_benchmark.py \
+	tests/test_physical_world.py \
 	tests/test_routed_event_transport.py \
 	tests/test_routed_event_transport_gates.py \
 	tests/test_routed_logical_work.py \
 	tests/test_causal_physical_episode.py \
 	tests/test_causal_physical_episode_guards.py \
 	tests/test_data_replay.py \
-	tests/test_parallel_env.py
+	tests/test_parallel_env.py \
+	tests/test_continuous_role_trajectory.py \
+	tests/test_deployable_evidence_pareto.py \
+	tests/test_deployable_runtime.py \
+	tests/test_graph_regime_env.py \
+	tests/test_indoor_fire_loader_smoke.py \
+	tests/test_intel_loader_smoke.py \
+	tests/test_kaist_vibration.py \
+	tests/test_lwsndr_loader_smoke.py \
+	tests/test_metropt3.py \
+	tests/test_online_virtual_views.py \
+	tests/test_opportunity.py \
+	tests/test_prepare_replay_task.py \
+	tests/test_reconstruction_evaluation.py \
+	tests/test_replay_faults.py \
+	tests/test_replay_ppo_cli.py \
+	tests/test_replay_topology.py
 
 HARDWARE_TESTS := \
 	tests/test_firmware_static.py \
 	tests/test_board_farm.py \
+	tests/test_capacity_search.py \
+	tests/test_cmsis_message_batch.py \
+	tests/test_direct_radio_runtime.py \
+	tests/test_int8_workspace.py \
+	tests/test_kernel_contracts.py \
 	tests/test_power_profile_contract.py \
 	tests/test_build_power_profile.py \
+	tests/test_power_profile_firmware.py \
 	tests/test_profile_firmware.py \
+	tests/test_profile_summary.py \
 	tests/test_exact_power_session.py \
 	tests/test_ppk2.py \
 	tests/test_ppk2_capture_hygiene.py \
 	tests/test_ppk2_energy.py \
 	tests/test_ppk2_retention.py \
-	tests/test_ota_release.py
+	tests/test_ota_release.py \
+	tests/test_ota_zephyr_build.py \
+	tests/test_slot_capacity.py \
+	tests/test_task_output_quant_contract.py \
+	tests/test_trajectory_replay_cpp.py
 
 CONFIRMATORY_TESTS := \
 	tests/test_experiment_index.py \
 	tests/test_repository_hygiene.py
+
+LONG_TESTS := \
+	tests/test_conditional_execution.py \
+	tests/test_continuous_roles.py \
+	tests/test_deployable_profile.py \
+	tests/test_integer_reconstruction.py \
+	tests/test_multitask_pretrain.py \
+	tests/test_qat_q7.py \
+	tests/test_replay_ppo.py \
+	tests/test_staged_training.py \
+	tests/test_train_role_updates.py
 
 sync:
 	$(UV) sync --frozen
@@ -73,8 +136,11 @@ test-confirmatory:
 
 test: test-unit test-integration
 
-test-long test-full:
-	$(THREAD_ENV) $(UV) run pytest -q
+test-long:
+	$(THREAD_ENV) $(UV) run pytest -q $(LONG_TESTS)
+
+test-full:
+	$(THREAD_ENV) $(UV) run pytest -q $(UNIT_TESTS) $(INTEGRATION_TESTS) $(HARDWARE_TESTS) $(CONFIRMATORY_TESTS) $(LONG_TESTS)
 
 check: compile index test-unit test-integration test-confirmatory
 

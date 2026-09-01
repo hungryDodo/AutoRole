@@ -91,10 +91,9 @@ range without allocating another activation buffer. QAT export automatically che
 against the integer reference and fails
 closed on any mismatch. Host execution precision is independent: `training.precision: amp_fp16`
 uses CUDA AMP when available and records an FP32 fallback otherwise. Numeric plumbing is now
-closed. `scripts/export/compare_quantization.py` runs a matched float → PTQ-Q7 → QAT-Q7 →
-exported-integer experiment. The first deterministic synthetic run recovered the float model's
-validation accuracy while recovering only part of the loss gap; this is a smoke result, not a
-real-dataset or paper-quality claim.
+covered by the retained Q7, export, integer-reference, and compiled-runtime tests. Historical
+matched quantization experiments are indexed evidence; their one-shot comparison driver is no
+longer part of the active firmware workflow.
 
 nRF52840 does not support Linux-style dynamic library loading. To control peak RAM, prefer
 static Flash-resident weight blocks, role/task-selected heads, and layer-by-layer scratch

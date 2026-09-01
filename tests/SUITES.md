@@ -8,14 +8,18 @@ Tests stay in one directory to avoid import and fixture churn, but commands are 
 | Integration | `make test-integration` | Simulator, physical world, causal episode, replay, and routed transport joins | Bounded subset only |
 | Hardware-host | `make test-hardware` | Host-side build, board inventory, firmware, OTA, and PPK2 contracts | No |
 | Confirmatory | `make test-confirmatory` | Evidence-index integrity and repository hygiene | Yes |
-| Long-run | `make test-long` | The broad historical regression, including training-heavy tests | No |
+| Long-run | `make test-long` | Explicitly listed training and optimization regressions | No |
 
 `make check` runs compile, metadata-index, unit, integration, and confirmatory layers. It does not
-run the hardware-host or broad long-run layers.
+run the hardware-host or training-heavy long-run layer.
 
 Hardware-host tests use fixtures and subprocess construction; they do not authorize flashing,
 powering, BLE activity, or measurement. Long-run and confirmatory names describe test scope, not
 permission to regenerate evidence.
+
+Every retained `test_*.py` file belongs to exactly one list in the root `Makefile`. Repository
+hygiene fails on an unclassified or multiply classified test, so `test-long` is not a catch-all
+for historical files.
 
 One-shot experiment tests were removed when their retained raw results entered the single index
 and their reusable primitives were already covered by unit or integration tests.

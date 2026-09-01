@@ -37,7 +37,11 @@ outputs remain ignored under `data/processed/`, `data/cache/`, and `runs/`.
 Official processed artifacts use `data/processed/official/`. Disposable smoke artifacts use
 `data/processed/_smoke/` and must be deleted after validation.
 
-## Current source roles
+## Source and license records
+
+This document records source provenance, licenses, preprocessing semantics, and split boundaries.
+Historical experiment outcomes belong in `EXPERIMENT_INDEX.jsonl`; a dataset appearing here does
+not make its retired adapter or experiment route active.
 
 ### UCI MHEALTH
 
@@ -52,13 +56,10 @@ uv run python scripts/data/download_datasets.py --dataset mhealth
 uv run python scripts/data/download_datasets.py --dataset mhealth --verify-only
 ```
 
-The compute/payload diagnostics opened only subjects 1--6. Activity-zero intervals and label
-changes are reset boundaries, and their 64-sample windows never cross them. A later, independently
-frozen representation-transfer contract opened subjects 7--10 once, only after three complete
-training reproductions matched; those subjects are now consumed and must not be reused for tuning
-or another held evaluation. The source has no measured radio topology or energy ledger, so it
-supports post-window compute, representation and classification diagnostics, not network, relay or
-physical-energy claims.
+Activity-zero intervals and label changes are reset boundaries. Historical work consumed all ten
+subjects across development and held evaluations, so this source must not be reused as a fresh
+target. It has no measured radio topology or energy ledger. The former source-bound adapter and
+transfer route are retired; retained results are indexed in `EXPERIMENT_INDEX.jsonl`.
 
 ### UCI Daily and Sports Activities
 
@@ -74,12 +75,10 @@ uv run python scripts/data/download_datasets.py --dataset dsads --verify-only
 ```
 
 The official archive is pinned at 170,800,010 bytes with SHA-256
-`f42ad7744ecf14151c9fa3a86dfb5b24de9d7cb7ffe956ef5de242983459c77e`.  A source-admission CRC
-check decompressed all members, so subjects 6--8 are not byte-unopened; their values have not been
-decoded or scored by the AutoRole adapter.  The first view opens only subjects 1--5 and preserves
-each 125-step recording as an independent reset group.  This source is being prepared as a
-prospective representation/negative-transfer target, not as another same-window reporter-selection
-experiment.  It has no measured peer-radio topology, packet ledger or energy trace.
+`f42ad7744ecf14151c9fa3a86dfb5b24de9d7cb7ffe956ef5de242983459c77e`. A source-admission CRC check
+decompressed all members, so none can be described as byte-unopened. Each 125-step recording is an
+independent reset group. The former source-bound adapter is retired; this source has no measured
+peer-radio topology, packet ledger, or energy trace.
 
 ### UCI Daphnet Freezing of Gait
 
@@ -122,9 +121,9 @@ uv run python scripts/data/download_datasets.py --dataset freiburg_weather
 uv run python scripts/data/download_datasets.py --dataset freiburg_weather --verify-only
 ```
 
-The initial design range ends at 2023-05-01. May-August outcomes remain sealed after the negative
-persistent K6 daily-mode information gate. This source supports masked environmental field
-reconstruction/forecast diagnostics, but not measured radio, relay, retry or energy claims.
+The initial design range ended at 2023-05-01 and later outcomes remain sealed. Historical work did
+not admit a persistent station-mode route. The source can support masked environmental field
+diagnostics, but not measured radio, relay, retry, or energy claims.
 
 ### LoRa signal quality and GPS multi-gateway trace
 
@@ -174,11 +173,9 @@ pair is identical, then reduces 86,765 capture rows to 25,013 distinct gateway r
 8,602 packets. It also joins 462 all-gateway failures and maps the publisher's blank failed-packet
 DR field to DR0, consistent with the DR0/SF10 cycle.
 
-The complete readiness screen is terminal for dynamic gateway roles: the best fixed gateway receives
-93.98% of packets, while an any-gateway hindsight choice reaches 94.63%, only 0.65 percentage points
-or 10.81% miss-loss reduction. The same gateway is best in 15/16 chronological blocks. This is below
-the frozen 15% information gate, all source outcomes are now development-consumed, and no gateway
-learner, fresh split, peer-network claim or hardware follow-up is authorized.
+The complete source was consumed by a readiness screen that did not admit dynamic gateway roles.
+No gateway learner, fresh split, peer-network claim, or hardware follow-up remains active; the
+detailed negative result is retained through `EXPERIMENT_INDEX.jsonl`.
 
 ### Intel Berkeley Lab Sensor Data
 
@@ -260,16 +257,10 @@ classification threshold, which is then frozen for test. The CSV has no trustwor
 so coordinates and the physical graph remain absent. Any virtual topology must carry its seed and
 generator provenance; this dataset cannot support a physical localization claim by itself.
 
-Normalization metadata is part of deployment provenance. The retained baseline fits mean and
-standard deviation on train only, then QAT learns against fixed Q0.7 clipping. A configurable
-`q7_robust_symmetric` alternative enlarges each denominator so a selected absolute train
-percentile maps to a target Q7 magnitude. On PM fold 0, p99.9/target-0.95 reduces the observed train
-out-of-range fraction to 0.0570%, but after correcting the float/QAT stage contract its float
-AutoRole validation AUPRC is only `0.884486 +/- 0.004863`, versus standard z-score
-`0.996725 +/- 0.002176`. Robust final-QAT-8 is `0.772993 +/- 0.138205`; it is not compared as a
-matched final model because the upstream float degradation already rejects it. The older
-`0.666607/0.914296` comparison used a stage-polluted configuration and is invalid. Neither
-validation nor test participates in fitting either normalization.
+Normalization metadata is part of deployment provenance. Mean and standard deviation are fitted
+on train only, then held fixed for validation, test, and Q0.7 export. Historical normalization and
+QAT comparisons are indexed evidence rather than an active experiment route; validation and test
+must never participate in fitting normalization.
 
 ### Industrial Hall external validation
 
@@ -344,8 +335,8 @@ hash-bound, rather than inferred from column position. The optional multi-agent 
 seeded causal lag/gain/noise views that cannot
 cross a reset or split. Its connected policy graph and seeded coordinates are communication-domain
 randomization, not physical APU nodes, wiring, geometry, propagation or topology convergence.
-The legacy `metropt3_apu` artifact is retained only because the frozen temporal-reporter RED result
-binds its old fingerprint; do not overwrite it or compare its metrics directly with semantic-v1.
+The legacy `metropt3_apu` artifact is retained only because indexed evidence binds its old
+fingerprint; do not overwrite it or compare it with semantic-v1.
 
 ```bash
 uv run python scripts/data/download_datasets.py --dataset metropt3 \
@@ -363,19 +354,14 @@ uv run python scripts/data/virtualize_timeseries.py \
   --out data/processed/official/metropt3_apu_virtual8 --dry-run
 ```
 
-For the full MetroPT-3 source, dense eight-view `x+mask` alone are estimated at 1,456,270,080
-bytes before labels, temporary arrays, or compressed output. The CLI reports this estimate in
-`--dry-run` and refuses materialization above its 512 MiB default unless the caller explicitly
-overrides it. Prefer a bounded, provenance-preserving source artifact or an online view transform
-for training; the override is an acknowledgement, not a memory guarantee.
+The CLI estimates dense multi-view memory in `--dry-run` and refuses materialization above its
+512 MiB default unless explicitly overridden. Prefer a bounded source artifact or the online view
+transform; an override is an acknowledgement, not a memory guarantee.
 
-The online path stores only reset-safe `[start, stop)` segments and materializes one selected
-window. Noise is keyed by seed plus absolute time/node/channel, so overlapping windows are exactly
-repeatable regardless of sampling order. On the full artifact, an eight-node 64-step window uses
-61,440 B for `x+mask`, 63,488 B including the repeated event target, and 252,416 B for all temporal
-multitask arrays. February train is divided into 36 reset-safe intervals. The source NPZ is still
-loaded in memory (about 305 MiB unnormalized or 521 MiB normalized peak RSS in the observed smoke),
-so this closes virtual-node expansion, not disk-streaming of the original source.
+The online path stores reset-safe `[start, stop)` segments and materializes one selected window.
+Noise is keyed by seed plus absolute time, node, and channel, so overlapping windows are repeatable
+regardless of sampling order. The source NPZ is still loaded in memory; this path avoids dense
+virtual-node expansion but is not a streaming reader for the original source.
 
 ```bash
 uv run --frozen python scripts/sim/run_online_virtual_views.py \
@@ -419,84 +405,15 @@ severity settings recur at each torque. The split therefore measures exploratory
 transfer only; it is not an unseen-machine, unseen-fault-instance or physical-topology protocol,
 and the adapter records it as `split_paper_eligible: false`.
 
-#### KAIST evaluation and replay validity
+#### KAIST replay boundary
 
-The original exploratory eight-episode replay selected a source-file segment uniformly. With
-only one Normal file among 15, the probability that eight independent episodes contain no Normal
-file is `(14/15)^8 = 57.58%`. This occurred for seeds 13 and 23: all 512 node targets were positive,
-so AUROC and AUPRC were undefined. Seed 7 happened to contain one Normal episode and had 448
-positive plus 64 negative targets. The historical path
-`runs/kaist_rl/_exploratory/gate_ppo.json` is no longer present in the current workspace, so its
-bytes cannot be revalidated. Its recorded aggregate treated an absent AUPRC as zero; neither that
-historical aggregate nor its method ordering can support a gate comparison.
-
-KAIST now records `binary_balanced_segment_then_uniform_offset` as its recommended replay policy.
-It alternates between all-Normal and all-fault reset-safe file segments, then selects an offset
-inside the chosen file. `--sampling-policy auto` consumes that provenance; for legacy processed
-artifacts without the field, it detects whether both the training and evaluation splits can
-support this policy. Evaluation rejects a target schedule without both classes, reports finite
-task-output coverage separately by class, and no longer substitutes zero for an undefined AUPRC.
-This is controlled class-balanced sampling, not a claim that the source population is balanced.
-
-The current stratified evaluator was also applied post hoc to the existing seed-23 supervised
-checkpoints under `runs/kaist_rl/_exploratory/{teacher,student}/seed_23/` without retraining. It
-selected 512 timesteps per split, giving 1,024 positive and 1,024 negative node targets; the
-validation-selected threshold was then frozen for test:
-
-| Checkpoint | Split | AUPRC | AUROC | Calibrated F1 |
-| --- | --- | ---: | ---: | ---: |
-| teacher | validation | 0.83999 | 0.77020 | 0.71214 |
-| teacher | test | 0.80693 | 0.72850 | 0.64479 |
-| student | validation | 0.72044 | 0.64698 | 0.68032 |
-| student | test | 0.62269 | 0.54515 | 0.66406 |
-
-The balanced random-AUPRC baseline is 0.5. By contrast, the old evenly-spaced evaluation had
-1,912 positive targets out of 2,048 (93.36%); its calibrated F1 of 0.96566 is exactly the
-all-positive F1 at that prevalence. The old teacher/student test AUPRC values of 0.97705/0.95019
-must therefore not be compared directly with the balanced values above. These results show that
-the teacher contains ranking signal and that the one-epoch student remains weak; they are not
-final model-quality results.
-
-#### Final exploratory gate-only replay artifact
-
-`runs/kaist_rl/_exploratory/gate_ppo_balanced.json` (current compacted-file SHA-256
-`5af6f62541fc4e25c48f343c219744aca69d61d1ecf68612cb1b55985db7d400`) contains 24 paired runs.
-Its `compaction.source_sha256` records the distinct pre-compaction source SHA-256
-`e4b77497da2bbfd745aa0283ae7f6839bb6d2db9a04f40518f4f3bc9bf5aa555`:
-three seeds, four gate-policy variants, two resource coefficients and eight PPO updates. Every
-evaluation uses eight 16-step episodes on four nodes and contains exactly 256 positive plus 256
-negative targets. Train/evaluation schedule hashes are paired across variants. Event bookkeeping
-is now finite in every run (`nonfinite_event_score_rate = 0`). Both replay and policy use a seeded
-virtual `random_connected` graph because KAIST publishes no physical graph.
-
-The task head is executed for only 29.69%--37.50% of targets. AUPRC is therefore conditional on
-finite, task-active outputs and must be read with the reported positive/negative prediction
-coverage; the reward additionally includes the fixed abstention penalty. Three-seed aggregate
-results are shown as means, with population standard deviation after `±`; each change is
-final minus the paired warm-start evaluation:
-
-| Gate policy | Resource coefficient | Final AUPRC | AUPRC change | Reward change | Utilization | Task-active rate |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| IPPO direct | 0.00 | 0.56552 ± 0.01109 | -0.00451 | +0.00464 | 0.40227 | 0.32227 |
-| IPPO direct | 0.05 | 0.56627 ± 0.01049 | -0.00375 | +0.00200 | 0.40209 | 0.31966 |
-| IPPO latent-2 | 0.00 | 0.56112 ± 0.01032 | -0.00233 | -0.00004 | 0.44473 | 0.37500 |
-| IPPO latent-2 | 0.05 | 0.56077 ± 0.00983 | -0.00268 | -0.00004 | 0.44473 | 0.37500 |
-| RMAPPO direct | 0.00 | 0.56595 ± 0.01071 | -0.00408 | +0.00283 | 0.40272 | 0.31901 |
-| RMAPPO direct | 0.05 | 0.56621 ± 0.01050 | -0.00382 | +0.00176 | 0.40238 | 0.31836 |
-| RMAPPO latent-2 | 0.00 | 0.56029 ± 0.01076 | -0.00317 | -0.00007 | 0.44473 | 0.37500 |
-| RMAPPO latent-2 | 0.05 | 0.56154 ± 0.01083 | -0.00192 | -0.00002 | 0.44473 | 0.37500 |
-
-The artifact's mechanical exploratory Pareto filter selects IPPO-direct at coefficient 0.05, but
-the differences are smaller than the between-seed standard deviations and every mean AUPRC
-change from the warm start is negative. Latent interventions are also cautionary: shuffling has
-approximately zero reward effect, while freezing, zeroing or replacing the latent with neutral
-gates improves mean reward by about 0.031, 0.052 and 0.063 respectively. Thus this run validates
-the paired, balanced gate-training plumbing and proxy resource accounting only. It does not
-establish a best MARL algorithm, useful learned role semantics, convergence, real-topology
-transfer, MCU latency/memory/energy, or final task quality. Message and task content remain frozen
-from the supervised warm start; PPO optimizes only five stochastic resource gates. The `rmappo`
-labels identify the centralized-critic variant in this minimal experiment, not a canonical RMAPPO
-implementation claim.
+Uniform source-file sampling is invalid here because each split has one Normal file and fourteen
+fault files; short schedules often contain only one class. The retained replay path therefore uses
+`binary_balanced_segment_then_uniform_offset`, rejects a schedule without both classes, and reports
+task-output coverage by class instead of replacing an undefined AUPRC with zero. This is controlled
+sampling, not a claim that the source population is balanced. Historical supervised and PPO
+results are exploratory, closed, and available only through `EXPERIMENT_INDEX.jsonl`; they do not
+establish a best MARL method, role semantics, convergence, physical topology, or MCU behavior.
 
 `kaist_point1_virtual16` additionally turns one real Point1 stream into 16 causal views. This is a
 domain-randomization experiment, not a claim that the machine had 16 accelerometers.

@@ -349,6 +349,28 @@ def test_replay_advantages_match_critic_information_boundary() -> None:
     torch.testing.assert_close(ippo_returns, local)
 
 
+def test_replay_advantages_stop_at_terminal_boundary() -> None:
+    team = torch.tensor([[1.0], [1.0]])
+    local = team.unsqueeze(-1)
+    dones = torch.tensor([[False], [True]])
+    values = torch.zeros(2, 1)
+    bootstrap = torch.zeros(1, 1)
+
+    advantages, returns = replay_advantages(
+        "rmappo",
+        team,
+        local,
+        values,
+        bootstrap,
+        dones,
+        gamma=1.0,
+        gae_lambda=1.0,
+    )
+
+    torch.testing.assert_close(advantages, torch.tensor([[[2.0]], [[1.0]]]))
+    torch.testing.assert_close(returns, torch.tensor([[2.0], [1.0]]))
+
+
 def test_ippo_and_rmappo_one_update_use_paired_real_windows() -> None:
     cfg = _config()
     state = _warm_start(cfg)

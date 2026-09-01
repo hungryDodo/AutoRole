@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +18,13 @@ EXCLUDED_PARTS = {
     "node_modules",
 }
 MAX_HANDWRITTEN_LINES = 600
+TEST_SUITE_VARIABLES = (
+    "UNIT_TESTS",
+    "INTEGRATION_TESTS",
+    "HARDWARE_TESTS",
+    "CONFIRMATORY_TESTS",
+    "LONG_TESTS",
+)
 
 
 def _is_handwritten_code(path: Path) -> bool:
@@ -82,6 +90,35 @@ def test_only_one_experiment_index_exists_in_active_tree() -> None:
         if not any(part in EXCLUDED_PARTS for part in path.parts)
     ]
     assert indexes == [ROOT / "EXPERIMENT_INDEX.jsonl"]
+
+
+def test_every_retained_test_has_exactly_one_suite() -> None:
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    assignments: dict[str, list[str]] = {}
+    for variable in TEST_SUITE_VARIABLES:
+        match = re.search(
+            rf"^{variable}\s*:=\s*\\\n(?P<body>(?:\t.*(?:\\\n|\n))+)",
+            makefile,
+            flags=re.MULTILINE,
+        )
+        assert match is not None, f"missing explicit {variable} assignment"
+        assignments[variable] = re.findall(r"tests/test_[A-Za-z0-9_]+\.py", match.group("body"))
+
+    owners: dict[str, list[str]] = {}
+    for variable, paths in assignments.items():
+        for path in paths:
+            owners.setdefault(path, []).append(variable)
+
+    retained = {
+        path.relative_to(ROOT).as_posix()
+        for path in (ROOT / "tests").glob("test_*.py")
+    }
+    assert set(owners) == retained, (
+        f"unclassified={sorted(retained - set(owners))}; "
+        f"missing_files={sorted(set(owners) - retained)}"
+    )
+    duplicate = {path: suites for path, suites in owners.items() if len(suites) != 1}
+    assert not duplicate, f"tests assigned to multiple suites: {duplicate}"
 
 
 def test_privileged_hardware_runner_uses_numeric_device_group_ids() -> None:

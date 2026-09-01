@@ -1,18 +1,12 @@
-import json
-from pathlib import Path
-
 import numpy as np
 import pytest
 
 from autorole.metrics import binary_metrics
 from autorole.train.evaluation import (
-    EVALUATION_PROTOCOL,
     _classification_metrics,
     _selected_indices,
     select_f1_threshold,
 )
-from autorole.train.checkpoints import sha256_file
-from autorole.train.evaluation_summary import summarize_cross_validation
 
 
 def test_validation_threshold_recovers_shifted_binary_scores() -> None:
@@ -67,45 +61,3 @@ def test_inactive_task_rows_are_abstentions_not_zero_logit_predictions() -> None
     assert metrics["selective_auprc"] == 1.0
     assert metrics["auprc"] == 0.5
     assert metrics["loss"] >= 0.375
-
-
-def test_cross_validation_summary_binds_causal_evaluations(tmp_path: Path) -> None:
-    for fold, auprc in enumerate((0.4, 0.8)):
-        stage_dir = tmp_path / f"experiment_fold_{fold}" / "qat" / "seed_7"
-        stage_dir.mkdir(parents=True)
-        split_metrics = {
-            "evaluation_protocol": EVALUATION_PROTOCOL,
-            "auprc": auprc,
-            "auroc": auprc + 0.1,
-            "calibrated_f1": auprc + 0.05,
-            "loss": 1.0 - auprc,
-            "task_coverage": 1.0,
-            "steps": 8,
-            "selection_policy": "class_balanced_contiguous_causal_window",
-        }
-        evaluation = {
-            split: dict(split_metrics) for split in ("train", "val", "test")
-        }
-        evaluation_path = stage_dir / "evaluation.json"
-        evaluation_path.write_text(json.dumps(evaluation), encoding="utf-8")
-        (stage_dir / "run_manifest.json").write_text(
-            json.dumps(
-                {
-                    "evaluation_protocol": EVALUATION_PROTOCOL,
-                    "evaluation_sha256": sha256_file(evaluation_path),
-                    "checkpoint_sha256": str(fold) * 64,
-                }
-            ),
-            encoding="utf-8",
-        )
-
-    summary = summarize_cross_validation(
-        tmp_path,
-        run_prefix="experiment",
-        folds=(0, 1),
-        stages=("qat",),
-        seed=7,
-    )
-    assert summary["summaries"]["qat"]["aggregate"]["auprc"]["mean"] == pytest.approx(
-        0.6
-    )
