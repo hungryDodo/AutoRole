@@ -26,6 +26,9 @@ from autorole.data.p1r_flocklab_cross_month import (
 
 @dataclass(frozen=True)
 class OnlineFeedbackConfig:
+    task_id: str
+    policy_name: str
+    index_variant: str
     evaluation_months: tuple[tuple[str, int], ...]
     cases_per_month: int
     min_static_improvement: float
@@ -40,6 +43,20 @@ class OnlineFeedbackConfig:
     route_command_link_hops_per_source_test: int
 
     def validate(self) -> None:
+        accepted = {
+            (
+                "flocklab_reset_kl_ucb_consumed_months_pilot_v1",
+                "reset_kl_ucb_c0",
+                "log_t",
+            ),
+            (
+                "flocklab_kl_ucb_plus_consumed_months_pilot_v1",
+                "reset_kl_ucb_plus",
+                "log_t_over_n",
+            ),
+        }
+        if (self.task_id, self.policy_name, self.index_variant) not in accepted:
+            raise ValueError("online-feedback policy identity changed")
         if self.evaluation_months != (("2019-10", 130), ("2019-11", 108)):
             raise ValueError("online-feedback pilot must remain on consumed October/November")
         if self.cases_per_month != 6 or self.min_positive_cases != 4:
@@ -65,11 +82,25 @@ class OnlineFeedbackConfig:
 
 def load_online_feedback_config(path: str | Path) -> OnlineFeedbackConfig:
     document = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(document, dict) or document.get("schema") != (
-        "autorole.flocklab_reset_kl_ucb_consumed_pilot.v1"
-    ):
+    if not isinstance(document, dict):
         raise ValueError("invalid FlockLab online-feedback schema")
-    if document.get("task_id") != "flocklab_reset_kl_ucb_consumed_months_pilot_v1":
+    identities = {
+        "autorole.flocklab_reset_kl_ucb_consumed_pilot.v1": (
+            "flocklab_reset_kl_ucb_consumed_months_pilot_v1",
+            "reset_kl_ucb_c0",
+            "log_t",
+        ),
+        "autorole.flocklab_kl_ucb_plus_consumed_pilot.v1": (
+            "flocklab_kl_ucb_plus_consumed_months_pilot_v1",
+            "reset_kl_ucb_plus",
+            "log_t_over_n",
+        ),
+    }
+    identity = identities.get(document.get("schema"))
+    if identity is None:
+        raise ValueError("invalid FlockLab online-feedback schema")
+    task_id, policy_name, index_variant = identity
+    if document.get("task_id") != task_id:
         raise ValueError("invalid FlockLab online-feedback task identity")
     source, recipe = document.get("source"), document.get("recipe")
     policy, evaluation = document.get("policy"), document.get("evaluation")
@@ -100,19 +131,31 @@ def load_online_feedback_config(path: str | Path) -> OnlineFeedbackConfig:
     if recipe != expected_recipe:
         raise ValueError("FlockLab online-feedback July recipe changed")
     expected_policy = {
-        "name": "reset_kl_ucb_c0",
+        "name": policy_name,
         "reward_range": [0.0, 1.0],
         "initialization": "pull_each_july_fit_ranked_candidate_once",
-        "index": "max_q_where_n_bernoulli_kl_empirical_mean_q_le_log_t",
-        "exploration_c": 0.0,
+        "index": (
+            "max_q_where_n_bernoulli_kl_empirical_mean_q_le_log_t"
+            if index_variant == "log_t"
+            else "max_q_where_n_bernoulli_kl_empirical_mean_q_le_log_t_over_n"
+        ),
         "reset": "each_evaluation_month_starts_with_empty_reward_history",
         "update": "only_the_selected_route_reward_after_the_action",
         "tie_break": "lowest_relay_node_id",
-        "primary_source": "https://proceedings.mlr.press/v19/garivier11a.html",
+        "primary_source": (
+            "https://proceedings.mlr.press/v19/garivier11a.html"
+            if index_variant == "log_t"
+            else "https://www.jmlr.org/papers/volume25/21-0916/21-0916.pdf"
+        ),
     }
+    if index_variant == "log_t":
+        expected_policy["exploration_c"] = 0.0
     if policy != expected_policy or evaluation.get("promotion_only") is not True:
         raise ValueError("FlockLab KL-UCB policy contract changed")
     config = OnlineFeedbackConfig(
+        task_id=task_id,
+        policy_name=policy_name,
+        index_variant=index_variant,
         evaluation_months=month_rows,
         cases_per_month=int(evaluation["cases_per_month"]),
         min_static_improvement=float(evaluation["min_static_improvement"]),
@@ -163,6 +206,20 @@ def kl_ucb_index(mean: float, count: int, decision_number: int) -> float:
     return low
 
 
+def kl_ucb_plus_index(mean: float, count: int, decision_number: int) -> float:
+    if not 0.0 <= mean <= 1.0 or count <= 0 or decision_number < count:
+        raise ValueError("invalid KL-UCB+ index inputs")
+    budget = max(0.0, math.log(decision_number / count)) / count
+    low, high = float(mean), 1.0
+    for _ in range(48):
+        middle = (low + high) / 2.0
+        if _bernoulli_kl(mean, middle) <= budget:
+            low = middle
+        else:
+            high = middle
+    return low
+
+
 def _path_success(matrix: np.ndarray, source: int, relay: int, sink: int) -> float:
     value = float(matrix[source, relay] * matrix[relay, sink])
     if not math.isfinite(value) or not 0.0 <= value <= 1.0:
@@ -176,10 +233,14 @@ def roll_reset_kl_ucb(
     sink: int,
     pools: Mapping[int, tuple[int, ...]],
     *,
+    index_variant: str = "log_t",
     shuffle_update_identity: bool = False,
 ) -> ArmRollout:
     if prr.ndim != 3 or len(prr) < 3 or not sources:
         raise ValueError("invalid KL-UCB rollout matrix")
+    if index_variant not in {"log_t", "log_t_over_n"}:
+        raise ValueError("unknown KL-UCB index variant")
+    index_function = kl_ucb_index if index_variant == "log_t" else kl_ucb_plus_index
     histories = {source: [[] for _ in pools[source]] for source in sources}
     relay_rows: list[tuple[int, ...]] = []
     reward_rows: list[tuple[float, ...]] = []
@@ -194,7 +255,7 @@ def roll_reset_kl_ucb(
                 index = time
             else:
                 scores = tuple(
-                    kl_ucb_index(float(np.mean(values)), len(values), time + 1)
+                    index_function(float(np.mean(values)), len(values), time + 1)
                     for values in histories[source]
                 )
                 index = min(
@@ -211,7 +272,8 @@ def roll_reset_kl_ucb(
         for source, index, reward in zip(sources, indices, rewards):
             update = (index + 1) % 3 if shuffle_update_identity else index
             histories[source][update].append(reward)
-    name = "kl_ucb_identity_shuffle" if shuffle_update_identity else "reset_kl_ucb"
+    base_name = "reset_kl_ucb" if index_variant == "log_t" else "reset_kl_ucb_plus"
+    name = f"{base_name}_identity_shuffle" if shuffle_update_identity else base_name
     losses = tuple(1.0 - float(np.mean(row)) for row in reward_rows)
     return ArmRollout(name, losses, tuple(relay_rows), tuple(reward_rows))
 
@@ -320,9 +382,20 @@ def run_consumed_month_pilot(
             trace,
             CrossMonthConfig(evaluation_month=month, evaluation_tests=expected_tests),
         )
-        candidate = roll_reset_kl_ucb(trace.prr, recipe.sources, recipe.sink, pools)
+        candidate = roll_reset_kl_ucb(
+            trace.prr,
+            recipe.sources,
+            recipe.sink,
+            pools,
+            index_variant=config.index_variant,
+        )
         shuffled = roll_reset_kl_ucb(
-            trace.prr, recipe.sources, recipe.sink, pools, shuffle_update_identity=True
+            trace.prr,
+            recipe.sources,
+            recipe.sink,
+            pools,
+            index_variant=config.index_variant,
+            shuffle_update_identity=True,
         )
         hindsight = _hindsight_static(trace, recipe, pools)
         old_arms = old.evaluation
@@ -363,6 +436,11 @@ def run_consumed_month_pilot(
         schedule_change = float(np.mean(candidate_relays != static_relays))
         action_change = float(np.mean(candidate_relays[1:] != candidate_relays[:-1]))
         work = _modeled_work(len(recipe.sources), expected_tests, config)
+        feedback_arm_names = (
+            ("reset_kl_ucb", "kl_ucb_identity_shuffle")
+            if config.index_variant == "log_t"
+            else ("reset_kl_ucb_plus", "reset_kl_ucb_plus_identity_shuffle")
+        )
         checks = {
             "static_improvement": static_gain >= config.min_static_improvement,
             "static_block_interval": (
@@ -407,7 +485,7 @@ def run_consumed_month_pilot(
                 name: dict(work)
                 for name in (
                     "static", "round_robin", "local_feedback",
-                    "reset_kl_ucb", "kl_ucb_identity_shuffle",
+                    *feedback_arm_names,
                 )
             },
             "privileged": {
@@ -422,13 +500,18 @@ def run_consumed_month_pilot(
             "source_audit": trace.audit,
         }
     return {
-        "schema": "autorole.flocklab_reset_kl_ucb_consumed_result.v1",
-        "task_id": "flocklab_reset_kl_ucb_consumed_months_pilot_v1",
-        "decision": (
-            "PROMOTE_RESET_KL_UCB_TO_FRESH_MONTH"
-            if all_pass
-            else "REJECT_RESET_KL_UCB_CONSUMED_PILOT"
+        "schema": (
+            "autorole.flocklab_reset_kl_ucb_consumed_result.v1"
+            if config.index_variant == "log_t"
+            else "autorole.flocklab_kl_ucb_plus_consumed_result.v1"
         ),
+        "task_id": config.task_id,
+        "decision": {
+            ("reset_kl_ucb_c0", True): "PROMOTE_RESET_KL_UCB_TO_FRESH_MONTH",
+            ("reset_kl_ucb_c0", False): "REJECT_RESET_KL_UCB_CONSUMED_PILOT",
+            ("reset_kl_ucb_plus", True): "PROMOTE_KL_UCB_PLUS_TO_FRESH_MONTH",
+            ("reset_kl_ucb_plus", False): "REJECT_KL_UCB_PLUS_CONSUMED_PILOT",
+        }[(config.policy_name, all_pass)],
         "promotion_only": True,
         "confirmation_evidence": False,
         "config": asdict(config),
@@ -450,6 +533,7 @@ def run_consumed_month_pilot(
             "selected_reward_available_only_after_action": True,
             "december_or_later_opened": False,
             "matched_work_is_modeled_not_energy": True,
+            "index_variant": config.index_variant,
         },
     }
 
@@ -457,6 +541,7 @@ def run_consumed_month_pilot(
 __all__ = [
     "OnlineFeedbackConfig",
     "kl_ucb_index",
+    "kl_ucb_plus_index",
     "load_online_feedback_config",
     "roll_reset_kl_ucb",
     "run_consumed_month_pilot",

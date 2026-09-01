@@ -3,7 +3,7 @@ updated_at: "2026-09-01T10:24:00-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 7d3ff3d8660828cd973770b73d074ef2abbe8281
+head: 28f1258a8bde4504bc061fd8e7580ca21d9148bc
 active_thesis: >-
   Determine whether the FlockLab month-to-month reversal is a non-stationarity problem that a
   causal online-feedback controller can track, rather than evidence that link adaptation itself is
@@ -125,6 +125,10 @@ method_sources:
     accessed: "2026-09-01"
     supports: Adaptive-window bandits can discard stale observations under global abrupt or gradual change without permanently sacrificing stationary performance.
     consequence: Reserve adaptive shrinking/resetting as the next mechanism only if the simpler reset KL-UCB pilot leaves a reproducible within-month drift gap.
+  - url: https://arxiv.org/abs/1903.07839
+    accessed: "2026-09-01"
+    supports: KL-UCB+ replaces t with t/N_i in the confidence bound, has an asymptotic guarantee for bounded rewards, and was introduced to reduce KL-UCB's empirical exploration cost.
+    consequence: Isolate that count-normalized exploration term before adding a change detector, with all data, feedback, action, and promotion rules unchanged.
 ranked_hypotheses:
   - rank: 1
     hypothesis: The reset KL-UCB failure is finite-horizon over-exploration; KL-UCB+ can retain causal adaptation while reducing repeated pulls of weak relays.

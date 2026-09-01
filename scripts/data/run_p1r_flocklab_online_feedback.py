@@ -110,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({
             "ready": True,
             "consumed_months": dict(config.evaluation_months),
-            "policy": "reset_kl_ucb_c0",
+            "policy": config.policy_name,
             "confirmation_evidence": False,
             "december_or_later_opened": False,
             "writes_output": False,
