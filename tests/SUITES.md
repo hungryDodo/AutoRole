@@ -32,6 +32,11 @@ The OPPORTUNITY historical-core replay config, strict result derivation, S1/S2-o
 non-writing CLI are unit tests in `test_p1r_opportunity_pair_replay.py`. The multi-minute nested
 OOF replay itself is an explicit evidence run and is never part of a test suite.
 
+The MHEALTH multi-rate compute-acquisition recipe, reset-safe windows, local-only shared bidder,
+counterfactual utility extraction, alignment control, and non-writing CLI are unit tests in
+`test_mhealth_compute_acquisition.py`. Its nested LOSO pilot is an explicit bounded evidence run,
+not a test-suite workload.
+
 Hardware-host tests use fixtures and subprocess construction; they do not authorize flashing,
 powering, BLE activity, or measurement. Long-run and confirmatory names describe test scope, not
 permission to regenerate evidence.

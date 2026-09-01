@@ -1,13 +1,14 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T08:34:10-07:00"
-status: EVIDENCE_COMPLETE
-phase: SCIENTIFICALLY_EXHAUSTED_CLOSURE
+updated_at: "2026-09-01T09:20:03-07:00"
+status: ACTIVE
+phase: P1R_MULTI_RATE_COMPUTE_ACQUISITION_PILOT
 branch: research/p1-data-semantics-20260901
-head: d5dacff6eed9df3423823b77d06a87bfb38fbc76
+head: 49f4a84963e82f2e1180f75be5c50b7159bf369b
 active_thesis: >-
-  The original adaptive-collaboration thesis and its highest-value spatial, fault, real-link,
-  non-additive selector, and Runtime successors are scientifically exhausted under their tested
-  source, information, and work boundaries; preserve the reusable infrastructure and negative evidence.
+  Test whether homogeneous wearable nodes can use a shared local value bidder to allocate one rich
+  compute path only when its paid tiny inference predicts material task value. This multi-rate
+  compute-acquisition route follows the large cross-source oracle headroom that the previous
+  dynamicity floor prematurely stopped, without reopening failed spatial reporter heuristics.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -23,6 +24,7 @@ supported_claims:
   - The fresh November confirmation is complete on 108 snapshots with the unchanged recipe and matched work; it provides a decisive cross-month generalization test.
   - The previously unreported OPPORTUNITY two-dimensional symmetric bilinear core was replayed on exact S1/S2 nested OOF data under a new diagnostic identity, with no S3/S4 access or sweep.
   - The Runtime audit finds that the 0.8303x and 0.7062x/0.7082x positives share artifact SHA 6b55be26 and model seed 8821; the only additional lowering on that same artifact reached 0.9982x and failed its frozen threshold.
+  - With sensing and payload fixed, exact-K1 rich compute has 41.23% PAMAP2 and 62.87% MHEALTH outcome-aware oracle gain, with 6/6 subject directions on both sources; no legal learned bidder was executed because schedule change was only 9.89% and 10.70% versus an old 15% floor.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -37,7 +39,10 @@ rejected_claims:
   - The July-frozen FlockLab mechanism generalizes across later months: November gain is 10.96%, its block interval crosses zero, and only 3/6 blocks win.
   - The frozen OPPORTUNITY non-additive pair mechanism recovers the illegal-oracle gap: it loses 2.3889% to static, wins 0/12 runs and 0/6 folds, and recovers -14.82% of the 16.12% oracle headroom.
   - Existing one-board Runtime gains establish a multi-model or whole-system Runtime contribution; all matched positives are one artifact/family, with no RF, measured energy, or second-model closure.
-unresolved_claims: []
+unresolved_claims:
+  - Whether a shared node-local bidder trained only on nested OOF tiny-output state can recover useful exact-K1 rich-compute allocation value without labels, peer features, or free global telemetry.
+  - Whether any MHEALTH pilot signal replicates under the identical mechanism on PAMAP2 before opening held subjects or adding network/runtime claims.
+  - Whether low-frequency allocation changes are a useful persistent multi-rate resource state rather than evidence that adaptation is unnecessary.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
@@ -83,18 +88,50 @@ method_sources:
     accessed: "2026-09-01"
     supports: Attention-based set models can represent interactions that independent element scoring plus pooling misses.
     consequence: Test the already frozen symmetric bilinear interaction before declaring the additive OPPORTUNITY failures exhaustive.
-ranked_hypotheses: []
+  - url: https://proceedings.mlr.press/v89/zhu19d.html
+    accessed: "2026-09-01"
+    supports: A shared local gate can screen redundant node transmissions using only each device's own observation while a fusion center combines the retained compressed outputs.
+    consequence: Train one shared local rich-compute value bidder and keep peer observations out of every node's decision input.
+  - url: https://proceedings.mlr.press/v235/valancius24a.html
+    accessed: "2026-09-01"
+    supports: Acquisition-conditioned oracles estimate expected downstream loss from already acquired values instead of cheating with labels or unacquired features.
+    consequence: Generate bidder targets from nested train-only OOF counterfactuals and evaluate deployment using only paid tiny-path state.
+  - url: https://arxiv.org/abs/2509.01926
+    accessed: "2026-09-01"
+    supports: Correlated-source scheduling can use age and learned bandit feedback without observing current source values.
+    consequence: Retain non-stationary FlockLab/AoI scheduling as a second route if compute acquisition lacks legal observability.
+  - url: https://www.microsoft.com/en-us/research/publication/combinatorial-semi-bandit-in-the-non-stationary-environment/
+    accessed: "2026-09-01"
+    supports: Parameter-free combinatorial semi-bandits can adapt to switching or drifting reward distributions without knowing the variation budget in advance.
+    consequence: Do not infer that the frozen July link rule exhausts online adaptation; require a separately bounded online-feedback pilot if promoted.
+ranked_hypotheses:
+  - rank: 1
+    hypothesis: Rare activity-dependent switches can make a shared local rich-compute bidder valuable even though the oracle changes node on only about ten percent of windows.
+    smallest_test: Nested-LOSO MHEALTH S1-S6 pilot with three shared tiny forwards, one shared rich forward, and one scalar bid per node; no S7-S10 access.
+    stop_rule: Stop this mechanism if it fails to improve the strongest executable static/entropy/round-robin whole arm by 5% with at least 5/6 subject wins or fails alignment controls.
+  - rank: 2
+    hypothesis: Sequential acquisition from one paid anchor observation can recover OPPORTUNITY pair headroom that simultaneous additive and bilinear selectors miss.
+    smallest_test: S1/S2 nested-run approximate acquisition-conditioned K=2 policy with a fixed first reporter and conditioned second reporter.
+    stop_rule: Stop if anchor-constrained causal opportunity is below 3% or the deployable policy wins fewer than 9/12 runs and 5/6 folds.
+  - rank: 3
+    hypothesis: FlockLab's month drift needs online non-stationary feedback adaptation rather than another frozen EMA rule.
+    smallest_test: July-fit parameter-free discounted/sliding-window bandit replay on October development with November retained only for a newly frozen decision if development is strong.
+    stop_rule: Stop before fresh access if no online policy beats the strongest frozen whole control under identical feedback and task-link accounting.
 current_experiment:
-  id: scientific-exhaustion-closure-v1
-  hypothesis: No remaining indexed route has both an untested legal mechanism and enough source-bound headroom to justify another bounded pilot.
-  failure_mechanism: Static saturation, weak fault opportunity, non-replicating link dynamics, non-realizable OPPORTUNITY schedules, and one-artifact Runtime evidence remove the remaining causal and systems seams.
-  information_set: All indexed Task A, Task B, FlockLab, OPPORTUNITY, Q7, and one-board Runtime evidence; no new outcome partition or physical action.
-  primary_metric: Presence of a materially new information/mechanism seam with at least 15% source-bound headroom and a matched legal baseline.
-  matched_baseline: The strongest whole-arm static/direct/analytic controls and exact Runtime scalar baselines already indexed for each route.
-  criterion: Close when the final non-additive selector fails and Runtime positives do not span a second representative model or whole-system evidence.
-  maximum_pilot_cost: Completed; no further sweep, learner, fresh partition, Q7, BLE, PPK2, or hardware run.
-  last_decision: SCIENTIFICALLY_EXHAUSTED_CLOSURE
+  id: mhealth-shared-local-compute-acquisition-pilot-v1
+  hypothesis: A shared bidder can predict which one of three nodes benefits from rich temporal compute using only that node's paid tiny features and logits.
+  failure_mechanism: The old family stopped on an arbitrary 15% switching floor after running only entropy; it never tested learned legal observability despite 62.87% MHEALTH oracle gain.
+  smallest_decisive_experiment: Six outer held-subject cases; within each, inner LOSO tiny/rich models create OOF per-node utility targets, then one fixed shared bidder selects exact-K1 on the outer-held subject.
+  information_set: Own normalized nine tiny moment features, own 12 tiny log-probabilities, entropy, margin, public clock, and shared bidder weights; no label, peer feature/logit, rich output, future, held-subject fit, or sealed subject.
+  primary_metric: Equal-subject macro balanced error of the candidate exact-K1 whole arm.
+  matched_baseline: Strongest whole executable arm among outer-train static K1, shared local tiny-entropy K1, and round-robin K1, with identical sensing and tiny/rich classifier work.
+  criterion: Require at least 5% aggregate gain, 5/6 subject wins, at least 20% recovery of the same-window oracle gap, at least 2% action change, and loss of at least half the candidate gain under within-segment action shift; otherwise reject before PAMAP2, held subjects, networking, Q7, or hardware.
+  maximum_pilot_cost: One deterministic CPU-only MHEALTH S1-S6 nested LOSO run; 72 fixed tiny/rich fits plus six shared bidder fits, no hyperparameter sweep, one thread, and no S7-S10 member access.
+  last_decision: IMPLEMENTED_AND_UNIT_VALIDATED_READY_FOR_ONE_CLEAN_PILOT
 hard_blockers: []
-independent_work_available: []
+independent_work_available:
+  - Implement and unit-test the MHEALTH shared local compute-acquisition pilot.
+  - Run the exact pilot from a clean committed tree and index either outcome.
+  - Replicate on PAMAP2 only after the MHEALTH gate passes.
 next_action: >-
-  No automatic research continuation remains. Preserve the indexed evidence and reusable code; begin again only from a materially new owner-defined question or a separate physical-hardware task.
+  Commit the validated bounded MHEALTH nested-LOSO bidder and clean-tree runner, then run exactly one pilot without opening subjects 7-10 and index either outcome.

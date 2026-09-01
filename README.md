@@ -5,10 +5,10 @@ share one local quantized model. Nodes can behave differently because they obser
 sensor values, mailbox messages, link state, and local history—not because they carry per-node
 trainable weights.
 
-The autonomous continuation is evidence-complete with a scientifically exhausted closure of the
-current adaptive-collaboration thesis and its highest-value successors. No scientific, training,
-firmware, hardware, or PPK2 run is implied by the presence of an entry point; start a new campaign
-only from a materially new owner-defined question.
+The autonomous continuation is active again after the earlier exhaustion conclusion proved too
+narrow. The current bounded route tests shared local value bidding for multi-rate compute
+acquisition on real wearable sources. No firmware, hardware, BLE, or PPK2 run is implied by the
+presence of an entry point; the exact software-only boundary lives in the active research state.
 
 ## Start here
 

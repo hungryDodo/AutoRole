@@ -13,12 +13,12 @@ only the matching rows or artifacts.
 
 ## Current boundary
 
-The authorized continuation reached the evidence-complete, scientifically exhausted closure in
-`ACTIVE_RESEARCH_STATE.yaml`. Until the owner gives a materially new task, do not start another
-research campaign, training run, fresh evaluation, paper effort, simulator redesign, firmware
-execution, board action, or PPK2 capture. Read-only inspection and small deterministic engineering
-checks remain allowed; remote publication/push and other irreversible actions still require direct
-owner authority.
+The owner has reopened autonomous iteration after rejecting the previous exhaustion conclusion.
+Read `ACTIVE_RESEARCH_STATE.yaml` for the one active hypothesis, bounded experiment, evidence
+boundary, and exact next action. Continue through negative results by researching and testing
+materially different successors; do not reopen a failed mechanism through threshold-only tuning.
+Physical board/PPK2 actions, remote publication/push, purchases, and other irreversible actions
+still require direct owner authority.
 
 ## Repository rules
 

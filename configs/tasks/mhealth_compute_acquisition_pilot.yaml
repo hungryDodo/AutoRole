@@ -1,0 +1,79 @@
+schema: autorole.mhealth_compute_acquisition_pilot.v1
+task_id: mhealth-shared-local-compute-acquisition-pilot-v1
+source:
+  dataset: mhealth
+  archive_sha256: 16ad0ce709f3f00df18f348610d15bce0884b79e2143f57f446493673f02b8e0
+  opened_subjects: [1, 2, 3, 4, 5, 6]
+  forbidden_subjects: [7, 8, 9, 10]
+  nodes: [CHEST, LEFT_ANKLE, RIGHT_WRIST]
+  channels: [accel_x, accel_y, accel_z]
+task:
+  label: activity
+  activity_ids: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  window_steps: 64
+  window_stride: 64
+  reset_on: [subject_boundary, unlabeled_gap, activity_change]
+  primary_metric: equal_subject_macro_balanced_error
+models:
+  normalization: outer_train_subjects_only
+  temporal_bins: 8
+  tiny:
+    input_dim: 9
+    hidden: 0
+    output_dim: 12
+    parameters: 120
+    macs_per_node: 108
+  rich:
+    input_dim: 72
+    hidden: 64
+    output_dim: 12
+    parameters: 5452
+    macs_per_node: 5376
+  epochs: 20
+  batch_size: 512
+  learning_rate: 0.003
+  weight_decay: 0.0001
+  base_seed: 20260826
+  selector_seed: 20260901
+selector:
+  type: shared_local_oof_value_bidder
+  outer_split: leave_one_subject_out
+  utility_targets: inner_leave_one_subject_out
+  input:
+    - own_normalized_tiny_moments
+    - own_tiny_log_probabilities
+    - own_tiny_entropy
+    - own_tiny_top1_margin
+    - public_window_phase
+  forbidden_input:
+    - current_activity_label
+    - peer_features
+    - peer_logits
+    - current_rich_output
+    - future_values
+    - held_subject_fit_rows
+    - sealed_subjects
+  hidden: 32
+  epochs: 40
+  batch_size: 1024
+  learning_rate: 0.003
+  weight_decay: 0.0001
+  target: negative_counterfactual_fused_cross_entropy
+  action: exact_k1_rich_node
+  seed_derivation: outer_base_exact_inner_base_plus_outer_times_1000_plus_inner_rich_plus_10000
+controls:
+  executable: [outer_train_static_k1, tiny_entropy_k1, round_robin_k1]
+  diagnostic: [all_tiny, all_rich, held_subject_best_fixed_k1, same_window_label_oracle_k1]
+  alignment: within_segment_nonzero_action_shift
+gate:
+  minimum_relative_gain: 0.05
+  minimum_subject_wins: 5
+  total_subjects: 6
+  minimum_oracle_headroom_recovery: 0.20
+  minimum_action_change_fraction: 0.02
+  minimum_shift_removed_gain_fraction: 0.50
+  historical_reproduction_tolerance: 1.0e-9
+decision:
+  pass: REPLICATE_SHARED_LOCAL_COMPUTE_ACQUISITION_ON_PAMAP2
+  fail: REJECT_SHARED_LOCAL_COMPUTE_ACQUISITION_V1
+  scope: train_only_exploratory_task_headroom_no_network_or_hardware
