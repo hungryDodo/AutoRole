@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T10:31:16-07:00"
+updated_at: "2026-09-01T10:39:27-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: a560e9d63e603bf90218087fdb223ddbe81e8c61
+head: 39416c3217ad6a68177b8811f151c969091a3486
 active_thesis: >-
   Determine whether the FlockLab month-to-month reversal is a non-stationarity problem that a
   causal online-feedback controller can track, rather than evidence that link adaptation itself is
@@ -31,6 +31,7 @@ supported_claims:
   - Reset c=0 KL-UCB materially improves both consumed FlockLab months using selected-route-only feedback: 43.05%/16.44% versus static and 10.46%/6.15% versus the old EMA arm on October/November.
   - The reset KL-UCB reward-identity shuffle is 43-45% worse at identical modeled work, confirming that route-specific causal feedback—not schedule churn alone—carries useful signal.
   - KL-UCB+ passes every frozen consumed-month promotion check without adding information or work: 42.92%/18.62% gain over July-static and 10.26%/8.60% over the old EMA arm on October/November, with positive six-block lower bounds and 6/6 then 5/6 block wins.
+  - The official Zenodo record identifies the unopened December preprocessed archive as 2,820,597 bytes with MD5 150a215edaf2909d0707377b37fd40d4; this outer identity, the 24-node roster, and the one-run scientific gate are now frozen before archive access.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -90,7 +91,7 @@ method_sources:
   - url: https://zenodo.org/records/3731498
     accessed: "2026-09-01"
     supports: The final FlockLab link-quality release includes October 2019 and identifies its platform CSV archives and CC-BY source record.
-    consequence: Use July only to freeze the existing method and reserve the complete October archive for a single cross-month evaluation after structural preflight.
+    consequence: Use the official per-file identity to freeze each later-month boundary before access; December is reserved for one no-retune KL-UCB+ confirmation after a structure-only preflight.
   - url: https://doi.org/10.1214/aos/1176347265
     accessed: "2026-09-01"
     supports: Resampling contiguous blocks, rather than individual observations, preserves dependence when estimating uncertainty for stationary sequences.
@@ -157,8 +158,8 @@ current_experiment:
   last_decision: KL_UCB_PLUS_PASSED_CONSUMED_PROMOTION_AND_AUTHORIZES_ONE_PREFROZEN_FRESH_MONTH_CONFIRMATION
 hard_blockers: []
 independent_work_available:
-  - Query only the official December archive metadata and freeze its outer identity and scientific gate.
-  - Add a structure-only archive preflight that cannot compute route outcomes, then freeze the exact retained roster before scientific execution.
+  - Download exactly the frozen official December archive and verify its size and MD5 before any member is opened.
+  - Run the committed structure-only preflight, then freeze its SHA-256, member roster, exact retained-test count, and integrity counts before scientific execution.
   - Execute exactly one December confirmation from a clean commit and index either outcome before selecting the next literature-grounded successor.
 next_action: >-
-  Index and commit the KL-UCB+ consumed-month promotion evidence, then query official December archive metadata and freeze the fresh confirmation boundary before opening any December member.
+  Validate and commit the December outer-identity/config/preflight boundary while the archive remains absent, then download the one official file, run structure-only profiling, and freeze its exact source spec before any policy evaluation.

@@ -33,6 +33,11 @@ complete October/November denominators, and non-writing CLI are unit tests in
 `test_p1r_flocklab_online_feedback.py`. The consumed-month run is exploratory method selection;
 it cannot serve as a fresh cross-month confirmation or open December by itself.
 
+The December KL-UCB+ confirmation's official outer-file identity, pre-frozen 24-node roster,
+scientific gate, and non-opening structure-preflight dry run are unit tests in
+`test_flocklab_fresh_source.py`. The real archive preflight is an integration check added only
+after its SHA-256 and internal member structure are frozen; neither layer runs a policy.
+
 The OPPORTUNITY historical-core replay config, strict result derivation, S1/S2-only boundary, and
 non-writing CLI are unit tests in `test_p1r_opportunity_pair_replay.py`. The multi-minute nested
 OOF replay itself is an explicit evidence run and is never part of a test suite.

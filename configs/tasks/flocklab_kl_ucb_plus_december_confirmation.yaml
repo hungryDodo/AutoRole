@@ -1,0 +1,58 @@
+schema: autorole.flocklab_kl_ucb_plus_december_confirmation.v1
+task_id: flocklab_kl_ucb_plus_december_confirmation_v1
+source:
+  development_month: 2019-07
+  confirmation_month: 2019-12
+  platform: sky
+  official_record: https://zenodo.org/records/3731498
+  archive:
+    name: 2019-12_preprocessed_all.zip
+    url: https://zenodo.org/api/records/3731498/files/2019-12_preprocessed_all.zip/content
+    official_md5: 150a215edaf2909d0707377b37fd40d4
+    bytes: 2820597
+  common_node_ids: [1, 2, 3, 4, 6, 8, 10, 11, 13, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 32, 33]
+  structural_rule: retain_every_timestamp_with_all_directed_pairs_on_the_prefrozen_24_node_roster
+  structure_profile_required_before_scientific_run: true
+  july_retained_tests: 223
+recipe:
+  fit_tests: 74
+  tune_tests: 74
+  development_tests: 75
+  candidate_pool_size: 3
+  direct_prr_max: 0.5
+  static_two_hop_prr_min: 0.5
+  packets_per_source_test: 100
+  block_ack_link_hops_per_source_test: 2
+  route_command_link_hops_per_source_test: 2
+policy:
+  name: reset_kl_ucb_plus
+  reward_range: [0.0, 1.0]
+  initialization: pull_each_july_fit_ranked_candidate_once
+  index: max_q_where_n_bernoulli_kl_empirical_mean_q_le_log_t_over_n
+  reset: confirmation_month_starts_with_empty_reward_history
+  update: only_the_selected_route_reward_after_the_action
+  tie_break: lowest_relay_node_id
+  primary_source: https://www.jmlr.org/papers/volume25/21-0916/21-0916.pdf
+controls:
+  primary: july_fit_static
+  whole_arms: [july_fit_static, july_frozen_round_robin, july_frozen_ema_feedback, reset_kl_ucb_c0]
+  identity_control: reset_kl_ucb_plus_shifted_reward_identity
+  privileged_diagnostics: [month_hindsight_static, current_full_matrix, previous_full_matrix]
+evaluation:
+  cases: 6
+  min_static_improvement: 0.15
+  min_existing_feedback_improvement: 0.03
+  min_positive_cases: 4
+  min_identity_shuffle_improvement: 0.10
+  min_schedule_change: 0.15
+  require_block_interval_low_above_zero: true
+  require_equal_modeled_work: true
+  report_standard_kl_ucb_comparison: true
+  one_scientific_run: true
+  confirmation_evidence: true
+information_boundary:
+  candidate: each source sees only its own past selected-route block-ACK reward and public candidate identities
+  matched_controls: same source roster, exact one-relay action, task attempts, block ACKs, and dummy route-command accounting
+  source_preflight: may inspect archive identity, member roster, headers, row completeness, node identities, timestamps, and duplicate/integrity counts but must not compute policy losses or select nodes
+  privileged_diagnostics: month-hindsight and full-matrix arms are unaccounted and admission-ineligible
+  forbidden: [current_unselected_prr, future_prr, month_label_feature, post_outcome_roster_change, parameter_retuning, later_months, hardware, BLE, energy]
