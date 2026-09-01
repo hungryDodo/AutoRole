@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T09:54:29-07:00"
+updated_at: "2026-09-01T10:24:00-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 75076f072dac45fa7bea22f278a5b30c06be85a8
+head: 7d3ff3d8660828cd973770b73d074ef2abbe8281
 active_thesis: >-
   Determine whether the FlockLab month-to-month reversal is a non-stationarity problem that a
   causal online-feedback controller can track, rather than evidence that link adaptation itself is
@@ -28,6 +28,8 @@ supported_claims:
   - The first nested-LOSO shared local bidder changed allocation on 49.18% of MHEALTH windows but lost 8.90% to the strongest executable whole control and won only 2/6 subjects; the failure is predictive, not a lack of switching.
   - A fixed k=64 acquisition-conditioned reference using all three paid tiny-logit vectors lost 23.30% to static and won only 1/6 subjects, so the tested tiny-output state does not identify cross-subject rich-path value.
   - OPPORTUNITY's fixed-anchor illegal oracle retains 10.39% opportunity, but the legal k=64 paid-anchor selector loses 0.17% to the strongest indexed bilinear-clock whole control and wins only 1/6 folds.
+  - Reset c=0 KL-UCB materially improves both consumed FlockLab months using selected-route-only feedback: 43.05%/16.44% versus static and 10.46%/6.15% versus the old EMA arm on October/November.
+  - The reset KL-UCB reward-identity shuffle is 43-45% worse at identical modeled work, confirming that route-specific causal feedback—not schedule churn alone—carries useful signal.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -45,9 +47,10 @@ rejected_claims:
   - A shared node-local regression bidder can recover the MHEALTH exact-K1 rich-compute opportunity from own tiny moments/logits under the tested recipe.
   - A fixed-k acquisition-conditioned selector can recover that opportunity from the union of all paid tiny logits under the tested recipe.
   - A fixed k=64 paid-anchor conditional-loss selector recovers OPPORTUNITY pair headroom under the tested nested-OOF recipe.
+  - Standard reset c=0 KL-UCB is stable enough for fresh-month promotion: November's six-block interval crosses zero despite a positive aggregate effect and 4/6 block wins.
 unresolved_claims:
-  - Whether the October/November FlockLab reversal is predictable from causal delayed link feedback using a drift-aware online controller without month-specific labels or retuning.
-  - Whether a parameter-free or validation-frozen change-adaptive policy improves both aggregate expected two-hop loss and dependence-aware block consistency over every frozen whole control.
+  - Whether KL-UCB+'s lower finite-horizon exploration bonus, as written in the 2024 adaptive-window paper's Algorithm 3, preserves October benefit while removing November's unstable exploration cost.
+  - Whether adaptive shrinking is needed after KL-UCB+ or the remaining problem is finite-horizon exploration rather than change detection.
   - Whether the remaining OPPORTUNITY action-space gap needs a learned belief state or a different task, rather than another nearest-neighbor selector.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
@@ -60,6 +63,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-mhealth-compute-acquisition-pilot-20260901
   - autorole-p1r-mhealth-paid-tiny-union-aco-20260901
   - autorole-p1r-opportunity-sequential-anchor-acquisition-20260901
+  - autorole-p1r-flocklab-reset-kl-ucb-consumed-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -123,9 +127,9 @@ method_sources:
     consequence: Reserve adaptive shrinking/resetting as the next mechanism only if the simpler reset KL-UCB pilot leaves a reproducible within-month drift gap.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: FlockLab's month drift needs causal non-stationary online feedback adaptation rather than another frozen EMA rule.
-    smallest_test: Audit the existing feedback cut, then run one literature-grounded drift-aware policy on already-consumed October and November with July-only initialization and matched task-link accounting.
-    stop_rule: Reject the mechanism if it cannot beat the strongest frozen whole control on both consumed months or if its advantage disappears under contiguous-block analysis.
+    hypothesis: The reset KL-UCB failure is finite-horizon over-exploration; KL-UCB+ can retain causal adaptation while reducing repeated pulls of weak relays.
+    smallest_test: Replace only log(t) with the published log(t/N_i) index, preserve the month reset, initialization, information cut, identity control, baselines, work, and frozen promotion checks, and replay the same consumed months once.
+    stop_rule: Reject KL-UCB+ before fresh access if either consumed month misses any existing promotion check or if the identity control no longer separates.
   - rank: 2
     hypothesis: OPPORTUNITY's surviving paid-anchor oracle gap requires a compact recurrent conditional value model rather than a memoryless kNN selector.
     smallest_test: Only if link adaptation fails, compare a tiny train-only recurrent belief scorer to static and bilinear-clock whole controls on S1/S2 without opening S3/S4.
@@ -135,20 +139,20 @@ ranked_hypotheses:
     smallest_test: Train-only missingness-conditioned value-of-information pilot on one representation source with a matched always-on and static redundancy control.
     stop_rule: Stop before learner or fresh access if a label-free causal reference cannot recover at least 5% task loss under matched sensing and message budgets.
 current_experiment:
-  id: flocklab-reset-kl-ucb-consumed-months-pilot-v1
-  hypothesis: Explicit exploration after a public month/episode reset can relearn shifted relay rankings more reliably than carrying July reward estimates through a fixed EMA rule.
-  failure_mechanism: The old policy resets to stale July means and has only a small age bonus; July uses mostly two-hour sampling while October/November use mostly six-hour sampling, so decision-count age also underrepresents elapsed physical time.
-  smallest_decisive_experiment: Fit only the sink/source/pool structure on July, discard July reward priors at each evaluation episode, pull each of three relays once, then use published c=0 KL-UCB on selected-route rewards over already-consumed October and November.
+  id: flocklab-kl-ucb-plus-consumed-months-pilot-v1
+  hypothesis: KL-UCB+'s count-normalized exploration term removes the short-horizon exploration penalty that made standard reset KL-UCB unstable in November while preserving route-specific causal adaptation.
+  failure_mechanism: Standard c=0 KL-UCB uses log(t)/N_i and keeps revisiting weak relays over only 108 decisions; the published KL-UCB+ index uses log(t/N_i)/N_i and therefore reduces optimism for already well-sampled arms without adding hidden information.
+  smallest_decisive_experiment: Change only the index budget from log(t)/N_i to log(t/N_i)/N_i and replay the already-consumed October/November gate with every other information, action, baseline, identity-control, block, and work rule unchanged.
   information_set: Past attempted-link outcomes and public schedule only; no current unattempted link state, future snapshots, month label, hidden packet outcome, or fresh month.
   primary_metric: Expected two-hop loss with paired contiguous-block effects, block wins, schedule change, and exact task/control link accounting.
   matched_baseline: July-fitted static is the primary deployable reference; the old EMA feedback arm is an additional whole-arm incremental baseline, with no metric-wise stitching.
   criterion: For exploratory promotion only, require at least 15% gain and positive block-bootstrap lower bound versus frozen static, at least 4/6 positive blocks, at least 3% gain versus the strongest existing whole feedback/static arm, at least 10% identity-control separation, schedule change, and identical modeled work in both consumed months.
-  maximum_pilot_cost: One deterministic CPU1 replay over already-downloaded July, October, and November snapshots; published c=0 KL-UCB only, no parameter sweep, December/fresh data, hardware, or energy claim.
-  last_decision: LITERATURE_AND_CONSUMED_TRACE_AUDIT_SELECTED_RESET_KL_UCB_C0
+  maximum_pilot_cost: One deterministic CPU1 replay over already-downloaded July, October, and November snapshots; one published KL-UCB+ formula, no parameter sweep, adaptive-window variant, December/fresh data, hardware, or energy claim.
+  last_decision: RESET_KL_UCB_REJECTED_BUT_REWARD_IDENTITY_AND_AGGREGATE_HEADROOM_SUPPORT_ONE_FINITE_HORIZON_SUCCESSOR
 hard_blockers: []
 independent_work_available:
-  - Implement and unit-test reset KL-UCB with a selected-route-only reward update.
+  - Implement and unit-test the exact KL-UCB+ index as a one-line scientific intervention.
   - Run the one consumed-month promotion pilot from a clean commit and index either outcome.
-  - Open no new month unless this exploratory mechanism passes every frozen promotion check.
+  - Only if every frozen check passes, freeze a no-retune December confirmation before accessing it.
 next_action: >-
-  Validate and commit the reset KL-UCB implementation, then execute one clean consumed-month promotion pilot without opening December or later data.
+  Commit the reset KL-UCB negative evidence, then implement and validate the one-intervention KL-UCB+ consumed-month successor without opening December or later data.
