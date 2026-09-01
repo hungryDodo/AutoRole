@@ -55,6 +55,12 @@ fixed task/probe/dummy transmission capacity, privileged ceiling, and non-writin
 tests in `test_p1r_flocklab_paid_probe.py`. The real frontier uses consumed months only and cannot
 open January or establish hardware, BLE, latency, energy, or deployment claims.
 
+The persistent periodic-probe successor's July-only cadence selection, fixed incidence-weighted
+64-probe refresh, held causal state, equal-cost uniform control, no-persistence and identity
+ablations, exact per-test work, full consumed denominators, and non-writing CLI are unit tests in
+`test_p1r_flocklab_persistent_probe.py`. It is a bounded consumed-data pilot, not fresh,
+deployment, physical-energy, or hardware evidence.
+
 The OPPORTUNITY historical-core replay config, strict result derivation, S1/S2-only boundary, and
 non-writing CLI are unit tests in `test_p1r_opportunity_pair_replay.py`. The multi-minute nested
 OOF replay itself is an explicit evidence run and is never part of a test suite.

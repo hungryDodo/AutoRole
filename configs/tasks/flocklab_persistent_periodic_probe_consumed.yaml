@@ -1,0 +1,65 @@
+schema: autorole.flocklab_persistent_periodic_probe_consumed.v1
+task_id: flocklab_persistent_periodic_probe_consumed_v1
+source:
+  development_month: 2019-07
+  consumed_evaluation_months:
+    2019-10: 130
+    2019-11: 108
+    2019-12: 100
+  platform: sky
+  common_node_ids: [1, 2, 3, 4, 6, 8, 10, 11, 13, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 32, 33]
+  july_retained_tests: 223
+recipe:
+  fit_tests: 74
+  tune_tests: 74
+  development_tests: 75
+  candidate_pool_size: 3
+  source_count: 16
+  frozen_sink_node_id: 10
+  frozen_probe_relay_node_ids: [1, 2, 3, 11, 15, 20, 23, 25, 26, 32]
+  pool_incidence_by_relay_node_id: {1: 1, 2: 1, 3: 11, 11: 2, 15: 6, 20: 4, 23: 9, 25: 5, 26: 4, 32: 5}
+probe:
+  phase: before_current_task_route_decision_on_refresh_steps
+  cadence_candidates: [1, 2, 4, 8]
+  cadence_selection: lowest_six_seed_mean_fixed_capacity_loss_on_july_tune_only
+  paired_probe_seeds: [9203, 9209, 9221, 9227, 9239, 9241]
+  total_probe_packets_on_refresh: 64
+  incidence_weighted_allocation: {1: 1, 2: 1, 3: 15, 11: 3, 15: 8, 20: 5, 23: 12, 25: 7, 26: 5, 32: 7}
+  uniform_control_allocation: {1: 7, 2: 7, 3: 7, 11: 7, 15: 6, 20: 6, 23: 6, 25: 6, 26: 6, 32: 6}
+  posterior: per_refresh_beta_binomial_mean
+  prior_alpha: 1.0
+  prior_beta: 1.0
+  hold: reuse_last_refresh_posterior_until_next_refresh
+  reset: each_split_or_month_starts_without_a_held_probe_posterior_and_refreshes_step_zero
+  first_hop_model: july_fit_mean_source_to_relay
+  route_score: july_first_hop_mean_times_held_relay_posterior
+work:
+  total_modeled_link_transmissions_per_test: 3264
+  fixed_control_link_transmissions_per_test: 64
+  refresh_task_packets_per_source: 98
+  hold_task_packets_per_source: 100
+  refresh_probe_packets: 64
+  hold_probe_packets: 0
+  require_exact_per_test_total_equality: true
+  task_loss: one_minus_expected_successful_task_packets_divided_by_1600_baseline_capacity
+evaluation:
+  cases_per_month: 6
+  min_existing_improvement: 0.05
+  min_seed_wins: 5
+  min_identity_shuffle_improvement: 0.10
+  min_persistence_removed_gain: 0.10
+  require_block_interval_low_above_zero: true
+  require_all_three_months: true
+  whole_reference: strongest_entire_arm_including_equal_cost_uniform_periodic_control
+  promotion_only: freeze_selected_cadence_for_one_later_fresh_month
+information_boundary:
+  candidate_status: paid_persistent_link_state_controller
+  deployment_claim: false
+  current_unprobed_link_visible: false
+  current_source_to_relay_visible: false
+  no_persistence_ablation_keeps_exact_probe_schedule_draws_and_work: true
+  wrong_identity_control_keeps_exact_probe_schedule_draws_and_work: true
+  forbidden: [consumed_outcome_selected_cadence, current_unprobed_link, current_source_to_relay_prr, future_value, january_or_later, learner, hardware, BLE, physical_energy_claim, deployment_claim]
+primary_sources:
+  - https://doi.org/10.1109/ISIT57864.2024.10619238
+  - https://arxiv.org/abs/1205.6018

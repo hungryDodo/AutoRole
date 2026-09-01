@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T11:21:39-07:00"
+updated_at: "2026-09-01T11:29:35-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: bdaa4672319de85ae3eb45c94014cd72f444888f
+head: 8dc837b6d2311b8633b9ea941931cd52b5e95074
 active_thesis: >-
   Determine whether FlockLab supports a persistent multi-rate link-state controller that pays for
   occasional relay-to-sink probes and reuses the causal belief between refreshes. Current shared
@@ -194,11 +194,11 @@ current_experiment:
   matched_baseline: Strongest entire arm among static, round-robin, EMA, standard KL-UCB, KL-UCB+, the already-consumed always-probe frontier, and an equal-cost uniform 64-probe periodic control; no metric-wise stitching.
   criterion: The July-tune-frozen cadence must gain at least 5% in all three consumed months, have positive block lower bounds and at least 5/6 seed wins, exact total work, identity separation, and at least 10% gain removal under no-persistence. Otherwise close fixed periodic probing before January.
   maximum_pilot_cost: Four cadence candidates on July tune and one frozen cadence times six new seeds over three consumed months on CPU1; no learner, adaptive subset, January/later data, hardware, BLE, energy, or deployment claim.
-  last_decision: UNCONDITIONAL_PROBE_FRONTIER_REJECTED_BUT_AGGREGATE_SIGNAL_AND_DUMMY_BUDGET_SUPPORT_ONE_PERSISTENT_PERIODIC_PILOT
+  last_decision: PERSISTENT_PERIODIC_PROBE_IMPLEMENTED_AND_310_UNIT_TESTS_PASS_PENDING_CLEAN_COMMIT_AND_ONE_CONSUMED_RUN
 hard_blockers: []
 independent_work_available:
-  - Validate and commit the unconditional-probe negative in the single evidence index.
-  - Implement the fixed 64-probe allocation, July-only cadence selection, held-state and no-persistence paths, equal-cost uniform control, and strict accounting tests.
-  - Run one consumed periodic pilot; only a robust positive can freeze a fresh-month confirmation, while a negative redirects to adaptive VoI or OPPORTUNITY recurrent acquisition.
+  - Commit the validated fixed 64-probe allocation, July-only cadence selection, held-state and no-persistence paths, equal-cost uniform control, and strict accounting tests.
+  - Run one consumed periodic pilot from the clean implementation commit and independently recompute every frozen gate.
+  - Only a robust positive can freeze a fresh-month confirmation; a negative redirects immediately to adaptive VoI or OPPORTUNITY recurrent acquisition.
 next_action: >-
-  Validate and commit the indexed unconditional-probe negative, then implement and test the single predeclared periodic held-belief successor without opening January or weakening the existing whole-arm and block-interval gates.
+  Commit the validated persistent periodic implementation, run the one predeclared consumed pilot from that clean commit, independently recompute it, index the result, and continue without opening January unless every frozen gate passes.

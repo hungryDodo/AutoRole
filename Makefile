@@ -24,6 +24,7 @@ UNIT_TESTS := \
 	tests/test_p1r_flocklab_fresh_confirmation.py \
 	tests/test_p1r_flocklab_factorized_teacher.py \
 	tests/test_p1r_flocklab_paid_probe.py \
+	tests/test_p1r_flocklab_persistent_probe.py \
 	tests/test_p1r_flocklab_online_feedback.py \
 	tests/test_p1r_opportunity_pair_replay.py \
 	tests/test_p1_semantic_contracts.py \
