@@ -1,14 +1,14 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T10:45:26-07:00"
+updated_at: "2026-09-01T10:51:45-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: ffe894b3d16428a77e75fb312e75d0bb91bc0932
+head: 7ca3bca1b6f063a34557a348d86503f17080b730
 active_thesis: >-
-  Determine whether the FlockLab month-to-month reversal is a non-stationarity problem that a
-  causal online-feedback controller can track, rather than evidence that link adaptation itself is
-  absent. Use already-consumed months to distinguish drift-aware control from another frozen-rule
-  retune before opening any new temporal holdout.
+  Determine whether FlockLab route adaptation needs factorized, cross-source causal state rather
+  than an independent path reward per source. The fresh KL-UCB+ negative rejects simple
+  per-source exploration as a transferable mechanism, while identity controls and the causal
+  previous-matrix ceiling leave a narrower shared-feedback opportunity to test explicitly.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -33,6 +33,8 @@ supported_claims:
   - KL-UCB+ passes every frozen consumed-month promotion check without adding information or work: 42.92%/18.62% gain over July-static and 10.26%/8.60% over the old EMA arm on October/November, with positive six-block lower bounds and 6/6 then 5/6 block wins.
   - The official Zenodo record identifies the unopened December preprocessed archive as 2,820,597 bytes with MD5 150a215edaf2909d0707377b37fd40d4; this outer identity, the 24-node roster, and the one-run scientific gate are now frozen before archive access.
   - The committed structure-only preflight verified December SHA-256 ac2eea03abcb8ccfc68827c62856d4d5fed3eef83dcd392d72c12c9918e1fb82, the same 27-node archive roster, and 100/101 complete tests on the pre-frozen 24-node roster; test 80201 is the sole incomplete snapshot and no policy metric was computed.
+  - December is now a valid consumed confirmation negative: KL-UCB+ improves static by only 2.88%, loses 1.08% to the old EMA arm, and has a -5.36% to 14.29% block interval, while remaining 2.69% better than standard KL-UCB and 54.75% better than its identity shuffle at equal modeled work.
+  - The December previous-full-matrix causal diagnostic has loss 0.303317 versus KL-UCB+'s 0.347430, so the remaining opportunity is cross-source/state sharing rather than more independent-arm optimism.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -51,9 +53,10 @@ rejected_claims:
   - A fixed-k acquisition-conditioned selector can recover that opportunity from the union of all paid tiny logits under the tested recipe.
   - A fixed k=64 paid-anchor conditional-loss selector recovers OPPORTUNITY pair headroom under the tested nested-OOF recipe.
   - Standard reset c=0 KL-UCB is stable enough for fresh-month promotion: November's six-block interval crosses zero despite a positive aggregate effect and 4/6 block wins.
+  - KL-UCB+'s consumed-month promotion establishes transferable cross-month performance: the pre-frozen December run misses both the 15% static gate and the stronger old-feedback comparison.
 unresolved_claims:
-  - Whether KL-UCB+'s lower finite-horizon exploration bonus, as written in the 2024 adaptive-window paper's Algorithm 3, preserves October benefit while removing November's unstable exploration cost.
-  - Whether adaptive shrinking is needed after KL-UCB+ or the remaining problem is finite-horizon exploration rather than change detection.
+  - Whether factorized selected-hop feedback pooled across sources can recover the causal previous-matrix gap without current unselected links or future outcomes.
+  - Whether a positive factorized causal-global teacher can be converted into a paid finite-message protocol; until then it is headroom only, not a deployable controller.
   - Whether the remaining OPPORTUNITY action-space gap needs a learned belief state or a different task, rather than another nearest-neighbor selector.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
@@ -68,6 +71,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-opportunity-sequential-anchor-acquisition-20260901
   - autorole-p1r-flocklab-reset-kl-ucb-consumed-20260901
   - autorole-p1r-flocklab-kl-ucb-plus-consumed-20260901
+  - autorole-p1r-flocklab-kl-ucb-plus-december-confirmation-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -133,34 +137,46 @@ method_sources:
     accessed: "2026-09-01"
     supports: KL-UCB+ replaces t with t/N_i in the confidence bound, has an asymptotic guarantee for bounded rewards, and was introduced to reduce KL-UCB's empirical exploration cost.
     consequence: Isolate that count-normalized exploration term before adding a change detector, with all data, feedback, action, and promotion rules unchanged.
+  - url: https://proceedings.mlr.press/v28/chen13a.html
+    accessed: "2026-09-01"
+    supports: Combinatorial bandits model a selected route as a super arm whose played link components reveal semi-bandit outcomes and can support nonlinear route reward.
+    consequence: Test a causal factorized teacher that updates only the two selected hop components instead of collapsing them into one path reward.
+  - url: https://proceedings.mlr.press/v38/kveton15.html
+    accessed: "2026-09-01"
+    supports: Stochastic combinatorial semi-bandits exploit observed outcomes of selected ground items with computationally efficient UCB-style learning.
+    consequence: Pool repeated selected relay-to-sink component observations across sources in a causal-global diagnostic, while keeping unselected links hidden.
+  - url: https://proceedings.mlr.press/v161/chen21a.html
+    accessed: "2026-09-01"
+    supports: Non-stationary combinatorial semi-bandits distinguish switching and dynamic regimes and admit parameter-free methods in the linear exact-oracle case.
+    consequence: Only add adaptive windows after establishing that factorized semi-bandit state, rather than a path-level bandit, contains reproducible opportunity.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: KL-UCB+'s consumed-month stability reflects a transferable selected-feedback mechanism rather than method selection on October and November.
-    smallest_test: Freeze the official December archive identity, exact July-fitted reference, KL-UCB+ formula, matched controls, six-block interval, identity control, work, and one-run gate before opening December, then execute once without retuning.
-    stop_rule: Reject the cross-month claim if December gains less than 15% over static, its static block interval crosses zero, fewer than 4/6 blocks improve, or identity/work checks fail; report comparison to standard KL-UCB without tuning it.
+    hypothesis: The missing state is factorized and shared: selected first-hop and relay-to-sink outcomes can form a causal combinatorial semi-bandit teacher that transfers information across sources, whereas one path reward per source cannot.
+    smallest_test: On consumed October through December, compare one fixed factorized KL-UCB+ teacher to path KL-UCB+, static, round-robin, and EMA using simultaneous actions and only post-action selected-hop outcomes; add a component-identity shuffle and keep global pooling explicitly admission-ineligible.
+    stop_rule: Do not build a paid protocol unless the teacher gains at least 5% over the strongest deployable whole arm in at least two months, is not worse by more than 1% in any month, separates its identity control by at least 10%, and keeps selected-route work equal.
   - rank: 2
-    hypothesis: OPPORTUNITY's surviving paid-anchor oracle gap requires a compact recurrent conditional value model rather than a memoryless kNN selector.
-    smallest_test: Only if link adaptation fails, compare a tiny train-only recurrent belief scorer to static and bilinear-clock whole controls on S1/S2 without opening S3/S4.
-    stop_rule: Reject before fresh access if aggregate gain is below 3% or fewer than 9/12 runs and 5/6 folds improve.
+    hypothesis: If factorization contains signal but raw pooling is unstable, a published adaptive-window or GLR change detector is needed on the shared component state rather than on independent path arms.
+    smallest_test: Only after a positive factorized teacher, compare one literature-default global window/change detector without tuning on December or opening January.
+    stop_rule: Reject the detector if it does not improve the fixed factorized teacher on all consumed-month aggregate loss or if its gains depend on outcome-chosen parameters.
   - rank: 3
-    hypothesis: If sequential acquisition fails, the remaining value may lie in fault-aware event-triggered sensing with real native missingness rather than retrospective activity classification.
-    smallest_test: Train-only missingness-conditioned value-of-information pilot on one representation source with a matched always-on and static redundancy control.
-    stop_rule: Stop before learner or fresh access if a label-free causal reference cannot recover at least 5% task loss under matched sensing and message budgets.
+    hypothesis: OPPORTUNITY's surviving paid-anchor oracle gap requires a compact recurrent conditional value model rather than a memoryless kNN selector.
+    smallest_test: If link factorization fails, compare one tiny train-only recurrent belief scorer to static and bilinear-clock whole controls on consumed S1/S2 without opening S3/S4.
+    stop_rule: Reject before fresh access if aggregate gain is below 3% or fewer than 9/12 runs and 5/6 folds improve.
 current_experiment:
-  id: flocklab-kl-ucb-plus-december-confirmation-v1
-  hypothesis: The count-normalized selected-feedback policy generalizes without retuning to a temporally fresh month and retains a material advantage over the July-fitted static route schedule.
-  failure_mechanism: A consumed-month promotion can still be selection noise; only a pre-frozen later month distinguishes transferable online adaptation from choosing the best index after seeing October and November.
-  smallest_decisive_experiment: Bind the official December archive and a 24-node structural roster, freeze all policy and gate fields before outcome access, perform a structure-only source preflight, then run one CPU1 confirmation over complete December snapshots.
-  information_set: Past attempted-link outcomes and public schedule only; no current unattempted link state, future snapshot, hidden packet outcome, month-dependent retuning, or post-outcome source filtering.
-  primary_metric: Expected two-hop loss versus July-static with a paired contiguous six-block interval, block wins, absolute effect, schedule/action changes, identity shuffle, and exact modeled link work; standard reset KL-UCB and the old EMA arm are whole-arm diagnostics.
-  matched_baseline: The frozen July-fit static schedule is primary; old EMA and standard reset KL-UCB are reported as unchanged whole arms, never stitched by metric.
-  criterion: Require at least 15% aggregate gain over static, a strictly positive six-block bootstrap lower bound, at least 4/6 positive blocks, at least 3% gain over the strongest pre-existing static/EMA arm, at least 10% identity-control separation, at least 15% schedule change, and identical modeled work. Also report whether KL-UCB+ improves standard KL-UCB, but do not retune either policy.
-  maximum_pilot_cost: One official-archive metadata query, one structure-only preflight, and one deterministic CPU1 December run; no sweep, adaptive-window successor, later month, training, hardware, BLE, energy, or Q7 work.
-  last_decision: DECEMBER_SOURCE_PREFLIGHT_PASSED_AND_ONE_FROZEN_CONFIRMATION_IS_IMPLEMENTED_PENDING_CLEAN_COMMIT
+  id: flocklab-factorized-selected-hop-teacher-consumed-pilot-v1
+  hypothesis: Decomposing each selected route into its observed first-hop and shared relay-to-sink components exposes transferable causal state that the rejected per-source path bandit discarded.
+  failure_mechanism: Path KL-UCB+ treats every source-relay pair as independent, so it cannot reuse a selected relay-to-sink observation across simultaneous sources and pays repeated exploration after each reset.
+  smallest_decisive_experiment: Implement one simultaneous-action factorized KL-UCB+ teacher, update only the two actually selected directed hops after the cut, pool shared second-hop evidence across sources, and replay the now-consumed October/November/December months against unchanged whole arms and a component-identity shuffle.
+  information_set: Past selected first-hop and second-hop outcomes plus public candidate identities; no current unselected edge, current outcome before action, future matrix, month feature, January/later outcome, or post-outcome parameter choice.
+  primary_metric: Expected two-hop loss per month and six contiguous blocks, improvement over the strongest whole deployable arm and path KL-UCB+, component-identity separation, schedule/action change, and exact selected-route work.
+  matched_baseline: The entire static, round-robin, old EMA, path KL-UCB+, and standard KL-UCB arms are compared without metric stitching; global pooling is marked unaccounted and admission-ineligible.
+  criterion: Promote only to paid-protocol design if the teacher gains at least 5% over the strongest deployable whole arm in at least two of three consumed months, loses no month by more than 1%, improves its component-identity shuffle by at least 10%, changes schedule, and preserves selected-route work.
+  maximum_pilot_cost: One deterministic CPU1 replay of the three already-consumed months, one factorized update rule, no parameter sweep, adaptive window, January/later data, learner, hardware, BLE, energy, or deployment claim.
+  last_decision: FRESH_PATH_KL_UCB_PLUS_REJECTED_BUT_IDENTITY_AND_CAUSAL_GLOBAL_GAP_SUPPORT_ONE_FACTORIZED_SEMIBANDIT_TEACHER
 hard_blockers: []
 independent_work_available:
-  - Validate and commit the one-run confirmation reducer, CLI, full denominator, work equality, and information-cut tests.
-  - Execute exactly one December confirmation from that clean commit and independently recompute its gate.
-  - Index either result, then use its mechanism-level failure or success pattern to select the next literature-grounded successor.
+  - Commit the December confirmation negative and single-index update.
+  - Implement and unit-test the factorized selected-hop causal teacher with simultaneous decision and post-action update cuts.
+  - Run one consumed three-month pilot; only a positive teacher authorizes designing and accounting a paid finite-message protocol before any January access.
 next_action: >-
-  Run the full fast unit and strict-source checks, commit the frozen December confirmation implementation, verify the retained output is absent and the tree clean, then execute its one CPU1 command exactly once.
+  Validate and commit the December negative evidence, then implement the fixed factorized semi-bandit teacher and its component-identity control without opening January or claiming global pooling is deployable.
