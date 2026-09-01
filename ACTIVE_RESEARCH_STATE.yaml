@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T10:39:27-07:00"
+updated_at: "2026-09-01T10:41:37-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 39416c3217ad6a68177b8811f151c969091a3486
+head: 20fa45158332195e455dffca17617550fd9bdeca
 active_thesis: >-
   Determine whether the FlockLab month-to-month reversal is a non-stationarity problem that a
   causal online-feedback controller can track, rather than evidence that link adaptation itself is
@@ -32,6 +32,7 @@ supported_claims:
   - The reset KL-UCB reward-identity shuffle is 43-45% worse at identical modeled work, confirming that route-specific causal feedback—not schedule churn alone—carries useful signal.
   - KL-UCB+ passes every frozen consumed-month promotion check without adding information or work: 42.92%/18.62% gain over July-static and 10.26%/8.60% over the old EMA arm on October/November, with positive six-block lower bounds and 6/6 then 5/6 block wins.
   - The official Zenodo record identifies the unopened December preprocessed archive as 2,820,597 bytes with MD5 150a215edaf2909d0707377b37fd40d4; this outer identity, the 24-node roster, and the one-run scientific gate are now frozen before archive access.
+  - The committed structure-only preflight verified December SHA-256 ac2eea03abcb8ccfc68827c62856d4d5fed3eef83dcd392d72c12c9918e1fb82, the same 27-node archive roster, and 100/101 complete tests on the pre-frozen 24-node roster; test 80201 is the sole incomplete snapshot and no policy metric was computed.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -158,8 +159,8 @@ current_experiment:
   last_decision: KL_UCB_PLUS_PASSED_CONSUMED_PROMOTION_AND_AUTHORIZES_ONE_PREFROZEN_FRESH_MONTH_CONFIRMATION
 hard_blockers: []
 independent_work_available:
-  - Download exactly the frozen official December archive and verify its size and MD5 before any member is opened.
-  - Run the committed structure-only preflight, then freeze its SHA-256, member roster, exact retained-test count, and integrity counts before scientific execution.
+  - Commit the exact December SHA-256, member roster, retained-test count, and integrity counts into the strict source loader and existing source register.
+  - Run the strict loader integration check only after that source spec is committed.
   - Execute exactly one December confirmation from a clean commit and index either outcome before selecting the next literature-grounded successor.
 next_action: >-
-  Validate and commit the December outer-identity/config/preflight boundary while the archive remains absent, then download the one official file, run structure-only profiling, and freeze its exact source spec before any policy evaluation.
+  Commit the transcribed December source spec without running a policy, validate the strict loader from that clean source-spec commit, then implement the already-frozen one-run confirmation path without changing its gate or roster.
