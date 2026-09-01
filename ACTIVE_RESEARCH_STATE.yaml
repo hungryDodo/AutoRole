@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T11:45:40-07:00"
+updated_at: "2026-09-01T11:57:56-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: dc3a645271aa61d6ef96e6205b637442fe880b34
+head: 00aa69dd7e7c941612e515f2698f95abfd61c5bb
 active_thesis: >-
   Determine whether FlockLab supports a persistent multi-rate link-state controller that pays for
   occasional relay-to-sink probes and reuses the causal belief between refreshes. Current shared
@@ -206,11 +206,11 @@ current_experiment:
   matched_baseline: Strongest complete arm among uniform periodic c2, uniform always-probe P4/P8, EMA, KL/KL+, static and round-robin; no per-step oracle or state advancement from unchosen outcomes.
   criterion: At least 3% improvement over the strongest whole arm in every consumed month, positive block lower bounds, at least 5/6 seed wins, at least 10% reward-identity separation, and exact work. Otherwise close FlockLab probe/passive online adaptation before fresh access.
   maximum_pilot_cost: Three fixed parameter pairs on July tune and one selected pair times six new seeds on three consumed months on CPU1; no counterfactual mode feedback, learner, January/later data, hardware, BLE, energy, or deployment claim.
-  last_decision: BELIEF_MARGIN_RULE_REJECTED_AND_SELECTED_FEEDBACK_SWITCHING_IS_THE_FINAL_FLOCKLAB_SUCCESSOR
+  last_decision: EXP3S_SELECTED_FEEDBACK_IMPLEMENTED_AND_331_UNIT_TESTS_PASS_PENDING_ONE_CONSUMED_RUN
 hard_blockers: []
 independent_work_available:
-  - Validate and commit the belief-margin negative in the single evidence index.
-  - Implement the fixed-share two-mode controller, chosen-mode-only update, July-only parameter selection, identity control, and exact accounting tests.
-  - Run one consumed switching pilot; a negative closes this FlockLab family and redirects to OPPORTUNITY recurrent acquisition without fresh access.
+  - Commit the frozen fixed-share controller state so the retained run starts from a clean tree.
+  - Run and independently recompute one consumed switching pilot without opening January or observing an unchosen mode reward.
+  - A negative closes this FlockLab family and redirects immediately to OPPORTUNITY recurrent acquisition without fresh access.
 next_action: >-
-  Commit the indexed belief-margin negative, then implement and test the final FlockLab selected-feedback switching successor without opening January or using unchosen-mode outcomes.
+  Commit the clean implementation checkpoint, execute the one consumed switching pilot on CPU1, recompute every month and work gate, index the result, then continue according to the evidence.
