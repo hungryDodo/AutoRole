@@ -61,6 +61,12 @@ ablations, exact per-test work, full consumed denominators, and non-writing CLI 
 `test_p1r_flocklab_persistent_probe.py`. It is a bounded consumed-data pilot, not fresh,
 deployment, physical-energy, or hardware evidence.
 
+The analytic belief-margin probe-or-hold successor's July-only threshold selection, legal held
+posterior input, 2/8-step dwell, forced-schedule identity/state ablations, full whole-arm reference,
+exact per-test work, denominators, and non-writing CLI are unit tests in
+`test_p1r_flocklab_belief_margin.py`. It cannot open fresh data unless every consumed-month gate
+passes.
+
 The OPPORTUNITY historical-core replay config, strict result derivation, S1/S2-only boundary, and
 non-writing CLI are unit tests in `test_p1r_opportunity_pair_replay.py`. The multi-minute nested
 OOF replay itself is an explicit evidence run and is never part of a test suite.

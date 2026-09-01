@@ -1,0 +1,45 @@
+schema: autorole.flocklab_belief_margin_probe_or_hold_consumed.v1
+task_id: flocklab_belief_margin_probe_or_hold_consumed_v1
+base_config: configs/tasks/flocklab_persistent_periodic_probe_consumed.yaml
+source:
+  development_month: 2019-07
+  consumed_evaluation_months: {2019-10: 130, 2019-11: 108, 2019-12: 100}
+  july_fit_tests: 74
+  july_tune_tests: 74
+  july_development_tests: 75
+policy:
+  name: causal_belief_margin_probe_or_hold
+  paired_probe_seeds: [9403, 9413, 9419, 9421, 9431, 9433]
+  ambiguity: mean_over_sources_of_second_best_divided_by_best_route_score
+  threshold_candidates: [0.35, 0.50, 0.65]
+  threshold_selection: lowest_six_seed_mean_fixed_capacity_loss_on_july_tune_only
+  minimum_refresh_age_steps: 2
+  maximum_refresh_age_steps: 8
+  initial_action: refresh
+  refresh_action: uniform_64_probe_allocation_from_base_config
+  hold_action: reuse_last_paid_posterior_without_current_observation
+  tie_break: lowest_relay_node_id
+ablations:
+  wrong_identity: replay_primary_refresh_schedule_and_probe_draws_with_cyclic_relay_shift
+  no_persistence: replay_primary_refresh_schedule_and_probe_draws_but_use_july_fit_second_hop_means_between_refreshes
+  periodic_control: fixed_cadence_2_uniform_64_probe
+evaluation:
+  cases_per_month: 6
+  min_whole_reference_improvement: 0.03
+  min_seed_wins: 5
+  min_identity_shuffle_improvement: 0.10
+  min_persistence_removed_gain: 0.10
+  require_block_interval_low_above_zero: true
+  require_all_three_months: true
+  require_exact_per_test_total_work: true
+  promotion_only: freeze_one_later_fresh_month_confirmation
+information_boundary:
+  current_unprobed_link_visible: false
+  current_source_to_relay_visible: false
+  counterfactual_arm_feedback_visible: false
+  deployment_claim: false
+  forbidden: [consumed_outcome_selected_threshold, current_unprobed_link, current_source_to_relay_prr, future_value, counterfactual_arm_loss, january_or_later, learner, hardware, BLE, physical_energy_claim, deployment_claim]
+primary_sources:
+  - https://doi.org/10.1109/ISIT57864.2024.10619238
+  - https://arxiv.org/abs/1205.6018
+  - https://proceedings.mlr.press/v106/yoon19a.html

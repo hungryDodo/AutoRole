@@ -23,6 +23,7 @@ UNIT_TESTS := \
 	tests/test_flocklab_fresh_source.py \
 	tests/test_p1r_flocklab_fresh_confirmation.py \
 	tests/test_p1r_flocklab_factorized_teacher.py \
+	tests/test_p1r_flocklab_belief_margin.py \
 	tests/test_p1r_flocklab_paid_probe.py \
 	tests/test_p1r_flocklab_persistent_probe.py \
 	tests/test_p1r_flocklab_online_feedback.py \

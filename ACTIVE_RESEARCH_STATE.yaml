@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T11:36:44-07:00"
+updated_at: "2026-09-01T11:43:00-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 8ede84be50c5f94cd4038ab4c3fd1c513145e7b2
+head: 1b5112b1249b37253d00a3fad6372430839db40f
 active_thesis: >-
   Determine whether FlockLab supports a persistent multi-rate link-state controller that pays for
   occasional relay-to-sink probes and reuses the causal belief between refreshes. Current shared
@@ -199,11 +199,11 @@ current_experiment:
   matched_baseline: Strongest entire arm including uniform periodic cadence 2, always-probe controls, static/round-robin/EMA/KL/KL+, with no block-wise or metric-wise stitching.
   criterion: At least 3% improvement over the strongest whole arm in every consumed month, positive block lower bounds, at least 5/6 seed wins, at least 10% identity separation and persistence gain removal, and exact work; otherwise reject the analytic margin rule before fresh access.
   maximum_pilot_cost: Three fixed ambiguity thresholds selected only on July tune, then one threshold times six new seeds over three consumed months on CPU1; no learned selector, online mode bandit, January/later data, hardware, BLE, energy, or deployment claim.
-  last_decision: INCIDENCE_WEIGHTED_PRIMARY_REJECTED_BUT_UNIFORM_PERSISTENT_CONTROL_SUPPORTS_ONE_CAUSAL_PROBE_OR_HOLD_RULE
+  last_decision: BELIEF_MARGIN_PROBE_OR_HOLD_IMPLEMENTED_AND_320_UNIT_TESTS_PASS_PENDING_CLEAN_COMMIT_AND_ONE_CONSUMED_RUN
 hard_blockers: []
 independent_work_available:
-  - Validate and commit the persistent-primary negative and uniform-control insight in the single evidence index.
-  - Implement the fixed 2/8 dwell belief-margin rule, July-only threshold selection, forced-schedule ablations, and exact accounting tests.
-  - Run one consumed analytic-VoI pilot; a positive can freeze a fresh-month confirmation, while a negative redirects to one online mode bandit or OPPORTUNITY recurrent acquisition.
+  - Commit the validated fixed 2/8 dwell belief-margin rule, July-only threshold selection, forced-schedule ablations, and exact accounting tests.
+  - Run one consumed analytic-VoI pilot from the clean implementation commit and independently recompute every gate.
+  - A positive can freeze a fresh-month confirmation; a negative redirects immediately to one online mode bandit or OPPORTUNITY recurrent acquisition.
 next_action: >-
-  Commit the indexed periodic result, then implement and test the predeclared belief-margin probe-or-hold rule without opening January or using counterfactual/current hidden values.
+  Commit the validated belief-margin implementation, run the one consumed pilot, independently recompute and index it, then continue without fresh access unless every frozen gate passes.
