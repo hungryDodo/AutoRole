@@ -1,0 +1,53 @@
+schema: autorole.flocklab_exp3s_probe_passive_mode_consumed.v1
+task_id: flocklab_exp3s_probe_passive_mode_consumed_v1
+base_config: configs/tasks/flocklab_persistent_periodic_probe_consumed.yaml
+source:
+  development_month: 2019-07
+  consumed_evaluation_months: {2019-10: 130, 2019-11: 108, 2019-12: 100}
+  july_fit_tests: 74
+  july_tune_tests: 74
+  july_development_tests: 75
+policy:
+  name: causal_exp3s_probe_passive_mode
+  modes: [paid_uniform_current_probe, passive_selected_route_ema]
+  paired_mode_seeds: [9601, 9607, 9619, 9623, 9631, 9643]
+  parameter_candidates:
+    - {name: slow_share, gamma: 0.10, alpha: 0.0025}
+    - {name: medium_share, gamma: 0.20, alpha: 0.0100}
+    - {name: fast_share, gamma: 0.35, alpha: 0.0250}
+  parameter_selection: lowest_six_seed_mean_fixed_capacity_loss_on_july_tune_only
+  initial_mode_weights: [1.0, 1.0]
+  mode_probability: exp3s_mixture_of_normalized_weight_and_uniform_gamma
+  reward: one_minus_fixed_capacity_loss_of_executed_mode
+  reward_update: selected_mode_only_importance_weighted_then_exp3s_fixed_share
+  weight_normalization: divide_by_sum_after_each_update
+  paid_probe_mode: uniform_64_current_relay_to_sink_probes_then_98_task_packets_per_source
+  passive_mode: selected_route_ema_then_100_task_packets_per_source
+  passive_ema_alpha: 0.25
+  passive_stale_bonus: 0.05
+  passive_stale_cap_decisions: 12
+  shared_feedback: update_only_each_executed_source_route_after_task_outcome
+  reset: each_split_or_month_starts_with_equal_mode_weights_and_july_fit_route_state
+  tie_break: lowest_relay_node_id
+controls:
+  whole_arms: [uniform_periodic_64_c2, uniform_always_p4, uniform_always_p8, static, round_robin, passive_ema, reset_kl_ucb_c0, reset_kl_ucb_plus]
+  wrong_identity: apply_selected_reward_to_the_other_mode_without_observing_that_modes_reward
+evaluation:
+  cases_per_month: 6
+  min_whole_reference_improvement: 0.03
+  min_seed_wins: 5
+  min_wrong_identity_improvement: 0.10
+  require_block_interval_low_above_zero: true
+  require_all_three_months: true
+  require_exact_per_test_total_work: true
+  promotion_only: freeze_one_later_fresh_month_confirmation
+information_boundary:
+  current_unprobed_link_visible: false
+  current_source_to_relay_visible: false
+  counterfactual_mode_reward_visible: false
+  selected_mode_reward_available_after_action_only: true
+  deployment_claim: false
+  forbidden: [consumed_outcome_selected_parameters, current_unprobed_link, current_source_to_relay_prr, future_value, unchosen_mode_reward, january_or_later, learner, hardware, BLE, physical_energy_claim, deployment_claim]
+primary_sources:
+  - https://www.schapire.net/papers/AuerCeFrSc01.pdf
+  - https://doi.org/10.1109/ISIT57864.2024.10619238
