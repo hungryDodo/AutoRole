@@ -6,7 +6,7 @@ This is the only mandatory startup file for coding agents in this repository.
 
 1. Read this file.
 2. Inspect `git status --short` before editing.
-3. Read `README.md` and only the documentation, code, tests, or index rows relevant to the task.
+3. For broad orientation, read `README.md`; otherwise inspect only task-relevant files and docs.
 
 Do not preload historical plans or the full experiment ledger. Locate evidence with `rg` and read
 only the matching rows or artifacts.
