@@ -143,6 +143,7 @@ def load_flocklab_link_profile(
     missing_pair_rows = 0
     stream_total_disagreements = 0
     excess_receptions_over_unique_sequence_ids = 0
+    stream_missing_with_total_rows = 0
     root = flocklab_root(data_root) / "_downloads"
     for month in months:
         archive_name, digest, size = ARCHIVES[month]
@@ -168,21 +169,29 @@ def load_flocklab_link_profile(
                             if max_rows_per_member is not None and kept_rows >= max_rows_per_member:
                                 break
                             kept_rows += 1
-                            if row["rcv_total"] == "" and row["rcv_stream"] is None:
+                            total_field = row["rcv_total"]
+                            stream_field = row["rcv_stream"]
+                            if total_field in {None, ""} and stream_field in {None, ""}:
                                 missing_pair_rows += 1
                                 continue
-                            stream = row["rcv_stream"]
-                            received = int(row["rcv_total"])
-                            unique_received = stream.count("1")
-                            if (
-                                len(stream) != 100
-                                or set(stream) - {"0", "1"}
-                                or unique_received > received
-                                or received > 100
-                            ):
+                            if total_field in {None, ""}:
+                                raise ValueError("FlockLab reception total is missing while stream exists")
+                            received = int(total_field)
+                            if not 0 <= received <= 100:
                                 raise ValueError("FlockLab reception stream is inconsistent")
-                            stream_total_disagreements += int(unique_received != received)
-                            excess_receptions_over_unique_sequence_ids += received - unique_received
+                            if stream_field in {None, ""}:
+                                stream_missing_with_total_rows += 1
+                            else:
+                                stream = stream_field
+                                unique_received = stream.count("1")
+                                if (
+                                    len(stream) != 100
+                                    or set(stream) - {"0", "1"}
+                                    or unique_received > received
+                                ):
+                                    raise ValueError("FlockLab reception stream is inconsistent")
+                                stream_total_disagreements += int(unique_received != received)
+                                excess_receptions_over_unique_sequence_ids += received - unique_received
                             sender, receiver = int(row["snd_id"]), int(row["rcv_id"])
                             columns["timestamp"].append(row["date_time"])
                             columns["month"].append(month)
@@ -218,6 +227,7 @@ def load_flocklab_link_profile(
             "trial_count_per_row": 100,
             "missing_pair_rows_skipped_without_imputation": missing_pair_rows,
             "stream_total_disagreement_rows": stream_total_disagreements,
+            "stream_missing_with_total_rows": stream_missing_with_total_rows,
             "excess_receptions_over_unique_sequence_ids": (
                 excess_receptions_over_unique_sequence_ids
             ),

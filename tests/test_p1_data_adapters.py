@@ -54,7 +54,7 @@ def test_mhealth_loader_represents_structural_absence_with_masks() -> None:
 
 def test_flocklab_profile_is_descriptive_consumed_month_evidence() -> None:
     _require("flocklab_link_quality")
-    data = load_flocklab_link_profile(DATA_ROOT, max_rows_per_member=32, row_stride=3)
+    data = load_flocklab_link_profile(DATA_ROOT, max_rows_per_member=1_000, row_stride=50)
     assert len(data.prr) > 0
     assert set(data.month.tolist()) == {"2019-07", "2019-08", "2019-09"}
     assert set(data.platform.tolist()) == {"sky", "dpp-cc430"}
