@@ -1,0 +1,63 @@
+schema: autorole.daphnet-temporal-allocation-ceiling.v1
+task_id: daphnet-temporal-high-rate-allocation-ceiling-v1
+description: >-
+  Train-only illegal opportunity ceiling for deciding when, rather than only where, to spend a
+  fixed high-rate sensing budget around native freezing-of-gait events.
+
+data:
+  archive_relpath: daphnet_fog/_downloads/daphnet+freezing+of+gait.zip
+  archive_sha256: 27c6173b3acee75a69284903756b9011a00766c1bbb743c37fc884c5dbc39399
+  archive_bytes: 21443961
+  opened_subjects: [1, 2, 3, 4, 5, 6]
+  reserved_subjects: [7, 8, 9, 10]
+  epoch_samples: 64
+  active_samples: 16
+  block_epochs: 4
+
+historical_reproduction:
+  source_evidence: outputs/exploratory/daphnet_train_only_persistent_mode_headroom_v1.json
+  source_sha256: b8252f67a0a1f3f40bc868425cd03b7c8bb34593bf6834fe71fc9a4f562faf85
+  absolute_tolerance: 1.0e-12
+  expected_means:
+    all_sentinel_only: 0.2238212718736615
+    held_best_fixed_envelope: 0.19563460588204565
+    truth_oracle: 0.176763689096869
+
+model:
+  ridge: 0.1
+  shared_masked_decoder: true
+  action_masks: 8
+  selected_high_nodes_per_block: [0, 1, 2, 3]
+  event_label: at_least_16_of_64_samples_are_fog
+
+budget:
+  unit: high_rate_node_block
+  reference: exactly_one_high_rate_node_per_four_second_block
+  oracle: exact_same_total_within_each_source_segment
+  bank_across_segment_reset: false
+
+controls:
+  whole_schedule_only: true
+  held_out_envelope_is_privileged_and_conservative: true
+  families:
+    - fixed_single_body_site
+    - round_robin_single_body_site
+    - periodic_all_three_then_zero
+    - periodic_two_then_zero
+
+gate:
+  minimum_relative_gain: 0.10
+  minimum_subject_wins: 5
+  minimum_schedule_change: 0.15
+  require_balanced_error_noninferior: true
+  require_onset_delay_noninferior: true
+  require_exact_work: true
+
+information_boundary:
+  oracle_uses_current_fog_labels: true
+  oracle_is_admission_eligible: false
+  causal_successor_may_use: [prior_paid_low_rate_values, prior_predictions, public_time, held_state]
+  causal_successor_may_not_use: [current_fog_label, future, held_subject_fit, subjects_7_to_10]
+  network_q7_hardware_ble_energy: false
+
+output_json: outputs/p1r_daphnet/daphnet_temporal_high_rate_allocation_ceiling_v1.json
