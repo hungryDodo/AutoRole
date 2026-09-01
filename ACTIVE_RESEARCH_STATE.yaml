@@ -1,17 +1,17 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T12:28:42-07:00"
+updated_at: "2026-09-01T13:01:51-07:00"
 status: ACTIVE
-phase: P1R_OPPORTUNITY_DYNAMIC_ANCHOR_CEILING
+phase: P1R_DAPHNET_TEMPORAL_RESOURCE_CEILING
 branch: research/p1-data-semantics-20260901
-head: a89b7dbba17a17e23682c353b4c0d9d40733b6b6
+head: 2ff92d8d6bcf6fc190990f04cf3501be7c2cc12f
 active_thesis: >-
-  Determine whether OPPORTUNITY's remaining acquisition opportunity lies in choosing the first
-  paid anchor rather than scoring the second reporter after a fixed anchor. The fixed-anchor GRU
-  changes actions substantially but does not generalize across held runs, so the next bounded test
-  is a causal pre-anchor value model paired with a privileged second-stage oracle diagnostic. It
-  isolates whether legal history contains transferable first-acquisition value before building a
-  full two-stage policy. The FlockLab paid-probe/passive switching family remains closed before
-  fresh access after analytic-margin and selected-feedback failures.
+  Test whether persistent resource state is useful when it controls when scarce high-rate sensing
+  is concentrated around real freezing-of-gait events, rather than which body site is selected on
+  every block. OPPORTUNITY's fixed- and dynamic-anchor failures show that prior history does not
+  predict current-window reporter value, while Daphnet retains real event persistence and a proven
+  full-path sensing benefit. The next step is therefore an equal-budget, label-aware temporal
+  allocation ceiling before any causal controller. If that ceiling is weak, pivot to persistent
+  sensor-fault allocation with a static robust-fusion comparator instead of tuning old selectors.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -46,6 +46,9 @@ supported_claims:
   - A causal full-information previous-winner ceiling between uniform periodic probing and the strongest passive whole arm improves the passive reference by 9.99%/6.25%/8.96%; the sign of the better mode persists on 56.6%/64.5%/69.7% of adjacent tests. This diagnoses switch opportunity but is not deployable because it sees both prior counterfactual losses.
   - The July-selected fast-share EXP3.S controller uses only executed-mode reward and exact 3,264-transmission work, yet loses 3.10%/2.21% on October/November and gains only 0.48% on December versus uniform-periodic-c2; it switches on 45-47% of adjacent tests and wrong reward identity is not consistently worse.
   - The fixed-anchor recurrent acquisition model changes 59.43% of reporter choices, but its three seeds disagree on 36.96% of choices; the failure is cross-run acquisition-value instability rather than a frozen schedule.
+  - A causal-global dynamic first-anchor model changes 66.46% of anchors but gains only 0.0168%, wins 7/12 runs and 3/6 folds, and recovers 0.26% of the unrestricted oracle gap; prior global history does not explain current-window anchor value under the tested task.
+  - OPPORTUNITY native missingness is synchronous across all five nodes, so it offers no alternate-node recovery decision; PAMAP2 native node-level missingness is asynchronous but sustained 64-step outages are rare and concentrate least on the historically strongest chest node.
+  - Daphnet provides real FOG events with six-second median duration and 86.64% one-step continuation in the retained train-only evidence; the previous experiment selected one rich body site every block and did not test temporal concentration of a fixed rich-sensing budget.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -71,10 +74,12 @@ rejected_claims:
   - Mean top-versus-backup route-score ambiguity is sufficient to schedule paid refresh: the July-selected 2/8-step rule loses 9.16%/8.21%/5.45% to the strongest whole arm with 0/6 seed wins in every month.
   - Selected-mode reward plus bounded EXP3.S fixed sharing is sufficient to recover the full-information probe/passive switching ceiling: it has zero qualifying months, every block interval crosses zero, and wrong mode-reward identity has no stable separation.
   - A shared hidden-16 recurrent conditional-loss model recovers the fixed-anchor OPPORTUNITY gap: it loses 0.81% to the strongest sequential-kNN whole control, wins 2/12 runs, 0/6 folds and 20/60 target cells, despite changing most actions.
+  - A causal-global pre-anchor risk model recovers dynamic first-anchor value under the tested OPPORTUNITY task: its 0.0168% gain and 0.26% oracle recovery fail every material gate despite privileged global history and a privileged second-stage partner.
+  - OPPORTUNITY's native missingness can support adaptive sensor replacement: every node is absent on exactly the same rows.
 unresolved_claims:
-  - Whether a dynamic first-anchor decision is predictably valuable from legal pre-anchor history, even when a privileged second-stage partner oracle is used only to isolate that first decision.
-  - Whether the gap between a causal dynamic-anchor diagnostic and the unrestricted action-space oracle is large enough to justify one fully legal two-stage acquisition policy.
-  - Whether native missingness or fault-recovery tasks contain a more robust adaptive opportunity than the current reconstruction and link tasks.
+  - Whether Daphnet's real persistent FOG events create enough value for temporally concentrating a fixed total high-rate sensing budget, as distinct from choosing one body site on every block.
+  - Whether a causal event-belief controller can recover a meaningful fraction of any temporal-allocation ceiling while beating a matched memoryless trigger and fixed/periodic schedules.
+  - Whether held-duration persistent sensor faults plus static robust fusion provide a stronger fallback task if real event-triggered temporal allocation is saturated.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
@@ -95,6 +100,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-flocklab-belief-margin-probe-or-hold-20260901
   - autorole-p1r-flocklab-exp3s-probe-passive-mode-20260901
   - autorole-p1r-opportunity-recurrent-acquisition-conditioned-loss-20260901
+  - autorole-p1r-opportunity-causal-global-dynamic-anchor-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -204,34 +210,50 @@ method_sources:
     accessed: "2026-09-01"
     supports: Budget-specific risk-to-go functions can be fitted backward from terminal loss and choose acquisitions using only observed state, candidate identity and remaining budget; the reported benefit is mechanism-specific rather than universal.
     consequence: Treat first-anchor selection as the budget-two risk layer, train it only on nested OOF terminal risks, and keep the privileged second-stage partner diagnostic separate from any deployable two-stage claim.
+  - url: https://proceedings.mlr.press/v89/ardywibowo19a.html
+    accessed: "2026-09-01"
+    supports: Switching Gaussian-process activity monitoring explicitly trades sensor-group usage against uncertainty about ignored signals.
+    consequence: Evaluate persistent high-rate modes through uncertainty and event transitions, not only per-window body-site rankings.
+  - url: https://arxiv.org/abs/2006.05884
+    accessed: "2026-09-01"
+    supports: AdaSense switches among sampling configurations after observed activity stability while preserving a common feature interface across rates.
+    consequence: Compare a held event-belief mode against a matched memoryless trigger and keep low/high-rate representations compatible.
+  - url: https://ojs.aaai.org/index.php/AAAI/article/view/5461
+    accessed: "2026-09-01"
+    supports: Instance-wise dynamic sensor selection for HAR requires a matched sensor-count objective and a learned policy evaluated against static selection.
+    consequence: Keep the temporal allocation pilot at exactly matched total high-rate node-blocks and compare whole schedules rather than mixing task and work from different arms.
+  - url: https://archive.ics.uci.edu/dataset/245/daphnet%2Bfreezing%2Bof%2Bgait
+    accessed: "2026-09-01"
+    supports: Daphnet contains three synchronized 64 Hz body-worn accelerometers and real annotated FOG events during walking and ADL tasks.
+    consequence: Use native event timing for the next opportunity ceiling and retain subjects 7-10 outside model selection.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: OPPORTUNITY's remaining action-space opportunity may be concentrated in choosing the first paid anchor, which the completed fixed-anchor methods never vary.
-    smallest_test: Fit one bounded causal-global pre-anchor risk-to-go model on nested S1/S2 OOF rows, then pair its chosen anchor with a privileged best-partner diagnostic to isolate first-decision value without claiming deployability.
-    stop_rule: Do not build a legal two-stage policy unless the causal-anchor diagnostic adds at least 5% relative gain over the strongest fixed-anchor privileged-partner control and is positive on at least 5/6 held-run folds.
+    hypothesis: Real FOG transitions make the marginal value of high-rate sensing strongly time-dependent even though choosing among body sites every block has weak headroom.
+    smallest_test: Rebuild only subjects 1-6 with the historical 64-sample epoch and four-epoch lease, then compute an illegal label-aware schedule that uses exactly the same total high-rate node-block budget as the strongest fixed or periodic whole schedule.
+    stop_rule: Do not build a causal controller unless the temporal oracle improves event loss by at least 10%, is positive on 5/6 held subjects, and improves onset-sensitive error without increasing the frozen high-rate budget.
   - rank: 2
-    hypothesis: If first-anchor value exists, a fully legal two-stage acquisition-conditioned oracle can recover it without current unacquired values or outcome labels.
-    smallest_test: Only after the diagnostic gate, reuse the paid-anchor conditional-loss interface with matched nested OOF training and one fixed model family; compare complete schedules and recover at least 20% of the diagnostic headroom.
-    stop_rule: Reject the two-stage OPPORTUNITY route if the legal policy recovers under 20% of diagnostic headroom or fails 9/12 run and 5/6 fold gates.
+    hypothesis: If the temporal ceiling exists, prior low-rate event belief and confidence can causally trigger a held high-rate mode and improve over matched direct and fixed schedules.
+    smallest_test: Fit one train-only event-belief model and compare an 8-second held state with a memoryless confidence trigger, train-static duty cycle and periodic schedule under identical node-block work.
+    stop_rule: Reject the explicit persistent-state claim unless it improves task loss by 10%, wins 5/6 subjects and beats the matched direct trigger after switching cost.
   - rank: 3
-    hypothesis: Native missingness or fault-recovery tasks may contain more legitimate adaptive value than smooth reconstruction or link-mode selection.
-    smallest_test: Audit source-native missingness masks and retained outcomes, then run one held-source illegal-state ceiling before any learner if the dynamic-anchor diagnostic fails.
-    stop_rule: Reject any task whose illegal current-state ceiling is below 10% or whose strongest causal control leaves under 5% opportunity.
+    hypothesis: Persistent sensor loss, rather than native point missingness, creates a defensible allocation task when robust static fusion is insufficient.
+    smallest_test: If the Daphnet ceiling fails, calibrate sensor-level fault duration from train/native missingness, hold severity/duration out, and compare a current-availability oracle with masked static robust fusion under exact K1 rich compute.
+    stop_rule: Reject the fault route if the illegal availability-aware ceiling is below 10% or a static robust-fusion model removes all but 5% of the opportunity.
 current_experiment:
-  id: opportunity-causal-dynamic-anchor-ceiling-v1
-  hypothesis: Legal pre-anchor history contains transferable information about which first reporter will make the best two-reporter reconstruction possible, even though fixed-anchor second-stage recurrence fails.
-  failure_mechanism: The completed fixed-anchor GRU loses 0.81% with 2/12 run and 0/6 fold wins while changing 59.43% of actions and showing 36.96% seed disagreement; the likely missing decision is anchor choice or the value mapping is not transferable.
-  smallest_decisive_experiment: Reuse the immutable nested-OOF decoder losses, train one bounded shared budget-two risk-to-go model for all candidate anchors, choose the anchor using only the causal-global union of prior local histories plus public target/phase, and use a privileged current-label best partner only after that choice to isolate anchor value.
-  information_set: Privileged causal-global union of every node's prior 32-step local summary, public target identity and normalized phase. No current reporter value before anchor choice, held-run training row, S3/S4, future, packet outcome or current label. Global telemetry is unaccounted and the second-stage partner oracle is privileged, so the diagnostic is admission-ineligible.
-  primary_metric: Downstream decoder loss versus the strongest fixed-anchor privileged-partner whole control, with aggregate relative gain, 12 run wins, 6 fold wins, 60 target-cell wins, anchor-change rate, schedule-shift separation and distance to unrestricted pair oracle.
-  matched_baseline: Complete fixed-anchor privileged-partner schedules for the train-selected anchor and every public fixed anchor; select the strongest whole control without row-wise stitching.
-  criterion: Open one fully legal two-stage selector only if causal anchor choice adds at least 5% aggregate gain, wins at least 9/12 runs, 5/6 folds and 36/60 cells, and exceeds the 95th percentile of within-run shifted schedules by at least 1%; otherwise pivot to a source-native missingness/fault ceiling.
-  maximum_pilot_cost: One predeclared compact model family and three fixed seeds on CPU1 across six nested S1/S2 folds; no hyperparameter sweep, S3/S4, network admission, Q7, hardware, BLE, energy or deployment claim.
-  last_decision: FIXED_ANCHOR_RECURRENT_REJECTED_NEGATIVE_0P81_PERCENT_2OF12_RUNS_0OF6_FOLDS_20OF60_CELLS
+  id: daphnet-temporal-high-rate-allocation-ceiling-v1
+  hypothesis: Native FOG persistence creates more value in deciding when to spend a fixed high-rate sensing budget than in choosing one rich body site on every four-second block.
+  failure_mechanism: The prior Daphnet oracle changed body sites on 50.53% of blocks but gained only 9.65%; it never allowed quiet periods to bank budget for event transitions, so it did not test temporal resource concentration.
+  smallest_decisive_experiment: Reconstruct the historical train-only feature and classifier pipeline, verify its aggregate baselines against retained evidence, then compare the strongest whole fixed/periodic equal-budget schedule with a label-aware temporal allocation oracle on subjects 1-6 only.
+  information_set: The oracle may use current FOG labels only as an admission-ineligible opportunity ceiling. All causal successors may use only prior paid low-rate observations, prior predictions, public time and held state. Subjects 7-10 remain outside model selection.
+  primary_metric: Subject-balanced event log loss with FOG balanced error and onset delay as guards, plus exact high-rate node-block count, switching count, dwell time and per-subject paired effects.
+  matched_baseline: The strongest complete train-static or periodic schedule under the identical total high-rate node-block budget and the same decoder/classifier; no row-wise task/work stitching.
+  criterion: Continue to a causal event-belief controller only if the temporal oracle gains at least 10%, wins 5/6 held subjects and improves onset-sensitive error at identical high-rate work; otherwise pivot once to persistent-fault allocation with robust static fusion.
+  maximum_pilot_cost: One deterministic feature reconstruction and combinatorial budget allocation on CPU1 over subjects 1-6; no learner sweep, subjects 7-10, network, Q7, hardware, BLE, energy or deployment claim.
+  last_decision: OPPORTUNITY_DYNAMIC_ANCHOR_REJECTED_0P0168_PERCENT_7OF12_RUNS_3OF6_FOLDS_31OF60_CELLS
 hard_blockers: []
 independent_work_available:
-  - Index and commit the completed recurrent negative with its raw artifact and exact information boundary.
-  - Implement and run the bounded dynamic-anchor diagnostic without opening S3/S4 or claiming the privileged partner stage is deployable.
-  - If its first-anchor value gate fails, audit native missingness/fault masks and run the predeclared illegal-state ceiling rather than tuning the recurrent model.
+  - Index and commit the completed dynamic-anchor negative with its privileged information boundary.
+  - Reconstruct and byte/numerically cross-check the historical Daphnet feature/classifier pipeline from subjects 1-6 only.
+  - Run the equal-budget temporal allocation ceiling before implementing any causal event controller.
 next_action: >-
-  Validate and commit the recurrent negative, then implement the nested-OOF causal dynamic-anchor diagnostic with a privileged second-stage partner oracle, run focused tests and one CPU1 pilot, and use its frozen gate to choose between a legal two-stage acquisition policy and a native missingness/fault pivot.
+  Validate and commit the dynamic-anchor negative, then implement the Daphnet temporal high-rate allocation ceiling with an exact historical-baseline reproduction guard and subjects 1-6 only; use its frozen gate to choose between a causal persistent event controller and the robust persistent-fault fallback.
