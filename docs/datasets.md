@@ -301,6 +301,13 @@ from `profile.txt` as the event label. Complete operating-profile runs, not indi
 are assigned to train/validation/test. It is a useful real multi-sensor interface and missing-data
 benchmark, but it is not high-frequency vibration evidence.
 
+```bash
+uv run python scripts/data/download_datasets.py --dataset uci_hydraulic
+uv run python scripts/data/preprocess_data.py --dataset uci_hydraulic \
+  --config configs/datasets/uci_hydraulic.yaml \
+  --out data/processed/official/uci_hydraulic_pressure
+```
+
 A separate `PS1` artifact demonstrates the single-sensor case. Sixteen causal lag/gain/noise
 views are created inside the same source group and split with a seeded connected policy graph.
 The artifact is explicitly marked `causal_virtual_views_not_physical_nodes_or_topology_fidelity`.

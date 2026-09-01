@@ -22,40 +22,44 @@ Exact tracked-tree measurements:
 
 | Metric | Before | After | Change |
 |---|---:|---:|---:|
-| Tracked files | 959 | 439 | -520 (-54.2%) |
-| Tracked text lines | 313,285 | 82,779 | -230,506 (-73.6%) |
-| Tracked bytes | 14,966,865 | 4,307,924 | -10,658,941 (-71.2%) |
+| Tracked files | 959 | 433 | -526 (-54.8%) |
+| Tracked text lines | 313,285 | 82,500 | -230,785 (-73.7%) |
+| Tracked bytes | 14,966,865 | 4,297,283 | -10,669,582 (-71.3%) |
 | Experiment-index rows | 207 | 206 | -1 governance-only row |
 | Experiment-index bytes | 402,214 | 329,447 | -72,767 (-18.1%) |
 
-The working directory, excluding `.git` and the temporary validation environment, is
-409,188,746 bytes with 1,152 files. The pre-cleanup footprint is reconstructed at approximately
+The working directory, excluding `.git` and the removed temporary validation environment, is
+405,065,012 bytes with 1,140 files. The pre-cleanup footprint is reconstructed at approximately
 694,872,411 bytes and 1,728 files from the exact tracked-tree delta plus the removed 84,812,701-byte
-review ZIP and 190,212,023 bytes of unindexed artifacts. Directory metadata and old caches make
-that pre-cleanup figure approximate; the tracked-tree figures above are exact.
+review ZIP, 190,212,023 bytes of unindexed artifacts, and one 4,113,093-byte duplicate source
+subset. Directory metadata and old caches make that pre-cleanup figure approximate; the
+tracked-tree figures above are exact.
 
 Current main areas:
 
 | Area | Files | Bytes | Reason retained |
 |---|---:|---:|---|
-| `src/` | 172 | 1,583,411 | Reusable data/model/simulator/export/hardware primitives |
-| `scripts/` | 52 | 318,411 | Reusable CLIs grouped by responsibility |
+| `src/` | 168 | 1,572,891 | Reusable data/model/simulator/export/hardware primitives |
+| `scripts/` | 51 | 317,088 | Reusable CLIs grouped by responsibility |
 | `tests/` | 116 | 746,602 | Formal unit, integration, hardware-host, and evidence checks |
-| `configs/` | 20 | 34,884 | Reusable entry configs and protected hardware profiles |
-| `docs/` | 5 | 65,176 | Architecture, evidence, data/license, integer, and PPK2 guidance |
-| `firmware/` | 59 | 387,411 | Complete active nRF52840 source and generated assets |
+| `configs/` | 19 | 34,643 | Reusable entry configs and protected hardware profiles |
+| `docs/` | 5 | 66,013 | Architecture, evidence, data/license, integer, and PPK2 guidance |
+| `firmware/` | 59 | 418,387 | Complete active nRF52840 source and generated assets |
 
 ## KEEP
 
 - Kept the current shared-model nRF52840 source, firmware, generated headers/binary, reusable
   simulator/transport/data/export code, and their formal tests.
-- Kept all configs referenced by current entry points and tests, including the three provisional
+- Audited all 19 configs individually and kept only files referenced by a current entry, document,
+  or formal test. This includes the UCI Hydraulic source/hash config and three provisional
   hardware-energy profiles because they preserve real measurement provenance.
 - Kept dataset source/license documentation and `configs/datasets/sources.yaml`; WESAD restrictions
   remain explicit.
 - Kept `docs/ppk2.md`, board-farm code, board inventory/relay helpers, and hardware-host tests.
 - Kept every valuable positive or negative raw result. The compact index binds 206 rows to 514
   unique raw files totaling 205,342,525 declared bytes; all 514 are present and hash-valid locally.
+- Kept all 21 files under `artifacts/`: one adapter audit and five board/PPK2 measurement bundles.
+  These are primary capture/build context, not disposable compiler artifacts.
 - Kept ignored dataset/source files. They were not treated as disposable build output.
 
 ## MERGE
@@ -69,8 +73,8 @@ Current main areas:
   active tree.
 - Removed embedded `legacy` payloads and contract/validator artifacts from the index while keeping
   every row's raw result bindings and conclusion.
-- Grouped 38 root scripts under `data`, `sim`, `train`, `evaluate`, `export`, `hardware`,
-  `evidence`, and `maintenance`; renamed three generic training modules by responsibility.
+- Grouped reusable scripts under `data`, `sim`, `train`, `evaluate`, `export`, `hardware`, and
+  `evidence`; renamed three generic training modules by responsibility.
 - Defined test layers in `tests/SUITES.md` and Make targets: unit, integration, hardware-host,
   confirmatory, and explicit long-run.
 
@@ -79,14 +83,16 @@ Current main areas:
 - Deleted `PLAN.md`, `SPEC.md`, the weekly report, the earlier cleanup report, three append-only
   planning files, and seven paper files. Git history remains the historical record.
 - Deleted all 179 copied evidence/contract/receipt files. No giant replacement archive was made.
-- Deleted 70 superseded configs, including all 56 one-shot experiment configs and the six-file
-  parallel evidence registry.
-- Deleted 110 closed-route source modules, 56 one-shot scripts, and 84 one-shot tests whose raw
-  conclusions are indexed and whose reusable seams remain covered by formal tests.
+- Deleted 71 superseded configs, including all 56 one-shot experiment configs, the six-file
+  parallel evidence registry, and one unused release preset.
+- Deleted 114 closed-route or unreachable source modules, 57 one-shot/unsafe scripts, and 84
+  one-shot tests whose raw conclusions are indexed and whose reusable seams remain covered by
+  formal tests.
 - Deleted retired fleet, unattended-lab, release-frontier, copied-contract, terminal-registry,
   closed opportunity/N0/N1, and consumed causal-route machinery.
-- Removed the obsolete root review ZIP and 55 unindexed local artifacts from the project tree;
-  these were moved to the desktop trash for recoverability.
+- Removed the obsolete root review ZIP and 61 unindexed local files from the project tree; these
+  were moved to the desktop trash for recoverability. The final six were a 4.1 MB preflight source
+  copy proven byte-for-byte identical to the retained source subset.
 - Removed Python/test caches, an empty planning directory, and empty artifact directories. No
   tracked firmware asset was removed.
 
@@ -108,17 +114,18 @@ All validation was single-threaded where numerical code was involved:
 | Check | Result |
 |---|---|
 | Python compile of `src/` and `scripts/` | PASS |
-| Static local-import audit | PASS, 0 missing modules |
-| Active script/config/document reference audit | PASS, 0 actionable missing paths |
+| Static source reachability/local-import audit | PASS, 168/168 reachable and 0 missing modules |
+| Active script/config/document reference audit | PASS, 19/19 configs referenced |
 | Hand-written 600-line limit | PASS, 0 files over limit |
 | Index strict local validation | PASS, 206 rows and 514/514 artifacts |
 | Core unit tests | PASS, 112 tests |
-| Bounded transport/episode integration tests | PASS, 49 tests |
+| Bounded transport/episode integration tests | PASS, 64 tests |
 | Index and repository-hygiene tests | PASS, 7 tests |
-| Five CLI import/`--help` checks | PASS |
+| Retained dataset adapter and firmware-host checks | PASS, 40 tests |
+| All Python CLI import/`--help` checks | PASS, 47/47 scripts |
 | `git diff --check` | PASS |
 
-Not run: hardware-host suite, full integration suite, broad/long-run suite, training, simulator
+Not run: the complete hardware-host layer, the broad all-tests/long-run suite, training, simulator
 execution, firmware build/flash, BLE, PPK2, or any scientific runner.
 
 ## Retained human work

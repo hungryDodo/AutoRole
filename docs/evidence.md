@@ -24,6 +24,14 @@ in the index, while their bytes remain recoverable from Git history.
 `.researchops` is only a local evidence directory. It is not an installed plugin or an active
 approval system.
 
+`artifacts/` is not a compiler-build directory. Its 21 retained files (206,896 bytes) are one
+WESAD adapter audit plus five nRF52840/PPK2 measurement bundles. Each power bundle keeps the
+measured role-energy table together with its session manifest, capture-retention record, and
+service-session report. These files are valuable because they connect later energy summaries to
+the exact board-side capture and build context; deleting them would leave only derived numbers.
+All 21 are referenced and hash-bound by the index, and there are no unindexed files in this
+directory.
+
 The index currently binds 206 evidence rows and 514 unique raw files. Ordinary Git clones may not
 contain those ignored files, so metadata validation and local-byte validation are separate.
 
