@@ -1,0 +1,58 @@
+schema: autorole.flocklab_factorized_selected_hop_teacher_consumed.v1
+task_id: flocklab_factorized_selected_hop_teacher_consumed_v1
+source:
+  development_month: 2019-07
+  consumed_evaluation_months:
+    2019-10: 130
+    2019-11: 108
+    2019-12: 100
+  platform: sky
+  common_node_ids: [1, 2, 3, 4, 6, 8, 10, 11, 13, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 32, 33]
+  july_retained_tests: 223
+recipe:
+  fit_tests: 74
+  tune_tests: 74
+  development_tests: 75
+  candidate_pool_size: 3
+  direct_prr_max: 0.5
+  static_two_hop_prr_min: 0.5
+  packets_per_source_test: 100
+  block_ack_link_hops_per_source_test: 2
+  route_command_link_hops_per_source_test: 2
+teacher:
+  name: factorized_selected_hop_kl_ucb_plus
+  simultaneous_action_cut: all_source_routes_are_fixed_before_any_current_hop_outcome
+  initialization: each_source_pulls_each_july_fit_ranked_relay_once
+  first_hop_state: source_relay_specific_selected_history
+  second_hop_state: relay_sink_selected_history_shared_across_sources
+  same_step_duplicate_second_hop_rule: one_observation_per_distinct_selected_relay
+  component_index: max_q_where_n_bernoulli_kl_empirical_mean_q_le_log_t_over_n
+  route_score: first_hop_index_times_second_hop_index
+  reset: each_evaluation_month_starts_with_empty_component_history
+  update: only_after_all_current_routes_are_selected
+  tie_break: lowest_relay_node_id
+  primary_sources:
+    - https://proceedings.mlr.press/v28/chen13a.html
+    - https://proceedings.mlr.press/v38/kveton15.html
+    - https://proceedings.mlr.press/v161/chen21a.html
+controls:
+  deployable_whole_arms: [july_fit_static, july_frozen_round_robin, july_frozen_ema_feedback, reset_kl_ucb_c0, reset_kl_ucb_plus]
+  identity_control: cyclic_shift_first_and_second_hop_update_identity
+evaluation:
+  cases_per_month: 6
+  min_existing_improvement: 0.05
+  min_positive_months: 2
+  min_worst_month_improvement: -0.01
+  min_identity_shuffle_improvement: 0.10
+  min_schedule_change: 0.15
+  require_positive_month_block_interval: true
+  require_equal_selected_route_work: true
+  promotion_only: paid_protocol_design
+information_boundary:
+  teacher_status: causal_global_headroom_only
+  admission_eligible: false
+  telemetry_accounted: false
+  selected_components: only the source-to-relay and relay-to-sink outcomes of routes chosen at that step become visible after the action cut
+  matched_physical_route_work: every arm selects one relay per source and retains identical task, block-ACK, and dummy route-command counts
+  next_step: a positive teacher still requires an explicit paid finite-message protocol before fresh evaluation or deployment claims
+  forbidden: [current_outcome_before_action, current_unselected_edge, future_edge, month_label_feature, outcome_selected_parameter, january_or_later, learner, hardware, BLE, energy, deployment_claim]

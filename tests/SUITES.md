@@ -43,6 +43,12 @@ modeled-work equality, standard-KL diagnostic, information boundary, and non-wri
 tests in `test_p1r_flocklab_fresh_confirmation.py`. The real December policy run is a single
 explicit evidence command and is never part of a test suite.
 
+The consumed-month factorized selected-hop teacher's simultaneous action cut, post-action
+component update, shared relay-to-sink history, identity control, full denominators, matched
+selected-route work, admission-ineligible global boundary, and non-writing CLI are unit tests in
+`test_p1r_flocklab_factorized_teacher.py`. Its three-month real replay is one bounded headroom
+diagnostic, not a deployable or fresh-evaluation claim.
+
 The OPPORTUNITY historical-core replay config, strict result derivation, S1/S2-only boundary, and
 non-writing CLI are unit tests in `test_p1r_opportunity_pair_replay.py`. The multi-minute nested
 OOF replay itself is an explicit evidence run and is never part of a test suite.

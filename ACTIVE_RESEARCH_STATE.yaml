@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T10:51:45-07:00"
+updated_at: "2026-09-01T10:58:32-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 7ca3bca1b6f063a34557a348d86503f17080b730
+head: 3492201f44212f0aaaf5a7d092f669379c530eb2
 active_thesis: >-
   Determine whether FlockLab route adaptation needs factorized, cross-source causal state rather
   than an independent path reward per source. The fresh KL-UCB+ negative rejects simple
@@ -172,11 +172,11 @@ current_experiment:
   matched_baseline: The entire static, round-robin, old EMA, path KL-UCB+, and standard KL-UCB arms are compared without metric stitching; global pooling is marked unaccounted and admission-ineligible.
   criterion: Promote only to paid-protocol design if the teacher gains at least 5% over the strongest deployable whole arm in at least two of three consumed months, loses no month by more than 1%, improves its component-identity shuffle by at least 10%, changes schedule, and preserves selected-route work.
   maximum_pilot_cost: One deterministic CPU1 replay of the three already-consumed months, one factorized update rule, no parameter sweep, adaptive window, January/later data, learner, hardware, BLE, energy, or deployment claim.
-  last_decision: FRESH_PATH_KL_UCB_PLUS_REJECTED_BUT_IDENTITY_AND_CAUSAL_GLOBAL_GAP_SUPPORT_ONE_FACTORIZED_SEMIBANDIT_TEACHER
+  last_decision: FACTORIZED_SELECTED_HOP_TEACHER_IMPLEMENTED_WITH_FIXED_GATE_PENDING_CLEAN_COMMIT
 hard_blockers: []
 independent_work_available:
-  - Commit the December confirmation negative and single-index update.
-  - Implement and unit-test the factorized selected-hop causal teacher with simultaneous decision and post-action update cuts.
-  - Run one consumed three-month pilot; only a positive teacher authorizes designing and accounting a paid finite-message protocol before any January access.
+  - Run the complete fast unit, compile, and index checks, then commit the fixed factorized teacher implementation.
+  - Execute one consumed three-month pilot from that clean commit and independently recompute its whole-arm gate.
+  - Only a positive teacher authorizes designing and accounting a paid finite-message protocol before any January access; a negative returns to the ranked literature routes.
 next_action: >-
-  Validate and commit the December negative evidence, then implement the fixed factorized semi-bandit teacher and its component-identity control without opening January or claiming global pooling is deployable.
+  Validate and commit the factorized teacher, confirm its retained output is absent and the tree clean, then execute the single CPU1 consumed-month headroom run with no parameter sweep or January access.
