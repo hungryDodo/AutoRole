@@ -28,6 +28,10 @@ diagnostic boundary, and non-writing CLI are unit tests in
 `test_p1r_flocklab_cross_month.py`. Exact public-archive identity and common-roster parsing are
 integration tests in `test_flocklab_sky_trace.py` and skip when the local archives are absent.
 
+The OPPORTUNITY historical-core replay config, strict result derivation, S1/S2-only boundary, and
+non-writing CLI are unit tests in `test_p1r_opportunity_pair_replay.py`. The multi-minute nested
+OOF replay itself is an explicit evidence run and is never part of a test suite.
+
 Hardware-host tests use fixtures and subprocess construction; they do not authorize flashing,
 powering, BLE activity, or measurement. Long-run and confirmatory names describe test scope, not
 permission to regenerate evidence.

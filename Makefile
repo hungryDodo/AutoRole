@@ -18,6 +18,7 @@ UNIT_TESTS := \
 	tests/test_p1r_task_a.py \
 	tests/test_p1r_task_b.py \
 	tests/test_p1r_flocklab_cross_month.py \
+	tests/test_p1r_opportunity_pair_replay.py \
 	tests/test_p1_semantic_contracts.py \
 	tests/test_energy_cost_profile.py \
 	tests/test_evaluation.py \

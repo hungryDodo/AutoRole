@@ -1,0 +1,47 @@
+schema: autorole.p1r_opportunity_pair_interaction_replay
+schema_version: 1
+task_id: opportunity_pair_interaction_historical_core_replay_diagnostic_v1
+source:
+  dataset: uci_opportunity_upper_body_imu
+  archive_sha256: 3df913b5e5a987d309596350385087737784c9d4b811389536eb3a9bcaf6f1d0
+  archive_size_bytes: 306636009
+  allowed_subjects: [1, 2]
+  forbidden_subjects: [3, 4]
+  label: ML_Both_Arms
+historical_core:
+  commit: 2f7fe6c5fd57dd9f52201271a63acc921f9ca286
+  config_path: configs/experiments/opportunity_pair_interaction_gate_v3.yaml
+  input_trace_sha256: 171ae18c7a93133adb23761e6f215daf687f6f54ffd591a54fa9f51f30ca2908
+method:
+  outer_folds: [ADL1, ADL2, ADL3, ADL4, ADL5, Drill]
+  history_steps: 32
+  current_summary_steps: 64
+  stride_steps: 64
+  selected_reporters: 2
+  embedding_dim: 2
+  fit_seed: 83
+  epochs: 8
+  batch_size: 4096
+  ridge: 0.001
+  schedule_shift_seed: 73
+  schedule_shift_replicates: 256
+gate:
+  reference_arm: train_static
+  minimum_relative_gain: 0.03
+  minimum_run_wins: 9
+  total_runs: 12
+  minimum_fold_wins: 5
+  total_folds: 6
+  minimum_oracle_headroom_recovery: 0.20
+  maximum_shift_retained_positive_gain: 0.30
+information_boundary:
+  candidate: shared two-dimensional local embedding plus target-specific symmetric bilinear pair score
+  inference: each reporter uses only its own current 64-step summary and public target/reporter identity
+  training: S1/S2 nested run-name out-of-fold teacher losses only
+  matched_controls: same outer decoder, exact K=2 action space, payload, and held groups
+  privileged_diagnostic: target-aware oracle reads held labels only to quantify opportunity
+  forbidden: [S3, S4, current_target_value, current_target_label, future_values, hidden_packet_outcomes, hardware]
+decision:
+  pass: OPEN_OPPORTUNITY_COMPRESSED_PAIR_SUCCESSOR
+  fail: CLOSE_OPPORTUNITY_PAIR_INTERACTION_ROUTE
+  scope: exploratory_historical_core_replay_not_confirmatory
