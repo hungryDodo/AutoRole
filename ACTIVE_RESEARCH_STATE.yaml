@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T05:45:00-07:00"
+updated_at: "2026-09-01T06:52:06-07:00"
 status: ACTIVE
 phase: P1R
 branch: research/p1-data-semantics-20260901
-head: ed5f134f22f09c97ab79bf81c71ddf0551ea6d7b
+head: fd88484b1a6a9efce33c415909484b8d73cc0955
 active_thesis: >-
   Determine whether native spatial traces contain legal causal value for adaptive sensing; if not,
   promote fault-aware monitoring or a narrower adaptive resource-controller contribution.
@@ -12,15 +12,20 @@ supported_claims:
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
   - Fixed representation probes show bounded signal but are diagnostics, not trained contributions.
   - The retained decision-bearing outputs reproduce byte-exactly on the current clean descendant.
+  - The P1R state-space and held-region validation completed on a clean committed tree without opening test or fresh data.
+  - A privileged sampled enriched oracle shows post-outcome action-space opportunity, but it is not causal or admission-eligible.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
   - Raw-cell existence is a valid proxy for time since a reporter was selected and delivered.
+  - The corrected causal information-gain state-space candidate beats strong whole O0 references on either native spatial source.
+  - The two small Freiburg held-region positives justify a Task-A claim; they lack cross-source and unselected-cell support.
 unresolved_claims:
-  - Whether a train-only causal state-space decoder/selector has stable paired headroom.
-  - Whether held-region or fault-aware Task B exposes legitimate adaptive opportunity.
+  - Whether train-calibrated persistent faults expose legitimate causal recovery opportunity under matched sensing budgets.
+  - Whether a strong analytic fault detector plus adaptive replacement beats static redundancy and periodic rotation.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
+  - autorole-p1r-task-a-validation-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -36,32 +41,30 @@ method_sources:
     consequence: Evaluate a state-space selector/decoder matrix while keeping the pilot horizon and method family fixed.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: O2-lite failed because its hand-written age heuristic and frozen decoder are mismatched.
-    smallest_test: Reproduce P1, audit cuts, then compare causal state-space and frozen spatial decoders under identical selectors.
-    stop_rule: Reject if no paired positive validation signal under either native spatial source and budget.
+    hypothesis: Persistent reporter faults create recoverable value that smooth native Task A does not expose.
+    smallest_test: Validation-only paired fault tapes with strong robust-static, periodic, and direct analytic controls.
+    stop_rule: Reject if the causal fault-aware arm does not improve clean-field loss and recovery across both native sources.
   - rank: 2
-    hypothesis: Task A is static-saturated globally but has value under native held regions or regimes.
-    smallest_test: Paired held-region sensitivity on Intel and Freiburg with fixed K and fixed fraction.
-    stop_rule: Reject if corrected causal reference does not beat whole static baseline with positive paired interval.
+    hypothesis: Fault belief is useful only for detection, not adaptive reporter replacement.
+    smallest_test: Compare robust innovation gating with and without replacement under the exact same decoder and tape.
+    stop_rule: Narrow to fault monitoring if replacement adds no stable task-quality or recovery benefit.
   - rank: 3
-    hypothesis: Fault-aware Task B has more legitimate adaptive value than smooth-field Task A.
-    smallest_test: Bounded train-calibrated fault pilot only after the two recorded Task-A successors.
-    stop_rule: Reject if strong analytic/static redundancy controls absorb recovery opportunity.
+    hypothesis: Current spatial sources are unsuitable for adaptive collaboration even under persistent faults.
+    smallest_test: Use the same bounded fault pilot as a source-suitability test; do not add another Task-A selector.
+    stop_rule: Pivot to the strongest adjacent route if strong controls absorb the fault opportunity.
 current_experiment:
-  id: p1r-state-space-held-region-pilot-v1
-  hypothesis: A train-fitted covariance state and information-gain selector recover causal opportunity hidden by the old heuristic.
-  failure_mechanism: Old age resets on raw-cell existence, crosses split history at the first step, and does not optimize decoder uncertainty.
-  information_set: Train-fitted model plus only previously selected/delivered values; selection precedes current samples.
-  primary_metric: Validation paired-block full-field and unselected-cell MSE; held-region MSE is a separate sensitivity.
-  matched_baseline: Strongest whole static/periodic arm under the same state-space or frozen spatial decoder.
-  criterion: Continue only if a causal candidate has positive paired validation signal and survives reset/mapping controls.
-  maximum_pilot_cost: Two datasets by two budgets, fixed model settings, four coordinate-defined held regions, no sweep.
-  last_attempt: >-
-    Infrastructure-only failure after compute and before any result write because the ignored parent
-    output directory did not exist; no scientific output was observed or retained.
+  id: p1r-task-b-fault-recovery-validation-v1
+  hypothesis: A causal train-calibrated fault belief can replace persistently bad reporters and reduce recovery loss.
+  failure_mechanism: Task A is static-saturated, but persistent faults invalidate the otherwise strong static roster.
+  information_set: Train-fitted normal model plus only selected delivered samples and prior decisions; no labels, hidden clean values, or outcomes.
+  primary_metric: Clean-field full and unselected MSE plus full-roster fault recovery delay and excess loss area.
+  matched_baseline: Strongest whole robust-static, periodic-rotation, and direct analytic arm on a disjoint validation tune prefix.
+  criterion: Continue only with paired positive task-quality and recovery signal on both native sources without higher sensing budget.
+  maximum_pilot_cost: Two datasets, fixed K=4 first, six predeclared fault families, fixed validation tape, no sweep or test access.
+  last_decision: PROMOTE_TASK_B_VALIDATION_PILOT
 hard_blockers: []
 independent_work_available:
-  - Retained-result reproduction and timing/metric audit.
-  - Two bounded P1R successor implementations and pilots.
+  - Bounded validation-only Task-B pilot and adversarial controls.
+  - Representation or runtime pivot only if Task B is fairly rejected.
 next_action: >-
-  Commit the parent-directory publication fix, then rerun the unchanged validation-only P1R pilot.
+  Implement the smallest fixed-K Task-B causal recovery pilot with full-denominator scoring and strong matched controls.
