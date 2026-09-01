@@ -244,7 +244,7 @@ def test_capacity_release_margin_changes_bound_identity_and_budget(tmp_path):
         "flash_layout_contract_sha256"
     ] == contract["contract_sha256"]
 def test_capacity_dry_run_binds_exact_qat_checkpoint(tmp_path):
-    config = Path("configs/experiments/indoor_fire_pm_deploy_resource.yaml")
+    config = Path("configs/qat_q7_smoke.yaml")
     cfg = load_config(config)
     shape = MODULE["ModelShape"](16, 16, 16, 8, 2)
     cfg = MODULE["candidate_config_shape"](cfg, shape)

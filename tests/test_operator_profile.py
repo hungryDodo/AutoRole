@@ -59,7 +59,7 @@ def test_operator_profile_cli_dry_run_does_not_write(tmp_path: Path) -> None:
     output = tmp_path / "profile.json"
     command = [
         sys.executable,
-        str(ROOT / "scripts/profile_operators.py"),
+        str(ROOT / "scripts/export/profile_operators.py"),
         "--widths",
         "8",
         "--out",

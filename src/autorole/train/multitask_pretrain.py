@@ -32,7 +32,7 @@ from autorole.train.multitask_contracts import (
     prepare_multitask_config,
     resolve_task_weights,
 )
-from autorole.train.pretrain_parent import (
+from autorole.train.pretraining_contract import (
     build_pretrain_source_contract,
     build_training_view_evidence,
     pretrain_checkpoint_contract_fields,

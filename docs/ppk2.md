@@ -222,7 +222,7 @@ scripts\windows\build_power_profile.ps1 -BatchRepeats 256
 
 It enables GPIO markers, disables UART/console/log output, selects `marker.conf`, hashes the final
 `zephyr.hex`, and writes
-`firmware/nrf52840/build_power_profile/power_profile_build_manifest.json`. The manifest binds the
+`<build-dir>/power_profile_build_manifest.json`. The manifest binds the
 HEX/firmware SHA-256 to `operator_batch_v1` and its exact repeat count. A capture made for
 per-operation calibration must receive that manifest at capture time; analysis rechecks the build
 manifest and HEX and requires an exact match with the evidence embedded in `manifest.json`:
@@ -233,7 +233,7 @@ uv run python scripts/hardware/ppk2.py capture-series \
   --out artifacts/power/<series-id> \
   --firmware-sha256 <sha256-from-build-manifest> \
   --power-profile-manifest \
-    firmware/nrf52840/build_power_profile/power_profile_build_manifest.json \
+    <build-dir>/power_profile_build_manifest.json \
   --powered-seconds <bounded-seconds> --confirm-source-meter-wiring
 ```
 

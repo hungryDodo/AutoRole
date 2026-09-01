@@ -258,7 +258,7 @@ def test_sim_backend_benchmark_has_dry_run():
     result = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "scripts/benchmark_sim_backend.py"),
+            str(ROOT / "scripts/sim/benchmark_sim_backend.py"),
             "--nodes",
             "5",
             "--dry-run",

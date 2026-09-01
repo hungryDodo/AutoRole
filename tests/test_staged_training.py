@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import runpy
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -18,18 +16,13 @@ from autorole.train.checkpoint_evaluation import (
     reevaluate_stage_checkpoint,
 )
 from autorole.train.evaluation import EVALUATION_PROTOCOL
-from autorole.train.official import (
+from autorole.train.staged_training import (
     _route_neighbor_messages,
     stage_config_for_data,
     train_official_stage,
 )
 from autorole.train.routing import policy_topology_from_config
 from autorole.train.sampling import training_indices
-
-
-PIPELINE = runpy.run_path(
-    "scripts/run_official_pipeline.py", run_name="official_pipeline_test"
-)
 
 
 def _config() -> dict:
@@ -423,101 +416,7 @@ def test_deployable_routing_uses_firmware_constant_link_quality() -> None:
     )
 
 
-def test_pipeline_builds_dependency_chain_and_scheduler_blocks_descendants(
-    tmp_path: Path,
-) -> None:
-    matrix = PIPELINE["_load_yaml"]("configs/official_runs.yaml")
-    args = SimpleNamespace(
-        seeds=[7],
-        profile="preliminary",
-        tasks=["lwsndr_event_detection"],
-        methods=None,
-        task_from_config_name=False,
-        epochs=1,
-        device="cpu",
-        max_steps=4,
-        paper_eligible=False,
-    )
-    jobs = PIPELINE["build_jobs"](args, matrix, tmp_path / "logs")
-    assert [job.name.split(".")[1] for job in jobs] == [
-        "teacher",
-        "student",
-        "autorole",
-        "qat",
-    ]
-    assert jobs[1].dependencies == (jobs[0].name,)
-    assert "--teacher-checkpoint" in jobs[1].cmd
-    assert jobs[3].dependencies == (jobs[2].name,)
-    assert jobs[3].cmd[jobs[3].cmd.index("--checkpoint-selection") + 1] == "best_val"
-    assert all(
-        job.cmd[job.cmd.index("--checkpoint-selection") + 1] == "final"
-        for job in jobs[:-1]
-    )
-
-    marker = tmp_path / "must_not_exist"
-    job_type = PIPELINE["Job"]
-    failing = job_type(
-        "parent",
-        [sys.executable, "-c", "raise SystemExit(3)"],
-        tmp_path,
-        tmp_path / "parent.log",
-    )
-    descendant = job_type(
-        "child",
-        [sys.executable, "-c", f"from pathlib import Path; Path({str(marker)!r}).touch()"],
-        tmp_path,
-        tmp_path / "child.log",
-        ("parent",),
-    )
-    with pytest.raises(SystemExit, match="blocked"):
-        PIPELINE["run_jobs"]([failing, descendant], [], 2, True)
-    assert not marker.exists()
-
-
-def test_pipeline_accepts_explicit_per_stage_epoch_budgets(tmp_path: Path) -> None:
-    matrix = PIPELINE["_load_yaml"]("configs/official_runs.yaml")
-    args = SimpleNamespace(
-        seeds=[7],
-        profile="preliminary",
-        tasks=["lwsndr_event_detection"],
-        methods=None,
-        task_from_config_name=False,
-        epochs=2,
-        stage_epochs=["teacher=1", "student=3", "autorole=4", "qat=8"],
-        device="cpu",
-        qat_checkpoint_selection="final",
-        upstream_checkpoint_selection="best_val",
-        max_steps=4,
-        paper_eligible=False,
-    )
-
-    jobs = PIPELINE["build_jobs"](args, matrix, tmp_path / "logs")
-    observed = {
-        job.name.split(".")[1]: int(job.cmd[job.cmd.index("--epochs") + 1])
-        for job in jobs
-    }
-    assert observed == {"teacher": 1, "student": 3, "autorole": 4, "qat": 8}
-    qat_job = next(job for job in jobs if ".qat." in job.name)
-    assert qat_job.cmd[qat_job.cmd.index("--checkpoint-selection") + 1] == "final"
-    upstream_jobs = [job for job in jobs if ".qat." not in job.name]
-    assert all(
-        job.cmd[job.cmd.index("--checkpoint-selection") + 1] == "best_val"
-        for job in upstream_jobs
-    )
-
-    budget = PIPELINE["_stage_epoch_budget"]
-    with pytest.raises(ValueError, match="unique"):
-        budget(["qat=4", "qat=8"], 2)
-    with pytest.raises(ValueError, match="positive"):
-        budget(["student=0"], 2)
-
-
 def test_legacy_paper_eligibility_self_declaration_fails_closed(tmp_path: Path) -> None:
-    matrix = PIPELINE["_load_yaml"]("configs/official_runs.yaml")
-    args = SimpleNamespace(paper_eligible=True)
-    with pytest.raises(ValueError, match="cannot self-declare"):
-        PIPELINE["build_jobs"](args, matrix, tmp_path / "logs")
-
     processed = _processed_fixture(tmp_path)
     output = tmp_path / "must_not_publish"
     with pytest.raises(ValueError, match="cannot self-declare"):
@@ -544,57 +443,3 @@ def test_legacy_paper_eligibility_self_declaration_fails_closed(tmp_path: Path) 
             {"run_kind": "official", "paper_eligible": True},
         )
     assert not manifest_output.exists()
-
-
-def test_pipeline_skips_only_absent_unrequested_manual_data(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    matrix = {
-        "tasks": {"manual_task": {"dataset": "manual_data"}},
-        "datasets": {
-            "manual_data": {
-                "processed": str(tmp_path / "processed"),
-                "preprocess_config": "unused.yaml",
-                "availability": "manual_optional",
-                "raw_root": "manual_data",
-                "required_glob": "*.csv",
-            }
-        },
-    }
-    function = PIPELINE["preprocess_datasets"]
-    monkeypatch.setitem(function.__globals__, "resolve_data_root", lambda _path: tmp_path)
-    assert function(matrix, str(tmp_path), False, allow_optional_skip=True) == set()
-    with pytest.raises(FileNotFoundError, match="Download All"):
-        function(matrix, str(tmp_path), False, allow_optional_skip=False)
-
-
-def test_pipeline_passes_dataset_specific_preprocess_args(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    raw = tmp_path / "manual_data"
-    raw.mkdir()
-    (raw / "source.csv").write_text("value\n1\n", encoding="utf-8")
-    matrix = {
-        "tasks": {"fold_task": {"dataset": "fold_data"}},
-        "datasets": {
-            "fold_data": {
-                "processed": str(tmp_path / "processed"),
-                "preprocess_config": "configs/datasets/indoor_fire.yaml",
-                "preprocess_args": ["--split-fold", "2"],
-                "availability": "manual_optional",
-                "raw_root": "manual_data",
-                "required_glob": "*.csv",
-            }
-        },
-    }
-    function = PIPELINE["preprocess_datasets"]
-    commands: list[list[str]] = []
-    monkeypatch.setitem(function.__globals__, "resolve_data_root", lambda _path: tmp_path)
-    monkeypatch.setattr(
-        function.__globals__["subprocess"],
-        "run",
-        lambda cmd, **_kwargs: commands.append(cmd),
-    )
-
-    assert function(matrix, str(tmp_path), False, allow_optional_skip=False) == {"fold_data"}
-    assert commands[0][-2:] == ["--split-fold", "2"]

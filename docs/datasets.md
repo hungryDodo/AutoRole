@@ -6,9 +6,9 @@ workstation currently uses `/home/dodo/projects/datasets` because `/data` is roo
 `configs/datasets/sources.yaml` and downloaded idempotently with hashes and provenance:
 
 ```bash
-uv run python scripts/download_datasets.py --dataset all --dry-run
-uv run python scripts/download_datasets.py --dataset intel lwsndr
-uv run python scripts/download_datasets.py --dataset intel lwsndr --verify-only
+uv run python scripts/data/download_datasets.py --dataset all --dry-run
+uv run python scripts/data/download_datasets.py --dataset intel lwsndr
+uv run python scripts/data/download_datasets.py --dataset intel lwsndr --verify-only
 ```
 
 The OPPORTUNITY route uses the five upper-body IMUs (`BACK`, `RUA`, `RLA`, `LUA`, `LLA`) as five
@@ -18,9 +18,9 @@ The adapter reads the 24 subject/run files directly from the hash-bound archive,
 masks, and freezes S1/S2 train, S3 validation and S4 test without crossing run boundaries:
 
 ```bash
-uv run python scripts/download_datasets.py --dataset opportunity \
+uv run python scripts/data/download_datasets.py --dataset opportunity \
   --root /home/dodo/projects/datasets
-uv run python scripts/preprocess_data.py --dataset opportunity \
+uv run python scripts/data/preprocess_data.py --dataset opportunity \
   --data-root /home/dodo/projects/datasets \
   --config configs/datasets/opportunity.yaml \
   --out data/processed/official/opportunity_upper_body_imu
@@ -48,9 +48,8 @@ AutoRole view uses only the three accelerometer axes common to all devices; ECG 
 ankle/arm-only gyroscope and magnetometer channels are excluded from the shared-node input.
 
 ```bash
-.venv/bin/python scripts/download_datasets.py --dataset mhealth
-.venv/bin/python scripts/download_datasets.py --dataset mhealth --verify-only
-.venv/bin/python scripts/probe_mhealth_train_subset.py --dry-run
+uv run python scripts/data/download_datasets.py --dataset mhealth
+uv run python scripts/data/download_datasets.py --dataset mhealth --verify-only
 ```
 
 The compute/payload diagnostics opened only subjects 1--6. Activity-zero intervals and label
@@ -70,9 +69,8 @@ the same accelerometer, gyroscope and magnetometer axes at 25 Hz; each subject/a
 independent five-second segments of 125 samples.
 
 ```bash
-.venv/bin/python scripts/download_datasets.py --dataset dsads
-.venv/bin/python scripts/download_datasets.py --dataset dsads --verify-only
-.venv/bin/python scripts/probe_dsads_adapter.py --dry-run
+uv run python scripts/data/download_datasets.py --dataset dsads
+uv run python scripts/data/download_datasets.py --dataset dsads --verify-only
 ```
 
 The official archive is pinned at 170,800,010 bytes with SHA-256
@@ -93,9 +91,8 @@ and freezing-of-gait events. The archive contains 17 recording files, 1,917,887 
 237 annotated freeze onsets.
 
 ```bash
-.venv/bin/python scripts/download_datasets.py --dataset daphnet_fog
-.venv/bin/python scripts/download_datasets.py --dataset daphnet_fog --verify-only
-.venv/bin/python scripts/probe_daphnet_train_subset.py --dry-run
+uv run python scripts/data/download_datasets.py --dataset daphnet_fog
+uv run python scripts/data/download_datasets.py --dataset daphnet_fog --verify-only
 ```
 
 The first model/readiness view opens only subjects 1--6. These six subjects contain 734,422
@@ -121,9 +118,8 @@ temperature-only hours beyond the common interval. Most importantly, `data_type=
 never exposed as measurements or truth: they become `NaN` plus `mask=false`.
 
 ```bash
-.venv/bin/python scripts/download_datasets.py --dataset freiburg_weather
-.venv/bin/python scripts/download_datasets.py --dataset freiburg_weather --verify-only
-.venv/bin/python scripts/probe_freiburg_weather.py --dry-run
+uv run python scripts/data/download_datasets.py --dataset freiburg_weather
+uv run python scripts/data/download_datasets.py --dataset freiburg_weather --verify-only
 ```
 
 The initial design range ends at 2023-05-01. May-August outcomes remain sealed after the negative
@@ -139,9 +135,8 @@ RSSI zero as no reception; zero SNR with nonzero RSSI is valid. It resets each d
 strictly greater than 300 seconds.
 
 ```bash
-.venv/bin/python scripts/download_datasets.py --dataset lora_gps_gateway
-.venv/bin/python scripts/download_datasets.py --dataset lora_gps_gateway --verify-only
-.venv/bin/python scripts/probe_lora_gps_gateway.py --dry-run
+uv run python scripts/data/download_datasets.py --dataset lora_gps_gateway
+uv run python scripts/data/download_datasets.py --dataset lora_gps_gateway --verify-only
 ```
 
 The complete file was inspected during the 2026-08-26 feasibility audit, so it is development-only
@@ -170,8 +165,7 @@ aerpaw_lorawan/_downloads/extracted/Gateway-dataRate-pk-Table.csv
 ```
 
 ```bash
-.venv/bin/python scripts/download_datasets.py --dataset aerpaw_lorawan --dry-run
-.venv/bin/python scripts/probe_aerpaw_lorawan.py --dry-run
+uv run python scripts/data/download_datasets.py --dataset aerpaw_lorawan --dry-run
 ```
 
 The publisher SigMF metadata repeats each distinct packet--gateway reception `n` times when `n`
@@ -347,15 +341,15 @@ The legacy `metropt3_apu` artifact is retained only because the frozen temporal-
 binds its old fingerprint; do not overwrite it or compare its metrics directly with semantic-v1.
 
 ```bash
-uv run python scripts/download_datasets.py --dataset metropt3 \
+uv run python scripts/data/download_datasets.py --dataset metropt3 \
   --root /home/dodo/projects/datasets
 
-uv run python scripts/preprocess_data.py --dataset metropt3 \
+uv run python scripts/data/preprocess_data.py --dataset metropt3 \
   --data-root /home/dodo/projects/datasets \
   --config configs/datasets/metropt3.yaml \
   --out data/processed/official/metropt3_apu_semantics_q7_v1
 
-uv run python scripts/virtualize_timeseries.py \
+uv run python scripts/data/virtualize_timeseries.py \
   --processed data/processed/official/metropt3_apu_semantics_q7_v1 \
   --source-node 0 --nodes 8 --max-lag 8 \
   --topology random_connected --max-neighbors 4 --seed 23 \
@@ -377,13 +371,13 @@ loaded in memory (about 305 MiB unnormalized or 521 MiB normalized peak RSS in t
 so this closes virtual-node expansion, not disk-streaming of the original source.
 
 ```bash
-uv run --frozen python scripts/run_online_virtual_views.py \
+uv run --frozen python scripts/sim/run_online_virtual_views.py \
   --processed data/processed/official/metropt3_apu_semantics_q7_v1 \
   --config configs/continuous_role_smoke.yaml \
   --split train --nodes 8 --steps 64 --max-lag 8 \
   --topology random_connected --max-neighbors 4 --seed 23 --dry-run
 
-uv run --frozen python scripts/run_online_virtual_views.py \
+uv run --frozen python scripts/sim/run_online_virtual_views.py \
   --processed data/processed/official/metropt3_apu_semantics_q7_v1 \
   --config configs/continuous_role_smoke.yaml \
   --split train --nodes 8 --steps 64 --max-lag 8 \
@@ -537,39 +531,36 @@ indices only inside tensors. Splits are chronological by default.
 ## Commands
 
 ```bash
-uv run python scripts/inspect_datasets.py \
+uv run python scripts/data/inspect_datasets.py \
   --data-root /home/dodo/projects/datasets --out runs/dataset_report
 
-uv run python scripts/preprocess_data.py --dataset intel --data-root /data/shared/datasets \
+uv run python scripts/data/preprocess_data.py --dataset intel --data-root /data/shared/datasets \
   --config configs/datasets/intel.yaml --out data/processed/official/intel_full
 
-uv run python scripts/prepare_replay_task.py \
+uv run python scripts/sim/prepare_replay_task.py \
   --processed data/processed/official/intel_full \
   --out data/processed/official/intel_event_seed23 --seed 23 \
   --sigma 4 --amplitude 2 --channel 0
 
-uv run python scripts/preprocess_data.py --dataset lwsndr --data-root /data/shared/datasets \
+uv run python scripts/data/preprocess_data.py --dataset lwsndr --data-root /data/shared/datasets \
   --config configs/datasets/lwsndr.yaml --out data/processed/official/lwsndr_multihop
 
 for fold in 0 1 2; do
-  uv run python scripts/preprocess_data.py --dataset indoor_fire \
+  uv run python scripts/data/preprocess_data.py --dataset indoor_fire \
     --data-root /home/dodo/projects/datasets --config configs/datasets/indoor_fire.yaml \
     --split-fold "$fold" --out "data/processed/official/indoor_fire_fold_$fold"
 done
 
-uv run python scripts/preprocess_data.py --dataset industrial_fire \
+uv run python scripts/data/preprocess_data.py --dataset industrial_fire \
   --data-root /home/dodo/projects/datasets --config configs/datasets/industrial_fire.yaml \
   --out data/processed/official/industrial_fire_external
 
-uv run python scripts/validate_fire_cv.py \
-  data/processed/official/indoor_fire_fold_{0,1,2}
-
 uv sync --extra kaist
-uv run --extra kaist python scripts/preprocess_data.py --dataset kaist_vibration \
+uv run --extra kaist python scripts/data/preprocess_data.py --dataset kaist_vibration \
   --data-root /home/dodo/projects/datasets --config configs/datasets/kaist_vibration.yaml \
   --out data/processed/official/kaist_vibration_features
 
-uv run python scripts/virtualize_timeseries.py \
+uv run python scripts/data/virtualize_timeseries.py \
   --processed data/processed/official/uci_hydraulic_pressure --source-node 0 \
   --nodes 16 --max-lag 8 --topology random_connected --seed 23 \
   --out data/processed/official/uci_hydraulic_ps1_virtual16

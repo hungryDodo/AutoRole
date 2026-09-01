@@ -9,7 +9,7 @@ import torch
 from autorole.data.types import NormalizationStats, SensorGraphData, SplitInfo, save_sensor_graph
 from autorole.export.int8_export import export_model_header
 from autorole.train.multitask_pretrain import train_multitask_pretrain
-from autorole.train.pretrain_parent import provenance_sha256
+from autorole.train.pretraining_contract import provenance_sha256
 from autorole.train.replay_topology import ReplayTopologySpec
 from autorole.utils.config import load_config
 

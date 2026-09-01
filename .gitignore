@@ -75,22 +75,6 @@ compile_commands.json
 docker-compose.yml
 docker-compose.override.yml
 
-# LaTeX build byproducts
-paper/*.aux
-paper/*.bbl
-paper/*.blg
-paper/*.fdb_latexmk
-paper/*.fls
-paper/*.log
-paper/*.out
-paper/main.pdf
-paper/*.synctex.gz
-paper/*.toc
-
-# Local internal-review handoff retained in the repository root but not versioned.
-/AutoRole_internal_review_latest_*.zip
-/review_guidance/
-
 # Editor/OS files
 .DS_Store
 Thumbs.db

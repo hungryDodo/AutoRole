@@ -18,7 +18,6 @@ from autorole.hardware.ppk2 import discover_ppk2
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CONTRACT = ROOT / "configs/experiments/g_qat_operator_energy_v1.yaml"
 DEFAULT_BOARDS = ROOT / "configs/hardware/nrf52840_nodes.yaml"
 DEFAULT_OPENOCD = Path.home() / ".cache/autorole/openocd/xpack-openocd-0.12.0-7"
 
@@ -55,7 +54,12 @@ def _live_binding(args: argparse.Namespace, session) -> tuple[str, dict[str, obj
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--contract", type=Path, default=DEFAULT_CONTRACT)
+    parser.add_argument(
+        "--contract",
+        type=Path,
+        required=True,
+        help="Explicit operator-reviewed session file; no historical contract is active by default.",
+    )
     parser.add_argument("--boards", type=Path, default=DEFAULT_BOARDS)
     parser.add_argument("--by-id", type=Path, default=Path("/dev/serial/by-id"))
     parser.add_argument("--block-by-id", type=Path, default=Path("/dev/disk/by-id"))

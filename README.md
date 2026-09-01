@@ -1,78 +1,106 @@
 # AutoRole-Tiny
 
-AutoRole-Tiny is a research system for autonomous resource differentiation and collaboration among
-homogeneous nRF52840 sensor nodes. Every node runs the same local model; causal observations,
-messages and recurrent state may produce different sensing, compute, sleep, radio, payload, relay
-and communication-range actions.
+AutoRole-Tiny is an implementation-oriented codebase for homogeneous nRF52840 sensor nodes that
+share one local quantized model. Nodes can behave differently because they observe different
+sensor values, mailbox messages, link state, and local history—not because they carry per-node
+trainable weights.
 
-The project is implementation-first. It contains a PyTorch simulator/training stack, real sensor
-dataset adapters, integer export/runtime code, a Zephyr/C++ nRF52840 target and experimental
-evidence. It is not yet a paper-ready end-to-end result; see [SPEC.md](SPEC.md) for the current
-scientific boundary and [PLAN.md](PLAN.md) for the paused work state.
+The repository is currently paused after a cleanup pass and awaits human review. No scientific,
+training, firmware, hardware, or PPK2 run is implied by the presence of an entry point.
 
 ## Start here
 
-- [AGENTS.md](AGENTS.md): working rules and the short mandatory startup sequence.
-- [SPEC.md](SPEC.md): scope, evidence contract and current claim boundary.
-- [PLAN.md](PLAN.md): current pause and cleanup handoff.
-- [EXPERIMENT_INDEX.jsonl](EXPERIMENT_INDEX.jsonl): canonical positive and negative experiment
-  ledger.
+- [AGENTS.md](AGENTS.md): the only mandatory agent startup file.
+- [Architecture](docs/architecture.md): current code and deployment boundary.
+- [Datasets](docs/datasets.md): source, license, and preprocessing notes.
+- [Evidence](docs/evidence.md): result retention and index validation.
+- [Test suites](tests/SUITES.md): unit, integration, hardware-host, and long-run layers.
+- [Cleanup summary](cleanup_review/CLEANUP_SUMMARY.md): current review handoff.
 
 ## Repository map
 
 ```text
-configs/                 reusable data, task, model and runtime configurations
-src/autorole/            simulator, data, models, training, export and host runtime
-scripts/                 bounded CLIs and experiment runners
-firmware/nrf52840/       Zephyr/C++ deployment target
-tests/                   unit, integration, hardware-host and confirmatory suites
-runs/, outputs/          ignored raw evidence referenced by the experiment index
+configs/                    reusable runtime, dataset, model, and hardware configuration
+src/autorole/               data, graph, model, simulator, training, export, and host utilities
+scripts/data/               dataset download, inspection, and preprocessing
+scripts/sim/                bounded simulator and replay CLIs
+scripts/train/              reusable training CLIs
+scripts/evaluate/           checkpoint and replay evaluation
+scripts/export/             architecture search and int8 export
+scripts/hardware/           nRF52840 build, board-farm, PPK2, and reporting tools
+scripts/evidence/           the single evidence-index validator and run-manifest helper
+firmware/nrf52840/          Zephyr/C++ firmware and generated model headers
+tests/                      deterministic tests, documented by layer
+EXPERIMENT_INDEX.jsonl      canonical positive and negative evidence ledger
 ```
 
-## Host setup and checks
+Historical experiment contracts, one-shot runners, progress logs, receipts, and paper scaffolding
+are intentionally absent from the active tree. Git history retains them.
 
-The tracked lockfile and `.python-version` define the host environment.
+## Environment and safe checks
+
+The lockfile and `.python-version` define the host environment.
 
 ```bash
 uv sync --frozen
-make check       # compileall + compact deterministic core suite
-make smoke       # core gate + bounded simulator run
-make test-full   # explicit broad historical regression
+make compile
+make index
+make test-unit
 ```
 
-Numerical tests use one thread by default. Firmware builds must use at most two jobs.
+`make check` also runs the bounded integration and repository-hygiene layers. Hardware-host and
+long-run suites are separate commands and are not part of startup. None of these commands grants
+permission to flash a board or start a scientific run.
 
-## Minimal simulator and training entry points
+Useful non-mutating entry checks include:
 
 ```bash
-uv run python scripts/run_sim.py --config configs/default.yaml --steps 8 --monitor none
-uv run python scripts/search_arch.py --config configs/default.yaml --max-trials 5
-uv run python scripts/download_datasets.py --dataset all --dry-run
+uv run python scripts/data/download_datasets.py --dataset all --dry-run
+uv run python scripts/export/search_arch.py --help
+uv run python scripts/sim/run_sim.py --help
 ```
 
-Only 3--5 deployable architecture candidates should survive search. A scientific run must add one
-row to `EXPERIMENT_INDEX.jsonl` with its config, commit, seeds, command, summary, raw path and hash.
+## Evidence storage and synchronization
 
-## Data
+Git tracks the compact index, code, configs, tests, firmware, and documentation. Raw evidence is
+kept locally under ignored `artifacts/`, `outputs/`, `runs/`, `data/`, and `.researchops/` paths.
+`.researchops` is a legacy local evidence store, not a plugin. Every retained raw file is named,
+sized, and SHA-256 bound in `EXPERIMENT_INDEX.jsonl`.
 
-Raw public datasets stay outside Git. This workstation uses `/home/dodo/projects/datasets`; shared
-hosts may use `/data/shared/datasets`. Source URLs, hashes, licenses and supported views live in
-`configs/datasets/sources.yaml` and the data adapters. Never infer a physical radio topology from a
-dataset that provides only sensor channels or coordinates.
+The normal metadata check works in a source-only clone:
 
-Current real-data paths include OPPORTUNITY, Intel Lab, MetroPT-3, PAMAP2, WESAD, UCI Hydraulic,
-DSADS and MHEALTH. Their detailed outcomes are recorded in `EXPERIMENT_INDEX.jsonl`.
+```bash
+make index
+```
+
+On an evidence-bearing workstation, verify all local bytes with:
+
+```bash
+uv run python scripts/evidence/validate_experiment_index.py \
+  --expect-rows 206 --require-local
+```
+
+Raw evidence is not uploaded by ordinary Git synchronization. Back it up separately before
+removing the ignored stores.
+
+## Data and licenses
+
+Public datasets stay outside Git. Local defaults use `/home/dodo/projects/datasets`; shared hosts
+may use `/data/shared/datasets`. Source URLs, hashes, and license notes live in
+`configs/datasets/sources.yaml` and `docs/datasets.md`. WESAD is restricted to accepted
+research/non-commercial use and requires its official attribution and citation.
+
+Coordinates or sensor channels do not imply a physical radio topology. Preserve that distinction
+when using data adapters or simulator inputs.
 
 ## Firmware and hardware
 
-The active hardware target is nRF52840 with Zephyr/C++ and hand-written integer kernels. Firmware
-build/discovery details live in `firmware/nrf52840/README.md`.
-
-Hardware remains downstream of an admitted software policy. Connecting boards, BLE fixtures or
-PPK2 requires explicit owner approval for the physical action. Existing hardware availability is
-not permission to run it.
+The active hardware target is nRF52840 with Zephyr/C++ and hand-written int8/Q7 kernels. See
+`firmware/nrf52840/README.md` for build-only instructions. Physical board access, flashing,
+powering, BLE trials, and PPK2 capture always require explicit owner approval at the time of the
+action.
 
 ## License
 
-Project code is MIT unless a file says otherwise. Third-party datasets retain their own recorded
-terms; WESAD is restricted to accepted research/non-commercial use with required attribution.
+Project code is MIT unless a file states otherwise. Third-party data and tools keep their own
+terms.

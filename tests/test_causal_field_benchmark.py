@@ -62,7 +62,7 @@ def test_cli_writes_summary_and_raw_json(tmp_path: Path) -> None:
     output = tmp_path / "causal-field.json"
     command = [
         sys.executable,
-        str(ROOT / "scripts/run_causal_field_benchmark.py"),
+        str(ROOT / "scripts/sim/run_causal_field_benchmark.py"),
         "--nodes",
         "5",
         "--hops",
@@ -94,7 +94,7 @@ def test_cli_writes_summary_and_raw_json(tmp_path: Path) -> None:
 def test_cli_dry_run_expands_n_and_h_matrix() -> None:
     command = [
         sys.executable,
-        str(ROOT / "scripts/run_causal_field_benchmark.py"),
+        str(ROOT / "scripts/sim/run_causal_field_benchmark.py"),
         "--nodes",
         "5",
         "10",

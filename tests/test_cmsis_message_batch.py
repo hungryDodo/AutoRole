@@ -220,22 +220,3 @@ def test_cmsis_message_batch_two_is_bit_exact_for_legacy_and_continuous(
     model = cfg["model"]
     assert batch_one[0] == f"W|{_expected_workspace(model, 1)}|16|{_expected_workspace(model, 1) + 16}"
     assert batch_two[0] == f"W|{_expected_workspace(model, 2)}|32|{_expected_workspace(model, 2) + 32}"
-
-
-def test_cmsis_message_batch_two_is_bit_exact_for_hard_dual_expert(
-    tmp_path: Path,
-) -> None:
-    cfg = deepcopy(load_config("configs/continuous_role_hard_dual_expert.yaml"))
-    cfg["model"].update(
-        hidden_dim=8,
-        sensor_embed_dim=8,
-        msg_embed_dim=8,
-        message_dim=4,
-        state_depth=3,
-        message_head_mode="hard_dual_expert_v1",
-    )
-    batch_one, header = _compile_and_run(tmp_path, cfg, 1)
-    batch_two, _ = _compile_and_run(tmp_path, cfg, 2)
-
-    assert batch_one[1:] == batch_two[1:]
-    _assert_reference(batch_two, header)

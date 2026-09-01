@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import json
 from pathlib import Path
-import subprocess
-import sys
 import zipfile
 
 import numpy as np
@@ -64,14 +61,3 @@ def test_held_loader_requires_marker_before_opening_archive(monkeypatch):
     with pytest.raises(ValueError, match="once-only access marker"):
         mh.load_mhealth_held_subset(ARCHIVE, access_marker_sha256="invalid")
     assert opened == []
-
-
-def test_probe_dry_run_is_write_free_and_keeps_payload_closed():
-    completed = subprocess.run([
-        sys.executable, "scripts/probe_mhealth_train_subset.py", "--dry-run",
-    ], cwd=ROOT, check=True, capture_output=True, text=True)
-    payload = json.loads(completed.stdout)
-    assert payload["ready"] and not payload["actual_payload_opened"]
-    assert payload["design_subjects"] == [1, 2, 3, 4, 5, 6]
-    assert payload["outcome_closed_subjects"] == [7, 8, 9, 10]
-    assert not payload["hardware"]

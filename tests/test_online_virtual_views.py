@@ -187,7 +187,7 @@ def test_online_cli_dry_run_and_multitask_smoke_are_repeatable(tmp_path: Path) -
     save_sensor_graph(_source(), processed)
     base = [
         sys.executable,
-        str(ROOT / "scripts/run_online_virtual_views.py"),
+        str(ROOT / "scripts/sim/run_online_virtual_views.py"),
         "--processed",
         str(processed),
         "--nodes",

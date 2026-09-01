@@ -1,49 +1,56 @@
-# AGENTS.md
+# AutoRole agent guide
 
-This is the only agent entry point for AutoRole.
+This is the only mandatory startup file for coding agents in this repository.
 
-## Mandatory startup
+## Startup
 
-Read these files in order before implementation:
+1. Read this file.
+2. Inspect `git status --short` before editing.
+3. Read `README.md` and only the documentation, code, tests, or index rows relevant to the task.
 
-1. `AGENTS.md`
-2. `SPEC.md`
-3. `PLAN.md`
-4. `docs/planning/current_task.md`
-5. `docs/planning/progress.md`
-6. `docs/planning/findings.md`
-
-Read `EXPERIMENT_INDEX.jsonl` only when auditing or adding evidence. The six startup files are
-deliberately short; do not rebuild append-only planning logs or parallel approval ledgers.
+Do not preload historical plans or the full experiment ledger. Locate evidence with `rg` and read
+only the matching rows or artifacts.
 
 ## Current boundary
 
-The repository is paused for human review. Do not start training, scientific experiments, fresh
-evaluation, Q7 continuation, board activity or PPK2 work without a new owner instruction. Dry
-plans, read-only audits and deterministic software tests remain allowed.
+The repository is paused after cleanup and awaits human review. Until the owner gives a new task,
+do not start research development, training, scientific runs, fresh evaluation, paper work,
+simulator redesign, firmware execution, board access, or PPK2 capture. Read-only inspection and
+small deterministic engineering checks are allowed.
 
-## Working rules
+## Repository rules
 
-- Keep the shared nRF52840/int8 direction and reuse the common simulator, physical-world, causal
-  episode, transport, data, export and hardware primitives.
-- Do not restore retired ESP32 code, one-shot runners, copied contracts, terminal registries or
-  superseded planning history. Git history and the latest internal-review ZIP are the recovery
-  boundary.
-- Hand-written files should stay near 500 lines; 600 lines requires a responsibility split.
-- Use deterministic one-thread tests first. Test layers are documented in `tests/SUITES.md`.
-- A retained experiment belongs in the single `EXPERIMENT_INDEX.jsonl`, with config, commit,
-  command, summary, raw path, byte size and SHA-256. Positive and negative evidence are equal.
-- Before any existing non-dry runner, use `scripts/check_terminal_namespace.py`; a closed ID is a
-  terminal boundary, not permission to copy or rename a recipe.
-- Hardware and PPK2 require explicit owner approval at the time of the physical action.
-- WESAD is research/non-commercial only and requires its official attribution/citation.
-- Use `apply_patch` for tracked edits. Preserve unrelated human changes and inspect `git status`
-  at every milestone.
-- Before committing, inspect the configured human Git identity. Never invent an agent identity or
-  add an AI co-author trailer.
+- The active target is homogeneous nRF52840 nodes sharing one local int8 model. Do not restore
+  retired ESP32, fleet-update, unattended-lab, or one-shot experiment code from Git history.
+- Keep changes narrow. Preserve unrelated or uncertain human work and ask before deleting it.
+- Keep hand-written files near 500 lines; 600 lines is the review limit.
+- Do not add heavy dependencies without owner approval.
+- Use `rg`/`rg --files` for searches and `apply_patch` for tracked edits.
+- Keep generated files, caches, build trees, checkpoints, and raw datasets out of Git.
 
-## Optional local skills
+## Current sources of truth
 
-`superpowers` and `planning-with-files` may be used only if their local `SKILL.md` files exist.
-They are absent in the current checkout; the fact is recorded in `docs/planning/findings.md` and
-must not block ordinary work.
+- `README.md` explains the active tree and commands.
+- `docs/architecture.md` describes the implementation boundary.
+- `docs/datasets.md` records dataset sources and licenses.
+- `docs/evidence.md` explains evidence retention and the single index.
+- `tests/SUITES.md` defines test layers.
+- `cleanup_review/CLEANUP_SUMMARY.md` is the current cleanup handoff.
+
+Historical plans, contracts, receipts, runners, and reports remain recoverable from Git history;
+they are not active instructions.
+
+## Evidence and tests
+
+`EXPERIMENT_INDEX.jsonl` is the only experiment/evidence index. Its historical config path and
+SHA identify retired contracts; current raw evidence lives in ignored local stores and is checked
+with `scripts/evidence/validate_experiment_index.py --require-local`. Do not create a second
+registry, approval ledger, or receipt chain.
+
+Run the smallest relevant deterministic layer first. Hardware-host tests do not authorize a
+physical action; confirmatory and long-run suites are explicit and never startup requirements.
+
+## Git attribution
+
+Before committing, inspect `user.name` and `user.email`. Never invent a bot identity or add an AI
+co-author trailer. Do not push, release, or delete remote branches without direct owner approval.

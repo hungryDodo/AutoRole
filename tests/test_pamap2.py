@@ -11,7 +11,7 @@ from autorole.data.pamap2 import (
     official_protocol_members,
     load_pamap2_fixture,
 )
-from autorole.train.real_multidataset_smoke import sample_pretraining_tasks
+from autorole.train.multidataset_pretraining import sample_pretraining_tasks
 
 
 def _row(timestamp: float, activity: int, *, missing_column: int | None = None) -> np.ndarray:

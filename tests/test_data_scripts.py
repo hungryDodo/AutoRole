@@ -15,7 +15,7 @@ def _run_script(args):
 def test_prepare_intel_lab_missing_data_is_clean(tmp_path):
     result = _run_script([
         sys.executable,
-        "scripts/prepare_intel_lab.py",
+        "scripts/data/prepare_intel_lab.py",
         "--raw-dir",
         str(tmp_path / "missing_intel"),
     ])
@@ -26,7 +26,7 @@ def test_prepare_intel_lab_missing_data_is_clean(tmp_path):
 
 
 def test_prepare_lwsndr_missing_data_is_clean():
-    result = _run_script([sys.executable, "scripts/prepare_lwsndr.py"])
+    result = _run_script([sys.executable, "scripts/data/prepare_lwsndr.py"])
 
     assert result.returncode == 2
     assert "No converted LWSNDR CSV found" in result.stderr
@@ -282,7 +282,7 @@ def test_dataset_downloader_has_write_free_dry_run(tmp_path):
     result = _run_script(
         [
             sys.executable,
-            "scripts/download_datasets.py",
+            "scripts/data/download_datasets.py",
             "--dataset",
             "intel",
             "--root",

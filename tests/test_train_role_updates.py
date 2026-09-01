@@ -34,7 +34,7 @@ from replay_test_support import (
 
 ROOT = Path(__file__).resolve().parents[1]
 EVAL_ROLE_UPDATES = runpy.run_path(
-    ROOT / "scripts/eval_role_updates.py", run_name="eval_role_updates_test"
+    ROOT / "scripts/evaluate/eval_role_updates.py", run_name="eval_role_updates_test"
 )
 
 

@@ -1,4 +1,0 @@
-include: industrial_fire.yaml
-data:
-  processed_dir: data/processed/official/industrial_fire_pm_external
-  channels: [PM05_Room, PM10_Room]

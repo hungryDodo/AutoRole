@@ -1,9 +1,11 @@
 import importlib.util
+import json
 from pathlib import Path
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
-    "validate_experiment_index", ROOT / "scripts/validate_experiment_index.py"
+    "validate_experiment_index", ROOT / "scripts/evidence/validate_experiment_index.py"
 )
 assert SPEC is not None and SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)
@@ -11,8 +13,27 @@ SPEC.loader.exec_module(MODULE)
 validate_index = MODULE.validate_index
 
 
-def test_unified_experiment_index_is_complete_and_hash_bound():
-    summary = validate_index(ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=207)
-    assert summary["unique_ids"] == 207
-    assert summary["unique_contract_ids"] == 162
-    assert summary["unique_artifacts"] == 606
+def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
+    summary = validate_index(
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=206, require_local=True
+    )
+    assert summary["unique_ids"] == 206
+    assert summary["unique_contract_ids"] == 161
+    assert summary["unique_artifacts"] == 514
+    assert summary["verified_local_artifacts"] == 514
+    assert summary["missing_local_artifacts"] == 0
+
+
+def test_experiment_index_does_not_embed_retired_governance_payloads() -> None:
+    rows = [
+        json.loads(line)
+        for line in (ROOT / "EXPERIMENT_INDEX.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    assert rows
+    assert all("legacy" not in row and "original_config" not in row for row in rows)
+    assert all(
+        artifact["path"].split("/", 1)[0]
+        in {".researchops", "artifacts", "data", "outputs", "runs"}
+        for row in rows
+        for artifact in row["artifacts"]
+    )

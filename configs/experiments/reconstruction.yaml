@@ -1,7 +1,0 @@
-include: ../default.yaml
-data:
-  dataset: intel_lab
-experiment:
-  name: masked_field_reconstruction
-  mask_ratios: [0.1, 0.2, 0.4, 0.6]
-metrics: [mae, rmse, bytes_per_decision, awake_ratio]

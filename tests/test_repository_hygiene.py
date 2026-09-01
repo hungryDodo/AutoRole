@@ -46,11 +46,42 @@ def test_handwritten_code_files_stay_within_review_limit() -> None:
         line_count = len(path.read_text(encoding="utf-8").splitlines())
         if line_count > MAX_HANDWRITTEN_LINES:
             oversized.append(f"{path.relative_to(ROOT)}: {line_count}")
-
     assert not oversized, (
         "hand-written code files above 600 lines must be split by responsibility:\n"
         + "\n".join(sorted(oversized))
     )
+
+
+def test_agent_startup_is_small_and_has_no_historical_read_chain() -> None:
+    text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    assert len(text.splitlines()) <= 300
+    for retired in ("SPEC.md", "PLAN.md", "docs/planning", "terminal namespace"):
+        assert retired not in text
+
+
+def test_retired_parallel_governance_and_report_trees_are_absent() -> None:
+    retired = (
+        "PLAN.md",
+        "SPEC.md",
+        "CLEANUP_REPORT.md",
+        "WEEKLY_PROGRESS_20260716_20260819.md",
+        "configs/experiments",
+        "configs/evidence",
+        "docs/planning",
+        "evidence",
+        "experiments",
+        "paper",
+    )
+    assert not [path for relative in retired if (path := ROOT / relative).exists()]
+
+
+def test_only_one_experiment_index_exists_in_active_tree() -> None:
+    indexes = [
+        path
+        for path in ROOT.rglob("*EXPERIMENT_INDEX*.jsonl")
+        if not any(part in EXCLUDED_PARTS for part in path.parts)
+    ]
+    assert indexes == [ROOT / "EXPERIMENT_INDEX.jsonl"]
 
 
 def test_privileged_hardware_runner_uses_numeric_device_group_ids() -> None:

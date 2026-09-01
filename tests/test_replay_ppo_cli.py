@@ -53,7 +53,7 @@ def _checkpoint(tmp_path: Path, stage: str, *, virtual: bool = False) -> tuple[P
 
 def _run(*arguments: str) -> dict:
     completed = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/train_replay_ppo.py"), *arguments],
+        [sys.executable, str(ROOT / "scripts/train/train_replay_ppo.py"), *arguments],
         check=True,
         capture_output=True,
         text=True,
@@ -182,7 +182,7 @@ def test_replay_content_cli_accepts_episode_hybrid_dry_run(tmp_path: Path) -> No
     completed = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "scripts/eval_replay_content.py"),
+            str(ROOT / "scripts/evaluate/eval_replay_content.py"),
             "--processed",
             str(processed),
             "--checkpoint",
@@ -210,7 +210,7 @@ def test_replay_content_cli_keeps_test_split_locked_by_default(tmp_path: Path) -
     completed = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "scripts/eval_replay_content.py"),
+            str(ROOT / "scripts/evaluate/eval_replay_content.py"),
             "--processed",
             str(processed),
             "--checkpoint",

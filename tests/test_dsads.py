@@ -1,10 +1,7 @@
 from __future__ import annotations
 
 from io import BytesIO
-import json
 from pathlib import Path
-import subprocess
-import sys
 import zipfile
 
 import numpy as np
@@ -67,31 +64,6 @@ def test_catalog_accepts_source_bound_archive_layout(tmp_path: Path) -> None:
     assert report.available
     assert report.matched["official_archive"].paths == (archive,)
     assert report.spec.node_semantics == "five_synchronized_identical_xsens_mtx_body_locations"
-
-
-def test_probe_dry_run_is_write_free_and_keeps_values_closed(tmp_path: Path) -> None:
-    output = tmp_path / "must_not_exist.json"
-    completed = subprocess.run(
-        [
-            sys.executable,
-            "scripts/probe_dsads_adapter.py",
-            "--dry-run",
-            "--output-json",
-            str(output),
-        ],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    payload = json.loads(completed.stdout)
-    assert payload["ready"] and not payload["actual_payload_opened"]
-    assert payload["design_subjects"] == [1, 2, 3, 4, 5]
-    assert payload["held_subjects"] == [6, 7, 8]
-    assert payload["source_crc_audit_touched_all_members"]
-    assert not payload["held_values_decoded_by_this_loader"]
-    assert not payload["hardware"] and not payload["writes"]
-    assert not output.exists()
 
 
 @pytest.mark.skipif(not ARCHIVE.is_file(), reason="official DSADS archive is not installed")

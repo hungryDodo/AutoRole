@@ -319,7 +319,7 @@ def test_metropt3_preprocess_cli_uses_existing_entrypoint(tmp_path: Path) -> Non
     result = subprocess.run(
         [
             sys.executable,
-            "scripts/preprocess_data.py",
+            "scripts/data/preprocess_data.py",
             "--dataset",
             "metropt3",
             "--data-root",
@@ -340,7 +340,7 @@ def test_metropt3_preprocess_cli_uses_existing_entrypoint(tmp_path: Path) -> Non
     refused = subprocess.run(
         [
             sys.executable,
-            "scripts/virtualize_timeseries.py",
+            "scripts/data/virtualize_timeseries.py",
             "--processed",
             str(output),
             "--nodes",

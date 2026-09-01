@@ -1,4 +1,0 @@
-include: indoor_fire.yaml
-data:
-  processed_dir: data/processed/official/indoor_fire_pm_fold_0
-  channels: [PM05_Room, PM10_Room]

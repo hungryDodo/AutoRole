@@ -278,7 +278,7 @@ def test_seed_reproduces_burst_trace_and_outcomes():
 
 
 def test_event_backend_cli_has_dry_run_and_jsonl_smoke(tmp_path):
-    script = str(ROOT / "scripts/run_event_network.py")
+    script = str(ROOT / "scripts/sim/run_event_network.py")
     dry_run = subprocess.run(
         [sys.executable, script, "--nodes", "5", "--dry-run"],
         check=True,

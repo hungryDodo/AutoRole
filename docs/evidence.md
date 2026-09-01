@@ -1,0 +1,69 @@
+# Evidence retention
+
+## Single index
+
+`EXPERIMENT_INDEX.jsonl` is the only active evidence ledger. Each JSONL row records a unique
+evidence identity, date, class, lifecycle/status, plain-language conclusion, historical config
+path and SHA-256, optional commit/command/seeds, and one or more raw artifacts with path, kind,
+size, and SHA-256.
+
+Positive, negative, failed, and read-only results are retained under the same schema. Historical
+contracts and one-shot validators are not copied into the current tree: their path and hash stay
+in the index, while their bytes remain recoverable from Git history.
+
+## Raw stores
+
+| Path | Contents | Git behavior |
+|---|---|---|
+| `artifacts/` | hardware captures, build reports, and measured traces | ignored |
+| `outputs/` | compact results and read-only audits | ignored |
+| `runs/` | training, evaluation, and simulator result trees | ignored |
+| `data/` | selected local source/materialization evidence | ignored |
+| `.researchops/` | legacy raw experiment state and receipts | ignored |
+
+`.researchops` is only a local evidence directory. It is not an installed plugin or an active
+approval system.
+
+The index currently binds 206 evidence rows and 514 unique raw files. Ordinary Git clones may not
+contain those ignored files, so metadata validation and local-byte validation are separate.
+
+## Validation
+
+Validate schema, IDs, hashes, sizes, and any locally present files:
+
+```bash
+uv run python scripts/evidence/validate_experiment_index.py --expect-rows 206
+```
+
+On the evidence workstation, require and hash every raw file:
+
+```bash
+uv run python scripts/evidence/validate_experiment_index.py \
+  --expect-rows 206 --require-local
+```
+
+The validator rejects duplicate JSON keys, duplicate IDs, unsafe paths, conflicting identities,
+non-finite JSON, and artifacts outside the five retained stores.
+
+## Finding evidence
+
+Search the index instead of loading it in every agent session:
+
+```bash
+rg -n 'persistent_signed|STOP_NO_TUNING|ppk2' EXPERIMENT_INDEX.jsonl
+```
+
+Then inspect only the matching row and named raw artifact. If a historical config or runner is
+needed, recover its indexed path from the Git commit/history rather than recreating an archive in
+the working tree.
+
+## Retention rules
+
+- Do not delete an indexed raw file until it has an independently verified backup or the owner
+  explicitly accepts its loss.
+- Do not create a parallel registry, terminal namespace chain, receipt tree, or derived summary
+  index.
+- New evidence, if later authorized, should add one compact row and raw artifact bindings to this
+  file.
+- A result file is evidence, not an instruction to rerun it. Closed and once-only boundaries are
+  expressed by row lifecycle/status and the retained raw result.

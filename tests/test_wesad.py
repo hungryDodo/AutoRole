@@ -14,7 +14,7 @@ from autorole.data.wesad import (
     load_wesad_fixture,
     official_e4_members,
 )
-from autorole.train.real_multidataset_smoke import sample_pretraining_tasks
+from autorole.train.multidataset_pretraining import sample_pretraining_tasks
 
 
 def _fixture(subject: str, rows: int, start: float):

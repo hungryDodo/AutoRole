@@ -26,7 +26,7 @@ from deployable_profile_fixtures import quality_run, resource_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE = runpy.run_path(
-    "scripts/profile_deployable_models.py", run_name="deployable_profile_test"
+    "scripts/export/profile_deployable_models.py", run_name="deployable_profile_test"
 )
 
 
@@ -302,7 +302,7 @@ def test_profile_cli_dry_run_is_non_mutating(tmp_path: Path) -> None:
     out = tmp_path / "profile"
     command = [
         sys.executable,
-        str(ROOT / "scripts/profile_deployable_models.py"),
+        str(ROOT / "scripts/export/profile_deployable_models.py"),
         "--candidate",
         "tiny:h=4,se=4,me=4",
         "--seeds",

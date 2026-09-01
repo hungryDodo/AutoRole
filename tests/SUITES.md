@@ -1,18 +1,21 @@
 # Test suites
 
-Formal tests are layered by what they are allowed to prove. The files remain flat so historical
-imports and fixture paths do not change.
+Tests stay in one directory to avoid import and fixture churn, but commands are layered by scope.
 
-| Layer | Command | Purpose |
-|---|---|---|
-| Unit | `make test-unit` | Pure data structures, math, codecs, masks and deterministic helpers. |
-| Integration | `make test-integration` | Shared simulator, physical world, causal episode and routed transport joins. |
-| Hardware-host | `make test-hardware` | Host-side firmware/build/PPK2 contracts only; it never flashes, powers or measures a device. |
-| Confirmatory | `make test-confirmatory` | Evidence-index integrity, closed-namespace and repository-hygiene checks. |
+| Layer | Command | What it checks | Default cleanup verification |
+|---|---|---|---|
+| Unit | `make test-unit` | Pure math, data structures, codecs, masks, model shapes, and integer parity | Yes |
+| Integration | `make test-integration` | Simulator, physical world, causal episode, replay, and routed transport joins | Bounded subset only |
+| Hardware-host | `make test-hardware` | Host-side build, board inventory, firmware, OTA, and PPK2 contracts | No |
+| Confirmatory | `make test-confirmatory` | Evidence-index integrity and repository hygiene | Yes |
+| Long-run | `make test-long` | The broad historical regression, including training-heavy tests | No |
 
-`make check` runs compile, index, unit, integration and confirmatory layers. Hardware-host tests
-are explicit because their optional toolchain requirements are broader. `make test-full` is the
-historical broad regression and is not a startup requirement.
+`make check` runs compile, metadata-index, unit, integration, and confirmatory layers. It does not
+run the hardware-host or broad long-run layers.
 
-Tests may not start training, scientific runners, fresh evaluation or physical hardware. A test
-that needs a retained result reads it; it never regenerates it.
+Hardware-host tests use fixtures and subprocess construction; they do not authorize flashing,
+powering, BLE activity, or measurement. Long-run and confirmatory names describe test scope, not
+permission to regenerate evidence.
+
+One-shot experiment tests were removed when their retained raw results entered the single index
+and their reusable primitives were already covered by unit or integration tests.

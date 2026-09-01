@@ -1,6 +1,0 @@
-include: ../default.yaml
-experiment:
-  name: event_region_detection
-  event_modes: [static_single, moving_single, static_double]
-  snr_db: [0, 5, 10, 20]
-metrics: [f1, auroc, iou, detection_latency, bytes_per_decision]

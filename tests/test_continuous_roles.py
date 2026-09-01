@@ -12,7 +12,7 @@ from autorole.hardware.capacity_estimates import deployment_config_sha256
 from autorole.models.cell import AutoRoleCell
 from autorole.models.role_decoder import ContinuousRoleDecoder, LegacyDiscreteRoleDecoder
 from autorole.sim.simulator import AutoRoleSimulator
-from autorole.train.official import stage_config_for_data
+from autorole.train.staged_training import stage_config_for_data
 from autorole.utils.config import load_config
 
 

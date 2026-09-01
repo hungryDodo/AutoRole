@@ -19,7 +19,7 @@ from autorole.train.checkpoints import (
     split_fingerprint,
 )
 from autorole.train.evaluation import EVALUATION_PROTOCOL, evaluate_model_splits
-from autorole.train.official import make_task_arrays
+from autorole.train.staged_training import make_task_arrays
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]

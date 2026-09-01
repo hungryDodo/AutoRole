@@ -1,4 +1,4 @@
-.PHONY: sync compile index test test-unit test-integration test-hardware test-confirmatory test-full check smoke docker-build docker-shell
+.PHONY: sync compile index index-local test test-unit test-integration test-hardware test-confirmatory test-long test-full check docker-build docker-shell
 
 UV ?= $(HOME)/.local/bin/uv
 THREAD_ENV := PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
@@ -9,7 +9,6 @@ UNIT_TESTS := \
 	tests/test_mailbox.py \
 	tests/test_energy.py \
 	tests/test_physical_world.py \
-	tests/test_persistent_physical_tasks.py \
 	tests/test_persistent_fault_adapters.py \
 	tests/test_persistent_resource_tape.py \
 	tests/test_persistent_recovery_scoring.py \
@@ -28,15 +27,16 @@ INTEGRATION_TESTS := \
 	tests/test_routed_logical_work.py \
 	tests/test_causal_physical_episode.py \
 	tests/test_causal_physical_episode_guards.py \
-	tests/test_direct_radio_runtime.py \
 	tests/test_data_replay.py \
 	tests/test_parallel_env.py
 
 HARDWARE_TESTS := \
 	tests/test_firmware_static.py \
+	tests/test_board_farm.py \
 	tests/test_power_profile_contract.py \
 	tests/test_build_power_profile.py \
 	tests/test_profile_firmware.py \
+	tests/test_exact_power_session.py \
 	tests/test_ppk2.py \
 	tests/test_ppk2_capture_hygiene.py \
 	tests/test_ppk2_energy.py \
@@ -45,8 +45,6 @@ HARDWARE_TESTS := \
 
 CONFIRMATORY_TESTS := \
 	tests/test_experiment_index.py \
-	tests/test_terminal_namespace_preflight.py \
-	tests/test_evidence_registry.py \
 	tests/test_repository_hygiene.py
 
 sync:
@@ -56,7 +54,10 @@ compile:
 	$(THREAD_ENV) $(UV) run python -m compileall -q src scripts
 
 index:
-	$(UV) run python scripts/validate_experiment_index.py --expect-rows 207
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 206
+
+index-local:
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 206 --require-local
 
 test-unit:
 	$(THREAD_ENV) $(UV) run pytest -q $(UNIT_TESTS)
@@ -72,13 +73,10 @@ test-confirmatory:
 
 test: test-unit test-integration
 
-test-full:
+test-long test-full:
 	$(THREAD_ENV) $(UV) run pytest -q
 
 check: compile index test-unit test-integration test-confirmatory
-
-smoke: check
-	$(THREAD_ENV) $(UV) run python scripts/run_sim.py --config configs/default.yaml --steps 8 --monitor none
 
 docker-build:
 	docker compose -f docker-compose.example.yml build

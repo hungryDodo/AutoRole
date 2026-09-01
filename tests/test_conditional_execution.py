@@ -24,7 +24,7 @@ from autorole.models.cell import AutoRoleCell
 from autorole.models.conditional_execution import ConditionalHeadExecution
 from autorole.train.losses import conditional_expected_task_loss
 from autorole.train.checkpoints import chain_fingerprint
-from autorole.train.official import stage_config_for_data
+from autorole.train.staged_training import stage_config_for_data
 from autorole.utils.config import load_config
 
 

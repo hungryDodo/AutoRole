@@ -216,7 +216,7 @@ def test_replay_cli_dry_run_is_repeatable(tmp_path: Path) -> None:
     save_sensor_graph(data, processed)
     command = [
         sys.executable,
-        str(ROOT / "scripts/run_data_replay.py"),
+        str(ROOT / "scripts/sim/run_data_replay.py"),
         "--processed",
         str(processed),
         "--split",

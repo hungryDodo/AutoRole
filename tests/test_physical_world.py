@@ -299,7 +299,7 @@ def test_public_v2_config_canonicalizes_world_values() -> None:
 
 def test_repository_state_capture_rejects_a_head_race(monkeypatch) -> None:
     namespace = runpy.run_path(str(
-        ROOT / "scripts/run_physical_causal_field_benchmark.py"
+        ROOT / "scripts/sim/run_physical_causal_field_benchmark.py"
     ))
     repository_state = namespace["_repository_state"]
     commits = iter(("before", "after"))
@@ -419,7 +419,7 @@ def test_legacy_v1_full_result_golden_digest_is_unchanged() -> None:
 def test_v2_runner_dry_run_constructs_world_and_checks_cross_n_prefix() -> None:
     completed = subprocess.run([
         sys.executable,
-        str(ROOT / "scripts/run_physical_causal_field_benchmark.py"),
+        str(ROOT / "scripts/sim/run_physical_causal_field_benchmark.py"),
         "--nodes", "5", "10",
         "--hops", "1",
         "--steps", "4",
@@ -437,7 +437,7 @@ def test_v2_runner_actual_smoke_writes_strict_json_once(tmp_path: Path) -> None:
     output = tmp_path / "physical-smoke.json"
     command = [
         sys.executable,
-        str(ROOT / "scripts/run_physical_causal_field_benchmark.py"),
+        str(ROOT / "scripts/sim/run_physical_causal_field_benchmark.py"),
         "--nodes", "5",
         "--hops", "1",
         "--policies", "periodic",

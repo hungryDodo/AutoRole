@@ -45,7 +45,7 @@ def test_prepare_replay_task_dry_run_and_identity_reload(tmp_path):
     _source(source)
     command = [
         sys.executable,
-        str(ROOT / "scripts/prepare_replay_task.py"),
+        str(ROOT / "scripts/sim/prepare_replay_task.py"),
         "--processed",
         str(source),
         "--out",

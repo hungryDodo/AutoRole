@@ -65,8 +65,8 @@ emitted or received; that requires a separately frozen multi-board HIL receipt.
 
 ## Inference and quantization status
 
-Training is done in PyTorch. `scripts/export_int8.py` loads a PyTorch checkpoint and writes
-`generated/weights_autorole.h` for the firmware. `scripts/calibrate_int8.py` runs a
+Training is done in PyTorch. `scripts/export/export_int8.py` loads a PyTorch checkpoint and writes
+`generated/weights_autorole.h` for the firmware. `scripts/export/calibrate_int8.py` runs a
 representative sequence through the PyTorch model and writes
 `generated/activation_scales_autorole.h`.
 
@@ -91,7 +91,7 @@ range without allocating another activation buffer. QAT export automatically che
 against the integer reference and fails
 closed on any mismatch. Host execution precision is independent: `training.precision: amp_fp16`
 uses CUDA AMP when available and records an FP32 fallback otherwise. Numeric plumbing is now
-closed. `scripts/compare_quantization.py` runs a matched float → PTQ-Q7 → QAT-Q7 →
+closed. `scripts/export/compare_quantization.py` runs a matched float → PTQ-Q7 → QAT-Q7 →
 exported-integer experiment. The first deterministic synthetic run recovered the float model's
 validation accuracy while recovering only part of the loss gap; this is a smoke result, not a
 real-dataset or paper-quality claim.
@@ -123,7 +123,7 @@ The reproducible setup command installs the minimum Zephyr modules, ARM SDK and 
 the user cache without changing the repository tree:
 
 ```bash
-scripts/setup_zephyr.sh
+scripts/hardware/setup_zephyr.sh
 ```
 
 `./setup.sh -h` installs SDK host tools and needs the Linux `file` utility. The project
@@ -242,9 +242,8 @@ is a real compiled cadence control. Communication rounds currently change only a
 compute/traffic estimates because the relay does not yet implement synchronized multi-round
 exchange. A successful
 link is only a candidate: flash it, require BOOT/STEP/MEM telemetry and inspect runtime stack
-high-water before calling it stable. The measured 2026-07-30 boundary and its latency caveat are
-retained in Git history and the checksum-verified pre-convergence recovery snapshot; they are not a
-current release certificate.
+high-water before calling it stable. The measured 2026-07-30 boundary and its latency caveat remain
+in Git history and the experiment index; they are not a current release certificate.
 The optional CMSIS path uses an output-row tile to bound visible int32 scratch while preserving
 the exact Q7 bias/requantization contract. The measured default is 64 rows; `--direct-dsp`
 selects a zero-scratch hand-written Cortex-M4 SMLAD baseline. `--cmsis-message-batch 2`
