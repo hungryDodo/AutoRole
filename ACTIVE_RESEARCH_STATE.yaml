@@ -3,7 +3,7 @@ updated_at: "2026-09-01T09:54:29-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 0c9b16a9327dfe2ef523fd189c611c8aefc86bdf
+head: 75076f072dac45fa7bea22f278a5b30c06be85a8
 active_thesis: >-
   Determine whether the FlockLab month-to-month reversal is a non-stationarity problem that a
   causal online-feedback controller can track, rather than evidence that link adaptation itself is
@@ -113,6 +113,14 @@ method_sources:
     accessed: "2026-09-01"
     supports: Parameter-free combinatorial semi-bandits can adapt to switching or drifting reward distributions without knowing the variation budget in advance.
     consequence: Do not infer that the frozen July link rule exhausts online adaptation; require a separately bounded online-feedback pilot if promoted.
+  - url: https://proceedings.mlr.press/v19/garivier11a.html
+    accessed: "2026-09-01"
+    supports: KL-UCB is a horizon-free index policy for bounded rewards, and its authors recommend c=0 in short practical runs after pulling each arm once.
+    consequence: Test whether explicit selected-route exploration, with no stale July reward prior, explains the cross-month FlockLab gap before implementing a heavier drift detector.
+  - url: https://www.jmlr.org/papers/volume25/21-0916/21-0916.pdf
+    accessed: "2026-09-01"
+    supports: Adaptive-window bandits can discard stale observations under global abrupt or gradual change without permanently sacrificing stationary performance.
+    consequence: Reserve adaptive shrinking/resetting as the next mechanism only if the simpler reset KL-UCB pilot leaves a reproducible within-month drift gap.
 ranked_hypotheses:
   - rank: 1
     hypothesis: FlockLab's month drift needs causal non-stationary online feedback adaptation rather than another frozen EMA rule.
@@ -127,20 +135,20 @@ ranked_hypotheses:
     smallest_test: Train-only missingness-conditioned value-of-information pilot on one representation source with a matched always-on and static redundancy control.
     stop_rule: Stop before learner or fresh access if a label-free causal reference cannot recover at least 5% task loss under matched sensing and message budgets.
 current_experiment:
-  id: flocklab-nonstationary-online-feedback-audit-v1
-  hypothesis: A controller that explicitly discounts stale link evidence or detects changes can retain the October gain without the November collapse of the July-frozen EMA rule.
-  failure_mechanism: The frozen controller assumes a stable link-quality ordering; the 36.40% October gain and 10.96% November gain indicate temporal drift that a single fixed memory constant may track inconsistently.
-  smallest_decisive_experiment: Inspect the exact causal feedback and work accounting, choose one primary-source-backed online algorithm, and replay it on already-consumed October and November using July only for initialization and any fixed hyperparameters.
+  id: flocklab-reset-kl-ucb-consumed-months-pilot-v1
+  hypothesis: Explicit exploration after a public month/episode reset can relearn shifted relay rankings more reliably than carrying July reward estimates through a fixed EMA rule.
+  failure_mechanism: The old policy resets to stale July means and has only a small age bonus; July uses mostly two-hour sampling while October/November use mostly six-hour sampling, so decision-count age also underrepresents elapsed physical time.
+  smallest_decisive_experiment: Fit only the sink/source/pool structure on July, discard July reward priors at each evaluation episode, pull each of three relays once, then use published c=0 KL-UCB on selected-route rewards over already-consumed October and November.
   information_set: Past attempted-link outcomes and public schedule only; no current unattempted link state, future snapshots, month label, hidden packet outcome, or fresh month.
   primary_metric: Expected two-hop loss with paired contiguous-block effects, block wins, schedule change, and exact task/control link accounting.
-  matched_baseline: Strongest whole frozen static or July-fitted feedback policy on each consumed month; no metric-wise arm stitching.
-  criterion: Require positive aggregate gain over the strongest whole control on both October and November, a positive dependence-aware lower interval on both, at least 5/6 block wins per month, and identical modeled task/control work.
-  maximum_pilot_cost: One deterministic CPU1 replay over already-downloaded July, October, and November snapshots; one algorithm family and no open-ended sweep, fresh month, hardware, or energy claim.
-  last_decision: OPPORTUNITY_SEQUENTIAL_K64_REJECTED_PIVOT_TO_NONSTATIONARY_LINK_AUDIT
+  matched_baseline: July-fitted static is the primary deployable reference; the old EMA feedback arm is an additional whole-arm incremental baseline, with no metric-wise stitching.
+  criterion: For exploratory promotion only, require at least 15% gain and positive block-bootstrap lower bound versus frozen static, at least 4/6 positive blocks, at least 3% gain versus the strongest existing whole feedback/static arm, at least 10% identity-control separation, schedule change, and identical modeled work in both consumed months.
+  maximum_pilot_cost: One deterministic CPU1 replay over already-downloaded July, October, and November snapshots; published c=0 KL-UCB only, no parameter sweep, December/fresh data, hardware, or energy claim.
+  last_decision: LITERATURE_AND_CONSUMED_TRACE_AUDIT_SELECTED_RESET_KL_UCB_C0
 hard_blockers: []
 independent_work_available:
-  - Audit the retained FlockLab causal feedback and month partition without opening another month.
-  - Select one primary-source-grounded non-stationary controller and add focused legality tests.
-  - Run a bounded consumed-month pilot and index either outcome.
+  - Implement and unit-test reset KL-UCB with a selected-route-only reward update.
+  - Run the one consumed-month promotion pilot from a clean commit and index either outcome.
+  - Open no new month unless this exploratory mechanism passes every frozen promotion check.
 next_action: >-
-  Validate and commit the OPPORTUNITY negative evidence, then inspect the FlockLab implementation and primary literature before freezing one consumed-month online-feedback pilot.
+  Validate and commit the reset KL-UCB implementation, then execute one clean consumed-month promotion pilot without opening December or later data.

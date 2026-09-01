@@ -28,6 +28,11 @@ diagnostic boundary, and non-writing CLI are unit tests in
 `test_p1r_flocklab_cross_month.py`. Exact public-archive identity and common-roster parsing are
 integration tests in `test_flocklab_sky_trace.py` and skip when the local archives are absent.
 
+The consumed-month reset KL-UCB pilot, selected-route causal update, identity control, complete
+October/November denominators, and non-writing CLI are unit tests in
+`test_p1r_flocklab_online_feedback.py`. The consumed-month run is exploratory method selection;
+it cannot serve as a fresh cross-month confirmation or open December by itself.
+
 The OPPORTUNITY historical-core replay config, strict result derivation, S1/S2-only boundary, and
 non-writing CLI are unit tests in `test_p1r_opportunity_pair_replay.py`. The multi-minute nested
 OOF replay itself is an explicit evidence run and is never part of a test suite.

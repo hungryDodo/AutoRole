@@ -1,0 +1,46 @@
+schema: autorole.flocklab_reset_kl_ucb_consumed_pilot.v1
+task_id: flocklab_reset_kl_ucb_consumed_months_pilot_v1
+source:
+  development_month: 2019-07
+  consumed_evaluation_months:
+    2019-10: 130
+    2019-11: 108
+  platform: sky
+  common_node_ids: [1, 2, 3, 4, 6, 8, 10, 11, 13, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 32, 33]
+  july_retained_tests: 223
+recipe:
+  fit_tests: 74
+  tune_tests: 74
+  development_tests: 75
+  candidate_pool_size: 3
+  direct_prr_max: 0.5
+  static_two_hop_prr_min: 0.5
+  packets_per_source_test: 100
+  block_ack_link_hops_per_source_test: 2
+  route_command_link_hops_per_source_test: 2
+policy:
+  name: reset_kl_ucb_c0
+  reward_range: [0.0, 1.0]
+  initialization: pull_each_july_fit_ranked_candidate_once
+  index: max_q_where_n_bernoulli_kl_empirical_mean_q_le_log_t
+  exploration_c: 0.0
+  reset: each_evaluation_month_starts_with_empty_reward_history
+  update: only_the_selected_route_reward_after_the_action
+  tie_break: lowest_relay_node_id
+  primary_source: https://proceedings.mlr.press/v19/garivier11a.html
+evaluation:
+  cases_per_month: 6
+  min_static_improvement: 0.15
+  min_existing_feedback_improvement: 0.03
+  min_positive_cases: 4
+  min_identity_shuffle_improvement: 0.10
+  min_schedule_change: 0.15
+  require_block_interval_low_above_zero: true
+  require_equal_modeled_work: true
+  promotion_only: true
+information_boundary:
+  candidate: each source sees only its own past selected-route block-ACK reward and public candidate identities
+  matched_controls: same source roster, exact one-relay action, task attempts, block ACKs, and dummy route-command accounting
+  consumed_only: October and November have already been inspected and this pilot cannot establish confirmation
+  privileged_diagnostics: month-hindsight static and full-matrix arms are unaccounted and admission-ineligible
+  forbidden: [current_unselected_prr, future_prr, month_label_feature, december_or_later, hardware, BLE, energy]
