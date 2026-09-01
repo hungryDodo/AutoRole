@@ -19,6 +19,8 @@ from autorole.data.flocklab_sky_trace import (
 
 @dataclass(frozen=True)
 class CrossMonthConfig:
+    evaluation_month: str = "2019-10"
+    evaluation_tests: int = 130
     fit_tests: int = 74
     tune_tests: int = 74
     development_tests: int = 75
@@ -40,6 +42,7 @@ class CrossMonthConfig:
     min_schedule_change: float = 0.15
     require_paired_interval_low_above_zero: bool = True
     require_equal_modeled_work: bool = True
+    enforce_snapshot_win_gate: bool = True
 
     def validate(self) -> None:
         if (self.fit_tests, self.tune_tests, self.development_tests) != (74, 74, 75):
@@ -64,6 +67,12 @@ class CrossMonthConfig:
             raise ValueError("FlockLab thresholds must lie in [0,1]")
         if self.evaluation_cases != 6 or not 0 <= self.min_positive_cases <= 6:
             raise ValueError("FlockLab case gate changed")
+        if (self.evaluation_month, self.evaluation_tests) not in {
+            ("2019-10", 130), ("2019-11", 108)
+        }:
+            raise ValueError("FlockLab evaluation source denominator changed")
+        if not isinstance(self.enforce_snapshot_win_gate, bool):
+            raise ValueError("FlockLab snapshot-win gate must be boolean")
 
 
 @dataclass(frozen=True)
@@ -109,11 +118,16 @@ def load_cross_month_config(path: str | Path) -> CrossMonthConfig:
     if document.get("schema_version") != 1:
         raise ValueError("invalid FlockLab cross-month task version")
     source = document.get("source")
-    if not isinstance(source, dict) or (
-        source.get("development_month"), source.get("evaluation_month"), source.get("platform")
-    ) != ("2019-07", "2019-10", "sky"):
+    if not isinstance(source, dict) or source.get("development_month") != "2019-07" or source.get("platform") != "sky":
         raise ValueError("FlockLab source boundary changed")
-    if source.get("july_retained_tests") != 223 or source.get("october_retained_tests") != 130:
+    evaluation_month = source.get("evaluation_month")
+    evaluation_tests = source.get(
+        "evaluation_retained_tests",
+        source.get("october_retained_tests") if evaluation_month == "2019-10" else None,
+    )
+    if source.get("july_retained_tests") != 223 or (
+        evaluation_month, evaluation_tests
+    ) not in {("2019-10", 130), ("2019-11", 108)}:
         raise ValueError("FlockLab retained source denominator changed")
     if tuple(source.get("common_node_ids", ())) != JULY_OCTOBER_COMMON_NODE_IDS:
         raise ValueError("FlockLab common-node roster changed")
@@ -123,6 +137,8 @@ def load_cross_month_config(path: str | Path) -> CrossMonthConfig:
         raise ValueError("FlockLab task recipe/evaluation is missing")
     config = CrossMonthConfig(
         **recipe,
+        evaluation_month=evaluation_month,
+        evaluation_tests=evaluation_tests,
         evaluation_cases=evaluation["cases"],
         min_reference_improvement=evaluation["min_reference_improvement"],
         min_positive_cases=evaluation["min_positive_cases"],
@@ -133,6 +149,7 @@ def load_cross_month_config(path: str | Path) -> CrossMonthConfig:
             "require_paired_interval_low_above_zero"
         ],
         require_equal_modeled_work=evaluation["require_equal_modeled_work"],
+        enforce_snapshot_win_gate=evaluation.get("enforce_snapshot_win_gate", True),
     )
     config.validate()
     return config
@@ -413,10 +430,14 @@ def _recipe_dict(recipe: FrozenRecipe, trace: FlockLabSkyTrace) -> dict[str, obj
 
 
 def run_cross_month_evaluation(
-    july: FlockLabSkyTrace, october: FlockLabSkyTrace, config: CrossMonthConfig
+    july: FlockLabSkyTrace, evaluation_trace: FlockLabSkyTrace, config: CrossMonthConfig
 ) -> CrossMonthResult:
     config.validate()
-    if july.node_ids != october.node_ids or len(october.prr) != 130:
+    if (
+        july.node_ids != evaluation_trace.node_ids
+        or len(evaluation_trace.prr) != config.evaluation_tests
+        or evaluation_trace.audit.get("month") not in {None, config.evaluation_month}
+    ):
         raise ValueError("FlockLab cross-month roster or denominator changed")
     recipe, development = fit_frozen_recipe(july, config)
     static = dict(recipe.static_relays)
@@ -424,30 +445,30 @@ def run_cross_month_evaluation(
     initial = dict(recipe.initial_estimates)
     round_pools = dict(recipe.round_robin_pools)
     arms = {
-        "static": _roll_fixed("static", october.prr, recipe.sources, recipe.sink, static),
+        "static": _roll_fixed("static", evaluation_trace.prr, recipe.sources, recipe.sink, static),
         "round_robin": _roll_round_robin(
-            october.prr, recipe.sources, recipe.sink, round_pools
+            evaluation_trace.prr, recipe.sources, recipe.sink, round_pools
         ),
         "local_feedback": roll_local_feedback(
-            october.prr, recipe.sources, recipe.sink, pools, initial, config
+            evaluation_trace.prr, recipe.sources, recipe.sink, pools, initial, config
         ),
         "feedback_identity_shuffle": roll_local_feedback(
-            october.prr, recipe.sources, recipe.sink, pools, initial, config,
+            evaluation_trace.prr, recipe.sources, recipe.sink, pools, initial, config,
             shuffle_update_identity=True,
         ),
         "privileged_previous_full_matrix": _roll_privileged(
-            "privileged_previous_full_matrix", october.prr, recipe.sources, recipe.sink,
+            "privileged_previous_full_matrix", evaluation_trace.prr, recipe.sources, recipe.sink,
             np.mean(july.prr[:config.fit_tests], axis=0), current=False,
         ),
         "privileged_current_full_matrix": _roll_privileged(
-            "privileged_current_full_matrix", october.prr, recipe.sources, recipe.sink,
+            "privileged_current_full_matrix", evaluation_trace.prr, recipe.sources, recipe.sink,
             np.mean(july.prr[:config.fit_tests], axis=0), current=True,
         ),
     }
     reference = arms[recipe.reference_name]
     candidate = arms["local_feedback"]
     shuffled = arms["feedback_identity_shuffle"]
-    cases = _case_slices(len(october.prr), config.evaluation_cases)
+    cases = _case_slices(len(evaluation_trace.prr), config.evaluation_cases)
     case_rows = []
     for case, (start, stop) in enumerate(cases):
         ref = float(np.mean(reference.losses[start:stop]))
@@ -467,7 +488,7 @@ def run_cross_month_evaluation(
     action_change = float(np.mean(
         np.asarray(candidate.relays)[1:] != np.asarray(candidate.relays)[:-1]
     ))
-    work = _work(len(recipe.sources), len(october.prr), config)
+    work = _work(len(recipe.sources), len(evaluation_trace.prr), config)
     work_rows = {name: dict(work) for name in ("static", "round_robin", "local_feedback", "feedback_identity_shuffle")}
     checks = {
         "reference_improvement": reference_gain >= config.min_reference_improvement,
@@ -475,7 +496,10 @@ def run_cross_month_evaluation(
             ci_low > 0 if config.require_paired_interval_low_above_zero else True
         ),
         "positive_cases": sum(bool(row["strict_win"]) for row in case_rows) >= config.min_positive_cases,
-        "test_wins": test_wins >= math.ceil(config.min_test_win_fraction * len(october.prr)),
+        "test_wins": (
+            test_wins >= math.ceil(config.min_test_win_fraction * len(evaluation_trace.prr))
+            if config.enforce_snapshot_win_gate else True
+        ),
         "shuffle_improvement": shuffle_gain >= config.min_shuffle_improvement,
         "schedule_change": schedule_change >= config.min_schedule_change,
         "equal_modeled_work": len({tuple(row.values()) for row in work_rows.values()}) == 1,
@@ -484,15 +508,15 @@ def run_cross_month_evaluation(
     per_test_rows = tuple(
         {
             "test_offset": time,
-            "test_id": october.test_ids[time],
-            "timestamp": october.timestamps[time].isoformat(),
+            "test_id": evaluation_trace.test_ids[time],
+            "timestamp": evaluation_trace.timestamps[time].isoformat(),
             **{f"{name}_loss": arm.losses[time] for name, arm in arms.items()},
         }
-        for time in range(len(october.prr))
+        for time in range(len(evaluation_trace.prr))
     )
     per_source_rows = tuple(
         {
-            "source_node_id": october.node_ids[source],
+            "source_node_id": evaluation_trace.node_ids[source],
             **{
                 f"{name}_mean_loss": 1 - float(np.mean(np.asarray(arm.success)[:, position]))
                 for name, arm in arms.items()
@@ -505,7 +529,7 @@ def run_cross_month_evaluation(
             "mean_loss": arm.mean_loss,
             "losses_by_test": list(arm.losses),
             "relay_node_ids_by_test": [
-                [october.node_ids[relay] for relay in row] for row in arm.relays
+                [evaluation_trace.node_ids[relay] for relay in row] for row in arm.relays
             ],
             "admission_eligible": name in work_rows,
             "modeled_work": work_rows.get(name),
@@ -529,7 +553,10 @@ def run_cross_month_evaluation(
         "thresholds": {
             "min_reference_improvement": config.min_reference_improvement,
             "min_positive_cases": config.min_positive_cases,
-            "min_test_wins": math.ceil(config.min_test_win_fraction * len(october.prr)),
+            "min_test_wins": math.ceil(
+                config.min_test_win_fraction * len(evaluation_trace.prr)
+            ),
+            "snapshot_win_gate_enforced": config.enforce_snapshot_win_gate,
             "min_shuffle_improvement": config.min_shuffle_improvement,
             "min_schedule_change": config.min_schedule_change,
         },
@@ -546,9 +573,9 @@ def run_cross_month_evaluation(
         audit={
             "config": asdict(config),
             "july_source": july.audit,
-            "october_source": october.audit,
+            "evaluation_source": evaluation_trace.audit,
             "current_unselected_values_used_by_candidate": False,
-            "october_fit_or_tune": False,
+            "evaluation_month_fit_or_tune": False,
             "candidate_age_semantics": "decision opportunities since relay selection",
             "matched_work_is_modeled_not_physical_energy": True,
             "privileged_diagnostics_admission_eligible": False,

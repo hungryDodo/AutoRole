@@ -91,6 +91,25 @@ OCTOBER_SPEC = FlockLabArchiveSpec(
     duplicate_edge_rows=175_512,
     stream_total_disagreements=11,
 )
+NOVEMBER_SPEC = FlockLabArchiveSpec(
+    month="2019-11",
+    archive_name="2019-11_preprocessed_all.zip",
+    archive_sha256="6f6c2a75e1f20c61adc8e3b704b655079fa1d6cf3ae5ed0bb55e7e065300ec71",
+    archive_bytes=2_819_619,
+    member_sizes={
+        "2019-11/": 0,
+        "2019-11/2019-11_FlockLab_dpp-cc430.csv": 25_681_307,
+        "2019-11/2019-11_FlockLab_sky.csv": 26_184_219,
+    },
+    sky_member="2019-11/2019-11_FlockLab_sky.csv",
+    other_member="2019-11/2019-11_FlockLab_dpp-cc430.csv",
+    full_node_ids=OCTOBER_NODE_IDS,
+    raw_tests=109,
+    blank_rows=0,
+    partial_rows=11_606,
+    duplicate_edge_rows=97_576,
+    stream_total_disagreements=0,
+)
 
 
 @dataclass(frozen=True)
@@ -304,5 +323,5 @@ def load_flocklab_sky_trace(
 __all__ = [
     "FlockLabArchiveSpec", "FlockLabSkyTrace", "JULY_NODE_IDS",
     "JULY_OCTOBER_COMMON_NODE_IDS", "JULY_SPEC", "OCTOBER_NODE_IDS",
-    "OCTOBER_SPEC", "load_flocklab_sky_trace",
+    "NOVEMBER_SPEC", "OCTOBER_SPEC", "load_flocklab_sky_trace",
 ]

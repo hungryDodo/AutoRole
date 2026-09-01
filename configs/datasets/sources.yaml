@@ -49,7 +49,9 @@ datasets:
       initially covered July 2019; August was pinned only after the July local-feedback
       gate passed, and September only after August failed source completeness. October
       was pinned from the official record for a no-retune cross-month evaluation after
-      August and September failed source completeness. Later months remain unopened.
+      August and September failed source completeness. November was pinned only after
+      the October strict gate closed with a dependence-aware aggregate signal. December
+      and later months remain unopened.
     files:
       - name: july_2019_preprocessed
         url: https://zenodo.org/api/records/3731498/files/2019-07_preprocessed_all.zip/content
@@ -71,6 +73,11 @@ datasets:
         sha256: 33ab7b3ade093e5203ede956f695ff1cb2314876f3f5bff4ca7a93d1ad40208b
         bytes: 4332269
         destination: _downloads/2019-10_preprocessed_all.zip
+      - name: november_2019_preprocessed
+        url: https://zenodo.org/api/records/3731498/files/2019-11_preprocessed_all.zip/content
+        sha256: 6f6c2a75e1f20c61adc8e3b704b655079fa1d6cf3ae5ed0bb55e7e065300ec71
+        bytes: 2819619
+        destination: _downloads/2019-11_preprocessed_all.zip
 
   beijing_air_quality:
     title: Beijing Multi-Site Air Quality

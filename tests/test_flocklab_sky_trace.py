@@ -8,6 +8,7 @@ import pytest
 from autorole.data.flocklab_sky_trace import (
     JULY_OCTOBER_COMMON_NODE_IDS,
     JULY_SPEC,
+    NOVEMBER_SPEC,
     OCTOBER_SPEC,
     load_flocklab_sky_trace,
 )
@@ -18,8 +19,11 @@ DATA_ROOT = Path.home() / "projects/datasets"
 
 def _require() -> None:
     root = DATA_ROOT / "flocklab_link_quality" / "_downloads"
-    if not all((root / spec.archive_name).is_file() for spec in (JULY_SPEC, OCTOBER_SPEC)):
-        pytest.skip("local July/October FlockLab archives are unavailable")
+    if not all(
+        (root / spec.archive_name).is_file()
+        for spec in (JULY_SPEC, OCTOBER_SPEC, NOVEMBER_SPEC)
+    ):
+        pytest.skip("local July/October/November FlockLab archives are unavailable")
 
 
 def test_common_roster_is_source_structural_not_outcome_selected() -> None:
@@ -48,6 +52,21 @@ def test_strict_july_and_october_common_roster_preflight() -> None:
     assert np.all(np.diagonal(july.prr, axis1=1, axis2=2) == 1.0)
     assert np.all(np.diagonal(october.prr, axis1=1, axis2=2) == 1.0)
     assert not july.prr.flags.writeable and not october.prr.flags.writeable
+
+
+def test_strict_november_common_roster_preflight() -> None:
+    _require()
+    november = load_flocklab_sky_trace(
+        DATA_ROOT, NOVEMBER_SPEC, JULY_OCTOBER_COMMON_NODE_IDS,
+        expected_retained_tests=108,
+    )
+    assert november.prr.shape == (108, 24, 24)
+    assert november.audit["raw_tests"] == 109
+    assert november.audit["dropped_incomplete_test_ids"] == [77133]
+    assert november.audit["partial_rows"] == 11606
+    assert november.audit["duplicate_edge_rows"] == 97576
+    assert november.audit["stream_total_disagreement_rows"] == 0
+    assert not november.prr.flags.writeable
 
 
 def test_october_source_spec_matches_official_archive_identity() -> None:

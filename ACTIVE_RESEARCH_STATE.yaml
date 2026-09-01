@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T08:03:00-07:00"
+updated_at: "2026-09-01T08:18:00-07:00"
 status: PIVOTED
 phase: P1R_ADJACENT_LINK
 branch: research/p1-data-semantics-20260901
-head: fbe050ccb454650e7894219ce205caac56eaeb9f
+head: 96de22c28248ea963223e6ed70f674656ea53f8a
 active_thesis: >-
   Test whether real link dynamics support causal message-age/local-feedback adaptation after native
   spatial Task A and the bounded Task-B fault route both failed decisive cross-source gates.
@@ -64,6 +64,10 @@ method_sources:
     accessed: "2026-09-01"
     supports: The final FlockLab link-quality release includes October 2019 and identifies its platform CSV archives and CC-BY source record.
     consequence: Use July only to freeze the existing method and reserve the complete October archive for a single cross-month evaluation after structural preflight.
+  - url: https://doi.org/10.1214/aos/1176347265
+    accessed: "2026-09-01"
+    supports: Resampling contiguous blocks, rather than individual observations, preserves dependence when estimating uncertainty for stationary sequences.
+    consequence: Treat raw snapshot wins as descriptive and gate the fresh successor on predeclared contiguous-block effects, intervals, and whole-block wins.
 ranked_hypotheses:
   - rank: 1
     hypothesis: The October aggregate local-feedback effect is real but the legacy independent-snapshot win threshold is over-stringent for serially dependent data.
@@ -93,4 +97,4 @@ independent_work_available:
   - Run the single bounded cross-month link pilot if and only if October passes completeness checks.
   - Audit the OPPORTUNITY or Runtime route if the link route closes or is externally unavailable.
 next_action: >-
-  Verify official November archive identity and structure, research dependence-aware paired inference, freeze the successor gate before any November arm metric, then run one unchanged-recipe confirmation if the source is complete.
+  Freeze the unchanged July recipe and November 108-snapshot denominator with the dependence-aware successor gate, validate the clean runner, commit, and run one November confirmation without outcome tuning.

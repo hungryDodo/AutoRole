@@ -280,12 +280,23 @@ def test_flocklab_source_pins_reviewed_july_through_october_archives():
     )
     assert october["bytes"] == 4332269
     assert october["destination"] == "_downloads/2019-10_preprocessed_all.zip"
+    november = sources["november_2019_preprocessed"]
+    assert november["url"] == (
+        "https://zenodo.org/api/records/3731498/files/"
+        "2019-11_preprocessed_all.zip/content"
+    )
+    assert november["sha256"] == (
+        "6f6c2a75e1f20c61adc8e3b704b655079fa1d6cf3ae5ed0bb55e7e065300ec71"
+    )
+    assert november["bytes"] == 2819619
+    assert november["destination"] == "_downloads/2019-11_preprocessed_all.zip"
     assert set(sources) == {
         "july_2019_preprocessed", "august_2019_preprocessed",
         "september_2019_preprocessed", "october_2019_preprocessed",
+        "november_2019_preprocessed",
     }
     assert "CC BY 4.0" in dataset["rights_note"]
-    assert "October" in dataset["rights_note"] and "Later months" in dataset["rights_note"]
+    assert "November" in dataset["rights_note"] and "December" in dataset["rights_note"]
 
 
 def test_dataset_downloader_has_write_free_dry_run(tmp_path):

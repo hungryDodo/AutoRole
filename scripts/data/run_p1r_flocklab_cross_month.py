@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run one July-frozen, no-retune October FlockLab local-feedback evaluation."""
+"""Run one July-frozen, no-retune later-month FlockLab feedback evaluation."""
 
 from __future__ import annotations
 
@@ -36,6 +36,7 @@ if str(ROOT / "src") not in sys.path:
 from autorole.data.flocklab_sky_trace import (
     JULY_OCTOBER_COMMON_NODE_IDS,
     JULY_SPEC,
+    NOVEMBER_SPEC,
     OCTOBER_SPEC,
     load_flocklab_sky_trace,
 )
@@ -78,14 +79,15 @@ def _csv(path: Path, rows: tuple[dict[str, object], ...]) -> None:
 def _report(destination: Path, result: Any) -> None:
     metrics = result.gate["metrics"]
     arms = result.evaluation
+    month = result.audit["evaluation_source"]["month"]
     lines = [
-        "# FlockLab October cross-month pilot",
+        f"# FlockLab {month} cross-month pilot",
         "",
         f"Decision: `{result.decision}`.",
         "",
         "The selected-route rule and all hyperparameters come from the indexed July development "
-        "result. October supplies no fit or tune values. The common 24-node roster is determined "
-        "from source structure, and one incomplete October snapshot is excluded before scoring.",
+        f"result. {month} supplies no fit or tune values. The common 24-node roster is determined "
+        "from source structure, and its incomplete snapshot is excluded before scoring.",
         "",
         "| Arm | Mean expected two-hop loss | Admission eligible |",
         "|---|---:|---|",
@@ -108,23 +110,26 @@ def _report(destination: Path, result: Any) -> None:
     (destination / "P1R_FLOCKLAB_REPORT.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def run(data_root: Path, destination: Path) -> dict[str, object]:
+def run(
+    data_root: Path, destination: Path, task_path: Path = TASK
+) -> dict[str, object]:
     launch_head, launch_status = LAUNCH_STATE
     if launch_status:
         raise RuntimeError(f"FlockLab actual requires a clean launch tree: {launch_status}")
     if _repository_state() != LAUNCH_STATE:
         raise RuntimeError("repository state changed after FlockLab launch")
-    config = load_cross_month_config(TASK)
+    config = load_cross_month_config(task_path)
     july = load_flocklab_sky_trace(
         data_root, JULY_SPEC, JULY_OCTOBER_COMMON_NODE_IDS, expected_retained_tests=223
     )
     if _repository_state() != LAUNCH_STATE:
-        raise RuntimeError("repository state changed before October access")
-    october = load_flocklab_sky_trace(
-        data_root, OCTOBER_SPEC, JULY_OCTOBER_COMMON_NODE_IDS,
-        expected_retained_tests=130,
+        raise RuntimeError("repository state changed before evaluation access")
+    spec = {"2019-10": OCTOBER_SPEC, "2019-11": NOVEMBER_SPEC}[config.evaluation_month]
+    evaluation_trace = load_flocklab_sky_trace(
+        data_root, spec, JULY_OCTOBER_COMMON_NODE_IDS,
+        expected_retained_tests=config.evaluation_tests,
     )
-    result = run_cross_month_evaluation(july, october, config)
+    result = run_cross_month_evaluation(july, evaluation_trace, config)
     if _repository_state() != LAUNCH_STATE:
         raise RuntimeError("repository state changed during FlockLab evaluation")
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -146,7 +151,8 @@ def run(data_root: Path, destination: Path) -> dict[str, object]:
             "git_head": launch_head,
             "git_status_short": list(launch_status),
             "repository_state_verified_before_and_after": True,
-            "october_fit_or_tune": False,
+            "evaluation_month": config.evaluation_month,
+            "evaluation_month_fit_or_tune": False,
             "training": False,
             "hardware": False,
         },
@@ -159,17 +165,19 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root")
     parser.add_argument("--output-dir")
+    parser.add_argument("--config", type=Path, default=TASK)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
-    config = load_cross_month_config(TASK)
+    config = load_cross_month_config(args.config)
     if args.dry_run:
         print(json.dumps({
             "ready": True,
             "development_month": "2019-07",
-            "evaluation_month": "2019-10",
+            "evaluation_month": config.evaluation_month,
+            "evaluation_tests": config.evaluation_tests,
             "common_nodes": len(JULY_OCTOBER_COMMON_NODE_IDS),
             "candidate_pool_size": config.candidate_pool_size,
-            "october_fit_or_tune": False,
+            "evaluation_month_fit_or_tune": False,
             "writes_output": False,
             "training": False,
             "hardware": False,
@@ -180,7 +188,9 @@ def main(argv: list[str] | None = None) -> int:
     destination = Path(args.output_dir)
     if destination.exists() or destination.is_symlink():
         parser.error("output directory already exists")
-    print(json.dumps(run(resolve_data_root(args.data_root), destination), sort_keys=True))
+    print(json.dumps(
+        run(resolve_data_root(args.data_root), destination, args.config), sort_keys=True
+    ))
     return 0
 
 

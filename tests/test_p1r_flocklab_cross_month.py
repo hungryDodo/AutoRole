@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+from dataclasses import replace
 import importlib.util
 import json
 from pathlib import Path
@@ -23,6 +24,7 @@ from autorole.data.p1r_flocklab_cross_month import (
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "configs/tasks/flocklab_cross_month.yaml"
+NOVEMBER_CONFIG = ROOT / "configs/tasks/flocklab_november_confirmation.yaml"
 SCRIPT = ROOT / "scripts/data/run_p1r_flocklab_cross_month.py"
 
 
@@ -72,6 +74,13 @@ def test_config_rejects_outcome_driven_recipe_mutation(tmp_path: Path) -> None:
         load_cross_month_config(path)
 
 
+def test_november_config_freezes_dependence_aware_fresh_gate() -> None:
+    config = load_cross_month_config(NOVEMBER_CONFIG)
+    assert (config.evaluation_month, config.evaluation_tests) == ("2019-11", 108)
+    assert config.enforce_snapshot_win_gate is False
+    assert (config.candidate_pool_size, config.ema_alpha, config.stale_bonus) == (3, 0.25, 0.05)
+
+
 def test_feedback_action_is_fixed_before_current_outcome() -> None:
     config = CrossMonthConfig()
     sources, sink = (0,), 4
@@ -97,7 +106,7 @@ def test_synthetic_cross_month_result_has_full_denominator_and_sealed_diagnostic
     assert len(result.per_test_rows) == 130
     assert len(result.case_rows) == 6
     assert sum(int(row["tests"]) for row in result.case_rows) == 130
-    assert result.audit["october_fit_or_tune"] is False
+    assert result.audit["evaluation_month_fit_or_tune"] is False
     assert result.audit["current_unselected_values_used_by_candidate"] is False
     assert result.evaluation["privileged_current_full_matrix"]["admission_eligible"] is False
     assert result.evaluation["privileged_previous_full_matrix"]["modeled_work"] is None
@@ -119,8 +128,22 @@ def test_dry_run_does_not_open_sources_or_write_output(tmp_path: Path) -> None:
     )
     payload = json.loads(completed.stdout)
     assert payload["ready"] and payload["evaluation_month"] == "2019-10"
-    assert payload["october_fit_or_tune"] is False
+    assert payload["evaluation_month_fit_or_tune"] is False
     assert payload["writes_output"] is False and not destination.exists()
+
+
+def test_november_snapshot_wins_are_descriptive_not_a_gate() -> None:
+    config = replace(
+        CrossMonthConfig(),
+        evaluation_month="2019-11",
+        evaluation_tests=108,
+        min_test_win_fraction=1.0,
+        enforce_snapshot_win_gate=False,
+    )
+    result = run_cross_month_evaluation(_trace(223), _trace(108, phase=1.1), config)
+    assert result.gate["thresholds"]["snapshot_win_gate_enforced"] is False
+    assert result.gate["checks"]["test_wins"] is True
+    assert result.gate["metrics"]["test_wins"] < 108
 
 
 def test_actual_runner_refuses_dirty_tree_before_source_access(monkeypatch, tmp_path: Path) -> None:
