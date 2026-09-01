@@ -19,6 +19,7 @@ from autorole.data.p1r_task_b import (
     _evaluate_arm,
     run_p1r_task_b_validation,
 )
+from autorole.data.p1r_task_b_oracle import run_p1r_task_b_fault_oracle
 from autorole.data.task_spec import BudgetSpec
 from autorole.data.types import SensorGraphData, SplitInfo
 
@@ -188,10 +189,42 @@ def test_fault_labels_cannot_change_primary_actions() -> None:
     assert x.shape == mask.shape  # keep fixture normalization explicit in this boundary test
 
 
+def test_privileged_oracle_only_removes_current_fault_exposure_from_same_reference() -> None:
+    data = _fixture()
+    main = run_p1r_task_b_validation({"fixture": data}, (_budget(),), seed=43)
+    oracle = run_p1r_task_b_fault_oracle({"fixture": data}, (_budget(),), seed=43)
+    assert len(oracle.comparisons) == 1
+    comparison = oracle.comparisons[0]
+    assert comparison["privileged"] is True
+    assert comparison["admission_eligible"] is False
+    assert comparison["oracle_selected_fault_attempts"] == 0
+    reference = main.tune_selection[0]["whole_reference"]
+    main_reference = next(
+        row for row in main.arm_summaries if row["arm"] == reference
+    )
+    oracle_reference = next(
+        row for row in oracle.arm_summaries if row["arm"] == reference
+    )
+    assert main_reference["full_mse"] == oracle_reference["full_mse"]
+    assert main_reference["selection_sha256"] == oracle_reference["selection_sha256"]
+    assert oracle.audit["current_fault_labels_used_for_selection"] is True
+    assert oracle.audit["current_clean_values_used_for_selection"] is False
+
+
 def test_task_b_cli_dry_run_is_nonwriting() -> None:
     module_path = Path("scripts/data/run_p1r_task_b.py")
     namespace: dict[str, object] = {
         "__name__": "p1r_task_b_cli_test",
+        "__file__": str(module_path.resolve()),
+    }
+    exec(compile(module_path.read_text(encoding="utf-8"), str(module_path), "exec"), namespace)
+    assert namespace["main"](["--dry-run"]) == 0
+
+
+def test_task_b_oracle_cli_dry_run_is_nonwriting() -> None:
+    module_path = Path("scripts/data/run_p1r_task_b_oracle.py")
+    namespace: dict[str, object] = {
+        "__name__": "p1r_task_b_oracle_cli_test",
         "__file__": str(module_path.resolve()),
     }
     exec(compile(module_path.read_text(encoding="utf-8"), str(module_path), "exec"), namespace)

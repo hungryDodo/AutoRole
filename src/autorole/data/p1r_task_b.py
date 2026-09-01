@@ -117,6 +117,7 @@ def _evaluate_arm(
     *,
     seed: int,
     clean_twin: bool,
+    privileged_avoid_current_fault: bool = False,
 ) -> tuple[list[FaultStepResult], dict[str, Any]]:
     runtime = RobustFieldRuntime(model, reset_steps=reset_steps)
     values = tape.clean_values if clean_twin else tape.corrupt_values
@@ -152,6 +153,17 @@ def _evaluate_arm(
         else:
             raise ValueError(f"unknown Task-B arm {arm}")
         reporters = np.asarray(reporters, dtype=np.int64)
+        if privileged_avoid_current_fault:
+            active_faults = np.asarray(tape.labels[ordinal], dtype=bool)
+            if np.any(active_faults[reporters]):
+                chosen = [int(node) for node in reporters if not active_faults[node]]
+                for node in runtime.ranking(use_fault_belief=False):
+                    value = int(node)
+                    if not active_faults[value] and value not in chosen:
+                        chosen.append(value)
+                    if len(chosen) == count:
+                        break
+                reporters = np.asarray(chosen, dtype=np.int64)
         if len(reporters) != count or len(np.unique(reporters)) != count:
             raise ValueError("Task-B arm produced an illegal reporter roster")
         prediction, belief = runtime.observe(

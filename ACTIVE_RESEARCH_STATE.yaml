@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T07:07:39-07:00"
+updated_at: "2026-09-01T07:13:38-07:00"
 status: ACTIVE
 phase: P1R
 branch: research/p1-data-semantics-20260901
-head: 347848e8e47fc2443132f4e3b40d28752dfb5f63
+head: 85fe6b57afc4b87591e3fb6190fd53b716cb67d7
 active_thesis: >-
   Determine whether native spatial traces contain legal causal value for adaptive sensing; if not,
   promote fault-aware monitoring or a narrower adaptive resource-controller contribution.
@@ -14,15 +14,19 @@ supported_claims:
   - The retained decision-bearing outputs reproduce byte-exactly on the current clean descendant.
   - The P1R state-space and held-region validation completed on a clean committed tree without opening test or fresh data.
   - A privileged sampled enriched oracle shows post-outcome action-space opportunity, but it is not causal or admission-eligible.
+  - The fixed-K Task-B pilot completed on disjoint validation faults with identical sensing attempts and no test/fresh access.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
   - Raw-cell existence is a valid proxy for time since a reporter was selected and delivered.
   - The corrected causal information-gain state-space candidate beats strong whole O0 references on either native spatial source.
   - The two small Freiburg held-region positives justify a Task-A claim; they lack cross-source and unselected-cell support.
+  - Persistent fault-belief replacement beats the tune-selected whole control on the two native spatial sources.
+  - The matched direct fault controller has cross-source recovery value; its Intel task gain does not replicate on Freiburg.
+  - Innovation saturation alone improves the fixed static reconstruction baseline on either source.
 unresolved_claims:
-  - Whether train-calibrated persistent faults expose legitimate causal recovery opportunity under matched sensing budgets.
-  - Whether a strong analytic fault detector plus adaptive replacement beats static redundancy and periodic rotation.
+  - Whether the frozen low-prevalence Task-B tape contains meaningful current-fault-avoidance opportunity at all.
+  - Whether Task B failed because causal detection was weak or because strong static/random controls rarely encounter a fault.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
@@ -49,32 +53,30 @@ method_sources:
     consequence: Fit innovation scales on train and clip selected corrupt measurements without exposing fault labels.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Persistent reporter faults create recoverable value that smooth native Task A does not expose.
-    smallest_test: Validation-only paired fault tapes with strong robust-static, periodic, and direct analytic controls.
-    stop_rule: Reject if the causal fault-aware arm does not improve clean-field loss and recovery across both native sources.
+    hypothesis: The causal policy failed despite a real current-fault-avoidance opportunity.
+    smallest_test: Add fault-label avoidance only to each tune-selected reference on the exact same pilot tape.
+    stop_rule: Retain Task B only if the privileged ceiling has paired task and recovery gains on both sources.
   - rank: 2
-    hypothesis: Fault belief is useful only for detection, not adaptive reporter replacement.
-    smallest_test: Compare robust innovation gating with and without replacement under the exact same decoder and tape.
-    stop_rule: Narrow to fault monitoring if replacement adds no stable task-quality or recovery benefit.
+    hypothesis: Single sequential node faults are too sparse for adaptive replacement to matter against a fixed K=4 roster.
+    smallest_test: Measure the reference's selected-fault attempts and the gain after eliminating every such attempt.
+    stop_rule: Close Task B on these sources if the illegal ceiling also lacks cross-source value.
   - rank: 3
-    hypothesis: Current spatial sources are unsuitable for adaptive collaboration even under persistent faults.
-    smallest_test: Use the same bounded fault pilot as a source-suitability test; do not add another Task-A selector.
-    stop_rule: Pivot to the strongest adjacent route if strong controls absorb the fault opportunity.
+    hypothesis: The native spatial sources are unsuitable for both Task A and the frozen Task-B process.
+    smallest_test: Treat the same-tape privileged ceiling as the final source-suitability diagnostic.
+    stop_rule: Pivot rather than change fault prevalence or tune belief thresholds after the result.
 current_experiment:
-  id: p1r-task-b-fault-recovery-validation-v1
-  hypothesis: A causal train-calibrated fault belief can replace persistently bad reporters and reduce recovery loss.
-  failure_mechanism: Task A is static-saturated, but persistent faults invalidate the otherwise strong static roster.
-  information_set: Train-fitted normal model plus only selected delivered samples and prior decisions; no labels, hidden clean values, or outcomes.
-  primary_metric: Clean-field full and unselected MSE plus full-roster fault recovery delay and excess loss area.
-  matched_baseline: Strongest whole robust-static, periodic-rotation, and direct analytic arm on a disjoint validation tune prefix.
-  criterion: Continue only with paired positive task-quality and recovery signal on both native sources without higher sensing budget.
-  maximum_pilot_cost: Two datasets, fixed K=4 first, six predeclared fault families, fixed validation tape, no sweep or test access.
-  tune_faults: bias/stuck/noise at 2.0 train scales for 4 steps with 2-step recovery.
-  held_out_pilot_faults: gain/drift/unavailable at 2.5 train scales for 12 steps with 6-step recovery.
-  last_decision: PROMOTE_TASK_B_VALIDATION_PILOT
+  id: p1r-task-b-current-fault-label-oracle-v1
+  hypothesis: The frozen Task-B process has enough action opportunity, but the causal detector cannot locate it.
+  failure_mechanism: Each node faults once in sequence, so a fixed K=4 roster is exposed during few intervals and may saturate the task.
+  information_set: Privileged current fault labels only for replacing a reference-selected faulty reporter; no clean or future values.
+  primary_metric: Paired clean-field full and unselected MSE with full-roster recovery and excess loss.
+  matched_baseline: The exact tune-selected whole control with otherwise identical policy, decoder, tape, and sensing attempts.
+  criterion: Task B remains open only if the privileged ceiling passes the same 5% paired task/recovery gate on both sources.
+  maximum_pilot_cost: Two deterministic same-tape reference/oracle pairs; no new fault process, sweep, test, fresh, training, or hardware.
+  last_decision: REJECT_TASK_B_SPATIAL_PILOT
 hard_blockers: []
 independent_work_available:
-  - Bounded validation-only Task-B pilot and adversarial controls.
-  - Representation or runtime pivot only if Task B is fairly rejected.
+  - Same-tape privileged Task-B opportunity diagnostic.
+  - Evidence-led adjacent route selection if the Task-B source task is closed.
 next_action: >-
-  Implement the smallest fixed-K Task-B causal recovery pilot with full-denominator scoring and strong matched controls.
+  Validate and run the same-reference current-fault-label avoidance ceiling, then close or retain Task B without retuning.
