@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import hashlib
 import importlib.util
 import json
@@ -94,6 +95,25 @@ def _extract_commit(commit: str, destination: Path) -> None:
         raise RuntimeError("failed to materialize historical recurrent decoder")
 
 
+@contextmanager
+def _historical_package_paths(destination: Path):
+    """Expose historical-only submodules after the current package was imported."""
+    import autorole
+    import autorole.train
+
+    package = str(destination / "src/autorole")
+    train = str(destination / "src/autorole/train")
+    package_path = autorole.__path__
+    train_path = autorole.train.__path__
+    autorole.__path__ = [package, *package_path]
+    autorole.train.__path__ = [train, *train_path]
+    try:
+        yield
+    finally:
+        autorole.train.__path__ = train_path
+        autorole.__path__ = package_path
+
+
 def _indexed_controls(config: Mapping[str, Any]) -> tuple[dict[str, object], dict[str, str]]:
     rows, hashes = {}, {}
     for name, path_key, sha_key in (
@@ -133,36 +153,37 @@ def _execute(config: Mapping[str, Any], data_root: Path, indexed: Mapping[str, o
         sys.path.insert(0, str(destination / "src"))
         sys.dont_write_bytecode = True
         try:
-            from autorole.data.opportunity import load_opportunity_gate_data
-            from autorole.train.opportunity_information_model import (
-                ML_BOTH_ARMS_CLASS_CODES,
-                reporter_pairs,
-                summarize_segment,
-                weighted_one_hot_mse,
-                window_starts_for_run,
-            )
-            from autorole.train.opportunity_information_run import _train_runs
-            from autorole.train.opportunity_selector_model import teacher_six_pair_row_losses
-            import autorole.train.opportunity_selector_gate as base
+            with _historical_package_paths(destination):
+                from autorole.data.opportunity import load_opportunity_gate_data
+                from autorole.train.opportunity_information_model import (
+                    ML_BOTH_ARMS_CLASS_CODES,
+                    reporter_pairs,
+                    summarize_segment,
+                    weighted_one_hot_mse,
+                    window_starts_for_run,
+                )
+                from autorole.train.opportunity_information_run import _train_runs
+                from autorole.train.opportunity_selector_model import teacher_six_pair_row_losses
+                import autorole.train.opportunity_selector_gate as base
 
-            data = load_opportunity_gate_data(data_root, phase="train_design")
-            records = _train_runs(data)
-            api = SimpleNamespace(
-                canonical_records=base._canonical_records,
-                class_codes=ML_BOTH_ARMS_CLASS_CODES,
-                decoder_rows=base._DecoderRows,
-                fit_decoder=base._fit_decoder,
-                input_sha=base._input_sha,
-                model_sha=base._model_sha,
-                prediction_cube=base._prediction_cube,
-                reporter_pairs=reporter_pairs,
-                summarize_segment=summarize_segment,
-                teacher_six_pair_row_losses=teacher_six_pair_row_losses,
-                train_outer_bidders=base._train_outer_bidders,
-                weighted_one_hot_mse=weighted_one_hot_mse,
-                window_starts_for_run=window_starts_for_run,
-            )
-            return _plain(core.run_recurrent_acquisition(records, config, indexed, api))
+                data = load_opportunity_gate_data(data_root, phase="train_design")
+                records = _train_runs(data)
+                api = SimpleNamespace(
+                    canonical_records=base._canonical_records,
+                    class_codes=ML_BOTH_ARMS_CLASS_CODES,
+                    decoder_rows=base._DecoderRows,
+                    fit_decoder=base._fit_decoder,
+                    input_sha=base._input_sha,
+                    model_sha=base._model_sha,
+                    prediction_cube=base._prediction_cube,
+                    reporter_pairs=reporter_pairs,
+                    summarize_segment=summarize_segment,
+                    teacher_six_pair_row_losses=teacher_six_pair_row_losses,
+                    train_outer_bidders=base._train_outer_bidders,
+                    weighted_one_hot_mse=weighted_one_hot_mse,
+                    window_starts_for_run=window_starts_for_run,
+                )
+                return _plain(core.run_recurrent_acquisition(records, config, indexed, api))
         finally:
             sys.path.pop(0)
 

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import importlib
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
@@ -156,3 +158,25 @@ def test_dry_run_is_data_and_write_free(tmp_path: Path) -> None:
     assert payload["hidden_size"] == 16
     assert payload["forbidden_subjects"] == [3, 4]
     assert payload["writes_output"] is False and not output.exists()
+
+
+def test_runner_exposes_historical_modules_after_current_package_import(tmp_path: Path) -> None:
+    spec = importlib.util.spec_from_file_location("_recurrent_runner_import_test", RUNNER)
+    assert spec is not None and spec.loader is not None
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    destination = tmp_path / "historical"
+    destination.mkdir()
+    commit = _config()["historical_core"]["commit"]
+    runner._extract_commit(commit, destination)
+    before = set(__import__("sys").modules)
+    try:
+        with runner._historical_package_paths(destination):
+            module = importlib.import_module("autorole.train.opportunity_information_model")
+            assert Path(module.__file__).is_relative_to(destination)
+    finally:
+        for name in set(__import__("sys").modules) - before:
+            module = __import__("sys").modules.get(name)
+            path = getattr(module, "__file__", None)
+            if path is not None and Path(path).is_relative_to(destination):
+                __import__("sys").modules.pop(name, None)
