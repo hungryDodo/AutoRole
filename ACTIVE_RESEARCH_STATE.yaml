@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T08:09:58-07:00"
+updated_at: "2026-09-01T08:23:43-07:00"
 status: PIVOTED
 phase: P1R_OPPORTUNITY_PAIR_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 4c752415e07db96f200b311bb4f77940788e3c2e
+head: 34357ab62f6229caf8ef1140c58cbe0688d3bec0
 active_thesis: >-
   Determine whether OPPORTUNITY retains causal pair-selection information that the closed additive
   selectors could not express, after native spatial, bounded fault, and cross-month link routes failed.
