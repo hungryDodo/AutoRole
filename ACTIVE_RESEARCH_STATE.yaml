@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T11:29:35-07:00"
+updated_at: "2026-09-01T11:36:44-07:00"
 status: ACTIVE
 phase: P1R_NONSTATIONARY_LINK_ADAPTATION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 8dc837b6d2311b8633b9ea941931cd52b5e95074
+head: 8ede84be50c5f94cd4038ab4c3fd1c513145e7b2
 active_thesis: >-
   Determine whether FlockLab supports a persistent multi-rate link-state controller that pays for
   occasional relay-to-sink probes and reuses the causal belief between refreshes. Current shared
@@ -39,6 +39,7 @@ supported_claims:
   - A consumed mechanism decomposition localizes most actionable information to the current shared relay-to-sink component: using current second-hop state with July-fit first-hop means yields loss 0.152695/0.351704/0.290784 on October/November/December, far below the current-first-only alternatives 0.314594/0.477552/0.334817. This is an exploratory ceiling, not deployable evidence.
   - Paid uniform current-second-hop probing has a reproducible but regime-dependent signal: 4 probes per each of ten relays improves the strongest whole no-probe arm by 8.05%/6.67%/5.47% across October/November/December, with 6/6 seed wins and strong identity controls at exactly matched total transmissions.
   - At the promising 4-probe point, integer task-packet accounting leaves 24 of 3,264 transmissions as task-ineligible dummy work; a 64-probe refresh can use those slots while retaining the same 98 task packets per source.
+  - July tune selects a two-snapshot refresh cadence for both structural and uniform 64-probe allocations. The uniform persistent control improves the strongest no-probe arm by 11.36%/8.17%/6.79% across the three consumed months with 6/6 seed wins; held state is materially better than clearing it, but December remains temporally heterogeneous.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -60,9 +61,10 @@ rejected_claims:
   - KL-UCB+'s consumed-month promotion establishes transferable cross-month performance: the pre-frozen December run misses both the 15% static gate and the stronger old-feedback comparison.
   - Product-of-component KL-UCB+ pooling is a sufficient causal-global teacher: it has zero qualifying months and negative mean improvement versus the strongest whole-arm envelope.
   - Uniformly probing every frozen relay on every snapshot passes the strict consumed robustness gate: October and December intervals cross zero, and no tested probe count passes all months even though low budgets have positive aggregate effects.
+  - July candidate-pool incidence is a valid proxy for probe value: the incidence-weighted persistent primary loses to equal-cost uniform allocation by 0.58%/2.63%/3.64% across October/November/December.
 unresolved_claims:
-  - Whether periodic paid refresh plus a held relay-state belief can turn the regime-dependent active-probe signal into robust cross-month value while preserving exact total work.
-  - Whether a July-tune-selected refresh cadence and incidence-weighted 64-probe allocation beat equal-cost uniform allocation and the strongest existing whole arm without using current unprobed values.
+  - Whether a causal belief-margin rule can switch between two-step and eight-step uniform refresh using only the last paid posterior, preserving the positive persistent signal while avoiding low-value December refresh blocks.
+  - Whether the remaining block heterogeneity is predictable from legal belief state at all, or requires an online mode bandit or a different task/source.
   - Whether the remaining OPPORTUNITY action-space gap needs a learned belief state or a different task, rather than another nearest-neighbor selector.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
@@ -80,6 +82,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-flocklab-kl-ucb-plus-december-confirmation-20260901
   - autorole-p1r-flocklab-factorized-selected-hop-teacher-20260901
   - autorole-p1r-flocklab-paid-second-hop-probe-frontier-20260901
+  - autorole-p1r-flocklab-persistent-periodic-probe-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -169,36 +172,38 @@ method_sources:
     accessed: "2026-09-01"
     supports: Active sensing must jointly decide what and when to observe using only previously acquired observations while balancing observation cost against predictive value.
     consequence: Keep learned/adaptive probing downstream of one analytic multi-rate pilot and require any later selector to consume only the paid belief state.
+  - url: https://proceedings.mlr.press/v75/luo18a.html
+    accessed: "2026-09-01"
+    supports: In non-stationary environments, comparison only to one best fixed policy can hide switching opportunity; valid adaptive methods must use causal statistical evidence rather than outcome-selected regimes.
+    consequence: Test one predeclared belief-state probe-or-hold rule against the entire fixed periodic arm, and keep per-block effects rather than selecting favorable blocks after outcomes.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: >-
-      A slow relay-state belief can amortize expensive current observations by periodically
-      refreshing with all otherwise-dummy budget slots, then reusing the causal posterior.
-    smallest_test: Use July tune only to select cadence from [1,2,4,8], a fixed incidence-weighted 64-probe allocation on refresh steps, exact 3,264-transmission accounting, six new keyed seeds, equal-cost uniform allocation, no-persistence and wrong-identity controls, then evaluate the single frozen cadence on consumed October through December.
-    stop_rule: Reject periodic persistence unless the frozen cadence gains at least 5% over the strongest entire existing/uniform-probe arm in every month, has positive six-block intervals and at least 5/6 seed wins, preserves correct identity, loses at least 10% of its gain without held state, and exactly matches total transmissions.
+    hypothesis: A causal margin of uncertainty in the held relay posterior can decide whether the next refresh is worth its lost task capacity, selecting short or long dwell without seeing current links.
+    smallest_test: Fix uniform 64-probe refreshes, min/max dwell 2/8, select one ambiguity threshold from [0.35,0.50,0.65] on July tune only, and evaluate six new keyed seeds with forced-schedule wrong-identity/no-persistence ablations against the whole uniform-periodic control on consumed months.
+    stop_rule: Reject the analytic VoI rule unless it improves the strongest whole arm by at least 3% in every month, has positive six-block intervals and at least 5/6 seed wins, exact work, identity separation, and at least 10% gain removal without state.
   - rank: 2
-    hypothesis: If fixed periodic refresh remains heterogeneous, a causal belief-space probe-or-skip policy can buy observations only when expected route distortion exceeds their task-capacity cost.
-    smallest_test: Fit one bounded analytic or tiny recurrent probe-value rule on July/consumed-development splits using only held paid observations, with periodic and always-probe whole controls and no fresh-month access.
-    stop_rule: Reject adaptive sensing unless it improves the strongest periodic whole arm by at least 3% with matched work and directionally consistent consumed-month effects.
+    hypothesis: If a fixed analytic belief margin is insufficient, a two-mode bandit can track whether paid refresh or passive routing is currently better from selected-mode reward only.
+    smallest_test: Evaluate one published switching-bandit meta-controller with parameters chosen on July tune, treating complete paid-refresh and passive controllers as whole modes and charging all mode-specific work.
+    stop_rule: Reject online mode selection unless it improves the best analytic whole arm by at least 3% with positive effects in all consumed months and no counterfactual mode feedback.
   - rank: 3
     hypothesis: OPPORTUNITY's surviving paid-anchor oracle gap requires a compact recurrent conditional value model rather than a memoryless kNN selector.
     smallest_test: If link factorization fails, compare one tiny train-only recurrent belief scorer to static and bilinear-clock whole controls on consumed S1/S2 without opening S3/S4.
     stop_rule: Reject before fresh access if aggregate gain is below 3% or fewer than 9/12 runs and 5/6 folds improve.
 current_experiment:
-  id: flocklab-persistent-periodic-probe-consumed-v1
-  hypothesis: Reusing a paid relay-state observation over several task batches can preserve most current-state routing value while paying the probe capacity cost only on refresh steps.
-  failure_mechanism: Always-probe P4/P8 is seed-stable and aggregate-positive in all months, but negative temporal blocks remain; perfect current information at the same cost also fails December robustness, so adding samples every step cannot fix the mechanism.
-  smallest_decisive_experiment: Allocate exactly 64 probes on refresh steps by frozen July pool incidence, hold the resulting Beta relay belief between refreshes, select cadence from [1,2,4,8] on July tune only, and evaluate that one cadence with six new keyed seeds on the three consumed months.
-  information_set: July-fit source-to-relay means, public pool incidence and clock, current outcomes only for paid refresh probes, and the held posterior from prior refreshes; no current unprobed link, future value, consumed-outcome-selected cadence, January/later data, or hidden packet outcome.
-  primary_metric: Fixed-capacity loss over every test, six-block intervals and seed wins per month, correct-identity and no-persistence attribution, exact per-test/aggregate transmission accounting, and whole-arm comparison.
-  matched_baseline: Strongest entire arm among static, round-robin, EMA, standard KL-UCB, KL-UCB+, the already-consumed always-probe frontier, and an equal-cost uniform 64-probe periodic control; no metric-wise stitching.
-  criterion: The July-tune-frozen cadence must gain at least 5% in all three consumed months, have positive block lower bounds and at least 5/6 seed wins, exact total work, identity separation, and at least 10% gain removal under no-persistence. Otherwise close fixed periodic probing before January.
-  maximum_pilot_cost: Four cadence candidates on July tune and one frozen cadence times six new seeds over three consumed months on CPU1; no learner, adaptive subset, January/later data, hardware, BLE, energy, or deployment claim.
-  last_decision: PERSISTENT_PERIODIC_PROBE_IMPLEMENTED_AND_310_UNIT_TESTS_PASS_PENDING_CLEAN_COMMIT_AND_ONE_CONSUMED_RUN
+  id: flocklab-belief-margin-probe-or-hold-consumed-v1
+  hypothesis: The held posterior's source-level top-versus-backup route margin predicts when a paid refresh has enough value to justify losing two task packets per source.
+  failure_mechanism: Fixed cadence 2 is aggregate-positive and state-dependent, but it refreshes during December blocks where even perfect current second-hop information cannot beat the passive whole arm after cost; pool-frequency weighting does not predict those blocks.
+  smallest_decisive_experiment: At each legal pre-probe cut, compute the mean second-best/top route-score ratio from the held posterior; after at least two steps refresh if the ratio exceeds a July-tune-selected threshold, otherwise force refresh at age eight. Use 64 uniform probes and six new keyed seeds.
+  information_set: July-fit first-hop means, current public clock/age, and the last paid relay posterior only; no current unprobed outcome, current first hop, future value, counterfactual baseline loss, consumed-outcome-selected threshold, or January/later data.
+  primary_metric: Fixed-capacity full-test loss, six-block interval and seed wins in every month, refresh rate, forced-schedule identity/no-state attribution, and exact 3,264 transmissions per test.
+  matched_baseline: Strongest entire arm including uniform periodic cadence 2, always-probe controls, static/round-robin/EMA/KL/KL+, with no block-wise or metric-wise stitching.
+  criterion: At least 3% improvement over the strongest whole arm in every consumed month, positive block lower bounds, at least 5/6 seed wins, at least 10% identity separation and persistence gain removal, and exact work; otherwise reject the analytic margin rule before fresh access.
+  maximum_pilot_cost: Three fixed ambiguity thresholds selected only on July tune, then one threshold times six new seeds over three consumed months on CPU1; no learned selector, online mode bandit, January/later data, hardware, BLE, energy, or deployment claim.
+  last_decision: INCIDENCE_WEIGHTED_PRIMARY_REJECTED_BUT_UNIFORM_PERSISTENT_CONTROL_SUPPORTS_ONE_CAUSAL_PROBE_OR_HOLD_RULE
 hard_blockers: []
 independent_work_available:
-  - Commit the validated fixed 64-probe allocation, July-only cadence selection, held-state and no-persistence paths, equal-cost uniform control, and strict accounting tests.
-  - Run one consumed periodic pilot from the clean implementation commit and independently recompute every frozen gate.
-  - Only a robust positive can freeze a fresh-month confirmation; a negative redirects immediately to adaptive VoI or OPPORTUNITY recurrent acquisition.
+  - Validate and commit the persistent-primary negative and uniform-control insight in the single evidence index.
+  - Implement the fixed 2/8 dwell belief-margin rule, July-only threshold selection, forced-schedule ablations, and exact accounting tests.
+  - Run one consumed analytic-VoI pilot; a positive can freeze a fresh-month confirmation, while a negative redirects to one online mode bandit or OPPORTUNITY recurrent acquisition.
 next_action: >-
-  Commit the validated persistent periodic implementation, run the one predeclared consumed pilot from that clean commit, independently recompute it, index the result, and continue without opening January unless every frozen gate passes.
+  Commit the indexed periodic result, then implement and test the predeclared belief-margin probe-or-hold rule without opening January or using counterfactual/current hidden values.
