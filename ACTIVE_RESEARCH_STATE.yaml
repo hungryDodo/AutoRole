@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T09:32:03-07:00"
+updated_at: "2026-09-01T09:43:14-07:00"
 status: ACTIVE
 phase: P1R_OPPORTUNITY_SEQUENTIAL_ACQUISITION_PILOT
 branch: research/p1-data-semantics-20260901
-head: 2bf6097cd2a42522f17ae777be13788a3d5b5b22
+head: 0581bfdb744b8b6f69be33db6a4aae2ff616c86e
 active_thesis: >-
   Test whether OPPORTUNITY reporter selection becomes identifiable when the decision is truly
   sequential: acquire one fixed train-selected anchor observation, then choose the second reporter
@@ -130,14 +130,14 @@ current_experiment:
   smallest_decisive_experiment: On S1/S2 only, keep the historical nested-OOF decoder and six run-name folds; choose one anchor per target from outer-train anchor-constrained oracle loss, then use fixed k=64 nearest-neighbor conditional pair loss to select the second reporter on the held run.
   information_set: Target's prior 32-step history, one paid current 64-step anchor summary, public target/anchor identity and window clock; no second-reporter current value before selection, current label, future, S3/S4, or packet outcome.
   primary_metric: Equal mean of class-weighted MSE over all 60 held subject-run-target cells.
-  matched_baseline: Historical nested-OOF unrestricted train-static exact-K2 pair under the identical outer decoder and class weights.
+  matched_baseline: Strongest whole arm among historical nested-OOF local, unrestricted train-static, round-robin, and clock-only controls under the identical outer decoder and class weights.
   criterion: Require at least 3% anchor-constrained illegal headroom, 3% candidate gain, 9/12 run wins, 5/6 fold wins, 20% recovery of anchor-constrained headroom, and failure of a within-run schedule-shift alignment control.
   maximum_pilot_cost: One deterministic CPU1 S1/S2 historical-core replay plus a fixed k=64 sequential selector; no sweep, S3/S4 access, network admission, Q7, or hardware.
-  last_decision: MHEALTH_PAID_TINY_UNION_REJECTED_OPEN_SEQUENTIAL_ACQUISITION
+  last_decision: SEQUENTIAL_ACQUISITION_IMPLEMENTED_AND_UNIT_VALIDATED_READY_FOR_ONE_CLEAN_PILOT
 hard_blockers: []
 independent_work_available:
   - Implement and unit-test the fixed-anchor sequential conditional-loss selector.
   - Reuse the immutable historical decoder core without restoring retired one-shot files.
   - Run one clean S1/S2 pilot and index either outcome.
 next_action: >-
-  Commit the indexed paid-tiny-union negative, then implement and run one bounded OPPORTUNITY sequential-anchor acquisition pilot on S1/S2 only.
+  Commit the fixed-anchor sequential selector and historical-core runner, then run one bounded S1/S2 pilot and index either outcome.

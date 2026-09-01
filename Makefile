@@ -34,6 +34,7 @@ UNIT_TESTS := \
 	tests/test_memory_planner.py \
 	tests/test_int8_golden.py \
 	tests/test_operator_profile.py \
+	tests/test_opportunity_sequential_acquisition.py \
 	tests/test_provenance.py \
 	tests/test_reconstruction_quantization.py \
 	tests/test_reconstruction_quantization_reporting.py \

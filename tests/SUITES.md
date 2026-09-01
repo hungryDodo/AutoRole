@@ -42,6 +42,11 @@ information boundary, and non-writing CLI are unit tests in
 `test_mhealth_paid_tiny_union_aco.py`. Its nested LOSO task-headroom run is explicit evidence and
 does not yet admit the extra request/response latency or network work.
 
+The OPPORTUNITY sequential-anchor information cut, conditional-loss estimator, run-local
+alignment control, historical-core binding, and non-writing CLI are unit tests in
+`test_opportunity_sequential_acquisition.py`. The S1/S2 nested replay is explicit evidence; S3/S4
+and second-round network latency stay outside this pilot.
+
 Hardware-host tests use fixtures and subprocess construction; they do not authorize flashing,
 powering, BLE activity, or measurement. Long-run and confirmatory names describe test scope, not
 permission to regenerate evidence.

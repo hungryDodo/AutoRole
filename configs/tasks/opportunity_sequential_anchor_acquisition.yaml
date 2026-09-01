@@ -1,0 +1,60 @@
+schema: autorole.opportunity_sequential_anchor_acquisition.v1
+task_id: opportunity-sequential-anchor-acquisition-pilot-v1
+source:
+  dataset: uci_opportunity_upper_body_imu
+  archive_sha256: 3df913b5e5a987d309596350385087737784c9d4b811389536eb3a9bcaf6f1d0
+  allowed_subjects: [1, 2]
+  forbidden_subjects: [3, 4]
+  label: ML_Both_Arms
+historical_core:
+  commit: 2f7fe6c5fd57dd9f52201271a63acc921f9ca286
+  decoder_config_path: configs/experiments/opportunity_pair_interaction_gate_v3.yaml
+  decoder_config_sha256: 6c4eae979b02273c0d0d9855c9bfbfc143b2a0dfc25bfba14a5be0cf07b03775
+  input_trace_sha256: 171ae18c7a93133adb23761e6f215daf687f6f54ffd591a54fa9f51f30ca2908
+decoder:
+  history_steps: 32
+  current_reporter_steps: 64
+  stride_steps: 64
+  selected_reporters: 2
+  ridge: 0.001
+method:
+  type: anchor_conditioned_expected_pair_loss_knn
+  outer_folds: [ADL1, ADL2, ADL3, ADL4, ADL5, Drill]
+  anchor_fit: minimum_nested_oof_anchor_constrained_oracle_loss
+  second_reporter_fit: nested_oof_uniform_knn
+  neighbors: 64
+  distance: standardized_squared_euclidean
+  input:
+    - target_prior_32_step_summary
+    - paid_anchor_current_64_step_summary
+    - public_target_anchor_identity
+    - public_window_phase
+  forbidden_input:
+    - second_reporter_current_value_before_selection
+    - current_label
+    - future
+    - subjects_3_4
+    - packet_outcome
+  action: choose_one_of_three_remaining_reporters_after_anchor_delivery
+controls:
+  reference: strongest_whole_local_train_static_round_robin_clock_only
+  diagnostic: [anchor_constrained_label_oracle, unrestricted_label_oracle]
+  schedule_shift_seed: 91
+  schedule_shift_replicates: 128
+gate:
+  minimum_anchor_oracle_relative_gain: 0.03
+  minimum_candidate_relative_gain: 0.03
+  minimum_run_wins: 9
+  total_runs: 12
+  minimum_fold_wins: 5
+  total_folds: 6
+  minimum_cell_wins: 36
+  total_cells: 60
+  minimum_oracle_headroom_recovery: 0.20
+  minimum_action_change_fraction: 0.10
+  minimum_gain_over_shift_p95: 0.01
+  maximum_shift_retained_positive_gain: 0.50
+decision:
+  pass: OPEN_SEQUENTIAL_ACQUISITION_REPLICATION_AND_NETWORK_TIMING
+  fail: REJECT_OPPORTUNITY_SEQUENTIAL_ANCHOR_ACQUISITION_V1
+  scope: train_only_s1_s2_task_headroom_second_round_latency_not_yet_admitted
