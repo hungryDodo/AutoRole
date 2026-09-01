@@ -1,15 +1,17 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T12:15:04-07:00"
+updated_at: "2026-09-01T12:28:42-07:00"
 status: ACTIVE
-phase: P1R_OPPORTUNITY_RECURRENT_ACQUISITION
+phase: P1R_OPPORTUNITY_DYNAMIC_ANCHOR_CEILING
 branch: research/p1-data-semantics-20260901
-head: ecceebe30eed30c466959331676311879f506ee2
+head: bb9e57b88da8c0368df632e3dc94572ab8eadead
 active_thesis: >-
-  Determine whether OPPORTUNITY's surviving fixed-anchor action-space gap is predictable from
-  legal sequence history plus one paid current anchor. The next bounded test is a small shared
-  recurrent acquisition-conditioned loss model trained only on nested S1/S2 OOF rows and compared
-  with the stronger indexed bilinear-clock whole arm. The FlockLab paid-probe/passive switching
-  family is closed before fresh access after analytic-margin and selected-feedback failures.
+  Determine whether OPPORTUNITY's remaining acquisition opportunity lies in choosing the first
+  paid anchor rather than scoring the second reporter after a fixed anchor. The fixed-anchor GRU
+  changes actions substantially but does not generalize across held runs, so the next bounded test
+  is a causal pre-anchor value model paired with a privileged second-stage oracle diagnostic. It
+  isolates whether legal history contains transferable first-acquisition value before building a
+  full two-stage policy. The FlockLab paid-probe/passive switching family remains closed before
+  fresh access after analytic-margin and selected-feedback failures.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -43,6 +45,7 @@ supported_claims:
   - July tune selects a two-snapshot refresh cadence for both structural and uniform 64-probe allocations. The uniform persistent control improves the strongest no-probe arm by 11.36%/8.17%/6.79% across the three consumed months with 6/6 seed wins; held state is materially better than clearing it, but December remains temporally heterogeneous.
   - A causal full-information previous-winner ceiling between uniform periodic probing and the strongest passive whole arm improves the passive reference by 9.99%/6.25%/8.96%; the sign of the better mode persists on 56.6%/64.5%/69.7% of adjacent tests. This diagnoses switch opportunity but is not deployable because it sees both prior counterfactual losses.
   - The July-selected fast-share EXP3.S controller uses only executed-mode reward and exact 3,264-transmission work, yet loses 3.10%/2.21% on October/November and gains only 0.48% on December versus uniform-periodic-c2; it switches on 45-47% of adjacent tests and wrong reward identity is not consistently worse.
+  - The fixed-anchor recurrent acquisition model changes 59.43% of reporter choices, but its three seeds disagree on 36.96% of choices; the failure is cross-run acquisition-value instability rather than a frozen schedule.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -67,9 +70,10 @@ rejected_claims:
   - July candidate-pool incidence is a valid proxy for probe value: the incidence-weighted persistent primary loses to equal-cost uniform allocation by 0.58%/2.63%/3.64% across October/November/December.
   - Mean top-versus-backup route-score ambiguity is sufficient to schedule paid refresh: the July-selected 2/8-step rule loses 9.16%/8.21%/5.45% to the strongest whole arm with 0/6 seed wins in every month.
   - Selected-mode reward plus bounded EXP3.S fixed sharing is sufficient to recover the full-information probe/passive switching ceiling: it has zero qualifying months, every block interval crosses zero, and wrong mode-reward identity has no stable separation.
+  - A shared hidden-16 recurrent conditional-loss model recovers the fixed-anchor OPPORTUNITY gap: it loses 0.81% to the strongest sequential-kNN whole control, wins 2/12 runs, 0/6 folds and 20/60 target cells, despite changing most actions.
 unresolved_claims:
-  - Whether the remaining OPPORTUNITY fixed-anchor action-space gap is predictable from a causal recurrent belief over paid-anchor and target-history sequences, rather than a memoryless kNN or bilinear score.
-  - Whether a dynamic first-anchor decision can expose more legal sequential information if the fixed-anchor recurrent model cannot beat the whole-arm envelope.
+  - Whether a dynamic first-anchor decision is predictably valuable from legal pre-anchor history, even when a privileged second-stage partner oracle is used only to isolate that first decision.
+  - Whether the gap between a causal dynamic-anchor diagnostic and the unrestricted action-space oracle is large enough to justify one fully legal two-stage acquisition policy.
   - Whether native missingness or fault-recovery tasks contain a more robust adaptive opportunity than the current reconstruction and link tasks.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
@@ -90,6 +94,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-flocklab-persistent-periodic-probe-20260901
   - autorole-p1r-flocklab-belief-margin-probe-or-hold-20260901
   - autorole-p1r-flocklab-exp3s-probe-passive-mode-20260901
+  - autorole-p1r-opportunity-recurrent-acquisition-conditioned-loss-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -197,32 +202,32 @@ method_sources:
     consequence: Keep the OPPORTUNITY pilot on fully observed retrospective windows where acquisition does not change the signal, use exact counterfactual decoder losses only for train targets and scoring, and make no online deployment claim.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: OPPORTUNITY's surviving paid-anchor oracle gap requires a compact shared recurrent conditional-loss model rather than the failed memoryless kNN selector.
-    smallest_test: Train one hidden-16 GRU ensemble on nested S1/S2 OOF sequences and compare it with train-static, sequential-kNN and the stronger indexed bilinear-clock whole control without opening S3/S4.
-    stop_rule: Reject before fresh access if aggregate gain is below 3% or fewer than 9/12 runs and 5/6 folds improve.
+    hypothesis: OPPORTUNITY's remaining action-space opportunity may be concentrated in choosing the first paid anchor, which the completed fixed-anchor methods never vary.
+    smallest_test: Fit one bounded causal pre-anchor expected-loss model on nested S1/S2 OOF rows, then pair its chosen anchor with a privileged best-partner diagnostic to isolate first-decision value without claiming deployability.
+    stop_rule: Do not build a legal two-stage policy unless the causal-anchor diagnostic adds at least 5% relative gain over the strongest fixed-anchor privileged-partner control and is positive on at least 5/6 held-run folds.
   - rank: 2
-    hypothesis: If fixed-anchor recurrence fails, the missing opportunity may be the first acquisition decision rather than the second reporter scorer.
-    smallest_test: Measure a train-only causal dynamic-anchor ceiling and, only if it leaves at least 5% headroom over the recurrent fixed-anchor arm, test one history-selected anchor followed by paid-anchor conditional acquisition.
-    stop_rule: Reject if the causal dynamic-anchor ceiling is under 5% or a legal selector recovers under 20% of its headroom.
+    hypothesis: If first-anchor value exists, a fully legal two-stage acquisition-conditioned oracle can recover it without current unacquired values or outcome labels.
+    smallest_test: Only after the diagnostic gate, reuse the paid-anchor conditional-loss interface with matched nested OOF training and one fixed model family; compare complete schedules and recover at least 20% of the diagnostic headroom.
+    stop_rule: Reject the two-stage OPPORTUNITY route if the legal policy recovers under 20% of diagnostic headroom or fails 9/12 run and 5/6 fold gates.
   - rank: 3
     hypothesis: Native missingness or fault-recovery tasks may contain more legitimate adaptive value than smooth reconstruction or link-mode selection.
-    smallest_test: Re-rank existing source-native missingness evidence and run one held-source pilot only after the switching and recurrent acquisition routes are resolved.
+    smallest_test: Audit source-native missingness masks and retained outcomes, then run one held-source illegal-state ceiling before any learner if the dynamic-anchor diagnostic fails.
     stop_rule: Reject any task whose illegal current-state ceiling is below 10% or whose strongest causal control leaves under 5% opportunity.
 current_experiment:
-  id: opportunity-recurrent-acquisition-conditioned-loss-consumed-v1
-  hypothesis: A tiny recurrent state shared across targets can predict which second reporter reduces decoder loss from causal target history and one paid current anchor, recovering part of the 10.39% fixed-anchor oracle gap.
-  failure_mechanism: The k=64 selector changes 55.76% of actions but loses 0.17% to the strongest bilinear-clock whole control, indicating that locality in a one-window feature metric is the bottleneck rather than lack of action variation.
-  smallest_decisive_experiment: Reuse the immutable nested-OOF decoder rows, freeze each target's train-only anchor, train a shared hidden-16 GRU conditional-loss ensemble with group resets, and evaluate held run names with exact full denominators and the indexed bilinear schedule as a whole control.
-  information_set: Target's preceding 32-step summary, the paid anchor's current 64-step summary, public target/anchor identity and clock, plus recurrent state from earlier legal windows in the same subject-run. No second-reporter current value, label, future, held-run training row, S3/S4, or packet outcome.
-  primary_metric: Weighted downstream decoder loss with aggregate relative gain, 12 subject-run wins, 6 held-run folds, 60 target cells, action-change rate, recurrent-reset ablation and schedule-shift control.
-  matched_baseline: Strongest whole arm among local history, train-static, round-robin, sequential kNN and the exact indexed bilinear-clock schedule; no row-wise stitching.
-  criterion: At least 3% aggregate improvement, 9/12 run wins, 5/6 fold wins, 36/60 cell wins, at least 20% fixed-anchor oracle-headroom recovery, and positive separation from recurrent reset and shifted schedules; otherwise reject fixed-anchor recurrence before considering dynamic anchors.
-  maximum_pilot_cost: One hidden size 16, three fixed initialization seeds, fixed epochs and optimizer on CPU1 across the six nested S1/S2 folds; no sweep, S3/S4, network admission, Q7, hardware, BLE, energy, or deployment claim.
-  last_decision: PRE_DATA_HISTORICAL_IMPORT_FAILURE_FIXED_AND_11_FOCUSED_TESTS_PASS_PENDING_UNCHANGED_NESTED_RUN
+  id: opportunity-causal-dynamic-anchor-ceiling-v1
+  hypothesis: Legal pre-anchor history contains transferable information about which first reporter will make the best two-reporter reconstruction possible, even though fixed-anchor second-stage recurrence fails.
+  failure_mechanism: The completed fixed-anchor GRU loses 0.81% with 2/12 run and 0/6 fold wins while changing 59.43% of actions and showing 36.96% seed disagreement; the likely missing decision is anchor choice or the value mapping is not transferable.
+  smallest_decisive_experiment: Reuse the immutable nested-OOF decoder losses, train one bounded shared pre-anchor expected-best-loss model for all candidate anchors, choose the anchor using only target prior history and public identity/phase, and use a privileged current-label best partner only after that choice to isolate anchor value.
+  information_set: Causal target history through the prior window, public target/candidate-anchor identity and normalized phase. No current reporter value before anchor choice, held-run training row, S3/S4, future, packet outcome or current label. The second-stage partner oracle is explicitly privileged and admission-ineligible.
+  primary_metric: Downstream decoder loss versus the strongest fixed-anchor privileged-partner whole control, with aggregate relative gain, 12 run wins, 6 fold wins, 60 target-cell wins, anchor-change rate, schedule-shift separation and distance to unrestricted pair oracle.
+  matched_baseline: Complete fixed-anchor privileged-partner schedules for the train-selected anchor and every public fixed anchor; select the strongest whole control without row-wise stitching.
+  criterion: Open one fully legal two-stage selector only if causal anchor choice adds at least 5% aggregate gain, wins at least 9/12 runs, 5/6 folds and 36/60 cells, and exceeds the 95th percentile of within-run shifted schedules by at least 1%; otherwise pivot to a source-native missingness/fault ceiling.
+  maximum_pilot_cost: One predeclared compact model family and three fixed seeds on CPU1 across six nested S1/S2 folds; no hyperparameter sweep, S3/S4, network admission, Q7, hardware, BLE, energy or deployment claim.
+  last_decision: FIXED_ANCHOR_RECURRENT_REJECTED_NEGATIVE_0P81_PERCENT_2OF12_RUNS_0OF6_FOLDS_20OF60_CELLS
 hard_blockers: []
 independent_work_available:
-  - Commit the frozen recurrent pilot state so execution begins from a clean tree.
-  - Run and independently recompute one nested S1/S2 pilot with the indexed bilinear whole schedule and no S3/S4 access.
-  - A negative triggers the predeclared dynamic-anchor ceiling rather than a recurrent hyperparameter sweep.
+  - Index and commit the completed recurrent negative with its raw artifact and exact information boundary.
+  - Implement and run the bounded dynamic-anchor diagnostic without opening S3/S4 or claiming the privileged partner stage is deployable.
+  - If its first-anchor value gate fails, audit native missingness/fault masks and run the predeclared illegal-state ceiling rather than tuning the recurrent model.
 next_action: >-
-  Commit the clean recurrent pilot checkpoint, execute one CPU1 nested S1/S2 run, recompute all task/reset/shift gates, index it, then continue to dynamic-anchor diagnosis or replication according to the evidence.
+  Validate and commit the recurrent negative, then implement the nested-OOF causal dynamic-anchor diagnostic with a privileged second-stage partner oracle, run focused tests and one CPU1 pilot, and use its frozen gate to choose between a legal two-stage acquisition policy and a native missingness/fault pivot.
