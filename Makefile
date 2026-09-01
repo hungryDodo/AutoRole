@@ -15,6 +15,7 @@ UNIT_TESTS := \
 	tests/test_graph_regimes.py \
 	tests/test_mailbox.py \
 	tests/test_p1_analysis.py \
+	tests/test_p1r_task_a.py \
 	tests/test_p1_semantic_contracts.py \
 	tests/test_energy_cost_profile.py \
 	tests/test_evaluation.py \

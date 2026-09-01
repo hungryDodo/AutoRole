@@ -27,10 +27,12 @@ information_sets:
     decision_cut: before current decision-window samples are revealed
     available:
       - train-fitted statistics and geometry
-      - complete global history through the previous window
+      - global belief fitted on train and updated only by previously selected available reporter values
+      - reporter age measured from the last selected available value and reset at every split gap or episode boundary
       - public clock and fixed budget
     forbidden:
       - current values at any node before selection
+      - previous raw values from nodes that were not selected
       - future values or labels
       - validation/test-fitted parameters
     privileged: true

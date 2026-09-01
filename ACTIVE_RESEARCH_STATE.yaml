@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T04:45:00-07:00"
+updated_at: "2026-09-01T05:05:00-07:00"
 status: ACTIVE
 phase: P1R
 branch: research/p1-data-semantics-20260901
-head: d7b24057e90c87a6c2c6ebf7587dee09d686a419
+head: dd9cab8ecaf316bf03b113831dce999e960ad46d
 active_thesis: >-
   Determine whether native spatial traces contain legal causal value for adaptive sensing; if not,
   promote fault-aware monitoring or a narrower adaptive resource-controller contribution.
@@ -11,15 +11,29 @@ supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
   - Fixed representation probes show bounded signal but are diagnostics, not trained contributions.
+  - The retained decision-bearing outputs reproduce byte-exactly on the current clean descendant.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
+  - Raw-cell existence is a valid proxy for time since a reporter was selected and delivered.
 unresolved_claims:
-  - Whether selection age/state timing is implemented according to the declared decision cut.
   - Whether a train-only causal state-space decoder/selector has stable paired headroom.
   - Whether held-region or fault-aware Task B exposes legitimate adaptive opportunity.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
+method_sources:
+  - url: https://www.jmlr.org/papers/v9/krause08a.html
+    accessed: "2026-09-01"
+    supports: Greedy information-gain sensor placement is a principled approximation for spatial Gaussian models.
+    consequence: Use train-fitted posterior covariance reduction, not current hidden values, for bounded reporter selection.
+  - url: https://arxiv.org/abs/1509.08146
+    accessed: "2026-09-01"
+    supports: Sensor choice changes Kalman estimation covariance and admits efficient greedy approximation criteria.
+    consequence: Compare selectors through a causal linear state estimate and covariance under the same measurement budget.
+  - url: https://arxiv.org/abs/1608.07533
+    accessed: "2026-09-01"
+    supports: Resource-constrained sensor scheduling for dynamic state estimation requires temporal covariance-aware selection.
+    consequence: Evaluate a state-space selector/decoder matrix while keeping the pilot horizon and method family fixed.
 ranked_hypotheses:
   - rank: 1
     hypothesis: O2-lite failed because its hand-written age heuristic and frozen decoder are mismatched.
@@ -34,18 +48,18 @@ ranked_hypotheses:
     smallest_test: Bounded train-calibrated fault pilot only after the two recorded Task-A successors.
     stop_rule: Reject if strong analytic/static redundancy controls absorb recovery opportunity.
 current_experiment:
-  id: p1r-reproduce-and-audit-v1
-  hypothesis: The retained result is deterministic and its failure can be localized to selector/decoder semantics.
-  failure_mechanism: Weak or incorrectly aged O2-lite state and selector-decoder mismatch.
-  information_set: O0/O1/O2 fields exactly as frozen in configs/tasks/information_sets.yaml.
-  primary_metric: Paired eight-block full-field MSE with unselected-cell and regime diagnostics added in audit.
-  matched_baseline: Validation-selected whole O0 arm under identical dataset, mask, and budget.
-  criterion: Exact retained reproduction, then an implementation-level legality/fairness diagnosis.
-  maximum_pilot_cost: Two spatial datasets by two budgets; one CPU reproduction; no training or sweep.
+  id: p1r-state-space-held-region-pilot-v1
+  hypothesis: A train-fitted covariance state and information-gain selector recover causal opportunity hidden by the old heuristic.
+  failure_mechanism: Old age resets on raw-cell existence, crosses split history at the first step, and does not optimize decoder uncertainty.
+  information_set: Train-fitted model plus only previously selected/delivered values; selection precedes current samples.
+  primary_metric: Validation paired-block full-field and unselected-cell MSE; held-region MSE is a separate sensitivity.
+  matched_baseline: Strongest whole static/periodic arm under the same state-space or frozen spatial decoder.
+  criterion: Continue only if a causal candidate has positive paired validation signal and survives reset/mapping controls.
+  maximum_pilot_cost: Two datasets by two budgets, fixed model settings, four coordinate-defined held regions, no sweep.
 hard_blockers: []
 independent_work_available:
   - Retained-result reproduction and timing/metric audit.
   - Two bounded P1R successor implementations and pilots.
 next_action: >-
-  Reproduce outputs/p1_data_semantics/p1_data_semantics_20260901T1220Z to a new ignored directory,
-  compare decision-bearing bytes/numbers, then inspect p1_headroom.py and TaskSpec timing.
+  Implement the fixed state-space/selector-decoder matrix, held-region sensitivity, and sampled
+  greedy current oracle with focused causal/reset/fairness tests; commit before the validation pilot.

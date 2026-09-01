@@ -11,13 +11,15 @@ observation:
 action:
   active: {reporter_selection: at_most_budget}
   declared_inactive: [sampling_rate, compute_tier, payload, recipient, hop_limit, relay, sleep]
-transition: {mode: offline consecutive native windows, reset: dataset gap or split boundary}
+transition:
+  mode: offline consecutive native windows
+  reset: first evaluated step, non-consecutive timestamp/index, source sequence reset, or split boundary
 target:
   primary: all observed node/channel cells in the current window
   reporter_cells: copied exactly but remain in the fixed full-field denominator
 metric:
   primary: normalized_full_field_mse
-  secondary: [normalized_mae, per_channel_mse, selection_stability]
+  secondary: [normalized_mae, unselected_cell_mse, reporter_cell_mse, per_channel_mse, held_region_mse, change_point_mse, stable_regime_mse, selection_change_rate, dwell_steps, reporter_replacements]
   uncertainty: paired_contiguous_block_bootstrap_95pct
 info_sets: [O0, O1, O2_LITE]
 budgets: [fixed_k_4, fixed_fraction_20pct]

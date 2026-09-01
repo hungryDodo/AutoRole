@@ -18,6 +18,9 @@ P1 semantic contracts and bounded synthetic analysis are unit tests in
 tests in `test_p1_data_adapters.py`; they skip when optional public data is absent. The P1 CLI test
 uses only its non-writing dry-run path.
 
+P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
+the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`.
+
 Hardware-host tests use fixtures and subprocess construction; they do not authorize flashing,
 powering, BLE activity, or measurement. Long-run and confirmatory names describe test scope, not
 permission to regenerate evidence.
