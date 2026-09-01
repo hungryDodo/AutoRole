@@ -262,7 +262,7 @@ def _extract_commit(commit: str, destination: Path) -> None:
                 path = PurePosixPath(member.name)
                 if path.is_absolute() or ".." in path.parts or member.issym() or member.islnk():
                     raise ValueError("historical core archive contains an unsafe path")
-                archive.extract(member, destination)
+                archive.extract(member, destination, filter="data")
     finally:
         process.stdout.close()
     if process.wait() != 0:

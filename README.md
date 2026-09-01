@@ -5,8 +5,10 @@ share one local quantized model. Nodes can behave differently because they obser
 sensor values, mailbox messages, link state, and local history—not because they carry per-node
 trainable weights.
 
-The repository is currently paused after a cleanup pass and awaits human review. No scientific,
-training, firmware, hardware, or PPK2 run is implied by the presence of an entry point.
+The autonomous continuation is evidence-complete with a scientifically exhausted closure of the
+current adaptive-collaboration thesis and its highest-value successors. No scientific, training,
+firmware, hardware, or PPK2 run is implied by the presence of an entry point; start a new campaign
+only from a materially new owner-defined question.
 
 ## Start here
 
@@ -16,6 +18,7 @@ training, firmware, hardware, or PPK2 run is implied by the presence of an entry
 - [Evidence](docs/evidence.md): result retention and index validation.
 - [Test suites](tests/SUITES.md): unit, integration, hardware-host, and long-run layers.
 - [Cleanup summary](cleanup_review/CLEANUP_SUMMARY.md): current review handoff.
+- [Active research state](ACTIVE_RESEARCH_STATE.yaml): compact final claims, evidence IDs, and closure.
 
 ## Repository map
 
@@ -77,7 +80,7 @@ On an evidence-bearing workstation, verify all local bytes with:
 
 ```bash
 uv run python scripts/evidence/validate_experiment_index.py \
-  --expect-rows 212 --require-local
+  --expect-rows 213 --require-local
 ```
 
 Raw evidence is not uploaded by ordinary Git synchronization. Back it up separately before

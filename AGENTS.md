@@ -13,11 +13,12 @@ only the matching rows or artifacts.
 
 ## Current boundary
 
-The owner has authorized autonomous continuation after P1. Read `ACTIVE_RESEARCH_STATE.yaml` for
-the current phase, hypothesis, evidence boundary, and exact next action. Phase gates are internal
-scientific decisions; preserve negative evidence and continue while useful software work remains.
-Physical board/PPK2 actions, remote publication/push, purchases, and other irreversible external
-actions still require direct owner authority.
+The authorized continuation reached the evidence-complete, scientifically exhausted closure in
+`ACTIVE_RESEARCH_STATE.yaml`. Until the owner gives a materially new task, do not start another
+research campaign, training run, fresh evaluation, paper effort, simulator redesign, firmware
+execution, board action, or PPK2 capture. Read-only inspection and small deterministic engineering
+checks remain allowed; remote publication/push and other irreversible actions still require direct
+owner authority.
 
 ## Repository rules
 

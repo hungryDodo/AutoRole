@@ -1,12 +1,13 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T08:23:43-07:00"
-status: PIVOTED
-phase: P1R_OPPORTUNITY_PAIR_AUDIT
+updated_at: "2026-09-01T08:34:10-07:00"
+status: EVIDENCE_COMPLETE
+phase: SCIENTIFICALLY_EXHAUSTED_CLOSURE
 branch: research/p1-data-semantics-20260901
-head: 34357ab62f6229caf8ef1140c58cbe0688d3bec0
+head: d5dacff6eed9df3423823b77d06a87bfb38fbc76
 active_thesis: >-
-  Determine whether OPPORTUNITY retains causal pair-selection information that the closed additive
-  selectors could not express, after native spatial, bounded fault, and cross-month link routes failed.
+  The original adaptive-collaboration thesis and its highest-value spatial, fault, real-link,
+  non-additive selector, and Runtime successors are scientifically exhausted under their tested
+  source, information, and work boundaries; preserve the reusable infrastructure and negative evidence.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -20,6 +21,8 @@ supported_claims:
   - On the consumed July rows and 24-node common roster, the unchanged pool-3/EMA-0.25/stale-0.05 rule retains a 27.14% development gain over the July-tune-selected static reference with 16 fit-only sources and sink node 10.
   - On the no-retune October evaluation, the same rule improves aggregate expected two-hop loss by 36.40%, has a positive six-block interval and 5/6 case wins, and preserves exactly equal modeled task/control link counts.
   - The fresh November confirmation is complete on 108 snapshots with the unchanged recipe and matched work; it provides a decisive cross-month generalization test.
+  - The previously unreported OPPORTUNITY two-dimensional symmetric bilinear core was replayed on exact S1/S2 nested OOF data under a new diagnostic identity, with no S3/S4 access or sweep.
+  - The Runtime audit finds that the 0.8303x and 0.7062x/0.7082x positives share artifact SHA 6b55be26 and model seed 8821; the only additional lowering on that same artifact reached 0.9982x and failed its frozen threshold.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -32,9 +35,9 @@ rejected_claims:
   - Task B has material cross-source reconstruction opportunity under the frozen low-prevalence process: even current fault labels yielded only 0.21% Intel and 4.89% Freiburg gain.
   - The exact frozen October FlockLab admission gate passes: only 87/130 snapshots beat static versus the preregistered 104, so the artifact decision is a strict negative despite its aggregate signal.
   - The July-frozen FlockLab mechanism generalizes across later months: November gain is 10.96%, its block interval crosses zero, and only 3/6 blocks win.
-unresolved_claims:
-  - Whether OPPORTUNITY has an untested legal non-additive finite-hop selector that is materially different from the closed additive/residual families.
-  - Whether existing Runtime gains generalize across multiple representative models and survive whole-system matched accounting.
+  - The frozen OPPORTUNITY non-additive pair mechanism recovers the illegal-oracle gap: it loses 2.3889% to static, wins 0/12 runs and 0/6 folds, and recovers -14.82% of the 16.12% oracle headroom.
+  - Existing one-board Runtime gains establish a multi-model or whole-system Runtime contribution; all matched positives are one artifact/family, with no RF, measured energy, or second-model closure.
+unresolved_claims: []
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
@@ -42,6 +45,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-task-b-fault-label-oracle-20260901
   - autorole-p1r-flocklab-october-cross-month-20260901
   - autorole-p1r-flocklab-november-confirmation-20260901
+  - autorole-p1r-opportunity-pair-interaction-replay-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -79,34 +83,18 @@ method_sources:
     accessed: "2026-09-01"
     supports: Attention-based set models can represent interactions that independent element scoring plus pooling misses.
     consequence: Test the already frozen symmetric bilinear interaction before declaring the additive OPPORTUNITY failures exhaustive.
-ranked_hypotheses:
-  - rank: 1
-    hypothesis: OPPORTUNITY's legal gap requires a non-additive finite-hop message-aware selector rather than another scalar additive residual rule.
-    smallest_test: Audit all closed OPPORTUNITY methods and identify one genuinely new bounded selector with the same split, action, decoder, and work budget.
-    stop_rule: Do not implement if the proposed information/mechanism is already terminal or cannot preserve legal-local timing and matched controls.
-  - rank: 2
-    hypothesis: Runtime optimization is the strongest remaining contribution only if gains generalize beyond one task/model.
-    smallest_test: Audit exact-board and host artifacts to identify two representative models with matched baseline/compiler/resource evidence.
-    stop_rule: Reject a general Runtime route if benefits remain one-architecture, proxy-only, or lack whole-system Flash/SRAM/stack/p99 closure.
-  - rank: 3
-    hypothesis: The original adaptive-collaboration thesis and its highest-value source/task successors are scientifically exhausted.
-    smallest_test: Reconcile Task A, Task B, FlockLab, OPPORTUNITY, and Runtime evidence against explicit remaining seams.
-    stop_rule: Close honestly if neither audit exposes a genuinely untested, falsifiable mechanism with sufficient headroom.
+ranked_hypotheses: []
 current_experiment:
-  id: opportunity-pair-interaction-historical-core-replay-diagnostic-v1
-  hypothesis: A symmetric non-additive pair score can recover material OPPORTUNITY headroom that additive and residual scalar bids missed.
-  failure_mechanism: The sole historical S1/S2 execution completed the core but lost its result to a validator that imposed toy row and update counts; it never produced a scientific decision.
-  smallest_decisive_experiment: Replay the immutable two-dimensional symmetric bilinear core from commit 2f7fe6c on S1/S2 nested run-name OOF only, under a new diagnostic identity and without the retired lifecycle.
-  information_set: Each reporter's current 64-step local summary, target/reporter identity, train-only nested decoder targets, and no S3/S4 or current target label/value at inference.
-  primary_metric: Group-macro class-weighted loss relative to the same outer-fit static pair, plus run/fold wins and recovered illegal-oracle headroom.
-  matched_baseline: The exact train-static, identity-only, clock-only, round-robin, and target-aware oracle arms emitted by the same decoder and outer folds.
-  criterion: Require at least 3% gain, 9/12 run wins, 5/6 fold wins, at least 20% oracle-headroom recovery, and temporal-shift retention at most 30%; otherwise close the pair-interaction route.
-  maximum_pilot_cost: One deterministic CPU/float64 S1/S2 replay with seed 83, embedding dimension 2, eight epochs, and no sweep or validation/test access.
-  last_decision: READY_FOR_BOUNDED_REPLAY_DIAGNOSTIC
+  id: scientific-exhaustion-closure-v1
+  hypothesis: No remaining indexed route has both an untested legal mechanism and enough source-bound headroom to justify another bounded pilot.
+  failure_mechanism: Static saturation, weak fault opportunity, non-replicating link dynamics, non-realizable OPPORTUNITY schedules, and one-artifact Runtime evidence remove the remaining causal and systems seams.
+  information_set: All indexed Task A, Task B, FlockLab, OPPORTUNITY, Q7, and one-board Runtime evidence; no new outcome partition or physical action.
+  primary_metric: Presence of a materially new information/mechanism seam with at least 15% source-bound headroom and a matched legal baseline.
+  matched_baseline: The strongest whole-arm static/direct/analytic controls and exact Runtime scalar baselines already indexed for each route.
+  criterion: Close when the final non-additive selector fails and Runtime positives do not span a second representative model or whole-system evidence.
+  maximum_pilot_cost: Completed; no further sweep, learner, fresh partition, Q7, BLE, PPK2, or hardware run.
+  last_decision: SCIENTIFICALLY_EXHAUSTED_CLOSURE
 hard_blockers: []
-independent_work_available:
-  - Targeted OPPORTUNITY mechanism/deduplication audit.
-  - Targeted Runtime cross-model evidence audit.
-  - Evidence-complete closure if neither exposes a credible untested seam.
+independent_work_available: []
 next_action: >-
-  Execute the bounded historical-core replay diagnostic from a clean temporary archive, validate its information timing and metrics, then either implement a current minimal successor if positive or close OPPORTUNITY and complete the Runtime/exhaustion audit.
+  No automatic research continuation remains. Preserve the indexed evidence and reusable code; begin again only from a materially new owner-defined question or a separate physical-hardware task.
