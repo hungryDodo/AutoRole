@@ -37,6 +37,23 @@ outputs remain ignored under `data/processed/`, `data/cache/`, and `runs/`.
 Official processed artifacts use `data/processed/official/`. Disposable smoke artifacts use
 `data/processed/_smoke/` and must be deleted after validation.
 
+## P1 authoritative semantic screen
+
+`configs/datasets/registry.yaml` is the current machine-readable semantic registry. It separates
+native sensing geometry (`G_sense`), measured radio evidence (`G_radio`), and raw interaction
+graphs (`G_interact`) instead of treating any synchronized table as a wireless network. P1 selected
+Intel Lab and Freiburg as spatial sources, OPPORTUNITY/PAMAP2/MHEALTH as representation sources,
+and FlockLab as descriptive link evidence. Hydraulic and MetroPT-3 remain process controls.
+
+The frozen Task-A screen compared a deployment-legal O2-lite history/geometry method with a whole
+O0 reference selected on validation. O2-lite was worse in all four dataset/budget comparisons:
+`-65.8%`, `-81.4%`, `-91.1%`, and `-75.2%`; none of the eight test blocks per comparison passed even
+the 2% sensitivity gate. The outcome-aware O1 ceiling remained positive (`5.8%` to `24.3%`) but is
+not deployment evidence. The closed status is `P1_REWORK_BOUNDED`: P2 is blocked, while only a
+train/validation causal state-space decoder check and one paired held-region sensitivity check are
+defensible successors. The raw decision, block results, negative controls, source verification,
+and profiles are bound by the P1 row in `EXPERIMENT_INDEX.jsonl`.
+
 ## Source and license records
 
 This document records source provenance, licenses, preprocessing semantics, and split boundaries.

@@ -15,12 +15,12 @@ validate_index = MODULE.validate_index
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=206, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=207, require_local=True
     )
-    assert summary["unique_ids"] == 206
+    assert summary["unique_ids"] == 207
     assert summary["unique_contract_ids"] == 161
-    assert summary["unique_artifacts"] == 514
-    assert summary["verified_local_artifacts"] == 514
+    assert summary["unique_artifacts"] == 534
+    assert summary["verified_local_artifacts"] == 534
     assert summary["missing_local_artifacts"] == 0
 
 
