@@ -1,0 +1,36 @@
+schema: autorole.mhealth_paid_tiny_union_aco_pilot.v1
+task_id: mhealth-paid-tiny-union-aco-pilot-v1
+base_recipe:
+  path: configs/tasks/mhealth_compute_acquisition_pilot.yaml
+  sha256: 15e8ccc9958b29674d2259fe29b05b6ce75f6dca7f5353a2f6cf4382a6693321
+method:
+  type: approximate_acquisition_conditioned_oracle_knn
+  fit: nested_inner_leave_one_subject_out
+  neighbors: 64
+  distance: standardized_squared_euclidean
+  weights: uniform
+  input: [all_paid_tiny_log_probabilities, public_window_phase]
+  forbidden_input:
+    - current_activity_label
+    - raw_peer_moments
+    - current_rich_output
+    - future_values
+    - held_subject_fit_rows
+    - sealed_subjects
+  target: expected_negative_counterfactual_fused_cross_entropy
+  action: exact_k1_rich_node_after_tiny_logit_delivery
+controls:
+  executable: [outer_train_static_k1, tiny_entropy_k1, round_robin_k1]
+  diagnostic: [all_tiny, all_rich, held_subject_best_fixed_k1, same_window_label_oracle_k1]
+  alignment: within_segment_nonzero_action_shift
+gate:
+  minimum_relative_gain: 0.05
+  minimum_subject_wins: 5
+  total_subjects: 6
+  minimum_oracle_headroom_recovery: 0.20
+  minimum_action_change_fraction: 0.02
+  minimum_shift_removed_gain_fraction: 0.50
+decision:
+  pass: OPEN_PAID_TINY_UNION_COMPUTE_ROUTE_FOR_PAMAP2_REPLICATION_AND_LATENCY_ACCOUNTING
+  fail: REJECT_PAID_TINY_UNION_ACO_V1
+  scope: train_only_exploratory_causal_task_headroom_extra_request_latency_not_yet_admitted

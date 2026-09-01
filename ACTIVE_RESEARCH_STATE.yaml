@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T09:24:52-07:00"
+updated_at: "2026-09-01T09:30:59-07:00"
 status: ACTIVE
 phase: P1R_PAID_TINY_UNION_ACO_PILOT
 branch: research/p1-data-semantics-20260901
-head: 16b3939f6ab51309a1bc8d2caacb1cf84e069d0f
+head: a23edae800871dc480c443363a5801a263552d7e
 active_thesis: >-
   Test whether a sink can use the already-paid union of all three nodes' tiny logits to estimate
   conditional downstream loss and request exactly one rich compute path. This sequential
@@ -130,11 +130,11 @@ current_experiment:
   matched_baseline: Strongest whole executable arm among outer-train static K1, shared local tiny-entropy K1, and round-robin K1, with identical sensing and tiny/rich classifier work.
   criterion: Require at least 5% aggregate gain, 5/6 subject wins, at least 20% recovery of the same-window oracle gap, at least 2% action change, and loss of at least half the candidate gain under within-segment action shift; otherwise reject before PAMAP2, held subjects, networking, Q7, or hardware.
   maximum_pilot_cost: One deterministic CPU-only MHEALTH S1-S6 nested-LOSO run with fixed k=64; no hyperparameter sweep, no S7-S10 access, networking, Q7, or hardware.
-  last_decision: LOCAL_BIDDER_REJECTED_OPEN_PAID_TINY_UNION_ACO
+  last_decision: PAID_TINY_UNION_ACO_IMPLEMENTED_AND_UNIT_VALIDATED_READY_FOR_ONE_CLEAN_PILOT
 hard_blockers: []
 independent_work_available:
   - Implement and unit-test the fixed-k paid-tiny-union conditional-loss reference.
   - Run one clean MHEALTH pilot and index either outcome.
   - Move to sequential OPPORTUNITY acquisition if paid tiny state still cannot recover value.
 next_action: >-
-  Commit the indexed local-bidder negative, then implement a fixed-k acquisition-conditioned MHEALTH reference using only already-paid tiny logits and run one bounded clean pilot.
+  Commit the fixed-k acquisition-conditioned MHEALTH reference, then run one bounded clean pilot using only already-paid tiny logits and index either outcome.

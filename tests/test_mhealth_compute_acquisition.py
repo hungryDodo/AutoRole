@@ -19,7 +19,7 @@ from autorole.train.compute_acquisition_models import (
     true_action_utilities,
 )
 from autorole.train.mhealth_compute_acquisition import (
-    _shift_within_segments,
+    shift_within_segments,
     validate_pilot_config,
 )
 from autorole.train.mhealth_compute_windows import (
@@ -179,7 +179,7 @@ def test_counterfactual_utilities_match_exact_k1_fusion() -> None:
 def test_alignment_shift_never_crosses_segments() -> None:
     actions = np.asarray([0, 1, 2, 2, 0, 1], dtype=np.int8)
     segments = np.asarray([10, 10, 10, 11, 11, 12])
-    shifted = _shift_within_segments(actions, segments)
+    shifted = shift_within_segments(actions, segments)
     assert shifted.tolist() == [2, 0, 1, 0, 2, 1]
 
 

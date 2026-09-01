@@ -37,6 +37,11 @@ counterfactual utility extraction, alignment control, and non-writing CLI are un
 `test_mhealth_compute_acquisition.py`. Its nested LOSO pilot is an explicit bounded evidence run,
 not a test-suite workload.
 
+The paid-tiny-union acquisition-conditioned reference, fixed-k conditional utility estimator,
+information boundary, and non-writing CLI are unit tests in
+`test_mhealth_paid_tiny_union_aco.py`. Its nested LOSO task-headroom run is explicit evidence and
+does not yet admit the extra request/response latency or network work.
+
 Hardware-host tests use fixtures and subprocess construction; they do not authorize flashing,
 powering, BLE activity, or measurement. Long-run and confirmatory names describe test scope, not
 permission to regenerate evidence.

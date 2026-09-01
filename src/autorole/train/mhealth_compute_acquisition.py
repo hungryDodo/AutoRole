@@ -215,7 +215,7 @@ def validate_pilot_config(config: Mapping[str, Any]) -> dict[str, Any]:
     return dict(root)
 
 
-def _base_outputs(
+def base_outputs(
     data: SensorGraphData,
     windows: MHealthComputeWindows,
     train_subjects: tuple[int, ...],
@@ -257,7 +257,7 @@ def _base_outputs(
     )
 
 
-def _balanced_error(prediction: np.ndarray, labels: np.ndarray) -> float:
+def balanced_error(prediction: np.ndarray, labels: np.ndarray) -> float:
     predicted = np.asarray(prediction)
     target = np.asarray(labels)
     if predicted.shape != target.shape or not len(target):
@@ -268,33 +268,33 @@ def _balanced_error(prediction: np.ndarray, labels: np.ndarray) -> float:
     return math.fsum(values) / len(values)
 
 
-def _action_metric(action_logp: np.ndarray, labels: np.ndarray, actions: np.ndarray) -> dict[str, Any]:
+def action_metric(action_logp: np.ndarray, labels: np.ndarray, actions: np.ndarray) -> dict[str, Any]:
     action = np.asarray(actions, dtype=np.int64)
     if action.shape != (len(labels),) or np.any((action < 0) | (action >= NODE_COUNT)):
         raise ValueError("exact-K1 actions are invalid")
     predictions = np.argmax(action_logp[np.arange(len(action)), action], axis=1)
     return {
-        "balanced_error": _balanced_error(predictions, labels),
+        "balanced_error": balanced_error(predictions, labels),
         "window_error": float(np.mean(predictions != labels)),
         "action_counts": [int(np.count_nonzero(action == node)) for node in range(NODE_COUNT)],
     }
 
 
-def _subject_macro_fixed_error(
+def subject_macro_fixed_error(
     predictions: np.ndarray, labels: np.ndarray, subjects: np.ndarray, node: int
 ) -> float:
     return math.fsum(
-        _balanced_error(predictions[subjects == subject, node], labels[subjects == subject])
+        balanced_error(predictions[subjects == subject, node], labels[subjects == subject])
         for subject in np.unique(subjects)
     ) / len(np.unique(subjects))
 
 
-def _phase(ordinals: np.ndarray) -> np.ndarray:
+def window_phase(ordinals: np.ndarray) -> np.ndarray:
     values = np.asarray(ordinals, dtype=np.float64)
     return values / (values + 1.0)
 
 
-def _oracle_actions(predictions: np.ndarray, labels: np.ndarray, held_fixed: int) -> np.ndarray:
+def oracle_actions(predictions: np.ndarray, labels: np.ndarray, held_fixed: int) -> np.ndarray:
     actions = np.full(len(labels), held_fixed, dtype=np.int8)
     for row in np.flatnonzero(predictions[:, held_fixed] != labels):
         correct = np.flatnonzero(predictions[row] == labels[row])
@@ -303,7 +303,7 @@ def _oracle_actions(predictions: np.ndarray, labels: np.ndarray, held_fixed: int
     return actions
 
 
-def _shift_within_segments(actions: np.ndarray, segments: np.ndarray) -> np.ndarray:
+def shift_within_segments(actions: np.ndarray, segments: np.ndarray) -> np.ndarray:
     shifted = np.asarray(actions, dtype=np.int8).copy()
     for segment in np.unique(segments):
         rows = np.flatnonzero(segments == segment)
@@ -312,7 +312,7 @@ def _shift_within_segments(actions: np.ndarray, segments: np.ndarray) -> np.ndar
     return shifted
 
 
-def _schedule_sha256(actions: np.ndarray) -> str:
+def schedule_sha256(actions: np.ndarray) -> str:
     values = np.ascontiguousarray(actions, dtype="<i2")
     digest = hashlib.sha256(str(values.shape).encode("ascii"))
     digest.update(values.tobytes())
@@ -332,13 +332,13 @@ def _case(
     base_seed = int(config["models"]["base_seed"])
     for inner_subject in outer_subjects:
         inner_train = tuple(subject for subject in outer_subjects if subject != inner_subject)
-        outputs = _base_outputs(
+        outputs = base_outputs(
             data, windows, inner_train, config,
             seed=base_seed + held_subject * 1000 + inner_subject,
         )
         rows = np.flatnonzero(windows.subjects == inner_subject)
         features = local_bidder_features(
-            outputs.tiny_features[rows], outputs.tiny_logp[rows], _phase(windows.ordinals[rows])
+            outputs.tiny_features[rows], outputs.tiny_logp[rows], window_phase(windows.ordinals[rows])
         )
         utilities = true_action_utilities(outputs.action_logp, labels)[rows]
         oof_feature_rows.append(features)
@@ -352,7 +352,7 @@ def _case(
     bidder_labels = np.concatenate(oof_label_rows)
     oof_predictions = np.concatenate(oof_prediction_rows)
     static_errors = np.asarray([
-        _subject_macro_fixed_error(
+        subject_macro_fixed_error(
             oof_predictions, bidder_labels, bidder_subjects, node
         )
         for node in range(NODE_COUNT)
@@ -371,7 +371,7 @@ def _case(
         weight_decay=float(selector["weight_decay"]),
         seed=int(config["models"]["selector_seed"]) + held_subject,
     )
-    final = _base_outputs(
+    final = base_outputs(
         data, windows, outer_subjects, config,
         seed=base_seed,
     )
@@ -380,12 +380,12 @@ def _case(
     held_action_logp = final.action_logp[rows]
     action_predictions = np.argmax(held_action_logp, axis=2)
     held_fixed_errors = np.asarray([
-        _balanced_error(action_predictions[:, node], held_labels)
+        balanced_error(action_predictions[:, node], held_labels)
         for node in range(NODE_COUNT)
     ])
     held_fixed = int(np.argmin(held_fixed_errors))
     held_features = local_bidder_features(
-        final.tiny_features[rows], final.tiny_logp[rows], _phase(windows.ordinals[rows])
+        final.tiny_features[rows], final.tiny_logp[rows], window_phase(windows.ordinals[rows])
     )
     candidate_actions = np.argmax(predict_value_bids(bidder, held_features), axis=1).astype(np.int8)
     probability = np.exp(final.tiny_logp[rows])
@@ -398,32 +398,32 @@ def _case(
         "round_robin_k1": (windows.ordinals[rows] % NODE_COUNT).astype(np.int8),
         "shared_local_value_bidder_k1": candidate_actions,
         "held_subject_best_fixed_k1": np.full(len(rows), held_fixed, dtype=np.int8),
-        "same_window_label_oracle_k1": _oracle_actions(
+        "same_window_label_oracle_k1": oracle_actions(
             action_predictions, held_labels, held_fixed
         ),
-        "within_segment_shifted_candidate": _shift_within_segments(
+        "within_segment_shifted_candidate": shift_within_segments(
             candidate_actions, windows.segments[rows]
         ),
     }
     arms = {
-        name: _action_metric(held_action_logp, held_labels, action)
+        name: action_metric(held_action_logp, held_labels, action)
         for name, action in actions.items()
     }
     all_tiny_prediction = np.argmax(final.tiny_logp[rows].sum(axis=1), axis=1)
     all_rich_prediction = np.argmax(final.rich_logp[rows].sum(axis=1), axis=1)
     arms["all_tiny"] = {
-        "balanced_error": _balanced_error(all_tiny_prediction, held_labels),
+        "balanced_error": balanced_error(all_tiny_prediction, held_labels),
         "window_error": float(np.mean(all_tiny_prediction != held_labels)),
     }
     arms["all_rich"] = {
-        "balanced_error": _balanced_error(all_rich_prediction, held_labels),
+        "balanced_error": balanced_error(all_rich_prediction, held_labels),
         "window_error": float(np.mean(all_rich_prediction != held_labels)),
     }
-    arms["shared_local_value_bidder_k1"]["schedule_sha256"] = _schedule_sha256(candidate_actions)
+    arms["shared_local_value_bidder_k1"]["schedule_sha256"] = schedule_sha256(candidate_actions)
     arms["shared_local_value_bidder_k1"]["change_from_static_fraction"] = float(
         np.mean(candidate_actions != static_node)
     )
-    arms["within_segment_shifted_candidate"]["schedule_sha256"] = _schedule_sha256(
+    arms["within_segment_shifted_candidate"]["schedule_sha256"] = schedule_sha256(
         actions["within_segment_shifted_candidate"]
     )
     return {
@@ -566,8 +566,17 @@ def run_mhealth_compute_acquisition_pilot(
 
 __all__ = [
     "ACTIVITY_IDS",
+    "BaseOutputs",
     "MHealthComputeWindows",
+    "action_metric",
+    "balanced_error",
+    "base_outputs",
     "build_mhealth_compute_windows",
+    "oracle_actions",
     "run_mhealth_compute_acquisition_pilot",
+    "schedule_sha256",
+    "shift_within_segments",
+    "subject_macro_fixed_error",
     "validate_pilot_config",
+    "window_phase",
 ]
