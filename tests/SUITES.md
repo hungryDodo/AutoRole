@@ -23,6 +23,11 @@ the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The val
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery
 metrics, and non-writing Task-B CLI are unit tests in `test_p1r_task_b.py`.
 
+The July-frozen FlockLab selected-route rule, decision cut, matched modeled work, privileged
+diagnostic boundary, and non-writing CLI are unit tests in
+`test_p1r_flocklab_cross_month.py`. Exact public-archive identity and common-roster parsing are
+integration tests in `test_flocklab_sky_trace.py` and skip when the local archives are absent.
+
 Hardware-host tests use fixtures and subprocess construction; they do not authorize flashing,
 powering, BLE activity, or measurement. Long-run and confirmatory names describe test scope, not
 permission to regenerate evidence.

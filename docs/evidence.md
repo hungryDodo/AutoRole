@@ -9,7 +9,9 @@ size, and SHA-256.
 
 Positive, negative, failed, and read-only results are retained under the same schema. Historical
 contracts and one-shot validators are not copied into the current tree: their path and hash stay
-in the index, while their bytes remain recoverable from Git history.
+in the index, while their bytes remain recoverable from Git history. A current source register may
+evolve at the same path; the validator then requires the row's exact old SHA to exist at that path
+in reachable Git history instead of comparing it to the newer working-tree bytes.
 
 ## Raw stores
 

@@ -11,6 +11,7 @@ assert SPEC is not None and SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 validate_index = MODULE.validate_index
+git_history_has_config = MODULE._git_history_has_config
 
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
@@ -36,4 +37,11 @@ def test_experiment_index_does_not_embed_retired_governance_payloads() -> None:
         in {".researchops", "artifacts", "data", "outputs", "runs"}
         for row in rows
         for artifact in row["artifacts"]
+    )
+
+
+def test_changed_source_register_preserves_historical_config_identity() -> None:
+    assert git_history_has_config(
+        "configs/datasets/sources.yaml",
+        "987675cbb756f3c8f8f40478392febc83dd573a43cf17186d53619f1e5e080e1",
     )

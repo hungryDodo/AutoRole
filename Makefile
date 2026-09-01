@@ -17,6 +17,7 @@ UNIT_TESTS := \
 	tests/test_p1_analysis.py \
 	tests/test_p1r_task_a.py \
 	tests/test_p1r_task_b.py \
+	tests/test_p1r_flocklab_cross_month.py \
 	tests/test_p1_semantic_contracts.py \
 	tests/test_energy_cost_profile.py \
 	tests/test_evaluation.py \
@@ -70,6 +71,7 @@ INTEGRATION_TESTS := \
 	tests/test_online_virtual_views.py \
 	tests/test_opportunity.py \
 	tests/test_p1_data_adapters.py \
+	tests/test_flocklab_sky_trace.py \
 	tests/test_p1_data_semantics_cli.py \
 	tests/test_prepare_replay_task.py \
 	tests/test_reconstruction_evaluation.py \

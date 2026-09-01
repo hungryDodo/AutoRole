@@ -4,10 +4,12 @@
 from __future__ import annotations
 
 import argparse
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
+import subprocess
 from typing import Any
 
 
@@ -56,6 +58,27 @@ def _sha256(path: Path) -> str:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+@lru_cache(maxsize=None)
+def _git_history_has_config(relative: str, expected_sha256: str) -> bool:
+    """Return whether a reachable historical blob at this path has the bound SHA."""
+
+    listing = subprocess.check_output(
+        ["git", "rev-list", "--objects", "--all", "--", relative],
+        cwd=ROOT,
+        text=True,
+    )
+    object_ids = {
+        line.split(" ", 1)[0]
+        for line in listing.splitlines()
+        if " " in line and line.split(" ", 1)[1] == relative
+    }
+    for object_id in object_ids:
+        payload = subprocess.check_output(["git", "cat-file", "blob", object_id], cwd=ROOT)
+        if hashlib.sha256(payload).hexdigest() == expected_sha256:
+            return True
+    return False
 
 
 def _relative_path(relative: Any, *, field: str, row_id: str) -> PurePosixPath:
@@ -153,8 +176,11 @@ def validate_index(
                 missing_configs.add(config)
             else:
                 if _sha256(config_file) != config_sha:
-                    raise ValueError(f"{row_id}: config SHA-256 mismatch")
-                present_configs.add(config)
+                    if not _git_history_has_config(config, config_sha):
+                        raise ValueError(f"{row_id}: config SHA-256 mismatch")
+                    missing_configs.add(config)
+                else:
+                    present_configs.add(config)
 
             contract_id = row.get("contract_id")
             if contract_id is not None:

@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T07:34:00-07:00"
+updated_at: "2026-09-01T07:48:00-07:00"
 status: PIVOTED
 phase: P1R_ADJACENT_LINK
 branch: research/p1-data-semantics-20260901
-head: 63c4d17a06725d62356d613230176dd78e16ab87
+head: 0465ae25f03f032472fd70f0a3d0df17fcc8b589
 active_thesis: >-
   Test whether real link dynamics support causal message-age/local-feedback adaptation after native
   spatial Task A and the bounded Task-B fault route both failed decisive cross-source gates.
@@ -17,6 +17,7 @@ supported_claims:
   - The fixed-K Task-B pilot completed on disjoint validation faults with identical sensing attempts and no test/fresh access.
   - A same-tape illegal current-fault-label ceiling eliminated every selected-fault attempt, so the remaining weak task gain is a source/task boundary rather than merely a weak detector.
   - The official October FlockLab archive passes hash/member/header checks and retains 130 complete SKY snapshots on a source-structural 24-node July/October roster; test 74914 is the sole incomplete snapshot.
+  - On the consumed July rows and 24-node common roster, the unchanged pool-3/EMA-0.25/stale-0.05 rule retains a 27.14% development gain over the July-tune-selected static reference with 16 fit-only sources and sink node 10.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -82,11 +83,11 @@ current_experiment:
   matched_baseline: The strongest whole frozen static or causal-prior July control under identical snapshots, routes, and message budget.
   criterion: Proceed only if October is complete and the frozen local-feedback arm gains at least 15% with paired support and no transmission increase.
   maximum_pilot_cost: One structural October preflight and one frozen cross-month evaluation; no sweep, learner, BLE, energy, fresh retuning, or hardware.
-  last_decision: CLOSE_TASK_B_SPATIAL_SOURCE_ROUTE
+  last_decision: FREEZE_FLOCKLAB_OCTOBER_NO_RETUNE_PILOT
 hard_blockers: []
 independent_work_available:
   - Verify the official October archive and reconstruct the exact indexed July recipe.
   - Run the single bounded cross-month link pilot if and only if October passes completeness checks.
   - Audit the OPPORTUNITY or Runtime route if the link route closes or is externally unavailable.
 next_action: >-
-  Rebuild and test the indexed July method on the source-structural 24-node common roster, freeze its selected recipe and controls in a committed design, then execute one no-retune October pilot.
+  Validate and commit the frozen July recipe, source parser, matched controls, full-denominator gate, and clean runner; then execute exactly one no-retune October pilot from that clean commit.
