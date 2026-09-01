@@ -1,0 +1,72 @@
+schema: autorole.daphnet-prior-block-event-controller.v1
+task_id: daphnet-prior-block-event-value-controller-v1
+description: >-
+  Nested-LOSO causal controller for concentrating a bounded high-rate sensing budget using only
+  the previous completed block's paid low-rate state.
+
+data:
+  archive_relpath: daphnet_fog/_downloads/daphnet+freezing+of+gait.zip
+  opened_subjects: [1, 2, 3, 4, 5, 6]
+  reserved_subjects: [7, 8, 9, 10]
+  epoch_samples: 64
+  active_samples: 16
+  block_epochs: 4
+
+prior_ceiling:
+  path: outputs/p1r_daphnet/daphnet_temporal_high_rate_allocation_ceiling_v1.json
+  sha256: 6259a09c04d58207f00fc695975c1dc2d0a66c6dda5cf6ab9abc2751a3472380
+  relative_gain: 0.2511570783834477
+
+decoder:
+  ridge: 0.1
+  shared_masked_decoder: true
+
+value_model:
+  ridge: 1.0
+  target: current_block_balanced_brier_reduction_action7_over_action0
+  input: previous_block_sentinel_summary_plus_executed_action_prediction_and_freeze_index
+  owner_balanced: true
+  nested_subject_oof: true
+  freeze_index_source: bachlin_2010_vertical_acceleration_0p5to3hz_vs_3to8hz_log_ratio
+  threshold_quantiles: [0.50, 0.60, 0.70, 0.80, 0.90, 0.95]
+
+controller:
+  credit_refill_per_block: 1
+  credit_capacity: 6
+  burst_action: 7
+  burst_cost: 3
+  persistent_lease_blocks: 2
+  matched_direct_lease_blocks: 1
+  reset_credit_and_lease_at_source_segment: true
+  first_block_has_no_prior_and_cannot_trigger: true
+
+controls:
+  selection: nested_outer_train_subject_mean_loss
+  whole_schedule_only: true
+  families:
+    - fixed_single_body_site
+    - round_robin_single_body_site
+    - periodic_all_three_then_zero
+    - periodic_two_then_zero
+    - matched_direct_prior_value_trigger
+
+gate:
+  minimum_relative_gain: 0.10
+  minimum_subject_wins: 5
+  minimum_persistent_gain_over_direct: 0.05
+  require_balanced_error_noninferior: true
+  require_onset_delay_noninferior: true
+  require_requested_work_noninferior_each_subject: true
+  require_switches_not_above_direct: true
+
+information_boundary:
+  current_block_values_or_labels_in_action: false
+  future_or_hidden_outcomes_in_action: false
+  held_subject_fit: false
+  centralized_prior_low_rate_union: true
+  low_rate_telemetry_accounted: false
+  network_admission_eligible: false
+  subjects_7_to_10_opened: false
+  q7_hardware_ble_energy: false
+
+output_json: outputs/p1r_daphnet/daphnet_prior_block_event_controller_v1.json

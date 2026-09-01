@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T13:13:52-07:00"
+updated_at: "2026-09-01T13:24:00-07:00"
 status: ACTIVE
 phase: P1R_DAPHNET_CAUSAL_EVENT_CONTROLLER
 branch: research/p1-data-semantics-20260901
-head: c135758bb31c33f1f799b4b523d126f72e3a9ed3
+head: e020020894b3c8dde7194b6bb36003051af5c9fd
 active_thesis: >-
   Convert Daphnet's strong real-event temporal-allocation opportunity into a causal controller that
   decides before each four-second block from prior paid low-rate history. The equal-work label oracle
@@ -228,6 +228,10 @@ method_sources:
     accessed: "2026-09-01"
     supports: Daphnet contains three synchronized 64 Hz body-worn accelerometers and real annotated FOG events during walking and ADL tasks.
     consequence: Use native event timing for the next opportunity ceiling and retain subjects 7-10 outside model selection.
+  - url: https://pubmed.ncbi.nlm.nih.gov/19906597/
+    accessed: "2026-09-01"
+    supports: The original Daphnet wearable assistant detected FOG online from acceleration frequency components; the associated 64 Hz recipe uses a four-second window and the 3-8 Hz freezing versus 0.5-3 Hz locomotion bands.
+    consequence: Give both persistent and matched-direct arms the freeze-index feature only after a high-rate block was actually acquired; masked nodes cannot expose that high-frequency evidence.
 ranked_hypotheses:
   - rank: 1
     hypothesis: Real FOG transitions make the marginal value of high-rate sensing strongly time-dependent even though choosing among body sites every block has weak headroom.
@@ -246,7 +250,7 @@ current_experiment:
   hypothesis: Prior paid low-rate history predicts whether the next four-second block merits an all-node high-rate burst, and an explicit held credit/event state improves over a matched memoryless threshold.
   failure_mechanism: The oracle's 25.12% gain is useful only if event persistence makes temporal value causally observable; current-label allocation and global budget optimization are otherwise too privileged.
   smallest_decisive_experiment: Generate nested subject-out-of-fold targets for the loss reduction of all-three-rich versus sentinel-only, fit one bounded prior-block value model, select its threshold on inner subjects only, and compare persistent token-bucket/lease control with a memoryless trigger and the full fixed/periodic whole-control envelope.
-  information_set: Previous completed block's paid low-rate features, prior prediction/value score, public reset and the controller's own credit/lease state. No current-block samples, FOG label, future, held-subject fit, subjects 7-10 or hidden outcome.
+  information_set: Previous completed block's paid low-rate features, the executed prior action's decoder output and masked freeze index, public reset and the controller's own credit/lease state. Unselected nodes expose no freeze index. No current-block samples, FOG label, future, held-subject fit, subjects 7-10 or hidden outcome.
   primary_metric: Subject-balanced Brier loss with balanced error, onset delay, exact requested high-rate node-block work, switching and per-subject paired effects; report recovery of the 25.12% oracle gap.
   matched_baseline: Strongest whole fixed/round-robin/periodic schedule plus a same-score memoryless threshold; identical decoder and no greater total high-rate work.
   criterion: Promote the causal event controller if it gains at least 10%, wins 5/6 subjects, is noninferior on balanced error/onset delay/work, and the persistent arm beats the matched direct arm by at least 5%; otherwise drop the explicit state claim or pivot to persistent faults.
