@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T12:03:44-07:00"
+updated_at: "2026-09-01T12:12:54-07:00"
 status: ACTIVE
 phase: P1R_OPPORTUNITY_RECURRENT_ACQUISITION
 branch: research/p1-data-semantics-20260901
-head: 72bf441df75a37cb5c221ea7b2cf7de70b63d237
+head: fce2ec42695253923f9ac84271fd700ec01390b4
 active_thesis: >-
   Determine whether OPPORTUNITY's surviving fixed-anchor action-space gap is predictable from
   legal sequence history plus one paid current anchor. The next bounded test is a small shared
@@ -218,11 +218,11 @@ current_experiment:
   matched_baseline: Strongest whole arm among local history, train-static, round-robin, sequential kNN and the exact indexed bilinear-clock schedule; no row-wise stitching.
   criterion: At least 3% aggregate improvement, 9/12 run wins, 5/6 fold wins, 36/60 cell wins, at least 20% fixed-anchor oracle-headroom recovery, and positive separation from recurrent reset and shifted schedules; otherwise reject fixed-anchor recurrence before considering dynamic anchors.
   maximum_pilot_cost: One hidden size 16, three fixed initialization seeds, fixed epochs and optimizer on CPU1 across the six nested S1/S2 folds; no sweep, S3/S4, network admission, Q7, hardware, BLE, energy, or deployment claim.
-  last_decision: FLOCKLAB_SELECTED_FEEDBACK_REJECTED_AND_OPPORTUNITY_RECURRENT_ACQUISITION_SELECTED
+  last_decision: RECURRENT_ACQUISITION_IMPLEMENTED_AND_341_UNIT_TESTS_PASS_PENDING_ONE_NESTED_S1_S2_RUN
 hard_blockers: []
 independent_work_available:
-  - Validate and commit the FlockLab fixed-share negative in the single evidence index.
-  - Audit the immutable OPPORTUNITY decoder API and stronger indexed bilinear schedule, then freeze one recurrent acquisition config and causal/reset tests.
-  - Run one nested S1/S2 pilot; a negative triggers the predeclared dynamic-anchor ceiling rather than another recurrent hyperparameter sweep.
+  - Commit the frozen recurrent pilot state so execution begins from a clean tree.
+  - Run and independently recompute one nested S1/S2 pilot with the indexed bilinear whole schedule and no S3/S4 access.
+  - A negative triggers the predeclared dynamic-anchor ceiling rather than a recurrent hyperparameter sweep.
 next_action: >-
-  Commit the indexed FlockLab negative and OPPORTUNITY pivot state, then implement the hidden-16 recurrent acquisition-conditioned loss pilot with exact nested-OOF and comparator provenance before any S3/S4 access.
+  Commit the clean recurrent pilot checkpoint, execute one CPU1 nested S1/S2 run, recompute all task/reset/shift gates, index it, then continue to dynamic-anchor diagnosis or replication according to the evidence.
