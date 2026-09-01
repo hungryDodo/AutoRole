@@ -235,7 +235,7 @@ def test_wesad_source_pins_reviewed_archive_and_authorized_scope():
     assert "10.1145/3242969.3242985" in dataset["rights_note"]
 
 
-def test_flocklab_source_pins_reviewed_july_and_gated_august_archives():
+def test_flocklab_source_pins_reviewed_july_through_october_archives():
     datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
     dataset = datasets["flocklab_link_quality"]
     sources = {source["name"]: source for source in dataset["files"]}
@@ -270,12 +270,22 @@ def test_flocklab_source_pins_reviewed_july_and_gated_august_archives():
     )
     assert september["bytes"] == 19486095
     assert september["destination"] == "_downloads/2019-09_preprocessed_all.zip"
+    october = sources["october_2019_preprocessed"]
+    assert october["url"] == (
+        "https://zenodo.org/api/records/3731498/files/"
+        "2019-10_preprocessed_all.zip/content"
+    )
+    assert october["sha256"] == (
+        "33ab7b3ade093e5203ede956f695ff1cb2314876f3f5bff4ca7a93d1ad40208b"
+    )
+    assert october["bytes"] == 4332269
+    assert october["destination"] == "_downloads/2019-10_preprocessed_all.zip"
     assert set(sources) == {
         "july_2019_preprocessed", "august_2019_preprocessed",
-        "september_2019_preprocessed",
+        "september_2019_preprocessed", "october_2019_preprocessed",
     }
     assert "CC BY 4.0" in dataset["rights_note"]
-    assert "October" in dataset["rights_note"]
+    assert "October" in dataset["rights_note"] and "Later months" in dataset["rights_note"]
 
 
 def test_dataset_downloader_has_write_free_dry_run(tmp_path):

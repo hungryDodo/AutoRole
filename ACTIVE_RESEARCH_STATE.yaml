@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T07:24:00-07:00"
+updated_at: "2026-09-01T07:34:00-07:00"
 status: PIVOTED
 phase: P1R_ADJACENT_LINK
 branch: research/p1-data-semantics-20260901
-head: cbde92b340e0a17cbaa69935b309a4ed871a04fc
+head: 63c4d17a06725d62356d613230176dd78e16ab87
 active_thesis: >-
   Test whether real link dynamics support causal message-age/local-feedback adaptation after native
   spatial Task A and the bounded Task-B fault route both failed decisive cross-source gates.
@@ -16,6 +16,7 @@ supported_claims:
   - A privileged sampled enriched oracle shows post-outcome action-space opportunity, but it is not causal or admission-eligible.
   - The fixed-K Task-B pilot completed on disjoint validation faults with identical sensing attempts and no test/fresh access.
   - A same-tape illegal current-fault-label ceiling eliminated every selected-fault attempt, so the remaining weak task gain is a source/task boundary rather than merely a weak detector.
+  - The official October FlockLab archive passes hash/member/header checks and retains 130 complete SKY snapshots on a source-structural 24-node July/October roster; test 74914 is the sole incomplete snapshot.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -75,7 +76,7 @@ ranked_hypotheses:
 current_experiment:
   id: flocklab-october-cross-month-readiness-v1
   hypothesis: The indexed July local-feedback mechanism has transferable causal value on a complete later real link month.
-  failure_mechanism: July may contain month-specific link regimes, while August/September were structurally incomplete and cannot decide generalization.
+  failure_mechanism: July may contain month-specific link regimes, while August/September were structurally incomplete and October changes both the persistent roster and decision cadence.
   information_set: July development outcomes for method freezing; October actions use only prior delivered feedback and message age, never current hidden reception outcomes.
   primary_metric: Full-snapshot expected two-hop loss with paired intervals, delivery/failure denominators, change rate, and modeled transmission counts.
   matched_baseline: The strongest whole frozen static or causal-prior July control under identical snapshots, routes, and message budget.
@@ -88,4 +89,4 @@ independent_work_available:
   - Run the single bounded cross-month link pilot if and only if October passes completeness checks.
   - Audit the OPPORTUNITY or Runtime route if the link route closes or is externally unavailable.
 next_action: >-
-  Register and structurally preflight the verified October FlockLab archive, freeze the indexed July method and controls, then execute one no-retune cross-month pilot if admissible.
+  Rebuild and test the indexed July method on the source-structural 24-node common roster, freeze its selected recipe and controls in a committed design, then execute one no-retune October pilot.

@@ -48,7 +48,8 @@ datasets:
       Cite the FlockLab link-quality dataset and its DATA 2019 publication. This pin
       initially covered July 2019; August was pinned only after the July local-feedback
       gate passed, and September only after August failed source completeness. October
-      and later months remain unopened evaluation candidates.
+      was pinned from the official record for a no-retune cross-month evaluation after
+      August and September failed source completeness. Later months remain unopened.
     files:
       - name: july_2019_preprocessed
         url: https://zenodo.org/api/records/3731498/files/2019-07_preprocessed_all.zip/content
@@ -65,6 +66,11 @@ datasets:
         sha256: d2fdb72bf515b1e3aa3b74c63e6fff403506ee80b08a5267aa2a8e7e30c58bee
         bytes: 19486095
         destination: _downloads/2019-09_preprocessed_all.zip
+      - name: october_2019_preprocessed
+        url: https://zenodo.org/api/records/3731498/files/2019-10_preprocessed_all.zip/content
+        sha256: 33ab7b3ade093e5203ede956f695ff1cb2314876f3f5bff4ca7a93d1ad40208b
+        bytes: 4332269
+        destination: _downloads/2019-10_preprocessed_all.zip
 
   beijing_air_quality:
     title: Beijing Multi-Site Air Quality

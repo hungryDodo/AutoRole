@@ -1,0 +1,58 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from autorole.data.flocklab_sky_trace import (
+    JULY_OCTOBER_COMMON_NODE_IDS,
+    JULY_SPEC,
+    OCTOBER_SPEC,
+    load_flocklab_sky_trace,
+)
+
+
+DATA_ROOT = Path.home() / "projects/datasets"
+
+
+def _require() -> None:
+    root = DATA_ROOT / "flocklab_link_quality" / "_downloads"
+    if not all((root / spec.archive_name).is_file() for spec in (JULY_SPEC, OCTOBER_SPEC)):
+        pytest.skip("local July/October FlockLab archives are unavailable")
+
+
+def test_common_roster_is_source_structural_not_outcome_selected() -> None:
+    assert JULY_OCTOBER_COMMON_NODE_IDS == (
+        1, 2, 3, 4, 6, 8, 10, 11, 13, 15, 16, 17, 18, 19, 20, 22,
+        23, 24, 25, 26, 27, 28, 32, 33,
+    )
+
+
+def test_strict_july_and_october_common_roster_preflight() -> None:
+    _require()
+    july = load_flocklab_sky_trace(
+        DATA_ROOT, JULY_SPEC, JULY_OCTOBER_COMMON_NODE_IDS, expected_retained_tests=223
+    )
+    october = load_flocklab_sky_trace(
+        DATA_ROOT, OCTOBER_SPEC, JULY_OCTOBER_COMMON_NODE_IDS,
+        expected_retained_tests=130,
+    )
+    assert july.prr.shape == (223, 24, 24)
+    assert october.prr.shape == (130, 24, 24)
+    assert october.audit["raw_tests"] == 131
+    assert october.audit["dropped_incomplete_test_ids"] == [74914]
+    assert october.audit["partial_rows"] == 21178
+    assert october.audit["duplicate_edge_rows"] == 175512
+    assert october.audit["stream_total_disagreement_rows"] == 11
+    assert np.all(np.diagonal(july.prr, axis1=1, axis2=2) == 1.0)
+    assert np.all(np.diagonal(october.prr, axis1=1, axis2=2) == 1.0)
+    assert not july.prr.flags.writeable and not october.prr.flags.writeable
+
+
+def test_october_source_spec_matches_official_archive_identity() -> None:
+    assert OCTOBER_SPEC.archive_sha256 == (
+        "33ab7b3ade093e5203ede956f695ff1cb2314876f3f5bff4ca7a93d1ad40208b"
+    )
+    assert OCTOBER_SPEC.archive_bytes == 4_332_269
+    assert OCTOBER_SPEC.member_sizes[OCTOBER_SPEC.sky_member] == 40_591_266
