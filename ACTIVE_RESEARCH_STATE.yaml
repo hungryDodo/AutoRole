@@ -1,19 +1,19 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T11:30:00-07:00"
+updated_at: "2026-09-02T11:49:00-07:00"
 status: ACTIVE
-phase: P1R_PAID_FINITE_HOP_SPATIAL_VALUE
+phase: P1R_PHASE_ROBUST_PERSISTENT_SPATIAL_CONTROL
 branch: research/p1-data-semantics-20260901
-head: cbfc38a53d7a822e756c9a666218c4a82c098b34
+head: f6c535e9adcd9d348839820511ef715918df86d3
 
 active_thesis: >-
-  AutoRole targets homogeneous nRF52840 nodes that share one quantized local model but adapt
-  sensing, compute, reporting, relaying, sleeping and persistent responsibility from different
-  local observations and messages. Earlier smooth full-field reconstruction, wearable cadence,
-  link-probe, and Runtime successors did not support the broad role claim. The new bounded route
-  asks whether a moving localized event creates real spatial value, then whether a paid finite-hop
-  information summary can retain that value before any learner, explicit role, firmware, or energy
-  claim. Native Intel and Freiburg coordinates are retained. Moving Gaussian truth is explicitly a
-  train-calibrated counterfactual because neither source supplies trustworthy localized-event labels.
+  AutoRole targets homogeneous nRF52840 nodes with one shared quantized model that adapt sensing,
+  compute, reporting, relaying, sleeping, and persistent responsibility from distinct local
+  observations and paid messages. Smooth full-field reconstruction and several wearable/link
+  routes did not support the broad claim. The active route is now narrower: establish whether a
+  localized moving event creates reproducible spatial scheduling value, then whether persistent,
+  phase-robust, finite-hop control retains that value at lower communication cost before testing a
+  learner, explicit role necessity, firmware, or energy. Native Freiburg coordinates are real;
+  event truth and the 5-NN radio layer are explicitly counterfactual/proxy semantics.
 
 current_route:
   primary_source: freiburg_weather
@@ -21,7 +21,8 @@ current_route:
   physical_graph: native_metric_coordinates
   radio_graph: symmetric_native_coordinate_5nn_proxy_not_measured_radio
   data_path_graph: lexicographic_BFS_tree_to_native_coordinate_medoid_H_le_3
-  current_mechanism: fit_selected_multirate_reporter_lease_over_paid_spatial_summary
+  admitted_mechanism: fit_selected_8_step_reporter_lease_under_aligned_events
+  current_question: phase_robustness_then_event_triggered_lease_renewal
   strong_controls:
     - train_availability_weighted_static
     - deterministic_round_robin
@@ -30,125 +31,115 @@ current_route:
     - exact_in_network_top_k
     - cadence_1_spatial_moment_direct
   later_only_if_admitted:
-    - legal_local_CTDE_learner
+    - legal_local_recurrent_controller
     - matched_fast_direct_controller
     - explicit_slow_responsibility_state
     - int8_AOT_and_board_replay
 
 supported_claims:
-  - P1 O2-lite failed all four native Task-A comparisons; that rejects the implementation, not every causal teacher.
-  - The state-space full-field successor was strongly negative, so smooth average reconstruction is closed as the primary task.
-  - FoG-STAR paid local value bids were positive, but fixed and event-triggered persistence missed task/onset guards; more wearable threshold or cadence tuning is closed.
-  - Intel contains severe sensor faults and only 22.06% usable validation innovation pairs after train-only screening; mote 5 has zero clean train innovation pairs and is excluded without validation peeking.
-  - Freiburg retains 41/41 train-calibrated nodes and 99.36% usable validation innovation pairs.
-  - Native extreme innovations are weak spatial event labels: same-window pair-distance ratios are 0.941 on Intel and 0.965 on Freiburg, and neither dataset provides a native event label.
-  - The corrected counterfactual pilot contains 1,120 rows: 2 sources x 2 densities x 2 budgets x 2 amplitudes x 2 backgrounds x 5 validation seeds x 7 arms.
-  - One-byte ideal-coordinator local_direct is the best legal arm in all 160 source-condition groups.
-  - Freiburg local_direct improves event-mass loss 55.07% on average; validation-seed means span 52.90%-59.35% and all 80 conditions pass 10%.
-  - Freiburg spatial_tracker improves the strong whole static/round-robin reference 38.53%, passes 72/80 conditions, and improves frozen wrong coordinates 43.35% on average.
-  - Intel local_direct improves 23.69%, but spatial_tracker improves only 6.19% and passes 25/80; Intel supports local gating, not the spatial tracker claim.
-  - The v1 raw numeric rows reproduced exactly, but its reducer composed two different arms into GO_SPATIAL; v1 is retained as superseded evidence and v2 contains the corrected source gate.
-  - The paid finite-hop v1 replay contains 40 cells and 360 arm rows with exact active-step denominators; no test partition, learner, simulator, firmware or hardware was used.
-  - Under no loss, the nine-byte spatial moment tree improves task loss 46.86% versus static/round-robin, retains 99.94% of ideal tracker gain, and improves 45.71% over wrong coordinates.
-  - Per-step moment aggregation does not reduce total communication: TX+RX frame bytes are 1.76% above routed individual one-byte bids and 0/5 seeds pass the joint gate.
-  - The control plane is a concrete bottleneck: one-step assignment leases are 46.09% of moment-tree bytes; full density saves 4.1%-6.0% but half density costs 8.4%-8.6% more.
-  - Exact tree top-k has lower mean loss 0.31712 versus 0.32991 and fewer mean bytes 528173 versus 629510, dominating moments in 30/40 cells; moments retain a task advantage only in full-density 20% cells.
-  - The fixed-sentinel tracker uses 297159 mean bytes and still improves task loss 18.48% versus static/round-robin, establishing a strong low-communication control opportunity.
+  - P1 O2-lite failed all four native Task-A comparisons; this rejects that implementation, not every causal teacher.
+  - Smooth native full-field reconstruction is closed as the primary task after the state-space successor was strongly negative.
+  - Intel has only 22.06% usable validation innovation pairs after train-only screening; Freiburg retains 41/41 nodes and 99.36%.
+  - Neither source has a trustworthy native localized-event label; native extreme innovations are weakly spatial with pair-distance ratios 0.941/0.965.
+  - On the controlled moving-event task, Freiburg one-byte local-direct improves the whole static/round reference 55.07% and spatial tracking improves it 38.53%; Intel supports local gating but not spatial tracking.
+  - The paid finite-hop v1 moment tree preserves task value: 46.86% gain over static/round, 99.94% ideal-tracker gain retained, and 45.71% gain over wrong coordinates.
+  - Per-step moment aggregation failed communication: TX+RX bytes were 1.76% above routed individual bids and 0/5 seeds passed; assignment traffic was 46.09% of its bytes.
+  - Fit-only selection chose cadence 8 with 91.19% mean task-gain retention and 86.95% frame-byte reduction on three fit seeds; 2/3 fit seeds passed all guards.
+  - The frozen 8-step lease passed 4/5 consumed validation seeds across three unique effective cells: 40.08% task gain, 82.95% cadence-1 gain retained, 84.60% frame-byte reduction, and 39.95% gain over wrong coordinates.
+  - Validation seed 202609263 failed all three cells and retained only 68.49% of cadence-1 gain, so the result is not uniform.
+  - The same-cadence moment codec adds little: mean paired frame reduction versus routed bids is 4.74%, while exact top-k has lower aggregate loss/bytes (0.37122/95998 versus 0.37642/108342) and dominates 18/30 cells.
+  - A same-cadence fixed-sentinel control remains on the frontier at loss 0.51162 and 45234 mean frame bytes.
 
 rejected_claims:
   - Smooth native full-field reconstruction currently supports a dynamic role contribution.
-  - Intel native temperature extremes are trustworthy localized-event labels.
-  - Freiburg native innovation extremes are sufficiently clustered and persistent to serve as labelled events.
-  - The ideal-coordinator opportunity result is finite-hop, radio, latency, energy, deployment, learner, or role evidence.
-  - Intel currently supports a spatial-tracker route; its signal is local-direct only.
-  - Exact tree aggregation or exact distributed top-k by itself is novel; both are established WSN baselines.
-  - A nine-byte moment summary sent and reassigned every step is a communication improvement over sparse routed one-byte bids.
+  - Intel or Freiburg native innovation extremes are trustworthy localized-event labels.
+  - The ideal coordinator, geometry proxy, or analytic no-contention work is measured radio, latency, energy, or deployment evidence.
+  - Exact top-k, tree aggregation, or the nine-byte moment codec alone is novel.
+  - Per-step moment compression is a communication improvement over sparse individual bids.
+  - Fixed cadence value by itself establishes autonomous role intelligence or role necessity.
   - Another threshold/cadence variant on the consumed FoG-STAR roster is the highest-value successor.
-  - Runtime speedups establish role intelligence or sensing-system benefit.
+  - Runtime speedups establish sensing intelligence.
 
 unresolved_claims:
-  - Whether a train-fit 2/4/8-step reporter lease retains at least 80% of cadence-1 spatial gain while reducing control and total frame bytes by at least 25%.
-  - Whether moments add any task/work Pareto value after exact top-k and routed-individual controls use the same selected lease cadence.
-  - Whether a closer distributed predicted-region or sentinel wake mechanism explains the spatial gain at lower total work.
-  - Whether a legal local learner can approximate an admitted causal teacher without global telemetry.
-  - Whether explicit slow responsibility state adds value over a matched recurrent/direct controller after the task is admitted.
-  - Whether later evidence transfers from controlled Gaussian events to a real labelled spatial event source.
+  - Whether cadence 8 remains beneficial when event onset is shifted through all eight relative phases instead of being aligned at steps 16/64.
+  - Whether event-triggered renewal can recover off-phase onset loss without giving back the communication reduction.
+  - Whether a local sentinel/predicted-region wake control explains the task/work frontier without sink assignments.
+  - Whether a legal local learner can approximate an admitted paid teacher without global telemetry.
+  - Whether explicit slow responsibility state adds value over a matched recurrent/direct controller.
+  - Whether a later result transfers from controlled Gaussian events to a real labelled spatial-event source.
 
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
   - autorole-p1r-task-b-fault-recovery-validation-20260901
-  - autorole-p1r-fogstar-paid-local-bid-router-20260902
-  - autorole-p1r-fogstar-persistent-router-20260902
   - autorole-p1r-fogstar-event-triggered-router-20260902
-  - autorole-p1r-spatial-event-opportunity-gate-bug-v1-20260902
   - autorole-p1r-spatial-event-opportunity-v2-20260902
   - autorole-p1r-spatial-event-finite-hop-v1-20260902
+  - autorole-p1r-spatial-event-reporter-lease-v1-20260902
 
 method_sources:
   - url: https://jmlr.org/papers/v9/krause08a.html
-    supports: Mutual-information sensor placement is submodular and has a strong greedy approximation baseline.
-    consequence: Retain train-fitted information placement as a strong static control rather than a weak arbitrary subset.
+    supports: Mutual-information placement is a strong static sensor-selection baseline.
+    consequence: Keep train-fitted placement rather than an arbitrary static subset.
   - url: https://arxiv.org/abs/2104.04335
-    supports: Bayesian quickest detection can exploit a spatially propagating event model and is sensitive to model mismatch.
-    consequence: Keep causal propagation and mismatch controls; never use future event centers in a legal arm.
+    supports: Spatial propagation helps quickest detection but is sensitive to model mismatch.
+    consequence: Preserve wrong-coordinate and phase/motion mismatch controls.
   - url: https://arxiv.org/abs/2607.15235
-    supports: A 2026 Intel-based method combines fixed continuous sentinels, local Kalman/GLR detection and one-hop wake-up for synthetic static/diffusive anomalies.
-    consequence: Include fixed-sentinel local wake-up as a direct contemporary baseline and do not claim novelty from synthetic Intel anomalies alone.
+    supports: Fixed sentinels with local Kalman/GLR detection and wake-up are a current direct baseline.
+    consequence: Treat sentinel wake as prior-art control, not an AutoRole novelty.
   - url: https://www.usenix.org/legacy/publications/library/proceedings/osdi02/tech/full_papers/madden/madden_html/paperhtml.html
-    supports: TAG computes decomposable aggregates along a routing tree to reduce centralized message traffic.
-    consequence: Treat tree aggregation as established infrastructure, not the contribution.
+    supports: Decomposable in-network tree aggregation is established WSN infrastructure.
+    consequence: Do not claim novelty from aggregation alone.
   - url: https://doi.org/10.1016/j.jss.2010.10.018
-    supports: Distributed adaptive filtering and in-network exact top-k monitoring are established WSN techniques.
-    consequence: Use exact top-k as a strong baseline; a new result must add task-aware compressed belief or resource adaptation.
-  - url: https://doi.org/10.3390/s16091454
-    supports: Distributed tracking can compress local likelihoods to Gaussian parameters and combine them with neighbor-only communication.
-    consequence: Test a bounded moment/likelihood summary before any learned message encoder.
-  - url: https://doi.org/10.1016/j.comnet.2009.03.009
-    supports: Reactive event-based role assignment and aggregation-tree organization already exist in WSN routing.
-    consequence: A later role claim must beat this family through matched temporal/resource evidence, not terminology.
+    supports: Exact distributed top-k monitoring is established.
+    consequence: Keep exact top-k as a strong task/work control.
   - url: https://doi.org/10.1155/2012/515906
-    supports: Predicted-region sensor activation uses local target motion and explicit tracking, monitoring and sleeping modes with one-hop wake messages.
-    consequence: Treat predictive local wake and held node modes as strong controls; a persistent lease claim must show task/work value beyond their basic mechanism.
+    supports: Predicted-region activation uses tracking, monitoring, sleeping, and local wake messages.
+    consequence: Compare any persistent lease with predictive wake rather than with weak periodic controls only.
   - url: https://doi.org/10.1109/TMC.2012.44
-    supports: Probability-based target prediction and sleep scheduling trades proactive wake accuracy against duty-cycle cost.
-    consequence: Fit lease duration on separate event seeds and report onset/coverage loss rather than assuming longer holds are better.
+    supports: Prediction-based sleep scheduling explicitly trades wake accuracy against duty-cycle cost.
+    consequence: Report onset loss and fit scheduling rules away from evaluation outcomes.
+  - url: https://arxiv.org/abs/1009.2997
+    supports: Target-tracking sensor scheduling is a POMDP tradeoff between estimation and activation cost.
+    consequence: Treat fixed cadence as one policy point and retain matched action/cost frontiers.
+  - url: https://arxiv.org/abs/1511.04792
+    supports: Error-covariance threshold policies have a theoretical basis for event-triggered remote estimation with drops.
+    consequence: The next adaptive trigger should use causal uncertainty/innovation, not validation-tuned event phase.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A fit-selected finite reporter lease can amortize the 46.09% assignment bottleneck while preserving most of the validated moving-event gain.
-    smallest_test: On three fit event seeds select the longest cadence in [2,4,8] retaining at least 90% of cadence-1 gain; evaluate it once on the same five consumed validation seeds with moments, routed bids and exact top-k at the identical cadence.
-    stop_rule: Reject fixed-cadence leases if fewer than 4/5 validation seeds retain 80% of direct gain or total TX+RX bytes do not fall at least 25% versus cadence-1 direct; never call mechanical amortization role intelligence.
+    hypothesis: The cadence-8 gain is partly a schedule-alignment artifact because first start, duration, and period are 16, 16, and 64, all divisible by 8.
+    smallest_test: Freeze cadence 8 and shift first event onset through offsets 0..7 on the same five consumed seeds and three unique cells without refitting.
+    stop_rule: Do not promote fixed cadence unless at least 7/8 offsets retain at least 80% of cadence-1 gain and at least 4/5 seeds pass within each accepted phase.
   - rank: 2
-    hypothesis: A distributed predicted-region or sentinel one-hop wake controller may trace a better task/work frontier than sink assignments.
-    smallest_test: If the lease misses its task guard, match aggregate rich actions and compare train-fitted sentinel detection plus local predicted-region wake on the same tapes.
-    stop_rule: Drop global assignment if local wake is task-noninferior at lower frame/listen work; preserve it as prior-art control rather than novelty.
+    hypothesis: A causal innovation/uncertainty trigger can renew leases at off-phase onset while keeping long quiet intervals.
+    smallest_test: If phase sensitivity is material, fit one trigger on separate fit tapes and compare event-triggered renewal with fixed-8, cadence-1, exact-top-k, and sentinel controls at matched messages.
+    stop_rule: Reject adaptive renewal if task is not better at matched bytes or if a reset-state ablation retains at least 90% of its improvement.
   - rank: 3
-    hypothesis: Event-driven lease renewal, rather than any fixed cadence, may be needed to combine low control traffic with fast onset response.
-    smallest_test: Only after the fixed-cadence result, permit one bounded renewal trigger using delivered centroid displacement and lease age, with a same-message reset-state ablation.
-    stop_rule: Reject persistence if matched event-triggered direct control is noninferior or state reset does not remove at least 10% of the candidate gain.
+    hypothesis: Distributed sentinel/predicted-region wake may dominate sink-issued reporter assignments.
+    smallest_test: Match rich actions and compare train-fitted sentinel plus neighbor wake against the best lease on the same phase roster.
+    stop_rule: Drop central assignment if local wake is task-noninferior with lower frame/listen work; retain it as prior art, not novelty.
 
 current_experiment:
-  id: fit-selected-persistent-reporter-lease-pilot-v2
-  hypothesis: Multirate reporter leases preserve spatial task value while amortizing the per-step assignment bottleneck.
-  failure_mechanism: V1 moment summaries preserve task information but per-step nine-byte aggregation and one-step assignment leases erase their communication advantage; half-density paths especially favor sparse individual bids.
-  smallest_decisive_experiment: Fit cadence 2/4/8 on three non-evaluation event seeds, then compare lease-matched moments, exact top-k and individual routing on the frozen five validation seeds.
-  information_set: Each node sees only its current available uint8 local score and prior local state; relays see received child payloads; the sink sees only delivered summaries by the frozen decision deadline.
-  primary_metric: Full active-step event-mass loss plus gain retained versus the cadence-1 paid moment result.
-  work_metrics: [logical_payload_byte_hops, tx_frame_bytes, rx_frame_bytes, attempts, retries, hop_latency, integer_adds, integer_compares, rich_sensing_actions, action_churn]
-  matched_baselines: [cadence_1_moment, selected_cadence_routed_individual, selected_cadence_exact_topk, train_static, round_robin, fixed_sentinel_tracker]
-  criterion: Select cadence without validation outcomes; require task gain at least 10%, at least 80% cadence-1 gain retained in 4/5 seeds, at least 25% total-frame reduction versus cadence-1, exact denominators/budgets, and report whether exact top-k dominates.
-  maximum_pilot_cost: One fit-only cadence selection and one deterministic consumed-validation replay; no additional cadence selection on validation, test/fresh split, learner sweep, simulator, firmware, board or PPK2 action.
-  last_decision: REWORK_CONTROL_PLANE_PERSISTENCE_REJECT_PER_STEP_MOMENT_COMPRESSION
+  id: reporter-lease-phase-offset-sensitivity-v1
+  hypothesis: A useful persistent lease should not depend on event onset being exactly aligned to its update boundary.
+  failure_mechanism: The positive cadence-8 run used first-start/duration/period 16/16/64, making every onset and termination synchronous with the lease clock.
+  smallest_decisive_experiment: Freeze cadence 8 and evaluate offsets 0..7 with no refit on five consumed validation seeds, three unique cells, and no-loss transport.
+  information_set: Identical paid finite-hop causal scores and delivered summaries; only the exogenous event onset phase changes.
+  primary_metric: Per-offset full active-step task gain and cadence-1 gain retained, with worst-offset and full-roster reporting.
+  work_metrics: [tx_frame_bytes, rx_frame_bytes, attempts, rich_sensing_actions, action_churn, reporter_dwell]
+  matched_baselines: [static, round_robin, cadence_1_moment, cadence_8_exact_topk, cadence_8_fixed_sentinel]
+  criterion: No per-offset fitting; require at least 7/8 offsets with mean task gain at least 10%, cadence-1 gain retention at least 80%, frame reduction at least 75%, and at least 4/5 seeds passing two of three effective cells.
+  maximum_pilot_cost: One no-loss phase diagnostic on already-consumed validation; no stress duplicate, new seed, learner, simulator, firmware, board, or PPK2 action.
+  last_decision: GO_FIXED_REPORTER_LEASE_PHASE_SENSITIVITY_REQUIRED_REJECT_MOMENT_CODEC_NOVELTY
 
 hard_blockers: []
 independent_work_available:
-  - Add cadence-aware tracker velocity and expiring one-epoch reporter leases without changing the task, graph, loss or score codec.
-  - Select cadence only from the three existing fit event seeds and keep the five validation seeds outcome-blind until selection freezes.
-  - Compare moments, exact top-k and individual routes at the same cadence and retain cadence-1 as a whole-arm reference.
-  - Keep all prior raw evidence indexed and the reserved test partition unused.
+  - Add a phase-offset field to event generation without changing coordinates, background, graph, transport, or validation seeds.
+  - Freeze cadence 8 before any offset outcome and report every offset rather than selecting a favorable phase.
+  - If fixed cadence is phase-sensitive, fit one causal event-triggered renewal rule on fit tapes and test a matched reset-state ablation.
 
 next_action: >-
-  Implement fit-only cadence selection and expiring reporter leases over the existing paid finite-hop
-  protocol, test no-backfill/expiry/work pairing, then run one bounded v2 replay and self-review its
-  task-retention, control-byte and exact-top-k comparisons before deciding on event-triggered renewal.
+  Implement and unit-test a non-refitted 0..7 onset-phase diagnostic, run one bounded consumed-validation
+  replay, self-review every phase/seed/cell, then either retain fixed leases as a robust control or replace
+  them with a causal event-triggered renewal plus matched sentinel and reset-state controls.
