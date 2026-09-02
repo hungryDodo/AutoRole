@@ -4,6 +4,7 @@ UV ?= $(HOME)/.local/bin/uv
 THREAD_ENV := PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 
 UNIT_TESTS := \
+	tests/test_runtime_profile_capture.py \
 	tests/test_cell_shapes.py \
 	tests/test_checkpoint_selection.py \
 	tests/test_ctde_interfaces.py \
@@ -111,6 +112,10 @@ INTEGRATION_TESTS := \
 	tests/test_replay_topology.py
 
 HARDWARE_TESTS := \
+	tests/test_message_aware_runtime_runner.py \
+	tests/test_message_aware_shape_runner.py \
+	tests/test_runtime_profile_firmware.py \
+	tests/test_runtime_shape_benchmark.py \
 	tests/test_firmware_static.py \
 	tests/test_board_farm.py \
 	tests/test_capacity_search.py \
@@ -135,6 +140,7 @@ HARDWARE_TESTS := \
 	tests/test_trajectory_replay_cpp.py
 
 CONFIRMATORY_TESTS := \
+	tests/test_active_research_state.py \
 	tests/test_experiment_index.py \
 	tests/test_repository_hygiene.py
 

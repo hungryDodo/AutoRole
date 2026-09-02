@@ -90,6 +90,11 @@ Hardware-host tests use fixtures and subprocess construction; they do not author
 powering, BLE activity, or measurement. Long-run and confirmatory names describe test scope, not
 permission to regenerate evidence.
 
+The message-aware runtime parser is a unit test. Its standalone firmware contract, bounded runner,
+and deterministic shape/occupancy matrix are hardware-host tests because they validate build and
+board-execution boundaries without flashing during the test suite. The compact active-state schema
+is confirmatory metadata hygiene.
+
 Every retained `test_*.py` file belongs to exactly one list in the root `Makefile`. Repository
 hygiene fails on an unclassified or multiply classified test, so `test-long` is not a catch-all
 for historical files.
