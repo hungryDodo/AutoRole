@@ -1,144 +1,149 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T16:48:00-07:00"
+updated_at: "2026-09-02T17:30:00-07:00"
 status: PIVOTED
-phase: P1R_FOGSTAR_CALIBRATED_LATE_FUSION_PILOT
+phase: P1R_FOGSTAR_DIVERSITY_PRESERVING_ROBUST_POOLING_DIAGNOSTIC
 branch: research/p1-data-semantics-20260901
-head: a882c1da8217bee0116b8faf829defe7e409f1e6
+head: 51671e20a60bf22b6ae61f07b8e35877a0773191
 
 active_thesis: >-
   AutoRole seeks a defensible mechanism by which homogeneous resource-constrained nodes use causal
   local history and paid messages to adapt sensing, reporting, relaying, compute, sleep or
-  persistent responsibility. FoG-STAR rejects predicting the best frozen expert and rejects
-  linear early fusion under subject shift, but four-node decision-level averaging improves Brier
-  at only 12 analytic bytes/window. The active question is whether strictly cross-fitted
-  calibration and late fusion can turn that complementary probability signal into robust task
-  benefit before any compressed-code, adaptive-resource or role claim.
+  persistent responsibility. FoG-STAR now shows a specific but heterogeneous collaboration signal:
+  four node-local probabilities pooled without calibration improve aggregate event error, Brier,
+  miss rate and onset, while global Platt calibration destroys useful component diversity. The
+  active question is whether a tiny same-cut disagreement-aware rule can preserve the raw pooling
+  gains while avoiding subject-level harm, and whether that frozen mechanism transfers to a
+  separate real source before any paid transport, resource-controller or role claim.
 
 current_route:
-  primary_problem: cross_subject_calibrated_decision_level_sensor_fusion
+  primary_problem: diversity_preserving_robust_decision_level_sensor_fusion
   development_source: fog_star
   fit_subjects: [3, 8, 17, 9, 12, 22, 19, 1, 4, 6, 18]
   consumed_tune_subjects: [7, 16, 10, 13, 14]
   consumed_test_subjects: [21, 15, 20, 5, 11, 2]
-  decision_cut: node_local_rich_probabilities_available_at_same_causal_cut
+  source_status: all_fogstar_outcomes_consumed_for_method_development
+  decision_cut: current_node_local_probabilities_and_availability_at_same_causal_cut
   information_ladder:
-    - calibrated_node_specific_probabilities
-    - equal_probability_mean
-    - cross_fitted_small_logistic_stacker
-    - safe_convex_shrinkage_to_train_selected_single_node
-    - quantized_codes_only_if_late_fusion_is_robust
+    - raw_fixed_node_probability
+    - raw_equal_probability_mean
+    - robust_raw_pooling_or_disagreement_gated_fixed_fallback
+    - independently_validated_compressed_paid_messages_only_if_transfer_survives
   excluded_now:
-    - another_early_feature_concatenation_model
-    - expert_identity_or_loss_bid_tuning
-    - consumed_tune_or_test_method_selection
+    - another_global_platt_calibration_or_oof_stacker
+    - early_feature_concatenation
+    - outcome_informed_per_subject_routing
+    - fresh_fogstar_claim
     - simulator_firmware_BLE_PPK2_or_hardware
 
 latest_decision:
-  result: CLOSE_LINEAR_EARLY_TASK_FUSION_RESEARCH_CALIBRATED_LATE_FUSION
-  evidence_id: autorole-p1r-fogstar-direct-task-fusion-20260902
-  execution_head: a882c1da8217bee0116b8faf829defe7e409f1e6
-  raw_result: outputs/p1r_fogstar/fogstar_direct_task_fusion_pilot_v1.json
-  raw_sha256: 74aea3397d5667cb4571a3072ec051559e6d3f05b9b782562edd8de361960e27
+  result: REJECT_GLOBAL_CALIBRATION_RESEARCH_DIVERSITY_PRESERVING_ROBUST_POOLING
+  evidence_id: autorole-p1r-fogstar-calibrated-late-fusion-20260902
+  execution_head: 51671e20a60bf22b6ae61f07b8e35877a0773191
+  raw_result: outputs/p1r_fogstar/fogstar_calibrated_late_fusion_pilot_v1.json
+  raw_sha256: c9e35172dcbc3a4271238655c3ca468df73c13ea8dbdf078a9b7eeb1814affc7
   fit_windows: 5268
   positive_windows: 1156
   reference:
-    arm: fixed_rich_ankleR
-    macro_error: 0.22053116802090622
-    brier: 0.12263880207574411
-    miss_rate: 0.35726643598615915
-    false_alarms_per_non_fog_minute: 5.035052359195179
-  probability_mean:
-    macro_error: 0.22204130497226846
-    relative_macro_gain: -0.006847725720198762
+    arm: calibrated_fixed_ankleR
+    macro_error: 0.21702022644414906
+    brier: 0.11924130279192058
+    miss_rate: 0.39705882352941174
+    onset_delay_seconds: 0.9777281746031745
+    false_alarms_per_non_fog_minute: 5.14864953916848
+  uncalibrated_probability_mean:
+    macro_error: 0.1887549860626117
+    relative_macro_gain: 0.13024242414939843
+    subject_wins: 7
+    paired_relative_macro_interval_95: [-0.05058747324786947, 0.3110723215466663]
     brier: 0.11138020465499694
-    relative_brier_gain: 0.09180289786093684
-    subject_wins: 6
-    macro_interval_95_relative: [-0.2385194115290895, 0.22482396008869104]
+    relative_brier_gain: 0.065925966530586
+    miss_rate: 0.25519031141868515
+    onset_delay_seconds: 0.7023809523809523
+    false_alarms_per_non_fog_minute: 4.623702565188119
     analytic_payload_bytes_per_window: 12
-  low_rate_early_linear:
-    macro_error: 0.26342166323054755
-    relative_macro_gain: -0.19448722642948746
-    brier: 0.17959323863504756
-    subject_wins: 5
-  rich_early_linear:
-    macro_error: 0.29317825308406875
-    relative_macro_gain: -0.32941867453527307
-    brier: 0.19970957399515735
-    subject_wins: 3
+  calibration_effect:
+    uncalibrated_pairwise_probability_error_correlation: 0.7333385260466813
+    calibrated_pairwise_probability_error_correlation: 0.9211325910068896
+    uncalibrated_brier_diversity_reduction: 0.04542180578344916
+    calibrated_brier_diversity_reduction: 0.015002551904665623
+  failed_candidates:
+    calibrated_probability_mean_relative_macro_gain: 0.05804342397440589
+    oof_logistic_stacker_relative_macro_gain: -0.1296809882163517
+    calibrated_shrinkage_relative_macro_gain: 0.014258493537647427
 
 supported_claims:
-  - The fit-only task-fusion result exactly recomputes and contains all 5268 windows, all 11 primary subjects and exactly eight event-bearing onset subjects.
-  - Node-specific rich ankleR is a stronger reference than the earlier shared frozen detector, reducing macro error from about 0.2685 to 0.2205.
-  - Linear concatenation of all-node low-rate/rich features worsens macro error by 19.45%/32.94% and Brier by 46.44%/62.84% under outer-subject shift.
-  - Early linear fusion becomes overly conservative, with 75.87%/71.80% miss rates versus 35.73% for the fixed reference.
-  - Equal late averaging is not a macro-error success, but improves Brier by 9.18% and false alarms by 36.33% while using only an analytic 12-byte/window probability-and-availability payload.
-  - The mean arm loses sensitivity: onset delay rises from 0.905 to 1.556 seconds, and its subject-level macro interval crosses zero widely.
-  - No tune/test outcome was decoded; all fusion costs are analytic proxies and all fusion arms remain admission-ineligible.
+  - The retained nested-LOSO payload exactly recomputes over all 5268 fit windows and all 11 subjects without decoding a nonfit outcome.
+  - Raw four-node probability averaging improves aggregate macro error by 13.02%, Brier by 6.59%, miss rate by 14.19 percentage points, onset by 0.275 seconds and false alarms by 10.19% versus the strongest whole fixed reference.
+  - The raw mean is heterogeneous rather than robust: it wins 7/11 subjects and its paired 95% relative macro interval spans -5.06% to +31.11%.
+  - Platt calibration raises component error correlation from 0.733 to 0.921 and cuts the measurable Brier diversity benefit from 0.0454 to 0.0150.
+  - Harms concentrate in subjects 8, 17 and 4; subject 8 has no positives and subjects 17/4 have only 16/23 positive windows, making prevalence/regime heterogeneity a concrete diagnostic target.
+  - All cross-node payload, compute and latency values remain analytic proxies; no fusion arm is admission-eligible.
 
 rejected_claims:
-  - Predicting expert correctness or squared loss is a robust cross-subject routing objective on FoG-STAR.
-  - Linear early fusion of all low-rate or rich features establishes causal collaboration headroom.
-  - More feature-concatenation ridge tuning is justified by the current evidence.
-  - A 9.18% Brier improvement alone establishes event-level or deployable benefit when macro error and onset do not improve.
+  - Global Platt calibration converts the raw late-fusion signal into robust cross-subject benefit.
+  - A tiny OOF logistic stacker is stable under this subject shift.
+  - Calibrated convex shrinkage gives a safe improvement over the strongest fixed node.
+  - The 13.02% aggregate raw-mean gain alone establishes a robust, fresh or deployable result.
 
 unresolved_claims:
-  - Whether node probabilities are sufficiently calibrated across subjects for a small late-fusion model to improve macro error robustly.
-  - Whether cross-fitted calibration converts lower false alarms/Brier into sensitivity without held-subject threshold access.
-  - Whether a safe convex blend can retain single-node robustness while exploiting complementary probability errors.
-  - If calibrated late fusion fails, which real source/task offers the highest legal causal collaboration opportunity.
+  - Whether same-cut probability disagreement and availability predict when raw averaging harms a subject or window.
+  - Whether median/logit pooling or raw fixed-to-mean shrinkage preserves diversity better than calibrated fusion.
+  - Whether one simple rule frozen from consumed FoG-STAR development transfers to an independent real source such as Daphnet.
+  - If no causal harm predictor exists, which separate real task has the strongest legal local-to-global collaboration opportunity.
 
 latest_decisive_evidence_ids:
-  - autorole-p1r-daphnet-action-family-opportunity-20260901
   - autorole-p1r-fogstar-paid-local-bid-test-confirmation-20260902
   - autorole-p1r-fogstar-outer-subject-ova-router-20260902
   - autorole-p1r-fogstar-direct-task-fusion-20260902
+  - autorole-p1r-fogstar-calibrated-late-fusion-20260902
 
 method_sources:
   - url: https://proceedings.mlr.press/v180/kumar22a.html
-    supports: ID-calibrated ensembles can mitigate accuracy tradeoffs under natural distribution shift when component probabilities are calibrated and spurious features are not anticorrelated.
-    consequence: Use only inner-subject OOF predictions to fit calibration and report subjectwise failure rather than enlarging early fusion.
-  - url: https://arxiv.org/abs/2605.14878
-    supports: Decision-level uncertainty/reliability aggregation can be competitive with or better than feature fusion for heterogeneous wearable sensors.
-    consequence: Test a tiny probability-level fusion family and missing-sensor behavior before any raw-feature model expansion.
-  - url: https://arxiv.org/abs/2302.04024
-    supports: Sensor-dependent models followed by a small ensemble network produced cross-user wearable gains and parallelizable embedded structure.
-    consequence: Fit node-local task models first and restrict the coordinator to four probabilities plus availability.
-  - url: https://arxiv.org/abs/2203.09631
-    supports: Task-aware local encoders can learn complementary compact representations under bandwidth limits.
-    consequence: Only if calibrated probability fusion has robust headroom, compare it with 1-4 byte learned local codes.
+    supports: Calibrated ensembles can help under natural distribution shift only under stated calibration and non-anticorrelated-spurious-feature conditions.
+    consequence: Treat the FoG-STAR calibration failure as a condition failure, not a reason to keep retuning Platt models.
+  - url: https://proceedings.mlr.press/v151/ortega22a.html
+    supports: Ensemble generalization depends on the interaction between component accuracy, diversity, loss and combination rule.
+    consequence: Measure diversity directly and test pooling rules that preserve it instead of optimizing component calibration in isolation.
+  - url: https://openaccess.thecvf.com/content/WACV2025/html/Deregnaucourt_A_Conflict-Guided_Evidential_Multimodal_Fusion_for_Semantic_Segmentation_WACV_2025_paper.html
+    supports: Conflict-aware decision-level fusion can reduce unreliable modality contributions under sensor failure.
+    consequence: Use same-cut probability disagreement as a bounded reliability signal, while avoiding domain-specific evidential machinery until a simple diagnostic shows value.
+  - url: https://proceedings.mlr.press/v267/to25a.html
+    supports: Explicitly diverse ensembles can improve robustness to subpopulation shift without known group annotations.
+    consequence: Preserve raw node diversity and require subject-level rather than only pooled improvement.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Inner-subject OOF calibration plus a four-probability stacker turns late-fusion diversity into robust outer-subject macro improvement.
-    smallest_test: For each outer subject, generate four node probabilities by inner LOSO, fit Platt calibrators and one small stacker on those OOF rows, then score the untouched outer subject.
-    stop_rule: Reject unless macro error improves at least 10%, at least 8/11 subjects win, the paired lower bound is positive and Brier/onset do not regress.
+    hypothesis: Same-cut raw probability disagreement identifies harmful averaging cases, so a train-only gate can fall back to the strongest fixed node without losing most complementary gains.
+    smallest_test: Reconstruct outer/inner OOF raw node probabilities, measure per-window range/variance and availability, and compare one inner-OOF-selected disagreement threshold against raw mean and fixed node.
+    stop_rule: Reject unless it beats raw mean and fixed reference in aggregate, wins at least 8/11 outer subjects and reduces maximum subject regret without using outer labels.
   - rank: 2
-    hypothesis: A train-only convex shrinkage between the best calibrated fixed node and calibrated mean is safer than an unconstrained stacker under subject shift.
-    smallest_test: Select one alpha from [0,0.25,0.5,0.75,1] on the same inner OOF roster using worst-subject then mean macro error; evaluate once on each outer subject.
-    stop_rule: Reject unless it passes the same whole-arm gate and maximum subject regret is no worse than the fixed reference.
+    hypothesis: A label-free robust pool such as median or logit mean, or raw fixed-to-mean shrinkage selected only on inner subjects, is more stable than calibrated pooling.
+    smallest_test: Evaluate exactly median, logit mean and the predeclared raw alpha grid [0,0.25,0.5,0.75,1] under the same nested folds and metrics.
+    stop_rule: Reject the family if none improves both aggregate macro error and subject robustness over raw mean and fixed node.
   - rank: 3
-    hypothesis: If calibrated late fusion also fails, FoG-STAR lacks robust causal collaboration opportunity under this task and should become a negative control.
-    smallest_test: Preserve this final fit-only result, then rank real tasks by legal causal-global versus strong local headroom and novelty before implementing another method.
-    stop_rule: Do not run another FoG-STAR family without a qualitatively new observation, task definition or external validation source.
+    hypothesis: If no observable disagreement rule predicts harm, the FoG-STAR signal is development-only heterogeneity and the project should validate a qualitatively different real task rather than add fusion complexity.
+    smallest_test: Preserve the diagnostic, rank Daphnet and other real tasks by legal causal-global versus strong-local opportunity, then execute only the highest-information pilot.
+    stop_rule: Close FoG-STAR as a main route if the bounded family fails; do not run another global calibration, stacker or per-subject rule.
 
 current_experiment:
-  id: fogstar-fit-only-cross-fitted-calibrated-late-fusion-v1
-  hypothesis: Cross-fitted calibration resolves the Brier-versus-sensitivity tradeoff of uncalibrated probability averaging.
-  failure_mechanism_tested: early_fusion_domain_shift_and_uncalibrated_node_probabilities
-  information_set: Four current node-local rich probabilities and availability only; meta fitting uses inner-subject OOF rows and never the outer subject.
+  id: fogstar-fit-only-diversity-preserving-robust-pooling-diagnostic-v1
+  hypothesis: Observable same-cut disagreement can retain the raw mean's complementary gains while avoiding its three harmful outer subjects.
+  failure_mechanism_tested: calibration_induced_error_correlation_and_subpopulation_heterogeneity
+  information_set: Four current raw node probabilities, four availability bits and training-fold statistics only; no outer labels at decision time.
   primary_metric: subject_balanced_macro_error_all_11_outer_subjects
-  matched_baselines: [each_calibrated_fixed_node, uncalibrated_mean, calibrated_mean, train_selected_fixed_node]
-  candidates: [oof_logistic_stacker, minimax_safe_convex_shrinkage]
-  gate: [relative_macro_gain_at_least_0.10, subject_wins_at_least_8_of_11, paired_interval_lower_above_zero, brier_and_onset_nonregression]
-  maximum_pilot_cost: One deterministic 11x10 nested node-model matrix and two tiny predeclared meta rules; no neural sweep, tune/test decode, simulator, firmware or hardware.
-  expected_decision: If robust, open quantized paid probability/code transport; if negative, close FoG-STAR late-fusion adaptation and immediately pivot to the highest-information real task.
+  matched_baselines: [strongest_whole_fixed_node, uncalibrated_probability_mean]
+  candidates: [probability_median, logit_mean, raw_safe_shrinkage, one_disagreement_gated_fixed_fallback]
+  gate: [relative_macro_gain_at_least_0.10, subject_wins_at_least_8_of_11, paired_interval_lower_above_zero, maximum_subject_regret_below_raw_mean, brier_onset_false_alarm_nonregression]
+  maximum_pilot_cost: One deterministic nested-fold replay using cached-sized probability matrices and four predeclared rules; no neural sweep, nonfit decode, simulator, firmware or hardware.
+  expected_decision: Freeze a minimal transferable rule only if robustness improves; otherwise close FoG-STAR and pivot to the highest-opportunity independent real task.
 
 hard_blockers: []
 independent_work_available:
-  - Implement nested OOF probability generation, calibration, stacking and safe shrinkage tests.
-  - Preserve the early-fusion negative and exact raw result in the single evidence index.
-  - Rank the next real task in parallel conceptually, but do not open another outcome before this bounded pilot resolves.
+  - Implement the bounded raw-pooling and disagreement diagnostic with held-label poison tests.
+  - Keep FoG-STAR results explicitly exploratory because all source outcomes are consumed.
+  - Research and rank an independent validation task if the diagnostic yields a simple transferable rule.
 
 next_action: >-
-  Commit the linear task-fusion negative and calibrated-late-fusion route state, then implement and
-  run the single bounded nested OOF probability-calibration pilot from a clean commit.
+  Commit the exact-recomputed calibrated-fusion negative, then implement and run the single bounded
+  diversity-preserving pooling diagnostic. Continue immediately to independent-source validation
+  or a real-task pivot based on its subject-level result.
