@@ -52,6 +52,13 @@ gates, and a non-writing CLI. The explicit diagnostic uses consumed validation b
 synthetic events; it cannot establish a native event, deployment, role, measured radio/energy,
 simulator, firmware, or hardware claim.
 
+The event-triggered reporter-renewal tests lock node-local threshold/change/max-silence triggers,
+fit-only delta selection over every onset phase, persistent versus reset sink state on an identical
+paid uplink, a wrong-coordinate control with the same uplink, full phase/seed/cell denominators,
+whole static and strongest fixed-lease controls, retry-inclusive frame accounting, and a non-writing
+CLI. The explicit run remains a consumed-validation synthetic-event pilot; it cannot establish a
+native-event, learner, role-necessity, measured radio/energy, simulator, firmware, or hardware claim.
+
 FoG-STAR source identity, outcome-blind subject routing, native NaN retention and reset-safe
 development parsing are unit tests in `test_fog_star.py`. They use synthetic CSV rows and never
 open the retained test-subject outcomes; real-source profiling is an explicit evidence command.

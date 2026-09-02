@@ -1,0 +1,131 @@
+schema: autorole.spatial-event-triggered-renewal-pilot.v1
+task_id: native-freiburg-moving-gaussian-local-triggered-reporter-renewal-v1
+description: >-
+  Development-only successor to the failed phase-general fixed lease. Nodes send one-byte updates
+  only after a local threshold crossing, a fit-selected score change, or eight silent active steps.
+  The sink persistently caches delivered updates and predicts the next reporter set; a same-uplink
+  reset-state arm removes cache and velocity. Threshold selection uses fit seeds across all onset
+  phases before one consumed-validation replay. This is not native-event, measured-radio, energy,
+  learner, role-necessity, firmware or hardware evidence.
+
+parent_phase_audit:
+  config_path: configs/tasks/spatial_event_reporter_lease_phase_pilot.yaml
+  config_sha256: 129db40830aa5c8af2cbb3c9753c26e92f721ca1aa82745a149705accccd8b4c
+  result_path: outputs/p1r_spatial/spatial_event_reporter_lease_phase_pilot_v1.json
+  result_sha256: fa0fddda7895570d1e09572da0c0051365e7c79944579d8031adf3f71fd35c07
+  evidence_id: autorole-p1r-spatial-event-reporter-lease-phase-v1-20260902
+  selected_fixed_cadence: 8
+  parent_passing_phases: 1
+  parent_phase_count: 8
+
+local_trigger:
+  score_codec: inherited_uint8_absolute_standardized_innovation_plus_event
+  active_threshold_code: 51
+  fire_on_inactive_to_active_crossing: true
+  fire_on_abs_change_from_last_transmission_at_least_delta: true
+  maximum_silence_while_active_steps: 8
+  unavailable_nodes_do_not_transmit: true
+  sender_state_updates_on_local_transmit_attempt_without_ack: true
+  local_state: [previous_score_code, last_transmitted_score_code, last_transmit_step]
+  forbidden: [peer_score, global_event_state, future_value, hidden_transport_outcome]
+
+sink_state:
+  cache_ttl_steps: 8
+  prune_only_at_delivered_update_cut: true
+  tracker_velocity_divides_by_elapsed_update_steps: true
+  prediction_target: next_step
+  no_update: hold_last_reporter_set
+  reset_ablation: same_delivered_uplink_current_updates_only_fresh_tracker_each_update
+  assignment: paid_finite_hop_unicast_on_each_delivered_update_cut
+
+fit:
+  event_seeds: [202609201, 202609211, 202609219]
+  phase_offsets: [0, 1, 2, 3, 4, 5, 6, 7]
+  delta_code_candidates: [8, 16, 32, 64]
+  select: largest_delta_meeting_all_fit_guards
+  background: zero_background_event_signal_only
+  availability: all_nodes_available
+  transport_profile: no_loss
+  minimum_task_gain_retained_vs_cadence_1: 0.80
+  minimum_tx_plus_rx_frame_reduction_vs_cadence_1: 0.75
+  minimum_passing_cells_per_seed: 2
+  cells_per_seed: 3
+  minimum_passing_fit_seeds_per_phase: 2
+  fit_seeds_per_phase: 3
+  minimum_passing_fit_phases: 7
+  fit_phase_count: 8
+  no_validation_outcome_used_for_selection: true
+
+validation:
+  event_seeds: [202609223, 202609233, 202609241, 202609251, 202609263]
+  phase_offsets: [0, 1, 2, 3, 4, 5, 6, 7]
+  effective_cells:
+    - {density: native_full, budget_id: fixed_k_4, expected_k: 4}
+    - {density: native_full, budget_id: fixed_fraction_20pct, expected_k: 8}
+    - {density: geometry_farthest_half, budget_id: fixed_k_4, expected_k: 4}
+  background: native_validation
+  transport_profile: no_loss
+  selected_delta_is_frozen_before_validation: true
+  expected_case_groups: 120
+  test_partition_used: false
+
+arms:
+  roster:
+    - static_fit
+    - round_robin
+    - cadence_1_spatial_moment_tree
+    - fixed_8_spatial_moment_tree
+    - fixed_8_exact_tree_topk
+    - fixed_8_fixed_sentinel_tracker
+    - event_triggered_persistent
+    - event_triggered_reset_state
+    - event_triggered_wrong_coordinate
+  whole_static_reference: lower_task_loss_of_static_fit_and_round_robin
+  reset_uplink_must_exactly_match_candidate: true
+  wrong_coordinate_uplink_must_exactly_match_candidate: true
+  exact_topk_and_sentinel_are_prior_art_controls: true
+
+gate:
+  minimum_task_gain_vs_whole_static_reference: 0.10
+  minimum_cadence_1_gain_retained: 0.80
+  minimum_tx_plus_rx_frame_reduction_vs_cadence_1: 0.75
+  minimum_task_gain_vs_best_fixed_8_control: 0.05
+  maximum_frame_byte_ratio_vs_same_best_fixed_8_control: 1.0
+  minimum_gain_over_wrong_coordinates: 0.05
+  minimum_persistent_state_removed_gain: 0.10
+  minimum_passing_cells_per_seed: 2
+  cells_per_seed: 3
+  minimum_passing_seeds_per_phase: 4
+  seeds_per_phase: 5
+  minimum_passing_phases: 7
+  phase_count: 8
+  require_full_denominators: true
+  if_route_and_state_pass: proceed_to_legal_local_teacher_and_matched_direct_controller
+  if_route_passes_state_fails: retain_event_triggered_direct_controller_drop_persistent_state_claim
+  if_route_fails: compare_distributed_sentinel_predicted_region_wake_then_close_this_task_if_dominated
+
+work:
+  low_rate_sensing: all_nodes_every_step_unchanged
+  rich_sensing: at_most_k_held_reporters_every_target_step
+  report_logical_and_physical_separately: true
+  primary: total_tx_plus_rx_frame_bytes_including_data_ack_and_retries
+  never_call_modeled_work_energy: true
+
+method_sources:
+  - https://arxiv.org/abs/1511.04792
+  - https://doi.org/10.1109/CDC.2012.6425820
+  - https://doi.org/10.1109/TMC.2019.2895336
+  - https://arxiv.org/abs/2607.15235
+
+boundaries:
+  development_only: true
+  consumed_validation_replay: true
+  synthetic_event_truth: true
+  phase_shift_is_counterfactual: true
+  native_event_claim: false
+  measured_radio_or_energy: false
+  learner_or_simulator_used: false
+  role_necessity_claim: false
+  firmware_or_hardware_used: false
+
+output_json: outputs/p1r_spatial/spatial_event_triggered_renewal_pilot_v1.json
