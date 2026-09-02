@@ -123,7 +123,7 @@ def test_probe_allocation_and_candidate_work_close_exactly() -> None:
 def test_runner_dry_run_is_write_free() -> None:
     config = load_compressed_probe_config(CONFIG)
     output = ROOT / config.output_json
-    assert not output.exists()
+    before = output.read_bytes() if output.exists() else None
     completed = subprocess.run(
         [str(ROOT / ".venv/bin/python"), str(RUNNER), "--dry-run"],
         cwd=ROOT,
@@ -136,4 +136,5 @@ def test_runner_dry_run_is_write_free() -> None:
     assert payload["writes_output"] is False
     assert payload["fresh_data"] is False
     assert payload["hardware"] is False
-    assert not output.exists()
+    after = output.read_bytes() if output.exists() else None
+    assert after == before

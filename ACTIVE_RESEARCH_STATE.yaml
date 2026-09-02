@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T22:38:00-07:00"
+updated_at: "2026-09-01T22:46:43-07:00"
 status: ACTIVE
-phase: P1R_FLOCKLAB_CHRONOLOGICAL_COMPRESSED_PROBE_PILOT
+phase: P1R_FLOCKLAB_FINITE_COUNT_SAMPLING_DESIGN_PILOT
 branch: research/p1-data-semantics-20260901
-head: a7a57be92301023f1aacb547618c7edb04a7514b
+head: b3d67e58f82505b6767ca738eb6f7c1e9954eda7
 active_thesis: >-
   The Daphnet conditional-responsibility route is closed at the current task boundary: even a
   patient-local ridge residual selected by blocked calibration validation loses 9.10% to the
@@ -19,8 +19,13 @@ active_thesis: >-
   incremental signal. The stronger opportunity is sparse link-state acquisition. July plus
   October offline fitting and November-only subset selection make six current relay probes nearly
   recover the December full-current route ceiling, whereas a July-only map fails cross-month.
-  The next pilot therefore tests chronological multi-output link compression using 32 paid probes
-  and 99 task packets per source at exactly the same 3,264-transmission budget as periodic c2.
+  The chronological compressed-probe pilot lowers December loss from 0.320387 to 0.308266 at the
+  same 3,264-transmission budget, with 6/6 seed wins, a positive six-block interval and strong
+  identity separation, but its 3.783% gain misses the frozen 5% gate. The same selected subset
+  with exact current values gains 6.697%, while chronological refitting improves the July-only
+  model by only 0.205%. The remaining opportunity is therefore finite-count sampling design, not
+  more temporal model capacity. One bounded successor will jointly choose subset size and ridge
+  under the actual 32-probe binomial observation process instead of selecting on noiseless inputs.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -72,6 +77,7 @@ supported_claims:
   - The first patient-calibrated selective adapter loses 1.99% to the strongest whole reference with 0/5 overall and 0/4 event-subject wins; four subjects select exact fallback, while all three switches occur on the no-event subject with 0% oracle precision despite only 3.98% mean seed disagreement.
   - Across all 32 frozen calibration recipes, calibration-to-later rank correlation is -0.048 and the illegal per-patient later-best recipe gains only 4.33% while a single global recipe gains 0.47%; this rejects local affine/threshold refinement of that shared conditional-risk family.
   - A patient-local ridge residual selected by blocked calibration-only validation loses 9.10% to the strongest whole reference and 6.98% to the retained shared adapter, wins 1/5 subjects and 1/4 event subjects, switches on 38.49% of blocks at 39.26% precision, and harms the no-event subject by 30.83% at exact work.
+  - The chronological six-relay compressed probe lowers December loss by 3.783% at exact 3,264-transmission work with 6/6 seed wins, a positive [1.541%,5.549%] six-block interval and 30.88% wrong-identity separation; its exact-current-subset ceiling gains 6.697%.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -108,11 +114,12 @@ rejected_claims:
   - Patient-relative centering, one shared dynamic shrinkage, seed agreement and margin abstention are sufficient to transfer conditional site ranking from one calibration recording to later sessions.
   - Any recipe within the frozen shared-model calibration family contains at least 5% robust later-session opportunity; the most generous per-patient recipe oracle reaches only 4.33%.
   - Increasing Daphnet conditional-risk capacity with a patient-local ridge residual recovers the calibrated responsibility opportunity under the current task and information cut.
+  - Selecting a six-relay compression model on noiseless subset inputs is sufficient to meet the 5% sampled-probe gate; the retained sampled gain is only 3.783%.
 unresolved_claims:
-  - Whether shared FlockLab relay-to-sink link sequences are piecewise stationary with causal, promptly detectable changes rather than only smooth drift or irreducible noise.
-  - Whether a change-aware shared second-hop belief can retain the positive periodic-probe signal while reducing stale-state loss and paid probing work.
-  - Whether a later legal-local controller can approximate the causal-global shared-link reference without free telemetry.
-  - Whether an adjacent distributed belief-compression or message-age-aware route is stronger if change detection adds no material opportunity.
+  - Whether joint selection under the actual finite probe counts chooses a smaller, better-measured subset and recovers the 1.217-point relative gap to the 5% gate.
+  - Whether the 6.697% exact-subset ceiling survives a noise-aware observation model without outcome-dependent probes.
+  - Whether a later legal-local implementation can carry the compressed shared-link state and route commands within the already modeled control traffic.
+  - Whether online rotating measurements are necessary if static finite-count-aware selection still fails.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
@@ -147,6 +154,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-daphnet-patient-calibrated-selective-adapter-20260901
   - autorole-p1r-daphnet-patient-calibration-transfer-diagnostic-20260901
   - autorole-p1r-daphnet-patient-local-residual-risk-20260901
+  - autorole-p1r-flocklab-chronological-compressed-probe-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -346,32 +354,32 @@ method_sources:
     consequence: Treat sparse relay probing as a task/work Pareto mechanism, report reconstruction and routing loss together, and keep cross-month relation drift as an explicit failure boundary.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A chronological ridge map from six currently probed relay-to-sink links to all ten links can beat uniform periodic c2 because it spreads the same average probe work across every test and exploits cross-link structure learned only from prior months.
-    smallest_test: Fit on July+October, select subset/ridge and noisy posterior/smoothing on November, refit on all prior months, then score December once using 32 current probes and 99 task packets per source.
-    stop_rule: Require at least 5% gain over the strongest complete arm, 5/6 seed wins, a positive six-block interval, wrong-identity separation and exact per-test work before opening a later month.
+    hypothesis: Selecting subset size, relay identities and ridge under the actual 32-probe binomial process will trade coverage for precision better than the rejected noiseless six-relay selection.
+    smallest_test: Retain the top exact candidates for each subset size 3-6, then select the posterior/smoothing/model jointly on November's disjoint probe seeds and evaluate the frozen recipe on December.
+    stop_rule: Require at least 5% gain, 5/6 wins, positive block interval, identity separation and exact work; otherwise close static sparse sampling rather than widening the grid.
   - rank: 2
-    hypothesis: If exact subset inputs retain at least 5% but sampled probes fail, binomial observation noise—not missing cross-link structure—is the remaining bottleneck.
-    smallest_test: Decompose exact-subset, sampled-subset, July-only and wrong-identity losses in the same retained artifact before considering one noise-aware Bayesian successor.
-    stop_rule: Do not add model capacity if exact-subset headroom is below 5% or chronological fitting does not materially beat July-only fitting.
+    hypothesis: A propagated posterior-confidence penalty can prevent noise-induced route switching even when mean predictions are unchanged.
+    smallest_test: The preliminary LCB diagnostic changes December loss by less than 0.01 percentage point, so retain it only as a reported negative control inside the successor rather than a separate sweep.
+    stop_rule: Do not promote confidence penalties unless finite-count-aware selection first leaves a material residual gap.
   - rank: 3
-    hypothesis: If static sparse reconstruction remains insufficient, online rotating measurements plus a causal low-rank state update may handle relation drift without probing all relays.
-    smallest_test: Only after the chronological pilot, compare a fixed rotating subset and an online subspace update on consumed data under the same 32-probe budget.
+    hypothesis: If static sparse reconstruction remains insufficient, online rotating measurements can expose all relays over time while keeping 32 current probes per test.
+    smallest_test: Only after the finite-count-aware pilot, compare one fixed rotation and one causal low-rank state update under the same work; no open-ended learned scheduler.
     stop_rule: Reject the sparse-monitoring family if the strongest post-hoc bounded recipe still has less than 5% whole-arm opportunity.
 current_experiment:
-  id: flocklab-chronological-compressed-probe-consumed-v1
-  hypothesis: Chronologically fitted sparse link reconstruction can turn 32 same-step paid probes into a better route schedule than 64-probe/hold periodic c2 at identical per-test total transmissions.
-  failure_mechanism: July-only cross-link regression does not transfer, while all-current second-hop state is useful; fitting only on prior months may capture the later link relation and probe noise may be the final gap.
-  smallest_decisive_experiment: Exhaustively select one six-of-ten relay subset and one ridge on November exact inputs after July+October fitting, select posterior/smoothing on separate November probe seeds, refit on all prior months, and evaluate sampled December probes once.
-  information_set: Offline full matrices stop before December. December actions use only the current paid six-relay probe counts, frozen July first-hop means and causal held prediction; unprobed/current first-hop values and December outcomes are scorer-only.
-  primary_metric: December expected two-hop loss versus the strongest complete whole arm, six paired seed losses, six contiguous blocks, wrong identity, exact-subset ceiling, July-only ablation and exact 3,264-transmission work.
+  id: flocklab-finite-count-aware-compressed-probe-consumed-v1
+  hypothesis: Joint finite-count-aware subset/model selection can recover the exact-subset opportunity that noiseless six-relay selection lost to binomial probe noise.
+  failure_mechanism: The retained model passes every directional and identity check but misses 5% by 1.217 percentage points; exact current subset values clear 5%, and a separately checked LCB penalty is negligible.
+  smallest_decisive_experiment: For subset sizes 3-6, retain a bounded top-five exact model list per size, then select among those models, two posterior estimators and three causal smoothing values using November sampled probes only; refit the selected model on prior full matrices and replay December once.
+  information_set: Offline full matrices stop before December. Selection uses November-only fixed probe seeds. December actions use only current paid subset counts and frozen model state; unprobed links and outcomes remain scorer-only.
+  primary_metric: December whole-reference gain with exact work, 6 seeds/blocks, identity control, exact-subset ceiling and a comparison to the retained six-relay model.
   matched_baseline: Uniform periodic c2 plus static, round-robin, local-feedback, reset KL-UCB/KL-UCB+, and always-probe whole arms; no metric/work stitching.
-  criterion: Open no later month unless sampled candidate gains at least 5%, wins 5/6 seeds, has positive block interval and identity separation at exact work. Use exact-subset and chronology ablations to choose a bounded successor after failure.
-  maximum_pilot_cost: One 210-subset x 3-ridge exact selection followed by 2-posterior x 3-alpha noisy selection and six-seed December diagnostic on consumed data, CPU1; no January/later, neural sweep, simulator, Q7, firmware or hardware.
-  last_decision: PIVOT_FROM_CHANGE_RESET_TO_CHRONOLOGICAL_SPARSE_LINK_ACQUISITION
+  criterion: Open no later month unless the candidate gains at least 5%, wins 5/6 seeds, has positive block interval and identity separation at exact work; otherwise close static sparse sampling and test at most one rotating-measurement successor.
+  maximum_pilot_cost: Four subset sizes, top five exact models per size, two posterior estimators, three smoothing values and six fixed selection/evaluation seeds, CPU1; no January/later, neural sweep, simulator, Q7, firmware or hardware.
+  last_decision: REJECT_FIXED6_NOISELESS_SELECTION_AT_3P783_PERCENT_BUT_RETAIN_6P697_EXACT_SUBSET_CEILING
 hard_blockers: []
 independent_work_available:
-  - Commit and execute the bounded chronological compressed-probe diagnostic.
-  - Use its exact-input, sampled-input and chronology ablations to choose one bounded successor without waiting.
+  - Implement and self-review the bounded finite-count-aware selection successor.
+  - If it fails, run at most one rotating-measurement ceiling before pivoting from static sparse link sampling.
   - Continue literature-guided adjacent-route search independently of any negative result.
 next_action: >-
-  Commit the focused-tested compressed-probe implementation on a clean tree, execute its single consumed December diagnostic, index the retained result, self-review leakage/work/baseline matching, and immediately choose either a noise-aware successor, online rotating subspace update or a new adjacent route.
+  Validate and commit the indexed chronological compressed-probe result, then implement finite-count-aware top-five-per-size model selection as a sibling pilot. Keep the exact same December boundary and work/reference accounting; do not open January/later, simulator, Q7, firmware or hardware.
