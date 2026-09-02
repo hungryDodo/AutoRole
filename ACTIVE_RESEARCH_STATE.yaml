@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T06:02:54-07:00"
+updated_at: "2026-09-02T07:18:00-07:00"
 status: ACTIVE
-phase: P1R_MESSAGE_AWARE_RUNTIME_STAGE_ACCOUNTING
+phase: P1R_ALGORITHM_TASK_OPPORTUNITY_RESEARCH
 branch: research/p1-data-semantics-20260901
-head: 61a1d71980e6aebb9f811b7e7f5d4a01ae97970e
+head: 6bac4f018838c6ad450b07b951195c4baed70ec6
 active_thesis: >-
   Native Task-A, wearable responsibility and FlockLab acquisition successors remain below their
   prospective gates, so January stays unopened. The strongest reusable signal is system-side:
@@ -17,12 +17,15 @@ active_thesis: >-
   14/24 consumed whole-operator cells within 96 cycles. Current-width cells are underpredicted by
   113-144 cycles while mid12/mid24 miss by 8-36 and wide one-layer is overpredicted by 17-19.
   Dense-only additive composition is therefore rejected; packing, activation, reduction/finalize
-  or compiler context is shape-dependent. The first stage diagnostic remained exact and perfectly
-  stable, and instrumented whole-runtime versus aggregate deltas agreed within 3 cycles, but its
-  out-of-line timing calls inflated B2 savings: component sums missed aggregate deltas by 155-274
-  cycles and aggregate deltas missed retained rows by 238-393. This rejects the profiler, not the
-  operator hypothesis. One direct-DWT low-perturbation correction will retain the same 96-cycle
-  gate; failure then ends Runtime modeling and returns to a literature-led task successor.
+  and compiler context are shape-dependent. Direct inline DWT profiling corrected the original
+  profiler overhead: stage sums close within 86 cycles and instrumented whole-runtime deltas within
+  10 cycles. Transfer to the retained uninstrumented rows still fails in 14/24 cells across seven
+  labels, with 236-cycle maximum error. Because instrumentation changes compiler/register/memory
+  context enough to invalidate a reusable lowering rule, Runtime cost modeling and the dependent
+  fused-epilogue prototype are now closed. The exact universal batch-2 result remains a secondary
+  systems finding. The active route returns to evidence-led algorithm/task opportunity research,
+  prioritizing mechanisms that attack the observed information-versus-communication gap rather
+  than another threshold, per-shape lookup or profiler revision.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -86,6 +89,7 @@ supported_claims:
   - A positive two-parameter call-decomposition model fitted only on pre-rule frontier cells retrospectively classifies all ten held-out materiality decisions with 0.0899 percentage-point error; this is mechanism identification, not prospective performance evidence.
   - The prospective operator-cost audit is exact and positive in all eight cells, with 576-640 B SRAM growth, but exposes non-monotone dimension effects rather than a missing batching benefit.
   - The dense-primitive audit is exact and positive in all ten primitives but explains only 14/24 consumed whole-operator cells within 96 cycles; the missing 8-144 cycle residue is operator-context dependent.
+  - Low-perturbation inline stage accounting closes its internal component ledger within 86 cycles and its instrumented whole-runtime delta within 10 cycles, but transfers to only 10/24 retained uninstrumented cells; the 236-cycle maximum miss closes reusable Runtime cost modeling while preserving batch-2 as a secondary exact result.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -131,17 +135,12 @@ rejected_claims:
   - Eliminated CMSIS call count plus log2 weight span predicts unseen one-/two-layer batch-4 savings within 96 cycles; mid24 two-layer errors are 163.5-164.5 cycles.
   - Independent dense-layer B2/B4 savings additively explain the full message operator: 10/24 cells fail the frozen bound, with 144-cycle maximum error.
   - Out-of-line nested timing is scientifically unusable here: exact and stable outputs do not remove its 155-274 cycle self-overhead.
+  - Direct inline timing yields a transferable per-stage lowering rule for the retained operator family: 14/24 cells fail the unchanged 96-cycle bound across seven labels.
+  - The exploratory reduction/finalize share authorizes a fused epilogue: despite exceeding 10% in 10/12 labels, its predeclared accounting-closure prerequisite is false.
 unresolved_claims:
-  - Whether in-context packing, activation, reduction and finalization stage accounting explains the non-dense residue well enough to justify a fused map-reduce lowering rather than an empirical lookup table.
-  - Whether a later compiler/runtime comparison, measured energy, second MCU family and representative task models can support a systems contribution beyond this no-RF kernel evidence.
+  - Whether a genuinely communication-efficient causal mechanism can exploit the retained global-information ceilings without repeating the scalar-selector, fixed-lease or per-shape Runtime failures.
+  - Which remaining real task exposes stable non-stationarity or fault opportunity under legal local information and matched sensing, byte, hop, latency and compute budgets.
 latest_decisive_evidence_ids:
-  - autorole-p1-data-semantics-headroom-20260901
-  - autorole-p1r-task-a-validation-20260901
-  - autorole-p1r-task-b-fault-recovery-validation-20260901
-  - autorole-p1r-task-b-fault-label-oracle-20260901
-  - autorole-p1r-flocklab-october-cross-month-20260901
-  - autorole-p1r-flocklab-november-confirmation-20260901
-  - autorole-p1r-opportunity-pair-interaction-replay-20260901
   - autorole-p1r-mhealth-compute-acquisition-pilot-20260901
   - autorole-p1r-mhealth-paid-tiny-union-aco-20260901
   - autorole-p1r-opportunity-sequential-anchor-acquisition-20260901
@@ -181,6 +180,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-message-aware-runtime-operator-cost-model-prospective-20260902
   - autorole-p1r-message-aware-runtime-dense-primitive-decomposition-20260902
   - autorole-p1r-message-aware-runtime-stage-accounting-v1-20260902
+  - autorole-p1r-message-aware-runtime-stage-accounting-v2-20260902
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -468,32 +468,32 @@ method_sources:
     consequence: Test whether AutoRole's unexplained whole-operator residue exposes a fused message map-reduce opportunity; do not transfer Bolt's GPU results as MCU evidence.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Direct inline DWT reads remove the one-extra-batch profiler overhead while retaining enough resolution to account for the consumed operator deltas.
-    smallest_test: Replace only the cross-translation-unit timing calls, retain the 12-label occupancy-6 B2-B4-B2 roster, and reapply the unchanged 24-row 96-cycle gate.
-    stop_rule: End Runtime modeling if exactness/stability changes or any component, instrumented or retained delta still misses by more than 96 cycles.
+    hypothesis: A communication-efficient causal representation, rather than another scalar node selector, can convert an existing privileged-information ceiling into a legal task/work improvement.
+    smallest_test: Audit retained tasks for paired global-information headroom and transport-dominated failures, then run one fixed-budget pilot of the best literature-grounded representation against the strongest whole-arm control.
+    stop_rule: Reject a mechanism family if its legal pilot cannot preserve a material task gap after exact byte/hop/latency accounting or merely recreates a retired threshold/lease route.
   - rank: 2
-    hypothesis: If reduction/epilogue traffic dominates the residual, fusing the last dense finish with mean/max or mean/saturating-sum can improve both cycles and mailbox scratch beyond grouping alone.
-    smallest_test: Only after stage closure and the predeclared reduction-plus-finalize share reaches 10% in at least 8/12 labels, implement one exact profile-only fused epilogue on consumed shapes.
-    stop_rule: Reject fusion if Q7 output changes or it adds less than 5% incremental cycle benefit at occupancy 6 without lowering static SRAM.
+    hypothesis: A real non-stationary event or fault task with paid same-cut evidence has more recoverable opportunity than the smooth native spatial reconstruction tasks.
+    smallest_test: Rank Daphnet, FlockLab and retained signed/event tasks by illegal ceiling, strongest legal gap, observability and remaining untested mechanism, without opening fresh evaluation data.
+    stop_rule: Keep a task only if the opportunity survives strong whole-arm controls and is not explained by unavailable current labels or free centralized telemetry.
   - rank: 3
-    hypothesis: If only per-shape empirical lookup closes, prior art and the modest effect make Runtime a secondary result rather than the main AutoRole contribution.
-    smallest_test: Retain the exact universal batch-2 evidence, then resume literature-led task redesign using the strongest unresolved causal opportunity rather than adding more runtime tables.
-    stop_rule: Pivot immediately if stage accounting lacks a reusable fusion/lowering mechanism.
+    hypothesis: If no legal adaptive mechanism reaches a material task/work gain, the defensible contribution is the exact message-aware batch-2 MCU result plus an evidence-complete negative map, not a role-intelligence claim.
+    smallest_test: Revisit this fallback only after one to three highest-information literature-led successors are fairly piloted.
+    stop_rule: Do not promote the systems fallback while an untested, non-duplicative causal opportunity with a bounded pilot remains.
 current_experiment:
-  id: message-aware-runtime-low-perturbation-stage-accounting-v2
-  hypothesis: Inline DWT timestamps remove v1 measurement self-overhead and reveal whether non-dense stages explain the dense-composition residual.
-  failure_mechanism: V1 records each boundary through out-of-line timing calls; B2 has one extra batch and therefore two or three extra record groups, inflating its apparent saving by 155-274 cycles.
-  smallest_decisive_experiment: Use direct inline DWT reads on the same 12 consumed labels at occupancy 6 and compare exact B2-B4-B2 deltas to all retained occupancy-4/6 rows.
-  information_set: Existing public dimensions/checkpoints, consumed node-2 profiles and compile-time profile counters; no hidden task values, refit, RF, PPK2 or energy.
-  primary_metric: Exact per-stage cycle ledger, B2 bracket stability and residual error against all 24 consumed whole-operator median/p95 savings.
-  matched_baseline: The same B2/B4 firmware path, checkpoints, occupancies, compiler and node-2 used by the retained whole-operator evidence.
-  criterion: Accounting requires exact outputs, brackets within 2%, exhaustive stage ledger and every median/p95 error at most 96 cycles; a fused prototype additionally requires reduction-plus-finalize at least 10% of B4 aggregate cycles in at least 8/12 labels, otherwise Runtime modeling pivots.
-  maximum_pilot_cost: At most 24 builds and 36 boots over consumed labels only; no new task, training, fresh shape, RF, PPK2, BLE or energy.
-  last_decision: REJECT_OUT_OF_LINE_STAGE_PROFILER_OPEN_ONE_LOW_PERTURBATION_CORRECTION
+  id: literature-led-causal-opportunity-triage-v1
+  hypothesis: The retained evidence contains at least one untested causal representation or task formulation that targets a measured information/transport gap instead of another weak selector.
+  failure_mechanism: Prior routes repeatedly found illegal/global opportunity but lost it through local scalar decisions, unstable transfer, or excessive message work; Runtime profiling cannot repair that scientific gap.
+  smallest_decisive_experiment: Combine a targeted evidence audit with primary-source research, select one non-duplicative mechanism, and implement its smallest consumed/validation-only pilot under exact work accounting.
+  information_set: Existing indexed evidence, current source/config/test graph and public primary literature; no fresh test outcomes, labels at the decision cut, free telemetry or hidden packet outcomes.
+  primary_metric: Material paired task improvement against the strongest complete control with noninferior sensing, byte-hop, latency and compute work.
+  matched_baseline: The strongest indexed whole-arm control for the selected task, never a component-wise or post-outcome envelope.
+  criterion: Promote only if the pilot exposes a legal, reproducible task/work gap and survives leakage, identity and action-change controls; otherwise record the negative and test the next ranked non-duplicative route.
+  maximum_pilot_cost: One evidence audit, one focused literature pass and one bounded validation/consumed-data pilot before reassessment; no fresh confirmation, BLE, PPK2, hardware or long sweep.
+  last_decision: CLOSE_RUNTIME_COST_MODEL_AND_PIVOT_TO_CAUSAL_TASK_OPPORTUNITY
 hard_blockers: []
 independent_work_available:
-  - Implement compile-time stage counters behind a profile-only macro while preserving the uninstrumented runtime path.
-  - Validate exact stage-ledger arithmetic and the 24-cell reducer on synthetic fixtures before any board execution.
-  - If fusion is not identified, retain batch-2 as a secondary systems result and resume the broader algorithm/task opportunity loop.
+  - Audit indexed task ceilings, legal gaps, work failures and mechanism overlap using targeted rows only.
+  - Research primary literature on distributed belief/sketch compression, paid information acquisition and age-aware event/fault estimation.
+  - Implement and test the single highest-information non-duplicative pilot on consumed or validation-only data.
 next_action: >-
-  Preserve the v1 profiler negative, implement direct inline DWT stage reads, and rerun the unchanged bounded gate once. Then either prototype the predeclared fused epilogue or pivot out of Runtime modeling; do not fit another coarse model or open fresh task/shape/RF/energy evidence.
+  Preserve the v2 transfer negative, audit the remaining indexed information-versus-work gaps, research their nearest primary-source mechanisms, and execute one bounded consumed/validation-only pilot of the highest-value non-duplicative successor. Do not build a third profiler, a per-shape lookup or the blocked fused epilogue.
