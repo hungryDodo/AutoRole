@@ -234,6 +234,19 @@ def parse_development_csv(
     )
 
 
+def parse_fit_csv(
+    source: TextIO, *, expected_rows: int = EXPECTED_ROWS,
+    require_full_subject_roster: bool = True,
+) -> FogStarData:
+    """Decode only fit subjects while skipping tune and test outcomes."""
+
+    return _parse_subject_csv(
+        source, decoded_subjects=frozenset(FIT_SUBJECTS),
+        split_by_subject={subject: 0 for subject in FIT_SUBJECTS},
+        expected_rows=expected_rows, require_full_subject_roster=require_full_subject_roster,
+    )
+
+
 def parse_frozen_test_csv(
     source: TextIO, *, expected_rows: int = EXPECTED_ROWS,
     require_full_subject_roster: bool = True,
@@ -252,6 +265,15 @@ def load_fog_star_development(source_path: str | Path) -> FogStarData:
         text = io.TextIOWrapper(binary, encoding="utf-8-sig", newline="")
         try:
             return parse_development_csv(text)
+        finally:
+            text.detach()
+
+
+def load_fog_star_fit(source_path: str | Path) -> FogStarData:
+    with verified_source(Path(source_path)) as binary:
+        text = io.TextIOWrapper(binary, encoding="utf-8-sig", newline="")
+        try:
+            return parse_fit_csv(text)
         finally:
             text.detach()
 
@@ -347,6 +369,7 @@ def profile_fog_star_development(data: FogStarData) -> dict[str, object]:
 __all__ = [
     "CHANNEL_NAMES", "EXPECTED_ROWS", "FIT_SUBJECTS", "FogStarData", "NODE_NAMES",
     "SOURCE_BYTES", "SOURCE_SHA256", "TEST_SUBJECTS", "TUNE_SUBJECTS",
+    "load_fog_star_fit", "parse_fit_csv",
     "fog_star_root", "load_fog_star_development", "load_fog_star_frozen_test",
     "parse_development_csv", "parse_frozen_test_csv",
     "profile_fog_star_development", "verified_source",

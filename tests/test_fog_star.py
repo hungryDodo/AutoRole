@@ -14,6 +14,7 @@ import pytest
 from autorole.data.fog_star import (
     HEADER,
     parse_development_csv,
+    parse_fit_csv,
     parse_frozen_test_csv,
     profile_fog_star_development,
 )
@@ -81,6 +82,27 @@ def test_frozen_test_parser_skips_development_outcomes_before_decode() -> None:
     assert data.fog.tolist() == [1, 0]
     assert data.skipped_test_rows == 0
     assert data.seen_subjects == (2, 3, 21)
+
+
+def test_fit_parser_skips_all_nonfit_outcomes_before_decode() -> None:
+    tune_poison = ["DO_NOT_PARSE"] * len(HEADER)
+    tune_poison[28] = "7"
+    test_poison = ["DO_NOT_PARSE"] * len(HEADER)
+    test_poison[28] = "21"
+    rows = [
+        _row(subject=3, timestamp=0.0, fog=1, severity=2),
+        tune_poison,
+        test_poison,
+    ]
+
+    data = parse_fit_csv(
+        _csv(rows), expected_rows=len(rows), require_full_subject_roster=False,
+    )
+
+    assert data.subjects.tolist() == [3]
+    assert data.splits.tolist() == [0]
+    assert data.fog.tolist() == [1]
+    assert data.seen_subjects == (3, 7, 21)
 
 
 def test_parser_preserves_native_nan_and_contiguous_reset_semantics() -> None:

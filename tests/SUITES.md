@@ -101,6 +101,12 @@ parent and model identities, fit/test-only window composition, six-subject metri
 action invariance, and a non-opening/non-writing CLI. The real held-subject pass is a single explicit
 evidence command after a clean method commit; it is never run by a test suite.
 
+The FoG-STAR expert-correctness tests lock the fit-only parser, strict outer/inner subject LOSO,
+expert-specific local and all-node causal heads, event-balanced weighting, held-label action
+invariance, a conservative whole-control reference, matched analytic work, and a non-writing CLI.
+They decode neither consumed tune nor test outcomes and provide exploratory method evidence only;
+they do not establish clinical, role, spatial, measured latency/energy, firmware, or hardware claims.
+
 The FoG-STAR persistent-router unit tests lock outer-LOSO fit-only cadence selection, held reporter
 state, a matched reset-state ablation, exact reproduction of the parent direct bidder, tune-outcome
 action invariance, analytic work accounting, and a non-writing CLI. This is development evidence

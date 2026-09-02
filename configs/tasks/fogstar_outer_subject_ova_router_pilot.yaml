@@ -1,0 +1,93 @@
+schema: autorole.fogstar-outer-subject-ova-router-pilot.v1
+task_id: fogstar-fit-only-event-balanced-expert-routing-v1
+purpose: >-
+  Test whether a subject- and event-balanced expert-correctness objective repairs the conservative
+  selection failure of unconditional squared-loss bids. This is a fit-subject information pilot,
+  not a tune/test confirmation, clinical result, spatial deployment, role, radio or energy result.
+
+source:
+  dataset_id: fog_star
+  sensor_file: _downloads/sensor_data.csv
+  sensor_sha256: 888875133fef386affddd0a5864f122d527d8d7bc588a69905cc0871bef53477
+  expected_rows: 329027
+  nodes: [ankleL, ankleR, back, wrist]
+
+parent:
+  config_path: configs/tasks/fogstar_paid_router_pilot.yaml
+  config_sha256: bdebb338cb0f60ac1baa5a6acee035070dce17e19acc080a989eb7adf98561e5
+  unchanged_rich_model_and_window_recipe: true
+
+evaluation:
+  subjects: [3, 8, 17, 9, 12, 22, 19, 1, 4, 6, 18]
+  method: strict_outer_subject_loso_with_inner_subject_loso_rich_targets
+  outer_folds: 11
+  inner_folds_per_outer: 10
+  tune_subjects_used: false
+  test_subjects_used: false
+  threshold_fit: inner_oof_subject_balanced_macro_error
+  primary_metric: subject_balanced_macro_error
+  paired_interval: subject_level_student_t_95_df10
+  secondary_metrics: [subject_balanced_brier, onset_delay_censored, false_alarms_per_non_fog_minute]
+
+routers:
+  frozen_squared_loss_local:
+    target: inner_oof_rich_squared_error
+    weighting: equal_subject
+    bid: fit_min_max_uint8
+  ova_subject_local:
+    target: thresholded_inner_oof_expert_correctness
+    input: own_low_rate_features_with_expert_specific_head
+    weighting: equal_subject
+    bid: uint8_correctness_probability
+  ova_event_balanced_local:
+    target: thresholded_inner_oof_expert_correctness
+    input: own_low_rate_features_with_expert_specific_head
+    weighting: equal_subject_then_equal_present_task_class
+    bid: uint8_correctness_probability
+  ova_event_balanced_global:
+    target: thresholded_inner_oof_expert_correctness
+    input: all_four_low_rate_features_plus_availability_with_expert_specific_head
+    weighting: equal_subject_then_equal_present_task_class
+    admission_eligible: false
+  ridge: 1.0
+  maximum_iterations: 40
+  convergence_tolerance: 1.0e-8
+  bid_levels: 255
+
+controls:
+  whole_arms: [each_fixed_node, round_robin, fit_ranked_availability_fallback]
+  prospective_reference: nested_training_selected_whole_control
+  conservative_gate_reference: lowest_outer_oof_macro_error_among_prospective_controls_and_frozen_squared_loss_local
+  no_per_subject_or_metric_stitching: true
+  all_arms_assign_exactly_one_rich_node_per_window: true
+  matched_analytic_work_padding: true
+  outcome_correctness_oracle_admission_eligible: false
+
+gate:
+  minimum_relative_macro_error_gain: 0.10
+  minimum_subject_wins: 8
+  require_paired_macro_error_interval_lower_above_zero: true
+  maximum_brier_increase: 0.02
+  maximum_onset_delay_increase_seconds: 0.50
+  maximum_false_alarms_per_non_fog_minute_increase: 0.10
+  require_exact_local_work_match: true
+  if_local_passes: open_cross_dataset_validation_and_fit_only_safe_fallback
+  if_only_global_passes: open_task_aware_distributed_code_fusion
+  if_global_fails: close_fogstar_current_causal_routing_information_family
+
+boundaries:
+  fit_subjects_only: true
+  nonfit_outcomes_decoded_by_runner: false
+  consumed_tune_or_test_used_for_method_choice: false
+  all_fogstar_nonfit_outcomes_already_consumed: true
+  no_fresh_fogstar_confirmation_claim: true
+  all_nodes_sense_identically: true
+  global_causal_diagnostic_admission_eligible: false
+  outcome_oracle_admission_eligible: false
+  measured_energy_or_latency: false
+  clinical_claim: false
+  role_claim: false
+  spatial_deployment_claim: false
+  simulator_firmware_or_hardware_used: false
+
+output_json: outputs/p1r_fogstar/fogstar_outer_subject_ova_router_pilot_v1.json
