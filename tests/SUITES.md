@@ -23,6 +23,12 @@ the sensor-level graph projection without opening source files. Its integration 
 hash-bound 2018 pressure/leakage files and explicitly leaves 2019 outcomes unopened. The nominal
 EPANET graph is a sensing prior, never measured radio or deployment evidence.
 
+The BattLeDIM reporting-opportunity tests lock a causal per-node seasonal innovation, fit-prefix
+threshold/alpha selection, exact train-event and topology-only static K=4 controls, a one-week
+placebo, full report-burst accounting, and a non-writing CLI. The explicit 2018 pilot adapts only
+reporting: all 33 pressure nodes still sense every step, and report counts are not measured bytes,
+radio, energy, or deployment evidence.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery
