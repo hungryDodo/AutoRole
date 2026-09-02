@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T02:26:18-07:00"
+updated_at: "2026-09-02T02:56:26-07:00"
 status: ACTIVE
-phase: P1R_MESSAGE_AWARE_RUNTIME_LOWERING
+phase: P1R_MESSAGE_AWARE_RUNTIME_SCHEDULE_RULE
 branch: research/p1-data-semantics-20260901
-head: 9f59d623864ede9e6e9af1753592c9b1f9e817aa
+head: df906646f196a3b3d6aabf1490eb8bf0b218e95f
 active_thesis: >-
   Task-A spatial selection, conditional wearable responsibility and the current FlockLab
   acquisition formulation are all below their prospective opportunity gates. The retained
@@ -26,9 +26,14 @@ active_thesis: >-
   falls to 1.071%/1.070% and 0.904%/0.904% for the wide shape, so it fails the universal 2% gate;
   batch-2 remains the default and batch-4 is only a shape/scratch Pareto option. TFLM uses fixed
   tensor storage, CoRa targets ragged CPU/GPU tensors, and CMSIS-NN supplies the underlying batched
-  kernel; none alone establishes an MCU mailbox lowering contribution. The next decisive question
-  is whether the measured grouping mechanism transfers to a structurally different masked set
-  operator and can support a bounded lowering rule rather than one hand-written AutoRole cell.
+  kernel; none alone establishes an MCU mailbox lowering contribution. A third clean audit now
+  changes the operator to one Q7 linear-ReLU map with mean/saturating-sum reduction. Batch-2 is
+  exact across all 24 cells, improves occupancy-6 median/p95 by 8.267%/8.297%, 5.706%/5.693% and
+  3.422%/3.408% for small/current/wide shapes, and passes the predeclared two-of-three materiality
+  gate. This is genuine structural transfer but remains shape-dependent and uses initialized
+  weights. The next decisive question is whether a rule fitted only on existing development cells
+  correctly selects batch-1/2/4 on held-out one-layer and task-trained artifacts without adding
+  regret or violating static scratch limits.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -87,6 +92,7 @@ supported_claims:
   - A clean node-2 no-RF pilot over 12 boots and 24,576 scored rows finds exact CMSIS batch-2 median/p95 reductions of 7.282%/7.283% and 6.401%/6.400% on two tracked Q7 artifacts, with 32 B Flash and 320 B static-RAM growth; this supports a bounded generality audit, not a general Runtime, BLE, energy or task-quality claim.
   - The prospective 24-cell shape/cardinality audit passes: occupancy-6 median/p95 reductions span 5.743%-9.555% across small/current/wide Q7 message encoders, occupancies 2/4 do not regress, all 49,152 rows are exact, and the maximum observed step is 1.857 ms; occupancy 1 remains a no-batching boundary.
   - Batch-4 is checksum-exact and faster than batch-2 in all six small/current/wide occupancy-4/6 cells, but wide-shape incremental median/p95 gains are only 1.071%/1.070% and 0.904%/0.904%; it fails the prospective universal 2% gate while retaining 5.618%-12.926% total gain over batch-1, so batch-2 remains the universal schedule and batch-4 is only a scratch-aware Pareto option.
+  - The one-layer ReLU mean/sum transfer audit is exact across 49,152 rows and passes its frozen gate: occupancy-6 median/p95 gains are 8.267%/8.297%, 5.706%/5.693% and 3.422%/3.408%, occupancy-2/4 never regress, occupancy-1 regression stays below 0.515%, and the added static RAM/Flash is 256-320 B/32-48 B.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -129,7 +135,6 @@ rejected_claims:
   - The bounded two-stage current-probe recipe passes its seed, interval, identity and work checks but does not meet the predeclared 5% mean-loss threshold; its retained result is a strict REJECT at 3.090%.
   - Batch-4 is a universal successor to batch-2 across the measured shape/cardinality range; the wide shape falls below the prospective 2% incremental threshold at both occupancies.
 unresolved_claims:
-  - Whether the measured batching benefit transfers from the two-layer AutoRole message encoder to a structurally different masked set/message operator.
   - Whether a held-out shape/cardinality/scratch rule can select batch-1/2/4 without post-outcome tuning and preserve at least 5% end-to-end gain against the strongest matched implementation.
   - Whether a later compiler/runtime comparison, measured energy, second MCU family and representative task models can support a systems contribution beyond this no-RF kernel evidence.
 latest_decisive_evidence_ids:
@@ -173,6 +178,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-message-aware-runtime-two-artifact-pilot-20260902
   - autorole-p1r-message-aware-runtime-shape-occupancy-audit-20260902
   - autorole-p1r-message-aware-runtime-batch4-frontier-20260902
+  - autorole-p1r-message-aware-runtime-operator-transfer-20260902
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -426,34 +432,38 @@ method_sources:
     accessed: "2026-09-02"
     supports: CMSIS-NN exposes batched vector-matrix support and treats batch count as an explicit kernel dimension.
     consequence: Attribute the contribution to compiler/runtime grouping and scratch-aware schedule selection rather than claiming a new matrix primitive.
+  - url: https://tvm.apache.org/docs/v0.16.0/how_to/work_with_microtvm/micro_custom_ide.html
+    accessed: "2026-09-02"
+    supports: microTVM's AOT executor and Unified Static Memory Planning provide a strong fixed-shape embedded compiler baseline and can delegate supported operators to CMSIS-NN.
+    consequence: Keep a fixed maximum mailbox arena, isolate realized-cardinality scheduling from generic AOT memory planning, and require a matched AOT/CMSIS comparison before a compiler claim.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Repeated row-wise CMSIS invocation is a reusable masked set/message execution overhead, so batch-2 should retain material exact speedup for a structurally different map-reduce operator rather than only the current two-layer AutoRole encoder.
-    smallest_test: Add one frozen profile-only one-layer masked linear-map plus mean/sum reduction that reuses the same mailbox fixtures, then compare row-wise and batch-2 execution across the three existing shapes and occupancies 1/2/4/6.
-    stop_rule: Require exact outputs, no occupancy-1 material regression, and at least 5% median/p95 gain at occupancy 6 in at least two of three shapes; otherwise narrow the result to the AutoRole two-layer encoder and resume the ranked algorithmic route search.
-  - rank: 2
     hypothesis: A deterministic scratch-constrained rule can select batch-1/2/4 from operator shape and realized cardinality, with batch-2 as the default and batch-4 only where its measured latency benefit pays for extra SRAM.
-    smallest_test: Fit the rule only on existing shape/frontier cells, freeze its thresholds, and validate its choices on both tracked trained artifacts plus the structurally different operator without task-outcome access.
+    smallest_test: Freeze batch-1 for occupancy 1, batch-2 for occupancy 2/3, and batch-4 for occupancy at least 4 only when message embedding width is at most 16 and scratch permits; validate batch-2/batch-4 brackets on both tracked trained artifacts and all three one-layer shapes at occupancies 4/6.
     stop_rule: Do not claim a lowering contribution if held-out schedule choices are unstable, violate scratch limits, or end-to-end gains fall below 5% against the strongest matched schedule.
+  - rank: 2
+    hypothesis: Realized-cardinality grouping remains useful against a matched static-AOT implementation that uses one fixed maximum mailbox arena and the same CMSIS primitive.
+    smallest_test: After the rule passes, add row-wise-valid and padded-max fixed-shape baselines through one common operator description and compare generated schedules, not only hand-authored C++ branches.
+    stop_rule: Narrow to a kernel integration result if a matched AOT/CMSIS path selects the same schedule or eliminates the measured gain.
   - rank: 3
     hypothesis: The current positive is too narrow for an A-class systems claim unless it generalizes beyond one cell graph and one Cortex-M4 target.
     smallest_test: After the schedule rule survives trained and structurally different encoders, add a second MCU family or cycle-faithful target and whole-system stack/energy evidence; otherwise resume the ranked algorithmic opportunity search.
     stop_rule: Narrow or pivot if only the AutoRole cell on nRF52840 benefits, or if matched modern-runtime comparisons explain the gain entirely.
 current_experiment:
-  id: message-aware-runtime-operator-transfer-v1
-  hypothesis: The exact batch-2 benefit transfers to a one-layer masked linear-map reduction, establishing an operator-level mechanism rather than a single-cell optimization.
-  failure_mechanism: All retained positives currently execute the same two-layer mean-plus-max AutoRole encoder, so weights and shapes vary but operator structure does not.
-  smallest_decisive_experiment: Implement a profile-only one-layer masked linear-map plus mean/sum reduction with row-wise and batch-2 CMSIS schedules, then run the frozen three shapes and four occupancies on node 2 only if host parity and resource builds pass.
-  information_set: Deterministically initialized Q7 weights, fixed mailbox fixtures and node-2 no-RF cycle/resource telemetry only; no task labels, training, BLE, PPK2, energy or fresh scientific split.
-  primary_metric: Exact checksum parity, per-shape/cardinality median and p95 cycles, Flash/static-RAM delta and maximum step time; preserve occupancy 1 as the no-grouping control.
-  matched_baseline: Same operator, weights, shape, occupancy, compiler, board and fixture with one-row CMSIS invocation versus two-row grouping.
-  criterion: Exact outputs, occupancy-1 median/p95 regression below 1%, occupancy-2/4 median/p95 nonregression in every shape, and at least 5% median/p95 gain at occupancy 6 in at least two of three shapes; otherwise reject structural transfer and narrow or pivot.
-  maximum_pilot_cost: One added profile-only operator, three shapes by four occupancies, two schedules, at most 24 builds and 24 boots of 2048 rows; pilot host parity before any board run and no batch-size sweep.
-  last_decision: RETAIN_BATCH2_DEFAULT_AND_TEST_OPERATOR_TRANSFER
+  id: message-aware-runtime-schedule-rule-validation-v1
+  hypothesis: A frozen width/cardinality/scratch rule selects batch-4 only where it gives material benefit and otherwise retains batch-2 without regret on held-out operator and trained-artifact cells.
+  failure_mechanism: Existing batch-4 evidence fitted the width threshold on initialized two-layer shapes; it has not tested different operator structure or task-trained weights, so the apparent Pareto rule may overfit one graph family.
+  smallest_decisive_experiment: Bracket batch-4 with two batch-2 boots at occupancies 4/6 for the three one-layer shapes and two tracked trained artifacts, then score the already-frozen rule on all ten held-out cells.
+  information_set: Operator dimensions, realized cardinality, compile-time scratch and no-RF cycle/resource telemetry only; no task outcomes, learned cost model, post-outcome threshold change, BLE, PPK2 or energy.
+  primary_metric: Exact checksums, selected-versus-batch2 median/p95 cycles, batch2-bracket stability, per-cell schedule regret, Flash/static-RAM delta and maximum step time.
+  matched_baseline: Same artifact/operator, occupancy, compiler, board and fixture with bracketing batch-2 boots; batch-4 is measured even where the frozen rule rejects it so selection regret is observable.
+  criterion: Every selected batch-4 cell must improve median and p95 by at least 2%; every retained batch-2 cell must have less than 2% missed batch-4 benefit; all outputs must be exact, brackets stable within 2%, added SRAM at most 1 KiB and every step below 20 ms.
+  maximum_pilot_cost: Five artifact/operator variants by two occupancies, batch-2/batch-4 builds and 30 boots of 2048 rows; no other batch size, task data, training, RF, PPK2 or energy.
+  last_decision: PASS_STRUCTURAL_TRANSFER_AND_FREEZE_SCHEDULE_RULE
 hard_blockers: []
 independent_work_available:
-  - Implement and host-validate the single profile-only one-layer masked map-reduce transfer operator.
-  - Run its bounded node-2 comparison only after exact host parity and resource builds pass.
-  - Freeze a scratch-aware selector only if structural transfer survives; otherwise narrow or pivot without more batch sweeps.
+  - Implement the frozen schedule-rule reducer and the single ten-cell bracketed runner.
+  - Run held-out trained/operator validation only after host fixtures prove the rule cannot inspect cycle outcomes.
+  - If the rule passes, express the operator/schedule in one small AOT description and add matched row-wise-valid and padded-max baselines before broader devices.
 next_action: >-
-  Validate and commit the batch-4 negative boundary, then implement host parity and bounded board profiling for one structurally different masked map-reduce operator. Do not sweep other batch sizes, train a model, download January, or run BLE/PPK2/energy before operator transfer is decided.
+  Validate, index and commit the one-layer structural-transfer result, then implement the frozen width/cardinality/scratch rule and its ten-cell held-out bracketed audit. Do not tune the width threshold, sweep batch sizes, train a model, download January, or run BLE/PPK2/energy before rule validity is decided.
