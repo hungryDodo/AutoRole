@@ -1,0 +1,81 @@
+schema: autorole.daphnet-patient-local-residual-risk.v1
+task_id: daphnet-patient-local-residual-risk-pilot-v1
+description: >-
+  Fit a small patient-local ridge residual around the frozen shared paid-prefix risk ensemble,
+  select shrinkage and abstention only by blocked OOF calibration, and evaluate later recordings.
+
+data:
+  archive_relpath: daphnet_fog/_downloads/daphnet+freezing+of+gait.zip
+  opened_subjects: [1, 2, 3, 4, 5, 6]
+  evaluation_subjects: [1, 2, 3, 5, 6]
+  excluded_subjects:
+    4: no_later_recording
+  expected_event_bearing_evaluation_subjects: [1, 2, 3, 5]
+  expected_no_event_evaluation_subjects: [6]
+  reserved_subjects: [7, 8, 9, 10]
+  epoch_samples: 64
+  active_samples: 16
+  block_epochs: 4
+
+decoder:
+  ridge: 0.1
+  outer_subject_loso: true
+
+shared_model:
+  hidden: 52
+  train_epochs: 160
+  learning_rate: 0.003
+  weight_decay: 0.0001
+  regret_weight: 2.0
+  seeds: [31627, 31643, 31649]
+  no_model_hyperparameter_sweep: true
+
+patient_residual:
+  target: calibration_counterfactual_remainder_risk_minus_shared_ensemble_risk
+  features: existing_paid_prefix_features_only
+  model: three_output_linear_ridge_with_unpenalized_intercept
+  feature_normalization: fit_fold_only_mean_std
+  blocked_folds: 3
+  fold_assignment: contiguous_thirds_within_each_segment
+  embargo_blocks_each_side: 1
+  ridge: [0.1, 1.0, 10.0, 100.0]
+  patient_weight: [0.25, 0.5, 0.75, 1.0]
+  normalized_margin: [0.0, 0.1, 0.25]
+  margin_scale: median_positive_calibration_site_risk_span
+  candidate_count: 48
+  select_by: blocked_oof_full_schedule_loss
+  tie_break: fewer_switches_then_larger_ridge_margin_and_smaller_patient_weight
+
+reference:
+  primary: calibration_best_whole_arm_across_complete_and_fixed_remainder
+  compatible_fallback: complete_fixed_prefix_or_fixed_remainder_only
+  retained_shared_adapter: diagnostic_only
+  current_label_oracle: diagnostic_only
+  exact_high_rate_site_epochs_per_block: 4
+
+prior_evidence:
+  shared_adapter:
+    path: outputs/p1r_daphnet/daphnet_patient_calibrated_selective_adapter_v1.json
+    sha256: 2279bd97bda09d1d5c067aafb795620115c9839b5ff0403c9d9a8d32dd806cfb
+  transfer_diagnostic:
+    path: outputs/p1r_daphnet/daphnet_patient_calibration_transfer_diagnostic_v1.json
+    sha256: 5cb6ee8c6c6e0db9abdf04887d6f0ed6bad220cbe6ac564e45c793e9fc9362c1
+
+gate:
+  minimum_relative_gain: 0.05
+  minimum_subject_wins: 4
+  minimum_event_subject_wins: 3
+  require_no_event_noninferiority: true
+  require_exact_site_epoch_work: true
+  require_disjoint_recordings: true
+
+scientific_boundary:
+  calibration_labels_and_counterfactual_losses_used_for_patient_training: true
+  evaluation_labels_and_losses_used_for_action_model_or_recipe: false
+  shared_model_excludes_held_subject: true
+  admission_eligible_if_gate_passes: true
+  network_admission_eligible: false
+  reserved_subjects_opened: false
+  q7_hardware_ble_energy: false
+
+output_json: outputs/p1r_daphnet/daphnet_patient_local_residual_risk_v1.json
