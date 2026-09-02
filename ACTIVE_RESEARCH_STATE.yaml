@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T22:46:43-07:00"
+updated_at: "2026-09-01T22:58:06-07:00"
 status: ACTIVE
-phase: P1R_FLOCKLAB_FINITE_COUNT_SAMPLING_DESIGN_PILOT
+phase: P1R_FLOCKLAB_ROTATING_MEASUREMENT_OPPORTUNITY_AUDIT
 branch: research/p1-data-semantics-20260901
-head: b3d67e58f82505b6767ca738eb6f7c1e9954eda7
+head: 47bf13f6f5627a98251453c546d47143f990abbf
 active_thesis: >-
   The Daphnet conditional-responsibility route is closed at the current task boundary: even a
   patient-local ridge residual selected by blocked calibration validation loses 9.10% to the
@@ -18,14 +18,17 @@ active_thesis: >-
   stale cumulative history for GLR to reset; adding selected-route feedback yields only a small
   incremental signal. The stronger opportunity is sparse link-state acquisition. July plus
   October offline fitting and November-only subset selection make six current relay probes nearly
-  recover the December full-current route ceiling, whereas a July-only map fails cross-month.
-  The chronological compressed-probe pilot lowers December loss from 0.320387 to 0.308266 at the
-  same 3,264-transmission budget, with 6/6 seed wins, a positive six-block interval and strong
-  identity separation, but its 3.783% gain misses the frozen 5% gate. The same selected subset
-  with exact current values gains 6.697%, while chronological refitting improves the July-only
-  model by only 0.205%. The remaining opportunity is therefore finite-count sampling design, not
-  more temporal model capacity. One bounded successor will jointly choose subset size and ridge
-  under the actual 32-probe binomial observation process instead of selecting on noiseless inputs.
+  recover most of the December full-current route ceiling, whereas a July-only map fails
+  cross-month. The chronological compressed-probe pilot lowers December loss from 0.320387 to
+  0.308266 at the same 3,264-transmission budget, with 6/6 seed wins and strong identity
+  separation, but its 3.783% gain misses the frozen 5% gate. A bounded finite-count-aware search
+  over 2,376 exact models and 120 sampled recipes selects exactly the same six relays, ridge,
+  posterior and smoothing, yielding zero improvement. Static subset/model/noise tuning is now
+  closed under this information and work boundary. The exact-current-subset ceiling still gains
+  6.697%, so the next question is whether rotating measurements plus a causal online shared-state
+  update can reduce observation noise without increasing the 32-probe budget. This receives one
+  opportunity audit and, only if material headroom survives, one minimal causal pilot; otherwise
+  the route pivots to a different link-control task rather than widening another parameter grid.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -78,6 +81,7 @@ supported_claims:
   - Across all 32 frozen calibration recipes, calibration-to-later rank correlation is -0.048 and the illegal per-patient later-best recipe gains only 4.33% while a single global recipe gains 0.47%; this rejects local affine/threshold refinement of that shared conditional-risk family.
   - A patient-local ridge residual selected by blocked calibration-only validation loses 9.10% to the strongest whole reference and 6.98% to the retained shared adapter, wins 1/5 subjects and 1/4 event subjects, switches on 38.49% of blocks at 39.26% precision, and harms the no-event subject by 30.83% at exact work.
   - The chronological six-relay compressed probe lowers December loss by 3.783% at exact 3,264-transmission work with 6/6 seed wins, a positive [1.541%,5.549%] six-block interval and 30.88% wrong-identity separation; its exact-current-subset ceiling gains 6.697%.
+  - Finite-count-aware selection over 2,376 exact models and 120 sampled recipes selects the retained six-relay recipe exactly and changes December loss by 0.00%; the remaining sparse-probe gap is not explained by subset size, ridge, posterior or causal smoothing choice.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -115,11 +119,12 @@ rejected_claims:
   - Any recipe within the frozen shared-model calibration family contains at least 5% robust later-session opportunity; the most generous per-patient recipe oracle reaches only 4.33%.
   - Increasing Daphnet conditional-risk capacity with a patient-local ridge residual recovers the calibrated responsibility opportunity under the current task and information cut.
   - Selecting a six-relay compression model on noiseless subset inputs is sufficient to meet the 5% sampled-probe gate; the retained sampled gain is only 3.783%.
+  - Bounded static finite-count-aware subset/model selection recovers the remaining 1.217-point gap to the 5% gate; it reproduces the retained recipe and loss exactly.
 unresolved_claims:
-  - Whether joint selection under the actual finite probe counts chooses a smaller, better-measured subset and recovers the 1.217-point relative gap to the 5% gate.
-  - Whether the 6.697% exact-subset ceiling survives a noise-aware observation model without outcome-dependent probes.
+  - Whether rotating the same 32 paid probes across relays and carrying only causally observed link state creates at least 5% whole-arm opportunity.
+  - Whether a transparent online low-rank or state-space update can exploit that opportunity without current unprobed values or outcome-selected schedules.
   - Whether a later legal-local implementation can carry the compressed shared-link state and route commands within the already modeled control traffic.
-  - Whether online rotating measurements are necessary if static finite-count-aware selection still fails.
+  - Which adjacent link-control task should replace sparse reconstruction if the bounded rotating-measurement opportunity is below 5%.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
@@ -155,6 +160,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-daphnet-patient-calibration-transfer-diagnostic-20260901
   - autorole-p1r-daphnet-patient-local-residual-risk-20260901
   - autorole-p1r-flocklab-chronological-compressed-probe-20260901
+  - autorole-p1r-flocklab-finite-count-aware-compressed-probe-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -354,32 +360,32 @@ method_sources:
     consequence: Treat sparse relay probing as a task/work Pareto mechanism, report reconstruction and routing loss together, and keep cross-month relation drift as an explicit failure boundary.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Selecting subset size, relay identities and ridge under the actual 32-probe binomial process will trade coverage for precision better than the rejected noiseless six-relay selection.
-    smallest_test: Retain the top exact candidates for each subset size 3-6, then select the posterior/smoothing/model jointly on November's disjoint probe seeds and evaluate the frozen recipe on December.
-    stop_rule: Require at least 5% gain, 5/6 wins, positive block interval, identity separation and exact work; otherwise close static sparse sampling rather than widening the grid.
+    hypothesis: Rotating the same 32 current probes and carrying a causal shared-link state can average finite-count noise while eventually observing every relay.
+    smallest_test: Compute a bounded rotating-measurement opportunity audit on consumed October-November-December traces, separating illegal schedule opportunity from one fixed causal rotation and using the unchanged whole-arm work/reference accounting.
+    stop_rule: Do not implement a learned scheduler unless a fixed or near-exact rotation ceiling has at least 5% whole-arm opportunity on the frozen multi-month roster.
   - rank: 2
-    hypothesis: A propagated posterior-confidence penalty can prevent noise-induced route switching even when mean predictions are unchanged.
-    smallest_test: The preliminary LCB diagnostic changes December loss by less than 0.01 percentage point, so retain it only as a reported negative control inside the successor rather than a separate sweep.
-    stop_rule: Do not promote confidence penalties unless finite-count-aware selection first leaves a material residual gap.
+    hypothesis: A causal online low-rank state update can combine staggered measurements more effectively than held per-relay means while remaining transparent and bounded.
+    smallest_test: If the opportunity audit passes, fit one rank selected on earlier months and compare held-last, linear state update and fixed static-six under exactly 32 probes per test.
+    stop_rule: Reject this mechanism if it fails 5% gain, 5/6 blocks, positive interval or identity separation; do not widen ranks or add a neural model.
   - rank: 3
-    hypothesis: If static sparse reconstruction remains insufficient, online rotating measurements can expose all relays over time while keeping 32 current probes per test.
-    smallest_test: Only after the finite-count-aware pilot, compare one fixed rotation and one causal low-rank state update under the same work; no open-ended learned scheduler.
-    stop_rule: Reject the sparse-monitoring family if the strongest post-hoc bounded recipe still has less than 5% whole-arm opportunity.
+    hypothesis: Sparse link reconstruction may be the wrong task even though paid shared-link information is valuable; event-triggered fault/reliability control may expose a larger legitimate value of information.
+    smallest_test: If rotating opportunity is below 5%, use indexed FlockLab failures and primary literature to define one different causal decision objective before any implementation.
+    stop_rule: Do not recycle threshold, cadence, subset or confidence-penalty variants of the closed static sparse family.
 current_experiment:
-  id: flocklab-finite-count-aware-compressed-probe-consumed-v1
-  hypothesis: Joint finite-count-aware subset/model selection can recover the exact-subset opportunity that noiseless six-relay selection lost to binomial probe noise.
-  failure_mechanism: The retained model passes every directional and identity check but misses 5% by 1.217 percentage points; exact current subset values clear 5%, and a separately checked LCB penalty is negligible.
-  smallest_decisive_experiment: For subset sizes 3-6, retain a bounded top-five exact model list per size, then select among those models, two posterior estimators and three causal smoothing values using November sampled probes only; refit the selected model on prior full matrices and replay December once.
-  information_set: Offline full matrices stop before December. Selection uses November-only fixed probe seeds. December actions use only current paid subset counts and frozen model state; unprobed links and outcomes remain scorer-only.
-  primary_metric: December whole-reference gain with exact work, 6 seeds/blocks, identity control, exact-subset ceiling and a comparison to the retained six-relay model.
+  id: flocklab-rotating-measurement-opportunity-audit-v1
+  hypothesis: Temporal rotation, not another static subset/model choice, is the smallest remaining way to reduce finite-count uncertainty at fixed probe work.
+  failure_mechanism: Finite-count-aware search returns the retained static recipe exactly, while exact current values retain a 6.697% ceiling; the missing information is repeated current observation coverage rather than model chronology or confidence calibration.
+  smallest_decisive_experiment: Quantify fixed-rotation and bounded schedule ceilings across the three consumed months before implementing any online estimator, preserving 32 probes and exact task/control transmissions per test.
+  information_set: Earlier-month full matrices may fit a public basis; each test may update state only from its scheduled paid probes. Current unprobed links and future/outcome-selected schedules remain diagnostic-only.
+  primary_metric: Whole-arm gain and block interval under exact work, plus reconstruction error, per-relay observation age, identity control and schedule-change rate.
   matched_baseline: Uniform periodic c2 plus static, round-robin, local-feedback, reset KL-UCB/KL-UCB+, and always-probe whole arms; no metric/work stitching.
-  criterion: Open no later month unless the candidate gains at least 5%, wins 5/6 seeds, has positive block interval and identity separation at exact work; otherwise close static sparse sampling and test at most one rotating-measurement successor.
-  maximum_pilot_cost: Four subset sizes, top five exact models per size, two posterior estimators, three smoothing values and six fixed selection/evaluation seeds, CPU1; no January/later, neural sweep, simulator, Q7, firmware or hardware.
-  last_decision: REJECT_FIXED6_NOISELESS_SELECTION_AT_3P783_PERCENT_BUT_RETAIN_6P697_EXACT_SUBSET_CEILING
+  criterion: Require at least 5% opportunity across the frozen consumed-month roster before one causal pilot; otherwise close sparse reconstruction and pivot tasks.
+  maximum_pilot_cost: One bounded diagnostic plus at most one transparent causal estimator, CPU1; no January/later, neural sweep, simulator, Q7, firmware or hardware.
+  last_decision: REJECT_FINITE_COUNT_STATIC_SEARCH_ZERO_IMPROVEMENT
 hard_blockers: []
 independent_work_available:
-  - Implement and self-review the bounded finite-count-aware selection successor.
-  - If it fails, run at most one rotating-measurement ceiling before pivoting from static sparse link sampling.
+  - Research and execute the bounded rotating-measurement opportunity audit.
+  - If it passes, implement one transparent causal online state estimator; if it fails, pivot the link task.
   - Continue literature-guided adjacent-route search independently of any negative result.
 next_action: >-
-  Validate and commit the indexed chronological compressed-probe result, then implement finite-count-aware top-five-per-size model selection as a sibling pilot. Keep the exact same December boundary and work/reference accounting; do not open January/later, simulator, Q7, firmware or hardware.
+  Validate and index the finite-count negative, then research dynamic link-state sampling and run one bounded rotating-measurement opportunity audit on the already consumed months. Do not open January/later, simulator, Q7, firmware or hardware.
