@@ -50,6 +50,13 @@ def _exclusive_json(path: Path, value: object) -> None:
         stream.write("\n")
 
 
+def _command_argv() -> list[str]:
+    script = Path(sys.argv[0])
+    if script.is_absolute():
+        script = script.relative_to(ROOT)
+    return [str(script), *sys.argv[1:]]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
@@ -102,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
         "git_status_short": list(launch_status),
         "config_path": str(args.config.relative_to(ROOT)),
         "config_sha256": config_sha256,
-        "command": [str(Path(sys.argv[0]).relative_to(ROOT)), *sys.argv[1:]],
+        "command": _command_argv(),
     }
     output = ROOT / str(config["output_json"])
     _exclusive_json(output, result)

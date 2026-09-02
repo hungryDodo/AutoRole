@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import importlib.util
 from pathlib import Path
 import subprocess
 import sys
@@ -108,3 +109,21 @@ def test_cli_dry_run_does_not_open_source_or_write_output() -> None:
     assert payload["writes_output"] is False
     assert payload["training"] is False
     assert payload["hardware"] is False
+
+
+def test_runner_accepts_repository_relative_script_argv(monkeypatch: pytest.MonkeyPatch) -> None:
+    path = ROOT / "scripts/data/run_battledim_reporting_opportunity.py"
+    spec = importlib.util.spec_from_file_location("battledim_reporting_runner", path)
+    assert spec is not None and spec.loader is not None
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+
+    monkeypatch.setattr(
+        runner.sys,
+        "argv",
+        ["scripts/data/run_battledim_reporting_opportunity.py", "--dry-run"],
+    )
+    assert runner._command_argv() == [
+        "scripts/data/run_battledim_reporting_opportunity.py",
+        "--dry-run",
+    ]
