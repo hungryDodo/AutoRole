@@ -107,6 +107,12 @@ invariance, a conservative whole-control reference, matched analytic work, and a
 They decode neither consumed tune nor test outcomes and provide exploratory method evidence only;
 they do not establish clinical, role, spatial, measured latency/energy, firmware, or hardware claims.
 
+The FoG-STAR task-fusion tests lock strict outer-subject fit-only evaluation, node-specific direct
+controls, all-node low-rate/rich task predictors, held-label and peer-feature information cuts,
+the eight-subject onset denominator alongside all eleven primary subjects, analytic work, one
+whole reference, and a non-writing CLI. Fusion arms are information ceilings and do not establish
+paid communication, deployment, clinical, role, measured latency/energy, firmware, or hardware.
+
 The FoG-STAR persistent-router unit tests lock outer-LOSO fit-only cadence selection, held reporter
 state, a matched reset-state ablation, exact reproduction of the parent direct bidder, tune-outcome
 action invariance, analytic work accounting, and a non-writing CLI. This is development evidence

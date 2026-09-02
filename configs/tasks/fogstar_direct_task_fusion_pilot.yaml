@@ -1,0 +1,108 @@
+schema: autorole.fogstar-direct-task-fusion-headroom-pilot.v1
+task_id: fogstar-fit-only-direct-task-fusion-headroom-v1
+purpose: >-
+  Determine whether same-cut task-level fusion contains robust complementary information that was
+  lost by expert-correctness routing. This is an outer-subject fit-only information pilot, not a
+  deployable communication, clinical, role, spatial, energy, latency, firmware or hardware result.
+
+source:
+  dataset_id: fog_star
+  sensor_file: _downloads/sensor_data.csv
+  sensor_sha256: 888875133fef386affddd0a5864f122d527d8d7bc588a69905cc0871bef53477
+  expected_rows: 329027
+  nodes: [ankleL, ankleR, back, wrist]
+
+parent:
+  config_path: configs/tasks/fogstar_paid_router_pilot.yaml
+  config_sha256: bdebb338cb0f60ac1baa5a6acee035070dce17e19acc080a989eb7adf98561e5
+  unchanged_window_feature_and_availability_recipe: true
+  solver:
+    family: damped_newton_armijo_backtracking
+    objective: equal_subject_weighted_ridge_logistic
+    ridge: 1.0
+    armijo: 1.0e-4
+    minimum_step: 9.313225746154785e-10
+    maximum_iterations: 40
+    convergence_tolerance: 1.0e-8
+    probability_clip: [1.0e-6, 0.999999]
+
+prior_evidence:
+  evidence_id: autorole-p1r-fogstar-outer-subject-ova-router-20260902
+  raw_result: outputs/p1r_fogstar/fogstar_outer_subject_ova_router_pilot_v1.json
+  raw_sha256: 522f4bea3731779e2795f536c48bc7e17740aea5b38241e4bb68016c52d39548
+  rejected_family: expert_specific_correctness_routing_of_frozen_single_node_detector
+
+evaluation:
+  subjects: [3, 8, 17, 9, 12, 22, 19, 1, 4, 6, 18]
+  method: strict_outer_subject_loso
+  outer_folds: 11
+  tune_subjects_used: false
+  test_subjects_used: false
+  threshold_fit: outer_train_subject_balanced_macro_error_on_fitted_predictions
+  threshold_grid: [0.05, 0.95, 0.01]
+  primary_metric: subject_balanced_macro_error_all_11_subjects
+  paired_interval: subject_level_student_t_95_df10
+  onset_denominator: all_and_only_8_predeclared_event_bearing_fit_subjects
+  zero_positive_subjects_retained_for_primary_metrics: [8, 6, 18]
+
+arms:
+  fixed_single_node_rich:
+    count: 4
+    input: own_rich_features_plus_own_availability
+    model: node_specific_ridge_logistic
+  round_robin_single_node_rich:
+    input: current_public_segment_position
+  train_ranked_availability_single_node_rich:
+    input: current_availability_and_outer_train_fixed_node_ranking
+  train_selected_whole_control:
+    selection: lowest_outer_train_macro_error_whole_control
+  available_probability_mean:
+    input: four_node_specific_rich_probabilities_and_availability
+    admission_eligible: false
+  all_node_low_rate_direct:
+    input: concatenated_four_node_low_rate_features_and_availability
+    model: ridge_logistic_linear_probe
+    admission_eligible: false
+  all_node_rich_direct:
+    input: concatenated_four_node_rich_features_and_availability
+    model: ridge_logistic_linear_probe
+    admission_eligible: false
+
+controls:
+  conservative_reference: lowest_outer_oof_macro_error_whole_single_node_or_schedule_arm
+  no_per_subject_or_metric_stitching: true
+  all_models_use_same_labels_weighting_solver_and_threshold_grid: true
+  all_node_sensing_identical: true
+
+work:
+  low_rate_scalar_encoding_bytes: 4
+  rich_scalar_encoding_bytes: 4
+  probability_encoding_bytes: 2
+  availability_encoding_bytes_per_node: 1
+  accounting: analytic_scalars_bytes_and_macs_not_energy_or_measured_latency
+
+gate:
+  minimum_relative_macro_error_gain: 0.10
+  minimum_subject_wins: 8
+  require_paired_macro_error_interval_lower_above_zero: true
+  maximum_brier_increase: 0.02
+  maximum_event_bearing_onset_delay_increase_seconds: 0.50
+  maximum_false_alarms_per_non_fog_minute_increase: 0.10
+  if_low_rate_passes: open_task_aware_quantized_distributed_code_pilot
+  if_only_rich_or_mean_passes: open_rich_to_tiny_complementary_code_pilot
+  if_all_fail: close_linear_task_fusion_and_research_nonlinear_or_source_pivot
+
+boundaries:
+  fit_subjects_only: true
+  nonfit_outcomes_decoded_by_runner: false
+  all_fogstar_nonfit_outcomes_already_consumed: true
+  no_fresh_fogstar_confirmation_claim: true
+  fusion_arms_admission_eligible: false
+  communication_bytes_are_analytic_not_measured: true
+  measured_energy_or_latency: false
+  clinical_claim: false
+  role_claim: false
+  spatial_deployment_claim: false
+  simulator_firmware_or_hardware_used: false
+
+output_json: outputs/p1r_fogstar/fogstar_direct_task_fusion_pilot_v1.json

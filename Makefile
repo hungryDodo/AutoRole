@@ -62,6 +62,7 @@ UNIT_TESTS := \
 	tests/test_fogstar_paid_router.py \
 	tests/test_fogstar_paid_router_confirmation.py \
 	tests/test_fogstar_expert_correctness.py \
+	tests/test_fogstar_task_fusion.py \
 	tests/test_fogstar_persistent_router.py \
 	tests/test_memory_planner.py \
 	tests/test_int8_golden.py \
