@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T00:42:00-07:00"
+updated_at: "2026-09-02T01:25:57-07:00"
 status: ACTIVE
-phase: P1R_MESSAGE_AWARE_RUNTIME_PILOT
+phase: P1R_MESSAGE_AWARE_RUNTIME_GENERALITY
 branch: research/p1-data-semantics-20260901
-head: 7ee19c23350cb1935ac5ec841ee4d79cbfac4472
+head: 04c43e291e9aba213b07a511c11b142138461314
 active_thesis: >-
   Task-A spatial selection, conditional wearable responsibility and the current FlockLab
   acquisition formulation are all below their prospective opportunity gates. The retained
@@ -15,15 +15,16 @@ active_thesis: >-
   reusable signal is now system-side. Prior one-board runtime positives of 0.8303x and 0.7062x
   came from one retired seed-8821 structured controller, while an additional planner lowering
   achieved only 0.9982x and failed. Those numbers cannot establish a current or general Runtime
-  contribution. The current firmware nevertheless exposes a distinct testable mechanism absent
-  from the old planner result: repeated ragged mailbox rows, exact int8 message microbatching,
-  static lifetime reuse and multi-rate heads. Primary TinyML runtimes already establish graph-wide
-  memory scheduling and kernel/memory co-design, so novelty requires message-driven execution and
-  cross-artifact evidence, not generic SRAM reuse or SMLAD. The bounded next test is therefore a
-  deterministic no-RF nRF52840 profile across two independently trained tracked Q7 artifacts,
-  matched scalar/direct/CMSIS kernels and full-mailbox batch-1/batch-2 execution. If exact batch-2
-  speedup does not reach 5% on both artifacts, close message-aware Runtime as a paper route and
-  resume literature-led task search without further kernel tuning.
+  contribution. A clean no-RF node-2 pilot now validates one distinct mechanism: batching two
+  mailbox rows inside the CMSIS message encoder preserves exact output and reduces median/p95
+  autorole_step cycles by 7.282%/7.283% on current_q7 and 6.401%/6.400% on trajectory_q7. It adds
+  only 32 B Flash and 320 B static RAM and keeps the worst profiled step at 1.290 ms. This passes the
+  prospective two-artifact gate, but both artifacts use the same message input/embed dimensions,
+  so it is not yet cross-shape generality. Primary TinyML runtimes already cover graph-wide memory
+  scheduling, interpreter portability, dynamic-network compilation and sparse kernels. The next
+  question is narrower and prospective: does exact message-row batching retain at least 5%
+  median/p95 benefit across small/current/wide message encoders as valid mailbox occupancy changes,
+  before investing in a compiler pass or modern-runtime comparison?
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -79,6 +80,7 @@ supported_claims:
   - Finite-count-aware selection over 2,376 exact models and 120 sampled recipes selects the retained six-relay recipe exactly and changes December loss by 0.00%; the remaining sparse-probe gap is not explained by subset size, ridge, posterior or causal smoothing choice.
   - The selected rank-6 alternating low-rank estimator gains only 1.729% on December with 4/6 seed wins and interval [-1.703%,4.440%]; privileged previous-full-state scheduling reaches only 4.055% with exact selected values and -0.009% with real probes, while the current 252-subset oracle retains 9.021%.
   - The selected two-stage current-probe recipe gains 3.090% over uniform-periodic-c2 on December with 6/6 seed wins, interval [1.233%,4.557%], 48.45% identity separation and exact work, but fails the frozen 5% mean-loss gate; its 5.44%/5.77% post-outcome gain in the hardest 25%/20% steps is hypothesis-generating only.
+  - A clean node-2 no-RF pilot over 12 boots and 24,576 scored rows finds exact CMSIS batch-2 median/p95 reductions of 7.282%/7.283% and 6.401%/6.400% on two tracked Q7 artifacts, with 32 B Flash and 320 B static-RAM growth; this supports a bounded generality audit, not a general Runtime, BLE, energy or task-quality claim.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -120,10 +122,9 @@ rejected_claims:
   - Fixed complementary rotation or a recursive rank-3/rank-6 prior-state estimator recovers the current subset opportunity; the strongest selected recipe gains only 1.729% and fails every robustness gate except identity/work.
   - The bounded two-stage current-probe recipe passes its seed, interval, identity and work checks but does not meet the predeclared 5% mean-loss threshold; its retained result is a strict REJECT at 3.090%.
 unresolved_claims:
-  - Whether the two-stage mechanism's 5.44%/5.77% effect in the consumed 25%/20% loss tails replicates under a predeclared risk objective on a genuinely fresh month.
-  - Whether CVaR/outage reduction is due to paid current evidence rather than mean-loss metric selection, identity leakage, or one unusually favorable snapshot.
-  - Whether a later legal-local implementation can carry the compressed shared-link state and route commands within the already modeled control traffic.
-  - Whether native reliability-change intervals offer a stronger deployable task if the fresh risk objective also fails.
+  - Whether the measured batch-2 benefit survives distinct message input/embed widths rather than only two weight sets with one shared message shape.
+  - Whether benefit follows valid mailbox cardinality strongly enough to justify a message-aware lowering instead of a fixed hand-written batch choice.
+  - Whether a later compiler/runtime comparison, measured energy and representative task models can support a systems contribution beyond this no-RF kernel pilot.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
@@ -162,6 +163,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-flocklab-finite-count-aware-compressed-probe-20260901
   - autorole-p1r-flocklab-rotating-measurement-opportunity-20260901
   - autorole-p1r-flocklab-two-stage-current-probe-20260901
+  - autorole-p1r-message-aware-runtime-two-artifact-pilot-20260902
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -391,34 +393,46 @@ method_sources:
     accessed: "2026-09-02"
     supports: CMSIS-NN establishes optimized Cortex-M neural kernels as a strong runtime and energy baseline rather than an AutoRole-specific contribution.
     consequence: Compare exact scalar, direct-SMLAD and CMSIS executions and attribute any additional gain specifically to mailbox-row batching.
+  - url: https://proceedings.mlsys.org/paper_files/paper/2021/hash/6c44dc73014d66ba49b28d483a8f8b0d-Abstract.html
+    accessed: "2026-09-02"
+    supports: TensorFlow Lite Micro provides a portable interpreter-based embedded inference baseline with low resource requirements and small runtime overhead.
+    consequence: If the shape audit passes, compare the message-aware AOT path with a matched TFLM/CMSIS implementation rather than only custom scalar code.
+  - url: https://proceedings.mlsys.org/paper_files/paper/2021/hash/5b47430e24a5a1f9fe21f0e8eb814131-Abstract.html
+    accessed: "2026-09-02"
+    supports: Nimble treats control flow, dynamic data structures and dynamic tensor shapes as compiler/runtime concerns, but evaluates CPU/GPU-class platforms rather than bare-metal MCUs.
+    consequence: Frame AutoRole's open question as bounded variable-cardinality execution on an MCU, not the invention of dynamic-network compilation.
+  - url: https://proceedings.mlsys.org/paper_files/paper/2025/hash/8cb5b08f912600de3de07c6503599ba8-Abstract-Conference.html
+    accessed: "2026-09-02"
+    supports: Recent MCU sparse-kernel work achieves complete-network speedups by extending a compiler with specialized kernels, establishing kernel-plus-compiler evaluation as the relevant systems standard.
+    consequence: Require cross-shape results and a reusable lowering decision before escalating the current hand-written batch implementation into a Runtime contribution.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Message-aware microbatching yields a repeatable runtime benefit because full mailboxes reuse the same message-encoder weights across independent rows.
-    smallest_test: Run a deterministic no-RF profile on node 2 for two tracked trained Q7 artifacts, comparing CMSIS batch 2 with otherwise identical CMSIS batch 1 under six valid mailbox slots.
-    stop_rule: Require byte-exact final traces and at least 5% median and p95 cycle reduction on both artifacts with bounded Flash/SRAM growth; otherwise close the message-aware Runtime route.
+    hypothesis: Message-row batching amortizes CMSIS setup and shared-weight traversal across distinct message encoder widths, with benefit increasing once at least two mailbox rows are valid.
+    smallest_test: Prospectively compare batch-2 versus batch-1 at occupancies 1, 2, 4 and 6 for small, current and wide Q7 message shapes on the same node-2 cycle profile.
+    stop_rule: Require exact outputs and at least 5% median/p95 gain at occupancy 6 on all three shapes, plus nonnegative median gain at occupancy 2 and 4; otherwise narrow or close the mechanism.
   - rank: 2
-    hypothesis: Kernel choice is shape-dependent, so direct SMLAD or scalar execution may remain stronger than CMSIS on the small current model even when batching helps the repeated message rows.
-    smallest_test: Measure matched scalar, direct-SMLAD, CMSIS batch-1 and CMSIS batch-2 profiles with identical artifacts, inputs, compiler, board and cycle source.
-    stop_rule: Do not claim a general runtime if one fixed kernel does not form a cross-artifact Pareto improvement or if gains are only library overhead effects.
+    hypothesis: A static shape/cardinality rule can select row batch size without outcome tuning and form a reusable compiler lowering for set/message encoders.
+    smallest_test: Use only the prospective shape/occupancy matrix to test a deterministic rule, then validate it on tracked task artifacts and at least one structurally different set encoder before a compiler implementation.
+    stop_rule: Do not build a compiler pass if the optimal choice is unstable, effect size is under 5%, or gains disappear against matched TFLM/CMSIS execution.
   - rank: 3
     hypothesis: "If the runtime pilot is weak, the negative task evidence still points to a different research need: objectives whose causal observations align with downstream value rather than thresholded proxy faults or static-saturated reconstruction."
     smallest_test: Search primary work on value-of-information sensing, message-age-aware control and distributed belief compression, then test one route with an explicit illegal opportunity ceiling before implementing a learner.
     stop_rule: Admit a new task only when the illegal ceiling exceeds 15% and a legal analytic reference recovers at least 8% under matched work; otherwise continue ranked adjacent search.
 current_experiment:
-  id: message-aware-runtime-two-artifact-pilot-v1
-  hypothesis: Exact row batching can amortize repeated message-encoder weight traversal enough to produce a cross-artifact nRF52840 latency benefit beyond generic CMSIS kernel selection.
-  failure_mechanism: Existing 5.60% batch evidence covers one model/board context, while old 0.8303x and 0.7062x runtime results use a retired controller and the next planner optimization failed at 0.9982x.
-  smallest_decisive_experiment: Build a standalone deterministic runtime profile that times only autorole_step with six valid mailbox slots, then run paired batch-1/batch-2 boots for both tracked trained Q7 headers and scalar/direct context arms.
-  information_set: Public generated headers, deterministic sensor/mailbox fixtures, exact firmware outputs and board cycle telemetry only; no task labels, BLE, PPK2, energy or outcome-selected workload.
-  primary_metric: Per-artifact CMSIS batch-2 to batch-1 median and p95 autorole_step cycle ratios, with exact final checksum and Flash/SRAM bounds.
-  matched_baseline: Identical CMSIS tile-64 batch-1 build; scalar and direct-SMLAD are whole-arm context baselines, never stitched by metric.
-  criterion: Continue only if both artifacts are byte-exact and batch 2 improves both median and p95 by at least 5%, without more than 1 KiB SRAM or 5 KiB Flash growth and with every step below 20 ms.
-  maximum_pilot_cost: Two tracked artifacts, four kernel/batch arms, at most two boots per arm on existing node 2, 64 warmups and 2048 scored steps; CPU1 build/capture only, no BLE, PPK2, training, NAS or external data.
-  last_decision: CLOSE_FLOCKLAB_FRESH_RISK_PREFREEZE_AND_OPEN_BOUNDED_RUNTIME_PILOT
+  id: message-aware-runtime-shape-occupancy-audit-v1
+  hypothesis: The passed full-mailbox effect reflects reusable row amortization rather than one 12x16 message-layer shape or one trained parameter realization.
+  failure_mechanism: The two passed artifacts differ in sensor/task dimensions and weights but share message_dim=8, meta_dim=4, msg_embed_dim=16 and max_neighbors=6.
+  smallest_decisive_experiment: Generate deterministic non-task benchmark headers for small/current/wide message encoders, then measure exact batch-1/batch-2 profiles at 1/2/4/6 valid rows with the frozen tile and cycle cut.
+  information_set: Public shape recipes, deterministic initialized Q7 weights, deterministic mailbox/sensor fixtures and node-2 cycle telemetry only; no labels, test data, training, BLE, PPK2 or outcome-selected shape.
+  primary_metric: Per-shape and per-occupancy batch-2/batch-1 median and nearest-rank p95 cycle ratios, exact checksum, Flash/SRAM delta and maximum step time.
+  matched_baseline: Same generated header, occupancy, tile-64 CMSIS kernel, compiler, board and fixture with only AUTOROLE_CMSIS_MESSAGE_BATCH changed from 1 to 2.
+  criterion: At occupancy 6 all three predeclared shapes must be exact and improve median and p95 by at least 5%; occupancies 2 and 4 must have nonnegative median gain; RAM growth must stay at most 1 KiB and every step below 20 ms.
+  maximum_pilot_cost: Three predeclared shapes by four occupancies by two batches, one boot and 2048 scored rows per cell on existing node 2; no batch-size sweep, task data, training, BLE, PPK2, energy or fresh evaluation.
+  last_decision: PASS_TWO_ARTIFACT_MESSAGE_BATCH_GATE_AND_OPEN_SHAPE_OCCUPANCY_AUDIT
 hard_blockers: []
 independent_work_available:
-  - Implement and validate the deterministic no-RF runtime profile application.
-  - Run the bounded node-2 two-artifact kernel/message-batch matrix.
-  - Continue primary-literature search for a task-level successor if the runtime gate fails.
+  - Implement deterministic synthetic shape generation and the fixed 24-cell shape/occupancy runner.
+  - Run the bounded node-2 matrix and compare against the retained two-artifact positive.
+  - If it passes, design a reusable lowering and matched TFLM/CMSIS baseline; if it fails, resume literature-led task search.
 next_action: >-
-  Add the deterministic no-RF runtime profile app and strict parser tests, build all fixed arms from the two tracked headers, then execute the bounded node-2 matrix. Do not download or inspect January, train a model, run BLE/PPK2 or expand the kernel search before this gate is decided.
+  Validate and index the retained two-artifact result, commit the positive checkpoint, then implement the fixed small/current/wide by 1/2/4/6 occupancy batch-1/batch-2 audit. Do not tune batch size, train a model, download January, or run BLE/PPK2/energy before this generality gate is decided.
