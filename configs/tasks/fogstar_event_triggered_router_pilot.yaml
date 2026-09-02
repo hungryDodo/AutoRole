@@ -1,0 +1,138 @@
+schema: autorole.fogstar-event-triggered-risk-cache-pilot.v5
+task_id: fogstar-local-risk-innovation-persistent-cache-v5
+description: >-
+  Development-only successor to the rejected fixed-cadence hold. Every node computes its own
+  current low-rate risk, but transmits one byte only when its quantized risk changes enough, local
+  availability changes, or a bounded refresh age expires. The coordinator selects one rich path
+  from delivered updates and persistent cached bids. This tests communication and responsibility
+  persistence, not sensing, energy, clinical, spatial, radio, or deployment claims.
+
+parent:
+  result: outputs/p1r_fogstar/fogstar_persistent_router_pilot_v4.json
+  sha256: 715df859bffa3d601f077d8f854b6c8762b626c724f712f81bc44a0f37cad6fc
+  expected_decision: REJECT_PERSISTENT_CADENCE_TRANSLATE_DIRECT_MECHANISM
+  expected_direct_arm: direct_bid_every_window
+  expected_fixed_cadence_arm: persistent_held_reporter
+
+source:
+  sensor_file: _downloads/sensor_data.csv
+  sensor_sha256: 888875133fef386affddd0a5864f122d527d8d7bc588a69905cc0871bef53477
+  expected_rows: 329027
+  sampling_rate_hz: 60
+  nodes: [ankleL, ankleR, back, wrist]
+
+split:
+  fit_subjects: [3, 8, 17, 9, 12, 22, 19, 1, 4, 6, 18]
+  tune_subjects: [7, 16, 10, 13, 14]
+  test_subjects: [21, 15, 20, 5, 11, 2]
+  commitment_sha256: bf4984337959e6e1710d136cbf4d5d53bb8a22a2667b2d70da81610529e8fd2f
+  test_outcomes_opened: false
+
+window:
+  history_samples: 120
+  stride_samples: 30
+  target_samples: 30
+  decision_cut: end_of_history_before_optional_bid_and_rich_compute
+  reset_unit: [subjectID, sessionID, taskID, timestamp_gap]
+  no_cross_reset_windows: true
+
+features:
+  rich_per_channel:
+    - observed_fraction
+    - mean
+    - standard_deviation
+    - root_mean_square
+    - first_difference_root_mean_square
+    - log_power_0_5_to_3_hz
+    - log_power_3_to_8_hz
+  router_per_channel:
+    - observed_fraction
+    - mean
+    - standard_deviation
+    - root_mean_square
+    - first_difference_root_mean_square
+  router_downsample_every_n: 8
+  node_available_minimum_history_complete: 0.50
+  node_available_minimum_target_complete: 0.80
+
+models:
+  rich:
+    family: shared_ridge_logistic_newton
+    ridge: 1.0
+    maximum_iterations: 40
+    convergence_tolerance: 1.0e-8
+    probability_clip: [1.0e-6, 0.999999]
+    threshold_grid: [0.05, 0.95, 0.01]
+  risk:
+    family: shared_ridge_fit_subject_loso_rich_loss
+    ridge: 1.0
+    bid_levels: 255
+    unavailable_code: 255
+    placement_input: one_hot_bias_only_no_feature_interactions
+
+fit_selection:
+  risk_predictions: outer_loso_with_inner_loso_rich_loss_targets
+  nested_rich_solver: deterministic_backtracking_newton_same_objective
+  nested_rich_maximum_iterations: 80
+  nested_rich_convergence_tolerance: 1.0e-8
+  delta_code_candidates: [4, 8, 16, 32, 64]
+  maximum_age_candidates_windows: [2, 4, 8, 16]
+  maximum_relative_fit_brier_increase_vs_direct: 0.02
+  selection: minimum_bid_messages_then_action_changes_then_brier_then_lexicographic
+
+protocol:
+  trigger: availability_change_or_absolute_code_delta_or_maximum_age
+  segment_start_transmits_all_nodes: true
+  successful_same_window_delivery_analytic: true
+  coordinator_state: last_delivered_code_and_availability_per_node
+  candidate_uses_persistent_cache: true
+  no_cache_ablation_uses_identical_transmission_mask: true
+  no_cache_fallback: fit_selected_static_node_when_no_current_update
+  bid_bytes_per_transmission: 1
+  availability_bits_per_transmission: 1
+
+arms:
+  direct: exact_parent_bid_every_window
+  candidate: event_triggered_persistent_cache
+  state_ablation: same_transmissions_current_updates_only_no_cache
+  fixed_cadence_control: exact_parent_fit_selected_cadence_8
+  static_controls: all_four_fixed_nodes
+  conservative_reference: post_outcome_best_whole_fixed_node
+  no_metric_or_work_stitching: true
+
+work:
+  all_node_sensing_identical: true
+  all_node_low_rate_risk_compute_each_window_for_direct_and_candidate: true
+  rich_nodes_per_window: 1
+  rich_report_bytes_per_window: 2
+  costs_are_analytic_operation_and_payload_proxies: true
+  communication_reduction_only: true
+  no_sensing_compute_energy_or_measured_latency_savings_claim: true
+
+gate:
+  minimum_direct_gain_retained_fraction: 0.90
+  minimum_subject_wins_vs_static: 4
+  minimum_bid_work_reduction: 0.50
+  minimum_action_change_reduction: 0.25
+  minimum_cache_ablation_relative_brier_gain: 0.05
+  minimum_cache_ablation_subject_wins: 4
+  maximum_onset_delay_increase_vs_direct_seconds: 0.50
+  maximum_false_alarm_rate_increase_vs_direct: 0.10
+  require_parent_direct_and_fixed_exact_reproduction: true
+  require_identical_candidate_ablation_transmissions_and_work: true
+  require_test_outcomes_unopened: true
+  if_passed: go_spatial_event_trigger_translation_and_frozen_test_design
+  if_cache_attribution_fails: retain_event_trigger_without_persistent_cache_claim
+  if_task_retention_fails: reject_wearable_persistence_retain_direct_value_gate
+
+boundaries:
+  development_only: true
+  test_or_confirmatory_used: false
+  sensing_or_compute_savings_claim: false
+  measured_energy_or_latency: false
+  clinical_claim: false
+  spatial_deployment_claim: false
+  persistent_role_claim: false
+  simulator_or_hardware_used: false
+
+output_json: outputs/p1r_fogstar/fogstar_event_triggered_router_pilot_v5.json

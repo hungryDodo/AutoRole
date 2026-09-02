@@ -46,6 +46,7 @@ UNIT_TESTS := \
 	tests/test_export.py \
 	tests/test_fog_star.py \
 	tests/test_fogstar_event_opportunity.py \
+	tests/test_fogstar_event_triggered_router.py \
 	tests/test_fogstar_paid_router.py \
 	tests/test_fogstar_persistent_router.py \
 	tests/test_memory_planner.py \

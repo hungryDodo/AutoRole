@@ -40,6 +40,12 @@ state, a matched reset-state ablation, exact reproduction of the parent direct b
 action invariance, analytic work accounting, and a non-writing CLI. This is development evidence
 only; the tests neither open held-out subjects nor establish a deployed role or energy claim.
 
+The FoG-STAR event-triggered-router tests lock local-only risk-change/max-age messages, segment and
+availability resets, nested fit-only trigger selection, a same-transmission coordinator-cache
+ablation, exact parent direct/fixed reproduction, outcome-poison invariance, and a non-writing CLI.
+Every node still pays low-rate risk compute each window, so this layer tests only communication and
+action persistence; it does not claim sensing, compute, measured energy, spatial deployment or roles.
+
 The July-frozen FlockLab selected-route rule, decision cut, matched modeled work, privileged
 diagnostic boundary, and non-writing CLI are unit tests in
 `test_p1r_flocklab_cross_month.py`. Exact public-archive identity and common-roster parsing are
