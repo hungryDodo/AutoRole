@@ -1,0 +1,111 @@
+schema: autorole.fogstar-calibrated-late-fusion-pilot.v1
+task_id: fogstar-fit-only-cross-fitted-calibrated-late-fusion-v1
+purpose: >-
+  Test whether inner-subject out-of-fold calibration and probability-level fusion convert the
+  prior late-fusion Brier signal into robust outer-subject event detection. This fit-only pilot is
+  not deployable communication, clinical, role, spatial, energy, latency, firmware or hardware evidence.
+
+source:
+  dataset_id: fog_star
+  sensor_file: _downloads/sensor_data.csv
+  sensor_sha256: 888875133fef386affddd0a5864f122d527d8d7bc588a69905cc0871bef53477
+  expected_rows: 329027
+  nodes: [ankleL, ankleR, back, wrist]
+
+parent:
+  config_path: configs/tasks/fogstar_direct_task_fusion_pilot.yaml
+  config_sha256: 30397176c060d5b9155bb8fa70052053de9f2270f6f41d8c5b66acdf398d627c
+  raw_result: outputs/p1r_fogstar/fogstar_direct_task_fusion_pilot_v1.json
+  raw_result_sha256: 74aea3397d5667cb4571a3072ec051559e6d3f05b9b782562edd8de361960e27
+  unchanged_window_features_labels_and_outer_subject_roster: true
+
+evaluation:
+  outer_subjects: [3, 8, 17, 9, 12, 22, 19, 1, 4, 6, 18]
+  outer_method: strict_outer_subject_loso
+  inner_method: strict_inner_subject_loso_on_each_outer_train_roster
+  inner_folds_per_outer: 10
+  tune_subjects_used: false
+  test_subjects_used: false
+  threshold_fit: inner_oof_subject_balanced_macro_error
+  threshold_grid: [0.05, 0.95, 0.01]
+  zero_positive_subjects_retained_for_primary_metrics: [8, 6, 18]
+  onset_denominator: all_and_only_8_predeclared_event_bearing_fit_subjects
+  paired_interval: subject_level_student_t_95_df10
+  calibration_metrics: [subject_balanced_brier, subject_balanced_log_loss, subject_balanced_ece_10_equal_width]
+
+node_models:
+  input: own_rich_features_plus_own_availability
+  family: node_specific_equal_subject_ridge_logistic
+  ridge: 1.0
+  solver: damped_newton_armijo_backtracking
+  armijo: 1.0e-4
+  minimum_step: 9.313225746154785e-10
+  maximum_iterations: 40
+  convergence_tolerance: 1.0e-8
+  probability_clip: [1.0e-6, 0.999999]
+
+calibration:
+  family: platt_ridge_logistic
+  input: clipped_node_logit_plus_availability
+  fitted_on: inner_subject_oof_predictions_only
+  ridge: 1.0
+  no_outer_subject_feature_or_label_access: true
+
+arms:
+  raw_fixed_nodes: 4
+  calibrated_fixed_nodes: 4
+  train_selected_raw_fixed:
+    selection: lowest_inner_oof_macro_error
+  train_selected_calibrated_fixed:
+    selection: lowest_inner_oof_macro_error
+  uncalibrated_probability_mean:
+    admission_eligible: false
+  calibrated_probability_mean:
+    admission_eligible: false
+  oof_logistic_stacker:
+    input: four_calibrated_probabilities_plus_four_availability_bits
+    family: ridge_logistic
+    admission_eligible: false
+  minimax_safe_convex_shrinkage:
+    endpoints: [train_selected_calibrated_fixed, calibrated_probability_mean]
+    alpha_grid: [0.0, 0.25, 0.5, 0.75, 1.0]
+    selection: lowest_worst_inner_subject_macro_then_mean_macro_then_smaller_alpha
+    admission_eligible: false
+
+controls:
+  conservative_reference: lowest_outer_oof_macro_error_whole_raw_or_calibrated_fixed_arm
+  no_per_subject_or_metric_stitching: true
+  candidate_meta_models_and_thresholds_use_inner_oof_rows_only: true
+  all_node_sensing_identical: true
+
+work:
+  probability_encoding_bytes: 2
+  availability_encoding_bytes_per_node: 1
+  accounting: analytic_bytes_features_and_macs_not_energy_or_measured_latency
+
+gate:
+  minimum_relative_macro_error_gain: 0.10
+  minimum_subject_wins: 8
+  require_paired_macro_error_interval_lower_above_zero: true
+  maximum_brier_increase: 0.02
+  maximum_event_bearing_onset_delay_increase_seconds: 0.50
+  maximum_false_alarms_per_non_fog_minute_increase: 0.10
+  safe_shrinkage_worst_subject_macro_not_above_reference: true
+  if_stacker_or_shrinkage_passes: open_quantized_paid_probability_fusion
+  if_only_mean_passes: open_fixed_late_fusion_compression
+  if_all_fail: close_fogstar_late_fusion_adaptation_and_pivot_real_task
+
+boundaries:
+  fit_subjects_only: true
+  nonfit_outcomes_decoded_by_runner: false
+  all_fogstar_nonfit_outcomes_already_consumed: true
+  no_fresh_fogstar_confirmation_claim: true
+  all_fusion_arms_admission_eligible: false
+  communication_and_compute_are_analytic_proxies: true
+  measured_energy_or_latency: false
+  clinical_claim: false
+  role_claim: false
+  spatial_deployment_claim: false
+  simulator_firmware_or_hardware_used: false
+
+output_json: outputs/p1r_fogstar/fogstar_calibrated_late_fusion_pilot_v1.json

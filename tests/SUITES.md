@@ -113,6 +113,12 @@ the eight-subject onset denominator alongside all eleven primary subjects, analy
 whole reference, and a non-writing CLI. Fusion arms are information ceilings and do not establish
 paid communication, deployment, clinical, role, measured latency/energy, firmware, or hardware.
 
+The FoG-STAR calibrated-late-fusion tests lock outer/inner subject separation, inner-OOF node
+probabilities, Platt calibration, a four-probability stacker, minimax convex shrinkage, held-label
+poison invariance, complete primary/onset denominators, one whole fixed reference, analytic
+12-byte/window accounting, and a non-writing CLI. The pilot remains an unaccounted information
+diagnostic and does not establish paid communication, deployment, clinical, role, energy or hardware.
+
 The FoG-STAR persistent-router unit tests lock outer-LOSO fit-only cadence selection, held reporter
 state, a matched reset-state ablation, exact reproduction of the parent direct bidder, tune-outcome
 action invariance, analytic work accounting, and a non-writing CLI. This is development evidence
