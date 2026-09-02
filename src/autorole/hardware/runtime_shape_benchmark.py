@@ -53,7 +53,9 @@ OCCUPANCIES = (1, 2, 4, 6)
 BATCHES = (1, 2)
 
 
-def _shape_config(spec: RuntimeShapeSpec) -> dict[str, Any]:
+def _shape_config(spec: RuntimeShapeSpec, *, max_neighbors: int) -> dict[str, Any]:
+    if max_neighbors <= 0:
+        raise ValueError("max_neighbors must be positive")
     config = deepcopy(load_config("configs/qat_q7_smoke.yaml"))
     config["seed"] = spec.seed
     config["model"].update(
@@ -67,19 +69,28 @@ def _shape_config(spec: RuntimeShapeSpec) -> dict[str, Any]:
         role_count=5,
         meta_dim=4,
     )
-    config["graph"]["max_neighbors"] = max(OCCUPANCIES)
-    config["hardware"]["max_mailbox_neighbors"] = max(OCCUPANCIES)
+    config["graph"]["max_neighbors"] = max_neighbors
+    config["hardware"]["max_mailbox_neighbors"] = max_neighbors
     return config
 
 
-def materialize_runtime_shapes(root: Path) -> tuple[MaterializedRuntimeShape, ...]:
+def materialize_runtime_shape_specs(
+    root: Path,
+    specs: tuple[RuntimeShapeSpec, ...],
+    *,
+    max_neighbors: int,
+) -> tuple[MaterializedRuntimeShape, ...]:
     root = root.resolve()
+    if not specs or len({spec.label for spec in specs}) != len(specs):
+        raise ValueError("runtime shape roster must be nonempty with unique labels")
+    if max_neighbors <= 0:
+        raise ValueError("max_neighbors must be positive")
     if root.exists() and (root.is_symlink() or not root.is_dir()):
         raise ValueError("runtime shape root must be a real directory")
     root.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
     rows = []
-    for spec in SHAPES:
+    for spec in specs:
         directory = root / spec.label
         if directory.exists() and (directory.is_symlink() or not directory.is_dir()):
             raise ValueError(f"unsafe runtime shape directory: {directory}")
@@ -88,7 +99,7 @@ def materialize_runtime_shapes(root: Path) -> tuple[MaterializedRuntimeShape, ..
         header = directory / "weights_autorole.h"
         if checkpoint.is_symlink() or header.is_symlink():
             raise ValueError("runtime shape artifacts must not be symlinks")
-        config = _shape_config(spec)
+        config = _shape_config(spec, max_neighbors=max_neighbors)
         torch.manual_seed(spec.seed)
         model = AutoRoleCell(config)
         torch.save(
@@ -116,6 +127,14 @@ def materialize_runtime_shapes(root: Path) -> tuple[MaterializedRuntimeShape, ..
             )
         )
     return tuple(rows)
+
+
+def materialize_runtime_shapes(root: Path) -> tuple[MaterializedRuntimeShape, ...]:
+    return materialize_runtime_shape_specs(
+        root,
+        SHAPES,
+        max_neighbors=max(OCCUPANCIES),
+    )
 
 
 def summarize_shape_occupancy_matrix(
@@ -261,6 +280,7 @@ __all__ = [
     "SHAPES",
     "MaterializedRuntimeShape",
     "RuntimeShapeSpec",
+    "materialize_runtime_shape_specs",
     "materialize_runtime_shapes",
     "summarize_shape_occupancy_matrix",
 ]

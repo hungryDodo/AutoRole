@@ -112,6 +112,8 @@ INTEGRATION_TESTS := \
 	tests/test_replay_topology.py
 
 HARDWARE_TESTS := \
+	tests/test_runtime_operator_cost_validation.py \
+	tests/test_message_aware_operator_cost_validation_runner.py \
 	tests/test_runtime_operator_cost_model.py \
 	tests/test_message_aware_schedule_rule_runner.py \
 	tests/test_message_aware_operator_transfer_runner.py \
@@ -169,10 +171,10 @@ compile:
 	$(THREAD_ENV) $(UV) run python -m compileall -q src scripts
 
 index:
-	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 247
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 249
 
 index-local:
-	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 247 --require-local
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 249 --require-local
 
 test-unit:
 	$(THREAD_ENV) $(UV) run pytest -q $(UNIT_TESTS)

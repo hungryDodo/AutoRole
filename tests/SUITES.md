@@ -104,6 +104,10 @@ the ten batch-2/batch-4 cells, and 30-boot bracket order without touching a boar
 The operator-call cost-model diagnostic is hardware-host because it consumes retained no-RF cycle
 profiles. Its tests fit only the pre-rule frontier, score the already-consumed held-out cells, and
 keep dry-run non-writing; the retrospective result cannot count as prospective runtime evidence.
+The prospective operator cost-model validation is hardware-host because its reducer and runner
+freeze two new deterministic shapes, one- and two-layer operators, a batch-2/batch-4 bracket, and
+the already-fitted two coefficients. Tests materialize deterministic headers and inspect build
+commands, but never flash a board or write retained evidence.
 
 Every retained `test_*.py` file belongs to exactly one list in the root `Makefile`. Repository
 hygiene fails on an unclassified or multiply classified test, so `test-long` is not a catch-all

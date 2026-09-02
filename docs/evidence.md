@@ -42,14 +42,14 @@ contain those ignored files, so metadata validation and local-byte validation ar
 Validate schema, IDs, hashes, sizes, and any locally present files:
 
 ```bash
-uv run python scripts/evidence/validate_experiment_index.py --expect-rows 243
+uv run python scripts/evidence/validate_experiment_index.py --expect-rows 249
 ```
 
 On the evidence workstation, require and hash every raw file:
 
 ```bash
 uv run python scripts/evidence/validate_experiment_index.py \
-  --expect-rows 243 --require-local
+  --expect-rows 249 --require-local
 ```
 
 The validator rejects duplicate JSON keys, duplicate IDs, unsafe paths, conflicting identities,

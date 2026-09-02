@@ -476,7 +476,7 @@ current_experiment:
   primary_metric: Absolute median and p95 saved-cycle prediction error, sign, one-versus-two-layer ordering, exact checksums, bracket stability, Flash/SRAM delta and maximum step time.
   matched_baseline: Same new artifact, operator, occupancy, compiler, board and fixture with two bracketing batch-2 boots around batch-4.
   criterion: All eight cells must have positive actual savings, median and p95 absolute prediction error at most 96 cycles, correct one/two-layer ordering, exact output, batch2 bracket within 2%, added SRAM at most 1 KiB, Flash at most 5 KiB and every step below 20 ms.
-  maximum_pilot_cost: Two new shapes by two operator depths by two occupancies, eight batch-2/batch-4 builds and 24 boots of 2048 rows; no other width, batch, task, training, RF, PPK2 or energy.
+  maximum_pilot_cost: Two new shapes by two operator depths by two occupancies, 16 batch-2/batch-4 builds and 24 boots of 2048 rows; no other width, batch, task, training, RF, PPK2 or energy.
   last_decision: RETROSPECTIVE_MODEL_IDENTIFIED_FREEZE_NEW_SHAPES
 hard_blockers: []
 independent_work_available:
