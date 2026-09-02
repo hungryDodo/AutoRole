@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T23:24:46-07:00"
+updated_at: "2026-09-01T23:59:25-07:00"
 status: ACTIVE
-phase: P1R_FLOCKLAB_TWO_STAGE_CURRENT_PROBE_ALLOCATION_PILOT
+phase: P1R_FLOCKLAB_FRESH_RISK_TASK_PREFREEZE
 branch: research/p1-data-semantics-20260901
-head: 780f907effea623024464886510adc0e46258601
+head: f9e30d2a528a44ac45bca57e45de231cf606b02b
 active_thesis: >-
   The Daphnet conditional-responsibility route is closed at the current task boundary: even a
   patient-local ridge residual selected by blocked calibration validation loses 9.10% to the
@@ -28,12 +28,17 @@ active_thesis: >-
   December, with 4/6 seed wins and an interval crossing zero. Even privileged previous-full-matrix
   scheduling gains only 4.055% with exact selected values and -0.009% with real probes, despite
   changing subsets on 72.73% of steps. Cross-time sparse reconstruction is therefore closed under
-  this task. However, the noncausal current 252-subset oracle still gains 9.021%. Useful probe
-  locations are current-state dependent but not predictable from prior full state. The next route
-  changes the action timing: spend a small first-stage scan across all ten shared links, then
-  allocate the remaining probes within the same step to currently ambiguous/high-value relays.
-  This keeps the 32-probe and 3,264-transmission budgets but tests current value-of-information
-  allocation rather than another static or rotating completion model.
+  this task. The noncausal current 252-subset oracle still gains 9.021%, but the bounded two-stage
+  scan-then-focus successor reaches only 3.090% mean gain and strictly misses its frozen 5% gate.
+  Its effect is nevertheless stable across 6/6 seed blocks, has a positive [1.233%,4.557%]
+  interval, improves an equal-cost uniform-current control by 1.336%, and is strongly
+  identity-dependent. A post-outcome diagnostic further localizes 5.44%/5.77% improvement to the
+  hardest 25%/20% reference-loss steps, while the hardest 10% falls back to 2.97%. This does not
+  rescue the consumed result or authorize a changed metric. It changes the next scientific
+  question from average link reconstruction to a fresh, train-thresholded reliability-risk task:
+  can paid current probing reduce CVaR/outage exposure under native link degradation without
+  worsening mean loss or work? January 2020 remains unopened until its official outer identity,
+  task metric, roster, baselines and one-run gate are frozen.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -88,6 +93,7 @@ supported_claims:
   - The chronological six-relay compressed probe lowers December loss by 3.783% at exact 3,264-transmission work with 6/6 seed wins, a positive [1.541%,5.549%] six-block interval and 30.88% wrong-identity separation; its exact-current-subset ceiling gains 6.697%.
   - Finite-count-aware selection over 2,376 exact models and 120 sampled recipes selects the retained six-relay recipe exactly and changes December loss by 0.00%; the remaining sparse-probe gap is not explained by subset size, ridge, posterior or causal smoothing choice.
   - The selected rank-6 alternating low-rank estimator gains only 1.729% on December with 4/6 seed wins and interval [-1.703%,4.440%]; privileged previous-full-state scheduling reaches only 4.055% with exact selected values and -0.009% with real probes, while the current 252-subset oracle retains 9.021%.
+  - The selected two-stage current-probe recipe gains 3.090% over uniform-periodic-c2 on December with 6/6 seed wins, interval [1.233%,4.557%], 48.45% identity separation and exact work, but fails the frozen 5% mean-loss gate; its 5.44%/5.77% post-outcome gain in the hardest 25%/20% steps is hypothesis-generating only.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -127,11 +133,12 @@ rejected_claims:
   - Selecting a six-relay compression model on noiseless subset inputs is sufficient to meet the 5% sampled-probe gate; the retained sampled gain is only 3.783%.
   - Bounded static finite-count-aware subset/model selection recovers the remaining 1.217-point gap to the 5% gate; it reproduces the retained recipe and loss exactly.
   - Fixed complementary rotation or a recursive rank-3/rank-6 prior-state estimator recovers the current subset opportunity; the strongest selected recipe gains only 1.729% and fails every robustness gate except identity/work.
+  - The bounded two-stage current-probe recipe passes its seed, interval, identity and work checks but does not meet the predeclared 5% mean-loss threshold; its retained result is a strict REJECT at 3.090%.
 unresolved_claims:
-  - Whether a two-stage same-step scan-then-focus allocation can recover at least 5% of the 9.021% current action-space opportunity using only paid Bernoulli outcomes.
-  - Which train/validation-fitted value-of-information score best allocates the second-stage probes without current hidden links or validation outcomes.
+  - Whether the two-stage mechanism's 5.44%/5.77% effect in the consumed 25%/20% loss tails replicates under a predeclared risk objective on a genuinely fresh month.
+  - Whether CVaR/outage reduction is due to paid current evidence rather than mean-loss metric selection, identity leakage, or one unusually favorable snapshot.
   - Whether a later legal-local implementation can carry the compressed shared-link state and route commands within the already modeled control traffic.
-  - Whether the route should pivot from expected delivery reconstruction to fault/change detection if same-step adaptive probing also fails.
+  - Whether native reliability-change intervals offer a stronger deployable task if the fresh risk objective also fails.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
@@ -169,6 +176,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-flocklab-chronological-compressed-probe-20260901
   - autorole-p1r-flocklab-finite-count-aware-compressed-probe-20260901
   - autorole-p1r-flocklab-rotating-measurement-opportunity-20260901
+  - autorole-p1r-flocklab-two-stage-current-probe-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -378,34 +386,42 @@ method_sources:
     accessed: "2026-09-01"
     supports: Fixed-budget best-arm identification can improve identification by allocating more samples to arms with greater uncertainty instead of sampling uniformly.
     consequence: Test one two-stage Bernoulli probe allocation that scans all relays then directs the remaining fixed budget using only stage-one posterior uncertainty and route relevance.
+  - url: https://proceedings.mlr.press/v202/wang23m.html
+    accessed: "2026-09-01"
+    supports: CVaR gives a principled objective for risk-sensitive sequential decisions by averaging adverse outcome tails rather than replacing them with an outcome-selected subset.
+    consequence: Freeze a worst-20-percent loss CVaR and a train-defined outage threshold before opening January, while retaining mean-loss and exact-work noninferiority guards.
+  - url: https://zenodo.org/records/3731498
+    accessed: "2026-09-01"
+    supports: The final official FlockLab release adds November 2019 through March 2020; its January preprocessed archive is 1,177,174 bytes with MD5 5799126d43d45c8b544f6b0b8715b84f.
+    consequence: Freeze that outer identity and perform a structure-only January preflight before any policy metric, preserving January as the new risk-task evaluation boundary.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A cheap same-step scan can reveal which relays are currently decision-relevant, allowing the remaining fixed probes to reduce selection error that no prior-state schedule can predict.
-    smallest_test: Allocate two probes to each of ten relays, then select one of three frozen route-ambiguity/variance rules for the remaining twelve probes on November and evaluate once on December.
-    stop_rule: Require 5% gain, 5/6 seed wins, a positive block interval, identity separation and exact 32-probe work; otherwise reject two-stage current allocation.
+    hypothesis: Paid current probing has material value specifically for native moderate-severity reliability loss, even though it is too weak for an average reconstruction claim.
+    smallest_test: Freeze CVaR20, a prior-month reference-loss outage threshold and the unchanged selected two-stage recipe, then evaluate once on structurally valid January SKY snapshots.
+    stop_rule: Require at least 5% CVaR20 improvement, 5/6 seed wins, positive block interval, mean-loss noninferiority, no worse outage rate and exact work; otherwise reject the risk-task pivot.
   - rank: 2
-    hypothesis: The downstream task values separating the best route from its nearest backup, not reconstructing all ten links; a decision-focused allocation should outperform posterior variance alone.
-    smallest_test: Compare route-margin, posterior-variance and incidence-weighted uncertainty within the same bounded November selector, with identical stage-one draws and packet counts.
-    stop_rule: Keep only the validation-selected whole recipe; do not tune per validation seed or use current unprobed route loss.
+    hypothesis: Native link-degradation intervals are persistent enough that a train-defined fault/recovery objective offers more opportunity than per-snapshot expected delivery.
+    smallest_test: On consumed months only, measure event prevalence, duration and an illegal label-only recovery ceiling using thresholds fitted before each evaluated month.
+    stop_rule: Do not implement a detector unless events have a nontrivial full denominator, persistence and at least 10% label-only task headroom.
   - rank: 3
-    hypothesis: If even same-step adaptive probes fail, expected-loss routing is too smooth a target and native abrupt reliability/change detection may be the stronger task.
-    smallest_test: After the two-stage pilot only, quantify train-defined native link-drop event prevalence, persistence and a label-only ceiling before implementing a detector.
-    stop_rule: Do not inject synthetic events or reuse reconstruction loss as a change-detection result.
+    hypothesis: If neither fresh tail risk nor native fault recovery is material, the remaining FlockLab signal is an engineering monitoring tradeoff rather than an adaptive-role contribution.
+    smallest_test: Decompose probe-control burden, application deliveries and tail failures across the retained complete arms without adding a learner or simulator.
+    stop_rule: Close the link route if no fresh task/work Pareto signal remains, then research a substantively different adjacent route rather than tuning this mechanism.
 current_experiment:
-  id: flocklab-two-stage-current-probe-allocation-consumed-v1
-  hypothesis: Within-step causal probe adaptation can recover current subset value that past-state rotation cannot predict.
-  failure_mechanism: The full current action oracle gains 9.021%, but a fixed pair oracle gains 2.975% and privileged previous-state scheduling gains only 4.055% exact/-0.009% sampled; subset identity must be inferred from current paid evidence.
-  smallest_decisive_experiment: Use 20 fixed first-stage probes (two per relay), allocate the remaining 12 by one of three November-selected analytic scores, then route using the resulting Jeffreys posteriors on December.
-  information_set: Stage two sees only stage-one successes/counts, July-fit first-hop means, public pools and prior held state. Current unprobed outcomes and downstream task outcomes remain scorer-only.
-  primary_metric: December whole-reference gain and block interval at exact work, with seed wins, wrong-identity separation, allocation concentration, route-selection accuracy diagnostic and uniform-32 comparison.
-  matched_baseline: Uniform periodic c2 plus static, round-robin, local-feedback, reset KL-UCB/KL-UCB+, and always-probe whole arms; no metric/work stitching.
-  criterion: Require at least 5% gain, 5/6 wins, positive block interval, at least 10% wrong-identity separation and exact 3,264-transmission work; otherwise pivot tasks without widening the rule family.
-  maximum_pilot_cost: Three analytic allocation scores, at most three focus widths and two prior weights selected on six November seeds, then one December replay on six frozen seeds, CPU1; no January/later, learner, simulator, Q7, firmware or hardware.
-  last_decision: CLOSE_ROTATING_SPARSE_RECONSTRUCTION_WITH_CURRENT_ACTION_ORACLE_RETAINED
+  id: flocklab-january-risk-task-structure-prefreeze-v1
+  hypothesis: The robust consumed two-stage effect reflects lower adverse reliability exposure rather than a broad mean-loss improvement.
+  failure_mechanism: Mean loss dilutes a 5.44%/5.77% effect in the hardest 25%/20% steps, but posthoc tail slicing and the single large step-15 improvement cannot support a claim.
+  smallest_decisive_experiment: Freeze January archive identity, inspect only archive members/headers/common roster/counts, then commit a one-run risk-task config before computing policy outcomes.
+  information_set: Official Zenodo metadata plus archive structure only; no January PRR values, policy losses, recipe selection or threshold fitting before the final config is frozen.
+  primary_metric: Structural readiness now; later the frozen January CVaR20 and train-thresholded outage rate with mean-loss/work guards.
+  matched_baseline: Unchanged uniform-periodic-c2 whole arm and the unchanged December-selected two-stage recipe; no outcome-selected reference or per-metric stitching.
+  criterion: Structure must retain a source-valid common SKY roster and enough complete snapshots for six contiguous blocks; the later scientific gate is at least 5% CVaR20 gain, 5/6 wins, positive interval, mean/outage noninferiority and exact work.
+  maximum_pilot_cost: One 1,177,174-byte official archive download, structure-only preflight, then one CPU1 January replay after a second clean commit; no recipe sweep, learner, simulator, Q7, firmware, BLE, energy or hardware.
+  last_decision: REJECT_TWO_STAGE_MEAN_LOSS_BUT_OPEN_FRESH_RISK_TASK_PREFREEZE
 hard_blockers: []
 independent_work_available:
-  - Implement and self-review the bounded two-stage same-step probe allocation pilot.
-  - If it fails, audit native reliability-change events before choosing the next task.
+  - Freeze and validate the official January archive identity without policy inspection.
+  - Establish the fresh CVaR/outage task and one-run gate before reading January link values.
   - Continue literature-guided adjacent-route search independently of any negative result.
 next_action: >-
-  Index the rotating-measurement negative, then implement a two-stage scan-then-focus Bernoulli probe pilot selected only on November and evaluated once on consumed December. Preserve exact work and do not open January/later, simulator, Q7, firmware or hardware.
+  Validate the indexed two-stage negative, commit the state transition, then add a January structure-only preflight bound to the official 1,177,174-byte archive and MD5. Do not compute any January policy metric until the risk-task metric, roster, baselines and one-run gate are frozen in a clean commit.
