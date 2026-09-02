@@ -74,9 +74,11 @@ def _fill_topk(entries: Mapping[int, int], k: int, fallback: tuple[int, ...]) ->
 
 
 class _Tracker:
-    def __init__(self, coords: np.ndarray, k: int, fallback: tuple[int, ...]) -> None:
+    def __init__(
+        self, coords: np.ndarray, k: int, fallback: tuple[int, ...], cadence: int,
+    ) -> None:
         self.coords = np.asarray(coords, dtype=np.float64)
-        self.k, self.fallback = k, fallback
+        self.k, self.fallback, self.cadence = k, fallback, cadence
         self.previous: np.ndarray | None = None
         self.velocity = np.zeros(2, dtype=np.float64)
 
@@ -107,8 +109,8 @@ class _Tracker:
 
     def _select_center(self, center: np.ndarray) -> tuple[int, ...]:
         if self.previous is not None:
-            self.velocity = center - self.previous
-        prediction = center + self.velocity
+            self.velocity = (center - self.previous) / self.cadence
+        prediction = center + self.velocity * (self.cadence + 1.0) / 2.0
         self.previous = center
         ranking = np.argsort(
             np.linalg.norm(self.coords - prediction, axis=1), kind="stable"
@@ -272,8 +274,12 @@ def run_protocol(
     *, k: int, static: tuple[int, ...], sentinels: tuple[int, ...], trigger_code: int,
     transport_config: Mapping[str, object], loss_config: Mapping[str, object], seed: int,
     wrong_coordinate_permutation: np.ndarray | None = None,
+    cadence: int = 1,
 ) -> ProtocolResult:
-    if codes.shape[1] != tree.node_count or len(static) != k or len(codes) < 2:
+    if (
+        codes.shape[1] != tree.node_count or len(static) != k or len(codes) < 2
+        or type(cadence) is not int or cadence < 1
+    ):
         raise ValueError("protocol inputs differ from the frozen node/time/budget shape")
     loss = BurstLossConfig(**{name: loss_config[name] for name in (
         "good_drop_probability", "bad_drop_probability", "good_to_bad_probability",
@@ -292,11 +298,16 @@ def run_protocol(
         if wrong_coordinate_permutation is None:
             raise ValueError("wrong-coordinate arm requires its frozen permutation")
         ranking_coords = ranking_coords[np.asarray(wrong_coordinate_permutation, dtype=np.int64)]
-    tracker = _Tracker(ranking_coords, k, static)
+    tracker = _Tracker(ranking_coords, k, static, cadence)
     requested, realized, up_latencies, down_latencies = [], [], [], []
     adds = multiplies = compares = 0
     sentinel_set = frozenset(sentinels)
+    held_requested, held_realized = static, static
     for step in range(len(codes) - 1):
+        if step % cadence:
+            requested.append(held_requested), realized.append(held_realized)
+            up_latencies.append(0), down_latencies.append(0)
+            continue
         row = codes[step]
         if arm in ("fixed_sentinel_tracker", "routed_individual_topk", "routed_individual_tracker"):
             scores, up_latency = _individual_uplink(
@@ -328,6 +339,7 @@ def run_protocol(
         )
         if up_latency + down_latency > int(transport_config["deadline_us"]):
             raise RuntimeError("analytic finite-hop protocol exceeded its frozen step deadline")
+        held_requested, held_realized = selected, delivered
         requested.append(selected), realized.append(delivered)
         up_latencies.append(up_latency), down_latencies.append(down_latency)
     action_bytes = json_action_bytes(requested, realized)

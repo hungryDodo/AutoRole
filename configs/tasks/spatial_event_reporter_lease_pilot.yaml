@@ -1,0 +1,123 @@
+schema: autorole.spatial-event-reporter-lease-pilot.v1
+task_id: native-freiburg-moving-gaussian-fit-selected-reporter-lease-v1
+description: >-
+  Development-only successor to the paid finite-hop pilot. It selects a fixed reporter-lease
+  cadence on three non-evaluation synthetic event tapes, then evaluates that cadence once on the
+  five already-consumed Freiburg validation event tapes. The purpose is to test whether explicit
+  multirate responsibility amortizes uplink and assignment traffic while retaining spatial task
+  value. A positive result is a mechanism pilot, not a learned-role or deployment claim.
+
+base_pilot:
+  path: configs/tasks/spatial_event_finite_hop_pilot.yaml
+  sha256: 6976f8ff425bf4dfd8f519dd00cff1076a3465cca8eda2999fdf0f4acf1a2917
+  raw_evidence_id: autorole-p1r-spatial-event-finite-hop-v1-20260902
+  source: freiburg_weather
+  test_partition_used: false
+
+effective_cells:
+  - {density: native_full, budget_id: fixed_k_4, expected_k: 4}
+  - {density: native_full, budget_id: fixed_fraction_20pct, expected_k: 8}
+  - {density: geometry_farthest_half, budget_id: fixed_k_4, expected_k: 4}
+excluded_alias: geometry_farthest_half/fixed_fraction_20pct_equals_fixed_k_4
+effective_cell_rationale: do_not_double_weight_identical_effective_actions
+
+cadence_fit:
+  event_seeds: [202609201, 202609211, 202609219]
+  background: zero_background_event_signal_only
+  availability: all_nodes_available
+  transport_profile: no_loss
+  candidates: [2, 4, 8]
+  reference_cadence: 1
+  select: largest_candidate_meeting_all_fit_guards
+  minimum_task_gain_retained_vs_cadence_1: 0.90
+  minimum_tx_plus_rx_frame_reduction_vs_cadence_1: 0.50
+  minimum_passing_fit_seeds: 2
+  fit_seed_count: 3
+  minimum_passing_effective_cells_per_seed: 2
+  effective_cells_per_seed: 3
+  no_validation_outcome_used_for_selection: true
+
+validation:
+  event_seeds: [202609223, 202609233, 202609241, 202609251, 202609263]
+  background: native_validation
+  transport_profiles: [no_loss, synthetic_stress]
+  selected_cadence_is_frozen_before_validation: true
+  maximum_effective_cells: 30
+
+lease_semantics:
+  decision_steps: step_modulo_cadence_equals_zero
+  source_step_t_assignment_targets: t_plus_1_through_t_plus_cadence
+  node_state: one_expiring_reporter_lease_boolean_and_public_expiry_step
+  renewal: full_replacement_at_next_decision_step
+  missed_new_assignment: previous_lease_expires_and_node_remains_inactive
+  nondecision_steps: no_uplink_no_assignment_and_held_reporter_set
+  tracker_velocity: center_delta_divided_by_cadence
+  tracker_target: midpoint_of_next_lease_interval
+  low_rate_sensing: all_nodes_every_step_unchanged
+  rich_sensing_budget: at_most_k_nodes_each_target_step
+  unpriced_durable_state: false
+
+arms:
+  candidate: selected_cadence_spatial_moment_tree
+  matched_message_controls:
+    - selected_cadence_routed_individual_tracker
+    - selected_cadence_exact_tree_topk
+    - selected_cadence_wrong_coordinate_moment_tree
+    - selected_cadence_fixed_sentinel_tracker
+  persistence_reference: cadence_1_spatial_moment_tree
+  task_references: [train_static, round_robin]
+  diagnostic: ideal_coordinator_tracker
+  exact_topk_and_tree_aggregation_are_prior_art_controls: true
+
+fit_and_gate_metrics:
+  task: one_minus_realized_event_mass_over_target_step_top_k_event_mass
+  task_gain_retained: candidate_gain_over_whole_static_reference_divided_by_cadence_1_gain
+  communication: total_tx_plus_rx_frame_bytes_including_data_ack_and_retries
+  report_phases_separately: [uplink, assignment]
+  report_additional:
+    - task_loss
+    - active_target_steps
+    - assignment_failures
+    - attempts
+    - retries
+    - scheduled_receive_window_us
+    - p95_uplink_latency_us
+    - p95_assignment_latency_us
+    - action_change_rate
+    - mean_reporter_dwell_steps
+
+validation_gate:
+  primary_profile: no_loss
+  minimum_task_gain_vs_whole_static_reference: 0.10
+  minimum_cadence_1_gain_retained: 0.80
+  minimum_tx_plus_rx_frame_reduction_vs_cadence_1: 0.25
+  minimum_gain_over_wrong_coordinates: 0.05
+  minimum_passing_validation_seeds: 4
+  validation_seed_count: 5
+  minimum_passing_effective_cells_per_seed: 2
+  effective_cells_per_seed: 3
+  same_cadence_moment_vs_routed_and_exact_are_reported_not_hidden: true
+  stress_profile_is_rework_diagnostic_not_primary_gate: true
+  if_passes: proceed_to_event_triggered_renewal_and_matched_reset_state_ablation
+  if_task_fails: replace_fixed_cadence_with_distributed_predicted_region_wake
+  if_task_passes_but_controls_dominate: retain_lease_mechanism_and_drop_moment_novelty
+  if_no_fit_cadence_passes: stop_before_validation_and_research_event_triggered_renewal
+
+method_sources:
+  - https://doi.org/10.1155/2012/515906
+  - https://doi.org/10.1109/TMC.2012.44
+  - https://doi.org/10.1016/j.comnet.2009.03.009
+  - https://www.usenix.org/legacy/publications/library/proceedings/osdi02/tech/full_papers/madden/madden_html/paperhtml.html
+
+boundaries:
+  development_only: true
+  consumed_validation_replay: true
+  synthetic_event_truth: true
+  native_event_claim: false
+  measured_radio_or_energy: false
+  learner_or_CTDE_used: false
+  role_necessity_claim: false
+  simulator_firmware_or_hardware_used: false
+  fixed_cadence_value_is_not_autonomous_role_intelligence: true
+
+output_json: outputs/p1r_spatial/spatial_event_reporter_lease_pilot_v1.json

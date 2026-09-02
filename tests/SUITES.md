@@ -38,6 +38,13 @@ already-consumed validation split and synthetic event truth. It is an analytic n
 transport pilot, not measured radio, energy, native-event, learner, role, firmware, or hardware
 evidence.
 
+The reporter-lease unit tests lock validation-blind cadence fitting, the strongest whole
+static/round-robin fit reference, full-replacement lease expiry, matched same-cadence controls,
+the three unique effective density/budget cells, fail-closed gain retention, and a non-writing
+CLI. The explicit run reuses consumed Freiburg validation events and tests a fixed multirate
+control mechanism; it is not autonomous role intelligence, a native event, a learner, measured
+radio/energy, simulator, firmware, or hardware evidence.
+
 FoG-STAR source identity, outcome-blind subject routing, native NaN retention and reset-safe
 development parsing are unit tests in `test_fog_star.py`. They use synthetic CSV rows and never
 open the retained test-subject outcomes; real-source profiling is an explicit evidence command.

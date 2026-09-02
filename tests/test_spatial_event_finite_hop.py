@@ -139,6 +139,54 @@ def test_wrong_coordinate_transport_pairs_uplink_but_cannot_change_payload_size(
         assert native.work["totals"][field] == wrong.work["totals"][field]
 
 
+def test_reporter_lease_holds_actions_and_amortizes_both_protocol_phases() -> None:
+    coords = _source(nodes=12).coords_xy
+    tree = build_geometry_tree(coords, neighbors=5, maximum_hops=3)
+    scores = np.zeros((17, 12), dtype=np.float64)
+    scores[:, 8:12] = 7.0
+    codes = one_byte_scores(scores, np.ones_like(scores, dtype=bool))
+    common = dict(
+        arm="spatial_moment_tree", codes=codes, tree=tree, coords=coords,
+        k=4, static=(0, 1, 2, 3), sentinels=(0, 1), trigger_code=51,
+        transport_config=CONFIG["transport"],
+        loss_config=CONFIG["transport"]["profiles"]["no_loss"], seed=77,
+    )
+    direct = run_protocol(cadence=1, **common)
+    assert direct == run_protocol(**common)
+    leased = run_protocol(cadence=4, **common)
+    assert all(
+        len(set(leased.requested_actions[start : start + 4])) == 1
+        for start in range(0, len(leased.requested_actions), 4)
+    )
+    assert leased.rich_sensing_requests == direct.rich_sensing_requests
+    assert leased.rich_sensing_realized == direct.rich_sensing_realized
+    for phase in ("uplink_work", "assignment_work"):
+        assert getattr(leased, phase)["totals"]["tx_frame_bytes"] < (
+            getattr(direct, phase)["totals"]["tx_frame_bytes"]
+        )
+
+
+def test_reporter_lease_replaces_instead_of_resurrecting_a_prior_realized_set() -> None:
+    coords = np.random.default_rng(10).normal(size=(12, 2)) * 20.0
+    tree = build_geometry_tree(coords, neighbors=5, maximum_hops=3)
+    scores = np.zeros((13, 12), dtype=np.float64)
+    scores[:, 8:12] = 7.0
+    loss = {
+        "good_drop_probability": 0.45, "bad_drop_probability": 0.45,
+        "good_to_bad_probability": 0.0, "bad_to_good_probability": 1.0,
+        "initial_bad": False,
+    }
+    result = run_protocol(
+        "spatial_moment_tree", one_byte_scores(scores, np.ones_like(scores, dtype=bool)),
+        tree, coords, k=4, static=(0, 1, 2, 3), sentinels=(0, 1), trigger_code=51,
+        transport_config=CONFIG["transport"], loss_config=loss, seed=5, cadence=4,
+    )
+    assert result.realized_actions[:4] == (result.realized_actions[0],) * 4
+    assert result.realized_actions[4:8] == (result.realized_actions[4],) * 4
+    assert result.realized_actions[0] != result.realized_actions[4]
+    assert set(result.realized_actions[0]) - set(result.realized_actions[4])
+
+
 def test_cli_dry_run_is_nonwriting() -> None:
     before = OUTPUT.read_bytes() if OUTPUT.exists() else None
     completed = subprocess.run(
