@@ -1,0 +1,49 @@
+schema: autorole.daphnet-patient-calibration-transfer-diagnostic.v1
+task_id: daphnet-patient-calibration-recipe-transfer-diagnostic-v1
+description: >-
+  Recompute every frozen patient-calibration recipe and distinguish recipe-family capacity from
+  calibration-to-later-session selection failure without introducing a new learner or action.
+
+data:
+  archive_relpath: daphnet_fog/_downloads/daphnet+freezing+of+gait.zip
+  opened_subjects: [1, 2, 3, 4, 5, 6]
+  evaluation_subjects: [1, 2, 3, 5, 6]
+  excluded_subjects:
+    4: no_later_recording
+  expected_event_bearing_evaluation_subjects: [1, 2, 3, 5]
+  expected_no_event_evaluation_subjects: [6]
+  reserved_subjects: [7, 8, 9, 10]
+  epoch_samples: 64
+  active_samples: 16
+  block_epochs: 4
+
+frozen_adapter:
+  config_path: configs/tasks/daphnet_patient_calibrated_selective_adapter.yaml
+  config_sha256: 25f1ad231a5be1ae3e707300296a2c0e73451213adfb8cdcbaf3ddc904875c0a
+  result_path: outputs/p1r_daphnet/daphnet_patient_calibrated_selective_adapter_v1.json
+  result_sha256: 2279bd97bda09d1d5c067aafb795620115c9839b5ff0403c9d9a8d32dd806cfb
+  candidate_count: 32
+  require_exact_selected_recipe_and_schedule_reproduction: true
+
+diagnostic:
+  report_every_frozen_recipe: true
+  calibration_metric: full_schedule_loss
+  evaluation_metric: full_schedule_loss
+  rank_measure: spearman_with_average_ties
+  illegal_global_recipe_oracle: true
+  illegal_subjectwise_recipe_oracle: true
+  no_new_recipe_model_action_or_data: true
+
+decision:
+  minimum_subjectwise_family_relative_gain: 0.05
+  minimum_subjectwise_family_wins: 4
+  affine_successor_only_if_both_pass: true
+
+scientific_boundary:
+  evaluation_labels_and_counterfactual_losses_used_by_diagnostic: true
+  diagnostic_is_not_action_selector_or_distillation_target: true
+  admission_eligible: false
+  reserved_subjects_opened: false
+  network_q7_hardware_ble_energy: false
+
+output_json: outputs/p1r_daphnet/daphnet_patient_calibration_transfer_diagnostic_v1.json

@@ -56,6 +56,7 @@ UNIT_TESTS := \
 	tests/test_daphnet_patient_calibrated_opportunity.py \
 	tests/test_daphnet_patient_calibrated_reference_audit.py \
 	tests/test_daphnet_patient_calibrated_selective_adapter.py \
+	tests/test_daphnet_patient_calibration_transfer_diagnostic.py \
 	tests/test_provenance.py \
 	tests/test_reconstruction_quantization.py \
 	tests/test_reconstruction_quantization_reporting.py \
