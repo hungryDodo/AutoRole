@@ -61,3 +61,13 @@ def test_runtime_pilot_flash_is_bound_to_the_configured_node2_probe(tmp_path):
 
     assert command[-2:] == ["--dev-id", "001050247589"]
     assert command[command.index("--build-dir") + 1] == str(tmp_path)
+
+
+def test_runtime_pilot_keeps_virtualenv_tools_on_the_build_path(monkeypatch):
+    module = _module()
+    monkeypatch.setattr(module.sys, "executable", "/opt/autorole-venv/bin/python")
+
+    environment = module._environment(Path("/opt/zephyr"))
+
+    assert environment["PATH"].split(module.os.pathsep)[0] == "/opt/autorole-venv/bin"
+    assert environment["ZEPHYR_BASE"] == "/opt/zephyr"

@@ -123,7 +123,7 @@ def _sha256(path: Path) -> str:
 def _environment(zephyr_base: Path) -> dict[str, str]:
     environment = os.environ.copy()
     environment["ZEPHYR_BASE"] = str(zephyr_base)
-    environment["PATH"] = str(Path(sys.executable).resolve().parent) + os.pathsep + environment.get("PATH", "")
+    environment["PATH"] = str(Path(sys.executable).parent) + os.pathsep + environment.get("PATH", "")
     return environment
 
 
