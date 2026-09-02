@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T21:10:00-07:00"
+updated_at: "2026-09-01T21:29:24-07:00"
 status: ACTIVE
 phase: P1R_DAPHNET_PATIENT_CALIBRATION_OPPORTUNITY
 branch: research/p1-data-semantics-20260901
-head: 613e49a4dc5a13807107b59100e46e5b88f571d3
+head: 4403b5950d156012e30d67912fe0da9c8679d9cd
 active_thesis: >-
   Dynamic high-rate responsibility assignment is the strongest surviving Daphnet opportunity.
   The retained exact-work decomposition shows that choosing one responsible body site per block
@@ -17,8 +17,9 @@ active_thesis: >-
   subject-specific static-site differences point to calibration. On five opened subjects with
   disjoint later recordings, a first-recording-calibrated current-label ceiling improves the
   calibrated complete reference by 21.14% with 5/5 overall and 4/4 event-subject wins. Dynamic
-  responsibility therefore remains material after calibration; the next bounded test is one
-  legal patient-calibrated adapter using only the paid prefix at evaluation time.
+  responsibility therefore appears material after calibration. A self-audit then identified a
+  stronger legal fixed-remainder whole reference; the next bounded test measures the ceiling
+  against that reference before any adapter is trained.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -295,6 +296,18 @@ method_sources:
     accessed: "2026-09-01"
     supports: Policy learning with abstention explicitly defers uncertain assignments to a safe default and connects disagreement-based abstention to safe policy improvement under shift.
     consequence: Treat nested static/whole control as an explicit fallback action and select the abstention rule only from cross-fitted outer-subject predictions, never from held outcomes.
+  - url: https://pubmed.ncbi.nlm.nih.gov/28199357/
+    accessed: "2026-09-01"
+    supports: A home FOG study found that adding part of each patient's own labeled data improved the sensitivity/specificity geometric mean of a personalized model by 7.2% over a generic leave-one-out model.
+    consequence: Treat the earliest recording as explicit supervised patient calibration and require evaluation on strictly later recordings rather than increasing cross-subject model capacity.
+  - url: https://proceedings.mlr.press/v162/shah22a.html
+    accessed: "2026-09-01"
+    supports: Selective regression can improve aggregate risk while worsening a subgroup; calibration of conditional mean and variance is central to subgroup-safe abstention.
+    consequence: Keep per-subject and no-event noninferiority gates, calibrate relative site risk before abstention and reject a pooled-only gain.
+  - url: https://www.jmlr.org/papers/volume20/15-192/15-192.pdf
+    accessed: "2026-09-01"
+    supports: Supervised domain adaptation can combine a source sample with a small labeled target-domain sample under regression losses.
+    consequence: Limit target adaptation to the labeled calibration recording and freeze all target-specific parameters before the later-recording evaluation.
 ranked_hypotheses:
   - rank: 1
     hypothesis: A small first-recording calibration of site identity and risk scale can make the paid-prefix selector safely outperform the patient-calibrated complete control on later recordings.
@@ -309,19 +322,20 @@ ranked_hypotheses:
     smallest_test: If the Daphnet ceiling fails, calibrate sensor-level fault duration from train/native missingness, hold severity/duration out, and compare a current-availability oracle with masked static robust fusion under exact K1 rich compute.
     stop_rule: Reject the fault route if the illegal availability-aware ceiling is below 10% or a static robust-fusion model removes all but 5% of the opportunity.
 current_experiment:
-  id: daphnet-patient-calibrated-selective-adapter-v1
-  hypothesis: First-recording calibration can turn the unstable cross-subject paid-prefix scores into a safe later-recording responsibility selector.
-  failure_mechanism: The prior direct/GRU/ensemble policies were trained across subjects and used an uncalibrated global risk scale; subject 3 already selects ankle while most subjects select thigh, and forced cross-subject switches had 32.56%-37.66% seed disagreement.
-  smallest_decisive_experiment: Reuse the fixed nested-LOSO prefix models, estimate only a bounded site/risk calibration and abstention rule from each subject's earliest recording, freeze it, then evaluate all strictly later recordings without recurrent state crossing the recording boundary.
-  information_set: Calibration recording labels and train-fitted counterfactual site losses may fit the adapter; later-recording actions see only the paid one-second prefix and frozen model state. Later labels/losses are scorer-only, subjects 7-10 remain unopened and no free cross-node telemetry is claimed.
-  primary_metric: Subject-balanced whole and remainder Brier loss versus the patient-calibrated complete reference, 5-subject and 4-event-subject wins, no-event noninferiority, switch coverage/precision, seed disagreement and exact site-epoch work.
-  matched_baseline: Each patient's calibration-selected complete fixed/round-robin/periodic control and static prefix site, both frozen before later-recording evaluation.
-  criterion: Continue only for at least 5% aggregate gain, 4/5 overall wins, 3/4 event-bearing wins, no-event noninferiority and exact work; otherwise close the tested Daphnet primary route and move to the held-fault opportunity audit.
-  maximum_pilot_cost: One bounded calibration/selection pass on already opened subjects 1,2,3,5,6, CPU1, no end-to-end retraining or sweep; no subjects 7-10, network, Q7 or hardware.
-  last_decision: PATIENT_CALIBRATED_CEILING_GAIN_21P14_PERCENT_FIVE_OF_FIVE_OPEN_ADAPTER
+  id: daphnet-patient-calibrated-remainder-reference-audit-v1
+  hypothesis: A calibration-selected fixed remainder site is a stronger legal comparator than the prior complete controls, but a material later-recording dynamic responsibility ceiling remains after adding it.
+  failure_mechanism: The 21.14% opportunity reference forced the same complete control through all four epochs; an adapter could appear dynamic by learning a calibration-only prefix/remainder split that should instead be part of the baseline.
+  smallest_decisive_experiment: On each earliest recording select the strongest whole arm across every complete fixed/round-robin/periodic control and all three fixed remainder sites after the calibrated prefix, then compare the current-label remainder oracle only on strictly later recordings.
+  information_set: Calibration labels/losses select the prefix and whole reference; later labels/losses are scorer/oracle-only. No later outcome selects the reference, no state crosses recordings and subjects 7-10 remain unopened.
+  primary_metric: Subject-balanced later-recording loss, reference strengthening versus the old complete control, 5-subject/4-event wins, no-event noninferiority, exact site-epoch work and disjoint recording IDs.
+  matched_baseline: The single calibration-selected strongest whole arm from complete controls plus every fixed prefix/remainder site pair.
+  criterion: Build the patient-calibrated selector only if the stronger-reference oracle still gains at least 10%, wins 4/5 overall and 3/4 event subjects, preserves the no-event subject and exact work; otherwise close this Daphnet task before training.
+  maximum_pilot_cost: One deterministic decoder/evaluator pass on already opened subjects 1,2,3,5,6, CPU1; no learner, sweep, subjects 7-10, network, Q7 or hardware.
+  last_decision: SELF_AUDIT_FOUND_MISSING_FIXED_REMAINDER_WHOLE_REFERENCE
 hard_blockers: []
 independent_work_available:
-  - Research and implement one bounded patient-calibrated legal adapter.
+  - Strengthen the patient-calibrated reference before training an adapter.
+  - If the ceiling survives, implement one bounded patient-calibrated legal adapter.
   - If calibrated opportunity fails, pivot immediately to the strongest untested persistent-fault or adjacent route.
 next_action: >-
-  Index and commit the positive disjoint-recording opportunity, produce the requested 2026-08-20 through 2026-09-01 expert review package, then research and execute one bounded patient-calibrated legal adapter. Do not open subjects 7-10 or hardware.
+  Commit the validated stronger-reference audit implementation and run its one deterministic later-recording ceiling from a clean tree. Train no adapter unless the strengthened gate passes; do not open subjects 7-10 or hardware.

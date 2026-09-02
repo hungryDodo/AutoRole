@@ -35,6 +35,7 @@ checkpoints/
 .researchops/
 /datasets/
 /data/
+AutoRole_expert_progress_*.zip
 *.npz
 *.npy
 *.pt
