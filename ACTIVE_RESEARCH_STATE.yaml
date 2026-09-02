@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T13:49:00-07:00"
+updated_at: "2026-09-01T14:06:00-07:00"
 status: ACTIVE
 phase: P1R_DAPHNET_RESPONSIBILITY_ACTION_FAMILY_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 985af618725baa5b8ecb890ac4393b1239e54dfe
+head: c513686b47e1e35d8a04a84b573da771884c503d
 active_thesis: >-
   Localize Daphnet's 25.12% real-event temporal-allocation opportunity to the action family that
   actually creates it. A passive trigger loses 8.05%; an exact-work paid-probe burst controller
@@ -273,7 +273,6 @@ current_experiment:
   last_decision: ABSOLUTE_FI_BURST_REJECTED_0P21_PERCENT_OVER_DIRECT_SITE_ONLY_DIAGNOSTIC_17P74_PERCENT
 hard_blockers: []
 independent_work_available:
-  - Commit the audited exact-work active-probe negative and action-family diagnosis.
   - Retain the four-family oracle decomposition with full action counts and exact segment-work checks.
   - If single-site responsibility passes, implement one strongest bounded causal-global responsibility teacher before any local learner or hardware path.
 next_action: >-

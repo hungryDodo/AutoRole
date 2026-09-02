@@ -1,0 +1,53 @@
+schema: autorole.daphnet-action-family-opportunity.v1
+task_id: daphnet-action-family-opportunity-decomposition-v1
+description: >-
+  Current-label, admission-ineligible decomposition of Daphnet's exact high-rate budget across
+  responsibility-only, fixed-thigh burst, fixed-thigh pair/burst, and unrestricted subset actions.
+
+data:
+  archive_relpath: daphnet_fog/_downloads/daphnet+freezing+of+gait.zip
+  opened_subjects: [1, 2, 3, 4, 5, 6]
+  reserved_subjects: [7, 8, 9, 10]
+  epoch_samples: 64
+  active_samples: 16
+  block_epochs: 4
+
+decoder:
+  ridge: 0.1
+  shared_masked_decoder: true
+
+prior_evidence:
+  temporal_ceiling:
+    path: outputs/p1r_daphnet/daphnet_temporal_high_rate_allocation_ceiling_v1.json
+    sha256: 6259a09c04d58207f00fc695975c1dc2d0a66c6dda5cf6ab9abc2751a3472380
+    expected_reference_loss: 0.1911997425857159
+    expected_full_oracle_loss: 0.14317857385022023
+  active_probe:
+    path: outputs/p1r_daphnet/daphnet_paid_probe_event_controller_v1.json
+    sha256: b77952b5fbcad39a95c6b1f2b53576ad43d0c4eab15f33242a8bd94bd9f114bd
+
+action_families:
+  single_site_only: [1, 2, 4]
+  thigh_burst: [0, 2, 7]
+  thigh_pair_burst: [0, 2, 6, 7]
+  full_subset: [0, 1, 2, 3, 4, 5, 6, 7]
+
+reference:
+  family: held_subject_best_complete_fixed_round_robin_periodic
+  exact_high_rate_node_blocks_per_source_segment: true
+
+gate:
+  primary_family: single_site_only
+  minimum_relative_gain: 0.10
+  minimum_subject_wins: 5
+  require_exact_reference_work_each_subject: true
+  require_full_family_reproduction_tolerance: 1.0e-12
+
+scientific_boundary:
+  current_labels_and_counterfactual_losses_used: true
+  admission_eligible: false
+  causal_or_deployable: false
+  reserved_subjects_opened: false
+  network_q7_hardware_ble_energy: false
+
+output_json: outputs/p1r_daphnet/daphnet_action_family_opportunity_v1.json
