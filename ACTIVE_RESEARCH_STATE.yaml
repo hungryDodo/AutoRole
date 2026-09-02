@@ -1,17 +1,18 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T14:06:00-07:00"
+updated_at: "2026-09-02T14:24:00-07:00"
 status: PIVOTED
-phase: P1R_BATTLEDIM_CORRELATED_INNOVATION_GRAPH_SIGNATURE
+phase: P1R_BATTLEDIM_MATCHED_FALSE_ALARM_DETECTION_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 877c3b348ed31bc02e677bfdb5eb7810654473d3
+head: 29b514f46d88fc330b493a4a34c81d5c9e1a8d9a
 
 active_thesis: >-
   AutoRole seeks a defensible mechanism by which homogeneous, resource-constrained sensing nodes
   use causal local history and paid messages to adapt sensing, reporting, relaying, compute, sleep,
   or persistent responsibility. The active question is deliberately narrower than a role claim:
   on a real labelled hydraulic-leak task, can fixed deployed pressure nodes dynamically select a
-  small, communication-bounded set of reports whose spatial response pattern improves detection
-  and localization over strong topology-aware static placements? A learner, explicit slow role,
+  small, communication-bounded set of reports that detects a new leak faster at the same false-alarm
+  and report budgets than strong topology-aware static placements? Localization under a strict K4
+  payload budget is now rejected. A learner, explicit slow role,
   nRF52840 deployment, radio, latency, and energy claims remain downstream of mechanism admission.
 
 current_route:
@@ -23,13 +24,13 @@ current_route:
   sensing: all_33_pressure_nodes_each_5_minute_step
   adaptive_axis: reporting_only
   physical_graph: nominal_EPANET_hydraulic_topology_not_measured_radio
-  current_question: distributed_budgeted_priority_reporting_with_graph_signature_decoding
+  current_question: causal_locally_calibrated_ordered_detection_at_matched_false_alarm_rate
   strong_controls:
-    - fit_event_static_K4
+    - fit_detection_static_K4
     - topology_K_center_K4
     - topology_K_median_K4
-    - illegal_all_node_diagnostic
-    - one_week_earlier_placebo
+    - deterministic_round_robin_K4
+    - ideal_all_node_detection_ceiling
   later_only_if_admitted:
     - causal_local_or_finite_hop_learner
     - matched_direct_controller
@@ -43,21 +44,25 @@ supported_claims:
   - On the six validation leaks, that candidate localized at 17.0 mean hydraulic hops versus 15.5 for topology K-center K4, a -9.68% gain with only 2/6 events reaching 15%; the reporting mechanism is rejected.
   - The same candidate reduced censored detection delay from 13.83 to 5.5 five-minute steps with zero failures, and its true-minus-placebo gain was +18.30%; useful event-specific signal exists despite failed localization.
   - Mean validation reporting was 4.075 reports/step, but p95 was 29 and the peak was all 33 nodes; correlated/common-mode pressure changes defeat an independent local threshold.
-  - A post-result engineering-only graph-response diagnostic changed candidate localization from 17.0 to 13.33 mean hops versus 16.5 for topology K-center, suggesting decoder mismatch is material; it is not retained evidence or an admitted result.
+  - The ordered-graph pilot selected scale 4 and 8 priority bins; its exact K4 protocol localized at 20.0 mean hops versus 15.833 for topology K-center, a -26.32% gain with only 1/6 event wins.
+  - The graph decoder was worse than the candidate maximum-sensor decoder (20.0 versus 18.167 hops), while illegal exact top-K4 was still 18.0; broad-sensor decoder headroom does not survive the K4 payload budget.
+  - A post-result engineering diagnostic matching about 5% fit false alarms made the raw ordered detector miss all 6 validation leaks; rolling empirical tail scores also remained worse than K-center across 288/2016/8064-step histories. These diagnostics require one retained matched-false-alarm audit before route closure.
 
 rejected_claims:
   - P1 O2-lite establishes causal headroom for smooth native full-field reconstruction.
   - Freiburg synthetic-event signed-delta aggregation is communication-efficient after counting its rich data plane; native common shocks dominate and the source lacks native event labels.
   - BattLeDIM independent local seasonal-innovation thresholding is a localization- or communication-admissible mechanism.
+  - Ordered priority plus a simple exponential hydraulic graph signature is a K4 localization mechanism; it loses 26.32% to topology K-center and has only 2.97% true-minus-placebo separation.
+  - The unmatched 5.5-versus-13.83-step detection delay is a valid advantage; arm-specific false-alarm calibration removes it in engineering diagnostics.
   - A nominal hydraulic graph is a measured radio topology, and report count is measured bytes, latency, energy, or deployment cost.
   - Faster leak detection by itself establishes adaptive collaboration, role differentiation, or system-level benefit.
   - The illegal all-node oracle or post-hoc graph decoder is deployable evidence.
 
 unresolved_claims:
-  - Whether a train-fitted graph response/dictionary decoder produces robust case-wise localization rather than aggregate-only improvement.
-  - Whether a distributed priority or timer contention rule can cap reporting near K without free global top-K telemetry.
-  - Whether non-transmission and suppressed contenders can be used as censoring information without hidden outcomes.
-  - Whether explicit common-mode estimation needs paid sentinels or can be absorbed by competitive ranking.
+  - Whether a fit-only rolling empirical tail score can produce any matched-false-alarm detection gain under an optimistic collision-free ordered K4 schedule.
+  - Whether a stronger sequential likelihood or local fault statistic has value after the simple rank score is fairly rejected.
+  - Whether BattLeDIM supports controlled sensing or only static coverage once reporting and detection routes are closed.
+  - Whether a different real-source route, especially FlockLab tail reliability with shared causal state, has higher remaining information gain.
   - Whether a reporting mechanism survives held-out 2019 identities after a single frozen development decision.
   - Whether an admitted reporting mechanism needs persistent responsibility state beyond matched direct recurrence.
 
@@ -67,6 +72,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-task-b-fault-recovery-validation-20260901
   - autorole-p1r-spatial-event-triggered-renewal-v1-20260902
   - autorole-p1r-battledim-reporting-opportunity-v1-20260902
+  - autorole-p1r-battledim-ordered-graph-v1-20260902
 
 method_sources:
   - url: https://battledim.ucy.ac.cy/?page_id=30
@@ -99,41 +105,47 @@ method_sources:
   - url: https://doi.org/10.1109/SPAWC.2011.5990389
     supports: A fusion estimator can explicitly incorporate the censoring region implied by non-transmission.
     consequence: This first ordered pilot may ignore silence only as a bounded diagnostic; promotion requires a censor-aware successor.
+  - url: https://arxiv.org/abs/1503.04999
+    supports: Quickest detection under communication constraints must jointly report delay, false alarms, and communication rate.
+    consequence: Revoke the unmatched delay claim and give every arm a fit-only threshold at the same false-alarm target.
+  - url: https://proceedings.mlr.press/v60/ishimtsev17a.html
+    supports: Rolling conformal-style anomaly scores are a practical response to nonstationary univariate streams.
+    consequence: Test only a small fit-selected causal history grid and make no exchangeability or guaranteed-coverage claim.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A graph-response decoder plus distributed priority contention can preserve the event-specific detection signal while eliminating common-mode report storms and outperforming topology-aware static K4 localization.
-    smallest_test: Fit graph kernel/dictionary scale and timer quantization on 8 fit leaks; replay 6 consumed validation leaks with a hard K4 completion budget, causal local scores, collisions/ties, and the same decoder for dynamic and static selectors.
-    stop_rule: Reject this mechanism unless aggregate localization improves at least 15% over every whole static control, at least 5/6 leaks improve by 15%, detection is noninferior, report p95 and peak are bounded by the declared protocol, and true-event specificity exceeds placebo.
+    hypothesis: A causal rolling empirical tail score can remove seasonal scale drift and let an optimistic ordered top-K4 detector beat strong static K4 controls at matched false-alarm and report budgets.
+    smallest_test: Fit one of 288/2016/8064-step local histories and a per-arm 5% pre-onset false-alarm threshold on 8 leaks, then replay the 6 consumed validation identities with exact four-report masks and a decoder-fitted static subset.
+    stop_rule: Reject rank-based ordered detection unless it improves censored delay at least 15%, wins at least 5/6 leaks, has no more failures, and keeps validation false alarms no higher than the strongest whole static arm plus one percentage point.
   - rank: 2
-    hypothesis: If competitive ranking still follows common shocks, paid fixed sentinels can broadcast a delayed common-factor estimate that makes residual innovations spatially discriminative.
-    smallest_test: Add one causal prior-step sentinel summary using the fit-selected topology K-center nodes and compare identical K4 contention with and without that paid message.
-    stop_rule: Drop common-factor messaging if it does not improve case-wise localization enough to repay its extra reports or if same-step privileged subtraction is required.
+    hypothesis: If rank calibration fails, a sequential local likelihood or slope statistic may isolate new leak onsets from persistent concurrent leaks better than instantaneous magnitude.
+    smallest_test: Research and test one fit-only robust Page/windowed-CUSUM statistic under the identical false-alarm and K4 protocol, but only if the rank audit reveals near-threshold casewise signal.
+    stop_rule: Close BattLeDIM reporting/detection if the ideal rank ceiling is dominated and no event has a near-decisive sequential opportunity.
   - rank: 3
-    hypothesis: If localization stays saturated, the robust value is fault/leak detection latency rather than dynamic spatial assignment.
-    smallest_test: Reframe the same frozen leak roster as time-to-detection under matched false-alarm/report budgets and compare static redundancy, analytic event-triggering, and direct adaptive reporting.
-    stop_rule: Pivot only if detection gains are stable across leak identities and severity while localization remains non-admissible; do not preserve a role claim without necessity evidence.
+    hypothesis: Cross-source link-state sharing may be a better remaining route than independent sensor selection because FlockLab retained a causal shared-matrix diagnostic gap after fresh KL-UCB+ failed.
+    smallest_test: If BattLeDIM closes, re-audit only the indexed fresh FlockLab gap and define one paid compressed shared-state pilot against the existing uniform-periodic and EMA controls.
+    stop_rule: Do not return to independent per-source bandits, static probe-grid search, or unopened months without a genuinely distinct paid information mechanism.
 
 current_experiment:
-  id: battledim-distributed-priority-graph-decoder-v1
-  hypothesis: Local innovation rank is more robust to common-mode amplitude than an absolute threshold, while a graph-response dictionary uses the joint spatial pattern discarded by max-sensor decoding.
-  failure_mechanism: Independent thresholds produced p95 29 and peak 33 reports; max-residual localization ignored the spatial response signature and was worse than topology K-center.
-  smallest_decisive_experiment: One fit-only decoder/timer screen followed by one paired replay of the six already-consumed 2018 validation leak identities; no 2019 access.
-  information_set: Each node uses only its current pressure, its causal one-week seasonal prediction, fitted local scale, public node identity/topology, and protocol-observable contention; no current peer value, future value, leak label, or hidden winner list.
-  primary_metric: Hydraulic-hop localization error per leak and aggregate, with detection delay and one-week-placebo specificity as conjunctive guards.
-  work_metrics: [reports_per_step_mean, reports_per_step_p95, reports_per_step_peak, attempted_reports, collisions, contention_rounds]
-  matched_baselines: [fit_event_static_K4, topology_K_center_K4, topology_K_median_K4, local_threshold, illegal_global_top_K_diagnostic]
-  criterion: Fit-only choices; require at least 15% aggregate gain over every whole static control, 5/6 leak-wise 15% wins, noninferior censored detection, bounded reporting under the explicit protocol, and positive true-versus-placebo specificity.
-  maximum_pilot_cost: One 2018 development replay with at most 3 decoder scales and 3 timer/contention variants; no 2019, learner, simulator refactor, firmware, board, BLE, PPK2, or broad sweep.
-  last_decision: REJECT_LOCAL_INNOVATION_DIAGNOSE_COMMON_MODE_AND_GRAPH_DECODER
+  id: battledim-matched-false-alarm-ordered-detection-v1
+  hypothesis: Causal per-node rolling tail calibration, rather than raw innovation magnitude, can retain ordered-report detection value across seasonal distribution drift.
+  failure_mechanism: The apparent raw delay gain compared arm-specific statistics at unmatched false-alarm rates; fixed fit thresholds and cross-sectional extremes shift sharply across the year.
+  smallest_decisive_experiment: One 3-history fit screen, exact fit-only static K4 search, and one replay of the six already-consumed validation leak identities; no 2019 access.
+  information_set: Each node uses only its current causal innovation and its own preceding history; ideal collision-free timers expose only four selected scores to the sink.
+  primary_metric: Censored five-minute detection delay from ten-percent leak onset, with pre-start false-alarm rate, failures, and exact report count as conjunctive guards.
+  work_metrics: [payload_reports_per_step, stop_broadcasts_per_step, ideal_timer_contention_boundary]
+  matched_baselines: [fit_detection_static_K4, topology_K_center_K4, topology_K_median_K4, deterministic_round_robin_K4]
+  criterion: Fit history and every arm threshold on the first 8 identities; require at least 15% aggregate delay gain, 5/6 event wins, no more failures, validation false-alarm rate within one percentage point of the strongest whole static arm, and exactly four reports per step.
+  maximum_pilot_cost: One 2018 development replay over 3 history windows; no 2019, learner, broad detector sweep, simulator, firmware, board, BLE, or PPK2.
+  last_decision: REJECT_K4_LOCALIZATION_GO_MATCHED_FALSE_ALARM_DETECTION_AUDIT
 
 hard_blockers: []
 independent_work_available:
-  - Finish primary-source research on distributed timer/top-K reporting and censor-aware graph decoding.
-  - Implement a deterministic, causally simulable contention protocol with explicit collision and completion accounting.
-  - Use one decoder implementation for every selector and retain topology-aware static whole-arm controls.
+  - Implement the exact matched-false-alarm detection audit with a fit-only static subset and rolling-score poison tests.
+  - Preserve the optimistic collision-free timer boundary so failure cannot be blamed on a weak MAC model.
+  - If rejected, compare remaining indexed routes before choosing one genuinely distinct successor.
 
 next_action: >-
-  Commit the reviewed distributed-priority and graph-response pilot, run it once from a clean tree,
-  independently recompute the retained result, and self-review whether the signal justifies an
-  explicit collision/censoring successor, one paid common-factor message, or a detection-focused pivot.
+  Commit the ordered-graph negative evidence, implement and run the single matched-false-alarm
+  rolling-rank audit, then either test one justified sequential-statistic successor or close this
+  BattLeDIM reporting branch and move to the highest-information distinct real-source route.
