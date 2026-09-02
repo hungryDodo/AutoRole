@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T11:49:00-07:00"
+updated_at: "2026-09-02T12:08:00-07:00"
 status: ACTIVE
-phase: P1R_PHASE_ROBUST_PERSISTENT_SPATIAL_CONTROL
+phase: P1R_EVENT_TRIGGERED_PERSISTENT_SPATIAL_CONTROL
 branch: research/p1-data-semantics-20260901
-head: f6c535e9adcd9d348839820511ef715918df86d3
+head: dcc8ed364bad87c68891f165e184c2613cc2b692
 
 active_thesis: >-
   AutoRole targets homogeneous nRF52840 nodes with one shared quantized model that adapt sensing,
@@ -21,8 +21,8 @@ current_route:
   physical_graph: native_metric_coordinates
   radio_graph: symmetric_native_coordinate_5nn_proxy_not_measured_radio
   data_path_graph: lexicographic_BFS_tree_to_native_coordinate_medoid_H_le_3
-  admitted_mechanism: fit_selected_8_step_reporter_lease_under_aligned_events
-  current_question: phase_robustness_then_event_triggered_lease_renewal
+  admitted_mechanism: fixed_8_step_reporter_lease_as_phase_sensitive_strong_control_only
+  current_question: causal_local_event_triggered_reporter_renewal
   strong_controls:
     - train_availability_weighted_static
     - deterministic_round_robin
@@ -49,6 +49,10 @@ supported_claims:
   - Validation seed 202609263 failed all three cells and retained only 68.49% of cadence-1 gain, so the result is not uniform.
   - The same-cadence moment codec adds little: mean paired frame reduction versus routed bids is 4.74%, while exact top-k has lower aggregate loss/bytes (0.37122/95998 versus 0.37642/108342) and dominates 18/30 cells.
   - A same-cadence fixed-sentinel control remains on the frontier at loss 0.51162 and 45234 mean frame bytes.
+  - The no-refit phase audit reproduced all 120 aligned parent rows exactly and evaluated 960 rows over offsets 0..7.
+  - Only offset 0 passed; gain retention across offsets 0..7 was 82.95%, 38.03%, 45.98%, 51.28%, 57.24%, 62.31%, 67.31%, and 74.17% while frame reduction stayed near 84.7%.
+  - Aggregate retention correlates -0.9969 with wait to the next fixed boundary, isolating response delay as the fixed-lease failure mechanism.
+  - Fixed cadence still beats static task loss in every phase and remains a strong control, but not a phase-general solution.
 
 rejected_claims:
   - Smooth native full-field reconstruction currently supports a dynamic role contribution.
@@ -57,12 +61,13 @@ rejected_claims:
   - Exact top-k, tree aggregation, or the nine-byte moment codec alone is novel.
   - Per-step moment compression is a communication improvement over sparse individual bids.
   - Fixed cadence value by itself establishes autonomous role intelligence or role necessity.
+  - The eight-step fixed lease is phase-robust; only the exactly aligned phase passed the frozen robustness gate.
   - Another threshold/cadence variant on the consumed FoG-STAR roster is the highest-value successor.
   - Runtime speedups establish sensing intelligence.
 
 unresolved_claims:
-  - Whether cadence 8 remains beneficial when event onset is shifted through all eight relative phases instead of being aligned at steps 16/64.
-  - Whether event-triggered renewal can recover off-phase onset loss without giving back the communication reduction.
+  - Whether a train-fit local event trigger can recover off-phase onset loss without giving back the communication reduction.
+  - Whether persistent delivered-score/velocity state adds measurable value beyond the same event messages with state reset.
   - Whether a local sentinel/predicted-region wake control explains the task/work frontier without sink assignments.
   - Whether a legal local learner can approximate an admitted paid teacher without global telemetry.
   - Whether explicit slow responsibility state adds value over a matched recurrent/direct controller.
@@ -76,6 +81,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-opportunity-v2-20260902
   - autorole-p1r-spatial-event-finite-hop-v1-20260902
   - autorole-p1r-spatial-event-reporter-lease-v1-20260902
+  - autorole-p1r-spatial-event-reporter-lease-phase-v1-20260902
 
 method_sources:
   - url: https://jmlr.org/papers/v9/krause08a.html
@@ -108,38 +114,38 @@ method_sources:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: The cadence-8 gain is partly a schedule-alignment artifact because first start, duration, and period are 16, 16, and 64, all divisible by 8.
-    smallest_test: Freeze cadence 8 and shift first event onset through offsets 0..7 on the same five consumed seeds and three unique cells without refitting.
-    stop_rule: Do not promote fixed cadence unless at least 7/8 offsets retain at least 80% of cadence-1 gain and at least 4/5 seeds pass within each accepted phase.
+    hypothesis: Local threshold crossings and score changes can trigger immediate reporter renewal, recovering the 1-7 step fixed-boundary delay while retaining quiet-period savings.
+    smallest_test: Fit one bounded local delta threshold on three fit seeds across all phases, then compare event-triggered persistent tracking with fixed-8, cadence-1, exact-top-k, sentinel, and same-message reset-state controls.
+    stop_rule: Reject event-triggered renewal if fewer than 7/8 phases retain 80% of cadence-1 gain, frame reduction is below 75%, or persistent-state removal returns less than 10% of the gain.
   - rank: 2
-    hypothesis: A causal innovation/uncertainty trigger can renew leases at off-phase onset while keeping long quiet intervals.
-    smallest_test: If phase sensitivity is material, fit one trigger on separate fit tapes and compare event-triggered renewal with fixed-8, cadence-1, exact-top-k, and sentinel controls at matched messages.
-    stop_rule: Reject adaptive renewal if task is not better at matched bytes or if a reset-state ablation retains at least 90% of its improvement.
+    hypothesis: Distributed sentinel plus predicted-neighbor wake may remove the sink assignment bottleneck entirely.
+    smallest_test: If triggered sink renewal passes but is dominated on work, match rich actions and compare train-fit sentinels plus one-hop predicted-region wake on the same phase roster.
+    stop_rule: Drop sink assignment if local wake is task-noninferior with lower frame/listen work; treat the mechanism as prior art unless a distinct learned state adds value.
   - rank: 3
-    hypothesis: Distributed sentinel/predicted-region wake may dominate sink-issued reporter assignments.
-    smallest_test: Match rich actions and compare train-fitted sentinel plus neighbor wake against the best lease on the same phase roster.
-    stop_rule: Drop central assignment if local wake is task-noninferior with lower frame/listen work; retain it as prior art, not novelty.
+    hypothesis: After a legal causal teacher is phase-robust, a shared local recurrent policy can approximate its event belief and responsibility decisions without global telemetry.
+    smallest_test: Distill only the admitted teacher's local value/ranking targets and compare with a matched direct recurrent controller under identical messages and budgets.
+    stop_rule: Drop the learner or explicit-role claim if it cannot close a meaningful teacher gap or if matched direct recurrence is noninferior.
 
 current_experiment:
-  id: reporter-lease-phase-offset-sensitivity-v1
-  hypothesis: A useful persistent lease should not depend on event onset being exactly aligned to its update boundary.
-  failure_mechanism: The positive cadence-8 run used first-start/duration/period 16/16/64, making every onset and termination synchronous with the lease clock.
-  smallest_decisive_experiment: Freeze cadence 8 and evaluate offsets 0..7 with no refit on five consumed validation seeds, three unique cells, and no-loss transport.
-  information_set: Identical paid finite-hop causal scores and delivered summaries; only the exogenous event onset phase changes.
-  primary_metric: Per-offset full active-step task gain and cadence-1 gain retained, with worst-offset and full-roster reporting.
-  work_metrics: [tx_frame_bytes, rx_frame_bytes, attempts, rich_sensing_actions, action_churn, reporter_dwell]
-  matched_baselines: [static, round_robin, cadence_1_moment, cadence_8_exact_topk, cadence_8_fixed_sentinel]
-  criterion: No per-offset fitting; require at least 7/8 offsets with mean task gain at least 10%, cadence-1 gain retention at least 80%, frame reduction at least 75%, and at least 4/5 seeds passing two of three effective cells.
-  maximum_pilot_cost: One no-loss phase diagnostic on already-consumed validation; no stress duplicate, new seed, learner, simulator, firmware, board, or PPK2 action.
-  last_decision: GO_FIXED_REPORTER_LEASE_PHASE_SENSITIVITY_REQUIRED_REJECT_MOMENT_CODEC_NOVELTY
+  id: local-event-triggered-persistent-reporter-renewal-v1
+  hypothesis: Train-fit local innovation events can renew reporter assignments immediately and make the spatial task phase-robust without cadence-1 communication.
+  failure_mechanism: Fixed cadence preserves task only when onset aligns; retention is almost perfectly determined by wait to the next update boundary.
+  smallest_decisive_experiment: Fit a small local score-change threshold roster on three fit seeds and offsets 0..7, then freeze one rule for the five consumed validation seeds and all eight phases.
+  information_set: Each node uses only its own current available uint8 score and local transmit history; the sink uses only delivered one-byte updates, their age, public coordinates, and its prior tracker state.
+  primary_metric: Full active-step event-mass loss, phase-wise cadence-1 gain retention, and same-message persistent-state removed-gain.
+  work_metrics: [origin_payload_bytes, relay_payload_byte_hops, tx_frame_bytes, rx_frame_bytes, attempts, retries, rich_sensing_actions, action_churn]
+  matched_baselines: [static, round_robin, cadence_1_moment, fixed_8_moment, fixed_8_exact_topk, fixed_8_sentinel, same_message_reset_state]
+  criterion: Fit without validation outcomes; require at least 7/8 phases with task gain at least 10%, cadence-1 retention at least 80%, frame reduction at least 75%, and at least 10% aggregate gain removed by the same-message reset-state ablation.
+  maximum_pilot_cost: At most four local delta thresholds on 3 fit seeds x 8 phases, then one consumed-validation replay; no fresh/test, large sweep, learner, simulator, firmware, board, or PPK2 action.
+  last_decision: REJECT_PHASE_GENERAL_FIXED_LEASE_GO_EVENT_TRIGGERED_RENEWAL
 
 hard_blockers: []
 independent_work_available:
-  - Add a phase-offset field to event generation without changing coordinates, background, graph, transport, or validation seeds.
-  - Freeze cadence 8 before any offset outcome and report every offset rather than selecting a favorable phase.
-  - If fixed cadence is phase-sensitive, fit one causal event-triggered renewal rule on fit tapes and test a matched reset-state ablation.
+  - Implement node-local threshold-crossing/change messages with no global trigger or hidden event access.
+  - Fit at most four delta thresholds on fit tapes across every onset phase before touching validation outcomes.
+  - Reuse identical triggered uplink messages for the persistent and reset-state decoders and retain fixed-8/exact/sentinel whole-arm controls.
 
 next_action: >-
-  Implement and unit-test a non-refitted 0..7 onset-phase diagnostic, run one bounded consumed-validation
-  replay, self-review every phase/seed/cell, then either retain fixed leases as a robust control or replace
-  them with a causal event-triggered renewal plus matched sentinel and reset-state controls.
+  Implement the bounded local event-trigger and sink cache with strict current-local/delivered-message
+  cuts, fit one threshold without validation outcomes, run one phase-complete replay, and self-review
+  persistence attribution and task/work frontiers before any learner or role-necessity experiment.
