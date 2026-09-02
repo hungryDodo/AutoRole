@@ -1,4 +1,4 @@
-schema: autorole.spatial-event-opportunity-pilot.v1
+schema: autorole.spatial-event-opportunity-pilot.v2
 task_id: native-coordinate-moving-gaussian-rich-sensing-v1
 description: >-
   Development-only opportunity screen for homogeneous fixed nodes. Every node observes one
@@ -128,6 +128,7 @@ gate:
   minimum_legal_case_fraction: 0.75
   require_positive_legal_gain_both_backgrounds: true
   minimum_tracker_gain_over_wrong_coordinates_for_spatial_claim: 0.05
+  require_tracker_meets_legal_gain_gate_for_spatial_claim: true
   require_both_sources_or_explicit_source_rejection: true
   if_spatial_tracker_passes: promote_paid_finite_hop_spatial_value_pilot
   if_only_local_direct_passes: narrow_to_local_event_gating_without_spatial_claim
@@ -149,4 +150,4 @@ boundaries:
   hardware_used: false
   idealized_coordinator_transport_used: true
 
-output_json: outputs/p1r_spatial/spatial_event_opportunity_pilot_v1.json
+output_json: outputs/p1r_spatial/spatial_event_opportunity_pilot_v2.json

@@ -93,7 +93,7 @@ def validate_config(value: Mapping[str, Any]) -> dict[str, Any]:
         "gate", "boundaries",
     )
     if (
-        config.get("schema") != "autorole.spatial-event-opportunity-pilot.v1"
+        config.get("schema") != "autorole.spatial-event-opportunity-pilot.v2"
         or config.get("task_id") != "native-coordinate-moving-gaussian-rich-sensing-v1"
         or any(not isinstance(config.get(name), Mapping) for name in required_mappings)
         or set(config["sources"]) != {"intel_lab", "freiburg_weather"}
@@ -188,6 +188,7 @@ def validate_config(value: Mapping[str, Any]) -> dict[str, Any]:
         any(float(gate.get(name, -1.0)) != expected for name, expected in expected_gate.items())
         or gate.get("require_positive_legal_gain_both_backgrounds") is not True
         or gate.get("require_both_sources_or_explicit_source_rejection") is not True
+        or gate.get("require_tracker_meets_legal_gain_gate_for_spatial_claim") is not True
     ):
         raise ValueError("spatial event gate changed")
     boundaries = config["boundaries"]
@@ -200,7 +201,7 @@ def validate_config(value: Mapping[str, Any]) -> dict[str, Any]:
             "measured_energy_or_latency", "learner_or_simulator_used", "hardware_used",
         ))
         or config.get("output_json")
-        != "outputs/p1r_spatial/spatial_event_opportunity_pilot_v1.json"
+        != "outputs/p1r_spatial/spatial_event_opportunity_pilot_v2.json"
     ):
         raise ValueError("spatial event boundary or output changed")
     return config

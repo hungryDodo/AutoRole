@@ -25,7 +25,7 @@ from autorole.data.types import SensorGraphData, SplitInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "configs/tasks/spatial_event_opportunity_pilot.yaml"
-OUTPUT = ROOT / "outputs/p1r_spatial/spatial_event_opportunity_pilot_v1.json"
+OUTPUT = ROOT / "outputs/p1r_spatial/spatial_event_opportunity_pilot_v2.json"
 
 
 def _config() -> dict:
@@ -200,17 +200,25 @@ def test_gate_can_promote_one_spatial_source_and_explicitly_reject_another() -> 
         "spatial_tracker": 0.81, "wrong_coordinate_tracker": 0.80,
         "privileged_current_signal": 0.78, "illegal_target_oracle": 0.75,
     }
+    local_only = {
+        "train_mass_static": 0.80, "round_robin": 0.90, "local_direct": 0.60,
+        "spatial_tracker": 0.77, "wrong_coordinate_tracker": 0.85,
+        "privileged_current_signal": 0.55, "illegal_target_oracle": 0.40,
+    }
     cases = []
     for background in ("native_validation", "train_resampled"):
         cases += _gate_case("useful", background, good)
+        cases += _gate_case("local_only", background, local_only)
         cases += _gate_case("control", background, unsuitable)
     result = _summarize_gate(cases, _config()["gate"])
 
     assert result["decision"] == "GO_PAID_FINITE_HOP_SPATIAL_VALUE_PILOT_SOURCE_SCOPED"
     assert result["spatial_sources"] == ["useful"]
+    assert result["local_only_sources"] == ["local_only"]
     assert result["rejected_sources"] == ["control"]
     assert result["source_gates"]["useful"]["legal_gain_passes"] == 2
     assert result["source_gates"]["control"]["decision"] == "REJECT_SOURCE"
+    assert result["source_gates"]["local_only"]["tracker_meets_legal_gain_gate"] is False
 
 
 def test_gate_fails_closed_when_an_arm_is_missing() -> None:

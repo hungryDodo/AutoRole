@@ -284,6 +284,12 @@ def _summarize_gate(cases: list[dict[str, Any]], gate: Mapping[str, Any]) -> dic
         )
         reference = float(arms[reference_arm]["mean_loss"])
         legal_gain = _relative_gain(reference, float(arms[legal_arm]["mean_loss"]))
+        local_direct_gain = _relative_gain(
+            reference, float(arms["local_direct"]["mean_loss"])
+        )
+        tracker_gain = _relative_gain(
+            reference, float(arms["spatial_tracker"]["mean_loss"])
+        )
         oracle_gain = _relative_gain(reference, float(arms["illegal_target_oracle"]["mean_loss"]))
         privileged_gain = _relative_gain(
             reference, float(arms["privileged_current_signal"]["mean_loss"])
@@ -299,6 +305,8 @@ def _summarize_gate(cases: list[dict[str, Any]], gate: Mapping[str, Any]) -> dic
             "best_legal_arm": legal_arm,
             "best_legal_loss": float(arms[legal_arm]["mean_loss"]),
             "legal_gain": legal_gain,
+            "local_direct_gain": local_direct_gain,
+            "tracker_gain_vs_reference": tracker_gain,
             "privileged_causal_gain": privileged_gain,
             "oracle_gain": oracle_gain,
             "tracker_gain_over_wrong_coordinates": tracker_spatial_gain,
@@ -312,6 +320,9 @@ def _summarize_gate(cases: list[dict[str, Any]], gate: Mapping[str, Any]) -> dic
         local = [row for row in rows if row["source_id"] == source]
         backgrounds = sorted({str(row["background"]) for row in local})
         passes = sum(float(row["legal_gain"]) >= legal_floor for row in local)
+        tracker_passes = sum(
+            float(row["tracker_gain_vs_reference"]) >= legal_floor for row in local
+        )
         background_gain = {
             name: float(np.mean([
                 float(row["legal_gain"]) for row in local if row["background"] == name
@@ -330,10 +341,21 @@ def _summarize_gate(cases: list[dict[str, Any]], gate: Mapping[str, Any]) -> dic
         tracker_gain = float(np.mean([
             float(row["tracker_gain_over_wrong_coordinates"]) for row in local
         ]))
+        tracker_background_gain = {
+            name: float(np.mean([
+                float(row["tracker_gain_vs_reference"])
+                for row in local if row["background"] == name
+            ]))
+            for name in backgrounds
+        }
+        tracker_legal = (
+            tracker_passes / len(local) >= case_fraction
+            and all(value > 0.0 for value in tracker_background_gain.values())
+        )
         if opportunity and legal and background_positive:
-            source_decision = (
-                "GO_SPATIAL" if tracker_gain >= tracker_floor else "GO_LOCAL_ONLY"
-            )
+            source_decision = "GO_SPATIAL" if (
+                tracker_legal and tracker_gain >= tracker_floor
+            ) else "GO_LOCAL_ONLY"
         else:
             source_decision = "REJECT_SOURCE"
         source_gates[source] = {
@@ -351,6 +373,13 @@ def _summarize_gate(cases: list[dict[str, Any]], gate: Mapping[str, Any]) -> dic
                 float(row["privileged_causal_gain"]) for row in local
             ])),
             "mean_tracker_gain_over_wrong_coordinates": tracker_gain,
+            "tracker_gain_passes": tracker_passes,
+            "tracker_gain_required": int(np.ceil(case_fraction * len(local))),
+            "mean_tracker_gain_vs_reference": float(np.mean([
+                float(row["tracker_gain_vs_reference"]) for row in local
+            ])),
+            "mean_tracker_gain_vs_reference_by_background": tracker_background_gain,
+            "tracker_meets_legal_gain_gate": tracker_legal,
         }
     spatial_sources = [name for name, row in source_gates.items() if row["decision"] == "GO_SPATIAL"]
     local_sources = [name for name, row in source_gates.items() if row["decision"] == "GO_LOCAL_ONLY"]
