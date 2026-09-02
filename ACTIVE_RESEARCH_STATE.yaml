@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T07:02:00-07:00"
+updated_at: "2026-09-02T07:05:00-07:00"
 status: ACTIVE
 phase: P1R_ALGORITHM_TASK_OPPORTUNITY_RESEARCH
 branch: research/p1-data-semantics-20260901
-head: 79ccda66b0d87a08fc69e35413c0230a9db48247
+head: d18ce0e4b308e2ab93bd282d9fd71b883689eaf8
 active_thesis: >-
   Native Task-A, wearable responsibility and FlockLab acquisition successors remain below their
   prospective gates, so January stays unopened. The strongest reusable signal is system-side:
@@ -28,7 +28,8 @@ active_thesis: >-
   labels and retained native BLE missingness. Its official 119,629,580-byte sensor file is now
   SHA-256 pinned, and an outcome-blind 11/5/6 subject split was committed before decoding sensor
   outcomes. The active pilot first tests whether dynamic node responsibility has a material
-  action-space ceiling; only then may a paid causal selector be built.
+  action-space ceiling; only then may a paid causal selector be built. The development profile
+  skipped 95,944 test-subject rows before outcome decoding but exposes an imbalanced split: fit has 48 onsets/20.62% positives; tune has four/1.80%, with three of five subjects event-free. This is an opportunity diagnostic, not recovery evidence; node unavailability is 3.68%-6.47%, including 2,465-3,944-sample outages.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -179,7 +180,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-message-aware-runtime-operator-cost-model-diagnostic-20260902
   - autorole-p1r-message-aware-runtime-operator-cost-model-prospective-20260902
   - autorole-p1r-message-aware-runtime-dense-primitive-decomposition-20260902
-  - autorole-p1r-message-aware-runtime-stage-accounting-v1-20260902
+  - autorole-p1r-fogstar-development-profile-20260902
   - autorole-p1r-message-aware-runtime-stage-accounting-v2-20260902
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
@@ -489,11 +490,11 @@ current_experiment:
   matched_baseline: One fit-selected fixed high-rate node using the identical window, feature and detector recipe and exactly one selected node per scored window.
   criterion: Open one paid causal low-rate context selector only if the tune oracle gains at least 10% Brier and wins at least 4/5 subjects at exact one-node work.
   maximum_pilot_cost: One 11-subject fit and one five-subject tune pass over a fixed four-node analytic model; no test subjects, sweep, deep model, peer-network simulation, hardware or energy.
-  last_decision: FREEZE_FOGSTAR_SOURCE_AND_OPEN_DEVELOPMENT_ONLY_OPPORTUNITY_SCREEN
+  last_decision: GO_BOUNDED_OPPORTUNITY_DIAGNOSTIC_WITH_LOW_EVENT_POWER
 hard_blockers: []
 independent_work_available:
-  - Implement a source-bound streaming adapter that skips unopened test subjects before numeric outcome decoding.
-  - Profile only fit/tune session, event and native missingness structure and verify no window crosses a reset unit.
-  - Run the frozen fixed-versus-oracle screen and reassess before any causal selector.
+  - Build reset-safe causal windows and identical fit-only per-node detectors without opening test-subject outcomes.
+  - Run the frozen fixed/availability/oracle diagnostic and report subject/event denominators explicitly.
+  - If the oracle passes, build one paid causal selector; otherwise decompose fusion, severity and missingness opportunity before pivoting.
 next_action: >-
-  Implement the FoG-STAR fit/tune-only adapter and opportunity screen from the committed TaskSpec, verify that test outcomes remain unopened, then either build one causal paid-context selector or pivot to the best evidence-backed adjacent task. Do not resume Runtime profiling or open FoG-STAR test subjects.
+  Implement and run the fixed-versus-availability-versus-label-oracle FoG-STAR development screen with exact one-node work, explicit four-onset tune uncertainty and unopened test subjects; then either build one paid causal selector or pivot to the strongest decomposed adjacent task. Do not resume Runtime profiling.
