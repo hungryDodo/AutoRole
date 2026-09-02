@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T07:05:00-07:00"
+updated_at: "2026-09-02T07:25:00-07:00"
 status: ACTIVE
-phase: P1R_ALGORITHM_TASK_OPPORTUNITY_RESEARCH
+phase: P1R_FOGSTAR_SHARED_WEIGHT_SELECTOR_RESEARCH
 branch: research/p1-data-semantics-20260901
-head: d18ce0e4b308e2ab93bd282d9fd71b883689eaf8
+head: 20b71c8e169d6d46b5b360011e00e99c83a1226a
 active_thesis: >-
   Native Task-A, wearable responsibility and FlockLab acquisition successors remain below their
   prospective gates, so January stays unopened. The strongest reusable signal is system-side:
@@ -27,9 +27,14 @@ active_thesis: >-
   22 participants, four homogeneous Nordic Thingy:52 IMUs, fine-grained FoG/activity/severity
   labels and retained native BLE missingness. Its official 119,629,580-byte sensor file is now
   SHA-256 pinned, and an outcome-blind 11/5/6 subject split was committed before decoding sensor
-  outcomes. The active pilot first tests whether dynamic node responsibility has a material
-  action-space ceiling; only then may a paid causal selector be built. The development profile
-  skipped 95,944 test-subject rows before outcome decoding but exposes an imbalanced split: fit has 48 onsets/20.62% positives; tune has four/1.80%, with three of five subjects event-free. This is an opportunity diagnostic, not recovery evidence; node unavailability is 3.68%-6.47%, including 2,465-3,944-sample outages.
+  outcomes. The development profile skipped 95,944 test-subject rows before outcome decoding and
+  exposes low tune event power: four onsets/45 positive windows. Even against the post-outcome
+  best global fixed node, the label-aware per-window oracle cuts subject-balanced Brier 78.61%
+  (0.03272 to 0.007000), wins 5/5 subjects and has a 72.51%-96.49% paired bootstrap interval.
+  Availability fallback never switches, so this is context/prediction diversity, not dropout
+  recovery. Because the diagnostic used position-specific fitted weights and an illegal label
+  oracle, the next milestone is a shared-weight detector plus paid causal routing audit—not a role,
+  sensing-savings, clinical or deployment claim.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -94,7 +99,7 @@ supported_claims:
   - The prospective operator-cost audit is exact and positive in all eight cells, with 576-640 B SRAM growth, but exposes non-monotone dimension effects rather than a missing batching benefit.
   - The dense-primitive audit is exact and positive in all ten primitives but explains only 14/24 consumed whole-operator cells within 96 cycles; the missing 8-144 cycle residue is operator-context dependent.
   - Low-perturbation inline stage accounting closes its internal component ledger within 86 cycles and its instrumented whole-runtime delta within 10 cycles, but transfers to only 10/24 retained uninstrumented cells; the 236-cycle maximum miss closes reusable Runtime cost modeling while preserving batch-2 as a secondary exact result.
-  - The official FoG-STAR source is CC BY 4.0 and byte-verified before outcome decoding; its four Thingy:52 nodes, 22 subjects, context/severity labels and retained BLE missingness directly address several limitations of the older Daphnet pilot.
+  - FoG-STAR has a large per-window node-selection ceiling: the outcome oracle improves the strongest whole static diagnostic by 78.61%, wins 5/5 tune subjects and uses all four nodes, but availability fallback is identical to fixed and the position-specific models do not yet satisfy the shared-model deployment target.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -181,7 +186,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-message-aware-runtime-operator-cost-model-prospective-20260902
   - autorole-p1r-message-aware-runtime-dense-primitive-decomposition-20260902
   - autorole-p1r-fogstar-development-profile-20260902
-  - autorole-p1r-message-aware-runtime-stage-accounting-v2-20260902
+  - autorole-p1r-fogstar-event-opportunity-pilot-20260902
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -411,90 +416,34 @@ method_sources:
     accessed: "2026-09-01"
     supports: The final official FlockLab release adds November 2019 through March 2020; its January preprocessed archive is 1,177,174 bytes with MD5 5799126d43d45c8b544f6b0b8715b84f.
     consequence: Freeze that outer identity and perform a structure-only January preflight before any policy metric, preserving January as the new risk-task evaluation boundary.
-  - url: https://proceedings.neurips.cc/paper_files/paper/2020/hash/86c51678350f656dcc7f490a43946ee5-Abstract.html
-    accessed: "2026-09-02"
-    supports: MCUNet/TinyEngine already performs network-topology-aware memory scheduling and reports 1.7-3.3x inference acceleration over TFLite Micro and CMSIS-NN on its evaluated MCU workloads.
-    consequence: Static lifetime reuse and generic AOT execution are prior-art baselines, not AutoRole novelty; the pilot must isolate message-driven ragged execution across multiple artifacts.
-  - url: https://proceedings.mlsys.org/paper_files/paper/2024/hash/d5a655b8b373737b4f2aea8f78e5e754-Abstract-Conference.html
-    accessed: "2026-09-02"
-    supports: vMCU co-designs fine-grained memory segments with kernels and reports 12.0%-49.5% RAM and 20.6%-53.0% energy reductions for layers plus a 61.5% full-network memory-bottleneck reduction.
-    consequence: A Runtime claim needs matched modern memory/kernel baselines and cannot rest on the current arena alone.
-  - url: https://arxiv.org/abs/1801.06601
-    accessed: "2026-09-02"
-    supports: CMSIS-NN establishes optimized Cortex-M neural kernels as a strong runtime and energy baseline rather than an AutoRole-specific contribution.
-    consequence: Compare exact scalar, direct-SMLAD and CMSIS executions and attribute any additional gain specifically to mailbox-row batching.
-  - url: https://proceedings.mlsys.org/paper_files/paper/2021/hash/6c44dc73014d66ba49b28d483a8f8b0d-Abstract.html
-    accessed: "2026-09-02"
-    supports: TensorFlow Lite Micro provides a portable interpreter-based embedded inference baseline with low resource requirements and small runtime overhead.
-    consequence: If the shape audit passes, compare the message-aware AOT path with a matched TFLM/CMSIS implementation rather than only custom scalar code.
-  - url: https://proceedings.mlsys.org/paper_files/paper/2021/hash/5b47430e24a5a1f9fe21f0e8eb814131-Abstract.html
-    accessed: "2026-09-02"
-    supports: Nimble treats control flow, dynamic data structures and dynamic tensor shapes as compiler/runtime concerns, but evaluates CPU/GPU-class platforms rather than bare-metal MCUs.
-    consequence: Frame AutoRole's open question as bounded variable-cardinality execution on an MCU, not the invention of dynamic-network compilation.
-  - url: https://proceedings.mlsys.org/paper_files/paper/2025/hash/8cb5b08f912600de3de07c6503599ba8-Abstract-Conference.html
-    accessed: "2026-09-02"
-    supports: Recent MCU sparse-kernel work achieves complete-network speedups by extending a compiler with specialized kernels, establishing kernel-plus-compiler evaluation as the relevant systems standard.
-    consequence: Require cross-shape results and a reusable lowering decision before escalating the current hand-written batch implementation into a Runtime contribution.
-  - url: https://proceedings.mlsys.org/paper_files/paper/2022/hash/afe8a4577080504b8bec07bbe4b2b9cc-Abstract.html
-    accessed: "2026-09-02"
-    supports: CoRa shows that padding ragged tensors wastes work and that compiler-generated ragged schedules can outperform dense framework execution, but its reported targets are CPUs and GPUs.
-    consequence: Treat bounded mailbox occupancy as a ragged operator and compare against row-wise and padded-max execution, while making MCU scope and static memory explicit.
-  - url: https://github.com/tensorflow/tflite-micro/blob/main/tensorflow/lite/micro/docs/porting_reference_ops.md
-    accessed: "2026-09-02"
-    supports: TFLM allocates fixed tensor storage at conversion time and explicitly does not support tensors whose storage and shape change during inference.
-    consequence: Use a fixed maximum mailbox arena with runtime cardinality, not dynamic allocation, and make matched fixed-shape TFLM/CMSIS execution a required baseline.
-  - url: https://arm-software.github.io/CMSIS-NN/latest/group__supportFC.html
-    accessed: "2026-09-02"
-    supports: CMSIS-NN exposes batched vector-matrix support and treats batch count as an explicit kernel dimension.
-    consequence: Attribute the contribution to compiler/runtime grouping and scratch-aware schedule selection rather than claiming a new matrix primitive.
-  - url: https://tvm.apache.org/docs/v0.16.0/how_to/work_with_microtvm/micro_custom_ide.html
-    accessed: "2026-09-02"
-    supports: microTVM's AOT executor and Unified Static Memory Planning provide a strong fixed-shape embedded compiler baseline and can delegate supported operators to CMSIS-NN.
-    consequence: Keep a fixed maximum mailbox arena, isolate realized-cardinality scheduling from generic AOT memory planning, and require a matched AOT/CMSIS comparison before a compiler claim.
-  - url: https://arxiv.org/abs/2104.10645
-    accessed: "2026-09-02"
-    supports: Implementation-aware MCU benchmarking finds specialized instructions and layer types can have subtle effects that make empirical end-user metrics indispensable.
-    consequence: Treat the failed monotone size term as expected implementation sensitivity and measure the exact CMSIS primitive loop families before composing a schedule model.
-  - url: https://proceedings.mlsys.org/paper_files/paper/2021/file/c4d41d9619462c534b7b61d1f772385e-Paper.pdf
-    accessed: "2026-09-02"
-    supports: MicroNets measures MCU layer latency and finds substantial kernel sensitivity to input/output channel dimensions despite useful average operation-count trends.
-    consequence: Encode Cortex-M4 input-block and tail structure explicitly; do not repair the rejected model with another monotone parameter-count proxy.
-  - url: https://arxiv.org/abs/2310.18384
-    accessed: "2026-09-02"
-    supports: MicroNAS characterizes search-space operators on the actual MCU and reports far lower whole-architecture latency error for a lookup table than an operation-count proxy.
-    consequence: An empirical lookup alone is established prior art; AutoRole needs reusable ragged lowering or fusion, not a per-shape table presented as novelty.
-  - url: https://proceedings.mlsys.org/paper_files/paper/2022/file/1f8053a67ec8e0b57455713cefdd8218-Paper.pdf
-    accessed: "2026-09-02"
-    supports: Bolt attributes short-kernel fusion gains to reduced launch and intermediate-memory traffic and explicitly includes activation/reduction epilogues in the fusion surface.
-    consequence: Test whether AutoRole's unexplained whole-operator residue exposes a fused message map-reduce opportunity; do not transfer Bolt's GPU results as MCU evidence.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: FoG-STAR's activity/severity transitions and asynchronous native BLE gaps make the best high-rate body location vary enough to beat a fit-selected fixed node at exact one-node work.
-    smallest_test: Fit identical per-node detectors on the 11 frozen fit subjects and compare fixed, availability-fallback and label-only action-space oracle schedules on the five tune subjects.
-    stop_rule: Do not build a selector if the oracle gains less than 10% subject-balanced Brier or wins fewer than 4/5 tune subjects.
+    hypothesis: The large FoG-STAR ceiling persists when all four placements share one fitted detector artifact, rather than arising from position-specific calibration differences.
+    smallest_test: Refit one pooled shared-weight detector with public placement input, then repeat the same fixed, strongest-static and label-oracle comparison on the already-open tune roster.
+    stop_rule: Do not train a selector if shared weights erase the 10%/4-of-5 dynamic opportunity gate.
   - rank: 2
-    hypothesis: If dynamic responsibility exists, a paid all-node low-rate context plus causal event-belief/censoring state can recover it without labels or free telemetry.
-    smallest_test: Train one compact fit-only selector from causal low-rate summaries, previous decisions and missingness; compare whole schedules with the fixed and availability controls.
-    stop_rule: Reject if task gain vanishes after low-rate sensing/message work, onset-delay and false-alarm accounting.
+    hypothesis: Paid all-node low-rate context plus causal prediction/age state can route one rich compute/report responsibility without labels or free telemetry.
+    smallest_test: Train one compact fit-only selector from current low-rate summaries and previous state, then compare its whole schedule with fixed and direct controls at explicit low-rate/message work.
+    stop_rule: Reject if task gain vanishes after context, byte, compute, onset-delay and false-alarm accounting.
   - rank: 3
-    hypothesis: If one-node responsibility is static-saturated, FoG-STAR may still support fault-aware multi-node fusion or severity-aware compute adaptation rather than a node-role claim.
-    smallest_test: Decompose the fixed-node gap to all-node fusion by activity, severity and native missing interval before selecting a bounded adjacent task.
-    stop_rule: Pivot away if the gap is merely model capacity or cannot be matched under sensing, communication and latency budgets.
+    hypothesis: If causal routing fails, the ceiling may support shared-weight mixture fusion or severity-aware compute adaptation rather than node selection or role claims.
+    smallest_test: Decompose oracle gains by activity, severity, prediction margin and missing interval, then test one bounded shared fusion/compute route.
+    stop_rule: Pivot away if the gap is only label-conditioned calibration or cannot survive a shared model and matched resource ledger.
 current_experiment:
-  id: fogstar-event-opportunity-pilot-v1
-  hypothesis: A fixed best high-rate node is not sufficient across FoG context, severity and real node-level BLE missingness; exact-work dynamic responsibility has at least 10% tune opportunity.
-  failure_mechanism: Older Daphnet adapters saw a label-only site ceiling but causal prefix models did not transfer across subjects; the new source adds four homogeneous nodes, more subjects, richer context and real asynchronous dropout.
-  smallest_decisive_experiment: Run source integrity/profile, fit identical one-node detectors on the frozen 11-subject fit set, then evaluate fixed, availability-fallback and outcome-only oracle schedules on five tune subjects.
-  information_set: Causal two-second node history ending at each cut; the oracle alone may use the current target label and all node predictions and is never admission eligible. Test subjects remain unread.
-  primary_metric: Subject-balanced Brier loss, with balanced error, onset delay, false alarms, severity/activity slices, missingness and action changes reported separately.
-  matched_baseline: One fit-selected fixed high-rate node using the identical window, feature and detector recipe and exactly one selected node per scored window.
-  criterion: Open one paid causal low-rate context selector only if the tune oracle gains at least 10% Brier and wins at least 4/5 subjects at exact one-node work.
-  maximum_pilot_cost: One 11-subject fit and one five-subject tune pass over a fixed four-node analytic model; no test subjects, sweep, deep model, peer-network simulation, hardware or energy.
-  last_decision: GO_BOUNDED_OPPORTUNITY_DIAGNOSTIC_WITH_LOW_EVENT_POWER
+  id: fogstar-shared-weight-causal-selector-diagnostic-v1
+  hypothesis: Shared detector weights retain material dynamic node utility, allowing a paid low-rate context router to allocate one rich compute/report action.
+  failure_mechanism: The first positive may be caused by four independently calibrated models and therefore conflict with the homogeneous shared-model target; ex-post label routing is also not causal.
+  smallest_decisive_experiment: Fit one pooled shared detector with a public placement feature, repeat the action-space ceiling, then train at most one fit-only low-rate causal router only if the ceiling survives.
+  information_set: Rich node data stay local; the shared-ceiling oracle alone sees labels. A legal router may see only explicitly paid low-rate summaries, availability and prior delivered state at the declared cut.
+  primary_metric: Subject-balanced Brier against the strongest whole fixed/direct reference, with absolute effect, 5-subject directions, onset delay, false alarms, actions and requested/realized work.
+  matched_baseline: Same shared model, same all-node sensing assumption, one fit-selected rich compute/report node, plus a same-information memoryless direct router.
+  criterion: Shared-weight ceiling must first retain at least 10% and 4/5 wins; any causal router must improve task quality after all low-rate, message and rich-compute work is charged.
+  maximum_pilot_cost: One shared analytic refit and, conditionally, one compact fit-only causal router on development subjects; no test, deep sweep, simulator, firmware, hardware or energy.
+  last_decision: GO_SHARED_WEIGHT_PAID_CAUSAL_SELECTOR_AUDIT
 hard_blockers: []
 independent_work_available:
-  - Build reset-safe causal windows and identical fit-only per-node detectors without opening test-subject outcomes.
-  - Run the frozen fixed/availability/oracle diagnostic and report subject/event denominators explicitly.
-  - If the oracle passes, build one paid causal selector; otherwise decompose fusion, severity and missingness opportunity before pivoting.
+  - Research shared-weight sensor routing and causal mixture gating against the observed FoG-STAR failure mechanisms.
+  - Run one shared-detector opportunity audit before any deployable selector training.
+  - If it survives, implement one paid low-rate causal router with matched direct/static controls; otherwise pivot via the decomposed oracle slices.
 next_action: >-
-  Implement and run the fixed-versus-availability-versus-label-oracle FoG-STAR development screen with exact one-node work, explicit four-onset tune uncertainty and unopened test subjects; then either build one paid causal selector or pivot to the strongest decomposed adjacent task. Do not resume Runtime profiling.
+  Research and freeze a shared-weight FoG-STAR detector/router successor, run the shared-weight ceiling on development data, and conditionally execute one paid low-rate causal routing pilot. Keep test subjects unopened and do not resume Runtime profiling.
