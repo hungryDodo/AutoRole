@@ -1,17 +1,17 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T14:06:00-07:00"
+updated_at: "2026-09-01T14:18:00-07:00"
 status: ACTIVE
-phase: P1R_DAPHNET_RESPONSIBILITY_ACTION_FAMILY_AUDIT
+phase: P1R_DAPHNET_CAUSAL_RESPONSIBILITY_DIAGNOSTIC
 branch: research/p1-data-semantics-20260901
-head: c513686b47e1e35d8a04a84b573da771884c503d
+head: e610f1f1896022d2989acd2b9412009a2fe694e1
 active_thesis: >-
-  Localize Daphnet's 25.12% real-event temporal-allocation opportunity to the action family that
-  actually creates it. A passive trigger loses 8.05%; an exact-work paid-probe burst controller
-  repairs that failure but yields only 0.21% over matched direct and no persistent-state gain.
-  A read-only recomputation shows that choosing exactly one responsible high-rate site per block
-  retains 17.74% current-label opportunity with 6/6 subject wins, whereas the burst controller used
-  only the narrow zero/thigh/all-sites family. The next scientific question is whether prior paid
-  history can causally select the responsible site, not when to turn the whole system on.
+  Dynamic high-rate responsibility assignment is the strongest surviving Daphnet opportunity.
+  The retained exact-work decomposition shows that choosing one responsible body site per block
+  preserves 17.74% current-label headroom with 6/6 subject wins, while the rejected persistent
+  burst controller gained only 0.21% over matched direct because it optimized a narrow fixed-thigh
+  zero/all-site action family. The next question is whether responsible-site identity or its
+  site-specific loss has enough temporal structure to be predicted from prior paid history; only
+  then is a causal selector or persistent responsibility state justified.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -53,6 +53,7 @@ supported_claims:
   - At identical per-segment high-rate node-block work and under one shared masked decoder, a current-label temporal oracle improves Daphnet loss by 25.12%, wins 6/6 subjects, lowers balanced error by 46.85% and reduces mean onset delay from 0.636 to 0.086 epochs.
   - The first legal prior-block controller improves onset delay from 0.885 to 0.519 epochs but loses 8.05% in Brier loss, wins only 1/6 subjects and uses 307.5 versus 477.3 reference high-rate node-blocks; its failure exposes an active-information acquisition gap rather than exhausting temporal allocation.
   - Exact-work paid probing repairs most of the passive failure: the persistent/direct arms reach losses 0.19275/0.19315 versus 0.19810 for selected fixed, while direct improves balanced error by 7.70% and onset delay by 29.71%; these are exploratory signals because the strict whole-reference and subject gates fail.
+  - Under the same decoder and exact work, a current-label single-site responsibility oracle improves loss by 17.74% with 6/6 subject wins; thigh burst, thigh-plus-pair and unrestricted families retain 17.92%, 21.02% and 25.12%, respectively, so most opportunity lies in site responsibility rather than all-site burst timing.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -83,7 +84,7 @@ rejected_claims:
   - A passive prior-block value trigger recovers the Daphnet temporal opportunity: persistent and matched-direct variants lose 8.05% and 8.19% to their validation-selected references, while explicit two-block state adds only 0.14%.
   - An absolute freeze-index paid-probe burst controller establishes a persistent role/resource claim: it gains only 0.21% over matched direct, wins 4/6 subjects, and worsens balanced error and onset delay relative to direct despite exact work.
 unresolved_claims:
-  - How much of the 25.12% full action-space opportunity remains when exactly one high-rate responsibility is assigned per block, and whether that restricted opportunity is causally predictable from prior paid history.
+  - Whether the 17.74% single-site responsibility opportunity is temporally persistent or predictable from prior paid site-specific state without current labels, unselected values or counterfactual losses.
   - Whether responsibility-site choice needs subject calibration, recurrent local state, or cross-node messages after the strongest causal-global prior-history teacher is measured.
   - Whether held-duration persistent sensor faults plus static robust fusion provide a stronger fallback task if real event-triggered temporal allocation is saturated.
 latest_decisive_evidence_ids:
@@ -110,6 +111,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-daphnet-temporal-allocation-ceiling-20260901
   - autorole-p1r-daphnet-prior-block-event-controller-20260901
   - autorole-p1r-daphnet-paid-probe-event-controller-20260901
+  - autorole-p1r-daphnet-action-family-opportunity-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -247,6 +249,14 @@ method_sources:
     accessed: "2026-09-01"
     supports: The original freeze-index study found large patient-to-patient threshold variation; individual calibration improved FOG detection to 89% with 10% false positives compared with a weaker global threshold.
     consequence: Treat absolute-threshold cross-subject failure as a calibration boundary, but first decompose whether the larger remaining opportunity is site responsibility rather than burst timing.
+  - url: https://pubmed.ncbi.nlm.nih.gov/23405951/
+    accessed: "2026-09-01"
+    supports: A seven-location lower-body accelerometer configuration was most robust for FOG, while a single shank sensor retained similar episode-count agreement and high sensitivity but lower specificity; placement changes the detection trade-off.
+    consequence: Rank site-specific downstream loss under the same decoder instead of assuming one globally best thigh sensor, and keep a strong subject-calibrated static site in the whole-arm reference.
+  - url: https://pubmed.ncbi.nlm.nih.gov/25101189/
+    accessed: "2026-09-01"
+    supports: FOG-related 3-8 Hz oscillation followed a distal-to-proximal feet-shank-thigh-back onset pattern over roughly 250 ms in isolated events.
+    consequence: Test temporal persistence before fitting a selector, but treat a failed four-second prior-block predictor as a cadence/information-cut finding rather than proof that current within-block site responsibility is random.
 ranked_hypotheses:
   - rank: 1
     hypothesis: Most Daphnet headroom comes from assigning one high-rate responsibility to the right body site each block, not from all-site burst timing.
@@ -261,19 +271,19 @@ ranked_hypotheses:
     smallest_test: If the Daphnet ceiling fails, calibrate sensor-level fault duration from train/native missingness, hold severity/duration out, and compare a current-availability oracle with masked static robust fusion under exact K1 rich compute.
     stop_rule: Reject the fault route if the illegal availability-aware ceiling is below 10% or a static robust-fusion model removes all but 5% of the opportunity.
 current_experiment:
-  id: daphnet-action-family-opportunity-decomposition-v1
-  hypothesis: The dominant temporal opportunity is dynamic single-site responsibility, while zero/all-site burst timing accounts for a smaller residual.
-  failure_mechanism: Both causal controllers constrained actions to zero and all-sites around a fixed thigh probe, but the unrestricted oracle frequently chose ankle, thigh, trunk and two-site actions at the same total work.
-  smallest_decisive_experiment: Recompute the label-aware exact-budget oracle with four frozen action families—single-site only, zero/thigh/all, zero/thigh/thigh-plus-trunk/all and all subsets—under the unchanged decoder, splits and reference.
-  information_set: Current labels and counterfactual action losses are allowed only for this admission-ineligible opportunity decomposition; no causal/deployment claim, subjects 7-10, network, Q7 or hardware.
-  primary_metric: Subject-balanced Brier loss with balanced error, onset delay, exact requested high-rate node-block work, switching and per-subject paired effects; report recovery of the 25.12% oracle gap.
-  matched_baseline: The exact held-subject whole fixed/round-robin/periodic envelope already used by the retained temporal ceiling; same masked decoder and exactly one high-rate node-block per block in every family.
-  criterion: Open a causal responsibility selector only if the single-site-only family retains at least 10% gain, wins 5/6 subjects and satisfies exact segment work; otherwise use the strongest surviving family to redefine the next controller or pivot to faults.
-  maximum_pilot_cost: One deterministic DP pass over four predeclared action families on subjects 1-6, CPU1; no model fitting beyond the existing decoder, sweep, subjects 7-10, network, Q7, hardware, BLE or energy claim.
-  last_decision: ABSOLUTE_FI_BURST_REJECTED_0P21_PERCENT_OVER_DIRECT_SITE_ONLY_DIAGNOSTIC_17P74_PERCENT
+  id: daphnet-responsibility-persistence-ceiling-v1
+  hypothesis: The identity of the best single responsible site persists across adjacent four-second blocks strongly enough to justify a causal recurrent responsibility selector.
+  failure_mechanism: The prior controllers detected event intensity around a fixed thigh probe and never modeled which site had the lowest downstream loss; the 17.74% site-only oracle may therefore contain exploitable temporal identity, or it may be mostly same-block outcome information.
+  smallest_decisive_experiment: Reconstruct each block's exact single-site counterfactual losses, measure best-site transitions and run lengths, and replay a previous-best-site schedule with segment-boundary reset under the unchanged decoder and exact work.
+  information_set: Previous counterfactual best-site identity is privileged outcome feedback and makes this an admission-ineligible persistence ceiling; current labels, current values and future blocks remain unavailable at each decision cut.
+  primary_metric: Subject-balanced Brier loss and gain versus the same strongest whole reference, with 6x6 site transition statistics, self-transition rate, run length, per-subject wins, switching and exact segment work.
+  matched_baseline: The same held-subject whole fixed/round-robin/periodic envelope and a train-only subject-calibrated static site, with one high-rate site per block under the shared masked decoder.
+  criterion: If previous-best replay gains at least 5% with 5/6 subject wins, build a bounded causal site-loss teacher; otherwise reject pure four-second persistence and test one within-block paid probe or shorter-cut teacher motivated by the distal-to-proximal onset evidence.
+  maximum_pilot_cost: One deterministic replay over subjects 1-6 on already loaded train data, CPU1; no learner, sweep, subjects 7-10, network, Q7, hardware, BLE or energy claim.
+  last_decision: OPEN_CAUSAL_DAPHNET_RESPONSIBILITY_SELECTOR_FROM_17P74_PERCENT_SITE_ONLY_OPPORTUNITY
 hard_blockers: []
 independent_work_available:
-  - Retain the four-family oracle decomposition with full action counts and exact segment-work checks.
-  - If single-site responsibility passes, implement one strongest bounded causal-global responsibility teacher before any local learner or hardware path.
+  - Measure privileged previous-best-site persistence before spending a model budget.
+  - If temporal identity survives, implement one strongest bounded causal-global responsibility teacher before any local learner or hardware path.
 next_action: >-
-  Index and commit the exact-work active-probe negative, then implement and retain the four-family current-label opportunity decomposition. If the single-site-only family confirms at least 10%/5-of-6, replace burst timing with a nested causal-global per-site loss teacher; otherwise promote the strongest remaining family or the held-fault ceiling.
+  Commit the retained action-family result, then run one exact-work previous-best-site persistence diagnostic. Use its transition structure and the distal-to-proximal FOG literature to choose between a prior-history site-loss teacher and a shorter within-block paid-probe decision cut.
