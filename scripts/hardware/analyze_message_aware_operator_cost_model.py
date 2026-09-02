@@ -289,7 +289,10 @@ def main(argv: list[str] | None = None) -> int:
             "commit": launch_head,
             "worktree_clean": True,
             "active_research_state_sha256": state_sha256,
-            "command": [str(Path(sys.argv[0]).relative_to(ROOT)), *sys.argv[1:]],
+            "command": [
+                str(Path(sys.argv[0]).resolve().relative_to(ROOT)),
+                *sys.argv[1:],
+            ],
             "python": sys.version.split()[0],
             "hardware_used": False,
             "training_used": False,
