@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T13:27:03-07:00"
+updated_at: "2026-09-01T13:39:00-07:00"
 status: ACTIVE
 phase: P1R_DAPHNET_ACTIVE_PROBE_EVENT_CONTROLLER
 branch: research/p1-data-semantics-20260901
-head: 4f955428dd85e2a86da062226c43fe3466c18c02
+head: 0250cb9dcd153b9aaf0ccf1c604f24ffb189bb99
 active_thesis: >-
   Convert Daphnet's strong real-event temporal-allocation opportunity into an active sensing
   controller. The equal-work label oracle improves loss by 25.12% with 6/6 subject wins, but a
@@ -236,10 +236,14 @@ method_sources:
     accessed: "2026-09-01"
     supports: The original Daphnet wearable assistant detected FOG online from acceleration frequency components; the associated 64 Hz recipe uses a four-second window and the 3-8 Hz freezing versus 0.5-3 Hz locomotion bands.
     consequence: Give both persistent and matched-direct arms the freeze-index feature only after a high-rate block was actually acquired; masked nodes cannot expose that high-frequency evidence.
+  - url: https://doi.org/10.1016/j.pmcj.2023.101848
+    accessed: "2026-09-01"
+    supports: A lightweight wearable trigger can activate an expensive recognition path only when a low-overhead first stage detects an activity of interest, with the sensing and classification costs evaluated together.
+    consequence: Replace the failed passive all-or-nothing scheduler with a continuously paid single-site probe followed by a bounded all-site burst, and charge every burst through exact sentinel-only repayment blocks.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Sparse scheduled high-rate probes expose the freeze-band evidence that the passive controller lacked, allowing a causal probe-then-burst policy to concentrate sensing near real FOG transitions without exceeding the fixed reference budget.
-    smallest_test: Add one predeclared single-site probe cadence and a triggered all-site burst to the same nested-LOSO decoder/value pipeline; compare it with the passive controller, the identical probe schedule without triggering, matched direct triggering and the whole fixed reference.
+    hypothesis: A continuously paid single-site high-rate probe exposes the freeze-band evidence that the passive controller lacked, allowing a causal probe-then-burst policy to concentrate sensing near real FOG transitions while repaying to exactly the fixed reference budget.
+    smallest_test: Select one probe site and freeze-index threshold on nested outer-train subjects only, then compare a two-block persistent burst with a one-block matched direct burst and the validation-selected whole fixed/periodic envelope under exact per-segment work.
     stop_rule: Reject probe-then-burst if it fails to improve Brier loss by 10%, win 5/6 subjects, preserve balanced error/onset delay and stay within each subject's fixed-reference high-rate work.
   - rank: 2
     hypothesis: If learned value remains unstable, the original train-fitted freeze-index detector can provide a stronger analytic paid-probe trigger than a cross-subject regression score.
@@ -251,19 +255,19 @@ ranked_hypotheses:
     stop_rule: Reject the fault route if the illegal availability-aware ceiling is below 10% or a static robust-fusion model removes all but 5% of the opportunity.
 current_experiment:
   id: daphnet-paid-probe-triggered-burst-v1
-  hypothesis: A scheduled low-duty single-site high-rate probe supplies the missing causal freeze-band signal, after which a bounded persistent controller can allocate an all-site burst more effectively than fixed sensing, passive triggering or probing alone.
+  hypothesis: A continuous single-site high-rate probe supplies the missing causal freeze-band signal, after which a bounded persistent controller can borrow work for an all-site burst and repay it more effectively than fixed sensing or a matched one-block direct trigger.
   failure_mechanism: The passive controller must decide whether to buy high-rate sensing using features that omit the high-frequency freeze index whenever the previous action was sentinel-only; it therefore under-spends and cannot bootstrap event evidence.
-  smallest_decisive_experiment: Insert one frozen probe cadence and site into the existing nested-LOSO rollout, expose its freeze index only after that paid probe, then compare probe-plus-persistent-burst, matched direct probe trigger, probe-only, the closed passive controller and the preselected whole fixed control.
-  information_set: Previous completed block's sentinel state, decoder output, executed action and only the freeze indices actually acquired by the paid probe/burst; public segment clock and the controller's own credit/lease. No current block, labels, future, held-subject fit, subjects 7-10 or packet outcomes.
+  smallest_decisive_experiment: Select one of three body-site probes and one freeze-index threshold using nested outer-train losses only; use the previous paid index to trigger two consecutive all-site blocks and four repayment blocks, and compare with a matched one-block/two-repayment direct trigger plus the complete train-selected fixed/periodic envelope.
+  information_set: Only the previous completed block's freeze index when the selected probe site was actually high-rate sampled, public segment boundary and the controller's own burst/repayment state. No current block, label, future, held-subject fit, subjects 7-10 or packet outcomes.
   primary_metric: Subject-balanced Brier loss with balanced error, onset delay, exact requested high-rate node-block work, switching and per-subject paired effects; report recovery of the 25.12% oracle gap.
-  matched_baseline: Strongest validation-selected whole fixed/direct schedule and the same scheduled probe without event-triggered bursts; identical decoder, causal cut and no greater per-subject high-rate work.
+  matched_baseline: Strongest nested-train-selected whole fixed/round-robin/periodic schedule or the same paid probe with a one-block direct burst; identical decoder and exactly one high-rate node-block per source-segment block for every arm.
   criterion: Promote only if the probe-triggered arm gains at least 10%, wins 5/6 subjects, is noninferior on balanced error/onset delay and each-subject work, and persistent state adds at least 5% over matched direct; otherwise retain only any narrower direct active-sensing result or pivot to a held-fault opportunity ceiling.
-  maximum_pilot_cost: One single-site probe cadence, the existing ridge value model and threshold grid, one fixed credit/lease recipe under nested subjects on CPU1; no cadence/site sweep, subjects 7-10, network, Q7, hardware, BLE or energy claim.
+  maximum_pilot_cost: Three physical probe-site candidates, one six-quantile analytic threshold grid and fixed one-versus-two-block burst recipes selected only on nested outer-train subjects on CPU1; no model/cadence sweep, subjects 7-10, network, Q7, hardware, BLE or energy claim.
   last_decision: PASSIVE_PRIOR_BLOCK_CONTROLLER_REJECTED_MINUS_8P05_PERCENT_1OF6_ACTIVE_PROBE_SUCCESSOR
 hard_blockers: []
 independent_work_available:
-  - Implement and unit-test the paid probe scheduler without opening subjects 7-10.
-  - Run one CPU1 nested-LOSO probe-trigger pilot and compare exact per-subject work with the closed passive result.
+  - Commit the tested exact-budget paid probe scheduler without opening subjects 7-10.
+  - Run one CPU1 nested-LOSO analytic probe-trigger pilot and compare exact per-segment work with the closed passive result.
   - If it fails, compute a held-duration sensor-fault allocation ceiling before committing to a new controller family.
 next_action: >-
-  Validate and commit the passive-controller negative, then implement one paid single-site probe plus triggered all-site burst with the same decoder/value model and nested LOSO boundary. Run the bounded CPU1 pilot, compare whole-arm task/work/onset metrics, and either retain the active-probe mechanism, narrow to an analytic detector, or pivot to a held-fault allocation ceiling.
+  Commit the exact-work probe/burst implementation after focused validation, then run one clean CPU1 nested-LOSO pilot. Audit whole-arm task, onset, switches and exact per-segment work; retain only a strict persistent/direct result, otherwise use the measured residual to design the held-fault allocation ceiling.

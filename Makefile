@@ -47,6 +47,7 @@ UNIT_TESTS := \
 	tests/test_opportunity_dynamic_anchor.py \
 	tests/test_daphnet_temporal_allocation.py \
 	tests/test_daphnet_causal_controller.py \
+	tests/test_daphnet_active_probe.py \
 	tests/test_provenance.py \
 	tests/test_reconstruction_quantization.py \
 	tests/test_reconstruction_quantization_reporting.py \
