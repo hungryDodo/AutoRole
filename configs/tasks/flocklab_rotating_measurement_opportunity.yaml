@@ -1,0 +1,54 @@
+schema: autorole.flocklab_rotating_measurement_opportunity.v1
+task_id: flocklab_rotating_measurement_opportunity_audit_v1
+base_config: configs/tasks/flocklab_persistent_periodic_probe_consumed.yaml
+retained_reference: outputs/p1r_flocklab/flocklab_persistent_periodic_probe_consumed_v1.json
+output_json: outputs/p1r_flocklab/flocklab_rotating_measurement_opportunity_audit_v1.json
+source:
+  offline_fit_months: {2019-07: 223, 2019-10: 130}
+  selection_month: {2019-11: 108}
+  diagnostic_validation_month: {2019-12: 100}
+  second_hop_relay_node_ids: [1, 2, 3, 11, 15, 20, 23, 25, 26, 32]
+model:
+  schedule_family: all_126_complementary_five_of_ten_partitions_with_two_start_phases
+  estimator_family: [held_last, fixed_basis_recursive_projection]
+  fixed_basis_ranks: [3, 6]
+  recursive_prior_strengths: [0.1, 1.0, 10.0]
+  posterior: jeffreys
+  selection_probe_seeds: [9601, 9613, 9619, 9623, 9629, 9631]
+  fixed_basis_fit: centered_svd_on_2019_07_plus_2019_10_full_second_hop_matrices
+  selection: lowest_six_seed_mean_route_loss_on_2019_11_only
+probe:
+  total_probe_packets_per_test: 32
+  allocation: quotient_remainder_within_current_five_relay_partition
+  task_packets_per_source: 99
+  total_modeled_link_transmissions_per_test: 3264
+  validation_probe_seeds: [9203, 9209, 9221, 9227, 9239, 9241]
+evaluation:
+  cases: 6
+  whole_reference: uniform_periodic_64_c2_from_retained_complete_arm
+  min_relative_improvement: 0.05
+  min_seed_wins: 5
+  require_positive_block_interval: true
+  require_wrong_identity_improvement: 0.10
+  opportunity_diagnostics:
+    - frozen_pair_current_exact_phase_oracle
+    - all_252_size_five_current_exact_action_oracle
+    - previous_full_information_best_subset_schedule_with_exact_selected_values
+    - previous_full_information_best_subset_schedule_with_sampled_selected_values
+  diagnostic_only: true
+information_boundary:
+  selection_uses_only_2019_11: true
+  validation_recipe_frozen_before_2019_12: true
+  candidate_schedule_is_fixed_before_each_month: true
+  candidate_uses_only_current_paid_subset_and_prior_candidate_state: true
+  privileged_previous_full_information_is_diagnostic_only: true
+  current_action_oracles_are_noncausal_diagnostic_only: true
+  january_or_later_opened: false
+  learner: none
+  hardware_used: false
+  physical_energy_claim: false
+  forbidden: [validation_recipe_selection, current_unprobed_link_in_candidate, future_value, january_or_later, neural_model, simulator, Q7, firmware, hardware, BLE, physical_energy_claim, deployment_claim]
+primary_sources:
+  - https://arxiv.org/abs/1610.09420
+  - https://arxiv.org/abs/1304.4672
+  - https://web.eecs.umich.edu/~girasole/grouse/
