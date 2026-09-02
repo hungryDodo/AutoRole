@@ -112,6 +112,8 @@ INTEGRATION_TESTS := \
 	tests/test_replay_topology.py
 
 HARDWARE_TESTS := \
+	tests/test_runtime_stage_accounting.py \
+	tests/test_message_aware_runtime_stage_accounting_runner.py \
 	tests/test_runtime_dense_decomposition.py \
 	tests/test_message_aware_dense_decomposition_runner.py \
 	tests/test_runtime_operator_cost_validation.py \

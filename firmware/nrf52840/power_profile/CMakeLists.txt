@@ -42,6 +42,7 @@ target_sources(app PRIVATE
   ${AUTOROLE_FIRMWARE_ROOT}/src/power_profile.cpp
   ${AUTOROLE_FIRMWARE_ROOT}/src/power_markers.cpp
   ${AUTOROLE_FIRMWARE_ROOT}/src/int8_nn.cpp
+  ${AUTOROLE_FIRMWARE_ROOT}/src/runtime_stage_profile.cpp
   ${AUTOROLE_FIRMWARE_ROOT}/src/dense_q7.cpp
   ${AUTOROLE_FIRMWARE_ROOT}/src/mailbox.cpp
   ${AUTOROLE_FIRMWARE_ROOT}/src/roles.cpp

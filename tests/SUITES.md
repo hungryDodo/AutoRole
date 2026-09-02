@@ -112,6 +112,10 @@ The dense-primitive decomposition is hardware-host because it profiles the exact
 row grouping used by the runtime. Its tests freeze ten already-consumed layer positions, equal
 four-row work, 24 retained whole-operator comparisons, parser strictness, and build flags; tests
 do not flash a board, open a new task/shape outcome, or write retained evidence.
+The in-context stage-accounting diagnostic is hardware-host because its parser and reducer attribute
+packing, dense, reduction, and finalize cycles across 12 already-consumed operators. Its tests only
+materialize deterministic headers, inspect build commands, and score synthetic captures; they do not
+flash a board, open new task/shape outcomes, or write retained evidence.
 
 Every retained `test_*.py` file belongs to exactly one list in the root `Makefile`. Repository
 hygiene fails on an unclassified or multiply classified test, so `test-long` is not a catch-all

@@ -40,6 +40,7 @@ if str(ROOT / "src") not in sys.path:
 
 from autorole.hardware.inventory import discover_boards  # noqa: E402
 from autorole.hardware.runtime_board_profile import (  # noqa: E402
+    openocd_flash_command,
     run_checked,
     runtime_environment,
     runtime_resource_row,
@@ -224,32 +225,6 @@ def _capture_dense_profile(
             raise TimeoutError("dense primitive UART capture timed out")
     raw_text = "\n".join(lines) + "\n"
     return parse_dense_primitive_capture(raw_text), raw_text
-
-
-def openocd_flash_command(
-    *, hex_path: Path, openocd_root: Path, probe_serial: str
-) -> list[str]:
-    if hex_path.is_symlink() or not hex_path.is_file():
-        raise FileNotFoundError(f"unsafe or missing firmware image: {hex_path}")
-    executable = openocd_root / "bin/openocd"
-    scripts = openocd_root / "openocd/scripts"
-    if executable.is_symlink() or not executable.is_file() or not scripts.is_dir():
-        raise FileNotFoundError(f"unsafe or missing OpenOCD installation: {openocd_root}")
-    return [
-        str(executable),
-        "-s",
-        str(scripts),
-        "-f",
-        "interface/jlink.cfg",
-        "-c",
-        "transport select swd",
-        "-c",
-        f"adapter serial {probe_serial}",
-        "-f",
-        "target/nordic/nrf52.cfg",
-        "-c",
-        f"init; reset halt; program {hex_path.resolve()} verify reset exit",
-    ]
 
 
 def _capture_row(capture: DensePrimitiveCapture, raw_text: str) -> dict[str, Any]:

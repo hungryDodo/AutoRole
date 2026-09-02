@@ -20,6 +20,9 @@ static_assert(AUTOROLE_PROFILE_NEIGHBORS <= AUTOROLE_MAX_NEIGHBORS,
               "runtime profile exceeds mailbox capacity");
 
 uint32_t retained_cycles[AUTOROLE_PROFILE_SCORED_STEPS];
+#if AUTOROLE_RUNTIME_STAGE_PROFILE
+AutoRoleRuntimeStageCycles retained_stage_cycles[AUTOROLE_PROFILE_SCORED_STEPS];
+#endif
 
 uint32_t fnv_byte(uint32_t digest, uint8_t value) {
   return (digest ^ value) * 16777619U;
@@ -86,6 +89,9 @@ int main() {
       AUTOROLE_PROFILE_WARMUP_STEPS + AUTOROLE_PROFILE_SCORED_STEPS;
   for (int step = 0; step < total_steps; ++step) {
     prepare_step(step, &mailbox, sensor, mask);
+#if AUTOROLE_RUNTIME_STAGE_PROFILE
+    autorole_reset_runtime_stage_cycles();
+#endif
     timing_t start = timing_counter_get();
     autorole_step(&state, sensor, mask, &mailbox);
     timing_t end = timing_counter_get();
@@ -93,6 +99,10 @@ int main() {
     if (step >= AUTOROLE_PROFILE_WARMUP_STEPS) {
       retained_cycles[step - AUTOROLE_PROFILE_WARMUP_STEPS] =
           static_cast<uint32_t>(timing_cycles_get(&start, &end));
+#if AUTOROLE_RUNTIME_STAGE_PROFILE
+      retained_stage_cycles[step - AUTOROLE_PROFILE_WARMUP_STEPS] =
+          autorole_runtime_stage_cycles();
+#endif
     }
   }
 
@@ -113,6 +123,31 @@ int main() {
            static_cast<unsigned int>(retained_cycles[index]));
   }
   printk("ARP DONE checksum=%08x\n", static_cast<unsigned int>(digest));
+#if AUTOROLE_RUNTIME_STAGE_PROFILE
+  printk("ARS BOOT schema=message_aware_runtime_stage_profile_v1 artifact=%s "
+         "checkpoint=%s kernel=%s operator=%s neighbors=%d warmup=%d steps=%d "
+         "profile_hz=%llu batch=%d tile=%d\n",
+         AUTOROLE_PROFILE_ARTIFACT_LABEL,
+         AUTOROLE_PROFILE_ARTIFACT_SHA256,
+         autorole_kernel_name(), autorole_message_operator_name(),
+         AUTOROLE_PROFILE_NEIGHBORS, AUTOROLE_PROFILE_WARMUP_STEPS,
+         AUTOROLE_PROFILE_SCORED_STEPS,
+         static_cast<unsigned long long>(timing_freq_get()),
+         AUTOROLE_CMSIS_MESSAGE_BATCH, AUTOROLE_CMSIS_OUTPUT_TILE);
+  for (int index = 0; index < AUTOROLE_PROFILE_SCORED_STEPS; ++index) {
+    const AutoRoleRuntimeStageCycles& row = retained_stage_cycles[index];
+    printk("ARS ROW index=%d aggregate=%u setup=%u fill=%u dense0=%u "
+           "dense2=%u reduce=%u finalize=%u\n",
+           index, static_cast<unsigned int>(row.aggregate_total_cycles),
+           static_cast<unsigned int>(row.setup_cycles),
+           static_cast<unsigned int>(row.fill_cycles),
+           static_cast<unsigned int>(row.dense0_cycles),
+           static_cast<unsigned int>(row.dense2_cycles),
+           static_cast<unsigned int>(row.reduce_cycles),
+           static_cast<unsigned int>(row.finalize_cycles));
+  }
+  printk("ARS DONE checksum=%08x\n", static_cast<unsigned int>(digest));
+#endif
 
   while (true) {
     k_sleep(K_SECONDS(60));

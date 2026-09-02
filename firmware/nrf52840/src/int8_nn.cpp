@@ -2,6 +2,7 @@
 #include "dense_q7.h"
 #include "weights_autorole.h"
 #include "int8_nn_contract.h"
+#include "runtime_stage_profile.h"
 #include <string.h>
 
 namespace {
@@ -174,7 +175,10 @@ static void fill_message_input(const MessageSlot& slot,
 static const int8_t* encode_message_slot(const MessageSlot& slot,
                                          int slot_index,
                                          MailboxScratch* scratch) {
+  AUTOROLE_STAGE_TIMER(stage_start);
   fill_message_input(slot, slot_index, scratch->io);
+  AUTOROLE_STAGE_RECORD(stage_start, FILL);
+  AUTOROLE_STAGE_RESTART(stage_start);
   autorole_dense_q7(scratch->io,
                     kMessageInputDim,
                     autorole_message_encoder_0_weight,
@@ -182,9 +186,11 @@ static const int8_t* encode_message_slot(const MessageSlot& slot,
                     AUTOROLE_MSG_EMBED_DIM,
                     scratch->hidden,
                     true);
+  AUTOROLE_STAGE_RECORD(stage_start, DENSE0);
 #if AUTOROLE_RUNTIME_PROFILE_ONE_LAYER_MAP_REDUCE
   return scratch->hidden;
 #else
+  AUTOROLE_STAGE_RESTART(stage_start);
   autorole_dense_q7(scratch->hidden,
                     AUTOROLE_MSG_EMBED_DIM,
                     autorole_message_encoder_2_weight,
@@ -192,6 +198,7 @@ static const int8_t* encode_message_slot(const MessageSlot& slot,
                     AUTOROLE_MSG_EMBED_DIM,
                     scratch->io,
                     true);
+  AUTOROLE_STAGE_RECORD(stage_start, DENSE2);
   return scratch->io;
 #endif
 }
@@ -200,11 +207,14 @@ static void queue_message_slot(const MessageSlot& slot,
                                int slot_index,
                                int batch_index,
                                MailboxScratch* scratch) {
+  AUTOROLE_STAGE_TIMER(stage_start);
   fill_message_input(
       slot, slot_index, scratch->io + batch_index * kMessageInputDim);
+  AUTOROLE_STAGE_RECORD(stage_start, FILL);
 }
 
 static void encode_message_batch(int batch_count, MailboxScratch* scratch) {
+  AUTOROLE_STAGE_TIMER(stage_start);
   autorole_dense_q7_rows(scratch->io,
                          batch_count,
                          kMessageInputDim,
@@ -213,7 +223,9 @@ static void encode_message_batch(int batch_count, MailboxScratch* scratch) {
                          AUTOROLE_MSG_EMBED_DIM,
                          scratch->hidden,
                          true);
+  AUTOROLE_STAGE_RECORD(stage_start, DENSE0);
 #if !AUTOROLE_RUNTIME_PROFILE_ONE_LAYER_MAP_REDUCE
+  AUTOROLE_STAGE_RESTART(stage_start);
   autorole_dense_q7_rows(scratch->hidden,
                          batch_count,
                          AUTOROLE_MSG_EMBED_DIM,
@@ -222,7 +234,9 @@ static void encode_message_batch(int batch_count, MailboxScratch* scratch) {
                          AUTOROLE_MSG_EMBED_DIM,
                          scratch->io,
                          true);
+  AUTOROLE_STAGE_RECORD(stage_start, DENSE2);
 #endif
+  AUTOROLE_STAGE_RESTART(stage_start);
   for (int batch_index = 0; batch_index < batch_count; ++batch_index) {
 #if AUTOROLE_RUNTIME_PROFILE_ONE_LAYER_MAP_REDUCE
     const int8_t* encoded =
@@ -235,16 +249,20 @@ static void encode_message_batch(int batch_count, MailboxScratch* scratch) {
       if (encoded[d] > scratch->max_value[d]) scratch->max_value[d] = encoded[d];
     }
   }
+  AUTOROLE_STAGE_RECORD(stage_start, REDUCE);
 }
 #endif
 
 static void aggregate_mailbox(const Mailbox* mailbox,
                               int8_t* aggregate,
                               MailboxScratch* scratch) {
+  AUTOROLE_STAGE_TIMER(aggregate_start);
+  AUTOROLE_STAGE_TIMER(stage_start);
   for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) {
     scratch->sum[d] = 0;
     scratch->max_value[d] = -128;
   }
+  AUTOROLE_STAGE_RECORD(stage_start, SETUP);
 
   int degree = 0;
 #if AUTOROLE_CMSIS_MESSAGE_BATCH == 1
@@ -253,12 +271,14 @@ static void aggregate_mailbox(const Mailbox* mailbox,
     const int8_t* encoded =
         encode_message_slot(mailbox->slots[slot], slot, scratch);
     degree++;
+    AUTOROLE_STAGE_RESTART(stage_start);
     for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) {
       scratch->sum[d] += encoded[d];
       if (encoded[d] > scratch->max_value[d]) {
         scratch->max_value[d] = encoded[d];
       }
     }
+    AUTOROLE_STAGE_RECORD(stage_start, REDUCE);
   }
 #else
   int batch_count = 0;
@@ -275,6 +295,7 @@ static void aggregate_mailbox(const Mailbox* mailbox,
   if (batch_count > 0) encode_message_batch(batch_count, scratch);
 #endif
 
+  AUTOROLE_STAGE_RESTART(stage_start);
   for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) {
     aggregate[d] = degree > 0 ? clamp_s8(scratch->sum[d] / degree) : 0;
 #if AUTOROLE_RUNTIME_PROFILE_ONE_LAYER_MAP_REDUCE
@@ -287,6 +308,8 @@ static void aggregate_mailbox(const Mailbox* mailbox,
   aggregate[AUTOROLE_MSG_EMBED_DIM * 2] = q7_fraction(degree, AUTOROLE_MAX_NEIGHBORS);
   aggregate[AUTOROLE_MSG_EMBED_DIM * 2 + 1] =
       clamp_s8(127 - aggregate[AUTOROLE_MSG_EMBED_DIM * 2]);
+  AUTOROLE_STAGE_RECORD(stage_start, FINALIZE);
+  AUTOROLE_STAGE_RECORD(aggregate_start, AGGREGATE_TOTAL);
 }
 
 #if !AUTOROLE_ROLE_MESSAGE_CONTINUOUS_Q7

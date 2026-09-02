@@ -466,11 +466,11 @@ method_sources:
 ranked_hypotheses:
   - rank: 1
     hypothesis: Shape-dependent queue/fill, activation, reduction/finalization and per-batch control account for the 8-144 cycle residual that dense primitives miss.
-    smallest_test: Add compile-time profile-only stage counters to the already-consumed one-/two-layer operators at occupancy 4/6 and compare B2/B4 stage deltas without opening a new shape or task.
+    smallest_test: Add compile-time profile-only stage counters to the 12 already-consumed operators at occupancy 6, where B4 eliminates one call, then compare that signature against both retained occupancy-4/6 rows without opening a shape or task.
     stop_rule: Stop Runtime cost modeling if stage brackets are unstable, exactness changes, or accounted totals still miss any consumed whole operator by more than 96 cycles.
   - rank: 2
     hypothesis: If reduction/epilogue traffic dominates the residual, fusing the last dense finish with mean/max or mean/saturating-sum can improve both cycles and mailbox scratch beyond grouping alone.
-    smallest_test: Only after stage closure, implement one exact profile-only fused epilogue and compare it with row-wise, padded-max and current CMSIS grouping on consumed shapes.
+    smallest_test: Only after stage closure and the predeclared reduction-plus-finalize share reaches 10% in at least 8/12 labels, implement one exact profile-only fused epilogue on consumed shapes.
     stop_rule: Reject fusion if Q7 output changes or it adds less than 5% incremental cycle benefit at occupancy 6 without lowering static SRAM.
   - rank: 3
     hypothesis: If only per-shape empirical lookup closes, prior art and the modest effect make Runtime a secondary result rather than the main AutoRole contribution.
@@ -480,11 +480,11 @@ current_experiment:
   id: message-aware-runtime-in-context-stage-accounting-v1
   hypothesis: In-context non-dense stages explain the failed primitive composition and identify a reusable fused ragged map-reduce lowering opportunity.
   failure_mechanism: Isolated dense calls omit queue/fill, activation/reduction epilogues, final aggregate writes and compiler context; empirical lookup would close consumed rows but add little novelty.
-  smallest_decisive_experiment: Instrument stage-cycle deltas only for the 12 consumed operator labels at occupancy 4/6, with exact B2/B4 outputs and no new task or shape outcome.
+  smallest_decisive_experiment: Instrument the 12 consumed labels at occupancy 6 with exact B2-B4-B2 outputs, then compare the one-eliminated-call signature with all retained occupancy-4/6 rows.
   information_set: Existing public dimensions/checkpoints, consumed node-2 profiles and compile-time profile counters; no hidden task values, refit, RF, PPK2 or energy.
   primary_metric: Exact per-stage cycle ledger, B2 bracket stability and residual error against all 24 consumed whole-operator median/p95 savings.
   matched_baseline: The same B2/B4 firmware path, checkpoints, occupancies, compiler and node-2 used by the retained whole-operator evidence.
-  criterion: All outputs exact, brackets within 2%, stage ledger exhaustive, and every composed median/p95 error at most 96 cycles; otherwise Runtime modeling pivots.
+  criterion: Accounting requires exact outputs, brackets within 2%, exhaustive stage ledger and every median/p95 error at most 96 cycles; a fused prototype additionally requires reduction-plus-finalize at least 10% of B4 aggregate cycles in at least 8/12 labels, otherwise Runtime modeling pivots.
   maximum_pilot_cost: At most 24 builds and 36 boots over consumed labels only; no new task, training, fresh shape, RF, PPK2, BLE or energy.
   last_decision: REJECT_DENSE_ONLY_COMPOSITION_OPEN_ONE_STAGE_ACCOUNTING_DIAGNOSTIC
 hard_blockers: []

@@ -134,6 +134,7 @@ endif()
 target_sources(app PRIVATE
   src/main.cpp
   src/int8_nn.cpp
+  src/runtime_stage_profile.cpp
   src/dense_q7.cpp
   src/mailbox.cpp
   src/roles.cpp
