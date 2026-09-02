@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T07:18:00-07:00"
+updated_at: "2026-09-02T07:02:00-07:00"
 status: ACTIVE
 phase: P1R_ALGORITHM_TASK_OPPORTUNITY_RESEARCH
 branch: research/p1-data-semantics-20260901
-head: 6bac4f018838c6ad450b07b951195c4baed70ec6
+head: 79ccda66b0d87a08fc69e35413c0230a9db48247
 active_thesis: >-
   Native Task-A, wearable responsibility and FlockLab acquisition successors remain below their
   prospective gates, so January stays unopened. The strongest reusable signal is system-side:
@@ -23,9 +23,12 @@ active_thesis: >-
   labels, with 236-cycle maximum error. Because instrumentation changes compiler/register/memory
   context enough to invalidate a reusable lowering rule, Runtime cost modeling and the dependent
   fused-epilogue prototype are now closed. The exact universal batch-2 result remains a secondary
-  systems finding. The active route returns to evidence-led algorithm/task opportunity research,
-  prioritizing mechanisms that attack the observed information-versus-communication gap rather
-  than another threshold, per-shape lookup or profiler revision.
+  systems finding. Primary-source research identified FoG-STAR as a stronger real-event substrate:
+  22 participants, four homogeneous Nordic Thingy:52 IMUs, fine-grained FoG/activity/severity
+  labels and retained native BLE missingness. Its official 119,629,580-byte sensor file is now
+  SHA-256 pinned, and an outcome-blind 11/5/6 subject split was committed before decoding sensor
+  outcomes. The active pilot first tests whether dynamic node responsibility has a material
+  action-space ceiling; only then may a paid causal selector be built.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -90,6 +93,7 @@ supported_claims:
   - The prospective operator-cost audit is exact and positive in all eight cells, with 576-640 B SRAM growth, but exposes non-monotone dimension effects rather than a missing batching benefit.
   - The dense-primitive audit is exact and positive in all ten primitives but explains only 14/24 consumed whole-operator cells within 96 cycles; the missing 8-144 cycle residue is operator-context dependent.
   - Low-perturbation inline stage accounting closes its internal component ledger within 86 cycles and its instrumented whole-runtime delta within 10 cycles, but transfers to only 10/24 retained uninstrumented cells; the 236-cycle maximum miss closes reusable Runtime cost modeling while preserving batch-2 as a secondary exact result.
+  - The official FoG-STAR source is CC BY 4.0 and byte-verified before outcome decoding; its four Thingy:52 nodes, 22 subjects, context/severity labels and retained BLE missingness directly address several limitations of the older Daphnet pilot.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -141,10 +145,6 @@ unresolved_claims:
   - Whether a genuinely communication-efficient causal mechanism can exploit the retained global-information ceilings without repeating the scalar-selector, fixed-lease or per-shape Runtime failures.
   - Which remaining real task exposes stable non-stationarity or fault opportunity under legal local information and matched sensing, byte, hop, latency and compute budgets.
 latest_decisive_evidence_ids:
-  - autorole-p1r-mhealth-compute-acquisition-pilot-20260901
-  - autorole-p1r-mhealth-paid-tiny-union-aco-20260901
-  - autorole-p1r-opportunity-sequential-anchor-acquisition-20260901
-  - autorole-p1r-flocklab-reset-kl-ucb-consumed-20260901
   - autorole-p1r-flocklab-kl-ucb-plus-consumed-20260901
   - autorole-p1r-flocklab-kl-ucb-plus-december-confirmation-20260901
   - autorole-p1r-flocklab-factorized-selected-hop-teacher-20260901
@@ -306,6 +306,18 @@ method_sources:
     accessed: "2026-09-01"
     supports: Daphnet contains three synchronized 64 Hz body-worn accelerometers and real annotated FOG events during walking and ADL tasks.
     consequence: Use native event timing for the next opportunity ceiling and retain subjects 7-10 outside model selection.
+  - url: https://www.nature.com/articles/s41597-026-06645-1
+    accessed: "2026-09-02"
+    supports: FoG-STAR provides 329027 synchronized samples from 22 participants and four Thingy:52 IMUs, with activity, FoG severity and native BLE missingness retained.
+    consequence: Replace small synthetic or fully consumed event sources with one outcome-blind development split and test dynamic node responsibility before any learner claim.
+  - url: https://pubmed.ncbi.nlm.nih.gov/37736618/
+    accessed: "2026-09-02"
+    supports: Real-time FoG systems evaluate false-positive treatment and end-to-end treatment latency, not only window-level calibration loss.
+    consequence: Report onset delay and false alarms alongside Brier loss, while retaining a frozen primary metric for the first opportunity gate.
+  - url: https://arxiv.org/abs/1503.04999
+    accessed: "2026-09-02"
+    supports: Adaptive censoring can trade communication rate against quickest-change delay using a causal detector state rather than current hidden outcomes.
+    consequence: If the action-space screen passes, test one paid causal event-belief/censoring selector before any generic recurrent policy.
   - url: https://pubmed.ncbi.nlm.nih.gov/19906597/
     accessed: "2026-09-01"
     supports: The original Daphnet wearable assistant detected FOG online from acceleration frequency components; the associated 64 Hz recipe uses a four-second window and the 3-8 Hz freezing versus 0.5-3 Hz locomotion bands.
@@ -438,14 +450,6 @@ method_sources:
     accessed: "2026-09-02"
     supports: microTVM's AOT executor and Unified Static Memory Planning provide a strong fixed-shape embedded compiler baseline and can delegate supported operators to CMSIS-NN.
     consequence: Keep a fixed maximum mailbox arena, isolate realized-cardinality scheduling from generic AOT memory planning, and require a matched AOT/CMSIS comparison before a compiler claim.
-  - url: https://arxiv.org/abs/2409.01075
-    accessed: "2026-09-02"
-    supports: Vortex combines empirical profiling at lower hardware levels with analytical composition and runtime shape-based selection for dynamic tensor programs, while evaluating CPU/GPU rather than bare-metal MCUs.
-    consequence: Replace the failed width threshold with an operator-decomposed hybrid model; keep the MCU mailbox/cardinality and static-scratch boundary explicit rather than claiming sample-free dynamic compilation broadly.
-  - url: https://arxiv.org/abs/2407.21418
-    accessed: "2026-09-02"
-    supports: FTuner composes variable shapes from hardware-constrained uKernels using an analytical hardware-information model and avoids a large learned cost model, again on accelerator-class targets.
-    consequence: Prefer a small auditable primitive description and analytic composition over an opaque learned predictor or post-outcome batch threshold.
   - url: https://arxiv.org/abs/2104.10645
     accessed: "2026-09-02"
     supports: Implementation-aware MCU benchmarking finds specialized instructions and layer types can have subtle effects that make empirical end-user metrics indispensable.
@@ -454,10 +458,6 @@ method_sources:
     accessed: "2026-09-02"
     supports: MicroNets measures MCU layer latency and finds substantial kernel sensitivity to input/output channel dimensions despite useful average operation-count trends.
     consequence: Encode Cortex-M4 input-block and tail structure explicitly; do not repair the rejected model with another monotone parameter-count proxy.
-  - url: https://arxiv.org/abs/2603.04134
-    accessed: "2026-09-02"
-    supports: InstMeter reports that instruction-level MCU cycle features substantially outperform coarse MAC/shape latency proxies across Cortex-M4/M7/M33 and software settings.
-    consequence: Do not fit another coarse shape equation; one final diagnostic must attribute executed stages or the Runtime model route stops.
   - url: https://arxiv.org/abs/2310.18384
     accessed: "2026-09-02"
     supports: MicroNAS characterizes search-space operators on the actual MCU and reports far lower whole-architecture latency error for a lookup table than an operation-count proxy.
@@ -468,32 +468,32 @@ method_sources:
     consequence: Test whether AutoRole's unexplained whole-operator residue exposes a fused message map-reduce opportunity; do not transfer Bolt's GPU results as MCU evidence.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A communication-efficient causal representation, rather than another scalar node selector, can convert an existing privileged-information ceiling into a legal task/work improvement.
-    smallest_test: Audit retained tasks for paired global-information headroom and transport-dominated failures, then run one fixed-budget pilot of the best literature-grounded representation against the strongest whole-arm control.
-    stop_rule: Reject a mechanism family if its legal pilot cannot preserve a material task gap after exact byte/hop/latency accounting or merely recreates a retired threshold/lease route.
+    hypothesis: FoG-STAR's activity/severity transitions and asynchronous native BLE gaps make the best high-rate body location vary enough to beat a fit-selected fixed node at exact one-node work.
+    smallest_test: Fit identical per-node detectors on the 11 frozen fit subjects and compare fixed, availability-fallback and label-only action-space oracle schedules on the five tune subjects.
+    stop_rule: Do not build a selector if the oracle gains less than 10% subject-balanced Brier or wins fewer than 4/5 tune subjects.
   - rank: 2
-    hypothesis: A real non-stationary event or fault task with paid same-cut evidence has more recoverable opportunity than the smooth native spatial reconstruction tasks.
-    smallest_test: Rank Daphnet, FlockLab and retained signed/event tasks by illegal ceiling, strongest legal gap, observability and remaining untested mechanism, without opening fresh evaluation data.
-    stop_rule: Keep a task only if the opportunity survives strong whole-arm controls and is not explained by unavailable current labels or free centralized telemetry.
+    hypothesis: If dynamic responsibility exists, a paid all-node low-rate context plus causal event-belief/censoring state can recover it without labels or free telemetry.
+    smallest_test: Train one compact fit-only selector from causal low-rate summaries, previous decisions and missingness; compare whole schedules with the fixed and availability controls.
+    stop_rule: Reject if task gain vanishes after low-rate sensing/message work, onset-delay and false-alarm accounting.
   - rank: 3
-    hypothesis: If no legal adaptive mechanism reaches a material task/work gain, the defensible contribution is the exact message-aware batch-2 MCU result plus an evidence-complete negative map, not a role-intelligence claim.
-    smallest_test: Revisit this fallback only after one to three highest-information literature-led successors are fairly piloted.
-    stop_rule: Do not promote the systems fallback while an untested, non-duplicative causal opportunity with a bounded pilot remains.
+    hypothesis: If one-node responsibility is static-saturated, FoG-STAR may still support fault-aware multi-node fusion or severity-aware compute adaptation rather than a node-role claim.
+    smallest_test: Decompose the fixed-node gap to all-node fusion by activity, severity and native missing interval before selecting a bounded adjacent task.
+    stop_rule: Pivot away if the gap is merely model capacity or cannot be matched under sensing, communication and latency budgets.
 current_experiment:
-  id: literature-led-causal-opportunity-triage-v1
-  hypothesis: The retained evidence contains at least one untested causal representation or task formulation that targets a measured information/transport gap instead of another weak selector.
-  failure_mechanism: Prior routes repeatedly found illegal/global opportunity but lost it through local scalar decisions, unstable transfer, or excessive message work; Runtime profiling cannot repair that scientific gap.
-  smallest_decisive_experiment: Combine a targeted evidence audit with primary-source research, select one non-duplicative mechanism, and implement its smallest consumed/validation-only pilot under exact work accounting.
-  information_set: Existing indexed evidence, current source/config/test graph and public primary literature; no fresh test outcomes, labels at the decision cut, free telemetry or hidden packet outcomes.
-  primary_metric: Material paired task improvement against the strongest complete control with noninferior sensing, byte-hop, latency and compute work.
-  matched_baseline: The strongest indexed whole-arm control for the selected task, never a component-wise or post-outcome envelope.
-  criterion: Promote only if the pilot exposes a legal, reproducible task/work gap and survives leakage, identity and action-change controls; otherwise record the negative and test the next ranked non-duplicative route.
-  maximum_pilot_cost: One evidence audit, one focused literature pass and one bounded validation/consumed-data pilot before reassessment; no fresh confirmation, BLE, PPK2, hardware or long sweep.
-  last_decision: CLOSE_RUNTIME_COST_MODEL_AND_PIVOT_TO_CAUSAL_TASK_OPPORTUNITY
+  id: fogstar-event-opportunity-pilot-v1
+  hypothesis: A fixed best high-rate node is not sufficient across FoG context, severity and real node-level BLE missingness; exact-work dynamic responsibility has at least 10% tune opportunity.
+  failure_mechanism: Older Daphnet adapters saw a label-only site ceiling but causal prefix models did not transfer across subjects; the new source adds four homogeneous nodes, more subjects, richer context and real asynchronous dropout.
+  smallest_decisive_experiment: Run source integrity/profile, fit identical one-node detectors on the frozen 11-subject fit set, then evaluate fixed, availability-fallback and outcome-only oracle schedules on five tune subjects.
+  information_set: Causal two-second node history ending at each cut; the oracle alone may use the current target label and all node predictions and is never admission eligible. Test subjects remain unread.
+  primary_metric: Subject-balanced Brier loss, with balanced error, onset delay, false alarms, severity/activity slices, missingness and action changes reported separately.
+  matched_baseline: One fit-selected fixed high-rate node using the identical window, feature and detector recipe and exactly one selected node per scored window.
+  criterion: Open one paid causal low-rate context selector only if the tune oracle gains at least 10% Brier and wins at least 4/5 subjects at exact one-node work.
+  maximum_pilot_cost: One 11-subject fit and one five-subject tune pass over a fixed four-node analytic model; no test subjects, sweep, deep model, peer-network simulation, hardware or energy.
+  last_decision: FREEZE_FOGSTAR_SOURCE_AND_OPEN_DEVELOPMENT_ONLY_OPPORTUNITY_SCREEN
 hard_blockers: []
 independent_work_available:
-  - Audit indexed task ceilings, legal gaps, work failures and mechanism overlap using targeted rows only.
-  - Research primary literature on distributed belief/sketch compression, paid information acquisition and age-aware event/fault estimation.
-  - Implement and test the single highest-information non-duplicative pilot on consumed or validation-only data.
+  - Implement a source-bound streaming adapter that skips unopened test subjects before numeric outcome decoding.
+  - Profile only fit/tune session, event and native missingness structure and verify no window crosses a reset unit.
+  - Run the frozen fixed-versus-oracle screen and reassess before any causal selector.
 next_action: >-
-  Preserve the v2 transfer negative, audit the remaining indexed information-versus-work gaps, research their nearest primary-source mechanisms, and execute one bounded consumed/validation-only pilot of the highest-value non-duplicative successor. Do not build a third profiler, a per-shape lookup or the blocked fused epilogue.
+  Implement the FoG-STAR fit/tune-only adapter and opportunity screen from the committed TaskSpec, verify that test outcomes remain unopened, then either build one causal paid-context selector or pivot to the best evidence-backed adjacent task. Do not resume Runtime profiling or open FoG-STAR test subjects.
