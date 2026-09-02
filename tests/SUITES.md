@@ -93,7 +93,8 @@ permission to regenerate evidence.
 The message-aware runtime parser is a unit test. Its standalone firmware contract, bounded runner,
 and deterministic shape/occupancy matrix are hardware-host tests because they validate build and
 board-execution boundaries without flashing during the test suite. The compact active-state schema
-is confirmatory metadata hygiene.
+is confirmatory metadata hygiene. The batch-4 frontier reducer and runner are also hardware-host
+tests; their suite path checks only frozen matrix construction and synthetic accounting.
 
 Every retained `test_*.py` file belongs to exactly one list in the root `Makefile`. Repository
 hygiene fails on an unclassified or multiply classified test, so `test-long` is not a catch-all
