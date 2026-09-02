@@ -7,9 +7,7 @@ import argparse
 from dataclasses import asdict, dataclass
 import hashlib
 import json
-import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import time
@@ -73,7 +71,7 @@ NODE_ID = 2
 PROBE_SERIAL = "001050247589"
 BAUDRATE = 115200
 CAPTURE_TIMEOUT_SECONDS = 30.0
-MSD_SETTLE_SECONDS = 1.0
+DEFAULT_OPENOCD_ROOT = Path.home() / ".cache/autorole/openocd/xpack-openocd-0.12.0-7"
 
 FRONTIER_PATH = ROOT / "outputs/p1r_runtime/message_aware_runtime_batch4_frontier_v1.json"
 FRONTIER_SHA256 = "c95abfc846b157db232479c75667dcabe6febcc2268c13253632f364aa3ae7ec"
@@ -205,14 +203,14 @@ def dense_build_command(
 def _capture_dense_profile(
     *,
     serial_port: str,
-    hex_path: Path,
-    mass_storage_mount: Path,
+    flash_command: list[str],
+    environment: dict[str, str],
 ) -> tuple[DensePrimitiveCapture, str]:
     lines = []
     deadline = time.monotonic() + CAPTURE_TIMEOUT_SECONDS
     with serial.Serial(serial_port, BAUDRATE, timeout=0.1) as port:
         port.reset_input_buffer()
-        _flash_via_mass_storage(hex_path, mass_storage_mount)
+        run_checked(flash_command, root=ROOT, environment=environment)
         while time.monotonic() < deadline:
             raw = port.readline()
             if not raw:
@@ -228,27 +226,30 @@ def _capture_dense_profile(
     return parse_dense_primitive_capture(raw_text), raw_text
 
 
-def _flash_via_mass_storage(hex_path: Path, mount: Path) -> None:
+def openocd_flash_command(
+    *, hex_path: Path, openocd_root: Path, probe_serial: str
+) -> list[str]:
     if hex_path.is_symlink() or not hex_path.is_file():
         raise FileNotFoundError(f"unsafe or missing firmware image: {hex_path}")
-    if mount.is_symlink() or not mount.is_dir() or not os.access(mount, os.W_OK):
-        raise FileNotFoundError(f"unsafe or unwritable J-Link mass-storage mount: {mount}")
-    failures = tuple(mount.glob("FAIL*.TXT"))
-    if failures:
-        raise RuntimeError(
-            f"J-Link MSD has a pre-existing failure: {failures[0].read_text(errors='replace')}"
-        )
-    destination = mount / "autorole-dense-profile-node-2.hex"
-    with hex_path.open("rb") as source, destination.open("wb") as target:
-        shutil.copyfileobj(source, target)
-        target.flush()
-        os.fsync(target.fileno())
-    time.sleep(MSD_SETTLE_SECONDS)
-    failures = tuple(mount.glob("FAIL*.TXT"))
-    if failures:
-        raise RuntimeError(
-            f"J-Link MSD reported a failure: {failures[0].read_text(errors='replace')}"
-        )
+    executable = openocd_root / "bin/openocd"
+    scripts = openocd_root / "openocd/scripts"
+    if executable.is_symlink() or not executable.is_file() or not scripts.is_dir():
+        raise FileNotFoundError(f"unsafe or missing OpenOCD installation: {openocd_root}")
+    return [
+        str(executable),
+        "-s",
+        str(scripts),
+        "-f",
+        "interface/jlink.cfg",
+        "-c",
+        "transport select swd",
+        "-c",
+        f"adapter serial {probe_serial}",
+        "-f",
+        "target/nordic/nrf52.cfg",
+        "-c",
+        f"init; reset halt; program {hex_path.resolve()} verify reset exit",
+    ]
 
 
 def _capture_row(capture: DensePrimitiveCapture, raw_text: str) -> dict[str, Any]:
@@ -262,6 +263,7 @@ def _capture_row(capture: DensePrimitiveCapture, raw_text: str) -> dict[str, Any
 def run_actual(
     *,
     zephyr_base: Path,
+    openocd_root: Path,
     build_root: Path,
     output_json: Path = OUTPUT_JSON,
 ) -> dict[str, Any]:
@@ -293,14 +295,8 @@ def run_actual(
     if len(matches) != 1:
         raise RuntimeError(f"node {NODE_ID} is not uniquely connected")
     board = matches[0]
-    if (
-        board.probe_serial != PROBE_SERIAL
-        or not board.serial_read_write
-        or board.mass_storage_mount is None
-        or not board.mass_storage_writable
-    ):
-        raise RuntimeError("node2 probe, serial or mass-storage identity changed")
-    mass_storage_mount = Path(board.mass_storage_mount)
+    if board.probe_serial != PROBE_SERIAL or not board.serial_read_write:
+        raise RuntimeError("node2 probe identity or serial permissions changed")
 
     artifacts = materialize_primitive_artifacts(build_root)
     environment = runtime_environment(sys.executable, zephyr_base)
@@ -334,8 +330,12 @@ def run_actual(
         directory = dense_build_dir(build_root, label, batch)
         capture, raw_text = _capture_dense_profile(
             serial_port=board.serial_port,
-            hex_path=directory / "zephyr/zephyr.hex",
-            mass_storage_mount=mass_storage_mount,
+            flash_command=openocd_flash_command(
+                hex_path=directory / "zephyr/zephyr.hex",
+                openocd_root=openocd_root,
+                probe_serial=PROBE_SERIAL,
+            ),
+            environment=environment,
         )
         if (
             capture.artifact != label
@@ -412,9 +412,9 @@ def run_actual(
             "node_id": board.node_id,
             "probe_serial": board.probe_serial,
             "serial_port": board.serial_port,
-            "flash_transport": "jlink_mass_storage",
-            "mass_storage_mount": str(mass_storage_mount),
-            "mass_storage_settle_seconds": MSD_SETTLE_SECONDS,
+            "flash_transport": "openocd_jlink_swd",
+            "openocd_root": str(openocd_root),
+            "openocd_sha256": sha256_path(openocd_root / "bin/openocd"),
             "board": "nrf52840dk/nrf52840",
             "zephyr_base": str(zephyr_base),
             "cmsis_dense_source": str(cmsis_source),
@@ -449,6 +449,7 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--dry-run", action="store_true")
     mode.add_argument("--actual", action="store_true")
     parser.add_argument("--zephyr-base", type=Path, default=DEFAULT_ZEPHYR_BASE)
+    parser.add_argument("--openocd-root", type=Path, default=DEFAULT_OPENOCD_ROOT)
     parser.add_argument("--build-root", type=Path, default=DEFAULT_BUILD_ROOT)
     args = parser.parse_args(argv)
     if args.dry_run:
@@ -484,6 +485,7 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(
             run_actual(
                 zephyr_base=args.zephyr_base.resolve(),
+                openocd_root=args.openocd_root.resolve(),
                 build_root=args.build_root.resolve(),
             ),
             sort_keys=True,
