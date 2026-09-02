@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T07:25:00-07:00"
+updated_at: "2026-09-02T07:38:00-07:00"
 status: ACTIVE
 phase: P1R_FOGSTAR_SHARED_WEIGHT_SELECTOR_RESEARCH
 branch: research/p1-data-semantics-20260901
-head: 20b71c8e169d6d46b5b360011e00e99c83a1226a
+head: 19f56c3dc00f865a6a8e8eb8a2c37b9ab01f800f
 active_thesis: >-
   Native Task-A, wearable responsibility and FlockLab acquisition successors remain below their
   prospective gates, so January stays unopened. The strongest reusable signal is system-side:
@@ -307,7 +307,19 @@ method_sources:
   - url: https://ojs.aaai.org/index.php/AAAI/article/view/5461
     accessed: "2026-09-01"
     supports: Instance-wise dynamic sensor selection for HAR requires a matched sensor-count objective and a learned policy evaluated against static selection.
-    consequence: Keep the temporal allocation pilot at exactly matched total high-rate node-blocks and compare whole schedules rather than mixing task and work from different arms.
+    consequence: Its simultaneous-action argument rules out inspecting current unselected rich signals; use previous state for sensing control or explicitly paid current local bids for later rich compute/report routing.
+  - url: https://proceedings.mlr.press/v89/zhu19d.html
+    accessed: "2026-09-02"
+    supports: Cost-aware IoT inference uses decentralized gates that inspect only each device's local current observation before deciding whether to transmit to a fusion node.
+    consequence: A legal FoG-STAR successor must charge local gate compute and bid traffic and compare against local-gate as well as centralized-direct controls; free current all-node telemetry is only a ceiling.
+  - url: https://machinelearning.apple.com/research/motionprint
+    accessed: "2026-09-02"
+    supports: MotionPrint demonstrates that one deployable motion-model artifact can operate across sensor placements while separately auditing cross-location generalization.
+    consequence: First require one shared detector artifact with public placement input; do not treat four separately fitted models as satisfying the homogeneous-node target.
+  - url: https://doi.org/10.1177/1877718X241302766
+    accessed: "2026-09-02"
+    supports: On FoG-STAR, a single left-ankle model reaches 0.924 AUROC while lower-back and wrist reach 0.774 and 0.638, establishing a strong static location effect.
+    consequence: Retain an outcome-only best-fixed diagnostic and verify that any dynamic gain survives a shared model rather than exploiting independent calibration artifacts.
   - url: https://archive.ics.uci.edu/dataset/245/daphnet%2Bfreezing%2Bof%2Bgait
     accessed: "2026-09-01"
     supports: Daphnet contains three synchronized 64 Hz body-worn accelerometers and real annotated FOG events during walking and ADL tasks.

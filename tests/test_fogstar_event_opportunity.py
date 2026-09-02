@@ -125,12 +125,14 @@ def test_outcome_oracle_gate_uses_whole_tune_subjects_and_exact_one_node() -> No
     assert result["gate"]["subject_wins"] == 5
     assert result["gate"]["resamples"] == 3125
     assert result["boundaries"]["outcome_oracle_admission_eligible"] is False
+    assert result["model"]["shared_weights_across_nodes"] is True
+    assert result["model"]["model_artifact_count"] == 1
     assert all(arm["windows"] == 20 for arm in result["arms"])
     assert all(sum(arm["selected_node_counts"].values()) == 20 for arm in result["arms"])
 
 
 def test_opportunity_cli_is_nonwriting_by_default() -> None:
-    output = ROOT / "outputs/p1r_fogstar/fogstar_event_opportunity_pilot_v1.json"
+    output = ROOT / "outputs/p1r_fogstar/fogstar_shared_weight_opportunity_pilot_v2.json"
     before = output.read_bytes() if output.exists() else None
     process = subprocess.run(
         [sys.executable, "scripts/data/run_fogstar_event_opportunity.py"],

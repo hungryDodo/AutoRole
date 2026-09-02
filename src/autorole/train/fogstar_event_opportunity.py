@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 from itertools import product
 from typing import Any, Mapping
 
@@ -296,15 +297,36 @@ def run_fogstar_opportunity(
     clip = tuple(float(value) for value in model_config["probability_clip"])
     models = []
     predictions = np.empty((len(windows.labels), len(NODE_NAMES)), dtype=np.float64)
-    for node in range(len(NODE_NAMES)):
+    if model_config.get("shared_weights_across_nodes") is True:
+        node_count = len(NODE_NAMES)
+        node_ids = np.tile(np.arange(node_count), len(fit_rows))
+        placement = np.eye(node_count, dtype=np.float32)[node_ids]
+        shared_features = np.concatenate((
+            windows.features[fit_rows].reshape(-1, windows.features.shape[2]), placement,
+        ), axis=1)
         model = fit_ridge_logistic(
-            windows.features[fit_rows, node], windows.labels[fit_rows],
-            windows.subjects[fit_rows], ridge=float(model_config["ridge"]),
+            shared_features, np.repeat(windows.labels[fit_rows], node_count),
+            np.repeat(windows.subjects[fit_rows], node_count),
+            ridge=float(model_config["ridge"]),
             maximum_iterations=int(model_config["maximum_iterations"]),
             tolerance=float(model_config["convergence_tolerance"]),
         )
-        predictions[:, node] = model.predict(windows.features[:, node], clip)
-        models.append(model)
+        for node in range(node_count):
+            node_placement = np.broadcast_to(
+                np.eye(node_count, dtype=np.float32)[node], (len(windows.labels), node_count))
+            shared_input = np.concatenate((windows.features[:, node], node_placement), axis=1)
+            predictions[:, node] = model.predict(shared_input, clip)
+        models = [model]
+    else:
+        for node in range(len(NODE_NAMES)):
+            model = fit_ridge_logistic(
+                windows.features[fit_rows, node], windows.labels[fit_rows],
+                windows.subjects[fit_rows], ridge=float(model_config["ridge"]),
+                maximum_iterations=int(model_config["maximum_iterations"]),
+                tolerance=float(model_config["convergence_tolerance"]),
+            )
+            predictions[:, node] = model.predict(windows.features[:, node], clip)
+            models.append(model)
     if not all(model.converged for model in models):
         raise RuntimeError("FoG-STAR ridge-logistic model did not converge")
     fit_brier = [
@@ -381,6 +403,13 @@ def run_fogstar_opportunity(
         },
         "model": {
             "feature_count": windows.features.shape[2],
+            "model_input_count": len(models[0].mean),
+            "model_artifact_count": len(models),
+            "shared_weights_across_nodes": len(models) == 1,
+            "model_parameter_sha256": hashlib.sha256(b"".join(
+                np.asarray(value, dtype="<f8").tobytes()
+                for value in (models[0].mean, models[0].scale, models[0].coefficients)
+            )).hexdigest(),
             "fit_selected_fixed_node": NODE_NAMES[ranking[0]],
             "fit_node_ranking": [NODE_NAMES[node] for node in ranking],
             "fit_node_subject_balanced_brier": {
@@ -392,7 +421,8 @@ def run_fogstar_opportunity(
             },
             "threshold": threshold, "fit_subject_balanced_macro_error": fit_macro_error,
             "per_node_iterations": {
-                NODE_NAMES[node]: models[node].iterations for node in range(len(NODE_NAMES))
+                NODE_NAMES[node]: models[min(node, len(models) - 1)].iterations
+                for node in range(len(NODE_NAMES))
             },
             "all_models_converged": all(model.converged for model in models),
         },

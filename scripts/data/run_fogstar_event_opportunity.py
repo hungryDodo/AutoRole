@@ -61,7 +61,7 @@ def _committed_bytes(path: Path) -> bytes:
 
 def validate_config(value: Mapping[str, Any]) -> dict[str, Any]:
     config = dict(value)
-    if config.get("schema") != "autorole.fogstar-event-opportunity-pilot.v1":
+    if config.get("schema") != "autorole.fogstar-shared-weight-opportunity-pilot.v2":
         raise ValueError("FoG-STAR opportunity schema changed")
     source = config.get("source")
     split = config.get("split")
@@ -105,6 +105,9 @@ def validate_config(value: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError("FoG-STAR feature or availability recipe changed")
     if (
         model.get("family") != "ridge_logistic_newton"
+        or model.get("shared_weights_across_nodes") is not True
+        or model.get("placement_input") != "one_hot_bias_only_no_feature_interactions"
+        or model.get("model_artifact_count") != 1
         or float(model.get("ridge", 0)) != 1.0
         or int(model.get("maximum_iterations", 0)) != 40
         or float(model.get("convergence_tolerance", 0)) != 1e-8
@@ -118,7 +121,7 @@ def validate_config(value: Mapping[str, Any]) -> dict[str, Any]:
         raise ValueError("FoG-STAR fixed model recipe changed")
     if (
         pilot.get("high_rate_nodes_per_window") != 1
-        or pilot.get("model_family") != "identical_train_fit_ridge_logistic_per_node"
+        or pilot.get("model_family") != "one_pooled_shared_weight_ridge_logistic"
         or pilot.get("opportunity_oracle")
         != "lowest_current_window_loss_among_currently_available_nodes"
         or pilot.get("oracle_admission_eligible") is not False
@@ -133,7 +136,7 @@ def validate_config(value: Mapping[str, Any]) -> dict[str, Any]:
     ):
         raise ValueError("FoG-STAR arms or scientific gate changed")
     output = config.get("output_json")
-    if output != "outputs/p1r_fogstar/fogstar_event_opportunity_pilot_v1.json":
+    if output != "outputs/p1r_fogstar/fogstar_shared_weight_opportunity_pilot_v2.json":
         raise ValueError("FoG-STAR retained output changed")
     return config
 

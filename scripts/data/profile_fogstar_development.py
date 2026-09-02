@@ -60,7 +60,10 @@ def _config_bytes(path: Path) -> bytes:
 def load_config(path: Path, *, require_committed: bool = True) -> tuple[dict[str, object], bytes]:
     payload = _config_bytes(path) if require_committed else path.read_bytes()
     config = yaml.safe_load(payload)
-    if config.get("schema") != "autorole.fogstar-event-opportunity-pilot.v1":
+    if config.get("schema") not in {
+        "autorole.fogstar-event-opportunity-pilot.v1",
+        "autorole.fogstar-shared-weight-opportunity-pilot.v2",
+    }:
         raise ValueError("FoG-STAR opportunity config schema mismatch")
     source = config.get("source", {})
     split = config.get("split", {})

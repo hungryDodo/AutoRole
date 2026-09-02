@@ -1,9 +1,9 @@
-schema: autorole.fogstar-event-opportunity-pilot.v1
-task_id: fogstar-multirate-event-opportunity-v1
+schema: autorole.fogstar-shared-weight-opportunity-pilot.v2
+task_id: fogstar-shared-weight-rich-routing-opportunity-v2
 description: >-
-  Development-only source and action-space screen for one high-rate FoG-STAR node per
-  causal two-second window. It asks whether native activity/severity transitions and BLE
-  missingness leave enough responsibility-selection opportunity to justify a legal controller.
+  Development-only action-space screen for routing one rich compute/report action per causal
+  FoG-STAR window. All placements share one fitted detector artifact with public placement bias;
+  this tests whether the earlier ceiling survives removal of position-specific model weights.
 
 source:
   dataset_id: fog_star
@@ -52,6 +52,9 @@ feature_recipe:
 
 model:
   family: ridge_logistic_newton
+  shared_weights_across_nodes: true
+  placement_input: one_hot_bias_only_no_feature_interactions
+  model_artifact_count: 1
   ridge: 1.0
   maximum_iterations: 40
   convergence_tolerance: 1.0e-8
@@ -66,9 +69,9 @@ uncertainty:
   confidence: 0.95
 
 pilot:
-  stages: [source_profile, fixed_node_baselines, availability_fallback, post_outcome_best_fixed_diagnostic, outcome_only_oracle]
+  stages: [shared_weight_fit, fixed_node_baselines, availability_fallback, post_outcome_best_fixed_diagnostic, outcome_only_oracle]
   high_rate_nodes_per_window: 1
-  model_family: identical_train_fit_ridge_logistic_per_node
+  model_family: one_pooled_shared_weight_ridge_logistic
   feature_family: causal_time_frequency_plus_observed_mask
   threshold_selection: fit_subjects_only
   primary_metric: subject_balanced_brier
@@ -103,5 +106,7 @@ boundaries:
   role_claim: false
   training_beyond_fit_subjects: false
   test_or_confirmatory_used: false
+  sensing_savings_claim: false
+  position_specific_model_weights: false
 
-output_json: outputs/p1r_fogstar/fogstar_event_opportunity_pilot_v1.json
+output_json: outputs/p1r_fogstar/fogstar_shared_weight_opportunity_pilot_v2.json
