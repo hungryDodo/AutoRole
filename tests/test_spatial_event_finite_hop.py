@@ -140,11 +140,11 @@ def test_wrong_coordinate_transport_pairs_uplink_but_cannot_change_payload_size(
 
 
 def test_cli_dry_run_is_nonwriting() -> None:
-    assert not OUTPUT.exists()
+    before = OUTPUT.read_bytes() if OUTPUT.exists() else None
     completed = subprocess.run(
         [sys.executable, "scripts/data/run_spatial_event_finite_hop.py"],
         cwd=ROOT, text=True, capture_output=True, check=True,
     )
     assert '"scientific_run": false' in completed.stdout
     assert '"writes_output": false' in completed.stdout
-    assert not OUTPUT.exists()
+    assert (OUTPUT.read_bytes() if OUTPUT.exists() else None) == before
