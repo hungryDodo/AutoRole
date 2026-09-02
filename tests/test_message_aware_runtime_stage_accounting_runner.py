@@ -131,8 +131,11 @@ def test_stage_firmware_records_only_profile_guarded_stage_rows() -> None:
 
     assert source.count("AUTOROLE_STAGE_RECORD") >= 8
     assert "#if AUTOROLE_RUNTIME_STAGE_PROFILE" in profile
-    assert "runtime_stage_cycles.aggregate_total_cycles" in profile
-    assert "#define AUTOROLE_STAGE_RECORD(name, stage)" in header
-    assert "ARS BOOT schema=message_aware_runtime_stage_profile_v1" in main
+    assert "autorole_runtime_stage_cycle_state" in profile
+    assert "#define AUTOROLE_STAGE_RECORD(name, field)" in header
+    assert "DWT->CYCCNT" in header
+    assert "timing_counter_get" not in header
+    assert "ARS BOOT schema=message_aware_runtime_stage_profile_v2" in main
+    assert "counter=inline_dwt_cyccnt" in main
     assert "ARS DONE checksum=%08x" in main
     assert "AUTOROLE_RUNTIME_STAGE_PROFILE=${AUTOROLE_RUNTIME_STAGE_PROFILE}" in cmake

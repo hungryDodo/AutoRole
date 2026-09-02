@@ -1,29 +1,33 @@
 #pragma once
 
 #include "autorole_config.h"
+#include <stdint.h>
 
 #if AUTOROLE_RUNTIME_STAGE_PROFILE
-#include <zephyr/kernel.h>
-#include <zephyr/timing/timing.h>
+#include <cmsis_core.h>
 
-enum class AutoRoleRuntimeStage : uint8_t {
-  AGGREGATE_TOTAL,
-  SETUP,
-  FILL,
-  DENSE0,
-  DENSE2,
-  REDUCE,
-  FINALIZE,
+struct AutoRoleRuntimeStageCycles {
+  uint32_t aggregate_total_cycles;
+  uint32_t setup_cycles;
+  uint32_t fill_cycles;
+  uint32_t dense0_cycles;
+  uint32_t dense2_cycles;
+  uint32_t reduce_cycles;
+  uint32_t finalize_cycles;
 };
 
-timing_t autorole_stage_timer_start();
-void autorole_record_stage_cycles(timing_t start, AutoRoleRuntimeStage stage);
+extern AutoRoleRuntimeStageCycles autorole_runtime_stage_cycle_state;
+void autorole_reset_runtime_stage_cycles();
+AutoRoleRuntimeStageCycles autorole_runtime_stage_cycles();
 
-#define AUTOROLE_STAGE_TIMER(name) \
-  timing_t name = autorole_stage_timer_start()
-#define AUTOROLE_STAGE_RESTART(name) name = autorole_stage_timer_start()
-#define AUTOROLE_STAGE_RECORD(name, stage) \
-  autorole_record_stage_cycles(name, AutoRoleRuntimeStage::stage)
+#define AUTOROLE_STAGE_TIMER(name) uint32_t name = DWT->CYCCNT
+#define AUTOROLE_STAGE_RESTART(name) name = DWT->CYCCNT
+#define AUTOROLE_STAGE_RECORD(name, field)             \
+  do {                                                 \
+    const uint32_t autorole_stage_end = DWT->CYCCNT;            \
+    autorole_runtime_stage_cycle_state.field +=        \
+        autorole_stage_end - name;                     \
+  } while (false)
 #else
 #define AUTOROLE_STAGE_TIMER(name)
 #define AUTOROLE_STAGE_RESTART(name)

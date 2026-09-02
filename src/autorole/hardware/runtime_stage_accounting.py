@@ -89,10 +89,20 @@ class RuntimeStageCapture:
     output_tile: int
     rows: tuple[StageCycleRow, ...]
     checksum: str
+    counter: str = "out_of_line_zephyr_timing"
 
     def __post_init__(self) -> None:
-        if self.schema != "message_aware_runtime_stage_profile_v1":
+        if self.schema not in {
+            "message_aware_runtime_stage_profile_v1",
+            "message_aware_runtime_stage_profile_v2",
+        }:
             raise ValueError("unsupported runtime stage schema")
+        expected_counter = {
+            "message_aware_runtime_stage_profile_v1": "out_of_line_zephyr_timing",
+            "message_aware_runtime_stage_profile_v2": "inline_dwt_cyccnt",
+        }[self.schema]
+        if self.counter != expected_counter:
+            raise ValueError("runtime stage counter disagrees with its schema")
         for value in (self.artifact, self.kernel, self.message_operator):
             if _LABEL_RE.fullmatch(value) is None:
                 raise ValueError("invalid runtime stage label")
@@ -189,22 +199,32 @@ def parse_runtime_stage_capture(text: str) -> RuntimeStageCapture:
         raise ValueError("runtime stage capture contains an unknown record")
     if len(boots) != 1 or len(done) != 1:
         raise ValueError("runtime stage capture requires one BOOT and DONE")
+    schema_prefix = "schema="
+    schema_tokens = [
+        token for token in boots[0].split() if token.startswith(schema_prefix)
+    ]
+    if len(schema_tokens) != 1:
+        raise ValueError("runtime stage BOOT requires one schema")
+    schema = schema_tokens[0].split("=", 1)[1]
+    boot_keys = {
+        "schema",
+        "artifact",
+        "checkpoint",
+        "kernel",
+        "operator",
+        "neighbors",
+        "warmup",
+        "steps",
+        "profile_hz",
+        "batch",
+        "tile",
+    }
+    if schema == "message_aware_runtime_stage_profile_v2":
+        boot_keys.add("counter")
     boot = _tokens(
         boots[0],
         "ARS BOOT ",
-        {
-            "schema",
-            "artifact",
-            "checkpoint",
-            "kernel",
-            "operator",
-            "neighbors",
-            "warmup",
-            "steps",
-            "profile_hz",
-            "batch",
-            "tile",
-        },
+        boot_keys,
     )
     scored_steps = _canonical_uint(boot["steps"], "steps", positive=True)
     parsed_rows: list[StageCycleRow | None] = [None] * scored_steps
@@ -243,6 +263,7 @@ def parse_runtime_stage_capture(text: str) -> RuntimeStageCapture:
         output_tile=_canonical_uint(boot["tile"], "tile", positive=True),
         rows=tuple(row for row in parsed_rows if row is not None),
         checksum=checksum,
+        counter=boot.get("counter", "out_of_line_zephyr_timing"),
     )
 
 
@@ -337,6 +358,11 @@ def summarize_runtime_stage_accounting(
                 )
                 if identity != expected:
                     raise ValueError("stage capture identity changed")
+                if (
+                    run.stage.schema != "message_aware_runtime_stage_profile_v2"
+                    or run.stage.counter != "inline_dwt_cyccnt"
+                ):
+                    raise ValueError("stage accounting requires the v2 inline counter")
                 dense2 = tuple(row.dense2 for row in run.stage.rows)
                 if (len(composition_primitive_map()[spec.label]) == 1) != all(
                     value == 0 for value in dense2

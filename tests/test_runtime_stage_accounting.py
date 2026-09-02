@@ -67,7 +67,7 @@ def _run(
         checksum=checksum,
     )
     stage = RuntimeStageCapture(
-        schema="message_aware_runtime_stage_profile_v1",
+        schema="message_aware_runtime_stage_profile_v2",
         artifact=spec.label,
         checkpoint_sha256=spec.checkpoint_sha256,
         kernel="cmsis_s8_s32_tile",
@@ -83,6 +83,7 @@ def _run(
         )
         * PROFILE_SCORED_STEPS,
         checksum=checksum,
+        counter="inline_dwt_cyccnt",
     )
     return RuntimeStageRun(runtime=runtime, stage=stage)
 
@@ -183,6 +184,24 @@ def test_stage_parser_joins_complete_runtime_and_stage_rows() -> None:
     assert run.runtime.cycles == (1000, 1001)
     assert run.stage.rows[1].aggregate_total == 701
     assert run.stage.rows[0].component_sum == 600
+
+
+def test_stage_parser_binds_the_v2_inline_counter() -> None:
+    text = _two_row_capture().replace(
+        "schema=message_aware_runtime_stage_profile_v1 artifact=shape_small",
+        "schema=message_aware_runtime_stage_profile_v2 artifact=shape_small",
+    ).replace(
+        "profile_hz=64000000 batch=2 tile=64\nARS ROW",
+        "profile_hz=64000000 batch=2 tile=64 counter=inline_dwt_cyccnt\nARS ROW",
+    )
+
+    run = parse_runtime_stage_run(text)
+
+    assert run.stage.schema == "message_aware_runtime_stage_profile_v2"
+    assert run.stage.counter == "inline_dwt_cyccnt"
+
+    with pytest.raises(ValueError, match="keys changed"):
+        parse_runtime_stage_run(text.replace(" counter=inline_dwt_cyccnt", ""))
 
 
 def test_stage_parser_rejects_missing_rows_and_cross_record_mismatch() -> None:

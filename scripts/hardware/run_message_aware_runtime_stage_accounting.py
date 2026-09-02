@@ -69,8 +69,8 @@ from autorole.hardware.runtime_stage_accounting import (  # noqa: E402
 )
 
 
-AUDIT_ID = "message-aware-runtime-in-context-stage-accounting-v1"
-OUTPUT_JSON = ROOT / "outputs/p1r_runtime/message_aware_runtime_stage_accounting_v1.json"
+AUDIT_ID = "message-aware-runtime-low-perturbation-stage-accounting-v2"
+OUTPUT_JSON = ROOT / "outputs/p1r_runtime/message_aware_runtime_stage_accounting_v2.json"
 BOARD_MANIFEST = ROOT / "configs/hardware/nrf52840_nodes.yaml"
 PROFILE_APP = ROOT / "firmware/nrf52840/runtime_profile"
 CMSIS_CONF = ROOT / "firmware/nrf52840/cmsis_nn.conf"
@@ -403,7 +403,7 @@ def run_actual(
     else:
         decision = "PIVOT_RUNTIME_STAGE_ACCOUNTING_FAILED"
     result = {
-        "schema": "autorole.message-aware-runtime-stage-accounting.v1",
+        "schema": "autorole.message-aware-runtime-stage-accounting.v2",
         "audit_id": AUDIT_ID,
         "decision": decision,
         "interpretation_boundary": (

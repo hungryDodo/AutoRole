@@ -3,6 +3,7 @@
 #include "autorole_config.h"
 #include "mailbox.h"
 #include "roles.h"
+#include "runtime_stage_profile.h"
 
 struct AutoRoleState {
   int8_t hidden[AUTOROLE_HIDDEN_DIM];
@@ -28,21 +29,6 @@ int autorole_task_output_scale_log2();
 int autorole_kernel_scratch_bytes();
 int autorole_activation_workspace_bytes();
 int autorole_inference_scratch_bytes();
-
-#if AUTOROLE_RUNTIME_STAGE_PROFILE
-struct AutoRoleRuntimeStageCycles {
-  uint32_t aggregate_total_cycles;
-  uint32_t setup_cycles;
-  uint32_t fill_cycles;
-  uint32_t dense0_cycles;
-  uint32_t dense2_cycles;
-  uint32_t reduce_cycles;
-  uint32_t finalize_cycles;
-};
-
-void autorole_reset_runtime_stage_cycles();
-AutoRoleRuntimeStageCycles autorole_runtime_stage_cycles();
-#endif
 
 #if AUTOROLE_HEAD_EXECUTION_COUNTERS
 struct AutoRoleHeadExecutionCounters {

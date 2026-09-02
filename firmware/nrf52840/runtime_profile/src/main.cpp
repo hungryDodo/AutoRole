@@ -124,9 +124,9 @@ int main() {
   }
   printk("ARP DONE checksum=%08x\n", static_cast<unsigned int>(digest));
 #if AUTOROLE_RUNTIME_STAGE_PROFILE
-  printk("ARS BOOT schema=message_aware_runtime_stage_profile_v1 artifact=%s "
+  printk("ARS BOOT schema=message_aware_runtime_stage_profile_v2 artifact=%s "
          "checkpoint=%s kernel=%s operator=%s neighbors=%d warmup=%d steps=%d "
-         "profile_hz=%llu batch=%d tile=%d\n",
+         "profile_hz=%llu batch=%d tile=%d counter=inline_dwt_cyccnt\n",
          AUTOROLE_PROFILE_ARTIFACT_LABEL,
          AUTOROLE_PROFILE_ARTIFACT_SHA256,
          autorole_kernel_name(), autorole_message_operator_name(),
