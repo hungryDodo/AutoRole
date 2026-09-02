@@ -50,6 +50,7 @@ UNIT_TESTS := \
 	tests/test_daphnet_active_probe.py \
 	tests/test_daphnet_action_family_ceiling.py \
 	tests/test_daphnet_responsibility_persistence.py \
+	tests/test_daphnet_within_block_prefix.py \
 	tests/test_provenance.py \
 	tests/test_reconstruction_quantization.py \
 	tests/test_reconstruction_quantization_reporting.py \

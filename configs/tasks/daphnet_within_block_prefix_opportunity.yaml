@@ -1,0 +1,47 @@
+schema: autorole.daphnet-within-block-prefix-opportunity.v1
+task_id: daphnet-within-block-prefix-responsibility-ceiling-v1
+description: >-
+  Admission-ineligible ceiling for one paid one-second site probe followed by one responsible
+  high-rate site for the remaining three seconds of each four-second Daphnet block.
+
+data:
+  archive_relpath: daphnet_fog/_downloads/daphnet+freezing+of+gait.zip
+  opened_subjects: [1, 2, 3, 4, 5, 6]
+  reserved_subjects: [7, 8, 9, 10]
+  epoch_samples: 64
+  active_samples: 16
+  block_epochs: 4
+
+decoder:
+  ridge: 0.1
+  shared_masked_decoder: true
+
+prefix_protocol:
+  single_site_actions: [1, 2, 4]
+  paid_prefix_epochs: 1
+  assigned_remainder_epochs: 3
+  prefix_site: nested_outer_train_static_site
+  remainder_oracle: current_remainder_labels_and_counterfactual_site_losses
+  exact_high_rate_site_epochs_per_block: 4
+
+prior_evidence:
+  persistence:
+    path: outputs/p1r_daphnet/daphnet_responsibility_persistence_v1.json
+    sha256: a1fede622ad86e676a077d411db64fa406e6314a2f72ce6b59c509251e5d2beb
+    expected_reference_loss: 0.1911997425857159
+    expected_block_site_oracle_loss: 0.15728009504758583
+
+gate:
+  minimum_relative_gain: 0.10
+  minimum_subject_wins: 5
+  require_exact_site_epoch_work: true
+  require_prior_reproduction_tolerance: 1.0e-12
+
+scientific_boundary:
+  current_remainder_labels_and_counterfactual_losses_used: true
+  prefix_signal_used_by_oracle: false
+  admission_eligible: false
+  reserved_subjects_opened: false
+  network_q7_hardware_ble_energy: false
+
+output_json: outputs/p1r_daphnet/daphnet_within_block_prefix_opportunity_v1.json
