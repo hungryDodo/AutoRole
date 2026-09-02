@@ -116,11 +116,14 @@ def _severity(value: str, fog: int) -> int:
     return result
 
 
-def parse_development_csv(
-    source: TextIO, *, expected_rows: int = EXPECTED_ROWS,
+def _parse_subject_csv(
+    source: TextIO, *, decoded_subjects: frozenset[int],
+    split_by_subject: dict[int, int], expected_rows: int = EXPECTED_ROWS,
     require_full_subject_roster: bool = True,
 ) -> FogStarData:
-    """Parse fit/tune rows while skipping test outcomes before numeric decoding."""
+    """Parse one frozen subject scope, skipping every other outcome before decoding."""
+    if decoded_subjects != frozenset(split_by_subject) or not decoded_subjects:
+        raise ValueError("FoG-STAR decoded subject scope is invalid")
     reader = csv.reader(source)
     try:
         header = tuple(next(reader))
@@ -158,11 +161,9 @@ def parse_development_csv(
         if subject not in ALL_SUBJECTS:
             raise ValueError("FoG-STAR subject roster changed")
         seen_subjects.add(subject)
-        if subject in TEST_SUBJECTS:
-            skipped_test_rows += 1
+        if subject not in decoded_subjects:
+            skipped_test_rows += int(subject in TEST_SUBJECTS)
             continue
-        if subject not in DEVELOPMENT_SUBJECTS:
-            raise ValueError("FoG-STAR subject is outside the frozen split")
 
         timestamp = float(row[0])
         sensor_values = np.asarray([float(value) for value in row[1:25]], dtype=np.float32)
@@ -195,7 +196,7 @@ def parse_development_csv(
         subjects[selected] = subject
         sessions[selected] = session
         tasks[selected] = task
-        splits[selected] = 0 if subject in FIT_SUBJECTS else 1
+        splits[selected] = split_by_subject[subject]
         segment_ids[selected] = segment
         segment_steps[selected] = segment_step
         selected += 1
@@ -219,11 +220,49 @@ def parse_development_csv(
     )
 
 
+def parse_development_csv(
+    source: TextIO, *, expected_rows: int = EXPECTED_ROWS,
+    require_full_subject_roster: bool = True,
+) -> FogStarData:
+    """Parse fit/tune rows while skipping test outcomes before numeric decoding."""
+
+    split = {subject: 0 for subject in FIT_SUBJECTS}
+    split.update({subject: 1 for subject in TUNE_SUBJECTS})
+    return _parse_subject_csv(
+        source, decoded_subjects=DEVELOPMENT_SUBJECTS, split_by_subject=split,
+        expected_rows=expected_rows, require_full_subject_roster=require_full_subject_roster,
+    )
+
+
+def parse_frozen_test_csv(
+    source: TextIO, *, expected_rows: int = EXPECTED_ROWS,
+    require_full_subject_roster: bool = True,
+) -> FogStarData:
+    """Decode only the frozen test subjects, skipping development outcomes first."""
+
+    return _parse_subject_csv(
+        source, decoded_subjects=frozenset(TEST_SUBJECTS),
+        split_by_subject={subject: 2 for subject in TEST_SUBJECTS},
+        expected_rows=expected_rows, require_full_subject_roster=require_full_subject_roster,
+    )
+
+
 def load_fog_star_development(source_path: str | Path) -> FogStarData:
     with verified_source(Path(source_path)) as binary:
         text = io.TextIOWrapper(binary, encoding="utf-8-sig", newline="")
         try:
             return parse_development_csv(text)
+        finally:
+            text.detach()
+
+
+def load_fog_star_frozen_test(source_path: str | Path) -> FogStarData:
+    """Decode the outcome-frozen test scope under a caller-enforced one-shot policy."""
+
+    with verified_source(Path(source_path)) as binary:
+        text = io.TextIOWrapper(binary, encoding="utf-8-sig", newline="")
+        try:
+            return parse_frozen_test_csv(text)
         finally:
             text.detach()
 
@@ -308,6 +347,7 @@ def profile_fog_star_development(data: FogStarData) -> dict[str, object]:
 __all__ = [
     "CHANNEL_NAMES", "EXPECTED_ROWS", "FIT_SUBJECTS", "FogStarData", "NODE_NAMES",
     "SOURCE_BYTES", "SOURCE_SHA256", "TEST_SUBJECTS", "TUNE_SUBJECTS",
-    "fog_star_root", "load_fog_star_development", "parse_development_csv",
+    "fog_star_root", "load_fog_star_development", "load_fog_star_frozen_test",
+    "parse_development_csv", "parse_frozen_test_csv",
     "profile_fog_star_development", "verified_source",
 ]

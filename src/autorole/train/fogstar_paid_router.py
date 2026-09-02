@@ -248,17 +248,29 @@ def _secondary_nonregression(
 
 
 def run_fogstar_paid_router(
-    windows: FogStarWindows, config: Mapping[str, Any],
+    windows: FogStarWindows, config: Mapping[str, Any], *,
+    evaluation_subjects: tuple[int, ...] = TUNE_SUBJECTS,
+    evaluation_name: str = "tune",
+    minimum_subject_wins: int | None = None,
+    test_outcomes_opened: bool = False,
 ) -> dict[str, Any]:
     fit_rows = np.flatnonzero(np.isin(windows.subjects, FIT_SUBJECTS))
-    tune_rows = np.flatnonzero(np.isin(windows.subjects, TUNE_SUBJECTS))
-    if len(fit_rows) + len(tune_rows) != len(windows.labels):
-        raise ValueError("FoG-STAR router window crossed the development roster")
+    evaluation_rows = np.flatnonzero(np.isin(windows.subjects, evaluation_subjects))
+    if (
+        not evaluation_subjects or len(set(evaluation_subjects)) != len(evaluation_subjects)
+        or set(evaluation_subjects) & set(FIT_SUBJECTS)
+        or evaluation_name not in {"tune", "test"}
+        or test_outcomes_opened != (evaluation_name == "test")
+        or len(fit_rows) + len(evaluation_rows) != len(windows.labels)
+    ):
+        raise ValueError("FoG-STAR router crossed its frozen evaluation roster")
     rich_config = config["rich_model"]
     clip = tuple(float(value) for value in rich_config["probability_clip"])
     oof_predictions, folds = _rich_loso_targets(windows, fit_rows, rich_config)
     final_rich = _fit_shared_rich(windows, fit_rows, rich_config)
-    tune_predictions = _rich_predictions(final_rich, windows, tune_rows, clip)
+    evaluation_predictions = _rich_predictions(
+        final_rich, windows, evaluation_rows, clip
+    )
     oof_loss = np.square(oof_predictions[fit_rows] - windows.labels[fit_rows, None])
 
     fit_brier = [
@@ -287,7 +299,9 @@ def run_fogstar_paid_router(
     quantized, quantizer = _quantize_risk(
         local_risk[fit_rows], local_risk, levels=int(config["risk_model"]["bid_levels"]),
     )
-    local_actions = _lowest_actions(quantized[tune_rows], windows.available[tune_rows], ranking)
+    local_actions = _lowest_actions(
+        quantized[evaluation_rows], windows.available[evaluation_rows], ranking
+    )
 
     global_features = np.concatenate((
         windows.router_features.reshape(len(windows.labels), -1), windows.available.astype(np.float32),
@@ -297,15 +311,17 @@ def run_fogstar_paid_router(
         ridge=float(config["global_direct_diagnostic"]["ridge"]),
     )
     global_risk = global_model.predict(global_features)
-    global_actions = _lowest_actions(global_risk[tune_rows], windows.available[tune_rows], ranking)
+    global_actions = _lowest_actions(
+        global_risk[evaluation_rows], windows.available[evaluation_rows], ranking
+    )
 
     control_actions = {
-        f"padded_fixed_{name}": _fixed_actions(len(tune_rows), node)
+        f"padded_fixed_{name}": _fixed_actions(len(evaluation_rows), node)
         for node, name in enumerate(NODE_NAMES)
     }
-    control_actions["padded_round_robin"] = _round_robin_actions(windows, tune_rows)
+    control_actions["padded_round_robin"] = _round_robin_actions(windows, evaluation_rows)
     control_actions["padded_availability_fallback"] = _availability_actions(
-        windows.available[tune_rows], ranking,
+        windows.available[evaluation_rows], ranking,
     )
     all_actions = {
         **control_actions,
@@ -313,18 +329,23 @@ def run_fogstar_paid_router(
         "paid_global_direct_diagnostic": global_actions,
     }
     oracle_actions = _lowest_actions(
-        np.square(tune_predictions - windows.labels[tune_rows, None]),
-        windows.available[tune_rows], ranking,
+        np.square(evaluation_predictions - windows.labels[evaluation_rows, None]),
+        windows.available[evaluation_rows], ranking,
     )
     all_actions["outcome_oracle"] = oracle_actions
 
     arms = []
-    local_work = _local_work(len(tune_rows), config)
-    global_work = _global_work(len(tune_rows), config)
+    local_work = _local_work(len(evaluation_rows), config)
+    global_work = _global_work(len(evaluation_rows), config)
     for name, actions in all_actions.items():
-        metrics = _schedule_metrics(name, windows, tune_rows, tune_predictions, actions, threshold)
+        metrics = _schedule_metrics(
+            name, windows, evaluation_rows, evaluation_predictions, actions, threshold,
+            subject_roster=evaluation_subjects,
+        )
         metrics["action_sha256"] = hashlib.sha256(actions.tobytes()).hexdigest()
-        metrics["mean_dwell_windows"] = _mean_dwell(actions, windows.segment_ids[tune_rows])
+        metrics["mean_dwell_windows"] = _mean_dwell(
+            actions, windows.segment_ids[evaluation_rows]
+        )
         metrics["work"] = (
             global_work if name == "paid_global_direct_diagnostic"
             else None if name == "outcome_oracle" else local_work
@@ -359,18 +380,28 @@ def run_fogstar_paid_router(
     candidate_subject = _per_subject(candidate)
     reference_subject = _per_subject(reference)
     diagnostic_subject = _per_subject(diagnostic)
-    candidate_wins = sum(candidate_subject[s] < reference_subject[s] for s in TUNE_SUBJECTS)
-    diagnostic_wins = sum(diagnostic_subject[s] < reference_subject[s] for s in TUNE_SUBJECTS)
+    candidate_wins = sum(
+        candidate_subject[s] < reference_subject[s] for s in evaluation_subjects
+    )
+    diagnostic_wins = sum(
+        diagnostic_subject[s] < reference_subject[s] for s in evaluation_subjects
+    )
     secondary = _secondary_nonregression(reference, candidate, config)
     gate_config = config["gate"]
+    required_wins = (
+        int(gate_config["minimum_subject_wins"])
+        if minimum_subject_wins is None else int(minimum_subject_wins)
+    )
+    if not 0 <= required_wins <= len(evaluation_subjects):
+        raise ValueError("FoG-STAR router subject-win requirement is invalid")
     passed = (
         candidate_gain >= float(gate_config["minimum_relative_brier_gain"])
-        and candidate_wins >= int(gate_config["minimum_subject_wins"])
+        and candidate_wins >= required_wins
         and all(secondary.values()) and candidate["work"] == reference["work"]
     )
     global_signal = (
         diagnostic_gain >= float(gate_config["minimum_relative_brier_gain"])
-        and diagnostic_wins >= int(gate_config["minimum_subject_wins"])
+        and diagnostic_wins >= required_wins
     )
     decision = (
         "GO_PERSISTENT_ROUTING_STATE_PILOT" if passed
@@ -386,22 +417,29 @@ def run_fogstar_paid_router(
             - float(candidate["subject_balanced_brier"]),
             "subject_wins": candidate_wins,
             "minimum_relative_brier_gain": float(gate_config["minimum_relative_brier_gain"]),
-            "minimum_subject_wins": int(gate_config["minimum_subject_wins"]),
+            "minimum_subject_wins": required_wins,
             "whole_reference_arm": whole_reference_arm,
             "whole_reference_selected_post_outcome_for_conservative_gate": True,
             "work_exactly_matched": candidate["work"] == reference["work"],
             "secondary_nonregression": secondary,
-            **_paired_bootstrap(reference_subject, candidate_subject),
+            **_paired_bootstrap(
+                reference_subject, candidate_subject,
+                subject_roster=evaluation_subjects,
+            ),
         },
         "global_direct_diagnostic": {
             "relative_brier_gain": diagnostic_gain, "subject_wins": diagnostic_wins,
             "signal_gate_passed": global_signal, "larger_work_than_local_bid": True,
         },
         "window_counts": {
-            "fit": len(fit_rows), "tune": len(tune_rows),
+            "fit": len(fit_rows), evaluation_name: len(evaluation_rows),
             "fit_positive": int(np.count_nonzero(windows.labels[fit_rows])),
-            "tune_positive": int(np.count_nonzero(windows.labels[tune_rows])),
-            "tune_no_available_node": int(np.count_nonzero(~np.any(windows.available[tune_rows], axis=1))),
+            f"{evaluation_name}_positive": int(
+                np.count_nonzero(windows.labels[evaluation_rows])
+            ),
+            f"{evaluation_name}_no_available_node": int(np.count_nonzero(
+                ~np.any(windows.available[evaluation_rows], axis=1)
+            )),
         },
         "models": {
             "rich_fit_loso_folds": folds, "rich_deployed_artifact_count": 1,
@@ -418,7 +456,8 @@ def run_fogstar_paid_router(
         },
         "arms": arms,
         "boundaries": {
-            "development_only": True, "test_outcomes_opened": False,
+            "development_only": not test_outcomes_opened,
+            "test_outcomes_opened": test_outcomes_opened,
             "all_node_sensing_identical": True, "sensing_savings_claim": False,
             "outcome_oracle_admission_eligible": False,
             "global_direct_admission_eligible": False,

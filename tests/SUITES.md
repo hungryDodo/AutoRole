@@ -96,6 +96,11 @@ features, one-byte local bids, outcome-poison action invariance, whole matched-w
 separately costed all-node direct diagnostic, and a non-writing CLI. They do not open test subjects
 or claim sensing, measured latency/energy, clinical performance, spatial deployment, or roles.
 
+The FoG-STAR paid-router confirmation tests lock the outcome-gated held-subject parser, exact frozen
+parent and model identities, fit/test-only window composition, six-subject metrics, test-label
+action invariance, and a non-opening/non-writing CLI. The real held-subject pass is a single explicit
+evidence command after a clean method commit; it is never run by a test suite.
+
 The FoG-STAR persistent-router unit tests lock outer-LOSO fit-only cadence selection, held reporter
 state, a matched reset-state ablation, exact reproduction of the parent direct bidder, tune-outcome
 action invariance, analytic work accounting, and a non-writing CLI. This is development evidence

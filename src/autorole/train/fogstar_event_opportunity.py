@@ -223,7 +223,8 @@ def _breakdown(
 
 def _schedule_metrics(
     name: str, windows: FogStarWindows, rows: np.ndarray, node_predictions: np.ndarray,
-    actions: np.ndarray, threshold: float,
+    actions: np.ndarray, threshold: float, *,
+    subject_roster: tuple[int, ...] = TUNE_SUBJECTS,
 ) -> dict[str, Any]:
     labels = windows.labels[rows]
     subjects = windows.subjects[rows]
@@ -233,7 +234,9 @@ def _schedule_metrics(
     adjacent = windows.segment_ids[rows][1:] == windows.segment_ids[rows][:-1]
     changes = actions[1:] != actions[:-1]
     per_subject = []
-    for subject in TUNE_SUBJECTS:
+    if set(np.unique(subjects)) != set(subject_roster):
+        raise ValueError("FoG-STAR schedule subject roster changed")
+    for subject in subject_roster:
         chosen = subjects == subject
         subject_transition = _transition_metrics(
             labels[chosen], decisions[chosen], windows.segment_ids[rows][chosen], 0.5,
@@ -267,10 +270,15 @@ def _schedule_metrics(
 
 def _paired_bootstrap(
     reference: dict[int, float], candidate: dict[int, float],
+    *, subject_roster: tuple[int, ...] = TUNE_SUBJECTS,
 ) -> dict[str, Any]:
     subjects = tuple(sorted(reference))
-    if subjects != tuple(sorted(candidate)) or len(subjects) != 5:
-        raise ValueError("FoG-STAR bootstrap requires the frozen five-subject roster")
+    if (
+        subjects != tuple(sorted(candidate))
+        or subjects != tuple(sorted(subject_roster))
+        or not 2 <= len(subjects) <= 6
+    ):
+        raise ValueError("FoG-STAR bootstrap requires the frozen subject roster")
     ref = np.asarray([reference[value] for value in subjects])
     cand = np.asarray([candidate[value] for value in subjects])
     gains = []
