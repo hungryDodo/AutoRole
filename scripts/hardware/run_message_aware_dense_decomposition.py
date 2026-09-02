@@ -7,7 +7,9 @@ import argparse
 from dataclasses import asdict, dataclass
 import hashlib
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import time
@@ -42,7 +44,6 @@ from autorole.hardware.inventory import discover_boards  # noqa: E402
 from autorole.hardware.runtime_board_profile import (  # noqa: E402
     run_checked,
     runtime_environment,
-    runtime_flash_command,
     runtime_resource_row,
     sha256_path,
 )
@@ -72,6 +73,7 @@ NODE_ID = 2
 PROBE_SERIAL = "001050247589"
 BAUDRATE = 115200
 CAPTURE_TIMEOUT_SECONDS = 30.0
+MSD_SETTLE_SECONDS = 1.0
 
 FRONTIER_PATH = ROOT / "outputs/p1r_runtime/message_aware_runtime_batch4_frontier_v1.json"
 FRONTIER_SHA256 = "c95abfc846b157db232479c75667dcabe6febcc2268c13253632f364aa3ae7ec"
@@ -203,14 +205,14 @@ def dense_build_command(
 def _capture_dense_profile(
     *,
     serial_port: str,
-    flash_command: list[str],
-    environment: dict[str, str],
+    hex_path: Path,
+    mass_storage_mount: Path,
 ) -> tuple[DensePrimitiveCapture, str]:
     lines = []
     deadline = time.monotonic() + CAPTURE_TIMEOUT_SECONDS
     with serial.Serial(serial_port, BAUDRATE, timeout=0.1) as port:
         port.reset_input_buffer()
-        run_checked(flash_command, root=ROOT, environment=environment)
+        _flash_via_mass_storage(hex_path, mass_storage_mount)
         while time.monotonic() < deadline:
             raw = port.readline()
             if not raw:
@@ -224,6 +226,29 @@ def _capture_dense_profile(
             raise TimeoutError("dense primitive UART capture timed out")
     raw_text = "\n".join(lines) + "\n"
     return parse_dense_primitive_capture(raw_text), raw_text
+
+
+def _flash_via_mass_storage(hex_path: Path, mount: Path) -> None:
+    if hex_path.is_symlink() or not hex_path.is_file():
+        raise FileNotFoundError(f"unsafe or missing firmware image: {hex_path}")
+    if mount.is_symlink() or not mount.is_dir() or not os.access(mount, os.W_OK):
+        raise FileNotFoundError(f"unsafe or unwritable J-Link mass-storage mount: {mount}")
+    failures = tuple(mount.glob("FAIL*.TXT"))
+    if failures:
+        raise RuntimeError(
+            f"J-Link MSD has a pre-existing failure: {failures[0].read_text(errors='replace')}"
+        )
+    destination = mount / "autorole-dense-profile-node-2.hex"
+    with hex_path.open("rb") as source, destination.open("wb") as target:
+        shutil.copyfileobj(source, target)
+        target.flush()
+        os.fsync(target.fileno())
+    time.sleep(MSD_SETTLE_SECONDS)
+    failures = tuple(mount.glob("FAIL*.TXT"))
+    if failures:
+        raise RuntimeError(
+            f"J-Link MSD reported a failure: {failures[0].read_text(errors='replace')}"
+        )
 
 
 def _capture_row(capture: DensePrimitiveCapture, raw_text: str) -> dict[str, Any]:
@@ -268,8 +293,14 @@ def run_actual(
     if len(matches) != 1:
         raise RuntimeError(f"node {NODE_ID} is not uniquely connected")
     board = matches[0]
-    if board.probe_serial != PROBE_SERIAL or not board.serial_read_write:
-        raise RuntimeError("node2 probe identity or serial permissions changed")
+    if (
+        board.probe_serial != PROBE_SERIAL
+        or not board.serial_read_write
+        or board.mass_storage_mount is None
+        or not board.mass_storage_writable
+    ):
+        raise RuntimeError("node2 probe, serial or mass-storage identity changed")
+    mass_storage_mount = Path(board.mass_storage_mount)
 
     artifacts = materialize_primitive_artifacts(build_root)
     environment = runtime_environment(sys.executable, zephyr_base)
@@ -303,13 +334,8 @@ def run_actual(
         directory = dense_build_dir(build_root, label, batch)
         capture, raw_text = _capture_dense_profile(
             serial_port=board.serial_port,
-            flash_command=runtime_flash_command(
-                python_executable=sys.executable,
-                build_dir=directory,
-                zephyr_base=zephyr_base,
-                probe_serial=PROBE_SERIAL,
-            ),
-            environment=environment,
+            hex_path=directory / "zephyr/zephyr.hex",
+            mass_storage_mount=mass_storage_mount,
         )
         if (
             capture.artifact != label
@@ -386,6 +412,9 @@ def run_actual(
             "node_id": board.node_id,
             "probe_serial": board.probe_serial,
             "serial_port": board.serial_port,
+            "flash_transport": "jlink_mass_storage",
+            "mass_storage_mount": str(mass_storage_mount),
+            "mass_storage_settle_seconds": MSD_SETTLE_SECONDS,
             "board": "nrf52840dk/nrf52840",
             "zephyr_base": str(zephyr_base),
             "cmsis_dense_source": str(cmsis_source),

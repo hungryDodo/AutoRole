@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import sys
 
+import pytest
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/hardware/run_message_aware_dense_decomposition.py"
@@ -126,3 +128,21 @@ def test_dense_profile_firmware_is_no_rf_and_keeps_equal_four_row_work() -> None
     assert source.count("autorole_dense_q7_rows") == 3
     assert "CONFIG_BT=n" in config
     assert "CONFIG_GPIO=n" in config
+
+
+def test_dense_msd_flash_copies_exact_image_and_checks_failures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    module = _module()
+    image = tmp_path / "zephyr.hex"
+    mount = tmp_path / "JLINK"
+    image.write_bytes(b":020000040000FA\n")
+    mount.mkdir()
+    monkeypatch.setattr(module, "MSD_SETTLE_SECONDS", 0.0)
+
+    module._flash_via_mass_storage(image, mount)
+
+    assert (mount / "autorole-dense-profile-node-2.hex").read_bytes() == image.read_bytes()
+    (mount / "FAIL.TXT").write_text("flash failed", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="pre-existing failure"):
+        module._flash_via_mass_storage(image, mount)
