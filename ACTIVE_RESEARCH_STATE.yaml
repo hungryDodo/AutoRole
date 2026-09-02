@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T16:26:00-07:00"
+updated_at: "2026-09-01T21:05:42-07:00"
 status: ACTIVE
 phase: P1R_DAPHNET_PATIENT_CALIBRATION_OPPORTUNITY
 branch: research/p1-data-semantics-20260901
-head: 5c0f42304a8705e662330afdaa15c239cda27824
+head: 4dae8fd7cae4110f350ca8f44fa5d9c4bed40868
 active_thesis: >-
   Dynamic high-rate responsibility assignment is the strongest surviving Daphnet opportunity.
   The retained exact-work decomposition shows that choosing one responsible body site per block
@@ -320,4 +320,4 @@ independent_work_available:
   - Measure later-recording opportunity after first-recording patient calibration.
   - If calibrated opportunity fails, pivot immediately to the strongest untested persistent-fault or adjacent route.
 next_action: >-
-  Commit the selective-ensemble negative, then run the disjoint-recording patient-calibration opportunity ceiling. Do not train another Daphnet model unless that ceiling passes its frozen gate.
+  Commit the validated disjoint-recording patient-calibration opportunity implementation, then execute its one deterministic ceiling pass from the clean committed tree. Do not train another Daphnet model unless that ceiling passes its frozen gate.

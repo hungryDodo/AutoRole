@@ -1,0 +1,57 @@
+schema: autorole.daphnet-patient-calibrated-opportunity.v1
+task_id: daphnet-patient-calibrated-responsibility-opportunity-v1
+description: >-
+  First-recording supervised patient calibration followed by a disjoint later-recording
+  current-label responsibility ceiling under exact high-rate site-epoch work.
+
+data:
+  archive_relpath: daphnet_fog/_downloads/daphnet+freezing+of+gait.zip
+  opened_subjects: [1, 2, 3, 4, 5, 6]
+  evaluation_subjects: [1, 2, 3, 5, 6]
+  excluded_subjects:
+    4: no_later_recording
+  expected_event_bearing_evaluation_subjects: [1, 2, 3, 5]
+  expected_no_event_evaluation_subjects: [6]
+  reserved_subjects: [7, 8, 9, 10]
+  epoch_samples: 64
+  active_samples: 16
+  block_epochs: 4
+
+decoder:
+  ridge: 0.1
+  outer_subject_loso: true
+
+calibration_protocol:
+  calibration_recording: earliest_subject_recording
+  evaluation_recordings: all_strictly_later_subject_recordings
+  prefix_site: calibration_best_static_site
+  primary_reference: calibration_best_complete_fixed_round_robin_periodic
+  no_cross_recording_state: true
+
+opportunity_oracle:
+  paid_prefix_epochs: 1
+  assigned_remainder_epochs: 3
+  current_evaluation_remainder_labels_and_counterfactual_losses: true
+  exact_high_rate_site_epochs_per_block: 4
+
+prior_evidence:
+  selective_ensemble:
+    path: outputs/p1r_daphnet/daphnet_selective_prefix_ensemble_v1.json
+    sha256: fa7aa34d0451d038388902cd4729a154e22ef9780c87cf3e64616ab87ebe4949
+
+gate:
+  minimum_relative_gain: 0.10
+  minimum_subject_wins: 4
+  minimum_event_subject_wins: 3
+  require_no_event_noninferiority: true
+  require_exact_site_epoch_work: true
+  require_disjoint_recordings: true
+
+scientific_boundary:
+  calibration_labels_and_counterfactual_losses_used: true
+  evaluation_labels_and_losses_used_by_oracle: true
+  admission_eligible: false
+  reserved_subjects_opened: false
+  network_q7_hardware_ble_energy: false
+
+output_json: outputs/p1r_daphnet/daphnet_patient_calibrated_opportunity_v1.json
