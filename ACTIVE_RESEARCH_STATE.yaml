@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T08:22:00-07:00"
+updated_at: "2026-09-02T08:38:00-07:00"
 status: ACTIVE
-phase: P1R_FOGSTAR_PAID_CAUSAL_RICH_ROUTER
+phase: P1R_FOGSTAR_PERSISTENT_ROUTING_AND_SPATIAL_TRANSLATION
 branch: research/p1-data-semantics-20260901
-head: 6167ade841b08c1e63190e237d872e8b37e05bbd
+head: c5717ee23df8658e8ee7ca84917c000857d653cf
 active_thesis: >-
   Native Task-A, wearable responsibility and FlockLab acquisition successors remain below their
   prospective gates, so January stays unopened. The strongest reusable signal is system-side:
@@ -36,8 +36,16 @@ active_thesis: >-
   bootstrap interval. Availability fallback instead worsens the fit-selected ankleR detector from
   0.05727 to 0.06057 despite 137 substitutions. The opportunity is therefore cross-position
   prediction/context diversity, not native dropout recovery or position-specific model weights.
-  The next milestone is a paid causal low-rate bid that routes one rich compute/report action while
-  keeping sensing identical; this is not yet a role, sensing-savings, clinical or deployment claim.
+  A fit-subject-LOSO shared local loss bidder now converts each node's own 7.5 Hz summary into one
+  paid byte and routes one shared rich action. On 2,232 tune windows it improves the conservative
+  padded fixed-back whole arm from 0.05052 to 0.03647 Brier (27.81%, 5/5 subjects; interval
+  8.87%-53.21%), lowers macro error and false alarms, and changes onset delay by +0.125 s. A much
+  larger paid-global feature diagnostic gains only 4.34% with 3/5 wins. This local value-compression
+  signal is real development evidence, but three subjects have no events, static work equality uses
+  dummy padding, and costs are proxies. Its 43.49% switch rate versus the oracle's 28.25% motivates
+  one fit-only slow-cadence/held-responsibility audit before any test opening. In parallel, the
+  mechanism must be translated to native-coordinate or train-calibrated Gaussian spatial events;
+  the wearable result is not itself spatial, role, sensing-energy, clinical or deployment evidence.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -103,6 +111,7 @@ supported_claims:
   - The dense-primitive audit is exact and positive in all ten primitives but explains only 14/24 consumed whole-operator cells within 96 cycles; the missing 8-144 cycle residue is operator-context dependent.
   - Low-perturbation inline stage accounting closes its internal component ledger within 86 cycles and its instrumented whole-runtime delta within 10 cycles, but transfers to only 10/24 retained uninstrumented cells; the 236-cycle maximum miss closes reusable Runtime cost modeling while preserving batch-2 as a secondary exact result.
   - FoG-STAR retains a large per-window compute-routing ceiling under one 46-input shared detector artifact: the label-aware oracle improves the strongest whole static diagnostic by 79.61%, wins 5/5 tune subjects and uses all four positions; availability fallback worsens Brier, so the opening is context diversity rather than dropout recovery, and remains noncausal development evidence.
+  - A one-byte shared local FoG-STAR loss bidder trained from fit-subject-LOSO rich errors improves the strongest whole padded tune control by 27.81% with 5/5 subject directions while a much larger paid-global direct model gains only 4.34%; this supports local value compression but not unpadded work Pareto, persistence, spatial deployment or test generalization.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -150,6 +159,7 @@ rejected_claims:
   - Out-of-line nested timing is scientifically unusable here: exact and stable outputs do not remove its 155-274 cycle self-overhead.
   - Direct inline timing yields a transferable per-stage lowering rule for the retained operator family: 14/24 cells fail the unchanged 96-cycle bound across seven labels.
   - The exploratory reduction/finalize share authorizes a fused epilogue: despite exceeding 10% in 10/12 labels, its predeclared accounting-closure prerequisite is false.
+  - The positive FoG-STAR paid-bid pilot by itself establishes energy savings, role necessity, broad spatial-node deployment or clinical validity.
 unresolved_claims:
   - Whether a genuinely communication-efficient causal mechanism can exploit the retained global-information ceilings without repeating the scalar-selector, fixed-lease or per-shape Runtime failures.
   - Which remaining real task exposes stable non-stationarity or fault opportunity under legal local information and matched sensing, byte, hop, latency and compute budgets.
@@ -190,6 +200,8 @@ latest_decisive_evidence_ids:
   - autorole-p1r-message-aware-runtime-dense-primitive-decomposition-20260902
   - autorole-p1r-fogstar-development-profile-20260902
   - autorole-p1r-fogstar-event-opportunity-pilot-20260902
+  - autorole-p1r-fogstar-shared-weight-opportunity-20260902
+  - autorole-p1r-fogstar-paid-local-bid-router-20260902
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -323,6 +335,10 @@ method_sources:
     accessed: "2026-09-02"
     supports: On FoG-STAR, a single left-ankle model reaches 0.924 AUROC while lower-back and wrist reach 0.774 and 0.638, establishing a strong static location effect.
     consequence: Retain an outcome-only best-fixed diagnostic and verify that any dynamic gain survives a shared model rather than exploiting independent calibration artifacts.
+  - url: https://proceedings.mlr.press/v267/norcliffe25a.html
+    accessed: "2026-09-02"
+    supports: Modern active-feature acquisition uses stochastic latent encodings to reason over unobserved realizations and evaluates against diverse greedy and reinforcement-learning baselines.
+    consequence: Do not expand the one-step ridge pilot by tuning; first test persistent causal value state, then consider one bounded stochastic acquisition model only if a verified sequential opportunity remains.
   - url: https://archive.ics.uci.edu/dataset/245/daphnet%2Bfreezing%2Bof%2Bgait
     accessed: "2026-09-01"
     supports: Daphnet contains three synchronized 64 Hz body-worn accelerometers and real annotated FOG events during walking and ADL tasks.
@@ -433,32 +449,32 @@ method_sources:
     consequence: Freeze that outer identity and perform a structure-only January preflight before any policy metric, preserving January as the new risk-task evaluation boundary.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A shared node-local low-rate loss bidder can causally identify which placement should execute one rich detector/report action, without labels or free cross-node features.
-    smallest_test: Fit rich-loss targets by fit-subject LOSO, train one shared local ridge bidder, and compare its tune schedule with whole padded fixed and round-robin controls at identical modeled bid and rich-action work.
-    stop_rule: Reject this local-bid mechanism if it does not improve the strongest whole matched-work control by 10% with at least 4/5 subject wins, or if onset/false-alarm behavior materially regresses.
+    hypothesis: A fit-only slow update cadence can retain most of the local bidder's task gain while reducing its excessive switching and bid/low-rate compute work through an explicit held reporter responsibility.
+    smallest_test: Build outer-LOSO fit actions, select once from cadences 1/2/4/8 using a frozen task-retention rule, then compare the held tune schedule with per-window direct, static and a same-message reset-state ablation.
+    stop_rule: Reject explicit persistence if it retains under 90% of the direct gain, fails 4/5 subjects, or cannot reduce bid bytes by at least 50% and action changes by 25%.
   - rank: 2
-    hypothesis: If scalar local bids are insufficient, the missing information is cross-node context rather than detector capacity.
-    smallest_test: Fit one paid global-direct diagnostic from the concatenated low-rate summaries, with its larger feature-message and compute work reported separately and never treated as a free baseline.
-    stop_rule: If both local and paid-global selectors fail while the label oracle remains large, decompose rather than tune the same ridge family.
+    hypothesis: Local value compression can transfer from four body positions to a genuinely spatial, density-varying event field when coordinates and covariance are native or fitted without outcome leakage.
+    smallest_test: Re-open only consumed Intel/Freiburg development partitions to define a real-background Gaussian-event task, compare a label oracle, causal GP-information control and local-bid ceiling across native node densities before any learner or simulator run.
+    stop_rule: Do not synthesize arbitrary topology or promote the spatial task unless opportunity survives native coordinates, held regions/densities, wrong-coordinate and independent-node controls.
   - rank: 3
-    hypothesis: Residual opportunity may be concentrated in event phase, severity or complementary fusion rather than winner-take-all responsibility.
-    smallest_test: Decompose the shared-artifact oracle by activity, severity, onset phase, margin and chosen-position transitions, then research one bounded fusion or persistent compute-state successor only if a stable slice appears.
-    stop_rule: Pivot away from wearable routing if the gap is only label-conditioned calibration or cannot survive paid causal information and subject-held evaluation.
+    hypothesis: If held responsibility fails, the remaining wearable gain is a one-step decentralized gate rather than a role mechanism and may require a stochastic acquisition or fusion formulation.
+    smallest_test: Decompose the local bidder by event-bearing subjects, phase, activity, severity and switch margin, then compare one literature-grounded stochastic/fusion successor only if a stable causal slice remains.
+    stop_rule: Stop expanding wearable models if the gain is confined to no-event calibration or does not survive a later frozen subject boundary.
 current_experiment:
-  id: fogstar-paid-local-bid-router-pilot-v3
-  hypothesis: Current node-local low-rate summaries predict cross-fitted rich-detector loss well enough to route one rich compute/report action under a single shared model.
-  failure_mechanism: The shared label oracle may depend on the outcome itself or on cross-node context unavailable to independent scalar bids; native missingness is already ruled out as the driver.
-  smallest_decisive_experiment: Generate rich loss targets with fit-subject LOSO, train exactly one shared local ridge bidder, and run it once on the already-open tune roster beside matched padded controls and one separately costed paid-global direct diagnostic.
-  information_set: All nodes retain identical sensing. Each local bidder sees only its own causal low-rate current buffer and public placement bias; its scalar bid is explicitly messaged. The coordinator never sees labels, rich features or hidden outcomes before selection.
-  primary_metric: Subject-balanced Brier versus the strongest whole matched-work control, plus absolute effect, 5-subject directions, onset delay, false alarms, action changes and separate sensing/low-rate-compute/bid-byte/rich-compute/report work.
-  matched_baseline: Same shared rich detector, identical sensing and exact one rich action; fixed and round-robin schedules execute dummy low-rate bid work so task and work stay in one whole row.
-  criterion: Promote only at 10% relative Brier gain, at least 4/5 tune-subject wins, and no material onset-delay or false-alarm regression; a paid-global-only signal triggers information-routing redesign rather than a role claim.
-  maximum_pilot_cost: Eleven fit-subject LOSO rich fits, one shared local ridge bidder and one paid-global direct ridge diagnostic; no hyperparameter sweep, test subjects, deep learner, simulator, firmware, hardware or energy claim.
-  last_decision: GO_PAID_CAUSAL_RICH_ROUTER_PILOT
+  id: fogstar-fit-selected-persistent-bid-cadence-v4
+  hypothesis: Slow held reporter responsibility can remove bidder churn and repeated message cost without surrendering the validated local value signal.
+  failure_mechanism: The per-window bidder switches 43.49% of adjacent windows, well above the label oracle's 28.25%; this may be unstable risk noise rather than useful fast adaptation.
+  smallest_decisive_experiment: Cross-fit the risk bidder across fit subjects, select one cadence from 1/2/4/8 under a 2% fit task-loss tolerance, and execute one development tune comparison including direct, held, reset-state and static whole arms.
+  information_set: Own current low-rate features are visible only on update windows; one paid byte per node reaches the coordinator, and selected reporter identity is the only state held between updates. No label, future, peer feature or hidden packet outcome is visible.
+  primary_metric: Retained fraction of the direct bidder's Brier gain, with per-subject directions, onset/false-alarm change, action changes, dwell, bid bytes and low-rate risk-compute work reported separately.
+  matched_baseline: Per-window direct bidder, strongest static whole arm, and a same-update-message reset-state arm that returns to the fit-selected static node between updates.
+  criterion: Promote persistence only if it retains at least 90% of direct gain, wins at least 4/5 subjects versus static, reduces bid bytes at least 50%, reduces action changes at least 25%, and does not materially regress onset or false alarms.
+  maximum_pilot_cost: Eleven small ridge cross-fits and four analytic cadence replays on consumed fit/tune windows; no test subjects, deep sweep, simulator, firmware, hardware or energy claim.
+  last_decision: GO_PERSISTENT_ROUTING_STATE_AND_SPATIAL_TRANSLATION_RESEARCH
 hard_blockers: []
 independent_work_available:
-  - Implement and run the frozen paid local-bid rich-router pilot on development subjects.
-  - Audit leakage, LOSO target construction, whole-row work matching and subject-level outcome stability.
-  - If it fails, use the paid-global diagnostic and oracle slices to choose a literature-grounded fusion, persistent-state or spatial-task pivot.
+  - Implement the fit-only cadence selector and held/reset-state responsibility comparison.
+  - Specify a native-coordinate, train-calibrated Gaussian spatial-event opportunity screen without restoring failed field-reconstruction routes.
+  - Keep the six FoG-STAR test subjects unopened until the persistent/direct mechanism is frozen or the wearable route is demoted.
 next_action: >-
-  Implement the FoG-STAR fit-LOSO loss targets and one shared node-local low-rate bidder, freeze its matched controls and paid-global diagnostic, then run one development-only pilot. Keep test subjects unopened and do not resume Runtime profiling or make sensing/role/energy claims.
+  Validate and index the paid local-bid result, then implement one outer-LOSO fit-selected cadence/held-responsibility pilot with a same-message reset-state ablation. In parallel define the smallest native-coordinate Gaussian-event opportunity screen that can test transfer to broad spatial nodes without repeating the closed Task-A reconstruction route.
