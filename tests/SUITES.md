@@ -23,6 +23,10 @@ the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The val
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery
 metrics, and non-writing Task-B CLI are unit tests in `test_p1r_task_b.py`.
 
+FoG-STAR source identity, outcome-blind subject routing, native NaN retention and reset-safe
+development parsing are unit tests in `test_fog_star.py`. They use synthetic CSV rows and never
+open the retained test-subject outcomes; real-source profiling is an explicit evidence command.
+
 The July-frozen FlockLab selected-route rule, decision cut, matched modeled work, privileged
 diagnostic boundary, and non-writing CLI are unit tests in
 `test_p1r_flocklab_cross_month.py`. Exact public-archive identity and common-roster parsing are
