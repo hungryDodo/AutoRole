@@ -457,7 +457,7 @@ current_experiment:
   information_set: Operator dimensions, realized cardinality, compile-time scratch and no-RF cycle/resource telemetry only; no task outcomes, learned cost model, post-outcome threshold change, BLE, PPK2 or energy.
   primary_metric: Exact checksums, selected-versus-batch2 median/p95 cycles, batch2-bracket stability, per-cell schedule regret, Flash/static-RAM delta and maximum step time.
   matched_baseline: Same artifact/operator, occupancy, compiler, board and fixture with bracketing batch-2 boots; batch-4 is measured even where the frozen rule rejects it so selection regret is observable.
-  criterion: Every selected batch-4 cell must improve median and p95 by at least 2%; every retained batch-2 cell must have less than 2% missed batch-4 benefit; all outputs must be exact, brackets stable within 2%, added SRAM at most 1 KiB and every step below 20 ms.
+  criterion: Every selected batch-4 cell must improve median and p95 by at least 2%; every retained batch-2 cell must have less than 2% missed batch-4 benefit; all outputs must be exact, brackets stable within 2%, the conservative static-RAM estimate must cover actual growth, added SRAM must stay at most 1 KiB and every step below 20 ms.
   maximum_pilot_cost: Five artifact/operator variants by two occupancies, batch-2/batch-4 builds and 30 boots of 2048 rows; no other batch size, task data, training, RF, PPK2 or energy.
   last_decision: PASS_STRUCTURAL_TRANSFER_AND_FREEZE_SCHEDULE_RULE
 hard_blockers: []

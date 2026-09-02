@@ -97,6 +97,10 @@ is confirmatory metadata hygiene. The batch-4 frontier reducer and runner are al
 tests; their suite path checks only frozen matrix construction and synthetic accounting.
 The profile-only one-layer map-reduce parity, reducer, and non-writing runner are hardware-host
 tests for structural transfer; the suite never flashes a board or writes retained evidence.
+The schedule-rule reducer is hardware-host because it validates a fixed scratch/cardinality choice
+against synthetic capture rows; its test path performs no build, flash, or retained-result write.
+Its paired runner fixture additionally locks the three initialized plus two trained artifact roster,
+the ten batch-2/batch-4 cells, and 30-boot bracket order without touching a board.
 
 Every retained `test_*.py` file belongs to exactly one list in the root `Makefile`. Repository
 hygiene fails on an unclassified or multiply classified test, so `test-long` is not a catch-all
