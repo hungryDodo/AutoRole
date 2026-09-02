@@ -35,6 +35,11 @@ features, one-byte local bids, outcome-poison action invariance, whole matched-w
 separately costed all-node direct diagnostic, and a non-writing CLI. They do not open test subjects
 or claim sensing, measured latency/energy, clinical performance, spatial deployment, or roles.
 
+The FoG-STAR persistent-router unit tests lock outer-LOSO fit-only cadence selection, held reporter
+state, a matched reset-state ablation, exact reproduction of the parent direct bidder, tune-outcome
+action invariance, analytic work accounting, and a non-writing CLI. This is development evidence
+only; the tests neither open held-out subjects nor establish a deployed role or energy claim.
+
 The July-frozen FlockLab selected-route rule, decision cut, matched modeled work, privileged
 diagnostic boundary, and non-writing CLI are unit tests in
 `test_p1r_flocklab_cross_month.py`. Exact public-archive identity and common-roster parsing are

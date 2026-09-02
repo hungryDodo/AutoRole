@@ -1,0 +1,123 @@
+schema: autorole.fogstar-fit-selected-persistent-router-pilot.v4
+task_id: fogstar-fit-selected-held-reporter-responsibility-v4
+description: >-
+  Development-only successor to the paid local-bid pilot. A fit-only cadence chooses how long the
+  coordinator holds one reporter identity between paid bid rounds. It tests whether explicit slow
+  responsibility state reduces bid work and action churn while retaining the direct bidder's task
+  gain. It does not change all-node sensing or establish clinical, spatial, energy, radio, or role
+  deployment claims.
+
+parent:
+  result: outputs/p1r_fogstar/fogstar_paid_router_pilot_v3.json
+  sha256: b2e7036a95b79a6126780b57fdb5ba77ad21b557fc0d21cbd2845918f84124d8
+  expected_decision: GO_PERSISTENT_ROUTING_STATE_PILOT
+  expected_direct_arm: paid_local_bid_router
+
+source:
+  sensor_file: _downloads/sensor_data.csv
+  sensor_sha256: 888875133fef386affddd0a5864f122d527d8d7bc588a69905cc0871bef53477
+  expected_rows: 329027
+  sampling_rate_hz: 60
+  nodes: [ankleL, ankleR, back, wrist]
+
+split:
+  fit_subjects: [3, 8, 17, 9, 12, 22, 19, 1, 4, 6, 18]
+  tune_subjects: [7, 16, 10, 13, 14]
+  test_subjects: [21, 15, 20, 5, 11, 2]
+  commitment_sha256: bf4984337959e6e1710d136cbf4d5d53bb8a22a2667b2d70da81610529e8fd2f
+  test_outcomes_opened: false
+
+window:
+  history_samples: 120
+  stride_samples: 30
+  target_samples: 30
+  decision_cut: end_of_history_before_optional_bid_and_rich_compute
+  reset_unit: [subjectID, sessionID, taskID, timestamp_gap]
+  no_cross_reset_windows: true
+
+features:
+  rich_per_channel:
+    - observed_fraction
+    - mean
+    - standard_deviation
+    - root_mean_square
+    - first_difference_root_mean_square
+    - log_power_0_5_to_3_hz
+    - log_power_3_to_8_hz
+  router_per_channel:
+    - observed_fraction
+    - mean
+    - standard_deviation
+    - root_mean_square
+    - first_difference_root_mean_square
+  router_downsample_every_n: 8
+  node_available_minimum_history_complete: 0.50
+  node_available_minimum_target_complete: 0.80
+
+models:
+  rich:
+    family: shared_ridge_logistic_newton
+    ridge: 1.0
+    maximum_iterations: 40
+    convergence_tolerance: 1.0e-8
+    probability_clip: [1.0e-6, 0.999999]
+    threshold_grid: [0.05, 0.95, 0.01]
+  risk:
+    family: shared_ridge_fit_subject_loso_rich_loss
+    ridge: 1.0
+    bid_levels: 255
+    placement_input: one_hot_bias_only_no_feature_interactions
+
+cadence_selection:
+  candidates_windows: [1, 2, 4, 8]
+  fit_predictions: outer_loso_risk_model_over_fit_subjects
+  risk_targets: inner_loso_rich_loss_within_each_outer_fold
+  maximum_relative_fit_brier_increase_vs_cadence_1: 0.02
+  selection: largest_qualifying_cadence_then_lowest_brier
+  update_cut: window_in_reset_unit_modulo_cadence_equals_zero
+  state: selected_reporter_identity_only
+  between_updates: selected_reporter_identity_is_held
+
+arms:
+  direct: bid_every_window_no_held_slow_cadence
+  persistent: fit_selected_cadence_and_held_reporter_identity
+  reset_state: same_update_bids_but_fit_selected_static_reporter_between_updates
+  static_controls: all_four_fixed_nodes
+  conservative_reference: post_outcome_best_whole_fixed_node
+  no_metric_or_work_stitching: true
+
+work:
+  all_node_sensing_identical: true
+  bid_bytes_per_node_per_update: 1
+  availability_bits_per_node_per_update: 1
+  rich_nodes_per_window: 1
+  rich_report_bytes_per_window: 2
+  costs_are_analytic_operation_and_payload_proxies: true
+  no_energy_or_measured_latency_claim: true
+
+gate:
+  minimum_direct_gain_retained_fraction: 0.90
+  minimum_subject_wins_vs_static: 4
+  minimum_bid_work_reduction: 0.50
+  minimum_action_change_reduction: 0.25
+  minimum_state_ablation_relative_brier_gain: 0.05
+  minimum_state_ablation_subject_wins: 4
+  maximum_onset_delay_increase_vs_direct_seconds: 0.50
+  maximum_false_alarm_rate_increase_vs_direct: 0.10
+  require_parent_direct_exact_reproduction: true
+  require_test_outcomes_unopened: true
+  if_passed: go_spatial_role_translation_and_frozen_test_design
+  if_state_attribution_fails: retain_direct_gate_without_persistent_role
+  if_task_retention_fails: reject_persistent_cadence_and_translate_direct_mechanism
+
+boundaries:
+  development_only: true
+  test_or_confirmatory_used: false
+  sensing_savings_claim: false
+  measured_energy_or_latency: false
+  clinical_claim: false
+  spatial_deployment_claim: false
+  persistent_role_claim: false
+  simulator_or_hardware_used: false
+
+output_json: outputs/p1r_fogstar/fogstar_persistent_router_pilot_v4.json
