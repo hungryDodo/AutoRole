@@ -20,6 +20,7 @@ struct AutoRoleState {
 void autorole_init(AutoRoleState* st);
 void autorole_step(AutoRoleState* st, const int8_t* sensor, const uint8_t* sensor_mask, const Mailbox* mailbox);
 const char* autorole_kernel_name();
+const char* autorole_message_operator_name();
 const char* autorole_quant_contract_name();
 const char* autorole_role_mode_name();
 const char* autorole_role_action_contract_name();

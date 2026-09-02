@@ -96,12 +96,13 @@ int main() {
     }
   }
 
-  printk("ARP BOOT schema=message_aware_runtime_profile_v1 artifact=%s "
-         "checkpoint=%s kernel=%s neighbors=%d warmup=%d steps=%d "
+  printk("ARP BOOT schema=message_aware_runtime_profile_v2 artifact=%s "
+         "checkpoint=%s kernel=%s operator=%s neighbors=%d warmup=%d steps=%d "
          "profile_hz=%llu workspace=%d kernel_scratch=%d batch=%d tile=%d\n",
          AUTOROLE_PROFILE_ARTIFACT_LABEL,
          AUTOROLE_PROFILE_ARTIFACT_SHA256,
-         autorole_kernel_name(), AUTOROLE_PROFILE_NEIGHBORS,
+         autorole_kernel_name(), autorole_message_operator_name(),
+         AUTOROLE_PROFILE_NEIGHBORS,
          AUTOROLE_PROFILE_WARMUP_STEPS, AUTOROLE_PROFILE_SCORED_STEPS,
          static_cast<unsigned long long>(timing_freq_get()),
          autorole_activation_workspace_bytes(),

@@ -17,7 +17,9 @@ def test_runtime_profile_is_standalone_bounded_and_no_rf() -> None:
     assert "CONFIG_TIMING_FUNCTIONS=y" in config
     assert "runtime_usb_relay" not in cmake
     assert "ble_mailbox" not in cmake
-    assert "ARP BOOT schema=message_aware_runtime_profile_v1" in source
+    assert "ARP BOOT schema=message_aware_runtime_profile_v2" in source
+    assert "operator=%s" in source
+    assert "autorole_message_operator_name()" in source
     assert "AUTOROLE_PROFILE_NEIGHBORS <= AUTOROLE_MAX_NEIGHBORS" in source
 
 

@@ -121,6 +121,8 @@ def materialize_runtime_shapes(root: Path) -> tuple[MaterializedRuntimeShape, ..
 def summarize_shape_occupancy_matrix(
     captures: Mapping[str, Mapping[int, Mapping[int, RuntimeProfileCapture]]],
     resources: Mapping[str, Mapping[int, Mapping[int, Mapping[str, int]]]],
+    *,
+    expected_operator: str = "two_layer_relu_mean_max",
 ) -> dict[str, Any]:
     expected_shapes = {spec.label for spec in SHAPES}
     if captures.keys() != expected_shapes or resources.keys() != expected_shapes:
@@ -155,6 +157,7 @@ def summarize_shape_occupancy_matrix(
                     or capture.message_batch != batch
                     or capture.neighbors != occupancy
                     or capture.output_tile != 64
+                    or capture.message_operator != expected_operator
                 ):
                     raise ValueError("runtime capture metadata disagrees with matrix cell")
                 if global_profile_hz is None:
@@ -245,6 +248,7 @@ def summarize_shape_occupancy_matrix(
     }
     return {
         "profile_hz": global_profile_hz,
+        "message_operator": expected_operator,
         "shapes": rows,
         "gates": gates,
         "primary_gate_passed": all(gates.values()),

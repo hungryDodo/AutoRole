@@ -39,6 +39,26 @@ def test_runtime_profile_capture_is_strict_and_summarizes_nearest_rank_p95():
     }
 
 
+def test_runtime_profile_v2_binds_the_message_operator():
+    text = _capture().replace(
+        "schema=message_aware_runtime_profile_v1 artifact=tracked_q7",
+        "schema=message_aware_runtime_profile_v2 artifact=tracked_q7 "
+        "operator=one_layer_relu_mean_sum",
+    )
+
+    capture = parse_runtime_profile_capture(text)
+
+    assert capture.schema == "message_aware_runtime_profile_v2"
+    assert capture.message_operator == "one_layer_relu_mean_sum"
+
+
+def test_runtime_profile_v1_rejects_a_nonhistorical_operator():
+    capture = parse_runtime_profile_capture(_capture())
+
+    with pytest.raises(ValueError, match="historical operator"):
+        replace(capture, message_operator="one_layer_relu_mean_sum")
+
+
 @pytest.mark.parametrize(
     "mutated, message",
     [

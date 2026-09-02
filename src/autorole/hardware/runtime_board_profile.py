@@ -59,11 +59,18 @@ def runtime_build_command(
     direct: bool,
     message_batch: int,
     neighbors: int,
+    message_operator: str = "two_layer_relu_mean_max",
 ) -> list[str]:
     if cmsis and direct:
         raise ValueError("CMSIS and direct kernels are mutually exclusive")
     if message_batch <= 0 or neighbors <= 0:
         raise ValueError("message batch and neighbors must be positive")
+    operator_values = {
+        "two_layer_relu_mean_max": 0,
+        "one_layer_relu_mean_sum": 1,
+    }
+    if message_operator not in operator_values:
+        raise ValueError("unsupported runtime message operator")
     command = [
         python_executable,
         "-m",
@@ -92,6 +99,8 @@ def runtime_build_command(
         f"-DAUTOROLE_USE_DIRECT_DSP={int(direct)}",
         "-DAUTOROLE_CMSIS_OUTPUT_TILE=64",
         f"-DAUTOROLE_CMSIS_MESSAGE_BATCH={message_batch}",
+        "-DAUTOROLE_RUNTIME_PROFILE_ONE_LAYER_MAP_REDUCE="
+        f"{operator_values[message_operator]}",
     ]
     if cmsis or direct:
         command.append(f"-DEXTRA_CONF_FILE={cmsis_conf}")

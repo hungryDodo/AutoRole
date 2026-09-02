@@ -171,9 +171,9 @@ static void fill_message_input(const MessageSlot& slot,
 }
 
 #if AUTOROLE_CMSIS_MESSAGE_BATCH == 1
-static void encode_message_slot(const MessageSlot& slot,
-                                int slot_index,
-                                MailboxScratch* scratch) {
+static const int8_t* encode_message_slot(const MessageSlot& slot,
+                                         int slot_index,
+                                         MailboxScratch* scratch) {
   fill_message_input(slot, slot_index, scratch->io);
   autorole_dense_q7(scratch->io,
                     kMessageInputDim,
@@ -182,6 +182,9 @@ static void encode_message_slot(const MessageSlot& slot,
                     AUTOROLE_MSG_EMBED_DIM,
                     scratch->hidden,
                     true);
+#if AUTOROLE_RUNTIME_PROFILE_ONE_LAYER_MAP_REDUCE
+  return scratch->hidden;
+#else
   autorole_dense_q7(scratch->hidden,
                     AUTOROLE_MSG_EMBED_DIM,
                     autorole_message_encoder_2_weight,
@@ -189,6 +192,8 @@ static void encode_message_slot(const MessageSlot& slot,
                     AUTOROLE_MSG_EMBED_DIM,
                     scratch->io,
                     true);
+  return scratch->io;
+#endif
 }
 #else
 static void queue_message_slot(const MessageSlot& slot,
@@ -208,6 +213,7 @@ static void encode_message_batch(int batch_count, MailboxScratch* scratch) {
                          AUTOROLE_MSG_EMBED_DIM,
                          scratch->hidden,
                          true);
+#if !AUTOROLE_RUNTIME_PROFILE_ONE_LAYER_MAP_REDUCE
   autorole_dense_q7_rows(scratch->hidden,
                          batch_count,
                          AUTOROLE_MSG_EMBED_DIM,
@@ -216,8 +222,14 @@ static void encode_message_batch(int batch_count, MailboxScratch* scratch) {
                          AUTOROLE_MSG_EMBED_DIM,
                          scratch->io,
                          true);
+#endif
   for (int batch_index = 0; batch_index < batch_count; ++batch_index) {
+#if AUTOROLE_RUNTIME_PROFILE_ONE_LAYER_MAP_REDUCE
+    const int8_t* encoded =
+        scratch->hidden + batch_index * AUTOROLE_MSG_EMBED_DIM;
+#else
     const int8_t* encoded = scratch->io + batch_index * AUTOROLE_MSG_EMBED_DIM;
+#endif
     for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) {
       scratch->sum[d] += encoded[d];
       if (encoded[d] > scratch->max_value[d]) scratch->max_value[d] = encoded[d];
@@ -238,12 +250,13 @@ static void aggregate_mailbox(const Mailbox* mailbox,
 #if AUTOROLE_CMSIS_MESSAGE_BATCH == 1
   for (int slot = 0; slot < AUTOROLE_MAX_NEIGHBORS; ++slot) {
     if (!mailbox->slots[slot].valid) continue;
-    encode_message_slot(mailbox->slots[slot], slot, scratch);
+    const int8_t* encoded =
+        encode_message_slot(mailbox->slots[slot], slot, scratch);
     degree++;
     for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) {
-      scratch->sum[d] += scratch->io[d];
-      if (scratch->io[d] > scratch->max_value[d]) {
-        scratch->max_value[d] = scratch->io[d];
+      scratch->sum[d] += encoded[d];
+      if (encoded[d] > scratch->max_value[d]) {
+        scratch->max_value[d] = encoded[d];
       }
     }
   }
@@ -264,7 +277,12 @@ static void aggregate_mailbox(const Mailbox* mailbox,
 
   for (int d = 0; d < AUTOROLE_MSG_EMBED_DIM; ++d) {
     aggregate[d] = degree > 0 ? clamp_s8(scratch->sum[d] / degree) : 0;
+#if AUTOROLE_RUNTIME_PROFILE_ONE_LAYER_MAP_REDUCE
+    aggregate[AUTOROLE_MSG_EMBED_DIM + d] =
+        degree > 0 ? clamp_s8(scratch->sum[d]) : 0;
+#else
     aggregate[AUTOROLE_MSG_EMBED_DIM + d] = degree > 0 ? scratch->max_value[d] : 0;
+#endif
   }
   aggregate[AUTOROLE_MSG_EMBED_DIM * 2] = q7_fraction(degree, AUTOROLE_MAX_NEIGHBORS);
   aggregate[AUTOROLE_MSG_EMBED_DIM * 2 + 1] =
@@ -310,6 +328,14 @@ const char* autorole_role_action_contract_name() {
   return "continuous_q7_role_decoder_v1";
 #else
   return "legacy_q8_role_table_v1";
+#endif
+}
+
+const char* autorole_message_operator_name() {
+#if AUTOROLE_RUNTIME_PROFILE_ONE_LAYER_MAP_REDUCE
+  return "one_layer_relu_mean_sum";
+#else
+  return "two_layer_relu_mean_max";
 #endif
 }
 

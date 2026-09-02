@@ -102,6 +102,9 @@
     AUTOROLE_MESSAGE_HEAD_ROLE_GATED_RESIDUAL_V1
 #error "message-head architecture macros are mutually exclusive"
 #endif
+#if AUTOROLE_RUNTIME_PROFILE_ONE_LAYER_MAP_REDUCE && !AUTOROLE_RUNTIME_PROFILE
+#error "the one-layer map-reduce operator is profile-only"
+#endif
 
 static_assert(AUTOROLE_ROLE_COUNT == 5,
               "the role enum and continuous decoder require five dimensions");

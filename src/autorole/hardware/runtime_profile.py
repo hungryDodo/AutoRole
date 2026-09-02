@@ -62,13 +62,26 @@ class RuntimeProfileCapture:
     output_tile: int
     cycles: tuple[int, ...]
     checksum: str
+    message_operator: str = "two_layer_relu_mean_max"
 
     def __post_init__(self) -> None:
-        if self.schema != "message_aware_runtime_profile_v1":
+        if self.schema not in {
+            "message_aware_runtime_profile_v1",
+            "message_aware_runtime_profile_v2",
+        }:
             raise ValueError("unsupported runtime profile schema")
-        for label, value in (("artifact", self.artifact), ("kernel", self.kernel)):
+        for label, value in (
+            ("artifact", self.artifact),
+            ("kernel", self.kernel),
+            ("operator", self.message_operator),
+        ):
             if _LABEL_RE.fullmatch(value) is None:
                 raise ValueError(f"invalid {label} label")
+        if (
+            self.schema == "message_aware_runtime_profile_v1"
+            and self.message_operator != "two_layer_relu_mean_max"
+        ):
+            raise ValueError("v1 runtime profiles require the historical operator")
         if _CHECKPOINT_RE.fullmatch(self.checkpoint_sha256) is None:
             raise ValueError("checkpoint_sha256 must be 64 lowercase hex digits")
         if _CHECKSUM_RE.fullmatch(self.checksum) is None:
@@ -103,24 +116,29 @@ def parse_runtime_profile_capture(text: str) -> RuntimeProfileCapture:
     if len(boot_lines) != 1 or len(done_lines) != 1:
         raise ValueError("capture must contain exactly one BOOT and one DONE record")
 
-    boot = _tokens(
-        boot_lines[0],
-        "ARP BOOT ",
-        {
-            "schema",
-            "artifact",
-            "checkpoint",
-            "kernel",
-            "neighbors",
-            "warmup",
-            "steps",
-            "profile_hz",
-            "workspace",
-            "kernel_scratch",
-            "batch",
-            "tile",
-        },
-    )
+    boot_prefix = "ARP BOOT "
+    raw_boot_tokens = boot_lines[0][len(boot_prefix) :].split()
+    schema_tokens = [token for token in raw_boot_tokens if token.startswith("schema=")]
+    if len(schema_tokens) != 1:
+        raise ValueError("runtime profile BOOT must contain one schema")
+    schema = schema_tokens[0].split("=", 1)[1]
+    expected_boot_keys = {
+        "schema",
+        "artifact",
+        "checkpoint",
+        "kernel",
+        "neighbors",
+        "warmup",
+        "steps",
+        "profile_hz",
+        "workspace",
+        "kernel_scratch",
+        "batch",
+        "tile",
+    }
+    if schema == "message_aware_runtime_profile_v2":
+        expected_boot_keys.add("operator")
+    boot = _tokens(boot_lines[0], boot_prefix, expected_boot_keys)
     scored_steps = _positive_int(boot["steps"], "steps")
     cycles: list[int | None] = [None] * scored_steps
     for line in row_lines:
@@ -148,6 +166,7 @@ def parse_runtime_profile_capture(text: str) -> RuntimeProfileCapture:
         output_tile=_positive_int(boot["tile"], "tile"),
         cycles=tuple(value for value in cycles if value is not None),
         checksum=done["checksum"],
+        message_operator=boot.get("operator", "two_layer_relu_mean_max"),
     )
 
 
@@ -205,13 +224,30 @@ def summarize_runtime_artifact(
         flattened.extend(rows)
 
     identity = {
-        (row.schema, row.artifact, row.checkpoint_sha256, row.neighbors,
-         row.warmup_steps, row.scored_steps, row.profile_hz)
+        (
+            row.schema,
+            row.artifact,
+            row.checkpoint_sha256,
+            row.message_operator,
+            row.neighbors,
+            row.warmup_steps,
+            row.scored_steps,
+            row.profile_hz,
+        )
         for row in flattened
     }
     if len(identity) != 1:
         raise ValueError("runtime captures do not describe one matched artifact contract")
-    schema, artifact, checkpoint, neighbors, warmup, steps, profile_hz = next(iter(identity))
+    (
+        schema,
+        artifact,
+        checkpoint,
+        message_operator,
+        neighbors,
+        warmup,
+        steps,
+        profile_hz,
+    ) = next(iter(identity))
     resource_rows: dict[str, dict[str, int]] = {}
     for arm, row in resources.items():
         if row.keys() != {"flash_bytes", "static_ram_bytes"}:
@@ -255,6 +291,7 @@ def summarize_runtime_artifact(
         "schema": schema,
         "artifact": artifact,
         "checkpoint_sha256": checkpoint,
+        "message_operator": message_operator,
         "neighbors": neighbors,
         "warmup_steps": warmup,
         "scored_steps_per_boot": steps,

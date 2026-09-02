@@ -447,7 +447,7 @@ current_experiment:
   information_set: Deterministically initialized Q7 weights, fixed mailbox fixtures and node-2 no-RF cycle/resource telemetry only; no task labels, training, BLE, PPK2, energy or fresh scientific split.
   primary_metric: Exact checksum parity, per-shape/cardinality median and p95 cycles, Flash/static-RAM delta and maximum step time; preserve occupancy 1 as the no-grouping control.
   matched_baseline: Same operator, weights, shape, occupancy, compiler, board and fixture with one-row CMSIS invocation versus two-row grouping.
-  criterion: Exact outputs, occupancy-1 absolute median/p95 regression below 1%, and at least 5% median/p95 gain at occupancy 6 in at least two of three shapes; otherwise reject structural transfer and narrow or pivot.
+  criterion: Exact outputs, occupancy-1 median/p95 regression below 1%, occupancy-2/4 median/p95 nonregression in every shape, and at least 5% median/p95 gain at occupancy 6 in at least two of three shapes; otherwise reject structural transfer and narrow or pivot.
   maximum_pilot_cost: One added profile-only operator, three shapes by four occupancies, two schedules, at most 24 builds and 24 boots of 2048 rows; pilot host parity before any board run and no batch-size sweep.
   last_decision: RETAIN_BATCH2_DEFAULT_AND_TEST_OPERATOR_TRANSFER
 hard_blockers: []

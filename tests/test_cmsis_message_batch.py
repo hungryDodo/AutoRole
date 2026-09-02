@@ -116,11 +116,17 @@ def _expected_workspace(model: dict, batch: int) -> int:
     return _align4(primary) + _align4(secondary)
 
 
-def _compile_and_run(tmp_path: Path, cfg: dict, batch: int) -> tuple[list[str], Path]:
+def _compile_and_run(
+    tmp_path: Path,
+    cfg: dict,
+    batch: int,
+    *,
+    one_layer_map_reduce: bool = False,
+) -> tuple[list[str], Path]:
     compiler = shutil.which("g++")
     if compiler is None:
         pytest.skip("g++ is required for CMSIS message-batch parity")
-    variant = tmp_path / f"batch_{batch}"
+    variant = tmp_path / f"batch_{batch}_one_layer_{int(one_layer_map_reduce)}"
     variant.mkdir()
     (variant / "arm_nnsupportfunctions.h").write_text(CMSIS_STUB, encoding="utf-8")
     header = variant / "weights_autorole.h"
@@ -142,6 +148,8 @@ def _compile_and_run(tmp_path: Path, cfg: dict, batch: int) -> tuple[list[str], 
         "AUTOROLE_USE_CMSIS_NN": 1,
         "AUTOROLE_CMSIS_OUTPUT_TILE": 4,
         "AUTOROLE_CMSIS_MESSAGE_BATCH": batch,
+        "AUTOROLE_RUNTIME_PROFILE": 1,
+        "AUTOROLE_RUNTIME_PROFILE_ONE_LAYER_MAP_REDUCE": int(one_layer_map_reduce),
     }
     command = [compiler, "-std=c++17", f"-I{variant}", f"-I{ROOT / 'firmware/nrf52840/include'}"]
     command.extend(f"-D{name}={value}" for name, value in definitions.items())
@@ -220,3 +228,27 @@ def test_cmsis_message_batch_two_is_bit_exact_for_legacy_and_continuous(
     model = cfg["model"]
     assert batch_one[0] == f"W|{_expected_workspace(model, 1)}|16|{_expected_workspace(model, 1) + 16}"
     assert batch_two[0] == f"W|{_expected_workspace(model, 2)}|32|{_expected_workspace(model, 2) + 32}"
+
+
+def test_profile_only_one_layer_mean_sum_is_batch_exact_and_structurally_distinct(
+    tmp_path: Path,
+) -> None:
+    cfg = deepcopy(load_config("configs/qat_q7_smoke.yaml"))
+    cfg["model"].update(
+        hidden_dim=8,
+        sensor_embed_dim=8,
+        msg_embed_dim=8,
+        message_dim=4,
+        state_depth=3,
+    )
+
+    row_wise, _ = _compile_and_run(
+        tmp_path, cfg, 1, one_layer_map_reduce=True
+    )
+    grouped, _ = _compile_and_run(
+        tmp_path, cfg, 2, one_layer_map_reduce=True
+    )
+    historical, _ = _compile_and_run(tmp_path, cfg, 1)
+
+    assert row_wise[1:] == grouped[1:]
+    assert row_wise[1:] != historical[1:]

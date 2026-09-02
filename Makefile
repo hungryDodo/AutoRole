@@ -112,10 +112,12 @@ INTEGRATION_TESTS := \
 	tests/test_replay_topology.py
 
 HARDWARE_TESTS := \
+	tests/test_message_aware_operator_transfer_runner.py \
 	tests/test_message_aware_batch4_runner.py \
 	tests/test_message_aware_runtime_runner.py \
 	tests/test_message_aware_shape_runner.py \
 	tests/test_runtime_batch_frontier.py \
+	tests/test_runtime_operator_transfer.py \
 	tests/test_runtime_profile_firmware.py \
 	tests/test_runtime_shape_benchmark.py \
 	tests/test_firmware_static.py \

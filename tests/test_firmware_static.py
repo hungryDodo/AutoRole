@@ -161,6 +161,8 @@ def test_firmware_int8_forward_uses_exported_weights():
     assert "SMLAD(input_0, weight_0, accumulator)" in dense
     assert 'return "direct_smlad_q7"' in dense
     assert "autorole_dense_q7_rows" in text
+    assert "AUTOROLE_RUNTIME_PROFILE_ONE_LAYER_MAP_REDUCE" in text
+    assert 'return "one_layer_relu_mean_sum"' in text
     assert "static ActivationWorkspace activation_workspace" in text
     assert "int autorole_activation_workspace_bytes()" in text
     assert "int autorole_inference_scratch_bytes()" in text
