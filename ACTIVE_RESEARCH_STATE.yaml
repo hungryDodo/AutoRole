@@ -1,124 +1,144 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T14:22:30-07:00"
+updated_at: "2026-09-02T15:08:00-07:00"
 status: PIVOTED
-phase: P1R_FOGSTAR_FROZEN_TEST_CONFIRMATION_DESIGN
+phase: P1R_EVENT_BALANCED_MULTI_EXPERT_ROUTING_PILOT
 branch: research/p1-data-semantics-20260901
-head: b198ff2c73c6853bc84c4fcdc56d4d5e0d72501c
+head: 4c1a123012cd22f738fa193afe708ee8e1f96f07
 
 active_thesis: >-
-  AutoRole seeks a defensible mechanism by which homogeneous, resource-constrained sensing nodes
+  AutoRole seeks a defensible mechanism by which homogeneous resource-constrained sensing nodes
   use causal local history and paid messages to adapt sensing, reporting, relaying, compute, sleep,
-  or persistent responsibility. Current evidence supports a narrower distributed value-compression
-  question: can identical wearable nodes send tiny local estimates of the value of running one
-  shared rich model, so that the network assigns compute/report responsibility better than strong
-  fixed and schedule controls? Explicit persistent roles are downstream and are not assumed.
+  or persistent responsibility. Two real wearable tasks now show a repeatable gap: outcome-aware
+  action oracles are strong, while cross-subject absolute-loss routers are unstable. The active
+  question is whether an event-balanced, calibrated multi-expert routing objective can turn legal
+  causal observations into robust responsibility selection before any role or deployment claim.
 
 current_route:
-  primary_source: fog_star
-  source_semantics: four_same-modality_on-body_IMUs_with_native_phone-link_missingness
-  fit_subjects: [3, 8, 17, 9, 12, 22, 19, 1, 4, 6, 18]
-  consumed_tune_subjects: [7, 16, 10, 13, 14]
-  unopened_test_subjects: [21, 15, 20, 5, 11, 2]
-  sensing: all_four_nodes_keep_identical_60Hz_buffers
-  adaptive_axis: one_rich_compute_and_probability_report_per_window
-  local_message: one_uint8_predicted_loss_bid_per_node
-  model: one_shared_ridge_logistic_detector_plus_one_shared_local_risk_model
-  current_question: frozen_paid_local_bid_generalization_to_unopened_subjects
-  strong_controls:
-    - each_fixed_node_with_matched_padding
-    - deterministic_round_robin_with_matched_padding
-    - fit_ranked_availability_fallback_with_matched_padding
-    - conservative_whole_control_envelope
-  later_only_if_confirmed:
-    - non-padded_task_work_Pareto_frontier
-    - matched_direct_recurrent_controller
-    - explicit_slow_responsibility_state
-    - int8_AOT_runtime_and_board_replay
+  primary_problem: distribution_robust_dynamic_expert_selection_for_distributed_sensors
+  development_sources: [fog_star, daphnet]
+  fogstar_fit_subjects: [3, 8, 17, 9, 12, 22, 19, 1, 4, 6, 18]
+  fogstar_consumed_tune_subjects: [7, 16, 10, 13, 14]
+  fogstar_consumed_test_subjects: [21, 15, 20, 5, 11, 2]
+  decision_cut: local_low_rate_features_before_one_rich_compute_assignment
+  candidate_family: subject_and_class_balanced_one_vs_all_expert_correctness_bids
+  information_ladder:
+    - local_uint8_correctness_bid_per_node
+    - paid_small_distributed_code_fusion_if_local_bids_are_insufficient
+    - all_node_causal_features_as_unaccounted_information_ceiling_only
+    - outcome_action_oracle_as_noncausal_opportunity_only
+  excluded_for_now:
+    - persistent_role_or_cadence_tuning
+    - test_set_retuning
+    - simulator_or_synthetic_topology_translation
+    - firmware_BLE_PPK2_or_hardware
+
+latest_decision:
+  result: REJECT_FROZEN_FOGSTAR_DIRECT_VALUE_BID
+  evidence_id: autorole-p1r-fogstar-paid-local-bid-test-confirmation-20260902
+  execution_head: 4c1a123012cd22f738fa193afe708ee8e1f96f07
+  raw_result: outputs/p1r_fogstar/fogstar_paid_router_test_confirmation_v1.json
+  raw_sha256: 43fd98fe5cc86601cad83ad5aad643564a625ddd2eec41b037ef18bc6e9999b5
+  result_summary:
+    test_windows: 3099
+    candidate_brier: 0.15035054599874417
+    whole_reference_brier: 0.1572049735686665
+    relative_gain: 0.04360184932017015
+    subject_wins: 3
+    subjects: 6
+    relative_gain_interval_95: [-0.12302970472148404, 0.22958600232557277]
+    candidate_macro_error: 0.3961636129897515
+    reference_macro_error: 0.34283533589959797
+    candidate_onset_delay_seconds: 2.0408163265306123
+    reference_onset_delay_seconds: 1.1122448979591837
+    candidate_false_alarms_per_non_fog_minute: 3.9211917347429126
+    reference_false_alarms_per_non_fog_minute: 8.765016818837099
+    global_causal_diagnostic_gain: 0.07374715269163168
+    global_causal_diagnostic_subject_wins: 5
+    outcome_oracle_gain: 0.6367264467995422
 
 supported_claims:
-  - The hash-bound FoG-STAR source has 329027 synchronized 60Hz rows from 22 subjects and four Nordic Thingy:52 IMUs at left ankle, right ankle, lower back, and wrist, with native missingness preserved.
-  - Subject IDs were split before outcome decoding into 11 fit, 5 tune, and 6 still-unopened test subjects.
-  - One shared rich detector and one shared local risk bidder use placement only as a public bias; the bidder sees only its node's causal 7.5Hz summary and emits one uint8 bid.
-  - On 2232 consumed tune windows, the direct paid bidder achieved subject-balanced Brier 0.03647 versus 0.05052 for the conservative strongest whole fixed control, a 27.81% relative and 0.01405 absolute reduction with 5/5 subject wins.
-  - Tune macro error improved 0.23073 to 0.21109 and false alarms fell 3.567 to 2.195 per non-FoG minute; censored onset delay changed from 2.125 to 2.250 seconds.
-  - The paid bidder sent 8928 bid bytes and used 312480 analytic local-risk MAC proxies, versus 1080288 feature bytes and 1116000 risk MAC proxies for an admission-ineligible global diagnostic.
-  - BattLeDIM's matched-false-alarm audit selected a 2016-step causal history but its ideal ordered top-K4 detector had mean censored delay 49.667 versus 35.0 for fit-selected static K4, a -41.90% gain with 1/6 qualifying event wins and 3 versus 1 failures.
-  - BattLeDIM candidate validation false alarms were 0.694% versus 1.157% for the reference, and its statistic exactly matched the all-node maximum; the failure is not explained by collisions, K4 truncation, or a looser threshold.
+  - The FoG-STAR parent reproduced exactly on 7500 development windows before test decoding; rich and local-risk model SHA-256 values were unchanged.
+  - The unchanged one-byte local squared-loss bidder improved held-subject Brier only 4.36% with 3/6 wins and a confidence interval crossing zero; it fails the frozen confirmation.
+  - The fit-selected whole control and the conservative held-test whole control were the same ankleR availability arm, so post-outcome baseline switching did not cause the failure.
+  - The candidate cut false alarms to 44.74% of reference but increased onset delay to 183.49% and worsened macro error, exposing an event-sensitivity objective mismatch.
+  - An unaccounted all-node causal diagnostic gave 7.37% Brier gain with 5/6 wins, while the noncausal outcome oracle gave 63.67%; observable compression and routing, not action diversity, are the bottleneck.
+  - Daphnet independently showed 14.03%-25.12% outcome-aware temporal/site opportunity, but direct, recurrent, selective and patient-calibrated conditional-risk models did not transfer robustly.
+  - Runtime batch-2 inference remains checksum-exact secondary systems evidence, but its general schedule/cost models and stage decompositions failed prospectively and are not the active main route.
 
 rejected_claims:
-  - P1 O2-lite establishes causal headroom for smooth native full-field reconstruction.
-  - Freiburg signed-delta reporting, fixed reporter leases, or event-triggered renewal provide a phase-general communication-efficient persistent mechanism.
-  - BattLeDIM independent current-local magnitude, rank, or simple graph-signature reporting is a localization or matched-false-alarm detection mechanism.
-  - The earlier BattLeDIM 5.5-versus-13.83-step unmatched detection delay is valid; matched calibration reverses the comparison.
-  - FlockLab independent link bandits, fixed/rotating low-rank probe subsets, and mean-loss two-stage probing generalize robustly across months.
-  - Replacing FlockLab mean loss by a post-hoc hard-time slice creates a new result; a read-only CVaR diagnostic was essentially tied with the equal-cost uniform-current control.
-  - FogStar fixed cadence or fixed-threshold persistence is the primary mechanism; both lose material task gain and worsen onset delay.
-  - Analytic work proxies establish measured energy, radio, latency, clinical, or deployment benefit.
+  - The frozen FogStar shared local absolute squared-loss regression generalizes as a robust held-subject compute/report selector.
+  - Lower false-alarm rate alone establishes a better event detector when macro error and onset delay regress.
+  - A large outcome-oracle gap by itself establishes causal or deployable headroom.
+  - Fixed cadence, threshold persistence, or another nearby absolute-risk regression is the next justified FogStar successor.
+  - Daphnet conditional-risk model expansion or patient-local residual refinement remains open under the current task.
+  - Runtime empirical per-shape lookup or another monotone cost formula is a justified primary contribution.
 
 unresolved_claims:
-  - Whether the frozen direct local-value bidder generalizes to all six unopened FoG-STAR subjects.
-  - Whether positive Brier gain survives strong whole controls, subject dependence, macro error, onset delay, and false-alarm guards on test.
-  - Whether confirmed value compression yields a non-padded task/work Pareto frontier when nodes can actually reduce rich compute or reporting.
-  - Whether explicit slow responsibility state adds value beyond a matched direct recurrent controller after direct confirmation.
-  - Whether the secondary exact CMSIS batch-2 runtime gain generalizes enough to support a systems contribution if the algorithmic route fails.
+  - Whether class/subject-balanced expert-correctness routing fixes the conservative-selection failure under strict outer-subject evaluation.
+  - Whether legal local bids contain enough information, or only a small paid fusion of complementary node codes can approach the causal-global ceiling.
+  - Whether a safe fallback calibrated on training domains can prevent harmful switches under subject shift.
+  - Whether the repeated oracle-to-causal collapse supports a broader causal-headroom benchmark or negative methodological contribution if the corrected router also fails.
+  - Whether any surviving mechanism transfers from body sensors to a native-coordinate fixed-node task before spatial or role claims.
 
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
-  - autorole-p1r-fogstar-shared-weight-opportunity-20260902
+  - autorole-p1r-daphnet-action-family-opportunity-20260901
+  - autorole-p1r-daphnet-prefix-conditioned-teacher-20260901
+  - autorole-p1r-daphnet-patient-calibration-transfer-diagnostic-20260901
   - autorole-p1r-fogstar-paid-local-bid-router-20260902
-  - autorole-p1r-fogstar-persistent-router-20260902
-  - autorole-p1r-fogstar-event-triggered-router-20260902
-  - autorole-p1r-battledim-ordered-graph-v1-20260902
+  - autorole-p1r-fogstar-paid-local-bid-test-confirmation-20260902
   - autorole-p1r-battledim-matched-detection-v1-20260902
+  - autorole-p1r-message-aware-runtime-stage-accounting-v2-20260902
 
 method_sources:
-  - url: https://doi.org/10.1038/s41597-026-06645-1
-    supports: FoG-STAR provides multi-level freezing-of-gait annotations from four identical IMU placements with real missingness.
-    consequence: Preserve subject-level splits, native gaps, and a non-clinical claim boundary.
-  - url: https://doi.org/10.1609/aaai.v34i01.5461
-    supports: Instance-wise dynamic sensor selection is a recognized way to trade multisensor task quality against communication and compute cost.
-    consequence: Compare a causal per-window selector to strong fixed controls and keep work explicit.
-  - url: https://proceedings.mlr.press/v89/ardywibowo19a.html
-    supports: Uncertainty-aware adaptive wearable monitoring can select sensor groups under a power-performance tradeoff.
-    consequence: Treat the local bid as a value/uncertainty estimate and require held-subject generalization before deployment claims.
-  - url: https://doi.org/10.1145/2345770.2345781
-    supports: Network-level dynamic wearable sensor selection requires explicit power-performance accounting.
-    consequence: A positive test result must be followed by a non-padded work frontier, not called energy evidence directly.
+  - url: https://proceedings.mlr.press/v206/verma23a.html
+    supports: Multi-expert deferral should estimate expert correctness with calibrated consistent surrogates; one-vs-all avoids some coupled softmax miscalibration.
+    consequence: Replace unconditional squared-loss regression with a frozen class-balanced OvA correctness pilot before declaring causal information absent.
+  - url: https://proceedings.mlr.press/v267/mao25c.html
+    supports: Multiple-expert routing explicitly balances instance assignment, expert accuracy and computational cost.
+    consequence: Treat sensor placements as experts and compare whole task-cost arms, not an oracle accuracy label alone.
+  - url: https://arxiv.org/abs/2308.08379
+    supports: End-to-end dynamic sensor selection and a dynamic spatial filter can outperform random subsets under bandwidth constraints, including a distributed-feedback construction.
+    consequence: Include this as a strong learned baseline if the linear correctness pilot opens a route; do not claim simple scalar bidding is state of the art.
+  - url: https://arxiv.org/abs/2203.09631
+    supports: Task-aware quantized local encoders can learn complementary sensor information for bandwidth-efficient fusion.
+    consequence: If a legal global teacher works but local correctness bids fail, test a tiny paid distributed code before abandoning observable compression.
+  - url: https://proceedings.mlr.press/v178/agarwal22b.html
+    supports: Minimax regret, rather than mean-risk DRO alone, can provide uniform protection across heterogeneous distribution shifts.
+    consequence: Evaluate worst-subject regret and safe fallback, not only pooled or subject-mean gain.
+  - url: https://doi.org/10.1109/IJCNN.2017.7965873
+    supports: Dynamic classifier-selection oracle performance can be a poor guide when the oracle acts globally but selectors use only local information.
+    consequence: Report action-space, causal-global, compressed-local and deployable gaps separately.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: The shared local risk bidder captures placement-conditional model error that generalizes across people and can assign one rich compute/report action better than every whole fixed or schedule control.
-    smallest_test: Reproduce exact fit artifacts from the retained parent, then run the unchanged bidder once on six byte-unopened test subjects with no tune refit.
-    stop_rule: Reject the direct mechanism unless aggregate Brier improves at least 10%, at least 5/6 subjects win, the paired subject interval is positive, secondary metrics stay within frozen margins, and work is exactly matched.
+    hypothesis: Class/subject-balanced OvA expert-correctness targets remove the majority-negative conservative bias and generalize better than unconditional Brier-loss regression.
+    smallest_test: Strict outer-subject evaluation on the 11 FogStar fit subjects, comparing unchanged squared-loss bids, local OvA bids, global causal OvA, and whole fixed/schedule controls; tune/test are not used for method choice.
+    stop_rule: Stop this formulation unless global causal OvA improves balanced system loss at least 10% with at least 8/11 held-subject wins and local uint8 bids retain a material majority of that gain without Brier or onset collapse.
   - rank: 2
-    hypothesis: If direct test generalizes, removing dummy padding will expose a genuine compute/report Pareto frontier without needing a persistent role.
-    smallest_test: On development only, compare identical test-frozen actions under actual requested rich-compute/report counts and conservative MCU cost proxies before any hardware run.
-    stop_rule: Do not promote unless task quality is retained while at least one non-padded compute or communication axis improves without worsening the others.
+    hypothesis: If global causal OvA succeeds but independent local bids do not, complementary task-aware 1-4 byte local codes can preserve the signal at far lower communication than raw all-node features.
+    smallest_test: One fixed-capacity distributed-code fusion pilot on the same outer-subject folds against scalar bids and full-feature global input.
+    stop_rule: Reject unless it retains at least 75% of global gain and strictly reduces transmitted bytes and coordinator MAC proxies.
   - rank: 3
-    hypothesis: If the direct mechanism fails, message-aware CMSIS batch-2 lowering is the strongest remaining reusable contribution.
-    smallest_test: Audit novelty and compare the retained exact 3.4%-9.6% cross-shape cycle gains against current TFLM/CMSIS-NN/microTVM baselines before any new board matrix.
-    stop_rule: Pivot again unless the technique is distinct, general across representative trained models/operators, and can support whole-system memory, p99, and energy evidence.
+    hypothesis: If both corrected causal routers fail across FogStar and Daphnet, the defensible contribution is a causal-headroom decomposition showing when dynamic sensor-selection oracles are non-actionable under domain shift.
+    smallest_test: Standardize action-oracle, causal-global, compressed-local and safe-deployable gaps across the already indexed real tasks with identical whole-arm and dependence-aware reporting.
+    stop_rule: Do not promote a benchmark route unless the phenomenon is reproducible on at least three real sources and differs materially from existing dynamic-classifier-selection oracle analyses.
 
 current_experiment:
-  id: fogstar-paid-local-bid-frozen-test-confirmation-v1
-  hypothesis: Fit-only local predictions of shared rich-model error generalize to unseen people and support causal one-byte compute/report assignment.
-  failure_mechanism: Tune gain could be subject-specific, dominated by mostly negative subjects, or an artifact of a post-outcome fixed-control envelope despite legal actions.
-  smallest_decisive_experiment: Bind the retained parent result and model hashes, decode the six frozen test subjects once, and evaluate the unchanged local bidder and all whole controls.
-  information_set: Each node sees only its current causal downsampled local buffer and public placement bias; the coordinator sees four uint8 bids and availability bits before selecting one rich invocation.
-  primary_metric: subject_balanced_Brier_on_all_test_windows
-  work_metrics: [all_node_sensing, low_rate_feature_scalars, local_risk_MAC_proxy, bid_bytes, rich_feature_scalars, rich_model_MAC_proxy, rich_report_bytes]
-  matched_baselines: [each_fixed_node, round_robin, fit_ranked_availability_fallback, conservative_whole_control_envelope]
-  criterion: At least 10% aggregate Brier gain, 5/6 subject wins, positive paired-subject bootstrap interval, macro-error increase at most 0.02, onset-delay increase at most 0.50 seconds, false-alarm increase at most 0.10 per non-FoG minute, and exact matched analytic work.
-  maximum_pilot_cost: One deterministic fit-artifact reproduction and one pass over six test subjects; no hyperparameter change, tune refit, learner sweep, simulator, firmware, BLE, PPK2, or hardware.
-  last_decision: CLOSE_BATTLEDIM_CURRENT_LOCAL_SCORE_REPORTING_FAMILY_AND_PRIORITIZE_STRONGEST_UNOPENED_DIRECT_MECHANISM
+  id: fogstar-outer-subject-balanced-ova-router-pilot-v1
+  hypothesis: A calibrated class-balanced expert-correctness bid fixes the false-alarm-versus-onset objective failure without using held outcomes.
+  information_set: Each local arm uses only one node's current low-rate causal buffer and public placement bias; the global diagnostic uses all four causal low-rate buffers and is not deployment eligible.
+  primary_metric: subject_balanced_macro_error_with_Brier_onset_and_false_alarm_nonregression
+  matched_baselines: [frozen_squared_loss_bid, each_fixed_node, round_robin, fit_ranked_availability_fallback]
+  maximum_pilot_cost: One deterministic 11-fold outer-subject linear-model pilot with at most three predeclared router targets; no tune/test selection, neural sweep, simulator, firmware, BLE, PPK2, or hardware.
+  expected_decision: Open task-aware distributed compression only if causal-global information survives subject shift; otherwise consolidate the oracle-to-causal gap and pivot tasks.
 
 hard_blockers: []
 independent_work_available:
-  - Implement a byte-gated test parser that does not expose test outcomes until the frozen confirmation run.
-  - Reproduce retained fit model hashes before scoring test.
-  - If confirmed, design the non-padded task/work frontier; if rejected, research the retained runtime route.
+  - Implement the bounded outer-subject OvA information diagnostic and poison tests.
+  - Audit the nearest multi-expert routing and distributed-code baselines before scaling.
+  - Preserve the consumed FogStar test as terminal evidence and never reuse it for method selection.
 
 next_action: >-
-  Commit the matched BattLeDIM negative and route decision, implement focused poison tests and a
-  non-writing dry run for the frozen FoG-STAR confirmation, commit from a clean tree, then open the
-  six frozen test subjects exactly once and immediately accept, narrow, or reject the mechanism.
+  Commit the held-subject negative and updated route state, then implement the smallest fit-only
+  outer-subject OvA pilot with explicit local/global information ladders and strong whole controls.
