@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T05:13:34-07:00"
+updated_at: "2026-09-02T06:02:54-07:00"
 status: ACTIVE
 phase: P1R_MESSAGE_AWARE_RUNTIME_STAGE_ACCOUNTING
 branch: research/p1-data-semantics-20260901
-head: 3c128ae2af2f7e3098b48ceebf26a95669e9c4e1
+head: 61a1d71980e6aebb9f811b7e7f5d4a01ae97970e
 active_thesis: >-
   Native Task-A, wearable responsibility and FlockLab acquisition successors remain below their
   prospective gates, so January stays unopened. The strongest reusable signal is system-side:
@@ -17,11 +17,12 @@ active_thesis: >-
   14/24 consumed whole-operator cells within 96 cycles. Current-width cells are underpredicted by
   113-144 cycles while mid12/mid24 miss by 8-36 and wide one-layer is overpredicted by 17-19.
   Dense-only additive composition is therefore rejected; packing, activation, reduction/finalize
-  or compiler context is shape-dependent. Recent MCU work favors measured operator lookup or
-  instruction-level cost over coarse proxies, while fusion work identifies epilogues and reductions
-  as a distinct optimization surface. At most one in-context stage-accounting diagnostic is now
-  justified. It must either expose a compact fused map-reduce lowering opportunity or terminate
-  Runtime cost modeling and return the program to a new literature-led algorithm/task successor.
+  or compiler context is shape-dependent. The first stage diagnostic remained exact and perfectly
+  stable, and instrumented whole-runtime versus aggregate deltas agreed within 3 cycles, but its
+  out-of-line timing calls inflated B2 savings: component sums missed aggregate deltas by 155-274
+  cycles and aggregate deltas missed retained rows by 238-393. This rejects the profiler, not the
+  operator hypothesis. One direct-DWT low-perturbation correction will retain the same 96-cycle
+  gate; failure then ends Runtime modeling and returns to a literature-led task successor.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -129,6 +130,7 @@ rejected_claims:
   - Message embedding width, occupancy and scratch alone form a sufficient batch-2/batch-4 lowering rule; the frozen held-out rule wrongly selects both one-layer current-width cells.
   - Eliminated CMSIS call count plus log2 weight span predicts unseen one-/two-layer batch-4 savings within 96 cycles; mid24 two-layer errors are 163.5-164.5 cycles.
   - Independent dense-layer B2/B4 savings additively explain the full message operator: 10/24 cells fail the frozen bound, with 144-cycle maximum error.
+  - Out-of-line nested timing is scientifically unusable here: exact and stable outputs do not remove its 155-274 cycle self-overhead.
 unresolved_claims:
   - Whether in-context packing, activation, reduction and finalization stage accounting explains the non-dense residue well enough to justify a fused map-reduce lowering rather than an empirical lookup table.
   - Whether a later compiler/runtime comparison, measured energy, second MCU family and representative task models can support a systems contribution beyond this no-RF kernel evidence.
@@ -178,6 +180,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-message-aware-runtime-operator-cost-model-diagnostic-20260902
   - autorole-p1r-message-aware-runtime-operator-cost-model-prospective-20260902
   - autorole-p1r-message-aware-runtime-dense-primitive-decomposition-20260902
+  - autorole-p1r-message-aware-runtime-stage-accounting-v1-20260902
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -465,9 +468,9 @@ method_sources:
     consequence: Test whether AutoRole's unexplained whole-operator residue exposes a fused message map-reduce opportunity; do not transfer Bolt's GPU results as MCU evidence.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Shape-dependent queue/fill, activation, reduction/finalization and per-batch control account for the 8-144 cycle residual that dense primitives miss.
-    smallest_test: Add compile-time profile-only stage counters to the 12 already-consumed operators at occupancy 6, where B4 eliminates one call, then compare that signature against both retained occupancy-4/6 rows without opening a shape or task.
-    stop_rule: Stop Runtime cost modeling if stage brackets are unstable, exactness changes, or accounted totals still miss any consumed whole operator by more than 96 cycles.
+    hypothesis: Direct inline DWT reads remove the one-extra-batch profiler overhead while retaining enough resolution to account for the consumed operator deltas.
+    smallest_test: Replace only the cross-translation-unit timing calls, retain the 12-label occupancy-6 B2-B4-B2 roster, and reapply the unchanged 24-row 96-cycle gate.
+    stop_rule: End Runtime modeling if exactness/stability changes or any component, instrumented or retained delta still misses by more than 96 cycles.
   - rank: 2
     hypothesis: If reduction/epilogue traffic dominates the residual, fusing the last dense finish with mean/max or mean/saturating-sum can improve both cycles and mailbox scratch beyond grouping alone.
     smallest_test: Only after stage closure and the predeclared reduction-plus-finalize share reaches 10% in at least 8/12 labels, implement one exact profile-only fused epilogue on consumed shapes.
@@ -477,20 +480,20 @@ ranked_hypotheses:
     smallest_test: Retain the exact universal batch-2 evidence, then resume literature-led task redesign using the strongest unresolved causal opportunity rather than adding more runtime tables.
     stop_rule: Pivot immediately if stage accounting lacks a reusable fusion/lowering mechanism.
 current_experiment:
-  id: message-aware-runtime-in-context-stage-accounting-v1
-  hypothesis: In-context non-dense stages explain the failed primitive composition and identify a reusable fused ragged map-reduce lowering opportunity.
-  failure_mechanism: Isolated dense calls omit queue/fill, activation/reduction epilogues, final aggregate writes and compiler context; empirical lookup would close consumed rows but add little novelty.
-  smallest_decisive_experiment: Instrument the 12 consumed labels at occupancy 6 with exact B2-B4-B2 outputs, then compare the one-eliminated-call signature with all retained occupancy-4/6 rows.
+  id: message-aware-runtime-low-perturbation-stage-accounting-v2
+  hypothesis: Inline DWT timestamps remove v1 measurement self-overhead and reveal whether non-dense stages explain the dense-composition residual.
+  failure_mechanism: V1 records each boundary through out-of-line timing calls; B2 has one extra batch and therefore two or three extra record groups, inflating its apparent saving by 155-274 cycles.
+  smallest_decisive_experiment: Use direct inline DWT reads on the same 12 consumed labels at occupancy 6 and compare exact B2-B4-B2 deltas to all retained occupancy-4/6 rows.
   information_set: Existing public dimensions/checkpoints, consumed node-2 profiles and compile-time profile counters; no hidden task values, refit, RF, PPK2 or energy.
   primary_metric: Exact per-stage cycle ledger, B2 bracket stability and residual error against all 24 consumed whole-operator median/p95 savings.
   matched_baseline: The same B2/B4 firmware path, checkpoints, occupancies, compiler and node-2 used by the retained whole-operator evidence.
   criterion: Accounting requires exact outputs, brackets within 2%, exhaustive stage ledger and every median/p95 error at most 96 cycles; a fused prototype additionally requires reduction-plus-finalize at least 10% of B4 aggregate cycles in at least 8/12 labels, otherwise Runtime modeling pivots.
   maximum_pilot_cost: At most 24 builds and 36 boots over consumed labels only; no new task, training, fresh shape, RF, PPK2, BLE or energy.
-  last_decision: REJECT_DENSE_ONLY_COMPOSITION_OPEN_ONE_STAGE_ACCOUNTING_DIAGNOSTIC
+  last_decision: REJECT_OUT_OF_LINE_STAGE_PROFILER_OPEN_ONE_LOW_PERTURBATION_CORRECTION
 hard_blockers: []
 independent_work_available:
   - Implement compile-time stage counters behind a profile-only macro while preserving the uninstrumented runtime path.
   - Validate exact stage-ledger arithmetic and the 24-cell reducer on synthetic fixtures before any board execution.
   - If fusion is not identified, retain batch-2 as a secondary systems result and resume the broader algorithm/task opportunity loop.
 next_action: >-
-  Validate and commit the dense-composition negative, then implement one bounded in-context stage-accounting diagnostic. Do not fit another coarse model, open a fresh shape, or run BLE/PPK2/energy before the stage decision.
+  Preserve the v1 profiler negative, implement direct inline DWT stage reads, and rerun the unchanged bounded gate once. Then either prototype the predeclared fused epilogue or pivot out of Runtime modeling; do not fit another coarse model or open fresh task/shape/RF/energy evidence.
