@@ -1,17 +1,17 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T13:39:00-07:00"
+updated_at: "2026-09-01T13:49:00-07:00"
 status: ACTIVE
-phase: P1R_DAPHNET_ACTIVE_PROBE_EVENT_CONTROLLER
+phase: P1R_DAPHNET_RESPONSIBILITY_ACTION_FAMILY_AUDIT
 branch: research/p1-data-semantics-20260901
-head: 0250cb9dcd153b9aaf0ccf1c604f24ffb189bb99
+head: 985af618725baa5b8ecb890ac4393b1239e54dfe
 active_thesis: >-
-  Convert Daphnet's strong real-event temporal-allocation opportunity into an active sensing
-  controller. The equal-work label oracle improves loss by 25.12% with 6/6 subject wins, but a
-  passive prior-block trigger loses 8.05% and spends only 64% of the reference budget because the
-  discriminative 3-8 Hz freeze index is unavailable until high-rate sensing has already been bought.
-  The next mechanism therefore schedules low-duty paid probes to acquire that evidence, then uses
-  causal event belief and a bounded resource state to concentrate high-rate sensing. Body-site
-  ranking remains secondary; the mechanism under test is when information is worth purchasing.
+  Localize Daphnet's 25.12% real-event temporal-allocation opportunity to the action family that
+  actually creates it. A passive trigger loses 8.05%; an exact-work paid-probe burst controller
+  repairs that failure but yields only 0.21% over matched direct and no persistent-state gain.
+  A read-only recomputation shows that choosing exactly one responsible high-rate site per block
+  retains 17.74% current-label opportunity with 6/6 subject wins, whereas the burst controller used
+  only the narrow zero/thigh/all-sites family. The next scientific question is whether prior paid
+  history can causally select the responsible site, not when to turn the whole system on.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -52,6 +52,7 @@ supported_claims:
   - The Daphnet temporal-allocation pipeline exactly reproduces the historical sentinel, held-best-fixed and body-site-oracle means to at most 1.11e-16 absolute error before evaluating the redesigned task.
   - At identical per-segment high-rate node-block work and under one shared masked decoder, a current-label temporal oracle improves Daphnet loss by 25.12%, wins 6/6 subjects, lowers balanced error by 46.85% and reduces mean onset delay from 0.636 to 0.086 epochs.
   - The first legal prior-block controller improves onset delay from 0.885 to 0.519 epochs but loses 8.05% in Brier loss, wins only 1/6 subjects and uses 307.5 versus 477.3 reference high-rate node-blocks; its failure exposes an active-information acquisition gap rather than exhausting temporal allocation.
+  - Exact-work paid probing repairs most of the passive failure: the persistent/direct arms reach losses 0.19275/0.19315 versus 0.19810 for selected fixed, while direct improves balanced error by 7.70% and onset delay by 29.71%; these are exploratory signals because the strict whole-reference and subject gates fail.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -80,9 +81,10 @@ rejected_claims:
   - A causal-global pre-anchor risk model recovers dynamic first-anchor value under the tested OPPORTUNITY task: its 0.0168% gain and 0.26% oracle recovery fail every material gate despite privileged global history and a privileged second-stage partner.
   - OPPORTUNITY's native missingness can support adaptive sensor replacement: every node is absent on exactly the same rows.
   - A passive prior-block value trigger recovers the Daphnet temporal opportunity: persistent and matched-direct variants lose 8.05% and 8.19% to their validation-selected references, while explicit two-block state adds only 0.14%.
+  - An absolute freeze-index paid-probe burst controller establishes a persistent role/resource claim: it gains only 0.21% over matched direct, wins 4/6 subjects, and worsens balanced error and onset delay relative to direct despite exact work.
 unresolved_claims:
-  - Whether low-duty paid high-rate probes can close the observability loop and let a causal event controller recover a meaningful fraction of the 25.12% temporal-allocation ceiling.
-  - Whether an explicit held event/resource state adds value beyond a matched direct probe-trigger policy once both receive the same paid evidence and budget.
+  - How much of the 25.12% full action-space opportunity remains when exactly one high-rate responsibility is assigned per block, and whether that restricted opportunity is causally predictable from prior paid history.
+  - Whether responsibility-site choice needs subject calibration, recurrent local state, or cross-node messages after the strongest causal-global prior-history teacher is measured.
   - Whether held-duration persistent sensor faults plus static robust fusion provide a stronger fallback task if real event-triggered temporal allocation is saturated.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
@@ -107,6 +109,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-opportunity-causal-global-dynamic-anchor-20260901
   - autorole-p1r-daphnet-temporal-allocation-ceiling-20260901
   - autorole-p1r-daphnet-prior-block-event-controller-20260901
+  - autorole-p1r-daphnet-paid-probe-event-controller-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -240,34 +243,38 @@ method_sources:
     accessed: "2026-09-01"
     supports: A lightweight wearable trigger can activate an expensive recognition path only when a low-overhead first stage detects an activity of interest, with the sensing and classification costs evaluated together.
     consequence: Replace the failed passive all-or-nothing scheduler with a continuously paid single-site probe followed by a bounded all-site burst, and charge every burst through exact sentinel-only repayment blocks.
+  - url: https://doi.org/10.1016/j.jneumeth.2007.08.023
+    accessed: "2026-09-01"
+    supports: The original freeze-index study found large patient-to-patient threshold variation; individual calibration improved FOG detection to 89% with 10% false positives compared with a weaker global threshold.
+    consequence: Treat absolute-threshold cross-subject failure as a calibration boundary, but first decompose whether the larger remaining opportunity is site responsibility rather than burst timing.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A continuously paid single-site high-rate probe exposes the freeze-band evidence that the passive controller lacked, allowing a causal probe-then-burst policy to concentrate sensing near real FOG transitions while repaying to exactly the fixed reference budget.
-    smallest_test: Select one probe site and freeze-index threshold on nested outer-train subjects only, then compare a two-block persistent burst with a one-block matched direct burst and the validation-selected whole fixed/periodic envelope under exact per-segment work.
-    stop_rule: Reject probe-then-burst if it fails to improve Brier loss by 10%, win 5/6 subjects, preserve balanced error/onset delay and stay within each subject's fixed-reference high-rate work.
+    hypothesis: Most Daphnet headroom comes from assigning one high-rate responsibility to the right body site each block, not from all-site burst timing.
+    smallest_test: Retain a current-label action-family decomposition under the same masked decoder and exact one-node-block budget, comparing single-site-only, thigh burst, thigh-plus-pair burst and the full subset action space against the same whole reference.
+    stop_rule: Do not build a site selector unless the single-site-only ceiling gains at least 10%, wins 5/6 subjects and preserves the exact per-segment budget.
   - rank: 2
-    hypothesis: If learned value remains unstable, the original train-fitted freeze-index detector can provide a stronger analytic paid-probe trigger than a cross-subject regression score.
-    smallest_test: Fit one nested train-only threshold on the actually acquired single-site freeze index and compare its same-budget triggered schedule with the learned value trigger under identical probe observations.
-    stop_rule: Keep the analytic route only if it is positive on at least 5/6 held subjects and materially improves the whole passive/probe envelope without hidden current evidence.
+    hypothesis: If the restricted ceiling survives, a causal-global prior-history teacher can predict per-site downstream loss more reliably than a scalar event trigger because it learns responsibility ranking directly.
+    smallest_test: Fit nested-OOF per-site block losses from previous completed sentinel state and the actually paid prior-site state, then compare whole site schedules with static, prior-site hold and matched memoryless ranking controls.
+    stop_rule: Reject causal responsibility selection if it fails 10% gain and 5/6 wins against the strongest whole train-selected control; do not proceed to local distillation from a weak teacher.
   - rank: 3
     hypothesis: Persistent sensor loss, rather than native point missingness, creates a defensible allocation task when robust static fusion is insufficient.
     smallest_test: If the Daphnet ceiling fails, calibrate sensor-level fault duration from train/native missingness, hold severity/duration out, and compare a current-availability oracle with masked static robust fusion under exact K1 rich compute.
     stop_rule: Reject the fault route if the illegal availability-aware ceiling is below 10% or a static robust-fusion model removes all but 5% of the opportunity.
 current_experiment:
-  id: daphnet-paid-probe-triggered-burst-v1
-  hypothesis: A continuous single-site high-rate probe supplies the missing causal freeze-band signal, after which a bounded persistent controller can borrow work for an all-site burst and repay it more effectively than fixed sensing or a matched one-block direct trigger.
-  failure_mechanism: The passive controller must decide whether to buy high-rate sensing using features that omit the high-frequency freeze index whenever the previous action was sentinel-only; it therefore under-spends and cannot bootstrap event evidence.
-  smallest_decisive_experiment: Select one of three body-site probes and one freeze-index threshold using nested outer-train losses only; use the previous paid index to trigger two consecutive all-site blocks and four repayment blocks, and compare with a matched one-block/two-repayment direct trigger plus the complete train-selected fixed/periodic envelope.
-  information_set: Only the previous completed block's freeze index when the selected probe site was actually high-rate sampled, public segment boundary and the controller's own burst/repayment state. No current block, label, future, held-subject fit, subjects 7-10 or packet outcomes.
+  id: daphnet-action-family-opportunity-decomposition-v1
+  hypothesis: The dominant temporal opportunity is dynamic single-site responsibility, while zero/all-site burst timing accounts for a smaller residual.
+  failure_mechanism: Both causal controllers constrained actions to zero and all-sites around a fixed thigh probe, but the unrestricted oracle frequently chose ankle, thigh, trunk and two-site actions at the same total work.
+  smallest_decisive_experiment: Recompute the label-aware exact-budget oracle with four frozen action families—single-site only, zero/thigh/all, zero/thigh/thigh-plus-trunk/all and all subsets—under the unchanged decoder, splits and reference.
+  information_set: Current labels and counterfactual action losses are allowed only for this admission-ineligible opportunity decomposition; no causal/deployment claim, subjects 7-10, network, Q7 or hardware.
   primary_metric: Subject-balanced Brier loss with balanced error, onset delay, exact requested high-rate node-block work, switching and per-subject paired effects; report recovery of the 25.12% oracle gap.
-  matched_baseline: Strongest nested-train-selected whole fixed/round-robin/periodic schedule or the same paid probe with a one-block direct burst; identical decoder and exactly one high-rate node-block per source-segment block for every arm.
-  criterion: Promote only if the probe-triggered arm gains at least 10%, wins 5/6 subjects, is noninferior on balanced error/onset delay and each-subject work, and persistent state adds at least 5% over matched direct; otherwise retain only any narrower direct active-sensing result or pivot to a held-fault opportunity ceiling.
-  maximum_pilot_cost: Three physical probe-site candidates, one six-quantile analytic threshold grid and fixed one-versus-two-block burst recipes selected only on nested outer-train subjects on CPU1; no model/cadence sweep, subjects 7-10, network, Q7, hardware, BLE or energy claim.
-  last_decision: PASSIVE_PRIOR_BLOCK_CONTROLLER_REJECTED_MINUS_8P05_PERCENT_1OF6_ACTIVE_PROBE_SUCCESSOR
+  matched_baseline: The exact held-subject whole fixed/round-robin/periodic envelope already used by the retained temporal ceiling; same masked decoder and exactly one high-rate node-block per block in every family.
+  criterion: Open a causal responsibility selector only if the single-site-only family retains at least 10% gain, wins 5/6 subjects and satisfies exact segment work; otherwise use the strongest surviving family to redefine the next controller or pivot to faults.
+  maximum_pilot_cost: One deterministic DP pass over four predeclared action families on subjects 1-6, CPU1; no model fitting beyond the existing decoder, sweep, subjects 7-10, network, Q7, hardware, BLE or energy claim.
+  last_decision: ABSOLUTE_FI_BURST_REJECTED_0P21_PERCENT_OVER_DIRECT_SITE_ONLY_DIAGNOSTIC_17P74_PERCENT
 hard_blockers: []
 independent_work_available:
-  - Commit the tested exact-budget paid probe scheduler without opening subjects 7-10.
-  - Run one CPU1 nested-LOSO analytic probe-trigger pilot and compare exact per-segment work with the closed passive result.
-  - If it fails, compute a held-duration sensor-fault allocation ceiling before committing to a new controller family.
+  - Commit the audited exact-work active-probe negative and action-family diagnosis.
+  - Retain the four-family oracle decomposition with full action counts and exact segment-work checks.
+  - If single-site responsibility passes, implement one strongest bounded causal-global responsibility teacher before any local learner or hardware path.
 next_action: >-
-  Commit the exact-work probe/burst implementation after focused validation, then run one clean CPU1 nested-LOSO pilot. Audit whole-arm task, onset, switches and exact per-segment work; retain only a strict persistent/direct result, otherwise use the measured residual to design the held-fault allocation ceiling.
+  Index and commit the exact-work active-probe negative, then implement and retain the four-family current-label opportunity decomposition. If the single-site-only family confirms at least 10%/5-of-6, replace burst timing with a nested causal-global per-site loss teacher; otherwise promote the strongest remaining family or the held-fault ceiling.
