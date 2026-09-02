@@ -1,0 +1,91 @@
+schema: autorole.spatial-event-reporter-lease-phase-pilot.v1
+task_id: native-freiburg-moving-gaussian-reporter-lease-phase-sensitivity-v1
+description: >-
+  Development-only no-refit audit of the positive eight-step reporter lease. The original event
+  first start, duration and period (16/16/64) all align with cadence eight. This pilot shifts the
+  first onset through every relative phase 0..7 while holding the selected cadence, data, seeds,
+  task, graph, transport and controls fixed. It diagnoses schedule aliasing; it is not fresh,
+  native-event, measured-radio, energy, learner, role-necessity, firmware or hardware evidence.
+
+parent_lease:
+  config_path: configs/tasks/spatial_event_reporter_lease_pilot.yaml
+  config_sha256: 13f81087f5b991e1fb4c353f4d09e2e2c7959cf138567b1cce39857394e4ab02
+  result_path: outputs/p1r_spatial/spatial_event_reporter_lease_pilot_v1.json
+  result_sha256: f6b596d5642871cd8a2290f5d0fa219523c27dd1e65c52f060159146722393b5
+  evidence_id: autorole-p1r-spatial-event-reporter-lease-v1-20260902
+  selected_cadence: 8
+  original_first_start_step: 16
+  original_duration_steps: 16
+  original_period_steps: 64
+
+phase_audit:
+  offsets: [0, 1, 2, 3, 4, 5, 6, 7]
+  event_seeds: [202609223, 202609233, 202609241, 202609251, 202609263]
+  effective_cells:
+    - {density: native_full, budget_id: fixed_k_4, expected_k: 4}
+    - {density: native_full, budget_id: fixed_fraction_20pct, expected_k: 8}
+    - {density: geometry_farthest_half, budget_id: fixed_k_4, expected_k: 4}
+  transport_profile: no_loss
+  refit_or_reselection_permitted: false
+  test_partition_used: false
+  expected_case_groups: 120
+
+arms:
+  roster:
+    - static_fit
+    - round_robin
+    - cadence_1_spatial_moment_tree
+    - cadence_8_spatial_moment_tree
+    - cadence_8_routed_individual_tracker
+    - cadence_8_exact_tree_topk
+    - cadence_8_wrong_coordinate_moment_tree
+    - cadence_8_fixed_sentinel_tracker
+  whole_static_reference: lower_task_loss_of_static_fit_and_round_robin
+  exact_topk_and_fixed_sentinel_are_strong_controls: true
+
+metric:
+  task: one_minus_realized_event_mass_over_target_step_top_k_event_mass
+  denominator: every_active_target_step_within_each_phase
+  primary_work: total_tx_plus_rx_frame_bytes_including_data_ack_and_retries
+  report:
+    - per_phase_per_seed_per_cell_task_gain
+    - cadence_1_gain_retained
+    - frame_reduction_vs_cadence_1
+    - gain_over_wrong_coordinates
+    - exact_topk_dominance
+    - fixed_sentinel_frontier
+    - action_change_rate
+    - reporter_dwell
+
+phase_gate:
+  minimum_task_gain_vs_whole_static_reference: 0.10
+  minimum_cadence_1_gain_retained: 0.80
+  minimum_tx_plus_rx_frame_reduction_vs_cadence_1: 0.75
+  minimum_passing_cells_per_seed: 2
+  cells_per_seed: 3
+  minimum_passing_seeds_per_phase: 4
+  seeds_per_phase: 5
+  minimum_passing_phases: 7
+  phase_count: 8
+  require_no_refit: true
+  require_exact_arm_denominators_within_case: true
+  if_passes: retain_fixed_lease_as_strong_control_then_test_event_triggered_renewal
+  if_fails: reject_phase_general_fixed_lease_and_fit_one_causal_event_triggered_renewal
+
+method_sources:
+  - https://arxiv.org/abs/1009.2997
+  - https://arxiv.org/abs/1511.04792
+  - https://doi.org/10.1109/CDC.2012.6425820
+
+boundaries:
+  development_only: true
+  consumed_validation_replay: true
+  synthetic_event_truth: true
+  phase_shift_is_counterfactual: true
+  native_event_claim: false
+  measured_radio_or_energy: false
+  learner_or_simulator_used: false
+  role_necessity_claim: false
+  firmware_or_hardware_used: false
+
+output_json: outputs/p1r_spatial/spatial_event_reporter_lease_phase_pilot_v1.json

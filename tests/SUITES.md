@@ -45,6 +45,13 @@ CLI. The explicit run reuses consumed Freiburg validation events and tests a fix
 control mechanism; it is not autonomous role intelligence, a native event, a learner, measured
 radio/energy, simulator, firmware, or hardware evidence.
 
+The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
+onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
+complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness
+gates, and a non-writing CLI. The explicit diagnostic uses consumed validation background and
+synthetic events; it cannot establish a native event, deployment, role, measured radio/energy,
+simulator, firmware, or hardware claim.
+
 FoG-STAR source identity, outcome-blind subject routing, native NaN retention and reset-safe
 development parsing are unit tests in `test_fog_star.py`. They use synthetic CSV rows and never
 open the retained test-subject outcomes; real-source profiling is an explicit evidence command.
