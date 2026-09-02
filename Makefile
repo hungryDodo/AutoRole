@@ -52,6 +52,7 @@ UNIT_TESTS := \
 	tests/test_daphnet_responsibility_persistence.py \
 	tests/test_daphnet_within_block_prefix.py \
 	tests/test_daphnet_prefix_conditioned_teacher.py \
+	tests/test_daphnet_selective_prefix_ensemble.py \
 	tests/test_provenance.py \
 	tests/test_reconstruction_quantization.py \
 	tests/test_reconstruction_quantization_reporting.py \

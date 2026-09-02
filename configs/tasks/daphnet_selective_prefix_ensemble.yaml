@@ -1,0 +1,62 @@
+schema: autorole.daphnet-selective-prefix-ensemble.v1
+task_id: daphnet-selective-prefix-ensemble-v1
+description: >-
+  Cross-fitted direct-model ensemble that abstains to a nested static site unless seed agreement,
+  predicted remainder-risk margin, and paid-prefix event probability all pass outer-train gates.
+
+data:
+  archive_relpath: daphnet_fog/_downloads/daphnet+freezing+of+gait.zip
+  opened_subjects: [1, 2, 3, 4, 5, 6]
+  reserved_subjects: [7, 8, 9, 10]
+  epoch_samples: 64
+  active_samples: 16
+  block_epochs: 4
+
+decoder:
+  ridge: 0.1
+  shared_masked_decoder: true
+
+direct_model:
+  hidden: 52
+  train_epochs: 160
+  learning_rate: 0.003
+  weight_decay: 0.0001
+  regret_weight: 2.0
+  seeds: [31627, 31643, 31649]
+  no_model_hyperparameter_sweep: true
+
+abstention_grid:
+  minimum_agreeing_seeds: [2, 3]
+  predicted_risk_margins: [0.0, 0.0025, 0.005, 0.01, 0.02]
+  prefix_event_probability_floors: [0.0, 0.25, 0.5]
+  fallback: nested_outer_train_static_site
+  select_by: subject_balanced_cross_fitted_remainder_risk
+  tie_break: fewer_switches_then_stricter_recipe
+
+reference:
+  primary: nested_outer_train_selected_complete_control
+  diagnostic: held_subject_best_complete_control_envelope
+  exact_high_rate_site_epoch_work: true
+
+prior_evidence:
+  forced_teacher:
+    path: outputs/p1r_daphnet/daphnet_prefix_conditioned_teacher_v1.json
+    sha256: a350d162389db212c2134284513d076851bce85038947755763497fa76bf3040
+    expected_direct_loss: 0.20041353857400568
+    expected_prefix_oracle_loss: 0.16438385141894885
+
+gate:
+  minimum_relative_gain: 0.05
+  minimum_subject_wins: 5
+  require_exact_site_epoch_work: true
+
+scientific_boundary:
+  held_values_labels_losses_used_for_recipe_or_action: false
+  outer_cross_fitted_recipe_selection: true
+  same_cut_causal_task_policy: true
+  all_node_sentinel_telemetry_accounted: false
+  network_admission_eligible: false
+  reserved_subjects_opened: false
+  q7_hardware_ble_energy: false
+
+output_json: outputs/p1r_daphnet/daphnet_selective_prefix_ensemble_v1.json

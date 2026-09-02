@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T15:51:00-07:00"
+updated_at: "2026-09-01T16:09:00-07:00"
 status: ACTIVE
 phase: P1R_DAPHNET_SELECTIVE_ENSEMBLE_FALLBACK
 branch: research/p1-data-semantics-20260901
-head: 1e7b42a6d2df13e67f0d860f72a534139e77a262
+head: 03e7f8165b29148b69a78d90696f06f7c9b5e160
 active_thesis: >-
   Dynamic high-rate responsibility assignment is the strongest surviving Daphnet opportunity.
   The retained exact-work decomposition shows that choosing one responsible body site per block
