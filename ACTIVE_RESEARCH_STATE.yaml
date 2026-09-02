@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T07:38:00-07:00"
+updated_at: "2026-09-02T08:22:00-07:00"
 status: ACTIVE
-phase: P1R_FOGSTAR_SHARED_WEIGHT_SELECTOR_RESEARCH
+phase: P1R_FOGSTAR_PAID_CAUSAL_RICH_ROUTER
 branch: research/p1-data-semantics-20260901
-head: 19f56c3dc00f865a6a8e8eb8a2c37b9ab01f800f
+head: 6167ade841b08c1e63190e237d872e8b37e05bbd
 active_thesis: >-
   Native Task-A, wearable responsibility and FlockLab acquisition successors remain below their
   prospective gates, so January stays unopened. The strongest reusable signal is system-side:
@@ -29,12 +29,15 @@ active_thesis: >-
   SHA-256 pinned, and an outcome-blind 11/5/6 subject split was committed before decoding sensor
   outcomes. The development profile skipped 95,944 test-subject rows before outcome decoding and
   exposes low tune event power: four onsets/45 positive windows. Even against the post-outcome
-  best global fixed node, the label-aware per-window oracle cuts subject-balanced Brier 78.61%
-  (0.03272 to 0.007000), wins 5/5 subjects and has a 72.51%-96.49% paired bootstrap interval.
-  Availability fallback never switches, so this is context/prediction diversity, not dropout
-  recovery. Because the diagnostic used position-specific fitted weights and an illegal label
-  oracle, the next milestone is a shared-weight detector plus paid causal routing audit—not a role,
-  sensing-savings, clinical or deployment claim.
+  best global fixed node, the initial label-aware per-window oracle cut subject-balanced Brier
+  78.61%. A stricter one-artifact shared detector preserves and slightly strengthens the ceiling:
+  the post-outcome best fixed back node scores 0.05052 and the label oracle 0.01030, a 79.61%
+  relative and 0.04022 absolute reduction, with 5/5 subject wins and a 68.93%-87.29% paired
+  bootstrap interval. Availability fallback instead worsens the fit-selected ankleR detector from
+  0.05727 to 0.06057 despite 137 substitutions. The opportunity is therefore cross-position
+  prediction/context diversity, not native dropout recovery or position-specific model weights.
+  The next milestone is a paid causal low-rate bid that routes one rich compute/report action while
+  keeping sensing identical; this is not yet a role, sensing-savings, clinical or deployment claim.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -99,7 +102,7 @@ supported_claims:
   - The prospective operator-cost audit is exact and positive in all eight cells, with 576-640 B SRAM growth, but exposes non-monotone dimension effects rather than a missing batching benefit.
   - The dense-primitive audit is exact and positive in all ten primitives but explains only 14/24 consumed whole-operator cells within 96 cycles; the missing 8-144 cycle residue is operator-context dependent.
   - Low-perturbation inline stage accounting closes its internal component ledger within 86 cycles and its instrumented whole-runtime delta within 10 cycles, but transfers to only 10/24 retained uninstrumented cells; the 236-cycle maximum miss closes reusable Runtime cost modeling while preserving batch-2 as a secondary exact result.
-  - FoG-STAR has a large per-window node-selection ceiling: the outcome oracle improves the strongest whole static diagnostic by 78.61%, wins 5/5 tune subjects and uses all four nodes, but availability fallback is identical to fixed and the position-specific models do not yet satisfy the shared-model deployment target.
+  - FoG-STAR retains a large per-window compute-routing ceiling under one 46-input shared detector artifact: the label-aware oracle improves the strongest whole static diagnostic by 79.61%, wins 5/5 tune subjects and uses all four positions; availability fallback worsens Brier, so the opening is context diversity rather than dropout recovery, and remains noncausal development evidence.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -430,32 +433,32 @@ method_sources:
     consequence: Freeze that outer identity and perform a structure-only January preflight before any policy metric, preserving January as the new risk-task evaluation boundary.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: The large FoG-STAR ceiling persists when all four placements share one fitted detector artifact, rather than arising from position-specific calibration differences.
-    smallest_test: Refit one pooled shared-weight detector with public placement input, then repeat the same fixed, strongest-static and label-oracle comparison on the already-open tune roster.
-    stop_rule: Do not train a selector if shared weights erase the 10%/4-of-5 dynamic opportunity gate.
+    hypothesis: A shared node-local low-rate loss bidder can causally identify which placement should execute one rich detector/report action, without labels or free cross-node features.
+    smallest_test: Fit rich-loss targets by fit-subject LOSO, train one shared local ridge bidder, and compare its tune schedule with whole padded fixed and round-robin controls at identical modeled bid and rich-action work.
+    stop_rule: Reject this local-bid mechanism if it does not improve the strongest whole matched-work control by 10% with at least 4/5 subject wins, or if onset/false-alarm behavior materially regresses.
   - rank: 2
-    hypothesis: Paid all-node low-rate context plus causal prediction/age state can route one rich compute/report responsibility without labels or free telemetry.
-    smallest_test: Train one compact fit-only selector from current low-rate summaries and previous state, then compare its whole schedule with fixed and direct controls at explicit low-rate/message work.
-    stop_rule: Reject if task gain vanishes after context, byte, compute, onset-delay and false-alarm accounting.
+    hypothesis: If scalar local bids are insufficient, the missing information is cross-node context rather than detector capacity.
+    smallest_test: Fit one paid global-direct diagnostic from the concatenated low-rate summaries, with its larger feature-message and compute work reported separately and never treated as a free baseline.
+    stop_rule: If both local and paid-global selectors fail while the label oracle remains large, decompose rather than tune the same ridge family.
   - rank: 3
-    hypothesis: If causal routing fails, the ceiling may support shared-weight mixture fusion or severity-aware compute adaptation rather than node selection or role claims.
-    smallest_test: Decompose oracle gains by activity, severity, prediction margin and missing interval, then test one bounded shared fusion/compute route.
-    stop_rule: Pivot away if the gap is only label-conditioned calibration or cannot survive a shared model and matched resource ledger.
+    hypothesis: Residual opportunity may be concentrated in event phase, severity or complementary fusion rather than winner-take-all responsibility.
+    smallest_test: Decompose the shared-artifact oracle by activity, severity, onset phase, margin and chosen-position transitions, then research one bounded fusion or persistent compute-state successor only if a stable slice appears.
+    stop_rule: Pivot away from wearable routing if the gap is only label-conditioned calibration or cannot survive paid causal information and subject-held evaluation.
 current_experiment:
-  id: fogstar-shared-weight-causal-selector-diagnostic-v1
-  hypothesis: Shared detector weights retain material dynamic node utility, allowing a paid low-rate context router to allocate one rich compute/report action.
-  failure_mechanism: The first positive may be caused by four independently calibrated models and therefore conflict with the homogeneous shared-model target; ex-post label routing is also not causal.
-  smallest_decisive_experiment: Fit one pooled shared detector with a public placement feature, repeat the action-space ceiling, then train at most one fit-only low-rate causal router only if the ceiling survives.
-  information_set: Rich node data stay local; the shared-ceiling oracle alone sees labels. A legal router may see only explicitly paid low-rate summaries, availability and prior delivered state at the declared cut.
-  primary_metric: Subject-balanced Brier against the strongest whole fixed/direct reference, with absolute effect, 5-subject directions, onset delay, false alarms, actions and requested/realized work.
-  matched_baseline: Same shared model, same all-node sensing assumption, one fit-selected rich compute/report node, plus a same-information memoryless direct router.
-  criterion: Shared-weight ceiling must first retain at least 10% and 4/5 wins; any causal router must improve task quality after all low-rate, message and rich-compute work is charged.
-  maximum_pilot_cost: One shared analytic refit and, conditionally, one compact fit-only causal router on development subjects; no test, deep sweep, simulator, firmware, hardware or energy.
-  last_decision: GO_SHARED_WEIGHT_PAID_CAUSAL_SELECTOR_AUDIT
+  id: fogstar-paid-local-bid-router-pilot-v3
+  hypothesis: Current node-local low-rate summaries predict cross-fitted rich-detector loss well enough to route one rich compute/report action under a single shared model.
+  failure_mechanism: The shared label oracle may depend on the outcome itself or on cross-node context unavailable to independent scalar bids; native missingness is already ruled out as the driver.
+  smallest_decisive_experiment: Generate rich loss targets with fit-subject LOSO, train exactly one shared local ridge bidder, and run it once on the already-open tune roster beside matched padded controls and one separately costed paid-global direct diagnostic.
+  information_set: All nodes retain identical sensing. Each local bidder sees only its own causal low-rate current buffer and public placement bias; its scalar bid is explicitly messaged. The coordinator never sees labels, rich features or hidden outcomes before selection.
+  primary_metric: Subject-balanced Brier versus the strongest whole matched-work control, plus absolute effect, 5-subject directions, onset delay, false alarms, action changes and separate sensing/low-rate-compute/bid-byte/rich-compute/report work.
+  matched_baseline: Same shared rich detector, identical sensing and exact one rich action; fixed and round-robin schedules execute dummy low-rate bid work so task and work stay in one whole row.
+  criterion: Promote only at 10% relative Brier gain, at least 4/5 tune-subject wins, and no material onset-delay or false-alarm regression; a paid-global-only signal triggers information-routing redesign rather than a role claim.
+  maximum_pilot_cost: Eleven fit-subject LOSO rich fits, one shared local ridge bidder and one paid-global direct ridge diagnostic; no hyperparameter sweep, test subjects, deep learner, simulator, firmware, hardware or energy claim.
+  last_decision: GO_PAID_CAUSAL_RICH_ROUTER_PILOT
 hard_blockers: []
 independent_work_available:
-  - Research shared-weight sensor routing and causal mixture gating against the observed FoG-STAR failure mechanisms.
-  - Run one shared-detector opportunity audit before any deployable selector training.
-  - If it survives, implement one paid low-rate causal router with matched direct/static controls; otherwise pivot via the decomposed oracle slices.
+  - Implement and run the frozen paid local-bid rich-router pilot on development subjects.
+  - Audit leakage, LOSO target construction, whole-row work matching and subject-level outcome stability.
+  - If it fails, use the paid-global diagnostic and oracle slices to choose a literature-grounded fusion, persistent-state or spatial-task pivot.
 next_action: >-
-  Research and freeze a shared-weight FoG-STAR detector/router successor, run the shared-weight ceiling on development data, and conditionally execute one paid low-rate causal routing pilot. Keep test subjects unopened and do not resume Runtime profiling.
+  Implement the FoG-STAR fit-LOSO loss targets and one shared node-local low-rate bidder, freeze its matched controls and paid-global diagnostic, then run one development-only pilot. Keep test subjects unopened and do not resume Runtime profiling or make sensing/role/energy claims.
