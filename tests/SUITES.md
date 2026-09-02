@@ -18,6 +18,11 @@ P1 semantic contracts and bounded synthetic analysis are unit tests in
 tests in `test_p1_data_adapters.py`; they skip when optional public data is absent. The P1 CLI test
 uses only its non-writing dry-run path.
 
+BattLeDIM parser tests lock nominal hydraulic-topology parsing, leak-curve onset derivation, and
+the sensor-level graph projection without opening source files. Its integration check verifies the
+hash-bound 2018 pressure/leakage files and explicitly leaves 2019 outcomes unopened. The nominal
+EPANET graph is a sensing prior, never measured radio or deployment evidence.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

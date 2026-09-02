@@ -55,12 +55,30 @@ def test_dataset_source_manifest_pins_automatic_downloads():
         "daphnet_fog",
         "fog_star",
         "wesad",
+        "battledim",
     )
     for name in automatic:
         assert datasets[name]["access"] == "automatic"
         for source in datasets[name]["files"]:
             assert source["url"].startswith("https://")
             assert len(source["sha256"]) == 64
+
+
+def test_battledim_source_pins_development_files_without_2019_outcomes():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    dataset = datasets["battledim"]
+    names = {source["name"] for source in dataset["files"]}
+
+    assert dataset["source_page"] == "https://zenodo.org/records/4017659"
+    assert names == {
+        "pressure_2018",
+        "leakage_2018",
+        "nominal_network",
+        "source_readme",
+        "fixed_leak_report_2018",
+    }
+    assert all("2019" not in source["destination"] for source in dataset["files"])
+    assert "2019 challenge outcomes remain" in dataset["rights_note"]
 
 
 def test_beijing_air_source_pins_official_uci_archive_and_design_boundary():

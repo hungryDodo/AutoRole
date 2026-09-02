@@ -18,6 +18,7 @@ UNIT_TESTS := \
 	tests/test_mhealth_compute_acquisition.py \
 	tests/test_mhealth_paid_tiny_union_aco.py \
 	tests/test_p1_analysis.py \
+	tests/test_battledim.py \
 	tests/test_p1r_task_a.py \
 	tests/test_p1r_task_b.py \
 	tests/test_spatial_event_task.py \

@@ -2,7 +2,7 @@ schema: autorole.dataset_registry
 schema_version: 1
 source_catalog: configs/datasets/sources.yaml
 portfolio:
-  spatial: [intel_lab, freiburg_weather]
+  spatial: [intel_lab, freiburg_weather, battledim]
   representation: [opportunity, pamap2, mhealth]
   process_controls: [uci_hydraulic, metropt3]
   link: [flocklab_link_quality]
@@ -85,6 +85,49 @@ datasets:
       adapter: autorole.data.freiburg_weather.load_freiburg_weather_dataset
       profile_artifact: profiles/freiburg_weather/profile.json
     admission: {status: admitted, reasons: [41-station hourly field, native metadata, explicit observed/imputed flag]}
+
+  - id: battledim
+    tier: T1
+    family: process
+    title: Battle of the Leakage Detection and Isolation Methods (BattLeDIM 2020)
+    source_id: battledim
+    version: zenodo_4017659_development_2018
+    doi_or_record: 10.5281/zenodo.4017659
+    rights: {status: verified, note: CC BY 4.0 on the official Zenodo record.}
+    native_units:
+      node_meaning: fixed SCADA pressure sensor in the hypothetical L-Town water network
+      channels: [pressure_head]
+      channel_units: {pressure_head: m}
+    clock:
+      timestamp_semantics: five-minute SCADA interval timestamp
+      sampling_rate_hz: 0.0033333333333333335
+      synchronization: common timestamp across all 33 pressure sensors
+      gap_policy: reject any missing or irregular 2018 pressure/leakage row
+    missingness:
+      raw_policy: official 2018 pressure table is complete
+      imputation_policy: none
+    labels:
+      targets: [leak_rate_by_pipe, leak_presence, leak_localization]
+      decision_time_availability: leak labels are evaluator-only and unavailable to reporting policies
+    structure:
+      g_sense: {type: nominal_hydraulic_topology_and_hop_projection, provenance: official L-TOWN.inp}
+      g_radio: null
+      g_interact: null
+      coordinates: {type: nominal_epanet_xy, provenance: official L-TOWN.inp}
+    split:
+      raw_unit: leakage identity before event windows
+      policy: first eight 2018 ten-percent onsets fit and last six validation; 2019 excluded
+      sealed_boundary: 2019 outcome files are not opened by the active adapter
+    normalization: {fit_on: train_only, grouping: pressure sensors jointly in the chronological training block}
+    tasks:
+      allowed: [leak_detection, leak_localization, budgeted_reporting, persistent_responsibility]
+      forbidden_claims: [measured_radio_topology, measured_energy, surveyed_geometry, real_field_deployment, unopened_2019_result]
+    implementation:
+      adapter: autorole.data.battledim.load_battledim_dataset
+      profile_artifact: null
+    admission:
+      status: admitted
+      reasons: [33 synchronized pressure sensors, labelled 2018 leak trajectories, nominal hydraulic topology]
 
   - id: sensorscope
     tier: T1

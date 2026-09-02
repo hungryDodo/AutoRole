@@ -11,19 +11,21 @@ from autorole.data.task_spec import load_budget_specs, load_information_sets, lo
 def test_registry_has_exact_selected_portfolio_and_graph_boundaries() -> None:
     registry = load_dataset_registry()
     assert registry.portfolio == {
-        "spatial": ("intel_lab", "freiburg_weather"),
+        "spatial": ("intel_lab", "freiburg_weather", "battledim"),
         "representation": ("opportunity", "pamap2", "mhealth"),
         "process_controls": ("uci_hydraulic", "metropt3"),
         "link": ("flocklab_link_quality",),
         "fallbacks": ("sensorscope", "wesad"),
     }
-    assert len(registry.records) == 10
+    assert len(registry.records) == 11
     for record in registry.records:
         assert set(record.semantic["structure"]) == {
             "g_sense", "g_radio", "g_interact", "coordinates"
         }
         assert record.semantic["normalization"]["fit_on"] == "train_only"
     assert registry.by_id("freiburg_weather").semantic["structure"]["g_radio"] is None
+    assert registry.by_id("battledim").semantic["structure"]["g_radio"] is None
+    assert "nominal_hydraulic" in registry.by_id("battledim").semantic["structure"]["g_sense"]["type"]
     assert registry.by_id("flocklab_link_quality").semantic["structure"]["g_radio"]
     assert registry.by_id("flocklab_link_quality").semantic["structure"]["g_sense"] is None
 

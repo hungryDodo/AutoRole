@@ -166,6 +166,28 @@ The initial design range ended at 2023-05-01 and later outcomes remain sealed. H
 not admit a persistent station-mode route. The source can support masked environmental field
 diagnostics, but not measured radio, relay, retry, or energy claims.
 
+### BattLeDIM L-Town leakage benchmark
+
+The official [BattLeDIM challenge](https://battledim.ucy.ac.cy/?page_id=30) and Zenodo record
+[`4017659`](https://zenodo.org/records/4017659), DOI `10.5281/zenodo.4017659`, are licensed CC BY
+4.0. L-Town is a hypothetical 42.6 km water network with 33 synchronized pressure sensors sampled
+every five minutes. The 2018 development release contains 105,120 complete timestamps and 14
+labelled leak-rate trajectories (six abrupt and eight incipient); the nominal EPANET model has 785
+nodes and 909 pipe/pump/valve links.
+
+```bash
+uv run python scripts/data/download_datasets.py --dataset battledim
+uv run python scripts/data/download_datasets.py --dataset battledim --verify-only
+```
+
+The adapter opens only the hash-bound 2018 pressure and leakage tables plus `L-TOWN.inp`. It does
+not open 2019 outcomes. Leak identities are split chronologically before constructing windows or
+thresholds. The EPANET connectivity and coordinates are nominal hydraulic-model priors: neither is
+a measured peer-radio graph, surveyed deployment geometry, energy trace, or evidence from a real
+municipal field deployment. This source is admitted to test budgeted dynamic reporting and
+persistent responsibility against strong static placement, graph-sampling, and leak-detection
+controls—not to inherit any of those stronger claims automatically.
+
 ### LoRa signal quality and GPS multi-gateway trace
 
 Zenodo record [`13835721`](https://zenodo.org/records/13835721), DOI

@@ -16,4 +16,4 @@ def test_p1_cli_dry_run_is_non_writing_and_non_experimental() -> None:
     assert payload["writes_output"] is False
     assert payload["training"] is False
     assert payload["hardware"] is False
-    assert payload["datasets"] == 10
+    assert payload["datasets"] == 11

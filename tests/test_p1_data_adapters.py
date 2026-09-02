@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 import pytest
 
+from autorole.data.battledim import load_battledim_dataset
 from autorole.data.flocklab_link_quality import load_flocklab_link_profile
 from autorole.data.freiburg_weather import load_freiburg_weather_dataset
 from autorole.data.mhealth import load_mhealth_dataset
@@ -16,6 +18,26 @@ DATA_ROOT = Path.home() / "projects/datasets"
 def _require(name: str) -> None:
     if not (DATA_ROOT / name).exists():
         pytest.skip(f"local {name} source is unavailable")
+
+
+def test_battledim_loader_opens_only_2018_and_binds_nominal_topology() -> None:
+    _require("battledim")
+    data = load_battledim_dataset(DATA_ROOT)
+
+    assert data.sensors.x.shape == (105_120, 33, 1)
+    assert data.leak_rates.shape == (105_120, 14)
+    assert len(data.leak_events) == 14
+    assert sum(event.onset == "abrupt" for event in data.leak_events) == 6
+    assert sum(event.onset == "incipient" for event in data.leak_events) == 8
+    assert data.sensors.metadata["evaluation_rows_decoded"] is False
+    assert data.sensors.metadata["topology_claim"].endswith("not_measured_radio")
+    assert data.sensor_hop_distances.shape == (33, 33)
+    assert np.array_equal(data.sensor_hop_distances, data.sensor_hop_distances.T)
+    assert [
+        data.sensors.split.train.size,
+        data.sensors.split.val.size,
+        data.sensors.split.test.size,
+    ] == [52_128, 52_992, 0]
 
 
 def test_freiburg_loader_preserves_imputed_mask_and_sealed_boundary() -> None:

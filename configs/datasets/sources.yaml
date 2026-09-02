@@ -391,3 +391,39 @@ datasets:
         url: https://data.mendeley.com/public-files/datasets/ztmf3m7h5x/files/ee98c5d9-1052-4448-84b2-ed57711b658d/file_downloaded
         sha256: df73fa80371a2ad3c983825044447b7772fcefd1db2ac409b2b298b533e4659f
         destination: _downloads/vibration.zip
+
+  battledim:
+    title: Battle of the Leakage Detection and Isolation Methods (BattLeDIM 2020)
+    root_dir: battledim
+    access: automatic
+    source_page: https://zenodo.org/records/4017659
+    rights_note: >-
+      CC BY 4.0; Zenodo record 4017659, DOI 10.5281/zenodo.4017659. The active
+      adapter opens only the 2018 development pressure/leakage files and nominal
+      L-Town model. The 2019 challenge outcomes remain outside model selection.
+    files:
+      - name: pressure_2018
+        url: https://zenodo.org/api/records/4017659/files/2018_SCADA_Pressures.csv/content
+        sha256: 7782d890a7195699be94ddc01cba392da7ca285908afff619065a9616e04dcae
+        bytes: 22593812
+        destination: _downloads/2018_SCADA_Pressures.csv
+      - name: leakage_2018
+        url: https://zenodo.org/api/records/4017659/files/2018_Leakages.csv/content
+        sha256: e1abd9d549a18880d8ae704dc90c06c8a3d5aecbd2541fa091548ef392084ba6
+        bytes: 6234468
+        destination: _downloads/2018_Leakages.csv
+      - name: nominal_network
+        url: https://zenodo.org/api/records/4017659/files/L-TOWN.inp/content
+        sha256: a7551b86745f4cc3433c78e60023077fa1386947d4d35372ffd3a0405622b436
+        bytes: 412200
+        destination: _downloads/L-TOWN.inp
+      - name: source_readme
+        url: https://zenodo.org/api/records/4017659/files/README.txt/content
+        sha256: e6a3e83bdf7f116c47c72640de6e4785fd3437b96428448adf9ca76f066f2226
+        bytes: 5303
+        destination: _downloads/README.txt
+      - name: fixed_leak_report_2018
+        url: https://zenodo.org/api/records/4017659/files/2018_Fixed_Leakages_Report.txt/content
+        sha256: 5dba254c623b867a0a91150e2b5539842ca05a989fde6cf2754065d5b415a8f3
+        bytes: 317
+        destination: _downloads/2018_Fixed_Leakages_Report.txt

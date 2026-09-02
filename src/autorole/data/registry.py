@@ -237,9 +237,9 @@ def load_dataset_registry(
     if len(selected) != len(set(selected)) or set(selected) != set(ids):
         raise ValueError("portfolio must reference every dataset exactly once")
     registry = DatasetRegistry(registry_path, source_path, portfolio, records)
-    expected = {"spatial": 2, "representation": 3, "process_controls": 2, "link": 1, "fallbacks": 2}
+    expected = {"spatial": 3, "representation": 3, "process_controls": 2, "link": 1, "fallbacks": 2}
     if {key: len(value) for key, value in portfolio.items()} != expected:
-        raise ValueError("portfolio cardinality is not the frozen P1 2/3/2/1/2 selection")
+        raise ValueError("portfolio cardinality is not the registered 3/3/2/1/2 selection")
     for group in ("spatial", "representation", "process_controls", "link"):
         if any(record.semantic["admission"]["status"] != "admitted" for record in registry.selected(group)):
             raise ValueError(f"portfolio group {group} contains a non-admitted dataset")
