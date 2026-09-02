@@ -1,44 +1,29 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T23:59:25-07:00"
+updated_at: "2026-09-02T00:42:00-07:00"
 status: ACTIVE
-phase: P1R_FLOCKLAB_FRESH_RISK_TASK_PREFREEZE
+phase: P1R_MESSAGE_AWARE_RUNTIME_PILOT
 branch: research/p1-data-semantics-20260901
-head: f9e30d2a528a44ac45bca57e45de231cf606b02b
+head: 7ee19c23350cb1935ac5ec841ee4d79cbfac4472
 active_thesis: >-
-  The Daphnet conditional-responsibility route is closed at the current task boundary: even a
-  patient-local ridge residual selected by blocked calibration validation loses 9.10% to the
-  strongest whole reference, wins only 1/5 subjects and 1/4 event subjects, and harms the
-  no-event subject. More model capacity is therefore not the next experiment. The strongest
-  surviving causal signal is instead FlockLab's shared relay-to-sink state. Uniform periodic
-  second-hop probing improves the strongest passive whole arm by 11.36%/8.17%/6.79% on the three
-  consumed months, while held state is better than reset and paid current-second-hop diagnostics
-  remain positive. The next question is whether these link sequences contain detectable
-  piecewise-stationary changes that explain when persistent beliefs become stale. The mechanism
-  audit shows that c2 already replaces its entire probe posterior every two tests, leaving little
-  stale cumulative history for GLR to reset; adding selected-route feedback yields only a small
-  incremental signal. The stronger opportunity is sparse link-state acquisition. July plus
-  October offline fitting and November-only subset selection make six current relay probes nearly
-  recover most of the December full-current route ceiling, whereas a July-only map fails
-  cross-month. The chronological compressed-probe pilot lowers December loss from 0.320387 to
-  0.308266 at the same 3,264-transmission budget, with 6/6 seed wins and strong identity
-  separation, but its 3.783% gain misses the frozen 5% gate. A bounded finite-count-aware search
-  over 2,376 exact models and 120 sampled recipes selects exactly the same six relays, ridge,
-  posterior and smoothing, yielding zero improvement. Static subset/model/noise tuning is closed.
-  The bounded rotating audit then selects a rank-6 recursive projection but gains only 1.729% on
-  December, with 4/6 seed wins and an interval crossing zero. Even privileged previous-full-matrix
-  scheduling gains only 4.055% with exact selected values and -0.009% with real probes, despite
-  changing subsets on 72.73% of steps. Cross-time sparse reconstruction is therefore closed under
-  this task. The noncausal current 252-subset oracle still gains 9.021%, but the bounded two-stage
-  scan-then-focus successor reaches only 3.090% mean gain and strictly misses its frozen 5% gate.
-  Its effect is nevertheless stable across 6/6 seed blocks, has a positive [1.233%,4.557%]
-  interval, improves an equal-cost uniform-current control by 1.336%, and is strongly
-  identity-dependent. A post-outcome diagnostic further localizes 5.44%/5.77% improvement to the
-  hardest 25%/20% reference-loss steps, while the hardest 10% falls back to 2.97%. This does not
-  rescue the consumed result or authorize a changed metric. It changes the next scientific
-  question from average link reconstruction to a fresh, train-thresholded reliability-risk task:
-  can paid current probing reduce CVaR/outage exposure under native link degradation without
-  worsening mean loss or work? January 2020 remains unopened until its official outer identity,
-  task metric, roster, baselines and one-run gate are frozen.
+  Task-A spatial selection, conditional wearable responsibility and the current FlockLab
+  acquisition formulation are all below their prospective opportunity gates. The retained
+  FlockLab two-stage probe gains 3.090% mean loss, but a standard independent-arm CVaR20 audit
+  reaches only 3.482%; validation-selected risk tuning reaches 4.108% and only 4/6 temporal
+  blocks. Train-defined native binary degradation labels are also misaligned with downstream
+  route value and lose 10.1%-60.0% on December. January therefore remains unopened: spending a
+  fresh boundary on a sub-threshold risk formulation is not justified. The strongest adjacent
+  reusable signal is now system-side. Prior one-board runtime positives of 0.8303x and 0.7062x
+  came from one retired seed-8821 structured controller, while an additional planner lowering
+  achieved only 0.9982x and failed. Those numbers cannot establish a current or general Runtime
+  contribution. The current firmware nevertheless exposes a distinct testable mechanism absent
+  from the old planner result: repeated ragged mailbox rows, exact int8 message microbatching,
+  static lifetime reuse and multi-rate heads. Primary TinyML runtimes already establish graph-wide
+  memory scheduling and kernel/memory co-design, so novelty requires message-driven execution and
+  cross-artifact evidence, not generic SRAM reuse or SMLAD. The bounded next test is therefore a
+  deterministic no-RF nRF52840 profile across two independently trained tracked Q7 artifacts,
+  matched scalar/direct/CMSIS kernels and full-mailbox batch-1/batch-2 execution. If exact batch-2
+  speedup does not reach 5% on both artifacts, close message-aware Runtime as a paper route and
+  resume literature-led task search without further kernel tuning.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -394,34 +379,46 @@ method_sources:
     accessed: "2026-09-01"
     supports: The final official FlockLab release adds November 2019 through March 2020; its January preprocessed archive is 1,177,174 bytes with MD5 5799126d43d45c8b544f6b0b8715b84f.
     consequence: Freeze that outer identity and perform a structure-only January preflight before any policy metric, preserving January as the new risk-task evaluation boundary.
+  - url: https://proceedings.neurips.cc/paper_files/paper/2020/hash/86c51678350f656dcc7f490a43946ee5-Abstract.html
+    accessed: "2026-09-02"
+    supports: MCUNet/TinyEngine already performs network-topology-aware memory scheduling and reports 1.7-3.3x inference acceleration over TFLite Micro and CMSIS-NN on its evaluated MCU workloads.
+    consequence: Static lifetime reuse and generic AOT execution are prior-art baselines, not AutoRole novelty; the pilot must isolate message-driven ragged execution across multiple artifacts.
+  - url: https://proceedings.mlsys.org/paper_files/paper/2024/hash/d5a655b8b373737b4f2aea8f78e5e754-Abstract-Conference.html
+    accessed: "2026-09-02"
+    supports: vMCU co-designs fine-grained memory segments with kernels and reports 12.0%-49.5% RAM and 20.6%-53.0% energy reductions for layers plus a 61.5% full-network memory-bottleneck reduction.
+    consequence: A Runtime claim needs matched modern memory/kernel baselines and cannot rest on the current arena alone.
+  - url: https://arxiv.org/abs/1801.06601
+    accessed: "2026-09-02"
+    supports: CMSIS-NN establishes optimized Cortex-M neural kernels as a strong runtime and energy baseline rather than an AutoRole-specific contribution.
+    consequence: Compare exact scalar, direct-SMLAD and CMSIS executions and attribute any additional gain specifically to mailbox-row batching.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Paid current probing has material value specifically for native moderate-severity reliability loss, even though it is too weak for an average reconstruction claim.
-    smallest_test: Freeze CVaR20, a prior-month reference-loss outage threshold and the unchanged selected two-stage recipe, then evaluate once on structurally valid January SKY snapshots.
-    stop_rule: Require at least 5% CVaR20 improvement, 5/6 seed wins, positive block interval, mean-loss noninferiority, no worse outage rate and exact work; otherwise reject the risk-task pivot.
+    hypothesis: Message-aware microbatching yields a repeatable runtime benefit because full mailboxes reuse the same message-encoder weights across independent rows.
+    smallest_test: Run a deterministic no-RF profile on node 2 for two tracked trained Q7 artifacts, comparing CMSIS batch 2 with otherwise identical CMSIS batch 1 under six valid mailbox slots.
+    stop_rule: Require byte-exact final traces and at least 5% median and p95 cycle reduction on both artifacts with bounded Flash/SRAM growth; otherwise close the message-aware Runtime route.
   - rank: 2
-    hypothesis: Native link-degradation intervals are persistent enough that a train-defined fault/recovery objective offers more opportunity than per-snapshot expected delivery.
-    smallest_test: On consumed months only, measure event prevalence, duration and an illegal label-only recovery ceiling using thresholds fitted before each evaluated month.
-    stop_rule: Do not implement a detector unless events have a nontrivial full denominator, persistence and at least 10% label-only task headroom.
+    hypothesis: Kernel choice is shape-dependent, so direct SMLAD or scalar execution may remain stronger than CMSIS on the small current model even when batching helps the repeated message rows.
+    smallest_test: Measure matched scalar, direct-SMLAD, CMSIS batch-1 and CMSIS batch-2 profiles with identical artifacts, inputs, compiler, board and cycle source.
+    stop_rule: Do not claim a general runtime if one fixed kernel does not form a cross-artifact Pareto improvement or if gains are only library overhead effects.
   - rank: 3
-    hypothesis: If neither fresh tail risk nor native fault recovery is material, the remaining FlockLab signal is an engineering monitoring tradeoff rather than an adaptive-role contribution.
-    smallest_test: Decompose probe-control burden, application deliveries and tail failures across the retained complete arms without adding a learner or simulator.
-    stop_rule: Close the link route if no fresh task/work Pareto signal remains, then research a substantively different adjacent route rather than tuning this mechanism.
+    hypothesis: "If the runtime pilot is weak, the negative task evidence still points to a different research need: objectives whose causal observations align with downstream value rather than thresholded proxy faults or static-saturated reconstruction."
+    smallest_test: Search primary work on value-of-information sensing, message-age-aware control and distributed belief compression, then test one route with an explicit illegal opportunity ceiling before implementing a learner.
+    stop_rule: Admit a new task only when the illegal ceiling exceeds 15% and a legal analytic reference recovers at least 8% under matched work; otherwise continue ranked adjacent search.
 current_experiment:
-  id: flocklab-january-risk-task-structure-prefreeze-v1
-  hypothesis: The robust consumed two-stage effect reflects lower adverse reliability exposure rather than a broad mean-loss improvement.
-  failure_mechanism: Mean loss dilutes a 5.44%/5.77% effect in the hardest 25%/20% steps, but posthoc tail slicing and the single large step-15 improvement cannot support a claim.
-  smallest_decisive_experiment: Freeze January archive identity, inspect only archive members/headers/common roster/counts, then commit a one-run risk-task config before computing policy outcomes.
-  information_set: Official Zenodo metadata plus archive structure only; no January PRR values, policy losses, recipe selection or threshold fitting before the final config is frozen.
-  primary_metric: Structural readiness now; later the frozen January CVaR20 and train-thresholded outage rate with mean-loss/work guards.
-  matched_baseline: Unchanged uniform-periodic-c2 whole arm and the unchanged December-selected two-stage recipe; no outcome-selected reference or per-metric stitching.
-  criterion: Structure must retain a source-valid common SKY roster and enough complete snapshots for six contiguous blocks; the later scientific gate is at least 5% CVaR20 gain, 5/6 wins, positive interval, mean/outage noninferiority and exact work.
-  maximum_pilot_cost: One 1,177,174-byte official archive download, structure-only preflight, then one CPU1 January replay after a second clean commit; no recipe sweep, learner, simulator, Q7, firmware, BLE, energy or hardware.
-  last_decision: REJECT_TWO_STAGE_MEAN_LOSS_BUT_OPEN_FRESH_RISK_TASK_PREFREEZE
+  id: message-aware-runtime-two-artifact-pilot-v1
+  hypothesis: Exact row batching can amortize repeated message-encoder weight traversal enough to produce a cross-artifact nRF52840 latency benefit beyond generic CMSIS kernel selection.
+  failure_mechanism: Existing 5.60% batch evidence covers one model/board context, while old 0.8303x and 0.7062x runtime results use a retired controller and the next planner optimization failed at 0.9982x.
+  smallest_decisive_experiment: Build a standalone deterministic runtime profile that times only autorole_step with six valid mailbox slots, then run paired batch-1/batch-2 boots for both tracked trained Q7 headers and scalar/direct context arms.
+  information_set: Public generated headers, deterministic sensor/mailbox fixtures, exact firmware outputs and board cycle telemetry only; no task labels, BLE, PPK2, energy or outcome-selected workload.
+  primary_metric: Per-artifact CMSIS batch-2 to batch-1 median and p95 autorole_step cycle ratios, with exact final checksum and Flash/SRAM bounds.
+  matched_baseline: Identical CMSIS tile-64 batch-1 build; scalar and direct-SMLAD are whole-arm context baselines, never stitched by metric.
+  criterion: Continue only if both artifacts are byte-exact and batch 2 improves both median and p95 by at least 5%, without more than 1 KiB SRAM or 5 KiB Flash growth and with every step below 20 ms.
+  maximum_pilot_cost: Two tracked artifacts, four kernel/batch arms, at most two boots per arm on existing node 2, 64 warmups and 2048 scored steps; CPU1 build/capture only, no BLE, PPK2, training, NAS or external data.
+  last_decision: CLOSE_FLOCKLAB_FRESH_RISK_PREFREEZE_AND_OPEN_BOUNDED_RUNTIME_PILOT
 hard_blockers: []
 independent_work_available:
-  - Freeze and validate the official January archive identity without policy inspection.
-  - Establish the fresh CVaR/outage task and one-run gate before reading January link values.
-  - Continue literature-guided adjacent-route search independently of any negative result.
+  - Implement and validate the deterministic no-RF runtime profile application.
+  - Run the bounded node-2 two-artifact kernel/message-batch matrix.
+  - Continue primary-literature search for a task-level successor if the runtime gate fails.
 next_action: >-
-  Validate the indexed two-stage negative, commit the state transition, then add a January structure-only preflight bound to the official 1,177,174-byte archive and MD5. Do not compute any January policy metric until the risk-task metric, roster, baselines and one-run gate are frozen in a clean commit.
+  Add the deterministic no-RF runtime profile app and strict parser tests, build all fixed arms from the two tracked headers, then execute the bounded node-2 matrix. Do not download or inspect January, train a model, run BLE/PPK2 or expand the kernel search before this gate is decided.
