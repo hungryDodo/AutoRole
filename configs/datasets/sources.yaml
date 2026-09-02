@@ -288,6 +288,54 @@ datasets:
         bytes: 21443961
         destination: _downloads/daphnet+freezing+of+gait.zip
 
+  fog_star:
+    title: FoG-STAR Freezing of Gait Severity, Tasks, Activities, and Ratings
+    root_dir: fog_star
+    access: automatic
+    source_page: https://zenodo.org/records/17838806
+    rights_note: >-
+      CC BY 4.0; Zenodo record 17838806, DOI 10.5281/zenodo.17838806. Cite
+      Borzi et al., Scientific Data 2026 and the dataset's requested prior works.
+      The source contains 22 people with Parkinson's disease, four synchronized
+      Nordic Thingy:52 IMUs at 60 Hz, video-derived FoG/activity/severity labels,
+      and retained native BLE packet loss. Before sensor outcomes were decoded,
+      subject IDs were assigned by SHA-256 rank to 11 fit, 5 tune and 6 unopened
+      test subjects; test labels must not be read during the first opportunity pilot.
+    scientific_split:
+      method: sha256_rank_of_literal_subject_ids
+      salt: autorole-fogstar-subject-split-v1
+      fit_subjects: [3, 8, 17, 9, 12, 22, 19, 1, 4, 6, 18]
+      tune_subjects: [7, 16, 10, 13, 14]
+      test_subjects: [21, 15, 20, 5, 11, 2]
+      commitment_sha256: bf4984337959e6e1710d136cbf4d5d53bb8a22a2667b2d70da81610529e8fd2f
+      first_pilot_boundary: fit_and_tune_only_test_outcomes_unopened
+    files:
+      - name: sensor_data
+        url: https://zenodo.org/api/records/17838806/files/sensor_data.csv/content
+        sha256: 888875133fef386affddd0a5864f122d527d8d7bc588a69905cc0871bef53477
+        bytes: 119629580
+        destination: _downloads/sensor_data.csv
+      - name: clinical_data
+        url: https://zenodo.org/api/records/17838806/files/clinical_data.csv/content
+        sha256: 91aa90f70e25d33d395077d21f2291de202809fecae0ff680f1522f942f5ead5
+        bytes: 698
+        destination: _downloads/clinical_data.csv
+      - name: publisher_readme
+        url: https://zenodo.org/api/records/17838806/files/README.txt/content
+        sha256: f05cbd9d64169a2cd6a1afc56c2bb9813eec5e21e3f8a02ffcb11b874d3daf2b
+        bytes: 4734
+        destination: _downloads/README.txt
+      - name: publisher_notebook
+        url: https://zenodo.org/api/records/17838806/files/FoG_Star_Analytics.ipynb/content
+        sha256: 40e44c8ef85c59e0f61d2cd33765b28aff4f133f007d402d956ad68e3d83d897
+        bytes: 115520
+        destination: _downloads/FoG_Star_Analytics.ipynb
+      - name: publisher_environment
+        url: https://zenodo.org/api/records/17838806/files/fogstar_environment.yaml/content
+        sha256: 4c13fc6b61874dfeec77907b47223a79920da1499000ad4e7bf94d5d572c95ab
+        bytes: 138
+        destination: _downloads/fogstar_environment.yaml
+
   wesad:
     title: WESAD Wearable Stress and Affect Detection
     root_dir: wesad

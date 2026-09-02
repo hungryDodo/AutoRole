@@ -53,6 +53,7 @@ def test_dataset_source_manifest_pins_automatic_downloads():
         "mhealth",
         "dsads",
         "daphnet_fog",
+        "fog_star",
         "wesad",
     )
     for name in automatic:
@@ -153,6 +154,29 @@ def test_daphnet_source_pins_official_archive_and_closed_subject_boundary():
     assert "CC BY 4.0" in dataset["rights_note"]
     assert "subjects 7-10" in dataset["rights_note"]
     assert "not globally fresh" in dataset["rights_note"]
+
+
+def test_fog_star_source_pins_official_files_and_outcome_blind_split():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    dataset = datasets["fog_star"]
+    sources = {source["name"]: source for source in dataset["files"]}
+
+    sensor = sources["sensor_data"]
+    assert dataset["source_page"] == "https://zenodo.org/records/17838806"
+    assert sensor["sha256"] == (
+        "888875133fef386affddd0a5864f122d527d8d7bc588a69905cc0871bef53477"
+    )
+    assert sensor["bytes"] == 119_629_580
+    assert sensor["destination"] == "_downloads/sensor_data.csv"
+    split = dataset["scientific_split"]
+    assert split["fit_subjects"] == [3, 8, 17, 9, 12, 22, 19, 1, 4, 6, 18]
+    assert split["tune_subjects"] == [7, 16, 10, 13, 14]
+    assert split["test_subjects"] == [21, 15, 20, 5, 11, 2]
+    assert split["commitment_sha256"] == (
+        "bf4984337959e6e1710d136cbf4d5d53bb8a22a2667b2d70da81610529e8fd2f"
+    )
+    assert "CC BY 4.0" in dataset["rights_note"]
+    assert "test labels must not be read" in dataset["rights_note"]
 
 
 def test_freiburg_source_pins_official_records_and_fresh_boundary():

@@ -119,6 +119,30 @@ model selection but cannot be called globally blind or fresh. The three body sit
 sensing locations but do not define a measured radio topology, so the source can test causal
 sensing/compute/reporting hypotheses only with explicitly modeled communication and work.
 
+### FoG-STAR
+
+Zenodo record [`17838806`](https://zenodo.org/records/17838806), DOI
+`10.5281/zenodo.17838806`, is licensed CC BY 4.0. It contains 329,027 synchronized 60 Hz samples
+from 22 people with Parkinson's disease wearing four Nordic Thingy:52 IMUs at the left ankle,
+right ankle, lower back and wrist. Each node contributes the same accelerometer and gyroscope
+axes. Video-derived annotations provide activity, FoG presence and manifestation/severity.
+Crucially for AutoRole, the publisher retained real BLE missingness: per-location missing rates are
+reported between 3.1% and 8.2%, including rare multi-second single-node gaps. These are measured
+node-to-phone losses, not a peer-to-peer relay trace.
+
+Before decoding sensor outcomes, the literal subject IDs 1--22 were ranked by SHA-256 using salt
+`autorole-fogstar-subject-split-v1`. The frozen groups are fit
+`[3,8,17,9,12,22,19,1,4,6,18]`, tune `[7,16,10,13,14]`, and unopened test
+`[21,15,20,5,11,2]`. The first pilot may inspect only fit/tune outcomes and must split by subject,
+session and task before windows. It asks whether real context, severity transitions and BLE gaps
+create a task/work opportunity beyond fixed single-/multi-node sensing; source admission alone
+does not authorize a role, peer-radio, BLE-energy or clinical claim.
+
+```bash
+uv run python scripts/data/download_datasets.py --dataset fog_star
+uv run python scripts/data/download_datasets.py --dataset fog_star --verify-only
+```
+
 ### Freiburg Street-Level Weather Station Network
 
 The University of Freiburg/Urbisphere source is pinned from Zenodo records
