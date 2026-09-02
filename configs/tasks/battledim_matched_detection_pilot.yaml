@@ -1,0 +1,69 @@
+schema: autorole.battledim-matched-detection-pilot.v1
+purpose: >-
+  Audit the apparent BattLeDIM detection-delay signal under identical fit-only false-alarm and
+  four-report budgets. This is an optimistic collision-free ordered-reporting ceiling on 2018
+  development events, not a deployable alarm, radio, energy, learner, or role result.
+source:
+  dataset_id: battledim
+  pressure_sha256: 7782d890a7195699be94ddc01cba392da7ca285908afff619065a9616e04dcae
+  leakage_sha256: e1abd9d549a18880d8ae704dc90c06c8a3d5aecbd2541fa091548ef392084ba6
+  network_sha256: a7551b86745f4cc3433c78e60023077fa1386947d4d35372ffd3a0405622b436
+  parent_evidence_id: autorole-p1r-battledim-ordered-graph-v1-20260902
+  parent_result_sha256: 8bb5735889aceafb15f28e97d0371aa418ce52f04cb02eaef178e7cc9f44f0dd
+split:
+  unit: leak_identity_sorted_by_ten_percent_onset_before_windows
+  fit_events: 8
+  validation_events: 6
+  evaluation_2019_opened: false
+innovation:
+  season_steps: 2016
+  alpha: 0.01
+  minimum_scale_m: 0.01
+local_score:
+  rule: add_one_empirical_upper_tail_probability_current_excluded
+  history_grid_steps: [288, 2016, 8064]
+  transform: negative_log10
+  fit_selection: minimum_censored_delay_then_failures_then_shortest_history
+detection:
+  pre_start_false_alarm_steps: 72
+  post_ten_percent_detection_steps: 72
+  target_fit_false_alarm_rate: 0.05
+  threshold_rule: per_arm_fit_pre_start_higher_quantile
+  failure_delay_steps: 73
+reporting:
+  reports_per_step: 4
+  candidate: ideal_collision_free_continuous_timer_top4
+  payload: sensor_id_and_local_tail_score
+  stop_broadcasts_per_step: 1
+controls:
+  - fit_detection_static_k4
+  - topology_k_center_static_k4
+  - topology_k_median_static_k4
+  - deterministic_round_robin_k4
+diagnostics:
+  - raw_innovation_ordered_top4_unmatched_parent
+  - all_node_tail_score_ceiling
+gate:
+  minimum_delay_gain: 0.15
+  minimum_event_wins: 5
+  maximum_event_cases: 6
+  maximum_false_alarm_rate_excess: 0.01
+  maximum_fit_false_alarm_rate: 0.06
+  require_no_more_detection_failures: true
+  required_payload_reports_per_step: 4
+  minimum_positive_events_for_one_sequential_successor: 3
+decision:
+  if_passed: promote_explicit_collision_and_sequential_detection_successor
+  if_near_signal: test_one_fit_only_sequential_local_statistic
+  if_failed: close_battledim_current_local_score_reporting_family
+boundaries:
+  all_nodes_sense_and_compute_local_score_each_step: true
+  only_reporting_is_adaptive: true
+  ideal_continuous_timers_have_no_collision_or_latency_measurement: true
+  event_windows_are_truth_conditioned_and_not_an_online_multi_alarm_system: true
+  concurrent_existing_leaks_are_part_of_the_causal_history: true
+  empirical_tail_scores_have_no_exchangeability_or_coverage_claim: true
+  validation_is_consumed_development_evidence: true
+  evaluation_2019_opened: false
+  learner_or_role_used: false
+output_json: outputs/p1r_battledim/battledim_matched_detection_pilot_v1.json

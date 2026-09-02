@@ -36,6 +36,13 @@ explicit 2018 pilot is truth-window-conditioned development evidence: analytic t
 payload counts are not measured contention, latency, bytes, radio, energy, deployment, learner, or
 role evidence, and it does not open 2019.
 
+The BattLeDIM matched-detection tests lock causal per-node rolling empirical tail scores, a fit-only
+three-history choice, per-arm 5% false-alarm calibration, exhaustive detection-fitted static K=4
+selection, deterministic round-robin coverage, exact four-report accounting, full six-event gates,
+and a non-writing CLI. The explicit audit gives the candidate an ideal collision-free continuous
+timer and therefore is an optimistic mechanism ceiling; it is not an online multi-alarm system or
+a conformal-coverage, measured-latency, radio, energy, learner, deployment, or role result.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery
