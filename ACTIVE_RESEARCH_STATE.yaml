@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T08:38:00-07:00"
+updated_at: "2026-09-02T09:16:05-07:00"
 status: ACTIVE
-phase: P1R_FOGSTAR_PERSISTENT_ROUTING_AND_SPATIAL_TRANSLATION
+phase: P1R_FOGSTAR_EVENT_TRIGGER_AND_SPATIAL_TRANSLATION
 branch: research/p1-data-semantics-20260901
-head: c5717ee23df8658e8ee7ca84917c000857d653cf
+head: 1669ab010ea8a4fd3abbd14294035cb12333a5cc
 active_thesis: >-
   Native Task-A, wearable responsibility and FlockLab acquisition successors remain below their
   prospective gates, so January stays unopened. The strongest reusable signal is system-side:
@@ -42,10 +42,13 @@ active_thesis: >-
   8.87%-53.21%), lowers macro error and false alarms, and changes onset delay by +0.125 s. A much
   larger paid-global feature diagnostic gains only 4.34% with 3/5 wins. This local value-compression
   signal is real development evidence, but three subjects have no events, static work equality uses
-  dummy padding, and costs are proxies. Its 43.49% switch rate versus the oracle's 28.25% motivates
-  one fit-only slow-cadence/held-responsibility audit before any test opening. In parallel, the
-  mechanism must be translated to native-coordinate or train-calibrated Gaussian spatial events;
-  the wearable result is not itself spatial, role, sensing-energy, clinical or deployment evidence.
+  dummy padding, and costs are proxies. Strict nested LOSO then selected an eight-window held
+  reporter cadence: bid bytes fall 87.01% and action changes 82.48%, while held state beats its
+  reset-state ablation by 21.28% with 4/5 subject wins. It nevertheless retains only 57.23% of the
+  direct gain, wins only 3/5 versus static, and worsens onset/false-alarm gates. Fixed cadence is
+  therefore rejected. The remaining bounded wearable question is whether local innovation/change
+  triggering can preserve the state benefit while refreshing quickly at event boundaries; the
+  main mechanism must still transfer to native-coordinate or train-calibrated spatial events.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -112,6 +115,7 @@ supported_claims:
   - Low-perturbation inline stage accounting closes its internal component ledger within 86 cycles and its instrumented whole-runtime delta within 10 cycles, but transfers to only 10/24 retained uninstrumented cells; the 236-cycle maximum miss closes reusable Runtime cost modeling while preserving batch-2 as a secondary exact result.
   - FoG-STAR retains a large per-window compute-routing ceiling under one 46-input shared detector artifact: the label-aware oracle improves the strongest whole static diagnostic by 79.61%, wins 5/5 tune subjects and uses all four positions; availability fallback worsens Brier, so the opening is context diversity rather than dropout recovery, and remains noncausal development evidence.
   - A one-byte shared local FoG-STAR loss bidder trained from fit-subject-LOSO rich errors improves the strongest whole padded tune control by 27.81% with 5/5 subject directions while a much larger paid-global direct model gains only 4.34%; this supports local value compression but not unpadded work Pareto, persistence, spatial deployment or test generalization.
+  - A four-second held reporter cuts bid traffic 87.01% and action changes 82.48%; held state beats clearing state by 21.28%, but only 57.23% of direct gain survives and the fixed-cadence gate fails.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -160,6 +164,7 @@ rejected_claims:
   - Direct inline timing yields a transferable per-stage lowering rule for the retained operator family: 14/24 cells fail the unchanged 96-cycle bound across seven labels.
   - The exploratory reduction/finalize share authorizes a fused epilogue: despite exceeding 10% in 10/12 labels, its predeclared accounting-closure prerequisite is false.
   - The positive FoG-STAR paid-bid pilot by itself establishes energy savings, role necessity, broad spatial-node deployment or clinical validity.
+  - A fixed four-second update cadence is a sufficient persistent-role mechanism; it fails task retention, subject, onset and false-alarm gates.
 unresolved_claims:
   - Whether a genuinely communication-efficient causal mechanism can exploit the retained global-information ceilings without repeating the scalar-selector, fixed-lease or per-shape Runtime failures.
   - Which remaining real task exposes stable non-stationarity or fault opportunity under legal local information and matched sensing, byte, hop, latency and compute budgets.
@@ -202,6 +207,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-fogstar-event-opportunity-pilot-20260902
   - autorole-p1r-fogstar-shared-weight-opportunity-20260902
   - autorole-p1r-fogstar-paid-local-bid-router-20260902
+  - autorole-p1r-fogstar-persistent-router-20260902
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -239,10 +245,6 @@ method_sources:
     accessed: "2026-09-01"
     supports: Attention-based set models can represent interactions that independent element scoring plus pooling misses.
     consequence: Test the already frozen symmetric bilinear interaction before declaring the additive OPPORTUNITY failures exhaustive.
-  - url: https://proceedings.mlr.press/v89/zhu19d.html
-    accessed: "2026-09-01"
-    supports: A shared local gate can screen redundant node transmissions using only each device's own observation while a fusion center combines the retained compressed outputs.
-    consequence: Train one shared local rich-compute value bidder and keep peer observations out of every node's decision input.
   - url: https://proceedings.mlr.press/v235/valancius24a.html
     accessed: "2026-09-01"
     supports: Acquisition-conditioned oracles estimate expected downstream loss from already acquired values instead of cheating with labels or unacquired features.
@@ -339,6 +341,14 @@ method_sources:
     accessed: "2026-09-02"
     supports: Modern active-feature acquisition uses stochastic latent encodings to reason over unobserved realizations and evaluates against diverse greedy and reinforcement-learning baselines.
     consequence: Do not expand the one-step ridge pilot by tuning; first test persistent causal value state, then consider one bounded stochastic acquisition model only if a verified sequential opportunity remains.
+  - url: https://people.kth.se/~kallej/papers/event-triggered_tac13_scheduling.pdf
+    accessed: "2026-09-02"
+    supports: Event-based sensor scheduling can exchange a small estimation-quality loss for a large reduction in sensor-to-estimator communication by triggering on locally observed information.
+    consequence: Replace fixed reporter cadence with fit-selected local risk innovation plus a bounded maximum refresh age; keep all local trigger computation charged.
+  - url: https://link.springer.com/article/10.1007/s11222-024-10428-2
+    accessed: "2026-09-02"
+    supports: Communication-efficient online change detection filters local statistics before aggregation and jointly evaluates detection delay, false alarms and transmission reduction.
+    consequence: Require the FoG-STAR trigger to preserve onset delay and false alarms, not only Brier, while retaining persistent cached bids between transmitted updates.
   - url: https://archive.ics.uci.edu/dataset/245/daphnet%2Bfreezing%2Bof%2Bgait
     accessed: "2026-09-01"
     supports: Daphnet contains three synchronized 64 Hz body-worn accelerometers and real annotated FOG events during walking and ADL tasks.
@@ -449,32 +459,32 @@ method_sources:
     consequence: Freeze that outer identity and perform a structure-only January preflight before any policy metric, preserving January as the new risk-task evaluation boundary.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A fit-only slow update cadence can retain most of the local bidder's task gain while reducing its excessive switching and bid/low-rate compute work through an explicit held reporter responsibility.
-    smallest_test: Build outer-LOSO fit actions, select once from cadences 1/2/4/8 using a frozen task-retention rule, then compare the held tune schedule with per-window direct, static and a same-message reset-state ablation.
-    stop_rule: Reject explicit persistence if it retains under 90% of the direct gain, fails 4/5 subjects, or cannot reduce bid bytes by at least 50% and action changes by 25%.
+    hypothesis: Local send-on-risk-change updates with a bounded maximum age can retain the direct bidder's event-boundary response while a persistent coordinator cache removes most bid traffic and action churn.
+    smallest_test: Select one risk-code delta and maximum age using nested outer-LOSO fit predictions, then compare tune direct, event-triggered cache, identical-transmission no-cache, fixed-cadence and static whole arms.
+    stop_rule: Reject the wearable persistence route if it retains under 90% of direct gain, fails 4/5 subjects, or cannot reduce bid bytes by 50% and action changes by 25% without onset/false-alarm regression.
   - rank: 2
     hypothesis: Local value compression can transfer from four body positions to a genuinely spatial, density-varying event field when coordinates and covariance are native or fitted without outcome leakage.
     smallest_test: Re-open only consumed Intel/Freiburg development partitions to define a real-background Gaussian-event task, compare a label oracle, causal GP-information control and local-bid ceiling across native node densities before any learner or simulator run.
     stop_rule: Do not synthesize arbitrary topology or promote the spatial task unless opportunity survives native coordinates, held regions/densities, wrong-coordinate and independent-node controls.
   - rank: 3
-    hypothesis: If held responsibility fails, the remaining wearable gain is a one-step decentralized gate rather than a role mechanism and may require a stochastic acquisition or fusion formulation.
-    smallest_test: Decompose the local bidder by event-bearing subjects, phase, activity, severity and switch margin, then compare one literature-grounded stochastic/fusion successor only if a stable causal slice remains.
-    stop_rule: Stop expanding wearable models if the gain is confined to no-event calibration or does not survive a later frozen subject boundary.
+    hypothesis: If event-triggered cache also fails, the wearable result is a one-step decentralized value gate rather than a persistent role mechanism.
+    smallest_test: Preserve the direct local-bid evidence and demote FoG-STAR to a mechanism control without opening its six frozen test subjects; focus the next learner on the spatial task.
+    stop_rule: Do not add another wearable model after the event-triggered pilot unless it exposes a new causal information source rather than another threshold/cadence variant.
 current_experiment:
-  id: fogstar-fit-selected-persistent-bid-cadence-v4
-  hypothesis: Slow held reporter responsibility can remove bidder churn and repeated message cost without surrendering the validated local value signal.
-  failure_mechanism: The per-window bidder switches 43.49% of adjacent windows, well above the label oracle's 28.25%; this may be unstable risk noise rather than useful fast adaptation.
-  smallest_decisive_experiment: Cross-fit the risk bidder across fit subjects, select one cadence from 1/2/4/8 under a 2% fit task-loss tolerance, and execute one development tune comparison including direct, held, reset-state and static whole arms.
-  information_set: Own current low-rate features are visible only on update windows; one paid byte per node reaches the coordinator, and selected reporter identity is the only state held between updates. No label, future, peer feature or hidden packet outcome is visible.
-  primary_metric: Retained fraction of the direct bidder's Brier gain, with per-subject directions, onset/false-alarm change, action changes, dwell, bid bytes and low-rate risk-compute work reported separately.
-  matched_baseline: Per-window direct bidder, strongest static whole arm, and a same-update-message reset-state arm that returns to the fit-selected static node between updates.
-  criterion: Promote persistence only if it retains at least 90% of direct gain, wins at least 4/5 subjects versus static, reduces bid bytes at least 50%, reduces action changes at least 25%, and does not materially regress onset or false alarms.
-  maximum_pilot_cost: Eleven small ridge cross-fits and four analytic cadence replays on consumed fit/tune windows; no test subjects, deep sweep, simulator, firmware, hardware or energy claim.
-  last_decision: GO_PERSISTENT_ROUTING_STATE_AND_SPATIAL_TRANSLATION_RESEARCH
+  id: fogstar-fit-selected-event-triggered-bid-cache-v5
+  hypothesis: Persistent cached risk bids need adaptive refresh at local changes, not a globally fixed four-second hold.
+  failure_mechanism: All fixed cadences lose at event boundaries on tune even though cadence eight improves fit Brier; fixed time is the wrong update signal under subject/event shift.
+  smallest_decisive_experiment: Nested-fit one small delta/max-age grid, then run one tune replay with direct, send-on-change cache, exact-message no-cache, fixed-cadence and all fixed nodes.
+  information_set: Each node sees only its own current paid low-rate features, its last transmitted code and local age; the coordinator sees only delivered current updates plus its persistent bid cache.
+  primary_metric: Direct-gain retention and per-subject Brier, guarded by onset delay, false alarms, bid bytes, action changes, dwell and exact local compute/message proxies.
+  matched_baseline: Exact parent direct, prior fixed-cadence arm, strongest whole fixed node, and an identical-transmission coordinator-cache ablation.
+  criterion: Require 90% direct-gain retention, 4/5 static wins, at least 50% bid and 25% action-change reduction, 5%/4-of-5 cache attribution, and no material onset/false-alarm regression.
+  maximum_pilot_cost: One 20-cell nested-fit analytic trigger grid and one consumed tune replay; no test subject, simulator, learner sweep, firmware, hardware or energy claim.
+  last_decision: REJECT_FIXED_CADENCE_RESEARCH_EVENT_TRIGGERED_REFRESH
 hard_blockers: []
 independent_work_available:
-  - Implement the fit-only cadence selector and held/reset-state responsibility comparison.
+  - Implement the fit-only local-risk innovation/max-age trigger and exact-message cache ablation.
   - Specify a native-coordinate, train-calibrated Gaussian spatial-event opportunity screen without restoring failed field-reconstruction routes.
   - Keep the six FoG-STAR test subjects unopened until the persistent/direct mechanism is frozen or the wearable route is demoted.
 next_action: >-
-  Validate and index the paid local-bid result, then implement one outer-LOSO fit-selected cadence/held-responsibility pilot with a same-message reset-state ablation. In parallel define the smallest native-coordinate Gaussian-event opportunity screen that can test transfer to broad spatial nodes without repeating the closed Task-A reconstruction route.
+  Execute one fit-selected local-risk innovation/max-age communication pilot, then demote or retain the wearable persistence mechanism from its frozen gate. Independently define the smallest native-coordinate Gaussian-event opportunity screen that tests broad spatial nodes without repeating the closed Task-A reconstruction route.
