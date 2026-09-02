@@ -18,8 +18,11 @@ from autorole.train.fogstar_expert_correctness import (
     load_config, load_config_text, run_outer_subject_ova,
 )
 from autorole.train.fogstar_expert_correctness_metrics import (
-    choose_highest, fit_expert_models, fit_weighted_logistic, predict_expert_models,
+    choose_highest, fit_expert_models, fit_stable_ridge_logistic,
+    fit_weighted_logistic, predict_expert_models,
 )
+from autorole.train.fogstar_event_opportunity import fit_ridge_logistic
+from autorole.train.fogstar_paid_router import _placement_design
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -93,6 +96,9 @@ def test_config_freezes_expert_interactions_and_no_fresh_fogstar_claim() -> None
     )
     assert config["boundaries"]["all_fogstar_nonfit_outcomes_already_consumed"] is True
     assert config["boundaries"]["nonfit_outcomes_decoded_by_runner"] is False
+    assert config["parent"]["nested_rich_solver"]["family"] == (
+        "damped_newton_armijo_backtracking"
+    )
     assert config["controls"]["conservative_gate_reference"].endswith(
         "frozen_squared_loss_local"
     )
@@ -119,6 +125,25 @@ def test_weighted_logistic_fits_signal_and_handles_constant_expert() -> None:
     assert model.predict(np.asarray([[-1.0], [1.0]])).tolist()[1] > 0.5
     assert constant.iterations == 0
     assert np.all(constant.predict(values) > 0.99)
+
+
+def test_damped_rich_solver_matches_parent_objective_when_full_newton_converges() -> None:
+    windows = _windows(steps=16)
+    features = _placement_design(windows.features)
+    labels = np.repeat(windows.labels, len(NODE_NAMES))
+    subjects = np.repeat(windows.subjects, len(NODE_NAMES))
+    old = fit_ridge_logistic(
+        features, labels, subjects, ridge=1.0,
+        maximum_iterations=40, tolerance=1e-8,
+    )
+    stable = fit_stable_ridge_logistic(
+        features, labels, subjects, ridge=1.0,
+        maximum_iterations=40, tolerance=1e-8,
+        armijo=1e-4, minimum_step=2.0 ** -30,
+    )
+
+    assert old.converged is True
+    assert np.allclose(stable.coefficients, old.coefficients, rtol=0.0, atol=1e-10)
 
 
 def test_global_expert_heads_change_ranking_with_causal_context() -> None:

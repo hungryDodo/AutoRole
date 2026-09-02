@@ -10,6 +10,9 @@ import numpy as np
 
 from autorole.data.fog_star import NODE_NAMES
 from autorole.train.fogstar_event_features import FogStarWindows
+from autorole.train.fogstar_event_opportunity import (
+    RidgeLogisticModel, _sigmoid, _subject_weights,
+)
 
 
 @dataclass(frozen=True)
@@ -34,6 +37,67 @@ class WeightedLogistic:
         exponential = np.exp(logits[~positive])
         result[~positive] = exponential / (1.0 + exponential)
         return np.clip(result, 1e-6, 0.999999)
+
+
+def fit_stable_ridge_logistic(
+    features: np.ndarray, labels: np.ndarray, subjects: np.ndarray, *,
+    ridge: float, maximum_iterations: int, tolerance: float,
+    armijo: float, minimum_step: float,
+) -> RidgeLogisticModel:
+    """Solve the parent's exact ridge-logistic objective with damped Newton steps."""
+    if (
+        features.ndim != 2 or labels.shape != (len(features),)
+        or subjects.shape != (len(features),) or len(features) < 2
+        or not np.all(np.isfinite(features)) or not np.all(np.isin(labels, (0, 1)))
+        or len(np.unique(labels)) != 2 or ridge <= 0 or maximum_iterations < 1
+        or tolerance <= 0 or not 0 < armijo < 1 or not 0 < minimum_step < 1
+    ):
+        raise ValueError("FoG-STAR stable rich-model inputs are invalid")
+    values = features.astype(np.float64)
+    mean = values.mean(axis=0)
+    scale = values.std(axis=0)
+    scale[scale < 1e-8] = 1.0
+    design = np.concatenate(((values - mean) / scale, np.ones((len(values), 1))), axis=1)
+    weights = _subject_weights(subjects)
+    prevalence = float(np.average(labels, weights=weights))
+    coefficients = np.zeros(design.shape[1], dtype=np.float64)
+    coefficients[-1] = np.log(prevalence / (1.0 - prevalence))
+    penalty = np.full(design.shape[1], ridge, dtype=np.float64)
+    penalty[-1] = 0.0
+
+    def objective(candidate: np.ndarray) -> float:
+        logits = design @ candidate
+        return float(
+            np.sum(weights * (np.logaddexp(0.0, logits) - labels * logits))
+            + 0.5 * np.sum(penalty * np.square(candidate))
+        )
+
+    converged = False
+    iteration = 0
+    for iteration in range(1, maximum_iterations + 1):
+        probabilities = _sigmoid(design @ coefficients)
+        gradient = design.T @ (weights * (probabilities - labels)) + penalty * coefficients
+        curvature = weights * np.maximum(probabilities * (1.0 - probabilities), 1e-12)
+        hessian = design.T @ (curvature[:, None] * design)
+        hessian[np.diag_indices_from(hessian)] += penalty
+        step = np.linalg.solve(hessian, gradient)
+        prior = objective(coefficients)
+        predicted_reduction = float(gradient @ step)
+        multiplier = 1.0
+        while multiplier >= minimum_step:
+            proposed = coefficients - multiplier * step
+            if objective(proposed) <= prior - armijo * multiplier * predicted_reduction:
+                break
+            multiplier *= 0.5
+        if multiplier < minimum_step:
+            raise RuntimeError("FoG-STAR stable rich-model line search failed")
+        coefficients = proposed
+        if float(np.max(np.abs(multiplier * step))) <= tolerance:
+            converged = True
+            break
+    if not converged or not np.all(np.isfinite(coefficients)):
+        raise RuntimeError("FoG-STAR stable rich model did not converge")
+    return RidgeLogisticModel(mean, scale, coefficients, iteration, True)
 
 
 def fit_weighted_logistic(
@@ -324,6 +388,6 @@ def paired_subject_interval(
 
 __all__ = [
     "WeightedLogistic", "choose_highest", "expert_models_sha256", "fit_expert_models",
-    "fit_weighted_logistic", "macro_error", "paired_subject_interval",
+    "fit_stable_ridge_logistic", "fit_weighted_logistic", "macro_error", "paired_subject_interval",
     "predict_expert_models", "score_arm", "task_balanced_weights",
 ]

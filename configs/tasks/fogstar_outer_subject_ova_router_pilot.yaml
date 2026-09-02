@@ -15,7 +15,14 @@ source:
 parent:
   config_path: configs/tasks/fogstar_paid_router_pilot.yaml
   config_sha256: bdebb338cb0f60ac1baa5a6acee035070dce17e19acc080a989eb7adf98561e5
-  unchanged_rich_model_and_window_recipe: true
+  unchanged_rich_objective_features_and_window_recipe: true
+  nested_rich_solver:
+    family: damped_newton_armijo_backtracking
+    objective: parent_equal_subject_weighted_ridge_logistic
+    armijo: 1.0e-4
+    minimum_step: 9.313225746154785e-10
+    maximum_iterations: 40
+    convergence_tolerance: 1.0e-8
 
 evaluation:
   subjects: [3, 8, 17, 9, 12, 22, 19, 1, 4, 6, 18]

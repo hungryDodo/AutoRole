@@ -13,12 +13,12 @@ from autorole.data.fog_star import FIT_SUBJECTS, NODE_NAMES
 from autorole.train.fogstar_event_features import FogStarWindows, ROUTER_FEATURE_NAMES
 from autorole.train.fogstar_event_opportunity import _threshold
 from autorole.train.fogstar_expert_correctness_metrics import (
-    choose_highest, expert_models_sha256, fit_expert_models, fit_weighted_logistic,
-    macro_error, paired_subject_interval, predict_expert_models, score_arm,
-    task_balanced_weights,
+    choose_highest, expert_models_sha256, fit_expert_models,
+    fit_stable_ridge_logistic, fit_weighted_logistic, macro_error,
+    paired_subject_interval, predict_expert_models, score_arm, task_balanced_weights,
 )
 from autorole.train.fogstar_paid_router import (
-    _fit_shared_rich, _global_work, _local_work, _placement_design, _quantize_risk,
+    _global_work, _local_work, _placement_design, _quantize_risk,
     _rich_predictions, _round_robin_actions, _subject_weights, fit_ridge_risk,
 )
 
@@ -44,7 +44,13 @@ def validate_config(value: object) -> dict[str, Any]:
     } or value.get("parent") != {
         "config_path": "configs/tasks/fogstar_paid_router_pilot.yaml",
         "config_sha256": PARENT_CONFIG_SHA256,
-        "unchanged_rich_model_and_window_recipe": True,
+        "unchanged_rich_objective_features_and_window_recipe": True,
+        "nested_rich_solver": {
+            "family": "damped_newton_armijo_backtracking",
+            "objective": "parent_equal_subject_weighted_ridge_logistic",
+            "armijo": 1e-4, "minimum_step": 2.0 ** -30,
+            "maximum_iterations": 40, "convergence_tolerance": 1e-8,
+        },
     }:
         raise ValueError("FoG-STAR OvA source or parent changed")
     if value.get("evaluation") != {
@@ -158,6 +164,21 @@ def _flat_rows(rows: np.ndarray) -> np.ndarray:
     return (rows[:, None] * len(NODE_NAMES) + np.arange(len(NODE_NAMES))).reshape(-1)
 
 
+def _fit_rich(
+    windows: FogStarWindows, rows: np.ndarray, rich: Mapping[str, Any],
+    solver: Mapping[str, Any],
+) -> Any:
+    return fit_stable_ridge_logistic(
+        _placement_design(windows.features[rows]),
+        np.repeat(windows.labels[rows], len(NODE_NAMES)),
+        np.repeat(windows.subjects[rows], len(NODE_NAMES)),
+        ridge=float(rich["ridge"]),
+        maximum_iterations=int(solver["maximum_iterations"]),
+        tolerance=float(solver["convergence_tolerance"]),
+        armijo=float(solver["armijo"]), minimum_step=float(solver["minimum_step"]),
+    )
+
+
 def run_outer_subject_ova(
     windows: FogStarWindows, parent_config: Mapping[str, Any], config: Mapping[str, Any],
 ) -> dict[str, Any]:
@@ -180,6 +201,7 @@ def run_outer_subject_ova(
     folds = []
     router_config = config["routers"]
     rich_config = parent_config["rich_model"]
+    rich_solver = config["parent"]["nested_rich_solver"]
     clip = tuple(float(value) for value in rich_config["probability_clip"])
     for held_subject in FIT_SUBJECTS:
         held = np.flatnonzero(windows.subjects == held_subject)
@@ -189,13 +211,13 @@ def run_outer_subject_ova(
         for inner_subject in train_subjects:
             inner_held = train[windows.subjects[train] == inner_subject]
             inner_train = train[windows.subjects[train] != inner_subject]
-            model = _fit_shared_rich(windows, inner_train, rich_config)
+            model = _fit_rich(windows, inner_train, rich_config, rich_solver)
             inner_predictions[inner_held] = _rich_predictions(
                 model, windows, inner_held, clip
             )
         if not np.all(np.isfinite(inner_predictions[train])):
             raise RuntimeError("FoG-STAR nested rich targets are incomplete")
-        outer_model = _fit_shared_rich(windows, train, rich_config)
+        outer_model = _fit_rich(windows, train, rich_config, rich_solver)
         node_predictions[held] = _rich_predictions(outer_model, windows, held, clip)
         threshold, _ = _threshold(
             np.repeat(windows.labels[train], nodes), inner_predictions[train].reshape(-1),
