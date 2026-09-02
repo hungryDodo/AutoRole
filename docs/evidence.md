@@ -34,7 +34,7 @@ the exact board-side capture and build context; deleting them would leave only d
 All 21 are referenced and hash-bound by the index, and there are no unindexed files in this
 directory.
 
-The index currently binds 243 evidence rows and 599 unique raw files. Ordinary Git clones may not
+The index currently binds 250 evidence rows and 606 unique raw files. Ordinary Git clones may not
 contain those ignored files, so metadata validation and local-byte validation are separate.
 
 ## Validation
@@ -42,14 +42,14 @@ contain those ignored files, so metadata validation and local-byte validation ar
 Validate schema, IDs, hashes, sizes, and any locally present files:
 
 ```bash
-uv run python scripts/evidence/validate_experiment_index.py --expect-rows 249
+uv run python scripts/evidence/validate_experiment_index.py --expect-rows 250
 ```
 
 On the evidence workstation, require and hash every raw file:
 
 ```bash
 uv run python scripts/evidence/validate_experiment_index.py \
-  --expect-rows 249 --require-local
+  --expect-rows 250 --require-local
 ```
 
 The validator rejects duplicate JSON keys, duplicate IDs, unsafe paths, conflicting identities,
