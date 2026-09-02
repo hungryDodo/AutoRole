@@ -72,6 +72,9 @@ cadence_selection:
   candidates_windows: [1, 2, 4, 8]
   fit_predictions: outer_loso_risk_model_over_fit_subjects
   risk_targets: inner_loso_rich_loss_within_each_outer_fold
+  nested_rich_solver: deterministic_backtracking_newton_same_objective
+  nested_rich_maximum_iterations: 80
+  nested_rich_convergence_tolerance: 1.0e-8
   maximum_relative_fit_brier_increase_vs_cadence_1: 0.02
   selection: largest_qualifying_cadence_then_lowest_brier
   update_cut: window_in_reset_unit_modulo_cadence_equals_zero

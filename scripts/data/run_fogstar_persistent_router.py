@@ -124,6 +124,10 @@ def validate_config(value: Mapping[str, Any]) -> dict[str, Any]:
         tuple(cadence.get("candidates_windows", ())) != (1, 2, 4, 8)
         or cadence.get("fit_predictions") != "outer_loso_risk_model_over_fit_subjects"
         or cadence.get("risk_targets") != "inner_loso_rich_loss_within_each_outer_fold"
+        or cadence.get("nested_rich_solver")
+        != "deterministic_backtracking_newton_same_objective"
+        or int(cadence.get("nested_rich_maximum_iterations", 0)) != 80
+        or float(cadence.get("nested_rich_convergence_tolerance", 0)) != 1e-8
         or float(cadence.get("maximum_relative_fit_brier_increase_vs_cadence_1", -1)) != 0.02
         or cadence.get("selection") != "largest_qualifying_cadence_then_lowest_brier"
         or cadence.get("state") != "selected_reporter_identity_only"

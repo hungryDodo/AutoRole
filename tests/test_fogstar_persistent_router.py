@@ -128,6 +128,7 @@ def test_outer_held_fit_labels_do_not_enter_their_risk_codes() -> None:
     fit_rows = np.flatnonzero(np.isin(windows.subjects, FIT_SUBJECTS))
     original, folds = _risk_loso_codes(
         windows, fit_rows, config["models"]["rich"], config["models"]["risk"],
+        config["cadence_selection"],
     )
     held_subject = FIT_SUBJECTS[0]
     held = windows.subjects == held_subject
@@ -136,6 +137,7 @@ def test_outer_held_fit_labels_do_not_enter_their_risk_codes() -> None:
     poisoned, _ = _risk_loso_codes(
         replace(windows, labels=labels), fit_rows,
         config["models"]["rich"], config["models"]["risk"],
+        config["cadence_selection"],
     )
 
     assert len(folds) == len(FIT_SUBJECTS)

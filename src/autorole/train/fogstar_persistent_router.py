@@ -12,12 +12,74 @@ from autorole.train.fogstar_event_features import (
     FEATURE_NAMES, ROUTER_FEATURE_NAMES, FogStarWindows,
 )
 from autorole.train.fogstar_event_opportunity import (
-    _paired_bootstrap, _schedule_metrics, _subject_brier, _threshold,
+    RidgeLogisticModel, _paired_bootstrap, _schedule_metrics, _subject_brier,
+    _subject_weights, _threshold,
 )
 from autorole.train.fogstar_paid_router import (
     _fit_shared_rich, _lowest_actions, _model_sha, _placement_design,
     _quantize_risk, _rich_loso_targets, _rich_predictions, fit_ridge_risk,
 )
+
+
+def _fit_nested_rich(
+    windows: FogStarWindows, rows: np.ndarray, config: Mapping[str, Any],
+    cadence_config: Mapping[str, Any],
+) -> RidgeLogisticModel:
+    features = _placement_design(windows.features[rows]).astype(np.float64)
+    labels = np.repeat(windows.labels[rows], len(NODE_NAMES)).astype(np.float64)
+    subjects = np.repeat(windows.subjects[rows], len(NODE_NAMES))
+    mean = features.mean(axis=0)
+    scale = features.std(axis=0)
+    scale[scale < 1e-8] = 1.0
+    design = np.concatenate((
+        (features - mean) / scale, np.ones((len(features), 1), dtype=np.float64),
+    ), axis=1)
+    weights = _subject_weights(subjects)
+    ridge = float(config["ridge"])
+    penalty = np.full(design.shape[1], ridge, dtype=np.float64)
+    penalty[-1] = 0.0
+    coefficients = np.zeros(design.shape[1], dtype=np.float64)
+    prevalence = float(np.average(labels, weights=weights))
+    coefficients[-1] = np.log(prevalence / (1.0 - prevalence))
+    maximum_iterations = int(cadence_config["nested_rich_maximum_iterations"])
+    tolerance = float(cadence_config["nested_rich_convergence_tolerance"])
+
+    def objective(candidate: np.ndarray) -> float:
+        logits = design @ candidate
+        likelihood = np.logaddexp(0.0, logits) - labels * logits
+        return float(weights @ likelihood + 0.5 * np.sum(penalty * np.square(candidate)))
+
+    converged = False
+    iteration = 0
+    for iteration in range(1, maximum_iterations + 1):
+        logits = design @ coefficients
+        probabilities = np.empty_like(logits)
+        positive = logits >= 0.0
+        probabilities[positive] = 1.0 / (1.0 + np.exp(-logits[positive]))
+        exponential = np.exp(logits[~positive])
+        probabilities[~positive] = exponential / (1.0 + exponential)
+        gradient = design.T @ (weights * (probabilities - labels)) + penalty * coefficients
+        curvature = weights * np.maximum(probabilities * (1.0 - probabilities), 1e-8)
+        hessian = design.T @ (curvature[:, None] * design)
+        hessian[np.diag_indices_from(hessian)] += penalty
+        step = np.linalg.solve(hessian, gradient)
+        slope = float(gradient @ step)
+        current = objective(coefficients)
+        step_scale = 1.0
+        while step_scale >= 2.0 ** -30:
+            candidate = coefficients - step_scale * step
+            if objective(candidate) <= current - 1e-4 * step_scale * slope:
+                break
+            step_scale *= 0.5
+        else:
+            raise RuntimeError("FoG-STAR nested rich line search failed")
+        coefficients = candidate
+        if float(np.max(np.abs(step_scale * step))) <= tolerance:
+            converged = True
+            break
+    if not converged or not np.all(np.isfinite(coefficients)):
+        raise RuntimeError("FoG-STAR nested rich model did not converge")
+    return RidgeLogisticModel(mean, scale, coefficients, iteration, True)
 
 
 def _fit_risk(
@@ -33,7 +95,7 @@ def _fit_risk(
 
 def _risk_loso_codes(
     windows: FogStarWindows, fit_rows: np.ndarray, rich_config: Mapping[str, Any],
-    risk_config: Mapping[str, Any],
+    risk_config: Mapping[str, Any], cadence_config: Mapping[str, Any],
 ) -> tuple[np.ndarray, list[dict[str, Any]]]:
     codes = np.full((len(windows.labels), len(NODE_NAMES)), 255, dtype=np.uint8)
     folds = []
@@ -48,7 +110,9 @@ def _risk_loso_codes(
                 continue
             inner_held = train[windows.subjects[train] == inner_subject]
             inner_train = train[windows.subjects[train] != inner_subject]
-            rich_model = _fit_shared_rich(windows, inner_train, rich_config)
+            rich_model = _fit_nested_rich(
+                windows, inner_train, rich_config, cadence_config,
+            )
             rich_predictions = _rich_predictions(rich_model, windows, inner_held, clip)
             nested_loss[inner_held] = np.square(
                 rich_predictions - windows.labels[inner_held, None]
@@ -57,6 +121,7 @@ def _risk_loso_codes(
                 "held_subject": inner_subject,
                 "train_windows": len(inner_train),
                 "held_windows": len(inner_held),
+                "solver_iterations": rich_model.iterations,
             })
         if not np.all(np.isfinite(nested_loss[train])):
             raise RuntimeError("FoG-STAR nested rich-loss targets are incomplete")
@@ -196,7 +261,7 @@ def run_fogstar_persistent_router(
     rich_loss = np.full((len(windows.labels), len(NODE_NAMES)), np.nan, dtype=np.float64)
     rich_loss[fit_rows] = np.square(oof_rich[fit_rows] - windows.labels[fit_rows, None])
     fit_codes, risk_folds = _risk_loso_codes(
-        windows, fit_rows, rich_config, risk_config,
+        windows, fit_rows, rich_config, risk_config, config["cadence_selection"],
     )
 
     fit_brier = [
