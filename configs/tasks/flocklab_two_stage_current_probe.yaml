@@ -1,0 +1,50 @@
+schema: autorole.flocklab_two_stage_current_probe.v1
+task_id: flocklab_two_stage_current_probe_consumed_v1
+base_config: configs/tasks/flocklab_persistent_periodic_probe_consumed.yaml
+retained_opportunity_result: outputs/p1r_flocklab/flocklab_rotating_measurement_opportunity_audit_v1.json
+output_json: outputs/p1r_flocklab/flocklab_two_stage_current_probe_consumed_v1.json
+source:
+  offline_prior_months: {2019-07: 223, 2019-10: 130}
+  selection_month: {2019-11: 108}
+  diagnostic_validation_month: {2019-12: 100}
+  second_hop_relay_node_ids: [1, 2, 3, 11, 15, 20, 23, 25, 26, 32]
+probe:
+  total_probe_packets_per_test: 32
+  stage_one_packets_per_relay_candidates: [2, 3]
+  stage_two_allocation: batch_after_all_stage_one_outcomes_before_route
+  posterior: jeffreys_with_optional_held_pseudocount
+  held_prior_weight_candidates: [0.0, 2.0]
+  analytic_score_candidates: [variance_incidence, selected_incidence, route_ambiguity]
+  focus_width_candidates_when_stage_one_is_two: [2, 3, 4]
+  focus_width_when_stage_one_is_three: 2
+  selection_probe_seeds: [9601, 9613, 9619, 9623, 9629, 9631]
+  validation_probe_seeds: [9203, 9209, 9221, 9227, 9239, 9241]
+  validation_initial_prior: mean_full_second_hop_from_2019_07_plus_2019_10_plus_2019_11_after_recipe_selection
+  task_packets_per_source: 99
+  total_modeled_link_transmissions_per_test: 3264
+evaluation:
+  cases: 6
+  whole_reference: strongest_complete_arm_including_uniform_periodic_c2
+  uniform_current_32_control: quotient_remainder_across_all_ten_relays
+  min_relative_improvement: 0.05
+  min_seed_wins: 5
+  require_positive_block_interval: true
+  require_wrong_identity_improvement: 0.10
+  require_exact_per_test_work: true
+  diagnostic_only: true
+information_boundary:
+  selection_uses_only_2019_11: true
+  validation_recipe_frozen_before_2019_12: true
+  stage_two_sees_only_stage_one_paid_outcomes: true
+  route_sees_only_final_paid_posteriors_and_public_first_hop_means: true
+  validation_current_unprobed_link_visible: false
+  validation_task_outcome_visible_before_route: false
+  january_or_later_opened: false
+  learner: none
+  hardware_used: false
+  physical_energy_claim: false
+  forbidden: [validation_recipe_selection, current_unprobed_link, current_task_outcome, future_value, january_or_later, neural_model, simulator, Q7, firmware, hardware, BLE, physical_energy_claim, deployment_claim]
+primary_sources:
+  - https://doi.org/10.1109/ISIT57864.2024.10619238
+  - https://proceedings.mlr.press/v216/lalitha23a.html
+  - https://proceedings.mlr.press/v49/russo16.html
