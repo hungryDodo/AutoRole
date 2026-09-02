@@ -1,0 +1,148 @@
+schema: autorole.fogstar-paid-local-bid-router-pilot.v3
+task_id: fogstar-paid-local-bid-rich-compute-routing-v3
+description: >-
+  Development-only causal pilot in which every FoG-STAR placement keeps the same sensing schedule,
+  computes an own-buffer low-rate summary, and sends one quantized loss bid. A coordinator routes
+  exactly one shared rich detector/report action. This tests compute/report responsibility, not
+  sensing reduction, clinical performance, radio energy, or a learned role system.
+
+source:
+  dataset_id: fog_star
+  record: https://zenodo.org/records/17838806
+  sensor_file: _downloads/sensor_data.csv
+  sensor_sha256: 888875133fef386affddd0a5864f122d527d8d7bc588a69905cc0871bef53477
+  expected_rows: 329027
+  sampling_rate_hz: 60
+  nodes: [ankleL, ankleR, back, wrist]
+  channels_per_node: [acc_x, acc_y, acc_z, gyro_x, gyro_y, gyro_z]
+
+split:
+  method: sha256_rank_of_literal_subject_ids_before_outcome_decode
+  salt: autorole-fogstar-subject-split-v1
+  fit_subjects: [3, 8, 17, 9, 12, 22, 19, 1, 4, 6, 18]
+  tune_subjects: [7, 16, 10, 13, 14]
+  test_subjects: [21, 15, 20, 5, 11, 2]
+  commitment_sha256: bf4984337959e6e1710d136cbf4d5d53bb8a22a2667b2d70da81610529e8fd2f
+  reset_unit: [subjectID, sessionID, taskID, timestamp_gap]
+  test_outcomes_opened: false
+
+window:
+  history_samples: 120
+  stride_samples: 30
+  target_samples: 30
+  decision_cut: end_of_history_before_bid_and_rich_compute
+  target_interval: trailing_30_samples_ending_at_decision_cut
+  no_cross_reset_windows: true
+  native_nan_retained: true
+
+rich_features:
+  per_channel:
+    - observed_fraction
+    - mean
+    - standard_deviation
+    - root_mean_square
+    - first_difference_root_mean_square
+    - log_power_0_5_to_3_hz
+    - log_power_3_to_8_hz
+  fft_window: hann
+  missing_fill: within_window_observed_mean_or_zero
+  node_available_if:
+    minimum_history_complete_row_fraction: 0.50
+    minimum_target_complete_row_fraction: 0.80
+
+router_features:
+  information: own_current_causal_buffer_only
+  downsample_every_n_samples_from_oldest: 8
+  effective_sample_rate_hz: 7.5
+  low_rate_samples_per_window: 15
+  per_channel:
+    - observed_fraction
+    - mean
+    - standard_deviation
+    - root_mean_square
+    - first_difference_root_mean_square
+  placement_input: one_hot_bias_only_no_feature_interactions
+  labels_or_peer_features_visible_before_bid: false
+
+rich_model:
+  family: ridge_logistic_newton
+  shared_weights_across_nodes: true
+  placement_input: one_hot_bias_only_no_feature_interactions
+  deployed_artifact_count: 1
+  ridge: 1.0
+  maximum_iterations: 40
+  convergence_tolerance: 1.0e-8
+  fit_weighting: equal_total_weight_per_fit_subject
+  probability_clip: [1.0e-6, 0.999999]
+  threshold_grid: [0.05, 0.95, 0.01]
+  threshold_selection: pooled_fit_subject_loso_predictions_only
+
+risk_model:
+  family: shared_ridge_squared_rich_loss
+  target: fit_subject_loso_shared_rich_prediction_squared_error
+  input: own_low_rate_features_plus_public_placement_bias
+  ridge: 1.0
+  fit_weighting: equal_total_weight_per_fit_subject
+  bid_quantization: fit_min_max_uint8_with_255_reserved_for_unavailable
+  bid_levels: 255
+  fitted_artifact_count: 1
+
+global_direct_diagnostic:
+  family: multioutput_ridge_squared_rich_loss
+  target: same_fit_subject_loso_rich_prediction_squared_error
+  input: concatenated_four_node_low_rate_features_and_availability
+  ridge: 1.0
+  current_feature_payload_encoding: float32_plus_one_availability_byte_per_node
+  admission_eligible: false
+
+protocol:
+  all_nodes_sense_identically: true
+  history_samples: 120
+  low_rate_samples: 15
+  local_bid_bytes: 1
+  availability_payload_bits_per_node: 1
+  rich_nodes_per_window: 1
+  rich_report_bytes: 2
+  timing:
+    - all_nodes_buffer_current_120_sample_history
+    - each_node_computes_own_low_rate_summary_and_quantized_bid
+    - coordinator_receives_four_paid_bids_and_selects_one_available_node
+    - selected_node_computes_shared_rich_features_and_detector_on_buffered_history
+    - selected_node_reports_probability_before_scoring
+  modeled_work_only_not_measured_energy_or_latency: true
+
+controls:
+  matched_work_padding: true
+  whole_arms:
+    - each_fixed_node
+    - round_robin
+    - fit_ranked_availability_fallback
+  conservative_reference: post_outcome_lowest_brier_whole_control_no_metric_stitching
+  prospective_reference: fit_loso_selected_whole_control
+  outcome_oracle: lowest_current_label_loss_among_available_nodes
+  outcome_oracle_admission_eligible: false
+
+gate:
+  primary_metric: subject_balanced_brier
+  minimum_relative_brier_gain: 0.10
+  minimum_subject_wins: 4
+  maximum_macro_error_increase: 0.02
+  maximum_onset_delay_increase_seconds: 0.50
+  maximum_false_alarm_rate_increase: 0.10
+  require_exact_work_match_to_whole_reference: true
+  require_test_outcomes_unopened: true
+  if_local_passes: go_persistent_routing_state_pilot
+  if_only_paid_global_passes: pivot_cross_node_context_compression
+  if_both_fail: pivot_oracle_slice_and_spatial_task_research
+
+boundaries:
+  development_only: true
+  test_or_confirmatory_used: false
+  clinical_claim: false
+  role_claim: false
+  sensing_savings_claim: false
+  spatial_deployment_claim: false
+  ble_energy_claim: false
+  hardware_used: false
+
+output_json: outputs/p1r_fogstar/fogstar_paid_router_pilot_v3.json

@@ -19,11 +19,22 @@ FEATURE_NAMES = tuple(
     for channel in CHANNEL_NAMES
     for statistic in FEATURE_STATISTICS
 )
+ROUTER_STATISTICS = (
+    "observed_fraction", "mean", "standard_deviation", "root_mean_square",
+    "first_difference_root_mean_square",
+)
+ROUTER_FEATURE_NAMES = tuple(
+    f"{channel}:{statistic}"
+    for channel in CHANNEL_NAMES
+    for statistic in ROUTER_STATISTICS
+)
+ROUTER_DOWNSAMPLE = 8
 
 
 @dataclass(frozen=True)
 class FogStarWindows:
     features: np.ndarray
+    router_features: np.ndarray
     labels: np.ndarray
     subjects: np.ndarray
     sessions: np.ndarray
@@ -42,6 +53,10 @@ class FogStarWindows:
         count = len(self.labels)
         if self.features.shape != (count, len(NODE_NAMES), len(FEATURE_NAMES)):
             raise ValueError("FoG-STAR feature tensor shape changed")
+        if self.router_features.shape != (
+            count, len(NODE_NAMES), len(ROUTER_FEATURE_NAMES)
+        ):
+            raise ValueError("FoG-STAR router feature tensor shape changed")
         for value in (
             self.subjects, self.sessions, self.tasks, self.segment_ids,
             self.window_in_segment, self.end_timestamps, self.activities, self.severity,
@@ -53,7 +68,9 @@ class FogStarWindows:
         ):
             if value.shape != (count, len(NODE_NAMES)):
                 raise ValueError("FoG-STAR availability shape changed")
-        if not np.all(np.isfinite(self.features)):
+        if not np.all(np.isfinite(self.features)) or not np.all(
+            np.isfinite(self.router_features)
+        ):
             raise ValueError("FoG-STAR features must be finite")
         if not np.all(np.isin(self.labels, (0, 1))):
             raise ValueError("FoG-STAR window labels must be binary")
@@ -94,6 +111,25 @@ def _channel_features(values: np.ndarray) -> np.ndarray:
     return statistics.reshape(-1).astype(np.float32)
 
 
+def _router_channel_features(values: np.ndarray) -> np.ndarray:
+    sampled = values[::ROUTER_DOWNSAMPLE]
+    if sampled.ndim != 2 or sampled.shape[1] != len(CHANNEL_NAMES):
+        raise ValueError("FoG-STAR router window shape changed")
+    finite = np.isfinite(sampled)
+    counts = finite.sum(axis=0)
+    sums = np.where(finite, sampled, 0.0).sum(axis=0, dtype=np.float64)
+    means = np.divide(sums, counts, out=np.zeros_like(sums), where=counts > 0)
+    filled = np.where(finite, sampled, means).astype(np.float64)
+    centered = filled - means
+    standard_deviation = np.sqrt(np.mean(np.square(centered), axis=0))
+    root_mean_square = np.sqrt(np.mean(np.square(filled), axis=0))
+    difference_rms = np.sqrt(np.mean(np.square(np.diff(filled, axis=0)), axis=0))
+    statistics = np.stack((
+        counts / len(sampled), means, standard_deviation, root_mean_square, difference_rms,
+    ), axis=1)
+    return statistics.reshape(-1).astype(np.float32)
+
+
 def build_fog_star_windows(
     data: FogStarData, *, history_samples: int = 120, stride_samples: int = 30,
     target_samples: int = 30, minimum_history_complete: float = 0.5,
@@ -124,6 +160,7 @@ def build_fog_star_windows(
         raise ValueError("FoG-STAR source has no complete causal windows")
 
     features: list[np.ndarray] = []
+    router_features: list[np.ndarray] = []
     metadata: list[tuple[int, int, int, int, int, float, int, int]] = []
     labels: list[int] = []
     availability: list[np.ndarray] = []
@@ -143,6 +180,9 @@ def build_fog_star_windows(
         features.append(np.stack([
             _channel_features(values[:, node]) for node in range(len(NODE_NAMES))
         ]))
+        router_features.append(np.stack([
+            _router_channel_features(values[:, node]) for node in range(len(NODE_NAMES))
+        ]))
         target = slice(end - target_samples, end)
         labels.append(int(np.any(data.fog[target] == 1)))
         activity_counts = np.bincount(data.activities[target], minlength=8)
@@ -154,7 +194,8 @@ def build_fog_star_windows(
         ))
     columns = tuple(zip(*metadata, strict=True))
     return FogStarWindows(
-        features=np.stack(features), labels=np.asarray(labels, dtype=np.int8),
+        features=np.stack(features), router_features=np.stack(router_features),
+        labels=np.asarray(labels, dtype=np.int8),
         subjects=np.asarray(columns[0], dtype=np.int16),
         sessions=np.asarray(columns[1], dtype=np.int16),
         tasks=np.asarray(columns[2], dtype=np.int8),
@@ -171,5 +212,6 @@ def build_fog_star_windows(
 
 
 __all__ = [
-    "FEATURE_NAMES", "FEATURE_STATISTICS", "FogStarWindows", "build_fog_star_windows",
+    "FEATURE_NAMES", "FEATURE_STATISTICS", "ROUTER_DOWNSAMPLE", "ROUTER_FEATURE_NAMES",
+    "ROUTER_STATISTICS", "FogStarWindows", "build_fog_star_windows",
 ]

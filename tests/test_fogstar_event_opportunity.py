@@ -10,7 +10,7 @@ import numpy as np
 
 from autorole.data.fog_star import FIT_SUBJECTS, FogStarData, TUNE_SUBJECTS
 from autorole.train.fogstar_event_features import (
-    FEATURE_NAMES, FogStarWindows, build_fog_star_windows,
+    FEATURE_NAMES, ROUTER_FEATURE_NAMES, FogStarWindows, build_fog_star_windows,
 )
 from autorole.train.fogstar_event_opportunity import (
     fit_ridge_logistic, run_fogstar_opportunity,
@@ -48,6 +48,7 @@ def test_windows_respect_resets_target_cut_and_missingness() -> None:
     windows = build_fog_star_windows(source)
 
     assert windows.features.shape == (4, 4, len(FEATURE_NAMES))
+    assert windows.router_features.shape == (4, 4, len(ROUTER_FEATURE_NAMES))
     assert windows.labels.tolist() == [1, 0, 0, 0]
     assert windows.subjects.tolist() == [3, 3, 7, 7]
     assert windows.segment_ids.tolist() == [0, 0, 1, 1]
@@ -59,6 +60,7 @@ def test_windows_respect_resets_target_cut_and_missingness() -> None:
     poisoned[:] = 1 - poisoned
     rebuilt = build_fog_star_windows(replace(source, fog=poisoned))
     np.testing.assert_array_equal(windows.features, rebuilt.features)
+    np.testing.assert_array_equal(windows.router_features, rebuilt.router_features)
     assert not np.array_equal(windows.labels, rebuilt.labels)
 
 
@@ -81,6 +83,7 @@ def _opportunity_windows() -> FogStarWindows:
     subjects = []
     labels = []
     features = []
+    router_features = []
     segments = []
     for subject in (*FIT_SUBJECTS, *TUNE_SUBJECTS):
         is_tune = subject in TUNE_SUBJECTS
@@ -94,12 +97,16 @@ def _opportunity_windows() -> FogStarWindows:
             node_features = np.zeros((4, len(FEATURE_NAMES)), dtype=np.float32)
             node_features[:, 0] = signs
             features.append(node_features)
+            router = np.zeros((4, len(ROUTER_FEATURE_NAMES)), dtype=np.float32)
+            router[:, 0] = signs
+            router_features.append(router)
             subjects.append(subject)
             labels.append(label)
             segments.append(subject)
     count = len(labels)
     return FogStarWindows(
-        features=np.stack(features), labels=np.asarray(labels, dtype=np.int8),
+        features=np.stack(features), router_features=np.stack(router_features),
+        labels=np.asarray(labels, dtype=np.int8),
         subjects=np.asarray(subjects, dtype=np.int16),
         sessions=np.ones(count, dtype=np.int16), tasks=np.ones(count, dtype=np.int8),
         segment_ids=np.asarray(segments, dtype=np.int32),

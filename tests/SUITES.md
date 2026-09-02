@@ -30,6 +30,11 @@ Reset-safe causal windows, frozen time/frequency features, fit-only ridge-logist
 whole-subject opportunity metrics and the non-writing screen CLI are unit tests in
 `test_fogstar_event_opportunity.py`.
 
+The FoG-STAR paid-router unit tests lock fit-subject LOSO rich-loss targets, own-buffer low-rate
+features, one-byte local bids, outcome-poison action invariance, whole matched-work controls, the
+separately costed all-node direct diagnostic, and a non-writing CLI. They do not open test subjects
+or claim sensing, measured latency/energy, clinical performance, spatial deployment, or roles.
+
 The July-frozen FlockLab selected-route rule, decision cut, matched modeled work, privileged
 diagnostic boundary, and non-writing CLI are unit tests in
 `test_p1r_flocklab_cross_month.py`. Exact public-archive identity and common-roster parsing are
