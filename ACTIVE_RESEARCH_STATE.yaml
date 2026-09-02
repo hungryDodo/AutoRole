@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T22:13:49-07:00"
+updated_at: "2026-09-01T22:38:00-07:00"
 status: ACTIVE
-phase: P1R_FLOCKLAB_CHANGE_REGIME_DIAGNOSTIC
+phase: P1R_FLOCKLAB_CHRONOLOGICAL_COMPRESSED_PROBE_PILOT
 branch: research/p1-data-semantics-20260901
-head: f338c56405e9de3861288a5fc70eabd6fda38ab6
+head: a7a57be92301023f1aacb547618c7edb04a7514b
 active_thesis: >-
   The Daphnet conditional-responsibility route is closed at the current task boundary: even a
   patient-local ridge residual selected by blocked calibration validation loses 9.10% to the
@@ -13,9 +13,14 @@ active_thesis: >-
   second-hop probing improves the strongest passive whole arm by 11.36%/8.17%/6.79% on the three
   consumed months, while held state is better than reset and paid current-second-hop diagnostics
   remain positive. The next question is whether these link sequences contain detectable
-  piecewise-stationary changes that explain when persistent beliefs become stale. A bounded
-  change-regime diagnostic will decide whether to implement a causal GLR/reset controller or
-  pivot again; it is not itself deployable evidence.
+  piecewise-stationary changes that explain when persistent beliefs become stale. The mechanism
+  audit shows that c2 already replaces its entire probe posterior every two tests, leaving little
+  stale cumulative history for GLR to reset; adding selected-route feedback yields only a small
+  incremental signal. The stronger opportunity is sparse link-state acquisition. July plus
+  October offline fitting and November-only subset selection make six current relay probes nearly
+  recover the December full-current route ceiling, whereas a July-only map fails cross-month.
+  The next pilot therefore tests chronological multi-output link compression using 32 paid probes
+  and 99 task packets per source at exactly the same 3,264-transmission budget as periodic c2.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -331,34 +336,42 @@ method_sources:
     accessed: "2026-09-01"
     supports: GLR-CUCB combines generalized-likelihood-ratio change detection with combinatorial semi-bandit selection in piecewise-stationary environments.
     consequence: First measure whether the shared second-hop traces exhibit detectable reset opportunity; only then implement one bounded GLR/reset pilot with the existing exact-work baselines.
+  - url: https://doi.org/10.1109/PERCOM.2006.25
+    accessed: "2026-09-01"
+    supports: Weighted regression can estimate a wireless link from spatially correlated neighboring links at lower communication cost than independent WMEWMA estimation.
+    consequence: Fit a transparent multi-output link map only on earlier months and score routes from a same-step paid relay subset, retaining a complete periodic-probe control.
+  - url: https://doi.org/10.3390/s18030747
+    accessed: "2026-09-01"
+    supports: LESS uses spatial-temporal structure and sparse link sampling to reduce link-monitoring bandwidth while retaining reconstruction accuracy in real WSN traces.
+    consequence: Treat sparse relay probing as a task/work Pareto mechanism, report reconstruction and routing loss together, and keep cross-month relation drift as an explicit failure boundary.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Persistent FlockLab second-hop beliefs fail mainly when shared relay-to-sink quality changes, and a causal reset signal can improve the periodic c2 control without adding free information.
-    smallest_test: On already consumed October/November/December traces, quantify train-frozen per-relay change statistics and compare held, privileged segment-reset and no-reset state under identical probing/accounting.
-    stop_rule: Do not implement GLR control unless reset opportunity is positive in all three months and materially improves December or the aggregate by at least 5%.
+    hypothesis: A chronological ridge map from six currently probed relay-to-sink links to all ten links can beat uniform periodic c2 because it spreads the same average probe work across every test and exploits cross-link structure learned only from prior months.
+    smallest_test: Fit on July+October, select subset/ridge and noisy posterior/smoothing on November, refit on all prior months, then score December once using 32 current probes and 99 task packets per source.
+    stop_rule: Require at least 5% gain over the strongest complete arm, 5/6 seed wins, a positive six-block interval, wrong-identity separation and exact per-test work before opening a later month.
   - rank: 2
-    hypothesis: If abrupt resets are weak, a causal adaptive-window shared-link estimator can handle gradual drift better than fixed periodic hold while retaining selected-route and paid-probe accounting.
-    smallest_test: Compare one train-selected adaptive-window estimator against the same fixed c2 periodic arm only after the change diagnostic separates drift from noise.
-    stop_rule: Reject adaptive windows if they do not improve every consumed month or if their gain disappears against the complete periodic arm.
+    hypothesis: If exact subset inputs retain at least 5% but sampled probes fail, binomial observation noise—not missing cross-link structure—is the remaining bottleneck.
+    smallest_test: Decompose exact-subset, sampled-subset, July-only and wrong-identity losses in the same retained artifact before considering one noise-aware Bayesian successor.
+    stop_rule: Do not add model capacity if exact-subset headroom is below 5% or chronological fitting does not materially beat July-only fitting.
   - rank: 3
-    hypothesis: If link change is not causally detectable, the reusable opportunity lies in compressing shared second-hop beliefs into paid finite-hop messages rather than selecting probe timing.
-    smallest_test: Measure the causal-global versus legal-local information gap using the existing second-hop decomposition before building any learner.
-    stop_rule: Reject the messaging route if the paid finite-hop ceiling is below 10% against the strongest whole arm.
+    hypothesis: If static sparse reconstruction remains insufficient, online rotating measurements plus a causal low-rank state update may handle relation drift without probing all relays.
+    smallest_test: Only after the chronological pilot, compare a fixed rotating subset and an online subspace update on consumed data under the same 32-probe budget.
+    stop_rule: Reject the sparse-monitoring family if the strongest post-hoc bounded recipe still has less than 5% whole-arm opportunity.
 current_experiment:
-  id: flocklab-shared-second-hop-change-regime-diagnostic-v1
-  hypothesis: Detectable changes in shared relay-to-sink quality explain stale persistent beliefs and create a bounded opportunity for causal reset/adaptive-window control.
-  failure_mechanism: Fixed c2 probing is positive across months, but December remains heterogeneous; passive factorized pooling and EXP3.S fail because they do not explicitly detect shared-link state changes.
-  smallest_decisive_experiment: Reuse the frozen July-fit roster and consumed October/November/December full matrices to compute per-relay change statistics and a diagnostic segment-reset opportunity against held persistent state, without changing actions or opening fresh data.
-  information_set: Diagnostic change labels may use the consumed full matrices only to measure opportunity and may not select deployable actions. Any successor must estimate changes causally from selected-route feedback and paid probes.
-  primary_metric: Whole-arm expected two-hop loss improvement of diagnostic reset over held periodic c2 by month and contiguous block, plus delay, false resets and exact unchanged work.
-  matched_baseline: The complete uniform persistent c2 arm and strongest passive whole arm from the retained exact-work artifacts.
-  criterion: Implement one GLR/reset pilot only if reset opportunity is positive in all three months and gains at least 5% on December or aggregate; otherwise pivot to adaptive windows or paid belief compression.
-  maximum_pilot_cost: One deterministic diagnostic over three already consumed months and the frozen 24-node roster, CPU1; no fresh month, learner, network simulator, Q7, firmware or hardware.
-  last_decision: REJECT_DAPHNET_PATIENT_LOCAL_RESIDUAL_MINUS_9P10_PERCENT_1_OF_5
+  id: flocklab-chronological-compressed-probe-consumed-v1
+  hypothesis: Chronologically fitted sparse link reconstruction can turn 32 same-step paid probes into a better route schedule than 64-probe/hold periodic c2 at identical per-test total transmissions.
+  failure_mechanism: July-only cross-link regression does not transfer, while all-current second-hop state is useful; fitting only on prior months may capture the later link relation and probe noise may be the final gap.
+  smallest_decisive_experiment: Exhaustively select one six-of-ten relay subset and one ridge on November exact inputs after July+October fitting, select posterior/smoothing on separate November probe seeds, refit on all prior months, and evaluate sampled December probes once.
+  information_set: Offline full matrices stop before December. December actions use only the current paid six-relay probe counts, frozen July first-hop means and causal held prediction; unprobed/current first-hop values and December outcomes are scorer-only.
+  primary_metric: December expected two-hop loss versus the strongest complete whole arm, six paired seed losses, six contiguous blocks, wrong identity, exact-subset ceiling, July-only ablation and exact 3,264-transmission work.
+  matched_baseline: Uniform periodic c2 plus static, round-robin, local-feedback, reset KL-UCB/KL-UCB+, and always-probe whole arms; no metric/work stitching.
+  criterion: Open no later month unless sampled candidate gains at least 5%, wins 5/6 seeds, has positive block interval and identity separation at exact work. Use exact-subset and chronology ablations to choose a bounded successor after failure.
+  maximum_pilot_cost: One 210-subset x 3-ridge exact selection followed by 2-posterior x 3-alpha noisy selection and six-seed December diagnostic on consumed data, CPU1; no January/later, neural sweep, simulator, Q7, firmware or hardware.
+  last_decision: PIVOT_FROM_CHANGE_RESET_TO_CHRONOLOGICAL_SPARSE_LINK_ACQUISITION
 hard_blockers: []
 independent_work_available:
-  - Implement and self-review the bounded FlockLab change-regime diagnostic.
-  - If reset opportunity exists, implement one exact-work causal GLR/reset pilot; otherwise test the next ranked mechanism without waiting.
+  - Commit and execute the bounded chronological compressed-probe diagnostic.
+  - Use its exact-input, sampled-input and chronology ablations to choose one bounded successor without waiting.
   - Continue literature-guided adjacent-route search independently of any negative result.
 next_action: >-
-  Validate and commit the indexed Daphnet residual negative, then inspect the retained FlockLab persistent-probe and factorized-teacher seams. Implement a deterministic three-month change-regime diagnostic with exact baseline reproduction and no fresh data; use its result to choose GLR reset, adaptive windows or paid belief compression.
+  Commit the focused-tested compressed-probe implementation on a clean tree, execute its single consumed December diagnostic, index the retained result, self-review leakage/work/baseline matching, and immediately choose either a noise-aware successor, online rotating subspace update or a new adjacent route.

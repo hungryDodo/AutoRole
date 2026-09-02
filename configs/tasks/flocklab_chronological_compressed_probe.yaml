@@ -1,0 +1,54 @@
+schema: autorole.flocklab_chronological_compressed_probe.v1
+task_id: flocklab_chronological_compressed_probe_consumed_v1
+base_config: configs/tasks/flocklab_persistent_periodic_probe_consumed.yaml
+output_json: outputs/p1r_flocklab/flocklab_chronological_compressed_probe_consumed_v1.json
+source:
+  offline_fit_months: {2019-07: 223, 2019-10: 130}
+  selection_month: {2019-11: 108}
+  diagnostic_validation_month: {2019-12: 100}
+  platform: sky
+  common_node_ids: [1, 2, 3, 4, 6, 8, 10, 11, 13, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 32, 33]
+  second_hop_relay_node_ids: [1, 2, 3, 11, 15, 20, 23, 25, 26, 32]
+model:
+  family: chronological_multioutput_ridge_link_compression
+  subset_size: 6
+  ridge_candidates: [0.001, 0.1, 10.0]
+  subset_and_ridge_selection: lowest_exact_current_subset_route_loss_on_2019_11_only
+  posterior_candidates: [laplace, jeffreys]
+  smoothing_alpha_candidates: [0.75, 0.9, 1.0]
+  posterior_and_smoothing_selection: lowest_six_seed_sampled_route_loss_on_2019_11_only
+  selection_probe_seeds: [9601, 9613, 9619, 9623, 9629, 9631]
+  final_refit: same_selected_subset_and_ridge_on_2019_07_plus_2019_10_plus_2019_11
+  runtime_input: current_paid_probe_counts_for_selected_relays_only
+  output: current_estimated_prr_for_all_ten_relay_to_sink_links
+probe:
+  total_probe_packets_per_test: 32
+  allocation: quotient_remainder_in_ascending_selected_relay_node_id
+  task_packets_per_source: 99
+  fixed_control_link_transmissions_per_test: 64
+  total_modeled_link_transmissions_per_test: 3264
+  validation_probe_seeds: [9203, 9209, 9221, 9227, 9239, 9241]
+  periodic_control: uniform_64_probe_every_two_tests_with_98_refresh_and_100_hold_task_packets
+evaluation:
+  cases: 6
+  whole_reference: strongest_complete_arm_including_uniform_periodic_c2
+  min_relative_improvement: 0.05
+  min_seed_wins: 5
+  require_positive_block_interval: true
+  require_wrong_identity_improvement: 0.10
+  require_exact_per_test_work: true
+  diagnostic_only: true
+information_boundary:
+  offline_full_matrices_allowed_only_before_diagnostic_validation_month: true
+  validation_current_unprobed_link_visible_to_policy: false
+  validation_current_source_to_relay_visible_to_policy: false
+  same_step_paid_subset_visible_before_route: true
+  validation_outcomes_used_for_model_or_recipe: false
+  january_or_later_opened: false
+  learner: linear_ridge_only
+  hardware_used: false
+  physical_energy_claim: false
+  forbidden: [validation_current_unprobed_link, validation_current_source_to_relay_prr, validation_outcome_selected_recipe, future_value, january_or_later, neural_sweep, hardware, BLE, physical_energy_claim, deployment_claim]
+primary_sources:
+  - https://doi.org/10.1109/PERCOM.2006.25
+  - https://doi.org/10.3390/s18030747

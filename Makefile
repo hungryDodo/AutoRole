@@ -27,6 +27,7 @@ UNIT_TESTS := \
 	tests/test_p1r_flocklab_exp3s_mode.py \
 	tests/test_p1r_flocklab_paid_probe.py \
 	tests/test_p1r_flocklab_persistent_probe.py \
+	tests/test_p1r_flocklab_compressed_probe.py \
 	tests/test_p1r_flocklab_online_feedback.py \
 	tests/test_p1r_opportunity_pair_replay.py \
 	tests/test_p1_semantic_contracts.py \
