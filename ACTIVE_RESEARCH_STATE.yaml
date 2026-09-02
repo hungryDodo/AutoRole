@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T16:09:00-07:00"
+updated_at: "2026-09-01T16:26:00-07:00"
 status: ACTIVE
-phase: P1R_DAPHNET_SELECTIVE_ENSEMBLE_FALLBACK
+phase: P1R_DAPHNET_PATIENT_CALIBRATION_OPPORTUNITY
 branch: research/p1-data-semantics-20260901
-head: 03e7f8165b29148b69a78d90696f06f7c9b5e160
+head: 5c0f42304a8705e662330afdaa15c239cda27824
 active_thesis: >-
   Dynamic high-rate responsibility assignment is the strongest surviving Daphnet opportunity.
   The retained exact-work decomposition shows that choosing one responsible body site per block
@@ -12,11 +12,11 @@ active_thesis: >-
   zero/all-site action family. Previous-best-site replay recovers 5.04% but only 4/6 subjects,
   proving useful persistence while leaving most opportunity inside the current four-second block.
   An exact-work one-second paid-prefix ceiling retains 14.03% improvement with 6/6 subject wins,
-  but forced direct/recurrent risk choices lose 4.82%/5.13% to the conservative envelope and both
-  lose to nested static. Their 33-38% seed disagreement exposes uncertainty-driven harmful
-  switching, while recurrence adds no value. The next bounded mechanism is cross-fitted ensemble
-  abstention: deviate from a legal train-selected baseline only when predicted improvement and
-  seed agreement pass outer-train calibration.
+  but forced direct/recurrent transfer fails and cross-fitted abstention recovers only 0.66% with
+  3/6 wins. Cross-subject prefix risk is therefore too unstable, while published FOG work and the
+  subject-specific static-site differences point to calibration. Five opened subjects have a
+  disjoint later recording—four event-bearing and one no-event control—so the next bounded test is
+  whether patient-calibrated static responsibility still leaves material dynamic opportunity.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -62,6 +62,7 @@ supported_claims:
   - Previous-best-site replay matches the current best site on 70.94% of blocks and gains 5.04% at exact work, but only 4/6 subjects win; four-second persistence is informative yet insufficient as the primary mechanism.
   - After paying one high-rate site-epoch for a one-second prefix, a label-aware remainder-site oracle retains 14.03% whole-arm gain with 6/6 subject wins and lowers remainder-only loss from 0.19081 to 0.15431 at exactly matched work.
   - Fixed direct/recurrent prefix-risk models lose 4.82%/5.13% to the conservative envelope with 0/6 subject wins, and recurrence is 0.30% worse than direct; high seed disagreement localizes failure to unstable forced switching rather than absent same-cut opportunity.
+  - Outer-cross-fitted ensemble abstention improves the legal nested reference by only 0.66% with 3/6 wins; it switches on 12.57% of blocks at 51.80% precision, so safe fallback helps but does not make cross-subject responsibility material.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -93,10 +94,11 @@ rejected_claims:
   - An absolute freeze-index paid-probe burst controller establishes a persistent role/resource claim: it gains only 0.21% over matched direct, wins 4/6 subjects, and worsens balanced error and onset delay relative to direct despite exact work.
   - Privileged previous-block best-site identity alone is a sufficient causal responsibility mechanism: it misses the 5/6 gate and leaves roughly two thirds of the single-site oracle improvement unrecovered.
   - The tested hidden-state model justifies a persistent responsibility claim: it is worse than the parameter-matched direct model and wins only 3/6 subject directions.
+  - Ensemble disagreement plus a cross-fitted margin/event gate is sufficient for the main cross-subject claim: it misses both the 5% and 5/6 gates despite exact work and a legal baseline.
   - Privileged previous-block best-site identity alone is a sufficient causal responsibility mechanism: it misses the 5/6 gate and leaves roughly two thirds of the single-site oracle improvement unrecovered.
 unresolved_claims:
-  - Whether seed disagreement and predicted risk margin can identify the subset of paid-prefix blocks where switching away from a legal static responsibility is safe and useful.
-  - Whether patient-specific calibration is required after a selective cross-subject policy, consistent with published subject-specific freeze-index findings.
+  - Whether a first-recording patient calibration removes the apparent dynamic responsibility opportunity on later independent recordings.
+  - If calibrated opportunity remains, whether a small patient-calibrated selective rule can outperform the patient-calibrated complete static/periodic control without using evaluation labels.
   - Whether responsibility-site choice needs subject calibration, recurrent local state, or cross-node messages after the strongest causal-global prior-history teacher is measured.
   - Whether held-duration persistent sensor faults plus static robust fusion provide a stronger fallback task if real event-triggered temporal allocation is saturated.
 latest_decisive_evidence_ids:
@@ -127,6 +129,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-daphnet-responsibility-persistence-20260901
   - autorole-p1r-daphnet-within-block-prefix-opportunity-20260901
   - autorole-p1r-daphnet-prefix-conditioned-teacher-20260901
+  - autorole-p1r-daphnet-selective-prefix-ensemble-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -290,31 +293,31 @@ method_sources:
     consequence: Treat nested static/whole control as an explicit fallback action and select the abstention rule only from cross-fitted outer-subject predictions, never from held outcomes.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: The direct ensemble contains a useful high-confidence subset even though forced switching is harmful on average.
-    smallest_test: Cross-fit the three fixed direct seeds over outer subjects, select one predeclared agreement/margin/event-probability abstention recipe, retrain on all outer subjects and fall back to the legal nested baseline on every uncertain held block.
-    stop_rule: Reject selective cross-subject responsibility if it fails 5% gain and 5/6 subject wins versus the nested train-selected whole control, or if any claimed saving comes from unequal work.
+    hypothesis: Patient-specific calibration selects a much stronger static responsibility, but later recordings still contain at least 10% dynamic within-block opportunity.
+    smallest_test: Use each subject's first recording only to select a complete control and prefix site, then measure a current-label prefix-remainder oracle on later disjoint recordings for subjects 1,2,3,5,6.
+    stop_rule: Do not build a personalized selector unless the calibrated opportunity gains 10%, wins at least 4/5 subjects and 3/4 event-bearing subjects, with exact work and no shared recording.
   - rank: 2
-    hypothesis: If selective cross-subject transfer fails, a short explicitly labeled patient-calibration phase can identify stable site responsibility without leaking evaluation episodes.
-    smallest_test: Freeze early source segments per subject for calibration and evaluate later disjoint segments with static, selective-direct and current-label ceilings, retaining no cross-boundary recurrent state.
-    stop_rule: Reject personalized responsibility if calibration leaves fewer than five event-bearing evaluation subjects or fails 5% paired gain over a patient-calibrated static site.
+    hypothesis: If calibrated opportunity survives, a simple patient-calibrated event/site rule can safely specialize the cross-subject model without end-to-end retraining.
+    smallest_test: Fit only a small risk-margin/threshold adapter on the first recording, freeze it, and compare on later recordings with the patient-calibrated complete control and no cross-recording recurrent state.
+    stop_rule: Reject personalized responsibility if the frozen adapter fails 5% gain with 4/5 wins or harms the no-event control.
   - rank: 3
     hypothesis: Persistent sensor loss, rather than native point missingness, creates a defensible allocation task when robust static fusion is insufficient.
     smallest_test: If the Daphnet ceiling fails, calibrate sensor-level fault duration from train/native missingness, hold severity/duration out, and compare a current-availability oracle with masked static robust fusion under exact K1 rich compute.
     stop_rule: Reject the fault route if the illegal availability-aware ceiling is below 10% or a static robust-fusion model removes all but 5% of the opportunity.
 current_experiment:
-  id: daphnet-selective-prefix-ensemble-v1
-  hypothesis: Ensemble agreement and cross-fitted risk margin can isolate beneficial responsibility switches and safely abstain to a legal train-selected whole baseline elsewhere.
-  failure_mechanism: The first legal rankers selected a site on every block despite 32.56-37.66% seed disagreement, causing unnecessary switches on no-event/static-saturated subjects; the GRU added capacity but not reliable information.
-  smallest_decisive_experiment: For each outer held subject, cross-fit only the fixed direct model seeds over the other five subjects; choose one recipe from agreement votes {2,3}, risk margins {0,0.0025,0.005,0.01,0.02} and prefix event-probability floors {0,0.25,0.5}, then retrain all outer data and execute that frozen recipe on the held subject.
-  information_set: Identical paid prefix features and inner-LOSO targets as the negative direct model; ensemble uncertainty and recipe fitting use outer subjects only. Held labels/losses choose neither baseline, threshold nor action.
-  primary_metric: Whole and remainder-only Brier loss versus the nested train-selected whole control, subject wins, switch coverage/precision, fallback rate, seed agreement, exact work and the conservative held-envelope diagnostic.
-  matched_baseline: One whole fixed/round-robin/periodic control selected by inner subject validation, with the nested static prefix control also reported; the held-best envelope is diagnostic only and cannot select the primary comparator.
-  criterion: Continue only for at least 5% gain and 5/6 wins versus the legal nested whole reference at exact work; otherwise move once to disjoint patient calibration or the held-fault route, not another model-capacity sweep.
-  maximum_pilot_cost: Three fixed direct models plus five-way outer cross-fitting per held subject, 160 CPU1 updates and a predeclared 30-rule abstention grid; no recurrent retraining, hyperparameter sweep, subjects 7-10, network, Q7 or hardware.
-  last_decision: FORCED_PREFIX_MODELS_REJECTED_DIRECT_MINUS_4P82_RECURRENT_MINUS_5P13_ZERO_OF_SIX
+  id: daphnet-patient-calibrated-responsibility-opportunity-v1
+  hypothesis: A first-recording patient calibration improves the static comparator but leaves material within-block site responsibility opportunity on later recordings.
+  failure_mechanism: Cross-subject models collapse toward thigh or make unstable switches because site risk and freeze-index scale vary by patient; an outer-subject ensemble cannot infer the held patient's stable site mapping from one prefix alone.
+  smallest_decisive_experiment: For subjects 1,2,3,5,6, train the shared decoder without the held subject, select the prefix site and strongest complete control using only the earliest recording, then score a current-label prefix-remainder oracle on all later recordings with no state crossing the boundary.
+  information_set: Calibration labels and counterfactual site losses are allowed only on the first recording; evaluation labels/losses are available only to the admission-ineligible opportunity oracle and scorer. Subjects 7-10 remain unopened.
+  primary_metric: Subject-balanced whole/remainder Brier loss, 5-subject and 4-event-subject wins, no-event control effect, calibrated control identity, exact site-epoch work and disjoint recording IDs.
+  matched_baseline: The single fixed/round-robin/periodic complete control selected on the calibration recording for each patient, plus the patient-calibrated static site; no evaluation-outcome envelope selects the primary reference.
+  criterion: Open one personalized adapter only for at least 10% gain, 4/5 overall wins and 3/4 event-bearing wins at exact work; otherwise close Daphnet as a primary route and execute the held-fault opportunity audit.
+  maximum_pilot_cost: One deterministic decoder/evaluator pass on already opened subjects 1,2,3,5,6, CPU1; no learner, sweep, subjects 7-10, network, Q7 or hardware.
+  last_decision: SELECTIVE_CROSS_SUBJECT_GAIN_0P66_PERCENT_THREE_OF_SIX_PIVOT_CALIBRATION
 hard_blockers: []
 independent_work_available:
-  - Implement the cross-fitted direct-ensemble abstention rule and legal nested whole comparator.
-  - If selective transfer fails, test one disjoint patient-calibration boundary before leaving Daphnet.
+  - Measure later-recording opportunity after first-recording patient calibration.
+  - If calibrated opportunity fails, pivot immediately to the strongest untested persistent-fault or adjacent route.
 next_action: >-
-  Commit the legal prefix-risk negative, then execute one cross-fitted selective-ensemble fallback pilot. Do not reopen recurrence or expand model capacity; use the result to decide patient calibration versus task pivot.
+  Commit the selective-ensemble negative, then run the disjoint-recording patient-calibration opportunity ceiling. Do not train another Daphnet model unless that ceiling passes its frozen gate.
