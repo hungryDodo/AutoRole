@@ -1,18 +1,18 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T12:08:00-07:00"
+updated_at: "2026-09-02T12:39:02-07:00"
 status: ACTIVE
-phase: P1R_EVENT_TRIGGERED_PERSISTENT_SPATIAL_CONTROL
+phase: P1R_CENSOR_AWARE_DISTRIBUTED_EVENT_ESTIMATION
 branch: research/p1-data-semantics-20260901
-head: dcc8ed364bad87c68891f165e184c2613cc2b692
+head: 5ec05b4ea5ae6f12af0999251a3b71a8ef8d79d3
 
 active_thesis: >-
   AutoRole targets homogeneous nRF52840 nodes with one shared quantized model that adapt sensing,
   compute, reporting, relaying, sleeping, and persistent responsibility from distinct local
   observations and paid messages. Smooth full-field reconstruction and several wearable/link
   routes did not support the broad claim. The active route is now narrower: establish whether a
-  localized moving event creates reproducible spatial scheduling value, then whether persistent,
-  phase-robust, finite-hop control retains that value at lower communication cost before testing a
-  learner, explicit role necessity, firmware, or energy. Native Freiburg coordinates are real;
+  localized moving event creates reproducible spatial scheduling value, then whether a
+  phase-robust finite-hop distributed estimator retains that value at lower communication cost
+  before testing a learner, explicit role necessity, firmware, or energy. Native Freiburg coordinates are real;
   event truth and the 5-NN radio layer are explicitly counterfactual/proxy semantics.
 
 current_route:
@@ -21,8 +21,8 @@ current_route:
   physical_graph: native_metric_coordinates
   radio_graph: symmetric_native_coordinate_5nn_proxy_not_measured_radio
   data_path_graph: lexicographic_BFS_tree_to_native_coordinate_medoid_H_le_3
-  admitted_mechanism: fixed_8_step_reporter_lease_as_phase_sensitive_strong_control_only
-  current_question: causal_local_event_triggered_reporter_renewal
+  admitted_mechanism: none_yet_fixed_8_and_raw_send_on_delta_are_strong_controls
+  current_question: censor_aware_signed_delta_sufficient_statistic_tree_aggregation
   strong_controls:
     - train_availability_weighted_static
     - deterministic_round_robin
@@ -53,6 +53,11 @@ supported_claims:
   - Only offset 0 passed; gain retention across offsets 0..7 was 82.95%, 38.03%, 45.98%, 51.28%, 57.24%, 62.31%, 67.31%, and 74.17% while frame reduction stayed near 84.7%.
   - Aggregate retention correlates -0.9969 with wait to the next fixed boundary, isolating response delay as the fixed-lease failure mechanism.
   - Fixed cadence still beats static task loss in every phase and remains a strong control, but not a phase-general solution.
+  - The fit-only local send-on-delta screen selected delta 64 after 288 fit rows; deltas 16/32/64 passed all eight fit phases, while delta 8 missed the communication guard.
+  - The frozen event-triggered arm improved task loss 36.52% over whole static and 39.69% over wrong coordinates, so causal spatial signal survives off-phase onsets.
+  - It nevertheless passed 0/8 phases: cadence-1 gain retention was 75.40%, frame reduction only 55.72%, and its frame bytes were 3.089x the same-case lowest-loss fixed-8 control.
+  - The same-uplink reset arm beat persistent cache (loss 0.36556 versus 0.39930; removed-gain -14.71%), rejecting stale positive cache as useful state.
+  - Candidate mean frame bytes split into 192275 uplink and 129374 assignment bytes; even a free assignment plane would leave only 72.96% reduction versus cadence-1, below the frozen 75% guard.
 
 rejected_claims:
   - Smooth native full-field reconstruction currently supports a dynamic role contribution.
@@ -62,12 +67,14 @@ rejected_claims:
   - Per-step moment compression is a communication improvement over sparse individual bids.
   - Fixed cadence value by itself establishes autonomous role intelligence or role necessity.
   - The eight-step fixed lease is phase-robust; only the exactly aligned phase passed the frozen robustness gate.
+  - Raw per-node send-on-delta plus repeated sink assignments is a phase-general communication-efficient mechanism.
+  - A sink cache that retains positive reports without explicit falling-edge information establishes useful persistent state.
   - Another threshold/cadence variant on the consumed FoG-STAR roster is the highest-value successor.
   - Runtime speedups establish sensing intelligence.
 
 unresolved_claims:
-  - Whether a train-fit local event trigger can recover off-phase onset loss without giving back the communication reduction.
-  - Whether persistent delivered-score/velocity state adds measurable value beyond the same event messages with state reset.
+  - Whether explicit falling-edge updates and non-transmission bounds can make persistent event state useful rather than stale.
+  - Whether signed-delta sufficient statistics can aggregate triggered innovations in-tree and beat the individual-uplink communication floor.
   - Whether a local sentinel/predicted-region wake control explains the task/work frontier without sink assignments.
   - Whether a legal local learner can approximate an admitted paid teacher without global telemetry.
   - Whether explicit slow responsibility state adds value over a matched recurrent/direct controller.
@@ -82,6 +89,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-finite-hop-v1-20260902
   - autorole-p1r-spatial-event-reporter-lease-v1-20260902
   - autorole-p1r-spatial-event-reporter-lease-phase-v1-20260902
+  - autorole-p1r-spatial-event-triggered-renewal-v1-20260902
 
 method_sources:
   - url: https://jmlr.org/papers/v9/krause08a.html
@@ -111,15 +119,24 @@ method_sources:
   - url: https://arxiv.org/abs/1511.04792
     supports: Error-covariance threshold policies have a theoretical basis for event-triggered remote estimation with drops.
     consequence: The next adaptive trigger should use causal uncertainty/innovation, not validation-tuned event phase.
+  - url: https://doi.org/10.1016/j.cja.2016.08.010
+    supports: A non-trigger is set-valued negative information and must be consumed by an event-matched estimator.
+    consequence: Add explicit falling-edge deltas and bounded silence semantics instead of holding stale positive cache entries.
+  - url: https://doi.org/10.1109/TAC.2023.3309373
+    supports: Event-based distributed estimation can separate local filters from synchronization and use low-rank messages under size constraints.
+    consequence: Aggregate local sufficient-statistic innovations rather than route thousands of independent one-byte reports.
+  - url: https://research.ibm.com/publications/impact-of-in-network-aggregation-on-target-tracking-quality-under-network-delays
+    supports: In-network sufficient-statistic aggregation can improve multihop tracking quality under delay.
+    consequence: Test signed-delta moments on the existing tree, while retaining exact top-k and fixed-cadence controls as prior art.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Local threshold crossings and score changes can trigger immediate reporter renewal, recovering the 1-7 step fixed-boundary delay while retaining quiet-period savings.
-    smallest_test: Fit one bounded local delta threshold on three fit seeds across all phases, then compare event-triggered persistent tracking with fixed-8, cadence-1, exact-top-k, sentinel, and same-message reset-state controls.
-    stop_rule: Reject event-triggered renewal if fewer than 7/8 phases retain 80% of cadence-1 gain, frame reduction is below 75%, or persistent-state removal returns less than 10% of the gain.
+    hypothesis: A trigger-matched estimator that aggregates signed local sufficient-statistic deltas can use falling edges and silence bounds while avoiding the irreducible cost of individually routed updates.
+    smallest_test: On fit tapes, select one of four deltas for a tree-aggregated old/new moment message; freeze it and compare persistent delta state, same-message current-only reset, raw individual triggers, fixed-8 moment/exact/sentinel, and wrong coordinates over all eight consumed phases.
+    stop_rule: Reject signed-delta aggregation if it does not beat the best fixed-8 whole arm on task without more frame bytes, retain 80% of cadence-1 gain in 7/8 phases, or show positive same-message state attribution.
   - rank: 2
     hypothesis: Distributed sentinel plus predicted-neighbor wake may remove the sink assignment bottleneck entirely.
-    smallest_test: If triggered sink renewal passes but is dominated on work, match rich actions and compare train-fit sentinels plus one-hop predicted-region wake on the same phase roster.
+    smallest_test: Match rich actions and compare train-fit sentinels plus one-hop predicted-region wake on the same phase roster, without a sink assignment plane.
     stop_rule: Drop sink assignment if local wake is task-noninferior with lower frame/listen work; treat the mechanism as prior art unless a distinct learned state adds value.
   - rank: 3
     hypothesis: After a legal causal teacher is phase-robust, a shared local recurrent policy can approximate its event belief and responsibility decisions without global telemetry.
@@ -127,25 +144,25 @@ ranked_hypotheses:
     stop_rule: Drop the learner or explicit-role claim if it cannot close a meaningful teacher gap or if matched direct recurrence is noninferior.
 
 current_experiment:
-  id: local-event-triggered-persistent-reporter-renewal-v1
-  hypothesis: Train-fit local innovation events can renew reporter assignments immediately and make the spatial task phase-robust without cadence-1 communication.
-  failure_mechanism: Fixed cadence preserves task only when onset aligns; retention is almost perfectly determined by wait to the next update boundary.
-  smallest_decisive_experiment: Fit a small local score-change threshold roster on three fit seeds and offsets 0..7, then freeze one rule for the five consumed validation seeds and all eight phases.
-  information_set: Each node uses only its own current available uint8 score and local transmit history; the sink uses only delivered one-byte updates, their age, public coordinates, and its prior tracker state.
-  primary_metric: Full active-step event-mass loss, phase-wise cadence-1 gain retention, and same-message persistent-state removed-gain.
+  id: signed-delta-sufficient-statistic-event-aggregation-v1
+  hypothesis: Signed old/new spatial moments preserve the useful event indicator while in-tree aggregation removes the individual-uplink floor and explicit falling edges prevent stale positive state.
+  failure_mechanism: The raw event arm omits falling-edge clears, ignores informative silence, routes 3279 mean local events individually, and repeats K sink assignments at roughly 600 update cuts.
+  smallest_decisive_experiment: Fit at most four delta codes on fit-only phase tapes, then run one 2x2 decoder/aggregation diagnostic across the frozen 120 validation groups with raw-event and fixed-8 strong controls.
+  information_set: Each node uses only its current local code and last reported code; intermediate nodes add signed old/new moments; the sink uses only the delivered aggregate, public quantized coordinates, and its prior aggregate state.
+  primary_metric: Full active-step event-mass loss, phase-wise cadence-1 gain retention, same-message state removal, and whole-arm dominance against the best fixed-8 task control.
   work_metrics: [origin_payload_bytes, relay_payload_byte_hops, tx_frame_bytes, rx_frame_bytes, attempts, retries, rich_sensing_actions, action_churn]
-  matched_baselines: [static, round_robin, cadence_1_moment, fixed_8_moment, fixed_8_exact_topk, fixed_8_sentinel, same_message_reset_state]
-  criterion: Fit without validation outcomes; require at least 7/8 phases with task gain at least 10%, cadence-1 retention at least 80%, frame reduction at least 75%, and at least 10% aggregate gain removed by the same-message reset-state ablation.
-  maximum_pilot_cost: At most four local delta thresholds on 3 fit seeds x 8 phases, then one consumed-validation replay; no fresh/test, large sweep, learner, simulator, firmware, board, or PPK2 action.
-  last_decision: REJECT_PHASE_GENERAL_FIXED_LEASE_GO_EVENT_TRIGGERED_RENEWAL
+  matched_baselines: [static, round_robin, cadence_1_moment, fixed_8_moment, fixed_8_exact_topk, fixed_8_sentinel, raw_individual_event_trigger, same_message_current_only_reset, wrong_coordinate]
+  criterion: Fit without validation outcomes; require at least 7/8 phases with at least 10% static task gain, 80% cadence-1 retention, at least 5% gain over the lowest-loss fixed-8 control, no more frame bytes than that whole control, and positive same-message state attribution.
+  maximum_pilot_cost: One four-delta fit on 3 seeds x 8 phases and one consumed-validation replay; no fresh/test, broad sweep, learner, simulator, firmware, board, or PPK2 action.
+  last_decision: REJECT_EVENT_TRIGGERED_RENEWAL_GO_CENSOR_AWARE_DISTRIBUTED_AGGREGATION_DIAGNOSTIC
 
 hard_blockers: []
 independent_work_available:
-  - Implement node-local threshold-crossing/change messages with no global trigger or hidden event access.
-  - Fit at most four delta thresholds on fit tapes across every onset phase before touching validation outcomes.
-  - Reuse identical triggered uplink messages for the persistent and reset-state decoders and retain fixed-8/exact/sentinel whole-arm controls.
+  - Implement explicit rising/falling signed local weight deltas and exact additive old/new spatial moments on the existing tree.
+  - Reuse identical aggregate messages for persistent and current-only decoders and retain raw-individual/fixed-8 controls.
+  - Fit only four deltas on fit tapes before a single phase-complete consumed-validation diagnostic.
 
 next_action: >-
-  Implement the bounded local event-trigger and sink cache with strict current-local/delivered-message
-  cuts, fit one threshold without validation outcomes, run one phase-complete replay, and self-review
-  persistence attribution and task/work frontiers before any learner or role-necessity experiment.
+  Implement the bounded signed-delta old/new moment codec and causal tree aggregation, add explicit
+  falling-edge and silence tests, then run a fit-only threshold screen and one phase-complete paired
+  diagnostic before considering distributed wake, any learner, or a role-necessity experiment.
