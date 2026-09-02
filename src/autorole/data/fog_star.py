@@ -170,7 +170,11 @@ def parse_development_csv(
         fog = _integer(row[26], "fog")
         session = _integer(row[29], "sessionID")
         task = _integer(row[30], "taskID")
-        if not np.isfinite(timestamp) or activity not in range(1, 8) or fog not in (0, 1):
+        # The record README documents activities 1..7, while the author notebook
+        # explicitly drops ``activity == 0`` before activity-specific analyses.
+        # Preserve that native unannotated state for the FoG task instead of
+        # silently dropping otherwise valid sensor/label rows.
+        if not np.isfinite(timestamp) or activity not in range(0, 8) or fog not in (0, 1):
             raise ValueError("FoG-STAR timestamp or label is invalid")
         if session < 1 or task not in range(1, 8):
             raise ValueError("FoG-STAR session or task is invalid")
@@ -293,7 +297,7 @@ def profile_fog_star_development(data: FogStarData) -> dict[str, object]:
         "splits": rows,
         "nodes": node_rows,
         "activity_counts": {
-            str(value): int(np.count_nonzero(data.activities == value)) for value in range(1, 8)
+            str(value): int(np.count_nonzero(data.activities == value)) for value in range(0, 8)
         },
         "severity_counts": {
             str(value): int(np.count_nonzero(data.severity == value)) for value in range(1, 4)

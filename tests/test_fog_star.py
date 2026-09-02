@@ -65,11 +65,13 @@ def test_parser_skips_test_outcomes_before_numeric_decode() -> None:
 def test_parser_preserves_native_nan_and_contiguous_reset_semantics() -> None:
     rows = [_row(subject=3, timestamp=index / 60) for index in range(3)]
     rows[1][1] = "nan"
+    rows[2][25] = "0"
     data = parse_development_csv(
         _csv(rows), expected_rows=3, require_full_subject_roster=False,
     )
 
     assert np.isnan(data.values[1, 0, 0])
+    assert data.activities.tolist() == [1, 1, 0]
     assert data.segment_ids.tolist() == [0, 0, 0]
     assert data.segment_steps.tolist() == [0, 1, 2]
 
