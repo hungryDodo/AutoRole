@@ -23,6 +23,13 @@ the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The val
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery
 metrics, and non-writing Task-B CLI are unit tests in `test_p1r_task_b.py`.
 
+The spatial-event opportunity unit tests use synthetic fixtures to lock train-only robust
+calibration, reserved-test poison invariance, native-coordinate density interventions, seeded
+moving-Gaussian truth, the next-step causal decision cut, wrong-coordinate and illegal-oracle
+boundaries, source-scoped gates, matched analytic work, and a non-writing CLI. The explicit pilot
+uses public Intel/Freiburg files only after a clean-tree source-identity check; it is not a unit-test
+workload and cannot establish native-event, finite-hop, energy, latency, role, or hardware claims.
+
 FoG-STAR source identity, outcome-blind subject routing, native NaN retention and reset-safe
 development parsing are unit tests in `test_fog_star.py`. They use synthetic CSV rows and never
 open the retained test-subject outcomes; real-source profiling is an explicit evidence command.

@@ -1,0 +1,152 @@
+schema: autorole.spatial-event-opportunity-pilot.v1
+task_id: native-coordinate-moving-gaussian-rich-sensing-v1
+description: >-
+  Development-only opportunity screen for homogeneous fixed nodes. Every node observes one
+  low-cost local innovation at step t and an idealized coordinator receives one padded byte per
+  node; it assigns the same fixed rich-sensing budget for step t+1. Moving Gaussian events are
+  superimposed on either real validation innovations or train-resampled innovations, while native
+  coordinates and native missingness are retained. This is a controlled counterfactual opportunity
+  screen, not native-event, finite-hop, radio, latency, energy, or deployment evidence.
+
+sources:
+  intel_lab:
+    channel: temperature
+    coordinate_semantics: native_metric_xy
+    availability: native_validation_observed_mask_after_train_fit_robust_screen
+    quality_boundary: official_source_disclaims_accuracy_and_contains_extreme_sensor_faults
+    files:
+      data_txt: {bytes: 150910946, sha256: 21d156880db48eb140390beffc18b017282777cdc41e30e665072544ecf0913e}
+      mote_locs_txt: {bytes: 552, sha256: 3865c0263110c24c40e3377690cecaa552e0575cf56cdb9f5f8bd17130b6bf04}
+      connectivity_txt: {bytes: 82677, sha256: 267a2bf3fcfb911df7e6746a9aee38bfbdd124caa566e05d2466d8a11666a6d8}
+  freiburg_weather:
+    channel: Ta_deg_C
+    coordinate_semantics: native_local_east_north_meters
+    availability: native_validation_observed_only_source_imputation_remains_unavailable
+    quality_boundary: no_native_event_label
+    files:
+      data_csv: {bytes: 38521975, sha256: 75041f47a24327a6742fbbfa4d117d8b17fad6447d63cb997f18c7380da60c78}
+      metadata_csv: {bytes: 9135, sha256: 57c29aab2ab66ef91cd426f631a58e2ec80d8a49150822d53835e2fb019883f2}
+
+split:
+  calibration: train_only
+  evaluation: validation_only
+  test_partition_used: false
+  first_validation_step_is_reset_only: true
+
+preprocessing:
+  node_center: train_median
+  node_value_scale: train_mad_times_1_4826
+  innovation_center: train_median
+  innovation_scale: train_mad_times_1_4826
+  minimum_scale: 1.0e-6
+  minimum_train_clean_innovation_pairs_per_node: 32
+  train_fit_value_outlier_abs_z: 4.0
+  evaluation_innovation_clip_abs_z: 4.0
+  no_imputation_as_truth: true
+
+event_process:
+  spatial_kernel: gaussian_rbf_on_native_xy
+  sigma: median_native_fourth_neighbor_distance
+  peak_amplitudes_in_train_innovation_sigma: [4.0, 6.0]
+  duration_steps: 16
+  period_steps: 64
+  first_start_step: 16
+  center_start: deterministic_native_node
+  motion_speed_sigma_per_step: 0.125
+  boundary: reflect_native_axis_aligned_extent
+  signs: alternating_positive_negative
+  fit_seeds: [202609201, 202609211, 202609219]
+  validation_seeds: [202609223, 202609233, 202609241, 202609251, 202609263]
+  background_resample_seed: 202609227
+  wrong_coordinate_seed: 202609229
+
+density:
+  rosters: [native_full, geometry_farthest_half]
+  half_selection: deterministic_farthest_point_from_native_centroid
+  event_trajectory_shared_before_density_subsetting: true
+
+budgets:
+  - id: fixed_k_4
+    kind: fixed_k
+    value: 4
+  - id: fixed_fraction_20pct
+    kind: fixed_fraction
+    value: 0.20
+
+information_cut:
+  decision: choose rich reporters for target step t_plus_1
+  legal_local_input: own_available_clipped_innovation_at_t
+  coordinator_input: delivered_one_byte_local_scores_at_t
+  forbidden: [target_step_signal, future_background, test_values, hidden_missingness_outcome]
+
+bid_protocol:
+  payload_bytes: 1
+  score: absolute_clipped_local_innovation_plus_event
+  finite_code_range: [0, 254]
+  unavailable_code: 255
+  decoded_score_range: [0.0, 10.0]
+  maximum_score_derivation: evaluation_background_clip_4_plus_maximum_event_peak_6
+
+arms:
+  static: fit_seed_event_mass_times_train_availability_optimal_fixed_subset
+  periodic: deterministic_round_robin
+  local_direct: current_local_score_top_k_for_next_step
+  spatial_tracker: current_score_centroid_plus_causal_velocity_on_native_coordinates
+  wrong_coordinate_control: same_tracker_with_frozen_coordinate_permutation
+  privileged_causal_ceiling: current_hidden_event_signal_for_next_step
+  illegal_action_oracle: target_step_hidden_event_signal_top_k
+  whole_arm_reference: lower_loss_of_static_and_periodic
+
+metric:
+  primary: one_minus_selected_event_mass_over_target_step_top_k_event_mass
+  secondary:
+    - active_step_region_hit_rate
+    - selected_region_fraction
+    - nearest_reporter_to_center_distance_over_sigma
+    - per_quadrant_loss
+    - action_change_rate
+    - mean_reporter_dwell_steps
+  denominator: every_active_target_step_no_posthoc_event_selection
+
+work:
+  legal_and_control_arms:
+    low_rate_sensing_attempts_per_step: all_roster_nodes
+    bid_payload_bytes_per_step: all_roster_nodes
+    rich_sensing_actions_per_step: budget_k
+    static_and_periodic_bid_bytes_are_dummy_padding: true
+  costs_are_analytic_counts_not_energy_or_latency: true
+  coordinator_transport_is_idealized_not_finite_hop: true
+
+native_change_diagnostic:
+  threshold_abs_standardized_innovation: 4.0
+  report: [event_cells, positive_windows, temporal_jaccard, spatial_pair_distance_ratio]
+  admission_eligible: false
+
+gate:
+  minimum_oracle_gain_vs_whole_reference: 0.15
+  minimum_legal_gain_vs_whole_reference: 0.10
+  minimum_legal_case_fraction: 0.75
+  require_positive_legal_gain_both_backgrounds: true
+  minimum_tracker_gain_over_wrong_coordinates_for_spatial_claim: 0.05
+  require_both_sources_or_explicit_source_rejection: true
+  if_spatial_tracker_passes: promote_paid_finite_hop_spatial_value_pilot
+  if_only_local_direct_passes: narrow_to_local_event_gating_without_spatial_claim
+  if_no_legal_arm_passes: reject_counterfactual_task_and_research_real_labelled_spatial_source
+
+method_sources:
+  - https://jmlr.org/papers/v9/krause08a.html
+  - https://arxiv.org/abs/2104.04335
+  - https://arxiv.org/abs/2607.15235
+
+boundaries:
+  development_only: true
+  synthetic_event_truth: true
+  native_event_claim: false
+  radio_or_data_path_graph_claim: false
+  role_necessity_claim: false
+  measured_energy_or_latency: false
+  learner_or_simulator_used: false
+  hardware_used: false
+  idealized_coordinator_transport_used: true
+
+output_json: outputs/p1r_spatial/spatial_event_opportunity_pilot_v1.json
