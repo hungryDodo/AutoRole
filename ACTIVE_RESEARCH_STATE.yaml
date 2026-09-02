@@ -1,168 +1,128 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T12:39:02-07:00"
-status: ACTIVE
-phase: P1R_CENSOR_AWARE_DISTRIBUTED_EVENT_ESTIMATION
+updated_at: "2026-09-02T13:48:01-07:00"
+status: PIVOTED
+phase: P1R_BATTLEDIM_CORRELATED_INNOVATION_GRAPH_SIGNATURE
 branch: research/p1-data-semantics-20260901
-head: 5ec05b4ea5ae6f12af0999251a3b71a8ef8d79d3
+head: b9c1150f868a26acc93f390d8a0d5f1bd93b4cb0
 
 active_thesis: >-
-  AutoRole targets homogeneous nRF52840 nodes with one shared quantized model that adapt sensing,
-  compute, reporting, relaying, sleeping, and persistent responsibility from distinct local
-  observations and paid messages. Smooth full-field reconstruction and several wearable/link
-  routes did not support the broad claim. The active route is now narrower: establish whether a
-  localized moving event creates reproducible spatial scheduling value, then whether a
-  phase-robust finite-hop distributed estimator retains that value at lower communication cost
-  before testing a learner, explicit role necessity, firmware, or energy. Native Freiburg coordinates are real;
-  event truth and the 5-NN radio layer are explicitly counterfactual/proxy semantics.
+  AutoRole seeks a defensible mechanism by which homogeneous, resource-constrained sensing nodes
+  use causal local history and paid messages to adapt sensing, reporting, relaying, compute, sleep,
+  or persistent responsibility. The active question is deliberately narrower than a role claim:
+  on a real labelled hydraulic-leak task, can fixed deployed pressure nodes dynamically select a
+  small, communication-bounded set of reports whose spatial response pattern improves detection
+  and localization over strong topology-aware static placements? A learner, explicit slow role,
+  nRF52840 deployment, radio, latency, and energy claims remain downstream of mechanism admission.
 
 current_route:
-  primary_source: freiburg_weather
-  control_source: intel_lab
-  physical_graph: native_metric_coordinates
-  radio_graph: symmetric_native_coordinate_5nn_proxy_not_measured_radio
-  data_path_graph: lexicographic_BFS_tree_to_native_coordinate_medoid_H_le_3
-  admitted_mechanism: none_yet_fixed_8_and_raw_send_on_delta_are_strong_controls
-  current_question: censor_aware_signed_delta_sufficient_statistic_tree_aggregation
+  primary_source: battledim_ltown_2018_development
+  source_semantics: hypothetical_benchmark_with_labelled_leaks_and_nominal_hydraulic_topology
+  fit_boundary: first_8_chronological_2018_leak_identities
+  validation_boundary: last_6_chronological_2018_leak_identities_consumed_once
+  unopened_boundary: battledim_2019
+  sensing: all_33_pressure_nodes_each_5_minute_step
+  adaptive_axis: reporting_only
+  physical_graph: nominal_EPANET_hydraulic_topology_not_measured_radio
+  current_question: distributed_budgeted_priority_reporting_with_graph_signature_decoding
   strong_controls:
-    - train_availability_weighted_static
-    - deterministic_round_robin
-    - train_fit_fixed_sentinel_tracker
-    - routed_individual_u8_bids
-    - exact_in_network_top_k
-    - cadence_1_spatial_moment_direct
+    - fit_event_static_K4
+    - topology_K_center_K4
+    - topology_K_median_K4
+    - illegal_all_node_diagnostic
+    - one_week_earlier_placebo
   later_only_if_admitted:
-    - legal_local_recurrent_controller
-    - matched_fast_direct_controller
+    - causal_local_or_finite_hop_learner
+    - matched_direct_controller
     - explicit_slow_responsibility_state
-    - int8_AOT_and_board_replay
+    - int8_AOT_runtime_and_board_replay
 
 supported_claims:
-  - P1 O2-lite failed all four native Task-A comparisons; this rejects that implementation, not every causal teacher.
-  - Smooth native full-field reconstruction is closed as the primary task after the state-space successor was strongly negative.
-  - Intel has only 22.06% usable validation innovation pairs after train-only screening; Freiburg retains 41/41 nodes and 99.36%.
-  - Neither source has a trustworthy native localized-event label; native extreme innovations are weakly spatial with pair-distance ratios 0.941/0.965.
-  - On the controlled moving-event task, Freiburg one-byte local-direct improves the whole static/round reference 55.07% and spatial tracking improves it 38.53%; Intel supports local gating but not spatial tracking.
-  - The paid finite-hop v1 moment tree preserves task value: 46.86% gain over static/round, 99.94% ideal-tracker gain retained, and 45.71% gain over wrong coordinates.
-  - Per-step moment aggregation failed communication: TX+RX bytes were 1.76% above routed individual bids and 0/5 seeds passed; assignment traffic was 46.09% of its bytes.
-  - Fit-only selection chose cadence 8 with 91.19% mean task-gain retention and 86.95% frame-byte reduction on three fit seeds; 2/3 fit seeds passed all guards.
-  - The frozen 8-step lease passed 4/5 consumed validation seeds across three unique effective cells: 40.08% task gain, 82.95% cadence-1 gain retained, 84.60% frame-byte reduction, and 39.95% gain over wrong coordinates.
-  - Validation seed 202609263 failed all three cells and retained only 68.49% of cadence-1 gain, so the result is not uniform.
-  - The same-cadence moment codec adds little: mean paired frame reduction versus routed bids is 4.74%, while exact top-k has lower aggregate loss/bytes (0.37122/95998 versus 0.37642/108342) and dominates 18/30 cells.
-  - A same-cadence fixed-sentinel control remains on the frontier at loss 0.51162 and 45234 mean frame bytes.
-  - The no-refit phase audit reproduced all 120 aligned parent rows exactly and evaluated 960 rows over offsets 0..7.
-  - Only offset 0 passed; gain retention across offsets 0..7 was 82.95%, 38.03%, 45.98%, 51.28%, 57.24%, 62.31%, 67.31%, and 74.17% while frame reduction stayed near 84.7%.
-  - Aggregate retention correlates -0.9969 with wait to the next fixed boundary, isolating response delay as the fixed-lease failure mechanism.
-  - Fixed cadence still beats static task loss in every phase and remains a strong control, but not a phase-general solution.
-  - The fit-only local send-on-delta screen selected delta 64 after 288 fit rows; deltas 16/32/64 passed all eight fit phases, while delta 8 missed the communication guard.
-  - The frozen event-triggered arm improved task loss 36.52% over whole static and 39.69% over wrong coordinates, so causal spatial signal survives off-phase onsets.
-  - It nevertheless passed 0/8 phases: cadence-1 gain retention was 75.40%, frame reduction only 55.72%, and its frame bytes were 3.089x the same-case lowest-loss fixed-8 control.
-  - The same-uplink reset arm beat persistent cache (loss 0.36556 versus 0.39930; removed-gain -14.71%), rejecting stale positive cache as useful state.
-  - Candidate mean frame bytes split into 192275 uplink and 129374 assignment bytes; even a free assignment plane would leave only 72.96% reduction versus cadence-1, below the frozen 75% guard.
+  - The hash-bound 2018 BattLeDIM adapter loads 105120 five-minute rows, 33 pressure sensors, a nominal 785-node/909-link hydraulic graph, and 14 labelled leak trajectories (6 abrupt, 8 incipient).
+  - Leak-identity splitting uses the first 8 chronological 2018 events for fitting and the final 6 for development validation; 2019 has not been opened.
+  - The first formal causal local-innovation pilot selected EWMA alpha 0.01 and a threshold producing exactly 4.0 reports/step on fit data.
+  - On the six validation leaks, that candidate localized at 17.0 mean hydraulic hops versus 15.5 for topology K-center K4, a -9.68% gain with only 2/6 events reaching 15%; the reporting mechanism is rejected.
+  - The same candidate reduced censored detection delay from 13.83 to 5.5 five-minute steps with zero failures, and its true-minus-placebo gain was +18.30%; useful event-specific signal exists despite failed localization.
+  - Mean validation reporting was 4.075 reports/step, but p95 was 29 and the peak was all 33 nodes; correlated/common-mode pressure changes defeat an independent local threshold.
+  - A post-result engineering-only graph-response diagnostic changed candidate localization from 17.0 to 13.33 mean hops versus 16.5 for topology K-center, suggesting decoder mismatch is material; it is not retained evidence or an admitted result.
 
 rejected_claims:
-  - Smooth native full-field reconstruction currently supports a dynamic role contribution.
-  - Intel or Freiburg native innovation extremes are trustworthy localized-event labels.
-  - The ideal coordinator, geometry proxy, or analytic no-contention work is measured radio, latency, energy, or deployment evidence.
-  - Exact top-k, tree aggregation, or the nine-byte moment codec alone is novel.
-  - Per-step moment compression is a communication improvement over sparse individual bids.
-  - Fixed cadence value by itself establishes autonomous role intelligence or role necessity.
-  - The eight-step fixed lease is phase-robust; only the exactly aligned phase passed the frozen robustness gate.
-  - Raw per-node send-on-delta plus repeated sink assignments is a phase-general communication-efficient mechanism.
-  - A sink cache that retains positive reports without explicit falling-edge information establishes useful persistent state.
-  - Another threshold/cadence variant on the consumed FoG-STAR roster is the highest-value successor.
-  - Runtime speedups establish sensing intelligence.
+  - P1 O2-lite establishes causal headroom for smooth native full-field reconstruction.
+  - Freiburg synthetic-event signed-delta aggregation is communication-efficient after counting its rich data plane; native common shocks dominate and the source lacks native event labels.
+  - BattLeDIM independent local seasonal-innovation thresholding is a localization- or communication-admissible mechanism.
+  - A nominal hydraulic graph is a measured radio topology, and report count is measured bytes, latency, energy, or deployment cost.
+  - Faster leak detection by itself establishes adaptive collaboration, role differentiation, or system-level benefit.
+  - The illegal all-node oracle or post-hoc graph decoder is deployable evidence.
 
 unresolved_claims:
-  - Whether explicit falling-edge updates and non-transmission bounds can make persistent event state useful rather than stale.
-  - Whether signed-delta sufficient statistics can aggregate triggered innovations in-tree and beat the individual-uplink communication floor.
-  - Whether a local sentinel/predicted-region wake control explains the task/work frontier without sink assignments.
-  - Whether a legal local learner can approximate an admitted paid teacher without global telemetry.
-  - Whether explicit slow responsibility state adds value over a matched recurrent/direct controller.
-  - Whether a later result transfers from controlled Gaussian events to a real labelled spatial-event source.
+  - Whether a train-fitted graph response/dictionary decoder produces robust case-wise localization rather than aggregate-only improvement.
+  - Whether a distributed priority or timer contention rule can cap reporting near K without free global top-K telemetry.
+  - Whether non-transmission and suppressed contenders can be used as censoring information without hidden outcomes.
+  - Whether explicit common-mode estimation needs paid sentinels or can be absorbed by competitive ranking.
+  - Whether a reporting mechanism survives held-out 2019 identities after a single frozen development decision.
+  - Whether an admitted reporting mechanism needs persistent responsibility state beyond matched direct recurrence.
 
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
   - autorole-p1r-task-b-fault-recovery-validation-20260901
-  - autorole-p1r-fogstar-event-triggered-router-20260902
-  - autorole-p1r-spatial-event-opportunity-v2-20260902
-  - autorole-p1r-spatial-event-finite-hop-v1-20260902
-  - autorole-p1r-spatial-event-reporter-lease-v1-20260902
-  - autorole-p1r-spatial-event-reporter-lease-phase-v1-20260902
   - autorole-p1r-spatial-event-triggered-renewal-v1-20260902
+  - autorole-p1r-battledim-reporting-opportunity-v1-20260902
 
 method_sources:
-  - url: https://jmlr.org/papers/v9/krause08a.html
-    supports: Mutual-information placement is a strong static sensor-selection baseline.
-    consequence: Keep train-fitted placement rather than an arbitrary static subset.
-  - url: https://arxiv.org/abs/2104.04335
-    supports: Spatial propagation helps quickest detection but is sensitive to model mismatch.
-    consequence: Preserve wrong-coordinate and phase/motion mismatch controls.
-  - url: https://arxiv.org/abs/2607.15235
-    supports: Fixed sentinels with local Kalman/GLR detection and wake-up are a current direct baseline.
-    consequence: Treat sentinel wake as prior-art control, not an AutoRole novelty.
-  - url: https://www.usenix.org/legacy/publications/library/proceedings/osdi02/tech/full_papers/madden/madden_html/paperhtml.html
-    supports: Decomposable in-network tree aggregation is established WSN infrastructure.
-    consequence: Do not claim novelty from aggregation alone.
-  - url: https://doi.org/10.1016/j.jss.2010.10.018
-    supports: Exact distributed top-k monitoring is established.
-    consequence: Keep exact top-k as a strong task/work control.
-  - url: https://doi.org/10.1155/2012/515906
-    supports: Predicted-region activation uses tracking, monitoring, sleeping, and local wake messages.
-    consequence: Compare any persistent lease with predictive wake rather than with weak periodic controls only.
-  - url: https://doi.org/10.1109/TMC.2012.44
-    supports: Prediction-based sleep scheduling explicitly trades wake accuracy against duty-cycle cost.
-    consequence: Report onset loss and fit scheduling rules away from evaluation outcomes.
-  - url: https://arxiv.org/abs/1009.2997
-    supports: Target-tracking sensor scheduling is a POMDP tradeoff between estimation and activation cost.
-    consequence: Treat fixed cadence as one policy point and retain matched action/cost frontiers.
-  - url: https://arxiv.org/abs/1511.04792
-    supports: Error-covariance threshold policies have a theoretical basis for event-triggered remote estimation with drops.
-    consequence: The next adaptive trigger should use causal uncertainty/innovation, not validation-tuned event phase.
-  - url: https://doi.org/10.1016/j.cja.2016.08.010
-    supports: A non-trigger is set-valued negative information and must be consumed by an event-matched estimator.
-    consequence: Add explicit falling-edge deltas and bounded silence semantics instead of holding stale positive cache entries.
-  - url: https://doi.org/10.1109/TAC.2023.3309373
-    supports: Event-based distributed estimation can separate local filters from synchronization and use low-rank messages under size constraints.
-    consequence: Aggregate local sufficient-statistic innovations rather than route thousands of independent one-byte reports.
-  - url: https://research.ibm.com/publications/impact-of-in-network-aggregation-on-target-tracking-quality-under-network-delays
-    supports: In-network sufficient-statistic aggregation can improve multihop tracking quality under delay.
-    consequence: Test signed-delta moments on the existing tree, while retaining exact top-k and fixed-cadence controls as prior art.
+  - url: https://battledim.ucy.ac.cy/?page_id=30
+    supports: BattLeDIM provides labelled L-Town leak-detection data and benchmark methodology.
+    consequence: Use labelled leak identities and nominal hydraulic topology while stating the hypothetical-network boundary.
+  - url: https://zenodo.org/records/4017659
+    supports: The official BattLeDIM archive provides the CC-BY-4.0 2018/2019 datasets.
+    consequence: Bind the adapter to exact source files and keep 2019 unopened until a frozen evaluation.
+  - url: https://doi.org/10.1016/j.watres.2023.120313
+    supports: Graph-signal methods are a relevant strong baseline for pressure-sensor placement in water networks.
+    consequence: Retain topology-aware K-center/K-median and add a train-fitted graph-response decoder.
+  - url: https://arxiv.org/abs/2110.06372
+    supports: Graph interpolation and dictionary representations can localize leaks from spatial pressure patterns.
+    consequence: Compare selectors under a common graph-signature decoder instead of scoring only the maximum residual sensor.
+  - url: https://arxiv.org/abs/1902.09825
+    supports: Event-triggered distributed Bayesian filtering treats transmissions and predictive divergence jointly.
+    consequence: Model suppression/non-transmission as causal information rather than holding stale positives.
+  - url: https://doi.org/10.3390/s7040437
+    supports: Send-on-delta/area triggering addresses noise-driven transmissions in wireless sensing.
+    consequence: Treat independent thresholding as a baseline and test bounded competitive reporting under correlated shocks.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A trigger-matched estimator that aggregates signed local sufficient-statistic deltas can use falling edges and silence bounds while avoiding the irreducible cost of individually routed updates.
-    smallest_test: On fit tapes, select one of four deltas for a tree-aggregated old/new moment message; freeze it and compare persistent delta state, same-message current-only reset, raw individual triggers, fixed-8 moment/exact/sentinel, and wrong coordinates over all eight consumed phases.
-    stop_rule: Reject signed-delta aggregation if it does not beat the best fixed-8 whole arm on task without more frame bytes, retain 80% of cadence-1 gain in 7/8 phases, or show positive same-message state attribution.
+    hypothesis: A graph-response decoder plus distributed priority contention can preserve the event-specific detection signal while eliminating common-mode report storms and outperforming topology-aware static K4 localization.
+    smallest_test: Fit graph kernel/dictionary scale and timer quantization on 8 fit leaks; replay 6 consumed validation leaks with a hard K4 completion budget, causal local scores, collisions/ties, and the same decoder for dynamic and static selectors.
+    stop_rule: Reject this mechanism unless aggregate localization improves at least 15% over every whole static control, at least 5/6 leaks improve by 15%, detection is noninferior, report p95 and peak are bounded by the declared protocol, and true-event specificity exceeds placebo.
   - rank: 2
-    hypothesis: Distributed sentinel plus predicted-neighbor wake may remove the sink assignment bottleneck entirely.
-    smallest_test: Match rich actions and compare train-fit sentinels plus one-hop predicted-region wake on the same phase roster, without a sink assignment plane.
-    stop_rule: Drop sink assignment if local wake is task-noninferior with lower frame/listen work; treat the mechanism as prior art unless a distinct learned state adds value.
+    hypothesis: If competitive ranking still follows common shocks, paid fixed sentinels can broadcast a delayed common-factor estimate that makes residual innovations spatially discriminative.
+    smallest_test: Add one causal prior-step sentinel summary using the fit-selected topology K-center nodes and compare identical K4 contention with and without that paid message.
+    stop_rule: Drop common-factor messaging if it does not improve case-wise localization enough to repay its extra reports or if same-step privileged subtraction is required.
   - rank: 3
-    hypothesis: After a legal causal teacher is phase-robust, a shared local recurrent policy can approximate its event belief and responsibility decisions without global telemetry.
-    smallest_test: Distill only the admitted teacher's local value/ranking targets and compare with a matched direct recurrent controller under identical messages and budgets.
-    stop_rule: Drop the learner or explicit-role claim if it cannot close a meaningful teacher gap or if matched direct recurrence is noninferior.
+    hypothesis: If localization stays saturated, the robust value is fault/leak detection latency rather than dynamic spatial assignment.
+    smallest_test: Reframe the same frozen leak roster as time-to-detection under matched false-alarm/report budgets and compare static redundancy, analytic event-triggering, and direct adaptive reporting.
+    stop_rule: Pivot only if detection gains are stable across leak identities and severity while localization remains non-admissible; do not preserve a role claim without necessity evidence.
 
 current_experiment:
-  id: signed-delta-sufficient-statistic-event-aggregation-v1
-  hypothesis: Signed old/new spatial moments preserve the useful event indicator while in-tree aggregation removes the individual-uplink floor and explicit falling edges prevent stale positive state.
-  failure_mechanism: The raw event arm omits falling-edge clears, ignores informative silence, routes 3279 mean local events individually, and repeats K sink assignments at roughly 600 update cuts.
-  smallest_decisive_experiment: Fit at most four delta codes on fit-only phase tapes, then run one 2x2 decoder/aggregation diagnostic across the frozen 120 validation groups with raw-event and fixed-8 strong controls.
-  information_set: Each node uses only its current local code and last reported code; intermediate nodes add signed old/new moments; the sink uses only the delivered aggregate, public quantized coordinates, and its prior aggregate state.
-  primary_metric: Full active-step event-mass loss, phase-wise cadence-1 gain retention, same-message state removal, and whole-arm dominance against the best fixed-8 task control.
-  work_metrics: [origin_payload_bytes, relay_payload_byte_hops, tx_frame_bytes, rx_frame_bytes, attempts, retries, rich_sensing_actions, action_churn]
-  matched_baselines: [static, round_robin, cadence_1_moment, fixed_8_moment, fixed_8_exact_topk, fixed_8_sentinel, raw_individual_event_trigger, same_message_current_only_reset, wrong_coordinate]
-  criterion: Fit without validation outcomes; require at least 7/8 phases with at least 10% static task gain, 80% cadence-1 retention, at least 5% gain over the lowest-loss fixed-8 control, no more frame bytes than that whole control, and positive same-message state attribution.
-  maximum_pilot_cost: One four-delta fit on 3 seeds x 8 phases and one consumed-validation replay; no fresh/test, broad sweep, learner, simulator, firmware, board, or PPK2 action.
-  last_decision: REJECT_EVENT_TRIGGERED_RENEWAL_GO_CENSOR_AWARE_DISTRIBUTED_AGGREGATION_DIAGNOSTIC
+  id: battledim-distributed-priority-graph-decoder-v1
+  hypothesis: Local innovation rank is more robust to common-mode amplitude than an absolute threshold, while a graph-response dictionary uses the joint spatial pattern discarded by max-sensor decoding.
+  failure_mechanism: Independent thresholds produced p95 29 and peak 33 reports; max-residual localization ignored the spatial response signature and was worse than topology K-center.
+  smallest_decisive_experiment: One fit-only decoder/timer screen followed by one paired replay of the six already-consumed 2018 validation leak identities; no 2019 access.
+  information_set: Each node uses only its current pressure, its causal one-week seasonal prediction, fitted local scale, public node identity/topology, and protocol-observable contention; no current peer value, future value, leak label, or hidden winner list.
+  primary_metric: Hydraulic-hop localization error per leak and aggregate, with detection delay and one-week-placebo specificity as conjunctive guards.
+  work_metrics: [reports_per_step_mean, reports_per_step_p95, reports_per_step_peak, attempted_reports, collisions, contention_rounds]
+  matched_baselines: [fit_event_static_K4, topology_K_center_K4, topology_K_median_K4, local_threshold, illegal_global_top_K_diagnostic]
+  criterion: Fit-only choices; require at least 15% aggregate gain over every whole static control, 5/6 leak-wise 15% wins, noninferior censored detection, bounded reporting under the explicit protocol, and positive true-versus-placebo specificity.
+  maximum_pilot_cost: One 2018 development replay with at most 3 decoder scales and 3 timer/contention variants; no 2019, learner, simulator refactor, firmware, board, BLE, PPK2, or broad sweep.
+  last_decision: REJECT_LOCAL_INNOVATION_DIAGNOSE_COMMON_MODE_AND_GRAPH_DECODER
 
 hard_blockers: []
 independent_work_available:
-  - Implement explicit rising/falling signed local weight deltas and exact additive old/new spatial moments on the existing tree.
-  - Reuse identical aggregate messages for persistent and current-only decoders and retain raw-individual/fixed-8 controls.
-  - Fit only four deltas on fit tapes before a single phase-complete consumed-validation diagnostic.
+  - Finish primary-source research on distributed timer/top-K reporting and censor-aware graph decoding.
+  - Implement a deterministic, causally simulable contention protocol with explicit collision and completion accounting.
+  - Use one decoder implementation for every selector and retain topology-aware static whole-arm controls.
 
 next_action: >-
-  Implement the bounded signed-delta old/new moment codec and causal tree aggregation, add explicit
-  falling-edge and silence tests, then run a fit-only threshold screen and one phase-complete paired
-  diagnostic before considering distributed wake, any learner, or a role-necessity experiment.
+  Complete the targeted literature check, freeze the smallest defensible distributed-priority and
+  graph-response design, add causality/accounting tests, run one fit-only screen and one paired
+  consumed-validation pilot, then self-review the result and either strengthen it, test the paid
+  common-factor successor, or pivot to matched-budget fault/leak detection.
