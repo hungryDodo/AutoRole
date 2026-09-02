@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T02:56:26-07:00"
+updated_at: "2026-09-02T03:23:57-07:00"
 status: ACTIVE
-phase: P1R_MESSAGE_AWARE_RUNTIME_SCHEDULE_RULE
+phase: P1R_MESSAGE_AWARE_RUNTIME_OPERATOR_COST_MODEL
 branch: research/p1-data-semantics-20260901
-head: df906646f196a3b3d6aabf1490eb8bf0b218e95f
+head: 59f55d657f2383a7d54283fe5fcf707d7789a4f4
 active_thesis: >-
   Task-A spatial selection, conditional wearable responsibility and the current FlockLab
   acquisition formulation are all below their prospective opportunity gates. The retained
@@ -31,9 +31,12 @@ active_thesis: >-
   exact across all 24 cells, improves occupancy-6 median/p95 by 8.267%/8.297%, 5.706%/5.693% and
   3.422%/3.408% for small/current/wide shapes, and passes the predeclared two-of-three materiality
   gate. This is genuine structural transfer but remains shape-dependent and uses initialized
-  weights. The next decisive question is whether a rule fitted only on existing development cells
-  correctly selects batch-1/2/4 on held-out one-layer and task-trained artifacts without adding
-  regret or violating static scratch limits.
+  weights. The subsequent held-out ten-cell rule audit is an informative negative: its width-only
+  batch-4 choice passes on small one-layer and both trained two-layer artifacts, but fails at the
+  one-layer current shape with only 1.496%-1.672% median and 1.495%-1.669% p95 benefit. The same
+  width in two-layer trained operators retains 2.080%-2.530% benefit. Width/cardinality/scratch is
+  therefore insufficient; operator depth and eliminated kernel-call structure are the next static
+  variables. This opens a bounded operator-decomposed cost-model diagnostic, not threshold tuning.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -93,6 +96,7 @@ supported_claims:
   - The prospective 24-cell shape/cardinality audit passes: occupancy-6 median/p95 reductions span 5.743%-9.555% across small/current/wide Q7 message encoders, occupancies 2/4 do not regress, all 49,152 rows are exact, and the maximum observed step is 1.857 ms; occupancy 1 remains a no-batching boundary.
   - Batch-4 is checksum-exact and faster than batch-2 in all six small/current/wide occupancy-4/6 cells, but wide-shape incremental median/p95 gains are only 1.071%/1.070% and 0.904%/0.904%; it fails the prospective universal 2% gate while retaining 5.618%-12.926% total gain over batch-1, so batch-2 remains the universal schedule and batch-4 is only a scratch-aware Pareto option.
   - The one-layer ReLU mean/sum transfer audit is exact across 49,152 rows and passes its frozen gate: occupancy-6 median/p95 gains are 8.267%/8.297%, 5.706%/5.693% and 3.422%/3.408%, occupancy-2/4 never regress, occupancy-1 regression stays below 0.515%, and the added static RAM/Flash is 256-320 B/32-48 B.
+  - The held-out coarse schedule rule preserves exactness, stable brackets and bounded 576-640 B SRAM in all ten cells, but operator-depth transfer fails: one-layer current-width batch-4 gains only 1.496%-1.672%, whereas same-width two-layer trained artifacts retain 2.080%-2.530%.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -134,8 +138,9 @@ rejected_claims:
   - Fixed complementary rotation or a recursive rank-3/rank-6 prior-state estimator recovers the current subset opportunity; the strongest selected recipe gains only 1.729% and fails every robustness gate except identity/work.
   - The bounded two-stage current-probe recipe passes its seed, interval, identity and work checks but does not meet the predeclared 5% mean-loss threshold; its retained result is a strict REJECT at 3.090%.
   - Batch-4 is a universal successor to batch-2 across the measured shape/cardinality range; the wide shape falls below the prospective 2% incremental threshold at both occupancies.
+  - Message embedding width, occupancy and scratch alone form a sufficient batch-2/batch-4 lowering rule; the frozen held-out rule wrongly selects both one-layer current-width cells.
 unresolved_claims:
-  - Whether a held-out shape/cardinality/scratch rule can select batch-1/2/4 without post-outcome tuning and preserve at least 5% end-to-end gain against the strongest matched implementation.
+  - Whether an operator-decomposed hybrid analytical/primitive-profile model can predict batch-1/2/4 decisions prospectively without profiling each end-to-end cardinality.
   - Whether a later compiler/runtime comparison, measured energy, second MCU family and representative task models can support a systems contribution beyond this no-RF kernel evidence.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
@@ -179,6 +184,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-message-aware-runtime-shape-occupancy-audit-20260902
   - autorole-p1r-message-aware-runtime-batch4-frontier-20260902
   - autorole-p1r-message-aware-runtime-operator-transfer-20260902
+  - autorole-p1r-message-aware-runtime-schedule-rule-validation-20260902
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -436,34 +442,42 @@ method_sources:
     accessed: "2026-09-02"
     supports: microTVM's AOT executor and Unified Static Memory Planning provide a strong fixed-shape embedded compiler baseline and can delegate supported operators to CMSIS-NN.
     consequence: Keep a fixed maximum mailbox arena, isolate realized-cardinality scheduling from generic AOT memory planning, and require a matched AOT/CMSIS comparison before a compiler claim.
+  - url: https://arxiv.org/abs/2409.01075
+    accessed: "2026-09-02"
+    supports: Vortex combines empirical profiling at lower hardware levels with analytical composition and runtime shape-based selection for dynamic tensor programs, while evaluating CPU/GPU rather than bare-metal MCUs.
+    consequence: Replace the failed width threshold with an operator-decomposed hybrid model; keep the MCU mailbox/cardinality and static-scratch boundary explicit rather than claiming sample-free dynamic compilation broadly.
+  - url: https://arxiv.org/abs/2407.21418
+    accessed: "2026-09-02"
+    supports: FTuner composes variable shapes from hardware-constrained uKernels using an analytical hardware-information model and avoids a large learned cost model, again on accelerator-class targets.
+    consequence: Prefer a small auditable primitive description and analytic composition over an opaque learned predictor or post-outcome batch threshold.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A deterministic scratch-constrained rule can select batch-1/2/4 from operator shape and realized cardinality, with batch-2 as the default and batch-4 only where its measured latency benefit pays for extra SRAM.
-    smallest_test: Freeze batch-1 for occupancy 1, batch-2 for occupancy 2/3, and batch-4 for occupancy at least 4 only when message embedding width is at most 16 and scratch permits; validate batch-2/batch-4 brackets on both tracked trained artifacts and all three one-layer shapes at occupancies 4/6.
-    stop_rule: Do not claim a lowering contribution if held-out schedule choices are unstable, violate scratch limits, or end-to-end gains fall below 5% against the strongest matched schedule.
+    hypothesis: Batch benefit can be predicted from the number and dimensions of eliminated CMSIS primitive calls plus bounded scratch, explaining why one- and two-layer operators with the same width require different schedules.
+    smallest_test: Derive one transparent operator-call model from the three pre-rule development artifacts, score it without refitting on the ten consumed held-out cells, and proceed only if it predicts every 2% decision and bounded SRAM before freezing new shapes.
+    stop_rule: Reject the analytic-rule route if operator decomposition cannot classify all held-out decisions or requires post-outcome shape thresholds; do not count this retrospective diagnostic as prospective evidence.
   - rank: 2
-    hypothesis: Realized-cardinality grouping remains useful against a matched static-AOT implementation that uses one fixed maximum mailbox arena and the same CMSIS primitive.
-    smallest_test: After the rule passes, add row-wise-valid and padded-max fixed-shape baselines through one common operator description and compare generated schedules, not only hand-authored C++ branches.
-    stop_rule: Narrow to a kernel integration result if a matched AOT/CMSIS path selects the same schedule or eliminates the measured gain.
+    hypothesis: If full-operator data are not identifiable, a tiny primitive microprofile table plus analytical call composition can choose schedules without profiling every operator/cardinality pair.
+    smallest_test: Add stage-level or isolated dense-call telemetry for unique layer shapes, verify composed cycle deltas on existing operators, then freeze a new intermediate-width prospective roster.
+    stop_rule: Stop if instrumentation overhead prevents stable decomposition or the composed prediction misses the prospective schedule decisions.
   - rank: 3
-    hypothesis: The current positive is too narrow for an A-class systems claim unless it generalizes beyond one cell graph and one Cortex-M4 target.
-    smallest_test: After the schedule rule survives trained and structurally different encoders, add a second MCU family or cycle-faithful target and whole-system stack/energy evidence; otherwise resume the ranked algorithmic opportunity search.
-    stop_rule: Narrow or pivot if only the AutoRole cell on nRF52840 benefits, or if matched modern-runtime comparisons explain the gain entirely.
+    hypothesis: Even a valid planner remains too narrow for an A-class systems claim without a common AOT operator description, padded-max/row-wise/TFLM-CMSIS baselines, representative models and a second MCU family.
+    smallest_test: Only after prospective schedule validity, emit all schedules from one descriptor and add matched baselines; otherwise return to the ranked algorithmic opportunity search.
+    stop_rule: Pivot if the effect remains AutoRole-specific or generic AOT/CMSIS integration explains it.
 current_experiment:
-  id: message-aware-runtime-schedule-rule-validation-v1
-  hypothesis: A frozen width/cardinality/scratch rule selects batch-4 only where it gives material benefit and otherwise retains batch-2 without regret on held-out operator and trained-artifact cells.
-  failure_mechanism: Existing batch-4 evidence fitted the width threshold on initialized two-layer shapes; it has not tested different operator structure or task-trained weights, so the apparent Pareto rule may overfit one graph family.
-  smallest_decisive_experiment: Bracket batch-4 with two batch-2 boots at occupancies 4/6 for the three one-layer shapes and two tracked trained artifacts, then score the already-frozen rule on all ten held-out cells.
-  information_set: Operator dimensions, realized cardinality, compile-time scratch and no-RF cycle/resource telemetry only; no task outcomes, learned cost model, post-outcome threshold change, BLE, PPK2 or energy.
-  primary_metric: Exact checksums, selected-versus-batch2 median/p95 cycles, batch2-bracket stability, per-cell schedule regret, Flash/static-RAM delta and maximum step time.
-  matched_baseline: Same artifact/operator, occupancy, compiler, board and fixture with bracketing batch-2 boots; batch-4 is measured even where the frozen rule rejects it so selection regret is observable.
-  criterion: Every selected batch-4 cell must improve median and p95 by at least 2%; every retained batch-2 cell must have less than 2% missed batch-4 benefit; all outputs must be exact, brackets stable within 2%, the conservative static-RAM estimate must cover actual growth, added SRAM must stay at most 1 KiB and every step below 20 ms.
-  maximum_pilot_cost: Five artifact/operator variants by two occupancies, batch-2/batch-4 builds and 30 boots of 2048 rows; no other batch size, task data, training, RF, PPK2 or energy.
-  last_decision: PASS_STRUCTURAL_TRANSFER_AND_FREEZE_SCHEDULE_RULE
+  id: message-aware-runtime-operator-cost-model-diagnostic-v1
+  hypothesis: Static layer dimensions and eliminated CMSIS call structure explain the held-out schedule failure and can support a prospective schedule planner without an outcome-fitted width cutoff.
+  failure_mechanism: The rejected rule used only output width and scratch; it treated one- and two-layer graphs as equivalent even though batching removes half as many dense-kernel invocations from the one-layer operator.
+  smallest_decisive_experiment: Fit or derive a low-parameter, auditable call-decomposition model using only the three pre-rule raw audits, then score the untouched formula on all ten already-consumed held-out cells and compare it with the rejected coarse rule and always-batch2.
+  information_set: Indexed no-RF cycle/resource rows and static operator descriptions only; the held-out ten-cell outcomes are evaluation-only, and the result is explicitly retrospective because they have now been inspected.
+  primary_metric: Per-cell absolute cycle-error, median/p95 2% decision accuracy, leave-shape/operator-out error, scratch feasibility and model complexity.
+  matched_baseline: Rejected width/cardinality/scratch rule and universal batch-2, evaluated on the identical ten consumed cells.
+  criterion: Continue to a new prospective roster only if one predeclared transparent model classifies all ten 2% decisions, has at most 0.75 percentage-point median absolute reduction error, and uses no held-out refit or artifact identity.
+  maximum_pilot_cost: Existing four retained JSON artifacts only; no build, board, task data, training, RF, PPK2 or energy.
+  last_decision: REJECT_WIDTH_ONLY_RULE_AND_TEST_OPERATOR_DECOMPOSITION
 hard_blockers: []
 independent_work_available:
-  - Implement the frozen schedule-rule reducer and the single ten-cell bracketed runner.
-  - Run held-out trained/operator validation only after host fixtures prove the rule cannot inspect cycle outcomes.
-  - If the rule passes, express the operator/schedule in one small AOT description and add matched row-wise-valid and padded-max baselines before broader devices.
+  - Implement the read-only retrospective operator-call model and adversarial tests that prohibit held-out fitting.
+  - If identifiable, freeze intermediate-width and operator-depth shapes before any new board measurement.
+  - If not identifiable, instrument unique CMSIS dense primitives rather than tuning another output-width threshold.
 next_action: >-
-  Validate, index and commit the one-layer structural-transfer result, then implement the frozen width/cardinality/scratch rule and its ten-cell held-out bracketed audit. Do not tune the width threshold, sweep batch sizes, train a model, download January, or run BLE/PPK2/energy before rule validity is decided.
+  Commit the indexed held-out rule failure, implement the bounded retrospective operator-call diagnostic, and use its result to choose either a prospective new-shape planner validation or a primitive-level microprofile seam. Do not refit on the ten held-out cells, tune a width cutoff, train a learned cost model, download January, or run BLE/PPK2/energy.
