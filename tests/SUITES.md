@@ -29,6 +29,13 @@ placebo, full report-burst accounting, and a non-writing CLI. The explicit 2018 
 reporting: all 33 pressure nodes still sense every step, and report counts are not measured bytes,
 radio, energy, or deployment evidence.
 
+The BattLeDIM ordered-graph tests lock fit-prefix priority bins, public rotating timer micro-slots,
+an exact four-report cap, a free-common-offset/nonnegative-amplitude hydraulic graph decoder,
+decoder-matched exhaustive static K=4 selection, full six-leak gates, and a non-writing CLI. The
+explicit 2018 pilot is truth-window-conditioned development evidence: analytic timer slots and
+payload counts are not measured contention, latency, bytes, radio, energy, deployment, learner, or
+role evidence, and it does not open 2019.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

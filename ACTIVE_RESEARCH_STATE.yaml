@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T13:48:01-07:00"
+updated_at: "2026-09-02T14:06:00-07:00"
 status: PIVOTED
 phase: P1R_BATTLEDIM_CORRELATED_INNOVATION_GRAPH_SIGNATURE
 branch: research/p1-data-semantics-20260901
-head: b9c1150f868a26acc93f390d8a0d5f1bd93b4cb0
+head: 877c3b348ed31bc02e677bfdb5eb7810654473d3
 
 active_thesis: >-
   AutoRole seeks a defensible mechanism by which homogeneous, resource-constrained sensing nodes
@@ -87,6 +87,18 @@ method_sources:
   - url: https://doi.org/10.3390/s7040437
     supports: Send-on-delta/area triggering addresses noise-driven transmissions in wireless sensing.
     consequence: Treat independent thresholding as a baseline and test bounded competitive reporting under correlated shocks.
+  - url: https://doi.org/10.1109/TSP.2008.919101
+    supports: Ordered transmissions map local informativeness to send time and stop after sufficient evidence.
+    consequence: Use a locally computable timer and an explicit stop broadcast rather than a free global top-K selector.
+  - url: https://doi.org/10.1109/TSP.2017.2655492
+    supports: Ordered transmission remains meaningful for correlated Gaussian graphical observations when local statistics respect the dependency structure.
+    consequence: Decode the joint hydraulic response and retain common-mode-aware controls instead of assuming independent sensors.
+  - url: https://doi.org/10.1109/TCNS.2021.3100405
+    supports: Capacity-limited collision channels expose a measurable gap between decentralized thresholds and centralized top-K scheduling.
+    consequence: Keep exact current top-K as an illegal diagnostic and report contention completion separately from payload reports.
+  - url: https://doi.org/10.1109/SPAWC.2011.5990389
+    supports: A fusion estimator can explicitly incorporate the censoring region implied by non-transmission.
+    consequence: This first ordered pilot may ignore silence only as a bounded diagnostic; promotion requires a censor-aware successor.
 
 ranked_hypotheses:
   - rank: 1
@@ -122,7 +134,6 @@ independent_work_available:
   - Use one decoder implementation for every selector and retain topology-aware static whole-arm controls.
 
 next_action: >-
-  Complete the targeted literature check, freeze the smallest defensible distributed-priority and
-  graph-response design, add causality/accounting tests, run one fit-only screen and one paired
-  consumed-validation pilot, then self-review the result and either strengthen it, test the paid
-  common-factor successor, or pivot to matched-budget fault/leak detection.
+  Commit the reviewed distributed-priority and graph-response pilot, run it once from a clean tree,
+  independently recompute the retained result, and self-review whether the signal justifies an
+  explicit collision/censoring successor, one paid common-factor message, or a detection-focused pivot.

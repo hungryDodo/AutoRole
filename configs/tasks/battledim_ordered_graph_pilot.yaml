@@ -1,0 +1,77 @@
+schema: autorole.battledim-ordered-graph-pilot.v1
+purpose: >-
+  Test whether causal ordered transmissions capped at four pressure reports per step, combined with
+  a train-fitted hydraulic graph-response decoder, improve 2018 leak-conditioned localization over
+  strong topology-aware and decoder-fitted static K4 controls. This is a development pilot, not a
+  radio, energy, deployment, online-alarm, learner, or role result.
+source:
+  dataset_id: battledim
+  pressure_sha256: 7782d890a7195699be94ddc01cba392da7ca285908afff619065a9616e04dcae
+  leakage_sha256: e1abd9d549a18880d8ae704dc90c06c8a3d5aecbd2541fa091548ef392084ba6
+  network_sha256: a7551b86745f4cc3433c78e60023077fa1386947d4d35372ffd3a0405622b436
+  parent_evidence_id: autorole-p1r-battledim-reporting-opportunity-v1-20260902
+  parent_result_sha256: dc867dd284ee1b254d44865b372a206dce3e8f430dbbf47abad49d3f1d455832
+split:
+  unit: leak_identity_sorted_by_ten_percent_onset_before_windows
+  fit_events: 8
+  validation_events: 6
+  evaluation_2019_opened: false
+predictor:
+  season_steps: 2016
+  alpha: 0.01
+  scale: fit_prefix_per_sensor_mad_times_1.4826
+  minimum_scale_m: 0.01
+ordered_reporting:
+  reports_per_step: 4
+  priority_bin_grid: [4, 8, 16]
+  priority_edges: fit_prefix_empirical_higher_quantiles
+  timer_rule: high_bin_then_rotating_node_id_micro_slot
+  stop_rule: sink_broadcast_after_four_successful_reports
+  unique_micro_slots: true
+  collision_model: none_in_analytic_unique_slot_protocol
+  event_window_steps: 72
+  report_payload: sensor_id_and_standardized_positive_pressure_drop
+decoder:
+  response: exp_negative_hydraulic_hops_over_length_scale
+  length_scale_grid_hops: [2.0, 4.0, 8.0]
+  fit_rule: all_sensor_fit_event_localization_only
+  per_candidate_model: free_common_offset_plus_nonnegative_response_amplitude
+  objective: centered_least_squares_sse
+  candidates: every_nominal_hydraulic_link
+  event_summary: per_sensor_maximum_received_score_in_truth_aligned_six_hour_window
+  minimum_distinct_sensors: 3
+controls:
+  - decoder_fit_static_k4
+  - topology_k_center_static_k4
+  - topology_k_median_static_k4
+  - prior_independent_local_threshold
+diagnostics:
+  - illegal_exact_current_top_k4
+  - illegal_all_node_graph_decoder
+  - maximum_received_sensor_decoder
+  - one_week_earlier_placebo
+gate:
+  minimum_localization_gain_over_every_legal_static: 0.15
+  minimum_event_wins: 5
+  maximum_event_cases: 6
+  required_reports_per_step: 4
+  maximum_payload_reports_p95: 4
+  maximum_payload_reports_peak: 4
+  maximum_stop_broadcasts_per_step: 1
+  minimum_true_minus_placebo_gain: 0.10
+  require_no_detection_regression: true
+decision:
+  if_passed: promote_explicit_contention_and_censored_graph_estimator
+  if_failed_but_decoder_helps: test_one_paid_prior_step_common_factor_then_reassess
+  if_failed_without_decoder_headroom: pivot_to_matched_budget_leak_detection_latency
+boundaries:
+  all_nodes_sense_each_step: true
+  only_reporting_is_adaptive: true
+  truth_aligned_windows_are_offline_event_conditioned: true
+  nominal_hydraulic_graph_is_not_radio: true
+  timer_slots_are_analytic_not_measured_latency: true
+  payload_count_is_not_bytes_or_energy: true
+  validation_is_consumed_development_evidence: true
+  evaluation_2019_opened: false
+  learner_or_role_used: false
+output_json: outputs/p1r_battledim/battledim_ordered_graph_pilot_v1.json
