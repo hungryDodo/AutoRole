@@ -22,6 +22,8 @@ UNIT_TESTS := \
 	tests/test_p1r_task_b.py \
 	tests/test_spatial_event_task.py \
 	tests/test_spatial_event_opportunity.py \
+	tests/test_spatial_event_network.py \
+	tests/test_spatial_event_finite_hop.py \
 	tests/test_p1r_flocklab_cross_month.py \
 	tests/test_flocklab_fresh_source.py \
 	tests/test_p1r_flocklab_fresh_confirmation.py \

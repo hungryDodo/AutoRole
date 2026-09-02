@@ -30,6 +30,14 @@ boundaries, source-scoped gates, matched analytic work, and a non-writing CLI. T
 uses public Intel/Freiburg files only after a clean-tree source-identity check; it is not a unit-test
 workload and cannot establish native-event, finite-hop, energy, latency, role, or hardware claims.
 
+The finite-hop spatial-event unit tests lock the outcome-blind native-coordinate radio proxy and
+BFS data tree, fixed-size integer moment and exact top-k wire formats, keyed frame-loss pairing,
+full-frame/retry/listen accounting, next-step decision cut, target-poison prefix invariance,
+source-scoped task/compression gates, and a non-writing CLI. Its explicit Freiburg run reuses the
+already-consumed validation split and synthetic event truth. It is an analytic no-contention
+transport pilot, not measured radio, energy, native-event, learner, role, firmware, or hardware
+evidence.
+
 FoG-STAR source identity, outcome-blind subject routing, native NaN retention and reset-safe
 development parsing are unit tests in `test_fog_star.py`. They use synthetic CSV rows and never
 open the retained test-subject outcomes; real-source profiling is an explicit evidence command.

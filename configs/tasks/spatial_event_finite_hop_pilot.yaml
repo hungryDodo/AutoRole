@@ -1,0 +1,178 @@
+schema: autorole.spatial-event-finite-hop-pilot.v1
+task_id: native-freiburg-moving-gaussian-paid-finite-hop-v1
+description: >-
+  Bounded validation-replay pilot testing whether a constant-size integer spatial summary can
+  preserve next-step moving-event reporter selection while reducing full radio-frame work versus
+  routing every event-triggered one-byte score. This reuses consumed Freiburg validation data and
+  synthetic moving events from the parent opportunity screen; it is not fresh, native-event,
+  measured-radio, energy, deployment, learner, role-necessity, or hardware evidence.
+
+parent_task:
+  path: configs/tasks/spatial_event_opportunity_pilot.yaml
+  sha256: e556afb77536031761d57389052d25a0292a6f23359bf7bb692a9ff855e2a822
+  source: freiburg_weather
+  channel: Ta_deg_C
+  evaluation_split: validation_only_already_consumed
+  test_partition_used: false
+
+pilot_matrix:
+  densities: [native_full, geometry_farthest_half]
+  budgets: [fixed_k_4, fixed_fraction_20pct]
+  amplitude_sigma: 4.0
+  background: native_validation
+  event_seeds: [202609223, 202609233, 202609241, 202609251, 202609263]
+  event_seed_derivation: exact_parent_freiburg_validation_seeds
+  transport_profiles: [no_loss, synthetic_stress]
+  maximum_cases: 40
+
+graph_layers:
+  physical: native_freiburg_local_east_north_meter_coordinates
+  radio: symmetric_union_of_each_nodes_five_nearest_neighbors
+  radio_semantics: geometry_proxy_not_measured_connectivity_or_link_quality
+  data_path: lexicographic_bfs_tree_rooted_at_native_coordinate_medoid
+  neighbors: 5
+  maximum_tree_hops: 3
+  graph_fit_uses_task_outcomes: false
+
+transport:
+  model: deterministic_keyed_frame_erasure_analytic_no_contention
+  outcome_state_scope: logical_packet_path_hop
+  transport_seed_offset: 800000
+  bitrate_bps: 250000
+  data_frame_overhead_bytes: 9
+  ack_bytes: 5
+  propagation_delay_us: 1
+  ack_turnaround_us: 192
+  retry_backoff_us: 320
+  max_retries: 2
+  scheduled_receive_window_us: 2000
+  deadline_us: 300000
+  profiles:
+    no_loss:
+      good_drop_probability: 0.0
+      bad_drop_probability: 0.0
+      good_to_bad_probability: 0.0
+      bad_to_good_probability: 1.0
+      initial_bad: false
+    synthetic_stress:
+      good_drop_probability: 0.02
+      bad_drop_probability: 0.35
+      good_to_bad_probability: 0.05
+      bad_to_good_probability: 0.50
+      initial_bad: false
+  boundaries:
+    distances_affect_graph_only_not_loss_or_timing: true
+    no_mac_contention_or_clock_drift: true
+    scheduled_listen_is_protocol_work_not_measured_energy: true
+
+information_cut:
+  decision: choose_rich_reporters_for_target_step_t_plus_1
+  node_input: own_available_uint8_score_at_t_and_public_tree_position
+  relay_input: own_summary_and_successfully_received_child_summaries_at_t
+  sink_input: own_score_and_payloads_delivered_by_the_uplink_deadline
+  assignment: one_step_unicast_lease_delivered_before_target_step
+  duplicate_suppression: semantic_step_protocol_node_and_path_hop
+  forbidden:
+    - target_step_signal
+    - current_undelivered_score
+    - future_background
+    - test_partition
+    - hidden_frame_outcome
+
+score_codec:
+  local_payload_bytes: 1
+  unavailable_code: 255
+  finite_range: [0, 254]
+  trigger_code: 51
+  trigger_derivation: absolute_standardized_innovation_greater_than_2
+  moment_summary_bytes: 9
+  moment_fields: [sum_weight_u16, sum_weight_x_u24, sum_weight_y_u24, contributor_count_u8]
+  coordinate_quantization: native_roster_bbox_uint8
+  exact_topk_entry_bytes: 2
+  exact_topk_header_bytes: 1
+  exact_topk_entry: [local_node_id_u8, score_u8]
+  overflow: fail_closed
+
+arms:
+  static_fit: train_event_mass_times_train_availability_fixed_subset_no_messages
+  round_robin: preinstalled_schedule_no_messages
+  fixed_sentinel_tracker: train_fit_15pct_sentinels_thresholded_individual_tree_routes
+  routed_individual_topk: every_triggered_score_individually_routed_same_tree
+  routed_individual_tracker: same_deliveries_as_routed_individual_topk_spatial_decoder
+  exact_tree_topk: loss_sensitive_exact_topk_partial_state_one_frame_per_active_tree_edge
+  spatial_moment_tree: constant_size_integer_moment_partial_state_one_frame_per_active_tree_edge
+  wrong_coordinate_moment_tree: identical_uplink_codec_and_keyed_loss_with_frozen_coordinate_permutation
+  ideal_coordinator_tracker: admission_ineligible_parent_opportunity_diagnostic
+  whole_static_reference: lower_task_loss_of_static_fit_and_round_robin
+
+work:
+  report_separately:
+    - low_rate_sensing_attempts
+    - rich_sensing_requests
+    - rich_sensing_realized
+    - origin_payload_bytes
+    - data_frame_bytes
+    - ack_frame_bytes
+    - tx_frame_bytes
+    - rx_frame_bytes
+    - tx_airtime_us
+    - rx_airtime_us
+    - scheduled_receive_window_us
+    - attempts
+    - retries
+    - failed_one_hop_frames
+    - assignment_failures
+    - integer_adds
+    - integer_multiplies
+    - integer_compares
+  never_sum_logical_and_physical_work: true
+  never_call_modeled_work_energy: true
+
+metric:
+  primary: one_minus_realized_event_mass_over_target_step_top_k_event_mass
+  denominator: every_active_target_step
+  secondary:
+    - active_step_region_hit_rate
+    - nearest_realized_reporter_distance_over_sigma
+    - rich_reporter_shortfall_rate
+    - action_change_rate
+    - mean_reporter_dwell_steps
+    - uplink_completion_latency_us
+    - assignment_completion_latency_us
+
+gate:
+  primary_profile: no_loss
+  minimum_task_gain_vs_whole_static_reference: 0.10
+  minimum_passing_validation_seeds: 4
+  validation_seed_count: 5
+  minimum_passing_cells_per_seed: 3
+  cells_per_seed: 4
+  minimum_ideal_tracker_gain_retained: 0.80
+  minimum_tx_plus_rx_frame_byte_reduction_vs_routed_individual_tracker: 0.25
+  minimum_gain_over_wrong_coordinates: 0.05
+  require_exact_denominators: true
+  require_both_budgets_and_densities: true
+  synthetic_stress_is_rework_diagnostic_not_primary_gate: true
+  if_task_and_compression_pass: proceed_to_paid_local_or_recurrent_policy
+  if_task_passes_but_compression_fails: use_routed_individual_or_exact_topk_as_strong_control
+  if_compression_passes_but_task_fails: redesign_summary_or_decoder_once
+  if_both_fail: reject_this_summary_mechanism_not_the_whole_adaptive_task
+
+method_sources:
+  - https://www.usenix.org/legacy/publications/library/proceedings/osdi02/tech/full_papers/madden/madden_html/paperhtml.html
+  - https://jmlr.org/papers/v9/krause08a.html
+  - https://arxiv.org/abs/2607.15235
+
+boundaries:
+  development_only: true
+  consumed_validation_replay: true
+  synthetic_event_truth: true
+  native_event_claim: false
+  measured_radio_or_energy: false
+  role_necessity_claim: false
+  learner_or_simulator_used: false
+  firmware_or_hardware_used: false
+  exact_tree_topk_and_tag_style_aggregation_are_prior_art_controls: true
+  fixed_sentinel_tracker_is_an_adapted_control_not_a_claimed_reimplementation: true
+
+output_json: outputs/p1r_spatial/spatial_event_finite_hop_pilot_v1.json
