@@ -26,6 +26,9 @@ metrics, and non-writing Task-B CLI are unit tests in `test_p1r_task_b.py`.
 FoG-STAR source identity, outcome-blind subject routing, native NaN retention and reset-safe
 development parsing are unit tests in `test_fog_star.py`. They use synthetic CSV rows and never
 open the retained test-subject outcomes; real-source profiling is an explicit evidence command.
+Reset-safe causal windows, frozen time/frequency features, fit-only ridge-logistic models,
+whole-subject opportunity metrics and the non-writing screen CLI are unit tests in
+`test_fogstar_event_opportunity.py`.
 
 The July-frozen FlockLab selected-route rule, decision cut, matched modeled work, privileged
 diagnostic boundary, and non-writing CLI are unit tests in

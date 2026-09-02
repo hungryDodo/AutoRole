@@ -45,6 +45,7 @@ UNIT_TESTS := \
 	tests/test_keyed_link_outcomes.py \
 	tests/test_export.py \
 	tests/test_fog_star.py \
+	tests/test_fogstar_event_opportunity.py \
 	tests/test_memory_planner.py \
 	tests/test_int8_golden.py \
 	tests/test_operator_profile.py \

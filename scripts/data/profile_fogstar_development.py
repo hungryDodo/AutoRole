@@ -57,8 +57,8 @@ def _config_bytes(path: Path) -> bytes:
     return payload
 
 
-def load_config(path: Path) -> tuple[dict[str, object], bytes]:
-    payload = _config_bytes(path)
+def load_config(path: Path, *, require_committed: bool = True) -> tuple[dict[str, object], bytes]:
+    payload = _config_bytes(path) if require_committed else path.read_bytes()
     config = yaml.safe_load(payload)
     if config.get("schema") != "autorole.fogstar-event-opportunity-pilot.v1":
         raise ValueError("FoG-STAR opportunity config schema mismatch")
@@ -128,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.actual == args.dry_run:
         parser.error("choose exactly one of --actual or --dry-run")
-    config, _ = load_config(args.config.resolve())
+    config, _ = load_config(args.config.resolve(), require_committed=args.actual)
     if args.dry_run:
         print(json.dumps({
             "ready": True,

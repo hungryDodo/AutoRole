@@ -34,8 +34,39 @@ window:
   no_cross_reset_windows: true
   native_nan_retained: true
 
+feature_recipe:
+  per_channel:
+    - observed_fraction
+    - mean
+    - standard_deviation
+    - root_mean_square
+    - first_difference_root_mean_square
+    - log_power_0_5_to_3_hz
+    - log_power_3_to_8_hz
+  fft_window: hann
+  missing_fill: within_window_observed_mean_or_zero
+  fit_standardization: per_node_fit_rows_only
+  node_available_if:
+    minimum_history_complete_row_fraction: 0.50
+    minimum_target_complete_row_fraction: 0.80
+
+model:
+  family: ridge_logistic_newton
+  ridge: 1.0
+  maximum_iterations: 40
+  convergence_tolerance: 1.0e-8
+  fit_weighting: equal_total_weight_per_fit_subject
+  probability_clip: [1.0e-6, 0.999999]
+  threshold_grid: [0.05, 0.95, 0.01]
+  threshold_objective: fit_subject_balanced_balanced_error
+
+uncertainty:
+  paired_unit: subject
+  interval: exact_ordered_subject_bootstrap_3125_resamples
+  confidence: 0.95
+
 pilot:
-  stages: [source_profile, fixed_node_baselines, availability_fallback, outcome_only_oracle]
+  stages: [source_profile, fixed_node_baselines, availability_fallback, post_outcome_best_fixed_diagnostic, outcome_only_oracle]
   high_rate_nodes_per_window: 1
   model_family: identical_train_fit_ridge_logistic_per_node
   feature_family: causal_time_frequency_plus_observed_mask
@@ -49,7 +80,8 @@ pilot:
     - activity_breakdown
     - node_missing_rate
     - action_change_rate
-  strongest_reference: fit_selected_fixed_single_node
+  strongest_reference: strongest_whole_of_fit_selected_fixed_availability_fallback_and_post_outcome_best_fixed
+  post_outcome_best_fixed_admission_eligible: false
   opportunity_oracle: lowest_current_window_loss_among_currently_available_nodes
   oracle_information: current_target_label_and_all_node_predictions
   oracle_admission_eligible: false
