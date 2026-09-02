@@ -101,6 +101,9 @@ The schedule-rule reducer is hardware-host because it validates a fixed scratch/
 against synthetic capture rows; its test path performs no build, flash, or retained-result write.
 Its paired runner fixture additionally locks the three initialized plus two trained artifact roster,
 the ten batch-2/batch-4 cells, and 30-boot bracket order without touching a board.
+The operator-call cost-model diagnostic is hardware-host because it consumes retained no-RF cycle
+profiles. Its tests fit only the pre-rule frontier, score the already-consumed held-out cells, and
+keep dry-run non-writing; the retrospective result cannot count as prospective runtime evidence.
 
 Every retained `test_*.py` file belongs to exactly one list in the root `Makefile`. Repository
 hygiene fails on an unclassified or multiply classified test, so `test-long` is not a catch-all

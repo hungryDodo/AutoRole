@@ -112,6 +112,7 @@ INTEGRATION_TESTS := \
 	tests/test_replay_topology.py
 
 HARDWARE_TESTS := \
+	tests/test_runtime_operator_cost_model.py \
 	tests/test_message_aware_schedule_rule_runner.py \
 	tests/test_message_aware_operator_transfer_runner.py \
 	tests/test_message_aware_batch4_runner.py \
