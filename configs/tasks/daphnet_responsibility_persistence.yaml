@@ -1,0 +1,46 @@
+schema: autorole.daphnet-responsibility-persistence.v1
+task_id: daphnet-responsibility-persistence-ceiling-v1
+description: >-
+  Admission-ineligible test of whether the previous completed block's counterfactual best
+  single-site responsibility predicts the next block under the unchanged exact-work task.
+
+data:
+  archive_relpath: daphnet_fog/_downloads/daphnet+freezing+of+gait.zip
+  opened_subjects: [1, 2, 3, 4, 5, 6]
+  reserved_subjects: [7, 8, 9, 10]
+  epoch_samples: 64
+  active_samples: 16
+  block_epochs: 4
+
+decoder:
+  ridge: 0.1
+  shared_masked_decoder: true
+
+responsibility:
+  single_site_actions: [1, 2, 4]
+  segment_initialization: nested_outer_train_static_site
+  subsequent_action: previous_block_counterfactual_best_site
+  no_cross_segment_state: true
+
+prior_evidence:
+  action_family:
+    path: outputs/p1r_daphnet/daphnet_action_family_opportunity_v1.json
+    sha256: 34c6b99fe3883aab0e4aa30f28157f1d69b0fc2e5db40a5666461952f45b27dd
+    expected_reference_loss: 0.1911997425857159
+    expected_current_site_oracle_loss: 0.15728009504758583
+
+gate:
+  minimum_relative_gain: 0.05
+  minimum_subject_wins: 5
+  require_exact_reference_work_each_subject: true
+  require_prior_reproduction_tolerance: 1.0e-12
+
+scientific_boundary:
+  previous_counterfactual_losses_used: true
+  current_values_labels_or_losses_used_at_decision: false
+  causal_timing_but_privileged_feedback: true
+  admission_eligible: false
+  reserved_subjects_opened: false
+  network_q7_hardware_ble_energy: false
+
+output_json: outputs/p1r_daphnet/daphnet_responsibility_persistence_v1.json
