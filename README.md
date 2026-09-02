@@ -6,9 +6,11 @@ sensor values, mailbox messages, link state, and local history—not because the
 trainable weights.
 
 The autonomous continuation is active again after the earlier exhaustion conclusion proved too
-narrow. The current bounded route tests shared local value bidding for multi-rate compute
-acquisition on real wearable sources. No firmware, hardware, BLE, or PPK2 run is implied by the
-presence of an entry point; the exact software-only boundary lives in the active research state.
+narrow. The current bounded route tests whether a paid finite-hop spatial summary can retain the
+moving-event opportunity observed on native Freiburg coordinates, with Intel retained as a
+local-only/control source. The event overlay is an explicit train-calibrated counterfactual, not a
+native event label. No firmware, hardware, BLE, or PPK2 run is implied by the presence of an entry
+point; the exact software-only boundary lives in the active research state.
 
 ## Start here
 
@@ -18,7 +20,7 @@ presence of an entry point; the exact software-only boundary lives in the active
 - [Evidence](docs/evidence.md): result retention and index validation.
 - [Test suites](tests/SUITES.md): unit, integration, hardware-host, and long-run layers.
 - [Cleanup summary](cleanup_review/CLEANUP_SUMMARY.md): current review handoff.
-- [Active research state](ACTIVE_RESEARCH_STATE.yaml): compact final claims, evidence IDs, and closure.
+- [Active research state](ACTIVE_RESEARCH_STATE.yaml): compact current claims, evidence IDs, and next experiment.
 
 ## Repository map
 

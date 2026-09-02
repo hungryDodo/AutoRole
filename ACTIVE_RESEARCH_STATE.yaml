@@ -1,497 +1,140 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T09:41:18-07:00"
+updated_at: "2026-09-02T10:38:22-07:00"
 status: ACTIVE
-phase: P1R_SPATIAL_EVENT_OPPORTUNITY
+phase: P1R_PAID_FINITE_HOP_SPATIAL_VALUE
 branch: research/p1-data-semantics-20260901
-head: 07dace7b85c4c931ad3f773eb04a7b27ed7f52db
+head: 8596d2662055375bfd23ff9e251e42da017674d0
+
 active_thesis: >-
-  Native Task-A, wearable responsibility and FlockLab acquisition successors remain below their
-  prospective gates, so January stays unopened. The strongest reusable signal is system-side:
-  exact batch-2 ragged-mailbox execution improves occupancy-6 median/p95 by 5.74%-9.56% over three
-  initialized Q7 shapes, 6.40%-7.28% on two trained artifacts, and 3.42%-8.30% after transfer to a
-  one-layer mean/sum operator. Batch-4 is also exact and faster at occupancy 4/6, but wide-shape
-  incremental gain falls below 1%, so it is a conditional scratch/shape option rather than a
-  universal rule. The held-out width rule and frozen log-weight-span model both fail despite
-  positive savings. A clean dense-primitive run now explains why: all ten primitive B2-B4-B2
-  brackets are exact, perfectly stable and save 260-548 p95 cycles, yet their sums reproduce only
-  14/24 consumed whole-operator cells within 96 cycles. Current-width cells are underpredicted by
-  113-144 cycles while mid12/mid24 miss by 8-36 and wide one-layer is overpredicted by 17-19.
-  Dense-only additive composition is therefore rejected; packing, activation, reduction/finalize
-  and compiler context are shape-dependent. Direct inline DWT profiling corrected the original
-  profiler overhead: stage sums close within 86 cycles and instrumented whole-runtime deltas within
-  10 cycles. Transfer to the retained uninstrumented rows still fails in 14/24 cells across seven
-  labels, with 236-cycle maximum error. Because instrumentation changes compiler/register/memory
-  context enough to invalidate a reusable lowering rule, Runtime cost modeling and the dependent
-  fused-epilogue prototype are now closed. The exact universal batch-2 result remains a secondary
-  systems finding. Primary-source research identified FoG-STAR as a stronger real-event substrate:
-  22 participants, four homogeneous Nordic Thingy:52 IMUs, fine-grained FoG/activity/severity
-  labels and retained native BLE missingness. Its official 119,629,580-byte sensor file is now
-  SHA-256 pinned, and an outcome-blind 11/5/6 subject split was committed before decoding sensor
-  outcomes. The development profile skipped 95,944 test-subject rows before outcome decoding and
-  exposes low tune event power: four onsets/45 positive windows. Even against the post-outcome
-  best global fixed node, the initial label-aware per-window oracle cut subject-balanced Brier
-  78.61%. A stricter one-artifact shared detector preserves and slightly strengthens the ceiling:
-  the post-outcome best fixed back node scores 0.05052 and the label oracle 0.01030, a 79.61%
-  relative and 0.04022 absolute reduction, with 5/5 subject wins and a 68.93%-87.29% paired
-  bootstrap interval. Availability fallback instead worsens the fit-selected ankleR detector from
-  0.05727 to 0.06057 despite 137 substitutions. The opportunity is therefore cross-position
-  prediction/context diversity, not native dropout recovery or position-specific model weights.
-  A fit-subject-LOSO shared local loss bidder now converts each node's own 7.5 Hz summary into one
-  paid byte and routes one shared rich action. On 2,232 tune windows it improves the conservative
-  padded fixed-back whole arm from 0.05052 to 0.03647 Brier (27.81%, 5/5 subjects; interval
-  8.87%-53.21%), lowers macro error and false alarms, and changes onset delay by +0.125 s. A much
-  larger paid-global feature diagnostic gains only 4.34% with 3/5 wins. This local value-compression
-  signal is real development evidence, but three subjects have no events, static work equality uses
-  dummy padding, and costs are proxies. Strict nested LOSO then selected an eight-window held
-  reporter cadence: bid bytes fall 87.01% and action changes 82.48%, while held state beats its
-  reset-state ablation by 21.28% with 4/5 subject wins. It nevertheless retains only 57.23% of the
-  direct gain, wins only 3/5 versus static, and worsens onset/false-alarm gates. Fixed cadence is
-  therefore rejected. A nested-fit event trigger then cuts bid traffic 92.00% and action churn
-  79.04%; its persistent cache beats an identical-transmission no-cache ablation by 25.42% with
-  5/5 subject wins. Yet it retains only 71.99% of direct gain, worsens onset delay and false alarms,
-  and has a paired interval crossing zero versus static. This closes further wearable threshold or
-  cadence tuning on the consumed roster. The direct local-value gate and persistent cache remain
-  reusable controls, while the primary route moves to native-coordinate or train-calibrated
-  spatial events with explicit density and topology controls.
+  AutoRole targets homogeneous nRF52840 nodes that share one quantized local model but adapt
+  sensing, compute, reporting, relaying, sleeping and persistent responsibility from different
+  local observations and messages. Earlier smooth full-field reconstruction, wearable cadence,
+  link-probe, and Runtime successors did not support the broad role claim. The new bounded route
+  asks whether a moving localized event creates real spatial value, then whether a paid finite-hop
+  information summary can retain that value before any learner, explicit role, firmware, or energy
+  claim. Native Intel and Freiburg coordinates are retained. Moving Gaussian truth is explicitly a
+  train-calibrated counterfactual because neither source supplies trustworthy localized-event labels.
+
+current_route:
+  primary_source: freiburg_weather
+  control_source: intel_lab
+  physical_graph: native_metric_coordinates
+  radio_graph: pending_train_frozen_geometry_derived_graph_not_measured_radio
+  data_path_graph: pending_explicit_rooted_message_tree
+  current_mechanism: paid_finite_hop_spatial_likelihood_or_moment_summary
+  strong_controls:
+    - train_availability_weighted_static
+    - deterministic_round_robin
+    - fixed_sentinel_one_hop_wake
+    - routed_individual_u8_bids
+    - exact_in_network_top_k
+  later_only_if_admitted:
+    - legal_local_CTDE_learner
+    - matched_fast_direct_controller
+    - explicit_slow_responsibility_state
+    - int8_AOT_and_board_replay
+
 supported_claims:
-  - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
-  - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
-  - Fixed representation probes show bounded signal but are diagnostics, not trained contributions.
-  - The retained decision-bearing outputs reproduce byte-exactly on the current clean descendant.
-  - The P1R state-space and held-region validation completed on a clean committed tree without opening test or fresh data.
-  - A privileged sampled enriched oracle shows post-outcome action-space opportunity, but it is not causal or admission-eligible.
-  - The fixed-K Task-B pilot completed on disjoint validation faults with identical sensing attempts and no test/fresh access.
-  - A same-tape illegal current-fault-label ceiling eliminated every selected-fault attempt, so the remaining weak task gain is a source/task boundary rather than merely a weak detector.
-  - The official October FlockLab archive passes hash/member/header checks and retains 130 complete SKY snapshots on a source-structural 24-node July/October roster; test 74914 is the sole incomplete snapshot.
-  - On the consumed July rows and 24-node common roster, the unchanged pool-3/EMA-0.25/stale-0.05 rule retains a 27.14% development gain over the July-tune-selected static reference with 16 fit-only sources and sink node 10.
-  - On the no-retune October evaluation, the same rule improves aggregate expected two-hop loss by 36.40%, has a positive six-block interval and 5/6 case wins, and preserves exactly equal modeled task/control link counts.
-  - The fresh November confirmation is complete on 108 snapshots with the unchanged recipe and matched work; it provides a decisive cross-month generalization test.
-  - The previously unreported OPPORTUNITY two-dimensional symmetric bilinear core was replayed on exact S1/S2 nested OOF data under a new diagnostic identity, with no S3/S4 access or sweep.
-  - The Runtime audit finds that the 0.8303x and 0.7062x/0.7082x positives share artifact SHA 6b55be26 and model seed 8821; the only additional lowering on that same artifact reached 0.9982x and failed its frozen threshold.
-  - With sensing and payload fixed, exact-K1 rich compute has 41.23% PAMAP2 and 62.87% MHEALTH outcome-aware oracle gain, with 6/6 subject directions on both sources; no legal learned bidder was executed because schedule change was only 9.89% and 10.70% versus an old 15% floor.
-  - The first nested-LOSO shared local bidder changed allocation on 49.18% of MHEALTH windows but lost 8.90% to the strongest executable whole control and won only 2/6 subjects; the failure is predictive, not a lack of switching.
-  - A fixed k=64 acquisition-conditioned reference using all three paid tiny-logit vectors lost 23.30% to static and won only 1/6 subjects, so the tested tiny-output state does not identify cross-subject rich-path value.
-  - OPPORTUNITY's fixed-anchor illegal oracle retains 10.39% opportunity, but the legal k=64 paid-anchor selector loses 0.17% to the strongest indexed bilinear-clock whole control and wins only 1/6 folds.
-  - Reset c=0 KL-UCB materially improves both consumed FlockLab months using selected-route-only feedback: 43.05%/16.44% versus static and 10.46%/6.15% versus the old EMA arm on October/November.
-  - The reset KL-UCB reward-identity shuffle is 43-45% worse at identical modeled work, confirming that route-specific causal feedback—not schedule churn alone—carries useful signal.
-  - KL-UCB+ passes every frozen consumed-month promotion check without adding information or work: 42.92%/18.62% gain over July-static and 10.26%/8.60% over the old EMA arm on October/November, with positive six-block lower bounds and 6/6 then 5/6 block wins.
-  - The official Zenodo record identifies the unopened December preprocessed archive as 2,820,597 bytes with MD5 150a215edaf2909d0707377b37fd40d4; this outer identity, the 24-node roster, and the one-run scientific gate are now frozen before archive access.
-  - The committed structure-only preflight verified December SHA-256 ac2eea03abcb8ccfc68827c62856d4d5fed3eef83dcd392d72c12c9918e1fb82, the same 27-node archive roster, and 100/101 complete tests on the pre-frozen 24-node roster; test 80201 is the sole incomplete snapshot and no policy metric was computed.
-  - December is now a valid consumed confirmation negative: KL-UCB+ improves static by only 2.88%, loses 1.08% to the old EMA arm, and has a -5.36% to 14.29% block interval, while remaining 2.69% better than standard KL-UCB and 54.75% better than its identity shuffle at equal modeled work.
-  - The December previous-full-matrix causal diagnostic has loss 0.303317 versus KL-UCB+'s 0.347430, so the remaining opportunity is cross-source/state sharing rather than more independent-arm optimism.
-  - The fixed factorized selected-hop teacher improves October by 3.45% but loses 5.11%/5.92% on November/December; component identity remains informative, yet passive cross-source pooling is not temporally robust.
-  - A consumed mechanism decomposition localizes most actionable information to the current shared relay-to-sink component: using current second-hop state with July-fit first-hop means yields loss 0.152695/0.351704/0.290784 on October/November/December, far below the current-first-only alternatives 0.314594/0.477552/0.334817. This is an exploratory ceiling, not deployable evidence.
-  - Paid uniform current-second-hop probing has a reproducible but regime-dependent signal: 4 probes per each of ten relays improves the strongest whole no-probe arm by 8.05%/6.67%/5.47% across October/November/December, with 6/6 seed wins and strong identity controls at exactly matched total transmissions.
-  - At the promising 4-probe point, integer task-packet accounting leaves 24 of 3,264 transmissions as task-ineligible dummy work; a 64-probe refresh can use those slots while retaining the same 98 task packets per source.
-  - July tune selects a two-snapshot refresh cadence for both structural and uniform 64-probe allocations. The uniform persistent control improves the strongest no-probe arm by 11.36%/8.17%/6.79% across the three consumed months with 6/6 seed wins; held state is materially better than clearing it, but December remains temporally heterogeneous.
-  - A causal full-information previous-winner ceiling between uniform periodic probing and the strongest passive whole arm improves the passive reference by 9.99%/6.25%/8.96%; the sign of the better mode persists on 56.6%/64.5%/69.7% of adjacent tests. This diagnoses switch opportunity but is not deployable because it sees both prior counterfactual losses.
-  - The July-selected fast-share EXP3.S controller uses only executed-mode reward and exact 3,264-transmission work, yet loses 3.10%/2.21% on October/November and gains only 0.48% on December versus uniform-periodic-c2; it switches on 45-47% of adjacent tests and wrong reward identity is not consistently worse.
-  - The fixed-anchor recurrent acquisition model changes 59.43% of reporter choices, but its three seeds disagree on 36.96% of choices; the failure is cross-run acquisition-value instability rather than a frozen schedule.
-  - A causal-global dynamic first-anchor model changes 66.46% of anchors but gains only 0.0168%, wins 7/12 runs and 3/6 folds, and recovers 0.26% of the unrestricted oracle gap; prior global history does not explain current-window anchor value under the tested task.
-  - OPPORTUNITY native missingness is synchronous across all five nodes, so it offers no alternate-node recovery decision; PAMAP2 native node-level missingness is asynchronous but sustained 64-step outages are rare and concentrate least on the historically strongest chest node.
-  - Daphnet provides real FOG events with six-second median duration and 86.64% one-step continuation in the retained train-only evidence; the previous experiment selected one rich body site every block and did not test temporal concentration of a fixed rich-sensing budget.
-  - The Daphnet temporal-allocation pipeline exactly reproduces the historical sentinel, held-best-fixed and body-site-oracle means to at most 1.11e-16 absolute error before evaluating the redesigned task.
-  - At identical per-segment high-rate node-block work and under one shared masked decoder, a current-label temporal oracle improves Daphnet loss by 25.12%, wins 6/6 subjects, lowers balanced error by 46.85% and reduces mean onset delay from 0.636 to 0.086 epochs.
-  - The first legal prior-block controller improves onset delay from 0.885 to 0.519 epochs but loses 8.05% in Brier loss, wins only 1/6 subjects and uses 307.5 versus 477.3 reference high-rate node-blocks; its failure exposes an active-information acquisition gap rather than exhausting temporal allocation.
-  - Exact-work paid probing repairs most of the passive failure: the persistent/direct arms reach losses 0.19275/0.19315 versus 0.19810 for selected fixed, while direct improves balanced error by 7.70% and onset delay by 29.71%; these are exploratory signals because the strict whole-reference and subject gates fail.
-  - Under the same decoder and exact work, a current-label single-site responsibility oracle improves loss by 17.74% with 6/6 subject wins; thigh burst, thigh-plus-pair and unrestricted families retain 17.92%, 21.02% and 25.12%, respectively, so most opportunity lies in site responsibility rather than all-site burst timing.
-  - Previous-best-site replay matches the current best site on 70.94% of blocks and gains 5.04% at exact work, but only 4/6 subjects win; four-second persistence is informative yet insufficient as the primary mechanism.
-  - After paying one high-rate site-epoch for a one-second prefix, a label-aware remainder-site oracle retains 14.03% whole-arm gain with 6/6 subject wins and lowers remainder-only loss from 0.19081 to 0.15431 at exactly matched work.
-  - Fixed direct/recurrent prefix-risk models lose 4.82%/5.13% to the conservative envelope with 0/6 subject wins, and recurrence is 0.30% worse than direct; high seed disagreement localizes failure to unstable forced switching rather than absent same-cut opportunity.
-  - Outer-cross-fitted ensemble abstention improves the legal nested reference by only 0.66% with 3/6 wins; it switches on 12.57% of blocks at 51.80% precision, so safe fallback helps but does not make cross-subject responsibility material.
-  - First-recording patient calibration leaves a 21.14% current-label responsibility ceiling on strictly later recordings, with 5/5 overall and 4/4 event-bearing wins at exact work; this opens one legal calibrated adapter but is not itself admission evidence.
-  - Adding all calibration-selected fixed prefix/remainder references retains 21.98% later-recording oracle opportunity with 5/5 overall and 4/4 event-bearing wins; the larger reference family itself generalizes 1.07% worse than the complete-only family, exposing patient-calibration overfit and motivating explicit fallback.
-  - The first patient-calibrated selective adapter loses 1.99% to the strongest whole reference with 0/5 overall and 0/4 event-subject wins; four subjects select exact fallback, while all three switches occur on the no-event subject with 0% oracle precision despite only 3.98% mean seed disagreement.
-  - Across all 32 frozen calibration recipes, calibration-to-later rank correlation is -0.048 and the illegal per-patient later-best recipe gains only 4.33% while a single global recipe gains 0.47%; this rejects local affine/threshold refinement of that shared conditional-risk family.
-  - A patient-local ridge residual selected by blocked calibration-only validation loses 9.10% to the strongest whole reference and 6.98% to the retained shared adapter, wins 1/5 subjects and 1/4 event subjects, switches on 38.49% of blocks at 39.26% precision, and harms the no-event subject by 30.83% at exact work.
-  - The chronological six-relay compressed probe lowers December loss by 3.783% at exact 3,264-transmission work with 6/6 seed wins, a positive [1.541%,5.549%] six-block interval and 30.88% wrong-identity separation; its exact-current-subset ceiling gains 6.697%.
-  - Finite-count-aware selection over 2,376 exact models and 120 sampled recipes selects the retained six-relay recipe exactly and changes December loss by 0.00%; the remaining sparse-probe gap is not explained by subset size, ridge, posterior or causal smoothing choice.
-  - The selected rank-6 alternating low-rank estimator gains only 1.729% on December with 4/6 seed wins and interval [-1.703%,4.440%]; privileged previous-full-state scheduling reaches only 4.055% with exact selected values and -0.009% with real probes, while the current 252-subset oracle retains 9.021%.
-  - The selected two-stage current-probe recipe gains 3.090% over uniform-periodic-c2 on December with 6/6 seed wins, interval [1.233%,4.557%], 48.45% identity separation and exact work, but fails the frozen 5% mean-loss gate; its 5.44%/5.77% post-outcome gain in the hardest 25%/20% steps is hypothesis-generating only.
-  - A clean node-2 no-RF pilot over 12 boots and 24,576 scored rows finds exact CMSIS batch-2 median/p95 reductions of 7.282%/7.283% and 6.401%/6.400% on two tracked Q7 artifacts, with 32 B Flash and 320 B static-RAM growth; this supports a bounded generality audit, not a general Runtime, BLE, energy or task-quality claim.
-  - The prospective 24-cell shape/cardinality audit passes: occupancy-6 median/p95 reductions span 5.743%-9.555% across small/current/wide Q7 message encoders, occupancies 2/4 do not regress, all 49,152 rows are exact, and the maximum observed step is 1.857 ms; occupancy 1 remains a no-batching boundary.
-  - Batch-4 is checksum-exact and faster than batch-2 in all six small/current/wide occupancy-4/6 cells, but wide-shape incremental median/p95 gains are only 1.071%/1.070% and 0.904%/0.904%; it fails the prospective universal 2% gate while retaining 5.618%-12.926% total gain over batch-1, so batch-2 remains the universal schedule and batch-4 is only a scratch-aware Pareto option.
-  - The one-layer ReLU mean/sum transfer audit is exact across 49,152 rows and passes its frozen gate: occupancy-6 median/p95 gains are 8.267%/8.297%, 5.706%/5.693% and 3.422%/3.408%, occupancy-2/4 never regress, occupancy-1 regression stays below 0.515%, and the added static RAM/Flash is 256-320 B/32-48 B.
-  - The held-out coarse schedule rule preserves exactness, stable brackets and bounded 576-640 B SRAM in all ten cells, but operator-depth transfer fails: one-layer current-width batch-4 gains only 1.496%-1.672%, whereas same-width two-layer trained artifacts retain 2.080%-2.530%.
-  - A positive two-parameter call-decomposition model fitted only on pre-rule frontier cells retrospectively classifies all ten held-out materiality decisions with 0.0899 percentage-point error; this is mechanism identification, not prospective performance evidence.
-  - The prospective operator-cost audit is exact and positive in all eight cells, with 576-640 B SRAM growth, but exposes non-monotone dimension effects rather than a missing batching benefit.
-  - The dense-primitive audit is exact and positive in all ten primitives but explains only 14/24 consumed whole-operator cells within 96 cycles; the missing 8-144 cycle residue is operator-context dependent.
-  - Low-perturbation inline stage accounting closes its internal component ledger within 86 cycles and its instrumented whole-runtime delta within 10 cycles, but transfers to only 10/24 retained uninstrumented cells; the 236-cycle maximum miss closes reusable Runtime cost modeling while preserving batch-2 as a secondary exact result.
-  - FoG-STAR retains a large per-window compute-routing ceiling under one 46-input shared detector artifact: the label-aware oracle improves the strongest whole static diagnostic by 79.61%, wins 5/5 tune subjects and uses all four positions; availability fallback worsens Brier, so the opening is context diversity rather than dropout recovery, and remains noncausal development evidence.
-  - A one-byte shared local FoG-STAR loss bidder trained from fit-subject-LOSO rich errors improves the strongest whole padded tune control by 27.81% with 5/5 subject directions while a much larger paid-global direct model gains only 4.34%; this supports local value compression but not unpadded work Pareto, persistence, spatial deployment or test generalization.
-  - A four-second held reporter cuts bid traffic 87.01% and action changes 82.48%; held state beats clearing state by 21.28%, but only 57.23% of direct gain survives and the fixed-cadence gate fails.
-  - A fit-selected risk-change trigger cuts one-byte bids by 92.00% and action changes by 79.04%; its persistent cache improves an identical-transmission no-cache arm by 25.42% with 5/5 wins, but it retains only 71.99% of direct gain and fails onset, false-alarm and interval guards.
+  - P1 O2-lite failed all four native Task-A comparisons; that rejects the implementation, not every causal teacher.
+  - The state-space full-field successor was strongly negative, so smooth average reconstruction is closed as the primary task.
+  - FoG-STAR paid local value bids were positive, but fixed and event-triggered persistence missed task/onset guards; more wearable threshold or cadence tuning is closed.
+  - Intel contains severe sensor faults and only 22.06% usable validation innovation pairs after train-only screening; mote 5 has zero clean train innovation pairs and is excluded without validation peeking.
+  - Freiburg retains 41/41 train-calibrated nodes and 99.36% usable validation innovation pairs.
+  - Native extreme innovations are weak spatial event labels: same-window pair-distance ratios are 0.941 on Intel and 0.965 on Freiburg, and neither dataset provides a native event label.
+  - The corrected counterfactual pilot contains 1,120 rows: 2 sources x 2 densities x 2 budgets x 2 amplitudes x 2 backgrounds x 5 validation seeds x 7 arms.
+  - One-byte ideal-coordinator local_direct is the best legal arm in all 160 source-condition groups.
+  - Freiburg local_direct improves event-mass loss 55.07% on average; validation-seed means span 52.90%-59.35% and all 80 conditions pass 10%.
+  - Freiburg spatial_tracker improves the strong whole static/round-robin reference 38.53%, passes 72/80 conditions, and improves frozen wrong coordinates 43.35% on average.
+  - Intel local_direct improves 23.69%, but spatial_tracker improves only 6.19% and passes 25/80; Intel supports local gating, not the spatial tracker claim.
+  - The v1 raw numeric rows reproduced exactly, but its reducer composed two different arms into GO_SPATIAL; v1 is retained as superseded evidence and v2 contains the corrected source gate.
+
 rejected_claims:
-  - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
-  - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
-  - Raw-cell existence is a valid proxy for time since a reporter was selected and delivered.
-  - The corrected causal information-gain state-space candidate beats strong whole O0 references on either native spatial source.
-  - The two small Freiburg held-region positives justify a Task-A claim; they lack cross-source and unselected-cell support.
-  - Persistent fault-belief replacement beats the tune-selected whole control on the two native spatial sources.
-  - The matched direct fault controller has cross-source recovery value; its Intel task gain does not replicate on Freiburg.
-  - Innovation saturation alone improves the fixed static reconstruction baseline on either source.
-  - Task B has material cross-source reconstruction opportunity under the frozen low-prevalence process: even current fault labels yielded only 0.21% Intel and 4.89% Freiburg gain.
-  - The exact frozen October FlockLab admission gate passes: only 87/130 snapshots beat static versus the preregistered 104, so the artifact decision is a strict negative despite its aggregate signal.
-  - The July-frozen FlockLab mechanism generalizes across later months: November gain is 10.96%, its block interval crosses zero, and only 3/6 blocks win.
-  - The frozen OPPORTUNITY non-additive pair mechanism recovers the illegal-oracle gap: it loses 2.3889% to static, wins 0/12 runs and 0/6 folds, and recovers -14.82% of the 16.12% oracle headroom.
-  - Existing one-board Runtime gains establish a multi-model or whole-system Runtime contribution; all matched positives are one artifact/family, with no RF, measured energy, or second-model closure.
-  - A shared node-local regression bidder can recover the MHEALTH exact-K1 rich-compute opportunity from own tiny moments/logits under the tested recipe.
-  - A fixed-k acquisition-conditioned selector can recover that opportunity from the union of all paid tiny logits under the tested recipe.
-  - A fixed k=64 paid-anchor conditional-loss selector recovers OPPORTUNITY pair headroom under the tested nested-OOF recipe.
-  - Standard reset c=0 KL-UCB is stable enough for fresh-month promotion: November's six-block interval crosses zero despite a positive aggregate effect and 4/6 block wins.
-  - KL-UCB+'s consumed-month promotion establishes transferable cross-month performance: the pre-frozen December run misses both the 15% static gate and the stronger old-feedback comparison.
-  - Product-of-component KL-UCB+ pooling is a sufficient causal-global teacher: it has zero qualifying months and negative mean improvement versus the strongest whole-arm envelope.
-  - Uniformly probing every frozen relay on every snapshot passes the strict consumed robustness gate: October and December intervals cross zero, and no tested probe count passes all months even though low budgets have positive aggregate effects.
-  - July candidate-pool incidence is a valid proxy for probe value: the incidence-weighted persistent primary loses to equal-cost uniform allocation by 0.58%/2.63%/3.64% across October/November/December.
-  - Mean top-versus-backup route-score ambiguity is sufficient to schedule paid refresh: the July-selected 2/8-step rule loses 9.16%/8.21%/5.45% to the strongest whole arm with 0/6 seed wins in every month.
-  - Selected-mode reward plus bounded EXP3.S fixed sharing is sufficient to recover the full-information probe/passive switching ceiling: it has zero qualifying months, every block interval crosses zero, and wrong mode-reward identity has no stable separation.
-  - A shared hidden-16 recurrent conditional-loss model recovers the fixed-anchor OPPORTUNITY gap: it loses 0.81% to the strongest sequential-kNN whole control, wins 2/12 runs, 0/6 folds and 20/60 target cells, despite changing most actions.
-  - A causal-global pre-anchor risk model recovers dynamic first-anchor value under the tested OPPORTUNITY task: its 0.0168% gain and 0.26% oracle recovery fail every material gate despite privileged global history and a privileged second-stage partner.
-  - OPPORTUNITY's native missingness can support adaptive sensor replacement: every node is absent on exactly the same rows.
-  - A passive prior-block value trigger recovers the Daphnet temporal opportunity: persistent and matched-direct variants lose 8.05% and 8.19% to their validation-selected references, while explicit two-block state adds only 0.14%.
-  - An absolute freeze-index paid-probe burst controller establishes a persistent role/resource claim: it gains only 0.21% over matched direct, wins 4/6 subjects, and worsens balanced error and onset delay relative to direct despite exact work.
-  - Privileged previous-block best-site identity alone is a sufficient causal responsibility mechanism: it misses the 5/6 gate and leaves roughly two thirds of the single-site oracle improvement unrecovered.
-  - The tested hidden-state model justifies a persistent responsibility claim: it is worse than the parameter-matched direct model and wins only 3/6 subject directions.
-  - Ensemble disagreement plus a cross-fitted margin/event gate is sufficient for the main cross-subject claim: it misses both the 5% and 5/6 gates despite exact work and a legal baseline.
-  - Privileged previous-block best-site identity alone is a sufficient causal responsibility mechanism: it misses the 5/6 gate and leaves roughly two thirds of the single-site oracle improvement unrecovered.
-  - Patient-relative centering, one shared dynamic shrinkage, seed agreement and margin abstention are sufficient to transfer conditional site ranking from one calibration recording to later sessions.
-  - Any recipe within the frozen shared-model calibration family contains at least 5% robust later-session opportunity; the most generous per-patient recipe oracle reaches only 4.33%.
-  - Increasing Daphnet conditional-risk capacity with a patient-local ridge residual recovers the calibrated responsibility opportunity under the current task and information cut.
-  - Selecting a six-relay compression model on noiseless subset inputs is sufficient to meet the 5% sampled-probe gate; the retained sampled gain is only 3.783%.
-  - Bounded static finite-count-aware subset/model selection recovers the remaining 1.217-point gap to the 5% gate; it reproduces the retained recipe and loss exactly.
-  - Fixed complementary rotation or a recursive rank-3/rank-6 prior-state estimator recovers the current subset opportunity; the strongest selected recipe gains only 1.729% and fails every robustness gate except identity/work.
-  - The bounded two-stage current-probe recipe passes its seed, interval, identity and work checks but does not meet the predeclared 5% mean-loss threshold; its retained result is a strict REJECT at 3.090%.
-  - Batch-4 is a universal successor to batch-2 across the measured shape/cardinality range; the wide shape falls below the prospective 2% incremental threshold at both occupancies.
-  - Message embedding width, occupancy and scratch alone form a sufficient batch-2/batch-4 lowering rule; the frozen held-out rule wrongly selects both one-layer current-width cells.
-  - Eliminated CMSIS call count plus log2 weight span predicts unseen one-/two-layer batch-4 savings within 96 cycles; mid24 two-layer errors are 163.5-164.5 cycles.
-  - Independent dense-layer B2/B4 savings additively explain the full message operator: 10/24 cells fail the frozen bound, with 144-cycle maximum error.
-  - Out-of-line nested timing is scientifically unusable here: exact and stable outputs do not remove its 155-274 cycle self-overhead.
-  - Direct inline timing yields a transferable per-stage lowering rule for the retained operator family: 14/24 cells fail the unchanged 96-cycle bound across seven labels.
-  - The exploratory reduction/finalize share authorizes a fused epilogue: despite exceeding 10% in 10/12 labels, its predeclared accounting-closure prerequisite is false.
-  - The positive FoG-STAR paid-bid pilot by itself establishes energy savings, role necessity, broad spatial-node deployment or clinical validity.
-  - A fixed four-second update cadence is a sufficient persistent-role mechanism; it fails task retention, subject, onset and false-alarm gates.
-  - Another wearable threshold/cadence variant is likely to establish a robust persistent-role mechanism on the consumed FoG-STAR development roster; the final event-triggered cache misses the frozen task-retention and clinical-error guards.
+  - Smooth native full-field reconstruction currently supports a dynamic role contribution.
+  - Intel native temperature extremes are trustworthy localized-event labels.
+  - Freiburg native innovation extremes are sufficiently clustered and persistent to serve as labelled events.
+  - The ideal-coordinator opportunity result is finite-hop, radio, latency, energy, deployment, learner, or role evidence.
+  - Intel currently supports a spatial-tracker route; its signal is local-direct only.
+  - Exact tree aggregation or exact distributed top-k by itself is novel; both are established WSN baselines.
+  - Another threshold/cadence variant on the consumed FoG-STAR roster is the highest-value successor.
+  - Runtime speedups establish role intelligence or sensing-system benefit.
+
 unresolved_claims:
-  - Whether a genuinely communication-efficient causal mechanism can exploit the retained global-information ceilings without repeating the scalar-selector, fixed-lease or per-shape Runtime failures.
-  - Which remaining real task exposes stable non-stationarity or fault opportunity under legal local information and matched sensing, byte, hop, latency and compute budgets.
+  - Whether a finite-hop compressed spatial summary retains at least 10% Freiburg task gain under exact message, frame, hop, latency and compute accounting.
+  - Whether compression reduces communication relative to routed individual one-byte bids and established exact top-k aggregation.
+  - Whether a fixed-sentinel plus local-wake baseline explains the same gain at lower total work.
+  - Whether a legal local learner can approximate an admitted causal teacher without global telemetry.
+  - Whether explicit slow responsibility state adds value over a matched recurrent/direct controller after the task is admitted.
+  - Whether later evidence transfers from controlled Gaussian events to a real labelled spatial event source.
+
 latest_decisive_evidence_ids:
-  - autorole-p1r-flocklab-kl-ucb-plus-consumed-20260901
-  - autorole-p1r-flocklab-kl-ucb-plus-december-confirmation-20260901
-  - autorole-p1r-flocklab-factorized-selected-hop-teacher-20260901
-  - autorole-p1r-flocklab-paid-second-hop-probe-frontier-20260901
-  - autorole-p1r-flocklab-persistent-periodic-probe-20260901
-  - autorole-p1r-flocklab-belief-margin-probe-or-hold-20260901
-  - autorole-p1r-flocklab-exp3s-probe-passive-mode-20260901
-  - autorole-p1r-opportunity-recurrent-acquisition-conditioned-loss-20260901
-  - autorole-p1r-opportunity-causal-global-dynamic-anchor-20260901
-  - autorole-p1r-daphnet-temporal-allocation-ceiling-20260901
-  - autorole-p1r-daphnet-prior-block-event-controller-20260901
-  - autorole-p1r-daphnet-paid-probe-event-controller-20260901
-  - autorole-p1r-daphnet-action-family-opportunity-20260901
-  - autorole-p1r-daphnet-responsibility-persistence-20260901
-  - autorole-p1r-daphnet-within-block-prefix-opportunity-20260901
-  - autorole-p1r-daphnet-prefix-conditioned-teacher-20260901
-  - autorole-p1r-daphnet-selective-prefix-ensemble-20260901
-  - autorole-p1r-daphnet-patient-calibrated-opportunity-20260901
-  - autorole-p1r-daphnet-patient-calibrated-reference-audit-20260901
-  - autorole-p1r-daphnet-patient-calibrated-selective-adapter-20260901
-  - autorole-p1r-daphnet-patient-calibration-transfer-diagnostic-20260901
-  - autorole-p1r-daphnet-patient-local-residual-risk-20260901
-  - autorole-p1r-flocklab-chronological-compressed-probe-20260901
-  - autorole-p1r-flocklab-finite-count-aware-compressed-probe-20260901
-  - autorole-p1r-flocklab-rotating-measurement-opportunity-20260901
-  - autorole-p1r-flocklab-two-stage-current-probe-20260901
-  - autorole-p1r-message-aware-runtime-two-artifact-pilot-20260902
-  - autorole-p1r-message-aware-runtime-shape-occupancy-audit-20260902
-  - autorole-p1r-message-aware-runtime-batch4-frontier-20260902
-  - autorole-p1r-message-aware-runtime-operator-transfer-20260902
-  - autorole-p1r-message-aware-runtime-schedule-rule-validation-20260902
-  - autorole-p1r-message-aware-runtime-operator-cost-model-diagnostic-20260902
-  - autorole-p1r-message-aware-runtime-operator-cost-model-prospective-20260902
-  - autorole-p1r-message-aware-runtime-dense-primitive-decomposition-20260902
-  - autorole-p1r-fogstar-development-profile-20260902
-  - autorole-p1r-fogstar-event-opportunity-pilot-20260902
-  - autorole-p1r-fogstar-shared-weight-opportunity-20260902
+  - autorole-p1-data-semantics-headroom-20260901
+  - autorole-p1r-task-a-validation-20260901
+  - autorole-p1r-task-b-fault-recovery-validation-20260901
   - autorole-p1r-fogstar-paid-local-bid-router-20260902
   - autorole-p1r-fogstar-persistent-router-20260902
   - autorole-p1r-fogstar-event-triggered-router-20260902
+  - autorole-p1r-spatial-event-opportunity-gate-bug-v1-20260902
+  - autorole-p1r-spatial-event-opportunity-v2-20260902
+
 method_sources:
-  - url: https://www.jmlr.org/papers/v9/krause08a.html
-    accessed: "2026-09-01"
-    supports: Greedy information-gain sensor placement is a principled approximation for spatial Gaussian models.
-    consequence: Use train-fitted posterior covariance reduction, not current hidden values, for bounded reporter selection.
-  - url: https://arxiv.org/abs/1509.08146
-    accessed: "2026-09-01"
-    supports: Sensor choice changes Kalman estimation covariance and admits efficient greedy approximation criteria.
-    consequence: Compare selectors through a causal linear state estimate and covariance under the same measurement budget.
-  - url: https://arxiv.org/abs/1608.07533
-    accessed: "2026-09-01"
-    supports: Resource-constrained sensor scheduling for dynamic state estimation requires temporal covariance-aware selection.
-    consequence: Evaluate a state-space selector/decoder matrix while keeping the pilot horizon and method family fixed.
-  - url: https://doi.org/10.1016/S0967-0661(98)00027-6
-    accessed: "2026-09-01"
-    supports: Multivariate normal-operation correlations can detect, isolate, and reconstruct sensor faults through residual structure.
-    consequence: Separate robust reconstruction from reporter replacement and include a monitoring-only control.
-  - url: https://arxiv.org/abs/1904.00335
-    accessed: "2026-09-01"
-    supports: Saturating measurement innovations can bound the effect of sensor outliers in a causal state estimator.
-    consequence: Fit innovation scales on train and clip selected corrupt measurements without exposing fault labels.
-  - url: https://zenodo.org/records/3731498
-    accessed: "2026-09-01"
-    supports: The final FlockLab link-quality release includes October 2019 and identifies its platform CSV archives and CC-BY source record.
-    consequence: Use the official per-file identity to freeze each later-month boundary before access; December is reserved for one no-retune KL-UCB+ confirmation after a structure-only preflight.
-  - url: https://doi.org/10.1214/aos/1176347265
-    accessed: "2026-09-01"
-    supports: Resampling contiguous blocks, rather than individual observations, preserves dependence when estimating uncertainty for stationary sequences.
-    consequence: Treat raw snapshot wins as descriptive and gate the fresh successor on predeclared contiguous-block effects, intervals, and whole-block wins.
-  - url: https://proceedings.neurips.cc/paper_files/paper/2017/file/f22e4747da1aa27e363d86d40ff442fe-Paper.pdf
-    accessed: "2026-09-01"
-    supports: Permutation-invariant set functions require shared element processing followed by symmetric aggregation.
-    consequence: Treat reporter pairs as unordered sets and reject order-sensitive endpoint models.
-  - url: https://proceedings.mlr.press/v97/lee19d.html
-    accessed: "2026-09-01"
-    supports: Attention-based set models can represent interactions that independent element scoring plus pooling misses.
-    consequence: Test the already frozen symmetric bilinear interaction before declaring the additive OPPORTUNITY failures exhaustive.
-  - url: https://proceedings.mlr.press/v235/valancius24a.html
-    accessed: "2026-09-01"
-    supports: Acquisition-conditioned oracles estimate expected downstream loss from already acquired values instead of cheating with labels or unacquired features.
-    consequence: Generate bidder targets from nested train-only OOF counterfactuals and evaluate deployment using only paid tiny-path state.
-  - url: https://arxiv.org/abs/2509.01926
-    accessed: "2026-09-01"
-    supports: Correlated-source scheduling can use age and learned bandit feedback without observing current source values.
-    consequence: Retain non-stationary FlockLab/AoI scheduling as a second route if compute acquisition lacks legal observability.
-  - url: https://www.microsoft.com/en-us/research/publication/combinatorial-semi-bandit-in-the-non-stationary-environment/
-    accessed: "2026-09-01"
-    supports: Parameter-free combinatorial semi-bandits can adapt to switching or drifting reward distributions without knowing the variation budget in advance.
-    consequence: Do not infer that the frozen July link rule exhausts online adaptation; require a separately bounded online-feedback pilot if promoted.
-  - url: https://proceedings.mlr.press/v19/garivier11a.html
-    accessed: "2026-09-01"
-    supports: KL-UCB is a horizon-free index policy for bounded rewards, and its authors recommend c=0 in short practical runs after pulling each arm once.
-    consequence: Test whether explicit selected-route exploration, with no stale July reward prior, explains the cross-month FlockLab gap before implementing a heavier drift detector.
-  - url: https://www.jmlr.org/papers/volume25/21-0916/21-0916.pdf
-    accessed: "2026-09-01"
-    supports: Adaptive-window bandits can discard stale observations under global abrupt or gradual change without permanently sacrificing stationary performance.
-    consequence: Reserve adaptive shrinking/resetting as the next mechanism only if the simpler reset KL-UCB pilot leaves a reproducible within-month drift gap.
-  - url: https://arxiv.org/abs/1903.07839
-    accessed: "2026-09-01"
-    supports: KL-UCB+ replaces t with t/N_i in the confidence bound, has an asymptotic guarantee for bounded rewards, and was introduced to reduce KL-UCB's empirical exploration cost.
-    consequence: Isolate that count-normalized exploration term before adding a change detector, with all data, feedback, action, and promotion rules unchanged.
-  - url: https://proceedings.mlr.press/v28/chen13a.html
-    accessed: "2026-09-01"
-    supports: Combinatorial bandits model a selected route as a super arm whose played link components reveal semi-bandit outcomes and can support nonlinear route reward.
-    consequence: Test a causal factorized teacher that updates only the two selected hop components instead of collapsing them into one path reward.
-  - url: https://proceedings.mlr.press/v38/kveton15.html
-    accessed: "2026-09-01"
-    supports: Stochastic combinatorial semi-bandits exploit observed outcomes of selected ground items with computationally efficient UCB-style learning.
-    consequence: Pool repeated selected relay-to-sink component observations across sources in a causal-global diagnostic, while keeping unselected links hidden.
-  - url: https://proceedings.mlr.press/v161/chen21a.html
-    accessed: "2026-09-01"
-    supports: Non-stationary combinatorial semi-bandits distinguish switching and dynamic regimes and admit parameter-free methods in the linear exact-oracle case.
-    consequence: Only add adaptive windows after establishing that factorized semi-bandit state, rather than a path-level bandit, contains reproducible opportunity.
-  - url: https://doi.org/10.1109/ISIT57864.2024.10619238
-    accessed: "2026-09-01"
-    supports: Multi-armed bandits with probing explicitly trade a paid pre-action observation against the reward of the subsequent pull and require the probe cost in the decision objective.
-    consequence: Redefine the link task as a two-phase probe-then-route decision, charge probe transmissions by reducing task-packet capacity, and compare always-probe against a policy that decides when information is worth buying and otherwise uses a backup belief.
-  - url: https://arxiv.org/abs/1205.6018
-    accessed: "2026-09-01"
-    supports: Joint communication and remote-estimation policies can retain the most recently received observation and communicate only when its future distortion value justifies the resource cost.
-    consequence: Test a persistent held relay-state estimate with periodic paid refresh, rather than discarding every probe observation after one task batch.
-  - url: https://proceedings.mlr.press/v106/yoon19a.html
-    accessed: "2026-09-01"
-    supports: Active sensing must jointly decide what and when to observe using only previously acquired observations while balancing observation cost against predictive value.
-    consequence: Keep learned/adaptive probing downstream of one analytic multi-rate pilot and require any later selector to consume only the paid belief state.
-  - url: https://proceedings.mlr.press/v75/luo18a.html
-    accessed: "2026-09-01"
-    supports: In non-stationary environments, comparison only to one best fixed policy can hide switching opportunity; valid adaptive methods must use causal statistical evidence rather than outcome-selected regimes.
-    consequence: Test one predeclared belief-state probe-or-hold rule against the entire fixed periodic arm, and keep per-block effects rather than selecting favorable blocks after outcomes.
-  - url: https://www.schapire.net/papers/AuerCeFrSc01.pdf
-    accessed: "2026-09-01"
-    supports: EXP3.S uses importance-weighted selected-arm reward plus fixed weight sharing to compete with arm sequences that switch, without observing unselected-arm rewards.
-    consequence: Use one two-mode fixed-share bandit with July-only parameter selection; prohibit counterfactual mode losses and compare against each complete periodic/passive arm.
-  - url: https://arxiv.org/abs/2302.13960
-    accessed: "2026-09-01"
-    supports: Acquisition-conditioned oracles predict downstream loss from the observations already bought and avoid both sparse-reward policy learning and access to unacquired features.
-    consequence: Replace the failed memoryless kNN with one nested-OOF recurrent conditional-loss model, not a label oracle or end-to-end test-fitted policy.
-  - url: https://arxiv.org/abs/2312.01530
-    accessed: "2026-09-01"
-    supports: Evaluating active acquisition can incur policy-induced distribution shift and requires explicit assumptions about whether acquisition changes the underlying values and how historical acquisition was assigned.
-    consequence: Keep the OPPORTUNITY pilot on fully observed retrospective windows where acquisition does not change the signal, use exact counterfactual decoder losses only for train targets and scoring, and make no online deployment claim.
-  - url: https://arxiv.org/abs/2608.02305
-    accessed: "2026-09-01"
-    supports: Budget-specific risk-to-go functions can be fitted backward from terminal loss and choose acquisitions using only observed state, candidate identity and remaining budget; the reported benefit is mechanism-specific rather than universal.
-    consequence: Treat first-anchor selection as the budget-two risk layer, train it only on nested OOF terminal risks, and keep the privileged second-stage partner diagnostic separate from any deployable two-stage claim.
-  - url: https://proceedings.mlr.press/v89/ardywibowo19a.html
-    accessed: "2026-09-01"
-    supports: Switching Gaussian-process activity monitoring explicitly trades sensor-group usage against uncertainty about ignored signals.
-    consequence: Evaluate persistent high-rate modes through uncertainty and event transitions, not only per-window body-site rankings.
-  - url: https://arxiv.org/abs/2006.05884
-    accessed: "2026-09-01"
-    supports: AdaSense switches among sampling configurations after observed activity stability while preserving a common feature interface across rates.
-    consequence: Compare a held event-belief mode against a matched memoryless trigger and keep low/high-rate representations compatible.
-  - url: https://ojs.aaai.org/index.php/AAAI/article/view/5461
-    accessed: "2026-09-01"
-    supports: Instance-wise dynamic sensor selection for HAR requires a matched sensor-count objective and a learned policy evaluated against static selection.
-    consequence: Its simultaneous-action argument rules out inspecting current unselected rich signals; use previous state for sensing control or explicitly paid current local bids for later rich compute/report routing.
-  - url: https://proceedings.mlr.press/v89/zhu19d.html
-    accessed: "2026-09-02"
-    supports: Cost-aware IoT inference uses decentralized gates that inspect only each device's local current observation before deciding whether to transmit to a fusion node.
-    consequence: A legal FoG-STAR successor must charge local gate compute and bid traffic and compare against local-gate as well as centralized-direct controls; free current all-node telemetry is only a ceiling.
-  - url: https://machinelearning.apple.com/research/motionprint
-    accessed: "2026-09-02"
-    supports: MotionPrint demonstrates that one deployable motion-model artifact can operate across sensor placements while separately auditing cross-location generalization.
-    consequence: First require one shared detector artifact with public placement input; do not treat four separately fitted models as satisfying the homogeneous-node target.
-  - url: https://doi.org/10.1177/1877718X241302766
-    accessed: "2026-09-02"
-    supports: On FoG-STAR, a single left-ankle model reaches 0.924 AUROC while lower-back and wrist reach 0.774 and 0.638, establishing a strong static location effect.
-    consequence: Retain an outcome-only best-fixed diagnostic and verify that any dynamic gain survives a shared model rather than exploiting independent calibration artifacts.
-  - url: https://proceedings.mlr.press/v267/norcliffe25a.html
-    accessed: "2026-09-02"
-    supports: Modern active-feature acquisition uses stochastic latent encodings to reason over unobserved realizations and evaluates against diverse greedy and reinforcement-learning baselines.
-    consequence: Do not expand the one-step ridge pilot by tuning; first test persistent causal value state, then consider one bounded stochastic acquisition model only if a verified sequential opportunity remains.
-  - url: https://people.kth.se/~kallej/papers/event-triggered_tac13_scheduling.pdf
-    accessed: "2026-09-02"
-    supports: Event-based sensor scheduling can exchange a small estimation-quality loss for a large reduction in sensor-to-estimator communication by triggering on locally observed information.
-    consequence: Replace fixed reporter cadence with fit-selected local risk innovation plus a bounded maximum refresh age; keep all local trigger computation charged.
-  - url: https://link.springer.com/article/10.1007/s11222-024-10428-2
-    accessed: "2026-09-02"
-    supports: Communication-efficient online change detection filters local statistics before aggregation and jointly evaluates detection delay, false alarms and transmission reduction.
-    consequence: Require the FoG-STAR trigger to preserve onset delay and false alarms, not only Brier, while retaining persistent cached bids between transmitted updates.
-  - url: https://archive.ics.uci.edu/dataset/245/daphnet%2Bfreezing%2Bof%2Bgait
-    accessed: "2026-09-01"
-    supports: Daphnet contains three synchronized 64 Hz body-worn accelerometers and real annotated FOG events during walking and ADL tasks.
-    consequence: Use native event timing for the next opportunity ceiling and retain subjects 7-10 outside model selection.
-  - url: https://www.nature.com/articles/s41597-026-06645-1
-    accessed: "2026-09-02"
-    supports: FoG-STAR provides 329027 synchronized samples from 22 participants and four Thingy:52 IMUs, with activity, FoG severity and native BLE missingness retained.
-    consequence: Replace small synthetic or fully consumed event sources with one outcome-blind development split and test dynamic node responsibility before any learner claim.
-  - url: https://pubmed.ncbi.nlm.nih.gov/37736618/
-    accessed: "2026-09-02"
-    supports: Real-time FoG systems evaluate false-positive treatment and end-to-end treatment latency, not only window-level calibration loss.
-    consequence: Report onset delay and false alarms alongside Brier loss, while retaining a frozen primary metric for the first opportunity gate.
-  - url: https://arxiv.org/abs/1503.04999
-    accessed: "2026-09-02"
-    supports: Adaptive censoring can trade communication rate against quickest-change delay using a causal detector state rather than current hidden outcomes.
-    consequence: If the action-space screen passes, test one paid causal event-belief/censoring selector before any generic recurrent policy.
-  - url: https://pubmed.ncbi.nlm.nih.gov/19906597/
-    accessed: "2026-09-01"
-    supports: The original Daphnet wearable assistant detected FOG online from acceleration frequency components; the associated 64 Hz recipe uses a four-second window and the 3-8 Hz freezing versus 0.5-3 Hz locomotion bands.
-    consequence: Give both persistent and matched-direct arms the freeze-index feature only after a high-rate block was actually acquired; masked nodes cannot expose that high-frequency evidence.
-  - url: https://doi.org/10.1016/j.pmcj.2023.101848
-    accessed: "2026-09-01"
-    supports: A lightweight wearable trigger can activate an expensive recognition path only when a low-overhead first stage detects an activity of interest, with the sensing and classification costs evaluated together.
-    consequence: Replace the failed passive all-or-nothing scheduler with a continuously paid single-site probe followed by a bounded all-site burst, and charge every burst through exact sentinel-only repayment blocks.
-  - url: https://doi.org/10.1016/j.jneumeth.2007.08.023
-    accessed: "2026-09-01"
-    supports: The original freeze-index study found large patient-to-patient threshold variation; individual calibration improved FOG detection to 89% with 10% false positives compared with a weaker global threshold.
-    consequence: Treat absolute-threshold cross-subject failure as a calibration boundary, but first decompose whether the larger remaining opportunity is site responsibility rather than burst timing.
-  - url: https://pubmed.ncbi.nlm.nih.gov/23405951/
-    accessed: "2026-09-01"
-    supports: A seven-location lower-body accelerometer configuration was most robust for FOG, while a single shank sensor retained similar episode-count agreement and high sensitivity but lower specificity; placement changes the detection trade-off.
-    consequence: Rank site-specific downstream loss under the same decoder instead of assuming one globally best thigh sensor, and keep a strong subject-calibrated static site in the whole-arm reference.
-  - url: https://pubmed.ncbi.nlm.nih.gov/25101189/
-    accessed: "2026-09-01"
-    supports: FOG-related 3-8 Hz oscillation followed a distal-to-proximal feet-shank-thigh-back onset pattern over roughly 250 ms in isolated events.
-    consequence: Test temporal persistence before fitting a selector, but treat a failed four-second prior-block predictor as a cadence/information-cut finding rather than proof that current within-block site responsibility is random.
-  - url: https://pubmed.ncbi.nlm.nih.gov/27049389/
-    accessed: "2026-09-01"
-    supports: A real-time shank-accelerometer FOG study reported viable detection with a two-second CWT window updated every one second, with 82.1% sensitivity and 77.1% specificity.
-    consequence: Evaluate a one-second paid acquisition cut inside the existing four-second block before adding model capacity to a previous-block controller.
-  - url: https://pubmed.ncbi.nlm.nih.gov/33806984/
-    accessed: "2026-09-01"
-    supports: A wearable IMU and plantar-pressure study detected transition windows less than one second after FOG onset and reported distinct pre-FOG versus FOG phases.
-    consequence: Separate prefix acquisition, remainder responsibility and application latency; do not score a post-hoc full-block decision as if it were available at block start.
-  - url: https://proceedings.neurips.cc/paper_files/paper/2017/hash/9ef2ed4b7fd2c810847ffa5fa85bce38-Abstract.html
-    accessed: "2026-09-01"
-    supports: Independently initialized deep ensembles provide a simple predictive-uncertainty signal and show increased uncertainty under distribution shift.
-    consequence: Reuse the three fixed direct seeds as one uncertainty estimate; require agreement and calibrated predicted advantage before leaving the train-selected baseline.
-  - url: https://proceedings.mlr.press/v300/sawarni26a.html
-    accessed: "2026-09-01"
-    supports: Policy learning with abstention explicitly defers uncertain assignments to a safe default and connects disagreement-based abstention to safe policy improvement under shift.
-    consequence: Treat nested static/whole control as an explicit fallback action and select the abstention rule only from cross-fitted outer-subject predictions, never from held outcomes.
-  - url: https://pubmed.ncbi.nlm.nih.gov/28199357/
-    accessed: "2026-09-01"
-    supports: A home FOG study found that adding part of each patient's own labeled data improved the sensitivity/specificity geometric mean of a personalized model by 7.2% over a generic leave-one-out model.
-    consequence: Treat the earliest recording as explicit supervised patient calibration and require evaluation on strictly later recordings rather than increasing cross-subject model capacity.
-  - url: https://proceedings.mlr.press/v162/shah22a.html
-    accessed: "2026-09-01"
-    supports: Selective regression can improve aggregate risk while worsening a subgroup; calibration of conditional mean and variance is central to subgroup-safe abstention.
-    consequence: Keep per-subject and no-event noninferiority gates, calibrate relative site risk before abstention and reject a pooled-only gain.
-  - url: https://www.jmlr.org/papers/volume20/15-192/15-192.pdf
-    accessed: "2026-09-01"
-    supports: Supervised domain adaptation can combine a source sample with a small labeled target-domain sample under regression losses.
-    consequence: Limit target adaptation to the labeled calibration recording and freeze all target-specific parameters before the later-recording evaluation.
-  - url: https://doi.org/10.1145/3380985
-    accessed: "2026-09-01"
-    supports: A systematic wearable-HAR domain-adaptation study found large degradation when implicit data assumptions fail and cautioned against treating adaptation as a universal remedy.
-    consequence: Diagnose calibration-to-session transfer before adding capacity, and retain a no-adaptation whole-arm reference for every subject.
-  - url: https://pubmed.ncbi.nlm.nih.gov/35152881/
-    accessed: "2026-09-01"
-    supports: A multi-IMU FOG study evaluated sensor subsets jointly for technical performance and patient preference, confirming that sensor location is a substantive design variable rather than a fixed interchangeable input.
-    consequence: Preserve body-site responsibility as a real design axis, but require its conditional ranking to replicate across sessions before claiming adaptation.
-  - url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5310916/
-    accessed: "2026-09-01"
-    supports: A 21-patient home FOG study mixed labeled patient data with the generic cohort using patient/source weighting and improved personalized SVM sensitivity-specificity geometric mean by 7.2% over the generic model.
-    consequence: Test one small patient-trained residual around the shared risk model, selected only by blocked calibration data, instead of further recalibrating the unchanged shared model.
-  - url: https://doi.org/10.1609/aaai.v34i04.6176
-    accessed: "2026-09-01"
-    supports: GLR-CUCB combines generalized-likelihood-ratio change detection with combinatorial semi-bandit selection in piecewise-stationary environments.
-    consequence: First measure whether the shared second-hop traces exhibit detectable reset opportunity; only then implement one bounded GLR/reset pilot with the existing exact-work baselines.
-  - url: https://doi.org/10.1109/PERCOM.2006.25
-    accessed: "2026-09-01"
-    supports: Weighted regression can estimate a wireless link from spatially correlated neighboring links at lower communication cost than independent WMEWMA estimation.
-    consequence: Fit a transparent multi-output link map only on earlier months and score routes from a same-step paid relay subset, retaining a complete periodic-probe control.
-  - url: https://doi.org/10.3390/s18030747
-    accessed: "2026-09-01"
-    supports: LESS uses spatial-temporal structure and sparse link sampling to reduce link-monitoring bandwidth while retaining reconstruction accuracy in real WSN traces.
-    consequence: Treat sparse relay probing as a task/work Pareto mechanism, report reconstruction and routing loss together, and keep cross-month relation drift as an explicit failure boundary.
-  - url: https://arxiv.org/abs/1610.09420
-    accessed: "2026-09-01"
-    supports: Dynamic low-rank recovery can reduce sampling error by pooling neighboring observations, but its bound explicitly trades that reduction against temporal evolution noise.
-    consequence: Require a bounded rotating/recursive audit to beat the complete periodic arm before adding an online subspace tracker; the audit failed, so do not escalate model complexity.
-  - url: https://arxiv.org/abs/1304.4672
-    accessed: "2026-09-01"
-    supports: Adaptive low-rank completion gains sample efficiency by sequentially identifying informative columns rather than observing a fixed passive pattern.
-    consequence: Interpret the 9.021% current subset oracle as a same-step acquisition question, not evidence for another fixed or past-state subset.
-  - url: https://proceedings.mlr.press/v216/lalitha23a.html
-    accessed: "2026-09-01"
-    supports: Fixed-budget best-arm identification can improve identification by allocating more samples to arms with greater uncertainty instead of sampling uniformly.
-    consequence: Test one two-stage Bernoulli probe allocation that scans all relays then directs the remaining fixed budget using only stage-one posterior uncertainty and route relevance.
-  - url: https://proceedings.mlr.press/v202/wang23m.html
-    accessed: "2026-09-01"
-    supports: CVaR gives a principled objective for risk-sensitive sequential decisions by averaging adverse outcome tails rather than replacing them with an outcome-selected subset.
-    consequence: Freeze a worst-20-percent loss CVaR and a train-defined outage threshold before opening January, while retaining mean-loss and exact-work noninferiority guards.
-  - url: https://zenodo.org/records/3731498
-    accessed: "2026-09-01"
-    supports: The final official FlockLab release adds November 2019 through March 2020; its January preprocessed archive is 1,177,174 bytes with MD5 5799126d43d45c8b544f6b0b8715b84f.
-    consequence: Freeze that outer identity and perform a structure-only January preflight before any policy metric, preserving January as the new risk-task evaluation boundary.
+  - url: https://jmlr.org/papers/v9/krause08a.html
+    supports: Mutual-information sensor placement is submodular and has a strong greedy approximation baseline.
+    consequence: Retain train-fitted information placement as a strong static control rather than a weak arbitrary subset.
+  - url: https://arxiv.org/abs/2104.04335
+    supports: Bayesian quickest detection can exploit a spatially propagating event model and is sensitive to model mismatch.
+    consequence: Keep causal propagation and mismatch controls; never use future event centers in a legal arm.
+  - url: https://arxiv.org/abs/2607.15235
+    supports: A 2026 Intel-based method combines fixed continuous sentinels, local Kalman/GLR detection and one-hop wake-up for synthetic static/diffusive anomalies.
+    consequence: Include fixed-sentinel local wake-up as a direct contemporary baseline and do not claim novelty from synthetic Intel anomalies alone.
+  - url: https://www.usenix.org/legacy/publications/library/proceedings/osdi02/tech/full_papers/madden/madden_html/paperhtml.html
+    supports: TAG computes decomposable aggregates along a routing tree to reduce centralized message traffic.
+    consequence: Treat tree aggregation as established infrastructure, not the contribution.
+  - url: https://doi.org/10.1016/j.jss.2010.10.018
+    supports: Distributed adaptive filtering and in-network exact top-k monitoring are established WSN techniques.
+    consequence: Use exact top-k as a strong baseline; a new result must add task-aware compressed belief or resource adaptation.
+  - url: https://doi.org/10.3390/s16091454
+    supports: Distributed tracking can compress local likelihoods to Gaussian parameters and combine them with neighbor-only communication.
+    consequence: Test a bounded moment/likelihood summary before any learned message encoder.
+  - url: https://doi.org/10.1016/j.comnet.2009.03.009
+    supports: Reactive event-based role assignment and aggregation-tree organization already exist in WSN routing.
+    consequence: A later role claim must beat this family through matched temporal/resource evidence, not terminology.
+
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Local value compression can transfer from four body positions to a genuinely spatial, density-varying event field when coordinates and covariance are native or fitted without outcome leakage.
-    smallest_test: Use only consumed Intel/Freiburg development partitions to define a native-background localized-event opportunity screen, then compare static, causal information-gain, paid-local-value and illegal action-space ceilings across held regions and node densities.
-    stop_rule: Do not synthesize arbitrary topology or promote the spatial task unless opportunity survives native coordinates, held regions/densities, wrong-coordinate and independent-node controls.
+    hypothesis: A finite-hop integer spatial moment or likelihood summary can retain Freiburg tracker value while using fewer retry-inclusive frame bytes than routing every node bid independently.
+    smallest_test: Freeze one geometry-derived radio graph and rooted data tree from train/public coordinates; compare moment summary, routed individual bids and exact top-k under identical event tapes and rich-sensing budgets.
+    stop_rule: Reject the compressed spatial route if it retains under 80% of ideal tracker gain, fails 10% task gain in at least 4/5 seeds, or does not reduce full frame-byte work by 25% versus individual routing.
   - rank: 2
-    hypothesis: Native traces may contain too few labeled localized events, but a Gaussian pulse process calibrated only from train residual scale and spatial length can provide a defensible counterfactual stress test without changing the native background.
-    smallest_test: Estimate amplitude, width, duration and noise ranges from train-only native covariance/residuals, freeze them, and test whether selector rankings survive validation-held locations and severities.
-    stop_rule: Keep the synthetic overlay debug-only if native and calibrated-synthetic rankings disagree or if wrong-coordinate/no-mixing controls do not separate.
+    hypothesis: Fixed sentinels plus one-hop wake-up may explain the counterfactual gain more cheaply than global aggregation.
+    smallest_test: Reproduce a train-fitted fixed-sentinel Kalman/GLR-style wake baseline on the same event/background tapes and total rich-sensing ledger.
+    stop_rule: Do not promote global messaging if the sentinel baseline is task-noninferior and strictly cheaper.
   - rank: 3
-    hypothesis: If the spatial opportunity exists, the first deployable mechanism should be a paid local innovation/value message with a persistent coordinator belief, before any CTDE learner or explicit role claim.
-    smallest_test: Compare one-byte local innovations and cached finite-hop summaries against matched static and direct controls under the same sensing, byte, hop and compute ledger.
-    stop_rule: Do not train a policy unless the causal analytic reference clears the task opportunity gate and the paid message path retains a material fraction of that gain.
+    hypothesis: If the paid teacher survives, a legal local recurrent policy with shared weights can distill its spatial belief and later benefit from an explicit slow responsibility lease.
+    smallest_test: Only after teacher admission, compare local recurrent/direct and slow-lease variants with identical per-node inputs, messages, action space, parameters, update budget and decoder.
+    stop_rule: Drop the role claim if the matched direct controller is noninferior or reset/swap/freeze interventions do not localize value to slow state.
+
 current_experiment:
-  id: native-coordinate-spatial-event-opportunity-v1
-  hypothesis: Localized nonstationary events on a native spatial background expose dynamic reporter value that smooth full-field reconstruction hid behind a static-saturated average metric.
-  failure_mechanism: Prior Task-A optimized full-field reconstruction on smooth traces; copied reporter cells and stationary covariance rewarded one static subset and obscured localized change-point coverage.
-  smallest_decisive_experiment: Profile native coordinates, train-only spatial covariance and real change points, then run one bounded held-region/density opportunity screen before implementing any learner or simulator path.
-  information_set: Native coordinates and train-fitted background statistics are public; causal arms see only paid local history and delivered messages, while current/future event truth is restricted to diagnostic ceilings.
-  primary_metric: Held-region event presence/localization or change-point loss with full denominators, guarded by unselected-region error, action churn, sensing/message/compute budgets and paired source/region intervals.
-  matched_baseline: Validation-selected static subset, matched periodic/round-robin, same-decoder causal information-gain control, and a clearly illegal combinatorial action-space ceiling.
-  criterion: Promote only if the action-space ceiling is at least 15% on both sources or a justified source subset, a causal analytic reference retains at least 10%, and native-coordinate plus wrong-coordinate/no-mixing controls localize the signal.
-  maximum_pilot_cost: One train-profile pass and one consumed-validation screen across two sources, two densities and a small frozen event family; no test split, learner, simulator, firmware or hardware.
-  last_decision: CLOSE_WEARABLE_THRESHOLD_FAMILY_START_SPATIAL_TASK_SCREEN
+  id: paid-finite-hop-spatial-value-pilot-v1
+  hypothesis: A decomposable integer spatial summary retains the validated Freiburg coordinate signal under a real message tree, while Intel remains a predeclared local-only control.
+  failure_mechanism: The positive v2 arm used free ideal-coordinator telemetry; naive exact top-k is established and may erase novelty or cost advantage.
+  smallest_decisive_experiment: Implement an analytic finite-hop graph/message/work pilot before any simulator, CTDE, learner, firmware or hardware path.
+  information_set: Each node sees only its current available uint8 local score and prior local state; relays see received child payloads; the sink sees only delivered summaries by the frozen decision deadline.
+  primary_metric: Full active-step event-mass loss with source, density, budget, amplitude, background and seed denominators unchanged from v2.
+  work_metrics: [logical_payload_byte_hops, tx_frame_bytes, rx_frame_bytes, attempts, retries, hop_latency, integer_adds, integer_compares, rich_sensing_actions, action_churn]
+  matched_baselines: [train_static, round_robin, fixed_sentinel_local_wake, routed_individual_u8, exact_in_network_top_k, ideal_coordinator_diagnostic, wrong_coordinate_control]
+  criterion: Freiburg task gain at least 10% in 4/5 seeds, at least 80% of ideal tracker gain retained, at least 25% full-frame-byte reduction versus routed individual bids, no denominator or rich-sensing-budget mismatch, and positive wrong-coordinate separation. Intel is reported but cannot be pooled into a spatial pass.
+  maximum_pilot_cost: One deterministic consumed-validation replay on the existing 5 event seeds and two density/budget rosters; no test/fresh split, training sweep, simulator, firmware, board or PPK2 action.
+  last_decision: GO_FREIBURG_PAID_FINITE_HOP_SPATIAL_PILOT_INTEL_LOCAL_ONLY
+
 hard_blockers: []
 independent_work_available:
-  - Inspect native coordinates, train covariance, missingness and change-point prevalence without opening held-out test outcomes.
-  - Freeze one localized-event task and density/held-region roster before evaluating selectors.
-  - Preserve FoG-STAR direct/cache controls and keep its six test subjects unopened.
+  - Freeze the three graph layers without claiming measured Freiburg radio links.
+  - Specify integer payloads, aggregation legality, retry-inclusive frames, deadline and failure semantics.
+  - Implement the fixed-sentinel, individual-routing and exact-top-k controls before the candidate.
+  - Keep v1/v2 raw evidence indexed and test partitions unused.
+
 next_action: >-
-  Define and validate one native-coordinate, train-calibrated localized-event opportunity screen on consumed Intel/Freiburg development data, then run only its bounded validation pilot and choose the next mechanism from the measured information gap.
+  Design and test the paid finite-hop Freiburg pilot with explicit native physical coordinates,
+  a train-frozen geometry-derived radio graph, a rooted data tree, integer message codecs,
+  retry-inclusive accounting and the three strong communication baselines; run it only after
+  causal-cut, denominator, work-matching and wrong-coordinate tests pass.
