@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T15:11:00-07:00"
+updated_at: "2026-09-01T15:28:00-07:00"
 status: ACTIVE
 phase: P1R_DAPHNET_PREFIX_CONDITIONED_TEACHER
 branch: research/p1-data-semantics-20260901
-head: 4856b4b829406e932849e5093ce88e2dc296aea5
+head: c9ee7a3c095ba7823fe78f2acc2c8091cbd10faf
 active_thesis: >-
   Dynamic high-rate responsibility assignment is the strongest surviving Daphnet opportunity.
   The retained exact-work decomposition shows that choosing one responsible body site per block
@@ -297,7 +297,7 @@ current_experiment:
   primary_metric: Whole and remainder-only subject-balanced Brier loss, balanced error, onset delay, 6-subject directions, schedule changes, rank accuracy/regret, exact high-rate site-epoch work and direct-versus-recurrent effect.
   matched_baseline: Strongest complete held-subject fixed/round-robin/periodic arm plus nested probe-then-static; previous-best remains a privileged diagnostic, not a legal baseline. All arms use the same masked decoder, prefix site and four high-rate site-epochs per block.
   criterion: Continue if either causal ranker improves at least 5% with 5/6 subject wins versus the strongest legal whole reference; retain a persistent-state claim only if recurrence also beats matched direct by 2% with 5/6 directions.
-  maximum_pilot_cost: Fixed hidden-32 direct and recurrent risk models with three deterministic seeds, full-batch CPU1 training on nested subjects 1-6; no hyperparameter sweep, subjects 7-10, network, Q7, hardware, BLE or energy claim.
+  maximum_pilot_cost: Parameter-matched direct-hidden-52 and GRU-hidden-16 risk models with three deterministic seeds, 160 full-batch CPU1 updates on nested subjects 1-6; no hyperparameter sweep, subjects 7-10, network, Q7, hardware, BLE or energy claim.
   last_decision: OPEN_PREFIX_TEACHER_AFTER_14P03_PERCENT_EXACT_WORK_CEILING_AND_6_OF_6_WINS
 hard_blockers: []
 independent_work_available:

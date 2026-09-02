@@ -1,0 +1,67 @@
+schema: autorole.daphnet-prefix-conditioned-teacher.v1
+task_id: daphnet-prefix-conditioned-responsibility-teacher-v1
+description: >-
+  Nested-LOSO acquisition-conditioned remainder-risk pilot using only the paid first epoch,
+  comparing parameter-matched direct and recurrent responsibility rankers.
+
+data:
+  archive_relpath: daphnet_fog/_downloads/daphnet+freezing+of+gait.zip
+  opened_subjects: [1, 2, 3, 4, 5, 6]
+  reserved_subjects: [7, 8, 9, 10]
+  epoch_samples: 64
+  active_samples: 16
+  block_epochs: 4
+
+decoder:
+  ridge: 0.1
+  shared_masked_decoder: true
+
+information_cut:
+  prefix_site: nested_outer_train_static_site
+  prefix_epochs: 1
+  remainder_epochs: 3
+  input_features:
+    - current_prefix_all_node_sentinel
+    - current_prefix_paid_probe_rich
+    - current_prefix_decoder_probability
+    - public_block_position
+  train_targets: inner_loso_remainder_counterfactual_site_risk
+  segment_reset: true
+  no_subject_identity: true
+
+models:
+  direct_hidden: 52
+  recurrent_hidden: 16
+  train_epochs: 160
+  learning_rate: 0.003
+  weight_decay: 0.0001
+  regret_weight: 2.0
+  seeds: [31627, 31643, 31649]
+  maximum_parameter_ratio: 1.05
+  no_hyperparameter_sweep: true
+
+prior_evidence:
+  prefix_opportunity:
+    path: outputs/p1r_daphnet/daphnet_within_block_prefix_opportunity_v1.json
+    sha256: ca7382bcc3828f6c9e329f2fce0d1be9d0a5c84284500853f29801d047110abf
+    expected_reference_loss: 0.1911997425857159
+    expected_prefix_oracle_loss: 0.16438385141894885
+
+gate:
+  minimum_task_relative_gain: 0.05
+  minimum_task_subject_wins: 5
+  minimum_recurrent_gain_over_direct: 0.02
+  minimum_recurrent_subject_wins: 5
+  require_exact_site_epoch_work: true
+  require_prior_reproduction_tolerance: 1.0e-12
+
+scientific_boundary:
+  held_remainder_values_labels_losses_used_as_input: false
+  train_only_counterfactual_targets: true
+  same_cut_causal_task_policy: true
+  all_node_sentinel_telemetry_accounted: false
+  network_admission_eligible: false
+  reserved_subjects_opened: false
+  q7_hardware_ble_energy: false
+
+output_json: outputs/p1r_daphnet/daphnet_prefix_conditioned_teacher_v1.json
