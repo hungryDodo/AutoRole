@@ -55,7 +55,7 @@ def test_complementary_partition_roster_is_complete_and_nonduplicated() -> None:
 def test_rotating_opportunity_runner_dry_run_is_write_free() -> None:
     config = load_rotating_opportunity_config(CONFIG)
     output = ROOT / config.output_json
-    assert not output.exists()
+    before = output.read_bytes() if output.exists() else None
     environment = dict(os.environ)
     environment.update({
         "PYTHONDONTWRITEBYTECODE": "1",
@@ -85,7 +85,7 @@ def test_rotating_opportunity_runner_dry_run_is_write_free() -> None:
         "task_id": "flocklab_rotating_measurement_opportunity_audit_v1",
         "writes_output": False,
     }
-    assert not output.exists()
+    assert (output.read_bytes() if output.exists() else None) == before
 
 
 def test_rotating_opportunity_handwritten_files_stay_below_review_limit() -> None:

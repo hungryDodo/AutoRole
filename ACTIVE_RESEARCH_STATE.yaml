@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T22:58:06-07:00"
+updated_at: "2026-09-01T23:24:46-07:00"
 status: ACTIVE
-phase: P1R_FLOCKLAB_ROTATING_MEASUREMENT_OPPORTUNITY_AUDIT
+phase: P1R_FLOCKLAB_TWO_STAGE_CURRENT_PROBE_ALLOCATION_PILOT
 branch: research/p1-data-semantics-20260901
-head: 47bf13f6f5627a98251453c546d47143f990abbf
+head: 780f907effea623024464886510adc0e46258601
 active_thesis: >-
   The Daphnet conditional-responsibility route is closed at the current task boundary: even a
   patient-local ridge residual selected by blocked calibration validation loses 9.10% to the
@@ -23,12 +23,17 @@ active_thesis: >-
   0.308266 at the same 3,264-transmission budget, with 6/6 seed wins and strong identity
   separation, but its 3.783% gain misses the frozen 5% gate. A bounded finite-count-aware search
   over 2,376 exact models and 120 sampled recipes selects exactly the same six relays, ridge,
-  posterior and smoothing, yielding zero improvement. Static subset/model/noise tuning is now
-  closed under this information and work boundary. The exact-current-subset ceiling still gains
-  6.697%, so the next question is whether rotating measurements plus a causal online shared-state
-  update can reduce observation noise without increasing the 32-probe budget. This receives one
-  opportunity audit and, only if material headroom survives, one minimal causal pilot; otherwise
-  the route pivots to a different link-control task rather than widening another parameter grid.
+  posterior and smoothing, yielding zero improvement. Static subset/model/noise tuning is closed.
+  The bounded rotating audit then selects a rank-6 recursive projection but gains only 1.729% on
+  December, with 4/6 seed wins and an interval crossing zero. Even privileged previous-full-matrix
+  scheduling gains only 4.055% with exact selected values and -0.009% with real probes, despite
+  changing subsets on 72.73% of steps. Cross-time sparse reconstruction is therefore closed under
+  this task. However, the noncausal current 252-subset oracle still gains 9.021%. Useful probe
+  locations are current-state dependent but not predictable from prior full state. The next route
+  changes the action timing: spend a small first-stage scan across all ten shared links, then
+  allocate the remaining probes within the same step to currently ambiguous/high-value relays.
+  This keeps the 32-probe and 3,264-transmission budgets but tests current value-of-information
+  allocation rather than another static or rotating completion model.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -82,6 +87,7 @@ supported_claims:
   - A patient-local ridge residual selected by blocked calibration-only validation loses 9.10% to the strongest whole reference and 6.98% to the retained shared adapter, wins 1/5 subjects and 1/4 event subjects, switches on 38.49% of blocks at 39.26% precision, and harms the no-event subject by 30.83% at exact work.
   - The chronological six-relay compressed probe lowers December loss by 3.783% at exact 3,264-transmission work with 6/6 seed wins, a positive [1.541%,5.549%] six-block interval and 30.88% wrong-identity separation; its exact-current-subset ceiling gains 6.697%.
   - Finite-count-aware selection over 2,376 exact models and 120 sampled recipes selects the retained six-relay recipe exactly and changes December loss by 0.00%; the remaining sparse-probe gap is not explained by subset size, ridge, posterior or causal smoothing choice.
+  - The selected rank-6 alternating low-rank estimator gains only 1.729% on December with 4/6 seed wins and interval [-1.703%,4.440%]; privileged previous-full-state scheduling reaches only 4.055% with exact selected values and -0.009% with real probes, while the current 252-subset oracle retains 9.021%.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -120,11 +126,12 @@ rejected_claims:
   - Increasing Daphnet conditional-risk capacity with a patient-local ridge residual recovers the calibrated responsibility opportunity under the current task and information cut.
   - Selecting a six-relay compression model on noiseless subset inputs is sufficient to meet the 5% sampled-probe gate; the retained sampled gain is only 3.783%.
   - Bounded static finite-count-aware subset/model selection recovers the remaining 1.217-point gap to the 5% gate; it reproduces the retained recipe and loss exactly.
+  - Fixed complementary rotation or a recursive rank-3/rank-6 prior-state estimator recovers the current subset opportunity; the strongest selected recipe gains only 1.729% and fails every robustness gate except identity/work.
 unresolved_claims:
-  - Whether rotating the same 32 paid probes across relays and carrying only causally observed link state creates at least 5% whole-arm opportunity.
-  - Whether a transparent online low-rank or state-space update can exploit that opportunity without current unprobed values or outcome-selected schedules.
+  - Whether a two-stage same-step scan-then-focus allocation can recover at least 5% of the 9.021% current action-space opportunity using only paid Bernoulli outcomes.
+  - Which train/validation-fitted value-of-information score best allocates the second-stage probes without current hidden links or validation outcomes.
   - Whether a later legal-local implementation can carry the compressed shared-link state and route commands within the already modeled control traffic.
-  - Which adjacent link-control task should replace sparse reconstruction if the bounded rotating-measurement opportunity is below 5%.
+  - Whether the route should pivot from expected delivery reconstruction to fault/change detection if same-step adaptive probing also fails.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
   - autorole-p1r-task-a-validation-20260901
@@ -161,6 +168,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-daphnet-patient-local-residual-risk-20260901
   - autorole-p1r-flocklab-chronological-compressed-probe-20260901
   - autorole-p1r-flocklab-finite-count-aware-compressed-probe-20260901
+  - autorole-p1r-flocklab-rotating-measurement-opportunity-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -358,34 +366,46 @@ method_sources:
     accessed: "2026-09-01"
     supports: LESS uses spatial-temporal structure and sparse link sampling to reduce link-monitoring bandwidth while retaining reconstruction accuracy in real WSN traces.
     consequence: Treat sparse relay probing as a task/work Pareto mechanism, report reconstruction and routing loss together, and keep cross-month relation drift as an explicit failure boundary.
+  - url: https://arxiv.org/abs/1610.09420
+    accessed: "2026-09-01"
+    supports: Dynamic low-rank recovery can reduce sampling error by pooling neighboring observations, but its bound explicitly trades that reduction against temporal evolution noise.
+    consequence: Require a bounded rotating/recursive audit to beat the complete periodic arm before adding an online subspace tracker; the audit failed, so do not escalate model complexity.
+  - url: https://arxiv.org/abs/1304.4672
+    accessed: "2026-09-01"
+    supports: Adaptive low-rank completion gains sample efficiency by sequentially identifying informative columns rather than observing a fixed passive pattern.
+    consequence: Interpret the 9.021% current subset oracle as a same-step acquisition question, not evidence for another fixed or past-state subset.
+  - url: https://proceedings.mlr.press/v216/lalitha23a.html
+    accessed: "2026-09-01"
+    supports: Fixed-budget best-arm identification can improve identification by allocating more samples to arms with greater uncertainty instead of sampling uniformly.
+    consequence: Test one two-stage Bernoulli probe allocation that scans all relays then directs the remaining fixed budget using only stage-one posterior uncertainty and route relevance.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Rotating the same 32 current probes and carrying a causal shared-link state can average finite-count noise while eventually observing every relay.
-    smallest_test: Compute a bounded rotating-measurement opportunity audit on consumed October-November-December traces, separating illegal schedule opportunity from one fixed causal rotation and using the unchanged whole-arm work/reference accounting.
-    stop_rule: Do not implement a learned scheduler unless a fixed or near-exact rotation ceiling has at least 5% whole-arm opportunity on the frozen multi-month roster.
+    hypothesis: A cheap same-step scan can reveal which relays are currently decision-relevant, allowing the remaining fixed probes to reduce selection error that no prior-state schedule can predict.
+    smallest_test: Allocate two probes to each of ten relays, then select one of three frozen route-ambiguity/variance rules for the remaining twelve probes on November and evaluate once on December.
+    stop_rule: Require 5% gain, 5/6 seed wins, a positive block interval, identity separation and exact 32-probe work; otherwise reject two-stage current allocation.
   - rank: 2
-    hypothesis: A causal online low-rank state update can combine staggered measurements more effectively than held per-relay means while remaining transparent and bounded.
-    smallest_test: If the opportunity audit passes, fit one rank selected on earlier months and compare held-last, linear state update and fixed static-six under exactly 32 probes per test.
-    stop_rule: Reject this mechanism if it fails 5% gain, 5/6 blocks, positive interval or identity separation; do not widen ranks or add a neural model.
+    hypothesis: The downstream task values separating the best route from its nearest backup, not reconstructing all ten links; a decision-focused allocation should outperform posterior variance alone.
+    smallest_test: Compare route-margin, posterior-variance and incidence-weighted uncertainty within the same bounded November selector, with identical stage-one draws and packet counts.
+    stop_rule: Keep only the validation-selected whole recipe; do not tune per validation seed or use current unprobed route loss.
   - rank: 3
-    hypothesis: Sparse link reconstruction may be the wrong task even though paid shared-link information is valuable; event-triggered fault/reliability control may expose a larger legitimate value of information.
-    smallest_test: If rotating opportunity is below 5%, use indexed FlockLab failures and primary literature to define one different causal decision objective before any implementation.
-    stop_rule: Do not recycle threshold, cadence, subset or confidence-penalty variants of the closed static sparse family.
+    hypothesis: If even same-step adaptive probes fail, expected-loss routing is too smooth a target and native abrupt reliability/change detection may be the stronger task.
+    smallest_test: After the two-stage pilot only, quantify train-defined native link-drop event prevalence, persistence and a label-only ceiling before implementing a detector.
+    stop_rule: Do not inject synthetic events or reuse reconstruction loss as a change-detection result.
 current_experiment:
-  id: flocklab-rotating-measurement-opportunity-audit-v1
-  hypothesis: Temporal rotation, not another static subset/model choice, is the smallest remaining way to reduce finite-count uncertainty at fixed probe work.
-  failure_mechanism: Finite-count-aware search returns the retained static recipe exactly, while exact current values retain a 6.697% ceiling; the missing information is repeated current observation coverage rather than model chronology or confidence calibration.
-  smallest_decisive_experiment: Quantify fixed-rotation and bounded schedule ceilings across the three consumed months before implementing any online estimator, preserving 32 probes and exact task/control transmissions per test.
-  information_set: Earlier-month full matrices may fit a public basis; each test may update state only from its scheduled paid probes. Current unprobed links and future/outcome-selected schedules remain diagnostic-only.
-  primary_metric: Whole-arm gain and block interval under exact work, plus reconstruction error, per-relay observation age, identity control and schedule-change rate.
+  id: flocklab-two-stage-current-probe-allocation-consumed-v1
+  hypothesis: Within-step causal probe adaptation can recover current subset value that past-state rotation cannot predict.
+  failure_mechanism: The full current action oracle gains 9.021%, but a fixed pair oracle gains 2.975% and privileged previous-state scheduling gains only 4.055% exact/-0.009% sampled; subset identity must be inferred from current paid evidence.
+  smallest_decisive_experiment: Use 20 fixed first-stage probes (two per relay), allocate the remaining 12 by one of three November-selected analytic scores, then route using the resulting Jeffreys posteriors on December.
+  information_set: Stage two sees only stage-one successes/counts, July-fit first-hop means, public pools and prior held state. Current unprobed outcomes and downstream task outcomes remain scorer-only.
+  primary_metric: December whole-reference gain and block interval at exact work, with seed wins, wrong-identity separation, allocation concentration, route-selection accuracy diagnostic and uniform-32 comparison.
   matched_baseline: Uniform periodic c2 plus static, round-robin, local-feedback, reset KL-UCB/KL-UCB+, and always-probe whole arms; no metric/work stitching.
-  criterion: Require at least 5% opportunity across the frozen consumed-month roster before one causal pilot; otherwise close sparse reconstruction and pivot tasks.
-  maximum_pilot_cost: One bounded diagnostic plus at most one transparent causal estimator, CPU1; no January/later, neural sweep, simulator, Q7, firmware or hardware.
-  last_decision: REJECT_FINITE_COUNT_STATIC_SEARCH_ZERO_IMPROVEMENT
+  criterion: Require at least 5% gain, 5/6 wins, positive block interval, at least 10% wrong-identity separation and exact 3,264-transmission work; otherwise pivot tasks without widening the rule family.
+  maximum_pilot_cost: Three analytic allocation scores, at most three focus widths and two prior weights selected on six November seeds, then one December replay on six frozen seeds, CPU1; no January/later, learner, simulator, Q7, firmware or hardware.
+  last_decision: CLOSE_ROTATING_SPARSE_RECONSTRUCTION_WITH_CURRENT_ACTION_ORACLE_RETAINED
 hard_blockers: []
 independent_work_available:
-  - Research and execute the bounded rotating-measurement opportunity audit.
-  - If it passes, implement one transparent causal online state estimator; if it fails, pivot the link task.
+  - Implement and self-review the bounded two-stage same-step probe allocation pilot.
+  - If it fails, audit native reliability-change events before choosing the next task.
   - Continue literature-guided adjacent-route search independently of any negative result.
 next_action: >-
-  Validate and index the finite-count negative, then research dynamic link-state sampling and run one bounded rotating-measurement opportunity audit on the already consumed months. Do not open January/later, simulator, Q7, firmware or hardware.
+  Index the rotating-measurement negative, then implement a two-stage scan-then-focus Bernoulli probe pilot selected only on November and evaluated once on consumed December. Preserve exact work and do not open January/later, simulator, Q7, firmware or hardware.
