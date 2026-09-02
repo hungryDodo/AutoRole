@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-01T21:49:34-07:00"
+updated_at: "2026-09-01T22:00:09-07:00"
 status: ACTIVE
-phase: P1R_DAPHNET_CALIBRATION_TRANSFER_DIAGNOSTIC
+phase: P1R_DAPHNET_PATIENT_LOCAL_RESIDUAL_PILOT
 branch: research/p1-data-semantics-20260901
-head: b135fc5d0b00254c38547694192814e78c9af46f
+head: 3a8b8e2a900c7caa5d98c738ce513845d0fcdbe5
 active_thesis: >-
   Dynamic high-rate responsibility assignment is the strongest surviving Daphnet opportunity.
   The retained exact-work decomposition shows that choosing one responsible body site per block
@@ -25,8 +25,11 @@ active_thesis: >-
   subjects and switches only three times, all incorrectly on the no-event subject. Four event
   subjects select exact fallback and three-seed disagreement falls to 3.98%. The immediate issue
   is therefore calibration-to-session conditional ranking transfer, not seed variance or missing
-  static-site calibration. A bounded recipe-transfer diagnostic now separates family capacity
-  from calibration selection failure before any affine adapter or larger model is considered.
+  static-site calibration. Exhaustively replaying the frozen 32-recipe family confirms near-zero
+  calibration/evaluation rank correlation (-0.048) and only 4.33% illegal per-patient family
+  headroom, so affine/threshold refinement is rejected. The remaining grounded opportunity is a
+  genuinely patient-trained conditional model: a small ridge residual around the shared model,
+  selected by blocked calibration-only validation and tested once on later sessions.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -76,6 +79,7 @@ supported_claims:
   - First-recording patient calibration leaves a 21.14% current-label responsibility ceiling on strictly later recordings, with 5/5 overall and 4/4 event-bearing wins at exact work; this opens one legal calibrated adapter but is not itself admission evidence.
   - Adding all calibration-selected fixed prefix/remainder references retains 21.98% later-recording oracle opportunity with 5/5 overall and 4/4 event-bearing wins; the larger reference family itself generalizes 1.07% worse than the complete-only family, exposing patient-calibration overfit and motivating explicit fallback.
   - The first patient-calibrated selective adapter loses 1.99% to the strongest whole reference with 0/5 overall and 0/4 event-subject wins; four subjects select exact fallback, while all three switches occur on the no-event subject with 0% oracle precision despite only 3.98% mean seed disagreement.
+  - Across all 32 frozen calibration recipes, calibration-to-later rank correlation is -0.048 and the illegal per-patient later-best recipe gains only 4.33% while a single global recipe gains 0.47%; this rejects local affine/threshold refinement of that shared conditional-risk family.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -110,9 +114,10 @@ rejected_claims:
   - Ensemble disagreement plus a cross-fitted margin/event gate is sufficient for the main cross-subject claim: it misses both the 5% and 5/6 gates despite exact work and a legal baseline.
   - Privileged previous-block best-site identity alone is a sufficient causal responsibility mechanism: it misses the 5/6 gate and leaves roughly two thirds of the single-site oracle improvement unrecovered.
   - Patient-relative centering, one shared dynamic shrinkage, seed agreement and margin abstention are sufficient to transfer conditional site ranking from one calibration recording to later sessions.
+  - Any recipe within the frozen shared-model calibration family contains at least 5% robust later-session opportunity; the most generous per-patient recipe oracle reaches only 4.33%.
 unresolved_claims:
-  - Whether any recipe in the frozen calibrated ensemble family has material later-session value, or whether the family itself lacks conditional ranking capacity.
-  - Whether calibration selection fails because event prevalence and conditional site ranking shift across recordings, and whether a reliability-weighted per-site affine correction has enough support to justify one final bounded Daphnet adapter.
+  - Whether a patient-trained conditional residual model can learn within-recording action structure that the shared model plus calibration could not represent and transfer it to later sessions.
+  - Whether the first-recording calibration burden and cross-session stability are practical enough to support a patient-specific responsibility contribution if the residual pilot succeeds.
   - Whether responsibility-site choice needs recurrent local state or cross-node messages after patient-specific calibration is supplied.
   - Whether held-duration persistent sensor faults plus static robust fusion provide a stronger fallback task if real event-triggered temporal allocation is saturated.
 latest_decisive_evidence_ids:
@@ -147,6 +152,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-daphnet-patient-calibrated-opportunity-20260901
   - autorole-p1r-daphnet-patient-calibrated-reference-audit-20260901
   - autorole-p1r-daphnet-patient-calibrated-selective-adapter-20260901
+  - autorole-p1r-daphnet-patient-calibration-transfer-diagnostic-20260901
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -328,34 +334,38 @@ method_sources:
     accessed: "2026-09-01"
     supports: A multi-IMU FOG study evaluated sensor subsets jointly for technical performance and patient preference, confirming that sensor location is a substantive design variable rather than a fixed interchangeable input.
     consequence: Preserve body-site responsibility as a real design axis, but require its conditional ranking to replicate across sessions before claiming adaptation.
+  - url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5310916/
+    accessed: "2026-09-01"
+    supports: A 21-patient home FOG study mixed labeled patient data with the generic cohort using patient/source weighting and improved personalized SVM sensitivity-specificity geometric mean by 7.2% over the generic model.
+    consequence: Test one small patient-trained residual around the shared risk model, selected only by blocked calibration data, instead of further recalibrating the unchanged shared model.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: The frozen 32-recipe family contains later-session value, but earliest-recording selection ranks its recipes poorly under session shift.
-    smallest_test: Recompute all already frozen recipes once, report calibration-versus-later loss ranks and the illegal later-best recipe without changing any model, action, data or gate.
-    stop_rule: Do not fit another adapter if the illegal later-best recipe fails to gain 5% with at least 4/5 subject wins; if opportunity exists but rank transfer is weak, test only one reliability-weighted affine correction.
+    hypothesis: A patient-trained linear residual around the shared ensemble can represent within-patient conditional site risk that shared-model centering cannot, while ridge shrinkage and blocked calibration validation prevent uncontrolled overfit.
+    smallest_test: Fit multi-output ridge residuals on the earliest recording, select ridge/source weight/margin by three contiguous blocked OOF folds, freeze once, and evaluate strictly later recordings against the same whole reference.
+    stop_rule: Reject further Daphnet model expansion unless it gains 5%, wins 4/5 overall and 3/4 event subjects, preserves the no-event subject and exact work.
   - rank: 2
-    hypothesis: Per-site slope and intercept transfer, shrunk by calibration reliability, may preserve conditional risk ordering better than the rejected shared-shrinkage centering rule.
-    smallest_test: Only if the transfer diagnostic finds family opportunity, fit one predeclared regularized per-site affine correction on the earliest recording and freeze it for later recordings.
-    stop_rule: Reject the Daphnet conditional-risk route if the affine adapter misses 5%, 4/5 overall, 3/4 event subjects or no-event noninferiority; do not add recurrent capacity afterward.
+    hypothesis: If patient-local risk is still not stable, the useful Daphnet contribution may be personalized event detection at one selected site rather than dynamic site responsibility.
+    smallest_test: After a residual failure, compare patient-calibrated single-site event detection with the dynamic oracle decomposition before changing the task claim.
+    stop_rule: Do not promote event detection unless it offers a distinct matched deployment/resource result beyond established personalized FOG baselines.
   - rank: 3
     hypothesis: Persistent sensor loss, rather than native point missingness, creates a defensible allocation task when robust static fusion is insufficient.
     smallest_test: If the Daphnet ceiling fails, calibrate sensor-level fault duration from train/native missingness, hold severity/duration out, and compare a current-availability oracle with masked static robust fusion under exact K1 rich compute.
     stop_rule: Reject the fault route if the illegal availability-aware ceiling is below 10% or a static robust-fusion model removes all but 5% of the opportunity.
 current_experiment:
-  id: daphnet-patient-calibration-recipe-transfer-diagnostic-v1
-  hypothesis: The rejected selected recipe may hide a useful later-session recipe, so calibration ranking transfer rather than recipe-family capacity is the next decisive distinction.
-  failure_mechanism: Four subjects chose no-switch fallback and the only three switches harmed the no-event subject; calibration and evaluation event loads and mean-best sites also shift for subjects 3 and 5.
-  smallest_decisive_experiment: Reuse the identical trained ensembles and 32 frozen recipes, compute every recipe's calibration and later-recording full-schedule loss, and compare selected rank, illegal later-best gain, rank correlation and per-subject transfer regret.
-  information_set: Evaluation labels and counterfactual losses are diagnostic-only and may identify the illegal later-best recipe, but cannot select a deployable action or promote a claim. Calibration/evaluation recordings remain disjoint and subjects 7-10 remain unopened.
-  primary_metric: Illegal later-best recipe gain versus the same strong whole reference, subject/event wins, selected-to-best transfer regret and calibration-versus-evaluation recipe rank correlation; work remains exact by construction.
-  matched_baseline: The same calibration-selected strongest compatible whole arm and the already retained selected adapter schedule.
-  criterion: Attempt one regularized affine adapter only if the frozen recipe family contains at least 5% aggregate later-session opportunity with 4/5 subject wins; otherwise reject this conditional-risk family and pivot using the accumulated task insights.
-  maximum_pilot_cost: One diagnostic recomputation of the already frozen three-seed models and 32 recipes on subjects 1,2,3,5,6, CPU1; no new learner, recipe, subjects 7-10, network, Q7 or hardware.
-  last_decision: REJECT_PATIENT_CALIBRATED_SELECTIVE_ADAPTER_NEGATIVE_1P99_PERCENT_ZERO_OF_FIVE
+  id: daphnet-patient-local-residual-risk-pilot-v1
+  hypothesis: A small patient-trained residual risk model, shrunk toward the shared ensemble, can recover transferable conditional site ranking that the rejected calibration-only family could not express.
+  failure_mechanism: The frozen shared-model recipe family has only 4.33% illegal per-patient headroom and -0.048 calibration/evaluation rank correlation, while patient/site literature supports training on labeled patient data rather than only recalibrating a generic model.
+  smallest_decisive_experiment: Fit a three-output linear ridge residual from the paid-prefix features to counterfactual remainder risk on the earliest recording; choose ridge, source weight and abstention margin through three contiguous blocked OOF folds, then freeze and score later recordings once.
+  information_set: Shared-model weights use only other subjects. Patient residuals, normalization and recipe selection use only the earliest labeled recording. Later paid-prefix features drive actions; later labels/losses are scorer-only, state resets by recording and subjects 7-10 remain unopened.
+  primary_metric: Subject-balanced later-recording loss versus the same calibration-selected strongest compatible whole reference, with 5-subject/4-event wins, no-event noninferiority, OOF gain, switching, precision, exact work and disjoint recording IDs.
+  matched_baseline: The intact strong whole reference plus the retained shared calibrated adapter; task and work are never mixed across arms.
+  criterion: Continue Daphnet responsibility only if the residual gains at least 5%, wins 4/5 overall and 3/4 event subjects, preserves the no-event subject and exact work; otherwise reject further Daphnet model expansion and pivot.
+  maximum_pilot_cost: One predeclared 4-ridge x 4-source-weight x 3-margin grid with three contiguous calibration OOF folds on subjects 1,2,3,5,6, CPU1; no neural architecture sweep, subjects 7-10, network, Q7 or hardware.
+  last_decision: REJECT_SHARED_CALIBRATION_FAMILY_MAX_4P33_PERCENT_NEAR_ZERO_RANK_TRANSFER
 hard_blockers: []
 independent_work_available:
-  - Run the bounded recipe-transfer diagnostic and self-review its family-capacity versus selection-transfer decomposition.
-  - If justified, implement one reliability-weighted affine calibration; otherwise pivot immediately to the strongest adjacent real task.
-  - Continue literature-guided opportunity search independently of any rejected adapter.
+  - Implement and self-review the bounded patient-local ridge residual pilot.
+  - If it fails, pivot from Daphnet conditional responsibility rather than adding recurrent/deep capacity.
+  - Continue literature-guided opportunity search for an adjacent real task independently.
 next_action: >-
-  Commit the indexed negative adapter result, then implement the frozen 32-recipe calibration-to-later transfer diagnostic. Use it only to decide whether one affine successor is scientifically warranted; do not open subjects 7-10, networking, Q7 or hardware.
+  Commit the indexed transfer diagnostic, then implement and focused-test the patient-local ridge residual with three-fold contiguous blocked calibration OOF selection. Run it once on later recordings for subjects 1,2,3,5,6 only; do not open subjects 7-10, networking, Q7 or hardware.
