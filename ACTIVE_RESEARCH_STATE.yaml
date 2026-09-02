@@ -1,45 +1,27 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T04:14:33-07:00"
+updated_at: "2026-09-02T05:13:34-07:00"
 status: ACTIVE
-phase: P1R_MESSAGE_AWARE_RUNTIME_OPERATOR_COST_MODEL
+phase: P1R_MESSAGE_AWARE_RUNTIME_STAGE_ACCOUNTING
 branch: research/p1-data-semantics-20260901
-head: b62db6a296f41ecd067c2b1c031410eb7a0393bf
+head: 3c128ae2af2f7e3098b48ceebf26a95669e9c4e1
 active_thesis: >-
-  Task-A spatial selection, conditional wearable responsibility and the current FlockLab
-  acquisition formulation are all below their prospective opportunity gates. The retained
-  FlockLab two-stage probe gains 3.090% mean loss, but a standard independent-arm CVaR20 audit
-  reaches only 3.482%; validation-selected risk tuning reaches 4.108% and only 4/6 temporal
-  blocks. Train-defined native binary degradation labels are also misaligned with downstream
-  route value and lose 10.1%-60.0% on December. January therefore remains unopened: spending a
-  fresh boundary on a sub-threshold risk formulation is not justified. The strongest adjacent
-  reusable signal is now system-side. Prior one-board runtime positives of 0.8303x and 0.7062x
-  came from one retired seed-8821 structured controller, while an additional planner lowering
-  achieved only 0.9982x and failed. Those numbers cannot establish a current or general Runtime
-  contribution. Two clean no-RF node-2 audits now isolate one reproducible mechanism. Batch-2 is
-  exact and reduces median/p95 autorole_step cycles by 6.40%-7.28% on two tracked trained artifacts.
-  Across three predeclared small/current/wide initialized Q7 shapes, occupancy-6 reductions are
-  9.555%/9.522%, 7.747%/7.741% and 5.743%/5.740%; occupancy 2 and 4 also improve, while occupancy 1
-  is neutral to 0.165% worse. All 49,152 cross-shape rows are exact, added memory is 256-320 B SRAM
-  and 16-32 B Flash, and the slowest step is 1.857 ms. This passes the prospective generality gate
-  and localizes the opportunity to bounded ragged mailbox execution, not task learning. Batch-4 is
-  exact and faster than batch-2 in all six occupancy-4/6 cells, but its incremental median/p95 gain
-  falls to 1.071%/1.070% and 0.904%/0.904% for the wide shape, so it fails the universal 2% gate;
-  batch-2 remains the default and batch-4 is only a shape/scratch Pareto option. TFLM uses fixed
-  tensor storage, CoRa targets ragged CPU/GPU tensors, and CMSIS-NN supplies the underlying batched
-  kernel; none alone establishes an MCU mailbox lowering contribution. A third clean audit now
-  changes the operator to one Q7 linear-ReLU map with mean/saturating-sum reduction. Batch-2 is
-  exact across all 24 cells, improves occupancy-6 median/p95 by 8.267%/8.297%, 5.706%/5.693% and
-  3.422%/3.408% for small/current/wide shapes, and passes the predeclared two-of-three materiality
-  gate. This is genuine structural transfer but remains shape-dependent and uses initialized
-  weights. The subsequent held-out ten-cell rule audit is an informative negative: its width-only
-  batch-4 choice passes on small one-layer and both trained two-layer artifacts, but fails at the
-  one-layer current shape with only 1.496%-1.672% median and 1.495%-1.669% p95 benefit. The same
-  width in two-layer trained operators retains 2.080%-2.530% benefit. Width/cardinality/scratch is
-  therefore insufficient. A two-parameter positive model fitted only on the earlier frontier uses
-  eliminated call count and log weight-matrix span, but the frozen prospective test rejects it.
-  All eight new cells save cycles exactly, yet the mid24 two-layer cells save 781-782 cycles versus
-  945.5 predicted, missing the 96-cycle gate by 68.5 cycles. The non-monotone mid12/mid24 result and
-  CMSIS-NN's 8/4/2/1 Cortex-M4 tail loops point to implementation-aware primitive composition.
+  Native Task-A, wearable responsibility and FlockLab acquisition successors remain below their
+  prospective gates, so January stays unopened. The strongest reusable signal is system-side:
+  exact batch-2 ragged-mailbox execution improves occupancy-6 median/p95 by 5.74%-9.56% over three
+  initialized Q7 shapes, 6.40%-7.28% on two trained artifacts, and 3.42%-8.30% after transfer to a
+  one-layer mean/sum operator. Batch-4 is also exact and faster at occupancy 4/6, but wide-shape
+  incremental gain falls below 1%, so it is a conditional scratch/shape option rather than a
+  universal rule. The held-out width rule and frozen log-weight-span model both fail despite
+  positive savings. A clean dense-primitive run now explains why: all ten primitive B2-B4-B2
+  brackets are exact, perfectly stable and save 260-548 p95 cycles, yet their sums reproduce only
+  14/24 consumed whole-operator cells within 96 cycles. Current-width cells are underpredicted by
+  113-144 cycles while mid12/mid24 miss by 8-36 and wide one-layer is overpredicted by 17-19.
+  Dense-only additive composition is therefore rejected; packing, activation, reduction/finalize
+  or compiler context is shape-dependent. Recent MCU work favors measured operator lookup or
+  instruction-level cost over coarse proxies, while fusion work identifies epilogues and reductions
+  as a distinct optimization surface. At most one in-context stage-accounting diagnostic is now
+  justified. It must either expose a compact fused map-reduce lowering opportunity or terminate
+  Runtime cost modeling and return the program to a new literature-led algorithm/task successor.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -102,6 +84,7 @@ supported_claims:
   - The held-out coarse schedule rule preserves exactness, stable brackets and bounded 576-640 B SRAM in all ten cells, but operator-depth transfer fails: one-layer current-width batch-4 gains only 1.496%-1.672%, whereas same-width two-layer trained artifacts retain 2.080%-2.530%.
   - A positive two-parameter call-decomposition model fitted only on pre-rule frontier cells retrospectively classifies all ten held-out materiality decisions with 0.0899 percentage-point error; this is mechanism identification, not prospective performance evidence.
   - The prospective operator-cost audit is exact and positive in all eight cells, with 576-640 B SRAM growth, but exposes non-monotone dimension effects rather than a missing batching benefit.
+  - The dense-primitive audit is exact and positive in all ten primitives but explains only 14/24 consumed whole-operator cells within 96 cycles; the missing 8-144 cycle residue is operator-context dependent.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -145,8 +128,9 @@ rejected_claims:
   - Batch-4 is a universal successor to batch-2 across the measured shape/cardinality range; the wide shape falls below the prospective 2% incremental threshold at both occupancies.
   - Message embedding width, occupancy and scratch alone form a sufficient batch-2/batch-4 lowering rule; the frozen held-out rule wrongly selects both one-layer current-width cells.
   - Eliminated CMSIS call count plus log2 weight span predicts unseen one-/two-layer batch-4 savings within 96 cycles; mid24 two-layer errors are 163.5-164.5 cycles.
+  - Independent dense-layer B2/B4 savings additively explain the full message operator: 10/24 cells fail the frozen bound, with 144-cycle maximum error.
 unresolved_claims:
-  - Whether the frozen call-decomposition model predicts continuous batch-4 cycle savings on new intermediate widths and both one-/two-layer graphs without profiling those end-to-end cells.
+  - Whether in-context packing, activation, reduction and finalization stage accounting explains the non-dense residue well enough to justify a fused map-reduce lowering rather than an empirical lookup table.
   - Whether a later compiler/runtime comparison, measured energy, second MCU family and representative task models can support a systems contribution beyond this no-RF kernel evidence.
 latest_decisive_evidence_ids:
   - autorole-p1-data-semantics-headroom-20260901
@@ -193,6 +177,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-message-aware-runtime-schedule-rule-validation-20260902
   - autorole-p1r-message-aware-runtime-operator-cost-model-diagnostic-20260902
   - autorole-p1r-message-aware-runtime-operator-cost-model-prospective-20260902
+  - autorole-p1r-message-aware-runtime-dense-primitive-decomposition-20260902
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -466,34 +451,46 @@ method_sources:
     accessed: "2026-09-02"
     supports: MicroNets measures MCU layer latency and finds substantial kernel sensitivity to input/output channel dimensions despite useful average operation-count trends.
     consequence: Encode Cortex-M4 input-block and tail structure explicitly; do not repair the rejected model with another monotone parameter-count proxy.
+  - url: https://arxiv.org/abs/2603.04134
+    accessed: "2026-09-02"
+    supports: InstMeter reports that instruction-level MCU cycle features substantially outperform coarse MAC/shape latency proxies across Cortex-M4/M7/M33 and software settings.
+    consequence: Do not fit another coarse shape equation; one final diagnostic must attribute executed stages or the Runtime model route stops.
+  - url: https://arxiv.org/abs/2310.18384
+    accessed: "2026-09-02"
+    supports: MicroNAS characterizes search-space operators on the actual MCU and reports far lower whole-architecture latency error for a lookup table than an operation-count proxy.
+    consequence: An empirical lookup alone is established prior art; AutoRole needs reusable ragged lowering or fusion, not a per-shape table presented as novelty.
+  - url: https://proceedings.mlsys.org/paper_files/paper/2022/file/1f8053a67ec8e0b57455713cefdd8218-Paper.pdf
+    accessed: "2026-09-02"
+    supports: Bolt attributes short-kernel fusion gains to reduced launch and intermediate-memory traffic and explicitly includes activation/reduction epilogues in the fusion surface.
+    consequence: Test whether AutoRole's unexplained whole-operator residue exposes a fused message map-reduce opportunity; do not transfer Bolt's GPU results as MCU evidence.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: The failed size model is explained by CMSIS Cortex-M4 primitive loop/tail families, and per-layer B2-versus-B4 savings compose to the observed one-/two-layer operator deltas.
-    smallest_test: Add profile-only cycle telemetry for the ten already-consumed dense shapes, compare direct primitive deltas with existing end-to-end deltas, and require stable additive reconstruction without new task data.
-    stop_rule: Reject primitive composition if instrumentation is unstable, exactness changes, or composed error remains above 96 cycles on already-consumed operators.
+    hypothesis: Shape-dependent queue/fill, activation, reduction/finalization and per-batch control account for the 8-144 cycle residual that dense primitives miss.
+    smallest_test: Add compile-time profile-only stage counters to the already-consumed one-/two-layer operators at occupancy 4/6 and compare B2/B4 stage deltas without opening a new shape or task.
+    stop_rule: Stop Runtime cost modeling if stage brackets are unstable, exactness changes, or accounted totals still miss any consumed whole operator by more than 96 cycles.
   - rank: 2
-    hypothesis: A four-residue implementation descriptor, rather than a learned predictor, transfers to genuinely new input-tail patterns after the primitive diagnostic.
-    smallest_test: Only if composition closes, fit on consumed 8/10/12/16/20/24/32 inputs and freeze one 8+4+2 and one 8k+2 unseen shape before board measurement.
-    stop_rule: Reject the descriptor if any prospective cell has wrong sign, more than 96-cycle error, or wrong one-/two-layer ordering.
+    hypothesis: If reduction/epilogue traffic dominates the residual, fusing the last dense finish with mean/max or mean/saturating-sum can improve both cycles and mailbox scratch beyond grouping alone.
+    smallest_test: Only after stage closure, implement one exact profile-only fused epilogue and compare it with row-wise, padded-max and current CMSIS grouping on consumed shapes.
+    stop_rule: Reject fusion if Q7 output changes or it adds less than 5% incremental cycle benefit at occupancy 6 without lowering static SRAM.
   - rank: 3
-    hypothesis: Even a valid planner remains too narrow for an A-class systems claim without a common AOT operator description, padded-max/row-wise/TFLM-CMSIS baselines, representative models and a second MCU family.
-    smallest_test: Only after prospective schedule validity, emit all schedules from one descriptor and add matched baselines; otherwise return to the ranked algorithmic opportunity search.
-    stop_rule: Pivot if the effect remains AutoRole-specific or generic AOT/CMSIS integration explains it.
+    hypothesis: If only per-shape empirical lookup closes, prior art and the modest effect make Runtime a secondary result rather than the main AutoRole contribution.
+    smallest_test: Retain the exact universal batch-2 evidence, then resume literature-led task redesign using the strongest unresolved causal opportunity rather than adding more runtime tables.
+    stop_rule: Pivot immediately if stage accounting lacks a reusable fusion/lowering mechanism.
 current_experiment:
-  id: message-aware-runtime-dense-primitive-decomposition-v1
-  hypothesis: Direct B2/B4 dense primitive deltas expose the CMSIS input-block/tail mechanism and additively reconstruct the consumed whole-operator savings.
-  failure_mechanism: The rejected log-weight term assumes monotone matrix-size cost, while the Cortex-M4 kernel has distinct 8/4/2/1 input-loop families and compiler context may prevent layerwise composition.
-  smallest_decisive_experiment: Instrument only the ten dense layer shapes already present in consumed whole-operator evidence, bracket direct B2/B4 calls, and compare their summed deltas against all consumed one-/two-layer observations.
-  information_set: Public operator dimensions, CMSIS source loop structure and already-consumed board profiles; no fresh shape, task outcome, learned predictor, RF, PPK2 or energy.
-  primary_metric: Primitive bracket stability and exact output, plus absolute additive reconstruction error for every consumed operator/occupancy cell.
-  matched_baseline: Existing clean node-2 B2/B4 whole-step brackets for the same checkpoint, dimensions, compiler flags and CMSIS kernel.
-  criterion: Primitive medians and p95 must be positive/stable/exact and additive whole-operator error must be at most 96 cycles in every consumed cell before any new prospective roster opens.
-  maximum_pilot_cost: Ten unique dense shapes, direct profile-only B2/B4 brackets, at most 30 boots; no new task, training, RF, PPK2, BLE or energy.
-  last_decision: REJECT_LOG_WEIGHT_SPAN_MODEL_OPEN_PRIMITIVE_INSTRUMENTATION
+  id: message-aware-runtime-in-context-stage-accounting-v1
+  hypothesis: In-context non-dense stages explain the failed primitive composition and identify a reusable fused ragged map-reduce lowering opportunity.
+  failure_mechanism: Isolated dense calls omit queue/fill, activation/reduction epilogues, final aggregate writes and compiler context; empirical lookup would close consumed rows but add little novelty.
+  smallest_decisive_experiment: Instrument stage-cycle deltas only for the 12 consumed operator labels at occupancy 4/6, with exact B2/B4 outputs and no new task or shape outcome.
+  information_set: Existing public dimensions/checkpoints, consumed node-2 profiles and compile-time profile counters; no hidden task values, refit, RF, PPK2 or energy.
+  primary_metric: Exact per-stage cycle ledger, B2 bracket stability and residual error against all 24 consumed whole-operator median/p95 savings.
+  matched_baseline: The same B2/B4 firmware path, checkpoints, occupancies, compiler and node-2 used by the retained whole-operator evidence.
+  criterion: All outputs exact, brackets within 2%, stage ledger exhaustive, and every composed median/p95 error at most 96 cycles; otherwise Runtime modeling pivots.
+  maximum_pilot_cost: At most 24 builds and 36 boots over consumed labels only; no new task, training, fresh shape, RF, PPK2, BLE or energy.
+  last_decision: REJECT_DENSE_ONLY_COMPOSITION_OPEN_ONE_STAGE_ACCOUNTING_DIAGNOSTIC
 hard_blockers: []
 independent_work_available:
-  - Implement a profile-only dense primitive app/telemetry without changing the retained whole-operator firmware path.
-  - Validate the ten-shape roster, B2/B4 bracket, checksum and additive reducer entirely on synthetic fixtures before board execution.
-  - If composition closes, freeze unseen 8+4+2 and 8k+2 tails; otherwise return to the broader algorithmic opportunity ranking.
+  - Implement compile-time stage counters behind a profile-only macro while preserving the uninstrumented runtime path.
+  - Validate exact stage-ledger arithmetic and the 24-cell reducer on synthetic fixtures before any board execution.
+  - If fusion is not identified, retain batch-2 as a secondary systems result and resume the broader algorithm/task opportunity loop.
 next_action: >-
-  Validate and index the prospective negative, then implement the bounded dense-primitive decomposition. Do not refit the rejected log-span model, open a fresh shape before composition closes, train a learned predictor, download January, or run BLE/PPK2/energy.
+  Validate and commit the dense-composition negative, then implement one bounded in-context stage-accounting diagnostic. Do not fit another coarse model, open a fresh shape, or run BLE/PPK2/energy before the stage decision.

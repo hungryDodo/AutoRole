@@ -173,10 +173,10 @@ compile:
 	$(THREAD_ENV) $(UV) run python -m compileall -q src scripts
 
 index:
-	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 250
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 251
 
 index-local:
-	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 250 --require-local
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 251 --require-local
 
 test-unit:
 	$(THREAD_ENV) $(UV) run pytest -q $(UNIT_TESTS)
