@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-02T09:16:05-07:00"
+updated_at: "2026-09-02T09:41:18-07:00"
 status: ACTIVE
-phase: P1R_FOGSTAR_EVENT_TRIGGER_AND_SPATIAL_TRANSLATION
+phase: P1R_SPATIAL_EVENT_OPPORTUNITY
 branch: research/p1-data-semantics-20260901
-head: 1669ab010ea8a4fd3abbd14294035cb12333a5cc
+head: 07dace7b85c4c931ad3f773eb04a7b27ed7f52db
 active_thesis: >-
   Native Task-A, wearable responsibility and FlockLab acquisition successors remain below their
   prospective gates, so January stays unopened. The strongest reusable signal is system-side:
@@ -46,9 +46,13 @@ active_thesis: >-
   reporter cadence: bid bytes fall 87.01% and action changes 82.48%, while held state beats its
   reset-state ablation by 21.28% with 4/5 subject wins. It nevertheless retains only 57.23% of the
   direct gain, wins only 3/5 versus static, and worsens onset/false-alarm gates. Fixed cadence is
-  therefore rejected. The remaining bounded wearable question is whether local innovation/change
-  triggering can preserve the state benefit while refreshing quickly at event boundaries; the
-  main mechanism must still transfer to native-coordinate or train-calibrated spatial events.
+  therefore rejected. A nested-fit event trigger then cuts bid traffic 92.00% and action churn
+  79.04%; its persistent cache beats an identical-transmission no-cache ablation by 25.42% with
+  5/5 subject wins. Yet it retains only 71.99% of direct gain, worsens onset delay and false alarms,
+  and has a paired interval crossing zero versus static. This closes further wearable threshold or
+  cadence tuning on the consumed roster. The direct local-value gate and persistent cache remain
+  reusable controls, while the primary route moves to native-coordinate or train-calibrated
+  spatial events with explicit density and topology controls.
 supported_claims:
   - The 2-spatial, 3-representation, 1-link semantic roster is source-bound and leakage-audited.
   - The retained hand-written O2-lite selector loses to frozen O0 on all four Task-A rows.
@@ -116,6 +120,7 @@ supported_claims:
   - FoG-STAR retains a large per-window compute-routing ceiling under one 46-input shared detector artifact: the label-aware oracle improves the strongest whole static diagnostic by 79.61%, wins 5/5 tune subjects and uses all four positions; availability fallback worsens Brier, so the opening is context diversity rather than dropout recovery, and remains noncausal development evidence.
   - A one-byte shared local FoG-STAR loss bidder trained from fit-subject-LOSO rich errors improves the strongest whole padded tune control by 27.81% with 5/5 subject directions while a much larger paid-global direct model gains only 4.34%; this supports local value compression but not unpadded work Pareto, persistence, spatial deployment or test generalization.
   - A four-second held reporter cuts bid traffic 87.01% and action changes 82.48%; held state beats clearing state by 21.28%, but only 57.23% of direct gain survives and the fixed-cadence gate fails.
+  - A fit-selected risk-change trigger cuts one-byte bids by 92.00% and action changes by 79.04%; its persistent cache improves an identical-transmission no-cache arm by 25.42% with 5/5 wins, but it retains only 71.99% of direct gain and fails onset, false-alarm and interval guards.
 rejected_claims:
   - The retained causal_global_uncertainty_age heuristic establishes positive causal headroom.
   - P1 results authorize P2, role learning, BLE, energy, firmware, or hardware claims.
@@ -165,6 +170,7 @@ rejected_claims:
   - The exploratory reduction/finalize share authorizes a fused epilogue: despite exceeding 10% in 10/12 labels, its predeclared accounting-closure prerequisite is false.
   - The positive FoG-STAR paid-bid pilot by itself establishes energy savings, role necessity, broad spatial-node deployment or clinical validity.
   - A fixed four-second update cadence is a sufficient persistent-role mechanism; it fails task retention, subject, onset and false-alarm gates.
+  - Another wearable threshold/cadence variant is likely to establish a robust persistent-role mechanism on the consumed FoG-STAR development roster; the final event-triggered cache misses the frozen task-retention and clinical-error guards.
 unresolved_claims:
   - Whether a genuinely communication-efficient causal mechanism can exploit the retained global-information ceilings without repeating the scalar-selector, fixed-lease or per-shape Runtime failures.
   - Which remaining real task exposes stable non-stationarity or fault opportunity under legal local information and matched sensing, byte, hop, latency and compute budgets.
@@ -208,6 +214,7 @@ latest_decisive_evidence_ids:
   - autorole-p1r-fogstar-shared-weight-opportunity-20260902
   - autorole-p1r-fogstar-paid-local-bid-router-20260902
   - autorole-p1r-fogstar-persistent-router-20260902
+  - autorole-p1r-fogstar-event-triggered-router-20260902
 method_sources:
   - url: https://www.jmlr.org/papers/v9/krause08a.html
     accessed: "2026-09-01"
@@ -459,32 +466,32 @@ method_sources:
     consequence: Freeze that outer identity and perform a structure-only January preflight before any policy metric, preserving January as the new risk-task evaluation boundary.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Local send-on-risk-change updates with a bounded maximum age can retain the direct bidder's event-boundary response while a persistent coordinator cache removes most bid traffic and action churn.
-    smallest_test: Select one risk-code delta and maximum age using nested outer-LOSO fit predictions, then compare tune direct, event-triggered cache, identical-transmission no-cache, fixed-cadence and static whole arms.
-    stop_rule: Reject the wearable persistence route if it retains under 90% of direct gain, fails 4/5 subjects, or cannot reduce bid bytes by 50% and action changes by 25% without onset/false-alarm regression.
-  - rank: 2
     hypothesis: Local value compression can transfer from four body positions to a genuinely spatial, density-varying event field when coordinates and covariance are native or fitted without outcome leakage.
-    smallest_test: Re-open only consumed Intel/Freiburg development partitions to define a real-background Gaussian-event task, compare a label oracle, causal GP-information control and local-bid ceiling across native node densities before any learner or simulator run.
+    smallest_test: Use only consumed Intel/Freiburg development partitions to define a native-background localized-event opportunity screen, then compare static, causal information-gain, paid-local-value and illegal action-space ceilings across held regions and node densities.
     stop_rule: Do not synthesize arbitrary topology or promote the spatial task unless opportunity survives native coordinates, held regions/densities, wrong-coordinate and independent-node controls.
+  - rank: 2
+    hypothesis: Native traces may contain too few labeled localized events, but a Gaussian pulse process calibrated only from train residual scale and spatial length can provide a defensible counterfactual stress test without changing the native background.
+    smallest_test: Estimate amplitude, width, duration and noise ranges from train-only native covariance/residuals, freeze them, and test whether selector rankings survive validation-held locations and severities.
+    stop_rule: Keep the synthetic overlay debug-only if native and calibrated-synthetic rankings disagree or if wrong-coordinate/no-mixing controls do not separate.
   - rank: 3
-    hypothesis: If event-triggered cache also fails, the wearable result is a one-step decentralized value gate rather than a persistent role mechanism.
-    smallest_test: Preserve the direct local-bid evidence and demote FoG-STAR to a mechanism control without opening its six frozen test subjects; focus the next learner on the spatial task.
-    stop_rule: Do not add another wearable model after the event-triggered pilot unless it exposes a new causal information source rather than another threshold/cadence variant.
+    hypothesis: If the spatial opportunity exists, the first deployable mechanism should be a paid local innovation/value message with a persistent coordinator belief, before any CTDE learner or explicit role claim.
+    smallest_test: Compare one-byte local innovations and cached finite-hop summaries against matched static and direct controls under the same sensing, byte, hop and compute ledger.
+    stop_rule: Do not train a policy unless the causal analytic reference clears the task opportunity gate and the paid message path retains a material fraction of that gain.
 current_experiment:
-  id: fogstar-fit-selected-event-triggered-bid-cache-v5
-  hypothesis: Persistent cached risk bids need adaptive refresh at local changes, not a globally fixed four-second hold.
-  failure_mechanism: All fixed cadences lose at event boundaries on tune even though cadence eight improves fit Brier; fixed time is the wrong update signal under subject/event shift.
-  smallest_decisive_experiment: Nested-fit one small delta/max-age grid, then run one tune replay with direct, send-on-change cache, exact-message no-cache, fixed-cadence and all fixed nodes.
-  information_set: Each node sees only its own current paid low-rate features, its last transmitted code and local age; the coordinator sees only delivered current updates plus its persistent bid cache.
-  primary_metric: Direct-gain retention and per-subject Brier, guarded by onset delay, false alarms, bid bytes, action changes, dwell and exact local compute/message proxies.
-  matched_baseline: Exact parent direct, prior fixed-cadence arm, strongest whole fixed node, and an identical-transmission coordinator-cache ablation.
-  criterion: Require 90% direct-gain retention, 4/5 static wins, at least 50% bid and 25% action-change reduction, 5%/4-of-5 cache attribution, and no material onset/false-alarm regression.
-  maximum_pilot_cost: One 20-cell nested-fit analytic trigger grid and one consumed tune replay; no test subject, simulator, learner sweep, firmware, hardware or energy claim.
-  last_decision: REJECT_FIXED_CADENCE_RESEARCH_EVENT_TRIGGERED_REFRESH
+  id: native-coordinate-spatial-event-opportunity-v1
+  hypothesis: Localized nonstationary events on a native spatial background expose dynamic reporter value that smooth full-field reconstruction hid behind a static-saturated average metric.
+  failure_mechanism: Prior Task-A optimized full-field reconstruction on smooth traces; copied reporter cells and stationary covariance rewarded one static subset and obscured localized change-point coverage.
+  smallest_decisive_experiment: Profile native coordinates, train-only spatial covariance and real change points, then run one bounded held-region/density opportunity screen before implementing any learner or simulator path.
+  information_set: Native coordinates and train-fitted background statistics are public; causal arms see only paid local history and delivered messages, while current/future event truth is restricted to diagnostic ceilings.
+  primary_metric: Held-region event presence/localization or change-point loss with full denominators, guarded by unselected-region error, action churn, sensing/message/compute budgets and paired source/region intervals.
+  matched_baseline: Validation-selected static subset, matched periodic/round-robin, same-decoder causal information-gain control, and a clearly illegal combinatorial action-space ceiling.
+  criterion: Promote only if the action-space ceiling is at least 15% on both sources or a justified source subset, a causal analytic reference retains at least 10%, and native-coordinate plus wrong-coordinate/no-mixing controls localize the signal.
+  maximum_pilot_cost: One train-profile pass and one consumed-validation screen across two sources, two densities and a small frozen event family; no test split, learner, simulator, firmware or hardware.
+  last_decision: CLOSE_WEARABLE_THRESHOLD_FAMILY_START_SPATIAL_TASK_SCREEN
 hard_blockers: []
 independent_work_available:
-  - Implement the fit-only local-risk innovation/max-age trigger and exact-message cache ablation.
-  - Specify a native-coordinate, train-calibrated Gaussian spatial-event opportunity screen without restoring failed field-reconstruction routes.
-  - Keep the six FoG-STAR test subjects unopened until the persistent/direct mechanism is frozen or the wearable route is demoted.
+  - Inspect native coordinates, train covariance, missingness and change-point prevalence without opening held-out test outcomes.
+  - Freeze one localized-event task and density/held-region roster before evaluating selectors.
+  - Preserve FoG-STAR direct/cache controls and keep its six test subjects unopened.
 next_action: >-
-  Execute one fit-selected local-risk innovation/max-age communication pilot, then demote or retain the wearable persistence mechanism from its frozen gate. Independently define the smallest native-coordinate Gaussian-event opportunity screen that tests broad spatial nodes without repeating the closed Task-A reconstruction route.
+  Define and validate one native-coordinate, train-calibrated localized-event opportunity screen on consumed Intel/Freiburg development data, then run only its bounded validation pilot and choose the next mechanism from the measured information gap.
