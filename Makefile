@@ -41,6 +41,7 @@ UNIT_TESTS := \
 	tests/test_spatial_event_temporal_root_cause_train.py \
 	tests/test_spatial_event_predictive_models.py \
 	tests/test_spatial_event_predictive_train.py \
+	tests/test_spatial_rank_likelihood.py \
 	tests/test_orebro_3dsen.py \
 	tests/test_orebro_event_features.py \
 	tests/test_orebro_event_pilot.py \

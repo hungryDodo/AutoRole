@@ -111,6 +111,11 @@ current event state and future cadence-optimal actions are diagnostic ceilings o
 cannot establish native-event, validation, role, measured-radio, energy, firmware, or hardware
 claims.
 
+The spatial rank-likelihood unit tests cover tie-neutral ranks, missing-station masks,
+row-weighted fitting, partial observations, robust trimming, model identity, and public-geometry
+prediction. The primitive is a train-fitted decoder; using it does not itself authorize a dataset
+partition or establish a spatial-task result.
+
 The Örebro adapter unit tests lock the author archive's CSV semantics, nominal `3×3×3`
 cell-center derivation, whole-experiment condition split, native timestamp jitter, and explicit
 negative calibrated concentrations. Its source integration checks open only train/validation logs;
