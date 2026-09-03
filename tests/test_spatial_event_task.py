@@ -66,10 +66,38 @@ def test_preparation_is_train_fitted_and_reserved_test_poison_invariant() -> Non
     assert np.array_equal(original.native_background, poisoned.native_background)
     assert np.array_equal(original.resampled_background, poisoned.resampled_background)
     assert np.array_equal(original.availability, poisoned.availability)
+    assert np.array_equal(original.train_raw_innovations, poisoned.train_raw_innovations)
+    assert np.array_equal(original.train_pair_available, poisoned.train_pair_available)
+    assert np.array_equal(original.train_innovation_steps, poisoned.train_innovation_steps)
     assert original.calibration == poisoned.calibration
     assert original.native_change == poisoned.native_change
     assert original.calibration["test_rows_used"] == 0
     assert np.array_equal(original.validation_steps, data.split.val[1:])
+    assert np.array_equal(original.train_innovation_steps, data.split.train[1:])
+
+
+def test_contiguous_train_innovations_preserve_order_and_ignore_validation() -> None:
+    data = spatial_fixture()
+    original = prepare(data)
+    poisoned_x = data.x.copy()
+    poisoned_mask = data.mask.copy()
+    poisoned_x[data.split.val] = -1.0e8
+    poisoned_mask[data.split.val, 1::2] = 0.0
+    poisoned = prepare(replace(data, x=poisoned_x, mask=poisoned_mask))
+
+    assert original.train_raw_innovations is not None
+    assert original.train_pair_available is not None
+    assert original.train_raw_innovations.shape == (len(data.split.train) - 1, 12)
+    assert original.train_pair_available.shape == original.train_raw_innovations.shape
+    assert np.array_equal(original.train_raw_innovations, poisoned.train_raw_innovations)
+    assert np.array_equal(original.train_pair_available, poisoned.train_pair_available)
+
+    channel = data.channel_names.index("temperature")
+    values = data.x[data.split.train, :, channel].astype(np.float64)
+    center = np.median(values, axis=0)
+    scale = 1.4826 * np.median(np.abs(values - center), axis=0)
+    expected = np.diff((values - center) / scale, axis=0)
+    assert np.allclose(original.train_raw_innovations, expected)
 
 
 def test_train_fitted_robust_screen_masks_validation_sensor_fault() -> None:

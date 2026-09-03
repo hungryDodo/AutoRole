@@ -95,6 +95,13 @@ and a non-writing CLI. The explicit replay uses already-consumed Freiburg valida
 with synthetic event truth; diagnostics cannot replace the primary arm after outcomes, and the
 result is not fresh confirmation, a native event, measured radio/energy, role, or hardware evidence.
 
+The contiguous-temporal root-cause tests preserve chronological outer-train innovations and split
+them into a calibration prefix and later tune suffix. On identical paired cases they cross raw,
+iid-calibrated EWMA, contiguous EWMA/FIR, combined Shewhart-EWMA, and AR(1)-residual CUSUM with
+both moment and exact-top-k decoders. The matrix localizes data-semantic, onset-inertia, mechanism,
+decoder, and work failures without reading Freiburg validation or test values; its CLI is
+non-writing unless explicitly run after a clean method commit.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness

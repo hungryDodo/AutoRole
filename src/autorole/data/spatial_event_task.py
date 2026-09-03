@@ -27,6 +27,9 @@ class PreparedSpatialSource:
     sigma_m: float
     calibration: dict[str, Any]
     native_change: dict[str, Any]
+    train_raw_innovations: np.ndarray | None = None
+    train_pair_available: np.ndarray | None = None
+    train_innovation_steps: np.ndarray | None = None
 
 
 @dataclass(frozen=True)
@@ -196,6 +199,7 @@ def prepare_spatial_source(
     eligible_candidate_indices = np.flatnonzero(keep)
     raw_train_delta = raw_train_delta[:, eligible_candidate_indices]
     train_pair_available = train_pair_available[:, eligible_candidate_indices]
+    train_innovation_steps = split.train[1:].copy()
     train_pair_availability_rate = np.mean(train_pair_available, axis=0)
     node_center = node_center[eligible]
     node_scale = node_scale[eligible]
@@ -265,6 +269,9 @@ def prepare_spatial_source(
         native_change=_native_change_diagnostic(
             innovations, availability, coords, native_change_threshold
         ),
+        train_raw_innovations=raw_train_delta.copy(),
+        train_pair_available=train_pair_available.copy(),
+        train_innovation_steps=train_innovation_steps,
     )
 
 

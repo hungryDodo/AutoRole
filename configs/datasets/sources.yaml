@@ -125,6 +125,25 @@ datasets:
         bytes: 9135
         destination: _downloads/Freiburg-Street-Level-Weather-Station-Network-MetaData-V1-0.csv
 
+  orebro_3dsen:
+    title: Orebro3DSEN Indoor 3D Ethanol Dispersion Experiments
+    root_dir: orebro_3dsen
+    access: automatic
+    source_page: https://github.com/jburgues/Orebro3DSEN
+    rights_note: >-
+      GNU GPL v3.0 for code and logs at author repository commit
+      d5a55a0fc5e77b95456fbb7be62bc8154508dbee. Cite Burgués et al.,
+      Sensors and Actuators B: Chemical 304 (2020), 127309,
+      DOI 10.1016/j.snb.2019.127309. The later full paper specifies a
+      10-minute baseline and 90-minute release; the earlier conference paper's
+      15-minute baseline statement is retained only as a documented conflict.
+    files:
+      - name: author_repository_commit_zip
+        url: https://github.com/jburgues/Orebro3DSEN/archive/d5a55a0fc5e77b95456fbb7be62bc8154508dbee.zip
+        sha256: 502997e66ebaa49ecf186b9751f3d040ac9c78bf33450df53bb8934de4e9e21e
+        bytes: 11873287
+        destination: _downloads/Orebro3DSEN-d5a55a0fc5e77b95456fbb7be62bc8154508dbee.zip
+
   lora_gps_gateway:
     title: LoRa Signal Quality and GPS Positioning Time Series
     root_dir: lora_gps_gateway

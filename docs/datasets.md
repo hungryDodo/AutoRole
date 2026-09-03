@@ -166,6 +166,36 @@ The initial design range ended at 2023-05-01 and later outcomes remain sealed. H
 not admit a persistent station-mode route. The source can support masked environmental field
 diagnostics, but not measured radio, relay, retry, or energy claims.
 
+### Örebro 3D Sensor Network candidate
+
+The author release [Orebro3DSEN](https://github.com/jburgues/Orebro3DSEN) is pinned at commit
+`d5a55a0fc5e77b95456fbb7be62bc8154508dbee` (archive SHA-256
+`502997e66ebaa49ecf186b9751f3d040ac9c78bf33450df53bb8934de4e9e21e`) under GPL-3.0. The full
+study, Burgués et al., *Sensors and Actuators B* 304 (2020) 127309,
+DOI `10.1016/j.snb.2019.127309`, reports ten independent indoor ethanol-dispersion experiments,
+27 fixed MOX sensors arranged as a nominal `3 × 3 × 3` grid, and nominal 2 Hz synchronized
+concentration rows. All ten logs were structurally profiled: they contain 11,892--15,239 finite
+rows apiece and no empty concentration cells.
+
+The later full paper specifies 600 seconds of baseline followed by a 5,400-second release; its
+earlier conference version says 15 baseline minutes. The logs and full-paper protocol support the
+600-second boundary, so the conflicting earlier statement is retained as a source caveat rather
+than silently averaged. Source location, vessel size, airflow and window condition vary across
+experiments and can support a condition-held split. Native timestamps have sub-second jitter and
+must be preserved.
+
+This is a profiled candidate, not yet an admitted registry source. `C_xyz` headers provide nominal
+grid indices, but an exact metric transform still requires an adapter audit. The 27 channels mix
+five TGS sensor models and are individually calibrated to ethanol ppm; this supports a common
+concentration task but not a homogeneous-raw-hardware claim. All outcomes have been profiled, so
+there is no fresh-source claim. Admission requires a source-bound adapter, a frozen condition-aware
+experiment split, and explicit evaluator-only handling of source labels.
+
+```bash
+uv run python scripts/data/download_datasets.py --dataset orebro_3dsen
+uv run python scripts/data/download_datasets.py --dataset orebro_3dsen --verify-only
+```
+
 ### BattLeDIM L-Town leakage benchmark
 
 The official [BattLeDIM challenge](https://battledim.ucy.ac.cy/?page_id=30) and Zenodo record

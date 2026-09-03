@@ -1,0 +1,145 @@
+schema: autorole.spatial-event-temporal-root-cause-train.v1
+task_id: freiburg-contiguous-temporal-semantics-fit-v1
+description: >-
+  Train-only root-cause matrix that preserves native Freiburg temporal order. It compares six
+  evidence mechanisms and two distributed decoders on identical event tapes, geometry, budgets,
+  availability and no-loss transport. The former iid-resampling recipe is retained only as a
+  negative control. This matrix selects at most one mechanism for a later consumed-validation
+  replay; it is not fresh, native-event, measured-radio, role, learner, firmware or hardware
+  evidence.
+
+parents:
+  task_config:
+    path: configs/tasks/spatial_event_opportunity_pilot.yaml
+    sha256: e556afb77536031761d57389052d25a0292a6f23359bf7bb692a9ff855e2a822
+  finite_hop_config:
+    path: configs/tasks/spatial_event_finite_hop_pilot.yaml
+    sha256: 6976f8ff425bf4dfd8f519dd00cff1076a3465cca8eda2999fdf0f4acf1a2917
+
+data_semantics:
+  source: freiburg_weather
+  channel: Ta_deg_C
+  outer_split: train_only
+  preserve_native_time_order: true
+  innovation_pair: consecutive_observed_rows_only
+  temporal_state_reset_at_inner_boundary: true
+  calibration_fraction: {numerator: 3, denominator: 5}
+  minimum_rows_per_inner_block: 64
+  normalization: calibration_prefix_median_and_mad
+  clip_abs_innovation_sigma: 4.0
+  validation_rows_used: 0
+  test_rows_used: 0
+
+paired_matrix:
+  tune_event_seeds: [202609311, 202609319, 202609327, 202609341, 202609353]
+  static_fit_event_seeds: [202609271, 202609277, 202609283]
+  phase_offsets: [0, 1, 2, 3, 4, 5, 6, 7]
+  effective_cells:
+    - {density: native_full, budget_id: fixed_k_4, expected_k: 4}
+    - {density: native_full, budget_id: fixed_fraction_20pct, expected_k: 8}
+    - {density: geometry_farthest_half, budget_id: fixed_k_4, expected_k: 4}
+  transport_profile: no_loss
+  cadence_steps: 8
+  expected_case_groups: 120
+  expected_arm_rows: 1680
+  every_arm_uses_identical_background_event_and_transport_key_per_case: true
+
+mechanisms:
+  iid_resample_seed: 202609307
+  roster:
+    - raw_current
+    - iid_resampled_ewma_a3_4
+    - contiguous_ewma_a3_4
+    - contiguous_fir_mean_w4
+    - contiguous_shewhart_ewma_a3_4
+    - contiguous_ar1_residual_cusum_d0_5
+  candidate_roster:
+    - contiguous_ewma_a3_4
+    - contiguous_fir_mean_w4
+    - contiguous_shewhart_ewma_a3_4
+    - contiguous_ar1_residual_cusum_d0_5
+  definitions:
+    raw_current: absolute_current_normalized_innovation
+    iid_resampled_ewma_a3_4: same_ewma_statistic_calibrated_on_independent_point_resampling
+    contiguous_ewma_a3_4: alpha_three_quarters_native_contiguous_calibration
+    contiguous_fir_mean_w4: causal_four_step_available_sample_mean
+    contiguous_shewhart_ewma_a3_4: maximum_of_separately_calibrated_current_and_ewma_scores
+    contiguous_ar1_residual_cusum_d0_5: train_fitted_ar1_residual_two_sided_cusum_drift_half
+  calibration_quantile: 0.95
+  calibration_quantile_target_score: 2.0
+  maximum_score: 10.0
+
+decoders:
+  roster: [spatial_moment_tree, exact_tree_topk]
+  candidate_decoder: spatial_moment_tree
+  exact_tree_topk_is_diagnostic: true
+  selector_comparisons_hold_decoder_fixed: true
+  decoder_comparisons_hold_selector_fixed: true
+
+information_cut:
+  decision: choose_rich_reporters_for_target_step_t_plus_1
+  node_input: own_current_and_past_available_innovation_only
+  state: reset_at_calibration_tune_boundary_and_each_event_case
+  forbidden:
+    - tune_future_value
+    - target_step_event_signal
+    - event_center
+    - validation_or_test_value
+    - hidden_transport_outcome
+    - tune_fitted_threshold_or_ar_parameter
+
+gate:
+  reference: per_case_lower_task_loss_whole_arm_of_raw_moment_and_raw_exact
+  minimum_mean_task_gain: 0.10
+  require_nonnegative_phase_zero_gain: true
+  minimum_positive_phase_count: 6
+  phase_count: 8
+  minimum_positive_seed_count: 4
+  seed_count: 5
+  minimum_positive_cell_count: 3
+  cell_count: 3
+  require_pooled_tx_plus_rx_frame_bytes_nonincrease: true
+  require_pooled_actual_receive_window_nonincrease: true
+  report_casewise_work_nonincrease_counts: true
+  require_full_active_denominator_and_every_case: true
+  selection_order:
+    - pass_all_gates
+    - highest_worst_phase_gain
+    - highest_mean_gain
+    - lowest_pooled_frame_bytes
+    - lexicographic_mechanism
+  if_pass: replay_selected_mechanism_once_on_already_consumed_validation_without_refit
+  if_fail: pivot_primary_task_to_native_orebro_labelled_event_while_retaining_root_cause
+
+root_cause_contrasts:
+  data_semantics: contiguous_ewma_minus_iid_resampled_ewma_same_decoder
+  onset_inertia: shewhart_ewma_minus_contiguous_ewma_by_phase
+  persistence_family: fir_and_ar1_cusum_minus_contiguous_ewma
+  selector_vs_decoder: same_mechanism_moment_minus_exact
+  static_saturation: best_dynamic_minus_static_and_round_robin
+  work: paired_frame_bytes_and_actual_receive_window
+
+method_sources:
+  - url: https://doi.org/10.1016/j.automatica.2020.109039
+    supports: recursive_event_triggered_mmse_estimation_with_explicit_information_timing
+  - url: https://isas.iar.kit.edu/pdf/Fusion22_Noack.pdf
+    supports: finite_impulse_response_event_filtering_as_a_bounded_state_control
+  - url: https://doi.org/10.1080/00401706.1990.10484583
+    supports: combined_shewhart_ewma_fast_initial_response
+  - url: https://doi.org/10.1080/00224065.2002.11980145
+    supports: autocorrelation_aware_cusum_instead_of_iid_calibration
+  - url: https://www.econstor.eu/bitstream/10419/62726/1/725561971.pdf
+    supports: resampling_must_preserve_time_dependence_for_time_series_inference
+
+boundaries:
+  exploratory_train_only: true
+  synthetic_event_truth: true
+  native_temporal_background_and_coordinates: true
+  validation_or_test_used: false
+  fresh_confirmatory_evidence: false
+  native_event_claim: false
+  measured_radio_or_energy: false
+  role_necessity_claim: false
+  learner_simulator_firmware_or_hardware_used: false
+
+output_json: outputs/p1r_spatial/spatial_event_temporal_root_cause_train_v1.json
