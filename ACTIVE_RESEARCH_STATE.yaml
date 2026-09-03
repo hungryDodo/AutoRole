@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T12:02:00-07:00"
+updated_at: "2026-09-03T13:00:00-07:00"
 status: ACTIVE
-phase: P1R_EVENT_CONTENTION_ROOT_CAUSE_AND_SUCCESSOR_RESEARCH
+phase: P1R_REPEATED_EVENT_FAULT_ROUTE_SELECTION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 750187755c23323e330c676893da614910dd1232
+head_at_state_update: 548a03ff2bf7fe746458415d8d844eecf97f0a85
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -13,13 +13,14 @@ active_thesis: >-
   remained 30 s with zero false alarms or misses and beat static by 94.38%, yet experiment 10's
   unseen plume footprint produced 20 collision slots, 40 collided transmissions, 80 attempted
   payload bytes and 640 TX frame bytes versus the unique timer's 40 bytes and 320 TX frame bytes.
-  The fixed sensing grid is therefore not a condition-robust contention graph. A 10-arm post-test
-  diagnostic found an idle-listening versus burst-collision frontier: compact unique timers remove
-  collisions but lengthen idle windows, while feedback splitting cuts listening but retransmits too
-  much. No tested arm dominates, but the result is not yet closure because the nearest train-fitted
-  co-alarm coloring was omitted. Complete that root-cause control once; then treat MAC as a matched
-  lower-layer control and move to a repeated-event/fault task where adaptive responsibility can be
-  identified. A role claim remains conditional on a matched persistent-state intervention.
+  The fixed sensing grid is therefore not a condition-robust contention graph. A 15-arm post-test
+  diagnostic completed the nearest established controls and found an idle-listening versus
+  burst-collision frontier. Train-fitted co-alarm K3/K4 repairs one condition but collides in another;
+  a collision-free priority-plus-Sift arm preserves task and TX work only by increasing listening and
+  latency. Fixed coloring is closed as the primary contribution. Strong whole MAC controls now become
+  lower-layer comparators while the route pivots to a real repeated-event/fault task where dynamic
+  belief and persistent responsibility can be identified. A role claim remains conditional on a
+  matched persistent-state intervention.
 
 operating_method:
   mechanism_parallelism: >-
@@ -79,6 +80,23 @@ latest_decisions:
       Only 5/45 primary task cases had earliest-slot collisions. Mature controls trade collision
       work against idle listening rather than eliminating both. The current decision is intermediate:
       add the previously implemented train co-alarm K3/K4 control before closing this MAC question.
+  orebro_contention_root_cause_completion:
+    status: NEAREST_CONTROLS_FAIL_TO_DOMINATE_CLOSE_FIXED_COLORING_AS_PRIMARY_ROUTE
+    evidence_id: autorole-p1r-orebro-release-contention-root-cause-completion-v1-20260903
+    raw_result: outputs/p1r_orebro/orebro_release_contention_root_cause_completion_v1.json
+    raw_sha256: 3b4eecd3209413dbd0d284399c34a7d6d4412660b9c1d14bd1797c26b7ea396a
+    execution_commit: 548a03ff2bf7fe746458415d8d844eecf97f0a85
+    paired_rows: {new_arms: 5, parent_arms: 10, primary_per_arm: 720, stress_per_arm: 80}
+    coalarm_k3: {loss_s: 103.33333333333333, payload_B: 1920, tx_frame_B: 18240, listen_slots: 21360, collisions: 400, latency_us: 1500}
+    coalarm_k4: {loss_s: 100.0, payload_B: 1200, tx_frame_B: 12480, listen_slots: 27200, collisions: 240, latency_us: 2000}
+    prefix7_sift8: {loss_s: 100.0, payload_B: 720, tx_frame_B: 8640, listen_slots: 96688, collisions: 0, latency_us: 7500}
+    insight: >-
+      Training co-alarm maps remove the experiment-10 conflict but collide on experiment 8; event
+      condition changes the active contention hypergraph. A large unique-priority prefix removes
+      collisions and preserves task/payload/TX, but pays 3.36x the frozen arm's listening and 5x
+      its modeled maximum latency. No nearest whole-arm control dominates. This closes fixed
+      coloring as the primary AutoRole route, not all MAC research, and carries the full controls
+      into the next task instead of serially swapping mechanisms.
   retained_prior_boundaries:
     - Freiburg decoder-only and Örebro source-cell localization rework are closed.
     - Örebro experiment 9 remains an excluded data-quality stress stream, not silently discarded.
@@ -98,10 +116,10 @@ root_cause_conclusion:
   mechanism: >-
     Population-variance trend evidence is sufficient. Fixed grid coloring worked on development
     but failed when experiment 10's eight-node footprint placed multiple contenders in the first
-    color. Public hash and uniform contention were worse. The 162-slot score-tier unique timer is
-    collision-free but is not the strongest deterministic timer for a first-report task: a compact
-    27-node-ID timer must be added. Sift specifically targets one-of-many spatially correlated
-    event reports with an increasing geometric backoff and is also a mandatory prior-art baseline.
+    color. Public hash and uniform contention were worse. The completed matrix shows that nominal
+    and train-fitted fixed colorings both fail when the event-conditioned co-alarm hypergraph shifts.
+    Sift, unique timers and feedback splitting expose a real collision/retry versus idle-listening
+    and latency frontier; none provides a free replacement.
   decoder: >-
     The task consumes the first legal alarm rather than reconstructing a spatial field; prior
     spatial decoder failures are not causal explanations for this task.
@@ -180,6 +198,8 @@ supported_claims:
   - Score-weighted contention is worse than uniform contention because correlated local scores cluster contenders into early slots.
   - Train-selected grid K=4 phase 1 had zero collisions on consumed validation but failed held-condition payload/TX gates due solely to experiment 10's event-conditioned same-color collisions.
   - Versus the same-information unique timer, the held candidate matches 30-second task loss and reduces maximum latency 71.5 ms to 1.5 ms, but doubles attempted payload and TX frames.
+  - The completed 15-arm control matrix localizes the residual failure to event-conditioned co-alarm graph shift and the collision-versus-listening frontier.
+  - Train co-alarm K3/K4 and priority-plus-Sift do not dominate the frozen grid, so fixed coloring is closed as the primary route while its strongest arms remain downstream controls.
 
 rejected_claims:
   - A failed hand-written detector implies no causal headroom.
@@ -191,58 +211,50 @@ rejected_claims:
   - Passing consumed validation establishes the frozen spatial color schedule as a general protocol.
 
 unresolved_claims:
-  - Whether train-fitted co-alarm coloring or a bounded collision-triggered hybrid spans the Örebro task/work Pareto frontier.
-  - Whether a new event-conditioned arbitration mechanism has novelty beyond established event-driven MAC protocols.
-  - Whether repeated-event/fault tasks can make paid persistent responsibility useful beyond direct adaptive control.
+  - Whether a real repeated-event/fault source has enough time-varying task opportunity for paid model-based adaptive sensing and reporting.
+  - Whether multivariate hydraulic belief separates common-mode pressure drift from leak location better than the rejected scalar/local and simple graph controls.
+  - Whether persistent responsibility improves recovery, stability or switching cost beyond a matched direct adaptive controller.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Event-conditioned co-alarm coloring explains the held failure more directly than nominal geometry, but source-condition shift prevents a fixed map from dominating.
-    smallest_test: Add exact train-first-crossing K3/K4 and bounded priority/fallback controls to the existing paired consumed-data matrix.
+    hypothesis: BattLeDIM's repeated leaks and hydraulic covariance support model-based belief scheduling even though instantaneous local-score reporting failed.
+    smallest_test: Diagnose common-mode, covariance, signature separability and task opportunity on train/consumed-2018 only, then compare several paired K4 mechanisms under one causal cut.
   - rank: 2
-    hypothesis: A two-stage intent/winner protocol moves redundant alarms into cheaper control traffic and retains exactly one application report.
-    smallest_test: Charge explicit intent, feedback, data, ACK, listening and latency under the same contender traces; reject if it relies on unsupported PHY collision detection.
+    hypothesis: A causal low-rank or hydraulic-graph state-space residual removes common-mode drift and makes posterior-variance or leak-signature information gain useful.
+    smallest_test: Cross the same static/round-robin/posterior-variance/signature-information selectors with matched seasonal, low-rank and graph decoders in parallel.
   - rank: 3
-    hypothesis: If prior-art MAC controls close Örebro, the stronger novelty opportunity is event-adaptive persistent responsibility under repeated faults/events.
-    smallest_test: Rank the retained FoG-STAR adaptive-cadence and BattLeDIM model-based belief gaps, then run one paired pilot on the higher-opportunity source.
+    hypothesis: If the native hydraulic task is static-saturated, a train-defined sensor/radio fault-recovery task—not more selector tuning—may expose legitimate persistent-responsibility value.
+    smallest_test: Quantify an action-space ceiling and fault-family opportunity before implementing a learner or opening a fresh source year.
 
 current_experiment:
-  id: orebro-event-contention-root-cause-completion-v2
-  stage: POST_TEST_DIAGNOSTIC_REWORK
+  id: battledim-model-based-belief-root-cause-design-v1
+  stage: PRE_RUN_RESEARCH_AND_DATA_DIAGNOSIS
   primary_question: >-
-    Do established unknown-population event-MAC controls explain the entire remaining task/work
-    opportunity, or is there a defensible gap for causal adaptive responsibility?
+    Did prior BattLeDIM controls fail because the real data/task lacks dynamic opportunity, or
+    because scalar local scores and a simple graph decoder discard multivariate hydraulic belief?
   paired_mechanisms:
-    - frozen_nominal_grid_k4_phase1
-    - train_first_crossing_color_k3_k4
-    - train_priority_short_window_with_tail_fallback
-    - literal_sift_fixed_window
-    - compact_unique_node_id_timer
-    - bounded_collision_feedback_splitting
-    - uniform_backoff
-    - long_score_tier_unique_timer
-    - fixed_train_static_k
+    - task_fitted_static_k4
+    - round_robin_k4
+    - causal_posterior_variance_k4
+    - causal_leak_signature_information_gain_k4
+    - matched_memoryless_direct_k4
+    - illegal_all_node_or_action_oracle_diagnostic
   invariants:
-    - same experiments and monitoring starts
-    - same selected detector and train-frozen threshold
-    - tests 4 and 10 are consumed and all successor results are diagnostic, never fresh confirmation
-    - no free global current values
-    - same task denominator and first-alarm semantics
-    - whole-arm task and work rows
+    - same chronological source split, masks, budgets and causal decision cut
+    - train-only fitting and consumed-2018 route selection; 2019 remains unopened
+    - no current unselected values, future values or hidden packet outcomes
+    - cross selectors and decoders rather than confounding them
+    - whole-arm task, sensing, communication, compute and latency rows
   metrics:
-    - false_alarm_rate
-    - miss_rate
-    - censored_detection_delay_s
-    - attempted_and_delivered_payload_bytes
-    - tx_and_rx_frame_bytes
-    - listen_time
-    - collision_counts
-    - end_to_end_alarm_latency
-  maximum_pilot_cost: One deterministic analytic paired matrix over the already-opened ten experiments; no learner, simulator redesign, firmware, BLE, PPK2 or hardware.
+    - detection false_alarm_miss_and_censored_delay
+    - leak_region_or_source_localization
+    - common_mode_and_signature_separability
+    - sensing_reporting_compute_and_switching_work
+  maximum_pilot_cost: One bounded deterministic diagnostic plus one paired analytic pilot on train and already-consumed 2018 blocks; no learner, fresh 2019, simulator redesign, firmware, BLE, PPK2 or hardware.
   expected_decision: >-
-    Complete the omitted nearest control. Regardless of outcome, do not keep tuning this consumed
-    single-event source: freeze the strongest whole MAC control and select the next repeated-event
-    or fault task from independent real-source evidence.
+    Promote BattLeDIM only if a model-based causal mechanism beats a task-fitted static whole arm
+    and survives common-mode/leakage controls. Otherwise quantify the task ceiling and pivot to a
+    separately frozen real-conditioned fault-recovery task or another literature-backed source.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
@@ -255,20 +267,21 @@ latest_decisive_evidence_ids:
   - autorole-p1r-orebro-release-spatial-contention-v1-20260903
   - autorole-p1r-orebro-release-spatial-contention-test-confirmation-v1-20260903
   - autorole-p1r-orebro-release-contention-prior-art-diagnostic-v1-20260903
+  - autorole-p1r-orebro-release-contention-root-cause-completion-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 288
-  expected_unique_contract_ids: 237
-  expected_verified_artifacts: 644
+  expected_records_after_checkpoint: 289
+  expected_unique_contract_ids: 238
+  expected_verified_artifacts: 645
 
 hard_blockers: []
 independent_work_available:
-  - Build the prior-art contention matrix without changing the detector or task.
-  - Quantify logical, physical, idle and burst work plus symbolic break-even regions separately.
-  - Rank FoG-STAR adaptive cadence and BattLeDIM model-based belief as independent successor routes.
+  - Audit BattLeDIM data continuity, event roster, covariance and common-mode failure before changing methods.
+  - Research and rank hydraulic state estimation, graph residual and value-of-information controls.
+  - Build one parallel paired selector-by-decoder pilot only after the diagnostic freezes its cut and metrics.
 
 next_action: >-
-  Commit and push the v1 diagnostic evidence. Add train co-alarm K3/K4 and one predeclared bounded
-  priority/fallback family in parallel, retain the result, then rank an independent repeated-event
-  or fault successor. Do not claim new freshness from the consumed Örebro tests.
+  Validate, commit and push the completed Örebro evidence. Then inspect only BattLeDIM's retained
+  evidence and active adapters, research primary model-based hydraulic monitoring methods, and
+  freeze the smallest parallel root-cause pilot before any new execution. Keep 2019 unopened.
