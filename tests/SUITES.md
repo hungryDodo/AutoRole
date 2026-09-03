@@ -102,6 +102,15 @@ both moment and exact-top-k decoders. The matrix localizes data-semantic, onset-
 decoder, and work failures without reading Freiburg validation or test values; its CLI is
 non-writing unless explicitly run after a clean method commit.
 
+The predictive-belief tests hold that same train-only case matrix fixed while comparing
+position-only, alpha-beta, Kalman position/velocity, posterior expected-capture, and generalized
+information-gain selectors behind the same paid finite-hop moment codec. They lock contiguous
+fit/tune separation, future-poison causality, no-loss analytic/transport parity, whole-arm raw
+references, full phase/seed/cell denominators, frame/listen gates, and a non-writing CLI. Hidden
+current event state and future cadence-optimal actions are diagnostic ceilings only; this matrix
+cannot establish native-event, validation, role, measured-radio, energy, firmware, or hardware
+claims.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness

@@ -1,0 +1,149 @@
+schema: autorole.spatial-event-predictive-belief-train.v1
+task_id: freiburg-predictive-belief-fit-v1
+description: >-
+  Train-only paired mechanism matrix for the Freiburg moving-event task. The matrix holds
+  background, event, density, rich-sensing budget, cadence, topology, codec and keyed no-loss
+  transport fixed while comparing several genuinely different predictive beliefs. Hidden current
+  event state and future event mass appear only in explicitly admission-ineligible diagnostics.
+
+parents:
+  task_config:
+    path: configs/tasks/spatial_event_opportunity_pilot.yaml
+    sha256: e556afb77536031761d57389052d25a0292a6f23359bf7bb692a9ff855e2a822
+  finite_hop_config:
+    path: configs/tasks/spatial_event_finite_hop_pilot.yaml
+    sha256: 6976f8ff425bf4dfd8f519dd00cff1076a3465cca8eda2999fdf0f4acf1a2917
+  temporal_root_cause_config:
+    path: configs/tasks/spatial_event_temporal_root_cause_train.yaml
+    sha256: 6e92d99d76949db78348b34d8c29ec10cdd19f2c2e07fbc99f92a4a10c4bd1c5
+
+data_semantics:
+  source: freiburg_weather
+  channel: Ta_deg_C
+  outer_split: train_only
+  contiguous_calibration_fraction: {numerator: 4, denominator: 5}
+  predictor_fit_rows: 512
+  predictor_fit_event_seeds: [202609281, 202609289, 202609303]
+  predictor_fit_phase_offsets: [0, 1, 2, 3, 4, 5, 6, 7]
+  fit_and_tune_event_seeds_disjoint: true
+  outer_train_background_already_consumed_for_method_development: true
+  counterfactual_tune_event_seeds_unconsumed_before_method_commit: true
+  validation_rows_used: 0
+  test_rows_used: 0
+
+paired_matrix:
+  tune_event_seeds: [202609361, 202609369, 202609377, 202609389, 202609397]
+  phase_offsets: [0, 1, 2, 3, 4, 5, 6, 7]
+  effective_cells:
+    - {density: native_full, budget_id: fixed_k_4, expected_k: 4}
+    - {density: native_full, budget_id: fixed_fraction_20pct, expected_k: 8}
+    - {density: geometry_farthest_half, budget_id: fixed_k_4, expected_k: 4}
+  transport_profile: no_loss
+  cadence_steps: 8
+  expected_case_groups: 120
+  expected_arm_rows: 1560
+  every_arm_uses_identical_background_event_availability_and_transport_key_per_case: true
+
+mechanisms:
+  paid_roster:
+    - raw_current_spatial_moment
+    - raw_current_exact_topk
+    - position_only_spatial_moment
+    - position_only_exact_topk
+    - kalman_expected_capture_spatial_moment
+    - alpha_beta_exact_topk
+    - kalman_nearest_exact_topk
+    - kalman_expected_capture_exact_topk
+    - kalman_information_gain_exact_topk
+  candidate_roster:
+    - alpha_beta_exact_topk
+    - kalman_nearest_exact_topk
+    - kalman_expected_capture_exact_topk
+    - kalman_information_gain_exact_topk
+  paid_diagnostic_roster:
+    - position_only_spatial_moment
+    - position_only_exact_topk
+    - kalman_expected_capture_spatial_moment
+  context_roster: [static_fit, round_robin]
+  diagnostic_roster: [privileged_current_truth_center, illegal_cadence_action_oracle]
+  alpha_beta_grid:
+    alpha: [0.25, 0.5, 0.75, 1.0]
+    beta: [0.0, 0.25, 0.5, 1.0]
+  kalman_grid:
+    process_variance_over_sigma2: [0.0001, 0.001, 0.01]
+    observation_variance_over_sigma2: [0.01, 0.1, 1.0]
+  information_gain_weights: [0.1, 0.5, 1.0, 2.0]
+  belief_validity:
+    minimum_summary_weight: 1
+    minimum_contributors: 1
+    reset_after_rejected_cuts: 1
+    validity_uses_existing_per_node_trigger_only: true
+  selection_horizon: mean_capture_over_next_eight_held_targets
+  information_gain_definition: greedy_logdet_position_information_plus_expected_capture
+
+information_cut:
+  decision: choose_rich_reporters_for_steps_t_plus_1_through_next_cadence
+  paid_input: >-
+    Delivered thresholded one-byte scores at t, merged either by the existing exact tree top-k
+    codec or, for the isolated codec diagnostic, the existing nine-byte tree moment.
+  state: reset_for_each_fit_or_tune_event_case
+  forbidden:
+    - target_or_future_event_signal_for_paid_arms
+    - current_hidden_event_center_for_paid_arms
+    - tune_outcomes_during_parameter_fit
+    - validation_or_test_values
+    - hidden_transport_outcome
+  privileged_current_truth_center_is_diagnostic_only: true
+  illegal_cadence_action_oracle_is_diagnostic_only: true
+
+gate:
+  reference: per_case_lower_task_loss_whole_arm_of_raw_moment_and_raw_exact
+  minimum_mean_task_gain: 0.10
+  require_nonnegative_phase_zero_gain: true
+  minimum_positive_phase_count: 6
+  phase_count: 8
+  minimum_positive_seed_count: 4
+  seed_count: 5
+  minimum_positive_cell_count: 3
+  cell_count: 3
+  require_pooled_tx_plus_rx_frame_bytes_nonincrease: true
+  require_pooled_actual_receive_window_nonincrease: true
+  require_every_case_and_full_active_denominator: true
+  selection_order:
+    - pass_all_gates
+    - highest_worst_phase_gain
+    - highest_mean_gain
+    - lowest_pooled_frame_bytes
+    - lexicographic_mechanism
+
+root_cause_contrasts:
+  action_space_opportunity: illegal_cadence_action_oracle_minus_strong_raw_reference
+  observation_estimation_gap: privileged_current_truth_center_minus_strong_raw_reference
+  state_reset_value: empty_summary_reset_minus_ungated_preflight
+  velocity_value: alpha_beta_and_kalman_nearest_minus_position_only_same_topk_codec
+  posterior_value: kalman_nearest_minus_alpha_beta
+  horizon_objective_value: expected_capture_minus_kalman_nearest
+  information_objective_value: information_gain_minus_expected_capture
+  codec_value: expected_capture_exact_topk_minus_expected_capture_spatial_moment
+  work: paired_frame_bytes_receive_windows_action_churn_and_dwell
+
+method_sources:
+  - url: https://doi.org/10.1109/TAES.1984.310438
+    supports: alpha_beta_tracking_as_a_low_complexity_recursive_position_velocity_baseline
+  - url: https://arxiv.org/abs/1302.1616
+    supports: generalized_information_gain_for_causal_sensor_selection_in_kalman_tracking
+  - url: https://jmlr.org/papers/v9/krause08a.html
+    supports: greedy_information_based_sensor_selection_and_spatial_uncertainty_coverage
+
+boundaries:
+  exploratory_train_only: true
+  synthetic_event_truth: true
+  native_temporal_background_and_coordinates: true
+  validation_or_test_used: false
+  diagnostics_admission_eligible: false
+  native_event_claim: false
+  measured_radio_or_energy: false
+  role_necessity_claim: false
+  learner_simulator_firmware_or_hardware_used: false
+
+output_json: outputs/p1r_spatial/spatial_event_predictive_belief_train_v1.json
