@@ -9,6 +9,7 @@ from autorole.data.battledim import load_battledim_dataset
 from autorole.data.flocklab_link_quality import load_flocklab_link_profile
 from autorole.data.freiburg_weather import load_freiburg_weather_dataset
 from autorole.data.mhealth import load_mhealth_dataset
+from autorole.data.orebro_3dsen import load_orebro_3dsen
 from autorole.data.pamap2 import load_pamap2_dataset
 
 
@@ -50,6 +51,25 @@ def test_freiburg_loader_preserves_imputed_mask_and_sealed_boundary() -> None:
     assert data.metadata["first_byte_skipped_sealed_timestamp"] == "2023-05-01T00:00:00Z"
     assert data.metadata["topology_claim"] == "g_sense_only_not_measured_radio_or_interaction_graph"
     assert data.coords.shape == (41, 3)
+
+
+def test_orebro_loader_preserves_whole_experiments_and_keeps_test_members_closed() -> None:
+    _require("orebro_3dsen")
+    data = load_orebro_3dsen(DATA_ROOT)
+    assert [item.condition.experiment_id for item in data.experiments] == [1, 2, 3, 5, 6, 7, 8, 9]
+    assert data.unopened_experiment_ids == (4, 10)
+    assert data.coordinates_m.shape == (27, 3)
+    assert data.edge_index.shape == (2, 108)
+    assert data.source_manifest["coordinate_claim"].startswith("derived_nominal_geometry")
+    assert data.source_manifest["graph_claim"].endswith("not_measured_radio_or_interaction_graph")
+    assert all(item.concentration_ppm.shape[1] == 27 for item in data.experiments)
+    assert all(np.all(np.diff(item.timestamps_s) > 0) for item in data.experiments)
+
+
+def test_orebro_test_partition_requires_explicit_transition() -> None:
+    _require("orebro_3dsen")
+    with pytest.raises(ValueError, match="allow_test"):
+        load_orebro_3dsen(DATA_ROOT, partitions=("test",))
 
 
 def test_pamap2_loader_opens_only_subjects_101_to_106() -> None:

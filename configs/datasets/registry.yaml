@@ -2,7 +2,7 @@ schema: autorole.dataset_registry
 schema_version: 1
 source_catalog: configs/datasets/sources.yaml
 portfolio:
-  spatial: [intel_lab, freiburg_weather, battledim]
+  spatial: [intel_lab, freiburg_weather, orebro_3dsen, battledim]
   representation: [opportunity, pamap2, mhealth]
   process_controls: [uci_hydraulic, metropt3]
   link: [flocklab_link_quality]
@@ -85,6 +85,51 @@ datasets:
       adapter: autorole.data.freiburg_weather.load_freiburg_weather_dataset
       profile_artifact: profiles/freiburg_weather/profile.json
     admission: {status: admitted, reasons: [41-station hourly field, native metadata, explicit observed/imputed flag]}
+
+  - id: orebro_3dsen
+    tier: T1
+    family: environment
+    title: Örebro 3D Ethanol Dispersion Sensor Network
+    source_id: orebro_3dsen
+    version: github_d5a55a0fc5e77b95456fbb7be62bc8154508dbee
+    doi_or_record: 10.1016/j.snb.2019.127309
+    rights: {status: verified, note: Author repository code and logs are GNU GPL-3.0.}
+    native_units:
+      node_meaning: fixed MOX sensor at one nominal 3D room cell center
+      channels: [calibrated_ethanol_concentration]
+      channel_units: {calibrated_ethanol_concentration: ppm}
+    clock:
+      timestamp_semantics: seconds since the start of each independent experiment
+      sampling_rate_hz: 2.0
+      synchronization: 27 simultaneous concentration columns in each native row
+      gap_policy: preserve native submillisecond sampling jitter and reset at experiment boundaries
+    missingness:
+      raw_policy: all published concentration cells are finite; negative calibrated values are retained
+      imputation_policy: none
+    labels:
+      targets: [release_phase, source_proximity, source_location]
+      decision_time_availability: source condition and location are evaluator-only
+    structure:
+      g_sense: {type: nominal_3d_cell_adjacency, provenance: author 3x3x3 cell labels}
+      g_radio: null
+      g_interact: null
+      coordinates:
+        type: derived_equal_cell_centers
+        provenance: author CAD 5.94x4.56m plan plus reported 78m3 room volume
+    split:
+      raw_unit: whole experiment before feature windows
+      policy: train 1,2,3,6,8,9; validation 5,7; test 4,10
+      sealed_boundary: test logs remain unopened by the default adapter path
+    normalization: {fit_on: train experiments only, grouping: per calibrated concentration channel}
+    tasks:
+      allowed: [native_release_detection, source_proximity, source_localization, budgeted_reporting]
+      forbidden_claims: [surveyed_node_coordinates, measured_radio_topology, homogeneous_raw_sensor_hardware, fresh_source]
+    implementation:
+      adapter: autorole.data.orebro_3dsen.load_orebro_3dsen
+      profile_artifact: null
+    admission:
+      status: admitted
+      reasons: [27 synchronized positions, native release protocol, source conditions, source-bound adapter]
 
   - id: battledim
     tier: T1

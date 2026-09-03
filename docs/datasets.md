@@ -184,12 +184,16 @@ than silently averaged. Source location, vessel size, airflow and window conditi
 experiments and can support a condition-held split. Native timestamps have sub-second jitter and
 must be preserved.
 
-This is a profiled candidate, not yet an admitted registry source. `C_xyz` headers provide nominal
-grid indices, but an exact metric transform still requires an adapter audit. The 27 channels mix
-five TGS sensor models and are individually calibrated to ethanol ppm; this supports a common
-concentration task but not a homogeneous-raw-hardware claim. All outcomes have been profiled, so
-there is no fresh-source claim. Admission requires a source-bound adapter, a frozen condition-aware
-experiment split, and explicit evaluator-only handling of source labels.
+The source-bound adapter now treats each log as an indivisible experiment, retains native timestamp
+jitter and negative calibrated concentrations, and keeps source condition/location evaluator-only.
+The condition split is frozen before feature windows: experiments 1,2,3,6,8,9 train; 5,7 validation;
+4,10 test. The default loader opens only train and validation members; test requires an explicit
+transition. `C_xyz` denotes the center of one of 27 equal cells. Metric centers are derived from the
+author CAD's `5.94 × 4.56 m` plan and the paper's `78 m³` room volume, so they are nominal geometry,
+not surveyed node coordinates. The 27 channels mix five TGS sensor models but are individually
+calibrated to ethanol ppm; this supports a common concentration task, not a homogeneous-raw-
+hardware claim. All outcomes were structurally profiled before admission, so there is no fresh-
+source claim.
 
 ```bash
 uv run python scripts/data/download_datasets.py --dataset orebro_3dsen

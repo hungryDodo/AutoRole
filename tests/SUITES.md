@@ -111,6 +111,12 @@ current event state and future cadence-optimal actions are diagnostic ceilings o
 cannot establish native-event, validation, role, measured-radio, energy, firmware, or hardware
 claims.
 
+The Örebro adapter unit tests lock the author archive's CSV semantics, nominal `3×3×3`
+cell-center derivation, whole-experiment condition split, native timestamp jitter, and explicit
+negative calibrated concentrations. Its source integration checks open only train/validation logs;
+experiments 4 and 10 remain unopened until an explicit test transition. The derived cell geometry
+is a sensing prior, not surveyed coordinates or measured radio/deployment evidence.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness
