@@ -1,143 +1,181 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T01:00:00-07:00"
+updated_at: "2026-09-03T00:54:19-07:00"
 status: ACTIVE
-phase: P1R_FREIBURG_CENSORED_BELIEF_DEVELOPMENT
+phase: P1R_FREIBURG_ROOT_CAUSE_PARALLEL_MECHANISM_MATRIX
 branch: research/p1-data-semantics-20260901
-head: d8480f0
+head: a095aed5e4550925573702bb011d9b8ce512b02f
 
 active_thesis: >-
   AutoRole seeks a defensible mechanism by which homogeneous resource-constrained nodes use causal
   local history and paid messages to adapt sensing, reporting, relaying, compute, sleep or
-  persistent responsibility. The leading route is now a finite-hop spatial controller that treats
-  a scheduled non-transmission as set-valued evidence, maintains a causal belief over local event
-  scores, and changes reporter responsibility only when that belief changes the selected set.
-  The first test is development-only on native Freiburg coordinates and native validation
-  background with train-calibrated synthetic moving events; it cannot establish a native-event,
-  radio, energy, role-necessity, firmware or hardware claim.
+  persistent responsibility. The current question is narrower: can temporally accumulated local
+  evidence separate a train-calibrated moving spatial event from native-like Freiburg background
+  noise, create genuine next-step reporter-selection opportunity, and avoid near-stepwise role
+  churn? Multiple mechanisms will be compared in one paired fit-only matrix before any validation
+  replay. This synthetic-event route cannot establish a native-event, radio, energy, role,
+  firmware or hardware claim.
 
 route_selection:
-  selected: freiburg_censor_aware_distributed_spatial_belief
+  selected: freiburg_temporal_evidence_root_cause_matrix
   ranking:
-    - route: freiburg_censor_aware_distributed_spatial_belief
-      evidence: ideal coordinator gain 55.07%; prior triggered arm gain 36.52% but 0/8 phase gates because stale positive cache and 3.089x fixed-8 bytes.
-      opportunity: known silence was discarded although it constrains the sender score; May-August 2023 remains sealed for later evaluation.
+    - route: freiburg_temporal_evidence_root_cause_matrix
+      evidence: >-
+        The earlier triggered arm had 36.52% consumed-validation task gain, but stale state and
+        3.089x fixed-8 bytes failed all eight phase gates. The new fit-only censored-belief result
+        passed 0/8 phases, while raw direct opportunity averaged only 13.84%.
+      opportunity: >-
+        Literature-supported FIR, EWMA and CUSUM/integral evidence can test whether the missing
+        opportunity is temporal denoising rather than another sink-side lookup.
     - route: daphnet_real_event_temporal_belief_or_decision_fusion
-      evidence: 17.74%-25.12% illegal action opportunity and 21.98% patient-calibrated opportunity, but six distinct selector/risk families failed.
-      opportunity: real events and later subjects exist, but another site-risk learner would duplicate a closed mechanism family.
-    - route: flocklab_compressed_active_link_belief
-      evidence: strongest strict compressed probe gain 3.783% with 6/6 wins; exact-current-subset ceiling 6.697%.
-      opportunity: real links and later months exist, but the present task effect is too small for the primary route.
+      evidence: >-
+        Real FoG labels expose 17.74%-25.12% action opportunity and 21.98% patient-calibrated
+        opportunity, but six selector/risk families have already failed.
+      opportunity: A qualitatively different sequential multi-node evidence mechanism remains possible.
+    - route: flocklab_active_link_tail_risk
+      evidence: >-
+        The strict compressed probe improved 3.783% with 6/6 wins and a 1.541%-5.549% interval;
+        the exact-current-subset ceiling is only 6.697%.
+      opportunity: Real link traces remain a fallback, but current mean effect is too small for the lead route.
 
 latest_decision:
-  result: SELECT_FREIBURG_CENSORED_BELIEF_DIAGNOSTIC
-  based_on:
-    - autorole-p1r-spatial-event-opportunity-v2-20260902
-    - autorole-p1r-spatial-event-triggered-renewal-v1-20260902
-    - autorole-p1r-daphnet-patient-local-residual-risk-20260901
-    - autorole-p1r-flocklab-chronological-compressed-probe-20260901
-    - autorole-p1r-fogstar-robust-raw-pooling-20260903
+  result: REJECT_PER_NODE_CENSORED_BELIEF_RESEARCH_PARALLEL_TEMPORAL_EVIDENCE
+  evidence_id: autorole-p1r-spatial-event-censored-belief-fit-v1-20260903
   scientific_reason: >-
-    The Freiburg result contains a large task signal and a localized mechanistic failure rather
-    than a weak opportunity ceiling. The previous sink updated only on received positive packets,
-    retained stale positives for eight steps, and retransmitted reporter assignments whenever any
-    update arrived. Under a known no-loss scheduled trigger, silence itself rules out parts of the
-    score space. Primary state-estimation literature treats those trigger sets as measurements.
+    Across 72 fit cases and 144 candidate rows, deterministic expiry gained only 7.07% over the
+    strongest whole static/round reference and the train-fitted conditional mean lost 5.91%.
+    They changed reporter sets on 96.98% and 99.87% of steps and passed 0/8 phases. Even the
+    communication-unaccounted raw-current tracker exposed only 13.84% mean opportunity. Because
+    the conditional table was optimistically fitted and evaluated on the same fit tapes, its
+    failure rules out insufficient table fitting as the main explanation. The remaining causal
+    question is whether temporal accumulation can denoise the local observation before selection.
 
 supported_claims:
-  - Freiburg native coordinates and background support a large spatial selection opportunity under the train-calibrated moving-event overlay.
-  - The prior local trigger improves task loss 36.52% over static/round controls across consumed phases, so local causal observations are informative.
-  - That arm is not a systems success: it passes 0/8 phases, uses 3.089x the bytes of the same-case lowest-loss fixed-8 control, and stale persistence hurts.
-  - FlockLab's current strict effect is stable but below the 5% route gate, while repeated Daphnet selector families fail despite oracle opportunity.
-  - Set-valued non-transmission is a theoretically justified information source under a known trigger and known no-loss scheduled observation channel.
+  - Native-like innovation background, not the zero-background prototype, is necessary for a meaningful fit diagnostic.
+  - Instantaneous local triggering plus sink-side silence lookup produces near-stepwise reporter churn on the fit distribution.
+  - Change-only assignment cannot solve the problem when the selected set itself changes on almost every step.
+  - A task/teacher opportunity audit must precede claims about a better selector or decoder.
+  - Freiburg retains a large consumed-validation signal under other controls, so one qualitatively different temporal-evidence test remains justified.
 
 rejected_claims:
-  - A stale positive cache is a valid persistent belief over event scores.
-  - Every delivered update should cause a new reporter-assignment transmission.
-  - The old event-triggered result establishes role persistence, radio savings or a native Freiburg event result.
-  - Another FogStar pooling threshold, Daphnet conditional-risk model or FlockLab subset search is the highest-value next test.
+  - Last-sent-score expiry is an adequate causal belief over current local event evidence.
+  - A fit-only conditional mean over last score and silence age repairs the stale-cache failure.
+  - The present failure can be attributed only to the decoder or only to communication overhead.
+  - More thresholds around the same instantaneous send-on-delta and silence-lookup family are justified.
 
 unresolved_claims:
-  - Whether a train-fit censored conditional mean improves reporter selection over stale-cache and reset-state controls across onset phase.
-  - Whether suppressing unchanged reporter assignments removes the dominant control-plane traffic without harming task quality.
-  - Whether the benefit survives explicit scheduled-listening cost and lossy finite-hop ambiguity after the no-loss task diagnostic.
-  - Whether the mechanism transfers to the sealed Freiburg May-August interval or a real native-event task.
+  - Whether FIR/EWMA or CUSUM/integral local evidence raises causal-global next-step opportunity above 15% on the same fit tapes.
+  - Whether a passing temporal teacher can be realized by a paid local trigger without losing more than 20% of its gain.
+  - Whether noise/SNR, static saturation, selector mismatch or decoder mismatch dominates by phase and density/budget cell.
+  - Whether any surviving mechanism remains useful after explicit scheduled-listening and assignment traffic.
+  - Whether the mechanism transfers to consumed validation, the sealed Freiburg May-August interval or a native real-event task.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Under the frozen trigger, a node's silence is predictive of its current event score; a fit-only conditional mean over last sent score and age will remove stale positives and improve next-step reporter choice.
-    smallest_test: Fit a bounded lookup on the existing zero-background fit tapes, then replay the same 120 consumed validation groups and compare identical trigger traces with stale-cache, reset-state and fixed controls.
-    stop_rule: Reject unless at least 7/8 phases pass task guards and the candidate beats the same-trigger stale-cache arm without using validation labels for fitting.
+    hypothesis: >-
+      A short causal temporal statistic suppresses native-like one-step innovation noise while
+      preserving the 16-step event dynamics, increasing task opportunity and reducing set churn.
+    smallest_test: >-
+      On the identical 72 fit cases, compare frozen EWMA/FIR-predictive and CUSUM/integral scores
+      with raw-current, expiry and static controls under one decoder/evaluator.
+    stop_rule: >-
+      Reject each family unless it reaches at least 15% opportunity, 10% candidate task gain,
+      at least 80% gain retention, at most 25% set-change rate and 7/8 passing phases.
   - rank: 2
-    hypothesis: Assignment changes rather than update arrivals are the sufficient control events, so change-only assignment preserves actions while reducing control bytes.
-    smallest_test: Recompute assignments from the candidate belief every step but transmit only a changed set; verify exact action equivalence to an always-announce ablation.
-    stop_rule: Reject the optimization if actions differ or total frame bytes do not improve over the strongest fixed-8 control.
+    hypothesis: >-
+      The train-calibrated synthetic event is too weak relative to native-like background or the
+      reference is static-saturated, so no legal causal temporal statistic has adequate opportunity.
+    smallest_test: >-
+      Report event-to-background score separation, temporal autocorrelation, phase/cell-specific
+      static gap, and causal-global ceilings for every mechanism before testing paid protocols.
+    stop_rule: >-
+      Close the Freiburg overlay route if all causal-global temporal teachers remain below the
+      opportunity gate; do not compensate by increasing synthetic amplitude after outcomes.
   - rank: 3
-    hypothesis: If task sufficiency passes but scheduled listening erases the communication advantage, a compressed subtree event-indicator/interval summary is required.
-    smallest_test: Add explicit potential-slot listening to the ledger before any lossy or sealed-data run.
-    stop_rule: Do not promote a communication claim while silence observability is uncharged or ambiguous under loss.
+    hypothesis: >-
+      Temporal opportunity exists but fixed per-node silence observation and central assignments
+      erase system value.
+    smallest_test: >-
+      Only after a teacher passes, compare the same actions under paid trigger, subtree summary and
+      change-only assignment accounting.
+    stop_rule: Do not open communication work if no temporal teacher first passes the task gate.
 
 current_experiment:
-  id: spatial-event-censored-belief-development-pilot-v1
-  hypothesis: A causal censored-score belief plus change-only assignment fixes the stale-state and control-plane failure while retaining at least 80% of cadence-1 task gain.
-  failure_mechanism_tested: stale_positive_cache_and_update_driven_redundant_assignment
+  id: spatial-event-temporal-evidence-root-cause-fit-matrix-v1
+  hypothesis: >-
+    At least one bounded temporal evidence mechanism will raise causal next-step selection
+    opportunity above the raw-current 13.84% level while reducing the 96.98% reporter-set churn.
+  failure_mechanisms_tested:
+    - native_like_background_noise_and_event_signal_separation
+    - static_reference_saturation_by_phase_and_cell
+    - instantaneous_selector_noise
+    - temporal_state_or_decoder_mismatch
+    - reporter_set_churn_and_control_traffic
   information_set: >-
-    Per-node current packet-or-silence indicator at a known scheduled no-loss cut, delivered uint8
-    scores, last transmitted score, time since transmission, native coordinates and train-fit
-    conditional lookup only; no current hidden score, event center, future, validation label or
+    Train-resampled background, native coordinates and availability masks, current and past local
+    quantized observations, train-fitted temporal parameters and public time only. No native
+    validation values, validation event seeds, sealed test data, future event state or hidden
     transport outcome.
-  primary_metric: active-step event-mass loss across all 120 consumed Freiburg phase/seed/density/budget groups
-  matched_baselines:
-    - whole static or round-robin reference
-    - cadence-1 spatial moment tree
-    - best whole fixed-8 control
-    - exact-trigger stale-positive persistent arm
-    - exact-trigger current-update-only reset arm
-  proposed_candidates:
-    - analytic_trigger_set_midpoint_belief
-    - train_fit_last_score_age_silence_conditional_mean
+  parallel_mechanisms:
+    - raw_current_global_tracker_control
+    - deterministic_expiry_closed_control
+    - causal_ewma_or_fir_predictive_score
+    - causal_cusum_or_integral_score
+    - strongest_whole_static_or_round_reference
+  primary_metrics:
+    - active_step_task_loss_and_absolute_relative_gain
+    - causal_global_opportunity_and_gain_retention
+    - event_to_background_score_separation_and_temporal_autocorrelation
+    - reporter_set_change_rate_dwell_and_switch_count
+    - per_phase_per_cell_results_and_full_denominators
+    - requested_and_realized_frame_listen_and_assignment_work
   gate:
-    - task gain versus whole static reference at least 10%
-    - cadence-1 gain retained at least 80%
-    - task gain versus best fixed-8 control at least 5%
-    - task improvement versus same-trigger stale-cache arm
-    - wrong-coordinate gain at least 5%
-    - unchanged-set assignment suppression is action-exact
-    - at least 7/8 onset phases and 4/5 seeds per passing phase
+    - minimum causal-global opportunity 15%
+    - minimum paid candidate task gain 10%
+    - minimum 80% temporal-teacher gain retained
+    - maximum 25% reporter-set change rate
+    - at least 7/8 onset phases with every fit seed and cell retained
   maximum_pilot_cost: >-
-    One deterministic fit over 288 existing zero-background groups and one replay of 120 consumed
-    validation groups with at most two censored belief rules; single thread, no neural training,
-    sealed test, simulator, firmware, hardware, BLE or PPK2.
+    One deterministic single-thread fit-only matrix over the same 72 cases, at most three new
+    temporal mechanisms and two fixed time constants derived before outcomes; no validation/test
+    decode, neural training, open-ended sweep, simulator, firmware, BLE, PPK2 or hardware.
   expected_decision: >-
-    If task sufficiency and control bytes pass, add explicit silence-listening accounting and one
-    lossy ambiguity test. If task sufficiency fails, close this spatial overlay route and promote
-    the next independent real-event mechanism rather than tuning more thresholds.
+    Promote only a mechanism that survives both opportunity and paid-action gates. If temporal
+    teachers pass but paid arms fail, isolate the network/control loss. If all teachers fail,
+    close the Freiburg synthetic overlay and pivot to the highest-value real-event route.
 
 method_sources:
   - url: https://doi.org/10.1016/j.automatica.2014.04.004
-    supports: Event-trigger sets provide set-valued measurement information even when a sensor does not transmit; using it improves estimation under the paper's assumptions.
-    consequence: Replace stale positive cache with an explicit censored-score update.
+    supports: Deterministic non-transmission defines set-valued measurement information.
+    consequence: Retain silence as an explicit observation, but do not assume a scalar lookup is sufficient.
   - url: https://doi.org/10.1016/j.automatica.2020.109039
-    supports: Recursive event-triggered MMSE estimation can fuse local and event-trigger information in wireless sensor networks.
-    consequence: Evaluate a causal recursive belief rather than a one-shot threshold fallback.
-  - url: https://ieeexplore.ieee.org/document/10233073/
-    supports: Local filters can be separated from event-based synchronization with reduced message size under collective observability.
-    consequence: Keep node-local trigger state separate from sink synchronization and account each layer.
-  - url: https://arxiv.org/abs/1902.09825
-    supports: KL-triggered distributed Bayes filtering communicates local information only when it materially changes the posterior.
-    consequence: Treat reporter-set changes, not every received update, as the control-plane transmission event.
+    supports: Recursive event-triggered MMSE estimation fuses local and trigger information.
+    consequence: Compare recursive temporal state under a common causal cut.
+  - url: https://isas.iar.kit.edu/pdf/Fusion22_Noack.pdf
+    supports: FIR prediction at the sensor can improve robustness to outliers and make the trigger more informative.
+    consequence: Include one fixed short FIR/EWMA predictive mechanism in the paired matrix.
+  - url: https://arxiv.org/abs/1710.10378
+    supports: Distributed change detection can exchange local CUSUM statistics through average consensus.
+    consequence: Include one cumulative local evidence mechanism rather than only instantaneous deltas.
+  - url: https://ece.iisc.ac.in/anurag/wp-content/uploads/2020/09/premkumar-etal09distributed-det.pdf
+    supports: Local CUSUM evidence can encode spatial event influence and support distributed localization.
+    consequence: Diagnose event/background separation before changing network logic.
+  - url: https://doi.org/10.1016/j.sigpro.2023.109238
+    supports: Integral event triggers are designed to reduce sensitivity to instantaneous disturbance.
+    consequence: Freeze an integral evidence arm before any further sink-side decoder variant.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-opportunity-v2-20260902
   - autorole-p1r-spatial-event-triggered-renewal-v1-20260902
+  - autorole-p1r-spatial-event-censored-belief-fit-v1-20260903
   - autorole-p1r-fogstar-robust-raw-pooling-20260903
 
 hard_blockers: []
 independent_work_available:
-  - Implement a narrow censored-score belief and held-label poison tests without changing legacy evidence code.
-  - Run the bounded fit/development replay on already consumed validation only.
-  - If task sufficiency passes, audit scheduled listening and loss ambiguity before any fresh boundary.
+  - Build one paired root-cause dataset summary without reading native validation values.
+  - Implement a bounded parallel FIR/EWMA and CUSUM/integral fit matrix with shared tapes and evaluator.
+  - If Freiburg task opportunity fails, rank and start a qualitatively different real-event successor.
 
 next_action: >-
-  Implement the standalone censored-belief protocol and focused causal/accounting tests, run its
-  dry path and deterministic consumed-validation pilot, then recompute the decision and continue
-  immediately from the resulting evidence.
+  Freeze the root-cause parallel-mechanism fit config, implement shared temporal evidence primitives
+  and leakage/accounting tests, run the non-writing dry path, execute the bounded fit-only matrix,
+  evaluate all mechanisms together, update the single evidence index and continue from the result.
