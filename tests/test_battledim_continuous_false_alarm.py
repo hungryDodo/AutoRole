@@ -80,6 +80,25 @@ def test_score_summary_keeps_exposure_denominator_and_quantiles() -> None:
     assert summary["quantiles"]["0.9"] == pytest.approx(2.8)
 
 
+def test_score_summary_keeps_zero_transition_exposure_explicit() -> None:
+    summary = summarize_scores(
+        np.asarray([1.0, 2.0]),
+        np.asarray([False, False]),
+        threshold=1.5,
+        quantiles=(0.5,),
+    )
+
+    assert summary == {
+        "steps": 0,
+        "mean": None,
+        "standard_deviation": None,
+        "quantiles": {"0.5": None},
+        "threshold": 1.5,
+        "threshold_exceedance_steps": 0,
+        "threshold_exceedance_rate": None,
+    }
+
+
 def test_cli_dry_run_declares_root_cause_axes_without_source_or_output() -> None:
     completed = subprocess.run(
         [sys.executable, "scripts/data/run_battledim_continuous_false_alarm_root_cause.py"],

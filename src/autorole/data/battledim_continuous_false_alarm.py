@@ -112,8 +112,12 @@ def selection_transition_features(selected: np.ndarray) -> dict[str, np.ndarray]
     return {"changed": changed, "replacements": replacements, "steps_since_change": since}
 
 
-def _ratio(numerator: float, denominator: float) -> float | None:
-    return float(numerator / denominator) if denominator > 0.0 else None
+def _ratio(numerator: float | None, denominator: float | None) -> float | None:
+    return (
+        float(numerator / denominator)
+        if numerator is not None and denominator is not None and denominator > 0.0
+        else None
+    )
 
 
 def summarize_scores(
@@ -125,9 +129,19 @@ def summarize_scores(
 ) -> dict[str, Any]:
     values = np.asarray(scores, dtype=np.float64)
     selected = np.asarray(mask, dtype=bool)
-    if values.ndim != 1 or selected.shape != values.shape or not np.any(selected):
+    if values.ndim != 1 or selected.shape != values.shape:
         raise ValueError("BattLeDIM score-summary inputs are invalid")
     subset = values[selected]
+    if subset.size == 0:
+        return {
+            "steps": 0,
+            "mean": None,
+            "standard_deviation": None,
+            "quantiles": {str(q): None for q in quantiles},
+            "threshold": float(threshold),
+            "threshold_exceedance_steps": 0,
+            "threshold_exceedance_rate": None,
+        }
     if not np.all(np.isfinite(subset)) or not np.isfinite(threshold):
         raise ValueError("BattLeDIM score-summary values are nonfinite")
     above = subset >= threshold
