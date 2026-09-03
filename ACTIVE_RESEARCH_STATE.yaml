@@ -1,23 +1,23 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T12:53:08-07:00"
+updated_at: "2026-09-03T13:25:29-07:00"
 status: ACTIVE
 phase: P1R_BATTLEDIM_CONTINUOUS_TASK_REWORK
 branch: research/p1-data-semantics-20260901
-head_at_state_update: f6b52f66115e4ff88ffcd5fc7d92dd8e378eab67
+head_at_state_update: 6b4753cd6a411d35ae72b3d79eac54e518ecb3b7
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
-  compute, sleep, or persistent responsibility. On BattLeDIM's chronological overlapping-leak
-  task, current-local dynamic K4 plus correlated Hotelling cut mean censored delay from 1170.0 to
-  300.17 steps and improved localization from 40.67 to 28.67 hops, but raised false alarms from 23
-  to 42 and redundant alarms from 3 to 9. A fully paired 7-selector by 3-detector successor showed
-  why: fit-selected 6-step persistence reduced false alarms to 2 but detected only 2/6 leaks and
-  worsened mean censored delay by 13.0% versus the whole reference. Temporal accumulation mainly
-  traded nuisance for misses. A post-outcome 72-step variant was aggregate-better but won only 2/6
-  events and contradicted fit selection, exposing a nonstationary persistence timescale rather than
-  a selectable positive result. The next route diagnoses whether omitted native flow, tank-level
-  and demand context—not another threshold or dwell constant—is the pressure-only bottleneck.
+  compute, sleep, or persistent responsibility. A fully paired BattLeDIM root-cause sequence now
+  rejects three simple explanations for the pressure-only leak result: instantaneous selection,
+  scalar persistence, and omitted native process channels. The 6-view by 5-lag by 3-detector
+  matrix retained 2,160 operating rows. Its tune-selected pressure-plus-level candidate detected
+  only 4/6 validation leaks with 1,061.83-step censored delay versus 6/6 and 409.50 steps for the
+  pressure-only reference; no one of 75 matched auxiliary-view comparisons met all delay, nuisance,
+  miss and localization guards. Auxiliary data still contain sensitivity, but chronology shifts
+  from all-incipient detector fit to mostly-abrupt tune and balanced validation, so calibration and
+  event heterogeneity dominate. The next route quantifies reporter/sensor-failure opportunity under
+  this same native chronology before implementing another controller.
 
 operating_method:
   mechanism_parallelism: >-
@@ -163,6 +163,23 @@ latest_decisions:
       only after validation and on two events, so the fit-to-validation reversal identifies a
       nonstationary timescale/data-regime problem. Do not tune another dwell constant on consumed
       outcomes. Test omitted native process variables and fault/task opportunity in paired matrices.
+  battledim_multimodal_data_sufficiency_matrix:
+    status: PIVOT_REPORTER_FAULT_OPPORTUNITY
+    evidence_id: autorole-p1r-battledim-multimodal-data-sufficiency-matrix-v1-20260903
+    raw_result: outputs/p1r_battledim/battledim_multimodal_data_sufficiency_matrix_v1.json
+    raw_sha256: 0027eb86320f83fb53bfdf45a139346dc9464b2bbd22ba5388c645967826703c
+    execution_commit: 6b4753cd6a411d35ae72b3d79eac54e518ecb3b7
+    matrix: {views: 6, causal_lags: 5, detectors: 3, cells: 90, grid_rows: 2160, operating_points: 360, matched_auxiliary_comparisons: 75}
+    tune_selected_reference: {view: pressure_only, lag_steps: 2016, detector: fixed_point_hysteresis, true_positives: 6, false_positives: 21, redundant_alarms: 10, false_negatives: 0, mean_censored_delay_steps: 409.5, mean_censored_localization_hops: 20.833333333333332}
+    tune_selected_candidate: {view: pressure_level, lag_steps: 288, detector: causal_window_limited_cusum_w72_drift0_5, true_positives: 4, false_positives: 15, redundant_alarms: 3, false_negatives: 2, mean_censored_delay_steps: 1061.8333333333333, mean_censored_localization_hops: 31.666666666666668}
+    gate: {mean_delay_gain: -1.5929995929995928, events_at_15_percent: 0, strict_matched_auxiliary_wins: 0}
+    post_outcome_sensitivity_only: {view: pressure_level, lag_steps: 72, true_positives: 6, false_positives: 142, redundant_alarms: 43, mean_censored_delay_steps: 57.333333333333336, selectable: false}
+    insight: >-
+      More input channels do not repair the task by themselves. Matched auxiliary views often
+      improve raw delay, but none of 75 paired cells preserves nuisance, misses and localization.
+      The split also changes event composition: detector fit is 4/4 incipient, tune is 3/4 abrupt,
+      and validation is balanced. This exposes event-conditional calibration and scarce clean
+      support as the root issue; do not select the spectacular but 185-nuisance post-outcome cell.
   retained_prior_boundaries:
     - Freiburg decoder-only and Örebro source-cell localization rework are closed.
     - Örebro experiment 9 remains an excluded data-quality stress stream, not silently discarded.
@@ -170,34 +187,34 @@ latest_decisions:
 
 root_cause_conclusion:
   data: >-
-    Experiment 9 is structurally anomalous and explains a cross-method false-alarm cluster.
-    Clean train and consumed-validation streams do not show that signature.
+    BattLeDIM has only 2,310 completely clean 5-minute rows and no clean validation row; every leak
+    overlaps at least two others. The detector-fit/tune/validation event rosters are respectively
+    all-incipient, three-of-four abrupt, and balanced, creating a concrete temporal composition shift.
   task: >-
-    Source-cell localization is condition-confounded, but protocol-native release onset retained
-    30-second loss and zero false alarms/misses on both held conditions while static incurred
-    534-second loss and 40% false alarms.
+    The valid task is chronological multi-alarm detection from first-positive onset with false,
+    redundant, missed, delayed and mislocalized alarms all retained. Fast post-outcome sensitivity
+    with 142 false and 43 redundant alarms is not a useful task win.
   timing: >-
-    Decisions use 30-second blocks, known-clean commissioning calibration, explicit monitoring
-    resets and no absolute protocol clock or native block index.
+    Lags 1, 12, 72, 288 and 2,016 were crossed under identical partition resets. Tune-to-validation
+    delay ranks correlate only moderately (Spearman 0.661), and the selected 288-step CUSUM does not
+    transfer to the held chronological suffix.
   mechanism: >-
-    Population-variance trend evidence is sufficient. Fixed grid coloring worked on development
-    but failed when experiment 10's eight-node footprint placed multiple contenders in the first
-    color. Public hash and uniform contention were worse. The completed matrix shows that nominal
-    and train-fitted fixed colorings both fail when the event-conditioned co-alarm hypergraph shifts.
-    Sift, unique timers and feedback splitting expose a real collision/retry versus idle-listening
-    and latency frontier; none provides a free replacement.
+    Across 75 same-lag/same-detector modality comparisons, zero auxiliary cells meet the joint
+    delay, nuisance, miss and localization gate. Full multimodal views show median delay signal but
+    pay nuisance or localization, so the missing mechanism is robust event-conditional belief and
+    fault discrimination—not another fixed dwell or threshold.
   decoder: >-
-    The task consumes the first legal alarm rather than reconstructing a spatial field; prior
-    spatial decoder failures are not causal explanations for this task.
+    Shrinkage-whitened all-node T2 is only a centralized data-sufficiency diagnostic. It does not
+    prove a paid distributed decoder, and its pressure-contribution location can worsen despite
+    faster detection.
   control: >-
-    Fixed train-selected static remains the sensing/report-coverage comparator because all arms
-    sense and compute all 27 nodes. Compact unique-ID, Sift, uniform and feedback resolution must
-    be whole-arm controls; mechanism rows may not mix task from one arm with work from another.
+    The pressure-only tune-selected whole cell remains the reference. The next pilot must first
+    measure the task-matched upper bound from replacing failed/high-risk reporters, then compare
+    static redundancy, round-robin and causal quality-aware replacement in one paired matrix.
   accounting: >-
-    Payload, frame, ACK, peer RX, listening, collision and latency remain separate. Componentwise
-    comparison exposed a real tradeoff: the candidate doubled TX frames but cut unique-timer listen
-    slots 40x. The next matrix must report the Pareto frontier and symbolic break-even regions; no
-    scalar energy claim is allowed before an applicable calibrated radio measurement.
+    All pressure nodes and auxiliary SCADA channels were centrally available and unaccounted, so
+    this result is diagnostic only. No distributed-message, radio, energy, learner, role, firmware
+    or hardware claim follows from it.
 
 research_findings:
   - source: https://arxiv.org/abs/1912.11693
@@ -295,6 +312,8 @@ supported_claims:
   - Versus the same-information unique timer, the held candidate matches 30-second task loss and reduces maximum latency 71.5 ms to 1.5 ms, but doubles attempted payload and TX frames.
   - The completed 15-arm control matrix localizes the residual failure to event-conditioned co-alarm graph shift and the collision-versus-listening frontier.
   - Train co-alarm K3/K4 and priority-plus-Sift do not dominate the frozen grid, so fixed coloring is closed as the primary route while its strongest arms remain downstream controls.
+  - The paired BattLeDIM multimodal matrix rejects omitted native process channels as a sufficient standalone repair: the tune-selected candidate loses 159.30% mean delay and misses two events versus the pressure-only reference.
+  - Auxiliary views contain sensitivity but not a usable whole-task result; no one of 75 matched comparisons jointly improves delay by 15% without worse nuisance, misses or localization.
 
 rejected_claims:
   - A failed hand-written detector implies no causal headroom.
@@ -304,54 +323,54 @@ rejected_claims:
   - A post-outcome best arbitration mechanism is selectable evidence.
   - Nominal sensing-grid adjacency is a condition-robust radio, interference or event-contention graph.
   - Passing consumed validation establishes the frozen spatial color schedule as a general protocol.
+  - Adding centralized flow, level or demand channels alone establishes a robust or distributed BattLeDIM improvement.
+  - The post-validation 57.33-step pressure-level cell is selectable despite its 185 nuisance alarms.
 
 unresolved_claims:
   - Whether a real repeated-event/fault source has enough time-varying task opportunity for paid model-based adaptive sensing and reporting.
-  - Whether multivariate hydraulic belief separates common-mode pressure drift from leak location better than the rejected scalar/local and simple graph controls.
+  - Whether explicit reporter/sensor failures create task-matched replacement opportunity under BattLeDIM chronology and strong redundancy controls.
   - Whether persistent responsibility improves recovery, stability or switching cost beyond a matched direct adaptive controller.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Omitted flow, tank-level and demand context leaves pressure-only residuals unable to separate operational common mode from incremental leaks.
-    smallest_test: Cross pressure-only, flow-level-conditioned and demand-conditioned causal residual views with identical point, windowed and CuSum detectors on consumed 2018 only.
+    hypothesis: Persistent or intermittent failure of a high-value reporter creates a measurable replacement opportunity that static K4 and round-robin redundancy cannot cover at the same report budget.
+    smallest_test: Cross no-replacement static, round-robin replacement, fit-only reliability/coverage replacement and a privileged task-matched ceiling on one frozen fault tape and chronological evaluator.
   - rank: 2
-    hypothesis: The fit-to-validation dwell reversal reflects a changing event timescale that requires posterior error/noise-aware scheduling rather than a fixed persistence constant.
-    smallest_test: Only if the multimodal diagnostic exposes signal, cross static, round-robin, posterior-error and noise-aware selectors under the strongest fixed conditioned detector.
+    hypothesis: The dominant sensor-8 nuisance and event-composition shift require a persistent node-quality belief that separates reporter malfunction from leak evidence.
+    smallest_test: Inject train-defined bias, stuck and dropout faults independently of leak labels; measure a leak-versus-sensor-fault oracle ceiling before any controller.
   - rank: 3
-    hypothesis: If multimodal leak evidence remains weak, BattLeDIM sensor-failure recovery or another native fault task may provide the real persistent-responsibility opportunity.
-    smallest_test: Quantify a privileged but task-matched reporter-failure replacement ceiling before building a causal controller or opening fresh data.
+    hypothesis: If reporter-failure opportunity is also weak, the native leak task is static-saturated and the strongest remaining route is a different native repeated-fault source rather than more BattLeDIM detector tuning.
+    smallest_test: Compare the privileged replacement ceiling against existing FlockLab and MetroPT native-fault opportunity evidence before selecting one bounded successor.
 
 current_experiment:
-  id: battledim-multimodal-data-sufficiency-matrix-v1
-  stage: METHOD_IMPLEMENTED_AWAITING_CLEAN_RETAINED_RUN
-  config: configs/tasks/battledim_multimodal_data_sufficiency_matrix.yaml
+  id: battledim-reporter-fault-opportunity-v1
+  stage: ROOT_CAUSE_RESEARCH_AND_DESIGN
+  config: pending_small_parallel_opportunity_matrix
   primary_question: >-
-    Is the failed pressure-only mechanism limited by omitted native process context, or does the
-    continuous overlapping-leak task remain weak after matched causal residualization?
+    Does failure of task-relevant pressure reporters create enough causal replacement headroom to
+    justify persistent responsibility, or does matched static redundancy already absorb it?
   paired_mechanisms:
-    - pressure_only_weekly_residual
-    - pressure_plus_flow_and_tank_conditioned_residual
-    - pressure_plus_demand_flow_and_tank_conditioned_residual
-    - fixed_hysteretic_alarm
-    - causal_windowed_evidence_alarm
-    - one_sided_cusum_alarm
+    - frozen_static_k4_no_replacement
+    - deterministic_round_robin_replacement
+    - fit_only_reliability_and_hydraulic_coverage_replacement
+    - privileged_task_matched_replacement_ceiling
   invariants:
     - use only official hash-bound 2018 development files and keep 2019 closed
-    - use identical first-eight fit and final-six consumed event partitions in every cell
-    - fit residual models and detector settings without validation labels or future values
-    - retain every data-view by detector cell and forbid post-validation promotion
-    - label auxiliary telemetry diagnostic and unaccounted until a paid distributed path exists
+    - generate fault tapes independently of leak labels with domain-separated seeds
+    - pair every mechanism on identical faults, chronology, report budget and evaluator
+    - separate privileged opportunity from causal and paid evidence
+    - test bias stuck dropout and intermittent availability before choosing a controller
   metrics:
-    - true_positive_false_positive_redundant_false_negative_counts
-    - casewise_and_mean_censored_delay_and_localization
-    - fit_to_validation_score_distribution_and_excursion_clustering
-    - residual_covariance_effective_rank_and_sensor_concentration
-  maximum_pilot_cost: One bounded CPU matrix over three additional official 2018 tables; no 2019, learner, simulator redesign, firmware, BLE, PPK2 or hardware.
+    - full_event_detection_false_redundant_miss_delay_and_localization
+    - recovery_delay_and_unrecovered_fault_intervals
+    - replacement_count_dwell_switching_and_report_budget
+    - opportunity_gap_static_to_privileged_then_causal
+  maximum_pilot_cost: One bounded CPU opportunity matrix on consumed 2018 only; no learner, 2019, simulator redesign, firmware, BLE, PPK2 or hardware.
   expected_decision: >-
-    If conditioned residuals improve at least 5/6 event delays by 15% without worse nuisance,
-    misses or localization, retain multimodal state estimation for a separately costed selector
-    pilot. Otherwise quantify reporter-failure opportunity and pivot away from pressure-only leak
-    scheduling rather than tuning another detector or dwell constant.
+    Proceed to a paid causal controller only if the task-matched ceiling is substantial and at least
+    one nonprivileged replacement control preserves full event denominators and resource budgets.
+    Otherwise compare the strongest native fault datasets and pivot without another BattLeDIM
+    threshold, lag, dwell or modality sweep.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
@@ -369,21 +388,22 @@ latest_decisive_evidence_ids:
   - autorole-p1r-battledim-continuous-mechanism-matrix-v1-20260903
   - autorole-p1r-battledim-continuous-false-alarm-root-cause-v1-20260903
   - autorole-p1r-battledim-persistent-selector-detector-matrix-v1-20260903
+  - autorole-p1r-battledim-multimodal-data-sufficiency-matrix-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 293
-  expected_unique_contract_ids: 242
-  expected_verified_artifacts: 649
+  expected_records_after_checkpoint: 294
+  expected_unique_contract_ids: 243
+  expected_verified_artifacts: 650
 
 hard_blockers: []
 independent_work_available:
-  - Add official 2018 flow, level and demand files to the existing BattLeDIM source declaration.
-  - Run one fully paired data-view by detector sufficiency matrix on consumed 2018 outcomes.
-  - If the matrix fails, quantify a task-matched sensor/report failure opportunity before changing mechanism.
+  - Research primary sensor-fault discrimination and resilient observation-scheduling methods.
+  - Quantify a paired task-matched reporter-failure ceiling before implementing a controller.
+  - If that ceiling is weak, compare existing native FlockLab and MetroPT fault opportunity evidence.
 
 next_action: >-
-  Validate, commit and push the 6-view by 5-lag by 3-detector implementation, then execute its one
-  clean retained consumed-development run. Diagnose modality, temporal-scale, detector and
-  fit-to-validation transfer effects jointly before choosing the next task or mechanism; keep
-  2019, learner, simulator, firmware, BLE, PPK2 and hardware closed.
+  Index and push the retained multimodal negative result. Research fault-aware sensing and
+  observation scheduling, then predeclare one small parallel reporter-failure opportunity matrix
+  that separates data corruption, missingness, replacement policy and detector effects. Keep 2019,
+  learner, simulator, firmware, BLE, PPK2 and hardware closed until the opportunity survives.
