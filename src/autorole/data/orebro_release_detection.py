@@ -269,7 +269,7 @@ def _arm(
         })
     return {
         "name": name,
-        "threshold": threshold,
+        "threshold": float(threshold) if np.isfinite(threshold) else None,
         "static_nodes": list(nodes),
         "aggregate": _aggregate(rows),
         "by_experiment": by_experiment,

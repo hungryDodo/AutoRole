@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from autorole.data.orebro_release_detection import evaluate_cases, fit_zero_false_threshold
+from autorole.data.orebro_release_detection import _arm, evaluate_cases, fit_zero_false_threshold
 from autorole.data.orebro_release_detection_config import (
     load_orebro_release_detection_config,
     load_orebro_release_detection_config_text,
@@ -137,6 +137,15 @@ def test_reporting_modes_count_duplicate_and_periodic_work() -> None:
         [row], config, mode="deterministic_round_robin_k_current_score", threshold=2.0
     )[0]
     assert periodic["attempted_reports"] == 12
+
+
+def test_no_alarm_threshold_is_not_retained_as_nonfinite() -> None:
+    config = load_orebro_release_detection_config(CONFIG)
+    row = _case(5, 18, [[0.0], [0.0], [0.0]])
+    result = evaluate_cases([row], config, mode="no_alarm", threshold=float("inf"))
+    assert result[0]["miss"] is True
+    assert np.isfinite(result[0]["decision_loss_s"])
+    assert _arm("no_alarm", [row], config, float("inf"))["threshold"] is None
 
 
 def test_runner_default_is_nonwriting(monkeypatch, capsys) -> None:
