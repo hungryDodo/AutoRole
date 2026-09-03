@@ -98,7 +98,7 @@ def test_full_audit_preserves_flagged_stream_as_stress_evidence() -> None:
     config = load_orebro_release_semantics_audit_config(CONFIG)
     experiments = tuple(
         _experiment(experiment_id, held=experiment_id == 9)
-        for experiment_id in (1, 2, 3, 6, 8, 9, 5, 7)
+        for experiment_id in (1, 2, 3, 5, 6, 7, 8, 9)
     )
     data = Orebro3DSENData(
         experiments=experiments,

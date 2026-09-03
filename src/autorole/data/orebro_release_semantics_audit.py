@@ -135,9 +135,12 @@ def run_orebro_release_semantics_audit(
         config["split"]["train_experiments"]
         + config["split"]["consumed_validation_experiments"]
     )
-    actual = tuple(item.condition.experiment_id for item in data.experiments)
-    if actual != expected or set(data.unopened_experiment_ids) != {4, 10}:
+    by_id = {item.condition.experiment_id: item for item in data.experiments}
+    if set(by_id) != set(expected) or len(by_id) != len(data.experiments) or set(
+        data.unopened_experiment_ids
+    ) != {4, 10}:
         raise ValueError("Orebro continuity audit received the wrong experiment boundary")
+    ordered_experiments = tuple(by_id[experiment_id] for experiment_id in expected)
     rows = tuple(
         audit_experiment(
             experiment,
@@ -150,7 +153,7 @@ def run_orebro_release_semantics_audit(
             boundary_window_s=float(corroboration["boundary_window_s"]),
             concentration_jump_ppm=float(corroboration["concentration_jump_ppm"]),
         )
-        for experiment in data.experiments
+        for experiment in ordered_experiments
     )
     flagged = [row for row in rows if row["pre_release_quality_flag"]]
     clean = [row for row in rows if not row["pre_release_quality_flag"]]
