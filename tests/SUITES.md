@@ -70,6 +70,12 @@ CLI. The explicit run reuses consumed Freiburg validation events and tests a fix
 control mechanism; it is not autonomous role intelligence, a native event, a learner, measured
 radio/energy, simulator, firmware, or hardware evidence.
 
+The censored-belief unit tests lock fit-only train-resampled backgrounds, native-value poison
+invariance, exact parent trigger behavior, known-silence receive-window charging, model-content
+identity, change-only assignments, causal no-backfill, bounded fit gates, and a non-writing CLI.
+The diagnostic is synthetic-event development evidence and cannot establish a native event,
+measured radio/energy, role, learner, firmware, or hardware claim.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness

@@ -1,0 +1,117 @@
+schema: autorole.spatial-event-censored-belief-fit-diagnostic.v1
+task_id: freiburg-moving-event-censored-score-belief-fit-v1
+description: >-
+  Development-only fit diagnostic after the failed stale-cache renewal arm. It asks whether a
+  known no-loss scheduled non-transmission can update a sink-side belief strongly enough to retain
+  spatial event selection quality without reporter churn. It uses only train-resampled innovation
+  background, the native availability pattern, fit event seeds and native Freiburg coordinates.
+  It never reads native validation values or the sealed test interval.
+
+parents:
+  trigger_config:
+    path: configs/tasks/spatial_event_triggered_renewal_pilot.yaml
+    sha256: 1b0bb2700373450a497b7469e7f2330f245a8bf6557563162ed105e375ac05e1
+  trigger_result:
+    path: outputs/p1r_spatial/spatial_event_triggered_renewal_pilot_v1.json
+    sha256: 1174e1619f466a60e740143c116d6b8bdaf93afc70e8431bbe6b4e49310b0b46
+    evidence_id: autorole-p1r-spatial-event-triggered-renewal-v1-20260902
+    decision: REJECT_EVENT_TRIGGERED_RENEWAL_COMPARE_DISTRIBUTED_WAKE
+  finite_hop_config:
+    path: configs/tasks/spatial_event_finite_hop_pilot.yaml
+    sha256: 6976f8ff425bf4dfd8f519dd00cff1076a3465cca8eda2999fdf0f4acf1a2917
+  task_config:
+    path: configs/tasks/spatial_event_opportunity_pilot.yaml
+    sha256: e556afb77536031761d57389052d25a0292a6f23359bf7bb692a9ff855e2a822
+
+information_cut:
+  target: reporter_set_for_t_plus_1
+  observed_at_t:
+    - delivered_uint8_score_or_known_silence_for_each_scheduled_node_slot
+    - last_transmitted_score
+    - time_since_last_transmission
+    - native_coordinates
+    - train_fit_conditional_mean_table
+  forbidden:
+    - hidden_current_score_when_silent
+    - native_validation_value
+    - target_step_event_signal
+    - event_center
+    - future_value
+    - sealed_test_value
+    - hidden_transport_outcome
+  no_loss_only: true
+  loss_or_unscheduled_silence_is_ambiguous_and_rejected: true
+
+trigger:
+  inherited_selected_delta_code: 64
+  active_threshold_code: 51
+  maximum_silence_steps: 8
+  exact_parent_sender_rule: true
+
+fit:
+  event_seeds: [202609201, 202609211, 202609219]
+  phase_offsets: [0, 1, 2, 3, 4, 5, 6, 7]
+  effective_cells:
+    - {density: native_full, budget_id: fixed_k_4, expected_k: 4}
+    - {density: native_full, budget_id: fixed_fraction_20pct, expected_k: 8}
+    - {density: geometry_farthest_half, budget_id: fixed_k_4, expected_k: 4}
+  background: train_resampled_innovation_only
+  availability: native_validation_mask_without_native_values
+  expected_cases: 72
+  native_validation_values_used: false
+  validation_event_seeds_used: false
+  test_partition_used: false
+
+candidates:
+  - deterministic_expiry
+  - fit_conditional_mean
+selection_rule: >-
+  Among candidates meeting every aggregate guard, maximize the minimum phase-level task gain,
+  then minimize mean task loss, reporter-set change rate, and model name.
+no_successor_threshold_search: true
+
+assignment:
+  change_only: true
+  changed_nodes_receive_explicit_activate_or_deactivate_unicast: true
+  unchanged_set_sends_no_assignment: true
+  always_announce_same_action_ablation: validation_only_if_fit_passes
+
+gate:
+  minimum_task_gain_vs_whole_static_reference: 0.10
+  minimum_direct_opportunity_vs_whole_static_reference: 0.15
+  minimum_direct_gain_retained: 0.80
+  maximum_reporter_set_change_rate: 0.25
+  minimum_passing_phases: 7
+  phase_count: 8
+  require_all_three_cells_per_seed: true
+  require_full_active_step_denominators: true
+  if_none_pass: reject_per_node_censored_belief_and_research_integral_local_evidence
+  validation_replay_only_if_fit_passes: true
+
+work:
+  trigger_payload_bytes: 1
+  change_command_payload_bytes: 1
+  scheduled_silence_receive_window_charged_on_every_hop: true
+  report_frame_bytes_and_scheduled_receive_window_separately: true
+  never_call_modeled_work_energy: true
+
+method_sources:
+  - https://doi.org/10.1016/j.automatica.2014.04.004
+  - https://doi.org/10.1016/j.automatica.2020.109039
+  - https://ieeexplore.ieee.org/document/10233073/
+  - https://doi.org/10.1016/j.sigpro.2023.109238
+
+boundaries:
+  development_only: true
+  fit_only: true
+  synthetic_event_truth: true
+  native_coordinates: true
+  native_event_claim: false
+  native_validation_values_used: false
+  sealed_test_used: false
+  measured_radio_or_energy: false
+  role_necessity_claim: false
+  learner_or_simulator_used: false
+  firmware_or_hardware_used: false
+
+output_json: outputs/p1r_spatial/spatial_event_censored_belief_fit_diagnostic_v1.json
