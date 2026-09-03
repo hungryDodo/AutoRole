@@ -1,0 +1,70 @@
+schema: autorole.orebro-release-contention-root-cause-completion.v1
+task_id: orebro_release_contention_root_cause_completion_v1
+parent:
+  diagnostic_config: configs/tasks/orebro_release_contention_prior_art_diagnostic.yaml
+  diagnostic_config_sha256: b95fabbebe46cb5cb32628d41f6873818c683b8af2d41ade68e3a69fb7d6ea3b
+  diagnostic_result: outputs/p1r_orebro/orebro_release_contention_prior_art_diagnostic_v1.json
+  diagnostic_result_sha256: 79d0801a08a7aa1721a12145e8c6c545b84083175755fc35478dc2aad3dc56a9
+  execution_commit: 750187755c23323e330c676893da614910dd1232
+  detector_config: configs/tasks/orebro_release_detection_root_cause.yaml
+  detector_config_sha256: 21ff3249e7c25ed69175650c107cdaf3b1e5e7a1ab7615e285ad6e0cd8a448c8
+  frozen_reference: frozen_nominal_grid_k4_phase1
+split:
+  fit_experiments: [1, 2, 3, 6, 8]
+  primary_consumed_experiments: [1, 2, 3, 4, 5, 6, 7, 8, 10]
+  data_quality_stress_experiments: [9]
+  monitoring_start_blocks: [10, 12, 14, 16, 18]
+  all_source_experiments_are_consumed: true
+new_controls:
+  train_first_crossing_coloring:
+    color_counts: [2, 3, 4]
+    mapping_sha256:
+      "2": b1567800989036490404e272531d2365703f391fc7cfd87a89efe21d72fcf6d8
+      "3": 86e1b9a227a47ede8bd4b14b0d6c59a8cdcc70c10318c9bd559e06875434b68d
+      "4": 2480e27480290c088908f28d7172f95d7d91137bf64bce34bf3c026999081bf9
+    uses_only_fit_first_crossings: true
+  train_priority_sift:
+    priority: descending_fit_first_crossing_frequency_then_mean_delay_then_node_id
+    prefix_sizes:
+      - value: 4
+        basis: matched_static_reporter_budget
+      - value: 7
+        basis: maximum_fit_first_crossing_contender_count
+    tail_window_slots: 8
+    tail_alpha: 0.8
+    maximum_tail_rounds_per_block: 8
+    prefix_nodes_have_unique_slots: true
+    tail_nodes_use_literal_sift_only_if_no_prefix_node_reports: true
+evaluation:
+  same_parent_detector_threshold_task_and_transport: true
+  exact_pairing_with_all_parent_arms: true
+  preserve_parent_rows_by_reference_not_duplication: true
+  stress_experiment_used_for_decision: false
+  whole_arm_pareto_fields:
+    - mean_decision_loss_s
+    - false_alarm_rate
+    - miss_rate
+    - attempted_payload_bytes
+    - total_tx_frame_bytes
+    - total_listen_slots
+    - maximum_completion_latency_us
+decision:
+  close_nominal_grid_if_any_nearest_control_dominates: true
+  otherwise_close_fixed_coloring_as_primary_route_after_nearest_control_completion: true
+  carry_strongest_whole_controls_to_repeated_event_or_fault_task: true
+  do_not_claim_all_mac_research_is_exhausted: true
+research_basis:
+  - url: https://doi.org/10.1504/IJSNET.2012.047719
+    role: event-triggered hybrid TDMA/CSMA with spatial-correlation slot reuse
+  - url: https://doi.org/10.1155/2010/169132
+    role: dense low-traffic event-driven TDMA and idle-listening boundary
+  - url: https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-894.pdf
+    role: literal unknown-population tail contention baseline
+boundaries:
+  post_test_consumed_data_diagnostic: true
+  no_new_fresh_or_confirmatory_claim: true
+  analytic_single_hop_transport_only: true
+  nominal_geometry_not_radio_or_interference_topology: true
+  measured_energy_latency_or_hardware_claim: false
+  learner_role_simulator_firmware_or_deployment_claim: false
+output_json: outputs/p1r_orebro/orebro_release_contention_root_cause_completion_v1.json

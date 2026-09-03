@@ -188,6 +188,14 @@ CLI. All ten source experiments have already been consumed, so an explicit run i
 diagnosis—not fresh confirmation, measured radio/energy, firmware, deployment, learner, or role
 evidence.
 
+The Örebro contention-completion tests add the previously implemented train-first-crossing K2/K3/K4
+color controls and a train-priority-prefix/literal-Sift tail family to the exact parent pairing.
+They lock the earlier mapping identities, first-crossing-only fitting, the K=4 reporter-budget and
+maximum-fit-contender K=7 prefixes, idle-window accounting, order-invariant keyed tail contention,
+parent-row references, and a non-opening/non-writing CLI. This is the final consumed-data control
+audit for fixed coloring as the project's primary route; it explicitly does not claim that all MAC
+research is exhausted or provide fresh, measured-radio, energy, hardware, learner, or role evidence.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness

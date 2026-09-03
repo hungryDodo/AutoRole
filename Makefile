@@ -53,6 +53,7 @@ UNIT_TESTS := \
 	tests/test_orebro_release_spatial_contention.py \
 	tests/test_orebro_release_spatial_contention_confirmation.py \
 	tests/test_orebro_release_contention_diagnostic.py \
+	tests/test_orebro_release_contention_completion.py \
 	tests/test_p1r_flocklab_cross_month.py \
 	tests/test_flocklab_fresh_source.py \
 	tests/test_p1r_flocklab_fresh_confirmation.py \
