@@ -376,5 +376,10 @@ Every retained `test_*.py` file belongs to exactly one list in the root `Makefil
 hygiene fails on an unclassified or multiply classified test, so `test-long` is not a catch-all
 for historical files.
 
+The BattLeDIM continuous-model unit tests cover fit-prefix isolation, exact-K selector cuts,
+selected-only pairwise/covariance statistics, the primary-source MRE location rule, and selection
+switching diagnostics. The retained full-year mechanism matrix is an explicit evidence run and is
+never executed by a test suite.
+
 One-shot experiment tests were removed when their retained raw results entered the single index
 and their reusable primitives were already covered by unit or integration tests.

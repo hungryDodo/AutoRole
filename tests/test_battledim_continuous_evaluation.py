@@ -122,6 +122,7 @@ def test_full_stream_counts_true_false_redundant_and_missing_alarms() -> None:
     assert result["false_negatives"] == 1
     assert result["mean_censored_detection_delay_steps"] == 6.5
     assert result["mean_detected_localization_hops"] == 2.0
+    assert result["mean_censored_localization_hops"] == 3.5
     assert result["background_steps"] == 25
     assert result["false_alarms_per_year"] == 8.0
     assert [row["detection_delay_steps"] for row in result["event_rows"]] == [2, 11]
@@ -153,4 +154,5 @@ def test_failure_censor_is_horizon_plus_one() -> None:
 
     assert result["event_rows"][0]["detection_delay_steps"] == 11
     assert result["mean_censored_detection_delay_steps"] == 11.0
+    assert result["mean_censored_localization_hops"] == 2.0
     assert result["actionable_precision"] == 0.0

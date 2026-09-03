@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T12:30:00-07:00"
+updated_at: "2026-09-03T13:20:00-07:00"
 status: ACTIVE
 phase: P1R_BATTLEDIM_CONTINUOUS_TASK_REWORK
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 2ca9792dad3a2baf9b1ae621d7800db4c9db70f2
+head_at_state_update: d3e2358e8d318ffec3df944288218a82652eb357
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -197,6 +197,9 @@ research_findings:
   - source: https://doi.org/10.1016/j.ifacol.2022.07.203
     finding: A BattLeDIM graph-learning approach detects anomalies from graph-model reconstruction residuals rather than independent instantaneous sensor magnitudes.
     consequence: Include a fitted multivariate graph/state residual in the parallel matrix after task semantics are repaired, with the existing simple hop-decay decoder retained as a negative control.
+  - source: https://doi.org/10.1061/(ASCE)WR.1943-5452.0001535
+    finding: LILA fits pairwise pressure regressions on a manually selected leak-free period, locates the most affected sensor from MRE signs, and applies sequential change detection to the selected MRE norm; its published implementation also uses manual per-leak combinations and may recalibrate after detection.
+    consequence: Implement the regression/MRE location rule as a parallel diagnostic, but forbid manual event-conditioned sensor choice or truth-timed recalibration and keep all-node access privileged.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -253,8 +256,9 @@ ranked_hypotheses:
     smallest_test: Quantify an action-space ceiling and fault-family opportunity before implementing a learner or opening a fresh source year.
 
 current_experiment:
-  id: battledim-continuous-multi-alarm-evaluator-v1
-  stage: EVALUATOR_IMPLEMENTED_PARALLEL_MATRIX_PENDING
+  id: battledim-continuous-mechanism-matrix-v1
+  stage: METHOD_VALIDATED_PENDING_CLEAN_EXECUTION
+  config: configs/tasks/battledim_continuous_mechanism_matrix.yaml
   primary_question: >-
     Can a chronological alarm stream distinguish new leaks under persistent overlapping leaks,
     with start-based delay, localization, false alarms and misses, before mechanism selection?

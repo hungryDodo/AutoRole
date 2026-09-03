@@ -5,13 +5,12 @@ share one local quantized model. Nodes can behave differently because they obser
 sensor values, mailbox messages, link state, and local history—not because they carry per-node
 trainable weights.
 
-The autonomous continuation is active. After closing several unstable FoG-STAR fusion families,
-the current bounded route revisits the strongest remaining spatial opportunity on native Freiburg
-coordinates. It tests whether a causal censored belief can use known event-trigger silence as
-set-valued information and avoid redundant reporter assignments. The moving-event overlay remains
-an explicit train-calibrated counterfactual, not a native event label. No firmware, hardware, BLE,
-or PPK2 run is implied by the presence of an entry point; the exact software-only boundary lives in
-the active research state.
+The autonomous continuation is active. The current bounded route tests continuous incremental
+leak detection on native BattLeDIM pressure streams after a root-cause audit showed that persistent,
+overlapping leaks invalidate the earlier isolated-event interpretation. Several selectors and
+multivariate pressure statistics are evaluated in parallel under one chronological alarm metric;
+2019 remains unopened. No firmware, hardware, BLE, or PPK2 run is implied by the presence of an
+entry point; the exact software-only boundary lives in the active research state.
 
 ## Start here
 

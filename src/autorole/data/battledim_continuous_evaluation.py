@@ -199,6 +199,8 @@ def evaluate_incremental_alarm_stream(
     event_rows = []
     delay_values = []
     localization_values = []
+    censored_localization_values = []
+    failure_localization_hops = int(np.max(distances)) + 1
     for index, (event, window) in enumerate(zip(ordered_events, windows)):
         alarm = matched.get(index)
         detected = alarm is not None
@@ -207,6 +209,8 @@ def evaluate_incremental_alarm_stream(
         delay_values.append(delay)
         if localization is not None:
             localization_values.append(localization)
+        censored_localization = localization if localization is not None else failure_localization_hops
+        censored_localization_values.append(censored_localization)
         event_rows.append(
             {
                 "pipe_id": event.pipe_id,
@@ -217,6 +221,7 @@ def evaluate_incremental_alarm_stream(
                 "detection_delay_steps": delay,
                 "reporting_sensor_index": alarm.sensor_index if alarm else None,
                 "localization_hops": localization,
+                "censored_localization_hops": censored_localization,
             }
         )
     true_positives = len(matched)
@@ -247,6 +252,8 @@ def evaluate_incremental_alarm_stream(
         "mean_detected_localization_hops": (
             float(np.mean(localization_values)) if localization_values else None
         ),
+        "failure_localization_hops": failure_localization_hops,
+        "mean_censored_localization_hops": float(np.mean(censored_localization_values)),
         "event_rows": event_rows,
         "alarm_rows": alarm_rows,
     }
