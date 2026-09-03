@@ -171,6 +171,13 @@ proxy that cannot be called measured application energy. Network-seed repetition
 color/static rows are explicitly not counted as independent task units. This is
 post-consumed-validation analytic development evidence; experiments 4 and 10 remain unopened.
 
+The Örebro spatial-contention confirmation tests freeze the train/consumed-validation-selected
+grid-K4 phase-1 schedule, held-condition experiments 4/10, exact detector state, whole-arm static,
+unique-timer, uniform-backoff and public-hash controls, and a dual-reference gate. Dry execution
+cannot open the test partition. Symbolic positive-coefficient checks supplement the datasheet proxy;
+neither nominal sensing-grid adjacency nor a successful analytic test may be called a measured
+interference graph, a new graph-coloring MAC, measured energy, firmware or deployment evidence.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness
