@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T02:08:00-07:00"
+updated_at: "2026-09-03T02:28:13-07:00"
 status: ACTIVE
 phase: P1R_FREIBURG_TEMPORAL_SUMMARY_CONSUMED_VALIDATION
 branch: research/p1-data-semantics-20260901
-head: 8b181a5d49df1a1c9b4a07db50554da7ee83e481
+head: ea6487d164c09087c884cce2b03a66666d53006a
 
 active_thesis: >-
   AutoRole seeks a defensible mechanism by which homogeneous resource-constrained nodes use causal
@@ -99,6 +99,9 @@ ranked_hypotheses:
 
 current_experiment:
   id: spatial-event-temporal-summary-consumed-validation-v1
+  config_path: configs/tasks/spatial_event_temporal_summary_validation.yaml
+  config_sha256: 60b30835c20a841bc8a8506843574d7761c6e6a61affd6d9808b63b2a84183b8
+  readiness: CODE_FROZEN_689_UNIT_TESTS_PASS_NOT_EXECUTED
   hypothesis: >-
     The fit-selected EWMA-3/4 cadence-8 moment arm transfers without refit to consumed validation
     and remains spatially meaningful and communication-efficient.
@@ -157,5 +160,7 @@ independent_work_available:
   - If validation passes, define one fresh split before reading its values.
 
 next_action: >-
-  Freeze and implement the consumed-validation replay with the primary and fixed diagnostic arms,
-  run focused tests and one clean execution, audit every seed/phase/cell/profile, index and continue.
+  From a clean committed tree run exactly `.venv/bin/python
+  scripts/data/run_spatial_event_temporal_summary_validation.py --actual`, then independently
+  audit every seed/phase/cell/profile, append one row to EXPERIMENT_INDEX.jsonl, update this state,
+  commit the evidence metadata, and immediately continue from the diagnosed result.
