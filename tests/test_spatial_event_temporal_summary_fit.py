@@ -117,7 +117,7 @@ def test_pair_summary_rejects_high_churn_and_cell_specific_task_failure() -> Non
 
 def test_runner_dry_run_exposes_full_parallel_matrix_without_writing() -> None:
     output = ROOT / CONFIG["output_json"]
-    assert not output.exists()
+    before = output.read_bytes() if output.exists() else None
     completed = subprocess.run(
         [sys.executable, "scripts/data/run_spatial_event_temporal_summary_fit.py"],
         cwd=ROOT, check=True, capture_output=True, text=True,
@@ -130,4 +130,5 @@ def test_runner_dry_run_exposes_full_parallel_matrix_without_writing() -> None:
     assert payload["native_validation_values_used"] is False
     assert payload["validation_event_seeds_used"] is False
     assert payload["test_partition_used"] is False
-    assert not output.exists()
+    after = output.read_bytes() if output.exists() else None
+    assert after == before
