@@ -64,6 +64,13 @@ changes, chronological drift, active-leak count, and reporting-sensor concentrat
 the consumed-2018/no-2019/nonpromotion boundary. The lagged selector is diagnostic only until a
 new paired mechanism matrix is predeclared.
 
+The BattLeDIM persistent-selector/detector tests cross seven exact-K selectors with three causal
+detector traces under the same chronological evaluator. They lock prior-step responsibility
+updates, 6/12/72-step minimum dwell, independent partition resets, fit-only whole-cell selection,
+all 504 grid rows, explicit switch/assignment work, and a non-writing CLI. The consumed-2018
+matrix can establish a task-mechanism signal only; all-node sensing and analytic global ordering
+remain outside deployment, radio, energy, learner, firmware, hardware, and role evidence.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

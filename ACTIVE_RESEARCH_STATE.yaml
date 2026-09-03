@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T14:35:00-07:00"
+updated_at: "2026-09-03T15:05:00-07:00"
 status: ACTIVE
 phase: P1R_BATTLEDIM_CONTINUOUS_TASK_REWORK
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 45c7a2b89d94386a7dbdcda47dda6c3dcc47119b
+head_at_state_update: 5a227584c57329cfc2e56a8e65d8811e3144c54f
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -297,8 +297,8 @@ ranked_hypotheses:
 
 current_experiment:
   id: battledim-persistent-selector-detector-matrix-v1
-  stage: ROOT_CAUSE_SUPPORTED_METHOD_DESIGN
-  config: pending bounded successor referencing the indexed root-cause result
+  stage: METHOD_IMPLEMENTED_PENDING_VALIDATION_AND_CLEAN_EXECUTION
+  config: configs/tasks/battledim_persistent_selector_detector_matrix.yaml
   primary_question: >-
     Can explicit persistent K4 responsibility and a temporal evidence detector retain the dynamic
     arm's delay/localization benefit while controlling false and redundant alarms under the same
@@ -358,7 +358,7 @@ independent_work_available:
   - If the paired matrix fails, quantify a real sensor/radio fault-recovery opportunity before changing the task.
 
 next_action: >-
-  Validate and index the retained false-alarm diagnosis, commit and push it, then freeze a bounded
-  parallel matrix crossing static, round-robin, current, lagged and persistent K4 selectors with
-  fixed hysteresis, windowed evidence and one-sided CuSum detectors. Fit all choices on the first
-  eight events, evaluate the frozen choices on the final six consumed events, and keep 2019 closed.
+  Run focused and unit validation for the 21-cell/504-row selector-by-detector matrix, commit and
+  push the method, then execute once from the clean commit. Index every result, self-review the
+  selector, detector, alarm and work axes, and continue to the evidence-led successor without
+  opening 2019 or starting a learner, simulator redesign, firmware, BLE, PPK2 or hardware.

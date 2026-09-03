@@ -1,0 +1,75 @@
+schema: autorole.battledim-persistent-selector-detector-matrix.v1
+purpose: >-
+  Cross persistent K4 responsibility with temporal evidence accumulation on the same chronological
+  BattLeDIM stream. Test whether the dynamic arm's delay benefit survives when selection reuse,
+  switching and isolated threshold excursions are controlled in parallel.
+parent:
+  root_cause_config: configs/tasks/battledim_continuous_false_alarm_root_cause.yaml
+  root_cause_config_sha256: 2423b5657219958d42947ff66b953b73f56845a0157c76eb5c6ff70d48421fd3
+  root_cause_result: outputs/p1r_battledim/battledim_continuous_false_alarm_root_cause_v1.json
+  root_cause_result_sha256: ac86cdffcc00f5150b8f4006f9543e765e0f4bdf3b829d20ffd7bb9a9ddb1087
+  root_cause_evidence_id: autorole-p1r-battledim-continuous-false-alarm-root-cause-v1-20260903
+  continuous_matrix_config: configs/tasks/battledim_continuous_mechanism_matrix.yaml
+  continuous_matrix_config_sha256: 36a8bc54b69a40fb00b2092827c26dccc144e0d37fcd5d03838f20a48a0f30d8
+selectors:
+  reports_per_step: 4
+  controls: [fit_detection_static_k4, deterministic_round_robin_k4]
+  diagnostic: [causal_current_local_tail_top4, causal_one_step_lagged_top4]
+  causal_candidates:
+    - causal_minimum_dwell_6_top4
+    - causal_minimum_dwell_12_top4
+    - causal_minimum_dwell_72_top4
+  persistent_initial_subset: [9, 11, 19, 32]
+  update_cut: proposal_at_step_t_uses_local_tail_scores_through_t_minus_1
+detectors:
+  roster:
+    - fixed_point_hysteresis
+    - causal_windowed_positive_evidence_w12
+    - causal_window_limited_cusum_w72_drift0_5
+  normalization: fit_background_median_and_q95_minus_median
+  state_reset: independently_at_fit_and_validation_partition_start
+alarm_grid:
+  threshold_background_quantiles: [0.99, 0.995, 0.9975, 0.999]
+  persistence_steps: [1, 3, 6]
+  rearm_below_steps: [72, 288]
+  fit_nuisance_alarm_budgets_per_event: [1, 2, 4, 8]
+selection:
+  primary_fit_nuisance_budget_per_event: 2
+  reference_pool: all_control_selector_by_detector_cells
+  candidate_pool: all_persistent_candidate_selector_by_detector_cells
+  fit_only_order: minimum_fit_censored_delay_then_false_negatives_then_nuisance_then_switches_then_declared_order
+  validation_cannot_change_selected_reference_or_candidate: true
+decision:
+  minimum_mean_delay_gain: 0.15
+  required_event_wins: 5
+  require_no_more_false_alarms: true
+  require_no_more_redundant_alarms: true
+  require_no_more_false_negatives: true
+  require_no_worse_censored_localization: true
+  require_candidate_switch_rate_below_current_dynamic: true
+  task_signal_does_not_establish_deployment_or_role: true
+  if_pass: PROMOTE_PERSISTENT_CONTROLLED_SENSING_TASK_SIGNAL
+  if_delay_only: RETAIN_DELAY_SIGNAL_REWORK_ALARM_CONTROL
+  otherwise: QUANTIFY_NATIVE_FAULT_RECOVERY_AND_ADJACENT_CONTROLLED_SENSING
+work_accounting:
+  all_33_nodes_sense_each_step: true
+  exact_reports_per_step: 4
+  payload_bytes_per_report: 4
+  local_score_compute_units_per_node_step: 1
+  assignment_payload_bytes_per_changed_reporter: 1
+  detector_compute_units_per_step:
+    fixed_point_hysteresis: 1
+    causal_windowed_positive_evidence_w12: 4
+    causal_window_limited_cusum_w72_drift0_5: 8
+research_basis:
+  switching_cost_qcd: https://arxiv.org/abs/1912.11693
+  observation_scheduling_cusum: https://doi.org/10.1109/TAC.2016.2609998
+  adaptive_threshold_context: https://proceedings.mlr.press/v235/sun24h.html
+boundaries:
+  consumed_development_2018_only: true
+  evaluation_2019_opened: false
+  every_selector_detector_alarm_grid_row_retained: true
+  no_post_validation_arm_selection: true
+  analytic_work_proxy_not_measured_energy_or_radio: true
+  no_learner_simulator_firmware_ble_ppk2_or_hardware: true
+output_json: outputs/p1r_battledim/battledim_persistent_selector_detector_matrix_v1.json

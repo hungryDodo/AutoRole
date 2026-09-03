@@ -23,6 +23,8 @@ UNIT_TESTS := \
 	tests/test_battledim_continuous_false_alarm.py \
 	tests/test_battledim_continuous_matrix.py \
 	tests/test_battledim_continuous_models.py \
+	tests/test_battledim_persistent_selector_detector_matrix.py \
+	tests/test_battledim_persistent_selector_detector_models.py \
 	tests/test_battledim_matched_detection.py \
 	tests/test_battledim_task_semantics_audit.py \
 	tests/test_battledim_ordered_graph.py \
