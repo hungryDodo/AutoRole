@@ -76,6 +76,12 @@ identity, change-only assignments, causal no-backfill, bounded fit gates, and a 
 The diagnostic is synthetic-event development evidence and cannot establish a native event,
 measured radio/energy, role, learner, firmware, or hardware claim.
 
+The temporal-evidence unit tests compare the complete FIR/EWMA/two-sided-CUSUM roster on shared
+fit semantics. They lock background-only calibration, future-poison causality, four-step
+responsibility dwell, explicit activation/deactivation, paid finite-hop slot accounting, separate
+task/system gates, full phase/seed/cell denominators, and a non-writing CLI. This post-fit
+exploratory matrix cannot establish validation, native-event, radio/energy, role, or hardware claims.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness

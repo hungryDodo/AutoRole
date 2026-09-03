@@ -1,0 +1,180 @@
+schema: autorole.spatial-event-temporal-evidence-fit-matrix.v1
+task_id: freiburg-moving-event-temporal-evidence-fit-v1
+description: >-
+  Fit-only root-cause and mechanism-selection matrix after censored silence lookup failed. It
+  compares several causal temporal statistics on identical train-resampled Freiburg background,
+  native coordinates and native availability masks. Every statistic is evaluated as a free
+  all-node causal teacher, a four-step responsibility state, and a paid explicit-transition
+  finite-hop protocol. Native validation values, validation event seeds and test data remain out.
+
+parents:
+  censored_config:
+    path: configs/tasks/spatial_event_censored_belief_fit_diagnostic.yaml
+    sha256: 618eecfaf38a3301d588c13d3e7225df13a7a4dbac9c0a088ed770b48f51c037
+  censored_result:
+    path: outputs/p1r_spatial/spatial_event_censored_belief_fit_diagnostic_v1.json
+    sha256: ae5768719f5d420b40eb11f5bd77ca7a3b556a811d05223e17c2c9a9fb327941
+    evidence_id: autorole-p1r-spatial-event-censored-belief-fit-v1-20260903
+    decision: REJECT_PER_NODE_CENSORED_BELIEF_RESEARCH_INTEGRAL_LOCAL_EVIDENCE
+  finite_hop_config:
+    path: configs/tasks/spatial_event_finite_hop_pilot.yaml
+    sha256: 6976f8ff425bf4dfd8f519dd00cff1076a3465cca8eda2999fdf0f4acf1a2917
+  task_config:
+    path: configs/tasks/spatial_event_opportunity_pilot.yaml
+    sha256: e556afb77536031761d57389052d25a0292a6f23359bf7bb692a9ff855e2a822
+
+fit_matrix:
+  event_seeds: [202609201, 202609211, 202609219]
+  phase_offsets: [0, 1, 2, 3, 4, 5, 6, 7]
+  effective_cells:
+    - {density: native_full, budget_id: fixed_k_4, expected_k: 4}
+    - {density: native_full, budget_id: fixed_fraction_20pct, expected_k: 8}
+    - {density: geometry_farthest_half, budget_id: fixed_k_4, expected_k: 4}
+  expected_cases: 72
+  background: train_resampled_innovation_only
+  availability: native_validation_mask_without_native_values
+  prototype_observed_before_freeze: true
+  prototype_role: exploratory_mechanism_ranking_not_independent_evidence
+  every_variant_and_case_retained: true
+
+mechanisms:
+  variants:
+    - {id: fir_mean_w4, kind: fir_mean, window_steps: 4}
+    - {id: fir_mean_w8, kind: fir_mean, window_steps: 8}
+    - {id: ewma_a3_4, kind: ewma, alpha_numerator: 3, alpha_denominator: 4}
+    - {id: ewma_a7_8, kind: ewma, alpha_numerator: 7, alpha_denominator: 8}
+    - {id: cusum_d0_5, kind: two_sided_cusum, drift: 0.5}
+    - {id: cusum_d1_0, kind: two_sided_cusum, drift: 1.0}
+  parameter_rationale:
+    memory_steps: [4, 8]
+    event_duration_steps: 16
+    memory_is_quarter_or_half_event_duration: true
+    cusum_drifts_in_train_standardized_innovation_units: [0.5, 1.0]
+  no_additional_parameter_search_after_matrix: true
+
+background_calibration:
+  source: train_resampled_background_only
+  statistic_center: per_node_median
+  upper_quantile: 0.95
+  upper_quantile_target_score: 2.0
+  minimum_scale: 0.1
+  output_score_range: [0.0, 10.0]
+  output_code_range: [0, 254]
+  unavailable_code: 255
+  fit_and_application_reset_at_split_start: true
+
+information_cut:
+  decision: choose_rich_reporters_for_target_step_t_plus_1
+  local_state: current_and_past_own_available_signed_standardized_innovation_only
+  global_teacher_input: same_cut_union_of_local_temporal_scores
+  paid_sink_input: delivered_explicit_state_transition_or_prior_delivered_state
+  forbidden:
+    - native_validation_value
+    - validation_event_seed
+    - target_step_event_signal
+    - current_or_future_event_center
+    - future_background
+    - sealed_test_value
+    - hidden_transport_outcome
+  global_teacher_admission_eligible: false
+  paid_protocol_admission_eligible: true
+
+selector:
+  spatial_decoder: score_weighted_native_coordinate_centroid_plus_causal_velocity
+  evidence_threshold_score: 2.0
+  evidence_threshold_code: 51
+  fast_teacher_minimum_dwell_steps: 1
+  persistent_teacher_and_paid_minimum_dwell_steps: 4
+  dwell_rationale: quarter_of_sixteen_step_event_duration
+
+paid_transition_protocol:
+  loss_profile: no_loss
+  local_messages:
+    activation: current_temporal_score_code
+    deactivation: explicit_zero_code
+    active_delta_code: 64
+    maximum_active_refresh_steps: 8
+    payload_bytes: 1
+  sink_state: last_successfully_delivered_explicit_state
+  assignment: changed_nodes_receive_explicit_activate_or_deactivate_unicast
+  possible_source_slot_each_node_each_step: true
+  silent_source_receive_window_charged_on_every_path_hop: true
+  ambiguous_loss_or_unscheduled_silence_rejected: true
+
+root_cause_metrics:
+  - raw_current_task_opportunity
+  - filtered_fast_teacher_opportunity
+  - four_step_dwell_task_loss
+  - paid_transition_task_loss
+  - gain_retained_from_matched_dwell_teacher
+  - background_false_activation_rate
+  - event_region_score_gap
+  - background_lag_one_correlation
+  - reporter_set_change_incidence
+  - element_turnover_rate
+  - mean_reporter_dwell_steps
+  - activation_deactivation_delta_and_refresh_messages
+  - tx_rx_frame_bytes_and_potential_slot_listen_us
+  - per_phase_per_seed_per_cell_full_denominators
+
+references:
+  task: lower_loss_whole_arm_of_static_fit_and_round_robin
+  fast_diagnostic: original_raw_current_global_tracker
+  system: lower_task_loss_whole_arm_of_cadence8_moment_and_cadence8_exact_topk
+  system_reference_task_and_work_never_mixed_across_arms: true
+
+gate:
+  minimum_fast_teacher_opportunity: 0.15
+  minimum_paid_task_gain_vs_static_round_reference: 0.10
+  minimum_paid_gain_vs_strong_cadence8_reference: 0.05
+  minimum_paid_gain_retained_vs_matched_dwell_teacher: 0.80
+  maximum_paid_reporter_set_change_rate: 0.25
+  minimum_passing_phases: 7
+  phase_count: 8
+  require_every_seed_and_cell: true
+  system_minimum_tx_plus_rx_frame_byte_reduction_vs_strong_cadence8: 0.0
+  system_minimum_potential_slot_listen_reduction_vs_cadence8: 0.0
+  selection_rule: >-
+    Among task-passing mechanisms, maximize minimum phase paid task gain, then mean paid task gain,
+    mean gain retention, negative frame bytes, and mechanism id.
+  if_task_and_system_pass: open_consumed_validation_temporal_evidence
+  if_task_passes_system_fails: retain_task_insight_and_rework_distributed_summary_on_fit
+  if_teacher_passes_paid_fails: isolate_local_trigger_and_control_plane_loss
+  if_all_teachers_fail: close_freiburg_synthetic_overlay_and_pivot_real_event_route
+
+work:
+  report_separately:
+    - low_rate_sensing_requests_and_realized
+    - local_filter_operation_proxy
+    - origin_and_relay_payload_bytes
+    - tx_and_rx_frame_bytes
+    - tx_and_rx_airtime_us
+    - scheduled_silence_receive_window_us
+    - potential_slot_listen_us
+    - activation_deactivation_delta_and_refresh_counts
+    - assignment_frame_work
+  never_sum_logical_and_physical_work: true
+  never_call_modeled_work_energy: true
+
+method_sources:
+  - https://isas.iar.kit.edu/pdf/Fusion22_Noack.pdf
+  - https://arxiv.org/abs/1710.10378
+  - https://ece.iisc.ac.in/anurag/wp-content/uploads/2020/09/premkumar-etal09distributed-det.pdf
+  - https://doi.org/10.1016/j.sigpro.2023.109238
+
+boundaries:
+  development_only: true
+  fit_only: true
+  post_fit_exploratory_design: true
+  synthetic_event_truth: true
+  native_coordinates_and_availability_mask: true
+  native_validation_values_used: false
+  validation_event_seeds_used: false
+  test_partition_used: false
+  native_event_claim: false
+  measured_radio_or_energy: false
+  learner_or_simulator_used: false
+  role_necessity_claim: false
+  firmware_or_hardware_used: false
+
+output_json: outputs/p1r_spatial/spatial_event_temporal_evidence_fit_matrix_v1.json

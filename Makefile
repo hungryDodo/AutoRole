@@ -33,6 +33,8 @@ UNIT_TESTS := \
 	tests/test_spatial_event_triggered_protocol.py \
 	tests/test_spatial_event_triggered_pilot.py \
 	tests/test_spatial_event_censored_belief.py \
+	tests/test_spatial_event_temporal_evidence.py \
+	tests/test_spatial_event_temporal_fit.py \
 	tests/test_p1r_flocklab_cross_month.py \
 	tests/test_flocklab_fresh_source.py \
 	tests/test_p1r_flocklab_fresh_confirmation.py \
