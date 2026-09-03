@@ -73,6 +73,13 @@ all 504 grid rows, explicit switch/assignment work, and a non-writing CLI. The c
 matrix can establish a task-mechanism signal only; all-node sensing and analytic global ordering
 remain outside deployment, radio, energy, learner, firmware, hardware, and role evidence.
 
+The BattLeDIM multimodal data-sufficiency tests cross six official process-data views, five causal
+change lags, and three temporal detectors under one three-part fit/tune/consumed-validation
+evaluator. They lock feature counts, future-poison invariance, fit-only operating points,
+tune-only whole-cell selection, all 2,160 grid rows, and a non-writing CLI. Flow, demand, and tank
+level are centralized diagnostic context; this matrix does not make a distributed telemetry,
+deployment, radio, energy, learner, firmware, hardware, or role claim, and 2019 remains unopened.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

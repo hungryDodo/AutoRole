@@ -25,6 +25,7 @@ UNIT_TESTS := \
 	tests/test_battledim_continuous_models.py \
 	tests/test_battledim_persistent_selector_detector_matrix.py \
 	tests/test_battledim_persistent_selector_detector_models.py \
+	tests/test_battledim_multimodal_matrix.py \
 	tests/test_battledim_matched_detection.py \
 	tests/test_battledim_task_semantics_audit.py \
 	tests/test_battledim_ordered_graph.py \
@@ -226,10 +227,10 @@ compile:
 	$(THREAD_ENV) $(UV) run python -m compileall -q src scripts
 
 index:
-	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 292
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 293
 
 index-local:
-	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 292 --require-local
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 293 --require-local
 
 test-unit:
 	$(THREAD_ENV) $(UV) run pytest -q $(UNIT_TESTS)

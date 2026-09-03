@@ -323,8 +323,8 @@ ranked_hypotheses:
 
 current_experiment:
   id: battledim-multimodal-data-sufficiency-matrix-v1
-  stage: RESEARCH_AND_OFFICIAL_SOURCE_ACQUISITION
-  config: pending_narrow_task_config
+  stage: METHOD_IMPLEMENTED_AWAITING_CLEAN_RETAINED_RUN
+  config: configs/tasks/battledim_multimodal_data_sufficiency_matrix.yaml
   primary_question: >-
     Is the failed pressure-only mechanism limited by omitted native process context, or does the
     continuous overlapping-leak task remain weak after matched causal residualization?
@@ -383,7 +383,7 @@ independent_work_available:
   - If the matrix fails, quantify a task-matched sensor/report failure opportunity before changing mechanism.
 
 next_action: >-
-  Commit and push the retained 21-cell negative result. Acquire and hash the official 2018 flow,
-  tank-level and demand tables, implement focused parser and causality tests, then run a bounded
-  parallel data-view by detector diagnostic. Self-review data, detector and metric causes before
-  selecting any successor; keep 2019, learner, simulator, firmware, BLE, PPK2 and hardware closed.
+  Validate, commit and push the 6-view by 5-lag by 3-detector implementation, then execute its one
+  clean retained consumed-development run. Diagnose modality, temporal-scale, detector and
+  fit-to-validation transfer effects jointly before choosing the next task or mechanism; keep
+  2019, learner, simulator, firmware, BLE, PPK2 and hardware closed.

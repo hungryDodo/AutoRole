@@ -72,6 +72,9 @@ def test_battledim_source_pins_development_files_without_2019_outcomes():
     assert dataset["source_page"] == "https://zenodo.org/records/4017659"
     assert names == {
         "pressure_2018",
+        "demands_2018",
+        "flows_2018",
+        "levels_2018",
         "leakage_2018",
         "nominal_network",
         "source_readme",
