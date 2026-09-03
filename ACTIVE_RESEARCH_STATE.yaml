@@ -1,148 +1,143 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T00:20:00-07:00"
-status: PIVOTED
-phase: P1R_INDEPENDENT_REAL_TASK_OPPORTUNITY_RANKING
+updated_at: "2026-09-03T01:00:00-07:00"
+status: ACTIVE
+phase: P1R_FREIBURG_CENSORED_BELIEF_DEVELOPMENT
 branch: research/p1-data-semantics-20260901
-head: 8ad867da2c03512c149d66fea4b6758ace75e309
+head: d8480f0
 
 active_thesis: >-
   AutoRole seeks a defensible mechanism by which homogeneous resource-constrained nodes use causal
   local history and paid messages to adapt sensing, reporting, relaying, compute, sleep or
-  persistent responsibility. FoG-STAR established that raw node decisions can contain useful
-  complementary evidence, but neither calibrated nor simple robust scalar pooling made that benefit
-  stable across subjects. The active task is therefore to rank independent real-data routes by
-  causal opportunity, strongest matched controls, unused evaluation boundaries and alignment with
-  distributed resource adaptation, then execute the smallest non-duplicative pilot.
+  persistent responsibility. The leading route is now a finite-hop spatial controller that treats
+  a scheduled non-transmission as set-valued evidence, maintains a causal belief over local event
+  scores, and changes reporter responsibility only when that belief changes the selected set.
+  The first test is development-only on native Freiburg coordinates and native validation
+  background with train-calibrated synthetic moving events; it cannot establish a native-event,
+  radio, energy, role-necessity, firmware or hardware claim.
 
-current_route:
-  primary_problem: independent_real_task_opportunity_ranking
-  closed_development_source: fog_star
-  fogstar_status: all_source_outcomes_consumed_close_main_route_no_more_threshold_tuning
-  candidate_routes:
-    - daphnet_real_event_temporal_belief_or_decision_fusion
-    - freiburg_censor_aware_distributed_spatial_aggregation
-    - flocklab_compressed_active_link_belief
-  decision_requirements:
-    - genuine_opportunity_against_strongest_whole_matched_reference
-    - legal_causal_information_not_current_outcome_or_future
-    - qualitatively_new_mechanism_not_a_parameter_neighbor_of_a_closed_family
-    - real_source_or_explicitly_bounded_real_conditioned_semantics
-    - unused_evaluation_boundary_for_later_confirmation
-  excluded_now:
-    - reverse_disagreement_threshold_on_fogstar
-    - another_fogstar_calibrator_stacker_or_scalar_pool
-    - outcome_informed_subject_routing
-    - simulator_firmware_BLE_PPK2_or_hardware_before_task_opportunity
+route_selection:
+  selected: freiburg_censor_aware_distributed_spatial_belief
+  ranking:
+    - route: freiburg_censor_aware_distributed_spatial_belief
+      evidence: ideal coordinator gain 55.07%; prior triggered arm gain 36.52% but 0/8 phase gates because stale positive cache and 3.089x fixed-8 bytes.
+      opportunity: known silence was discarded although it constrains the sender score; May-August 2023 remains sealed for later evaluation.
+    - route: daphnet_real_event_temporal_belief_or_decision_fusion
+      evidence: 17.74%-25.12% illegal action opportunity and 21.98% patient-calibrated opportunity, but six distinct selector/risk families failed.
+      opportunity: real events and later subjects exist, but another site-risk learner would duplicate a closed mechanism family.
+    - route: flocklab_compressed_active_link_belief
+      evidence: strongest strict compressed probe gain 3.783% with 6/6 wins; exact-current-subset ceiling 6.697%.
+      opportunity: real links and later months exist, but the present task effect is too small for the primary route.
 
 latest_decision:
-  result: CLOSE_FOGSTAR_MAIN_ROUTE_AND_RANK_INDEPENDENT_REAL_TASKS
-  evidence_id: autorole-p1r-fogstar-robust-raw-pooling-20260903
-  execution_head: 8ad867da2c03512c149d66fea4b6758ace75e309
-  raw_result: outputs/p1r_fogstar/fogstar_robust_raw_pooling_diagnostic_v1.json
-  raw_sha256: 78f48a31d32eb94fd3787d837c96275ede16852d55179e2384a0dec473735ce5
-  fit_windows: 5268
-  positive_windows: 1156
-  subject_count: 11
-  raw_probability_mean:
-    macro_error: 0.1887549860626117
-    brier: 0.11138020465499694
-    relative_macro_gain_vs_fixed_reference: 0.13024242414939843
-    subject_wins: 7
-  failed_candidates:
-    probability_median:
-      macro_error: 0.2070995778738477
-      relative_gain_vs_fixed_reference: 0.045713013634028625
-      relative_change_vs_raw_mean: -0.09718732306838732
-      subject_wins: 7
-    logit_mean:
-      macro_error: 0.2243498011146782
-      relative_gain_vs_fixed_reference: -0.03377369377326417
-      relative_change_vs_raw_mean: -0.18857682011249957
-      subject_wins: 5
-    raw_safe_convex_shrinkage:
-      macro_error: 0.22686791138323759
-      relative_gain_vs_fixed_reference: -0.045376807039793875
-      relative_change_vs_raw_mean: -0.20191744925870983
-      subject_wins: 4
-    disagreement_gated_fixed_fallback:
-      macro_error: 0.22686331094870812
-      relative_gain_vs_fixed_reference: -0.0453556088565423
-      relative_change_vs_raw_mean: -0.2018930767394698
-      subject_wins: 4
-      maximum_subject_regret: 0.13457068944277917
-  diagnostic:
-    probability_range_vs_raw_mean_macro_gain_pearson: 0.514358588093374
-    interpretation: high_disagreement_often_marks_complementarity_not_sensor_unreliability
+  result: SELECT_FREIBURG_CENSORED_BELIEF_DIAGNOSTIC
+  based_on:
+    - autorole-p1r-spatial-event-opportunity-v2-20260902
+    - autorole-p1r-spatial-event-triggered-renewal-v1-20260902
+    - autorole-p1r-daphnet-patient-local-residual-risk-20260901
+    - autorole-p1r-flocklab-chronological-compressed-probe-20260901
+    - autorole-p1r-fogstar-robust-raw-pooling-20260903
+  scientific_reason: >-
+    The Freiburg result contains a large task signal and a localized mechanistic failure rather
+    than a weak opportunity ceiling. The previous sink updated only on received positive packets,
+    retained stale positives for eight steps, and retransmitted reporter assignments whenever any
+    update arrived. Under a known no-loss scheduled trigger, silence itself rules out parts of the
+    score space. Primary state-estimation literature treats those trigger sets as measurements.
 
 supported_claims:
-  - The retained diagnostic exactly recomputes over all 5268 consumed fit windows without decoding a nonfit outcome.
-  - None of median, logit mean, train-only fixed convex shrinkage or a high-disagreement fallback stabilizes the raw-mean signal.
-  - Probability disagreement is positively associated with raw-mean benefit across these subjects, so a scalar high-conflict fallback has the wrong direction for this task.
-  - The raw mean remains a heterogeneous development signal, not robust evidence: 7/11 wins and a paired interval crossing zero.
-  - All payload, compute and latency quantities remain analytic proxies and no FogStar fusion arm is admission-eligible.
+  - Freiburg native coordinates and background support a large spatial selection opportunity under the train-calibrated moving-event overlay.
+  - The prior local trigger improves task loss 36.52% over static/round controls across consumed phases, so local causal observations are informative.
+  - That arm is not a systems success: it passes 0/8 phases, uses 3.089x the bytes of the same-case lowest-loss fixed-8 control, and stale persistence hurts.
+  - FlockLab's current strict effect is stable but below the 5% route gate, while repeated Daphnet selector families fail despite oracle opportunity.
+  - Set-valued non-transmission is a theoretically justified information source under a known trigger and known no-loss scheduled observation channel.
 
 rejected_claims:
-  - High same-cut disagreement reliably identifies cases where averaging should fall back to one fixed node.
-  - A label-free median or logit pool is safer than the raw probability mean on this source.
-  - Inner-subject-selected convex shrinkage controls cross-subject harm.
-  - More FogStar threshold tuning is justified after all source outcomes have been consumed.
+  - A stale positive cache is a valid persistent belief over event scores.
+  - Every delivered update should cause a new reporter-assignment transmission.
+  - The old event-triggered result establishes role persistence, radio savings or a native Freiburg event result.
+  - Another FogStar pooling threshold, Daphnet conditional-risk model or FlockLab subset search is the highest-value next test.
 
 unresolved_claims:
-  - Whether Daphnet real FoG events support a qualitatively different causal temporal-belief or decision-fusion mechanism beyond failed site selectors.
-  - Whether Freiburg's large task headroom can survive phase variation with censor-aware paid aggregation rather than fixed leases or per-step moments.
-  - Whether FlockLab's small but stable real-link gain can be amplified by a non-duplicative belief mechanism on unopened months.
-
-latest_decisive_evidence_ids:
-  - autorole-p1r-fogstar-direct-task-fusion-20260902
-  - autorole-p1r-fogstar-calibrated-late-fusion-20260902
-  - autorole-p1r-fogstar-robust-raw-pooling-20260903
+  - Whether a train-fit censored conditional mean improves reporter selection over stale-cache and reset-state controls across onset phase.
+  - Whether suppressing unchanged reporter assignments removes the dominant control-plane traffic without harming task quality.
+  - Whether the benefit survives explicit scheduled-listening cost and lossy finite-hop ambiguity after the no-loss task diagnostic.
+  - Whether the mechanism transfers to the sealed Freiburg May-August interval or a real native-event task.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A real-event route can preserve complementary multi-node evidence through a temporal belief or decision-fusion mechanism rather than selecting a single site.
-    smallest_test: Audit Daphnet for prior fusion overlap, research primary FoG fusion and subject-shift methods, then measure a fit-only fixed-versus-fused opportunity under unchanged windows and subjects 1-6.
-    stop_rule: Do not proceed if the mechanism duplicates prior selector families or lacks at least a 15% illegal/causal opportunity against the strongest whole reference.
+    hypothesis: Under the frozen trigger, a node's silence is predictive of its current event score; a fit-only conditional mean over last sent score and age will remove stale positives and improve next-step reporter choice.
+    smallest_test: Fit a bounded lookup on the existing zero-background fit tapes, then replay the same 120 consumed validation groups and compare identical trigger traces with stale-cache, reset-state and fixed controls.
+    stop_rule: Reject unless at least 7/8 phases pass task guards and the candidate beats the same-trigger stale-cache arm without using validation labels for fitting.
   - rank: 2
-    hypothesis: Censor-aware distributed aggregation can retain Freiburg task headroom while avoiding phase-sensitive fixed leases and per-step transport inflation.
-    smallest_test: Recompute the existing event-triggered renewal boundary and identify one stateful aggregation intervention with unchanged real field and train-calibrated events.
-    stop_rule: Reject unless it improves task in every admissible phase class and reduces retry-inclusive transport versus the strongest whole control.
+    hypothesis: Assignment changes rather than update arrivals are the sufficient control events, so change-only assignment preserves actions while reducing control bytes.
+    smallest_test: Recompute assignments from the candidate belief every step but transmit only a changed set; verify exact action equivalence to an always-announce ablation.
+    stop_rule: Reject the optimization if actions differ or total frame bytes do not improve over the strongest fixed-8 control.
   - rank: 3
-    hypothesis: A compressed persistent link belief on real FlockLab traces provides a narrow but robust adaptation contribution.
-    smallest_test: Audit unopened-month boundaries and compare one belief update against the existing 3.783% compressed-probe reference.
-    stop_rule: Reject unless a predeclared pilot clears 5% with paired lower interval above zero and no extra sensing or messaging.
+    hypothesis: If task sufficiency passes but scheduled listening erases the communication advantage, a compressed subtree event-indicator/interval summary is required.
+    smallest_test: Add explicit potential-slot listening to the ledger before any lossy or sealed-data run.
+    stop_rule: Do not promote a communication claim while silence observability is uncharged or ambiguous under loss.
 
 current_experiment:
-  id: p1r-independent-real-task-opportunity-ranking-v1
-  hypothesis: One of the three real-data routes has an untested, causally legal mechanism with materially larger and more stable opportunity than closed FogStar pooling.
-  failure_mechanism_tested: repeated_weak_selector_or_pooling_family_without_task_level_opportunity
-  information_set: Existing indexed evidence, retained raw summaries, current source licenses and primary literature only.
-  primary_metric: route_specific_task_gain_against_strongest_whole_matched_reference
-  matched_baselines: [best_existing_static_or_direct_control_per_route]
-  gate: [nonduplicative_mechanism, legal_causal_cut, at_least_0.15_opportunity_or_exceptionally_strong_system_value, fresh_boundary_available]
-  maximum_pilot_cost: One evidence audit and literature pass, followed by one deterministic fit/development pilot on the selected route; no fresh evaluation, neural sweep, simulator, firmware or hardware.
-  expected_decision: Select exactly one route, freeze its smallest falsifiable pilot and execute without waiting for external review.
+  id: spatial-event-censored-belief-development-pilot-v1
+  hypothesis: A causal censored-score belief plus change-only assignment fixes the stale-state and control-plane failure while retaining at least 80% of cadence-1 task gain.
+  failure_mechanism_tested: stale_positive_cache_and_update_driven_redundant_assignment
+  information_set: >-
+    Per-node current packet-or-silence indicator at a known scheduled no-loss cut, delivered uint8
+    scores, last transmitted score, time since transmission, native coordinates and train-fit
+    conditional lookup only; no current hidden score, event center, future, validation label or
+    transport outcome.
+  primary_metric: active-step event-mass loss across all 120 consumed Freiburg phase/seed/density/budget groups
+  matched_baselines:
+    - whole static or round-robin reference
+    - cadence-1 spatial moment tree
+    - best whole fixed-8 control
+    - exact-trigger stale-positive persistent arm
+    - exact-trigger current-update-only reset arm
+  proposed_candidates:
+    - analytic_trigger_set_midpoint_belief
+    - train_fit_last_score_age_silence_conditional_mean
+  gate:
+    - task gain versus whole static reference at least 10%
+    - cadence-1 gain retained at least 80%
+    - task gain versus best fixed-8 control at least 5%
+    - task improvement versus same-trigger stale-cache arm
+    - wrong-coordinate gain at least 5%
+    - unchanged-set assignment suppression is action-exact
+    - at least 7/8 onset phases and 4/5 seeds per passing phase
+  maximum_pilot_cost: >-
+    One deterministic fit over 288 existing zero-background groups and one replay of 120 consumed
+    validation groups with at most two censored belief rules; single thread, no neural training,
+    sealed test, simulator, firmware, hardware, BLE or PPK2.
+  expected_decision: >-
+    If task sufficiency and control bytes pass, add explicit silence-listening accounting and one
+    lossy ambiguity test. If task sufficiency fails, close this spatial overlay route and promote
+    the next independent real-event mechanism rather than tuning more thresholds.
 
 method_sources:
-  - url: https://proceedings.mlr.press/v180/kumar22a.html
-    supports: Calibration does not automatically improve ensembles under arbitrary shift.
-    consequence: Close calibration tuning after the observed diversity collapse.
-  - url: https://proceedings.mlr.press/v151/ortega22a.html
-    supports: Accuracy and diversity interact with the combination rule.
-    consequence: Treat observed disagreement as potential complementary information, not automatically as unreliability.
-  - url: https://openaccess.thecvf.com/content/WACV2025/html/Deregnaucourt_A_Conflict-Guided_Evidential_Multimodal_Fusion_for_Semantic_Segmentation_WACV_2025_paper.html
-    supports: Conflict-aware fusion can help when conflict is calibrated to reliability.
-    consequence: The local opposite-sign correlation rejects direct transfer of the high-conflict fallback assumption.
-  - url: https://proceedings.mlr.press/v267/to25a.html
-    supports: Diverse components can improve subpopulation robustness.
-    consequence: Preserve the complementarity insight while moving to a task with a fresh evaluation boundary.
+  - url: https://doi.org/10.1016/j.automatica.2014.04.004
+    supports: Event-trigger sets provide set-valued measurement information even when a sensor does not transmit; using it improves estimation under the paper's assumptions.
+    consequence: Replace stale positive cache with an explicit censored-score update.
+  - url: https://doi.org/10.1016/j.automatica.2020.109039
+    supports: Recursive event-triggered MMSE estimation can fuse local and event-trigger information in wireless sensor networks.
+    consequence: Evaluate a causal recursive belief rather than a one-shot threshold fallback.
+  - url: https://ieeexplore.ieee.org/document/10233073/
+    supports: Local filters can be separated from event-based synchronization with reduced message size under collective observability.
+    consequence: Keep node-local trigger state separate from sink synchronization and account each layer.
+  - url: https://arxiv.org/abs/1902.09825
+    supports: KL-triggered distributed Bayes filtering communicates local information only when it materially changes the posterior.
+    consequence: Treat reporter-set changes, not every received update, as the control-plane transmission event.
+
+latest_decisive_evidence_ids:
+  - autorole-p1r-spatial-event-opportunity-v2-20260902
+  - autorole-p1r-spatial-event-triggered-renewal-v1-20260902
+  - autorole-p1r-fogstar-robust-raw-pooling-20260903
 
 hard_blockers: []
 independent_work_available:
-  - Audit exact overlap and strongest controls for Daphnet, Freiburg and FlockLab.
-  - Search primary literature for the leading non-duplicative mechanism.
-  - Freeze and execute one bounded development pilot on the selected route.
+  - Implement a narrow censored-score belief and held-label poison tests without changing legacy evidence code.
+  - Run the bounded fit/development replay on already consumed validation only.
+  - If task sufficiency passes, audit scheduled listening and loss ambiguity before any fresh boundary.
 
 next_action: >-
-  Index and commit the exact-recomputed robust-pooling negative, then rank Daphnet, Freiburg and
-  FlockLab using targeted evidence and primary literature. Select one non-duplicative mechanism,
-  freeze its bounded fit/development pilot, and execute it without opening a fresh boundary.
+  Implement the standalone censored-belief protocol and focused causal/accounting tests, run its
+  dry path and deterministic consumed-validation pilot, then recompute the decision and continue
+  immediately from the resulting evidence.

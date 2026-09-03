@@ -5,12 +5,13 @@ share one local quantized model. Nodes can behave differently because they obser
 sensor values, mailbox messages, link state, and local history—not because they carry per-node
 trainable weights.
 
-The autonomous continuation is active again after the earlier exhaustion conclusion proved too
-narrow. The current bounded route tests whether a paid finite-hop spatial summary can retain the
-moving-event opportunity observed on native Freiburg coordinates, with Intel retained as a
-local-only/control source. The event overlay is an explicit train-calibrated counterfactual, not a
-native event label. No firmware, hardware, BLE, or PPK2 run is implied by the presence of an entry
-point; the exact software-only boundary lives in the active research state.
+The autonomous continuation is active. After closing several unstable FoG-STAR fusion families,
+the current bounded route revisits the strongest remaining spatial opportunity on native Freiburg
+coordinates. It tests whether a causal censored belief can use known event-trigger silence as
+set-valued information and avoid redundant reporter assignments. The moving-event overlay remains
+an explicit train-calibrated counterfactual, not a native event label. No firmware, hardware, BLE,
+or PPK2 run is implied by the presence of an entry point; the exact software-only boundary lives in
+the active research state.
 
 ## Start here
 
