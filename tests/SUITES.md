@@ -43,6 +43,13 @@ and a non-writing CLI. The explicit audit gives the candidate an ideal collision
 timer and therefore is an optimistic mechanism ceiling; it is not an online multi-alarm system or
 a conformal-coverage, measured-latency, radio, energy, learner, deployment, or role result.
 
+The BattLeDIM task-semantics tests lock the retained matched-detection result as a parent, preserve
+all five old arms, distinguish first-positive leak onset from ten-percent onset, count overlapping
+leaks and long-ramp early alarms, quantify weekly common-mode/clean-row PCA structure, and mark the
+per-event exhaustive K4 selector as an illegal diagnostic. Its run uses consumed 2018 development
+data only; it does not turn a naive start-window re-score into an online multi-alarm result, select
+a new model, or open the 2019 evaluation data.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

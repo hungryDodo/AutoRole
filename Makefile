@@ -20,6 +20,7 @@ UNIT_TESTS := \
 	tests/test_p1_analysis.py \
 	tests/test_battledim.py \
 	tests/test_battledim_matched_detection.py \
+	tests/test_battledim_task_semantics_audit.py \
 	tests/test_battledim_ordered_graph.py \
 	tests/test_battledim_reporting_opportunity.py \
 	tests/test_p1r_task_a.py \

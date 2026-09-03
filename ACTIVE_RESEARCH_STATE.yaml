@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T13:00:00-07:00"
+updated_at: "2026-09-03T11:15:58-07:00"
 status: ACTIVE
 phase: P1R_REPEATED_EVENT_FAULT_ROUTE_SELECTION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 548a03ff2bf7fe746458415d8d844eecf97f0a85
+head_at_state_update: 240011220a207fae4fe82a0f3e6d3334838b24f9
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -173,6 +173,12 @@ research_findings:
   - source: https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/keyfeatures_html5.html
     finding: The nRF52840 product specification lists typical 0 dBm TX and RX currents, but not this application's whole-system energy.
     consequence: Use 4.8 mA TX and 4.6 mA RX only as a transparent proxy and retain every protocol axis.
+  - source: https://github.com/KIOS-Research/BattLeDIM
+    finding: The official scorer accepts alarm time and pipe identity and measures a matched detection from the leak's true start, not its ten-percent-strength onset.
+    consequence: Replace isolated ten-percent-centered windows with a chronological multi-alarm evaluator before comparing another BattLeDIM mechanism.
+  - source: https://doi.org/10.1016/j.ifacol.2022.07.203
+    finding: A BattLeDIM graph-learning approach detects anomalies from graph-model reconstruction residuals rather than independent instantaneous sensor magnitudes.
+    consequence: Include a fitted multivariate graph/state residual in the parallel matrix after task semantics are repaired, with the existing simple hop-decay decoder retained as a negative control.
 
 deferred_visual_demo:
   activation_gate: Build only after a task and simulator trace schema survive fresh confirmation; do not couple the current scientific result to a provisional UI.
@@ -227,34 +233,35 @@ ranked_hypotheses:
     smallest_test: Quantify an action-space ceiling and fault-family opportunity before implementing a learner or opening a fresh source year.
 
 current_experiment:
-  id: battledim-model-based-belief-root-cause-design-v1
-  stage: PRE_RUN_RESEARCH_AND_DATA_DIAGNOSIS
+  id: battledim-task-semantics-root-cause-v1
+  stage: METHOD_IMPLEMENTED_PRE_EXECUTION
   primary_question: >-
-    Did prior BattLeDIM controls fail because the real data/task lacks dynamic opportunity, or
-    because scalar local scores and a simple graph decoder discard multivariate hydraulic belief?
+    Did the old BattLeDIM result measure a valid online detection task, and is failure rooted in
+    absent action opportunity, common-mode data, event overlap, or the scalar local mechanism?
   paired_mechanisms:
-    - task_fitted_static_k4
-    - round_robin_k4
-    - causal_posterior_variance_k4
-    - causal_leak_signature_information_gain_k4
-    - matched_memoryless_direct_k4
-    - illegal_all_node_or_action_oracle_diagnostic
+    - frozen_dynamic_top4
+    - fit_detection_static_k4
+    - topology_k_center_static_k4
+    - topology_k_median_static_k4
+    - deterministic_round_robin_k4
+    - illegal_eventwise_exhaustive_k4_action_oracle
   invariants:
-    - same chronological source split, masks, budgets and causal decision cut
-    - train-only fitting and consumed-2018 route selection; 2019 remains unopened
-    - no current unselected values, future values or hidden packet outcomes
-    - cross selectors and decoders rather than confounding them
-    - whole-arm task, sensing, communication, compute and latency rows
+    - exact recomputation of the retained five-arm parent result
+    - same causal local scores, thresholds, masks, fit events and consumed validation events
+    - distinguish first-positive leak start from ten-percent-strength onset
+    - quantify full-year overlap, clean support, weekly residual correlation and clean-row PCA
+    - mark post-outcome exhaustive per-event subsets illegal and diagnostic-only
   metrics:
-    - detection false_alarm_miss_and_censored_delay
-    - leak_region_or_source_localization
-    - common_mode_and_signature_separability
-    - sensing_reporting_compute_and_switching_work
-  maximum_pilot_cost: One bounded deterministic diagnostic plus one paired analytic pilot on train and already-consumed 2018 blocks; no learner, fresh 2019, simulator redesign, firmware, BLE, PPK2 or hardware.
+    - old ten-percent-window false alarms, misses and censored delays
+    - diagnostic true-start first alarm and pre-ten-percent alarm count
+    - event overlap and leak-free support
+    - weekly residual correlation and clean-row PCA concentration
+    - illegal action-space ceiling case gains
+  maximum_pilot_cost: One deterministic audit of already-consumed 2018 data; no model selection, learner, 2019, simulator, firmware, BLE, PPK2 or hardware.
   expected_decision: >-
-    Promote BattLeDIM only if a model-based causal mechanism beats a task-fitted static whole arm
-    and survives common-mode/leakage controls. Otherwise quantify the task ceiling and pivot to a
-    separately frozen real-conditioned fault-recovery task or another literature-backed source.
+    Preserve the old mechanism rejection, but require a chronological multi-alarm task before
+    selecting models if true-start timing, overlapping leaks or common-mode structure invalidate
+    isolated event-window interpretation. Continue only if a legal paired matrix can be defined.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
@@ -282,6 +289,6 @@ independent_work_available:
   - Build one parallel paired selector-by-decoder pilot only after the diagnostic freezes its cut and metrics.
 
 next_action: >-
-  Validate, commit and push the completed Örebro evidence. Then inspect only BattLeDIM's retained
-  evidence and active adapters, research primary model-based hydraulic monitoring methods, and
-  freeze the smallest parallel root-cause pilot before any new execution. Keep 2019 unopened.
+  Commit and push the BattLeDIM task-semantics audit method, execute it once from that clean commit
+  on already-consumed 2018 data, retain/index the result, then freeze a chronological multi-alarm
+  evaluator before comparing multiple selector-by-decoder mechanisms. Keep 2019 unopened.
