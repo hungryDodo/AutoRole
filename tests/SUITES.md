@@ -57,6 +57,13 @@ denominator with horizon-plus-one censoring, localize the actual reporting senso
 hops, and lock a causal persistence/rearm alarm emitter. This is an AutoRole task metric informed
 by the official start-time scoring semantics, not a reproduction of the competition economic score.
 
+The BattLeDIM continuous false-alarm tests lock the retained selector-by-statistic matrix and its
+fit-selected Hotelling operating points before attributing nuisance alarms. They compare score
+exposure under static, current-dynamic, and one-step-lagged selections; align alarms with selector
+changes, chronological drift, active-leak count, and reporting-sensor concentration; and preserve
+the consumed-2018/no-2019/nonpromotion boundary. The lagged selector is diagnostic only until a
+new paired mechanism matrix is predeclared.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

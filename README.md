@@ -84,7 +84,13 @@ On an evidence-bearing workstation, verify all local bytes with:
 
 ```bash
 uv run python scripts/evidence/validate_experiment_index.py \
-  --expect-rows 251 --require-local
+  --expect-rows 291 --require-local
+```
+
+The current BattLeDIM root-cause diagnostic has a non-writing readiness check:
+
+```bash
+.venv/bin/python scripts/data/run_battledim_continuous_false_alarm_root_cause.py
 ```
 
 Raw evidence is not uploaded by ordinary Git synchronization. Back it up separately before

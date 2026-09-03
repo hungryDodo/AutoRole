@@ -20,6 +20,7 @@ UNIT_TESTS := \
 	tests/test_p1_analysis.py \
 	tests/test_battledim.py \
 	tests/test_battledim_continuous_evaluation.py \
+	tests/test_battledim_continuous_false_alarm.py \
 	tests/test_battledim_continuous_matrix.py \
 	tests/test_battledim_continuous_models.py \
 	tests/test_battledim_matched_detection.py \

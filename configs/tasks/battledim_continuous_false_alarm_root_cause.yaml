@@ -1,0 +1,42 @@
+schema: autorole.battledim-continuous-false-alarm-root-cause.v1
+purpose: >-
+  Diagnose why the retained dynamic K4 plus correlated-Hotelling arm reduced detection delay but
+  increased nuisance alarms. Separate current-selection reuse, selector transitions, chronological
+  score drift, persistent leak overlap and sensor concentration before defining another mechanism.
+parent:
+  config: configs/tasks/battledim_continuous_mechanism_matrix.yaml
+  config_sha256: 36a8bc54b69a40fb00b2092827c26dccc144e0d37fcd5d03838f20a48a0f30d8
+  result: outputs/p1r_battledim/battledim_continuous_mechanism_matrix_v1.json
+  result_sha256: 701e9ea5d4f16b11c4326b5b3e290e94a5e663507840ebe1b71429bbda8ad48b
+  evidence_id: autorole-p1r-battledim-continuous-mechanism-matrix-v1-20260903
+  required_decision: NO_BOUNDED_PRESSURE_ONLY_SIGNAL_PIVOT_TO_FAULT_TASK
+focus:
+  statistic: selected_correlated_hotelling
+  fit_nuisance_budget_per_event: 2
+  selectors: [fit_detection_static_k4, causal_current_local_tail_top4]
+  expected_grid_indices:
+    fit_detection_static_k4: 13
+    causal_current_local_tail_top4: 1
+diagnostics:
+  score_quantiles: [0.5, 0.9, 0.99, 0.995, 0.999]
+  chronological_validation_bins: 4
+  lagged_selection_steps: 1
+  transition_lookback_steps: [0, 1, 6, 12]
+  selection_reuse_ratio_of_interest: 1.5
+  validation_drift_ratio_of_interest: 2.0
+  transition_association_ratio_of_interest: 1.5
+  alarm_sensor_concentration_of_interest: 0.5
+decision:
+  if_reuse_and_drift: TEST_PERSISTENT_SELECTOR_X_CAUSAL_ADAPTIVE_DETECTOR
+  if_reuse_or_transition: TEST_PERSISTENT_SELECTOR_WITH_FIXED_DETECTOR_CONTROL
+  if_drift_only: TEST_CAUSAL_ADAPTIVE_DETECTOR_WITH_STATIC_AND_DYNAMIC_CONTROLS
+  otherwise: QUANTIFY_NATIVE_FAULT_RECOVERY_OPPORTUNITY_BEFORE_TASK_PIVOT
+  promotion_allowed: false
+boundaries:
+  development_2018_only: true
+  consumed_validation_only: true
+  evaluation_2019_opened: false
+  thresholds_and_parent_operating_points_unchanged: true
+  lagged_selection_is_diagnostic_not_a_promoted_arm: true
+  no_learner_simulator_firmware_radio_energy_or_hardware: true
+output_json: outputs/p1r_battledim/battledim_continuous_false_alarm_root_cause_v1.json
