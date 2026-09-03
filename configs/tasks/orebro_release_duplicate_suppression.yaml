@@ -1,0 +1,77 @@
+schema: autorole.orebro-release-duplicate-suppression.v1
+task_id: orebro_native_release_duplicate_suppression_v1
+parent:
+  config: configs/tasks/orebro_release_detection_root_cause.yaml
+  config_sha256: 21ff3249e7c25ed69175650c107cdaf3b1e5e7a1ab7615e285ad6e0cd8a448c8
+  raw_result: outputs/p1r_orebro/orebro_release_detection_root_cause_v1.json
+  raw_result_sha256: ba9dc02fdce22aa333a0d736a14c6010274aed8845687e969dc234b06197ed10
+  selected_detector: population_variance:b0:causal_exponential_trend:p0.5
+  candidate_threshold: 22.304833672017555
+  static_nodes: [0, 1, 2, 10]
+  static_threshold: 4.886728040790781
+  round_robin_threshold: 19.44525598588744
+split:
+  train_experiments: [1, 2, 3, 6, 8]
+  data_quality_stress_experiments: [9]
+  consumed_validation_experiments: [5, 7]
+  unopened_test_experiments: [4, 10]
+transport:
+  model: analytic_single_hop_mutual_overhearing
+  model_is_measured_radio_or_energy: false
+  alarm_payload_bytes: 1
+  alarm_frame_bytes: 8
+  ack_frame_bytes: 4
+  slot_duration_us: 500
+  shared_contention_window_slots: [4, 8]
+  train_network_seeds: [101, 211, 307, 401]
+  validation_network_seeds: [503, 607, 709, 811]
+  keyed_draw: sha256_case_block_node_seed
+mechanisms:
+  weighted_backoff_exponents: [0.0, 0.25, 0.5]
+  weighted_backoff_mapping: floor_window_times_one_minus_u_power_inverse_score_ratio_power
+  weighted_backoff_collision: same_slot_packets_are_lost_without_same_block_retry
+  weighted_backoff_stop: first_unique_slot_alarm_is_acked_and_later_listening_nodes_cancel
+  unique_priority_ratio_edges_descending: [64.0, 16.0, 8.0, 4.0, 2.0, 1.0]
+  unique_priority_tie_break: fixed_node_id_subslot
+  score_censor_multiplier_candidates: [1.0, 1.25, 1.5, 1.75, 2.0, 3.0, 4.0, 6.0, 8.0, 10.0, 15.0, 20.0]
+  score_censor_selection: no_false_or_miss_and_payload_not_above_train_static_then_minimum_loss
+  controls:
+    - unsuppressed_all_node_unique_slots
+    - fixed_train_static_unique_slots
+    - deterministic_round_robin_unique_slots
+selection:
+  backoff_uses_train_only: true
+  backoff_order: [mean_decision_loss_s, false_alarm_rate, miss_rate, tx_frame_bytes, sensor_listen_slots, identity]
+  validation_reports_selected_backoff_only: true
+gate:
+  minimum_mean_task_gain_vs_fixed_static: 0.15
+  minimum_positive_validation_experiments: 2
+  false_alarm_rate_not_above_reference: true
+  miss_rate_not_above_reference: true
+  attempted_payload_bytes_not_above_reference: true
+  maximum_alarm_transport_latency_us_not_above_reference: true
+  strict_transport_axes_not_above_reference:
+    - tx_frame_bytes
+    - sink_rx_frame_bytes
+    - ack_tx_frame_bytes
+    - ack_rx_frame_bytes
+    - peer_overhear_rx_frame_bytes
+    - sink_listen_slots
+    - sensor_listen_slots
+  task_payload_and_transport_gates_reported_separately: true
+research_basis:
+  - url: https://doi.org/10.3390/s110505229
+    consequence: compare score-controlled randomized backoff and expose collision/latency tradeoffs
+  - url: https://doi.org/10.1109/TCOMM.2014.2386330
+    consequence: retain a node-disambiguated timer and explicitly count selection-window cost
+  - url: https://arxiv.org/abs/1103.5142
+    consequence: include ordered one-bit transmission but do not import asymptotic guarantees
+  - url: https://arxiv.org/abs/1205.5906
+    consequence: include level-triggered censoring but retain noisy-channel and model-mismatch boundaries
+boundaries:
+  consumed_development_validation: true
+  test_experiments_opened: false
+  data_quality_stress_used_for_selection_or_gate: false
+  single_hop_mutual_overhearing_is_analytic_assumption: true
+  no_active_sensing_role_learner_simulator_firmware_hardware_or_energy_claim: true
+output_json: outputs/p1r_orebro/orebro_release_duplicate_suppression_v1.json

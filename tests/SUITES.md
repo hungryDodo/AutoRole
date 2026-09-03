@@ -155,6 +155,14 @@ quality from static, round-robin, and all-node-local alarm reporting. Every offs
 false-alarm/miss/delay denominator, simultaneous alarms are all charged, experiment 9 is a separate
 quality-stress row, and experiments 4 and 10 remain unopened.
 
+The Örebro duplicate-suppression tests compare score-weighted shared-slot backoff, a
+node-disambiguated priority timer, train-budgeted score censoring, unsuppressed local alarms,
+fixed static reporting, and round-robin reporting on identical cases. They lock collision loss,
+next-block retry, peer overhearing, ACK/frame/listen ledgers, train-only mechanism selection, and a
+non-writing CLI. The transport is an analytic single-hop mutual-overhearing model, not measured
+radio, energy, BLE, latency, firmware, hardware, active sensing, learner, role, or deployment
+evidence; experiments 4 and 10 remain unopened.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness
