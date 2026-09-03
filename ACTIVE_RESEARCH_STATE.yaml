@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T11:15:58-07:00"
+updated_at: "2026-09-03T11:22:00-07:00"
 status: ACTIVE
-phase: P1R_REPEATED_EVENT_FAULT_ROUTE_SELECTION
+phase: P1R_BATTLEDIM_CONTINUOUS_TASK_REWORK
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 240011220a207fae4fe82a0f3e6d3334838b24f9
+head_at_state_update: ef34dd3e8b2907bc5c9094c5232cf14459f72fc7
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -97,6 +97,24 @@ latest_decisions:
       its modeled maximum latency. No nearest whole-arm control dominates. This closes fixed
       coloring as the primary AutoRole route, not all MAC research, and carries the full controls
       into the next task instead of serially swapping mechanisms.
+  battledim_task_semantics_root_cause:
+    status: REWORK_CONTINUOUS_MULTI_EVENT_TASK_BEFORE_MODEL_SELECTION
+    evidence_id: autorole-p1r-battledim-task-semantics-root-cause-v1-20260903
+    raw_result: outputs/p1r_battledim/battledim_task_semantics_root_cause_v1.json
+    raw_sha256: 238b52144477f8361178dbec23396083e3b13e7eba12b8629589ae75bfab919b
+    execution_commit: ef34dd3e8b2907bc5c9094c5232cf14459f72fc7
+    source: {steps: 105120, nodes: 33, leaks: 14, completely_clean_steps: 2310, validation_clean_fraction: 0.0}
+    common_mode: {weekly_residual_correlation_median: 0.8494912144745009, p90: 0.9874180244599222, clean_pc1: 0.6899856566802927, clean_first4: 0.9993110660436482}
+    old_candidate: {mean_ten_percent_window_delay: 49.666666666666664, diagnostic_start_delays: [88, 38, 51, 152, 0, 73], pre_ten_percent_alarm_steps: 902}
+    fit_static: {mean_ten_percent_window_delay: 35.0, diagnostic_start_delays: [88, 27, 49, 145, 0, 2]}
+    illegal_eventwise_k4: {mean_delay: 20.833333333333332, gain_over_fit_static: 0.40476190476190477, cases_at_15_percent: 3}
+    insight: >-
+      The source is not a sequence of isolated healthy-to-leak episodes: every leak overlaps at
+      least two others, validation has no completely clean row, and strong common-mode operation
+      dominates weekly residuals. The old ten-percent-centered window misses thousands of incipient
+      ramp steps; naively moving its start creates hundreds of repeated alarms and is not an online
+      evaluator. The old local-score mechanism stays rejected, while the heterogeneous illegal
+      action ceiling justifies one corrected continuous-task comparison.
   retained_prior_boundaries:
     - Freiburg decoder-only and Örebro source-cell localization rework are closed.
     - Örebro experiment 9 remains an excluded data-quality stress stream, not silently discarded.
@@ -233,35 +251,34 @@ ranked_hypotheses:
     smallest_test: Quantify an action-space ceiling and fault-family opportunity before implementing a learner or opening a fresh source year.
 
 current_experiment:
-  id: battledim-task-semantics-root-cause-v1
-  stage: METHOD_IMPLEMENTED_PRE_EXECUTION
+  id: battledim-continuous-multi-alarm-evaluator-v1
+  stage: POST_ROOT_CAUSE_DESIGN
   primary_question: >-
-    Did the old BattLeDIM result measure a valid online detection task, and is failure rooted in
-    absent action opportunity, common-mode data, event overlap, or the scalar local mechanism?
+    Can a chronological alarm stream distinguish new leaks under persistent overlapping leaks,
+    with start-based delay, localization, false alarms and misses, before mechanism selection?
   paired_mechanisms:
-    - frozen_dynamic_top4
+    - frozen_local_tail_dynamic_top4
     - fit_detection_static_k4
-    - topology_k_center_static_k4
-    - topology_k_median_static_k4
     - deterministic_round_robin_k4
-    - illegal_eventwise_exhaustive_k4_action_oracle
+    - causal_low_rank_or_ew_hotelling_teacher
+    - causal_model_based_active_k4
+    - illegal_all_node_or_eventwise_action_oracle
   invariants:
-    - exact recomputation of the retained five-arm parent result
-    - same causal local scores, thresholds, masks, fit events and consumed validation events
-    - distinguish first-positive leak start from ten-percent-strength onset
-    - quantify full-year overlap, clean support, weekly residual correlation and clean-row PCA
-    - mark post-outcome exhaustive per-event subsets illegal and diagnostic-only
+    - one chronological stream and deterministic alarm-event matching
+    - true leak start and end times with existing leaks retained in state
+    - train-only thresholds and model fitting; later consumed-2018 events only for route selection
+    - identical K4 sensing/report budget, decision cut and whole-arm accounting
+    - cross selector and decoder factors rather than changing one opaque method at a time
   metrics:
-    - old ten-percent-window false alarms, misses and censored delays
-    - diagnostic true-start first alarm and pre-ten-percent alarm count
-    - event overlap and leak-free support
-    - weekly residual correlation and clean-row PCA concentration
-    - illegal action-space ceiling case gains
-  maximum_pilot_cost: One deterministic audit of already-consumed 2018 data; no model selection, learner, 2019, simulator, firmware, BLE, PPK2 or hardware.
+    - matched true_positive_false_positive_false_negative_alarm_counts
+    - start_based_detection_delay_and_false_alarms_per_year
+    - hydraulic_hop_localization_error
+    - requested_and_realized_sensing_reporting_compute_switching_work
+  maximum_pilot_cost: One evaluator semantic test and one bounded paired analytic pilot over consumed 2018; no 2019, learner, simulator redesign, firmware, BLE, PPK2 or hardware.
   expected_decision: >-
-    Preserve the old mechanism rejection, but require a chronological multi-alarm task before
-    selecting models if true-start timing, overlapping leaks or common-mode structure invalidate
-    isolated event-window interpretation. Continue only if a legal paired matrix can be defined.
+    Promote a mechanism family only if task-fitted static and round-robin whole arms are beaten on
+    paired event cases without worse false alarms or work. Otherwise separate data/task ceiling
+    from model failure and pivot to the next evidence-backed task rather than retuning thresholds.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
@@ -275,12 +292,13 @@ latest_decisive_evidence_ids:
   - autorole-p1r-orebro-release-spatial-contention-test-confirmation-v1-20260903
   - autorole-p1r-orebro-release-contention-prior-art-diagnostic-v1-20260903
   - autorole-p1r-orebro-release-contention-root-cause-completion-v1-20260903
+  - autorole-p1r-battledim-task-semantics-root-cause-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 289
-  expected_unique_contract_ids: 238
-  expected_verified_artifacts: 645
+  expected_records_after_checkpoint: 290
+  expected_unique_contract_ids: 239
+  expected_verified_artifacts: 646
 
 hard_blockers: []
 independent_work_available:
@@ -289,6 +307,6 @@ independent_work_available:
   - Build one parallel paired selector-by-decoder pilot only after the diagnostic freezes its cut and metrics.
 
 next_action: >-
-  Commit and push the BattLeDIM task-semantics audit method, execute it once from that clean commit
-  on already-consumed 2018 data, retain/index the result, then freeze a chronological multi-alarm
-  evaluator before comparing multiple selector-by-decoder mechanisms. Keep 2019 unopened.
+  Validate, commit and push the BattLeDIM task-semantics evidence. Then implement and test the
+  chronological multi-alarm evaluator before fitting any new model; use the official matching
+  semantics as a reference but keep AutoRole task loss and work axes explicit. Keep 2019 unopened.
