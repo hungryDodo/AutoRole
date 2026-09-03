@@ -48,6 +48,7 @@ UNIT_TESTS := \
 	tests/test_orebro_event_pilot.py \
 	tests/test_orebro_spatial_likelihood.py \
 	tests/test_orebro_release_semantics_audit.py \
+	tests/test_orebro_release_detection.py \
 	tests/test_p1r_flocklab_cross_month.py \
 	tests/test_flocklab_fresh_source.py \
 	tests/test_p1r_flocklab_fresh_confirmation.py \

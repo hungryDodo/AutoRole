@@ -1,0 +1,87 @@
+schema: autorole.orebro-release-detection-root-cause.v1
+task_id: orebro_native_release_detection_root_cause_v1
+source:
+  dataset: orebro_3dsen
+  archive_sha256: 502997e66ebaa49ecf186b9751f3d040ac9c78bf33450df53bb8934de4e9e21e
+  source_commit: d5a55a0fc5e77b95456fbb7be62bc8154508dbee
+  rights: GNU GPL-3.0
+split:
+  quality_checked_train_experiments: [1, 2, 3, 6, 8]
+  pre_release_value_hold_stress_experiments: [9]
+  consumed_validation_experiments: [5, 7]
+  unopened_test_experiments: [4, 10]
+  quality_rule_source: configs/tasks/orebro_release_semantics_audit.yaml
+episodes:
+  block_seconds: 30
+  calibration_blocks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  monitoring_start_blocks: [10, 12, 14, 16, 18]
+  release_start_block: 20
+  evaluation_end_block: 60
+  state_reset_at_monitoring_start: true
+  detector_receives_absolute_time_or_native_block_index: false
+  calibration_semantics: known_clean_commissioning_prefix_shared_by_all_arms
+features:
+  recipes:
+    - {name: mean_concentration, bout_threshold_ppm_per_s: 0.0}
+    - {name: population_variance, bout_threshold_ppm_per_s: 0.0}
+    - {name: bout_frequency, bout_threshold_ppm_per_s: 0.005}
+    - {name: bout_frequency, bout_threshold_ppm_per_s: 0.01}
+    - {name: bout_frequency, bout_threshold_ppm_per_s: 0.03}
+    - {name: bout_frequency, bout_threshold_ppm_per_s: 0.045}
+  calibration: per_experiment_per_node_baseline_mean_and_sample_std
+  zero_scale_fallback: 1.0
+detectors:
+  mechanisms:
+    - {name: ewma_level, parameter: 0.5}
+    - {name: ewma_level, parameter: 0.8}
+    - {name: one_sided_cusum, parameter: 0.5}
+    - {name: one_sided_cusum, parameter: 1.0}
+    - {name: online_gaussian_glr, parameter: 4.0}
+    - {name: online_gaussian_glr, parameter: 8.0}
+    - {name: causal_exponential_trend, parameter: 0.5}
+    - {name: bernoulli_posterior_kl, parameter: 0.8}
+    - {name: bernoulli_posterior_kl, parameter: 0.9}
+  expected_parallel_spec_count: 54
+  fixed_slow_ewma_retention: 0.9
+  fixed_bernoulli_exceedance_z: 2.0
+  threshold_fit: nextafter_max_fit_pre_release_score
+selection:
+  detector_selection: leave_one_whole_quality_checked_train_experiment_out
+  primary_order: [mean_decision_loss_s, false_alarm_rate, miss_rate, compute_proxy_ops, identity]
+  refit: all_quality_checked_train_experiments_before_consumed_validation
+reporting:
+  reporter_budget_k: 4
+  payload_bytes_per_report: 1
+  candidate: all_node_local_first_crossing_alarm
+  controls: [greedy_train_static_k_local_alarm, deterministic_round_robin_k_current_score, no_alarm]
+  static_search: forward_greedy_joint_zero_false_threshold
+  candidate_duplicate_semantics: all_nodes_crossing_in_first_alarm_block_are_counted
+  no_collision_suppression_or_measured_radio_claim: true
+  all_arms_sense_and_compute_all_27_nodes: true
+  reference_selection: lowest_full_train_decision_loss_then_reports_then_control_order
+metrics:
+  false_alarm: first_alarm_strictly_before_native_release
+  detection_delay: first_nonfalse_alarm_block_end_minus_release_start
+  miss_censor_s: 1230.0
+  false_alarm_loss_s: 1230.0
+  full_denominator: every_experiment_times_every_monitoring_start
+  report_work: attempted_one_byte_reports_until_stopping_time
+gate:
+  minimum_consumed_validation_mean_task_gain: 0.15
+  minimum_positive_validation_experiments: 2
+  candidate_false_alarm_rate_not_above_reference: true
+  candidate_miss_rate_not_above_reference: true
+  candidate_report_bytes_not_above_reference: true
+  task_and_report_gates_are_reported_separately: true
+root_cause:
+  axes: [data_continuity, local_detector, reporting_coverage, duplicate_alarm_cost, condition_transfer]
+  task_positive_but_work_negative_action: design_paid_duplicate_suppression_before_any_learner
+  detector_negative_action: research_or_pivot_without_changing_reporting_policy
+boundaries:
+  consumed_development_validation: true
+  test_experiments_opened: false
+  stress_experiment_used_for_selection_or_gate: false
+  active_sensing_claim: false
+  measured_radio_energy_latency_claim: false
+  learner_role_simulator_firmware_or_hardware: false
+output_json: outputs/p1r_orebro/orebro_release_detection_root_cause_v1.json

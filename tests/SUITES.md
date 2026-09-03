@@ -149,6 +149,12 @@ holds before any change detector is compared. Boundary jumps and environmental c
 corroborating diagnostics only. A flagged stream remains visible as data-quality stress evidence but
 is not silently used to fit a continuous-onset primary; experiments 4 and 10 remain unopened.
 
+The Örebro release-detection root-cause tests run five distinct causal detector families in a
+54-spec shared matrix, fit alarm thresholds only on pre-release scores, and separate local detector
+quality from static, round-robin, and all-node-local alarm reporting. Every offset remains in the
+false-alarm/miss/delay denominator, simultaneous alarms are all charged, experiment 9 is a separate
+quality-stress row, and experiments 4 and 10 remain unopened.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness
