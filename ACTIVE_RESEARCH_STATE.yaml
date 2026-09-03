@@ -1,19 +1,21 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T07:11:42-07:00"
+updated_at: "2026-09-03T07:36:22-07:00"
 status: ACTIVE
-phase: P1R_NATIVE_RELEASE_DUPLICATE_SUPPRESSION
+phase: P1R_NATIVE_RELEASE_SPATIAL_CONTENTION_AND_RESOURCE_MODEL
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 5186d7af32ae1504ba66f3a052cf3506ce9617c5
+head_at_state_update: 00ff50b35a35385a056b7c97f4b0ba5be04c3102
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
   compute, sleep, or persistent responsibility. Native Örebro release detection now provides a
   real task opportunity: a train-frozen local detector reduced consumed-validation decision loss
-  from 387 s to 45 s, but duplicate simultaneous alarms used 20 rather than 10 payload bytes.
-  The active problem is therefore paid distributed duplicate suppression under honest
-  listening, collision, ACK and latency accounting. A role claim remains conditional on later
-  matched evidence that persistent state is necessary.
+  from 387 s to 45 s. Parallel duplicate-suppression mechanisms show that collision-free
+  arbitration can also match the 40-byte static payload, but not without a very long listen
+  window; evidence-weighted backoff instead clusters similar nodes into early-slot collisions.
+  The active problem is therefore low-collision spatial contention plus an honest resource model
+  that does not confuse unavoidable collaboration RX/listening with measured energy. A role claim
+  remains conditional on later matched evidence that persistent state is necessary.
 
 operating_method:
   mechanism_parallelism: >-
@@ -129,7 +131,10 @@ root_cause_conclusion:
     resets and no absolute protocol clock or native block index.
   mechanism: >-
     Population-variance dual-exponential change evidence is sufficient for the current task.
-    The unresolved problem is distributed arbitration after simultaneous local crossings.
+    Uniform 8-slot contention outperforms score-weighted contention because correlated plume
+    scores otherwise cluster contenders into the same early slots. Unique timers remove
+    collisions but create prohibitive listen/latency windows; absolute censor thresholds do not
+    transfer across response magnitude. The next discriminator is spatially separated slots.
   decoder: >-
     The task consumes the first legal alarm rather than reconstructing a spatial field; prior
     spatial decoder failures are not causal explanations for this task.
@@ -138,8 +143,11 @@ root_cause_conclusion:
     second strong report-heavy control. Mechanism rows may not mix task from one arm with work
     from another.
   accounting: >-
-    The current 1-byte proxy has no collision, listening, ACK, retransmission or latency model.
-    The successor must report these separately and must not call proxy work radio energy.
+    The successor now reports payload, frame, ACK, peer RX, listening, collision and latency
+    separately. A per-axis no-increase rule against a static arm with zero peer listening makes
+    any cooperative suppression structurally fail, while summing unlike axes would be equally
+    invalid. Existing measured radio evidence must be checked for protocol applicability before
+    defining any unified energy model; otherwise the result remains a budgeted protocol model.
 
 research_findings:
   - source: https://doi.org/10.3390/s121216404
@@ -157,13 +165,21 @@ research_findings:
   - source: https://doi.org/10.1080/07474946.2018.1548849
     finding: Multistream quickest detection uses hard, soft and ordered local-CUSUM fusion.
     consequence: Compare quantized score tiers and ordered contention for delayed affected subsets.
+  - source: https://doi.org/10.3390/s110505229
+    finding: Score-controlled randomized backoff and data combining reduce redundant extreme-value transmissions only under an explicit contention model.
+    consequence: Preserve collision and listening costs, and test score ordering against uniform contention rather than assuming it helps.
+  - source: https://doi.org/10.1109/TCOMM.2014.2386330
+    finding: Timer-based maximum selection is collision-free only when timers are unique and its delay grows with the timer support; correlation changes the design assumptions.
+    consequence: Treat the unique-priority timer as an opportunity ceiling, not a deployable winner, and test small spatial color classes.
 
 supported_claims:
   - Parallel detector evaluation found a transferable native release task opportunity.
   - Candidate task loss is 88.37% lower than the fixed static reference on consumed validation.
-  - Candidate report cost fails only because 20 simultaneous alarms exceed the reference's 10 bytes.
+  - The original local-alarm arm failed proxy work because 20 simultaneous alarms exceeded the reference's 10 bytes; the paid transport successor localizes additional collision and listening costs.
   - Experiment 9 has a distinct pre-release hold signature and remains useful stress evidence.
   - Freiburg spatial decoding and Örebro source-cell localization are not the next rational routes.
+  - Collision-free arbitration preserves the 45-second task loss and matches the static 40-byte payload, but its 60 ms maximum latency and listening window fail the current resource gate.
+  - Score-weighted contention is worse than uniform contention because correlated local scores cluster contenders into early slots.
 
 rejected_claims:
   - A failed hand-written detector implies no causal headroom.
@@ -173,41 +189,43 @@ rejected_claims:
   - A post-outcome best arbitration mechanism is selectable evidence.
 
 unresolved_claims:
-  - Whether paid local arbitration can preserve 45-second loss while reducing payload work to at most 10 bytes.
-  - Whether listening/ACK/collision overhead reverses the proxy-byte result.
-  - Whether evidence tiers, randomized contention or tree aggregation is most robust to spatially delayed plume arrival.
+  - Whether spatial coloring can preserve the task and 40-byte payload with a two-to-four-slot window.
+  - Whether existing nRF52840 evidence can legitimately calibrate TX/RX/listen costs for this protocol; if not, only separate resource axes and explicit budgets are defensible.
+  - Whether a train-only relative score/rank mechanism can transfer where the absolute censor failed.
   - Whether any later persistent responsibility state beats a matched direct controller.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Evidence-ranked listen-before-talk contention can retain the earliest strong alarm while suppressing duplicates.
+    hypothesis: Nominal-grid spatial coloring separates the correlated simultaneous crossing pairs that defeat score-weighted backoff.
     smallest_test: >-
-      Quantized score-to-microslot arbitration with explicit collisions, overhearing, ACK,
-      listening time and end-to-end delay on the same ten consumed-validation cases.
+      Compare fixed 2-color and 4-color slots, public-hash colors and a train-only co-crossing
+      coloring on exactly the retained train and consumed-validation cases.
   - rank: 2
-    hypothesis: Multi-threshold censoring can reduce simultaneous alarms without radio listening overhead.
+    hypothesis: A legitimate TX/RX/listen energy model changes the resource decision even though strict axiswise Pareto is structurally impossible.
     smallest_test: >-
-      Fit local score tiers on clean train only and compare fixed high/low tiers at equal full
-      false-alarm/miss denominators and attempted/delivered bytes.
+      Audit indexed nRF52840 measurements for protocol-matched radio state isolation; use them only
+      if applicable, otherwise retain separate axes and define explicit budget envelopes.
   - rank: 3
-    hypothesis: A fixed train-only aggregation tree can OR local alarms with predictable bytes but extra depth latency.
+    hypothesis: Relative within-round rank or locally normalized evidence transfers better than the failed absolute score censor.
     smallest_test: >-
-      Compare a causal one-bit tree reduction with fixed topology, per-hop TX/RX/relay bytes and
-      censored detection delay; do not use free same-step global OR.
+      Train-only relative-score thresholding under the same detector, cases and ledgers, only if
+      spatial coloring leaves a measurable duplicate gap.
 
 current_experiment:
-  id: orebro-native-release-paid-duplicate-suppression-v1
-  stage: RESEARCH_AND_BOUNDED_PARALLEL_PILOT
+  id: orebro-native-release-spatial-contention-v1
+  stage: ROOT_CAUSE_AND_BOUNDED_PARALLEL_SUCCESSOR
   primary_question: >-
-    Can a causal distributed mechanism keep the validated onset advantage while reducing
-    duplicate communication under honest transport and listening accounting?
+    Can a small public spatial slot map remove correlated-node collisions while keeping the
+    validated onset advantage, matched payload and bounded latency; and is any existing measured
+    radio evidence applicable enough to support a unified resource comparison?
   paired_mechanisms:
-    - evidence_ranked_listen_before_talk
-    - train_fitted_score_tier_censoring
-    - fixed_tree_one_bit_aggregation
-    - unsuppressed_local_first_crossing
+    - nominal_grid_two_color_slots
+    - nominal_grid_four_color_slots
+    - public_hash_two_and_four_color_slots
+    - train_only_cocrossing_graph_coloring
+    - retained_uniform_eight_slot_backoff
+    - retained_unique_priority_timer
     - fixed_train_static_k
-    - deterministic_round_robin_k
   invariants:
     - same experiments and monitoring starts
     - same selected detector and train-frozen threshold
@@ -225,13 +243,15 @@ current_experiment:
     - collision_and_retry_counts
     - end_to_end_alarm_latency
   maximum_pilot_cost: >-
-    One deterministic analytic replay over the existing clean train and consumed-validation
-    cases. No learner, simulator redesign, firmware, BLE, PPK2, hardware or unopened tests.
+    One deterministic analytic replay over existing clean train and consumed-validation cases,
+    plus a read-only audit of already indexed radio measurements. No learner, simulator redesign,
+    firmware execution, BLE, PPK2, hardware or unopened tests.
   expected_decision: >-
-    Promote a mechanism only if it preserves the fixed task gate and is no worse than the fixed
-    whole reference on the predeclared communication axes. Otherwise decompose loss into
-    arbitration collision, evidence-order error, topology delay and accounting overhead, research
-    the demonstrated gap and continue with one bounded successor.
+    Select a spatial mechanism only if it preserves the fixed task gate, matches the 40-byte
+    payload budget and stays within a predeclared small latency window. Keep every RX/listen/frame
+    axis visible rather than requiring impossible zero cooperative overhead. A later system claim
+    requires either a protocol-matched energy model or explicit per-axis budgets. Otherwise
+    decompose collision, evidence-order, topology-delay and accounting failures and continue.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
@@ -240,20 +260,22 @@ latest_decisive_evidence_ids:
   - autorole-p1r-orebro-spatial-likelihood-root-cause-v1-20260903
   - autorole-p1r-orebro-release-semantics-audit-v1-20260903
   - autorole-p1r-orebro-release-detection-root-cause-v1-20260903
+  - autorole-p1r-orebro-release-duplicate-suppression-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 284
-  expected_unique_contract_ids: 233
-  expected_verified_artifacts: 640
+  expected_records_after_checkpoint: 285
+  expected_unique_contract_ids: 234
+  expected_verified_artifacts: 641
 
 hard_blockers: []
 independent_work_available:
-  - Complete primary-source research on timer suppression and multistream alarm fusion.
-  - Implement the three paired arbitration mechanisms and root-cause diagnostics.
+  - Audit indexed nRF52840 TX/RX/listen evidence for exact protocol applicability.
+  - Implement the paired spatial-color contention successor and collision root-cause diagnostics.
   - Run the bounded analytic pilot, self-review and continue from the measured bottleneck.
 
 next_action: >-
-  Commit the audited evidence/state checkpoint. Then research timer-based duplicate suppression,
-  freeze the paid arbitration assumptions, implement all three mechanisms in a single paired
-  matrix, run the bounded pilot, decompose any failure, and immediately continue from the result.
+  Validate and commit the duplicate-suppression evidence checkpoint. Then audit existing measured
+  radio evidence and implement fixed-grid, public-hash and train-only co-crossing color schedules
+  in one paired successor. Run the bounded pilot, decompose task/collision/listen/latency/resource
+  outcomes, research the demonstrated gap and immediately continue.
