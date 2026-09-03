@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T13:20:00-07:00"
+updated_at: "2026-09-03T13:45:00-07:00"
 status: ACTIVE
 phase: P1R_BATTLEDIM_CONTINUOUS_TASK_REWORK
 branch: research/p1-data-semantics-20260901
-head_at_state_update: d3e2358e8d318ffec3df944288218a82652eb357
+head_at_state_update: 2d8f4bfeadc494bddcf67a7946114bf94de2d00a
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -115,6 +115,25 @@ latest_decisions:
       ramp steps; naively moving its start creates hundreds of repeated alarms and is not an online
       evaluator. The old local-score mechanism stays rejected, while the heterogeneous illegal
       action ceiling justifies one corrected continuous-task comparison.
+  battledim_continuous_mechanism_matrix:
+    status: NO_STRICT_SIGNAL_DIAGNOSE_FALSE_ALARM_AND_SELECTOR_CHURN
+    evidence_id: autorole-p1r-battledim-continuous-mechanism-matrix-v1-20260903
+    raw_result: outputs/p1r_battledim/battledim_continuous_mechanism_matrix_v1.json
+    raw_sha256: 701e9ea5d4f16b11c4326b5b3e290e94a5e663507840ebe1b71429bbda8ad48b
+    execution_commit: 2d8f4bfeadc494bddcf67a7946114bf94de2d00a
+    matrix: {selectors: 3, selected_statistics: 3, privileged_diagnostics: 2, grid_rows: 264, fit_operating_points: 44, paired_comparisons: 56}
+    validation_dynamic_hotelling_budget2: {true_positives: 6, false_positives: 42, redundant_alarms: 9, false_negatives: 0, mean_censored_delay_steps: 300.1666666666667, mean_censored_localization_hops: 28.666666666666668}
+    validation_static_hotelling_budget2: {true_positives: 6, false_positives: 23, redundant_alarms: 3, false_negatives: 0, mean_censored_delay_steps: 1170.0, mean_censored_localization_hops: 40.666666666666664}
+    dynamic_selector: {change_rate: 0.8510495256592217, mean_dwell_steps: 1.1750159085423386, unique_subsets: 5633}
+    insight: >-
+      The parallel matrix rejected a simple pressure-only promotion, but it exposed a structured
+      near-signal rather than an undifferentiated method failure. Under the same correlated
+      Hotelling statistic, current-local dynamic K4 cut censored delay by 74.35% and improved
+      localization, with at least 15% delay gain on 5/6 leak starts, yet increased false alarms
+      from 23 to 42 and redundant alarms from 3 to 9. Its 85.10% selection-change rate and 1.18-step
+      dwell identify selector chattering as a concrete candidate mechanism for alarm burden.
+      Pairwise MRE without truth-timed recalibration and all-node Hotelling also failed, so the next
+      step is a bounded score-drift/alarm-transition diagnosis, not blind detector substitution.
   retained_prior_boundaries:
     - Freiburg decoder-only and Örebro source-cell localization rework are closed.
     - Örebro experiment 9 remains an excluded data-quality stress stream, not silently discarded.
@@ -256,35 +275,35 @@ ranked_hypotheses:
     smallest_test: Quantify an action-space ceiling and fault-family opportunity before implementing a learner or opening a fresh source year.
 
 current_experiment:
-  id: battledim-continuous-mechanism-matrix-v1
-  stage: METHOD_VALIDATED_PENDING_CLEAN_EXECUTION
-  config: configs/tasks/battledim_continuous_mechanism_matrix.yaml
+  id: battledim-continuous-false-alarm-root-cause-v1
+  stage: POST_MATRIX_DIAGNOSIS_PENDING
+  config: pending smallest diagnostic derived from configs/tasks/battledim_continuous_mechanism_matrix.yaml
   primary_question: >-
-    Can a chronological alarm stream distinguish new leaks under persistent overlapping leaks,
-    with start-based delay, localization, false alarms and misses, before mechanism selection?
+    Are the dynamic arm's extra false and redundant alarms caused by selector chattering,
+    fit-to-validation statistic drift, event overlap or detector-state mismatch, and does that
+    justify a causal persistent selector or adaptive detector under the same information/work cut?
   paired_mechanisms:
-    - frozen_local_tail_dynamic_top4
     - fit_detection_static_k4
     - deterministic_round_robin_k4
-    - causal_low_rank_or_ew_hotelling_teacher
-    - causal_model_based_active_k4
-    - illegal_all_node_or_eventwise_action_oracle
+    - causal_current_local_tail_top4
+    - local_seasonal_tail_max
+    - selected_pairwise_mre
+    - selected_correlated_hotelling
   invariants:
-    - one chronological stream and deterministic alarm-event matching
-    - true leak start and end times with existing leaks retained in state
-    - train-only thresholds and model fitting; later consumed-2018 events only for route selection
-    - identical K4 sensing/report budget, decision cut and whole-arm accounting
-    - cross selector and decoder factors rather than changing one opaque method at a time
+    - read-only diagnosis of the retained 2018 fit and consumed-validation streams
+    - no 2019 access, new threshold selection or post-outcome promotion
+    - alarm timing aligned to selector transitions, event overlap and chronological score drift
+    - identical statistic and detector settings for static versus dynamic attribution
   metrics:
-    - matched true_positive_false_positive_false_negative_alarm_counts
-    - start_based_detection_delay_and_false_alarms_per_year
-    - hydraulic_hop_localization_error
-    - requested_and_realized_sensing_reporting_compute_switching_work
-  maximum_pilot_cost: One evaluator semantic test and one bounded paired analytic pilot over consumed 2018; no 2019, learner, simulator redesign, firmware, BLE, PPK2 or hardware.
+    - fit_and_validation_score_quantiles_by_time_and_event_regime
+    - false_alarm_distance_to_selector_change
+    - alarm_run_length_and_subset_dwell_distributions
+    - active_leak_count_and_sensor_subset_concentration
+  maximum_pilot_cost: One deterministic diagnostic over the already consumed 2018 streams; no new outcome selection, 2019, learner, simulator redesign, firmware, BLE, PPK2 or hardware.
   expected_decision: >-
-    Promote a mechanism family only if task-fitted static and round-robin whole arms are beaten on
-    paired event cases without worse false alarms or work. Otherwise separate data/task ceiling
-    from model failure and pivot to the next evidence-backed task rather than retuning thresholds.
+    If false alarms concentrate around rapid selection changes after controlling score drift,
+    predeclare one paired current-versus-persistent selector by fixed-versus-causal-adaptive
+    detector matrix. If not, quantify native fault/recovery opportunity before pivoting tasks.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
@@ -299,21 +318,22 @@ latest_decisive_evidence_ids:
   - autorole-p1r-orebro-release-contention-prior-art-diagnostic-v1-20260903
   - autorole-p1r-orebro-release-contention-root-cause-completion-v1-20260903
   - autorole-p1r-battledim-task-semantics-root-cause-v1-20260903
+  - autorole-p1r-battledim-continuous-mechanism-matrix-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 290
-  expected_unique_contract_ids: 239
-  expected_verified_artifacts: 646
+  expected_records_after_checkpoint: 291
+  expected_unique_contract_ids: 240
+  expected_verified_artifacts: 647
 
 hard_blockers: []
 independent_work_available:
-  - Build one bounded paired selector-by-decoder-by-detector matrix on the frozen continuous evaluator.
-  - Implement the primary-source pairwise pressure-residual/CUSUM diagnostic faithfully and label all-node access privileged.
-  - Use the matrix to separate data separability, decoder/statistic mismatch and selector/control failure before choosing a successor.
+  - Diagnose false-alarm timing against selector transitions, score drift and overlapping leak regimes.
+  - If supported, predeclare one paired 2x2 persistent-selector by adaptive-detector successor with all cells retained.
+  - Otherwise quantify a real sensor/radio fault-recovery opportunity before changing the task.
 
 next_action: >-
-  Freeze and implement a bounded BattLeDIM selector-by-decoder-by-detector matrix using the
-  chronological evaluator already committed. Fit only on the first eight 2018 events, retain every
-  grid row, evaluate the final six consumed 2018 events, and keep 2019 unopened. Commit and push the
-  method before execution, then retain and push the result/evidence checkpoint.
+  Validate and index the retained continuous mechanism matrix, commit and push the evidence
+  checkpoint, then run one deterministic false-alarm/root-cause diagnostic on the already consumed
+  2018 streams. Use that diagnosis to decide whether the next bounded parallel experiment should
+  cross persistent selection with causal detector adaptation or pivot to a fault-recovery task.
