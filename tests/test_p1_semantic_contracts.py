@@ -11,13 +11,13 @@ from autorole.data.task_spec import load_budget_specs, load_information_sets, lo
 def test_registry_has_exact_selected_portfolio_and_graph_boundaries() -> None:
     registry = load_dataset_registry()
     assert registry.portfolio == {
-        "spatial": ("intel_lab", "freiburg_weather", "battledim"),
+        "spatial": ("intel_lab", "freiburg_weather", "orebro_3dsen", "battledim"),
         "representation": ("opportunity", "pamap2", "mhealth"),
         "process_controls": ("uci_hydraulic", "metropt3"),
         "link": ("flocklab_link_quality",),
         "fallbacks": ("sensorscope", "wesad"),
     }
-    assert len(registry.records) == 11
+    assert len(registry.records) == 12
     for record in registry.records:
         assert set(record.semantic["structure"]) == {
             "g_sense", "g_radio", "g_interact", "coordinates"

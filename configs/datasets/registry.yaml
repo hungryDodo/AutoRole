@@ -120,7 +120,7 @@ datasets:
       raw_unit: whole experiment before feature windows
       policy: train 1,2,3,6,8,9; validation 5,7; test 4,10
       sealed_boundary: test logs remain unopened by the default adapter path
-    normalization: {fit_on: train experiments only, grouping: per calibrated concentration channel}
+    normalization: {fit_on: train_only, grouping: per calibrated concentration channel by train experiment}
     tasks:
       allowed: [native_release_detection, nominal_source_cell, source_proximity, budgeted_reporting]
       forbidden_claims: [meter_localization_without_surveyed_nodes, surveyed_node_coordinates, measured_radio_topology, homogeneous_raw_sensor_hardware, fresh_source]
