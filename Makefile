@@ -47,6 +47,7 @@ UNIT_TESTS := \
 	tests/test_orebro_event_features.py \
 	tests/test_orebro_event_pilot.py \
 	tests/test_orebro_spatial_likelihood.py \
+	tests/test_orebro_release_semantics_audit.py \
 	tests/test_p1r_flocklab_cross_month.py \
 	tests/test_flocklab_fresh_source.py \
 	tests/test_p1r_flocklab_fresh_confirmation.py \
@@ -212,10 +213,10 @@ compile:
 	$(THREAD_ENV) $(UV) run python -m compileall -q src scripts
 
 index:
-	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 280
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 282
 
 index-local:
-	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 280 --require-local
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 282 --require-local
 
 test-unit:
 	$(THREAD_ENV) $(UV) run pytest -q $(UNIT_TESTS)

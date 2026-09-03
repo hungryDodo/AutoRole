@@ -144,6 +144,11 @@ read only already-consumed experiments 5 and 7 after the method commit; experime
 unopened. Nominal-grid proxy compute is not measured latency, energy, radio, deployment, learner,
 role, simulator, firmware, or homogeneous-sensor evidence.
 
+The Örebro release-semantics audit uses only pre-release samples to detect network-wide exact-value
+holds before any change detector is compared. Boundary jumps and environmental channels are
+corroborating diagnostics only. A flagged stream remains visible as data-quality stress evidence but
+is not silently used to fit a continuous-onset primary; experiments 4 and 10 remain unopened.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness
