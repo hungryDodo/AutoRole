@@ -332,9 +332,13 @@ def run_temporal_transition_protocol(
     *, k: int, static: tuple[int, ...], trigger_code: int, delta_code: int,
     maximum_refresh_steps: int, minimum_dwell_steps: int,
     transport_config: Mapping[str, object], loss_config: Mapping[str, object], seed: int,
+    cadence: int = 1,
 ) -> TemporalProtocolResult:
     values = np.asarray(codes)
-    if values.dtype != np.uint8 or values.ndim != 2 or len(values) < 2 or values.shape[1] != tree.node_count:
+    if (
+        values.dtype != np.uint8 or values.ndim != 2 or len(values) < 2
+        or values.shape[1] != tree.node_count or type(cadence) is not int or cadence < 1
+    ):
         raise ValueError("temporal transition codes do not match the physical tree")
     loss = _loss(loss_config)
     if loss.good_drop_probability != 0.0 or loss.bad_drop_probability != 0.0:
@@ -358,14 +362,18 @@ def run_temporal_transition_protocol(
     actions: list[tuple[int, ...]] = []
     up_latencies, down_latencies, trace = [], [], []
     activation = deactivation = delta = refresh = delivered_count = silence_windows = 0
-    realized_samples = 0
+    realized_samples = int(np.count_nonzero(values[:-1] != 255))
     for step, row in enumerate(values[:-1]):
+        if step % cadence:
+            actions.append(held)
+            up_latencies.append(0), down_latencies.append(0)
+            trace.append((step, (), held))
+            continue
         fired: list[tuple[int, int, str]] = []
         for node, raw in enumerate(row):
             code = int(raw)
             if code == 255:
                 continue
-            realized_samples += 1
             now_active = code > trigger_code
             reason = None
             if now_active != bool(active[node]):
@@ -421,7 +429,11 @@ def run_temporal_transition_protocol(
     operation_factor = {"fir_mean": 3, "ewma": 4, "two_sided_cusum": 6}[model.kind]
     steps = len(values) - 1
     return TemporalProtocolResult(
-        arm=f"paid_transition_{model.name}_dwell{minimum_dwell_steps}",
+        arm=(
+            f"paid_transition_{model.name}_dwell{minimum_dwell_steps}"
+            if cadence == 1 else
+            f"paid_transition_{model.name}_dwell{minimum_dwell_steps}_cadence{cadence}"
+        ),
         actions=_action_trace(actions, k, changes), work=combined.summary(),
         uplink_work=uplink.work.summary(), assignment_work=assignment.work.summary(),
         activation_messages=activation, deactivation_messages=deactivation,
@@ -429,7 +441,8 @@ def run_temporal_transition_protocol(
         local_update_deliveries=delivered_count,
         scheduled_silence_receive_windows=silence_windows,
         potential_slot_listen_us=(
-            steps * sum(tree.depth) * int(transport_config["scheduled_receive_window_us"])
+            len(range(0, steps, cadence)) * sum(tree.depth)
+            * int(transport_config["scheduled_receive_window_us"])
         ),
         low_rate_sensing_requests=steps * tree.node_count,
         low_rate_sensing_realized=realized_samples,

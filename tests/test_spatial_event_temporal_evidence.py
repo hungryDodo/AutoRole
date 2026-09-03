@@ -157,3 +157,24 @@ def test_explicit_transition_protocol_preserves_causal_action_prefix() -> None:
     first = run_temporal_transition_protocol(codes, **kwargs)
     changed = run_temporal_transition_protocol(future, **kwargs)
     assert first.actions.actions[:7] == changed.actions.actions[:7]
+
+
+def test_batched_transition_only_opens_frozen_cadence_slots() -> None:
+    background, available = _background(nodes=4)
+    model = fit_temporal_evidence_models(background, available)[0]
+    coords = np.asarray([[0.0, 0.0], [1.0, 0.0], [2.0, 0.2], [3.0, 0.0]])
+    tree = build_geometry_tree(coords, neighbors=2, maximum_hops=3)
+    codes = np.zeros((18, 4), dtype=np.uint8)
+    codes[2:11, 1] = 180
+    result = run_temporal_transition_protocol(
+        codes, tree, coords, model, k=1, static=(tree.root,), trigger_code=51,
+        delta_code=64, maximum_refresh_steps=8, minimum_dwell_steps=4,
+        transport_config=TRANSPORT, loss_config=NO_LOSS, seed=37, cadence=8,
+    )
+    expected_slots = len(range(0, len(codes) - 1, 8))
+    assert result.potential_slot_listen_us == (
+        expected_slots * sum(tree.depth) * TRANSPORT["scheduled_receive_window_us"]
+    )
+    assert result.actions.actions[1:8] == (result.actions.actions[0],) * 7
+    assert result.actions.actions[9:16] == (result.actions.actions[8],) * 7
+    assert result.low_rate_sensing_realized == int(np.count_nonzero(codes[:-1] != 255))

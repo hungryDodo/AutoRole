@@ -82,6 +82,11 @@ responsibility dwell, explicit activation/deactivation, paid finite-hop slot acc
 task/system gates, full phase/seed/cell denominators, and a non-writing CLI. This post-fit
 exploratory matrix cannot establish validation, native-event, radio/energy, role, or hardware claims.
 
+The temporal-summary rework crosses those six fixed filters with cadence-8 moment aggregation,
+exact top-k aggregation, and batched explicit transitions. Tests lock the 6×3×72 denominator,
+whole-arm raw cadence-8 reference, phase and cell task gates, frame/receive-window work gates,
+claim boundaries, and a non-writing CLI. It remains post-fit exploratory evidence.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness

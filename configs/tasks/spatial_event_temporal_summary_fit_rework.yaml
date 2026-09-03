@@ -1,0 +1,160 @@
+schema: autorole.spatial-event-temporal-summary-fit-rework.v1
+task_id: freiburg-moving-event-temporal-summary-fit-rework-v1
+description: >-
+  Post-fit exploratory communication-mechanism matrix. Six already-fitted temporal evidence
+  mechanisms are crossed with cadence-8 spatial moment aggregation, cadence-8 exact top-k
+  aggregation, and cadence-8 batched explicit transitions on the same 72 fit cases. The matrix
+  isolates temporal evidence, cadence delay, summary compression, transition traffic, and receive
+  scheduling without reading native validation values, validation event seeds, or test data.
+
+parents:
+  temporal_config:
+    path: configs/tasks/spatial_event_temporal_evidence_fit_matrix.yaml
+    sha256: 79beee4e14eb984d684b1bd5a3415a6e964a2f79827b4d731c9437d42533db7a
+  temporal_result:
+    path: outputs/p1r_spatial/spatial_event_temporal_evidence_fit_matrix_v1.json
+    sha256: d4bf36be9d89295f61a5360794e4889f4a70693a91ac16ae5a162b1c9f290f45
+    evidence_id: autorole-p1r-spatial-event-temporal-evidence-fit-v1-20260903
+    decision: TEMPORAL_TASK_SIGNAL_PASS_SYSTEM_WORK_FAIL_REWORK_DISTRIBUTED_SUMMARY
+  finite_hop_config:
+    path: configs/tasks/spatial_event_finite_hop_pilot.yaml
+    sha256: 6976f8ff425bf4dfd8f519dd00cff1076a3465cca8eda2999fdf0f4acf1a2917
+  task_config:
+    path: configs/tasks/spatial_event_opportunity_pilot.yaml
+    sha256: e556afb77536031761d57389052d25a0292a6f23359bf7bb692a9ff855e2a822
+
+fit_matrix:
+  event_seeds: [202609201, 202609211, 202609219]
+  phase_offsets: [0, 1, 2, 3, 4, 5, 6, 7]
+  effective_cells:
+    - {density: native_full, budget_id: fixed_k_4, expected_k: 4}
+    - {density: native_full, budget_id: fixed_fraction_20pct, expected_k: 8}
+    - {density: geometry_farthest_half, budget_id: fixed_k_4, expected_k: 4}
+  expected_cases: 72
+  expected_candidate_rows: 1296
+  background: train_resampled_innovation_only
+  availability: native_validation_mask_without_native_values
+  prototype_observed_before_freeze: true
+  prototype_cases: phase_zero_three_fit_seeds_three_cells
+  prototype_role: exploratory_gate_design_not_independent_evidence
+  every_variant_and_case_retained: true
+
+temporal_mechanisms:
+  variants:
+    - {id: fir_mean_w4, kind: fir_mean, window_steps: 4}
+    - {id: fir_mean_w8, kind: fir_mean, window_steps: 8}
+    - {id: ewma_a3_4, kind: ewma, alpha_numerator: 3, alpha_denominator: 4}
+    - {id: ewma_a7_8, kind: ewma, alpha_numerator: 7, alpha_denominator: 8}
+    - {id: cusum_d0_5, kind: two_sided_cusum, drift: 0.5}
+    - {id: cusum_d1_0, kind: two_sided_cusum, drift: 1.0}
+  source: exact_models_refit_from_parent_background_calibration
+  no_temporal_parameter_change_after_parent_result: true
+
+parallel_protocols:
+  cadence_steps: 8
+  variants:
+    - id: temporal_spatial_moment_tree_cadence8
+      implementation: spatial_moment_tree
+      summary: nine_byte_integer_spatial_moment
+    - id: temporal_exact_tree_topk_cadence8
+      implementation: exact_tree_topk
+      summary: one_plus_two_k_byte_exact_topk
+    - id: temporal_batched_transition_cadence8
+      implementation: batched_explicit_transition
+      summary: one_byte_latest_state_per_changed_source_plus_changed_assignment
+  batched_transition:
+    trigger_code: 51
+    active_delta_code: 64
+    maximum_active_refresh_steps: 8
+    minimum_dwell_steps: 4
+    evaluate_local_state_every_step: true
+    transmit_only_at_cadence_boundary: true
+  loss_profile: no_loss
+
+information_cut:
+  decision: choose_rich_reporters_for_target_step_t_plus_1
+  local_state: current_and_past_own_available_signed_standardized_innovation_only
+  sink_state: delivered_cadence8_summary_or_prior_delivered_explicit_state
+  forbidden:
+    - native_validation_value
+    - validation_event_seed
+    - target_step_event_signal
+    - current_or_future_event_center
+    - future_background
+    - sealed_test_value
+    - hidden_transport_outcome
+
+references:
+  static: lower_task_loss_whole_arm_of_static_fit_and_round_robin
+  system: lower_task_loss_whole_arm_of_raw_cadence8_spatial_moment_and_exact_topk
+  task_and_work_always_from_same_reference_arm: true
+  candidate_task_and_work_always_from_same_protocol_row: true
+
+root_cause_decomposition:
+  - raw_current_to_temporal_fast_teacher
+  - temporal_fast_teacher_to_four_step_dwell_teacher
+  - four_step_dwell_teacher_to_cadence8_summary
+  - moment_compression_vs_exact_topk
+  - cadence8_summary_vs_batched_transition
+  - task_gain_vs_frame_and_receive_window_work
+
+gate:
+  minimum_mean_task_gain_vs_raw_cadence8: 0.10
+  minimum_phase_mean_task_gain_vs_raw_cadence8: 0.10
+  minimum_cell_mean_task_gain_vs_raw_cadence8: 0.05
+  minimum_passing_phases: 7
+  phase_count: 8
+  minimum_passing_cells: 3
+  cell_count: 3
+  maximum_reporter_set_change_rate: 0.125
+  require_exact_low_rate_sensing_match: true
+  maximum_temporal_filter_operation_proxy_per_realized_sample: 6.0
+  minimum_tx_plus_rx_frame_byte_reduction_vs_raw_cadence8: 0.0
+  minimum_actual_scheduled_receive_reduction_vs_raw_cadence8: 0.0
+  minimum_potential_receive_slot_reduction_vs_raw_cadence8: 0.0
+  require_every_seed_and_cell: true
+  selection_rule: >-
+    Among whole task-and-work-passing mechanism/protocol pairs, maximize minimum phase task gain,
+    then mean task gain, minimum cell gain, frame-byte reduction, actual receive-window reduction,
+    and lexicographic pair id.
+  if_system_pass: open_consumed_validation_without_refit
+  if_task_passes_work_fails: retain_task_signal_and_research_lower_duty_cycle_protocol
+  if_teacher_passes_summaries_fail: attribute_loss_to_cadence_or_compression_before_new_mac
+  if_all_fail: close_freiburg_synthetic_overlay_and_pivot_real_event_route
+
+work:
+  report_separately:
+    - low_rate_sensing_requests_and_realized
+    - temporal_filter_operation_proxy
+    - origin_and_relay_payload_bytes
+    - tx_and_rx_frame_bytes
+    - tx_and_rx_airtime_us
+    - actual_scheduled_receive_window_us
+    - potential_scheduled_receive_window_us
+    - assignment_frame_work
+  never_sum_logical_and_physical_work: true
+  never_call_modeled_work_energy: true
+
+method_sources:
+  - https://doi.org/10.1016/j.automatica.2020.109039
+  - https://isas.iar.kit.edu/pdf/Fusion22_Noack.pdf
+  - https://arxiv.org/abs/1710.10378
+  - https://www.cs.rice.edu/~dbj/pubs/sensys08-rimac.pdf
+  - https://link.springer.com/article/10.1186/s13638-018-1108-3
+
+boundaries:
+  development_only: true
+  fit_only: true
+  post_fit_exploratory_design: true
+  synthetic_event_truth: true
+  native_coordinates_and_availability_mask: true
+  native_validation_values_used: false
+  validation_event_seeds_used: false
+  test_partition_used: false
+  native_event_claim: false
+  measured_radio_or_energy: false
+  learner_or_simulator_used: false
+  role_necessity_claim: false
+  firmware_or_hardware_used: false
+
+output_json: outputs/p1r_spatial/spatial_event_temporal_summary_fit_rework_v1.json
