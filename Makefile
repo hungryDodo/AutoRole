@@ -63,6 +63,7 @@ UNIT_TESTS := \
 	tests/test_fogstar_paid_router_confirmation.py \
 	tests/test_fogstar_expert_correctness.py \
 	tests/test_fogstar_calibrated_late_fusion.py \
+	tests/test_fogstar_robust_raw_pooling.py \
 	tests/test_fogstar_task_fusion.py \
 	tests/test_fogstar_persistent_router.py \
 	tests/test_memory_planner.py \
@@ -196,10 +197,10 @@ compile:
 	$(THREAD_ENV) $(UV) run python -m compileall -q src scripts
 
 index:
-	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 267
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 272
 
 index-local:
-	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 267 --require-local
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 272 --require-local
 
 test-unit:
 	$(THREAD_ENV) $(UV) run pytest -q $(UNIT_TESTS)

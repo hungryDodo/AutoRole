@@ -119,6 +119,14 @@ poison invariance, complete primary/onset denominators, one whole fixed referenc
 12-byte/window accounting, and a non-writing CLI. The pilot remains an unaccounted information
 diagnostic and does not establish paid communication, deployment, clinical, role, energy or hardware.
 
+The FoG-STAR robust raw-pooling tests lock the consumed-development boundary, parent raw-mean
+reproduction, available-node median/logit pooling, inner-OOF raw shrinkage, a single high-conflict
+fixed-node fallback family, held-label poison invariance, complete subject/onset denominators,
+same-cut disagreement diagnostics, identical analytic 12-byte/window payloads, and a non-writing
+CLI. This bounded post-outcome diagnostic can select a transferable hypothesis but cannot establish
+fresh FoG-STAR, paid communication, clinical, role, deployment, measured latency/energy or hardware
+evidence.
+
 The FoG-STAR persistent-router unit tests lock outer-LOSO fit-only cadence selection, held reporter
 state, a matched reset-state ablation, exact reproduction of the parent direct bidder, tune-outcome
 action invariance, analytic work accounting, and a non-writing CLI. This is development evidence

@@ -1,0 +1,108 @@
+schema: autorole.fogstar-robust-raw-pooling-diagnostic.v1
+task_id: fogstar-fit-only-diversity-preserving-robust-pooling-diagnostic-v1
+purpose: >-
+  Test whether a bounded raw-probability pooling or same-cut disagreement fallback preserves the
+  aggregate FoG-STAR late-fusion gain while reducing subject-level harm. This post-outcome fit-only
+  diagnostic is exploratory and cannot establish fresh, deployable or clinical evidence.
+
+source:
+  dataset_id: fog_star
+  sensor_file: _downloads/sensor_data.csv
+  sensor_sha256: 888875133fef386affddd0a5864f122d527d8d7bc588a69905cc0871bef53477
+  expected_rows: 329027
+  nodes: [ankleL, ankleR, back, wrist]
+
+parent:
+  config_path: configs/tasks/fogstar_calibrated_late_fusion_pilot.yaml
+  config_sha256: f2624e607ef0e9a7a53c4f9e5e006bbf79a3b2611a96e99d2cdb8927633a46f3
+  raw_result: outputs/p1r_fogstar/fogstar_calibrated_late_fusion_pilot_v1.json
+  raw_result_sha256: c9e35172dcbc3a4271238655c3ca468df73c13ea8dbdf078a9b7eeb1814affc7
+  required_decision: CLOSE_FOGSTAR_LATE_FUSION_ADAPTATION_AND_PIVOT_REAL_TASK
+  required_reference: calibrated_fixed_ankleR
+  required_raw_mean: uncalibrated_probability_mean
+
+evaluation:
+  outer_subjects: [3, 8, 17, 9, 12, 22, 19, 1, 4, 6, 18]
+  outer_method: strict_outer_subject_loso
+  inner_method: strict_inner_subject_loso_on_each_outer_train_roster
+  inner_folds_per_outer: 10
+  tune_subjects_used: false
+  test_subjects_used: false
+  post_outcome_exploratory: true
+  threshold_fit: inner_oof_subject_balanced_macro_error
+  threshold_grid: [0.05, 0.95, 0.01]
+  zero_positive_subjects_retained_for_primary_metrics: [8, 6, 18]
+  onset_denominator: all_and_only_8_predeclared_event_bearing_fit_subjects
+  paired_interval: subject_level_student_t_95_df10
+
+node_models:
+  input: own_rich_features_plus_own_availability
+  family: node_specific_equal_subject_ridge_logistic
+  ridge: 1.0
+  solver: damped_newton_armijo_backtracking
+  armijo: 1.0e-4
+  minimum_step: 9.313225746154785e-10
+  maximum_iterations: 40
+  convergence_tolerance: 1.0e-8
+  probability_clip: [1.0e-6, 0.999999]
+
+arms:
+  controls: [parent_whole_fixed_reference, uncalibrated_probability_mean]
+  probability_median:
+    input: available_raw_node_probabilities
+  logit_mean:
+    input: available_clipped_raw_node_logits
+  raw_safe_convex_shrinkage:
+    endpoints: [inner_selected_raw_fixed, uncalibrated_probability_mean]
+    alpha_grid: [0.0, 0.25, 0.5, 0.75, 1.0]
+    selection: lowest_worst_inner_subject_macro_then_mean_macro_then_smaller_alpha
+  disagreement_gated_fixed_fallback:
+    disagreement: available_raw_probability_range
+    behavior: use_raw_mean_at_or_below_threshold_else_inner_selected_raw_fixed
+    threshold_quantile_grid: [0.0, 0.5, 0.75, 0.9, 1.0]
+    selection: lowest_worst_inner_subject_macro_then_mean_macro_then_lower_quantile
+  all_candidate_arms_admission_eligible: false
+
+diagnostics:
+  same_cut_observables: [available_probability_range, available_probability_std, available_node_count]
+  report_subject_level_disagreement_gain_correlation: true
+  report_per_subject_fallback_fraction: true
+  labels_used_only_after_predictions_are_frozen: true
+
+work:
+  probability_encoding_bytes: 2
+  availability_encoding_bytes_per_node: 1
+  accounting: analytic_bytes_features_and_scalar_ops_not_energy_or_measured_latency
+  identical_all_node_sensing_and_payload_across_candidate_arms: true
+
+gate:
+  minimum_relative_macro_error_gain_vs_reference: 0.10
+  minimum_subject_wins_vs_reference: 8
+  require_paired_macro_interval_lower_above_zero: true
+  require_macro_not_worse_than_raw_mean: true
+  require_maximum_subject_regret_below_raw_mean: true
+  maximum_brier_increase_vs_reference: 0.02
+  maximum_event_bearing_onset_delay_increase_seconds: 0.50
+  maximum_false_alarms_per_non_fog_minute_increase: 0.10
+  if_any_candidate_passes: freeze_smallest_rule_for_independent_source_validation
+  if_all_candidates_fail: close_fogstar_main_route_and_rank_independent_real_tasks
+
+research_sources:
+  - https://proceedings.mlr.press/v151/ortega22a.html
+  - https://openaccess.thecvf.com/content/WACV2025/html/Deregnaucourt_A_Conflict-Guided_Evidential_Multimodal_Fusion_for_Semantic_Segmentation_WACV_2025_paper.html
+  - https://proceedings.mlr.press/v267/to25a.html
+
+boundaries:
+  fit_subjects_only: true
+  all_fogstar_outcomes_consumed_for_method_development: true
+  no_fresh_fogstar_confirmation_claim: true
+  nonfit_outcomes_decoded_by_runner: false
+  all_candidate_arms_admission_eligible: false
+  communication_and_compute_are_analytic_proxies: true
+  measured_energy_or_latency: false
+  clinical_claim: false
+  role_claim: false
+  spatial_deployment_claim: false
+  simulator_firmware_or_hardware_used: false
+
+output_json: outputs/p1r_fogstar/fogstar_robust_raw_pooling_diagnostic_v1.json
