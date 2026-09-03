@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T09:38:34-07:00"
+updated_at: "2026-09-03T10:22:00-07:00"
 status: ACTIVE
 phase: P1R_NATIVE_RELEASE_FRESH_CONFIRMATION_DESIGN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 92455da0abee6b310346b4a36df4aeed9563304e
+head_at_state_update: 015276441095164324e722dd0c0d019c026368e4
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -33,6 +33,9 @@ operating_method:
     Evaluate, extract insight, research primary sources, implement the smallest paired
     discriminator, retain positive and negative evidence in EXPERIMENT_INDEX.jsonl, self-review,
     commit and continue unless a human-only blocker appears.
+  delivery_hygiene: >-
+    Make small validated commits at coherent checkpoints and push this research branch to origin;
+    never force-push, rewrite remote history, publish a release or delete a remote branch.
 
 latest_decisions:
   freiburg_spatial_decoder:
@@ -178,6 +181,20 @@ research_findings:
   - source: https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/keyfeatures_html5.html
     finding: The nRF52840 product specification lists typical 0 dBm TX and RX currents, but not this application's whole-system energy.
     consequence: Use 4.8 mA TX and 4.6 mA RX only as a transparent proxy and retain every protocol axis.
+
+deferred_visual_demo:
+  activation_gate: Build only after a task and simulator trace schema survive fresh confirmation; do not couple the current scientific result to a provisional UI.
+  data_plane: The real simulator emits one versioned deterministic live/replay event stream; the browser never reconstructs hidden state or recomputes scientific outcomes.
+  layers:
+    - Physical metric 2D/3D positions, field or event surface, sensing footprints and fault/interference regions.
+    - Communication reachability plus distance, signal/PDR, channel, loss, retry, packet and latency state, explicitly marked measured or modeled.
+    - Actual paid information flow, consumed message paths, age/staleness, aggregation and role/responsibility transitions at their legal causal cut.
+  interaction: Play, pause, step, seek and speed control; layer opacity; node inspection; node/link/jammer interventions; deterministic baseline-versus-candidate views on the same dataset, seed and fault tape.
+  live_metrics: Task quality, deadline failures, sensing/compute work, payload/TX/RX/listening, latency, state occupancy and recovery; show energy only when calibrated.
+  import_boundary: Route real datasets through existing validated adapters and manifests; Gaussian fields remain synthetic/debug scenarios rather than evidence substitutes.
+  implementation_candidate: Python simulation service with WebSocket plus recorded replay; TypeScript UI using Cytoscape.js for graph layers and Three.js/WebGL for metric 3D and picking, selected only after a trace-schema prototype.
+  review_features: Assumption/provenance badges, causal-information inspector, scenario recording, color-blind palette, large-N level of detail, synchronized charts and exportable replay.
+  official_patterns: [https://www.nsnam.org/docs/release/3.33/models/ns-3-model-library.pdf, https://doc.omnetpp.org/omnetpp/manual/, https://js.cytoscape.org/index.html, https://threejs.org/docs/pages/Raycaster.html]
 
 supported_claims:
   - Parallel detector evaluation found a transferable native release task opportunity.
