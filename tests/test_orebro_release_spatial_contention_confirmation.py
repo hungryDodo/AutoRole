@@ -24,7 +24,6 @@ from autorole.data.orebro_release_spatial_contention_confirmation_config import 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "configs/tasks/orebro_release_spatial_contention_confirmation.yaml"
 RUNNER = ROOT / "scripts/data/run_orebro_release_spatial_contention_confirmation.py"
-OUTPUT = ROOT / "outputs/p1r_orebro/orebro_release_spatial_contention_test_confirmation_v1.json"
 
 
 def _arm(
@@ -151,6 +150,11 @@ def test_confirmation_default_is_nonwriting_and_does_not_open_test(
         "load_orebro_3dsen",
         lambda *_args, **_kwargs: pytest.fail("dry run opened held-condition test data"),
     )
+    monkeypatch.setattr(
+        module,
+        "_exclusive_json",
+        lambda *_args, **_kwargs: pytest.fail("dry run attempted to publish output"),
+    )
     assert module.main([]) == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["scientific_run"] is False
@@ -158,7 +162,6 @@ def test_confirmation_default_is_nonwriting_and_does_not_open_test(
     assert payload["opens_test_experiments"] is False
     assert payload["refit_if_actual"] is False
     assert payload["test_experiments_if_actual"] == [4, 10]
-    assert not OUTPUT.exists()
 
 
 def test_confirmation_implementation_contains_no_fit_or_selection_call() -> None:

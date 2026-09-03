@@ -1,22 +1,23 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T10:22:00-07:00"
+updated_at: "2026-09-03T10:47:00-07:00"
 status: ACTIVE
-phase: P1R_NATIVE_RELEASE_FRESH_CONFIRMATION_DESIGN
+phase: P1R_EVENT_CONTENTION_ROOT_CAUSE_AND_SUCCESSOR_RESEARCH
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 015276441095164324e722dd0c0d019c026368e4
+head_at_state_update: e624e8c34bf03f239ade4a93419c0a0303e85d3c
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
-  compute, sleep, or persistent responsibility. Native Örebro release detection now provides a
-  real task opportunity: a train-frozen local detector reduced consumed-validation decision loss
-  from 387 s to 45 s. A 15-mechanism paired contention matrix now localizes the communication
-  failure to correlated-node collisions: train-selected nominal-grid K=4 phase 1 preserves the
-  45-second task and 40-byte payload with zero collisions and 1.5 ms maximum alarm latency. It
-  also dominates the same-information unique timer in analytic listen/latency cost, but remains
-  post-consumed-validation evidence based on a nominal grid and a datasheet-current proxy. The
-  active question is fresh source-condition generalization under a frozen protocol, not more
-  tuning. A role claim remains conditional on later matched evidence for persistent state.
+  compute, sleep, or persistent responsibility. Native Örebro release detection has a robust task
+  signal, but its frozen nominal-grid slot schedule failed held-condition communication: task loss
+  remained 30 s with zero false alarms or misses and beat static by 94.38%, yet experiment 10's
+  unseen plume footprint produced 20 collision slots, 40 collided transmissions, 80 attempted
+  payload bytes and 640 TX frame bytes versus the unique timer's 40 bytes and 320 TX frame bytes.
+  The fixed sensing grid is therefore not a condition-robust contention graph. The active question
+  is whether established event-driven MAC baselines already resolve this one-of-many reporting
+  problem; if so, spatial coloring is a control rather than the contribution, and the next novel
+  route must couple causal event/fault belief to paid adaptive responsibility. A role claim remains
+  conditional on a matched persistent-state intervention.
 
 operating_method:
   mechanism_parallelism: >-
@@ -38,125 +39,78 @@ operating_method:
     never force-push, rewrite remote history, publish a release or delete a remote branch.
 
 latest_decisions:
-  freiburg_spatial_decoder:
-    status: CLOSE_SPATIAL_DECODER_ONLY_REWORK_RETAIN_STATE_OR_TASK_GAP
-    evidence_id: autorole-p1r-spatial-event-spatial-likelihood-train-v1-20260903
-    result:
-      weighted_centroid_gain: -0.09299030
-      best_legal_spatial_gain: -0.09299030
-      privileged_current_center_gain: 0.47637425
-      paired_groups: 120
+  orebro_held_condition_confirmation:
+    status: STOP_AND_DIAGNOSE_HELD_CONDITION_FAILURE
+    evidence_id: autorole-p1r-orebro-release-spatial-contention-test-confirmation-v1-20260903
+    raw_result: outputs/p1r_orebro/orebro_release_spatial_contention_test_confirmation_v1.json
+    raw_sha256: a2de182f44674c0bf945731aeff164959acda96e7f5c1525adacf1bcaa426ed3
+    execution_commit: e624e8c34bf03f239ade4a93419c0a0303e85d3c
+    test_experiments: [4, 10]
+    candidate:
+      mean_decision_loss_s: 30.0
+      false_alarm_rate: 0.0
+      miss_rate: 0.0
+      attempted_payload_bytes: 80
+      delivered_payload_bytes: 40
+      tx_frame_bytes: 640
+      collision_slots: 20
+      collided_tx_attempts: 40
+      maximum_alarm_latency_us: 1500
+      datasheet_charge_nC: 3210608.0
+    unique_timer: {mean_decision_loss_s: 30.0, attempted_payload_bytes: 40, tx_frame_bytes: 320, collision_slots: 0, maximum_alarm_latency_us: 71500, datasheet_charge_nC: 126892320.0}
+    static: {mean_decision_loss_s: 534.0, false_alarm_rate: 0.4, attempted_payload_bytes: 40, tx_frame_bytes: 320}
     insight: >-
-      The hidden-center opportunity is real, but six alternative decoders behind the same
-      current top-K payload all failed. Decoder-only tuning is closed.
-
-  orebro_spatial_likelihood:
-    status: CLOSE_TRAIN_SELECTABLE_LOCALIZATION_PIVOT_CHANGE_DETECTION
-    evidence_id: autorole-p1r-orebro-spatial-likelihood-root-cause-v1-20260903
-    result:
-      selected_validation_gain: -1.02786947
-      positive_validation_experiments: 0
-      best_post_outcome_gain: 0.17999749
-    insight: >-
-      Only two train source cells cannot identify a mechanism that transfers to two unseen
-      source cells under airflow, height and concentration changes. A larger learner would
-      amplify condition confounding, so source-cell localization is closed.
-
-  orebro_release_semantics:
-    status: EXCLUDE_FLAGGED_VALUE_HOLD_STREAM_RETAIN_AS_STRESS
-    evidence_id: autorole-p1r-orebro-release-semantics-audit-v1-20260903
-    raw_result: outputs/p1r_orebro/orebro_release_semantics_audit_v1.json
-    raw_sha256: e287f7c24dd63c7b9653f572259f4952c73eb44d61340cad774107d0f4da0726
-    design:
-      rule_uses_only_pre_release_samples: true
-      audited_experiments: 8
-      clean_primary_fit_experiments: [1, 2, 3, 6, 8]
-      flagged_stress_experiments: [9]
-      consumed_validation_experiments: [5, 7]
-      unopened_test_experiments: [4, 10]
-    result:
-      experiment_9_nodes_with_60s_exact_hold: 23
-      total_nodes: 27
-      experiment_9_pre_release_change_rate: 0.046997
-      experiment_9_baseline_half_shift_ppm: 0.413346
-      experiment_9_boundary_jump_nodes: 25
-      experiment_9_mean_boundary_jump_ppm: 5.591518
-      clean_change_rate_range: [0.300342, 0.373794]
-    insight: >-
-      Experiment 9 contains a pre-release network-wide exact-value-hold signature and a
-      synchronized release-boundary discontinuity. The evidence cannot distinguish logger
-      interruption from upstream value holding, so it is not silently discarded: it is excluded
-      only from exploratory onset fitting and retained as a data-quality stress case.
-
-  orebro_release_detection:
-    status: PROMOTE_TASK_OPPORTUNITY_REWORK_DUPLICATE_ALARM_COST
-    evidence_id: autorole-p1r-orebro-release-detection-root-cause-v1-20260903
-    raw_result: outputs/p1r_orebro/orebro_release_detection_root_cause_v1.json
-    raw_sha256: ba9dc02fdce22aa333a0d736a14c6010274aed8845687e969dc234b06197ed10
-    design:
-      detector_specs: 54
-      cross_validation_folds: 270
-      train_experiments: [1, 2, 3, 6, 8]
-      consumed_validation_experiments: [5, 7]
-      monitoring_starts_per_experiment: 5
-      selected_detector: population_variance_causal_exponential_trend_retention_0.5
-      fixed_static_nodes: [0, 1, 2, 10]
-    validation:
-      candidate_decision_loss_s: 45.0
-      candidate_false_alarm_rate: 0.0
-      candidate_miss_rate: 0.0
-      candidate_max_delay_s: 60.0
-      candidate_report_bytes: 20
-      fixed_static_decision_loss_s: 387.0
-      fixed_static_false_alarm_rate: 0.2
-      fixed_static_report_bytes: 10
-      round_robin_decision_loss_s: 96.0
-      round_robin_report_bytes: 368
-      candidate_task_gain_vs_static: 0.8837209302
-      task_gate: PASS
-      report_work_gate: FAIL
-      overall: STOP
-    insight: >-
-      Native onset is strongly detectable on both consumed-validation experiments and the
-      candidate dominates round-robin in task and reports. The remaining official failure is not
-      absence of signal or another weak detector: all simultaneous threshold crossings are sent,
-      so duplicate reports double the fixed-static payload. The next experiment must suppress
-      duplicates without free global fusion or post-outcome selection.
+      Experiment 4 crossed at nodes 7 and 8 in distinct colors and had no collision. Experiment 10
+      crossed at eight nodes; color groups had sizes [2,1,2,3], so the frozen order spent one
+      collision before a singleton in every case. The detector and task generalized, but nominal
+      geometry did not predict the event-conditioned contention graph or slot order. The frozen
+      schedule is closed as a general protocol; its positive task opportunity remains available.
+  retained_prior_boundaries:
+    - Freiburg decoder-only and Örebro source-cell localization rework are closed.
+    - Örebro experiment 9 remains an excluded data-quality stress stream, not silently discarded.
+    - BattLeDIM instantaneous local-score reporting and FoG-STAR fixed-cadence persistence are closed; their model-based and event-adaptive successors remain open.
 
 root_cause_conclusion:
   data: >-
     Experiment 9 is structurally anomalous and explains a cross-method false-alarm cluster.
     Clean train and consumed-validation streams do not show that signature.
   task: >-
-    Source-cell localization is condition-confounded, but protocol-native release onset has
-    strong transferable opportunity with every pre-onset alarm and miss retained.
+    Source-cell localization is condition-confounded, but protocol-native release onset retained
+    30-second loss and zero false alarms/misses on both held conditions while static incurred
+    534-second loss and 40% false alarms.
   timing: >-
     Decisions use 30-second blocks, known-clean commissioning calibration, explicit monitoring
     resets and no absolute protocol clock or native block index.
   mechanism: >-
-    Population-variance dual-exponential change evidence is sufficient for the current task.
-    Uniform 8-slot contention outperforms score-weighted contention because correlated plume
-    scores otherwise cluster contenders into the same early slots. Unique timers remove
-    collisions but create prohibitive listen/latency windows; absolute censor thresholds do not
-    transfer across response magnitude. Nominal-grid coloring separates the observed correlated
-    crossings; public hash and K=2 train co-crossing maps retain collisions. All four K=4 cyclic
-    phases pass, so the result is not an arbitrary color-origin effect.
+    Population-variance trend evidence is sufficient. Fixed grid coloring worked on development
+    but failed when experiment 10's eight-node footprint placed multiple contenders in the first
+    color. Public hash and uniform contention were worse. The 162-slot score-tier unique timer is
+    collision-free but is not the strongest deterministic timer for a first-report task: a compact
+    27-node-ID timer must be added. Sift specifically targets one-of-many spatially correlated
+    event reports with an increasing geometric backoff and is also a mandatory prior-art baseline.
   decoder: >-
     The task consumes the first legal alarm rather than reconstructing a spatial field; prior
     spatial decoder failures are not causal explanations for this task.
   control: >-
     Fixed train-selected static remains the sensing/report-coverage comparator because all arms
-    sense and compute all 27 nodes. The same-information collision-free unique timer is the primary
-    arbitration comparator. Mechanism rows may not mix task from one arm with work from another.
+    sense and compute all 27 nodes. Compact unique-ID, Sift, uniform and feedback resolution must
+    be whole-arm controls; mechanism rows may not mix task from one arm with work from another.
   accounting: >-
-    The successor now reports payload, frame, ACK, peer RX, listening, collision and latency
-    separately. A per-axis no-increase rule against a static arm with zero peer listening makes
-    any cooperative suppression structurally fail, while summing unlike axes would be equally
-    invalid. Existing measured radio evidence must be checked for protocol applicability before
-    defining any unified energy model. No indexed project capture includes radio, so the current
-    4.8 mA TX/4.6 mA RX calculation is only an official-datasheet sensitivity proxy.
+    Payload, frame, ACK, peer RX, listening, collision and latency remain separate. Componentwise
+    comparison exposed a real tradeoff: the candidate doubled TX frames but cut unique-timer listen
+    slots 40x. The next matrix must report the Pareto frontier and symbolic break-even regions; no
+    scalar energy claim is allowed before an applicable calibrated radio measurement.
 
 research_findings:
+  - source: https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-894.pdf
+    finding: Sift was designed for spatially correlated event bursts where only the first report is needed; it uses a fixed window and an increasing geometric slot distribution robust to unknown contender count.
+    consequence: Add literal Sift as a strong baseline; the prior score-weighted backoff favored early slots and did not test this mechanism.
+  - source: https://doi.org/10.1155/2011/195685
+    finding: Alert combines time/frequency contention for simultaneous urgent sensor reports and was evaluated on commodity hardware.
+    consequence: Include a bounded feedback or multichannel control only if its PHY assumptions can be represented and fully charged.
+  - source: https://doi.org/10.1109/INSS.2009.5409961
+    finding: BurstMAC identifies the low-idle-overhead versus correlated-burst-efficiency tradeoff.
+    consequence: Score idle and burst phases separately rather than hiding one with a mean.
   - source: https://doi.org/10.3390/s121216404
     finding: Online Gaussian GLR was evaluated by the Örebro authors for distant MOX changes.
     consequence: Retain GLR as a parallel baseline, not as an assumed winner.
@@ -198,14 +152,14 @@ deferred_visual_demo:
 
 supported_claims:
   - Parallel detector evaluation found a transferable native release task opportunity.
-  - Candidate task loss is 88.37% lower than the fixed static reference on consumed validation.
+  - Frozen candidate task loss is 94.38% lower than static on held conditions, with zero false alarms and misses.
   - The original local-alarm arm failed proxy work because 20 simultaneous alarms exceeded the reference's 10 bytes; the paid transport successor localizes additional collision and listening costs.
   - Experiment 9 has a distinct pre-release hold signature and remains useful stress evidence.
   - Freiburg spatial decoding and Örebro source-cell localization are not the next rational routes.
   - Collision-free arbitration preserves the 45-second task loss and matches the static 40-byte payload, but its 60 ms maximum latency and listening window fail the current resource gate.
   - Score-weighted contention is worse than uniform contention because correlated local scores cluster contenders into early slots.
-  - Train-selected grid K=4 phase 1 preserves 45-second loss and 40-byte payload with zero collisions; all four K=4 phases pass on consumed validation.
-  - Versus the same-information unique timer, the selected arm reduces maximum latency 60 ms to 1.5 ms and datasheet proxy charge 115.438M to 3.152M nC.
+  - Train-selected grid K=4 phase 1 had zero collisions on consumed validation but failed held-condition payload/TX gates due solely to experiment 10's event-conditioned same-color collisions.
+  - Versus the same-information unique timer, the held candidate matches 30-second task loss and reduces maximum latency 71.5 ms to 1.5 ms, but doubles attempted payload and TX frames.
 
 rejected_claims:
   - A failed hand-written detector implies no causal headroom.
@@ -213,39 +167,43 @@ rejected_claims:
   - More localization model capacity repairs missing source-condition support.
   - Twenty abstract payload bytes establish a radio, energy, latency or deployment result.
   - A post-outcome best arbitration mechanism is selectable evidence.
+  - Nominal sensing-grid adjacency is a condition-robust radio, interference or event-contention graph.
+  - Passing consumed validation establishes the frozen spatial color schedule as a general protocol.
 
 unresolved_claims:
-  - Whether the frozen grid K=4 phase-1 mechanism generalizes to unopened experiments 4 and 10.
-  - Whether the analytic advantage survives packet/current/slot sensitivity and later measured radio execution.
-  - Whether this route supports only a contention-scheduling result or later benefits from persistent responsibility state.
+  - Whether established Sift, compact unique-ID or feedback-splitting controls already span the Örebro task/work Pareto frontier.
+  - Whether a new event-conditioned arbitration mechanism has novelty beyond established event-driven MAC protocols.
+  - Whether repeated-event/fault tasks can make paid persistent responsibility useful beyond direct adaptive control.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Frozen grid K=4 phase 1 preserves native release detection across unseen source conditions.
-    smallest_test: One no-refit confirmation on unopened experiments 4 and 10 against whole static, unique-timer, uniform-backoff and public-hash controls.
+    hypothesis: The held failure is a fixed contention-order mismatch, and established unknown-population MAC controls recover the task/work frontier without a learned role.
+    smallest_test: One paired post-open diagnostic matrix with literal Sift, compact unique-ID, uniform, frozen color and bounded feedback splitting across all source conditions.
   - rank: 2
-    hypothesis: The selected arm's resource advantage is robust to plausible PHY/current/frame/slot assumptions.
-    smallest_test: Outcome-independent analytic sensitivity using the frozen protocol rows before interpreting the fresh result.
+    hypothesis: A two-stage intent/winner protocol moves redundant alarms into cheaper control traffic and retains exactly one application report.
+    smallest_test: Charge explicit intent, feedback, data, ACK, listening and latency under the same contender traces; reject if it relies on unsupported PHY collision detection.
   - rank: 3
-    hypothesis: The contribution is spatial contention scheduling rather than explicit role differentiation.
-    smallest_test: Keep the claim narrow unless a later matched persistent-state ablation beats direct scheduling.
+    hypothesis: If prior-art MAC controls close Örebro, the stronger novelty opportunity is event-adaptive persistent responsibility under repeated faults/events.
+    smallest_test: Rank the retained FoG-STAR adaptive-cadence and BattLeDIM model-based belief gaps, then run one paired pilot on the higher-opportunity source.
 
 current_experiment:
-  id: orebro-native-release-spatial-contention-fresh-confirmation-v1
-  stage: FROZEN_FRESH_CONFIRMATION_DESIGN
+  id: orebro-event-contention-prior-art-root-cause-v1
+  stage: POST_TEST_DIAGNOSTIC_DESIGN
   primary_question: >-
-    Does the train/consumed-validation-frozen grid K=4 phase-1 protocol retain task, payload,
-    collision and latency advantages on unopened native source conditions 4 and 10?
+    Do established unknown-population event-MAC controls explain the entire remaining task/work
+    opportunity, or is there a defensible gap for causal adaptive responsibility?
   paired_mechanisms:
     - frozen_nominal_grid_k4_phase1
-    - public_hash_k4
-    - retained_uniform_eight_slot_backoff
-    - retained_unique_priority_timer
+    - literal_sift_fixed_window
+    - compact_unique_node_id_timer
+    - bounded_collision_feedback_splitting
+    - uniform_backoff
+    - long_score_tier_unique_timer
     - fixed_train_static_k
   invariants:
     - same experiments and monitoring starts
     - same selected detector and train-frozen threshold
-    - no refit or selection after opening tests 4 and 10
+    - tests 4 and 10 are consumed and all successor results are diagnostic, never fresh confirmation
     - no free global current values
     - same task denominator and first-alarm semantics
     - whole-arm task and work rows
@@ -258,14 +216,11 @@ current_experiment:
     - listen_time
     - collision_counts
     - end_to_end_alarm_latency
-  maximum_pilot_cost: >-
-    One deterministic analytic replay over exactly two unopened whole experiments and frozen
-    monitoring starts. No learner, simulator redesign, firmware, BLE, PPK2 or hardware.
+  maximum_pilot_cost: One deterministic analytic paired matrix over the already-opened ten experiments; no learner, simulator redesign, firmware, BLE, PPK2 or hardware.
   expected_decision: >-
-    Confirm only if candidate task is noninferior to the same-information unique timer on both test
-    experiments, remains at least 15% better than static overall, does not increase false alarms,
-    misses or payload, and reduces unique-timer latency and datasheet proxy charge. Preserve all
-    raw axes and diagnose any failure before selecting a successor.
+    If a prior-art control spans the frontier, close fixed spatial coloring and carry that control
+    into the next task. If all controls leave a reproducible gap, specify the smallest new paid
+    mechanism and require a new source/evaluation boundary before any positive claim.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
@@ -276,21 +231,22 @@ latest_decisive_evidence_ids:
   - autorole-p1r-orebro-release-detection-root-cause-v1-20260903
   - autorole-p1r-orebro-release-duplicate-suppression-v1-20260903
   - autorole-p1r-orebro-release-spatial-contention-v1-20260903
+  - autorole-p1r-orebro-release-spatial-contention-test-confirmation-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 286
-  expected_unique_contract_ids: 235
-  expected_verified_artifacts: 642
+  expected_records_after_checkpoint: 287
+  expected_unique_contract_ids: 236
+  expected_verified_artifacts: 643
 
 hard_blockers: []
 independent_work_available:
-  - Freeze and verify the no-refit two-experiment confirmation path and multi-reference gate.
-  - Run outcome-independent PHY/current/frame/slot sensitivity on retained protocol rows.
-  - If fresh confirmation fails, decompose condition, detector, collision and resource causes before pivoting.
+  - Build the prior-art contention matrix without changing the detector or task.
+  - Quantify logical, physical, idle and burst work plus symbolic break-even regions separately.
+  - Rank FoG-STAR adaptive cadence and BattLeDIM model-based belief as independent successor routes.
 
 next_action: >-
-  Retain and validate the spatial-contention evidence. Implement a no-refit confirmation runner
-  that opens only experiments 4 and 10 once, compares the frozen candidate with same-information
-  unique-timer and retained controls, and reports raw axes plus an outcome-independent resource
-  sensitivity. Self-review the result and continue from its demonstrated root cause.
+  Commit and push the held-condition negative evidence. Implement the bounded paired prior-art
+  contention diagnostic, starting with compact node-ID and literal Sift controls, then use its
+  root-cause result to choose between a paid adaptive contention mechanism and the strongest
+  repeated-event/fault successor. Do not claim new freshness from the consumed Örebro tests.
