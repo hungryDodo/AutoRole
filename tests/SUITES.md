@@ -178,6 +178,16 @@ cannot open the test partition. Symbolic positive-coefficient checks supplement 
 neither nominal sensing-grid adjacency nor a successful analytic test may be called a measured
 interference graph, a new graph-coloring MAC, measured energy, firmware or deployment evidence.
 
+The Örebro contention-diagnostic tests localize the held-condition failure before changing the
+task, and compare ten mechanisms in one exactly paired matrix: the frozen grid schedule, compact
+and train-fitted unique timers, literal and public-population Sift, uniform restart, feedback tree
+resolution, retained controls, and fixed static reporting. They lock Sift's increasing geometric
+distribution, keyed order invariance, explicit feedback accounting, train-only priority fitting,
+event-conditioned same-slot diagnosis, whole-arm Pareto comparisons, and a non-opening/non-writing
+CLI. All ten source experiments have already been consumed, so an explicit run is post-test route
+diagnosis—not fresh confirmation, measured radio/energy, firmware, deployment, learner, or role
+evidence.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness

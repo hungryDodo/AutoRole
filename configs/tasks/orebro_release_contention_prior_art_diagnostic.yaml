@@ -1,0 +1,120 @@
+schema: autorole.orebro-release-contention-prior-art-diagnostic.v1
+task_id: orebro_release_contention_prior_art_diagnostic_v1
+parent:
+  confirmation_config: configs/tasks/orebro_release_spatial_contention_confirmation.yaml
+  confirmation_config_sha256: 7ef9eab986fc8c3d7c7a9e87c5cc3d497c57d147a245a264826a1a66fe10c539
+  confirmation_result: outputs/p1r_orebro/orebro_release_spatial_contention_test_confirmation_v1.json
+  confirmation_result_sha256: a2de182f44674c0bf945731aeff164959acda96e7f5c1525adacf1bcaa426ed3
+  spatial_config: configs/tasks/orebro_release_spatial_contention.yaml
+  spatial_config_sha256: a440925d5531c70423f312f734326bba8aba3f391382b2bc27ecd48eb6194c29
+  detector_config: configs/tasks/orebro_release_detection_root_cause.yaml
+  detector_config_sha256: 21ff3249e7c25ed69175650c107cdaf3b1e5e7a1ab7615e285ad6e0cd8a448c8
+  detector: population_variance:b0:causal_exponential_trend:p0.5
+  candidate_threshold: 22.304833672017555
+  static_nodes: [0, 1, 2, 10]
+  static_threshold: 4.886728040790781
+split:
+  primary_consumed_experiments: [1, 2, 3, 4, 5, 6, 7, 8, 10]
+  data_quality_stress_experiments: [9]
+  monitoring_start_blocks: [10, 12, 14, 16, 18]
+  all_source_experiments_are_consumed: true
+  no_fresh_or_confirmatory_claim: true
+network_seeds: [1301, 1409, 1511, 1601, 1709, 1801, 1901, 2003, 2111, 2203, 2309, 2411, 2503, 2609, 2707, 2801]
+transport:
+  model: analytic_single_hop_mutual_overhearing
+  alarm_payload_bytes: 1
+  alarm_frame_bytes: 8
+  feedback_frame_bytes: 4
+  ack_frame_bytes: 4
+  slot_duration_us: 500
+  phy_rate_bits_per_second: 1000000
+  tx_0dbm_current_mA: 4.8
+  rx_current_mA: 4.6
+  supply_voltage_V: 3.0
+  measured_radio_energy_or_latency: false
+mechanisms:
+  - identity: frozen_nominal_grid_k4_phase1
+    kind: frozen_grid
+    color_count: 4
+    node_colors: [3, 0, 1, 0, 1, 2, 1, 2, 3, 0, 1, 2, 1, 2, 3, 2, 3, 0, 1, 2, 3, 2, 3, 0, 3, 0, 1]
+  - identity: compact_unique_node_id_w27
+    kind: compact_unique
+    window_slots: 27
+  - identity: train_frequency_unique_w27
+    kind: train_frequency_unique
+    window_slots: 27
+    fitting_experiments: [1, 2, 3, 6, 8]
+  - identity: sift_literal_w32_alpha0.8_r8
+    kind: restart_backoff
+    distribution: sift_increasing_geometric
+    window_slots: 32
+    alpha: 0.8
+    maximum_rounds_per_block: 8
+  - identity: sift_public_n27_w16_r8
+    kind: restart_backoff
+    distribution: sift_increasing_geometric
+    window_slots: 16
+    alpha: 0.8027415617602307
+    alpha_rule: node_count_power_minus_one_over_window_minus_one
+    maximum_rounds_per_block: 8
+  - identity: uniform_restart_w16_r8
+    kind: restart_backoff
+    distribution: uniform
+    window_slots: 16
+    maximum_rounds_per_block: 8
+  - identity: public_id_binary_query_tree
+    kind: binary_query_tree
+    identifier_bits: 5
+  - identity: retained_uniform_one_shot_w8
+    kind: retained_uniform_one_shot
+    window_slots: 8
+  - identity: retained_score_tier_unique_w162
+    kind: retained_score_tier_unique
+    window_slots: 162
+  - identity: fixed_train_static_k4
+    kind: fixed_static
+    window_slots: 4
+evaluation:
+  task_loss_censor_s: 1230.0
+  release_block: 20
+  report_whole_arm_rows: true
+  raw_axes:
+    - attempted_payload_bytes
+    - delivered_payload_bytes
+    - alarm_tx_frame_bytes
+    - sink_rx_frame_bytes
+    - feedback_tx_frame_bytes
+    - feedback_rx_frame_bytes
+    - ack_tx_frame_bytes
+    - ack_rx_frame_bytes
+    - peer_overhear_rx_frame_bytes
+    - sink_listen_slots
+    - sensor_listen_slots
+    - collision_slots
+    - collided_tx_attempts
+    - completion_latency_us
+  comparisons:
+    - componentwise_task_and_work_dominance
+    - task_resource_pareto_frontier
+    - symbolic_tx_byte_to_listen_slot_break_even
+decision:
+  diagnostic_only: true
+  close_fixed_grid_if_established_control_spans_or_dominates_frontier: true
+  otherwise_require_new_source_or_evaluation_boundary_before_positive_claim: true
+research_basis:
+  - url: https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-894.pdf
+    role: literal Sift prior-art baseline for one-of-many spatially correlated event reports
+  - url: https://doi.org/10.1109/TIT.1979.1056093
+    role: feedback tree collision-resolution prior art
+  - url: https://doi.org/10.1155/2011/195685
+    role: adaptive low-latency event-driven MAC boundary
+  - url: https://doi.org/10.1109/INSS.2009.5409961
+    role: correlated-burst idle-versus-event work boundary
+boundaries:
+  test_experiments_already_consumed: true
+  result_is_route_diagnostic_not_confirmation: true
+  nominal_grid_is_not_measured_radio_or_interference_topology: true
+  binary_query_requires_collision_feedback_not_yet_hardware_validated: true
+  datasheet_current_is_only_a_transparent_proxy: true
+  no_active_sensing_role_learner_simulator_firmware_hardware_or_deployment_claim: true
+output_json: outputs/p1r_orebro/orebro_release_contention_prior_art_diagnostic_v1.json
