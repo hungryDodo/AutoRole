@@ -87,6 +87,14 @@ exact top-k aggregation, and batched explicit transitions. Tests lock the 6×3×
 whole-arm raw cadence-8 reference, phase and cell task gates, frame/receive-window work gates,
 claim boundaries, and a non-writing CLI. It remains post-fit exploratory evidence.
 
+The temporal-summary consumed-validation tests freeze the fit-selected EWMA/moment arm before any
+validation outcome, then run it beside fixed exact-codec, FIR, raw-score, wrong-coordinate, and
+past-only node-lag diagnostics on the same seed/phase/cell/loss matrix. They lock train-only model
+identity, whole-arm raw references, full denominators, pooled frame/listen gates, root-cause axes,
+and a non-writing CLI. The explicit replay uses already-consumed Freiburg validation innovations
+with synthetic event truth; diagnostics cannot replace the primary arm after outcomes, and the
+result is not fresh confirmation, a native event, measured radio/energy, role, or hardware evidence.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness

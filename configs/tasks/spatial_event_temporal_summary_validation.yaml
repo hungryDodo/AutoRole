@@ -1,0 +1,138 @@
+schema: autorole.spatial-event-temporal-summary-consumed-validation.v1
+task_id: freiburg-moving-event-temporal-summary-consumed-validation-v1
+description: >-
+  No-refit consumed-validation replay of the fit-selected EWMA-3/4 cadence-8 spatial-moment
+  mechanism. Fixed diagnostic arms run on the same native Freiburg validation innovations,
+  counterfactual event tapes, topology, budgets and keyed transport outcomes. This is route
+  selection evidence, not a fresh confirmatory, native-event, measured-energy, role, firmware or
+  hardware result.
+
+parents:
+  summary_config:
+    path: configs/tasks/spatial_event_temporal_summary_fit_rework.yaml
+    sha256: 8518145f4835cfe69c61d04423d14da6987ead4c60c7444dd500884652a06590
+  summary_result:
+    path: outputs/p1r_spatial/spatial_event_temporal_summary_fit_rework_v1.json
+    sha256: 4fa9df24b25e72421e66491975109509c8983ab8b4dfc319357b46ac0f03be27
+    evidence_id: autorole-p1r-spatial-event-temporal-summary-fit-v1-20260903
+    selected_system_candidate: ewma_a3_4:temporal_spatial_moment_tree_cadence8
+  temporal_result:
+    path: outputs/p1r_spatial/spatial_event_temporal_evidence_fit_matrix_v1.json
+    sha256: d4bf36be9d89295f61a5360794e4889f4a70693a91ac16ae5a162b1c9f290f45
+  finite_hop_config:
+    path: configs/tasks/spatial_event_finite_hop_pilot.yaml
+    sha256: 6976f8ff425bf4dfd8f519dd00cff1076a3465cca8eda2999fdf0f4acf1a2917
+  task_config:
+    path: configs/tasks/spatial_event_opportunity_pilot.yaml
+    sha256: e556afb77536031761d57389052d25a0292a6f23359bf7bb692a9ff855e2a822
+
+validation_matrix:
+  event_seeds: [202609223, 202609233, 202609241, 202609251, 202609263]
+  phase_offsets: [0, 1, 2, 3, 4, 5, 6, 7]
+  effective_cells:
+    - {density: native_full, budget_id: fixed_k_4, expected_k: 4}
+    - {density: native_full, budget_id: fixed_fraction_20pct, expected_k: 8}
+    - {density: geometry_farthest_half, budget_id: fixed_k_4, expected_k: 4}
+  transport_profiles: [no_loss, synthetic_stress]
+  expected_case_groups: 240
+  expected_arm_rows: 2160
+  background: native_validation_innovations
+  synthetic_event_truth: paired_counterfactual_overlay
+  consumed_validation: true
+  refit_or_reselection_permitted: false
+  test_partition_used: false
+
+parallel_arms:
+  cadence_steps: 8
+  roster:
+    - static_fit
+    - round_robin
+    - raw_spatial_moment_cadence8
+    - raw_exact_topk_cadence8
+    - primary_ewma_a3_4_spatial_moment_cadence8
+    - diagnostic_ewma_a3_4_exact_topk_cadence8
+    - diagnostic_fir_mean_w4_spatial_moment_cadence8
+    - control_wrong_coordinate_ewma_a3_4_moment_cadence8
+    - control_causal_node_lag_ewma_a3_4_moment_cadence8
+  primary: primary_ewma_a3_4_spatial_moment_cadence8
+  whole_system_reference: lower_task_loss_whole_arm_of_raw_moment_and_raw_exact_topk
+  diagnostics_must_not_replace_primary_after_outcomes: true
+  temporal_models_refit_from_train_resampled_background_only: true
+  temporal_model_hashes_must_match_parent: true
+  causal_node_lag_steps: [1, 2, 3, 4, 5, 6, 7, 8]
+  causal_node_lag_semantics: past_only_per_node_delay_without_wraparound
+
+information_cut:
+  decision: choose_rich_reporters_for_target_step_t_plus_1
+  local_state: train_fitted_filter_of_current_and_past_own_available_innovation
+  sink_state: summaries_delivered_at_current_cadence_boundary_and_held_state
+  forbidden:
+    - future_validation_value
+    - target_step_event_signal
+    - current_or_future_event_center
+    - test_partition
+    - hidden_transport_outcome
+    - validation_fitted_parameter
+    - post_outcome_arm_reselection
+
+gate:
+  primary_profile: no_loss
+  minimum_mean_task_gain_vs_whole_raw_reference: 0.10
+  minimum_phase_mean_task_gain: 0.10
+  minimum_passing_phases: 7
+  phase_count: 8
+  minimum_seed_mean_task_gain: 0.10
+  minimum_passing_seeds: 4
+  seed_count: 5
+  minimum_cell_mean_task_gain: 0.05
+  minimum_passing_cells: 3
+  cell_count: 3
+  minimum_gain_over_wrong_coordinates: 0.05
+  minimum_gain_over_causal_node_lag: 0.05
+  minimum_stress_mean_task_gain: 0.05
+  require_frame_bytes_nonincrease: true
+  require_actual_receive_window_nonincrease: true
+  work_nonincrease_scope: pooled_total_with_casewise_counts_reported
+  require_low_rate_sensing_exact_match: true
+  require_full_denominator_and_every_case: true
+  if_pass: define_fresh_freiburg_temporal_deployment_boundary
+  if_task_pass_spatial_fail: retain_temporal_controller_without_spatial_claim
+  if_no_loss_pass_stress_fail: research_loss_robust_summary_without_reselecting_validation_arm
+  if_primary_fail_secondary_positive: diagnose_codec_but_do_not_promote_diagnostic_on_validation
+  if_all_fail: pivot_to_real_labelled_event_route_using_daphnet_and_new_source_research
+
+root_cause_decomposition:
+  temporal_filter_effect: primary_ewma_moment_minus_raw_moment
+  codec_effect: ewma_exact_topk_minus_ewma_moment
+  filter_family_effect: fir4_moment_minus_ewma_moment
+  geometry_effect: wrong_coordinate_ewma_moment_minus_primary
+  temporal_alignment_effect: causal_node_lag_ewma_moment_minus_primary
+  transport_stress_effect: paired_synthetic_stress_minus_no_loss
+  data_axes: [event_seed, onset_phase, density, sensing_budget]
+
+work:
+  report_separately:
+    - low_rate_sensing_requests_and_realized
+    - temporal_filter_operation_proxy
+    - origin_and_relay_payload_bytes
+    - tx_and_rx_frame_bytes
+    - tx_and_rx_airtime_us
+    - actual_scheduled_receive_window_us
+    - potential_scheduled_receive_window_us
+    - assignment_failures_and_latency
+  never_sum_logical_and_physical_work: true
+  never_call_modeled_work_energy: true
+
+boundaries:
+  development_only: true
+  consumed_validation_replay: true
+  synthetic_event_truth: true
+  native_coordinates_and_validation_innovations: true
+  fresh_confirmatory_evidence: false
+  native_event_claim: false
+  measured_radio_or_energy: false
+  learner_or_simulator_used: false
+  role_necessity_claim: false
+  firmware_or_hardware_used: false
+
+output_json: outputs/p1r_spatial/spatial_event_temporal_summary_validation_v1.json
