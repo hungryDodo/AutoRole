@@ -1,181 +1,179 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T00:54:19-07:00"
+updated_at: "2026-09-03T01:35:20-07:00"
 status: ACTIVE
-phase: P1R_FREIBURG_ROOT_CAUSE_PARALLEL_MECHANISM_MATRIX
+phase: P1R_FREIBURG_TEMPORAL_COMMUNICATION_PARALLEL_REWORK
 branch: research/p1-data-semantics-20260901
-head: a095aed5e4550925573702bb011d9b8ce512b02f
+head: 36c962b99ab003816310ec97dfcec260f196037d
 
 active_thesis: >-
   AutoRole seeks a defensible mechanism by which homogeneous resource-constrained nodes use causal
-  local history and paid messages to adapt sensing, reporting, relaying, compute, sleep or
-  persistent responsibility. The current question is narrower: can temporally accumulated local
-  evidence separate a train-calibrated moving spatial event from native-like Freiburg background
-  noise, create genuine next-step reporter-selection opportunity, and avoid near-stepwise role
-  churn? Multiple mechanisms will be compared in one paired fit-only matrix before any validation
-  replay. This synthetic-event route cannot establish a native-event, radio, energy, role,
-  firmware or hardware claim.
+  local history and paid messages to adapt sensing, reporting, relaying, compute, sleep or persistent
+  responsibility. Freiburg fit evidence now shows that local temporal state creates strong next-step
+  spatial reporter-selection value, but a possible-source receive slot at every step destroys the
+  system work comparison. The active question is whether fixed-cadence in-network summaries or
+  batched explicit transitions retain that task value with work no greater than the strongest whole
+  cadence-8 control. This synthetic-event route cannot establish a native-event, measured-radio,
+  energy, role, firmware or hardware claim.
+
+operating_method:
+  mechanism_parallelism: >-
+    Compare several defensible mechanisms together on identical tapes, splits, budgets, decoder and
+    whole-arm references. Never mix task from one arm with work from another.
+  root_cause_first: >-
+    Decompose every failure across data/task opportunity, information timing, temporal evidence,
+    selector/decoder, control protocol and requested/physical work before selecting a successor.
+  research_loop: >-
+    Evaluate, extract insight, research primary sources when justified, freeze the smallest
+    distinguishing matrix, run, audit and continue unless a true human-only blocker appears.
 
 route_selection:
-  selected: freiburg_temporal_evidence_root_cause_matrix
+  selected: freiburg_temporal_evidence_fixed_cadence_summary
   ranking:
-    - route: freiburg_temporal_evidence_root_cause_matrix
+    - route: freiburg_temporal_evidence_fixed_cadence_summary
       evidence: >-
-        The earlier triggered arm had 36.52% consumed-validation task gain, but stale state and
-        3.089x fixed-8 bytes failed all eight phase gates. The new fit-only censored-belief result
-        passed 0/8 phases, while raw direct opportunity averaged only 13.84%.
+        All six temporal families passed the fit task gate. EWMA-3/4 gained 46.31% over static and
+        36.61% over the strongest raw cadence-8 whole arm, but per-step possible-source listening was
+        7.99x the cadence-8 reference and frame work was 3.28x.
       opportunity: >-
-        Literature-supported FIR, EWMA and CUSUM/integral evidence can test whether the missing
-        opportunity is temporal denoising rather than another sink-side lookup.
+        Reusing the existing cadence-8 tree with temporal scores tests whether temporal evidence,
+        rather than high-rate communication, is the useful mechanism.
     - route: daphnet_real_event_temporal_belief_or_decision_fusion
       evidence: >-
         Real FoG labels expose 17.74%-25.12% action opportunity and 21.98% patient-calibrated
-        opportunity, but six selector/risk families have already failed.
-      opportunity: A qualitatively different sequential multi-node evidence mechanism remains possible.
+        opportunity, but prior selector/risk families failed.
+      opportunity: A qualitatively different sequential evidence mechanism remains a fallback.
     - route: flocklab_active_link_tail_risk
       evidence: >-
         The strict compressed probe improved 3.783% with 6/6 wins and a 1.541%-5.549% interval;
-        the exact-current-subset ceiling is only 6.697%.
-      opportunity: Real link traces remain a fallback, but current mean effect is too small for the lead route.
+        exact-current-subset headroom was only 6.697%.
+      opportunity: Real link traces remain useful, but expected lead effect is smaller.
 
 latest_decision:
-  result: REJECT_PER_NODE_CENSORED_BELIEF_RESEARCH_PARALLEL_TEMPORAL_EVIDENCE
-  evidence_id: autorole-p1r-spatial-event-censored-belief-fit-v1-20260903
+  result: TEMPORAL_TASK_SIGNAL_PASS_SYSTEM_WORK_FAIL_REWORK_DISTRIBUTED_SUMMARY
+  evidence_id: autorole-p1r-spatial-event-temporal-evidence-fit-v1-20260903
   scientific_reason: >-
-    Across 72 fit cases and 144 candidate rows, deterministic expiry gained only 7.07% over the
-    strongest whole static/round reference and the train-fitted conditional mean lost 5.91%.
-    They changed reporter sets on 96.98% and 99.87% of steps and passed 0/8 phases. Even the
-    communication-unaccounted raw-current tracker exposed only 13.84% mean opportunity. Because
-    the conditional table was optimistically fitted and evaluated on the same fit tapes, its
-    failure rules out insufficient table fitting as the main explanation. The remaining causal
-    question is whether temporal accumulation can denoise the local observation before selection.
+    A paired 72-case matrix produced 432 rows for FIR-4/8, EWMA-3/4 and 7/8, and two-sided CUSUM
+    drift 0.5/1.0. Every family passed the task gate. EWMA-3/4 achieved 62.65% fast-teacher,
+    48.94% four-step-dwell and 46.31% paid-transition gain over the whole static reference,
+    retained 94.76% of dwell gain, changed reporter sets on 24.64% of steps and passed 8/8 phases.
+    It beat the strongest raw cadence-8 whole arm by 36.61%. Yet mean TX+RX frame bytes were
+    370,080 versus 112,216 and potential listening was 191.361M versus 23.954M microseconds, so
+    no system phase passed. Missing temporal accumulation and explicit deactivation caused the
+    earlier task failure; per-step receive scheduling and transition traffic cause the current one.
 
 supported_claims:
-  - Native-like innovation background, not the zero-background prototype, is necessary for a meaningful fit diagnostic.
-  - Instantaneous local triggering plus sink-side silence lookup produces near-stepwise reporter churn on the fit distribution.
-  - Change-only assignment cannot solve the problem when the selected set itself changes on almost every step.
-  - A task/teacher opportunity audit must precede claims about a better selector or decoder.
-  - Freiburg retains a large consumed-validation signal under other controls, so one qualitatively different temporal-evidence test remains justified.
+  - Temporal accumulation exposes the Freiburg synthetic moving-event signal under native-like noise.
+  - Explicit deactivation prevents stale-positive sink state from the retired silence-expiry protocol.
+  - Four-step responsibility retains 90%-96% of teacher gain while bounding set changes near 25%.
+  - FIR, EWMA and CUSUM all improve the fit task; the insight is a mechanism class.
+  - Per-step possible-source listening is the dominant remaining system bottleneck.
 
 rejected_claims:
-  - Last-sent-score expiry is an adequate causal belief over current local event evidence.
-  - A fit-only conditional mean over last score and silence age repairs the stale-cache failure.
-  - The present failure can be attributed only to the decoder or only to communication overhead.
-  - More thresholds around the same instantaneous send-on-delta and silence-lookup family are justified.
+  - Raw instantaneous scores provide sufficient next-step opportunity on this task.
+  - Last-score expiry or a conditional silence lookup is an adequate local belief state.
+  - Change-only assignment alone makes event-triggered communication system-efficient.
+  - The paid per-step transition arm is a system-level positive result.
+  - Fit-only synthetic evidence supports native-event, energy, role or deployment claims.
 
 unresolved_claims:
-  - Whether FIR/EWMA or CUSUM/integral local evidence raises causal-global next-step opportunity above 15% on the same fit tapes.
-  - Whether a passing temporal teacher can be realized by a paid local trigger without losing more than 20% of its gain.
-  - Whether noise/SNR, static saturation, selector mismatch or decoder mismatch dominates by phase and density/budget cell.
-  - Whether any surviving mechanism remains useful after explicit scheduled-listening and assignment traffic.
-  - Whether the mechanism transfers to consumed validation, the sealed Freiburg May-August interval or a native real-event task.
+  - Whether cadence-8 temporal moment or exact-top-k preserves at least 10% gain over raw cadence-8.
+  - Whether cadence-8 batched transitions improve the task/work frontier.
+  - Whether one whole candidate passes at least 7/8 phases with frame/listen nonregression.
+  - Whether a surviving fit mechanism transfers without retuning to validation and a fresh boundary.
+  - Whether it remains useful under loss, native event labels and measured runtime constraints.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A short causal temporal statistic suppresses native-like one-step innovation noise while
-      preserving the 16-step event dynamics, increasing task opportunity and reducing set churn.
+      Temporal evidence inside the existing cadence-8 moment/top-k tree preserves task gain while
+      removing the eightfold possible-source listening excess.
     smallest_test: >-
-      On the identical 72 fit cases, compare frozen EWMA/FIR-predictive and CUSUM/integral scores
-      with raw-current, expiry and static controls under one decoder/evaluator.
+      Run all six filters through cadence-8 moment and exact-top-k protocols on the same 72 cases.
     stop_rule: >-
-      Reject each family unless it reaches at least 15% opportunity, 10% candidate task gain,
-      at least 80% gain retention, at most 25% set-change rate and 7/8 passing phases.
+      Require at least 10% gain over the strongest whole raw cadence-8 reference, no frame/listen
+      regression and at least 7/8 passing phases.
   - rank: 2
     hypothesis: >-
-      The train-calibrated synthetic event is too weak relative to native-like background or the
-      reference is static-saturated, so no legal causal temporal statistic has adequate opportunity.
-    smallest_test: >-
-      Report event-to-background score separation, temporal autocorrelation, phase/cell-specific
-      static gap, and causal-global ceilings for every mechanism before testing paid protocols.
-    stop_rule: >-
-      Close the Freiburg overlay route if all causal-global temporal teachers remain below the
-      opportunity gate; do not compensate by increasing synthetic amplitude after outcomes.
+      Cadence-8 batched explicit transitions reduce bytes while retaining temporal-state value
+      despite up to seven steps of notification delay.
+    smallest_test: Add one batched-transition arm with identical wake slots and full work accounting.
+    stop_rule: Reject below 10% task gain, on a missing denominator, or on whole-work regression.
   - rank: 3
     hypothesis: >-
-      Temporal opportunity exists but fixed per-node silence observation and central assignments
-      erase system value.
-    smallest_test: >-
-      Only after a teacher passes, compare the same actions under paid trigger, subtree summary and
-      change-only assignment accounting.
-    stop_rule: Do not open communication work if no temporal teacher first passes the task gate.
+      If both summaries fail, cadence delay or summary compression—not the data—dominates.
+    smallest_test: Decompose teacher-to-cadence, compression and transition-delay loss.
+    stop_rule: Do not build a new MAC path unless at least 15% task headroom remains.
 
 current_experiment:
-  id: spatial-event-temporal-evidence-root-cause-fit-matrix-v1
+  id: spatial-event-temporal-summary-parallel-fit-rework-v1
   hypothesis: >-
-    At least one bounded temporal evidence mechanism will raise causal next-step selection
-    opportunity above the raw-current 13.84% level while reducing the 96.98% reporter-set churn.
+    At least one fixed-cadence distributed summary of temporal evidence retains a robust task
+    advantage while matching or reducing strong raw cadence-8 whole-arm work.
   failure_mechanisms_tested:
-    - native_like_background_noise_and_event_signal_separation
-    - static_reference_saturation_by_phase_and_cell
-    - instantaneous_selector_noise
-    - temporal_state_or_decoder_mismatch
-    - reporter_set_churn_and_control_traffic
+    - temporal_evidence_vs_raw_score
+    - fixed_cadence_delay_vs_fast_teacher
+    - spatial_moment_compression_vs_exact_topk
+    - batched_transition_delay_vs_fixed_summary
+    - task_gain_vs_frame_and_receive_window_work
   information_set: >-
-    Train-resampled background, native coordinates and availability masks, current and past local
-    quantized observations, train-fitted temporal parameters and public time only. No native
-    validation values, validation event seeds, sealed test data, future event state or hidden
-    transport outcome.
+    The same fit-resampled background, native coordinates/availability, current and past own local
+    observations, fitted temporal parameters, fixed cadence and delivered tree summaries. Native
+    validation values, validation event seeds, test data, future state and hidden outcomes remain forbidden.
   parallel_mechanisms:
-    - raw_current_global_tracker_control
-    - deterministic_expiry_closed_control
-    - causal_ewma_or_fir_predictive_score
-    - causal_cusum_or_integral_score
-    - strongest_whole_static_or_round_reference
+    - cadence8_temporal_spatial_moment_tree
+    - cadence8_temporal_exact_tree_topk
+    - cadence8_batched_explicit_transition
+    - cadence8_raw_moment_and_exact_topk_controls
+    - static_fit_and_round_robin_controls
   primary_metrics:
-    - active_step_task_loss_and_absolute_relative_gain
-    - causal_global_opportunity_and_gain_retention
-    - event_to_background_score_separation_and_temporal_autocorrelation
-    - reporter_set_change_rate_dwell_and_switch_count
-    - per_phase_per_cell_results_and_full_denominators
-    - requested_and_realized_frame_listen_and_assignment_work
+    - full_active_step_task_loss_and_relative_gain
+    - per_phase_seed_density_budget_full_denominators
+    - teacher_to_cadence_and_compression_loss_decomposition
+    - reporter_set_change_rate_and_dwell
+    - logical_and_retry_inclusive_frame_work
+    - potential_receive_window_us_and_latency
   gate:
-    - minimum causal-global opportunity 15%
-    - minimum paid candidate task gain 10%
-    - minimum 80% temporal-teacher gain retained
-    - maximum 25% reporter-set change rate
+    - minimum 10% task gain over strongest whole raw cadence-8 reference
+    - no TX+RX frame-byte regression against that same whole reference
+    - no potential scheduled-listen regression against that same whole reference
     - at least 7/8 onset phases with every fit seed and cell retained
   maximum_pilot_cost: >-
-    One deterministic single-thread fit-only matrix over the same 72 cases, at most three new
-    temporal mechanisms and two fixed time constants derived before outcomes; no validation/test
-    decode, neural training, open-ended sweep, simulator, firmware, BLE, PPK2 or hardware.
+    One single-thread post-fit exploratory matrix over the same 72 cases, six fitted temporal
+    mechanisms and three communication mechanisms; no validation/test decode, neural training,
+    open-ended sweep, simulator, firmware, BLE, PPK2 or hardware.
   expected_decision: >-
-    Promote only a mechanism that survives both opportunity and paid-action gates. If temporal
-    teachers pass but paid arms fail, isolate the network/control loss. If all teachers fail,
-    close the Freiburg synthetic overlay and pivot to the highest-value real-event route.
+    Open consumed validation only for a whole task-and-work passing arm. Otherwise attribute failure
+    to cadence, compression or transition delay before considering receiver-initiated wakeup.
 
 method_sources:
-  - url: https://doi.org/10.1016/j.automatica.2014.04.004
-    supports: Deterministic non-transmission defines set-valued measurement information.
-    consequence: Retain silence as an explicit observation, but do not assume a scalar lookup is sufficient.
   - url: https://doi.org/10.1016/j.automatica.2020.109039
-    supports: Recursive event-triggered MMSE estimation fuses local and trigger information.
-    consequence: Compare recursive temporal state under a common causal cut.
+    supports: Recursive event-triggered estimation fuses local temporal and trigger information.
+    consequence: Preserve fitted temporal state and change only its communication schedule.
   - url: https://isas.iar.kit.edu/pdf/Fusion22_Noack.pdf
-    supports: FIR prediction at the sensor can improve robustness to outliers and make the trigger more informative.
-    consequence: Include one fixed short FIR/EWMA predictive mechanism in the paired matrix.
+    supports: FIR prediction improves robustness to outliers and trigger informativeness.
+    consequence: Retain FIR alongside EWMA and CUSUM in the next matrix.
   - url: https://arxiv.org/abs/1710.10378
-    supports: Distributed change detection can exchange local CUSUM statistics through average consensus.
-    consequence: Include one cumulative local evidence mechanism rather than only instantaneous deltas.
-  - url: https://ece.iisc.ac.in/anurag/wp-content/uploads/2020/09/premkumar-etal09distributed-det.pdf
-    supports: Local CUSUM evidence can encode spatial event influence and support distributed localization.
-    consequence: Diagnose event/background separation before changing network logic.
-  - url: https://doi.org/10.1016/j.sigpro.2023.109238
-    supports: Integral event triggers are designed to reduce sensitivity to instantaneous disturbance.
-    consequence: Freeze an integral evidence arm before any further sink-side decoder variant.
+    supports: Distributed CUSUM statistics can be combined through neighbor communication.
+    consequence: Evaluate fixed-rate distributed summaries on the same temporal state.
+  - url: https://www.cs.rice.edu/~dbj/pubs/sensys08-rimac.pdf
+    supports: Receiver-initiated duty cycling supports bursty event traffic with lower rendezvous overhead.
+    consequence: Keep it as a later option only if fixed cadence leaves task headroom.
+  - url: https://link.springer.com/article/10.1186/s13638-018-1108-3
+    supports: Aggregation-tree scheduling trades duty-cycled collection latency and work.
+    consequence: Compare fixed tree summaries before designing a new MAC layer.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-opportunity-v2-20260902
   - autorole-p1r-spatial-event-triggered-renewal-v1-20260902
   - autorole-p1r-spatial-event-censored-belief-fit-v1-20260903
-  - autorole-p1r-fogstar-robust-raw-pooling-20260903
+  - autorole-p1r-spatial-event-temporal-evidence-fit-v1-20260903
 
 hard_blockers: []
 independent_work_available:
-  - Build one paired root-cause dataset summary without reading native validation values.
-  - Implement a bounded parallel FIR/EWMA and CUSUM/integral fit matrix with shared tapes and evaluator.
-  - If Freiburg task opportunity fails, rank and start a qualitatively different real-event successor.
+  - Freeze the same-tape temporal-summary rework without opening native validation values.
+  - Reuse existing tree protocols so temporal-versus-raw comparisons share transport semantics.
+  - If the fit system gate passes, freeze one consumed-validation decision without retuning.
 
 next_action: >-
-  Freeze the root-cause parallel-mechanism fit config, implement shared temporal evidence primitives
-  and leakage/accounting tests, run the non-writing dry path, execute the bounded fit-only matrix,
-  evaluate all mechanisms together, update the single evidence index and continue from the result.
+  Implement and test the paired cadence-8 temporal moment, exact-top-k and batched-transition fit
+  matrix; run it once from a clean commit, audit, index and continue immediately.
