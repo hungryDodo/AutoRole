@@ -135,6 +135,15 @@ casewise whole static/round-robin references, nominal-cell metrics, and a non-wr
 explicit pilot uses already-consumed experiments 5 and 7 only for development diagnosis;
 experiments 4 and 10 remain unopened, and proxy operations are not measured energy or latency.
 
+The Örebro spatial-likelihood root-cause tests cross feature, per-node calibration, rank-distance
+model, temporal accumulation, reporter-budget, and four strong-control axes under a single
+source-cell-balanced leave-one-experiment-out selection rule. They lock current-reporter-only
+decoding, nested train-fold bout-threshold fitting, one fixed whole validation reference, post-outcome
+diagnostic isolation, equal sensing/report payload, and a non-writing CLI. The explicit matrix may
+read only already-consumed experiments 5 and 7 after the method commit; experiments 4 and 10 stay
+unopened. Nominal-grid proxy compute is not measured latency, energy, radio, deployment, learner,
+role, simulator, firmware, or homogeneous-sensor evidence.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness

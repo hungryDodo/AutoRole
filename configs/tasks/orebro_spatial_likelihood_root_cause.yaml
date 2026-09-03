@@ -1,0 +1,112 @@
+schema: autorole.orebro-spatial-likelihood-root-cause.v1
+task_id: orebro-native-spatial-likelihood-root-cause-v1
+description: >-
+  Post-pilot root-cause matrix for native Örebro source-cell localization. All mechanisms share
+  continuous local sensing and deterministic K-report schedules. Candidate and whole reference
+  are selected with leave-one-experiment-out, source-cell-balanced train scores before consumed
+  validation is evaluated; test experiments 4 and 10 remain unopened.
+parent:
+  path: configs/tasks/orebro_native_event_feature_pilot.yaml
+  sha256: f8126f818fa314ad74df6976478ac4d4e514e982f985ed72c808c7be47eec443
+source:
+  dataset: orebro_3dsen
+  archive_sha256: 502997e66ebaa49ecf186b9751f3d040ac9c78bf33450df53bb8934de4e9e21e
+  source_commit: d5a55a0fc5e77b95456fbb7be62bc8154508dbee
+  rights: GNU GPL-3.0
+split:
+  train_experiments: [1, 2, 3, 6, 8, 9]
+  consumed_validation_experiments: [5, 7]
+  unopened_test_experiments: [4, 10]
+  cross_fit: leave_one_whole_train_experiment_out
+  selection_aggregation: equal_source_cell_then_equal_experiment
+matrix:
+  feature_mechanisms: [mean_concentration, population_variance, bout_frequency]
+  window_seconds: [30, 300]
+  reporter_budgets: [4, 5]
+  calibration_mechanisms: [raw, robust_z, baseline_tail]
+  spatial_models: [rank_distance_d2, rank_distance_d2_node_bias]
+  evidence_states: [current, ema_0_9, cumulative]
+  candidate_reporting_schedule: deterministic_round_robin_current_reports
+  control_arms:
+    - exact_train_static_argmax_current
+    - round_robin_latest_cache_argmax
+    - round_robin_current_argmax
+    - round_robin_current_weighted_grid
+  expected_candidate_specs: 216
+  expected_control_specs: 48
+feature_extraction:
+  minimum_sample_coverage: 0.98
+  raw_ewma_half_life_s: 2.5
+  derivative_ewma_half_life_s: 0.3
+  bout_threshold_grid_ppm_per_s: [0.005, 0.01, 0.03, 0.045, 0.1, 0.2]
+  bout_threshold_selection: inner_fit_source_cell_balanced_full_map_error_then_lower_threshold
+  prior_parent_selected_threshold_ppm_per_s_by_window: {30: 0.1, 300: 0.1}
+  parameter_source_evidence_id: autorole-p1r-orebro-native-event-feature-pilot-v1-20260903
+  parameter_fit_partition: refit_inside_each_cross_fit_fold_and_full_train_for_validation
+calibration:
+  fit_partition: inner_train_baseline_blocks_only
+  baseline_end_s: 600.0
+  robust_scale: 1.4826_times_median_absolute_deviation
+  minimum_scale: 1.0e-9
+  robust_z_clip: 20.0
+  robust_z_semantics: positive_part_clipped_zero_to_20
+  baseline_tail: add_one_smoothed_empirical_upper_tail_negative_log
+spatial_fit:
+  labels: inner_train_source_cell_evaluator_only
+  rows: release_blocks_only
+  row_weighting: equal_source_cell_then_equal_experiment_then_equal_block
+  polynomial_degree: 2
+  tie_ranks: average
+information_cut:
+  select_reports: before_current_block_using_deterministic_schedule
+  decode: after_only_current_selected_reports_arrive
+  evidence_reset: every_experiment
+  forbidden:
+    - current_unreported_values
+    - held_experiment_labels_during_cross_fit
+    - validation_outcomes_during_selection
+    - test_experiment_values
+selection:
+  candidate: highest_source_cell_balanced_cross_fit_gain_then_lowest_error_then_compute_then_id
+  reference: lowest_source_cell_balanced_cross_fit_error_whole_control_same_window_and_budget
+  validation_reference_is_single_train_selected_whole_arm: true
+  per_case_hindsight_envelope_is_diagnostic_only: true
+gate:
+  minimum_cross_fit_gain: 0.15
+  minimum_consumed_validation_mean_gain: 0.15
+  minimum_positive_validation_experiments: 2
+  validation_experiment_count: 2
+  maximum_compute_proxy_ratio: 32.0
+  require_equal_continuous_sensing: true
+  require_equal_report_payload_bytes: true
+work:
+  sensing: all_27_nodes_continuous_equal_across_arms
+  reporting: exactly_k_four_byte_feature_reports_per_block
+  compute: deterministic_proxy_only_not_energy_or_latency
+root_cause:
+  axes:
+    - mixed_sensor_scale_calibration
+    - spatial_decoder
+    - temporal_evidence_accumulation
+    - reporter_budget
+    - source_cell_coverage
+    - release_strength_and_airflow_condition_transfer
+  if_no_mechanism_survives: pivot_to_native_release_arrival_or_recovery_task_before_any_learner
+method_sources:
+  - url: https://doi.org/10.1016/j.snb.2019.127309
+    supports: source_height_airflow_and_feature_choice_strongly_change_native_3d_gas_maps
+  - url: https://doi.org/10.1016/j.snb.2016.05.098
+    supports: bout_frequency_and_variability_encode_plume_distance_and_crosswind_structure_under_controlled_flow
+  - url: https://doi.org/10.1016/j.snb.2020.128685
+    supports: bout_distance_performance_depends_on_wind_sensor_and_window_conditions
+boundaries:
+  post_pilot_development: true
+  consumed_validation: true
+  test_experiments_opened: false
+  active_sensing_reduction_claim: false
+  nominal_grid_not_meter_metric: true
+  mixed_sensor_models: true
+  measured_radio_energy_latency: false
+  role_necessity_claim: false
+  simulator_learner_firmware_or_hardware: false
+output_json: outputs/p1r_orebro/orebro_spatial_likelihood_root_cause_v1.json
