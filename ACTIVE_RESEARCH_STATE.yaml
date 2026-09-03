@@ -1,20 +1,21 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T04:00:21-07:00"
+updated_at: "2026-09-03T04:12:33-07:00"
 status: ACTIVE
-phase: P1R_PREDICTIVE_STATE_AND_NATIVE_EVENT_PARALLEL_RESEARCH
+phase: P1R_NATIVE_EVENT_AND_SPATIAL_LIKELIHOOD_PARALLEL_RESEARCH
 branch: research/p1-data-semantics-20260901
-head: 131a190cedd7cccb5ca62b03ad0093e72efe0aa5
+head: 3a5d1f12f4176c95b702412f3fc19e211e820898
 
 active_thesis: >-
   AutoRole seeks a defensible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
-  compute, sleep or persistent responsibility. The frozen Freiburg EWMA/moment arm transferred
-  its communication efficiency but not its task gain. A train-only root-cause matrix repaired
-  temporal dependence and compared six mechanisms plus two decoders on the same 120 cases. It
-  showed that smoothing suppresses false activation but loses to strong current-score causal
-  control, while current-score control remains far better than static policies. The active route
-  therefore replaces low-pass evidence with predictive belief/value-of-information mechanisms
-  and develops a genuinely labelled 27-node gas-event task in parallel.
+  compute, sleep or persistent responsibility. Parallel Freiburg tests now reject low-pass,
+  alpha-beta and linear-Kalman state as improvements over strong current-score control on the
+  synthetic capture task. Position-only selection beats every persistent predictor, while
+  privileged current position and future action retain 47.064% and 96.100% headroom. The next
+  root-cause discriminator is therefore not another Kalman variant: develop the native labelled
+  27-node Örebro plume task and, in parallel, test whether robust current-score spatial likelihood
+  closes Freiburg's observation-localization gap. A persistent role claim remains conditional on
+  a mechanism that survives matched task and work controls.
 
 operating_method:
   mechanism_parallelism: >-
@@ -31,18 +32,19 @@ operating_method:
     human-only blocker appears.
 
 latest_decision:
-  result: REJECT_SMOOTHING_MECHANISMS_PROMOTE_PREDICTIVE_STATE_AND_NATIVE_EVENT_TASK
-  evidence_id: autorole-p1r-spatial-event-temporal-root-cause-train-v1-20260903
-  raw_result: outputs/p1r_spatial/spatial_event_temporal_root_cause_train_v1.json
-  raw_sha256: cc052e6f930fd548bb7cfc42f85579181a04516a471070a8a71b8696b590fc7d
+  result: REJECT_PERSISTENT_PREDICTIVE_BELIEFS_PROMOTE_NATIVE_EVENT_AND_SPATIAL_LIKELIHOOD_AUDIT
+  evidence_id: autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
+  raw_result: outputs/p1r_spatial/spatial_event_predictive_belief_train_v1.json
+  raw_sha256: 3873f9834faf474c722ad657610570799ecc1a3c8b3add8a7540b28f21db7ea2
   scientific_reason: >-
-    The 1,680-row train-only matrix retained all 120 paired groups. Contiguous calibration cut
-    EWMA false activation from 6.244% to 1.051%, but iid EWMA, contiguous EWMA, FIR-4, combined
-    Shewhart-EWMA and AR1-CUSUM still gained -4.396%, -11.059%, -22.259%, -3.787% and -11.623%
-    versus each case's strongest raw moment/exact reference. Combined evidence repaired 64.369
-    points of the aligned-onset deficit but passed 0/8 mean phases. Exact top-k did not rescue the
-    temporal mechanisms. Yet raw moment beat the stronger static/round context by 36.456%, so the
-    task has real adaptive opportunity; the missing ingredient is prediction, not more smoothing.
+    The 1,560-row paired matrix found only 1.809%, 2.853%, 3.940% and 3.905% mean gains for
+    alpha-beta, Kalman-nearest, expected-capture and information-gain selection. The best task arm
+    increased frame bytes 8.209% and listening 10.549%, and its gains were onset-phase and
+    seed-sensitive. Position-only exact top-k reached 4.471% and beat all persistent predictors.
+    Current hidden-center and future-action diagnostics still exposed 47.064% and 96.100%
+    opportunity, so the failure is not task saturation: it localizes to current observation/state
+    estimation and unpredictable within-cadence onset. Information gain is unidentifiable because
+    rich selected reports do not update the next belief, while far assignments add path cost.
 
 root_cause_audit:
   native_validation_innovation_lag1_mean: 0.5999
@@ -92,6 +94,24 @@ root_cause_audit:
       The strongest raw reference frequently uses exact tree top-k, which was both more accurate
       and cheaper than the nine-byte moment in the prior matrix. Main predictive candidates now
       share exact top-k accounting; one moment candidate remains solely as a codec contrast.
+  retained_predictive_matrix:
+    row_count: 1560
+    paired_comparison_count: 480
+    candidate_gain_vs_strong_raw:
+      alpha_beta_exact_topk: 0.01808756
+      kalman_nearest_exact_topk: 0.02852962
+      kalman_expected_capture_exact_topk: 0.03940243
+      kalman_information_gain_exact_topk: 0.03905446
+    position_only_exact_topk_gain: 0.04471171
+    privileged_current_truth_center_gain: 0.47064360
+    illegal_cadence_action_oracle_gain: 0.96099970
+    best_candidate_frame_and_listen_reduction: [-0.08208733, -0.10548528]
+    conclusion: >-
+      Prediction helps mainly when onset aligns with the cadence cut and does not transfer
+      robustly across phase/seed/cell. Position-only selection beats every persistent predictor.
+      The large true-center gap localizes remaining opportunity to observation/localization, while
+      information gain is not causally testable because selected rich measurements never update
+      future belief. Farther predicted assignments also increase path work.
 
 orebro_source_profile:
   status: PROFILED_CANDIDATE_NOT_YET_ADMITTED
@@ -111,11 +131,11 @@ orebro_source_profile:
 supported_claims:
   - Temporal summary compression consistently reduces analytic frame and receive-window work.
   - Native coordinates and correct causal timing matter inside the Freiburg mechanism.
-  - The validation failure is stable across EWMA moment, EWMA exact-top-k and FIR moment variants.
   - Stateful temporal calibration cannot be based on independently resampled time points here.
   - The native train mask exposes two late-observing stations; a 4/5 inner boundary retains all 41.
   - Current-score causal adaptation has substantial task value over static/round controls.
-  - Combined fast/slow evidence reduces onset damage but is not robust enough to beat raw control.
+  - Current hidden event position exposes 47.064% opportunity beyond the strongest raw control.
+  - Predicted farther assignments increase path work even when their uplink codec is identical.
 
 rejected_claims:
   - The iid-resampled fit matrix predicts native temporal-filter ranking.
@@ -123,90 +143,81 @@ rejected_claims:
   - Codec replacement alone repairs the transfer gap.
   - Communication efficiency alone is evidence for autonomous roles or system task superiority.
   - Contiguous EWMA, FIR-4, combined Shewhart-EWMA or AR1-CUSUM beats strong raw causal control.
-  - Lower background false activation by itself predicts better reporter selection.
+  - Alpha-beta or linear-Kalman position/velocity state beats strong current-score control here.
+  - Myopic information gain has value when selected measurements do not update the next belief.
+  - Further Kalman parameter tuning is the highest-information successor.
 
 unresolved_claims:
-  - Whether a train-fitted predictive belief/uncertainty scheduler beats current-score control.
-  - How much action-space and causal-global opportunity remains beyond the strong raw reference.
   - Whether an Örebro condition-held native event task supports budgeted adaptive collaboration.
+  - Whether robust spatial likelihood closes Freiburg's current observation-localization gap.
+  - Whether a task with action-dependent future belief supports genuine value-of-information control.
   - Whether any corrected mechanism survives an untouched temporal/deployment boundary.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      The useful persistent state is a predictive posterior over event position/velocity and
-      uncertainty, not a low-pass anomaly magnitude.
+      Real Örebro plume onset, intermittency and source-height structure provide a native task in
+      which temporal variance/bout evidence and adaptive spatial responsibility are meaningful.
     smallest_test: >-
-      On five newly frozen counterfactual event seeds over the consumed train background, compare
-      exact-top-k current control with empty-summary-reset alpha-beta, linear Kalman,
-      expected-capture and information-gain mechanisms; keep current-truth and cadence-oracle
-      actions as admission-ineligible diagnostics.
+      Build an exact source-bound adapter and condition-held experiment split; compare current
+      concentration, short-window variance, bout frequency and their bounded combination under
+      identical reporting budgets, with labels evaluator-only.
     stop_rule: >-
-      Reject predictive state if no causal mechanism gains at least 10% over the same whole raw
-      reference across at least 6/8 phases without increasing its matched communication work.
+      Reject the source as primary if train-only feature pilots cannot beat strong static/current
+      controls on held experiments or nominal geometry cannot support the spatial task.
   - rank: 2
     hypothesis: >-
-      Real plume onset, intermittency and source-height structure in Örebro create a stronger and
-      less artificial need for temporal features and adaptive spatial responsibility.
+      Freiburg's residual headroom is chiefly a current spatial likelihood problem, not a
+      position/velocity forecasting problem.
     smallest_test: >-
-      Build a source-bound adapter and a condition-held split, then compare current concentration,
-      short-window variance and bout-frequency features named by the source paper under identical
-      sensing/reporting budgets.
+      On the same consumed 120 groups, compare weighted centroid/top-k, robust trimmed or geometric
+      location and an RBF/template MAP estimate with identical current-score input and codec.
     stop_rule: >-
-      Stop if train-only features cannot beat strong static/current controls on held experiments or
-      if nominal grid coordinates cannot be defensibly mapped for the task.
+      Close the diagnostic if no robust likelihood method recovers a meaningful fraction of the
+      47.064% hidden-center gap across phases/seeds/cells.
   - rank: 3
     hypothesis: >-
-      If the action oracle is close to raw control, the Freiburg synthetic capture metric is
-      saturated and should remain only a mechanism control rather than the primary paper task.
+      Value-of-information control requires an action-dependent observation model in which rich
+      selected measurements update the next belief; the current task cannot identify this effect.
     smallest_test: >-
-      Compute the exact target-step top-k oracle and the strongest causal-global predictive bound
-      on the same 120 cases, decomposing action, causal-information and finite-codec gaps.
+      Only if the native-event route establishes headroom, define a bounded belief-update pilot
+      where selected rich readings causally update uncertainty and compare it with expected capture.
     stop_rule: >-
-      Deprioritize Freiburg if the oracle offers less than 15% gain over raw or predictive controls
-      cannot recover at least two thirds of that gap.
+      Do not implement this successor if the native task lacks opportunity or if matched controls
+      already saturate it.
 
 current_experiment:
-  id: freiburg-predictive-belief-train-v1
+  id: orebro-native-event-adapter-and-freiburg-spatial-likelihood-v1
   hypothesis: >-
-    Predictive posterior state can improve next-step reporter placement where low-pass evidence
-    failed, while native plume intermittency may make temporal evidence valuable for the real task.
+    A native labelled plume task may expose useful temporal collaboration, while a bounded
+    Freiburg likelihood diagnostic can determine whether the synthetic route failed because of
+    observation localization rather than absence of control opportunity.
   information_set: >-
-    Train-only Freiburg histories and public coordinates for causal mechanisms; target-step truth
-    only for an admission-ineligible oracle. Örebro experiment labels are evaluator-only and the
-    split is frozen by source condition before any feature comparison.
+    Örebro experiment labels and conditions define splits/evaluation only; node policies receive
+    past/current paid sensor values and public nominal grid coordinates. Freiburg diagnostics use
+    only current delivered scores and public coordinates; hidden center remains evaluator-only.
   parallel_mechanisms:
-    - raw_current_matched_control
-    - position_only_moment_and_exact_topk_controls
-    - empty_summary_reset_alpha_beta_exact_topk
-    - empty_summary_reset_kalman_nearest_exact_topk
-    - empty_summary_reset_kalman_expected_capture_exact_topk
-    - empty_summary_reset_kalman_information_gain_exact_topk
-    - same_cadence_current_truth_and_future_action_diagnostics
+    - orebro_current_concentration
+    - orebro_short_window_variance
+    - orebro_bout_frequency
+    - orebro_bounded_combined_feature
+    - freiburg_weighted_centroid_and_exact_topk
+    - freiburg_robust_location
+    - freiburg_rbf_or_template_likelihood
   primary_metrics:
-    - full_active_step_loss_and_whole_raw_reference_gain
-    - per_phase_seed_cell_full_denominators
-    - posterior_position_error_and_action_space_opportunity
-    - frame_bytes_actual_and_potential_receive_windows
-    - onset_response_delay_and_reporter_churn
+    - full_condition_or_event_denominators
+    - held_experiment_source_or_region_error
+    - detection_and_recovery_delay
+    - matched_sensing_reporting_and_path_work
+    - per_condition_and_per_experiment_effects
   maximum_pilot_cost: >-
-    One deterministic 120-case/1,560-arm train-only predictive matrix on five pre-commit event
-    seeds, followed independently by one source-bound native-event adapter pilot. No
-    validation/test opening, learner, simulator, firmware, BLE, PPK2 or hardware.
+    One deterministic adapter/split integrity run and one bounded train/tune feature pilot over ten
+    Örebro logs, plus at most one 120-group Freiburg spatial-likelihood diagnostic. No learner,
+    simulator, firmware, BLE, PPK2, hardware or open sweep.
   expected_decision: >-
-    Promote the predictive mechanism only if it closes meaningful oracle headroom under matched
-    work; independently admit or reject Örebro as the native task. Continue with the stronger route.
-  completed_preflight_correction: >-
-    The first clean execution stopped before any mechanism outcome because the provisional 3/5
-    inner boundary gave FREBNE and FRMERZ zero calibration innovations. A train-mask-only audit
-    showed that 4/5 retains all 41 stations with minima 362 calibration and 567 tune observations.
-    The matrix was refrozen at 4/5 rather than deleting stations or weakening the 32-observation
-    minimum; no event outcome, validation value or test value informed this correction.
-  predictive_boundary_after_debug: >-
-    The former 202609311--202609353 event seeds were consumed by two non-retained engineering
-    preflights. The retained method run uses previously absent seeds 202609361, 202609369,
-    202609377, 202609389 and 202609397, frozen with the code before execution. Freiburg outer-train
-    background remains consumed exploratory data and cannot support a fresh native-data claim.
+    Admit the native task if at least one causal feature has robust held-condition value under a
+    matched whole-arm baseline. Use the Freiburg diagnostic only to decide whether to retain the
+    synthetic route as a mechanistic control; do not promote a post-outcome diagnostic directly.
 
 method_sources:
   - url: https://arxiv.org/abs/1302.1616
@@ -232,14 +243,16 @@ latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-temporal-summary-fit-v1-20260903
   - autorole-p1r-spatial-event-temporal-summary-validation-v1-20260903
   - autorole-p1r-spatial-event-temporal-root-cause-train-v1-20260903
+  - autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
 
 hard_blockers: []
 independent_work_available:
-  - Freeze and run a train-only predictive belief/action-oracle decomposition against raw control.
   - Build and test the Örebro3DSEN adapter and a condition-held native-event task in parallel.
-  - Rank both routes by legitimate headroom, work accounting and fresh-boundary feasibility.
+  - Run one bounded Freiburg current-score spatial-likelihood root-cause diagnostic.
+  - Rank the native and synthetic routes by legitimate headroom, work and fresh-boundary feasibility.
 
 next_action: >-
-  Validate and commit the fixed predictive-state/oracle matrix, then run it once on the newly
-  frozen train-only event seeds. In parallel at the route level, implement the Örebro source-bound
-  adapter and condition-held split without opening a new research registry or claiming fresh data.
+  Validate and commit the retained predictive negative, then implement the Örebro source-bound
+  adapter and condition-held split. In the same checkpoint, freeze the bounded Freiburg spatial
+  likelihood diagnostic so the next comparison separates data/task mismatch from localization
+  failure rather than serially substituting another temporal model.
