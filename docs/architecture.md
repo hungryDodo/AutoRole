@@ -60,6 +60,15 @@ Build success, host simulation, and static accounting do not establish radio rel
 latency, energy, or task quality. Those require separately retained measurements, all of which are
 indexed in `EXPERIMENT_INDEX.jsonl`.
 
+## Deferred simulator visualization
+
+The planned demonstration is a client of the real simulator, not a second execution model. A
+versioned live/replay trace will expose the physical/sensing topology, modeled or measured radio
+topology, and actual paid information-flow topology in one coordinate system. Interventions will
+be queued at explicit causal cuts and recomputed by the simulator. Frontend work begins only after
+the selected scientific task, timing and accounting schema survive fresh confirmation; see
+[`simulator_visualization.md`](simulator_visualization.md).
+
 ## Retired material
 
 One-shot experiment modules, copied contracts, terminal registries, append-only planning logs,

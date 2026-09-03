@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T11:22:00-07:00"
+updated_at: "2026-09-03T12:30:00-07:00"
 status: ACTIVE
 phase: P1R_BATTLEDIM_CONTINUOUS_TASK_REWORK
 branch: research/p1-data-semantics-20260901
-head_at_state_update: ef34dd3e8b2907bc5c9094c5232cf14459f72fc7
+head_at_state_update: 2ca9792dad3a2baf9b1ae621d7800db4c9db70f2
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -199,6 +199,7 @@ research_findings:
     consequence: Include a fitted multivariate graph/state residual in the parallel matrix after task semantics are repaired, with the existing simple hop-decay decoder retained as a negative control.
 
 deferred_visual_demo:
+  roadmap: docs/simulator_visualization.md
   activation_gate: Build only after a task and simulator trace schema survive fresh confirmation; do not couple the current scientific result to a provisional UI.
   data_plane: The real simulator emits one versioned deterministic live/replay event stream; the browser never reconstructs hidden state or recomputes scientific outcomes.
   layers:
@@ -208,9 +209,10 @@ deferred_visual_demo:
   interaction: Play, pause, step, seek and speed control; layer opacity; node inspection; node/link/jammer interventions; deterministic baseline-versus-candidate views on the same dataset, seed and fault tape.
   live_metrics: Task quality, deadline failures, sensing/compute work, payload/TX/RX/listening, latency, state occupancy and recovery; show energy only when calibrated.
   import_boundary: Route real datasets through existing validated adapters and manifests; Gaussian fields remain synthetic/debug scenarios rather than evidence substitutes.
-  implementation_candidate: Python simulation service with WebSocket plus recorded replay; TypeScript UI using Cytoscape.js for graph layers and Three.js/WebGL for metric 3D and picking, selected only after a trace-schema prototype.
+  implementation_candidate: Python simulation service with WebSocket plus recorded replay; TypeScript/React UI using deck.gl for a shared-coordinate layer stack and Vega-Lite for linked metrics; add Cytoscape.js later only if an abstract graph view is genuinely useful.
   review_features: Assumption/provenance badges, causal-information inspector, scenario recording, color-blind palette, large-N level of detail, synchronized charts and exportable replay.
-  official_patterns: [https://www.nsnam.org/docs/release/3.33/models/ns-3-model-library.pdf, https://doc.omnetpp.org/omnetpp/manual/, https://js.cytoscape.org/index.html, https://threejs.org/docs/pages/Raycaster.html]
+  delivery_stages: [D0_trace_probe, D1_replay_viewer, D2_live_intervention, D3_dataset_comparison, D4_demo_polish]
+  official_patterns: [https://www2.nsnam.org/docs/release/3.44/models/ns-3-model-library.pdf, https://doc.omnetpp.org/omnetpp/manual/, https://deck.gl/docs, https://vega.github.io/vega-lite/docs/, https://fastapi.tiangolo.com/advanced/websockets/]
 
 supported_claims:
   - Parallel detector evaluation found a transferable native release task opportunity.
@@ -252,7 +254,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: battledim-continuous-multi-alarm-evaluator-v1
-  stage: POST_ROOT_CAUSE_DESIGN
+  stage: EVALUATOR_IMPLEMENTED_PARALLEL_MATRIX_PENDING
   primary_question: >-
     Can a chronological alarm stream distinguish new leaks under persistent overlapping leaks,
     with start-based delay, localization, false alarms and misses, before mechanism selection?
@@ -302,11 +304,12 @@ evidence_index:
 
 hard_blockers: []
 independent_work_available:
-  - Audit BattLeDIM data continuity, event roster, covariance and common-mode failure before changing methods.
-  - Research and rank hydraulic state estimation, graph residual and value-of-information controls.
-  - Build one parallel paired selector-by-decoder pilot only after the diagnostic freezes its cut and metrics.
+  - Build one bounded paired selector-by-decoder-by-detector matrix on the frozen continuous evaluator.
+  - Implement the primary-source pairwise pressure-residual/CUSUM diagnostic faithfully and label all-node access privileged.
+  - Use the matrix to separate data separability, decoder/statistic mismatch and selector/control failure before choosing a successor.
 
 next_action: >-
-  Validate, commit and push the BattLeDIM task-semantics evidence. Then implement and test the
-  chronological multi-alarm evaluator before fitting any new model; use the official matching
-  semantics as a reference but keep AutoRole task loss and work axes explicit. Keep 2019 unopened.
+  Freeze and implement a bounded BattLeDIM selector-by-decoder-by-detector matrix using the
+  chronological evaluator already committed. Fit only on the first eight 2018 events, retain every
+  grid row, evaluate the final six consumed 2018 events, and keep 2019 unopened. Commit and push the
+  method before execution, then retain and push the result/evidence checkpoint.

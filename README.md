@@ -22,6 +22,8 @@ the active research state.
 - [Test suites](tests/SUITES.md): unit, integration, hardware-host, and long-run layers.
 - [Cleanup summary](cleanup_review/CLEANUP_SUMMARY.md): current review handoff.
 - [Active research state](ACTIVE_RESEARCH_STATE.yaml): compact current claims, evidence IDs, and next experiment.
+- [Simulator visualization roadmap](docs/simulator_visualization.md): deferred live/replay,
+  three-layer topology and intervention demonstration, activated only after scientific closure.
 
 ## Repository map
 
