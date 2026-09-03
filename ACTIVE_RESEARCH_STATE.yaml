@@ -1,19 +1,20 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T05:18:00-07:00"
+updated_at: "2026-09-03T03:22:32-07:00"
 status: ACTIVE
-phase: P1R_TEMPORAL_DATA_SEMANTICS_ROOT_CAUSE_REWORK
+phase: P1R_PREDICTIVE_STATE_AND_NATIVE_EVENT_PARALLEL_RESEARCH
 branch: research/p1-data-semantics-20260901
-head: 1fff1ba8905155e878a24b6dedd1e19f9adaf6df
+head: 733c6c03d57cf5dc9480c6fa4806467e3f7324f4
 
 active_thesis: >-
   AutoRole seeks a defensible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
   compute, sleep or persistent responsibility. The frozen Freiburg EWMA/moment arm transferred
-  its communication efficiency but not its task gain. A direct audit found that the stateful
-  filter had been calibrated on independently resampled innovations whose lag-one correlation
-  was 0.002, while native validation innovations were strongly correlated at 0.600. The active
-  route therefore repairs temporal data semantics before judging the mechanism, while profiling
-  a genuinely labelled 27-node spatial gas-event source as an independent fallback.
+  its communication efficiency but not its task gain. A train-only root-cause matrix repaired
+  temporal dependence and compared six mechanisms plus two decoders on the same 120 cases. It
+  showed that smoothing suppresses false activation but loses to strong current-score causal
+  control, while current-score control remains far better than static policies. The active route
+  therefore replaces low-pass evidence with predictive belief/value-of-information mechanisms
+  and develops a genuinely labelled 27-node gas-event task in parallel.
 
 operating_method:
   mechanism_parallelism: >-
@@ -30,18 +31,18 @@ operating_method:
     human-only blocker appears.
 
 latest_decision:
-  result: PIVOT_REAL_LABELLED_EVENT_ROUTE_AFTER_ROOT_CAUSE_AUDIT
-  evidence_id: autorole-p1r-spatial-event-temporal-summary-validation-v1-20260903
-  raw_result: outputs/p1r_spatial/spatial_event_temporal_summary_validation_v1.json
-  raw_sha256: 5db204dba9f0ffa91d243628bf2c02c24f9c02fe2e0e9acb891e8829ac8a0edf
+  result: REJECT_SMOOTHING_MECHANISMS_PROMOTE_PREDICTIVE_STATE_AND_NATIVE_EVENT_TASK
+  evidence_id: autorole-p1r-spatial-event-temporal-root-cause-train-v1-20260903
+  raw_result: outputs/p1r_spatial/spatial_event_temporal_root_cause_train_v1.json
+  raw_sha256: cc052e6f930fd548bb7cfc42f85579181a04516a471070a8a71b8696b590fc7d
   scientific_reason: >-
-    The no-refit replay retained 2,160 arm rows over 240 paired groups. The preselected EWMA-3/4
-    cadence-8 spatial-moment arm gained only 1.708% over the strongest same-case whole raw
-    cadence-8 reference, passing 1/8 phases, 1/5 seeds and 0/3 cells. Exact-top-k EWMA and FIR-4
-    moment diagnostics reached 7.819% and 3.217%, below the 10% gate. The primary nevertheless
-    reduced pooled frame bytes 20.163% and actual scheduled listening 20.402%, and wrong-coordinate
-    and past-only node-lag controls were 31.285% and 19.215% worse. The failed transfer is therefore
-    a temporal calibration/task mismatch, not absence of spatial or timing information.
+    The 1,680-row train-only matrix retained all 120 paired groups. Contiguous calibration cut
+    EWMA false activation from 6.244% to 1.051%, but iid EWMA, contiguous EWMA, FIR-4, combined
+    Shewhart-EWMA and AR1-CUSUM still gained -4.396%, -11.059%, -22.259%, -3.787% and -11.623%
+    versus each case's strongest raw moment/exact reference. Combined evidence repaired 64.369
+    points of the aligned-onset deficit but passed 0/8 mean phases. Exact top-k did not rescue the
+    temporal mechanisms. Yet raw moment beat the stronger static/round context by 36.456%, so the
+    task has real adaptive opportunity; the missing ingredient is prediction, not more smoothing.
 
 root_cause_audit:
   native_validation_innovation_lag1_mean: 0.5999
@@ -55,6 +56,22 @@ root_cause_audit:
     background activation rate. The aligned onset phase also exposed EWMA inertia; later phases
     benefited after several event samples accumulated. The next fit must use contiguous train
     innovations and explicitly compare fast-onset plus slow-shift detectors.
+  corrected_train_matrix:
+    calibration_lag1_mean: 0.59129171
+    tune_lag1_mean: 0.42756255
+    iid_ewma_false_activation: 0.06243863
+    contiguous_ewma_false_activation: 0.01051463
+    mechanism_gain_vs_strong_raw:
+      iid_ewma: -0.04396194
+      contiguous_ewma: -0.11059320
+      contiguous_fir4: -0.22258580
+      combined_shewhart_ewma: -0.03786548
+      ar1_residual_cusum: -0.11623015
+    raw_moment_gain_vs_best_static_or_round: 0.36456170
+    conclusion: >-
+      Dependence repair fixed calibration selectivity but did not improve next-step spatial
+      selection. The dominant failure is temporal inertia and mechanism-decoder mismatch, while
+      a strong instantaneous causal controller already captures the synthetic event motion.
 
 orebro_source_profile:
   status: PROFILED_CANDIDATE_NOT_YET_ADMITTED
@@ -76,80 +93,87 @@ supported_claims:
   - Native coordinates and correct causal timing matter inside the Freiburg mechanism.
   - The validation failure is stable across EWMA moment, EWMA exact-top-k and FIR moment variants.
   - Stateful temporal calibration cannot be based on independently resampled time points here.
+  - The native train mask exposes two late-observing stations; a 4/5 inner boundary retains all 41.
+  - Current-score causal adaptation has substantial task value over static/round controls.
+  - Combined fast/slow evidence reduces onset damage but is not robust enough to beat raw control.
 
 rejected_claims:
   - The iid-resampled fit matrix predicts native temporal-filter ranking.
   - Frozen EWMA-3/4 moments provide phase/seed/cell-robust consumed-validation task gain.
   - Codec replacement alone repairs the transfer gap.
   - Communication efficiency alone is evidence for autonomous roles or system task superiority.
+  - Contiguous EWMA, FIR-4, combined Shewhart-EWMA or AR1-CUSUM beats strong raw causal control.
+  - Lower background false activation by itself predicts better reporter selection.
 
 unresolved_claims:
-  - Whether contiguous train calibration plus a combined fast/slow detector restores phase robustness.
-  - Whether an AR-residual change detector improves on raw and combined Shewhart-EWMA controls.
-  - Whether the Örebro 3D gas sensor network supplies usable native event/source labels and splits.
+  - Whether a train-fitted predictive belief/uncertainty scheduler beats current-score control.
+  - How much action-space and causal-global opportunity remains beyond the strong raw reference.
+  - Whether an Örebro condition-held native event task supports budgeted adaptive collaboration.
   - Whether any corrected mechanism survives an untouched temporal/deployment boundary.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Contiguous train calibration, not a new decoder, is the first required repair because it
-      preserves the autocorrelation seen by stateful filters.
+      The useful persistent state is a predictive posterior over event position/velocity and
+      uncertainty, not a low-pass anomaly magnitude.
     smallest_test: >-
-      Split the native Freiburg train innovations chronologically into calibration and tune blocks;
-      compare raw, contiguous EWMA/FIR, combined Shewhart-EWMA and AR-residual CUSUM on paired
-      tune events over all eight onset phases and three cells.
+      On the frozen train-only cases, compare current-score control with matched alpha-beta,
+      linear Kalman/information-gain and covariance-only exploration mechanisms, plus an illegal
+      target-step action oracle used only to measure remaining opportunity.
     stop_rule: >-
-      Reject a mechanism unless it beats the strongest raw cadence-8 whole arm by at least 10%,
-      passes at least 6/8 phases and preserves frame/listen nonincrease.
+      Reject predictive state if no causal mechanism gains at least 10% over the same whole raw
+      reference across at least 6/8 phases without increasing its matched communication work.
   - rank: 2
     hypothesis: >-
-      A combined fast-current/slow-state score repairs EWMA onset inertia while retaining persistent
-      event evidence between cadence boundaries.
+      Real plume onset, intermittency and source-height structure in Örebro create a stronger and
+      less artificial need for temporal features and adaptive spatial responsibility.
     smallest_test: >-
-      Include the combined Shewhart-EWMA mechanism in the same train-only matrix; do not run a
-      separate serial experiment.
+      Build a source-bound adapter and a condition-held split, then compare current concentration,
+      short-window variance and bout-frequency features named by the source paper under identical
+      sensing/reporting budgets.
     stop_rule: >-
-      Require improvement at aligned phase zero and no regression of worst-phase or false-trigger rate.
+      Stop if train-only features cannot beat strong static/current controls on held experiments or
+      if nominal grid coordinates cannot be defensibly mapped for the task.
   - rank: 3
     hypothesis: >-
-      A real labelled spatial gas plume offers stronger, non-invented task opportunity than a
-      synthetic event over weather innovations.
+      If the action oracle is close to raw control, the Freiburg synthetic capture metric is
+      saturated and should remain only a mechanism control rather than the primary paper task.
     smallest_test: >-
-      Profile the author-released Örebro3DSEN logs, sensor/source coordinates, event timing,
-      repetitions, rights and possible train/validation/test split without fitting an outcome model.
+      Compute the exact target-step top-k oracle and the strongest causal-global predictive bound
+      on the same 120 cases, decomposing action, causal-information and finite-codec gaps.
     stop_rule: >-
-      Admit only if at least 27 simultaneous fixed sensors, source/event metadata, multiple
-      independent runs and a defensible held-source or held-condition split are present.
+      Deprioritize Freiburg if the oracle offers less than 15% gain over raw or predictive controls
+      cannot recover at least two thirds of that gap.
 
 current_experiment:
-  id: freiburg-contiguous-temporal-semantics-fit-v1
+  id: predictive-belief-and-native-event-parallel-design-v1
   hypothesis: >-
-    Preserving native train dependence and combining immediate and accumulated evidence closes the
-    phase-zero inertia and iid-calibration gap without changing the spatial codec or work budget.
+    Predictive posterior state can improve next-step reporter placement where low-pass evidence
+    failed, while native plume intermittency may make temporal evidence valuable for the real task.
   information_set: >-
-    Contiguous Freiburg train innovations split before fitting; native coordinates, train-only
-    background calibration and synthetic tune events. Validation/test values, future event state
-    and hidden transport outcomes are forbidden.
+    Train-only Freiburg histories and public coordinates for causal mechanisms; target-step truth
+    only for an admission-ineligible oracle. Örebro experiment labels are evaluator-only and the
+    split is frozen by source condition before any feature comparison.
   parallel_mechanisms:
-    - raw_current_control
-    - iid_resampled_ewma_negative_control
-    - contiguous_ewma
-    - contiguous_fir4
-    - combined_shewhart_ewma
-    - ar1_residual_two_sided_cusum
+    - raw_current_matched_control
+    - alpha_beta_position_velocity_belief
+    - kalman_information_gain_scheduler
+    - covariance_only_exploration_control
+    - illegal_target_step_action_oracle
+    - orebro_current_variance_and_bout_feature_family
   primary_metrics:
     - full_active_step_loss_and_whole_raw_reference_gain
     - per_phase_seed_cell_full_denominators
-    - background_trigger_rate_and_lag1_dependence
+    - posterior_position_error_and_action_space_opportunity
     - frame_bytes_actual_and_potential_receive_windows
     - onset_response_delay_and_reporter_churn
   maximum_pilot_cost: >-
-    One deterministic train-only paired matrix plus one source-structure profile. No validation
-    refit, test outcomes, large sweep, learner, simulator, firmware, BLE, PPK2 or hardware.
+    One deterministic train-only predictive matrix and one source-bound native-event adapter pilot.
+    No validation/test opening, large sweep, learner, simulator, firmware, BLE, PPK2 or hardware.
   expected_decision: >-
-    If a corrected mechanism passes train-only tune gates, freeze it and replay consumed validation
-    once. In parallel, admit or reject Örebro3DSEN as the next native labelled spatial-event source.
-  preflight_correction: >-
+    Promote the predictive mechanism only if it closes meaningful oracle headroom under matched
+    work; independently admit or reject Örebro as the native task. Continue with the stronger route.
+  completed_preflight_correction: >-
     The first clean execution stopped before any mechanism outcome because the provisional 3/5
     inner boundary gave FREBNE and FRMERZ zero calibration innovations. A train-mask-only audit
     showed that 4/5 retains all 41 stations with minima 362 calibration and 567 tune observations.
@@ -157,6 +181,12 @@ current_experiment:
     minimum; no event outcome, validation value or test value informed this correction.
 
 method_sources:
+  - url: https://arxiv.org/abs/1302.1616
+    supports: Generalized information gain gives a principled myopic sensor-selection rule for Kalman tracking under separable constraints.
+  - url: https://jmlr.org/papers/v9/krause08a.html
+    supports: GP mutual-information sensor selection provides bounded greedy spatial coverage and robustness controls.
+  - url: https://doi.org/10.1016/j.snb.2019.127309
+    supports: The Örebro 27-node 3D gas study reports variance and bout frequency as stronger localization features than mean concentration.
   - url: https://doi.org/10.1080/00401706.1990.10484583
     supports: Combined Shewhart-EWMA protects against both large immediate and small sustained shifts.
   - url: https://doi.org/10.1080/00224065.2002.11980145
@@ -173,14 +203,15 @@ latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-temporal-evidence-fit-v1-20260903
   - autorole-p1r-spatial-event-temporal-summary-fit-v1-20260903
   - autorole-p1r-spatial-event-temporal-summary-validation-v1-20260903
+  - autorole-p1r-spatial-event-temporal-root-cause-train-v1-20260903
 
 hard_blockers: []
 independent_work_available:
-  - Run the frozen parallel train-only fast/slow detector matrix from its clean method commit.
-  - Independently recompute the data/phase/mechanism/decoder/static/work root-cause contrasts.
-  - Build an Örebro3DSEN source-bound adapter and condition-held task only if Freiburg fails its gate.
+  - Freeze and run a train-only predictive belief/action-oracle decomposition against raw control.
+  - Build and test the Örebro3DSEN adapter and a condition-held native-event task in parallel.
+  - Rank both routes by legitimate headroom, work accounting and fresh-boundary feasibility.
 
 next_action: >-
-  Commit the contiguous-train semantics, six-mechanism paired matrix, tests and Örebro source
-  profile. Execute the one bounded train-only matrix from that clean commit, audit every root-cause
-  axis, index the result, and immediately choose validation replay or the native-event adapter.
+  Commit the indexed temporal root-cause result. Then implement the minimal predictive-state/oracle
+  matrix and Örebro source adapter as two independent work streams, run focused tests, and execute
+  the smallest paired pilots without opening Freiburg validation/test or claiming fresh Örebro data.
