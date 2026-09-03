@@ -67,8 +67,12 @@ def validate_temporal_root_cause_config(config: Mapping[str, Any]) -> dict[str, 
         or data.get("outer_split") != "train_only"
         or data.get("preserve_native_time_order") is not True
         or data.get("temporal_state_reset_at_inner_boundary") is not True
-        or data.get("calibration_fraction") != {"numerator": 3, "denominator": 5}
+        or data.get("calibration_fraction") != {"numerator": 4, "denominator": 5}
         or int(data.get("minimum_rows_per_inner_block", 0)) != 64
+        or int(data.get("minimum_observed_innovations_per_node_per_inner_block", 0)) != 32
+        or not str(data.get("split_selection_basis", "")).startswith(
+            "Train-mask-only availability preflight."
+        )
         or float(data.get("clip_abs_innovation_sigma", 0.0)) != 4.0
         or int(data.get("validation_rows_used", -1)) != 0
         or int(data.get("test_rows_used", -1)) != 0

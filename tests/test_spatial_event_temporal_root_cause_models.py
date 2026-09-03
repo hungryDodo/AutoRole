@@ -12,7 +12,7 @@ from autorole.data.spatial_event_temporal_root_cause_models import (
 
 
 def _source() -> PreparedSpatialSource:
-    steps, nodes = 240, 6
+    steps, nodes = 400, 6
     rng = np.random.default_rng(91)
     raw = np.zeros((steps, nodes), dtype=np.float64)
     noise = rng.normal(scale=0.6, size=raw.shape)
@@ -42,8 +42,8 @@ def _source() -> PreparedSpatialSource:
 def test_contiguous_blocks_keep_order_and_fit_only_the_prefix() -> None:
     source = _source()
     blocks = materialize_contiguous_temporal_blocks(source)
-    assert len(blocks.calibration_steps) == 144
-    assert len(blocks.tune_steps) == 96
+    assert len(blocks.calibration_steps) == 320
+    assert len(blocks.tune_steps) == 80
     assert blocks.calibration_steps[-1] + 1 == blocks.tune_steps[0]
     assert blocks.diagnostics["validation_rows_used"] == 0
     assert blocks.diagnostics["test_rows_used"] == 0
@@ -51,7 +51,7 @@ def test_contiguous_blocks_keep_order_and_fit_only_the_prefix() -> None:
     assert blocks.diagnostics["tune_lag_one_mean"] > 0.5
 
     poisoned = _source()
-    poisoned.train_raw_innovations[200:] = 1.0e6
+    poisoned.train_raw_innovations[350:] = 1.0e6
     repeated = materialize_contiguous_temporal_blocks(poisoned)
     assert np.array_equal(blocks.calibration_background, repeated.calibration_background)
 
@@ -89,8 +89,15 @@ def test_iid_negative_control_is_keyed_by_source_node_across_density_subsets() -
 
 def test_observed_nonfinite_contiguous_innovation_fails_closed() -> None:
     source = _source()
-    source.train_raw_innovations[200, 1] = np.inf
+    source.train_raw_innovations[350, 1] = np.inf
     with np.testing.assert_raises_regex(ValueError, "must be finite"):
+        materialize_contiguous_temporal_blocks(source)
+
+
+def test_inner_split_rejects_a_late_station_before_model_fitting() -> None:
+    source = _source()
+    source.train_pair_available[:330, 2] = False
+    with np.testing.assert_raises_regex(ValueError, "undercovers"):
         materialize_contiguous_temporal_blocks(source)
 
 

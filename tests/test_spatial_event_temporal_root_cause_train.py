@@ -33,7 +33,7 @@ TASK = yaml.safe_load((
 
 
 def _source() -> PreparedSpatialSource:
-    nodes, train_steps, tune_placeholder = 41, 240, 80
+    nodes, train_steps, tune_placeholder = 41, 400, 80
     rng = np.random.default_rng(10)
     coords = rng.normal(size=(nodes, 2)) * 20.0
     raw = np.zeros((train_steps, nodes), dtype=np.float64)
@@ -64,6 +64,9 @@ def test_config_freezes_parallel_mechanisms_decoders_and_train_only_boundary() -
     assert value["paired_matrix"]["expected_arm_rows"] == 1680
     assert len(ARMS) == 14
     assert value["data_semantics"]["outer_split"] == "train_only"
+    assert value["data_semantics"]["calibration_fraction"] == {
+        "numerator": 4, "denominator": 5,
+    }
     assert value["boundaries"]["validation_or_test_used"] is False
 
     changed = copy.deepcopy(value)

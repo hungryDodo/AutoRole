@@ -77,8 +77,9 @@ def _lag_one_by_node(values: np.ndarray, available: np.ndarray) -> np.ndarray:
 
 
 def materialize_contiguous_temporal_blocks(
-    source: PreparedSpatialSource, *, calibration_numerator: int = 3,
+    source: PreparedSpatialSource, *, calibration_numerator: int = 4,
     calibration_denominator: int = 5, clip_abs: float = 4.0,
+    minimum_observed_per_node: int = 32,
 ) -> ContiguousTemporalBlocks:
     raw = source.train_raw_innovations
     available = source.train_pair_available
@@ -93,6 +94,9 @@ def materialize_contiguous_temporal_blocks(
         or raw.shape[1] != len(source.node_ids) or np.any(np.diff(steps) != 1)
         or not 0 < calibration_numerator < calibration_denominator
         or not np.isfinite(clip_abs) or clip_abs <= 0.0
+        or isinstance(minimum_observed_per_node, bool)
+        or not isinstance(minimum_observed_per_node, int)
+        or minimum_observed_per_node < 32
     ):
         raise ValueError("contiguous temporal train arrays or split changed")
     if not np.all(np.isfinite(raw[available])):
@@ -100,6 +104,13 @@ def materialize_contiguous_temporal_blocks(
     cut = len(raw) * calibration_numerator // calibration_denominator
     if cut < 64 or len(raw) - cut < 64:
         raise ValueError("contiguous temporal split has fewer than 64 rows per block")
+    calibration_counts = np.sum(available[:cut], axis=0)
+    tune_counts = np.sum(available[cut:], axis=0)
+    if (
+        np.any(calibration_counts < minimum_observed_per_node)
+        or np.any(tune_counts < minimum_observed_per_node)
+    ):
+        raise ValueError("contiguous temporal split undercovers a selected node")
     normalized = np.zeros_like(raw)
     centers, scales = [], []
     for node in range(raw.shape[1]):
@@ -125,6 +136,8 @@ def materialize_contiguous_temporal_blocks(
         "validation_rows_used": 0,
         "calibration_available_fraction": float(np.mean(calibration_mask)),
         "tune_available_fraction": float(np.mean(tune_mask)),
+        "minimum_calibration_observed_per_node": int(np.min(calibration_counts)),
+        "minimum_tune_observed_per_node": int(np.min(tune_counts)),
         "calibration_lag_one_mean": float(np.mean(calibration_lag)),
         "calibration_lag_one_median": float(np.median(calibration_lag)),
         "tune_lag_one_mean": float(np.mean(tune_lag)),

@@ -279,6 +279,11 @@ def run_temporal_root_cause_train(
         source, calibration_numerator=int(fraction["numerator"]),
         calibration_denominator=int(fraction["denominator"]),
         clip_abs=float(config["data_semantics"]["clip_abs_innovation_sigma"]),
+        minimum_observed_per_node=int(
+            config["data_semantics"][
+                "minimum_observed_innovations_per_node_per_inner_block"
+            ]
+        ),
     )
     tune_source = replace(
         source, native_background=blocks.tune_background,

@@ -23,8 +23,13 @@ data_semantics:
   preserve_native_time_order: true
   innovation_pair: consecutive_observed_rows_only
   temporal_state_reset_at_inner_boundary: true
-  calibration_fraction: {numerator: 3, denominator: 5}
+  calibration_fraction: {numerator: 4, denominator: 5}
   minimum_rows_per_inner_block: 64
+  minimum_observed_innovations_per_node_per_inner_block: 32
+  split_selection_basis: >-
+    Train-mask-only availability preflight. The former three-fifths boundary preceded the first
+    valid innovations of FREBNE and FRMERZ; four-fifths retains all 41 train-selected stations
+    with at least 362 calibration and 567 tune innovations without reading event outcomes.
   normalization: calibration_prefix_median_and_mad
   clip_abs_innovation_sigma: 4.0
   validation_rows_used: 0

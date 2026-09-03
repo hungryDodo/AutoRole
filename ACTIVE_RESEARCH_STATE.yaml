@@ -149,6 +149,12 @@ current_experiment:
   expected_decision: >-
     If a corrected mechanism passes train-only tune gates, freeze it and replay consumed validation
     once. In parallel, admit or reject Örebro3DSEN as the next native labelled spatial-event source.
+  preflight_correction: >-
+    The first clean execution stopped before any mechanism outcome because the provisional 3/5
+    inner boundary gave FREBNE and FRMERZ zero calibration innovations. A train-mask-only audit
+    showed that 4/5 retains all 41 stations with minima 362 calibration and 567 tune observations.
+    The matrix was refrozen at 4/5 rather than deleting stations or weakening the 32-observation
+    minimum; no event outcome, validation value or test value informed this correction.
 
 method_sources:
   - url: https://doi.org/10.1080/00401706.1990.10484583
