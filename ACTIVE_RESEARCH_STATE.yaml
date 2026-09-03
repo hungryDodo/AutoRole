@@ -1,285 +1,260 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T04:58:45-07:00"
+updated_at: "2026-09-03T07:35:00-07:00"
 status: ACTIVE
-phase: P1R_NATIVE_CALIBRATED_EVIDENCE_AND_SPATIAL_LIKELIHOOD_REWORK
+phase: P1R_NATIVE_CHANGE_DETECTION_TASK_ADMISSION
 branch: research/p1-data-semantics-20260901
-head: c22088650209515ee05dd0cb024186b35c80e25b
+head_at_state_update: 340dac708428eba30eb169f40dcdfda6fa55f549
 
 active_thesis: >-
-  AutoRole seeks a defensible mechanism by which homogeneous resource-constrained nodes use
+  AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
-  compute, sleep or persistent responsibility. The first native Örebro matrix rejects a
-  last-value score/probe selector: its train error was 0.538 grid cells but rose 2.788x under two
-  unseen source cells, while a variance static arm and a bout round-robin cache nearly saturated
-  the two validation cases. The split and literature localize the next question to per-node MOX
-  calibration, accumulated plume evidence and source-location transfer rather than another cache
-  decay. These mechanisms will be compared together on train-only held-condition folds while the
-  bounded Freiburg spatial-likelihood diagnostic proceeds independently. A persistent role claim
-  remains conditional on a mechanism that survives matched task and work controls.
+  compute, sleep, or persistent responsibility. Two parallel root-cause matrices now reject
+  source-cell/field localization as the immediate task: changing only the Freiburg spatial
+  decoder did not recover the hidden-center gap, and an Örebro factorial calibration/likelihood
+  matrix could not select a mechanism that transferred from two train source cells to two unseen
+  validation cells. Native MOX release/change detection is now the active task-admission route.
+  It directly follows the data dynamics and literature, avoids forcing poorly covered location
+  labels, and creates a legitimate communication-versus-detection-delay problem. A role claim
+  remains conditional on later matched evidence that persistent state is necessary.
 
 operating_method:
   mechanism_parallelism: >-
-    Compare a small set of scientifically distinct mechanisms on identical splits, events,
-    budgets, topology and keyed transport. Freeze the primary before each evaluation boundary;
-    diagnostics cannot become post-outcome replacements.
+    Compare several scientifically distinct mechanisms on identical experiment splits, current
+    information cuts, report budgets, and metrics. Fit and freeze before each evaluation boundary.
+    A post-outcome diagnostic can explain a result but cannot replace the selected primary arm.
   root_cause_first: >-
-    Attribute every failure across data dependence, task opportunity, information timing,
-    detector state, spatial codec/control and work. Repair the first demonstrated mismatch
-    instead of serially swapping algorithms.
+    After every negative result, separately test data coverage/dependence, task opportunity,
+    timing, detector state, decoder/reporting policy, comparator fairness, metric denominator,
+    and work accounting. Repair the first demonstrated mismatch before adding capacity.
   research_loop: >-
     Evaluate, extract insight, research primary sources, run the smallest paired discriminator,
-    preserve positive and negative evidence in the single index, commit and continue unless a
-    human-only blocker appears.
+    retain positive and negative evidence in EXPERIMENT_INDEX.jsonl, commit, and continue unless
+    a human-only blocker appears.
 
-latest_decision:
-  result: REJECT_LAST_VALUE_SCORE_PROBE_PROMOTE_SENSOR_CALIBRATION_AND_EVIDENCE_ACCUMULATION_REWORK
-  evidence_id: autorole-p1r-orebro-native-event-feature-pilot-v1-20260903
-  raw_result: outputs/p1r_orebro/orebro_native_event_feature_pilot_v1.json
-  raw_sha256: 3b2dc595bb8550ab09a4187f6e5e6d382fc83f5c7af8280697ff56833562aa34
-  scientific_reason: >-
-    Across four native features, two windows, two report budgets and three control families, the
-    train-selected 300-second variance/K5 score-probe arm reached 1.128 and 1.874 validation grid
-    error versus casewise whole references of 0.083 and 0.000. It was 90.334% worse than its own
-    strongest static/round control despite identical all-node sensing and report-byte budgets.
-    Five of six train experiments share C101, only two train cells exist, and both validation cells
-    are unseen; train error therefore understated a 2.788x condition-transfer failure. A
-    300-second bout map remains informative, but raw cross-node scores and last-value replacement
-    are not transferable. Test experiments 4 and 10 remain unopened.
+latest_decisions:
+  freiburg_spatial_decoder:
+    status: CLOSE_SPATIAL_DECODER_ONLY_REWORK_RETAIN_STATE_OR_TASK_GAP
+    evidence_id: autorole-p1r-spatial-event-spatial-likelihood-train-v1-20260903
+    raw_result: outputs/p1r_spatial/spatial_event_spatial_likelihood_train_v1.json
+    raw_sha256: 7d6bd3b14612cc3cd27a9e648b577238a2371877e2942c81f8ee58682b4eac98
+    design:
+      paired_groups: 120
+      arms: 8
+      rows: 960
+      seeds: 5
+      onset_phases: 8
+      density_budget_cells: 3
+    result:
+      weighted_centroid_gain: -0.09299030
+      weighted_medoid_gain: -0.13599757
+      gaussian_template_gain: -0.46808437
+      pure_rank_distance_gain: -0.51553523
+      native_rank_distance_gain: -0.61370694
+      native_node_bias_rank_gain: -0.44708890
+      privileged_current_center_gain: 0.47637425
+      privileged_positive_cases: 120
+    insight: >-
+      The oracle opportunity is real, but changing the spatial estimator behind the identical
+      current top-K payload makes the task worse. Direct high-response-node capture is more robust
+      than estimating a center and projecting it back into future reporter nodes. Decoder-only
+      tuning is closed; the remaining gap lies in state, observation, or task semantics.
+  orebro_spatial_likelihood:
+    status: >-
+      CLOSE_TRAIN_SELECTABLE_LOCALIZATION_RETAIN_POST_OUTCOME_DIAGNOSTIC_PIVOT_CHANGE_DETECTION
+    evidence_id: autorole-p1r-orebro-spatial-likelihood-root-cause-v1-20260903
+    raw_result: outputs/p1r_orebro/orebro_spatial_likelihood_root_cause_v1.json
+    raw_sha256: 78c795b8df3d09a8fc8896a5017a197af10cb03185d7ec1873732c21f1af559d
+    design:
+      candidate_specs: 216
+      control_specs: 48
+      axes: [feature, window, reporter_budget, calibration, spatial_model, evidence_state]
+      cross_fit: leave_one_whole_train_experiment_out
+      train_experiments: [1, 2, 3, 6, 8, 9]
+      consumed_validation_experiments: [5, 7]
+      unopened_test_experiments: [4, 10]
+    selected_candidate: population_variance:w30:k5:robust_z:rank_distance_d2_node_bias:cumulative
+    selected_reference: mean_concentration:w30:k5:exact_train_static_argmax_current
+    result:
+      candidate_cross_fit_error: 1.06919407
+      reference_cross_fit_error: 0.93179942
+      cross_fit_gain: -0.14745089
+      candidate_validation_error: 1.64735927
+      reference_validation_error: 0.81235962
+      validation_gain: -1.02786947
+      positive_validation_experiments: 0
+      validation_experiment_gains: [-1.07668688, -1.00200172]
+      compute_proxy_ratio: 3.65541198
+      best_post_outcome_candidate_error: 0.53259615
+      best_post_outcome_gain_vs_its_matched_reference: 0.17999749
+      best_post_outcome_control_error: 0.46554197
+    insight: >-
+      Calibration is not the sole failure: raw, robust-z, and baseline-tail variants all fail
+      selection transfer. Bout and cumulative evidence are strongest on average, and different
+      post-outcome mechanisms can fit each held condition, but train has only C101 and C210 with
+      five of six experiments at C101; C110 and C102 validation labels are unseen and plume maps
+      vary with strength, airflow, and source height. A larger learner would amplify an
+      unidentifiable condition/location mapping. Preserve the diagnostic and change the task.
 
-root_cause_audit:
-  native_validation_innovation_lag1_mean: 0.5999
-  iid_resampled_fit_innovation_lag1_mean: 0.0019
-  native_background_ewma_trigger_fraction: 0.1102
-  iid_resampled_background_ewma_trigger_fraction: 0.0476
-  onset_phase_gain_range: [-0.26345064, 0.10507108]
-  interpretation: >-
-    Independent resampling destroyed the dependence that a stateful detector consumes. It made
-    temporal filtering look like a false-trigger suppressor on fit data, then doubled its native
-    background activation rate. The aligned onset phase also exposed EWMA inertia; later phases
-    benefited after several event samples accumulated. The next fit must use contiguous train
-    innovations and explicitly compare fast-onset plus slow-shift detectors.
-  corrected_train_matrix:
-    calibration_lag1_mean: 0.59129171
-    tune_lag1_mean: 0.42756255
-    iid_ewma_false_activation: 0.06243863
-    contiguous_ewma_false_activation: 0.01051463
-    mechanism_gain_vs_strong_raw:
-      iid_ewma: -0.04396194
-      contiguous_ewma: -0.11059320
-      contiguous_fir4: -0.22258580
-      combined_shewhart_ewma: -0.03786548
-      ar1_residual_cusum: -0.11623015
-    raw_moment_gain_vs_best_static_or_round: 0.36456170
-    conclusion: >-
-      Dependence repair fixed calibration selectivity but did not improve next-step spatial
-      selection. The dominant failure is temporal inertia and mechanism-decoder mismatch, while
-      a strong instantaneous causal controller already captures the synthetic event motion.
-  predictive_engineering_preflight:
-    status: CONSUMED_METHOD_DEBUG_NOT_RETAINED_AS_DECISION_EVIDENCE
-    same_cadence_opportunity:
-      privileged_current_truth_center_mean_gain: 0.45953196
-      illegal_cadence_action_oracle_mean_gain: 0.96689191
-      positive_cases_each: 120
-    first_ungated_failure: >-
-      Alpha-beta and Kalman state crossed inactive gaps and followed background moments; their
-      mean position errors were 4.72 and 3.49 event sigma even though an active raw moment had
-      median error 0.38 sigma. The failure localized stale cross-event state rather than absence
-      of action-space opportunity.
-    rejected_aggregate_gate: >-
-      A background-only 95th-percentile aggregate-strength threshold reduced moment and top-k
-      candidates to static fallback and drove position-only gains to -81.40% and -78.11%. It is
-      rejected; the frozen successor reuses only the existing per-node trigger and resets state
-      exactly when the delivered summary is empty.
-    codec_finding: >-
-      The strongest raw reference frequently uses exact tree top-k, which was both more accurate
-      and cheaper than the nine-byte moment in the prior matrix. Main predictive candidates now
-      share exact top-k accounting; one moment candidate remains solely as a codec contrast.
-  retained_predictive_matrix:
-    row_count: 1560
-    paired_comparison_count: 480
-    candidate_gain_vs_strong_raw:
-      alpha_beta_exact_topk: 0.01808756
-      kalman_nearest_exact_topk: 0.02852962
-      kalman_expected_capture_exact_topk: 0.03940243
-      kalman_information_gain_exact_topk: 0.03905446
-    position_only_exact_topk_gain: 0.04471171
-    privileged_current_truth_center_gain: 0.47064360
-    illegal_cadence_action_oracle_gain: 0.96099970
-    best_candidate_frame_and_listen_reduction: [-0.08208733, -0.10548528]
-    conclusion: >-
-      Prediction helps mainly when onset aligns with the cadence cut and does not transfer
-      robustly across phase/seed/cell. Position-only selection beats every persistent predictor.
-      The large true-center gap localizes remaining opportunity to observation/localization, while
-      information gain is not causally testable because selected rich measurements never update
-      future belief. Farther predicted assignments also increase path work.
-
-orebro_source_profile:
-  status: ADMITTED_NATIVE_SOURCE_CONSUMED_DEVELOPMENT_REWORK
-  pinned_commit: d5a55a0fc5e77b95456fbb7be62bc8154508dbee
-  archive_sha256: 502997e66ebaa49ecf186b9751f3d040ac9c78bf33450df53bb8934de4e9e21e
-  observed_structure: >-
-    Ten independent logs contain 27 synchronized calibrated-ppm channels on a nominal 3x3x3
-    grid, 11,892--15,239 finite rows per log, and source/location/airflow condition metadata.
-  label_resolution: >-
-    Use the later full paper's 600-second baseline followed by 5,400-second release; retain the
-    earlier conference paper's conflicting 15-minute baseline statement as a source caveat.
+root_cause_conclusion:
+  data: >-
+    Örebro provides ten native source-condition experiments but only two train source cells and
+    strong airflow/strength/height dependence. This is inadequate for selecting a transferable
+    27-class localization mechanism without opening the two tests or inventing labels.
+  task: >-
+    Source-cell localization is condition-confounded. Native release onset at 600 s is labelled in
+    every experiment and is a defensible change-detection target, provided the policy receives no
+    protocol clock and every pre-onset alarm and missed detection remains in the denominator.
+  mechanism: >-
+    Temporal accumulation helps post-outcome Örebro diagnostics, whereas same-cut spatial
+    likelihood does not help Freiburg. The next mechanism should therefore maintain local
+    sequential belief/change statistics and communicate information change, not absolute score.
+  control: >-
+    The next matrix must include train-fitted static K, deterministic round-robin K, full all-node
+    causal detection, local GLR/CUSUM, exponential-trend evidence, and posterior-divergence
+    censoring under matched average report budgets.
   boundary: >-
-    All outcomes were structurally profiled, derived cell centers cannot support meter error, and
-    five mixed TGS models preclude a homogeneous-raw-hardware claim. The source-bound adapter uses
-    nominal Cxyz cells, opens train plus consumed validation, and keeps tests 4 and 10 closed.
-  retained_pilot:
-    matrix_rows: 96
-    selector_fit_rows: 192
-    selected_train_error_grid_cells: 0.53843062
-    selected_validation_error_grid_cells: 1.50133111
-    train_to_validation_ratio: 2.78834644
-    same_feature_dynamic_gain: -0.90333824
-    validation_candidate_errors: [1.12832591, 1.87433631]
-    validation_casewise_reference_errors: [0.08318903, 0.0]
-    best_all_node_feature: bout_frequency_300_seconds
-    best_all_node_validation_error_grid_cells: 0.78581576
-    conclusion: >-
-      Reject last-value score/probe selection. Static and stale round-robin evidence can be much
-      stronger under unseen locations, so next isolate per-node calibration, evidence accumulation
-      and location-balanced fitting before opening either test experiment.
+    Current evidence does not establish native active sensing, measured radio/energy/latency,
+    homogeneous raw sensors, learner, simulator, firmware, hardware, role necessity, or deployment.
+
+research_findings:
+  - source: https://doi.org/10.3390/s121216404
+    finding: >-
+      An Örebro team evaluated online Gaussian GLR change detection for distant MOX source
+      intensity/compound/mixture changes and sensor selection using relevance and redundancy.
+    consequence: >-
+      Include an online GLR and a train-fitted static sensor subset as strong native baselines.
+  - source: https://doi.org/10.3390/s130607323
+    finding: >-
+      TREFEX models MOX response as asymmetric piecewise exponentials and outperformed GLR in the
+      authors' experiments, but the published formulation uses whole-signal trend fitting.
+    consequence: >-
+      Test a bounded causal exponential-trend statistic; keep full TREFEX as an offline diagnostic,
+      never present it as deployable same-cut evidence.
+  - source: https://doi.org/10.1109/TCNS.2016.2598250
+    finding: >-
+      Adaptive censoring plus fusion-center CuSum gives a principled detection-delay versus
+      communication-rate comparator, under stronger iid/simultaneous-change assumptions.
+    consequence: >-
+      Port the censoring concept but explicitly test plume subset activation, temporal dependence,
+      and condition transfer rather than assuming the theorem applies.
+  - source: https://arxiv.org/abs/1902.09825
+    finding: >-
+      Event-triggered distributed Bayes filtering transmits when KL divergence between a local
+      posterior and its predicted last-transmitted reference exceeds a threshold.
+    consequence: >-
+      Compare posterior-divergence reporting with raw-threshold reporting at matched report rate.
 
 supported_claims:
-  - Temporal summary compression consistently reduces analytic frame and receive-window work.
-  - Native coordinates and correct causal timing matter inside the Freiburg mechanism.
-  - Stateful temporal calibration cannot be based on independently resampled time points here.
-  - The native train mask exposes two late-observing stations; a 4/5 inner boundary retains all 41.
-  - Current-score causal adaptation has substantial task value over static/round controls.
-  - Current hidden event position exposes 47.064% opportunity beyond the strongest raw control.
-  - Predicted farther assignments increase path work even when their uplink codec is identical.
-  - Örebro 300-second bout frequency is the strongest tested current all-node native feature.
-  - Static variance and stale round-robin bout evidence can localize individual held conditions.
-  - Continuous bout state requires continuous local sensing; the current K budget is reporting only.
+  - Freiburg retains a large privileged same-cut opportunity, but none of six spatial decoder replacements captures it.
+  - Örebro bout frequency and accumulated evidence contain condition-dependent native plume structure.
+  - Source-cell-balanced cross-fit is materially different from averaging five repeated C101 experiments.
+  - Exact static and stale round-robin controls can outperform a train-selected dynamic mechanism.
+  - Parallel mechanism matrices reveal interactions that serial method replacement would hide.
 
 rejected_claims:
-  - The iid-resampled fit matrix predicts native temporal-filter ranking.
-  - Frozen EWMA-3/4 moments provide phase/seed/cell-robust consumed-validation task gain.
-  - Codec replacement alone repairs the transfer gap.
-  - Communication efficiency alone is evidence for autonomous roles or system task superiority.
-  - Contiguous EWMA, FIR-4, combined Shewhart-EWMA or AR1-CUSUM beats strong raw causal control.
-  - Alpha-beta or linear-Kalman position/velocity state beats strong current-score control here.
-  - Myopic information gain has value when selected measurements do not update the next belief.
-  - Further Kalman parameter tuning is the highest-information successor.
-  - A last-value score-plus-oldest-probe selector transfers to unseen Örebro source cells.
-  - The first Örebro pilot demonstrates reduced sensing, meter localization or homogeneous sensors.
+  - A weak spatial decoder proves there is no causal opportunity.
+  - Per-node scaling alone repairs Örebro source-cell transfer.
+  - The tested source-cell localization task justifies opening Örebro experiments 4 and 10.
+  - Post-outcome perfect per-case mechanisms are selectable or deployable evidence.
+  - More model capacity is the next rational response to condition/location confounding.
 
 unresolved_claims:
-  - Whether train-calibrated per-node plume evidence transfers across Örebro source cells.
-  - Whether accumulated likelihood can beat strong static and stale round-robin reporting controls.
-  - Whether robust spatial likelihood closes Freiburg's current observation-localization gap.
-  - Whether a task with action-dependent future belief supports genuine value-of-information control.
-  - Whether any corrected mechanism survives an untouched temporal/deployment boundary.
+  - Whether native release onset is causally detectable across held source conditions at low false-alarm rate.
+  - Whether local posterior-divergence or adaptive censoring beats static and round-robin reporting at matched bytes.
+  - Whether a slow persistent resource/responsibility state improves detection stability beyond a matched direct controller.
+  - Whether a validated native detector later supports active sensing rather than reporting-only adaptation.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Mixed MOX response/noise scales and target-imbalanced fitting, rather than absent native
-      plume information, cause the Örebro transfer failure. Train-baseline per-node surprise plus
-      accumulated evidence should generalize better than raw last values.
+      Native onset is transferable because it depends on within-node change rather than absolute
+      location mapping; GLR/CUSUM and exponential-trend evidence should survive unseen conditions.
     smallest_test: >-
-      On train experiments only, compare raw, per-node robust standardized and baseline-tail
-      evidence for mean/variance/bouts, crossed with last value, running maximum and decayed
-      log-evidence caches under leave-condition/source-cell-out scoring and identical K/bytes.
+      Source-cell-balanced leave-one-train-experiment-out full-map detectability matrix with all
+      pre-onset alarms, censored post-onset delays, no protocol clock, and fixed train thresholds.
     stop_rule: >-
-      Do not open tests 4/10 unless one frozen mechanism beats strong whole static/round controls
-      across train-held conditions and the already-consumed validation cases without per-case fit.
+      Do not add reporting control if no detector beats trivial/no-alarm and baseline-rate controls
+      with acceptable false alarms across every held train condition.
   - rank: 2
     hypothesis: >-
-      Freiburg's residual headroom is chiefly a current spatial likelihood problem, not a
-      position/velocity forecasting problem.
+      When onset is detectable, local posterior-divergence censoring reports the informative
+      subset earlier than static or round-robin K at the same average payload budget.
     smallest_test: >-
-      On the same consumed 120 groups, compare weighted centroid/top-k, robust trimmed or geometric
-      location and an RBF/template MAP estimate with identical current-score input and codec.
+      Cross GLR/CUSUM, exponential-trend, and Bernoulli-posterior/KL triggers with static K and
+      round-robin K on identical native blocks and train-frozen rate thresholds.
     stop_rule: >-
-      Close the diagnostic if no robust likelihood method recovers a meaningful fraction of the
-      47.064% hidden-center gap across phases/seeds/cells.
+      Reject the adaptive reporter if detection delay or miss rate fails, any false-alarm
+      denominator is dropped, or payload count exceeds the whole matched reference.
   - rank: 3
     hypothesis: >-
-      If calibrated evidence still fails, source-cell localization is not the transferable native
-      task; onset detection or fault/recovery with full temporal denominators may retain value.
+      A slow persistent mode is useful only after a report-limited native detector exists, by
+      stabilizing wake/report responsibility through turbulent intermittent evidence.
     smallest_test: >-
-      Decompose per-condition feature separability and compare a train-frozen native release/onset
-      detector before adding any learner or transport mechanism.
+      Compare persistent versus matched memoryless/direct state with identical local observations,
+      action menu, payload, compute, and update opportunities.
     stop_rule: >-
-      Pivot only if source-cell feature headroom is absent after calibration; do not relabel the
-      current localization failure as a detection success.
+      Drop the role claim if reset/freeze/swap interventions show no causal necessity.
 
 current_experiment:
-  id: orebro-calibrated-evidence-and-freiburg-spatial-likelihood-v1
-  hypothesis: >-
-    Per-node calibration and evidence accumulation may turn Örebro's intermittent plume features
-    into location-transferable summaries; in parallel, a bounded Freiburg likelihood diagnostic
-    can determine whether the synthetic route failed at observation localization.
-  information_set: >-
-    Örebro labels remain evaluator-only. Every node continuously senses and maintains its causal
-    feature; only train-fitted calibrated summaries from selected reporters reach the sink.
-    Freiburg diagnostics use current delivered scores and public coordinates only.
+  id: orebro-native-release-change-detection-root-cause-v1
+  stage: DESIGN_AND_TRAIN_ONLY_PILOT
+  primary_question: >-
+    Is the native 600-second gas-release onset detectable without a protocol clock, and which
+    local sequential statistic retains detection speed under a fixed false-alarm/report budget?
   parallel_mechanisms:
-    - orebro_raw_feature_last_value_control
-    - orebro_train_baseline_robust_standardization
-    - orebro_train_baseline_tail_surprisal
-    - orebro_running_max_and_decayed_evidence_cache
-    - freiburg_weighted_centroid_and_exact_topk
-    - freiburg_robust_location
-    - freiburg_rbf_or_template_likelihood
-  primary_metrics:
-    - full_condition_or_event_denominators
-    - held_experiment_source_or_region_error
-    - location_balanced_train_fold_error
-    - matched_continuous_sensing_reporting_and_compute_proxy
-    - per_condition_and_per_experiment_effects
+    - online_gaussian_glr
+    - one_sided_cusum
+    - causal_exponential_trend
+    - bernoulli_posterior_kl_trigger
+    - train_fitted_static_k
+    - deterministic_round_robin_k
+    - causal_all_node_diagnostic
+    - no_alarm_and_rate_matched_controls
+  root_cause_axes:
+    - per_experiment_and_source_condition_detectability
+    - baseline_drift_and_false_alarms
+    - response_delay_and_recovery_dynamics
+    - feature_and_window_dependence
+    - detector_vs_reporting_policy
+    - source_cell_coverage
+  metrics:
+    - all_pre_onset_false_alarms
+    - censored_detection_delay_for_every_experiment
+    - miss_rate
+    - report_payload_count_and_rate
+    - per_condition_absolute_and_relative_effects
+    - train_to_consumed_validation_transfer
   maximum_pilot_cost: >-
-    One bounded leave-condition/source-cell-out Örebro mechanism matrix using train plus already
-    consumed validation only, plus one 120-group Freiburg spatial-likelihood diagnostic. No test
-    opening, learner, simulator, firmware, BLE, PPK2, hardware or open sweep.
+    One bounded train-only detectability screen followed, only if positive, by one train-frozen
+    replay on already-consumed validation experiments 5 and 7. No tests 4/10, open sweep, learner,
+    simulator, firmware, BLE, PPK2, hardware, or paper work.
   expected_decision: >-
-    Freeze a calibrated native mechanism only if it survives location-balanced train folds and
-    consumed validation against whole controls. Otherwise evaluate native detection as a distinct
-    task. Freiburg remains a mechanistic diagnostic and cannot become a post-outcome primary arm.
-
-method_sources:
-  - url: https://arxiv.org/abs/1302.1616
-    supports: Generalized information gain gives a principled myopic sensor-selection rule for Kalman tracking under separable constraints.
-  - url: https://jmlr.org/papers/v9/krause08a.html
-    supports: GP mutual-information sensor selection provides bounded greedy spatial coverage and robustness controls.
-  - url: https://doi.org/10.1016/j.snb.2019.127309
-    supports: The Örebro 27-node 3D gas study reports variance and bout frequency as stronger localization features than mean concentration.
-  - url: https://doi.org/10.1016/j.snb.2016.05.098
-    supports: Bout frequency can encode plume distance while bout-count variance reflects cross-wind offset under favorable controlled flow.
-  - url: https://diposit.ub.edu/bitstreams/f594893b-be21-4a19-931b-367894d271b8/download
-    supports: Bout performance is sensitive to the noise threshold and sensor model, motivating train-only per-node calibration rather than held-experiment threshold fitting.
-  - url: https://doi.org/10.1080/00401706.1990.10484583
-    supports: Combined Shewhart-EWMA protects against both large immediate and small sustained shifts.
-  - url: https://doi.org/10.1080/00224065.2002.11980145
-    supports: Ordinary CUSUM performance deteriorates under autocorrelation; residual or direct autocorrelation-aware schemes are required.
-  - url: https://www.econstor.eu/bitstream/10419/62726/1/725561971.pdf
-    supports: Block resampling is designed to preserve dependence in time series, unlike iid draws.
-  - url: https://github.com/jburgues/Orebro3DSEN
-    supports: Author release contains 27 simultaneous MOX sensors on a 3x3x3 grid and labelled source-condition experiments.
-  - url: https://archive.ics.uci.edu/dataset/309/gas%2Bsensor%2Barray%2Bexposed%2Bto%2Bturbulent%2Bgas%2Bmixtures
-    supports: Real turbulent gas onset/recovery data are available, but its eight sensors form one detection platform rather than 27 distributed positions.
+    Promote only a detector/reporting mechanism that survives all held train conditions and both
+    consumed validation experiments against a fixed whole control at matched reporting. Otherwise
+    diagnose whether the native source lacks onset signal or the reporting policy loses it, then
+    research/pivot again.
 
 latest_decisive_evidence_ids:
-  - autorole-p1r-spatial-event-censored-belief-fit-v1-20260903
-  - autorole-p1r-spatial-event-temporal-evidence-fit-v1-20260903
-  - autorole-p1r-spatial-event-temporal-summary-fit-v1-20260903
   - autorole-p1r-spatial-event-temporal-summary-validation-v1-20260903
   - autorole-p1r-spatial-event-temporal-root-cause-train-v1-20260903
   - autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
   - autorole-p1r-orebro-native-event-feature-pilot-v1-20260903
+  - autorole-p1r-spatial-event-spatial-likelihood-train-v1-20260903
+  - autorole-p1r-orebro-spatial-likelihood-root-cause-v1-20260903
+
+evidence_index:
+  path: EXPERIMENT_INDEX.jsonl
+  expected_records_after_checkpoint: 282
+  expected_verified_artifacts: 638
 
 hard_blockers: []
 independent_work_available:
-  - Compare Örebro per-node calibration and accumulated evidence on train-held conditions.
-  - Run one bounded Freiburg current-score spatial-likelihood root-cause diagnostic.
-  - If localization lacks calibrated headroom, test native onset detection as a separate task.
+  - Implement and test the native onset full-map detectability matrix.
+  - If detectable, add matched communication-censoring controls without opening tests 4/10.
+  - Continue primary-source research when a detector or transfer failure identifies the next gap.
 
 next_action: >-
-  Retain and index the Örebro score/probe negative, then implement one paired train-only matrix of
-  raw versus per-node calibrated features and last/max/decayed evidence caches. In the same
-  checkpoint, freeze the bounded Freiburg current-score spatial-likelihood diagnostic. Review both
-  root-cause decompositions before opening Örebro tests 4/10 or implementing any learner.
+  Commit the two audited root-cause evidence rows and this state. Then profile native onset
+  separability per experiment, freeze a train-only GLR/CUSUM/exponential/KL parallel matrix with
+  full false-alarm and censored-delay denominators, run the smallest pilot, self-review, and
+  continue immediately from its insight.
