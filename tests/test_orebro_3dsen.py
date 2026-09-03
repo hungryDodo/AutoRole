@@ -44,7 +44,7 @@ def _row(timestamp: float, offset: float = 0.0) -> list[float]:
 
 def _condition() -> OrebroExperimentCondition:
     return OrebroExperimentCondition(
-        1, (2.7, 0.5, 0.9), "small", "off", "closed", "train"
+        1, (2.7, 0.5, 0.9), (1, 0, 1), "small", "off", "closed", "train"
     )
 
 
@@ -75,6 +75,18 @@ def test_condition_split_holds_whole_experiments_and_novel_conditions() -> None:
     }
     assert CONDITIONS[3].window == "open"
     assert CONDITIONS[9].artificial_airflow == "tower_fan_iii"
+    assert [item.source_cell for item in CONDITIONS] == [
+        (1, 0, 1),
+        (1, 0, 1),
+        (2, 1, 0),
+        (0, 2, 2),
+        (1, 1, 0),
+        (1, 0, 1),
+        (1, 0, 2),
+        (1, 0, 1),
+        (1, 0, 1),
+        (1, 1, 2),
+    ]
 
 
 def test_parser_preserves_negative_calibrated_values_jitter_and_protocol_phase() -> None:
@@ -100,4 +112,3 @@ def test_parser_preserves_negative_calibrated_values_jitter_and_protocol_phase()
 def test_parser_fails_closed_on_source_semantic_drift(payload: bytes, match: str) -> None:
     with pytest.raises(ValueError, match=match):
         _parse_experiment_csv(io.BytesIO(payload), _condition(), expected_rows=1 if match != "timestamp cadence changed" else 2)
-

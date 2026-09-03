@@ -1,0 +1,79 @@
+schema: autorole.orebro-native-event-feature-pilot.v1
+task_id: orebro_native_event_feature_pilot_v1
+source:
+  dataset: orebro_3dsen
+  archive_sha256: 502997e66ebaa49ecf186b9751f3d040ac9c78bf33450df53bb8934de4e9e21e
+  source_commit: d5a55a0fc5e77b95456fbb7be62bc8154508dbee
+  rights: GNU GPL-3.0
+split:
+  unit: whole_experiment_before_windows_or_features
+  train_experiments: [1, 2, 3, 6, 8, 9]
+  validation_experiments: [5, 7]
+  unopened_test_experiments: [4, 10]
+task:
+  target: nominal_source_cell_C_xyz
+  metric: euclidean_grid_cell_distance
+  secondary_metric: exact_source_cell_accuracy
+  aggregation: equal_weight_whole_experiment
+  scored_phase: release_only
+  early_release_seconds: 600
+  release_start_s: 600.0
+  release_end_s: 6000.0
+  policy_knows_release_label: false
+  source_condition_and_location_evaluator_only: true
+features:
+  mechanisms: [mean_concentration, population_variance, bout_frequency, variance_bout_rank_fusion]
+  window_seconds: [30, 300]
+  window_semantics: causal_nonoverlapping_native_time_blocks
+  minimum_sample_coverage: 0.98
+  bout:
+    raw_ewma_half_life_s: 2.5
+    derivative_ewma_half_life_s: 0.3
+    state_semantics: continuous_within_experiment_reset_only_at_experiment_boundary
+    amplitude_threshold_grid_ppm_per_s: [0.005, 0.01, 0.03, 0.045, 0.1, 0.2]
+    threshold_selection: minimum_train_full_map_grid_error_then_lower_threshold
+  fusion:
+    variance_weight_grid: [0.25, 0.5, 0.75]
+    weight_selection: minimum_train_full_map_grid_error_then_lower_weight
+budgeted_control:
+  reporter_budgets: [4, 5]
+  payload_bytes_per_report: 4
+  arms: [exact_train_static, round_robin_cache, persistent_score_probe]
+  persistent_initialization: same_feature_exact_train_static
+  cache_decay_grid: [0.0, 0.25, 0.5, 0.75, 0.9, 1.0]
+  probe_count_grid: [1, 2]
+  parameter_selection: minimum_train_grid_error_then_decay_then_probe_count
+  action_cut: select_nodes_before_current_block_then_update_only_from_selected_block
+  decoder: argmax_latest_observed_feature_with_unseen_nodes_excluded
+  persistent_selector: oldest_probes_then_decayed_cached_feature_exploitation
+  reset: every_experiment
+work:
+  sensing: all_27_nodes_sample_continuously_including_baseline_equal_across_arms
+  reporting: selected_nodes_times_four_payload_bytes_per_block
+  compute: all_27_nodes_maintain_local_feature_state_plus_selection_proxy_not_measured_energy_or_latency
+diagnostics:
+  - all_node_current_feature_map
+  - per_feature_static_and_round_robin_controls
+  - task_feature_selector_and_acquisition_selector_decomposition
+selection:
+  primary_candidate: train_best_persistent_score_probe
+  tie_break: [mean_train_grid_error, compute_proxy_ops, window_seconds, reporter_budget, mechanism]
+  validation_reference: strongest_whole_exact_static_or_round_robin_same_window_and_budget
+gate:
+  minimum_mean_gain: 0.15
+  minimum_positive_validation_experiments: 2
+  minimum_experiments_meeting_gain: 2
+  maximum_compute_proxy_ratio: 4.0
+  require_equal_sensing_samples: true
+  require_equal_report_payload_bytes: true
+boundaries:
+  consumed_development_validation: true
+  test_experiments_opened: false
+  native_release_protocol: true
+  metric_node_coordinates_available: false
+  measured_radio_energy_or_latency: false
+  active_sensing_reduction_claim: false
+  simulator_learner_firmware_or_hardware: false
+  homogeneous_raw_hardware_claim: false
+  role_necessity_claim: false
+output_json: outputs/p1r_orebro/orebro_native_event_feature_pilot_v1.json

@@ -117,6 +117,12 @@ negative calibrated concentrations. Its source integration checks open only trai
 experiments 4 and 10 remain unopened until an explicit test transition. The derived cell geometry
 is a sensing prior, not surveyed coordinates or measured radio/deployment evidence.
 
+The Örebro native-event pilot tests lock continuous within-experiment bout state, train-only
+threshold/fusion/static/persistent selection, pre-block reporting, equal continuous sensing/report budgets,
+casewise whole static/round-robin references, nominal-cell metrics, and a non-writing CLI. The
+explicit pilot uses already-consumed experiments 5 and 7 only for development diagnosis;
+experiments 4 and 10 remain unopened, and proxy operations are not measured energy or latency.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness

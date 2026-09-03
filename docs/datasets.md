@@ -190,10 +190,22 @@ The condition split is frozen before feature windows: experiments 1,2,3,6,8,9 tr
 4,10 test. The default loader opens only train and validation members; test requires an explicit
 transition. `C_xyz` denotes the center of one of 27 equal cells. Metric centers are derived from the
 author CAD's `5.94 × 4.56 m` plan and the paper's `78 m³` room volume, so they are nominal geometry,
-not surveyed node coordinates. The 27 channels mix five TGS sensor models but are individually
+not surveyed node coordinates and are not used for meter-error scoring. Native source coordinates
+are mapped only to the paper-supported nominal source cell (`C_xyz`) until surveyed node positions
+are available. The 27 channels mix five TGS sensor models but are individually
 calibrated to ethanol ppm; this supports a common concentration task, not a homogeneous-raw-
 hardware claim. All outcomes were structurally profiled before admission, so there is no fresh-
 source claim.
+
+The full paper compares mean concentration, population variance and positive EWMA-derivative bout
+frequency, primarily over five-minute maps. Its reported bout threshold is optimized separately by
+experiment, which is not legal for a held-condition controller. The AutoRole development pilot
+therefore compares those mechanisms in parallel at 30- and 300-second windows, carries bout state
+causally across windows, and fits one global threshold on train experiments only. Validation never
+refits a threshold, feature, static subset or persistent selector.
+Because the bout state requires continuous local history, this first native pilot keeps all 27
+nodes sensing and computing locally and budgets only which `K` feature summaries are reported per
+window. It is a reporting-selection experiment, not evidence of reduced sensing work.
 
 ```bash
 uv run python scripts/data/download_datasets.py --dataset orebro_3dsen

@@ -107,7 +107,7 @@ datasets:
       raw_policy: all published concentration cells are finite; negative calibrated values are retained
       imputation_policy: none
     labels:
-      targets: [release_phase, source_proximity, source_location]
+      targets: [release_phase, nominal_source_cell, source_proximity, source_location]
       decision_time_availability: source condition and location are evaluator-only
     structure:
       g_sense: {type: nominal_3d_cell_adjacency, provenance: author 3x3x3 cell labels}
@@ -122,8 +122,8 @@ datasets:
       sealed_boundary: test logs remain unopened by the default adapter path
     normalization: {fit_on: train experiments only, grouping: per calibrated concentration channel}
     tasks:
-      allowed: [native_release_detection, source_proximity, source_localization, budgeted_reporting]
-      forbidden_claims: [surveyed_node_coordinates, measured_radio_topology, homogeneous_raw_sensor_hardware, fresh_source]
+      allowed: [native_release_detection, nominal_source_cell, source_proximity, budgeted_reporting]
+      forbidden_claims: [meter_localization_without_surveyed_nodes, surveyed_node_coordinates, measured_radio_topology, homogeneous_raw_sensor_hardware, fresh_source]
     implementation:
       adapter: autorole.data.orebro_3dsen.load_orebro_3dsen
       profile_artifact: null

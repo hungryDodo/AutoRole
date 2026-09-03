@@ -99,6 +99,7 @@ EXPECTED_MEMBERS = {
 class OrebroExperimentCondition:
     experiment_id: int
     source_coordinates_m: tuple[float, float, float]
+    source_cell: tuple[int, int, int]
     source_strength: str
     artificial_airflow: str
     window: str
@@ -110,20 +111,48 @@ class OrebroExperimentCondition:
 
 
 CONDITIONS = (
-    OrebroExperimentCondition(1, (2.70, 0.50, 0.90), "small", "off", "closed", "train"),
-    OrebroExperimentCondition(2, (2.70, 0.50, 0.90), "large", "off", "closed", "train"),
-    OrebroExperimentCondition(3, (5.95, 1.60, 0.00), "large", "off", "closed", "train"),
-    OrebroExperimentCondition(4, (0.10, 4.50, 2.00), "large", "off", "open", "test"),
     OrebroExperimentCondition(
-        5, (2.70, 2.70, 0.00), "large_plus_bubbler", "off", "closed", "validation"
+        1, (2.70, 0.50, 0.90), (1, 0, 1), "small", "off", "closed", "train"
     ),
-    OrebroExperimentCondition(6, (2.70, 0.50, 0.90), "small", "dc_fan", "closed", "train"),
     OrebroExperimentCondition(
-        7, (2.70, 0.10, 2.20), "small", "dc_fan", "closed", "validation"
+        2, (2.70, 0.50, 0.90), (1, 0, 1), "large", "off", "closed", "train"
     ),
-    OrebroExperimentCondition(8, (2.70, 0.50, 0.90), "small", "tower_fan_i", "closed", "train"),
-    OrebroExperimentCondition(9, (2.70, 0.50, 0.90), "large", "tower_fan_i", "closed", "train"),
-    OrebroExperimentCondition(10, (2.70, 3.15, 1.75), "large", "tower_fan_iii", "closed", "test"),
+    OrebroExperimentCondition(
+        3, (5.95, 1.60, 0.00), (2, 1, 0), "large", "off", "closed", "train"
+    ),
+    OrebroExperimentCondition(
+        4, (0.10, 4.50, 2.00), (0, 2, 2), "large", "off", "open", "test"
+    ),
+    OrebroExperimentCondition(
+        5,
+        (2.70, 2.70, 0.00),
+        (1, 1, 0),
+        "large_plus_bubbler",
+        "off",
+        "closed",
+        "validation",
+    ),
+    OrebroExperimentCondition(
+        6, (2.70, 0.50, 0.90), (1, 0, 1), "small", "dc_fan", "closed", "train"
+    ),
+    OrebroExperimentCondition(
+        7, (2.70, 0.10, 2.20), (1, 0, 2), "small", "dc_fan", "closed", "validation"
+    ),
+    OrebroExperimentCondition(
+        8, (2.70, 0.50, 0.90), (1, 0, 1), "small", "tower_fan_i", "closed", "train"
+    ),
+    OrebroExperimentCondition(
+        9, (2.70, 0.50, 0.90), (1, 0, 1), "large", "tower_fan_i", "closed", "train"
+    ),
+    OrebroExperimentCondition(
+        10,
+        (2.70, 3.15, 1.75),
+        (1, 1, 2),
+        "large",
+        "tower_fan_iii",
+        "closed",
+        "test",
+    ),
 )
 
 
@@ -169,11 +198,8 @@ class OrebroExperiment:
     protocol_phase: np.ndarray
 
     @property
-    def nearest_source_node(self) -> int:
-        delta = derived_cell_center_coordinates_m() - np.asarray(
-            self.condition.source_coordinates_m, dtype=np.float64
-        )
-        return int(np.argmin(np.linalg.norm(delta, axis=1)))
+    def source_cell_node(self) -> int:
+        return NODE_IDS.index("C_" + "".join(str(value) for value in self.condition.source_cell))
 
 
 @dataclass(frozen=True)
@@ -339,6 +365,9 @@ def load_orebro_3dsen(
                 "equal_cell_centers_derived_from_author_CAD_5.94x4.56m_and_reported_78m3_room"
             ),
             "coordinate_claim": "derived_nominal_geometry_not_surveyed_node_coordinates",
+            "metric_scoring_boundary": (
+                "do_not_use_derived_cell_centers_for_meter_error_without_surveyed_node_coordinates"
+            ),
             "graph_claim": "nominal_3d_cell_adjacency_not_measured_radio_or_interaction_graph",
             "label_boundary": "source_condition_and_location_are_evaluator_only",
             "hardware_boundary": (
