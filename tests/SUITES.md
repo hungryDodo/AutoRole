@@ -163,6 +163,14 @@ non-writing CLI. The transport is an analytic single-hop mutual-overhearing mode
 radio, energy, BLE, latency, firmware, hardware, active sensing, learner, role, or deployment
 evidence; experiments 4 and 10 remain unopened.
 
+The Örebro spatial-contention tests compare nominal-grid, public-hash, and train-first-crossing
+color schedules in one paired matrix while retaining the uniform-backoff, unique-timer, and fixed
+static controls. They lock public-grid edge separation, every cyclic color-slot phase, train-only
+selection, collision/suppression semantics, separate protocol axes, and a Nordic-datasheet current
+proxy that cannot be called measured application energy. Network-seed repetitions of deterministic
+color/static rows are explicitly not counted as independent task units. This is
+post-consumed-validation analytic development evidence; experiments 4 and 10 remain unopened.
+
 The reporter-lease phase tests freeze the selected cadence before shifting counterfactual event
 onset through all eight relative phases. They lock exact reproduction at aligned phase zero,
 complete phase/seed/cell/arm denominators, no per-phase refit or selection, fail-closed robustness
