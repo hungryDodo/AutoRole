@@ -143,11 +143,15 @@ datasets:
       node_meaning: fixed SCADA pressure sensor in the hypothetical L-Town water network
       channels: [pressure_head]
       channel_units: {pressure_head: m}
+      diagnostic_process_context:
+        channels: [customer_demand, pipe_flow, tank_level]
+        units: {customer_demand: L/h, pipe_flow: m3/h, tank_level: m}
+        boundary: centralized_SCADA_context_not_homogeneous_node_or_free_radio_evidence
     clock:
       timestamp_semantics: five-minute SCADA interval timestamp
       sampling_rate_hz: 0.0033333333333333335
       synchronization: common timestamp across all 33 pressure sensors
-      gap_policy: reject any missing or irregular 2018 pressure/leakage row
+      gap_policy: reject any missing, misaligned or irregular opened 2018 SCADA/leakage row
     missingness:
       raw_policy: official 2018 pressure table is complete
       imputation_policy: none

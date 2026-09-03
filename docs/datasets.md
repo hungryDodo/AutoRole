@@ -226,13 +226,17 @@ uv run python scripts/data/download_datasets.py --dataset battledim
 uv run python scripts/data/download_datasets.py --dataset battledim --verify-only
 ```
 
-The adapter opens only the hash-bound 2018 pressure and leakage tables plus `L-TOWN.inp`. It does
-not open 2019 outcomes. Leak identities are split chronologically before constructing windows or
-thresholds. The EPANET connectivity and coordinates are nominal hydraulic-model priors: neither is
-a measured peer-radio graph, surveyed deployment geometry, energy trace, or evidence from a real
-municipal field deployment. This source is admitted to test budgeted dynamic reporting and
-persistent responsibility against strong static placement, graph-sampling, and leak-detection
-controls—not to inherit any of those stronger claims automatically.
+The adapters open only hash-bound 2018 pressure, demand, flow, tank-level and leakage tables plus
+`L-TOWN.inp`; they do not open 2019 outcomes. The 33 pressure streams remain the homogeneous-node
+task inputs. The 82 demand meters, three flow meters and one tank level are separate centralized
+SCADA process context used only for diagnostic data-sufficiency and residual-model comparisons
+until a paid distributed acquisition path is defined. Leak identities are split chronologically
+before constructing windows or thresholds. The EPANET connectivity and coordinates are nominal
+hydraulic-model priors: neither is a measured peer-radio graph, surveyed deployment geometry,
+energy trace, or evidence from a real municipal field deployment. This source is admitted to test
+budgeted dynamic reporting and persistent responsibility against strong static placement,
+graph-sampling, and leak-detection controls—not to inherit any of those stronger claims
+automatically.
 
 ### LoRa signal quality and GPS multi-gateway trace
 

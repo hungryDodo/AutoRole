@@ -23,6 +23,15 @@ from autorole.data.types import SensorGraphData, SplitInfo
 PRESSURE_NAME = "2018_SCADA_Pressures.csv"
 PRESSURE_SHA256 = "7782d890a7195699be94ddc01cba392da7ca285908afff619065a9616e04dcae"
 PRESSURE_SIZE_BYTES = 22_593_812
+DEMAND_NAME = "2018_SCADA_Demands.csv"
+DEMAND_SHA256 = "713d9f03ff94128f44c7d8036a032cc1d7eebcbbc94fda9def2bbc3efc047dd5"
+DEMAND_SIZE_BYTES = 56_499_753
+FLOW_NAME = "2018_SCADA_Flows.csv"
+FLOW_SHA256 = "7f7e8625c9d92b083ee079a54cffb9ef803876de1e35017c1da0455968daf3ff"
+FLOW_SIZE_BYTES = 4_023_420
+LEVEL_NAME = "2018_SCADA_Levels.csv"
+LEVEL_SHA256 = "a1fc5f0229448a620b6220f4d079b3162a255b3070acdce448608fbfc760903c"
+LEVEL_SIZE_BYTES = 2_721_000
 LEAKAGE_NAME = "2018_Leakages.csv"
 LEAKAGE_SHA256 = "e1abd9d549a18880d8ae704dc90c06c8a3d5aecbd2541fa091548ef392084ba6"
 LEAKAGE_SIZE_BYTES = 6_234_468
@@ -31,6 +40,9 @@ NETWORK_SHA256 = "a7551b86745f4cc3433c78e60023077fa1386947d4d35372ffd3a0405622b4
 NETWORK_SIZE_BYTES = 412_200
 EXPECTED_STEPS = 105_120
 EXPECTED_PRESSURE_SENSORS = 33
+EXPECTED_DEMAND_METERS = 82
+EXPECTED_FLOW_METERS = 3
+EXPECTED_LEVEL_METERS = 1
 EXPECTED_LEAKS = 14
 SENSING_NEIGHBORS = 4
 TRAIN_CUTOFF = np.datetime64("2018-07-01T00:00:00", "s")
@@ -65,6 +77,19 @@ class BattLeDIMData:
     hydraulic_links: tuple[HydraulicLink, ...]
     hydraulic_coordinates: dict[str, tuple[float, float]]
     sensor_hop_distances: np.ndarray
+
+
+@dataclass(frozen=True)
+class BattLeDIMAuxiliaryData:
+    """Official 2018 process context, separate from homogeneous pressure nodes."""
+
+    timestamps: np.ndarray
+    demand_ids: tuple[str, ...]
+    demands_lph: np.ndarray
+    flow_ids: tuple[str, ...]
+    flows_m3h: np.ndarray
+    level_ids: tuple[str, ...]
+    levels_m: np.ndarray
 
 
 def battledim_root(data_root: str | Path | None = None) -> Path:
@@ -343,13 +368,58 @@ def load_battledim_dataset(data_root: str | Path | None = None) -> BattLeDIMData
     )
 
 
+def load_battledim_auxiliary_data(
+    data_root: str | Path | None = None,
+) -> BattLeDIMAuxiliaryData:
+    """Load hash-bound 2018 demand/flow/level context without opening 2019."""
+
+    download = battledim_root(data_root) / "_downloads"
+    tables: list[tuple[list[str], np.ndarray, np.ndarray]] = []
+    for name, digest, size, label in (
+        (DEMAND_NAME, DEMAND_SHA256, DEMAND_SIZE_BYTES, "BattLeDIM 2018 demand data"),
+        (FLOW_NAME, FLOW_SHA256, FLOW_SIZE_BYTES, "BattLeDIM 2018 flow data"),
+        (LEVEL_NAME, LEVEL_SHA256, LEVEL_SIZE_BYTES, "BattLeDIM 2018 level data"),
+    ):
+        tables.append(
+            _parse_semicolon_table(
+                _verified_text(download / name, sha256=digest, size_bytes=size, label=label)
+            )
+        )
+    (demand_ids, demand_time, demands), (flow_ids, flow_time, flows), (
+        level_ids,
+        level_time,
+        levels,
+    ) = tables
+    if (
+        demands.shape != (EXPECTED_STEPS, EXPECTED_DEMAND_METERS)
+        or flows.shape != (EXPECTED_STEPS, EXPECTED_FLOW_METERS)
+        or levels.shape != (EXPECTED_STEPS, EXPECTED_LEVEL_METERS)
+        or not np.array_equal(demand_time, flow_time)
+        or not np.array_equal(demand_time, level_time)
+        or demand_time[0] != np.datetime64("2018-01-01T00:00:00", "s")
+        or demand_time[-1] != np.datetime64("2018-12-31T23:55:00", "s")
+    ):
+        raise ValueError("BattLeDIM 2018 auxiliary source dimensions or time roster changed")
+    return BattLeDIMAuxiliaryData(
+        timestamps=demand_time,
+        demand_ids=tuple(demand_ids),
+        demands_lph=demands,
+        flow_ids=tuple(flow_ids),
+        flows_m3h=flows,
+        level_ids=tuple(level_ids),
+        levels_m=levels,
+    )
+
+
 __all__ = [
+    "BattLeDIMAuxiliaryData",
     "BattLeDIMData",
     "HydraulicLink",
     "LeakEvent",
     "battledim_root",
     "derive_leak_events",
     "load_battledim_dataset",
+    "load_battledim_auxiliary_data",
     "parse_epanet_network",
     "sensor_knn_graph",
 ]

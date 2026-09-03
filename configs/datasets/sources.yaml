@@ -418,14 +418,30 @@ datasets:
     source_page: https://zenodo.org/records/4017659
     rights_note: >-
       CC BY 4.0; Zenodo record 4017659, DOI 10.5281/zenodo.4017659. The active
-      adapter opens only the 2018 development pressure/leakage files and nominal
-      L-Town model. The 2019 challenge outcomes remain outside model selection.
+      active adapters open only hash-bound 2018 development pressure, demand,
+      flow, tank-level and leakage files plus the nominal L-Town model. The 2019
+      challenge outcomes remain outside model selection.
     files:
       - name: pressure_2018
         url: https://zenodo.org/api/records/4017659/files/2018_SCADA_Pressures.csv/content
         sha256: 7782d890a7195699be94ddc01cba392da7ca285908afff619065a9616e04dcae
         bytes: 22593812
         destination: _downloads/2018_SCADA_Pressures.csv
+      - name: demands_2018
+        url: https://zenodo.org/api/records/4017659/files/2018_SCADA_Demands.csv/content
+        sha256: 713d9f03ff94128f44c7d8036a032cc1d7eebcbbc94fda9def2bbc3efc047dd5
+        bytes: 56499753
+        destination: _downloads/2018_SCADA_Demands.csv
+      - name: flows_2018
+        url: https://zenodo.org/api/records/4017659/files/2018_SCADA_Flows.csv/content
+        sha256: 7f7e8625c9d92b083ee079a54cffb9ef803876de1e35017c1da0455968daf3ff
+        bytes: 4023420
+        destination: _downloads/2018_SCADA_Flows.csv
+      - name: levels_2018
+        url: https://zenodo.org/api/records/4017659/files/2018_SCADA_Levels.csv/content
+        sha256: a1fc5f0229448a620b6220f4d079b3162a255b3070acdce448608fbfc760903c
+        bytes: 2721000
+        destination: _downloads/2018_SCADA_Levels.csv
       - name: leakage_2018
         url: https://zenodo.org/api/records/4017659/files/2018_Leakages.csv/content
         sha256: e1abd9d549a18880d8ae704dc90c06c8a3d5aecbd2541fa091548ef392084ba6

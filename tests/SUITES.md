@@ -19,9 +19,11 @@ tests in `test_p1_data_adapters.py`; they skip when optional public data is abse
 uses only its non-writing dry-run path.
 
 BattLeDIM parser tests lock nominal hydraulic-topology parsing, leak-curve onset derivation, and
-the sensor-level graph projection without opening source files. Its integration check verifies the
-hash-bound 2018 pressure/leakage files and explicitly leaves 2019 outcomes unopened. The nominal
-EPANET graph is a sensing prior, never measured radio or deployment evidence.
+the sensor-level graph projection without opening source files. Its integration checks verify the
+hash-bound, timestamp-aligned 2018 pressure/leakage and demand/flow/tank-level files while leaving
+2019 outcomes unopened. The auxiliary SCADA tables are centralized diagnostic process context,
+not homogeneous pressure nodes or free radio telemetry. The nominal EPANET graph is a sensing
+prior, never measured radio or deployment evidence.
 
 The BattLeDIM reporting-opportunity tests lock a causal per-node seasonal innovation, fit-prefix
 threshold/alpha selection, exact train-event and topology-only static K=4 controls, a one-week

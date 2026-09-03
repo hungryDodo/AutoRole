@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from autorole.data.battledim import load_battledim_dataset
+from autorole.data.battledim import load_battledim_auxiliary_data, load_battledim_dataset
 from autorole.data.flocklab_link_quality import load_flocklab_link_profile
 from autorole.data.freiburg_weather import load_freiburg_weather_dataset
 from autorole.data.mhealth import load_mhealth_dataset
@@ -39,6 +39,27 @@ def test_battledim_loader_opens_only_2018_and_binds_nominal_topology() -> None:
         data.sensors.split.val.size,
         data.sensors.split.test.size,
     ] == [52_128, 52_992, 0]
+
+
+def test_battledim_auxiliary_loader_keeps_process_context_separate() -> None:
+    _require("battledim")
+    pressure = load_battledim_dataset(DATA_ROOT)
+    context = load_battledim_auxiliary_data(DATA_ROOT)
+
+    assert context.demands_lph.shape == (105_120, 82)
+    assert context.flows_m3h.shape == (105_120, 3)
+    assert context.levels_m.shape == (105_120, 1)
+    assert len(context.demand_ids) == 82
+    assert len(context.flow_ids) == 3
+    assert len(context.level_ids) == 1
+    assert np.array_equal(
+        pressure.sensors.timestamps.astype("datetime64[s]"), context.timestamps
+    )
+    assert all(np.all(np.isfinite(values)) for values in (
+        context.demands_lph,
+        context.flows_m3h,
+        context.levels_m,
+    ))
 
 
 def test_freiburg_loader_preserves_imputed_mask_and_sealed_boundary() -> None:
