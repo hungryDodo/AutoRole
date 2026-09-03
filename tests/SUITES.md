@@ -50,6 +50,13 @@ per-event exhaustive K4 selector as an illegal diagnostic. Its run uses consumed
 data only; it does not turn a naive start-window re-score into an online multi-alarm result, select
 a new model, or open the 2019 evaluation data.
 
+The BattLeDIM continuous-evaluation tests define one chronological incremental-leak stream with
+disjoint one-week response windows anchored at each first-positive leak step. They distinguish
+false alarms outside onset windows from redundant alarms after a detection, retain a full event
+denominator with horizon-plus-one censoring, localize the actual reporting sensor in hydraulic
+hops, and lock a causal persistence/rearm alarm emitter. This is an AutoRole task metric informed
+by the official start-time scoring semantics, not a reproduction of the competition economic score.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

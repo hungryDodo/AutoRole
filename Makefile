@@ -19,6 +19,7 @@ UNIT_TESTS := \
 	tests/test_mhealth_paid_tiny_union_aco.py \
 	tests/test_p1_analysis.py \
 	tests/test_battledim.py \
+	tests/test_battledim_continuous_evaluation.py \
 	tests/test_battledim_matched_detection.py \
 	tests/test_battledim_task_semantics_audit.py \
 	tests/test_battledim_ordered_graph.py \
