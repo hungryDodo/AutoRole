@@ -1,0 +1,100 @@
+schema: autorole.spatial-event-spatial-likelihood-train.v1
+task_id: freiburg-current-score-spatial-likelihood-train-v1
+description: >-
+  Train-only root-cause matrix asking whether the Freiburg moving-event failure is caused by the
+  spatial decoder applied to one identical current exact-top-k score summary. It compares several
+  distinct spatial estimators on paired cases; it is not a deployment or work-admission run.
+parents:
+  task_config:
+    path: configs/tasks/spatial_event_opportunity_pilot.yaml
+    sha256: e556afb77536031761d57389052d25a0292a6f23359bf7bb692a9ff855e2a822
+  finite_hop_config:
+    path: configs/tasks/spatial_event_finite_hop_pilot.yaml
+    sha256: 6976f8ff425bf4dfd8f519dd00cff1076a3465cca8eda2999fdf0f4acf1a2917
+  temporal_root_cause_config:
+    path: configs/tasks/spatial_event_temporal_root_cause_train.yaml
+    sha256: 6e92d99d76949db78348b34d8c29ec10cdd19f2c2e07fbc99f92a4a10c4bd1c5
+data_semantics:
+  source: freiburg_weather
+  channel: Ta_deg_C
+  outer_split: train_only
+  contiguous_calibration_fraction: {numerator: 4, denominator: 5}
+  likelihood_fit_rows: 512
+  likelihood_fit_event_seeds: [202609281, 202609289, 202609303]
+  likelihood_fit_phase_offsets: [0, 1, 2, 3, 4, 5, 6, 7]
+  tune_event_seeds: [202609361, 202609369, 202609377, 202609389, 202609397]
+  tune_phase_offsets: [0, 1, 2, 3, 4, 5, 6, 7]
+  fit_and_tune_event_seeds_disjoint: true
+  validation_rows_used: 0
+  test_rows_used: 0
+paired_matrix:
+  cadence_steps: 8
+  cells:
+    - {density: native_full, budget_id: fixed_k_4, expected_k: 4}
+    - {density: native_full, budget_id: fixed_fraction_20pct, expected_k: 8}
+    - {density: geometry_farthest_half, budget_id: fixed_k_4, expected_k: 4}
+  information_payload: current_thresholded_exact_topk_node_and_one_byte_score
+  expected_case_groups: 120
+  expected_arm_rows: 960
+mechanisms:
+  arms:
+    - direct_current_exact_topk
+    - topk_weighted_centroid
+    - topk_weighted_medoid
+    - topk_gaussian_template
+    - topk_rank_pure_d2
+    - topk_rank_native_d2
+    - topk_rank_native_node_bias_d2
+    - privileged_current_center
+  train_fitted:
+    - topk_rank_pure_d2
+    - topk_rank_native_d2
+    - topk_rank_native_node_bias_d2
+  reference: direct_current_exact_topk
+  gaussian_sigma: task_event_sigma
+  rank_ties: average
+  minimum_observed_entries: 2
+information_cut:
+  decision: select_reporters_for_t_plus_1_through_next_cadence_at_step_t
+  available: current_delivered_exact_topk_node_ids_and_scores_public_geometry_and_fit_model
+  forbidden:
+    - current_hidden_event_center_except_privileged_diagnostic
+    - future_event_signal_or_center
+    - tune_outcomes_during_likelihood_fit
+    - validation_or_test_values
+  privileged_current_center_is_diagnostic_only: true
+gate:
+  minimum_mean_task_gain: 0.10
+  minimum_positive_phase_count: 6
+  phase_count: 8
+  minimum_positive_seed_count: 4
+  seed_count: 5
+  minimum_positive_cell_count: 3
+  cell_count: 3
+  require_complete_paired_denominators: true
+  reference_is_fixed_direct_current_exact_topk: true
+root_cause:
+  contrasts:
+    - weighted_centroid_vs_direct_topk
+    - robust_medoid_vs_weighted_centroid
+    - gaussian_template_vs_weighted_centroid
+    - pure_radial_rank_vs_native_background_rank
+    - node_bias_value
+    - privileged_center_gap
+  if_all_legal_fail: close_spatial_decoder_only_rework_and_test_stateful_event_belief_or_native_detection
+method_sources:
+  - url: https://doi.org/10.1016/j.snb.2019.127309
+    supports: native_spatial_gas_maps_can_be_strongly_time_varying_and_counterintuitive
+  - url: https://arxiv.org/abs/1902.09825
+    supports: event_triggering_should_compare_local_posterior_information_to_a_predictable_reference
+boundaries:
+  exploratory_train_only: true
+  synthetic_event_truth: true
+  native_temporal_background_and_coordinates: true
+  analytic_shared_summary_no_transport_execution: true
+  validation_or_test_used: false
+  admission_or_work_claim: false
+  native_event_claim: false
+  role_necessity_claim: false
+  simulator_learner_firmware_hardware_or_energy: false
+output_json: outputs/p1r_spatial/spatial_event_spatial_likelihood_train_v1.json

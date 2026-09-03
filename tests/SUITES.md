@@ -116,6 +116,13 @@ row-weighted fitting, partial observations, robust trimming, model identity, and
 prediction. The primitive is a train-fitted decoder; using it does not itself authorize a dataset
 partition or establish a spatial-task result.
 
+The Freiburg spatial-likelihood root-cause tests compare direct exact-top-k, weighted centroid,
+weighted medoid, Gaussian template, and three independently fitted rank-distance estimators on
+the same current top-k payload. They lock the causal cadence cut, missing-station fit semantics,
+paired environment identity, fixed direct reference, full phase/seed/cell denominator, and a
+non-writing CLI. The explicit matrix is train-only and analytic; it carries no work, native-event,
+learner, simulator, firmware, hardware, radio, energy, or role claim.
+
 The Örebro adapter unit tests lock the author archive's CSV semantics, nominal `3×3×3`
 cell-center derivation, whole-experiment condition split, native timestamp jitter, and explicit
 negative calibrated concentrations. Its source integration checks open only train/validation logs;
