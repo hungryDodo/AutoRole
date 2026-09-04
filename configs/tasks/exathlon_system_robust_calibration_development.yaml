@@ -1,0 +1,111 @@
+schema: autorole.exathlon-system-robust-calibration-development.v1
+purpose: >-
+  Distinguish the demonstrated Exathlon CPU-contention failure mechanisms in one paired
+  development matrix: node-versus-system false-alarm calibration, persistent-anomaly
+  self-contamination, cross-node protected adaptation, and sequential change detection.
+parent:
+  evidence_id: autorole-p1r-exathlon-cpu-contention-signal-matrix-v1-20260904
+  raw_result: outputs/p1r_exathlon/exathlon_cpu_contention_signal_matrix_v1.json
+  raw_sha256: df0579d3c0ab264837da0ab0d9472844db68acfcc1bc8fa045238bce258f7e1e
+  finding: task_signal_exists_but_nodewise_q99_mismatches_any_node_alarm_and_self_normalizes
+source:
+  source_catalog: configs/datasets/sources.yaml
+  source_id: exathlon
+  repository_commit: 4101f6087f902fa150e392b65c957976faa84e40
+  license: CC-BY-NC-SA-4.0
+cases:
+  - {case_id: app3_cpu81_crash, trace: "3_4_1000000_81", impact: application_crash, archive_sha256: 274a8b558008e75478297402d566c0de61d63d3614f35554a1a2f97cbd00f4b2}
+  - {case_id: app5_cpu82_delay, trace: "5_4_1000000_82", impact: increased_processing_time, archive_sha256: 50ddac8e21a4d4410f6466b631350ec355f6be04fc66cbefb877e1c166f97d0c}
+data_semantics:
+  physical_nodes: [5, 6, 7, 8]
+  node_feature_template: node{node_id}_CPU_ALL_Idle%
+  target_anomaly_types: [cpu_contention]
+  commissioning_duration_seconds: 60
+  unknown_interval_policy: exclude_from_metrics_but_never_from_legal_updates
+  labels_are_evaluator_only: true
+representations:
+  parallel: [one_sided_low_idle_level, causal_ewma_low_idle_alpha010]
+  selection_disclosure: selected_after_parent_task_signal_matrix_for_consumed_development_only
+calibration:
+  target_system_false_positive_rate: 0.01
+  system_target_quantile: 0.99
+  target_quantile: 0.99
+  familywise_per_node_quantile: 0.9974905699336811
+  familywise_formula: one_minus_system_fpr_power_one_over_four
+  rolling_window_observations: 512
+  stochastic_eta: 0.05
+  stochastic_global_eta: 0.05
+  page_reference_quantile: 0.75
+  page_system_threshold_quantile: 0.99
+  threshold_cut: strictly_prior_scores_only_except_current_page_statistic_uses_current_paid_score
+parallel_mechanisms:
+  inherited_references:
+    - frozen_commissioning_per_node_q99
+    - rolling_per_node_512_q99
+    - battledim_frozen_stochastic_global_q99_eta005_p1
+  new_families:
+    - rolling_system_max_512_q99
+    - stochastic_system_max_q99_eta005
+    - peer_protected_familywise_stochastic_q997491_eta005
+    - frozen_page_cusum_q75_system_q99
+  privileged_diagnostics:
+    - label_excluded_rolling_per_node_512_q99
+    - full_trace_non_anomalous_robust_scale
+mechanism_semantics:
+  rolling_system_max_512_q99: update_one_history_with_each_strictly_prior_system_max_score
+  stochastic_system_max_q99_eta005: one_log_threshold_update_from_one_system_max_coverage_bit_per_step
+  peer_protected_familywise_stochastic_q997491_eta005: >-
+    each_node_threshold_updates_from_the_other_three_current_coverage_bits_only; its own
+    current score cannot raise its future threshold; familywise quantile targets one percent
+    any-node FPR only under independence and is reported as an approximation
+  frozen_page_cusum_q75_system_q99: >-
+    per-node one-sided Page statistic with commissioning-only q75 reference and a frozen
+    commissioning system-max q99 threshold; no online baseline update
+metrics:
+  - full_trace_system_auprc_and_normalized_lift
+  - any_node_system_false_positive_rate
+  - pooled_node_false_positive_rate
+  - interval_recall_and_full_denominator_censored_detection_and_recovery_delay_seconds
+  - four_equal_time_blocks_and_per_case_threshold_drift
+selection:
+  selectable_new_families:
+    - rolling_system_max_512_q99
+    - stochastic_system_max_q99_eta005
+    - peer_protected_familywise_stochastic_q997491_eta005
+    - frozen_page_cusum_q75_system_q99
+  comparison_reference: rolling_per_node_512_q99
+  minimum_each_case_normalized_auprc_lift: 0.25
+  minimum_aggregate_auprc_ratio_to_reference: 0.95
+  maximum_each_case_system_false_positive_rate: 0.03
+  maximum_aggregate_system_false_positive_rate: 0.02
+  minimum_interval_recall: 1.0
+  maximum_mean_censored_detection_delay_seconds: 60.0
+  selection_order: highest_mean_case_system_auprc_then_lower_fpr_then_declared_order
+  if_qualified: FREEZE_ONE_MECHANISM_BEFORE_OPENING_FOUR_LARGE_TRACE_VALUES
+  if_none_qualified: PIVOT_TO_ROBUST_MULTIVARIATE_SEQUENTIAL_DETECTION
+research_basis:
+  - title: Online Adaptive Anomaly Thresholding with Confidence Sequences
+    venue: ICML_2024
+    url: https://proceedings.mlr.press/v235/sun24h.html
+    consequence: adaptive_quantile_coverage_is_not_by_itself_persistent_anomaly_separation
+  - title: Sequential Multivariate Change Detection with Calibrated and Memoryless False Detection Rates
+    venue: AISTATS_2022
+    url: https://proceedings.mlr.press/v151/cobb22a.html
+    consequence: calibrate_the_aggregate_operational_alarm_statistic_at_the_system_level
+  - title: Online Heavy-tailed Change-point detection
+    venue: UAI_2023
+    url: https://proceedings.mlr.press/v216/sankararaman23a.html
+    consequence: keep_a_robust_sequential_change_family_and_treat_union_level_false_alarms_explicitly
+  - title: Distributed Change Detection via Average Consensus over Networks
+    venue: arXiv_2017_primary_manuscript
+    url: https://arxiv.org/abs/1710.10378
+    consequence: peer_statistics_are_a_future_paid_information_flow_not_a_free_distributed_claim_here
+boundaries:
+  all_two_trace_values_and_labels_are_consumed_development_data: true
+  mechanism_selection_is_exploratory_and_not_confirmation: true
+  unopened_large_trace_values_must_not_be_acquired_before_candidate_freeze: true
+  all_parallel_rows_are_retained_without_post_outcome_case_dropping: true
+  cross_node_mechanisms_are_central_diagnostics_until_message_cost_is_accounted: true
+  no_role_radio_energy_latency_firmware_hardware_or_deployment_claim: true
+maximum_pilot_cost: two_consumed_traces_times_two_representations_times_nine_mechanisms_single_thread
+output_json: outputs/p1r_exathlon/exathlon_system_robust_calibration_development_v1.json

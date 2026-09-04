@@ -124,6 +124,13 @@ eight calibration mechanisms on two source-pinned small traces. They lock class-
 signal metrics, same-cut comparisons, task-signal versus calibration decisions, and a non-writing
 CLI. This outcome-informed root-cause pilot is not fresh transfer, paid messaging, or role evidence.
 
+The Exathlon system-calibration tests compare four distinct repairs in one paired development
+matrix: direct system-max rolling/stochastic calibration, leave-one-out peer-protected familywise
+updates, and a frozen Page/CUSUM statistic. They lock node-versus-system FPR identities, causal
+prefixes, protection from own-score threshold inflation, full row retention, development-only
+selection, and a non-writing CLI. Cross-node inputs remain uncosted diagnostics until a later paid
+message task is explicitly constructed.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

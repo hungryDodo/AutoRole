@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T01:18:00-07:00"
+updated_at: "2026-09-04T01:00:47-07:00"
 status: ACTIVE
 phase: P1R_SYSTEM_LEVEL_ROBUST_CALIBRATION_RESEARCH
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 4cf12e949278dc5cdb75d7658bfe8f7e1ee7190d
+head_at_state_update: 7229ffd6ec0b8e60cae9b4be8492465db86d4d8b
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -463,10 +463,10 @@ ranked_hypotheses:
     hypothesis: A robust sequential change statistic, rather than a moving quantile, is required because coverage adaptation and persistent anomaly detection optimize different objectives.
     smallest_test: Add one bounded robust CUSUM/EWMA family with thresholds fit only on commissioning and compare delay/FPR without a sweep.
 current_experiment:
-  id: exathlon-system-level-robust-calibration-successor
-  stage: RESEARCH_AND_BOUNDED_DESIGN
-  config: pending
-  result: {path: pending, status: not_run, fresh: false}
+  id: exathlon-system-robust-calibration-development-v1
+  stage: PREFROZEN_DEVELOPMENT_MATRIX
+  config: {path: configs/tasks/exathlon_system_robust_calibration_development.yaml, sha256: 4bd5868897922f2e8798b49a78d3f5de8d25f9d217cbb4a1b01e35b03d76f056}
+  result: {path: outputs/p1r_exathlon/exathlon_system_robust_calibration_development_v1.json, status: absent, fresh: false}
   parent_result: outputs/p1r_exathlon/exathlon_cpu_contention_signal_matrix_v1.json
   primary_question: >-
     Can system-level calibration or peer-protected causal updates preserve the demonstrated native
@@ -495,5 +495,5 @@ evidence_index:
   expected_unique_contract_ids: 254
   expected_verified_artifacts: 661
 hard_blockers: []
-independent_work_available: [research_primary_methods, freeze_parallel_system_level_matrix, run_consumed_two_trace_development_pilot]
-next_action: Freeze and implement a bounded paired system-level robust-calibration matrix informed by primary literature, then run one consumed two-trace pilot before touching unopened values.
+independent_work_available: [commit_and_push_prefrozen_matrix, run_consumed_two_trace_development_pilot, diagnose_and_prefreeze_held_trace_successor]
+next_action: Commit and push the validated pre-frozen development matrix, then execute exactly one clean single-threaded two-trace pass and decide whether one mechanism merits held-value freeze.

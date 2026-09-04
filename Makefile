@@ -34,6 +34,7 @@ UNIT_TESTS := \
 	tests/test_exathlon.py \
 	tests/test_exathlon_robust_quantile.py \
 	tests/test_exathlon_cpu_contention.py \
+	tests/test_exathlon_system_calibration.py \
 	tests/test_battledim_matched_detection.py \
 	tests/test_battledim_task_semantics_audit.py \
 	tests/test_battledim_ordered_graph.py \
