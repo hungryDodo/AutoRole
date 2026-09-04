@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T15:20:40-07:00"
+updated_at: "2026-09-04T15:30:22-07:00"
 status: ACTIVE
 phase: P1R_INDOOR_SPATIAL_DEVELOPMENT_READINESS
 branch: research/p1-data-semantics-20260901
-head_at_state_update: d98d452c62821fa6233bd3697200803be30fa4f0
+head_at_state_update: 5558a464ef38d4378b101a4aa094be3841ae2693
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -128,8 +128,8 @@ fresh_source_selection:
   evidence_class: candidate_not_portfolio_admission
   source_identity: OSF_10.17605_OSF.IO_ZBN8W_CC_BY_4.0
   node_clock_geometry: 13_calibrated_homogeneous_nodes_10_second_clock_published_room_coordinates
-  development: {fit: Sample00, validation: Sample01, bytes: 78711071}
-  held_deployment: {location: LAB2, campaigns: [Sample02, Sample03, Sample04, Sample05], opened: false, bytes: 53641411}
+  development: {fit: Sample00, validation: Sample01, value_and_time_bytes: 87117997}
+  held_deployment: {location: LAB2, campaigns: [Sample02, Sample03, Sample04, Sample05], opened: false, value_and_time_bytes: 59250398}
   excluded: [Sample06_reference_colocation, Sample07_external_station]
   scope: >-
     Transfer local event allocation and sink field reconstruction only. RSSI is sensor-to-one-collector
@@ -137,6 +137,11 @@ fresh_source_selection:
   room_climate_c: >-
     Preserve unopened. Do not spend it on this transfer: source-native timing, occupancy target, node
     count and absent radio semantics differ, and its strongest action-opportunity ceiling was below 15%.
+  timestamp_root_cause: >-
+    The MAT payload exposes hum/rsi/tem as dense N-by-13 doubles, but timestamps are MATLAB MCOS
+    objects rather than a portable numeric vector. Do not infer time from row number. Acquire only
+    the official Time00/01 workbooks and parse their XML with the standard library; value workbooks
+    remain forbidden duplicates and all LAB2 value/time files remain unopened.
 
 supported_claims:
   - Corrected wall-clock Intel temperature has causal event-reporting opportunity at 5 and 15 minutes.
@@ -263,14 +268,15 @@ research_basis:
 
 current_experiment:
   id: indoor-spatial-patterns-development-readiness-v1
-  stage: SOURCE_BOUNDARY_FROZEN_BEFORE_DEVELOPMENT_BYTES
+  stage: DEVELOPMENT_MAT_STRUCTURE_AUDITED_TIMESTAMP_BOUNDARY
   hypothesis: >-
     Sample00/01 contain a structurally usable synchronous 13-node field and enough validation-visible
     opportunity to freeze a fair local event-reporting transfer without consulting LAB2 outcomes.
   information_set: >-
-    Public paper, OSF metadata, file identities, license and coordinate descriptions are known. Only
-    Sample00/01 bytes may now be acquired and decoded. Sample02-05 values, missingness and outcomes are
-    forbidden until the adapter, task, mechanisms, metrics, work and decision rule are committed.
+    Public paper, OSF metadata, file identities, license and coordinate descriptions are known.
+    Sample00/01 MAT bytes are verified and their variable structure is known; numeric values have not
+    been analyzed. Only Time00/01 may now be acquired. Sample02-05 values, time, missingness and
+    outcomes are forbidden until the adapter, task, mechanisms, metrics, work and rule are committed.
   parallel_factors:
     development_readiness: [mat_schema, timestamp_cadence, missingness, coordinates, node_identity]
     task_views: [native_10_second, 5_minute, 15_minute]
@@ -324,6 +330,6 @@ independent_work_available:
   - sensorscope_structure_only_fallback_preflight
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Validate and commit the deferred-selective source boundary, then download only Sample00/01 and verify
-  their official identities. Implement a minimal MATLAB-v5 readiness reader without adding dependencies;
-  audit schema, cadence, missingness and node ordering before choosing the bounded fit/validation matrix.
+  Commit the timestamp-boundary correction, then acquire only Time00/01 beside the verified Sample00/01
+  MAT files. Implement narrow standard-library MATLAB-v5 numeric and XLSX-time readers; audit schema,
+  cadence, missingness and node ordering before choosing the bounded fit/validation matrix.

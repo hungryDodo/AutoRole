@@ -14,6 +14,7 @@ from autorole.data.indoor_spatial_patterns_source import (
     load_boundary,
     load_source_catalog,
     parse_campaigns,
+    parse_timestamp_files,
     select_development,
 )
 
@@ -32,12 +33,23 @@ EXPECTED_IDENTITIES = {
 
 def _fixture_boundary() -> tuple[dict, dict[str, bytes]]:
     boundary = load_boundary()
-    contents = {"Sample00": b"fit-bytes", "Sample01": b"validation-bytes"}
+    contents = {
+        "Sample00": b"fit-bytes",
+        "Time00": b"fit-time",
+        "Sample01": b"validation-bytes",
+        "Time01": b"validation-time",
+    }
     import hashlib
 
     for row in boundary["campaigns"]:
         if row["id"] in contents:
             data = contents[row["id"]]
+            row["bytes"] = len(data)
+            row["sha256"] = hashlib.sha256(data).hexdigest()
+    for row in boundary["timestamp_files"]:
+        identity = f"Time{row['campaign'][-2:]}"
+        if identity in contents:
+            data = contents[identity]
             row["bytes"] = len(data)
             row["sha256"] = hashlib.sha256(data).hexdigest()
     return boundary, contents
@@ -47,12 +59,24 @@ def test_source_catalog_and_campaign_boundary_are_exact_and_deferred() -> None:
     source = load_source_catalog()
     boundary = load_boundary()
     campaigns = parse_campaigns(boundary)
+    timestamp_files = parse_timestamp_files(boundary)
 
     assert source["access"] == "deferred_selective"
     assert source["files"] == []
     assert boundary["source"]["license"] == "CC-BY-4.0"
-    assert boundary["source"]["project_outcomes_opened_before_this_boundary"] is False
+    assert boundary["source"]["project_outcomes_opened_before_initial_boundary"] is False
+    assert boundary["source"]["development_mat_bytes_acquired_after_initial_boundary"] is True
+    assert boundary["source"]["development_numeric_values_analyzed"] is False
+    assert boundary["source"]["held_project_outcomes_opened"] is False
     assert {row.id: (row.size, row.sha256) for row in campaigns} == EXPECTED_IDENTITIES
+    assert {row.id: row.size for row in timestamp_files} == {
+        "Time00": 3637133,
+        "Time01": 4769793,
+        "Time02": 205502,
+        "Time03": 2063925,
+        "Time04": 237852,
+        "Time05": 3101708,
+    }
     assert [row.id for row in select_development(boundary)] == ["Sample00", "Sample01"]
     assert boundary["split"]["held_deployment"] == [
         "Sample02",
@@ -73,7 +97,7 @@ def test_boundary_rejects_held_roster_or_prior_use_mutation(tmp_path: Path) -> N
         load_boundary(changed)
 
     boundary = load_boundary()
-    boundary["source"]["project_outcomes_opened_before_this_boundary"] = True
+    boundary["source"]["project_outcomes_opened_before_initial_boundary"] = True
     changed.write_text(yaml.safe_dump(boundary, sort_keys=False), encoding="utf-8")
     with pytest.raises(ValueError, match="prior-use"):
         load_boundary(changed)
@@ -102,7 +126,13 @@ def test_development_plan_is_offline_nonwriting_and_excludes_held(tmp_path: Path
     assert plan["held_opened"] is False
     assert plan["uses_network"] is False
     assert plan["writes_output"] is False
-    assert [row["id"] for row in plan["files"]] == ["Sample00", "Sample01"]
+    assert [row["id"] for row in plan["files"]] == [
+        "Sample00",
+        "Time00",
+        "Sample01",
+        "Time01",
+    ]
+    assert plan["total_bytes"] == 87117997
     assert not (tmp_path / "absent").exists()
 
 
@@ -127,7 +157,12 @@ def test_generic_downloader_cannot_materialize_deferred_source(tmp_path: Path) -
 
 def test_acquisition_fetches_only_development_and_is_idempotent(tmp_path: Path) -> None:
     boundary, contents = _fixture_boundary()
-    urls = {row["url"]: contents[row["id"]] for row in boundary["campaigns"] if row["id"] in contents}
+    urls = {
+        "https://osf.io/download/ra73v/": contents["Sample00"],
+        "https://osf.io/download/3ygax/": contents["Time00"],
+        "https://osf.io/download/te24d/": contents["Sample01"],
+        "https://osf.io/download/x4p27/": contents["Time01"],
+    }
     requested: list[str] = []
 
     def fetch(url: str) -> bytes:
@@ -137,11 +172,14 @@ def test_acquisition_fetches_only_development_and_is_idempotent(tmp_path: Path) 
     first = acquire_development(boundary, root=tmp_path, fetch_bytes=fetch)
     assert requested == [
         "https://osf.io/download/ra73v/",
+        "https://osf.io/download/3ygax/",
         "https://osf.io/download/te24d/",
+        "https://osf.io/download/x4p27/",
     ]
     assert first["held_opened"] is False
-    assert first["file_count"] == 2
+    assert first["file_count"] == 4
     assert (tmp_path / "_downloads/Sample00.mat").read_bytes() == contents["Sample00"]
+    assert (tmp_path / "_downloads/Time01.xlsx").read_bytes() == contents["Time01"]
     assert not any((tmp_path / "_downloads" / f"Sample0{i}.mat").exists() for i in range(2, 6))
 
     second = acquire_development(

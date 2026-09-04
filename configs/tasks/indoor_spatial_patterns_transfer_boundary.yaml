@@ -2,7 +2,7 @@ schema: autorole.indoor_spatial_patterns_transfer_boundary
 schema_version: 1
 id: indoor_spatial_patterns_transfer_boundary_v1
 date: 2026-09-04
-stage: metadata_frozen_before_development_value_acquisition
+stage: development_mat_structure_audited_before_timestamp_acquisition
 
 question: >-
   Does a causal local event-reporting mechanism learned in one calibrated indoor deployment retain
@@ -19,11 +19,15 @@ source:
   sampling_period_seconds: 10
   hardware: Xiaomi Mijia LYWSDCGQ/01ZM temperature/humidity sensors with one LoPy4 collector
   publication_described: true
-  project_outcomes_opened_before_this_boundary: false
+  project_outcomes_opened_before_initial_boundary: false
+  development_mat_bytes_acquired_after_initial_boundary: true
+  development_numeric_values_analyzed: false
+  held_project_outcomes_opened: false
   metadata_basis:
     - official OSF record, file metadata, byte counts and SHA-256 identities
     - peer-reviewed Data 2023 descriptor, room geometry and sensor-coordinate table
-    - no MAT or XLSX payload was downloaded or decoded before this boundary
+    - no MAT or XLSX payload was downloaded or decoded before commit 5558a464ef38d4378b101a4aa094be3841ae2693
+    - after that commit Sample00/01 MAT identities and variable structure were inspected; numeric values were not analyzed
 
 campaigns:
   - id: Sample00
@@ -85,6 +89,38 @@ campaigns:
     bytes: 1631279
     sha256: 5d5908dbd5a3678252f5e2c70b4ac3f0753a30ac959f63fe030022eb60b9d0ff
 
+timestamp_files:
+  - campaign: Sample00
+    url: https://osf.io/download/3ygax/
+    bytes: 3637133
+    sha256: 0b646055bc9ca300c6e507b5e7fade4a0193a6ee799e2c5d705df8ba3f940fee
+    destination: _downloads/Time00.xlsx
+  - campaign: Sample01
+    url: https://osf.io/download/x4p27/
+    bytes: 4769793
+    sha256: 73a827b896b4e7d0f491fbfb487e71c5d43f096752322124124f45498bcc94f4
+    destination: _downloads/Time01.xlsx
+  - campaign: Sample02
+    url: https://osf.io/download/sed6z/
+    bytes: 205502
+    sha256: 6d0f7d0f69be4ae11270f8b66b92b3a56eb40de1f7cc22cd1c341017bce677eb
+    destination: _downloads/Time02.xlsx
+  - campaign: Sample03
+    url: https://osf.io/download/hgrbu/
+    bytes: 2063925
+    sha256: 3e7d0a3ef311ac367ad9b0b2233ec5d096a6888d8819eed07469cd2415e314e4
+    destination: _downloads/Time03.xlsx
+  - campaign: Sample04
+    url: https://osf.io/download/f92eq/
+    bytes: 237852
+    sha256: fe88f0c0356367889d30b0c0396e0323c04ec92b0b36014b10e62a39b3bd2a16
+    destination: _downloads/Time04.xlsx
+  - campaign: Sample05
+    url: https://osf.io/download/undy7/
+    bytes: 3101708
+    sha256: 46817511029a29d209e02713762a748674920894d59ee00cf88d77bc289ba8f7
+    destination: _downloads/Time05.xlsx
+
 split:
   raw_unit: complete_campaign_before_windows_normalization_or_derived_events
   fit: [Sample00]
@@ -100,7 +136,8 @@ acquisition_boundary:
   development_allowed_after_this_commit: [Sample00, Sample01]
   held_forbidden_until_final_recipe_commit: [Sample02, Sample03, Sample04, Sample05]
   excluded_from_primary_task: [Sample06, Sample07]
-  duplicate_xlsx_files_forbidden: true
+  timestamp_xlsx_allowed_with_matching_campaign: [Time00.xlsx, Time01.xlsx]
+  duplicate_temperature_humidity_rssi_xlsx_forbidden: true
   identity_check: exact_bytes_and_sha256_before_atomic_publish
   development_dry_run_must_be_offline_and_nonwriting: true
 

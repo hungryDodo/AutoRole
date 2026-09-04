@@ -58,6 +58,22 @@ EXPECTED_IDENTITIES = {
     "Sample06": (2436559, "97f9f338bb3b29fa0844c530fa3ae47358c233385f6d2cd9a36d9995fcb52abe"),
     "Sample07": (1631279, "5d5908dbd5a3678252f5e2c70b4ac3f0753a30ac959f63fe030022eb60b9d0ff"),
 }
+EXPECTED_TIME_URL_IDS = {
+    "Sample00": "3ygax",
+    "Sample01": "x4p27",
+    "Sample02": "sed6z",
+    "Sample03": "hgrbu",
+    "Sample04": "f92eq",
+    "Sample05": "undy7",
+}
+EXPECTED_TIME_IDENTITIES = {
+    "Time00": (3637133, "0b646055bc9ca300c6e507b5e7fade4a0193a6ee799e2c5d705df8ba3f940fee"),
+    "Time01": (4769793, "73a827b896b4e7d0f491fbfb487e71c5d43f096752322124124f45498bcc94f4"),
+    "Time02": (205502, "6d0f7d0f69be4ae11270f8b66b92b3a56eb40de1f7cc22cd1c341017bce677eb"),
+    "Time03": (2063925, "3e7d0a3ef311ac367ad9b0b2233ec5d096a6888d8819eed07469cd2415e314e4"),
+    "Time04": (237852, "fe88f0c0356367889d30b0c0396e0323c04ec92b0b36014b10e62a39b3bd2a16"),
+    "Time05": (3101708, "46817511029a29d209e02713762a748674920894d59ee00cf88d77bc289ba8f7"),
+}
 HEX64 = re.compile(r"[0-9a-f]{64}")
 
 
@@ -90,6 +106,36 @@ class CampaignFile:
             path = PurePosixPath(str(self.destination))
             if path.is_absolute() or ".." in path.parts or str(path) != f"_downloads/{self.id}.mat":
                 raise ValueError(f"unsafe campaign destination for {self.id}")
+
+
+@dataclass(frozen=True)
+class TimestampFile:
+    campaign: str
+    size: int
+    sha256: str
+    url: str
+    destination: str
+
+    @property
+    def id(self) -> str:
+        return f"Time{self.campaign[-2:]}"
+
+    @property
+    def role(self) -> str:
+        return EXPECTED_ROLES[self.campaign]
+
+    def __post_init__(self) -> None:
+        if self.campaign not in EXPECTED_TIME_URL_IDS:
+            raise ValueError(f"unexpected timestamp campaign: {self.campaign}")
+        if self.url != f"https://osf.io/download/{EXPECTED_TIME_URL_IDS[self.campaign]}/":
+            raise ValueError(f"noncanonical timestamp URL for {self.campaign}")
+        if self.destination != f"_downloads/{self.id}.xlsx":
+            raise ValueError(f"unsafe timestamp destination for {self.campaign}")
+        if self.size <= 0 or HEX64.fullmatch(self.sha256) is None:
+            raise ValueError(f"invalid timestamp identity for {self.campaign}")
+
+
+SourceArtifact = CampaignFile | TimestampFile
 
 
 def _mapping(value: object, label: str) -> Mapping[str, object]:
@@ -137,12 +183,32 @@ def parse_campaigns(boundary: Mapping[str, object]) -> tuple[CampaignFile, ...]:
     return campaigns
 
 
+def parse_timestamp_files(boundary: Mapping[str, object]) -> tuple[TimestampFile, ...]:
+    rows = boundary.get("timestamp_files")
+    if not isinstance(rows, list):
+        raise ValueError("timestamp file roster is missing")
+    files = tuple(
+        TimestampFile(
+            campaign=str(row.get("campaign", "")),
+            size=int(row.get("bytes", 0)),
+            sha256=str(row.get("sha256", "")),
+            url=str(row.get("url", "")),
+            destination=str(row.get("destination", "")),
+        )
+        for raw in rows
+        for row in (_mapping(raw, "timestamp file"),)
+    )
+    if [row.campaign for row in files] != list(EXPECTED_TIME_URL_IDS):
+        raise ValueError("timestamp file roster or order changed")
+    return files
+
+
 def load_boundary(path: str | Path = DEFAULT_BOUNDARY) -> dict:
     boundary = _mapping(yaml.safe_load(Path(path).read_text(encoding="utf-8")), "boundary")
     if (
         boundary.get("schema") != "autorole.indoor_spatial_patterns_transfer_boundary"
         or boundary.get("schema_version") != 1
-        or boundary.get("stage") != "metadata_frozen_before_development_value_acquisition"
+        or boundary.get("stage") != "development_mat_structure_audited_before_timestamp_acquisition"
     ):
         raise ValueError("unsupported Indoor Spatial Patterns boundary")
     source = _mapping(boundary.get("source"), "boundary source")
@@ -150,12 +216,18 @@ def load_boundary(path: str | Path = DEFAULT_BOUNDARY) -> dict:
         source.get("catalog_id") != SOURCE_ID
         or source.get("dataset_doi") != "10.17605/OSF.IO/ZBN8W"
         or source.get("license") != "CC-BY-4.0"
-        or source.get("project_outcomes_opened_before_this_boundary") is not False
+        or source.get("project_outcomes_opened_before_initial_boundary") is not False
+        or source.get("development_mat_bytes_acquired_after_initial_boundary") is not True
+        or source.get("development_numeric_values_analyzed") is not False
+        or source.get("held_project_outcomes_opened") is not False
     ):
         raise ValueError("source identity or prior-use boundary changed")
     campaigns = parse_campaigns(boundary)
     if {row.id: (row.size, row.sha256) for row in campaigns} != EXPECTED_IDENTITIES:
         raise ValueError("frozen campaign identity changed")
+    timestamp_files = parse_timestamp_files(boundary)
+    if {row.id: (row.size, row.sha256) for row in timestamp_files} != EXPECTED_TIME_IDENTITIES:
+        raise ValueError("frozen timestamp identity changed")
     split = _mapping(boundary.get("split"), "split")
     role_ids = lambda role: [row.id for row in campaigns if row.role == role]
     expected = {
@@ -185,8 +257,16 @@ def select_development(boundary: Mapping[str, object]) -> tuple[CampaignFile, ..
     return selected
 
 
+def select_development_files(boundary: Mapping[str, object]) -> tuple[SourceArtifact, ...]:
+    values = {row.id: row for row in select_development(boundary)}
+    times = {row.campaign: row for row in parse_timestamp_files(boundary) if row.role in {"fit", "validation"}}
+    if set(values) != set(times):
+        raise ValueError("development values and timestamp files do not align")
+    return tuple(item for campaign in values for item in (values[campaign], times[campaign]))
+
+
 def development_plan(boundary: Mapping[str, object]) -> dict:
-    selected = select_development(boundary)
+    selected = select_development_files(boundary)
     return {
         "schema": "autorole.indoor_spatial_patterns_development_acquisition",
         "schema_version": 1,
@@ -225,13 +305,14 @@ def _target(root: Path, relative: str) -> Path:
     return target
 
 
-def _verify_bytes(campaign: CampaignFile, data: bytes) -> None:
+def _verify_bytes(campaign: SourceArtifact, data: bytes) -> None:
     if len(data) != campaign.size or hashlib.sha256(data).hexdigest() != campaign.sha256:
         raise ValueError(f"campaign identity mismatch: {campaign.id}")
 
 
 def _assert_held_absent(boundary: Mapping[str, object], root: Path) -> None:
-    for campaign in parse_campaigns(boundary):
+    artifacts: tuple[SourceArtifact, ...] = (*parse_campaigns(boundary), *parse_timestamp_files(boundary))
+    for campaign in artifacts:
         if campaign.role == "held_deployment":
             target = _target(root, str(campaign.destination))
             if target.exists() or target.is_symlink():
@@ -251,8 +332,8 @@ def acquire_development(
         raise ValueError("unsafe development manifest target")
     if manifest_temporary.exists() or manifest_temporary.is_symlink():
         raise ValueError("stale development manifest temporary file")
-    prepared: list[tuple[CampaignFile, Path, bytes | None, str]] = []
-    for campaign in select_development(boundary):
+    prepared: list[tuple[SourceArtifact, Path, bytes | None, str]] = []
+    for campaign in select_development_files(boundary):
         target = _target(root, str(campaign.destination))
         if target.is_symlink() or (target.exists() and not target.is_file()):
             raise ValueError(f"unsafe existing campaign target: {campaign.id}")
@@ -320,6 +401,7 @@ def acquire_development(
 
 __all__ = [
     "CampaignFile",
+    "TimestampFile",
     "DEFAULT_BOUNDARY",
     "DEFAULT_DATA_ROOT",
     "acquire_development",
@@ -327,5 +409,7 @@ __all__ = [
     "load_boundary",
     "load_source_catalog",
     "parse_campaigns",
+    "parse_timestamp_files",
     "select_development",
+    "select_development_files",
 ]
