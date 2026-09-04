@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T13:22:39-07:00"
+updated_at: "2026-09-04T13:44:27-07:00"
 status: ACTIVE
-phase: P1R_INTEL_LOAD_BALANCED_ACK_AGE_REWORK
+phase: P1R_INTEL_TRANSPORT_STOCHASTIC_ROBUSTNESS
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 6910f67832f9ac4a45c084aab4844b3db431c96a
+head_at_state_update: 44779ca77fb54713c684d3446e2f21da00c277c0
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -12,15 +12,14 @@ active_goal: >-
   human-only blocker permits waiting.
 
 active_thesis: >-
-  Corrected Intel Lab temperature supports causal event-triggered next-bin reporting, but the
-  deployable mechanism is not closed. On a published aggregate asymmetric-PRR sensitivity model,
-  matched diagonal decoding confirms that temporal allocation—not spatial mixing alone—supplies a
-  real task signal. The five-minute signal survives one-retry finite-hop delivery with 43.92%
-  full-field gain, but minimum-ETX routing creates a relay hotspot. A first load optimizer halved its
-  predicted peak only by choosing unreliable paths and tripled MSE, localizing a route-objective
-  failure rather than a data/model failure. The next matrix therefore treats reliability as a hard
-  constraint, optimizes load within that set, and crosses this route factor with paid delayed
-  end-to-end delivery state and matched full/diagonal estimators.
+  Corrected Intel temperature contains a real reliable-link temporal allocation signal, but the
+  aggregate-link result is not statistically stable enough for mechanism selection. Identical
+  event and periodic action hashes reversed their horizon-level ranking when the keyed IID outcome
+  tape changed: five-minute gain moved from +43.92% to -2.75%, while fifteen-minute gain moved from
+  -2.19% to +21.36%. A reliability-35 fixed tree cut peak load but lost 54%-79% task quality, and
+  binary per-packet delivery receipts recovered quality only with roughly fivefold network work.
+  The immediate question is expected-risk robustness across paired transport seeds; only then is it
+  valid to choose between high-reliability multipath/load sharing and compressed delivery feedback.
 
 operating_method:
   mechanism_parallelism: >-
@@ -37,53 +36,54 @@ operating_method:
     history, publish a release or delete a remote branch.
 
 latest_decision:
-  status: INTEL_EVENT_AGGREGATE_LINK_OR_ACCESS_REQUIRES_REWORK
+  status: INTEL_EVENT_LOAD_FEEDBACK_MECHANISMS_REJECTED_OR_REWORK
   evidence:
-    id: autorole-p1r-intel-event-aggregate-link-frontier-v1-20260904
-    raw: outputs/p1r_intel/intel_event_aggregate_link_frontier_v1.json
-    raw_sha256: 5a9d09dcf0790b3cfcc903a7fc3ce5be8307ad443e012c764d8f3b19a68c6db6
-    size_bytes: 9334809
-    execution_commit: 4e65446bcbdabfc7763a45f1157b0a74a827df43
+    id: autorole-p1r-intel-event-load-feedback-frontier-v1-20260904
+    raw: outputs/p1r_intel/intel_event_load_feedback_frontier_v1.json
+    raw_sha256: bb5e76aeada63b9912518f2cfd39e6605d0ee44c8c454386d20902d4ef81176c
+    size_bytes: 9382699
+    execution_commit: 44779ca77fb54713c684d3446e2f21da00c277c0
   matrix:
-    rows: 312
-    wall_seconds: 79.21
+    rows: 204
+    wall_seconds: 239.45
     horizons_minutes: [5, 15]
-    routes: [h3_root38, h4_root35]
-    mechanism_rows_per_route_phase: 39
+    routes: [minimum_total_etx_h4, validation_rate_reliability35_load_h4, unconstrained_load_h4_negative]
+    reference_mechanisms: 6
+    event_mechanisms: 11
     transport: asymmetric_aggregate_prr_iid_sensitivity
   five_minute:
-    candidate: event_r20__received_retry1__full
-    reference: periodic_k4__received_retry1__full
-    full_gain: 0.439168
-    intersection_unreported_gain: 0.396598
-    native_rmse_reduction_c: 0.249156
-    paired_gain_interval_95: [0.170187, 0.595132]
-    requested_packet_delta: -0.00967
-    failure_rate_delta: -0.00427
-    total_tx_rx_delta: 0.01308
-    listener_delta: 0.01535
-    max_node_tx_delta: 0.05024
-    etx_penalty_task_gain: 0.400153
-    etx_penalty_total_tx_delta: -0.02683
-    etx_penalty_max_node_tx_delta: 0.05154
+    task_best_candidate: event_r20_confirmed_h4__full
+    reference: periodic_k4__retry1__full
+    full_gain: 0.614041
+    intersection_unreported_gain: 0.512064
+    native_rmse_reduction_c: 0.372205
+    paired_gain_interval_95: [0.433757, 0.786949]
+    task_best_tx_ratio: 5.189314
+    task_best_max_node_tx_ratio: 5.404083
+    validation_work_feasible_candidates: 0
+    no_feedback_full_gain: -0.027494
   fifteen_minute:
-    selected_candidate_gain: -0.462871
-    base_full_gain: -0.021939
-    etx_penalty_full_gain: -0.017629
-    heartbeat4_task_gain: 0.253116
-    heartbeat4_total_tx_delta: 0.560417
-    heartbeat4_max_node_tx_delta: 0.59091
-    event_retry1_failure_rate: 0.4913
-  ceilings:
-    reliable_true_silence_gain_5_15: [0.8705, 0.8195]
-    privileged_true_loss_label_gain_5_15: [0.8076, 0.7292]
+    validation_selected_candidate: event_r20_none__diagonal
+    selected_full_gain: -0.455727
+    selected_intersection_unreported_gain: -0.59352
+    selected_native_rmse_reduction_c: -0.344548
+    task_best_confirmed_h4_full_gain: 0.664606
+    task_best_tx_ratio: 5.132197
+    task_best_max_node_tx_ratio: 5.573262
+    no_feedback_full_gain: 0.213598
+  reliability35_route_effect:
+    event_none_total_tx_delta_5_15: [-0.276328, -0.280187]
+    event_none_max_node_tx_delta_5_15: [-0.347526, -0.361565]
+    event_none_mse_delta_5_15: [0.786903, 0.544528]
+    event_none_failure_percentage_point_delta_5_15: [13.0808, 13.2994]
   root_cause: >-
-    Five-minute task value survives aggregate loss but minimum-total-ETX routing concentrates event
-    traffic at one relay. Static local ETX trigger penalties reduce total work but not that peak,
-    proving route load—not only sender rate—is causal. At fifteen minutes the sender has only per-hop
-    ACKs, not sink-delivery state, so attempt-age heartbeats either leave the sink stale or flood the
-    tree. The one-moment loss/silence approximation is unstable. These are separate route, feedback
-    and estimator failures and should be tested as parallel factors.
+    The fixed reliability/load frontier has no useful middle point at the screened tree factors:
+    relaxed routes reduce transmitted work partly by dropping more information. Exact per-packet
+    application receipts create a positive feedback loop in which failed confirmation forces more
+    packets through the same lossy tree. More fundamentally, changing only the semantic outcome-key
+    schema produced an independent IID tape and reversed the 5/15-minute findings despite identical
+    actions. Transport expectation/dispersion must be measured before another controller or route is
+    selected. Validation-to-audit decoder reversal at fifteen minutes is a second data-regime warning.
 
 latest_engineering_diagnostic:
   status: RELIABILITY_CONSTRAINT_REQUIRED_BEFORE_LOAD_OPTIMIZATION
@@ -107,11 +107,11 @@ supported_claims:
   - Corrected wall-clock Intel temperature has causal event-reporting opportunity at 5 and 15 minutes.
   - Under matched diagonal decoding, temporal allocation supplies most of the reliable-link gain.
   - A smaller covariance-by-legally-known-silence interaction remains on synchronous native data.
-  - Five-minute task gain survives the tested finite-hop aggregate-PRR loss model with one retry.
+  - Event allocation can beat periodic reporting on a fixed aggregate-IID tape, but the sign is seed-sensitive.
   - A local ETX sender penalty lowers total TX while retaining 40.02% five-minute task gain.
   - Reliable-silence and true-loss-label ceilings show large unused information at both horizons.
   - Unconstrained load minimization is invalid because packet loss can masquerade as reduced work.
-  - A 0.35-relative reliability floor admits distinct H4 trees with about half the predicted peak TX.
+  - A 0.35-relative reliability floor admits distinct H4 trees with about half predicted peak TX but unacceptable loss.
 
 rejected_or_not_supported:
   - The old epoch-aligned O2-lite losses do not establish Intel task saturation.
@@ -119,37 +119,41 @@ rejected_or_not_supported:
   - Minimum-total-ETX routing alone does not satisfy peak-node or whole-work constraints.
   - Open-loop attempt-age heartbeat is not an acceptable fifteen-minute mechanism.
   - The tested one-moment loss-weighted silence decoder is not stable enough to retain.
+  - A single fixed load-aware tree at the 0.35 relative reliability floor is not a task-preserving load solution.
+  - Per-packet end-to-end receipts with binary confirmed-age refresh are work-dominated.
+  - Any aggregate-link conclusion based on one deterministic IID outcome tape is unsupported.
   - The published connectivity table is an all-time aggregate, not native packet or contention evidence.
   - No current result establishes adaptive sensing, role specialization, energy, firmware, hardware or UI performance.
 
 unresolved_claims:
-  - Whether the reliability-constrained validation-rate tree removes the realized relay hotspot without losing task quality.
-  - Whether delayed end-to-end delivery ACK age restores fifteen-minute quality at bounded feedback cost.
+  - Whether event allocation has positive expected task value across paired aggregate-IID outcome seeds.
+  - Whether probabilistic high-reliability multipath can reduce peak load without the fixed-tree task loss.
+  - Whether compressed block feedback or a causal delivery belief controls staleness without per-packet receipts.
   - Whether remaining error is caused by estimator mismatch, missing-row semantics or weak spatial dependence.
   - Whether the mechanism survives a fresh deployment or held interval after one recipe is frozen.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Reliability-constrained source-rate routing plus delayed delivery state will retain temporal
-      event-allocation value while making total and peak communication non-increasing.
+      Single-tape aggregate-IID variance, amplified by persistent sink cache, explains the contradictory
+      5/15-minute signs; expected event-allocation gain is smaller and more uncertain than reported.
     smallest_test: >-
-      Cross minimum-ETX, reliability-35 load-aware and unconstrained-negative H4 routes with all
-      feedback/decoder arms on identical edge-keyed outcomes; select whole arms on validation only.
+      Run a fixed eight-seed paired pilot for periodic, event-none and attempt-H4 actions under matched
+      full/diagonal decoders and baseline/reliability-35 routes; report per-seed effects and dispersion.
   - rank: 2
     hypothesis: >-
-      A sender heartbeat clocked by delayed sink-delivery acknowledgement, rather than transmission
-      attempts, provides the missing fifteen-minute state without unconditional frequent refresh.
+      Time-sharing among individually reliable next hops can redistribute a small relay overload while
+      preserving expected delivery better than one aggressively load-optimized tree.
     smallest_test: >-
-      Add fully charged reverse-path delivery receipts and compare attempt-age, ACK-age and no-feedback
-      heartbeat on the same source actions and directed-link draws.
+      On validation rates and public PRR only, solve a small fractional-flow or two-tree mixture frontier
+      with per-source delivery constraints, then replay only nondominated points across the same seeds.
   - rank: 3
     hypothesis: >-
-      If the constrained route/feedback matrix fails, missing-row quality and weak cross-node
-      dependence rather than controller capacity explain the residual task/work tradeoff.
+      Amortized block acknowledgements or a probabilistic sink-delivery belief can prevent cache staleness
+      without the approximately fivefold cost of one reverse receipt per accepted measurement.
     smallest_test: >-
-      Run the already-defined quality/count filter, per-node circular time shift and common-mask
-      controls in one factorial before introducing another estimator family.
+      Compare no feedback, attempt age, public-PRR delivery belief and one fixed-cadence compact receipt
+      bitmap on the robust-seed subset; preserve identical measurement actions where attribution requires it.
 
 research_basis:
   accessed: 2026-09-04
@@ -184,21 +188,28 @@ research_basis:
     - title: The ETX Objective Function for RPL
       url: https://www.ietf.org/archive/id/draft-gnawali-roll-etxof-01.html
       consequence: Preserve additive bidirectional ETX as the reliability baseline and report load as a separate objective.
+    - title: Sensor Scheduling in Variance Based Event Triggered Estimation with Packet Drops
+      url: https://arxiv.org/abs/1511.04792
+      consequence: Optimize expected estimator error and transmission cost under packet drops, not one realized outcome tape.
+    - title: Reliable bursty convergecast in wireless sensor networks
+      url: https://doi.org/10.1016/j.comcom.2007.05.046
+      consequence: Test block acknowledgements as an amortized feedback mechanism instead of one receipt per sample.
 
 current_experiment:
-  id: intel-load-balanced-ack-age-frontier-v1
-  stage: ROUTE_FEEDBACK_ESTIMATOR_ROOT_CAUSE
+  id: intel-event-transport-seed-robustness-pilot-v1
+  stage: TRANSPORT_OUTCOME_VARIANCE_ROOT_CAUSE
   hypothesis: >-
-    At least one reliability-constrained route and causal delayed end-to-end ACK-age combination
-    preserves task value while removing the five-minute relay peak and fifteen-minute stale cache.
+    Event-allocation and route conclusions that remain after paired multi-seed averaging identify the
+    real mechanism; large sign changes imply the next method must optimize expected risk.
   information_set: >-
     Routes are selected from validation source rates and public aggregate PRR only. A source learns
     delivery solely from a delayed, paid receipt. All transport outcomes are domain-keyed independently
     of arm order; audit truth, hidden loss outcomes and current sink cache remain unavailable to senders.
   parallel_factors:
-    route: [minimum_total_etx_h4, validation_rate_reliability35_load_h4, unconstrained_load_h4_negative]
-    feedback: [none, attempt_age_h4, paid_receipt_cost_control, delayed_confirmed_age_h4, delayed_confirmed_age_h8]
-    estimator: [full_received, diagonal_received, loss_weighted_moment_match_negative]
+    transport_seed_count: 8
+    route: [minimum_total_etx_h4, validation_rate_reliability35_load_h4]
+    action: [periodic_k4, event_r20_none, event_r20_attempt_h4]
+    estimator: [full_received, diagonal_received]
   matched_baseline: >-
     Strongest validation-selected whole periodic/static reference on the same frozen route, directed
     outcomes, packet/receipt formats, deadline and complete per-node accounting.
@@ -213,8 +224,8 @@ current_experiment:
     No arm survives both horizons after matched route and feedback accounting; retain Intel as task
     discovery and redirect deployment evidence to a source with native link/event traces.
   maximum_pilot_cost: >-
-    One consumed-data two-horizon validation/audit matrix after focused tests. No learner, fresh split,
-    firmware, hardware, BLE, PPK2 or UI implementation.
+    One no-output eight-seed consumed-data sensitivity pilot first; retain a compact matrix only if it
+    changes route selection. No learner, fresh split, firmware, hardware, BLE, PPK2 or UI implementation.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -232,10 +243,10 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 323
-  expected_unique_contract_ids: 272
-  expected_verified_artifacts: 679
-  declared_unique_artifact_bytes: 399868263
+  expected_records_after_checkpoint: 324
+  expected_unique_contract_ids: 273
+  expected_verified_artifacts: 680
+  declared_unique_artifact_bytes: 409250962
 
 hard_blockers: []
 independent_work_available:
@@ -244,7 +255,7 @@ independent_work_available:
   - fresh_deployment_source_survey
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Finish focused validation and self-review, commit and push the reliability-constrained multibeam
-  route plus paid delayed-receipt factorial, then run its one bounded consumed-data matrix from the
-  clean commit. Evaluate task, per-source failure, total/peak work and estimator interactions before
-  choosing the next research adjustment.
+  Validate and checkpoint the negative load/feedback result. Run the fixed eight-seed no-output
+  baseline/reliability-route x periodic/event/attempt x full/diagonal transport robustness pilot in
+  parallel where safe. Use its expected effects and dispersion to decide whether to build fractional
+  reliable multipath, compact feedback, or return first to data-quality/decoder root causes.
