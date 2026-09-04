@@ -420,7 +420,8 @@ datasets:
       CC BY 4.0; Zenodo record 4017659, DOI 10.5281/zenodo.4017659. The active
       adapters open only hash-bound 2018 development pressure, demand,
       flow, tank-level and leakage files plus the nominal L-Town model. The 2019
-      challenge outcomes remain outside model selection.
+      challenge year is hash-bound and reserved for evaluation after all model
+      selection on the consumed 2018 development year.
     files:
       - name: pressure_2018
         url: https://zenodo.org/api/records/4017659/files/2018_SCADA_Pressures.csv/content
@@ -447,6 +448,16 @@ datasets:
         sha256: e1abd9d549a18880d8ae704dc90c06c8a3d5aecbd2541fa091548ef392084ba6
         bytes: 6234468
         destination: _downloads/2018_Leakages.csv
+      - name: pressure_2019
+        url: https://zenodo.org/api/records/4017659/files/2019_SCADA_Pressures.csv/content
+        sha256: a4af6616059cc9b366bbab76d880b2c772df544970c6ff4d4a29a58704ce05b1
+        bytes: 22606417
+        destination: _downloads/2019_SCADA_Pressures.csv
+      - name: leakage_2019
+        url: https://zenodo.org/api/records/4017659/files/2019_Leakages.csv/content
+        sha256: b2ffe56b6c2f3b6cdb6aae9aeb30b9c425ba911fff8e3716ae543a56ff7576cd
+        bytes: 10414660
+        destination: _downloads/2019_Leakages.csv
       - name: nominal_network
         url: https://zenodo.org/api/records/4017659/files/L-TOWN.inp/content
         sha256: a7551b86745f4cc3433c78e60023077fa1386947d4d35372ffd3a0405622b436

@@ -1,0 +1,115 @@
+schema: autorole.battledim-common-mode-fault-monitoring.v1
+purpose: >-
+  Confirm on the unopened 2019 BattLeDIM year whether a train-fitted common-mode hydraulic
+  correction recovers isolated sensor-fault signal using exactly one target and three peers per
+  step. All selection uses the fully consumed 2018 development year. Dynamic schedules are
+  secondary mechanisms and cannot substitute for the fixed-cycle common-mode result.
+source:
+  dataset_id: battledim
+  development_pressure_sha256: 7782d890a7195699be94ddc01cba392da7ca285908afff619065a9616e04dcae
+  development_leakage_sha256: e1abd9d549a18880d8ae704dc90c06c8a3d5aecbd2541fa091548ef392084ba6
+  evaluation_pressure_sha256: a4af6616059cc9b366bbab76d880b2c772df544970c6ff4d4a29a58704ce05b1
+  evaluation_leakage_sha256: b2ffe56b6c2f3b6cdb6aae9aeb30b9c425ba911fff8e3716ae543a56ff7576cd
+  network_sha256: a7551b86745f4cc3433c78e60023077fa1386947d4d35372ffd3a0405622b436
+  parent_evidence_id: autorole-p1r-battledim-joint-fault-signal-matrix-v1-20260903
+  parent_result: outputs/p1r_battledim/battledim_joint_fault_signal_matrix_v1.json
+  parent_result_sha256: a3f12a9cf18d351622136d63bc54f660444061a7331ca1bb150c7d21f8054242
+development:
+  base_spatial_fit: {start_step: 0, stop_step: 2310}
+  common_mode_fit: {start_step: 0, stop_step: 105120, source_sensor_faults: none}
+  controlled_tapes:
+    - {case_id: development_0, seed: 74101, severity_train_scale: 1.0, start_step: 2310, stop_step: 51571}
+    - {case_id: development_1, seed: 74117, severity_train_scale: 1.5, start_step: 2310, stop_step: 51571}
+    - {case_id: development_2, seed: 74201, severity_train_scale: 0.75, start_step: 51571, stop_step: 105120}
+    - {case_id: development_3, seed: 74209, severity_train_scale: 0.75, start_step: 51571, stop_step: 105120}
+    - {case_id: development_4, seed: 74219, severity_train_scale: 1.0, start_step: 51571, stop_step: 105120}
+    - {case_id: development_5, seed: 74231, severity_train_scale: 1.0, start_step: 51571, stop_step: 105120}
+    - {case_id: development_6, seed: 74243, severity_train_scale: 1.25, start_step: 51571, stop_step: 105120}
+    - {case_id: development_7, seed: 74257, severity_train_scale: 1.25, start_step: 51571, stop_step: 105120}
+evaluation:
+  year: 2019
+  expected_steps: 105120
+  first_open_only_after_committed_config: true
+  controlled_tapes:
+    - {case_id: evaluation_0, seed: 85101, severity_train_scale: 0.75}
+    - {case_id: evaluation_1, seed: 85109, severity_train_scale: 0.75}
+    - {case_id: evaluation_2, seed: 85121, severity_train_scale: 1.0}
+    - {case_id: evaluation_3, seed: 85133, severity_train_scale: 1.0}
+    - {case_id: evaluation_4, seed: 85147, severity_train_scale: 1.25}
+    - {case_id: evaluation_5, seed: 85159, severity_train_scale: 1.25}
+fault_tapes:
+  families: [bias, drift, stuck]
+  scale: development_clean_weekly_residual_mad
+  season_steps: 2016
+  minimum_scale_m: 0.01
+  interval_placement: evenly_spaced_then_seeded_node_permutation_independent_of_leak_labels
+  interval_prefix_steps: 500
+  interval_suffix_steps: 500
+  duration_steps: 288
+  recovery_steps: 144
+mechanisms:
+  reports_per_step: 4
+  hydraulic_neighbors_per_target: 3
+  roster:
+    - raw_fixed_probe
+    - raw_ewma_fixed_probe
+    - common_ols_fixed_probe
+    - common_ols_ewma_fixed_probe
+    - common_ols_ewma_sparse_confirm
+    - common_ols_ewma_age_belief
+    - all_node_common_ols_ewma_current
+    - exact_current_fault_label
+  report_limited:
+    - raw_fixed_probe
+    - raw_ewma_fixed_probe
+    - common_ols_fixed_probe
+    - common_ols_ewma_fixed_probe
+    - common_ols_ewma_sparse_confirm
+    - common_ols_ewma_age_belief
+  privileged_diagnostics: [all_node_common_ols_ewma_current, exact_current_fault_label]
+  peer_common_definition: median_peer_residual_using_only_the_other_two_paid_peers
+  common_mode_model: per_target_ols_target_residual_on_peer_common_fit_on_uncorrupted_2018
+  common_mode_score: positive_part_of_target_residual_minus_fitted_common_component
+  ewma_current_weight: 0.75
+  unobserved_score_state: hold_last_observation
+  fixed_probe_order: ascending_target_id
+  sparse_confirmation: {trigger_healthy_quantile: 0.95, one_slot_every_steps: 8, at_most_one_pending_per_target: true}
+  age_belief: {trigger_healthy_quantile: 0.95, forced_exploration_max_age_steps: 66, maximum_consecutive_exploit_steps: 4}
+fit_grid:
+  healthy_observation_quantiles: [0.99, 0.995, 0.999]
+  positive_observations_required: [1, 2, 3]
+  maximum_false_positive_observation_rate: 0.01
+  selection: maximum_interval_recall_then_minimum_censored_delay_then_false_positive_rate_then_grid_order
+metrics:
+  full_node_step_score_auprc: true
+  observed_sample_auprc: true
+  interval_detection_and_recovery_full_denominator: true
+  family_and_severity_breakdown: true
+  native_leak_onset_confusion: true
+  process_onset_window_steps: 288
+  report_peer_switch_and_dwell_work: true
+decision:
+  primary_candidate: common_ols_ewma_fixed_probe
+  primary_reference: raw_fixed_probe
+  minimum_case_relative_auprc_gain: 0.10
+  minimum_absolute_auprc: 0.50
+  minimum_interval_recall: 0.75
+  minimum_evaluation_cases_passing: 5
+  maximum_false_positive_observation_rate: 0.01
+  require_delay_and_recall_noninferior_to_reference: true
+  dynamic_candidate: common_ols_ewma_sparse_confirm
+  dynamic_reference: common_ols_ewma_fixed_probe
+  dynamic_minimum_case_relative_auprc_gain: 0.05
+  dynamic_require_all_task_metrics_noninferior: true
+  if_primary_and_dynamic_pass: ADVANCE_CAUSAL_COMMON_MODE_AND_ADAPTIVE_SENSING
+  if_only_primary_passes: ADVANCE_CAUSAL_COMMON_MODE_FAULT_MONITORING_WITHOUT_ADAPTIVE_ROLE_CLAIM
+  otherwise: REWORK_OR_CLOSE_BATTLEDIM_CONTROLLED_SENSOR_FAULT_ROUTE
+boundaries:
+  all_2018_is_consumed_development: true
+  evaluation_2019_is_held_until_this_config_is_committed: true
+  sensor_faults_are_controlled_train_scaled_interventions_not_native_labels: true
+  evaluation_native_process_year_is_real_battledim_2019: true
+  hydraulic_graph_is_a_sensing_prior_not_a_radio_graph: true
+  all_node_and_exact_label_rows_are_not_selectable: true
+  no_learner_simulator_firmware_radio_energy_hardware_or_role_claim: true
+output_json: outputs/p1r_battledim/battledim_common_mode_fault_monitoring_2019_v1.json

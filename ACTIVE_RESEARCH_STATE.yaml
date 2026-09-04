@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T21:12:46-07:00"
+updated_at: "2026-09-03T22:05:00-07:00"
 status: ACTIVE
-phase: P1R_CAUSAL_SEQUENTIAL_FAULT_MONITORING
+phase: P1R_HELD_YEAR_COMMON_MODE_CONFIRMATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 56d51efd25202ceff290b2fe3bbad7ebd5baa0ad
+head_at_state_update: a4de95d7a7d873474268bf4e704f7c61a2e3b39f
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -14,9 +14,11 @@ active_thesis: >-
   task-relevant signal: a deterministic hydraulic-neighbor K4 probe raises AP from 0.0563 to
   0.5486 and interval recall from 3.03% to 80.81%. It nevertheless passes only 4/6 frozen cases;
   same-step all-node spatial AP is 0.6048, while one-step-lagged spatial AP collapses to 0.1117.
-  The next route therefore tests distinct train-fitted sequential evidence and confirmatory
-  sensing mechanisms in one paired matrix. This is a causal-delay/state-estimation problem, not a
-  reason to retune the consumed raw-residual threshold or immediately add learner capacity.
+  A paired development screen then found the first structural repair: regress each target residual
+  on a common residual computed only from its three simultaneously paid peers. OLS common-mode
+  correction plus a 0.75-current EWMA reached 6/6 consumed cases (AP 0.6640, recall 92.9%, delay
+  79.0) versus raw AP 0.5486, recall 80.8%, delay 145.0. This post-outcome discovery is not yet a
+  confirmation; the exact mechanism and controls are now frozen for one held-2019 evaluation.
 
 operating_method:
   mechanism_parallelism: >-
@@ -432,40 +434,40 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A first elevated hydraulic residual followed by a short confirmatory sampling lease preserves same-target evidence that the 33-step probe cycle currently loses.
-    smallest_test: Cross fixed probe with 2, 4 and 8-step confirmatory leases in the same six tapes, keeping average K4 reports and every nuisance denominator explicit.
+    hypothesis: Paid-peer common-mode correction generalizes across years because it removes coherent hydraulic process response while retaining isolated sensor corruption.
+    smallest_test: Compare raw and OLS-common fixed K4 cycles on six unopened-2019 controlled tapes with frozen 2018 models, thresholds and full leak-confusion denominators.
   - rank: 2
-    hypothesis: Windowed CUSUM, Shiryaev-Roberts or robust EWMA state can accumulate intermittent spatial evidence while rejecting common hydraulic transients.
-    smallest_test: Fit a small predeclared accumulator grid on the two fit tapes and evaluate all selected mechanisms, not a post-outcome winner, on the six consumed tapes.
+    hypothesis: The 0.75-current EWMA adds useful persistent state beyond stateless common-mode correction without creating stale recovery alarms.
+    smallest_test: Keep common_ols_fixed and common_ols_ewma_fixed as separate held-year arms with identical targets, reports and peer values.
   - rank: 3
-    hypothesis: If accumulation and confirmation both fail while the current-spatial ceiling remains strong, the remaining loss is observation timing and requires an explicitly phased message/task redesign.
-    smallest_test: Decompose oracle-current, causal-predicted, fixed-probe and confirmation gaps by severity and fault family before any learner or simulator change.
+    hypothesis: Adaptive confirmation or age-belief scheduling is unnecessary unless it beats the corrected fixed cycle on every task metric under the same K4 work.
+    smallest_test: Run both causal schedules beside the fixed corrected arm; reject an adaptive-role interpretation unless the frozen dynamic gate passes.
 
 current_experiment:
-  id: battledim-causal-sequential-fault-monitoring-v1
-  stage: PAIRED_MECHANISM_AND_CAUSAL_DELAY_DIAGNOSIS
-  config: TO_BE_FROZEN_AFTER_FIT_ONLY_PROTOTYPE
+  id: battledim-common-mode-fault-monitoring-2019-v1
+  stage: FROZEN_HELD_YEAR_EVALUATION
+  config: configs/tasks/battledim_common_mode_fault_monitoring.yaml
   primary_question: >-
-    Can bounded sequential state and paid confirmatory sensing recover the hydraulic spatial signal
-    lost to causal delay, especially at 0.75x severity, without hiding nuisance or report costs?
+    Does the 2018-fitted paid-peer common-mode correction retain its advantage on the unopened
+    native 2019 process year, and is any adaptive schedule better than the corrected fixed cycle?
   paired_mechanisms:
-    - retained_static_k4_and_raw_hydraulic_probe_controls
-    - robust_ewma_windowed_cusum_and_shiryaev_roberts_state
-    - short_confirmatory_leases_and_age_belief_adaptive_probe
-    - retained_lag1_current_spatial_and_exact_label_diagnostics
+    - raw_fixed_and_raw_ewma_probe_controls
+    - common_ols_fixed_and_common_ols_ewma_fixed
+    - common_ols_ewma_sparse_confirmation_and_age_belief_schedules
+    - all_node_common_current_and_exact_label_diagnostics
   invariants:
     - use consumed 2018 only and retain the existing chronological leak denominator
     - fit residual scales and fault templates on fit partitions only
     - use arm-independent bias drift and stuck tapes with clean recovery tails
     - report full-node and observed AP, interval delay/recall, recovery and leak-onset confusion
-    - fit accumulator parameters on two fit tapes only and retain all six validation cases
-    - compare mechanisms in parallel; no post-outcome winner or gate retuning
+    - fit every model threshold and trigger on consumed 2018 only; open 2019 once after commit
+    - compare all eight mechanisms in parallel; no post-outcome winner or gate retuning
     - exact labels/current peers remain diagnostic; no learner simulator radio firmware or hardware
   metrics:
     - full_node_step_and_observed_fault_auprc_by_severity_and_family
     - interval_detection_recovery_and_family_breakdown
     - leak_onset_confusion_sample_reports_peer_values_switches_and_dwell
-  maximum_pilot_cost: One bounded fit-only prototype and one paired six-case CPU matrix; no learner or open-ended sweep.
+  maximum_pilot_cost: One paired six-case held-year CPU matrix; no learner or open-ended sweep.
   expected_decision: >-
     Advance the simplest legal mechanism only if it reaches at least five of six cases and preserves
     nuisance/report constraints. Otherwise use the severity/family/timing decomposition to redesign
@@ -476,7 +478,6 @@ latest_decisive_evidence_ids:
   - autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
   - autorole-p1r-flocklab-native-adaptive-receiver-set-pilot-v1-20260903
   - autorole-p1r-orebro-release-spatial-contention-test-confirmation-v1-20260903
-  - autorole-p1r-battledim-persistent-selector-detector-matrix-v1-20260903
   - autorole-p1r-battledim-multimodal-data-sufficiency-matrix-v1-20260903
   - autorole-p1r-battledim-reporter-dropout-opportunity-v1-20260903
 
@@ -493,6 +494,6 @@ independent_work_available:
   - Retain Örebro native release coordination as the next independent route if causal state fails.
 
 next_action: >-
-  Commit and push the retained joint-fault evidence, then prototype EWMA/CUSUM/SR accumulation,
-  2/4/8-step confirmatory leases and an age-belief scheduler on fit tapes. Freeze the smallest
-  discriminating parallel matrix and run all mechanisms on identical validation tapes and budgets.
+  Validate, commit and push the frozen held-year loader, common-mode mechanisms, controls and dry
+  runner. From that clean commit, open 2019 exactly once, retain all six cases and eight arms, audit
+  the whole-task gates, then either promote the narrow detector or redesign from the new failure.

@@ -95,6 +95,14 @@ fit-only threshold selection, leak-onset confusion counts, explicit report/messa
 non-writing CLI. Current all-node residuals and exact labels are diagnostic ceilings; controlled
 sensor faults are not native BattLeDIM observations, and the hydraulic graph is not a radio graph.
 
+The BattLeDIM common-mode fault tests freeze the consumed-2018 versus held-2019 boundary, fit a
+per-target common hydraulic residual using only 2018 source values, and compare fixed, EWMA,
+confirmation, age-belief, all-node, and exact-label mechanisms on paired bias/drift/stuck tapes.
+They lock the same paid K=4 report group, prior-observation scheduling, full fault/leak denominators,
+fit-only thresholds, whole-task gates, and a non-writing CLI. The controlled sensor faults are not
+native labels; the nominal hydraulic graph is not a radio graph, and no role or deployment claim
+follows automatically from a held-year signal result.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery
