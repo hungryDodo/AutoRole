@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T04:42:00-07:00"
+updated_at: "2026-09-04T04:17:24-07:00"
 status: ACTIVE
-phase: P1R_ROOM_CLIMATE_TIMING_CONTENT_FACTORIAL
+phase: P1R_ROOM_CLIMATE_MATCHED_LOGIT_CONTROL
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 787b751ba8542d7e0297fe2dfc4d1148913b7c9f
+head_at_state_update: 169e0d89d34c8977a3ff0fa2ec57114dc2c44650
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -21,10 +21,10 @@ active_thesis: >-
   recall and zero delay on the consumed development pair. Peer protection preserves more ranking
   but misses system FPR, while frozen unreset Page/CUSUM collapses. A six-trace root-cause matrix
   identifies alarm-state carryover and EWMA inertia. Room Climate then exposed asynchronous native
-  sensing and a real event-reporting signal: reset-Page reached macro AP 0.7595 on A validation and
-  0.6275 on B with 16.3%/15.6% reporting, versus periodic 0.7220/0.4075 at 24.9%. The A interval
-  crosses zero and B transition recall regresses, so the gate fails. The failed myopic
-  oracle sent zero packets because an all-report decoder scored off-policy reports incorrectly; this invalidates saturation and motivates timing/content decoder co-design.
+  sensing and a legal received-timing signal: fixed Page timing-only reached AP 0.6670/0.7194 on
+  consumed A/B versus periodic timing 0.3569/0.4017. A fit-only homogeneous local-logit innovation
+  arm reached 0.8153/0.8341 with 11.9%/9.7% reports, but it changed both schedule and payload versus
+  the raw-content periodic control. The next root cause is a matched local-logit selector factorial.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -454,19 +454,19 @@ unresolved_claims:
   - Whether process-local Spark telemetry exposes failure information that raw physical-node CPU idle omits.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Page helps mainly because state-dependent packet timing is an implicit task feature, while the current sink wrongly treats no-transmission as ordinary missing data.
-    smallest_test: Replay the exact Page trace with timing-only, payload-only, full, randomized-timing and periodic rows under separately fit event-aware decoders.
+    hypothesis: Local-logit innovation wins because task-aware sparse timing and content interact, not merely because supervised logits replace raw climate payloads.
+    smallest_test: Cross all-report, periodic, innovation and confidence schedules using the identical local-logit payload, decoder family, A/B rows and token budget.
   - rank: 2
-    hypothesis: A decoder co-designed with a local likelihood/innovation gate can preserve the A/B signal while using no more work than the strongest whole direct reference.
-    smallest_test: Fit a bounded joint local gate and additive class-logit payload on A1-30, select on A31-40, then score unchanged on A41-60 and B.
+    hypothesis: The B transfer gain is carried mostly by received-event timing while A uses both timing and temperature/humidity content.
+    smallest_test: Preserve exact report traces while crossing timing-only, content-state and aligned/reversed payload views; report both split effects without post-outcome selection.
   - rank: 3
-    hypothesis: The apparent B gain is decoder/domain-shift compensation rather than spatial responsibility; node identity should remain an ablation until it has incremental value.
-    smallest_test: Factor packet timing, payload values, node identity and fit-versus-shared decoder while retaining every native row and report event.
+    hypothesis: Transition-recall regression, not rank AP, may be the binding task failure even when adaptive reports are cheaper.
+    smallest_test: Require the matched selector matrix to report transition recall, censored delay and transition/stable Brier alongside AP and work.
 current_experiment:
   id: room-climate-reporting-timing-content-factorial
-  stage: IMPLEMENTED_PRE_RUN_VALIDATION
+  stage: COMPLETED_MATCHED_PAYLOAD_SUCCESSOR_REQUIRED
   config: {path: configs/tasks/room_climate_reporting_timing_content_factorial.yaml, source_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3, source_tree: f621280ffeec53a79b56fb16769546adeba19c3e}
-  result: {path: outputs/p1r_room_climate/room_climate_reporting_timing_content_factorial_v1.json, status: pending, held_location_C_opened: false}
+  result: {path: outputs/p1r_room_climate/room_climate_reporting_timing_content_factorial_v1.json, sha256: 9f306d73fd98cfb7d14a85ba8197b0354e9ae6e65fcf4e7adc19af7b1aa66bfb, held_location_C_opened: false}
   parent_result: outputs/p1r_room_climate/room_climate_native_reporting_matrix_v1.json
   primary_question: >-
     Does native spatial occupancy sensing have real action opportunity, and can a causal budgeted
@@ -479,9 +479,10 @@ current_experiment:
     - sink features use only received sender, time and payload; suppressed opportunity identity is unavailable
   maximum_pilot_cost: Locations A/B only, one thread, eight paired arms, no open sweep, simulator, firmware, hardware or visualization.
   expected_decision: >-
-    Determine whether received-event timing, payload or their interaction creates the Page signal;
-    promote a new frozen arm only after a later clean boundary, and do not open C in this run.
+    Preserve the timing and local-logit signals, then test the logit schedule with a matched payload
+    control before deciding whether any adaptive mechanism merits a new frozen C boundary.
 latest_decisive_evidence_ids:
+  - autorole-p1r-room-climate-reporting-timing-content-factorial-v1-20260904
   - autorole-p1r-room-climate-native-reporting-matrix-v1-20260904
   - autorole-p1r-room-climate-source-readiness-v1-20260904
   - autorole-p1r-exathlon-sequential-root-cause-development-v1-20260904
@@ -489,12 +490,11 @@ latest_decisive_evidence_ids:
   - autorole-p1r-exathlon-system-robust-calibration-development-v1-20260904
   - autorole-p1r-exathlon-cpu-contention-signal-matrix-v1-20260904
   - autorole-p1r-exathlon-robust-quantile-exploratory-v1-20260904
-  - autorole-p1r-battledim-robust-quantile-diagnostic-v1-20260903
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 310
-  expected_unique_contract_ids: 259
-  expected_verified_artifacts: 666
+  expected_records_after_checkpoint: 311
+  expected_unique_contract_ids: 260
+  expected_verified_artifacts: 667
 hard_blockers: []
-independent_work_available: [timing_content_factorial, joint_local_gate_and_decoder, stronger_action_opportunity_diagnostic]
-next_action: Commit and push the validated pre-run implementation, execute the clean A/B timing/content matrix once, diagnose the result, then index and continue without opening C.
+independent_work_available: [matched_logit_selector_factorial, transition_metric_audit, stronger_action_opportunity_diagnostic]
+next_action: Commit and push the timing/content evidence, then run one matched-logit payload selector factorial across all-report, periodic, innovation and confidence schedules before any C access.

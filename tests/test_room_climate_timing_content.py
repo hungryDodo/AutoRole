@@ -233,7 +233,7 @@ def test_parallel_factorial_runs_all_arms_on_one_full_denominator() -> None:
 
 def test_runner_dry_run_is_nonwriting() -> None:
     output = ROOT / "outputs/p1r_room_climate/room_climate_reporting_timing_content_factorial_v1.json"
-    assert not output.exists()
+    before = output.read_bytes() if output.exists() else None
     completed = subprocess.run(
         [sys.executable, "scripts/data/run_room_climate_timing_content_factorial.py"],
         cwd=ROOT,
@@ -246,4 +246,7 @@ def test_runner_dry_run_is_nonwriting() -> None:
     assert value["scientific_run"] is False
     assert value["writes_output"] is False
     assert value["held_location_C_opened"] is False
-    assert not output.exists()
+    if before is None:
+        assert not output.exists()
+    else:
+        assert output.read_bytes() == before
