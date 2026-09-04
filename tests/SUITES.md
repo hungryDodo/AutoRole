@@ -130,6 +130,12 @@ lock native-row causal decisions, per-node report quotas, file resets, fit/selec
 separation, decoder fitting and the illegal-oracle boundary; the real runner remains non-writing by
 default and never opens location C.
 
+The Room Climate timing/content tests keep the selected Page report trace fixed while separately
+exposing received-packet timing, delivered payload state, and both together. They prove that a
+suppressed native opportunity cannot leak its node or value to the sink, retain exact report work in
+payload ablations, and compare Page, periodic, local-logit innovation, and local-logit confidence
+mechanisms on one full-denominator A/B roster. Location C remains unopened.
+
 The Exathlon CPU-contention tests cross five frozen causal CPU-idle representations with the same
 eight calibration mechanisms on two source-pinned small traces. They lock class-prevalence-adjusted
 signal metrics, same-cut comparisons, task-signal versus calibration decisions, and a non-writing

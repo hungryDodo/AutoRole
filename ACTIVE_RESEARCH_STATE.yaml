@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T03:49:18-07:00"
+updated_at: "2026-09-04T04:42:00-07:00"
 status: ACTIVE
-phase: P1R_ROOM_CLIMATE_EVENT_DECODER_ROOT_CAUSE
+phase: P1R_ROOM_CLIMATE_TIMING_CONTENT_FACTORIAL
 branch: research/p1-data-semantics-20260901
-head_at_state_update: ab0a20a7ddf2046e1c5fdecff829039c56b0e527
+head_at_state_update: 787b751ba8542d7e0297fe2dfc4d1148913b7c9f
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -278,15 +278,15 @@ root_cause_conclusion:
     Every selectable 2019 arm uses exactly 420,480 reports and 315,360 peer values per case. These
     are analytic sensing/message counts, not measured bytes, radio, energy or deployment evidence.
 research_findings:
-  - source: https://doi.org/10.1145/1090191.1080108
-    finding: ExOR defers next-hop selection until after broadcast reception and coordinates a prioritized receiver set so one useful receiver forwards.
-    consequence: Test current-reception forwarding directly; do not first centralize all candidate-link outcomes.
-  - source: https://doi.org/10.1145/2185677.2185731
-    finding: ORW addresses packets to receiver sets and uses the first suitable awake receiver, exploiting spatial diversity under duty cycling.
-    consequence: Charge candidate listening and coordination explicitly and treat responsibility state as a later mechanism, not a free benefit.
-  - source: https://www.usenix.org/conference/nsdi10-0/exploring-link-correlation-efficient-flooding-wireless-sensor-networks
-    finding: Native receivers can have strongly correlated packet outcomes; marginal PRRs overstate diversity when correlation is ignored.
-    consequence: Preserve simultaneous source-to-relay packet bits and add an independent-receiver-rotation control.
+  - source: https://faui1-files.cs.fau.de/filepool/publications/esorics2017_privacy_room_climate.pdf
+    finding: The source protocol makes each node report every 4 plus or minus 1 seconds, with variance introduced to reduce packet collisions.
+    consequence: Received packet time is legal evidence, but a suppressed randomized opportunity cannot become a free explicit no-send symbol at the sink.
+  - source: https://people.kth.se/~kallej/papers/event-triggered_tac13_scheduling.pdf
+    finding: An event-based scheduler and remote estimator must be co-designed; the absence of a transmission is informative only when the estimator knows the schedule event.
+    consequence: Factor legal received timing from payload content and do not condition on hidden native opportunities.
+  - source: https://proceedings.mlr.press/v89/zhu19d.html
+    finding: Cost-aware IoT inference jointly learns local device gates, compact local predictions and fusion while forbidding pre-transmission device sharing.
+    consequence: Compare Page with fit-only local likelihood innovation and confidence gates in the same A/B matrix.
   - source: https://www2.eecs.berkeley.edu/Pubs/TechRpts/2003/6239.html
     finding: Low-power links require estimators that balance responsiveness and stability; windowed/cascaded EWMA was stronger than tested flip-flop estimators.
     consequence: Include frozen mean and recency-weighted prefix estimates in one matrix instead of tuning a single posterior.
@@ -463,24 +463,24 @@ ranked_hypotheses:
     hypothesis: The apparent B gain is decoder/domain-shift compensation rather than spatial responsibility; node identity should remain an ablation until it has incremental value.
     smallest_test: Factor packet timing, payload values, node identity and fit-versus-shared decoder while retaining every native row and report event.
 current_experiment:
-  id: room-climate-native-reporting-root-cause
-  stage: MATRIX_COMPLETED_EVENT_DECODER_SUCCESSOR_PENDING
-  config: {path: configs/tasks/room_climate_native_reporting_matrix.yaml, source_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3, source_tree: f621280ffeec53a79b56fb16769546adeba19c3e}
-  result: {path: outputs/p1r_room_climate/room_climate_native_reporting_matrix_v1.json, sha256: 7754100dd90f650e1811faf21424beb6797e17dc76d26da0c39f9b005edb8ee0, held_location_C_opened: false}
-  parent_result: outputs/p1r_exathlon/exathlon_sequential_root_cause_development_v1.json
+  id: room-climate-reporting-timing-content-factorial
+  stage: IMPLEMENTED_PRE_RUN_VALIDATION
+  config: {path: configs/tasks/room_climate_reporting_timing_content_factorial.yaml, source_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3, source_tree: f621280ffeec53a79b56fb16769546adeba19c3e}
+  result: {path: outputs/p1r_room_climate/room_climate_reporting_timing_content_factorial_v1.json, status: pending, held_location_C_opened: false}
+  parent_result: outputs/p1r_room_climate/room_climate_native_reporting_matrix_v1.json
   primary_question: >-
     Does native spatial occupancy sensing have real action opportunity, and can a causal budgeted
     mechanism exploit it across locations without data, timing, decoder or metric artifacts?
-  design_axes: [data_task_readiness, action_oracle_gap, parallel_causal_mechanisms, selector_decoder_factorial, cross_location_shift]
+  design_axes: [received_timing, payload_content, payload_alignment, local_likelihood_gate, cross_location_shift]
   invariants:
     - location A measurements 1-40 fit and 41-60 validate; location B is development transfer
     - location C CSVs and floorplan remain undownloaded and unopened until A/B mechanisms are frozen
-    - all mechanisms share files, reset boundaries, native sensing schedule, causal cut, report budget, decoder and evaluator
-    - outcome-aware action oracle is diagnostic only and never admission eligible
-  maximum_pilot_cost: Locations A/B only, one thread, five legal mechanisms plus one illegal ceiling, no open sweep, simulator, firmware, hardware or visualization.
+    - all mechanisms share files, reset boundaries, native sensing schedule, causal cut, report budget and full-denominator evaluator
+    - sink features use only received sender, time and payload; suppressed opportunity identity is unavailable
+  maximum_pilot_cost: Locations A/B only, one thread, eight paired arms, no open sweep, simulator, firmware, hardware or visualization.
   expected_decision: >-
-    Preserve the failed gate and replace the invalid zero-report oracle with a timing/content
-    factorial and event-aware decoder. Open C only if a frozen legal whole arm later clears A/B.
+    Determine whether received-event timing, payload or their interaction creates the Page signal;
+    promote a new frozen arm only after a later clean boundary, and do not open C in this run.
 latest_decisive_evidence_ids:
   - autorole-p1r-room-climate-native-reporting-matrix-v1-20260904
   - autorole-p1r-room-climate-source-readiness-v1-20260904
@@ -496,5 +496,5 @@ evidence_index:
   expected_unique_contract_ids: 259
   expected_verified_artifacts: 666
 hard_blockers: []
-independent_work_available: [timing_content_factorial, event_aware_decoder, stronger_action_opportunity_diagnostic]
-next_action: Commit the matrix evidence, then freeze and run one A/B timing-versus-payload factorial with an event-aware no-transmission decoder; do not open C or add capacity before locating the Page gain.
+independent_work_available: [timing_content_factorial, joint_local_gate_and_decoder, stronger_action_opportunity_diagnostic]
+next_action: Commit and push the validated pre-run implementation, execute the clean A/B timing/content matrix once, diagnose the result, then index and continue without opening C.

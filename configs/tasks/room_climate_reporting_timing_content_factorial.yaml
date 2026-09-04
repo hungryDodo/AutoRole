@@ -1,0 +1,130 @@
+schema: autorole.room_climate_reporting_timing_content_factorial
+schema_version: 1
+id: room_climate_reporting_timing_content_factorial_v1
+date: 2026-09-04
+output_json: outputs/p1r_room_climate/room_climate_reporting_timing_content_factorial_v1.json
+
+question: >-
+  Does the consumed A/B Room Climate Page result come from received-packet timing, aligned payload
+  content, or their interaction; and can a fit-only local likelihood mechanism improve that signal
+  without changing the native sensing schedule, budget, causal cut, or evaluator denominator?
+
+parent:
+  result: outputs/p1r_room_climate/room_climate_native_reporting_matrix_v1.json
+  sha256: 7754100dd90f650e1811faf21424beb6797e17dc76d26da0c39f9b005edb8ee0
+  evidence_id: autorole-p1r-room-climate-native-reporting-matrix-v1-20260904
+  interpretation: >-
+    The parent gate failed. Its zero-report label-aware myopic diagnostic used an off-policy
+    all-report decoder and is not an action-space ceiling. This successor preserves that failure.
+
+source:
+  dataset_id: room_climate
+  repository_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3
+  development_locations: [A, B]
+  held_location_C_opened: false
+  paper:
+    title: Privacy Implications of Room Climate Data
+    doi: 10.1007/978-3-319-66399-9_18
+    author_pdf: https://faui1-files.cs.fau.de/filepool/publications/esorics2017_privacy_room_climate.pdf
+    protocol_fact: Each sensor node reported every 4 seconds with 1 second variance to reduce collisions.
+
+split:
+  model_fit: {location: A, measurement_ids: "1-30"}
+  mechanism_select: {location: A, measurement_ids: "31-40"}
+  validation: {location: A, measurement_ids: "41-60"}
+  development_transfer: {location: B, measurement_ids: "1-44"}
+  held_evaluation: {location: C, measurement_ids: "1-40", opened: false}
+
+causal_semantics:
+  local_cut: >-
+    At its immutable source opportunity, one node sees only its own current temperature/humidity,
+    its prior local state, and fit-only parameters before deciding whether to report.
+  sink_cut: >-
+    At any wall-clock query, the sink sees only packets actually received so far: sender identity,
+    arrival time, and the declared payload. A suppressed native opportunity, its node identity,
+    and its values are not observable and cannot be treated as an explicit no-send bit.
+  evaluation: >-
+    The evaluator samples the sink's held online prediction at every native timestamp. Query timing
+    changes elapsed ages but does not reveal which node had a suppressed opportunity.
+  reset: every_complete_measurement_file
+
+budget:
+  maximum_report_fraction_per_node: 0.25
+  token_bucket_capacity_reports: 4.0
+  token_accrual_per_native_node_opportunity: 0.25
+  comparison_payload_bytes: 4
+  timing_only_masked_packet_bytes: 4
+  one_byte_pulse_projection_is_not_radio_evidence: true
+
+factorial:
+  sink_views: [timing_only, content_state_only, timing_and_content]
+  timing_features:
+    - received_per_node_packet_age
+    - received_node_initialization_mask
+    - current_received_sender_one_hot
+    - last_received_sender_one_hot
+  content_features: [last_received_two_channel_payload_per_node]
+  exact_trace_ablations:
+    - page_payload_masked_but_bytes_preserved
+    - page_payload_reversed_within_node_and_measurement
+  forbidden_features: [suppressed_source_id, suppressed_value, future_row, current_or_future_label, file_id, location_id]
+
+mechanisms:
+  parallel_local_families: [reset_page, local_logit_innovation, local_logit_confidence]
+  page: {ewma: 0.08, persistence: 0.96}
+  local_logit:
+    feature_set: [standardized_current, absolute_previous_delta, page_state, state_space_residual]
+    shared_homogeneous_model_without_node_id: true
+    payload: one_float32_local_occupancy_logit
+  threshold_quantiles: [0.5, 0.7, 0.85]
+
+model:
+  family: deterministic_group_balanced_ridge_logistic
+  maximum_fit_rows_per_measurement: 1024
+  ridge: 0.01
+  local_evidence_ridge: 0.01
+  maximum_iterations: 30
+  convergence_tolerance: 1.0e-7
+  probability_clip: [0.000001, 0.999999]
+  threshold_grid: [0.2, 0.8, 0.02]
+
+evaluation:
+  primary: measurement_macro_average_precision
+  full_denominator: every_native_row
+  transition_horizon_seconds: 60.0
+  secondary:
+    - pooled_average_precision
+    - macro_brier
+    - transition_region_brier
+    - stable_region_brier
+    - transition_recall_and_censored_delay
+    - report_fraction_payload_bytes_and_reporter_switches
+  bootstrap_seed: 9042040
+  root_cause_contrasts:
+    - page_timing_only_vs_periodic_timing_only
+    - page_timing_and_content_vs_periodic_timing_and_content
+    - page_timing_and_content_vs_page_timing_only
+    - page_aligned_payload_vs_page_within_node_reversed_payload
+
+decision:
+  this_run_cannot_open_location_C: true
+  timing_signal_present_if_page_timing_beats_periodic_timing_on_both_consumed_splits: true
+  promotion_requires_a_new_frozen_boundary_after_root_cause: true
+  do_not_call_payload_reverse_causal_or_deployable: true
+
+literature_basis:
+  - title: Event-Based Sensor Data Scheduling - Trade-Off Between Communication Rate and Estimation Quality
+    url: https://people.kth.se/~kallej/papers/event-triggered_tac13_scheduling.pdf
+    consequence: Jointly reason about the event scheduler and receiver; silence is informative only when the schedule is known.
+  - title: The value of timing information in event-triggered control
+    url: https://arxiv.org/abs/1609.09594
+    consequence: Treat received timing as an explicit information channel rather than silently folding it into payload quality.
+  - title: Cost-aware Inference for IoT Devices
+    url: https://proceedings.mlr.press/v89/zhu19d.html
+    consequence: Compare distributed local gating and compact local-prediction payloads with static and entropy-style controls.
+
+limits:
+  numerical_threads: 1
+  consumed_locations_only: [A, B]
+  no_location_C_access: true
+  no_open_sweep_simulator_firmware_hardware_or_visualization: true
