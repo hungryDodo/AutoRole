@@ -316,6 +316,20 @@ intel_lab_data/connectivity.txt
 date time epoch moteid temperature humidity light voltage
 ```
 
+The source describes `epoch` as a monotonically increasing sequence number from each mote, not a
+deployment-wide clock. A full-capture audit found mote restarts and join offsets: among duplicated
+cross-mote epoch values, the median wall-clock span is about 994,780 seconds (11.5 days), so joining
+the whole deployment on epoch creates fictitious spatial snapshots. Current experiments therefore
+use the source wall-clock timestamp, contiguous bounded bins, explicit gap resets, and a per-cell
+physical-plausibility mask. The old epoch-aligned adapter remains only for reproducing historical
+indexed results and must not support a new spatial claim.
+
+The same audit found 113,550 duplicate epoch--mote groups and substantial out-of-domain raw values
+(17.39% of coordinate-bound temperature rows outside -10--60 degC, 13.00% humidity outside
+0--100%, and 4.16% voltage outside 2--3 V). These values are masked rather than clipped or silently
+imputed. Bounds and rejection counts are emitted by the wall-clock adapter. Node selection and any
+additional learned quality filter must be fitted on the training interval only.
+
 `mote_locs.txt` provides `moteid x y`. `connectivity.txt` provides directed
 `src dst success_probability`. Intel is the main dataset for masked reconstruction,
 graph construction, event-on-real-background injection, derived localization, topology

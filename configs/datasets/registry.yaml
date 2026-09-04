@@ -21,10 +21,10 @@ datasets:
       channels: [temperature, humidity, light, voltage]
       channel_units: {temperature: degC, humidity: percent_RH, light: lux, voltage: V}
     clock:
-      timestamp_semantics: source timestamp plus per-mote monotonic epoch
+      timestamp_semantics: source wall-clock timestamp; epoch is only a per-mote sequence number
       sampling_rate_hz: null
-      synchronization: equal epoch identifies approximately contemporaneous mote readings
-      gap_policy: preserve missing epochs and per-cell observed mask
+      synchronization: bounded wall-clock bins; never join different motes by epoch over the full capture
+      gap_policy: preserve missing cells and all-empty wall-clock gaps; reset causal state across declared gaps
     missingness:
       raw_policy: invalid values remain unobserved; undocumented mote IDs are rejected or recorded
       imputation_policy: never expose silent imputation as truth
@@ -35,15 +35,15 @@ datasets:
       g_interact: null
       coordinates: {type: native_metric_xy, provenance: mote_locs.txt}
     split:
-      raw_unit: contiguous epoch block
-      policy: chronological blocks before masks or windows
+      raw_unit: contiguous wall-clock interval separated at collection gaps
+      policy: chronological wall-clock blocks before masks, windows, node selection or fitted filtering
       sealed_boundary: historical source is fully inspected; no fresh claim
     normalization: {fit_on: train_only, grouping: per physical channel}
     tasks:
       allowed: [field_reconstruction, event_tracking, budgeted_sensor_selection, fault_monitoring]
       forbidden_claims: [packet_trace_radio, native_event_labels, fresh_source]
     implementation:
-      adapter: autorole.data.intel.load_intel_dataset
+      adapter: autorole.data.intel_wall_clock.load_intel_wall_clock_dataset
       profile_artifact: profiles/intel_lab/profile.json
     admission: {status: admitted, reasons: [native coordinates, multiple environmental channels, explicit missingness]}
 

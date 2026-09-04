@@ -30,6 +30,11 @@ def test_registry_has_exact_selected_portfolio_and_graph_boundaries() -> None:
     assert "nominal_hydraulic" in registry.by_id("battledim").semantic["structure"]["g_sense"]["type"]
     assert registry.by_id("flocklab_link_quality").semantic["structure"]["g_radio"]
     assert registry.by_id("flocklab_link_quality").semantic["structure"]["g_sense"] is None
+    intel = registry.by_id("intel_lab")
+    assert intel.adapter == "autorole.data.intel_wall_clock.load_intel_wall_clock_dataset"
+    assert "per-mote sequence" in intel.semantic["clock"]["timestamp_semantics"]
+    assert "never join" in intel.semantic["clock"]["synchronization"]
+    assert intel.semantic["split"]["raw_unit"].startswith("contiguous wall-clock")
 
 
 def test_every_admitted_adapter_resolves() -> None:
