@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T17:02:00-07:00"
+updated_at: "2026-09-04T16:17:23-07:00"
 status: ACTIVE
-phase: P1R_INDOOR_SPATIAL_DEVELOPMENT_MATRIX_FROZEN
+phase: P1R_INDOOR_CAUSAL_BUDGET_REWORK
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 6a1f29a455910a55ddf8b254f1bc2819b075a2a4
+head_at_state_update: 6ac5adeae6f2e51cc14857ce63c373db1f4ed455
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -12,19 +12,16 @@ active_goal: >-
   human-only blocker permits waiting.
 
 active_thesis: >-
-  A validation-fixed local event trigger combining path-delivery and relay-hotspot prices survived
-  eight unseen aggregate-IID transport outcomes: full-field gain was 40.76%/24.92% at 5/15 minutes,
-  with every mean network-work axis lower than periodic K4. The mechanism signal is real within the
-  consumed interval, but the evaluator also exposed a source-semantics flaw: mote 18 entered a known
-  low-voltage stuck-at failure and was still scored as environmental truth. Removing that node or
-  applying official cross-channel validity masks preserves or strengthens the gain. Historical work
-  already inspected the full Intel source, so later Intel dates can only diagnose healthy-field and
-  fault semantics, not provide fresh confirmation. Room Climate C remains unopened but cannot fairly
-  transfer the Intel mechanism because its task is a 3-5 node asynchronous occupancy stream and its
-  own development ceiling was below 15%. The selected independent candidate is the 13-node Indoor
-  Spatial Patterns dataset: Sample00/01 are development, while all four LAB2 campaigns remain one
-  unopened deployment. Neither current result nor this source selection is yet native-radio, role,
-  energy or deployment evidence.
+  The independent Indoor Spatial Patterns development matrix rejected a stationary-threshold transfer:
+  every event arm exceeded the exact 20% report budget on the disjoint Sample00 arm-selection segment.
+  The failure is explained by real within-campaign nonstationarity: field mean moved from 22.66 C to
+  21.34 C, fixed-model deviation doubled and step changes increased. It is not evidence that temporal
+  allocation lacks value. On Sample01, received-only model-innovation heartbeat retained strong task
+  opportunity near the budget, while known-silence Send-on-Delta diagnostics were stronger but required
+  roughly five times the receive opportunities. The next route is therefore a causal synchronized
+  budget controller that guarantees cumulative per-node work, permits bounded burst credit, and marks
+  budget-blocked absence as uninformative. It will be tested in one parallel capacity/decoder matrix.
+  LAB2 remains unopened; no task result yet supports peer radio, role, energy, firmware or deployment.
 
 operating_method:
   mechanism_parallelism: >-
@@ -41,41 +38,45 @@ operating_method:
     history, publish a release or delete a remote branch.
 
 latest_decision:
-  status: INTEL_EVENT_EXPECTED_VALUE_PATH_PRICE_SUPPORTED_CONSUMED_TRANSPORT_SENSITIVITY
+  status: INDOOR_EVENT_THRESHOLD_BUDGET_DRIFT_REWORK
   evidence:
-    id: autorole-p1r-intel-event-expected-value-frontier-v1-20260904
-    raw: outputs/p1r_intel/intel_event_expected_value_frontier_v1.json
-    raw_sha256: fd7b2aa2c2d68bde1dbd3c5bc287e34894ccbe4ea1273e845c04f6513bc37d6d
-    size_bytes: 11939649
-    execution_commit: 676b0e320ab57fad32b988d59da63d389c8e80f7
+    id: autorole-p1r-indoor-spatial-patterns-development-matrix-v1-20260904
+    raw: outputs/p1r_indoor/indoor_spatial_patterns_development_matrix_v1.json
+    raw_sha256: 234892886efdee7a1b09b084fa7b434f73f4f81ffedac43dbef4a8da22fadaf0
+    size_bytes: 311535
+    execution_commit: 6ac5adeae6f2e51cc14857ce63c373db1f4ed455
   matrix:
-    rows: 384
-    wall_seconds: 108.05
-    design_rows: 352
-    unseen_transport_confirmation_rows: 32
-    transport: asymmetric_aggregate_prr_iid_sensitivity
+    rows: 60
+    task_views: [five_minute, fifteen_minute]
+    fit_campaign: Sample00
+    validation_campaign: Sample01
+    held_lab2_opened: false
   five_minute:
-    full_gain: 0.407585
-    common_unreported_gain: 0.357951
-    seed_wins_at_15_percent: 8
-    candidate_tx_ratio: 0.914223
-    candidate_max_node_tx_ratio: 0.891084
-    candidate_listener_ratio: 0.915662
-    mean_deadline_failures_candidate_reference: [1813.125, 2013.875]
+    fit_selection_event_rate_range: [0.408695, 0.586464]
+    reference_rate: 0.2
+    diagnostic_full_gain: 0.618998
+    diagnostic_common_unreported_gain: 0.373709
+    diagnostic_report_ratio: 0.928746
+    receive_opportunity_ratio: 5.000025
+    heartbeat_diagonal_candidate_reference_mse: [0.00993615, 0.01550064]
   fifteen_minute:
-    full_gain: 0.249223
-    common_unreported_gain: 0.201966
-    seed_wins_at_15_percent: 6
-    candidate_tx_ratio: 0.869666
-    candidate_max_node_tx_ratio: 0.866109
-    candidate_listener_ratio: 0.871167
-    mean_deadline_failures_candidate_reference: [590.5, 692.0]
-  residual_failure: >-
-    Seed 2026090507 lost 32.94% at fifteen minutes. Physical mote 18 contributed about 1808 extra
-    normalized SSE over 130 targets; its raw temperature had changed from a healthy 21-22 C fit
-    distribution to long 122.153 C then 1.731 C saturation with invalid humidity and about 2.0-2.2 V.
-    The candidate received none of its packets before the long stuck interval. Excluding mote 18
-    raises gains to 42.02%/28.34%, makes every seed positive and yields 8/8 and 7/8 15% wins.
+    fit_selection_event_rate_range: [0.333386, 0.539399]
+    reference_rate: 0.2
+    diagnostic_full_gain: 0.832367
+    diagnostic_common_unreported_gain: 0.609112
+    diagnostic_report_ratio: 1.034856
+    receive_opportunity_ratio: 4.999852
+    heartbeat_diagonal_candidate_reference_mse: [0.00396026, 0.02800734]
+  root_cause: >-
+    Thresholds were fit near 20% on Sample00's middle quarter. In its final quarter the field mean
+    shifted by 1.32 C, mean absolute distance from the fixed model center rose from about 0.50 C to
+    1.08 C and step-change p95 increased. All event arms therefore violated the selection budget.
+    This is a policy-rate stability failure; the retained task-only candidate cannot pass the gate.
+  next_mechanism: >-
+    Compare synchronized integer-credit controllers with burst capacities 1, 2 and 4. A report costs
+    five credits and one credit accrues per bin, so cumulative reports cannot exceed 20%. The sink can
+    mirror credit state from past actions; no-send is informative only when a transmission opportunity
+    existed. Received-only and censor-aware decoders remain separate whole arms.
 
 latest_engineering_diagnostic:
   status: RELIABILITY_CONSTRAINT_REQUIRED_BEFORE_LOAD_OPTIMIZATION
@@ -152,6 +153,10 @@ fresh_source_selection:
     allocation question. The source is cleaned synchronous-field evidence, not native fault evidence.
 
 supported_claims:
+  - Indoor Sample00/01 expose strong nonstationarity that invalidates fixed-threshold rate matching.
+  - Indoor received-only local model-innovation heartbeat has development task opportunity near 20% work.
+  - Indoor informative silence is task-useful but its receive-opportunity cost must be explicit.
+  - Rotating reports across all nodes strongly outperform fixed three-node placement on the Indoor task.
   - Corrected wall-clock Intel temperature has causal event-reporting opportunity at 5 and 15 minutes.
   - Under matched diagonal decoding, temporal allocation supplies most of the reliable-link gain.
   - A smaller covariance-by-legally-known-silence interaction remains on synchronous native data.
@@ -168,6 +173,9 @@ supported_claims:
   - Indoor Spatial Patterns Sample00/01 pass exact identity, schema, physical-unit and clock readiness.
 
 rejected_or_not_supported:
+  - A trigger-segment-calibrated stationary threshold does not preserve the report budget across Sample00.
+  - The infeasible Indoor task-only arm does not authorize opening LAB2 or a transfer claim.
+  - Treating every budget-blocked no-send as a threshold-censored observation would be causally invalid.
   - The old epoch-aligned O2-lite losses do not establish Intel task saturation.
   - Full covariance without valid silence is not a robust decoder.
   - Minimum-total-ETX routing alone does not satisfy peak-node or whole-work constraints.
@@ -184,6 +192,9 @@ rejected_or_not_supported:
   - Indoor Spatial Patterns cannot provide native missingness or peer-radio evidence because its released fields are cleaned and RSSI is collector-star strength.
 
 unresolved_claims:
+  - Whether synchronized causal report credit preserves event gains under an exact cumulative budget.
+  - Whether legally distinguished informative silence adds enough value after its scheduled receive work.
+  - Whether any budget-feasible LAB1 mechanism is stable enough to freeze before one LAB2 opening.
   - Whether the frozen joint price transfers across historically consumed later Intel dates under a source-defined health mask.
   - Whether local sensor-health state should be a separate monitoring target rather than deleted as bad data.
   - Whether probabilistic high-reliability multipath adds value beyond static source pricing.
@@ -194,25 +205,25 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A source-native local event trigger transfers from LAB1 to the independent LAB2 geometry after
-      task units, timing, decoder and report work are matched without target-domain retuning.
+      A synchronized local credit state can hard-bound each node at 20% while preserving useful event
+      timing through bounded burst capacity under the observed seasonal shift.
     smallest_test: >-
-      Fetch only Sample00/01, audit MAT structure, cadence, missingness and coordinate ordering, then
-      freeze a fit-to-validation selector-by-decoder matrix before opening Sample02-05 once.
+      On the same Sample00 segments and untouched Sample01 development validation, compare capacities
+      1, 2 and 4 with received-only and correctly masked censor-aware decoders in one matrix.
   - rank: 2
     hypothesis: >-
-      Low-voltage/stuck transitions create a stronger separate fault-reporting task than treating failed
-      sensor outputs as environmental truth.
+      A known no-send remains useful after rate limiting only when the collector had a causally known
+      receive opportunity; budget-blocked absence must not update the estimator.
     smallest_test: >-
-      On consumed data only, label voltage/invalid-channel transitions by the published rule and compare
-      periodic health reports with a causal local transition alarm under identical transport accounting.
+      Replay identical budgeted actions with received-only, correctly masked censor-aware and an illegal
+      all-absence-censored diagnostic; require the legal estimator to survive shift/remap controls.
   - rank: 3
     hypothesis: >-
-      A bootstrap/freshness guard only for not-yet-delivered or quality-transitioning sources removes the
-      residual seed tail more cheaply than periodic refresh or per-packet receipts.
+      If the exact-budget mechanism passes both development views, the same local rule transfers to the
+      independent LAB2 room without carrying LAB1 node identities or value-fitted geometry.
     smallest_test: >-
-      Replay fixed traces with a bounded consecutive bootstrap burst and a public-PRR delivery belief;
-      require node-18 tail reduction without losing the joint candidate's total/peak work advantage.
+      Freeze all preprocessing, thresholds, credit rules, decoder and gates in Git, then open Sample02-05
+      once and report every campaign plus the predeclared macro result without retuning.
 
 research_basis:
   accessed: 2026-09-04
@@ -242,6 +253,21 @@ research_basis:
       consequence: >-
         Treat a known no-send interval as estimator information only when all receive opportunities
         are made explicit; report its roughly fivefold slot/listener demand separately from bytes.
+    - title: Multi-Sensor Scheduling for State Estimation With Event-Based, Stochastic Triggers
+      url: https://doi.org/10.1109/TAC.2015.2505066
+      consequence: >-
+        Keep a stochastic Gaussian trigger as a separate successor because it offers a closed-form
+        no-send update; do not mix its expected-rate claim with a deterministic hard budget.
+    - title: Sensor Scheduling for Remote State Estimation with Limited Communication Resources
+      url: https://doi.org/10.3390/s23218667
+      consequence: >-
+        Include a time-and-event hybrid interpretation: the shared schedule determines legal receive
+        opportunities and the event rule decides whether to use them.
+    - title: Saving Tokens in Rollout Control with Token Bucket Specification
+      url: https://arxiv.org/abs/1911.10847
+      consequence: >-
+        Use integer credit as an explicit traffic specification, not as an energy claim, and compare
+        multiple bounded burst capacities on exactly the same source segments.
     - title: Intel Lab Data
       url: https://db.csail.mit.edu/labdata/labdata.html
       consequence: Treat coordinates as metres, connectivity as aggregate asymmetric sensitivity, and missing/truncated measurements as unverified source data.
@@ -292,38 +318,39 @@ research_basis:
       consequence: Evaluate structured scheduling under channel uncertainty over an outcome distribution rather than one draw.
 
 current_experiment:
-  id: indoor-spatial-patterns-development-readiness-v1
-  stage: MATRIX_FROZEN_BEFORE_SAMPLE01_DECISION_RUN
+  id: indoor-spatial-patterns-causal-budget-successor-v1
+  stage: DESIGN_AFTER_DEVELOPMENT_BUDGET_FAILURE
   hypothesis: >-
-    Sample00/01 contain a structurally usable synchronous 13-node field and enough validation-visible
-    opportunity to freeze a fair local event-reporting transfer without consulting LAB2 outcomes.
+    A synchronized per-node causal credit state can retain local event-allocation benefit while
+    guaranteeing no more than one report per five bins on average under the observed distribution shift.
   information_set: >-
-    Public paper, OSF metadata, file identities, license and coordinate descriptions are known.
-    Sample00/01 values and timestamps are development-open and have passed schema/unit/clock readiness.
-    Sample02-05 values, timestamps, missingness and outcomes remain forbidden until the adapter, task,
-    mechanisms, metrics, work and decision rule are committed.
+    Only Sample00/01 development values, prior action history, current own value, fit-only model and
+    synchronized credit are legal. The collector knows credit availability from past reports. Sample02-05
+    remain absent and forbidden. Current/future peer values and hidden delivery outcomes remain illegal.
   parallel_factors:
     task_views: [5_minute, 15_minute]
-    reference_selectors: [periodic_round_robin, geometry_static, information_static_diagnostic]
-    event_selectors: [send_on_delta, model_innovation, model_innovation_heartbeat_2_hours]
-    decoder_families: [diagonal_received, full_received, full_censored_approximate]
-    root_cause_controls: [independent_node_circular_time_shift, fixed_node_value_remap, common_unreported_mask]
+    burst_credit_capacities: [1, 2, 4]
+    event_centers: [model_innovation, model_innovation_heartbeat_2_hours]
+    decoder_families: [diagonal_received, full_received, legally_masked_full_censored]
+    controls: [periodic_round_robin, geometry_static, fixed_node_remap, phasewise_time_shift]
   matched_baseline: >-
-    A campaign-reset periodic reporter with the same all-sense schedule, decoder, exact report/byte
-    budget and one collector. Geometry-aware static controls must not transfer fixed LAB1 node IDs.
+    Campaign-reset periodic round-robin under the same all-sense schedule, decoder, payload and exact
+    cumulative report ceiling. Candidate scheduled receive opportunities are counted only when mirrored
+    credit makes transmission possible; selected and informative no-send opportunities are both charged.
   success: >-
-    Sample00/01 pass source readiness and at least one legal mechanism shows a validation-stable task
-    gain with matched report bytes and negative-control survival, permitting one frozen LAB2 opening.
+    A whole arm selected on Sample00 is report-feasible on selection and yields at least 15% full and
+    common-unreported gains with a positive paired interval on Sample01 at both views, without more
+    reports or scheduled receive opportunities than the matched reference.
   rework: >-
-    If strict synchrony or common node identity fails, preserve source-native arrivals and narrow the
-    task; if task opportunity is weak, close this source before opening LAB2 and preflight SensorScope.
+    If task gain survives but receive opportunities do not, research sparse scheduled stochastic triggers;
+    if received-only allocation fails under exact budget, close this transfer mechanism before LAB2.
   rejection: >-
-    Any held path is materialized, MAT structure cannot support an honest field denominator, or the
-    validation action ceiling is static-saturated under matched decoders.
+    Any held path is materialized, cumulative per-node work exceeds the 20% ceiling, budget-blocked
+    silence updates the estimator, or no arm passes both views under the frozen development rule.
   maximum_pilot_cost: >-
-    One 2-horizon, 6-selector, 15-decoded-row-per-phase matrix. Fit/model/trigger/arm selection use
-    three disjoint chronological Sample00 segments; Sample01 is decision-only. No held LAB2 access,
-    broad sweep, learner, firmware, hardware, BLE, PPK2 or UI implementation.
+    One two-view matrix crossing two event centers, three credit capacities and three decoders, plus
+    matched references and two root-cause transforms. No LAB2, open sweep, learner, firmware, hardware,
+    BLE, PPK2 or UI implementation.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -333,6 +360,7 @@ deferred_visual_demo:
     with replay/live stepping, speed/seek, dataset import, inspection, interventions and matched baselines.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-patterns-development-matrix-v1-20260904
   - autorole-p1r-intel-event-expected-value-frontier-v1-20260904
   - autorole-p1r-intel-event-aggregate-link-frontier-v1-20260904
   - autorole-p1r-intel-event-selector-decoder-attribution-v1-20260904
@@ -342,21 +370,20 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 325
-  expected_unique_contract_ids: 274
-  expected_verified_artifacts: 681
-  declared_unique_artifact_bytes: 421190611
+  expected_records_after_checkpoint: 326
+  expected_unique_contract_ids: 275
+  expected_verified_artifacts: 682
+  declared_unique_artifact_bytes: 421502146
 
 hard_blockers: []
 independent_work_available:
-  - indoor_spatial_patterns_development_readiness
-  - indoor_spatial_patterns_fit_validation_matrix
+  - indoor_spatial_patterns_causal_budget_controller
+  - indoor_spatial_patterns_masked_silence_decoder
   - intel_low_voltage_fault_reporting_task
   - intel_bootstrap_freshness_factor
   - sensorscope_structure_only_fallback_preflight
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Validate, commit and push the frozen development matrix. Sample01 has already been inspected for
-  readiness statistics, but no mechanism row has been selected from it; treat it as development
-  validation, not blind confirmation. Run the one clean-tree matrix, index it, and diagnose interactions
-  before deciding whether the still-unopened LAB2 deployment may be opened once.
+  Implement integer-credit event traces and explicit opportunity/informative-silence masks, then run
+  capacities 1/2/4 and received/censored decoders in one bounded Sample00-to-Sample01 matrix. Keep LAB2
+  unopened. If no exact-budget whole arm passes both views, pivot before spending the held deployment.
