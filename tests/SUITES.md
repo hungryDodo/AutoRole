@@ -319,6 +319,14 @@ complete October/November denominators, and non-writing CLI are unit tests in
 `test_p1r_flocklab_online_feedback.py`. The consumed-month run is exploratory method selection;
 it cannot serve as a fresh cross-month confirmation or open December by itself.
 
+The FlockLab native packet-semantics unit tests lock the 32/68 packet cut, 36 second-hop and 24
+broadcast/report variants, matched 32-transmission information budget, risk denominators,
+root-cause diagnostics, and non-writing CLI. The packet adapter integration test reopens the same
+hash-bound public archive and proves that every retained 100-bit stream binds the aggregate PRR
+trace. The explicit matrix uses only consumed October-December data and a measured-link
+counterfactual route task; source broadcasts and report payloads are simulated protocol actions,
+not recorded multihop traffic or measured RX, latency, energy, BLE, deployment, or hardware.
+
 The December KL-UCB+ confirmation's official outer-file identity, pre-frozen 24-node roster,
 scientific gate, and non-opening structure-preflight dry run are unit tests in
 `test_flocklab_fresh_source.py`. The real archive preflight is an integration check added only

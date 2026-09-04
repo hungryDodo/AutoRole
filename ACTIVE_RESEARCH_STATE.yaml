@@ -1,21 +1,21 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T17:27:26-07:00"
+updated_at: "2026-09-03T18:03:26-07:00"
 status: ACTIVE
-phase: P1R_NATIVE_RELIABILITY_RISK_DIAGNOSIS
+phase: P1R_NATIVE_PACKET_SEMANTICS_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 691a9dff415546df7e90b768002e1121471dd722
+head_at_state_update: 692c9a46e9924dc33baa3a474c60f31f65f6371d
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
   compute, sleep, or persistent responsibility. A fully paired BattLeDIM sequence now rejects
   instantaneous selection, scalar persistence, omitted native channels, and obvious permanent
-  reporter replacement as standalone repairs. In the latest 9-arm by 4-failure matrix, the best
-  legal replacement improved censored delay only 2.878% and worsened nuisance alarms; even a
-  post-outcome replacement constrained not to worsen false, redundant, missed, or localized
-  outcomes gained only 4.457%. The next route therefore tests native FlockLab reliability risk,
-  where the exact current action oracle has real but tail-concentrated opportunity, before choosing
-  any learner or persistent controller.
+  reporter replacement as standalone repairs. The FlockLab audit then found a data-semantics
+  mismatch: public archives contain ordered 100-packet reception streams, while the retained
+  adapter reduced them to PRR and downstream pilots sampled iid Bernoulli probes. The current
+  experiment repairs that boundary and compares 36 second-hop and 24 broadcast/report mechanisms
+  together. It asks whether residual opportunity is recoverable from paid native feedback or is
+  blocked by partial first-hop visibility before choosing a learner or persistent controller.
 
 operating_method:
   mechanism_parallelism: >-
@@ -341,6 +341,7 @@ supported_claims:
   - Auxiliary views contain sensitivity but not a usable whole-task result; no one of 75 matched comparisons jointly improves delay by 15% without worse nuisance, misses or localization.
   - The BattLeDIM dropout matrix exhaustively crosses four core-reporter failures and nine mechanisms; its best legal replacement gains only 2.878% and worsens nuisance alarms.
   - FlockLab retains a real current-action gap, but a consumed-data diagnostic localizes it to reliability tails: the exact action oracle gains 9.021% in mean loss and 21.9%-32.5% in SLA excess loss across frozen quantiles.
+  - FlockLab stores ordered 100-packet receiver outcomes; reducing them to PRR and resampling iid probes discards observable temporal dependence and must be audited before another selector claim.
 
 rejected_claims:
   - A failed hand-written detector implies no causal headroom.
@@ -356,53 +357,56 @@ rejected_claims:
   - Selecting one post-outcome FlockLab SLA quantile or hard-step fraction is valid evidence of a risk-aware controller.
 
 unresolved_claims:
-  - Whether a validation-frozen native FlockLab reliability objective preserves enough action-space opportunity for a paid causal acquisition mechanism.
-  - Whether 32 Bernoulli probes contain enough information to recover the FlockLab tail opportunity, or probe noise rather than the selector is the limiting factor.
+  - Whether 32 native packet observations recover enough of the two-hop opportunity when first-hop outcomes must cross a lossy report link.
+  - Whether the useful opportunity lies in second-hop estimation, first-hop acquisition, report visibility, or a different native task rather than another selector.
   - Whether persistent responsibility improves recovery, stability or switching cost beyond a matched direct adaptive controller.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: FlockLab's current-action opportunity is concentrated in native reliability-tail exceedances, and a risk-aware two-stage allocation can recover it better than mean-loss allocation at the same 32-probe and 3,264-transmission budget.
-    smallest_test: Freeze SLA thresholds on prior months and cross uniform-current, retained route-ambiguity, posterior failure-probability, lower-confidence-bound and expected-shortfall allocations on the same consumed December draws before opening January.
+    hypothesis: Native first-hop packet outcomes contain useful route information, but lossy relay reports prevent a 16-broadcast plus 16-report controller from recovering it at the same 32-transmission information budget.
+    smallest_test: Cross fixed and adaptive report allocations, report-free visibility, exact second-hop, full-prefix and exact-both-hop diagnostics on identical consumed December packet streams.
   - rank: 2
-    hypothesis: Finite Bernoulli probe variance, not acquisition scoring, dominates the remaining FlockLab gap.
-    smallest_test: Decompose exact-current subset, uniform-current-32, each risk-aware 32-probe arm and posterior-information diagnostics under identical route and SLA metrics.
+    hypothesis: The iid Bernoulli abstraction, rather than algorithm class alone, caused prior conclusions to miss burst-correlated packet behavior.
+    smallest_test: Compare prefix-to-suffix correlation and native transition rates against iid expectation while replaying all mechanisms from exact packet bits.
   - rank: 3
-    hypothesis: If no causal 32-probe arm beats uniform-current under the frozen reliability objective, the actionable FlockLab gap is too small and hidden-corruption discrimination or another native source should replace this route.
-    smallest_test: Require a positive paired interval, at least 5 percent improvement over uniform-current, and no mean-loss regression; otherwise close the task before any learner.
+    hypothesis: A natural listener-coverage task may expose adaptation value only if it is not already static-saturated and current-prefix selection transfers to the suffix.
+    smallest_test: Exhaust K=1 and K=2 listener subsets on November, then compare frozen static, unaccounted current-prefix selection and suffix oracle on December.
 
 current_experiment:
-  id: flocklab-native-reliability-risk-opportunity-v1
-  stage: ROOT_CAUSE_AND_TASK_DEFINITION
-  config: pending_small_parallel_risk_matrix
+  id: flocklab-native-packet-semantics-matrix-v1
+  stage: DATA_SEMANTICS_AND_PARTIAL_FEEDBACK_ROOT_CAUSE
+  config: configs/tasks/flocklab_native_packet_semantics_matrix.yaml
   primary_question: >-
-    Is FlockLab's residual current-action gap a real native reliability-risk opportunity that can
-    be recovered from 32 paid same-step probes, or merely an illegal-current-information ceiling?
+    Does native packet ordering reveal recoverable paid two-hop acquisition opportunity, and if a
+    32-transmission legal arm fails, is the cause task saturation, second-hop estimation, first-hop
+    acquisition, or lossy report visibility?
   paired_mechanisms:
-    - uniform_periodic_c2_whole_reference
-    - uniform_current_32
-    - retained_route_ambiguity_two_stage
-    - posterior_sla_failure_probability
-    - posterior_lower_confidence_bound
-    - expected_shortfall_allocation
-    - exact_current_252_action_oracle
+    - offline_static_dummy_32
+    - second_hop_uniform_32
+    - 36_native_two_stage_variants
+    - 24_fixed_or_adaptive_broadcast_report_variants
+    - report_free_visibility_diagnostic
+    - full_prefix_both_hops_diagnostic
+    - exact_suffix_second_and_both_hop_oracles
+    - k1_k2_listener_coverage_counterexample
   invariants:
-    - freeze thresholds and mechanism selection on July through November only
+    - select the whole reference and candidate on November only
     - keep January and later files unopened until the consumed-data route survives
-    - pair every mechanism on identical December tests probe draws routes and evaluator
-    - keep 32 probes 99 task packets per source and 3264 modeled transmissions exact
-    - separate exact-current oracle from paid causal mechanisms
+    - pair every mechanism on identical native December packet streams and six packet phases
+    - keep 32 information transmissions and 3264 modeled transmissions exact for legal arms
+    - separate legal, unaccounted-causal and current-suffix oracle mechanisms
   metrics:
-    - original_mean_route_loss_for_comparability
-    - frozen_sla_exceedance_rate_and_mean_excess
-    - reference_defined_tail_loss_and_empirical_cvar
-    - route_agreement_probe_allocation_and_posterior_uncertainty
-    - exact_transmission_work_and_paired_block_interval
+    - mean_and_per_test_suffix_route_loss
+    - prior_frozen_q70_q75_q80_q85_q90_failure_and_excess
+    - empirical_tail_means_and_paired_block_interval
+    - prefix_suffix_correlation_and_native_to_iid_transition_ratio
+    - route_agreement_change_rate_report_visibility_and_exact_work
   maximum_pilot_cost: One bounded CPU matrix on already-consumed July-December files; no January, learner, simulator redesign, firmware, BLE, PPK2 or hardware.
   expected_decision: >-
-    Proceed only if a predeclared paid risk-aware arm beats uniform-current by at least 5 percent
-    with a positive paired interval, preserves mean loss and exact work, and the exact-current oracle
-    confirms opportunity. Otherwise close this FlockLab task without opening fresh months.
+    Promote only if the November-selected legal joint arm beats the November-selected strong
+    second-hop reference by at least 5 percent in 5/6 blocks with a positive paired interval and
+    exact work. If it fails while exact both-hop headroom exceeds 10 percent, redesign the
+    partial-feedback acquisition seam; otherwise close the task before any learner.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
@@ -431,12 +435,12 @@ evidence_index:
 
 hard_blockers: []
 independent_work_available:
-  - Freeze one FlockLab native reliability objective from prior consumed months.
-  - Implement a paired multi-mechanism risk-aware acquisition matrix with exact work.
-  - If it fails, compare hidden-corruption discrimination and other native-source opportunities.
+  - Execute the native packet-semantics matrix after focused tests and a clean checkpoint.
+  - Diagnose any failure across data, task, second-hop, first-hop and report-visibility factors.
+  - Research and pilot a partial-feedback acquisition seam or another native task only if the matrix preserves opportunity.
 
 next_action: >-
-  Commit and push the retained BattLeDIM dropout evidence. Then define the FlockLab risk objective
-  only from July-November, implement one paired posterior-risk/LCB/expected-shortfall matrix against
-  uniform-current and the retained two-stage arm, and run it on consumed December before touching
-  January, a learner, simulator, firmware, BLE, PPK2 or hardware.
+  Validate, commit and push the strict packet adapter plus parallel native mechanism matrix. Run
+  the consumed October-December evidence once from the clean checkpoint, retain it in the single
+  index, diagnose the exact opportunity gap, then research and execute the smallest successor
+  without touching January, a learner, simulator, firmware, BLE, PPK2 or hardware prematurely.

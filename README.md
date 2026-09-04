@@ -5,12 +5,13 @@ share one local quantized model. Nodes can behave differently because they obser
 sensor values, mailbox messages, link state, and local history—not because they carry per-node
 trainable weights.
 
-The autonomous continuation is active. The current bounded route tests continuous incremental
-leak detection on native BattLeDIM pressure streams after a root-cause audit showed that persistent,
-overlapping leaks invalidate the earlier isolated-event interpretation. Several selectors and
-multivariate pressure statistics are evaluated in parallel under one chronological alarm metric;
-2019 remains unopened. No firmware, hardware, BLE, or PPK2 run is implied by the presence of an
-entry point; the exact software-only boundary lives in the active research state.
+The autonomous continuation is active. The current bounded route audits native FlockLab packet
+streams after finding that the older adapter retained aggregate PRR but discarded the recorded
+100-packet reception sequence and later mechanisms resampled iid Bernoulli probes. Multiple
+second-hop and broadcast/report acquisition mechanisms are evaluated together under the same
+prefix/suffix cut, work budget, route task and December evaluator. January remains unopened. No
+firmware, hardware, BLE, or PPK2 run is implied by the entry point; the exact software-only
+boundary lives in the active research state.
 
 ## Start here
 
@@ -94,6 +95,12 @@ The current BattLeDIM root-cause diagnostic has a non-writing readiness check:
 .venv/bin/python scripts/data/run_battledim_persistent_selector_detector_matrix.py
 .venv/bin/python scripts/data/run_battledim_multimodal_data_sufficiency.py
 .venv/bin/python scripts/data/run_battledim_reporter_dropout_opportunity.py
+```
+
+The native FlockLab packet-semantics matrix has a non-writing readiness check:
+
+```bash
+.venv/bin/python scripts/data/run_p1r_flocklab_packet_semantics.py --dry-run
 ```
 
 Raw evidence is not uploaded by ordinary Git synchronization. Back it up separately before

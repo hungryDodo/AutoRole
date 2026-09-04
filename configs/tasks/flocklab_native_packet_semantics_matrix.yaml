@@ -1,0 +1,61 @@
+schema: autorole.flocklab_native_packet_semantics_matrix.v1
+task_id: flocklab_native_packet_semantics_matrix_v1
+base_config: configs/tasks/flocklab_persistent_periodic_probe_consumed.yaml
+output_json: outputs/p1r_flocklab/flocklab_native_packet_semantics_matrix_v1.json
+source:
+  platform: sky
+  development_month: 2019-07
+  development_retained_tests: 223
+  packet_months: {2019-10: 130, 2019-11: 108, 2019-12: 100}
+  common_node_ids: [1, 2, 3, 4, 6, 8, 10, 11, 13, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 32, 33]
+  packet_stream_length: 100
+matrix:
+  task: measured_link_counterfactual_two_hop_suffix_product
+  prefix_packets: 32
+  suffix_packets: 68
+  native_packet_phase_offsets: [0, 5, 10, 15, 20, 25]
+  relay_node_ids: [1, 2, 3, 11, 15, 20, 23, 25, 26, 32]
+  prior_strengths: [2.0, 8.0, 32.0, 128.0]
+  fixed_report_modes: [uniform, incidence, prior_weak]
+  adaptive_report_modes: [missing_incidence, missing_selected, route_ambiguity]
+  two_stage_initial_counts: [2, 3]
+  two_stage_score_modes: [variance_incidence, selected_incidence, route_ambiguity]
+  two_stage_focus_widths: [2, 3, 4]
+  two_stage_prior_strengths: [0.0, 2.0]
+  candidate_selection: lowest_mean_loss_on_2019_11_only
+  strong_reference_selection: lowest_mean_loss_on_2019_11_only
+  report_payload: sixteen_source_reception_bits_within_eight_byte_strobe
+  adaptive_reports: ten_one_per_relay_then_six_sequential_retries
+  diagnostic_controls: [relay_identity_remap, independent_edge_prefix_rotation, previous_test_routes, dedicated_listener_k1_k2]
+  listener_pool: nodes_outside_fit_selected_source_roster
+work:
+  information_transmissions_per_test: 32
+  joint_source_broadcasts: 16
+  joint_relay_reports: 16
+  total_modeled_link_transmissions: 3264
+  note: listener RX, ACK, latency, and physical energy are reported as unaccounted boundaries
+evaluation:
+  chronological_cases: 6
+  sla_quantiles: [0.70, 0.75, 0.80, 0.85, 0.90]
+  tail_fractions: [0.10, 0.20, 0.25]
+  minimum_legal_improvement: 0.05
+  minimum_case_wins: 5
+  minimum_both_hop_oracle_headroom: 0.10
+  require_positive_paired_block_interval: true
+  listener_counterexample_k: [1, 2]
+information_boundary:
+  all_months_are_consumed_exploratory_data: true
+  selection_uses_only_2019_11: true
+  validation_uses_only_2019_12_after_selection: true
+  native_packet_order_preserved: true
+  iid_bernoulli_resampling_used: false
+  joint_report_model_is_counterfactual_not_recorded_multihop_traffic: true
+  current_suffix_oracles_are_privileged: true
+  january_or_later_opened: false
+  learner_simulator_hardware_used: false
+primary_sources:
+  flocklab_dataset: https://zenodo.org/records/3731498
+  flocklab_method: https://doi.org/10.1145/3359427.3361907
+  controlled_sensing: https://doi.org/10.1109/JSAIT.2024.3362324
+  top_two_exploration: https://proceedings.mlr.press/v49/russo16.html
+  combinatorial_exploration: https://papers.nips.cc/paper_files/paper/2014/hash/d3ea0f3316d2da934d79b8b344eafee4-Abstract.html
