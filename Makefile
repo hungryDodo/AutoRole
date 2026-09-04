@@ -10,6 +10,7 @@ UNIT_TESTS := \
 	tests/test_ctde_interfaces.py \
 	tests/test_data_scripts.py \
 	tests/test_data_types.py \
+	tests/test_room_climate_source.py \
 	tests/test_deployable_energy.py \
 	tests/test_deployable_pareto.py \
 	tests/test_graph_building.py \
