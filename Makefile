@@ -14,6 +14,7 @@ UNIT_TESTS := \
 	tests/test_beijing_pm25_event_frontier.py \
 	tests/test_beijing_pm25_access.py \
 	tests/test_indoor_spatial_patterns_source.py \
+	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_room_climate_source.py \
 	tests/test_room_climate.py \
 	tests/test_room_climate_reporting.py \

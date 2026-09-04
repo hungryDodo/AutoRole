@@ -27,6 +27,10 @@ The Indoor Spatial Patterns loader integration test uses synthetic MAT-v5 and XL
 the observed 13-column schema, MATLAB column-major order, exact timestamp workbook layout, published
 coordinates, and fail-closed schema drift. It does not open local source files or any held outcomes.
 
+The Indoor Spatial Patterns reporting unit tests freeze a parallel causal matrix of periodic and
+static controls, send-on-delta and model-innovation triggers, diagonal/full/censored decoders, exact
+report work, prefix causality, and common-cell metrics using synthetic fields only.
+
 The Beijing opportunity unit tests lock range-bounded archive decoding, the unopened final-year
 boundary, train-fitted state-space updates, exact-K selector cuts, local-prefix causality, matched
 selector/decoder replay, legacy-result reproduction, and a non-writing CLI. The retained audit may
