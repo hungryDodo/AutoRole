@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T04:39:19-07:00"
+updated_at: "2026-09-04T04:55:48-07:00"
 status: ACTIVE
 phase: P1R_ROOM_CLIMATE_EVENT_CODE_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: bdc0ba0fd00575061e5746575fa56795777f8cd0
+head_at_state_update: 5eab144c244292e8846a6eaccbc688fee5ffc95d
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -286,16 +286,16 @@ research_findings:
     consequence: Factor legal received timing from payload content and do not condition on hidden native opportunities.
   - source: https://proceedings.mlr.press/v89/zhu19d.html
     finding: Cost-aware IoT inference jointly learns local device gates, compact local predictions and fusion while forbidding pre-transmission device sharing.
-    consequence: Compare Page with fit-only local likelihood innovation and confidence gates in the same A/B matrix.
-  - source: https://www2.eecs.berkeley.edu/Pubs/TechRpts/2003/6239.html
-    finding: Low-power links require estimators that balance responsiveness and stability; windowed/cascaded EWMA was stronger than tested flip-flop estimators.
-    consequence: Include frozen mean and recency-weighted prefix estimates in one matrix instead of tuning a single posterior.
-  - source: https://arxiv.org/abs/1010.6166
-    finding: Anypath routing jointly prices the forwarding-set reception probability and downstream relay cost, and its optimal-set result extends to correlated receiver losses.
-    consequence: Rank optional backup receivers by incremental end-to-end value minus listening and relay cost, not by first-hop PRR alone.
-  - source: https://arxiv.org/abs/2208.08855
-    finding: Adaptive partially observed sequential change detection isolates multiple failure modes by balancing exploration and mode-focused sampling with recursive statistics.
-    consequence: Test whether process and sensor-fault modes are distinguishable before learning a policy; compare multiple mode-aware sampling rules in one matrix.
+    consequence: Hold local code, fusion family and report cost fixed while crossing distinct gates.
+  - source: https://arxiv.org/abs/1907.06604
+    finding: Age of Incorrect Information penalizes how long the remote estimate remains wrong, rather than treating age or point errors as the task objective.
+    consequence: Add consecutive incorrect-state duration beside AP and transition recovery.
+  - source: https://arxiv.org/abs/1804.02609
+    finding: Symmetric magnitude thresholds can cease to be optimal across heterogeneous channels; a sign side channel changes the tractable policy structure.
+    consequence: Replace location-shifted logit magnitude with one byte encoding state and change signs.
+  - source: https://proceedings.mlr.press/v202/covert23a.html
+    finding: Dynamic feature selection can learn conditional mutual-information acquisition without relying on reinforcement learning.
+    consequence: Keep information gain as a bounded successor teacher only if the compact causal matrix exposes remaining opportunity.
   - source: https://arxiv.org/abs/2007.09401
     finding: Process leaks and sensor faults in water networks have joint graph-structural detectability conditions and cannot be treated as the same residual anomaly.
     consequence: Change the objective from diluted full-field MSE to joint leak-versus-sensor-fault detection and isolation on the hydraulic graph.
@@ -463,10 +463,10 @@ ranked_hypotheses:
     smallest_test: Compare frozen mechanisms at matched 10%, 16% and 25% report budgets and retain whole-arm AP, Brier, transition recall and work vectors.
 current_experiment:
   id: room-climate-event-code-selector-factorial
-  stage: ROOT_CAUSE_RESEARCH_AND_DESIGN
-  config: {path: configs/tasks/room_climate_matched_logit_selector_matrix.yaml, source_commit: bdc0ba0fd00575061e5746575fa56795777f8cd0, source_tree: 9ac2f8885f7383b27452b4933c19ba78b8b6182f}
-  result: {path: outputs/p1r_room_climate/room_climate_matched_logit_selector_matrix_v1.json, status: gate_failed_retained, sha256: e52cd61b030e0707d2cd6741757a050357af5061605b447aade61ec5e70f7c23, held_location_C_opened: false}
-  parent_result: outputs/p1r_room_climate/room_climate_reporting_timing_content_factorial_v1.json
+  stage: IMPLEMENTED_PRE_RUN_VALIDATION
+  config: {path: configs/tasks/room_climate_event_code_selector_factorial.yaml, implementation_parent: 5eab144c244292e8846a6eaccbc688fee5ffc95d}
+  result: {path: outputs/p1r_room_climate/room_climate_event_code_selector_factorial_v1.json, status: pending, held_location_C_opened: false}
+  parent_result: outputs/p1r_room_climate/room_climate_matched_logit_selector_matrix_v1.json
   primary_question: >-
     Does native spatial occupancy sensing have real action opportunity, and can a causal budgeted
     mechanism exploit it across locations without data, timing, decoder or metric artifacts?
@@ -496,4 +496,4 @@ evidence_index:
   expected_verified_artifacts: 668
 hard_blockers: []
 independent_work_available: [event_code_selector_factorial, transition_hazard_fit, matched_rate_pareto_audit]
-next_action: Commit and push the matched-logit evidence, research task-aware event coding, then implement one paired event-code matrix that tests distinct mechanisms and root causes before any C access.
+next_action: Finish focused self-review, commit and push the bounded event-code matrix, execute once from its clean commit, then diagnose every mechanism-rate row before any C access.

@@ -1,0 +1,141 @@
+schema: autorole.room_climate_event_code_selector_factorial
+schema_version: 1
+id: room_climate_event_code_selector_factorial_v1
+date: 2026-09-04
+output_json: outputs/p1r_room_climate/room_climate_event_code_selector_factorial_v1.json
+
+question: >-
+  Can a domain-robust one-byte event code, combined with causal change- or task-state scheduling,
+  recover transitions and preserve sparse-report quality across consumed Room Climate locations A
+  and B better than matched static schedules at the same rate ceilings?
+
+parent:
+  result: outputs/p1r_room_climate/room_climate_matched_logit_selector_matrix_v1.json
+  sha256: e52cd61b030e0707d2cd6741757a050357af5061605b447aade61ec5e70f7c23
+  evidence_id: autorole-p1r-room-climate-matched-logit-selector-matrix-v1-20260904
+  reporting_config: configs/tasks/room_climate_native_reporting_matrix.yaml
+  reporting_config_sha256: b23cecd69b9b9d5b8518733e92abb3b23577ef1690eecf67989cf86581e13fd7
+
+source:
+  dataset_id: room_climate
+  repository_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3
+  development_locations: [A, B]
+  held_location_C_opened: false
+  rights: internal_noncommercial_research_pending_publication_rights_review
+
+split:
+  model_fit: {location: A, measurement_ids: 1-30}
+  mechanism_select: {location: A, measurement_ids: 31-40}
+  validation: {location: A, measurement_ids: 41-60}
+  development_transfer: {location: B, measurement_ids: 1-44}
+  held_evaluation: {location: C, measurement_ids: 1-40, opened: false}
+  reset_unit: complete_measurement_file
+
+causal_semantics:
+  source_schedule: immutable_one_native_sensor_arrival_per_row
+  source_cut: >-
+    The scheduled node may use its current temperature and humidity, its own history, its own
+    previously reported event code, and fit-only parameters. It cannot inspect another current
+    value, a current or future occupancy label, a future row, or a hidden transmission outcome.
+  sink_cut: >-
+    The sink predicts at the current timestamp after an emitted code arrives. Suppressed node
+    identity, opportunity and value remain hidden. Cache age changes only from received events.
+  event_code: >-
+    Every selectable arm sends the same one-byte code containing a fit-only local occupancy-state
+    sign and the sign of its change since that node's preceding native sample. No logit magnitude,
+    raw climate value, label, location identifier or policy-specific trigger type is transmitted.
+  state_reset: every_measurement_file_before_first_row
+
+budget:
+  report_rate_ceilings: [0.10, 0.16, 0.25]
+  token_bucket_capacity_reports: 4.0
+  payload_bytes_per_report: 1
+  candidate_may_use_less_than_ceiling: true
+  requested_axes: [source_sensor_reads, reports, payload_bytes]
+  reporter_switches_are_diagnostic_not_work: true
+
+model:
+  maximum_fit_rows_per_measurement: 1024
+  ridge: 0.01
+  local_evidence_ridge: 0.01
+  transition_hazard_ridge: 0.05
+  maximum_iterations: 30
+  convergence_tolerance: 1.0e-7
+  probability_clip: [1.0e-6, 0.999999]
+  threshold_grid: [0.2, 0.8, 0.02]
+
+mechanisms:
+  page: {ewma: 0.08, persistence: 0.96}
+  static_controls: [periodic_event_code, fit_priority_event_code]
+  adaptive_families:
+    - page_event_code
+    - innovation_event_code
+    - page_or_innovation_event_code
+    - state_change_age_event_code
+    - transition_hazard_event_code
+  score_threshold_quantiles: [0.0, 0.20, 0.40, 0.60, 0.80, 0.90, 0.95]
+  state_refresh_opportunities: [4, 8, 12, 16, 24, 32]
+  hybrid_scale_quantile: 0.75
+  transition_hazard:
+    target: current_row_within_60_seconds_after_a_true_transition_fit_only
+    negative_to_positive_sampling_ratio: 4
+  selection_rule: >-
+    On A31-40, retain candidates within two relative AP percent of the family maximum, then choose
+    higher transition recall, lower transition-region Brier, fewer reports and canonical name.
+  primary_family: page_or_innovation_event_code
+
+evaluation:
+  primary: measurement_macro_average_precision
+  secondary:
+    - macro_brier
+    - transition_recall
+    - macro_transition_region_brier
+    - mean_incorrect_age_seconds
+    - p95_incorrect_age_seconds
+  transition_horizon_seconds: 60.0
+  incorrect_age_definition: elapsed_time_since_current_consecutive_wrong_run_began
+  paired_interval: deterministic_measurement_bootstrap_5000_seeds_9042070_onward
+  full_denominator: every_native_row
+  conservative_reference: highest_AP_whole_static_arm_per_split_and_rate_without_metric_stitching
+
+decision:
+  strong_signal_minimum_relative_macro_ap_gain: 0.02
+  require_validation_and_transfer: true
+  require_paired_interval_lower_above_zero_for_strong_signal: true
+  require_transition_recall_noninferiority: true
+  require_transition_region_brier_nonincrease: true
+  require_incorrect_age_nonincrease: true
+  require_requested_work_nonincrease: true
+  pareto_ap_noninferiority_margin: -0.01
+  pareto_minimum_report_reduction: 0.20
+  no_location_C_until_one_mechanism_and_rate_are_frozen_from_A_B: true
+
+root_cause_hypotheses:
+  - continuous logit magnitude is location-shifted while received timing transfers
+  - sparse high-threshold innovation calibrates stable regions but misses occupancy transitions
+  - a task-state or persistent-change trigger may improve incorrect-state duration at the same rate
+  - apparent adaptation may disappear against a whole-arm static envelope at a matched rate
+
+literature_basis:
+  - title: The Age of Incorrect Information - A New Performance Metric for Status Updates
+    url: https://arxiv.org/abs/1907.06604
+    consequence: Report duration of consecutive incorrect sink state, not freshness or AP alone.
+  - title: On Remote Estimation with Multiple Communication Channels
+    url: https://arxiv.org/abs/1804.02609
+    consequence: Test a compact sign side channel because symmetric magnitude thresholds need not remain optimal under heterogeneous conditions.
+  - title: Cost-aware Inference for IoT Devices
+    url: https://proceedings.mlr.press/v89/zhu19d.html
+    consequence: Keep local gating, compact prediction and sink fusion jointly matched across arms.
+  - title: Learning to Maximize Mutual Information for Dynamic Feature Selection
+    url: https://proceedings.mlr.press/v202/covert23a.html
+    consequence: Reserve conditional-information acquisition as a later teacher if this compact causal pilot exposes opportunity.
+  - title: Acquisition Conditioned Oracle for Nongreedy Active Feature Acquisition
+    url: https://proceedings.mlr.press/v235/valancius24a.html
+    consequence: If greedy triggers fail but opportunity remains, compare a bounded nongreedy action-space ceiling before adding a learner.
+
+limits:
+  numerical_threads: 1
+  maximum_selectable_families: 7
+  maximum_rate_points: 3
+  no_location_C_access: true
+  no_open_sweep_simulator_firmware_hardware_visualization_or_role_claim: true

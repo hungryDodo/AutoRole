@@ -15,6 +15,7 @@ UNIT_TESTS := \
 	tests/test_room_climate_reporting.py \
 	tests/test_room_climate_timing_content.py \
 	tests/test_room_climate_matched_logit.py \
+	tests/test_room_climate_event_code.py \
 	tests/test_deployable_energy.py \
 	tests/test_deployable_pareto.py \
 	tests/test_graph_building.py \

@@ -142,6 +142,11 @@ schedules. They preserve parent thresholds, select static schedule parameters on
 every native A/B row, and treat sender changes as a diagnostic rather than an invented single-hop
 resource cost. Location C remains unopened until a later boundary is explicitly frozen.
 
+The event-code selector tests cross two static and five adaptive scheduling mechanisms at three
+matched report-rate ceilings. Every arm sends the same one-byte local state/direction code; tests
+lock causal transition-hazard fitting, full-row incorrect-age accounting, whole-arm references and
+the non-writing runner boundary. They use only consumed A/B data and never open location C.
+
 The Exathlon CPU-contention tests cross five frozen causal CPU-idle representations with the same
 eight calibration mechanisms on two source-pinned small traces. They lock class-prevalence-adjusted
 signal metrics, same-cut comparisons, task-signal versus calibration decisions, and a non-writing
