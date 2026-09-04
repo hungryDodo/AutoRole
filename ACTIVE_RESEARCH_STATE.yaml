@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T23:02:40-07:00"
+updated_at: "2026-09-03T23:16:11-07:00"
 status: ACTIVE
-phase: P1R_ROBUST_QUANTILE_PARALLEL_DIAGNOSTIC
+phase: P1R_ROBUST_QUANTILE_CONSUMED_PASS__INDEPENDENT_SOURCE_SEARCH
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 7ada722d673ef1c3c140ef2f358d8d139b840c43
+head_at_state_update: 21aa8d680f68fa853306a6eb30a923c7ea19bba3
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -20,11 +20,13 @@ active_thesis: >-
   q99 rose 1.853x and frozen common-model R2 fell 0.537 to 0.107. A matched causal-calibration
   matrix then found node-specific rolling-q99 raises consumed-2019 AP to 0.561 and lowers FPR to
   0.525%, but meets the original-like full gate in only 3/6 cases; a short window collapses AP to
-  0.230. Counterfactual clean-history diagnostics show fault samples inflate the node threshold
-  by a 1.10x-1.21x case median (up to 2891x), while hard rejection cannot follow benign drift.
-  A pooled-warm-start per-node stochastic quantile is the next bounded mechanism: its update is
-  magnitude-independent and its complete 2018 grid is selected before reusing consumed 2019.
-  This is calibration root-cause work, not yet a transferable role mechanism.
+  0.230. A 34-point parallel root-cause matrix then selected a pooled-warm-start, per-node,
+  magnitude-independent stochastic q99 update on 2018 only. On consumed 2019 it reached AP 0.698,
+  recall 96.46%, delay 41.36 and FPR 0.740%, passing 6/6 original gates at identical K4 work.
+  It gains 24.31% AP and 26.7-36.5 delay steps over rolling-node512 in every case, but raises FPR
+  from 0.525% to 0.740%. Hard rejection collapses to 35.72% FPR; label-excluded/clean-twin rows show
+  both fault contamination and finite-window dynamics matter. This is a strong consumed-data
+  calibration mechanism, not yet fresh transfer, native-fault, distributed-role or deployment evidence.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -437,23 +439,23 @@ rejected_claims:
   - Confirmation or age-belief scheduling adds a defensible adaptive-role claim on this task.
 
 unresolved_claims:
-  - Whether a magnitude-independent per-node quantile crosses the original 5-of-6 case gate without absorbing severe persistent faults.
-  - Whether the mechanism transfers beyond synthetic sensor corruption on one water-network source.
+  - Whether the frozen per-node stochastic quantile transfers to an independent native-fault source or unopened domain.
+  - Whether its higher FPR than rolling-node512 can be reduced without losing AP and delay on an independent selection boundary.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Pooled commissioning plus per-node magnitude-independent stochastic quantiles preserve cross-year adaptation while limiting fault self-contamination.
-    smallest_test: Select eta/persistence on all eight 2018 cases, then apply one choice to six consumed 2019 cases with the original gate.
+    hypothesis: The frozen per-node magnitude-independent quantile is a reusable calibration mechanism rather than a BattLeDIM controlled-fault artifact.
+    smallest_test: Identify one licensed native-fault source or untouched deployment with timestamps and train/evaluation separation, then run the frozen rule against strong local baselines.
   - rank: 2
-    hypothesis: Hard rejection and winsorization separate the need for benign-drift adaptation from the need for bounded fault influence.
-    smallest_test: Run both controls with identical scores, K4 work, tapes and development-only persistence selection in the same matrix.
+    hypothesis: The AP/delay gain over rolling-node512 survives a matched false-alarm operating point rather than depending on the 1% absolute cap.
+    smallest_test: On a new source, select persistence or an alarm threshold on development to match rolling-node512 FPR before opening evaluation.
   - rank: 3
-    hypothesis: An independent native-fault source or unopened deployment is required before any reusable monitoring claim.
-    smallest_test: After the consumed diagnostic, rank sources by native labels, topology, timestamps, licensing and an untouched domain split.
+    hypothesis: If no suitable independent source exists, the defensible route is drift-aware local monitoring calibration without an explicit role claim.
+    smallest_test: Audit available sources and close or narrow the claim before adding any controller or learner.
 current_experiment:
   id: battledim-robust-quantile-diagnostic-v1
-  stage: METHOD_IMPLEMENTED_PENDING_CLEAN_COMMIT_AND_RUN
+  stage: COMPLETED_CONSUMED_DATA__INDEPENDENT_CONFIRMATION_REQUIRED
   config: configs/tasks/battledim_robust_quantile_diagnostic.yaml
-  result: {path: outputs/p1r_battledim/battledim_robust_quantile_diagnostic_v1.json, status: not_run, fresh: false}
+  result: {path: outputs/p1r_battledim/battledim_robust_quantile_diagnostic_v1.json, sha256: ac8fe353874a2a0ff53aea18638cfcef2cbaee19bbb54114d787fc97f8bf3c91, fresh: false}
   primary_question: >-
     Can one causal update rule adapt to benign cross-year drift without letting persistent fault
     magnitude dominate its own threshold, and which failure mechanism limits each control?
@@ -475,19 +477,20 @@ current_experiment:
     - threshold_inflation_on_fault_versus_healthy_observations_and_exact_paid_work
   maximum_pilot_cost: One 34-point development matrix and eight frozen 2019 representatives; single-threaded, no learner or sweep extension.
   expected_decision: >-
-    Advance only if the development-selected per-node rule passes 5/6 case gates and the aggregate
-    gate. Either outcome triggers an independent-source audit before adding a controller.
+    The rule passed 6/6 and aggregate on consumed 2019. Freeze it as a candidate mechanism, retain
+    its FPR tradeoff, and require an independent source or unopened domain before a general claim.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-battledim-robust-quantile-diagnostic-v1-20260903
   - autorole-p1r-battledim-online-calibration-diagnostic-v1-20260903
   - autorole-p1r-battledim-common-mode-fault-monitoring-2019-v1-20260903
   - autorole-p1r-battledim-joint-fault-signal-matrix-v1-20260903
   - autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 302
-  expected_unique_contract_ids: 251
-  expected_verified_artifacts: 658
+  expected_records_after_checkpoint: 303
+  expected_unique_contract_ids: 252
+  expected_verified_artifacts: 659
 hard_blockers: []
-independent_work_available: [run_bounded_parallel_calibration_matrix, audit_native_fault_sources_for_independent_confirmation]
-next_action: Finish focused validation, commit and push the frozen matrix, run it once from the clean commit, index the result, self-review the mechanisms and continue to the independent-source decision.
+independent_work_available: [audit_native_fault_sources, define_one_fresh_or_independent_confirmation, analyze_matched_fpr_frontier]
+next_action: Validate and push the retained result, research independent native-fault sources and recent robust online calibration, then freeze the smallest non-BattLeDIM confirmation or narrow the claim.

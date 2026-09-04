@@ -260,7 +260,7 @@ def test_gate_is_casewise_and_does_not_accept_an_aggregate_only_rescue() -> None
 
 def test_cli_dry_run_is_non_writing_and_reports_parallel_grid() -> None:
     output = ROOT / "outputs/p1r_battledim/battledim_robust_quantile_diagnostic_v1.json"
-    assert not output.exists()
+    before = output.read_bytes() if output.exists() else None
     completed = subprocess.run(
         [sys.executable, "scripts/data/run_battledim_robust_quantile.py"],
         cwd=ROOT,
@@ -282,4 +282,5 @@ def test_cli_dry_run_is_non_writing_and_reports_parallel_grid() -> None:
         "scientific_run": False,
         "writes_output": False,
     }
-    assert not output.exists()
+    after = output.read_bytes() if output.exists() else None
+    assert after == before
