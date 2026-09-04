@@ -1,0 +1,100 @@
+schema: autorole.exathlon-cpu-contention-held-value-evaluation.v1
+purpose: >-
+  Evaluate once whether the development-selected causal-EWMA plus stochastic system-max q99
+  mechanism transfers to all four large official Exathlon CPU-contention traces whose labels
+  were previously seen but whose telemetry values were not acquired before this freeze.
+parent:
+  evidence_id: autorole-p1r-exathlon-system-robust-calibration-development-v1-20260904
+  raw_result: outputs/p1r_exathlon/exathlon_system_robust_calibration_development_v1.json
+  raw_sha256: 307bf72889a62ebd95b9b7d3fdc97ca9629e9fc5b21cedcd016f47e56454bbfa
+  selected_representation: causal_ewma_low_idle_alpha010
+  selected_mechanism: stochastic_system_max_q99_eta005
+  selected_parameters: {alpha: 0.10, system_quantile: 0.99, eta: 0.05}
+source:
+  source_catalog: configs/datasets/sources.yaml
+  source_id: exathlon
+  repository_commit: 4101f6087f902fa150e392b65c957976faa84e40
+  license: CC-BY-NC-SA-4.0
+  metadata_query_date: "2026-09-04"
+  metadata_source: official_commit_pinned_GitHub_contents_API_without_value_download
+cases:
+  - case_id: app8_cpu77_multi
+    trace: "8_4_1000000_77"
+    archive_bytes: 81666949
+    archive_git_blob_sha1: 18a5bfc0c2ecd5e7caab26ff21a6d68a9646681f
+  - case_id: app9_cpu78_multi
+    trace: "9_4_1000000_78"
+    archive_bytes: 81431063
+    archive_git_blob_sha1: 141eb0b41c317538d53ff374e662ce9c005c8e1e
+  - case_id: app10_cpu79_multi
+    trace: "10_4_1000000_79"
+    archive_bytes: 72882315
+    archive_git_blob_sha1: 31fb69b1517d029fd116e4dc91d0ac15511b8cf4
+  - case_id: app1_cpu80_multi
+    trace: "1_4_1000000_80"
+    archive_bytes: 76025551
+    archive_git_blob_sha1: a8fadfb838f3184cc33c6b0af39304e79256a0aa
+data_semantics:
+  physical_nodes: [5, 6, 7, 8]
+  node_feature_template: node{node_id}_CPU_ALL_Idle%
+  target_anomaly_types: [cpu_contention]
+  target_interval: root_cause_start_through_extended_effect_end_or_root_cause_end
+  include_all_official_cpu_contention_intervals_regardless_of_application_impact: true
+  commissioning_duration_seconds: 60
+  minus_one_missing_policy: causal_forward_fill_from_strictly_prior_valid_node_value
+  unknown_interval_policy: exclude_from_metrics_but_never_from_legal_updates
+  labels_are_evaluator_only: true
+calibration:
+  target_quantile: 0.99
+  system_target_quantile: 0.99
+  familywise_per_node_quantile: 0.9974905699336811
+  rolling_window_observations: 512
+  stochastic_eta: 0.05
+  stochastic_global_eta: 0.05
+arms:
+  - {arm_id: selected_ewma_system_stochastic, representation: causal_ewma_low_idle_alpha010, mechanism: stochastic_system_max_q99_eta005, role: selected_candidate}
+  - {arm_id: control_ewma_system_rolling, representation: causal_ewma_low_idle_alpha010, mechanism: rolling_system_max_512_q99, role: primary_reference}
+  - {arm_id: control_ewma_node_rolling, representation: causal_ewma_low_idle_alpha010, mechanism: rolling_per_node_512_q99, role: inherited_reference}
+  - {arm_id: control_ewma_mean_coverage_stochastic, representation: causal_ewma_low_idle_alpha010, mechanism: battledim_frozen_stochastic_global_q99_eta005_p1, role: primary_reference}
+  - {arm_id: ablation_one_sided_system_stochastic, representation: one_sided_low_idle_level, mechanism: stochastic_system_max_q99_eta005, role: representation_ablation}
+  - {arm_id: diagnostic_ewma_peer_protected, representation: causal_ewma_low_idle_alpha010, mechanism: peer_protected_familywise_stochastic_q997491_eta005, role: uncosted_peer_diagnostic}
+  - {arm_id: control_ewma_frozen_node, representation: causal_ewma_low_idle_alpha010, mechanism: frozen_commissioning_per_node_q99, role: inherited_reference}
+  - {arm_id: privileged_ewma_label_excluded, representation: causal_ewma_low_idle_alpha010, mechanism: label_excluded_rolling_per_node_512_q99, role: privileged_diagnostic}
+  - {arm_id: privileged_ewma_full_clean, representation: causal_ewma_low_idle_alpha010, mechanism: full_trace_non_anomalous_robust_scale, role: privileged_diagnostic}
+gate:
+  candidate_arm: selected_ewma_system_stochastic
+  primary_reference_arms: [control_ewma_system_rolling, control_ewma_mean_coverage_stochastic]
+  representation_ablation_arm: ablation_one_sided_system_stochastic
+  privileged_signal_arm: privileged_ewma_full_clean
+  minimum_each_case_privileged_normalized_auprc_lift: 0.25
+  minimum_each_case_candidate_normalized_auprc_lift: 0.25
+  maximum_each_case_candidate_system_fpr: 0.03
+  maximum_aggregate_candidate_system_fpr: 0.02
+  minimum_each_case_interval_recall: 0.75
+  minimum_aggregate_interval_recall: 0.80
+  maximum_aggregate_mean_detection_delay_seconds: 60.0
+  minimum_candidate_casewise_whole_arm_wins: 3
+  minimum_aggregate_auprc_gain_over_each_primary_reference: 0.03
+  require_aggregate_fpr_and_delay_noninferior_to_each_primary_reference: true
+  require_selected_representation_aggregate_noninferior_to_ablation: true
+  if_all_pass: SELECTED_SYSTEM_CALIBRATION_TRANSFERS__DESIGN_PAID_DISTRIBUTED_OR_MAX
+  if_system_mechanism_but_representation_fails: SYSTEM_CALIBRATION_TRANSFERS__EWMA_SELECTION_NOT_SUPPORTED
+  if_task_signal_but_candidate_fails: TASK_SIGNAL_PRESENT__SYSTEM_CALIBRATION_DOES_NOT_TRANSFER
+  if_task_signal_fails: HELD_CPU_CONTENTION_TASK_SIGNAL_UNSUITABLE
+metrics:
+  - full_trace_system_auprc_normalized_lift_and_class_prevalence
+  - any_node_system_and_pooled_node_false_positive_rates
+  - every_interval_recall_censored_detection_and_recovery_delay_seconds
+  - four_equal_time_blocks_per_trace_without_case_dropping
+  - candidate_reference_whole_arm_comparisons_and_representation_ablation
+boundaries:
+  ground_truth_labels_were_consumed_before_freeze: true
+  four_archive_telemetry_values_were_not_acquired_before_freeze: true
+  this_is_value_held_transfer_not_fully_fresh_confirmation: true
+  no_parameter_representation_arm_case_or_interval_selection_after_values_open: true
+  every_official_cpu_contention_interval_is_included: true
+  cross_node_system_statistic_is_centralized_and_unpriced: true
+  no_distributed_role_radio_energy_latency_firmware_hardware_or_deployment_claim: true
+  selected_candidate_failure_triggers_diagnosis_not_test_set_tuning: true
+maximum_run_cost: four_fixed_archives_times_nine_frozen_arms_single_thread_once
+output_json: outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v1.json

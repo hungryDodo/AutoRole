@@ -131,6 +131,12 @@ prefixes, protection from own-score threshold inflation, full row retention, dev
 selection, and a non-writing CLI. Cross-node inputs remain uncosted diagnostics until a later paid
 message task is explicitly constructed.
 
+The Exathlon held-calibration tests lock the development-selected EWMA/system-max mechanism before
+four large trace values are acquired. The config binds official commit-pinned Git blob identities,
+nine complete candidate/control/ablation/privileged arms, all official CPU-contention intervals,
+full case/block denominators, whole-arm gates, and a non-writing CLI. Labels were already consumed,
+so this is value-held transfer rather than fully fresh confirmation.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

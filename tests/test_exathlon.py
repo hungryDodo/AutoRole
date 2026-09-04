@@ -35,6 +35,14 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _git_blob_sha(path: Path) -> str:
+    raw = path.read_bytes()
+    return hashlib.sha1(
+        f"blob {len(raw)}\0".encode("ascii") + raw,
+        usedforsecurity=False,
+    ).hexdigest()
+
+
 def _zip(path: Path, member: str, raw: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
@@ -193,3 +201,16 @@ def test_loader_rejects_archive_identity_change(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="archive identity changed"):
         load_exathlon_process_failure_cases(data_root, config)
+
+
+def test_loader_accepts_prefrozen_git_blob_identity_before_sha256_cataloging(
+    tmp_path: Path,
+) -> None:
+    config, data_root, paths = _synthetic_source(tmp_path)
+    for case, trace in zip(config["cases"], TRACES, strict=True):
+        del case["archive_sha256"]
+        case["archive_git_blob_sha1"] = _git_blob_sha(paths[trace])
+
+    data = load_exathlon_process_failure_cases(data_root, config)
+
+    assert len(data.cases) == 6

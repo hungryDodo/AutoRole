@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T01:05:13-07:00"
+updated_at: "2026-09-04T01:17:54-07:00"
 status: ACTIVE
-phase: P1R_SYSTEM_LEVEL_ROBUST_CALIBRATION_RESEARCH
+phase: P1R_EXATHLON_HELD_VALUE_PREFROZEN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 7229ffd6ec0b8e60cae9b4be8492465db86d4d8b
+head_at_state_update: 8e4acdb0c2fb6600d5b938daf70e31e32709f395
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -464,9 +464,9 @@ ranked_hypotheses:
     smallest_test: Preserve the held failure and pivot to a commissioning-fit multivariate ARL-controlled detector; do not tune eta on held traces.
 current_experiment:
   id: exathlon-cpu-contention-held-four-trace-evaluation
-  stage: PREFREEZE_BEFORE_VALUE_ACQUISITION
-  config: {path: pending, sha256: pending}
-  result: {path: pending, status: not_run, fresh: value_held_not_label_held}
+  stage: PREFROZEN_BEFORE_VALUE_ACQUISITION
+  config: {path: configs/tasks/exathlon_cpu_contention_held_value_evaluation.yaml, sha256: 8a14784f05206362d88efcd8d3d7d78dbeaff74c000bf075a1ba12596f974d47}
+  result: {path: outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v1.json, status: absent, fresh: value_held_not_label_held}
   parent_result: outputs/p1r_exathlon/exathlon_system_robust_calibration_development_v1.json
   primary_question: >-
     Does the frozen EWMA system-max stochastic q99 mechanism retain task ranking, system false-alarm
@@ -495,5 +495,5 @@ evidence_index:
   expected_unique_contract_ids: 255
   expected_verified_artifacts: 662
 hard_blockers: []
-independent_work_available: [commit_and_push_development_evidence, prefreeze_four_trace_value_held_config, download_and_verify_frozen_sources]
-next_action: Commit and push the audited development result, then freeze the selected mechanism, strong controls, four official Git-blob identities and held gate before downloading any large trace values.
+independent_work_available: [commit_and_push_held_prefreeze, download_and_hash_four_frozen_archives, run_one_held_evaluation]
+next_action: Commit and push the value-held config and tests while all four archives are absent, then download and verify only the frozen Git blobs, catalog their SHA-256 identities and run once.

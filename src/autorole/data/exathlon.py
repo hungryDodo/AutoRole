@@ -99,6 +99,12 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _git_blob_sha1(path: Path) -> str:
+    raw = path.read_bytes()
+    header = f"blob {len(raw)}\0".encode("ascii")
+    return hashlib.sha1(header + raw, usedforsecurity=False).hexdigest()
+
+
 def _safe_member(archive: zipfile.ZipFile, basename: str) -> zipfile.ZipInfo:
     matches = []
     for member in archive.infolist():
@@ -188,7 +194,16 @@ def _load_case(
     if not archive.is_file() or archive.is_symlink():
         raise FileNotFoundError(archive)
     digest = _sha256(archive)
-    if digest != case_cfg["archive_sha256"] or digest != source_row["sha256"]:
+    expected_sha256 = case_cfg.get("archive_sha256")
+    expected_git_blob = case_cfg.get("archive_git_blob_sha1")
+    if (expected_sha256 is None) == (expected_git_blob is None):
+        raise ValueError(f"Exathlon case must bind one archive identity: {trace_name}")
+    case_identity_matches = (
+        digest == expected_sha256
+        if expected_sha256 is not None
+        else _git_blob_sha1(archive) == expected_git_blob
+    )
+    if not case_identity_matches or digest != source_row["sha256"]:
         raise ValueError(f"Exathlon archive identity changed: {trace_name}")
     if archive.stat().st_size != int(source_row["bytes"]):
         raise ValueError(f"Exathlon archive size changed: {trace_name}")
