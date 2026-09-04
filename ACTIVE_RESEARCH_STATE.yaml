@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T19:36:04-07:00"
+updated_at: "2026-09-03T20:06:00-07:00"
 status: ACTIVE
-phase: P1R_BURST_FEEDBACK_CEILING_THEN_ROUTE_PIVOT
+phase: P1R_JOINT_PROCESS_SENSOR_FAULT_OPPORTUNITY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 795a603598cbd9ab5ceafde8fa64f82631229087
+head_at_state_update: 89c3e4e3f9bc012a6dc79587129d16d1edb8deff
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -13,11 +13,13 @@ active_thesis: >-
   reporter replacement as standalone repairs. The native FlockLab matrix then proved that the
   public 100-packet streams are burst-correlated and that a 32-transmission centralized feedback
   controller recovers only 0.663% while an exact both-hop diagnostic retains 12.263% headroom.
-  Receiver-driven K2 recovers 9.472% over K1, but source-stratified analysis shows this is stable
-  heterogeneity: a fit-static top-6 set retains 7.461% with 62.5% fewer extra listen windows, while
-  causal block selection adds only 1.000% and even its block oracle adds 2.882%. The active step is
-  one bounded burst-timescale oracle/ACK-state ceiling. If that also lacks dynamic opportunity,
-  retain static opportunistic and retry controls and pivot the scientific task rather than tuning.
+  Receiver-driven K2 recovers 9.472% over K1, but source-stratified analysis shows stable
+  heterogeneity: fit-static top-6 retains 7.461%, causal block selection adds 1.000%, and its block
+  oracle adds 2.882%. The final exact per-packet oracle adds only 4.062% over static, while the best
+  causal ACK lease adds 0.052%. Packet delivery is therefore static-saturated across both block and
+  burst timescales. The route now changes the task: test joint leak-versus-hidden-sensor-fault
+  detectability, where spatially coherent process faults and isolated sensor corruption should make
+  responsibility genuinely state dependent, before implementing another controller or learner.
 
 operating_method:
   mechanism_parallelism: >-
@@ -208,19 +210,19 @@ latest_decisions:
       A compact static receiver responsibility is a strong control, but current-prefix dynamic
       reassignment has insufficient opportunity even before full contention costs. Test one fast
       burst/ACK ceiling, then leave this packet task if it also stays below five percent.
-  flocklab_native_opportunistic_forwarding:
-    status: PROMOTE_TASK_SIGNAL_MODEL_LISTENING_AND_COORDINATION
-    evidence_id: autorole-p1r-flocklab-native-opportunistic-forwarding-pilot-v1-20260903
-    raw_result: outputs/p1r_flocklab/flocklab_native_opportunistic_forwarding_pilot_v1.json
-    raw_sha256: 1eafb0a0f4693ac43106ec1c05357da2c6b96a1fb12ce8be4375c1d54422f47e
-    execution_commit: aef72b7ac13619bbb8fb2a9beb15b1be1f5131b5
-    result: {k1_loss: 0.29965074, k2_loss: 0.27126838, k2_gain: 0.0947181, cases_at_5_percent: 6, interval: [0.0735308, 0.1276938]}
-    root_cause: {anchored_fallback_gain: 0.0612386, priority_reorder_gain: 0.0356635, native_mean_phi: 0.107768, rotated_k2_gain: 0.110093}
-    work: {k1_listens: 1088, k2_listens: 2176, k1_relay_tx: 982.8533, k2_relay_tx: 1063.8967, sink_listens_both: 1088}
+  flocklab_burst_feedback_ceiling:
+    status: CLOSE_BURST_DYNAMIC_RECEIVER_SET_AND_PACKET_TASK
+    evidence_id: autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
+    raw_result: outputs/p1r_flocklab/flocklab_native_burst_feedback_ceiling_v1.json
+    raw_sha256: 0dfe2efd11d4a2ee1baf852c96ffd7f8587f4e52a48f80f46b7f6e8f1bd1a362
+    execution_commit: 89c3e4e3f9bc012a6dc79587129d16d1edb8deff
+    oracle: {loss: 0.26602941, gain_over_static: 0.0406205, cases_at_5_percent: 2, interval: [0.0345150, 0.0488053]}
+    best_causal: {arm: ack_lease_16_static_fill, gain_over_static: 0.0005248, cases_at_5_percent: 0, interval: [-0.0051762, 0.0081532]}
+    work: {static_switches: 6.0, causal_switches: 96.81, ack_decision_windows: 1088.0, minimum_ack_link_tx: 1572.9267}
     insight: >-
-      Receiver diversity is real and receiver correlation suppresses rather than creates it, but
-      always-on K2 fails the work gate. Next test adaptive K1/K2 activation and explicit suppression
-      in parallel with static retry; do not open fresh data or infer a role/system claim yet.
+      Even a same-budget current-packet action oracle misses five percent, so packet-task failure is
+      opportunity-limited rather than model-limited. Short ACK leases chatter and lose; long leases
+      converge to static responsibility while adding feedback. Preserve controls and change task.
   retained_prior_boundaries:
     - Freiburg decoder-only and Örebro source-cell localization rework are closed.
     - Örebro experiment 9 remains an excluded data-quality stress stream, not silently discarded.
@@ -276,12 +278,15 @@ research_findings:
   - source: https://arxiv.org/abs/1010.6166
     finding: Anypath routing jointly prices the forwarding-set reception probability and downstream relay cost, and its optimal-set result extends to correlated receiver losses.
     consequence: Rank optional backup receivers by incremental end-to-end value minus listening and relay cost, not by first-hop PRR alone.
-  - source: https://doi.org/10.1145/2517351.2517369
-    finding: ORPL demonstrates that opportunistic routing and sub-percent duty cycles can coexist when receiver-set state and routing structure are compactly represented.
-    consequence: Treat listener activation and compact responsibility state as design variables rather than accepting always-awake K2.
-  - source: https://doi.org/10.5121/IJCNC.2019.11602
-    finding: A hybrid low-power design uses opportunistic mode to discover or recover a forwarder, then stays in unicast while the link remains trustworthy.
-    consequence: Compare a persistent opportunistic-to-unicast responsibility arm with always-K2 and matched memoryless confidence gating.
+  - source: https://arxiv.org/abs/2208.08855
+    finding: Adaptive partially observed sequential change detection isolates multiple failure modes by balancing exploration and mode-focused sampling with recursive statistics.
+    consequence: Test whether process and sensor-fault modes are distinguishable before learning a policy; compare multiple mode-aware sampling rules in one matrix.
+  - source: https://arxiv.org/abs/2007.09401
+    finding: Process leaks and sensor faults in water networks have joint graph-structural detectability conditions and cannot be treated as the same residual anomaly.
+    consequence: Change the objective from diluted full-field MSE to joint leak-versus-sensor-fault detection and isolation on the hydraulic graph.
+  - source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8625422/
+    finding: Data-driven water-network monitoring separates pressure-estimation residuals from pairwise spatial residuals to validate bias, drift and abrupt sensor faults.
+    consequence: Include train-fitted spatial-residual and robust local controls before any learned controller.
   - source: https://arxiv.org/abs/1912.11693
     finding: Quickest-change sampling with explicit observation-switching cost jointly designs the sampling policy and stopping rule; the published work also studies partially observed graph signals.
     consequence: Treat reporter persistence as an explicit selector factor and report switching separately; do not hide it inside detector tuning.
@@ -396,6 +401,7 @@ supported_claims:
   - Always-on K2 is not work-Pareto: candidate listening doubles and relay TX rises 8.25%, while static retry buys more task quality with a different TX/listening tradeoff.
   - Fit-static top-6 retains 7.461% task gain and 78.77% of full-K2 absolute benefit with only 408 extra listen windows; per-source gain transfers with Pearson 0.8463.
   - Causal block reassignment adds only 1.000% over fit-static and the full-suffix block oracle only 2.882%, closing block-timescale dynamic allocation.
+  - The exact same-budget per-packet receiver oracle adds only 4.062% over static top-6, while the best ACK lease adds 0.052%; dynamic packet assignment is opportunity-limited across both time scales.
 
 rejected_claims:
   - A failed hand-written detector implies no causal headroom.
@@ -413,51 +419,56 @@ rejected_claims:
   - Marginal per-link PRR products are sufficient to evaluate packet-level opportunistic diversity.
   - The consumed receiver-driven task signal is already a measured contention, airtime, energy, joint multihop timeline, deployment or role result.
   - A static heterogeneous receiver set is evidence that dynamic role differentiation is necessary.
+  - Another packet selector, lease duration or model can overcome an action-space ceiling below five percent.
 
 unresolved_claims:
-  - Whether burst-timescale oracle or causal delayed-ACK leases add at least five percent over fit-static top-6 at the same backup-listen budget.
-  - Whether any such fast gain survives full ACK, switching, contention, latency and source/relay work.
-  - Which native task should replace packet delivery if the fast ceiling also closes dynamic opportunity.
+  - Whether native leak signatures and hidden sensor bias/drift/stuck modes are separable from causal pressure and hydraulic-neighbor residuals.
+  - Whether exact fault isolation creates material whole-task opportunity without trading leak misses, nuisance alarms or localization.
+  - Whether a legal mode-aware sampler retains that opportunity under matched sensing/reporting work.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Native burst continuity creates a fast responsibility opportunity hidden by block averages.
-    smallest_test: Compare same-budget per-packet oracle, delayed-ACK direct trigger and leases 1/2/4/8/16 against fit-static top-6.
+    hypothesis: Hidden sensor corruption is distinguishable from spatially coherent leak response and changes which pressure reporters are trustworthy.
+    smallest_test: Cross bias, drift and stuck modes with no protection, robust local clipping, spatial residual isolation and exact-label ceilings on consumed 2018 blocks.
   - rank: 2
-    hypothesis: Any fast task gain is erased by per-packet ACK and high switching costs.
-    smallest_test: Report full ACK hops/bytes, activation switches, listen windows and source/relay TX for every fast arm without scalarizing.
+    hypothesis: The earlier Task-B failure was metric dilution because rare reporter faults barely move full-field MSE even when fault detection and alarm integrity fail.
+    smallest_test: Report leak delay/misses/nuisance/location and sensor-fault detection/isolation/recovery separately, never only averaged reconstruction loss.
   - rank: 3
-    hypothesis: If even the per-packet oracle adds less than five percent, this dataset/task is static-saturated and the next route must change task evidence rather than mechanism capacity.
-    smallest_test: Freeze the ceiling and close without opening January; rank adjacent native tasks from existing negative evidence and primary literature.
+    hypothesis: If exact joint labels cannot improve the conjunctive task, BattLeDIM fault adaptation also lacks opportunity and Örebro native-event coordination becomes the next ranked route.
+    smallest_test: Run the exact-label whole-task ceiling before implementing adaptive sampling, learner, transport or simulator changes.
 
 current_experiment:
-  id: flocklab-native-burst-feedback-ceiling-v1
-  stage: FINAL_PACKET_TASK_FAST_TIMESCALE_DISCRIMINATOR
-  config: configs/tasks/flocklab_native_burst_feedback_ceiling.yaml
+  id: battledim-joint-process-sensor-fault-opportunity-v1
+  stage: ROOT_CAUSE_AND_ACTION_SPACE_OPPORTUNITY
+  config: to_be_frozen_after_local_data_semantics_audit
   primary_question: >-
-    Does burst-local delayed feedback create at least five percent opportunity beyond the strong
-    fit-static top-6 receiver set, before paying its ACK and switching cost?
+    Can causal spatial residuals distinguish leak processes from hidden reporter corruption, and
+    does fault-aware responsibility improve the complete alarm task enough to justify a controller?
   paired_mechanisms:
-    - fit_static_top6
-    - exact_per_packet_oracle_top6
-    - delayed_ack_direct_and_lease_1_2_4_8_16_with_and_without_budget_fill
-    - always_k1_k2_and_selective_retry_controls
+    - unchanged_parent_detector_without_fault_protection
+    - train_fitted_local_robust_residual
+    - train_fitted_hydraulic_neighbor_spatial_residual
+    - causal_joint_process_sensor_mode_posterior
+    - exact_current_fault_label_and_joint_action_oracles
   invariants:
-    - action for packet t uses only ACK state through t-1; oracle is diagnostic only
-    - keep top-6 extra-listener capacity paired across arms and score all 68 packets
-    - charge 16 per-packet ACK decisions, responsibility switches and all radio work separately
-    - no January, learner, simulator, firmware or hardware
+    - use consumed 2018 only and retain the existing chronological leak denominator
+    - fit residual scales and fault templates on fit partitions only
+    - use arm-independent bias drift and stuck tapes with clean recovery tails
+    - score leak and sensor-fault objectives separately and conjunctively
+    - exact labels remain diagnostic; no learner simulator radio firmware or hardware
   metrics:
-    - task_gain_over_static_top6_and_paired_interval
-    - backup_listens_ack_hops_switches_and_complete_radio_work
-    - oracle_to_causal_gap_and_lease_sensitivity
-  maximum_pilot_cost: One bounded CPU matrix on consumed December traces; no open-ended sweep.
+    - leak_detection_delay_false_redundant_miss_and_localization
+    - sensor_fault_detection_delay_false_alarm_isolation_and_recovery
+    - reporter_switching_sensing_reporting_and_diagnostic_compute
+  maximum_pilot_cost: One bounded CPU opportunity matrix on consumed 2018; no learner or open-ended sweep.
   expected_decision: >-
-    Continue this packet route only if the same-budget per-packet oracle exceeds static top-6 by
-    five percent and a causal lease retains a meaningful fraction after explicit ACK/switch costs;
-    otherwise retain controls, close the packet task and research the next native opportunity.
+    Build mode-aware adaptive sensing only if the exact joint-label ceiling materially improves
+    alarm integrity without worsening leak misses or localization and at least one causal spatial
+    residual separates sensor faults from leaks; otherwise close this task and test the next
+    literature-grounded native-event route.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
   - autorole-p1r-flocklab-native-adaptive-receiver-set-pilot-v1-20260903
   - autorole-p1r-flocklab-native-opportunistic-forwarding-pilot-v1-20260903
   - autorole-p1r-flocklab-native-packet-semantics-matrix-v1-20260903
@@ -470,19 +481,18 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 298
-  expected_unique_contract_ids: 247
-  expected_verified_artifacts: 654
+  expected_records_after_checkpoint: 299
+  expected_unique_contract_ids: 248
+  expected_verified_artifacts: 655
 
 hard_blockers: []
 independent_work_available:
-  - Formalize the bounded per-packet oracle and delayed-ACK lease matrix on consumed traces.
-  - Charge causal feedback and switching explicitly, then close or retain the packet-task route.
-  - If the ceiling stays below five percent, research and pilot a distinct native task opportunity.
+  - Audit BattLeDIM residual/fault timing and reuse the existing chronological evaluator.
+  - Build the parallel joint process-versus-sensor-fault opportunity screen before a controller.
+  - Retain Örebro native release coordination as the next independent route if the ceiling fails.
 
 next_action: >-
-  Commit the retained adaptive receiver-set evidence, then implement and run one bounded parallel
-  burst-feedback ceiling: fit-static top-6, exact per-packet top-6 oracle, delayed-ACK leases
-  1/2/4/8/16 with and without budget fill, and K1/K2/selective-retry controls. If even the oracle
-  adds less than five percent over static, close packet delivery as a dynamic-role task and use the
-  accumulated root cause to research and pilot a different native sensing/fault objective.
+  Validate and commit the burst ceiling, then audit the existing BattLeDIM chronological detector,
+  partitions and hydraulic residuals. Freeze one bounded parallel joint leak/sensor-fault
+  opportunity matrix with strong robust and spatial controls plus exact diagnostic ceilings; run
+  the ceiling before implementing any learner, distributed runtime or simulator change.
