@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T14:55:00-07:00"
+updated_at: "2026-09-04T15:04:00-07:00"
 status: ACTIVE
-phase: P1R_INTEL_SENSOR_HEALTH_SEMANTICS_AND_HELD_TRANSFER
+phase: P1R_INTEL_SENSOR_HEALTH_AND_FRESH_SOURCE_SELECTION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 676b0e320ab57fad32b988d59da63d389c8e80f7
+head_at_state_update: 7d6cd869f784409a90f39242081720570b67cf6d
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -17,10 +17,11 @@ active_thesis: >-
   with every mean network-work axis lower than periodic K4. The mechanism signal is real within the
   consumed interval, but the evaluator also exposed a source-semantics flaw: mote 18 entered a known
   low-voltage stuck-at failure and was still scored as environmental truth. Removing that node or
-  applying official cross-channel validity masks preserves or strengthens the gain. The immediate
-  route is therefore a frozen healthy-field transfer on the unopened post-March-15 interval, with a
-  separate fault-monitoring interpretation if healthy coverage collapses; neither is yet native-radio,
-  role, energy or deployment evidence.
+  applying official cross-channel validity masks preserves or strengthens the gain. Historical work
+  already inspected the full Intel source, so later Intel dates can only diagnose healthy-field and
+  fault semantics, not provide fresh confirmation. The immediate route is a bounded consumed-source
+  health diagnostic in parallel with selection of a genuinely independent deployment; neither current
+  result is yet native-radio, role, energy or deployment evidence.
 
 operating_method:
   mechanism_parallelism: >-
@@ -150,7 +151,7 @@ rejected_or_not_supported:
   - No current result establishes adaptive sensing, role specialization, energy, firmware, hardware or UI performance.
 
 unresolved_claims:
-  - Whether the frozen joint price transfers to the unopened post-March-15 interval under a source-defined health mask.
+  - Whether the frozen joint price transfers across historically consumed later Intel dates under a source-defined health mask.
   - Whether local sensor-health state should be a separate monitoring target rather than deleted as bad data.
   - Whether probabilistic high-reliability multipath adds value beyond static source pricing.
   - Whether compressed block feedback is needed after no-feedback expected-value scheduling.
@@ -159,11 +160,11 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      The fixed joint-price trigger transfers to the still-unopened post-March-15 interval when the
-      field target excludes source-defined low-voltage and invalid cross-channel sensor rows.
+      The local expected-value trigger transfers to a genuinely independent spatial deployment after
+      task units, timing, topology provenance and work are matched without target-domain retuning.
     smallest_test: >-
-      Before reading the interval, freeze a healthy-row rule from official ranges and the published
-      2.4 V failure boundary; run the candidate and periodic reference at both horizons with fixed seeds.
+      Audit the existing held Room Climate location C boundary and survey one external spatial source;
+      freeze the cheaper scientifically valid transfer before opening any held values.
   - rank: 2
     hypothesis: >-
       Low-voltage/stuck transitions create a stronger separate fault-reporting task than treating failed
@@ -232,36 +233,35 @@ research_basis:
       consequence: Evaluate structured scheduling under channel uncertainty over an outcome distribution rather than one draw.
 
 current_experiment:
-  id: intel-event-held-health-transfer-v1
-  stage: HEALTHY_FIELD_TASK_FREEZE_BEFORE_UNOPENED_INTERVAL
+  id: intel-health-semantics-and-independent-transfer-selection-v1
+  stage: CONSUMED_ROOT_CAUSE_PLUS_FRESH_SOURCE_PREFLIGHT
   hypothesis: >-
-    The frozen joint-price event trigger retains at least 15% healthy-field reconstruction gain and
-    lower total/peak network work after March 15, when known low-voltage and invalid-channel rows are
-    excluded by a rule fixed from source documentation rather than held outcomes.
+    The event-allocation signal survives source-defined health semantics, and a structurally matched
+    independent deployment can provide a valid fresh transfer boundary without reusing Intel outcomes.
   information_set: >-
-    Existing fit/selection data and the now-frozen expected-value recipe only. A node may use its own
-    current measurement and declared local health fields; it never sees peer current values, sink state,
-    transport outcomes or held truth. The evaluator applies the same predeclared health mask to every arm.
+    Consumed Intel data may diagnose masks/faults only. Independent candidate sources are screened from
+    public metadata, licenses, adapters and unopened-boundary manifests; target values remain unopened
+    until one task/recipe/baseline/work matrix is committed.
   parallel_factors:
-    horizons_minutes: [5, 15]
-    task_views: [temperature_only_diagnostic, official_multichannel_valid, voltage_2p4_healthy]
+    source_candidates: [room_climate_location_c, one_external_spatial_deployment]
+    consumed_intel_task_views: [temperature_only_diagnostic, official_multichannel_valid, voltage_2p4_healthy]
     primary_pair: [periodic_k4_diagonal, event_r20_joint_expected_value_diagonal]
     separate_fault_task_diagnostic: true
   matched_baseline: >-
     Periodic K4 with the same minimum-ETX H4 route, diagonal receiver, retry/deadline, edge-keyed
     outcomes, health mask and per-node accounting; static K4 references remain descriptive controls.
   success: >-
-    Both horizons retain at least 15% full/common-target gain with positive paired blocks and no increase
-    in requested packets, TX/RX, listener work, retries, absolute failures or maximum-node work.
+    One independent source has a defensible unopened unit, adequate healthy coverage, spatial semantics
+    and a frozen candidate/reference comparison that can test task gain and work without target retuning.
   rework: >-
-    Healthy coverage is sufficient but one horizon or source fails; diagnose quality transition versus
-    bootstrap delivery and run one bounded freshness successor without retuning the base recipe.
+    No source matches every Intel assumption; narrow the transferable mechanism to local event allocation
+    and use source-native task/timing while keeping the comparator and decision rule fixed.
   rejection: >-
-    Healthy observations collapse or task gain fails; retain the consumed event signal, promote the
-    separate fault-monitoring task or move confirmation to a source with trustworthy measurements.
+    Available held sources lack a valid target or boundary; execute the Intel low-voltage fault task as
+    development evidence while acquiring one licensed independent deployment.
   maximum_pilot_cost: >-
-    One frozen candidate/reference held-transfer matrix; no sweep, learner, firmware, hardware, BLE,
-    PPK2 or UI implementation.
+    Metadata/adapter preflight plus one frozen candidate/reference transfer. No broad sweep, learner,
+    firmware, hardware, BLE, PPK2 or UI implementation.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -293,7 +293,7 @@ independent_work_available:
   - fresh_deployment_source_survey
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Validate and commit the indexed expected-value result. Without reading the held values, freeze the
-  official/literature health rule and post-March-15 interval, add a non-writing runner and focused tests,
-  then commit/push before opening it once. In parallel, keep fault reporting and bootstrap freshness as
-  bounded successors selected only by the held-transfer failure mechanism.
+  Correct the historical-source boundary in a small checkpoint. Audit the unopened Room Climate C
+  manifest and survey one primary-source spatial deployment without reading target values. Select one
+  independent transfer, freeze its task/recipe/baseline/work gate, commit/push, then open it once. Keep
+  later Intel health/fault and bootstrap work development-only.
