@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T04:55:48-07:00"
+updated_at: "2026-09-04T05:24:00-07:00"
 status: ACTIVE
-phase: P1R_ROOM_CLIMATE_EVENT_CODE_ROOT_CAUSE
+phase: P1R_ROOM_CLIMATE_CAUSAL_DECODER_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 5eab144c244292e8846a6eaccbc688fee5ffc95d
+head_at_state_update: 5d59ba2db4e12f17d09be8508cac920df6aee95c
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -21,10 +21,12 @@ active_thesis: >-
   recall and zero delay on the consumed development pair. Peer protection preserves more ranking
   but misses system FPR, while frozen unreset Page/CUSUM collapses. A six-trace root-cause matrix
   identifies alarm-state carryover and EWMA inertia. Room Climate then exposed asynchronous native
-  sensing and a legal received-timing signal. Under matched local-logit payloads, sparse innovation
-  used 26.9%/38.0% fewer reports than Page but changed AP by only -0.49%/+2.04% on A/B and failed
-  transition recall and Brier. Lower thresholds restore A transitions but expose B content shift.
-  The active root cause is to separate stable timing, transition coverage and payload semantics.
+  sensing and a legal received-timing signal. A one-byte event-code factorial then found a strong
+  AP/work effect at all three rates: innovation improved A/B AP by 8.44-11.77%/12.71-13.32% while
+  sending 45.98-62.35%/55.90-71.28% fewer reports than periodic. It still failed every transition
+  gate. Trace diagnosis shows 94.3-100% transition report coverage but only 42.2-52.4% first-code
+  agreement with the new state: temperature/humidity physically lag occupancy. The active root
+  cause is now decoder semantics under delayed evidence, not missing scheduler opportunity.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -453,34 +455,32 @@ unresolved_claims:
   - Whether process-local Spark telemetry exposes failure information that raw physical-node CPU idle omits.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A compact trigger-type and direction event code preserves transferable timing while avoiding the location-shifted magnitude that harms low-threshold innovation on B.
-    smallest_test: Cross periodic, priority, Page, innovation and Page-or-innovation schedules under an identical one-byte event code and matched report-token budgets.
+    hypothesis: A fit-only continuous-time two-state Bayes filter can interpret event arrival and mark likelihood without treating the lagged local state bit as current ground truth.
+    smallest_test: Replay the frozen innovation traces through a marked-event HMM and the existing ridge decoder under identical bytes, reports, cuts and full denominators.
   - rank: 2
-    hypothesis: A fit-only local transition-hazard gate can recover transition recall without sending domain-sensitive logit magnitude.
-    smallest_test: Add one class-balanced causal hazard model to the same event-code matrix and require transition as well as full-stream metrics.
+    hypothesis: Most transferable information lies in received timing rather than event-code marks.
+    smallest_test: Add timing-only and mark-permutation ablations to the same decoder matrix without changing any report decision.
   - rank: 3
-    hypothesis: The task is a rate-quality Pareto problem rather than a dominance problem, with distinct sparse-stable and dense-transition operating points.
-    smallest_test: Compare frozen mechanisms at matched 10%, 16% and 25% report budgets and retain whole-arm AP, Brier, transition recall and work vectors.
+    hypothesis: If state filtering cannot repair the empty-to-occupied lag, temperature/humidity are unsuitable for prompt occupancy transitions and the task must add a paid fast modality or pivot.
+    smallest_test: Reject this input/task pairing if multiple matched causal filters fail transition metrics; do not open held C or silently add light.
 current_experiment:
-  id: room-climate-event-code-selector-factorial
-  stage: IMPLEMENTED_PRE_RUN_VALIDATION
-  config: {path: configs/tasks/room_climate_event_code_selector_factorial.yaml, implementation_parent: 5eab144c244292e8846a6eaccbc688fee5ffc95d}
-  result: {path: outputs/p1r_room_climate/room_climate_event_code_selector_factorial_v1.json, status: pending, held_location_C_opened: false}
-  parent_result: outputs/p1r_room_climate/room_climate_matched_logit_selector_matrix_v1.json
+  id: room-climate-fixed-trace-causal-decoder-factorial
+  stage: ROOT_CAUSE_RESEARCH_AND_DESIGN
+  parent_result: outputs/p1r_room_climate/room_climate_event_code_selector_factorial_v1.json
   primary_question: >-
     Does native spatial occupancy sensing have real action opportunity, and can a causal budgeted
     mechanism exploit it across locations without data, timing, decoder or metric artifacts?
-  design_axes: [shared_event_code, matched_rate_budgets, periodic, priority, page, innovation, union, causal_transition_hazard]
+  design_axes: [frozen_innovation_traces, ridge_logistic, continuous_time_two_state_filter, timing_only, mark_permutation]
   invariants:
     - location A measurements 1-40 fit and 41-60 validate; location B is development transfer
     - location C CSVs and floorplan remain undownloaded and unopened until A/B mechanisms are frozen
-    - all selectable mechanisms use the same fit-only event-code payload, decoder family, native schedule, causal cut, rate budget and full denominator
-    - reports and payload bytes are gated work; sender switches remain diagnostic because no reconfiguration is modeled
-  maximum_pilot_cost: Locations A/B only, one thread, at most seven predeclared selector families across three matched rates, no C, open sweep, simulator, firmware, hardware or visualization.
+    - all decoder arms replay identical report identities, times, one-byte payloads and work
+    - no-event likelihood uses elapsed received-event time, never hidden suppressed opportunities
+  maximum_pilot_cost: Locations A/B only, one thread, three matched decoder families plus timing/mark ablations; no selector retuning, C, simulator, firmware, hardware or visualization.
   expected_decision: >-
-    Determine whether transferable received timing plus a compact event code resolves the observed
-    stable-region, transition and cross-location conflict before freezing any held C boundary.
+    Distinguish decoder mismatch from fundamental temperature/humidity task lag before any held C boundary.
 latest_decisive_evidence_ids:
+  - autorole-p1r-room-climate-event-code-selector-factorial-v1-20260904
   - autorole-p1r-room-climate-matched-logit-selector-matrix-v1-20260904
   - autorole-p1r-room-climate-native-reporting-matrix-v1-20260904
   - autorole-p1r-room-climate-source-readiness-v1-20260904
@@ -491,9 +491,9 @@ latest_decisive_evidence_ids:
   - autorole-p1r-exathlon-robust-quantile-exploratory-v1-20260904
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 312
-  expected_unique_contract_ids: 261
-  expected_verified_artifacts: 668
+  expected_records_after_checkpoint: 313
+  expected_unique_contract_ids: 262
+  expected_verified_artifacts: 669
 hard_blockers: []
-independent_work_available: [event_code_selector_factorial, transition_hazard_fit, matched_rate_pareto_audit]
-next_action: Finish focused self-review, commit and push the bounded event-code matrix, execute once from its clean commit, then diagnose every mechanism-rate row before any C access.
+independent_work_available: [causal_decoder_factorial, timing_mark_ablations, task_suitability_audit]
+next_action: Retain and push the event-code result, research primary causal event-estimation methods, then implement one matched fixed-trace decoder matrix and run its bounded pilot.
