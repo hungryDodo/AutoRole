@@ -313,7 +313,7 @@ def _packets(
             source = str(node_ids[node])
             if source != root:
                 packets.append(AggregatePacket(
-                    step.ordinal, "temperature_measurement", source, payload_bytes
+                    step.current_step, "temperature_measurement", source, payload_bytes
                 ))
     return tuple(packets)
 
@@ -340,6 +340,7 @@ def run_link_mechanism(
     fit_availability: np.ndarray,
     mechanism: LinkMechanism,
     transport_seed: int,
+    outcome_namespace: str,
     payload_bytes: int,
     frame_overhead_bytes: int,
     ack_bytes: int,
@@ -380,7 +381,7 @@ def run_link_mechanism(
         propagation_delay_us=propagation_delay_us,
         ack_turnaround_us=ack_turnaround_us,
         retry_backoff_us=retry_backoff_us,
-        outcome_namespace="intel_event_aggregate_link_v1",
+        outcome_namespace=outcome_namespace,
     )
     index_for_id = {str(node): index for index, node in enumerate(node_ids)}
     delivered: dict[int, set[int]] = {step.ordinal: set() for step in source_trace.steps}
@@ -388,6 +389,7 @@ def run_link_mechanism(
     deadline_failures = late_packets = 0
     interaction_edges: dict[tuple[str, str], int] = {}
     hop_bursts: dict[int, int] = {}
+    ordinal_for_step = {step.current_step: step.ordinal for step in source_trace.steps}
     for outcome in simulation.outcomes:
         on_time = (
             outcome.delivered
@@ -395,7 +397,9 @@ def run_link_mechanism(
             and outcome.latency_us <= deadline_us
         )
         if on_time:
-            delivered[outcome.packet.logical_step].add(index_for_id[outcome.packet.source])
+            delivered[ordinal_for_step[outcome.packet.logical_step]].add(
+                index_for_id[outcome.packet.source]
+            )
             censored_latency.append(int(outcome.latency_us))
         else:
             deadline_failures += 1

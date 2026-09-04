@@ -180,6 +180,7 @@ def _run_phase(
     trees: Sequence[DirectedDataTree],
     config: Mapping[str, object],
     *,
+    minutes: int,
     block_steps: int,
 ) -> dict[str, dict[str, LinkMechanismRun]]:
     normalized = model.normalize(values, observed)
@@ -207,6 +208,7 @@ def _run_phase(
                 fit_availability=fit_availability,
                 mechanism=mechanism,
                 transport_seed=int(transport["transport_seed"]),
+                outcome_namespace=f"intel_event_aggregate_link_v1__{minutes}min",
                 payload_bytes=int(transport["measurement_payload_bytes"]),
                 frame_overhead_bytes=int(transport["frame_overhead_bytes"]),
                 ack_bytes=int(transport["ack_frame_bytes"]),
@@ -383,11 +385,13 @@ def _run_horizon(
     block_steps = max(8, int(round(240 / minutes)))
     validation = _run_phase(
         values, observed, ranges["mechanism_select"], model, calibration, static,
-        diagonal_static, fit_availability, trees, config, block_steps=block_steps,
+        diagonal_static, fit_availability, trees, config, minutes=minutes,
+        block_steps=block_steps,
     )
     audit = _run_phase(
         values, observed, ranges["consumed_audit"], model, calibration, static,
-        diagonal_static, fit_availability, trees, config, block_steps=block_steps,
+        diagonal_static, fit_availability, trees, config, minutes=minutes,
+        block_steps=block_steps,
     )
     selection = _select(validation, config)
     route, candidate, reference = (

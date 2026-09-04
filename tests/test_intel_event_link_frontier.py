@@ -22,6 +22,7 @@ from autorole.data.intel_event_attribution import (
 from autorole.data.intel_event_link_config import load_intel_event_link_config
 from autorole.data.intel_event_link_frontier import _etx_penalty
 from autorole.data.intel_event_link_mechanisms import (
+    _packets,
     _receiver_prior,
     event_mechanisms,
     reference_mechanisms,
@@ -93,6 +94,7 @@ def _run(mechanism_id: str):
         fit_availability=observed[:440].mean(axis=0),
         mechanism=mechanism,
         transport_seed=27,
+        outcome_namespace="synthetic_link_fixture",
         payload_bytes=2,
         frame_overhead_bytes=9,
         ack_bytes=4,
@@ -175,6 +177,17 @@ def test_sink_prior_never_imports_a_lost_sender_value() -> None:
 
     assert not lost_known[1][0]
     assert received_known[1][0]
+
+
+def test_transport_identity_uses_absolute_data_step_not_partition_ordinal() -> None:
+    *_, trace, tree = _fixture()
+    packets = _packets(trace, ("1", "2", "3", "4"), tree.root, payload_bytes=2)
+    current_steps = {step.current_step for step in trace.steps}
+
+    assert packets
+    assert {packet.logical_step for packet in packets}.issubset(current_steps)
+    assert min(packet.logical_step for packet in packets) >= 440
+    assert max(packet.logical_step for packet in packets) > len(trace.steps)
 
 
 def test_etx_penalty_is_local_static_and_never_lowers_trigger_threshold() -> None:

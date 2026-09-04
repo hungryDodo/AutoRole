@@ -112,6 +112,7 @@ def load_intel_event_link_config(path: str | Path = DEFAULT_CONFIG) -> dict:
     transport = value.get("transport", {})
     if not isinstance(transport, dict) or not _same(transport, {
         "outcome_semantics": "keyed_aggregate_iid_sensitivity_not_native_time_varying_radio_trace",
+        "outcome_namespace_rule": "fixed_protocol_plus_bin_minutes_and_absolute_data_step",
         "transport_seed": 2026090401,
         "measurement_payload_bytes": 2,
         "frame_overhead_bytes": 9,
