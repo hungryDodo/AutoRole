@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T02:32:22-07:00"
+updated_at: "2026-09-04T02:37:53-07:00"
 status: ACTIVE
-phase: P1R_EXATHLON_SEQUENTIAL_ROOT_CAUSE_READY
+phase: P1R_EXATHLON_SEQUENTIAL_ROOT_CAUSE_SUPPORTED
 branch: research/p1-data-semantics-20260901
-head_at_state_update: ebc50dc077c7ae6d0621b3a7ede180f4eb38fac5
+head_at_state_update: 5559ec3966034badfcb8173ede3d3c5997a3cb47
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -19,10 +19,11 @@ active_thesis: >-
   0.580, FPR to 3.706% and delay to zero, exposing a cross-node calibration opportunity. The active
   direct system-max stochastic q99 repair now reaches mean AUPRC 0.693, system FPR 0.922%, 2/2
   recall and zero delay on the consumed development pair. Peer protection preserves more ranking
-  but misses system FPR, while frozen Page/CUSUM collapses. The system-level mechanism is selected
-  across four repaired value-held traces: AP is 0.710-0.823, FPR 0.280%-0.612% and recall 24/24.
-  The frozen strict gate still fails because 0.17-0.50 second delay regressions leave only 1/4
-  whole-arm wins. The next target is sequential delay control, not a blind representation swap.
+  but misses system FPR, while frozen unreset Page/CUSUM collapses. A six-trace parallel root-cause
+  matrix now isolates the failure: reset-fast Page reaches aggregate AUPRC 0.897/FPR 0.137%, versus
+  fast-unreset 0.464/29.10%, slow-reset 0.856/6.65%, and slow-unreset 0.210/93.91%. It beats all
+  three strong references jointly in 3/4 consumed transfer traces. Alarm-state carryover causes
+  false alarms and EWMA inertia causes delay; the mechanism now requires a new data boundary.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -41,7 +42,6 @@ operating_method:
   delivery_hygiene: >-
     Make small validated commits at coherent checkpoints and push this research branch to origin;
     never force-push, rewrite remote history, publish a release or delete a remote branch.
-
 latest_decisions:
   exathlon_cpu_contention_held_value_transfer:
     status: TASK_SIGNAL_PRESENT__STRICT_WHOLE_ARM_TRANSFER_GATE_FAILED_ON_DELAY
@@ -239,7 +239,6 @@ latest_decisions:
     - Freiburg decoder-only and Örebro source-cell localization rework are closed.
     - Örebro experiment 9 remains an excluded data-quality stress stream, not silently discarded.
     - BattLeDIM instantaneous local-score reporting and FoG-STAR fixed-cadence persistence are closed; their model-based and event-adaptive successors remain open.
-
 root_cause_conclusion:
   data: >-
     BattLeDIM changes materially across years: target and peer-common residual medians roughly
@@ -277,7 +276,6 @@ root_cause_conclusion:
   accounting: >-
     Every selectable 2019 arm uses exactly 420,480 reports and 315,360 peer values per case. These
     are analytic sensing/message counts, not measured bytes, radio, energy or deployment evidence.
-
 research_findings:
   - source: https://doi.org/10.1145/1090191.1080108
     finding: ExOR defers next-hop selection until after broadcast reception and coordinates a prioritized receiver set so one useful receiver forwards.
@@ -451,24 +449,24 @@ rejected_claims:
   - A frozen unreset Page/CUSUM statistic repairs nonstationary CPU-contention monitoring; its system FPR is 96.07% and recovery delay 1593.5 s.
 
 unresolved_claims:
-  - Whether a commissioning-fit multivariate sequential detector can preserve the system FPR and improve interval delay without held-value tuning.
+  - Whether the commissioning-fit reset-fast Page mechanism transfers to an unconsumed source/domain without threshold or feature retuning.
   - Whether a surviving centralized system statistic can later be reproduced through bounded paid messages without losing its advantage.
   - Whether process-local Spark telemetry exposes failure information that raw physical-node CPU idle omits.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: The held delay loss comes from feeding a slow EWMA score into a threshold that remains contaminated by persistent anomalies; fast one-sided scores plus a clean-reset repeated Page statistic should isolate both causes.
-    smallest_test: Cross fast versus slow representation and reset versus unreset Page state at one development-selected threshold, retaining all four factorial cells.
+    hypothesis: Reset-fast Page transfers when an unconsumed native trace has the same low-idle CPU-contention semantics; source suitability must be frozen from metadata before values are opened.
+    smallest_test: Metadata-only inventory and freeze of one independent Exathlon anomaly family or deployment, followed by one exact h8/reference evaluation with no retuning.
   - rank: 2
-    hypothesis: Long anomaly runs self-raise the stochastic threshold; bounding consecutive upward updates can preserve AP without abandoning the retained causal calibration family.
-    smallest_test: Cross four predeclared update caps on the identical six traces and report AP, FPR, recall and censored delay without post-outcome selection on transfer traces.
+    hypothesis: CPU-idle direction rather than sequential method explains cross-task failure, so process-local Spark telemetry may be needed for non-contention failure types.
+    smallest_test: On consumed development traces only, compare metadata-justified process-local features under the fixed Page evaluator before choosing any new failure-family boundary.
   - rank: 3
-    hypothesis: Strictly prior empirical ranks might provide magnitude-robust sequential evidence, but temporal dependence prevents claiming e-process or ARL validity without a new calibration argument.
-    smallest_test: Run a four-threshold empirical-rank power-martingale CUSUM diagnostic beside Page and bounded quantiles, explicitly retaining negative results and making no theorem claim.
+    hypothesis: A one-bit per-node threshold/evidence message can reproduce a freshly surviving centralized Page alarm with bounded cost before any persistent-role mechanism is needed.
+    smallest_test: Only after fresh centralized survival, replay explicit paid one-bit OR/evidence aggregation against the identical central statistic and whole strong reference.
 current_experiment:
   id: exathlon-sequential-root-cause-development
-  stage: IMPLEMENTED_VALIDATED_PENDING_COMMITTED_RUN
+  stage: COMPLETED_CONSUMED_ROOT_CAUSE_SUPPORT
   config: {path: configs/tasks/exathlon_sequential_root_cause_development.yaml, sha256: a89d75274c45994b290b8b9d446cf3d36dd6d93207424450cdd9571f701b301a}
-  result: {path: outputs/p1r_exathlon/exathlon_sequential_root_cause_development_v1.json, status: not_run, fresh: false_all_values_and_labels_consumed}
+  result: {path: outputs/p1r_exathlon/exathlon_sequential_root_cause_development_v1.json, sha256: ad13151901fdd5701c8ef7cecf5704ffdaac35bd051e715b0ade3d04d2779210, fresh: false_all_values_and_labels_consumed}
   parent_result: outputs/p1r_exathlon/exathlon_system_robust_calibration_development_v1.json
   primary_question: >-
     Is the held delay failure caused by score inertia, alarm-state reset, or anomaly contamination,
@@ -480,9 +478,11 @@ current_experiment:
     - empirical ranks are diagnostic only and do not carry e-process, independence or ARL guarantees
   maximum_pilot_cost: Six already-local official traces, three bounded mechanism families, one thread, no learner, hardware or fresh evaluation.
   expected_decision: >-
-    Select at most one mechanism only if development qualification and consumed-transfer comparisons
-    survive all strong references; otherwise localize the failure and pivot before opening new data.
+    Reset-fast Page is supported as a mechanism on consumed values, not confirmed: transfer AUPRC
+    is 0.960245, FPR 0.0928%, recall 24/24 and delay 2.083 s with 3/4 whole-case wins. Freeze a new
+    source/domain boundary; do not tune on these six traces or promote the empirical-rank negative.
 latest_decisive_evidence_ids:
+  - autorole-p1r-exathlon-sequential-root-cause-development-v1-20260904
   - autorole-p1r-exathlon-cpu-contention-held-value-evaluation-v2-20260904
   - autorole-p1r-exathlon-system-robust-calibration-development-v1-20260904
   - autorole-p1r-exathlon-cpu-contention-signal-matrix-v1-20260904
@@ -492,9 +492,9 @@ latest_decisive_evidence_ids:
   - autorole-p1r-battledim-common-mode-fault-monitoring-2019-v1-20260903
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 307
-  expected_unique_contract_ids: 256
-  expected_verified_artifacts: 663
+  expected_records_after_checkpoint: 308
+  expected_unique_contract_ids: 257
+  expected_verified_artifacts: 664
 hard_blockers: []
-independent_work_available: [run_paired_sequential_matrix, freeze_new_evaluation_boundary, design_paid_one_bit_aggregation]
-next_action: Commit and push the validated matrix, run it once from a clean committed HEAD, audit and index every positive and negative mechanism row, then freeze an unconsumed source or domain for the surviving mechanism.
+independent_work_available: [research_unconsumed_source_suitability, freeze_new_evaluation_boundary, design_paid_one_bit_aggregation]
+next_action: Validate and push this retained root-cause evidence, then inspect only official metadata to freeze an unconsumed Exathlon family or independent domain before opening values; keep process-feature suitability as a parallel consumed-data diagnostic.

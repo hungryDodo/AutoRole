@@ -188,6 +188,8 @@ def test_matrix_retains_every_case_variant_block_and_diagnostic() -> None:
         assert len(result["page_factorial_rows"]) == 6 * 4
         assert len(result["page_factorial_aggregates"]) == 4
         assert result["consumed_transfer_diagnostic"] is not None
+        for comparison in result["consumed_transfer_diagnostic"]["case_comparisons"]:
+            assert tuple(comparison["reference_checks"]) == REFERENCE_IDS
         assert not result["consumed_transfer_diagnostic"]["confirmation_claim_allowed"]
 
 
