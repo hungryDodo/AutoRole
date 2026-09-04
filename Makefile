@@ -30,6 +30,7 @@ UNIT_TESTS := \
 	tests/test_battledim_joint_fault_signal.py \
 	tests/test_battledim_common_mode_fault.py \
 	tests/test_battledim_online_calibration.py \
+	tests/test_battledim_robust_quantile.py \
 	tests/test_battledim_matched_detection.py \
 	tests/test_battledim_task_semantics_audit.py \
 	tests/test_battledim_ordered_graph.py \

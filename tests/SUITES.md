@@ -108,6 +108,12 @@ threshold mechanisms on the already-consumed 2019 year. They lock strictly-prior
 commissioning silence, unrelated-node isolation, identical K4 work, privileged boundaries, and a
 non-writing CLI. This matrix is exploratory root-cause evidence, not a fresh confirmation.
 
+The BattLeDIM robust-quantile tests lock a matched parallel mechanism matrix for the identified
+adaptation-versus-contamination failure. They cover pooled causal commissioning, magnitude-independent
+stochastic quantiles, hard-rejection and winsorized controls, development-only family selection,
+explicit label-excluded/clean-twin privilege, casewise gates, and a non-writing CLI. The diagnostic
+year remains consumed, so even a passing mechanism requires an independent source or unopened domain.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

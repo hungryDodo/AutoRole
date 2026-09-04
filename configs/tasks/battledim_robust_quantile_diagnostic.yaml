@@ -1,0 +1,105 @@
+schema: autorole.battledim-robust-quantile-diagnostic.v1
+purpose: >-
+  Diagnose the adaptation-versus-contamination failure behind the consumed-year BattLeDIM
+  calibration result. Compare distinct causal update mechanisms in one matched development
+  matrix, select within each family on 2018 only, and evaluate only those frozen selections on
+  the already-consumed 2019 cases. Privileged clean-history rows quantify mechanism headroom;
+  they are not deployable candidates or confirmation.
+source:
+  parent_config: configs/tasks/battledim_online_calibration_diagnostic.yaml
+  parent_config_sha256: 633402478382cde8ff40aabca708a2facfa7fdedca691709ef109022ba47f843
+  parent_result: outputs/p1r_battledim/battledim_online_calibration_diagnostic_v1.json
+  parent_result_sha256: 322faea3ccad38aeb65d239f87e370f4ee8506b12b1096ab1f23ca6953febe06
+  common_mode_config: configs/tasks/battledim_common_mode_fault_monitoring.yaml
+  common_mode_config_sha256: a579ffd96641dcd1147b69040a8f088fff963bc524f9c86eb0d7347ea3376565
+  development_year: 2018
+  diagnostic_year: 2019
+data_semantics:
+  development_cases: inherit_exact_parent_8_case_roster
+  diagnostic_cases: inherit_exact_parent_6_case_roster
+  diagnostic_year_was_already_opened: true
+  all_results_are_exploratory: true
+  controlled_fault_tapes_and_paid_k4_schedule: unchanged_from_parent
+  clean_commissioning_prefix_steps: 500
+  decision_threshold_cut: strictly_prior_paid_scores_only
+  family_selection_partition: development_2018_only
+  diagnostic_partition_selects_no_parameter: true
+score:
+  primary: positive_common_ols_residual_with_ewma_weight_three_quarters
+  reports_per_step: 4
+  paid_peers_per_target: 3
+calibration:
+  target_quantile: 0.99
+  rolling_window_observations: 512
+  stochastic_eta_grid: [0.02, 0.05, 0.10, 0.20]
+  persistence_grid: [1, 2, 3]
+  stochastic_initialization: pooled_global_first_500_paid_scores_q99
+  stochastic_update: theta_times_exp_eta_times_q_minus_indicator_score_le_theta
+  stochastic_update_uses_score_magnitude_after_comparison: false
+  hard_reject_update: append_current_only_when_current_le_prior_threshold
+  winsor_update: append_min_current_and_two_times_prior_threshold
+  winsor_cap_multiplier: 2.0
+families:
+  legal:
+    - frozen_common_ols_ewma
+    - causal_rolling_node_512_q99
+    - causal_hard_reject_node_512_q99
+    - causal_winsor_node_512_q99_cap2
+    - stochastic_global_q99
+    - stochastic_per_node_q99
+  privileged:
+    - privileged_fault_label_excluded_node_512_q99
+    - privileged_clean_twin_node_512_q99
+selection:
+  maximum_development_false_positive_observation_rate: 0.01
+  minimum_development_interval_recall: 0.90
+  order:
+    - maximum_mean_full_node_step_score_auprc
+    - maximum_mean_interval_recall
+    - minimum_mean_censored_detection_delay_steps
+    - minimum_pooled_false_positive_observation_rate
+    - grid_order
+  infeasible_fallback_uses_same_order: true
+decision:
+  candidate_family: stochastic_per_node_q99
+  reference: frozen_common_ols_ewma
+  parent_online_reference: causal_rolling_node_512_q99
+  minimum_case_relative_auprc_gain: 0.10
+  minimum_absolute_auprc: 0.50
+  minimum_interval_recall: 0.75
+  maximum_false_positive_observation_rate: 0.01
+  require_recall_and_delay_noninferior_to_reference: true
+  minimum_evaluation_cases_passing: 5
+  require_aggregate_gate: true
+  if_pass: ROBUST_QUANTILE_SUPPORTED_ON_CONSUMED_YEAR__REQUIRES_INDEPENDENT_CONFIRMATION
+  otherwise: ROBUST_QUANTILE_DID_NOT_CLOSE_CASEWISE_GATE__RESEARCH_PIVOT_REQUIRED
+metrics:
+  full_node_step_score_auprc: true
+  observed_sample_auprc: true
+  interval_detection_and_recovery_full_denominator: true
+  pooled_false_positive_observation_rate: true
+  case_quarter_family_and_severity_breakdown: true
+  threshold_inflation_on_fault_and_healthy_observations: true
+  process_onset_window_steps: 288
+references:
+  - title: Online Adaptive Anomaly Thresholding with Confidence Sequences
+    venue: ICML_2024
+    url: https://proceedings.mlr.press/v235/sun24h.html
+    consequence: compare_prior_only_online_quantiles_under_nonstationarity
+  - title: Robust Online and Offline Estimation of a Distributional Change
+    venue: ICML_2022
+    url: https://proceedings.mlr.press/v162/sankararaman22a.html
+    consequence: retain_the_adaptivity_robustness_conflict_and_abrupt_drift_failure_of_exclusion
+  - title: Online Mean Estimation under Heavy-Tailed Distributions
+    venue: NeurIPS_2023
+    url: https://proceedings.neurips.cc/paper_files/paper/2023/hash/9e15d892c63903ecc278e0dd05536951-Abstract-Conference.html
+    consequence: test_bounded_influence_and_magnitude_independent_updates_without_claiming_its_mean_estimation_theory
+boundaries:
+  no_new_dataset_split_or_unopened_evaluation: true
+  legal_functions_accept_no_fault_labels_or_clean_counterfactuals: true
+  privileged_rows_are_not_selectable_or_deployable: true
+  sensor_faults_are_controlled_not_native_labels: true
+  hydraulic_graph_is_a_sensing_prior_not_a_radio_graph: true
+  no_role_learner_simulator_firmware_radio_energy_hardware_or_deployment_claim: true
+  any_positive_result_requires_independent_source_or_unopened_domain: true
+output_json: outputs/p1r_battledim/battledim_robust_quantile_diagnostic_v1.json

@@ -1,10 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T22:31:00-07:00"
+updated_at: "2026-09-03T23:02:40-07:00"
 status: ACTIVE
-phase: P1R_CROSS_YEAR_CALIBRATION_ROOT_CAUSE
+phase: P1R_ROBUST_QUANTILE_PARALLEL_DIAGNOSTIC
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 175450fb35d88e1611fab79f27271a339db33174
-
+head_at_state_update: 7ada722d673ef1c3c140ef2f358d8d139b840c43
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -21,8 +20,11 @@ active_thesis: >-
   q99 rose 1.853x and frozen common-model R2 fell 0.537 to 0.107. A matched causal-calibration
   matrix then found node-specific rolling-q99 raises consumed-2019 AP to 0.561 and lowers FPR to
   0.525%, but meets the original-like full gate in only 3/6 cases; a short window collapses AP to
-  0.230. This localizes calibration and contamination, not yet a transferable role mechanism.
-
+  0.230. Counterfactual clean-history diagnostics show fault samples inflate the node threshold
+  by a 1.10x-1.21x case median (up to 2891x), while hard rejection cannot follow benign drift.
+  A pooled-warm-start per-node stochastic quantile is the next bounded mechanism: its update is
+  magnitude-independent and its complete 2018 grid is selected before reusing consumed 2019.
+  This is calibration root-cause work, not yet a transferable role mechanism.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -435,64 +437,57 @@ rejected_claims:
   - Confirmation or age-belief scheduling adds a defensible adaptive-role claim on this task.
 
 unresolved_claims:
-  - Whether alarm-gated or robust causal updates prevent high-severity faults from contaminating their own threshold.
+  - Whether a magnitude-independent per-node quantile crosses the original 5-of-6 case gate without absorbing severe persistent faults.
   - Whether the mechanism transfers beyond synthetic sensor corruption on one water-network source.
-
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Freezing or clipping calibration updates after a prior-only alarm preserves node512-q99's shift repair without absorbing severe persistent faults.
-    smallest_test: Cross include-all, alarm-freeze, winsorized and robust-window updates on the same consumed traces; require casewise gains, not aggregate rescue.
+    hypothesis: Pooled commissioning plus per-node magnitude-independent stochastic quantiles preserve cross-year adaptation while limiting fault self-contamination.
+    smallest_test: Select eta/persistence on all eight 2018 cases, then apply one choice to six consumed 2019 cases with the original gate.
   - rank: 2
-    hypothesis: A native-fault source or unopened deployment is required to distinguish reusable online calibration from BattLeDIM-specific controlled corruption.
-    smallest_test: Rank accessible sources by native fault labels, topology, timestamps and legal cross-domain split, then freeze one smallest confirmation.
+    hypothesis: Hard rejection and winsorization separate the need for benign-drift adaptation from the need for bounded fault influence.
+    smallest_test: Run both controls with identical scores, K4 work, tapes and development-only persistence selection in the same matrix.
   - rank: 3
-    hypothesis: If no independent fault source is suitable, the useful contribution is distribution-shift-aware paid sensing rather than explicit role differentiation.
-    smallest_test: Test the frozen calibrator on an unopened domain before adding a controller or learner.
-
+    hypothesis: An independent native-fault source or unopened deployment is required before any reusable monitoring claim.
+    smallest_test: After the consumed diagnostic, rank sources by native labels, topology, timestamps, licensing and an untouched domain split.
 current_experiment:
-  id: battledim-cross-year-calibration-invariance-diagnostic-v1
-  stage: COMPLETED_CONSUMED_DATA_ROOT_CAUSE
-  config: configs/tasks/battledim_online_calibration_diagnostic.yaml
-  result: {path: outputs/p1r_battledim/battledim_online_calibration_diagnostic_v1.json, sha256: 322faea3ccad38aeb65d239f87e370f4ee8506b12b1096ab1f23ca6953febe06, fresh: false}
+  id: battledim-robust-quantile-diagnostic-v1
+  stage: METHOD_IMPLEMENTED_PENDING_CLEAN_COMMIT_AND_RUN
+  config: configs/tasks/battledim_robust_quantile_diagnostic.yaml
+  result: {path: outputs/p1r_battledim/battledim_robust_quantile_diagnostic_v1.json, status: not_run, fresh: false}
   primary_question: >-
-    Is the held failure primarily correctable online calibration shift or a loss of class
-    separability, and which invariant score survives without using current unobserved values?
+    Can one causal update rule adapt to benign cross-year drift without letting persistent fault
+    magnitude dominate its own threshold, and which failure mechanism limits each control?
   paired_mechanisms:
-    - frozen_2018_threshold_and_common_ols_controls
-    - causal_expanding_and_rolling_robust_calibration
-    - ratio_log_gap_and_within_group_rank_scores
-    - current_all_node_and_exact_label_diagnostics
+    - frozen_common_ols_and_parent_node512_q99
+    - hard_reject_and_winsorized_rolling_q99_controls
+    - global_and_per_node_stochastic_q99_eta_by_persistence_grids
+    - privileged_fault_label_excluded_and_counterfactual_clean_twin_histories
   invariants:
-    - use consumed 2018 only and retain the existing chronological leak denominator
-    - fit residual scales and fault templates on fit partitions only
-    - use arm-independent bias drift and stuck tapes with clean recovery tails
-    - report full-node and observed AP, interval delay/recall, recovery and leak-onset confusion
-    - mark all 2019 results exploratory now that the held boundary is consumed
-    - each online update uses only prior paid observations; contamination effects remain explicit
-    - compare mechanisms in parallel; no post-outcome gate rescue
-    - exact labels/current peers remain diagnostic; no learner simulator radio firmware or hardware
+    - use the identical parent score, K4 reporting work, cases, tapes and full denominators
+    - legal thresholds use strictly prior paid scores and accept no labels or clean truth
+    - select every legal family on development 2018 only; 2019 chooses no parameter
+    - require casewise and aggregate gates; retain every development grid row and failed control
+    - privileged histories quantify contamination only and cannot be selected
+    - mark all 2019 rows exploratory; no learner simulator radio firmware energy or role claim
   metrics:
-    - full_node_step_and_observed_fault_auprc_by_severity_and_family
-    - interval_detection_recovery_and_family_breakdown
-    - leak_onset_confusion_sample_reports_peer_values_switches_and_dwell
-  maximum_pilot_cost: One bounded consumed-2019 diagnostic matrix; no learner or open-ended sweep.
+    - full_node_step_and_observed_auprc_by_case_quarter_family_and_severity
+    - full_interval_recall_censored_detection_and_recovery_delay_and_false_positive_rate
+    - threshold_inflation_on_fault_versus_healthy_observations_and_exact_paid_work
+  maximum_pilot_cost: One 34-point development matrix and eight frozen 2019 representatives; single-threaded, no learner or sweep extension.
   expected_decision: >-
-    Select a successor only if the same causal rule improves FPR and absolute AP across quarters,
-    severities and families. Otherwise retain the structural score insight and pivot datasets/tasks.
+    Advance only if the development-selected per-node rule passes 5/6 case gates and the aggregate
+    gate. Either outcome triggers an independent-source audit before adding a controller.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-battledim-online-calibration-diagnostic-v1-20260903
   - autorole-p1r-battledim-common-mode-fault-monitoring-2019-v1-20260903
   - autorole-p1r-battledim-joint-fault-signal-matrix-v1-20260903
   - autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
-
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
   expected_records_after_checkpoint: 302
   expected_unique_contract_ids: 251
   expected_verified_artifacts: 658
-
 hard_blockers: []
-independent_work_available: [test_one_contamination_safe_update_family, audit_native_fault_sources_for_independent_confirmation]
-
-next_action: Retain and push the calibration result; in parallel test causal contamination guards and rank independent native-fault sources, then freeze the highest-information confirmation.
+independent_work_available: [run_bounded_parallel_calibration_matrix, audit_native_fault_sources_for_independent_confirmation]
+next_action: Finish focused validation, commit and push the frozen matrix, run it once from the clean commit, index the result, self-review the mechanisms and continue to the independent-source decision.
