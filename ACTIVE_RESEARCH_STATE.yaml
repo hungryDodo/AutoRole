@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T18:18:51-07:00"
+updated_at: "2026-09-03T19:03:17-07:00"
 status: ACTIVE
-phase: P1R_RECEIVER_DRIVEN_OPPORTUNISTIC_PILOT
+phase: P1R_ADAPTIVE_RECEIVER_SET_COST_AND_COORDINATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: c1b17c55e96addabadd4e75c8ef9eead3f051caf
+head_at_state_update: aef72b7ac13619bbb8fb2a9beb15b1be1f5131b5
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -13,10 +13,11 @@ active_thesis: >-
   reporter replacement as standalone repairs. The native FlockLab matrix then proved that the
   public 100-packet streams are burst-correlated and that a 32-transmission centralized feedback
   controller recovers only 0.663% while an exact both-hop diagnostic retains 12.263% headroom.
-  The next paired pilot tests a structurally different mechanism: a source broadcast is heard by
-  K=1/2/3 candidate relays and the highest-priority actual receiver forwards. This moves the
-  decision to the observation site and tests whether receiver diversity removes the first-hop
-  reporting bottleneck, while separately charging extra listening, forwarding and coordination.
+  Receiver-driven K2 forwarding now recovers a robust 9.472% task improvement in 6/6 consumed
+  December blocks by moving the decision to actual local reception. It is not yet a system result:
+  candidate listening doubles and ideal priority suppression is unmeasured. The active question is
+  whether cost-aware adaptive receiver sets and explicit contention preserve the gain with a
+  defensible listening/TX/latency frontier, or whether static retry remains the stronger mechanism.
 
 operating_method:
   mechanism_parallelism: >-
@@ -211,6 +212,19 @@ latest_decisions:
       first- and second-hop state preserves 12.263%. The 32-transmission budget is attempting to
       estimate 48 first-hop candidates and 10 second-hop links at once. Close further allocation
       tuning and test receiver-driven forwarding, which observes reception locally after broadcast.
+  flocklab_native_opportunistic_forwarding:
+    status: PROMOTE_TASK_SIGNAL_MODEL_LISTENING_AND_COORDINATION
+    evidence_id: autorole-p1r-flocklab-native-opportunistic-forwarding-pilot-v1-20260903
+    raw_result: outputs/p1r_flocklab/flocklab_native_opportunistic_forwarding_pilot_v1.json
+    raw_sha256: 1eafb0a0f4693ac43106ec1c05357da2c6b96a1fb12ce8be4375c1d54422f47e
+    execution_commit: aef72b7ac13619bbb8fb2a9beb15b1be1f5131b5
+    result: {k1_loss: 0.29965074, k2_loss: 0.27126838, k2_gain: 0.0947181, cases_at_5_percent: 6, interval: [0.0735308, 0.1276938]}
+    root_cause: {anchored_fallback_gain: 0.0612386, priority_reorder_gain: 0.0356635, native_mean_phi: 0.107768, rotated_k2_gain: 0.110093}
+    work: {k1_listens: 1088, k2_listens: 2176, k1_relay_tx: 982.8533, k2_relay_tx: 1063.8967, sink_listens_both: 1088}
+    insight: >-
+      Receiver diversity is real and receiver correlation suppresses rather than creates it, but
+      always-on K2 fails the work gate. Next test adaptive K1/K2 activation and explicit suppression
+      in parallel with static retry; do not open fresh data or infer a role/system claim yet.
   retained_prior_boundaries:
     - Freiburg decoder-only and Örebro source-cell localization rework are closed.
     - Örebro experiment 9 remains an excluded data-quality stress stream, not silently discarded.
@@ -233,17 +247,18 @@ root_cause_conclusion:
     transfer to the held chronological suffix.
   mechanism: >-
     BattLeDIM selection repairs fail because calibration and event composition do not transfer.
-    FlockLab has a different bottleneck: a 32-transmission centralized acquisition mechanism sees
-    too little of 58 relevant links. A receiver-driven forwarder set is a new mechanism because it
-    conditions on actual local reception without first transmitting all first-hop state to a sink.
+    FlockLab has a different bottleneck: centralized acquisition sees too little of 58 relevant
+    links. Moving forwarding to actual local reception recovers 9.472%, but an always-on second
+    receiver doubles listening. The remaining mechanism question is selective diversity and
+    contention, not another centralized probe allocator.
   decoder: >-
     Shrinkage-whitened all-node T2 is only a centralized data-sufficiency diagnostic. It does not
     prove a paid distributed decoder, and its pressure-contribution location can worsen despite
     faster detection.
   control: >-
-    Preserve the selected two-stage K1 FlockLab arm as the strong single-route reference. Cross
-    K=1/2/3 fixed and prefix-adaptive priorities, dummy-listener, duplicate-forwarding, static-retry,
-    packet-alignment and correlation-destroying controls under the same native task stream.
+    Preserve selected two-stage K1, always-K2/K3, and K1 retry-2/3 as whole-arm controls. Compare
+    fit-selected static source subsets, causal confidence-gated K1/K2 and persistent hybrid
+    opportunistic/unicast responsibility under identical packet streams and explicit coordination.
   accounting: >-
     All pressure nodes and auxiliary SCADA channels were centrally available and unaccounted, so
     this result is diagnostic only. No distributed-message, radio, energy, learner, role, firmware
@@ -262,6 +277,15 @@ research_findings:
   - source: https://www2.eecs.berkeley.edu/Pubs/TechRpts/2003/6239.html
     finding: Low-power links require estimators that balance responsiveness and stability; windowed/cascaded EWMA was stronger than tested flip-flop estimators.
     consequence: Include frozen mean and recency-weighted prefix estimates in one matrix instead of tuning a single posterior.
+  - source: https://arxiv.org/abs/1010.6166
+    finding: Anypath routing jointly prices the forwarding-set reception probability and downstream relay cost, and its optimal-set result extends to correlated receiver losses.
+    consequence: Rank optional backup receivers by incremental end-to-end value minus listening and relay cost, not by first-hop PRR alone.
+  - source: https://doi.org/10.1145/2517351.2517369
+    finding: ORPL demonstrates that opportunistic routing and sub-percent duty cycles can coexist when receiver-set state and routing structure are compactly represented.
+    consequence: Treat listener activation and compact responsibility state as design variables rather than accepting always-awake K2.
+  - source: https://doi.org/10.5121/IJCNC.2019.11602
+    finding: A hybrid low-power design uses opportunistic mode to discover or recover a forwarder, then stays in unicast while the link remains trustworthy.
+    consequence: Compare a persistent opportunistic-to-unicast responsibility arm with always-K2 and matched memoryless confidence gating.
   - source: https://arxiv.org/abs/1912.11693
     finding: Quickest-change sampling with explicit observation-switching cost jointly designs the sampling policy and stopping rule; the published work also studies partially observed graph signals.
     consequence: Treat reporter persistence as an explicit selector factor and report switching separately; do not hide it inside detector tuning.
@@ -371,6 +395,9 @@ supported_claims:
   - The native packet matrix confirms burst dependence: December transition count is 75.83% of the iid expectation at equal PRR.
   - Centralized 16-broadcast plus 16-report acquisition gains only 0.663% over the strong K1 reference, while exact both-hop state retains 12.263% headroom.
   - Report delivery is not the dominant loss: forcing report visibility improves the selected arm by only 0.274%.
+  - Receiver-driven K2 reduces consumed-December packet loss 9.472% over matched K1 in 6/6 blocks; its paired interval is 7.353%-12.769%.
+  - Native receiver correlation reduces rather than fabricates diversity: mean phi falls 0.1078 to 0.0200 under marginal-preserving rotation and K2 gain rises 9.472% to 11.009%.
+  - Always-on K2 is not work-Pareto: candidate listening doubles and relay TX rises 8.25%, while static retry buys more task quality with a different TX/listening tradeoff.
 
 rejected_claims:
   - A failed hand-written detector implies no causal headroom.
@@ -386,93 +413,79 @@ rejected_claims:
   - Selecting one post-outcome FlockLab SLA quantile or hard-step fraction is valid evidence of a risk-aware controller.
   - Failure of the centralized 32-transmission report matrix proves that receiver-driven or compressed distributed mechanisms cannot work.
   - Marginal per-link PRR products are sufficient to evaluate packet-level opportunistic diversity.
+  - The consumed receiver-driven task signal is already a measured contention, airtime, energy, joint multihop timeline, deployment or role result.
 
 unresolved_claims:
-  - Whether K=2/3 receiver-driven forwarding recovers native first-hop opportunity after explicitly charging extra listening and contention.
-  - Whether its gain survives receiver-correlation destruction, second-hop packet alignment changes and a matched static-retry frontier.
-  - Whether persistent responsibility improves recovery, stability or switching cost beyond a matched direct adaptive controller.
+  - Whether causal confidence-gated K1/K2 retains at least five percent task gain while materially reducing extra listening versus always-K2.
+  - Whether explicit timer/suppression/collision modeling preserves receiver-driven gain against static retry and flooding.
+  - Whether persistent opportunistic-to-unicast responsibility improves the task/work frontier beyond matched memoryless gating.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Receiver-driven K=2/3 forwarding recovers the missing first-hop opportunity because the relay decision is made after actual broadcast reception rather than after a lossy centralized report phase.
-    smallest_test: Cross K=1/2/3 fixed and 32-probe priority rules on the same November-selection and six-phase December packet task.
+    hypothesis: Most K2 gain is concentrated in a subset of source blocks, so fit-selected or causal confidence-gated backup activation can retain at least five percent gain with materially fewer than 2,176 candidate listen windows.
+    smallest_test: Cross fixed backup-source budgets, prefix-conditioned gain-per-listen rules and always-K1/K2 on identical November-selection and consumed-December blocks.
   - rank: 2
-    hypothesis: Any apparent gain is merely extra receiver listening or an artifact of aligning separately recorded sender slots.
-    smallest_test: Add dummy-listener, duplicate-forwarding, static-retry and cyclic second-hop alignment controls with separate requested/realized work axes.
+    hypothesis: A slow opportunistic-to-unicast responsibility state preserves diversity only after failure and avoids always-on overhearing during stable periods.
+    smallest_test: Compare block-held hybrid state to a matched memoryless confidence gate with the same history, actions and control messages.
   - rank: 3
-    hypothesis: Correlated receiver outcomes erase most of the nominal opportunistic diversity, so candidate-set composition rather than priority estimation is the limiting factor.
-    smallest_test: Preserve every edge marginal and temporal run while independently rotating receiver streams, and compare diversity gain to the native aligned stream.
+    hypothesis: Perfect priority suppression hides enough collision, wait and cancellation cost that static retry remains the best realizable whole mechanism.
+    smallest_test: Replay explicit frozen priority timers, cancellation hearing and collision bounds against retry-2 and flooding without changing link outcomes.
 
 current_experiment:
-  id: flocklab-native-opportunistic-forwarding-pilot-v1
-  stage: RECEIVER_DRIVEN_ACQUISITION_AND_WORK_FRONTIER
-  config: pending_minimal_config_after_engineering_pilot
+  id: flocklab-native-adaptive-receiver-set-pilot-v1
+  stage: COST_AWARE_RECEIVER_SET_AND_COORDINATION_DISCRIMINATOR
+  config: to_be_frozen_before_execution
   primary_question: >-
-    Can receiver-driven forwarding recover at least five percent over the same 32-probe K1 route
-    without mistaking extra listening, duplicate forwarding, sender-slot alignment or destroyed
-    packet correlation for a valid adaptive gain?
+    Is the robust K2 task gain selectively attainable, or does its listening and coordination cost
+    make static retry the stronger whole mechanism?
   paired_mechanisms:
-    - selected_two_stage_single_route_k1
-    - receiver_driven_priority_k2_k3
-    - fixed_fit_and_historical_priority_k1_k2_k3
-    - dummy_listener_and_duplicate_forwarding_controls
-    - static_single_route_retry_frontier
-    - prefix_full_and_suffix_oracle_priorities
-    - independent_receiver_rotation_and_second_hop_phase_controls
+    - always_k1_k2_k3_and_static_retry2_retry3
+    - fit_selected_static_backup_source_budgets
+    - causal_prefix_gain_per_listen_thresholds
+    - persistent_opportunistic_to_unicast_responsibility
+    - explicit_priority_timer_suppression_and_flood_controls
   invariants:
-    - select mechanism parameters on November only
-    - keep January and later files unopened until the consumed-data route survives
-    - use simultaneous native source-to-relay packet bits and six second-hop alignments
-    - retain 32 second-hop probes for the adaptive priority family
-    - report source TX, relay TX, candidate listen, successful RX, duplicate and coordination axes separately
-    - separate matched, work-trading, unaccounted-causal and suffix-oracle rows
+    - fit all thresholds and source responsibilities on November; December remains consumed diagnosis
+    - hold first-hop native receiver sets and all second-hop phase templates paired across arms
+    - select listener set before each suffix packet and use only causal prefix or past ACK state
+    - report requested and realized source TX, relay TX, listen, command bytes, wait and failures
+    - no January, learner, firmware or hardware until one realizable whole mechanism survives
   metrics:
-    - packet_delivery_loss_and_per_phase_paired_interval
-    - candidate_set_reception_and_conditional_forward_success
-    - requested_and_realized_radio_work_frontier
-    - native_receiver_correlation_and_rotation_effect
-    - priority_change_agreement_and_distribution_shift
-  maximum_pilot_cost: One bounded CPU pilot on already-consumed November-December packet bits; no January, learner, simulator redesign, firmware, BLE, PPK2 or hardware.
+    - task_gain_and_full_paired_case_interval
+    - gain_retained_per_extra_listener_and_transmission
+    - source_and_time_concentration_of_diversity_value
+    - switching_dwell_failure_and_coordination_sensitivity
+  maximum_pilot_cost: One bounded CPU matrix on already-consumed November-December packet bits with no open-ended sweep.
   expected_decision: >-
-    Promote the receiver-driven seam only if a November-frozen mechanism beats the same-estimator
-    K1 reference by at least 5 percent in 5/6 December alignments with a positive interval, and its
-    work tradeoff is explicit and competitive with retry/redundancy controls. Otherwise use the
-    control decomposition to choose compressed feedback, another native task or a data pivot.
+    Promote only if a November-frozen adaptive arm keeps at least five percent gain in 5/6 blocks
+    while reducing extra listening at least 50% versus always-K2 and remaining competitive with
+    retry-2 after explicit coordination. Otherwise close this packet task and pivot with the
+    retained root-cause evidence rather than swapping another selector.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-flocklab-native-opportunistic-forwarding-pilot-v1-20260903
   - autorole-p1r-flocklab-native-packet-semantics-matrix-v1-20260903
-  - autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
-  - autorole-p1r-orebro-native-event-feature-pilot-v1-20260903
-  - autorole-p1r-spatial-event-spatial-likelihood-train-v1-20260903
-  - autorole-p1r-orebro-spatial-likelihood-root-cause-v1-20260903
   - autorole-p1r-orebro-release-semantics-audit-v1-20260903
-  - autorole-p1r-orebro-release-detection-root-cause-v1-20260903
-  - autorole-p1r-orebro-release-duplicate-suppression-v1-20260903
-  - autorole-p1r-orebro-release-spatial-contention-v1-20260903
   - autorole-p1r-orebro-release-spatial-contention-test-confirmation-v1-20260903
-  - autorole-p1r-orebro-release-contention-prior-art-diagnostic-v1-20260903
   - autorole-p1r-orebro-release-contention-root-cause-completion-v1-20260903
-  - autorole-p1r-battledim-task-semantics-root-cause-v1-20260903
-  - autorole-p1r-battledim-continuous-mechanism-matrix-v1-20260903
-  - autorole-p1r-battledim-continuous-false-alarm-root-cause-v1-20260903
   - autorole-p1r-battledim-persistent-selector-detector-matrix-v1-20260903
   - autorole-p1r-battledim-multimodal-data-sufficiency-matrix-v1-20260903
   - autorole-p1r-battledim-reporter-dropout-opportunity-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 296
-  expected_unique_contract_ids: 245
-  expected_verified_artifacts: 652
+  expected_records_after_checkpoint: 297
+  expected_unique_contract_ids: 246
+  expected_verified_artifacts: 653
 
 hard_blockers: []
 independent_work_available:
-  - Build the receiver-driven opportunistic pilot as a parallel mechanism and work-frontier matrix.
-  - Diagnose packet correlation, sender-slot alignment, selection shift and added-listening effects.
-  - Promote only a consumed-data signal that survives the strongest whole controls before opening January.
+  - Decompose source/time concentration of K2 fallback value before changing the mechanism.
+  - Run fixed, causal-gated and persistent hybrid receiver-set mechanisms in one paired matrix.
+  - Add explicit contention/suppression costs before considering fresh January data.
 
 next_action: >-
-  Commit and push the indexed native packet result, then implement and run one bounded paired
-  receiver-driven K1/K2/K3 pilot with retry, redundancy, correlation and alignment controls. Use
-  its root-cause decomposition to decide whether to formalize the mechanism, redesign feedback or
-  pivot tasks; do not open January or start a learner, simulator, firmware or hardware prematurely.
+  Validate and commit the retained opportunistic result, then implement one bounded parallel
+  adaptive-receiver-set matrix: fit-selected static subsets, causal prefix gain-per-listen gating,
+  block-held hybrid responsibility, always-K1/K2/K3 and retry-2/3. Diagnose where diversity value
+  concentrates and whether explicit timer/suppression costs erase it before opening fresh data.
