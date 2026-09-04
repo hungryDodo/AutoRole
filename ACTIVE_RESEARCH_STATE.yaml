@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T06:18:00-07:00"
+updated_at: "2026-09-04T06:44:46-07:00"
 status: ACTIVE
-phase: P1R_ROOM_CLIMATE_PAID_FAST_MODALITY_BOUNDARY
+phase: P1R_ROOM_CLIMATE_TASK_DOMAIN_BOUNDARY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: a6cfd279746db9df0c6b2f568b9ae89a204b69b0
+head_at_state_update: f99aa5888b57b604a5fe834037b55da68ba8e240
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -20,16 +20,17 @@ active_thesis: >-
   direct system-max stochastic q99 repair now reaches mean AUPRC 0.693, system FPR 0.922%, 2/2
   recall and zero delay on the consumed development pair. Peer protection preserves more ranking
   but misses system FPR, while frozen unreset Page/CUSUM collapses. A six-trace root-cause matrix
-  identifies alarm-state carryover and EWMA inertia. Room Climate then exposed asynchronous native
-  sensing and a legal received-timing signal. A one-byte event-code factorial then found a strong
-  AP/work effect at all three rates: innovation improved A/B AP by 8.44-11.77%/12.71-13.32% while
-  sending 45.98-62.35%/55.90-71.28% fewer reports than periodic. It still failed every transition
-  gate. A fixed-trace factorial then tested eight causal decoder families at three rates. Uniform
-  history improved A/B AP by 10.33-13.04%/10.51-14.77%, while transition weighting repaired recall
-  and Brier, but no arm passed both splits: the two objectives trade off under identical traces.
-  The source study used 60-180 s windows and performed best at 180 s, whereas our target requires
-  the current native row. The active root cause is slow-modality observability, not a missed report
-  or one weak decoder. Next test paid light acquisition and a physics-aligned delay explicitly.
+  identifies alarm-state carryover and EWMA inertia. Room Climate exposed asynchronous native
+  sensing and a legal received-timing signal, but both a one-byte event-code matrix and eight
+  fixed-trace causal decoders failed strict instantaneous transition gates. The new 27-arm
+  representation-schedule-budget factorial also rejects the predeclared EWMA-residual burst at
+  0/3 rates. Its useful insight is a representation-domain interaction: signed one-step delta has
+  the best A/B worst-split AP at every rate, and delta-burst is Pareto versus its periodic twin at
+  16% and 25%, while slow EWMA residuals reverse across rooms. Persistence still does not dominate
+  the strongest stateless control. Quantizer saturation is too small to explain the shift. The
+  source study trains each physical location separately, uses only class-pure 60-180 s windows and
+  performs best at 180 s; our A-to-B current-row gate is a substantially harder different task.
+  Next separate source-aligned task timing from cross-location fitting before changing models.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -400,8 +401,8 @@ deferred_visual_demo:
   official_patterns: [https://www2.nsnam.org/docs/release/3.44/models/ns-3-model-library.pdf, https://doc.omnetpp.org/omnetpp/manual/, https://deck.gl/docs, https://vega.github.io/vega-lite/docs/, https://fastapi.tiangolo.com/advanced/websockets/]
 
 supported_claims:
-  - Parallel detector evaluation found a transferable native release task opportunity.
-  - Frozen candidate task loss is 94.38% lower than static on held conditions, with zero false alarms and misses.
+  - The 27-arm Room Climate matrix rejects the frozen EWMA-residual burst at all three budgets and localizes the failure to a representation-by-location interaction rather than int4 saturation.
+  - Signed one-step delta has the best post-outcome A/B worst-split AP at every rate; delta-burst is Pareto versus its periodic twin at 16% and 25%, but does not establish persistence necessity.
   - The original local-alarm arm failed proxy work because 20 simultaneous alarms exceeded the reference's 10 bytes; the paid transport successor localizes additional collision and listening costs.
   - Experiment 9 has a distinct pre-release hold signature and remains useful stress evidence.
   - Freiburg spatial decoding and Örebro source-cell localization are not the next rational routes.
@@ -431,8 +432,8 @@ supported_claims:
   - Per-node q99 plus an any-of-four alarm targets about 3.94% system FPR, explaining the observed 4.061% and invalidating the inherited 1% system cap as a matched calibration objective.
   - On consumed CPU-contention development traces, EWMA plus system-max stochastic q99 reaches AUPRC 0.6926 and system FPR 0.922%, with 2/2 recall and zero delay.
 rejected_claims:
-  - A failed hand-written detector implies no causal headroom.
-  - Experiment 9 is an ordinary clean onset stream.
+  - A failed hand-written detector or one frozen residual implies no causal headroom.
+  - Fit-only long-EWMA residual semantics are automatically domain invariant across rooms.
   - More localization model capacity repairs missing source-condition support.
   - Twenty abstract payload bytes establish a radio, energy, latency or deployment result.
   - A post-outcome best arbitration mechanism is selectable evidence.
@@ -456,30 +457,31 @@ rejected_claims:
   - Independence-adjusted peer thresholds alone control dependent any-node false alarms; observed peer-EWMA system FPR is 2.751%.
   - A frozen unreset Page/CUSUM statistic repairs nonstationary CPU-contention monitoring; its system FPR is 96.07% and recovery delay 1593.5 s.
 unresolved_claims:
-  - Whether unseen Room Climate location C contains causal budgeted-sensing headroom after A/B-only selection.
+  - Whether source-aligned stable-window or within-location Room Climate evaluation exposes causal budgeted-reporting headroom worth freezing before unseen C.
   - Whether a surviving centralized system statistic can later be reproduced through bounded paid messages without losing its advantage.
   - Whether process-local Spark telemetry exposes failure information that raw physical-node CPU idle omits.
 ranked_hypotheses:
-  - {rank: 1, hypothesis: A domain-relative one-byte delta plus a short persistent reporting state can preserve cross-location transition evidence better than absolute marks or one-shot triggering., smallest_test: Run the frozen 27-arm representation-by-schedule-by-budget A/B factorial with identical token buckets and sink model class.}
-  - {rank: 2, hypothesis: Temperature and humidity support windowed occupancy but not a zero-delay current-row target., smallest_test: Rescore frozen report traces at predeclared 30/60/120-second decision delays without changing reports or fitting evaluation rows.}
-  - {rank: 3, hypothesis: If A-optimal EWMA and B-robust delta disagree after matched fitting then online domain normalization or a new task boundary is required rather than another decoder., smallest_test: Decompose code saturation from location-conditional residual-label reversal and test one fit-frozen adaptive-normalization control.}
+  - {rank: 1, hypothesis: The main failure is task/domain mismatch because the source supports class-pure 60-180 second within-location windows rather than A-trained instantaneous B transitions., smallest_test: In one diagnostic cross stable-window masks and within-location chronological fitting while replaying identical one-byte traces.}
+  - {rank: 2, hypothesis: Delta-burst retains a real quality-work benefit once the application deadline matches climate settling., smallest_test: Compare delta-burst with whole periodic and stateless controls at frozen 0/30/60/120/180-second stable-region boundaries.}
+  - {rank: 3, hypothesis: If within-location windowing restores accuracy but not dynamic-over-static gain then Room Climate is task-valid but adaptation-saturated., smallest_test: Compute a tractable fit-frozen action opportunity ceiling before opening C or adding a learner.}
 current_experiment:
-  id: room-climate-residual-burst-factorial
-  stage: BOUNDED_PARALLEL_MECHANISM_PILOT
-  artifacts: {config: configs/tasks/room_climate_residual_burst_factorial.yaml, parent_result: outputs/p1r_room_climate/room_climate_causal_decoder_factorial_v1.json, parent_result_status: fixed_trace_decoders_fail_transition_gate, held_location_C_opened: false}
-  parent_result: outputs/p1r_room_climate/room_climate_causal_decoder_factorial_v1.json
+  id: room-climate-task-domain-boundary
+  stage: SOURCE_ALIGNED_ROOT_CAUSE_DESIGN
+  artifacts: {parent_config: configs/tasks/room_climate_residual_burst_factorial.yaml, parent_result: outputs/p1r_room_climate/room_climate_residual_burst_factorial_v1.json, parent_result_status: one_byte_residual_burst_fails_strong_AB_gate, held_location_C_opened: false}
+  parent_result: outputs/p1r_room_climate/room_climate_residual_burst_factorial_v1.json
   primary_question: >-
-    Does one-byte domain-relative climate evidence plus a bounded persistent report state repair
-    transfer and transition quality at the same local-read and token-bucket budgets?
-  design_axes: [legacy_state_direction, signed_delta_int4x2, signed_ewma_residual_int4x2, periodic, stateless_innovation, persistent_burst_30s, rates_0.10_0.16_0.25]
+    Are current failures caused by a physically mismatched instantaneous/cross-room objective, or
+    is causal adaptive reporting also saturated under source-aligned within-room window semantics?
+  design_axes: [current_row, stable_30s, stable_60s, stable_120s, stable_180s, A_to_B_transfer, B_local_chronological_fit, identical_frozen_traces]
   invariants:
-    - location A measurements 1-40 fit and 41-60 validate; location B is development transfer
+    - preserve current-row metrics and exact report traces as the comparability baseline
     - location C CSVs and floorplan remain undownloaded and unopened until A/B mechanisms are frozen
-    - every report is one byte; all arms use identical local reads and rate-specific token buckets
-    - scale and trigger use A1-30 only; decoder objective and threshold use A31-40 only
-  maximum_pilot_cost: 27 A/B development arms, one thread, no C, learner, simulator, firmware, hardware or visualization.
-  expected_decision: Separate representation shift, persistence value and task-delay mismatch; freeze a C candidate only if the complete A/B gate survives.
+    - no transition row may be silently deleted; stable-window score reports retained/excluded counts
+    - any B-local model uses a chronological fit/select/evaluate split and cannot claim cross-room transfer
+  maximum_pilot_cost: Retained A/B traces plus bounded B-local refits, one thread; no C, learner, simulator, firmware, hardware or visualization.
+  expected_decision: Choose source-aligned reporting, a domain-specific task, or close Room Climate before any fresh-C action.
 latest_decisive_evidence_ids:
+  - autorole-p1r-room-climate-residual-burst-factorial-v1-20260904
   - autorole-p1r-room-climate-causal-decoder-factorial-v1-20260904
   - autorole-p1r-room-climate-event-code-selector-factorial-v1-20260904
   - autorole-p1r-room-climate-matched-logit-selector-matrix-v1-20260904
@@ -487,14 +489,12 @@ latest_decisive_evidence_ids:
   - autorole-p1r-room-climate-source-readiness-v1-20260904
   - autorole-p1r-exathlon-sequential-root-cause-development-v1-20260904
   - autorole-p1r-exathlon-cpu-contention-held-value-evaluation-v2-20260904
-  - autorole-p1r-exathlon-system-robust-calibration-development-v1-20260904
   - autorole-p1r-exathlon-cpu-contention-signal-matrix-v1-20260904
-  - autorole-p1r-exathlon-robust-quantile-exploratory-v1-20260904
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 314
-  expected_unique_contract_ids: 263
-  expected_verified_artifacts: 670
+  expected_records_after_checkpoint: 315
+  expected_unique_contract_ids: 264
+  expected_verified_artifacts: 671
 hard_blockers: []
-independent_work_available: [residual_burst_factorial, delayed_target_sensitivity, online_normalization_diagnostic]
-next_action: Validate and commit the residual-burst factorial implementation, run it once from a clean commit, then use its paired A/B root cause to choose delayed-target, normalized-residual or task-pivot work.
+independent_work_available: [stable_window_sensitivity, within_location_fit_diagnostic, action_opportunity_ceiling]
+next_action: Implement one non-writing source-aligned task/domain diagnostic over retained one-byte traces, then commit/push before its clean A/B development run.

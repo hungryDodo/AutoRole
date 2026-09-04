@@ -210,7 +210,8 @@ def test_sink_history_uses_only_received_marks_and_never_backfills() -> None:
 def test_runner_dry_run_is_nonwriting() -> None:
     config = load_residual_burst_config(CONFIG)
     output = ROOT / config["output_json"]
-    assert not output.exists()
+    before = output.read_bytes() if output.exists() else None
+    before_mtime = output.stat().st_mtime_ns if output.exists() else None
     completed = subprocess.run(
         [sys.executable, str(RUNNER)],
         cwd=ROOT,
@@ -238,7 +239,11 @@ def test_runner_dry_run_is_nonwriting() -> None:
         "scientific_run": False,
         "writes_output": False,
     }
-    assert not output.exists()
+    if before is None:
+        assert not output.exists()
+    else:
+        assert output.read_bytes() == before
+        assert output.stat().st_mtime_ns == before_mtime
 
 
 def test_new_files_stay_below_review_limit() -> None:
