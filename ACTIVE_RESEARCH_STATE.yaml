@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T03:11:19-07:00"
+updated_at: "2026-09-04T03:34:06-07:00"
 status: ACTIVE
-phase: P1R_ROOM_CLIMATE_NATIVE_REPORTING_READY
+phase: P1R_ROOM_CLIMATE_PARALLEL_MATRIX_IMPLEMENTED
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 37a7e6d5dc44031c6c2e03d09f4eefcbc9d56c61
+head_at_state_update: 120bbe940626e86a19669568cb3b09633a81b977
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -463,9 +463,9 @@ ranked_hypotheses:
     smallest_test: Compare their paired rows and reset factorial before considering a combined mechanism; do not add a hybrid unless each has distinct surviving cases.
 current_experiment:
   id: room-climate-native-reporting-root-cause
-  stage: READINESS_COMPLETED_MECHANISM_MATRIX_PENDING
-  config: {path: configs/tasks/room_climate_native_event_boundary.yaml, source_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3, source_tree: f621280ffeec53a79b56fb16769546adeba19c3e}
-  result: {path: outputs/p1r_room_climate/room_climate_source_readiness_v1.json, sha256: 6800ed0153c6c5c795b4d1e4e939ad7440af10c3e1cb5d8417be33649d3fdb15, held_location_C_opened: false}
+  stage: PARALLEL_MECHANISMS_VALIDATED_PRE_RUN
+  config: {path: configs/tasks/room_climate_native_reporting_matrix.yaml, source_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3, source_tree: f621280ffeec53a79b56fb16769546adeba19c3e}
+  result: {path: null, parent: outputs/p1r_room_climate/room_climate_source_readiness_v1.json, held_location_C_opened: false}
   parent_result: outputs/p1r_exathlon/exathlon_sequential_root_cause_development_v1.json
   primary_question: >-
     Does native spatial occupancy sensing have real action opportunity, and can a causal budgeted
@@ -497,4 +497,4 @@ evidence_index:
   expected_verified_artifacts: 665
 hard_blockers: []
 independent_work_available: [run_parallel_room_climate_mechanisms, diagnose_task_oracle_decoder_gaps, research_adaptive_sampling_controls]
-next_action: Implement and run the paired A/B native-reporting matrix with fixed, periodic, reset-Page, state-space information-gain, matched direct and illegal oracle rows before any location-C access.
+next_action: Commit and push the validated matrix, run it once from the clean commit on A/B, diagnose the first data/task/opportunity/decoder/selector failure layer, and keep location C closed unless the frozen gate passes.

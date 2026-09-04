@@ -1,0 +1,134 @@
+schema: autorole.room_climate_native_reporting_matrix
+schema_version: 1
+id: room_climate_native_reporting_matrix_v1
+date: 2026-09-04
+parent: room_climate_native_event_boundary_v1
+parent_readiness: outputs/p1r_room_climate/room_climate_source_readiness_v1.json
+output_json: outputs/p1r_room_climate/room_climate_native_reporting_matrix_v1.json
+
+question: >-
+  On the immutable asynchronous Room Climate sensing schedule, does a value-aware causal
+  reporting mechanism improve online occupancy inference over strong static reporting at no more
+  than 25 percent of native samples, and does the mechanism transfer from location A to B?
+
+source:
+  dataset_id: room_climate
+  commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3
+  development_locations: [A, B]
+  held_location_C_opened: false
+  rights: internal_noncommercial_research_pending_publication_rights_review
+
+split:
+  model_fit: {location: A, measurement_ids: 1-30}
+  mechanism_select: {location: A, measurement_ids: 31-40}
+  validation: {location: A, measurement_ids: 41-60}
+  development_transfer: {location: B, measurement_ids: 1-44}
+  held_evaluation: {location: C, measurement_ids: 1-40, opened: false}
+  reset_unit: complete_measurement_file
+  maximum_decoder_fit_rows_per_measurement: 1024
+
+causal_semantics:
+  source_schedule: immutable_one_native_sensor_arrival_per_row
+  decision_cut: >-
+    The source-scheduled node first observes its own current temperature and humidity. It may use
+    those values, its node-local history, prior report state and fit-only parameters to report or
+    suppress. It cannot inspect another current value, a current or future label, a future row, or
+    a packet outcome.
+  sink_cut: >-
+    The sink emits a prediction at the current source timestamp after a reported sample would have
+    arrived. Suppressed samples are unknown; no source-row identity or file-relative time is a
+    decoder feature. Cache age advances only from actual report timestamps.
+  state_reset: every_measurement_file_before_first_row
+  no_interpolation_or_simultaneous_node_fabrication: true
+
+budget:
+  maximum_report_fraction_per_node: 0.25
+  token_bucket_capacity_reports: 4.0
+  token_accrual_per_native_node_opportunity: 0.25
+  payload_bytes_per_report: 4
+  static_priority_total_fraction: 0.25
+  candidate_may_use_less_than_budget: true
+  requested_axes: [source_sensor_reads, reports, payload_bytes, reporter_switches]
+
+model:
+  inputs: [temperature, humidity]
+  fit_only_normalization: true
+  decoder_features:
+    - reported_cache_channel_mean_std_min_max
+    - initialized_node_fraction
+    - reported_cache_age_mean_max
+    - last_delivered_sample
+    - last_delivered_node
+  excluded_features: [occupancy, activity, door, window, file_id, location_id, relative_time]
+  ridge: 0.01
+  maximum_iterations: 30
+  convergence_tolerance: 1.0e-7
+  probability_clip: [1.0e-6, 0.999999]
+  threshold_grid: [0.2, 0.8, 0.02]
+
+mechanisms:
+  static:
+    - fit_best_priority_node
+    - periodic_per_node
+  causal_local:
+    - reset_fast_page_innovation
+    - state_space_information_gain
+    - direct_fit_value_reporter
+  diagnostics:
+    - all_report_task_signal
+    - no_report_prevalence
+    - unreset_page_state_ablation
+    - outcome_aware_myopic_oracle
+  selector_quantile_grid: [0.2, 0.5, 0.8]
+  page: {ewma: 0.08, persistence: 0.96, drift_quantile: 0.5}
+  state_space: {minimum_variance: 1.0e-4}
+  direct_value: {ridge: 0.1}
+
+evaluation:
+  primary: measurement_macro_average_precision
+  secondary: [pooled_average_precision, macro_brier, macro_balanced_accuracy]
+  transition_horizon_seconds: 60.0
+  paired_interval: deterministic_measurement_bootstrap_5000_seed_9042026
+  shared_decoder_factorial: true
+  full_denominator: every_native_row
+  controls:
+    - wrong_node_remap
+    - within_measurement_value_permutation
+    - one_node_time_shift
+
+decision:
+  minimum_relative_macro_ap_gain: 0.05
+  require_validation_and_transfer: true
+  require_paired_interval_lower_above_zero: true
+  require_transition_recall_noninferiority: true
+  require_requested_work_nonincrease: true
+  oracle_below_five_percent_closes_this_reporting_task_only: true
+  selected_legal_mechanism_opens_location_C_once_without_retuning: true
+
+root_cause_order:
+  - source_and_label_semantics
+  - all_report_task_signal
+  - budgeted_action_opportunity
+  - causal_information_gap
+  - decoder_selector_mismatch
+  - legal_selector_capacity
+  - cross_location_distribution_shift
+
+literature_basis:
+  - title: Reward and Punishment based Cooperative Adaptive Sampling in Wireless Sensor Networks
+    doi: 10.1109/ISSNIP.2010.5706787
+    consequence: Compare local prediction-error adaptation with static sampling and report resource use.
+  - title: Sensor Selection Strategies for State Estimation in Energy Constrained Wireless Sensor Networks
+    url: https://yilinmo.github.io/papers/automatica-11-scheduling.html
+    consequence: Include a fitted state-space uncertainty and innovation reference.
+  - title: Submodularity and greedy algorithms in sensor scheduling for linear dynamical systems
+    doi: 10.1016/j.automatica.2015.08.022
+    consequence: Treat information-gain scheduling as a distinct mechanism, not a threshold rename.
+  - title: Time and Event-based Sensor Scheduling for Networks with Limited Communication Resources
+    consequence: Preserve prediction-deviation and report-age state in the event-triggered comparator.
+
+limits:
+  numerical_threads: 1
+  maximum_mechanism_families: 5_legal_plus_diagnostics
+  no_location_C_access: true
+  no_simulator_firmware_hardware_visualization_or_training_sweep: true

@@ -125,6 +125,11 @@ selected or written. Blob bytes are checked against Git object identity before a
 the strict adapter additionally preserves each irregular native sensor-arrival row and rejects a
 fabricated simultaneous-node matrix. Readiness may consume A/B only; neither test authorizes C.
 
+The Room Climate reporting tests run five mechanism families in one synthetic paired matrix. They
+lock native-row causal decisions, per-node report quotas, file resets, fit/select/validation/transfer
+separation, decoder fitting and the illegal-oracle boundary; the real runner remains non-writing by
+default and never opens location C.
+
 The Exathlon CPU-contention tests cross five frozen causal CPU-idle representations with the same
 eight calibration mechanisms on two source-pinned small traces. They lock class-prevalence-adjusted
 signal metrics, same-cut comparisons, task-signal versus calibration decisions, and a non-writing
