@@ -183,7 +183,7 @@ datasets:
     family: process
     title: Exathlon Explainable Anomaly Detection Benchmark
     source_id: exathlon
-    version: github_4101f608_process_failure_subset
+    version: github_4101f608_process_failure_and_cpu_contention_subsets
     doi_or_record: 10.14778/3476249.3476307
     rights: {status: restricted, note: CC BY-NC-SA 4.0; non-commercial research only.}
     native_units:
@@ -199,7 +199,7 @@ datasets:
       raw_policy: -1 denotes delayed or missing operating-system telemetry
       imputation_policy: strictly prior value only; reject leading or remaining missing values
     labels:
-      targets: [driver_failure, executor_failure]
+      targets: [driver_failure, executor_failure, cpu_contention]
       decision_time_availability: all ground-truth intervals are evaluator-only
     structure:
       g_sense: {type: four_node_cluster_membership, provenance: official Exathlon trace schema}
@@ -208,18 +208,18 @@ datasets:
       coordinates: null
     split:
       raw_unit: complete application trace
-      policy: six metadata-selected process-failure traces; first 300 elapsed seconds commission each local score
+      policy: six process-failure traces use a 300-second prefix; two exploratory CPU-contention traces use a 60-second clean prefix
       sealed_boundary: labels informed the repaired exploratory task; no fresh confirmation claim
     normalization: {fit_on: train_only, grouping: per trace and physical node commissioning prefix}
     tasks:
-      allowed: [distributed_process_failure_monitoring, causal_online_calibration]
+      allowed: [distributed_process_failure_monitoring, distributed_resource_contention_monitoring, causal_online_calibration]
       forbidden_claims: [native_sensor_fault, spatial_topology, measured_radio, role_necessity, fresh_confirmation]
     implementation:
-      adapter: autorole.data.exathlon.load_exathlon_process_failure_cases
+      adapter: autorole.data.exathlon.load_exathlon_cases
       profile_artifact: null
     admission:
       status: admitted
-      reasons: [four synchronized node metrics, real recorded process failures, exact source-bound adapter]
+      reasons: [four synchronized node metrics, real recorded process failures and CPU contention, exact source-bound adapter]
 
   - id: sensorscope
     tier: T1

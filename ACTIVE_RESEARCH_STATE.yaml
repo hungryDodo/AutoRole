@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T00:16:45-07:00"
+updated_at: "2026-09-04T00:30:50-07:00"
 status: ACTIVE
-phase: P1R_EXATHLON_FEATURE_TASK_ROOT_CAUSE
+phase: P1R_EXATHLON_CPU_CONTENTION_MATRIX_PREFROZEN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 1a7fd524f19dddc700dcb49f3295879686bc7fe1
+head_at_state_update: 4cf12e949278dc5cdb75d7658bfe8f7e1ee7190d
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -29,8 +29,9 @@ active_thesis: >-
   calibration mechanism, not yet fresh transfer, native-fault, distributed-role or deployment evidence.
   Its first independent Exathlon transfer passed 0/6, but two privileged clean-history controls also
   stayed near prevalence (mean AUPRC 0.139/0.136). The demonstrated failure is raw CPU-idle as a
-  process-failure signal, not stochastic calibration. The next matrix therefore crosses task-aligned
-  CPU contention and process-local telemetry with all calibration mechanisms under matched cuts.
+  process-failure signal, not stochastic calibration. The next matrix therefore crosses five
+  task-aligned CPU-contention representations with all calibration mechanisms under matched cuts;
+  process-local failure telemetry remains a conditional diagnostic rather than a main-route claim.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -460,19 +461,22 @@ ranked_hypotheses:
     hypothesis: If task-aligned telemetry still lacks a ceiling, Exathlon is unsuitable for this mechanism and another native multi-node source is required.
     smallest_test: Require privileged signal separation before changing calibration capacity; otherwise close this source and search official native-fault corpora.
 current_experiment:
-  id: exathlon-feature-task-root-cause-matrix-v1
-  stage: RESEARCH_AND_STRUCTURAL_PREFLIGHT
+  id: exathlon-cpu-contention-signal-matrix-v1
+  stage: PREFROZEN_AFTER_TASK_SIGNAL_DISCLOSURE
+  config: configs/tasks/exathlon_cpu_contention_signal_matrix.yaml
+  config_sha256: 0c21512ac428944a8402bdbd0ad2239bd0afba380185d6bdd4f26ebbf268e43e
+  result: {path: outputs/p1r_exathlon/exathlon_cpu_contention_signal_matrix_v1.json, status: absent, fresh: false}
   parent_result: outputs/p1r_exathlon/exathlon_robust_quantile_exploratory_v1.json
   primary_question: >-
-    Does task-aligned node contention or process-local telemetry restore a real anomaly signal under
-    the same parallel calibrators, separating data/task mismatch from calibration transfer failure?
-  design_axes: [task_and_feature_signal, causal_representation, calibration_mechanism]
+    Does node CPU contention restore a real anomaly signal under five matched causal representations,
+    and does the BattLeDIM stochastic calibrator transfer once task and feature are physically aligned?
+  design_axes: [five_causal_representations, eight_parallel_calibration_mechanisms]
   invariants:
     - same timestamps labels commissioning cut and full denominators within each task
     - all legal thresholds use strictly prior observations and identical update opportunities
     - all mechanism and representation rows retained; no post-outcome feature or case selection
     - privileged diagnostics establish signal only and never enter the legal gate
-  maximum_pilot_cost: Two small CPU-contention traces plus existing six process traces in one single-threaded matrix; no learner or sweep.
+  maximum_pilot_cost: Two small CPU-contention traces, 80 case rows and 320 time blocks in one single-threaded pass; no learner or sweep.
   expected_decision: >-
     Continue Exathlon only if a task-aligned representation establishes separation beyond prevalence;
     promote no calibration mechanism until it also survives matched FPR, recall and delay controls.
@@ -490,5 +494,5 @@ evidence_index:
   expected_unique_contract_ids: 253
   expected_verified_artifacts: 660
 hard_blockers: []
-independent_work_available: [download_two_small_cpu_contention_traces, freeze_feature_task_matrix, execute_bounded_parallel_pilot]
-next_action: Commit and push the audited process-failure evidence, then acquire only app3/app5 CPU-contention traces and freeze a matched feature-task root-cause pilot before outcomes.
+independent_work_available: [validate_full_fast_unit_layer, commit_and_push_prefrozen_matrix, execute_bounded_parallel_pilot]
+next_action: Run the full fast unit layer, commit and push the hash-bound matrix, then execute exactly one clean single-threaded two-trace pass and diagnose signal versus calibration.

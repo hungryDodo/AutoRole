@@ -93,22 +93,17 @@ def test_battledim_source_pins_development_and_held_evaluation_years():
     assert "reserved for evaluation" in dataset["rights_note"]
 
 
-def test_exathlon_source_pins_unopened_six_case_process_failure_roster():
+def test_exathlon_source_pins_process_failure_and_cpu_contention_rosters():
     datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
     dataset = datasets["exathlon"]
     files = dataset["files"]
-    traces = files[:-1]
+    by_name = {row["name"]: row for row in files}
+    process_names = [f"app{i}_process_failure_{trace}" for i, trace in zip(range(1, 7), (86, 88, 89, 90, 92, 93), strict=True)]
+    traces = [by_name[name] for name in process_names]
 
     assert dataset["source_page"] == "https://github.com/exathlonbenchmark/exathlon"
     assert "CC BY-NC-SA 4.0" in dataset["rights_note"]
-    assert [row["name"] for row in traces] == [
-        "app1_process_failure_86",
-        "app2_process_failure_88",
-        "app3_process_failure_89",
-        "app4_process_failure_90",
-        "app5_process_failure_92",
-        "app6_process_failure_93",
-    ]
+    assert [row["name"] for row in traces] == process_names
     assert [row["bytes"] for row in traces] == [
         7_234_633,
         7_280_678,
@@ -117,8 +112,15 @@ def test_exathlon_source_pins_unopened_six_case_process_failure_roster():
         6_733_477,
         6_843_492,
     ]
-    assert files[-1]["name"] == "ground_truth"
-    assert files[-1]["sha256"] == (
+    assert by_name["app3_cpu_contention_81"]["sha256"] == (
+        "274a8b558008e75478297402d566c0de61d63d3614f35554a1a2f97cbd00f4b2"
+    )
+    assert by_name["app3_cpu_contention_81"]["bytes"] == 8_793_054
+    assert by_name["app5_cpu_contention_82"]["sha256"] == (
+        "50ddac8e21a4d4410f6466b631350ec355f6be04fc66cbefb877e1c166f97d0c"
+    )
+    assert by_name["app5_cpu_contention_82"]["bytes"] == 7_918_090
+    assert by_name["ground_truth"]["sha256"] == (
         "07c743182da7a0ade145f2e7345cb99404349d47648a0188226ae7291f0602ce"
     )
     assert all(

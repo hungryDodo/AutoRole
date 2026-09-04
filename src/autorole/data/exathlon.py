@@ -1,4 +1,4 @@
-"""Strict Exathlon process-failure loader for the bounded calibration pilot."""
+"""Strict Exathlon loader for bounded multi-node calibration pilots."""
 
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ import yaml
 
 NODE_IDS = (5, 6, 7, 8)
 CPU_COLUMNS = tuple(f"node{node}_CPU_ALL_Idle%" for node in NODE_IDS)
-TARGET_TYPES = frozenset({"driver_failure", "executor_failure"})
+PROCESS_FAILURE_TYPES = frozenset({"driver_failure", "executor_failure"})
+KNOWN_TARGET_TYPES = PROCESS_FAILURE_TYPES | {"cpu_contention"}
 
 
 @dataclass(frozen=True)
@@ -26,7 +27,7 @@ class ExathlonInterval:
     end_s: int
 
     def __post_init__(self) -> None:
-        if self.anomaly_type not in TARGET_TYPES or self.end_s < self.start_s:
+        if self.anomaly_type not in KNOWN_TARGET_TYPES or self.end_s < self.start_s:
             raise ValueError("Exathlon target interval is invalid")
 
 
@@ -82,8 +83,8 @@ class ExathlonData:
     source_manifest: dict[str, Any]
 
     def __post_init__(self) -> None:
-        if len(self.cases) != 6 or len({case.case_id for case in self.cases}) != 6:
-            raise ValueError("Exathlon data must contain the frozen six-case roster")
+        if not self.cases or len({case.case_id for case in self.cases}) != len(self.cases):
+            raise ValueError("Exathlon data must contain a nonempty unique case roster")
 
 
 def exathlon_root(data_root: str | Path) -> Path:
@@ -122,7 +123,7 @@ def _source_rows(config: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, d
     source_path = Path(str(config["source"]["source_catalog"]))
     catalog = yaml.safe_load(source_path.read_text(encoding="utf-8"))["datasets"]["exathlon"]
     rows = {str(row["name"]): row for row in catalog["files"]}
-    if len(rows) != 7 or "ground_truth" not in rows:
+    if len(rows) != len(catalog["files"]) or "ground_truth" not in rows:
         raise ValueError("Exathlon source catalog roster changed")
     return catalog, rows
 
@@ -137,9 +138,18 @@ def _as_integer_seconds(values: pd.Series, label: str) -> np.ndarray:
     return result
 
 
-def _interval_rows(labels: pd.DataFrame, trace_name: str) -> tuple[tuple[ExathlonInterval, ...], tuple[tuple[int, int], ...]]:
+def _interval_rows(
+    labels: pd.DataFrame,
+    trace_name: str,
+    target_types: frozenset[str],
+) -> tuple[tuple[ExathlonInterval, ...], tuple[tuple[int, int], ...]]:
     rows = labels.loc[labels["trace_name"].eq(trace_name)]
-    if rows.empty or not set(rows["anomaly_type"]).issubset(TARGET_TYPES | {"unknown"}):
+    if (
+        not target_types
+        or not target_types <= KNOWN_TARGET_TYPES
+        or rows.empty
+        or not set(rows["anomaly_type"]).issubset(target_types | {"unknown"})
+    ):
         raise ValueError(f"Exathlon labels for {trace_name} are missing or unexpected")
     targets: list[ExathlonInterval] = []
     unknown: list[tuple[int, int]] = []
@@ -149,7 +159,7 @@ def _interval_rows(labels: pd.DataFrame, trace_name: str) -> tuple[tuple[Exathlo
         end = int(row.root_cause_end if pd.isna(end_value) else end_value)
         if end < start:
             raise ValueError("Exathlon interval ends before it starts")
-        if row.anomaly_type in TARGET_TYPES:
+        if row.anomaly_type in target_types:
             targets.append(ExathlonInterval(str(row.anomaly_type), start, end))
         else:
             unknown.append((start, end))
@@ -171,6 +181,7 @@ def _load_case(
     source_row: Mapping[str, Any],
     labels: pd.DataFrame,
     commissioning_seconds: int,
+    target_types: frozenset[str],
 ) -> ExathlonCase:
     trace_name = str(case_cfg["trace"])
     archive = root / str(source_row["destination"])
@@ -198,7 +209,7 @@ def _load_case(
         or np.any(values > 100.0)
     ):
         raise ValueError(f"Exathlon CPU values remain missing or invalid: {trace_name}")
-    targets, unknown_intervals = _interval_rows(labels, trace_name)
+    targets, unknown_intervals = _interval_rows(labels, trace_name, target_types)
     target_pairs = tuple((row.start_s, row.end_s) for row in targets)
     target_mask = _mask(timestamps, target_pairs)
     unknown_mask = _mask(timestamps, unknown_intervals)
@@ -224,7 +235,7 @@ def _load_case(
     )
 
 
-def load_exathlon_process_failure_cases(
+def load_exathlon_cases(
     data_root: str | Path,
     config: Mapping[str, Any],
 ) -> ExathlonData:
@@ -249,6 +260,7 @@ def load_exathlon_process_failure_cases(
         for name, row in source_rows.items()
         if name != "ground_truth"
     }
+    target_types = frozenset(map(str, config["data_semantics"]["target_anomaly_types"]))
     cases = []
     for case_cfg in config["cases"]:
         trace_name = str(case_cfg["trace"])
@@ -261,6 +273,7 @@ def load_exathlon_process_failure_cases(
                 rows_by_trace[trace_name],
                 labels,
                 int(config["data_semantics"]["commissioning_duration_seconds"]),
+                target_types,
             )
         )
     return ExathlonData(
@@ -274,12 +287,26 @@ def load_exathlon_process_failure_cases(
     )
 
 
+def load_exathlon_process_failure_cases(
+    data_root: str | Path,
+    config: Mapping[str, Any],
+) -> ExathlonData:
+    data = load_exathlon_cases(data_root, config)
+    target_types = frozenset(map(str, config["data_semantics"]["target_anomaly_types"]))
+    if target_types != PROCESS_FAILURE_TYPES or len(data.cases) != 6:
+        raise ValueError("Exathlon process-failure pilot roster changed")
+    return data
+
+
 __all__ = [
     "CPU_COLUMNS",
+    "KNOWN_TARGET_TYPES",
     "NODE_IDS",
+    "PROCESS_FAILURE_TYPES",
     "ExathlonCase",
     "ExathlonData",
     "ExathlonInterval",
     "exathlon_root",
+    "load_exathlon_cases",
     "load_exathlon_process_failure_cases",
 ]

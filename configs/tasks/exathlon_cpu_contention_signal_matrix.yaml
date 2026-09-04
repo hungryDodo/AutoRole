@@ -1,0 +1,111 @@
+schema: autorole.exathlon-cpu-contention-signal-matrix.v1
+purpose: >-
+  Test the demonstrated feature-task mismatch directly: apply five predeclared causal CPU-idle
+  representations and the complete eight-member calibration matrix to two low-cost native
+  CPU-contention traces. This is a root-cause pilot, not a selectable confirmation run.
+parent:
+  evidence_id: autorole-p1r-exathlon-robust-quantile-exploratory-v1-20260904
+  raw_result: outputs/p1r_exathlon/exathlon_robust_quantile_exploratory_v1.json
+  raw_sha256: f1af988e8f307b82fe587c5054cae9c3b39e8b38ed665e1a224f421e9d855113
+  finding: raw_node_cpu_idle_does_not_separate_process_failures_even_with_privileged_clean_history
+source:
+  source_catalog: configs/datasets/sources.yaml
+  source_id: exathlon
+  repository_commit: 4101f6087f902fa150e392b65c957976faa84e40
+  wiki_commit: 599bc82746d006481dc566fa31999b2134104cff
+  paper: https://www.vldb.org/pvldb/vol14/p2613-tatbul.pdf
+  license: CC-BY-NC-SA-4.0
+  access_disclosure: >-
+    The full label table was already consumed by the parent process-failure diagnostic. The two
+    smallest CPU-contention archives were then selected from official metadata and opened for
+    schema, missingness, timing and task-signal root-cause inspection. Node CPU-idle target and
+    healthy medians were inspected before this config, so all task-signal results are exploratory;
+    no calibration threshold, comparative mechanism result or representation matrix was run.
+cases:
+  - case_id: app3_cpu81_crash
+    trace: "3_4_1000000_81"
+    impact: application_crash
+    archive_sha256: 274a8b558008e75478297402d566c0de61d63d3614f35554a1a2f97cbd00f4b2
+    archive_bytes: 8793054
+  - case_id: app5_cpu82_delay
+    trace: "5_4_1000000_82"
+    impact: increased_processing_time
+    archive_sha256: 50ddac8e21a4d4410f6466b631350ec355f6be04fc66cbefb877e1c166f97d0c
+    archive_bytes: 7918090
+data_semantics:
+  physical_nodes: [5, 6, 7, 8]
+  node_feature_template: node{node_id}_CPU_ALL_Idle%
+  source_trace_type: cpu_contention
+  target_anomaly_types: [cpu_contention]
+  target_interval: root_cause_start_through_extended_effect_end
+  timestamp_policy: strictly_increasing_integer_seconds_preserve_gaps_without_imputation
+  commissioning_duration_seconds: 60
+  commissioning_must_precede_every_official_interval: true
+  minus_one_missing_policy: causal_forward_fill_from_strictly_prior_valid_node_value
+  unknown_interval_policy: exclude_from_metrics_but_legal_calibrators_cannot_see_or_skip_it
+  labels_are_evaluator_only: true
+representations:
+  primary: one_sided_low_idle_level
+  parallel:
+    - absolute_level
+    - one_sided_low_idle_level
+    - peer_median_deficit_all_node
+    - causal_ewma_low_idle_alpha010
+    - absolute_first_difference_per_second
+  definitions:
+    absolute_level: absolute_deviation_from_commissioning_node_median_over_robust_scale
+    one_sided_low_idle_level: positive_commissioning_median_minus_current_idle_over_robust_scale
+    peer_median_deficit_all_node: positive_current_peer_median_minus_node_idle_then_commissioning_center_and_scale
+    causal_ewma_low_idle_alpha010: prior_state_times_0p90_plus_current_one_sided_score_times_0p10
+    absolute_first_difference_per_second: absolute_causal_idle_change_divided_by_elapsed_seconds_then_commissioning_center_and_scale
+  level_scale: max_of_1p4826_times_commissioning_MAD_and_1_percentage_point
+  rate_scale: max_of_1p4826_times_commissioning_MAD_and_0p1_percentage_point_per_second
+  all_node_representation_is_not_a_local_or_paid_message_claim: true
+calibration:
+  target_quantile: 0.99
+  rolling_window_observations: 512
+  stochastic_per_node_eta: 0.20
+  stochastic_global_eta: 0.05
+  persistence: 1
+  initialization: pooled_commissioning_node_scores_q99
+  threshold_cut: strictly_prior_scores_only
+parallel_mechanisms:
+  legal:
+    - frozen_commissioning_per_node_q99
+    - rolling_per_node_512_q99
+    - battledim_frozen_stochastic_per_node_q99_eta020_p1
+    - battledim_frozen_stochastic_global_q99_eta005_p1
+    - hard_reject_per_node_512_q99
+    - winsor_per_node_512_q99_cap2
+  privileged_diagnostics:
+    - label_excluded_rolling_per_node_512_q99
+    - full_trace_non_anomalous_robust_scale
+metrics:
+  - full_trace_system_auprc_and_class_prevalence
+  - normalized_auprc_lift_over_prevalence
+  - interval_recall_and_full_denominator_censored_detection_and_recovery_delay_seconds
+  - false_positive_observation_rate_and_four_equal_time_block_stability
+  - representation_by_calibration_interaction_and_per_node_score_quantiles
+decision:
+  task_signal_primary_representation: one_sided_low_idle_level
+  candidate: battledim_frozen_stochastic_per_node_q99_eta020_p1
+  strong_references: [frozen_commissioning_per_node_q99, rolling_per_node_512_q99]
+  minimum_privileged_normalized_auprc_lift_each_case: 0.25
+  minimum_candidate_relative_auprc_gain_over_each_reference: 0.10
+  minimum_candidate_interval_recall: 0.75
+  maximum_candidate_false_positive_observation_rate: 0.01
+  require_candidate_delay_noninferior_to_each_reference: true
+  require_both_cases: true
+  if_signal_and_candidate_pass: TASK_SIGNAL_AND_CALIBRATION_PILOT_SUPPORTED__ACQUIRE_FULL_SIX_TRACE_ROSTER
+  if_signal_but_candidate_fails: CPU_CONTENTION_SIGNAL_PRESENT__CALIBRATION_TRANSFER_NOT_SUPPORTED
+  if_primary_signal_fails: PRIMARY_CPU_CONTENTION_SIGNAL_FAILS__CLOSE_EXATHLON_CPU_IDLE_ROUTE
+boundaries:
+  exploratory_after_parent_labels_and_task_signal_were_inspected: true
+  failures_are_intentionally_injected_on_a_real_four_node_cluster: true
+  source_nodes_are_not_claimed_to_be_identical_sensing_hardware: true
+  no_post_outcome_representation_or_mechanism_selection: true
+  no_spatial_radio_role_energy_latency_firmware_hardware_or_deployment_claim: true
+  no_model_training_parameter_sweep_or_large_trace_acquisition: true
+  process_failure_parent_is_retained_as_the_negative_task_control: true
+maximum_pilot_cost: two_fixed_small_traces_times_five_representations_times_eight_calibrators_single_thread
+output_json: outputs/p1r_exathlon/exathlon_cpu_contention_signal_matrix_v1.json

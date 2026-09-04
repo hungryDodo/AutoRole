@@ -119,6 +119,11 @@ timestamp gaps and `-1` telemetry sentinels, a label-informed exploratory bounda
 eight-mechanism calibration matrix. Privileged rows diagnose task signal and contamination only;
 the source provides neither spatial/radio topology nor fresh sensor-fault or role evidence.
 
+The Exathlon CPU-contention tests cross five frozen causal CPU-idle representations with the same
+eight calibration mechanisms on two source-pinned small traces. They lock class-prevalence-adjusted
+signal metrics, same-cut comparisons, task-signal versus calibration decisions, and a non-writing
+CLI. This outcome-informed root-cause pilot is not fresh transfer, paid messaging, or role evidence.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

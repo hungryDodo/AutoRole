@@ -481,8 +481,10 @@ datasets:
     source_page: https://github.com/exathlonbenchmark/exathlon
     rights_note: >-
       Dataset licensed CC BY-NC-SA 4.0 by the official Exathlon repository. The six
-      process-failure traces below were selected from repository metadata at commit
-      4101f6087f902fa150e392b65c957976faa84e40 before opening their CSV values or labels.
+      process-failure traces were selected from repository metadata at commit
+      4101f6087f902fa150e392b65c957976faa84e40 before first opening their values or labels.
+      The two small CPU-contention traces were later selected as an explicitly exploratory,
+      task-aligned root-cause pilot after the process-failure task was found unsuitable.
       Use is limited to non-commercial research with attribution and share-alike obligations.
     files:
       - name: app1_process_failure_86
@@ -520,6 +522,18 @@ datasets:
         sha256: cf6d41ac316eab47f8d0959657636d5e98018d95254572484f635d14fc220fc1
         bytes: 6843492
         destination: _downloads/6_5_1000000_93.zip
+        extract: {kind: zip, destination: raw}
+      - name: app3_cpu_contention_81
+        url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/app3/3_4_1000000_81.zip
+        sha256: 274a8b558008e75478297402d566c0de61d63d3614f35554a1a2f97cbd00f4b2
+        bytes: 8793054
+        destination: _downloads/3_4_1000000_81.zip
+        extract: {kind: zip, destination: raw}
+      - name: app5_cpu_contention_82
+        url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/app5/5_4_1000000_82.zip
+        sha256: 50ddac8e21a4d4410f6466b631350ec355f6be04fc66cbefb877e1c166f97d0c
+        bytes: 7918090
+        destination: _downloads/5_4_1000000_82.zip
         extract: {kind: zip, destination: raw}
       - name: ground_truth
         url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/ground_truth.zip
