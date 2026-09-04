@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T22:05:00-07:00"
+updated_at: "2026-09-03T22:20:00-07:00"
 status: ACTIVE
-phase: P1R_HELD_YEAR_COMMON_MODE_CONFIRMATION
+phase: P1R_CROSS_YEAR_CALIBRATION_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: a4de95d7a7d873474268bf4e704f7c61a2e3b39f
+head_at_state_update: f18a583c36216d5b24e1ec1e1460e50c85752030
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -14,11 +14,13 @@ active_thesis: >-
   task-relevant signal: a deterministic hydraulic-neighbor K4 probe raises AP from 0.0563 to
   0.5486 and interval recall from 3.03% to 80.81%. It nevertheless passes only 4/6 frozen cases;
   same-step all-node spatial AP is 0.6048, while one-step-lagged spatial AP collapses to 0.1117.
-  A paired development screen then found the first structural repair: regress each target residual
-  on a common residual computed only from its three simultaneously paid peers. OLS common-mode
-  correction plus a 0.75-current EWMA reached 6/6 consumed cases (AP 0.6640, recall 92.9%, delay
-  79.0) versus raw AP 0.5486, recall 80.8%, delay 145.0. This post-outcome discovery is not yet a
-  confirmation; the exact mechanism and controls are now frozen for one held-2019 evaluation.
+  A paid-peer OLS common-mode correction plus EWMA reached 6/6 consumed 2018 cases, then produced
+  a real but incomplete held-2019 transfer: AP improved 55.96% over raw, recall rose 87.88% to
+  90.91%, and delay fell 110.96 to 78.88 steps at identical work, yet it passed 0/6 because AP
+  stayed below 0.50 in three cases and FPR shifted to 1.784%. Cross-year audit found adjusted-score
+  q99 rose 1.853x and frozen common-model R2 fell 0.537 to 0.107. The mechanism signal survives;
+  absolute calibration does not. Dynamic confirmation adds only 0.191% and is closed. The next
+  parallel diagnostic targets causal online calibration and scale-invariant group contrasts.
 
 operating_method:
   mechanism_parallelism: >-
@@ -164,23 +166,22 @@ latest_decisions:
       only after validation and on two events, so the fit-to-validation reversal identifies a
       nonstationary timescale/data-regime problem. Do not tune another dwell constant on consumed
       outcomes. Test omitted native process variables and fault/task opportunity in paired matrices.
-  battledim_multimodal_data_sufficiency_matrix:
-    status: PIVOT_REPORTER_FAULT_OPPORTUNITY
-    evidence_id: autorole-p1r-battledim-multimodal-data-sufficiency-matrix-v1-20260903
-    raw_result: outputs/p1r_battledim/battledim_multimodal_data_sufficiency_matrix_v1.json
-    raw_sha256: 0027eb86320f83fb53bfdf45a139346dc9464b2bbd22ba5388c645967826703c
-    execution_commit: 6b4753cd6a411d35ae72b3d79eac54e518ecb3b7
-    matrix: {views: 6, causal_lags: 5, detectors: 3, cells: 90, grid_rows: 2160, operating_points: 360, matched_auxiliary_comparisons: 75}
-    tune_selected_reference: {view: pressure_only, lag_steps: 2016, detector: fixed_point_hysteresis, true_positives: 6, false_positives: 21, redundant_alarms: 10, false_negatives: 0, mean_censored_delay_steps: 409.5, mean_censored_localization_hops: 20.833333333333332}
-    tune_selected_candidate: {view: pressure_level, lag_steps: 288, detector: causal_window_limited_cusum_w72_drift0_5, true_positives: 4, false_positives: 15, redundant_alarms: 3, false_negatives: 2, mean_censored_delay_steps: 1061.8333333333333, mean_censored_localization_hops: 31.666666666666668}
-    gate: {mean_delay_gain: -1.5929995929995928, events_at_15_percent: 0, strict_matched_auxiliary_wins: 0}
-    post_outcome_sensitivity_only: {view: pressure_level, lag_steps: 72, true_positives: 6, false_positives: 142, redundant_alarms: 43, mean_censored_delay_steps: 57.333333333333336, selectable: false}
+  battledim_common_mode_fault_monitoring_2019:
+    status: REWORK_CROSS_YEAR_CALIBRATION_CLOSE_DYNAMIC_SCHEDULES
+    evidence_id: autorole-p1r-battledim-common-mode-fault-monitoring-2019-v1-20260903
+    raw_result: outputs/p1r_battledim/battledim_common_mode_fault_monitoring_2019_v1.json
+    raw_sha256: 5f6cc4cae712d20e1c0889fa170f085907318e7db9afc1392a5e336459bd6b22
+    execution_commit: f18a583c36216d5b24e1ec1e1460e50c85752030
+    matrix: {development_cases: 8, evaluation_cases: 6, mechanisms: 8, evaluation_rows: 48}
+    raw_fixed: {ap: 0.307666, recall: 0.878788, delay_steps: 110.955, false_positive_rate: 0.019457}
+    common_ewma_fixed: {ap: 0.479823, relative_ap_gain: 0.559558, recall: 0.909091, delay_steps: 78.879, false_positive_rate: 0.017842, cases_passing: 0}
+    dynamic: {sparse_confirmation_ap_gain: 0.001908, cases_passing: 0, age_belief_ap: 0.453764}
+    shift: {adjusted_q99_ratio_2019_over_2018: 1.853, common_model_r2_2018: 0.5373, common_model_r2_2019: 0.1074}
     insight: >-
-      More input channels do not repair the task by themselves. Matched auxiliary views often
-      improve raw delay, but none of 75 paired cells preserves nuisance, misses and localization.
-      The split also changes event composition: detector fit is 4/4 incipient, tune is 3/4 abrupt,
-      and validation is balanced. This exposes event-conditional calibration and scarce clean
-      support as the root issue; do not select the spectacular but 185-nuisance post-outcome cell.
+      The rank-level structural gain transfers to a genuinely held process year, but frozen absolute
+      calibration does not. 2019 target and peer-common medians both roughly double, the adjusted
+      tail is largest in Q3, and low-severity AP remains below 0.50. Preserve the 0/6 gate; research
+      causal calibration and invariant contrasts rather than weakening the threshold or fault scale.
   battledim_joint_fault_signal_matrix:
     status: CLOSE_RAW_RESIDUAL_MATRIX_ADVANCE_DISTINCT_SEQUENTIAL_SUCCESSOR
     evidence_id: autorole-p1r-battledim-joint-fault-signal-matrix-v1-20260903
@@ -230,9 +231,10 @@ latest_decisions:
 
 root_cause_conclusion:
   data: >-
-    BattLeDIM has scarce clean support and changing event composition. FlockLab additionally shows
-    that aggregate PRR plus iid resampling is an invalid temporal abstraction: native December
-    packet transitions are only 75.83% of the iid expectation at identical marginal PRR.
+    BattLeDIM changes materially across years: target and peer-common residual medians roughly
+    double, adjusted-score q99 rises 1.853x, frozen common-regression R2 falls 0.537 to 0.107, and
+    2019 Q3 has the largest tail. FlockLab also rejects iid packet resampling; native December
+    transitions are only 75.83% of the iid expectation at identical marginal PRR.
   task: >-
     The valid task is chronological multi-alarm detection from first-positive onset with false,
     redundant, missed, delayed and mislocalized alarms all retained. Fast post-outcome sensitivity
@@ -246,25 +248,24 @@ root_cause_conclusion:
     delay ranks correlate only moderately (Spearman 0.661), and the selected 288-step CUSUM does not
     transfer to the held chronological suffix. In the joint-fault matrix, using hydraulic peers
     one step late loses 0.4931 AP relative to the same-step spatial ceiling; causal state prediction
-    and sequential evidence, rather than raw lagged substitution, are now the first bottleneck.
+    and sequential evidence, rather than raw lagged substitution, are a bottleneck. Same-step paid
+    K4 common correction resolves much of this, but its fixed 2018 threshold does not track 2019.
   mechanism: >-
-    BattLeDIM selection repairs fail because calibration and event composition do not transfer.
-    Its joint-fault probe is materially better than static, but two positive observations separated
-    by a full 33-node cycle detect too slowly at low severity. This motivates parallel sequential
-    accumulators and short confirmatory leases, not another post-outcome threshold. FlockLab receiver
-    diversity is real but static-saturated across block and packet timescales.
+    Common-mode subtraction is the first cross-year structural repair: it improves held AP 55.96%,
+    recall 3.03 points and delay 28.92%, but absolute AP/FPR miss the frozen gate. Sparse confirmation
+    adds only 0.191% and age-belief is worse, so adaptive schedules are closed on this score. Test
+    invariant scoring and causal calibration before any learner. FlockLab remains static-saturated.
   decoder: >-
     Shrinkage-whitened all-node T2 is only a centralized data-sufficiency diagnostic. It does not
     prove a paid distributed decoder, and its pressure-contribution location can worsen despite
     faster detection.
   control: >-
-    Preserve K1, always-K2/K3, fit-static top-6, selective retry and native-suppression sensitivity.
-    Any burst mechanism must beat the static top-6 under the same listener budget and report every
-    per-packet ACK, switch, source TX, relay TX, sink listen and failure cost.
+    Preserve raw fixed K4, stateless common OLS, common OLS+EWMA, exact labels and all-node current
+    diagnostics. Calibration successors must use only past paid observations, retain the full 2019
+    denominator, and cannot change the injected fault scale after seeing held outcomes.
   accounting: >-
-    All pressure nodes and auxiliary SCADA channels were centrally available and unaccounted, so
-    this result is diagnostic only. No distributed-message, radio, energy, learner, role, firmware
-    or hardware claim follows from it.
+    Every selectable 2019 arm uses exactly 420,480 reports and 315,360 peer values per case. These
+    are analytic sensing/message counts, not measured bytes, radio, energy or deployment evidence.
 
 research_findings:
   - source: https://doi.org/10.1145/1090191.1080108
@@ -426,74 +427,73 @@ rejected_claims:
   - Another packet selector, lease duration or model can overcome an action-space ceiling below five percent.
   - A raw one-step-lagged hydraulic residual is an adequate causal substitute for same-step spatial evidence.
   - Four of six passing probe cases justify hidden-fault or autonomous-role claims.
+  - A 55.96% relative AP gain overrides the held-year 0/6 absolute/FPR gate.
+  - Confirmation or age-belief scheduling adds a defensible adaptive-role claim on this task.
 
 unresolved_claims:
-  - Whether train-fitted sequential evidence can recover low-severity spatial signal without leak-onset confusion.
-  - Whether a short paid confirmatory lease after a suspicious probe beats the fixed K4 cycle under identical report work.
-  - Whether an age-and-belief schedule adds value beyond accumulation alone rather than merely changing coverage.
+  - Whether a causal unlabeled calibration rule restores FPR without erasing controlled faults.
+  - Whether scale-invariant within-group contrasts preserve the cross-year ranking gain and low-severity AP.
+  - Whether the mechanism transfers beyond synthetic sensor corruption on one water-network source.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Paid-peer common-mode correction generalizes across years because it removes coherent hydraulic process response while retaining isolated sensor corruption.
-    smallest_test: Compare raw and OLS-common fixed K4 cycles on six unopened-2019 controlled tapes with frozen 2018 models, thresholds and full leak-confusion denominators.
+    hypothesis: Causal robust calibration on past paid scores repairs the 1.853x tail shift while retaining the common-mode rank gain.
+    smallest_test: Cross frozen threshold, expanding/rolling robust quantiles, and confidence-sequence-inspired threshold updates on the consumed 2019 tapes with identical scores and work.
   - rank: 2
-    hypothesis: The 0.75-current EWMA adds useful persistent state beyond stateless common-mode correction without creating stale recovery alarms.
-    smallest_test: Keep common_ols_fixed and common_ols_ewma_fixed as separate held-year arms with identical targets, reports and peer values.
+    hypothesis: Dimensionless target-versus-peer contrasts transfer better than a source-fitted OLS amplitude map when the hydraulic operating regime changes.
+    smallest_test: Compare ratio, log-gap, robust rank, and frozen OLS scores under one evaluator and report quarterly/family failures rather than selecting post-outcome winners.
   - rank: 3
-    hypothesis: Adaptive confirmation or age-belief scheduling is unnecessary unless it beats the corrected fixed cycle on every task metric under the same K4 work.
-    smallest_test: Run both causal schedules beside the fixed corrected arm; reject an adaptive-role interpretation unless the frozen dynamic gate passes.
+    hypothesis: If calibration/invariant scoring cannot meet the absolute gate, this source supports only a fault-score insight and the route should move to native faults or Örebro event coordination.
+    smallest_test: Decompose residual performance by quarter, severity and family, then rank the next dataset by native-fault labels and physical topology.
 
 current_experiment:
-  id: battledim-common-mode-fault-monitoring-2019-v1
-  stage: FROZEN_HELD_YEAR_EVALUATION
-  config: configs/tasks/battledim_common_mode_fault_monitoring.yaml
+  id: battledim-cross-year-calibration-invariance-diagnostic-v1
+  stage: CONSUMED_HELD_YEAR_ROOT_CAUSE_AND_SUCCESSOR_SELECTION
+  config: TO_BE_FROZEN_AFTER_CAUSALITY_TESTS
   primary_question: >-
-    Does the 2018-fitted paid-peer common-mode correction retain its advantage on the unopened
-    native 2019 process year, and is any adaptive schedule better than the corrected fixed cycle?
+    Is the held failure primarily correctable online calibration shift or a loss of class
+    separability, and which invariant score survives without using current unobserved values?
   paired_mechanisms:
-    - raw_fixed_and_raw_ewma_probe_controls
-    - common_ols_fixed_and_common_ols_ewma_fixed
-    - common_ols_ewma_sparse_confirmation_and_age_belief_schedules
-    - all_node_common_current_and_exact_label_diagnostics
+    - frozen_2018_threshold_and_common_ols_controls
+    - causal_expanding_and_rolling_robust_calibration
+    - ratio_log_gap_and_within_group_rank_scores
+    - current_all_node_and_exact_label_diagnostics
   invariants:
     - use consumed 2018 only and retain the existing chronological leak denominator
     - fit residual scales and fault templates on fit partitions only
     - use arm-independent bias drift and stuck tapes with clean recovery tails
     - report full-node and observed AP, interval delay/recall, recovery and leak-onset confusion
-    - fit every model threshold and trigger on consumed 2018 only; open 2019 once after commit
-    - compare all eight mechanisms in parallel; no post-outcome winner or gate retuning
+    - mark all 2019 results exploratory now that the held boundary is consumed
+    - each online update uses only prior paid observations and contamination-safe exclusions
+    - compare mechanisms in parallel; no post-outcome gate rescue
     - exact labels/current peers remain diagnostic; no learner simulator radio firmware or hardware
   metrics:
     - full_node_step_and_observed_fault_auprc_by_severity_and_family
     - interval_detection_recovery_and_family_breakdown
     - leak_onset_confusion_sample_reports_peer_values_switches_and_dwell
-  maximum_pilot_cost: One paired six-case held-year CPU matrix; no learner or open-ended sweep.
+  maximum_pilot_cost: One bounded consumed-2019 diagnostic matrix; no learner or open-ended sweep.
   expected_decision: >-
-    Advance the simplest legal mechanism only if it reaches at least five of six cases and preserves
-    nuisance/report constraints. Otherwise use the severity/family/timing decomposition to redesign
-    the observation phase or pivot to the next evidence-ranked task, rather than tuning this gate.
+    Select a successor only if the same causal rule improves FPR and absolute AP across quarters,
+    severities and families. Otherwise retain the structural score insight and pivot datasets/tasks.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-battledim-common-mode-fault-monitoring-2019-v1-20260903
   - autorole-p1r-battledim-joint-fault-signal-matrix-v1-20260903
   - autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
-  - autorole-p1r-flocklab-native-adaptive-receiver-set-pilot-v1-20260903
-  - autorole-p1r-orebro-release-spatial-contention-test-confirmation-v1-20260903
-  - autorole-p1r-battledim-multimodal-data-sufficiency-matrix-v1-20260903
-  - autorole-p1r-battledim-reporter-dropout-opportunity-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 300
-  expected_unique_contract_ids: 249
-  expected_verified_artifacts: 656
+  expected_records_after_checkpoint: 301
+  expected_unique_contract_ids: 250
+  expected_verified_artifacts: 657
 
 hard_blockers: []
 independent_work_available:
-  - Implement and test train-fitted accumulator state over the retained BattLeDIM tapes.
-  - Compare confirmation leases and age-belief scheduling in the same paired matrix.
-  - Retain Örebro native release coordination as the next independent route if causal state fails.
+  - Build causal online calibration and invariant-score diagnostics on consumed 2019.
+  - Audit native-fault datasets and topology suitability in parallel with the bounded diagnostic.
+  - Retain Örebro native release coordination if BattLeDIM remains calibration-limited.
 
 next_action: >-
-  Validate, commit and push the frozen held-year loader, common-mode mechanisms, controls and dry
-  runner. From that clean commit, open 2019 exactly once, retain all six cases and eight arms, audit
-  the whole-task gates, then either promote the narrow detector or redesign from the new failure.
+  Validate, commit and push the held-year negative. Then freeze a consumed-2019 parallel diagnostic
+  crossing causal calibration with scale-invariant group scores, retaining quarter/severity/family
+  denominators. In parallel, survey native-fault spatial datasets so another source remains ready.
