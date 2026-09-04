@@ -63,6 +63,7 @@ selection:
   gate_reference_excludes_LAB1_value_fitted_static_node_ids: true
   objective: minimum_full_field_mse
   candidate_must_not_exceed_reference_report_count: true
+  no_feasible_candidate: retain_full_matrix_and_fail_gate
   lexical_tie_break: true
   validation_selects_no_parameter_or_arm: true
 

@@ -9,12 +9,13 @@ import numpy as np
 import pytest
 import yaml
 
-from autorole.data.indoor_spatial_patterns_development import run_development_view
+from autorole.data.indoor_spatial_patterns_development import _select, run_development_view
 from autorole.data.indoor_spatial_patterns_loader import POSITIONS_M
 from autorole.data.indoor_spatial_patterns_matrix_config import (
     DEFAULT_CONFIG,
     load_development_matrix_config,
 )
+from autorole.data.indoor_spatial_patterns_reporting import DecodeResult
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +91,27 @@ def test_parallel_view_uses_fit_only_selection_and_full_validation_denominator()
     assert comparison["candidate"] == result["fit_selection"]["candidate"]
     assert comparison["reference"] == result["fit_selection"]["reference"]
     assert comparison["report_ratio"] <= 1.0
+
+
+def test_no_budget_feasible_event_arm_is_retained_as_a_fail_closed_negative() -> None:
+    rows = {
+        "periodic_round_robin__diagonal_received": DecodeResult(
+            {"full_mse": 2.0, "steady_reports": 100}
+        ),
+        "geometry_static__diagonal_received": DecodeResult(
+            {"full_mse": 3.0, "steady_reports": 100}
+        ),
+        "send_on_delta__diagonal_received": DecodeResult(
+            {"full_mse": 1.0, "steady_reports": 101}
+        ),
+        "model_innovation__diagonal_received": DecodeResult(
+            {"full_mse": 0.5, "steady_reports": 120}
+        ),
+    }
+    candidate, reference, feasible = _select(rows)
+    assert candidate == "model_innovation__diagonal_received"
+    assert reference == "periodic_round_robin__diagonal_received"
+    assert feasible == ()
 
 
 def test_dry_runner_is_source_and_write_free() -> None:

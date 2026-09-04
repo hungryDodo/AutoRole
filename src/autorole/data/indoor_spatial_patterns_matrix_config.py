@@ -113,6 +113,8 @@ def load_development_matrix_config(path: str | Path = DEFAULT_CONFIG) -> dict:
         or selection.get("objective") != "minimum_full_field_mse"
         or selection.get("gate_reference_excludes_LAB1_value_fitted_static_node_ids") is not True
         or selection.get("candidate_must_not_exceed_reference_report_count") is not True
+        or selection.get("no_feasible_candidate")
+        != "retain_full_matrix_and_fail_gate"
         or selection.get("validation_selects_no_parameter_or_arm") is not True
     ):
         raise ValueError("Indoor development selection rule changed")

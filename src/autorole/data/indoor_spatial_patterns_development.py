@@ -133,7 +133,7 @@ def _decode_matrix(
 
 def _select(
     decoded: Mapping[str, DecodeResult],
-) -> tuple[str, str]:
+) -> tuple[str, str, tuple[str, ...]]:
     references = [
         name
         for name in decoded
@@ -143,18 +143,25 @@ def _select(
         references, key=lambda name: (float(decoded[name].summary["full_mse"]), name)
     )
     maximum_reports = int(decoded[reference].summary["steady_reports"])
-    candidates = [
+    event_arms = [
         name
         for name in decoded
         if name.split("__", 1)[0] in EVENT_SELECTORS
-        and int(decoded[name].summary["steady_reports"]) <= maximum_reports
     ]
-    if not candidates:
-        raise RuntimeError("Indoor fit selection has no report-feasible event arm")
-    candidate = min(
-        candidates, key=lambda name: (float(decoded[name].summary["full_mse"]), name)
+    candidates = tuple(
+        name
+        for name in event_arms
+        if int(decoded[name].summary["steady_reports"]) <= maximum_reports
     )
-    return candidate, reference
+    # A missing feasible arm is a scientific negative result, not an execution
+    # failure.  Retain the best task-only event arm for diagnosis while the
+    # explicit feasibility check below keeps the gate fail-closed.
+    selection_pool = candidates if candidates else tuple(event_arms)
+    candidate = min(
+        selection_pool,
+        key=lambda name: (float(decoded[name].summary["full_mse"]), name),
+    )
+    return candidate, reference, candidates
 
 
 def _paired_interval(
@@ -204,6 +211,7 @@ def _comparison(
     reference_name: str,
     decoded: Mapping[str, DecodeResult],
     *,
+    fit_selection_budget_feasible: bool,
     block_steps: int,
     minimum_full_gain: float,
     minimum_common_gain: float,
@@ -225,6 +233,7 @@ def _comparison(
     full_gain = 1.0 - float(candidate["full_mse"]) / float(reference["full_mse"])
     interval = _paired_interval(candidate, reference)
     checks = {
+        "fit_selection_budget_feasible": fit_selection_budget_feasible,
         "full_gain_at_least_15_percent": full_gain >= minimum_full_gain,
         "common_unreported_gain_at_least_15_percent": (
             float(common["relative_gain"]) >= minimum_common_gain
@@ -332,7 +341,7 @@ def run_development_view(
     selection_rows = _decode_matrix(
         selection_values, model, selection_traces, block_steps=block_steps
     )
-    candidate, reference = _select(selection_rows)
+    candidate, reference, feasible_candidates = _select(selection_rows)
 
     validation_traces = _traces(
         validation, model, thresholds, geometry_nodes, information_static_nodes
@@ -348,6 +357,7 @@ def run_development_view(
         candidate,
         reference,
         validation_rows,
+        fit_selection_budget_feasible=bool(feasible_candidates),
         block_steps=block_steps,
         minimum_full_gain=float(decision["minimum_full_field_gain"]),
         minimum_common_gain=float(decision["minimum_common_unreported_gain"]),
@@ -398,6 +408,11 @@ def run_development_view(
         "fit_selection": {
             "candidate": candidate,
             "reference": reference,
+            "candidate_budget_feasible": bool(feasible_candidates),
+            "budget_feasible_event_arms": list(feasible_candidates),
+            "candidate_is_task_only_diagnostic_when_infeasible": not bool(
+                feasible_candidates
+            ),
             "rows": {name: row.summary for name, row in selection_rows.items()},
         },
         "validation": {
