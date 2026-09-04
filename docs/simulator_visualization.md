@@ -16,6 +16,21 @@ The eventual interface has two jobs:
 The browser is a view and control client. It must never reconstruct hidden truth, invent radio
 outcomes, recompute scientific metrics, or silently interpolate missing evidence.
 
+## Current readiness
+
+The user-facing system has not been implemented. Existing pieces are useful seams, not a complete
+demo backend:
+
+| Existing piece | Reusable boundary | Missing before D0 |
+|---|---|---|
+| `network_trace.py` | Ordered network-backend events | Step/cut, graph snapshots, actions, task metrics, keyframes and intervention branches |
+| `AutoRoleSimulator` | Lightweight synthetic stepping | Real transport, evaluator, accounting and acknowledged intervention semantics |
+| `SensorGraphReplayFactory` | Dataset-backed graph replay | General multi-channel forecasting adapters; its current event label is binary |
+| `CausalPhysicalEpisodeStepResult` | Pre/post-sense cuts, actions, routes, faults and three-level work accounting | One versioned public/evaluator event projection and deterministic intervention queue |
+
+D0 should wrap the final selected task runner or `CausalPhysicalEpisode`; it must not present the
+legacy lightweight simulator as the authoritative scientific execution.
+
 ## Three coordinated topology layers
 
 All layers share node identity, metric coordinates, simulation time, and a selected causal cut.
@@ -27,6 +42,11 @@ parallel planes; linked small multiples provide a less visually dense alternativ
 | Physical and sensing | Metric 2D/3D node positions, environment boundary, field/event surface, sensing footprint, ground truth where the scenario permits it, prediction and error | Native coordinates versus synthetic placement; observed values versus evaluator-only truth |
 | Communication and radio | Potential/active links, range, distance, RSSI/SNR/PDR when available, modeled link probability otherwise, channel, retries, loss and interference | Measured, replayed and modeled links use visibly different line styles |
 | Causal information flow | Messages actually sent, forwarded, delivered and consumed; payload class, age, hop path, assignment/responsibility and role-state transitions | Potential connectivity is not information flow; a delivered message is not necessarily consumed |
+
+For the information layer, `delivered`, `made actor-visible`, `consumed by a decision`, and
+`causally influential` are distinct. The default trace can assert the first three only when the
+runtime records them. Causal influence requires an explicit intervention or attribution analysis
+and is displayed as an inferred diagnostic, never inferred from mailbox membership alone.
 
 Recommended encodings are stable across scenarios: position is never changed by a graph layout;
 line width represents capacity or delivery probability, opacity represents uncertainty, animation
@@ -50,6 +70,11 @@ The main screen is deliberately diagnostic rather than decorative:
   measurements, never for a proxy without a prominent label;
 - compare mode: baseline and candidate replay the same source, topology, seed and intervention tape
   side by side with a shared playhead and a difference layer.
+
+The UI reports five different notions of speed without conflating them: simulation pacing,
+recorded-replay playback rate, simulator throughput in steps/s, task/network latency in simulated
+time, and browser FPS/skipped display frames. Changing pacing or replay speed must not change the
+logical result.
 
 Two additions are especially important for an expert demonstration:
 
@@ -97,6 +122,11 @@ Dataset import does not accept an arbitrary table and guess semantics. An adapte
 time, channel/node identity, units, missingness, split, coordinate provenance and optional link
 evidence. If coordinates are unavailable, any synthesized placement is labeled as a counterfactual
 layout and cannot be presented as a property of the source data.
+
+Before starting a run, an import preflight previews time coverage, units, node/channel roster,
+missingness and reset gaps, train/validation/test split, coordinate/link provenance, task/evaluator
+compatibility and every rejection reason. A task-specific adapter is required until the generic
+replay layer can represent the selected multi-channel objective without semantic loss.
 
 For synthetic/debug fields, use one of three explicit models:
 
@@ -146,7 +176,8 @@ Activation requires all of the following:
 - a frozen physical/sensing/radio interpretation for that task;
 - stable causal timing and requested/realized/physical accounting fields;
 - deterministic replay for one candidate and one strong matched baseline; and
-- an explicit owner decision that UI work now has higher value than the next scientific pilot.
+- `ACTIVE_RESEARCH_STATE.yaml` marks D0 as the highest-value current engineering task after those
+  scientific conditions pass.
 
 ## Acceptance and non-goals
 
