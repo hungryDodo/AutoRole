@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T02:06:00-07:00"
+updated_at: "2026-09-04T01:49:00-07:00"
 status: ACTIVE
-phase: P1R_EXATHLON_HELD_TIMESTAMP_REPAIR_PREFROZEN
+phase: P1R_EXATHLON_HELD_TRANSFER_DIAGNOSED
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 67833f0f916df1ea29fda676ebf4b437f162ee2d
+head_at_state_update: d642b0f7cd30efc6df7e5b306afafc89f25464ee
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -20,8 +20,9 @@ active_thesis: >-
   direct system-max stochastic q99 repair now reaches mean AUPRC 0.693, system FPR 0.922%, 2/2
   recall and zero delay on the consumed development pair. Peer protection preserves more ranking
   but misses system FPR, while frozen Page/CUSUM collapses. The system-level mechanism is selected
-  for a four-trace value-held evaluation. Its first attempt stopped before any arm at an exact
-  duplicate-timestamp source condition; a timestamp-only fail-closed repair is now prefrozen.
+  across four repaired value-held traces: AP is 0.710-0.823, FPR 0.280%-0.612% and recall 24/24.
+  The frozen strict gate still fails because 0.17-0.50 second delay regressions leave only 1/4
+  whole-arm wins. The next target is sequential delay control, not a blind representation swap.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -42,13 +43,13 @@ operating_method:
     never force-push, rewrite remote history, publish a release or delete a remote branch.
 
 latest_decisions:
-  exathlon_system_robust_calibration_development:
-    status: SYSTEM_LEVEL_STOCHASTIC_CALIBRATION_SELECTED_FOR_HELD_FREEZE
-    evidence: {id: autorole-p1r-exathlon-system-robust-calibration-development-v1-20260904, raw: outputs/p1r_exathlon/exathlon_system_robust_calibration_development_v1.json, sha256: 307bf72889a62ebd95b9b7d3fdc97ca9629e9fc5b21cedcd016f47e56454bbfa, commit: 2450551460897ff6961c3a7104fc64c43a8801e1}
-    matrix: {cases: 2, representations: 2, mechanisms: 9, case_rows: 36, time_blocks: 144}
-    selected: {representation: causal_ewma_low_idle_alpha010, mechanism: stochastic_system_max_q99_eta005, mean_auprc: 0.692647, pooled_system_fpr: 0.009223, recall: 1.0, delay_s: 0.0}
-    alternatives: {one_sided_system_stochastic_auprc: 0.684219, peer_ewma_auprc: 0.816810, peer_ewma_fpr: 0.027508, page_ewma_fpr: 0.960680}
-    insight: Directly calibrating the operational system-max statistic repairs FPR; peer dependence defeats independence-only familywise correction, and unreset Page accumulation mismatches this nonstationary trace.
+  exathlon_cpu_contention_held_value_transfer:
+    status: TASK_SIGNAL_PRESENT__STRICT_WHOLE_ARM_TRANSFER_GATE_FAILED_ON_DELAY
+    evidence: {id: autorole-p1r-exathlon-cpu-contention-held-value-evaluation-v2-20260904, raw: outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v2.json, sha256: 9a8d1bd7455a85cdd126cacd83c712002fbcbe0f9eed5d8852d10d26551dcf91, commit: d642b0f7cd30efc6df7e5b306afafc89f25464ee}
+    matrix: {cases: 4, arms: 9, case_rows: 36, time_blocks: 144, target_intervals: 24}
+    candidate: {mean_auprc: 0.763666, pooled_system_fpr: 0.004179, recall: 1.0, delay_s: 2.666667, whole_arm_wins: 1}
+    controls: {rolling_system_auprc: 0.671402, rolling_delay_s: 2.625, mean_coverage_auprc: 0.719273, mean_coverage_delay_s: 2.458333, privileged_signal_auprc: 0.974042}
+    insight: Candidate AP/FPR wins all four cases and 14/16 or 15/16 blocks versus primary controls, but exact no-tolerance delay noninferiority fails three cases by 0.17-0.50 s; preserve STOP and target ARL-controlled sequential delay.
   orebro_held_condition_confirmation:
     status: STOP_AND_DIAGNOSE_HELD_CONDITION_FAILURE
     evidence_id: autorole-p1r-orebro-release-spatial-contention-test-confirmation-v1-20260903
@@ -450,28 +451,28 @@ rejected_claims:
   - A frozen unreset Page/CUSUM statistic repairs nonstationary CPU-contention monitoring; its system FPR is 96.07% and recovery delay 1593.5 s.
 
 unresolved_claims:
-  - Whether the selected EWMA system-max stochastic calibrator transfers after the timestamp-only repair to the four now-opened large CPU-contention traces.
+  - Whether a commissioning-fit multivariate sequential detector can preserve the system FPR and improve interval delay without held-value tuning.
   - Whether a surviving centralized system statistic can later be reproduced through bounded paid messages without losing its advantage.
   - Whether process-local Spark telemetry exposes failure information that raw physical-node CPU idle omits.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: The selected system-max stochastic mechanism transfers across applications and multiple CPU-contention intervals because it fixes the alarm-level objective rather than fitting an app-specific threshold.
-    smallest_test: Freeze the selected representation, eta and complete control roster, then evaluate all four official large CPU-contention traces once.
+    hypothesis: Sequential evidence accumulation over causal local tail probabilities can remove isolated one-second delay losses while directly controlling the system alarm rate.
+    smallest_test: Compare robust multivariate CUSUM, e-process tail aggregation and the frozen stochastic max in one paired consumed-data matrix with a fixed FPR budget.
   - rank: 2
-    hypothesis: The apparent improvement is driven by smoothing or two development traces rather than system-level calibration.
-    smallest_test: Require candidate gains versus both EWMA nodewise and one-sided system-level controls on each held application and time block.
+    hypothesis: The remaining delay is caused by global max threshold adaptation rather than EWMA representation, because the representation ablation checks all pass.
+    smallest_test: Hold EWMA scores fixed and decompose alarm-threshold state, persistence and post-alarm reset under identical intervals.
   - rank: 3
-    hypothesis: If held system FPR or task ranking fails, multivariate robust sequential detection is needed rather than more quantile parameters.
-    smallest_test: Preserve the held failure and pivot to a commissioning-fit multivariate ARL-controlled detector; do not tune eta on held traces.
+    hypothesis: A one-bit per-node tail/evidence message can reproduce the useful centralized max statistic with bounded cost before any role mechanism is necessary.
+    smallest_test: After selecting a sequential statistic on development-only data, replay an explicit paid OR/max aggregation against the centralized ceiling.
 current_experiment:
   id: exathlon-cpu-contention-held-four-trace-evaluation
-  stage: TIMESTAMP_ONLY_INFRASTRUCTURE_REPAIR_PREFROZEN
+  stage: COMPLETED_STRICT_GATE_FAILED_DIAGNOSIS_ACTIVE
   config: {path: configs/tasks/exathlon_cpu_contention_held_value_evaluation.yaml, sha256: 4658d395053945cc80b406e00086696d07986ebbcbc402bd6028fa139010c587}
-  result: {path: outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v2.json, status: absent, fresh: repaired_value_held_not_label_held}
+  result: {path: outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v2.json, status: retained, fresh: repaired_value_held_not_label_held}
   parent_result: outputs/p1r_exathlon/exathlon_system_robust_calibration_development_v1.json
   primary_question: >-
-    Does the pre-value-frozen EWMA system-max stochastic q99 mechanism retain task ranking,
-    system false-alarm control and delay after a timestamp-only infrastructure repair?
+    Which causal sequential statistic preserves the transferred AP/FPR improvement while removing
+    the one-second interval-delay losses under the same consumed-data evaluation semantics?
   design_axes: [selected_system_stochastic, strong_node_and_system_controls, four_held_trace_values]
   invariants:
     - selection, representation, eta, controls and gate frozen before any large trace value download
@@ -479,22 +480,21 @@ current_experiment:
     - labels were already seen, so this is value-held transfer rather than fully fresh confirmation
   maximum_pilot_cost: Four fixed official traces, one selected candidate plus strong controls, single threaded; no parameter tuning or learner.
   expected_decision: >-
-    Promote only on stable per-trace task/FPR/delay transfer; otherwise preserve the failure and pivot
-    to multivariate ARL-controlled change detection without reopening eta or representation selection.
-
+    Frozen decision is STOP: 1/4 strict whole-arm wins despite strong AP/FPR transfer. Preserve it,
+    research ARL-controlled sequential alternatives and compare distinct mechanisms in parallel.
 latest_decisive_evidence_ids:
+  - autorole-p1r-exathlon-cpu-contention-held-value-evaluation-v2-20260904
   - autorole-p1r-exathlon-system-robust-calibration-development-v1-20260904
   - autorole-p1r-exathlon-cpu-contention-signal-matrix-v1-20260904
   - autorole-p1r-exathlon-robust-quantile-exploratory-v1-20260904
   - autorole-p1r-battledim-robust-quantile-diagnostic-v1-20260903
   - autorole-p1r-battledim-online-calibration-diagnostic-v1-20260903
   - autorole-p1r-battledim-common-mode-fault-monitoring-2019-v1-20260903
-  - autorole-p1r-battledim-joint-fault-signal-matrix-v1-20260903
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 306
-  expected_unique_contract_ids: 255
-  expected_verified_artifacts: 662
+  expected_records_after_checkpoint: 307
+  expected_unique_contract_ids: 256
+  expected_verified_artifacts: 663
 hard_blockers: []
-independent_work_available: [commit_and_push_timestamp_repair, run_repaired_held_evaluation_once, audit_root_cause_and_pivot]
-next_action: Commit and push the timestamp-only adapter repair, verify the output remains absent, then execute the unchanged frozen mechanism matrix once and audit every row before selecting the next route.
+independent_work_available: [research_sequential_detection, build_parallel_consumed_data_mechanism_matrix, design_paid_one_bit_aggregation]
+next_action: Index and push the held STOP, survey primary sequential and distributed detection methods, then implement one paired consumed-data pilot comparing at most three distinct ARL/FPR-controlled mechanisms before any new evaluation boundary.
