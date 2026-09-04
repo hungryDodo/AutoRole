@@ -1,0 +1,115 @@
+schema: autorole.room_climate_task_domain_audit
+schema_version: 1
+id: room_climate_task_domain_audit_v1
+date: 2026-09-04
+output_json: outputs/p1r_room_climate/room_climate_task_domain_audit_v1.json
+
+question: >-
+  Did the one-byte Room Climate mechanisms fail because sparse evidence is intrinsically weak,
+  because the prior evaluator demanded instantaneous transitions unlike the source study, or
+  because a decoder fitted in Location A does not transfer to the physically different Location B?
+
+parent:
+  result: outputs/p1r_room_climate/room_climate_residual_burst_factorial_v1.json
+  sha256: aa2a547700a05fccb762549869e8c7a63ecee75c8124100c2d4f6929bd2e596a
+  config: configs/tasks/room_climate_residual_burst_factorial.yaml
+  config_sha256: 4c63ac198bb2bdd7b73a8356d64d8d6868490a82062caae6ebcc84afdd9634b7
+  event_code_config: configs/tasks/room_climate_event_code_selector_factorial.yaml
+  event_code_config_sha256: f62d0f0e996abf2de53ebdf26944358c48e5691fc03666d02cc8bdb18f7e682a
+  reporting_config: configs/tasks/room_climate_native_reporting_matrix.yaml
+  reporting_config_sha256: b23cecd69b9b9d5b8518733e92abb3b23577ef1690eecf67989cf86581e13fd7
+
+source:
+  dataset_id: room_climate
+  repository_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3
+  development_locations: [A, B]
+  held_location_C_opened: false
+  rights: internal_noncommercial_research_pending_publication_rights_review
+
+split:
+  A_model_fit: {location: A, measurement_ids: 1-30}
+  A_threshold_select: {location: A, measurement_ids: 31-40}
+  A_validation: {location: A, measurement_ids: 41-60}
+  B_cross_location_all: {location: B, measurement_ids: 1-44}
+  B_local_model_fit: {location: B, measurement_ids: 1-24}
+  B_local_threshold_select: {location: B, measurement_ids: 25-32}
+  B_local_evaluation: {location: B, measurement_ids: 33-44}
+  held_evaluation: {location: C, measurement_ids: 1-40, opened: false}
+  reset_unit: complete_measurement_file
+
+fixed_trace:
+  report_rate: 0.16
+  payload_bytes_per_report: 1
+  mechanisms:
+    - {representation: signed_delta_int4x2, schedule: periodic}
+    - {representation: signed_delta_int4x2, schedule: stateless_innovation}
+    - {representation: signed_delta_int4x2, schedule: persistent_burst_30s}
+    - {representation: signed_ewma_residual_int4x2, schedule: periodic}
+    - {representation: signed_ewma_residual_int4x2, schedule: persistent_burst_30s}
+  trace_rule: >-
+    Rebuild the exact parent residual bases, fit-only codebooks and trigger thresholds, then replay
+    the frozen 16-percent token bucket. Window and decoder comparisons never change report rows,
+    payload bytes, local reads or scheduler state.
+
+task_boundary:
+  stable_trailing_window_seconds: [0, 60, 180]
+  eligibility: >-
+    A row is eligible only after the complete trailing duration exists in the measurement and the
+    occupancy label has remained constant throughout that duration. Labels affect fit/evaluation
+    membership only; they never enter causal sink features or reporting actions.
+  zero_second_semantics: every native row, retained for exact comparability with the parent
+  report_excluded_and_retained_rows: true
+  source_alignment_status: >-
+    This is a causal sensitivity analysis of the source paper's class-pure time-window boundary.
+    It does not reproduce the paper's per-sensor descriptors, 30-second window stride,
+    participant folds or feature selection.
+
+decoder_protocols:
+  A_trained:
+    fit: A_model_fit
+    threshold_select: A_threshold_select
+    final_fit: A_model_fit_plus_A_threshold_select
+    score: [A_validation, B_cross_location_all, B_local_evaluation]
+  B_local_chronological_diagnostic:
+    fit: B_local_model_fit
+    threshold_select: B_local_threshold_select
+    final_fit: B_local_model_fit_plus_B_local_threshold_select
+    score: B_local_evaluation
+    selectable: false
+    interpretation: Isolate sink-decoder domain shift on exactly the same B33-44 traces and rows.
+
+model:
+  probability_clip: [1.0e-6, 0.999999]
+  threshold_grid: [0.10, 0.80, 0.02]
+  maximum_fit_rows_per_measurement: 1024
+  ridge: 0.01
+  maximum_iterations: 30
+  convergence_tolerance: 1.0e-7
+
+diagnostic_thresholds:
+  primary_mechanism: signed_ewma_residual_int4x2__persistent_burst_30s__rate_0.16
+  secondary_post_outcome_diagnostic: signed_delta_int4x2__persistent_burst_30s__rate_0.16
+  material_absolute_macro_ap_difference: 0.05
+  task_boundary_comparison: zero_seconds_to_180_seconds
+  domain_comparison: A_trained_to_B_local_on_identical_B33_44
+  no_mechanism_selection_from_this_consumed_AB_diagnostic: true
+
+literature_basis:
+  - title: Privacy Implications of Room Climate Data
+    url: https://www.wim.uni-mannheim.de/media/Lehrstuehle/wim/ths/STAFF/mueller.christian/esorics2017_privacy_room_climate.pdf
+    supported_facts: >-
+      The study uses 60, 90, 120, 150 and 180 second windows, excludes windows mixing activities,
+      reports best accuracy at 180 seconds, trains each physically different location separately,
+      and reports that most cross-location occupancy results were not significant.
+    consequence: >-
+      Separate task timing from cross-location decoder fitting before attributing failure to the
+      reporting mechanism or opening held Location C.
+
+limits:
+  expected_mechanisms: 5
+  expected_windows: 3
+  maximum_decoder_fits: 30
+  numerical_threads: 1
+  no_location_C_access: true
+  no_model_training_beyond_grouped_ridge_diagnostic: true
+  no_simulator_firmware_hardware_visualization_or_role_claim: true

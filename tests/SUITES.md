@@ -189,6 +189,13 @@ stateless versus persistent reporting, received-mark-only sink history, and a no
 Its A/B factorial is explicit development evidence; it cannot open Location C or establish radio,
 energy, role, firmware, hardware, or deployment claims.
 
+The Room Climate task/domain tests replay five frozen one-byte mechanisms while crossing the
+instantaneous target with 60- and 180-second class-pure causal trailing windows. They separately
+compare an A-trained decoder with a chronological B-local diagnostic on the identical B33-44 rows,
+preserve all report traces and full work, report every excluded row, and keep Location C unopened.
+This is a consumed-development sensitivity analysis, not a reproduction of the source paper's
+participant folds or evidence for selecting a mechanism.
+
 The spatial-event opportunity unit tests use synthetic fixtures to lock train-only robust
 calibration, reserved-test poison invariance, native-coordinate density interventions, seeded
 moving-Gaussian truth, the next-step causal decision cut, wrong-coordinate and illegal-oracle
