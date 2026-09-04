@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T03:34:06-07:00"
+updated_at: "2026-09-04T03:49:18-07:00"
 status: ACTIVE
-phase: P1R_ROOM_CLIMATE_PARALLEL_MATRIX_IMPLEMENTED
+phase: P1R_ROOM_CLIMATE_EVENT_DECODER_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 120bbe940626e86a19669568cb3b09633a81b977
+head_at_state_update: ab0a20a7ddf2046e1c5fdecff829039c56b0e527
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -20,10 +20,11 @@ active_thesis: >-
   direct system-max stochastic q99 repair now reaches mean AUPRC 0.693, system FPR 0.922%, 2/2
   recall and zero delay on the consumed development pair. Peer protection preserves more ranking
   but misses system FPR, while frozen unreset Page/CUSUM collapses. A six-trace root-cause matrix
-  identifies alarm-state carryover and EWMA inertia. A new Room Climate source boundary then exposed
-  the next data-layer issue before any mechanism: 104 A/B measurements contain 418,927 valid native
-  rows and 214 binary occupancy transitions, but nodes arrive asynchronously every about 3.99 s.
-  Adaptive reporting on that immutable schedule is valid; simultaneous choose-any-node replay is not.
+  identifies alarm-state carryover and EWMA inertia. Room Climate then exposed asynchronous native
+  sensing and a real event-reporting signal: reset-Page reached macro AP 0.7595 on A validation and
+  0.6275 on B with 16.3%/15.6% reporting, versus periodic 0.7220/0.4075 at 24.9%. The A interval
+  crosses zero and B transition recall regresses, so the gate fails. The failed myopic
+  oracle sent zero packets because an all-report decoder scored off-policy reports incorrectly; this invalidates saturation and motivates timing/content decoder co-design.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -453,19 +454,19 @@ unresolved_claims:
   - Whether process-local Spark telemetry exposes failure information that raw physical-node CPU idle omits.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A real occupancy transition changes which spatial room-climate node is informative, leaving action-space and causal information-gain headroom over the fit-best fixed node.
-    smallest_test: Run one paired A/B root-cause matrix with fixed, periodic, reset-Page, state-space information-gain, matched direct and illegal action-oracle mechanisms.
+    hypothesis: Page helps mainly because state-dependent packet timing is an implicit task feature, while the current sink wrongly treats no-transmission as ordinary missing data.
+    smallest_test: Replay the exact Page trace with timing-only, payload-only, full, randomized-timing and periodic rows under separately fit event-aware decoders.
   - rank: 2
-    hypothesis: If dynamic selection fails, the cause is static spatial saturation or cross-location feature shift rather than selector capacity.
-    smallest_test: Decompose all-node, best-fixed, action-oracle, causal-global and legal-selector gaps with identical decoder and complete-measurement denominators.
+    hypothesis: A decoder co-designed with a local likelihood/innovation gate can preserve the A/B signal while using no more work than the strongest whole direct reference.
+    smallest_test: Fit a bounded joint local gate and additive class-logit payload on A1-30, select on A31-40, then score unchanged on A41-60 and B.
   - rank: 3
-    hypothesis: Reset-fast Page and state-space information gain capture complementary transition and uncertainty signals under one-sample-per-time budgets.
-    smallest_test: Compare their paired rows and reset factorial before considering a combined mechanism; do not add a hybrid unless each has distinct surviving cases.
+    hypothesis: The apparent B gain is decoder/domain-shift compensation rather than spatial responsibility; node identity should remain an ablation until it has incremental value.
+    smallest_test: Factor packet timing, payload values, node identity and fit-versus-shared decoder while retaining every native row and report event.
 current_experiment:
   id: room-climate-native-reporting-root-cause
-  stage: PARALLEL_MECHANISMS_VALIDATED_PRE_RUN
+  stage: MATRIX_COMPLETED_EVENT_DECODER_SUCCESSOR_PENDING
   config: {path: configs/tasks/room_climate_native_reporting_matrix.yaml, source_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3, source_tree: f621280ffeec53a79b56fb16769546adeba19c3e}
-  result: {path: null, parent: outputs/p1r_room_climate/room_climate_source_readiness_v1.json, held_location_C_opened: false}
+  result: {path: outputs/p1r_room_climate/room_climate_native_reporting_matrix_v1.json, sha256: 7754100dd90f650e1811faf21424beb6797e17dc76d26da0c39f9b005edb8ee0, held_location_C_opened: false}
   parent_result: outputs/p1r_exathlon/exathlon_sequential_root_cause_development_v1.json
   primary_question: >-
     Does native spatial occupancy sensing have real action opportunity, and can a causal budgeted
@@ -478,10 +479,10 @@ current_experiment:
     - outcome-aware action oracle is diagnostic only and never admission eligible
   maximum_pilot_cost: Locations A/B only, one thread, five legal mechanisms plus one illegal ceiling, no open sweep, simulator, firmware, hardware or visualization.
   expected_decision: >-
-    First separate source/task suitability, action opportunity, causal information, decoder fairness
-    and selector capacity on A/B. Open C exactly once only if a legal A/B mechanism clears the frozen
-    task/work gate; otherwise use the diagnosed failure layer to select the next research direction.
+    Preserve the failed gate and replace the invalid zero-report oracle with a timing/content
+    factorial and event-aware decoder. Open C only if a frozen legal whole arm later clears A/B.
 latest_decisive_evidence_ids:
+  - autorole-p1r-room-climate-native-reporting-matrix-v1-20260904
   - autorole-p1r-room-climate-source-readiness-v1-20260904
   - autorole-p1r-exathlon-sequential-root-cause-development-v1-20260904
   - autorole-p1r-exathlon-cpu-contention-held-value-evaluation-v2-20260904
@@ -489,12 +490,11 @@ latest_decisive_evidence_ids:
   - autorole-p1r-exathlon-cpu-contention-signal-matrix-v1-20260904
   - autorole-p1r-exathlon-robust-quantile-exploratory-v1-20260904
   - autorole-p1r-battledim-robust-quantile-diagnostic-v1-20260903
-  - autorole-p1r-battledim-online-calibration-diagnostic-v1-20260903
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 309
-  expected_unique_contract_ids: 258
-  expected_verified_artifacts: 665
+  expected_records_after_checkpoint: 310
+  expected_unique_contract_ids: 259
+  expected_verified_artifacts: 666
 hard_blockers: []
-independent_work_available: [run_parallel_room_climate_mechanisms, diagnose_task_oracle_decoder_gaps, research_adaptive_sampling_controls]
-next_action: Commit and push the validated matrix, run it once from the clean commit on A/B, diagnose the first data/task/opportunity/decoder/selector failure layer, and keep location C closed unless the frozen gate passes.
+independent_work_available: [timing_content_factorial, event_aware_decoder, stronger_action_opportunity_diagnostic]
+next_action: Commit the matrix evidence, then freeze and run one A/B timing-versus-payload factorial with an event-aware no-transmission decoder; do not open C or add capacity before locating the Page gain.
