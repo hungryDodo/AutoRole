@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T23:44:51-07:00"
+updated_at: "2026-09-04T00:16:45-07:00"
 status: ACTIVE
-phase: P1R_EXATHLON_SEMANTIC_REPAIR_PREFROZEN
+phase: P1R_EXATHLON_FEATURE_TASK_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: f35bd8abea5ca5fbf094def9540c45833764727d
+head_at_state_update: 1a7fd524f19dddc700dcb49f3295879686bc7fe1
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -27,6 +27,10 @@ active_thesis: >-
   from 0.525% to 0.740%. Hard rejection collapses to 35.72% FPR; label-excluded/clean-twin rows show
   both fault contamination and finite-window dynamics matter. This is a strong consumed-data
   calibration mechanism, not yet fresh transfer, native-fault, distributed-role or deployment evidence.
+  Its first independent Exathlon transfer passed 0/6, but two privileged clean-history controls also
+  stayed near prevalence (mean AUPRC 0.139/0.136). The demonstrated failure is raw CPU-idle as a
+  process-failure signal, not stochastic calibration. The next matrix therefore crosses task-aligned
+  CPU contention and process-local telemetry with all calibration mechanisms under matched cuts.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -415,6 +419,8 @@ supported_claims:
   - Fit-static top-6 retains 7.461% task gain and 78.77% of full-K2 absolute benefit with only 408 extra listen windows; per-source gain transfers with Pearson 0.8463.
   - Causal block reassignment adds only 1.000% over fit-static and the full-suffix block oracle only 2.882%, closing block-timescale dynamic allocation.
   - The exact same-budget per-packet receiver oracle adds only 4.062% over static top-6, while the best ACK lease adds 0.052%; dynamic packet assignment is opportunity-limited across both time scales.
+  - Exathlon raw CPU-idle process-failure monitoring is task-unsuitable: the frozen candidate passed 0/6 and even full-trace non-anomalous calibration reached only 0.1359 mean AUPRC.
+  - The Exathlon negative is a feature/task root cause, because five traces are near prevalence and both driver-failure traces have target score medians below healthy medians.
 
 rejected_claims:
   - A failed hand-written detector implies no causal headroom.
@@ -437,52 +443,42 @@ rejected_claims:
   - Four of six passing probe cases justify hidden-fault or autonomous-role claims.
   - A 55.96% relative AP gain overrides the held-year 0/6 absolute/FPR gate.
   - Confirmation or age-belief scheduling adds a defensible adaptive-role claim on this task.
+  - Failure of raw CPU-idle on Exathlon process failures rejects the stochastic quantile mechanism.
 
 unresolved_claims:
-  - Whether the frozen per-node stochastic quantile transfers in an exploratory, label-informed Exathlon task after the unopened v1 boundary failed structural preflight.
-  - Whether any failure is caused by absent CPU-idle task signal, source drift, fault contamination, or the update rule itself.
+  - Whether the frozen stochastic quantile transfers when Exathlon node CPU-idle is paired with its native CPU-contention cause.
+  - Whether process-local Spark telemetry exposes failure information that raw physical-node CPU idle omits.
+  - Whether official causal first-difference semantics, rather than raw levels, materially change the task signal.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: The frozen per-node magnitude-independent quantile is a reusable calibration mechanism rather than a BattLeDIM controlled-fault artifact.
-    smallest_test: Run its exact eta0.20/persistence1 rule on six predeclared Exathlon process-failure traces against frozen and rolling q99 controls.
+    hypothesis: The independent failure is task-feature mismatch; CPU contention directly perturbs node CPU idle and should restore a nontrivial ceiling.
+    smallest_test: Run the unchanged parallel calibration matrix on the two small official CPU-contention traces before acquiring the four large traces.
   - rank: 2
-    hypothesis: If transfer fails, a privileged label-excluded history will separate calibration contamination from an unsuitable CPU-idle task signal.
-    smallest_test: Include the diagnostic in the same pass while forbidding it from selection or claims.
+    hypothesis: Process failures are visible in process-local counters or causal differences but not raw CPU-idle levels.
+    smallest_test: In the same matched pass, compare source-predeclared raw and first-difference node CPU idle plus executor availability/activity diagnostics without outcome-tuned features.
   - rank: 3
-    hypothesis: A positive result supports only a narrow distributed-monitoring calibration route until paid reporting and responsibility adaptation add value.
-    smallest_test: Preserve identical all-node observation work now; add no role, radio, energy, or deployment claim.
+    hypothesis: If task-aligned telemetry still lacks a ceiling, Exathlon is unsuitable for this mechanism and another native multi-node source is required.
+    smallest_test: Require privileged signal separation before changing calibration capacity; otherwise close this source and search official native-fault corpora.
 current_experiment:
-  id: exathlon-robust-quantile-exploratory-v1
-  stage: PREFROZEN_AFTER_STRUCTURAL_ONLY_DATA_CHECK
-  config: configs/tasks/exathlon_robust_quantile_exploratory.yaml
-  result: {path: outputs/p1r_exathlon/exathlon_robust_quantile_exploratory_v1.json, status: absent, fresh: false}
+  id: exathlon-feature-task-root-cause-matrix-v1
+  stage: RESEARCH_AND_STRUCTURAL_PREFLIGHT
+  parent_result: outputs/p1r_exathlon/exathlon_robust_quantile_exploratory_v1.json
   primary_question: >-
-    Does the frozen BattLeDIM per-node stochastic q99 update transfer to a separate four-node
-    system, and if not, is the cause missing task signal, drift, contamination, or update dynamics?
-  paired_mechanisms:
-    - frozen_commissioning_and_rolling_node512_q99_references
-    - exact_frozen_stochastic_per_node_eta020_and_global_eta005_rules
-    - hard_reject_and_winsor_cap2_contamination_controls
-    - privileged_label_excluded_rolling_history_diagnostic
+    Does task-aligned node contention or process-local telemetry restore a real anomaly signal under
+    the same parallel calibrators, separating data/task mismatch from calibration transfer failure?
+  design_axes: [task_and_feature_signal, causal_representation, calibration_mechanism]
   invariants:
-    - exact six app1-through-app6 process-failure archives selected from metadata before data open
-    - exact four node CPU idle fields predefined by the source authors feature bundle
-    - preserve timestamp gaps and use a 300-second prefix preceding every official interval
-    - all legal thresholds use only strictly prior scores and never labels
-    - no tuning feature selection or dropped case after opening values or ground truth
-    - every mechanism sees identical timestamps nodes scores labels and observation work
-    - no spatial radio role energy latency firmware hardware or deployment claim
-  metrics:
-    - full_trace_system_auprc_and_event_interval_recall
-    - full_denominator_censored_detection_and_recovery_delay_and_false_positive_rate
-    - per_node_distribution_shift_threshold_inflation_and_equal_time_block_stability
-  maximum_pilot_cost: One single-threaded pass over six fixed traces and eight mechanisms; no learner or sweep.
+    - same timestamps labels commissioning cut and full denominators within each task
+    - all legal thresholds use strictly prior observations and identical update opportunities
+    - all mechanism and representation rows retained; no post-outcome feature or case selection
+    - privileged diagnostics establish signal only and never enter the legal gate
+  maximum_pilot_cost: Two small CPU-contention traces plus existing six process traces in one single-threaded matrix; no learner or sweep.
   expected_decision: >-
-    Promote only if the frozen candidate beats both frozen and rolling references by at least ten
-    percent AP in at least five cases, meets absolute recall/FPR/delay gates, and passes aggregate.
-    Otherwise diagnose source signal versus contamination before revising the mechanism.
+    Continue Exathlon only if a task-aligned representation establishes separation beyond prevalence;
+    promote no calibration mechanism until it also survives matched FPR, recall and delay controls.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-exathlon-robust-quantile-exploratory-v1-20260904
   - autorole-p1r-battledim-robust-quantile-diagnostic-v1-20260903
   - autorole-p1r-battledim-online-calibration-diagnostic-v1-20260903
   - autorole-p1r-battledim-common-mode-fault-monitoring-2019-v1-20260903
@@ -490,9 +486,9 @@ latest_decisive_evidence_ids:
   - autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 303
-  expected_unique_contract_ids: 252
-  expected_verified_artifacts: 659
+  expected_records_after_checkpoint: 304
+  expected_unique_contract_ids: 253
+  expected_verified_artifacts: 660
 hard_blockers: []
-independent_work_available: [implement_exathlon_adapter, validate_task_signal, execute_parallel_calibration_pilot]
-next_action: Commit the disclosed semantic repair before outcome analysis, implement the strict adapter and paired root-cause matrix, then run focused tests and the bounded pilot.
+independent_work_available: [download_two_small_cpu_contention_traces, freeze_feature_task_matrix, execute_bounded_parallel_pilot]
+next_action: Commit and push the audited process-failure evidence, then acquire only app3/app5 CPU-contention traces and freeze a matched feature-task root-cause pilot before outcomes.
