@@ -23,6 +23,10 @@ Sample00-fit/Sample01-validation versus unopened Sample02--05 LAB2 boundary. It 
 bytes and offline plan paths: it never downloads real data, opens the held deployment, or establishes
 a fresh, radio, energy, multihop, deployment, learner, role, or confirmatory claim.
 
+The Indoor Spatial Patterns loader integration test uses synthetic MAT-v5 and XLSX fixtures to lock
+the observed 13-column schema, MATLAB column-major order, exact timestamp workbook layout, published
+coordinates, and fail-closed schema drift. It does not open local source files or any held outcomes.
+
 The Beijing opportunity unit tests lock range-bounded archive decoding, the unopened final-year
 boundary, train-fitted state-space updates, exact-K selector cuts, local-prefix causality, matched
 selector/decoder replay, legacy-result reproduction, and a non-writing CLI. The retained audit may

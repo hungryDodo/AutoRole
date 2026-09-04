@@ -177,6 +177,7 @@ INTEGRATION_TESTS := \
 	tests/test_causal_physical_episode.py \
 	tests/test_causal_physical_episode_guards.py \
 	tests/test_data_replay.py \
+	tests/test_indoor_spatial_patterns_loader.py \
 	tests/test_parallel_env.py \
 	tests/test_continuous_role_trajectory.py \
 	tests/test_deployable_evidence_pareto.py \
