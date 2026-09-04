@@ -1,21 +1,22 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T18:03:26-07:00"
+updated_at: "2026-09-03T18:18:51-07:00"
 status: ACTIVE
-phase: P1R_NATIVE_PACKET_SEMANTICS_ROOT_CAUSE
+phase: P1R_RECEIVER_DRIVEN_OPPORTUNISTIC_PILOT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 692c9a46e9924dc33baa3a474c60f31f65f6371d
+head_at_state_update: c1b17c55e96addabadd4e75c8ef9eead3f051caf
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
   compute, sleep, or persistent responsibility. A fully paired BattLeDIM sequence now rejects
   instantaneous selection, scalar persistence, omitted native channels, and obvious permanent
-  reporter replacement as standalone repairs. The FlockLab audit then found a data-semantics
-  mismatch: public archives contain ordered 100-packet reception streams, while the retained
-  adapter reduced them to PRR and downstream pilots sampled iid Bernoulli probes. The current
-  experiment repairs that boundary and compares 36 second-hop and 24 broadcast/report mechanisms
-  together. It asks whether residual opportunity is recoverable from paid native feedback or is
-  blocked by partial first-hop visibility before choosing a learner or persistent controller.
+  reporter replacement as standalone repairs. The native FlockLab matrix then proved that the
+  public 100-packet streams are burst-correlated and that a 32-transmission centralized feedback
+  controller recovers only 0.663% while an exact both-hop diagnostic retains 12.263% headroom.
+  The next paired pilot tests a structurally different mechanism: a source broadcast is heard by
+  K=1/2/3 candidate relays and the highest-priority actual receiver forwards. This moves the
+  decision to the observation site and tests whether receiver diversity removes the first-hop
+  reporting bottleneck, while separately charging extra listening, forwarding and coordination.
 
 operating_method:
   mechanism_parallelism: >-
@@ -194,6 +195,22 @@ latest_decisions:
       nuisance costs are relaxed. Fit-to-validation spare value and subset-specific detector
       calibration do not transfer together. Close this exact replacement task instead of swapping
       another spare heuristic; hidden corruption discrimination remains a distinct future question.
+  flocklab_native_packet_semantics:
+    status: REWORK_PARTIAL_FEEDBACK_TWO_HOP_ACQUISITION
+    evidence_id: autorole-p1r-flocklab-native-packet-semantics-matrix-v1-20260903
+    raw_result: outputs/p1r_flocklab/flocklab_native_packet_semantics_matrix_v1.json
+    raw_sha256: 0a17487de2ad9a941dff5c10f99a4076c6d946ad42acaffcd10ae5f42d9de9d9
+    execution_commit: c1b17c55e96addabadd4e75c8ef9eead3f051caf
+    matrix: {two_stage_variants: 36, broadcast_report_variants: 24, validation_tests: 100, paired_packet_phases: 6}
+    native_dependence: {december_prefix_suffix_pearson: 0.989169, transition_to_iid_ratio: 0.7582548}
+    selected_joint: {loss: 0.29759678, gain_over_strong_reference: 0.006626, cases_at_5_percent: 1}
+    ceilings: {exact_second_hop_gain: 0.052998, exact_both_hop_gain: 0.122627, full_prefix_gain: 0.098097, full_prefix_transmissions: 832}
+    insight: >-
+      Ordered packet semantics matter, but centralizing one-shot first-hop reception bits is the
+      wrong acquisition seam. Report-free visibility adds only 0.274%, whereas jointly knowing
+      first- and second-hop state preserves 12.263%. The 32-transmission budget is attempting to
+      estimate 48 first-hop candidates and 10 second-hop links at once. Close further allocation
+      tuning and test receiver-driven forwarding, which observes reception locally after broadcast.
   retained_prior_boundaries:
     - Freiburg decoder-only and Örebro source-cell localization rework are closed.
     - Örebro experiment 9 remains an excluded data-quality stress stream, not silently discarded.
@@ -201,9 +218,9 @@ latest_decisions:
 
 root_cause_conclusion:
   data: >-
-    BattLeDIM has only 2,310 completely clean 5-minute rows and no clean validation row; every leak
-    overlaps at least two others. The detector-fit/tune/validation event rosters are respectively
-    all-incipient, three-of-four abrupt, and balanced, creating a concrete temporal composition shift.
+    BattLeDIM has scarce clean support and changing event composition. FlockLab additionally shows
+    that aggregate PRR plus iid resampling is an invalid temporal abstraction: native December
+    packet transitions are only 75.83% of the iid expectation at identical marginal PRR.
   task: >-
     The valid task is chronological multi-alarm detection from first-positive onset with false,
     redundant, missed, delayed and mislocalized alarms all retained. Fast post-outcome sensitivity
@@ -215,27 +232,36 @@ root_cause_conclusion:
     delay ranks correlate only moderately (Spearman 0.661), and the selected 288-step CUSUM does not
     transfer to the held chronological suffix.
   mechanism: >-
-    Across 75 same-lag/same-detector modality comparisons, zero auxiliary cells meet the joint
-    delay, nuisance, miss and localization gate. Full multimodal views show median delay signal but
-    pay nuisance or localization. The 9-arm dropout matrix then shows that backup selection alone
-    does not transfer: the legal best gains 2.878%, while its current-global diagnostic gains
-    62.842% only by adding unaccounted information and nuisance. This is an information/calibration
-    gap, not evidence that another fixed dwell, spare rank, or threshold will work.
+    BattLeDIM selection repairs fail because calibration and event composition do not transfer.
+    FlockLab has a different bottleneck: a 32-transmission centralized acquisition mechanism sees
+    too little of 58 relevant links. A receiver-driven forwarder set is a new mechanism because it
+    conditions on actual local reception without first transmitting all first-hop state to a sink.
   decoder: >-
     Shrinkage-whitened all-node T2 is only a centralized data-sufficiency diagnostic. It does not
     prove a paid distributed decoder, and its pressure-contribution location can worsen despite
     faster detection.
   control: >-
-    The pressure-only whole cell and no-replacement K3 remain the BattLeDIM references. Obvious
-    replacement is closed. The next bounded route is a native FlockLab reliability-risk matrix,
-    but only after decomposing its exact current-action ceiling from finite-probe information and
-    objective mismatch.
+    Preserve the selected two-stage K1 FlockLab arm as the strong single-route reference. Cross
+    K=1/2/3 fixed and prefix-adaptive priorities, dummy-listener, duplicate-forwarding, static-retry,
+    packet-alignment and correlation-destroying controls under the same native task stream.
   accounting: >-
     All pressure nodes and auxiliary SCADA channels were centrally available and unaccounted, so
     this result is diagnostic only. No distributed-message, radio, energy, learner, role, firmware
     or hardware claim follows from it.
 
 research_findings:
+  - source: https://doi.org/10.1145/1090191.1080108
+    finding: ExOR defers next-hop selection until after broadcast reception and coordinates a prioritized receiver set so one useful receiver forwards.
+    consequence: Test current-reception forwarding directly; do not first centralize all candidate-link outcomes.
+  - source: https://doi.org/10.1145/2185677.2185731
+    finding: ORW addresses packets to receiver sets and uses the first suitable awake receiver, exploiting spatial diversity under duty cycling.
+    consequence: Charge candidate listening and coordination explicitly and treat responsibility state as a later mechanism, not a free benefit.
+  - source: https://www.usenix.org/conference/nsdi10-0/exploring-link-correlation-efficient-flooding-wireless-sensor-networks
+    finding: Native receivers can have strongly correlated packet outcomes; marginal PRRs overstate diversity when correlation is ignored.
+    consequence: Preserve simultaneous source-to-relay packet bits and add an independent-receiver-rotation control.
+  - source: https://www2.eecs.berkeley.edu/Pubs/TechRpts/2003/6239.html
+    finding: Low-power links require estimators that balance responsiveness and stability; windowed/cascaded EWMA was stronger than tested flip-flop estimators.
+    consequence: Include frozen mean and recency-weighted prefix estimates in one matrix instead of tuning a single posterior.
   - source: https://arxiv.org/abs/1912.11693
     finding: Quickest-change sampling with explicit observation-switching cost jointly designs the sampling policy and stopping rule; the published work also studies partially observed graph signals.
     consequence: Treat reporter persistence as an explicit selector factor and report switching separately; do not hide it inside detector tuning.
@@ -342,6 +368,9 @@ supported_claims:
   - The BattLeDIM dropout matrix exhaustively crosses four core-reporter failures and nine mechanisms; its best legal replacement gains only 2.878% and worsens nuisance alarms.
   - FlockLab retains a real current-action gap, but a consumed-data diagnostic localizes it to reliability tails: the exact action oracle gains 9.021% in mean loss and 21.9%-32.5% in SLA excess loss across frozen quantiles.
   - FlockLab stores ordered 100-packet receiver outcomes; reducing them to PRR and resampling iid probes discards observable temporal dependence and must be audited before another selector claim.
+  - The native packet matrix confirms burst dependence: December transition count is 75.83% of the iid expectation at equal PRR.
+  - Centralized 16-broadcast plus 16-report acquisition gains only 0.663% over the strong K1 reference, while exact both-hop state retains 12.263% headroom.
+  - Report delivery is not the dominant loss: forcing report visibility improves the selected arm by only 0.274%.
 
 rejected_claims:
   - A failed hand-written detector implies no causal headroom.
@@ -355,60 +384,63 @@ rejected_claims:
   - The post-validation 57.33-step pressure-level cell is selectable despite its 185 nuisance alarms.
   - Obvious permanent reporter dropout plus another fit-only spare rank is a sufficient BattLeDIM route.
   - Selecting one post-outcome FlockLab SLA quantile or hard-step fraction is valid evidence of a risk-aware controller.
+  - Failure of the centralized 32-transmission report matrix proves that receiver-driven or compressed distributed mechanisms cannot work.
+  - Marginal per-link PRR products are sufficient to evaluate packet-level opportunistic diversity.
 
 unresolved_claims:
-  - Whether 32 native packet observations recover enough of the two-hop opportunity when first-hop outcomes must cross a lossy report link.
-  - Whether the useful opportunity lies in second-hop estimation, first-hop acquisition, report visibility, or a different native task rather than another selector.
+  - Whether K=2/3 receiver-driven forwarding recovers native first-hop opportunity after explicitly charging extra listening and contention.
+  - Whether its gain survives receiver-correlation destruction, second-hop packet alignment changes and a matched static-retry frontier.
   - Whether persistent responsibility improves recovery, stability or switching cost beyond a matched direct adaptive controller.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Native first-hop packet outcomes contain useful route information, but lossy relay reports prevent a 16-broadcast plus 16-report controller from recovering it at the same 32-transmission information budget.
-    smallest_test: Cross fixed and adaptive report allocations, report-free visibility, exact second-hop, full-prefix and exact-both-hop diagnostics on identical consumed December packet streams.
+    hypothesis: Receiver-driven K=2/3 forwarding recovers the missing first-hop opportunity because the relay decision is made after actual broadcast reception rather than after a lossy centralized report phase.
+    smallest_test: Cross K=1/2/3 fixed and 32-probe priority rules on the same November-selection and six-phase December packet task.
   - rank: 2
-    hypothesis: The iid Bernoulli abstraction, rather than algorithm class alone, caused prior conclusions to miss burst-correlated packet behavior.
-    smallest_test: Compare prefix-to-suffix correlation and native transition rates against iid expectation while replaying all mechanisms from exact packet bits.
+    hypothesis: Any apparent gain is merely extra receiver listening or an artifact of aligning separately recorded sender slots.
+    smallest_test: Add dummy-listener, duplicate-forwarding, static-retry and cyclic second-hop alignment controls with separate requested/realized work axes.
   - rank: 3
-    hypothesis: A natural listener-coverage task may expose adaptation value only if it is not already static-saturated and current-prefix selection transfers to the suffix.
-    smallest_test: Exhaust K=1 and K=2 listener subsets on November, then compare frozen static, unaccounted current-prefix selection and suffix oracle on December.
+    hypothesis: Correlated receiver outcomes erase most of the nominal opportunistic diversity, so candidate-set composition rather than priority estimation is the limiting factor.
+    smallest_test: Preserve every edge marginal and temporal run while independently rotating receiver streams, and compare diversity gain to the native aligned stream.
 
 current_experiment:
-  id: flocklab-native-packet-semantics-matrix-v1
-  stage: DATA_SEMANTICS_AND_PARTIAL_FEEDBACK_ROOT_CAUSE
-  config: configs/tasks/flocklab_native_packet_semantics_matrix.yaml
+  id: flocklab-native-opportunistic-forwarding-pilot-v1
+  stage: RECEIVER_DRIVEN_ACQUISITION_AND_WORK_FRONTIER
+  config: pending_minimal_config_after_engineering_pilot
   primary_question: >-
-    Does native packet ordering reveal recoverable paid two-hop acquisition opportunity, and if a
-    32-transmission legal arm fails, is the cause task saturation, second-hop estimation, first-hop
-    acquisition, or lossy report visibility?
+    Can receiver-driven forwarding recover at least five percent over the same 32-probe K1 route
+    without mistaking extra listening, duplicate forwarding, sender-slot alignment or destroyed
+    packet correlation for a valid adaptive gain?
   paired_mechanisms:
-    - offline_static_dummy_32
-    - second_hop_uniform_32
-    - 36_native_two_stage_variants
-    - 24_fixed_or_adaptive_broadcast_report_variants
-    - report_free_visibility_diagnostic
-    - full_prefix_both_hops_diagnostic
-    - exact_suffix_second_and_both_hop_oracles
-    - k1_k2_listener_coverage_counterexample
+    - selected_two_stage_single_route_k1
+    - receiver_driven_priority_k2_k3
+    - fixed_fit_and_historical_priority_k1_k2_k3
+    - dummy_listener_and_duplicate_forwarding_controls
+    - static_single_route_retry_frontier
+    - prefix_full_and_suffix_oracle_priorities
+    - independent_receiver_rotation_and_second_hop_phase_controls
   invariants:
-    - select the whole reference and candidate on November only
+    - select mechanism parameters on November only
     - keep January and later files unopened until the consumed-data route survives
-    - pair every mechanism on identical native December packet streams and six packet phases
-    - keep 32 information transmissions and 3264 modeled transmissions exact for legal arms
-    - separate legal, unaccounted-causal and current-suffix oracle mechanisms
+    - use simultaneous native source-to-relay packet bits and six second-hop alignments
+    - retain 32 second-hop probes for the adaptive priority family
+    - report source TX, relay TX, candidate listen, successful RX, duplicate and coordination axes separately
+    - separate matched, work-trading, unaccounted-causal and suffix-oracle rows
   metrics:
-    - mean_and_per_test_suffix_route_loss
-    - prior_frozen_q70_q75_q80_q85_q90_failure_and_excess
-    - empirical_tail_means_and_paired_block_interval
-    - prefix_suffix_correlation_and_native_to_iid_transition_ratio
-    - route_agreement_change_rate_report_visibility_and_exact_work
-  maximum_pilot_cost: One bounded CPU matrix on already-consumed July-December files; no January, learner, simulator redesign, firmware, BLE, PPK2 or hardware.
+    - packet_delivery_loss_and_per_phase_paired_interval
+    - candidate_set_reception_and_conditional_forward_success
+    - requested_and_realized_radio_work_frontier
+    - native_receiver_correlation_and_rotation_effect
+    - priority_change_agreement_and_distribution_shift
+  maximum_pilot_cost: One bounded CPU pilot on already-consumed November-December packet bits; no January, learner, simulator redesign, firmware, BLE, PPK2 or hardware.
   expected_decision: >-
-    Promote only if the November-selected legal joint arm beats the November-selected strong
-    second-hop reference by at least 5 percent in 5/6 blocks with a positive paired interval and
-    exact work. If it fails while exact both-hop headroom exceeds 10 percent, redesign the
-    partial-feedback acquisition seam; otherwise close the task before any learner.
+    Promote the receiver-driven seam only if a November-frozen mechanism beats the same-estimator
+    K1 reference by at least 5 percent in 5/6 December alignments with a positive interval, and its
+    work tradeoff is explicit and competitive with retry/redundancy controls. Otherwise use the
+    control decomposition to choose compressed feedback, another native task or a data pivot.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-flocklab-native-packet-semantics-matrix-v1-20260903
   - autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
   - autorole-p1r-orebro-native-event-feature-pilot-v1-20260903
   - autorole-p1r-spatial-event-spatial-likelihood-train-v1-20260903
@@ -429,18 +461,18 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 295
-  expected_unique_contract_ids: 244
-  expected_verified_artifacts: 651
+  expected_records_after_checkpoint: 296
+  expected_unique_contract_ids: 245
+  expected_verified_artifacts: 652
 
 hard_blockers: []
 independent_work_available:
-  - Execute the native packet-semantics matrix after focused tests and a clean checkpoint.
-  - Diagnose any failure across data, task, second-hop, first-hop and report-visibility factors.
-  - Research and pilot a partial-feedback acquisition seam or another native task only if the matrix preserves opportunity.
+  - Build the receiver-driven opportunistic pilot as a parallel mechanism and work-frontier matrix.
+  - Diagnose packet correlation, sender-slot alignment, selection shift and added-listening effects.
+  - Promote only a consumed-data signal that survives the strongest whole controls before opening January.
 
 next_action: >-
-  Validate, commit and push the strict packet adapter plus parallel native mechanism matrix. Run
-  the consumed October-December evidence once from the clean checkpoint, retain it in the single
-  index, diagnose the exact opportunity gap, then research and execute the smallest successor
-  without touching January, a learner, simulator, firmware, BLE, PPK2 or hardware prematurely.
+  Commit and push the indexed native packet result, then implement and run one bounded paired
+  receiver-driven K1/K2/K3 pilot with retry, redundancy, correlation and alignment controls. Use
+  its root-cause decomposition to decide whether to formalize the mechanism, redesign feedback or
+  pivot tasks; do not open January or start a learner, simulator, firmware or hardware prematurely.
