@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T09:47:43-07:00"
+updated_at: "2026-09-04T10:23:24-07:00"
 status: ACTIVE
-phase: P1R_BEIJING_LOSSY_SILENCE_AND_PHYSICAL_SCALE_AUDIT
+phase: P1R_INTEL_WALL_CLOCK_CAUSAL_EVENT_AUDIT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 89a17f86025f7c3b90d551f3477789e12dff1d35
+head_at_state_update: 05551fd057642e719d75c85c6f365c931e106af0
 
 active_goal: >-
   Advance AutoRole through repeated result evaluation, root-cause diagnosis, primary-source
@@ -20,6 +20,20 @@ active_thesis: >-
   yet a deployable result: the predeclared availability-contribution check failed, delivery is
   reliable, the full decoder is central, all available nodes sense, and Beijing station geometry
   may not map physically to an nRF52840 local network.
+
+current_root_cause_checkpoint:
+  status: IMPLEMENTED_AWAITING_RETAINED_RUN
+  finding: >-
+    The historical Intel pipeline joined motes on a per-mote epoch counter. In the local source,
+    duplicate cross-mote epochs span a median of about 994780 wall-clock seconds, and substantial
+    physically implausible values entered the old tensor. That pipeline can destroy genuine
+    spatial covariance and makes the old O2-lite loss unsuitable as a task-saturation diagnosis.
+  preliminary_unretained_pilot: >-
+    A bounded wall-clock temperature pilot showed large event-trigger gains, but the one-minute
+    absolute error may be below sensor/task relevance. It is not retained evidence. The formal
+    matrix therefore crosses 1/5/15-minute horizons, temperature/humidity/light channels, three
+    strong references, three shared event rates, silence/received decoders and same-action
+    no-mixing controls.
 
 operating_method:
   mechanism_parallelism: >-
@@ -106,28 +120,25 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Under packet loss, explicit per-frame reception evidence or a bounded retry/heartbeat rule can
-      preserve the useful distinction among event payload, known silence, source missingness and
-      channel erasure without consuming the current byte advantage.
+      Correct wall-clock alignment, plausibility masks and gap resets reveal causal event-triggered
+      estimation headroom that the epoch-aligned Intel pipeline obscured.
     smallest_test: >-
-      Cross three train-defined direct-link loss rates with no-ACK, bitmap-ACK and one-retry fixed
-      slots, using keyed paired outcomes and the same consumed trace, decoder and four references.
+      Run one paired 3-channel x 3-horizon x 15-arm consumed-data matrix with a fit-only 20-node
+      roster, common state-space decoder, exact next-bin target and full native-unit metrics.
   - rank: 2
     hypothesis: >-
-      Beijing provides a valid correlated sensing task but its native station spacing does not
-      directly represent a one-hop nRF52840 deployment; separating the sensing graph from a local
-      radio graph is necessary before any system claim.
+      Any apparent one-minute gain is mostly sub-resolution persistence, while 5/15-minute
+      temperature or humidity effects provide the scientifically meaningful route.
     smallest_test: >-
-      Recover authoritative station coordinates, quantify distance/correlation scales, and compare
-      native geometry with a clearly labelled local counterfactual mapping; stop deployment claims
-      if task ranking is geometry-sensitive or radio range is implausible.
+      Require both normalized and unreported-cell gains, positive paired four-hour intervals,
+      cross-node mixing value and channel-specific native RMSE reductions.
   - rank: 3
     hypothesis: >-
-      Once lossy silence semantics and physical mapping are frozen, the shared r25 protocol will
-      retain at least 15% task gain on the unopened March-2016--February-2017 interval.
+      After a corrected local-scale task is selected, explicit reception evidence can preserve
+      silence value under link erasures without erasing the Beijing byte advantage.
     smallest_test: >-
-      One preregistered fresh evaluation with the exact selected protocol, references, accounting
-      and intervals; no post-outcome mechanism reselection.
+      Resume the paired no-ACK/bitmap-ACK/one-retry/heartbeat matrix only after the task and physical
+      interpretation are selected; keep the Beijing reserved year closed.
 
 research_basis:
   accessed: 2026-09-04
@@ -138,20 +149,23 @@ research_basis:
     - {title: Sensor Scheduling with Packet Drops, url: "https://arxiv.org/abs/1511.04792", consequence: Treat shared-channel collisions and packet drops as part of the estimator design.}
     - {title: Distributed Adaptive Top-k Monitoring in WSNs, url: "https://doi.org/10.1016/j.jss.2010.10.018", consequence: Include filter-violation and probe/update traffic instead of free global top-K.}
     - {title: Optimal Timer Based Selection Schemes, url: "https://arxiv.org/abs/0909.1241", consequence: Quantify timer quantization, collision probability, listening and selection delay jointly.}
+    - {title: Intel Lab Data, url: "https://db.csail.mit.edu/labdata/labdata.html", consequence: Treat epoch as a per-mote sequence number and use source wall-clock alignment; retain aggregate connectivity only as a non-time-varying link statistic.}
+    - {title: Model-Driven Data Acquisition in Sensor Networks, url: "https://db.csail.mit.edu/madden/html/vldb04.pdf", consequence: Evaluate statistical acquisition benefit and network cost separately and report native error against meaningful query scales.}
+    - {title: SHT11 product specification, url: "https://sensirion.com/products/catalog/SHT11", consequence: Report native temperature and humidity effects rather than relying on normalized relative gains alone.}
 
 current_experiment:
-  id: beijing-lossy-silence-and-physical-scale-audit
-  stage: ROOT_CAUSE_RESEARCH_AND_PAIRED_PROTOCOL_DESIGN
-  hypothesis: A small explicit feedback/retry mechanism preserves shared-trigger silence value under realistic direct-link erasures without adding more whole-system work than the reference.
-  failure_mechanism: Without reception evidence, no packet is ambiguous between an informative local non-event, native sensor missingness and channel loss; native Beijing distances may also make the direct-star assumption physically invalid.
-  information_set: Own current available sample, own mirrored acknowledged history, public fitted shared trigger, node ID and delayed keyed reception feedback; no other current values, future values or hidden packet outcomes.
-  primary_metric: Continuous observed-target normalized MSE with the exact 103275 denominator.
-  matched_baseline: The same four whole references under the identical paired link-outcome tape, feedback rule, frame overhead and sensing denominator.
-  parallel_arms: [no_ack_loss_negative, bitmap_ack, one_retry, heartbeat_refresh, reliable_ceiling]
-  success: At least 15% paired task gain at a nontrivial held loss rate with TX/RX/listener work below the strongest whole reference and no illegal silence inference.
-  rework: Signal survives only at low loss or one work axis fails; localize the erasure/feedback transition and revise once.
-  rejection: Legal feedback/retry mechanisms erase the task signal or the native sensing-to-radio mapping is not defensible.
-  maximum_pilot_cost: One consumed-data matrix; no reserved year, learner, firmware, hardware, BLE, PPK2 or visualization implementation.
+  id: intel-wall-clock-event-frontier-v1
+  stage: CORRECTED_DATA_ROOT_CAUSE_AND_PARALLEL_MECHANISM_PILOT
+  hypothesis: Corrected wall-clock data contains useful shared-trigger next-bin estimation headroom at one or more task-relevant channel/horizon cells.
+  failure_mechanism: Per-mote epoch alignment, physical outliers, gap leakage, trivial one-minute persistence, decoder mismatch or weak spatial mixing may independently manufacture or erase headroom.
+  information_set: Own current available sample and own last reported sample/age under one shared train-fitted AR trigger; sink uses only reports, explicit diagnostic missing-status and train-fitted belief.
+  primary_metric: Full and unreported normalized next-bin MSE plus native-unit RMSE, paired four-hour intervals, high-change/region error, reports, bursts and logical bytes.
+  matched_baseline: Validation-selected whole arm among periodic K4, train-information static K4 and availability-aware covariance K4 under the identical data, decoder and target.
+  parallel_arms: [three_references, event_rates_10_16_20, silence_and_received_decoders, same_action_diagonal_no_mixing]
+  success: At least one predeclared temperature/humidity 5/15-minute cell passes 15% full and unreported gains, native-effect, spatial-mixing, paired-interval and report-budget checks.
+  rework: Gains exist only at one minute, only in light, or fail native/mixing checks; classify that source as a diagnostic and adjust task/channel/horizon rather than scaling the method.
+  rejection: No primary channel/horizon survives strong matched references and causal/no-mixing controls after clock correction.
+  maximum_pilot_cost: One consumed Intel matrix; no fresh source, learner, simulator, firmware, hardware, BLE, PPK2 or UI implementation.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -174,8 +188,8 @@ evidence_index:
   declared_unique_artifact_bytes: 388931574
 
 hard_blockers: []
-independent_work_available: [beijing_lossy_silence_design, beijing_physical_scale_research, simulator_visualization_after_activation]
+independent_work_available: [intel_wall_clock_event_frontier, beijing_lossy_silence_design, simulator_visualization_after_activation]
 next_action: >-
-  Research and implement one paired consumed-data packet-erasure/feedback frontier while auditing
-  authoritative Beijing station coordinates and correlation length. Do not open the reserved year
-  until the information cut, radio abstraction and physical interpretation are frozen.
+  Commit and push the corrected Intel matrix implementation, execute it once from a clean commit,
+  diagnose every channel/horizon cell, index the result and choose the next route from its root
+  causes. Do not open the Beijing reserved year or implement the visualization yet.

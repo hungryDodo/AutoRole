@@ -1,0 +1,81 @@
+schema: autorole.intel_wall_clock_event_frontier
+schema_version: 1
+id: intel_wall_clock_event_frontier_v1
+date: 2026-09-04
+output_json: outputs/p1r_intel/intel_wall_clock_event_frontier_v1.json
+
+question: >-
+  After correcting the Intel Lab clock and plausibility semantics, does a shared causal
+  event trigger retain useful one-step field-estimation headroom across native channels
+  and 1, 5, and 15 minute horizons under the same state-space decoder and report budget?
+
+source:
+  dataset_id: intel_lab
+  data_relative_to_root: intel_lab_data/data.txt
+  coordinates_relative_to_root: intel_lab_data/mote_locs.txt
+  model_fit: ["2004-02-28T01:00:00", "2004-03-04T00:00:00"]
+  trigger_fit: ["2004-03-04T00:00:00", "2004-03-07T00:00:00"]
+  mechanism_select: ["2004-03-07T00:00:00", "2004-03-10T09:00:00"]
+  consumed_audit: ["2004-03-11T09:45:00", "2004-03-15T16:00:00"]
+  historical_source_fully_inspected: true
+
+task:
+  node_count: 20
+  node_roster: highest_joint_train_availability_only
+  channels:
+    temperature: {transform: identity, plausible_range: [-10.0, 60.0], native_unit: degC, minimum_useful_rmse_reduction: 0.05}
+    humidity: {transform: identity, plausible_range: [0.0, 100.0], native_unit: percent_RH, minimum_useful_rmse_reduction: 0.5}
+    light: {transform: log1p, plausible_range: [0.0, 100000.0], native_unit: lux, minimum_useful_rmse_reduction: 5.0}
+  bin_minutes: [1, 5, 15]
+  target: next_bin_value_at_every_observed_node
+  primary_cells: [temperature_5, temperature_15, humidity_5, humidity_15]
+  all_available_nodes_sense: true
+  current_missingness: explicit_one_byte_status_for_task_diagnostic
+  gap_rule: each_declared_interval_is_independent_and_state_resets_at_its_start
+
+model:
+  dynamics: one_shared_train_fitted_scalar_AR1
+  decoder: same_train_fitted_full_residual_covariance_Kalman_for_all_nondiagonal_arms
+  covariance_shrinkage: 0.15
+  measurement_variance_fraction: 0.05
+  minimum_variance: 1.0e-6
+  minimum_pairs: 32
+  change_quantile_fit_only: 0.90
+
+matrix:
+  references: [periodic_k4, static_information_k4, covariance_available_k4]
+  candidate_rates: [0.10, 0.16, 0.20]
+  candidate_variants: [silence, received]
+  diagnostics: [same_action_diagonal_no_mixing]
+  budget_count: 4
+  expected_arms_per_cell: 15
+  all_arms_share_source_split_roster_model_target_and_denominator: true
+
+accounting:
+  frame_overhead_bytes: 9
+  measurement_payload_bytes: 2
+  status_or_probe_payload_bytes: 1
+  reports_are_current_measurements_used_to_predict_the_next_bin: true
+  source_missingness_may_include_collection_or_radio_loss: true
+  byte_counts_are_logical_not_measured_energy_or_airtime: true
+
+selection:
+  reference: minimum_validation_full_field_mse_whole_arm
+  candidate: minimum_validation_full_field_mse_among_nondiagonal_event_arms_not_above_reference_report_count
+  static_subset: train_fitted_information_greedy_under_the_same_decoder
+  no_audit_outcome_reselection: true
+
+decision:
+  minimum_relative_full_field_gain: 0.15
+  minimum_relative_unreported_gain: 0.15
+  minimum_cross_node_mixing_gain: 0.05
+  require_paired_block_interval_lower_above_zero: true
+  minimum_primary_cells_for_narrow_route: 1
+  minimum_primary_cells_for_multichannel_route: 3
+  require_both_temperature_and_humidity_for_multichannel_route: true
+
+limits:
+  exploratory_consumed_source_only: true
+  no_fresh_claim: true
+  no_packet_radio_energy_role_learner_firmware_hardware_or_ui_claim: true
+  numerical_threads: 1

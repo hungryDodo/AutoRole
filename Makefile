@@ -178,6 +178,7 @@ INTEGRATION_TESTS := \
 	tests/test_indoor_fire_loader_smoke.py \
 	tests/test_intel_loader_smoke.py \
 	tests/test_intel_wall_clock.py \
+	tests/test_intel_event_frontier.py \
 	tests/test_kaist_vibration.py \
 	tests/test_lwsndr_loader_smoke.py \
 	tests/test_metropt3.py \
