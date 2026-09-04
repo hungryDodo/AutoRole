@@ -196,6 +196,13 @@ preserve all report traces and full work, report every excluded row, and keep Lo
 This is a consumed-development sensitivity analysis, not a reproduction of the source paper's
 participant folds or evidence for selecting a mechanism.
 
+The Room Climate delta-frontier tests cross periodic, stateless-innovation and persistent-burst
+schedules at all three report ceilings under the fixed 180-second task. They select one whole
+A31-40 work-feasible control per burst rate, recheck actual A/B report work, retain full paired
+metrics, and bound residual opportunity with both an outcome-aware casewise family oracle and the
+mathematical AP=1 ceiling. Neither ceiling is causal or a distillation target; Location C remains
+unopened.
+
 The spatial-event opportunity unit tests use synthetic fixtures to lock train-only robust
 calibration, reserved-test poison invariance, native-coordinate density interventions, seeded
 moving-Gaussian truth, the next-step causal decision cut, wrong-coordinate and illegal-oracle

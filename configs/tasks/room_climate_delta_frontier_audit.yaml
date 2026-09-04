@@ -1,0 +1,97 @@
+schema: autorole.room_climate_delta_frontier_audit
+schema_version: 1
+id: room_climate_delta_frontier_audit_v1
+date: 2026-09-04
+output_json: outputs/p1r_room_climate/room_climate_delta_frontier_audit_v1.json
+
+question: >-
+  At the externally justified 180-second stable task boundary, does a persistent one-byte delta
+  burst beat strong periodic and stateless controls after actual report work is matched, and is
+  enough task headroom left to justify a learner or held Location C evaluation?
+
+parent:
+  result: outputs/p1r_room_climate/room_climate_task_domain_audit_v1.json
+  sha256: 9be7e9c465e95d639d8741f69eed1e8101aa3693ecf6a271478eda8c4cc763a4
+  config: configs/tasks/room_climate_task_domain_audit.yaml
+  config_sha256: 0fda3fe8c9803e952b240b1c6626e7ce73ba2651c75940a3399d5b7cbf3598bc
+  residual_config: configs/tasks/room_climate_residual_burst_factorial.yaml
+  residual_config_sha256: 4c63ac198bb2bdd7b73a8356d64d8d6868490a82062caae6ebcc84afdd9634b7
+  event_code_config: configs/tasks/room_climate_event_code_selector_factorial.yaml
+  event_code_config_sha256: f62d0f0e996abf2de53ebdf26944358c48e5691fc03666d02cc8bdb18f7e682a
+  reporting_config: configs/tasks/room_climate_native_reporting_matrix.yaml
+  reporting_config_sha256: b23cecd69b9b9d5b8518733e92abb3b23577ef1690eecf67989cf86581e13fd7
+
+source:
+  dataset_id: room_climate
+  development_locations: [A, B]
+  held_location_C_opened: false
+
+task:
+  stable_trailing_window_seconds: 180
+  retained_zero_second_parent_metric: true
+  labels_define_metric_membership_only: true
+  every_excluded_row_reported: true
+
+matrix:
+  representation: signed_delta_int4x2
+  payload_bytes_per_report: 1
+  rates: [0.10, 0.16, 0.25]
+  schedules: [periodic, stateless_innovation, persistent_burst_30s]
+  expected_arms: 9
+  decoder_fit: A1-30
+  threshold_select: A31-40
+  final_decoder_fit: A1-40
+  evaluation: [A41-60, B1-44]
+
+reference:
+  families: [periodic, stateless_innovation]
+  selection: >-
+    For each burst rate, among controls whose total A31-40 reports do not exceed the candidate,
+    select the whole arm with highest A31-40 macro AP, then fewer reports and lexical name.
+  evaluation_work_is_not_assumed_matched: true
+  candidate_must_report_no_more_than_reference_on_A_and_B: true
+
+illegal_diagnostics:
+  casewise_family_oracle: >-
+    On each scored measurement, use labels to choose the highest-AP arm among all nine whose report
+    count does not exceed that candidate measurement. This is an outcome-aware family ceiling,
+    not a causal policy or a distillation target.
+  perfect_prediction_ceiling: >-
+    Since average precision is at most one, (1-reference_AP)/reference_AP is a method-independent
+    upper bound on relative AP gain, even before enforcing the report budget.
+
+model:
+  probability_clip: [1.0e-6, 0.999999]
+  threshold_grid: [0.10, 0.80, 0.02]
+  maximum_fit_rows_per_measurement: 1024
+  ridge: 0.01
+  maximum_iterations: 30
+  convergence_tolerance: 1.0e-7
+
+decision:
+  minimum_candidate_relative_macro_ap_gain: 0.02
+  require_paired_interval_lower_above_zero: true
+  require_macro_brier_nonincrease: true
+  require_macro_balanced_accuracy_noninferiority: true
+  require_reports_and_payload_bytes_nonincrease: true
+  require_A_and_B: true
+  project_material_relative_ap_gain: 0.15
+  no_C_or_learner_if_perfect_prediction_cannot_reach_project_gain: true
+
+literature_basis:
+  - title: Stochastic Event-triggered Sensor Schedule for Remote State Estimation
+    url: https://arxiv.org/abs/1402.0599
+    consequence: Event-triggered and periodic schedules must be compared at matched communication rate.
+  - title: ASAC - Active Sensing using Actor-Critic models
+    url: https://proceedings.mlr.press/v106/yoon19a.html
+    consequence: Selector and predictor must be evaluated as paired systems under observation cost.
+  - title: Privacy Implications of Room Climate Data
+    url: https://www.wim.uni-mannheim.de/media/Lehrstuehle/wim/ths/STAFF/mueller.christian/esorics2017_privacy_room_climate.pdf
+    consequence: Use the paper's best 180-second class-pure boundary but do not claim its protocol is reproduced.
+
+limits:
+  numerical_threads: 1
+  maximum_decoder_fits: 9
+  no_location_C_access: true
+  no_new_selector_model_or_hyperparameter_sweep: true
+  no_simulator_firmware_hardware_visualization_or_role_claim: true
