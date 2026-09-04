@@ -568,3 +568,11 @@ scientific result.
 The directed Intel link unit tests preserve asymmetric published PRRs, deterministic
 bidirectional-ETX paths, arm-order-independent keyed outcomes, ACK/retry/dedup accounting and
 fail-closed hop bounds. They model aggregate-IID sensitivity only, never a native radio trace.
+
+The Intel aggregate-link integration tests cross the frozen event/reference action traces with
+two bounded ETX trees, full/diagonal decoders, ACK retry counts, maximum-age heartbeats, a static
+local ETX trigger penalty, and legal/illegal silence interpretations. They lock sink-visible cache
+semantics, identical keyed transport across decoder arms, full work/failure/latency reporting, the
+open-loop sender boundary, parent-ceiling reproduction, and a non-writing CLI. The retained pilot
+uses consumed temperature data and published whole-deployment PRR aggregates; it is not native
+packet, contention, energy, fresh, role, firmware, hardware, or deployment evidence.

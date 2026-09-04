@@ -139,11 +139,18 @@ def build_action_trace(
     selector: str,
     *,
     budget_count: int = 4,
+    heartbeat_max_age: int | None = None,
+    event_threshold_multipliers: Sequence[float] | None = None,
 ) -> ActionTrace:
     """Freeze one causal reporter trace independently of the scored decoder."""
 
     values = np.asarray(normalized, dtype=np.float64)
     mask = np.asarray(observed, dtype=bool)
+    multipliers = (
+        np.ones(model.node_count, dtype=np.float64)
+        if event_threshold_multipliers is None
+        else np.asarray(tuple(event_threshold_multipliers), dtype=np.float64)
+    )
     if (
         selector not in SELECTORS
         or values.ndim != 2
@@ -151,6 +158,21 @@ def build_action_trace(
         or values.shape[1] != model.node_count
         or len(static_nodes) != budget_count
         or budget_count <= 0
+        or (
+            heartbeat_max_age is not None
+            and (
+                selector not in EVENT_SELECTORS
+                or type(heartbeat_max_age) is not int
+                or heartbeat_max_age <= 0
+            )
+        )
+        or multipliers.shape != (model.node_count,)
+        or np.any(~np.isfinite(multipliers))
+        or np.any(multipliers <= 0)
+        or (
+            event_threshold_multipliers is not None
+            and selector not in EVENT_SELECTORS
+        )
     ):
         raise ValueError("Intel attribution action input is invalid")
     ordered = _ordered_indices(indices, len(values))
@@ -213,7 +235,13 @@ def build_action_trace(
                 / model.local_residual_variance
             )
             selected_mask = current_mask & (
-                (~known) | (score >= calibration.thresholds[rate])
+                (~known)
+                | (score >= calibration.thresholds[rate] * multipliers)
+                | (
+                    known & (age >= heartbeat_max_age)
+                    if heartbeat_max_age is not None
+                    else np.zeros(model.node_count, dtype=bool)
+                )
             )
             nodes = tuple(map(int, np.flatnonzero(selected_mask)))
             silent_nodes = tuple(map(int, np.flatnonzero(known & ~selected_mask)))

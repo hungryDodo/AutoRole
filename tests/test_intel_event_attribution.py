@@ -120,6 +120,64 @@ def test_future_target_change_cannot_backfill_frozen_actions() -> None:
     assert original.summary["full_mse"] != changed_row.summary["full_mse"]
 
 
+def test_heartbeat_is_event_only_and_bounds_attempt_age() -> None:
+    values, observed, model, normalized, calibration, static = _fitted()
+    ordinary = build_action_trace(
+        normalized, observed, range(500, 900), model, calibration, static, "event_r10"
+    )
+    heartbeat = build_action_trace(
+        normalized,
+        observed,
+        range(500, 900),
+        model,
+        calibration,
+        static,
+        "event_r10",
+        heartbeat_max_age=4,
+    )
+    assert heartbeat.steady_reports > ordinary.steady_reports
+    with pytest.raises(ValueError, match="action input"):
+        build_action_trace(
+            normalized,
+            observed,
+            range(500, 900),
+            model,
+            calibration,
+            static,
+            "periodic_k4",
+            heartbeat_max_age=4,
+        )
+
+
+def test_event_threshold_multipliers_only_suppress_local_triggered_reports() -> None:
+    values, observed, model, normalized, calibration, static = _fitted()
+    ordinary = build_action_trace(
+        normalized, observed, range(500, 900), model, calibration, static, "event_r20"
+    )
+    penalized = build_action_trace(
+        normalized,
+        observed,
+        range(500, 900),
+        model,
+        calibration,
+        static,
+        "event_r20",
+        event_threshold_multipliers=np.full(model.node_count, 2.0),
+    )
+    assert penalized.steady_reports < ordinary.steady_reports
+    with pytest.raises(ValueError, match="action input"):
+        build_action_trace(
+            normalized,
+            observed,
+            range(500, 900),
+            model,
+            calibration,
+            static,
+            "periodic_k4",
+            event_threshold_multipliers=np.ones(model.node_count),
+        )
+
+
 def test_common_unreported_metrics_use_identical_masks() -> None:
     values, observed, model, normalized, calibration, static = _fitted()
     event_trace = build_action_trace(
