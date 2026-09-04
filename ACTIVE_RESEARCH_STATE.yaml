@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T05:24:00-07:00"
+updated_at: "2026-09-04T05:44:16-07:00"
 status: ACTIVE
 phase: P1R_ROOM_CLIMATE_CAUSAL_DECODER_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 5d59ba2db4e12f17d09be8508cac920df6aee95c
+head_at_state_update: adbde8b2543f8ff9b023b044056049633aa29200
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -334,15 +334,15 @@ research_findings:
   - source: https://doi.org/10.1155/2011/195685
     finding: Alert combines time/frequency contention for simultaneous urgent sensor reports and was evaluated on commodity hardware.
     consequence: Include a bounded feedback or multichannel control only if its PHY assumptions can be represented and fully charged.
-  - source: https://doi.org/10.1109/INSS.2009.5409961
-    finding: BurstMAC identifies the low-idle-overhead versus correlated-burst-efficiency tradeoff.
-    consequence: Score idle and burst phases separately rather than hiding one with a mean.
-  - source: https://doi.org/10.1504/IJSNET.2012.047719
-    finding: Prior work already combines spatial correlation with event-triggered hybrid TDMA/CSMA and deliberately reuses slots.
-    consequence: Do not claim generic spatial slot reuse as novelty; use event-conditioned coloring as a strong control.
-  - source: https://doi.org/10.1155/2010/169132
-    finding: ED-TDMA already targets dense low-traffic event-driven sensor networks and explicitly addresses idle listening.
-    consequence: A MAC-only contribution now has a high novelty burden; prefer task-level adaptive responsibility after the control audit.
+  - source: https://isas.iar.kit.edu/pdf/Fusion22_Noack.pdf
+    finding: Event-based filtering couples the trigger and estimator; silence is usable only when the receiver knows the trigger decision rule.
+    consequence: Never expose hidden native opportunities; compare received-event history and timing-only views on the exact report trace.
+  - source: https://proceedings.mlr.press/v48/pana16.html
+    finding: A latent Markov jump process can jointly modulate continuous-time event intensity and mark distribution.
+    consequence: Add mark-only and marked-point-process filters as interpretable controls beside the discriminative history decoder.
+  - source: https://ieeexplore.ieee.org/document/6859372
+    finding: Building occupancy has been modeled with autoregressive hidden Markov state persistence rather than independent point predictions.
+    consequence: Test persistent causal state estimation before declaring lagged temperature/humidity unsuitable for transition recovery.
   - source: https://doi.org/10.3390/s121216404
     finding: Online Gaussian GLR was evaluated by the Örebro authors for distant MOX changes.
     consequence: Retain GLR as a parallel baseline, not as an assumed winner.
@@ -465,20 +465,20 @@ ranked_hypotheses:
     smallest_test: Reject this input/task pairing if multiple matched causal filters fail transition metrics; do not open held C or silently add light.
 current_experiment:
   id: room-climate-fixed-trace-causal-decoder-factorial
-  stage: ROOT_CAUSE_RESEARCH_AND_DESIGN
+  stage: IMPLEMENTED_PRE_RUN_VALIDATION
+  artifacts: {config: configs/tasks/room_climate_causal_decoder_factorial.yaml, result: outputs/p1r_room_climate/room_climate_causal_decoder_factorial_v1.json, result_status: pending, held_location_C_opened: false}
   parent_result: outputs/p1r_room_climate/room_climate_event_code_selector_factorial_v1.json
   primary_question: >-
     Does native spatial occupancy sensing have real action opportunity, and can a causal budgeted
     mechanism exploit it across locations without data, timing, decoder or metric artifacts?
-  design_axes: [frozen_innovation_traces, ridge_logistic, continuous_time_two_state_filter, timing_only, mark_permutation]
+  design_axes: [frozen_innovation_traces, ridge_cache, multiscale_history, transition_weighting, causal_mixture, Markov_mark, marked_point_process, timing_and_mark_ablations]
   invariants:
     - location A measurements 1-40 fit and 41-60 validate; location B is development transfer
     - location C CSVs and floorplan remain undownloaded and unopened until A/B mechanisms are frozen
     - all decoder arms replay identical report identities, times, one-byte payloads and work
     - no-event likelihood uses elapsed received-event time, never hidden suppressed opportunities
-  maximum_pilot_cost: Locations A/B only, one thread, three matched decoder families plus timing/mark ablations; no selector retuning, C, simulator, firmware, hardware or visualization.
-  expected_decision: >-
-    Distinguish decoder mismatch from fundamental temperature/humidity task lag before any held C boundary.
+  maximum_pilot_cost: Locations A/B only, one thread, eight selectable decoder families at three frozen rates plus two diagnostics; no selector retuning, C, simulator, firmware, hardware or visualization.
+  expected_decision: Distinguish decoder mismatch from fundamental temperature/humidity task lag before any held C boundary.
 latest_decisive_evidence_ids:
   - autorole-p1r-room-climate-event-code-selector-factorial-v1-20260904
   - autorole-p1r-room-climate-matched-logit-selector-matrix-v1-20260904
@@ -495,5 +495,5 @@ evidence_index:
   expected_unique_contract_ids: 262
   expected_verified_artifacts: 669
 hard_blockers: []
-independent_work_available: [causal_decoder_factorial, timing_mark_ablations, task_suitability_audit]
-next_action: Retain and push the event-code result, research primary causal event-estimation methods, then implement one matched fixed-trace decoder matrix and run its bounded pilot.
+independent_work_available: [causal_decoder_factorial, paid_fast_modality_boundary, task_suitability_audit]
+next_action: Finish self-review and full fast validation, commit and push the decoder matrix, run once from its clean commit, then choose state-decoder repair or explicit task/input pivot from all matched rows.

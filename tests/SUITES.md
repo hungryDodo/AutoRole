@@ -147,6 +147,12 @@ matched report-rate ceilings. Every arm sends the same one-byte local state/dire
 lock causal transition-hazard fitting, full-row incorrect-age accounting, whole-arm references and
 the non-writing runner boundary. They use only consumed A/B data and never open location C.
 
+The causal-decoder tests replay each selected innovation trace without changing a report, byte, or
+causal cut. They compare the parent cache ridge, multiscale received-event histories, transition-
+weighted and gated mixtures, and Markov mark/point-process filters in one matrix; timing-only and
+within-node mark reversal stay diagnostics. Location C and all simulator/hardware claims remain
+closed.
+
 The Exathlon CPU-contention tests cross five frozen causal CPU-idle representations with the same
 eight calibration mechanisms on two source-pinned small traces. They lock class-prevalence-adjusted
 signal metrics, same-cut comparisons, task-signal versus calibration decisions, and a non-writing

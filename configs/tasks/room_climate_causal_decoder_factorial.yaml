@@ -1,0 +1,125 @@
+schema: autorole.room_climate_causal_decoder_factorial
+schema_version: 1
+id: room_climate_causal_decoder_factorial_v1
+date: 2026-09-04
+output_json: outputs/p1r_room_climate/room_climate_causal_decoder_factorial_v1.json
+
+question: >-
+  On the exact sparse innovation report traces that already improve AP and reduce work, is the
+  transition failure caused by the static sink decoder, its stable-row-dominated objective, or a
+  genuine lack of prompt temperature/humidity evidence?
+
+parent:
+  result: outputs/p1r_room_climate/room_climate_event_code_selector_factorial_v1.json
+  sha256: 2f957d29b366e12759fdd4de652319c3ed49ded3cee7a07ec5979e6b4786fd24
+  evidence_id: autorole-p1r-room-climate-event-code-selector-factorial-v1-20260904
+  event_code_config: configs/tasks/room_climate_event_code_selector_factorial.yaml
+  event_code_config_sha256: f62d0f0e996abf2de53ebdf26944358c48e5691fc03666d02cc8bdb18f7e682a
+  reporting_config: configs/tasks/room_climate_native_reporting_matrix.yaml
+  reporting_config_sha256: b23cecd69b9b9d5b8518733e92abb3b23577ef1690eecf67989cf86581e13fd7
+
+source:
+  dataset_id: room_climate
+  repository_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3
+  development_locations: [A, B]
+  held_location_C_opened: false
+  rights: internal_noncommercial_research_pending_publication_rights_review
+
+split:
+  model_fit: {location: A, measurement_ids: 1-30}
+  mechanism_select: {location: A, measurement_ids: 31-40}
+  validation: {location: A, measurement_ids: 41-60}
+  development_transfer: {location: B, measurement_ids: 1-44}
+  held_evaluation: {location: C, measurement_ids: 1-40, opened: false}
+  reset_unit: complete_measurement_file
+
+causal_semantics:
+  fixed_trace: >-
+    Reconstruct and verify the parent's A31-selected innovation policy at each rate. Every decoder
+    sees the identical actual report identities, arrival times, one-byte marks and requested work.
+  sink_cut: >-
+    At wall-clock time t the sink may use its prior state and reports received by t. Continuous
+    decay may be queried at any time and depends only on elapsed wall time. A suppressed native
+    opportunity, its node, value and existence are never exposed.
+  silence_boundary: >-
+    The Markov filter models the observed report point process. It does not condition on a hidden
+    per-sensor no-send decision; timing-only and mark-permutation arms remain diagnostics.
+  fitting: All transition rates, mark likelihoods, feature scaling and decoder weights use A1-30; A31-40 selects thresholds and the frozen mixture scale before final A1-40 refit.
+  state_reset: every_measurement_file_before_first_row
+
+budget:
+  report_rate_ceilings: [0.10, 0.16, 0.25]
+  payload_bytes_per_report: 1
+  required_same_trace_work_axes: [source_sensor_reads, reports, payload_bytes, reporter_switches]
+
+model:
+  probability_clip: [1.0e-6, 0.999999]
+  threshold_grid: [0.10, 0.80, 0.02]
+  maximum_fit_rows_per_measurement: 1024
+  ridge: 0.01
+  maximum_iterations: 30
+  convergence_tolerance: 1.0e-7
+  history_decay_seconds: [15.0, 60.0, 240.0]
+  transition_horizon_seconds: 60.0
+  transition_row_weights: [2.0, 4.0, 8.0]
+  mixture_transition_weight: 4.0
+  mixture_scales: [0.5, 1.0, 2.0, 4.0]
+  point_process_pseudocount: 1.0
+  point_process_exposure_prior_seconds: 60.0
+
+mechanisms:
+  selectable_decoders:
+    - parent_ridge_cache
+    - multiscale_history_uniform
+    - multiscale_history_transition_w2
+    - multiscale_history_transition_w4
+    - multiscale_history_transition_w8
+    - causal_transition_mixture
+    - markov_mark_filter
+    - marked_point_process_filter
+  diagnostics: [timing_only_point_process, within_node_mark_reversal]
+  selection_rule: >-
+    On A31-40 retain arms within two relative AP percent of the best, then prefer higher transition
+    recall, lower transition Brier, lower incorrect age and canonical name. Never select on A41-60
+    or B.
+
+evaluation:
+  primary: measurement_macro_average_precision
+  transition_horizon_seconds: 60.0
+  incorrect_age_definition: elapsed_time_since_current_consecutive_wrong_run_began
+  full_denominator: every_native_row
+  reference: parent_periodic_event_code_whole_arm_at_same_rate
+  paired_interval: deterministic_measurement_bootstrap_5000_seeds_9043070_onward
+  root_cause_tables: [transition_report_coverage, first_mark_state_agreement, mark_by_regime]
+
+decision:
+  minimum_relative_macro_ap_gain: 0.02
+  require_validation_and_transfer: true
+  require_paired_interval_lower_above_zero: true
+  require_transition_recall_noninferiority: true
+  require_transition_region_brier_nonincrease: true
+  require_incorrect_age_nonincrease: true
+  require_requested_work_nonincrease: true
+  no_location_C_until_one_A31_selected_decoder_rate_passes_all_checks: true
+  pivot_if_no_decoder_repairs_transition: explicit_paid_fast_modality_or_new_task_boundary
+
+literature_basis:
+  - title: Event-Based Kalman Filtering - Exploiting Correlated Trigger Information
+    url: https://isas.iar.kit.edu/pdf/Fusion22_Noack.pdf
+    consequence: Treat trigger and estimator as coupled; do not claim hidden no-send information when the receiver cannot observe the opportunity.
+  - title: Markov-modulated Marked Poisson Processes for Check-in Data
+    url: https://proceedings.mlr.press/v48/pana16.html
+    consequence: Compare a latent Markov state with state-conditioned received-event intensity and mark likelihood against the static decoder.
+  - title: Occupancy estimation for smart buildings by an auto-regressive hidden Markov model
+    url: https://ieeexplore.ieee.org/document/6859372
+    consequence: Include explicit occupancy persistence rather than interpreting a lagged climate-derived mark as the current state.
+  - title: The Age of Incorrect Information - A New Performance Metric for Status Updates
+    url: https://arxiv.org/abs/1907.06604
+    consequence: Preserve full-stream consecutive incorrect-state duration and transition recovery beside AP.
+
+limits:
+  numerical_threads: 1
+  maximum_selectable_decoder_families: 8
+  maximum_rate_points: 3
+  no_location_C_access: true
+  no_selector_retuning_open_sweep_simulator_firmware_hardware_visualization_or_role_claim: true
