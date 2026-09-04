@@ -31,6 +31,10 @@ The Indoor Spatial Patterns reporting unit tests freeze a parallel causal matrix
 static controls, send-on-delta and model-innovation triggers, diagonal/full/censored decoders, exact
 report work, prefix causality, and common-cell metrics using synthetic fields only.
 
+The Indoor Spatial Patterns budgeted unit tests freeze synchronized integer report credit, public
+opportunity replay, bounded burst capacity, and the distinction between budget-blocked absence and
+legally informative no-send. They use synthetic fields only.
+
 The Indoor Spatial Patterns development-matrix unit tests lock Sample00-only chronological fitting,
 whole-arm selection before Sample01 validation, transfer-safe references, two horizons, full
 denominators, root-cause controls, and a source- and write-free dry runner. Scientific execution is

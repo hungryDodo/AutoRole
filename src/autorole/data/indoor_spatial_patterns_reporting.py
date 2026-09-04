@@ -404,6 +404,8 @@ def decode_action_trace(
     *,
     block_steps: int,
     retain_squared_error: bool = False,
+    informative_silence: np.ndarray | None = None,
+    scheduled_opportunities: np.ndarray | None = None,
 ) -> DecodeResult:
     source = np.asarray(values, dtype=np.float64)
     if (
@@ -415,6 +417,30 @@ def decode_action_trace(
         or (decoder == "full_censored" and trace.selector not in EVENT_SELECTORS)
     ):
         raise ValueError("Indoor decoder input is invalid")
+    if scheduled_opportunities is None:
+        opportunities = (
+            np.ones_like(trace.actions)
+            if trace.selector in EVENT_SELECTORS
+            else trace.actions
+        )
+    else:
+        opportunities = np.asarray(scheduled_opportunities)
+    if (
+        opportunities.shape != trace.actions.shape
+        or opportunities.dtype != np.bool_
+        or np.any(trace.actions & ~opportunities)
+    ):
+        raise ValueError("Indoor scheduled opportunities do not cover reports")
+    if informative_silence is None:
+        silence = opportunities & ~trace.actions
+    else:
+        silence = np.asarray(informative_silence)
+    if (
+        silence.shape != trace.actions.shape
+        or silence.dtype != np.bool_
+        or np.any(silence & (~opportunities | trace.actions))
+    ):
+        raise ValueError("Indoor informative-silence mask is invalid")
     diagonal = decoder == "diagonal_received"
     state = source[0].copy()
     covariance = (
@@ -435,7 +461,7 @@ def decode_action_trace(
         if decoder == "full_censored":
             assert trace.threshold is not None
             centers, scales = _event_center_scale(trace.selector, model, last_value, age)
-            for node in np.flatnonzero(~selected):
+            for node in np.flatnonzero(silence[step]):
                 state, covariance = _condition_interval(
                     state,
                     covariance,
@@ -490,9 +516,8 @@ def decode_action_trace(
         "report_rate": reports / steady_actions.size,
         "payload_bytes": reports * 2,
         "frame_bytes_with_nine_byte_overhead": reports * 11,
-        "scheduled_receive_opportunities": (
-            steady_actions.size if trace.selector in EVENT_SELECTORS else reports
-        ),
+        "scheduled_receive_opportunities": int(opportunities[1:].sum()),
+        "informative_silence_count": int(silence[1:].sum()),
         "report_burst_p95": float(np.quantile(steady_actions.sum(axis=1), 0.95)),
         "report_burst_max": int(steady_actions.sum(axis=1).max()),
         "node_report_rate_min": float(node_reports.min() / len(steady_actions)),
