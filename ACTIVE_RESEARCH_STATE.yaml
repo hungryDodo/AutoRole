@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T22:21:45-07:00"
+updated_at: "2026-09-03T22:31:00-07:00"
 status: ACTIVE
 phase: P1R_CROSS_YEAR_CALIBRATION_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: b06abc183de8e84dc683864d2d90f95602dc9c1f
+head_at_state_update: 175450fb35d88e1611fab79f27271a339db33174
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -18,9 +18,10 @@ active_thesis: >-
   a real but incomplete held-2019 transfer: AP improved 55.96% over raw, recall rose 87.88% to
   90.91%, and delay fell 110.96 to 78.88 steps at identical work, yet it passed 0/6 because AP
   stayed below 0.50 in three cases and FPR shifted to 1.784%. Cross-year audit found adjusted-score
-  q99 rose 1.853x and frozen common-model R2 fell 0.537 to 0.107. The mechanism signal survives;
-  absolute calibration does not. Dynamic confirmation adds only 0.191% and is closed. The next
-  parallel diagnostic targets causal online calibration and scale-invariant group contrasts.
+  q99 rose 1.853x and frozen common-model R2 fell 0.537 to 0.107. A matched causal-calibration
+  matrix then found node-specific rolling-q99 raises consumed-2019 AP to 0.561 and lowers FPR to
+  0.525%, but meets the original-like full gate in only 3/6 cases; a short window collapses AP to
+  0.230. This localizes calibration and contamination, not yet a transferable role mechanism.
 
 operating_method:
   mechanism_parallelism: >-
@@ -167,21 +168,24 @@ latest_decisions:
       nonstationary timescale/data-regime problem. Do not tune another dwell constant on consumed
       outcomes. Test omitted native process variables and fault/task opportunity in paired matrices.
   battledim_common_mode_fault_monitoring_2019:
-    status: REWORK_CROSS_YEAR_CALIBRATION_CLOSE_DYNAMIC_SCHEDULES
+    status: CALIBRATION_LIMITED_ROOT_CAUSE_REQUIRES_INDEPENDENT_CONFIRMATION
     evidence_id: autorole-p1r-battledim-common-mode-fault-monitoring-2019-v1-20260903
+    calibration_evidence_id: autorole-p1r-battledim-online-calibration-diagnostic-v1-20260903
     raw_result: outputs/p1r_battledim/battledim_common_mode_fault_monitoring_2019_v1.json
+    calibration_result: outputs/p1r_battledim/battledim_online_calibration_diagnostic_v1.json
     raw_sha256: 5f6cc4cae712d20e1c0889fa170f085907318e7db9afc1392a5e336459bd6b22
+    calibration_sha256: 322faea3ccad38aeb65d239f87e370f4ee8506b12b1096ab1f23ca6953febe06
     execution_commit: f18a583c36216d5b24e1ec1e1460e50c85752030
     matrix: {development_cases: 8, evaluation_cases: 6, mechanisms: 8, evaluation_rows: 48}
     raw_fixed: {ap: 0.307666, recall: 0.878788, delay_steps: 110.955, false_positive_rate: 0.019457}
     common_ewma_fixed: {ap: 0.479823, relative_ap_gain: 0.559558, recall: 0.909091, delay_steps: 78.879, false_positive_rate: 0.017842, cases_passing: 0}
-    dynamic: {sparse_confirmation_ap_gain: 0.001908, cases_passing: 0, age_belief_ap: 0.453764}
+    causal_node512_q99: {ap: 0.561241, relative_ap_gain: 0.169684, recall: 0.959596, delay_steps: 73.76, false_positive_rate: 0.00525, original_like_cases_passing: 3}
     shift: {adjusted_q99_ratio_2019_over_2018: 1.853, common_model_r2_2018: 0.5373, common_model_r2_2019: 0.1074}
     insight: >-
-      The rank-level structural gain transfers to a genuinely held process year, but frozen absolute
-      calibration does not. 2019 target and peer-common medians both roughly double, the adjusted
-      tail is largest in Q3, and low-severity AP remains below 0.50. Preserve the 0/6 gate; research
-      causal calibration and invariant contrasts rather than weakening the threshold or fault scale.
+      Prior-only rolling calibration repairs aggregate AP/FPR, but not uniformly: node512-q99 passes
+      only 3/6 original-like cases, while global calibration worsens delay and short local windows
+      collapse AP. The root cause is calibration plus window/fault contamination, not missing score
+      information. Confirm only on an independent source/domain; do not relabel consumed 2019 as fresh.
   battledim_joint_fault_signal_matrix:
     status: CLOSE_RAW_RESIDUAL_MATRIX_ADVANCE_DISTINCT_SEQUENTIAL_SUCCESSOR
     evidence_id: autorole-p1r-battledim-joint-fault-signal-matrix-v1-20260903
@@ -251,10 +255,10 @@ root_cause_conclusion:
     and sequential evidence, rather than raw lagged substitution, are a bottleneck. Same-step paid
     K4 common correction resolves much of this, but its fixed 2018 threshold does not track 2019.
   mechanism: >-
-    Common-mode subtraction is the first cross-year structural repair: it improves held AP 55.96%,
-    recall 3.03 points and delay 28.92%, but absolute AP/FPR miss the frozen gate. Sparse confirmation
-    adds only 0.191% and age-belief is worse, so adaptive schedules are closed on this score. Test
-    invariant scoring and causal calibration before any learner. FlockLab remains static-saturated.
+    Common-mode subtraction transfers structurally, and per-node rolling-q99 raises consumed-2019 AP
+    another 16.97% while reducing FPR from 1.784% to 0.525%. Yet it passes only 3/6 original-like
+    cases; higher-severity cases lose gain/delay and node128 AP collapses to 0.230. Test an alarm-gated
+    contamination control once, then require independent native-fault/domain evidence. FlockLab is static-saturated.
   decoder: >-
     Shrinkage-whitened all-node T2 is only a centralized data-sufficiency diagnostic. It does not
     prove a paid distributed decoder, and its pressure-contribution location can worsen despite
@@ -431,26 +435,25 @@ rejected_claims:
   - Confirmation or age-belief scheduling adds a defensible adaptive-role claim on this task.
 
 unresolved_claims:
-  - Whether a causal unlabeled calibration rule restores FPR without erasing controlled faults.
-  - Whether scale-invariant within-group contrasts preserve the cross-year ranking gain and low-severity AP.
+  - Whether alarm-gated or robust causal updates prevent high-severity faults from contaminating their own threshold.
   - Whether the mechanism transfers beyond synthetic sensor corruption on one water-network source.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Causal robust calibration on past paid scores repairs the 1.853x tail shift while retaining the common-mode rank gain.
-    smallest_test: Cross frozen threshold, expanding/rolling robust quantiles, and confidence-sequence-inspired threshold updates on the consumed 2019 tapes with identical scores and work.
+    hypothesis: Freezing or clipping calibration updates after a prior-only alarm preserves node512-q99's shift repair without absorbing severe persistent faults.
+    smallest_test: Cross include-all, alarm-freeze, winsorized and robust-window updates on the same consumed traces; require casewise gains, not aggregate rescue.
   - rank: 2
-    hypothesis: Dimensionless target-versus-peer contrasts transfer better than a source-fitted OLS amplitude map when the hydraulic operating regime changes.
-    smallest_test: Compare ratio, log-gap, robust rank, and frozen OLS scores under one evaluator and report quarterly/family failures rather than selecting post-outcome winners.
+    hypothesis: A native-fault source or unopened deployment is required to distinguish reusable online calibration from BattLeDIM-specific controlled corruption.
+    smallest_test: Rank accessible sources by native fault labels, topology, timestamps and legal cross-domain split, then freeze one smallest confirmation.
   - rank: 3
-    hypothesis: If calibration/invariant scoring cannot meet the absolute gate, this source supports only a fault-score insight and the route should move to native faults or Örebro event coordination.
-    smallest_test: Decompose residual performance by quarter, severity and family, then rank the next dataset by native-fault labels and physical topology.
+    hypothesis: If no independent fault source is suitable, the useful contribution is distribution-shift-aware paid sensing rather than explicit role differentiation.
+    smallest_test: Test the frozen calibrator on an unopened domain before adding a controller or learner.
 
 current_experiment:
   id: battledim-cross-year-calibration-invariance-diagnostic-v1
-  stage: METHOD_IMPLEMENTED_PENDING_COMMITTED_CLEAN_RUN
+  stage: COMPLETED_CONSUMED_DATA_ROOT_CAUSE
   config: configs/tasks/battledim_online_calibration_diagnostic.yaml
-  preimplementation_signal: {per_node_512_q99_auprc: 0.5612, recall: 0.960, false_positive_rate: 0.0053, status: exploratory_consumed_2019}
+  result: {path: outputs/p1r_battledim/battledim_online_calibration_diagnostic_v1.json, sha256: 322faea3ccad38aeb65d239f87e370f4ee8506b12b1096ab1f23ca6953febe06, fresh: false}
   primary_question: >-
     Is the held failure primarily correctable online calibration shift or a loss of class
     separability, and which invariant score survives without using current unobserved values?
@@ -478,19 +481,18 @@ current_experiment:
     severities and families. Otherwise retain the structural score insight and pivot datasets/tasks.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-battledim-online-calibration-diagnostic-v1-20260903
   - autorole-p1r-battledim-common-mode-fault-monitoring-2019-v1-20260903
   - autorole-p1r-battledim-joint-fault-signal-matrix-v1-20260903
   - autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 301
-  expected_unique_contract_ids: 250
-  expected_verified_artifacts: 657
+  expected_records_after_checkpoint: 302
+  expected_unique_contract_ids: 251
+  expected_verified_artifacts: 658
 
 hard_blockers: []
-independent_work_available:
-  - Run and retain the bounded causal-calibration matrix on consumed 2019.
-  - Audit native-fault datasets and topology suitability in parallel with the bounded diagnostic.
+independent_work_available: [test_one_contamination_safe_update_family, audit_native_fault_sources_for_independent_confirmation]
 
-next_action: Commit and push the tested method, run the clean matrix, diagnose it, then move any positive mechanism to an independent source or unopened domain.
+next_action: Retain and push the calibration result; in parallel test causal contamination guards and rank independent native-fault sources, then freeze the highest-information confirmation.
