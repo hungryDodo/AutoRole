@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T02:56:24-07:00"
+updated_at: "2026-09-04T03:11:19-07:00"
 status: ACTIVE
-phase: P1R_ROOM_CLIMATE_METADATA_BOUNDARY_FROZEN
+phase: P1R_ROOM_CLIMATE_NATIVE_REPORTING_READY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 54ab962ec6a69d71b76318ea7fd782091839e3ff
+head_at_state_update: 37a7e6d5dc44031c6c2e03d09f4eefcbc9d56c61
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -19,11 +19,11 @@ active_thesis: >-
   0.580, FPR to 3.706% and delay to zero, exposing a cross-node calibration opportunity. The active
   direct system-max stochastic q99 repair now reaches mean AUPRC 0.693, system FPR 0.922%, 2/2
   recall and zero delay on the consumed development pair. Peer protection preserves more ranking
-  but misses system FPR, while frozen unreset Page/CUSUM collapses. A six-trace parallel root-cause
-  matrix now isolates the failure: reset-fast Page reaches aggregate AUPRC 0.897/FPR 0.137%, versus
-  fast-unreset 0.464/29.10%, slow-reset 0.856/6.65%, and slow-unreset 0.210/93.91%. It beats all
-  three strong references jointly in 3/4 consumed transfer traces. Alarm-state carryover causes
-  false alarms and EWMA inertia causes delay; the mechanism now requires a new data boundary.
+  but misses system FPR, while frozen unreset Page/CUSUM collapses. A six-trace root-cause matrix
+  identifies alarm-state carryover and EWMA inertia. A new Room Climate source boundary then exposed
+  the next data-layer issue before any mechanism: 104 A/B measurements contain 418,927 valid native
+  rows and 214 binary occupancy transitions, but nodes arrive asynchronously every about 3.99 s.
+  Adaptive reporting on that immutable schedule is valid; simultaneous choose-any-node replay is not.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -421,7 +421,6 @@ supported_claims:
   - Exathlon CPU contention has strong one-sided low-idle signal, with full-clean AUPRC 0.9094/0.7722 on the two consumed development traces.
   - Per-node q99 plus an any-of-four alarm targets about 3.94% system FPR, explaining the observed 4.061% and invalidating the inherited 1% system cap as a matched calibration objective.
   - On consumed CPU-contention development traces, EWMA plus system-max stochastic q99 reaches AUPRC 0.6926 and system FPR 0.922%, with 2/2 recall and zero delay.
-
 rejected_claims:
   - A failed hand-written detector implies no causal headroom.
   - Experiment 9 is an ordinary clean onset stream.
@@ -463,9 +462,10 @@ ranked_hypotheses:
     hypothesis: Reset-fast Page and state-space information gain capture complementary transition and uncertainty signals under one-sample-per-time budgets.
     smallest_test: Compare their paired rows and reset factorial before considering a combined mechanism; do not add a hybrid unless each has distinct surviving cases.
 current_experiment:
-  id: room-climate-native-event-boundary
-  stage: METADATA_FROZEN_VALUES_UNOPENED
+  id: room-climate-native-reporting-root-cause
+  stage: READINESS_COMPLETED_MECHANISM_MATRIX_PENDING
   config: {path: configs/tasks/room_climate_native_event_boundary.yaml, source_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3, source_tree: f621280ffeec53a79b56fb16769546adeba19c3e}
+  result: {path: outputs/p1r_room_climate/room_climate_source_readiness_v1.json, sha256: 6800ed0153c6c5c795b4d1e4e939ad7440af10c3e1cb5d8417be33649d3fdb15, held_location_C_opened: false}
   parent_result: outputs/p1r_exathlon/exathlon_sequential_root_cause_development_v1.json
   primary_question: >-
     Does native spatial occupancy sensing have real action opportunity, and can a causal budgeted
@@ -474,7 +474,7 @@ current_experiment:
   invariants:
     - location A measurements 1-40 fit and 41-60 validate; location B is development transfer
     - location C CSVs and floorplan remain undownloaded and unopened until A/B mechanisms are frozen
-    - all mechanisms share files, reset boundaries, causal cut, selected-node budget, decoder and evaluator
+    - all mechanisms share files, reset boundaries, native sensing schedule, causal cut, report budget, decoder and evaluator
     - outcome-aware action oracle is diagnostic only and never admission eligible
   maximum_pilot_cost: Locations A/B only, one thread, five legal mechanisms plus one illegal ceiling, no open sweep, simulator, firmware, hardware or visualization.
   expected_decision: >-
@@ -482,6 +482,7 @@ current_experiment:
     and selector capacity on A/B. Open C exactly once only if a legal A/B mechanism clears the frozen
     task/work gate; otherwise use the diagnosed failure layer to select the next research direction.
 latest_decisive_evidence_ids:
+  - autorole-p1r-room-climate-source-readiness-v1-20260904
   - autorole-p1r-exathlon-sequential-root-cause-development-v1-20260904
   - autorole-p1r-exathlon-cpu-contention-held-value-evaluation-v2-20260904
   - autorole-p1r-exathlon-system-robust-calibration-development-v1-20260904
@@ -489,12 +490,11 @@ latest_decisive_evidence_ids:
   - autorole-p1r-exathlon-robust-quantile-exploratory-v1-20260904
   - autorole-p1r-battledim-robust-quantile-diagnostic-v1-20260903
   - autorole-p1r-battledim-online-calibration-diagnostic-v1-20260903
-  - autorole-p1r-battledim-common-mode-fault-monitoring-2019-v1-20260903
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 308
-  expected_unique_contract_ids: 257
-  expected_verified_artifacts: 664
+  expected_records_after_checkpoint: 309
+  expected_unique_contract_ids: 258
+  expected_verified_artifacts: 665
 hard_blockers: []
-independent_work_available: [selectively_acquire_room_climate_A_B, build_source_bound_adapter, run_parallel_root_cause_pilot]
-next_action: Commit and push the metadata-only boundary, acquire only locations A/B from the pinned Git tree, then implement the smallest source-readiness and paired mechanism matrix before any location-C access.
+independent_work_available: [run_parallel_room_climate_mechanisms, diagnose_task_oracle_decoder_gaps, research_adaptive_sampling_controls]
+next_action: Implement and run the paired A/B native-reporting matrix with fixed, periodic, reset-Page, state-space information-gain, matched direct and illegal oracle rows before any location-C access.
