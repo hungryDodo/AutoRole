@@ -183,6 +183,12 @@ the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The val
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery
 metrics, and non-writing Task-B CLI are unit tests in `test_p1r_task_b.py`.
 
+The Room Climate residual-burst tests lock a fit-only signed int4x2 codec, exact one-byte
+round-trip and saturation accounting, file-local causal residual state, matched token buckets,
+stateless versus persistent reporting, received-mark-only sink history, and a non-writing CLI.
+Its A/B factorial is explicit development evidence; it cannot open Location C or establish radio,
+energy, role, firmware, hardware, or deployment claims.
+
 The spatial-event opportunity unit tests use synthetic fixtures to lock train-only robust
 calibration, reserved-test poison invariance, native-coordinate density interventions, seeded
 moving-Gaussian truth, the next-step causal decision cut, wrong-coordinate and illegal-oracle

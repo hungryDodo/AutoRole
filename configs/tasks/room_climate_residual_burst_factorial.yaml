@@ -1,0 +1,146 @@
+schema: autorole.room_climate_residual_burst_factorial
+schema_version: 1
+id: room_climate_residual_burst_factorial_v1
+date: 2026-09-04
+output_json: outputs/p1r_room_climate/room_climate_residual_burst_factorial_v1.json
+
+question: >-
+  Does one-byte domain-relative climate evidence, accumulated through an explicit short-lived
+  reporting state, repair the transfer and transition failures of the legacy one-shot event code
+  at the same native sensor-read and token-bucket report budgets?
+
+parent:
+  result: outputs/p1r_room_climate/room_climate_causal_decoder_factorial_v1.json
+  sha256: e407286003049428f954e274bdd0f187a51cec6827c761148d0778ed5054b7d9
+  evidence_id: autorole-p1r-room-climate-causal-decoder-factorial-v1-20260904
+  causal_decoder_config: configs/tasks/room_climate_causal_decoder_factorial.yaml
+  causal_decoder_config_sha256: 93db0ba8a6c51ae6e76738ff0713dfdc7d33c20330dcb7b6513612ddc3c7e961
+  event_code_config: configs/tasks/room_climate_event_code_selector_factorial.yaml
+  event_code_config_sha256: f62d0f0e996abf2de53ebdf26944358c48e5691fc03666d02cc8bdb18f7e682a
+  reporting_config: configs/tasks/room_climate_native_reporting_matrix.yaml
+  reporting_config_sha256: b23cecd69b9b9d5b8518733e92abb3b23577ef1690eecf67989cf86581e13fd7
+
+source:
+  dataset_id: room_climate
+  repository_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3
+  development_locations: [A, B]
+  held_location_C_opened: false
+  rights: internal_noncommercial_research_pending_publication_rights_review
+
+split:
+  model_fit: {location: A, measurement_ids: 1-30}
+  mechanism_select: {location: A, measurement_ids: 31-40}
+  validation: {location: A, measurement_ids: 41-60}
+  development_transfer: {location: B, measurement_ids: 1-44}
+  held_evaluation: {location: C, measurement_ids: 1-40, opened: false}
+  reset_unit: complete_measurement_file
+
+causal_semantics:
+  source_cut: >-
+    Every native row is a paid local temperature/humidity read. A node computes its residual and
+    report decision from its own current read plus its own prior state; suppressed values and
+    source identities are never visible at the sink.
+  sink_cut: >-
+    A selected one-byte payload is available at the sink on that native row, matching the retained
+    parent abstraction. The sink state changes only on actual reports and otherwise evolves from
+    elapsed wall time.
+  ewma_residual: >-
+    The residual is standardized current climate minus the node-local EWMA immediately before the
+    current update. The EWMA is then updated using elapsed local wall time and a frozen 60-second
+    half-life. State resets at every measurement file.
+  persistent_burst: >-
+    A fit-frozen residual trigger opens a 30-second local reporting state. While open, the node
+    reports whenever its same per-node token bucket permits. Triggering does not create tokens and
+    no report is retransmitted after the state closes.
+  development_status: >-
+    The 60-second EWMA and 30-second burst were selected after bounded A/B root-cause probes. This
+    factorial is development evidence only; neither choice may be retuned after Location C opens.
+
+budget:
+  report_rate_ceilings: [0.10, 0.16, 0.25]
+  token_bucket_capacity_reports: 4.0
+  payload_bytes_per_report: 1
+  required_work_axes: [source_sensor_reads, reports, payload_bytes, reporter_switches]
+
+representations:
+  roster: [legacy_state_direction, signed_delta_int4x2, signed_ewma_residual_int4x2]
+  residual_scale_fit_split: model_fit
+  residual_scale_absolute_quantile: 0.995
+  signed_levels: [-7, 7]
+  zero_code: 7
+  packed_nibbles: [temperature_high, humidity_low]
+  ewma_half_life_seconds: 60.0
+  saturation_is_reported_not_silently_dropped: true
+
+schedules:
+  roster: [periodic, stateless_innovation, persistent_burst_30s]
+  trigger_threshold_fit_split: model_fit
+  trigger_score_absolute_quantile: 0.90
+  persistent_burst_seconds: 30.0
+  periodic_phase: 0
+
+model:
+  probability_clip: [1.0e-6, 0.999999]
+  threshold_grid: [0.10, 0.80, 0.02]
+  maximum_fit_rows_per_measurement: 1024
+  ridge: 0.01
+  maximum_iterations: 30
+  convergence_tolerance: 1.0e-7
+  history_decay_seconds: [15.0, 60.0, 240.0]
+  transition_horizon_seconds: 60.0
+  decoder_transition_row_weights: [1.0, 4.0]
+
+selection:
+  split: mechanism_select
+  per_trace_arm: >-
+    Retain decoder objectives within two relative AP percent of the best, then prefer transition
+    recall, lower transition Brier, lower incorrect age, and the lower transition weight.
+  candidate: signed_ewma_residual_int4x2__persistent_burst_30s
+  controls:
+    - legacy_state_direction__periodic
+    - legacy_state_direction__stateless_innovation
+    - signed_delta_int4x2__periodic
+    - signed_delta_int4x2__stateless_innovation
+    - signed_ewma_residual_int4x2__periodic
+    - signed_ewma_residual_int4x2__stateless_innovation
+  strongest_whole_control: select by mechanism-select AP at each rate; never splice task and work
+
+evaluation:
+  scored_splits: [mechanism_select, validation, development_transfer]
+  primary: measurement_macro_average_precision
+  full_denominator: every_native_row
+  transition_horizon_seconds: 60.0
+  incorrect_age_definition: elapsed_time_since_current_consecutive_wrong_run_began
+  paired_interval: deterministic_measurement_bootstrap_5000
+  report: [macro_ap, macro_brier, transition_recall, transition_brier, transition_delay, incorrect_age, report_fraction, payload_bytes, switches, quantizer_saturation]
+
+decision:
+  minimum_relative_macro_ap_gain: 0.02
+  require_validation_and_transfer: true
+  require_paired_interval_lower_above_zero: true
+  require_transition_recall_noninferiority: true
+  require_transition_region_brier_nonincrease: true
+  require_incorrect_age_nonincrease: true
+  require_requested_work_nonincrease: true
+  require_candidate_vs_strongest_whole_control: true
+  no_location_C_until_one_rate_passes_all_checks: true
+
+literature_basis:
+  - title: Data-Efficient Quickest Change Detection in Minimax Settings
+    url: https://arxiv.org/abs/1211.3729
+    consequence: Compare observation-dependent on/off persistence with fractional periodic sampling.
+  - title: Active Change-Point Detection
+    url: https://proceedings.mlr.press/v101/hayashi19a.html
+    consequence: Treat acquisition choice and change detection as a coupled problem.
+  - title: The Age of Incorrect Information
+    url: https://arxiv.org/abs/1907.06604
+    consequence: Report consecutive incorrect-state age beside average ranking quality.
+  - title: Room Climate Datasets source study
+    url: https://www.wim.uni-mannheim.de/media/Lehrstuehle/wim/ths/STAFF/mueller.christian/esorics2017_privacy_room_climate.pdf
+    consequence: Preserve current-row metrics but recognize that the source study selects 60-180 second windows and reports slow climate settling.
+
+limits:
+  numerical_threads: 1
+  maximum_factorial_arms: 27
+  no_location_C_access: true
+  no_learner_simulator_firmware_hardware_visualization_or_role_claim: true

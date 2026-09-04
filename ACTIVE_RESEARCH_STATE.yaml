@@ -288,6 +288,7 @@ research_findings:
     consequence: Received packet time is legal, but suppressed opportunities stay hidden and instantaneous transition failure cannot be compared to the paper's windowed accuracy.
   - {source: https://proceedings.mlr.press/v235/valancius24a.html, finding: Acquisition-conditioned oracles evaluate non-greedy dynamic feature subsets under explicit acquisition costs without requiring a large RL policy., consequence: Use a fit-only acquisition oracle as a diagnostic/control for paid light; never expose current unacquired values.}
   - {source: https://proceedings.mlr.press/v101/hayashi19a.html, finding: Active change-point detection couples expensive observation choice with change scoring instead of assuming every feature is continuously available., consequence: Cross several causal fast-modality triggers in one paired matrix and score acquisition cost plus censored transition delay.}
+  - {source: https://arxiv.org/abs/1211.3729, finding: Data-efficient quickest detection uses observation-dependent on-off control and can beat outcome-independent fractional sampling at equal pre-change observation cost., consequence: Compare a bounded persistent report state against periodic and one-shot innovation schedules under the same token budget.}
   - source: https://people.kth.se/~kallej/papers/event-triggered_tac13_scheduling.pdf
     finding: An event-based scheduler and remote estimator must be co-designed; the absence of a transmission is informative only when the estimator knows the schedule event.
     consequence: Factor legal received timing from payload content and do not condition on hidden native opportunities.
@@ -459,25 +460,25 @@ unresolved_claims:
   - Whether a surviving centralized system statistic can later be reproduced through bounded paid messages without losing its advantage.
   - Whether process-local Spark telemetry exposes failure information that raw physical-node CPU idle omits.
 ranked_hypotheses:
-  - {rank: 1, hypothesis: A paid fast light measurement contains prompt transition information that temperature/humidity marks lack and slow causal uncertainty can decide when to acquire it., smallest_test: Cross periodic/hazard/uncertainty/fit-only value-of-information light acquisition at matched reads and reports on A validation and B transfer.}
-  - {rank: 2, hypothesis: Temperature/humidity remain useful for occupancy state at a predeclared 60-second delay even though they fail the current-row transition target., smallest_test: Score identical frozen traces at current-row and 60-second delayed targets without changing reports or fitting evaluation splits.}
-  - {rank: 3, hypothesis: If paid light has signal but slow causal state cannot schedule it this source supports multimodal active sensing but not autonomous slow-role differentiation., smallest_test: Compare legal slow-only triggers with an illegal current-light opportunity ceiling and preserve the gap decomposition.}
+  - {rank: 1, hypothesis: A domain-relative one-byte delta plus a short persistent reporting state can preserve cross-location transition evidence better than absolute marks or one-shot triggering., smallest_test: Run the frozen 27-arm representation-by-schedule-by-budget A/B factorial with identical token buckets and sink model class.}
+  - {rank: 2, hypothesis: Temperature and humidity support windowed occupancy but not a zero-delay current-row target., smallest_test: Rescore frozen report traces at predeclared 30/60/120-second decision delays without changing reports or fitting evaluation rows.}
+  - {rank: 3, hypothesis: If A-optimal EWMA and B-robust delta disagree after matched fitting then online domain normalization or a new task boundary is required rather than another decoder., smallest_test: Decompose code saturation from location-conditional residual-label reversal and test one fit-frozen adaptive-normalization control.}
 current_experiment:
-  id: room-climate-paid-fast-modality-boundary
-  stage: ROOT_CAUSE_RESEARCH_AND_DESIGN
-  artifacts: {parent_config: configs/tasks/room_climate_causal_decoder_factorial.yaml, parent_result: outputs/p1r_room_climate/room_climate_causal_decoder_factorial_v1.json, parent_result_status: fixed_trace_decoders_fail_transition_gate, held_location_C_opened: false}
+  id: room-climate-residual-burst-factorial
+  stage: BOUNDED_PARALLEL_MECHANISM_PILOT
+  artifacts: {config: configs/tasks/room_climate_residual_burst_factorial.yaml, parent_result: outputs/p1r_room_climate/room_climate_causal_decoder_factorial_v1.json, parent_result_status: fixed_trace_decoders_fail_transition_gate, held_location_C_opened: false}
   parent_result: outputs/p1r_room_climate/room_climate_causal_decoder_factorial_v1.json
   primary_question: >-
-    Does native spatial occupancy sensing have real action opportunity, and can a causal budgeted
-    mechanism exploit it across locations without data, timing, decoder or metric artifacts?
-  design_axes: [slow_only_state, periodic_paid_light, hazard_triggered_light, uncertainty_triggered_light, fit_only_acquisition_oracle, current_vs_60s_target]
+    Does one-byte domain-relative climate evidence plus a bounded persistent report state repair
+    transfer and transition quality at the same local-read and token-bucket budgets?
+  design_axes: [legacy_state_direction, signed_delta_int4x2, signed_ewma_residual_int4x2, periodic, stateless_innovation, persistent_burst_30s, rates_0.10_0.16_0.25]
   invariants:
     - location A measurements 1-40 fit and 41-60 validate; location B is development transfer
     - location C CSVs and floorplan remain undownloaded and unopened until A/B mechanisms are frozen
-    - all selectable arms use matched light acquisitions/reports and score every native row
-    - current unacquired light, labels and suppressed opportunity identities remain hidden
-  maximum_pilot_cost: Locations A/B only, one thread, bounded parallel modality mechanisms; no C, learner, simulator, firmware, hardware or visualization.
-  expected_decision: Separate fast-modality value, acquisition-policy value and task-delay mismatch before selecting the next system route.
+    - every report is one byte; all arms use identical local reads and rate-specific token buckets
+    - scale and trigger use A1-30 only; decoder objective and threshold use A31-40 only
+  maximum_pilot_cost: 27 A/B development arms, one thread, no C, learner, simulator, firmware, hardware or visualization.
+  expected_decision: Separate representation shift, persistence value and task-delay mismatch; freeze a C candidate only if the complete A/B gate survives.
 latest_decisive_evidence_ids:
   - autorole-p1r-room-climate-causal-decoder-factorial-v1-20260904
   - autorole-p1r-room-climate-event-code-selector-factorial-v1-20260904
@@ -495,5 +496,5 @@ evidence_index:
   expected_unique_contract_ids: 263
   expected_verified_artifacts: 670
 hard_blockers: []
-independent_work_available: [paid_fast_modality_boundary, delayed_target_sensitivity, task_suitability_audit]
-next_action: Validate and index the fixed-trace negative result, then implement one A/B-only paired modality-opportunity matrix with explicit light acquisition cost and current-versus-60-second targets.
+independent_work_available: [residual_burst_factorial, delayed_target_sensitivity, online_normalization_diagnostic]
+next_action: Validate and commit the residual-burst factorial implementation, run it once from a clean commit, then use its paired A/B root cause to choose delayed-target, normalized-residual or task-pivot work.
