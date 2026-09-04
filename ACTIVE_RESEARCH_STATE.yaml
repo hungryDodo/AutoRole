@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T12:14:33-07:00"
+updated_at: "2026-09-04T13:22:39-07:00"
 status: ACTIVE
 phase: P1R_INTEL_LOAD_BALANCED_ACK_AGE_REWORK
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 4e65446bcbdabfc7763a45f1157b0a74a827df43
+head_at_state_update: 6910f67832f9ac4a45c084aab4844b3db431c96a
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -14,11 +14,13 @@ active_goal: >-
 active_thesis: >-
   Corrected Intel Lab temperature supports causal event-triggered next-bin reporting, but the
   deployable mechanism is not closed. On a published aggregate asymmetric-PRR sensitivity model,
-  the five-minute signal survives one-retry finite-hop delivery with 43.92% full-field gain, while
-  total communication rises 1.31% and the busiest relay rises 5.02%. At fifteen minutes, open-loop
-  event reporting loses 46.29%; a four-step heartbeat recovers 25.31% task gain but raises TX
-  56.04%. The next scientific question is therefore joint task-aware reporting and collection-load
-  control with causal end-to-end delivery state, not another unstructured selector substitution.
+  matched diagonal decoding confirms that temporal allocation—not spatial mixing alone—supplies a
+  real task signal. The five-minute signal survives one-retry finite-hop delivery with 43.92%
+  full-field gain, but minimum-ETX routing creates a relay hotspot. A first load optimizer halved its
+  predicted peak only by choosing unreliable paths and tripled MSE, localizing a route-objective
+  failure rather than a data/model failure. The next matrix therefore treats reliability as a hard
+  constraint, optimizes load within that set, and crosses this route factor with paid delayed
+  end-to-end delivery state and matched full/diagonal estimators.
 
 operating_method:
   mechanism_parallelism: >-
@@ -83,6 +85,24 @@ latest_decision:
     tree. The one-moment loss/silence approximation is unstable. These are separate route, feedback
     and estimator failures and should be tested as parallel factors.
 
+latest_engineering_diagnostic:
+  status: RELIABILITY_CONSTRAINT_REQUIRED_BEFORE_LOAD_OPTIMIZATION
+  no_output_pilot: >-
+    On the five-minute consumed slice, the unconstrained validation-rate route reduced audit
+    event-none expected/realized load but raised full MSE from 0.06595 to roughly 0.20. Its minimum
+    per-source forward/reverse delivery ratios were only 0.1785/0.2706 of the minimum-ETX baseline.
+    This falsified the original load-only route objective before a retained run.
+  topology_only_screen: >-
+    Using only public aggregate PRR and mechanism-select packet rates, ratios 1.0 through 0.5 kept
+    only the baseline. Ratio 0.35 was the highest frozen screen point yielding a distinct tree. The
+    selected reliability-constrained trees reduce predicted maximum node TX from about 42.15 bytes
+    per step to 21.65 at five minutes and 21.10 at fifteen minutes while satisfying every scaled
+    forward/reverse floor. Audit outcomes did not select the ratio or tree.
+  optimizer_stability: >-
+    Bounded beam results were non-monotonic in width, so the recipe now evaluates the fixed
+    topology-only widths 1024 and 4096 and selects the best completed objective. It remains a
+    deterministic heuristic and makes no global-optimum claim.
+
 supported_claims:
   - Corrected wall-clock Intel temperature has causal event-reporting opportunity at 5 and 15 minutes.
   - Under matched diagonal decoding, temporal allocation supplies most of the reliable-link gain.
@@ -90,6 +110,8 @@ supported_claims:
   - Five-minute task gain survives the tested finite-hop aggregate-PRR loss model with one retry.
   - A local ETX sender penalty lowers total TX while retaining 40.02% five-minute task gain.
   - Reliable-silence and true-loss-label ceilings show large unused information at both horizons.
+  - Unconstrained load minimization is invalid because packet loss can masquerade as reduced work.
+  - A 0.35-relative reliability floor admits distinct H4 trees with about half the predicted peak TX.
 
 rejected_or_not_supported:
   - The old epoch-aligned O2-lite losses do not establish Intel task saturation.
@@ -101,19 +123,19 @@ rejected_or_not_supported:
   - No current result establishes adaptive sensing, role specialization, energy, firmware, hardware or UI performance.
 
 unresolved_claims:
-  - Whether a validation-fitted load-aware root/tree can remove the five-minute relay hotspot.
+  - Whether the reliability-constrained validation-rate tree removes the realized relay hotspot without losing task quality.
   - Whether delayed end-to-end delivery ACK age restores fifteen-minute quality at bounded feedback cost.
-  - Whether a small finite-mixture erasure estimator dominates both naive silence and the failed moment match.
+  - Whether remaining error is caused by estimator mismatch, missing-row semantics or weak spatial dependence.
   - Whether the mechanism survives a fresh deployment or held interval after one recipe is frozen.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Source-rate-weighted route selection that penalizes maximum expected forwarding load will keep
-      five-minute task gain while making total and peak communication non-increasing.
+      Reliability-constrained source-rate routing plus delayed delivery state will retain temporal
+      event-allocation value while making total and peak communication non-increasing.
     smallest_test: >-
-      Enumerate only feasible H4/H5 roots/parents on validation source rates; freeze the best whole
-      load-aware tree and compare it with root35 minimum-ETX on identical audit actions/outcomes.
+      Cross minimum-ETX, reliability-35 load-aware and unconstrained-negative H4 routes with all
+      feedback/decoder arms on identical edge-keyed outcomes; select whole arms on validation only.
   - rank: 2
     hypothesis: >-
       A sender heartbeat clocked by delayed sink-delivery acknowledgement, rather than transmission
@@ -123,11 +145,11 @@ ranked_hypotheses:
       heartbeat on the same source actions and directed-link draws.
   - rank: 3
     hypothesis: >-
-      Retaining two bounded posterior components for event-silence versus packet erasure is sufficient
-      to avoid the failed one-moment approximation without exponential Gaussian-mixture growth.
+      If the constrained route/feedback matrix fails, missing-row quality and weak cross-node
+      dependence rather than controller capacity explain the residual task/work tradeoff.
     smallest_test: >-
-      Compare received-only, moment match and pruned two-component estimators under identical routes,
-      actions and feedback; keep this factor only if it improves both horizons before route selection.
+      Run the already-defined quality/count filter, per-node circular time shift and common-mask
+      controls in one factorial before introducing another estimator family.
 
 research_basis:
   accessed: 2026-09-04
@@ -156,21 +178,27 @@ research_basis:
     - title: A Unified Solution for Gateway and In-network Traffic Load Balancing in Multihop Data Collection Scenarios
       url: https://doi.org/10.1109/JSYST.2015.2457674
       consequence: Evaluate both gateway/path and in-network forwarding-load balance.
+    - title: Reliable and Maximally Lifetime-Efficient Routing in Wireless Sensor Networks
+      url: https://cs.nju.edu.cn/daihp/dh/MengfanICPP15.pdf
+      consequence: Treat end-to-end reliability as a constraint; otherwise loss can create false lifetime/load savings.
+    - title: The ETX Objective Function for RPL
+      url: https://www.ietf.org/archive/id/draft-gnawali-roll-etxof-01.html
+      consequence: Preserve additive bidirectional ETX as the reliability baseline and report load as a separate objective.
 
 current_experiment:
   id: intel-load-balanced-ack-age-frontier-v1
   stage: ROUTE_FEEDBACK_ESTIMATOR_ROOT_CAUSE
   hypothesis: >-
-    At least one combination of load-aware routing, causal end-to-end ACK age and a bounded erasure
-    estimator preserves task value while removing the five-minute relay peak and the fifteen-minute stale-cache failure.
+    At least one reliability-constrained route and causal delayed end-to-end ACK-age combination
+    preserves task value while removing the five-minute relay peak and fifteen-minute stale cache.
   information_set: >-
     Routes are selected from validation source rates and public aggregate PRR only. A source learns
     delivery solely from a delayed, paid receipt. All transport outcomes are domain-keyed independently
     of arm order; audit truth, hidden loss outcomes and current sink cache remain unavailable to senders.
   parallel_factors:
-    route: [minimum_total_etx_h4, load_aware_h4, load_aware_h5]
-    feedback: [none, attempt_age, delayed_end_to_end_ack_age]
-    estimator: [received_only, moment_match_negative_control, pruned_two_component]
+    route: [minimum_total_etx_h4, validation_rate_reliability35_load_h4, unconstrained_load_h4_negative]
+    feedback: [none, attempt_age_h4, paid_receipt_cost_control, delayed_confirmed_age_h4, delayed_confirmed_age_h8]
+    estimator: [full_received, diagonal_received, loss_weighted_moment_match_negative]
   matched_baseline: >-
     Strongest validation-selected whole periodic/static reference on the same frozen route, directed
     outcomes, packet/receipt formats, deadline and complete per-node accounting.
@@ -216,6 +244,7 @@ independent_work_available:
   - fresh_deployment_source_survey
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Validate, commit and push the aggregate-link evidence checkpoint. Then implement the bounded
-  load-aware-tree and delayed end-to-end-ACK factors with a shared outcome tape; add the two-component
-  estimator only if a focused legality test can bind its causal state without hidden delivery access.
+  Finish focused validation and self-review, commit and push the reliability-constrained multibeam
+  route plus paid delayed-receipt factorial, then run its one bounded consumed-data matrix from the
+  clean commit. Evaluate task, per-source failure, total/peak work and estimator interactions before
+  choosing the next research adjustment.

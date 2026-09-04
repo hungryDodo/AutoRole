@@ -567,7 +567,9 @@ scientific result.
 
 The directed Intel link unit tests preserve asymmetric published PRRs, deterministic
 bidirectional-ETX paths, arm-order-independent keyed outcomes, ACK/retry/dedup accounting and
-fail-closed hop bounds. They model aggregate-IID sensitivity only, never a native radio trace.
+fail-closed hop bounds. The extension tests add validation-rate and reliability-constrained trees,
+route-comparable edge-keyed outcomes, delayed paid sink receipts, next-step ACK-age state and exact
+forward/feedback accounting. They model aggregate-IID sensitivity only, never a native radio trace.
 
 The Intel aggregate-link integration tests cross the frozen event/reference action traces with
 two bounded ETX trees, full/diagonal decoders, ACK retry counts, maximum-age heartbeats, a static
@@ -576,3 +578,8 @@ semantics, identical keyed transport across decoder arms, full work/failure/late
 open-loop sender boundary, parent-ceiling reproduction, and a non-writing CLI. The retained pilot
 uses consumed temperature data and published whole-deployment PRR aggregates; it is not native
 packet, contention, energy, fresh, role, firmware, hardware, or deployment evidence.
+
+The Intel load/feedback frontier integration test freezes the full reference-by-decoder-by-route-
+feedback factorial, fixed multibeam route selection from validation rates only, whole-arm selection,
+strict work/failure guards and a non-writing CLI. The scientific matrix is an explicit evidence run,
+not a test-suite workload.

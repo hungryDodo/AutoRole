@@ -11,6 +11,11 @@ from autorole.data.intel_directed_link import (
     parse_selected_prr_matrix,
     simulate_directed_aggregate,
 )
+from autorole.data.intel_load_aware_tree import (
+    OBJECTIVE_ORDER,
+    build_validation_rate_aware_collection_tree,
+    end_to_end_delivery_probabilities,
+)
 
 
 def _matrix(rows, nodes):
@@ -158,3 +163,148 @@ def test_impossible_bidirectional_route_fails_closed() -> None:
         build_directed_data_tree(matrix, root=2, min_prr=0.5, max_hops=2)
     with pytest.raises(ValueError, match="one selected Intel mote"):
         build_directed_data_tree(matrix, root=0, min_prr=0.5, max_hops=2)
+
+
+def test_validation_rates_balance_data_and_parent_ack_tx_load() -> None:
+    rows = (
+        (1, 3, 0.6), (3, 1, 0.6),
+        (1, 2, 0.9), (2, 1, 0.9),
+        (2, 3, 0.9), (3, 2, 0.9),
+    )
+    result = build_validation_rate_aware_collection_tree(
+        _matrix(rows, (1, 2, 3)),
+        root=3,
+        max_hops=2,
+        packet_rates={1: 10.0, 2: 1.0, 3: 0.0},
+        min_prr=0.1,
+        data_frame_bytes=11,
+        ack_bytes=4,
+        max_retries=1,
+        beam_width=100,
+    )
+
+    # Pure ETX sends 1 through 2. Rate-aware maximum TX load selects direct 1->3.
+    assert result.tree.parent_edges == (("1", "3"), ("2", "3"))
+    assert result.load_for(1).subtree_packet_rate == pytest.approx(10.0)
+    assert result.load_for(1).expected_data_tx_bytes == pytest.approx(180.4)
+    assert result.load_for(1).expected_ack_tx_bytes == 0.0
+    assert result.load_for(2).expected_data_tx_bytes == pytest.approx(13.09)
+    assert result.load_for(3).subtree_packet_rate == pytest.approx(11.0)
+    assert result.load_for(3).expected_ack_tx_bytes == pytest.approx(43.644)
+    assert result.maximum_expected_node_tx_bytes == pytest.approx(180.4)
+    assert result.total_expected_tx_bytes == pytest.approx(237.134)
+    assert result.total_bidirectional_etx == pytest.approx(1 / 0.36 + 1 / 0.81)
+    assert result.total_bidirectional_etx == pytest.approx(
+        sum(path.bidirectional_etx for path in result.tree.paths)
+    )
+    assert result.objective_order == OBJECTIVE_ORDER
+    assert result.optimizer_provenance.endswith("not_global_optimum")
+    assert result.global_optimum_certified is False
+    assert result.rate_provenance == "validation_packet_rates_only_no_audit_outcomes"
+    assert result.uses_audit_outcomes is False
+    assert result.native_trace is False
+
+    no_retry = build_validation_rate_aware_collection_tree(
+        result.tree.matrix,
+        root=3,
+        max_hops=2,
+        packet_rates={1: 10.0, 2: 1.0, 3: 0.0},
+        min_prr=0.1,
+        max_retries=0,
+        beam_width=100,
+    )
+    assert no_retry.load_for(1).expected_data_tx_bytes == pytest.approx(110.0)
+    assert no_retry.load_for(3).expected_ack_tx_bytes == pytest.approx(27.6)
+
+
+def test_delivery_floors_prevent_apparent_savings_from_lossier_paths() -> None:
+    rows = (
+        (1, 3, 0.6), (3, 1, 0.6),
+        (1, 2, 0.9), (2, 1, 0.9),
+        (2, 3, 0.9), (3, 2, 0.9),
+    )
+    matrix = _matrix(rows, (1, 2, 3))
+    baseline = build_directed_data_tree(
+        matrix, root=3, min_prr=0.1, max_hops=2
+    )
+    floors = end_to_end_delivery_probabilities(baseline, max_retries=1)
+    result = build_validation_rate_aware_collection_tree(
+        matrix,
+        root=3,
+        max_hops=2,
+        packet_rates={1: 10.0, 2: 1.0, 3: 0.0},
+        min_prr=0.1,
+        data_frame_bytes=11,
+        ack_bytes=4,
+        max_retries=1,
+        beam_width=100,
+        delivery_probability_floors=floors,
+    )
+
+    assert baseline.parent_edges == (("1", "2"), ("2", "3"))
+    assert result.tree.parent_edges == baseline.parent_edges
+    assert result.reliability_constrained
+    assert result.minimum_forward_delivery_ratio_to_floor >= 1.0
+    assert result.minimum_reverse_delivery_ratio_to_floor >= 1.0
+    assert floors["1"] == pytest.approx((0.9801, 0.9801))
+
+
+def test_load_aware_tree_is_order_invariant_and_canonically_tied() -> None:
+    rows = (
+        (1, 2, 1.0), (2, 1, 1.0),
+        (1, 3, 0.5), (3, 1, 1.0),
+        (2, 3, 1.0), (3, 2, 1.0),
+    )
+    options = dict(
+        root=3,
+        max_hops=2,
+        packet_rates={3: 0.0, 1: 0.0, 2: 0.0},
+        min_prr=0.1,
+        beam_width=100,
+    )
+    forward = build_validation_rate_aware_collection_tree(
+        _matrix(rows, (1, 2, 3)), **options
+    )
+    reverse = build_validation_rate_aware_collection_tree(
+        _matrix(tuple(reversed(rows)), (3, 2, 1)), **options
+    )
+
+    assert forward == reverse
+    assert forward.tree.parent_edges == (("1", "2"), ("2", "3"))
+    assert forward.canonical_parent_vector == (1, 2)
+    assert forward.maximum_expected_node_tx_bytes == 0.0
+
+
+def test_load_aware_builder_rejects_nonpublic_or_invalid_rates() -> None:
+    frame = pd.DataFrame(
+        ((1, 2, 0.9), (2, 1, 0.9)), columns=("src", "dst", "prob")
+    )
+    train_matrix = parse_selected_prr_matrix(
+        frame, (1, 2), evidence_scope="train_aggregate"
+    )
+    with pytest.raises(ValueError, match="public aggregate"):
+        build_validation_rate_aware_collection_tree(
+            train_matrix,
+            root=2,
+            max_hops=1,
+            packet_rates={1: 1.0, 2: 0.0},
+            min_prr=0.1,
+        )
+
+    public_matrix = parse_selected_prr_matrix(frame, (1, 2))
+    with pytest.raises(ValueError, match="finite and non-negative"):
+        build_validation_rate_aware_collection_tree(
+            public_matrix,
+            root=2,
+            max_hops=1,
+            packet_rates={1: -1.0, 2: 0.0},
+            min_prr=0.1,
+        )
+    with pytest.raises(ValueError, match="cover exactly"):
+        build_validation_rate_aware_collection_tree(
+            public_matrix,
+            root=2,
+            max_hops=1,
+            packet_rates={1: 1.0},
+            min_prr=0.1,
+        )

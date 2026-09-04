@@ -114,6 +114,9 @@ UNIT_TESTS := \
 	tests/test_resource_control.py \
 	tests/test_keyed_link_outcomes.py \
 	tests/test_intel_directed_link.py \
+	tests/test_intel_directed_control.py \
+	tests/test_intel_directed_data_v2.py \
+	tests/test_intel_event_ack_age.py \
 	tests/test_export.py \
 	tests/test_fog_star.py \
 	tests/test_fogstar_event_opportunity.py \
@@ -182,6 +185,7 @@ INTEGRATION_TESTS := \
 	tests/test_intel_event_frontier.py \
 	tests/test_intel_event_attribution.py \
 	tests/test_intel_event_link_frontier.py \
+	tests/test_intel_event_load_feedback_frontier.py \
 	tests/test_kaist_vibration.py \
 	tests/test_lwsndr_loader_smoke.py \
 	tests/test_metropt3.py \

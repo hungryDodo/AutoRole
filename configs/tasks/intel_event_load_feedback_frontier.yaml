@@ -1,0 +1,144 @@
+schema: autorole.intel_event_load_feedback_frontier
+schema_version: 1
+id: intel_event_load_feedback_frontier_v1
+date: 2026-09-04
+output_json: outputs/p1r_intel/intel_event_load_feedback_frontier_v1.json
+
+question: >-
+  Can validation-rate-aware collection routing and delayed, fully charged sink-delivery receipts
+  preserve the corrected Intel event-reporting task signal while removing the relay hotspot and
+  stale-cache failure found under the published asymmetric aggregate-PRR sensitivity model?
+
+parent:
+  evidence_id: autorole-p1r-intel-event-aggregate-link-frontier-v1-20260904
+  raw_result: outputs/p1r_intel/intel_event_aggregate_link_frontier_v1.json
+  raw_sha256: 5a9d09dcf0790b3cfcc903a7fc3ce5be8307ad443e012c764d8f3b19a68c6db6
+  config: configs/tasks/intel_event_aggregate_link_frontier.yaml
+  config_sha256: 1f68a7e68f317d361423f7003b3662ae72e644d7fd553cfd587aa42b63f5265f
+
+source:
+  dataset_id: intel_lab
+  data_relative_to_root: intel_lab_data/data.txt
+  data_sha256: 21d156880db48eb140390beffc18b017282777cdc41e30e665072544ecf0913e
+  coordinates_relative_to_root: intel_lab_data/mote_locs.txt
+  coordinates_sha256: 3865c0263110c24c40e3377690cecaa552e0575cf56cdb9f5f8bd17130b6bf04
+  connectivity_relative_to_root: intel_lab_data/connectivity.txt
+  connectivity_sha256: 267a2bf3fcfb911df7e6746a9aee38bfbdd124caa566e05d2466d8a11666a6d8
+  connectivity_semantics: published_whole_deployment_asymmetric_aggregate_prr_not_packet_trace
+  model_fit: ["2004-02-28T01:00:00", "2004-03-04T00:00:00"]
+  trigger_fit: ["2004-03-04T00:00:00", "2004-03-07T00:00:00"]
+  mechanism_select: ["2004-03-07T00:00:00", "2004-03-10T09:00:00"]
+  consumed_audit: ["2004-03-11T09:45:00", "2004-03-15T16:00:00"]
+  historical_source_fully_inspected: true
+
+task:
+  channel: temperature
+  transform: identity
+  plausible_range: [-10.0, 60.0]
+  native_unit: degC
+  node_count: 20
+  expected_node_roster: ["22", "48", "47", "7", "21", "45", "28", "20", "31", "46", "18", "23", "35", "38", "44", "36", "37", "24", "26", "25"]
+  bin_minutes: [5, 15]
+  target: next_bin_value_at_every_observed_node
+  all_available_nodes_sense: true
+  missing_sensor_cell_emits_no_measurement_status_or_receipt: true
+  state_resets_at_each_declared_interval: true
+
+model:
+  dynamics: one_shared_train_fitted_scalar_AR1
+  covariance_shrinkage: 0.15
+  measurement_variance_fraction: 0.05
+  minimum_variance: 1.0e-6
+  minimum_pairs: 32
+  retained_estimators: [full_received, diagonal_received]
+  failed_moment_match_retained_as_negative_control: true
+
+routing:
+  baseline: public_aggregate_bidirectional_minimum_total_etx_h4
+  load_objective_order: [maximum_expected_node_tx_bytes, total_expected_tx_bytes, total_bidirectional_etx, canonical_parent_vector]
+  factors: [minimum_total_etx_h4, validation_rate_reliability35_load_h4, unconstrained_load_h4_negative]
+  admission_routes: [minimum_total_etx_h4, validation_rate_reliability35_load_h4]
+  root: baseline_public_etx_h4_root_held_constant_across_load_factors
+  validation_rate_source: event_r20_source_attempt_fraction_on_mechanism_select_only
+  reliability_constraint: per_source_forward_and_reverse_one_retry_delivery_at_least_0.35_times_baseline_etx_h4
+  reliability_floor_ratio: 0.35
+  topology_only_floor_screen: [1.0, 0.99, 0.975, 0.95, 0.9, 0.8, 0.7, 0.5, 0.35, 0.25, 0.15]
+  topology_only_selection: highest_screened_ratio_with_a_nonbaseline_feasible_tree
+  minimum_directed_prr: 0.10
+  load_tree_beam_widths: [1024, 4096]
+  data_frame_bytes: 11
+  ack_frame_bytes: 4
+  max_retries: 1
+  optimizer: deterministic_fixed_multibeam_best_completed_objective_not_global_optimum
+  audit_outcomes_never_select_routes: true
+
+transport:
+  outcome_semantics: keyed_aggregate_iid_sensitivity_not_native_time_varying_radio_trace
+  measurement_key_schema: autorole.intel-aggregate-edge-frame-key.v2
+  receipt_key_schema: autorole.intel-aggregate-edge-frame-key.v2
+  outcome_namespace_rule: fixed_protocol_plus_bin_minutes_shared_across_routes_and_arms
+  transport_seed: 2026090401
+  measurement_payload_bytes: 2
+  receipt_payload_bytes: 4
+  frame_overhead_bytes: 9
+  ack_frame_bytes: 4
+  bitrate_bps: 250000
+  propagation_delay_us: 1
+  ack_turnaround_us: 192
+  retry_backoff_us: 320
+  deadline_us: 100000
+  max_retries: 1
+  per_hop_ack: true
+  end_to_end_receipt_confirms_unique_on_time_sink_cache_acceptance: true
+  receipt_follows_exact_reverse_preinstalled_source_path: true
+  receipt_visible_to_source_no_earlier_than_next_ordinal: true
+  no_application_receipt_retry_or_receipt_of_receipt: true
+  no_queue_collision_interference_route_maintenance_or_native_burst_model: true
+
+matrix:
+  reference_selectors: [periodic_k4, static_information_k4, static_diagonal_information_k4]
+  decoders: [full, diagonal]
+  reference_mechanisms: 6
+  event_mechanisms: 11
+  admission_eligible_event_mechanisms: 8
+  feedback_factors: [none, attempt_age_h4, delayed_confirmed_age_h4, delayed_confirmed_age_h8]
+  feedback_cost_control: attempt_age_h4_with_unused_receipts
+  estimator_negative_control: confirmed_age_h4_loss_weighted_moment_match
+  route_factors: 3
+  phases: 2
+  horizons: 2
+  expected_total_rows: 204
+
+selection:
+  reference: minimum_validation_full_mse_whole_deployable_reference_across_admission_routes
+  candidate: minimum_validation_full_mse_work_feasible_deployable_event_across_admission_routes_or_task_best_if_none
+  no_consumed_audit_reselection: true
+  no_cross_arm_task_work_or_route_stitching: true
+
+work:
+  primary_nonincrease_axes: [requested_network_reports, logical_payload_bytes, data_frame_bytes, ack_frame_bytes, tx_bytes, rx_bytes, hop_attempts, retries, listener_opportunity_units, maximum_node_tx_bytes, maximum_node_rx_bytes]
+  separate_guards: [deadline_failure_rate, maximum_source_deadline_failure_rate, p95_censored_latency_us]
+  feedback_listener_primary: causal_scheduled_from_local_upstream_forwarding_participation
+  active_frame_listener_lower_bound_reported: true
+  full_reverse_path_listener_upper_bound_reported: true
+  forward_feedback_and_combined_accounting_reported_separately: true
+  values_are_not_measured_energy: true
+
+decision:
+  minimum_relative_full_gain: 0.15
+  minimum_relative_common_unreported_gain: 0.15
+  minimum_native_rmse_reduction: 0.05
+  require_positive_paired_interval: true
+  require_both_horizons: true
+  require_all_primary_work_axes_nonincrease: true
+  require_failure_and_latency_nonincrease: true
+  require_same_sensing_and_full_denominator: true
+
+limits:
+  consumed_source_root_cause_only: true
+  aggregate_link_sensitivity_not_native_radio_evidence: true
+  feedback_is_preinstalled_reverse_path_not_rpl_dao: true
+  no_two_component_estimator_without_a_separate_causal_state_proof: true
+  no_fresh_learner_role_energy_firmware_hardware_or_ui_claim: true
+  maximum_matrix_rows: 204
+  numerical_threads: 1

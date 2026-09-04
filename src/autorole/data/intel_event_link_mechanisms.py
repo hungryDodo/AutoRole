@@ -18,6 +18,7 @@ from autorole.data.intel_directed_link import (
     build_directed_data_tree,
     simulate_directed_aggregate,
 )
+from autorole.data.intel_directed_data_v2 import simulate_directed_aggregate_v2
 from autorole.data.intel_event_attribution import (
     ActionStep,
     ActionTrace,
@@ -350,6 +351,7 @@ def run_link_mechanism(
     retry_backoff_us: int,
     deadline_us: int,
     block_steps: int,
+    transport_key_schema: str = "path_hop_v1",
 ) -> LinkMechanismRun:
     """Apply one paired transport/decoder mechanism to a frozen source trace."""
 
@@ -366,11 +368,17 @@ def run_link_mechanism(
         or source_trace_id != mechanism.source_trace_id
         or mechanism.id.startswith("event_r20") != source_trace.selector.startswith("event_r20")
         or deadline_us <= 0
+        or transport_key_schema not in {"path_hop_v1", "edge_v2"}
     ):
         raise ValueError("Intel link mechanism inputs are invalid")
     active_tree = _reliable_copy(tree) if mechanism.reliable else tree
     packets = _packets(source_trace, node_ids, tree.root, payload_bytes=payload_bytes)
-    simulation = simulate_directed_aggregate(
+    simulator = (
+        simulate_directed_aggregate
+        if transport_key_schema == "path_hop_v1"
+        else simulate_directed_aggregate_v2
+    )
+    simulation = simulator(
         active_tree,
         packets,
         transport_seed=transport_seed,
@@ -387,10 +395,15 @@ def run_link_mechanism(
     delivered: dict[int, set[int]] = {step.ordinal: set() for step in source_trace.steps}
     censored_latency = []
     deadline_failures = late_packets = 0
+    source_requested: dict[str, int] = {}
+    source_failures: dict[str, int] = {}
     interaction_edges: dict[tuple[str, str], int] = {}
     hop_bursts: dict[int, int] = {}
     ordinal_for_step = {step.current_step: step.ordinal for step in source_trace.steps}
     for outcome in simulation.outcomes:
+        source_requested[outcome.packet.source] = (
+            source_requested.get(outcome.packet.source, 0) + 1
+        )
         on_time = (
             outcome.delivered
             and outcome.latency_us is not None
@@ -403,6 +416,9 @@ def run_link_mechanism(
             censored_latency.append(int(outcome.latency_us))
         else:
             deadline_failures += 1
+            source_failures[outcome.packet.source] = (
+                source_failures.get(outcome.packet.source, 0) + 1
+            )
             late_packets += int(outcome.delivered)
             censored_latency.append(deadline_us + 1)
         for hop in outcome.hops:
@@ -518,6 +534,10 @@ def run_link_mechanism(
         "deadline_failures": deadline_failures,
         "late_packets": late_packets,
         "deadline_failure_rate": deadline_failures / max(len(packets), 1),
+        "maximum_source_deadline_failure_rate": max((
+            source_failures.get(source, 0) / count
+            for source, count in source_requested.items()
+        ), default=0.0),
         "p95_censored_latency_us": (
             float(np.quantile(censored_latency, 0.95)) if censored_latency else None
         ),
@@ -526,6 +546,8 @@ def run_link_mechanism(
             if mechanism.fixed_silence_slots
             else simulation.totals.hop_attempts + simulation.totals.ack_attempts
         ),
+        "link_semantics": simulation.link_semantics,
+        "transport_accounting_semantics": simulation.accounting_semantics,
         "fixed_silence_slot_listener_units": (
             fixed_listener_units if mechanism.fixed_silence_slots else 0
         ),
@@ -533,6 +555,7 @@ def run_link_mechanism(
             float(np.quantile(tuple(hop_bursts.values()), 0.95)) if hop_bursts else 0.0
         ),
         "hop_attempt_burst_max": max(hop_bursts.values(), default=0),
+        "transport_key_schema": transport_key_schema,
         "transport_action_sha256": _transport_action_hash(packets),
         "maximum_per_node": asdict(simulation.maximum_per_node),
         "per_node": [
@@ -559,6 +582,7 @@ def run_link_mechanism(
             "deployable_silence_centers_use_sink_received_cache_only": True,
             "sender_sink_cache_divergence_is_not_exactly_marginalized": True,
             "per_hop_ack_is_not_end_to_end_source_delivery_feedback": True,
+            "transport_key_schema": transport_key_schema,
         },
     }
     return LinkMechanismRun(summary, decoded)

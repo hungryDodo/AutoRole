@@ -13,7 +13,7 @@ import json
 import math
 from numbers import Integral
 from pathlib import Path
-from typing import Iterable, Literal
+from typing import Iterable, Literal, Mapping
 
 import pandas as pd
 
@@ -184,6 +184,36 @@ class DirectedDataTree:
     def end_to_end_ack_probabilities(self) -> dict[str, float]:
         return {path.source: path.end_to_end_ack_probability for path in self.paths}
 
+
+def tree_from_parents(
+    matrix: SelectedPrrMatrix, root: str, min_prr: float, max_hops: int,
+    parent: Mapping[str, str],
+) -> DirectedDataTree:
+    paths = []
+    for source in matrix.node_ids:
+        nodes, cursor = [source], source
+        while cursor != root:
+            if cursor not in parent:
+                raise ValueError(f"collection tree does not route selected node {cursor}")
+            cursor = parent[cursor]
+            if cursor in nodes or len(nodes) > max_hops:
+                raise ValueError("collection tree is cyclic or exceeds max_hops")
+            nodes.append(cursor)
+        data_probability, ack_probability, etx = 1.0, 1.0, 0.0
+        for child, destination in zip(nodes, nodes[1:]):
+            data = matrix.probability(child, destination)
+            ack = matrix.probability(destination, child)
+            if data is None or ack is None:
+                raise ValueError("tree path uses an unmeasured directed link")
+            data_probability *= data
+            ack_probability *= ack
+            etx += 1.0 / (data * ack)
+        paths.append(DirectedDataPath(
+            source, tuple(nodes), etx, data_probability, ack_probability,
+        ))
+    edges = tuple(sorted(parent.items(), key=lambda item: _node_sort_key(item[0])))
+    return DirectedDataTree(matrix, root, min_prr, max_hops, edges, tuple(paths))
+
 def build_directed_data_tree(
     matrix: SelectedPrrMatrix,
     *,
@@ -243,28 +273,7 @@ def build_directed_data_tree(
             "no bidirectionally measured route to root within max_hops for: "
             f"{unreachable}"
         )
-    paths: list[DirectedDataPath] = []
-    for source in matrix.node_ids:
-        nodes, cursor = [source], source
-        while cursor != root_id:
-            cursor = parent[cursor]
-            if cursor in nodes:
-                raise ValueError("directed data tree contains a cycle")
-            nodes.append(cursor)
-        data_probability, ack_probability, etx = 1.0, 1.0, 0.0
-        for child, destination in zip(nodes, nodes[1:]):
-            data = matrix.probability(child, destination)
-            ack = matrix.probability(destination, child)
-            if data is None or ack is None:
-                raise ValueError("tree path uses an unmeasured directed link")
-            data_probability *= data
-            ack_probability *= ack
-            etx += 1.0 / (data * ack)
-        paths.append(DirectedDataPath(
-            source, tuple(nodes), etx, data_probability, ack_probability,
-        ))
-    edges = tuple(sorted(parent.items(), key=lambda item: _node_sort_key(item[0])))
-    return DirectedDataTree(matrix, root_id, threshold, max_hops, edges, tuple(paths))
+    return tree_from_parents(matrix, root_id, threshold, max_hops, parent)
 
 @dataclass(frozen=True)
 class AggregatePacket:
