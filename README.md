@@ -109,6 +109,12 @@ The receiver-driven native-packet pilot is also explicit and non-writing by defa
 .venv/bin/python scripts/data/run_p1r_flocklab_opportunistic.py --dry-run
 ```
 
+The adaptive receiver-set work-frontier matrix is likewise non-writing by default:
+
+```bash
+.venv/bin/python scripts/data/run_p1r_flocklab_adaptive_receivers.py --dry-run
+```
+
 Raw evidence is not uploaded by ordinary Git synchronization. Back it up separately before
 removing the ignored stores.
 

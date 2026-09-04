@@ -334,6 +334,12 @@ pairs native simultaneous first-hop receptions with cyclically aligned relay sen
 an exploratory task/work decomposition, not recorded multihop traffic or a measured contention,
 airtime, energy, BLE, deployment, role, firmware, or hardware result.
 
+The adaptive receiver-set tests lock exact block and temporal listener budgets, fit-only source
+responsibility, causal expected-anypath activation, selective retry accounting, native-link
+suppression sensitivity, consumed-data boundaries, and a non-writing CLI. The matrix separates
+source heterogeneity from time-varying selection under equal extra-listener budgets; its second-hop
+and suppression links remain counterfactual templates rather than one recorded network timeline.
+
 The December KL-UCB+ confirmation's official outer-file identity, pre-frozen 24-node roster,
 scientific gate, and non-opening structure-preflight dry run are unit tests in
 `test_flocklab_fresh_source.py`. The real archive preflight is an integration check added only

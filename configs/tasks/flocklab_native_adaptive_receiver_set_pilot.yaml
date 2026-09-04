@@ -1,0 +1,87 @@
+schema: autorole.flocklab_native_adaptive_receiver_set_pilot.v1
+task_id: flocklab_native_adaptive_receiver_set_pilot_v1
+base_config: configs/tasks/flocklab_native_opportunistic_forwarding_pilot.yaml
+output_json: outputs/p1r_flocklab/flocklab_native_adaptive_receiver_set_pilot_v1.json
+
+source:
+  platform: sky
+  fit_month: 2019-07
+  history_month: 2019-10
+  mechanism_fit_month: 2019-11
+  consumed_pilot_month: 2019-12
+  retained_tests: {2019-07: 223, 2019-10: 130, 2019-11: 108, 2019-12: 100}
+
+task:
+  prefix_packets: 32
+  suffix_packets: 68
+  payload_bytes: 8
+  sources: 16
+  second_hop_alignment_offsets: [0, 5, 10, 15, 20, 25]
+  receiver_set_selected_before_each_suffix_packet: true
+  delivery_scored_only_after_source_and_selected_relay_success: true
+
+mechanisms:
+  backup_source_budgets: [0, 4, 5, 6, 8, 16]
+  frozen_primary_budget: 6
+  priority_estimator: selected_two_stage_32
+  parallel_families:
+    - fit_exact_static_source_subset
+    - causal_expected_anypath_top_m_per_block
+    - history_only_activation_current_priority_top_m
+    - deterministic_equal_budget_temporal_rotation
+    - fit_exact_selective_retry
+    - current_suffix_oracle_top_m
+  references:
+    - always_k1
+    - always_k2
+    - always_k3
+    - static_retry2
+    - static_retry3
+  suppression_sensitivity: [perfect_priority, native_link_hearing, no_suppression_flood]
+
+information:
+  source_to_relay_priors: fit_and_history_months_only
+  relay_to_sink_current_state: exactly_32_current_prefix_probes
+  fit_exact_source_rank: full_2019_11_suffix_only
+  causal_expected_rank: analytic_first_hop_prior_times_current_second_hop_estimate
+  receiver_outcomes_for_decision: current_local_reception_only
+  current_suffix_oracle_is_selectable: false
+  december_outcomes_already_inspected: true
+
+work:
+  probe_transmissions: 32
+  source_task_transmissions: 1088
+  primary_listen_windows: 1088
+  always_k2_extra_backup_listen_windows: 1088
+  route_command_link_hops_per_source: 2
+  block_ack_link_hops_per_source: 2
+  record_requested_realized_and_coordination_axes_separately: true
+  candidate_listen_windows_are_not_energy: true
+  native_suppression_hearing_is_counterfactual_not_joint_timeline: true
+  selective_retry_reuses_overlapping_suffix_bits_as_counterfactual_attempts: true
+  collision_airtime_energy_and_latency_are_unmeasured: true
+
+evaluation:
+  chronological_cases: 6
+  minimum_task_improvement: 0.05
+  minimum_case_wins: 5
+  minimum_adaptive_improvement_over_fit_static: 0.05
+  minimum_adaptive_case_wins: 5
+  require_positive_paired_block_interval: true
+  required_reduction_of_extra_listening_vs_always_k2: 0.50
+  compare_whole_vectors_without_scalarizing_work: true
+  open_fresh_month_after_pilot: false
+
+boundaries:
+  all_months_are_consumed_exploratory_data: true
+  retained_result_is_fresh_or_confirmatory: false
+  second_hop_streams_are_per_source_link_templates_not_a_joint_network_timeline: true
+  perfect_priority_suppression_is_measured: false
+  simulator_learner_firmware_hardware_used: false
+  january_or_later_opened: false
+
+primary_sources:
+  anypath_cost: https://arxiv.org/abs/1010.6166
+  orpl: https://doi.org/10.1145/2517351.2517369
+  hybrid_opportunistic_unicast: https://doi.org/10.5121/IJCNC.2019.11602
+  link_correlation: https://www.usenix.org/conference/nsdi10-0/exploring-link-correlation-efficient-flooding-wireless-sensor-networks
