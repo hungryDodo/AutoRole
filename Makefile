@@ -10,6 +10,7 @@ UNIT_TESTS := \
 	tests/test_ctde_interfaces.py \
 	tests/test_data_scripts.py \
 	tests/test_data_types.py \
+	tests/test_beijing_pm25_opportunity.py \
 	tests/test_room_climate_source.py \
 	tests/test_room_climate.py \
 	tests/test_room_climate_reporting.py \
@@ -46,6 +47,7 @@ UNIT_TESTS := \
 	tests/test_exathlon_cpu_contention.py \
 	tests/test_exathlon_system_calibration.py \
 	tests/test_exathlon_held_calibration.py \
+	tests/test_exathlon_sequential_root_cause.py \
 	tests/test_battledim_matched_detection.py \
 	tests/test_battledim_task_semantics_audit.py \
 	tests/test_battledim_ordered_graph.py \

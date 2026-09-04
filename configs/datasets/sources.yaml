@@ -111,9 +111,11 @@ datasets:
     access: automatic
     source_page: https://archive.ics.uci.edu/dataset/501/beijingmultisiteairqualitydata
     rights_note: >-
-      CC BY 4.0; UCI dataset 501, DOI 10.24432/C5RK5G. The initial AutoRole
-      diagnostic opens only March 2013 through February 2015; later rows are
-      reserved and must not be used for recipe selection.
+      CC BY 4.0; UCI dataset 501, DOI 10.24432/C5RK5G. AutoRole model fitting
+      and mechanism selection use March 2013 through February 2015. The
+      March 2015 through February 2016 interval is already consumed development
+      evidence; March 2016 through February 2017 remains reserved and must not
+      be decoded for recipe selection.
     files:
       - name: official_archive
         url: https://archive.ics.uci.edu/static/public/501/beijing+multi+site+air+quality+data.zip

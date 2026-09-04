@@ -35,6 +35,12 @@ operating_method:
   delivery_hygiene: >-
     Make small validated commits at coherent checkpoints and push this research branch to origin;
     never force-push, rewrite remote history, publish a release or delete a remote branch.
+future_simulator_demo: >-
+  PLANNED_AFTER_CORRECTNESS_AND_STABLE_PERFORMANCE: expose real timestamped simulator frames, never
+  a second frontend computation. Overlay physical positions/task field, radio reachability/signal,
+  and actual causal information flow/roles; support pause/step/speed/seek, node inspection, dataset
+  import, reproducible fault/interference branches, task/work/latency plots, and trace export.
+  Design references: ns-3 NetAnim, OMNeT++ Qtenv, Cytoscape.js layers, and FastAPI WebSockets.
 latest_decisions:
   exathlon_cpu_contention_held_value_transfer:
     status: TASK_SIGNAL_PRESENT__STRICT_WHOLE_ARM_TRANSFER_GATE_FAILED_ON_DELAY

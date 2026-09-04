@@ -18,6 +18,13 @@ P1 semantic contracts and bounded synthetic analysis are unit tests in
 tests in `test_p1_data_adapters.py`; they skip when optional public data is absent. The P1 CLI test
 uses only its non-writing dry-run path.
 
+The Beijing opportunity unit tests lock range-bounded archive decoding, the unopened final-year
+boundary, train-fitted state-space updates, exact-K selector cuts, local-prefix causality, matched
+selector/decoder replay, legacy-result reproduction, and a non-writing CLI. The retained audit may
+use only the already-consumed March 2015--February 2016 interval. All nodes sense; local bid ranking
+is free coordination, so these tests establish information opportunity rather than network, radio,
+energy, deployment, learner, role, or final-year evidence.
+
 BattLeDIM parser tests lock nominal hydraulic-topology parsing, leak-curve onset derivation, and
 the sensor-level graph projection without opening source files. Its integration checks verify the
 hash-bound, timestamp-aligned 2018 pressure/leakage and demand/flow/tank-level files while leaving

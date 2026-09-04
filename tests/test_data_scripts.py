@@ -161,7 +161,8 @@ def test_beijing_air_source_pins_official_uci_archive_and_design_boundary():
     assert source["bytes"] == 8192212
     assert source["destination"] == "_downloads/beijing+multi+site+air+quality+data.zip"
     assert "CC BY 4.0" in dataset["rights_note"]
-    assert "later rows are reserved" in dataset["rights_note"]
+    assert "March 2015 through February 2016 interval is already consumed" in dataset["rights_note"]
+    assert "March 2016 through February 2017 remains reserved" in dataset["rights_note"]
 
 
 def test_pamap2_source_pins_reviewed_outer_archive_and_catalog_layout():

@@ -1,0 +1,105 @@
+schema: autorole.beijing_pm25_consumed_opportunity_audit
+schema_version: 1
+id: beijing_pm25_consumed_opportunity_audit_v1
+date: 2026-09-04
+output_json: outputs/p1r_beijing/beijing_pm25_consumed_opportunity_audit_v1.json
+
+question: >-
+  Did the 2015 legal-local result fall from 23.42% design gain to 6.90% because the data became
+  static, or because a stale-cache decoder and uncoordinated selector discarded causal local
+  change information that a matched state-space system could use?
+
+parent:
+  result: outputs/exploratory/beijing_pm25_legal_local_quota_reporting_fresh2015_v1.json
+  sha256: 4888233b40673504b803e98a5382587efd180587b86e97c3a958196b1a1c7bf3
+  decision: STOP_BEIJING_FRESH_PERIOD_NO_STABLE_LEGAL_LOCAL_PARETO
+
+source:
+  dataset_id: beijing_air_quality
+  archive_relative_to_data_root: beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip
+  model_fit: ["2013-03-01T00:00:00", "2014-03-01T00:00:00"]
+  mechanism_fit: ["2014-03-01T00:00:00", "2014-09-01T00:00:00"]
+  mechanism_select: ["2014-09-01T00:00:00", "2015-03-01T00:00:00"]
+  consumed_audit: ["2015-03-01T00:00:00", "2016-03-01T00:00:00"]
+  reserved_evaluation: ["2016-03-01T00:00:00", "2017-03-01T00:00:00"]
+  reserved_evaluation_opened: false
+
+task:
+  block_hours: 24
+  decision_steps_per_block: 22
+  reporters_per_step: 3
+  pm25_quantum_ug_m3: 0.1
+  all_nodes_sense_each_hour: true
+  objective: one_hour_ahead_twelve_station_normalized_mse
+  pollution_episode_threshold_ug_m3: 75.0
+  change_threshold_quantile_fit_only: 0.75
+
+model:
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 1.0e-6
+  state_space: train_fitted_VAR1_with_partial_observation_Kalman_update
+  cache_linear: retained_stale_last_report_decoder
+
+matrix:
+  selectors:
+    - periodic_k3
+    - static_cache_k3
+    - static_state_space_k3
+    - legacy_local_quota
+    - legacy_count_matched_rotation
+    - causal_local_cache_bid_topk
+    - causal_local_surprise_bid_topk
+    - causal_local_surprise_covariance_bid_topk
+    - causal_global_covariance_greedy_k3
+    - privileged_current_global_k3
+    - noncausal_future_oracle_k3
+  decoders: [cache_linear, state_space_kalman]
+  expected_rows: 22
+  hybrid_covariance_weights: [0.10, 0.25, 0.50, 0.75]
+  candidate_selection_pool:
+    - causal_local_cache_bid_topk
+    - causal_local_surprise_bid_topk
+    - causal_local_surprise_covariance_bid_topk
+  reference_selection_pool:
+    - periodic_k3
+    - static_cache_k3
+    - static_state_space_k3
+    - causal_global_covariance_greedy_k3
+
+legacy_reproduction:
+  threshold: 0.1
+  maximum_silent_age: 8
+  per_node_block_quota: 5
+  expected_consumed_local_mse: 0.1341244262721621
+  expected_consumed_periodic_mse: 0.14405827258364212
+  absolute_tolerance: 1.0e-12
+
+decision:
+  material_relative_mse_gain: 0.15
+  minimum_positive_months: 9
+  require_paired_block_interval_lower_above_zero: true
+  require_exact_k_report_match: true
+  minimum_future_oracle_gain: 0.15
+  outcome: >-
+    A passing causal-local bid teacher authorizes a separately reviewed paid coordination design on
+    consumed data. It does not open the reserved year or establish a deployable, radio, energy,
+    role, firmware, learner, or hardware result.
+
+literature_basis:
+  - title: Adaptive Graph Signal Processing - Algorithms and Optimal Sampling Strategies
+    url: https://arxiv.org/abs/1709.03726
+    consequence: Jointly audit online reconstruction and sampling instead of tuning a selector against a frozen stale decoder.
+  - title: Sampling Policy Design for Tracking Time-Varying Graph Signals with Adaptive Budget Allocation
+    url: https://arxiv.org/abs/2002.05901
+    consequence: Include a Kalman posterior-error scheduling control under the same K=3 budget.
+  - title: Characteristics of PM2.5 concentrations across Beijing during 2013-2015
+    url: https://doi.org/10.1016/j.atmosenv.2016.08.060
+    consequence: Report month and pollution-episode behavior because the source has material temporal and spatial variation.
+
+limits:
+  numerical_threads: 1
+  consumed_data_only: true
+  no_reserved_year_access: true
+  no_network_bid_cost_claim: true
+  no_simulator_firmware_hardware_training_or_visualization: true
