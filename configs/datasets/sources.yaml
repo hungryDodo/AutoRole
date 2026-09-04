@@ -484,7 +484,10 @@ datasets:
       process-failure traces were selected from repository metadata at commit
       4101f6087f902fa150e392b65c957976faa84e40 before first opening their values or labels.
       The two small CPU-contention traces were later selected as an explicitly exploratory,
-      task-aligned root-cause pilot after the process-failure task was found unsuitable.
+      task-aligned root-cause pilot after the process-failure task was found unsuitable. Four
+      large CPU-contention traces were then frozen for a value-held transfer evaluation by exact
+      Git blob identity and byte size before download; their labels had already been inspected,
+      so they are not a fully fresh confirmation set.
       Use is limited to non-commercial research with attribution and share-alike obligations.
     files:
       - name: app1_process_failure_86
@@ -534,6 +537,30 @@ datasets:
         sha256: 50ddac8e21a4d4410f6466b631350ec355f6be04fc66cbefb877e1c166f97d0c
         bytes: 7918090
         destination: _downloads/5_4_1000000_82.zip
+        extract: {kind: zip, destination: raw}
+      - name: app8_cpu_contention_77
+        url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/app8/8_4_1000000_77.zip
+        sha256: 72cdee8c028f36ca3b0bbf5b131956fb612d0b7508f4ec89905683898645e7d8
+        bytes: 81666949
+        destination: _downloads/8_4_1000000_77.zip
+        extract: {kind: zip, destination: raw}
+      - name: app9_cpu_contention_78
+        url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/app9/9_4_1000000_78.zip
+        sha256: ad74b59277fe98da8b663578eb6bfda8de9455eb0660970b10c0c834c5bf863f
+        bytes: 81431063
+        destination: _downloads/9_4_1000000_78.zip
+        extract: {kind: zip, destination: raw}
+      - name: app10_cpu_contention_79
+        url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/app10/10_4_1000000_79.zip
+        sha256: 0f99cc76e0771a89b32d1d79ef1f6e5f87e6aae66622e62e5e4c4221d2db02d6
+        bytes: 72882315
+        destination: _downloads/10_4_1000000_79.zip
+        extract: {kind: zip, destination: raw}
+      - name: app1_cpu_contention_80
+        url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/app1/1_4_1000000_80.zip
+        sha256: caedf179c5a031099daa803bfc2cc84596c7de2c6bd4937d15c4154436cecae0
+        bytes: 76025551
+        destination: _downloads/1_4_1000000_80.zip
         extract: {kind: zip, destination: raw}
       - name: ground_truth
         url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/ground_truth.zip

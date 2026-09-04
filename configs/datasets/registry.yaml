@@ -183,7 +183,7 @@ datasets:
     family: process
     title: Exathlon Explainable Anomaly Detection Benchmark
     source_id: exathlon
-    version: github_4101f608_process_failure_and_cpu_contention_subsets
+    version: github_4101f608_process_failure_and_cpu_contention_development_and_held_value_subsets
     doi_or_record: 10.14778/3476249.3476307
     rights: {status: restricted, note: CC BY-NC-SA 4.0; non-commercial research only.}
     native_units:
@@ -208,8 +208,8 @@ datasets:
       coordinates: null
     split:
       raw_unit: complete application trace
-      policy: six process-failure traces use a 300-second prefix; two exploratory CPU-contention traces use a 60-second clean prefix
-      sealed_boundary: labels informed the repaired exploratory task; no fresh confirmation claim
+      policy: six process-failure traces use a 300-second prefix; two exploratory and four value-held CPU-contention traces use a 60-second clean prefix
+      sealed_boundary: four large CPU-contention values were frozen by Git blob identity before download, but labels informed the task; no fully fresh confirmation claim
     normalization: {fit_on: train_only, grouping: per trace and physical node commissioning prefix}
     tasks:
       allowed: [distributed_process_failure_monitoring, distributed_resource_contention_monitoring, causal_online_calibration]

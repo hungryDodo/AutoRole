@@ -120,6 +120,18 @@ def test_exathlon_source_pins_process_failure_and_cpu_contention_rosters():
         "50ddac8e21a4d4410f6466b631350ec355f6be04fc66cbefb877e1c166f97d0c"
     )
     assert by_name["app5_cpu_contention_82"]["bytes"] == 7_918_090
+    held_names = [
+        "app8_cpu_contention_77",
+        "app9_cpu_contention_78",
+        "app10_cpu_contention_79",
+        "app1_cpu_contention_80",
+    ]
+    assert [(by_name[name]["bytes"], by_name[name]["sha256"]) for name in held_names] == [
+        (81_666_949, "72cdee8c028f36ca3b0bbf5b131956fb612d0b7508f4ec89905683898645e7d8"),
+        (81_431_063, "ad74b59277fe98da8b663578eb6bfda8de9455eb0660970b10c0c834c5bf863f"),
+        (72_882_315, "0f99cc76e0771a89b32d1d79ef1f6e5f87e6aae66622e62e5e4c4221d2db02d6"),
+        (76_025_551, "caedf179c5a031099daa803bfc2cc84596c7de2c6bd4937d15c4154436cecae0"),
+    ]
     assert by_name["ground_truth"]["sha256"] == (
         "07c743182da7a0ade145f2e7345cb99404349d47648a0188226ae7291f0602ce"
     )
@@ -130,6 +142,7 @@ def test_exathlon_source_pins_process_failure_and_cpu_contention_rosters():
         )
         for row in files
     )
+    assert "frozen for a value-held transfer evaluation" in dataset["rights_note"]
 
 
 def test_beijing_air_source_pins_official_uci_archive_and_design_boundary():

@@ -45,6 +45,13 @@ graphs (`G_interact`) instead of treating any synchronized table as a wireless n
 Intel Lab and Freiburg as spatial sources, OPPORTUNITY/PAMAP2/MHEALTH as representation sources,
 and FlockLab as descriptive link evidence. Hydraulic and MetroPT-3 remain process controls.
 
+Exathlon process-failure traces were unsuitable for raw CPU-idle monitoring, while two consumed
+CPU-contention development traces exposed a strong low-idle task signal and a system-level
+calibration issue. Four larger CPU-contention trace values were subsequently frozen by official
+Git blob identity before download for one value-held transfer evaluation. Their labels had already
+informed task construction, so this boundary tests value transfer and is not described as fully
+fresh confirmation.
+
 The frozen Task-A screen compared a deployment-legal O2-lite history/geometry method with a whole
 O0 reference selected on validation. O2-lite was worse in all four dataset/budget comparisons:
 `-65.8%`, `-81.4%`, `-91.1%`, and `-75.2%`; none of the eight test blocks per comparison passed even
