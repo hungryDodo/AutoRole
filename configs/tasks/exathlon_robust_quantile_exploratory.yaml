@@ -18,8 +18,8 @@ source:
   license: CC-BY-NC-SA-4.0
   access_disclosure: >-
     After the parent was committed, the six archives and full ground-truth table were opened only
-    for timestamp, column, finite-value, and interval-boundary checks. No score, threshold,
-    mechanism metric, or comparative outcome was computed before this successor was frozen.
+    for timestamp, column, finite-value, missing-sentinel, and interval-boundary checks. No score,
+    threshold, mechanism metric, or comparative outcome was computed before this successor was frozen.
 cases:
   - {case_id: app1_pf86, trace: 1_5_1000000_86, archive_sha256: 7d30825047c49b3f0654622b44825634f6666d1bb83829ad5a3bbd0d47765ea4}
   - {case_id: app2_pf88, trace: 2_5_1000000_88, archive_sha256: e672d0c5c3e670ac014ea75afb64dd283b0230ae3ee497d6bd02931e1804d470}
@@ -34,7 +34,8 @@ data_semantics:
   timestamp_policy: strictly_increasing_integer_seconds_preserve_gaps_without_imputation
   commissioning_duration_seconds: 300
   commissioning_must_precede_every_official_interval: true
-  reject_duplicate_missing_or_nonfinite_node_rows: true
+  minus_one_missing_policy: causal_forward_fill_from_strictly_prior_valid_node_value
+  reject_leading_or_remaining_missing_duplicate_or_nonfinite_node_rows: true
   target_anomaly_types: [driver_failure, executor_failure]
   unknown_interval_policy: exclude_from_metrics_but_legal_calibrators_cannot_see_or_skip_it
   target_interval: root_cause_start_through_extended_effect_end_or_root_cause_end
