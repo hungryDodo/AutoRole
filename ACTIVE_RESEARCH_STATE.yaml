@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T09:24:00-07:00"
+updated_at: "2026-09-04T09:47:43-07:00"
 status: ACTIVE
-phase: P1R_BEIJING_AVAILABILITY_AND_ACCESS_DESIGN
+phase: P1R_BEIJING_LOSSY_SILENCE_AND_PHYSICAL_SCALE_AUDIT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 027c7041c611a5405f378c43dee12a8491e29b1c
+head_at_state_update: 89a17f86025f7c3b90d551f3477789e12dff1d35
 
 active_goal: >-
   Advance AutoRole through repeated result evaluation, root-cause diagnosis, primary-source
@@ -13,12 +13,13 @@ active_goal: >-
 
 active_thesis: >-
   The strongest current opportunity is causal event-triggered estimation for correlated sensor
-  fields. On the continuous native Beijing PM2.5 timeline, a validation-selected 16% local trigger
-  plus an informative-silence state-space estimator reduces consumed-2015 normalized MSE by
-  22.2402% versus a strong covariance-greedy K3 reference while sending 42.48% fewer reports.
-  This is algorithmic headroom, not yet a system result: native measurement availability,
-  delivery, acknowledgements and central decoding are idealized; thresholds are station-specific;
-  all available nodes still sense; and burst/network work is not physically closed.
+  fields. A homogeneous shared trigger with explicit one-byte missing-status messages and fixed
+  collision-free slots reduces consumed-2015 Beijing normalized MSE by 31.0287% versus the
+  validation-selected covariance reference while using 19.08% of its TX bytes, 10.98% of its RX
+  bytes and 44.45% of its listener work. This is strong exploratory logical-access headroom, not
+  yet a deployable result: the predeclared availability-contribution check failed, delivery is
+  reliable, the full decoder is central, all available nodes sense, and Beijing station geometry
+  may not map physically to an nRF52840 local network.
 
 operating_method:
   mechanism_parallelism: >-
@@ -38,96 +39,95 @@ operating_method:
     remote history, publish a release or delete a remote branch.
 
 latest_decision:
-  status: CAUSAL_EVENT_ESTIMATION_HEADROOM_PRESENT__PRICE_AVAILABILITY_AND_SHAPE_BURSTS
+  status: BEIJING_PRICED_ACCESS_REQUIRES_REWORK
   evidence:
-    id: autorole-p1r-beijing-pm25-continuous-event-frontier-v1-20260904
-    raw: outputs/p1r_beijing/beijing_pm25_continuous_event_frontier_v1.json
-    raw_sha256: 79f86953a905d9a4090a2217b10c3db446a5bcac5cc17325bf6efece9100c856
-    execution_commit: 027c7041c611a5405f378c43dee12a8491e29b1c
-  matrix: {arms: 27, references: 3, rates: 3, mechanism_variants: 8}
-  source_coverage:
-    native_hours: 8784
-    observed_cells: 103287
-    native_scored_targets: 103275
-    legacy_scored_targets: 43032
-    complete_hours: 7299
-    legacy_complete_hours_kept: 3912
-    complete_hours_discarded_by_old_task: 3387
-    legacy_daily_bootstrap_values: 1956
+    id: autorole-p1r-beijing-pm25-priced-access-frontier-v1-20260904
+    raw: outputs/p1r_beijing/beijing_pm25_priced_access_frontier_v1.json
+    raw_sha256: 1a55a817ad741fe1a5d2afa51c5d9445ac15d07d38e639777b038cda0329d07b
+    execution_commit: 89a17f86025f7c3b90d551f3477789e12dff1d35
+  matrix: {arms: 20, references: 4, shared_trigger_rates: 3, scored_targets: 103275}
   candidate:
-    arm: event_r16_silence
-    full_field_mse: 0.06837330061525343
-    reports: 15126
-    payload_bytes: 30252
-    maximum_node_reports: 1477
-    steady_burst_p95_max: [6.0, 12]
+    arm: shared_r25_status_slots
+    full_field_mse: 0.06064568440859776
+    unreported_cell_mse: 0.036764299462365826
+    reports: 23042
+    missing_status_frames: 2121
+    tx_rx_frame_bytes: [274672, 274672]
+    total_listener_slot_node_units: 105396
+    maximum_node_tx_frames: 2328
   reference:
-    arm: covariance_k3
+    arm: covariance_available_k3_probe_grant
     full_field_mse: 0.08792889539736663
-    reports: 26295
-    payload_bytes: 52590
-    maximum_node_reports: 5910
+    unreported_cell_mse: 0.09714386359247633
+    tx_rx_frame_bytes: [1439687, 2502309]
+    total_listener_slot_node_units: 237126
+    maximum_node_tx_frames: 14692
   effects:
-    absolute_mse_reduction: 0.019555594782113203
-    relative_mse_gain: 0.2224023706170528
-    paired_daily_gain_interval_95: [0.1735128771788856, 0.2591402140747687]
-    positive_months: 10
-    report_reduction: 0.4247689674843126
-    silence_contribution_gain: 0.37517919276733014
-    cross_station_mixing_contribution_gain: 0.1730516712787659
+    absolute_mse_reduction: 0.027283210988768875
+    relative_mse_gain: 0.31028720269339327
+    unreported_cell_gain: 0.621547897079799
+    paired_daily_gain_interval_95: [0.2812841948842774, 0.3361529752299837]
+    informative_silence_contribution_gain: 0.2449550843381721
+    explicit_availability_contribution_gain: 0.028815655477754613
+    tx_rx_byte_ratios: [0.19078591388267033, 0.10976741881198525]
+    listener_ratio: 0.44447255889274057
   diagnostics:
-    centralized_rate25_cap3: {mse: 0.07110758457728426, gain: 0.191305846, reports: 16171, max_burst: 3}
-    unique_rate25_timer: {mse: 0.07125042802468572, gain: 0.189681, reports: 16143, max_burst: 3, listener_slot_node_units: 4109126}
-    collision_rate25_timer: {mse: 0.22106636899759652, gain: -1.514149, collided_frames: 35562}
-    local_rate25_token4: {mse: 0.08615626010783099, gain: 0.020160, max_burst: 10}
+    rotate3: {mse: 0.10239154751400058, reports: 11199, tx_frame_bytes: 128349}
+    bid_cap3: {mse: 0.07074709933414026, tx_frame_bytes: 549856, listener_units: 149398}
+    unique_timer: {mse: 0.07074709933414026, tx_frame_bytes: 197628, listener_units: 5498546, delay_p95: 378.0}
+    collision_timer: {mse: 0.24632765267516032, collided_frames: 36533}
   root_cause: >-
-    The old failure combined a stale decoder with a task that discarded 58.34% of observed cells,
-    reset state daily and granted free daily bootstraps. Correcting those semantics reveals a real
-    event-information signal. The remaining gap is not generic model capacity: naive collision
-    access and independent token buckets destroy the signal, while ideal global capping and an
-    expensive collision-free timer retain it. The next discriminator must price availability and
-    distinguish access mechanisms, not tune another persistence constant.
+    Shared calibration is not the limiting factor and explicit status/access overhead does not
+    erase the event signal. The only failed gate required missing-status packets themselves to
+    create 5% task value; they created 2.88% because native missingness is sparse, while still
+    correctly removing free availability. Rotation loses timely events, collisions destroy the
+    estimator, and centralized bids or priority timers preserve value only with extra control or
+    listener work. The next root questions are silence ambiguity under packet loss and whether
+    Beijing sensing geometry is physically meaningful for a local nRF52840 network.
 
 supported_claims:
-  - The continuous consumed-2015 task has material causal event-estimation headroom under ideal direct delivery.
-  - Informative non-transmission and cross-station mixing each contribute at least 10% under the selected arm.
-  - The signal survives native missingness denominators and removal of daily complete-block resets.
+  - A single shared scalar local trigger preserves material continuous consumed-2015 event-estimation headroom.
+  - Explicit one-byte native-missingness status plus fixed slots preserves more than 30% task gain under reliable logical delivery.
+  - Informative non-transmission contributes 24.50% at exactly matched actions and logical work.
+  - The selected arm beats the strongest validation-selected reference on TX/RX bytes, total listener slots, maximum node transmissions and logical delay.
 
 rejected_or_not_supported:
   - The earlier 24-hour complete-block result is not a reliable task-saturation diagnosis.
-  - Uncoordinated collision timers and independent token buckets are not adequate access repairs.
-  - Current evidence does not establish adaptive sensing, persistent roles, a homogeneous shared model, finite-hop radio, energy, firmware, hardware or deployment performance.
+  - Rotating only three currently triggered nodes and an uncoordinated collision timer are not adequate access mechanisms.
+  - Missing-status signaling is a correctness/cost condition; the predeclared claim that it independently adds at least 5% task value failed.
+  - Current evidence does not establish lossy or finite-hop radio, physical Beijing-scale deployment, energy, adaptive sensing, persistent roles, learner, firmware or hardware performance.
   - The reserved March 2016-February 2017 interval remains unopened and cannot be used for recipe selection.
 
 unresolved_claims:
-  - Whether explicit missing-status signaling or a no-availability estimator preserves the gain after all bytes are charged.
-  - Whether a collision-free scheduled, stochastic-triggered or bounded-backlog access protocol retains at least 15% task gain under matched total and peak work.
-  - Whether station-specific calibration can be replaced by a shared node model without losing the effect.
+  - Whether packet drops make an absent fixed-slot frame ambiguous between informative silence and channel loss, and which ACK/status/retry design resolves it cheaply.
+  - Whether Beijing station positions/correlations can support a physically defensible local-network interpretation rather than only a sensing-task diagnostic.
+  - Whether the frozen shared-trigger protocol survives a genuinely fresh interval after radio and physical-semantics choices are fixed.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Fixed per-node micro-slots plus explicit one-byte missing-status packets preserve informative
-      silence without sender collisions; total bytes remain below the K3 reference even though sink
-      listening and worst-case micro-slot latency increase.
+      Under packet loss, explicit per-frame reception evidence or a bounded retry/heartbeat rule can
+      preserve the useful distinction among event payload, known silence, source missingness and
+      channel erasure without consuming the current byte advantage.
     smallest_test: >-
-      Re-score the identical continuous trace with missing-status bytes, fixed-slot latency and
-      sender/sink airtime accounting; compare against periodic, static and covariance K3 with their
-      own schedule/control bytes.
+      Cross three train-defined direct-link loss rates with no-ACK, bitmap-ACK and one-retry fixed
+      slots, using keyed paired outcomes and the same consumed trace, decoder and four references.
   - rank: 2
     hypothesis: >-
-      A Gaussianity-preserving stochastic innovation trigger reduces synchronized bursts and makes
-      no-transmission updates principled without centralized ranking.
+      Beijing provides a valid correlated sensing task but its native station spacing does not
+      directly represent a one-hop nRF52840 deployment; separating the sensing graph from a local
+      radio graph is necessary before any system claim.
     smallest_test: >-
-      Fit three stochastic trigger temperatures on mechanism-fit only and cross them with exact
-      silence-aware versus received-only estimators at matched validation report counts.
+      Recover authoritative station coordinates, quantify distance/correlation scales, and compare
+      native geometry with a clearly labelled local counterfactual mapping; stop deployment claims
+      if task ranking is geometry-sensitive or radio range is implausible.
   - rank: 3
     hypothesis: >-
-      Distributed filter constraints or a bounded FIFO/backlog can approximate ideal cap3 more
-      cheaply than long priority timers while retaining delayed event value.
+      Once lossy silence semantics and physical mapping are frozen, the shared r25 protocol will
+      retain at least 15% task gain on the unopened March-2016--February-2017 interval.
     smallest_test: >-
-      Compare filter violation plus probe, age-priority backlog and the existing ideal cap/timer
-      ceilings under the same report, deadline and listener ledger.
+      One preregistered fresh evaluation with the exact selected protocol, references, accounting
+      and intervals; no post-outcome mechanism reselection.
 
 research_basis:
   accessed: 2026-09-04
@@ -140,17 +140,17 @@ research_basis:
     - {title: Optimal Timer Based Selection Schemes, url: "https://arxiv.org/abs/0909.1241", consequence: Quantify timer quantization, collision probability, listening and selection delay jointly.}
 
 current_experiment:
-  id: beijing-priced-availability-access-frontier
-  stage: PRIMARY_SOURCE_SYNTHESIS_AND_CONSUMED_DATA_PROTOCOL_DESIGN
-  hypothesis: A locally executable event protocol can retain the observed task gain after its missing-status and access costs are explicit.
-  failure_mechanism: Free availability plus unbounded simultaneous reports or costly priority listening may explain the apparent Pareto.
-  information_set: Own current available sample, own mirrored history, public fitted trigger, node ID and previous ACK; no other current values, future values or hidden channel outcomes.
+  id: beijing-lossy-silence-and-physical-scale-audit
+  stage: ROOT_CAUSE_RESEARCH_AND_PAIRED_PROTOCOL_DESIGN
+  hypothesis: A small explicit feedback/retry mechanism preserves shared-trigger silence value under realistic direct-link erasures without adding more whole-system work than the reference.
+  failure_mechanism: Without reception evidence, no packet is ambiguous between an informative local non-event, native sensor missingness and channel loss; native Beijing distances may also make the direct-star assumption physically invalid.
+  information_set: Own current available sample, own mirrored acknowledged history, public fitted shared trigger, node ID and delayed keyed reception feedback; no other current values, future values or hidden packet outcomes.
   primary_metric: Continuous observed-target normalized MSE with the exact 103275 denominator.
-  matched_baseline: Validation-selected strongest whole arm among periodic K3, fit-static K3 and covariance K3 with each arm's own control/access cost charged.
-  parallel_arms: [fixed_slot_missing_status, stochastic_trigger, filter_probe, age_backlog, ideal_cap_ceiling, unique_timer_ceiling, collision_timer_negative]
-  success: At least 15% paired task gain with lower total bytes, no worse maximum node transmissions, explicit availability cost and a defensible latency/listening frontier.
-  rework: Task gain survives but one physical axis fails; isolate that axis in one bounded successor.
-  rejection: All legal mechanisms lose the 15% signal or require more whole-system work than the strongest reference.
+  matched_baseline: The same four whole references under the identical paired link-outcome tape, feedback rule, frame overhead and sensing denominator.
+  parallel_arms: [no_ack_loss_negative, bitmap_ack, one_retry, heartbeat_refresh, reliable_ceiling]
+  success: At least 15% paired task gain at a nontrivial held loss rate with TX/RX/listener work below the strongest whole reference and no illegal silence inference.
+  rework: Signal survives only at low loss or one work axis fails; localize the erasure/feedback transition and revise once.
+  rejection: Legal feedback/retry mechanisms erase the task signal or the native sensing-to-radio mapping is not defensible.
   maximum_pilot_cost: One consumed-data matrix; no reserved year, learner, firmware, hardware, BLE, PPK2 or visualization implementation.
 
 deferred_visual_demo:
@@ -159,6 +159,7 @@ deferred_visual_demo:
   scope: Synchronized physical/sensing, radio/communication and causal information-flow/role layers driven by real simulator events; dataset import, speed/seek, node inspection, manual failures/interference, baseline comparison and causal/opportunity diagnostics.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-beijing-pm25-priced-access-frontier-v1-20260904
   - autorole-p1r-beijing-pm25-continuous-event-frontier-v1-20260904
   - autorole-p1r-beijing-pm25-consumed-opportunity-audit-v1-20260904
   - autorole-p1r-room-climate-delta-frontier-audit-v1-20260904
@@ -167,14 +168,14 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 319
-  expected_unique_contract_ids: 268
-  expected_verified_artifacts: 675
-  declared_unique_artifact_bytes: 388881992
+  expected_records_after_checkpoint: 320
+  expected_unique_contract_ids: 269
+  expected_verified_artifacts: 676
+  declared_unique_artifact_bytes: 388931574
 
 hard_blockers: []
-independent_work_available: [beijing_priced_availability_access_design, shared_homogeneous_calibration_design, simulator_visualization_after_activation]
+independent_work_available: [beijing_lossy_silence_design, beijing_physical_scale_research, simulator_visualization_after_activation]
 next_action: >-
-  Finish primary-paper method extraction, then implement one paired consumed-data access frontier
-  that prices missing-status signaling and compares fixed slots, stochastic triggers, filter/probe
-  and backlog controls without opening the reserved year.
+  Research and implement one paired consumed-data packet-erasure/feedback frontier while auditing
+  authoritative Beijing station coordinates and correlation length. Do not open the reserved year
+  until the information cut, radio abstraction and physical interpretation are frozen.
