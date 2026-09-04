@@ -208,7 +208,7 @@ def load_boundary(path: str | Path = DEFAULT_BOUNDARY) -> dict:
     if (
         boundary.get("schema") != "autorole.indoor_spatial_patterns_transfer_boundary"
         or boundary.get("schema_version") != 1
-        or boundary.get("stage") != "development_mat_structure_audited_before_timestamp_acquisition"
+        or boundary.get("stage") != "development_schema_units_and_clock_audited_before_task_matrix"
     ):
         raise ValueError("unsupported Indoor Spatial Patterns boundary")
     source = _mapping(boundary.get("source"), "boundary source")
@@ -218,7 +218,8 @@ def load_boundary(path: str | Path = DEFAULT_BOUNDARY) -> dict:
         or source.get("license") != "CC-BY-4.0"
         or source.get("project_outcomes_opened_before_initial_boundary") is not False
         or source.get("development_mat_bytes_acquired_after_initial_boundary") is not True
-        or source.get("development_numeric_values_analyzed") is not False
+        or source.get("development_numeric_values_analyzed") is not True
+        or source.get("development_timestamp_values_analyzed") is not True
         or source.get("held_project_outcomes_opened") is not False
     ):
         raise ValueError("source identity or prior-use boundary changed")
@@ -247,6 +248,14 @@ def load_boundary(path: str | Path = DEFAULT_BOUNDARY) -> dict:
         or acquisition.get("held_forbidden_until_final_recipe_commit") != expected["held_deployment"]
     ):
         raise ValueError("acquisition boundary changed")
+    readiness = _mapping(boundary.get("development_readiness"), "development readiness")
+    expected_rows = {"Sample00": 354695, "Sample01": 466892}
+    if (
+        readiness.get("observed_at_commit_parent") != "d3cf99c8c787a8ff1ca8b6ae4ac342de3ad64112"
+        or {key: readiness.get("campaigns", {}).get(key, {}).get("rows") for key in expected_rows}
+        != expected_rows
+    ):
+        raise ValueError("development readiness identity changed")
     return json.loads(json.dumps(boundary, default=str))
 
 

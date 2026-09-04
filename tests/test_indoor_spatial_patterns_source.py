@@ -66,7 +66,8 @@ def test_source_catalog_and_campaign_boundary_are_exact_and_deferred() -> None:
     assert boundary["source"]["license"] == "CC-BY-4.0"
     assert boundary["source"]["project_outcomes_opened_before_initial_boundary"] is False
     assert boundary["source"]["development_mat_bytes_acquired_after_initial_boundary"] is True
-    assert boundary["source"]["development_numeric_values_analyzed"] is False
+    assert boundary["source"]["development_numeric_values_analyzed"] is True
+    assert boundary["source"]["development_timestamp_values_analyzed"] is True
     assert boundary["source"]["held_project_outcomes_opened"] is False
     assert {row.id: (row.size, row.sha256) for row in campaigns} == EXPECTED_IDENTITIES
     assert {row.id: row.size for row in timestamp_files} == {
@@ -84,6 +85,9 @@ def test_source_catalog_and_campaign_boundary_are_exact_and_deferred() -> None:
         "Sample04",
         "Sample05",
     ]
+    assert boundary["development_readiness"]["campaigns"]["Sample00"]["rows"] == 354695
+    assert boundary["development_readiness"]["campaigns"]["Sample01"]["rows"] == 466892
+    assert boundary["development_readiness"]["campaigns"]["Sample00"]["missing_values_across_three_channels"] == 0
     assert boundary["split"]["held_is_one_indivisible_evaluation"] is True
     assert boundary["scientific_boundary"]["g_radio"] is None
 

@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T15:30:22-07:00"
+updated_at: "2026-09-04T16:12:00-07:00"
 status: ACTIVE
 phase: P1R_INDOOR_SPATIAL_DEVELOPMENT_READINESS
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 5558a464ef38d4378b101a4aa094be3841ae2693
+head_at_state_update: d3cf99c77068e61590ad2ab0dce81435d6e1f0eb
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -142,6 +142,14 @@ fresh_source_selection:
     objects rather than a portable numeric vector. Do not infer time from row number. Acquire only
     the official Time00/01 workbooks and parse their XML with the standard library; value workbooks
     remain forbidden duplicates and all LAB2 value/time files remain unopened.
+  development_readiness: >-
+    Sample00/01 contain 354,695/466,892 complete 13-node rows with exactly 10-second clocks and zero
+    missing values across temperature, humidity and RSSI. MAT temperature/humidity use centi-units
+    and are now converted to degrees C/%RH; RSSI is already dBm. Temperature median cross-node
+    correlation is 0.947/0.958 and its first covariance component explains 89.9%/91.7%; humidity is
+    still more common-mode at 95.0%/95.2%. This makes static saturation a primary falsification test,
+    while the nonzero 95th-percentile spatial temperature range (2.63/2.65 C) leaves a bounded event
+    allocation question. The source is cleaned synchronous-field evidence, not native fault evidence.
 
 supported_claims:
   - Corrected wall-clock Intel temperature has causal event-reporting opportunity at 5 and 15 minutes.
@@ -157,6 +165,7 @@ supported_claims:
   - Static expected-delivery and congestion prices dominate hard token-bucket suppression in the bounded pilots.
   - The frozen joint price passes both horizons on eight unseen transport seeds with lower mean work on every axis.
   - Its task gain persists under official cross-channel and literature low-voltage health masks.
+  - Indoor Spatial Patterns Sample00/01 pass exact identity, schema, physical-unit and clock readiness.
 
 rejected_or_not_supported:
   - The old epoch-aligned O2-lite losses do not establish Intel task saturation.
@@ -172,6 +181,7 @@ rejected_or_not_supported:
   - Mote 18's post-fit stuck-at values are not defensible environmental temperature ground truth.
   - The published connectivity table is an all-time aggregate, not native packet or contention evidence.
   - No current result establishes adaptive sensing, role specialization, energy, firmware, hardware or UI performance.
+  - Indoor Spatial Patterns cannot provide native missingness or peer-radio evidence because its released fields are cleaned and RSSI is collector-star strength.
 
 unresolved_claims:
   - Whether the frozen joint price transfers across historically consumed later Intel dates under a source-defined health mask.
@@ -268,15 +278,15 @@ research_basis:
 
 current_experiment:
   id: indoor-spatial-patterns-development-readiness-v1
-  stage: DEVELOPMENT_MAT_STRUCTURE_AUDITED_TIMESTAMP_BOUNDARY
+  stage: DEVELOPMENT_SCHEMA_UNITS_CLOCK_READY_FOR_BOUNDED_MATRIX
   hypothesis: >-
     Sample00/01 contain a structurally usable synchronous 13-node field and enough validation-visible
     opportunity to freeze a fair local event-reporting transfer without consulting LAB2 outcomes.
   information_set: >-
     Public paper, OSF metadata, file identities, license and coordinate descriptions are known.
-    Sample00/01 MAT bytes are verified and their variable structure is known; numeric values have not
-    been analyzed. Only Time00/01 may now be acquired. Sample02-05 values, time, missingness and
-    outcomes are forbidden until the adapter, task, mechanisms, metrics, work and rule are committed.
+    Sample00/01 values and timestamps are development-open and have passed schema/unit/clock readiness.
+    Sample02-05 values, timestamps, missingness and outcomes remain forbidden until the adapter, task,
+    mechanisms, metrics, work and decision rule are committed.
   parallel_factors:
     development_readiness: [mat_schema, timestamp_cadence, missingness, coordinates, node_identity]
     task_views: [native_10_second, 5_minute, 15_minute]
@@ -330,6 +340,7 @@ independent_work_available:
   - sensorscope_structure_only_fallback_preflight
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Commit the timestamp-boundary correction, then acquire only Time00/01 beside the verified Sample00/01
-  MAT files. Implement narrow standard-library MATLAB-v5 numeric and XLSX-time readers; audit schema,
-  cadence, missingness and node ordering before choosing the bounded fit/validation matrix.
+  Commit the strict loader and development-readiness facts. Freeze one bounded Sample00-fit/Sample01-
+  validation selector-by-decoder matrix at native, 5-minute and 15-minute views, including static-
+  saturation and time-shift/remap controls. Do not acquire or inspect Sample02-05 until that recipe,
+  whole-arm gate and no-retuning rule are committed.

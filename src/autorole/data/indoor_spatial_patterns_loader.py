@@ -35,7 +35,11 @@ from autorole.data.indoor_spatial_patterns_source import (
 
 NODE_IDS = tuple(f"T{index:02d}" for index in range(1, 14))
 CHANNELS = ("temperature_c", "humidity_percent", "rssi_dbm")
-_MAT_NAMES = {"temperature_c": "tem", "humidity_percent": "hum", "rssi_dbm": "rsi"}
+_MAT_NAMES = {
+    "temperature_centidegree_c": "tem",
+    "humidity_centipercent_rh": "hum",
+    "rssi_dbm": "rsi",
+}
 _MI_INT8 = 1
 _MI_INT32 = 5
 _MI_UINT32 = 6
@@ -328,6 +332,24 @@ def excel_serials_to_local_us(serials: np.ndarray) -> np.ndarray:
     return result
 
 
+def source_units_to_physical(values: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Convert the observed MAT centi-units while leaving RSSI in dBm."""
+
+    if set(values) != set(_MAT_NAMES):
+        raise ValueError("source-unit channel roster changed")
+    shape = values["temperature_centidegree_c"].shape
+    if len(shape) != 2 or any(array.shape != shape for array in values.values()):
+        raise ValueError("source-unit channel shapes differ")
+    converted = {
+        "temperature_c": np.asarray(values["temperature_centidegree_c"], dtype=np.float64) / 100.0,
+        "humidity_percent": np.asarray(values["humidity_centipercent_rh"], dtype=np.float64) / 100.0,
+        "rssi_dbm": np.asarray(values["rssi_dbm"], dtype=np.float64),
+    }
+    for array in converted.values():
+        array.setflags(write=False)
+    return converted
+
+
 def _verified_file(root: Path, artifact: CampaignFile | TimestampFile) -> Path:
     relative = PurePosixPath(str(artifact.destination))
     if relative.is_absolute() or ".." in relative.parts:
@@ -368,19 +390,19 @@ def load_development_campaign(
     timestamp = times[campaign_id]
     source_root = Path(root)
     values = read_mat_v5_values(_verified_file(source_root, campaign))
+    shape = values["temperature_centidegree_c"].shape
     serials = read_xlsx_time_serials(
-        _verified_file(source_root, timestamp), expected_rows=values["temperature_c"].shape[0]
+        _verified_file(source_root, timestamp), expected_rows=shape[0]
     )
-    if any(array.shape != values["temperature_c"].shape for array in values.values()):
-        raise ValueError("MATLAB channel shapes differ")
+    physical = source_units_to_physical(values)
     return IndoorSpatialCampaign(
         campaign_id=campaign.id,
         location=campaign.location,
         excel_serial_days=serials,
         local_timestamp_us=excel_serials_to_local_us(serials),
-        temperature_c=values["temperature_c"],
-        humidity_percent=values["humidity_percent"],
-        rssi_dbm=values["rssi_dbm"],
+        temperature_c=physical["temperature_c"],
+        humidity_percent=physical["humidity_percent"],
+        rssi_dbm=physical["rssi_dbm"],
         positions_m=POSITIONS_M[campaign.location],
     )
 
@@ -395,4 +417,5 @@ __all__ = [
     "load_development_campaign",
     "read_mat_v5_values",
     "read_xlsx_time_serials",
+    "source_units_to_physical",
 ]

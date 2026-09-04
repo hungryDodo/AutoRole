@@ -2,7 +2,7 @@ schema: autorole.indoor_spatial_patterns_transfer_boundary
 schema_version: 1
 id: indoor_spatial_patterns_transfer_boundary_v1
 date: 2026-09-04
-stage: development_mat_structure_audited_before_timestamp_acquisition
+stage: development_schema_units_and_clock_audited_before_task_matrix
 
 question: >-
   Does a causal local event-reporting mechanism learned in one calibrated indoor deployment retain
@@ -21,13 +21,42 @@ source:
   publication_described: true
   project_outcomes_opened_before_initial_boundary: false
   development_mat_bytes_acquired_after_initial_boundary: true
-  development_numeric_values_analyzed: false
+  development_numeric_values_analyzed: true
+  development_timestamp_values_analyzed: true
   held_project_outcomes_opened: false
   metadata_basis:
     - official OSF record, file metadata, byte counts and SHA-256 identities
     - peer-reviewed Data 2023 descriptor, room geometry and sensor-coordinate table
     - no MAT or XLSX payload was downloaded or decoded before commit 5558a464ef38d4378b101a4aa094be3841ae2693
-    - after that commit Sample00/01 MAT identities and variable structure were inspected; numeric values were not analyzed
+    - after that commit only Sample00/01 MAT values and Time00/01 were inspected; LAB2 remains unopened
+
+development_readiness:
+  observed_at_commit_parent: d3cf99c8c787a8ff1ca8b6ae4ac342de3ad64112
+  value_schema: {variables: [hum, rsi, tem], shape_columns: 13, storage: MATLAB_v5_dense_double_column_major}
+  source_units:
+    tem: {scale_to_degrees_c: 0.01, observed_development_range: [16.1, 26.7]}
+    hum: {scale_to_percent_rh: 0.01, observed_development_range: [45.6875, 82.15]}
+    rsi: {scale_to_dbm: 1.0, observed_development_range: [-100.18181818181817, -51.0]}
+  timestamp_schema: one_column_tin_Excel_serial_days_local_wall_clock_timezone_unspecified
+  campaigns:
+    Sample00:
+      rows: 354695
+      first_local_wall_clock: 2022-06-08T10:44:07
+      last_local_wall_clock: 2022-07-19T11:59:47
+      duration_hours: 985.2611111111111
+      exact_ten_second_intervals: 354694
+      missing_values_across_three_channels: 0
+    Sample01:
+      rows: 466892
+      first_local_wall_clock: 2022-07-27T11:05:21
+      last_local_wall_clock: 2022-09-19T12:00:31
+      duration_hours: 1296.9194444444445
+      exact_ten_second_intervals: 466891
+      missing_values_across_three_channels: 0
+  interpretation:
+    - the upstream-cleaned development campaigns are synchronous complete fields, not native missingness evidence
+    - temperature and humidity are strongly common-mode, so static saturation must be tested before opening LAB2
+    - RSSI is collector-star signal strength and cannot be interpreted as peer delivery or multihop topology
 
 campaigns:
   - id: Sample00

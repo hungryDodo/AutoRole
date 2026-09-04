@@ -15,6 +15,7 @@ from autorole.data.indoor_spatial_patterns_loader import (
     excel_serials_to_local_us,
     read_mat_v5_values,
     read_xlsx_time_serials,
+    source_units_to_physical,
 )
 
 
@@ -89,10 +90,10 @@ def test_mat_reader_preserves_column_major_source_values(tmp_path: Path) -> None
 
     loaded = read_mat_v5_values(source)
 
-    assert set(loaded) == {"temperature_c", "humidity_percent", "rssi_dbm"}
-    np.testing.assert_array_equal(loaded["humidity_percent"], arrays[0][1])
+    assert set(loaded) == {"temperature_centidegree_c", "humidity_centipercent_rh", "rssi_dbm"}
+    np.testing.assert_array_equal(loaded["humidity_centipercent_rh"], arrays[0][1])
     np.testing.assert_array_equal(loaded["rssi_dbm"], arrays[1][1])
-    np.testing.assert_array_equal(loaded["temperature_c"], arrays[2][1])
+    np.testing.assert_array_equal(loaded["temperature_centidegree_c"], arrays[2][1])
     assert all(not array.flags.writeable for array in loaded.values())
 
 
@@ -174,3 +175,16 @@ def test_published_coordinate_rosters_are_exact_read_only_metadata() -> None:
     np.testing.assert_array_equal(GATEWAY_POSITIONS_M["LAB1"], [1.63, 7.73])
     assert not POSITIONS_M["LAB1"].flags.writeable
 
+
+def test_observed_centi_units_are_explicitly_converted_to_physical_units() -> None:
+    physical = source_units_to_physical(
+        {
+            "temperature_centidegree_c": np.asarray([[1610.0, 2530.0]]),
+            "humidity_centipercent_rh": np.asarray([[4749.0, 8215.0]]),
+            "rssi_dbm": np.asarray([[-100.0, -51.0]]),
+        }
+    )
+    np.testing.assert_array_equal(physical["temperature_c"], [[16.1, 25.3]])
+    np.testing.assert_array_equal(physical["humidity_percent"], [[47.49, 82.15]])
+    np.testing.assert_array_equal(physical["rssi_dbm"], [[-100.0, -51.0]])
+    assert all(not array.flags.writeable for array in physical.values())
