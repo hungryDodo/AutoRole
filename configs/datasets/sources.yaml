@@ -38,6 +38,25 @@ datasets:
         destination: _downloads/MultiHopLebelledReadings.zip
         extract: {kind: zip, destination: .}
 
+  room_climate:
+    title: Room Climate Datasets
+    root_dir: room_climate
+    access: deferred_selective
+    source_page: https://github.com/IoTsec/Room-Climate-Datasets
+    rights_note: >-
+      The author repository publishes the measurements for research and requests citation of
+      Morgner et al., ESORICS 2017, DOI 10.1007/978-3-319-66399-9_18. No SPDX license is stated.
+    manual_instruction: >-
+      Use only the commit- and tree-pinned selective adapter defined by the active task. Locations
+      A/B are development data; location C must not be downloaded or decoded before that task's
+      held-location boundary is frozen.
+    repository_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3
+    repository_tree: f621280ffeec53a79b56fb16769546adeba19c3e
+    repository_commit_date: 2017-06-29T08:52:47Z
+    repository_blobs: 148
+    repository_blob_bytes: 38238961
+    files: []
+
   flocklab_link_quality:
     title: Wireless Link Quality Estimation on FlockLab - and Beyond
     root_dir: flocklab_link_quality

@@ -1,0 +1,172 @@
+schema: autorole.room_climate_native_event_boundary
+schema_version: 1
+id: room_climate_native_event_boundary_v1
+date: 2026-09-04
+stage: metadata_frozen_before_value_acquisition
+
+question: >-
+  Do spatially separated homogeneous room-climate nodes contain enough changing, causal task
+  information for a budgeted selector or reporter to beat strong fixed-node and direct controls;
+  and if so, which mechanism survives an unseen physical location?
+
+source:
+  catalog_id: room_climate
+  official_repository: https://github.com/IoTsec/Room-Climate-Datasets
+  commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3
+  tree: f621280ffeec53a79b56fb16769546adeba19c3e
+  commit_date: 2017-06-29T08:52:47Z
+  blobs: 148
+  blob_bytes: 38238961
+  publication:
+    title: Privacy Implications of Room Climate Data
+    venue: ESORICS 2017
+    doi: 10.1007/978-3-319-66399-9_18
+    author_pdf: https://faui1-files.cs.fau.de/filepool/publications/esorics2017_privacy_room_climate.pdf
+  metadata_claims:
+    - Three controlled office-like locations A, B and C contain multiple spatial sensor nodes.
+    - Each CSV row exposes node ID, temperature, humidity, light, occupancy, activity, door and window state.
+    - The paper reports 3-5 sensor positions per location and floor-plan files with node positions.
+    - Temperature and humidity alone supported occupancy inference in the source paper.
+  rights_boundary: >-
+    The repository explicitly publishes the data for research and requests citation; no SPDX
+    license is stated, so this source is restricted to internal research until publication rights
+    are reviewed.
+  project_prior_use:
+    repository_search: absent_before_this_freeze
+    local_dataset_search: absent_before_this_freeze
+    experiment_index_search: absent_before_this_freeze
+    values_or_labels_opened_by_autorole: false
+
+source_structure:
+  location_A: {directory: datasets-location_A, measurements: 60, role: fit_and_validation}
+  location_B: {directory: datasets-location_B, measurements: 44, role: consumed_development_transfer}
+  location_C: {directory: datasets-location_C, measurements: 40, role: held_location_evaluation}
+  floorplans:
+    A: floor-plan-location_A.pdf
+    B: floor-plan-location_B.pdf
+    C: floor-plan-location_C.pdf
+  raw_unit: complete_measurement_file
+  reset_boundary: every_measurement_file
+  expected_channels: [temperature, humidity, light_1, light_2]
+  evaluator_only_labels: [occupancy, activity, door, window]
+
+acquisition_boundary:
+  before_this_commit:
+    allowed: [official_README, GitHub_commit_metadata, recursive_tree_paths_sizes_and_blob_ids]
+    forbidden: [CSV_download, CSV_preview, value_decode, label_decode, floorplan_content_inspection]
+  development_open:
+    allowed_after_freeze: [location_A_CSVs, location_B_CSVs, floorplans_A_and_B]
+    forbidden: [location_C_CSVs, floorplan_C]
+  held_open:
+    condition: >-
+      Only after the adapter, task, feature transform, fit/validation split, mechanisms, metrics,
+      budgets and decision rule are committed from locations A/B.
+    no_retuning_after_open: true
+  identity_check: git_blob_sha1_against_the_pinned_tree
+
+split:
+  fit:
+    location: A
+    measurement_ids: 1-40
+  validation:
+    location: A
+    measurement_ids: 41-60
+  development_transfer:
+    location: B
+    measurement_ids: 1-44
+  held_evaluation:
+    location: C
+    measurement_ids: 1-40
+  group_rule: split_complete_measurement_files_before_features_windows_or_normalization
+  normalization: fit_location_A_measurements_1_to_40_only
+
+task:
+  primary: online_binary_occupancy_state_and_transition_detection
+  inputs: [temperature, humidity]
+  excluded_inputs: [light_1, light_2, occupancy, activity, door, window, file_identity, location_identity]
+  consumer: one_logical_sink
+  decision_cut: >-
+    At time t a selector may use only values explicitly sampled by t, messages delivered by t,
+    past decisions and fit-only parameters; current unselected values and current/future labels are forbidden.
+  output_cut: current_time_after_selected_samples_arrive
+  full_denominator: every_valid_aligned_time_in_every_included_measurement
+  auxiliary_diagnostics:
+    - occupancy_transition_detection_delay_and_false_alarm_rate
+    - per_location_and_per_node_effects
+    - regime_and_change_point_error
+    - selection_change_rate_dwell_and_switching_cost
+    - missingness_and_alignment_failures
+
+root_cause_matrix:
+  shared_invariants:
+    - identical raw files and reset boundaries
+    - identical fit and validation labels
+    - identical causal cut and sampled-node budget
+    - identical sink classifier family and evaluator
+    - identical random seeds and complete-case denominator
+  data_and_task_axes:
+    - label_prevalence_episode_length_and_transition_coverage
+    - timestamp_alignment_node_dropout_and_label_consistency
+    - single_node_and_all_node_task_signal
+    - cross_location_distribution_shift
+  mechanism_families:
+    - id: fit_best_fixed_node
+      role: strongest_static_reference
+      description: Select one node on fit data and never switch.
+    - id: periodic_round_robin
+      role: matched_action_baseline
+      description: Rotate nodes without observing outcomes under the same sample/report budget.
+    - id: reset_fast_page_innovation
+      role: sequential_change_mechanism
+      description: Reset per measurement; use fit-scaled causal temperature/humidity innovation.
+    - id: state_space_information_gain
+      role: uncertainty_mechanism
+      description: Fit a causal state-space predictor and select maximum posterior information gain.
+    - id: direct_recurrent_selector
+      role: matched_direct_control
+      description: Bounded recurrent selector with the same causal history, actions and update rate.
+    - id: outcome_aware_action_oracle
+      role: illegal_opportunity_ceiling
+      description: Evaluator-only per-time selection; never admission eligible or a training target.
+  attribution_factorial:
+    - reset_versus_unreset_sequential_state
+    - dynamic_selector_versus_fixed_selector_under_same_decoder
+    - learned_decoder_versus_simple_fit_logistic_decoder_under_same_selector
+
+metrics:
+  primary: measurement_macro_average_precision
+  retained_secondary: [pooled_average_precision, brier_score, balanced_accuracy]
+  transitions: [false_alarm_rate_per_normal_minute, detection_recall, censored_delay_seconds]
+  opportunity_decomposition:
+    - all_node_minus_best_fixed_node
+    - action_oracle_minus_best_fixed_node
+    - best_causal_global_minus_best_fixed_node
+    - legal_selector_minus_best_fixed_node
+  report_effects: [absolute_difference, relative_difference, paired_measurement_interval]
+
+budgets:
+  pilot_selected_nodes_per_time: [1]
+  later_only_if_pilot_survives: [2, fractional_sampling]
+  requested_axes: [sensor_reads, report_count, payload_bytes, selection_switches]
+  forbidden_claims: [measured_radio_energy, BLE_latency, relay_cost, physical_packet_loss]
+
+decision_rules:
+  readiness_fail: >-
+    Stop this source before mechanism claims if alignment, label consistency, usable transition
+    count or complete-case coverage cannot support the frozen full denominator.
+  task_saturated: >-
+    If the outcome-aware action oracle improves the strongest fixed node by less than 5% on both
+    validation and development transfer, close dynamic node selection for this task.
+  pilot_support: >-
+    A legal causal mechanism must improve the validation-selected whole fixed/direct reference by
+    at least 5% on both validation and development transfer, with a paired interval above zero,
+    no worse transition recall, and all requested work axes reported.
+  held_promotion: >-
+    Open location C once, without retuning, only after pilot support and all negative controls pass.
+  failure_diagnosis_order: [source_semantics, task_signal, action_opportunity, causal_information, decoder_fairness, selector_capacity]
+
+limits:
+  maximum_development_cost: all_location_A_and_B_measurements_one_thread_no_sweep
+  maximum_mechanism_candidates: 5_legal_plus_1_illegal_ceiling
+  no_training_on_location_C: true
+  no_simulator_firmware_hardware_or_visualization: true

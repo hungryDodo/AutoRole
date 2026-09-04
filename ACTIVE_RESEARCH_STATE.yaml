@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T02:37:53-07:00"
+updated_at: "2026-09-04T02:56:24-07:00"
 status: ACTIVE
-phase: P1R_EXATHLON_SEQUENTIAL_ROOT_CAUSE_SUPPORTED
+phase: P1R_ROOM_CLIMATE_METADATA_BOUNDARY_FROZEN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 5559ec3966034badfcb8173ede3d3c5997a3cb47
+head_at_state_update: 54ab962ec6a69d71b76318ea7fd782091839e3ff
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -447,40 +447,40 @@ rejected_claims:
   - A nodewise long-run coverage update is automatically a valid persistent-anomaly detector or a system-level false-alarm controller.
   - Independence-adjusted peer thresholds alone control dependent any-node false alarms; observed peer-EWMA system FPR is 2.751%.
   - A frozen unreset Page/CUSUM statistic repairs nonstationary CPU-contention monitoring; its system FPR is 96.07% and recovery delay 1593.5 s.
-
 unresolved_claims:
-  - Whether the commissioning-fit reset-fast Page mechanism transfers to an unconsumed source/domain without threshold or feature retuning.
+  - Whether the commissioning-fit reset-fast Page mechanism transfers beyond consumed Exathlon CPU contention.
+  - Whether unseen Room Climate location C contains causal budgeted-sensing headroom after A/B-only selection.
   - Whether a surviving centralized system statistic can later be reproduced through bounded paid messages without losing its advantage.
   - Whether process-local Spark telemetry exposes failure information that raw physical-node CPU idle omits.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Reset-fast Page transfers when an unconsumed native trace has the same low-idle CPU-contention semantics; source suitability must be frozen from metadata before values are opened.
-    smallest_test: Metadata-only inventory and freeze of one independent Exathlon anomaly family or deployment, followed by one exact h8/reference evaluation with no retuning.
+    hypothesis: A real occupancy transition changes which spatial room-climate node is informative, leaving action-space and causal information-gain headroom over the fit-best fixed node.
+    smallest_test: Run one paired A/B root-cause matrix with fixed, periodic, reset-Page, state-space information-gain, matched direct and illegal action-oracle mechanisms.
   - rank: 2
-    hypothesis: CPU-idle direction rather than sequential method explains cross-task failure, so process-local Spark telemetry may be needed for non-contention failure types.
-    smallest_test: On consumed development traces only, compare metadata-justified process-local features under the fixed Page evaluator before choosing any new failure-family boundary.
+    hypothesis: If dynamic selection fails, the cause is static spatial saturation or cross-location feature shift rather than selector capacity.
+    smallest_test: Decompose all-node, best-fixed, action-oracle, causal-global and legal-selector gaps with identical decoder and complete-measurement denominators.
   - rank: 3
-    hypothesis: A one-bit per-node threshold/evidence message can reproduce a freshly surviving centralized Page alarm with bounded cost before any persistent-role mechanism is needed.
-    smallest_test: Only after fresh centralized survival, replay explicit paid one-bit OR/evidence aggregation against the identical central statistic and whole strong reference.
+    hypothesis: Reset-fast Page and state-space information gain capture complementary transition and uncertainty signals under one-sample-per-time budgets.
+    smallest_test: Compare their paired rows and reset factorial before considering a combined mechanism; do not add a hybrid unless each has distinct surviving cases.
 current_experiment:
-  id: exathlon-sequential-root-cause-development
-  stage: COMPLETED_CONSUMED_ROOT_CAUSE_SUPPORT
-  config: {path: configs/tasks/exathlon_sequential_root_cause_development.yaml, sha256: a89d75274c45994b290b8b9d446cf3d36dd6d93207424450cdd9571f701b301a}
-  result: {path: outputs/p1r_exathlon/exathlon_sequential_root_cause_development_v1.json, sha256: ad13151901fdd5701c8ef7cecf5704ffdaac35bd051e715b0ade3d04d2779210, fresh: false_all_values_and_labels_consumed}
-  parent_result: outputs/p1r_exathlon/exathlon_system_robust_calibration_development_v1.json
+  id: room-climate-native-event-boundary
+  stage: METADATA_FROZEN_VALUES_UNOPENED
+  config: {path: configs/tasks/room_climate_native_event_boundary.yaml, source_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3, source_tree: f621280ffeec53a79b56fb16769546adeba19c3e}
+  parent_result: outputs/p1r_exathlon/exathlon_sequential_root_cause_development_v1.json
   primary_question: >-
-    Is the held delay failure caused by score inertia, alarm-state reset, or anomaly contamination,
-    and which distinct causal mechanism deserves a genuinely new evaluation boundary?
-  design_axes: [reset_Page_fast_slow_factorial, bounded_quantile_contamination, empirical_rank_diagnostic]
+    Does native spatial occupancy sensing have real action opportunity, and can a causal budgeted
+    mechanism exploit it across locations without data, timing, decoder or metric artifacts?
+  design_axes: [data_task_readiness, action_oracle_gap, parallel_causal_mechanisms, selector_decoder_factorial, cross_location_shift]
   invariants:
-    - Page threshold is selected on app3/app5 only; app8/app9/app10/app1 are consumed transfer diagnostics
-    - all mechanisms share source rows, commissioning masks, interval labels, evaluator and three retained references
-    - empirical ranks are diagnostic only and do not carry e-process, independence or ARL guarantees
-  maximum_pilot_cost: Six already-local official traces, three bounded mechanism families, one thread, no learner, hardware or fresh evaluation.
+    - location A measurements 1-40 fit and 41-60 validate; location B is development transfer
+    - location C CSVs and floorplan remain undownloaded and unopened until A/B mechanisms are frozen
+    - all mechanisms share files, reset boundaries, causal cut, selected-node budget, decoder and evaluator
+    - outcome-aware action oracle is diagnostic only and never admission eligible
+  maximum_pilot_cost: Locations A/B only, one thread, five legal mechanisms plus one illegal ceiling, no open sweep, simulator, firmware, hardware or visualization.
   expected_decision: >-
-    Reset-fast Page is supported as a mechanism on consumed values, not confirmed: transfer AUPRC
-    is 0.960245, FPR 0.0928%, recall 24/24 and delay 2.083 s with 3/4 whole-case wins. Freeze a new
-    source/domain boundary; do not tune on these six traces or promote the empirical-rank negative.
+    First separate source/task suitability, action opportunity, causal information, decoder fairness
+    and selector capacity on A/B. Open C exactly once only if a legal A/B mechanism clears the frozen
+    task/work gate; otherwise use the diagnosed failure layer to select the next research direction.
 latest_decisive_evidence_ids:
   - autorole-p1r-exathlon-sequential-root-cause-development-v1-20260904
   - autorole-p1r-exathlon-cpu-contention-held-value-evaluation-v2-20260904
@@ -496,5 +496,5 @@ evidence_index:
   expected_unique_contract_ids: 257
   expected_verified_artifacts: 664
 hard_blockers: []
-independent_work_available: [research_unconsumed_source_suitability, freeze_new_evaluation_boundary, design_paid_one_bit_aggregation]
-next_action: Validate and push this retained root-cause evidence, then inspect only official metadata to freeze an unconsumed Exathlon family or independent domain before opening values; keep process-feature suitability as a parallel consumed-data diagnostic.
+independent_work_available: [selectively_acquire_room_climate_A_B, build_source_bound_adapter, run_parallel_root_cause_pilot]
+next_action: Commit and push the metadata-only boundary, acquire only locations A/B from the pinned Git tree, then implement the smallest source-readiness and paired mechanism matrix before any location-C access.
