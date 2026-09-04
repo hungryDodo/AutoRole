@@ -18,6 +18,11 @@ P1 semantic contracts and bounded synthetic analysis are unit tests in
 tests in `test_p1_data_adapters.py`; they skip when optional public data is absent. The P1 CLI test
 uses only its non-writing dry-run path.
 
+The Indoor Spatial Patterns source unit test freezes the public campaign identities and the
+Sample00-fit/Sample01-validation versus unopened Sample02--05 LAB2 boundary. It uses only injected
+bytes and offline plan paths: it never downloads real data, opens the held deployment, or establishes
+a fresh, radio, energy, multihop, deployment, learner, role, or confirmatory claim.
+
 The Beijing opportunity unit tests lock range-bounded archive decoding, the unopened final-year
 boundary, train-fitted state-space updates, exact-K selector cuts, local-prefix causality, matched
 selector/decoder replay, legacy-result reproduction, and a non-writing CLI. The retained audit may

@@ -19,7 +19,6 @@ datasets:
         url: https://db.csail.mit.edu/labdata/connectivity.txt
         sha256: 267a2bf3fcfb911df7e6746a9aee38bfbdd124caa566e05d2466d8a11666a6d8
         destination: connectivity.txt
-
   lwsndr:
     title: Labelled Wireless Sensor Network Data Repository
     root_dir: LWSNDR
@@ -37,7 +36,6 @@ datasets:
         sha256: bf0d177c019dcef957841b38f4c6bd8fd473d25b428837d746f7e5d347aa04bc
         destination: _downloads/MultiHopLebelledReadings.zip
         extract: {kind: zip, destination: .}
-
   room_climate:
     title: Room Climate Datasets
     root_dir: room_climate
@@ -56,7 +54,20 @@ datasets:
     repository_blobs: 148
     repository_blob_bytes: 38238961
     files: []
-
+  indoor_spatial_patterns:
+    title: Indoor Spatial Patterns for Humidity, Temperature, and RSSI
+    root_dir: indoor_spatial_patterns
+    access: deferred_selective
+    source_page: https://osf.io/zbn8w/
+    rights_note: >-
+      CC BY 4.0; OSF DOI 10.17605/OSF.IO/ZBN8W and Data 2023 DOI 10.3390/data8050082.
+      Sample00/01 are development only; Sample02-05 remain outcome-unopened as one LAB2 deployment.
+    manual_instruction: >-
+      Generic download is disabled. Use scripts/data/fetch_indoor_spatial_development.py, which may
+      materialize only Sample00 and Sample01 from the frozen campaign boundary. Do not fetch or
+      decode Sample02-05 before the task, adapter, baselines, metrics, work and decision rule are frozen.
+    boundary: configs/tasks/indoor_spatial_patterns_transfer_boundary.yaml
+    files: []
   flocklab_link_quality:
     title: Wireless Link Quality Estimation on FlockLab - and Beyond
     root_dir: flocklab_link_quality
@@ -104,7 +115,6 @@ datasets:
         sha256: ac2eea03abcb8ccfc68827c62856d4d5fed3eef83dcd392d72c12c9918e1fb82
         bytes: 2820597
         destination: _downloads/2019-12_preprocessed_all.zip
-
   beijing_air_quality:
     title: Beijing Multi-Site Air Quality
     root_dir: beijing_air_quality
@@ -122,7 +132,6 @@ datasets:
         sha256: b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4
         bytes: 8192212
         destination: _downloads/beijing+multi+site+air+quality+data.zip
-
   freiburg_weather:
     title: Freiburg Street-Level Weather Station Network
     root_dir: freiburg_weather
@@ -145,7 +154,6 @@ datasets:
         sha256: 57c29aab2ab66ef91cd426f631a58e2ec80d8a49150822d53835e2fb019883f2
         bytes: 9135
         destination: _downloads/Freiburg-Street-Level-Weather-Station-Network-MetaData-V1-0.csv
-
   orebro_3dsen:
     title: Orebro3DSEN Indoor 3D Ethanol Dispersion Experiments
     root_dir: orebro_3dsen

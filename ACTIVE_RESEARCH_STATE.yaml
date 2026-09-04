@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T15:04:00-07:00"
+updated_at: "2026-09-04T15:20:40-07:00"
 status: ACTIVE
-phase: P1R_INTEL_SENSOR_HEALTH_AND_FRESH_SOURCE_SELECTION
+phase: P1R_INDOOR_SPATIAL_DEVELOPMENT_READINESS
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 7d6cd869f784409a90f39242081720570b67cf6d
+head_at_state_update: d98d452c62821fa6233bd3697200803be30fa4f0
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -19,9 +19,12 @@ active_thesis: >-
   low-voltage stuck-at failure and was still scored as environmental truth. Removing that node or
   applying official cross-channel validity masks preserves or strengthens the gain. Historical work
   already inspected the full Intel source, so later Intel dates can only diagnose healthy-field and
-  fault semantics, not provide fresh confirmation. The immediate route is a bounded consumed-source
-  health diagnostic in parallel with selection of a genuinely independent deployment; neither current
-  result is yet native-radio, role, energy or deployment evidence.
+  fault semantics, not provide fresh confirmation. Room Climate C remains unopened but cannot fairly
+  transfer the Intel mechanism because its task is a 3-5 node asynchronous occupancy stream and its
+  own development ceiling was below 15%. The selected independent candidate is the 13-node Indoor
+  Spatial Patterns dataset: Sample00/01 are development, while all four LAB2 campaigns remain one
+  unopened deployment. Neither current result nor this source selection is yet native-radio, role,
+  energy or deployment evidence.
 
 operating_method:
   mechanism_parallelism: >-
@@ -120,6 +123,21 @@ latest_no_output_diagnostics:
     so they diagnose robustness rather than define a final task. The next boundary must specify healthy
     field targets independently of outcome and keep sensor-fault monitoring as a separate task.
 
+fresh_source_selection:
+  source: indoor_spatial_patterns
+  evidence_class: candidate_not_portfolio_admission
+  source_identity: OSF_10.17605_OSF.IO_ZBN8W_CC_BY_4.0
+  node_clock_geometry: 13_calibrated_homogeneous_nodes_10_second_clock_published_room_coordinates
+  development: {fit: Sample00, validation: Sample01, bytes: 78711071}
+  held_deployment: {location: LAB2, campaigns: [Sample02, Sample03, Sample04, Sample05], opened: false, bytes: 53641411}
+  excluded: [Sample06_reference_colocation, Sample07_external_station]
+  scope: >-
+    Transfer local event allocation and sink field reconstruction only. RSSI is sensor-to-one-collector
+    star access evidence, not peer PRR, multihop routing, delivery, BLE latency or energy evidence.
+  room_climate_c: >-
+    Preserve unopened. Do not spend it on this transfer: source-native timing, occupancy target, node
+    count and absent radio semantics differ, and its strongest action-opportunity ceiling was below 15%.
+
 supported_claims:
   - Corrected wall-clock Intel temperature has causal event-reporting opportunity at 5 and 15 minutes.
   - Under matched diagonal decoding, temporal allocation supplies most of the reliable-link gain.
@@ -156,15 +174,16 @@ unresolved_claims:
   - Whether probabilistic high-reliability multipath adds value beyond static source pricing.
   - Whether compressed block feedback is needed after no-feedback expected-value scheduling.
   - Whether the mechanism survives a fresh deployment after a held temporal transfer.
+  - Whether the local event-allocation signal transfers from LAB1 to the physically different LAB2 room.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      The local expected-value trigger transfers to a genuinely independent spatial deployment after
-      task units, timing, topology provenance and work are matched without target-domain retuning.
+      A source-native local event trigger transfers from LAB1 to the independent LAB2 geometry after
+      task units, timing, decoder and report work are matched without target-domain retuning.
     smallest_test: >-
-      Audit the existing held Room Climate location C boundary and survey one external spatial source;
-      freeze the cheaper scientifically valid transfer before opening any held values.
+      Fetch only Sample00/01, audit MAT structure, cadence, missingness and coordinate ordering, then
+      freeze a fit-to-validation selector-by-decoder matrix before opening Sample02-05 once.
   - rank: 2
     hypothesis: >-
       Low-voltage/stuck transitions create a stronger separate fault-reporting task than treating failed
@@ -183,6 +202,16 @@ ranked_hypotheses:
 research_basis:
   accessed: 2026-09-04
   sources:
+    - title: Exploring Spatial Patterns in Sensor Data for Humidity, Temperature, and RSSI Measurements
+      url: https://doi.org/10.3390/data8050082
+      consequence: >-
+        Use complete campaigns as split units, published room-specific coordinates as G_sense and
+        Sample02-05 as one held LAB2 deployment; restrict RSSI to a one-collector access diagnostic.
+    - title: Indoor Spatial Patterns Dataset for Humidity, Temperature, and RSSI
+      url: https://osf.io/zbn8w/
+      consequence: >-
+        Pin each MAT by official bytes and SHA-256, acquire only Sample00/01, retain CC BY 4.0
+        attribution and leave all held LAB2 values unopened until the final recipe is committed.
     - title: Intel Lab Data
       url: https://db.csail.mit.edu/labdata/labdata.html
       consequence: Treat coordinates as metres, connectivity as aggregate asymmetric sensitivity, and missing/truncated measurements as unverified source data.
@@ -233,35 +262,36 @@ research_basis:
       consequence: Evaluate structured scheduling under channel uncertainty over an outcome distribution rather than one draw.
 
 current_experiment:
-  id: intel-health-semantics-and-independent-transfer-selection-v1
-  stage: CONSUMED_ROOT_CAUSE_PLUS_FRESH_SOURCE_PREFLIGHT
+  id: indoor-spatial-patterns-development-readiness-v1
+  stage: SOURCE_BOUNDARY_FROZEN_BEFORE_DEVELOPMENT_BYTES
   hypothesis: >-
-    The event-allocation signal survives source-defined health semantics, and a structurally matched
-    independent deployment can provide a valid fresh transfer boundary without reusing Intel outcomes.
+    Sample00/01 contain a structurally usable synchronous 13-node field and enough validation-visible
+    opportunity to freeze a fair local event-reporting transfer without consulting LAB2 outcomes.
   information_set: >-
-    Consumed Intel data may diagnose masks/faults only. Independent candidate sources are screened from
-    public metadata, licenses, adapters and unopened-boundary manifests; target values remain unopened
-    until one task/recipe/baseline/work matrix is committed.
+    Public paper, OSF metadata, file identities, license and coordinate descriptions are known. Only
+    Sample00/01 bytes may now be acquired and decoded. Sample02-05 values, missingness and outcomes are
+    forbidden until the adapter, task, mechanisms, metrics, work and decision rule are committed.
   parallel_factors:
-    source_candidates: [room_climate_location_c, one_external_spatial_deployment]
-    consumed_intel_task_views: [temperature_only_diagnostic, official_multichannel_valid, voltage_2p4_healthy]
-    primary_pair: [periodic_k4_diagonal, event_r20_joint_expected_value_diagonal]
-    separate_fault_task_diagnostic: true
+    development_readiness: [mat_schema, timestamp_cadence, missingness, coordinates, node_identity]
+    task_views: [native_10_second, 5_minute, 15_minute]
+    mechanism_families: [periodic, oldest_age, local_event, local_expected_value]
+    decoder_families: [diagonal_hold, train_fit_spatial_state]
+    root_cause_controls: [time_shift, node_value_remap, common_mask]
   matched_baseline: >-
-    Periodic K4 with the same minimum-ETX H4 route, diagonal receiver, retry/deadline, edge-keyed
-    outcomes, health mask and per-node accounting; static K4 references remain descriptive controls.
+    A campaign-reset periodic reporter with the same all-sense schedule, decoder, exact report/byte
+    budget and one collector. Geometry-aware static controls must not transfer fixed LAB1 node IDs.
   success: >-
-    One independent source has a defensible unopened unit, adequate healthy coverage, spatial semantics
-    and a frozen candidate/reference comparison that can test task gain and work without target retuning.
+    Sample00/01 pass source readiness and at least one legal mechanism shows a validation-stable task
+    gain with matched report bytes and negative-control survival, permitting one frozen LAB2 opening.
   rework: >-
-    No source matches every Intel assumption; narrow the transferable mechanism to local event allocation
-    and use source-native task/timing while keeping the comparator and decision rule fixed.
+    If strict synchrony or common node identity fails, preserve source-native arrivals and narrow the
+    task; if task opportunity is weak, close this source before opening LAB2 and preflight SensorScope.
   rejection: >-
-    Available held sources lack a valid target or boundary; execute the Intel low-voltage fault task as
-    development evidence while acquiring one licensed independent deployment.
+    Any held path is materialized, MAT structure cannot support an honest field denominator, or the
+    validation action ceiling is static-saturated under matched decoders.
   maximum_pilot_cost: >-
-    Metadata/adapter preflight plus one frozen candidate/reference transfer. No broad sweep, learner,
-    firmware, hardware, BLE, PPK2 or UI implementation.
+    Download and parse two development MAT files, run one bounded parallel mechanism matrix and controls.
+    No held LAB2 access, broad sweep, learner, firmware, hardware, BLE, PPK2 or UI implementation.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -287,13 +317,13 @@ evidence_index:
 
 hard_blockers: []
 independent_work_available:
-  - intel_healthy_field_held_transfer
+  - indoor_spatial_patterns_development_readiness
+  - indoor_spatial_patterns_fit_validation_matrix
   - intel_low_voltage_fault_reporting_task
   - intel_bootstrap_freshness_factor
-  - fresh_deployment_source_survey
+  - sensorscope_structure_only_fallback_preflight
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Correct the historical-source boundary in a small checkpoint. Audit the unopened Room Climate C
-  manifest and survey one primary-source spatial deployment without reading target values. Select one
-  independent transfer, freeze its task/recipe/baseline/work gate, commit/push, then open it once. Keep
-  later Intel health/fault and bootstrap work development-only.
+  Validate and commit the deferred-selective source boundary, then download only Sample00/01 and verify
+  their official identities. Implement a minimal MATLAB-v5 readiness reader without adding dependencies;
+  audit schema, cadence, missingness and node ordering before choosing the bounded fit/validation matrix.

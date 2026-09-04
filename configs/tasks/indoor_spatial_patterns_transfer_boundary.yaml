@@ -1,0 +1,136 @@
+schema: autorole.indoor_spatial_patterns_transfer_boundary
+schema_version: 1
+id: indoor_spatial_patterns_transfer_boundary_v1
+date: 2026-09-04
+stage: metadata_frozen_before_development_value_acquisition
+
+question: >-
+  Does a causal local event-reporting mechanism learned in one calibrated indoor deployment retain
+  task quality and communication savings in a physically different room without target-room tuning?
+
+source:
+  catalog_id: indoor_spatial_patterns
+  title: Indoor Spatial Patterns Dataset for Humidity, Temperature, and RSSI
+  osf_record: https://osf.io/zbn8w/
+  dataset_doi: 10.17605/OSF.IO/ZBN8W
+  publication_doi: 10.3390/data8050082
+  license: CC-BY-4.0
+  node_count: 13
+  sampling_period_seconds: 10
+  hardware: Xiaomi Mijia LYWSDCGQ/01ZM temperature/humidity sensors with one LoPy4 collector
+  publication_described: true
+  project_outcomes_opened_before_this_boundary: false
+  metadata_basis:
+    - official OSF record, file metadata, byte counts and SHA-256 identities
+    - peer-reviewed Data 2023 descriptor, room geometry and sensor-coordinate table
+    - no MAT or XLSX payload was downloaded or decoded before this boundary
+
+campaigns:
+  - id: Sample00
+    location: LAB1
+    role: fit
+    osf_file_id: ra73v
+    url: https://osf.io/download/ra73v/
+    bytes: 33437813
+    sha256: 3677558bfe8727c653bcfb9dd8e9040aefd1e6322ad6d644171831d666dbc353
+    destination: _downloads/Sample00.mat
+  - id: Sample01
+    location: LAB1
+    role: validation
+    osf_file_id: te24d
+    url: https://osf.io/download/te24d/
+    bytes: 45273258
+    sha256: 3d0d9cc0f6d7ba69591746c20fc828ef94b3838e123d0cd8c35eabf2a126dcd8
+    destination: _downloads/Sample01.mat
+  - id: Sample02
+    location: LAB2
+    role: held_deployment
+    osf_file_id: qg2ku
+    url: https://osf.io/download/qg2ku/
+    bytes: 1974597
+    sha256: 5fa6fd2873b783ba164ee4d624c220c7dd44e2c751428a9e3811a92d877644d1
+    destination: _downloads/Sample02.mat
+  - id: Sample03
+    location: LAB2
+    role: held_deployment
+    osf_file_id: ub8k4
+    url: https://osf.io/download/ub8k4/
+    bytes: 19140690
+    sha256: 8ae57913db0edf0b4c0483831d3a4cf9f4093c754d9971ad411b09a365c03384
+    destination: _downloads/Sample03.mat
+  - id: Sample04
+    location: LAB2
+    role: held_deployment
+    osf_file_id: s9byf
+    url: https://osf.io/download/s9byf/
+    bytes: 2284562
+    sha256: 05cb34ed97965b1bfa34f295f1bd362c7fddfaad3dbe247e30ddf88314b72cf6
+    destination: _downloads/Sample04.mat
+  - id: Sample05
+    location: LAB2
+    role: held_deployment
+    osf_file_id: cax4m
+    url: https://osf.io/download/cax4m/
+    bytes: 30241562
+    sha256: dc50e1bd29dfc8f5e940035e22e97545e989828898ca1b65339ab510d234da48
+    destination: _downloads/Sample05.mat
+  - id: Sample06
+    location: REF
+    role: excluded_reference_colocation
+    bytes: 2436559
+    sha256: 97f9f338bb3b29fa0844c530fa3ae47358c233385f6d2cd9a36d9995fcb52abe
+  - id: Sample07
+    location: EXT
+    role: excluded_external_station
+    bytes: 1631279
+    sha256: 5d5908dbd5a3678252f5e2c70b4ac3f0753a30ac959f63fe030022eb60b9d0ff
+
+split:
+  raw_unit: complete_campaign_before_windows_normalization_or_derived_events
+  fit: [Sample00]
+  validation: [Sample01]
+  held_deployment: [Sample02, Sample03, Sample04, Sample05]
+  excluded: [Sample06, Sample07]
+  held_is_one_indivisible_evaluation: true
+  held_opened: false
+  no_target_domain_tuning: true
+
+acquisition_boundary:
+  generic_catalog_files_must_be_empty: true
+  development_allowed_after_this_commit: [Sample00, Sample01]
+  held_forbidden_until_final_recipe_commit: [Sample02, Sample03, Sample04, Sample05]
+  excluded_from_primary_task: [Sample06, Sample07]
+  duplicate_xlsx_files_forbidden: true
+  identity_check: exact_bytes_and_sha256_before_atomic_publish
+  development_dry_run_must_be_offline_and_nonwriting: true
+
+scientific_boundary:
+  primary_channel_candidate: temperature_degC
+  auxiliary_channel_candidate: relative_humidity_percent
+  rssi_scope: sensor_to_single_collector_star_access_diagnostic_only
+  native_clock: common_10_second_timestamp
+  candidate_views_seconds: [10, 300, 900]
+  node_action: all_nodes_sense_then_each_node_locally_reports_or_suppresses
+  consumer: one_logical_collector
+  g_sense: published_room_specific_metric_coordinates
+  g_radio: null
+  g_interact: null
+  forbidden_claims:
+    - peer_to_peer_radio_or_multihop_routing
+    - packet_reception_probability_or_native_packet_outcomes
+    - measured_energy_or_ble_latency
+    - same_static_node_id_subset_is_optimal_across_room_geometries
+    - fresh_or_confirmatory_result_before_the_held_LAB2_open
+
+next_stage:
+  development_readiness:
+    - verify exact MAT identities and parse structure without extra dependencies
+    - audit timestamp cadence, campaign resets, missingness, duplicates and finite ranges
+    - recover published coordinate order without using target values
+    - confirm all 13 calibrated homogeneous sensor channels are present
+  before_held_open:
+    - commit the task target and causal cut
+    - commit matched selector-by-decoder controls and work accounting
+    - commit full and common-mask metrics, per-campaign denominator and decision rule
+    - require a positive fit-to-validation signal and negative-control survival
+  held_policy: open Sample02-05 once as one LAB2 evaluation and never select or retune per campaign
