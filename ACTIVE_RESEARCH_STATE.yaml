@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T14:28:00-07:00"
+updated_at: "2026-09-04T14:55:00-07:00"
 status: ACTIVE
-phase: P1R_INTEL_EXPECTED_VALUE_PATH_PRICE_FREEZE
+phase: P1R_INTEL_SENSOR_HEALTH_SEMANTICS_AND_HELD_TRANSFER
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 17a8d9fead0062749547541405296ab968de3ba6
+head_at_state_update: 676b0e320ab57fad32b988d59da63d389c8e80f7
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -12,15 +12,15 @@ active_goal: >-
   human-only blocker permits waiting.
 
 active_thesis: >-
-  Corrected Intel temperature has a transport-seed-robust local event-allocation signal when the
-  sink uses the matched diagonal decoder: across eight paired aggregate-IID seeds, audit gain versus
-  periodic averaged 45.0% at five minutes and 35.2% at fifteen minutes, with every seed positive.
-  The remaining deployability defect is spatially localized: event reports shift toward sources whose
-  fixed paths traverse relay 31, raising peak-node TX by 5.4%-6.5% despite near-parity total TX.
-  Hard token buckets destroy high-value bursts; a static validation-defined expected-value trigger
-  combining path delivery probability and hotspot congestion price retains large task gains while
-  reducing total and peak work. The next run freezes this recipe and opens only a new transport-seed
-  cohort; it remains consumed-data aggregate-link sensitivity, not native deployment evidence.
+  A validation-fixed local event trigger combining path-delivery and relay-hotspot prices survived
+  eight unseen aggregate-IID transport outcomes: full-field gain was 40.76%/24.92% at 5/15 minutes,
+  with every mean network-work axis lower than periodic K4. The mechanism signal is real within the
+  consumed interval, but the evaluator also exposed a source-semantics flaw: mote 18 entered a known
+  low-voltage stuck-at failure and was still scored as environmental truth. Removing that node or
+  applying official cross-channel validity masks preserves or strengthens the gain. The immediate
+  route is therefore a frozen healthy-field transfer on the unopened post-March-15 interval, with a
+  separate fault-monitoring interpretation if healthy coverage collapses; neither is yet native-radio,
+  role, energy or deployment evidence.
 
 operating_method:
   mechanism_parallelism: >-
@@ -37,54 +37,41 @@ operating_method:
     history, publish a release or delete a remote branch.
 
 latest_decision:
-  status: INTEL_EVENT_LOAD_FEEDBACK_MECHANISMS_REJECTED_OR_REWORK
+  status: INTEL_EVENT_EXPECTED_VALUE_PATH_PRICE_SUPPORTED_CONSUMED_TRANSPORT_SENSITIVITY
   evidence:
-    id: autorole-p1r-intel-event-load-feedback-frontier-v1-20260904
-    raw: outputs/p1r_intel/intel_event_load_feedback_frontier_v1.json
-    raw_sha256: bb5e76aeada63b9912518f2cfd39e6605d0ee44c8c454386d20902d4ef81176c
-    size_bytes: 9382699
-    execution_commit: 44779ca77fb54713c684d3446e2f21da00c277c0
+    id: autorole-p1r-intel-event-expected-value-frontier-v1-20260904
+    raw: outputs/p1r_intel/intel_event_expected_value_frontier_v1.json
+    raw_sha256: fd7b2aa2c2d68bde1dbd3c5bc287e34894ccbe4ea1273e845c04f6513bc37d6d
+    size_bytes: 11939649
+    execution_commit: 676b0e320ab57fad32b988d59da63d389c8e80f7
   matrix:
-    rows: 204
-    wall_seconds: 239.45
-    horizons_minutes: [5, 15]
-    routes: [minimum_total_etx_h4, validation_rate_reliability35_load_h4, unconstrained_load_h4_negative]
-    reference_mechanisms: 6
-    event_mechanisms: 11
+    rows: 384
+    wall_seconds: 108.05
+    design_rows: 352
+    unseen_transport_confirmation_rows: 32
     transport: asymmetric_aggregate_prr_iid_sensitivity
   five_minute:
-    task_best_candidate: event_r20_confirmed_h4__full
-    reference: periodic_k4__retry1__full
-    full_gain: 0.614041
-    intersection_unreported_gain: 0.512064
-    native_rmse_reduction_c: 0.372205
-    paired_gain_interval_95: [0.433757, 0.786949]
-    task_best_tx_ratio: 5.189314
-    task_best_max_node_tx_ratio: 5.404083
-    validation_work_feasible_candidates: 0
-    no_feedback_full_gain: -0.027494
+    full_gain: 0.407585
+    common_unreported_gain: 0.357951
+    seed_wins_at_15_percent: 8
+    candidate_tx_ratio: 0.914223
+    candidate_max_node_tx_ratio: 0.891084
+    candidate_listener_ratio: 0.915662
+    mean_deadline_failures_candidate_reference: [1813.125, 2013.875]
   fifteen_minute:
-    validation_selected_candidate: event_r20_none__diagonal
-    selected_full_gain: -0.455727
-    selected_intersection_unreported_gain: -0.59352
-    selected_native_rmse_reduction_c: -0.344548
-    task_best_confirmed_h4_full_gain: 0.664606
-    task_best_tx_ratio: 5.132197
-    task_best_max_node_tx_ratio: 5.573262
-    no_feedback_full_gain: 0.213598
-  reliability35_route_effect:
-    event_none_total_tx_delta_5_15: [-0.276328, -0.280187]
-    event_none_max_node_tx_delta_5_15: [-0.347526, -0.361565]
-    event_none_mse_delta_5_15: [0.786903, 0.544528]
-    event_none_failure_percentage_point_delta_5_15: [13.0808, 13.2994]
-  root_cause: >-
-    The fixed reliability/load frontier has no useful middle point at the screened tree factors:
-    relaxed routes reduce transmitted work partly by dropping more information. Exact per-packet
-    application receipts create a positive feedback loop in which failed confirmation forces more
-    packets through the same lossy tree. More fundamentally, changing only the semantic outcome-key
-    schema produced an independent IID tape and reversed the 5/15-minute findings despite identical
-    actions. Transport expectation/dispersion must be measured before another controller or route is
-    selected. Validation-to-audit decoder reversal at fifteen minutes is a second data-regime warning.
+    full_gain: 0.249223
+    common_unreported_gain: 0.201966
+    seed_wins_at_15_percent: 6
+    candidate_tx_ratio: 0.869666
+    candidate_max_node_tx_ratio: 0.866109
+    candidate_listener_ratio: 0.871167
+    mean_deadline_failures_candidate_reference: [590.5, 692.0]
+  residual_failure: >-
+    Seed 2026090507 lost 32.94% at fifteen minutes. Physical mote 18 contributed about 1808 extra
+    normalized SSE over 130 targets; its raw temperature had changed from a healthy 21-22 C fit
+    distribution to long 122.153 C then 1.731 C saturation with invalid humidity and about 2.0-2.2 V.
+    The candidate received none of its packets before the long stuck interval. Excluding mote 18
+    raises gains to 42.02%/28.34%, makes every seed positive and yields 8/8 and 7/8 15% wins.
 
 latest_engineering_diagnostic:
   status: RELIABILITY_CONSTRAINT_REQUIRED_BEFORE_LOAD_OPTIMIZATION
@@ -125,6 +112,12 @@ latest_no_output_diagnostics:
     elementwise-max price retained 37.90%/26.30% mean gains and reduced total TX to 0.881/0.846 and
     peak TX to 0.880/0.868; all five-minute and six of eight fifteen-minute seeds exceeded 15%.
     These were non-retained consumed-data pilots; a new seed cohort is required for the frozen test.
+  sensor_health_root_cause: >-
+    The official humidity/voltage row ranges remove mote 18's stuck values and preserve 41.25%/27.02%
+    task gain; all seeds become positive and 8/8 plus 7/8 exceed 15%. A literature-derived voltage
+    >=2.4 V mask retains 40.12%/26.30%. These masks also remove other channels or low-voltage periods,
+    so they diagnose robustness rather than define a final task. The next boundary must specify healthy
+    field targets independently of outcome and keep sensor-fault monitoring as a separate task.
 
 supported_claims:
   - Corrected wall-clock Intel temperature has causal event-reporting opportunity at 5 and 15 minutes.
@@ -138,6 +131,8 @@ supported_claims:
   - Matched diagonal event reporting has positive audit gain on all eight paired aggregate-IID seeds.
   - The remaining event-versus-periodic peak TX gap is explained by validation-visible traffic concentration at relay 31.
   - Static expected-delivery and congestion prices dominate hard token-bucket suppression in the bounded pilots.
+  - The frozen joint price passes both horizons on eight unseen transport seeds with lower mean work on every axis.
+  - Its task gain persists under official cross-channel and literature low-voltage health masks.
 
 rejected_or_not_supported:
   - The old epoch-aligned O2-lite losses do not establish Intel task saturation.
@@ -150,46 +145,52 @@ rejected_or_not_supported:
   - Any aggregate-link conclusion based on one deterministic IID outcome tape is unsupported.
   - Hard per-source token buckets are not the primary mechanism because they discard high-value event bursts.
   - A stronger inverse-delivery price alone cannot remove a shared relay hotspot.
+  - Mote 18's post-fit stuck-at values are not defensible environmental temperature ground truth.
   - The published connectivity table is an all-time aggregate, not native packet or contention evidence.
   - No current result establishes adaptive sensing, role specialization, energy, firmware, hardware or UI performance.
 
 unresolved_claims:
-  - Whether the frozen joint price transfers to the unopened aggregate-IID transport seed cohort.
-  - Whether the small residual conditional failure-rate increase matters after absolute failures and all-target MSE improve.
+  - Whether the frozen joint price transfers to the unopened post-March-15 interval under a source-defined health mask.
+  - Whether local sensor-health state should be a separate monitoring target rather than deleted as bad data.
   - Whether probabilistic high-reliability multipath adds value beyond static source pricing.
   - Whether compressed block feedback is needed after no-feedback expected-value scheduling.
-  - Whether remaining error is caused by estimator mismatch, missing-row semantics or weak spatial dependence.
-  - Whether the mechanism survives a fresh deployment or held interval after one recipe is frozen.
+  - Whether the mechanism survives a fresh deployment after a held temporal transfer.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A validation-defined joint delivery/hotspot price preserves the robust diagonal event signal
-      while removing the fixed-tree relay hotspot on unseen transport outcomes.
+      The fixed joint-price trigger transfers to the still-unopened post-March-15 interval when the
+      field target excludes source-defined low-voltage and invalid cross-channel sensor rows.
     smallest_test: >-
-      Freeze all pilots as design-only, then compare only the joint candidate and periodic reference on
-      eight unopened edge-keyed transport seeds at both horizons.
+      Before reading the interval, freeze a healthy-row rule from official ranges and the published
+      2.4 V failure boundary; run the candidate and periodic reference at both horizons with fixed seeds.
   - rank: 2
     hypothesis: >-
-      If static pricing leaves a material reliability/fairness defect, time-sharing among individually
-      reliable next hops can redistribute it without the reliability-35 fixed-tree loss.
+      Low-voltage/stuck transitions create a stronger separate fault-reporting task than treating failed
+      sensor outputs as environmental truth.
     smallest_test: >-
-      On validation rates and public PRR only, solve a small fractional-flow or two-tree mixture frontier
-      with per-source delivery constraints, then replay only nondominated points across the same seeds.
+      On consumed data only, label voltage/invalid-channel transitions by the published rule and compare
+      periodic health reports with a causal local transition alarm under identical transport accounting.
   - rank: 3
     hypothesis: >-
-      If no-feedback scheduling remains stale at fifteen minutes, amortized block acknowledgements or a
-      probabilistic sink-delivery belief can add freshness without one receipt per accepted measurement.
+      A bootstrap/freshness guard only for not-yet-delivered or quality-transitioning sources removes the
+      residual seed tail more cheaply than periodic refresh or per-packet receipts.
     smallest_test: >-
-      Compare no feedback, attempt age, public-PRR delivery belief and one fixed-cadence compact receipt
-      bitmap on the robust-seed subset; preserve identical measurement actions where attribution requires it.
+      Replay fixed traces with a bounded consecutive bootstrap burst and a public-PRR delivery belief;
+      require node-18 tail reduction without losing the joint candidate's total/peak work advantage.
 
 research_basis:
   accessed: 2026-09-04
   sources:
     - title: Intel Lab Data
       url: https://db.csail.mit.edu/labdata/labdata.html
-      consequence: Treat coordinates as metres and connectivity as aggregate asymmetric sensitivity only.
+      consequence: Treat coordinates as metres, connectivity as aggregate asymmetric sensitivity, and missing/truncated measurements as unverified source data.
+    - title: "Sensor Faults: Detection Methods and Prevalence in Real-World Datasets"
+      url: https://bourbon.usc.edu/leana/papers/SharmaGG10.pdf
+      consequence: Separate Intel low-voltage NOISE/CONSTANT faults from physical temperature-field truth; use the published 2.4 V boundary only as a declared health sensitivity.
+    - title: Networked Estimation for Event-Based Sampling Systems with Packet Dropouts
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3348819/
+      consequence: Evaluate bounded time-triggered freshness support or a loss-aware estimator instead of interpreting every non-arrival as intentional silence.
     - title: Event-Based Sensor Data Scheduling
       url: https://doi.org/10.1109/TAC.2012.2215253
       consequence: Trigger and estimator must share the same legal no-send observation model.
@@ -231,36 +232,36 @@ research_basis:
       consequence: Evaluate structured scheduling under channel uncertainty over an outcome distribution rather than one draw.
 
 current_experiment:
-  id: intel-event-expected-value-frontier-v1
-  stage: EXPECTED_VALUE_PATH_PRICE_TRANSPORT_CONFIRMATION
+  id: intel-event-held-health-transfer-v1
+  stage: HEALTHY_FIELD_TASK_FREEZE_BEFORE_UNOPENED_INTERVAL
   hypothesis: >-
-    A static validation-derived maximum of inverse-delivery and relay-hotspot prices preserves causal
-    local event value while reducing expected total and maximum-node network work.
+    The frozen joint-price event trigger retains at least 15% healthy-field reconstruction gain and
+    lower total/peak network work after March 15, when known low-voltage and invalid-channel rows are
+    excluded by a rule fixed from source documentation rather than held outcomes.
   information_set: >-
-    Every source sees only its own current sample, own last-report cache, the fixed public route and two
-    validation-defined static prices. It never sees other current actions, sink state, packet outcomes or
-    audit truth. Common packets use route-comparable edge-keyed outcomes.
+    Existing fit/selection data and the now-frozen expected-value recipe only. A node may use its own
+    current measurement and declared local health fields; it never sees peer current values, sink state,
+    transport outcomes or held truth. The evaluator applies the same predeclared health mask to every arm.
   parallel_factors:
-    design_transport_seeds: 8
-    unopened_confirmation_transport_seeds: 8
-    design_mechanisms: 11
+    horizons_minutes: [5, 15]
+    task_views: [temperature_only_diagnostic, official_multichannel_valid, voltage_2p4_healthy]
     primary_pair: [periodic_k4_diagonal, event_r20_joint_expected_value_diagonal]
+    separate_fault_task_diagnostic: true
   matched_baseline: >-
     Periodic K4 with the same minimum-ETX H4 route, diagonal receiver, retry/deadline, edge-keyed
-    outcomes and per-node accounting; validation also retains both static K4 references.
+    outcomes, health mask and per-node accounting; static K4 references remain descriptive controls.
   success: >-
-    A predeclared whole arm retains at least 15% full/intersection-unreported gain with positive paired
-    interval at both horizons while requested packets, TX/RX bytes, listener work, retries, failures,
-    latency and maximum-node work are all no worse than its whole reference.
+    Both horizons retain at least 15% full/common-target gain with positive paired blocks and no increase
+    in requested packets, TX/RX, listener work, retries, absolute failures or maximum-node work.
   rework: >-
-    Expected task and work improve but conditional link failure or one horizon transfers weakly; diagnose
-    source/path contributions before a bounded reliable-multipath or feedback successor.
+    Healthy coverage is sufficient but one horizon or source fails; diagnose quality transition versus
+    bootstrap delivery and run one bounded freshness successor without retuning the base recipe.
   rejection: >-
-    The joint price loses expected task value or any total/peak work axis on the unopened seed cohort;
-    retain Intel as task discovery and redirect deployment evidence to native packet/event traces.
+    Healthy observations collapse or task gain fails; retain the consumed event signal, promote the
+    separate fault-monitoring task or move confirmation to a source with trustworthy measurements.
   maximum_pilot_cost: >-
-    352 design rows plus 32 fixed-pair confirmation rows. No learner, fresh task split, firmware,
-    hardware, BLE, PPK2 or UI implementation.
+    One frozen candidate/reference held-transfer matrix; no sweep, learner, firmware, hardware, BLE,
+    PPK2 or UI implementation.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -270,6 +271,7 @@ deferred_visual_demo:
     with replay/live stepping, speed/seek, dataset import, inspection, interventions and matched baselines.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-intel-event-expected-value-frontier-v1-20260904
   - autorole-p1r-intel-event-aggregate-link-frontier-v1-20260904
   - autorole-p1r-intel-event-selector-decoder-attribution-v1-20260904
   - autorole-p1r-intel-wall-clock-event-frontier-v1-20260904
@@ -278,18 +280,20 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 324
-  expected_unique_contract_ids: 273
-  expected_verified_artifacts: 680
-  declared_unique_artifact_bytes: 409250962
+  expected_records_after_checkpoint: 325
+  expected_unique_contract_ids: 274
+  expected_verified_artifacts: 681
+  declared_unique_artifact_bytes: 421190611
 
 hard_blockers: []
 independent_work_available:
-  - intel_load_aware_route_factor
-  - intel_end_to_end_ack_age_factor
+  - intel_healthy_field_held_transfer
+  - intel_low_voltage_fault_reporting_task
+  - intel_bootstrap_freshness_factor
   - fresh_deployment_source_survey
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Complete focused and core validation, self-review, commit and push the frozen expected-value matrix,
-  then run it once from the clean commit. Inspect the unopened transport-seed results without retuning;
-  index and checkpoint them, then choose multipath, compact feedback or a native-trace pivot.
+  Validate and commit the indexed expected-value result. Without reading the held values, freeze the
+  official/literature health rule and post-March-15 interval, add a non-writing runner and focused tests,
+  then commit/push before opening it once. In parallel, keep fault reporting and bootstrap freshness as
+  bounded successors selected only by the held-transfer failure mechanism.
