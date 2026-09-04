@@ -114,6 +114,11 @@ stochastic quantiles, hard-rejection and winsorized controls, development-only f
 explicit label-excluded/clean-twin privilege, casewise gates, and a non-writing CLI. The diagnostic
 year remains consumed, so even a passing mechanism requires an independent source or unopened domain.
 
+The Exathlon tests lock six source-pinned four-node process-failure traces, causal handling of source
+timestamp gaps and `-1` telemetry sentinels, a label-informed exploratory boundary, and one paired
+eight-mechanism calibration matrix. Privileged rows diagnose task signal and contamination only;
+the source provides neither spatial/radio topology nor fresh sensor-fault or role evidence.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

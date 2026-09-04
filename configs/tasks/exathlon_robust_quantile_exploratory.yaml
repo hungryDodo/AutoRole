@@ -21,12 +21,12 @@ source:
     for timestamp, column, finite-value, missing-sentinel, and interval-boundary checks. No score,
     threshold, mechanism metric, or comparative outcome was computed before this successor was frozen.
 cases:
-  - {case_id: app1_pf86, trace: 1_5_1000000_86, archive_sha256: 7d30825047c49b3f0654622b44825634f6666d1bb83829ad5a3bbd0d47765ea4}
-  - {case_id: app2_pf88, trace: 2_5_1000000_88, archive_sha256: e672d0c5c3e670ac014ea75afb64dd283b0230ae3ee497d6bd02931e1804d470}
-  - {case_id: app3_pf89, trace: 3_5_1000000_89, archive_sha256: d11ae2fc08e2592921e147fb11854b9a5b3eca1dac62d939059542f0469fda1d}
-  - {case_id: app4_pf90, trace: 4_5_1000000_90, archive_sha256: 2570ee75bf79d0aae4e0d53ebcea36c9de47b4a3ba34fa6b52029f7b31adb733}
-  - {case_id: app5_pf92, trace: 5_5_1000000_92, archive_sha256: 0f2560331ad2d2862fbd75694a18b9b90d6d2baf828135e45d46fe791f916f52}
-  - {case_id: app6_pf93, trace: 6_5_1000000_93, archive_sha256: cf6d41ac316eab47f8d0959657636d5e98018d95254572484f635d14fc220fc1}
+  - {case_id: app1_pf86, trace: "1_5_1000000_86", archive_sha256: 7d30825047c49b3f0654622b44825634f6666d1bb83829ad5a3bbd0d47765ea4}
+  - {case_id: app2_pf88, trace: "2_5_1000000_88", archive_sha256: e672d0c5c3e670ac014ea75afb64dd283b0230ae3ee497d6bd02931e1804d470}
+  - {case_id: app3_pf89, trace: "3_5_1000000_89", archive_sha256: d11ae2fc08e2592921e147fb11854b9a5b3eca1dac62d939059542f0469fda1d}
+  - {case_id: app4_pf90, trace: "4_5_1000000_90", archive_sha256: 2570ee75bf79d0aae4e0d53ebcea36c9de47b4a3ba34fa6b52029f7b31adb733}
+  - {case_id: app5_pf92, trace: "5_5_1000000_92", archive_sha256: 0f2560331ad2d2862fbd75694a18b9b90d6d2baf828135e45d46fe791f916f52}
+  - {case_id: app6_pf93, trace: "6_5_1000000_93", archive_sha256: cf6d41ac316eab47f8d0959657636d5e98018d95254572484f635d14fc220fc1}
 data_semantics:
   physical_nodes: [5, 6, 7, 8]
   node_feature_template: node{node_id}_CPU_ALL_Idle%

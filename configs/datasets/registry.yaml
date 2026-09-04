@@ -4,7 +4,7 @@ source_catalog: configs/datasets/sources.yaml
 portfolio:
   spatial: [intel_lab, freiburg_weather, orebro_3dsen, battledim]
   representation: [opportunity, pamap2, mhealth]
-  process_controls: [uci_hydraulic, metropt3]
+  process_controls: [uci_hydraulic, metropt3, exathlon]
   link: [flocklab_link_quality]
   fallbacks: [sensorscope, wesad]
 datasets:
@@ -177,6 +177,49 @@ datasets:
     admission:
       status: admitted
       reasons: [33 synchronized pressure sensors, labelled 2018 leak trajectories, nominal hydraulic topology]
+
+  - id: exathlon
+    tier: T1
+    family: process
+    title: Exathlon Explainable Anomaly Detection Benchmark
+    source_id: exathlon
+    version: github_4101f608_process_failure_subset
+    doi_or_record: 10.14778/3476249.3476307
+    rights: {status: restricted, note: CC BY-NC-SA 4.0; non-commercial research only.}
+    native_units:
+      node_meaning: one of four physical Spark cluster nodes, without a homogeneous-hardware claim
+      channels: [cpu_all_idle]
+      channel_units: {cpu_all_idle: percent}
+    clock:
+      timestamp_semantics: Unix seconds recorded by the source monitoring stack
+      sampling_rate_hz: 1
+      synchronization: source rows contain contemporaneous node5-node8 operating-system metrics
+      gap_policy: preserve strictly increasing timestamp gaps; causally forward-fill isolated -1 sentinels
+    missingness:
+      raw_policy: -1 denotes delayed or missing operating-system telemetry
+      imputation_policy: strictly prior value only; reject leading or remaining missing values
+    labels:
+      targets: [driver_failure, executor_failure]
+      decision_time_availability: all ground-truth intervals are evaluator-only
+    structure:
+      g_sense: {type: four_node_cluster_membership, provenance: official Exathlon trace schema}
+      g_radio: null
+      g_interact: null
+      coordinates: null
+    split:
+      raw_unit: complete application trace
+      policy: six metadata-selected process-failure traces; first 300 elapsed seconds commission each local score
+      sealed_boundary: labels informed the repaired exploratory task; no fresh confirmation claim
+    normalization: {fit_on: train_only, grouping: per trace and physical node commissioning prefix}
+    tasks:
+      allowed: [distributed_process_failure_monitoring, causal_online_calibration]
+      forbidden_claims: [native_sensor_fault, spatial_topology, measured_radio, role_necessity, fresh_confirmation]
+    implementation:
+      adapter: autorole.data.exathlon.load_exathlon_process_failure_cases
+      profile_artifact: null
+    admission:
+      status: admitted
+      reasons: [four synchronized node metrics, real recorded process failures, exact source-bound adapter]
 
   - id: sensorscope
     tier: T1
