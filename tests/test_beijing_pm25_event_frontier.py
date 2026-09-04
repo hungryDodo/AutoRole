@@ -224,6 +224,8 @@ def test_real_consumed_coverage_root_cause_when_source_is_available() -> None:
 
 
 def test_runner_dry_run_does_not_compute_or_write() -> None:
+    output = ROOT / "outputs/p1r_beijing/beijing_pm25_continuous_event_frontier_v1.json"
+    before = output.read_bytes() if output.exists() else None
     completed = subprocess.run(
         [sys.executable, "scripts/data/run_beijing_pm25_continuous_event_frontier.py"],
         cwd=ROOT, text=True, capture_output=True, check=True,
@@ -239,4 +241,4 @@ def test_runner_dry_run_does_not_compute_or_write() -> None:
         "training": False,
         "writes_output": False,
     }
-    assert not (ROOT / "outputs/p1r_beijing/beijing_pm25_continuous_event_frontier_v1.json").exists()
+    assert (output.read_bytes() if output.exists() else None) == before

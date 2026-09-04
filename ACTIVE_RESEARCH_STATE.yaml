@@ -1,487 +1,180 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T08:25:00-07:00"
+updated_at: "2026-09-04T09:24:00-07:00"
 status: ACTIVE
-phase: P1R_BEIJING_PAID_COORDINATION_DESIGN
+phase: P1R_BEIJING_AVAILABILITY_AND_ACCESS_DESIGN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: fd8d70a86ec0bcdc3449d3e26a436829e8d10fdb
+head_at_state_update: 027c7041c611a5405f378c43dee12a8491e29b1c
+
+active_goal: >-
+  Advance AutoRole through repeated result evaluation, root-cause diagnosis, primary-source
+  research, route revision and bounded experiments until the strongest reproducible A-class-level
+  contribution is supported, or every high-value adjacent route is fairly exhausted. Negative
+  results change the route; they are not a reason to wait for external review.
+
 active_thesis: >-
-  AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
-  causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
-  compute, sleep, or persistent responsibility. A consumed-only Beijing audit finds real causal
-  local information but not yet a deployable mechanism: the validation-selected local cache-bid
-  arm improves full-field MSE 14.5877% versus the strongest selected analytic K3 reference, with a
-  paired 95% interval of 11.0052%-18.0056%, 12/12 positive months and 20.0248% unreported-cell
-  gain, but misses the frozen 15% primary threshold. Merely replacing the stale decoder under old
-  actions improves 34.6205%; privileged-current and future opportunity are 32.0225% and 54.2368%.
-  Thus data saturation is not the root cause: selector-decoder mismatch and free all-node bid
-  coordination are. Next compare several paid bounded coordination mechanisms in one matrix with
-  the same state-space decoder, task, split, K3 budget and requested/physical work accounting.
+  The strongest current opportunity is causal event-triggered estimation for correlated sensor
+  fields. On the continuous native Beijing PM2.5 timeline, a validation-selected 16% local trigger
+  plus an informative-silence state-space estimator reduces consumed-2015 normalized MSE by
+  22.2402% versus a strong covariance-greedy K3 reference while sending 42.48% fewer reports.
+  This is algorithmic headroom, not yet a system result: native measurement availability,
+  delivery, acknowledgements and central decoding are idealized; thresholds are station-specific;
+  all available nodes still sense; and burst/network work is not physically closed.
+
 operating_method:
   mechanism_parallelism: >-
-    Test multiple scientifically distinct mechanisms in one paired matrix with identical source
-    experiments, monitoring starts, detector, thresholds, information cuts, transport assumptions
-    and evaluator. Report every mechanism, interaction and failure; do not serially replace one
-    method after another or select post-outcome winners.
+    Compare several scientifically distinct mechanisms in one paired matrix with identical source
+    intervals, information cuts, budgets and evaluator. Preserve every row and never replace a
+    failed method post-outcome with an unregistered winner.
   root_cause_first: >-
-    After each result, separately audit data continuity and coverage, task opportunity, timing and
-    reset semantics, detector state, arbitration/decoder mechanism, comparator fairness, metric
-    denominator and requested/realized/physical work. Repair the first demonstrated mismatch
-    before adding model capacity or changing the task.
+    Audit data coverage, missingness, reset/timing semantics, task opportunity, selector-decoder
+    compatibility, metric denominators and requested/realized/physical work before adding model
+    capacity or changing datasets.
   research_loop: >-
-    Evaluate, extract insight, research primary sources, implement the smallest paired
-    discriminator, retain positive and negative evidence in EXPERIMENT_INDEX.jsonl, self-review,
-    commit and continue unless a human-only blocker appears.
-  delivery_hygiene: >-
-    Make small validated commits at coherent checkpoints and push this research branch to origin;
-    never force-push, rewrite remote history, publish a release or delete a remote branch.
-latest_decisions:
-  beijing_consumed_opportunity_audit:
-    status: BEIJING_CONSUMED_AUDIT_REQUIRES_ROUTE_REWORK
-    evidence: {id: autorole-p1r-beijing-pm25-consumed-opportunity-audit-v1-20260904, raw: outputs/p1r_beijing/beijing_pm25_consumed_opportunity_audit_v1.json, sha256: a6f0bb882139720fd974e8140f17099a18984c65c464d83866e04fa03aad4b30, commit: fd8d70a86ec0bcdc3449d3e26a436829e8d10fdb}
-    matrix: {selectors: 11, decoders: 2, consumed_blocks: 163, scored_station_steps: 43032, exact_K3_reports: 10758}
-    candidate: {arm: causal_local_cache_bid_topk__state_space_kalman, mse: 0.0699631092, full_gain: 0.1458770123, unreported_gain: 0.2002483377, positive_months: 12, interval_95: [0.1100519738, 0.1800560988]}
-    reference: {arm: causal_global_covariance_greedy_k3__state_space_kalman, mse: 0.0819122189}
-    insight: Decoder mismatch explains 34.6205% under legacy actions; free local bid ranking nearly reaches the 15% target, so design paid coordination rather than abandoning the source or post-outcome selecting the 16.35% surprise arm.
-  orebro_held_condition_confirmation:
-    status: STOP_AND_DIAGNOSE_HELD_CONDITION_FAILURE
-    evidence_id: autorole-p1r-orebro-release-spatial-contention-test-confirmation-v1-20260903
-    raw_result: outputs/p1r_orebro/orebro_release_spatial_contention_test_confirmation_v1.json
-    raw_sha256: a2de182f44674c0bf945731aeff164959acda96e7f5c1525adacf1bcaa426ed3
-    execution_commit: e624e8c34bf03f239ade4a93419c0a0303e85d3c
-    test_experiments: [4, 10]
-    candidate:
-      mean_decision_loss_s: 30.0
-      false_alarm_rate: 0.0
-      miss_rate: 0.0
-      attempted_payload_bytes: 80
-      delivered_payload_bytes: 40
-      tx_frame_bytes: 640
-      collision_slots: 20
-      collided_tx_attempts: 40
-      maximum_alarm_latency_us: 1500
-      datasheet_charge_nC: 3210608.0
-    unique_timer: {mean_decision_loss_s: 30.0, attempted_payload_bytes: 40, tx_frame_bytes: 320, collision_slots: 0, maximum_alarm_latency_us: 71500, datasheet_charge_nC: 126892320.0}
-    static: {mean_decision_loss_s: 534.0, false_alarm_rate: 0.4, attempted_payload_bytes: 40, tx_frame_bytes: 320}
-    insight: >-
-      Experiment 4 crossed at nodes 7 and 8 in distinct colors and had no collision. Experiment 10
-      crossed at eight nodes; color groups had sizes [2,1,2,3], so the frozen order spent one
-      collision before a singleton in every case. The detector and task generalized, but nominal
-      geometry did not predict the event-conditioned contention graph or slot order. The frozen
-      schedule is closed as a general protocol; its positive task opportunity remains available.
-  orebro_prior_art_contention_diagnostic:
-    status: NO_CONTROL_CLOSES_TRADEOFF_REQUIRE_NEW_EVALUATION_BOUNDARY
-    evidence_id: autorole-p1r-orebro-release-contention-prior-art-diagnostic-v1-20260903
-    raw_result: outputs/p1r_orebro/orebro_release_contention_prior_art_diagnostic_v1.json
-    execution_commit: 750187755c23323e330c676893da614910dd1232
-    paired_rows: {arms: 10, primary_per_arm: 720, stress_per_arm: 80}
-    frozen: {loss_s: 100.0, payload_B: 880, tx_frame_B: 9920, listen_slots: 28800, collisions: 80, latency_us: 1500}
-    best_collision_free_unique: {loss_s: 100.0, payload_B: 720, tx_frame_B: 8640, listen_slots: 168320, collisions: 0, latency_us: 5000}
-    insight: >-
-      Only 5/45 primary task cases had earliest-slot collisions. Mature controls trade collision
-      work against idle listening rather than eliminating both. The current decision is intermediate:
-      add the previously implemented train co-alarm K3/K4 control before closing this MAC question.
-  orebro_contention_root_cause_completion:
-    status: NEAREST_CONTROLS_FAIL_TO_DOMINATE_CLOSE_FIXED_COLORING_AS_PRIMARY_ROUTE
-    evidence_id: autorole-p1r-orebro-release-contention-root-cause-completion-v1-20260903
-    raw_result: outputs/p1r_orebro/orebro_release_contention_root_cause_completion_v1.json
-    raw_sha256: 3b4eecd3209413dbd0d284399c34a7d6d4412660b9c1d14bd1797c26b7ea396a
-    execution_commit: 548a03ff2bf7fe746458415d8d844eecf97f0a85
-    paired_rows: {new_arms: 5, parent_arms: 10, primary_per_arm: 720, stress_per_arm: 80}
-    coalarm_k3: {loss_s: 103.33333333333333, payload_B: 1920, tx_frame_B: 18240, listen_slots: 21360, collisions: 400, latency_us: 1500}
-    coalarm_k4: {loss_s: 100.0, payload_B: 1200, tx_frame_B: 12480, listen_slots: 27200, collisions: 240, latency_us: 2000}
-    prefix7_sift8: {loss_s: 100.0, payload_B: 720, tx_frame_B: 8640, listen_slots: 96688, collisions: 0, latency_us: 7500}
-    insight: >-
-      Training co-alarm maps remove the experiment-10 conflict but collide on experiment 8; event
-      condition changes the active contention hypergraph. A large unique-priority prefix removes
-      collisions and preserves task/payload/TX, but pays 3.36x the frozen arm's listening and 5x
-      its modeled maximum latency. No nearest whole-arm control dominates. This closes fixed
-      coloring as the primary AutoRole route, not all MAC research, and carries the full controls
-      into the next task instead of serially swapping mechanisms.
-  battledim_task_semantics_root_cause:
-    status: REWORK_CONTINUOUS_MULTI_EVENT_TASK_BEFORE_MODEL_SELECTION
-    evidence_id: autorole-p1r-battledim-task-semantics-root-cause-v1-20260903
-    raw_result: outputs/p1r_battledim/battledim_task_semantics_root_cause_v1.json
-    raw_sha256: 238b52144477f8361178dbec23396083e3b13e7eba12b8629589ae75bfab919b
-    execution_commit: ef34dd3e8b2907bc5c9094c5232cf14459f72fc7
-    source: {steps: 105120, nodes: 33, leaks: 14, completely_clean_steps: 2310, validation_clean_fraction: 0.0}
-    common_mode: {weekly_residual_correlation_median: 0.8494912144745009, p90: 0.9874180244599222, clean_pc1: 0.6899856566802927, clean_first4: 0.9993110660436482}
-    old_candidate: {mean_ten_percent_window_delay: 49.666666666666664, diagnostic_start_delays: [88, 38, 51, 152, 0, 73], pre_ten_percent_alarm_steps: 902}
-    fit_static: {mean_ten_percent_window_delay: 35.0, diagnostic_start_delays: [88, 27, 49, 145, 0, 2]}
-    illegal_eventwise_k4: {mean_delay: 20.833333333333332, gain_over_fit_static: 0.40476190476190477, cases_at_15_percent: 3}
-    insight: >-
-      The source is not a sequence of isolated healthy-to-leak episodes: every leak overlaps at
-      least two others, validation has no completely clean row, and strong common-mode operation
-      dominates weekly residuals. The old ten-percent-centered window misses thousands of incipient
-      ramp steps; naively moving its start creates hundreds of repeated alarms and is not an online
-      evaluator. The old local-score mechanism stays rejected, while the heterogeneous illegal
-      action ceiling justifies one corrected continuous-task comparison.
-  battledim_continuous_mechanism_matrix:
-    status: NO_STRICT_SIGNAL_DIAGNOSE_FALSE_ALARM_AND_SELECTOR_CHURN
-    evidence_id: autorole-p1r-battledim-continuous-mechanism-matrix-v1-20260903
-    raw_result: outputs/p1r_battledim/battledim_continuous_mechanism_matrix_v1.json
-    raw_sha256: 701e9ea5d4f16b11c4326b5b3e290e94a5e663507840ebe1b71429bbda8ad48b
-    execution_commit: 2d8f4bfeadc494bddcf67a7946114bf94de2d00a
-    matrix: {selectors: 3, selected_statistics: 3, privileged_diagnostics: 2, grid_rows: 264, fit_operating_points: 44, paired_comparisons: 56}
-    validation_dynamic_hotelling_budget2: {true_positives: 6, false_positives: 42, redundant_alarms: 9, false_negatives: 0, mean_censored_delay_steps: 300.1666666666667, mean_censored_localization_hops: 28.666666666666668}
-    validation_static_hotelling_budget2: {true_positives: 6, false_positives: 23, redundant_alarms: 3, false_negatives: 0, mean_censored_delay_steps: 1170.0, mean_censored_localization_hops: 40.666666666666664}
-    dynamic_selector: {change_rate: 0.8510495256592217, mean_dwell_steps: 1.1750159085423386, unique_subsets: 5633}
-    insight: >-
-      The parallel matrix rejected a simple pressure-only promotion, but it exposed a structured
-      near-signal rather than an undifferentiated method failure. Under the same correlated
-      Hotelling statistic, current-local dynamic K4 cut censored delay by 74.35% and improved
-      localization, with at least 15% delay gain on 5/6 leak starts, yet increased false alarms
-      from 23 to 42 and redundant alarms from 3 to 9. Its 85.10% selection-change rate and 1.18-step
-      dwell identify selector chattering as a concrete candidate mechanism for alarm burden.
-      Pairwise MRE without truth-timed recalibration and all-node Hotelling also failed, so the next
-      step is a bounded score-drift/alarm-transition diagnosis, not blind detector substitution.
-  battledim_continuous_false_alarm_root_cause:
-    status: TEST_PERSISTENT_SELECTOR_X_TEMPORAL_DETECTOR_MATRIX
-    evidence_id: autorole-p1r-battledim-continuous-false-alarm-root-cause-v1-20260903
-    raw_result: outputs/p1r_battledim/battledim_continuous_false_alarm_root_cause_v1.json
-    raw_sha256: ac86cdffcc00f5150b8f4006f9543e765e0f4bdf3b829d20ffd7bb9a9ddb1087
-    execution_commit: 45c7a2b89d94386a7dbdcda47dda6c3dcc47119b
-    indicators: {current_over_lagged_exceedance: 1.7288135593220342, changed_over_unchanged_exceedance: 3.3139726027397263, validation_over_fit_exceedance: 0.2455182654263001, largest_false_alarm_sensor_share: 0.9047619047619048}
-    score_exposure: {dynamic_current_validation_background_steps: 41453, current_threshold_exceedances: 102, one_step_lagged_threshold_exceedances: 59}
-    insight: >-
-      The failure is not explained by a global validation score increase. It is associated with
-      same-step selection/detection reuse and rapid subset transitions: changed background steps
-      exceed the threshold 3.31x as often as stable steps, and lagging selection by one step reduces
-      exceedances from 102 to 59 at the identical threshold. Sensor 8 accounts for 38/42 false
-      alarms, so a node-specific persistent state is also testable. The lagged result is diagnostic,
-      not promoted evidence. The next experiment must cross stable responsibility mechanisms with
-      fixed and temporal-accumulation detectors rather than changing only one factor.
-  battledim_persistent_selector_detector_matrix:
-    status: QUANTIFY_NATIVE_FAULT_RECOVERY_AND_ADJACENT_CONTROLLED_SENSING
-    evidence_id: autorole-p1r-battledim-persistent-selector-detector-matrix-v1-20260903
-    raw_result: outputs/p1r_battledim/battledim_persistent_selector_detector_matrix_v1.json
-    raw_sha256: 4c6a806323365d82e0972f524878be353cade08f4df7922bd2cfc222a707d462
-    execution_commit: f6b52f66115e4ff88ffcd5fc7d92dd8e378eab67
-    matrix: {selectors: 7, detectors: 3, grid_rows: 504, validation_events: 6}
-    fit_selected_candidate: {selector: causal_minimum_dwell_6_top4, detector: fixed_point_hysteresis, true_positives: 2, false_positives: 2, redundant_alarms: 0, false_negatives: 4, mean_censored_delay_steps: 1582.3333333333333, mean_censored_localization_hops: 59.833333333333336}
-    fit_selected_reference: {selector: deterministic_round_robin_k4, detector: causal_windowed_positive_evidence_w12, true_positives: 3, false_positives: 15, redundant_alarms: 3, false_negatives: 3, mean_censored_delay_steps: 1400.3333333333333, mean_censored_localization_hops: 53.666666666666664}
-    post_outcome_dwell72_diagnostic: {selectable: false, true_positives: 4, false_positives: 9, redundant_alarms: 1, false_negatives: 2, mean_censored_delay_steps: 1107.3333333333333, mean_gain: 0.209236, events_at_15_percent: 2}
-    insight: >-
-      Persistence is not a scalar repair. Six-step dwell removed most nuisance but also removed
-      event coverage; the cumulative detectors did the same. Seventy-two-step dwell looked better
-      only after validation and on two events, so the fit-to-validation reversal identifies a
-      nonstationary timescale/data-regime problem. Do not tune another dwell constant on consumed
-      outcomes. Test omitted native process variables and fault/task opportunity in paired matrices.
-  battledim_common_mode_fault_monitoring_2019:
-    status: CALIBRATION_LIMITED_ROOT_CAUSE_REQUIRES_INDEPENDENT_CONFIRMATION
-    evidence_id: autorole-p1r-battledim-common-mode-fault-monitoring-2019-v1-20260903
-    calibration_evidence_id: autorole-p1r-battledim-online-calibration-diagnostic-v1-20260903
-    raw_result: outputs/p1r_battledim/battledim_common_mode_fault_monitoring_2019_v1.json
-    calibration_result: outputs/p1r_battledim/battledim_online_calibration_diagnostic_v1.json
-    raw_sha256: 5f6cc4cae712d20e1c0889fa170f085907318e7db9afc1392a5e336459bd6b22
-    calibration_sha256: 322faea3ccad38aeb65d239f87e370f4ee8506b12b1096ab1f23ca6953febe06
-    execution_commit: f18a583c36216d5b24e1ec1e1460e50c85752030
-    matrix: {development_cases: 8, evaluation_cases: 6, mechanisms: 8, evaluation_rows: 48}
-    raw_fixed: {ap: 0.307666, recall: 0.878788, delay_steps: 110.955, false_positive_rate: 0.019457}
-    common_ewma_fixed: {ap: 0.479823, relative_ap_gain: 0.559558, recall: 0.909091, delay_steps: 78.879, false_positive_rate: 0.017842, cases_passing: 0}
-    causal_node512_q99: {ap: 0.561241, relative_ap_gain: 0.169684, recall: 0.959596, delay_steps: 73.76, false_positive_rate: 0.00525, original_like_cases_passing: 3}
-    shift: {adjusted_q99_ratio_2019_over_2018: 1.853, common_model_r2_2018: 0.5373, common_model_r2_2019: 0.1074}
-    insight: >-
-      Prior-only rolling calibration repairs aggregate AP/FPR, but not uniformly: node512-q99 passes
-      only 3/6 original-like cases, while global calibration worsens delay and short local windows
-      collapse AP. The root cause is calibration plus window/fault contamination, not missing score
-      information. Confirm only on an independent source/domain; do not relabel consumed 2019 as fresh.
-  battledim_joint_fault_signal_matrix:
-    status: CLOSE_RAW_RESIDUAL_MATRIX_ADVANCE_DISTINCT_SEQUENTIAL_SUCCESSOR
-    evidence_id: autorole-p1r-battledim-joint-fault-signal-matrix-v1-20260903
-    raw_result: outputs/p1r_battledim/battledim_joint_fault_signal_matrix_v1.json
-    raw_sha256: a3f12a9cf18d351622136d63bc54f660444061a7331ca1bb150c7d21f8054242
-    execution_commit: 56d51efd25202ceff290b2fe3bbad7ebd5baa0ad
-    matrix: {fit_tapes: 2, validation_tapes: 6, fault_intervals_per_tape: 33, mechanisms: 7, rows: 42}
-    static_k4: {full_ap: 0.056283, interval_recall: 0.030303, false_positive_rate: 0.0, cases_passing: 0}
-    hydraulic_probe_k4: {full_ap: 0.548565, interval_recall: 0.808081, mean_delay_steps: 145.0, false_positive_rate: 0.000491, cases_passing: 4}
-    lagged_and_current_spatial: {lag1_ap: 0.111748, current_ap: 0.604832, causal_delay_gap: 0.493085, current_recall: 0.848485}
-    low_severity: {scale: 0.75, probe_ap_range: [0.4506, 0.4703], probe_recall_range: [0.636, 0.697]}
-    insight: >-
-      Spatial coherence separates isolated sensor corruption from native leak response, but a raw
-      one-step-old neighbor snapshot destroys most of that signal and low-severity bias/drift/stuck
-      cases keep both bounded probes at 4/6. The frozen negative closes threshold retuning of this
-      raw-residual family, not the task. Test sequential accumulation and paid confirmatory leases
-      against the identical static/probe controls before deciding whether the source is exhausted.
-  flocklab_adaptive_receiver_set:
-    status: CLOSE_BLOCK_DYNAMIC_RECEIVER_SET_RETAIN_STATIC_NETWORK_CONTROL
-    evidence_id: autorole-p1r-flocklab-native-adaptive-receiver-set-pilot-v1-20260903
-    raw_result: outputs/p1r_flocklab/flocklab_native_adaptive_receiver_set_pilot_v1.json
-    raw_sha256: 511de5dacb215c428cb2e00eb13dcf226adf2e5fc10070337a54f34f4dd55044
-    execution_commit: 795a603598cbd9ab5ceafde8fa64f82631229087
-    static_top6: {loss: 0.2772932, gain_over_k1: 0.074612, cases_at_5_percent: 5, interval: [0.0538103, 0.1086239], extra_listen_reduction_vs_k2: 0.625}
-    dynamic: {causal_gain_over_static: 0.010005, block_oracle_gain_over_static: 0.028820, source_gain_pearson: 0.846326, top6_gain_share: 0.787727}
-    insight: >-
-      A compact static receiver responsibility is a strong control, but current-prefix dynamic
-      reassignment has insufficient opportunity even before full contention costs. Test one fast
-      burst/ACK ceiling, then leave this packet task if it also stays below five percent.
-  flocklab_burst_feedback_ceiling:
-    status: CLOSE_BURST_DYNAMIC_RECEIVER_SET_AND_PACKET_TASK
-    evidence_id: autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
-    raw_result: outputs/p1r_flocklab/flocklab_native_burst_feedback_ceiling_v1.json
-    raw_sha256: 0dfe2efd11d4a2ee1baf852c96ffd7f8587f4e52a48f80f46b7f6e8f1bd1a362
-    execution_commit: 89c3e4e3f9bc012a6dc79587129d16d1edb8deff
-    oracle: {loss: 0.26602941, gain_over_static: 0.0406205, cases_at_5_percent: 2, interval: [0.0345150, 0.0488053]}
-    best_causal: {arm: ack_lease_16_static_fill, gain_over_static: 0.0005248, cases_at_5_percent: 0, interval: [-0.0051762, 0.0081532]}
-    work: {static_switches: 6.0, causal_switches: 96.81, ack_decision_windows: 1088.0, minimum_ack_link_tx: 1572.9267}
-    insight: >-
-      Even a same-budget current-packet action oracle misses five percent, so packet-task failure is
-      opportunity-limited rather than model-limited. Short ACK leases chatter and lose; long leases
-      converge to static responsibility while adding feedback. Preserve controls and change task.
-  retained_prior_boundaries:
-    - Freiburg decoder-only and Örebro source-cell localization rework are closed.
-    - Örebro experiment 9 remains an excluded data-quality stress stream, not silently discarded.
-    - BattLeDIM instantaneous local-score reporting and FoG-STAR fixed-cadence persistence are closed; their model-based and event-adaptive successors remain open.
-root_cause_conclusion:
-  data: >-
-    BattLeDIM changes materially across years: target and peer-common residual medians roughly
-    double, adjusted-score q99 rises 1.853x, frozen common-regression R2 falls 0.537 to 0.107, and
-    2019 Q3 has the largest tail. FlockLab also rejects iid packet resampling; native December
-    transitions are only 75.83% of the iid expectation at identical marginal PRR.
-  task: >-
-    The valid task is chronological multi-alarm detection from first-positive onset with false,
-    redundant, missed, delayed and mislocalized alarms all retained. Fast post-outcome sensitivity
-    with 142 false and 43 redundant alarms is not a useful task win. Under obvious reporter
-    dropout, the strongest strict post-outcome replacement improves delay only 4.457%, so that
-    task is static-saturated once nuisance, misses and localization are held fixed. Hidden
-    bias/drift/stuck corruption is different: hydraulic-neighbor probing detects 80.81% of the
-    controlled intervals, so the task has signal even though the frozen 5/6 gate is not met.
-  timing: >-
-    Lags 1, 12, 72, 288 and 2,016 were crossed under identical partition resets. Tune-to-validation
-    delay ranks correlate only moderately (Spearman 0.661), and the selected 288-step CUSUM does not
-    transfer to the held chronological suffix. In the joint-fault matrix, using hydraulic peers
-    one step late loses 0.4931 AP relative to the same-step spatial ceiling; causal state prediction
-    and sequential evidence, rather than raw lagged substitution, are a bottleneck. Same-step paid
-    K4 common correction resolves much of this, but its fixed 2018 threshold does not track 2019.
-  mechanism: >-
-    Common-mode subtraction transfers structurally, and per-node rolling-q99 raises consumed-2019 AP
-    another 16.97% while reducing FPR from 1.784% to 0.525%. Yet it passes only 3/6 original-like
-    cases; higher-severity cases lose gain/delay and node128 AP collapses to 0.230. Test an alarm-gated
-    contamination control once, then require independent native-fault/domain evidence. FlockLab is static-saturated.
-  decoder: >-
-    Shrinkage-whitened all-node T2 is only a centralized data-sufficiency diagnostic. It does not
-    prove a paid distributed decoder, and its pressure-contribution location can worsen despite
-    faster detection.
-  control: >-
-    Preserve raw fixed K4, stateless common OLS, common OLS+EWMA, exact labels and all-node current
-    diagnostics. Calibration successors must use only past paid observations, retain the full 2019
-    denominator, and cannot change the injected fault scale after seeing held outcomes.
-  accounting: >-
-    Every selectable 2019 arm uses exactly 420,480 reports and 315,360 peer values per case. These
-    are analytic sensing/message counts, not measured bytes, radio, energy or deployment evidence.
-research_findings:
-  - source: https://faui1-files.cs.fau.de/filepool/publications/esorics2017_privacy_room_climate.pdf
-    finding: Nodes report every 4 plus or minus 1 seconds, while occupancy classifiers use 60-180 second windows and perform best at 180 seconds.
-    consequence: Received packet time is legal, but suppressed opportunities stay hidden and instantaneous transition failure cannot be compared to the paper's windowed accuracy.
-  - {source: https://proceedings.mlr.press/v235/valancius24a.html, finding: Acquisition-conditioned oracles evaluate non-greedy dynamic feature subsets under explicit acquisition costs without requiring a large RL policy., consequence: Use a fit-only acquisition oracle as a diagnostic/control for paid light; never expose current unacquired values.}
-  - {source: https://proceedings.mlr.press/v101/hayashi19a.html, finding: Active change-point detection couples expensive observation choice with change scoring instead of assuming every feature is continuously available., consequence: Cross several causal fast-modality triggers in one paired matrix and score acquisition cost plus censored transition delay.}
-  - {source: https://arxiv.org/abs/1211.3729, finding: Data-efficient quickest detection uses observation-dependent on-off control and can beat outcome-independent fractional sampling at equal pre-change observation cost., consequence: Compare a bounded persistent report state against periodic and one-shot innovation schedules under the same token budget.}
-  - source: https://people.kth.se/~kallej/papers/event-triggered_tac13_scheduling.pdf
-    finding: An event-based scheduler and remote estimator must be co-designed; the absence of a transmission is informative only when the estimator knows the schedule event.
-    consequence: Factor legal received timing from payload content and do not condition on hidden native opportunities.
-  - source: https://proceedings.mlr.press/v89/zhu19d.html
-    finding: Cost-aware IoT inference jointly learns local device gates, compact local predictions and fusion while forbidding pre-transmission device sharing.
-    consequence: Hold local code, fusion family and report cost fixed while crossing distinct gates.
-  - source: https://arxiv.org/abs/1907.06604
-    finding: Age of Incorrect Information penalizes how long the remote estimate remains wrong, rather than treating age or point errors as the task objective.
-    consequence: Add consecutive incorrect-state duration beside AP and transition recovery.
-  - source: https://arxiv.org/abs/1804.02609
-    finding: Symmetric magnitude thresholds can cease to be optimal across heterogeneous channels; a sign side channel changes the tractable policy structure.
-    consequence: Replace location-shifted logit magnitude with one byte encoding state and change signs.
-  - source: https://proceedings.mlr.press/v202/covert23a.html
-    finding: Dynamic feature selection can learn conditional mutual-information acquisition without relying on reinforcement learning.
-    consequence: Keep information gain as a bounded successor teacher only if the compact causal matrix exposes remaining opportunity.
-  - source: https://arxiv.org/abs/2007.09401
-    finding: Process leaks and sensor faults in water networks have joint graph-structural detectability conditions and cannot be treated as the same residual anomaly.
-    consequence: Change the objective from diluted full-field MSE to joint leak-versus-sensor-fault detection and isolation on the hydraulic graph.
-  - source: https://pmc.ncbi.nlm.nih.gov/articles/PMC8625422/
-    finding: Data-driven water-network monitoring separates pressure-estimation residuals from pairwise spatial residuals to validate bias, drift and abrupt sensor faults.
-    consequence: Include train-fitted spatial-residual and robust local controls before any learned controller.
-  - source: https://arxiv.org/abs/1912.11693
-    finding: Quickest-change sampling with explicit observation-switching cost jointly designs the sampling policy and stopping rule; the published work also studies partially observed graph signals.
-    consequence: Treat reporter persistence as an explicit selector factor and report switching separately; do not hide it inside detector tuning.
-  - source: https://doi.org/10.1109/TAC.2016.2609998
-    finding: Observation-scheduling CuSum couples a threshold-structured sensing policy with sequential detection under false-alarm and sample-cost constraints.
-    consequence: Cross selection and temporal detection factors under one evaluator instead of assuming they are separable.
-  - source: https://proceedings.mlr.press/v235/sun24h.html
-    finding: Online thresholding with confidence sequences treats thresholding as dynamic quantile estimation, detects quantile shifts, and uses offline warm starts only while their quantile remains compatible.
-    consequence: Compare prior-only local/global online quantiles against the frozen score, but do not import its independence or abrupt-change guarantees into correlated gradual BattLeDIM streams.
-  - source: https://doi.org/10.1016/j.eswa.2026.131450
-    finding: SICAMS whitens heterogeneous pressure and flow measurements before Hotelling-T2 detection and explicitly separates leaks from sensor malfunctions on BattLeDIM.
-    consequence: Test whether the current pressure-only bottleneck is a missing-modality problem before adding another selector or learner.
-  - source: https://doi.org/10.1016/j.watres.2026.125538
-    finding: A recent concurrent-leak BattLeDIM system combines pressure with pump-flow and tank-level features and residual compensation rather than relying on pressure ranks alone.
-    consequence: Cross pressure-only, flow-level-conditioned and demand-conditioned residual views under the same chronological evaluator; treat auxiliary telemetry as diagnostic until its communication cost is modeled.
-  - source: https://doi.org/10.1061/(ASCE)WR.1943-5452.0001596
-    finding: Robust water sensor placement changes with the performance objective and with demand or topology perturbations; critical sensors and redundancy must be evaluated jointly.
-    consequence: The dropout matrix must retain delay, nuisance, misses and localization together; a task-only spare rank is not a robust replacement policy.
-  - source: https://doi.org/10.1109/JSAIT.2024.3362324
-    finding: Controlled quickest-change detection selects sensing actions using post-change information gain while preserving explicit exploration and false-alarm constraints.
-    consequence: If native reliability risk has sufficient opportunity, compare several risk-aware acquisition rules in one paired matrix rather than serially tuning one heuristic.
-  - source: https://arxiv.org/abs/1709.03726
-    finding: Adaptive graph LMS/RLS sampling designs sampling probabilities from reconstruction error, convergence and node-noise constraints, and can explicitly avoid noisy sensors.
-    consequence: If a conditioned residual exposes opportunity, compare posterior-error/noise-aware scheduling with current-magnitude ranking instead of tuning dwell constants.
-  - source: https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-894.pdf
-    finding: Sift was designed for spatially correlated event bursts where only the first report is needed; it uses a fixed window and an increasing geometric slot distribution robust to unknown contender count.
-    consequence: Add literal Sift as a strong baseline; the prior score-weighted backoff favored early slots and did not test this mechanism.
-  - source: https://doi.org/10.1155/2011/195685
-    finding: Alert combines time/frequency contention for simultaneous urgent sensor reports and was evaluated on commodity hardware.
-    consequence: Include a bounded feedback or multichannel control only if its PHY assumptions can be represented and fully charged.
-  - source: https://isas.iar.kit.edu/pdf/Fusion22_Noack.pdf
-    finding: Event-based filtering couples the trigger and estimator; silence is usable only when the receiver knows the trigger decision rule.
-    consequence: Never expose hidden native opportunities; compare received-event history and timing-only views on the exact report trace.
-  - source: https://proceedings.mlr.press/v48/pana16.html
-    finding: A latent Markov jump process can jointly modulate continuous-time event intensity and mark distribution.
-    consequence: Add mark-only and marked-point-process filters as interpretable controls beside the discriminative history decoder.
-  - source: https://ieeexplore.ieee.org/document/6859372
-    finding: Building occupancy has been modeled with autoregressive hidden Markov state persistence rather than independent point predictions.
-    consequence: Test persistent causal state estimation before declaring lagged temperature/humidity unsuitable for transition recovery.
-  - source: https://doi.org/10.3390/s121216404
-    finding: Online Gaussian GLR was evaluated by the Örebro authors for distant MOX changes.
-    consequence: Retain GLR as a parallel baseline, not as an assumed winner.
-  - source: https://doi.org/10.3390/s130607323
-    finding: TREFEX models MOX responses as asymmetric piecewise exponentials but fits whole signals.
-    consequence: Keep the implemented causal dual-EWMA distinct from offline TREFEX.
-  - source: https://doi.org/10.1109/TCNS.2016.2598250
-    finding: Adaptive censoring plus fusion-center CuSum trades detection delay for communication.
-    consequence: Test censoring concepts, but do not import simultaneous-iid-change guarantees.
-  - source: https://arxiv.org/abs/1902.09825
-    finding: Event-triggered distributed Bayes communicates posterior innovation.
-    consequence: Include evidence-change thresholds rather than only absolute local alarms.
-  - source: https://doi.org/10.1080/07474946.2018.1548849
-    finding: Multistream quickest detection uses hard, soft and ordered local-CUSUM fusion.
-    consequence: Compare quantized score tiers and ordered contention for delayed affected subsets.
-  - source: https://doi.org/10.3390/s110505229
-    finding: Score-controlled randomized backoff and data combining reduce redundant extreme-value transmissions only under an explicit contention model.
-    consequence: Preserve collision and listening costs, and test score ordering against uniform contention rather than assuming it helps.
-  - source: https://doi.org/10.1109/TCOMM.2014.2386330
-    finding: Timer-based maximum selection is collision-free only when timers are unique and its delay grows with the timer support; correlation changes the design assumptions.
-    consequence: Treat the unique-priority timer as an opportunity ceiling, not a deployable winner, and test small spatial color classes.
-  - source: https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/keyfeatures_html5.html
-    finding: The nRF52840 product specification lists typical 0 dBm TX and RX currents, but not this application's whole-system energy.
-    consequence: Use 4.8 mA TX and 4.6 mA RX only as a transparent proxy and retain every protocol axis.
-  - source: https://github.com/KIOS-Research/BattLeDIM
-    finding: The official scorer accepts alarm time and pipe identity and measures a matched detection from the leak's true start, not its ten-percent-strength onset.
-    consequence: Replace isolated ten-percent-centered windows with a chronological multi-alarm evaluator before comparing another BattLeDIM mechanism.
-  - source: https://doi.org/10.1016/j.ifacol.2022.07.203
-    finding: A BattLeDIM graph-learning approach detects anomalies from graph-model reconstruction residuals rather than independent instantaneous sensor magnitudes.
-    consequence: Include a fitted multivariate graph/state residual in the parallel matrix after task semantics are repaired, with the existing simple hop-decay decoder retained as a negative control.
-  - source: https://doi.org/10.1061/(ASCE)WR.1943-5452.0001535
-    finding: LILA fits pairwise pressure regressions on a manually selected leak-free period, locates the most affected sensor from MRE signs, and applies sequential change detection to the selected MRE norm; its published implementation also uses manual per-leak combinations and may recalibrate after detection.
-    consequence: Implement the regression/MRE location rule as a parallel diagnostic, but forbid manual event-conditioned sensor choice or truth-timed recalibration and keep all-node access privileged.
+    Evaluate result, extract insight, decide whether primary-source research is informative,
+    revise the mechanism or task, run the smallest discriminating pilot, self-review, index the
+    evidence, commit, push and continue unless a human-only blocker remains.
+  git: >-
+    Make coherent validated commits and push this branch to origin. Never force-push, rewrite
+    remote history, publish a release or delete a remote branch.
+
+latest_decision:
+  status: CAUSAL_EVENT_ESTIMATION_HEADROOM_PRESENT__PRICE_AVAILABILITY_AND_SHAPE_BURSTS
+  evidence:
+    id: autorole-p1r-beijing-pm25-continuous-event-frontier-v1-20260904
+    raw: outputs/p1r_beijing/beijing_pm25_continuous_event_frontier_v1.json
+    raw_sha256: 79f86953a905d9a4090a2217b10c3db446a5bcac5cc17325bf6efece9100c856
+    execution_commit: 027c7041c611a5405f378c43dee12a8491e29b1c
+  matrix: {arms: 27, references: 3, rates: 3, mechanism_variants: 8}
+  source_coverage:
+    native_hours: 8784
+    observed_cells: 103287
+    native_scored_targets: 103275
+    legacy_scored_targets: 43032
+    complete_hours: 7299
+    legacy_complete_hours_kept: 3912
+    complete_hours_discarded_by_old_task: 3387
+    legacy_daily_bootstrap_values: 1956
+  candidate:
+    arm: event_r16_silence
+    full_field_mse: 0.06837330061525343
+    reports: 15126
+    payload_bytes: 30252
+    maximum_node_reports: 1477
+    steady_burst_p95_max: [6.0, 12]
+  reference:
+    arm: covariance_k3
+    full_field_mse: 0.08792889539736663
+    reports: 26295
+    payload_bytes: 52590
+    maximum_node_reports: 5910
+  effects:
+    absolute_mse_reduction: 0.019555594782113203
+    relative_mse_gain: 0.2224023706170528
+    paired_daily_gain_interval_95: [0.1735128771788856, 0.2591402140747687]
+    positive_months: 10
+    report_reduction: 0.4247689674843126
+    silence_contribution_gain: 0.37517919276733014
+    cross_station_mixing_contribution_gain: 0.1730516712787659
+  diagnostics:
+    centralized_rate25_cap3: {mse: 0.07110758457728426, gain: 0.191305846, reports: 16171, max_burst: 3}
+    unique_rate25_timer: {mse: 0.07125042802468572, gain: 0.189681, reports: 16143, max_burst: 3, listener_slot_node_units: 4109126}
+    collision_rate25_timer: {mse: 0.22106636899759652, gain: -1.514149, collided_frames: 35562}
+    local_rate25_token4: {mse: 0.08615626010783099, gain: 0.020160, max_burst: 10}
+  root_cause: >-
+    The old failure combined a stale decoder with a task that discarded 58.34% of observed cells,
+    reset state daily and granted free daily bootstraps. Correcting those semantics reveals a real
+    event-information signal. The remaining gap is not generic model capacity: naive collision
+    access and independent token buckets destroy the signal, while ideal global capping and an
+    expensive collision-free timer retain it. The next discriminator must price availability and
+    distinguish access mechanisms, not tune another persistence constant.
+
+supported_claims:
+  - The continuous consumed-2015 task has material causal event-estimation headroom under ideal direct delivery.
+  - Informative non-transmission and cross-station mixing each contribute at least 10% under the selected arm.
+  - The signal survives native missingness denominators and removal of daily complete-block resets.
+
+rejected_or_not_supported:
+  - The earlier 24-hour complete-block result is not a reliable task-saturation diagnosis.
+  - Uncoordinated collision timers and independent token buckets are not adequate access repairs.
+  - Current evidence does not establish adaptive sensing, persistent roles, a homogeneous shared model, finite-hop radio, energy, firmware, hardware or deployment performance.
+  - The reserved March 2016-February 2017 interval remains unopened and cannot be used for recipe selection.
+
+unresolved_claims:
+  - Whether explicit missing-status signaling or a no-availability estimator preserves the gain after all bytes are charged.
+  - Whether a collision-free scheduled, stochastic-triggered or bounded-backlog access protocol retains at least 15% task gain under matched total and peak work.
+  - Whether station-specific calibration can be replaced by a shared node model without losing the effect.
+
+ranked_hypotheses:
+  - rank: 1
+    hypothesis: >-
+      Fixed per-node micro-slots plus explicit one-byte missing-status packets preserve informative
+      silence without sender collisions; total bytes remain below the K3 reference even though sink
+      listening and worst-case micro-slot latency increase.
+    smallest_test: >-
+      Re-score the identical continuous trace with missing-status bytes, fixed-slot latency and
+      sender/sink airtime accounting; compare against periodic, static and covariance K3 with their
+      own schedule/control bytes.
+  - rank: 2
+    hypothesis: >-
+      A Gaussianity-preserving stochastic innovation trigger reduces synchronized bursts and makes
+      no-transmission updates principled without centralized ranking.
+    smallest_test: >-
+      Fit three stochastic trigger temperatures on mechanism-fit only and cross them with exact
+      silence-aware versus received-only estimators at matched validation report counts.
+  - rank: 3
+    hypothesis: >-
+      Distributed filter constraints or a bounded FIFO/backlog can approximate ideal cap3 more
+      cheaply than long priority timers while retaining delayed event value.
+    smallest_test: >-
+      Compare filter violation plus probe, age-priority backlog and the existing ideal cap/timer
+      ceilings under the same report, deadline and listener ledger.
+
+research_basis:
+  accessed: 2026-09-04
+  sources:
+    - {title: Event-Based Sensor Data Scheduling, url: "https://doi.org/10.1109/TAC.2012.2215253", consequence: Co-design trigger and estimator because known silence is an observation.}
+    - {title: Stochastic Event-triggered Sensor Schedule for Remote State Estimation, url: "https://arxiv.org/abs/1402.0599", consequence: Test a stochastic trigger that preserves Gaussian filtering structure.}
+    - {title: Multi-Sensor Scheduling with Event-Based Stochastic Triggers, url: "https://arxiv.org/abs/1502.03068", consequence: Evaluate the multi-sensor extension rather than extrapolating a single-sensor trigger.}
+    - {title: Sensor Scheduling with Packet Drops, url: "https://arxiv.org/abs/1511.04792", consequence: Treat shared-channel collisions and packet drops as part of the estimator design.}
+    - {title: Distributed Adaptive Top-k Monitoring in WSNs, url: "https://doi.org/10.1016/j.jss.2010.10.018", consequence: Include filter-violation and probe/update traffic instead of free global top-K.}
+    - {title: Optimal Timer Based Selection Schemes, url: "https://arxiv.org/abs/0909.1241", consequence: Quantify timer quantization, collision probability, listening and selection delay jointly.}
+
+current_experiment:
+  id: beijing-priced-availability-access-frontier
+  stage: PRIMARY_SOURCE_SYNTHESIS_AND_CONSUMED_DATA_PROTOCOL_DESIGN
+  hypothesis: A locally executable event protocol can retain the observed task gain after its missing-status and access costs are explicit.
+  failure_mechanism: Free availability plus unbounded simultaneous reports or costly priority listening may explain the apparent Pareto.
+  information_set: Own current available sample, own mirrored history, public fitted trigger, node ID and previous ACK; no other current values, future values or hidden channel outcomes.
+  primary_metric: Continuous observed-target normalized MSE with the exact 103275 denominator.
+  matched_baseline: Validation-selected strongest whole arm among periodic K3, fit-static K3 and covariance K3 with each arm's own control/access cost charged.
+  parallel_arms: [fixed_slot_missing_status, stochastic_trigger, filter_probe, age_backlog, ideal_cap_ceiling, unique_timer_ceiling, collision_timer_negative]
+  success: At least 15% paired task gain with lower total bytes, no worse maximum node transmissions, explicit availability cost and a defensible latency/listening frontier.
+  rework: Task gain survives but one physical axis fails; isolate that axis in one bounded successor.
+  rejection: All legal mechanisms lose the 15% signal or require more whole-system work than the strongest reference.
+  maximum_pilot_cost: One consumed-data matrix; no reserved year, learner, firmware, hardware, BLE, PPK2 or visualization implementation.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
-  activation_gate: Build only after a task and simulator trace schema survive fresh confirmation; do not couple the current scientific result to a provisional UI.
-  data_plane: The real simulator emits one versioned deterministic live/replay event stream; the browser never reconstructs hidden state or recomputes scientific outcomes.
-  layers:
-    - Physical metric 2D/3D positions, field or event surface, sensing footprints and fault/interference regions.
-    - Communication reachability plus distance, signal/PDR, channel, loss, retry, packet and latency state, explicitly marked measured or modeled.
-    - Actual paid information flow, consumed message paths, age/staleness, aggregation and role/responsibility transitions at their legal causal cut.
-  interaction: Play, pause, step, seek and speed control; layer opacity; node inspection; node/link/jammer interventions; deterministic baseline-versus-candidate views on the same dataset, seed and fault tape.
-  live_metrics: Task quality, deadline failures, sensing/compute work, payload/TX/RX/listening, latency, state occupancy and recovery; show energy only when calibrated.
-  import_boundary: Route real datasets through existing validated adapters and manifests; Gaussian fields remain synthetic/debug scenarios rather than evidence substitutes.
-  implementation_candidate: Python simulation service with WebSocket plus recorded replay; TypeScript/React UI using deck.gl for a shared-coordinate layer stack and Vega-Lite for linked metrics; add Cytoscape.js later only if an abstract graph view is genuinely useful.
-  review_features: Assumption/provenance badges, causal-information inspector, scenario recording, color-blind palette, large-N level of detail, synchronized charts and exportable replay.
-  delivery_stages: [D0_trace_probe, D1_replay_viewer, D2_live_intervention, D3_dataset_comparison, D4_demo_polish]
-  official_patterns: [https://www2.nsnam.org/docs/release/3.44/models/ns-3-model-library.pdf, https://doc.omnetpp.org/omnetpp/manual/, https://deck.gl/docs, https://vega.github.io/vega-lite/docs/, https://fastapi.tiangolo.com/advanced/websockets/]
+  activation: Only after stable task semantics, trace schema and held-out performance.
+  scope: Synchronized physical/sensing, radio/communication and causal information-flow/role layers driven by real simulator events; dataset import, speed/seek, node inspection, manual failures/interference, baseline comparison and causal/opportunity diagnostics.
 
-supported_claims:
-  - The matched Room Climate delta frontier passes 0/3 budgets: burst gains are negative on A and at most 5.071% on B, while illegal family-oracle and perfect-AP ceilings remain below the frozen 15% target.
-  - The 27-arm Room Climate matrix rejects the frozen EWMA-residual burst at all three budgets and localizes the failure to a representation-by-location interaction rather than int4 saturation.
-  - Signed one-step delta has the best post-outcome A/B worst-split AP at every rate; delta-burst is Pareto versus its periodic twin at 16% and 25%, but does not establish persistence necessity.
-  - The original local-alarm arm failed proxy work because 20 simultaneous alarms exceeded the reference's 10 bytes; the paid transport successor localizes additional collision and listening costs.
-  - Experiment 9 has a distinct pre-release hold signature and remains useful stress evidence.
-  - Freiburg spatial decoding and Örebro source-cell localization are not the next rational routes.
-  - Collision-free arbitration preserves the 45-second task loss and matches the static 40-byte payload, but its 60 ms maximum latency and listening window fail the current resource gate.
-  - Score-weighted contention is worse than uniform contention because correlated local scores cluster contenders into early slots.
-  - Train-selected grid K=4 phase 1 had zero collisions on consumed validation but failed held-condition payload/TX gates due solely to experiment 10's event-conditioned same-color collisions.
-  - Versus the same-information unique timer, the held candidate matches 30-second task loss and reduces maximum latency 71.5 ms to 1.5 ms, but doubles attempted payload and TX frames.
-  - The completed 15-arm control matrix localizes the residual failure to event-conditioned co-alarm graph shift and the collision-versus-listening frontier.
-  - Train co-alarm K3/K4 and priority-plus-Sift do not dominate the frozen grid, so fixed coloring is closed as the primary route while its strongest arms remain downstream controls.
-  - The paired BattLeDIM multimodal matrix rejects omitted native process channels as a sufficient standalone repair: the tune-selected candidate loses 159.30% mean delay and misses two events versus the pressure-only reference.
-  - Auxiliary views contain sensitivity but not a usable whole-task result; no one of 75 matched comparisons jointly improves delay by 15% without worse nuisance, misses or localization.
-  - The BattLeDIM dropout matrix exhaustively crosses four core-reporter failures and nine mechanisms; its best legal replacement gains only 2.878% and worsens nuisance alarms.
-  - FlockLab retains a real current-action gap, but a consumed-data diagnostic localizes it to reliability tails: the exact action oracle gains 9.021% in mean loss and 21.9%-32.5% in SLA excess loss across frozen quantiles.
-  - FlockLab stores ordered 100-packet receiver outcomes; reducing them to PRR and resampling iid probes discards observable temporal dependence and must be audited before another selector claim.
-  - The native packet matrix confirms burst dependence: December transition count is 75.83% of the iid expectation at equal PRR.
-  - Centralized 16-broadcast plus 16-report acquisition gains only 0.663% over the strong K1 reference, while exact both-hop state retains 12.263% headroom.
-  - Report delivery is not the dominant loss: forcing report visibility improves the selected arm by only 0.274%.
-  - Receiver-driven K2 reduces consumed-December packet loss 9.472% over matched K1 in 6/6 blocks; its paired interval is 7.353%-12.769%.
-  - Native receiver correlation reduces rather than fabricates diversity: mean phi falls 0.1078 to 0.0200 under marginal-preserving rotation and K2 gain rises 9.472% to 11.009%.
-  - Always-on K2 is not work-Pareto: candidate listening doubles and relay TX rises 8.25%, while static retry buys more task quality with a different TX/listening tradeoff.
-  - Fit-static top-6 retains 7.461% task gain and 78.77% of full-K2 absolute benefit with only 408 extra listen windows; per-source gain transfers with Pearson 0.8463.
-  - Causal block reassignment adds only 1.000% over fit-static and the full-suffix block oracle only 2.882%, closing block-timescale dynamic allocation.
-  - The exact same-budget per-packet receiver oracle adds only 4.062% over static top-6, while the best ACK lease adds 0.052%; dynamic packet assignment is opportunity-limited across both time scales.
-  - Exathlon raw CPU-idle process-failure monitoring is task-unsuitable: the frozen candidate passed 0/6 and even full-trace non-anomalous calibration reached only 0.1359 mean AUPRC.
-  - The Exathlon negative is a feature/task root cause, because five traces are near prevalence and both driver-failure traces have target score medians below healthy medians.
-  - Exathlon CPU contention has strong one-sided low-idle signal, with full-clean AUPRC 0.9094/0.7722 on the two consumed development traces.
-  - Per-node q99 plus an any-of-four alarm targets about 3.94% system FPR, explaining the observed 4.061% and invalidating the inherited 1% system cap as a matched calibration objective.
-  - On consumed CPU-contention development traces, EWMA plus system-max stochastic q99 reaches AUPRC 0.6926 and system FPR 0.922%, with 2/2 recall and zero delay.
-rejected_claims:
-  - More Room Climate burst tuning or learner capacity can overcome the measured action-space and perfect-AP ceilings at the frozen 15% target.
-  - A failed hand-written detector or one frozen residual implies no causal headroom.
-  - Fit-only long-EWMA residual semantics are automatically domain invariant across rooms.
-  - More localization model capacity repairs missing source-condition support.
-  - Twenty abstract payload bytes establish a radio, energy, latency or deployment result.
-  - A post-outcome best arbitration mechanism is selectable evidence.
-  - Nominal sensing-grid adjacency is a condition-robust radio, interference or event-contention graph.
-  - Passing consumed validation establishes the frozen spatial color schedule as a general protocol.
-  - Adding centralized flow, level or demand channels alone establishes a robust or distributed BattLeDIM improvement.
-  - The post-validation 57.33-step pressure-level cell is selectable despite its 185 nuisance alarms.
-  - Obvious permanent reporter dropout plus another fit-only spare rank is a sufficient BattLeDIM route.
-  - Selecting one post-outcome FlockLab SLA quantile or hard-step fraction is valid evidence of a risk-aware controller.
-  - Failure of the centralized 32-transmission report matrix proves that receiver-driven or compressed distributed mechanisms cannot work.
-  - Marginal per-link PRR products are sufficient to evaluate packet-level opportunistic diversity.
-  - The consumed receiver-driven task signal is already a measured contention, airtime, energy, joint multihop timeline, deployment or role result.
-  - A static heterogeneous receiver set is evidence that dynamic role differentiation is necessary.
-  - Another packet selector, lease duration or model can overcome an action-space ceiling below five percent.
-  - A raw one-step-lagged hydraulic residual is an adequate causal substitute for same-step spatial evidence.
-  - Four of six passing probe cases justify hidden-fault or autonomous-role claims.
-  - A 55.96% relative AP gain overrides the held-year 0/6 absolute/FPR gate.
-  - Confirmation or age-belief scheduling adds a defensible adaptive-role claim on this task.
-  - Failure of raw CPU-idle on Exathlon process failures rejects the stochastic quantile mechanism.
-  - A nodewise long-run coverage update is automatically a valid persistent-anomaly detector or a system-level false-alarm controller.
-  - Independence-adjusted peer thresholds alone control dependent any-node false alarms; observed peer-EWMA system FPR is 2.751%.
-  - A frozen unreset Page/CUSUM statistic repairs nonstationary CPU-contention monitoring; its system FPR is 96.07% and recovery delay 1593.5 s.
-unresolved_claims:
-  - Whether a paid finite-bandwidth protocol can retain enough of Beijing's causal-local top-K information gain to beat strong analytic K3 controls after bid, contention, latency and switching costs.
-  - Whether adaptive sensing can convert the reporting-only gain into whole-system work savings without weakening the full-field task or using current unsensed values.
-  - Whether Exathlon's strong reset-fast CPU-contention statistic transfers to a distinct native anomaly family without becoming a central unpriced task.
-ranked_hypotheses:
-  - {rank: 1, hypothesis: Quantized local innovation bids plus bounded arbitration retain most of the free top-K gain at explicit byte and latency cost., smallest_test: Parallel consumed-data pilot of paid one-byte bids, score-to-timer contention, grouped arbitration and no-bid threshold controls under one decoder and exact accounting.}
-  - {rank: 2, hypothesis: Persistent responsibility can amortize coordination while avoiding the selected candidate's near-one-step dwell., smallest_test: Add one validation-fitted held-responsibility arm to the same paid matrix and compare task loss, switches, bytes and latency against a matched direct recompute arm.}
-  - {rank: 3, hypothesis: Adaptive sensing rather than reporting alone creates the missing resource Pareto gain., smallest_test: Only if paid reporting remains promising, charge sensing and compare causal posterior-triggered wakeup against periodic/static equal-sense controls on consumed data.}
-current_experiment:
-  id: beijing-paid-coordination-mechanism-triage
-  stage: PRIMARY_SOURCE_RESEARCH_AND_CONSUMED_DATA_PROTOCOL_DESIGN
-  artifacts: {opportunity_audit: outputs/p1r_beijing/beijing_pm25_consumed_opportunity_audit_v1.json, reserved_2016_03_to_2017_03_opened: false}
-  primary_question: >-
-    Can a real paid distributed protocol preserve the causal local information opportunity after
-    coordination, contention, latency and switching are charged?
-  design_axes: [bid_encoding, arbitration, persistence, decoder, information_cut, matched_requested_and_physical_work]
-  invariants:
-    - compare several mechanisms in one paired matrix rather than serial post-outcome replacement
-    - diagnose data task timing selector decoder metric and work roots before adding capacity
-    - use consumed development evidence first and preserve unopened evaluation boundaries
-    - keep privileged oracles diagnostic and admission-ineligible
-  maximum_pilot_cost: Primary-source survey plus one paired consumed-data protocol pilot; no reserved year, learner, firmware, hardware or visualization implementation.
-  expected_decision: Promote only a paid mechanism with stable task gain and a defensible work frontier; otherwise diagnose coordination loss and pivot before learner capacity.
 latest_decisive_evidence_ids:
+  - autorole-p1r-beijing-pm25-continuous-event-frontier-v1-20260904
   - autorole-p1r-beijing-pm25-consumed-opportunity-audit-v1-20260904
   - autorole-p1r-room-climate-delta-frontier-audit-v1-20260904
-  - autorole-p1r-room-climate-task-domain-audit-v1-20260904
-  - autorole-p1r-room-climate-causal-decoder-factorial-v1-20260904
-  - autorole-p1r-room-climate-event-code-selector-factorial-v1-20260904
-  - autorole-p1r-room-climate-matched-logit-selector-matrix-v1-20260904
-  - autorole-p1r-room-climate-native-reporting-matrix-v1-20260904
-  - autorole-p1r-room-climate-source-readiness-v1-20260904
-  - autorole-p1r-exathlon-sequential-root-cause-development-v1-20260904
-  - autorole-p1r-exathlon-cpu-contention-held-value-evaluation-v2-20260904
+  - autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
+  - autorole-p1r-battledim-joint-fault-signal-matrix-v1-20260903
+
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 318
-  expected_unique_contract_ids: 267
-  expected_verified_artifacts: 674
+  expected_records_after_checkpoint: 319
+  expected_unique_contract_ids: 268
+  expected_verified_artifacts: 675
+  declared_unique_artifact_bytes: 388881992
+
 hard_blockers: []
-independent_work_available: [beijing_paid_coordination_design, exathlon_native_family_source_audit, cross_layer_wsn_source_provenance]
-next_action: Research distributed top-K and value-of-information protocols, then predeclare and implement one parallel paid-coordination pilot on consumed Beijing data without opening the reserved final year.
+independent_work_available: [beijing_priced_availability_access_design, shared_homogeneous_calibration_design, simulator_visualization_after_activation]
+next_action: >-
+  Finish primary-paper method extraction, then implement one paired consumed-data access frontier
+  that prices missing-status signaling and compares fixed slots, stochastic triggers, filter/probe
+  and backlog controls without opening the reserved year.

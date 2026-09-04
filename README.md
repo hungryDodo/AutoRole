@@ -5,13 +5,13 @@ share one local quantized model. Nodes can behave differently because they obser
 sensor values, mailbox messages, link state, and local history—not because they carry per-node
 trainable weights.
 
-The autonomous continuation is active. The current bounded route audits native FlockLab packet
-streams after finding that the older adapter retained aggregate PRR but discarded the recorded
-100-packet reception sequence and later mechanisms resampled iid Bernoulli probes. Multiple
-second-hop and broadcast/report acquisition mechanisms are evaluated together under the same
-prefix/suffix cut, work budget, route task and December evaluator. January remains unopened. No
-firmware, hardware, BLE, or PPK2 run is implied by the entry point; the exact software-only
-boundary lives in the active research state.
+The autonomous continuation is active. The current route studies causal event-triggered estimation
+on the continuous, native-missingness Beijing PM2.5 timeline after a root-cause audit showed that
+the earlier 24-hour block task discarded much of the usable source and introduced daily free
+resets. Twenty-seven mechanisms are compared together under identical fit/select/audit intervals.
+The current positive result is consumed-data algorithmic headroom, not deployment evidence:
+native availability, direct delivery and acknowledgements are still unpriced, and the final source
+year remains unopened. The exact boundary and next discriminator live in the active research state.
 
 ## Start here
 
@@ -85,7 +85,7 @@ On an evidence-bearing workstation, verify all local bytes with:
 
 ```bash
 uv run python scripts/evidence/validate_experiment_index.py \
-  --expect-rows 318 --require-local
+  --expect-rows 319 --require-local
 ```
 
 The current BattLeDIM root-cause diagnostic has a non-writing readiness check:
