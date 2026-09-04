@@ -1,0 +1,92 @@
+schema: autorole.exathlon-robust-quantile-confirmation.v1
+purpose: >-
+  Test whether the BattLeDIM-selected magnitude-independent per-node quantile update transfers
+  to a separate four-node system and real recorded process failures. Run distinct calibration
+  mechanisms in one paired matrix, and diagnose source signal, drift, and contamination before
+  attributing failure to the update rule.
+source:
+  source_catalog: configs/datasets/sources.yaml
+  source_id: exathlon
+  repository_commit: 4101f6087f902fa150e392b65c957976faa84e40
+  wiki_commit: 599bc82746d006481dc566fa31999b2134104cff
+  paper: https://www.vldb.org/pvldb/vol14/p2613-jacob.pdf
+  license: CC-BY-NC-SA-4.0
+  selected_before_csv_or_label_open: true
+  downloaded_bytes_were_hashed_but_not_extracted_before_freeze: true
+cases:
+  - {case_id: app1_pf86, trace: 1_5_1000000_86, archive_sha256: 7d30825047c49b3f0654622b44825634f6666d1bb83829ad5a3bbd0d47765ea4}
+  - {case_id: app2_pf88, trace: 2_5_1000000_88, archive_sha256: e672d0c5c3e670ac014ea75afb64dd283b0230ae3ee497d6bd02931e1804d470}
+  - {case_id: app3_pf89, trace: 3_5_1000000_89, archive_sha256: d11ae2fc08e2592921e147fb11854b9a5b3eca1dac62d939059542f0469fda1d}
+  - {case_id: app4_pf90, trace: 4_5_1000000_90, archive_sha256: 2570ee75bf79d0aae4e0d53ebcea36c9de47b4a3ba34fa6b52029f7b31adb733}
+  - {case_id: app5_pf92, trace: 5_5_1000000_92, archive_sha256: 0f2560331ad2d2862fbd75694a18b9b90d6d2baf828135e45d46fe791f916f52}
+  - {case_id: app6_pf93, trace: 6_5_1000000_93, archive_sha256: cf6d41ac316eab47f8d0959657636d5e98018d95254572484f635d14fc220fc1}
+data_semantics:
+  physical_nodes: [5, 6, 7, 8]
+  node_feature_template: node{node_id}_CPU_ALL_Idle%
+  feature_choice_basis: exact_node_feature_used_by_the_official_exathlon_19_feature_bundle
+  original_sampling_period_seconds: 1
+  trace_order: exact_source_timestamp_order
+  commissioning_prefix_steps: 500
+  commissioning_prefix_must_contain_no_target_or_unknown_interval: true
+  reject_duplicate_irregular_missing_or_nonfinite_node_rows: true
+  target_anomaly_types: [driver_failure, executor_failure]
+  unknown_anomalies: evaluator_excluded_but_prefix_must_be_clean
+  target_interval: root_cause_start_through_extended_effect_end_or_root_cause_end
+  labels_are_evaluator_only: true
+score:
+  node_score: absolute_cpu_idle_deviation_from_commissioning_median
+  node_scale: max_of_1p4826_times_commissioning_MAD_and_1_percentage_point
+  system_score: maximum_node_score_divided_by_its_strictly_prior_threshold
+  no_source_specific_feature_or_parameter_selection: true
+calibration:
+  target_quantile: 0.99
+  rolling_window_observations: 512
+  stochastic_per_node_eta: 0.20
+  stochastic_global_eta: 0.05
+  persistence: 1
+  initialization: pooled_first_500_node_scores_q99
+  threshold_cut: strictly_prior_scores_only
+parallel_mechanisms:
+  legal:
+    - frozen_commissioning_per_node_q99
+    - rolling_per_node_512_q99
+    - battledim_frozen_stochastic_per_node_q99_eta020_p1
+    - battledim_frozen_stochastic_global_q99_eta005_p1
+    - hard_reject_per_node_512_q99
+    - winsor_per_node_512_q99_cap2
+  privileged_diagnostics:
+    - label_excluded_rolling_per_node_512_q99
+root_cause_decomposition:
+  - source_task_signal_and_event_prevalence
+  - commissioning_to_evaluation_distribution_shift_by_node
+  - threshold_inflation_on_fault_and_healthy_observations
+  - calibration_family_by_case_and_fault_type
+  - missingness_timestamp_and_prefix_legality
+metrics:
+  - full_trace_system_auprc
+  - event_interval_recall_and_full_denominator_censored_detection_delay
+  - recovery_delay_and_false_positive_observation_rate
+  - per_node_and_per_case_score_and_threshold_quantiles
+  - quarterly_or_equal_time_block_stability
+decision:
+  candidate: battledim_frozen_stochastic_per_node_q99_eta020_p1
+  strong_references: [frozen_commissioning_per_node_q99, rolling_per_node_512_q99]
+  minimum_relative_auprc_gain_over_each_reference: 0.10
+  minimum_absolute_auprc: 0.30
+  minimum_interval_recall: 0.75
+  maximum_false_positive_observation_rate: 0.01
+  require_delay_noninferior_to_each_reference: true
+  minimum_cases_passing: 5
+  require_aggregate_gate: true
+  if_pass: INDEPENDENT_CALIBRATION_TRANSFER_SUPPORTED__NARROW_DISTRIBUTED_MONITORING_ROUTE
+  if_signal_but_candidate_fails: CALIBRATION_IS_DOMAIN_SPECIFIC__RESEARCH_NEW_ROBUST_UPDATE
+  if_no_signal: CPU_IDLE_TASK_UNSUITABLE__DO_NOT_REJECT_CALIBRATION_MECHANISM
+boundaries:
+  independent_public_source_not_uncontrolled_field_failure: true
+  failures_are_intentionally_injected_but_recorded_on_a_real_four_node_cluster: true
+  cluster_nodes_are_not_claimed_to_be_identical_sensing_hardware: true
+  no_spatial_radio_role_energy_latency_firmware_or_deployment_claim: true
+  no_model_training_or_parameter_sweep: true
+  one_pass_six_case_pilot_only: true
+maximum_pilot_cost: six_fixed_traces_times_seven_mechanisms_single_thread
+output_json: outputs/p1r_exathlon/exathlon_robust_quantile_confirmation_v1.json

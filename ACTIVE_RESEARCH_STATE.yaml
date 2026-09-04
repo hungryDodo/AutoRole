@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T23:16:11-07:00"
+updated_at: "2026-09-03T23:36:45-07:00"
 status: ACTIVE
-phase: P1R_ROBUST_QUANTILE_CONSUMED_PASS__INDEPENDENT_SOURCE_SEARCH
+phase: P1R_EXATHLON_INDEPENDENT_CONFIRMATION_PREFROZEN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 21aa8d680f68fa853306a6eb30a923c7ea19bba3
+head_at_state_update: 4a8d163e8629030f436a13f3210a6afece8b13d8
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -439,46 +439,47 @@ rejected_claims:
   - Confirmation or age-belief scheduling adds a defensible adaptive-role claim on this task.
 
 unresolved_claims:
-  - Whether the frozen per-node stochastic quantile transfers to an independent native-fault source or unopened domain.
-  - Whether its higher FPR than rolling-node512 can be reduced without losing AP and delay on an independent selection boundary.
+  - Whether the frozen per-node stochastic quantile transfers from controlled BattLeDIM sensor faults to independently recorded Exathlon process failures.
+  - Whether any failure is caused by absent CPU-idle task signal, source drift, fault contamination, or the update rule itself.
 ranked_hypotheses:
   - rank: 1
     hypothesis: The frozen per-node magnitude-independent quantile is a reusable calibration mechanism rather than a BattLeDIM controlled-fault artifact.
-    smallest_test: Identify one licensed native-fault source or untouched deployment with timestamps and train/evaluation separation, then run the frozen rule against strong local baselines.
+    smallest_test: Run its exact eta0.20/persistence1 rule on six predeclared Exathlon process-failure traces against frozen and rolling q99 controls.
   - rank: 2
-    hypothesis: The AP/delay gain over rolling-node512 survives a matched false-alarm operating point rather than depending on the 1% absolute cap.
-    smallest_test: On a new source, select persistence or an alarm threshold on development to match rolling-node512 FPR before opening evaluation.
+    hypothesis: If transfer fails, a privileged label-excluded history will separate calibration contamination from an unsuitable CPU-idle task signal.
+    smallest_test: Include the diagnostic in the same pass while forbidding it from selection or claims.
   - rank: 3
-    hypothesis: If no suitable independent source exists, the defensible route is drift-aware local monitoring calibration without an explicit role claim.
-    smallest_test: Audit available sources and close or narrow the claim before adding any controller or learner.
+    hypothesis: A positive result supports only a narrow distributed-monitoring calibration route until paid reporting and responsibility adaptation add value.
+    smallest_test: Preserve identical all-node observation work now; add no role, radio, energy, or deployment claim.
 current_experiment:
-  id: battledim-robust-quantile-diagnostic-v1
-  stage: COMPLETED_CONSUMED_DATA__INDEPENDENT_CONFIRMATION_REQUIRED
-  config: configs/tasks/battledim_robust_quantile_diagnostic.yaml
-  result: {path: outputs/p1r_battledim/battledim_robust_quantile_diagnostic_v1.json, sha256: ac8fe353874a2a0ff53aea18638cfcef2cbaee19bbb54114d787fc97f8bf3c91, fresh: false}
+  id: exathlon-robust-quantile-confirmation-v1
+  stage: PREFROZEN_BEFORE_FIRST_CSV_OR_LABEL_OPEN
+  config: configs/tasks/exathlon_robust_quantile_confirmation.yaml
+  result: {path: outputs/p1r_exathlon/exathlon_robust_quantile_confirmation_v1.json, status: absent, fresh: independent_source}
   primary_question: >-
-    Can one causal update rule adapt to benign cross-year drift without letting persistent fault
-    magnitude dominate its own threshold, and which failure mechanism limits each control?
+    Does the frozen BattLeDIM per-node stochastic q99 update transfer to a separate four-node
+    system, and if not, is the cause missing task signal, drift, contamination, or update dynamics?
   paired_mechanisms:
-    - frozen_common_ols_and_parent_node512_q99
-    - hard_reject_and_winsorized_rolling_q99_controls
-    - global_and_per_node_stochastic_q99_eta_by_persistence_grids
-    - privileged_fault_label_excluded_and_counterfactual_clean_twin_histories
+    - frozen_commissioning_and_rolling_node512_q99_references
+    - exact_frozen_stochastic_per_node_eta020_and_global_eta005_rules
+    - hard_reject_and_winsor_cap2_contamination_controls
+    - privileged_label_excluded_rolling_history_diagnostic
   invariants:
-    - use the identical parent score, K4 reporting work, cases, tapes and full denominators
-    - legal thresholds use strictly prior paid scores and accept no labels or clean truth
-    - select every legal family on development 2018 only; 2019 chooses no parameter
-    - require casewise and aggregate gates; retain every development grid row and failed control
-    - privileged histories quantify contamination only and cannot be selected
-    - mark all 2019 rows exploratory; no learner simulator radio firmware energy or role claim
+    - exact six app1-through-app6 process-failure archives selected from metadata before data open
+    - exact four node CPU idle fields predefined by the source authors feature bundle
+    - all legal thresholds use only strictly prior scores and never labels
+    - no tuning feature selection or dropped case after opening values or ground truth
+    - every mechanism sees identical timestamps nodes scores labels and observation work
+    - no spatial radio role energy latency firmware hardware or deployment claim
   metrics:
-    - full_node_step_and_observed_auprc_by_case_quarter_family_and_severity
-    - full_interval_recall_censored_detection_and_recovery_delay_and_false_positive_rate
-    - threshold_inflation_on_fault_versus_healthy_observations_and_exact_paid_work
-  maximum_pilot_cost: One 34-point development matrix and eight frozen 2019 representatives; single-threaded, no learner or sweep extension.
+    - full_trace_system_auprc_and_event_interval_recall
+    - full_denominator_censored_detection_and_recovery_delay_and_false_positive_rate
+    - per_node_distribution_shift_threshold_inflation_and_equal_time_block_stability
+  maximum_pilot_cost: One single-threaded pass over six fixed traces and seven mechanisms; no learner or sweep.
   expected_decision: >-
-    The rule passed 6/6 and aggregate on consumed 2019. Freeze it as a candidate mechanism, retain
-    its FPR tradeoff, and require an independent source or unopened domain before a general claim.
+    Promote only if the frozen candidate beats both frozen and rolling references by at least ten
+    percent AP in at least five cases, meets absolute recall/FPR/delay gates, and passes aggregate.
+    Otherwise diagnose source signal versus contamination before revising the mechanism.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-battledim-robust-quantile-diagnostic-v1-20260903
@@ -492,5 +493,5 @@ evidence_index:
   expected_unique_contract_ids: 252
   expected_verified_artifacts: 659
 hard_blockers: []
-independent_work_available: [audit_native_fault_sources, define_one_fresh_or_independent_confirmation, analyze_matched_fpr_frontier]
-next_action: Validate and push the retained result, research independent native-fault sources and recent robust online calibration, then freeze the smallest non-BattLeDIM confirmation or narrow the claim.
+independent_work_available: [implement_exathlon_adapter, validate_prefix_and_task_signal, execute_parallel_calibration_pilot]
+next_action: Commit and push the unopened Exathlon roster, then extract once, implement the strict adapter and root-cause matrix, run focused tests, and execute the bounded pilot.

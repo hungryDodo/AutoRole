@@ -473,3 +473,57 @@ datasets:
         sha256: 5dba254c623b867a0a91150e2b5539842ca05a989fde6cf2754065d5b415a8f3
         bytes: 317
         destination: _downloads/2018_Fixed_Leakages_Report.txt
+
+  exathlon:
+    title: Exathlon Explainable Anomaly Detection Benchmark
+    root_dir: exathlon
+    access: automatic
+    source_page: https://github.com/exathlonbenchmark/exathlon
+    rights_note: >-
+      Dataset licensed CC BY-NC-SA 4.0 by the official Exathlon repository. The six
+      process-failure traces below were selected from repository metadata at commit
+      4101f6087f902fa150e392b65c957976faa84e40 before opening their CSV values or labels.
+      Use is limited to non-commercial research with attribution and share-alike obligations.
+    files:
+      - name: app1_process_failure_86
+        url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/app1/1_5_1000000_86.zip
+        sha256: 7d30825047c49b3f0654622b44825634f6666d1bb83829ad5a3bbd0d47765ea4
+        bytes: 7234633
+        destination: _downloads/1_5_1000000_86.zip
+        extract: {kind: zip, destination: raw}
+      - name: app2_process_failure_88
+        url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/app2/2_5_1000000_88.zip
+        sha256: e672d0c5c3e670ac014ea75afb64dd283b0230ae3ee497d6bd02931e1804d470
+        bytes: 7280678
+        destination: _downloads/2_5_1000000_88.zip
+        extract: {kind: zip, destination: raw}
+      - name: app3_process_failure_89
+        url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/app3/3_5_1000000_89.zip
+        sha256: d11ae2fc08e2592921e147fb11854b9a5b3eca1dac62d939059542f0469fda1d
+        bytes: 11709464
+        destination: _downloads/3_5_1000000_89.zip
+        extract: {kind: zip, destination: raw}
+      - name: app4_process_failure_90
+        url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/app4/4_5_1000000_90.zip
+        sha256: 2570ee75bf79d0aae4e0d53ebcea36c9de47b4a3ba34fa6b52029f7b31adb733
+        bytes: 7056009
+        destination: _downloads/4_5_1000000_90.zip
+        extract: {kind: zip, destination: raw}
+      - name: app5_process_failure_92
+        url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/app5/5_5_1000000_92.zip
+        sha256: 0f2560331ad2d2862fbd75694a18b9b90d6d2baf828135e45d46fe791f916f52
+        bytes: 6733477
+        destination: _downloads/5_5_1000000_92.zip
+        extract: {kind: zip, destination: raw}
+      - name: app6_process_failure_93
+        url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/app6/6_5_1000000_93.zip
+        sha256: cf6d41ac316eab47f8d0959657636d5e98018d95254572484f635d14fc220fc1
+        bytes: 6843492
+        destination: _downloads/6_5_1000000_93.zip
+        extract: {kind: zip, destination: raw}
+      - name: ground_truth
+        url: https://raw.githubusercontent.com/exathlonbenchmark/exathlon/4101f6087f902fa150e392b65c957976faa84e40/data/raw/ground_truth.zip
+        sha256: 07c743182da7a0ade145f2e7345cb99404349d47648a0188226ae7291f0602ce
+        bytes: 1821
+        destination: _downloads/ground_truth.zip
+        extract: {kind: zip, destination: raw}

@@ -56,6 +56,7 @@ def test_dataset_source_manifest_pins_automatic_downloads():
         "fog_star",
         "wesad",
         "battledim",
+        "exathlon",
     )
     for name in automatic:
         assert datasets[name]["access"] == "automatic"
@@ -90,6 +91,43 @@ def test_battledim_source_pins_development_and_held_evaluation_years():
         "b2ffe56b6c2f3b6cdb6aae9aeb30b9c425ba911fff8e3716ae543a56ff7576cd"
     )
     assert "reserved for evaluation" in dataset["rights_note"]
+
+
+def test_exathlon_source_pins_unopened_six_case_process_failure_roster():
+    datasets = yaml.safe_load(open("configs/datasets/sources.yaml", encoding="utf-8"))["datasets"]
+    dataset = datasets["exathlon"]
+    files = dataset["files"]
+    traces = files[:-1]
+
+    assert dataset["source_page"] == "https://github.com/exathlonbenchmark/exathlon"
+    assert "CC BY-NC-SA 4.0" in dataset["rights_note"]
+    assert [row["name"] for row in traces] == [
+        "app1_process_failure_86",
+        "app2_process_failure_88",
+        "app3_process_failure_89",
+        "app4_process_failure_90",
+        "app5_process_failure_92",
+        "app6_process_failure_93",
+    ]
+    assert [row["bytes"] for row in traces] == [
+        7_234_633,
+        7_280_678,
+        11_709_464,
+        7_056_009,
+        6_733_477,
+        6_843_492,
+    ]
+    assert files[-1]["name"] == "ground_truth"
+    assert files[-1]["sha256"] == (
+        "07c743182da7a0ade145f2e7345cb99404349d47648a0188226ae7291f0602ce"
+    )
+    assert all(
+        row["url"].startswith(
+            "https://raw.githubusercontent.com/exathlonbenchmark/exathlon/"
+            "4101f6087f902fa150e392b65c957976faa84e40/"
+        )
+        for row in files
+    )
 
 
 def test_beijing_air_source_pins_official_uci_archive_and_design_boundary():
