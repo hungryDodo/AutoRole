@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T19:03:17-07:00"
+updated_at: "2026-09-03T19:36:04-07:00"
 status: ACTIVE
-phase: P1R_ADAPTIVE_RECEIVER_SET_COST_AND_COORDINATION
+phase: P1R_BURST_FEEDBACK_CEILING_THEN_ROUTE_PIVOT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: aef72b7ac13619bbb8fb2a9beb15b1be1f5131b5
+head_at_state_update: 795a603598cbd9ab5ceafde8fa64f82631229087
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -13,11 +13,11 @@ active_thesis: >-
   reporter replacement as standalone repairs. The native FlockLab matrix then proved that the
   public 100-packet streams are burst-correlated and that a 32-transmission centralized feedback
   controller recovers only 0.663% while an exact both-hop diagnostic retains 12.263% headroom.
-  Receiver-driven K2 forwarding now recovers a robust 9.472% task improvement in 6/6 consumed
-  December blocks by moving the decision to actual local reception. It is not yet a system result:
-  candidate listening doubles and ideal priority suppression is unmeasured. The active question is
-  whether cost-aware adaptive receiver sets and explicit contention preserve the gain with a
-  defensible listening/TX/latency frontier, or whether static retry remains the stronger mechanism.
+  Receiver-driven K2 recovers 9.472% over K1, but source-stratified analysis shows this is stable
+  heterogeneity: a fit-static top-6 set retains 7.461% with 62.5% fewer extra listen windows, while
+  causal block selection adds only 1.000% and even its block oracle adds 2.882%. The active step is
+  one bounded burst-timescale oracle/ACK-state ceiling. If that also lacks dynamic opportunity,
+  retain static opportunistic and retry controls and pivot the scientific task rather than tuning.
 
 operating_method:
   mechanism_parallelism: >-
@@ -196,22 +196,18 @@ latest_decisions:
       nuisance costs are relaxed. Fit-to-validation spare value and subset-specific detector
       calibration do not transfer together. Close this exact replacement task instead of swapping
       another spare heuristic; hidden corruption discrimination remains a distinct future question.
-  flocklab_native_packet_semantics:
-    status: REWORK_PARTIAL_FEEDBACK_TWO_HOP_ACQUISITION
-    evidence_id: autorole-p1r-flocklab-native-packet-semantics-matrix-v1-20260903
-    raw_result: outputs/p1r_flocklab/flocklab_native_packet_semantics_matrix_v1.json
-    raw_sha256: 0a17487de2ad9a941dff5c10f99a4076c6d946ad42acaffcd10ae5f42d9de9d9
-    execution_commit: c1b17c55e96addabadd4e75c8ef9eead3f051caf
-    matrix: {two_stage_variants: 36, broadcast_report_variants: 24, validation_tests: 100, paired_packet_phases: 6}
-    native_dependence: {december_prefix_suffix_pearson: 0.989169, transition_to_iid_ratio: 0.7582548}
-    selected_joint: {loss: 0.29759678, gain_over_strong_reference: 0.006626, cases_at_5_percent: 1}
-    ceilings: {exact_second_hop_gain: 0.052998, exact_both_hop_gain: 0.122627, full_prefix_gain: 0.098097, full_prefix_transmissions: 832}
+  flocklab_adaptive_receiver_set:
+    status: CLOSE_BLOCK_DYNAMIC_RECEIVER_SET_RETAIN_STATIC_NETWORK_CONTROL
+    evidence_id: autorole-p1r-flocklab-native-adaptive-receiver-set-pilot-v1-20260903
+    raw_result: outputs/p1r_flocklab/flocklab_native_adaptive_receiver_set_pilot_v1.json
+    raw_sha256: 511de5dacb215c428cb2e00eb13dcf226adf2e5fc10070337a54f34f4dd55044
+    execution_commit: 795a603598cbd9ab5ceafde8fa64f82631229087
+    static_top6: {loss: 0.2772932, gain_over_k1: 0.074612, cases_at_5_percent: 5, interval: [0.0538103, 0.1086239], extra_listen_reduction_vs_k2: 0.625}
+    dynamic: {causal_gain_over_static: 0.010005, block_oracle_gain_over_static: 0.028820, source_gain_pearson: 0.846326, top6_gain_share: 0.787727}
     insight: >-
-      Ordered packet semantics matter, but centralizing one-shot first-hop reception bits is the
-      wrong acquisition seam. Report-free visibility adds only 0.274%, whereas jointly knowing
-      first- and second-hop state preserves 12.263%. The 32-transmission budget is attempting to
-      estimate 48 first-hop candidates and 10 second-hop links at once. Close further allocation
-      tuning and test receiver-driven forwarding, which observes reception locally after broadcast.
+      A compact static receiver responsibility is a strong control, but current-prefix dynamic
+      reassignment has insufficient opportunity even before full contention costs. Test one fast
+      burst/ACK ceiling, then leave this packet task if it also stays below five percent.
   flocklab_native_opportunistic_forwarding:
     status: PROMOTE_TASK_SIGNAL_MODEL_LISTENING_AND_COORDINATION
     evidence_id: autorole-p1r-flocklab-native-opportunistic-forwarding-pilot-v1-20260903
@@ -247,18 +243,18 @@ root_cause_conclusion:
     transfer to the held chronological suffix.
   mechanism: >-
     BattLeDIM selection repairs fail because calibration and event composition do not transfer.
-    FlockLab has a different bottleneck: centralized acquisition sees too little of 58 relevant
-    links. Moving forwarding to actual local reception recovers 9.472%, but an always-on second
-    receiver doubles listening. The remaining mechanism question is selective diversity and
-    contention, not another centralized probe allocator.
+    FlockLab receiver diversity is real, but 78.77% of its K2 gain is captured by six sources ranked
+    on the previous month. Block-level causal reassignment adds 1.00% and a block oracle only 2.88%.
+    The last packet-task question is whether burst-local ACK state creates faster opportunity;
+    another block selector or model is not justified.
   decoder: >-
     Shrinkage-whitened all-node T2 is only a centralized data-sufficiency diagnostic. It does not
     prove a paid distributed decoder, and its pressure-contribution location can worsen despite
     faster detection.
   control: >-
-    Preserve selected two-stage K1, always-K2/K3, and K1 retry-2/3 as whole-arm controls. Compare
-    fit-selected static source subsets, causal confidence-gated K1/K2 and persistent hybrid
-    opportunistic/unicast responsibility under identical packet streams and explicit coordination.
+    Preserve K1, always-K2/K3, fit-static top-6, selective retry and native-suppression sensitivity.
+    Any burst mechanism must beat the static top-6 under the same listener budget and report every
+    per-packet ACK, switch, source TX, relay TX, sink listen and failure cost.
   accounting: >-
     All pressure nodes and auxiliary SCADA channels were centrally available and unaccounted, so
     this result is diagnostic only. No distributed-message, radio, energy, learner, role, firmware
@@ -398,6 +394,8 @@ supported_claims:
   - Receiver-driven K2 reduces consumed-December packet loss 9.472% over matched K1 in 6/6 blocks; its paired interval is 7.353%-12.769%.
   - Native receiver correlation reduces rather than fabricates diversity: mean phi falls 0.1078 to 0.0200 under marginal-preserving rotation and K2 gain rises 9.472% to 11.009%.
   - Always-on K2 is not work-Pareto: candidate listening doubles and relay TX rises 8.25%, while static retry buys more task quality with a different TX/listening tradeoff.
+  - Fit-static top-6 retains 7.461% task gain and 78.77% of full-K2 absolute benefit with only 408 extra listen windows; per-source gain transfers with Pearson 0.8463.
+  - Causal block reassignment adds only 1.000% over fit-static and the full-suffix block oracle only 2.882%, closing block-timescale dynamic allocation.
 
 rejected_claims:
   - A failed hand-written detector implies no causal headroom.
@@ -414,55 +412,53 @@ rejected_claims:
   - Failure of the centralized 32-transmission report matrix proves that receiver-driven or compressed distributed mechanisms cannot work.
   - Marginal per-link PRR products are sufficient to evaluate packet-level opportunistic diversity.
   - The consumed receiver-driven task signal is already a measured contention, airtime, energy, joint multihop timeline, deployment or role result.
+  - A static heterogeneous receiver set is evidence that dynamic role differentiation is necessary.
 
 unresolved_claims:
-  - Whether causal confidence-gated K1/K2 retains at least five percent task gain while materially reducing extra listening versus always-K2.
-  - Whether explicit timer/suppression/collision modeling preserves receiver-driven gain against static retry and flooding.
-  - Whether persistent opportunistic-to-unicast responsibility improves the task/work frontier beyond matched memoryless gating.
+  - Whether burst-timescale oracle or causal delayed-ACK leases add at least five percent over fit-static top-6 at the same backup-listen budget.
+  - Whether any such fast gain survives full ACK, switching, contention, latency and source/relay work.
+  - Which native task should replace packet delivery if the fast ceiling also closes dynamic opportunity.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Most K2 gain is concentrated in a subset of source blocks, so fit-selected or causal confidence-gated backup activation can retain at least five percent gain with materially fewer than 2,176 candidate listen windows.
-    smallest_test: Cross fixed backup-source budgets, prefix-conditioned gain-per-listen rules and always-K1/K2 on identical November-selection and consumed-December blocks.
+    hypothesis: Native burst continuity creates a fast responsibility opportunity hidden by block averages.
+    smallest_test: Compare same-budget per-packet oracle, delayed-ACK direct trigger and leases 1/2/4/8/16 against fit-static top-6.
   - rank: 2
-    hypothesis: A slow opportunistic-to-unicast responsibility state preserves diversity only after failure and avoids always-on overhearing during stable periods.
-    smallest_test: Compare block-held hybrid state to a matched memoryless confidence gate with the same history, actions and control messages.
+    hypothesis: Any fast task gain is erased by per-packet ACK and high switching costs.
+    smallest_test: Report full ACK hops/bytes, activation switches, listen windows and source/relay TX for every fast arm without scalarizing.
   - rank: 3
-    hypothesis: Perfect priority suppression hides enough collision, wait and cancellation cost that static retry remains the best realizable whole mechanism.
-    smallest_test: Replay explicit frozen priority timers, cancellation hearing and collision bounds against retry-2 and flooding without changing link outcomes.
+    hypothesis: If even the per-packet oracle adds less than five percent, this dataset/task is static-saturated and the next route must change task evidence rather than mechanism capacity.
+    smallest_test: Freeze the ceiling and close without opening January; rank adjacent native tasks from existing negative evidence and primary literature.
 
 current_experiment:
-  id: flocklab-native-adaptive-receiver-set-pilot-v1
-  stage: COST_AWARE_RECEIVER_SET_AND_COORDINATION_DISCRIMINATOR
+  id: flocklab-native-burst-feedback-ceiling-v1
+  stage: FINAL_PACKET_TASK_FAST_TIMESCALE_DISCRIMINATOR
   config: to_be_frozen_before_execution
   primary_question: >-
-    Is the robust K2 task gain selectively attainable, or does its listening and coordination cost
-    make static retry the stronger whole mechanism?
+    Does burst-local delayed feedback create at least five percent opportunity beyond the strong
+    fit-static top-6 receiver set, before paying its ACK and switching cost?
   paired_mechanisms:
-    - always_k1_k2_k3_and_static_retry2_retry3
-    - fit_selected_static_backup_source_budgets
-    - causal_prefix_gain_per_listen_thresholds
-    - persistent_opportunistic_to_unicast_responsibility
-    - explicit_priority_timer_suppression_and_flood_controls
+    - fit_static_top6
+    - exact_per_packet_oracle_top6
+    - delayed_ack_direct_and_lease_1_2_4_8_16_with_and_without_budget_fill
+    - always_k1_k2_and_selective_retry_controls
   invariants:
-    - fit all thresholds and source responsibilities on November; December remains consumed diagnosis
-    - hold first-hop native receiver sets and all second-hop phase templates paired across arms
-    - select listener set before each suffix packet and use only causal prefix or past ACK state
-    - report requested and realized source TX, relay TX, listen, command bytes, wait and failures
-    - no January, learner, firmware or hardware until one realizable whole mechanism survives
+    - action for packet t uses only ACK state through t-1; oracle is diagnostic only
+    - keep top-6 extra-listener capacity paired across arms and score all 68 packets
+    - charge 16 per-packet ACK decisions, responsibility switches and all radio work separately
+    - no January, learner, simulator, firmware or hardware
   metrics:
-    - task_gain_and_full_paired_case_interval
-    - gain_retained_per_extra_listener_and_transmission
-    - source_and_time_concentration_of_diversity_value
-    - switching_dwell_failure_and_coordination_sensitivity
-  maximum_pilot_cost: One bounded CPU matrix on already-consumed November-December packet bits with no open-ended sweep.
+    - task_gain_over_static_top6_and_paired_interval
+    - backup_listens_ack_hops_switches_and_complete_radio_work
+    - oracle_to_causal_gap_and_lease_sensitivity
+  maximum_pilot_cost: One bounded CPU matrix on consumed December traces; no open-ended sweep.
   expected_decision: >-
-    Promote only if a November-frozen adaptive arm keeps at least five percent gain in 5/6 blocks
-    while reducing extra listening at least 50% versus always-K2 and remaining competitive with
-    retry-2 after explicit coordination. Otherwise close this packet task and pivot with the
-    retained root-cause evidence rather than swapping another selector.
+    Continue this packet route only if the same-budget per-packet oracle exceeds static top-6 by
+    five percent and a causal lease retains a meaningful fraction after explicit ACK/switch costs;
+    otherwise retain controls, close the packet task and research the next native opportunity.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-flocklab-native-adaptive-receiver-set-pilot-v1-20260903
   - autorole-p1r-flocklab-native-opportunistic-forwarding-pilot-v1-20260903
   - autorole-p1r-flocklab-native-packet-semantics-matrix-v1-20260903
   - autorole-p1r-orebro-release-semantics-audit-v1-20260903
@@ -474,18 +470,19 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 297
-  expected_unique_contract_ids: 246
-  expected_verified_artifacts: 653
+  expected_records_after_checkpoint: 298
+  expected_unique_contract_ids: 247
+  expected_verified_artifacts: 654
 
 hard_blockers: []
 independent_work_available:
-  - Decompose source/time concentration of K2 fallback value before changing the mechanism.
-  - Run fixed, causal-gated and persistent hybrid receiver-set mechanisms in one paired matrix.
-  - Add explicit contention/suppression costs before considering fresh January data.
+  - Formalize the bounded per-packet oracle and delayed-ACK lease matrix on consumed traces.
+  - Charge causal feedback and switching explicitly, then close or retain the packet-task route.
+  - If the ceiling stays below five percent, research and pilot a distinct native task opportunity.
 
 next_action: >-
-  Validate and commit the retained opportunistic result, then implement one bounded parallel
-  adaptive-receiver-set matrix: fit-selected static subsets, causal prefix gain-per-listen gating,
-  block-held hybrid responsibility, always-K1/K2/K3 and retry-2/3. Diagnose where diversity value
-  concentrates and whether explicit timer/suppression costs erase it before opening fresh data.
+  Commit the retained adaptive receiver-set evidence, then implement and run one bounded parallel
+  burst-feedback ceiling: fit-static top-6, exact per-packet top-6 oracle, delayed-ACK leases
+  1/2/4/8/16 with and without budget fill, and K1/K2/selective-retry controls. If even the oracle
+  adds less than five percent over static, close packet delivery as a dynamic-role task and use the
+  accumulated root cause to research and pilot a different native sensing/fault objective.
