@@ -103,6 +103,11 @@ fit-only thresholds, whole-task gates, and a non-writing CLI. The controlled sen
 native labels; the nominal hydraulic graph is not a radio graph, and no role or deployment claim
 follows automatically from a held-year signal result.
 
+The BattLeDIM online-calibration tests compare frozen, invariant, global-window, and per-node-window
+threshold mechanisms on the already-consumed 2019 year. They lock strictly-prior paid-score updates,
+commissioning silence, unrelated-node isolation, identical K4 work, privileged boundaries, and a
+non-writing CLI. This matrix is exploratory root-cause evidence, not a fresh confirmation.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

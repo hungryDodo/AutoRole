@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T22:20:00-07:00"
+updated_at: "2026-09-03T22:21:45-07:00"
 status: ACTIVE
 phase: P1R_CROSS_YEAR_CALIBRATION_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: f18a583c36216d5b24e1ec1e1460e50c85752030
+head_at_state_update: b06abc183de8e84dc683864d2d90f95602dc9c1f
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -299,8 +299,8 @@ research_findings:
     finding: Observation-scheduling CuSum couples a threshold-structured sensing policy with sequential detection under false-alarm and sample-cost constraints.
     consequence: Cross selection and temporal detection factors under one evaluator instead of assuming they are separable.
   - source: https://proceedings.mlr.press/v235/sun24h.html
-    finding: Online thresholding with confidence sequences targets controlled anomaly rates under distribution shift and supports offline warm starts.
-    consequence: Keep a causal adaptive-threshold control in scope, but require contamination-safe updates because BattLeDIM has persistent overlapping leaks.
+    finding: Online thresholding with confidence sequences treats thresholding as dynamic quantile estimation, detects quantile shifts, and uses offline warm starts only while their quantile remains compatible.
+    consequence: Compare prior-only local/global online quantiles against the frozen score, but do not import its independence or abrupt-change guarantees into correlated gradual BattLeDIM streams.
   - source: https://doi.org/10.1016/j.eswa.2026.131450
     finding: SICAMS whitens heterogeneous pressure and flow measurements before Hotelling-T2 detection and explicitly separates leaks from sensor malfunctions on BattLeDIM.
     consequence: Test whether the current pressure-only bottleneck is a missing-modality problem before adding another selector or learner.
@@ -448,8 +448,9 @@ ranked_hypotheses:
 
 current_experiment:
   id: battledim-cross-year-calibration-invariance-diagnostic-v1
-  stage: CONSUMED_HELD_YEAR_ROOT_CAUSE_AND_SUCCESSOR_SELECTION
-  config: TO_BE_FROZEN_AFTER_CAUSALITY_TESTS
+  stage: METHOD_IMPLEMENTED_PENDING_COMMITTED_CLEAN_RUN
+  config: configs/tasks/battledim_online_calibration_diagnostic.yaml
+  preimplementation_signal: {per_node_512_q99_auprc: 0.5612, recall: 0.960, false_positive_rate: 0.0053, status: exploratory_consumed_2019}
   primary_question: >-
     Is the held failure primarily correctable online calibration shift or a loss of class
     separability, and which invariant score survives without using current unobserved values?
@@ -464,7 +465,7 @@ current_experiment:
     - use arm-independent bias drift and stuck tapes with clean recovery tails
     - report full-node and observed AP, interval delay/recall, recovery and leak-onset confusion
     - mark all 2019 results exploratory now that the held boundary is consumed
-    - each online update uses only prior paid observations and contamination-safe exclusions
+    - each online update uses only prior paid observations; contamination effects remain explicit
     - compare mechanisms in parallel; no post-outcome gate rescue
     - exact labels/current peers remain diagnostic; no learner simulator radio firmware or hardware
   metrics:
@@ -489,11 +490,7 @@ evidence_index:
 
 hard_blockers: []
 independent_work_available:
-  - Build causal online calibration and invariant-score diagnostics on consumed 2019.
+  - Run and retain the bounded causal-calibration matrix on consumed 2019.
   - Audit native-fault datasets and topology suitability in parallel with the bounded diagnostic.
-  - Retain Örebro native release coordination if BattLeDIM remains calibration-limited.
 
-next_action: >-
-  Validate, commit and push the held-year negative. Then freeze a consumed-2019 parallel diagnostic
-  crossing causal calibration with scale-invariant group scores, retaining quarter/severity/family
-  denominators. In parallel, survey native-fault spatial datasets so another source remains ready.
+next_action: Commit and push the tested method, run the clean matrix, diagnose it, then move any positive mechanism to an independent source or unopened domain.
