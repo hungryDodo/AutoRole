@@ -113,6 +113,8 @@ def _time_blocks(
         scores = system_scores[selected]
         healthy = ~labels
         positives = int(np.sum(labels))
+        healthy_count = int(np.sum(healthy))
+        false_positives = int(np.sum(alarms[selected] & healthy))
         rows.append(
             {
                 "case_id": case.case_id,
@@ -121,10 +123,10 @@ def _time_blocks(
                 "observations": int(np.sum(selected)),
                 "target_observations": positives,
                 "system_auprc": _average_precision(labels, scores) if positives else None,
-                "false_positive_observations": int(np.sum(alarms[selected] & healthy)),
-                "healthy_observations": int(np.sum(healthy)),
-                "false_positive_observation_rate": float(
-                    np.sum(alarms[selected] & healthy) / np.sum(healthy)
+                "false_positive_observations": false_positives,
+                "healthy_observations": healthy_count,
+                "false_positive_observation_rate": (
+                    float(false_positives / healthy_count) if healthy_count else None
                 ),
             }
         )

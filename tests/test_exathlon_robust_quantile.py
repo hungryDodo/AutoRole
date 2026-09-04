@@ -9,7 +9,11 @@ import sys
 import numpy as np
 
 from autorole.data.exathlon import ExathlonCase, ExathlonData, ExathlonInterval
-from autorole.data.exathlon_robust_quantile import _gate, run_exathlon_robust_quantile
+from autorole.data.exathlon_robust_quantile import (
+    _evaluate_case,
+    _gate,
+    run_exathlon_robust_quantile,
+)
 from autorole.data.exathlon_robust_quantile_calibration import (
     commissioning_node_scores,
     legal_calibration_trace,
@@ -141,6 +145,44 @@ def test_parallel_matrix_retains_all_mechanisms_cases_and_root_causes() -> None:
     }
     assert len(result["case_profiles"]) == 6
     assert len(result["contamination_diagnostics"]) == 6
+
+
+def test_time_block_with_no_healthy_denominator_serializes_as_null() -> None:
+    config = _config()
+    base = _case()
+    timestamps = base.timestamps_s.copy()
+    cpu = base.cpu_idle_percent.copy()
+    target = (timestamps >= 425) & (timestamps <= 549)
+    unknown = base.unknown_mask.copy()
+    evaluation = ~base.commissioning_mask & ~unknown
+    case = ExathlonCase(
+        case_id="all_target_block",
+        trace_name="all_target_block",
+        timestamps_s=timestamps,
+        cpu_idle_percent=cpu,
+        commissioning_mask=base.commissioning_mask.copy(),
+        target_mask=target,
+        unknown_mask=unknown,
+        evaluation_mask=evaluation,
+        target_intervals=(ExathlonInterval("executor_failure", 425, 549),),
+        archive_sha256="0" * 64,
+        missing_sentinel_count=0,
+        timestamp_gap_count=0,
+    )
+    scores, _ = commissioning_node_scores(case)
+    trace = legal_calibration_trace(
+        scores,
+        case.commissioning_mask,
+        "rolling_per_node_512_q99",
+        config,
+    )
+
+    _, blocks = _evaluate_case(case, trace)
+    zero_denominator = [row for row in blocks if row["healthy_observations"] == 0]
+
+    assert len(zero_denominator) == 1
+    assert zero_denominator[0]["false_positive_observation_rate"] is None
+    json.dumps(blocks, allow_nan=False)
 
 
 def _row(mechanism: str, case_id: str, ap: float) -> dict:
