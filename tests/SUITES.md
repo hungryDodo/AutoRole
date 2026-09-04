@@ -80,6 +80,14 @@ tune-only whole-cell selection, all 2,160 grid rows, and a non-writing CLI. Flow
 level are centralized diagnostic context; this matrix does not make a distributed telemetry,
 deployment, radio, energy, learner, firmware, hardware, or role claim, and 2019 remains unopened.
 
+The BattLeDIM reporter-dropout tests exhaust the four reporters in the parent fit-selected static
+K=4 set and compare fixed, hydraulic, correlation, split-stable, round-robin, current-information,
+and post-outcome spare choices under one Hotelling detector/evaluator. They lock fit-only legal
+selection, exact-K failure exclusion, the full 4-fault by 6-event denominator, whole-arm nuisance,
+miss and localization guards, and a non-writing CLI. This consumed-2018 matrix tests obvious
+permanent-dropout task opportunity only; K4 replacement costs one more report than degraded K3,
+and current/validation diagnostics are not paid or deployable controls.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

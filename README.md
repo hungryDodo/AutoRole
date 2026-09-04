@@ -93,6 +93,7 @@ The current BattLeDIM root-cause diagnostic has a non-writing readiness check:
 .venv/bin/python scripts/data/run_battledim_continuous_false_alarm_root_cause.py
 .venv/bin/python scripts/data/run_battledim_persistent_selector_detector_matrix.py
 .venv/bin/python scripts/data/run_battledim_multimodal_data_sufficiency.py
+.venv/bin/python scripts/data/run_battledim_reporter_dropout_opportunity.py
 ```
 
 Raw evidence is not uploaded by ordinary Git synchronization. Back it up separately before
