@@ -1,0 +1,99 @@
+schema: autorole.exathlon-robust-quantile-exploratory.v1
+purpose: >-
+  Repair only the data semantics that invalidated the unopened confirmation: use a clean
+  300-second commissioning interval and preserve source timestamp gaps. Without inspecting any
+  mechanism outcome, compare all calibration families on the same six process-failure traces and
+  diagnose task signal, distribution drift, and fault contamination.
+parent:
+  invalid_config: configs/tasks/exathlon_robust_quantile_confirmation.yaml
+  invalid_config_sha256: 837a4ec0af5f4136d207d9a52a08932557d922ef80c3e0977e50c1493413db10
+  invalid_reason: >-
+    Every trace contains occasional timestamp gaps; app5 and app6 enter an official unknown
+    anomaly at elapsed seconds 459 and 391, inside the former 500-step commissioning prefix.
+source:
+  source_catalog: configs/datasets/sources.yaml
+  source_id: exathlon
+  repository_commit: 4101f6087f902fa150e392b65c957976faa84e40
+  wiki_commit: 599bc82746d006481dc566fa31999b2134104cff
+  license: CC-BY-NC-SA-4.0
+  access_disclosure: >-
+    After the parent was committed, the six archives and full ground-truth table were opened only
+    for timestamp, column, finite-value, and interval-boundary checks. No score, threshold,
+    mechanism metric, or comparative outcome was computed before this successor was frozen.
+cases:
+  - {case_id: app1_pf86, trace: 1_5_1000000_86, archive_sha256: 7d30825047c49b3f0654622b44825634f6666d1bb83829ad5a3bbd0d47765ea4}
+  - {case_id: app2_pf88, trace: 2_5_1000000_88, archive_sha256: e672d0c5c3e670ac014ea75afb64dd283b0230ae3ee497d6bd02931e1804d470}
+  - {case_id: app3_pf89, trace: 3_5_1000000_89, archive_sha256: d11ae2fc08e2592921e147fb11854b9a5b3eca1dac62d939059542f0469fda1d}
+  - {case_id: app4_pf90, trace: 4_5_1000000_90, archive_sha256: 2570ee75bf79d0aae4e0d53ebcea36c9de47b4a3ba34fa6b52029f7b31adb733}
+  - {case_id: app5_pf92, trace: 5_5_1000000_92, archive_sha256: 0f2560331ad2d2862fbd75694a18b9b90d6d2baf828135e45d46fe791f916f52}
+  - {case_id: app6_pf93, trace: 6_5_1000000_93, archive_sha256: cf6d41ac316eab47f8d0959657636d5e98018d95254572484f635d14fc220fc1}
+data_semantics:
+  physical_nodes: [5, 6, 7, 8]
+  node_feature_template: node{node_id}_CPU_ALL_Idle%
+  feature_choice_basis: exact_node_feature_used_by_the_official_exathlon_19_feature_bundle
+  timestamp_policy: strictly_increasing_integer_seconds_preserve_gaps_without_imputation
+  commissioning_duration_seconds: 300
+  commissioning_must_precede_every_official_interval: true
+  reject_duplicate_missing_or_nonfinite_node_rows: true
+  target_anomaly_types: [driver_failure, executor_failure]
+  unknown_interval_policy: exclude_from_metrics_but_legal_calibrators_cannot_see_or_skip_it
+  target_interval: root_cause_start_through_extended_effect_end_or_root_cause_end
+  labels_are_evaluator_only: true
+score:
+  node_score: absolute_cpu_idle_deviation_from_commissioning_median
+  node_scale: max_of_1p4826_times_commissioning_MAD_and_1_percentage_point
+  system_score: maximum_node_score_divided_by_its_strictly_prior_threshold
+  no_source_specific_feature_or_parameter_selection: true
+calibration:
+  target_quantile: 0.99
+  rolling_window_observations: 512
+  stochastic_per_node_eta: 0.20
+  stochastic_global_eta: 0.05
+  persistence: 1
+  initialization: pooled_commissioning_node_scores_q99
+  threshold_cut: strictly_prior_scores_only
+parallel_mechanisms:
+  legal:
+    - frozen_commissioning_per_node_q99
+    - rolling_per_node_512_q99
+    - battledim_frozen_stochastic_per_node_q99_eta020_p1
+    - battledim_frozen_stochastic_global_q99_eta005_p1
+    - hard_reject_per_node_512_q99
+    - winsor_per_node_512_q99_cap2
+  privileged_diagnostics:
+    - label_excluded_rolling_per_node_512_q99
+    - full_trace_non_anomalous_robust_scale
+root_cause_decomposition:
+  - source_task_signal_and_event_prevalence
+  - commissioning_to_evaluation_distribution_shift_by_node
+  - threshold_inflation_on_target_unknown_and_healthy_observations
+  - calibration_family_by_case_and_fault_type
+  - timestamp_gap_and_metric_mask_sensitivity
+metrics:
+  - full_trace_system_auprc_excluding_commissioning_and_unknown_intervals
+  - event_interval_recall_and_full_denominator_censored_detection_delay_seconds
+  - recovery_delay_seconds_and_false_positive_observation_rate
+  - per_node_and_per_case_score_and_threshold_quantiles
+  - four_equal_time_block_stability
+decision:
+  candidate: battledim_frozen_stochastic_per_node_q99_eta020_p1
+  strong_references: [frozen_commissioning_per_node_q99, rolling_per_node_512_q99]
+  minimum_relative_auprc_gain_over_each_reference: 0.10
+  minimum_absolute_auprc: 0.30
+  minimum_interval_recall: 0.75
+  maximum_false_positive_observation_rate: 0.01
+  require_delay_noninferior_to_each_reference: true
+  minimum_cases_passing: 5
+  require_aggregate_gate: true
+  if_pass: CROSS_DOMAIN_EXPLORATORY_TRANSFER_SIGNAL__REQUIRES_UNOPENED_CONFIRMATION
+  if_signal_but_candidate_fails: CALIBRATION_IS_DOMAIN_SPECIFIC__RESEARCH_NEW_ROBUST_UPDATE
+  if_no_signal: CPU_IDLE_TASK_UNSUITABLE__DO_NOT_REJECT_CALIBRATION_MECHANISM
+boundaries:
+  exploratory_because_task_boundaries_were_repaired_after_label_inspection: true
+  failures_are_intentionally_injected_but_recorded_on_a_real_four_node_cluster: true
+  cluster_nodes_are_not_claimed_to_be_identical_sensing_hardware: true
+  no_spatial_radio_role_energy_latency_firmware_or_deployment_claim: true
+  no_model_training_parameter_sweep_or_case_dropping: true
+  one_pass_six_case_pilot_only: true
+maximum_pilot_cost: six_fixed_traces_times_eight_mechanisms_single_thread
+output_json: outputs/p1r_exathlon/exathlon_robust_quantile_exploratory_v1.json

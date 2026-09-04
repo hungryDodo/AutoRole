@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T23:36:45-07:00"
+updated_at: "2026-09-03T23:44:28-07:00"
 status: ACTIVE
-phase: P1R_EXATHLON_INDEPENDENT_CONFIRMATION_PREFROZEN
+phase: P1R_EXATHLON_SEMANTIC_REPAIR_PREFROZEN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 4a8d163e8629030f436a13f3210a6afece8b13d8
+head_at_state_update: db7ddac12eef799e786ff83f6287566dcec2c840
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -439,7 +439,7 @@ rejected_claims:
   - Confirmation or age-belief scheduling adds a defensible adaptive-role claim on this task.
 
 unresolved_claims:
-  - Whether the frozen per-node stochastic quantile transfers from controlled BattLeDIM sensor faults to independently recorded Exathlon process failures.
+  - Whether the frozen per-node stochastic quantile transfers in an exploratory, label-informed Exathlon task after the unopened v1 boundary failed structural preflight.
   - Whether any failure is caused by absent CPU-idle task signal, source drift, fault contamination, or the update rule itself.
 ranked_hypotheses:
   - rank: 1
@@ -452,10 +452,10 @@ ranked_hypotheses:
     hypothesis: A positive result supports only a narrow distributed-monitoring calibration route until paid reporting and responsibility adaptation add value.
     smallest_test: Preserve identical all-node observation work now; add no role, radio, energy, or deployment claim.
 current_experiment:
-  id: exathlon-robust-quantile-confirmation-v1
-  stage: PREFROZEN_BEFORE_FIRST_CSV_OR_LABEL_OPEN
-  config: configs/tasks/exathlon_robust_quantile_confirmation.yaml
-  result: {path: outputs/p1r_exathlon/exathlon_robust_quantile_confirmation_v1.json, status: absent, fresh: independent_source}
+  id: exathlon-robust-quantile-exploratory-v1
+  stage: PREFROZEN_AFTER_STRUCTURAL_ONLY_DATA_CHECK
+  config: configs/tasks/exathlon_robust_quantile_exploratory.yaml
+  result: {path: outputs/p1r_exathlon/exathlon_robust_quantile_exploratory_v1.json, status: absent, fresh: false}
   primary_question: >-
     Does the frozen BattLeDIM per-node stochastic q99 update transfer to a separate four-node
     system, and if not, is the cause missing task signal, drift, contamination, or update dynamics?
@@ -467,6 +467,7 @@ current_experiment:
   invariants:
     - exact six app1-through-app6 process-failure archives selected from metadata before data open
     - exact four node CPU idle fields predefined by the source authors feature bundle
+    - preserve timestamp gaps and use a 300-second prefix preceding every official interval
     - all legal thresholds use only strictly prior scores and never labels
     - no tuning feature selection or dropped case after opening values or ground truth
     - every mechanism sees identical timestamps nodes scores labels and observation work
@@ -475,7 +476,7 @@ current_experiment:
     - full_trace_system_auprc_and_event_interval_recall
     - full_denominator_censored_detection_and_recovery_delay_and_false_positive_rate
     - per_node_distribution_shift_threshold_inflation_and_equal_time_block_stability
-  maximum_pilot_cost: One single-threaded pass over six fixed traces and seven mechanisms; no learner or sweep.
+  maximum_pilot_cost: One single-threaded pass over six fixed traces and eight mechanisms; no learner or sweep.
   expected_decision: >-
     Promote only if the frozen candidate beats both frozen and rolling references by at least ten
     percent AP in at least five cases, meets absolute recall/FPR/delay gates, and passes aggregate.
@@ -493,5 +494,5 @@ evidence_index:
   expected_unique_contract_ids: 252
   expected_verified_artifacts: 659
 hard_blockers: []
-independent_work_available: [implement_exathlon_adapter, validate_prefix_and_task_signal, execute_parallel_calibration_pilot]
-next_action: Commit and push the unopened Exathlon roster, then extract once, implement the strict adapter and root-cause matrix, run focused tests, and execute the bounded pilot.
+independent_work_available: [implement_exathlon_adapter, validate_task_signal, execute_parallel_calibration_pilot]
+next_action: Commit the disclosed semantic repair before outcome analysis, implement the strict adapter and paired root-cause matrix, then run focused tests and the bounded pilot.
