@@ -88,6 +88,13 @@ miss and localization guards, and a non-writing CLI. This consumed-2018 matrix t
 permanent-dropout task opportunity only; K4 replacement costs one more report than degraded K3,
 and current/validation diagnostics are not paid or deployable controls.
 
+The BattLeDIM joint-fault signal tests compare seven mechanisms on identical train-scaled bias,
+drift, and stuck tapes. They lock clean-prefix-only residual fitting, deterministic pre-current
+four-report probes, a strict one-step neighbor cut, full interval and node-step denominators,
+fit-only threshold selection, leak-onset confusion counts, explicit report/message work, and a
+non-writing CLI. Current all-node residuals and exact labels are diagnostic ceilings; controlled
+sensor faults are not native BattLeDIM observations, and the hydraulic graph is not a radio graph.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

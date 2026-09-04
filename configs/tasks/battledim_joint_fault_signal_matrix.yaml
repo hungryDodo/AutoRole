@@ -1,0 +1,93 @@
+schema: autorole.battledim-joint-fault-signal-matrix.v1
+purpose: >-
+  Diagnose whether pressure-only monitoring can distinguish spatially coherent native leak
+  processes from isolated hidden pressure-sensor corruption before building another controller.
+  All mechanisms share the same chronological 2018 stream, injected fault tapes, fit boundary,
+  threshold grid, and evaluator. This is consumed development evidence, not deployment evidence.
+source:
+  dataset_id: battledim
+  pressure_sha256: 7782d890a7195699be94ddc01cba392da7ca285908afff619065a9616e04dcae
+  leakage_sha256: e1abd9d549a18880d8ae704dc90c06c8a3d5aecbd2541fa091548ef392084ba6
+  network_sha256: a7551b86745f4cc3433c78e60023077fa1386947d4d35372ffd3a0405622b436
+  parent_evidence_id: autorole-p1r-battledim-reporter-dropout-opportunity-v1-20260903
+  parent_result: outputs/p1r_battledim/battledim_reporter_dropout_opportunity_v1.json
+  parent_result_sha256: 57c7cf0dff848891633a13a6d5783e624553a0008527bee221310d1cca9b4c45
+split:
+  clean_model_fit_start_step: 0
+  clean_model_fit_stop_step: 2310
+  fit_start_step: 2310
+  fit_stop_step: 51571
+  validation_start_step: 51571
+  validation_stop_step: 105120
+  evaluation_2019_opened: false
+fault_tapes:
+  families: [bias, drift, stuck]
+  scale: clean_weekly_residual_mad
+  season_steps: 2016
+  minimum_scale_m: 0.01
+  interval_placement: evenly_spaced_then_seeded_node_permutation_independent_of_leak_labels
+  interval_prefix_steps: 500
+  interval_suffix_steps: 500
+  duration_steps: 288
+  recovery_steps: 144
+  fit_cases:
+    - {case_id: fit_0, seed: 74101, severity_train_scale: 1.0}
+    - {case_id: fit_1, seed: 74117, severity_train_scale: 1.5}
+  validation_cases:
+    - {case_id: validation_0, seed: 74201, severity_train_scale: 0.75}
+    - {case_id: validation_1, seed: 74209, severity_train_scale: 0.75}
+    - {case_id: validation_2, seed: 74219, severity_train_scale: 1.0}
+    - {case_id: validation_3, seed: 74231, severity_train_scale: 1.0}
+    - {case_id: validation_4, seed: 74243, severity_train_scale: 1.25}
+    - {case_id: validation_5, seed: 74257, severity_train_scale: 1.25}
+mechanisms:
+  reports_per_step: 4
+  fit_static_reporters: [9, 11, 19, 32]
+  hydraulic_neighbors_per_target: 3
+  roster:
+    - static_k4
+    - hydraulic_probe_cycle_k4
+    - fit_predictive_probe_cycle_k4
+    - all_node_local_temporal
+    - all_node_lag1_hydraulic
+    - all_node_current_hydraulic
+    - exact_current_fault_label
+  report_limited: [static_k4, hydraulic_probe_cycle_k4, fit_predictive_probe_cycle_k4]
+  causal_diagnostics: [all_node_local_temporal, all_node_lag1_hydraulic]
+  privileged_diagnostics: [all_node_current_hydraulic, exact_current_fault_label]
+  unobserved_score_state: hold_last_observation
+  probe_action_cut: deterministic_target_and_peers_fixed_before_current_values
+  lag1_cut: own_current_value_plus_neighbor_values_through_previous_step
+fit_grid:
+  healthy_observation_quantiles: [0.99, 0.995, 0.999]
+  positive_observations_required: [1, 2, 3]
+  maximum_false_positive_observation_rate: 0.01
+  selection: maximum_interval_recall_then_minimum_censored_delay_then_false_positive_rate_then_grid_order
+metrics:
+  full_node_step_score_auprc: true
+  observed_sample_auprc: true
+  interval_detection_delay_with_duration_plus_one_censor: true
+  recovery_delay_with_tail_plus_one_censor: true
+  family_breakdown: true
+  healthy_false_positive_observation_rate: true
+  healthy_alarm_node_steps_during_native_leak_onsets: true
+  process_onset_window_steps: 288
+  report_and_neighbor_message_work: true
+decision:
+  current_spatial_minimum_auprc: 0.75
+  bounded_probe_minimum_auprc: 0.50
+  bounded_probe_minimum_interval_recall: 0.75
+  minimum_validation_cases_passing: 5
+  require_false_positive_observation_rate_at_most: 0.01
+  if_bounded_probe_passes: DESIGN_JOINT_MODE_AWARE_CAUSAL_SAMPLER
+  if_only_current_spatial_passes: RESEARCH_CAUSAL_SPATIAL_STATE_OR_PHASED_MESSAGES
+  otherwise: CLOSE_BATTLEDIM_HIDDEN_SENSOR_CORRUPTION_ROUTE
+boundaries:
+  development_2018_only: true
+  validation_already_consumed: true
+  evaluation_2019_opened: false
+  faults_are_train_scaled_controlled_interventions_not_native_battledim_faults: true
+  hydraulic_graph_is_a_sensing_prior_not_a_radio_graph: true
+  current_all_node_and_exact_label_rows_are_not_selectable: true
+  no_learner_simulator_firmware_radio_energy_hardware_or_role_claim: true
+output_json: outputs/p1r_battledim/battledim_joint_fault_signal_matrix_v1.json

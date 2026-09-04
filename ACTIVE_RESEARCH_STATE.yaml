@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T20:06:00-07:00"
+updated_at: "2026-09-03T20:38:00-07:00"
 status: ACTIVE
 phase: P1R_JOINT_PROCESS_SENSOR_FAULT_OPPORTUNITY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 89c3e4e3f9bc012a6dc79587129d16d1edb8deff
+head_at_state_update: 605488b387a08e40d079e10812525e9e966ebf53
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
@@ -438,34 +438,32 @@ ranked_hypotheses:
     smallest_test: Run the exact-label whole-task ceiling before implementing adaptive sampling, learner, transport or simulator changes.
 
 current_experiment:
-  id: battledim-joint-process-sensor-fault-opportunity-v1
+  id: battledim-joint-fault-signal-matrix-v1
   stage: ROOT_CAUSE_AND_ACTION_SPACE_OPPORTUNITY
-  config: to_be_frozen_after_local_data_semantics_audit
+  config: configs/tasks/battledim_joint_fault_signal_matrix.yaml
   primary_question: >-
-    Can causal spatial residuals distinguish leak processes from hidden reporter corruption, and
-    does fault-aware responsibility improve the complete alarm task enough to justify a controller?
+    Can train-fitted spatial residuals distinguish native leak processes from hidden reporter
+    corruption, and how much of that signal survives causal delay and a four-report probe budget?
   paired_mechanisms:
-    - unchanged_parent_detector_without_fault_protection
-    - train_fitted_local_robust_residual
-    - train_fitted_hydraulic_neighbor_spatial_residual
-    - causal_joint_process_sensor_mode_posterior
-    - exact_current_fault_label_and_joint_action_oracles
+    - static_k4_and_deterministic_hydraulic_or_fit_predictive_probe_cycles
+    - all_node_local_temporal_and_one_step_lagged_hydraulic_residuals
+    - same_step_all_node_hydraulic_residual_ceiling
+    - exact_current_fault_label_ceiling
   invariants:
     - use consumed 2018 only and retain the existing chronological leak denominator
     - fit residual scales and fault templates on fit partitions only
     - use arm-independent bias drift and stuck tapes with clean recovery tails
-    - score leak and sensor-fault objectives separately and conjunctively
+    - report full-node and observed AP, interval delay/recall, recovery and leak-onset confusion
     - exact labels remain diagnostic; no learner simulator radio firmware or hardware
   metrics:
-    - leak_detection_delay_false_redundant_miss_and_localization
-    - sensor_fault_detection_delay_false_alarm_isolation_and_recovery
-    - reporter_switching_sensing_reporting_and_diagnostic_compute
+    - full_node_step_and_observed_fault_auprc
+    - interval_detection_recovery_and_family_breakdown
+    - leak_onset_confusion_sample_reports_and_neighbor_values
   maximum_pilot_cost: One bounded CPU opportunity matrix on consumed 2018; no learner or open-ended sweep.
   expected_decision: >-
-    Build mode-aware adaptive sensing only if the exact joint-label ceiling materially improves
-    alarm integrity without worsening leak misses or localization and at least one causal spatial
-    residual separates sensor faults from leaks; otherwise close this task and test the next
-    literature-grounded native-event route.
+    Build a mode-aware sampler only if a four-report probe passes at least five of six cases. If
+    only current spatial information works, research a causal state predictor or explicitly phased
+    messages; if neither works, close hidden-corruption monitoring on this source.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
@@ -492,7 +490,7 @@ independent_work_available:
   - Retain Örebro native release coordination as the next independent route if the ceiling fails.
 
 next_action: >-
-  Validate and commit the burst ceiling, then audit the existing BattLeDIM chronological detector,
-  partitions and hydraulic residuals. Freeze one bounded parallel joint leak/sensor-fault
-  opportunity matrix with strong robust and spatial controls plus exact diagnostic ceilings; run
-  the ceiling before implementing any learner, distributed runtime or simulator change.
+  Commit the tested seven-arm BattLeDIM joint-fault signal matrix, run it once from the clean
+  commit, retain every case, and diagnose the low-severity and one-step-causality gaps. Do not tune
+  its frozen gate post-outcome; use any structured residual gap to define a distinct causal-state
+  successor alongside the retained probe/static controls.

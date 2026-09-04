@@ -95,6 +95,7 @@ The current BattLeDIM root-cause diagnostic has a non-writing readiness check:
 .venv/bin/python scripts/data/run_battledim_persistent_selector_detector_matrix.py
 .venv/bin/python scripts/data/run_battledim_multimodal_data_sufficiency.py
 .venv/bin/python scripts/data/run_battledim_reporter_dropout_opportunity.py
+.venv/bin/python scripts/data/run_battledim_joint_fault_signal.py
 ```
 
 The native FlockLab packet-semantics matrix has a non-writing readiness check:
