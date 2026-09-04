@@ -194,7 +194,7 @@ datasets:
       timestamp_semantics: Unix seconds recorded by the source monitoring stack
       sampling_rate_hz: 1
       synchronization: source rows contain contemporaneous node5-node8 operating-system metrics
-      gap_policy: preserve strictly increasing timestamp gaps; causally forward-fill isolated -1 sentinels
+      gap_policy: collapse adjacent exact-payload duplicate seconds; preserve remaining gaps; causally forward-fill isolated -1 sentinels
     missingness:
       raw_policy: -1 denotes delayed or missing operating-system telemetry
       imputation_policy: strictly prior value only; reject leading or remaining missing values

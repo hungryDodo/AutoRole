@@ -10,8 +10,8 @@ from typing import Any
 import yaml
 
 
-SCHEMA = "autorole.exathlon-cpu-contention-held-value-evaluation.v1"
-CONFIG_SHA256 = "8a14784f05206362d88efcd8d3d7d78dbeaff74c000bf075a1ba12596f974d47"
+SCHEMA = "autorole.exathlon-cpu-contention-held-value-evaluation.v2"
+CONFIG_SHA256 = "4658d395053945cc80b406e00086696d07986ebbcbc402bd6028fa139010c587"
 CASE_IDS = (
     "app8_cpu77_multi",
     "app9_cpu78_multi",
@@ -77,8 +77,24 @@ def _load(raw: bytes) -> dict[str, Any]:
         ARM_IDS[3],
     ):
         raise ValueError("Exathlon held-value gate references changed")
-    if not value["boundaries"]["four_archive_telemetry_values_were_not_acquired_before_freeze"]:
-        raise ValueError("Exathlon held-value acquisition boundary changed")
+    repair = value.get("infrastructure_repair", {})
+    boundaries = value["boundaries"]
+    if (
+        repair.get("failed_v1_config_sha256")
+        != "8a14784f05206362d88efcd8d3d7d78dbeaff74c000bf075a1ba12596f974d47"
+        or repair.get("failed_execution_commit")
+        != "67833f0f916df1ea29fda676ebf4b437f162ee2d"
+        or repair.get("labels_or_arm_outputs_used_to_choose_repair") is not False
+        or repair.get("method_arms_parameters_cases_intervals_and_gate_changed_after_values_opened")
+        is not False
+        or not boundaries[
+            "method_arms_parameters_cases_intervals_and_gate_were_frozen_before_archive_values"
+        ]
+        or not boundaries[
+            "timestamp_only_infrastructure_repair_was_frozen_after_first_value_load_failed"
+        ]
+    ):
+        raise ValueError("Exathlon held-value infrastructure repair boundary changed")
     return value
 
 

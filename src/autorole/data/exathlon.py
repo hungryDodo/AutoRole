@@ -45,6 +45,7 @@ class ExathlonCase:
     archive_sha256: str
     missing_sentinel_count: int
     timestamp_gap_count: int
+    exact_duplicate_timestamp_count: int = 0
 
     def __post_init__(self) -> None:
         steps = len(self.timestamps_s)
@@ -144,6 +145,31 @@ def _as_integer_seconds(values: pd.Series, label: str) -> np.ndarray:
     return result
 
 
+def _normalize_trace_rows(
+    frame: pd.DataFrame,
+    label: str,
+) -> tuple[np.ndarray, pd.DataFrame, int]:
+    raw_timestamps = pd.to_numeric(frame["t"], errors="raise").to_numpy(dtype=np.float64)
+    if (
+        len(raw_timestamps) < 2
+        or not np.all(np.isfinite(raw_timestamps))
+        or not np.all(raw_timestamps == np.floor(raw_timestamps))
+    ):
+        raise ValueError(f"Exathlon {label} timestamps must be finite integer seconds")
+    deltas = np.diff(raw_timestamps)
+    if np.any(deltas < 0):
+        raise ValueError(f"Exathlon {label} timestamps move backwards")
+    raw_cpu = frame.loc[:, CPU_COLUMNS].apply(pd.to_numeric, errors="raise")
+    duplicate_rows = np.concatenate(([False], deltas == 0))
+    payload = raw_cpu.to_numpy(dtype=np.float64)
+    for index in np.flatnonzero(duplicate_rows):
+        if not np.array_equal(payload[index], payload[index - 1], equal_nan=True):
+            raise ValueError(f"Exathlon {label} duplicate timestamp payloads conflict")
+    keep = ~duplicate_rows
+    timestamps = _as_integer_seconds(pd.Series(raw_timestamps[keep]), label)
+    return timestamps, raw_cpu.iloc[keep].reset_index(drop=True), int(np.sum(duplicate_rows))
+
+
 def _interval_rows(
     labels: pd.DataFrame,
     trace_name: str,
@@ -212,8 +238,7 @@ def _load_case(
         f"{trace_name}.csv",
         usecols=["t", *CPU_COLUMNS],
     )
-    timestamps = _as_integer_seconds(frame["t"], trace_name)
-    raw_cpu = frame.loc[:, CPU_COLUMNS].apply(pd.to_numeric, errors="raise")
+    timestamps, raw_cpu, duplicate_count = _normalize_trace_rows(frame, trace_name)
     missing = raw_cpu.eq(-1.0)
     cpu = raw_cpu.mask(missing).ffill()
     values = cpu.to_numpy(dtype=np.float64)
@@ -247,6 +272,7 @@ def _load_case(
         archive_sha256=digest,
         missing_sentinel_count=int(missing.to_numpy().sum()),
         timestamp_gap_count=int(np.sum(np.diff(timestamps) != 1)),
+        exact_duplicate_timestamp_count=duplicate_count,
     )
 
 

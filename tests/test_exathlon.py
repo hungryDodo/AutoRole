@@ -49,7 +49,7 @@ def _zip(path: Path, member: str, raw: str) -> None:
         archive.writestr(member, raw)
 
 
-def _trace_csv(*, leading_missing: bool = False) -> str:
+def _trace_csv(*, leading_missing: bool = False, timestamp_fault: str | None = None) -> str:
     stream = io.StringIO()
     writer = csv.writer(stream, lineterminator="\n")
     writer.writerow(["t", *[f"node{i}_CPU_ALL_Idle%" for i in range(5, 9)]])
@@ -63,6 +63,16 @@ def _trace_csv(*, leading_missing: bool = False) -> str:
         if 500 <= step <= 520:
             values[0] = 20.0
         writer.writerow([step, *values])
+        if step == 500 and timestamp_fault is not None:
+            duplicate_values = list(values)
+            duplicate_step = step
+            if timestamp_fault == "conflicting_duplicate":
+                duplicate_values[0] += 1.0
+            elif timestamp_fault == "backwards":
+                duplicate_step -= 2
+            elif timestamp_fault != "exact_duplicate":
+                raise ValueError("unknown fixture timestamp fault")
+            writer.writerow([duplicate_step, *duplicate_values])
     return stream.getvalue()
 
 
@@ -91,6 +101,7 @@ def _synthetic_source(
     *,
     leading_missing: bool = False,
     unknown_start: int = 350,
+    timestamp_fault: str | None = None,
 ) -> tuple[dict, Path, dict[str, Path]]:
     data_root = tmp_path / "datasets"
     dataset_root = data_root / "exathlon"
@@ -98,7 +109,14 @@ def _synthetic_source(
     paths: dict[str, Path] = {}
     for index, trace in enumerate(TRACES):
         path = dataset_root / "_downloads" / f"{trace}.zip"
-        _zip(path, f"nested/{trace}.csv", _trace_csv(leading_missing=leading_missing))
+        _zip(
+            path,
+            f"nested/{trace}.csv",
+            _trace_csv(
+                leading_missing=leading_missing,
+                timestamp_fault=timestamp_fault,
+            ),
+        )
         paths[trace] = path
         rows.append(
             {
@@ -184,6 +202,30 @@ def test_loader_rejects_leading_missing_value_without_future_fill(tmp_path: Path
     config, data_root, _ = _synthetic_source(tmp_path, leading_missing=True)
 
     with pytest.raises(ValueError, match="remain missing or invalid"):
+        load_exathlon_process_failure_cases(data_root, config)
+
+
+def test_loader_collapses_only_exact_adjacent_duplicate_timestamps(tmp_path: Path) -> None:
+    config, data_root, _ = _synthetic_source(
+        tmp_path,
+        timestamp_fault="exact_duplicate",
+    )
+
+    data = load_exathlon_process_failure_cases(data_root, config)
+
+    assert all(case.exact_duplicate_timestamp_count == 1 for case in data.cases)
+    assert all(len(case.timestamps_s) == 699 for case in data.cases)
+    assert all(np.all(np.diff(case.timestamps_s) > 0) for case in data.cases)
+
+
+@pytest.mark.parametrize("timestamp_fault", ["conflicting_duplicate", "backwards"])
+def test_loader_rejects_conflicting_or_backward_timestamp_rows(
+    tmp_path: Path,
+    timestamp_fault: str,
+) -> None:
+    config, data_root, _ = _synthetic_source(tmp_path, timestamp_fault=timestamp_fault)
+
+    with pytest.raises(ValueError, match="duplicate timestamp payloads conflict|move backwards"):
         load_exathlon_process_failure_cases(data_root, config)
 
 

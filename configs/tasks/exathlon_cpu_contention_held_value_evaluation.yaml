@@ -1,4 +1,4 @@
-schema: autorole.exathlon-cpu-contention-held-value-evaluation.v1
+schema: autorole.exathlon-cpu-contention-held-value-evaluation.v2
 purpose: >-
   Evaluate once whether the development-selected causal-EWMA plus stochastic system-max q99
   mechanism transfers to all four large official Exathlon CPU-contention traces whose labels
@@ -17,6 +17,15 @@ source:
   license: CC-BY-NC-SA-4.0
   metadata_query_date: "2026-09-04"
   metadata_source: official_commit_pinned_GitHub_contents_API_without_value_download
+infrastructure_repair:
+  failed_v1_config_sha256: 8a14784f05206362d88efcd8d3d7d78dbeaff74c000bf075a1ba12596f974d47
+  failed_execution_commit: 67833f0f916df1ea29fda676ebf4b437f162ee2d
+  failure_stage: input_timestamp_validation_before_any_arm_or_metric_evaluation
+  discovered_source_condition: app8_and_app9_each_contain_one_adjacent_duplicate_second_with_identical_selected_cpu_payload
+  repair_rule: collapse_only_adjacent_equal_timestamp_rows_with_exactly_equal_four_node_cpu_payload_keep_first
+  conflicting_duplicate_or_backward_timestamp_policy: fail_closed
+  labels_or_arm_outputs_used_to_choose_repair: false
+  method_arms_parameters_cases_intervals_and_gate_changed_after_values_opened: false
 cases:
   - case_id: app8_cpu77_multi
     trace: "8_4_1000000_77"
@@ -41,6 +50,7 @@ data_semantics:
   target_interval: root_cause_start_through_extended_effect_end_or_root_cause_end
   include_all_official_cpu_contention_intervals_regardless_of_application_impact: true
   commissioning_duration_seconds: 60
+  timestamp_policy: preserve_source_order_and_gaps_after_exact_adjacent_duplicate_collapse
   minus_one_missing_policy: causal_forward_fill_from_strictly_prior_valid_node_value
   unknown_interval_policy: exclude_from_metrics_but_never_from_legal_updates
   labels_are_evaluator_only: true
@@ -89,12 +99,13 @@ metrics:
   - candidate_reference_whole_arm_comparisons_and_representation_ablation
 boundaries:
   ground_truth_labels_were_consumed_before_freeze: true
-  four_archive_telemetry_values_were_not_acquired_before_freeze: true
-  this_is_value_held_transfer_not_fully_fresh_confirmation: true
+  method_arms_parameters_cases_intervals_and_gate_were_frozen_before_archive_values: true
+  timestamp_only_infrastructure_repair_was_frozen_after_first_value_load_failed: true
+  this_is_repaired_value_held_transfer_not_fully_fresh_confirmation: true
   no_parameter_representation_arm_case_or_interval_selection_after_values_open: true
   every_official_cpu_contention_interval_is_included: true
   cross_node_system_statistic_is_centralized_and_unpriced: true
   no_distributed_role_radio_energy_latency_firmware_hardware_or_deployment_claim: true
   selected_candidate_failure_triggers_diagnosis_not_test_set_tuning: true
 maximum_run_cost: four_fixed_archives_times_nine_frozen_arms_single_thread_once
-output_json: outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v1.json
+output_json: outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v2.json

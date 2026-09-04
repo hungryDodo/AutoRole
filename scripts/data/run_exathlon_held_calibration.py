@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the frozen four-trace Exathlon CPU-contention held-value evaluation."""
+"""Run the repaired frozen four-trace Exathlon CPU-contention held-value evaluation."""
 
 from __future__ import annotations
 
@@ -140,10 +140,11 @@ def run(config_path: Path, data_root: Path) -> dict[str, Any]:
             "created_at_utc": datetime.now(timezone.utc).isoformat(),
             "wall_time_seconds": elapsed,
             "repository_inputs_verified_before_and_after": True,
-            "labels_consumed_but_four_archive_values_held_before_config_freeze": True,
+            "method_and_gate_frozen_before_values_but_timestamp_repair_added_after_load_failure": True,
+            "failed_v1_execution_commit": "67833f0f916df1ea29fda676ebf4b437f162ee2d",
             "all_cases_arms_intervals_and_blocks_retained": True,
             "fresh_confirmation": False,
-            "value_held_transfer": True,
+            "value_held_transfer_after_timestamp_only_infrastructure_repair": True,
             "numerical_threads": 1,
             "learner_simulator_firmware_radio_energy_or_hardware_used": False,
         },

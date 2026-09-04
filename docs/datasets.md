@@ -50,7 +50,10 @@ CPU-contention development traces exposed a strong low-idle task signal and a sy
 calibration issue. Four larger CPU-contention trace values were subsequently frozen by official
 Git blob identity before download for one value-held transfer evaluation. Their labels had already
 informed task construction, so this boundary tests value transfer and is not described as fully
-fresh confirmation.
+fresh confirmation. The first retained attempt stopped before any arm or metric because app8 and
+app9 each contain one exact adjacent duplicate timestamp. The repaired adapter collapses only a
+duplicate whose four selected CPU values are identical; conflicting duplicates and time reversal
+remain hard errors.
 
 The frozen Task-A screen compared a deployment-legal O2-lite history/geometry method with a whole
 O0 reference selected on validation. O2-lite was worse in all four dataset/budget comparisons:

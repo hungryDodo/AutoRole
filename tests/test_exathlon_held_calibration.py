@@ -78,7 +78,7 @@ def _data() -> ExathlonData:
 def test_config_freezes_selected_pair_arms_and_unopened_blob_identities() -> None:
     config = _config()
 
-    assert CONFIG_SHA256 == "8a14784f05206362d88efcd8d3d7d78dbeaff74c000bf075a1ba12596f974d47"
+    assert CONFIG_SHA256 == "4658d395053945cc80b406e00086696d07986ebbcbc402bd6028fa139010c587"
     assert tuple(row["case_id"] for row in config["cases"]) == CASE_IDS
     assert tuple(row["trace"] for row in config["cases"]) == TRACES
     assert tuple(
@@ -87,7 +87,10 @@ def test_config_freezes_selected_pair_arms_and_unopened_blob_identities() -> Non
     assert tuple(row["arm_id"] for row in config["arms"]) == ARM_IDS
     assert config["parent"]["selected_representation"] == "causal_ewma_low_idle_alpha010"
     assert config["parent"]["selected_mechanism"] == "stochastic_system_max_q99_eta005"
-    assert config["boundaries"]["four_archive_telemetry_values_were_not_acquired_before_freeze"]
+    assert config["boundaries"][
+        "method_arms_parameters_cases_intervals_and_gate_were_frozen_before_archive_values"
+    ]
+    assert config["infrastructure_repair"]["labels_or_arm_outputs_used_to_choose_repair"] is False
 
 
 def test_config_rejects_any_postfreeze_identity_or_gate_mutation() -> None:
@@ -179,7 +182,7 @@ def test_future_value_change_cannot_modify_prior_held_rows() -> None:
 
 
 def test_cli_dry_run_does_not_acquire_values_or_write_output() -> None:
-    output = ROOT / "outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v1.json"
+    output = ROOT / "outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v2.json"
     before = output.read_bytes() if output.exists() else None
     completed = subprocess.run(
         [sys.executable, "scripts/data/run_exathlon_held_calibration.py"],

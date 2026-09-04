@@ -66,6 +66,7 @@ def _case_profile(case: ExathlonCase) -> dict[str, Any]:
         "target_intervals": len(case.target_intervals),
         "class_prevalence": float(np.sum(case.target_mask) / np.sum(case.evaluation_mask)),
         "timestamp_gaps_preserved": case.timestamp_gap_count,
+        "exact_duplicate_timestamps_collapsed": case.exact_duplicate_timestamp_count,
         "missing_sentinels_causally_filled": case.missing_sentinel_count,
         "archive_sha256": case.archive_sha256,
     }

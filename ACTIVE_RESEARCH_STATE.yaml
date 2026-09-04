@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T01:17:54-07:00"
+updated_at: "2026-09-04T02:06:00-07:00"
 status: ACTIVE
-phase: P1R_EXATHLON_HELD_VALUE_PREFROZEN
+phase: P1R_EXATHLON_HELD_TIMESTAMP_REPAIR_PREFROZEN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 8e4acdb0c2fb6600d5b938daf70e31e32709f395
+head_at_state_update: 67833f0f916df1ea29fda676ebf4b437f162ee2d
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -20,7 +20,8 @@ active_thesis: >-
   direct system-max stochastic q99 repair now reaches mean AUPRC 0.693, system FPR 0.922%, 2/2
   recall and zero delay on the consumed development pair. Peer protection preserves more ranking
   but misses system FPR, while frozen Page/CUSUM collapses. The system-level mechanism is selected
-  for a four-trace value-held evaluation; only held transfer may advance to paid collaboration.
+  for a four-trace value-held evaluation. Its first attempt stopped before any arm at an exact
+  duplicate-timestamp source condition; a timestamp-only fail-closed repair is now prefrozen.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -449,7 +450,7 @@ rejected_claims:
   - A frozen unreset Page/CUSUM statistic repairs nonstationary CPU-contention monitoring; its system FPR is 96.07% and recovery delay 1593.5 s.
 
 unresolved_claims:
-  - Whether the selected EWMA system-max stochastic calibrator transfers to all four not-yet-opened large CPU-contention trace values.
+  - Whether the selected EWMA system-max stochastic calibrator transfers after the timestamp-only repair to the four now-opened large CPU-contention traces.
   - Whether a surviving centralized system statistic can later be reproduced through bounded paid messages without losing its advantage.
   - Whether process-local Spark telemetry exposes failure information that raw physical-node CPU idle omits.
 ranked_hypotheses:
@@ -464,17 +465,17 @@ ranked_hypotheses:
     smallest_test: Preserve the held failure and pivot to a commissioning-fit multivariate ARL-controlled detector; do not tune eta on held traces.
 current_experiment:
   id: exathlon-cpu-contention-held-four-trace-evaluation
-  stage: PREFROZEN_BEFORE_VALUE_ACQUISITION
-  config: {path: configs/tasks/exathlon_cpu_contention_held_value_evaluation.yaml, sha256: 8a14784f05206362d88efcd8d3d7d78dbeaff74c000bf075a1ba12596f974d47}
-  result: {path: outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v1.json, status: absent, fresh: value_held_not_label_held}
+  stage: TIMESTAMP_ONLY_INFRASTRUCTURE_REPAIR_PREFROZEN
+  config: {path: configs/tasks/exathlon_cpu_contention_held_value_evaluation.yaml, sha256: 4658d395053945cc80b406e00086696d07986ebbcbc402bd6028fa139010c587}
+  result: {path: outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v2.json, status: absent, fresh: repaired_value_held_not_label_held}
   parent_result: outputs/p1r_exathlon/exathlon_system_robust_calibration_development_v1.json
   primary_question: >-
-    Does the frozen EWMA system-max stochastic q99 mechanism retain task ranking, system false-alarm
-    control and delay across four large official traces whose values have never been acquired?
+    Does the pre-value-frozen EWMA system-max stochastic q99 mechanism retain task ranking,
+    system false-alarm control and delay after a timestamp-only infrastructure repair?
   design_axes: [selected_system_stochastic, strong_node_and_system_controls, four_held_trace_values]
   invariants:
     - selection, representation, eta, controls and gate frozen before any large trace value download
-    - all four official traces and all labeled intervals retained with full denominators and time blocks
+    - collapse only adjacent duplicate seconds with identical four-node payload; conflicts/backwards fail
     - labels were already seen, so this is value-held transfer rather than fully fresh confirmation
   maximum_pilot_cost: Four fixed official traces, one selected candidate plus strong controls, single threaded; no parameter tuning or learner.
   expected_decision: >-
@@ -495,5 +496,5 @@ evidence_index:
   expected_unique_contract_ids: 255
   expected_verified_artifacts: 662
 hard_blockers: []
-independent_work_available: [commit_and_push_held_prefreeze, download_and_hash_four_frozen_archives, run_one_held_evaluation]
-next_action: Commit and push the value-held config and tests while all four archives are absent, then download and verify only the frozen Git blobs, catalog their SHA-256 identities and run once.
+independent_work_available: [commit_and_push_timestamp_repair, run_repaired_held_evaluation_once, audit_root_cause_and_pivot]
+next_action: Commit and push the timestamp-only adapter repair, verify the output remains absent, then execute the unchanged frozen mechanism matrix once and audit every row before selecting the next route.
