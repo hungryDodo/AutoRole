@@ -137,6 +137,13 @@ nine complete candidate/control/ablation/privileged arms, all official CPU-conte
 full case/block denominators, whole-arm gates, and a non-writing CLI. Labels were already consumed,
 so this is value-held transfer rather than fully fresh confirmation.
 
+The Exathlon sequential root-cause unit tests run three distinct causal mechanism families in one
+paired matrix: repeated Page accumulation, bounded adaptive quantiles, and an empirical-rank
+power-martingale diagnostic. They lock development-only selection, clean boundary resets, prefix
+causality, strong-reference comparisons, complete consumed-transfer reporting, and a default
+non-writing CLI. All six trace values and labels are consumed; this matrix diagnoses mechanisms
+and chooses what merits a new evaluation boundary, but cannot provide confirmation or an ARL claim.
+
 P1R state-space timing, train-only fitting, selector/decoder fairness, held-region structure, and
 the non-writing continuation CLI are unit tests in `test_p1r_task_a.py`. The validation-only
 persistent-fault tape, robust filter, causal replacement controls, full-denominator recovery

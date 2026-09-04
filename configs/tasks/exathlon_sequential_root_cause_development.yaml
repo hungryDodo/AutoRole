@@ -1,0 +1,112 @@
+schema: autorole.exathlon-sequential-root-cause-development.v1
+purpose: >-
+  Test three distinct causal sequential-detection mechanisms in parallel and locate why the
+  retained EWMA/stochastic-max candidate missed the strict held delay gate. All six CPU-contention
+  value traces are already consumed; this matrix is development/root-cause evidence, not a new
+  confirmation boundary.
+parent:
+  evidence_id: autorole-p1r-exathlon-cpu-contention-held-value-evaluation-v2-20260904
+  raw_result: outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v2.json
+  raw_sha256: 9a8d1bd7455a85cdd126cacd83c712002fbcbe0f9eed5d8852d10d26551dcf91
+  finding: >-
+    The selected EWMA/system-stochastic detector transferred AP and FPR but lost the strict gate
+    on isolated 0.17--0.50 second mean-delay differences; only one of four whole-case comparisons
+    passed.
+source:
+  source_catalog: configs/datasets/sources.yaml
+  source_id: exathlon
+  repository_commit: 4101f6087f902fa150e392b65c957976faa84e40
+  license: CC-BY-NC-SA-4.0
+cases:
+  - {case_id: app3_cpu81_crash, trace: "3_4_1000000_81", split: development, archive_sha256: 274a8b558008e75478297402d566c0de61d63d3614f35554a1a2f97cbd00f4b2}
+  - {case_id: app5_cpu82_delay, trace: "5_4_1000000_82", split: development, archive_sha256: 50ddac8e21a4d4410f6466b631350ec355f6be04fc66cbefb877e1c166f97d0c}
+  - {case_id: app8_cpu77_multi, trace: "8_4_1000000_77", split: consumed_transfer_diagnostic, archive_sha256: 72cdee8c028f36ca3b0bbf5b131956fb612d0b7508f4ec89905683898645e7d8}
+  - {case_id: app9_cpu78_multi, trace: "9_4_1000000_78", split: consumed_transfer_diagnostic, archive_sha256: ad74b59277fe98da8b663578eb6bfda8de9455eb0660970b10c0c834c5bf863f}
+  - {case_id: app10_cpu79_multi, trace: "10_4_1000000_79", split: consumed_transfer_diagnostic, archive_sha256: 0f99cc76e0771a89b32d1d79ef1f6e5f87e6aae66622e62e5e4c4221d2db02d6}
+  - {case_id: app1_cpu80_multi, trace: "1_4_1000000_80", split: consumed_transfer_diagnostic, archive_sha256: caedf179c5a031099daa803bfc2cc84596c7de2c6bd4937d15c4154436cecae0}
+data_semantics:
+  physical_nodes: [5, 6, 7, 8]
+  node_feature_template: node{node_id}_CPU_ALL_Idle%
+  target_anomaly_types: [cpu_contention]
+  commissioning_duration_seconds: 60
+  timestamp_policy: preserve_source_order_and_gaps_after_exact_adjacent_duplicate_collapse
+  minus_one_missing_policy: causal_forward_fill_from_strictly_prior_valid_node_value
+  unknown_interval_policy: exclude_from_metrics_but_never_from_detector_updates
+  labels_are_evaluator_and_offline_development_selector_only: true
+representations:
+  slow: causal_ewma_low_idle_alpha010
+  fast: one_sided_low_idle_level
+references:
+  - {arm_id: retained_ewma_system_stochastic, representation: causal_ewma_low_idle_alpha010, mechanism: stochastic_system_max_q99_eta005}
+  - {arm_id: retained_ewma_system_rolling, representation: causal_ewma_low_idle_alpha010, mechanism: rolling_system_max_512_q99}
+  - {arm_id: retained_ewma_mean_coverage, representation: causal_ewma_low_idle_alpha010, mechanism: battledim_frozen_stochastic_global_q99_eta005_p1}
+reference_parameters:
+  target_quantile: 0.99
+  system_target_quantile: 0.99
+  rolling_window_observations: 512
+  stochastic_eta: 0.05
+  stochastic_global_eta: 0.05
+parallel_mechanisms:
+  reset_page:
+    family: commissioning_q99_drift_subtracted_per_node_page
+    threshold_grid: [6.0, 8.0, 10.0, 12.0]
+    selection_representation: one_sided_low_idle_level
+    reset_after_system_alarm: true
+    factorial_representations: [one_sided_low_idle_level, causal_ewma_low_idle_alpha010]
+    factorial_reset_values: [true, false]
+  bounded_quantile:
+    family: cap_consecutive_upward_stochastic_quantile_updates
+    consecutive_update_cap_grid: [8, 16, 24, 28]
+    representation: causal_ewma_low_idle_alpha010
+    quantile: 0.99
+    eta: 0.05
+  rank_e_cusum:
+    family: rolling_empirical_rank_power_martingale_cusum
+    representation: causal_ewma_low_idle_alpha010
+    rolling_window_observations: 512
+    power: 0.05
+    threshold_grid: [10.0, 100.0, 1000.0, 10000.0]
+    reset_after_system_alarm: true
+    theoretical_guarantee_claimed: false
+selection:
+  fit_split: development
+  reset_page_candidate_rule: >-
+    require every development case system FPR <=3%, pooled development FPR <=2%, full interval
+    recall, and delay no worse than retained stochastic reference; rank by higher mean AUPRC then
+    lower pooled FPR then lower threshold.
+  maximum_each_case_system_fpr: 0.03
+  maximum_pooled_system_fpr: 0.02
+  minimum_interval_recall: 1.0
+  consumed_transfer_minimum_whole_case_wins: 3
+  minimum_aggregate_auprc_gain_over_each_reference: 0.03
+  require_aggregate_fpr_and_delay_noninferior_to_each_reference: true
+research_basis:
+  - title: E-detectors - a nonparametric framework for sequential change detection
+    url: https://arxiv.org/abs/2203.03532
+    consequence: test a CUSUM-style evidence accumulator but do not claim validity when empirical ranks are temporally dependent
+  - title: Sequential Multivariate Change Detection with Calibrated and Memoryless False Detection Rates
+    url: https://proceedings.mlr.press/v151/cobb22a.html
+    consequence: calibrate and report the operational any-node alarm at system level
+  - title: Quickest Change Detection With Controlled Sensing
+    url: https://doi.org/10.1109/JSAIT.2024.3362324
+    consequence: keep current observations causal and separate detection delay from future sensing-control work
+  - title: Quickest Change Detection in Adaptive Censoring Sensor Networks
+    url: https://arxiv.org/abs/1503.04999
+    consequence: only design paid local censoring or one-bit fusion after a central sequential statistic survives
+metrics:
+  - system_auprc_normalized_lift_and_prevalence
+  - system_false_positive_rate_interval_recall_detection_and_recovery_delay
+  - every_interval_paired_delay_against_each_retained_reference
+  - per_node_false_alarm_and_page_contribution_counts
+  - four_equal_time_blocks_per_case
+  - page_input_by_reset_factorial_and_threshold_contamination_counts
+boundaries:
+  all_six_trace_values_and_labels_are_consumed_development_data: true
+  result_cannot_confirm_generalization_or_reopen_the_failed_held_gate: true
+  mechanism_functions_receive_no_labels_or_future_values: true
+  current_observation_is_available_at_the_declared_detection_cut: true
+  state_resets_at_trace_and_evaluation_boundaries: true
+  cross_node_system_statistics_are_centralized_and_unpriced: true
+  no_distributed_role_radio_energy_latency_simulator_firmware_hardware_or_deployment_claim: true
+maximum_pilot_cost: six_consumed_traces_times_three_bounded_mechanism_families_single_thread_once
+output_json: outputs/p1r_exathlon/exathlon_sequential_root_cause_development_v1.json

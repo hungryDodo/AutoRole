@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T01:49:00-07:00"
+updated_at: "2026-09-04T02:32:22-07:00"
 status: ACTIVE
-phase: P1R_EXATHLON_HELD_TRANSFER_DIAGNOSED
+phase: P1R_EXATHLON_SEQUENTIAL_ROOT_CAUSE_READY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: d642b0f7cd30efc6df7e5b306afafc89f25464ee
+head_at_state_update: ebc50dc077c7ae6d0621b3a7ede180f4eb38fac5
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -456,32 +456,32 @@ unresolved_claims:
   - Whether process-local Spark telemetry exposes failure information that raw physical-node CPU idle omits.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Sequential evidence accumulation over causal local tail probabilities can remove isolated one-second delay losses while directly controlling the system alarm rate.
-    smallest_test: Compare robust multivariate CUSUM, e-process tail aggregation and the frozen stochastic max in one paired consumed-data matrix with a fixed FPR budget.
+    hypothesis: The held delay loss comes from feeding a slow EWMA score into a threshold that remains contaminated by persistent anomalies; fast one-sided scores plus a clean-reset repeated Page statistic should isolate both causes.
+    smallest_test: Cross fast versus slow representation and reset versus unreset Page state at one development-selected threshold, retaining all four factorial cells.
   - rank: 2
-    hypothesis: The remaining delay is caused by global max threshold adaptation rather than EWMA representation, because the representation ablation checks all pass.
-    smallest_test: Hold EWMA scores fixed and decompose alarm-threshold state, persistence and post-alarm reset under identical intervals.
+    hypothesis: Long anomaly runs self-raise the stochastic threshold; bounding consecutive upward updates can preserve AP without abandoning the retained causal calibration family.
+    smallest_test: Cross four predeclared update caps on the identical six traces and report AP, FPR, recall and censored delay without post-outcome selection on transfer traces.
   - rank: 3
-    hypothesis: A one-bit per-node tail/evidence message can reproduce the useful centralized max statistic with bounded cost before any role mechanism is necessary.
-    smallest_test: After selecting a sequential statistic on development-only data, replay an explicit paid OR/max aggregation against the centralized ceiling.
+    hypothesis: Strictly prior empirical ranks might provide magnitude-robust sequential evidence, but temporal dependence prevents claiming e-process or ARL validity without a new calibration argument.
+    smallest_test: Run a four-threshold empirical-rank power-martingale CUSUM diagnostic beside Page and bounded quantiles, explicitly retaining negative results and making no theorem claim.
 current_experiment:
-  id: exathlon-cpu-contention-held-four-trace-evaluation
-  stage: COMPLETED_STRICT_GATE_FAILED_DIAGNOSIS_ACTIVE
-  config: {path: configs/tasks/exathlon_cpu_contention_held_value_evaluation.yaml, sha256: 4658d395053945cc80b406e00086696d07986ebbcbc402bd6028fa139010c587}
-  result: {path: outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v2.json, status: retained, fresh: repaired_value_held_not_label_held}
+  id: exathlon-sequential-root-cause-development
+  stage: IMPLEMENTED_VALIDATED_PENDING_COMMITTED_RUN
+  config: {path: configs/tasks/exathlon_sequential_root_cause_development.yaml, sha256: a89d75274c45994b290b8b9d446cf3d36dd6d93207424450cdd9571f701b301a}
+  result: {path: outputs/p1r_exathlon/exathlon_sequential_root_cause_development_v1.json, status: not_run, fresh: false_all_values_and_labels_consumed}
   parent_result: outputs/p1r_exathlon/exathlon_system_robust_calibration_development_v1.json
   primary_question: >-
-    Which causal sequential statistic preserves the transferred AP/FPR improvement while removing
-    the one-second interval-delay losses under the same consumed-data evaluation semantics?
-  design_axes: [selected_system_stochastic, strong_node_and_system_controls, four_held_trace_values]
+    Is the held delay failure caused by score inertia, alarm-state reset, or anomaly contamination,
+    and which distinct causal mechanism deserves a genuinely new evaluation boundary?
+  design_axes: [reset_Page_fast_slow_factorial, bounded_quantile_contamination, empirical_rank_diagnostic]
   invariants:
-    - selection, representation, eta, controls and gate frozen before any large trace value download
-    - collapse only adjacent duplicate seconds with identical four-node payload; conflicts/backwards fail
-    - labels were already seen, so this is value-held transfer rather than fully fresh confirmation
-  maximum_pilot_cost: Four fixed official traces, one selected candidate plus strong controls, single threaded; no parameter tuning or learner.
+    - Page threshold is selected on app3/app5 only; app8/app9/app10/app1 are consumed transfer diagnostics
+    - all mechanisms share source rows, commissioning masks, interval labels, evaluator and three retained references
+    - empirical ranks are diagnostic only and do not carry e-process, independence or ARL guarantees
+  maximum_pilot_cost: Six already-local official traces, three bounded mechanism families, one thread, no learner, hardware or fresh evaluation.
   expected_decision: >-
-    Frozen decision is STOP: 1/4 strict whole-arm wins despite strong AP/FPR transfer. Preserve it,
-    research ARL-controlled sequential alternatives and compare distinct mechanisms in parallel.
+    Select at most one mechanism only if development qualification and consumed-transfer comparisons
+    survive all strong references; otherwise localize the failure and pivot before opening new data.
 latest_decisive_evidence_ids:
   - autorole-p1r-exathlon-cpu-contention-held-value-evaluation-v2-20260904
   - autorole-p1r-exathlon-system-robust-calibration-development-v1-20260904
@@ -496,5 +496,5 @@ evidence_index:
   expected_unique_contract_ids: 256
   expected_verified_artifacts: 663
 hard_blockers: []
-independent_work_available: [research_sequential_detection, build_parallel_consumed_data_mechanism_matrix, design_paid_one_bit_aggregation]
-next_action: Index and push the held STOP, survey primary sequential and distributed detection methods, then implement one paired consumed-data pilot comparing at most three distinct ARL/FPR-controlled mechanisms before any new evaluation boundary.
+independent_work_available: [run_paired_sequential_matrix, freeze_new_evaluation_boundary, design_paid_one_bit_aggregation]
+next_action: Commit and push the validated matrix, run it once from a clean committed HEAD, audit and index every positive and negative mechanism row, then freeze an unconsumed source or domain for the surviving mechanism.
