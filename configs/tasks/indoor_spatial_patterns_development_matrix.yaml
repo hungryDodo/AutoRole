@@ -1,0 +1,124 @@
+schema: autorole.indoor_spatial_patterns_development_matrix
+schema_version: 1
+id: indoor_spatial_patterns_development_matrix_v1
+date: 2026-09-04
+output_json: outputs/p1r_indoor/indoor_spatial_patterns_development_matrix_v1.json
+
+source:
+  boundary: configs/tasks/indoor_spatial_patterns_transfer_boundary.yaml
+  boundary_sha256: 59b48963fd0e32c036ac904b157d4a216bf2de0f56afe67bc8a7c7e7d0f00b39
+  fit_campaign: Sample00
+  validation_campaign: Sample01
+  held_deployment: [Sample02, Sample03, Sample04, Sample05]
+  held_opened: false
+  excluded: [Sample06, Sample07]
+
+task:
+  primary_channel: temperature_c
+  node_count: 13
+  native_period_seconds: 10
+  all_nodes_sense_every_native_sample: true
+  bin_aggregation: arithmetic_mean_of_complete_campaign_start_aligned_windows
+  discard_incomplete_trailing_native_rows: true
+  decision_cut: each_node_observes_its_current_local_bin_then_decides_report_or_no_report
+  delivery_model: reliable_single_collector_task_opportunity_ceiling
+  prediction_cut: after_same_bin_reports_arrive
+  target: current_complete_13_node_temperature_field
+  views:
+    five_minute: {native_rows_per_bin: 30, maximum_silence_bins: 24}
+    fifteen_minute: {native_rows_per_bin: 90, maximum_silence_bins: 8}
+  native_ten_second: readiness_only_not_in_mechanism_selection
+
+fit:
+  chronological_fractions:
+    model: [0.0, 0.5]
+    trigger: [0.5, 0.75]
+    arm_selection: [0.75, 1.0]
+  covariance_shrinkage: 0.15
+  minimum_variance: 1.0e-8
+  no_validation_or_held_parameter_fit: true
+
+matrix:
+  target_report_rate: 0.20
+  reference_selectors: [periodic_round_robin, geometry_static, information_static]
+  gate_reference_selectors: [periodic_round_robin, geometry_static]
+  event_selectors: [send_on_delta, model_innovation, model_innovation_heartbeat]
+  reference_decoders: [diagonal_received, full_received]
+  event_decoders: [diagonal_received, full_received, full_censored]
+  bootstrap: all_13_nodes_report_at_first_bin_excluded_from_steady_work_and_metrics
+  periodic_schedule: each_node_once_per_five_bins
+  static_schedule: exactly_13_reports_per_five_bins_across_three_frozen_nodes
+  heartbeat_physical_limit_seconds: 7200
+  all_decoders_replay_one_frozen_action_trace_per_selector: true
+  full_censored_method: sequential_truncated_gaussian_moment_match
+  full_censored_is_approximate: true
+  spatial_static_basis:
+    geometry_static: published_room_coordinates_greedy_kcenter
+    information_static: model_prefix_covariance_greedy_trace_reduction
+  information_static_is_development_saturation_diagnostic_not_transfer_gate: true
+  held_geometry_static_must_be_recomputed_from_published_LAB2_coordinates: true
+
+selection:
+  select_one_whole_reference_and_one_whole_event_arm_per_view_on_fit_arm_selection_only: true
+  gate_reference_excludes_LAB1_value_fitted_static_node_ids: true
+  objective: minimum_full_field_mse
+  candidate_must_not_exceed_reference_report_count: true
+  lexical_tie_break: true
+  validation_selects_no_parameter_or_arm: true
+
+metrics:
+  - full_field_mse_rmse
+  - own_unreported_mse_descriptive
+  - common_candidate_reference_unreported_mse
+  - reported_denominator
+  - report_count_rate_payload_and_frame_bytes
+  - scheduled_receive_opportunities
+  - report_burst_p95_max
+  - per_node_report_rate_range
+  - selection_change_rate
+  - unreported_age_mean_p95
+  - paired_24_hour_block_gain_interval
+
+decision:
+  minimum_full_field_gain: 0.15
+  minimum_common_unreported_gain: 0.15
+  require_positive_paired_interval_lower_bound: true
+  require_candidate_reports_not_greater: true
+  require_both_five_and_fifteen_minute_views: true
+  held_opening_requires_all_checks: true
+
+controls_after_primary_matrix:
+  transforms: [independent_node_circular_time_shift, fixed_node_value_remap]
+  purpose: separate_temporal_allocation_from_synchronous_spatial_or_identity_effects
+  may_not_select_or_retune_primary_arm: true
+
+claim_boundary:
+  supports_if_positive: development_task_opportunity_for_local_event_reporting
+  does_not_support:
+    - adaptive_sensing
+    - peer_radio_or_multihop_delivery
+    - measured_latency_or_energy
+    - role_specialization
+    - learner_or_firmware_or_hardware
+    - held_deployment_transfer_until_one_frozen_opening
+  RSSI_is_collector_star_strength_not_packet_delivery: true
+  cleaned_source_is_not_native_missingness_or_fault_evidence: true
+
+limits:
+  maximum_horizons: 2
+  maximum_selectors: 6
+  maximum_decoded_rows_per_phase_and_view: 15
+  numerical_threads: 1
+  no_open_sweep: true
+  no_held_access: true
+  no_training_hardware_or_ui: true
+
+literature_basis:
+  - url: https://jmlr.org/papers/v9/krause08a.html
+    consequence: include_train_covariance_information_static_and_geometry_static_controls
+  - url: https://doi.org/10.3390/s6010049
+    consequence: include_classic_send_on_delta_as_a_distinct_local_mechanism
+  - url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3864513/
+    consequence: decode_known_no_send_as_information_but_report_receive_window_cost_separately
+  - url: https://arxiv.org/abs/1502.03068
+    consequence: keep_stochastic_gaussian_trigger_as_a_successor_not_an_unbounded_first_sweep

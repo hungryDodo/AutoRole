@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T16:12:00-07:00"
+updated_at: "2026-09-04T17:02:00-07:00"
 status: ACTIVE
-phase: P1R_INDOOR_SPATIAL_DEVELOPMENT_READINESS
+phase: P1R_INDOOR_SPATIAL_DEVELOPMENT_MATRIX_FROZEN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: d3cf99c77068e61590ad2ab0dce81435d6e1f0eb
+head_at_state_update: 6a1f29a455910a55ddf8b254f1bc2819b075a2a4
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -227,6 +227,21 @@ research_basis:
       consequence: >-
         Pin each MAT by official bytes and SHA-256, acquire only Sample00/01, retain CC BY 4.0
         attribution and leave all held LAB2 values unopened until the final recipe is committed.
+    - title: Near-Optimal Sensor Placements in Gaussian Processes
+      url: https://jmlr.org/papers/v9/krause08a.html
+      consequence: >-
+        Include fit-covariance information placement as a static-saturation diagnostic, but exclude
+        LAB1 value-fitted node IDs from the transfer gate; keep a geometry-only static control.
+    - title: Send-On-Delta Concept, An Event-Based Data Reporting Strategy
+      url: https://doi.org/10.3390/s6010049
+      consequence: >-
+        Cross classic last-transmitted-value Send-on-Delta with model-innovation triggers instead of
+        attributing any improvement to a single hand-written event rule.
+    - title: Improving Estimation Performance in Networked Control Systems Applying Send-on-Delta
+      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3864513/
+      consequence: >-
+        Treat a known no-send interval as estimator information only when all receive opportunities
+        are made explicit; report its roughly fivefold slot/listener demand separately from bytes.
     - title: Intel Lab Data
       url: https://db.csail.mit.edu/labdata/labdata.html
       consequence: Treat coordinates as metres, connectivity as aggregate asymmetric sensitivity, and missing/truncated measurements as unverified source data.
@@ -278,7 +293,7 @@ research_basis:
 
 current_experiment:
   id: indoor-spatial-patterns-development-readiness-v1
-  stage: DEVELOPMENT_SCHEMA_UNITS_CLOCK_READY_FOR_BOUNDED_MATRIX
+  stage: MATRIX_FROZEN_BEFORE_SAMPLE01_DECISION_RUN
   hypothesis: >-
     Sample00/01 contain a structurally usable synchronous 13-node field and enough validation-visible
     opportunity to freeze a fair local event-reporting transfer without consulting LAB2 outcomes.
@@ -288,11 +303,11 @@ current_experiment:
     Sample02-05 values, timestamps, missingness and outcomes remain forbidden until the adapter, task,
     mechanisms, metrics, work and decision rule are committed.
   parallel_factors:
-    development_readiness: [mat_schema, timestamp_cadence, missingness, coordinates, node_identity]
-    task_views: [native_10_second, 5_minute, 15_minute]
-    mechanism_families: [periodic, oldest_age, local_event, local_expected_value]
-    decoder_families: [diagonal_hold, train_fit_spatial_state]
-    root_cause_controls: [time_shift, node_value_remap, common_mask]
+    task_views: [5_minute, 15_minute]
+    reference_selectors: [periodic_round_robin, geometry_static, information_static_diagnostic]
+    event_selectors: [send_on_delta, model_innovation, model_innovation_heartbeat_2_hours]
+    decoder_families: [diagonal_received, full_received, full_censored_approximate]
+    root_cause_controls: [independent_node_circular_time_shift, fixed_node_value_remap, common_unreported_mask]
   matched_baseline: >-
     A campaign-reset periodic reporter with the same all-sense schedule, decoder, exact report/byte
     budget and one collector. Geometry-aware static controls must not transfer fixed LAB1 node IDs.
@@ -306,8 +321,9 @@ current_experiment:
     Any held path is materialized, MAT structure cannot support an honest field denominator, or the
     validation action ceiling is static-saturated under matched decoders.
   maximum_pilot_cost: >-
-    Download and parse two development MAT files, run one bounded parallel mechanism matrix and controls.
-    No held LAB2 access, broad sweep, learner, firmware, hardware, BLE, PPK2 or UI implementation.
+    One 2-horizon, 6-selector, 15-decoded-row-per-phase matrix. Fit/model/trigger/arm selection use
+    three disjoint chronological Sample00 segments; Sample01 is decision-only. No held LAB2 access,
+    broad sweep, learner, firmware, hardware, BLE, PPK2 or UI implementation.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -340,7 +356,7 @@ independent_work_available:
   - sensorscope_structure_only_fallback_preflight
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Commit the strict loader and development-readiness facts. Freeze one bounded Sample00-fit/Sample01-
-  validation selector-by-decoder matrix at native, 5-minute and 15-minute views, including static-
-  saturation and time-shift/remap controls. Do not acquire or inspect Sample02-05 until that recipe,
-  whole-arm gate and no-retuning rule are committed.
+  Validate, commit and push the frozen development matrix. Sample01 has already been inspected for
+  readiness statistics, but no mechanism row has been selected from it; treat it as development
+  validation, not blind confirmation. Run the one clean-tree matrix, index it, and diagnose interactions
+  before deciding whether the still-unopened LAB2 deployment may be opened once.
