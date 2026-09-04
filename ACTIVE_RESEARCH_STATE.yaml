@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T04:17:24-07:00"
+updated_at: "2026-09-04T04:31:00-07:00"
 status: ACTIVE
 phase: P1R_ROOM_CLIMATE_MATCHED_LOGIT_CONTROL
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 169e0d89d34c8977a3ff0fa2ec57114dc2c44650
+head_at_state_update: d59f28fb24d4054aa86a2f8d4e9dd6899e0020ef
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -463,24 +463,24 @@ ranked_hypotheses:
     hypothesis: Transition-recall regression, not rank AP, may be the binding task failure even when adaptive reports are cheaper.
     smallest_test: Require the matched selector matrix to report transition recall, censored delay and transition/stable Brier alongside AP and work.
 current_experiment:
-  id: room-climate-reporting-timing-content-factorial
-  stage: COMPLETED_MATCHED_PAYLOAD_SUCCESSOR_REQUIRED
-  config: {path: configs/tasks/room_climate_reporting_timing_content_factorial.yaml, source_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3, source_tree: f621280ffeec53a79b56fb16769546adeba19c3e}
-  result: {path: outputs/p1r_room_climate/room_climate_reporting_timing_content_factorial_v1.json, sha256: 9f306d73fd98cfb7d14a85ba8197b0354e9ae6e65fcf4e7adc19af7b1aa66bfb, held_location_C_opened: false}
-  parent_result: outputs/p1r_room_climate/room_climate_native_reporting_matrix_v1.json
+  id: room-climate-matched-logit-selector-matrix
+  stage: IMPLEMENTED_PRE_RUN_VALIDATION
+  config: {path: configs/tasks/room_climate_matched_logit_selector_matrix.yaml, source_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3, source_tree: f621280ffeec53a79b56fb16769546adeba19c3e}
+  result: {path: outputs/p1r_room_climate/room_climate_matched_logit_selector_matrix_v1.json, status: pending, held_location_C_opened: false}
+  parent_result: outputs/p1r_room_climate/room_climate_reporting_timing_content_factorial_v1.json
   primary_question: >-
     Does native spatial occupancy sensing have real action opportunity, and can a causal budgeted
     mechanism exploit it across locations without data, timing, decoder or metric artifacts?
-  design_axes: [received_timing, payload_content, payload_alignment, local_likelihood_gate, cross_location_shift]
+  design_axes: [matched_logit_payload, static_schedule, page_schedule, confidence_schedule, innovation_schedule, transition_metrics]
   invariants:
     - location A measurements 1-40 fit and 41-60 validate; location B is development transfer
     - location C CSVs and floorplan remain undownloaded and unopened until A/B mechanisms are frozen
-    - all mechanisms share files, reset boundaries, native sensing schedule, causal cut, report budget and full-denominator evaluator
-    - sink features use only received sender, time and payload; suppressed opportunity identity is unavailable
-  maximum_pilot_cost: Locations A/B only, one thread, eight paired arms, no open sweep, simulator, firmware, hardware or visualization.
+    - all selectable mechanisms use the same fit-only local-logit payload, event decoder family, native schedule, causal cut and full denominator
+    - reports and payload bytes are gated work; sender switches remain diagnostic because no reconfiguration is modeled
+  maximum_pilot_cost: Locations A/B only, one thread, six matched payload arms plus two fixed-trace ablations, no open sweep, simulator, firmware, hardware or visualization.
   expected_decision: >-
-    Preserve the timing and local-logit signals, then test the logit schedule with a matched payload
-    control before deciding whether any adaptive mechanism merits a new frozen C boundary.
+    Determine whether innovation scheduling itself beats the strongest A31-40-selected whole
+    matched-logit control on both consumed A/B splits before freezing any held C boundary.
 latest_decisive_evidence_ids:
   - autorole-p1r-room-climate-reporting-timing-content-factorial-v1-20260904
   - autorole-p1r-room-climate-native-reporting-matrix-v1-20260904
@@ -497,4 +497,4 @@ evidence_index:
   expected_verified_artifacts: 667
 hard_blockers: []
 independent_work_available: [matched_logit_selector_factorial, transition_metric_audit, stronger_action_opportunity_diagnostic]
-next_action: Commit and push the timing/content evidence, then run one matched-logit payload selector factorial across all-report, periodic, innovation and confidence schedules before any C access.
+next_action: Commit and push the matched-logit implementation, execute it once from the clean commit, then audit full task, transition and work effects before any C access.

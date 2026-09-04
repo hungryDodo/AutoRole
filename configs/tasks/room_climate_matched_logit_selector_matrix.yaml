@@ -1,0 +1,103 @@
+schema: autorole.room_climate_matched_logit_selector_matrix
+schema_version: 1
+id: room_climate_matched_logit_selector_matrix_v1
+date: 2026-09-04
+output_json: outputs/p1r_room_climate/room_climate_matched_logit_selector_matrix_v1.json
+
+question: >-
+  When every selectable arm transmits the same fit-only homogeneous local occupancy logit, does
+  local innovation scheduling still beat strong static and analytic schedules on consumed A/B
+  Room Climate data at no more reporting work and without worse transition behavior?
+
+parent:
+  result: outputs/p1r_room_climate/room_climate_reporting_timing_content_factorial_v1.json
+  sha256: 9f306d73fd98cfb7d14a85ba8197b0354e9ae6e65fcf4e7adc19af7b1aa66bfb
+  evidence_id: autorole-p1r-room-climate-reporting-timing-content-factorial-v1-20260904
+  reporting_config: configs/tasks/room_climate_native_reporting_matrix.yaml
+  reporting_config_sha256: b23cecd69b9b9d5b8518733e92abb3b23577ef1690eecf67989cf86581e13fd7
+
+source:
+  dataset_id: room_climate
+  repository_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3
+  development_locations: [A, B]
+  held_location_C_opened: false
+
+split:
+  model_fit: {location: A, measurement_ids: "1-30"}
+  mechanism_select: {location: A, measurement_ids: "31-40"}
+  validation: {location: A, measurement_ids: "41-60"}
+  development_transfer: {location: B, measurement_ids: "1-44"}
+  held_evaluation: {location: C, measurement_ids: "1-40", opened: false}
+
+causal_semantics:
+  local_model: shared_homogeneous_fit_only_without_node_or_location_identity
+  local_cut: current_own_sample_plus_prior_own_state_only
+  payload: one_float32_local_occupancy_logit
+  sink_cut: received_sender_time_and_payload_only
+  suppressed_opportunity_identity_visible: false
+  full_denominator: every_native_row
+  reset: every_complete_measurement_file
+
+budget:
+  maximum_report_fraction_per_node: 0.25
+  token_bucket_capacity_reports: 4.0
+  token_accrual_per_native_node_opportunity: 0.25
+  comparison_payload_bytes: 4
+  gated_work_axes: [source_sensor_reads, reports, payload_bytes]
+  reporter_switches_are_diagnostic_not_work: true
+  rationale: >-
+    These are independent single-hop sends with no role, slot, route, or model reassignment. A
+    sender-ID change has no additional modeled resource beyond the report and payload already paid.
+
+mechanisms:
+  matched_payload_arms:
+    - all_report_logit
+    - fit_priority_logit
+    - periodic_logit
+    - page_logit
+    - local_logit_confidence
+    - local_logit_innovation
+  strong_control_candidates:
+    - fit_priority_logit
+    - periodic_logit
+    - page_logit
+    - local_logit_confidence
+  candidate: local_logit_innovation
+  schedule_selection: A31_to_40_only
+  page: {ewma: 0.08, persistence: 0.96}
+  fixed_parent_thresholds: true
+  ablations: [innovation_timing_only, innovation_payload_reverse]
+
+model:
+  family: deterministic_group_balanced_ridge_logistic
+  local_features: [standardized_current, absolute_previous_delta, page_state, state_space_residual]
+  maximum_fit_rows_per_measurement: 1024
+  ridge: 0.01
+  local_evidence_ridge: 0.01
+  maximum_iterations: 30
+  convergence_tolerance: 0.0000001
+  probability_clip: [0.000001, 0.999999]
+  threshold_grid: [0.2, 0.8, 0.02]
+
+evaluation:
+  primary: measurement_macro_average_precision
+  secondary: [macro_brier, transition_region_brier, stable_region_brier, transition_recall, censored_delay]
+  transition_horizon_seconds: 60.0
+  bootstrap_seed: 9042060
+  paired_resamples: 5000
+  compare_complete_whole_arms: true
+
+decision:
+  minimum_relative_macro_ap_gain: 0.05
+  require_both_consumed_validation_and_transfer: true
+  require_paired_interval_lower_above_zero: true
+  require_reports_and_payload_nonincrease: true
+  require_transition_recall_noninferiority: true
+  require_transition_region_brier_nonincrease: true
+  passing_result_only_freezes_a_new_held_C_boundary: true
+  this_run_never_opens_location_C: true
+
+limits:
+  numerical_threads: 1
+  no_location_C_access: true
+  no_open_sweep_simulator_firmware_radio_hardware_or_visualization: true

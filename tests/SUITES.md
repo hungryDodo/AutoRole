@@ -136,6 +136,12 @@ suppressed native opportunity cannot leak its node or value to the sink, retain 
 payload ablations, and compare Page, periodic, local-logit innovation, and local-logit confidence
 mechanisms on one full-denominator A/B roster. Location C remains unopened.
 
+The matched-logit selector tests hold the fit-only homogeneous local-logit payload and event decoder
+family fixed while crossing all-report, fit-priority, periodic, Page, confidence, and innovation
+schedules. They preserve parent thresholds, select static schedule parameters on A31-40 only, score
+every native A/B row, and treat sender changes as a diagnostic rather than an invented single-hop
+resource cost. Location C remains unopened until a later boundary is explicitly frozen.
+
 The Exathlon CPU-contention tests cross five frozen causal CPU-idle representations with the same
 eight calibration mechanisms on two source-pinned small traces. They lock class-prevalence-adjusted
 signal metrics, same-cut comparisons, task-signal versus calibration decisions, and a non-writing
