@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T04:31:00-07:00"
+updated_at: "2026-09-04T04:39:19-07:00"
 status: ACTIVE
-phase: P1R_ROOM_CLIMATE_MATCHED_LOGIT_CONTROL
+phase: P1R_ROOM_CLIMATE_EVENT_CODE_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: d59f28fb24d4054aa86a2f8d4e9dd6899e0020ef
+head_at_state_update: bdc0ba0fd00575061e5746575fa56795777f8cd0
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
@@ -21,10 +21,10 @@ active_thesis: >-
   recall and zero delay on the consumed development pair. Peer protection preserves more ranking
   but misses system FPR, while frozen unreset Page/CUSUM collapses. A six-trace root-cause matrix
   identifies alarm-state carryover and EWMA inertia. Room Climate then exposed asynchronous native
-  sensing and a legal received-timing signal: fixed Page timing-only reached AP 0.6670/0.7194 on
-  consumed A/B versus periodic timing 0.3569/0.4017. A fit-only homogeneous local-logit innovation
-  arm reached 0.8153/0.8341 with 11.9%/9.7% reports, but it changed both schedule and payload versus
-  the raw-content periodic control. The next root cause is a matched local-logit selector factorial.
+  sensing and a legal received-timing signal. Under matched local-logit payloads, sparse innovation
+  used 26.9%/38.0% fewer reports than Page but changed AP by only -0.49%/+2.04% on A/B and failed
+  transition recall and Brier. Lower thresholds restore A transitions but expose B content shift.
+  The active root cause is to separate stable timing, transition coverage and payload semantics.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -448,41 +448,40 @@ rejected_claims:
   - Independence-adjusted peer thresholds alone control dependent any-node false alarms; observed peer-EWMA system FPR is 2.751%.
   - A frozen unreset Page/CUSUM statistic repairs nonstationary CPU-contention monitoring; its system FPR is 96.07% and recovery delay 1593.5 s.
 unresolved_claims:
-  - Whether the commissioning-fit reset-fast Page mechanism transfers beyond consumed Exathlon CPU contention.
   - Whether unseen Room Climate location C contains causal budgeted-sensing headroom after A/B-only selection.
   - Whether a surviving centralized system statistic can later be reproduced through bounded paid messages without losing its advantage.
   - Whether process-local Spark telemetry exposes failure information that raw physical-node CPU idle omits.
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Local-logit innovation wins because task-aware sparse timing and content interact, not merely because supervised logits replace raw climate payloads.
-    smallest_test: Cross all-report, periodic, innovation and confidence schedules using the identical local-logit payload, decoder family, A/B rows and token budget.
+    hypothesis: A compact trigger-type and direction event code preserves transferable timing while avoiding the location-shifted magnitude that harms low-threshold innovation on B.
+    smallest_test: Cross periodic, priority, Page, innovation and Page-or-innovation schedules under an identical one-byte event code and matched report-token budgets.
   - rank: 2
-    hypothesis: The B transfer gain is carried mostly by received-event timing while A uses both timing and temperature/humidity content.
-    smallest_test: Preserve exact report traces while crossing timing-only, content-state and aligned/reversed payload views; report both split effects without post-outcome selection.
+    hypothesis: A fit-only local transition-hazard gate can recover transition recall without sending domain-sensitive logit magnitude.
+    smallest_test: Add one class-balanced causal hazard model to the same event-code matrix and require transition as well as full-stream metrics.
   - rank: 3
-    hypothesis: Transition-recall regression, not rank AP, may be the binding task failure even when adaptive reports are cheaper.
-    smallest_test: Require the matched selector matrix to report transition recall, censored delay and transition/stable Brier alongside AP and work.
+    hypothesis: The task is a rate-quality Pareto problem rather than a dominance problem, with distinct sparse-stable and dense-transition operating points.
+    smallest_test: Compare frozen mechanisms at matched 10%, 16% and 25% report budgets and retain whole-arm AP, Brier, transition recall and work vectors.
 current_experiment:
-  id: room-climate-matched-logit-selector-matrix
-  stage: IMPLEMENTED_PRE_RUN_VALIDATION
-  config: {path: configs/tasks/room_climate_matched_logit_selector_matrix.yaml, source_commit: f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3, source_tree: f621280ffeec53a79b56fb16769546adeba19c3e}
-  result: {path: outputs/p1r_room_climate/room_climate_matched_logit_selector_matrix_v1.json, status: pending, held_location_C_opened: false}
+  id: room-climate-event-code-selector-factorial
+  stage: ROOT_CAUSE_RESEARCH_AND_DESIGN
+  config: {path: configs/tasks/room_climate_matched_logit_selector_matrix.yaml, source_commit: bdc0ba0fd00575061e5746575fa56795777f8cd0, source_tree: 9ac2f8885f7383b27452b4933c19ba78b8b6182f}
+  result: {path: outputs/p1r_room_climate/room_climate_matched_logit_selector_matrix_v1.json, status: gate_failed_retained, sha256: e52cd61b030e0707d2cd6741757a050357af5061605b447aade61ec5e70f7c23, held_location_C_opened: false}
   parent_result: outputs/p1r_room_climate/room_climate_reporting_timing_content_factorial_v1.json
   primary_question: >-
     Does native spatial occupancy sensing have real action opportunity, and can a causal budgeted
     mechanism exploit it across locations without data, timing, decoder or metric artifacts?
-  design_axes: [matched_logit_payload, static_schedule, page_schedule, confidence_schedule, innovation_schedule, transition_metrics]
+  design_axes: [shared_event_code, matched_rate_budgets, periodic, priority, page, innovation, union, causal_transition_hazard]
   invariants:
     - location A measurements 1-40 fit and 41-60 validate; location B is development transfer
     - location C CSVs and floorplan remain undownloaded and unopened until A/B mechanisms are frozen
-    - all selectable mechanisms use the same fit-only local-logit payload, event decoder family, native schedule, causal cut and full denominator
+    - all selectable mechanisms use the same fit-only event-code payload, decoder family, native schedule, causal cut, rate budget and full denominator
     - reports and payload bytes are gated work; sender switches remain diagnostic because no reconfiguration is modeled
-  maximum_pilot_cost: Locations A/B only, one thread, six matched payload arms plus two fixed-trace ablations, no open sweep, simulator, firmware, hardware or visualization.
+  maximum_pilot_cost: Locations A/B only, one thread, at most seven predeclared selector families across three matched rates, no C, open sweep, simulator, firmware, hardware or visualization.
   expected_decision: >-
-    Determine whether innovation scheduling itself beats the strongest A31-40-selected whole
-    matched-logit control on both consumed A/B splits before freezing any held C boundary.
+    Determine whether transferable received timing plus a compact event code resolves the observed
+    stable-region, transition and cross-location conflict before freezing any held C boundary.
 latest_decisive_evidence_ids:
-  - autorole-p1r-room-climate-reporting-timing-content-factorial-v1-20260904
+  - autorole-p1r-room-climate-matched-logit-selector-matrix-v1-20260904
   - autorole-p1r-room-climate-native-reporting-matrix-v1-20260904
   - autorole-p1r-room-climate-source-readiness-v1-20260904
   - autorole-p1r-exathlon-sequential-root-cause-development-v1-20260904
@@ -492,9 +491,9 @@ latest_decisive_evidence_ids:
   - autorole-p1r-exathlon-robust-quantile-exploratory-v1-20260904
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 311
-  expected_unique_contract_ids: 260
-  expected_verified_artifacts: 667
+  expected_records_after_checkpoint: 312
+  expected_unique_contract_ids: 261
+  expected_verified_artifacts: 668
 hard_blockers: []
-independent_work_available: [matched_logit_selector_factorial, transition_metric_audit, stronger_action_opportunity_diagnostic]
-next_action: Commit and push the matched-logit implementation, execute it once from the clean commit, then audit full task, transition and work effects before any C access.
+independent_work_available: [event_code_selector_factorial, transition_hazard_fit, matched_rate_pareto_audit]
+next_action: Commit and push the matched-logit evidence, research task-aware event coding, then implement one paired event-code matrix that tests distinct mechanisms and root causes before any C access.
