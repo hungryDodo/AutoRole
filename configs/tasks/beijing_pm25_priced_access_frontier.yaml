@@ -1,0 +1,128 @@
+schema: autorole.beijing_pm25_priced_access_frontier
+schema_version: 1
+id: beijing_pm25_priced_access_frontier_v1
+date: 2026-09-04
+output_json: outputs/p1r_beijing/beijing_pm25_priced_access_frontier_v1.json
+
+question: >-
+  Does the continuous Beijing event-estimation signal survive a homogeneous shared trigger,
+  explicit native-missingness messages, fixed access timing, frame overhead, control traffic and
+  receiver-listening accounting, and which access failure mechanism destroys it?
+
+parent:
+  result: outputs/p1r_beijing/beijing_pm25_continuous_event_frontier_v1.json
+  sha256: 79f86953a905d9a4090a2217b10c3db446a5bcac5cc17325bf6efece9100c856
+  decision: CAUSAL_EVENT_ESTIMATION_HEADROOM_PRESENT__PRICE_AVAILABILITY_AND_SHAPE_BURSTS
+
+source:
+  dataset_id: beijing_air_quality
+  archive_relative_to_data_root: beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip
+  model_fit: ["2013-03-01T00:00:00", "2014-03-01T00:00:00"]
+  mechanism_fit: ["2014-03-01T00:00:00", "2014-09-01T00:00:00"]
+  mechanism_select: ["2014-09-01T00:00:00", "2015-03-01T00:00:00"]
+  consumed_audit: ["2015-03-01T00:00:00", "2016-03-01T00:00:00"]
+  reserved_evaluation: ["2016-03-01T00:00:00", "2017-03-01T00:00:00"]
+  reserved_evaluation_opened: false
+
+task:
+  target: one_hour_ahead_normalized_pm25_at_every_observed_target_station
+  time_axis: every_native_hour_without_complete_block_filtering
+  split_reset: one_charged_bootstrap_at_each_declared_interval_start
+  current_missingness: pm25_read_missing_but_mcu_and_radio_available_for_one_byte_status
+  target_missingness: excluded_only_from_that_station_hour_denominator
+  all_available_nodes_sense_each_hour: true
+  shared_trigger_model: one_train_fitted_scalar_AR1_weight_bias_variance_and_rate_threshold
+  sink_estimator: same_train_fitted_full_VAR1_Kalman_decoder_for_every_arm
+  pm25_quantum_ug_m3: 0.1
+
+model:
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 1.0e-6
+  state_space: train_fitted_VAR1_with_partial_observation_Kalman_update
+
+logical_access:
+  reliable_direct_star: true
+  fixed_node_slots: 12
+  frame_overhead_bytes: 9
+  measurement_payload_bytes: 2
+  missing_status_payload_bytes: 1
+  bid_payload_bytes: 1
+  grant_payload_bytes: 2
+  grant_encoding: one_broadcast_12_bit_node_mask
+  status_semantics: >-
+    In a fixed node slot, a missing PM2.5 read sends one explicit status byte, an event sends a
+    measurement, and an available non-event sends nothing. With reliable direct delivery the sink
+    can distinguish informative silence from source missingness.
+  listener_accounting: receiver_slot_node_units_not_energy
+  byte_accounting: payload_plus_fixed_overhead_per_attempted_frame
+  collision_semantics: collided_attempts_charge_sender_bytes_and_listening_but_deliver_no_payload
+
+matrix:
+  references:
+    - periodic_k3_slots
+    - static_k3_slots
+    - covariance_blind_k3_grant
+    - covariance_available_k3_probe_grant
+  candidate_selection_pool:
+    - shared_r10_status_slots
+    - shared_r16_status_slots
+    - shared_r25_status_slots
+  diagnostics:
+    - shared_r16_status_received_slots
+    - shared_r16_blind_received_slots
+    - shared_r16_blind_assume_silence_slots
+    - shared_r25_status_received_slots
+    - shared_r25_blind_received_slots
+    - shared_r25_blind_assume_silence_slots
+    - shared_r16_status_rotate3
+    - shared_r25_status_rotate3
+    - shared_r16_status_bid_cap3
+    - shared_r25_status_bid_cap3
+    - shared_r16_status_timer32_unique
+    - shared_r25_status_timer32_unique
+    - shared_r25_status_timer32_collision
+  expected_rows: 20
+  all_arms_run_on_identical_splits_decoder_denominators_and_sensing: true
+
+selection:
+  static_subset: inherited_from_parent_train_fit
+  reference: minimum_validation_full_field_mse_whole_arm
+  candidate: >-
+    minimum_validation_full_field_mse_among_candidates_with_tx_frame_bytes_and_total_listener_slots
+    not_above_the_selected_reference
+  ties: lexical_arm_name
+  no_consumed_outcome_reselection: true
+
+decision:
+  minimum_full_field_relative_gain: 0.15
+  minimum_unreported_cell_relative_gain: 0.15
+  minimum_explicit_availability_contribution: 0.05
+  minimum_informative_silence_contribution: 0.10
+  require_paired_daily_interval_lower_above_zero: true
+  require_tx_frame_bytes_not_above_reference: true
+  require_rx_frame_bytes_not_above_reference: true
+  require_total_listener_slots_not_above_reference: true
+  require_maximum_node_tx_frames_not_above_reference: true
+  require_delay_p95_not_above_reference: true
+  require_zero_collisions: true
+  outcome: >-
+    A passing consumed-data result establishes a shared-trigger, explicit-availability logical
+    access frontier. It remains exploratory and does not establish lossy radio, measured airtime
+    or energy, finite-hop collaboration, autonomous roles, a learned policy, firmware or fresh-test
+    performance.
+
+research_exclusions:
+  stochastic_gaussian_trigger: >-
+    Deferred because published multi-sensor symmetric/closed-loop triggers require each sensor to
+    share estimator information; applying the single-sensor update here would silently add global
+    state or synchronization traffic.
+  arbitrary_hourly_cap: >-
+    Retained only as a diagnostic because twelve tiny frames per source hour are not a physical
+    capacity claim without a concrete radio time mapping.
+
+limits:
+  numerical_threads: 1
+  consumed_data_only: true
+  no_reserved_year_access: true
+  no_packet_loss_retries_multihop_energy_role_learner_firmware_hardware_or_deployment_claim: true

@@ -12,6 +12,7 @@ UNIT_TESTS := \
 	tests/test_data_types.py \
 	tests/test_beijing_pm25_opportunity.py \
 	tests/test_beijing_pm25_event_frontier.py \
+	tests/test_beijing_pm25_access.py \
 	tests/test_room_climate_source.py \
 	tests/test_room_climate.py \
 	tests/test_room_climate_reporting.py \
