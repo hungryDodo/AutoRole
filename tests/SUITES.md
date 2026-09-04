@@ -327,6 +327,13 @@ trace. The explicit matrix uses only consumed October-December data and a measur
 counterfactual route task; source broadcasts and report payloads are simulated protocol actions,
 not recorded multihop traffic or measured RX, latency, energy, BLE, deployment, or hardware.
 
+The receiver-driven FlockLab unit tests lock current local reception, prioritized fallback,
+dummy-listener and duplicate-forwarding controls, retry capacity, receiver-correlation rotation,
+the exact 32-probe plans, consumed-data boundaries, and a non-writing CLI. The explicit pilot
+pairs native simultaneous first-hop receptions with cyclically aligned relay sender slots; it is
+an exploratory task/work decomposition, not recorded multihop traffic or a measured contention,
+airtime, energy, BLE, deployment, role, firmware, or hardware result.
+
 The December KL-UCB+ confirmation's official outer-file identity, pre-frozen 24-node roster,
 scientific gate, and non-opening structure-preflight dry run are unit tests in
 `test_flocklab_fresh_source.py`. The real archive preflight is an integration check added only

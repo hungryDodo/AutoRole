@@ -76,6 +76,7 @@ UNIT_TESTS := \
 	tests/test_p1r_flocklab_rotating_opportunity.py \
 	tests/test_p1r_flocklab_two_stage_probe.py \
 	tests/test_p1r_flocklab_packet_semantics.py \
+	tests/test_p1r_flocklab_opportunistic.py \
 	tests/test_p1r_flocklab_online_feedback.py \
 	tests/test_p1r_opportunity_pair_replay.py \
 	tests/test_p1_semantic_contracts.py \

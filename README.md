@@ -103,6 +103,12 @@ The native FlockLab packet-semantics matrix has a non-writing readiness check:
 .venv/bin/python scripts/data/run_p1r_flocklab_packet_semantics.py --dry-run
 ```
 
+The receiver-driven native-packet pilot is also explicit and non-writing by default:
+
+```bash
+.venv/bin/python scripts/data/run_p1r_flocklab_opportunistic.py --dry-run
+```
+
 Raw evidence is not uploaded by ordinary Git synchronization. Back it up separately before
 removing the ignored stores.
 

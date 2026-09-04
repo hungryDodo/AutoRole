@@ -1,0 +1,85 @@
+schema: autorole.flocklab_native_opportunistic_forwarding_pilot.v1
+task_id: flocklab_native_opportunistic_forwarding_pilot_v1
+base_config: configs/tasks/flocklab_native_packet_semantics_matrix.yaml
+output_json: outputs/p1r_flocklab/flocklab_native_opportunistic_forwarding_pilot_v1.json
+
+source:
+  platform: sky
+  fit_month: 2019-07
+  history_month: 2019-10
+  mechanism_selection_month: 2019-11
+  consumed_pilot_month: 2019-12
+  retained_tests: {2019-07: 223, 2019-10: 130, 2019-11: 108, 2019-12: 100}
+  packet_stream_length: 100
+
+task:
+  semantics: measured_broadcast_receiver_set_then_counterfactual_relay_to_sink_forward
+  prefix_packets: 32
+  suffix_packets: 68
+  payload_bytes: 8
+  second_hop_alignment_offsets: [0, 5, 10, 15, 20, 25]
+  simultaneous_native_boundary: source_to_candidate_receivers_only
+  separate_sender_slot_boundary: relay_to_sink_bits_are_cyclically_aligned_counterfactuals
+
+mechanisms:
+  candidate_sizes: [1, 2, 3]
+  matched_priority_estimators: [historical_prior, uniform_32, selected_two_stage_32]
+  selected_two_stage: {initial_count: 2, score_mode: variance_incidence, focus_width: 3, prior_strength: 0.0}
+  frozen_primary_candidate: selected_two_stage_32_receiver_priority_k2
+  matched_reference: selected_two_stage_32_receiver_priority_k1
+  secondary_candidate: selected_two_stage_32_receiver_priority_k3
+  fixed_fit_control: per_source_priority_permutation_minimum_mean_loss_on_2019_11
+  controls:
+    - k1_anchored_fallback_k2_k3
+    - dummy_listener_k2_k3
+    - deterministic_round_robin_k2_k3
+    - optimistic_duplicate_forwarding_k2_k3
+    - static_single_route_retry_k2_k3
+    - independent_receiver_suffix_rotation
+  diagnostics:
+    - full_prefix_320_priority_k1_k2_k3
+    - exact_suffix_priority_k1_k2_k3
+    - per_packet_both_hop_oracle_k3
+
+work:
+  probe_transmissions: 32
+  route_command_link_hops_per_source: 2
+  block_ack_link_hops_per_source: 2
+  source_task_transmissions: 1088
+  relay_forward_capacity: 1088
+  candidate_listen_windows_per_k: {1: 1088, 2: 2176, 3: 3264}
+  sink_listen_windows_priority: 1088
+  route_command_candidate_id_bytes_per_k: {1: 16, 2: 32, 3: 48}
+  perfect_priority_suppression_is_modeled_not_measured: true
+  physical_frame_airtime_energy_and_collision_are_unaccounted: true
+
+evaluation:
+  chronological_cases: 6
+  minimum_task_improvement: 0.05
+  minimum_case_wins: 5
+  require_positive_paired_block_interval: true
+  primary_requires_exact_common_tx_capacity: true
+  resource_admission_requires_no_worse_all_work_axes: true
+  open_fresh_month_after_consumed_pilot: false
+
+information_boundary:
+  all_months_are_consumed_exploratory_data: true
+  december_was_inspected_during_engineering_screen: true
+  retained_run_is_confirmatory_or_fresh: false
+  current_source_packet_reception_is_local_to_each_candidate: true
+  selected_forwarder_uses_only_predeclared_priority_and_current_own_reception: true
+  current_untransmitted_second_hop_outcomes_visible: false
+  second_hop_streams_are_reused_per_source_link_templates_not_a_joint_network_timeline: true
+  full_prefix_320_is_accounted_or_admission_eligible: false
+  exact_suffix_and_per_packet_oracles_are_causal: false
+  independent_rotation_preserves_each_edge_suffix_marginal: true
+  recorded_real_multihop_traffic: false
+  january_or_later_opened: false
+  learner_simulator_firmware_hardware_used: false
+
+primary_sources:
+  exor: https://doi.org/10.1145/1090191.1080108
+  orw: https://doi.org/10.1145/2185677.2185731
+  packet_correlation: https://www.usenix.org/conference/nsdi10-0/exploring-link-correlation-efficient-flooding-wireless-sensor-networks
+  link_estimation: https://www2.eecs.berkeley.edu/Pubs/TechRpts/2003/6239.html
+  flocklab_dataset: https://zenodo.org/records/3731498
