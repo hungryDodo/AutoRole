@@ -44,7 +44,10 @@ def test_frozen_boundary_has_unopened_location_c() -> None:
     boundary = load_boundary()
     assert boundary["source"]["commit"] == "f26ea405fbaa7e72c71bcb356ce598b16e6a8ea3"
     assert boundary["source"]["tree"] == "f621280ffeec53a79b56fb16769546adeba19c3e"
-    assert boundary["source"]["project_prior_use"]["values_or_labels_opened_by_autorole"] is False
+    prior = boundary["source"]["project_prior_use"]
+    assert prior["values_or_labels_opened_by_autorole_before_metadata_freeze"] is False
+    assert prior["development_locations_opened_after_metadata_freeze"] == ["A", "B"]
+    assert prior["held_location_C_opened"] is False
     assert boundary["acquisition_boundary"]["development_open"]["forbidden"] == [
         "location_C_CSVs",
         "floorplan_C",

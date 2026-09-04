@@ -2,7 +2,8 @@ schema: autorole.room_climate_native_event_boundary
 schema_version: 1
 id: room_climate_native_event_boundary_v1
 date: 2026-09-04
-stage: metadata_frozen_before_value_acquisition
+stage: development_schema_audited_before_mechanism_execution
+readiness_output_json: outputs/p1r_room_climate/room_climate_source_readiness_v1.json
 
 question: >-
   Do spatially separated homogeneous room-climate nodes contain enough changing, causal task
@@ -35,7 +36,9 @@ source:
     repository_search: absent_before_this_freeze
     local_dataset_search: absent_before_this_freeze
     experiment_index_search: absent_before_this_freeze
-    values_or_labels_opened_by_autorole: false
+    values_or_labels_opened_by_autorole_before_metadata_freeze: false
+    development_locations_opened_after_metadata_freeze: [A, B]
+    held_location_C_opened: false
 
 source_structure:
   location_A: {directory: datasets-location_A, measurements: 60, role: fit_and_validation}
@@ -81,15 +84,20 @@ split:
   normalization: fit_location_A_measurements_1_to_40_only
 
 task:
-  primary: online_binary_occupancy_state_and_transition_detection
+  primary: online_binary_occupancy_state_and_transition_detection_with_adaptive_reporting
   inputs: [temperature, humidity]
   excluded_inputs: [light_1, light_2, occupancy, activity, door, window, file_identity, location_identity]
   consumer: one_logical_sink
+  native_schedule: >-
+    Rows are asynchronous sensor arrivals, not simultaneous all-node samples. The source-fixed node
+    at row t senses its current value; a local policy may decide whether to report that value. No
+    mechanism may choose another node or fabricate a simultaneous value.
   decision_cut: >-
-    At time t a selector may use only values explicitly sampled by t, messages delivered by t,
-    past decisions and fit-only parameters; current unselected values and current/future labels are forbidden.
-  output_cut: current_time_after_selected_samples_arrive
-  full_denominator: every_valid_aligned_time_in_every_included_measurement
+    At row t the scheduled node may use its current local temperature/humidity, its own past state,
+    past delivered feedback and fit-only parameters to report or suppress. It may not use other
+    nodes' current values, current/future labels or future schedule outcomes.
+  output_cut: current_native_row_after_the_optional_report_arrives
+  full_denominator: every_native_row_in_every_included_measurement
   auxiliary_diagnostics:
     - occupancy_transition_detection_delay_and_false_alarm_rate
     - per_location_and_per_node_effects
@@ -101,7 +109,7 @@ root_cause_matrix:
   shared_invariants:
     - identical raw files and reset boundaries
     - identical fit and validation labels
-    - identical causal cut and sampled-node budget
+    - identical source-native asynchronous sensing schedule, causal cut and report budget
     - identical sink classifier family and evaluator
     - identical random seeds and complete-case denominator
   data_and_task_axes:
@@ -112,22 +120,22 @@ root_cause_matrix:
   mechanism_families:
     - id: fit_best_fixed_node
       role: strongest_static_reference
-      description: Select one node on fit data and never switch.
+      description: Give one fit-selected node fixed report priority under the same exact row budget.
     - id: periodic_round_robin
       role: matched_action_baseline
-      description: Rotate nodes without observing outcomes under the same sample/report budget.
+      description: Report source-scheduled rows periodically without observing values or outcomes.
     - id: reset_fast_page_innovation
       role: sequential_change_mechanism
       description: Reset per measurement; use fit-scaled causal temperature/humidity innovation.
     - id: state_space_information_gain
       role: uncertainty_mechanism
-      description: Fit a causal state-space predictor and select maximum posterior information gain.
+      description: Report when the scheduled node has high fit-scaled posterior uncertainty or innovation.
     - id: direct_recurrent_selector
       role: matched_direct_control
-      description: Bounded recurrent selector with the same causal history, actions and update rate.
+      description: Bounded recurrent reporter with the same local causal history, report action and update rate.
     - id: outcome_aware_action_oracle
       role: illegal_opportunity_ceiling
-      description: Evaluator-only per-time selection; never admission eligible or a training target.
+      description: Evaluator-only report choice under the exact budget; never admission eligible or a training target.
   attribution_factorial:
     - reset_versus_unreset_sequential_state
     - dynamic_selector_versus_fixed_selector_under_same_decoder
@@ -145,9 +153,11 @@ metrics:
   report_effects: [absolute_difference, relative_difference, paired_measurement_interval]
 
 budgets:
-  pilot_selected_nodes_per_time: [1]
-  later_only_if_pilot_survives: [2, fractional_sampling]
-  requested_axes: [sensor_reads, report_count, payload_bytes, selection_switches]
+  source_sensing_schedule_is_fixed: true
+  pilot_report_fraction_per_measurement: 0.25
+  exact_budget_enforcement: causal_quota_with_no_future_values_or_labels
+  later_only_if_pilot_survives: [report_fraction_0.5, burst_budget]
+  requested_axes: [source_sensor_reads, report_count, payload_bytes, reporter_switches]
   forbidden_claims: [measured_radio_energy, BLE_latency, relay_cost, physical_packet_loss]
 
 decision_rules:
@@ -155,8 +165,8 @@ decision_rules:
     Stop this source before mechanism claims if alignment, label consistency, usable transition
     count or complete-case coverage cannot support the frozen full denominator.
   task_saturated: >-
-    If the outcome-aware action oracle improves the strongest fixed node by less than 5% on both
-    validation and development transfer, close dynamic node selection for this task.
+    If the outcome-aware report oracle improves the strongest equal-budget static reporter by less
+    than 5% on both validation and development transfer, close adaptive reporting for this task.
   pilot_support: >-
     A legal causal mechanism must improve the validation-selected whole fixed/direct reference by
     at least 5% on both validation and development transfer, with a paired interval above zero,
@@ -170,3 +180,17 @@ limits:
   maximum_mechanism_candidates: 5_legal_plus_1_illegal_ceiling
   no_training_on_location_C: true
   no_simulator_firmware_hardware_or_visualization: true
+
+development_schema_observation:
+  opened_after_boundary_commit: 7ab2e8a
+  locations: {A: {nodes: 4, files: 60}, B: {nodes: 3, files: 44}}
+  native_row_semantics: one_sensor_arrival_per_row_with_irregular_cross_node_interleaving
+  per_node_median_interval_seconds: 3.99
+  exact_duplicate_physical_rows: {A: 0, B: 11, affected_B_measurements: 9}
+  duplicate_policy: >-
+    Collapse only rows whose timestamp, node, values and all labels are exactly identical; preserve
+    the first source event ID and reject any conflicting same-timestamp same-node duplicate.
+  naive_integer_second_alignment_missing_fraction_median: {A: 0.479239, B: 0.397372}
+  implication: >-
+    Simultaneous node-selection replay would require unsupported interpolation and is rejected;
+    the first mechanism matrix adapts reporting on the immutable native sensing schedule.

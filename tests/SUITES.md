@@ -122,7 +122,8 @@ the source provides neither spatial/radio topology nor fresh sensor-fault or rol
 The Room Climate source tests lock a commit-pinned, location-selective acquisition boundary. They
 allow locations A/B and their floor plans for development while proving that location C is not
 selected or written. Blob bytes are checked against Git object identity before atomic publication;
-these tests do not open the real source or authorize the held location.
+the strict adapter additionally preserves each irregular native sensor-arrival row and rejects a
+fabricated simultaneous-node matrix. Readiness may consume A/B only; neither test authorizes C.
 
 The Exathlon CPU-contention tests cross five frozen causal CPU-idle representations with the same
 eight calibration mechanisms on two source-pinned small traces. They lock class-prevalence-adjusted

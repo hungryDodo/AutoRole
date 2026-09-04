@@ -44,8 +44,11 @@ def load_boundary(path: str | Path = DEFAULT_BOUNDARY) -> dict:
     payload = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     if payload.get("schema") != "autorole.room_climate_native_event_boundary":
         raise ValueError("unsupported Room Climate boundary")
-    if payload.get("stage") != "metadata_frozen_before_value_acquisition":
-        raise ValueError("Room Climate boundary is not at the frozen acquisition stage")
+    if payload.get("stage") not in {
+        "metadata_frozen_before_value_acquisition",
+        "development_schema_audited_before_mechanism_execution",
+    }:
+        raise ValueError("Room Climate boundary is not at a supported frozen stage")
     source = payload.get("source", {})
     if len(str(source.get("commit", ""))) != 40 or len(str(source.get("tree", ""))) != 40:
         raise ValueError("Room Climate source identity is incomplete")
