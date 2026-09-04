@@ -1,23 +1,21 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T13:25:29-07:00"
+updated_at: "2026-09-03T17:27:26-07:00"
 status: ACTIVE
-phase: P1R_BATTLEDIM_CONTINUOUS_TASK_REWORK
+phase: P1R_NATIVE_RELIABILITY_RISK_DIAGNOSIS
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 6b4753cd6a411d35ae72b3d79eac54e518ecb3b7
+head_at_state_update: 691a9dff415546df7e90b768002e1121471dd722
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
-  compute, sleep, or persistent responsibility. A fully paired BattLeDIM root-cause sequence now
-  rejects three simple explanations for the pressure-only leak result: instantaneous selection,
-  scalar persistence, and omitted native process channels. The 6-view by 5-lag by 3-detector
-  matrix retained 2,160 operating rows. Its tune-selected pressure-plus-level candidate detected
-  only 4/6 validation leaks with 1,061.83-step censored delay versus 6/6 and 409.50 steps for the
-  pressure-only reference; no one of 75 matched auxiliary-view comparisons met all delay, nuisance,
-  miss and localization guards. Auxiliary data still contain sensitivity, but chronology shifts
-  from all-incipient detector fit to mostly-abrupt tune and balanced validation, so calibration and
-  event heterogeneity dominate. The next route quantifies reporter/sensor-failure opportunity under
-  this same native chronology before implementing another controller.
+  compute, sleep, or persistent responsibility. A fully paired BattLeDIM sequence now rejects
+  instantaneous selection, scalar persistence, omitted native channels, and obvious permanent
+  reporter replacement as standalone repairs. In the latest 9-arm by 4-failure matrix, the best
+  legal replacement improved censored delay only 2.878% and worsened nuisance alarms; even a
+  post-outcome replacement constrained not to worsen false, redundant, missed, or localized
+  outcomes gained only 4.457%. The next route therefore tests native FlockLab reliability risk,
+  where the exact current action oracle has real but tail-concentrated opportunity, before choosing
+  any learner or persistent controller.
 
 operating_method:
   mechanism_parallelism: >-
@@ -180,6 +178,22 @@ latest_decisions:
       The split also changes event composition: detector fit is 4/4 incipient, tune is 3/4 abrupt,
       and validation is balanced. This exposes event-conditional calibration and scarce clean
       support as the root issue; do not select the spectacular but 185-nuisance post-outcome cell.
+  battledim_reporter_dropout_opportunity:
+    status: CLOSE_OBVIOUS_DROPOUT_REPLACEMENT_ON_BATTLEDIM
+    evidence_id: autorole-p1r-battledim-reporter-dropout-opportunity-v1-20260903
+    raw_result: outputs/p1r_battledim/battledim_reporter_dropout_opportunity_v1.json
+    raw_sha256: 57c7cf0dff848891633a13a6d5783e624553a0008527bee221310d1cca9b4c45
+    execution_commit: 691a9dff415546df7e90b768002e1121471dd722
+    matrix: {failed_core_reporters: 4, arms: 9, alarm_grid_cells: 128, grid_rows: 3072, paired_event_cases: 24}
+    no_replacement_k3: {mean_censored_delay_steps: 1226.4166666666667, false_alarms: 84, redundant_alarms: 11, false_negatives: 4, mean_localization_hops: 44.291666666666664}
+    best_legal_fit_split_stable: {mean_delay_gain: 0.02878, reporter_failures_at_15_percent: 1, events_at_15_percent: 4, false_plus_redundant_alarms: 108}
+    privileged_current_tail: {accounted: false, mean_delay_gain: 0.62842, reporter_failures_at_15_percent: 4, events_at_15_percent: 20, false_plus_redundant_alarms: 157}
+    privileged_strict_spare: {mean_delay_gain: 0.04457, reporter_failures_at_15_percent: 0, events_at_15_percent: 1, false_plus_redundant_alarms: 85}
+    insight: >-
+      Obvious dropout creates apparent headroom only when current all-node scores are free or when
+      nuisance costs are relaxed. Fit-to-validation spare value and subset-specific detector
+      calibration do not transfer together. Close this exact replacement task instead of swapping
+      another spare heuristic; hidden corruption discrimination remains a distinct future question.
   retained_prior_boundaries:
     - Freiburg decoder-only and Örebro source-cell localization rework are closed.
     - Örebro experiment 9 remains an excluded data-quality stress stream, not silently discarded.
@@ -193,7 +207,9 @@ root_cause_conclusion:
   task: >-
     The valid task is chronological multi-alarm detection from first-positive onset with false,
     redundant, missed, delayed and mislocalized alarms all retained. Fast post-outcome sensitivity
-    with 142 false and 43 redundant alarms is not a useful task win.
+    with 142 false and 43 redundant alarms is not a useful task win. Under obvious reporter
+    dropout, the strongest strict post-outcome replacement improves delay only 4.457%, so that
+    task is static-saturated once nuisance, misses and localization are held fixed.
   timing: >-
     Lags 1, 12, 72, 288 and 2,016 were crossed under identical partition resets. Tune-to-validation
     delay ranks correlate only moderately (Spearman 0.661), and the selected 288-step CUSUM does not
@@ -201,16 +217,19 @@ root_cause_conclusion:
   mechanism: >-
     Across 75 same-lag/same-detector modality comparisons, zero auxiliary cells meet the joint
     delay, nuisance, miss and localization gate. Full multimodal views show median delay signal but
-    pay nuisance or localization, so the missing mechanism is robust event-conditional belief and
-    fault discrimination—not another fixed dwell or threshold.
+    pay nuisance or localization. The 9-arm dropout matrix then shows that backup selection alone
+    does not transfer: the legal best gains 2.878%, while its current-global diagnostic gains
+    62.842% only by adding unaccounted information and nuisance. This is an information/calibration
+    gap, not evidence that another fixed dwell, spare rank, or threshold will work.
   decoder: >-
     Shrinkage-whitened all-node T2 is only a centralized data-sufficiency diagnostic. It does not
     prove a paid distributed decoder, and its pressure-contribution location can worsen despite
     faster detection.
   control: >-
-    The pressure-only tune-selected whole cell remains the reference. The next pilot must first
-    measure the task-matched upper bound from replacing failed/high-risk reporters, then compare
-    static redundancy, round-robin and causal quality-aware replacement in one paired matrix.
+    The pressure-only whole cell and no-replacement K3 remain the BattLeDIM references. Obvious
+    replacement is closed. The next bounded route is a native FlockLab reliability-risk matrix,
+    but only after decomposing its exact current-action ceiling from finite-probe information and
+    objective mismatch.
   accounting: >-
     All pressure nodes and auxiliary SCADA channels were centrally available and unaccounted, so
     this result is diagnostic only. No distributed-message, radio, energy, learner, role, firmware
@@ -232,6 +251,12 @@ research_findings:
   - source: https://doi.org/10.1016/j.watres.2026.125538
     finding: A recent concurrent-leak BattLeDIM system combines pressure with pump-flow and tank-level features and residual compensation rather than relying on pressure ranks alone.
     consequence: Cross pressure-only, flow-level-conditioned and demand-conditioned residual views under the same chronological evaluator; treat auxiliary telemetry as diagnostic until its communication cost is modeled.
+  - source: https://doi.org/10.1061/(ASCE)WR.1943-5452.0001596
+    finding: Robust water sensor placement changes with the performance objective and with demand or topology perturbations; critical sensors and redundancy must be evaluated jointly.
+    consequence: The dropout matrix must retain delay, nuisance, misses and localization together; a task-only spare rank is not a robust replacement policy.
+  - source: https://doi.org/10.1109/JSAIT.2024.3362324
+    finding: Controlled quickest-change detection selects sensing actions using post-change information gain while preserving explicit exploration and false-alarm constraints.
+    consequence: If native reliability risk has sufficient opportunity, compare several risk-aware acquisition rules in one paired matrix rather than serially tuning one heuristic.
   - source: https://arxiv.org/abs/1709.03726
     finding: Adaptive graph LMS/RLS sampling designs sampling probabilities from reconstruction error, convergence and node-noise constraints, and can explicitly avoid noisy sensors.
     consequence: If a conditioned residual exposes opportunity, compare posterior-error/noise-aware scheduling with current-magnitude ranking instead of tuning dwell constants.
@@ -314,6 +339,8 @@ supported_claims:
   - Train co-alarm K3/K4 and priority-plus-Sift do not dominate the frozen grid, so fixed coloring is closed as the primary route while its strongest arms remain downstream controls.
   - The paired BattLeDIM multimodal matrix rejects omitted native process channels as a sufficient standalone repair: the tune-selected candidate loses 159.30% mean delay and misses two events versus the pressure-only reference.
   - Auxiliary views contain sensitivity but not a usable whole-task result; no one of 75 matched comparisons jointly improves delay by 15% without worse nuisance, misses or localization.
+  - The BattLeDIM dropout matrix exhaustively crosses four core-reporter failures and nine mechanisms; its best legal replacement gains only 2.878% and worsens nuisance alarms.
+  - FlockLab retains a real current-action gap, but a consumed-data diagnostic localizes it to reliability tails: the exact action oracle gains 9.021% in mean loss and 21.9%-32.5% in SLA excess loss across frozen quantiles.
 
 rejected_claims:
   - A failed hand-written detector implies no causal headroom.
@@ -325,52 +352,57 @@ rejected_claims:
   - Passing consumed validation establishes the frozen spatial color schedule as a general protocol.
   - Adding centralized flow, level or demand channels alone establishes a robust or distributed BattLeDIM improvement.
   - The post-validation 57.33-step pressure-level cell is selectable despite its 185 nuisance alarms.
+  - Obvious permanent reporter dropout plus another fit-only spare rank is a sufficient BattLeDIM route.
+  - Selecting one post-outcome FlockLab SLA quantile or hard-step fraction is valid evidence of a risk-aware controller.
 
 unresolved_claims:
-  - Whether a real repeated-event/fault source has enough time-varying task opportunity for paid model-based adaptive sensing and reporting.
-  - Whether explicit reporter/sensor failures create task-matched replacement opportunity under BattLeDIM chronology and strong redundancy controls.
+  - Whether a validation-frozen native FlockLab reliability objective preserves enough action-space opportunity for a paid causal acquisition mechanism.
+  - Whether 32 Bernoulli probes contain enough information to recover the FlockLab tail opportunity, or probe noise rather than the selector is the limiting factor.
   - Whether persistent responsibility improves recovery, stability or switching cost beyond a matched direct adaptive controller.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Persistent or intermittent failure of a high-value reporter creates a measurable replacement opportunity that static K4 and round-robin redundancy cannot cover at the same report budget.
-    smallest_test: Cross no-replacement static, round-robin replacement, fit-only reliability/coverage replacement and a privileged task-matched ceiling on one frozen fault tape and chronological evaluator.
+    hypothesis: FlockLab's current-action opportunity is concentrated in native reliability-tail exceedances, and a risk-aware two-stage allocation can recover it better than mean-loss allocation at the same 32-probe and 3,264-transmission budget.
+    smallest_test: Freeze SLA thresholds on prior months and cross uniform-current, retained route-ambiguity, posterior failure-probability, lower-confidence-bound and expected-shortfall allocations on the same consumed December draws before opening January.
   - rank: 2
-    hypothesis: The dominant sensor-8 nuisance and event-composition shift require a persistent node-quality belief that separates reporter malfunction from leak evidence.
-    smallest_test: Inject train-defined bias, stuck and dropout faults independently of leak labels; measure a leak-versus-sensor-fault oracle ceiling before any controller.
+    hypothesis: Finite Bernoulli probe variance, not acquisition scoring, dominates the remaining FlockLab gap.
+    smallest_test: Decompose exact-current subset, uniform-current-32, each risk-aware 32-probe arm and posterior-information diagnostics under identical route and SLA metrics.
   - rank: 3
-    hypothesis: If reporter-failure opportunity is also weak, the native leak task is static-saturated and the strongest remaining route is a different native repeated-fault source rather than more BattLeDIM detector tuning.
-    smallest_test: Compare the privileged replacement ceiling against existing FlockLab and MetroPT native-fault opportunity evidence before selecting one bounded successor.
+    hypothesis: If no causal 32-probe arm beats uniform-current under the frozen reliability objective, the actionable FlockLab gap is too small and hidden-corruption discrimination or another native source should replace this route.
+    smallest_test: Require a positive paired interval, at least 5 percent improvement over uniform-current, and no mean-loss regression; otherwise close the task before any learner.
 
 current_experiment:
-  id: battledim-reporter-fault-opportunity-v1
-  stage: ROOT_CAUSE_RESEARCH_AND_DESIGN
-  config: pending_small_parallel_opportunity_matrix
+  id: flocklab-native-reliability-risk-opportunity-v1
+  stage: ROOT_CAUSE_AND_TASK_DEFINITION
+  config: pending_small_parallel_risk_matrix
   primary_question: >-
-    Does failure of task-relevant pressure reporters create enough causal replacement headroom to
-    justify persistent responsibility, or does matched static redundancy already absorb it?
+    Is FlockLab's residual current-action gap a real native reliability-risk opportunity that can
+    be recovered from 32 paid same-step probes, or merely an illegal-current-information ceiling?
   paired_mechanisms:
-    - frozen_static_k4_no_replacement
-    - deterministic_round_robin_replacement
-    - fit_only_reliability_and_hydraulic_coverage_replacement
-    - privileged_task_matched_replacement_ceiling
+    - uniform_periodic_c2_whole_reference
+    - uniform_current_32
+    - retained_route_ambiguity_two_stage
+    - posterior_sla_failure_probability
+    - posterior_lower_confidence_bound
+    - expected_shortfall_allocation
+    - exact_current_252_action_oracle
   invariants:
-    - use only official hash-bound 2018 development files and keep 2019 closed
-    - generate fault tapes independently of leak labels with domain-separated seeds
-    - pair every mechanism on identical faults, chronology, report budget and evaluator
-    - separate privileged opportunity from causal and paid evidence
-    - test bias stuck dropout and intermittent availability before choosing a controller
+    - freeze thresholds and mechanism selection on July through November only
+    - keep January and later files unopened until the consumed-data route survives
+    - pair every mechanism on identical December tests probe draws routes and evaluator
+    - keep 32 probes 99 task packets per source and 3264 modeled transmissions exact
+    - separate exact-current oracle from paid causal mechanisms
   metrics:
-    - full_event_detection_false_redundant_miss_delay_and_localization
-    - recovery_delay_and_unrecovered_fault_intervals
-    - replacement_count_dwell_switching_and_report_budget
-    - opportunity_gap_static_to_privileged_then_causal
-  maximum_pilot_cost: One bounded CPU opportunity matrix on consumed 2018 only; no learner, 2019, simulator redesign, firmware, BLE, PPK2 or hardware.
+    - original_mean_route_loss_for_comparability
+    - frozen_sla_exceedance_rate_and_mean_excess
+    - reference_defined_tail_loss_and_empirical_cvar
+    - route_agreement_probe_allocation_and_posterior_uncertainty
+    - exact_transmission_work_and_paired_block_interval
+  maximum_pilot_cost: One bounded CPU matrix on already-consumed July-December files; no January, learner, simulator redesign, firmware, BLE, PPK2 or hardware.
   expected_decision: >-
-    Proceed to a paid causal controller only if the task-matched ceiling is substantial and at least
-    one nonprivileged replacement control preserves full event denominators and resource budgets.
-    Otherwise compare the strongest native fault datasets and pivot without another BattLeDIM
-    threshold, lag, dwell or modality sweep.
+    Proceed only if a predeclared paid risk-aware arm beats uniform-current by at least 5 percent
+    with a positive paired interval, preserves mean loss and exact work, and the exact-current oracle
+    confirms opportunity. Otherwise close this FlockLab task without opening fresh months.
 
 latest_decisive_evidence_ids:
   - autorole-p1r-spatial-event-predictive-belief-train-v1-20260903
@@ -389,21 +421,22 @@ latest_decisive_evidence_ids:
   - autorole-p1r-battledim-continuous-false-alarm-root-cause-v1-20260903
   - autorole-p1r-battledim-persistent-selector-detector-matrix-v1-20260903
   - autorole-p1r-battledim-multimodal-data-sufficiency-matrix-v1-20260903
+  - autorole-p1r-battledim-reporter-dropout-opportunity-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 294
-  expected_unique_contract_ids: 243
-  expected_verified_artifacts: 650
+  expected_records_after_checkpoint: 295
+  expected_unique_contract_ids: 244
+  expected_verified_artifacts: 651
 
 hard_blockers: []
 independent_work_available:
-  - Research primary sensor-fault discrimination and resilient observation-scheduling methods.
-  - Quantify a paired task-matched reporter-failure ceiling before implementing a controller.
-  - If that ceiling is weak, compare existing native FlockLab and MetroPT fault opportunity evidence.
+  - Freeze one FlockLab native reliability objective from prior consumed months.
+  - Implement a paired multi-mechanism risk-aware acquisition matrix with exact work.
+  - If it fails, compare hidden-corruption discrimination and other native-source opportunities.
 
 next_action: >-
-  Index and push the retained multimodal negative result. Research fault-aware sensing and
-  observation scheduling, then predeclare one small parallel reporter-failure opportunity matrix
-  that separates data corruption, missingness, replacement policy and detector effects. Keep 2019,
-  learner, simulator, firmware, BLE, PPK2 and hardware closed until the opportunity survives.
+  Commit and push the retained BattLeDIM dropout evidence. Then define the FlockLab risk objective
+  only from July-November, implement one paired posterior-risk/LCB/expected-shortfall matrix against
+  uniform-current and the retained two-stage arm, and run it on consumed December before touching
+  January, a learner, simulator, firmware, BLE, PPK2 or hardware.
