@@ -1,35 +1,22 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T07:14:00-07:00"
+updated_at: "2026-09-04T07:40:18-07:00"
 status: ACTIVE
-phase: P1R_ROOM_CLIMATE_MATCHED_WORK_HEADROOM
+phase: P1R_NEXT_TASK_OPPORTUNITY_TRIAGE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 1c9030b8011b91412aa789e6754e2039a039c991
+head_at_state_update: 6f8756588c975cf3dcb68eb94e16e72f0ff7ac9c
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
-  compute, sleep, or persistent responsibility. FlockLab dynamic packet assignment is closed as
-  opportunity-limited, while BattLeDIM established that causal paid peers plus robust calibration
-  can materially improve controlled hidden-fault monitoring on consumed years. Independent raw
-  CPU-idle process-failure transfer failed because the feature did not separate the task. A matched
-  Exathlon CPU-contention matrix now establishes real signal: privileged full-clean one-sided
-  low-idle AUPRC is 0.909/0.772 on two traces. The inherited per-node stochastic q99 rule still
-  passes 0/2 at mean AUPRC 0.511 and system FPR 4.061%. This is not a reason to swap models blindly:
-  per-node 1% exceedances combined by any-node alarm imply about 3.94% system FPR, and persistent
-  anomalies self-raise their own thresholds. A global causal stochastic update improves AUPRC to
-  0.580, FPR to 3.706% and delay to zero, exposing a cross-node calibration opportunity. The active
-  direct system-max stochastic q99 repair now reaches mean AUPRC 0.693, system FPR 0.922%, 2/2
-  recall and zero delay on the consumed development pair. Peer protection preserves more ranking
-  but misses system FPR, while frozen unreset Page/CUSUM collapses. Room Climate now has a resolved
-  root cause rather than another blind model swap. A paired five-mechanism, three-window audit shows
-  that the failed EWMA-burst changes by -0.0053 AP on A but +0.0833 on B when the task moves from
-  every row to the source-aligned 180-second stable boundary. On identical B33-44 rows, chronological
-  B-local fitting adds another +0.1244 AP (95% interval +0.0508 to +0.1989), lowers Brier by 0.0710,
-  and raises balanced accuracy by 0.0791. Task timing and decoder-domain shift are independently
-  material. The delta representation is much more robust: at 180 seconds delta-burst reaches
-  A/B AP 0.9835/0.9433 with 12,605/20,162 reports, between periodic's 0.9459/0.9357 at higher work
-  and stateless's 0.9874/0.9191 at lower work. This is a real quality-work frontier, not persistence
-  necessity. Next match actual work and compute action opportunity before opening C or adding model
-  capacity; treat cross-room calibration as a separate problem from adaptive reporting.
+  compute, sleep, or persistent responsibility. The Room Climate route is now closed at the 15%
+  material-effect target by a paired nine-arm, three-budget audit rather than by a weak-model
+  assumption. Persistent burst changes AP versus actual-report-matched whole controls by
+  -1.386%/-1.011%/-0.657% on A and +2.721%/+4.366%/+5.071% on B; the two larger budgets also spend
+  more reports. The illegal action-family oracle reaches at most 0.574% on A and 8.192% on B, and
+  even the perfect-AP ceiling is at most 1.273%/10.635%, so more burst tuning or learner capacity
+  cannot meet the frozen target. Cross-room calibration remains a separate domain-shift insight.
+  The active work is now a root-cause-first opportunity triage across real event/fault tasks. It
+  will compare several mechanisms in one matched matrix and select the next route only after the
+  data, task opportunity, information cut, selector/decoder and work accounting are decomposed.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -400,6 +387,7 @@ deferred_visual_demo:
   official_patterns: [https://www2.nsnam.org/docs/release/3.44/models/ns-3-model-library.pdf, https://doc.omnetpp.org/omnetpp/manual/, https://deck.gl/docs, https://vega.github.io/vega-lite/docs/, https://fastapi.tiangolo.com/advanced/websockets/]
 
 supported_claims:
+  - The matched Room Climate delta frontier passes 0/3 budgets: burst gains are negative on A and at most 5.071% on B, while illegal family-oracle and perfect-AP ceilings remain below the frozen 15% target.
   - The 27-arm Room Climate matrix rejects the frozen EWMA-residual burst at all three budgets and localizes the failure to a representation-by-location interaction rather than int4 saturation.
   - Signed one-step delta has the best post-outcome A/B worst-split AP at every rate; delta-burst is Pareto versus its periodic twin at 16% and 25%, but does not establish persistence necessity.
   - The original local-alarm arm failed proxy work because 20 simultaneous alarms exceeded the reference's 10 bytes; the paid transport successor localizes additional collision and listening costs.
@@ -431,6 +419,7 @@ supported_claims:
   - Per-node q99 plus an any-of-four alarm targets about 3.94% system FPR, explaining the observed 4.061% and invalidating the inherited 1% system cap as a matched calibration objective.
   - On consumed CPU-contention development traces, EWMA plus system-max stochastic q99 reaches AUPRC 0.6926 and system FPR 0.922%, with 2/2 recall and zero delay.
 rejected_claims:
+  - More Room Climate burst tuning or learner capacity can overcome the measured action-space and perfect-AP ceilings at the frozen 15% target.
   - A failed hand-written detector or one frozen residual implies no causal headroom.
   - Fit-only long-EWMA residual semantics are automatically domain invariant across rooms.
   - More localization model capacity repairs missing source-condition support.
@@ -456,30 +445,30 @@ rejected_claims:
   - Independence-adjusted peer thresholds alone control dependent any-node false alarms; observed peer-EWMA system FPR is 2.751%.
   - A frozen unreset Page/CUSUM statistic repairs nonstationary CPU-contention monitoring; its system FPR is 96.07% and recovery delay 1593.5 s.
 unresolved_claims:
-  - Whether delta-burst remains useful against actual-report-matched periodic/stateless controls on the source-aligned 180-second task.
-  - Whether a label-free causal room calibration can repair probability calibration without changing report scheduling.
-  - Whether a surviving centralized system statistic can later be reproduced through bounded paid messages without losing its advantage.
+  - Whether the consumed Beijing 2015 transfer loss is caused by seasonal decoder drift, weak scheduling, or genuinely limited same-budget action opportunity.
+  - Whether Exathlon's strong reset-fast CPU-contention statistic transfers to a distinct native anomaly family without becoming a central unpriced task.
+  - Whether a newly identified cross-layer WSN source provides real measurements or mainly modeled simulator evidence and should therefore be support-only.
 ranked_hypotheses:
-  - {rank: 1, hypothesis: Delta-burst occupies a genuine robust quality-work point under source-aligned 180-second decisions., smallest_test: Cross periodic/stateless/burst at three token rates and add fit-only controls matched to the burst's actual report count.}
-  - {rank: 2, hypothesis: Cross-room loss is primarily calibration rather than delta-ranking loss., smallest_test: Decompose AP, Brier and threshold error under A-trained versus strictly-prior unlabeled room calibration without using B labels.}
-  - {rank: 3, hypothesis: If a stronger future-aware action ceiling is close to the legal delta frontier then Room Climate adaptation is saturated., smallest_test: Compute a bounded sampled-window oracle under identical one-byte payload and report counts before any learner or C access.}
+  - {rank: 1, hypothesis: Beijing's design-to-fresh degradation is a seasonal regime or selector-decoder mismatch with remaining causal action opportunity., smallest_test: On consumed 2015 only cross matched periodic/static/local-innovation/posterior-variance mechanisms and illegal same-count oracles by month and station; keep the reserved final year closed.}
+  - {rank: 2, hypothesis: Exathlon reset-fast sequential state transfers to another native anomaly family while preserving low system FPR and bounded delay., smallest_test: Audit official trace families and run a consumed-development feature/task ceiling before selecting any unopened evaluation traces.}
+  - {rank: 3, hypothesis: A cross-layer WSN dataset can validate physical-network-information topology semantics but may be too simulated for primary claims., smallest_test: Perform source and provenance audit only; classify every physical reading network event and energy field as measured augmented or simulated before ingestion.}
 current_experiment:
-  id: room-climate-source-aligned-delta-frontier
-  stage: ROOT_CAUSE_CONFIRMED__SUCCESSOR_DESIGN
-  artifacts: {parent_config: configs/tasks/room_climate_task_domain_audit.yaml, parent_result: outputs/p1r_room_climate/room_climate_task_domain_audit_v1.json, parent_result_status: task_timing_and_decoder_domain_shift_both_material, held_location_C_opened: false}
-  parent_result: outputs/p1r_room_climate/room_climate_task_domain_audit_v1.json
+  id: cross-source-next-task-opportunity-triage
+  stage: PRIMARY_SOURCE_RESEARCH_AND_CONSUMED_DATA_ROOT_CAUSE
+  artifacts: {room_climate_closure: outputs/p1r_room_climate/room_climate_delta_frontier_audit_v1.json, room_climate_location_C_opened: false}
   primary_question: >-
-    At an externally justified 180-second stable decision boundary, does a persistent delta-report
-    state improve a matched quality-work frontier, or is the remaining signal only report volume?
-  design_axes: [delta_periodic, delta_stateless, delta_burst, rates_0.10_0.16_0.25, matched_actual_reports, sampled_action_oracle]
+    Which remaining real event or fault task has enough causal same-budget opportunity to justify
+    mechanism development, and what data or task root cause explains the prior transfer gap?
+  design_axes: [data_regime, action_opportunity, information_cut, selector_decoder, matched_work, source_provenance]
   invariants:
-    - replay exact one-byte signed-delta traces and score identical stable-window rows
-    - location C CSVs and floorplan remain undownloaded and unopened until A/B mechanisms are frozen
-    - periodic/stateless controls are matched by actual reports as well as token ceilings
-    - oracle sees labels/future only as a noncausal opportunity ceiling and cannot enter a deployable claim
-  maximum_pilot_cost: Nine delta schedule-rate cells plus bounded matched-work/oracle diagnostics, one thread; no C, learner, simulator, firmware, hardware or visualization.
-  expected_decision: Freeze a source-aligned mechanism for C only if headroom survives matched work; otherwise close adaptive Room Climate reporting.
+    - compare several mechanisms in one paired matrix rather than serial post-outcome replacement
+    - diagnose data task timing selector decoder metric and work roots before adding capacity
+    - use consumed development evidence first and preserve unopened evaluation boundaries
+    - keep privileged oracles diagnostic and admission-ineligible
+  maximum_pilot_cost: Primary-source survey plus one consumed-data analytical pilot; no reserved test, learner, simulator, firmware, hardware or visualization.
+  expected_decision: Select the route with demonstrable causal opportunity and a defensible paid-mechanism gap, or reject it before model development.
 latest_decisive_evidence_ids:
+  - autorole-p1r-room-climate-delta-frontier-audit-v1-20260904
   - autorole-p1r-room-climate-task-domain-audit-v1-20260904
   - autorole-p1r-room-climate-causal-decoder-factorial-v1-20260904
   - autorole-p1r-room-climate-event-code-selector-factorial-v1-20260904
@@ -491,9 +480,9 @@ latest_decisive_evidence_ids:
   - autorole-p1r-room-climate-residual-burst-factorial-v1-20260904
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 316
-  expected_unique_contract_ids: 265
-  expected_verified_artifacts: 672
+  expected_records_after_checkpoint: 317
+  expected_unique_contract_ids: 266
+  expected_verified_artifacts: 673
 hard_blockers: []
-independent_work_available: [matched_work_delta_frontier, action_space_ceiling, unlabeled_domain_calibration_diagnostic]
-next_action: Research and implement one paired source-aligned delta schedule/report-matching/opportunity matrix, then commit and push before its clean A/B run.
+independent_work_available: [beijing_consumed_2015_root_cause, exathlon_native_family_source_audit, cross_layer_wsn_source_provenance]
+next_action: Research the three ranked routes using primary sources, then implement the Beijing consumed-2015 parallel mechanism and opportunity audit without opening the reserved final year.
