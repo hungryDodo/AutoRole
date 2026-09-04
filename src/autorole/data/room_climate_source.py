@@ -62,7 +62,7 @@ def load_boundary(path: str | Path = DEFAULT_BOUNDARY) -> dict:
         "floorplan_C",
     ]:
         raise ValueError("Room Climate held-location boundary changed")
-    return payload
+    return json.loads(json.dumps(payload, default=str))
 
 
 def git_blob_sha1(data: bytes) -> str:

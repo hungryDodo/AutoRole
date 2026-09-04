@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 
 import pytest
@@ -48,6 +49,7 @@ def test_frozen_boundary_has_unopened_location_c() -> None:
     assert prior["values_or_labels_opened_by_autorole_before_metadata_freeze"] is False
     assert prior["development_locations_opened_after_metadata_freeze"] == ["A", "B"]
     assert prior["held_location_C_opened"] is False
+    assert json.loads(json.dumps(boundary))["date"] == "2026-09-04"
     assert boundary["acquisition_boundary"]["development_open"]["forbidden"] == [
         "location_C_CSVs",
         "floorplan_C",
