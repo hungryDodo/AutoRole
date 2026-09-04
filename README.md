@@ -5,13 +5,13 @@ share one local quantized model. Nodes can behave differently because they obser
 sensor values, mailbox messages, link state, and local history—not because they carry per-node
 trainable weights.
 
-The autonomous continuation is active. The current route studies causal event-triggered estimation
-on the continuous, native-missingness Beijing PM2.5 timeline after a root-cause audit showed that
-the earlier 24-hour block task discarded much of the usable source and introduced daily free
-resets. Twenty-seven mechanisms are compared together under identical fit/select/audit intervals.
-The current positive result is consumed-data algorithmic headroom, not deployment evidence:
-native availability, direct delivery and acknowledgements are still unpriced, and the final source
-year remains unopened. The exact boundary and next discriminator live in the active research state.
+The autonomous continuation is active. A data-semantics audit showed that the historical Intel
+pipeline incorrectly joined nodes by a per-mote epoch counter; the corrected wall-clock task now
+shows exploratory event-reporting headroom for temperature at five and fifteen minutes. The next
+factorial pilot tests whether that signal survives aggregate asymmetric connectivity, packet loss,
+ACK/retry and maximum-age heartbeat mechanisms with matched communication work. This is not yet
+deployment, role, energy or hardware evidence. The exact boundary and next discriminator live in
+the active research state.
 
 ## Start here
 
@@ -85,7 +85,7 @@ On an evidence-bearing workstation, verify all local bytes with:
 
 ```bash
 uv run python scripts/evidence/validate_experiment_index.py \
-  --expect-rows 320 --require-local
+  --expect-rows 321 --require-local
 ```
 
 The current BattLeDIM root-cause diagnostic has a non-writing readiness check:

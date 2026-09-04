@@ -1,195 +1,227 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T10:23:24-07:00"
+updated_at: "2026-09-04T10:35:32-07:00"
 status: ACTIVE
-phase: P1R_INTEL_WALL_CLOCK_CAUSAL_EVENT_AUDIT
+phase: P1R_INTEL_AGGREGATE_LINK_LOSS_AND_ACCESS_AUDIT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 05551fd057642e719d75c85c6f365c931e106af0
+head_at_state_update: 1dda3d1b6a3fa9a6b3baf3550286b9f5933ee83b
 
 active_goal: >-
   Advance AutoRole through repeated result evaluation, root-cause diagnosis, primary-source
-  research, route revision and bounded experiments until the strongest reproducible A-class-level
-  contribution is supported, or every high-value adjacent route is fairly exhausted. Negative
-  results change the route; they are not a reason to wait for external review.
+  research, route revision and bounded paired experiments until the strongest reproducible
+  A-class-level contribution is supported. Negative results redirect the work; only a genuinely
+  human-only blocker permits waiting.
 
 active_thesis: >-
-  The strongest current opportunity is causal event-triggered estimation for correlated sensor
-  fields. A homogeneous shared trigger with explicit one-byte missing-status messages and fixed
-  collision-free slots reduces consumed-2015 Beijing normalized MSE by 31.0287% versus the
-  validation-selected covariance reference while using 19.08% of its TX bytes, 10.98% of its RX
-  bytes and 44.45% of its listener work. This is strong exploratory logical-access headroom, not
-  yet a deployable result: the predeclared availability-contribution check failed, delivery is
-  reliable, the full decoder is central, all available nodes sense, and Beijing station geometry
-  may not map physically to an nRF52840 local network.
-
-current_root_cause_checkpoint:
-  status: IMPLEMENTED_AWAITING_RETAINED_RUN
-  finding: >-
-    The historical Intel pipeline joined motes on a per-mote epoch counter. In the local source,
-    duplicate cross-mote epochs span a median of about 994780 wall-clock seconds, and substantial
-    physically implausible values entered the old tensor. That pipeline can destroy genuine
-    spatial covariance and makes the old O2-lite loss unsuitable as a task-saturation diagnosis.
-  preliminary_unretained_pilot: >-
-    A bounded wall-clock temperature pilot showed large event-trigger gains, but the one-minute
-    absolute error may be below sensor/task relevance. It is not retained evidence. The formal
-    matrix therefore crosses 1/5/15-minute horizons, temperature/humidity/light channels, three
-    strong references, three shared event rates, silence/received decoders and same-action
-    no-mixing controls.
+  The strongest current local-scale signal is causal event-triggered next-bin temperature
+  estimation on the corrected Intel Lab wall-clock stream. Shared event reporting with
+  informative silence beat the strongest validation-selected whole reference by 57.36% at five
+  minutes and 43.07% at fifteen minutes, with 9.40% and 7.88% cross-node mixing contributions and
+  positive paired intervals. This remains exploratory reporting opportunity rather than a
+  deployable result: all available nodes sense, decoding is centralized, published connectivity
+  is only an aggregate asymmetric statistic, status traffic raises logical TX bytes to 1.31x and
+  1.24x the periodic reference, and bursts reach ten frames.
 
 operating_method:
   mechanism_parallelism: >-
-    Compare several scientifically distinct mechanisms in one paired matrix with identical source
-    intervals, information cuts, budgets and evaluator. Preserve every row and never replace a
-    failed method post-outcome with an unregistered winner.
+    Evaluate several scientifically distinct mechanisms in one factorial matrix on identical
+    source intervals, information cuts, budgets, keyed random outcomes and evaluator. Compare
+    mechanisms concurrently rather than accepting a serial sequence of post-outcome substitutions.
   root_cause_first: >-
-    Audit data coverage, missingness, reset/timing semantics, task opportunity, selector-decoder
-    compatibility, metric denominators and requested/realized/physical work before adding model
-    capacity or changing datasets.
+    Before changing methods, separately test data semantics and suitability, task opportunity,
+    timing and resets, decoder-selector mismatch, missingness, network delivery, access overhead,
+    metric denominators and requested/realized/physical work.
   research_loop: >-
-    Evaluate result, extract insight, decide whether primary-source research is informative,
-    revise the mechanism or task, run the smallest discriminating pilot, self-review, index the
-    evidence, commit, push and continue unless a human-only blocker remains.
+    Evaluate results, extract insights, perform primary-source research when it can change the
+    task or mechanism, run the smallest discriminating pilot, self-review, index, commit, push and
+    immediately continue.
   git: >-
     Make coherent validated commits and push this branch to origin. Never force-push, rewrite
     remote history, publish a release or delete a remote branch.
 
 latest_decision:
-  status: BEIJING_PRICED_ACCESS_REQUIRES_REWORK
+  status: INTEL_WALL_CLOCK_EVENT_HEADROOM_NARROW_ROUTE_EXPLORATORY
   evidence:
-    id: autorole-p1r-beijing-pm25-priced-access-frontier-v1-20260904
-    raw: outputs/p1r_beijing/beijing_pm25_priced_access_frontier_v1.json
-    raw_sha256: 1a55a817ad741fe1a5d2afa51c5d9445ac15d07d38e639777b038cda0329d07b
-    execution_commit: 89a17f86025f7c3b90d551f3477789e12dff1d35
-  matrix: {arms: 20, references: 4, shared_trigger_rates: 3, scored_targets: 103275}
-  candidate:
-    arm: shared_r25_status_slots
-    full_field_mse: 0.06064568440859776
-    unreported_cell_mse: 0.036764299462365826
-    reports: 23042
-    missing_status_frames: 2121
-    tx_rx_frame_bytes: [274672, 274672]
-    total_listener_slot_node_units: 105396
-    maximum_node_tx_frames: 2328
-  reference:
-    arm: covariance_available_k3_probe_grant
-    full_field_mse: 0.08792889539736663
-    unreported_cell_mse: 0.09714386359247633
-    tx_rx_frame_bytes: [1439687, 2502309]
-    total_listener_slot_node_units: 237126
-    maximum_node_tx_frames: 14692
-  effects:
-    absolute_mse_reduction: 0.027283210988768875
-    relative_mse_gain: 0.31028720269339327
-    unreported_cell_gain: 0.621547897079799
-    paired_daily_gain_interval_95: [0.2812841948842774, 0.3361529752299837]
-    informative_silence_contribution_gain: 0.2449550843381721
-    explicit_availability_contribution_gain: 0.028815655477754613
-    tx_rx_byte_ratios: [0.19078591388267033, 0.10976741881198525]
-    listener_ratio: 0.44447255889274057
-  diagnostics:
-    rotate3: {mse: 0.10239154751400058, reports: 11199, tx_frame_bytes: 128349}
-    bid_cap3: {mse: 0.07074709933414026, tx_frame_bytes: 549856, listener_units: 149398}
-    unique_timer: {mse: 0.07074709933414026, tx_frame_bytes: 197628, listener_units: 5498546, delay_p95: 378.0}
-    collision_timer: {mse: 0.24632765267516032, collided_frames: 36533}
+    id: autorole-p1r-intel-wall-clock-event-frontier-v1-20260904
+    raw: outputs/p1r_intel/intel_wall_clock_event_frontier_v1.json
+    raw_sha256: ca34f579d306b82d4a47dc927ba5686901614f8df8dde7ee71c4feadf24251b8
+    execution_commit: 1dda3d1b6a3fa9a6b3baf3550286b9f5933ee83b
+  matrix:
+    scored_rows: 135
+    channels: [temperature, humidity, light]
+    horizons_minutes: [1, 5, 15]
+    mechanisms_per_cell: 15
+    primary_passed: 2
+    primary_total: 4
+  temperature_5_minute:
+    candidate: event_r20_silence
+    reference: periodic_k4
+    mse: [0.0084754765, 0.0198767390]
+    full_gain: 0.573598
+    unreported_gain: 0.704959
+    native_rmse_c: [0.35710, 0.54686]
+    cross_node_mixing_gain: 0.094024
+    informative_silence_gain: 0.415332
+    paired_gain_interval_95: [0.42904, 0.67640]
+    reports: [4382, 4462]
+    logical_tx_byte_ratio: 1.3107
+  temperature_15_minute:
+    candidate: event_r20_silence
+    reference: periodic_k4
+    mse: [0.040586613, 0.071292698]
+    full_gain: 0.430704
+    unreported_gain: 0.561249
+    native_rmse_c: [0.78014, 1.0340]
+    cross_node_mixing_gain: 0.078835
+    informative_silence_gain: 0.469085
+    paired_gain_interval_95: [0.30063, 0.51180]
+    reports: [1416, 1500]
+    logical_tx_byte_ratio: 1.2387
   root_cause: >-
-    Shared calibration is not the limiting factor and explicit status/access overhead does not
-    erase the event signal. The only failed gate required missing-status packets themselves to
-    create 5% task value; they created 2.88% because native missingness is sparse, while still
-    correctly removing free availability. Rotation loses timely events, collisions destroy the
-    estimator, and centralized bids or priority timers preserve value only with extra control or
-    listener work. The next root questions are silence ambiguity under packet loss and whether
-    Beijing sensing geometry is physically meaningful for a local nRF52840 network.
+    The historical Intel task joined sensors by a counter that the official source defines as
+    per-mote. Shared epoch values span a median 994779.95 wall-clock seconds locally, so those rows
+    were not physical snapshots. Contiguous wall-clock bins, plausibility masks and gap resets
+    restore a meaningful task. The new factorial result further localizes the useful signal to
+    temperature at five and fifteen minutes. Humidity gains fail native-effect and spatial-mixing
+    checks, while the remaining temperature bottleneck is now network/access cost rather than
+    lack of prediction opportunity.
 
 supported_claims:
-  - A single shared scalar local trigger preserves material continuous consumed-2015 event-estimation headroom.
-  - Explicit one-byte native-missingness status plus fixed slots preserves more than 30% task gain under reliable logical delivery.
-  - Informative non-transmission contributes 24.50% at exactly matched actions and logical work.
-  - The selected arm beats the strongest validation-selected reference on TX/RX bytes, total listener slots, maximum node transmissions and logical delay.
+  - Cross-mote Intel epoch alignment is invalid for whole-field snapshots; wall-clock bins are required.
+  - Corrected Intel temperature has causal next-bin event-reporting headroom at five and fifteen minutes.
+  - Cross-node mixing contributes 9.40% and 7.88% beyond the same-action diagonal decoder.
+  - Informative silence contributes 41.53% and 46.91% at exactly matched actions.
+  - The result is stable over paired four-hour blocks and has nontrivial native temperature effects.
 
 rejected_or_not_supported:
-  - The earlier 24-hour complete-block result is not a reliable task-saturation diagnosis.
-  - Rotating only three currently triggered nodes and an uncoordinated collision timer are not adequate access mechanisms.
-  - Missing-status signaling is a correctness/cost condition; the predeclared claim that it independently adds at least 5% task value failed.
-  - Current evidence does not establish lossy or finite-hop radio, physical Beijing-scale deployment, energy, adaptive sensing, persistent roles, learner, firmware or hardware performance.
-  - The reserved March 2016-February 2017 interval remains unopened and cannot be used for recipe selection.
+  - Old epoch-aligned O2-lite losses do not prove that Intel Task A is static-saturated.
+  - Humidity is not current collaboration evidence despite normalized relative gains.
+  - Report-count matching alone is not radio-work matching; current status traffic is more expensive.
+  - Current evidence does not establish lossy or finite-hop radio, adaptive sensing, persistent roles, energy, firmware, hardware or UI performance.
+  - Published Intel connectivity is aggregate and cannot be presented as a native time-varying link trace.
 
 unresolved_claims:
-  - Whether packet drops make an absent fixed-slot frame ambiguous between informative silence and channel loss, and which ACK/status/retry design resolves it cheaply.
-  - Whether Beijing station positions/correlations can support a physically defensible local-network interpretation rather than only a sensing-task diagnostic.
-  - Whether the frozen shared-trigger protocol survives a genuinely fresh interval after radio and physical-semantics choices are fixed.
+  - Whether informative silence remains useful when no-send and packet loss are observationally ambiguous.
+  - Whether ACK, one retry, maximum-age heartbeat or compact status acknowledgement preserves quality without excess TX/RX/listening.
+  - Whether a rooted finite-hop graph derived from published asymmetric connectivity supports the same temperature benefit.
+  - Whether the mechanism generalizes to a fresh deployment or held interval after the recipe is frozen.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Correct wall-clock alignment, plausibility masks and gap resets reveal causal event-triggered
-      estimation headroom that the epoch-aligned Intel pipeline obscured.
+      Per-hop reception evidence plus a bounded maximum-age heartbeat can disambiguate silence and
+      loss while retaining the five/fifteen-minute temperature benefit.
     smallest_test: >-
-      Run one paired 3-channel x 3-horizon x 15-arm consumed-data matrix with a fit-only 20-node
-      roster, common state-space decoder, exact next-bin target and full native-unit metrics.
+      In one paired aggregate-link matrix, compare reliable ceiling, silent-loss negative control,
+      delayed ACK, one retry, heartbeat and compact acknowledgement on identical actions/outcomes.
   - rank: 2
     hypothesis: >-
-      Any apparent one-minute gain is mostly sub-resolution persistence, while 5/15-minute
-      temperature or humidity effects provide the scientifically meaningful route.
+      Burst access and explicit per-node status, rather than estimation quality, cause the current
+      TX regression; compact batched acknowledgement or maximum-age reporting will dominate it.
     smallest_test: >-
-      Require both normalized and unreported-cell gains, positive paired four-hour intervals,
-      cross-node mixing value and channel-specific native RMSE reductions.
+      Factor packet semantics independently of trigger and decoder, and report TX/RX bytes,
+      byte-hops, listening, retries, failures, latency and per-node maxima.
   - rank: 3
     hypothesis: >-
-      After a corrected local-scale task is selected, explicit reception evidence can preserve
-      silence value under link erasures without erasing the Beijing byte advantage.
+      The published aggregate link graph is too weak or asymmetric for a local routed realization,
+      in which case the result remains task discovery and requires a different deployment source.
     smallest_test: >-
-      Resume the paired no-ACK/bitmap-ACK/one-retry/heartbeat matrix only after the task and physical
-      interpretation are selected; keep the Beijing reserved year closed.
+      Freeze train-defined rooted graphs over multiple PRR thresholds, audit reachability/ETX and
+      reject the route before learning if no matched finite-hop mechanism retains the task signal.
 
 research_basis:
   accessed: 2026-09-04
   sources:
-    - {title: Event-Based Sensor Data Scheduling, url: "https://doi.org/10.1109/TAC.2012.2215253", consequence: Co-design trigger and estimator because known silence is an observation.}
-    - {title: Stochastic Event-triggered Sensor Schedule for Remote State Estimation, url: "https://arxiv.org/abs/1402.0599", consequence: Test a stochastic trigger that preserves Gaussian filtering structure.}
-    - {title: Multi-Sensor Scheduling with Event-Based Stochastic Triggers, url: "https://arxiv.org/abs/1502.03068", consequence: Evaluate the multi-sensor extension rather than extrapolating a single-sensor trigger.}
-    - {title: Sensor Scheduling with Packet Drops, url: "https://arxiv.org/abs/1511.04792", consequence: Treat shared-channel collisions and packet drops as part of the estimator design.}
-    - {title: Distributed Adaptive Top-k Monitoring in WSNs, url: "https://doi.org/10.1016/j.jss.2010.10.018", consequence: Include filter-violation and probe/update traffic instead of free global top-K.}
-    - {title: Optimal Timer Based Selection Schemes, url: "https://arxiv.org/abs/0909.1241", consequence: Quantify timer quantization, collision probability, listening and selection delay jointly.}
-    - {title: Intel Lab Data, url: "https://db.csail.mit.edu/labdata/labdata.html", consequence: Treat epoch as a per-mote sequence number and use source wall-clock alignment; retain aggregate connectivity only as a non-time-varying link statistic.}
-    - {title: Model-Driven Data Acquisition in Sensor Networks, url: "https://db.csail.mit.edu/madden/html/vldb04.pdf", consequence: Evaluate statistical acquisition benefit and network cost separately and report native error against meaningful query scales.}
-    - {title: SHT11 product specification, url: "https://sensirion.com/products/catalog/SHT11", consequence: Report native temperature and humidity effects rather than relying on normalized relative gains alone.}
+    - title: Intel Lab Data
+      url: https://db.csail.mit.edu/labdata/labdata.html
+      consequence: Use wall-clock alignment and treat connectivity only as an aggregate asymmetric statistic.
+    - title: Model-Driven Data Acquisition in Sensor Networks
+      url: https://db.csail.mit.edu/madden/html/vldb04.pdf
+      consequence: Separate statistical observation value from multihop acquisition cost.
+    - title: Event-Based Sensor Data Scheduling
+      url: https://doi.org/10.1109/TAC.2012.2215253
+      consequence: Co-design trigger and estimator because known silence is itself an observation.
+    - title: Networked Estimation for Event-Based Sampling Systems with Packet Dropouts
+      url: https://doi.org/10.1115/1.4000076
+      consequence: Compare bounded heartbeat/modified send-on-delta semantics under packet loss.
+    - title: Stochastic Event-triggered Sensor Schedule for Remote State Estimation
+      url: https://arxiv.org/abs/1402.0599
+      consequence: Retain a Gaussian-filter-compatible trigger as a distinct future mechanism.
+    - title: Sensor Scheduling with Packet Drops
+      url: https://arxiv.org/abs/1511.04792
+      consequence: Couple scheduling evaluation to delivery uncertainty rather than treating loss as post-processing.
 
 current_experiment:
-  id: intel-wall-clock-event-frontier-v1
-  stage: CORRECTED_DATA_ROOT_CAUSE_AND_PARALLEL_MECHANISM_PILOT
-  hypothesis: Corrected wall-clock data contains useful shared-trigger next-bin estimation headroom at one or more task-relevant channel/horizon cells.
-  failure_mechanism: Per-mote epoch alignment, physical outliers, gap leakage, trivial one-minute persistence, decoder mismatch or weak spatial mixing may independently manufacture or erase headroom.
-  information_set: Own current available sample and own last reported sample/age under one shared train-fitted AR trigger; sink uses only reports, explicit diagnostic missing-status and train-fitted belief.
-  primary_metric: Full and unreported normalized next-bin MSE plus native-unit RMSE, paired four-hour intervals, high-change/region error, reports, bursts and logical bytes.
-  matched_baseline: Validation-selected whole arm among periodic K4, train-information static K4 and availability-aware covariance K4 under the identical data, decoder and target.
-  parallel_arms: [three_references, event_rates_10_16_20, silence_and_received_decoders, same_action_diagonal_no_mixing]
-  success: At least one predeclared temperature/humidity 5/15-minute cell passes 15% full and unreported gains, native-effect, spatial-mixing, paired-interval and report-budget checks.
-  rework: Gains exist only at one minute, only in light, or fail native/mixing checks; classify that source as a diagnostic and adjust task/channel/horizon rather than scaling the method.
-  rejection: No primary channel/horizon survives strong matched references and causal/no-mixing controls after clock correction.
-  maximum_pilot_cost: One consumed Intel matrix; no fresh source, learner, simulator, firmware, hardware, BLE, PPK2 or UI implementation.
+  id: intel-aggregate-link-loss-frontier-v1
+  stage: PHYSICAL_LINK_AND_ACCESS_ROOT_CAUSE
+  hypothesis: >-
+    A bounded ACK/heartbeat mechanism preserves corrected Intel temperature event value over a
+    finite-hop graph while reducing or matching total communication work against a transported
+    periodic/static whole-arm reference.
+  failure_mechanisms:
+    - no-send versus erased-packet ambiguity
+    - sparse or asymmetric aggregate connectivity
+    - retry and ACK amplification
+    - explicit-status and burst overhead
+    - routing delay and stale estimator state
+  information_set: >-
+    Each sender uses only its current paid sample, own cache/age and delayed ACK history. Routes,
+    PRR parameters and decoder parameters are fit without audit outcomes. Packet success is keyed
+    independently of arm order. No arm sees hidden delivery outcomes before feedback arrives.
+  primary_metric: >-
+    Next-bin temperature full/unreported MSE and native RMSE together with requested reports,
+    TX/RX frame bytes, byte-hops, listening, retries, delivery failure, latency and maximum-node work.
+  matched_baseline: >-
+    The strongest whole transported periodic, information-static or covariance-available reference
+    under the same graph, keyed outcomes, packet format, decoder, deadline and work accounting.
+  parallel_arms:
+    - reliable_delivery_ceiling
+    - silent_loss_negative_control
+    - delayed_per_hop_ack_no_retry
+    - delayed_per_hop_ack_one_retry
+    - modified_sod_max_age_heartbeat
+    - compact_or_batched_acknowledgement
+  success: >-
+    At least one mechanism preserves at least 15% full and unreported gains with a positive paired
+    interval while every primary communication-work axis and failure/latency metric is no worse
+    than the same whole reference at both five and fifteen minutes.
+  rework: >-
+    Task benefit survives but one or two communication axes regress; localize the dominant packet
+    component and test one bounded successor without opening fresh data.
+  rejection: >-
+    Loss destroys the task benefit, no defensible finite-hop graph exists, or all mechanisms remain
+    dominated after matched accounting; retain Intel as task discovery and pivot deployment source.
+  maximum_pilot_cost: >-
+    One consumed-data two-horizon factorial matrix. No learner, fresh split, firmware, hardware,
+    BLE, PPK2 or UI implementation.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
-  activation: Only after stable task semantics, trace schema and held-out performance.
-  scope: Synchronized physical/sensing, radio/communication and causal information-flow/role layers driven by real simulator events; dataset import, speed/seek, node inspection, manual failures/interference, baseline comparison and causal/opportunity diagnostics.
+  activation: After stable task/topology/timing/accounting semantics and held-out performance.
+  scope: >-
+    A real simulator-backed, synchronized physical/sensing, radio/communication and causal
+    information-flow/role view with replay/live stepping, speed/seek, dataset import, node and link
+    inspection, manual node/link/jammer interventions, paired baseline comparison and causal-gap diagnostics.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-intel-wall-clock-event-frontier-v1-20260904
   - autorole-p1r-beijing-pm25-priced-access-frontier-v1-20260904
-  - autorole-p1r-beijing-pm25-continuous-event-frontier-v1-20260904
   - autorole-p1r-beijing-pm25-consumed-opportunity-audit-v1-20260904
   - autorole-p1r-room-climate-delta-frontier-audit-v1-20260904
   - autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
-  - autorole-p1r-battledim-joint-fault-signal-matrix-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 320
-  expected_unique_contract_ids: 269
-  expected_verified_artifacts: 676
-  declared_unique_artifact_bytes: 388931574
+  expected_records_after_checkpoint: 321
+  expected_unique_contract_ids: 270
+  expected_verified_artifacts: 677
+  declared_unique_artifact_bytes: 389539747
 
 hard_blockers: []
-independent_work_available: [intel_wall_clock_event_frontier, beijing_lossy_silence_design, simulator_visualization_after_activation]
+independent_work_available:
+  - intel_aggregate_link_loss_frontier
+  - fresh_deployment_source_survey
+  - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Commit and push the corrected Intel matrix implementation, execute it once from a clean commit,
-  diagnose every channel/horizon cell, index the result and choose the next route from its root
-  causes. Do not open the Beijing reserved year or implement the visualization yet.
+  Validate and push the indexed Intel result, then implement one paired two-horizon aggregate-link
+  factorial pilot that separates data/task, trigger, decoder, link delivery, feedback, retry,
+  heartbeat and access overhead. Self-review the result before any learner or visualization work.
