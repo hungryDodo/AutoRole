@@ -113,6 +113,7 @@ UNIT_TESTS := \
 	tests/test_persistent_recovery_scoring.py \
 	tests/test_resource_control.py \
 	tests/test_keyed_link_outcomes.py \
+	tests/test_intel_directed_link.py \
 	tests/test_export.py \
 	tests/test_fog_star.py \
 	tests/test_fogstar_event_opportunity.py \
@@ -179,6 +180,7 @@ INTEGRATION_TESTS := \
 	tests/test_intel_loader_smoke.py \
 	tests/test_intel_wall_clock.py \
 	tests/test_intel_event_frontier.py \
+	tests/test_intel_event_attribution.py \
 	tests/test_kaist_vibration.py \
 	tests/test_lwsndr_loader_smoke.py \
 	tests/test_metropt3.py \
@@ -258,10 +260,10 @@ compile:
 	$(THREAD_ENV) $(UV) run python -m compileall -q src scripts
 
 index:
-	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 318
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 321
 
 index-local:
-	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 318 --require-local
+	$(UV) run python scripts/evidence/validate_experiment_index.py --expect-rows 321 --require-local
 
 test-unit:
 	$(THREAD_ENV) $(UV) run pytest -q $(UNIT_TESTS)

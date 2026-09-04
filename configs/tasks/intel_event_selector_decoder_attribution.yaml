@@ -1,0 +1,83 @@
+schema: autorole.intel_event_selector_decoder_attribution
+schema_version: 1
+id: intel_event_selector_decoder_attribution_v1
+date: 2026-09-04
+output_json: outputs/p1r_intel/intel_event_selector_decoder_attribution_v1.json
+
+question: >-
+  After the Intel wall-clock correction, does event reporting still beat references when every
+  selector receives the same decoder choices, and how much of the result comes from temporal
+  allocation, full spatial covariance, known informative silence, or synchronous source structure?
+
+parent:
+  evidence_id: autorole-p1r-intel-wall-clock-event-frontier-v1-20260904
+  raw_result: outputs/p1r_intel/intel_wall_clock_event_frontier_v1.json
+  raw_sha256: ca34f579d306b82d4a47dc927ba5686901614f8df8dde7ee71c4feadf24251b8
+  config: configs/tasks/intel_wall_clock_event_frontier.yaml
+  config_sha256: 7c8e1f2360fea98ba186ecf5d67a16c80313ec488937e021f9b4205b8870ac10
+
+source:
+  dataset_id: intel_lab
+  data_relative_to_root: intel_lab_data/data.txt
+  model_fit: ["2004-02-28T01:00:00", "2004-03-04T00:00:00"]
+  trigger_fit: ["2004-03-04T00:00:00", "2004-03-07T00:00:00"]
+  mechanism_select: ["2004-03-07T00:00:00", "2004-03-10T09:00:00"]
+  consumed_audit: ["2004-03-11T09:45:00", "2004-03-15T16:00:00"]
+  historical_source_fully_inspected: true
+
+task:
+  channel: temperature
+  transform: identity
+  plausible_range: [-10.0, 60.0]
+  native_unit: degC
+  minimum_useful_rmse_reduction: 0.05
+  node_count: 20
+  expected_node_roster: ["22", "48", "47", "7", "21", "45", "28", "20", "31", "46", "18", "23", "35", "38", "44", "36", "37", "24", "26", "25"]
+  bin_minutes: [5, 15]
+  target: next_bin_value_at_every_observed_node
+  all_available_nodes_sense: true
+  gap_rule: state_resets_at_each_declared_interval
+
+model:
+  dynamics: one_shared_train_fitted_scalar_AR1
+  covariance_shrinkage: 0.15
+  measurement_variance_fraction: 0.05
+  minimum_variance: 1.0e-6
+  minimum_pairs: 32
+
+matrix:
+  reference_selectors: [periodic_k4, static_information_k4, static_diagonal_information_k4, covariance_available_k4, age_available_k4]
+  event_selectors: [event_r10, event_r16, event_r20]
+  reference_decoders: [full_received, diagonal_received]
+  event_decoders: [full_received, diagonal_received, full_silence, diagonal_silence]
+  data_controls: [native, phasewise_node_circular_shift]
+  budget_count: 4
+  expected_rows_per_horizon_and_control: 22
+  all_decoders_receive_the_same_frozen_action_trace: true
+
+selection:
+  reference: minimum_validation_full_mse_whole_selector_decoder_arm
+  candidate: minimum_validation_full_mse_event_arm_not_above_reference_report_count
+  static_subset: train_fitted_information_greedy
+  no_consumed_audit_reselection: true
+
+metrics:
+  primary: full_next_bin_normalized_mse
+  secondary: [native_rmse, own_unreported_mse, common_unreported_masks, current_observed_mse, local_anomaly_mse, paired_four_hour_interval, per_node_mse]
+  own_unreported_is_not_a_shared_denominator: true
+
+decision:
+  minimum_relative_full_gain: 0.15
+  minimum_relative_common_unreported_gain: 0.15
+  minimum_native_rmse_reduction: 0.05
+  minimum_spatial_covariance_by_silence_interaction: 0.05
+  require_positive_paired_interval: true
+  require_both_horizons_for_temporal_route: true
+  spatial_route_requires_both_horizons: true
+
+limits:
+  consumed_source_root_cause_only: true
+  node_shift_is_a_diagnostic_not_a_candidate: true
+  no_link_radio_energy_role_learner_firmware_hardware_fresh_or_ui_claim: true
+  maximum_matrix_rows: 88
+  numerical_threads: 1

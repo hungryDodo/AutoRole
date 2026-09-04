@@ -558,3 +558,13 @@ never executed by a test suite.
 
 One-shot experiment tests were removed when their retained raw results entered the single index
 and their reusable primitives were already covered by unit or integration tests.
+
+The Intel selector/decoder attribution integration tests freeze reporter actions before decoding,
+give every reference the same full/diagonal choices, distinguish own-arm from common unreported
+masks, and break synchronous cross-node dependence without crossing fit/select/audit boundaries.
+Its 88-row synthetic matrix and CLI test are deterministic; neither opens fresh data nor writes a
+scientific result.
+
+The directed Intel link unit tests preserve asymmetric published PRRs, deterministic
+bidirectional-ETX paths, arm-order-independent keyed outcomes, ACK/retry/dedup accounting and
+fail-closed hop bounds. They model aggregate-IID sensitivity only, never a native radio trace.
