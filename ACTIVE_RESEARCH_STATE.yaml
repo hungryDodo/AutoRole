@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T10:35:32-07:00"
+updated_at: "2026-09-04T11:08:00-07:00"
 status: ACTIVE
 phase: P1R_INTEL_AGGREGATE_LINK_LOSS_AND_ACCESS_AUDIT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 1dda3d1b6a3fa9a6b3baf3550286b9f5933ee83b
+head_at_state_update: aa480a6b149d1006fa46e10afe561833005c19dd
 
 active_goal: >-
   Advance AutoRole through repeated result evaluation, root-cause diagnosis, primary-source
@@ -13,13 +13,13 @@ active_goal: >-
 
 active_thesis: >-
   The strongest current local-scale signal is causal event-triggered next-bin temperature
-  estimation on the corrected Intel Lab wall-clock stream. Shared event reporting with
-  informative silence beat the strongest validation-selected whole reference by 57.36% at five
-  minutes and 43.07% at fifteen minutes, with 9.40% and 7.88% cross-node mixing contributions and
-  positive paired intervals. This remains exploratory reporting opportunity rather than a
-  deployable result: all available nodes sense, decoding is centralized, published connectivity
-  is only an aggregate asymmetric statistic, status traffic raises logical TX bytes to 1.31x and
-  1.24x the periodic reference, and bursts reach ten frames.
+  estimation on the corrected Intel Lab wall-clock stream. A frozen-action selector-by-decoder
+  factorial shows that temporal event allocation supplies most of the benefit: matched diagonal
+  event reporting improves 64.53% and 63.41% at five and fifteen minutes. Full covariance plus
+  legally known silence adds a smaller synchronous spatial interaction of 9.40% and 7.88%, which
+  falls to 1.60% and 2.63% after phasewise node time shifts. This remains consumed-data reporting
+  opportunity, not deployment evidence: all nodes sense, centralized reliable delivery and
+  implicit receive windows are unpriced, and published connectivity is only aggregate/asymmetric.
 
 operating_method:
   mechanism_parallelism: >-
@@ -39,62 +39,71 @@ operating_method:
     remote history, publish a release or delete a remote branch.
 
 latest_decision:
-  status: INTEL_WALL_CLOCK_EVENT_HEADROOM_NARROW_ROUTE_EXPLORATORY
+  status: INTEL_EVENT_TEMPORAL_AND_SPATIAL_INTERACTION_SUPPORTED_CONSUMED
   evidence:
-    id: autorole-p1r-intel-wall-clock-event-frontier-v1-20260904
-    raw: outputs/p1r_intel/intel_wall_clock_event_frontier_v1.json
-    raw_sha256: ca34f579d306b82d4a47dc927ba5686901614f8df8dde7ee71c4feadf24251b8
-    execution_commit: 1dda3d1b6a3fa9a6b3baf3550286b9f5933ee83b
+    id: autorole-p1r-intel-event-selector-decoder-attribution-v1-20260904
+    raw: outputs/p1r_intel/intel_event_selector_decoder_attribution_v1.json
+    raw_sha256: 5fdf8e594b0023cc90f0b8331cce93d3634f7d1423b0efb3bfdd962bfe4fa2e9
+    execution_commit: aa480a6b149d1006fa46e10afe561833005c19dd
   matrix:
-    scored_rows: 135
-    channels: [temperature, humidity, light]
-    horizons_minutes: [1, 5, 15]
-    mechanisms_per_cell: 15
-    primary_passed: 2
-    primary_total: 4
+    audit_rows: 88
+    validation_rows: 88
+    horizons_minutes: [5, 15]
+    selectors: 8
+    decoder_variants: [full_received, diagonal_received, full_silence, diagonal_silence]
+    data_controls: [native, phasewise_node_circular_shift]
   temperature_5_minute:
-    candidate: event_r20_silence
-    reference: periodic_k4
+    candidate: event_r20__full_silence
+    reference: periodic_k4__full_received
     mse: [0.0084754765, 0.0198767390]
     full_gain: 0.573598
-    unreported_gain: 0.704959
-    native_rmse_c: [0.35710, 0.54686]
-    cross_node_mixing_gain: 0.094024
+    identical_intersection_unreported_gain: 0.449354
+    native_rmse_reduction_c: 0.189763
+    matched_diagonal_temporal_allocation_gain: 0.645317
+    spatial_covariance_by_silence_interaction: 0.094024
+    spatial_covariance_without_silence_gain: -0.550220
     informative_silence_gain: 0.415332
     paired_gain_interval_95: [0.42904, 0.67640]
-    reports: [4382, 4462]
-    logical_tx_byte_ratio: 1.3107
+    local_anomaly_gain: 0.632785
   temperature_15_minute:
-    candidate: event_r20_silence
-    reference: periodic_k4
+    candidate: event_r20__full_silence
+    reference: periodic_k4__full_received
     mse: [0.040586613, 0.071292698]
     full_gain: 0.430704
-    unreported_gain: 0.561249
-    native_rmse_c: [0.78014, 1.0340]
-    cross_node_mixing_gain: 0.078835
+    identical_intersection_unreported_gain: 0.219297
+    native_rmse_reduction_c: 0.253820
+    matched_diagonal_temporal_allocation_gain: 0.634118
+    spatial_covariance_by_silence_interaction: 0.078835
+    spatial_covariance_without_silence_gain: -0.736452
     informative_silence_gain: 0.469085
     paired_gain_interval_95: [0.30063, 0.51180]
-    reports: [1416, 1500]
-    logical_tx_byte_ratio: 1.2387
+    local_anomaly_gain: 0.507637
+  node_shift_diagnostic:
+    temporal_whole_arm_gains_5_15: [0.649531, 0.646483]
+    spatial_interactions_5_15: [0.015980, 0.026346]
   root_cause: >-
-    The historical Intel task joined sensors by a counter that the official source defines as
-    per-mote. Shared epoch values span a median 994779.95 wall-clock seconds locally, so those rows
-    were not physical snapshots. Contiguous wall-clock bins, plausibility masks and gap resets
-    restore a meaningful task. The new factorial result further localizes the useful signal to
-    temperature at five and fifteen minutes. Humidity gains fail native-effect and spatial-mixing
-    checks, while the remaining temperature bottleneck is now network/access cost rather than
-    lack of prediction opportunity.
+    Matching every reference with full and diagonal decoders does not remove the event advantage.
+    Most value is local temporal allocation, not spatial fusion. Full covariance is harmful without
+    known silence but modestly useful when silence is a valid censored observation; destroying
+    synchronous cross-node alignment removes that interaction. Common-mask and local-anomaly
+    metrics reject reporter-denominator and pure common-mode explanations. The remaining root
+    problem is whether silence remains legible and affordable through a lossy finite-hop network.
 
 supported_claims:
   - Cross-mote Intel epoch alignment is invalid for whole-field snapshots; wall-clock bins are required.
   - Corrected Intel temperature has causal next-bin event-reporting headroom at five and fifteen minutes.
-  - Cross-node mixing contributes 9.40% and 7.88% beyond the same-action diagonal decoder.
-  - Informative silence contributes 41.53% and 46.91% at exactly matched actions.
-  - The result is stable over paired four-hour blocks and has nontrivial native temperature effects.
+  - The event advantage survives the strongest validation-selected reference after matching full and diagonal decoders.
+  - Temporal event allocation contributes 64.53% and 63.41% under matched diagonal decoders.
+  - Full covariance with legally known silence adds 9.40% and 7.88% on identical actions.
+  - Phasewise time shifts reduce that spatial interaction below 3%, while local-anomaly gains remain large.
+  - Shared-mask gains, paired intervals and native temperature reductions remain positive at both horizons.
 
 rejected_or_not_supported:
   - Old epoch-aligned O2-lite losses do not prove that Intel Task A is static-saturated.
   - Humidity is not current collaboration evidence despite normalized relative gains.
+  - The majority of the Intel result is not spatial collaboration or persistent role specialization.
+  - Full covariance without informative silence is not a robust decoder; it is 55.02%-73.65% worse than diagonal.
+  - Own-arm unreported MSE is descriptive because selectors induce different denominators.
   - Report-count matching alone is not radio-work matching; current status traffic is more expensive.
   - Current evidence does not establish lossy or finite-hop radio, adaptive sensing, persistent roles, energy, firmware, hardware or UI performance.
   - Published Intel connectivity is aggregate and cannot be presented as a native time-varying link trace.
@@ -109,10 +118,10 @@ ranked_hypotheses:
   - rank: 1
     hypothesis: >-
       Per-hop reception evidence plus a bounded maximum-age heartbeat can disambiguate silence and
-      loss while retaining the five/fifteen-minute temperature benefit.
+      loss while retaining both the large local allocation benefit and the smaller spatial-silence interaction.
     smallest_test: >-
       In one paired aggregate-link matrix, compare reliable ceiling, silent-loss negative control,
-      delayed ACK, one retry, heartbeat and compact acknowledgement on identical actions/outcomes.
+      loss-aware decoding, delayed ACK, one retry, heartbeat and capped access on identical actions/outcomes.
   - rank: 2
     hypothesis: >-
       Burst access and explicit per-node status, rather than estimation quality, cause the current
@@ -149,6 +158,12 @@ research_basis:
     - title: Sensor Scheduling with Packet Drops
       url: https://arxiv.org/abs/1511.04792
       consequence: Couple scheduling evaluation to delivery uncertainty rather than treating loss as post-processing.
+    - title: A High-Throughput Path Metric for Multi-Hop Wireless Routing
+      url: https://pdos.csail.mit.edu/~decouto/my-papers/mobicom03.pdf
+      consequence: Build paths from asymmetric forward/reverse delivery using ETX rather than geometric distance.
+    - title: Collection Tree Protocol
+      url: https://sing.stanford.edu/site/assets/publications/sensys09gnawali.pdf
+      consequence: Account for ACK errors, duplicate suppression, queues, rate limits and self-interference from bursts.
 
 current_experiment:
   id: intel-aggregate-link-loss-frontier-v1
@@ -176,10 +191,11 @@ current_experiment:
   parallel_arms:
     - reliable_delivery_ceiling
     - silent_loss_negative_control
+    - loss_marginalized_silence_decoder
     - delayed_per_hop_ack_no_retry
     - delayed_per_hop_ack_one_retry
     - modified_sod_max_age_heartbeat
-    - compact_or_batched_acknowledgement
+    - etx_voi_capped_access
   success: >-
     At least one mechanism preserves at least 15% full and unreported gains with a positive paired
     interval while every primary communication-work axis and failure/latency metric is no worse
@@ -203,6 +219,7 @@ deferred_visual_demo:
     inspection, manual node/link/jammer interventions, paired baseline comparison and causal-gap diagnostics.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-intel-event-selector-decoder-attribution-v1-20260904
   - autorole-p1r-intel-wall-clock-event-frontier-v1-20260904
   - autorole-p1r-beijing-pm25-priced-access-frontier-v1-20260904
   - autorole-p1r-beijing-pm25-consumed-opportunity-audit-v1-20260904
@@ -211,10 +228,10 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 321
-  expected_unique_contract_ids: 270
-  expected_verified_artifacts: 677
-  declared_unique_artifact_bytes: 389539747
+  expected_records_after_checkpoint: 322
+  expected_unique_contract_ids: 271
+  expected_verified_artifacts: 678
+  declared_unique_artifact_bytes: 390533454
 
 hard_blockers: []
 independent_work_available:
@@ -222,6 +239,7 @@ independent_work_available:
   - fresh_deployment_source_survey
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Validate and push the indexed Intel result, then implement one paired two-horizon aggregate-link
-  factorial pilot that separates data/task, trigger, decoder, link delivery, feedback, retry,
-  heartbeat and access overhead. Self-review the result before any learner or visualization work.
+  Validate and push the attribution evidence, then integrate the tested directed aggregate-PRR/ETX
+  harness into one paired two-horizon link factorial. Preserve reliable and naive-loss controls,
+  compare loss-aware silence, ACK, retry, heartbeat and capped access, and diagnose task plus every
+  communication axis before any learner or visualization work.
