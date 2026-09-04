@@ -1,25 +1,22 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-03T20:38:00-07:00"
+updated_at: "2026-09-03T21:12:46-07:00"
 status: ACTIVE
-phase: P1R_JOINT_PROCESS_SENSOR_FAULT_OPPORTUNITY
+phase: P1R_CAUSAL_SEQUENTIAL_FAULT_MONITORING
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 605488b387a08e40d079e10812525e9e966ebf53
+head_at_state_update: 56d51efd25202ceff290b2fe3bbad7ebd5baa0ad
 
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
-  compute, sleep, or persistent responsibility. A fully paired BattLeDIM sequence now rejects
-  instantaneous selection, scalar persistence, omitted native channels, and obvious permanent
-  reporter replacement as standalone repairs. The native FlockLab matrix then proved that the
-  public 100-packet streams are burst-correlated and that a 32-transmission centralized feedback
-  controller recovers only 0.663% while an exact both-hop diagnostic retains 12.263% headroom.
-  Receiver-driven K2 recovers 9.472% over K1, but source-stratified analysis shows stable
-  heterogeneity: fit-static top-6 retains 7.461%, causal block selection adds 1.000%, and its block
-  oracle adds 2.882%. The final exact per-packet oracle adds only 4.062% over static, while the best
-  causal ACK lease adds 0.052%. Packet delivery is therefore static-saturated across both block and
-  burst timescales. The route now changes the task: test joint leak-versus-hidden-sensor-fault
-  detectability, where spatially coherent process faults and isolated sensor corruption should make
-  responsibility genuinely state dependent, before implementing another controller or learner.
+  compute, sleep, or persistent responsibility. Native FlockLab packet delivery is now closed as
+  static-saturated: the exact same-budget per-packet oracle adds only 4.062% and the best causal ACK
+  lease 0.052% over fit-static top-6. BattLeDIM hidden sensor corruption does contain a different,
+  task-relevant signal: a deterministic hydraulic-neighbor K4 probe raises AP from 0.0563 to
+  0.5486 and interval recall from 3.03% to 80.81%. It nevertheless passes only 4/6 frozen cases;
+  same-step all-node spatial AP is 0.6048, while one-step-lagged spatial AP collapses to 0.1117.
+  The next route therefore tests distinct train-fitted sequential evidence and confirmatory
+  sensing mechanisms in one paired matrix. This is a causal-delay/state-estimation problem, not a
+  reason to retune the consumed raw-residual threshold or immediately add learner capacity.
 
 operating_method:
   mechanism_parallelism: >-
@@ -182,22 +179,23 @@ latest_decisions:
       The split also changes event composition: detector fit is 4/4 incipient, tune is 3/4 abrupt,
       and validation is balanced. This exposes event-conditional calibration and scarce clean
       support as the root issue; do not select the spectacular but 185-nuisance post-outcome cell.
-  battledim_reporter_dropout_opportunity:
-    status: CLOSE_OBVIOUS_DROPOUT_REPLACEMENT_ON_BATTLEDIM
-    evidence_id: autorole-p1r-battledim-reporter-dropout-opportunity-v1-20260903
-    raw_result: outputs/p1r_battledim/battledim_reporter_dropout_opportunity_v1.json
-    raw_sha256: 57c7cf0dff848891633a13a6d5783e624553a0008527bee221310d1cca9b4c45
-    execution_commit: 691a9dff415546df7e90b768002e1121471dd722
-    matrix: {failed_core_reporters: 4, arms: 9, alarm_grid_cells: 128, grid_rows: 3072, paired_event_cases: 24}
-    no_replacement_k3: {mean_censored_delay_steps: 1226.4166666666667, false_alarms: 84, redundant_alarms: 11, false_negatives: 4, mean_localization_hops: 44.291666666666664}
-    best_legal_fit_split_stable: {mean_delay_gain: 0.02878, reporter_failures_at_15_percent: 1, events_at_15_percent: 4, false_plus_redundant_alarms: 108}
-    privileged_current_tail: {accounted: false, mean_delay_gain: 0.62842, reporter_failures_at_15_percent: 4, events_at_15_percent: 20, false_plus_redundant_alarms: 157}
-    privileged_strict_spare: {mean_delay_gain: 0.04457, reporter_failures_at_15_percent: 0, events_at_15_percent: 1, false_plus_redundant_alarms: 85}
+  battledim_joint_fault_signal_matrix:
+    status: CLOSE_RAW_RESIDUAL_MATRIX_ADVANCE_DISTINCT_SEQUENTIAL_SUCCESSOR
+    evidence_id: autorole-p1r-battledim-joint-fault-signal-matrix-v1-20260903
+    raw_result: outputs/p1r_battledim/battledim_joint_fault_signal_matrix_v1.json
+    raw_sha256: a3f12a9cf18d351622136d63bc54f660444061a7331ca1bb150c7d21f8054242
+    execution_commit: 56d51efd25202ceff290b2fe3bbad7ebd5baa0ad
+    matrix: {fit_tapes: 2, validation_tapes: 6, fault_intervals_per_tape: 33, mechanisms: 7, rows: 42}
+    static_k4: {full_ap: 0.056283, interval_recall: 0.030303, false_positive_rate: 0.0, cases_passing: 0}
+    hydraulic_probe_k4: {full_ap: 0.548565, interval_recall: 0.808081, mean_delay_steps: 145.0, false_positive_rate: 0.000491, cases_passing: 4}
+    lagged_and_current_spatial: {lag1_ap: 0.111748, current_ap: 0.604832, causal_delay_gap: 0.493085, current_recall: 0.848485}
+    low_severity: {scale: 0.75, probe_ap_range: [0.4506, 0.4703], probe_recall_range: [0.636, 0.697]}
     insight: >-
-      Obvious dropout creates apparent headroom only when current all-node scores are free or when
-      nuisance costs are relaxed. Fit-to-validation spare value and subset-specific detector
-      calibration do not transfer together. Close this exact replacement task instead of swapping
-      another spare heuristic; hidden corruption discrimination remains a distinct future question.
+      Spatial coherence separates isolated sensor corruption from native leak response, but a raw
+      one-step-old neighbor snapshot destroys most of that signal and low-severity bias/drift/stuck
+      cases keep both bounded probes at 4/6. The frozen negative closes threshold retuning of this
+      raw-residual family, not the task. Test sequential accumulation and paid confirmatory leases
+      against the identical static/probe controls before deciding whether the source is exhausted.
   flocklab_adaptive_receiver_set:
     status: CLOSE_BLOCK_DYNAMIC_RECEIVER_SET_RETAIN_STATIC_NETWORK_CONTROL
     evidence_id: autorole-p1r-flocklab-native-adaptive-receiver-set-pilot-v1-20260903
@@ -238,17 +236,21 @@ root_cause_conclusion:
     redundant, missed, delayed and mislocalized alarms all retained. Fast post-outcome sensitivity
     with 142 false and 43 redundant alarms is not a useful task win. Under obvious reporter
     dropout, the strongest strict post-outcome replacement improves delay only 4.457%, so that
-    task is static-saturated once nuisance, misses and localization are held fixed.
+    task is static-saturated once nuisance, misses and localization are held fixed. Hidden
+    bias/drift/stuck corruption is different: hydraulic-neighbor probing detects 80.81% of the
+    controlled intervals, so the task has signal even though the frozen 5/6 gate is not met.
   timing: >-
     Lags 1, 12, 72, 288 and 2,016 were crossed under identical partition resets. Tune-to-validation
     delay ranks correlate only moderately (Spearman 0.661), and the selected 288-step CUSUM does not
-    transfer to the held chronological suffix.
+    transfer to the held chronological suffix. In the joint-fault matrix, using hydraulic peers
+    one step late loses 0.4931 AP relative to the same-step spatial ceiling; causal state prediction
+    and sequential evidence, rather than raw lagged substitution, are now the first bottleneck.
   mechanism: >-
     BattLeDIM selection repairs fail because calibration and event composition do not transfer.
-    FlockLab receiver diversity is real, but 78.77% of its K2 gain is captured by six sources ranked
-    on the previous month. Block-level causal reassignment adds 1.00% and a block oracle only 2.88%.
-    The last packet-task question is whether burst-local ACK state creates faster opportunity;
-    another block selector or model is not justified.
+    Its joint-fault probe is materially better than static, but two positive observations separated
+    by a full 33-node cycle detect too slowly at low severity. This motivates parallel sequential
+    accumulators and short confirmatory leases, not another post-outcome threshold. FlockLab receiver
+    diversity is real but static-saturated across block and packet timescales.
   decoder: >-
     Shrinkage-whitened all-node T2 is only a centralized data-sufficiency diagnostic. It does not
     prove a paid distributed decoder, and its pressure-contribution location can worsen despite
@@ -420,77 +422,77 @@ rejected_claims:
   - The consumed receiver-driven task signal is already a measured contention, airtime, energy, joint multihop timeline, deployment or role result.
   - A static heterogeneous receiver set is evidence that dynamic role differentiation is necessary.
   - Another packet selector, lease duration or model can overcome an action-space ceiling below five percent.
+  - A raw one-step-lagged hydraulic residual is an adequate causal substitute for same-step spatial evidence.
+  - Four of six passing probe cases justify hidden-fault or autonomous-role claims.
 
 unresolved_claims:
-  - Whether native leak signatures and hidden sensor bias/drift/stuck modes are separable from causal pressure and hydraulic-neighbor residuals.
-  - Whether exact fault isolation creates material whole-task opportunity without trading leak misses, nuisance alarms or localization.
-  - Whether a legal mode-aware sampler retains that opportunity under matched sensing/reporting work.
+  - Whether train-fitted sequential evidence can recover low-severity spatial signal without leak-onset confusion.
+  - Whether a short paid confirmatory lease after a suspicious probe beats the fixed K4 cycle under identical report work.
+  - Whether an age-and-belief schedule adds value beyond accumulation alone rather than merely changing coverage.
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Hidden sensor corruption is distinguishable from spatially coherent leak response and changes which pressure reporters are trustworthy.
-    smallest_test: Cross bias, drift and stuck modes with no protection, robust local clipping, spatial residual isolation and exact-label ceilings on consumed 2018 blocks.
+    hypothesis: A first elevated hydraulic residual followed by a short confirmatory sampling lease preserves same-target evidence that the 33-step probe cycle currently loses.
+    smallest_test: Cross fixed probe with 2, 4 and 8-step confirmatory leases in the same six tapes, keeping average K4 reports and every nuisance denominator explicit.
   - rank: 2
-    hypothesis: The earlier Task-B failure was metric dilution because rare reporter faults barely move full-field MSE even when fault detection and alarm integrity fail.
-    smallest_test: Report leak delay/misses/nuisance/location and sensor-fault detection/isolation/recovery separately, never only averaged reconstruction loss.
+    hypothesis: Windowed CUSUM, Shiryaev-Roberts or robust EWMA state can accumulate intermittent spatial evidence while rejecting common hydraulic transients.
+    smallest_test: Fit a small predeclared accumulator grid on the two fit tapes and evaluate all selected mechanisms, not a post-outcome winner, on the six consumed tapes.
   - rank: 3
-    hypothesis: If exact joint labels cannot improve the conjunctive task, BattLeDIM fault adaptation also lacks opportunity and Örebro native-event coordination becomes the next ranked route.
-    smallest_test: Run the exact-label whole-task ceiling before implementing adaptive sampling, learner, transport or simulator changes.
+    hypothesis: If accumulation and confirmation both fail while the current-spatial ceiling remains strong, the remaining loss is observation timing and requires an explicitly phased message/task redesign.
+    smallest_test: Decompose oracle-current, causal-predicted, fixed-probe and confirmation gaps by severity and fault family before any learner or simulator change.
 
 current_experiment:
-  id: battledim-joint-fault-signal-matrix-v1
-  stage: ROOT_CAUSE_AND_ACTION_SPACE_OPPORTUNITY
-  config: configs/tasks/battledim_joint_fault_signal_matrix.yaml
+  id: battledim-causal-sequential-fault-monitoring-v1
+  stage: PAIRED_MECHANISM_AND_CAUSAL_DELAY_DIAGNOSIS
+  config: TO_BE_FROZEN_AFTER_FIT_ONLY_PROTOTYPE
   primary_question: >-
-    Can train-fitted spatial residuals distinguish native leak processes from hidden reporter
-    corruption, and how much of that signal survives causal delay and a four-report probe budget?
+    Can bounded sequential state and paid confirmatory sensing recover the hydraulic spatial signal
+    lost to causal delay, especially at 0.75x severity, without hiding nuisance or report costs?
   paired_mechanisms:
-    - static_k4_and_deterministic_hydraulic_or_fit_predictive_probe_cycles
-    - all_node_local_temporal_and_one_step_lagged_hydraulic_residuals
-    - same_step_all_node_hydraulic_residual_ceiling
-    - exact_current_fault_label_ceiling
+    - retained_static_k4_and_raw_hydraulic_probe_controls
+    - robust_ewma_windowed_cusum_and_shiryaev_roberts_state
+    - short_confirmatory_leases_and_age_belief_adaptive_probe
+    - retained_lag1_current_spatial_and_exact_label_diagnostics
   invariants:
     - use consumed 2018 only and retain the existing chronological leak denominator
     - fit residual scales and fault templates on fit partitions only
     - use arm-independent bias drift and stuck tapes with clean recovery tails
     - report full-node and observed AP, interval delay/recall, recovery and leak-onset confusion
-    - exact labels remain diagnostic; no learner simulator radio firmware or hardware
+    - fit accumulator parameters on two fit tapes only and retain all six validation cases
+    - compare mechanisms in parallel; no post-outcome winner or gate retuning
+    - exact labels/current peers remain diagnostic; no learner simulator radio firmware or hardware
   metrics:
-    - full_node_step_and_observed_fault_auprc
+    - full_node_step_and_observed_fault_auprc_by_severity_and_family
     - interval_detection_recovery_and_family_breakdown
-    - leak_onset_confusion_sample_reports_and_neighbor_values
-  maximum_pilot_cost: One bounded CPU opportunity matrix on consumed 2018; no learner or open-ended sweep.
+    - leak_onset_confusion_sample_reports_peer_values_switches_and_dwell
+  maximum_pilot_cost: One bounded fit-only prototype and one paired six-case CPU matrix; no learner or open-ended sweep.
   expected_decision: >-
-    Build a mode-aware sampler only if a four-report probe passes at least five of six cases. If
-    only current spatial information works, research a causal state predictor or explicitly phased
-    messages; if neither works, close hidden-corruption monitoring on this source.
+    Advance the simplest legal mechanism only if it reaches at least five of six cases and preserves
+    nuisance/report constraints. Otherwise use the severity/family/timing decomposition to redesign
+    the observation phase or pivot to the next evidence-ranked task, rather than tuning this gate.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-battledim-joint-fault-signal-matrix-v1-20260903
   - autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
   - autorole-p1r-flocklab-native-adaptive-receiver-set-pilot-v1-20260903
-  - autorole-p1r-flocklab-native-opportunistic-forwarding-pilot-v1-20260903
-  - autorole-p1r-flocklab-native-packet-semantics-matrix-v1-20260903
-  - autorole-p1r-orebro-release-semantics-audit-v1-20260903
   - autorole-p1r-orebro-release-spatial-contention-test-confirmation-v1-20260903
-  - autorole-p1r-orebro-release-contention-root-cause-completion-v1-20260903
   - autorole-p1r-battledim-persistent-selector-detector-matrix-v1-20260903
   - autorole-p1r-battledim-multimodal-data-sufficiency-matrix-v1-20260903
   - autorole-p1r-battledim-reporter-dropout-opportunity-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 299
-  expected_unique_contract_ids: 248
-  expected_verified_artifacts: 655
+  expected_records_after_checkpoint: 300
+  expected_unique_contract_ids: 249
+  expected_verified_artifacts: 656
 
 hard_blockers: []
 independent_work_available:
-  - Audit BattLeDIM residual/fault timing and reuse the existing chronological evaluator.
-  - Build the parallel joint process-versus-sensor-fault opportunity screen before a controller.
-  - Retain Örebro native release coordination as the next independent route if the ceiling fails.
+  - Implement and test train-fitted accumulator state over the retained BattLeDIM tapes.
+  - Compare confirmation leases and age-belief scheduling in the same paired matrix.
+  - Retain Örebro native release coordination as the next independent route if causal state fails.
 
 next_action: >-
-  Commit the tested seven-arm BattLeDIM joint-fault signal matrix, run it once from the clean
-  commit, retain every case, and diagnose the low-severity and one-step-causality gaps. Do not tune
-  its frozen gate post-outcome; use any structured residual gap to define a distinct causal-state
-  successor alongside the retained probe/static controls.
+  Commit and push the retained joint-fault evidence, then prototype EWMA/CUSUM/SR accumulation,
+  2/4/8-step confirmatory leases and an age-belief scheduler on fit tapes. Freeze the smallest
+  discriminating parallel matrix and run all mechanisms on identical validation tapes and budgets.
