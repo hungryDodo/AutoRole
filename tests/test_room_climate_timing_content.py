@@ -89,6 +89,8 @@ def _sparse(item: RoomClimateMeasurement):
 
 def test_config_freezes_received_event_semantics_and_held_location() -> None:
     config = load_timing_content_config(CONFIG)
+    json.dumps(config, allow_nan=False)
+    assert config["date"] == "2026-09-04"
     assert config["source"]["held_location_C_opened"] is False
     assert config["causal_semantics"]["sink_cut"].startswith("At any wall-clock query")
     assert config["factorial"]["sink_views"] == [

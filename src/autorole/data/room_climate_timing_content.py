@@ -24,8 +24,18 @@ MAXIMUM_NODES = 4
 PAYLOAD_CHANNELS = 2
 
 
+def _canonical(value: object) -> object:
+    if isinstance(value, Mapping):
+        return {str(key): _canonical(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_canonical(item) for item in value]
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    return str(value)
+
+
 def load_timing_content_config(path: str | Path = DEFAULT_CONFIG) -> dict:
-    value = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    value = _canonical(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
     if not isinstance(value, dict):
         raise ValueError("Room Climate timing/content config is not a mapping")
     expected = {
