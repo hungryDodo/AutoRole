@@ -1,22 +1,21 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T07:40:18-07:00"
+updated_at: "2026-09-04T08:25:00-07:00"
 status: ACTIVE
-phase: P1R_NEXT_TASK_OPPORTUNITY_TRIAGE
+phase: P1R_BEIJING_PAID_COORDINATION_DESIGN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 6f8756588c975cf3dcb68eb94e16e72f0ff7ac9c
+head_at_state_update: fd8d70a86ec0bcdc3449d3e26a436829e8d10fdb
 active_thesis: >-
   AutoRole seeks a reproducible mechanism by which homogeneous resource-constrained nodes use
   causal local history and paid finite-hop messages to adapt sensing, reporting, relaying,
-  compute, sleep, or persistent responsibility. The Room Climate route is now closed at the 15%
-  material-effect target by a paired nine-arm, three-budget audit rather than by a weak-model
-  assumption. Persistent burst changes AP versus actual-report-matched whole controls by
-  -1.386%/-1.011%/-0.657% on A and +2.721%/+4.366%/+5.071% on B; the two larger budgets also spend
-  more reports. The illegal action-family oracle reaches at most 0.574% on A and 8.192% on B, and
-  even the perfect-AP ceiling is at most 1.273%/10.635%, so more burst tuning or learner capacity
-  cannot meet the frozen target. Cross-room calibration remains a separate domain-shift insight.
-  The active work is now a root-cause-first opportunity triage across real event/fault tasks. It
-  will compare several mechanisms in one matched matrix and select the next route only after the
-  data, task opportunity, information cut, selector/decoder and work accounting are decomposed.
+  compute, sleep, or persistent responsibility. A consumed-only Beijing audit finds real causal
+  local information but not yet a deployable mechanism: the validation-selected local cache-bid
+  arm improves full-field MSE 14.5877% versus the strongest selected analytic K3 reference, with a
+  paired 95% interval of 11.0052%-18.0056%, 12/12 positive months and 20.0248% unreported-cell
+  gain, but misses the frozen 15% primary threshold. Merely replacing the stale decoder under old
+  actions improves 34.6205%; privileged-current and future opportunity are 32.0225% and 54.2368%.
+  Thus data saturation is not the root cause: selector-decoder mismatch and free all-node bid
+  coordination are. Next compare several paid bounded coordination mechanisms in one matrix with
+  the same state-space decoder, task, split, K3 budget and requested/physical work accounting.
 operating_method:
   mechanism_parallelism: >-
     Test multiple scientifically distinct mechanisms in one paired matrix with identical source
@@ -35,20 +34,14 @@ operating_method:
   delivery_hygiene: >-
     Make small validated commits at coherent checkpoints and push this research branch to origin;
     never force-push, rewrite remote history, publish a release or delete a remote branch.
-future_simulator_demo: >-
-  PLANNED_AFTER_CORRECTNESS_AND_STABLE_PERFORMANCE: expose real timestamped simulator frames, never
-  a second frontend computation. Overlay physical positions/task field, radio reachability/signal,
-  and actual causal information flow/roles; support pause/step/speed/seek, node inspection, dataset
-  import, reproducible fault/interference branches, task/work/latency plots, and trace export.
-  Design references: ns-3 NetAnim, OMNeT++ Qtenv, Cytoscape.js layers, and FastAPI WebSockets.
 latest_decisions:
-  exathlon_cpu_contention_held_value_transfer:
-    status: TASK_SIGNAL_PRESENT__STRICT_WHOLE_ARM_TRANSFER_GATE_FAILED_ON_DELAY
-    evidence: {id: autorole-p1r-exathlon-cpu-contention-held-value-evaluation-v2-20260904, raw: outputs/p1r_exathlon/exathlon_cpu_contention_held_value_evaluation_v2.json, sha256: 9a8d1bd7455a85cdd126cacd83c712002fbcbe0f9eed5d8852d10d26551dcf91, commit: d642b0f7cd30efc6df7e5b306afafc89f25464ee}
-    matrix: {cases: 4, arms: 9, case_rows: 36, time_blocks: 144, target_intervals: 24}
-    candidate: {mean_auprc: 0.763666, pooled_system_fpr: 0.004179, recall: 1.0, delay_s: 2.666667, whole_arm_wins: 1}
-    controls: {rolling_system_auprc: 0.671402, rolling_delay_s: 2.625, mean_coverage_auprc: 0.719273, mean_coverage_delay_s: 2.458333, privileged_signal_auprc: 0.974042}
-    insight: Candidate AP/FPR wins all four cases and 14/16 or 15/16 blocks versus primary controls, but exact no-tolerance delay noninferiority fails three cases by 0.17-0.50 s; preserve STOP and target ARL-controlled sequential delay.
+  beijing_consumed_opportunity_audit:
+    status: BEIJING_CONSUMED_AUDIT_REQUIRES_ROUTE_REWORK
+    evidence: {id: autorole-p1r-beijing-pm25-consumed-opportunity-audit-v1-20260904, raw: outputs/p1r_beijing/beijing_pm25_consumed_opportunity_audit_v1.json, sha256: a6f0bb882139720fd974e8140f17099a18984c65c464d83866e04fa03aad4b30, commit: fd8d70a86ec0bcdc3449d3e26a436829e8d10fdb}
+    matrix: {selectors: 11, decoders: 2, consumed_blocks: 163, scored_station_steps: 43032, exact_K3_reports: 10758}
+    candidate: {arm: causal_local_cache_bid_topk__state_space_kalman, mse: 0.0699631092, full_gain: 0.1458770123, unreported_gain: 0.2002483377, positive_months: 12, interval_95: [0.1100519738, 0.1800560988]}
+    reference: {arm: causal_global_covariance_greedy_k3__state_space_kalman, mse: 0.0819122189}
+    insight: Decoder mismatch explains 34.6205% under legacy actions; free local bid ranking nearly reaches the 15% target, so design paid coordination rather than abandoning the source or post-outcome selecting the 16.35% surprise arm.
   orebro_held_condition_confirmation:
     status: STOP_AND_DIAGNOSE_HELD_CONDITION_FAILURE
     evidence_id: autorole-p1r-orebro-release-spatial-contention-test-confirmation-v1-20260903
@@ -451,29 +444,30 @@ rejected_claims:
   - Independence-adjusted peer thresholds alone control dependent any-node false alarms; observed peer-EWMA system FPR is 2.751%.
   - A frozen unreset Page/CUSUM statistic repairs nonstationary CPU-contention monitoring; its system FPR is 96.07% and recovery delay 1593.5 s.
 unresolved_claims:
-  - Whether the consumed Beijing 2015 transfer loss is caused by seasonal decoder drift, weak scheduling, or genuinely limited same-budget action opportunity.
+  - Whether a paid finite-bandwidth protocol can retain enough of Beijing's causal-local top-K information gain to beat strong analytic K3 controls after bid, contention, latency and switching costs.
+  - Whether adaptive sensing can convert the reporting-only gain into whole-system work savings without weakening the full-field task or using current unsensed values.
   - Whether Exathlon's strong reset-fast CPU-contention statistic transfers to a distinct native anomaly family without becoming a central unpriced task.
-  - Whether a newly identified cross-layer WSN source provides real measurements or mainly modeled simulator evidence and should therefore be support-only.
 ranked_hypotheses:
-  - {rank: 1, hypothesis: Beijing's design-to-fresh degradation is a seasonal regime or selector-decoder mismatch with remaining causal action opportunity., smallest_test: On consumed 2015 only cross matched periodic/static/local-innovation/posterior-variance mechanisms and illegal same-count oracles by month and station; keep the reserved final year closed.}
-  - {rank: 2, hypothesis: Exathlon reset-fast sequential state transfers to another native anomaly family while preserving low system FPR and bounded delay., smallest_test: Audit official trace families and run a consumed-development feature/task ceiling before selecting any unopened evaluation traces.}
-  - {rank: 3, hypothesis: A cross-layer WSN dataset can validate physical-network-information topology semantics but may be too simulated for primary claims., smallest_test: Perform source and provenance audit only; classify every physical reading network event and energy field as measured augmented or simulated before ingestion.}
+  - {rank: 1, hypothesis: Quantized local innovation bids plus bounded arbitration retain most of the free top-K gain at explicit byte and latency cost., smallest_test: Parallel consumed-data pilot of paid one-byte bids, score-to-timer contention, grouped arbitration and no-bid threshold controls under one decoder and exact accounting.}
+  - {rank: 2, hypothesis: Persistent responsibility can amortize coordination while avoiding the selected candidate's near-one-step dwell., smallest_test: Add one validation-fitted held-responsibility arm to the same paid matrix and compare task loss, switches, bytes and latency against a matched direct recompute arm.}
+  - {rank: 3, hypothesis: Adaptive sensing rather than reporting alone creates the missing resource Pareto gain., smallest_test: Only if paid reporting remains promising, charge sensing and compare causal posterior-triggered wakeup against periodic/static equal-sense controls on consumed data.}
 current_experiment:
-  id: cross-source-next-task-opportunity-triage
-  stage: PRIMARY_SOURCE_RESEARCH_AND_CONSUMED_DATA_ROOT_CAUSE
-  artifacts: {room_climate_closure: outputs/p1r_room_climate/room_climate_delta_frontier_audit_v1.json, room_climate_location_C_opened: false}
+  id: beijing-paid-coordination-mechanism-triage
+  stage: PRIMARY_SOURCE_RESEARCH_AND_CONSUMED_DATA_PROTOCOL_DESIGN
+  artifacts: {opportunity_audit: outputs/p1r_beijing/beijing_pm25_consumed_opportunity_audit_v1.json, reserved_2016_03_to_2017_03_opened: false}
   primary_question: >-
-    Which remaining real event or fault task has enough causal same-budget opportunity to justify
-    mechanism development, and what data or task root cause explains the prior transfer gap?
-  design_axes: [data_regime, action_opportunity, information_cut, selector_decoder, matched_work, source_provenance]
+    Can a real paid distributed protocol preserve the causal local information opportunity after
+    coordination, contention, latency and switching are charged?
+  design_axes: [bid_encoding, arbitration, persistence, decoder, information_cut, matched_requested_and_physical_work]
   invariants:
     - compare several mechanisms in one paired matrix rather than serial post-outcome replacement
     - diagnose data task timing selector decoder metric and work roots before adding capacity
     - use consumed development evidence first and preserve unopened evaluation boundaries
     - keep privileged oracles diagnostic and admission-ineligible
-  maximum_pilot_cost: Primary-source survey plus one consumed-data analytical pilot; no reserved test, learner, simulator, firmware, hardware or visualization.
-  expected_decision: Select the route with demonstrable causal opportunity and a defensible paid-mechanism gap, or reject it before model development.
+  maximum_pilot_cost: Primary-source survey plus one paired consumed-data protocol pilot; no reserved year, learner, firmware, hardware or visualization implementation.
+  expected_decision: Promote only a paid mechanism with stable task gain and a defensible work frontier; otherwise diagnose coordination loss and pivot before learner capacity.
 latest_decisive_evidence_ids:
+  - autorole-p1r-beijing-pm25-consumed-opportunity-audit-v1-20260904
   - autorole-p1r-room-climate-delta-frontier-audit-v1-20260904
   - autorole-p1r-room-climate-task-domain-audit-v1-20260904
   - autorole-p1r-room-climate-causal-decoder-factorial-v1-20260904
@@ -483,12 +477,11 @@ latest_decisive_evidence_ids:
   - autorole-p1r-room-climate-source-readiness-v1-20260904
   - autorole-p1r-exathlon-sequential-root-cause-development-v1-20260904
   - autorole-p1r-exathlon-cpu-contention-held-value-evaluation-v2-20260904
-  - autorole-p1r-room-climate-residual-burst-factorial-v1-20260904
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 317
-  expected_unique_contract_ids: 266
-  expected_verified_artifacts: 673
+  expected_records_after_checkpoint: 318
+  expected_unique_contract_ids: 267
+  expected_verified_artifacts: 674
 hard_blockers: []
-independent_work_available: [beijing_consumed_2015_root_cause, exathlon_native_family_source_audit, cross_layer_wsn_source_provenance]
-next_action: Research the three ranked routes using primary sources, then implement the Beijing consumed-2015 parallel mechanism and opportunity audit without opening the reserved final year.
+independent_work_available: [beijing_paid_coordination_design, exathlon_native_family_source_audit, cross_layer_wsn_source_provenance]
+next_action: Research distributed top-K and value-of-information protocols, then predeclare and implement one parallel paid-coordination pilot on consumed Beijing data without opening the reserved final year.
