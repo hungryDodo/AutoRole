@@ -433,7 +433,7 @@ ranked_hypotheses:
 current_experiment:
   id: flocklab-native-burst-feedback-ceiling-v1
   stage: FINAL_PACKET_TASK_FAST_TIMESCALE_DISCRIMINATOR
-  config: to_be_frozen_before_execution
+  config: configs/tasks/flocklab_native_burst_feedback_ceiling.yaml
   primary_question: >-
     Does burst-local delayed feedback create at least five percent opportunity beyond the strong
     fit-static top-6 receiver set, before paying its ACK and switching cost?

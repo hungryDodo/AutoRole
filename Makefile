@@ -78,6 +78,7 @@ UNIT_TESTS := \
 	tests/test_p1r_flocklab_packet_semantics.py \
 	tests/test_p1r_flocklab_opportunistic.py \
 	tests/test_p1r_flocklab_adaptive_receivers.py \
+	tests/test_p1r_flocklab_burst_feedback.py \
 	tests/test_p1r_flocklab_online_feedback.py \
 	tests/test_p1r_opportunity_pair_replay.py \
 	tests/test_p1_semantic_contracts.py \

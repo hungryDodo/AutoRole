@@ -115,6 +115,13 @@ The adaptive receiver-set work-frontier matrix is likewise non-writing by defaul
 .venv/bin/python scripts/data/run_p1r_flocklab_adaptive_receivers.py --dry-run
 ```
 
+The final native packet burst/ACK ceiling is non-writing by default and compares all frozen
+packet-timescale mechanisms in one paired matrix:
+
+```bash
+.venv/bin/python scripts/data/run_p1r_flocklab_burst_feedback.py --dry-run
+```
+
 Raw evidence is not uploaded by ordinary Git synchronization. Back it up separately before
 removing the ignored stores.
 

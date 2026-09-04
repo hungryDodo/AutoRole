@@ -1,0 +1,71 @@
+schema: autorole.flocklab_native_burst_feedback_ceiling.v1
+task_id: flocklab_native_burst_feedback_ceiling_v1
+base_config: configs/tasks/flocklab_native_adaptive_receiver_set_pilot.yaml
+output_json: outputs/p1r_flocklab/flocklab_native_burst_feedback_ceiling_v1.json
+
+source:
+  platform: sky
+  fit_month: 2019-07
+  history_month: 2019-10
+  mechanism_fit_month: 2019-11
+  consumed_pilot_month: 2019-12
+  retained_tests: {2019-07: 223, 2019-10: 130, 2019-11: 108, 2019-12: 100}
+
+task:
+  prefix_packets: 32
+  suffix_packets: 68
+  payload_bytes: 8
+  sources: 16
+  second_hop_alignment_offsets: [0, 5, 10, 15, 20, 25]
+  backup_sources_per_packet: 6
+  all_source_packets_remain_in_denominator: true
+
+mechanisms:
+  ack_lease_packets: [1, 2, 4, 8, 16]
+  ack_budget_modes: [sparse, static_fill]
+  ack_priority: longest_remaining_lease_then_fit_static_rank
+  failure_update: actual_end_to_end_delivery_of_executed_action
+  lease_update: failure_at_t_activates_packets_t_plus_1_through_t_plus_L
+  exact_oracle: top6_realized_k2_minus_k1_delivery_delta_per_packet
+  exact_oracle_tie_break: fit_static_rank
+  references: [always_k1, fit_static_top6, always_k2, fit_selective_retry_top6]
+
+information:
+  action_at_packet_t_uses_ack_through: t_minus_1
+  same_packet_outcome_hidden: true
+  exact_oracle_selectable: false
+  ack_feedback: optimistic_reliable_logical_ceiling_not_measured_reverse_link
+  static_source_rank: full_2019_11_suffix_fit_then_frozen
+  december_outcomes_already_inspected: true
+
+work:
+  source_packets_per_test_phase: 1088
+  per_packet_ack_decisions_for_causal_arms: 1088
+  ack_payload_bytes: 1
+  minimum_ack_link_hops_per_success: 2
+  ack_timeout_listen_window_per_source_packet: true
+  record_backup_listens_switches_source_relay_sink_and_feedback_separately: true
+  no_energy_airtime_collision_or_joint_reverse_link_claim: true
+
+evaluation:
+  chronological_cases: 6
+  minimum_gain_over_fit_static: 0.05
+  minimum_case_wins: 5
+  require_positive_paired_block_interval: true
+  oracle_must_pass_before_any_packet_route_continuation: true
+  compare_mechanisms_in_one_paired_matrix: true
+  open_fresh_month_after_pilot: false
+
+boundaries:
+  all_months_are_consumed_exploratory_data: true
+  retained_result_is_fresh_or_confirmatory: false
+  second_hop_streams_are_per_source_link_templates_not_a_joint_network_timeline: true
+  feedback_reverse_path_is_not_replayed: true
+  simulator_learner_firmware_hardware_used: false
+  january_or_later_opened: false
+
+lineage:
+  adaptive_receiver_evidence_id: autorole-p1r-flocklab-native-adaptive-receiver-set-pilot-v1-20260903
+  prior_selected_feedback_negative_ids:
+    - autorole-p1r-flocklab-kl-ucb-plus-december-confirmation-20260901
+    - autorole-p1r-flocklab-factorized-selected-hop-teacher-20260901

@@ -340,6 +340,12 @@ suppression sensitivity, consumed-data boundaries, and a non-writing CLI. The ma
 source heterogeneity from time-varying selection under equal extra-listener budgets; its second-hop
 and suppression links remain counterfactual templates rather than one recorded network timeline.
 
+The native burst-feedback tests lock an exact six-source packet budget, a noncausal per-packet
+action-space oracle, next-packet ACK visibility, bounded 1/2/4/8/16-packet responsibility leases,
+sparse and static-fill controls, separate lower-bound feedback accounting, and a non-writing CLI.
+Reliable reverse ACK delivery is an optimistic causal ceiling; it is not a replayed reverse-link,
+contention, airtime, energy, deployment, firmware, hardware, or fresh-data result.
+
 The December KL-UCB+ confirmation's official outer-file identity, pre-frozen 24-node roster,
 scientific gate, and non-opening structure-preflight dry run are unit tests in
 `test_flocklab_fresh_source.py`. The real archive preflight is an integration check added only
