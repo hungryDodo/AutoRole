@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T13:44:27-07:00"
+updated_at: "2026-09-04T14:28:00-07:00"
 status: ACTIVE
-phase: P1R_INTEL_TRANSPORT_STOCHASTIC_ROBUSTNESS
+phase: P1R_INTEL_EXPECTED_VALUE_PATH_PRICE_FREEZE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 44779ca77fb54713c684d3446e2f21da00c277c0
+head_at_state_update: 17a8d9fead0062749547541405296ab968de3ba6
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -12,14 +12,15 @@ active_goal: >-
   human-only blocker permits waiting.
 
 active_thesis: >-
-  Corrected Intel temperature contains a real reliable-link temporal allocation signal, but the
-  aggregate-link result is not statistically stable enough for mechanism selection. Identical
-  event and periodic action hashes reversed their horizon-level ranking when the keyed IID outcome
-  tape changed: five-minute gain moved from +43.92% to -2.75%, while fifteen-minute gain moved from
-  -2.19% to +21.36%. A reliability-35 fixed tree cut peak load but lost 54%-79% task quality, and
-  binary per-packet delivery receipts recovered quality only with roughly fivefold network work.
-  The immediate question is expected-risk robustness across paired transport seeds; only then is it
-  valid to choose between high-reliability multipath/load sharing and compressed delivery feedback.
+  Corrected Intel temperature has a transport-seed-robust local event-allocation signal when the
+  sink uses the matched diagonal decoder: across eight paired aggregate-IID seeds, audit gain versus
+  periodic averaged 45.0% at five minutes and 35.2% at fifteen minutes, with every seed positive.
+  The remaining deployability defect is spatially localized: event reports shift toward sources whose
+  fixed paths traverse relay 31, raising peak-node TX by 5.4%-6.5% despite near-parity total TX.
+  Hard token buckets destroy high-value bursts; a static validation-defined expected-value trigger
+  combining path delivery probability and hotspot congestion price retains large task gains while
+  reducing total and peak work. The next run freezes this recipe and opens only a new transport-seed
+  cohort; it remains consumed-data aggregate-link sensitivity, not native deployment evidence.
 
 operating_method:
   mechanism_parallelism: >-
@@ -103,6 +104,28 @@ latest_engineering_diagnostic:
     topology-only widths 1024 and 4096 and selects the best completed objective. It remains a
     deterministic heuristic and makes no global-optimum claim.
 
+latest_no_output_diagnostics:
+  paired_transport_seed_pilot: >-
+    Eight fixed seeds (2026090401-0408), two horizons, validation/audit, two routes, three action
+    traces and two decoders produced 256 comparisons. On the minimum-ETX route, event-none with the
+    diagonal decoder beat periodic on every audit seed: mean gains were 45.04% at five minutes and
+    35.19% at fifteen minutes; total TX ratios were 1.009 and 0.976, peak-node TX ratios 1.054 and
+    1.065. Full covariance was seed-sensitive. The reliability-35 tree reduced peak TX 35%-40% but
+    increased deadline failure about 12-13 percentage points and never improved MSE.
+  node_level_root_cause: >-
+    Validation and audit both select relay 31 as the busiest logical transmitter. On audit, event
+    allocation moved offered reports through relay 31 from 2052 to 2158 at five minutes and from 695
+    to 734 at fifteen minutes, even while total source reports fell. Sources 28, 25, 21 and 24 supply
+    most of the excess and all share the 28->31->35 branch.
+  parallel_mechanism_pilots: >-
+    Hard token buckets with capacities 1/2/4 suppressed valuable bursts and were task dominated.
+    Static hotspot prices preserved much more value; a 1.5 multiplier yielded audit mean gains of
+    39.60%/28.02% while reducing total TX to 0.915/0.878 and peak TX to 0.880/0.868. A public
+    delivery-probability price alone preserved 45.91%/33.73% but left the hotspot. The fixed joint
+    elementwise-max price retained 37.90%/26.30% mean gains and reduced total TX to 0.881/0.846 and
+    peak TX to 0.880/0.868; all five-minute and six of eight fifteen-minute seeds exceeded 15%.
+    These were non-retained consumed-data pilots; a new seed cohort is required for the frozen test.
+
 supported_claims:
   - Corrected wall-clock Intel temperature has causal event-reporting opportunity at 5 and 15 minutes.
   - Under matched diagonal decoding, temporal allocation supplies most of the reliable-link gain.
@@ -112,6 +135,9 @@ supported_claims:
   - Reliable-silence and true-loss-label ceilings show large unused information at both horizons.
   - Unconstrained load minimization is invalid because packet loss can masquerade as reduced work.
   - A 0.35-relative reliability floor admits distinct H4 trees with about half predicted peak TX but unacceptable loss.
+  - Matched diagonal event reporting has positive audit gain on all eight paired aggregate-IID seeds.
+  - The remaining event-versus-periodic peak TX gap is explained by validation-visible traffic concentration at relay 31.
+  - Static expected-delivery and congestion prices dominate hard token-bucket suppression in the bounded pilots.
 
 rejected_or_not_supported:
   - The old epoch-aligned O2-lite losses do not establish Intel task saturation.
@@ -122,35 +148,38 @@ rejected_or_not_supported:
   - A single fixed load-aware tree at the 0.35 relative reliability floor is not a task-preserving load solution.
   - Per-packet end-to-end receipts with binary confirmed-age refresh are work-dominated.
   - Any aggregate-link conclusion based on one deterministic IID outcome tape is unsupported.
+  - Hard per-source token buckets are not the primary mechanism because they discard high-value event bursts.
+  - A stronger inverse-delivery price alone cannot remove a shared relay hotspot.
   - The published connectivity table is an all-time aggregate, not native packet or contention evidence.
   - No current result establishes adaptive sensing, role specialization, energy, firmware, hardware or UI performance.
 
 unresolved_claims:
-  - Whether event allocation has positive expected task value across paired aggregate-IID outcome seeds.
-  - Whether probabilistic high-reliability multipath can reduce peak load without the fixed-tree task loss.
-  - Whether compressed block feedback or a causal delivery belief controls staleness without per-packet receipts.
+  - Whether the frozen joint price transfers to the unopened aggregate-IID transport seed cohort.
+  - Whether the small residual conditional failure-rate increase matters after absolute failures and all-target MSE improve.
+  - Whether probabilistic high-reliability multipath adds value beyond static source pricing.
+  - Whether compressed block feedback is needed after no-feedback expected-value scheduling.
   - Whether remaining error is caused by estimator mismatch, missing-row semantics or weak spatial dependence.
   - Whether the mechanism survives a fresh deployment or held interval after one recipe is frozen.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Single-tape aggregate-IID variance, amplified by persistent sink cache, explains the contradictory
-      5/15-minute signs; expected event-allocation gain is smaller and more uncertain than reported.
+      A validation-defined joint delivery/hotspot price preserves the robust diagonal event signal
+      while removing the fixed-tree relay hotspot on unseen transport outcomes.
     smallest_test: >-
-      Run a fixed eight-seed paired pilot for periodic, event-none and attempt-H4 actions under matched
-      full/diagonal decoders and baseline/reliability-35 routes; report per-seed effects and dispersion.
+      Freeze all pilots as design-only, then compare only the joint candidate and periodic reference on
+      eight unopened edge-keyed transport seeds at both horizons.
   - rank: 2
     hypothesis: >-
-      Time-sharing among individually reliable next hops can redistribute a small relay overload while
-      preserving expected delivery better than one aggressively load-optimized tree.
+      If static pricing leaves a material reliability/fairness defect, time-sharing among individually
+      reliable next hops can redistribute it without the reliability-35 fixed-tree loss.
     smallest_test: >-
       On validation rates and public PRR only, solve a small fractional-flow or two-tree mixture frontier
       with per-source delivery constraints, then replay only nondominated points across the same seeds.
   - rank: 3
     hypothesis: >-
-      Amortized block acknowledgements or a probabilistic sink-delivery belief can prevent cache staleness
-      without the approximately fivefold cost of one reverse receipt per accepted measurement.
+      If no-feedback scheduling remains stale at fifteen minutes, amortized block acknowledgements or a
+      probabilistic sink-delivery belief can add freshness without one receipt per accepted measurement.
     smallest_test: >-
       Compare no feedback, attempt age, public-PRR delivery belief and one fixed-cadence compact receipt
       bitmap on the robust-seed subset; preserve identical measurement actions where attribution requires it.
@@ -194,38 +223,44 @@ research_basis:
     - title: Reliable bursty convergecast in wireless sensor networks
       url: https://doi.org/10.1016/j.comcom.2007.05.046
       consequence: Test block acknowledgements as an amortized feedback mechanism instead of one receipt per sample.
+    - title: Maximum lifetime convergecast tree in wireless sensor networks
+      url: https://arxiv.org/abs/1910.09793
+      consequence: Treat maximum per-node packet work as a distinct lifetime bottleneck, not a synonym for total bytes.
+    - title: Learning Optimal Scheduling Policy for Remote State Estimation under Uncertain Channel Condition
+      url: https://arxiv.org/abs/1810.09820
+      consequence: Evaluate structured scheduling under channel uncertainty over an outcome distribution rather than one draw.
 
 current_experiment:
-  id: intel-event-transport-seed-robustness-pilot-v1
-  stage: TRANSPORT_OUTCOME_VARIANCE_ROOT_CAUSE
+  id: intel-event-expected-value-frontier-v1
+  stage: EXPECTED_VALUE_PATH_PRICE_TRANSPORT_CONFIRMATION
   hypothesis: >-
-    Event-allocation and route conclusions that remain after paired multi-seed averaging identify the
-    real mechanism; large sign changes imply the next method must optimize expected risk.
+    A static validation-derived maximum of inverse-delivery and relay-hotspot prices preserves causal
+    local event value while reducing expected total and maximum-node network work.
   information_set: >-
-    Routes are selected from validation source rates and public aggregate PRR only. A source learns
-    delivery solely from a delayed, paid receipt. All transport outcomes are domain-keyed independently
-    of arm order; audit truth, hidden loss outcomes and current sink cache remain unavailable to senders.
+    Every source sees only its own current sample, own last-report cache, the fixed public route and two
+    validation-defined static prices. It never sees other current actions, sink state, packet outcomes or
+    audit truth. Common packets use route-comparable edge-keyed outcomes.
   parallel_factors:
-    transport_seed_count: 8
-    route: [minimum_total_etx_h4, validation_rate_reliability35_load_h4]
-    action: [periodic_k4, event_r20_none, event_r20_attempt_h4]
-    estimator: [full_received, diagonal_received]
+    design_transport_seeds: 8
+    unopened_confirmation_transport_seeds: 8
+    design_mechanisms: 11
+    primary_pair: [periodic_k4_diagonal, event_r20_joint_expected_value_diagonal]
   matched_baseline: >-
-    Strongest validation-selected whole periodic/static reference on the same frozen route, directed
-    outcomes, packet/receipt formats, deadline and complete per-node accounting.
+    Periodic K4 with the same minimum-ETX H4 route, diagonal receiver, retry/deadline, edge-keyed
+    outcomes and per-node accounting; validation also retains both static K4 references.
   success: >-
     A predeclared whole arm retains at least 15% full/intersection-unreported gain with positive paired
     interval at both horizons while requested packets, TX/RX bytes, listener work, retries, failures,
     latency and maximum-node work are all no worse than its whole reference.
   rework: >-
-    A task signal survives but exactly one localized route/feedback/estimator axis remains dominated;
-    preserve the matrix, diagnose it and run one bounded successor.
+    Expected task and work improve but conditional link failure or one horizon transfers weakly; diagnose
+    source/path contributions before a bounded reliable-multipath or feedback successor.
   rejection: >-
-    No arm survives both horizons after matched route and feedback accounting; retain Intel as task
-    discovery and redirect deployment evidence to a source with native link/event traces.
+    The joint price loses expected task value or any total/peak work axis on the unopened seed cohort;
+    retain Intel as task discovery and redirect deployment evidence to native packet/event traces.
   maximum_pilot_cost: >-
-    One no-output eight-seed consumed-data sensitivity pilot first; retain a compact matrix only if it
-    changes route selection. No learner, fresh split, firmware, hardware, BLE, PPK2 or UI implementation.
+    352 design rows plus 32 fixed-pair confirmation rows. No learner, fresh task split, firmware,
+    hardware, BLE, PPK2 or UI implementation.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -255,7 +290,6 @@ independent_work_available:
   - fresh_deployment_source_survey
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Validate and checkpoint the negative load/feedback result. Run the fixed eight-seed no-output
-  baseline/reliability-route x periodic/event/attempt x full/diagonal transport robustness pilot in
-  parallel where safe. Use its expected effects and dispersion to decide whether to build fractional
-  reliable multipath, compact feedback, or return first to data-quality/decoder root causes.
+  Complete focused and core validation, self-review, commit and push the frozen expected-value matrix,
+  then run it once from the clean commit. Inspect the unopened transport-seed results without retuning;
+  index and checkpoint them, then choose multipath, compact feedback or a native-trace pivot.

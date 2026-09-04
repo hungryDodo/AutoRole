@@ -117,6 +117,8 @@ UNIT_TESTS := \
 	tests/test_intel_directed_control.py \
 	tests/test_intel_directed_data_v2.py \
 	tests/test_intel_event_ack_age.py \
+	tests/test_intel_event_rate_control.py \
+	tests/test_intel_event_expected_value_frontier.py \
 	tests/test_export.py \
 	tests/test_fog_star.py \
 	tests/test_fogstar_event_opportunity.py \

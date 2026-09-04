@@ -1,0 +1,74 @@
+schema: autorole.intel_event_expected_value_frontier
+schema_version: 1
+id: intel_event_expected_value_frontier_v1
+date: 2026-09-04
+output_json: outputs/p1r_intel/intel_event_expected_value_frontier_v1.json
+
+question: >-
+  Does a validation-defined, node-local expected-value trigger that combines public path-delivery
+  probability with the fixed-route logical transmit hotspot preserve Intel event-reporting quality
+  across transport outcomes while reducing total and peak network work?
+
+parent:
+  config: configs/tasks/intel_event_load_feedback_frontier.yaml
+  config_file_sha256: c82ec5d2cfc7d36a5ac2f351569407aee844afc97f6b15a2d6331088b74f18fc
+  config_canonical_sha256: 1d0afe802b26375128c5453a168bb6eec7af6c439a8b3dd269c6a50d5ddc7f67
+  evidence_id: autorole-p1r-intel-event-load-feedback-frontier-v1-20260904
+  raw_result: outputs/p1r_intel/intel_event_load_feedback_frontier_v1.json
+  raw_sha256: bb5e76aeada63b9912518f2cfd39e6605d0ee44c8c454386d20902d4ef81176c
+
+route:
+  factor: minimum_total_etx_h4
+  reason: reliability35_and_unconstrained_fixed_trees_were_task_destructive
+  public_aggregate_prr_only: true
+
+trigger_design:
+  base: event_r20_train_fitted_local_innovation
+  decoder: diagonal_received
+  hotspot: maximum_unattenuated_logical_transmit_opportunities_on_validation_trace
+  hotspot_price: 1.5
+  delivery_probability: public_path_forward_probability_with_one_retry
+  delivery_probability_exponent: 1.0
+  joint_multiplier: elementwise_max_of_hotspot_and_inverse_median_normalized_delivery_price
+  node_information: own_current_sample_own_report_cache_static_route_static_prices_only
+  all_available_nodes_sense: true
+
+transport_outcomes:
+  design_seeds: [2026090401, 2026090402, 2026090403, 2026090404, 2026090405, 2026090406, 2026090407, 2026090408]
+  sealed_confirmation_seeds: [2026090501, 2026090502, 2026090503, 2026090504, 2026090505, 2026090506, 2026090507, 2026090508]
+  key_schema: autorole.intel-aggregate-edge-frame-key.v2
+  namespace_rule: inherit_parent_protocol_and_horizon_for_common_packet_pairing
+  semantics: aggregate_iid_sensitivity_not_native_packet_trace
+
+design_matrix:
+  references: [periodic_k4__diagonal, static_information_k4__diagonal, static_diagonal_information_k4__diagonal]
+  candidates: [event_r20_base__diagonal, event_r20_delivery_probability__diagonal, event_r20_hotspot_price__diagonal, event_r20_joint_expected_value__diagonal]
+  negative_controls: [event_r20_hotspot_token_bucket_negative__diagonal, event_r20_attempt_h4_work_negative__diagonal, periodic_k4__full_decoder_negative, event_r20_base__full_decoder_negative]
+  phases: [mechanism_select, consumed_audit]
+  horizons_minutes: [5, 15]
+  expected_design_rows: 352
+
+confirmation:
+  primary_reference: periodic_k4__diagonal
+  primary_candidate: event_r20_joint_expected_value__diagonal
+  phase: consumed_audit
+  expected_rows: 32
+  recipe_fixed_before_sealed_seed_outcomes: true
+  data_interval_already_consumed: true
+
+decision:
+  minimum_relative_full_gain: 0.15
+  minimum_relative_common_unreported_gain: 0.15
+  minimum_seed_wins_of_8: 6
+  require_positive_mean_native_rmse_reduction: true
+  mean_work_nonincrease_axes: [requested_network_reports, logical_payload_bytes, data_frame_bytes, ack_frame_bytes, tx_bytes, rx_bytes, hop_attempts, retries, listener_opportunity_units, maximum_node_tx_bytes, maximum_node_rx_bytes]
+  require_mean_absolute_deadline_failures_nonincrease: true
+  conditional_failure_rate_and_maximum_source_failure_are_reported_diagnostics: true
+  require_both_horizons: true
+
+limits:
+  total_expected_rows: 384
+  consumed_task_data_only: true
+  new_outcome_seeds_are_fresh_only_for_aggregate_iid_transport_sensitivity: true
+  no_native_radio_contention_queue_energy_role_learner_firmware_hardware_or_ui_claim: true
+  numerical_threads: 1
