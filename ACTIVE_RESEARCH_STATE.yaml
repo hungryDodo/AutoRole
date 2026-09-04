@@ -1,245 +1,221 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T11:08:00-07:00"
+updated_at: "2026-09-04T12:14:33-07:00"
 status: ACTIVE
-phase: P1R_INTEL_AGGREGATE_LINK_LOSS_AND_ACCESS_AUDIT
+phase: P1R_INTEL_LOAD_BALANCED_ACK_AGE_REWORK
 branch: research/p1-data-semantics-20260901
-head_at_state_update: aa480a6b149d1006fa46e10afe561833005c19dd
+head_at_state_update: 4e65446bcbdabfc7763a45f1157b0a74a827df43
 
 active_goal: >-
-  Advance AutoRole through repeated result evaluation, root-cause diagnosis, primary-source
-  research, route revision and bounded paired experiments until the strongest reproducible
-  A-class-level contribution is supported. Negative results redirect the work; only a genuinely
+  Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
+  and run bounded paired experiments until AutoRole supports the strongest reproducible A-class
+  contribution available from the evidence. Negative results redirect work; only a genuinely
   human-only blocker permits waiting.
 
 active_thesis: >-
-  The strongest current local-scale signal is causal event-triggered next-bin temperature
-  estimation on the corrected Intel Lab wall-clock stream. A frozen-action selector-by-decoder
-  factorial shows that temporal event allocation supplies most of the benefit: matched diagonal
-  event reporting improves 64.53% and 63.41% at five and fifteen minutes. Full covariance plus
-  legally known silence adds a smaller synchronous spatial interaction of 9.40% and 7.88%, which
-  falls to 1.60% and 2.63% after phasewise node time shifts. This remains consumed-data reporting
-  opportunity, not deployment evidence: all nodes sense, centralized reliable delivery and
-  implicit receive windows are unpriced, and published connectivity is only aggregate/asymmetric.
+  Corrected Intel Lab temperature supports causal event-triggered next-bin reporting, but the
+  deployable mechanism is not closed. On a published aggregate asymmetric-PRR sensitivity model,
+  the five-minute signal survives one-retry finite-hop delivery with 43.92% full-field gain, while
+  total communication rises 1.31% and the busiest relay rises 5.02%. At fifteen minutes, open-loop
+  event reporting loses 46.29%; a four-step heartbeat recovers 25.31% task gain but raises TX
+  56.04%. The next scientific question is therefore joint task-aware reporting and collection-load
+  control with causal end-to-end delivery state, not another unstructured selector substitution.
 
 operating_method:
   mechanism_parallelism: >-
-    Evaluate several scientifically distinct mechanisms in one factorial matrix on identical
-    source intervals, information cuts, budgets, keyed random outcomes and evaluator. Compare
-    mechanisms concurrently rather than accepting a serial sequence of post-outcome substitutions.
+    Compare distinct mechanisms in one matrix on identical source intervals, information cuts,
+    budgets, keyed transport outcomes and evaluators. Do not accept serial post-outcome method swaps.
   root_cause_first: >-
-    Before changing methods, separately test data semantics and suitability, task opportunity,
-    timing and resets, decoder-selector mismatch, missingness, network delivery, access overhead,
-    metric denominators and requested/realized/physical work.
+    Separate data semantics, task opportunity, estimator mismatch, no-send/loss ambiguity, route
+    concentration, feedback timing, metric denominators and requested/realized/physical work.
   research_loop: >-
-    Evaluate results, extract insights, perform primary-source research when it can change the
-    task or mechanism, run the smallest discriminating pilot, self-review, index, commit, push and
-    immediately continue.
+    Evaluate, extract insight, consult primary sources when it can change the mechanism, run the
+    smallest discriminating pilot, self-review, index, commit, push and immediately continue.
   git: >-
-    Make coherent validated commits and push this branch to origin. Never force-push, rewrite
-    remote history, publish a release or delete a remote branch.
+    Make coherent validated commits and push this branch to origin. Never force-push, rewrite remote
+    history, publish a release or delete a remote branch.
 
 latest_decision:
-  status: INTEL_EVENT_TEMPORAL_AND_SPATIAL_INTERACTION_SUPPORTED_CONSUMED
+  status: INTEL_EVENT_AGGREGATE_LINK_OR_ACCESS_REQUIRES_REWORK
   evidence:
-    id: autorole-p1r-intel-event-selector-decoder-attribution-v1-20260904
-    raw: outputs/p1r_intel/intel_event_selector_decoder_attribution_v1.json
-    raw_sha256: 5fdf8e594b0023cc90f0b8331cce93d3634f7d1423b0efb3bfdd962bfe4fa2e9
-    execution_commit: aa480a6b149d1006fa46e10afe561833005c19dd
+    id: autorole-p1r-intel-event-aggregate-link-frontier-v1-20260904
+    raw: outputs/p1r_intel/intel_event_aggregate_link_frontier_v1.json
+    raw_sha256: 5a9d09dcf0790b3cfcc903a7fc3ce5be8307ad443e012c764d8f3b19a68c6db6
+    size_bytes: 9334809
+    execution_commit: 4e65446bcbdabfc7763a45f1157b0a74a827df43
   matrix:
-    audit_rows: 88
-    validation_rows: 88
+    rows: 312
+    wall_seconds: 79.21
     horizons_minutes: [5, 15]
-    selectors: 8
-    decoder_variants: [full_received, diagonal_received, full_silence, diagonal_silence]
-    data_controls: [native, phasewise_node_circular_shift]
-  temperature_5_minute:
-    candidate: event_r20__full_silence
-    reference: periodic_k4__full_received
-    mse: [0.0084754765, 0.0198767390]
-    full_gain: 0.573598
-    identical_intersection_unreported_gain: 0.449354
-    native_rmse_reduction_c: 0.189763
-    matched_diagonal_temporal_allocation_gain: 0.645317
-    spatial_covariance_by_silence_interaction: 0.094024
-    spatial_covariance_without_silence_gain: -0.550220
-    informative_silence_gain: 0.415332
-    paired_gain_interval_95: [0.42904, 0.67640]
-    local_anomaly_gain: 0.632785
-  temperature_15_minute:
-    candidate: event_r20__full_silence
-    reference: periodic_k4__full_received
-    mse: [0.040586613, 0.071292698]
-    full_gain: 0.430704
-    identical_intersection_unreported_gain: 0.219297
-    native_rmse_reduction_c: 0.253820
-    matched_diagonal_temporal_allocation_gain: 0.634118
-    spatial_covariance_by_silence_interaction: 0.078835
-    spatial_covariance_without_silence_gain: -0.736452
-    informative_silence_gain: 0.469085
-    paired_gain_interval_95: [0.30063, 0.51180]
-    local_anomaly_gain: 0.507637
-  node_shift_diagnostic:
-    temporal_whole_arm_gains_5_15: [0.649531, 0.646483]
-    spatial_interactions_5_15: [0.015980, 0.026346]
+    routes: [h3_root38, h4_root35]
+    mechanism_rows_per_route_phase: 39
+    transport: asymmetric_aggregate_prr_iid_sensitivity
+  five_minute:
+    candidate: event_r20__received_retry1__full
+    reference: periodic_k4__received_retry1__full
+    full_gain: 0.439168
+    intersection_unreported_gain: 0.396598
+    native_rmse_reduction_c: 0.249156
+    paired_gain_interval_95: [0.170187, 0.595132]
+    requested_packet_delta: -0.00967
+    failure_rate_delta: -0.00427
+    total_tx_rx_delta: 0.01308
+    listener_delta: 0.01535
+    max_node_tx_delta: 0.05024
+    etx_penalty_task_gain: 0.400153
+    etx_penalty_total_tx_delta: -0.02683
+    etx_penalty_max_node_tx_delta: 0.05154
+  fifteen_minute:
+    selected_candidate_gain: -0.462871
+    base_full_gain: -0.021939
+    etx_penalty_full_gain: -0.017629
+    heartbeat4_task_gain: 0.253116
+    heartbeat4_total_tx_delta: 0.560417
+    heartbeat4_max_node_tx_delta: 0.59091
+    event_retry1_failure_rate: 0.4913
+  ceilings:
+    reliable_true_silence_gain_5_15: [0.8705, 0.8195]
+    privileged_true_loss_label_gain_5_15: [0.8076, 0.7292]
   root_cause: >-
-    Matching every reference with full and diagonal decoders does not remove the event advantage.
-    Most value is local temporal allocation, not spatial fusion. Full covariance is harmful without
-    known silence but modestly useful when silence is a valid censored observation; destroying
-    synchronous cross-node alignment removes that interaction. Common-mask and local-anomaly
-    metrics reject reporter-denominator and pure common-mode explanations. The remaining root
-    problem is whether silence remains legible and affordable through a lossy finite-hop network.
+    Five-minute task value survives aggregate loss but minimum-total-ETX routing concentrates event
+    traffic at one relay. Static local ETX trigger penalties reduce total work but not that peak,
+    proving route load—not only sender rate—is causal. At fifteen minutes the sender has only per-hop
+    ACKs, not sink-delivery state, so attempt-age heartbeats either leave the sink stale or flood the
+    tree. The one-moment loss/silence approximation is unstable. These are separate route, feedback
+    and estimator failures and should be tested as parallel factors.
 
 supported_claims:
-  - Cross-mote Intel epoch alignment is invalid for whole-field snapshots; wall-clock bins are required.
-  - Corrected Intel temperature has causal next-bin event-reporting headroom at five and fifteen minutes.
-  - The event advantage survives the strongest validation-selected reference after matching full and diagonal decoders.
-  - Temporal event allocation contributes 64.53% and 63.41% under matched diagonal decoders.
-  - Full covariance with legally known silence adds 9.40% and 7.88% on identical actions.
-  - Phasewise time shifts reduce that spatial interaction below 3%, while local-anomaly gains remain large.
-  - Shared-mask gains, paired intervals and native temperature reductions remain positive at both horizons.
+  - Corrected wall-clock Intel temperature has causal event-reporting opportunity at 5 and 15 minutes.
+  - Under matched diagonal decoding, temporal allocation supplies most of the reliable-link gain.
+  - A smaller covariance-by-legally-known-silence interaction remains on synchronous native data.
+  - Five-minute task gain survives the tested finite-hop aggregate-PRR loss model with one retry.
+  - A local ETX sender penalty lowers total TX while retaining 40.02% five-minute task gain.
+  - Reliable-silence and true-loss-label ceilings show large unused information at both horizons.
 
 rejected_or_not_supported:
-  - Old epoch-aligned O2-lite losses do not prove that Intel Task A is static-saturated.
-  - Humidity is not current collaboration evidence despite normalized relative gains.
-  - The majority of the Intel result is not spatial collaboration or persistent role specialization.
-  - Full covariance without informative silence is not a robust decoder; it is 55.02%-73.65% worse than diagonal.
-  - Own-arm unreported MSE is descriptive because selectors induce different denominators.
-  - Report-count matching alone is not radio-work matching; current status traffic is more expensive.
-  - Current evidence does not establish lossy or finite-hop radio, adaptive sensing, persistent roles, energy, firmware, hardware or UI performance.
-  - Published Intel connectivity is aggregate and cannot be presented as a native time-varying link trace.
+  - The old epoch-aligned O2-lite losses do not establish Intel task saturation.
+  - Full covariance without valid silence is not a robust decoder.
+  - Minimum-total-ETX routing alone does not satisfy peak-node or whole-work constraints.
+  - Open-loop attempt-age heartbeat is not an acceptable fifteen-minute mechanism.
+  - The tested one-moment loss-weighted silence decoder is not stable enough to retain.
+  - The published connectivity table is an all-time aggregate, not native packet or contention evidence.
+  - No current result establishes adaptive sensing, role specialization, energy, firmware, hardware or UI performance.
 
 unresolved_claims:
-  - Whether informative silence remains useful when no-send and packet loss are observationally ambiguous.
-  - Whether ACK, one retry, maximum-age heartbeat or compact status acknowledgement preserves quality without excess TX/RX/listening.
-  - Whether a rooted finite-hop graph derived from published asymmetric connectivity supports the same temperature benefit.
-  - Whether the mechanism generalizes to a fresh deployment or held interval after the recipe is frozen.
+  - Whether a validation-fitted load-aware root/tree can remove the five-minute relay hotspot.
+  - Whether delayed end-to-end delivery ACK age restores fifteen-minute quality at bounded feedback cost.
+  - Whether a small finite-mixture erasure estimator dominates both naive silence and the failed moment match.
+  - Whether the mechanism survives a fresh deployment or held interval after one recipe is frozen.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Per-hop reception evidence plus a bounded maximum-age heartbeat can disambiguate silence and
-      loss while retaining both the large local allocation benefit and the smaller spatial-silence interaction.
+      Source-rate-weighted route selection that penalizes maximum expected forwarding load will keep
+      five-minute task gain while making total and peak communication non-increasing.
     smallest_test: >-
-      In one paired aggregate-link matrix, compare reliable ceiling, silent-loss negative control,
-      loss-aware decoding, delayed ACK, one retry, heartbeat and capped access on identical actions/outcomes.
+      Enumerate only feasible H4/H5 roots/parents on validation source rates; freeze the best whole
+      load-aware tree and compare it with root35 minimum-ETX on identical audit actions/outcomes.
   - rank: 2
     hypothesis: >-
-      Burst access and explicit per-node status, rather than estimation quality, cause the current
-      TX regression; compact batched acknowledgement or maximum-age reporting will dominate it.
+      A sender heartbeat clocked by delayed sink-delivery acknowledgement, rather than transmission
+      attempts, provides the missing fifteen-minute state without unconditional frequent refresh.
     smallest_test: >-
-      Factor packet semantics independently of trigger and decoder, and report TX/RX bytes,
-      byte-hops, listening, retries, failures, latency and per-node maxima.
+      Add fully charged reverse-path delivery receipts and compare attempt-age, ACK-age and no-feedback
+      heartbeat on the same source actions and directed-link draws.
   - rank: 3
     hypothesis: >-
-      The published aggregate link graph is too weak or asymmetric for a local routed realization,
-      in which case the result remains task discovery and requires a different deployment source.
+      Retaining two bounded posterior components for event-silence versus packet erasure is sufficient
+      to avoid the failed one-moment approximation without exponential Gaussian-mixture growth.
     smallest_test: >-
-      Freeze train-defined rooted graphs over multiple PRR thresholds, audit reachability/ETX and
-      reject the route before learning if no matched finite-hop mechanism retains the task signal.
+      Compare received-only, moment match and pruned two-component estimators under identical routes,
+      actions and feedback; keep this factor only if it improves both horizons before route selection.
 
 research_basis:
   accessed: 2026-09-04
   sources:
     - title: Intel Lab Data
       url: https://db.csail.mit.edu/labdata/labdata.html
-      consequence: Use wall-clock alignment and treat connectivity only as an aggregate asymmetric statistic.
-    - title: Model-Driven Data Acquisition in Sensor Networks
-      url: https://db.csail.mit.edu/madden/html/vldb04.pdf
-      consequence: Separate statistical observation value from multihop acquisition cost.
+      consequence: Treat coordinates as metres and connectivity as aggregate asymmetric sensitivity only.
     - title: Event-Based Sensor Data Scheduling
       url: https://doi.org/10.1109/TAC.2012.2215253
-      consequence: Co-design trigger and estimator because known silence is itself an observation.
-    - title: Networked Estimation for Event-Based Sampling Systems with Packet Dropouts
-      url: https://doi.org/10.1115/1.4000076
-      consequence: Compare bounded heartbeat/modified send-on-delta semantics under packet loss.
-    - title: Stochastic Event-triggered Sensor Schedule for Remote State Estimation
-      url: https://arxiv.org/abs/1402.0599
-      consequence: Retain a Gaussian-filter-compatible trigger as a distinct future mechanism.
-    - title: Sensor Scheduling with Packet Drops
-      url: https://arxiv.org/abs/1511.04792
-      consequence: Couple scheduling evaluation to delivery uncertainty rather than treating loss as post-processing.
+      consequence: Trigger and estimator must share the same legal no-send observation model.
+    - title: An Optimal Transmission Strategy for Kalman Filtering over Packet Dropping Links with Imperfect Acknowledgements
+      url: https://arxiv.org/abs/1402.6633
+      consequence: Sender decisions should condition on delayed/imperfect receiver-delivery knowledge.
+    - title: Scheduling Networked State Estimators Based on Value of Information
+      url: https://people.kth.se/~kallej/papers/networked_control_auto19molin.pdf
+      consequence: Compare delivery-aware estimation value against a matched baseline schedule.
     - title: A High-Throughput Path Metric for Multi-Hop Wireless Routing
       url: https://pdos.csail.mit.edu/~decouto/my-papers/mobicom03.pdf
-      consequence: Build paths from asymmetric forward/reverse delivery using ETX rather than geometric distance.
+      consequence: Keep bidirectional ETX as the reliability baseline, not the load objective.
     - title: Collection Tree Protocol
-      url: https://sing.stanford.edu/site/assets/publications/sensys09gnawali.pdf
-      consequence: Account for ACK errors, duplicate suppression, queues, rate limits and self-interference from bursts.
+      url: https://www.cs.princeton.edu/~kylej/papers/sensys09-ctp.pdf
+      consequence: Account for ACK, duplicate, queue and burst costs around a collection tree.
+    - title: RFC 6719 Minimum Rank with Hysteresis Objective Function
+      url: https://www.rfc-editor.org/rfc/rfc6719.html
+      consequence: MRHOF minimizes one additive path metric; peak collection load needs an explicit objective.
+    - title: A Unified Solution for Gateway and In-network Traffic Load Balancing in Multihop Data Collection Scenarios
+      url: https://doi.org/10.1109/JSYST.2015.2457674
+      consequence: Evaluate both gateway/path and in-network forwarding-load balance.
 
 current_experiment:
-  id: intel-aggregate-link-loss-frontier-v1
-  stage: PHYSICAL_LINK_AND_ACCESS_ROOT_CAUSE
+  id: intel-load-balanced-ack-age-frontier-v1
+  stage: ROUTE_FEEDBACK_ESTIMATOR_ROOT_CAUSE
   hypothesis: >-
-    A bounded ACK/heartbeat mechanism preserves corrected Intel temperature event value over a
-    finite-hop graph while reducing or matching total communication work against a transported
-    periodic/static whole-arm reference.
-  failure_mechanisms:
-    - no-send versus erased-packet ambiguity
-    - sparse or asymmetric aggregate connectivity
-    - retry and ACK amplification
-    - explicit-status and burst overhead
-    - routing delay and stale estimator state
+    At least one combination of load-aware routing, causal end-to-end ACK age and a bounded erasure
+    estimator preserves task value while removing the five-minute relay peak and the fifteen-minute stale-cache failure.
   information_set: >-
-    Each sender uses only its current paid sample, own cache/age and delayed ACK history. Routes,
-    PRR parameters and decoder parameters are fit without audit outcomes. Packet success is keyed
-    independently of arm order. No arm sees hidden delivery outcomes before feedback arrives.
-  primary_metric: >-
-    Next-bin temperature full/unreported MSE and native RMSE together with requested reports,
-    TX/RX frame bytes, byte-hops, listening, retries, delivery failure, latency and maximum-node work.
+    Routes are selected from validation source rates and public aggregate PRR only. A source learns
+    delivery solely from a delayed, paid receipt. All transport outcomes are domain-keyed independently
+    of arm order; audit truth, hidden loss outcomes and current sink cache remain unavailable to senders.
+  parallel_factors:
+    route: [minimum_total_etx_h4, load_aware_h4, load_aware_h5]
+    feedback: [none, attempt_age, delayed_end_to_end_ack_age]
+    estimator: [received_only, moment_match_negative_control, pruned_two_component]
   matched_baseline: >-
-    The strongest whole transported periodic, information-static or covariance-available reference
-    under the same graph, keyed outcomes, packet format, decoder, deadline and work accounting.
-  parallel_arms:
-    - reliable_delivery_ceiling
-    - silent_loss_negative_control
-    - loss_marginalized_silence_decoder
-    - delayed_per_hop_ack_no_retry
-    - delayed_per_hop_ack_one_retry
-    - modified_sod_max_age_heartbeat
-    - etx_voi_capped_access
+    Strongest validation-selected whole periodic/static reference on the same frozen route, directed
+    outcomes, packet/receipt formats, deadline and complete per-node accounting.
   success: >-
-    At least one mechanism preserves at least 15% full and unreported gains with a positive paired
-    interval while every primary communication-work axis and failure/latency metric is no worse
-    than the same whole reference at both five and fifteen minutes.
+    A predeclared whole arm retains at least 15% full/intersection-unreported gain with positive paired
+    interval at both horizons while requested packets, TX/RX bytes, listener work, retries, failures,
+    latency and maximum-node work are all no worse than its whole reference.
   rework: >-
-    Task benefit survives but one or two communication axes regress; localize the dominant packet
-    component and test one bounded successor without opening fresh data.
+    A task signal survives but exactly one localized route/feedback/estimator axis remains dominated;
+    preserve the matrix, diagnose it and run one bounded successor.
   rejection: >-
-    Loss destroys the task benefit, no defensible finite-hop graph exists, or all mechanisms remain
-    dominated after matched accounting; retain Intel as task discovery and pivot deployment source.
+    No arm survives both horizons after matched route and feedback accounting; retain Intel as task
+    discovery and redirect deployment evidence to a source with native link/event traces.
   maximum_pilot_cost: >-
-    One consumed-data two-horizon factorial matrix. No learner, fresh split, firmware, hardware,
-    BLE, PPK2 or UI implementation.
+    One consumed-data two-horizon validation/audit matrix after focused tests. No learner, fresh split,
+    firmware, hardware, BLE, PPK2 or UI implementation.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
   activation: After stable task/topology/timing/accounting semantics and held-out performance.
   scope: >-
-    A real simulator-backed, synchronized physical/sensing, radio/communication and causal
-    information-flow/role view with replay/live stepping, speed/seek, dataset import, node and link
-    inspection, manual node/link/jammer interventions, paired baseline comparison and causal-gap diagnostics.
+    Real simulator-backed synchronized sensing/physical, radio and causal information-flow views,
+    with replay/live stepping, speed/seek, dataset import, inspection, interventions and matched baselines.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-intel-event-aggregate-link-frontier-v1-20260904
   - autorole-p1r-intel-event-selector-decoder-attribution-v1-20260904
   - autorole-p1r-intel-wall-clock-event-frontier-v1-20260904
   - autorole-p1r-beijing-pm25-priced-access-frontier-v1-20260904
-  - autorole-p1r-beijing-pm25-consumed-opportunity-audit-v1-20260904
-  - autorole-p1r-room-climate-delta-frontier-audit-v1-20260904
   - autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 322
-  expected_unique_contract_ids: 271
-  expected_verified_artifacts: 678
-  declared_unique_artifact_bytes: 390533454
+  expected_records_after_checkpoint: 323
+  expected_unique_contract_ids: 272
+  expected_verified_artifacts: 679
+  declared_unique_artifact_bytes: 399868263
 
 hard_blockers: []
 independent_work_available:
-  - intel_aggregate_link_loss_frontier
+  - intel_load_aware_route_factor
+  - intel_end_to_end_ack_age_factor
   - fresh_deployment_source_survey
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Validate and push the attribution evidence, then integrate the tested directed aggregate-PRR/ETX
-  harness into one paired two-horizon link factorial. Preserve reliable and naive-loss controls,
-  compare loss-aware silence, ACK, retry, heartbeat and capped access, and diagnose task plus every
-  communication axis before any learner or visualization work.
+  Validate, commit and push the aggregate-link evidence checkpoint. Then implement the bounded
+  load-aware-tree and delayed end-to-end-ACK factors with a shared outcome tape; add the two-component
+  estimator only if a focused legality test can bind its causal state without hidden delivery access.

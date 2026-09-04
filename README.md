@@ -5,13 +5,13 @@ share one local quantized model. Nodes can behave differently because they obser
 sensor values, mailbox messages, link state, and local history—not because they carry per-node
 trainable weights.
 
-The autonomous continuation is active. A data-semantics audit showed that the historical Intel
-pipeline incorrectly joined nodes by a per-mote epoch counter; the corrected wall-clock task now
-shows exploratory event-reporting headroom for temperature at five and fifteen minutes. The next
-factorial pilot tests whether that signal survives aggregate asymmetric connectivity, packet loss,
-ACK/retry and maximum-age heartbeat mechanisms with matched communication work. This is not yet
-deployment, role, energy or hardware evidence. The exact boundary and next discriminator live in
-the active research state.
+The autonomous continuation is active. A corrected Intel wall-clock task shows causal event-reporting
+headroom for temperature. Under an aggregate asymmetric-link sensitivity model the five-minute task
+gain survives, but a minimum-ETX collection tree concentrates relay work; the fifteen-minute arm needs
+expensive refresh because sources lack sink-delivery state. The current bounded factorial therefore
+tests load-aware trees, delayed end-to-end acknowledgements and a finite erasure estimator in parallel.
+This is not yet native-radio, deployment, role, energy or hardware evidence. The exact boundary and
+next discriminator live in the active research state.
 
 ## Start here
 
