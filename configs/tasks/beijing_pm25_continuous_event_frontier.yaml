@@ -1,0 +1,111 @@
+schema: autorole.beijing_pm25_continuous_event_frontier
+schema_version: 1
+id: beijing_pm25_continuous_event_frontier_v1
+date: 2026-09-04
+output_json: outputs/p1r_beijing/beijing_pm25_continuous_event_frontier_v1.json
+
+question: >-
+  Does the Beijing near-signal survive removal of 24-hour complete-block filtering and daily free
+  resets, and if so is the gain attributable to causal event-triggered silence, cross-station
+  state-space mixing, or an unpriced coordination/availability assumption?
+
+parent:
+  result: outputs/p1r_beijing/beijing_pm25_consumed_opportunity_audit_v1.json
+  sha256: a6f0bb882139720fd974e8140f17099a18984c65c464d83866e04fa03aad4b30
+  decision: BEIJING_CONSUMED_AUDIT_REQUIRES_ROUTE_REWORK
+
+source:
+  dataset_id: beijing_air_quality
+  archive_relative_to_data_root: beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip
+  model_fit: ["2013-03-01T00:00:00", "2014-03-01T00:00:00"]
+  mechanism_fit: ["2014-03-01T00:00:00", "2014-09-01T00:00:00"]
+  mechanism_select: ["2014-09-01T00:00:00", "2015-03-01T00:00:00"]
+  consumed_audit: ["2015-03-01T00:00:00", "2016-03-01T00:00:00"]
+  reserved_evaluation: ["2016-03-01T00:00:00", "2017-03-01T00:00:00"]
+  reserved_evaluation_opened: false
+
+task:
+  time_axis: every_native_hour_without_complete_block_filtering
+  split_reset: one_charged_bootstrap_at_each_declared_interval_start
+  target: one_hour_ahead_normalized_pm25_at_every_observed_target_station
+  current_missingness: unavailable_node_cannot_report
+  target_missingness: excluded_only_from_that_station_hour_denominator
+  all_available_nodes_sense_each_hour: true
+  pm25_quantum_ug_m3: 0.1
+  report_payload_bytes: 2
+  pollution_episode_threshold_ug_m3: 75.0
+  change_threshold_quantile_fit_only: 0.75
+  native_availability_visibility: exposed_to_estimator_unpriced_diagnostic
+
+model:
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 1.0e-6
+  state_space: train_fitted_VAR1_with_partial_observation_Kalman_update
+  event_trigger: per_node_train_fitted_last_report_affine_innovation
+  silence_update: interval_midpoint_pseudomeasurement_with_uniform_interval_variance
+
+mechanisms:
+  event_rates: [0.10, 0.16, 0.25]
+  timer_bins: 32
+  age_refresh_hours: 12
+  token_bucket_capacity: 4
+  hard_report_cap_per_hour: 3
+  variants:
+    - received
+    - silence
+    - silence_diagonal
+    - silence_age12
+    - silence_token4
+    - silence_cap3
+    - silence_timer32_unique
+    - silence_timer32_collision
+
+matrix:
+  references: [periodic_k3, static_k3, covariance_k3]
+  candidate_selection_pool: [event_r10_silence, event_r16_silence, event_r25_silence]
+  expected_rows: 27
+  selectors_run_in_one_matrix: true
+
+selection:
+  static_subset_fit_on: mechanism_fit
+  reference: minimum_validation_full_field_mse_whole_arm
+  candidate: minimum_validation_full_field_mse_subject_to_reports_not_above_reference
+  ties: lexical_arm_name
+  no_consumed_outcome_reselection: true
+
+decision:
+  minimum_full_field_relative_gain: 0.15
+  minimum_silence_contribution_relative_gain: 0.10
+  minimum_cross_station_mixing_contribution_relative_gain: 0.10
+  require_reports_not_above_reference: true
+  require_payload_bytes_not_above_reference: true
+  require_maximum_node_reports_not_above_reference: true
+  require_paired_daily_interval_lower_above_zero: true
+  burst_capacity_diagnostic_reports_per_hour: 3
+  outcome: >-
+    A passing exploratory result establishes causal estimation/reporting headroom on
+    already-consumed 2015 data. It is not a Pareto or deployability result until native
+    availability semantics are priced and burst capacity is satisfied. It does not establish
+    radio, energy, deployment, role, learner, firmware, or fresh-test evidence.
+
+literature_basis:
+  - title: Adaptive Graph Signal Processing - Algorithms and Optimal Sampling Strategies
+    url: https://arxiv.org/abs/1709.03726
+    consequence: Jointly compare sampling and reconstruction under an explicit causal information state.
+  - title: Event-Based Sensor Data Scheduling - Trade-Off Between Communication Rate and Estimation Quality
+    url: https://doi.org/10.1109/TAC.2012.2215253
+    consequence: Treat a known no-transmission event as estimator information and compare it to received-only decoding.
+  - title: Stochastic Sensor Scheduling for Networked Control Systems
+    url: https://arxiv.org/abs/1502.03068
+    consequence: Separate informative silence from state-independent communication and expose its assumptions.
+  - title: Optimal Timer Based Selection Schemes
+    url: https://arxiv.org/abs/0909.1241
+    consequence: Measure delay/listening/collision costs when local priorities are mapped into contention timers.
+
+limits:
+  numerical_threads: 1
+  consumed_data_only: true
+  no_reserved_year_access: true
+  no_physical_radio_energy_role_learner_firmware_hardware_or_deployment_claim: true
+  availability_signal_not_yet_priced: true
