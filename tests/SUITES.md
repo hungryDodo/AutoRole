@@ -121,6 +121,12 @@ use only the already-consumed March 2015--February 2016 interval. All nodes sens
 is free coordination, so these tests establish information opportunity rather than network, radio,
 energy, deployment, learner, role, or final-year evidence.
 
+The Beijing loss-semantics unit tests freeze sender actions before semantic-keyed iid frame draws,
+separate sender attempt-cache from sink receive-cache, and compare naive silence, received-only and
+privileged loss-label decoding on an identical transport tape. They reproduce the reliable parent
+exactly and account retries, link ACKs, listeners and failed frames, but are aggregate-loss
+sensitivity rather than native Beijing radio evidence.
+
 BattLeDIM parser tests lock nominal hydraulic-topology parsing, leak-curve onset derivation, and
 the sensor-level graph projection without opening source files. Its integration checks verify the
 hash-bound, timestamp-aligned 2018 pressure/leakage and demand/flow/tank-level files while leaving
