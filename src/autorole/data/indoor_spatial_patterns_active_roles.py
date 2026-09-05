@@ -362,11 +362,25 @@ def decode_active_role_trace(
     block_steps: int,
 ) -> ActiveRoleDecodeResult:
     source = np.asarray(truth, dtype=np.float64)
+    expected_sync = np.zeros_like(trace.sync_mask)
+    replacements = 0
+    previous: np.ndarray | None = None
+    for step in range(1, len(trace.actions)):
+        if (step - 1) % spec.epoch_steps == 0:
+            expected_sync[step] = trace.active[step]
+            current = np.flatnonzero(trace.active[step])
+            if previous is not None:
+                replacements += len(set(previous) ^ set(current)) // 2
+            previous = current
+        elif not np.array_equal(trace.active[step], trace.active[step - 1]):
+            raise ValueError("Indoor active roles changed outside an epoch cut")
     if (
         source.shape != trace.actions.shape
         or not np.all(np.isfinite(source))
         or block_steps < 1
         or np.any(trace.active[1:].sum(axis=1) != spec.active_count)
+        or not np.array_equal(trace.sync_mask, expected_sync)
+        or trace.role_replacements != replacements
         or any(
             int(trace.actions[step].sum()) != spec.reports_at(step)
             for step in range(1, len(source))
@@ -377,6 +391,8 @@ def decode_active_role_trace(
     covariance = model.field.initial_covariance.copy()
     squared = np.empty((len(source) - 1, spec.node_count), dtype=np.float64)
     block_sse = np.zeros((int(np.ceil((len(source) - 1) / block_steps)), 2))
+    reported_sse = unreported_sse = 0.0
+    reported_n = unreported_n = 0
     for step in range(1, len(source)):
         state = model.field.predict_mean(state)
         covariance = model.field.predict_covariance(covariance, diagonal=False)
@@ -386,6 +402,11 @@ def decode_active_role_trace(
         )
         error = (state - source[step]) ** 2
         squared[step - 1] = error
+        selected = trace.actions[step]
+        reported_sse += float(error[selected].sum())
+        unreported_sse += float(error[~selected].sum())
+        reported_n += int(selected.sum())
+        unreported_n += int((~selected).sum())
         block = (step - 1) // block_steps
         block_sse[block] += (float(error.sum()), spec.node_count)
     steady = trace.actions[1:]
@@ -403,6 +424,11 @@ def decode_active_role_trace(
         "full_sse": float(squared.sum()),
         "full_n": int(squared.size),
         "full_mse": float(squared.mean()),
+        "reported_sse": reported_sse,
+        "reported_n": reported_n,
+        "unreported_sse": unreported_sse,
+        "unreported_n": unreported_n,
+        "unreported_mse": unreported_sse / unreported_n,
         "steady_reports": reports,
         "report_rate_all_nodes": reports / steady.size,
         "active_sensing_node_bins": int(active.sum()),

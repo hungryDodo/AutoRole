@@ -1,0 +1,111 @@
+schema: autorole.indoor_spatial_patterns_active_role_development
+schema_version: 1
+id: indoor_spatial_patterns_active_role_development_v1
+date: 2026-09-04
+output_json: outputs/p1r_indoor/indoor_spatial_patterns_active_role_development_v1.json
+
+source:
+  boundary: configs/tasks/indoor_spatial_patterns_transfer_boundary.yaml
+  boundary_sha256: 59b48963fd0e32c036ac904b157d4a216bf2de0f56afe67bc8a7c7e7d0f00b39
+  model_and_codec_fit: Sample00_first_half
+  mechanism_selection: Sample00_final_quarter
+  consumed_replication: Sample01_complete
+  held_deployment: [Sample02, Sample03, Sample04, Sample05]
+  held_opened: false
+
+task:
+  channel: temperature_c
+  node_count: 13
+  native_period_seconds: 10
+  views:
+    five_minute: {native_rows_per_bin: 30, epoch_steps: 12, block_steps: 288}
+    fifteen_minute: {native_rows_per_bin: 90, epoch_steps: 4, block_steps: 96}
+  target: current_complete_13_node_field_after_same_bin_reports
+  bootstrap: all_nodes_report_first_bin_excluded_from_metrics
+
+mechanism:
+  active_count: 8
+  incumbent_multiplier: 1.5
+  q7_scale_margin: 4.0
+  static_gain_damping: 0.5
+  report_cycle: [3, 3, 3, 2, 2]
+  role_bitmap_bytes: 2
+  report_payload_bytes: 2
+  frame_overhead_bytes: 9
+  role_cut: predicted_sink_state_and_covariance_before_current_samples
+  report_cut: each_active_node_uses_only_own_current_sample_and_persistent_local_state
+  state_update: own_report_only_between_hourly_sink_syncs
+  access_model: ideal_collision_free_priority_contention_ceiling
+  field_decoder: identical_full_kalman_replay_for_every_arm
+
+arms:
+  primary: persistent_covariance__local_voi
+  rows:
+    - {name: persistent_covariance__local_voi, role: persistent_covariance, report: local_voi}
+    - {name: covariance_no_hysteresis__local_voi, role: covariance_no_hysteresis, report: local_voi}
+    - {name: periodic_rotation__local_voi, role: periodic_rotation, report: local_voi}
+    - {name: fit_static__local_voi, role: fit_static, report: local_voi}
+    - {name: persistent_covariance__periodic, role: persistent_covariance, report: periodic}
+    - {name: persistent_covariance__oldest, role: persistent_covariance, report: oldest}
+  strongest_fast_reference:
+    [persistent_covariance__periodic, persistent_covariance__oldest]
+  role_adaptation_reference: periodic_rotation__local_voi
+  persistence_reference: covariance_no_hysteresis__local_voi
+  static_saturation_reference: fit_static__local_voi
+
+work:
+  report_frames: exact_same_report_cycle_all_arms
+  sensing: exactly_eight_active_node_bins_all_arms
+  minimum_required:
+    local_voi: role_bitmap_plus_eight_q7_states_and_eight_contention_node_slots_per_bin
+    periodic_or_oldest: role_bitmap_and_only_scheduled_report_slots
+  padded_factorial:
+    all_arms_charged_primary_q7_sync_compute_and_contention_for_task_attribution_only
+  never_scalarize_as_energy: true
+
+selection:
+  parameters_fit_only_on_Sample00_first_half: true
+  mechanism_was_designed_after_inspecting_consumed_LAB1_diagnostics: true
+  evidence_class: consumed_development_mechanism_screen
+  paired_intervals_are_descriptive_not_confirmatory: true
+  Sample01_is_consumed_replication_not_fresh_validation: true
+  LAB2_may_not_open_from_this_result: true
+
+decision:
+  minimum_task_gain: 0.15
+  minimum_common_unreported_gain_for_spatial_claim: 0.15
+  require_selection_and_replication_both_views: true
+  require_primary_gain_over_strongest_fast_reference: true
+  require_primary_gain_over_periodic_role_reference: true
+  require_zero_q7_saturation: true
+  require_exact_report_and_sensing_parity: true
+  success: CONTINUE_TO_PAID_MAC_AND_LINK_DEVELOPMENT
+  failure: REWORK_OR_CLOSE_WITHOUT_HELD
+  common_unreported_failure_narrows_to_active_reporting_not_spatial_reconstruction: true
+
+claim_boundary:
+  supports_if_positive:
+    - consumed_development_task_signal_for_slow_active_roles_plus_local_VoI
+    - task_value_of_hourly_Q7_sink_prior_sync
+    - role_hysteresis_task_switching_tradeoff
+  does_not_support:
+    - collision_free_distributed_topK_implementation
+    - radio_link_latency_energy_or_deployment
+    - held_LAB2_transfer
+    - role_necessity_against_a_matched_learned_direct_controller
+    - firmware_hardware_or_UI
+
+literature_basis:
+  - doi: 10.1016/j.automatica.2019.108578
+    consequence: use_current_local_measurement_value_against_a_shared_causal_estimator_prior
+  - doi: 10.1109/TAC.2015.2505066
+    consequence: separate_local_event_information_from_shared_channel_access
+  - doi: 10.1109/TAC.2023.3309373
+    consequence: separate_local_filter_state_from_limited_periodic_synchronization
+  - doi: 10.1016/j.compeleceng.2016.10.008
+    consequence: treat_collision_free_priority_resolution_as_a_future_paid_MAC_not_a_free_fact
+
+limits:
+  numerical_threads: 1
+  rows_per_phase_and_view: 6
+  no_held_training_hardware_or_radio_run: true

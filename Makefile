@@ -17,6 +17,7 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
 	tests/test_indoor_spatial_patterns_active_roles.py \
+	tests/test_indoor_spatial_patterns_active_role_development.py \
 	tests/test_indoor_spatial_patterns_development.py \
 	tests/test_room_climate_source.py \
 	tests/test_room_climate.py \

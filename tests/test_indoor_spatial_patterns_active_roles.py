@@ -76,6 +76,9 @@ def test_all_frozen_role_and_report_factors_are_exact_and_replayable(
         for step in range(1, len(values))
     )
     assert result.summary["full_n"] == (len(values) - 1) * 13
+    assert result.summary["reported_n"] + result.summary["unreported_n"] == result.summary[
+        "full_n"
+    ]
     assert result.summary["steady_reports"] == int(trace.actions[1:].sum())
     assert result.summary["active_sensing_node_bins"] == (len(values) - 1) * 8
     assert result.summary["report_frame_bytes"] == int(trace.actions[1:].sum()) * 11

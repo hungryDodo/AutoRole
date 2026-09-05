@@ -40,6 +40,11 @@ sync, fit-only static gain, current-local priority rule, inactive-node access bo
 and reporting factors, and explicit ideal-contention work. They are synthetic mechanism tests, not
 radio, latency, energy, held-deployment, firmware, hardware, or role-necessity evidence.
 
+The active-role development tests freeze the six whole-arm LAB1 matrix, Sample00-only model fit and
+consumed LAB1 mechanism screen, exact report/sensing parity, separate minimum
+and padded work views, and a non-writing runner. A positive result only promotes explicit MAC/link
+closure; it cannot open LAB2 or establish deployment, energy, firmware, hardware, or UI evidence.
+
 The Indoor Spatial Patterns development-matrix unit tests lock Sample00-only chronological fitting,
 whole-arm selection before Sample01 validation, transfer-safe references, two horizons, full
 denominators, root-cause controls, and a source- and write-free dry runner. Scientific execution is
