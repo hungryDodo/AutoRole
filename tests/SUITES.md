@@ -35,6 +35,11 @@ The Indoor Spatial Patterns budgeted unit tests freeze synchronized integer repo
 opportunity replay, bounded burst capacity, and the distinction between budget-blocked absence and
 legally informative no-send. They use synthetic fields only.
 
+The Indoor Spatial Patterns active-role unit tests freeze the pre-sample hourly role cut, Q7 prior
+sync, fit-only static gain, current-local priority rule, inactive-node access boundary, matched role
+and reporting factors, and explicit ideal-contention work. They are synthetic mechanism tests, not
+radio, latency, energy, held-deployment, firmware, hardware, or role-necessity evidence.
+
 The Indoor Spatial Patterns development-matrix unit tests lock Sample00-only chronological fitting,
 whole-arm selection before Sample01 validation, transfer-safe references, two horizons, full
 denominators, root-cause controls, and a source- and write-free dry runner. Scientific execution is
