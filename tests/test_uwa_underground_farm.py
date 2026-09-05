@@ -90,6 +90,21 @@ def test_schema_drift_fails_closed(tmp_path: Path) -> None:
         load_joint_source(tmp_path)
 
 
+def test_one_second_source_rounding_is_counted_but_larger_drift_is_rejected(
+    tmp_path: Path,
+) -> None:
+    _fixture(tmp_path)
+    path = tmp_path / "Rx2channelClean.csv"
+    text = path.read_text(encoding="utf-8")
+    text = text.replace("2018-09-08T23:40:00Z", "2018-09-08T23:39:59Z", 1)
+    path.write_text(text, encoding="utf-8")
+    source = load_joint_source(tmp_path)
+    assert source.receiver2_metadata.channel_timestamp_rounding_rows == 1
+    path.write_text(text.replace("23:39:59Z", "23:39:58Z", 1), encoding="utf-8")
+    with pytest.raises(ValueError, match="exceeds one-second"):
+        load_joint_source(tmp_path)
+
+
 def test_duplicate_packet_identity_fails_closed(tmp_path: Path) -> None:
     _fixture(tmp_path)
     lines = (tmp_path / "loggerClean.csv").read_text(encoding="utf-8").splitlines()

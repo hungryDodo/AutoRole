@@ -60,6 +60,8 @@ class Receiver2Load:
     measurement_rows: int
     measurement_only_keys: int
     invalid_channel_station_rows: int
+    measurement_timestamp_rounding_rows: int
+    channel_timestamp_rounding_rows: int
 
 
 @dataclass(frozen=True)
@@ -134,9 +136,20 @@ def parse_logger(path: Path) -> tuple[ReceiverPacket, ...]:
     return _segment(packets)
 
 
-def _parse_measurements(path: Path) -> tuple[dict[tuple[int, int], tuple[Measurement, ...]], int]:
+def _timestamp_difference(text: str, timestamp: int) -> int:
+    parsed = datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    difference = int(parsed.timestamp()) - timestamp
+    if abs(difference) > 1:
+        raise ValueError("receiver-2 timestamp disagreement exceeds one-second rounding")
+    return difference
+
+
+def _parse_measurements(
+    path: Path,
+) -> tuple[dict[tuple[int, int], tuple[Measurement, ...]], int, int]:
     grouped: dict[tuple[int, int], list[Measurement]] = {}
     rows = 0
+    rounding_rows = 0
     with path.open(newline="", encoding="utf-8") as source:
         reader = csv.DictReader(source)
         _header(reader, RX2_MEASUREMENT_HEADER, "receiver-2 measurement")
@@ -145,9 +158,7 @@ def _parse_measurements(path: Path) -> tuple[dict[tuple[int, int], tuple[Measure
             station = int(row["StationID"])
             sensor = int(row["SensorID"])
             timestamp = int(row["timestampUnix"])
-            parsed_text = datetime.strptime(row["timestampStr"], "%Y-%m-%dT%H:%M:%SZ")
-            if int(parsed_text.replace(tzinfo=timezone.utc).timestamp()) != timestamp:
-                raise ValueError("receiver-2 measurement timestamp disagreement")
+            rounding_rows += int(_timestamp_difference(row["timestampStr"], timestamp) != 0)
             if station not in STATIONS or sensor not in range(1, 9):
                 raise ValueError("invalid receiver-2 measurement identity")
             grouped.setdefault((station, timestamp), []).append(
@@ -160,13 +171,14 @@ def _parse_measurements(path: Path) -> tuple[dict[tuple[int, int], tuple[Measure
         if len({value.sensor for value in ordered}) != len(ordered):
             raise ValueError("duplicate receiver-2 sensor within packet")
         result[key] = ordered
-    return result, rows
+    return result, rows, rounding_rows
 
 
 def parse_receiver2(measurement_path: Path, channel_path: Path) -> Receiver2Load:
-    measurements, measurement_rows = _parse_measurements(measurement_path)
+    measurements, measurement_rows, measurement_rounding = _parse_measurements(measurement_path)
     packets = []
     invalid_station = 0
+    channel_rounding = 0
     matched_keys = set()
     with channel_path.open(newline="", encoding="utf-8") as source:
         reader = csv.DictReader(source)
@@ -178,9 +190,7 @@ def parse_receiver2(measurement_path: Path, channel_path: Path) -> Receiver2Load
                 continue
             station = int(row["StationID"])
             timestamp = int(row["timestampUnix"])
-            parsed_text = datetime.strptime(row["timestampStr"], "%Y-%m-%dT%H:%M:%SZ")
-            if int(parsed_text.replace(tzinfo=timezone.utc).timestamp()) != timestamp:
-                raise ValueError("receiver-2 channel timestamp disagreement")
+            channel_rounding += int(_timestamp_difference(row["timestampStr"], timestamp) != 0)
             key = (station, timestamp)
             if station not in STATIONS or key not in measurements:
                 raise ValueError("valid receiver-2 channel lacks a measurement payload")
@@ -199,6 +209,8 @@ def parse_receiver2(measurement_path: Path, channel_path: Path) -> Receiver2Load
         measurement_rows=measurement_rows,
         measurement_only_keys=len(set(measurements) - matched_keys),
         invalid_channel_station_rows=invalid_station,
+        measurement_timestamp_rounding_rows=measurement_rounding,
+        channel_timestamp_rounding_rows=channel_rounding,
     )
 
 
@@ -274,6 +286,8 @@ def profile_joint_source(source: JointLoad, *, minimum_common_keys: int = 30_000
             "receiver2_measurement_rows": source.receiver2_metadata.measurement_rows,
             "receiver2_invalid_station_channel_rows": source.receiver2_metadata.invalid_channel_station_rows,
             "receiver2_measurement_only_packet_keys": source.receiver2_metadata.measurement_only_keys,
+            "receiver2_measurement_timestamp_rounding_rows": source.receiver2_metadata.measurement_timestamp_rounding_rows,
+            "receiver2_channel_timestamp_rounding_rows": source.receiver2_metadata.channel_timestamp_rounding_rows,
         },
         "join": {
             "public_key": ["station", "documented_reset_segment", "packet_id"],

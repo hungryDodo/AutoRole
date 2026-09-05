@@ -86,6 +86,10 @@ scientific_boundary:
     - native timestamp join coverage without interpolation
     - missing duplicate reset and gap semantics
     - proof that channel values precede the action cut at which they would be used
+  observed_timestamp_representation: >-
+    timestampUnix is canonical; 44 measurement rows and 10 matching channel rows encode the same
+    instant one second earlier in timestampStr, consistent with source-side rounding. Differences
+    above one second are rejected.
   forbidden_claims:
     - peer_to_peer_mesh_or_multihop_routing
     - packet_delivery_or_energy_from_channel_metrics_without_measured_outcomes
