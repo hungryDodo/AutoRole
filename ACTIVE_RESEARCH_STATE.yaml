@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T17:09:45-07:00"
+updated_at: "2026-09-04T17:38:00-07:00"
 status: ACTIVE
-phase: P1R_INDOOR_PAID_PRIORITY_MAC_DEVELOPMENT
+phase: P1R_INDOOR_CURRENT_VOI_FACTORIAL_AND_LOW_OVERHEAD_ACCESS
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 5e5f6bdc6099bf47f9aef63e3976be4761e7d6f9
+head_at_state_update: 69c2bc83d93975fdc82a68b9834ad26ff5ab6333
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -12,17 +12,16 @@ active_goal: >-
   human-only blocker permits waiting.
 
 active_thesis: >-
-  The exact per-node credit successor localized the original failure but suppressed valuable unequal
-  responsibility. A stronger consumed-LAB1 factorial now identifies the missing state: eight hourly
-  active roles selected before current samples, a Q7 sink-prior sync, and current-local VoI contention.
-  With identical eight-node sensing and report counts, this mechanism improved full-field MSE by
-  51.28%/26.10% over matched persistent-role periodic/oldest controls on consumed Sample01 at five and
-  fifteen minutes, and by 42.52%/17.41% over a state-independent rotating-eight role control. Q7
-  saturation was zero. Common-unreported gains were only 6.63%/9.59%, so the valid direction is active
-  reporting/resource allocation, not a peer spatial-reconstruction claim. The candidate still assumes
-  ideal collision-free priority contention and spends extra listen/compute and Q7 sync work. The next
-  decisive step is therefore a paid, causally local MAC/link factor with collision, loss, latency and
-  per-node work, crossed against the same whole controls. LAB2 remains unopened.
+  A 36-row consumed-LAB1 matrix shows that four quantized priority bits preserve the current-local
+  value-of-information signal: timer4 beat the strongest causal scheduled references by 41.95% and
+  19.36% on consumed Sample01 at five and fifteen minutes and stayed within 1.91%/9.12% of ideal
+  ordering. A newly matched covariance-greedy schedule rules out a merely weak periodic comparator.
+  The mechanism is not yet a system Pareto result: it senses all eight active nodes, 3.077x the
+  minimum required by scheduled controls, and incurs millions of abstract timer/listener minislots
+  plus grant traffic. A fixed-denominator decoder/priority factorial is still required because
+  reported cells are copied exactly and the fifteen-minute effect is unstable. In parallel, the
+  engineering question is which part of current-local information can survive a lower-overhead causal
+  access mechanism. Adding arbitrary loss to an already work-dominated timer is premature. LAB2 remains unopened.
 
 operating_method:
   mechanism_parallelism: >-
@@ -39,46 +38,47 @@ operating_method:
     history, publish a release or delete a remote branch.
 
 latest_decision:
-  status: INDOOR_ACTIVE_REPORTING_SIGNAL_REQUIRES_PAID_MAC_LINK_CLOSURE
+  status: INDOOR_LOCAL_VOI_TASK_SIGNAL_SURVIVES_QUANTIZATION__ACCESS_AND_SENSING_WORK_DOMINATED
   evidence:
-    id: autorole-p1r-indoor-spatial-patterns-active-role-development-v1-20260904
-    raw: outputs/p1r_indoor/indoor_spatial_patterns_active_role_development_v1.json
-    raw_sha256: 360baa2b8b8164bb5048116721ddef70ad5a4ab885e95580684ce0e5aade40a7
-    size_bytes: 134650
-    execution_commit: 5e5f6bdc6099bf47f9aef63e3976be4761e7d6f9
+    id: autorole-p1r-indoor-spatial-patterns-priority-access-development-v1-20260904
+    raw: outputs/p1r_indoor/indoor_spatial_patterns_priority_access_development_v1.json
+    raw_sha256: 0eb21500919c154ab5456b34802af5f68c3561a699233df91db692683440b32d
+    size_bytes: 222664
+    execution_commit: 69c2bc83d93975fdc82a68b9834ad26ff5ab6333
   matrix:
-    rows: 24
+    rows: 36
     task_views: [five_minute, fifteen_minute]
     consumed_development: [Sample00, Sample01]
     held_lab2_opened: false
   five_minute:
-    sample00_full_gain_vs_fast_reference: 0.601073
-    sample01_full_gain_vs_fast_reference: 0.512770
-    sample00_gain_vs_rotating_role: 0.355446
-    sample01_gain_vs_rotating_role: 0.425163
-    sample01_common_unreported_gain: 0.066304
-    sample01_candidate_reference_mse: [0.00457593, 0.00939172]
-    sample01_role_replacements_per_epoch: 3.7762
+    sample00_full_gain_vs_strongest_scheduled: 0.405090
+    sample01_full_gain_vs_strongest_scheduled: 0.419452
+    sample00_gain_vs_rotating_role: 0.375906
+    sample01_gain_vs_rotating_role: 0.414871
+    sample01_degradation_from_ideal_order: 0.019092
+    sample01_common_unreported_gain: 0.458914
+    sample01_elapsed_and_listener_minislots: [2375636, 18299065]
   fifteen_minute:
-    sample00_full_gain_vs_fast_reference: 0.449870
-    sample01_full_gain_vs_fast_reference: 0.260989
-    sample00_gain_vs_rotating_role: 0.213613
-    sample01_gain_vs_rotating_role: 0.174124
-    sample01_common_unreported_gain: 0.095932
-    sample01_candidate_reference_mse: [0.00551713, 0.00746556]
-    sample01_role_replacements_per_epoch: 2.7762
+    sample00_full_gain_vs_strongest_scheduled: 0.446880
+    sample01_full_gain_vs_strongest_scheduled: 0.193590
+    sample00_gain_vs_rotating_role: 0.221340
+    sample01_gain_vs_rotating_role: 0.165269
+    sample01_degradation_from_ideal_order: 0.091202
+    sample01_common_unreported_gain: 0.072235
+    sample01_elapsed_and_listener_minislots: [829450, 6495464]
   root_cause: >-
-    Hard equal per-node credit removed useful heterogeneous responsibility. An illegal current-field
-    oracle showed large action opportunity, while local-only learned ranks failed to transfer. A
-    causal shared sink prior plus own current innovation recovered the signal. Q7 state was stable only
-    when nodes updated their own persistent state; folding peer reports into quantized local state caused
-    five-minute drift. The remaining full-task gain mostly comes from correcting high-value reporter
-    cells, not improving the common unreported field.
+    Four bits are sufficient, so numerical priority precision is not the bottleneck. The causal
+    covariance-greedy schedule improves the five-minute baseline but remains far behind current-local
+    priority, showing that current local information is genuinely useful. The unresolved cost comes
+    from acquiring and comparing that information: every active node must sense, and exact ordering
+    requires long listening plus grant traffic. Five-minute common-unreported gain is now positive
+    against the stronger reference, but fifteen-minute common-unreported gain remains below 15%.
   next_mechanism: >-
-    Replace ideal top-K with explicit priority contention and paid Q7 role sync. Cross collision-free,
-    quantized timer contention and scheduled controls under identical causal tapes; add loss, latency,
-    retries, per-node TX/RX/listen/compute and failure-aware decoding. Do not open LAB2 until the
-    candidate survives this system closure on consumed LAB1.
+    Compare three low-overhead causal access families in one consumed-LAB1 matrix: preassigned hybrid
+    event slots, unequal per-node epoch credit with forced causal pacing, and bounded randomized
+    score-based contention. Keep timer4 and strong scheduled controls in the same evaluator. Charge
+    minimum sensing, TX/RX, idle listening, collisions, control bytes and deadline failures separately;
+    only then add paired link loss. Do not open LAB2 during mechanism development.
 
 latest_engineering_diagnostic:
   status: RELIABILITY_CONSTRAINT_REQUIRED_BEFORE_LOAD_OPTIMIZATION
@@ -155,6 +155,9 @@ fresh_source_selection:
     allocation question. The source is cleaned synchronous-field evidence, not native fault evidence.
 
 supported_claims:
+  - Four-bit local-priority quantization retains the consumed-LAB1 current-local VoI task signal.
+  - A causal covariance-greedy schedule is stronger than periodic at five minutes but remains behind current-local VoI.
+  - Five-minute priority access improves the common-unreported field on 54 of 55 consumed Sample01 day blocks.
   - Hourly active-eight roles plus current-local VoI have a strong consumed-LAB1 full-field task signal.
   - A Q7 sink-prior sync with fourfold fit-only headroom had zero saturation on Sample00 and Sample01.
   - Covariance role hysteresis reduces hourly replacements while retaining nearly all no-hysteresis task value.
@@ -179,6 +182,9 @@ supported_claims:
   - Indoor Spatial Patterns Sample00/01 pass exact identity, schema, physical-unit and clock readiness.
 
 rejected_or_not_supported:
+  - The timer4 result is not a system-efficiency result because minimum sensing is 3.077x the scheduled reference.
+  - Fifteen-minute spatial propagation is not stable enough to advance: common-unreported gain is 7.22% and only 33/55 day blocks improve.
+  - Adding packet loss before reducing reliable-access overhead would not identify the current bottleneck.
   - Equal per-node report credit is too restrictive because useful reporting responsibility is heterogeneous.
   - Local-only learned or analytic innovation ranks do not transfer without a shared causal sink prior.
   - Folding peer reports into a quantized local state is unstable at the five-minute development view.
@@ -203,7 +209,7 @@ rejected_or_not_supported:
   - Indoor Spatial Patterns cannot provide native missingness or peer-radio evidence because its released fields are cleaned and RSSI is collector-star strength.
 
 unresolved_claims:
-  - Whether quantized distributed priority contention preserves the active-eight task signal after collisions and delay.
+  - Whether a lower-overhead distributed access rule preserves the five-minute active-eight task signal after collisions and delay.
   - Whether paid role/state sync plus contention can reach a useful task-work Pareto point versus scheduled controls.
   - Whether explicit loss and stale Q7 state require ACK, heartbeat or erasure-aware decoding.
   - Whether the frozen joint price transfers across historically consumed later Intel dates under a source-defined health mask.
@@ -216,25 +222,25 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A bounded priority-timer contention among eight active nodes can approximate the causal local-VoI
-      order without revealing current peer values, at tolerable collision, listen and latency cost.
+      Unequal per-node epoch credits plus causal local pacing retain most five-minute VoI gain without
+      per-winner grants or long priority timers.
     smallest_test: >-
-      Replay the frozen candidate priorities on consumed LAB1 through one explicit slotted timer MAC;
-      cross priority quantization and a collision-free ceiling against padded and unpadded schedules.
+      Assign fit/covariance-derived integer credits at the hourly pre-sample cut, then compare forced
+      pacing and hybrid event slots against timer4 and the strongest scheduled controls.
   - rank: 2
     hypothesis: >-
-      The hourly 10-byte role/state payload is small enough that its task benefit survives explicit
-      delivery loss, but stale or missing synchronization needs a locally visible validity state.
+      A bounded score-conditioned randomized contention window preserves the high-priority reports
+      with much less listening than deterministic bucket-by-node timers.
     smallest_test: >-
-      Apply a paired aggregate-star sensitivity with exact role-sync and report keys, retries and stale
-      state; compare no-feedback, heartbeat and explicit sync-validity handling without hidden outcomes.
+      Run a Sift/extreme-value-style fixed window with keyed slot draws, explicit collisions and a
+      fixed deadline on the exact same priority tapes and report quotas.
   - rank: 3
     hypothesis: >-
-      Slow covariance roles are useful beyond fast VoI because they cut sensing to eight nodes while
-      outperforming a state-independent rotating-eight roster at the same report count.
+      The five-minute effect is a real estimator propagation gain, while the fifteen-minute effect is
+      primarily action-mask selection and should be closed rather than tuned.
     smallest_test: >-
-      In the paid-MAC matrix keep the fast policy fixed and compare persistent covariance, no-hysteresis,
-      periodic rotation and fit-static roles with complete switching and role-message work.
+      Add paired day-block intervals, common-unreported attribution and matched active-count/report-rate
+      curves; advance only the horizon whose propagation gain and block stability survive.
 
 research_basis:
   accessed: 2026-09-04
@@ -309,6 +315,21 @@ research_basis:
       consequence: >-
         Treat collision-free priority ordering as an explicit multi-round paid MAC mechanism with
         listener and latency cost, not as free global top-K telemetry.
+    - title: Sift - A MAC Protocol for Event-Driven Wireless Sensor Networks
+      url: https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-894.pdf
+      consequence: >-
+        Include a fixed-window nonuniform randomized contention control for retrieving the first few
+        reports; charge collisions, suppression listening and the complete deadline window.
+    - title: Retrieval of the Extreme Values under Deadline Constraints in Wireless Sensor Networks
+      url: https://doi.org/10.3390/s110505229
+      consequence: >-
+        Map local VoI to a score-conditioned randomized backoff and report the priority-versus-
+        contention tradeoff; a finite minislot prevents claiming the continuous collision-free ideal.
+    - title: nRF52840 Product Specification
+      url: https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/keyfeatures_html5.html
+      consequence: >-
+        Use 250 kbps IEEE 802.15.4 and 1 Mbps BLE only as declared timing sensitivities until a chosen
+        stack and measured board trace justify converting radio states to energy.
     - title: A High-Throughput Path Metric for Multi-Hop Wireless Routing
       url: https://pdos.csail.mit.edu/~decouto/my-papers/mobicom03.pdf
       consequence: Keep bidirectional ETX as the reliability baseline, not the load objective.
@@ -341,41 +362,47 @@ research_basis:
       consequence: Evaluate structured scheduling under channel uncertainty over an outcome distribution rather than one draw.
 
 current_experiment:
-  id: indoor-spatial-patterns-paid-priority-mac-v1
-  stage: DESIGN_AFTER_CONSUMED_ACTIVE_ROLE_SIGNAL
+  id: indoor-spatial-patterns-current-voi-and-access-factorial-v1
+  stage: DESIGN_AFTER_TIMER4_ATTRIBUTION_REVIEW
   hypothesis: >-
-    Quantized priority contention and paid hourly Q7 role/state synchronization preserve enough of the
-    active-eight task signal to form a useful accuracy-work Pareto point under explicit collision and loss.
+    Five-minute current-local VoI can retain a stable common-field advantage with substantially less
+    access overhead through unequal epoch credit, hybrid reserved event slots or bounded randomized
+    contention; the fifteen-minute route should be closed unless spatial attribution strengthens.
   information_set: >-
     Each active node receives only its role, its own Q7 sink prior and public static model constants,
-    then observes its current local value and selects a timer/priority. Role assignment uses sink state
-    and covariance before the current cut. Current/future peer values, collision outcomes, receiver
-    truth and held LAB2 values are forbidden inputs.
+    then observes its current local value and computes its own priority. Credits and reserved slots are
+    fixed at the hourly pre-sample cut. Random access uses only a domain-keyed local draw. Current/future
+    peer values, hidden collision outcomes, receiver truth and held LAB2 values are forbidden inputs.
   parallel_factors:
     task_views: [5_minute, 15_minute]
-    access: [ideal_order_ceiling, quantized_priority_timer, scheduled_periodic, scheduled_oldest]
-    roles: [persistent_covariance, covariance_no_hysteresis, periodic_rotation, fit_static]
-    transport: [reliable, paired_loss_without_retry, paired_loss_one_retry]
-    controls: [contention_padded_reference, minimum_work_reference, priority_shuffle]
+    priority_information: [current_local_voi, one_step_lagged_voi, fit_fixed_node_shuffle]
+    decoder: [full_kalman, diagonal_temporal]
+    scheduled_envelope: [exact_covariance_combinatorial, fit_causal_risk, periodic, oldest]
+    access: [ideal_order, timer4, hybrid_reserved_event_slots, unequal_epoch_credit, score_randomized_fixed_window]
+    controls: [periodic_rotation, no_hysteresis]
+    attribution: [post_update_full, pre_update_all_nodes, four_way_report_status, paired_day_blocks, per_node, fit_defined_change_regions]
+    work: [minimum_sensing, tx_bytes, rx_bytes, idle_listen, collision_attempts, control_bytes, deadline_failures]
   matched_baseline: >-
-    Whole-arm persistent-covariance periodic and oldest schedules with the same eight active sensors,
-    report cycle, decoder and role cadence. Padded versions isolate information value; unpadded versions
-    retain their true scheduling advantage and are the system reference.
+    The strongest whole causal scheduled arm selected on Sample00 under the same decoder, role cadence
+    and report count. Report both its true minimum sensing/work and a matched-eight-sensing attribution
+    row; add active-count/report-rate curves so extra sensing cannot masquerade as free improvement.
   success: >-
-    The explicit MAC preserves at least 15% full-field gain at both views on consumed LAB1 and supplies
-    a non-dominated task/work point after charging sensing, compute, TX/RX, listen, collision, retry,
-    synchronization, switching, latency and failures. This is still development, not held evidence.
+    At five minutes, current local priority beats lagged, shuffled and the strong scheduled envelope by
+    at least 15% post-update and 10% pre-update, has a positive paired-day lower interval with at least
+    44 of 55 days and at least 9 of 13 nodes improving, and a non-ideal access arm retains the effect.
+    Fifteen minutes advances only if it independently meets the same attribution standard. Minimum
+    sensing and access work remain separate from task attribution. This is consumed development.
   rework: >-
-    If priority information remains valuable but contention is work-dominated, replace top-K with a
-    threshold, stochastic access or two-stage short-tone scheme; if loss breaks stale local state, add
-    paid sync validity or bounded heartbeat before changing the task.
+    If exact current ranking remains useful but every access arm is work-dominated, narrow to local
+    event reporting with explicit accuracy-resource curves or replace top-K with a dynamic stochastic
+    trigger. Add link loss only after a reliable-access mechanism is not already dominated.
   rejection: >-
-    Any actor reads peer/current hidden outcomes, ideal order is treated as a real MAC, missing sync is
-    silently accepted, work layers are scalarized without measurements, or LAB2 is opened before the
-    paid mechanism has a frozen development justification.
+    Any actor reads peer/current hidden outcomes, current top-K is computed centrally, padded sensing is
+    presented as minimum work, abstract minislots are converted to energy, post-outcome thresholds are
+    selected, or LAB2 is opened before the development recipe is frozen.
   maximum_pilot_cost: >-
-    One two-view consumed-LAB1 matrix with at most three access mechanisms, three paired loss settings,
-    four role controls and two attribution controls. No LAB2, learner, firmware, hardware, PPK2 or UI.
+    One two-view consumed-LAB1 matrix with three new access mechanisms, timer4, three scheduled controls,
+    one role control and task/work attribution curves. No LAB2, learner, firmware, hardware, PPK2 or UI.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -385,6 +412,7 @@ deferred_visual_demo:
     with replay/live stepping, speed/seek, dataset import, inspection, interventions and matched baselines.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-patterns-priority-access-development-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-active-role-development-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-development-matrix-v1-20260904
   - autorole-p1r-intel-event-expected-value-frontier-v1-20260904
@@ -396,20 +424,21 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 327
-  expected_unique_contract_ids: 276
-  expected_verified_artifacts: 683
-  declared_unique_artifact_bytes: 421636796
+  expected_records_after_checkpoint: 328
+  expected_unique_contract_ids: 277
+  expected_verified_artifacts: 684
+  declared_unique_artifact_bytes: 421859460
 
 hard_blockers: []
 independent_work_available:
-  - indoor_spatial_patterns_paid_priority_contention
+  - indoor_spatial_patterns_low_overhead_access_factorial
   - indoor_spatial_patterns_role_sync_loss_and_staleness
   - intel_low_voltage_fault_reporting_task
   - intel_bootstrap_freshness_factor
   - sensorscope_structure_only_fallback_preflight
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Implement a narrow timer-contention/access simulator around the frozen active-role trace, with explicit
-  priority quantization, collision/tie handling, role-sync delivery, per-node work and deadline accounting.
-  Run it only on consumed LAB1 against padded and true-work schedules; keep LAB2 unopened.
+  First freeze and run the current/lagged/shuffled priority by full/diagonal decoder root-cause matrix,
+  with fixed active masks, exact combinatorial and fit-causal-risk scheduled controls, pre-update fixed
+  denominators and paired day/node attribution. In parallel implement the three lower-overhead access
+  arms, but do not add link loss or open LAB2 before the five-minute task signal survives this audit.
