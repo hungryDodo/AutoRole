@@ -1,0 +1,83 @@
+schema: autorole.beijing_pm25_persistence_hazard
+schema_version: 1
+id: beijing_pm25_persistence_hazard_v1
+date: "2026-09-05"
+output_json: outputs/p1r_beijing/beijing_pm25_persistence_hazard_v1.json
+
+question: >-
+  Can a fit-only probability of another report replace fixed one-step local persistence while
+  retaining its reconstruction gain and reducing sensing, and does bounded run length add value?
+
+parent:
+  result: outputs/p1r_beijing/beijing_pm25_hybrid_attribution_v1.json
+  sha256: 1df317497e3a07ec75cb7081bed62b2ec2fab2656f997dd339715fe32f048d51
+  decision: BEIJING_LOCAL_PERSISTENCE_MECHANISM_SUPPORTED
+
+source:
+  dataset_id: beijing_air_quality
+  archive_relative_to_data_root: beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip
+  model_fit: ["2013-03-01T00:00:00", "2014-03-01T00:00:00"]
+  mechanism_fit: ["2014-03-01T00:00:00", "2014-09-01T00:00:00"]
+  mechanism_select: ["2014-09-01T00:00:00", "2015-03-01T00:00:00"]
+  consumed_audit: ["2015-03-01T00:00:00", "2016-03-01T00:00:00"]
+  fresh_evaluation: ["2016-03-01T00:00:00", "2017-03-01T00:00:00"]
+  consumed_audit_reopened: false
+  fresh_evaluation_reopened: false
+
+task:
+  target: one_hour_ahead_normalized_pm25_at_every_observed_target_station
+  model: train_fitted_full_VAR1_Kalman
+  event_trigger_rate: 0.25
+  pm25_quantum_ug_m3: 0.1
+  local_cut: current_local_event_changes_only_own_next_ordinal_activity
+
+model:
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 1.0e-6
+
+hazard:
+  fit_range: mechanism_fit
+  source_policy: local_burst1
+  source_threshold: parent_frozen_threshold_scale
+  modes: [severity_only, severity_run]
+  severity_feature: log_current_event_score_over_frozen_threshold
+  run_feature: bounded_prior_consecutive_report_count
+  run_cap: 4
+  ridge: 0.01
+  probability_cutoff: 0.5
+  cutoff_sweep: false
+  bootstrap_lease: false
+
+matrix:
+  action_families: [periodic3_event_no_burst, local_burst1_fixed, hazard_severity_p50, hazard_severity_run_p50]
+  decoders: [received_only, naive_silence]
+  expected_rows: 16
+
+transport:
+  evidence_class: aggregate_iid_direct_star_not_native_radio
+  attempt_success_probability: 0.9
+  maximum_retries: 1
+  transport_seeds: [2026090501, 2026090502]
+  outcome_namespace: beijing_pm25_persistence_hazard_pilot_v1
+  frame_overhead_bytes: 9
+  measurement_payload_bytes: 2
+  status_payload_bytes: 1
+  ack_frame_bytes: 4
+
+decision:
+  minimum_fraction_of_fixed_burst_gain: 0.8
+  maximum_sensing_ratio_to_fixed_burst: 0.85
+  require_all_communication_axes_not_above_fixed_burst: true
+  require_both_decoders: true
+  expand_transport_seeds_on_pass: 8
+  interpretation: >-
+    Passing only promotes an eight-seed consumed-range replication. Failure stops probability-cutoff
+    tuning and keeps fixed burst1 as the supported local-persistence mechanism.
+
+limits:
+  mechanism_select_two_seed_pilot_only: true
+  no_consumed_audit_reopen: true
+  no_fresh_year_reopen: true
+  no_threshold_sweep: true
+  no_native_radio_airtime_energy_role_collaboration_learner_firmware_hardware_deployment_or_ui_claim: true

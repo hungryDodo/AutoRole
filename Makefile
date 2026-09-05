@@ -23,6 +23,7 @@ UNIT_TESTS := \
 	tests/test_beijing_pm25_hybrid_attribution.py \
 	tests/test_beijing_pm25_hybrid_attribution_experiment.py \
 	tests/test_beijing_pm25_persistence_hazard.py \
+	tests/test_beijing_pm25_persistence_hazard_experiment.py \
 	tests/test_chirpbox_active_link_monitoring.py \
 	tests/test_chirpbox_active_monitoring.py \
 	tests/test_chirpbox_active_factorial.py \
