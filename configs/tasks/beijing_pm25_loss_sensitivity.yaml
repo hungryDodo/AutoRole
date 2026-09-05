@@ -1,7 +1,7 @@
 schema: autorole.beijing_pm25_loss_sensitivity
 schema_version: 1
 id: beijing_pm25_loss_sensitivity_v1
-date: 2026-09-05
+date: "2026-09-05"
 output_json: outputs/p1r_beijing/beijing_pm25_loss_sensitivity_v1.json
 
 question: >-
@@ -77,4 +77,3 @@ limits:
   consumed_audit_opened_by_this_run: false
   reserved_evaluation_opened: false
   no_native_radio_energy_role_learner_firmware_hardware_or_deployment_claim: true
-

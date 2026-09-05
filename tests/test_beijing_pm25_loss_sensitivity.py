@@ -22,6 +22,7 @@ CONFIG = ROOT / "configs/tasks/beijing_pm25_loss_sensitivity.yaml"
 
 def test_loss_sensitivity_config_freezes_bounded_parallel_matrix() -> None:
     config = load_loss_sensitivity_config(CONFIG)
+    json.dumps(config, allow_nan=False)
     assert config["loss"]["transport_seeds"] == list(EXPECTED_SEEDS)
     assert tuple(config["matrix"]["event_decoders"]) == EXPECTED_DECODERS
     assert config["matrix"]["expected_rows"] == 2 * len(EXPECTED_SEEDS) * 4
