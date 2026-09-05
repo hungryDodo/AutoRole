@@ -5,14 +5,14 @@ share one local quantized model. Nodes can behave differently because they obser
 sensor values, mailbox messages, link state, and local history—not because they carry per-node
 trainable weights.
 
-The autonomous continuation is active. Beijing now supplies a replicated active-sensing Pareto
-frontier under paired aggregate-IID loss: an eight-node rotating event policy improved consumed-audit
-MSE by 28.60% over periodic reporting while sensing two-thirds as often as the all-node event policy.
-It still sensed 2.67 times as often as periodic, so this is not whole-system dominance. Slow covariance
-roles added no task value, and compact hash access failed because collisions removed useful reports.
-The next bounded study tests whether strictly next-cut sentinel-triggered wakeups can preserve event
-value while closing the sensing gap. No native-radio, energy, deployment, learner, or role-necessity
-claim follows; exact boundaries and the next discriminator live in the active research state.
+The autonomous continuation is active. Beijing now supplies a replicated message-free local temporal
+active-sensing Pareto point under paired aggregate-IID loss: a periodic floor plus one-step self-burst
+improved consumed-audit MSE 27.78% over periodic, used 32.0% less sensing and 27.2% less listener work
+than rotate8, and paid a 2.69% MSE cost relative to rotate8. It still used 1.81 times periodic sensing
+and 1.49 times periodic listener work, so this is not whole-system dominance. Fit-frozen spatial
+sentinels did not identify a legal collaboration benefit. The next bounded study separates local
+sensing persistence from informative event silence and decoder assumptions. No native-radio, energy,
+deployment, learner, or role-necessity claim follows; exact boundaries live in the active research state.
 
 ## Start here
 
@@ -86,7 +86,7 @@ On an evidence-bearing workstation, verify all local bytes with:
 
 ```bash
 uv run python scripts/evidence/validate_experiment_index.py \
-  --expect-rows 347 --require-local
+  --expect-rows 348 --require-local
 ```
 
 The current BattLeDIM root-cause diagnostic has a non-writing readiness check:
