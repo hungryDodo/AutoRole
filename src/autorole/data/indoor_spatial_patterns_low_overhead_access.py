@@ -29,8 +29,14 @@ ACTIVE_COUNT = 8
 TIMER_BITS = 4
 TIER_SLOT_COUNT = NODE_COUNT * 2
 THRESHOLD_WINDOW_SLOTS = 8
+BUCKET_HASH_WIDTHS = (2, 4, 8)
 DATA_FRAME_BYTES = 11
 CLOSE_BITMAP_FRAME_BYTES = 11
+PROTOCOLS = (
+    "timer4_single_close",
+    "tiered_threshold",
+    "threshold_w8",
+) + tuple(f"bucketed_hash_w{width}" for width in BUCKET_HASH_WIDTHS)
 
 SemanticPart = Union[str, int]
 SemanticKey = Tuple[SemanticPart, ...]
@@ -125,7 +131,7 @@ class LowOverheadAccessResult:
             self.suppressed_nodes,
         )
         if (
-            self.protocol not in {"timer4_single_close", "tiered_threshold", "threshold_w8"}
+            self.protocol not in PROTOCOLS
             or len(self.semantic_key_sha256) != 64
             or self.requested_reports < 1
             or any(array.ndim != 1 or array.dtype != np.int64 for array in vectors)
@@ -449,9 +455,94 @@ def threshold_w8_access(
     )
 
 
+def bucketed_hash_access(
+    active_nodes: np.ndarray,
+    priorities: np.ndarray,
+    count: int,
+    codec: PriorityCodec,
+    bucket_width: int,
+    *,
+    semantic_key: SemanticKey,
+) -> LowOverheadAccessResult:
+    """Map each 4-bit priority bucket to a small keyed collision window.
+
+    Every active node attempts at most once. The gateway closes the round after
+    ``count`` successfully decoded frames or after all 16 bucket windows. A
+    collision loses every frame in that slot; this reliable access ceiling has
+    no retry.
+    """
+
+    nodes, priority, canonical = _inputs(active_nodes, priorities, count)
+    if not isinstance(codec, PriorityCodec):
+        raise ValueError("Indoor bucketed access requires a fit-only priority codec")
+    if (
+        isinstance(bucket_width, (bool, np.bool_))
+        or not isinstance(bucket_width, (int, np.integer))
+        or int(bucket_width) not in BUCKET_HASH_WIDTHS
+    ):
+        raise ValueError("Indoor bucketed access width is invalid")
+    width = int(bucket_width)
+    payload = _semantic_payload(semantic_key)
+    levels, _ = encode_priorities(priority, codec, bits=TIMER_BITS)
+    slots = np.empty(len(nodes), dtype=np.int64)
+    for position, node in enumerate(nodes):
+        offset = int.from_bytes(
+            _digest(payload, f"indoor-bucket-hash-w{width}-v1", int(node))[:8],
+            "big",
+        ) % width
+        slots[position] = ((1 << TIMER_BITS) - 1 - levels[position]) * width + offset
+
+    attempted: list[int] = []
+    delivered: list[int] = []
+    collided: list[int] = []
+    groups: dict[int, tuple[int, ...]] = {}
+    elapsed = (1 << TIMER_BITS) * width
+    for slot in range(elapsed):
+        group = tuple(
+            sorted(int(nodes[position]) for position in np.flatnonzero(slots == slot))
+        )
+        if not group:
+            continue
+        groups[slot] = group
+        attempted.extend(group)
+        if len(group) == 1:
+            delivered.extend(group)
+            if len(delivered) == int(count):
+                elapsed = slot + 1
+                break
+        else:
+            collided.extend(group)
+    attempted_set = set(attempted)
+    suppressed = sorted(int(node) for node in nodes if int(node) not in attempted_set)
+    accounting = _accounting(
+        participant_count=len(nodes),
+        requested=int(count),
+        elapsed=elapsed,
+        groups=groups,
+        delivered=len(delivered),
+    )
+    return _result(
+        protocol=f"bucketed_hash_w{width}",
+        payload=payload,
+        requested=int(count),
+        threshold=None,
+        nodes=nodes,
+        canonical=canonical,
+        levels=levels,
+        slots=slots,
+        participating=nodes[canonical].tolist(),
+        attempted=attempted,
+        delivered=delivered,
+        collided=collided,
+        suppressed=suppressed,
+        accounting=accounting,
+    )
+
+
 __all__ = [
     "ACTIVE_COUNT",
     "AccessAccounting",
+    "BUCKET_HASH_WIDTHS",
     "CLOSE_BITMAP_FRAME_BYTES",
     "DATA_FRAME_BYTES",
     "LowOverheadAccessResult",
@@ -459,6 +550,7 @@ __all__ = [
     "THRESHOLD_WINDOW_SLOTS",
     "TIER_SLOT_COUNT",
     "TIMER_BITS",
+    "bucketed_hash_access",
     "threshold_w8_access",
     "tiered_threshold_access",
     "timer4_single_close_access",

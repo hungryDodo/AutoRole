@@ -45,8 +45,9 @@ semantics, unique node-id minislots, deterministic ordering, saturation, grants 
 work. The timer remains an unmeasured single-collision-domain abstraction rather than BLE evidence.
 
 The Indoor low-overhead access tests compare single-close timer4, fit-only two-tier reserved access,
-and keyed fixed-window threshold contention. They account for abstract wait/listen slots, decoded data
-and control byte endpoints, collision and underfill without converting them to radio time or energy.
+keyed fixed-window threshold contention, and 4-bit bucketed hash windows. They account for abstract
+wait/listen slots, decoded data and control byte endpoints, collision and underfill without converting
+them to radio time or energy.
 
 The Indoor current-VoI tests freeze an outcome-independent active roster, current/lagged/shuffled
 local priority cuts, exact combinatorial covariance and fit-only causal age-risk schedules, and shared

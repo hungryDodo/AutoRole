@@ -6,10 +6,12 @@ import numpy as np
 import pytest
 
 from autorole.data.indoor_spatial_patterns_low_overhead_access import (
+    BUCKET_HASH_WIDTHS,
     CLOSE_BITMAP_FRAME_BYTES,
     DATA_FRAME_BYTES,
     THRESHOLD_WINDOW_SLOTS,
     TIER_SLOT_COUNT,
+    bucketed_hash_access,
     threshold_w8_access,
     tiered_threshold_access,
     timer4_single_close_access,
@@ -170,6 +172,52 @@ def test_threshold_w8_closes_early_and_suppresses_later_contenders() -> None:
     assert result.accounting.sensor_listener_node_minislots == 8 * 7 - 6
     assert result.accounting.underfill == 0
     assert len(result.attempted_nodes) == len(set(result.attempted_nodes.tolist()))
+
+
+@pytest.mark.parametrize("width", BUCKET_HASH_WIDTHS)
+def test_bucketed_hash_is_bounded_and_each_node_attempts_once(width: int) -> None:
+    result = bucketed_hash_access(
+        np.arange(8, dtype=np.int64),
+        np.asarray((9.0, 8.0, 7.0, 6.0, 3.0, 2.0, 1.0, 0.5)),
+        3,
+        PriorityCodec(0.5, 9.0),
+        width,
+        semantic_key=("bucket", width),
+    )
+    assert result.protocol == f"bucketed_hash_w{width}"
+    assert result.accounting.elapsed_minislots <= 16 * width
+    assert len(result.attempted_nodes) == len(set(result.attempted_nodes.tolist()))
+    assert result.accounting.data_tx_frames == len(result.attempted_nodes)
+    assert result.accounting.underfill == 3 - len(result.delivered_nodes)
+    assert set(result.delivered_nodes).isdisjoint(result.collided_nodes)
+
+
+def test_bucketed_hash_collision_and_full_window_are_accounted() -> None:
+    result = bucketed_hash_access(
+        np.arange(8, dtype=np.int64),
+        np.ones(8),
+        3,
+        PriorityCodec(0.1, 2.0),
+        2,
+        semantic_key=("bucket-collision", 4),
+    )
+    assert result.slot_indices.tolist() == [7, 7, 7, 7, 7, 6, 7, 6]
+    assert result.attempted_nodes.tolist() == [5, 7, 0, 1, 2, 3, 4, 6]
+    assert result.delivered_nodes.tolist() == []
+    assert result.collided_nodes.tolist() == [5, 7, 0, 1, 2, 3, 4, 6]
+    assert result.accounting.collision_slots == 2
+    assert result.accounting.collided_tx_frames == 8
+    assert result.accounting.underfill == 3
+    assert result.accounting.elapsed_minislots == 32
+
+
+@pytest.mark.parametrize("width", (1, 3, 16, True, "4"))
+def test_bad_bucket_width_fails_closed(width) -> None:
+    with pytest.raises(ValueError, match="bucketed access width"):
+        bucketed_hash_access(
+            np.arange(4), np.ones(4), 2, PriorityCodec(0.1, 2.0), width,
+            semantic_key=KEY,
+        )
 
 
 @pytest.mark.parametrize("kind", ("timer", "tier", "w8"))
