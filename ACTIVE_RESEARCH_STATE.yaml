@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T23:12:00-07:00"
+updated_at: "2026-09-04T23:44:15-07:00"
 status: ACTIVE
-phase: P1R_REGIME_ROBUST_REALLOCATION_RESEARCH
+phase: P1R_TASK_ALIGNED_INDEX_AND_COORDINATION_DIAGNOSIS
 branch: research/p1-data-semantics-20260901
-head_at_state_update: eb07d68a61839fd2c85d9359d833cef3fb7102e2
+head_at_state_update: aae1eac7109d39146eb71b0d1dd331c75c9c1c65
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -13,14 +13,13 @@ active_goal: >-
 
 active_thesis: >-
   There is reproducible value in allocating reports from causal local information, but the
-  current Intel mechanism is not yet regime-robust or system-Pareto. Under lossy multihop
-  delivery, a sender must reason about receiver uncertainty rather than reset freshness on an
-  attempted transmission. The first no-feedback mixture solved part of that information-state
-  error and reduced work, but a budget-saturating fit rule reversed sign between design and the
-  already-consumed audit. Adding mixture overrides to H12 improved task quality while necessarily
-  increasing H12 work. The next discriminator is therefore a fixed-budget reallocation/composite
-  policy selected for block robustness, not more feedback or an additive union. Indoor LAB2 stays
-  unopened; role, native-radio, energy, firmware, hardware, deployment, and UI claims stay inactive.
+  current Intel mechanism is not yet regime-robust or system-Pareto. Exact per-source budget
+  matching showed that simply mixing local innovation with no-feedback receiver risk lowers work
+  but does not align with full-field error or persistent error age. The next discriminator is a
+  task-aligned, source-whitened marginal-value index together with a privileged fixed-budget
+  coordination ceiling: this separates a bad score from missing distributed coordination before
+  any new MAC or feedback path is built. Indoor LAB2 stays unopened; role, native-radio, energy,
+  firmware, hardware, deployment, and UI claims stay inactive.
 
 operating_method:
   parallel_mechanisms: >-
@@ -94,6 +93,41 @@ latest_decision:
     - Paid B8 block feedback is unreliable and work-dominated under aggregate-IID link sensitivity.
     - Peak-node rather than total TX is the remaining work failure for the 15-minute audit mixture.
 
+latest_bounded_diagnostic:
+  id: intel-five-minute-fixed-budget-alpha-screen-no-retained-artifact
+  evidence_class: exploratory_in_memory_design_only
+  source_boundary: Intel 5-minute trigger-fit and mechanism-select only; consumed-audit and LAB2 unopened.
+  paired_transport_seeds: 8
+  temporal_blocks: 21
+  calibration:
+    reference_nonroot_trigger_fit_reports: 3175
+    target_ratio: 0.95
+    target_reports: 3014
+    nodes_exactly_matching_target: 19
+    nodes_total: 19
+  alpha_025_vs_h12:
+    task_gain: -0.01651
+    q90_weighted_gain: 0.01008
+    mean_age_gain: -0.04523
+    positive_seeds: {task: 4, q90_weighted: 3, mean_age: 3}
+    task_seed_bootstrap_95: [-0.09559, 0.05422]
+    positive_temporal_blocks: {task: 10, q90_weighted: 8, mean_age: 9}
+    work: {reports: -0.07771, tx_rx: -0.08025, listener: -0.07961, peak_tx: -0.10002, peak_rx: -0.07664}
+  alpha_050_vs_h12:
+    task_gain: -0.01966
+    q90_weighted_gain: -0.11376
+    mean_age_gain: -0.15338
+    positive_seeds: {task: 4, q90_weighted: 2, mean_age: 1}
+    mean_age_seed_bootstrap_95: [-0.22482, -0.08082]
+    positive_temporal_blocks: {task: 9, q90_weighted: 7, mean_age: 9}
+    work: {reports: -0.08373, tx_rx: -0.08652, listener: -0.08631, peak_tx: -0.10032, peak_rx: -0.08960}
+  decision: STOP_ALPHA_COMPOSITE
+  interpretation: >-
+    The two-seed apparent Pareto effect was transport/sample variability. Exact count calibration
+    and stable work reductions rule out the budget fitter as the primary failure. A single convex
+    local/risk score is task-misaligned, while expected-PRR no-feedback belief cannot track realized
+    delivery. Do not tune alpha or formalize this failed family.
+
 broader_evidence:
   intel:
     supported:
@@ -127,48 +161,53 @@ fresh_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Reallocating a fixed H12/periodic report-work budget with a composite local score combining
-      event innovation and receiver-state risk can preserve task value without additive work.
+      A source-whitened expected marginal reduction in reconstruction risk per unit path work is
+      better aligned with the full-field task than raw local innovation or receiver-risk mixtures.
     smallest_test: >-
-      A fit-only lambda/normalization family selected by worst-block or lower-quantile performance,
-      compared in one consumed-development matrix with H12 and the existing mixture.
+      Compare H12, per-source-whitened innovation, and one task-aligned marginal-value/work index on
+      the same five-minute mechanism-select blocks, with identical decoder, reports, and transport.
   - rank: 2
     hypothesis: >-
-      Distribution-aware calibration across fit blocks, rather than mean budget saturation, can
-      prevent the design/audit sign reversal without adding messages or model state.
+      If a same-cut centralized fixed-budget top-K ceiling succeeds while legal per-node decisions
+      fail, coordination rather than score construction is the dominant missing mechanism.
     smallest_test: >-
-      Compare mean-fit, worst-block, and CVaR-style fixed calibrations under the same composite score,
-      exact action count, transport seeds, decoder, and whole-arm work vector.
+      Add one explicitly privileged and admission-ineligible top-K action trace using the identical
+      marginal index and report/path-work budget; decompose task-score and coordination gaps.
   - rank: 3
     hypothesis: >-
-      If task-label calibration does not stabilize receiver belief, the robust contribution is a
-      narrower distributed current-deadline access controller rather than persistent roles.
+      If the ceiling is positive but the legal local arm is not, a short fit-frozen distributed
+      contention/token mechanism can recover coordination value without free score aggregation.
     smallest_test: >-
-      Run low-overhead access primitives on development-only Indoor LAB1 with exact sensing/listening/
-      frame accounting and reject mechanisms that do not preserve task signal under minimum sensing.
+      Only after a positive ceiling, compare a keyed rotating-priority hard-token arm with exact
+      TX/RX/listen/collision accounting; otherwise stop Intel mechanism tuning and revisit the task.
 
 current_experiment:
-  id: intel-regime-robust-fixed-budget-reallocation-research
-  stage: MECHANISM_RESEARCH_AND_PREDECLARATION
+  id: intel-task-aligned-index-coordination-gap
+  stage: ROOT_CAUSE_DESIGN
   information_set: >-
-    Own current/history, own transmissions, public aggregate directed PRR, and fit-only dynamics.
-    No realized delivery, current peer value, consumed-audit fitting, or unopened source values.
+    Legal arms use own current/history, own transmissions, public fit-only dynamics, directed PRR,
+    and path work. The diagnostic ceiling may union same-cut per-node scores, is explicitly
+    privileged/admission-ineligible, and never accesses unselected values, future values, realized
+    delivery, consumed-audit fitting, or unopened source values.
   controls:
     - periodic_k4__diagonal
     - event_r20_joint_expected_value_h12__diagonal
     - event_r20_receiver_mixture_budgeted__diagonal
   primary_metrics:
+    - full_field_mse
+    - pre_update_full_field_mse
     - fit_q90_age_weighted_excess
     - mean_material_error_age
-    - full_field_mse
     - requested_and_transport_work_vector
     - maximum_node_tx_bytes
   maximum_pilot_cost: >-
-    One small candidate-family pass on existing fit/mechanism-select intervals before any audit replay;
-    no fresh values, held deployment, learner, firmware, hardware, PPK2, or UI implementation.
+    At most three new score/coordination arms, five-minute fit/mechanism-select only, eight paired
+    design seeds; no consumed audit, fresh values, held deployment, learner, firmware, hardware,
+    PPK2, or UI implementation.
   expected_decision: >-
-    Continue only if one predeclared fixed-budget score is stable across fit blocks and improves the
-    mechanism-select whole-arm reference without extra work; otherwise pivot away from Intel tuning.
+    A failed centralized ceiling rejects the score/task formulation. A positive ceiling with failed
+    legal arms identifies coordination as the next target. Only stable task and block gains with
+    nonincreasing work justify a legal contention successor.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -190,18 +229,18 @@ evidence_index:
   declared_unique_artifact_bytes: 476472465
 
 research_queries:
-  - Distributionally robust or risk-sensitive remote-estimation scheduling under packet loss.
-  - Decentralized innovation/value contention with fixed aggregate communication budgets.
-  - Robust finite-sample policy selection across nonstationary time blocks.
+  - Task-aligned marginal value of information for spatial remote estimation under packet loss.
+  - Distributed fixed-budget index contention without free same-cut score aggregation.
+  - Time-block robust selection of discrete sensing policies under temporal distribution shift.
 
 hard_blockers: []
 independent_work_available:
-  - primary_source_research_and_fixed_budget_composite_design
-  - consumed_development_only_parallel_mechanism_pilot
+  - task_aligned_index_and_centralized_coordination_ceiling
+  - legal_low_overhead_contention_only_if_ceiling_is_positive
   - external_source_readiness_without_opening_LAB2
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Search and read primary work on robust remote-estimation scheduling and decentralized innovation
-  contention; freeze a tiny fixed-budget composite/reallocation family from fit-only evidence; then
-  run mechanism-select before deciding whether any audit replay is scientifically warranted.
+  Define and test a fit-only source-whitened marginal reconstruction-value score; run it beside an
+  explicitly privileged fixed-budget top-K coordination ceiling on the five-minute mechanism-select
+  boundary. Use the gap to decide whether to implement legal contention or reject this Intel route.
