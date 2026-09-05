@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T10:12:00-07:00"
+updated_at: "2026-09-05T10:36:00-07:00"
 status: ACTIVE
-phase: P1R_BEIJING_TASK_VALUE_TRIGGER_DIAGNOSTIC
+phase: P1R_BEIJING_TASK_VALUE_TRIGGER_REPLICATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 8deef8005c0bf830e6bd1e180ada637c7acc8f10
+head_at_state_update: 4032d065ee38e4d0dcbfcfcc692d2430b783c630
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,15 +12,15 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  Beijing supports a message-free local temporal active-sensing mechanism, but the first fit-only
-  self-trigger failed. Fixed one-step burst improves MSE 27.38% over matched no-burst sensing with
-  informative silence disabled, yet costs 1.81x periodic sensing. A pooled p>=0.5 hazard saved 32%-37%
-  of burst sensing and every communication axis, but retained only 51%-59% of its task gain. Adding
-  bounded run length improved fit AUC from 0.5955 to 0.6384 while further reducing task retention, so
-  next-report classification accuracy is not a valid proxy for downstream reconstruction value and
-  does not support a recurrent-state claim. The next bounded diagnostic separates action-space
-  opportunity, causal feature capacity, and task-value supervision before any new scale-up. This is
-  not collaboration, role necessity, native radio, energy or deployment evidence.
+  Beijing supports a message-free task-aware local active-sensing mechanism at the consumed-design
+  stage. A future-useful-wake oracle retained 100%/99.62% of fixed-burst benefit while using 0.7645x
+  sensing, proving removable wake opportunity. A stronger strictly local context model retained
+  87.98%-88.87% of fixed-burst gain at 0.7978x sensing; weighting its fit labels by full-decoder
+  leave-one-report-out reconstruction value improved retention to 89.67%-89.97% at 0.8027x sensing,
+  with every communication axis lower. Crucially, 32.51% of positive next-report labels had
+  nonpositive one-step task marginal, explaining why report AUC and control value diverge. The
+  task-value arm now needs eight-seed and consumed-audit replication; this remains aggregate-IID
+  direct-star evidence, not collaboration, role necessity, native radio, energy or deployment.
 
 operating_method:
   parallel_mechanisms: >-
@@ -34,29 +34,33 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: STOP_BEIJING_PERSISTENCE_HAZARD
+  status: BEIJING_TASK_VALUE_TRIGGER_EXPAND
   evidence:
-    id: autorole-p1r-beijing-pm25-persistence-hazard-v1-20260905
-    raw: outputs/p1r_beijing/beijing_pm25_persistence_hazard_v1.json
-    raw_sha256: f44724acdb7ef4db767d772e9062059b00e38ba78721475ad3e1a55b5e7c2362
-    size_bytes: 50284
-    execution_commit: 8deef8005c0bf830e6bd1e180ada637c7acc8f10
+    id: autorole-p1r-beijing-pm25-task-value-trigger-v1-20260905
+    raw: outputs/p1r_beijing/beijing_pm25_task_value_trigger_v1.json
+    raw_sha256: a940fdb1ab5ea89664061b6c0dea32d9731c895fef68cca0a0e132ca44aad0f7
+    size_bytes: 67732
+    execution_commit: 4032d065ee38e4d0dcbfcfcc692d2430b783c630
   result:
-    fit_auc: {severity_only: 0.595486, severity_plus_run: 0.638442}
-    fit_brier: {severity_only: 0.241229, severity_plus_run: 0.233891}
-    retained_gain_fraction_received_only: {severity_only: 0.586640, severity_plus_run: 0.518415}
-    retained_gain_fraction_naive_silence: {severity_only: 0.585613, severity_plus_run: 0.514998}
-    sensing_ratio_to_fixed_burst: {severity_only: 0.676373, severity_plus_run: 0.630176}
-    passing_candidates: []
-    recurrent_dominates_severity_only: false
+    fit_auc: {contextual_report: 0.700161, task_value_weighted: 0.698595}
+    positive_next_reports_with_nonpositive_task_value_fraction: 0.325142
+    oracle_retained_gain: {received_only: 1.0, naive_silence: 0.996244}
+    contextual_retained_gain: {received_only: 0.879790, naive_silence: 0.888723}
+    task_value_retained_gain: {received_only: 0.896651, naive_silence: 0.899715}
+    sensing_ratio_to_fixed_burst: {contextual: 0.797809, task_value: 0.802723}
+    selected_candidate: task_value_weighted_wake
   boundaries:
-    - Only two existing mechanism-select transport seeds were used.
+    - Only two existing mechanism-select transport seeds were used; replication is still required.
     - The consumed audit and 2016-03 to 2017-03 fresh year remained closed.
-    - The p=0.5 cutoff was frozen and no post-result threshold sweep is allowed.
+    - All model fitting, task-value labels and block sensing calibration used mechanism-fit only.
+    - The future-report oracle is privileged and permanently admission-ineligible.
     - Link outcomes remain aggregate-IID direct-star sensitivities, not native radio evidence.
-    - Fixed burst1 remains supported; this particular hazard and recurrent interpretation are rejected.
 
 prior_diagnostics:
+  beijing_task_value_wake_pilot: >-
+    GO for bounded replication: both contextual and task-value-weighted local triggers crossed the
+    80%-gain/15%-sensing gate under both decoders over two seeds. Task-value weighting was selected,
+    but its small advantage over the matched context model still requires paired replication.
   beijing_persistence_hazard: >-
     STOP after two predeclared mechanism-select seeds. Severity-only and severity-plus-run hazards
     reduced fixed-burst sensing by 32.4% and 37.0% with all communication axes lower, but retained
@@ -176,30 +180,29 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A privileged next-report and task-marginal oracle can determine whether fixed burst contains
-      enough removable low-value wakes for a learned self-trigger to improve the Pareto frontier.
+      The selected task-value-weighted local wake trigger robustly preserves at least 80% of fixed
+      burst benefit with at least 15% lower sensing across eight seeds and consumed audit.
     smallest_test: >-
-      Replay the fixed burst action on mechanism-fit/select and retain only future-confirmed useful
-      next-cut wakes under an explicit sensing cap; mark the oracle ineligible and never use it as evidence.
+      Freeze the existing fit model/cutoff, run eight paired transport seeds on mechanism-select and
+      consumed audit, and require seed/day intervals plus all work guards without reselection.
   - rank: 2
     hypothesis: >-
-      The failed hazard is feature/target limited: fit-only local context and a reconstruction-value
-      target can rank useful wakes better than a binary next-report classifier.
+      Task-value weighting adds reproducible control value beyond the same contextual feature model,
+      rather than the entire gain coming from richer causal context alone.
     smallest_test: >-
-      In one fit-only matrix compare a stronger causal-context classifier with a task-value-weighted
-      predictor, using one budget calibration and the same actions, decoder, seeds and work accounting.
+      Keep the contextual arm as a fixed ablation in both ranges and compare paired task error at its
+      slightly lower sensing; claim task-value necessity only if the advantage is stable.
   - rank: 3
     hypothesis: >-
-      If the oracle has opportunity but both causal predictors fail, local information is insufficient;
-      the next contribution should move to receiver-state coordination or a native fault task rather
-      than add local model capacity.
+      If the local task-value arm replicates, the mechanism can transfer to a second homogeneous spatial
+      source under an equivalent task; otherwise the result remains a Beijing-specific development insight.
     smallest_test: >-
-      Compare oracle-versus-causal gaps and then select exactly one previously untested receipt or
-      native-source mechanism; do not repeat dense ACK, scalar threshold or posterior-capacity sweeps.
+      Only after replication, freeze an external task-aligned source adapter and baseline without
+      opening a held deployment prematurely.
 
 current_experiment:
-  id: beijing-pm25-task-value-trigger-root-cause-v1
-  stage: OPPORTUNITY_AND_TARGET_FACTORIZATION
+  id: beijing-pm25-task-value-trigger-replication-v1
+  stage: EIGHT_SEED_AND_CONSUMED_AUDIT
   information_set: >-
     Causal candidates may use only own current and prior local state plus fit-frozen public parameters,
     and can change only their own next-cut lease. Future next-report/task outcomes are allowed only in
@@ -210,21 +213,20 @@ current_experiment:
     - rotate6
     - rotate8
   candidates:
-    - privileged_future_next_report_oracle
-    - fit_only_contextual_next_report_predictor
-    - fit_only_reconstruction_value_predictor
+    - frozen_contextual_report_wake_ablation
+    - frozen_task_value_weighted_wake_candidate
   primary_metrics:
     - full_field_error_under_received_only_and_naive_silence
     - sensing_and_next_report_capture
     - reports_tx_rx_listener_and_endpoint_peaks
     - fit_select_audit_auc_brier_and_calibration
   maximum_pilot_cost: >-
-    One mechanism-fit calibration, two mechanism-select transport seeds, at most three new mechanisms,
-    and no audit/fresh-year access. Expand only after an 80%-gain/15%-sensing non-dominated signal.
+    Eight existing transport seeds, the already-consumed audit only, two causal models plus fixed/no-burst
+    controls, and no refit/recalibration on either evaluated range. The fresh year remains closed.
   expected_decision: >-
-    If the oracle fails, close adaptive lease pruning. If the oracle passes but causal models fail, close
-    the local-information route and pivot. Only a causal candidate retaining at least 80% of fixed-burst
-    gain with at least 15% less sensing and no higher communication may expand to eight seeds/audit.
+    Promote only if task-value weighting retains at least 80% of fixed-burst gain under both decoders in
+    both ranges, uses at most 85% sensing, all communication axes are non-increasing, at least 6/8 seeds
+    improve over no-burst, and paired seed/day confidence bounds stay positive. Otherwise stop promotion.
   parent_observation: >-
     Extra-wake report yield is 44.1% on fit, 50.5% on selection and 45.1% on audit. A fit-only pooled
     severity-plus-run logistic transfers with AUC about 0.640 on selection and 0.656 on audit; p>=0.5
@@ -268,6 +270,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-beijing-pm25-task-value-trigger-v1-20260905
   - autorole-p1r-beijing-pm25-persistence-hazard-v1-20260905
   - autorole-p1r-beijing-pm25-hybrid-attribution-v1-20260905
   - autorole-p1r-beijing-pm25-hybrid-sampling-v1-20260905
@@ -294,25 +297,24 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 350
-  expected_unique_contract_ids: 298
-  expected_verified_artifacts: 706
-  declared_unique_artifact_bytes: 485130381
+  expected_records_after_checkpoint: 351
+  expected_unique_contract_ids: 299
+  expected_verified_artifacts: 707
+  declared_unique_artifact_bytes: 485198113
 
 research_queries:
-  - Fit-only reconstruction-Value-of-Information labels for strict next-cut local wake decisions.
-  - Causal contextual predictors versus a privileged future-usefulness oracle under matched sensing.
+  - Cross-range robustness of task-value-weighted strict next-cut local wake decisions.
+  - Task-value supervision necessity versus matched rich causal context.
   - Cross-deployment validation of message-free hybrid periodic/event sensing.
 
 hard_blockers: []
 independent_work_available:
-  - beijing_next_report_and_task_value_oracle
-  - beijing_contextual_vs_task_value_local_predictors
-  - receiver_state_or_native_fault_pivot_if_local_information_fails
+  - beijing_task_value_trigger_eight_seed_replication
+  - beijing_task_value_trigger_consumed_audit
+  - external_source_transfer_only_after_replication
   - external_source_readiness_without_opening_any_held_values
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Build the smallest privileged next-report ceiling first, then only if opportunity exists compare one
-  stronger causal-context predictor with one task-value-aligned predictor in the same two-seed
-  mechanism-select matrix. Do not reopen the consumed audit or fresh Beijing year.
+  Freeze and run the eight-seed mechanism-select plus already-consumed audit replication for the selected
+  task-value arm and contextual ablation, with no refit or cutoff change. Keep the fresh year closed.
