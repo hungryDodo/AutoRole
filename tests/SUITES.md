@@ -685,3 +685,6 @@ receipt-conditioned bounded sender belief. They lock exact reverse paths, applic
 hop-ACK semantics, next-ordinal visibility, receipt-absence Bayes conditioning, H12 count/work
 envelopes, combined per-node accounting, and exact full-decoder forward replay. Global score
 admission remains privileged and aggregate-IID links are not native packet evidence.
+The companion experiment tests freeze the 64-row consumed-design factorial, distinguish receipt
+information from dense feedback work and exact-teacher gap recovery, and keep the default runner
+source-free and non-writing.

@@ -1,0 +1,80 @@
+schema: autorole.intel_paid_delivery_receipt
+schema_version: 1
+id: intel_paid_delivery_receipt_v1
+date: "2026-09-05"
+output_json: outputs/p1r_intel/intel_paid_delivery_receipt_v1.json
+
+question: >-
+  Does a physically paid, lossy, next-ordinal application receipt let the same
+  globally admitted local receiver-belief score recover enough of the exact
+  receiver-state ceiling to justify a distributed feedback successor?
+
+inputs:
+  source_config: configs/tasks/intel_event_load_feedback_frontier.yaml
+  trace_recipe_config: configs/tasks/intel_event_expected_value_frontier.yaml
+  parent_evidence_id: autorole-p1r-intel-dynamic-receiver-delay-v1-20260905
+  exact_teacher_evidence_id: autorole-p1r-intel-dynamic-receiver-teacher-v1-20260905
+  horizon_minutes: 5
+  fit_intervals: [model_fit, trigger_fit]
+  scored_interval: mechanism_select
+  forbidden_intervals: [consumed_audit]
+  expected_control_action_sha256:
+    periodic_k4: 344b8b0a416d6376970bb7ddc04403a05884544c2a9cb549819d36495054fb16
+    event_r20_joint_expected_value_h12: 152930983198df5668b29981b122f1a0313acbda775c85915c348384e8b1602c
+
+matrix:
+  controls: [periodic_k4__full, event_r20_joint_expected_value_h12__full]
+  receipt_modes: [paid_receipt_ignored, paid_receipt_visible]
+  score_objectives: [material, coverage, combined_h12]
+  transport_seeds:
+    [2026090401, 2026090402, 2026090403, 2026090404,
+     2026090405, 2026090406, 2026090407, 2026090408]
+  aggregate_iid_rows: 64
+  decoder: full_received
+
+protocol:
+  forward_report_budget: exact_h12_nonroot_count_each_step
+  forward_expected_work_budget: h12_same_step_scalar_expected_combined_tx_rx_bytes
+  bounded_receiver_hypotheses: 4
+  receipt_payload_bytes: 4
+  receipt_semantics: sink_application_acceptance_generation_step_not_hop_ack
+  receipt_path: exact_reverse_preinstalled_collection_tree
+  receipt_generation: every_on_time_sink_accepted_measurement
+  receipt_visibility: next_ordinal_only
+  receipt_absence_update: exact_bayes_sink_acceptance_given_no_receipt
+  global_admission_visibility: local_scores_and_current_availability_only
+  no_stop_and_wait: true
+
+metric:
+  primary: fit_q90_mean_age_weighted_excess_c_steps
+  guards: [mean_material_age_all_observed_steps, full_field_mse]
+  fit_tolerance_quantile: 0.90
+  paired_block_hours: 4
+  bootstrap_replicates: 4000
+  bootstrap_seed: 2026090550
+
+decision:
+  reference: event_r20_joint_expected_value_h12__full
+  receipt_information_reference_suffix: paid_receipt_ignored
+  receipt_information_candidate_suffix: paid_receipt_visible
+  exact_teacher_q90_gap: 1.4966307834301077
+  minimum_primary_gain: 0.15
+  require_mean_age_nonincrease: true
+  require_full_mse_nonincrease: true
+  minimum_positive_seeds_of_8: 6
+  require_positive_seed_bootstrap_lower_95: true
+  minimum_positive_blocks_of_21: 14
+  minimum_exact_gap_recovery_fraction: 0.50
+  require_combined_work_nonincrease_for_system_candidate: true
+
+boundaries:
+  mechanism_select_is_already_consumed_design_data: true
+  all_receipt_arms_are_privileged_and_admission_ineligible: true
+  both_information_arms_pay_the_same_dense_receipt_protocol: true
+  same_step_feedback_cannot_change_current_action: true
+  per_hop_ack_never_updates_application_receiver_state: true
+  full_decoder_uses_only_actual_on_time_sink_measurements: true
+  stepwise_forward_transport_must_match_batch_replay: true
+  aggregate_iid_connectivity_is_not_native_packet_or_contention_trace: true
+  no_consumed_audit_unopened_deployment_learner_hardware_or_ui: true
+  numerical_threads: 1

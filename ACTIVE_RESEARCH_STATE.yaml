@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T02:27:40-07:00"
+updated_at: "2026-09-05T02:33:54-07:00"
 status: ACTIVE
 phase: P1R_PAID_SELECTIVE_RECEIPT_DESIGN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 50e92940c6433a312a679ecad71db5107c3f27b1
+head_at_state_update: f6ab2c26b8a247a2ebfbad6b436e503b9fc0b26e
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -130,7 +130,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: intel-paid-selective-receipt-v1
-  stage: EIGHT_SEED_SCORE_ROOT_CAUSE
+  stage: FORMAL_CONSUMED_DESIGN_FACTORIAL_READY
   information_set: >-
     Each source may use only its own current/history, public fit-only model and route statistics, and
     application receipts that physically reached that source by an earlier ordinal. A matched global
@@ -162,8 +162,11 @@ current_experiment:
     ignored control improved mean MSE/q90/age by 6.57%/15.03%/8.72%; q90 was positive in 7/8 seeds,
     bootstrap95 [4.89%,25.54%], and 14/21 aggregate blocks, but recovered only 31.14% of the exact
     teacher q90 gap. Coverage-first improved q90/age by 15.60%/15.10%, but q90 CI crossed zero and
-    MSE worsened 0.31%. Dense feedback remained about 1.49x H12 TX/RX, 2.43x listener work and 1.75x
-    maximum-node TX. Receipt state has value, but neither scalar ordering is a system candidate.
+    MSE worsened 0.31%. The inherited H12-age-priority plus material-score objective was strongest:
+    visible versus ignored improved q90/age/MSE means by 20.60%/18.01%/10.39%, with q90 7/8 seeds,
+    bootstrap95 [4.11%,38.21%] and 15/21 blocks, yet recovered only 40.44% of the exact-teacher q90
+    gap. Dense feedback remained about 1.49x H12 TX/RX, 2.43x listener work and 1.75x maximum-node
+    TX. Receipt state has value, but no tested scalar ordering is a system candidate.
 
 research_basis:
   sources:
@@ -212,7 +215,7 @@ independent_work_available:
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Run one final non-swept H12-age-priority plus material-score receipt objective on the same eight
-  seeds. If it does not robustly improve MSE, q90 and age together, close scalar local-score tuning
-  and redesign around structured receiver-posterior/coordination distillation before any MAC, route,
-  distributed-access or peak optimization.
+  Commit and push the frozen 64-row source-safe design factorial, execute it once on the already
+  consumed mechanism-select interval, self-audit and index the result. Then close scalar local-score
+  tuning and redesign around structured receiver-posterior/coordination distillation before any MAC,
+  route, distributed-access or peak optimization.
