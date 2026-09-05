@@ -13,6 +13,7 @@ from typing import Mapping
 
 import numpy as np
 
+from autorole.data.indoor_spatial_patterns_active_role_metrics import summarize_active_role
 from autorole.data.indoor_spatial_patterns_priority_access import (
     PriorityCodec,
     fit_priority_codec,
@@ -32,6 +33,7 @@ REPORT_POLICIES = (
     "local_voi_timer2",
     "local_voi_timer4",
     "local_voi_timer8",
+    "covariance_greedy",
     "periodic",
     "oldest",
 )
@@ -281,6 +283,27 @@ def _kalman_update(
     return state, (covariance + covariance.T) * 0.5
 
 
+def _covariance_greedy_nodes(
+    covariance: np.ndarray,
+    measurement_variance: np.ndarray,
+    candidates: np.ndarray,
+    count: int,
+) -> np.ndarray:
+    working = covariance.copy()
+    remaining = [int(node) for node in candidates]
+    selected = []
+    for _ in range(count):
+        choices = []
+        for node in remaining:
+            denominator = working[node, node] + measurement_variance[node]
+            posterior = working - np.outer(working[:, node], working[node, :]) / denominator
+            choices.append((float(np.trace(posterior)), node, posterior))
+        _, node, working = min(choices, key=lambda row: (row[0], row[1]))
+        selected.append(node)
+        remaining.remove(node)
+    return np.asarray(selected, dtype=np.int64)
+
+
 def build_active_role_trace(
     actor_values: np.ndarray,
     model: ActiveRoleModel,
@@ -348,11 +371,11 @@ def build_active_role_trace(
             )
         assert active is not None
         active_mask[step, active] = True
-        current = np.asarray(source[step, active], dtype=np.float64)
-        if not np.all(np.isfinite(current)):
-            raise ValueError("active node exposed a nonfinite current value")
         count = spec.reports_at(step)
         if report_policy.startswith("local_voi"):
+            current = np.asarray(source[step, active], dtype=np.float64)
+            if not np.all(np.isfinite(current)):
+                raise ValueError("active node exposed a nonfinite current value")
             priority = (current - local[active]) ** 2 * model.priority_weight[active]
             if report_policy == "local_voi":
                 chosen_positions = np.argsort(-priority, kind="stable")[:count]
@@ -378,19 +401,29 @@ def build_active_role_trace(
                 bucket_ties += selection.tied_nodes
                 priority_saturations += selection.saturated_nodes
                 grant_receptions += selection.grant_receptions
+        elif report_policy == "covariance_greedy":
+            chosen = _covariance_greedy_nodes(
+                covariance,
+                model.field.measurement_variance,
+                active,
+                count,
+            )
+            observations = np.asarray(source[step, chosen], dtype=np.float64)
+            if not np.all(np.isfinite(observations)):
+                raise ValueError("scheduled node exposed a nonfinite current value")
         elif report_policy == "oldest":
             chosen = np.asarray(
                 sorted(active, key=lambda node: (-(step - last_report[node]), node))[:count],
                 dtype=np.int64,
             )
-            locations = {int(node): index for index, node in enumerate(active)}
-            observations = np.asarray([current[locations[int(node)]] for node in chosen])
+            observations = np.asarray(source[step, chosen], dtype=np.float64)
         else:
             ordered = np.roll(active, -(periodic_cursor % len(active)))
             chosen = ordered[:count]
             periodic_cursor = (periodic_cursor + count) % len(active)
-            locations = {int(node): index for index, node in enumerate(active)}
-            observations = np.asarray([current[locations[int(node)]] for node in chosen])
+            observations = np.asarray(source[step, chosen], dtype=np.float64)
+        if not np.all(np.isfinite(observations)):
+            raise ValueError("scheduled node exposed a nonfinite current value")
         actions[step, chosen] = True
         state, covariance = _kalman_update(
             state, covariance, chosen, observations, model.field
@@ -488,82 +521,16 @@ def decode_active_role_trace(
         unreported_n += int((~selected).sum())
         block = (step - 1) // block_steps
         block_sse[block] += (float(error.sum()), spec.node_count)
-    steady = trace.actions[1:]
-    active = trace.active[1:]
-    epochs = int(np.any(trace.sync_mask, axis=1).sum())
-    reports = int(steady.sum())
-    sync_payload = epochs * (spec.role_bitmap_bytes + spec.active_count)
-    bitmap_payload = epochs * spec.role_bitmap_bytes
-    summary: dict[str, object] = {
-        "role_policy": trace.role_policy,
-        "report_policy": trace.report_policy,
-        "trace_sha256": trace.trace_sha256,
-        "steps": len(source) - 1,
-        "node_count": spec.node_count,
-        "full_sse": float(squared.sum()),
-        "full_n": int(squared.size),
-        "full_mse": float(squared.mean()),
-        "reported_sse": reported_sse,
-        "reported_n": reported_n,
-        "unreported_sse": unreported_sse,
-        "unreported_n": unreported_n,
-        "unreported_mse": unreported_sse / unreported_n,
-        "steady_reports": reports,
-        "report_rate_all_nodes": reports / steady.size,
-        "active_sensing_node_bins": int(active.sum()),
-        "active_fraction": float(active.mean()),
-        "report_payload_bytes": reports * spec.report_payload_bytes,
-        "report_frame_bytes": reports
-        * (spec.report_payload_bytes + spec.frame_overhead_bytes),
-        "role_epochs": epochs,
-        "role_replacements": trace.role_replacements,
-        "role_replacements_per_epoch": trace.role_replacements / max(epochs - 1, 1),
-        "role_bitmap_payload_bytes": bitmap_payload,
-        "role_bitmap_frame_bytes": bitmap_payload + epochs * spec.frame_overhead_bytes,
-        "q7_state_sync_payload_bytes": epochs * spec.active_count,
-        "candidate_role_sync_payload_bytes": sync_payload,
-        "candidate_role_sync_frame_bytes": sync_payload
-        + epochs * spec.frame_overhead_bytes,
-        "q7_saturations": trace.q7_saturations,
-        "q7_sync_values": int(trace.sync_mask.sum()),
-        "q7_saturation_rate": trace.q7_saturations / max(int(trace.sync_mask.sum()), 1),
-        "ideal_priority_contention_node_slots": (
-            int(active.sum()) if trace.report_policy == "local_voi" else 0
-        ),
-        "priority_evaluations": (
-            int(active.sum()) if trace.report_policy.startswith("local_voi") else 0
-        ),
-        "priority_timer_elapsed_minislots": trace.priority_timer_elapsed_minislots,
-        "priority_timer_listening_node_minislots": (
-            trace.priority_timer_listening_node_minislots
-        ),
-        "priority_bucket_ties": trace.priority_bucket_ties,
-        "priority_saturations": trace.priority_saturations,
-        "priority_grant_frames": reports if "timer" in trace.report_policy else 0,
-        "priority_grant_frame_bytes": (
-            reports * (1 + spec.frame_overhead_bytes)
-            if "timer" in trace.report_policy
-            else 0
-        ),
-        "priority_grant_receptions": trace.priority_grant_receptions,
-        "priority_grant_rx_frame_bytes": (
-            trace.priority_grant_receptions * (1 + spec.frame_overhead_bytes)
-        ),
-        "scheduled_report_node_slots": reports,
-        "node_report_rate_min": float(steady.sum(axis=0).min() / len(steady)),
-        "node_report_rate_max": float(steady.sum(axis=0).max() / len(steady)),
-        "node_active_rate_min": float(active.sum(axis=0).min() / len(active)),
-        "node_active_rate_max": float(active.sum(axis=0).max() / len(active)),
-        "blocks": [
-            {"sse": float(row[0]), "n": int(row[1])}
-            for row in block_sse
-            if row[1] > 0
-        ],
-        "claim_boundary": (
-            "reliable_collision_free_priority_contention_task_ceiling; "
-            "no_radio_latency_energy_or_deployment_claim"
-        ),
-    }
+    summary = summarize_active_role(
+        trace,
+        spec,
+        squared,
+        block_sse,
+        reported_sse=reported_sse,
+        reported_n=reported_n,
+        unreported_sse=unreported_sse,
+        unreported_n=unreported_n,
+    )
     return ActiveRoleDecodeResult(summary, squared)
 
 

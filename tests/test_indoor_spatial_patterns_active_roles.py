@@ -58,6 +58,7 @@ def test_fit_model_freezes_q7_and_static_priority_parameters() -> None:
         ("persistent_covariance", "local_voi_timer2"),
         ("persistent_covariance", "local_voi_timer4"),
         ("persistent_covariance", "local_voi_timer8"),
+        ("persistent_covariance", "covariance_greedy"),
         ("covariance_no_hysteresis", "local_voi"),
         ("periodic_rotation", "local_voi"),
         ("fit_static", "local_voi"),
@@ -110,6 +111,33 @@ def test_inactive_current_values_are_never_read_by_action_builder() -> None:
     np.testing.assert_array_equal(repeated.actions, trace.actions)
     np.testing.assert_array_equal(repeated.sync_state_q7, trace.sync_state_q7)
     assert repeated.trace_sha256 == trace.trace_sha256
+
+
+@pytest.mark.parametrize("report_policy", ["covariance_greedy", "periodic", "oldest"])
+def test_scheduled_controls_read_only_selected_current_values(report_policy: str) -> None:
+    values, _, spec, model = _inputs()
+    trace = build_active_role_trace(
+        values,
+        model,
+        spec,
+        role_policy="persistent_covariance",
+        report_policy=report_policy,
+    )
+    poisoned = values.copy()
+    poisoned[1:][~trace.actions[1:]] = np.nan
+    repeated = build_active_role_trace(
+        poisoned,
+        model,
+        spec,
+        role_policy="persistent_covariance",
+        report_policy=report_policy,
+    )
+    np.testing.assert_array_equal(repeated.actions, trace.actions)
+    result = decode_active_role_trace(values, model, spec, trace, block_steps=24).summary
+    assert result["minimum_required_sensing_node_bins"] == result["steady_reports"]
+    assert result["padded_factorial_sensing_node_bins"] > result[
+        "minimum_required_sensing_node_bins"
+    ]
 
 
 def test_sync_happens_before_current_sample_and_uses_only_prior_reports() -> None:

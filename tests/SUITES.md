@@ -44,6 +44,10 @@ The Indoor priority-access tests freeze fit-only logarithmic priority quantizati
 semantics, unique node-id minislots, deterministic ordering, saturation, grants and aggregate waiting
 work. The timer remains an unmeasured single-collision-domain abstraction rather than BLE evidence.
 
+The priority-access development tests freeze the parallel 2/4/8-bit consumed-LAB1 matrix, a
+Sample00-only fidelity/work selection, matched scheduled and role controls, explicit extra-work axes,
+and a non-writing runner. They cannot convert minislots to energy/latency or open the LAB2 deployment.
+
 The active-role development tests freeze the six whole-arm LAB1 matrix, Sample00-only model fit and
 consumed LAB1 mechanism screen, exact report/sensing parity, separate minimum
 and padded work views, and a non-writing runner. A positive result only promotes explicit MAC/link

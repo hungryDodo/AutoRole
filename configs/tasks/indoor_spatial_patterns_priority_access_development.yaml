@@ -1,0 +1,97 @@
+schema: autorole.indoor_spatial_patterns_priority_access_development
+schema_version: 1
+id: indoor_spatial_patterns_priority_access_development_v1
+date: 2026-09-04
+output_json: outputs/p1r_indoor/indoor_spatial_patterns_priority_access_development_v1.json
+
+parent:
+  config: configs/tasks/indoor_spatial_patterns_active_role_development.yaml
+  config_sha256: 176370a0074bd1fc1e593b3373b47006b47f8c7d1caabea43ffaa900baba74d8
+  result: outputs/p1r_indoor/indoor_spatial_patterns_active_role_development_v1.json
+  result_sha256: 360baa2b8b8164bb5048116721ddef70ad5a4ab885e95580684ce0e5aade40a7
+
+source:
+  fit: Sample00_first_half
+  access_selection: Sample00_final_quarter
+  consumed_replication: Sample01_complete
+  held_deployment: [Sample02, Sample03, Sample04, Sample05]
+  held_opened: false
+
+access:
+  candidate_bits: [2, 4, 8]
+  priority_transform: fit_median_to_99_9_percent_logarithmic_bins
+  timer_order: descending_priority_bucket_then_unique_node_id_minislot
+  single_collision_domain: true
+  collisions: zero_by_construction_but_all_elapsed_and_listening_minislots_paid
+  gateway_grant_payload_bytes: 1
+  gateway_grant_after_each_winner: true
+  selected_node_may_sleep_after_own_grant: true
+  losers_listen_until_report_quota_closes: true
+  minislot_duration: abstract_unmeasured_work_unit
+  radio_delivery: reliable_ceiling
+
+matrix:
+  arms:
+    - {name: ideal_order, role: persistent_covariance, report: local_voi}
+    - {name: timer2, role: persistent_covariance, report: local_voi_timer2}
+    - {name: timer4, role: persistent_covariance, report: local_voi_timer4}
+    - {name: timer8, role: persistent_covariance, report: local_voi_timer8}
+    - {name: timer4_no_hysteresis, role: covariance_no_hysteresis, report: local_voi_timer4}
+    - {name: timer4_rotation, role: periodic_rotation, report: local_voi_timer4}
+    - {name: scheduled_covariance_greedy, role: persistent_covariance, report: covariance_greedy}
+    - {name: scheduled_periodic, role: persistent_covariance, report: periodic}
+    - {name: scheduled_oldest, role: persistent_covariance, report: oldest}
+  scheduled_references: [scheduled_covariance_greedy, scheduled_periodic, scheduled_oldest]
+  ideal_ceiling: ideal_order
+  role_reference: timer4_rotation
+  hysteresis_reference: timer4_no_hysteresis
+  task_views: [five_minute, fifteen_minute]
+
+selection:
+  choose_one_bit_width_on_Sample00_only: true
+  feasibility:
+    - at_least_15_percent_full_gain_over_selected_scheduled_reference_in_both_views
+    - no_more_than_10_percent_task_degradation_from_ideal_order_in_both_views
+  objective: lowest_bit_width_then_lowest_listening_minislots
+  expected_selected_bits: 4
+  Sample01_is_consumed_replication_not_fresh_validation: true
+
+work:
+  padded_factorial_parity_axes: [padded_factorial_sensing_node_bins, steady_reports, report_frame_bytes]
+  minimum_sensing:
+    local_voi: all_eight_active_nodes
+    scheduled: selected_two_or_three_nodes_only
+  candidate_extra_axes:
+    - priority_evaluations
+    - priority_timer_elapsed_minislots
+    - priority_timer_listening_node_minislots
+    - priority_grant_frame_bytes
+    - priority_grant_rx_frame_bytes
+    - q7_state_sync_payload_bytes
+  padded_reference: charge_all_candidate_extra_axes_for_task_attribution_only
+  unpadded_reference: strongest_actual_scheduled_whole_arm
+  no_energy_or_physical_latency_conversion: true
+
+decision:
+  minimum_full_gain: 0.15
+  minimum_role_gain: 0.15
+  require_both_views_on_Sample00_and_Sample01: true
+  require_priority_saturation_below: 0.02
+  require_exact_parity_axes: true
+  success: CONTINUE_TO_PAIRED_LOSS_AND_PHYSICAL_TIMING_SENSITIVITY
+  failure: REWORK_PRIORITY_ACCESS_WITHOUT_HELD
+  never_authorizes_held_opening: true
+
+claim_boundary:
+  evidence_class: consumed_development_priority_access_screen
+  supports_if_positive: quantized_priority_order_preserves_active_reporting_task_signal
+  does_not_support:
+    - physical_radio_MAC_latency_energy_or_deployment
+    - common_unreported_spatial_reconstruction
+    - LAB2_transfer
+    - learner_firmware_hardware_or_UI
+
+limits:
+  numerical_threads: 1
+  rows_per_phase_and_view: 9
+  no_held_training_hardware_or_radio_run: true
