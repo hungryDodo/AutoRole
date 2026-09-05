@@ -1,498 +1,207 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T20:37:21-07:00"
+updated_at: "2026-09-04T23:12:00-07:00"
 status: ACTIVE
-phase: P1R_RECEIVER_BELIEF_AND_BLOCK_FEEDBACK
+phase: P1R_REGIME_ROBUST_REALLOCATION_RESEARCH
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 1df1866cad9f0ce6e7c026fa18fd05cd36a937bd
+head_at_state_update: eb07d68a61839fd2c85d9359d833cef3fb7102e2
 
 active_goal: >-
-  Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
-  and run bounded paired experiments until AutoRole supports the strongest reproducible A-class
-  contribution available from the evidence. Negative results redirect work; only a genuinely
-  human-only blocker permits waiting.
+  Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
+  task or route, and run bounded paired experiments until AutoRole supports the strongest
+  reproducible A-class contribution justified by evidence. Negative results redirect work;
+  only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  Intel event/path-price reporting still has a task-work opportunity, but attempt-based local state is
-  the wrong information state on lossy multihop paths. Fit-only material-risk overrides improve MSE
-  while leaving prolonged wrong-state tails because a sender resets its cache and age after every
-  attempt, even when the sink never receives the packet. The worst tails occur on motes whose public
-  one-shot end-to-end delivery is below 0.10. The next route is therefore receiver-state uncertainty:
-  compare an expected receiver-age belief, a bounded remote-state mixture and paid low-frequency block
-  feedback in one matrix. This tests whether causal belief about the sink, rather than another trigger
-  threshold, can target freshness work. Indoor LAB2 remains closed; no role, native-radio, energy,
-  deployment or hardware claim is active.
+  There is reproducible value in allocating reports from causal local information, but the
+  current Intel mechanism is not yet regime-robust or system-Pareto. Under lossy multihop
+  delivery, a sender must reason about receiver uncertainty rather than reset freshness on an
+  attempted transmission. The first no-feedback mixture solved part of that information-state
+  error and reduced work, but a budget-saturating fit rule reversed sign between design and the
+  already-consumed audit. Adding mixture overrides to H12 improved task quality while necessarily
+  increasing H12 work. The next discriminator is therefore a fixed-budget reallocation/composite
+  policy selected for block robustness, not more feedback or an additive union. Indoor LAB2 stays
+  unopened; role, native-radio, energy, firmware, hardware, deployment, and UI claims stay inactive.
 
 operating_method:
-  mechanism_parallelism: >-
-    Compare distinct mechanisms in one matrix on identical source intervals, information cuts,
-    budgets, keyed transport outcomes and evaluators. Do not accept serial post-outcome method swaps.
+  parallel_mechanisms: >-
+    Compare a small set of distinct causal mechanisms in one matrix with identical source splits,
+    information cuts, action budgets, semantic-keyed transport outcomes, and evaluators.
   root_cause_first: >-
-    Separate data semantics, task opportunity, estimator mismatch, no-send/loss ambiguity, route
-    concentration, feedback timing, metric denominators and requested/realized/physical work.
-  research_loop: >-
-    Evaluate, extract insight, consult primary sources when it can change the mechanism, run the
-    smallest discriminating pilot, self-review, index, commit, push and immediately continue.
-  git: >-
-    Make coherent validated commits and push this branch to origin. Never force-push, rewrite remote
-    history, publish a release or delete a remote branch.
+    Separate data regime shift, task opportunity, estimator mismatch, sender/receiver state,
+    route concentration, feedback timing, and requested/realized/physical work before scaling.
+  checkpoint: >-
+    Self-review each result, preserve negative evidence in EXPERIMENT_INDEX.jsonl, update this file,
+    run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: INTEL_TARGETED_MATERIAL_RISK_PARETO_NOT_SUPPORTED_CONSUMED
+  status: INTEL_RECEIVER_BELIEF_FEEDBACK_PARETO_NOT_SUPPORTED_CONSUMED
   evidence:
-    id: autorole-p1r-intel-material-risk-safety-factorial-v1-20260904
-    raw: outputs/p1r_intel/intel_material_risk_safety_factorial_v1.json
-    raw_sha256: 2c75294fb76cce4224977e152f027b52a6b5df38f73755d7b0eaa11558ff06f6
-    size_bytes: 17267730
-    execution_commit: 1df1866cad9f0ce6e7c026fa18fd05cd36a937bd
-  matrix:
-    rows: 256
-    mechanisms: [periodic_k4, event_joint_none_h12_h8, event_base_h4, magnitude_safety, age_material_safety, path_normalized_age_material_safety]
-    target_views: [all_observed_temperature, common_voltage_at_least_2_4V]
+    id: autorole-p1r-intel-receiver-belief-feedback-factorial-v1-20260904
+    raw: outputs/p1r_intel/intel_receiver_belief_feedback_factorial_v1.json
+    raw_sha256: e7200eac2935b63e4e05ee39328335a145a7c34dc43c35d03caa48c45a9b7cdf
+    size_bytes: 12463212
+    execution_commit: eb07d68a61839fd2c85d9359d833cef3fb7102e2
+    rows: 352
+    horizons_minutes: [5, 15]
     phases: [mechanism_select, consumed_audit]
-    transport_seeds_per_phase: 8
-  results:
-    five_minute_audit_weighted_gain_age_and_cost_normalized: [0.00722, 0.00630]
-    five_minute_audit_mean_age_gain_age_and_cost_normalized: [-0.53760, -0.49900]
-    five_minute_audit_mse_gain_age_and_cost_normalized: [0.45107, 0.44638]
-    fifteen_minute_audit_weighted_gain_age_and_cost_normalized: [0.17492, 0.17026]
-    fifteen_minute_audit_positive_seeds_age_and_cost_normalized: [7, 7]
-    fifteen_minute_audit_mean_age_gain_age_and_cost_normalized: [-0.29626, -0.31560]
-    fifteen_minute_audit_peak_tx_regression_age_and_cost_normalized: [0.00641, 0.01440]
-    selected_material_risk_candidate: none
-    one_shot_delivery_mote20_mote18: [0.078, 0.058]
-  root_cause: >-
-    The local trigger resets its last-attempt value and age whenever it transmits. On weak paths the
-    sender therefore believes the sink is fresh even when every retry is lost. Motes 20, 18, 22, 23
-    and 48 have one-shot delivery below 0.10 and dominate the q90 material-error tail. Static path-cost
-    normalization barely changes this because it models work, not uncertainty over sink state. The
-    voltage-health sensitivity again moves the result too little to explain the failure.
-  next_mechanism: >-
-    In one paired matrix compare no-ACK expected receiver age, a fixed-memory receiver-state mixture
-    and amortized block-ACK feedback against periodic, joint-none, H12, H8, H4 and the current local-risk
-    policy. Keep fit-only calibration, keyed outcomes and whole-arm task/work accounting; do not reuse
-    per-packet receipts or hidden realized delivery outcomes.
+    paired_transport_seeds_per_phase: 8
+  frozen_reference:
+    five_minutes: event_r20_joint_expected_value_h12__diagonal
+    fifteen_minutes: event_r20_joint_expected_value_h12__diagonal
+  design_results:
+    five_minute_no_feedback_mixture:
+      weighted_gain: -0.14311
+      mean_age_gain: 0.04792
+      full_mse_gain: -0.05821
+      positive_seeds: 7
+      requested_report_ratio: 0.8361
+      tx_rx_ratio: 0.8962
+      peak_tx_ratio: 0.9157
+    five_minute_h12_hybrid:
+      weighted_gain: 0.07541
+      mean_age_gain: 0.03293
+      full_mse_gain: 0.05160
+      positive_seeds: 8
+      requested_report_ratio: 1.0120
+      tx_rx_ratio: 1.0128
+      peak_tx_ratio: 1.0157
+      deadline_failure_ratio: 1.0176
+    fifteen_minute_no_feedback_mixture:
+      weighted_gain: 0.11294
+      mean_age_gain: -0.06853
+      full_mse_gain: 0.00137
+      positive_seeds: 4
+    selected_candidate: null
+  consumed_audit_diagnostic_only:
+    five_minute_no_feedback_mixture:
+      weighted_gain: 0.22140
+      mean_age_gain: 0.06730
+      full_mse_gain: 0.17116
+      positive_seeds: 8
+      bootstrap_95: [0.11120, 0.31901]
+      all_work_nonincrease: true
+    fifteen_minute_no_feedback_mixture:
+      weighted_gain: 0.21535
+      mean_age_gain: 0.08012
+      full_mse_gain: 0.20373
+      positive_seeds: 7
+      peak_tx_ratio: 1.0121
+    boundary: Already consumed; no post-hoc promotion, fitting, or selection is allowed.
+  root_causes:
+    - Budget saturation matched expected reports/path work but used no task or regime-robustness labels.
+    - Receiver uncertainty can help, but its benefit changes sharply across native time regimes.
+    - Additive H12 plus override candidates cannot reduce work relative to their H12 base.
+    - Paid B8 block feedback is unreliable and work-dominated under aggregate-IID link sensitivity.
+    - Peak-node rather than total TX is the remaining work failure for the 15-minute audit mixture.
 
-latest_no_output_diagnostics:
-  sensorscope_structure_only_preflight: >-
-    HTTP Range reads opened only ZIP central directories and tiny definition/coordinate members of
-    the official 1.047 GB archive; no environmental value series was downloaded. Genepi/St Bernard
-    deployment monitor files contain voltage, solar current and energy-source fields. The separate
-    generic sensorscope-monitor schema adds sequence number, sampling time, radio duty cycle,
-    transmit power and frequency, but no packet, route, ACK, retry, PRR or link outcome. SensorScope
-    is therefore not a native joint task/link transfer source; retain it only as a possible task plus
-    power/health source. Official Zenodo metadata reports CC BY 4.0 and MD5 4bbed2bbd48e535bc2877cad339fbbd6.
-  paired_transport_seed_pilot: >-
-    Eight fixed seeds (2026090401-0408), two horizons, validation/audit, two routes, three action
-    traces and two decoders produced 256 comparisons. On the minimum-ETX route, event-none with the
-    diagonal decoder beat periodic on every audit seed: mean gains were 45.04% at five minutes and
-    35.19% at fifteen minutes; total TX ratios were 1.009 and 0.976, peak-node TX ratios 1.054 and
-    1.065. Full covariance was seed-sensitive. The reliability-35 tree reduced peak TX 35%-40% but
-    increased deadline failure about 12-13 percentage points and never improved MSE.
-  node_level_root_cause: >-
-    Validation and audit both select relay 31 as the busiest logical transmitter. On audit, event
-    allocation moved offered reports through relay 31 from 2052 to 2158 at five minutes and from 695
-    to 734 at fifteen minutes, even while total source reports fell. Sources 28, 25, 21 and 24 supply
-    most of the excess and all share the 28->31->35 branch.
-  parallel_mechanism_pilots: >-
-    Hard token buckets with capacities 1/2/4 suppressed valuable bursts and were task dominated.
-    Static hotspot prices preserved much more value; a 1.5 multiplier yielded audit mean gains of
-    39.60%/28.02% while reducing total TX to 0.915/0.878 and peak TX to 0.880/0.868. A public
-    delivery-probability price alone preserved 45.91%/33.73% but left the hotspot. The fixed joint
-    elementwise-max price retained 37.90%/26.30% mean gains and reduced total TX to 0.881/0.846 and
-    peak TX to 0.880/0.868; all five-minute and six of eight fifteen-minute seeds exceeded 15%.
-    These were non-retained consumed-data pilots; a new seed cohort is required for the frozen test.
-  sensor_health_root_cause: >-
-    The official humidity/voltage row ranges remove mote 18's stuck values and preserve 41.25%/27.02%
-    task gain; all seeds become positive and 8/8 plus 7/8 exceed 15%. A literature-derived voltage
-    >=2.4 V mask retains 40.12%/26.30%. These masks also remove other channels or low-voltage periods,
-    so they diagnose robustness rather than define a final task. The next boundary must specify healthy
-    field targets independently of outcome and keep sensor-fault monitoring as a separate task.
+broader_evidence:
+  intel:
+    supported:
+      - Corrected wall-clock event allocation has causal task opportunity at 5 and 15 minutes.
+      - Static expected-delivery and congestion pricing reduces aggregate and peak transport work.
+      - No-feedback receiver belief is a plausible ingredient, not a validated policy.
+    rejected:
+      - Attempt-age reset is not receiver freshness on lossy multihop paths.
+      - Uniform H4/H8/H12 caps do not form a task-and-work Pareto solution.
+      - Scalar material-risk, static path normalization, additive hybrid, and B8 feedback did not pass.
+      - Intel connectivity is aggregate asymmetric PRR, not a native packet or contention trace.
+  indoor_lab1_development:
+    supported:
+      - Current-local value-of-information changes which reports are useful at a 5-minute deadline.
+      - A keyed four-slot access rule retained a 15.0478% post-update Sample01 gain.
+    rejected_or_bounded:
+      - Its pre-update gain was only 4.1053%; the signal is not predictive-state evidence.
+      - Absolute RMSE improvement was 0.00745 C, below the 0.00908 C repeatability proxy.
+      - Minimum sensing was 3.077 times a scheduled reference; no system Pareto claim follows.
+      - Fifteen-minute temperature and five-minute humidity did not transfer robustly.
+    held_boundary: Sample02-Sample05 LAB2 values remain unopened.
 
-fresh_source_selection:
+fresh_source_boundary:
   source: indoor_spatial_patterns
-  evidence_class: candidate_not_portfolio_admission
-  source_identity: OSF_10.17605_OSF.IO_ZBN8W_CC_BY_4.0
-  node_clock_geometry: 13_calibrated_homogeneous_nodes_10_second_clock_published_room_coordinates
-  development: {fit: Sample00, validation: Sample01, value_and_time_bytes: 87117997}
-  held_deployment: {location: LAB2, campaigns: [Sample02, Sample03, Sample04, Sample05], opened: false, value_and_time_bytes: 59250398}
-  excluded: [Sample06_reference_colocation, Sample07_external_station]
-  scope: >-
-    Transfer local event allocation and sink field reconstruction only. RSSI is sensor-to-one-collector
-    star access evidence, not peer PRR, multihop routing, delivery, BLE latency or energy evidence.
-  room_climate_c: >-
-    Preserve unopened. Do not spend it on this transfer: source-native timing, occupancy target, node
-    count and absent radio semantics differ, and its strongest action-opportunity ceiling was below 15%.
-  timestamp_root_cause: >-
-    The MAT payload exposes hum/rsi/tem as dense N-by-13 doubles, but timestamps are MATLAB MCOS
-    objects rather than a portable numeric vector. Do not infer time from row number. Acquire only
-    the official Time00/01 workbooks and parse their XML with the standard library; value workbooks
-    remain forbidden duplicates and all LAB2 value/time files remain unopened.
-  development_readiness: >-
-    Sample00/01 contain 354,695/466,892 complete 13-node rows with exactly 10-second clocks and zero
-    missing values across temperature, humidity and RSSI. MAT temperature/humidity use centi-units
-    and are now converted to degrees C/%RH; RSSI is already dBm. Temperature median cross-node
-    correlation is 0.947/0.958 and its first covariance component explains 89.9%/91.7%; humidity is
-    still more common-mode at 95.0%/95.2%. This makes static saturation a primary falsification test,
-    while the nonzero 95th-percentile spatial temperature range (2.63/2.65 C) leaves a bounded event
-    allocation question. The source is cleaned synchronous-field evidence, not native fault evidence.
-
-supported_claims:
-  - Fit-only local material-risk triggers do not repair the Intel material-age tail under lossy multihop delivery.
-  - The dominant failure is sender/sink cache divergence at sources with one-shot delivery below 0.10.
-  - Fifteen-minute material-risk scheduling has task signal but is not Pareto because mean age and peak TX regress.
-  - The Intel freshness sweep exposes a reproducible smooth task-work frontier rather than one useful uniform cap.
-  - H8 recovers strong material-error task value but overpays broadly; H12 nearly matches work but leaves long tails.
-  - Per-node traces localize the conflict to expensive path-price nodes with prolonged report gaps.
-  - Frozen-action Intel event/path pricing lowers average MSE and aggregate link work but exposes a material-error tail tradeoff.
-  - Blanket four-step freshness refresh strongly reduces continuous material-error age at substantially higher transport work.
-  - Keyed four-slot-per-priority-bucket access retains a consumed-LAB1 five-minute post-update task signal.
-  - Uniform local innovation priority is better calibrated than the prior static spatial-gain weighting.
-  - The five-minute w4 effect is stable across consumed day blocks but is current-deadline, not predictive-state evidence.
-  - Hourly active-eight roles plus current-local VoI have a strong consumed-LAB1 full-field task signal.
-  - A Q7 sink-prior sync with fourfold fit-only headroom had zero saturation on Sample00 and Sample01.
-  - Covariance role hysteresis reduces hourly replacements while retaining nearly all no-hysteresis task value.
-  - The Indoor task signal is active reporting/resource allocation, not established peer spatial reconstruction.
-  - Indoor Sample00/01 expose strong nonstationarity that invalidates fixed-threshold rate matching.
-  - Indoor received-only local model-innovation heartbeat has development task opportunity near 20% work.
-  - Indoor informative silence is task-useful but its receive-opportunity cost must be explicit.
-  - Rotating reports across all nodes strongly outperform fixed three-node placement on the Indoor task.
-  - Corrected wall-clock Intel temperature has causal event-reporting opportunity at 5 and 15 minutes.
-  - Under matched diagonal decoding, temporal allocation supplies most of the reliable-link gain.
-  - A smaller covariance-by-legally-known-silence interaction remains on synchronous native data.
-  - Event allocation can beat periodic reporting on a fixed aggregate-IID tape, but the sign is seed-sensitive.
-  - A local ETX sender penalty lowers total TX while retaining 40.02% five-minute task gain.
-  - Reliable-silence and true-loss-label ceilings show large unused information at both horizons.
-  - Unconstrained load minimization is invalid because packet loss can masquerade as reduced work.
-  - A 0.35-relative reliability floor admits distinct H4 trees with about half predicted peak TX but unacceptable loss.
-  - Matched diagonal event reporting has positive audit gain on all eight paired aggregate-IID seeds.
-  - The remaining event-versus-periodic peak TX gap is explained by validation-visible traffic concentration at relay 31.
-  - Static expected-delivery and congestion prices dominate hard token-bucket suppression in the bounded pilots.
-  - The frozen joint price passes both horizons on eight unseen transport seeds with lower mean work on every axis.
-  - Its task gain persists under official cross-channel and literature low-voltage health masks.
-  - Indoor Spatial Patterns Sample00/01 pass exact identity, schema, physical-unit and clock readiness.
-
-rejected_or_not_supported:
-  - Attempt-age reset on transmission is not a valid proxy for receiver freshness on weak multihop paths.
-  - Dividing local material risk by a static path-work scalar does not resolve receiver-state uncertainty.
-  - Magnitude-only and age-times-excess thresholds are not whole-arm Intel Pareto mechanisms.
-  - No tested uniform freshness cap is a task-and-work Pareto solution on consumed Intel phases.
-  - A common voltage>=2.4V target mask does not explain or repair the broad material-error tail.
-  - Scalar freshness-cap interpolation and per-packet confirmed-age receipts are not the next mechanism.
-  - The current Intel path-price candidate does not optimize material correctness or consecutive wrong-state duration.
-  - Removing mote 18 alone does not repair the five-minute material-error-age reversal.
-  - SensorScope does not provide deployment-aligned native packet, route, ACK, retry or per-link outcomes.
-  - Indoor pre-update gains of 6.85%/4.11% do not support predictive-state benefit.
-  - Indoor Sample01's 0.00745 C RMSE reduction is below its fit-only bin-noise proxy and nominal sensor accuracy.
-  - Indoor 15-minute temperature and 5-minute humidity controls do not justify widening the route.
-  - More Indoor hash-width, threshold or timer tuning is not the highest-value next experiment.
-  - The timer4 result is not a system-efficiency result because minimum sensing is 3.077x the scheduled reference.
-  - Fifteen-minute spatial propagation is not stable enough to advance: common-unreported gain is 7.22% and only 33/55 day blocks improve.
-  - Adding packet loss before reducing reliable-access overhead would not identify the current bottleneck.
-  - Equal per-node report credit is too restrictive because useful reporting responsibility is heterogeneous.
-  - Local-only learned or analytic innovation ranks do not transfer without a shared causal sink prior.
-  - Folding peer reports into a quantized local state is unstable at the five-minute development view.
-  - The ideal priority top-K is not a paid MAC and cannot support a system-work or deployment claim.
-  - Common-unreported gains of 6.63%/9.59% do not support a spatial-collaboration claim on consumed Sample01.
-  - A trigger-segment-calibrated stationary threshold does not preserve the report budget across Sample00.
-  - The infeasible Indoor task-only arm does not authorize opening LAB2 or a transfer claim.
-  - Treating every budget-blocked no-send as a threshold-censored observation would be causally invalid.
-  - The old epoch-aligned O2-lite losses do not establish Intel task saturation.
-  - Full covariance without valid silence is not a robust decoder.
-  - Minimum-total-ETX routing alone does not satisfy peak-node or whole-work constraints.
-  - Open-loop attempt-age heartbeat is not an acceptable fifteen-minute mechanism.
-  - The tested one-moment loss-weighted silence decoder is not stable enough to retain.
-  - A single fixed load-aware tree at the 0.35 relative reliability floor is not a task-preserving load solution.
-  - Per-packet end-to-end receipts with binary confirmed-age refresh are work-dominated.
-  - Any aggregate-link conclusion based on one deterministic IID outcome tape is unsupported.
-  - Hard per-source token buckets are not the primary mechanism because they discard high-value event bursts.
-  - A stronger inverse-delivery price alone cannot remove a shared relay hotspot.
-  - Mote 18's post-fit stuck-at values are not defensible environmental temperature ground truth.
-  - The published connectivity table is an all-time aggregate, not native packet or contention evidence.
-  - No current result establishes adaptive sensing, role specialization, energy, firmware, hardware or UI performance.
-  - Indoor Spatial Patterns cannot provide native missingness or peer-radio evidence because its released fields are cleaned and RSSI is collector-star strength.
-
-unresolved_claims:
-  - Whether Intel's larger current-event allocation effect transfers to a genuinely independent deployment.
-  - Whether a public source other than SensorScope can jointly identify environmental task value, packet delivery and relay work.
-  - Whether a causal no-ACK belief over sink state can recover H8-like task value near periodic work.
-  - Whether the frozen joint price transfers across historically consumed later Intel dates under a source-defined health mask.
-  - Whether local sensor-health state should be a separate monitoring target rather than deleted as bad data.
-  - Whether probabilistic high-reliability multipath adds value beyond static source pricing.
-  - Whether fixed-memory receiver-state mixtures improve over a scalar expected-age belief.
-  - Whether compressed block feedback provides enough information value to justify its amortized work.
-  - Whether the mechanism survives a fresh deployment after a held temporal transfer.
-  - Whether the local event-allocation signal transfers from LAB1 to the physically different LAB2 room.
+  development: {fit: Sample00, validation: Sample01}
+  held_deployment: {campaigns: [Sample02, Sample03, Sample04, Sample05], opened: false}
+  semantics: >-
+    Thirteen calibrated homogeneous nodes and published room coordinates support G_sense and a
+    local-reporting field task. RSSI is node-to-collector strength, not peer PRR or multihop evidence.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A sender-side expected receiver-age belief, propagated with public aggregate delivery probability,
-      avoids false freshness resets and targets weak-path sources without consuming hidden outcomes.
+      Reallocating a fixed H12/periodic report-work budget with a composite local score combining
+      event innovation and receiver-state risk can preserve task value without additive work.
     smallest_test: >-
-      Fit its single decision threshold on trigger-fit to periodic report/path-work budgets and compare
-      on both consumed phases with current attempt-age risk and all frozen whole-arm controls.
+      A fit-only lambda/normalization family selected by worst-block or lower-quantile performance,
+      compared in one consumed-development matrix with H12 and the existing mixture.
   - rank: 2
     hypothesis: >-
-      A bounded two-to-four-hypothesis mixture over the sink's last accepted local value captures
-      no-send versus packet-loss ambiguity better than a scalar expected-age approximation.
+      Distribution-aware calibration across fit blocks, rather than mean budget saturation, can
+      prevent the design/audit sign reversal without adding messages or model state.
     smallest_test: >-
-      Run the mixture on the same action cut and budgets, cap state and arithmetic explicitly, and test
-      whether its task gain exceeds scalar belief without increasing transport work.
+      Compare mean-fit, worst-block, and CVaR-style fixed calibrations under the same composite score,
+      exact action count, transport seeds, decoder, and whole-arm work vector.
   - rank: 3
     hypothesis: >-
-      A low-frequency delivery bitmap can reduce receiver uncertainty enough to outperform no-feedback
-      belief while avoiding the 4-5x TX cost of per-packet receipts.
+      If task-label calibration does not stabilize receiver belief, the robust contribution is a
+      narrower distributed current-deadline access controller rather than persistent roles.
     smallest_test: >-
-      Compare predeclared block periods 4 and 8 as paid diagnostic arms with exact reverse-path bytes,
-      attempts, listening, latency and peak-node work; do not select from audit outcomes.
-
-research_basis:
-  accessed: 2026-09-04
-  sources:
-    - title: Exploring Spatial Patterns in Sensor Data for Humidity, Temperature, and RSSI Measurements
-      url: https://doi.org/10.3390/data8050082
-      consequence: >-
-        Use complete campaigns as split units, published room-specific coordinates as G_sense and
-        Sample02-05 as one held LAB2 deployment; restrict RSSI to a one-collector access diagnostic.
-    - title: Indoor Spatial Patterns Dataset for Humidity, Temperature, and RSSI
-      url: https://osf.io/zbn8w/
-      consequence: >-
-        Pin each MAT by official bytes and SHA-256, acquire only Sample00/01, retain CC BY 4.0
-        attribution and leave all held LAB2 values unopened until the final recipe is committed.
-    - title: Near-Optimal Sensor Placements in Gaussian Processes
-      url: https://jmlr.org/papers/v9/krause08a.html
-      consequence: >-
-        Include fit-covariance information placement as a static-saturation diagnostic, but exclude
-        LAB1 value-fitted node IDs from the transfer gate; keep a geometry-only static control.
-    - title: Send-On-Delta Concept, An Event-Based Data Reporting Strategy
-      url: https://doi.org/10.3390/s6010049
-      consequence: >-
-        Cross classic last-transmitted-value Send-on-Delta with model-innovation triggers instead of
-        attributing any improvement to a single hand-written event rule.
-    - title: Improving Estimation Performance in Networked Control Systems Applying Send-on-Delta
-      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3864513/
-      consequence: >-
-        Treat a known no-send interval as estimator information only when all receive opportunities
-        are made explicit; report its roughly fivefold slot/listener demand separately from bytes.
-    - title: Multi-Sensor Scheduling for State Estimation With Event-Based, Stochastic Triggers
-      url: https://doi.org/10.1109/TAC.2015.2505066
-      consequence: >-
-        Keep a stochastic Gaussian trigger as a separate successor because it offers a closed-form
-        no-send update; do not mix its expected-rate claim with a deterministic hard budget.
-    - title: Sampling and Remote Estimation for the Ornstein-Uhlenbeck Process through Queues
-      url: https://arxiv.org/abs/1902.03552
-      consequence: >-
-        Separate policies that know the current local value from age-only schedules, and evaluate
-        estimation error under service delay rather than treating age as a universal task surrogate.
-    - title: Sensor Scheduling in Variance Based Event Triggered Estimation with Packet Drops
-      url: https://arxiv.org/abs/1511.04792
-      consequence: >-
-        Treat collision, packet delivery and transmission cost jointly with estimator covariance;
-        threshold structure is a justified baseline, not proof that the current heuristic is optimal.
-    - title: Sensor Scheduling for Remote State Estimation with Limited Communication Resources
-      url: https://doi.org/10.3390/s23218667
-      consequence: >-
-        Include a time-and-event hybrid interpretation: the shared schedule determines legal receive
-        opportunities and the event rule decides whether to use them.
-    - title: Saving Tokens in Rollout Control with Token Bucket Specification
-      url: https://arxiv.org/abs/1911.10847
-      consequence: >-
-        Use integer credit as an explicit traffic specification, not as an energy claim, and compare
-        multiple bounded burst capacities on exactly the same source segments.
-    - title: Intel Lab Data
-      url: https://db.csail.mit.edu/labdata/labdata.html
-      consequence: Treat coordinates as metres, connectivity as aggregate asymmetric sensitivity, and missing/truncated measurements as unverified source data.
-    - title: Sensorscope Data
-      url: https://zenodo.org/records/2654726
-      consequence: >-
-        Official CC BY 4.0 archive structure separates environmental, power and generic radio-status
-        tables, but no inspected schema exposes packet/link outcomes; do not use it as joint link truth.
-    - title: Joint Age-State Belief is All You Need - Minimizing AoII via Pull-Based Remote Estimation
-      url: https://arxiv.org/abs/2411.07179
-      consequence: >-
-        Treat prolonged incorrect state as a distinct objective and keep receiver belief/history in
-        the information pattern; for continuous temperature disclose the fit-only tolerance mapping.
-    - title: "Real-time Sampling and Estimation on Random Access Channels: Age of Information and Beyond"
-      url: https://arxiv.org/abs/2007.03652
-      consequence: >-
-        Test decentralized error-based thinning with own instantaneous estimation error instead of
-        another uniform age cap; preserve the paper's different source/channel assumptions as a boundary.
-    - title: On the Role of Age and Semantics of Information in Remote Estimation of Markov Sources
-      url: https://arxiv.org/abs/2507.18514
-      consequence: >-
-        Combine local error significance with age in the safety trigger rather than treating every
-        stale node equally; do not import its discrete-state optimality claim into continuous Intel data.
-    - title: Minimizing Age of Incorrect Information over a Channel with Random Delay
-      url: https://arxiv.org/abs/2301.06150
-      consequence: >-
-        Retain persistent incorrectness and delayed delivery as separate task variables; use its
-        threshold structure as motivation, not as evidence for the current estimator or transport.
-    - title: "Sensor Faults: Detection Methods and Prevalence in Real-World Datasets"
-      url: https://bourbon.usc.edu/leana/papers/SharmaGG10.pdf
-      consequence: Separate Intel low-voltage NOISE/CONSTANT faults from physical temperature-field truth; use the published 2.4 V boundary only as a declared health sensitivity.
-    - title: Networked Estimation for Event-Based Sampling Systems with Packet Dropouts
-      url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3348819/
-      consequence: Evaluate bounded time-triggered freshness support or a loss-aware estimator instead of interpreting every non-arrival as intentional silence.
-    - title: Event-Based Sensor Data Scheduling
-      url: https://doi.org/10.1109/TAC.2012.2215253
-      consequence: Trigger and estimator must share the same legal no-send observation model.
-    - title: An Optimal Transmission Strategy for Kalman Filtering over Packet Dropping Links with Imperfect Acknowledgements
-      url: https://arxiv.org/abs/1402.6633
-      consequence: Sender decisions should condition on delayed/imperfect receiver-delivery knowledge.
-    - title: Scheduling Networked State Estimators Based on Value of Information
-      url: https://people.kth.se/~kallej/papers/networked_control_auto19molin.pdf
-      consequence: >-
-        Use current-local measurement value against a shared causal estimator prior, while keeping
-        the limited access decision and estimator update explicit.
-    - title: A Framework for Distributed Estimation With Limited Information and Event-Based Communications
-      url: https://doi.org/10.1109/TAC.2023.3309373
-      consequence: >-
-        Separate persistent local estimation state from limited synchronization; do not require each
-        node to consume every peer report merely to compute its own event priority.
-    - title: Intra-cluster tone-based contention resolution mechanism for wireless sensor networks
-      url: https://doi.org/10.1016/j.compeleceng.2016.10.008
-      consequence: >-
-        Treat collision-free priority ordering as an explicit multi-round paid MAC mechanism with
-        listener and latency cost, not as free global top-K telemetry.
-    - title: Sift - A MAC Protocol for Event-Driven Wireless Sensor Networks
-      url: https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-894.pdf
-      consequence: >-
-        Include a fixed-window nonuniform randomized contention control for retrieving the first few
-        reports; charge collisions, suppression listening and the complete deadline window.
-    - title: Retrieval of the Extreme Values under Deadline Constraints in Wireless Sensor Networks
-      url: https://doi.org/10.3390/s110505229
-      consequence: >-
-        Map local VoI to a score-conditioned randomized backoff and report the priority-versus-
-        contention tradeoff; a finite minislot prevents claiming the continuous collision-free ideal.
-    - title: nRF52840 Product Specification
-      url: https://docs.nordicsemi.com/r/bundle/ps_nrf52840/page/keyfeatures_html5.html
-      consequence: >-
-        Use 250 kbps IEEE 802.15.4 and 1 Mbps BLE only as declared timing sensitivities until a chosen
-        stack and measured board trace justify converting radio states to energy.
-    - title: A High-Throughput Path Metric for Multi-Hop Wireless Routing
-      url: https://pdos.csail.mit.edu/~decouto/my-papers/mobicom03.pdf
-      consequence: Keep bidirectional ETX as the reliability baseline, not the load objective.
-    - title: Collection Tree Protocol
-      url: https://www.cs.princeton.edu/~kylej/papers/sensys09-ctp.pdf
-      consequence: Account for ACK, duplicate, queue and burst costs around a collection tree.
-    - title: RFC 6719 Minimum Rank with Hysteresis Objective Function
-      url: https://www.rfc-editor.org/rfc/rfc6719.html
-      consequence: MRHOF minimizes one additive path metric; peak collection load needs an explicit objective.
-    - title: A Unified Solution for Gateway and In-network Traffic Load Balancing in Multihop Data Collection Scenarios
-      url: https://doi.org/10.1109/JSYST.2015.2457674
-      consequence: Evaluate both gateway/path and in-network forwarding-load balance.
-    - title: Reliable and Maximally Lifetime-Efficient Routing in Wireless Sensor Networks
-      url: https://cs.nju.edu.cn/daihp/dh/MengfanICPP15.pdf
-      consequence: Treat end-to-end reliability as a constraint; otherwise loss can create false lifetime/load savings.
-    - title: The ETX Objective Function for RPL
-      url: https://www.ietf.org/archive/id/draft-gnawali-roll-etxof-01.html
-      consequence: Preserve additive bidirectional ETX as the reliability baseline and report load as a separate objective.
-    - title: Sensor Scheduling in Variance Based Event Triggered Estimation with Packet Drops
-      url: https://arxiv.org/abs/1511.04792
-      consequence: Optimize expected estimator error and transmission cost under packet drops, not one realized outcome tape.
-    - title: Reliable bursty convergecast in wireless sensor networks
-      url: https://doi.org/10.1016/j.comcom.2007.05.046
-      consequence: Test block acknowledgements as an amortized feedback mechanism instead of one receipt per sample.
-    - title: Maximum lifetime convergecast tree in wireless sensor networks
-      url: https://arxiv.org/abs/1910.09793
-      consequence: Treat maximum per-node packet work as a distinct lifetime bottleneck, not a synonym for total bytes.
-    - title: Learning Optimal Scheduling Policy for Remote State Estimation under Uncertain Channel Condition
-      url: https://arxiv.org/abs/1810.09820
-      consequence: Evaluate structured scheduling under channel uncertainty over an outcome distribution rather than one draw.
-    - title: An Optimal Transmission Strategy for Kalman Filtering Over Packet Dropping Links With Imperfect Acknowledgements
-      url: https://mural.maynoothuniversity.ie/id/eprint/14424/1/an%20optimal.pdf
-      consequence: >-
-        Propagate a belief over receiver error covariance under imperfect or absent delivery feedback;
-        never equate a local transmission attempt with a successful remote estimator update.
-    - title: Remote State Estimation with Stochastic Event-triggered Sensor Schedule and Packet Drops
-      url: https://lxutn.github.io/pdf/gaussian-mixture.pdf
-      consequence: >-
-        Model no-arrival as a mixture of intentional silence and packet loss; bound the otherwise
-        exponential posterior with a small fixed-memory approximation in the next mechanism matrix.
-    - title: Optimal Sensor Scheduling for State Estimation over Lossy Channel
-      url: https://doi.org/10.1049/iet-cta.2014.1038
-      consequence: >-
-        Keep ACK-aware online policies distinct from no-ACK scheduling; public aggregate PRR may drive
-        an expected receiver belief but realized delivery remains unavailable to the actor.
-    - title: Stochastic Event-triggered Remote State Estimation over Gaussian Channels without Knowing Triggering Decisions
-      url: https://doi.org/10.1016/j.automatica.2023.110951
-      consequence: >-
-        Treat unknown trigger decisions and delivery erasures as posterior uncertainty rather than
-        informative silence, and compare bounded mixture state with the scalar-belief approximation.
+      Run low-overhead access primitives on development-only Indoor LAB1 with exact sensing/listening/
+      frame accounting and reject mechanisms that do not preserve task signal under minimum sensing.
 
 current_experiment:
-  id: intel-receiver-belief-feedback-factorial-v1
-  stage: DESIGN_AFTER_TARGETED_MATERIAL_RISK_FAILURE
-  hypothesis: >-
-    Explicit causal uncertainty over the sink's last accepted state can prevent false freshness resets
-    on weak paths and recover persistent material correctness without blanket H8/H4 refresh work.
+  id: intel-regime-robust-fixed-budget-reallocation-research
+  stage: MECHANISM_RESEARCH_AND_PREDECLARATION
   information_set: >-
-    Own current and historical samples, own action history, public aggregate directed PRR, fit-only
-    dynamics/tolerance and only explicitly delivered delayed block feedback for feedback arms. No
-    current peer value, hidden delivery outcome, voltage audit label, audit fit or unopened source.
-  parallel_factors:
-    task_views: [5_minute, 15_minute]
-    targeted_mechanisms: [expected_receiver_age, bounded_receiver_state_mixture, block_ack_B4, block_ack_B8]
-    controls: [periodic_k4, event_joint_none, event_joint_h12, event_joint_h8, event_base_h4, local_attempt_age_material_risk]
-    fit_target: [periodic_expected_reports_and_path_work]
-    target_semantics: [all_observed_temperature_primary, receiver_belief_calibration_diagnostic]
-    metrics: [full_mse, q90_age_weighted_excess, mean_material_error_age, per_node_tail, belief_calibration]
-    work: [reports, feedback_frames, tx_rx_bytes, relay_hops, retries, listener_units, peak_node_tx_rx, deadline_failure]
-  matched_baseline: >-
-    Whole-arm periodic K4, joint H8/H12, base H4 and local attempt-age risk under the same diagonal
-    receiver, tree, retry, keyed outcomes and full work accounting. Never combine task and work arms.
-  success: >-
-    A mechanism selected on mechanism_select improves q90 age-weighted excess and mean material-error
-    age by at least 15% versus periodic on both phases, is nondominated, has at least 6/8 positive paired
-    seeds with bootstrap lower bounds above zero, and does not exceed periodic on any requested or
-    physical work, deadline-failure or p95-latency axis.
-  rework: >-
-    If scalar belief helps but mixture or feedback does not, retain the narrow no-feedback mechanism.
-    If feedback alone helps, quantify information value versus exact amortized overhead before widening.
-  rejection: >-
-    Close the Intel material-correctness branch if causal receiver belief cannot beat attempt-age risk
-    or all useful variants reproduce H8 work. Do not reopen scalar cap or per-packet receipt tuning.
+    Own current/history, own transmissions, public aggregate directed PRR, and fit-only dynamics.
+    No realized delivery, current peer value, consumed-audit fitting, or unopened source values.
+  controls:
+    - periodic_k4__diagonal
+    - event_r20_joint_expected_value_h12__diagonal
+    - event_r20_receiver_mixture_budgeted__diagonal
+  primary_metrics:
+    - fit_q90_age_weighted_excess
+    - mean_material_error_age
+    - full_field_mse
+    - requested_and_transport_work_vector
+    - maximum_node_tx_bytes
   maximum_pilot_cost: >-
-    One fit-and-consumed Intel matrix on existing intervals and paired seeds. No new dataset values,
-    learner, firmware, hardware, PPK2, LAB2 or UI.
+    One small candidate-family pass on existing fit/mechanism-select intervals before any audit replay;
+    no fresh values, held deployment, learner, firmware, hardware, PPK2, or UI implementation.
+  expected_decision: >-
+    Continue only if one predeclared fixed-budget score is stable across fit blocks and improves the
+    mechanism-select whole-arm reference without extra work; otherwise pivot away from Intel tuning.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
-  activation: After stable task/topology/timing/accounting semantics and held-out performance.
-  scope: >-
-    Real simulator-backed synchronized sensing/physical, radio and causal information-flow views,
-    with replay/live stepping, speed/seek, dataset import, inspection, interventions and matched baselines.
+  activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-intel-receiver-belief-feedback-factorial-v1-20260904
   - autorole-p1r-intel-material-risk-safety-factorial-v1-20260904
   - autorole-p1r-intel-freshness-health-factorial-v1-20260904
-  - autorole-p1r-intel-material-error-age-diagnostic-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-information-access-development-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-priority-access-development-v1-20260904
-  - autorole-p1r-indoor-spatial-patterns-active-role-development-v1-20260904
-  - autorole-p1r-indoor-spatial-patterns-development-matrix-v1-20260904
   - autorole-p1r-intel-event-expected-value-frontier-v1-20260904
-  - autorole-p1r-intel-event-aggregate-link-frontier-v1-20260904
-  - autorole-p1r-intel-event-selector-decoder-attribution-v1-20260904
-  - autorole-p1r-intel-wall-clock-event-frontier-v1-20260904
-  - autorole-p1r-beijing-pm25-priced-access-frontier-v1-20260904
-  - autorole-p1r-flocklab-native-burst-feedback-ceiling-v1-20260903
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 332
-  expected_unique_contract_ids: 281
-  expected_verified_artifacts: 688
-  declared_unique_artifact_bytes: 464009253
+  expected_records_after_checkpoint: 333
+  expected_unique_contract_ids: 282
+  expected_verified_artifacts: 689
+  declared_unique_artifact_bytes: 476472465
+
+research_queries:
+  - Distributionally robust or risk-sensitive remote-estimation scheduling under packet loss.
+  - Decentralized innovation/value contention with fixed aggregate communication budgets.
+  - Robust finite-sample policy selection across nonstationary time blocks.
 
 hard_blockers: []
 independent_work_available:
-  - intel_no_ack_receiver_belief
-  - intel_bounded_receiver_state_mixture
-  - intel_amortized_block_feedback_value
-  - external_joint_task_link_source_search_after_sensorscope_stop
+  - primary_source_research_and_fixed_budget_composite_design
+  - consumed_development_only_parallel_mechanism_pilot
+  - external_source_readiness_without_opening_LAB2
   - simulator_trace_schema_after_scientific_activation
+
 next_action: >-
-  Inspect the retained Intel delivery-feedback seam, then implement one bounded paired receiver-belief
-  matrix comparing scalar expected age, a small fixed-memory mixture and paid B4/B8 block feedback.
-  Fit only on trigger-fit, select only on mechanism_select and replay consumed_audit without reselection.
+  Search and read primary work on robust remote-estimation scheduling and decentralized innovation
+  contention; freeze a tiny fixed-budget composite/reallocation family from fit-only evidence; then
+  run mechanism-select before deciding whether any audit replay is scientifically warranted.
