@@ -1,0 +1,78 @@
+schema: autorole.beijing_pm25_loss_replication
+schema_version: 1
+id: beijing_pm25_loss_replication_v1
+date: "2026-09-05"
+output_json: outputs/p1r_beijing/beijing_pm25_loss_replication_v1.json
+
+question: >-
+  Does the frozen p=0.9 one-retry shared-r25 mechanism replicate on the already-consumed 2015 audit
+  without tuning, while preserving task gain and the logical-work advantage over the reliable
+  probe/grant incumbent?
+
+selection_parent:
+  result: outputs/p1r_beijing/beijing_pm25_loss_sensitivity_v1.json
+  sha256: a16faa170d7eeee06829aefbee0e5abf86a79f70ec2289ce2d141e6ae31ce553
+  decision: CONTINUE_ONE_RETRY_AGGREGATE_LOSS_SENSITIVITY
+
+access_parent:
+  result: outputs/p1r_beijing/beijing_pm25_priced_access_frontier_v1.json
+  sha256: 1a55a817ad741fe1a5d2afa51c5d9445ac15d07d38e639777b038cda0329d07b
+  decision: BEIJING_PRICED_ACCESS_REQUIRES_REWORK
+  selected_candidate: shared_r25_status_slots
+  selected_reference: covariance_available_k3_probe_grant
+
+source:
+  dataset_id: beijing_air_quality
+  archive_relative_to_data_root: beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip
+  model_fit: ["2013-03-01T00:00:00", "2014-03-01T00:00:00"]
+  mechanism_fit: ["2014-03-01T00:00:00", "2014-09-01T00:00:00"]
+  consumed_audit: ["2015-03-01T00:00:00", "2016-03-01T00:00:00"]
+  reserved_evaluation: ["2016-03-01T00:00:00", "2017-03-01T00:00:00"]
+  reserved_evaluation_opened: false
+
+task:
+  target: one_hour_ahead_normalized_pm25_at_every_observed_target_station
+  all_available_nodes_sense_each_hour: true
+  trigger_rate: 0.25
+  sink_estimator: inherited_train_fitted_full_VAR1_Kalman
+  pm25_quantum_ug_m3: 0.1
+
+model:
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 1.0e-6
+
+loss:
+  evidence_class: aggregate_iid_direct_link_sensitivity_not_native_radio
+  attempt_success_probability: 0.9
+  max_retries: 1
+  transport_seeds: [2026090501, 2026090502, 2026090503, 2026090504, 2026090505, 2026090506, 2026090507, 2026090508]
+  outcome_namespace: beijing_pm25_loss_v1_mechanism_select
+  frame_overhead_bytes: 9
+  measurement_payload_bytes: 2
+  status_payload_bytes: 1
+  ack_frame_bytes: 4
+
+matrix:
+  reference: periodic_k3_received_only
+  event_decoders: [naive_silence, received_only, loss_label_oracle]
+  selected_candidate: shared_r25_naive_silence
+  expected_rows: 32
+  same_event_action_and_transport_tape_across_decoders: true
+
+decision:
+  minimum_candidate_gain_over_periodic: 0.15
+  minimum_candidate_gain_over_reliable_selected_incumbent: 0.15
+  maximum_candidate_mse_degradation_from_reliable_event: 0.05
+  minimum_retention_of_oracle_gain: 0.80
+  minimum_positive_transport_seeds: 6
+  require_paired_seed_bootstrap_lower_above_zero: true
+  require_paired_daily_bootstrap_lower_above_zero: true
+  require_total_tx_rx_listener_and_maximum_node_tx_not_above_reliable_incumbent: true
+
+limits:
+  consumed_audit_replication_only: true
+  no_reselection_or_tuning_on_consumed_audit: true
+  reserved_evaluation_opened: false
+  no_native_radio_energy_role_learner_firmware_hardware_or_deployment_claim: true
+

@@ -132,6 +132,10 @@ mechanism-select matrix and a source-free default runner. They keep the consumed
 year closed; any retained result is a direct-link aggregate-IID root-cause pilot, not native radio or
 fresh deployment evidence.
 
+The Beijing loss-replication tests freeze the selected one-retry mechanism on the already-consumed
+2015 audit with no reselection, and keep the 2016--2017 reserve closed. The default CLI remains
+source- and write-free; passing can support only aggregate-loss replication, not native radio.
+
 BattLeDIM parser tests lock nominal hydraulic-topology parsing, leak-curve onset derivation, and
 the sensor-level graph projection without opening source files. Its integration checks verify the
 hash-bound, timestamp-aligned 2018 pressure/leakage and demand/flow/tank-level files while leaving
