@@ -1,5 +1,5 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T06:56:05-07:00"
+updated_at: "2026-09-05T07:11:00-07:00"
 status: ACTIVE
 phase: P1R_NATIVE_LINK_AND_LOCAL_DEPLOYMENT_BRIDGE
 branch: research/p1-data-semantics-20260901
@@ -195,8 +195,9 @@ current_experiment:
   stage: SOURCE_SCHEMA_AND_CAUSAL_JOIN_PREFLIGHT
   information_set: >-
     Official metadata and the peer-reviewed descriptor report ten months, five LoRa transmitters,
-    two receivers, 24 soil sensors, cleaned measurement/channel CSVs, and CC-BY access. No UWA data
-    bytes have yet been added to the project or interpreted as an admitted task.
+    two receivers, 24 soil sensors, cleaned measurement/channel CSVs, and CC-BY access. The public
+    Pure portal-file endpoints and exact byte counts are frozen; an endpoint probe streamed bytes
+    only to /dev/null, and no UWA content has been persisted, decoded, or admitted as a task.
   controls:
     - source_identity_and_license
     - exact_native_timestamp_and_node_join
@@ -289,6 +290,6 @@ independent_work_available:
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Freeze the UWA underground-farm source identity and development boundary, acquire only its cleaned
-  logger, measurement and channel CSVs outside Git, and audit their exact schema/node/time join. Do
-  not fit a policy until the task/link causal alignment is proven.
+  Commit the UWA official endpoint-and-size boundary, acquire only its three cleaned CSVs to a
+  quarantined location outside Git, freeze their exact SHA-256 identities and selective adapter,
+  then audit schema/node/time joins. Do not fit a policy until causal alignment is proven.

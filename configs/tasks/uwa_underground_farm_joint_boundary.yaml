@@ -1,0 +1,88 @@
+schema: autorole.uwa-underground-farm-joint-boundary.v1
+id: uwa_underground_farm_joint_boundary_v1
+date: 2026-09-05
+stage: official_identity_and_size_frozen_before_value_decode
+
+question: >-
+  Do native records bind environmental measurements from the five underground LoRa transmitters
+  to both receiver-specific measurement and channel observations at a causal timestamp boundary,
+  strongly enough to support a joint reporting and receiver-choice development task?
+
+source:
+  catalog_id: uwa_underground_farm
+  title: LoRa Underground Farm Sensor Network
+  official_record: https://research-repository.uwa.edu.au/en/datasets/lora-underground-farm-sensor-network/
+  dataset_doi: 10.26182/5d8036e5c4ca7
+  publication_doi: 10.1145/3359427.3361912
+  publisher: The University of Western Australia
+  license: CC-BY
+  temporal_coverage: 2018-09-10_to_2019-06-02
+  official_description: >-
+    LoRa radio-channel metrics, soil moisture and temperature measurements, weather and flux-tower
+    observations from an underground sensor network at UWA Future Farm Ridgefield.
+  publication_described: true
+  project_values_decoded_before_this_boundary: false
+  endpoint_probe: >-
+    Range requests to the official API host were ignored and streamed complete responses to
+    /dev/null solely to establish reachability and exact byte counts; no bytes were persisted or
+    decoded before this boundary.
+
+development_files:
+  - name: logger_clean
+    file_id: 56061949
+    filename: loggerClean.csv
+    url: https://api.research-repository.uwa.edu.au/ws/portalfiles/portal/56061949/loggerClean.csv
+    bytes: 20239002
+    sha256: null
+    destination: _downloads/loggerClean.csv
+  - name: receiver2_measurement_clean
+    file_id: 56061957
+    filename: Rx2measurementClean.csv
+    url: https://api.research-repository.uwa.edu.au/ws/portalfiles/portal/56061957/Rx2measurementClean.csv
+    bytes: 16732104
+    sha256: null
+    destination: _downloads/Rx2measurementClean.csv
+  - name: receiver2_channel_clean
+    file_id: 56061953
+    filename: Rx2channelClean.csv
+    url: https://api.research-repository.uwa.edu.au/ws/portalfiles/portal/56061953/Rx2channelClean.csv
+    bytes: 4118039
+    sha256: null
+    destination: _downloads/Rx2channelClean.csv
+
+acquisition_boundary:
+  generic_catalog_files_must_be_empty: true
+  exact_official_file_ids_urls_and_sizes_frozen: true
+  sha256_capture_pending: true
+  sha256_must_be_frozen_before_atomic_publish_or_value_decode: true
+  only_development_files_above_may_be_acquired: true
+  raw_database_raw_logger_weather_flux_images_and_rendered_analysis_forbidden: true
+  no_glob_or_whole_record_download: true
+
+scientific_boundary:
+  evidence_class: development_source_readiness_only
+  candidate_transmitters: 5
+  candidate_receivers: 2
+  candidate_soil_sensors: 24
+  expected_radio_series: 10
+  g_sense: unknown_until_schema_and_identity_audit
+  g_radio: receiver_specific_star_or_access_links_only_until_proven_otherwise
+  g_interact: unknown_until_exact_timestamp_and_node_join
+  required_before_task_design:
+    - exact headers units timestamp formats and timezone semantics
+    - transmitter sensor and receiver identity mapping
+    - native timestamp join coverage without interpolation
+    - missing duplicate reset and gap semantics
+    - proof that channel values precede the action cut at which they would be used
+  forbidden_claims:
+    - peer_to_peer_mesh_or_multihop_routing
+    - packet_delivery_or_energy_from_channel_metrics_without_measured_outcomes
+    - independent_deployment_or_fresh_confirmation
+    - homogeneous_nrf52840_hardware_equivalence
+    - role_necessity
+
+next_stage:
+  - acquire each file to a quarantined partial path outside Git
+  - verify exact byte count and compute one SHA-256 per raw file
+  - freeze the hashes and an atomic selective acquisition adapter before parsing CSV content
+  - perform a schema-only profile before defining any model policy or metric

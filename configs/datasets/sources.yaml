@@ -123,6 +123,21 @@ datasets:
     rights_note: CC BY 4.0; DOI 10.5281/zenodo.5519683; SenSys DATA 2021 DOI 10.1145/3485730.3493696.
     manual_instruction: Use the source-specific active-link-monitoring boundary; generic download is disabled.
     files: []
+  uwa_underground_farm:
+    title: LoRa Underground Farm Sensor Network
+    root_dir: uwa_underground_farm
+    access: deferred_selective
+    source_page: https://research-repository.uwa.edu.au/en/datasets/lora-underground-farm-sensor-network/
+    rights_note: >-
+      CC BY; UWA dataset DOI 10.26182/5d8036e5c4ca7 and DATA 2019 paper DOI
+      10.1145/3359427.3361912. The source is development-only unless a later independent
+      deployment boundary is established.
+    manual_instruction: >-
+      Generic download is disabled. Use only the three official Pure portal-file endpoints and
+      the source-specific boundary in configs/tasks/uwa_underground_farm_joint_boundary.yaml.
+      Do not parse values until exact local SHA-256 identities have been frozen in that boundary.
+    boundary: configs/tasks/uwa_underground_farm_joint_boundary.yaml
+    files: []
   beijing_air_quality:
     title: Beijing Multi-Site Air Quality
     root_dir: beijing_air_quality
