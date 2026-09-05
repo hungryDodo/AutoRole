@@ -178,6 +178,11 @@ self-burst state, and event censoring from report-all transport. They require re
 naive-silence and loss-label decoders to share an exact action and transport tape; the loss-label
 cell is diagnostic only. Synthetic fixtures do not reopen either Beijing evaluation range.
 
+The frozen hybrid-attribution experiment tests bind eight factor cells over eight paired seeds in
+both mechanism-select and the already-consumed audit, require exact decoder/action/transport pairing,
+and gate persistence separately under received-only and naive-silence decoding. Its default CLI is
+source- and write-free; it never opens the frozen fresh year.
+
 BattLeDIM parser tests lock nominal hydraulic-topology parsing, leak-curve onset derivation, and
 the sensor-level graph projection without opening source files. Its integration checks verify the
 hash-bound, timestamp-aligned 2018 pressure/leakage and demand/flow/tank-level files while leaving

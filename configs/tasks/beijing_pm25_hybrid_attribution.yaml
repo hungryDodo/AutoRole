@@ -1,0 +1,86 @@
+schema: autorole.beijing_pm25_hybrid_attribution
+schema_version: 1
+id: beijing_pm25_hybrid_attribution_v1
+date: "2026-09-05"
+output_json: outputs/p1r_beijing/beijing_pm25_hybrid_attribution_v1.json
+
+question: >-
+  Is the replicated local-burst result caused by strictly next-cut sensing persistence, by
+  event-triggered informative silence, or by a loss/decoder artifact?
+
+parent:
+  result: outputs/p1r_beijing/beijing_pm25_hybrid_sampling_v1.json
+  sha256: 8df73c55d3973c489f351c2c975aafdf9a223faf790ed7c2c1542c3fec2c8a04
+  decision: BEIJING_LOCAL_HYBRID_SENSING_PARETO_REPLICATED
+  selected_candidate: local_burst1__dedicated__naive_silence
+
+source:
+  dataset_id: beijing_air_quality
+  archive_relative_to_data_root: beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip
+  model_fit: ["2013-03-01T00:00:00", "2014-03-01T00:00:00"]
+  mechanism_fit: ["2014-03-01T00:00:00", "2014-09-01T00:00:00"]
+  mechanism_select: ["2014-09-01T00:00:00", "2015-03-01T00:00:00"]
+  consumed_audit: ["2015-03-01T00:00:00", "2016-03-01T00:00:00"]
+  fresh_evaluation: ["2016-03-01T00:00:00", "2017-03-01T00:00:00"]
+  fresh_evaluation_reopened: false
+
+task:
+  target: one_hour_ahead_normalized_pm25_at_every_observed_target_station
+  model: train_fitted_full_VAR1_Kalman
+  event_trigger_rate: 0.25
+  pm25_quantum_ug_m3: 0.1
+  local_burst_cut: current_local_event_changes_own_activity_from_next_ordinal_only
+  inactive_current_values_visible_to_policy: false
+
+model:
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 1.0e-6
+
+actions:
+  threshold_source: parent_local_burst1_fit_calibration
+  sensing_states: [periodic3_no_burst, local_burst1]
+  reporting_modes: [report_all, event]
+  event_decoders: [received_only, naive_silence, loss_label_oracle]
+  report_all_decoder: received_only
+  expected_arms: 8
+  expected_rows_per_range: 64
+
+arms:
+  - periodic3_report_all__received_only
+  - periodic3_event_no_burst__received_only
+  - periodic3_event_no_burst__naive_silence
+  - periodic3_event_no_burst__loss_label_oracle
+  - local_burst1_event__received_only
+  - local_burst1_event__naive_silence
+  - local_burst1_event__loss_label_oracle
+  - local_burst1_report_all__received_only
+
+transport:
+  evidence_class: aggregate_iid_direct_star_not_native_radio
+  attempt_success_probability: 0.9
+  maximum_retries: 1
+  transport_seeds: [2026090501, 2026090502, 2026090503, 2026090504, 2026090505, 2026090506, 2026090507, 2026090508]
+  outcome_namespace: beijing_pm25_hybrid_attribution_v1
+  frame_overhead_bytes: 9
+  measurement_payload_bytes: 2
+  status_payload_bytes: 1
+  ack_frame_bytes: 4
+
+decision:
+  minimum_persistence_mse_gain: 0.15
+  minimum_positive_transport_seeds: 6
+  minimum_positive_days_fraction: 0.6666666666666666
+  require_seed_and_daily_bootstrap_lower_above_zero: true
+  require_received_only_and_naive_silence_both_pass: true
+  loss_label_oracle_admission_eligible: false
+  interpretation: >-
+    Passing supports strictly next-cut local sensing persistence as a mechanism and opens one
+    fit-only persistence-hazard successor. It does not make the existing fixed burst globally
+    dominant, establish informative-silence deployability, or support a role/collaboration claim.
+
+limits:
+  mechanism_select_and_already_consumed_audit_only: true
+  no_fresh_year_reopen: true
+  no_new_threshold_or_dwell_selection: true
+  no_native_radio_airtime_energy_role_learner_firmware_hardware_deployment_or_ui_claim: true
