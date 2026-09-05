@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T23:44:15-07:00"
+updated_at: "2026-09-05T00:01:21-07:00"
 status: ACTIVE
-phase: P1R_TASK_ALIGNED_INDEX_AND_COORDINATION_DIAGNOSIS
+phase: P1R_SELECTOR_DECODER_ATTRIBUTION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: aae1eac7109d39146eb71b0d1dd331c75c9c1c65
+head_at_state_update: 715652d1e6f87229f4835ffe15597a32609b640d
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -13,12 +13,12 @@ active_goal: >-
 
 active_thesis: >-
   There is reproducible value in allocating reports from causal local information, but the
-  current Intel mechanism is not yet regime-robust or system-Pareto. Exact per-source budget
-  matching showed that simply mixing local innovation with no-feedback receiver risk lowers work
-  but does not align with full-field error or persistent error age. The next discriminator is a
-  task-aligned, source-whitened marginal-value index together with a privileged fixed-budget
-  coordination ceiling: this separates a bad score from missing distributed coordination before
-  any new MAC or feedback path is built. Indoor LAB2 stays unopened; role, native-radio, energy,
+  There is reproducible value in causal event allocation, but the Intel selector and estimator
+  effects were not fully crossed. On the identical H12 action/transport trace, a full Kalman decoder
+  sharply outperformed the diagonal decoder used by the latest receiver-policy comparison. The
+  immediate discriminator is therefore a whole-arm selector-by-decoder factorial, not another
+  sender score or MAC. Only after choosing the strongest matched estimator/reference may receiver
+  state or coordination be revisited. Indoor LAB2 stays unopened; role, native-radio, energy,
   firmware, hardware, deployment, and UI claims stay inactive.
 
 operating_method:
@@ -127,6 +127,18 @@ latest_bounded_diagnostic:
     and stable work reductions rule out the budget fitter as the primary failure. A single convex
     local/risk score is task-misaligned, while expected-PRR no-feedback belief cannot track realized
     delivery. Do not tune alpha or formalize this failed family.
+  decoder_mismatch:
+    comparison: Same H12 action trace and keyed transport outcomes; full versus diagonal decoder.
+    diagonal_full_mse: 0.0464810
+    full_full_mse: 0.0294115
+    relative_mse_gain: 0.3672
+    positive_seeds: 8
+    seeds_total: 8
+    seed_bootstrap_95: [0.3074, 0.4262]
+    q90_weighted_gain: 0.5481
+    mean_age_gain: 0.5499
+    decision: RUN_MATCHED_SELECTOR_DECODER_FACTORIAL
+    boundary: Five-minute mechanism-select only; in-memory diagnostic, no retained artifact.
 
 broader_evidence:
   intel:
@@ -161,53 +173,56 @@ fresh_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A source-whitened expected marginal reduction in reconstruction risk per unit path work is
-      better aligned with the full-field task than raw local innovation or receiver-risk mixtures.
+      H12 with the full Kalman decoder is the strongest current work-feasible whole-arm reference,
+      and some previously reported sender-policy headroom was a decoder mismatch.
     smallest_test: >-
-      Compare H12, per-source-whitened innovation, and one task-aligned marginal-value/work index on
-      the same five-minute mechanism-select blocks, with identical decoder, reports, and transport.
+      Cross periodic, joint expected-value, joint H12, and receiver mixture with full/diagonal
+      decoders on the same traces, eight transport seeds, q90 primary, age/MSE guards, and work.
   - rank: 2
     hypothesis: >-
-      If a same-cut centralized fixed-budget top-K ceiling succeeds while legal per-node decisions
-      fail, coordination rather than score construction is the dominant missing mechanism.
+      Receiver-belief allocation retains value under the matched full decoder and therefore merits
+      a later dynamic receiver-state or delayed-feedback successor.
     smallest_test: >-
-      Add one explicitly privileged and admission-ineligible top-K action trace using the identical
-      marginal index and report/path-work budget; decompose task-score and coordination gaps.
+      Compare the identical receiver-mixture action/transport trace under full and diagonal decode,
+      then compare each whole arm to the newly selected reference without metric stitching.
   - rank: 3
     hypothesis: >-
-      If the ceiling is positive but the legal local arm is not, a short fit-frozen distributed
-      contention/token mechanism can recover coordination value without free score aggregation.
+      If the mixture still fails, a dynamic receiver-posterior teacher can diagnose whether the
+      residual gap is receiver-state information or a saturated task before any legal MAC is built.
     smallest_test: >-
-      Only after a positive ceiling, compare a keyed rotating-priority hard-token arm with exact
-      TX/RX/listen/collision accounting; otherwise stop Intel mechanism tuning and revisit the task.
+      Only after the factorial, compare an ineligible exact receiver-state teacher with the best
+      full-decoder whole arm on the same design boundary; no threshold or alpha sweep.
 
 current_experiment:
-  id: intel-task-aligned-index-coordination-gap
-  stage: ROOT_CAUSE_DESIGN
+  id: intel-selector-decoder-attribution-v2
+  stage: IMPLEMENTATION_AND_FOCUSED_VALIDATION
   information_set: >-
-    Legal arms use own current/history, own transmissions, public fit-only dynamics, directed PRR,
-    and path work. The diagnostic ceiling may union same-cut per-node scores, is explicitly
-    privileged/admission-ineligible, and never accesses unselected values, future values, realized
-    delivery, consumed-audit fitting, or unopened source values.
+    Each selector retains its existing legal information set and freezes actions before transport.
+    Full and diagonal decoders receive the identical delivered trace; no decoder affects actions,
+    packet outcomes, current unselected values, or any future/consumed/unopened value.
   controls:
     - periodic_k4__diagonal
+    - periodic_k4__full
+    - event_r20_joint_expected_value__diagonal
+    - event_r20_joint_expected_value__full
     - event_r20_joint_expected_value_h12__diagonal
+    - event_r20_joint_expected_value_h12__full
     - event_r20_receiver_mixture_budgeted__diagonal
+    - event_r20_receiver_mixture_budgeted__full
   primary_metrics:
-    - full_field_mse
-    - pre_update_full_field_mse
+    - next_bin_full_field_mse_after_current_report_update
     - fit_q90_age_weighted_excess
     - mean_material_error_age
     - requested_and_transport_work_vector
     - maximum_node_tx_bytes
   maximum_pilot_cost: >-
-    At most three new score/coordination arms, five-minute fit/mechanism-select only, eight paired
-    design seeds; no consumed audit, fresh values, held deployment, learner, firmware, hardware,
-    PPK2, or UI implementation.
+    Four selectors by two decoders, five-minute mechanism-select only, eight paired design seeds;
+    no consumed audit, new selector fitting, fresh values, held deployment, learner, firmware,
+    hardware, PPK2, or UI implementation.
   expected_decision: >-
-    A failed centralized ceiling rejects the score/task formulation. A positive ceiling with failed
-    legal arms identifies coordination as the next target. Only stable task and block gains with
-    nonincreasing work justify a legal contention successor.
+    Select the strongest whole arm using the frozen q90-primary rule with age/MSE/work guards. If
+    H12-full is strongest, reinterpret prior diagonal comparisons and test the receiver mixture only
+    against that full reference; otherwise record metric divergence before choosing a successor.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -229,18 +244,18 @@ evidence_index:
   declared_unique_artifact_bytes: 476472465
 
 research_queries:
-  - Task-aligned marginal value of information for spatial remote estimation under packet loss.
-  - Distributed fixed-budget index contention without free same-cut score aggregation.
+  - Matched estimator-selector evaluation for event-triggered spatial remote estimation.
+  - Dynamic receiver-posterior value of information under lossy multihop delivery.
   - Time-block robust selection of discrete sensing policies under temporal distribution shift.
 
 hard_blockers: []
 independent_work_available:
-  - task_aligned_index_and_centralized_coordination_ceiling
-  - legal_low_overhead_contention_only_if_ceiling_is_positive
+  - matched_selector_decoder_factorial
+  - receiver_state_teacher_only_after_factorial
   - external_source_readiness_without_opening_LAB2
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Define and test a fit-only source-whitened marginal reconstruction-value score; run it beside an
-  explicitly privileged fixed-budget top-K coordination ceiling on the five-minute mechanism-select
-  boundary. Use the gap to decide whether to implement legal contention or reject this Intel route.
+  Implement and run the four-selector by two-decoder five-minute mechanism-select factorial with
+  exact action, transport, denominator, and work equality inside each decoder pair. Re-select the
+  strongest whole-arm reference under the frozen q90-primary rule before any new policy work.

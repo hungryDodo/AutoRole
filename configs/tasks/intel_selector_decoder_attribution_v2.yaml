@@ -1,0 +1,75 @@
+schema: autorole.intel_selector_decoder_attribution
+schema_version: 2
+id: intel_selector_decoder_attribution_v2
+date: "2026-09-05"
+output_json: outputs/p1r_intel/intel_selector_decoder_attribution_v2.json
+
+question: >-
+  When each Intel reporting policy keeps exactly the same causal action and keyed
+  aggregate-IID transport trace, how much of the apparent policy effect is instead
+  caused by choosing a diagonal rather than full spatial Kalman decoder?
+
+inputs:
+  source_config: configs/tasks/intel_event_load_feedback_frontier.yaml
+  trace_recipe_config: configs/tasks/intel_event_expected_value_frontier.yaml
+  context_evidence_id: autorole-p1r-intel-receiver-belief-feedback-factorial-v1-20260904
+  horizon_minutes: 5
+  fit_intervals: [model_fit, trigger_fit]
+  scored_interval: mechanism_select
+  forbidden_intervals: [consumed_audit]
+
+matrix:
+  source_trace_ids:
+    - periodic_k4
+    - event_r20_joint_expected_value
+    - event_r20_joint_expected_value_h12
+    - event_r20_receiver_mixture_budgeted
+  decoders: [full, diagonal]
+  transport_seeds:
+    [2026090401, 2026090402, 2026090403, 2026090404,
+     2026090405, 2026090406, 2026090407, 2026090408]
+  aggregate_iid_rows: 64
+  include_one_seed_independent_no_loss_pair_per_source: true
+  no_loss_rows: 8
+
+receiver_mixture:
+  mode: bounded_mixture
+  maximum_hypotheses: 4
+  threshold_grid_quantiles: 97
+  budget_reference: periodic_k4
+  task_labels_used_for_fit: false
+  realized_transport_outcomes_used_for_actions: false
+
+metric:
+  primary: fit_q90_mean_age_weighted_excess_c_steps
+  guards: [mean_material_age_all_observed_steps, full_field_mse]
+  fit_tolerance_quantile: 0.90
+  paired_block_hours: 4
+  bootstrap_replicates: 4000
+  bootstrap_seed: 20260905
+
+selection:
+  control_sources:
+    - periodic_k4
+    - event_r20_joint_expected_value
+    - event_r20_joint_expected_value_h12
+  candidate_source: event_r20_receiver_mixture_budgeted
+  work_feasibility_reference: periodic_k4
+  control_choice_order: [primary, mean_age, full_mse, requested_reports, source_trace_id]
+  minimum_primary_gain: 0.15
+  require_mean_age_nonincrease: true
+  require_full_mse_nonincrease: true
+  minimum_positive_seeds_of_8: 6
+  require_positive_seed_bootstrap_lower_95: true
+  minimum_positive_blocks_of_21: 14
+  require_network_work_deadline_and_p95_nonincrease: true
+  whole_arm_no_selector_decoder_or_metric_stitching: true
+
+boundaries:
+  every_decoder_pair_has_exact_action_transport_delivery_work_and_denominator: true
+  actions_freeze_before_same_step_transport: true
+  full_decoder_is_sink_side_and_not_free_compute_admission_evidence: true
+  aggregate_iid_connectivity_is_not_native_packet_or_contention_trace: true
+  design_diagnostic_does_not_open_or_select_on_consumed_audit: true
+  no_fresh_held_learner_role_energy_firmware_hardware_or_ui_claim: true
+  numerical_threads: 1

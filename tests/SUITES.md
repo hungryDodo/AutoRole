@@ -662,3 +662,8 @@ uses synthetic fixtures only; consumed-data pilots and factorials remain explici
 The companion receiver-belief factorial unit test freezes the bounded candidate/control roster,
 whole-arm selection, fail-closed scoring, exact parent-row projection, and a source-free,
 non-writing CLI. The 288-row consumed-data matrix is never run by the test suite.
+
+The Intel selector-decoder v2 tests pair full and diagonal Kalman decoders on exact frozen action,
+semantic-packet, delivered-mask, transport, work, and denominator traces. The formal matrix is a
+five-minute mechanism-select diagnostic; unit tests use synthetic fixtures and a source-free dry
+runner, and never open consumed-audit data or execute the scientific matrix.

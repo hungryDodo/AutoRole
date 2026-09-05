@@ -136,6 +136,8 @@ UNIT_TESTS := \
 	tests/test_intel_material_risk_safety_factorial.py \
 	tests/test_intel_receiver_belief.py \
 	tests/test_intel_receiver_belief_factorial.py \
+	tests/test_intel_selector_decoder_attribution.py \
+	tests/test_intel_selector_decoder_experiment.py \
 	tests/test_export.py \
 	tests/test_fog_star.py \
 	tests/test_fogstar_event_opportunity.py \
