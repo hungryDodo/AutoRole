@@ -16,6 +16,7 @@ UNIT_TESTS := \
 	tests/test_beijing_pm25_loss.py \
 	tests/test_beijing_pm25_loss_sensitivity.py \
 	tests/test_beijing_pm25_loss_replication.py \
+	tests/test_beijing_pm25_loss_fresh.py \
 	tests/test_indoor_spatial_patterns_source.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \

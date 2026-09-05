@@ -136,6 +136,10 @@ The Beijing loss-replication tests freeze the selected one-retry mechanism on th
 2015 audit with no reselection, and keep the 2016--2017 reserve closed. The default CLI remains
 source- and write-free; passing can support only aggregate-loss replication, not native radio.
 
+The Beijing fresh-loss tests freeze a one-shot March-2016--March-2017 evaluation before any source
+read and keep its default CLI source-free. The candidate, controls, seeds, loss condition, metrics
+and gates are inherited without tuning; even a pass remains aggregate-loss rather than radio proof.
+
 BattLeDIM parser tests lock nominal hydraulic-topology parsing, leak-curve onset derivation, and
 the sensor-level graph projection without opening source files. Its integration checks verify the
 hash-bound, timestamp-aligned 2018 pressure/leakage and demand/flow/tank-level files while leaving

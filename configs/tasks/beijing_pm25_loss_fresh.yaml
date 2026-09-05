@@ -1,0 +1,70 @@
+schema: autorole.beijing_pm25_loss_fresh
+schema_version: 1
+id: beijing_pm25_loss_fresh_v1
+date: "2026-09-05"
+output_json: outputs/p1r_beijing/beijing_pm25_loss_fresh_v1.json
+
+question: >-
+  Does the fully frozen p=0.9 one-retry shared-r25 mechanism transfer to the unopened March-2016--
+  March-2017 temporal reserve, against paired lossy periodic and the reliable covariance-probe/grant
+  incumbent, without fitting, selection or tuning on that year?
+
+selection_parent:
+  result: outputs/p1r_beijing/beijing_pm25_loss_replication_v1.json
+  sha256: 2f57a8dc692679531783336b6ca5cf889204ed11ebd4c7fd0c27397d3d27d87d
+  decision: BEIJING_ONE_RETRY_CONSUMED_REPLICATION_SUPPORTED
+
+source:
+  dataset_id: beijing_air_quality
+  archive_relative_to_data_root: beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip
+  model_fit: ["2013-03-01T00:00:00", "2014-03-01T00:00:00"]
+  mechanism_fit: ["2014-03-01T00:00:00", "2014-09-01T00:00:00"]
+  fresh_evaluation: ["2016-03-01T00:00:00", "2017-03-01T00:00:00"]
+  fresh_evaluation_opened_before_this_run: false
+
+task:
+  target: one_hour_ahead_normalized_pm25_at_every_observed_target_station
+  all_available_nodes_sense_each_hour: true
+  trigger_rate: 0.25
+  sink_estimator: inherited_train_fitted_full_VAR1_Kalman
+  pm25_quantum_ug_m3: 0.1
+
+model:
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 1.0e-6
+
+loss:
+  evidence_class: aggregate_iid_direct_link_sensitivity_not_native_radio
+  attempt_success_probability: 0.9
+  max_retries: 1
+  transport_seeds: [2026090501, 2026090502, 2026090503, 2026090504, 2026090505, 2026090506, 2026090507, 2026090508]
+  outcome_namespace: beijing_pm25_loss_v1_mechanism_select
+  frame_overhead_bytes: 9
+  measurement_payload_bytes: 2
+  status_payload_bytes: 1
+  ack_frame_bytes: 4
+
+matrix:
+  reference: periodic_k3_received_only
+  event_decoders: [naive_silence, received_only, loss_label_oracle]
+  selected_candidate: shared_r25_naive_silence
+  reliable_controls: [shared_r25_status_slots, covariance_available_k3_probe_grant]
+  expected_loss_rows: 32
+  same_event_action_and_transport_tape_across_decoders: true
+
+decision:
+  minimum_candidate_gain_over_periodic: 0.15
+  minimum_candidate_gain_over_reliable_covariance_incumbent: 0.15
+  maximum_candidate_mse_degradation_from_reliable_event: 0.05
+  minimum_retention_of_oracle_gain: 0.80
+  minimum_positive_transport_seeds: 6
+  require_paired_seed_bootstrap_lower_above_zero: true
+  require_paired_daily_bootstrap_lower_above_zero: true
+  require_total_tx_rx_listener_and_maximum_node_tx_not_above_reliable_incumbent: true
+
+limits:
+  one_shot_fresh_temporal_evaluation: true
+  no_fit_selection_tuning_or_rerun_on_fresh_values: true
+  no_native_radio_energy_role_learner_firmware_hardware_or_deployment_claim: true
+
