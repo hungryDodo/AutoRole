@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T09:45:00-07:00"
+updated_at: "2026-09-05T13:24:32.655276+00:00"
 status: ACTIVE
 phase: P1R_NATIVE_LINK_AND_LOCAL_DEPLOYMENT_BRIDGE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 4d163981593d178479db60561ef02c5ade14d3f4
+head_at_state_update: cf72b75fd97643e3bb4478078577b90621b322e5
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,29 +12,16 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  The strongest unclosed mechanism is now Beijing PM2.5 event reporting, not another Intel selector.
-  On consumed 2015 data the frozen shared-r25 access arm improved full-field MSE by 31.0287% and
-  unreported-cell MSE by 62.1548% while reducing TX/RX bytes by about 80.9%/89.0% against the
-  strongest reliable-star reference. Informative silence contributed 24.4955% at identical actions
-  and work, whereas explicit native-missing status contributed only 2.8816%. This points to a sharp
-  unresolved receiver-state question: under packet loss, an absent frame can mean a true silent
-  event, a missing sensor read, or a lost measurement/status frame. A frozen 64-row pilot held the
-  trigger, action budget, decoder, source split and task fixed. Without retry the privileged oracle
-  improved 18.58% over naive silence; one paid retry then closed 93.26% of that gap and retained
-  96.84% of the oracle gain over periodic. A no-tuning replication on the already-consumed 2015
-  audit then retained a 36.53% MSE gain, positive seed/day intervals, and 94.65% of oracle gain.
-  Relative to the reliable selected probe/grant incumbent it improved MSE 28.34% while using
-  27.9%/14.8%/57.2%/17.4% of total-TX/total-RX/listener/max-node work. The mechanism is now frozen
-  for one opening of the 2016--2017 temporal reserve. That one-shot fresh evaluation passed with a
-  37.98% MSE gain over paired periodic, 32.49% over the reliable probe/grant incumbent, positive
-  seed/day intervals, and only 2.03% degradation from reliable event replay. Across design,
-  consumed replication and fresh temporal evaluation the mechanism is stable. The remaining first-
-  order gap is external/system validity: Beijing city stations are not a local homogeneous WSN and
-  the round-trip loss model is aggregate IID. SensorScope Genepi development data was rejected as
-  the immediate fixed-K route: periodic spatial coverage beat covariance, oldest, availability-risk
-  and even a current-availability oracle, so station availability was not the root cause. Grand St.
-  Bernard and Indoor LAB2 remain unopened. Native-radio, role, energy, firmware, hardware,
-  deployment and UI claims remain inactive.
+  Beijing event reporting remains the strongest fresh temporal task result, but it lacks a local
+  native-radio deployment. ChirpBox now supplies a co-located 21-node outdoor LoRa graph with real
+  measured K4 probe actions. Its first selector-decoder factorial found stable action-space
+  opportunity: current-matrix MSE and route-greedy oracles beat the strongest matched legal arms by
+  30.37% and 66.92%, both in 11/11 chronological blocks. Existing causal approximations did not
+  recover this opportunity: fit-selected innovation times sqrt(age) gained only 2.05%, and an
+  independent-Gaussian route-VoI selector lost 5.45%. Full residual covariance overfit and fit-only
+  selection collapsed to the diagonal endpoint. The next route is therefore structured low-rank
+  temporal graph-state estimation plus route-aware coverage, with selectors and decoders factored;
+  not temperature tuning, scalar age tuning, or opening later ChirpBox ranges.
 
 operating_method:
   parallel_mechanisms: >-
@@ -48,33 +35,36 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: BEIJING_ONE_RETRY_FRESH_TEMPORAL_SUPPORTED
+  status: CHIRPBOX_ACTION_OPPORTUNITY_BUT_CAUSAL_MECHANISMS_NOT_SUPPORTED
   evidence:
-    id: autorole-p1r-beijing-pm25-loss-fresh-v1-20260905
-    raw: outputs/p1r_beijing/beijing_pm25_loss_fresh_v1.json
-    raw_sha256: b974244f7e6e5bd15a6f8955c291660b81c662b6b07ef911c306380d43eaea44
-    size_bytes: 81435
-    execution_commit: 91b5ce40218195a98f5cb6091998e2f799ffd26e
-    rows: 32
-    horizon_hours: 1
-    phase: mechanism_select
-    paired_transport_seeds: 8
-  one_retry_naive:
-    mse: 0.061353626
-    gain_vs_periodic: 0.379839
-    oracle_gain_retained: 0.976407
-    reliable_event_mse_degradation: 0.020311
-    robustness: {positive_seeds: 8, seed_bootstrap_95: [0.377383, 0.382343], positive_days: 268, days: 365, daily_bootstrap_95: [0.354092, 0.400913]}
-  conservative_vs_reliable_selected_incumbent:
-    mse_gain: 0.324899
-    work_ratios: {total_tx: 0.292885, total_rx: 0.155815, listener: 0.578087, maximum_node_tx: 0.185634}
+    id: autorole-p1r-chirpbox-active-monitoring-root-cause-v1-20260905
+    raw: outputs/p1r_chirpbox/chirpbox_active_monitoring_root_cause_v1.json
+    raw_sha256: 728da6238136e73e16c8bea7eaa8ac8c20ffdae8569a3855c01c31e02fb712d4
+    size_bytes: 100579
+    execution_commit: cf72b75fd97643e3bb4478078577b90621b322e5
+    rows: 27
+    fit_steps: 294
+    mechanism_select_steps: 241
+  opportunity:
+    mse_oracle_gain: 0.303746
+    mse_blocks: 11/11
+    mse_bootstrap_95: [0.283533, 0.322386]
+    route_oracle_gain: 0.669228
+    route_blocks: 11/11
+    route_bootstrap_95: [0.642184, 0.694317]
+  legal_candidates:
+    fit_selected_age_exponent: 0.5
+    sqrt_age_mse_gain: 0.020457
+    sqrt_age_bootstrap_95: [-0.051482, 0.083905]
+    route_voi_gain: -0.054528
+    spatial_covariance_selected_shrinkage: 1.0
   root_causes:
-    - Shared event reporting and one-retry disambiguation transfer across an untouched temporal year.
-    - Informative silence remains essential: received-only gain was 20.44% versus candidate 37.98%.
-    - Candidate TX/RX are near paired periodic, but listener and max-node work remain higher.
-    - Task and counted work beat the reliable probe/grant incumbent on the fresh temporal interval.
-    - Beijing's station geometry and synthetic IID loss do not establish a local radio deployment.
-    - Aggregate-IID round-trip success is sensitivity, not native packet, contention, airtime or energy evidence.
+    - Action opportunity is strong for both matrix reconstruction and routing, but their optimal actions differ.
+    - Selector-decoder coupling previously obscured the hold-MSE versus AR-route tradeoff.
+    - Last measured innovation is useful, while linear age multiplication dilutes it.
+    - Lagged node temperature and temperature delta do not predict current column reconstruction error.
+    - Independent Gaussian route uncertainty concentrates probes on the wrong columns.
+    - Later July replication and August-September evaluation remain unopened.
 
 prior_diagnostics:
   receiver_h12_covariance_pilot: >-
@@ -183,56 +173,54 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      ChirpBox can support a genuine co-located active link-monitoring task: local environmental
-      history may identify which measured transmitter rows are worth probing as the directed radio
-      graph changes, without synthesizing packet outcomes or mixing unrelated deployments.
+      A low-rank temporal graph-state model can regularize the 420-link posterior that the dense
+      residual covariance overfit, improving both reconstruction and the state used for selection.
     smallest_test: >-
-      Acquire the pinned CSV after committing its chronological boundary, profile only fit/select at
-      fixed SF7/480 MHz, and compare fit-static, cyclic, oldest, causal covariance and a current-matrix
-      action oracle at exactly four measured 20-packet transmitter columns.
+      Fit ranks and observation ridge only on the chronological 70/30 fit split, freeze each K4
+      action trace once, and compare low-rank residual decoding with diagonal AR on mechanism-select.
   - rank: 2
     hypothesis: >-
-      UWA's co-located soil/environment and LoRa records may provide a smaller external bridge if its
-      five transmitters expose timestamp-aligned packet/link outcomes and node identity.
+      Route-aware selection needs an explicit coverage/freshness constraint: pure Gaussian VoI
+      over-concentrates probes even though the lagged full-state route action has useful persistence.
     smallest_test: >-
-      Inspect official file headers and acquisition metadata only; reject if the 24 sensors cannot be
-      joined causally to the five transmitter/two receiver radio records.
+      Select zero/one/two oldest columns plus causal route-VoI using fit-only selection, then test the
+      one frozen recipe against cyclic and the route oracle with identical AR decoding and K4 work.
   - rank: 3
     hypothesis: >-
-      A cross-source FlockLab replay is scientifically weaker and should be used only if no co-located
-      task survives; prior FlockLab dynamic-link families are already closed rather than untested.
+      If structured state and route coverage both fail, the remaining oracle gap is dominated by
+      same-cut unpredictable link change; a different task/source is preferable to learner scaling.
     smallest_test: >-
-      Do not run another selector. Retain existing native-packet results only as a burst/listening
-      boundary and make any future task-link product explicitly counterfactual.
+      Close ChirpBox without opening later ranges and preflight the small UWA joint task/link source;
+      do not revive FlockLab selector families or use current/post-action temperature as a feature.
 
 current_experiment:
-  id: chirpbox-active-link-monitoring-opportunity-v1
-  stage: FIT_SELECT_ROOT_CAUSE_AND_CAUSAL_SELECTOR_REWORK
+  id: chirpbox-low-rank-state-and-route-coverage-v2
+  stage: BOUNDED_MECHANISM_REWORK
   information_set: >-
     The complete source is identity-verified, and only 294 fit plus 241 mechanism-select snapshots
     at the fixed PHY have been parsed. July replication and August-September chronological
     evaluation remain unopened. Current matrices and post-evaluation temperatures remain hidden
     until each action is frozen.
   controls:
-    - fit_static_k4
     - cyclic_k4
-    - oldest_column_k4
-    - causal_global_covariance_k4
+    - innovation_sqrt_age_k4
+    - diagonal_ar_decoder
   candidates:
-    - prior_local_temperature_and_incident_history_selector
-    - illegal_current_matrix_action_oracle_k4
+    - low_rank_temporal_residual_decoder
+    - route_voi_with_fit_selected_oldest_coverage
+    - privileged_current_matrix_mse_and_route_oracles
   primary_metrics:
     - full_directed_prr_mse
     - connectivity_f1_and_route_reliability_regret
     - paired_chronological_blocks
     - measured_probe_packets_and_listener_windows
   maximum_pilot_cost: >-
-    One 541 MB pinned-source acquisition and one fit/select-only profile at one fixed PHY stratum.
-    No development-replication/evaluation opening, learner, simulator, firmware or hardware.
+    One fit/select-only low-rank rank/ridge calibration and one coverage-factor matrix at the fixed
+    PHY. No development-replication/evaluation opening, learner, simulator, firmware or hardware.
   expected_decision: >-
-    Continue only if the causal selector or current-action oracle exceeds the strongest matched
-    baseline by at least 15 percent on stable chronological blocks. Otherwise reject link-matrix
-    active monitoring and move to the next co-located task rather than tuning this dataset.
+    Continue only if structured state or coverage recovers at least 15 percent against the matched
+    target-specific control with a positive paired block interval and at least 9/11 blocks. If both
+    fail, close this task before opening later ranges and move to a co-located successor.
   parent_observation: >-
     Beijing establishes temporal task generalization under an aggregate-IID sensitivity model, while
     FlockLab already closes dynamic receiver assignment on its packet-loss objective. ChirpBox is the
@@ -268,6 +256,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-chirpbox-active-monitoring-root-cause-v1-20260905
   - autorole-p1r-beijing-pm25-loss-fresh-v1-20260905
   - autorole-p1r-beijing-pm25-loss-replication-v1-20260905
   - autorole-p1r-beijing-pm25-loss-sensitivity-v1-20260905
@@ -286,10 +275,10 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 342
-  expected_unique_contract_ids: 291
-  expected_verified_artifacts: 698
-  declared_unique_artifact_bytes: 483586556
+  expected_records_after_checkpoint: 343
+  expected_unique_contract_ids: 292
+  expected_verified_artifacts: 699
+  declared_unique_artifact_bytes: 483687135
 
 research_queries:
   - Native chronological packet replay for event-triggered estimation with retries.
@@ -298,14 +287,15 @@ research_queries:
 
 hard_blockers: []
 independent_work_available:
-  - chirpbox_source_acquisition_and_fit_select_profile
-  - chirpbox_measured_action_oracle_and_strong_baselines
+  - chirpbox_low_rank_temporal_residual_decoder
+  - chirpbox_route_voi_with_fit_selected_coverage
+  - chirpbox_official_pixel_topology_provenance
   - uwa_joint_task_link_schema_preflight
   - external_source_readiness_without_opening_LAB2
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Commit the verified ChirpBox loader and matched selector/decoder baseline. Diagnose the stable
-  current-matrix oracle gap using only fit/select, then run a fit-only learned causal risk selector,
-  a temperature-ablated counterpart and simple score ablations in parallel before deciding whether
-  the unopened July replication is justified.
+  Implement low-rank temporal residual decoding and route-VoI with zero/one/two oldest coverage
+  slots as one paired fit/select matrix. Use the official map pixels only as public non-metric
+  topology provenance. Self-review the result; do not open later ChirpBox ranges unless a legal arm
+  meets the frozen block-stable threshold.
