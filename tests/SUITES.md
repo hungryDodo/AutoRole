@@ -192,6 +192,10 @@ classifier weighted by fit-only full-decoder marginal reconstruction value. A 28
 calibrates one wake cutoff under a sensing cap; strict next-cut locality and decoder-paired transport
 are locked on synthetic fixtures. They do not open consumed audit or fresh-year outcomes.
 
+The task-value-trigger experiment tests freeze both causal models beside fixed/no-burst controls and
+an ineligible useful-wake oracle over two consumed design seeds. The default runner is source-free;
+passing can only expand paired seeds/audit and cannot establish radio, role or deployment evidence.
+
 The frozen hybrid-attribution experiment tests bind eight factor cells over eight paired seeds in
 both mechanism-select and the already-consumed audit, require exact decoder/action/transport pairing,
 and gate persistence separately under received-only and naive-silence decoding. Its default CLI is

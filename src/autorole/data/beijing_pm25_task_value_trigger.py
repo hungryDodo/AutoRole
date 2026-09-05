@@ -49,6 +49,8 @@ class WakeValueModel:
     fit_brier: float
     positive_value_median: float
     mean_positive_weight: float
+    fit_task_value_positive_fraction: float
+    positive_label_nonpositive_value_fraction: float
     sha256: str
 
     def __post_init__(self) -> None:
@@ -67,6 +69,8 @@ class WakeValueModel:
             or not 0 <= self.fit_brier <= 1
             or self.positive_value_median <= 0
             or self.mean_positive_weight < 1
+            or not 0 <= self.fit_task_value_positive_fraction <= 1
+            or not 0 <= self.positive_label_nonpositive_value_fraction <= 1
             or len(self.sha256) != 64
         ):
             raise ValueError("invalid Beijing wake-value model")
@@ -289,13 +293,18 @@ def fit_wake_value_model(
         "fit_brier": float(np.mean((probabilities - labels) ** 2)),
         "positive_value_median": median,
         "mean_positive_weight": float(weights[labels == 1].mean()),
+        "fit_task_value_positive_fraction": float(np.mean(values > 0)),
+        "positive_label_nonpositive_value_fraction": float(
+            np.mean(values[labels == 1] <= 0)
+        ),
     }
     raw = json.dumps(public, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     return WakeValueModel(
         mode, tuple(map(float, coefficients)), tuple(map(float, means)),
         tuple(map(float, scales)), float(ridge), len(labels), float(labels.mean()),
         public["fit_auc"], public["fit_brier"], median,
-        public["mean_positive_weight"], hashlib.sha256(raw).hexdigest(),
+        public["mean_positive_weight"], public["fit_task_value_positive_fraction"],
+        public["positive_label_nonpositive_value_fraction"], hashlib.sha256(raw).hexdigest(),
     )
 
 
@@ -380,7 +389,15 @@ def freeze_wake_value_actions(
 def _sensing_ratios(candidate: WakeActionTrace, reference, block_steps: int) -> tuple[float, ...]:
     candidate_rows = [len(step.active) for step in candidate.steps[1:]]
     reference_rows = [len(step.active) for step in reference.steps[1:]]
-    if len(candidate_rows) != len(reference_rows) or block_steps < 2:
+    if (
+        len(candidate_rows) != len(reference_rows)
+        or block_steps < 2
+        or any(
+            (left.position, left.current_index, left.target_index)
+            != (right.position, right.current_index, right.target_index)
+            for left, right in zip(candidate.steps, reference.steps)
+        )
+    ):
         raise ValueError("wake calibration traces are not paired")
     return tuple(
         sum(candidate_rows[start:start + block_steps])
@@ -399,9 +416,10 @@ def fit_robust_wake_cutoff(
         raise ValueError("invalid wake calibration request")
     features, _, _ = _records(trace, trigger, source_actions)
     scores = np.asarray([model.score(row) for row in features])
-    cutoffs = tuple(sorted(set(map(float, np.quantile(
-        scores, np.linspace(0.05, 0.99, quantile_count),
-    ))))) + (1.0,)
+    cutoffs = tuple(sorted({
+        *map(float, np.quantile(scores, np.linspace(0.05, 0.99, quantile_count))),
+        1.0,
+    }))
     candidates = []
     for cutoff in cutoffs:
         action = freeze_wake_value_actions(

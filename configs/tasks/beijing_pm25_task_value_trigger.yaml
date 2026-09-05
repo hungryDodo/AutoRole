@@ -1,0 +1,98 @@
+schema: autorole.beijing_pm25_task_value_trigger
+schema_version: 1
+id: beijing_pm25_task_value_trigger_v1
+date: "2026-09-05"
+output_json: outputs/p1r_beijing/beijing_pm25_task_value_trigger_v1.json
+
+question: >-
+  Does stronger strictly local context, and specifically fit-only downstream reconstruction value,
+  identify useful next-cut persistence wakes better than the rejected binary hazard?
+
+parent:
+  result: outputs/p1r_beijing/beijing_pm25_persistence_hazard_v1.json
+  sha256: f44724acdb7ef4db767d772e9062059b00e38ba78721475ad3e1a55b5e7c2362
+  decision: STOP_BEIJING_PERSISTENCE_HAZARD
+
+source:
+  dataset_id: beijing_air_quality
+  archive_relative_to_data_root: beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip
+  model_fit: ["2013-03-01T00:00:00", "2014-03-01T00:00:00"]
+  mechanism_fit: ["2014-03-01T00:00:00", "2014-09-01T00:00:00"]
+  mechanism_select: ["2014-09-01T00:00:00", "2015-03-01T00:00:00"]
+  consumed_audit: ["2015-03-01T00:00:00", "2016-03-01T00:00:00"]
+  fresh_evaluation: ["2016-03-01T00:00:00", "2017-03-01T00:00:00"]
+  consumed_audit_reopened: false
+  fresh_evaluation_reopened: false
+
+task:
+  target: one_hour_ahead_normalized_pm25_at_every_observed_target_station
+  model: train_fitted_full_VAR1_Kalman
+  event_trigger_rate: 0.25
+  pm25_quantum_ug_m3: 0.1
+  local_cut: current_local_event_changes_only_own_next_ordinal_activity
+
+model:
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 1.0e-6
+
+wake_models:
+  modes: [contextual_report, task_value_weighted]
+  fit_range: mechanism_fit
+  source_policy: local_burst1
+  ridge: 0.05
+  run_cap: 4
+  nonreport_age_cap: 24
+  features: [log_event_severity, signed_sqrt_event_severity, prior_report_run, intervening_nonreport_age, current_normalized_pm25, last_reported_normalized_pm25, hour_sin, hour_cos, day_of_year_sin, day_of_year_cos, station_0_to_10_one_hot]
+  task_value_label: reliable_full_decoder_leave_one_report_out_next_target_sse_reduction
+  task_value_positive_weight: one_plus_nonnegative_value_over_positive_median_capped_at_10
+  actor_sees_task_value_or_future_report: false
+
+calibration:
+  range: mechanism_fit
+  sensing_ratio_cap_per_block: 0.85
+  block_steps: 672
+  candidate_score_quantiles: 100
+  quantile_interval: [0.05, 0.99]
+  include_no_wake_cutoff: true
+  tie_break: [closest_overall_ratio_to_cap, lower_cutoff]
+
+matrix:
+  action_families: [periodic3_event_no_burst, local_burst1_fixed, future_next_report_oracle, contextual_report_wake, task_value_weighted_wake]
+  decoders: [received_only, naive_silence]
+  expected_rows: 20
+
+transport:
+  evidence_class: aggregate_iid_direct_star_not_native_radio
+  attempt_success_probability: 0.9
+  maximum_retries: 1
+  transport_seeds: [2026090501, 2026090502]
+  outcome_namespace: beijing_pm25_task_value_trigger_v1
+  frame_overhead_bytes: 9
+  measurement_payload_bytes: 2
+  status_payload_bytes: 1
+  ack_frame_bytes: 4
+
+decision:
+  minimum_fraction_of_fixed_burst_gain: 0.8
+  maximum_sensing_ratio_to_fixed_burst: 0.85
+  require_all_communication_axes_not_above_fixed_burst: true
+  require_both_decoders: true
+  candidate_tie_break: [highest_minimum_retained_gain_fraction, lower_sensing, arm_id]
+  expand_transport_seeds_on_pass: 8
+
+literature_basis:
+  - title: Scheduling networked state estimators based on Value of Information
+    doi: 10.1016/j.automatica.2019.108578
+    use: rank information by downstream estimation benefit without inheriting decoupled-system guarantees
+  - title: Event-Based Sensor Data Scheduling - Trade-Off Between Communication Rate and Estimation Quality
+    url: https://people.kth.se/~kallej/papers/event-triggered_tac13_scheduling.pdf
+    use: keep sensing or transmission rate explicit alongside estimation quality
+
+limits:
+  mechanism_select_two_seed_pilot_only: true
+  future_next_report_oracle_admission_eligible: false
+  no_consumed_audit_reopen: true
+  no_fresh_year_reopen: true
+  no_selection_fit_or_cutoff_recalibration: true
+  no_native_radio_airtime_energy_role_collaboration_learner_firmware_hardware_deployment_or_ui_claim: true

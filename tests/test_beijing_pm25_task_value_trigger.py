@@ -43,6 +43,8 @@ def test_models_are_deterministic_fit_only_and_bind_task_value() -> None:
     assert context.mean_positive_weight == 1.0
     assert task.mean_positive_weight > 1.0
     assert task.positive_value_median > 0
+    assert 0 < task.fit_task_value_positive_fraction < task.fit_positive_fraction
+    assert 0 < task.positive_label_nonpositive_value_fraction < 1
     assert context.sha256 != task.sha256
     assert fit_wake_value_model(
         trace, trigger, _model(), source, mode="task_value_weighted",
@@ -151,6 +153,16 @@ def test_invalid_model_calibration_and_action_requests_fail_closed() -> None:
             trace, trigger, models["contextual_report"], source,
             trace.timestamps[45], trace.timestamps[90], threshold_scale=0.2,
             sensing_ratio_cap=1.0,
+        )
+    shifted = freeze_hybrid_actions(
+        trace, trigger, _graph(), trace.timestamps[90], trace.timestamps[135],
+        policy="local_burst1", threshold_scale=0.2,
+    )
+    with pytest.raises(ValueError, match="not paired"):
+        fit_robust_wake_cutoff(
+            trace, trigger, models["contextual_report"], shifted,
+            trace.timestamps[45], trace.timestamps[90], threshold_scale=0.2,
+            sensing_ratio_cap=0.85, block_steps=10, quantile_count=20,
         )
     with pytest.raises(ValueError, match="action request"):
         freeze_wake_value_actions(
