@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T00:33:12-07:00"
+updated_at: "2026-09-05T01:19:13-07:00"
 status: ACTIVE
-phase: P1R_DYNAMIC_RECEIVER_STATE_TEACHER
+phase: P1R_PAID_DELAYED_RECEIPT_PILOT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 56fda93b8d7f962974034b95b1717c53293292be
+head_at_state_update: 0068d12cf7fd2bde327fc8a8e24694ff90069ad0
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,16 +12,15 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  Five-minute Intel data supports a real average-reconstruction benefit from causal report
-  allocation, but not yet a Pareto system result. Exact selector-by-decoder attribution changed the
-  strongest reference to joint-H12 plus the full Kalman decoder. That arm lowers MSE and mean q90
-  material cost versus periodic-full while worsening persistent material age, and the receiver
-  mixture loses to it on all three task metrics. The next discriminator is a privileged dynamic
-  receiver-state teacher: determine whether exact delivered-history/posterior state can remove the
-  coverage-age tradeoff under the same report/path-work envelope. A positive ceiling motivates a
-  paid delayed-receipt successor; a negative ceiling triggers an objective/task or source pivot.
-  Indoor LAB2 stays unopened; role, native-radio, energy, firmware, hardware, deployment, and UI
-  claims stay inactive.
+  Five-minute Intel data supports a real causal report-allocation opportunity but not yet a system
+  Pareto result. H12 plus full Kalman decoding remains the strongest deployable sensitivity control
+  and trades reconstruction/tail amplitude against persistent material age. A matched privileged
+  matrix now isolates exact prior sink delivery/posterior state as a large missing information
+  source: exact dynamic selection beats both H12-full and the same globally coordinated no-feedback
+  teacher on MSE, q90 weighted excess, and age in every seed and chronological block. The next route
+  is therefore a paid, delayed application-receipt pilot that removes exact/global privileges and
+  accounts for reverse-path TX/RX/listen/failure/latency. Indoor LAB2 remains unopened; native-radio,
+  role, energy, firmware, hardware, deployment, and UI claims remain inactive.
 
 operating_method:
   parallel_mechanisms: >-
@@ -35,98 +34,51 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: INTEL_DECODER_EFFECT_REORDERS_REFERENCE_RECEIVER_MIXTURE_NOT_SUPPORTED
+  status: INTEL_EXACT_RECEIVER_STATE_CEILING_SUPPORTS_PAID_FEEDBACK_PILOT
   evidence:
-    id: autorole-p1r-intel-selector-decoder-attribution-v2-20260905
-    raw: outputs/p1r_intel/intel_selector_decoder_attribution_v2.json
-    raw_sha256: 06b44d7a9bdcfe9101c2b950586acdf9203b870a18f4e791eaa9f8acb448c9f7
-    size_bytes: 1375253
-    execution_commit: 56fda93b8d7f962974034b95b1717c53293292be
-    rows: 64
+    id: autorole-p1r-intel-dynamic-receiver-teacher-v1-20260905
+    raw: outputs/p1r_intel/intel_dynamic_receiver_teacher_v1.json
+    raw_sha256: 5a23e410ee7b31721a4b4ad3a64656d149ee7a34845b895d85d70a89fed34025
+    size_bytes: 780101
+    execution_commit: 0068d12cf7fd2bde327fc8a8e24694ff90069ad0
+    rows: 40
     horizon_minutes: 5
     phase: mechanism_select
     paired_transport_seeds: 8
-  frozen_reference:
-    five_minutes: event_r20_joint_expected_value_h12__full
-  decoder_effect_mean_gains:
-    periodic_full_vs_diagonal: {mse: 0.49491, q90_weighted: 0.48166, mean_age: 0.44792}
-    joint_full_vs_diagonal: {mse: 0.17600, q90_weighted: 0.32592, mean_age: 0.42885}
-    h12_full_vs_diagonal: {mse: 0.36723, q90_weighted: 0.54811, mean_age: 0.54991}
-    receiver_mixture_full_vs_diagonal: {mse: 0.30047, q90_weighted: 0.36014, mean_age: 0.41305}
-  h12_full_vs_periodic_full:
-    mse_gain: 0.50313
-    q90_weighted_gain: 0.20809
-    mean_age_gain: -0.36706
-    positive_seeds: {mse: 8, q90_weighted: 5, mean_age: 0}
-    positive_time_blocks: {mse: 13, q90_weighted: 9, mean_age: 4}
-    work_nonincrease: true
-  receiver_mixture_full_vs_h12_full:
-    mse_gain: -0.16986
-    q90_weighted_gain: -0.21334
-    mean_age_gain: -0.24158
-    positive_seeds: {mse: 2, q90_weighted: 2, mean_age: 0}
-    work_nonincrease: true
-    selected_candidate: false
+  exact_dynamic_vs_h12_full:
+    mean_gains: {mse: 0.51505, q90_weighted: 0.74091, mean_age: 0.46553}
+    positive_seeds: {mse: 8, q90_weighted: 8, mean_age: 8}
+    positive_time_blocks: {mse: 21, q90_weighted: 21, mean_age: 20}
+  exact_dynamic_vs_modeled_no_feedback_dynamic:
+    mean_gains: {mse: 0.29310, q90_weighted: 0.67304, mean_age: 0.55403}
+    positive_seeds: {mse: 8, q90_weighted: 8, mean_age: 8}
+    positive_time_blocks: {mse: 21, q90_weighted: 21, mean_age: 21}
+  exact_coverage_vs_h12_full:
+    mean_gains: {mse: 0.28494, q90_weighted: 0.58198, mean_age: 0.46047}
+    positive_seeds: {mse: 8, q90_weighted: 8, mean_age: 8}
+    positive_time_blocks: {mse: 19, q90_weighted: 21, mean_age: 21}
   root_causes:
-    - The diagonal decoder used by recent receiver-policy comparisons was not the strongest matched estimator.
-    - Full decoding is a large selector-independent mean effect and reorders the whole-arm reference.
-    - H12 balances average and tail-amplitude reconstruction but leaves long-lived coverage errors.
-    - The no-feedback receiver mixture saves work but does not track delivered receiver state well enough.
-    - Full-decoder compute remains unprofiled, so this is task attribution rather than system admission.
+    - H12 sender attempt-age diverges from sink freshness under roughly half deadline failure.
+    - Exact prior receipts add value beyond matched global current-value access and coordination.
+    - Receiver-age-first coverage is robust but global and privileged; it is a distillation target.
+    - Peak-node RX/TX can still regress, so scalar expected-work parity is not system admission.
+    - Full-decoder compute and feedback cost remain unprofiled.
 
-latest_bounded_diagnostic:
-  id: intel-five-minute-fixed-budget-alpha-screen-no-retained-artifact
-  evidence_class: exploratory_in_memory_design_only
-  source_boundary: Intel 5-minute trigger-fit and mechanism-select only; consumed-audit and LAB2 unopened.
-  paired_transport_seeds: 8
-  temporal_blocks: 21
-  calibration:
-    reference_nonroot_trigger_fit_reports: 3175
-    target_ratio: 0.95
-    target_reports: 3014
-    nodes_exactly_matching_target: 19
-    nodes_total: 19
-  alpha_025_vs_h12:
-    task_gain: -0.01651
-    q90_weighted_gain: 0.01008
-    mean_age_gain: -0.04523
-    positive_seeds: {task: 4, q90_weighted: 3, mean_age: 3}
-    task_seed_bootstrap_95: [-0.09559, 0.05422]
-    positive_temporal_blocks: {task: 10, q90_weighted: 8, mean_age: 9}
-    work: {reports: -0.07771, tx_rx: -0.08025, listener: -0.07961, peak_tx: -0.10002, peak_rx: -0.07664}
-  alpha_050_vs_h12:
-    task_gain: -0.01966
-    q90_weighted_gain: -0.11376
-    mean_age_gain: -0.15338
-    positive_seeds: {task: 4, q90_weighted: 2, mean_age: 1}
-    mean_age_seed_bootstrap_95: [-0.22482, -0.08082]
-    positive_temporal_blocks: {task: 9, q90_weighted: 7, mean_age: 9}
-    work: {reports: -0.08373, tx_rx: -0.08652, listener: -0.08631, peak_tx: -0.10032, peak_rx: -0.08960}
-  decision: STOP_ALPHA_COMPOSITE
-  interpretation: >-
-    The two-seed apparent Pareto effect was transport/sample variability. Exact count calibration
-    and stable work reductions rule out the budget fitter as the primary failure. A single convex
-    local/risk score is task-misaligned, while expected-PRR no-feedback belief cannot track realized
-    delivery. Do not tune alpha or formalize this failed family.
-  decoder_mismatch:
-    comparison: Same H12 action trace and keyed transport outcomes; full versus diagonal decoder.
-    diagonal_full_mse: 0.0464810
-    full_full_mse: 0.0294115
-    relative_mse_gain: 0.3672
-    positive_seeds: 8
-    seeds_total: 8
-    seed_bootstrap_95: [0.3074, 0.4262]
-    q90_weighted_gain: 0.5481
-    mean_age_gain: 0.5499
-    decision: RUN_MATCHED_SELECTOR_DECODER_FACTORIAL
-    boundary: Five-minute mechanism-select only; in-memory diagnostic, no retained artifact.
+prior_diagnostics:
+  alpha_composite: >-
+    STOP: fit-exact local/risk convex mixtures saved 8%-9% transport work but did not improve the
+    task robustly over eight seeds; do not tune alpha.
+  decoder_attribution: >-
+    Full decoding is a large selector-independent effect and changed the strongest reference to
+    joint-H12-full; all subsequent selector comparisons must keep the full decoder matched.
 
 broader_evidence:
   intel:
     supported:
       - Corrected wall-clock event allocation has causal task opportunity at 5 and 15 minutes.
       - Static expected-delivery and congestion pricing reduces aggregate and peak transport work.
-      - No-feedback receiver belief is a plausible ingredient, not a validated policy.
+      - Full covariance decoding is a strong selector-independent estimator effect at five minutes.
+      - Exact prior sink receipts/posterior state have large isolated design-stage information value.
     rejected:
       - Attempt-age reset is not receiver freshness on lossy multihop paths.
       - Uniform H4/H8/H12 caps do not form a task-and-work Pareto solution.
@@ -154,61 +106,70 @@ fresh_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Exact receiver delivery history and a dynamic sink posterior contain enough information to
-      reduce H12-full persistent material age without sacrificing its MSE/q90 or work advantage.
+      Delayed end-to-end application receipts can let each source estimate sink freshness well
+      enough to recover a material fraction of the exact-receipt ceiling after paying feedback cost.
     smallest_test: >-
-      Run one ineligible same-cut receiver-state teacher under the H12 requested-report and expected
-      path-work envelope, against H12-full and periodic-full on five-minute mechanism-select only.
+      Compare no receipt, paid receipt without control, attempt-age H12, and receipt-age control on
+      the same forward/reverse semantic packet outcomes and full decoder.
   - rank: 2
     hypothesis: >-
-      If the teacher succeeds, delayed end-to-end delivery receipts available from the next ordinal
-      can approximate the useful state at acceptable feedback cost.
+      Global per-step coordination, rather than receipt state alone, accounts for the remaining
+      exact-teacher gap after delayed receipts.
     smallest_test: >-
-      Only after a positive ceiling, compare no receipt, paid receipt without control, and paid
-      receipt-driven ACK-age under identical forward traffic and full decoding.
+      Pair a centralized receipt-age action ceiling with a legal local receipt-age controller under
+      the same total forward and feedback envelope; keep both in one matrix.
   - rank: 3
     hypothesis: >-
-      If exact receiver state cannot close the age tradeoff, the current scalar objective/task is
-      fundamentally conflicting and should pivot to an explicitly constrained multiobjective task
-      or a different native source rather than another sender heuristic.
+      Relay concentration, not aggregate bytes, prevents a receipt-aware task gain from becoming a
+      system Pareto result.
     smallest_test: >-
-      Diagnose per-node and chronological-block Pareto feasibility, then choose one predeclared
-      objective reformulation or external-development source pilot; do not tune current thresholds.
+      If task gains survive, add one peak-aware path/selection constraint; otherwise stop transport
+      tuning and pivot the task/source.
 
 current_experiment:
-  id: intel-dynamic-receiver-state-teacher-v1
-  stage: DESIGN_AND_BOUNDED_PILOT
+  id: intel-paid-delayed-application-receipt-pilot-v1
+  stage: DESIGN
   information_set: >-
-    The teacher is explicitly privileged and admission-ineligible. At decision step t it may use
-    sink deliveries and posterior state only through t-1 plus all nodes' current local candidate
-    values at t. It may not use current/future transport outcomes, next-bin targets, consumed audit,
-    or unopened deployment values. All selected actions freeze before keyed transport.
+    A source may use its current local value/history, public fit-only model and route statistics,
+    and application receipts that physically reached it in earlier ordinals. Per-hop link ACKs never
+    update end-to-end state; same-step receipt or delivery outcomes cannot affect the current action.
   controls:
     - event_r20_joint_expected_value_h12__full
-    - periodic_k4__full
-  diagnostic_candidates:
-    - privileged_dynamic_receiver_state_age_constrained__full
+    - h12_plus_paid_receipts_without_control__full
+  candidates:
+    - delayed_application_receipt_age_control__full
+    - centralized_receipt_age_coordination_ceiling__full
   primary_metrics:
-    - next_bin_full_field_mse_after_current_report_update
     - fit_q90_age_weighted_excess
     - mean_material_error_age
-    - requested_and_transport_work_vector
-    - maximum_node_tx_bytes
+    - next_bin_full_field_mse_after_current_report_update
+    - forward_feedback_combined_tx_rx_listen_retry_failure_latency
+    - per_node_and_max_node_work
   maximum_pilot_cost: >-
-    One privileged teacher plus two retained full-decoder controls, five-minute mechanism-select
-    only, existing eight paired transport seeds, and at most one predeclared tradeoff parameter;
+    At most four receipt mechanisms, five-minute mechanism-select only, existing eight paired
+    transport seeds, one predeclared receipt-age horizon inherited from H12, and no parameter sweep;
     no consumed audit, LAB2, learner, firmware, hardware, PPK2, or UI implementation.
   expected_decision: >-
-    Continue to a paid delayed-receipt design only if the teacher improves q90, material age and MSE
-    versus H12-full without exceeding its requested-report/expected-work envelope and retains the
-    H12 task advantages versus periodic-full. Otherwise reject receiver-information scarcity as the
-    primary bottleneck and pivot the objective/task/source.
+    Continue receipt-aware control only if it recovers at least half of the exact-versus-modeled q90
+    gap with age/MSE nonincrease, robust seed/block support, and a defensible combined forward plus
+    feedback work vector. Otherwise attribute the ceiling mainly to global coordination and pivot.
+
+research_basis:
+  sources:
+    - "Leong, Dey and Quevedo: receiver covariance scheduling under packet drops; arXiv:1511.04792."
+    - "Nourian et al.: imperfect-ACK receiver covariance is a belief-state problem; arXiv:1402.6633."
+    - "Xu, Mo and Xie: event triggering with unknown drops yields receiver mixture posteriors; arXiv:1810.03310."
+    - "Wang: delayed feedback can lose value when forward and reverse delays are comparable; TNET 2024."
+  boundary: >-
+    These works motivate information state and delayed-feedback controls but do not establish
+    optimality for Intel's correlated spatial field, asymmetric multihop aggregate PRR, or shared relays.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-intel-dynamic-receiver-teacher-v1-20260905
   - autorole-p1r-intel-selector-decoder-attribution-v2-20260905
   - autorole-p1r-intel-receiver-belief-feedback-factorial-v1-20260904
   - autorole-p1r-intel-material-risk-safety-factorial-v1-20260904
@@ -219,25 +180,26 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 334
-  expected_unique_contract_ids: 283
-  expected_verified_artifacts: 690
-  declared_unique_artifact_bytes: 477847718
+  expected_records_after_checkpoint: 335
+  expected_unique_contract_ids: 284
+  expected_verified_artifacts: 691
+  declared_unique_artifact_bytes: 478627819
 
 research_queries:
-  - Dynamic receiver-posterior value of information under lossy multihop delivery.
-  - Age-constrained remote estimation with delayed end-to-end acknowledgements.
-  - Multiobjective and time-block robust selection under temporal distribution shift.
+  - Minimal application-receipt representation for source-local sink-freshness belief.
+  - Causal scheduled-listen accounting for delayed reverse-path feedback.
+  - Low-overhead distributed coordination after receipt information is isolated.
 
 hard_blockers: []
 independent_work_available:
-  - dynamic_receiver_state_teacher
-  - paid_delivery_receipt_only_if_teacher_positive
+  - paid_delayed_application_receipt
+  - global_coordination_decomposition
+  - peak_aware_selection_if_task_signal_survives
   - external_source_readiness_without_opening_LAB2
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Formalize and run one five-minute mechanism-select-only dynamic receiver-state teacher with full
-  decoding, exact H12 report/expected-path-work constraints, no future or transport-outcome leak,
-  and paired comparison to H12-full plus periodic-full. Use the result to choose paid delayed
-  receipts versus an explicit objective/task/source pivot.
+  Audit the existing ACK-age and feedback transport seams against the newly isolated receiver-state
+  value, then implement one five-minute paid delayed application-receipt matrix with a no-control
+  cost arm, legal receipt-age control and a coordination ceiling. Run all arms on paired semantic
+  outcomes, self-review, and either continue the surviving mechanism or pivot without waiting.
