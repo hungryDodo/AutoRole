@@ -128,6 +128,28 @@ fresh_source_boundary:
     Thirteen calibrated homogeneous nodes and published room coordinates support G_sense and a
     local-reporting field task. RSSI is node-to-collector strength, not peer PRR or multihop evidence.
 
+sensorscope_source_boundary:
+  official_record: https://zenodo.org/records/2654726
+  doi: 10.5281/zenodo.2654726
+  license: CC-BY-4.0
+  outer_archive: {bytes: 1046895659, md5: 4bbed2bbd48e535bc2877cad339fbbd6}
+  development_deployment:
+    id: genepi
+    source_members: [Sensorscope/genepi-meteo.zip, Sensorscope/genepi-monitor.zip]
+    value_opened: false
+  held_deployment:
+    id: grand_st_bernard
+    source_members: [Sensorscope/stbernard-meteo.zip, Sensorscope/stbernard-monitor.zip]
+    value_opened: false
+  task_candidate: >-
+    Native-failure-aware environmental field reconstruction: use only prior environmental and
+    monitoring observations to adapt reporter responsibility when stations, the local network, or
+    the uplink fail. Compare against matched periodic/static and analytic state-space controls.
+  boundary: >-
+    Inspect Genepi structure first, split its complete timeline before fitting or windowing, and run
+    one development-only opportunity pilot. Do not fetch or decode Grand St. Bernard values unless
+    the development mechanism and full work accounting are frozen first.
+
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
