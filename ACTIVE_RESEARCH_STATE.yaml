@@ -170,11 +170,15 @@ chirpbox_source_boundary:
     collision-free broadcasts from every transmitter, a directed aggregate PRR matrix, node
     temperature, weather, and a published deployment map.
   task_candidate: >-
-    At SF7/480 MHz, choose four transmitter probe rows before the current evaluation and reconstruct
+    At SF7/480 MHz, choose four transmitter probe columns before the current evaluation and reconstruct
     the full directed PRR matrix. Current PRR and post-evaluation temperature are evaluator-only;
     one selected action is the real 20-packet broadcast block collected by the source.
   boundary: configs/tasks/chirpbox_active_link_monitoring.yaml
   opened_before_boundary: header_first_record_prefix_and_final_record_suffix_only
+  acquired_after_boundary: >-
+    The pinned 541073994-byte CSV was downloaded outside Git and verified as MD5
+    4b70b72ce2dcbb9051bd98432abacffe and SHA-256
+    d9545f49179c9bef8c6aee4dae90a32ee6af9e90da2c550039366873c25f479a.
 
 ranked_hypotheses:
   - rank: 1
@@ -185,7 +189,7 @@ ranked_hypotheses:
     smallest_test: >-
       Acquire the pinned CSV after committing its chronological boundary, profile only fit/select at
       fixed SF7/480 MHz, and compare fit-static, cyclic, oldest, causal covariance and a current-matrix
-      action oracle at exactly four measured 20-packet transmitter rows.
+      action oracle at exactly four measured 20-packet transmitter columns.
   - rank: 2
     hypothesis: >-
       UWA's co-located soil/environment and LoRa records may provide a smaller external bridge if its
@@ -203,15 +207,16 @@ ranked_hypotheses:
 
 current_experiment:
   id: chirpbox-active-link-monitoring-opportunity-v1
-  stage: SOURCE_BOUNDARY_FROZEN_BEFORE_COMPLETE_ACQUISITION
+  stage: FIT_SELECT_ROOT_CAUSE_AND_CAUSAL_SELECTOR_REWORK
   information_set: >-
-    The official paper, metadata, file identity, header, first-row prefix and final-row suffix are
-    known. The complete CSV has not been downloaded or profiled. Only fit and mechanism-select may
-    be opened by the first pilot; July replication and August-September evaluation remain unused.
+    The complete source is identity-verified, and only 294 fit plus 241 mechanism-select snapshots
+    at the fixed PHY have been parsed. July replication and August-September chronological
+    evaluation remain unopened. Current matrices and post-evaluation temperatures remain hidden
+    until each action is frozen.
   controls:
     - fit_static_k4
     - cyclic_k4
-    - oldest_row_k4
+    - oldest_column_k4
     - causal_global_covariance_k4
   candidates:
     - prior_local_temperature_and_incident_history_selector
@@ -300,6 +305,7 @@ independent_work_available:
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Validate and commit the ChirpBox source/time/task boundary, acquire and verify the official CSV
-  outside Git, then profile only fit plus mechanism-select at SF7/480 MHz. Run strong matched static,
-  cyclic, age/covariance and illegal current-action opportunity controls before implementing a learner.
+  Commit the verified ChirpBox loader and matched selector/decoder baseline. Diagnose the stable
+  current-matrix oracle gap using only fit/select, then run a fit-only learned causal risk selector,
+  a temperature-ablated counterpart and simple score ablations in parallel before deciding whether
+  the unopened July replication is justified.

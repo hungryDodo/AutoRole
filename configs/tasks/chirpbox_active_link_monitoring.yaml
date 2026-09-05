@@ -12,7 +12,7 @@ source:
     url: https://zenodo.org/api/records/5519683/files/dataset_03052021_15092021.csv/content
     bytes: 541073994
     upstream_md5: 4b70b72ce2dcbb9051bd98432abacffe
-    local_sha256: pending_acquisition
+    local_sha256: d9545f49179c9bef8c6aee4dae90a32ee6af9e90da2c550039366873c25f479a
     destination: _downloads/dataset_03052021_15092021.csv
   published_collection:
     nodes: 21
@@ -23,8 +23,9 @@ source:
     channels_khz: [470000, 480000, 490000]
     deployment_area_hectares: 28
   access_note: >-
-    Only the header, first record prefix, final record suffix, official metadata and paper were
-    inspected before this boundary. The complete CSV has not yet been downloaded or profiled.
+    Only the header, first-record prefix, final-record suffix, official metadata and paper were
+    inspected before this boundary. The complete CSV was acquired and identity-verified only after
+    this boundary was committed; the first profile parses only the declared fit/select ranges.
 
 split:
   raw_unit: complete_connectivity_evaluation
@@ -43,14 +44,14 @@ stratum:
   rationale: publication_analyzes_connectivity_and_temperature_at_this_fixed_phy
 
 task:
-  objective: reconstruct_current_directed_prr_matrix_from_a_budgeted_subset_of_transmitter_probe_rows
+  objective: reconstruct_current_directed_prr_matrix_from_a_budgeted_subset_of_transmitter_probe_columns
   action_unit: one_transmitter_round_of_20_measured_broadcast_probes
   report_budget_k: 4
   decision_cut: >-
-    Choose source rows before the current connectivity evaluation. Legal state includes only prior
+    Choose transmitter columns before the current connectivity evaluation. Legal state includes only prior
     local temperature and prior locally observed incident-link history; current PRR and current
     post-evaluation temperature are hidden until after the action is frozen.
-  evaluator_only: [current_full_prr_matrix, unselected_current_probe_rows]
+  evaluator_only: [current_full_prr_matrix, unselected_current_probe_columns]
   work:
     tx_probe_packets_per_selected_source: 20
     receiver_windows_per_probe: 20
@@ -70,7 +71,7 @@ first_profile:
   baselines:
     - fit_static_k4
     - cyclic_k4
-    - oldest_row_k4
+    - oldest_column_k4
     - causal_global_covariance_k4
   diagnostics:
     - illegal_current_matrix_action_oracle_k4

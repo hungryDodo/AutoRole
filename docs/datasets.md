@@ -77,9 +77,12 @@ Zenodo record [`5519683`](https://zenodo.org/records/5519683), DOI
 `10.1145/3485730.3493696`. It contains four months of 21-node outdoor measurements: each
 connectivity evaluation schedules every transmitter for 20 collision-free 8-byte probes while all
 other nodes record directed PRR/RSS/SNR, followed by per-node SX1276 temperature. AutoRole's first
-use is a development-only active link-monitoring task at fixed SF7/480 MHz. Selecting one source
-means paying for its entire measured 20-probe row; unselected current rows remain evaluator-only.
+use is a development-only active link-monitoring task at fixed SF7/480 MHz. The published matrix is
+indexed receiver-by-transmitter, so selecting one source pays for its measured 20-probe column;
+unselected current columns remain evaluator-only.
 The data provide measured aggregate PRR, not individual packet identities or nRF52840/BLE energy.
+The pinned 541,073,994-byte CSV was acquired outside Git after the boundary commit and verified by
+its published MD5 plus a recorded local SHA-256; raw bytes remain outside the repository.
 The chronological split and first opportunity test are in
 `configs/tasks/chirpbox_active_link_monitoring.yaml`; later ranges must not be used for tuning.
 

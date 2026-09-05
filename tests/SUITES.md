@@ -734,6 +734,11 @@ information from dense feedback work and exact-teacher gap recovery, and keep th
 source-free and non-writing.
 
 The ChirpBox active-link-monitoring unit test pins the official CC-BY source identity, the
-pre-acquisition chronological boundary, fixed SF7/480 MHz task, and real 20-probe transmitter-row
+pre-acquisition chronological boundary, fixed SF7/480 MHz task, and real 20-probe transmitter-column
 action unit. It also proves that the generic downloader cannot access the deferred source. No source
 bytes, later time range, model, scientific result, firmware, or hardware action are opened by tests.
+
+The ChirpBox active-monitoring mechanism tests compare static, cyclic, age, uncertainty,
+innovation-age, and privileged current-matrix selectors under matched hold and fit-only AR decoders.
+Synthetic fixtures lock receiver-by-transmitter orientation, exact four-column/20-packet work,
+causal fit isolation, deterministic actions, and the oracle ceiling; no source data are read.
