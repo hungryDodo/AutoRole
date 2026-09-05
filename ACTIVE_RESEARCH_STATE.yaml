@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T18:42:00-07:00"
+updated_at: "2026-09-04T19:43:00-07:00"
 status: ACTIVE
-phase: P1R_INTEL_EVENT_UTILITY_AND_EXTERNAL_JOINT_TASK_LINK_TRANSFER
+phase: P1R_TARGETED_FRESHNESS_AND_SENSOR_HEALTH
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 3e0b24284202e42862c8f9b02d823535d57f328d
+head_at_state_update: 7cb376bfea7150582ae9acad3f9381cd4239dc2e
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -12,16 +12,15 @@ active_goal: >-
   human-only blocker permits waiting.
 
 active_thesis: >-
-  The completed Indoor root-cause matrix narrows that source to a current-deadline event-utility
-  diagnostic. Four-bit keyed hash access preserves a 15.05% consumed five-minute post-update gain,
-  but pre-update gain is only 4.11%, absolute RMSE improvement is 0.00745 C, and minimum sensing is
-  still 3.077x the strongest scheduled reference. Fifteen-minute temperature and humidity controls
-  fail to transfer. This is too small and too post-update-specific to justify opening LAB2 or a
-  system/role claim. The stronger live route is corrected-wall-clock Intel event reporting: its
-  retained matched-decoder attribution already proves that temporal allocation, not a free spatial
-  decoder, supplies most of the reliable-link gain, and its static path-price pilot has materially
-  larger native effects. The next evidence gap is independent joint task/link transfer and robust
-  sensor-health semantics, not further tuning of Indoor access widths.
+  Intel event/path-price reporting lowers average MSE and every aggregate transport-work axis, but a
+  new frozen-action diagnostic shows it increases long-lived material-error cost. Against periodic,
+  five/fifteen-minute MSE improves 40.76%/24.92% while fit-q90 age-weighted excess worsens 23.00%/3.17%.
+  A blanket H4 refresh fixes the tail but costs roughly 1.76-1.82x candidate transport work. The live
+  opportunity is therefore targeted freshness and causal sensor-health state: preserve event/path
+  savings while selectively protecting persistent wrong estimates. SensorScope structure inspection
+  closed the hoped-for joint native task/link transfer because both deployment-specific and generic
+  monitor schemas contain power/radio configuration but no packet, route, ACK, retry or link outcomes.
+  Indoor LAB2 remains closed; no role, native-radio, energy or deployment claim is active.
 
 operating_method:
   mechanism_parallelism: >-
@@ -38,46 +37,37 @@ operating_method:
     history, publish a release or delete a remote branch.
 
 latest_decision:
-  status: INDOOR_CURRENT_DEADLINE_EVENT_SIGNAL__PREDICTIVE_PRACTICAL_AND_SYSTEM_GATES_FAIL
+  status: INTEL_MATERIAL_ERROR_AGE_NOT_SUPPORTED_CONSUMED
   evidence:
-    id: autorole-p1r-indoor-spatial-patterns-information-access-development-v1-20260904
-    raw: outputs/p1r_indoor/indoor_spatial_patterns_information_access_development_v1.json
-    raw_sha256: 1948d348805dacdfd117f9d9c55222a4d3d820d07a1ec1c0af3df43cdc384c7e
-    size_bytes: 2503374
-    execution_commit: 3e0b24284202e42862c8f9b02d823535d57f328d
+    id: autorole-p1r-intel-material-error-age-diagnostic-v1-20260904
+    raw: outputs/p1r_intel/intel_material_error_age_diagnostic_v1.json
+    raw_sha256: e46c488211ab3202621a341840e11ab992b7d0a4e49844a190e89805c40543be
+    size_bytes: 3293207
+    execution_commit: 7cb376bfea7150582ae9acad3f9381cd4239dc2e
   matrix:
-    task_cells: [temperature_five_minute, temperature_fifteen_minute, humidity_five_minute]
-    factors: [priority_formula, information_cut, scheduled_reference, decoder, access]
-    consumed_development: [Sample00, Sample01]
-    held_lab2_opened: false
-  five_minute:
-    selected_formula: uniform
-    selected_access: bucketed_hash_w4
-    sample00_post_and_pre_gain: [0.221076, 0.068475]
-    sample01_post_and_pre_gain: [0.150478, 0.041053]
-    positive_day_blocks: [10_of_11, 50_of_55]
-    paired_gain_intervals_95: [[0.149290, 0.288675], [0.110319, 0.190663]]
-    sample01_absolute_RMSE_improvement_C: 0.007451
-    fit_within_bin_standard_error_proxy_C: 0.009076
-    minimum_sensing_ratio_vs_scheduled: 3.0769
-    w4_elapsed_and_listener_reduction_vs_timer4: [0.6823, 0.6844]
-    w4_data_attempt_increase_vs_timer4: 0.3725
-  negative_controls:
-    temperature_fifteen_minute_sample01_w4_gain: 0.066521
-    humidity_five_minute_sample00_and_sample01_w4_gain: [-0.084649, 0.016806]
+    rows: 160
+    mechanisms: [periodic_k4, global_age_diagnostic, event_base, event_attempt_h4, event_joint_path_price]
+    fit_tolerances: [q75_native_change, q90_native_change, q95_native_change]
+    transport_seeds: [eight_already_open_design, eight_already_open_confirmation]
+  results:
+    candidate_vs_periodic_full_mse_gain: [0.407585, 0.249223]
+    candidate_vs_periodic_q90_age_weighted_gain: [-0.229992, -0.031727]
+    candidate_vs_periodic_q90_mean_age_gain: [-0.810237, -0.509472]
+    five_minute_positive_nodes: 9_of_20
+    five_minute_gain_after_removing_mote18: -0.199591
+    selected_reference_both_horizons: event_r20_attempt_h4
+    candidate_vs_h4_q90_age_weighted_gain: [-3.188150, -1.623324]
+    candidate_work_ratio_vs_h4: [approximately_0_57, approximately_0_55]
   root_cause: >-
-    Uniform innovation priority outperforms the previous static gain normalization. Keyed w4 access
-    removes most abstract waiting while retaining the five-minute post-update threshold, but collision
-    attempts rise and the signal largely vanishes at the pre-update prediction cut. The absolute
-    replication effect is below the fit-only bin-noise proxy and nominal sensor accuracy. The data
-    support timely allocation to current anomalous cells, not persistent predictive state, spatial
-    collaboration, role necessity or a system Pareto advantage.
+    Average squared error rewards frequent correction of typical cells, while the static path price
+    suppresses reports that protect a smaller number of prolonged wrong-state tails. The reversal is
+    broad enough that deleting mote 18 does not fix it. H4 shows the information is recoverable, but
+    blanket refresh pays too much. This is a task-work Pareto gap, not a decoder or pairing failure.
   next_mechanism: >-
-    Stop tuning Indoor access and keep LAB2 closed. Reuse the already-retained Intel selector-decoder-
-    silence attribution rather than running a duplicate diagnostic. Search and preflight an external
-    source with jointly recorded environmental task values and network monitoring, then test the
-    validation-frozen Intel event/path-price mechanism only after the external raw-unit boundary,
-    health semantics and task-aligned baseline are fixed.
+    In one parallel consumed-data matrix, cross base versus joint path-price triggers with no, H4, H8
+    and H12 freshness caps. Score both the raw target and a common evaluator-only voltage-health mask;
+    do not select on the audit interval. If an intermediate cap is Pareto-useful, then fit a targeted
+    local health/freshness belief rather than retuning the old path multiplier.
 
 latest_engineering_diagnostic:
   status: RELIABILITY_CONSTRAINT_REQUIRED_BEFORE_LOAD_OPTIMIZATION
@@ -98,6 +88,14 @@ latest_engineering_diagnostic:
     deterministic heuristic and makes no global-optimum claim.
 
 latest_no_output_diagnostics:
+  sensorscope_structure_only_preflight: >-
+    HTTP Range reads opened only ZIP central directories and tiny definition/coordinate members of
+    the official 1.047 GB archive; no environmental value series was downloaded. Genepi/St Bernard
+    deployment monitor files contain voltage, solar current and energy-source fields. The separate
+    generic sensorscope-monitor schema adds sequence number, sampling time, radio duty cycle,
+    transmit power and frequency, but no packet, route, ACK, retry, PRR or link outcome. SensorScope
+    is therefore not a native joint task/link transfer source; retain it only as a possible task plus
+    power/health source. Official Zenodo metadata reports CC BY 4.0 and MD5 4bbed2bbd48e535bc2877cad339fbbd6.
   paired_transport_seed_pilot: >-
     Eight fixed seeds (2026090401-0408), two horizons, validation/audit, two routes, three action
     traces and two decoders produced 256 comparisons. On the minimum-ETX route, event-none with the
@@ -154,6 +152,8 @@ fresh_source_selection:
     allocation question. The source is cleaned synchronous-field evidence, not native fault evidence.
 
 supported_claims:
+  - Frozen-action Intel event/path pricing lowers average MSE and aggregate link work but exposes a material-error tail tradeoff.
+  - Blanket four-step freshness refresh strongly reduces continuous material-error age at substantially higher transport work.
   - Keyed four-slot-per-priority-bucket access retains a consumed-LAB1 five-minute post-update task signal.
   - Uniform local innovation priority is better calibrated than the prior static spatial-gain weighting.
   - The five-minute w4 effect is stable across consumed day blocks but is current-deadline, not predictive-state evidence.
@@ -181,6 +181,9 @@ supported_claims:
   - Indoor Spatial Patterns Sample00/01 pass exact identity, schema, physical-unit and clock readiness.
 
 rejected_or_not_supported:
+  - The current Intel path-price candidate does not optimize material correctness or consecutive wrong-state duration.
+  - Removing mote 18 alone does not repair the five-minute material-error-age reversal.
+  - SensorScope does not provide deployment-aligned native packet, route, ACK, retry or per-link outcomes.
   - Indoor pre-update gains of 6.85%/4.11% do not support predictive-state benefit.
   - Indoor Sample01's 0.00745 C RMSE reduction is below its fit-only bin-noise proxy and nominal sensor accuracy.
   - Indoor 15-minute temperature and 5-minute humidity controls do not justify widening the route.
@@ -213,8 +216,8 @@ rejected_or_not_supported:
 
 unresolved_claims:
   - Whether Intel's larger current-event allocation effect transfers to a genuinely independent deployment.
-  - Whether one public source can jointly identify environmental task value, packet delivery and relay work.
-  - Whether state-dependent current-error/AoII objectives provide practical benefit beyond post-update field MSE.
+  - Whether a public source other than SensorScope can jointly identify environmental task value, packet delivery and relay work.
+  - Whether targeted rather than blanket freshness protection can improve material-error tails without losing the work Pareto.
   - Whether the frozen joint price transfers across historically consumed later Intel dates under a source-defined health mask.
   - Whether local sensor-health state should be a separate monitoring target rather than deleted as bad data.
   - Whether probabilistic high-reliability multipath adds value beyond static source pricing.
@@ -225,25 +228,25 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Intel's validation-frozen local event plus static path-price mechanism transfers when evaluated
-      on a new deployment with native task and network-monitoring evidence.
+      An intermediate causal freshness cap can retain most path-price work savings while removing the
+      prolonged wrong-state tail exposed by the material-error-age diagnostic.
     smallest_test: >-
-      Perform a structure-only SensorScope archive preflight, freeze deployment-level fit/validation/
-      held units and task/link fields, then open only development members for a matched pilot.
+      Cross base/joint price with no/H4/H8/H12 on the same consumed phases and existing outcome seeds;
+      select on mechanism_select and report consumed_audit without new seed or threshold tuning.
   - rank: 2
     hypothesis: >-
-      The most defensible objective is timely correction of materially wrong remote state, not tiny
-      post-update MSE improvements on every synchronous cell.
+      Voltage-conditioned target semantics will show which material-error tails are environmental
+      estimation failures and which are degraded sensor values that belong to a separate health task.
     smallest_test: >-
-      On consumed Intel only, compare the frozen mechanism with periodic and age controls under a
-      train-defined material-error/AoII curve, without changing actions or inspecting new data.
+      Apply one common evaluator-only >=2.4 V target mask to every frozen arm and report raw/healthy
+      material-age curves side by side; actor inputs and actions remain unchanged.
   - rank: 3
     hypothesis: >-
-      Source-health belief is a separable useful state: it can prevent stuck-sensor cache tails without
-      deleting anomalous environmental events or using current evaluator truth.
+      A causal local sensor-health belief can target refresh/status work to likely unhealthy or stale
+      nodes more efficiently than a uniform heartbeat.
     smallest_test: >-
-      Freeze a train-only voltage/missingness belief and compare it with raw inclusion and oracle health
-      labels on the existing consumed Intel audit, preserving full denominators and packet work.
+      Only if the common-mask factor localizes the tail, fit voltage/missingness state on model_fit and
+      compare targeted refresh with the selected uniform cap and periodic whole-arm controls.
 
 research_basis:
   accessed: 2026-09-04
@@ -301,6 +304,16 @@ research_basis:
     - title: Intel Lab Data
       url: https://db.csail.mit.edu/labdata/labdata.html
       consequence: Treat coordinates as metres, connectivity as aggregate asymmetric sensitivity, and missing/truncated measurements as unverified source data.
+    - title: Sensorscope Data
+      url: https://zenodo.org/records/2654726
+      consequence: >-
+        Official CC BY 4.0 archive structure separates environmental, power and generic radio-status
+        tables, but no inspected schema exposes packet/link outcomes; do not use it as joint link truth.
+    - title: Joint Age-State Belief is All You Need - Minimizing AoII via Pull-Based Remote Estimation
+      url: https://arxiv.org/abs/2411.07179
+      consequence: >-
+        Treat prolonged incorrect state as a distinct objective and keep receiver belief/history in
+        the information pattern; for continuous temperature disclose the fit-only tolerance mapping.
     - title: "Sensor Faults: Detection Methods and Prevalence in Real-World Datasets"
       url: https://bourbon.usc.edu/leana/papers/SharmaGG10.pdf
       consequence: Separate Intel low-voltage NOISE/CONSTANT faults from physical temperature-field truth; use the published 2.4 V boundary only as a declared health sensitivity.
@@ -375,47 +388,42 @@ research_basis:
       consequence: Evaluate structured scheduling under channel uncertainty over an outcome distribution rather than one draw.
 
 current_experiment:
-  id: indoor-spatial-patterns-current-voi-and-access-factorial-v1
-  stage: DESIGN_AFTER_TIMER4_ATTRIBUTION_REVIEW
+  id: intel-targeted-freshness-health-factorial-v1
+  stage: DESIGN_AFTER_MATERIAL_ERROR_AGE_REVERSAL
   hypothesis: >-
-    Five-minute current-local VoI can retain a stable common-field advantage with substantially less
-    access overhead through unequal epoch credit, hybrid reserved event slots or bounded randomized
-    contention; the fifteen-minute route should be closed unless spatial attribution strengthens.
+    A bounded freshness cap or causal health-aware refresh can remove long-lived wrong estimates while
+    retaining enough of the event/path-price candidate's report and relay savings to form a useful
+    task-work Pareto point.
   information_set: >-
-    Each active node receives only its role, its own Q7 sink prior and public static model constants,
-    then observes its current local value and computes its own priority. Credits and reserved slots are
-    fixed at the hourly pre-sample cut. Random access uses only a domain-keyed local draw. Current/future
-    peer values, hidden collision outcomes, receiver truth and held LAB2 values are forbidden inputs.
+    Frozen current-local event state, own last attempt age and validation-fixed static path prices only.
+    The voltage-health mask is evaluator-only and common to every arm; it cannot change actions. No
+    current peer value, hidden delivery outcome, audit-fit parameter or unopened source is available.
   parallel_factors:
     task_views: [5_minute, 15_minute]
-    priority_information: [current_local_voi, one_step_lagged_voi, fit_fixed_node_shuffle]
-    decoder: [full_kalman, diagonal_temporal]
-    scheduled_envelope: [exact_covariance_combinatorial, fit_causal_risk, periodic, oldest]
-    access: [ideal_order, timer4, hybrid_reserved_event_slots, unequal_epoch_credit, score_randomized_fixed_window]
-    controls: [periodic_rotation, no_hysteresis]
-    attribution: [post_update_full, pre_update_all_nodes, four_way_report_status, paired_day_blocks, per_node, fit_defined_change_regions]
-    work: [minimum_sensing, tx_bytes, rx_bytes, idle_listen, collision_attempts, control_bytes, deadline_failures]
+    trigger_price: [event_base, event_joint_path_price]
+    freshness_cap_steps: [none, 4, 8, 12]
+    target_semantics: [all_observed_temperature, common_voltage_at_least_2_4V]
+    controls: [periodic_k4, strongest_validation_selected_uniform_freshness]
+    metrics: [full_mse, fit_q75_q90_q95_material_age, age_weighted_excess, per_node_tail]
+    work: [reports, tx_rx_bytes, relay_hops, retries, listener_units, peak_node_tx_rx, deadline_failure]
   matched_baseline: >-
-    The strongest whole causal scheduled arm selected on Sample00 under the same decoder, role cadence
-    and report count. Report both its true minimum sensing/work and a matched-eight-sensing attribution
-    row; add active-count/report-rate curves so extra sensing cannot masquerade as free improvement.
+    Whole-arm periodic K4 and the validation-selected uniform freshness arm under the same diagonal
+    receiver, tree, retry, keyed outcomes and full work accounting. Never combine task from one arm
+    with work from another.
   success: >-
-    At five minutes, current local priority beats lagged, shuffled and the strong scheduled envelope by
-    at least 15% post-update and 10% pre-update, has a positive paired-day lower interval with at least
-    44 of 55 days and at least 9 of 13 nodes improving, and a non-ideal access arm retains the effect.
-    Fifteen minutes advances only if it independently meets the same attribution standard. Minimum
-    sensing and access work remain separate from task attribution. This is consumed development.
+    On mechanism_select and consumed_audit, one non-postselected cap improves q90 age-weighted excess
+    by at least 15% versus periodic, keeps parent full-MSE gain positive, and is nondominated across the
+    complete task/work vector. The healthy-mask factor must preserve denominators and may diagnose but
+    cannot manufacture an admission result.
   rework: >-
-    If exact current ranking remains useful but every access arm is work-dominated, narrow to local
-    event reporting with explicit accuracy-resource curves or replace top-K with a dynamic stochastic
-    trigger. Add link loss only after a reliable-access mechanism is not already dominated.
+    If uniform caps show a smooth task-work frontier but no good fixed point, fit a local risk/health
+    belief on model_fit only and allocate refresh by expected persistent-error reduction per path cost.
   rejection: >-
-    Any actor reads peer/current hidden outcomes, current top-K is computed centrally, padded sensing is
-    presented as minimum work, abstract minislots are converted to energy, post-outcome thresholds are
-    selected, or LAB2 is opened before the development recipe is frozen.
+    Stop this successor if every cap is dominated, voltage health does not localize the tail, or any
+    policy reads evaluator health/current peer values. Do not reopen price-only threshold tuning.
   maximum_pilot_cost: >-
-    One two-view consumed-LAB1 matrix with three new access mechanisms, timer4, three scheduled controls,
-    one role control and task/work attribution curves. No LAB2, learner, firmware, hardware, PPK2 or UI.
+    One consumed Intel matrix on existing phases/seeds, then at most one train-fitted targeted-health
+    successor. No new dataset values, learner, firmware, hardware, PPK2, LAB2 or UI.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -425,6 +433,7 @@ deferred_visual_demo:
     with replay/live stepping, speed/seek, dataset import, inspection, interventions and matched baselines.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-intel-material-error-age-diagnostic-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-information-access-development-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-priority-access-development-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-active-role-development-v1-20260904
@@ -438,20 +447,18 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 329
-  expected_unique_contract_ids: 278
-  expected_verified_artifacts: 685
-  declared_unique_artifact_bytes: 424362834
+  expected_records_after_checkpoint: 330
+  expected_unique_contract_ids: 279
+  expected_verified_artifacts: 686
+  declared_unique_artifact_bytes: 427656041
 
 hard_blockers: []
 independent_work_available:
-  - sensorscope_structure_only_joint_task_link_preflight
-  - intel_material_error_age_objective_factor
-  - intel_low_voltage_fault_reporting_task
-  - intel_bootstrap_freshness_factor
+  - intel_freshness_cap_path_price_factorial
+  - intel_common_voltage_health_target_factor
+  - external_joint_task_link_source_search_after_sensorscope_stop
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Remove the redundant Intel no-loss diagnostic in favor of retained evidence row 322, then perform
-  a structure-only official SensorScope archive preflight and freeze candidate deployment units before
-  reading values. In parallel define a consumed-Intel material-error/AoII metric replay and a causal
-  source-health belief factor. Do not open Indoor LAB2 or any external held deployment yet.
+  Implement one parallel consumed-Intel base/joint-price by no/H4/H8/H12 freshness matrix with raw and
+  common >=2.4 V evaluator target views. Select only on mechanism_select, preserve all parent work and
+  outcome pairing, and use the result to decide whether a targeted local health belief is justified.
