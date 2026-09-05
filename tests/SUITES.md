@@ -178,6 +178,11 @@ self-burst state, and event censoring from report-all transport. They require re
 naive-silence and loss-label decoders to share an exact action and transport tape; the loss-label
 cell is diagnostic only. Synthetic fixtures do not reopen either Beijing evaluation range.
 
+The Beijing persistence-hazard unit tests fit a one-step self-trigger from fit-only local event
+severity, with or without bounded prior run length. They lock the next-cut information boundary,
+the fixed probability cutoff, periodic sensing floor, and decoder-paired transport on synthetic
+fixtures. They neither tune on consumed selection/audit ranges nor open the reserved final year.
+
 The frozen hybrid-attribution experiment tests bind eight factor cells over eight paired seeds in
 both mechanism-select and the already-consumed audit, require exact decoder/action/transport pairing,
 and gate persistence separately under received-only and naive-silence decoding. Its default CLI is
