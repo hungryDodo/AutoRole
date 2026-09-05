@@ -70,6 +70,19 @@ This document records source provenance, licenses, preprocessing semantics, and 
 Historical experiment outcomes belong in `EXPERIMENT_INDEX.jsonl`; a dataset appearing here does
 not make its retired adapter or experiment route active.
 
+### ChirpBox outdoor LoRa connectivity and environment
+
+Zenodo record [`5519683`](https://zenodo.org/records/5519683), DOI
+`10.5281/zenodo.5519683`, is licensed CC BY 4.0 and accompanies the SenSys DATA 2021 paper
+`10.1145/3485730.3493696`. It contains four months of 21-node outdoor measurements: each
+connectivity evaluation schedules every transmitter for 20 collision-free 8-byte probes while all
+other nodes record directed PRR/RSS/SNR, followed by per-node SX1276 temperature. AutoRole's first
+use is a development-only active link-monitoring task at fixed SF7/480 MHz. Selecting one source
+means paying for its entire measured 20-probe row; unselected current rows remain evaluator-only.
+The data provide measured aggregate PRR, not individual packet identities or nRF52840/BLE energy.
+The chronological split and first opportunity test are in
+`configs/tasks/chirpbox_active_link_monitoring.yaml`; later ranges must not be used for tuning.
+
 ### UCI MHEALTH
 
 UCI dataset [`319`](https://archive.ics.uci.edu/dataset/319/mhealth+dataset), DOI

@@ -732,3 +732,8 @@ admission remains privileged and aggregate-IID links are not native packet evide
 The companion experiment tests freeze the 64-row consumed-design factorial, distinguish receipt
 information from dense feedback work and exact-teacher gap recovery, and keep the default runner
 source-free and non-writing.
+
+The ChirpBox active-link-monitoring unit test pins the official CC-BY source identity, the
+pre-acquisition chronological boundary, fixed SF7/480 MHz task, and real 20-probe transmitter-row
+action unit. It also proves that the generic downloader cannot access the deferred source. No source
+bytes, later time range, model, scientific result, firmware, or hardware action are opened by tests.

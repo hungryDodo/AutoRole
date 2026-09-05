@@ -1,0 +1,92 @@
+schema: autorole.chirpbox-active-link-monitoring.v1
+task_id: chirpbox_active_link_monitoring_v1
+
+source:
+  dataset_id: chirpbox_outdoor_lora
+  zenodo_record: 5519683
+  dataset_doi: 10.5281/zenodo.5519683
+  paper_doi: 10.1145/3485730.3493696
+  license: CC-BY-4.0
+  file:
+    name: dataset_03052021_15092021.csv
+    url: https://zenodo.org/api/records/5519683/files/dataset_03052021_15092021.csv/content
+    bytes: 541073994
+    upstream_md5: 4b70b72ce2dcbb9051bd98432abacffe
+    local_sha256: pending_acquisition
+    destination: _downloads/dataset_03052021_15092021.csv
+  published_collection:
+    nodes: 21
+    probe_packets_per_transmitter: 20
+    payload_bytes: 8
+    tx_power_dbm: 0
+    spreading_factors: [7, 8, 9, 10, 11, 12]
+    channels_khz: [470000, 480000, 490000]
+    deployment_area_hectares: 28
+  access_note: >-
+    Only the header, first record prefix, final record suffix, official metadata and paper were
+    inspected before this boundary. The complete CSV has not yet been downloaded or profiled.
+
+split:
+  raw_unit: complete_connectivity_evaluation
+  fit: {start: "2021-05-03 00:00:00", stop: "2021-06-15 00:00:00"}
+  mechanism_select: {start: "2021-06-15 00:00:00", stop: "2021-07-15 00:00:00"}
+  development_replication: {start: "2021-07-15 00:00:00", stop: "2021-08-01 00:00:00"}
+  chronological_evaluation: {start: "2021-08-01 00:00:00", stop: "2021-09-16 00:00:00"}
+  split_before_fit_window_or_normalization: true
+  no_retune_after_chronological_evaluation: true
+
+stratum:
+  spreading_factor: 7
+  channel_khz: 480000
+  tx_power_dbm: 0
+  payload_bytes: 8
+  rationale: publication_analyzes_connectivity_and_temperature_at_this_fixed_phy
+
+task:
+  objective: reconstruct_current_directed_prr_matrix_from_a_budgeted_subset_of_transmitter_probe_rows
+  action_unit: one_transmitter_round_of_20_measured_broadcast_probes
+  report_budget_k: 4
+  decision_cut: >-
+    Choose source rows before the current connectivity evaluation. Legal state includes only prior
+    local temperature and prior locally observed incident-link history; current PRR and current
+    post-evaluation temperature are hidden until after the action is frozen.
+  evaluator_only: [current_full_prr_matrix, unselected_current_probe_rows]
+  work:
+    tx_probe_packets_per_selected_source: 20
+    receiver_windows_per_probe: 20
+    control_and_collection_overhead_must_be_reported_separately: true
+  primary_metrics:
+    - full_directed_prr_mse
+    - connectivity_f1_at_fit_threshold
+    - route_reliability_regret_to_current_full_matrix
+    - selected_probe_packets_and_listener_windows
+  secondary_metrics:
+    - per_source_and_per_link_error
+    - change_regime_error
+    - action_churn_and_dwell
+
+first_profile:
+  open_ranges: [fit, mechanism_select]
+  baselines:
+    - fit_static_k4
+    - cyclic_k4
+    - oldest_row_k4
+    - causal_global_covariance_k4
+  diagnostics:
+    - illegal_current_matrix_action_oracle_k4
+    - prior_temperature_removed
+    - node_identity_shuffle
+  decision: >-
+    Continue only if a stronger-than-static causal selector or the illegal current action oracle
+    shows at least 15 percent paired improvement on mechanism_select with stable chronological
+    blocks. Otherwise reject this task before opening development_replication or evaluation.
+
+claim_boundary:
+  supported_if_positive: measured_aggregate_link_state_active_monitoring_in_one_outdoor_lora_deployment
+  unsupported:
+    - native_individual_packet_outcomes
+    - counterfactual_contention_or_queueing
+    - nrf52840_or_ble_energy
+    - environmental_field_reconstruction
+    - held_deployment_generalization
+    - role_necessity

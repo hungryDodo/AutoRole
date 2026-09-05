@@ -115,6 +115,14 @@ datasets:
         sha256: ac2eea03abcb8ccfc68827c62856d4d5fed3eef83dcd392d72c12c9918e1fb82
         bytes: 2820597
         destination: _downloads/2019-12_preprocessed_all.zip
+  chirpbox_outdoor_lora:
+    title: ChirpBox Outdoor LoRa Connectivity and Environment Dataset
+    root_dir: chirpbox_outdoor_lora
+    access: deferred_selective
+    source_page: https://zenodo.org/records/5519683
+    rights_note: CC BY 4.0; DOI 10.5281/zenodo.5519683; SenSys DATA 2021 DOI 10.1145/3485730.3493696.
+    manual_instruction: Use the source-specific active-link-monitoring boundary; generic download is disabled.
+    files: []
   beijing_air_quality:
     title: Beijing Multi-Site Air Quality
     root_dir: beijing_air_quality
@@ -172,7 +180,6 @@ datasets:
         sha256: 502997e66ebaa49ecf186b9751f3d040ac9c78bf33450df53bb8934de4e9e21e
         bytes: 11873287
         destination: _downloads/Orebro3DSEN-d5a55a0fc5e77b95456fbb7be62bc8154508dbee.zip
-
   lora_gps_gateway:
     title: LoRa Signal Quality and GPS Positioning Time Series
     root_dir: lora_gps_gateway
@@ -189,7 +196,6 @@ datasets:
         sha256: a0570a19657b337f6dca0c6ad774e77236462756a8ab6def106186bb0dd8912f
         bytes: 104611
         destination: _downloads/dataset.csv
-
   aerpaw_lorawan:
     title: LoRaWAN Gateway Performance and Vehicle Tracking Data in AERPAW
     root_dir: aerpaw_lorawan
@@ -230,7 +236,6 @@ datasets:
         sha256: 6c25d73adf81f721513af8adae824056a111d264541cc4668c0652a83c936eb8
         bytes: 212
         destination: _downloads/extracted/Gateway-dataRate-pk-Table.csv
-
   uci_hydraulic:
     title: Condition Monitoring of Hydraulic Systems
     root_dir: uci_hydraulic
@@ -243,7 +248,6 @@ datasets:
         sha256: 24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2
         destination: _downloads/condition_monitoring_hydraulic.zip
         extract: {kind: zip, destination: raw}
-
   metropt3:
     title: MetroPT-3 Air Production Unit Dataset
     root_dir: metropt3
@@ -255,7 +259,6 @@ datasets:
         url: https://archive.ics.uci.edu/static/public/791/metropt%2B3%2Bdataset.zip
         sha256: aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a
         destination: _downloads/metropt_3_dataset.zip
-
   opportunity:
     title: OPPORTUNITY Activity Recognition
     root_dir: opportunity
@@ -268,7 +271,6 @@ datasets:
         sha256: 3df913b5e5a987d309596350385087737784c9d4b811389536eb3a9bcaf6f1d0
         bytes: 306636009
         destination: _downloads/opportunity_activity_recognition.zip
-
   pamap2:
     title: PAMAP2 Physical Activity Monitoring
     root_dir: pamap2
@@ -282,7 +284,6 @@ datasets:
         bytes: 688226940
         destination: _downloads/pamap2+physical+activity+monitoring.zip
         extract: {kind: zip, destination: _downloads}
-
   mhealth:
     title: UCI MHEALTH Mobile Health
     root_dir: mhealth
@@ -299,7 +300,6 @@ datasets:
         sha256: 16ad0ce709f3f00df18f348610d15bce0884b79e2143f57f446493673f02b8e0
         bytes: 75567983
         destination: _downloads/mhealth+dataset.zip
-
   dsads:
     title: UCI Daily and Sports Activities
     root_dir: dsads

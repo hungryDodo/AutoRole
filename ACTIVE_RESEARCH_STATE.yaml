@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T08:55:00-07:00"
+updated_at: "2026-09-05T09:45:00-07:00"
 status: ACTIVE
 phase: P1R_NATIVE_LINK_AND_LOCAL_DEPLOYMENT_BRIDGE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 91b5ce40218195a98f5cb6091998e2f799ffd26e
+head_at_state_update: 4d163981593d178479db60561ef02c5ade14d3f4
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -160,60 +160,79 @@ sensorscope_source_boundary:
     one development-only opportunity pilot. Do not fetch or decode Grand St. Bernard values unless
     the development mechanism and full work accounting are frozen first.
 
+chirpbox_source_boundary:
+  official_record: https://zenodo.org/records/5519683
+  doi: 10.5281/zenodo.5519683
+  license: CC-BY-4.0
+  paper: 10.1145/3485730.3493696
+  structure: >-
+    Twenty-one homogeneous SX1276 nodes over 28 hectares; each fixed-PHY evaluation contains 20
+    collision-free broadcasts from every transmitter, a directed aggregate PRR matrix, node
+    temperature, weather, and a published deployment map.
+  task_candidate: >-
+    At SF7/480 MHz, choose four transmitter probe rows before the current evaluation and reconstruct
+    the full directed PRR matrix. Current PRR and post-evaluation temperature are evaluator-only;
+    one selected action is the real 20-packet broadcast block collected by the source.
+  boundary: configs/tasks/chirpbox_active_link_monitoring.yaml
+  opened_before_boundary: header_first_record_prefix_and_final_record_suffix_only
+
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A causally keyed replay of real FlockLab packet outcomes can test whether the frozen Beijing
-      mechanism survives temporal bursts and asymmetric links, provided the cross-source task/link
-      product is labeled as counterfactual rather than a co-located deployment.
+      ChirpBox can support a genuine co-located active link-monitoring task: local environmental
+      history may identify which measured transmitter rows are worth probing as the directed radio
+      graph changes, without synthesizing packet outcomes or mixing unrelated deployments.
     smallest_test: >-
-      Audit packet roster/time coverage and map the 12 logical sources to a fixed public FlockLab
-      sender/receiver roster before seeing task outcomes; reject if chronological pairing or work is
-      not well defined.
+      Acquire the pinned CSV after committing its chronological boundary, profile only fit/select at
+      fixed SF7/480 MHz, and compare fit-static, cyclic, oldest, causal covariance and a current-matrix
+      action oracle at exactly four measured 20-packet transmitter rows.
   - rank: 2
     hypothesis: >-
-      A public co-located environmental and link dataset can provide stronger external validity than
-      a task/link product even with fewer nodes or a different sensing domain.
+      UWA's co-located soil/environment and LoRa records may provide a smaller external bridge if its
+      five transmitters expose timestamp-aligned packet/link outcomes and node identity.
     smallest_test: >-
-      Compare SensorScope, UWA LoRa and GreenOrbs official schemas/licenses for synchronized sensor,
-      node-location and native packet/link outcomes without opening a held deployment.
+      Inspect official file headers and acquisition metadata only; reject if the 24 sensors cannot be
+      joined causally to the five transmitter/two receiver radio records.
   - rank: 3
     hypothesis: >-
-      If no defensible network bridge exists, the correct contribution is a narrower event-triggered
-      estimation result plus a separate measured network stress test, not a fabricated deployment.
+      A cross-source FlockLab replay is scientifically weaker and should be used only if no co-located
+      task survives; prior FlockLab dynamic-link families are already closed rather than untested.
     smallest_test: >-
-      State the separation explicitly and test one host/runtime implementation only after a real
-      packet trace establishes that retry/listening conclusions are not iid artifacts.
+      Do not run another selector. Retain existing native-packet results only as a burst/listening
+      boundary and make any future task-link product explicitly counterfactual.
 
 current_experiment:
-  id: native-link-local-deployment-bridge-selection-v1
-  stage: ROOT_CAUSE_SURVEY_AND_SMALLEST_BRIDGE
+  id: chirpbox-active-link-monitoring-opportunity-v1
+  stage: SOURCE_BOUNDARY_FROZEN_BEFORE_COMPLETE_ACQUISITION
   information_set: >-
-    Treat all Beijing years as consumed and freeze the successful mechanism. Inspect only existing
-    native packet/link assets and primary-source metadata before choosing a bridge. Do not tune on
-    the fresh Beijing year or relabel FlockLab's previously closed link-adaptation route.
+    The official paper, metadata, file identity, header, first-row prefix and final-row suffix are
+    known. The complete CSV has not been downloaded or profiled. Only fit and mechanism-select may
+    be opened by the first pilot; July replication and August-September evaluation remain unused.
   controls:
-    - frozen_aggregate_iid_result
-    - native_packet_periodic_matched_action_and_time
+    - fit_static_k4
+    - cyclic_k4
+    - oldest_row_k4
+    - causal_global_covariance_k4
   candidates:
-    - frozen_event_one_retry_on_native_packet_trace
-    - no_retry_and_privileged_loss_label_root_cause_controls
+    - prior_local_temperature_and_incident_history_selector
+    - illegal_current_matrix_action_oracle_k4
   primary_metrics:
-    - full_field_mse_and_temporal_block_interval
-    - native_delivery_burst_and_failure_conditioned_quality
-    - tx_rx_ack_retry_listener_and_max_node_work
-    - task_link_mapping_legality_and_claim_boundary
+    - full_directed_prr_mse
+    - connectivity_f1_and_route_reliability_regret
+    - paired_chronological_blocks
+    - measured_probe_packets_and_listener_windows
   maximum_pilot_cost: >-
-    One read-only source/mechanism audit followed by at most one bounded native-link replay or one
-    development-only co-located task/link pilot. No broad source sweep, new fresh opening or hardware.
+    One 541 MB pinned-source acquisition and one fit/select-only profile at one fixed PHY stratum.
+    No development-replication/evaluation opening, learner, simulator, firmware or hardware.
   expected_decision: >-
-    Choose a bridge only if packet outcomes, node identity, time cuts and work can be paired without
-    pretending city geometry is local radio. Otherwise preserve the fresh task result as a narrower
-    contribution and pivot to a genuinely co-located event/fault dataset.
+    Continue only if the causal selector or current-action oracle exceeds the strongest matched
+    baseline by at least 15 percent on stable chronological blocks. Otherwise reject link-matrix
+    active monitoring and move to the next co-located task rather than tuning this dataset.
   parent_observation: >-
-    The fresh Beijing result closes temporal task generalization under an iid sensitivity model.
-    Remaining uncertainty is whether one retry still resolves silence ambiguity under real bursty,
-    asymmetric packet outcomes and whether any available source supports a co-located deployment.
+    Beijing establishes temporal task generalization under an aggregate-IID sensitivity model, while
+    FlockLab already closes dynamic receiver assignment on its packet-loss objective. ChirpBox is the
+    lowest-assumption source found that co-locates node environment, directed radio state, homogeneous
+    devices and physical deployment at a replayable measured probe action unit.
 
 research_basis:
   sources:
@@ -274,14 +293,13 @@ research_queries:
 
 hard_blockers: []
 independent_work_available:
-  - flocklab_packet_roster_and_temporal_pairing_audit
-  - official_joint_task_link_source_survey
-  - bounded_native_packet_replay_if_legal
+  - chirpbox_source_acquisition_and_fit_select_profile
+  - chirpbox_measured_action_oracle_and_strong_baselines
+  - uwa_joint_task_link_schema_preflight
   - external_source_readiness_without_opening_LAB2
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Audit the existing FlockLab packet trace and other official joint environmental/link sources for a
-  defensible local-deployment bridge. Rank native chronological replay, a clearly labeled task-link
-  product, and one co-located development source by information gain and validity; execute only the
-  smallest bridge that preserves causal packet and work semantics.
+  Validate and commit the ChirpBox source/time/task boundary, acquire and verify the official CSV
+  outside Git, then profile only fit plus mechanism-select at SF7/480 MHz. Run strong matched static,
+  cyclic, age/covariance and illegal current-action opportunity controls before implementing a learner.
