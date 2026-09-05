@@ -65,6 +65,11 @@ consecutive error age at missing target gaps, keep the global availability-age a
 and pair task and work rows across already-consumed transport seeds. They do not open a new source,
 new outcome seed, native radio trace, learner, role, energy, firmware, hardware, deployment or UI.
 
+The Intel joint-receiver-posterior unit tests freeze deterministic assumed-density and bounded-
+mixture approximations of a full Kalman receiver state. They verify next-cut application-receipt
+conditioning, exact receipt-absence Bayes probabilities, component caps, joint moments and full-
+covariance marginal values on synthetic arrays only; they are not an exact filter or experiment.
+
 The Intel freshness-health factorial unit tests cross no/H4/H8/H12 local freshness caps with and
 without the frozen path price in one consumed-data matrix. A common voltage-health mask is applied
 only by the evaluator to the same actions, transport outcomes, and predictions; selection remains

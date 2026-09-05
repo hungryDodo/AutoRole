@@ -128,7 +128,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: intel-structured-receiver-posterior-v1
-  stage: ROOT_CAUSE_RESEARCH_AND_MINIMAL_DESIGN
+  stage: JOINT_POSTERIOR_PRIMITIVES_VALIDATED
   information_set: >-
     Structured state may use only fit-frozen model parameters, prior-ordinal receipt history or its
     matched no-feedback belief, and causal current values explicitly assigned to the centralized
@@ -162,9 +162,14 @@ research_basis:
     - "Xu, Mo and Xie: event triggering with unknown drops yields receiver mixture posteriors; arXiv:1810.03310."
     - "Wang: delayed feedback can lose value when forward and reverse delays are comparable; TNET 2024."
     - "Gupta: blocking ACK/retransmission delay can underperform open-loop estimation; IEEE TAC 2010."
+    - "Xu, Mo and Xie: unknown packet delivery makes receiver state a Gaussian mixture and exact filtering grows exponentially; arXiv:1810.03310."
+    - "Yan, Mo and Ishii: local filtering can be separated from event synchronization and low-rank gains can reduce message complexity; arXiv:2204.03364."
+    - "Roy, Gordon and Thrun: reachable POMDP beliefs may admit useful low-dimensional compression; JAIR 2005 / arXiv:1107.0053."
+    - "Lin et al.: a centralized expert can supervise decentralized policies, but partial observability imposes an irreducible imitation gap; PMLR 145 / arXiv:1902.02311."
   boundary: >-
-    These works motivate information state and delayed-feedback controls but do not establish
-    optimality for Intel's correlated spatial field, asymmetric multihop aggregate PRR, or shared relays.
+    These works motivate joint mixture state, deterministic belief compression and later teacher
+    distillation. They do not establish optimality for Intel's correlated spatial field, asymmetric
+    multihop aggregate PRR, shared relays, or the chosen bounded-component approximation.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -203,6 +208,6 @@ independent_work_available:
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Validate and index the paid-receipt result, commit and push the negative checkpoint, then survey
-  primary work on imperfect-ACK posterior approximation and centralized-to-local distillation.
-  Freeze at most two structured representations and run the smallest paired mechanism-select pilot.
+  Integrate the validated one-component assumed-density and eight-component joint-mixture posterior
+  into one paired, two-seed mechanism-select pilot with paid-visible and paid-ignored receipt modes.
+  Compare each to H12-full, modeled no-feedback and the exact receiver-state teacher before scaling.

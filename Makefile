@@ -142,6 +142,7 @@ UNIT_TESTS := \
 	tests/test_intel_dynamic_receiver_teacher_experiment.py \
 	tests/test_intel_dynamic_receiver_delay.py \
 	tests/test_intel_dynamic_receiver_delay_experiment.py \
+	tests/test_intel_joint_receiver_posterior.py \
 	tests/test_intel_paid_delivery_receipt.py \
 	tests/test_intel_paid_delivery_receipt_experiment.py \
 	tests/test_export.py \
