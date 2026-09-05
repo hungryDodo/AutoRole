@@ -1,0 +1,103 @@
+schema: autorole.beijing_pm25_task_value_replication
+schema_version: 1
+id: beijing_pm25_task_value_replication_v1
+date: "2026-09-05"
+output_json: outputs/p1r_beijing/beijing_pm25_task_value_replication_v1.json
+
+question: >-
+  Does the fit-frozen task-value wake trigger retain the fixed-burst reconstruction benefit under
+  eight paired transport seeds and the already-consumed audit interval, and is its advantage over
+  the matched contextual model stable?
+
+parent:
+  result: outputs/p1r_beijing/beijing_pm25_task_value_trigger_v1.json
+  sha256: a940fdb1ab5ea89664061b6c0dea32d9731c895fef68cca0a0e132ca44aad0f7
+  decision: BEIJING_TASK_VALUE_TRIGGER_EXPAND
+  selected_candidate: task_value_weighted_wake
+  threshold_scale: 0.3631426426418069
+  sensing_graph_sha256: 444c6bf13c40e95caa893a65e1e540f92e02dfb36d9010c3afec845a825e6247
+  contextual_model_sha256: 74fe0e0be3cec8220ccc649c6f3af16a55f6af5cd73f00b951200b5a35b4110d
+  task_value_model_sha256: a90aba474eb7208a2195fbe2ede191efbf6fb532482a79419814758764c6895e
+  contextual_cutoff: 0.3962204610626899
+  task_value_cutoff: 0.5817915310269165
+
+source:
+  dataset_id: beijing_air_quality
+  archive_relative_to_data_root: beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip
+  model_fit: ["2013-03-01T00:00:00", "2014-03-01T00:00:00"]
+  mechanism_fit: ["2014-03-01T00:00:00", "2014-09-01T00:00:00"]
+  mechanism_select: ["2014-09-01T00:00:00", "2015-03-01T00:00:00"]
+  consumed_audit: ["2015-03-01T00:00:00", "2016-03-01T00:00:00"]
+  fresh_evaluation: ["2016-03-01T00:00:00", "2017-03-01T00:00:00"]
+  consumed_audit_reopened: true
+  fresh_evaluation_reopened: false
+
+task:
+  target: one_hour_ahead_normalized_pm25_at_every_observed_target_station
+  model: train_fitted_full_VAR1_Kalman
+  event_trigger_rate: 0.25
+  pm25_quantum_ug_m3: 0.1
+  local_cut: current_local_event_changes_only_own_next_ordinal_activity
+
+model:
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 1.0e-6
+
+wake_models:
+  modes: [contextual_report, task_value_weighted]
+  fit_range: mechanism_fit
+  source_policy: local_burst1
+  ridge: 0.05
+  run_cap: 4
+  nonreport_age_cap: 24
+  task_value_label: reliable_full_decoder_leave_one_report_out_next_target_sse_reduction
+  task_value_positive_weight: one_plus_nonnegative_value_over_positive_median_capped_at_10
+  selection_or_audit_refit: false
+
+calibration:
+  range: mechanism_fit
+  sensing_ratio_cap_per_block: 0.85
+  block_steps: 672
+  candidate_score_quantiles: 100
+  quantile_interval: [0.05, 0.99]
+  include_no_wake_cutoff: true
+  selection_or_audit_recalibration: false
+
+matrix:
+  ranges: [mechanism_select, consumed_audit]
+  action_families: [periodic3_event_no_burst, local_burst1_fixed, contextual_report_wake, task_value_weighted_wake]
+  decoders: [received_only, naive_silence]
+  expected_rows_per_range: 64
+  expected_rows_total: 128
+
+transport:
+  evidence_class: aggregate_iid_direct_star_not_native_radio
+  attempt_success_probability: 0.9
+  maximum_retries: 1
+  transport_seeds: [2026090501, 2026090502, 2026090503, 2026090504, 2026090505, 2026090506, 2026090507, 2026090508]
+  outcome_namespace: beijing_pm25_task_value_trigger_v1
+  reuse_parent_semantic_outcomes: true
+  frame_overhead_bytes: 9
+  measurement_payload_bytes: 2
+  status_payload_bytes: 1
+  ack_frame_bytes: 4
+
+decision:
+  primary_candidate: task_value_weighted_wake
+  fixed_ablation: contextual_report_wake
+  minimum_fraction_of_fixed_burst_gain: 0.8
+  maximum_sensing_ratio_to_fixed_burst: 0.85
+  minimum_positive_transport_seeds: 6
+  minimum_positive_days_fraction: 0.6666666666666666
+  require_seed_and_daily_bootstrap_lower_above_zero: true
+  require_all_communication_axes_not_above_fixed_burst: true
+  require_every_seed_work_not_above_fixed_burst: true
+  require_both_decoders_and_both_ranges: true
+  contextual_fallback_predeclared: true
+
+limits:
+  mechanism_select_and_already_consumed_audit_only: true
+  no_fresh_year_reopen: true
+  no_selection_audit_fit_or_cutoff_recalibration: true
+  no_native_radio_airtime_energy_role_collaboration_learner_firmware_hardware_deployment_or_ui_claim: true
