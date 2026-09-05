@@ -57,7 +57,7 @@ from autorole.data.intel_receiver_belief import (
 
 
 PAID_RECEIPT_MODES = ("paid_receipt_ignored", "paid_receipt_visible")
-RECEIPT_SCORE_OBJECTIVES = ("material", "coverage")
+RECEIPT_SCORE_OBJECTIVES = ("material", "coverage", "combined_h12")
 _SELECTOR = "event_r20"
 _WORK_TOLERANCE = 1.0e-7
 
@@ -184,11 +184,15 @@ def _choose_global_score(
             if (len(remaining) >= need
                     and work_weights[node] + sum(remaining[:need])
                     <= budget + _WORK_TOLERANCE):
-                key = (
-                    (float(scores[node]), float(ages[node]), -node)
-                    if score_objective == "material"
-                    else (float(ages[node]), float(scores[node]), -node)
-                )
+                if score_objective == "material":
+                    key = (float(scores[node]), float(ages[node]), -node)
+                elif score_objective == "coverage":
+                    key = (float(ages[node]), float(scores[node]), -node)
+                else:
+                    key = (
+                        float(ages[node]) >= 12.0, float(scores[node]),
+                        float(ages[node]), -node,
+                    )
                 feasible.append((key, node))
         if not feasible:
             raise ValueError("global local-score selector cannot fill the H12 envelope")

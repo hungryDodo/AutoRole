@@ -204,9 +204,14 @@ def test_coverage_is_a_distinct_frozen_receiver_age_objective() -> None:
         mode="paid_receipt_visible", score_objective="coverage",
         transport_seed=7, **fixture,
     )
+    combined = run_paid_receipt_global_score(
+        mode="paid_receipt_visible", score_objective="combined_h12",
+        transport_seed=7, **fixture,
+    )
 
     assert material.score_objective == "material"
     assert coverage.score_objective == "coverage"
+    assert combined.score_objective == "combined_h12"
     assert material.source_trace.action_sha256 != coverage.source_trace.action_sha256
     with pytest.raises(ValueError, match="inputs"):
         run_paid_receipt_global_score(
