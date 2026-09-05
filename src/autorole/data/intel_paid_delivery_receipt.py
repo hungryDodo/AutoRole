@@ -57,6 +57,7 @@ from autorole.data.intel_receiver_belief import (
 
 
 PAID_RECEIPT_MODES = ("paid_receipt_ignored", "paid_receipt_visible")
+RECEIPT_SCORE_OBJECTIVES = ("material", "coverage")
 _SELECTOR = "event_r20"
 _WORK_TOLERANCE = 1.0e-7
 
@@ -100,6 +101,7 @@ class PaidReceiptStep:
 @dataclass(frozen=True)
 class PaidReceiptResult:
     mode: str
+    score_objective: str
     source_trace: ActionTrace
     linked: LinkMechanismRun
     step_rows: tuple[PaidReceiptStep, ...]
@@ -113,6 +115,7 @@ class PaidReceiptResult:
 
     def __post_init__(self) -> None:
         if (self.mode not in PAID_RECEIPT_MODES
+                or self.score_objective not in RECEIPT_SCORE_OBJECTIVES
                 or not isinstance(self.source_trace, ActionTrace)
                 or not isinstance(self.linked, LinkMechanismRun)
                 or len(self.step_rows) != len(self.source_trace.steps)
@@ -163,6 +166,7 @@ def _belief_document(beliefs: Sequence[ReceiverBelief]) -> list[list[list[float]
 def _choose_global_score(
     *, count: int, allowance: float, candidates: tuple[int, ...],
     scores: np.ndarray, ages: np.ndarray, work_weights: np.ndarray,
+    score_objective: str,
 ) -> tuple[int, ...]:
     chosen: list[int] = []
     budget = float(allowance)
@@ -180,7 +184,12 @@ def _choose_global_score(
             if (len(remaining) >= need
                     and work_weights[node] + sum(remaining[:need])
                     <= budget + _WORK_TOLERANCE):
-                feasible.append(((float(scores[node]), float(ages[node]), -node), node))
+                key = (
+                    (float(scores[node]), float(ages[node]), -node)
+                    if score_objective == "material"
+                    else (float(ages[node]), float(scores[node]), -node)
+                )
+                feasible.append((key, node))
         if not feasible:
             raise ValueError("global local-score selector cannot fill the H12 envelope")
         node = max(feasible)[1]
@@ -194,7 +203,8 @@ def _validate_inputs(
     model: IntelEventModel, h12_trace: ActionTrace, tree: DirectedDataTree,
     node_ids: Sequence[str], fit_availability: np.ndarray,
     expected_work_weights: np.ndarray, mode: str, tolerance_c: float,
-    transport_seed: int, outcome_namespace: str, block_steps: int,
+    score_objective: str, transport_seed: int, outcome_namespace: str,
+    block_steps: int,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, tuple[str, ...], np.ndarray, np.ndarray]:
     values = np.asarray(raw_values, dtype=np.float64)
     mask = np.asarray(observed, dtype=bool)
@@ -204,6 +214,7 @@ def _validate_inputs(
     weights = np.asarray(expected_work_weights, dtype=np.float64)
     steps = h12_trace.steps if isinstance(h12_trace, ActionTrace) else ()
     if (mode not in PAID_RECEIPT_MODES
+            or score_objective not in RECEIPT_SCORE_OBJECTIVES
             or values.ndim != 2 or mask.shape != values.shape
             or values.shape[1] != model.node_count
             or not np.all(np.isfinite(values[mask]))
@@ -234,7 +245,7 @@ def run_paid_receipt_global_score(
     h12_trace: ActionTrace, tree: DirectedDataTree, node_ids: Sequence[str],
     fit_availability: np.ndarray, expected_work_weights: np.ndarray,
     tolerance_c: float, mode: str, transport_seed: int,
-    outcome_namespace: str,
+    outcome_namespace: str, score_objective: str = "material",
     transport: PaidReceiptTransport = PaidReceiptTransport(),
     maximum_hypotheses: int = 4, block_steps: int = 48,
 ) -> PaidReceiptResult:
@@ -250,7 +261,8 @@ def run_paid_receipt_global_score(
         raw_values=raw_values, observed=observed, indices=indices, model=model,
         h12_trace=h12_trace, tree=tree, node_ids=node_ids,
         fit_availability=fit_availability, expected_work_weights=expected_work_weights,
-        mode=mode, tolerance_c=tolerance_c, transport_seed=transport_seed,
+        mode=mode, tolerance_c=tolerance_c, score_objective=score_objective,
+        transport_seed=transport_seed,
         outcome_namespace=outcome_namespace, block_steps=block_steps,
     )
     validate_receipt_round_trip_bound(tree, transport)
@@ -319,6 +331,7 @@ def run_paid_receipt_global_score(
             selected_order = _choose_global_score(
                 count=len(envelope), allowance=allowance, candidates=candidates,
                 scores=scores, ages=ages, work_weights=weights,
+                score_objective=score_objective,
             )
         selected_nonroot = tuple(sorted(selected_order))
         selected_work = float(
@@ -417,7 +430,7 @@ def run_paid_receipt_global_score(
         int(mask[ordered[:-1]].sum()), int((~mask[ordered[:-1]]).sum()),
         len(steps) * model.node_count, action_digest.hexdigest(),
     )
-    source_id = f"event_r20_global_local_score_{mode}"
+    source_id = f"event_r20_global_{score_objective}_score_{mode}"
     mechanism = LinkMechanism(
         f"{source_id}__full", source_id, "full", "received",
         transport.max_retries, False, False, False,
@@ -528,6 +541,7 @@ def run_paid_receipt_global_score(
         **linked.summary,
         "network": network,
         "paid_receipt_mode": mode,
+        "receipt_score_objective": score_objective,
         "boundaries": {
             **linked.summary["boundaries"],
             "global_admission_sees_only_local_scores_and_availability": True,
@@ -540,7 +554,8 @@ def run_paid_receipt_global_score(
         },
     }
     return PaidReceiptResult(
-        mode, trace, LinkMechanismRun(summary, linked.decoded), tuple(audit),
+        mode, score_objective, trace,
+        LinkMechanismRun(summary, linked.decoded), tuple(audit),
         sum(row.selected_expected_work for row in audit),
         sum(row.expected_work_allowance for row in audit),
         state_digest.hexdigest(), transport_digest,
@@ -549,6 +564,7 @@ def run_paid_receipt_global_score(
 
 __all__ = [
     "PAID_RECEIPT_MODES",
+    "RECEIPT_SCORE_OBJECTIVES",
     "PaidReceiptResult",
     "PaidReceiptStep",
     "PaidReceiptTransport",

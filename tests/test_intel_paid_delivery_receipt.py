@@ -194,6 +194,27 @@ def test_future_values_cannot_change_an_earlier_paid_receipt_action() -> None:
         )
 
 
+def test_coverage_is_a_distinct_frozen_receiver_age_objective() -> None:
+    fixture = _fixture()
+    material = run_paid_receipt_global_score(
+        mode="paid_receipt_visible", score_objective="material",
+        transport_seed=7, **fixture,
+    )
+    coverage = run_paid_receipt_global_score(
+        mode="paid_receipt_visible", score_objective="coverage",
+        transport_seed=7, **fixture,
+    )
+
+    assert material.score_objective == "material"
+    assert coverage.score_objective == "coverage"
+    assert material.source_trace.action_sha256 != coverage.source_trace.action_sha256
+    with pytest.raises(ValueError, match="inputs"):
+        run_paid_receipt_global_score(
+            mode="paid_receipt_visible", score_objective="posthoc",
+            transport_seed=7, **fixture,
+        )
+
+
 def test_combined_maxima_are_taken_after_forward_and_feedback_sum_by_node() -> None:
     result = _run("paid_receipt_visible", seed=4)
     per_node = result.network["per_node"]
