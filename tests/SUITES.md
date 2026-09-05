@@ -54,6 +54,16 @@ local priority cuts, exact combinatorial covariance and fit-only causal age-risk
 full/diagonal decoder evaluation with pre-update fixed denominators. They use synthetic unit fixtures
 and do not open any source campaign.
 
+The Indoor information-access tests combine fit-only static priority formulas with current or lagged
+local cuts and explicit ideal, grant, close, tier, window and bucketed access traces. They verify
+causal locality, variable-delivery denominators and separated abstract slot/frame work on fixtures.
+The paired development tests freeze the three consumed-LAB1 cells, derive the smallest qualifying
+hash width from both declared phases, and keep dry execution source- and write-free.
+
+The Intel no-loss reference/decoder tests factor periodic, age and event selectors from diagonal or
+full state decoding on synthetic arrays. Event silence is separately marked as a free-information,
+system-ineligible diagnostic; these tests neither load datasets nor simulate radio delivery.
+
 The priority-access development tests freeze the parallel 2/4/8-bit consumed-LAB1 matrix, a
 Sample00-only fidelity/work selection, matched scheduled and role controls, explicit extra-work axes,
 and a non-writing runner. They cannot convert minislots to energy/latency or open the LAB2 deployment.

@@ -20,9 +20,12 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_patterns_priority_access.py \
 	tests/test_indoor_spatial_patterns_low_overhead_access.py \
 	tests/test_indoor_spatial_patterns_current_voi.py \
+	tests/test_indoor_spatial_patterns_information_access.py \
+	tests/test_indoor_spatial_patterns_information_access_development.py \
 	tests/test_indoor_spatial_patterns_priority_access_development.py \
 	tests/test_indoor_spatial_patterns_active_role_development.py \
 	tests/test_indoor_spatial_patterns_development.py \
+	tests/test_intel_no_loss_reference_decoder_diagnostic.py \
 	tests/test_room_climate_source.py \
 	tests/test_room_climate.py \
 	tests/test_room_climate_reporting.py \

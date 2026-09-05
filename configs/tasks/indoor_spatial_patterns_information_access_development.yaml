@@ -1,0 +1,104 @@
+schema: autorole.indoor_spatial_patterns_information_access_development
+schema_version: 1
+id: indoor_spatial_patterns_information_access_development_v1
+date: 2026-09-04
+output_json: outputs/p1r_indoor/indoor_spatial_patterns_information_access_development_v1.json
+
+source:
+  boundary: configs/tasks/indoor_spatial_patterns_transfer_boundary.yaml
+  boundary_sha256: 59b48963fd0e32c036ac904b157d4a216bf2de0f56afe67bc8a7c7e7d0f00b39
+  model_and_codec_fit: Sample00_first_half
+  causal_age_risk_fit: Sample00_middle_quarter
+  mechanism_selection: Sample00_final_quarter
+  consumed_replication: Sample01_complete
+  held_deployment: [Sample02, Sample03, Sample04, Sample05]
+  held_opened: false
+
+task:
+  cells:
+    - {name: temperature_five_minute, channel: temperature_c, view: five_minute, role: primary}
+    - {name: temperature_fifteen_minute, channel: temperature_c, view: fifteen_minute, role: horizon_negative_control}
+    - {name: humidity_five_minute, channel: humidity_percent, view: five_minute, role: channel_negative_control}
+  target: current_complete_13_node_field_after_same_bin_deliveries
+  bootstrap: all_nodes_available_at_first_bin_and_excluded_from_metrics
+  active_roster: outcome_independent_periodic_rotation_of_eight_nodes
+  nominal_sensor_accuracy: {temperature_c: 0.1, humidity_percent: 0.1}
+
+parent:
+  config: configs/tasks/indoor_spatial_patterns_active_role_development.yaml
+  config_sha256: 176370a0074bd1fc1e593b3373b47006b47f8c7d1caabea43ffaa900baba74d8
+
+factorial:
+  priority_formulas: [gain_norm, uniform, sqrt_gain, standardized]
+  formula_access: timer4_grants
+  lagged_control: {formula: uniform, access: timer4_grants}
+  scheduled_references: [exact_covariance, causal_age_risk, periodic, oldest]
+  decoders: [full, diagonal]
+  access_arms:
+    - ideal_order
+    - timer4_grants
+    - timer4_single_close
+    - tiered_threshold_q675
+    - threshold_w8_q50
+    - bucketed_hash_w2
+    - bucketed_hash_w4
+    - bucketed_hash_w8
+  expected_selected_formula: uniform
+  access_selection_candidates: [bucketed_hash_w2, bucketed_hash_w4, bucketed_hash_w8]
+  access_selection_rule: smallest_hash_width_meeting_task_and_day_stability_on_both_consumed_LAB1_phases
+  expected_selected_access: bucketed_hash_w4
+  access_selection_uses_both_consumed_LAB1_campaigns: true
+
+causal_semantics:
+  role_and_sync_cut: before_current_values
+  current_priority_input: own_current_value_plus_own_local_prediction_only
+  lagged_priority_input: prior_step_own_priority_only
+  scheduled_input: shared_model_covariance_or_report_age_before_current_values
+  report_delivery: sink_updates_only_from_successfully_decoded_access_frames
+  decoder_factor: same_action_trace_replayed_under_full_or_diagonal_update
+  q7_sync: hourly_sink_prediction_to_each_active_node
+
+work:
+  data_frame_bytes: 11
+  grant_frame_bytes: 10
+  close_bitmap_frame_bytes: 11
+  minimum_sensing:
+    local_priority: all_eight_active_nodes
+    scheduled_reference: selected_two_or_three_nodes
+  report_attempts_include_collisions: true
+  decoded_rx_excludes_collided_frames: true
+  minislot_is_abstract_unmeasured_work: true
+  no_energy_physical_latency_or_system_Pareto_claim: true
+
+decision:
+  minimum_post_update_gain: 0.15
+  minimum_pre_update_gain_for_predictive_state: 0.10
+  minimum_positive_day_fraction: 0.80
+  minimum_absolute_RMSE_improvement_over_nominal_accuracy_ratio: 1.0
+  require_selection_and_consumed_replication: true
+  require_minimum_sensing_nonincrease_for_system_claim: true
+  task_only_when_post_update_signal_passes: true
+  task_only: NARROW_TO_CURRENT_DEADLINE_EVENT_UTILITY_WITHOUT_HELD
+  failure: STOP_CURRENT_INFORMATION_ACCESS_ROUTE_WITHOUT_HELD
+  never_authorizes_held_loss_hardware_or_learner: true
+
+claim_boundary:
+  evidence_class: post_consumption_development_root_cause_factorial
+  supports_if_positive:
+    - local_current_information_value_under_fixed_active_roles
+    - abstract_access_fidelity_and_work_tradeoff
+  does_not_support:
+    - fresh_validation_or_LAB2_transfer
+    - predictive_state_benefit_without_pre_update_gate
+    - role_or_persistence_necessity
+    - measured_radio_latency_energy_or_system_Pareto
+    - learner_firmware_hardware_or_UI
+
+literature_basis:
+  - {source: MIT-LCS-TR-894, consequence: include_nonuniform_fixed_window_contention}
+  - {doi: 10.3390/s110505229, consequence: charge_deadline_bounded_extreme_value_access}
+  - {doi: 10.1109/TAC.2015.2505066, consequence: separate_event_information_from_channel_access}
+
+limits:
+  numerical_threads: 1
+  no_held_training_hardware_radio_or_long_run: true
