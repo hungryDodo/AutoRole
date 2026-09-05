@@ -36,6 +36,43 @@ def parse_readings(path: str | Path, max_rows: Optional[int] = None) -> pd.DataF
     return df
 
 
+def parse_readings_before(path: str | Path, end: str | pd.Timestamp) -> pd.DataFrame:
+    """Parse only readings before an exclusive timestamp boundary.
+
+    Intel's file starts with an out-of-order late row, so the scanner cannot stop
+    at the first timestamp beyond ``end``.  It reads timestamp tokens throughout
+    the file but does not retain or numeric-decode later measurement payloads.
+    """
+
+    boundary = pd.Timestamp(end)
+    if pd.isna(boundary):
+        raise ValueError("Intel bounded-reading end timestamp is invalid")
+    boundary_date = boundary.strftime("%Y-%m-%d")
+    boundary_time = boundary.strftime("%H:%M:%S.%f").rstrip("0").rstrip(".")
+    rows: list[list[str | None]] = []
+    with Path(path).open(encoding="utf-8") as stream:
+        for line in stream:
+            fields = line.split()
+            if len(fields) < 2:
+                continue
+            before = fields[0] < boundary_date or (
+                fields[0] == boundary_date and fields[1] < boundary_time
+            )
+            if before:
+                rows.append((fields + [None] * len(READING_COLUMNS))[:len(READING_COLUMNS)])
+    frame = pd.DataFrame(rows, columns=READING_COLUMNS)
+    for column in ["epoch", "moteid", *CHANNELS]:
+        frame[column] = pd.to_numeric(frame[column], errors="coerce")
+    frame["timestamp"] = pd.to_datetime(
+        frame["date"] + " " + frame["time"], errors="coerce"
+    )
+    frame = frame.dropna(subset=["epoch", "moteid"]).copy()
+    frame["moteid"] = frame["moteid"].astype(int)
+    if len(frame) and not bool((frame["timestamp"] < boundary).all()):
+        raise AssertionError("Intel bounded-reading parser crossed its timestamp cut")
+    return frame
+
+
 def parse_coordinates(path: str | Path) -> pd.DataFrame:
     df = pd.read_csv(path, sep=r"\s+", names=["moteid", "x", "y"], engine="python")
     df["moteid"] = pd.to_numeric(df["moteid"], errors="coerce").astype("Int64")

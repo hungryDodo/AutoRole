@@ -1,0 +1,89 @@
+schema: autorole.intel_receiver_polling
+schema_version: 1
+id: intel_receiver_polling_v1
+date: "2026-09-05"
+output_json: outputs/p1r_intel/intel_receiver_polling_v1.json
+
+question: >-
+  Can an exact sink-side receiver state choose a small reporter-role set before current sensing,
+  retaining the five-minute H12 task signal while materially reducing sensing work, before the
+  downstream role grant is implemented and charged?
+
+inputs:
+  source_config: configs/tasks/intel_event_load_feedback_frontier.yaml
+  trace_recipe_config: configs/tasks/intel_event_expected_value_frontier.yaml
+  parent_evidence_id: autorole-p1r-intel-structured-receiver-posterior-v1-20260905
+  horizon_minutes: 5
+  fit_intervals: [model_fit, trigger_fit]
+  scored_interval: mechanism_select
+  forbidden_intervals: [consumed_audit]
+  expected_control_action_sha256:
+    periodic_k4: 344b8b0a416d6376970bb7ddc04403a05884544c2a9cb549819d36495054fb16
+    event_r20_joint_expected_value_h12: 152930983198df5668b29981b122f1a0313acbda775c85915c348384e8b1602c
+
+matrix:
+  controls: [periodic_k4__full, event_r20_joint_expected_value_h12__full]
+  polling_arms:
+    - {id: polling_periodic_k3_l1, mode: periodic, budget_count: 3, lease_steps: 1}
+    - {id: polling_periodic_k4_l1, mode: periodic, budget_count: 4, lease_steps: 1}
+    - {id: polling_static_covariance_k4_l1, mode: static_covariance, budget_count: 4, lease_steps: 1}
+    - {id: polling_receiver_covariance_k4_l1, mode: receiver_covariance, budget_count: 4, lease_steps: 1}
+    - {id: polling_receiver_age_covariance_k3_l1, mode: receiver_age_covariance, budget_count: 3, lease_steps: 1}
+    - {id: polling_receiver_age_covariance_k4_l1, mode: receiver_age_covariance, budget_count: 4, lease_steps: 1}
+    - {id: polling_receiver_age_covariance_k4_l2, mode: receiver_age_covariance, budget_count: 4, lease_steps: 2}
+    - {id: polling_receiver_age_covariance_k4_l4, mode: receiver_age_covariance, budget_count: 4, lease_steps: 4}
+  transport_seeds:
+    [2026090401, 2026090402, 2026090403, 2026090404,
+     2026090405, 2026090406, 2026090407, 2026090408]
+  aggregate_iid_rows: 80
+  decoder: full_received
+
+polling:
+  schedule_cut: before_current_remote_sensing_and_availability
+  dynamic_information: exact_sink_deliveries_and_full_receiver_covariance_through_previous_ordinal
+  current_remote_values_visible: false
+  current_remote_availability_visible: false
+  root_current_value_visible_before_remote_schedule: false
+  scheduled_missing_node: sensing_attempt_charged_but_no_measurement_packet
+  receiver_age_rule: ordinal_minus_latest_on_time_sink_delivery_or_ordinal_plus_one_if_never
+  covariance_rule: sequential_expected_full_field_trace_reduction
+  dynamic_grant_transported_and_charged: false
+  admission_eligible: false
+
+metric:
+  primary: fit_q90_mean_age_weighted_excess_c_steps
+  guards: [mean_material_age_all_observed_steps, full_field_mse]
+  fit_tolerance_quantile: 0.90
+  paired_block_hours: 4
+  bootstrap_replicates: 4000
+  bootstrap_seed: 2026090520
+
+decision:
+  candidate: polling_receiver_age_covariance_k4_l1
+  matched_sensing_reference: polling_periodic_k4_l1
+  incumbent_task_reference: event_r20_joint_expected_value_h12__full
+  minimum_primary_gain_vs_matched_sensing: 0.15
+  require_age_and_mse_nonincrease_vs_matched_sensing: true
+  minimum_primary_gain_vs_incumbent: 0.15
+  require_age_nonincrease_vs_incumbent: true
+  maximum_mse_increase_vs_incumbent: 0.05
+  maximum_sensing_ratio_vs_incumbent: 0.30
+  minimum_positive_seeds_of_8: 6
+  require_positive_seed_bootstrap_lower_95: true
+  minimum_positive_blocks_of_21: 14
+  next_if_pass: implement_and_charge_downstream_role_grant_before_any_system_claim
+  next_if_fail: stop_receiver_polling_and_pivot_task_or_source
+
+boundaries:
+  mechanism_select_is_already_consumed_design_data: true
+  no_consumed_audit_or_indoor_lab2_values: true
+  polling_schedule_is_frozen_before_current_remote_sample_or_availability: true
+  exact_receiver_state_is_sink_local_not_broadcast_for_free: true
+  downstream_grant_missing_and_therefore_all_polling_arms_are_privileged: true
+  sensing_attempts_include_scheduled_missing_nodes_and_sink: true
+  missing_sensor_emits_no_status_or_measurement_packet: true
+  exact_stepwise_and_batch_edge_v2_transport_accounting_required: true
+  exact_online_receiver_prediction_and_batch_full_decoder_required: true
+  aggregate_iid_connectivity_is_not_native_packet_or_contention_trace: true
+  no_fresh_held_role_energy_firmware_hardware_or_ui_claim: true
+  numerical_threads: 1

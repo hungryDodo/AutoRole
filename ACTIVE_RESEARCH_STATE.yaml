@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T03:31:00-07:00"
+updated_at: "2026-09-05T04:18:00-07:00"
 status: ACTIVE
-phase: P1R_SLOW_ROLE_FAST_LOCAL_FACTORIZATION_AUDIT
+phase: P1R_RECEIVER_DRIVEN_POLLING_ARCHITECTURE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 0bfa5ea367428b5c90e188a655ed38626f679bc9
+head_at_state_update: ad3aab5aac061248670bbec30e9fc6d7fb9cc6bf
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -21,9 +21,15 @@ active_thesis: >-
   the obvious representation repair: an eight-component Gaussian mixture improved MSE and q90 over
   its paid-ignored control but recovered only 23.904% of the exact gap, slightly worsened material
   age, and remained strongly work-dominated. Component-count and ACK-period tuning are closed. The
-  next hypothesis changes the architecture: keep exact receiver state at the sink, compress it into
-  a slow per-node responsibility/resource signal, and combine that with fast local innovations.
-  A factorization audit must precede any learner or radio protocol. Indoor LAB2 remains unopened;
+  the obvious state-compression repair is now rejected more strongly: 2--8 bit state and
+  task-weighted discrete codebooks all retained only about 75%--76% of teacher score and about
+  37%--38% action overlap. The useful architectural factorization is instead receiver-driven
+  polling: keep exact state at the sink, choose a reporter-role set before remote sensing, and let
+  only those nodes sense/report. A two-seed causal pilot cut sensing from about 19,018 to 4,855
+  attempts; receiver-age/covariance polling improved q90 weighted error-age by 51.8% and mean age
+  by 47.6% versus H12, with MSE only 2.1% worse, but used about 12% more uplink work. K=3 removed
+  the uplink excess but exposed an MSE tradeoff. An eight-seed matrix is now frozen to test whether
+  this is stable before implementing and charging the downstream grant. Indoor LAB2 remains unopened;
   native-radio, role, energy, firmware, hardware, deployment, and UI claims remain inactive.
 
 operating_method:
@@ -72,6 +78,13 @@ prior_diagnostics:
   decoder_attribution: >-
     Full decoding is a large selector-independent effect and changed the strongest reference to
     joint-H12-full; all subsequent selector comparisons must keep the full decoder matched.
+  receiver_state_codebooks: >-
+    STOP: ordinary and task-weighted 2/4/6/8-bit codebooks plateaued near 0.75--0.76 teacher-score
+    retention and 0.37--0.38 action overlap. More codebook capacity is not the next experiment.
+  receiver_polling_two_seed: >-
+    PROVISIONAL GO: K4/lease1 receiver-age/covariance polling achieved MSE 0.03221, q90 1.42483,
+    and age 1.62260 versus H12 0.03156/2.95369/3.09557 while using 4,855 versus 19,018 sensing
+    attempts. Its unpriced uplink TX/RX was 1.119x H12; K3 reduced TX/RX to 0.806x but worsened MSE.
 
 broader_evidence:
   intel:
@@ -107,17 +120,18 @@ fresh_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Exact sink receiver state can be compressed into a slowly updated per-node responsibility or
-      resource signal, while fast current-local innovations preserve most teacher action value.
+      Exact sink state can assign a small reporter-role set before current sensing, removing the
+      need to broadcast a dense posterior and reducing sensing by roughly three quarters.
     smallest_test: >-
-      Fit only on trigger_fit and evaluate on mechanism_select whether a separable slow-state plus
-      local-fast score reproduces the exact teacher ranking and closed-loop q90 benefit at d=1/4.
+      Run the frozen K3/K4 and lease1/2/4 receiver-polling matrix over all eight existing design
+      seeds, with periodic/static/covariance controls and exact full-decoder replay.
   - rank: 2
     hypothesis: >-
-      Global same-cut action packing, rather than receiver-state compression, is the remaining bottleneck.
+      A causal downstream reporter grant can preserve the lease1 polling signal after reverse-path
+      TX/RX/listening/failure/latency are charged, possibly with lease2 amortization.
     smallest_test: >-
-      Compare the same separable score under centralized exact-K packing, local threshold decisions,
-      and an illegal centralized teacher; hold the decoder, forward envelope and outcomes fixed.
+      Only after the eight-seed ceiling passes, add exact reverse-path role grants and compare
+      unpriced, cost-only, lossy-visible and preinstalled-periodic controls on identical tapes.
   - rank: 3
     hypothesis: >-
       Intel report-only estimation cannot support a deployable system claim once receiver state,
@@ -127,40 +141,43 @@ ranked_hypotheses:
       development-only external-source opportunity pilot before opening any held deployment.
 
 current_experiment:
-  id: intel-slow-role-fast-local-factorization-v1
-  stage: ROOT_CAUSE_RESEARCHED_READY_TO_FREEZE
+  id: intel-receiver-polling-v1
+  stage: FROZEN_READY_FOR_EIGHT_SEED_DESIGN_RUN
   information_set: >-
-    The sink-side slow state may use only its exact prior-ordinal receipt/posterior history and
-    fit-frozen model. Each fast score may use the node's own current value/history plus its delayed
-    slow-state entry. No current peer value, current transport outcome, future value, consumed audit
-    or LAB2 may enter a deployable candidate; privileged ceilings remain explicitly typed.
+    The sink scheduler may use only exact on-time deliveries, receiver covariance, and receiver age
+    through the previous ordinal plus the fit-frozen model and public tree. It must lock the remote
+    sensing schedule before seeing current remote values or availability. Same-step outcomes affect
+    only the next ordinal; consumed audit and LAB2 remain forbidden.
   controls:
     - event_r20_joint_expected_value_h12__full
-    - modeled_no_feedback_dynamic__full
-    - exact_receipt_dynamic_teacher__full
+    - periodic_k4__full
+    - polling_periodic_k3_l1
+    - polling_periodic_k4_l1
+    - polling_static_covariance_k4_l1
+    - polling_receiver_covariance_k4_l1
   candidates:
-    - slow_receiver_role_plus_fast_local_score_centralized_pack__full
-    - slow_receiver_role_plus_fast_local_score_local_threshold__full
+    - polling_receiver_age_covariance_k3_l1
+    - polling_receiver_age_covariance_k4_l1
+    - polling_receiver_age_covariance_k4_l2
+    - polling_receiver_age_covariance_k4_l4
   primary_metrics:
     - fit_q90_age_weighted_excess
     - mean_material_error_age
     - next_bin_full_field_mse_after_current_report_update
-    - recovered_exact_teacher_action_and_q90_gap
-    - action_overlap_rank_regret_and_role_dwell
-    - forward_envelope_and_paired_transport_work
+    - requested_sensing_attempts_and_missing_scheduled_attempts
+    - role_updates_transitions_and_dwell
+    - forward_transport_work_failure_latency_and_peak_node_load
   maximum_pilot_cost: >-
-    First run a trigger-fit-to-mechanism-select separability audit with at most three predeclared slow
-    state encodings and no neural sweep. Only if one preserves at least half the exact-teacher q90 gap
-    under centralized packing may a small shared-policy learner or paid message encoding be built.
+    Eight existing design seeds, ten whole arms and 80 aggregate-IID rows at five minutes on the
+    already-consumed mechanism-select interval. No consumed audit, LAB2, learner, hardware or sweep.
   expected_decision: >-
-    Determine whether the exact teacher admits the project's intended slow-role/fast-local
-    factorization before paying for another feedback protocol or training a policy. If the
-    centralized separable ceiling fails, switch task/source; if it passes but local packing fails,
-    the next problem is coordination compression rather than posterior filtering.
+    Require the predeclared K4/lease1 receiver-age schedule to beat matched periodic sensing and H12
+    on q90, preserve age and near-parity MSE, and use at most 30% of H12 sensing. A pass authorizes
+    only a fully charged downstream-grant pilot; a fail closes receiver polling and pivots task/source.
   parent_observation: >-
-    The formal M8 matrix improved q90 by 14.922% versus paid-ignored with a positive bootstrap lower
-    bound, but worsened mean age, recovered only 23.904% of the exact gap, and remained 1.458x TX/RX
-    and 2.373x listener work versus H12. M8 versus M1 improved average MSE but not q90 or age robustly.
+    The two-seed K4/lease1 result preserved the H12 MSE within 2.1%, improved q90 by 51.8% and age
+    by 47.6%, and reduced sensing attempts 74.5%; the remaining uplink increase and missing
+    downstream-grant cost prevent any system or role claim.
 
 research_basis:
   sources:
@@ -206,19 +223,19 @@ evidence_index:
   declared_unique_artifact_bytes: 481823628
 
 research_queries:
-  - Slow receiver-state role or resource messages paired with fast local innovation policies.
-  - Centralized-teacher action factorization under causal local information and exact-K coordination.
+  - Receiver-driven active polling under packet drops and correlated-field reconstruction.
+  - Low-cost causal downstream reporter grants and lease amortization on asymmetric multihop trees.
   - Task-B fault-recovery opportunity when report-only receiver-state feedback remains dominated.
 
 hard_blockers: []
 independent_work_available:
-  - slow_role_fast_local_factorization_audit
+  - receiver_polling_eight_seed_design_matrix
+  - paid_downstream_grant_only_if_polling_ceiling_passes
   - task_b_fault_recovery_root_cause_if_factorization_fails
   - external_source_readiness_without_opening_LAB2
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Build a non-running separability diagnostic from trigger-fit exact-teacher labels: quantify how
-  much ranking/action regret is explained by slow sink-side receiver age/covariance entries, fast
-  own-current innovations, and their interaction at d=1 and d=4. Freeze at most three encodings,
-  then run the smallest closed-loop mechanism-select matrix only if the factorization ceiling passes.
+  Validate and commit the frozen intel_receiver_polling_v1 config, runner and evaluator; then run its
+  80-row five-minute mechanism-select matrix over the eight existing design seeds. Self-review the
+  result before deciding whether to implement and charge the downstream reporter-role grant.

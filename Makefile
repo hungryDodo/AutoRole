@@ -140,6 +140,7 @@ UNIT_TESTS := \
 	tests/test_intel_selector_decoder_experiment.py \
 	tests/test_intel_dynamic_receiver_teacher.py \
 	tests/test_intel_receiver_polling.py \
+	tests/test_intel_receiver_polling_experiment.py \
 	tests/test_intel_dynamic_receiver_teacher_experiment.py \
 	tests/test_intel_dynamic_receiver_delay.py \
 	tests/test_intel_dynamic_receiver_delay_experiment.py \
