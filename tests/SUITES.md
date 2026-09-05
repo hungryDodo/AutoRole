@@ -659,3 +659,6 @@ The Intel receiver-belief unit test covers sender-side probabilistic sink state,
 conditioning on delayed paid block feedback, analytic fit-budget accounting, expected-age
 starvation guards, semantic-keyed broadcast outcomes, and exact forward/feedback work joins. It
 uses synthetic fixtures only; consumed-data pilots and factorials remain explicit evidence runs.
+The companion receiver-belief factorial unit test freezes the bounded candidate/control roster,
+whole-arm selection, fail-closed scoring, exact parent-row projection, and a source-free,
+non-writing CLI. The 288-row consumed-data matrix is never run by the test suite.

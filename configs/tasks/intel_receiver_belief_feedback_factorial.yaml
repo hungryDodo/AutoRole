@@ -1,0 +1,122 @@
+schema: autorole.intel_receiver_belief_feedback_factorial
+schema_version: 1
+id: intel_receiver_belief_feedback_factorial_v1
+date: "2026-09-04"
+output_json: outputs/p1r_intel/intel_receiver_belief_feedback_factorial_v1.json
+
+question: >-
+  Can a causal sender-side belief over sink state, optionally corrected by one paid
+  all-node bitmap every eight steps, reduce continuous material-error risk and
+  error age against the strongest frozen whole-arm control without increasing
+  sensing, transport work, failures, or latency?
+
+parent:
+  evidence_id: autorole-p1r-intel-material-risk-safety-factorial-v1-20260904
+  config: configs/tasks/intel_material_risk_safety_factorial.yaml
+  config_file_sha256: 176282698196e90169502770c553640445ba16fe601e0756403051a4a8272db4
+  config_canonical_sha256: 64a9cad269ba28303c5d00eb68df009fab7de6a7bfe953a78bae6963335bed7b
+  raw_result: outputs/p1r_intel/intel_material_risk_safety_factorial_v1.json
+  raw_sha256: 2c75294fb76cce4224977e152f027b52a6b5df38f73755d7b0eaa11558ff06f6
+  decision: INTEL_TARGETED_MATERIAL_RISK_PARETO_NOT_SUPPORTED_CONSUMED
+
+information:
+  actor_inputs:
+    - own_current_temperature
+    - own_action_history
+    - public_aggregate_directed_prr
+    - fit_q90_native_change_tolerance
+    - delayed_paid_block_feedback_when_enabled
+  forbidden:
+    - current_peer_values
+    - same_step_or_future_delivery_outcomes
+    - per_hop_ack_as_application_delivery
+    - audit_task_labels_or_transport_outcomes_for_fit
+    - unopened_dataset_values
+  decision_frozen_before_same_step_transport: true
+  block_feedback_visible_no_earlier_than_next_ordinal: true
+
+calibration:
+  interval: trigger_fit
+  threshold_grid_quantiles: 97
+  maximum_hypotheses: 4
+  budget_reference: periodic_k4__diagonal
+  budget_axes:
+    - requested_measurement_reports
+    - analytic_expected_combined_tx_rx_bytes
+  task_labels_used: false
+  feedback_budget_reserved_before_threshold_fit: true
+  block_feedback_period: 8
+  block_feedback_payload_bytes: 3
+  receiver_age_floor_steps: 16
+
+matrix:
+  controls:
+    - periodic_k4__diagonal
+    - event_r20_joint_expected_value__diagonal
+    - event_r20_joint_expected_value_h12__diagonal
+    - event_r20_joint_expected_value_h8__diagonal
+    - event_r20_attempt_h4_work_negative__diagonal
+  candidates:
+    - event_r20_receiver_expected_budgeted__diagonal
+    - event_r20_receiver_mixture_budgeted__diagonal
+    - event_r20_receiver_mixture_b8_budgeted__diagonal
+    - event_r20_receiver_mixture_b8_h16_budgeted__diagonal
+  phases: [mechanism_select, consumed_audit]
+  horizons_minutes: [5, 15]
+  design_seeds:
+    [2026090401, 2026090402, 2026090403, 2026090404,
+     2026090405, 2026090406, 2026090407, 2026090408]
+  audit_seeds:
+    [2026090501, 2026090502, 2026090503, 2026090504,
+     2026090505, 2026090506, 2026090507, 2026090508]
+  expected_rows: 288
+
+excluded_after_bounded_pilot:
+  event_r20_receiver_mixture_b4_budgeted__diagonal:
+    reason: feedback_cost_twice_B8_and_same_seed_task_work_dominated_by_B8
+  event_r20_receiver_mixture_b8_h8_budgeted__diagonal:
+    reason: no_trigger_fit_trace_feasible_under_periodic_expected_work
+  event_r20_receiver_mixture_b8_h12_budgeted__diagonal:
+    reason: no_trigger_fit_trace_feasible_under_periodic_expected_work
+
+metric:
+  primary_tolerance: fit_q90
+  primary: mean_age_weighted_excess_c_steps
+  safety_guard: mean_material_age_all_observed_steps
+  task_guard: normalized_full_field_mse
+  paired_block_hours: 4
+  bootstrap_replicates: 4000
+  bootstrap_seed: 20260904
+
+selection:
+  reference: strongest_control_by_primary_material_cost_on_mechanism_select
+  whole_arm_no_metric_stitching: true
+  candidate_qualification:
+    minimum_primary_weighted_gain: 0.15
+    minimum_primary_mean_age_gain: 0.0
+    minimum_full_mse_gain: 0.0
+    require_all_network_work_axes_nonincrease: true
+    require_deadline_failures_and_p95_nonincrease: true
+    require_same_sensing_and_target_denominator: true
+    require_nondominated_across_all_matrix_arms: true
+    minimum_positive_primary_seeds_of_8: 6
+    require_positive_primary_bootstrap_lower_95: true
+  choice_order:
+    - requested_network_reports
+    - tx_bytes
+    - rx_bytes
+    - primary_material_cost
+    - mechanism_id
+  no_consumed_audit_reselection: true
+
+decision:
+  audit_repeats_frozen_reference_and_candidate_criteria: true
+  horizons_are_independent: true
+  close_receiver_belief_feedback_if_no_candidate_passes: true
+
+limits:
+  consumed_intel_temperature_and_existing_transport_seeds_only: true
+  aggregate_iid_link_sensitivity_not_native_packet_trace: true
+  feedback_uses_a_sequential_post_measurement_transport_window: true
+  no_queue_collision_energy_firmware_hardware_fresh_deployment_or_ui_claim: true
+  numerical_threads: 1
