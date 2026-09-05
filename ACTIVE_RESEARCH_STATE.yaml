@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T12:09:01-07:00"
+updated_at: "2026-09-05T12:43:26-07:00"
 status: ACTIVE
-phase: P1R_UK_AIR_DEVELOPMENT_MECHANISM_MATRIX
+phase: P1R_UK_AIR_EVENT_VALUE_AND_MATCHED_SENSING_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: a9d23006bf91e8a4b5380257218d548a8cf4b578
+head_at_state_update: a0633e19639e6d4a5b1dc05197f58d6c114ee446
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,19 +12,19 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  Beijing retains a confirmed message-free, strictly next-cut local self-trigger Pareto point across
-  an untouched year, but the same station-ID-free persistence state does not transfer as a universal
-  mechanism to Indoor LAB1. On consumed Sample01 it preserved only about 69% of fixed-burst gain and,
-  at matched report count, used 2.003x the sensing of a pre-current two-node schedule while worsening
-  full-decoder MSE by 40.15%. The diagonal decoder reverses that comparison, proving that estimator
-  mismatch can manufacture an apparent mechanism gain. Calendar features collapsed to fixed burst on
-  Sample01 despite higher fit AUC. UK-AIR is now the task-compatible discriminator: five
-  method-consistent London stations provide 26,280 development hours with 128,146 ratified observed
-  cells, strong but imperfect spatial correlation, and a native 2023 single-station availability gap;
-  2024 remains body-unopened. The next test must compare persistence and matched minimum-sensing
-  schedules under both full and diagonal estimators before any held-year opening. Intel selective
-  receiver-state feedback remains a separate mechanistic option. LAB2 stays unopened; native radio,
-  energy, collaboration, role necessity and deployment claims remain open.
+  Station-ID-free next-cut persistence is not a universal mechanism on Indoor LAB1, but it has a
+  strong task-compatible external PM2.5 signal. On UK-AIR 2022 and no-retune 2023 it retained
+  92.00%-94.05% of fixed-burst reconstruction gain while using 17%-18% less sensing; full-decoder
+  post/pre MSE gains over no-burst were 54%-56%/39%, and all five stations improved. The frozen v1
+  gate still STOPPED because a uniform positive-day guard failed under the diagonal diagnostic and
+  against the minimum-sensing schedule. Root-cause analysis shows gains concentrate where base error
+  and within-day PM2.5 variation are large, but remain positive after trimming the highest-error days.
+  A fit-frozen 1.5-report/hour periodic diagnostic at nearly matched sensing remained 12%-22% worse
+  than portable while sending about 1.8x as many reports. The next test therefore asks whether
+  event allocation forms a defensible sensing/report/task Pareto frontier under matched sensing and
+  health-relevant daily regimes; it must not retroactively pass v1 or open 2024. Intel selective
+  receiver-state feedback remains an independent mechanism route. Native radio, energy, collaboration,
+  role necessity and deployment claims remain open.
 
 operating_method:
   parallel_mechanisms: >-
@@ -38,35 +38,38 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: INDOOR_PORTABLE_CONTEXT_TRANSFER_REJECTED_ON_CONSUMED_LAB1
+  status: UK_AIR_PORTABLE_CONTEXT_NOT_REPLICATED__KEEP_2024_UNOPENED
   evidence:
-    id: autorole-p1r-indoor-spatial-patterns-context-transfer-v1-20260905
-    raw: outputs/p1r_indoor/indoor_spatial_patterns_context_transfer_v1.json
-    raw_sha256: 6100992ad7832c14f1a98f2fe61f361f86ea23f047b44e59e4242b7702ebe6f8
-    size_bytes: 120947
-    execution_commit: d596640fdcd1bc20ca313f9038db3b25edb346e0
+    id: autorole-p1r-uk-air-london-pm25-context-transfer-v1-20260905
+    raw: outputs/p1r_uk_air/uk_air_london_pm25_context_transfer_v1.json
+    raw_sha256: 423918e0e7442c2d7a2abfcbfa438ce19c89d26f9cc05618180a97d9825ad9cf
+    size_bytes: 1309011
+    execution_commit: a0633e19639e6d4a5b1dc05197f58d6c114ee446
   result:
     portable_fraction_of_fixed_gain:
-      Sample00_selection: {full: 0.846966, diagonal: 0.768895}
-      Sample01_replication: {full: 0.689816, diagonal: 0.691475}
-    portable_sensing_ratio_to_fixed:
-      Sample00_selection: 0.834098
-      Sample01_replication: 0.784467
-    matched_two_node_schedule_on_Sample01:
-      portable_reports: 31010
-      reference_reports: 31124
-      portable_sensing_ratio: 2.002956
-      full_decoder_gain: -0.401462
-      diagonal_decoder_gain: 0.296538
-    calendar_Sample01_action: exact_fixed_burst_collapse
-    fit_repeatability_standard_error_proxy_c: 0.0090765
+      selection_2022: {full_post: 0.928786, full_pre: 0.931421, diagonal_post: 0.933284, diagonal_pre: 0.940511}
+      replication_2023: {full_post: 0.923668, full_pre: 0.920048, diagonal_post: 0.931946, diagonal_pre: 0.932912}
+    portable_sensing_ratio_to_fixed: {selection_2022: 0.832409, replication_2023: 0.822191}
+    full_gain_over_no_burst:
+      selection_2022: {post: 0.542090, pre: 0.386926}
+      replication_2023: {post: 0.562335, pre: 0.391863}
+    formal_checks: {mechanism_passed: 4, mechanism_total: 8, matched_schedule_all_pass: false}
+    failure_boundary: >-
+      Diagonal positive-day fractions were 0.622-0.666 versus the 2/3 threshold; aggregate matched-
+      schedule gains were positive with strong bootstrap intervals but occurred on only 0.444-0.529
+      of days. This is a valid STOP under v1, not evidence that the aggregate event signal vanished.
   boundaries:
-    - Only already-consumed Sample00 fit and Sample01 replication values were used.
-    - Sample02-Sample05 LAB2 values remain unopened and cannot be opened after this failure.
-    - Full and diagonal decoders replayed identical action traces; scheduled controls were pre-current.
+    - Only 2021-2023 development values were used; 2024 value bodies remain unopened.
+    - Full and diagonal decoders replayed identical action traces; all schedules were pre-current.
     - The result is a reliable-direct-collector task diagnostic without radio or system admission.
 
 prior_diagnostics:
+  uk_air_context_transfer_v1: >-
+    Formal STOP without opening 2024: the portable controller had large, cross-year aggregate
+    reconstruction gains and 17%-18% sensing savings versus fixed burst, but the predeclared
+    positive-day uniformity checks failed. Follow-up development analysis localizes the mismatch to
+    event-weighted versus day-uniform objectives and motivates a matched-sensing Pareto audit rather
+    than retroactively changing the v1 decision.
   indoor_context_transfer: >-
     STOP on consumed LAB1. Portable local state retained only about 69% of fixed-burst gain on
     Sample01. With essentially identical report count it sensed 2.003x as often as the selected
@@ -212,12 +215,13 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      The portable next-cut persistence mechanism replicates on an independent, task-compatible
-      multi-station hourly PM2.5 network when its coefficients are fit only on development years.
+      UK-AIR portable persistence is a genuine event-allocation Pareto mechanism: at a fit-frozen
+      matched sensing budget it reduces both pre- and post-update error while transmitting fewer
+      reports, with benefits retained in low- and high-pollution regimes rather than one outlier.
     smallest_test: >-
-      On the frozen five-site UK-AIR boundary, fit on 2021, select on 2022 and replicate without
-      retuning on 2023. Run no/fixed/portable/calendar and report-matched periodic/oldest schedules
-      under the exact same full and diagonal decoders before opening 2024.
+      On already-open 2021-2023 only, freeze the portable fit sensing rate on 2021 and compare
+      periodic and covariance schedules at that same requested-sensing rate. Add MAE, trimmed MSE,
+      and external 24-hour PM2.5 regime diagnostics under the same full decoder; keep v1 STOP intact.
   - rank: 2
     hypothesis: >-
       Intel's exact-receipt ceiling can be localized with selective, value-triggered application
@@ -235,8 +239,8 @@ ranked_hypotheses:
       analytic detection and one local belief controller on held severity/duration blocks.
 
 current_experiment:
-  id: uk-air-london-pm25-context-transfer-v1
-  stage: DEVELOPMENT_MECHANISM_AND_ROOT_CAUSE_MATRIX
+  id: uk-air-london-pm25-event-value-frontier-v1
+  stage: DEVELOPMENT_MATCHED_SENSING_AND_REGIME_ROOT_CAUSE
   information_set: >-
     At ordinal t a candidate may use only its own current ratified PM2.5 value, its own prior local
     cache/run/age state, fit-frozen public parameters and GMT calendar. Actions affect only t+1
@@ -244,31 +248,38 @@ current_experiment:
   controls:
     - no_burst_event_schedule
     - fixed_next_cut_burst
-    - matched_pre_current_periodic_or_oldest_schedule
+    - fit_frozen_matched_sensing_periodic_schedule
+    - fit_frozen_matched_sensing_covariance_schedule
   candidates:
     - portable_local_state
     - portable_plus_calendar
   primary_metrics:
-    - full_field_mse_and_absolute_rmse
-    - fraction_of_fixed_burst_gain
-    - paired_station_and_day_intervals
-    - sensing_reports_and_matched_schedule_comparison
+    - full_decoder_pre_and_post_mse_mae_and_absolute_rmse
+    - task_sensing_report_pareto_dominance
+    - externally_defined_24_hour_pm25_regimes_and_trimmed_sensitivity
+    - paired_station_day_and_28_day_intervals
   maximum_pilot_cost: >-
-    Five stations x three development years x six action policies x two decoders, with one fit and
-    one bounded selection. No radio simulation, model sweep, held-year request or external corpus.
+    Reuse the frozen 2021 fit and 2022-2023 development traces; add two deterministic pre-current
+    schedule arms and metric diagnostics only. No threshold sweep, radio simulation, held-year
+    request, model training, hardware or external corpus.
   expected_decision: >-
-    Open one frozen held year only if portable state preserves at least 80% of fixed-burst gain, saves
-    at least 15% sensing, beats a report-matched minimum-sensing schedule under the common full decoder,
-    and has positive paired station/day intervals on development replication.
+    Freeze a separate one-time 2024 confirmation only if portable beats both fit-frozen matched-
+    sensing schedules on aggregate pre/post MSE and MAE in 2022 and 2023, uses no more sensing and
+    fewer reports, has positive paired 28-day intervals and station guards, and retains positive
+    effects both below and at/above the external WHO 24-hour 15 ug/m3 level. Otherwise keep 2024 shut.
   parent_observation: >-
-    Beijing proves temporal transfer within one network; Indoor shows that task mismatch and decoder
-    mismatch defeat naive cross-source generalization. UK-AIR supplies a task-compatible source with
-    explicit method metadata, native missingness and an untouched chronological year.
+    V1 already shows large aggregate external-source replication but fails a day-uniform guard.
+    Read-only decomposition shows the top 20% base-error days contribute 85%-91% of improvement,
+    while a 1.5-report/hour pre-current schedule at similar sensing remains 12%-22% worse and sends
+    about 1.8x as many reports. The frontier test distinguishes valid event allocation from outliers.
 
 research_basis:
   sources:
     - "UK-AIR/Defra: QA/QC hourly PM2.5 monitoring data, station metadata and per-site annual CSV files are available under OGL v3.0."
     - "US EPA AQS AirData: official QA-reduced hourly PM2.5, site/monitor metadata and annual bulk files provide a larger fallback source."
+    - "WHO 2021 Global Air Quality Guidelines: PM2.5 has a 15 ug/m3 24-hour guideline, making daily high-pollution reconstruction an externally defined diagnostic rather than a post-hoc quantile."
+    - "UK Defra DAQI: PM2.5 short-term health communication is based on daily mean or rolling 24-hour mean concentration."
+    - "Bashan, Li and Wang 2024: extreme PM2.5 events change spatial correlation-network structure across monitoring stations; npj Climate and Atmospheric Science 7:171."
     - "Han et al.: open-loop local event triggers and closed-loop receiver-feedback schedules are distinct information structures; arXiv:1402.0599."
     - "Battistelli et al.: data-driven communication must be evaluated under an explicit communication-rate constraint; Automatica 2012, DOI 10.1016/j.automatica.2012.02.028."
     - "Jamieson et al.: Sift uses fixed-window nonuniform contention for correlated event traffic; MIT-LCS-TR-894."
@@ -307,6 +318,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-uk-air-london-pm25-context-transfer-v1-20260905
   - autorole-p1r-indoor-spatial-patterns-context-transfer-v1-20260905
   - autorole-p1r-beijing-pm25-context-fresh-confirmation-v1-20260905
   - autorole-p1r-beijing-pm25-context-feature-attribution-v1-20260905
@@ -338,24 +350,24 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 355
-  expected_unique_contract_ids: 303
-  expected_verified_artifacts: 711
-  declared_unique_artifact_bytes: 486280377
+  expected_records_after_checkpoint: 356
+  expected_unique_contract_ids: 304
+  expected_verified_artifacts: 712
+  declared_unique_artifact_bytes: 487589388
 
 research_queries:
-  - Whether the Beijing portable state survives UK-AIR 2021-to-2023 temporal and availability shift.
-  - Whether any apparent trigger gain survives a common full decoder and report-matched schedule.
+  - Whether UK-AIR event allocation remains Pareto-improving at fit-frozen matched sensing.
+  - Whether its gain survives MAE, trimmed loss and external 24-hour concentration regimes.
   - Selective value-triggered Intel application receipts if external-source readiness is weak.
 
 hard_blockers: []
 independent_work_available:
-  - uk_air_development_context_transfer_and_matched_control_matrix
+  - uk_air_development_matched_sensing_and_event_value_frontier
   - intel_selective_receipt_design_without_new_outcome_or_held_data
   - fault_task_source_audit_without_new_scientific_run
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Implement the UK-AIR 2021-fit/2022-select/2023-replication matrix with full and diagonal decoders,
-  matched periodic/oldest sensing schedules, missingness-preserving denominators and paired day/station
-  diagnostics. Validate and commit the source boundary first; do not request 2024 or Indoor LAB2.
+  Preserve the v1 STOP, then implement one bounded UK-AIR development-only frontier with 2021-fit
+  portable sensing-rate matched periodic/covariance schedules, MAE and trimmed-MSE sensitivity,
+  external WHO 24-hour regime diagnostics and paired 28-day blocks. Do not request 2024 or Indoor LAB2.
