@@ -1,0 +1,68 @@
+schema: autorole.intel_material_error_age_diagnostic
+schema_version: 1
+id: intel_material_error_age_diagnostic_v1
+date: 2026-09-04
+output_json: outputs/p1r_intel/intel_material_error_age_diagnostic_v1.json
+
+question: >-
+  Does the already-frozen Intel local event plus static path-price mechanism reduce long-lived,
+  materially wrong remote temperature estimates, rather than only average squared error?
+
+parent:
+  evidence_id: autorole-p1r-intel-event-expected-value-frontier-v1-20260904
+  config: configs/tasks/intel_event_expected_value_frontier.yaml
+  config_file_sha256: bd898cfa9db94ac7bff219a7e67b017bb66d7e9d1e26fdaecc3af84e108da381
+  config_canonical_sha256: e7a193cda41a9c47108ce08b736bd5a313cc20d76815511a0f628a9339b1d624
+  raw_result: outputs/p1r_intel/intel_event_expected_value_frontier_v1.json
+  raw_sha256: fd7b2aa2c2d68bde1dbd3c5bc287e34894ccbe4ea1273e845c04f6513bc37d6d
+
+metric:
+  name: continuous_material_error_age
+  fit_statistic: absolute_native_one_step_change
+  fit_interval: parent_model_fit_only
+  tolerance_quantiles: [0.75, 0.90, 0.95]
+  primary_tolerance_quantile: 0.90
+  incorrect_when: absolute_native_error_strictly_exceeds_tolerance
+  first_incorrect_age_steps: 1
+  gap_rule: missing_target_resets_consecutive_material_error_age
+  primary_cost: mean_age_weighted_excess_c_steps
+  secondary: [material_fraction, mean_material_age_all_observed_steps, mean_excess_absolute_error_c, maximum_material_age_steps]
+  paired_block_hours: 4
+  bootstrap_replicates: 4000
+  bootstrap_seed: 20260904
+
+matrix:
+  mechanisms:
+    - periodic_k4__diagonal
+    - age_available_k4__diagonal
+    - event_r20_base__diagonal
+    - event_r20_attempt_h4_work_negative__diagonal
+    - event_r20_joint_expected_value__diagonal
+  matched_reference_candidates:
+    - periodic_k4__diagonal
+    - event_r20_attempt_h4_work_negative__diagonal
+  unpriced_global_age_diagnostic: age_available_k4__diagonal
+  candidate: event_r20_joint_expected_value__diagonal
+  design_phase: mechanism_select
+  audit_phase: consumed_audit
+  design_seed_source: parent_design_seeds
+  audit_seed_source: parent_sealed_confirmation_seeds_already_opened
+  horizons_minutes: [5, 15]
+  expected_rows: 160
+
+decision:
+  minimum_primary_relative_gain: 0.15
+  minimum_mean_age_relative_gain: 0.15
+  minimum_positive_primary_seeds_of_8: 6
+  require_positive_primary_bootstrap_lower_95: true
+  require_positive_weighted_gain_at_every_tolerance: true
+  require_same_sensing_and_full_denominator: true
+  system_work_is_reported_not_an_admission_gate: true
+  horizon_decisions_are_independent: true
+
+limits:
+  consumed_intel_task_and_transport_outcomes_only: true
+  no_new_policy_fit_action_reselection_or_outcome_seed: true
+  global_availability_age_is_diagnostic_only: true
+  no_fresh_native_radio_role_energy_firmware_hardware_deployment_or_ui_claim: true
+  numerical_threads: 1

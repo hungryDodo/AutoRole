@@ -60,6 +60,11 @@ causal locality, variable-delivery denominators and separated abstract slot/fram
 The paired development tests freeze the three consumed-LAB1 cells, derive the smallest qualifying
 hash width from both declared phases, and keep dry execution source- and write-free.
 
+The Intel material-error-age unit tests define a fit-only continuous-temperature tolerance, reset
+consecutive error age at missing target gaps, keep the global availability-age arm diagnostic-only,
+and pair task and work rows across already-consumed transport seeds. They do not open a new source,
+new outcome seed, native radio trace, learner, role, energy, firmware, hardware, deployment or UI.
+
 The priority-access development tests freeze the parallel 2/4/8-bit consumed-LAB1 matrix, a
 Sample00-only fidelity/work selection, matched scheduled and role controls, explicit extra-work axes,
 and a non-writing runner. They cannot convert minislots to energy/latency or open the LAB2 deployment.
