@@ -5,13 +5,13 @@ share one local quantized model. Nodes can behave differently because they obser
 sensor values, mailbox messages, link state, and local history—not because they carry per-node
 trainable weights.
 
-The autonomous continuation is active. A corrected Intel wall-clock task shows causal event-reporting
-headroom for temperature. Under an aggregate asymmetric-link sensitivity model the five-minute task
-gain survives, but a minimum-ETX collection tree concentrates relay work; the fifteen-minute arm needs
-expensive refresh because sources lack sink-delivery state. The current bounded factorial therefore
-tests load-aware trees, delayed end-to-end acknowledgements and a finite erasure estimator in parallel.
-This is not yet native-radio, deployment, role, energy or hardware evidence. The exact boundary and
-next discriminator live in the active research state.
+The autonomous continuation is active. Beijing provides robust fresh temporal event-reporting evidence
+but only synthetic aggregate loss, while ChirpBox showed native link opportunity that the tested causal
+matrix-reconstruction mechanisms could not forecast. The current route uses the UWA underground-farm
+source: five transmitters and two real receivers have 42,857 payload-identical joined packets, enabling
+a bounded receiver-diversity study. It remains development-only and conditional on at least one receiver
+seeing a packet; it is not yet absolute PRR, deployment, role, energy or hardware evidence. The exact
+boundary and next discriminator live in the active research state.
 
 ## Start here
 

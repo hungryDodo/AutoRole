@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T07:11:00-07:00"
+updated_at: "2026-09-05T07:31:00-07:00"
 status: ACTIVE
 phase: P1R_NATIVE_LINK_AND_LOCAL_DEPLOYMENT_BRIDGE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: f9a52bcbfd76f7349c3fe44ac52a9673fb433d96
+head_at_state_update: 665382a6decf69ac0885b55d4401038b4a8824f2
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,16 +12,13 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  Beijing event reporting remains the strongest fresh temporal task result, but it lacks a local
-  native-radio deployment. ChirpBox supplied a co-located 21-node outdoor LoRa graph and stable
-  same-cut action-space ceilings, but three distinct bounded causal successors did not transfer:
-  low-rank residual decoding improved at most 0.88%, fit-selected route coverage lost 5.45%, and a
-  within-evaluation sequential analog mechanism lost 23.27%. The fit-to-select reversal identifies
-  unstable temporal state semantics rather than insufficient model rank or a missing age slot.
-  ChirpBox K4 current-matrix reconstruction is therefore closed before later ranges are opened. The
-  active route now tests whether the UWA underground-farm source can join a real environmental task
-  to co-located LoRa channel measurements at a causal timestamp/node boundary; if that join is not
-  defensible, the project will redesign the task rather than combine unrelated traces.
+  Beijing remains the strongest fresh temporal event-reporting result but lacks native radio;
+  ChirpBox has native link dynamics but its tested causal K4 reconstruction mechanisms failed.
+  UWA now supplies a defensible station-level bridge: 42,857 packet identities join two real receivers
+  with exact payload agreement across five transmitters. The next experiment isolates whether persistent
+  single-receiver selection can adapt to observed temporal receiver reversals, using paid dual-listen
+  probes as a separate work axis. Environmental reporting is added only after link adaptation survives;
+  24-sensor stability, complete PRR, energy, role necessity and deployment remain unsupported.
 
 operating_method:
   parallel_mechanisms: >-
@@ -35,31 +32,26 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: CLOSE_CHIRPBOX_K4_CURRENT_MATRIX_REWORK_AND_PIVOT
+  status: ADMIT_UWA_STATION_PACKET_JOIN_FOR_BOUNDED_DEVELOPMENT
   evidence:
-    id: autorole-p1r-chirpbox-bounded-rework-v2-20260905
-    raw: outputs/p1r_chirpbox/chirpbox_bounded_rework_v2.json
-    raw_sha256: c1fe7a35b78ce9ba1f77eed3fd87ff2aa63a2adc7a502972f00f77767b389c17
-    size_bytes: 24757
-    execution_commit: f9a52bcbfd76f7349c3fe44ac52a9673fb433d96
-    rows: 12
-    fit_steps: 294
-    mechanism_select_steps: 241
-  bounded_rework:
-    low_rank_cyclic_gain: 0.000769
-    low_rank_innovation_gain: 0.008845
-    fit_selected_coverage_route_gain: -0.054528
-    posthoc_best_coverage_route_gain: 0.059295
-    sequential_combined_gain: -0.232696
-    sequential_action_only_gain: -0.087914
-    sequential_decoder_only_gain: -0.392846
-  root_causes:
-    - Fit-internal gains reverse at the next chronological interval, so the learned state map is unstable.
-    - Stable low-rank residual structure is not the missing causal state under the tested K4 cut.
-    - Scalar oldest-column coverage does not repair route-VoI concentration.
-    - Even already-measured current columns do not make the fit-state analog dictionary transferable.
-    - Same-cut oracles remain opportunity ceilings, not evidence that the variation is forecastable.
-    - Later ChirpBox ranges remain unopened; the broader project pivots rather than stops.
+    id: autorole-p1r-uwa-joint-source-readiness-v1-20260905
+    raw: outputs/p1r_uwa/uwa_joint_source_readiness_v1.json
+    raw_sha256: a7704c8b39b2515df52488fbfc8beba6efc8917fa49a09354f703cca4f122b76
+    size_bytes: 4913
+    execution_commit: 665382a6decf69ac0885b55d4401038b4a8824f2
+  readiness:
+    receiver1_packets: 163200
+    receiver2_valid_packets: 46882
+    common_packet_keys: 42857
+    exact_payload_rate: 1.0
+    union_observed_packets: 50733
+    receiver1_only: 3851
+    receiver2_only: 4025
+    unknown_double_miss_or_nontransmission: 5670
+  boundaries:
+    - Join uses station, documented reset segment and packet ID, never cross-receiver timestamps.
+    - Packet gaps cannot distinguish double loss from transmitter downtime, so absolute PRR is unsupported.
+    - Twenty-five station-port labels were observed around station-4 reconfiguration; use station-level tasks.
 
 prior_diagnostics:
   receiver_h12_covariance_pilot: >-
@@ -168,56 +160,53 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      UWA's five underground LoRa transmitters, two receivers, and 24 co-located soil channels may
-      support a causal joint task/link replay in which reporting and receiver choice respond to both
-      environmental value and measured channel state.
+      Persistent single-receiver selection can adapt to the strong temporal reversals observed at
+      stations 1 and 4 while keeping average active receiver slots close to one.
     smallest_test: >-
-      Pin and acquire only the three cleaned CSVs, audit headers/node IDs/timestamps/missingness, and
-      prove whether sensor rows and the ten transmitter-receiver channel series join without
-      interpolation or hidden future state.
+      Compare fit-static, causal failure-switch, paid periodic dual-listen probes and a two-listener
+      past-only ceiling on a frozen 50/25/25 packet-order split for all five stations.
   - rank: 2
     hypothesis: >-
-      If UWA's task/link identity is valid, an event-value policy with receiver diversity can form a
-      narrower real-data contribution even without a multihop role claim.
+      Soil state or local measurement change explains part of receiver reversal and can couple
+      event-value reporting to receiver activation without using current hidden link outcomes.
     smallest_test: >-
-      On a chronological development split, compare periodic reporting, local event reporting,
-      link-aware receiver choice, and their factorial interaction under identical native records.
+      Only after rank 1 passes, cross event reporting and receiver choice in a matched factorial and
+      test whether the interaction exceeds either mechanism alone.
   - rank: 3
     hypothesis: >-
-      If UWA cannot form a defensible join, a route-change detection task on ChirpBox may still be
-      forecastable even though exact current-matrix reconstruction is not.
+      If single-receiver adaptation is static-saturated, the remaining value may be environmental
+      reporting or route-change detection rather than receiver diversity.
     smallest_test: >-
-      Define fit-only route-critical transitions and compare prior-state change detection against a
-      matched periodic probe; do not reopen full-matrix selectors or later ranges without a new gate.
+      Close the link arm, then test UWA station-level event reporting or ChirpBox route-change labels
+      with a new causal task rather than reopening failed current-matrix mechanisms.
 
 current_experiment:
-  id: uwa-underground-farm-joint-task-link-readiness-v1
-  stage: SOURCE_SCHEMA_AND_CAUSAL_JOIN_PREFLIGHT
+  id: uwa-receiver-diversity-root-cause-v1
+  stage: DEVELOPMENT_MECHANISM_FREEZE
   information_set: >-
-    Official metadata and the peer-reviewed descriptor report ten months, five LoRa transmitters,
-    two receivers, 24 soil sensors, cleaned measurement/channel CSVs, and CC-BY access. The public
-    Pure portal-file endpoints and exact byte counts are frozen; an endpoint probe streamed bytes
-    only to /dev/null, and no UWA content has been persisted, decoded, or admitted as a task.
+    Before each station's packet, legal arms see only station ID, packet ordinal, fit parameters and
+    outcomes from receivers that were previously active. The same packet's outcomes, unchosen receiver
+    outcomes, sensor payload and future are hidden until after action. Evaluation is explicitly
+    conditional on at least one receiver having logged the packet.
   controls:
-    - source_identity_and_license
-    - exact_native_timestamp_and_node_join
-    - no_interpolation_or_cross_split_windowing
+    - per_station_fit_static_single_receiver
+    - always_receiver_1_and_always_receiver_2
+    - both_receivers_active_upper_envelope
   candidates:
-    - loggerClean.csv
-    - Rx2measurementClean.csv
-    - Rx2channelClean.csv
+    - failure_switch_single_receiver
+    - periodic_paid_dual_probe_then_single_receiver
+    - change_triggered_paid_dual_probe
   primary_metrics:
-    - exact_headers_units_and_timestamp_granularity
-    - transmitter_sensor_receiver_identity_coverage
-    - native_missingness_and_join_rate
-    - causal_task_and_link_alignment
+    - conditional_packet_reception_and_failure_reduction
+    - active_receiver_slots_and_dual_probe_rate
+    - per_station_and_contiguous_block_effects
+    - switches_and_recovery_after_receiver_reversal
   maximum_pilot_cost: >-
-    Three public cleaned CSV files totaling about 40 MB, one schema/profile pass, and no model or
-    scientific test evaluation until the causal join and split boundary are frozen.
+    One deterministic pass over 50,733 union-observed packets, a small predeclared probe/window grid
+    selected only on the middle quarter, and one final-quarter development audit. No new source bytes.
   expected_decision: >-
-    Admit only if the same transmitter identities and native timestamps bind environmental values to
-    both receiver-channel records without outcome-informed alignment. Otherwise reject this source
-    and test the route-change task or another co-located source.
+    Continue only if a causal candidate lowers failure at useful receiver-slot cost with positive
+    station/block support; otherwise classify the task as static-saturated and pivot.
   parent_observation: >-
     Beijing has robust task adaptation without native radio, while ChirpBox has native topology but
     unstable forecastable task state. A source that measures sensing and radio on the same physical
@@ -284,12 +273,13 @@ research_queries:
 
 hard_blockers: []
 independent_work_available:
-  - uwa_joint_task_link_schema_preflight
-  - chirpbox_route_change_detection_if_uwa_rejected
+  - uwa_receiver_diversity_root_cause
+  - uwa_environment_link_factorial_after_link_signal
+  - chirpbox_route_change_detection_if_uwa_link_rejected
   - external_source_readiness_without_opening_LAB2
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Commit the UWA official endpoint-and-size boundary, acquire only its three cleaned CSVs to a
-  quarantined location outside Git, freeze their exact SHA-256 identities and selective adapter,
-  then audit schema/node/time joins. Do not fit a policy until causal alignment is proven.
+  Freeze and implement the UWA receiver-diversity split, causal information cut, active-listener
+  accounting, static/failure-switch/dual-probe matrix and contiguous-block gate; run all mechanisms
+  together, diagnose temporal reversals, then decide whether to add the environmental interaction.
