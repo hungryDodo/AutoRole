@@ -168,6 +168,11 @@ current value cannot change the current or next action and distinguish local sta
 unpaid spatial wake control. Fixtures are synthetic; no fresh year, peer-radio, energy, deployment,
 role-necessity, learner, firmware, or hardware claim follows.
 
+The Beijing hybrid-sampling experiment tests freeze the 64-row mechanism-select matrix, 40-row
+consumed-audit replication, fit-only threshold and statistical-neighborhood construction, complete
+task/sensing/communication gate, and source-free default runner. Only the message-free local-burst
+arms are eligible; sentinel wake and same-cut arms remain diagnostic ceilings.
+
 BattLeDIM parser tests lock nominal hydraulic-topology parsing, leak-curve onset derivation, and
 the sensor-level graph projection without opening source files. Its integration checks verify the
 hash-bound, timestamp-aligned 2018 pressure/leakage and demand/flow/tank-level files while leaving

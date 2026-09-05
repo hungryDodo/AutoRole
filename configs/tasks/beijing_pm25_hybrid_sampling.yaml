@@ -1,0 +1,107 @@
+schema: autorole.beijing_pm25_hybrid_sampling
+schema_version: 1
+id: beijing_pm25_hybrid_sampling_v1
+date: "2026-09-05"
+output_json: outputs/p1r_beijing/beijing_pm25_hybrid_sampling_v1.json
+
+question: >-
+  Can a strictly next-cut, node-local hybrid periodic/event rule retain the Beijing rotate8 task
+  gain while reducing sensing, and does spatial sentinel wake add value beyond local temporal state?
+
+parent:
+  result: outputs/p1r_beijing/beijing_pm25_active_access_factorial_v1.json
+  sha256: 12249b4d074a4ab0ecd3a8a8e035f63d5783df5721bb3e6fc5db10feed44efe1
+  decision: BEIJING_ACTIVE_EVENT_TASK_SENSING_PARETO_REPLICATED
+
+source:
+  dataset_id: beijing_air_quality
+  archive_relative_to_data_root: beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip
+  model_fit: ["2013-03-01T00:00:00", "2014-03-01T00:00:00"]
+  mechanism_fit: ["2014-03-01T00:00:00", "2014-09-01T00:00:00"]
+  mechanism_select: ["2014-09-01T00:00:00", "2015-03-01T00:00:00"]
+  consumed_audit: ["2015-03-01T00:00:00", "2016-03-01T00:00:00"]
+  fresh_evaluation: ["2016-03-01T00:00:00", "2017-03-01T00:00:00"]
+  fresh_evaluation_reopened: false
+
+task:
+  target: one_hour_ahead_normalized_pm25_at_every_observed_target_station
+  decoder: train_fitted_full_VAR1_Kalman
+  event_trigger_rate: 0.25
+  pm25_quantum_ug_m3: 0.1
+  local_burst_cut: current_local_event_changes_own_activity_from_next_ordinal_only
+  inactive_current_values_visible_to_policy: false
+
+model:
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 1.0e-6
+
+sensing_graph:
+  evidence_class: fit_only_absolute_local_residual_correlation_G_sense_not_G_radio
+  fit_range: mechanism_fit
+  neighborhood_size_including_self: 5
+  sentinel_count: 3
+  sentinel_selection: maximize_full_neighborhood_coverage_then_total_best_correlation
+
+calibration:
+  target: match_all12_r25_measurement_attempts_on_mechanism_fit
+  threshold_scale_grid:
+    minimum: 0.05
+    maximum: 2.0
+    count: 81
+    spacing: geometric
+  tie_break: [absolute_report_slack, prefer_not_over_target, lower_scale]
+
+matrix:
+  controls: [periodic3, rotate6, rotate8, all12]
+  hybrid_policies: [local_burst1, local_burst2, sentinel3_next1, sentinel3_samecut1]
+  admission_eligible_hybrids: [local_burst1, local_burst2]
+  expected_selection_rows: 64
+  audit_arms: [selected_local_hybrid, periodic3, rotate6, rotate8, all12]
+  expected_audit_rows: 40
+
+transport:
+  evidence_class: aggregate_iid_direct_star_not_native_radio
+  attempt_success_probability: 0.9
+  maximum_retries: 1
+  transport_seeds: [2026090501, 2026090502, 2026090503, 2026090504, 2026090505, 2026090506, 2026090507, 2026090508]
+  outcome_namespace: beijing_pm25_hybrid_sampling_v1
+  frame_overhead_bytes: 9
+  measurement_payload_bytes: 2
+  status_payload_bytes: 1
+  ack_frame_bytes: 4
+
+selection:
+  minimum_fraction_of_rotate8_gain_over_periodic: 0.8
+  maximum_steady_sensing_ratio_to_rotate8: 0.8
+  require_total_tx_rx_listener_and_endpoint_peaks_not_above_rotate8: true
+  tie_break: [full_field_mse, steady_sensing_attempts, total_listener_slots, arm_id]
+
+decision:
+  minimum_positive_transport_seeds: 6
+  require_paired_seed_bootstrap_lower_above_zero: true
+  require_paired_daily_bootstrap_lower_above_zero: true
+  minimum_positive_days_fraction: 0.6666666666666666
+  interpretation: >-
+    Passing establishes a development-stage local hybrid task/sensing/access Pareto point. Sentinel
+    wake arms are mechanism ceilings only because their control channel is unpaid and Beijing has no
+    peer radio graph. Passing does not establish role necessity or whole-system dominance.
+
+literature_basis:
+  - title: Adaptive Sampling for Spatiotemporal Anomaly Monitoring in Wireless Sensor Networks
+    url: https://arxiv.org/abs/2607.15235
+    use: >-
+      strong recent sentinel/GLR/neighbor-wake baseline; its injected 5-8 C Intel anomalies,
+      31-second resampling and energy proxy are not inherited
+  - title: E-Sampling - Event-Sensitive Autonomous Adaptive Sensing and Low-Cost Monitoring
+    doi: 10.1145/2994150
+    use: local high/low-rate event adaptation without claiming its signal or hardware assumptions
+  - title: Sensor Scheduling for Remote State Estimation with Limited Communication Resources
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10647928/
+    use: hybrid periodic/event scheduling motivation; its single smart-sensor Gaussian model is not inherited
+
+limits:
+  mechanism_select_then_consumed_audit_only: true
+  no_fresh_year_reopen: true
+  sentinel_wake_control_accounted: false
+  no_native_radio_airtime_energy_role_learner_firmware_hardware_deployment_or_ui_claim: true
