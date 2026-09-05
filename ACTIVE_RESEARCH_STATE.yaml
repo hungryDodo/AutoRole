@@ -261,10 +261,10 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 344
-  expected_unique_contract_ids: 292
-  expected_verified_artifacts: 700
-  declared_unique_artifact_bytes: 483711892
+  expected_records_after_checkpoint: 345
+  expected_unique_contract_ids: 293
+  expected_verified_artifacts: 701
+  declared_unique_artifact_bytes: 483716805
 
 research_queries:
   - Native chronological packet replay for event-triggered estimation with retries.
