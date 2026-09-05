@@ -1,0 +1,88 @@
+schema: autorole.uk_air_london_pm25_event_value
+schema_version: 1
+id: uk_air_london_pm25_event_value_v1
+date: 2026-09-05
+output_json: outputs/p1r_uk_air/uk_air_london_pm25_event_value_v1.json
+
+question: >-
+  Under the 2021-fitted portable sensing mask, does reporting every sensed value provide a
+  development-year task frontier that uniformly beats pre-current periodic and covariance
+  schedules with the exact same integer sensing budget, rather than only trading lower squared
+  error on high-variation days for worse typical or health-threshold performance?
+
+parent:
+  result: outputs/p1r_uk_air/uk_air_london_pm25_context_transfer_v1.json
+  result_sha256: 423918e0e7442c2d7a2abfcbfa438ce19c89d26f9cc05618180a97d9825ad9cf
+  config: configs/tasks/uk_air_london_pm25_context_transfer.yaml
+  config_sha256: f5652125b891a83ac8fef03f389efdab75d40c26d1d6cc2946e3cd6ac685d5ce
+
+source:
+  boundary: configs/tasks/uk_air_london_pm25_transfer_boundary.yaml
+  boundary_sha256: 37026f9f07e17b10f02d25387136885f630171d111572b11d386ed6ca839101f
+  fit_year: 2021
+  mechanism_selection_year: 2022
+  development_replication_year: 2023
+  held_year: 2024
+  held_values_opened: false
+  stations: [BEX, HRL, KC1, TED2, HP1]
+
+fit:
+  covariance_shrinkage: 0.15
+  measurement_fraction: 0.0001
+  minimum_variance: 0.00000001
+  minimum_pairs: 100
+  target_fixed_burst_report_rate: 0.20
+  context_ridge: 0.05
+  overall_sensing_ratio_cap: 0.85
+  maximum_28_day_block_sensing_ratio: 0.90
+  sensing_block_steps: 672
+  candidate_score_quantiles: 100
+  expected_portable_requested_node_steps: 14040
+  expected_source_steps: 8759
+  expected_node_count: 5
+
+matrix:
+  phases: [mechanism_selection_2022, development_replication_2023]
+  policies:
+    - portable_local_state
+    - portable_report_all_sensed
+    - scheduled_fit_sensing_periodic
+    - scheduled_fit_sensing_covariance
+  decoder: full
+  expected_rows: 8
+  action_trace_frozen_before_decode: true
+  report_all_sensed_preserves_candidate_sensing_mask: true
+  schedules_are_pre_current_and_spend_exact_fit_integer_budget: true
+
+statistics:
+  metrics: [post, pre]
+  losses: [mse, mae]
+  paired_day_bootstrap_samples: 4000
+  paired_day_bootstrap_seed: 2026090521
+  day_block_steps: 24
+  trim_fraction_by_reference_day_loss: 0.20
+  health_threshold_ug_m3: 15.0
+  minimum_observed_hours_per_station_day: 18
+
+decision:
+  candidate: portable_report_all_sensed
+  references: [scheduled_fit_sensing_periodic, scheduled_fit_sensing_covariance]
+  minimum_relative_loss_gain: 0.0
+  minimum_positive_day_fraction: 0.6666666666666666
+  minimum_positive_nodes: 4
+  require_bootstrap_lower_above_zero: true
+  require_high_and_low_regime_gain: true
+  require_trimmed_gain: true
+  require_daily_station_mse_and_mae_nonincrease: true
+  require_daily_station_recall_nondecrease: true
+  require_sensing_and_reports_nonincrease: true
+  on_pass: UK_AIR_PORTABLE_SENSING_MASK_UNIFORMLY_VALUABLE__FREEZE_HELD_CONFIRMATION
+  on_failure: UK_AIR_PORTABLE_SENSING_MASK_IS_TAIL_ERROR_TRADEOFF__KEEP_2024_UNOPENED
+
+interpretation:
+  development_root_cause_not_fresh_confirmation: true
+  report_all_sensed_is_an_information_ceiling_for_this_sensing_mask: true
+  failure_rejects_this_portable_sensing_and_refresh_family_not_all_adaptive_monitoring: true
+  no_health_benefit_claim_from_hourly_field_mse: true
+  no_radio_energy_role_collaboration_deployment_firmware_hardware_or_ui_claim: true
+  2024_remains_unopened_for_both_outcomes_in_this_run: true
