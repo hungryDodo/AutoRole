@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T07:45:00-07:00"
+updated_at: "2026-09-05T08:20:00-07:00"
 status: ACTIVE
-phase: P1R_BEIJING_LOSSY_SILENCE_ROOT_CAUSE
+phase: P1R_BEIJING_FROZEN_FRESH_EVALUATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 541e573f8a14cea5596f155ebc1503ecb161e266
+head_at_state_update: d288bdc4db1afd556c7a8a3f0d1b018a0f791afb
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -21,8 +21,12 @@ active_thesis: >-
   event, a missing sensor read, or a lost measurement/status frame. A frozen 64-row pilot held the
   trigger, action budget, decoder, source split and task fixed. Without retry the privileged oracle
   improved 18.58% over naive silence; one paid retry then closed 93.26% of that gap and retained
-  96.84% of the oracle gain over periodic. The mechanism is now frozen for one already-consumed 2015
-  replication; it is not native radio. SensorScope Genepi development data was opened and rejected as
+  96.84% of the oracle gain over periodic. A no-tuning replication on the already-consumed 2015
+  audit then retained a 36.53% MSE gain, positive seed/day intervals, and 94.65% of oracle gain.
+  Relative to the reliable selected probe/grant incumbent it improved MSE 28.34% while using
+  27.9%/14.8%/57.2%/17.4% of total-TX/total-RX/listener/max-node work. The mechanism is now frozen
+  for one opening of the 2016--2017 temporal reserve; it remains aggregate-IID rather than native
+  radio. SensorScope Genepi development data was opened and rejected as
   the immediate fixed-K route: periodic spatial coverage beat covariance, oldest, availability-risk
   and even a current-availability oracle, so station availability was not the root cause. Grand St.
   Bernard and Indoor LAB2 remain unopened. Native-radio, role, energy, firmware, hardware,
@@ -40,35 +44,31 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: CONTINUE_ONE_RETRY_AGGREGATE_LOSS_SENSITIVITY
+  status: BEIJING_ONE_RETRY_CONSUMED_REPLICATION_SUPPORTED
   evidence:
-    id: autorole-p1r-beijing-pm25-loss-sensitivity-v1-20260905
-    raw: outputs/p1r_beijing/beijing_pm25_loss_sensitivity_v1.json
-    raw_sha256: a16faa170d7eeee06829aefbee0e5abf86a79f70ec2289ce2d141e6ae31ce553
-    size_bytes: 110171
-    execution_commit: 541e573f8a14cea5596f155ebc1503ecb161e266
-    rows: 64
+    id: autorole-p1r-beijing-pm25-loss-replication-v1-20260905
+    raw: outputs/p1r_beijing/beijing_pm25_loss_replication_v1.json
+    raw_sha256: 2f57a8dc692679531783336b6ca5cf889204ed11ebd4c7fd0c27397d3d27d87d
+    size_bytes: 58389
+    execution_commit: d288bdc4db1afd556c7a8a3f0d1b018a0f791afb
+    rows: 32
     horizon_hours: 1
     phase: mechanism_select
     paired_transport_seeds: 8
-  no_retry_oracle:
-    mse: 0.071594069
-    gain_vs_periodic: 0.397788
-    advantage_vs_naive: 0.185773
-    robustness: {positive_seeds: 8, seed_bootstrap_95: [0.393619, 0.401646], positive_days: 153, days: 181}
   one_retry_naive:
-    mse: 0.069588409
-    gain_vs_periodic: 0.385203
-    oracle_gain_retained: 0.968363
-    oracle_gap_closed: 0.932623
-    robustness: {positive_seeds: 8, seed_bootstrap_95: [0.381925, 0.388040], positive_days: 145, days: 181}
+    mse: 0.063009235
+    gain_vs_periodic: 0.365284
+    oracle_gain_retained: 0.946543
+    reliable_event_mse_degradation: 0.038973
+    robustness: {positive_seeds: 8, seed_bootstrap_95: [0.344522, 0.377218], positive_days: 259, days: 366, daily_bootstrap_95: [0.334748, 0.389165]}
   conservative_vs_reliable_selected_incumbent:
-    mse_gain: 0.327261
-    work_ratios: {total_tx: 0.323694, total_rx: 0.172388, listener: 0.592204, maximum_node_tx: 0.218111}
+    mse_gain: 0.283407
+    work_ratios: {total_tx: 0.279241, total_rx: 0.148498, listener: 0.571988, maximum_node_tx: 0.174423}
   root_causes:
-    - Ambiguous lost frames materially weaken informative silence; this is not a threshold artifact.
-    - One paid retry removes most of that ambiguity at p=0.9 and preserves the event-allocation signal.
-    - The event arm trades more work than paired periodic but remains far cheaper than the reliable probe/grant incumbent.
+    - One paid retry preserves event-allocation value across a full no-tuning consumed-year replication.
+    - Informative silence remains essential: received-only gain was 18.60% versus candidate 36.53%.
+    - Candidate TX/RX are below paired periodic, but listener is 2.335x and max-node attempts 1.051x.
+    - The mechanism task/work advantage over the strong reliable probe/grant incumbent is large.
     - Aggregate-IID round-trip success is sensitivity, not native packet, contention, airtime or energy evidence.
 
 prior_diagnostics:
@@ -181,14 +181,12 @@ ranked_hypotheses:
       BattLeDIM/Exathlon fresh-boundary opportunities by task legality and independent-source value.
 
 current_experiment:
-  id: beijing-pm25-lossy-silence-consumed-replication-v1
-  stage: CONSUMED_AUDIT_REPLICATION
+  id: beijing-pm25-lossy-silence-fresh-temporal-v1
+  stage: FROZEN_FRESH_EVALUATION
   information_set: >-
-    Reuse the frozen model, trigger rate, p=0.9, retry count, decoder semantics, eight seeds and
-    outcome key without any reselection on the already-consumed March-2015--March-2016 interval.
-    Freeze every sender action before drawing loss; sender cache updates on its own attempt, sink
-    state only on received frames, and same-step labels remain privileged. Do not open the reserved
-    March-2016--March-2017 interval.
+    Open the predeclared March-2016--March-2017 temporal reserve exactly once using the already frozen
+    model, trigger rate, p=0.9, one retry, decoder semantics, eight seeds, outcome namespace, metrics
+    and decision gates. No fitting, selection or tuning may use the reserve.
   controls:
     - periodic_k3_under_identical_loss
     - shared_r25_received_only
@@ -201,12 +199,12 @@ current_experiment:
     - attempted_received_lost_status_and_measurement_frames
     - tx_rx_bytes_retries_listener_slots_and_max_node_attempts
   maximum_pilot_cost: >-
-    One 32-row consumed replication at p=0.9, retry=1 and eight inherited paired seeds. No threshold,
-    probability or retry sweep; no reserved data, learner, hardware or confirmatory run.
+    One 32-row fresh temporal evaluation plus reliable event and covariance-probe/grant controls.
+    No threshold, probability, retry, model or metric sweep; no learner or hardware.
   expected_decision: >-
     Continue only if frozen one-retry naive silence retains at least 15% full-MSE gain versus paired
-    periodic and the reliable selected incumbent, with positive seed and daily intervals and no
-    logical-work excess versus the incumbent. Otherwise close or narrow the route before fresh data.
+    periodic and the reliable covariance-probe/grant incumbent, with positive seed/day intervals,
+    no incumbent work excess and at most 5% degradation from reliable event replay.
   parent_observation: >-
     The parent Beijing result has large task and communication gains, but 24.4955% of its task value
     comes from treating an absent frame as information. Primary literature shows that this inference
@@ -241,6 +239,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-beijing-pm25-loss-replication-v1-20260905
   - autorole-p1r-beijing-pm25-loss-sensitivity-v1-20260905
   - autorole-p1r-intel-receiver-polling-v1-20260905
   - autorole-p1r-intel-structured-receiver-posterior-v1-20260905
@@ -257,10 +256,10 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 340
-  expected_unique_contract_ids: 289
-  expected_verified_artifacts: 696
-  declared_unique_artifact_bytes: 483446732
+  expected_records_after_checkpoint: 341
+  expected_unique_contract_ids: 290
+  expected_verified_artifacts: 697
+  declared_unique_artifact_bytes: 483505121
 
 research_queries:
   - Event-triggered estimation when silence, native missingness and packet loss are confounded.
@@ -276,7 +275,7 @@ independent_work_available:
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Freeze and run a 32-row consumed-audit replication of periodic, one-retry naive silence,
-  received-only and loss-label oracle at p=0.9 with the same eight semantic-keyed seeds. Review the
-  fixed mechanism against paired periodic and the parent reliable selected incumbent, then either
-  freeze a fresh/native-link bridge or pivot without tuning the consumed interval.
+  Freeze a one-shot March-2016--March-2017 evaluation of periodic, one-retry naive silence,
+  received-only, loss-label oracle, reliable event and reliable covariance-probe/grant. Run it once,
+  preserve the outcome without tuning, then research the smallest native-link/deployment bridge if
+  it passes or pivot tasks if it fails.
