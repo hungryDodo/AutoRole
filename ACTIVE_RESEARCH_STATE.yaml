@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T17:38:00-07:00"
+updated_at: "2026-09-04T18:42:00-07:00"
 status: ACTIVE
-phase: P1R_INDOOR_CURRENT_VOI_FACTORIAL_AND_LOW_OVERHEAD_ACCESS
+phase: P1R_INTEL_EVENT_UTILITY_AND_EXTERNAL_JOINT_TASK_LINK_TRANSFER
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 69c2bc83d93975fdc82a68b9834ad26ff5ab6333
+head_at_state_update: 3e0b24284202e42862c8f9b02d823535d57f328d
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -12,16 +12,16 @@ active_goal: >-
   human-only blocker permits waiting.
 
 active_thesis: >-
-  A 36-row consumed-LAB1 matrix shows that four quantized priority bits preserve the current-local
-  value-of-information signal: timer4 beat the strongest causal scheduled references by 41.95% and
-  19.36% on consumed Sample01 at five and fifteen minutes and stayed within 1.91%/9.12% of ideal
-  ordering. A newly matched covariance-greedy schedule rules out a merely weak periodic comparator.
-  The mechanism is not yet a system Pareto result: it senses all eight active nodes, 3.077x the
-  minimum required by scheduled controls, and incurs millions of abstract timer/listener minislots
-  plus grant traffic. A fixed-denominator decoder/priority factorial is still required because
-  reported cells are copied exactly and the fifteen-minute effect is unstable. In parallel, the
-  engineering question is which part of current-local information can survive a lower-overhead causal
-  access mechanism. Adding arbitrary loss to an already work-dominated timer is premature. LAB2 remains unopened.
+  The completed Indoor root-cause matrix narrows that source to a current-deadline event-utility
+  diagnostic. Four-bit keyed hash access preserves a 15.05% consumed five-minute post-update gain,
+  but pre-update gain is only 4.11%, absolute RMSE improvement is 0.00745 C, and minimum sensing is
+  still 3.077x the strongest scheduled reference. Fifteen-minute temperature and humidity controls
+  fail to transfer. This is too small and too post-update-specific to justify opening LAB2 or a
+  system/role claim. The stronger live route is corrected-wall-clock Intel event reporting: its
+  retained matched-decoder attribution already proves that temporal allocation, not a free spatial
+  decoder, supplies most of the reliable-link gain, and its static path-price pilot has materially
+  larger native effects. The next evidence gap is independent joint task/link transfer and robust
+  sensor-health semantics, not further tuning of Indoor access widths.
 
 operating_method:
   mechanism_parallelism: >-
@@ -38,47 +38,46 @@ operating_method:
     history, publish a release or delete a remote branch.
 
 latest_decision:
-  status: INDOOR_LOCAL_VOI_TASK_SIGNAL_SURVIVES_QUANTIZATION__ACCESS_AND_SENSING_WORK_DOMINATED
+  status: INDOOR_CURRENT_DEADLINE_EVENT_SIGNAL__PREDICTIVE_PRACTICAL_AND_SYSTEM_GATES_FAIL
   evidence:
-    id: autorole-p1r-indoor-spatial-patterns-priority-access-development-v1-20260904
-    raw: outputs/p1r_indoor/indoor_spatial_patterns_priority_access_development_v1.json
-    raw_sha256: 0eb21500919c154ab5456b34802af5f68c3561a699233df91db692683440b32d
-    size_bytes: 222664
-    execution_commit: 69c2bc83d93975fdc82a68b9834ad26ff5ab6333
+    id: autorole-p1r-indoor-spatial-patterns-information-access-development-v1-20260904
+    raw: outputs/p1r_indoor/indoor_spatial_patterns_information_access_development_v1.json
+    raw_sha256: 1948d348805dacdfd117f9d9c55222a4d3d820d07a1ec1c0af3df43cdc384c7e
+    size_bytes: 2503374
+    execution_commit: 3e0b24284202e42862c8f9b02d823535d57f328d
   matrix:
-    rows: 36
-    task_views: [five_minute, fifteen_minute]
+    task_cells: [temperature_five_minute, temperature_fifteen_minute, humidity_five_minute]
+    factors: [priority_formula, information_cut, scheduled_reference, decoder, access]
     consumed_development: [Sample00, Sample01]
     held_lab2_opened: false
   five_minute:
-    sample00_full_gain_vs_strongest_scheduled: 0.405090
-    sample01_full_gain_vs_strongest_scheduled: 0.419452
-    sample00_gain_vs_rotating_role: 0.375906
-    sample01_gain_vs_rotating_role: 0.414871
-    sample01_degradation_from_ideal_order: 0.019092
-    sample01_common_unreported_gain: 0.458914
-    sample01_elapsed_and_listener_minislots: [2375636, 18299065]
-  fifteen_minute:
-    sample00_full_gain_vs_strongest_scheduled: 0.446880
-    sample01_full_gain_vs_strongest_scheduled: 0.193590
-    sample00_gain_vs_rotating_role: 0.221340
-    sample01_gain_vs_rotating_role: 0.165269
-    sample01_degradation_from_ideal_order: 0.091202
-    sample01_common_unreported_gain: 0.072235
-    sample01_elapsed_and_listener_minislots: [829450, 6495464]
+    selected_formula: uniform
+    selected_access: bucketed_hash_w4
+    sample00_post_and_pre_gain: [0.221076, 0.068475]
+    sample01_post_and_pre_gain: [0.150478, 0.041053]
+    positive_day_blocks: [10_of_11, 50_of_55]
+    paired_gain_intervals_95: [[0.149290, 0.288675], [0.110319, 0.190663]]
+    sample01_absolute_RMSE_improvement_C: 0.007451
+    fit_within_bin_standard_error_proxy_C: 0.009076
+    minimum_sensing_ratio_vs_scheduled: 3.0769
+    w4_elapsed_and_listener_reduction_vs_timer4: [0.6823, 0.6844]
+    w4_data_attempt_increase_vs_timer4: 0.3725
+  negative_controls:
+    temperature_fifteen_minute_sample01_w4_gain: 0.066521
+    humidity_five_minute_sample00_and_sample01_w4_gain: [-0.084649, 0.016806]
   root_cause: >-
-    Four bits are sufficient, so numerical priority precision is not the bottleneck. The causal
-    covariance-greedy schedule improves the five-minute baseline but remains far behind current-local
-    priority, showing that current local information is genuinely useful. The unresolved cost comes
-    from acquiring and comparing that information: every active node must sense, and exact ordering
-    requires long listening plus grant traffic. Five-minute common-unreported gain is now positive
-    against the stronger reference, but fifteen-minute common-unreported gain remains below 15%.
+    Uniform innovation priority outperforms the previous static gain normalization. Keyed w4 access
+    removes most abstract waiting while retaining the five-minute post-update threshold, but collision
+    attempts rise and the signal largely vanishes at the pre-update prediction cut. The absolute
+    replication effect is below the fit-only bin-noise proxy and nominal sensor accuracy. The data
+    support timely allocation to current anomalous cells, not persistent predictive state, spatial
+    collaboration, role necessity or a system Pareto advantage.
   next_mechanism: >-
-    Compare three low-overhead causal access families in one consumed-LAB1 matrix: preassigned hybrid
-    event slots, unequal per-node epoch credit with forced causal pacing, and bounded randomized
-    score-based contention. Keep timer4 and strong scheduled controls in the same evaluator. Charge
-    minimum sensing, TX/RX, idle listening, collisions, control bytes and deadline failures separately;
-    only then add paired link loss. Do not open LAB2 during mechanism development.
+    Stop tuning Indoor access and keep LAB2 closed. Reuse the already-retained Intel selector-decoder-
+    silence attribution rather than running a duplicate diagnostic. Search and preflight an external
+    source with jointly recorded environmental task values and network monitoring, then test the
+    validation-frozen Intel event/path-price mechanism only after the external raw-unit boundary,
+    health semantics and task-aligned baseline are fixed.
 
 latest_engineering_diagnostic:
   status: RELIABILITY_CONSTRAINT_REQUIRED_BEFORE_LOAD_OPTIMIZATION
@@ -155,9 +154,9 @@ fresh_source_selection:
     allocation question. The source is cleaned synchronous-field evidence, not native fault evidence.
 
 supported_claims:
-  - Four-bit local-priority quantization retains the consumed-LAB1 current-local VoI task signal.
-  - A causal covariance-greedy schedule is stronger than periodic at five minutes but remains behind current-local VoI.
-  - Five-minute priority access improves the common-unreported field on 54 of 55 consumed Sample01 day blocks.
+  - Keyed four-slot-per-priority-bucket access retains a consumed-LAB1 five-minute post-update task signal.
+  - Uniform local innovation priority is better calibrated than the prior static spatial-gain weighting.
+  - The five-minute w4 effect is stable across consumed day blocks but is current-deadline, not predictive-state evidence.
   - Hourly active-eight roles plus current-local VoI have a strong consumed-LAB1 full-field task signal.
   - A Q7 sink-prior sync with fourfold fit-only headroom had zero saturation on Sample00 and Sample01.
   - Covariance role hysteresis reduces hourly replacements while retaining nearly all no-hysteresis task value.
@@ -182,6 +181,10 @@ supported_claims:
   - Indoor Spatial Patterns Sample00/01 pass exact identity, schema, physical-unit and clock readiness.
 
 rejected_or_not_supported:
+  - Indoor pre-update gains of 6.85%/4.11% do not support predictive-state benefit.
+  - Indoor Sample01's 0.00745 C RMSE reduction is below its fit-only bin-noise proxy and nominal sensor accuracy.
+  - Indoor 15-minute temperature and 5-minute humidity controls do not justify widening the route.
+  - More Indoor hash-width, threshold or timer tuning is not the highest-value next experiment.
   - The timer4 result is not a system-efficiency result because minimum sensing is 3.077x the scheduled reference.
   - Fifteen-minute spatial propagation is not stable enough to advance: common-unreported gain is 7.22% and only 33/55 day blocks improve.
   - Adding packet loss before reducing reliable-access overhead would not identify the current bottleneck.
@@ -209,9 +212,9 @@ rejected_or_not_supported:
   - Indoor Spatial Patterns cannot provide native missingness or peer-radio evidence because its released fields are cleaned and RSSI is collector-star strength.
 
 unresolved_claims:
-  - Whether a lower-overhead distributed access rule preserves the five-minute active-eight task signal after collisions and delay.
-  - Whether paid role/state sync plus contention can reach a useful task-work Pareto point versus scheduled controls.
-  - Whether explicit loss and stale Q7 state require ACK, heartbeat or erasure-aware decoding.
+  - Whether Intel's larger current-event allocation effect transfers to a genuinely independent deployment.
+  - Whether one public source can jointly identify environmental task value, packet delivery and relay work.
+  - Whether state-dependent current-error/AoII objectives provide practical benefit beyond post-update field MSE.
   - Whether the frozen joint price transfers across historically consumed later Intel dates under a source-defined health mask.
   - Whether local sensor-health state should be a separate monitoring target rather than deleted as bad data.
   - Whether probabilistic high-reliability multipath adds value beyond static source pricing.
@@ -222,25 +225,25 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Unequal per-node epoch credits plus causal local pacing retain most five-minute VoI gain without
-      per-winner grants or long priority timers.
+      Intel's validation-frozen local event plus static path-price mechanism transfers when evaluated
+      on a new deployment with native task and network-monitoring evidence.
     smallest_test: >-
-      Assign fit/covariance-derived integer credits at the hourly pre-sample cut, then compare forced
-      pacing and hybrid event slots against timer4 and the strongest scheduled controls.
+      Perform a structure-only SensorScope archive preflight, freeze deployment-level fit/validation/
+      held units and task/link fields, then open only development members for a matched pilot.
   - rank: 2
     hypothesis: >-
-      A bounded score-conditioned randomized contention window preserves the high-priority reports
-      with much less listening than deterministic bucket-by-node timers.
+      The most defensible objective is timely correction of materially wrong remote state, not tiny
+      post-update MSE improvements on every synchronous cell.
     smallest_test: >-
-      Run a Sift/extreme-value-style fixed window with keyed slot draws, explicit collisions and a
-      fixed deadline on the exact same priority tapes and report quotas.
+      On consumed Intel only, compare the frozen mechanism with periodic and age controls under a
+      train-defined material-error/AoII curve, without changing actions or inspecting new data.
   - rank: 3
     hypothesis: >-
-      The five-minute effect is a real estimator propagation gain, while the fifteen-minute effect is
-      primarily action-mask selection and should be closed rather than tuned.
+      Source-health belief is a separable useful state: it can prevent stuck-sensor cache tails without
+      deleting anomalous environmental events or using current evaluator truth.
     smallest_test: >-
-      Add paired day-block intervals, common-unreported attribution and matched active-count/report-rate
-      curves; advance only the horizon whose propagation gain and block stability survive.
+      Freeze a train-only voltage/missingness belief and compare it with raw inclusion and oracle health
+      labels on the existing consumed Intel audit, preserving full denominators and packet work.
 
 research_basis:
   accessed: 2026-09-04
@@ -275,6 +278,16 @@ research_basis:
       consequence: >-
         Keep a stochastic Gaussian trigger as a separate successor because it offers a closed-form
         no-send update; do not mix its expected-rate claim with a deterministic hard budget.
+    - title: Sampling and Remote Estimation for the Ornstein-Uhlenbeck Process through Queues
+      url: https://arxiv.org/abs/1902.03552
+      consequence: >-
+        Separate policies that know the current local value from age-only schedules, and evaluate
+        estimation error under service delay rather than treating age as a universal task surrogate.
+    - title: Sensor Scheduling in Variance Based Event Triggered Estimation with Packet Drops
+      url: https://arxiv.org/abs/1511.04792
+      consequence: >-
+        Treat collision, packet delivery and transmission cost jointly with estimator covariance;
+        threshold structure is a justified baseline, not proof that the current heuristic is optimal.
     - title: Sensor Scheduling for Remote State Estimation with Limited Communication Resources
       url: https://doi.org/10.3390/s23218667
       consequence: >-
@@ -412,6 +425,7 @@ deferred_visual_demo:
     with replay/live stepping, speed/seek, dataset import, inspection, interventions and matched baselines.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-patterns-information-access-development-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-priority-access-development-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-active-role-development-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-development-matrix-v1-20260904
@@ -424,21 +438,20 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 328
-  expected_unique_contract_ids: 277
-  expected_verified_artifacts: 684
-  declared_unique_artifact_bytes: 421859460
+  expected_records_after_checkpoint: 329
+  expected_unique_contract_ids: 278
+  expected_verified_artifacts: 685
+  declared_unique_artifact_bytes: 424362834
 
 hard_blockers: []
 independent_work_available:
-  - indoor_spatial_patterns_low_overhead_access_factorial
-  - indoor_spatial_patterns_role_sync_loss_and_staleness
+  - sensorscope_structure_only_joint_task_link_preflight
+  - intel_material_error_age_objective_factor
   - intel_low_voltage_fault_reporting_task
   - intel_bootstrap_freshness_factor
-  - sensorscope_structure_only_fallback_preflight
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  First freeze and run the current/lagged/shuffled priority by full/diagonal decoder root-cause matrix,
-  with fixed active masks, exact combinatorial and fit-causal-risk scheduled controls, pre-update fixed
-  denominators and paired day/node attribution. In parallel implement the three lower-overhead access
-  arms, but do not add link loss or open LAB2 before the five-minute task signal survives this audit.
+  Remove the redundant Intel no-loss diagnostic in favor of retained evidence row 322, then perform
+  a structure-only official SensorScope archive preflight and freeze candidate deployment units before
+  reading values. In parallel define a consumed-Intel material-error/AoII metric replay and a causal
+  source-health belief factor. Do not open Indoor LAB2 or any external held deployment yet.
