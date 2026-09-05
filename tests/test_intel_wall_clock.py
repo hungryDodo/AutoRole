@@ -87,6 +87,7 @@ def test_bounded_parser_skips_out_of_order_later_payloads(tmp_path) -> None:
     source = tmp_path / "data.txt"
     source.write_text(
         "2004-03-31 00:00:00.0 9 1 999 999 999 9\n"
+        "2004-02-xx 00:00:00.0 8 1 888 888 888 8\n"
         "2004-03-01 00:00:00.0 1 1 20 40 10 2.8\n"
         "2004-03-02 00:00:00.0 2 2 21 41 11\n"
         "2004-03-03 00:00:00.0 3 1 22 42 12 2.7\n",
@@ -95,7 +96,10 @@ def test_bounded_parser_skips_out_of_order_later_payloads(tmp_path) -> None:
 
     bounded = parse_readings_before(source, "2004-03-03T00:00:00")
     expected = parse_readings(source)
-    expected = expected[expected["timestamp"] < pd.Timestamp("2004-03-03")].reset_index(drop=True)
+    expected = expected[
+        expected["timestamp"].notna()
+        & (expected["timestamp"] < pd.Timestamp("2004-03-03"))
+    ].reset_index(drop=True)
 
     pd.testing.assert_frame_equal(bounded.reset_index(drop=True), expected)
     assert list(bounded["temperature"]) == [20.0, 21.0]

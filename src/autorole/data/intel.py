@@ -64,9 +64,9 @@ def parse_readings_before(path: str | Path, end: str | pd.Timestamp) -> pd.DataF
     for column in ["epoch", "moteid", *CHANNELS]:
         frame[column] = pd.to_numeric(frame[column], errors="coerce")
     frame["timestamp"] = pd.to_datetime(
-        frame["date"] + " " + frame["time"], errors="coerce"
+        frame["date"] + " " + frame["time"], format="mixed", errors="coerce"
     )
-    frame = frame.dropna(subset=["epoch", "moteid"]).copy()
+    frame = frame.dropna(subset=["timestamp", "epoch", "moteid"]).copy()
     frame["moteid"] = frame["moteid"].astype(int)
     if len(frame) and not bool((frame["timestamp"] < boundary).all()):
         raise AssertionError("Intel bounded-reading parser crossed its timestamp cut")
