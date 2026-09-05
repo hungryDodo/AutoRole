@@ -1,0 +1,89 @@
+schema: autorole.intel_dynamic_receiver_teacher
+schema_version: 1
+id: intel_dynamic_receiver_teacher_v1
+date: "2026-09-05"
+output_json: outputs/p1r_intel/intel_dynamic_receiver_teacher_v1.json
+
+question: >-
+  Under the strongest matched full Kalman decoder, does exact sink delivery and
+  posterior state contain enough causal information to remove the H12
+  reconstruction-versus-material-age tradeoff before paying to communicate that
+  state back to distributed senders?
+
+inputs:
+  source_config: configs/tasks/intel_event_load_feedback_frontier.yaml
+  trace_recipe_config: configs/tasks/intel_event_expected_value_frontier.yaml
+  context_evidence_id: autorole-p1r-intel-selector-decoder-attribution-v2-20260905
+  horizon_minutes: 5
+  fit_intervals: [model_fit, trigger_fit]
+  scored_interval: mechanism_select
+  forbidden_intervals: [consumed_audit]
+  expected_control_action_sha256:
+    periodic_k4: 344b8b0a416d6376970bb7ddc04403a05884544c2a9cb549819d36495054fb16
+    event_r20_joint_expected_value_h12: 152930983198df5668b29981b122f1a0313acbda775c85915c348384e8b1602c
+
+matrix:
+  controls:
+    - periodic_k4__full
+    - event_r20_joint_expected_value_h12__full
+  teacher_modes:
+    - modeled_no_feedback_dynamic
+    - exact_receipt_dynamic
+    - exact_receipt_coverage
+  transport_seeds:
+    [2026090401, 2026090402, 2026090403, 2026090404,
+     2026090405, 2026090406, 2026090407, 2026090408]
+  aggregate_iid_rows: 40
+  decoder: full_received
+
+teacher:
+  admission_eligible: false
+  diagnostic_class: privileged_global_same_cut_receiver_state_ceiling
+  report_budget: exact_h12_nonroot_count_each_step
+  expected_work_budget: h12_same_step_scalar_expected_combined_tx_rx_bytes
+  selection: deterministic_conditional_greedy_with_cheapest_fill_feasibility
+  coverage_key: [exact_or_expected_receiver_age, dynamic_marginal_value, canonical_node]
+  dynamic_key: [dynamic_marginal_value, exact_or_expected_receiver_age, canonical_node]
+  exact_receipt_visibility: through_previous_ordinal_only
+  same_ordinal_transport_outcome_visible_to_action: false
+  same_cut_global_current_values_visible: true
+  next_bin_or_future_values_visible: false
+  heartbeat_age_steps: 12
+
+metric:
+  primary: fit_q90_mean_age_weighted_excess_c_steps
+  guards: [mean_material_age_all_observed_steps, full_field_mse]
+  fit_tolerance_quantile: 0.90
+  paired_block_hours: 4
+  bootstrap_replicates: 4000
+  bootstrap_seed: 2026090500
+
+decision:
+  receipt_information_comparison:
+    candidate: exact_receipt_dynamic
+    reference: modeled_no_feedback_dynamic
+  teacher_reference: event_r20_joint_expected_value_h12__full
+  age_safety_reference: periodic_k4__full
+  minimum_primary_gain: 0.15
+  require_mean_age_nonincrease: true
+  require_full_mse_nonincrease: true
+  minimum_positive_seeds_of_8: 6
+  require_positive_seed_bootstrap_lower_95: true
+  minimum_positive_blocks_of_21: 14
+  require_exact_h12_report_count_each_step: true
+  require_expected_path_work_no_greater_than_h12_each_step: true
+  realized_work_is_reported_not_an_admission_gate_for_privileged_teacher: true
+
+boundaries:
+  teacher_is_privileged_and_never_admission_eligible: true
+  exact_state_uses_only_on_time_sink_acceptance_through_previous_ordinal: true
+  modeled_state_never_reads_realized_transport_outcomes: true
+  actions_freeze_before_same_step_transport: true
+  stepwise_and_batch_edge_v2_delivery_masks_must_match: true
+  stepwise_and_batch_edge_v2_full_outcomes_and_accounting_must_match: true
+  exact_receiver_online_prediction_and_batch_full_decoder_must_match: true
+  aggregate_iid_connectivity_is_not_native_packet_or_contention_trace: true
+  full_decoder_compute_is_not_profiled_or_system_admission_evidence: true
+  design_diagnostic_does_not_open_or_select_on_consumed_audit: true
+  no_fresh_held_learner_role_energy_firmware_hardware_or_ui_claim: true
+  numerical_threads: 1

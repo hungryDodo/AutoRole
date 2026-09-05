@@ -667,3 +667,9 @@ The Intel selector-decoder v2 tests pair full and diagonal Kalman decoders on ex
 semantic-packet, delivered-mask, transport, work, and denominator traces. The formal matrix is a
 five-minute mechanism-select diagnostic; unit tests use synthetic fixtures and a source-free dry
 runner, and never open consumed-audit data or execute the scientific matrix.
+
+The Intel dynamic receiver-teacher tests freeze three privileged global opportunity ceilings,
+the same-step H12 report and expected-path-work envelope, exact previous-step receipt visibility,
+modeled no-feedback state, full-decoder batch replay, and source-free dry execution. The tests use
+synthetic data only. The explicit five-minute matrix is never part of a suite, and no teacher is
+admission-eligible or evidence for native radio, feedback cost, deployment, or system performance.
