@@ -44,6 +44,15 @@ The Indoor priority-access tests freeze fit-only logarithmic priority quantizati
 semantics, unique node-id minislots, deterministic ordering, saturation, grants and aggregate waiting
 work. The timer remains an unmeasured single-collision-domain abstraction rather than BLE evidence.
 
+The Indoor low-overhead access tests compare single-close timer4, fit-only two-tier reserved access,
+and keyed fixed-window threshold contention. They account for abstract wait/listen slots, decoded data
+and control byte endpoints, collision and underfill without converting them to radio time or energy.
+
+The Indoor current-VoI tests freeze an outcome-independent active roster, current/lagged/shuffled
+local priority cuts, exact combinatorial covariance and fit-only causal age-risk schedules, and shared
+full/diagonal decoder evaluation with pre-update fixed denominators. They use synthetic unit fixtures
+and do not open any source campaign.
+
 The priority-access development tests freeze the parallel 2/4/8-bit consumed-LAB1 matrix, a
 Sample00-only fidelity/work selection, matched scheduled and role controls, explicit extra-work axes,
 and a non-writing runner. They cannot convert minislots to energy/latency or open the LAB2 deployment.

@@ -18,6 +18,8 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_patterns_budgeted.py \
 	tests/test_indoor_spatial_patterns_active_roles.py \
 	tests/test_indoor_spatial_patterns_priority_access.py \
+	tests/test_indoor_spatial_patterns_low_overhead_access.py \
+	tests/test_indoor_spatial_patterns_current_voi.py \
 	tests/test_indoor_spatial_patterns_priority_access_development.py \
 	tests/test_indoor_spatial_patterns_active_role_development.py \
 	tests/test_indoor_spatial_patterns_development.py \

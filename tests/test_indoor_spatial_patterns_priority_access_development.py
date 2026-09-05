@@ -34,6 +34,16 @@ def test_config_freezes_parallel_access_matrix_and_consumed_boundary() -> None:
     assert config["selection"]["expected_selected_bits"] == 4
     assert config["selection"]["Sample01_is_consumed_replication_not_fresh_validation"]
     assert [tuple(row.values()) for row in config["matrix"]["arms"]] == list(ACCESS_ARMS)
+    assert config["access"]["selected_node_may_sleep_after_own_grant"]
+    assert config["access"]["losers_listen_until_report_quota_closes"]
+    assert config["work"]["candidate_extra_axes"] == [
+        "priority_evaluations",
+        "priority_timer_elapsed_minislots",
+        "priority_timer_listening_node_minislots",
+        "priority_grant_frame_bytes",
+        "priority_grant_rx_frame_bytes",
+        "q7_state_sync_payload_bytes",
+    ]
     assert config["work"]["no_energy_or_physical_latency_conversion"]
 
 
@@ -43,8 +53,12 @@ def test_config_freezes_parallel_access_matrix_and_consumed_boundary() -> None:
         ("source", "held_opened", True, "source"),
         ("access", "candidate_bits", [4], "mechanism"),
         ("access", "radio_delivery", "measured", "mechanism"),
+        ("access", "selected_node_may_sleep_after_own_grant", False, "mechanism"),
+        ("access", "losers_listen_until_report_quota_closes", False, "mechanism"),
+        ("work", "candidate_extra_axes", [], "work boundary"),
         ("selection", "expected_selected_bits", 8, "selection"),
         ("decision", "minimum_full_gain", 0.1, "decision"),
+        ("claim_boundary", "supports_if_positive", "too_broad", "claim boundary"),
     ],
 )
 def test_config_mutations_fail_closed(

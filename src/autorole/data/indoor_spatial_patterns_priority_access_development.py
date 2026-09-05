@@ -103,6 +103,8 @@ def load_priority_access_config(path: str | Path = DEFAULT_CONFIG) -> dict:
         != "zero_by_construction_but_all_elapsed_and_listening_minislots_paid"
         or int(access.get("gateway_grant_payload_bytes", 0)) != 1
         or access.get("gateway_grant_after_each_winner") is not True
+        or access.get("selected_node_may_sleep_after_own_grant") is not True
+        or access.get("losers_listen_until_report_quota_closes") is not True
         or access.get("minislot_duration") != "abstract_unmeasured_work_unit"
         or access.get("radio_delivery") != "reliable_ceiling"
     ):
@@ -147,6 +149,15 @@ def load_priority_access_config(path: str | Path = DEFAULT_CONFIG) -> dict:
             "local_voi": "all_eight_active_nodes",
             "scheduled": "selected_two_or_three_nodes_only",
         }
+        or work.get("candidate_extra_axes")
+        != [
+            "priority_evaluations",
+            "priority_timer_elapsed_minislots",
+            "priority_timer_listening_node_minislots",
+            "priority_grant_frame_bytes",
+            "priority_grant_rx_frame_bytes",
+            "q7_state_sync_payload_bytes",
+        ]
         or work.get("padded_reference")
         != "charge_all_candidate_extra_axes_for_task_attribution_only"
         or work.get("unpadded_reference") != "strongest_actual_scheduled_whole_arm"
@@ -166,6 +177,20 @@ def load_priority_access_config(path: str | Path = DEFAULT_CONFIG) -> dict:
         or decision.get("never_authorizes_held_opening") is not True
     ):
         raise ValueError("Indoor priority-access decision changed")
+    claim = _mapping(config.get("claim_boundary"), "claim_boundary")
+    if claim != {
+        "evidence_class": "consumed_development_priority_access_screen",
+        "supports_if_positive": (
+            "quantized_priority_order_preserves_active_reporting_task_signal"
+        ),
+        "does_not_support": [
+            "physical_radio_MAC_latency_energy_or_deployment",
+            "common_unreported_spatial_reconstruction",
+            "LAB2_transfer",
+            "learner_firmware_hardware_or_UI",
+        ],
+    }:
+        raise ValueError("Indoor priority-access claim boundary changed")
     limits = _mapping(config.get("limits"), "limits")
     if (
         int(limits.get("numerical_threads", 0)) != 1
