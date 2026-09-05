@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T02:33:54-07:00"
+updated_at: "2026-09-05T03:01:00-07:00"
 status: ACTIVE
-phase: P1R_PAID_SELECTIVE_RECEIPT_DESIGN
+phase: P1R_STRUCTURED_RECEIVER_POSTERIOR_DESIGN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: f6ab2c26b8a247a2ebfbad6b436e503b9fc0b26e
+head_at_state_update: c237628781fb3622dd4584321bfc9e02ddae0e28
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -21,8 +21,12 @@ active_thesis: >-
   another feedback protocol, a closed-loop d=1/4/8 information-delay curve tested whether that value
   survives batching. D4 robustly retained 54.484% of the exact q90 gap while d8 reversed all metrics,
   so the next route is a selective paid receipt mechanism with an effective delay no greater than
-  four ordinals. Indoor LAB2 remains unopened; native-radio, role, energy, firmware, hardware,
-  deployment, and UI claims remain inactive.
+  four ordinals. A subsequent physically paid receipt factorial showed that next-cut application
+  receipts do carry causal tail/freshness value, but three scalar local-score objectives recovered
+  at most 40.442% of the exact q90 gap and dense reverse receipts cost 1.485x TX/RX and 2.425x
+  listener work versus H12. The route therefore moves to structured receiver-posterior and
+  coordination distillation before any MAC or peak optimization. Indoor LAB2 remains unopened;
+  native-radio, role, energy, firmware, hardware, deployment, and UI claims remain inactive.
 
 operating_method:
   parallel_mechanisms: >-
@@ -36,34 +40,30 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: INTEL_RECEIVER_STATE_VALUE_SURVIVES_MULTI_STEP_DELAY
+  status: RECEIPT_INFORMATION_SIGNAL_BUT_DENSE_SCALAR_ROUTE_REJECTED
   evidence:
-    id: autorole-p1r-intel-dynamic-receiver-delay-v1-20260905
-    raw: outputs/p1r_intel/intel_dynamic_receiver_delay_v1.json
-    raw_sha256: 73ccc7cc1cf90d832f50619baa4a59e25e5a9dbd09cd2179793ab6401eb80e85
-    size_bytes: 900268
-    execution_commit: 4c66de30627bddfa3afae09b801a032359595a66
-    rows: 48
+    id: autorole-p1r-intel-paid-delivery-receipt-v1-20260905
+    raw: outputs/p1r_intel/intel_paid_delivery_receipt_v1.json
+    raw_sha256: 5bdf9edfec94c874c93607a49bc5e625b1a0faced34c7e5f8b443d87736ff846
+    size_bytes: 1218474
+    execution_commit: c237628781fb3622dd4584321bfc9e02ddae0e28
+    rows: 64
     horizon_minutes: 5
     phase: mechanism_select
     paired_transport_seeds: 8
-  delay_four_vs_modeled_no_feedback:
-    mean_gains: {mse: 0.11451, q90_weighted: 0.36670, mean_age: 0.15426}
-    positive_seeds: {mse: 8, q90_weighted: 8, mean_age: 6}
-    positive_time_blocks: {mse: 15, q90_weighted: 18, mean_age: 17}
-    q90_seed_bootstrap_95: [0.25165, 0.45629]
-    exact_q90_gap_recovery_fraction: 0.54484
-  delay_eight_vs_modeled_no_feedback:
-    mean_gains: {mse: -0.10799, q90_weighted: -0.23359, mean_age: -0.47949}
-    positive_seeds: {mse: 0, q90_weighted: 2, mean_age: 0}
-    positive_time_blocks: {mse: 5, q90_weighted: 8, mean_age: 3}
-  work_boundary_delay_four_vs_h12:
-    ratios: {tx_rx: 0.91261, listener: 0.91116, max_node_tx: 1.19262, max_node_rx: 1.06989}
+  visible_vs_paid_ignored:
+    material: {mse_gain: 0.06570, q90_gain: 0.15028, age_gain: 0.08723, gap_recovery: 0.31145}
+    coverage: {mse_gain: -0.00305, q90_gain: 0.15603, age_gain: 0.15104, gap_recovery: 0.27829}
+    combined_h12: {mse_gain: 0.10393, q90_gain: 0.20599, age_gain: 0.18013, gap_recovery: 0.40442}
+  combined_visible_vs_h12:
+    task_gains: {mse: 0.03910, q90_weighted: 0.16860, mean_age: 0.14399}
+    work_ratios: {tx_rx: 1.48484, listener: 2.42481, max_node_tx: 1.75381, max_node_rx: 1.18722}
   root_causes:
-    - Receiver-state value has a finite timing window: four ordinals remain useful; eight do not.
-    - Periodic B8 and hard confirmed-age are wrong mechanisms, not evidence against selective receipts.
-    - Relay concentration worsens as stale long-path sources are rescued; peak must be separated from total work.
-    - The delay curve remains globally coordinated and feedback-free, so locality and paid work are unresolved.
+    - Physically delivered next-cut application receipts have genuine causal information value.
+    - A bounded per-source scalar score cannot preserve enough of the full receiver posterior.
+    - Dense per-measurement reverse receipts are dominated on aggregate and maximum-node work.
+    - Material-first and coverage-first scores reproduce the H12 quality/freshness tradeoff; combining them helps but remains insufficient.
+    - Representation and coordination now precede distributed MAC, route and peak optimization.
     - Full-decoder compute and native packet dynamics remain unprofiled.
 
 prior_diagnostics:
@@ -108,65 +108,52 @@ fresh_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Individual delayed application receipts can condition a source-side bounded receiver belief
-      and recover at least half of the d4 shadow q90 improvement after feedback work is charged.
+      A structured joint receiver-posterior approximation can preserve the covariance and freshness
+      interactions that three scalar source scores lost, while using the same causal receipt history.
     smallest_test: >-
-      Pair a paid-but-ignored receipt cost control with the same global local-score selector using
-      visible receipts, then remove global score coordination under identical semantic outcomes.
+      Compare no-feedback and paid-receipt structured posterior coordinators against the exact-state
+      teacher and H12-full under the same per-step forward envelope and paired transport outcomes.
   - rank: 2
     hypothesis: >-
-      Global per-step coordination, rather than receipt state alone, accounts for the remaining
-      exact-teacher gap after delayed receipts.
+      The remaining gap is mostly global coordination/action packing rather than posterior representation.
     smallest_test: >-
-      Pair a centralized receipt-age action ceiling with a legal local receipt-age controller under
-      the same total forward and feedback envelope; keep both in one matrix.
+      Hold the structured posterior fixed and compare centralized packing with fit-only distilled
+      local rankings before designing any new communication primitive.
   - rank: 3
     hypothesis: >-
-      Relay concentration, not aggregate bytes, prevents a receipt-aware task gain from becoming a
-      system Pareto result.
+      Dense feedback overhead, rather than information latency, is the dominant system bottleneck.
     smallest_test: >-
-      If task gains survive, add one peak-aware path/selection constraint; otherwise stop transport
-      tuning and pivot the task/source.
+      Only after a structured information arm passes, compare selective action-changing receipts
+      with dense receipts and one no-feedback control; otherwise pivot task/source.
 
 current_experiment:
-  id: intel-paid-selective-receipt-v1
-  stage: FORMAL_CONSUMED_DESIGN_FACTORIAL_READY
+  id: intel-structured-receiver-posterior-v1
+  stage: ROOT_CAUSE_RESEARCH_AND_MINIMAL_DESIGN
   information_set: >-
-    Each source may use only its own current/history, public fit-only model and route statistics, and
-    application receipts that physically reached that source by an earlier ordinal. A matched global
-    admission ceiling may compare local scores but cannot read unreturned sink state or peer values.
+    Structured state may use only fit-frozen model parameters, prior-ordinal receipt history or its
+    matched no-feedback belief, and causal current values explicitly assigned to the centralized
+    diagnostic. It cannot read current transport outcomes, future values, consumed audit or LAB2.
   controls:
     - event_r20_joint_expected_value_h12__full
-    - global_local_score_paid_receipt_ignored__full
+    - modeled_no_feedback_structured_posterior__full
   candidates:
-    - global_local_score_delayed_receipt_visible__full
-    - distributed_local_score_delayed_receipt_visible__full
-    - distributed_delayed_receipt_with_peak_guard__full
+    - paid_receipt_structured_posterior__full
+    - exact_receiver_state_dynamic_teacher__full
   primary_metrics:
     - fit_q90_age_weighted_excess
     - mean_material_error_age
     - next_bin_full_field_mse_after_current_report_update
-    - recovered_d4_q90_gap
-    - combined_forward_feedback_tx_rx_listen_retry_failure_latency
-    - combined_per_node_and_max_node_work
+    - recovered_exact_teacher_q90_gap
+    - action_overlap_and_posterior_calibration
+    - forward_envelope_and_paired_transport_work
   maximum_pilot_cost: >-
-    Four predeclared feedback mechanisms, five-minute mechanism-select only, existing eight paired
-    transport seeds, one fit-frozen threshold and one d4-or-faster visibility rule, no parameter sweep;
-    no consumed audit, LAB2, learner, firmware, hardware, PPK2, or UI implementation.
+    At most two structured posterior representations in one five-minute mechanism-select matrix,
+    existing eight paired transport seeds, no parameter sweep, and no consumed audit, LAB2, learner,
+    firmware, hardware, PPK2, or UI implementation.
   expected_decision: >-
-    First isolate receipt information as visible minus paid-ignored under matched global admission.
-    Then measure the loss from distributed access and the task-versus-peak tradeoff. Continue only if
-    a whole paid arm keeps robust q90/MSE/age value without being dominated on combined work.
-  pilot_observation: >-
-    Across all eight existing design seeds, material-first visible receipts versus the same paid-
-    ignored control improved mean MSE/q90/age by 6.57%/15.03%/8.72%; q90 was positive in 7/8 seeds,
-    bootstrap95 [4.89%,25.54%], and 14/21 aggregate blocks, but recovered only 31.14% of the exact
-    teacher q90 gap. Coverage-first improved q90/age by 15.60%/15.10%, but q90 CI crossed zero and
-    MSE worsened 0.31%. The inherited H12-age-priority plus material-score objective was strongest:
-    visible versus ignored improved q90/age/MSE means by 20.60%/18.01%/10.39%, with q90 7/8 seeds,
-    bootstrap95 [4.11%,38.21%] and 15/21 blocks, yet recovered only 40.44% of the exact-teacher q90
-    gap. Dense feedback remained about 1.49x H12 TX/RX, 2.43x listener work and 1.75x maximum-node
-    TX. Receipt state has value, but no tested scalar ordering is a system candidate.
+    First determine whether structured posterior state recovers the exact-teacher gap under matched
+    centralized coordination. If it does, distill/localize coordination and then design selective
+    feedback. If it does not, stop feedback protocol tuning and pivot to task/source opportunity.
 
 research_basis:
   sources:
@@ -184,6 +171,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-intel-paid-delivery-receipt-v1-20260905
   - autorole-p1r-intel-dynamic-receiver-delay-v1-20260905
   - autorole-p1r-intel-dynamic-receiver-teacher-v1-20260905
   - autorole-p1r-intel-selector-decoder-attribution-v2-20260905
@@ -196,15 +184,15 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 336
-  expected_unique_contract_ids: 285
-  expected_verified_artifacts: 692
-  declared_unique_artifact_bytes: 479528087
+  expected_records_after_checkpoint: 337
+  expected_unique_contract_ids: 286
+  expected_verified_artifacts: 693
+  declared_unique_artifact_bytes: 480746561
 
 research_queries:
-  - Minimal application-receipt representation for source-local sink-freshness belief.
-  - Causal scheduled-listen accounting for delayed reverse-path feedback.
-  - Low-overhead distributed coordination after receipt information is isolated.
+  - Moment-matched or low-rank receiver-posterior scheduling under imperfect acknowledgements.
+  - Centralized-teacher to decentralized/local policy distillation with causal information constraints.
+  - Structured coordination compression for correlated remote estimation under shared path budgets.
 
 hard_blockers: []
 independent_work_available:
@@ -215,7 +203,6 @@ independent_work_available:
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Commit and push the frozen 64-row source-safe design factorial, execute it once on the already
-  consumed mechanism-select interval, self-audit and index the result. Then close scalar local-score
-  tuning and redesign around structured receiver-posterior/coordination distillation before any MAC,
-  route, distributed-access or peak optimization.
+  Validate and index the paid-receipt result, commit and push the negative checkpoint, then survey
+  primary work on imperfect-ACK posterior approximation and centralized-to-local distillation.
+  Freeze at most two structured representations and run the smallest paired mechanism-select pilot.
