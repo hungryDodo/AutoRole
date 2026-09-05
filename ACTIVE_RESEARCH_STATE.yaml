@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T10:36:00-07:00"
+updated_at: "2026-09-05T10:47:00-07:00"
 status: ACTIVE
-phase: P1R_BEIJING_TASK_VALUE_TRIGGER_REPLICATION
+phase: P1R_BEIJING_CONTEXT_PORTABILITY_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 4032d065ee38e4d0dcbfcfcc692d2430b783c630
+head_at_state_update: b50b977de62cdfa49d27feaaa332b08acd297446
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,14 +12,14 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  Beijing supports a message-free task-aware local active-sensing mechanism at the consumed-design
-  stage. A future-useful-wake oracle retained 100%/99.62% of fixed-burst benefit while using 0.7645x
-  sensing, proving removable wake opportunity. A stronger strictly local context model retained
-  87.98%-88.87% of fixed-burst gain at 0.7978x sensing; weighting its fit labels by full-decoder
-  leave-one-report-out reconstruction value improved retention to 89.67%-89.97% at 0.8027x sensing,
-  with every communication axis lower. Crucially, 32.51% of positive next-report labels had
-  nonpositive one-step task marginal, explaining why report AUC and control value diverge. The
-  task-value arm now needs eight-seed and consumed-audit replication; this remains aggregate-IID
+  Beijing now supports a message-free, strictly next-cut contextual self-trigger at the consumed-
+  design stage. Across eight paired seeds, both mechanism selection and the already-consumed audit,
+  the context and task-weighted triggers retain 86.88%-89.93% of fixed-burst benefit while using only
+  0.7767x-0.8027x sensing, with every communication axis lower for every seed. All four task arms beat
+  no-burst on 8/8 seeds and have positive seed/day bootstrap lower bounds. Task weighting adds only
+  0.42%-0.94% MSE improvement over the identical context model; one daily interval crosses zero, so
+  task-value supervision is not yet necessary. The next root-cause test isolates portable local state,
+  calendar context and station identity before opening the fresh year. This remains aggregate-IID
   direct-star evidence, not collaboration, role necessity, native radio, energy or deployment.
 
 operating_method:
@@ -34,29 +34,36 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: BEIJING_TASK_VALUE_TRIGGER_EXPAND
+  status: BEIJING_TASK_VALUE_TRIGGER_REPLICATED
   evidence:
-    id: autorole-p1r-beijing-pm25-task-value-trigger-v1-20260905
-    raw: outputs/p1r_beijing/beijing_pm25_task_value_trigger_v1.json
-    raw_sha256: a940fdb1ab5ea89664061b6c0dea32d9731c895fef68cca0a0e132ca44aad0f7
-    size_bytes: 67732
-    execution_commit: 4032d065ee38e4d0dcbfcfcc692d2430b783c630
+    id: autorole-p1r-beijing-pm25-task-value-replication-v1-20260905
+    raw: outputs/p1r_beijing/beijing_pm25_task_value_replication_v1.json
+    raw_sha256: 635412fecbfe6fbe5b0df4189efb88aaf96ce093e571db87290f07b614da9ab7
+    size_bytes: 313453
+    execution_commit: b50b977de62cdfa49d27feaaa332b08acd297446
   result:
-    fit_auc: {contextual_report: 0.700161, task_value_weighted: 0.698595}
-    positive_next_reports_with_nonpositive_task_value_fraction: 0.325142
-    oracle_retained_gain: {received_only: 1.0, naive_silence: 0.996244}
-    contextual_retained_gain: {received_only: 0.879790, naive_silence: 0.888723}
-    task_value_retained_gain: {received_only: 0.896651, naive_silence: 0.899715}
-    sensing_ratio_to_fixed_burst: {contextual: 0.797809, task_value: 0.802723}
+    selection_context_retained_gain: {received_only: 0.879650, naive_silence: 0.879108}
+    selection_task_retained_gain: {received_only: 0.895578, naive_silence: 0.889137}
+    audit_context_retained_gain: {received_only: 0.873210, naive_silence: 0.868762}
+    audit_task_retained_gain: {received_only: 0.899303, naive_silence: 0.883921}
+    selection_sensing_ratio: {contextual: 0.797809, task_value: 0.802723}
+    audit_sensing_ratio: {contextual: 0.776683, task_value: 0.779110}
+    task_vs_context_mse_gain:
+      selection: {received_only: 0.005990, naive_silence: 0.004189}
+      audit: {received_only: 0.009401, naive_silence: 0.006250}
     selected_candidate: task_value_weighted_wake
   boundaries:
-    - Only two existing mechanism-select transport seeds were used; replication is still required.
-    - The consumed audit and 2016-03 to 2017-03 fresh year remained closed.
-    - All model fitting, task-value labels and block sensing calibration used mechanism-fit only.
-    - The future-report oracle is privileged and permanently admission-ineligible.
+    - Eight paired transport seeds and the previously consumed audit were used.
+    - The 2016-03 to 2017-03 fresh year remained closed.
+    - Parent model, task-value labels, cutoff, graph and first two seed rows reproduced exactly.
+    - Task weighting is not a necessary-mechanism claim because one daily comparison crosses zero.
     - Link outcomes remain aggregate-IID direct-star sensitivities, not native radio evidence.
 
 prior_diagnostics:
+  beijing_task_value_wake_replication: >-
+    GO mechanism: both rich-context and task-weighted wake triggers pass every predeclared range,
+    decoder, seed/day interval, sensing and work guard. Task weighting is only a small quality
+    refinement and not robustly necessary; portable feature attribution must precede fresh testing.
   beijing_task_value_wake_pilot: >-
     GO for bounded replication: both contextual and task-value-weighted local triggers crossed the
     80%-gain/15%-sensing gate under both decoders over two seeds. Task-value weighting was selected,
@@ -180,29 +187,29 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      The selected task-value-weighted local wake trigger robustly preserves at least 80% of fixed
-      burst benefit with at least 15% lower sensing across eight seeds and consumed audit.
+      Portable local dynamics (event severity, run/age and own current/cache state) explain most of
+      the replicated contextual self-trigger gain without station identity or calendar memorization.
     smallest_test: >-
-      Freeze the existing fit model/cutoff, run eight paired transport seeds on mechanism-select and
-      consumed audit, and require seed/day intervals plus all work guards without reselection.
+      Fit one parallel feature-group ablation on mechanism-fit and compare portable, plus-calendar,
+      plus-station and full-context triggers on the same consumed ranges, seeds and work accounting.
   - rank: 2
     hypothesis: >-
-      Task-value weighting adds reproducible control value beyond the same contextual feature model,
-      rather than the entire gain coming from richer causal context alone.
+      Deterministic event-triggered silence requires a stronger censor-aware estimator, but the wake
+      gain should remain under the received-only decoder that ignores silence entirely.
     smallest_test: >-
-      Keep the contextual arm as a fixed ablation in both ranges and compare paired task error at its
-      slightly lower sensing; claim task-value necessity only if the advantage is stable.
+      Preserve received-only as the hard guard; research and add an event-conditioned decoder only
+      after the portable action survives, never reinterpret the current naive pseudo-update as exact.
   - rank: 3
     hypothesis: >-
-      If the local task-value arm replicates, the mechanism can transfer to a second homogeneous spatial
-      source under an equivalent task; otherwise the result remains a Beijing-specific development insight.
+      A portable local-context trigger that survives the frozen 2016-2017 year can transfer to a
+      second homogeneous spatial source under an equivalent reconstruction task.
     smallest_test: >-
-      Only after replication, freeze an external task-aligned source adapter and baseline without
-      opening a held deployment prematurely.
+      Freeze the Beijing fresh boundary only after feature attribution, then adapt the portable
+      feature set on development data before opening any external held deployment.
 
 current_experiment:
-  id: beijing-pm25-task-value-trigger-replication-v1
-  stage: EIGHT_SEED_AND_CONSUMED_AUDIT
+  id: beijing-pm25-context-portability-root-cause-v1
+  stage: CONSUMED_FEATURE_GROUP_ATTRIBUTION
   information_set: >-
     Causal candidates may use only own current and prior local state plus fit-frozen public parameters,
     and can change only their own next-cut lease. Future next-report/task outcomes are allowed only in
@@ -210,27 +217,27 @@ current_experiment:
   controls:
     - periodic3_event_no_burst
     - local_burst1_fixed_dwell
-    - rotate6
-    - rotate8
   candidates:
-    - frozen_contextual_report_wake_ablation
-    - frozen_task_value_weighted_wake_candidate
+    - portable_local_dynamics
+    - portable_plus_calendar
+    - portable_plus_station_identity
+    - full_context
   primary_metrics:
     - full_field_error_under_received_only_and_naive_silence
     - sensing_and_next_report_capture
     - reports_tx_rx_listener_and_endpoint_peaks
     - fit_select_audit_auc_brier_and_calibration
   maximum_pilot_cost: >-
-    Eight existing transport seeds, the already-consumed audit only, two causal models plus fixed/no-burst
-    controls, and no refit/recalibration on either evaluated range. The fresh year remains closed.
+    One mechanism-fit-only four-arm feature-group fit, the same eight seeds and two consumed ranges,
+    no new transport outcomes, and no fresh-year access.
   expected_decision: >-
-    Promote only if task-value weighting retains at least 80% of fixed-burst gain under both decoders in
-    both ranges, uses at most 85% sensing, all communication axes are non-increasing, at least 6/8 seeds
-    improve over no-burst, and paired seed/day confidence bounds stay positive. Otherwise stop promotion.
+    Select the smallest portable feature group that retains at least 80% of fixed-burst gain under
+    both decoders/ranges with all replication guards. If only station/calendar arms pass, treat the
+    mechanism as deployment-specific and redesign before fresh or external transfer.
   parent_observation: >-
-    Extra-wake report yield is 44.1% on fit, 50.5% on selection and 45.1% on audit. A fit-only pooled
-    severity-plus-run logistic transfers with AUC about 0.640 on selection and 0.656 on audit; p>=0.5
-    selects 38.7%/32.9% of events and captures 48.0%/43.9% of next reports.
+    Rich context replicates strongly, while task weighting adds only 0.42%-0.94% MSE and is not daily-
+    robust in every cell. The remaining portability risk is whether calendar and station one-hot
+    features, rather than local dynamics, create the gain.
 
 research_basis:
   sources:
@@ -270,6 +277,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-beijing-pm25-task-value-replication-v1-20260905
   - autorole-p1r-beijing-pm25-task-value-trigger-v1-20260905
   - autorole-p1r-beijing-pm25-persistence-hazard-v1-20260905
   - autorole-p1r-beijing-pm25-hybrid-attribution-v1-20260905
@@ -297,24 +305,24 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 351
-  expected_unique_contract_ids: 299
-  expected_verified_artifacts: 707
-  declared_unique_artifact_bytes: 485198113
+  expected_records_after_checkpoint: 352
+  expected_unique_contract_ids: 300
+  expected_verified_artifacts: 708
+  declared_unique_artifact_bytes: 485511566
 
 research_queries:
-  - Cross-range robustness of task-value-weighted strict next-cut local wake decisions.
-  - Task-value supervision necessity versus matched rich causal context.
+  - Portable local-state versus calendar/station identity attribution in self-triggered sensing.
+  - Exact versus approximate decoding of deterministic event-triggered non-arrivals.
   - Cross-deployment validation of message-free hybrid periodic/event sensing.
 
 hard_blockers: []
 independent_work_available:
-  - beijing_task_value_trigger_eight_seed_replication
-  - beijing_task_value_trigger_consumed_audit
-  - external_source_transfer_only_after_replication
+  - beijing_context_feature_group_root_cause
+  - beijing_fresh_confirmation_after_portable_feature_selection
+  - external_source_transfer_after_fresh_confirmation
   - external_source_readiness_without_opening_any_held_values
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Freeze and run the eight-seed mechanism-select plus already-consumed audit replication for the selected
-  task-value arm and contextual ablation, with no refit or cutoff change. Keep the fresh year closed.
+  Run one consumed-only parallel feature-group attribution to distinguish portable local dynamics from
+  calendar/station memorization. If a portable arm passes, freeze the untouched Beijing fresh year once.
