@@ -75,6 +75,11 @@ the causal forward/reverse transport loop. They lock H12 count/work envelopes, n
 visibility, future-prefix invariance, exact full-decoder replay and combined per-node accounting on
 synthetic fixtures. Global same-cut coordination and dense receipts remain privileged diagnostics.
 
+The Intel structured receiver-posterior experiment tests freeze the consumed-design comparison of
+one- versus eight-component posterior approximations, paid-visible versus paid-ignored receipts,
+and the exact/no-feedback receiver-state teachers. They validate only config, roster, decision and
+non-writing CLI boundaries; they never open consumed-audit data, LAB2, hardware or a learner.
+
 The Intel freshness-health factorial unit tests cross no/H4/H8/H12 local freshness caps with and
 without the frozen path price in one consumed-data matrix. A common voltage-health mask is applied
 only by the evaluator to the same actions, transport outcomes, and predictions; selection remains
