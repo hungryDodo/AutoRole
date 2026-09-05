@@ -128,7 +128,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: intel-structured-receiver-posterior-v1
-  stage: JOINT_POSTERIOR_PRIMITIVES_VALIDATED
+  stage: STRUCTURED_CLOSED_LOOP_READY_FOR_TWO_SEED_PILOT
   information_set: >-
     Structured state may use only fit-frozen model parameters, prior-ordinal receipt history or its
     matched no-feedback belief, and causal current values explicitly assigned to the centralized

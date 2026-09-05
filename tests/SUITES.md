@@ -70,6 +70,11 @@ mixture approximations of a full Kalman receiver state. They verify next-cut app
 conditioning, exact receipt-absence Bayes probabilities, component caps, joint moments and full-
 covariance marginal values on synthetic arrays only; they are not an exact filter or experiment.
 
+The Intel structured paid-receipt tests place the one- and eight-component joint posteriors inside
+the causal forward/reverse transport loop. They lock H12 count/work envelopes, next-cut receipt
+visibility, future-prefix invariance, exact full-decoder replay and combined per-node accounting on
+synthetic fixtures. Global same-cut coordination and dense receipts remain privileged diagnostics.
+
 The Intel freshness-health factorial unit tests cross no/H4/H8/H12 local freshness caps with and
 without the frozen path price in one consumed-data matrix. A common voltage-health mask is applied
 only by the evaluator to the same actions, transport outcomes, and predictions; selection remains
