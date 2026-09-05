@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
 from pathlib import Path
 import subprocess
@@ -173,3 +174,25 @@ def test_dry_run_does_not_open_source_or_write_output() -> None:
         "writes_output": False,
     }
     assert output.exists() is before
+
+
+def test_actual_entry_resolves_data_root_with_supported_interface(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    path = ROOT / "scripts/data/run_intel_dynamic_receiver_delay.py"
+    spec = importlib.util.spec_from_file_location("receiver_delay_runner_test", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    seen = []
+
+    def resolve(value):
+        seen.append(value)
+        return tmp_path
+
+    monkeypatch.setattr(module, "resolve_data_root", resolve)
+    monkeypatch.setattr(module, "run", lambda config, root: {"decision": "TEST", "rows": []})
+
+    assert module.main(["--actual", "--data-root", str(tmp_path)]) == 0
+    assert seen == [Path(tmp_path)]
+    assert json.loads(capsys.readouterr().out)["decision"] == "TEST"

@@ -208,7 +208,7 @@ def main(argv: list[str] | None = None) -> int:
             "writes_output": False,
         }, sort_keys=True))
         return 0
-    data_root = resolve_data_root(args.data_root, require_existing=True)
+    data_root = resolve_data_root(args.data_root)
     retained = run(args.config.resolve(), data_root)
     print(json.dumps({
         "decision": retained["decision"],
