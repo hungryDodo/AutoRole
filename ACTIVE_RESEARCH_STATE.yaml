@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T01:56:01-07:00"
+updated_at: "2026-09-05T02:17:34-07:00"
 status: ACTIVE
 phase: P1R_PAID_SELECTIVE_RECEIPT_DESIGN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 4c66de30627bddfa3afae09b801a032359595a66
+head_at_state_update: 57912b127ccfc5c3aa5b5aae4612893ec9f4d99d
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -130,7 +130,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: intel-paid-selective-receipt-v1
-  stage: ROOT_CAUSE_DESIGN
+  stage: TWO_SEED_PILOT_MIXED_EXPAND_PAIRED_SEEDS
   information_set: >-
     Each source may use only its own current/history, public fit-only model and route statistics, and
     application receipts that physically reached that source by an earlier ordinal. A matched global
@@ -157,6 +157,13 @@ current_experiment:
     First isolate receipt information as visible minus paid-ignored under matched global admission.
     Then measure the loss from distributed access and the task-versus-peak tradeoff. Continue only if
     a whole paid arm keeps robust q90/MSE/age value without being dominated on combined work.
+  pilot_observation: >-
+    In the first two existing design seeds, visible receipts versus the same paid-but-ignored global
+    local-score control improved mean MSE/q90/age by 13.04%/23.54%/14.41%, but only one of two seeds
+    improved. Both arms requested exactly 3320 measurements; roughly 50%-53% of generated receipts
+    reached the source. The mixed sign makes the remaining six paired design seeds the smallest next
+    diagnostic; distributed access and peak guards are deferred until this information effect is
+    shown to be stable.
 
 research_basis:
   sources:
@@ -205,6 +212,7 @@ independent_work_available:
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Reuse the exact reverse-path receipt transport and bounded receiver mixture while rejecting the old
-  hard confirmed-age and periodic B8 policies. Implement the paid ignored/visible/global/distributed/
-  peak decomposition with next-cut timing, focused causal/accounting tests and a two-seed pilot.
+  Commit and push the focused paid-receipt implementation, then complete the same ignored/visible
+  comparison on all eight existing design seeds. If receipt information is stable, add distributed
+  access and one peak guard in parallel; if it remains sign-unstable, localize score/belief mismatch
+  before spending on MAC or routing.

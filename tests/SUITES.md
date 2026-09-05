@@ -679,3 +679,9 @@ including d=1 exact-teacher parity, delayed causal visibility, H12 envelope pres
 full-decoder replay. They do not model or charge a physical feedback protocol and are never
 admission-eligible. The companion experiment test locks the five-minute 48-row design matrix,
 parent action hashes, delay-recovery decision, and source-free dry runner.
+
+The Intel paid delivery-receipt tests pair a dense physical receipt cost control with a
+receipt-conditioned bounded sender belief. They lock exact reverse paths, application-receipt versus
+hop-ACK semantics, next-ordinal visibility, receipt-absence Bayes conditioning, H12 count/work
+envelopes, combined per-node accounting, and exact full-decoder forward replay. Global score
+admission remains privileged and aggregate-IID links are not native packet evidence.
