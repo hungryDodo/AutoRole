@@ -127,6 +127,11 @@ privileged loss-label decoding on an identical transport tape. They reproduce th
 exactly and account retries, link ACKs, listeners and failed frames, but are aggregate-loss
 sensitivity rather than native Beijing radio evidence.
 
+The Beijing loss-sensitivity experiment tests freeze the p=0.9, zero/one-retry, eight-seed
+mechanism-select matrix and a source-free default runner. They keep the consumed audit and reserved
+year closed; any retained result is a direct-link aggregate-IID root-cause pilot, not native radio or
+fresh deployment evidence.
+
 BattLeDIM parser tests lock nominal hydraulic-topology parsing, leak-curve onset derivation, and
 the sensor-level graph projection without opening source files. Its integration checks verify the
 hash-bound, timestamp-aligned 2018 pressure/leakage and demand/flow/tank-level files while leaving
