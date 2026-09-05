@@ -85,7 +85,8 @@ def load_hybrid_sampling_config(path: str | Path = DEFAULT_CONFIG) -> dict:
         or graph.get("evidence_class")
         != "fit_only_absolute_local_residual_correlation_G_sense_not_G_radio"
         or graph.get("fit_range") != "mechanism_fit"
-        or int(graph.get("neighborhood_size_including_self", -1)) != 5
+        or int(graph.get("neighborhood_size_including_self", -1)) != 6
+        or graph.get("require_full_station_coverage") is not True
         or int(graph.get("sentinel_count", -1)) != 3
         or graph.get("sentinel_selection")
         != "maximize_full_neighborhood_coverage_then_total_best_correlation"

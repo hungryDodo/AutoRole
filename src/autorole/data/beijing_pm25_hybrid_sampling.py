@@ -58,8 +58,8 @@ class SensingGraph:
         ):
             raise ValueError("invalid Beijing sensing graph")
         for node, neighborhood in enumerate(self.neighborhoods):
-            if node not in neighborhood or len(neighborhood) != 5 or not set(neighborhood) <= nodes:
-                raise ValueError("sensing neighborhoods must contain self plus four peers")
+            if node not in neighborhood or len(neighborhood) != 6 or not set(neighborhood) <= nodes:
+                raise ValueError("sensing neighborhoods must contain self plus five peers")
         if set().union(*(set(self.neighborhoods[node]) for node in self.sentinels)) != nodes:
             raise ValueError("sentinel neighborhoods must cover the full station roster")
 
@@ -125,13 +125,13 @@ def fit_residual_sensing_graph(
     start: datetime,
     stop: datetime,
     *,
-    neighborhood_size: int = 5,
+    neighborhood_size: int = 6,
     sentinel_count: int = 3,
 ) -> SensingGraph:
     """Fit a statistical G_sense; it is explicitly not a radio topology."""
 
-    if neighborhood_size != 5 or sentinel_count != 3:
-        raise ValueError("the bounded Beijing graph requires three sentinels and five-node covers")
+    if neighborhood_size != 6 or sentinel_count != 3:
+        raise ValueError("the bounded Beijing graph requires three sentinels and six-node covers")
     indices = interval_indices(trace, start, stop)
     residuals = []
     for left, right in zip(indices, indices[1:]):
@@ -159,7 +159,9 @@ def fit_residual_sensing_graph(
             correlations[left, right] = correlations[right, left] = abs(value)
             minimum_pairs = min(minimum_pairs, count)
     neighborhoods = tuple(
-        tuple(sorted(sorted(range(12), key=lambda peer: (-correlations[node, peer], peer))[:5]))
+        tuple(sorted(sorted(
+            range(12), key=lambda peer: (-correlations[node, peer], peer),
+        )[:neighborhood_size]))
         for node in range(12)
     )
     candidates = []

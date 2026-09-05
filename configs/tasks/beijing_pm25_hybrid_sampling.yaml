@@ -39,7 +39,8 @@ model:
 sensing_graph:
   evidence_class: fit_only_absolute_local_residual_correlation_G_sense_not_G_radio
   fit_range: mechanism_fit
-  neighborhood_size_including_self: 5
+  neighborhood_size_including_self: 6
+  require_full_station_coverage: true
   sentinel_count: 3
   sentinel_selection: maximize_full_neighborhood_coverage_then_total_best_correlation
 

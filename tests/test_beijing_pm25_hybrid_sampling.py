@@ -69,7 +69,7 @@ def _graph() -> SensingGraph:
     )
     neighborhoods = tuple(
         tuple(sorted({node, (node + 1) % 12, (node + 2) % 12, (node + 3) % 12,
-                      (node + 4) % 12}))
+                      (node + 4) % 12, (node + 5) % 12}))
         for node in range(12)
     )
     return SensingGraph(neighborhoods, (0, 4, 8), correlations, 100, "fixture-graph")
@@ -81,6 +81,7 @@ def test_fit_residual_graph_is_fit_bounded_and_not_a_radio_graph() -> None:
         trace, model, trace.timestamps[0], trace.timestamps[90],
     )
     assert len(graph.neighborhoods) == 12
+    assert {len(row) for row in graph.neighborhoods} == {6}
     assert len(graph.sentinels) == 3
     assert set().union(*(set(graph.neighborhoods[node]) for node in graph.sentinels)) == set(range(12))
     values = trace.values.copy()
