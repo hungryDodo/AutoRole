@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T13:16:00-07:00"
+updated_at: "2026-09-05T13:26:37-07:00"
 status: ACTIVE
-phase: P1R_INTEL_SELECTIVE_RECEIPT_LOCALIZATION
+phase: P1R_INTEL_HYBRID_PUSH_PULL_CEILING
 branch: research/p1-data-semantics-20260901
-head_at_state_update: b3c8d5bd9e83a090c3afbd1bff5f36e486c81c7f
+head_at_state_update: 2efc2607b1dd11ce05a1dc9d5cc67073819e6fbc
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,17 +12,18 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  The UK-AIR external development signal is now localized rather than promoted: under a matched
-  2021-fit sensing budget, even reporting every value seen by the portable mask improves aggregate
-  post-MSE about 20.6% but worsens typical low-concentration days, trimmed loss, 2023 MAE and daily
-  health-threshold recall. It is a high-variation tail-squared-error tradeoff, not a uniform field or
-  health-monitoring mechanism, so 2024 remains unopened. The strongest unresolved headroom is now
-  Intel receiver state. A privileged dynamic teacher showed that replacing modeled no-feedback state
-  with exact prior sink receipts improves MSE/q90/age by 29.3%/67.3%/55.4% with positive intervals
-  on 8/8 seeds and 21/21 blocks. The next bounded matrix must determine whether delayed lossy paid
-  application receipts preserve that value, how much is lost when global coordination is removed,
-  and whether a fit-frozen peak guard can retain task value without relay concentration. Native packet
-  traces, energy, role necessity, hardware and deployment claims remain open.
+  The UK-AIR external development signal is localized rather than promoted: matched-sensing
+  report-all improves aggregate post-MSE about 20.6% but worsens typical low-concentration days,
+  trimmed loss, 2023 MAE and daily health-threshold recall, so 2024 remains unopened. On Intel,
+  exact prior sink state is valuable, but the already-completed dense paid-receipt and structured-
+  posterior routes recover only 24%-40% of the exact q90 gap and are strongly work-dominated.
+  Receiver-driven K4 polling improves q90/age 47.4%/46.8% versus H12 and cuts sensing 74.5%, but
+  worsens MSE 11.8%; pure pull loses current local innovations while pure push confuses sender
+  attempt age with receiver freshness. H12 decomposition now shows 638/3,320 reports (19.22%) are
+  heartbeat-only across 357/971 steps. The next discriminator is therefore a hybrid push-pull
+  ceiling that preserves current-local innovation reports and uses exact sink state only for one
+  sparse corrective pull when receiver age exceeds the inherited H12 boundary. Native packet
+  traces, paid grants, energy, role necessity, hardware and deployment claims remain open.
 
 operating_method:
   parallel_mechanisms: >-
@@ -62,6 +63,20 @@ latest_decision:
     - The result is a reliable-direct-collector root cause without radio, health or system admission.
 
 prior_diagnostics:
+  intel_paid_delivery_receipt: >-
+    STOP as a system route. Delayed lossy paid receipts produced a real information effect, with
+    combined-H12 q90/MSE/age gains of 20.6%/10.4%/18.0% versus the paid-ignored control, but recovered
+    only 40.4% of the exact q90 gap and required 1.485x TX/RX, 2.425x listener work and 1.754x peak TX.
+    Do not repeat ACK-period, scalar-threshold or route-price tuning.
+  intel_structured_receiver_posterior: >-
+    STOP. An eight-component joint approximation improved q90 14.9% versus paid-ignored but recovered
+    only 23.9% of the exact gap, slightly worsened age and retained the dense reverse-path work. More
+    mixture components are not the missing factor.
+  intel_receiver_polling: >-
+    STOP for the pure-pull arm, not for receiver state. K4/lease1 age-covariance polling robustly
+    improved q90/age 47.4%/46.8% and used 25.5% of H12 sensing, but MSE worsened 11.8% and forward
+    TX/RX rose 10.9% before grant cost. This identifies lost same-cut local innovation as the next
+    execution-factorization question.
   uk_air_matched_sensing_event_value: >-
     STOP after a formal same-sensing information ceiling. Aggregate post-MSE improves about 20.6%
     in both development years, but the benefit is concentrated in high PM/high-variation days;
@@ -218,63 +233,69 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Intel's exact-receipt receiver-state ceiling can be localized with delayed, lossy, paid
-      application receipts while retaining at least half of the exact q90 gap.
+      A hybrid policy can resolve the pure-push/pure-pull tradeoff by retaining fast current-local
+      innovation reports while replacing sender attempt-age heartbeats with sparse receiver-driven
+      corrective pulls based only on exact sink state through t-1.
     smallest_test: >-
-      Under the same full decoder, H12 forward K/work envelope and keyed transport tape, compare a
-      paid receipt-ignored local-score/global-admission control to the identical delayed-receipt-
-      visible arm. Require recovery of at least half the exact q90 information gap.
+      On two existing five-minute design seeds, compare H12-full, event-only-full and a one-pull
+      exact-receiver hybrid. Freeze the pull before current remote values/availability, deduplicate
+      with local pushes, update all sender caches only on attempts, and replay keyed transport.
   - rank: 2
     hypothesis: >-
-      Most surviving receipt value can be decentralized into per-source bounded receiver beliefs;
-      global score admission is helpful but not the primary mechanism.
+      The remaining H12 tail error is objective mismatch rather than age alone; a receiver-side
+      expected material-error-risk reduction should allocate the same sparse pull more effectively
+      than lexicographic receiver age plus covariance trace reduction.
     smallest_test: >-
-      Compare the receipt-visible global arm to a distributed local-score arm with the same receipt,
-      forward budget and belief update, without exposing peer scores or same-step delivery outcomes.
+      Run age-covariance and fit-q90 material-risk priorities in the same two-seed matrix with one
+      inherited age-12 trigger, identical local push rule, transport, decoder and no threshold sweep.
   - rank: 3
     hypothesis: >-
-      A fit-frozen per-path peak guard can remove relay concentration while retaining at least 80%
-      of the distributed receipt benefit.
+      If the hybrid ceiling passes, one sparse downstream poll/grant can retain the task benefit at
+      materially lower reverse-path cost than per-measurement receipts; if it fails before grant
+      cost, Intel feedback should close and the route should pivot to a different task/source.
     smallest_test: >-
-      Add one path-incidence/token guard to the distributed receipt arm; require at least 10% lower
-      combined max-node TX/RX, no higher total work and no more than 5% MSE/age degradation.
+      Only after an unpriced ceiling passes, transport and charge the exact directed grant with
+      t+1 application, then compare complete forward-plus-grant work and relay peaks.
 
 current_experiment:
-  id: intel-selective-delivery-receipt-localization-v1
-  stage: DESIGN_ONLY_PAID_FEEDBACK_FACTORIAL
+  id: intel-hybrid-push-pull-ceiling-v1
+  stage: RESEARCHED_READY_FOR_TWO_SEED_PILOT
   information_set: >-
-    At ordinal t, senders may use own current sample, own causal history, fit-frozen public model,
-    asymmetric aggregate-PRR tree and receipts delivered by t-1. Per-hop ACK is never application
-    receipt; the current forward/receipt outcome becomes visible only at t+1. Global-admission arms
-    are privileged controls; only the distributed arm is a deployability candidate.
+    At ordinal t the sink chooses at most one corrective pull from exact on-time deliveries,
+    covariance and receiver ages through t-1, before remote current values or availability. Nodes
+    then use own current sample and own attempted-send cache for the fit-frozen joint-price event
+    trigger. The report set is their union; same-step delivery affects only t+1. The downstream
+    grant is initially unpriced, so all hybrid rows are privileged ceilings.
   controls:
     - H12_full_whole_arm_reference
     - periodic_full_age_safety_reference
-    - R0_paid_receipt_ignored_local_score_global_admission
+    - joint_price_event_only_full
+    - receiver_age_covariance_polling_k4_full
   candidates:
-    - R1_paid_delayed_receipt_visible_local_score_global_admission
-    - R2_paid_delayed_receipt_visible_distributed_local_score
-    - R3_R2_plus_fit_frozen_peak_guard
+    - hybrid_event_plus_receiver_age_covariance_pull1_full
+    - hybrid_event_plus_receiver_material_risk_pull1_full
   primary_metrics:
     - fit_q90_mean_age_weighted_excess_c_steps
     - full_field_mse_and_mean_material_error_age
     - paired_seed_and_four_hour_block_intervals
-    - forward_feedback_combined_tx_rx_listener_retry_failure_latency_and_per_node_peaks
+    - local_push_pull_overlap_and_receiver_age
+    - forward_tx_rx_listener_retry_failure_latency_and_per_node_peaks
   maximum_pilot_cost: >-
-    Reuse Intel five-minute mechanism-select, existing eight design seeds, full decoder, fixed H12
-    per-step count/expected-work envelope and aggregate-IID asymmetric tree. One four-arm factorial;
-    no consumed audit, new seed, threshold sweep, hardware, native-radio or held-data request.
+    Two existing five-minute mechanism-select transport seeds and two predeclared hybrid priorities.
+    Expand the better arm to all eight existing seeds only if the pilot gate passes. No consumed
+    audit, new seed, continuous threshold/lease sweep, hardware, native-radio or held-data request.
   expected_decision: >-
-    R1 must improve q90 over R0 by at least 0.748315 absolute (half the exact modeled-to-receipt
-    teacher gap), with MSE/age nonincrease, at least 6/8 positive seeds, positive bootstrap lower
-    bound and at least 14/21 positive blocks. R2 determines the coordination gap. R3 must reduce
-    combined max-node TX/RX at least 10% while retaining at least 80% of R2 q90 value and keeping
-    MSE/age degradation within 5%. A complete whole arm must remain non-dominated versus H12/periodic.
+    A pilot advances only if one hybrid improves q90 at least 15% versus H12-full on both seeds,
+    does not worsen mean age, keeps full MSE within 5%, and keeps requested reports and scalar
+    expected forward path work no higher than H12. An eight-seed expansion then requires at least
+    6/8 q90 wins, a positive paired-bootstrap lower bound and at least 14/21 positive time blocks.
+    Failure before grant cost closes this Intel hybrid; success authorizes exactly one paid-grant
+    factor, not a role/system claim.
   parent_observation: >-
-    Exact prior sink receipt/posterior state versus modeled no-feedback state, while retaining the
-    same global-current and coordination privilege, improves MSE/q90/age 29.31%/67.30%/55.40% on
-    8/8 seeds and 21/21 blocks. This isolates receipt-state information as the leading factor; the
-    next matrix prices realistic delayed reverse-path delivery before optimizing peak load.
+    Exact sink state is valuable, dense feedback is work-dominated, and pure receiver polling loses
+    current-local information. H12 contains 2,663 event-triggered and 638 heartbeat-only nonroot
+    reports; the hybrid tests whether these two information sources are complementary rather than
+    forcing another scalar belief or all-pull schedule.
 
 research_basis:
   sources:
@@ -311,6 +332,8 @@ research_basis:
     - "Hybrid periodic and stochastic event-triggered remote estimation keeps communication rate explicit; Sensors 2023, PMCID PMC10647928."
     - "Molin, Esen and Johansson: Value-of-Information scheduling ranks real-time data by downstream state-estimation benefit; Automatica 2019, DOI 10.1016/j.automatica.2019.108578."
     - "Wu et al.: event-based sensor scheduling explicitly optimizes the communication-rate/estimation-quality tradeoff; IEEE TAC 2013."
+    - "Agheli et al.: integrated push-and-pull gives source and endpoint separate effect-aware decisions under explicit costs; arXiv:2407.14092. Its i.i.d. single-source PEC model does not establish optimality for Intel."
+    - "Cosandal, Ulukus and Akar: pull-based AoII scheduling requires a joint age-state belief when transmission delay hides the current mismatch; arXiv:2411.07179. Its discrete Markov source is motivation, not an Intel model."
   boundary: >-
     These works motivate testing a slow shared coordination state, local fast policies, and an
     explicit factorization ceiling before learning. They do not establish optimality or deployability
@@ -360,18 +383,18 @@ evidence_index:
   declared_unique_artifact_bytes: 488016162
 
 research_queries:
-  - How much exact Intel receiver-state value survives real delayed lossy application receipts.
-  - Whether receipt-conditioned local belief works without privileged global score admission.
-  - Whether path-incidence peak guards preserve task value after feedback is fully charged.
+  - Whether sparse receiver correction complements current-local push without the dense receipt path.
+  - Whether receiver material-risk or age-covariance is the right corrective-pull objective.
+  - Whether any surviving ceiling remains non-dominated after exact downstream grant accounting.
 
 hard_blockers: []
 independent_work_available:
-  - intel_selective_receipt_design_without_new_outcome_or_held_data
+  - intel_hybrid_push_pull_two_seed_design_pilot
   - fault_task_source_audit_without_new_scientific_run
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Reuse the existing directed reverse-path receipt and bounded receiver-belief seams to implement
-  R0/R1 first, verify strict t+1 visibility and complete forward-plus-feedback accounting, then add
-  R2/R3 in the same frozen five-minute mechanism-select matrix. Do not open consumed audit, UK-AIR
-  2024 or Indoor LAB2, and do not promote aggregate-IID results to native-radio evidence.
+  Implement the two-mode unpriced hybrid push-pull core and focused causal/replay tests, freeze the
+  two-seed pilot config, commit and run it from a clean tree. Expand only on the stated pilot gate;
+  do not open consumed audit, UK-AIR 2024 or Indoor LAB2, and do not interpret aggregate-IID as
+  native-radio evidence.
