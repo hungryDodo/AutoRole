@@ -1,0 +1,89 @@
+schema: autorole.beijing_pm25_context_fresh_confirmation
+schema_version: 1
+id: beijing_pm25_context_fresh_confirmation_v1
+date: "2026-09-05"
+output_json: outputs/p1r_beijing/beijing_pm25_context_fresh_confirmation_v1.json
+
+question: >-
+  Do the frozen portable-local and calendar-assisted contextual wake Pareto points confirm on the
+  untouched 2016-2017 Beijing year without fitting, recalibration, or post-result arm selection?
+
+parent:
+  result: outputs/p1r_beijing/beijing_pm25_context_feature_attribution_v1.json
+  sha256: c906f8f5814456a7322926f578237ab96278665ae8ff79b9b65fa395172695ff
+  raw_decision: BEIJING_CALENDAR_CONTEXT_TRIGGER_ONLY
+  interpreted_state: BEIJING_CONTEXT_FEATURE_GATE_REWORK
+  threshold_scale: 0.3631426426418069
+  sensing_graph_sha256: 444c6bf13c40e95caa893a65e1e540f92e02dfb36d9010c3afec845a825e6247
+
+source:
+  dataset_id: beijing_air_quality
+  archive_relative_to_data_root: beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip
+  model_fit: ["2013-03-01T00:00:00", "2014-03-01T00:00:00"]
+  mechanism_fit: ["2014-03-01T00:00:00", "2014-09-01T00:00:00"]
+  mechanism_select: ["2014-09-01T00:00:00", "2015-03-01T00:00:00"]
+  consumed_audit: ["2015-03-01T00:00:00", "2016-03-01T00:00:00"]
+  fresh_evaluation: ["2016-03-01T00:00:00", "2017-03-01T00:00:00"]
+  consumed_audit_opened_by_this_run: false
+  fresh_evaluation_reopened: true
+  fresh_evaluation_open_once: true
+
+task:
+  target: one_hour_ahead_normalized_pm25_at_every_observed_target_station
+  model: train_fitted_full_VAR1_Kalman
+  event_trigger_rate: 0.25
+  pm25_quantum_ug_m3: 0.1
+  local_cut: current_local_event_changes_only_own_next_ordinal_activity
+
+model:
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 1.0e-6
+
+frozen_candidates:
+  groups: [portable_local_state, portable_plus_calendar]
+  source_policy: local_burst1
+  model_fit_range: mechanism_fit
+  ridge: 0.05
+  portable_local_state_model_sha256: 9f17f32d415d516d2667df2ce3bdd8ab3c4920fe3c466185e0e2e77a12d6cfb0
+  portable_local_state_cutoff: 0.3743289213952128
+  portable_plus_calendar_model_sha256: 068236f04a66b8d1d3f9957966087b9b7e0b5e2d3ab2588fa640bd658618f7d3
+  portable_plus_calendar_cutoff: 0.39639909843688137
+  fresh_fit_recalibration_or_selection: false
+
+matrix:
+  range: fresh_evaluation
+  action_families: [periodic3_event_no_burst, local_burst1_fixed, portable_local_state_wake, portable_plus_calendar_wake]
+  decoders: [received_only, naive_silence]
+  expected_rows: 64
+
+transport:
+  evidence_class: aggregate_iid_direct_star_not_native_radio
+  attempt_success_probability: 0.9
+  maximum_retries: 1
+  transport_seeds: [2026090501, 2026090502, 2026090503, 2026090504, 2026090505, 2026090506, 2026090507, 2026090508]
+  outcome_namespace: beijing_pm25_task_value_trigger_v1
+  frame_overhead_bytes: 9
+  measurement_payload_bytes: 2
+  status_payload_bytes: 1
+  ack_frame_bytes: 4
+
+decision:
+  evaluate_candidates_independently: true
+  no_post_fresh_arm_selection: true
+  minimum_fraction_of_fixed_burst_gain: 0.8
+  maximum_sensing_ratio_to_fixed_burst: 0.85
+  minimum_positive_transport_seeds: 6
+  minimum_positive_days_fraction: 0.6666666666666666
+  require_seed_and_daily_bootstrap_lower_above_zero: true
+  require_aggregate_work_not_above_fixed_burst: true
+  require_every_seed_true_work_not_above_fixed_burst: true
+  failed_frames_are_reliability_not_work: true
+  report_failure_count_and_rate_without_posthoc_threshold: true
+  require_both_decoders: true
+
+limits:
+  fresh_year_opened_only_after_consumed_replication_and_root_cause: true
+  no_fresh_fit_recalibration_model_or_arm_selection: true
+  naive_silence_is_approximate_not_exact_mmse: true
+  no_native_radio_airtime_energy_role_collaboration_learner_firmware_hardware_deployment_or_ui_claim: true
