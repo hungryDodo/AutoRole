@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T04:18:00-07:00"
+updated_at: "2026-09-05T04:28:00-07:00"
 status: ACTIVE
-phase: P1R_RECEIVER_DRIVEN_POLLING_ARCHITECTURE
+phase: P1R_RECEIVER_POLLING_MSE_REPAIR
 branch: research/p1-data-semantics-20260901
-head_at_state_update: ad3aab5aac061248670bbec30e9fc6d7fb9cc6bf
+head_at_state_update: c16fec2e1414710acb447000690ab63c74aeb3c8
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -26,10 +26,12 @@ active_thesis: >-
   37%--38% action overlap. The useful architectural factorization is instead receiver-driven
   polling: keep exact state at the sink, choose a reporter-role set before remote sensing, and let
   only those nodes sense/report. A two-seed causal pilot cut sensing from about 19,018 to 4,855
-  attempts; receiver-age/covariance polling improved q90 weighted error-age by 51.8% and mean age
-  by 47.6% versus H12, with MSE only 2.1% worse, but used about 12% more uplink work. K=3 removed
-  the uplink excess but exposed an MSE tradeoff. An eight-seed matrix is now frozen to test whether
-  this is stable before implementing and charging the downstream grant. Indoor LAB2 remains unopened;
+  attempts. The eight-seed result confirms that receiver-age/covariance polling robustly improves
+  q90 weighted error-age and mean age by 47.4%/46.8% versus H12 while using only 25.5% as many
+  sensing attempts. It also confirms the blocking tradeoff: MSE is 11.8% worse and unpriced forward
+  TX/RX is 10.9% higher. The exact arm is rejected before downstream-grant work. The next bounded
+  repair uses H12 as a hard stale-state threshold and covariance value otherwise, directly targeting
+  the MSE failure rather than tuning a continuous mixture. Indoor LAB2 remains unopened;
   native-radio, role, energy, firmware, hardware, deployment, and UI claims remain inactive.
 
 operating_method:
@@ -44,31 +46,28 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: STRUCTURED_RECEIVER_POSTERIOR_NOT_SUPPORTED
+  status: INTEL_RECEIVER_POLLING_CEILING_NOT_SUPPORTED
   evidence:
-    id: autorole-p1r-intel-structured-receiver-posterior-v1-20260905
-    raw: outputs/p1r_intel/intel_structured_receiver_posterior_v1.json
-    raw_sha256: 900a5ae810d2fad4e7ef110a40ffbb682141aa3192874e5a7a013b41c6da2abc
-    size_bytes: 1077067
-    execution_commit: 0bfa5ea367428b5c90e188a655ed38626f679bc9
-    rows: 56
+    id: autorole-p1r-intel-receiver-polling-v1-20260905
+    raw: outputs/p1r_intel/intel_receiver_polling_v1.json
+    raw_sha256: 46bdfd705d09f4551a5e8ab64c7967fea6d383dc5ab3c4d6a713c44bee064b0c
+    size_bytes: 1512933
+    execution_commit: c16fec2e1414710acb447000690ab63c74aeb3c8
+    rows: 80
     horizon_minutes: 5
     phase: mechanism_select
     paired_transport_seeds: 8
-  visible_vs_paid_ignored:
-    one_component: {mse_gain: 0.05713, q90_gain: 0.14935, age_gain: 0.12795, gap_recovery: 0.26135}
-    eight_component: {mse_gain: 0.12831, q90_gain: 0.14922, age_gain: -0.00524, gap_recovery: 0.23904}
-  eight_visible_vs_h12:
-    task_gains: {mse: 0.36824, q90_weighted: 0.27310, mean_age: -0.24031}
-    work_ratios: {tx_rx: 1.45822, listener: 2.37335, max_node_tx: 1.78219, max_node_rx: 1.20180}
-  eight_visible_vs_one_visible:
-    task_gains: {mse: 0.07628, q90_weighted: 0.08435, mean_age: -0.03284}
+  candidate_vs_matched_periodic_polling:
+    task_gains: {mse: 0.19811, q90_weighted: 0.38393, mean_age: 0.21724}
+    robustness: {q90_positive_seeds: 8, q90_positive_blocks: 18, q90_bootstrap_95: [0.31623, 0.45602]}
+  candidate_vs_h12_full:
+    task_gains: {mse: -0.11769, q90_weighted: 0.47440, mean_age: 0.46815}
+    work_ratios: {sensing: 0.25528, forward_tx_rx: 1.10877, max_node_tx: 1.10109, max_node_rx: 0.99284}
   root_causes:
-    - Multimodality is real for average reconstruction, but eight components do not robustly preserve tail/freshness scheduling value.
-    - Every M8 run reached the component cap, and the visible q90 effect changes sign in two seeds.
-    - The failure is not the narrow 15 percent threshold miss; exact-gap recovery, age, and whole-system work all fail.
-    - Shipping an approximate full receiver posterior to nodes is the wrong execution factorization.
-    - Exact receiver state should remain at the sink; only a low-dimensional slow responsibility signal is worth testing next.
+    - Receiver-driven scheduling before sensing is a real causal task and sensing-work mechanism, not a two-seed accident.
+    - Lexicographic receiver age fixes persistent tail error but over-serves stale low-value sources enough to violate the MSE guard.
+    - K3 removes forward-work excess but loses too much reconstruction; lease2/4 reduces churn but is too slow for this trace.
+    - The downstream role grant is still unpriced, so no system or role claim follows from the strong tail/sensing result.
     - Full-decoder compute and native packet dynamics remain unprofiled.
 
 prior_diagnostics:
@@ -141,8 +140,8 @@ ranked_hypotheses:
       development-only external-source opportunity pilot before opening any held deployment.
 
 current_experiment:
-  id: intel-receiver-polling-v1
-  stage: FROZEN_READY_FOR_EIGHT_SEED_DESIGN_RUN
+  id: intel-receiver-h12-covariance-polling-pilot-v1
+  stage: ROOT_CAUSE_RESEARCHED_READY_FOR_TWO_SEED_PILOT
   information_set: >-
     The sink scheduler may use only exact on-time deliveries, receiver covariance, and receiver age
     through the previous ordinal plus the fit-frozen model and public tree. It must lock the remote
@@ -151,15 +150,11 @@ current_experiment:
   controls:
     - event_r20_joint_expected_value_h12__full
     - periodic_k4__full
-    - polling_periodic_k3_l1
     - polling_periodic_k4_l1
-    - polling_static_covariance_k4_l1
     - polling_receiver_covariance_k4_l1
-  candidates:
-    - polling_receiver_age_covariance_k3_l1
     - polling_receiver_age_covariance_k4_l1
-    - polling_receiver_age_covariance_k4_l2
-    - polling_receiver_age_covariance_k4_l4
+  candidates:
+    - polling_receiver_h12_covariance_k4_l1
   primary_metrics:
     - fit_q90_age_weighted_excess
     - mean_material_error_age
@@ -168,16 +163,17 @@ current_experiment:
     - role_updates_transitions_and_dwell
     - forward_transport_work_failure_latency_and_peak_node_load
   maximum_pilot_cost: >-
-    Eight existing design seeds, ten whole arms and 80 aggregate-IID rows at five minutes on the
-    already-consumed mechanism-select interval. No consumed audit, LAB2, learner, hardware or sweep.
+    First two existing design seeds at five minutes. Expand the one predeclared selector to all
+    eight existing seeds only if it improves MSE over pure receiver-age polling while retaining
+    at least 80 percent of that arm's q90 improvement versus H12.
   expected_decision: >-
-    Require the predeclared K4/lease1 receiver-age schedule to beat matched periodic sensing and H12
-    on q90, preserve age and near-parity MSE, and use at most 30% of H12 sensing. A pass authorizes
-    only a fully charged downstream-grant pilot; a fail closes receiver polling and pivots task/source.
+    Determine whether an inherited H12 hard-staleness guard plus covariance marginal selection can
+    repair the 11.8% MSE loss without erasing the robust q90/age and sensing benefit. A failure closes
+    selector-only receiver-polling repair; a pass is still only an unpriced-grant ceiling.
   parent_observation: >-
-    The two-seed K4/lease1 result preserved the H12 MSE within 2.1%, improved q90 by 51.8% and age
-    by 47.6%, and reduced sensing attempts 74.5%; the remaining uplink increase and missing
-    downstream-grant cost prevent any system or role claim.
+    The full eight-seed K4/lease1 result improved q90/age by 47.4%/46.8% and cut sensing 74.5%, but
+    MSE worsened 11.8% and forward TX/RX rose 10.9%. Age-first versus covariance-only improved all
+    three task metrics, so age matters, but its unconstrained lexicographic priority is too strong.
 
 research_basis:
   sources:
@@ -193,6 +189,8 @@ research_basis:
     - "Wang et al.: efficient multi-agent communication jointly learns a low-entropy message and scheduler; ICML 2020, PMLR 119."
     - "Shao et al.: slow conductor election and message summaries form a two-level coordination hierarchy; NeurIPS 2022."
     - "RODE: role selection at a lower temporal resolution can decompose a multi-agent action space; arXiv:2010.01523."
+    - "Wu et al.: bandwidth-limited multi-sensor remote estimation admits covariance-state scheduling structure; arXiv:1611.08055."
+    - "Banawan et al.: timely multi-process estimation separates MSE and AoI objectives under erasures; arXiv:2303.13485."
   boundary: >-
     These works motivate testing a slow shared coordination state, local fast policies, and an
     explicit factorization ceiling before learning. They do not establish optimality or deployability
@@ -203,6 +201,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-intel-receiver-polling-v1-20260905
   - autorole-p1r-intel-structured-receiver-posterior-v1-20260905
   - autorole-p1r-intel-paid-delivery-receipt-v1-20260905
   - autorole-p1r-intel-dynamic-receiver-delay-v1-20260905
@@ -217,10 +216,10 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 338
-  expected_unique_contract_ids: 287
-  expected_verified_artifacts: 694
-  declared_unique_artifact_bytes: 481823628
+  expected_records_after_checkpoint: 339
+  expected_unique_contract_ids: 288
+  expected_verified_artifacts: 695
+  declared_unique_artifact_bytes: 483336561
 
 research_queries:
   - Receiver-driven active polling under packet drops and correlated-field reconstruction.
@@ -236,6 +235,6 @@ independent_work_available:
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Validate and commit the frozen intel_receiver_polling_v1 config, runner and evaluator; then run its
-  80-row five-minute mechanism-select matrix over the eight existing design seeds. Self-review the
-  result before deciding whether to implement and charge the downstream reporter-role grant.
+  Add one receiver_h12_covariance mode whose frozen key is (receiver_age>=12, covariance marginal,
+  receiver_age, canonical node), verify the schedule-before-sense boundary on synthetic tests, and
+  run a two-seed five-minute mechanism-select pilot. Expand only if it meets the stated repair rule.
