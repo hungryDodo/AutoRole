@@ -33,6 +33,12 @@ cross-receiver public packet identity, payload equality and source-free readines
 fixtures. They do not treat packet-ID gaps as radio loss or establish a stable 24-sensor roster,
 absolute PRR, energy, multihop, deployment, role, hardware, or confirmatory claim.
 
+The UWA receiver-diversity tests freeze an integer packet-ID scheduled-update proxy, a pre-outcome
+receiver-action cut, fit/static and paid dual-probe policies, full versus union-observed clocks,
+matched information-masked accounting and a source-free runner. Missing IDs remain ambiguous
+application updates rather than proven radio loss; the experiment is development-only and cannot
+establish native listen energy, deployment, role, firmware or hardware evidence.
+
 The Indoor Spatial Patterns loader integration test uses synthetic MAT-v5 and XLSX fixtures to lock
 the observed 13-column schema, MATLAB column-major order, exact timestamp workbook layout, published
 coordinates, and fail-closed schema drift. It does not open local source files or any held outcomes.
