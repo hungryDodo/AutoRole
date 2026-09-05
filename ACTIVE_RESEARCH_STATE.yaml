@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T13:24:32.655276+00:00"
+updated_at: "2026-09-05T06:56:05-07:00"
 status: ACTIVE
 phase: P1R_NATIVE_LINK_AND_LOCAL_DEPLOYMENT_BRIDGE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: cf72b75fd97643e3bb4478078577b90621b322e5
+head_at_state_update: f9a52bcbfd76f7349c3fe44ac52a9673fb433d96
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -13,15 +13,15 @@ active_goal: >-
 
 active_thesis: >-
   Beijing event reporting remains the strongest fresh temporal task result, but it lacks a local
-  native-radio deployment. ChirpBox now supplies a co-located 21-node outdoor LoRa graph with real
-  measured K4 probe actions. Its first selector-decoder factorial found stable action-space
-  opportunity: current-matrix MSE and route-greedy oracles beat the strongest matched legal arms by
-  30.37% and 66.92%, both in 11/11 chronological blocks. Existing causal approximations did not
-  recover this opportunity: fit-selected innovation times sqrt(age) gained only 2.05%, and an
-  independent-Gaussian route-VoI selector lost 5.45%. Full residual covariance overfit and fit-only
-  selection collapsed to the diagonal endpoint. The next route is therefore structured low-rank
-  temporal graph-state estimation plus route-aware coverage, with selectors and decoders factored;
-  not temperature tuning, scalar age tuning, or opening later ChirpBox ranges.
+  native-radio deployment. ChirpBox supplied a co-located 21-node outdoor LoRa graph and stable
+  same-cut action-space ceilings, but three distinct bounded causal successors did not transfer:
+  low-rank residual decoding improved at most 0.88%, fit-selected route coverage lost 5.45%, and a
+  within-evaluation sequential analog mechanism lost 23.27%. The fit-to-select reversal identifies
+  unstable temporal state semantics rather than insufficient model rank or a missing age slot.
+  ChirpBox K4 current-matrix reconstruction is therefore closed before later ranges are opened. The
+  active route now tests whether the UWA underground-farm source can join a real environmental task
+  to co-located LoRa channel measurements at a causal timestamp/node boundary; if that join is not
+  defensible, the project will redesign the task rather than combine unrelated traces.
 
 operating_method:
   parallel_mechanisms: >-
@@ -35,36 +35,31 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: CHIRPBOX_ACTION_OPPORTUNITY_BUT_CAUSAL_MECHANISMS_NOT_SUPPORTED
+  status: CLOSE_CHIRPBOX_K4_CURRENT_MATRIX_REWORK_AND_PIVOT
   evidence:
-    id: autorole-p1r-chirpbox-active-monitoring-root-cause-v1-20260905
-    raw: outputs/p1r_chirpbox/chirpbox_active_monitoring_root_cause_v1.json
-    raw_sha256: 728da6238136e73e16c8bea7eaa8ac8c20ffdae8569a3855c01c31e02fb712d4
-    size_bytes: 100579
-    execution_commit: cf72b75fd97643e3bb4478078577b90621b322e5
-    rows: 27
+    id: autorole-p1r-chirpbox-bounded-rework-v2-20260905
+    raw: outputs/p1r_chirpbox/chirpbox_bounded_rework_v2.json
+    raw_sha256: c1fe7a35b78ce9ba1f77eed3fd87ff2aa63a2adc7a502972f00f77767b389c17
+    size_bytes: 24757
+    execution_commit: f9a52bcbfd76f7349c3fe44ac52a9673fb433d96
+    rows: 12
     fit_steps: 294
     mechanism_select_steps: 241
-  opportunity:
-    mse_oracle_gain: 0.303746
-    mse_blocks: 11/11
-    mse_bootstrap_95: [0.283533, 0.322386]
-    route_oracle_gain: 0.669228
-    route_blocks: 11/11
-    route_bootstrap_95: [0.642184, 0.694317]
-  legal_candidates:
-    fit_selected_age_exponent: 0.5
-    sqrt_age_mse_gain: 0.020457
-    sqrt_age_bootstrap_95: [-0.051482, 0.083905]
-    route_voi_gain: -0.054528
-    spatial_covariance_selected_shrinkage: 1.0
+  bounded_rework:
+    low_rank_cyclic_gain: 0.000769
+    low_rank_innovation_gain: 0.008845
+    fit_selected_coverage_route_gain: -0.054528
+    posthoc_best_coverage_route_gain: 0.059295
+    sequential_combined_gain: -0.232696
+    sequential_action_only_gain: -0.087914
+    sequential_decoder_only_gain: -0.392846
   root_causes:
-    - Action opportunity is strong for both matrix reconstruction and routing, but their optimal actions differ.
-    - Selector-decoder coupling previously obscured the hold-MSE versus AR-route tradeoff.
-    - Last measured innovation is useful, while linear age multiplication dilutes it.
-    - Lagged node temperature and temperature delta do not predict current column reconstruction error.
-    - Independent Gaussian route uncertainty concentrates probes on the wrong columns.
-    - Later July replication and August-September evaluation remain unopened.
+    - Fit-internal gains reverse at the next chronological interval, so the learned state map is unstable.
+    - Stable low-rank residual structure is not the missing causal state under the tested K4 cut.
+    - Scalar oldest-column coverage does not repair route-VoI concentration.
+    - Even already-measured current columns do not make the fit-state analog dictionary transferable.
+    - Same-cut oracles remain opportunity ceilings, not evidence that the variation is forecastable.
+    - Later ChirpBox ranges remain unopened; the broader project pivots rather than stops.
 
 prior_diagnostics:
   receiver_h12_covariance_pilot: >-
@@ -173,59 +168,59 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A low-rank temporal graph-state model can regularize the 420-link posterior that the dense
-      residual covariance overfit, improving both reconstruction and the state used for selection.
+      UWA's five underground LoRa transmitters, two receivers, and 24 co-located soil channels may
+      support a causal joint task/link replay in which reporting and receiver choice respond to both
+      environmental value and measured channel state.
     smallest_test: >-
-      Fit ranks and observation ridge only on the chronological 70/30 fit split, freeze each K4
-      action trace once, and compare low-rank residual decoding with diagonal AR on mechanism-select.
+      Pin and acquire only the three cleaned CSVs, audit headers/node IDs/timestamps/missingness, and
+      prove whether sensor rows and the ten transmitter-receiver channel series join without
+      interpolation or hidden future state.
   - rank: 2
     hypothesis: >-
-      Route-aware selection needs an explicit coverage/freshness constraint: pure Gaussian VoI
-      over-concentrates probes even though the lagged full-state route action has useful persistence.
+      If UWA's task/link identity is valid, an event-value policy with receiver diversity can form a
+      narrower real-data contribution even without a multihop role claim.
     smallest_test: >-
-      Select zero/one/two oldest columns plus causal route-VoI using fit-only selection, then test the
-      one frozen recipe against cyclic and the route oracle with identical AR decoding and K4 work.
+      On a chronological development split, compare periodic reporting, local event reporting,
+      link-aware receiver choice, and their factorial interaction under identical native records.
   - rank: 3
     hypothesis: >-
-      If structured state and route coverage both fail, the remaining oracle gap is dominated by
-      same-cut unpredictable link change; a different task/source is preferable to learner scaling.
+      If UWA cannot form a defensible join, a route-change detection task on ChirpBox may still be
+      forecastable even though exact current-matrix reconstruction is not.
     smallest_test: >-
-      Close ChirpBox without opening later ranges and preflight the small UWA joint task/link source;
-      do not revive FlockLab selector families or use current/post-action temperature as a feature.
+      Define fit-only route-critical transitions and compare prior-state change detection against a
+      matched periodic probe; do not reopen full-matrix selectors or later ranges without a new gate.
 
 current_experiment:
-  id: chirpbox-low-rank-state-and-route-coverage-v2
-  stage: BOUNDED_MECHANISM_REWORK
+  id: uwa-underground-farm-joint-task-link-readiness-v1
+  stage: SOURCE_SCHEMA_AND_CAUSAL_JOIN_PREFLIGHT
   information_set: >-
-    The complete source is identity-verified, and only 294 fit plus 241 mechanism-select snapshots
-    at the fixed PHY have been parsed. July replication and August-September chronological
-    evaluation remain unopened. Current matrices and post-evaluation temperatures remain hidden
-    until each action is frozen.
+    Official metadata and the peer-reviewed descriptor report ten months, five LoRa transmitters,
+    two receivers, 24 soil sensors, cleaned measurement/channel CSVs, and CC-BY access. No UWA data
+    bytes have yet been added to the project or interpreted as an admitted task.
   controls:
-    - cyclic_k4
-    - innovation_sqrt_age_k4
-    - diagonal_ar_decoder
+    - source_identity_and_license
+    - exact_native_timestamp_and_node_join
+    - no_interpolation_or_cross_split_windowing
   candidates:
-    - low_rank_temporal_residual_decoder
-    - route_voi_with_fit_selected_oldest_coverage
-    - privileged_current_matrix_mse_and_route_oracles
+    - loggerClean.csv
+    - Rx2measurementClean.csv
+    - Rx2channelClean.csv
   primary_metrics:
-    - full_directed_prr_mse
-    - connectivity_f1_and_route_reliability_regret
-    - paired_chronological_blocks
-    - measured_probe_packets_and_listener_windows
+    - exact_headers_units_and_timestamp_granularity
+    - transmitter_sensor_receiver_identity_coverage
+    - native_missingness_and_join_rate
+    - causal_task_and_link_alignment
   maximum_pilot_cost: >-
-    One fit/select-only low-rank rank/ridge calibration and one coverage-factor matrix at the fixed
-    PHY. No development-replication/evaluation opening, learner, simulator, firmware or hardware.
+    Three public cleaned CSV files totaling about 40 MB, one schema/profile pass, and no model or
+    scientific test evaluation until the causal join and split boundary are frozen.
   expected_decision: >-
-    Continue only if structured state or coverage recovers at least 15 percent against the matched
-    target-specific control with a positive paired block interval and at least 9/11 blocks. If both
-    fail, close this task before opening later ranges and move to a co-located successor.
+    Admit only if the same transmitter identities and native timestamps bind environmental values to
+    both receiver-channel records without outcome-informed alignment. Otherwise reject this source
+    and test the route-change task or another co-located source.
   parent_observation: >-
-    Beijing establishes temporal task generalization under an aggregate-IID sensitivity model, while
-    FlockLab already closes dynamic receiver assignment on its packet-loss objective. ChirpBox is the
-    lowest-assumption source found that co-locates node environment, directed radio state, homogeneous
-    devices and physical deployment at a replayable measured probe action unit.
+    Beijing has robust task adaptation without native radio, while ChirpBox has native topology but
+    unstable forecastable task state. A source that measures sensing and radio on the same physical
+    nodes is the most direct way to identify whether their interaction is real.
 
 research_basis:
   sources:
@@ -256,6 +251,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-chirpbox-bounded-rework-v2-20260905
   - autorole-p1r-chirpbox-active-monitoring-root-cause-v1-20260905
   - autorole-p1r-beijing-pm25-loss-fresh-v1-20260905
   - autorole-p1r-beijing-pm25-loss-replication-v1-20260905
@@ -275,10 +271,10 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 343
+  expected_records_after_checkpoint: 344
   expected_unique_contract_ids: 292
-  expected_verified_artifacts: 699
-  declared_unique_artifact_bytes: 483687135
+  expected_verified_artifacts: 700
+  declared_unique_artifact_bytes: 483711892
 
 research_queries:
   - Native chronological packet replay for event-triggered estimation with retries.
@@ -287,15 +283,12 @@ research_queries:
 
 hard_blockers: []
 independent_work_available:
-  - chirpbox_low_rank_temporal_residual_decoder
-  - chirpbox_route_voi_with_fit_selected_coverage
-  - chirpbox_official_pixel_topology_provenance
   - uwa_joint_task_link_schema_preflight
+  - chirpbox_route_change_detection_if_uwa_rejected
   - external_source_readiness_without_opening_LAB2
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Implement low-rank temporal residual decoding and route-VoI with zero/one/two oldest coverage
-  slots as one paired fit/select matrix. Use the official map pixels only as public non-metric
-  topology provenance. Self-review the result; do not open later ChirpBox ranges unless a legal arm
-  meets the frozen block-stable threshold.
+  Freeze the UWA underground-farm source identity and development boundary, acquire only its cleaned
+  logger, measurement and channel CSVs outside Git, and audit their exact schema/node/time join. Do
+  not fit a policy until the task/link causal alignment is proven.
