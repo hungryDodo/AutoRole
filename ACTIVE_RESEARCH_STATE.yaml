@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T19:43:00-07:00"
+updated_at: "2026-09-04T19:58:55-07:00"
 status: ACTIVE
-phase: P1R_TARGETED_FRESHNESS_AND_SENSOR_HEALTH
+phase: P1R_TARGETED_MATERIAL_RISK_SCHEDULING
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 7cb376bfea7150582ae9acad3f9381cd4239dc2e
+head_at_state_update: 969a7e10833626098623cfbaf92fef0e6e9281a3
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -12,15 +12,15 @@ active_goal: >-
   human-only blocker permits waiting.
 
 active_thesis: >-
-  Intel event/path-price reporting lowers average MSE and every aggregate transport-work axis, but a
-  new frozen-action diagnostic shows it increases long-lived material-error cost. Against periodic,
-  five/fifteen-minute MSE improves 40.76%/24.92% while fit-q90 age-weighted excess worsens 23.00%/3.17%.
-  A blanket H4 refresh fixes the tail but costs roughly 1.76-1.82x candidate transport work. The live
-  opportunity is therefore targeted freshness and causal sensor-health state: preserve event/path
-  savings while selectively protecting persistent wrong estimates. SensorScope structure inspection
-  closed the hoped-for joint native task/link transfer because both deployment-specific and generic
-  monitor schemas contain power/radio configuration but no packet, route, ACK, retry or link outcomes.
-  Indoor LAB2 remains closed; no role, native-radio, energy or deployment claim is active.
+  Intel event/path-price reporting has a smooth but unresolved task-work frontier. Uniform H12 nearly
+  matches periodic work but does not repair persistent wrong-state tails; H8 repairs task quality but
+  adds roughly 8%-11% transport work; H4 repairs both task and age only by spending about 1.52-1.55x
+  periodic work. A common voltage>=2.4V evaluator view does not localize the reversal. Per-node traces
+  instead identify a responsibility-allocation failure: static path prices suppress a few expensive
+  nodes for too long, while uniform caps refresh every node. The live opportunity is a causal local
+  material-risk safety override that spends selectively when own prediction error has persisted,
+  optionally normalized by public path work. Indoor LAB2 remains closed; no role, native-radio,
+  energy, deployment or hardware claim is active.
 
 operating_method:
   mechanism_parallelism: >-
@@ -37,37 +37,39 @@ operating_method:
     history, publish a release or delete a remote branch.
 
 latest_decision:
-  status: INTEL_MATERIAL_ERROR_AGE_NOT_SUPPORTED_CONSUMED
+  status: INTEL_FRESHNESS_PATH_PRICE_PARETO_NOT_SUPPORTED_CONSUMED
   evidence:
-    id: autorole-p1r-intel-material-error-age-diagnostic-v1-20260904
-    raw: outputs/p1r_intel/intel_material_error_age_diagnostic_v1.json
-    raw_sha256: e46c488211ab3202621a341840e11ab992b7d0a4e49844a190e89805c40543be
-    size_bytes: 3293207
-    execution_commit: 7cb376bfea7150582ae9acad3f9381cd4239dc2e
+    id: autorole-p1r-intel-freshness-health-factorial-v1-20260904
+    raw: outputs/p1r_intel/intel_freshness_health_factorial_v1.json
+    raw_sha256: dcd8f5556142109818fa5eca2eed2ff1a4b1d3e8386bde4bf5373e1e1aeaded4
+    size_bytes: 19085482
+    execution_commit: 969a7e10833626098623cfbaf92fef0e6e9281a3
   matrix:
-    rows: 160
-    mechanisms: [periodic_k4, global_age_diagnostic, event_base, event_attempt_h4, event_joint_path_price]
-    fit_tolerances: [q75_native_change, q90_native_change, q95_native_change]
-    transport_seeds: [eight_already_open_design, eight_already_open_confirmation]
+    rows: 288
+    mechanisms: [periodic_k4, event_base_no_h4_h8_h12, event_joint_path_price_no_h4_h8_h12]
+    target_views: [all_observed_temperature, common_voltage_at_least_2_4V]
+    phases: [mechanism_select, consumed_audit]
+    transport_seeds_per_phase: 8
   results:
-    candidate_vs_periodic_full_mse_gain: [0.407585, 0.249223]
-    candidate_vs_periodic_q90_age_weighted_gain: [-0.229992, -0.031727]
-    candidate_vs_periodic_q90_mean_age_gain: [-0.810237, -0.509472]
-    five_minute_positive_nodes: 9_of_20
-    five_minute_gain_after_removing_mote18: -0.199591
-    selected_reference_both_horizons: event_r20_attempt_h4
-    candidate_vs_h4_q90_age_weighted_gain: [-3.188150, -1.623324]
-    candidate_work_ratio_vs_h4: [approximately_0_57, approximately_0_55]
+    five_minute_joint_q90_gain_no_h12_h8_h4: [-0.229992, 0.10084, 0.35867, 0.67540]
+    five_minute_joint_report_ratio_no_h12_h8_h4: [0.9023, 0.9877, 1.0958, 1.5406]
+    five_minute_joint_tx_ratio_no_h12_h8_h4: [0.9142, 1.0025, 1.1091, 1.5531]
+    fifteen_minute_joint_q90_gain_no_h12_h8_h4: [-0.03173, 0.06597, 0.16805, 0.56903]
+    fifteen_minute_joint_report_ratio_no_h12_h8_h4: [0.8594, 0.9562, 1.0772, 1.5191]
+    selected_path_price_candidate: none
+    strongest_uniform_reference: event_base_h4
+    five_minute_voltage_health_gain_shift_no_h12_h8_h4: [0.01176, 0.04172, 0.06290, 0.00072]
   root_cause: >-
-    Average squared error rewards frequent correction of typical cells, while the static path price
-    suppresses reports that protect a smaller number of prolonged wrong-state tails. The reversal is
-    broad enough that deleting mote 18 does not fix it. H4 shows the information is recoverable, but
-    blanket refresh pays too much. This is a task-work Pareto gap, not a decoder or pairing failure.
+    The relevant failure is responsibility allocation rather than one bad sensor or a missing middle
+    cap. Motes 20, 22, 23 and 48 carry static path-price multipliers and accumulate long local report
+    gaps; H8 repairs them but also forces unnecessary reports elsewhere. Removing low/missing-voltage
+    cells only modestly shifts five-minute gains and worsens fifteen-minute gains. Per-packet delayed
+    receipts with hard confirmed age were already 4-5x periodic TX, so feedback is not the next fix.
   next_mechanism: >-
-    In one parallel consumed-data matrix, cross base versus joint path-price triggers with no, H4, H8
-    and H12 freshness caps. Score both the raw target and a common evaluator-only voltage-health mask;
-    do not select on the audit interval. If an intermediate cap is Pareto-useful, then fit a targeted
-    local health/freshness belief rather than retuning the old path multiplier.
+    Fit only on trigger/model-fit data a local material-risk threshold tied to q90 native change and a
+    periodic/path-work budget. In one parallel matrix compare unpriced risk-age, path-cost-normalized
+    risk-age and magnitude-only safety overrides against periodic, joint-none, H12, H8 and base H4.
+    Select on mechanism_select and replay consumed_audit without reselection.
 
 latest_engineering_diagnostic:
   status: RELIABILITY_CONSTRAINT_REQUIRED_BEFORE_LOAD_OPTIMIZATION
@@ -152,6 +154,9 @@ fresh_source_selection:
     allocation question. The source is cleaned synchronous-field evidence, not native fault evidence.
 
 supported_claims:
+  - The Intel freshness sweep exposes a reproducible smooth task-work frontier rather than one useful uniform cap.
+  - H8 recovers strong material-error task value but overpays broadly; H12 nearly matches work but leaves long tails.
+  - Per-node traces localize the conflict to expensive path-price nodes with prolonged report gaps.
   - Frozen-action Intel event/path pricing lowers average MSE and aggregate link work but exposes a material-error tail tradeoff.
   - Blanket four-step freshness refresh strongly reduces continuous material-error age at substantially higher transport work.
   - Keyed four-slot-per-priority-bucket access retains a consumed-LAB1 five-minute post-update task signal.
@@ -181,6 +186,9 @@ supported_claims:
   - Indoor Spatial Patterns Sample00/01 pass exact identity, schema, physical-unit and clock readiness.
 
 rejected_or_not_supported:
+  - No tested uniform freshness cap is a task-and-work Pareto solution on consumed Intel phases.
+  - A common voltage>=2.4V target mask does not explain or repair the broad material-error tail.
+  - Scalar freshness-cap interpolation and per-packet confirmed-age receipts are not the next mechanism.
   - The current Intel path-price candidate does not optimize material correctness or consecutive wrong-state duration.
   - Removing mote 18 alone does not repair the five-minute material-error-age reversal.
   - SensorScope does not provide deployment-aligned native packet, route, ACK, retry or per-link outcomes.
@@ -217,7 +225,7 @@ rejected_or_not_supported:
 unresolved_claims:
   - Whether Intel's larger current-event allocation effect transfers to a genuinely independent deployment.
   - Whether a public source other than SensorScope can jointly identify environmental task value, packet delivery and relay work.
-  - Whether targeted rather than blanket freshness protection can improve material-error tails without losing the work Pareto.
+  - Whether local material-risk rather than blanket freshness can recover H8-like task value near H12 or periodic work.
   - Whether the frozen joint price transfers across historically consumed later Intel dates under a source-defined health mask.
   - Whether local sensor-health state should be a separate monitoring target rather than deleted as bad data.
   - Whether probabilistic high-reliability multipath adds value beyond static source pricing.
@@ -228,25 +236,25 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      An intermediate causal freshness cap can retain most path-price work savings while removing the
-      prolonged wrong-state tail exposed by the material-error-age diagnostic.
+      A local age-weighted material-risk safety override can concentrate refresh on prolonged wrong
+      estimates and retain H8-like task value near H12 or periodic work.
     smallest_test: >-
-      Cross base/joint price with no/H4/H8/H12 on the same consumed phases and existing outcome seeds;
-      select on mechanism_select and report consumed_audit without new seed or threshold tuning.
+      Fit one risk threshold on trigger/model-fit data to the periodic work target; compare it in one
+      paired matrix with periodic, joint-none, H12, H8 and base H4, then replay consumed_audit unchanged.
   - rank: 2
     hypothesis: >-
-      Voltage-conditioned target semantics will show which material-error tails are environmental
-      estimation failures and which are degraded sensor values that belong to a separate health task.
+      Dividing material risk by the public static expected path work will preserve selective tail
+      protection while avoiding the broad transport increase of H8.
     smallest_test: >-
-      Apply one common evaluator-only >=2.4 V target mask to every frozen arm and report raw/healthy
-      material-age curves side by side; actor inputs and actions remain unchanged.
+      Fit the cost-normalized threshold under the same report/work target and compare its whole-arm
+      task and work vector with the unpriced risk override using identical keyed outcomes.
   - rank: 3
     hypothesis: >-
-      A causal local sensor-health belief can target refresh/status work to likely unhealthy or stale
-      nodes more efficiently than a uniform heartbeat.
+      If both targeted overrides fail, path pricing and persistent material correctness are structurally
+      incompatible on this task and the priced-reporting route should close rather than receive more tuning.
     smallest_test: >-
-      Only if the common-mask factor localizes the tail, fit voltage/missingness state on model_fit and
-      compare targeted refresh with the selected uniform cap and periodic whole-arm controls.
+      Require either targeted arm to beat the frozen periodic and uniform controls as a whole row; if
+      neither does, preserve the negative result and pivot to the current-deadline task or adjacent route.
 
 research_basis:
   accessed: 2026-09-04
@@ -314,6 +322,21 @@ research_basis:
       consequence: >-
         Treat prolonged incorrect state as a distinct objective and keep receiver belief/history in
         the information pattern; for continuous temperature disclose the fit-only tolerance mapping.
+    - title: "Real-time Sampling and Estimation on Random Access Channels: Age of Information and Beyond"
+      url: https://arxiv.org/abs/2007.03652
+      consequence: >-
+        Test decentralized error-based thinning with own instantaneous estimation error instead of
+        another uniform age cap; preserve the paper's different source/channel assumptions as a boundary.
+    - title: On the Role of Age and Semantics of Information in Remote Estimation of Markov Sources
+      url: https://arxiv.org/abs/2507.18514
+      consequence: >-
+        Combine local error significance with age in the safety trigger rather than treating every
+        stale node equally; do not import its discrete-state optimality claim into continuous Intel data.
+    - title: Minimizing Age of Incorrect Information over a Channel with Random Delay
+      url: https://arxiv.org/abs/2301.06150
+      consequence: >-
+        Retain persistent incorrectness and delayed delivery as separate task variables; use its
+        threshold structure as motivation, not as evidence for the current estimator or transport.
     - title: "Sensor Faults: Detection Methods and Prevalence in Real-World Datasets"
       url: https://bourbon.usc.edu/leana/papers/SharmaGG10.pdf
       consequence: Separate Intel low-voltage NOISE/CONSTANT faults from physical temperature-field truth; use the published 2.4 V boundary only as a declared health sensitivity.
@@ -388,42 +411,40 @@ research_basis:
       consequence: Evaluate structured scheduling under channel uncertainty over an outcome distribution rather than one draw.
 
 current_experiment:
-  id: intel-targeted-freshness-health-factorial-v1
-  stage: DESIGN_AFTER_MATERIAL_ERROR_AGE_REVERSAL
+  id: intel-material-risk-safety-factorial-v1
+  stage: DESIGN_AFTER_UNIFORM_FRESHNESS_FRONTIER
   hypothesis: >-
-    A bounded freshness cap or causal health-aware refresh can remove long-lived wrong estimates while
-    retaining enough of the event/path-price candidate's report and relay savings to form a useful
-    task-work Pareto point.
+    A fit-only local material-risk override can target the expensive nodes responsible for persistent
+    wrong estimates and recover H8-like task value without H8's broad 8%-11% transport-work increase.
   information_set: >-
-    Frozen current-local event state, own last attempt age and validation-fixed static path prices only.
-    The voltage-health mask is evaluator-only and common to every arm; it cannot change actions. No
-    current peer value, hidden delivery outcome, audit-fit parameter or unopened source is available.
+    Own current sample, own causal predictor/cache, own last-attempt age, fit-only q90 native-change
+    tolerance and validation-fixed public path-work price. No current peer value, delivery outcome,
+    voltage audit label, audit-fit parameter or unopened source is available.
   parallel_factors:
     task_views: [5_minute, 15_minute]
-    trigger_price: [event_base, event_joint_path_price]
-    freshness_cap_steps: [none, 4, 8, 12]
-    target_semantics: [all_observed_temperature, common_voltage_at_least_2_4V]
-    controls: [periodic_k4, strongest_validation_selected_uniform_freshness]
+    targeted_mechanisms: [magnitude_only_safety, age_times_material_excess, cost_normalized_age_times_excess]
+    controls: [periodic_k4, event_joint_none, event_joint_h12, event_joint_h8, event_base_h4]
+    fit_target: [periodic_expected_reports_and_path_work]
+    target_semantics: [all_observed_temperature_primary, common_voltage_at_least_2_4V_diagnostic]
     metrics: [full_mse, fit_q75_q90_q95_material_age, age_weighted_excess, per_node_tail]
     work: [reports, tx_rx_bytes, relay_hops, retries, listener_units, peak_node_tx_rx, deadline_failure]
   matched_baseline: >-
-    Whole-arm periodic K4 and the validation-selected uniform freshness arm under the same diagonal
-    receiver, tree, retry, keyed outcomes and full work accounting. Never combine task from one arm
-    with work from another.
+    Whole-arm periodic K4, joint H8/H12 and base H4 under the same diagonal receiver, tree, retry,
+    keyed outcomes and full work accounting. Never combine task from one arm with work from another.
   success: >-
-    On mechanism_select and consumed_audit, one non-postselected cap improves q90 age-weighted excess
-    by at least 15% versus periodic, keeps parent full-MSE gain positive, and is nondominated across the
-    complete task/work vector. The healthy-mask factor must preserve denominators and may diagnose but
-    cannot manufacture an admission result.
+    A mechanism chosen on mechanism_select improves q90 age-weighted excess by at least 15% versus
+    periodic on both phases, preserves positive MSE and mean-age gains, is nondominated, has at least
+    6/8 positive paired seeds with bootstrap lower bound above zero, and does not exceed periodic on
+    any requested or physical work, deadline-failure or p95-latency axis.
   rework: >-
-    If uniform caps show a smooth task-work frontier but no good fixed point, fit a local risk/health
-    belief on model_fit only and allocate refresh by expected persistent-error reduction per path cost.
+    If task gain survives but a single work axis narrowly fails, diagnose which nodes or packet classes
+    create the excess before changing the mechanism. Do not retune on consumed audit outcomes.
   rejection: >-
-    Stop this successor if every cap is dominated, voltage health does not localize the tail, or any
-    policy reads evaluator health/current peer values. Do not reopen price-only threshold tuning.
+    Close Intel priced reporting if all targeted variants either miss task/paired gates or reproduce
+    H8's work excess. Do not reopen scalar cap, path-price or per-packet receipt tuning.
   maximum_pilot_cost: >-
-    One consumed Intel matrix on existing phases/seeds, then at most one train-fitted targeted-health
-    successor. No new dataset values, learner, firmware, hardware, PPK2, LAB2 or UI.
+    One fit-and-consumed Intel matrix on existing intervals/seeds. No new dataset values, learner,
+    firmware, hardware, PPK2, LAB2 or UI.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -433,6 +454,7 @@ deferred_visual_demo:
     with replay/live stepping, speed/seek, dataset import, inspection, interventions and matched baselines.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-intel-freshness-health-factorial-v1-20260904
   - autorole-p1r-intel-material-error-age-diagnostic-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-information-access-development-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-priority-access-development-v1-20260904
@@ -447,18 +469,19 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 330
-  expected_unique_contract_ids: 279
-  expected_verified_artifacts: 686
-  declared_unique_artifact_bytes: 427656041
+  expected_records_after_checkpoint: 331
+  expected_unique_contract_ids: 280
+  expected_verified_artifacts: 687
+  declared_unique_artifact_bytes: 446741523
 
 hard_blockers: []
 independent_work_available:
-  - intel_freshness_cap_path_price_factorial
-  - intel_common_voltage_health_target_factor
+  - intel_material_risk_safety_factorial
+  - intel_targeted_path_work_normalized_refresh
   - external_joint_task_link_source_search_after_sensorscope_stop
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Implement one parallel consumed-Intel base/joint-price by no/H4/H8/H12 freshness matrix with raw and
-  common >=2.4 V evaluator target views. Select only on mechanism_select, preserve all parent work and
-  outcome pairing, and use the result to decide whether a targeted local health belief is justified.
+  Implement one parallel fit-only targeted material-risk matrix: magnitude safety, age-times-excess and
+  path-work-normalized age-times-excess versus periodic, joint-none, H12, H8 and base H4. Select only on
+  mechanism_select, replay consumed_audit unchanged, and close priced reporting if no whole-arm Pareto
+  candidate survives.
