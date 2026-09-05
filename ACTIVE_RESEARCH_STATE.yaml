@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T05:55:00-07:00"
+updated_at: "2026-09-05T07:10:00-07:00"
 status: ACTIVE
-phase: P1R_CROSS_SOURCE_TASK_PIVOT
+phase: P1R_BEIJING_LOSSY_SILENCE_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 59df72c2fd767f853627b906a96f2b3af2babd27
+head_at_state_update: e7af77188dc786c832c6ab1ddb63c6ee0c569a44
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,31 +12,20 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  Five-minute Intel data supports a real causal report-allocation opportunity but not yet a system
-  Pareto result. H12 plus full Kalman decoding remains the strongest deployable sensitivity control
-  and trades reconstruction/tail amplitude against persistent material age. Exact prior sink
-  delivery/posterior state remains a large privileged opportunity, and a d=4 shadow delay retained
-  54.484% of its q90 gap. Physically paid next-cut receipts carry real information, but dense scalar
-  feedback recovered at most 40.442% of that gap. The new eight-seed joint-posterior test now rejects
-  the obvious representation repair: an eight-component Gaussian mixture improved MSE and q90 over
-  its paid-ignored control but recovered only 23.904% of the exact gap, slightly worsened material
-  age, and remained strongly work-dominated. Component-count and ACK-period tuning are closed. The
-  the obvious state-compression repair is now rejected more strongly: 2--8 bit state and
-  task-weighted discrete codebooks all retained only about 75%--76% of teacher score and about
-  37%--38% action overlap. The useful architectural factorization is instead receiver-driven
-  polling: keep exact state at the sink, choose a reporter-role set before remote sensing, and let
-  only those nodes sense/report. A two-seed causal pilot cut sensing from about 19,018 to 4,855
-  attempts. The eight-seed result confirms that receiver-age/covariance polling robustly improves
-  q90 weighted error-age and mean age by 47.4%/46.8% versus H12 while using only 25.5% as many
-  sensing attempts. It also confirms the blocking tradeoff: MSE is 11.8% worse and unpriced forward
-  TX/RX is 10.9% higher. A predeclared two-seed H12-hard-age repair retained the tail gain but did
-  not improve aggregate MSE over the age-first arm, so selector-only repair and downstream-grant
-  work are closed. Existing Indoor LAB1 evidence independently shows the same structural boundary:
-  on Sample01 at five minutes, pre-sense exact-covariance scheduling improves post-update MSE by
-  26.98% over periodic with one-third the minimum sensing of current-value access, but improves the
-  fixed pre-update target by only 4.54%. The route is therefore pivoting to a new task/deployment
-  opportunity rather than tuning Intel selectors. Indoor LAB2 remains unopened;
-  native-radio, role, energy, firmware, hardware, deployment, and UI claims remain inactive.
+  The strongest unclosed mechanism is now Beijing PM2.5 event reporting, not another Intel selector.
+  On consumed 2015 data the frozen shared-r25 access arm improved full-field MSE by 31.0287% and
+  unreported-cell MSE by 62.1548% while reducing TX/RX bytes by about 80.9%/89.0% against the
+  strongest reliable-star reference. Informative silence contributed 24.4955% at identical actions
+  and work, whereas explicit native-missing status contributed only 2.8816%. This points to a sharp
+  unresolved receiver-state question: under packet loss, an absent frame can mean a true silent
+  event, a missing sensor read, or a lost measurement/status frame. The next experiment therefore
+  holds the fitted trigger, action budget, full decoder, source split and task fixed, and compares
+  naive silence, received-only decoding and an admission-ineligible loss-label oracle on paired
+  semantic-keyed loss tapes. SensorScope Genepi development data has now been opened and rejected as
+  the immediate fixed-K route: periodic spatial coverage beat covariance, oldest, availability-risk
+  and even a current-availability oracle, so station availability was not the root cause. Grand St.
+  Bernard and Indoor LAB2 remain unopened. Native-radio, role, energy, firmware, hardware,
+  deployment and UI claims remain inactive.
 
 operating_method:
   parallel_mechanisms: >-
@@ -136,7 +125,15 @@ sensorscope_source_boundary:
   development_deployment:
     id: genepi
     source_members: [Sensorscope/genepi-meteo.zip, Sensorscope/genepi-monitor.zip]
-    value_opened: false
+    value_opened: true
+    structure: {stations: 16, meteo_nominal_seconds: 120, monitor_nominal_seconds: 900}
+    five_minute_profile: {bins: 15548, mean_available_nodes: 15.300, fully_available_fraction: 0.5635}
+    pilot_result: >-
+      STOP as the immediate fixed-K field route. A missing-aware per-node AR/pairwise-covariance
+      diagnostic found periodic post-update MSE 0.191954; covariance 0.215356, prior-availability
+      covariance 0.210571, oldest 0.215391, stale4+covariance 0.224373, and even the illegal
+      current-availability oracle 0.220578. Availability avoidance therefore does not explain the
+      remaining opportunity, and no held deployment should be opened for this mechanism.
   held_deployment:
     id: grand_st_bernard
     source_members: [Sensorscope/stbernard-meteo.zip, Sensorscope/stbernard-monitor.zip]
@@ -153,53 +150,59 @@ sensorscope_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A task with native abrupt events, faults, or deployment transitions may offer legitimate
-      adaptive value that smooth report-only field reconstruction does not.
+      Beijing's reliable-star gain is real event-allocation value, but informative silence becomes
+      ambiguous under loss; a loss-aware receiver can preserve enough of the gain to justify a paid
+      disambiguation mechanism.
     smallest_test: >-
-      Perform a metadata/structure-only readiness check on the strongest unopened multi-deployment
-      source, then run one development-only analytic opportunity pilot before any held split opens.
+      Replay the frozen shared-r25 and periodic/reference actions on paired p=0.9 semantic-keyed
+      frame outcomes, jointly comparing naive silence, received-only and a privileged loss-label
+      oracle, with zero and one retry.
   - rank: 2
     hypothesis: >-
-      Receiver-driven pre-sense scheduling is a real low-sensing Pareto mechanism, but its value is
-      primarily post-update reconstruction rather than prediction and may transfer across sources.
+      If the loss-label oracle survives but deployable decoders fail, a bounded posterior mixture or
+      paid heartbeat/receipt is the missing mechanism rather than a new sender threshold.
     smallest_test: >-
-      Reuse the existing Indoor LAB1 scheduled-reference rows for cross-source attribution; do not
-      build another selector or open LAB2 unless a later whole-arm mechanism clears the task gate.
+      Only after the oracle gate, implement one moment-matched or bounded-mixture receiver and one
+      heartbeat/retry control; do not sweep ACK periods.
   - rank: 3
     hypothesis: >-
-      Intel report-only estimation cannot support a deployable system claim once receiver state,
-      coordination and feedback are paid, so fault recovery or an independent spatial source is better.
+      If perfect loss disambiguation cannot preserve the Beijing gain, the apparent opportunity is
+      reliable-silence-specific and the route should pivot to native abrupt-event/fault recovery.
     smallest_test: >-
-      If the factorization ceiling fails, stop Intel feedback work and run the smallest Task-B or
-      development-only external-source opportunity pilot before opening any held deployment.
+      Close this mechanism after the oracle diagnostic and rank LWSNDR native-event and existing
+      BattLeDIM/Exathlon fresh-boundary opportunities by task legality and independent-source value.
 
 current_experiment:
-  id: external-multideployment-task-readiness-v1
-  stage: SOURCE_AND_TASK_SELECTION
+  id: beijing-pm25-lossy-silence-root-cause-v1
+  stage: MECHANISM_SELECT_PILOT
   information_set: >-
-    Inspect only source metadata, licenses, archive structure, and development units. Do not decode
-    a held deployment, reuse consumed audit for model selection, or synthesize packet outcomes as
-    native evidence. Any pilot must split deployment/time/event units before windows and fitting.
+    Use only the already consumed 2013--2015 fit/select prefix. Freeze every sender action before
+    drawing loss; sender cache updates on its own attempt, sink state updates only on received frames,
+    and same-step loss labels are visible only to the privileged diagnostic. Do not open the reserved
+    March-2016--March-2017 interval.
   controls:
-    - static_or_periodic_matched_budget
-    - strongest_task_specific_analytic_control
+    - periodic_k3_under_identical_loss
+    - shared_r25_received_only
   candidates:
-    - one_bounded_event_or_fault_aware_mechanism_after_readiness
+    - shared_r25_naive_informative_silence
+    - shared_r25_loss_label_oracle
   primary_metrics:
-    - task_opportunity_ceiling
-    - full_field_or_event_detection_quality
-    - sensing_reporting_and_failure_work
-    - held_deployment_legality
+    - full_field_mse_and_paired_daily_interval
+    - oracle_retention_of_reliable_gain
+    - attempted_received_lost_status_and_measurement_frames
+    - tx_rx_bytes_retries_listener_slots_and_max_node_attempts
   maximum_pilot_cost: >-
-    One structure-only source preflight and one development-only pilot. No held deployment,
-    hardware, learner, broad sweep, or confirmatory run.
+    One mechanism-select matrix at p=0.9 with retries in {0,1}, one deterministic loss namespace,
+    and four mechanisms. No consumed audit rerun, reserved data, broad probability sweep, learner,
+    hardware or confirmatory run.
   expected_decision: >-
-    Select the next route only if the source has a legal split and a strong analytic opportunity
-    ceiling on the intended task. Otherwise reject it cheaply and inspect the next ranked source.
+    Continue only if the loss-label oracle retains at least 15% gain over the paired periodic control
+    and materially separates from naive/received-only decoding. If the oracle alone succeeds, build
+    one paid disambiguation mechanism; if it fails, close reliable-silence transfer and pivot.
   parent_observation: >-
-    Intel and Indoor both show that choosing before sensing saves work but loses current local
-    information; rearranging age/covariance priorities cannot recover that information. Smooth
-    report-only field reconstruction is therefore a poor place to keep tuning the same mechanism.
+    The parent Beijing result has large task and communication gains, but 24.4955% of its task value
+    comes from treating an absent frame as information. Primary literature shows that this inference
+    is invalid when event frames may be lost unless the receiver models or observes delivery state.
 
 research_basis:
   sources:
@@ -217,6 +220,9 @@ research_basis:
     - "RODE: role selection at a lower temporal resolution can decompose a multi-agent action space; arXiv:2010.01523."
     - "Wu et al.: bandwidth-limited multi-sensor remote estimation admits covariance-state scheduling structure; arXiv:1611.08055."
     - "Banawan et al.: timely multi-process estimation separates MSE and AoI objectives under erasures; arXiv:2303.13485."
+    - "Xu, Mo and Xie: unknown event-packet delivery creates a receiver mixture posterior; arXiv:1810.03310."
+    - "Sui et al.: networked event-based estimation with packet dropouts requires loss-aware periodic refresh; IET CTA 2015."
+    - "Trimpe and D'Andrea: event-based estimation under imperfect communication separates silence from loss; IFAC 2017, DOI 10.1016/j.ifacol.2017.08.104."
   boundary: >-
     These works motivate testing a slow shared coordination state, local fast policies, and an
     explicit factorization ceiling before learning. They do not establish optimality or deployability
@@ -248,20 +254,20 @@ evidence_index:
   declared_unique_artifact_bytes: 483336561
 
 research_queries:
-  - Receiver-driven active polling under packet drops and correlated-field reconstruction.
-  - Low-cost causal downstream reporter grants and lease amortization on asymmetric multihop trees.
-  - Task-B fault-recovery opportunity when report-only receiver-state feedback remains dominated.
+  - Event-triggered estimation when silence, native missingness and packet loss are confounded.
+  - Bounded posterior-mixture versus heartbeat or application-receipt disambiguation.
+  - Native abrupt-event and fault-recovery sources if reliable-silence value does not survive.
 
 hard_blockers: []
 independent_work_available:
-  - external_multideployment_source_structure_preflight
-  - development_only_task_opportunity_pilot
-  - task_b_fault_recovery_root_cause_if_factorization_fails
+  - beijing_loss_semantics_module_and_synthetic_tests
+  - paired_mechanism_select_loss_pilot
+  - task_b_fault_recovery_pivot_if_oracle_fails
   - external_source_readiness_without_opening_LAB2
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Compare unopened-source metadata and archive structure, starting with SensorScope and the already
-  acquired LWSNDR development trace. Freeze one task/source boundary with the highest expected
-  information gain, then run a minimal analytic ceiling and matched baseline pilot without opening
-  Indoor LAB2 or any confirmatory split.
+  Implement a narrow Beijing loss-semantics module with semantic-keyed Bernoulli outcomes, separate
+  sender and sink state, and synthetic causal/accounting tests. Then run the p=0.9 zero/one-retry
+  mechanism-select diagnostic, review its oracle gap, update the single evidence index, commit and
+  push before choosing a paid receiver mechanism or the next task pivot.
