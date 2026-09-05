@@ -1,0 +1,97 @@
+schema: autorole.intel_freshness_health_factorial
+schema_version: 1
+id: intel_freshness_health_factorial_v1
+date: 2026-09-04
+output_json: outputs/p1r_intel/intel_freshness_health_factorial_v1.json
+
+question: >-
+  Can a bounded local freshness cap remove the persistent material-error tail of the
+  Intel path-price event reporter while preserving its average-error and network-work
+  advantage, and is the tail concentrated in evaluator-visible low-voltage sensor cells?
+
+parent:
+  evidence_id: autorole-p1r-intel-material-error-age-diagnostic-v1-20260904
+  config: configs/tasks/intel_material_error_age_diagnostic.yaml
+  config_file_sha256: 6eb264a42c31ce29acad9d474d716f19f57745b872027ac1bb69674daa71d838
+  config_canonical_sha256: b00d8d173d450827dcc74b683bbb690e1131aab278029a7560dd299569bcdf89
+  raw_result: outputs/p1r_intel/intel_material_error_age_diagnostic_v1.json
+  raw_sha256: e46c488211ab3202621a341840e11ab992b7d0a4e49844a190e89805c40543be
+
+target_views:
+  primary: all_observed_temperature
+  diagnostics: [common_voltage_at_least_2_4V]
+  health_channel: voltage
+  health_minimum_V: 2.4
+  health_mask_is_evaluator_only: true
+  same_action_transport_and_prediction_trace_for_every_view: true
+  missing_or_low_voltage_cells_are_excluded_only_from_the_diagnostic_target: true
+
+metric:
+  material_error_metric: inherit_parent_fit_q75_q90_q95
+  primary_tolerance: fit_q90
+  paired_block_hours: 4
+  bootstrap_replicates: 4000
+  bootstrap_seed: 20260904
+
+matrix:
+  mechanisms:
+    - periodic_k4__diagonal
+    - event_r20_base__diagonal
+    - event_r20_attempt_h4_work_negative__diagonal
+    - event_r20_attempt_h8__diagonal
+    - event_r20_attempt_h12__diagonal
+    - event_r20_joint_expected_value__diagonal
+    - event_r20_joint_expected_value_h4__diagonal
+    - event_r20_joint_expected_value_h8__diagonal
+    - event_r20_joint_expected_value_h12__diagonal
+  uniform_freshness_candidates:
+    - event_r20_base__diagonal
+    - event_r20_attempt_h4_work_negative__diagonal
+    - event_r20_attempt_h8__diagonal
+    - event_r20_attempt_h12__diagonal
+  path_price_candidates:
+    - event_r20_joint_expected_value__diagonal
+    - event_r20_joint_expected_value_h4__diagonal
+    - event_r20_joint_expected_value_h8__diagonal
+    - event_r20_joint_expected_value_h12__diagonal
+  freshness_cap_steps: [null, 4, 8, 12]
+  phases: [mechanism_select, consumed_audit]
+  horizons_minutes: [5, 15]
+  transport_seeds_per_phase: 8
+  expected_rows: 288
+
+selection:
+  use_phase: mechanism_select
+  use_target_view: all_observed_temperature
+  uniform_reference: minimum_primary_material_cost_whole_arm
+  path_price_qualification:
+    minimum_primary_weighted_gain_vs_periodic: 0.15
+    minimum_primary_mean_age_gain_vs_periodic: 0.0
+    minimum_full_mse_gain_vs_periodic: 0.0
+    require_all_network_work_axes_nonincrease_vs_periodic: true
+    require_deadline_failures_and_p95_nonincrease_vs_periodic: true
+    require_same_sensing_and_target_denominator: true
+    require_nondominated_across_all_matrix_arms: true
+  qualifying_choice_order:
+    - requested_network_reports
+    - tx_bytes
+    - rx_bytes
+    - primary_material_cost
+    - mechanism_id
+  no_consumed_audit_reselection: true
+
+decision:
+  audit_repeats_selection_criteria: true
+  minimum_positive_primary_seeds_of_8: 6
+  require_positive_primary_bootstrap_lower_95: true
+  health_localization_minimum_gain_shift: 0.10
+  health_view_is_diagnostic_not_an_admission_target: true
+  horizons_are_independent: true
+
+limits:
+  consumed_intel_task_and_transport_outcomes_only: true
+  no_new_policy_fit_action_reselection_or_outcome_seed: true
+  voltage_never_enters_actor_selector_decoder_or_transport: true
+  aggregate_iid_link_sensitivity_not_native_packet_trace: true
+  no_fresh_learner_role_energy_firmware_hardware_deployment_or_ui_claim: true
+  numerical_threads: 1

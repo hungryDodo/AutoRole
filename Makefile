@@ -132,6 +132,7 @@ UNIT_TESTS := \
 	tests/test_intel_event_rate_control.py \
 	tests/test_intel_event_expected_value_frontier.py \
 	tests/test_intel_material_error_age.py \
+	tests/test_intel_freshness_health_factorial.py \
 	tests/test_export.py \
 	tests/test_fog_star.py \
 	tests/test_fogstar_event_opportunity.py \

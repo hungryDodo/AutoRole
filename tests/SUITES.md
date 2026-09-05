@@ -65,6 +65,11 @@ consecutive error age at missing target gaps, keep the global availability-age a
 and pair task and work rows across already-consumed transport seeds. They do not open a new source,
 new outcome seed, native radio trace, learner, role, energy, firmware, hardware, deployment or UI.
 
+The Intel freshness-health factorial unit tests cross no/H4/H8/H12 local freshness caps with and
+without the frozen path price in one consumed-data matrix. A common voltage-health mask is applied
+only by the evaluator to the same actions, transport outcomes, and predictions; selection remains
+on the raw temperature target and never opens new outcome seeds, held data, hardware, or a learner.
+
 The priority-access development tests freeze the parallel 2/4/8-bit consumed-LAB1 matrix, a
 Sample00-only fidelity/work selection, matched scheduled and role controls, explicit extra-work axes,
 and a non-writing runner. They cannot convert minislots to energy/latency or open the LAB2 deployment.
