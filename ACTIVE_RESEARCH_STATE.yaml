@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T08:20:00-07:00"
+updated_at: "2026-09-05T08:55:00-07:00"
 status: ACTIVE
-phase: P1R_BEIJING_FROZEN_FRESH_EVALUATION
+phase: P1R_NATIVE_LINK_AND_LOCAL_DEPLOYMENT_BRIDGE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: d288bdc4db1afd556c7a8a3f0d1b018a0f791afb
+head_at_state_update: 91b5ce40218195a98f5cb6091998e2f799ffd26e
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -25,8 +25,12 @@ active_thesis: >-
   audit then retained a 36.53% MSE gain, positive seed/day intervals, and 94.65% of oracle gain.
   Relative to the reliable selected probe/grant incumbent it improved MSE 28.34% while using
   27.9%/14.8%/57.2%/17.4% of total-TX/total-RX/listener/max-node work. The mechanism is now frozen
-  for one opening of the 2016--2017 temporal reserve; it remains aggregate-IID rather than native
-  radio. SensorScope Genepi development data was opened and rejected as
+  for one opening of the 2016--2017 temporal reserve. That one-shot fresh evaluation passed with a
+  37.98% MSE gain over paired periodic, 32.49% over the reliable probe/grant incumbent, positive
+  seed/day intervals, and only 2.03% degradation from reliable event replay. Across design,
+  consumed replication and fresh temporal evaluation the mechanism is stable. The remaining first-
+  order gap is external/system validity: Beijing city stations are not a local homogeneous WSN and
+  the round-trip loss model is aggregate IID. SensorScope Genepi development data was rejected as
   the immediate fixed-K route: periodic spatial coverage beat covariance, oldest, availability-risk
   and even a current-availability oracle, so station availability was not the root cause. Grand St.
   Bernard and Indoor LAB2 remain unopened. Native-radio, role, energy, firmware, hardware,
@@ -44,31 +48,32 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: BEIJING_ONE_RETRY_CONSUMED_REPLICATION_SUPPORTED
+  status: BEIJING_ONE_RETRY_FRESH_TEMPORAL_SUPPORTED
   evidence:
-    id: autorole-p1r-beijing-pm25-loss-replication-v1-20260905
-    raw: outputs/p1r_beijing/beijing_pm25_loss_replication_v1.json
-    raw_sha256: 2f57a8dc692679531783336b6ca5cf889204ed11ebd4c7fd0c27397d3d27d87d
-    size_bytes: 58389
-    execution_commit: d288bdc4db1afd556c7a8a3f0d1b018a0f791afb
+    id: autorole-p1r-beijing-pm25-loss-fresh-v1-20260905
+    raw: outputs/p1r_beijing/beijing_pm25_loss_fresh_v1.json
+    raw_sha256: b974244f7e6e5bd15a6f8955c291660b81c662b6b07ef911c306380d43eaea44
+    size_bytes: 81435
+    execution_commit: 91b5ce40218195a98f5cb6091998e2f799ffd26e
     rows: 32
     horizon_hours: 1
     phase: mechanism_select
     paired_transport_seeds: 8
   one_retry_naive:
-    mse: 0.063009235
-    gain_vs_periodic: 0.365284
-    oracle_gain_retained: 0.946543
-    reliable_event_mse_degradation: 0.038973
-    robustness: {positive_seeds: 8, seed_bootstrap_95: [0.344522, 0.377218], positive_days: 259, days: 366, daily_bootstrap_95: [0.334748, 0.389165]}
+    mse: 0.061353626
+    gain_vs_periodic: 0.379839
+    oracle_gain_retained: 0.976407
+    reliable_event_mse_degradation: 0.020311
+    robustness: {positive_seeds: 8, seed_bootstrap_95: [0.377383, 0.382343], positive_days: 268, days: 365, daily_bootstrap_95: [0.354092, 0.400913]}
   conservative_vs_reliable_selected_incumbent:
-    mse_gain: 0.283407
-    work_ratios: {total_tx: 0.279241, total_rx: 0.148498, listener: 0.571988, maximum_node_tx: 0.174423}
+    mse_gain: 0.324899
+    work_ratios: {total_tx: 0.292885, total_rx: 0.155815, listener: 0.578087, maximum_node_tx: 0.185634}
   root_causes:
-    - One paid retry preserves event-allocation value across a full no-tuning consumed-year replication.
-    - Informative silence remains essential: received-only gain was 18.60% versus candidate 36.53%.
-    - Candidate TX/RX are below paired periodic, but listener is 2.335x and max-node attempts 1.051x.
-    - The mechanism task/work advantage over the strong reliable probe/grant incumbent is large.
+    - Shared event reporting and one-retry disambiguation transfer across an untouched temporal year.
+    - Informative silence remains essential: received-only gain was 20.44% versus candidate 37.98%.
+    - Candidate TX/RX are near paired periodic, but listener and max-node work remain higher.
+    - Task and counted work beat the reliable probe/grant incumbent on the fresh temporal interval.
+    - Beijing's station geometry and synthetic IID loss do not establish a local radio deployment.
     - Aggregate-IID round-trip success is sensitivity, not native packet, contention, airtime or energy evidence.
 
 prior_diagnostics:
@@ -158,57 +163,57 @@ sensorscope_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Beijing's reliable-star gain is real event-allocation value, but informative silence becomes
-      ambiguous under loss; a loss-aware receiver can preserve enough of the gain to justify a paid
-      disambiguation mechanism.
+      A causally keyed replay of real FlockLab packet outcomes can test whether the frozen Beijing
+      mechanism survives temporal bursts and asymmetric links, provided the cross-source task/link
+      product is labeled as counterfactual rather than a co-located deployment.
     smallest_test: >-
-      Replay the frozen shared-r25 and periodic/reference actions on paired p=0.9 semantic-keyed
-      frame outcomes, jointly comparing naive silence, received-only and a privileged loss-label
-      oracle, with zero and one retry.
+      Audit packet roster/time coverage and map the 12 logical sources to a fixed public FlockLab
+      sender/receiver roster before seeing task outcomes; reject if chronological pairing or work is
+      not well defined.
   - rank: 2
     hypothesis: >-
-      If the loss-label oracle survives but deployable decoders fail, a bounded posterior mixture or
-      paid heartbeat/receipt is the missing mechanism rather than a new sender threshold.
+      A public co-located environmental and link dataset can provide stronger external validity than
+      a task/link product even with fewer nodes or a different sensing domain.
     smallest_test: >-
-      Only after the oracle gate, implement one moment-matched or bounded-mixture receiver and one
-      heartbeat/retry control; do not sweep ACK periods.
+      Compare SensorScope, UWA LoRa and GreenOrbs official schemas/licenses for synchronized sensor,
+      node-location and native packet/link outcomes without opening a held deployment.
   - rank: 3
     hypothesis: >-
-      If perfect loss disambiguation cannot preserve the Beijing gain, the apparent opportunity is
-      reliable-silence-specific and the route should pivot to native abrupt-event/fault recovery.
+      If no defensible network bridge exists, the correct contribution is a narrower event-triggered
+      estimation result plus a separate measured network stress test, not a fabricated deployment.
     smallest_test: >-
-      Close this mechanism after the oracle diagnostic and rank LWSNDR native-event and existing
-      BattLeDIM/Exathlon fresh-boundary opportunities by task legality and independent-source value.
+      State the separation explicitly and test one host/runtime implementation only after a real
+      packet trace establishes that retry/listening conclusions are not iid artifacts.
 
 current_experiment:
-  id: beijing-pm25-lossy-silence-fresh-temporal-v1
-  stage: FROZEN_FRESH_EVALUATION
+  id: native-link-local-deployment-bridge-selection-v1
+  stage: ROOT_CAUSE_SURVEY_AND_SMALLEST_BRIDGE
   information_set: >-
-    Open the predeclared March-2016--March-2017 temporal reserve exactly once using the already frozen
-    model, trigger rate, p=0.9, one retry, decoder semantics, eight seeds, outcome namespace, metrics
-    and decision gates. No fitting, selection or tuning may use the reserve.
+    Treat all Beijing years as consumed and freeze the successful mechanism. Inspect only existing
+    native packet/link assets and primary-source metadata before choosing a bridge. Do not tune on
+    the fresh Beijing year or relabel FlockLab's previously closed link-adaptation route.
   controls:
-    - periodic_k3_under_identical_loss
-    - shared_r25_received_only
+    - frozen_aggregate_iid_result
+    - native_packet_periodic_matched_action_and_time
   candidates:
-    - shared_r25_naive_informative_silence
-    - shared_r25_loss_label_oracle
+    - frozen_event_one_retry_on_native_packet_trace
+    - no_retry_and_privileged_loss_label_root_cause_controls
   primary_metrics:
-    - full_field_mse_and_paired_daily_interval
-    - oracle_retention_of_reliable_gain
-    - attempted_received_lost_status_and_measurement_frames
-    - tx_rx_bytes_retries_listener_slots_and_max_node_attempts
+    - full_field_mse_and_temporal_block_interval
+    - native_delivery_burst_and_failure_conditioned_quality
+    - tx_rx_ack_retry_listener_and_max_node_work
+    - task_link_mapping_legality_and_claim_boundary
   maximum_pilot_cost: >-
-    One 32-row fresh temporal evaluation plus reliable event and covariance-probe/grant controls.
-    No threshold, probability, retry, model or metric sweep; no learner or hardware.
+    One read-only source/mechanism audit followed by at most one bounded native-link replay or one
+    development-only co-located task/link pilot. No broad source sweep, new fresh opening or hardware.
   expected_decision: >-
-    Continue only if frozen one-retry naive silence retains at least 15% full-MSE gain versus paired
-    periodic and the reliable covariance-probe/grant incumbent, with positive seed/day intervals,
-    no incumbent work excess and at most 5% degradation from reliable event replay.
+    Choose a bridge only if packet outcomes, node identity, time cuts and work can be paired without
+    pretending city geometry is local radio. Otherwise preserve the fresh task result as a narrower
+    contribution and pivot to a genuinely co-located event/fault dataset.
   parent_observation: >-
-    The parent Beijing result has large task and communication gains, but 24.4955% of its task value
-    comes from treating an absent frame as information. Primary literature shows that this inference
-    is invalid when event frames may be lost unless the receiver models or observes delivery state.
+    The fresh Beijing result closes temporal task generalization under an iid sensitivity model.
+    Remaining uncertainty is whether one retry still resolves silence ambiguity under real bursty,
+    asymmetric packet outcomes and whether any available source supports a co-located deployment.
 
 research_basis:
   sources:
@@ -239,6 +244,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-beijing-pm25-loss-fresh-v1-20260905
   - autorole-p1r-beijing-pm25-loss-replication-v1-20260905
   - autorole-p1r-beijing-pm25-loss-sensitivity-v1-20260905
   - autorole-p1r-intel-receiver-polling-v1-20260905
@@ -256,26 +262,26 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 341
-  expected_unique_contract_ids: 290
-  expected_verified_artifacts: 697
-  declared_unique_artifact_bytes: 483505121
+  expected_records_after_checkpoint: 342
+  expected_unique_contract_ids: 291
+  expected_verified_artifacts: 698
+  declared_unique_artifact_bytes: 483586556
 
 research_queries:
-  - Event-triggered estimation when silence, native missingness and packet loss are confounded.
-  - Bounded posterior-mixture versus heartbeat or application-receipt disambiguation.
-  - Native abrupt-event and fault-recovery sources if reliable-silence value does not survive.
+  - Native chronological packet replay for event-triggered estimation with retries.
+  - Co-located environmental sensing, node geometry and packet/link outcome datasets.
+  - Validity limits of cross-source task and network trace products.
 
 hard_blockers: []
 independent_work_available:
-  - beijing_loss_semantics_module_and_synthetic_tests
-  - paired_mechanism_select_loss_pilot
-  - task_b_fault_recovery_pivot_if_oracle_fails
+  - flocklab_packet_roster_and_temporal_pairing_audit
+  - official_joint_task_link_source_survey
+  - bounded_native_packet_replay_if_legal
   - external_source_readiness_without_opening_LAB2
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Freeze a one-shot March-2016--March-2017 evaluation of periodic, one-retry naive silence,
-  received-only, loss-label oracle, reliable event and reliable covariance-probe/grant. Run it once,
-  preserve the outcome without tuning, then research the smallest native-link/deployment bridge if
-  it passes or pivot tasks if it fails.
+  Audit the existing FlockLab packet trace and other official joint environmental/link sources for a
+  defensible local-deployment bridge. Rank native chronological replay, a clearly labeled task-link
+  product, and one co-located development source by information gain and validity; execute only the
+  smallest bridge that preserves causal packet and work semantics.
