@@ -2,9 +2,14 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import datetime, timedelta
+import json
+from pathlib import Path
+import subprocess
+import sys
 
 import numpy as np
 import pytest
+import yaml
 
 from autorole.data.beijing_pm25 import BeijingPM25Trace, STATIONS
 from autorole.data.beijing_pm25_access import fit_shared_trigger
@@ -20,6 +25,11 @@ from autorole.data.beijing_pm25_active_access import (
 )
 from autorole.data.beijing_pm25_loss import LossSpec, freeze_event_actions as freeze_parent
 from autorole.data.beijing_pm25_state_space import ForecastModel
+from autorole.data.beijing_pm25_active_access_factorial import load_active_access_config
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = ROOT / "configs/tasks/beijing_pm25_active_access_factorial.yaml"
 
 
 def _model() -> ForecastModel:
@@ -206,3 +216,37 @@ def test_invalid_active_partition_and_access_mode_fail_closed() -> None:
         ActiveStep(0, 0, 1, (0, 1), (0,), (), (), False)
     with pytest.raises(ValueError, match="access"):
         AccessCondition("magic", LossSpec(1.0, 0))
+
+
+def test_active_access_factorial_config_freezes_data_and_matrix_boundaries(tmp_path: Path) -> None:
+    config = load_active_access_config(CONFIG)
+    assert config["source"]["fresh_evaluation_reopened"] is False
+    assert config["matrix"]["expected_selection_rows"] == 248
+    assert config["matrix"]["expected_audit_rows"] == 24
+    assert config["selection"]["maximum_steady_sensing_ratio_to_all12"] == 2 / 3
+    poisoned = yaml.safe_load(CONFIG.read_text())
+    poisoned["source"]["fresh_evaluation_reopened"] = True
+    path = tmp_path / "poisoned.yaml"
+    path.write_text(yaml.safe_dump(poisoned), encoding="utf-8")
+    with pytest.raises(ValueError, match="boundary"):
+        load_active_access_config(path)
+
+
+def test_active_access_factorial_default_cli_is_source_and_write_free(tmp_path: Path) -> None:
+    script = ROOT / "scripts/data/run_beijing_pm25_active_access_factorial.py"
+    result = subprocess.run(
+        [sys.executable, str(script), "--data-root", str(tmp_path / "missing")],
+        cwd=ROOT, text=True, capture_output=True, check=True,
+    )
+    payload = json.loads(result.stdout)
+    assert payload == {
+        "audit_rows": 24,
+        "fresh_year_reopened": False,
+        "hardware": False,
+        "ready": True,
+        "scientific_run": False,
+        "selection_rows": 248,
+        "training": False,
+        "writes_output": False,
+    }
+    assert not (tmp_path / "missing").exists()

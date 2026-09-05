@@ -446,6 +446,8 @@ def run_active_access_arm(
         "unreported_cell_mse": unreported_sse / unreported_n,
         "denominators": {"full": full_n, "unreported": unreported_n},
         **totals,
+        "bootstrap_sensing_attempts": len(actions.steps[0].active),
+        "steady_sensing_attempts": totals["sensing_attempts"] - len(actions.steps[0].active),
         "total_tx_bytes": total_tx,
         "total_rx_bytes": total_rx,
         "total_listener_slot_node_units": totals["sink_listen_slots"]

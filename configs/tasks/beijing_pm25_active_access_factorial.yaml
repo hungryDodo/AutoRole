@@ -1,0 +1,111 @@
+schema: autorole.beijing_pm25_active_access_factorial
+schema_version: 1
+id: beijing_pm25_active_access_factorial_v1
+date: "2026-09-05"
+output_json: outputs/p1r_beijing/beijing_pm25_active_access_factorial_v1.json
+
+question: >-
+  Can a pre-current slow active-sensing roster retain the robust Beijing event-reporting advantage
+  while reducing sensing and access work, and is compact frame-slotted random access limited by
+  silence ambiguity or by collisions that remove task-relevant measurements?
+
+parent:
+  result: outputs/p1r_beijing/beijing_pm25_loss_fresh_v1.json
+  sha256: b974244f7e6e5bd15a6f8955c291660b81c662b6b07ef911c306380d43eaea44
+  decision: BEIJING_ONE_RETRY_FRESH_TEMPORAL_SUPPORTED
+
+source:
+  dataset_id: beijing_air_quality
+  archive_relative_to_data_root: beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip
+  model_fit: ["2013-03-01T00:00:00", "2014-03-01T00:00:00"]
+  mechanism_fit: ["2014-03-01T00:00:00", "2014-09-01T00:00:00"]
+  mechanism_select: ["2014-09-01T00:00:00", "2015-03-01T00:00:00"]
+  consumed_audit: ["2015-03-01T00:00:00", "2016-03-01T00:00:00"]
+  fresh_evaluation: ["2016-03-01T00:00:00", "2017-03-01T00:00:00"]
+  fresh_evaluation_reopened: false
+
+task:
+  target: one_hour_ahead_normalized_pm25_at_every_observed_target_station
+  decoder: train_fitted_full_VAR1_Kalman
+  event_trigger_rate: 0.25
+  pm25_quantum_ug_m3: 0.1
+  active_roster_cut: before_current_sample
+  inactive_current_values_visible_to_policy: false
+
+model:
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 1.0e-6
+
+calibration:
+  target: match_all12_r25_measurement_attempts_on_mechanism_fit
+  threshold_scale_grid:
+    minimum: 0.05
+    maximum: 2.0
+    count: 81
+    spacing: geometric
+  tie_break: [absolute_report_slack, prefer_not_over_target, lower_scale]
+
+matrix:
+  sensing_policies: [all12, rotate6, rotate8, covariance6_epoch6, covariance8_epoch6]
+  access_modes: [dedicated, hash4, hash6]
+  event_decoders: [naive_silence, loss_label_oracle]
+  periodic_reference: periodic3_dedicated_received_only
+  expected_selection_rows: 248
+  expected_audit_rows: 24
+  all_event_actions_frozen_before_transport: true
+  decoder_pairs_share_action_transport_and_work: true
+
+transport:
+  evidence_class: aggregate_iid_direct_star_and_collision_sensitivity_not_native_radio
+  attempt_success_probability: 0.9
+  maximum_retries: 1
+  transport_seeds: [2026090501, 2026090502, 2026090503, 2026090504, 2026090505, 2026090506, 2026090507, 2026090508]
+  outcome_namespace: beijing_pm25_active_access_v1
+  frame_overhead_bytes: 9
+  measurement_payload_bytes: 2
+  status_payload_bytes: 1
+  ack_frame_bytes: 4
+  hash_rounds_are_fully_scheduled: true
+  slow_covariance_role_bitmap_payload_bytes: 2
+  role_bitmap_received_by_all_twelve_nodes: true
+
+selection:
+  candidate_requires_non_all12_active_policy: true
+  candidate_requires_naive_silence: true
+  maximum_steady_sensing_ratio_to_all12: 0.6666666666666666
+  minimum_mse_gain_over_periodic: 0.15
+  maximum_mse_degradation_from_all12: 0.15
+  require_reports_tx_rx_listener_and_endpoint_peaks_not_above_all12: true
+  tie_break: [full_field_mse, sensing_attempts, total_listener_slots, arm_id]
+
+decision:
+  minimum_positive_transport_seeds: 6
+  require_paired_seed_bootstrap_lower_above_zero: true
+  require_paired_daily_bootstrap_lower_above_zero: true
+  minimum_positive_days_fraction: 0.6666666666666666
+  hash_stop_if_loss_label_oracle_fails_periodic_gain: 0.15
+  covariance_role_requires_task_gain_over_same_k_rotate_and_no_work_increase: true
+  interpretation: >-
+    Passing identifies a development-stage task/sensing/access Pareto point. It does not establish
+    native radio, measured time or energy, role necessity, topology, deployment, learner, firmware,
+    hardware, or a second fresh evaluation.
+
+literature_basis:
+  - title: Sensor selection strategies for state estimation in energy constrained wireless sensor networks
+    doi: 10.1016/j.automatica.2011.02.001
+    use: pre-current covariance scheduling is an analytic control, not an optimality claim here
+  - title: Submodularity and greedy algorithms in sensor scheduling for linear dynamical systems
+    doi: 10.1016/j.automatica.2015.08.022
+    use: greedy covariance active-set comparator under a hard sensing count
+  - title: Sift - A MAC Protocol for Event-Driven Wireless Sensor Networks
+    url: https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-894.pdf
+    use: fixed-window contention diagnostic for spatially correlated event traffic
+  - title: Age of Information in Locally Adaptive Frame Slotted ALOHA
+    url: https://arxiv.org/abs/2307.08499
+    use: frame-size sensitivity motivation; its Poisson and AoI assumptions are not inherited
+
+limits:
+  mechanism_select_then_consumed_audit_only: true
+  no_fresh_year_reopen: true
+  no_native_radio_airtime_energy_role_learner_firmware_hardware_deployment_or_ui_claim: true
