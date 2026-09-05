@@ -156,6 +156,12 @@ The Beijing fresh-loss tests freeze a one-shot March-2016--March-2017 evaluation
 read and keep its default CLI source-free. The candidate, controls, seeds, loss condition, metrics
 and gates are inherited without tuning; even a pass remains aggregate-loss rather than radio proof.
 
+The Beijing active-access tests freeze pre-current all/rotating/covariance active rosters, fit-only
+report-budget calibration, exact active-value isolation, semantic-keyed frame-slotted collisions,
+one retry, slow-role bitmap work, full-decoder silence semantics, and endpoint peak accounting on
+synthetic traces. They are aggregate-IID development mechanics, not native radio, energy, held-year,
+role-necessity, firmware, hardware, or deployment evidence.
+
 BattLeDIM parser tests lock nominal hydraulic-topology parsing, leak-curve onset derivation, and
 the sensor-level graph projection without opening source files. Its integration checks verify the
 hash-bound, timestamp-aligned 2018 pressure/leakage and demand/flow/tank-level files while leaving

@@ -17,6 +17,7 @@ UNIT_TESTS := \
 	tests/test_beijing_pm25_loss_sensitivity.py \
 	tests/test_beijing_pm25_loss_replication.py \
 	tests/test_beijing_pm25_loss_fresh.py \
+	tests/test_beijing_pm25_active_access.py \
 	tests/test_chirpbox_active_link_monitoring.py \
 	tests/test_chirpbox_active_monitoring.py \
 	tests/test_chirpbox_active_factorial.py \
