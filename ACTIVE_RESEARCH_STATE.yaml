@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T16:17:23-07:00"
+updated_at: "2026-09-04T17:09:45-07:00"
 status: ACTIVE
-phase: P1R_INDOOR_CAUSAL_BUDGET_REWORK
+phase: P1R_INDOOR_PAID_PRIORITY_MAC_DEVELOPMENT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 6ac5adeae6f2e51cc14857ce63c373db1f4ed455
+head_at_state_update: 5e5f6bdc6099bf47f9aef63e3976be4761e7d6f9
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -12,16 +12,17 @@ active_goal: >-
   human-only blocker permits waiting.
 
 active_thesis: >-
-  The independent Indoor Spatial Patterns development matrix rejected a stationary-threshold transfer:
-  every event arm exceeded the exact 20% report budget on the disjoint Sample00 arm-selection segment.
-  The failure is explained by real within-campaign nonstationarity: field mean moved from 22.66 C to
-  21.34 C, fixed-model deviation doubled and step changes increased. It is not evidence that temporal
-  allocation lacks value. On Sample01, received-only model-innovation heartbeat retained strong task
-  opportunity near the budget, while known-silence Send-on-Delta diagnostics were stronger but required
-  roughly five times the receive opportunities. The next route is therefore a causal synchronized
-  budget controller that guarantees cumulative per-node work, permits bounded burst credit, and marks
-  budget-blocked absence as uninformative. It will be tested in one parallel capacity/decoder matrix.
-  LAB2 remains unopened; no task result yet supports peer radio, role, energy, firmware or deployment.
+  The exact per-node credit successor localized the original failure but suppressed valuable unequal
+  responsibility. A stronger consumed-LAB1 factorial now identifies the missing state: eight hourly
+  active roles selected before current samples, a Q7 sink-prior sync, and current-local VoI contention.
+  With identical eight-node sensing and report counts, this mechanism improved full-field MSE by
+  51.28%/26.10% over matched persistent-role periodic/oldest controls on consumed Sample01 at five and
+  fifteen minutes, and by 42.52%/17.41% over a state-independent rotating-eight role control. Q7
+  saturation was zero. Common-unreported gains were only 6.63%/9.59%, so the valid direction is active
+  reporting/resource allocation, not a peer spatial-reconstruction claim. The candidate still assumes
+  ideal collision-free priority contention and spends extra listen/compute and Q7 sync work. The next
+  decisive step is therefore a paid, causally local MAC/link factor with collision, loss, latency and
+  per-node work, crossed against the same whole controls. LAB2 remains unopened.
 
 operating_method:
   mechanism_parallelism: >-
@@ -38,45 +39,46 @@ operating_method:
     history, publish a release or delete a remote branch.
 
 latest_decision:
-  status: INDOOR_EVENT_THRESHOLD_BUDGET_DRIFT_REWORK
+  status: INDOOR_ACTIVE_REPORTING_SIGNAL_REQUIRES_PAID_MAC_LINK_CLOSURE
   evidence:
-    id: autorole-p1r-indoor-spatial-patterns-development-matrix-v1-20260904
-    raw: outputs/p1r_indoor/indoor_spatial_patterns_development_matrix_v1.json
-    raw_sha256: 234892886efdee7a1b09b084fa7b434f73f4f81ffedac43dbef4a8da22fadaf0
-    size_bytes: 311535
-    execution_commit: 6ac5adeae6f2e51cc14857ce63c373db1f4ed455
+    id: autorole-p1r-indoor-spatial-patterns-active-role-development-v1-20260904
+    raw: outputs/p1r_indoor/indoor_spatial_patterns_active_role_development_v1.json
+    raw_sha256: 360baa2b8b8164bb5048116721ddef70ad5a4ab885e95580684ce0e5aade40a7
+    size_bytes: 134650
+    execution_commit: 5e5f6bdc6099bf47f9aef63e3976be4761e7d6f9
   matrix:
-    rows: 60
+    rows: 24
     task_views: [five_minute, fifteen_minute]
-    fit_campaign: Sample00
-    validation_campaign: Sample01
+    consumed_development: [Sample00, Sample01]
     held_lab2_opened: false
   five_minute:
-    fit_selection_event_rate_range: [0.408695, 0.586464]
-    reference_rate: 0.2
-    diagnostic_full_gain: 0.618998
-    diagnostic_common_unreported_gain: 0.373709
-    diagnostic_report_ratio: 0.928746
-    receive_opportunity_ratio: 5.000025
-    heartbeat_diagonal_candidate_reference_mse: [0.00993615, 0.01550064]
+    sample00_full_gain_vs_fast_reference: 0.601073
+    sample01_full_gain_vs_fast_reference: 0.512770
+    sample00_gain_vs_rotating_role: 0.355446
+    sample01_gain_vs_rotating_role: 0.425163
+    sample01_common_unreported_gain: 0.066304
+    sample01_candidate_reference_mse: [0.00457593, 0.00939172]
+    sample01_role_replacements_per_epoch: 3.7762
   fifteen_minute:
-    fit_selection_event_rate_range: [0.333386, 0.539399]
-    reference_rate: 0.2
-    diagnostic_full_gain: 0.832367
-    diagnostic_common_unreported_gain: 0.609112
-    diagnostic_report_ratio: 1.034856
-    receive_opportunity_ratio: 4.999852
-    heartbeat_diagonal_candidate_reference_mse: [0.00396026, 0.02800734]
+    sample00_full_gain_vs_fast_reference: 0.449870
+    sample01_full_gain_vs_fast_reference: 0.260989
+    sample00_gain_vs_rotating_role: 0.213613
+    sample01_gain_vs_rotating_role: 0.174124
+    sample01_common_unreported_gain: 0.095932
+    sample01_candidate_reference_mse: [0.00551713, 0.00746556]
+    sample01_role_replacements_per_epoch: 2.7762
   root_cause: >-
-    Thresholds were fit near 20% on Sample00's middle quarter. In its final quarter the field mean
-    shifted by 1.32 C, mean absolute distance from the fixed model center rose from about 0.50 C to
-    1.08 C and step-change p95 increased. All event arms therefore violated the selection budget.
-    This is a policy-rate stability failure; the retained task-only candidate cannot pass the gate.
+    Hard equal per-node credit removed useful heterogeneous responsibility. An illegal current-field
+    oracle showed large action opportunity, while local-only learned ranks failed to transfer. A
+    causal shared sink prior plus own current innovation recovered the signal. Q7 state was stable only
+    when nodes updated their own persistent state; folding peer reports into quantized local state caused
+    five-minute drift. The remaining full-task gain mostly comes from correcting high-value reporter
+    cells, not improving the common unreported field.
   next_mechanism: >-
-    Compare synchronized integer-credit controllers with burst capacities 1, 2 and 4. A report costs
-    five credits and one credit accrues per bin, so cumulative reports cannot exceed 20%. The sink can
-    mirror credit state from past actions; no-send is informative only when a transmission opportunity
-    existed. Received-only and censor-aware decoders remain separate whole arms.
+    Replace ideal top-K with explicit priority contention and paid Q7 role sync. Cross collision-free,
+    quantized timer contention and scheduled controls under identical causal tapes; add loss, latency,
+    retries, per-node TX/RX/listen/compute and failure-aware decoding. Do not open LAB2 until the
+    candidate survives this system closure on consumed LAB1.
 
 latest_engineering_diagnostic:
   status: RELIABILITY_CONSTRAINT_REQUIRED_BEFORE_LOAD_OPTIMIZATION
@@ -153,6 +155,10 @@ fresh_source_selection:
     allocation question. The source is cleaned synchronous-field evidence, not native fault evidence.
 
 supported_claims:
+  - Hourly active-eight roles plus current-local VoI have a strong consumed-LAB1 full-field task signal.
+  - A Q7 sink-prior sync with fourfold fit-only headroom had zero saturation on Sample00 and Sample01.
+  - Covariance role hysteresis reduces hourly replacements while retaining nearly all no-hysteresis task value.
+  - The Indoor task signal is active reporting/resource allocation, not established peer spatial reconstruction.
   - Indoor Sample00/01 expose strong nonstationarity that invalidates fixed-threshold rate matching.
   - Indoor received-only local model-innovation heartbeat has development task opportunity near 20% work.
   - Indoor informative silence is task-useful but its receive-opportunity cost must be explicit.
@@ -173,6 +179,11 @@ supported_claims:
   - Indoor Spatial Patterns Sample00/01 pass exact identity, schema, physical-unit and clock readiness.
 
 rejected_or_not_supported:
+  - Equal per-node report credit is too restrictive because useful reporting responsibility is heterogeneous.
+  - Local-only learned or analytic innovation ranks do not transfer without a shared causal sink prior.
+  - Folding peer reports into a quantized local state is unstable at the five-minute development view.
+  - The ideal priority top-K is not a paid MAC and cannot support a system-work or deployment claim.
+  - Common-unreported gains of 6.63%/9.59% do not support a spatial-collaboration claim on consumed Sample01.
   - A trigger-segment-calibrated stationary threshold does not preserve the report budget across Sample00.
   - The infeasible Indoor task-only arm does not authorize opening LAB2 or a transfer claim.
   - Treating every budget-blocked no-send as a threshold-censored observation would be causally invalid.
@@ -192,9 +203,9 @@ rejected_or_not_supported:
   - Indoor Spatial Patterns cannot provide native missingness or peer-radio evidence because its released fields are cleaned and RSSI is collector-star strength.
 
 unresolved_claims:
-  - Whether synchronized causal report credit preserves event gains under an exact cumulative budget.
-  - Whether legally distinguished informative silence adds enough value after its scheduled receive work.
-  - Whether any budget-feasible LAB1 mechanism is stable enough to freeze before one LAB2 opening.
+  - Whether quantized distributed priority contention preserves the active-eight task signal after collisions and delay.
+  - Whether paid role/state sync plus contention can reach a useful task-work Pareto point versus scheduled controls.
+  - Whether explicit loss and stale Q7 state require ACK, heartbeat or erasure-aware decoding.
   - Whether the frozen joint price transfers across historically consumed later Intel dates under a source-defined health mask.
   - Whether local sensor-health state should be a separate monitoring target rather than deleted as bad data.
   - Whether probabilistic high-reliability multipath adds value beyond static source pricing.
@@ -205,25 +216,25 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A synchronized local credit state can hard-bound each node at 20% while preserving useful event
-      timing through bounded burst capacity under the observed seasonal shift.
+      A bounded priority-timer contention among eight active nodes can approximate the causal local-VoI
+      order without revealing current peer values, at tolerable collision, listen and latency cost.
     smallest_test: >-
-      On the same Sample00 segments and untouched Sample01 development validation, compare capacities
-      1, 2 and 4 with received-only and correctly masked censor-aware decoders in one matrix.
+      Replay the frozen candidate priorities on consumed LAB1 through one explicit slotted timer MAC;
+      cross priority quantization and a collision-free ceiling against padded and unpadded schedules.
   - rank: 2
     hypothesis: >-
-      A known no-send remains useful after rate limiting only when the collector had a causally known
-      receive opportunity; budget-blocked absence must not update the estimator.
+      The hourly 10-byte role/state payload is small enough that its task benefit survives explicit
+      delivery loss, but stale or missing synchronization needs a locally visible validity state.
     smallest_test: >-
-      Replay identical budgeted actions with received-only, correctly masked censor-aware and an illegal
-      all-absence-censored diagnostic; require the legal estimator to survive shift/remap controls.
+      Apply a paired aggregate-star sensitivity with exact role-sync and report keys, retries and stale
+      state; compare no-feedback, heartbeat and explicit sync-validity handling without hidden outcomes.
   - rank: 3
     hypothesis: >-
-      If the exact-budget mechanism passes both development views, the same local rule transfers to the
-      independent LAB2 room without carrying LAB1 node identities or value-fitted geometry.
+      Slow covariance roles are useful beyond fast VoI because they cut sensing to eight nodes while
+      outperforming a state-independent rotating-eight roster at the same report count.
     smallest_test: >-
-      Freeze all preprocessing, thresholds, credit rules, decoder and gates in Git, then open Sample02-05
-      once and report every campaign plus the predeclared macro result without retuning.
+      In the paid-MAC matrix keep the fast policy fixed and compare persistent covariance, no-hysteresis,
+      periodic rotation and fit-static roles with complete switching and role-message work.
 
 research_basis:
   accessed: 2026-09-04
@@ -285,7 +296,19 @@ research_basis:
       consequence: Sender decisions should condition on delayed/imperfect receiver-delivery knowledge.
     - title: Scheduling Networked State Estimators Based on Value of Information
       url: https://people.kth.se/~kallej/papers/networked_control_auto19molin.pdf
-      consequence: Compare delivery-aware estimation value against a matched baseline schedule.
+      consequence: >-
+        Use current-local measurement value against a shared causal estimator prior, while keeping
+        the limited access decision and estimator update explicit.
+    - title: A Framework for Distributed Estimation With Limited Information and Event-Based Communications
+      url: https://doi.org/10.1109/TAC.2023.3309373
+      consequence: >-
+        Separate persistent local estimation state from limited synchronization; do not require each
+        node to consume every peer report merely to compute its own event priority.
+    - title: Intra-cluster tone-based contention resolution mechanism for wireless sensor networks
+      url: https://doi.org/10.1016/j.compeleceng.2016.10.008
+      consequence: >-
+        Treat collision-free priority ordering as an explicit multi-round paid MAC mechanism with
+        listener and latency cost, not as free global top-K telemetry.
     - title: A High-Throughput Path Metric for Multi-Hop Wireless Routing
       url: https://pdos.csail.mit.edu/~decouto/my-papers/mobicom03.pdf
       consequence: Keep bidirectional ETX as the reliability baseline, not the load objective.
@@ -318,39 +341,41 @@ research_basis:
       consequence: Evaluate structured scheduling under channel uncertainty over an outcome distribution rather than one draw.
 
 current_experiment:
-  id: indoor-spatial-patterns-causal-budget-successor-v1
-  stage: DESIGN_AFTER_DEVELOPMENT_BUDGET_FAILURE
+  id: indoor-spatial-patterns-paid-priority-mac-v1
+  stage: DESIGN_AFTER_CONSUMED_ACTIVE_ROLE_SIGNAL
   hypothesis: >-
-    A synchronized per-node causal credit state can retain local event-allocation benefit while
-    guaranteeing no more than one report per five bins on average under the observed distribution shift.
+    Quantized priority contention and paid hourly Q7 role/state synchronization preserve enough of the
+    active-eight task signal to form a useful accuracy-work Pareto point under explicit collision and loss.
   information_set: >-
-    Only Sample00/01 development values, prior action history, current own value, fit-only model and
-    synchronized credit are legal. The collector knows credit availability from past reports. Sample02-05
-    remain absent and forbidden. Current/future peer values and hidden delivery outcomes remain illegal.
+    Each active node receives only its role, its own Q7 sink prior and public static model constants,
+    then observes its current local value and selects a timer/priority. Role assignment uses sink state
+    and covariance before the current cut. Current/future peer values, collision outcomes, receiver
+    truth and held LAB2 values are forbidden inputs.
   parallel_factors:
     task_views: [5_minute, 15_minute]
-    burst_credit_capacities: [1, 2, 4]
-    event_centers: [model_innovation, model_innovation_heartbeat_2_hours]
-    decoder_families: [diagonal_received, full_received, legally_masked_full_censored]
-    controls: [periodic_round_robin, geometry_static, fixed_node_remap, phasewise_time_shift]
+    access: [ideal_order_ceiling, quantized_priority_timer, scheduled_periodic, scheduled_oldest]
+    roles: [persistent_covariance, covariance_no_hysteresis, periodic_rotation, fit_static]
+    transport: [reliable, paired_loss_without_retry, paired_loss_one_retry]
+    controls: [contention_padded_reference, minimum_work_reference, priority_shuffle]
   matched_baseline: >-
-    Campaign-reset periodic round-robin under the same all-sense schedule, decoder, payload and exact
-    cumulative report ceiling. Candidate scheduled receive opportunities are counted only when mirrored
-    credit makes transmission possible; selected and informative no-send opportunities are both charged.
+    Whole-arm persistent-covariance periodic and oldest schedules with the same eight active sensors,
+    report cycle, decoder and role cadence. Padded versions isolate information value; unpadded versions
+    retain their true scheduling advantage and are the system reference.
   success: >-
-    A whole arm selected on Sample00 is report-feasible on selection and yields at least 15% full and
-    common-unreported gains with a positive paired interval on Sample01 at both views, without more
-    reports or scheduled receive opportunities than the matched reference.
+    The explicit MAC preserves at least 15% full-field gain at both views on consumed LAB1 and supplies
+    a non-dominated task/work point after charging sensing, compute, TX/RX, listen, collision, retry,
+    synchronization, switching, latency and failures. This is still development, not held evidence.
   rework: >-
-    If task gain survives but receive opportunities do not, research sparse scheduled stochastic triggers;
-    if received-only allocation fails under exact budget, close this transfer mechanism before LAB2.
+    If priority information remains valuable but contention is work-dominated, replace top-K with a
+    threshold, stochastic access or two-stage short-tone scheme; if loss breaks stale local state, add
+    paid sync validity or bounded heartbeat before changing the task.
   rejection: >-
-    Any held path is materialized, cumulative per-node work exceeds the 20% ceiling, budget-blocked
-    silence updates the estimator, or no arm passes both views under the frozen development rule.
+    Any actor reads peer/current hidden outcomes, ideal order is treated as a real MAC, missing sync is
+    silently accepted, work layers are scalarized without measurements, or LAB2 is opened before the
+    paid mechanism has a frozen development justification.
   maximum_pilot_cost: >-
-    One two-view matrix crossing two event centers, three credit capacities and three decoders, plus
-    matched references and two root-cause transforms. No LAB2, open sweep, learner, firmware, hardware,
-    BLE, PPK2 or UI implementation.
+    One two-view consumed-LAB1 matrix with at most three access mechanisms, three paired loss settings,
+    four role controls and two attribution controls. No LAB2, learner, firmware, hardware, PPK2 or UI.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -360,6 +385,7 @@ deferred_visual_demo:
     with replay/live stepping, speed/seek, dataset import, inspection, interventions and matched baselines.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-patterns-active-role-development-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-development-matrix-v1-20260904
   - autorole-p1r-intel-event-expected-value-frontier-v1-20260904
   - autorole-p1r-intel-event-aggregate-link-frontier-v1-20260904
@@ -370,20 +396,20 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 326
-  expected_unique_contract_ids: 275
-  expected_verified_artifacts: 682
-  declared_unique_artifact_bytes: 421502146
+  expected_records_after_checkpoint: 327
+  expected_unique_contract_ids: 276
+  expected_verified_artifacts: 683
+  declared_unique_artifact_bytes: 421636796
 
 hard_blockers: []
 independent_work_available:
-  - indoor_spatial_patterns_causal_budget_controller
-  - indoor_spatial_patterns_masked_silence_decoder
+  - indoor_spatial_patterns_paid_priority_contention
+  - indoor_spatial_patterns_role_sync_loss_and_staleness
   - intel_low_voltage_fault_reporting_task
   - intel_bootstrap_freshness_factor
   - sensorscope_structure_only_fallback_preflight
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Implement integer-credit event traces and explicit opportunity/informative-silence masks, then run
-  capacities 1/2/4 and received/censored decoders in one bounded Sample00-to-Sample01 matrix. Keep LAB2
-  unopened. If no exact-budget whole arm passes both views, pivot before spending the held deployment.
+  Implement a narrow timer-contention/access simulator around the frozen active-role trace, with explicit
+  priority quantization, collision/tie handling, role-sync delivery, per-node work and deadline accounting.
+  Run it only on consumed LAB1 against padded and true-work schedules; keep LAB2 unopened.
