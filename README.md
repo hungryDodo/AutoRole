@@ -5,14 +5,14 @@ share one local quantized model. Nodes can behave differently because they obser
 sensor values, mailbox messages, link state, and local history—not because they carry per-node
 trainable weights.
 
-The autonomous continuation is active. Beijing provides robust fresh temporal event-reporting evidence
-but only synthetic aggregate loss, while ChirpBox showed native link opportunity that the tested causal
-matrix-reconstruction mechanisms could not forecast. UWA then joined 42,857 payload-identical packets
-across two real receivers, but its causal dual-listen controller lost to strong fixed controls once the
-evaluator's hidden union clock was removed. That negative result closes receiver-role promotion on this
-source and redirects the next bounded study toward co-located environmental and network-fault state.
-These routes remain development-only; no deployment, role, energy or hardware claim follows. The exact
-boundary and next discriminator live in the active research state.
+The autonomous continuation is active. Beijing now supplies a replicated active-sensing Pareto
+frontier under paired aggregate-IID loss: an eight-node rotating event policy improved consumed-audit
+MSE by 28.60% over periodic reporting while sensing two-thirds as often as the all-node event policy.
+It still sensed 2.67 times as often as periodic, so this is not whole-system dominance. Slow covariance
+roles added no task value, and compact hash access failed because collisions removed useful reports.
+The next bounded study tests whether strictly next-cut sentinel-triggered wakeups can preserve event
+value while closing the sensing gap. No native-radio, energy, deployment, learner, or role-necessity
+claim follows; exact boundaries and the next discriminator live in the active research state.
 
 ## Start here
 
@@ -86,7 +86,7 @@ On an evidence-bearing workstation, verify all local bytes with:
 
 ```bash
 uv run python scripts/evidence/validate_experiment_index.py \
-  --expect-rows 325 --require-local
+  --expect-rows 347 --require-local
 ```
 
 The current BattLeDIM root-cause diagnostic has a non-writing readiness check:

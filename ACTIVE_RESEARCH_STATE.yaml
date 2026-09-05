@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T08:18:00-07:00"
+updated_at: "2026-09-05T09:00:47-07:00"
 status: ACTIVE
-phase: P1R_NATIVE_LINK_AND_LOCAL_DEPLOYMENT_BRIDGE
+phase: P1R_BEIJING_SENTINEL_WAKE_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 3da9c4570782971cd80eaf11a13229fd9ce533b1
+head_at_state_update: e4ca576edc66eca7c53d7eba4de866105a2a7ae9
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,14 +12,14 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  Beijing remains the strongest fresh temporal event-reporting result but lacks native radio;
-  ChirpBox has native link dynamics but its tested causal K4 reconstruction mechanisms failed.
-  UWA supplied a defensible station-level bridge, but a causal paid-probe controller lost to fixed
-  receiver controls after replacing the hidden union-event clock with an observable scheduled-update
-  proxy. The current route therefore seeks a co-located environmental-task and native network-fault
-  signal, beginning with already-opened SensorScope Genepi development data. The smallest next study
-  must distinguish genuine event/fault adaptation from static-source saturation before any held
-  deployment is opened. Complete PRR, energy, role necessity and deployment remain unsupported.
+  Beijing's event-reporting signal now survives a consumed-audit active-sensing factorial: rotate8
+  improves MSE 28.60% over periodic while reducing sensing to two-thirds of all12 and reducing total
+  TX/RX, listener work and endpoint peaks versus all12. It still senses 2.666x periodic, so the active
+  sensing frontier is Pareto rather than dominant. Slow fit-covariance roles do not beat matched public
+  rotations, and fixed hash access loses task-relevant reports even under a privileged loss-label
+  decoder. The next route tests whether a small fit-frozen sentinel set can trigger strictly next-cut
+  correlated wakeups, preserving event allocation while reducing average sensing. This is currently
+  a direct adaptive sensing/reporting claim, not role necessity, native radio, energy or deployment.
 
 operating_method:
   parallel_mechanisms: >-
@@ -33,29 +33,33 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: STOP_UWA_RECEIVER_ROLE_UNDER_OBSERVABLE_SCHEDULE_PROXY
+  status: BEIJING_ACTIVE_EVENT_TASK_SENSING_PARETO_REPLICATED
   evidence:
-    id: autorole-p1r-uwa-receiver-diversity-root-cause-v1-20260905
-    raw: outputs/p1r_uwa/uwa_receiver_diversity_root_cause_v1.json
-    raw_sha256: e7814367c79b457bb39f93528eddad8bd35a9477c419bfafdb0f397e2ac9370e
-    size_bytes: 212854
-    execution_commit: 3da9c4570782971cd80eaf11a13229fd9ce533b1
+    id: autorole-p1r-beijing-pm25-active-access-factorial-v1-20260905
+    raw: outputs/p1r_beijing/beijing_pm25_active_access_factorial_v1.json
+    raw_sha256: 12249b4d074a4ab0ecd3a8a8e035f63d5783df5721bb3e6fc5db10feed44efe1
+    size_bytes: 607042
+    execution_commit: e4ca576edc66eca7c53d7eba4de866105a2a7ae9
   result:
-    scheduled_update_opportunities: 56403
-    development_audit_opportunities: 14102
-    selected_probe: {horizon: 16, probe_window: 8, extra_active_slot_budget: 0.065}
-    success_delta_vs_selected_static: -4
-    failure_reduction_vs_selected_static: -0.026846
-    conditional_failure_reduction_vs_selected_static: -0.043011
-    active_slot_overhead: 883
-    success_delta_vs_strongest_fixed_receiver1: -27
-    information_value_vs_identical_probe_masked: -10
-    hidden_union_clock_success_delta_vs_static: 20
-    hidden_union_clock_failure_reduction: 0.215054
+    selected_candidate: rotate8__dedicated__naive_silence
+    consumed_audit_mse: {candidate: 0.0707787, periodic: 0.0991301, all12: 0.0619194}
+    mse_gain_vs_periodic: 0.286002
+    paired_seed_bootstrap_95: [0.272590, 0.295835]
+    positive_transport_seeds: 8
+    positive_days: 281
+    total_days: 366
+    steady_sensing: {candidate: 70256, periodic: 26346, all12: 105384}
+    sensing_ratio_vs_periodic: 2.6659
+    sensing_ratio_vs_all12: 0.6667
+    tx_ratio_vs_periodic: 0.9137
+    rx_ratio_vs_periodic: 0.9138
+    listener_ratio_vs_periodic: 2.0449
+    mse_degradation_vs_all12: 0.143078
   boundaries:
-    - Double-unavailable packet IDs remain unknown loss-or-nontransmission, never labelled radio loss.
-    - The illegal union-clock diagnostic is evaluator-only and cannot support admission.
-    - The scheduled-update proxy is not a measured receiver-listen energy trace.
+    - The 2016-03 to 2017-03 fresh year remained closed.
+    - Link outcomes are aggregate-IID direct-star sensitivities, not native packet or radio evidence.
+    - Rotate8 is a task-sensing Pareto point, not whole-system dominance.
+    - Covariance roles and hash access were rejected in their tested forms.
 
 prior_diagnostics:
   receiver_h12_covariance_pilot: >-
@@ -164,58 +168,73 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      SensorScope's co-located environmental and monitoring streams may expose event/fault regimes
-      where the useful reporting set changes causally, unlike the static-saturated receiver tasks.
+      Fit-frozen sentinels can use a current local event to wake correlated peers only at the next
+      hourly cut, retaining most all12 event-allocation value while materially reducing average sensing.
     smallest_test: >-
-      Audit the already-opened Genepi join and existing evidence, define an exact prior-only fault/event
-      label, then compare periodic/static, analytic state-space and one bounded adaptive control on
-      chronological development splits without opening Grand St. Bernard.
+      On the existing Beijing mechanism-fit/select ranges, compare two fit-frozen sentinel rosters and
+      two next-cut wake rules against rotate6, rotate8, all12 and a privileged same-cut wake ceiling in
+      one paired matrix with identical report/access/decoder semantics.
   - rank: 2
     hypothesis: >-
-      UWA soil/environment state may predict receiver changes even though receiver-only probes failed,
-      supporting a narrow environment-to-link diagnostic rather than a persistent receiver role.
+      The non-dominated rotate6/rotate8/all12 frontier is the strongest defensible contribution even if
+      sentinel wake cannot improve it; it should then be framed as direct event-driven active sensing,
+      not autonomous role differentiation.
     smallest_test: >-
-      Use only prior station payload and public clock to forecast next receiver disagreement on the
-      existing development split; stop if it cannot beat strong season/time and static controls.
+      Formalize rotate6 as a predeclared development successor only if the sentinel matrix confirms the
+      same frontier and quantify sensing, task, listener and communication tradeoffs per day/station.
   - rank: 3
     hypothesis: >-
-      If native co-located sources remain static-saturated, the defensible contribution is a narrower
-      event-reporting mechanism with explicit synthetic-link sensitivity, not a role claim.
+      If next-cut sentinel information is too delayed, adaptation value belongs to a different task
+      such as fault recovery or to a source with native wake/link events rather than this PM2.5 task.
     smallest_test: >-
-      Reuse Beijing or Intel only after freezing the full estimator and transport boundary; compare a
-      direct adaptive controller to the strongest matched static/analytic whole-arm reference.
+      Use the sentinel failure decomposition to choose exactly one Task-B or native-source pilot; do
+      not tune sentinel thresholds or reopen Beijing fresh data after a negative delay ceiling.
 
 current_experiment:
-  id: sensorscope-native-event-fault-task-discovery-v1
-  stage: EXISTING_EVIDENCE_AND_SOURCE_BOUNDARY_AUDIT
+  id: beijing-pm25-sentinel-next-cut-wake-v1
+  stage: PRIMARY_LITERATURE_AND_ROOT_CAUSE_DESIGN
   information_set: >-
-    Only previously observed Genepi environmental and monitoring records, public station identity and
-    fit-only parameters may drive an action. Current hidden station availability, current task truth,
-    future records and held Grand St. Bernard values remain evaluator-only.
+    A sentinel may use its own current sample and local history. Its event can affect the active roster
+    only from the next ordinal; current inactive values, peer current values, same-step wake effects,
+    transport outcomes and future targets remain hidden. G_sense is fit-only statistical structure,
+    not a claimed physical radio graph.
   controls:
-    - matched_periodic_reporting
-    - fit_static_reporter_set
-    - causal_missing_aware_state_space_control
+    - periodic3_dedicated_received_only
+    - rotate6_dedicated_naive_silence
+    - rotate8_dedicated_naive_silence
+    - all12_dedicated_naive_silence
+    - covariance_active_roster_control
   candidates:
-    - one_bounded_prior_only_event_fault_controller_if_opportunity_exists
+    - static_fit_sentinels_next_cut_cluster_wake
+    - rotating_fit_sentinels_next_cut_cluster_wake
+    - privileged_same_cut_wake_ceiling_admission_ineligible
   primary_metrics:
     - full_and_unreported_field_error
-    - failure_regime_error_and_recovery_time
-    - reports_bytes_listen_and_switching_work
-    - per_station_and_contiguous_time_block_support
+    - actual_sensing_and_successful_senses
+    - reports_tx_rx_listener_peak_and_wake_control_work
+    - paired_seed_day_and_station_support
+    - wake_precision_recall_dwell_and_active_fraction
   maximum_pilot_cost: >-
-    Reuse only already-opened Genepi members, one chronological fit/select/audit pass, at most three
-    distinct mechanisms and no open-ended sweep. Do not fetch or decode held Grand St. Bernard values.
+    Reuse Beijing model-fit/mechanism-fit/mechanism-select only; at most four new mechanisms in one
+    common matrix and two transport seeds for the semantic pilot. Scale to eight seeds and the already
+    consumed audit only if a next-cut arm is non-dominated. Never reopen the frozen fresh year.
   expected_decision: >-
-    Continue only if a real prior-observable event/fault state changes the useful reporter set and a
-    causal mechanism beats strong controls across blocks at matched work; otherwise close this source.
+    Continue if a legal next-cut sentinel arm preserves at least 80% of rotate8's task gain over
+    periodic while reducing sensing at least 20% versus rotate8 and remaining non-inferior on total and
+    peak communication work. If only the same-cut ceiling succeeds, classify delay/localization as the
+    bottleneck; if neither succeeds, stop this mechanism without tuning and pivot from its root cause.
   parent_observation: >-
-    UWA receiver rankings changed, but strong fixed reception and the absence of an observable attempt
-    clock left no transferable causal role gain. Genepi is the next lowest-cost place to test whether
-    co-located environmental and network-monitoring state creates a real adaptive task.
+    Rotate8 preserves a 28.60% MSE gain over periodic with two-thirds of all12 sensing, whereas simple
+    covariance roles add work without value. Current-event allocation is useful, but the remaining gap
+    is dominated by sensing every active node. A next-cut sentinel trigger isolates whether correlated
+    events are predictable early enough to wake peers without illegal same-step observation.
 
 research_basis:
   sources:
+    - "Jamieson et al.: Sift uses fixed-window nonuniform contention for correlated event traffic; MIT-LCS-TR-894."
+    - "Mo et al.: energy-constrained sensor selection provides covariance-based analytic controls; Automatica 2011, DOI 10.1016/j.automatica.2011.02.001."
+    - "Jawaid and Smith: greedy sensor scheduling can exploit submodularity under linear-system assumptions; Automatica 2015, DOI 10.1016/j.automatica.2015.08.022."
+    - "Munari et al.: locally adaptive frame-slotted ALOHA changes frame size/update rate for AoI; arXiv:2307.08499."
     - "Leong, Dey and Quevedo: receiver covariance scheduling under packet drops; arXiv:1511.04792."
     - "Nourian et al.: imperfect-ACK receiver covariance is a belief-state problem; arXiv:1402.6633."
     - "Xu, Mo and Xie: event triggering with unknown drops yields receiver mixture posteriors; arXiv:1810.03310."
@@ -243,6 +262,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-beijing-pm25-active-access-factorial-v1-20260905
   - autorole-p1r-uwa-receiver-diversity-root-cause-v1-20260905
   - autorole-p1r-uwa-joint-source-readiness-v1-20260905
   - autorole-p1r-chirpbox-bounded-rework-v2-20260905
@@ -265,25 +285,25 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 346
-  expected_unique_contract_ids: 294
-  expected_verified_artifacts: 702
-  declared_unique_artifact_bytes: 483929659
+  expected_records_after_checkpoint: 347
+  expected_unique_contract_ids: 295
+  expected_verified_artifacts: 703
+  declared_unique_artifact_bytes: 484536701
 
 research_queries:
-  - Native chronological packet replay for event-triggered estimation with retries.
-  - Co-located environmental sensing, node geometry and packet/link outcome datasets.
-  - Validity limits of cross-source task and network trace products.
+  - Sentinel-assisted and hybrid time/event-triggered adaptive sampling for spatial fields.
+  - Strictly delayed wake propagation under correlated environmental events.
+  - Active-sensing Pareto evaluation with sensing, listening and report work kept separate.
 
 hard_blockers: []
 independent_work_available:
-  - sensorscope_existing_evidence_and_genepi_task_audit
-  - uwa_environment_to_link_diagnostic_if_sensorscope_rejects
-  - beijing_or_intel_narrow_event_reporting_fallback
+  - beijing_sentinel_next_cut_wake_factorial
+  - beijing_rotate6_rotate8_frontier_attribution
+  - task_b_or_native_source_pivot_if_sentinel_delay_fails
   - external_source_readiness_without_opening_any_held_values
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Locate all existing SensorScope code, source boundaries and indexed evidence; verify the already-opened
-  Genepi meteo/monitor join without reading held Grand St. Bernard values, then define the smallest
-  non-duplicate event/fault opportunity diagnostic before implementing or running another mechanism.
+  Finish the primary-source sentinel/hybrid-trigger survey, freeze a strict next-cut wake information
+  seam and a same-cut ceiling, then implement focused unit tests and a two-seed Beijing mechanism-select
+  pilot in one matrix. Do not open the frozen fresh year or claim G_sense as physical radio topology.
