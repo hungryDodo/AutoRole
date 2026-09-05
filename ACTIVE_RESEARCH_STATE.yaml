@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-04T19:58:55-07:00"
+updated_at: "2026-09-04T20:37:21-07:00"
 status: ACTIVE
-phase: P1R_TARGETED_MATERIAL_RISK_SCHEDULING
+phase: P1R_RECEIVER_BELIEF_AND_BLOCK_FEEDBACK
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 969a7e10833626098623cfbaf92fef0e6e9281a3
+head_at_state_update: 1df1866cad9f0ce6e7c026fa18fd05cd36a937bd
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the route
@@ -12,15 +12,15 @@ active_goal: >-
   human-only blocker permits waiting.
 
 active_thesis: >-
-  Intel event/path-price reporting has a smooth but unresolved task-work frontier. Uniform H12 nearly
-  matches periodic work but does not repair persistent wrong-state tails; H8 repairs task quality but
-  adds roughly 8%-11% transport work; H4 repairs both task and age only by spending about 1.52-1.55x
-  periodic work. A common voltage>=2.4V evaluator view does not localize the reversal. Per-node traces
-  instead identify a responsibility-allocation failure: static path prices suppress a few expensive
-  nodes for too long, while uniform caps refresh every node. The live opportunity is a causal local
-  material-risk safety override that spends selectively when own prediction error has persisted,
-  optionally normalized by public path work. Indoor LAB2 remains closed; no role, native-radio,
-  energy, deployment or hardware claim is active.
+  Intel event/path-price reporting still has a task-work opportunity, but attempt-based local state is
+  the wrong information state on lossy multihop paths. Fit-only material-risk overrides improve MSE
+  while leaving prolonged wrong-state tails because a sender resets its cache and age after every
+  attempt, even when the sink never receives the packet. The worst tails occur on motes whose public
+  one-shot end-to-end delivery is below 0.10. The next route is therefore receiver-state uncertainty:
+  compare an expected receiver-age belief, a bounded remote-state mixture and paid low-frequency block
+  feedback in one matrix. This tests whether causal belief about the sink, rather than another trigger
+  threshold, can target freshness work. Indoor LAB2 remains closed; no role, native-radio, energy,
+  deployment or hardware claim is active.
 
 operating_method:
   mechanism_parallelism: >-
@@ -37,57 +37,40 @@ operating_method:
     history, publish a release or delete a remote branch.
 
 latest_decision:
-  status: INTEL_FRESHNESS_PATH_PRICE_PARETO_NOT_SUPPORTED_CONSUMED
+  status: INTEL_TARGETED_MATERIAL_RISK_PARETO_NOT_SUPPORTED_CONSUMED
   evidence:
-    id: autorole-p1r-intel-freshness-health-factorial-v1-20260904
-    raw: outputs/p1r_intel/intel_freshness_health_factorial_v1.json
-    raw_sha256: dcd8f5556142109818fa5eca2eed2ff1a4b1d3e8386bde4bf5373e1e1aeaded4
-    size_bytes: 19085482
-    execution_commit: 969a7e10833626098623cfbaf92fef0e6e9281a3
+    id: autorole-p1r-intel-material-risk-safety-factorial-v1-20260904
+    raw: outputs/p1r_intel/intel_material_risk_safety_factorial_v1.json
+    raw_sha256: 2c75294fb76cce4224977e152f027b52a6b5df38f73755d7b0eaa11558ff06f6
+    size_bytes: 17267730
+    execution_commit: 1df1866cad9f0ce6e7c026fa18fd05cd36a937bd
   matrix:
-    rows: 288
-    mechanisms: [periodic_k4, event_base_no_h4_h8_h12, event_joint_path_price_no_h4_h8_h12]
+    rows: 256
+    mechanisms: [periodic_k4, event_joint_none_h12_h8, event_base_h4, magnitude_safety, age_material_safety, path_normalized_age_material_safety]
     target_views: [all_observed_temperature, common_voltage_at_least_2_4V]
     phases: [mechanism_select, consumed_audit]
     transport_seeds_per_phase: 8
   results:
-    five_minute_joint_q90_gain_no_h12_h8_h4: [-0.229992, 0.10084, 0.35867, 0.67540]
-    five_minute_joint_report_ratio_no_h12_h8_h4: [0.9023, 0.9877, 1.0958, 1.5406]
-    five_minute_joint_tx_ratio_no_h12_h8_h4: [0.9142, 1.0025, 1.1091, 1.5531]
-    fifteen_minute_joint_q90_gain_no_h12_h8_h4: [-0.03173, 0.06597, 0.16805, 0.56903]
-    fifteen_minute_joint_report_ratio_no_h12_h8_h4: [0.8594, 0.9562, 1.0772, 1.5191]
-    selected_path_price_candidate: none
-    strongest_uniform_reference: event_base_h4
-    five_minute_voltage_health_gain_shift_no_h12_h8_h4: [0.01176, 0.04172, 0.06290, 0.00072]
+    five_minute_audit_weighted_gain_age_and_cost_normalized: [0.00722, 0.00630]
+    five_minute_audit_mean_age_gain_age_and_cost_normalized: [-0.53760, -0.49900]
+    five_minute_audit_mse_gain_age_and_cost_normalized: [0.45107, 0.44638]
+    fifteen_minute_audit_weighted_gain_age_and_cost_normalized: [0.17492, 0.17026]
+    fifteen_minute_audit_positive_seeds_age_and_cost_normalized: [7, 7]
+    fifteen_minute_audit_mean_age_gain_age_and_cost_normalized: [-0.29626, -0.31560]
+    fifteen_minute_audit_peak_tx_regression_age_and_cost_normalized: [0.00641, 0.01440]
+    selected_material_risk_candidate: none
+    one_shot_delivery_mote20_mote18: [0.078, 0.058]
   root_cause: >-
-    The relevant failure is responsibility allocation rather than one bad sensor or a missing middle
-    cap. Motes 20, 22, 23 and 48 carry static path-price multipliers and accumulate long local report
-    gaps; H8 repairs them but also forces unnecessary reports elsewhere. Removing low/missing-voltage
-    cells only modestly shifts five-minute gains and worsens fifteen-minute gains. Per-packet delayed
-    receipts with hard confirmed age were already 4-5x periodic TX, so feedback is not the next fix.
+    The local trigger resets its last-attempt value and age whenever it transmits. On weak paths the
+    sender therefore believes the sink is fresh even when every retry is lost. Motes 20, 18, 22, 23
+    and 48 have one-shot delivery below 0.10 and dominate the q90 material-error tail. Static path-cost
+    normalization barely changes this because it models work, not uncertainty over sink state. The
+    voltage-health sensitivity again moves the result too little to explain the failure.
   next_mechanism: >-
-    Fit only on trigger/model-fit data a local material-risk threshold tied to q90 native change and a
-    periodic/path-work budget. In one parallel matrix compare unpriced risk-age, path-cost-normalized
-    risk-age and magnitude-only safety overrides against periodic, joint-none, H12, H8 and base H4.
-    Select on mechanism_select and replay consumed_audit without reselection.
-
-latest_engineering_diagnostic:
-  status: RELIABILITY_CONSTRAINT_REQUIRED_BEFORE_LOAD_OPTIMIZATION
-  no_output_pilot: >-
-    On the five-minute consumed slice, the unconstrained validation-rate route reduced audit
-    event-none expected/realized load but raised full MSE from 0.06595 to roughly 0.20. Its minimum
-    per-source forward/reverse delivery ratios were only 0.1785/0.2706 of the minimum-ETX baseline.
-    This falsified the original load-only route objective before a retained run.
-  topology_only_screen: >-
-    Using only public aggregate PRR and mechanism-select packet rates, ratios 1.0 through 0.5 kept
-    only the baseline. Ratio 0.35 was the highest frozen screen point yielding a distinct tree. The
-    selected reliability-constrained trees reduce predicted maximum node TX from about 42.15 bytes
-    per step to 21.65 at five minutes and 21.10 at fifteen minutes while satisfying every scaled
-    forward/reverse floor. Audit outcomes did not select the ratio or tree.
-  optimizer_stability: >-
-    Bounded beam results were non-monotonic in width, so the recipe now evaluates the fixed
-    topology-only widths 1024 and 4096 and selects the best completed objective. It remains a
-    deterministic heuristic and makes no global-optimum claim.
+    In one paired matrix compare no-ACK expected receiver age, a fixed-memory receiver-state mixture
+    and amortized block-ACK feedback against periodic, joint-none, H12, H8, H4 and the current local-risk
+    policy. Keep fit-only calibration, keyed outcomes and whole-arm task/work accounting; do not reuse
+    per-packet receipts or hidden realized delivery outcomes.
 
 latest_no_output_diagnostics:
   sensorscope_structure_only_preflight: >-
@@ -154,6 +137,9 @@ fresh_source_selection:
     allocation question. The source is cleaned synchronous-field evidence, not native fault evidence.
 
 supported_claims:
+  - Fit-only local material-risk triggers do not repair the Intel material-age tail under lossy multihop delivery.
+  - The dominant failure is sender/sink cache divergence at sources with one-shot delivery below 0.10.
+  - Fifteen-minute material-risk scheduling has task signal but is not Pareto because mean age and peak TX regress.
   - The Intel freshness sweep exposes a reproducible smooth task-work frontier rather than one useful uniform cap.
   - H8 recovers strong material-error task value but overpays broadly; H12 nearly matches work but leaves long tails.
   - Per-node traces localize the conflict to expensive path-price nodes with prolonged report gaps.
@@ -186,6 +172,9 @@ supported_claims:
   - Indoor Spatial Patterns Sample00/01 pass exact identity, schema, physical-unit and clock readiness.
 
 rejected_or_not_supported:
+  - Attempt-age reset on transmission is not a valid proxy for receiver freshness on weak multihop paths.
+  - Dividing local material risk by a static path-work scalar does not resolve receiver-state uncertainty.
+  - Magnitude-only and age-times-excess thresholds are not whole-arm Intel Pareto mechanisms.
   - No tested uniform freshness cap is a task-and-work Pareto solution on consumed Intel phases.
   - A common voltage>=2.4V target mask does not explain or repair the broad material-error tail.
   - Scalar freshness-cap interpolation and per-packet confirmed-age receipts are not the next mechanism.
@@ -225,36 +214,37 @@ rejected_or_not_supported:
 unresolved_claims:
   - Whether Intel's larger current-event allocation effect transfers to a genuinely independent deployment.
   - Whether a public source other than SensorScope can jointly identify environmental task value, packet delivery and relay work.
-  - Whether local material-risk rather than blanket freshness can recover H8-like task value near H12 or periodic work.
+  - Whether a causal no-ACK belief over sink state can recover H8-like task value near periodic work.
   - Whether the frozen joint price transfers across historically consumed later Intel dates under a source-defined health mask.
   - Whether local sensor-health state should be a separate monitoring target rather than deleted as bad data.
   - Whether probabilistic high-reliability multipath adds value beyond static source pricing.
-  - Whether compressed block feedback is needed after no-feedback expected-value scheduling.
+  - Whether fixed-memory receiver-state mixtures improve over a scalar expected-age belief.
+  - Whether compressed block feedback provides enough information value to justify its amortized work.
   - Whether the mechanism survives a fresh deployment after a held temporal transfer.
   - Whether the local event-allocation signal transfers from LAB1 to the physically different LAB2 room.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A local age-weighted material-risk safety override can concentrate refresh on prolonged wrong
-      estimates and retain H8-like task value near H12 or periodic work.
+      A sender-side expected receiver-age belief, propagated with public aggregate delivery probability,
+      avoids false freshness resets and targets weak-path sources without consuming hidden outcomes.
     smallest_test: >-
-      Fit one risk threshold on trigger/model-fit data to the periodic work target; compare it in one
-      paired matrix with periodic, joint-none, H12, H8 and base H4, then replay consumed_audit unchanged.
+      Fit its single decision threshold on trigger-fit to periodic report/path-work budgets and compare
+      on both consumed phases with current attempt-age risk and all frozen whole-arm controls.
   - rank: 2
     hypothesis: >-
-      Dividing material risk by the public static expected path work will preserve selective tail
-      protection while avoiding the broad transport increase of H8.
+      A bounded two-to-four-hypothesis mixture over the sink's last accepted local value captures
+      no-send versus packet-loss ambiguity better than a scalar expected-age approximation.
     smallest_test: >-
-      Fit the cost-normalized threshold under the same report/work target and compare its whole-arm
-      task and work vector with the unpriced risk override using identical keyed outcomes.
+      Run the mixture on the same action cut and budgets, cap state and arithmetic explicitly, and test
+      whether its task gain exceeds scalar belief without increasing transport work.
   - rank: 3
     hypothesis: >-
-      If both targeted overrides fail, path pricing and persistent material correctness are structurally
-      incompatible on this task and the priced-reporting route should close rather than receive more tuning.
+      A low-frequency delivery bitmap can reduce receiver uncertainty enough to outperform no-feedback
+      belief while avoiding the 4-5x TX cost of per-packet receipts.
     smallest_test: >-
-      Require either targeted arm to beat the frozen periodic and uniform controls as a whole row; if
-      neither does, preserve the negative result and pivot to the current-deadline task or adjacent route.
+      Compare predeclared block periods 4 and 8 as paid diagnostic arms with exact reverse-path bytes,
+      attempts, listening, latency and peak-node work; do not select from audit outcomes.
 
 research_basis:
   accessed: 2026-09-04
@@ -409,42 +399,62 @@ research_basis:
     - title: Learning Optimal Scheduling Policy for Remote State Estimation under Uncertain Channel Condition
       url: https://arxiv.org/abs/1810.09820
       consequence: Evaluate structured scheduling under channel uncertainty over an outcome distribution rather than one draw.
+    - title: An Optimal Transmission Strategy for Kalman Filtering Over Packet Dropping Links With Imperfect Acknowledgements
+      url: https://mural.maynoothuniversity.ie/id/eprint/14424/1/an%20optimal.pdf
+      consequence: >-
+        Propagate a belief over receiver error covariance under imperfect or absent delivery feedback;
+        never equate a local transmission attempt with a successful remote estimator update.
+    - title: Remote State Estimation with Stochastic Event-triggered Sensor Schedule and Packet Drops
+      url: https://lxutn.github.io/pdf/gaussian-mixture.pdf
+      consequence: >-
+        Model no-arrival as a mixture of intentional silence and packet loss; bound the otherwise
+        exponential posterior with a small fixed-memory approximation in the next mechanism matrix.
+    - title: Optimal Sensor Scheduling for State Estimation over Lossy Channel
+      url: https://doi.org/10.1049/iet-cta.2014.1038
+      consequence: >-
+        Keep ACK-aware online policies distinct from no-ACK scheduling; public aggregate PRR may drive
+        an expected receiver belief but realized delivery remains unavailable to the actor.
+    - title: Stochastic Event-triggered Remote State Estimation over Gaussian Channels without Knowing Triggering Decisions
+      url: https://doi.org/10.1016/j.automatica.2023.110951
+      consequence: >-
+        Treat unknown trigger decisions and delivery erasures as posterior uncertainty rather than
+        informative silence, and compare bounded mixture state with the scalar-belief approximation.
 
 current_experiment:
-  id: intel-material-risk-safety-factorial-v1
-  stage: DESIGN_AFTER_UNIFORM_FRESHNESS_FRONTIER
+  id: intel-receiver-belief-feedback-factorial-v1
+  stage: DESIGN_AFTER_TARGETED_MATERIAL_RISK_FAILURE
   hypothesis: >-
-    A fit-only local material-risk override can target the expensive nodes responsible for persistent
-    wrong estimates and recover H8-like task value without H8's broad 8%-11% transport-work increase.
+    Explicit causal uncertainty over the sink's last accepted state can prevent false freshness resets
+    on weak paths and recover persistent material correctness without blanket H8/H4 refresh work.
   information_set: >-
-    Own current sample, own causal predictor/cache, own last-attempt age, fit-only q90 native-change
-    tolerance and validation-fixed public path-work price. No current peer value, delivery outcome,
-    voltage audit label, audit-fit parameter or unopened source is available.
+    Own current and historical samples, own action history, public aggregate directed PRR, fit-only
+    dynamics/tolerance and only explicitly delivered delayed block feedback for feedback arms. No
+    current peer value, hidden delivery outcome, voltage audit label, audit fit or unopened source.
   parallel_factors:
     task_views: [5_minute, 15_minute]
-    targeted_mechanisms: [magnitude_only_safety, age_times_material_excess, cost_normalized_age_times_excess]
-    controls: [periodic_k4, event_joint_none, event_joint_h12, event_joint_h8, event_base_h4]
+    targeted_mechanisms: [expected_receiver_age, bounded_receiver_state_mixture, block_ack_B4, block_ack_B8]
+    controls: [periodic_k4, event_joint_none, event_joint_h12, event_joint_h8, event_base_h4, local_attempt_age_material_risk]
     fit_target: [periodic_expected_reports_and_path_work]
-    target_semantics: [all_observed_temperature_primary, common_voltage_at_least_2_4V_diagnostic]
-    metrics: [full_mse, fit_q75_q90_q95_material_age, age_weighted_excess, per_node_tail]
-    work: [reports, tx_rx_bytes, relay_hops, retries, listener_units, peak_node_tx_rx, deadline_failure]
+    target_semantics: [all_observed_temperature_primary, receiver_belief_calibration_diagnostic]
+    metrics: [full_mse, q90_age_weighted_excess, mean_material_error_age, per_node_tail, belief_calibration]
+    work: [reports, feedback_frames, tx_rx_bytes, relay_hops, retries, listener_units, peak_node_tx_rx, deadline_failure]
   matched_baseline: >-
-    Whole-arm periodic K4, joint H8/H12 and base H4 under the same diagonal receiver, tree, retry,
-    keyed outcomes and full work accounting. Never combine task from one arm with work from another.
+    Whole-arm periodic K4, joint H8/H12, base H4 and local attempt-age risk under the same diagonal
+    receiver, tree, retry, keyed outcomes and full work accounting. Never combine task and work arms.
   success: >-
-    A mechanism chosen on mechanism_select improves q90 age-weighted excess by at least 15% versus
-    periodic on both phases, preserves positive MSE and mean-age gains, is nondominated, has at least
-    6/8 positive paired seeds with bootstrap lower bound above zero, and does not exceed periodic on
-    any requested or physical work, deadline-failure or p95-latency axis.
+    A mechanism selected on mechanism_select improves q90 age-weighted excess and mean material-error
+    age by at least 15% versus periodic on both phases, is nondominated, has at least 6/8 positive paired
+    seeds with bootstrap lower bounds above zero, and does not exceed periodic on any requested or
+    physical work, deadline-failure or p95-latency axis.
   rework: >-
-    If task gain survives but a single work axis narrowly fails, diagnose which nodes or packet classes
-    create the excess before changing the mechanism. Do not retune on consumed audit outcomes.
+    If scalar belief helps but mixture or feedback does not, retain the narrow no-feedback mechanism.
+    If feedback alone helps, quantify information value versus exact amortized overhead before widening.
   rejection: >-
-    Close Intel priced reporting if all targeted variants either miss task/paired gates or reproduce
-    H8's work excess. Do not reopen scalar cap, path-price or per-packet receipt tuning.
+    Close the Intel material-correctness branch if causal receiver belief cannot beat attempt-age risk
+    or all useful variants reproduce H8 work. Do not reopen scalar cap or per-packet receipt tuning.
   maximum_pilot_cost: >-
-    One fit-and-consumed Intel matrix on existing intervals/seeds. No new dataset values, learner,
-    firmware, hardware, PPK2, LAB2 or UI.
+    One fit-and-consumed Intel matrix on existing intervals and paired seeds. No new dataset values,
+    learner, firmware, hardware, PPK2, LAB2 or UI.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -454,6 +464,7 @@ deferred_visual_demo:
     with replay/live stepping, speed/seek, dataset import, inspection, interventions and matched baselines.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-intel-material-risk-safety-factorial-v1-20260904
   - autorole-p1r-intel-freshness-health-factorial-v1-20260904
   - autorole-p1r-intel-material-error-age-diagnostic-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-information-access-development-v1-20260904
@@ -469,19 +480,19 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 331
-  expected_unique_contract_ids: 280
-  expected_verified_artifacts: 687
-  declared_unique_artifact_bytes: 446741523
+  expected_records_after_checkpoint: 332
+  expected_unique_contract_ids: 281
+  expected_verified_artifacts: 688
+  declared_unique_artifact_bytes: 464009253
 
 hard_blockers: []
 independent_work_available:
-  - intel_material_risk_safety_factorial
-  - intel_targeted_path_work_normalized_refresh
+  - intel_no_ack_receiver_belief
+  - intel_bounded_receiver_state_mixture
+  - intel_amortized_block_feedback_value
   - external_joint_task_link_source_search_after_sensorscope_stop
   - simulator_trace_schema_after_scientific_activation
 next_action: >-
-  Implement one parallel fit-only targeted material-risk matrix: magnitude safety, age-times-excess and
-  path-work-normalized age-times-excess versus periodic, joint-none, H12, H8 and base H4. Select only on
-  mechanism_select, replay consumed_audit unchanged, and close priced reporting if no whole-arm Pareto
-  candidate survives.
+  Inspect the retained Intel delivery-feedback seam, then implement one bounded paired receiver-belief
+  matrix comparing scalar expected age, a small fixed-memory mixture and paid B4/B8 block feedback.
+  Fit only on trigger-fit, select only on mechanism_select and replay consumed_audit without reselection.
