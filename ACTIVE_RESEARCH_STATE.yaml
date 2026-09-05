@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T03:05:00-07:00"
+updated_at: "2026-09-05T01:56:01-07:00"
 status: ACTIVE
-phase: P1R_RECEIVER_STATE_DELAY_CURVE
+phase: P1R_PAID_SELECTIVE_RECEIPT_DESIGN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 187a8df1e26b00bd1a409fcc75018a3afb805519
+head_at_state_update: 4c66de30627bddfa3afae09b801a032359595a66
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -18,10 +18,11 @@ active_thesis: >-
   matrix now isolates exact prior sink delivery/posterior state as a large missing information
   source: exact dynamic selection beats both H12-full and the same globally coordinated no-feedback
   teacher on MSE, q90 weighted excess, and age in every seed and chronological block. Before building
-  another feedback protocol, a closed-loop d=1/4/8 information-delay curve now tests whether that
-  value survives realistic batching delay. A two-seed pilot retained q90/MSE/age gains at d=4 but
-  reversed at d=8, motivating the frozen eight-seed matrix. Indoor LAB2 remains unopened; native-radio,
-  role, energy, firmware, hardware, deployment, and UI claims remain inactive.
+  another feedback protocol, a closed-loop d=1/4/8 information-delay curve tested whether that value
+  survives batching. D4 robustly retained 54.484% of the exact q90 gap while d8 reversed all metrics,
+  so the next route is a selective paid receipt mechanism with an effective delay no greater than
+  four ordinals. Indoor LAB2 remains unopened; native-radio, role, energy, firmware, hardware,
+  deployment, and UI claims remain inactive.
 
 operating_method:
   parallel_mechanisms: >-
@@ -35,35 +36,35 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: INTEL_EXACT_RECEIVER_STATE_CEILING_SUPPORTS_PAID_FEEDBACK_PILOT
+  status: INTEL_RECEIVER_STATE_VALUE_SURVIVES_MULTI_STEP_DELAY
   evidence:
-    id: autorole-p1r-intel-dynamic-receiver-teacher-v1-20260905
-    raw: outputs/p1r_intel/intel_dynamic_receiver_teacher_v1.json
-    raw_sha256: 5a23e410ee7b31721a4b4ad3a64656d149ee7a34845b895d85d70a89fed34025
-    size_bytes: 780101
-    execution_commit: 0068d12cf7fd2bde327fc8a8e24694ff90069ad0
-    rows: 40
+    id: autorole-p1r-intel-dynamic-receiver-delay-v1-20260905
+    raw: outputs/p1r_intel/intel_dynamic_receiver_delay_v1.json
+    raw_sha256: 73ccc7cc1cf90d832f50619baa4a59e25e5a9dbd09cd2179793ab6401eb80e85
+    size_bytes: 900268
+    execution_commit: 4c66de30627bddfa3afae09b801a032359595a66
+    rows: 48
     horizon_minutes: 5
     phase: mechanism_select
     paired_transport_seeds: 8
-  exact_dynamic_vs_h12_full:
-    mean_gains: {mse: 0.51505, q90_weighted: 0.74091, mean_age: 0.46553}
-    positive_seeds: {mse: 8, q90_weighted: 8, mean_age: 8}
-    positive_time_blocks: {mse: 21, q90_weighted: 21, mean_age: 20}
-  exact_dynamic_vs_modeled_no_feedback_dynamic:
-    mean_gains: {mse: 0.29310, q90_weighted: 0.67304, mean_age: 0.55403}
-    positive_seeds: {mse: 8, q90_weighted: 8, mean_age: 8}
-    positive_time_blocks: {mse: 21, q90_weighted: 21, mean_age: 21}
-  exact_coverage_vs_h12_full:
-    mean_gains: {mse: 0.28494, q90_weighted: 0.58198, mean_age: 0.46047}
-    positive_seeds: {mse: 8, q90_weighted: 8, mean_age: 8}
-    positive_time_blocks: {mse: 19, q90_weighted: 21, mean_age: 21}
+  delay_four_vs_modeled_no_feedback:
+    mean_gains: {mse: 0.11451, q90_weighted: 0.36670, mean_age: 0.15426}
+    positive_seeds: {mse: 8, q90_weighted: 8, mean_age: 6}
+    positive_time_blocks: {mse: 15, q90_weighted: 18, mean_age: 17}
+    q90_seed_bootstrap_95: [0.25165, 0.45629]
+    exact_q90_gap_recovery_fraction: 0.54484
+  delay_eight_vs_modeled_no_feedback:
+    mean_gains: {mse: -0.10799, q90_weighted: -0.23359, mean_age: -0.47949}
+    positive_seeds: {mse: 0, q90_weighted: 2, mean_age: 0}
+    positive_time_blocks: {mse: 5, q90_weighted: 8, mean_age: 3}
+  work_boundary_delay_four_vs_h12:
+    ratios: {tx_rx: 0.91261, listener: 0.91116, max_node_tx: 1.19262, max_node_rx: 1.06989}
   root_causes:
-    - H12 sender attempt-age diverges from sink freshness under roughly half deadline failure.
-    - Exact prior receipts add value beyond matched global current-value access and coordination.
-    - Receiver-age-first coverage is robust but global and privileged; it is a distillation target.
-    - Peak-node RX/TX can still regress, so scalar expected-work parity is not system admission.
-    - Full-decoder compute and feedback cost remain unprofiled.
+    - Receiver-state value has a finite timing window: four ordinals remain useful; eight do not.
+    - Periodic B8 and hard confirmed-age are wrong mechanisms, not evidence against selective receipts.
+    - Relay concentration worsens as stale long-path sources are rescued; peak must be separated from total work.
+    - The delay curve remains globally coordinated and feedback-free, so locality and paid work are unresolved.
+    - Full-decoder compute and native packet dynamics remain unprofiled.
 
 prior_diagnostics:
   alpha_composite: >-
@@ -107,11 +108,11 @@ fresh_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Exact receiver-state information retains at least half of its q90 value after four ordinals,
-      leaving enough delay tolerance for a selective or batched paid feedback protocol.
+      Individual delayed application receipts can condition a source-side bounded receiver belief
+      and recover at least half of the d4 shadow q90 improvement after feedback work is charged.
     smallest_test: >-
-      Run closed-loop exact-state delays d=1/4/8 against the same globally coordinated modeled
-      no-feedback teacher, H12-full and periodic-full on eight paired transport seeds.
+      Pair a paid-but-ignored receipt cost control with the same global local-score selector using
+      visible receipts, then remove global score coordination under identical semantic outcomes.
   - rank: 2
     hypothesis: >-
       Global per-step coordination, rather than receipt state alone, accounts for the remaining
@@ -128,35 +129,34 @@ ranked_hypotheses:
       tuning and pivot the task/source.
 
 current_experiment:
-  id: intel-dynamic-receiver-delay-v1
-  stage: PRE_RUN_VALIDATION
+  id: intel-paid-selective-receipt-v1
+  stage: ROOT_CAUSE_DESIGN
   information_set: >-
-    A privileged centralized selector sees same-cut global current values and exact sink deliveries
-    only through t-d, plus current root-local history. It never sees same-step outcomes or future data;
-    the actual sink decoder always scores true on-time deliveries. No physical feedback is yet charged.
+    Each source may use only its own current/history, public fit-only model and route statistics, and
+    application receipts that physically reached that source by an earlier ordinal. A matched global
+    admission ceiling may compare local scores but cannot read unreturned sink state or peer values.
   controls:
-    - periodic_k4__full
     - event_r20_joint_expected_value_h12__full
-    - modeled_no_feedback_dynamic
+    - global_local_score_paid_receipt_ignored__full
   candidates:
-    - exact_receipt_delay_d1
-    - exact_receipt_delay_d4
-    - exact_receipt_delay_d8
+    - global_local_score_delayed_receipt_visible__full
+    - distributed_local_score_delayed_receipt_visible__full
+    - distributed_delayed_receipt_with_peak_guard__full
   primary_metrics:
     - fit_q90_age_weighted_excess
     - mean_material_error_age
     - next_bin_full_field_mse_after_current_report_update
-    - exact_q90_gap_recovery_fraction
-    - forward_transport_and_per_node_work_as_context
+    - recovered_d4_q90_gap
+    - combined_forward_feedback_tx_rx_listen_retry_failure_latency
+    - combined_per_node_and_max_node_work
   maximum_pilot_cost: >-
-    Three predeclared delays, five-minute mechanism-select only, existing eight paired transport
-    seeds, no delay or policy sweep, and no physical feedback implementation in this checkpoint;
+    Four predeclared feedback mechanisms, five-minute mechanism-select only, existing eight paired
+    transport seeds, one fit-frozen threshold and one d4-or-faster visibility rule, no parameter sweep;
     no consumed audit, LAB2, learner, firmware, hardware, PPK2, or UI implementation.
   expected_decision: >-
-    A d=4 or d=8 arm supports batching only if it recovers at least half of the exact-versus-modeled
-    q90 gap with age/MSE nonincrease, at least 6/8 seeds, positive bootstrap lower bound and 14/21
-    blocks. Low-delay-only value redirects the paid pilot to selective receipts; no delayed value
-    redirects the route to no-feedback coordination or a different task.
+    First isolate receipt information as visible minus paid-ignored under matched global admission.
+    Then measure the loss from distributed access and the task-versus-peak tradeoff. Continue only if
+    a whole paid arm keeps robust q90/MSE/age value without being dominated on combined work.
 
 research_basis:
   sources:
@@ -174,6 +174,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-intel-dynamic-receiver-delay-v1-20260905
   - autorole-p1r-intel-dynamic-receiver-teacher-v1-20260905
   - autorole-p1r-intel-selector-decoder-attribution-v2-20260905
   - autorole-p1r-intel-receiver-belief-feedback-factorial-v1-20260904
@@ -185,10 +186,10 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 335
-  expected_unique_contract_ids: 284
-  expected_verified_artifacts: 691
-  declared_unique_artifact_bytes: 478627819
+  expected_records_after_checkpoint: 336
+  expected_unique_contract_ids: 285
+  expected_verified_artifacts: 692
+  declared_unique_artifact_bytes: 479528087
 
 research_queries:
   - Minimal application-receipt representation for source-local sink-freshness belief.
@@ -204,6 +205,6 @@ independent_work_available:
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Validate and commit the d=1/4/8 closed-loop delay implementation, run the frozen five-minute
-  eight-seed design matrix, independently recompute seed/block decisions, then either implement a
-  selective paid receipt mechanism within the surviving delay or pivot without waiting.
+  Reuse the exact reverse-path receipt transport and bounded receiver mixture while rejecting the old
+  hard confirmed-age and periodic B8 policies. Implement the paid ignored/visible/global/distributed/
+  peak decomposition with next-cut timing, focused causal/accounting tests and a two-seed pilot.
