@@ -38,6 +38,7 @@ UNIT_TESTS := \
 	tests/test_uwa_underground_farm_source.py \
 	tests/test_uwa_underground_farm.py \
 	tests/test_uwa_receiver_diversity.py \
+	tests/test_uk_air_london_pm25_source.py \
 	tests/test_indoor_spatial_patterns_source.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
@@ -232,6 +233,7 @@ INTEGRATION_TESTS := \
 	tests/test_causal_physical_episode.py \
 	tests/test_causal_physical_episode_guards.py \
 	tests/test_data_replay.py \
+	tests/test_uk_air_london_pm25_loader.py \
 	tests/test_indoor_spatial_patterns_loader.py \
 	tests/test_parallel_env.py \
 	tests/test_continuous_role_trajectory.py \

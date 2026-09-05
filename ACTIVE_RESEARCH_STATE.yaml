@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T12:02:00-07:00"
+updated_at: "2026-09-05T12:09:01-07:00"
 status: ACTIVE
-phase: P1R_EXTERNAL_AIR_QUALITY_SOURCE_PREFLIGHT
+phase: P1R_UK_AIR_DEVELOPMENT_MECHANISM_MATRIX
 branch: research/p1-data-semantics-20260901
-head_at_state_update: d596640fdcd1bc20ca313f9038db3b25edb346e0
+head_at_state_update: a9d23006bf91e8a4b5380257218d548a8cf4b578
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -18,10 +18,13 @@ active_thesis: >-
   at matched report count, used 2.003x the sensing of a pre-current two-node schedule while worsening
   full-decoder MSE by 40.15%. The diagonal decoder reverses that comparison, proving that estimator
   mismatch can manufacture an apparent mechanism gain. Calendar features collapsed to fixed burst on
-  Sample01 despite higher fit AUC. The next route must therefore replicate the Beijing mechanism on a
-  task-compatible independent multi-station air-quality source, while Intel selective receiver-state
-  feedback remains a separate mechanistic option. LAB2 stays unopened; native radio, energy,
-  collaboration, role necessity and deployment claims remain open.
+  Sample01 despite higher fit AUC. UK-AIR is now the task-compatible discriminator: five
+  method-consistent London stations provide 26,280 development hours with 128,146 ratified observed
+  cells, strong but imperfect spatial correlation, and a native 2023 single-station availability gap;
+  2024 remains body-unopened. The next test must compare persistence and matched minimum-sensing
+  schedules under both full and diagonal estimators before any held-year opening. Intel selective
+  receiver-state feedback remains a separate mechanistic option. LAB2 stays unopened; native radio,
+  energy, collaboration, role necessity and deployment claims remain open.
 
 operating_method:
   parallel_mechanisms: >-
@@ -212,9 +215,9 @@ ranked_hypotheses:
       The portable next-cut persistence mechanism replicates on an independent, task-compatible
       multi-station hourly PM2.5 network when its coefficients are fit only on development years.
     smallest_test: >-
-      Freeze an official OGL/US-government source, station roster and chronological development/held
-      boundary using metadata only; acquire development years first and run no/fixed/portable/calendar
-      with matched scheduled controls and a common full decoder before opening any held year.
+      On the frozen five-site UK-AIR boundary, fit on 2021, select on 2022 and replicate without
+      retuning on 2023. Run no/fixed/portable/calendar and report-matched periodic/oldest schedules
+      under the exact same full and diagonal decoders before opening 2024.
   - rank: 2
     hypothesis: >-
       Intel's exact-receipt ceiling can be localized with selective, value-triggered application
@@ -232,12 +235,12 @@ ranked_hypotheses:
       analytic detection and one local belief controller on held severity/duration blocks.
 
 current_experiment:
-  id: external-multistation-air-quality-source-readiness-v1
-  stage: SOURCE_AND_SPLIT_PREFLIGHT
+  id: uk-air-london-pm25-context-transfer-v1
+  stage: DEVELOPMENT_MECHANISM_AND_ROOT_CAUSE_MATRIX
   information_set: >-
-    Source selection may use only official metadata, licence, station identity, instrument/network
-    description and structural coverage. No proposed held-year pollutant values may be opened before
-    station roster, fit/select/held years, task, decoder, controls and decision gate are frozen.
+    At ordinal t a candidate may use only its own current ratified PM2.5 value, its own prior local
+    cache/run/age state, fit-frozen public parameters and GMT calendar. Actions affect only t+1
+    persistence. Missing current values cannot report. No 2024 value or same-cut peer value is visible.
   controls:
     - no_burst_event_schedule
     - fixed_next_cut_burst
@@ -251,16 +254,16 @@ current_experiment:
     - paired_station_and_day_intervals
     - sensing_reports_and_matched_schedule_comparison
   maximum_pilot_cost: >-
-    One official-source metadata preflight, one or two development years, and a bounded mechanism
-    matrix. Prefer selectively downloadable annual station files; do not fetch a multi-gigabyte corpus
-    or any held year before the development task is shown to be suitable.
+    Five stations x three development years x six action policies x two decoders, with one fit and
+    one bounded selection. No radio simulation, model sweep, held-year request or external corpus.
   expected_decision: >-
     Open one frozen held year only if portable state preserves at least 80% of fixed-burst gain, saves
     at least 15% sensing, beats a report-matched minimum-sensing schedule under the common full decoder,
     and has positive paired station/day intervals on development replication.
   parent_observation: >-
     Beijing proves temporal transfer within one network; Indoor shows that task mismatch and decoder
-    mismatch defeat naive cross-source generalization. A second PM2.5 network is the clean discriminator.
+    mismatch defeat naive cross-source generalization. UK-AIR supplies a task-compatible source with
+    explicit method metadata, native missingness and an untouched chronological year.
 
 research_basis:
   sources:
@@ -341,18 +344,18 @@ evidence_index:
   declared_unique_artifact_bytes: 486280377
 
 research_queries:
-  - Official UK-AIR versus US EPA AQS source suitability for a frozen external PM2.5 replication.
-  - Station roster stability, missingness, instrument changes and chronological held-year boundaries.
+  - Whether the Beijing portable state survives UK-AIR 2021-to-2023 temporal and availability shift.
+  - Whether any apparent trigger gain survives a common full decoder and report-matched schedule.
   - Selective value-triggered Intel application receipts if external-source readiness is weak.
 
 hard_blockers: []
 independent_work_available:
-  - external_air_quality_metadata_and_development_only_source_readiness
+  - uk_air_development_context_transfer_and_matched_control_matrix
   - intel_selective_receipt_design_without_new_outcome_or_held_data
   - fault_task_source_audit_without_new_scientific_run
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Compare UK-AIR and EPA AQS on licence, stable hourly PM2.5 roster, coordinates, selective download,
-  QA/missingness and a predeclared development/held-year split. Freeze one source boundary and acquire
-  development files only; do not open Indoor LAB2 or any external held year.
+  Implement the UK-AIR 2021-fit/2022-select/2023-replication matrix with full and diagonal decoders,
+  matched periodic/oldest sensing schedules, missingness-preserving denominators and paired day/station
+  diagnostics. Validate and commit the source boundary first; do not request 2024 or Indoor LAB2.

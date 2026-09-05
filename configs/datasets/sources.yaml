@@ -142,6 +142,22 @@ datasets:
         sha256: b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4
         bytes: 8192212
         destination: _downloads/beijing+multi+site+air+quality+data.zip
+  uk_air_london_pm25:
+    title: UK-AIR London Hourly PM2.5
+    root_dir: uk_air_london_pm25
+    access: deferred_selective
+    source_page: https://uk-air.defra.gov.uk/networks/network-info?view=ALN
+    rights_note: >-
+      Open Government Licence v3.0. Defra UK-AIR provides ratified hourly measurements,
+      station coordinates and monitoring-method metadata; Bureau Veritas operates the
+      Automatic London Network and NPL provides QA/QC.
+    manual_instruction: >-
+      Generic download is disabled. Use scripts/data/fetch_uk_air_london_pm25_development.py,
+      which may materialize only the five-site 2021-2023 development files pinned by
+      configs/tasks/uk_air_london_pm25_transfer_boundary.yaml. The 2024 files are a single
+      outcome-unopened year and must not be requested before a frozen one-time evaluation.
+    boundary: configs/tasks/uk_air_london_pm25_transfer_boundary.yaml
+    files: []
   freiburg_weather:
     title: Freiburg Street-Level Weather Station Network
     root_dir: freiburg_weather

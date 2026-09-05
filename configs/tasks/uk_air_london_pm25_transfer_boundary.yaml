@@ -1,0 +1,107 @@
+schema: autorole.uk_air_london_pm25_transfer_boundary
+schema_version: 1
+id: uk_air_london_pm25_transfer_boundary_v1
+date: 2026-09-05
+stage: development_source_and_schema_ready
+
+question: >-
+  Does the station-ID-free Beijing next-cut persistence mechanism retain task value and
+  sensing savings on an independent, quality-controlled multi-station hourly PM2.5 field?
+
+source:
+  catalog_id: uk_air_london_pm25
+  network_page: https://uk-air.defra.gov.uk/networks/network-info?view=ALN
+  data_archive: https://uk-air.defra.gov.uk/data/
+  licence: OGL-3.0
+  network: Automatic London Network / AURN
+  operator: Bureau Veritas
+  quality_assurance: National Physical Laboratory
+  clock: GMT hour ending
+  channel: PM2.5 particulate matter (Hourly measured)
+  canonical_unit: ugm-3 (Ref.eq)
+  current_site_method_metadata: FIDAS
+  development_values_opened: true
+  held_2024_values_opened: false
+  metadata_preflight_note: >-
+    The initial 2019-2020 seven-site screen was rejected before task fitting because the
+    annual headers exposed TEOM-FDMS/BAM method transitions. CLL2 and HORS were also removed
+    because their 2021-2023 files were not method-consistent with the five selected Ref.eq sites.
+
+sites:
+  - {id: BEX, uka_id: UKA00238, name: London Bexley, latitude: 51.466030, longitude: 0.184806, environment: suburban_background, hourly_pm25_start: 2008-02-25}
+  - {id: HRL, uka_id: UKA00472, name: London Harlington, latitude: 51.488790, longitude: -0.441614, environment: urban_industrial, hourly_pm25_start: 2008-09-16}
+  - {id: KC1, uka_id: UKA00253, name: London N. Kensington, latitude: 51.521050, longitude: -0.213419, environment: urban_background, hourly_pm25_start: 2008-12-17}
+  - {id: TED2, uka_id: UKA00572, name: London Teddington Bushy Park, latitude: 51.425286, longitude: -0.345606, environment: urban_background, hourly_pm25_start: 2013-08-09}
+  - {id: HP1, uka_id: UKA00656, name: London Honor Oak Park, latitude: 51.449674, longitude: -0.037418, environment: urban_background, hourly_pm25_start: 2019-01-01}
+
+development_files:
+  - {site: BEX, year: 2021, bytes: 970624, sha256: c39cdafbc9e0a18b84378eba9b6ad5437818a8c8d04fc23af420336c1ce0d4c0, supplied: 2022-03-31}
+  - {site: HRL, year: 2021, bytes: 1125564, sha256: aafea5bcc186a7b912d0a18ab2829b834a2a529956507e74115295a4964b54e9, supplied: 2022-04-07}
+  - {site: KC1, year: 2021, bytes: 2097257, sha256: a75ba84b719c0fc879a1c745eec5615ad1e619d8b898ffb80058426400a9836a, supplied: 2022-05-05}
+  - {site: TED2, year: 2021, bytes: 546794, sha256: 4f5f27040226759a2ea6b4f3528a88a9f08d58823b1392673e2ecf7b407dc840, supplied: 2022-03-31}
+  - {site: HP1, year: 2021, bytes: 539060, sha256: b1bb71c29633b617049d92ebe257d7c361bfebd8db225d1e68c93d3cc2028ed1, supplied: 2022-05-05}
+  - {site: BEX, year: 2022, bytes: 967924, sha256: 3d0fa317189efd6e8fd5c7fb1a8c962cf600417067c931cd2d73d6cee7def217, supplied: 2023-04-04}
+  - {site: HRL, year: 2022, bytes: 1130018, sha256: 7be5782e13e155fbf866e359456dc8b6018319e44088d8ef37998b2297e3d22b, supplied: 2023-04-18}
+  - {site: KC1, year: 2022, bytes: 2122183, sha256: f858a8a58575c542bf685518aeb52ee620deb9dd0ee38a2c6aedfac151c0a5da, supplied: 2023-05-26}
+  - {site: TED2, year: 2022, bytes: 542216, sha256: fb39bb672ff3716aaa372b8f4fa459180e5e2721f4cb789398129163e0404ee2, supplied: 2023-03-18}
+  - {site: HP1, year: 2022, bytes: 547283, sha256: 83ee583d4695116a86f3b661083ce4e2369105a7706e117dd382407a82f1d0c9, supplied: 2023-07-12}
+  - {site: BEX, year: 2023, bytes: 976447, sha256: 4f273bb5bb153c8d212562299ea9334faaee1d6102f0fd633bf4790af0dc8c5c, supplied: 2024-05-09}
+  - {site: HRL, year: 2023, bytes: 1131510, sha256: 1f72da150fbd25be8a97677f3d90c142b9e1bf1d7361c8be7d7eb8d5d0df0aa6, supplied: 2024-03-20}
+  - {site: KC1, year: 2023, bytes: 2158059, sha256: cdd3c8325695c56ab337be420ed9adc5f11c0b7e84b13810f4445f8c2175b8cf, supplied: 2024-05-22}
+  - {site: TED2, year: 2023, bytes: 464579, sha256: 6e48476da69fbf5b2d5b3cb58b9258bc108468ba4e22c414d4a9c9ac8e2c4df6, supplied: 2024-05-30}
+  - {site: HP1, year: 2023, bytes: 548036, sha256: 074ec0961a0d0b633caab24be9a88be68fcd067f5c06b3c42dd499cd8b7716df, supplied: 2024-06-29}
+
+held_files:
+  - {site: BEX, year: 2024, bytes_at_freeze: 940236, etag_at_freeze: '"e58cc-6324e86d250da"', last_modified_at_freeze: 'Wed, 09 Apr 2025 01:38:31 GMT'}
+  - {site: HRL, year: 2024, bytes_at_freeze: 1109244, etag_at_freeze: '"10ecfc-6313633c5f75d"', last_modified_at_freeze: 'Wed, 26 Mar 2025 03:12:06 GMT'}
+  - {site: KC1, year: 2024, bytes_at_freeze: 2171908, etag_at_freeze: '"212404-63408c5464d63"', last_modified_at_freeze: 'Thu, 01 May 2025 01:15:34 GMT'}
+  - {site: TED2, year: 2024, bytes_at_freeze: 477624, etag_at_freeze: '"749b8-6353723b0a872"', last_modified_at_freeze: 'Fri, 16 May 2025 01:59:58 GMT'}
+  - {site: HP1, year: 2024, bytes_at_freeze: 908769, etag_at_freeze: '"ddde1-63d774ea97e88"', last_modified_at_freeze: 'Fri, 29 Aug 2025 01:54:50 GMT'}
+
+split:
+  raw_unit: complete_site_year_before_alignment_windows_normalization_or_events
+  model_fit_year: 2021
+  mechanism_fit_year: 2022
+  development_replication_year: 2023
+  held_year: 2024
+  held_is_one_indivisible_evaluation: true
+  held_opened: false
+  no_held_year_tuning: true
+
+development_readiness:
+  hours_per_year: 8760
+  all_five_station_complete_fraction: {2021: 0.9516, 2022: 0.9381, 2023: 0.7450}
+  at_least_three_station_fraction: {2021: 1.0, 2022: 0.9999, 2023: 1.0}
+  pairwise_correlation_median: {2021: 0.917, 2022: 0.910, 2023: 0.884}
+  interpretation:
+    - station fields are strongly related but not identical
+    - TED2 has a long native 2023 availability gap that must remain missing
+    - all observed development values are ratified and use the Ref.eq unit label
+    - current site-page FIDAS metadata does not replace annual-file historical method labels
+
+acquisition_boundary:
+  generic_catalog_files_must_be_empty: true
+  development_allowed: [2021, 2022, 2023]
+  held_forbidden: [2024]
+  identity_check: exact_bytes_and_sha256_before_atomic_publish
+  default_plan_must_be_offline_and_nonwriting: true
+
+scientific_boundary:
+  primary_channel: pm25_ug_m3_reference_equivalent
+  native_clock: hourly_GMT_hour_ending
+  actor_cut: own_current_and_own_past_only_before_next_cut_persistence
+  evaluator: full_five_station_field_on_source_observed_cells
+  g_sense: official_station_latitude_longitude
+  g_radio: null
+  g_interact: node_to_logical_collector_only
+  forbidden_claims:
+    - measured_radio_packet_or_energy_behavior
+    - homogeneous_physical_instrument_transfer_beyond_the_selected_annual_files
+    - peer_to_peer_routing_or_role_necessity
+    - fresh_confirmation_before_the_2024_one_time_open
+
+next_stage:
+  - fit all normalization decoder and mechanism coefficients on 2021 only
+  - use 2022 only for bounded mechanism choice and frozen control selection
+  - require a positive no-retune 2023 development replication before opening 2024
+  - compare every adaptive arm with a matched-report pre-current minimum-sensing schedule

@@ -70,6 +70,29 @@ This document records source provenance, licenses, preprocessing semantics, and 
 Historical experiment outcomes belong in `EXPERIMENT_INDEX.jsonl`; a dataset appearing here does
 not make its retired adapter or experiment route active.
 
+### UK-AIR London hourly PM2.5
+
+Defra's [Automatic London Network](https://uk-air.defra.gov.uk/networks/network-info?view=ALN)
+publishes QA/QC hourly measurements, station coordinates and method metadata under the Open
+Government Licence v3.0. The selective AutoRole view uses five stations whose 2021--2023 annual
+files report ratified reference-equivalent PM2.5: BEX, HRL, KC1, TED2 and HP1. The files remain
+outside Git and are pinned by exact byte count and SHA-256 in
+`configs/tasks/uk_air_london_pm25_transfer_boundary.yaml`.
+
+The source preflight rejected 2019--2020 as the primary interval after annual headers exposed
+TEOM-FDMS/BAM transitions; CLL2 and HORS were also excluded from the main roster because their
+2021--2023 annual method labels were inconsistent with the selected files. The task boundary uses
+2021 for model fitting, 2022 for bounded mechanism selection, and 2023 for no-retune development
+replication. The five 2024 bodies remain unopened as one held year. UK-AIR provides no peer-radio,
+packet, route, latency, or energy trace, so coordinates define only `G_sense` and node-to-collector
+interaction.
+
+```bash
+uv run python scripts/data/fetch_uk_air_london_pm25_development.py
+uv run python scripts/data/fetch_uk_air_london_pm25_development.py --actual
+uv run python scripts/data/fetch_uk_air_london_pm25_development.py --verify-only
+```
+
 ### ChirpBox outdoor LoRa connectivity and environment
 
 Zenodo record [`5519683`](https://zenodo.org/records/5519683), DOI

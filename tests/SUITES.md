@@ -23,6 +23,12 @@ Sample00-fit/Sample01-validation versus unopened Sample02--05 LAB2 boundary. It 
 bytes and offline plan paths: it never downloads real data, opens the held deployment, or establishes
 a fresh, radio, energy, multihop, deployment, learner, role, or confirmatory claim.
 
+The UK-AIR London PM2.5 source tests freeze five method-consistent stations, 2021--2023 ratified
+development files, the GMT hour-ending clock, and an unopened 2024 year. The unit layer uses
+injected bytes and an offline plan; the integration layer parses local development files when
+installed. Neither layer requests 2024 or establishes radio, energy, deployment, role, hardware,
+firmware, UI, or fresh-confirmation evidence.
+
 The UWA underground-farm source unit test freezes three official cleaned-CSV identities and a
 development-only boundary. It uses injected bytes to verify atomic selective acquisition and an
 offline, non-writing default CLI; it does not parse source values or establish a task, packet,
