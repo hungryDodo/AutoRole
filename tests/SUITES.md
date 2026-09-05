@@ -80,6 +80,11 @@ one- versus eight-component posterior approximations, paid-visible versus paid-i
 and the exact/no-feedback receiver-state teachers. They validate only config, roster, decision and
 non-writing CLI boundaries; they never open consumed-audit data, LAB2, hardware or a learner.
 
+The Intel receiver-polling unit tests freeze a schedule-before-sense cut, separate requested sensing
+from observed reports, and replay receiver covariance/age schedules through keyed directed transport
+and the full decoder. Dynamic grants remain unpriced and admission-ineligible; the tests use only
+synthetic arrays and do not open consumed-audit data, LAB2, hardware, or a learner.
+
 The Intel freshness-health factorial unit tests cross no/H4/H8/H12 local freshness caps with and
 without the frozen path price in one consumed-data matrix. A common voltage-health mask is applied
 only by the evaluator to the same actions, transport outcomes, and predictions; selection remains
