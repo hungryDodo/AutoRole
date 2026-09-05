@@ -70,6 +70,11 @@ without the frozen path price in one consumed-data matrix. A common voltage-heal
 only by the evaluator to the same actions, transport outcomes, and predictions; selection remains
 on the raw temperature target and never opens new outcome seeds, held data, hardware, or a learner.
 
+The Intel material-risk safety tests fit magnitude, age-weighted, and static-path-work-normalized
+local overrides using only the trigger-fit interval and periodic report/path-work budgets. They lock
+own-node causal inputs, whole-arm task/work selection, frozen audit replay, and a source-free default
+runner; the matrix reuses consumed intervals and outcome seeds and makes no fresh or hardware claim.
+
 The priority-access development tests freeze the parallel 2/4/8-bit consumed-LAB1 matrix, a
 Sample00-only fidelity/work selection, matched scheduled and role controls, explicit extra-work axes,
 and a non-writing runner. They cannot convert minislots to energy/latency or open the LAB2 deployment.

@@ -1,0 +1,115 @@
+schema: autorole.intel_material_risk_safety_factorial
+schema_version: 1
+id: intel_material_risk_safety_factorial_v1
+date: "2026-09-04"
+output_json: outputs/p1r_intel/intel_material_risk_safety_factorial_v1.json
+
+question: >-
+  Can a fit-only local material-risk safety override concentrate freshness work on
+  persistently wrong, path-expensive Intel nodes and recover H8-like task value at
+  no more than periodic whole-arm network work?
+
+parent:
+  evidence_id: autorole-p1r-intel-freshness-health-factorial-v1-20260904
+  config: configs/tasks/intel_freshness_health_factorial.yaml
+  config_file_sha256: 48f2769c452dbe80a93218d4b6c0ed7ec8f2be8a553d93f81fc704549f40ebdc
+  config_canonical_sha256: 7defcccd6ca1ae723b2987ff883b440b629042629859ba82608d8810a3a93837
+  raw_result: outputs/p1r_intel/intel_freshness_health_factorial_v1.json
+  raw_sha256: dcd8f5556142109818fa5eca2eed2ff1a4b1d3e8386bde4bf5373e1e1aeaded4
+
+information:
+  actor_inputs:
+    - own_current_temperature
+    - own_last_attempt_cache
+    - own_steps_since_last_attempt
+    - fit_q90_native_change_tolerance
+    - public_static_path_work_weight
+  forbidden:
+    - current_peer_values
+    - voltage_health_view
+    - current_or_future_delivery_outcomes
+    - mechanism_select_or_audit_fitted_thresholds
+    - unopened_dataset_values
+  no_feedback_or_ack_state: true
+
+risk_fit:
+  interval: trigger_fit
+  material_tolerance: fit_q90
+  threshold_grid_quantiles: 129
+  budget_reference: periodic_k4__diagonal
+  require_requested_reports_nonincrease: true
+  require_static_expected_path_work_nonincrease: true
+  task_labels_used_for_threshold_fit: false
+  static_path_work: bidirectional_etx_divided_by_nonroot_median_floor_one
+  magnitude_formula: max_abs_current_minus_local_prediction_minus_tolerance
+  age_formula: magnitude_excess_times_steps_since_last_attempt
+  cost_normalized_formula: age_formula_divided_by_static_path_work
+
+matrix:
+  mechanisms:
+    - periodic_k4__diagonal
+    - event_r20_joint_expected_value__diagonal
+    - event_r20_joint_expected_value_h12__diagonal
+    - event_r20_joint_expected_value_h8__diagonal
+    - event_r20_attempt_h4_work_negative__diagonal
+    - event_r20_joint_material_magnitude_budgeted__diagonal
+    - event_r20_joint_material_age_budgeted__diagonal
+    - event_r20_joint_material_age_path_work_budgeted__diagonal
+  candidates:
+    - event_r20_joint_material_magnitude_budgeted__diagonal
+    - event_r20_joint_material_age_budgeted__diagonal
+    - event_r20_joint_material_age_path_work_budgeted__diagonal
+  controls:
+    - periodic_k4__diagonal
+    - event_r20_joint_expected_value__diagonal
+    - event_r20_joint_expected_value_h12__diagonal
+    - event_r20_joint_expected_value_h8__diagonal
+    - event_r20_attempt_h4_work_negative__diagonal
+  phases: [mechanism_select, consumed_audit]
+  horizons_minutes: [5, 15]
+  transport_seeds_per_phase: 8
+  expected_rows: 256
+
+target_views:
+  primary: all_observed_temperature
+  diagnostic: common_voltage_at_least_2_4V
+  health_minimum_V: 2.4
+  diagnostic_never_changes_actions_or_selection: true
+
+metric:
+  primary_tolerance: fit_q90
+  paired_block_hours: 4
+  bootstrap_replicates: 4000
+  bootstrap_seed: 20260904
+
+selection:
+  use_phase: mechanism_select
+  use_target_view: all_observed_temperature
+  candidate_qualification:
+    minimum_primary_weighted_gain_vs_periodic: 0.15
+    minimum_primary_mean_age_gain_vs_periodic: 0.0
+    minimum_full_mse_gain_vs_periodic: 0.0
+    require_all_network_work_axes_nonincrease_vs_periodic: true
+    require_deadline_failures_and_p95_nonincrease_vs_periodic: true
+    require_same_sensing_and_target_denominator: true
+    require_nondominated_across_all_matrix_arms: true
+    minimum_positive_primary_seeds_of_8: 6
+    require_positive_primary_bootstrap_lower_95: true
+  choice_order:
+    - requested_network_reports
+    - tx_bytes
+    - rx_bytes
+    - primary_material_cost
+    - mechanism_id
+  no_consumed_audit_reselection: true
+
+decision:
+  audit_repeats_frozen_candidate_criteria: true
+  horizons_are_independent: true
+  close_priced_reporting_if_no_candidate_passes: true
+
+limits:
+  consumed_intel_intervals_and_existing_transport_seeds_only: true
+  aggregate_iid_link_sensitivity_not_native_packet_trace: true
+  no_fresh_learner_role_energy_firmware_hardware_deployment_or_ui_claim: true
+  numerical_threads: 1
