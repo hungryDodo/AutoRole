@@ -334,6 +334,7 @@ def run_receiver_belief_mechanism(
             "maximum_source_deadline_failure_rate"
         ],
         "p95_censored_latency_us": forward["p95_censored_latency_us"],
+        "transport_action_sha256": forward["transport_action_sha256"],
         "listener_opportunity_units": (
             int(forward["listener_opportunity_units"]) + scheduled_feedback
         ),

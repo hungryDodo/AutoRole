@@ -375,6 +375,10 @@ def test_block_feedback_is_paid_delayed_and_joined_with_forward_work() -> None:
     assert network["requested_network_reports"] == (
         network["measurement_requested_network_reports"] + 17
     )
+    assert network["transport_action_sha256"] == network["forward"][
+        "transport_action_sha256"
+    ]
+    assert len(network["transport_action_sha256"]) == 64
     assert block.summary["receiver_belief"]["feedback_updates_applied"] > 0
     assert block.summary["boundaries"][
         "block_feedback_visible_no_earlier_than_next_ordinal"
