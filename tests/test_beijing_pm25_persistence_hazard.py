@@ -5,7 +5,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from autorole.data.beijing_pm25_active_access import AccessCondition
+from autorole.data.beijing_pm25_active_access import AccessCondition, run_active_access_arm
 from autorole.data.beijing_pm25_hybrid_sampling import freeze_hybrid_actions
 from autorole.data.beijing_pm25_loss import LossSpec
 from autorole.data.beijing_pm25_persistence_hazard import (
@@ -13,8 +13,10 @@ from autorole.data.beijing_pm25_persistence_hazard import (
     PersistenceHazardModel,
     _auc,
     fit_persistence_hazard,
+    freeze_future_next_report_oracle,
     freeze_hazard_actions,
     run_hazard_arm,
+    run_persistence_oracle_arm,
 )
 
 from test_beijing_pm25_hybrid_sampling import _graph, _model, _trace, _trigger
@@ -118,6 +120,70 @@ def test_hazard_has_periodic_floor_and_no_implicit_bootstrap_lease() -> None:
     for position, step in enumerate(actions.steps[1:], start=1):
         periodic = {node for node in range(12) if (position + node) % 4 == 0}
         assert periodic <= set(step.active)
+
+
+def test_future_report_oracle_preserves_reports_and_removes_only_wasted_wakes() -> None:
+    trace, trigger, _, _, _ = _fitted()
+    fixed = freeze_hybrid_actions(
+        trace, trigger, _graph(), trace.timestamps[90], trace.timestamps[150],
+        policy="local_burst1", threshold_scale=0.2,
+    )
+    oracle = freeze_future_next_report_oracle(trace, trigger, fixed)
+    assert not oracle.admission_eligible and oracle.privileged
+    assert tuple(step.measurements for step in oracle.steps) == tuple(
+        step.measurements for step in fixed.steps
+    )
+    assert all(set(left.active) <= set(right.active) for left, right in zip(oracle.steps, fixed.steps))
+    assert sum(len(step.active) for step in oracle.steps) < sum(len(step.active) for step in fixed.steps)
+
+
+def test_future_report_oracle_is_an_ineligible_same_cut_ceiling() -> None:
+    trace, trigger, _, _, _ = _fitted()
+    fixed = freeze_hybrid_actions(
+        trace, trigger, _graph(), trace.timestamps[90], trace.timestamps[150],
+        policy="local_burst1", threshold_scale=0.2,
+    )
+    oracle = freeze_future_next_report_oracle(trace, trigger, fixed)
+    position = next(
+        offset for offset, step in enumerate(fixed.steps[2:-1], start=2)
+        if step.silent and step.silent[0] not in {
+            node for node in range(12) if (offset + node) % 4 == 0
+        }
+    )
+    node = fixed.steps[position].silent[0]
+    values = trace.values.copy()
+    values[fixed.steps[position].current_index, node] = 1.0e6
+    values.setflags(write=False)
+    changed_fixed = freeze_hybrid_actions(
+        replace(trace, values=values), trigger, _graph(),
+        trace.timestamps[90], trace.timestamps[150],
+        policy="local_burst1", threshold_scale=0.2,
+    )
+    changed = freeze_future_next_report_oracle(replace(trace, values=values), trigger, changed_fixed)
+    assert node not in oracle.steps[position].active
+    assert node in changed.steps[position].active
+
+
+def test_future_report_oracle_received_only_replays_fixed_measurements_exactly() -> None:
+    trace, trigger, _, _, _ = _fitted()
+    fixed = freeze_hybrid_actions(
+        trace, trigger, _graph(), trace.timestamps[90], trace.timestamps[150],
+        policy="local_burst1", threshold_scale=0.2,
+    )
+    oracle = freeze_future_next_report_oracle(trace, trigger, fixed)
+    condition = AccessCondition("dedicated", LossSpec(0.9, 1))
+    oracle_row, _ = run_persistence_oracle_arm(
+        trace, _model(), trigger, oracle, condition, "received_only",
+        transport_seed=7, outcome_namespace="oracle-test-v1",
+    )
+    source_row, _ = run_active_access_arm(
+        trace, _model(), trigger, fixed, condition, "received_only",
+        transport_seed=7, outcome_namespace="oracle-test-v1",
+    )
+    assert oracle_row["full_field_mse"] == source_row["full_field_mse"]
+    assert oracle_row["measurement_frames_requested"] == source_row["measurement_frames_requested"]
+    assert oracle_row["sensing_attempts"] < source_row["sensing_attempts"]
+    assert oracle_row["admission_eligible"] is False
 
 
 def test_probability_cutoff_is_inclusive_and_not_swept() -> None:

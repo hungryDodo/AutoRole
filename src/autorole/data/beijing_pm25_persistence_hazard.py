@@ -106,6 +106,32 @@ class HazardActionTrace:
             raise ValueError("invalid Beijing hazard action trace")
 
 
+@dataclass(frozen=True)
+class PersistenceOracleTrace:
+    policy: str
+    kind: str
+    threshold_scale: float
+    steps: tuple[ActiveStep, ...]
+    action_sha256: str
+    source_action_sha256: str
+    privileged: bool = True
+    admission_eligible: bool = False
+
+    def __post_init__(self) -> None:
+        if (
+            self.policy != "future_next_report_oracle"
+            or self.kind != "event"
+            or not math.isfinite(self.threshold_scale)
+            or self.threshold_scale <= 0
+            or len(self.steps) < 2
+            or len(self.action_sha256) != 64
+            or len(self.source_action_sha256) != 64
+            or not self.privileged
+            or self.admission_eligible
+        ):
+            raise ValueError("invalid Beijing persistence oracle trace")
+
+
 def _auc(labels: np.ndarray, probabilities: np.ndarray) -> float:
     order = np.argsort(probabilities, kind="stable")
     ranks = np.empty(len(order), dtype=float)
@@ -303,6 +329,67 @@ def freeze_hazard_actions(
     )
 
 
+def freeze_future_next_report_oracle(
+    trace: BeijingPM25Trace,
+    trigger: SharedTrigger,
+    source_actions,
+) -> PersistenceOracleTrace:
+    """Keep only fixed-burst wakes whose current sample will really report.
+
+    The current measurement set is consulted before constructing the active
+    roster, so this is an explicitly privileged action-space ceiling.
+    """
+
+    if (
+        getattr(source_actions, "policy", None) != "local_burst1"
+        or getattr(source_actions, "kind", None) != "event"
+        or not getattr(source_actions, "admission_eligible", False)
+        or len(getattr(source_actions, "action_sha256", "")) != 64
+    ):
+        raise ValueError("future-report oracle requires a legal local-burst1 trace")
+    threshold = trigger.thresholds[0.25] * float(source_actions.threshold_scale)
+    cache = np.full(12, np.nan)
+    rows = []
+    for position, source in enumerate(source_actions.steps):
+        if source.position != position:
+            raise ValueError("future-report oracle source trace is not contiguous")
+        if position == 0:
+            active = tuple(range(12))
+        else:
+            periodic = {node for node in range(12) if (position + node) % 4 == 0}
+            active = tuple(sorted(periodic | set(source.measurements)))
+        observed, current = trace.observed[source.current_index], trace.values[source.current_index]
+        available = tuple(node for node in active if observed[node])
+        statuses = tuple(node for node in active if not observed[node])
+        measurements, silent = [], []
+        for node in available:
+            if position == 0 or not math.isfinite(cache[node]):
+                measurements.append(node)
+                continue
+            center = cache[node] * trigger.weight + trigger.bias
+            score = (current[node] - center) ** 2 / trigger.residual_variance
+            (measurements if score >= threshold else silent).append(node)
+        row = ActiveStep(
+            position, source.current_index, source.target_index, active,
+            tuple(measurements), statuses, tuple(silent), False,
+        )
+        if row.measurements != source.measurements:
+            raise AssertionError("future-report oracle did not preserve fixed-burst reports")
+        rows.append(row)
+        if measurements:
+            selected = np.asarray(measurements, dtype=np.int64)
+            cache[selected] = current[selected]
+    frozen = tuple(rows)
+    policy = "future_next_report_oracle"
+    digest = _action_digest(
+        policy, float(source_actions.threshold_scale), source_actions.action_sha256, frozen,
+    )
+    return PersistenceOracleTrace(
+        policy, "event", float(source_actions.threshold_scale), frozen,
+        digest, source_actions.action_sha256,
+    )
+
+
 def run_hazard_arm(
     trace: BeijingPM25Trace,
     forecast: ForecastModel,
@@ -328,8 +415,32 @@ def run_hazard_arm(
     return row, days
 
 
+def run_persistence_oracle_arm(
+    trace: BeijingPM25Trace,
+    forecast: ForecastModel,
+    trigger: SharedTrigger,
+    actions: PersistenceOracleTrace,
+    condition: AccessCondition,
+    decoder: str,
+    *,
+    transport_seed: int,
+    outcome_namespace: str,
+) -> tuple[dict[str, object], list[float]]:
+    row, days = run_active_access_arm(
+        trace, forecast, trigger, actions, condition, decoder,
+        transport_seed=transport_seed, outcome_namespace=outcome_namespace,
+    )
+    row.update({
+        "source_action_sha256": actions.source_action_sha256,
+        "privileged": True,
+        "admission_eligible": False,
+    })
+    return row, days
+
+
 __all__ = [
     "HAZARD_MODES", "PROBABILITY_CUTOFF", "RUN_CAP", "HazardActionTrace",
-    "PersistenceHazardModel", "fit_persistence_hazard", "freeze_hazard_actions",
-    "run_hazard_arm",
+    "PersistenceHazardModel", "PersistenceOracleTrace", "fit_persistence_hazard",
+    "freeze_future_next_report_oracle", "freeze_hazard_actions", "run_hazard_arm",
+    "run_persistence_oracle_arm",
 ]
