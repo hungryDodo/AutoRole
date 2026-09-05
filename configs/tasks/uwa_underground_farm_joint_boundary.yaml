@@ -27,6 +27,17 @@ source:
     /dev/null solely to establish reachability and exact byte counts; no bytes were persisted or
     decoded before this boundary.
 
+documentation_evidence:
+  files:
+    - {file_id: 56061954, filename: UWAfarm5dec2018_EDA.Rmd, bytes: 7214, sha256: cd3a20e714b9f4d1f983a710be9b52d8385c9cc588fdd261de8bc14ce6614d68}
+    - {file_id: 56061958, filename: UWAfarm15jul2019_MD.Rmd, bytes: 5199, sha256: 6df4d8f628961ff15b01259616192f0a0f882ad3d3b9f0b1e655c13524fab8a1}
+    - {file_id: 56061960, filename: UWAfarm15jul2019_EDA.Rmd, bytes: 7725, sha256: 0b93ff35b41a15bdbc438e7d333f04c98f1d451f4ce96635e6a3c4c0d3270e59}
+  semantic_facts:
+    - two co-located tower receivers are oriented approximately 120 degrees apart
+    - transmitters are transmit-only and use regular schedules with random timing variation
+    - station 4 has a documented packet-id reset
+    - stations 1-4 have four physical sensors and station 5 has eight
+
 development_files:
   - name: logger_clean
     file_id: 56061949
@@ -87,3 +98,13 @@ next_stage:
   - verify exact byte count and compute one SHA-256 per raw file
   - freeze the hashes and an atomic selective acquisition adapter before parsing CSV content
   - perform a schema-only profile before defining any model policy or metric
+
+readiness_profile:
+  output_json: outputs/p1r_uwa/uwa_joint_source_readiness_v1.json
+  admit_station_packet_join_if:
+    valid_receiver2_channel_rows_have_measurement_payload: true
+    common_public_packet_keys_at_least: 30000
+    common_packet_payload_exact_rate: 1.0
+    exact_station_roster: [1, 2, 3, 4, 5]
+  stable_sensor_identity_requires_exactly_24_station_port_pairs: true
+  full_radio_prr_requires_transmitter_attempt_or_double_miss_observation: true

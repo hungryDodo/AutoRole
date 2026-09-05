@@ -28,6 +28,11 @@ development-only boundary. It uses injected bytes to verify atomic selective acq
 offline, non-writing default CLI; it does not parse source values or establish a task, packet,
 topology, energy, deployment, role, hardware, or confirmatory claim.
 
+The UWA underground-farm parser tests freeze exact cleaned-CSV schemas, packet-reset segmentation,
+cross-receiver public packet identity, payload equality and source-free readiness CLI behavior on
+fixtures. They do not treat packet-ID gaps as radio loss or establish a stable 24-sensor roster,
+absolute PRR, energy, multihop, deployment, role, hardware, or confirmatory claim.
+
 The Indoor Spatial Patterns loader integration test uses synthetic MAT-v5 and XLSX fixtures to lock
 the observed 13-column schema, MATLAB column-major order, exact timestamp workbook layout, published
 coordinates, and fail-closed schema drift. It does not open local source files or any held outcomes.
