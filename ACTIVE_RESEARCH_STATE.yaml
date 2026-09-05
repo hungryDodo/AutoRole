@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T07:31:00-07:00"
+updated_at: "2026-09-05T08:18:00-07:00"
 status: ACTIVE
 phase: P1R_NATIVE_LINK_AND_LOCAL_DEPLOYMENT_BRIDGE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 665382a6decf69ac0885b55d4401038b4a8824f2
+head_at_state_update: 3da9c4570782971cd80eaf11a13229fd9ce533b1
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -14,11 +14,12 @@ active_goal: >-
 active_thesis: >-
   Beijing remains the strongest fresh temporal event-reporting result but lacks native radio;
   ChirpBox has native link dynamics but its tested causal K4 reconstruction mechanisms failed.
-  UWA now supplies a defensible station-level bridge: 42,857 packet identities join two real receivers
-  with exact payload agreement across five transmitters. The next experiment isolates whether persistent
-  single-receiver selection can adapt to observed temporal receiver reversals, using paid dual-listen
-  probes as a separate work axis. Environmental reporting is added only after link adaptation survives;
-  24-sensor stability, complete PRR, energy, role necessity and deployment remain unsupported.
+  UWA supplied a defensible station-level bridge, but a causal paid-probe controller lost to fixed
+  receiver controls after replacing the hidden union-event clock with an observable scheduled-update
+  proxy. The current route therefore seeks a co-located environmental-task and native network-fault
+  signal, beginning with already-opened SensorScope Genepi development data. The smallest next study
+  must distinguish genuine event/fault adaptation from static-source saturation before any held
+  deployment is opened. Complete PRR, energy, role necessity and deployment remain unsupported.
 
 operating_method:
   parallel_mechanisms: >-
@@ -32,26 +33,29 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: ADMIT_UWA_STATION_PACKET_JOIN_FOR_BOUNDED_DEVELOPMENT
+  status: STOP_UWA_RECEIVER_ROLE_UNDER_OBSERVABLE_SCHEDULE_PROXY
   evidence:
-    id: autorole-p1r-uwa-joint-source-readiness-v1-20260905
-    raw: outputs/p1r_uwa/uwa_joint_source_readiness_v1.json
-    raw_sha256: a7704c8b39b2515df52488fbfc8beba6efc8917fa49a09354f703cca4f122b76
-    size_bytes: 4913
-    execution_commit: 665382a6decf69ac0885b55d4401038b4a8824f2
-  readiness:
-    receiver1_packets: 163200
-    receiver2_valid_packets: 46882
-    common_packet_keys: 42857
-    exact_payload_rate: 1.0
-    union_observed_packets: 50733
-    receiver1_only: 3851
-    receiver2_only: 4025
-    unknown_double_miss_or_nontransmission: 5670
+    id: autorole-p1r-uwa-receiver-diversity-root-cause-v1-20260905
+    raw: outputs/p1r_uwa/uwa_receiver_diversity_root_cause_v1.json
+    raw_sha256: e7814367c79b457bb39f93528eddad8bd35a9477c419bfafdb0f397e2ac9370e
+    size_bytes: 212854
+    execution_commit: 3da9c4570782971cd80eaf11a13229fd9ce533b1
+  result:
+    scheduled_update_opportunities: 56403
+    development_audit_opportunities: 14102
+    selected_probe: {horizon: 16, probe_window: 8, extra_active_slot_budget: 0.065}
+    success_delta_vs_selected_static: -4
+    failure_reduction_vs_selected_static: -0.026846
+    conditional_failure_reduction_vs_selected_static: -0.043011
+    active_slot_overhead: 883
+    success_delta_vs_strongest_fixed_receiver1: -27
+    information_value_vs_identical_probe_masked: -10
+    hidden_union_clock_success_delta_vs_static: 20
+    hidden_union_clock_failure_reduction: 0.215054
   boundaries:
-    - Join uses station, documented reset segment and packet ID, never cross-receiver timestamps.
-    - Packet gaps cannot distinguish double loss from transmitter downtime, so absolute PRR is unsupported.
-    - Twenty-five station-port labels were observed around station-4 reconfiguration; use station-level tasks.
+    - Double-unavailable packet IDs remain unknown loss-or-nontransmission, never labelled radio loss.
+    - The illegal union-clock diagnostic is evaluator-only and cannot support admission.
+    - The scheduled-update proxy is not a measured receiver-listen energy trace.
 
 prior_diagnostics:
   receiver_h12_covariance_pilot: >-
@@ -160,57 +164,55 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Persistent single-receiver selection can adapt to the strong temporal reversals observed at
-      stations 1 and 4 while keeping average active receiver slots close to one.
+      SensorScope's co-located environmental and monitoring streams may expose event/fault regimes
+      where the useful reporting set changes causally, unlike the static-saturated receiver tasks.
     smallest_test: >-
-      Compare fit-static, causal failure-switch, paid periodic dual-listen probes and a two-listener
-      past-only ceiling on a frozen 50/25/25 packet-order split for all five stations.
+      Audit the already-opened Genepi join and existing evidence, define an exact prior-only fault/event
+      label, then compare periodic/static, analytic state-space and one bounded adaptive control on
+      chronological development splits without opening Grand St. Bernard.
   - rank: 2
     hypothesis: >-
-      Soil state or local measurement change explains part of receiver reversal and can couple
-      event-value reporting to receiver activation without using current hidden link outcomes.
+      UWA soil/environment state may predict receiver changes even though receiver-only probes failed,
+      supporting a narrow environment-to-link diagnostic rather than a persistent receiver role.
     smallest_test: >-
-      Only after rank 1 passes, cross event reporting and receiver choice in a matched factorial and
-      test whether the interaction exceeds either mechanism alone.
+      Use only prior station payload and public clock to forecast next receiver disagreement on the
+      existing development split; stop if it cannot beat strong season/time and static controls.
   - rank: 3
     hypothesis: >-
-      If single-receiver adaptation is static-saturated, the remaining value may be environmental
-      reporting or route-change detection rather than receiver diversity.
+      If native co-located sources remain static-saturated, the defensible contribution is a narrower
+      event-reporting mechanism with explicit synthetic-link sensitivity, not a role claim.
     smallest_test: >-
-      Close the link arm, then test UWA station-level event reporting or ChirpBox route-change labels
-      with a new causal task rather than reopening failed current-matrix mechanisms.
+      Reuse Beijing or Intel only after freezing the full estimator and transport boundary; compare a
+      direct adaptive controller to the strongest matched static/analytic whole-arm reference.
 
 current_experiment:
-  id: uwa-receiver-diversity-root-cause-v1
-  stage: DEVELOPMENT_MECHANISM_FREEZE
+  id: sensorscope-native-event-fault-task-discovery-v1
+  stage: EXISTING_EVIDENCE_AND_SOURCE_BOUNDARY_AUDIT
   information_set: >-
-    Before each station's packet, legal arms see only station ID, packet ordinal, fit parameters and
-    outcomes from receivers that were previously active. The same packet's outcomes, unchosen receiver
-    outcomes, sensor payload and future are hidden until after action. Evaluation is explicitly
-    conditional on at least one receiver having logged the packet.
+    Only previously observed Genepi environmental and monitoring records, public station identity and
+    fit-only parameters may drive an action. Current hidden station availability, current task truth,
+    future records and held Grand St. Bernard values remain evaluator-only.
   controls:
-    - per_station_fit_static_single_receiver
-    - always_receiver_1_and_always_receiver_2
-    - both_receivers_active_upper_envelope
+    - matched_periodic_reporting
+    - fit_static_reporter_set
+    - causal_missing_aware_state_space_control
   candidates:
-    - failure_switch_single_receiver
-    - periodic_paid_dual_probe_then_single_receiver
-    - change_triggered_paid_dual_probe
+    - one_bounded_prior_only_event_fault_controller_if_opportunity_exists
   primary_metrics:
-    - conditional_packet_reception_and_failure_reduction
-    - active_receiver_slots_and_dual_probe_rate
-    - per_station_and_contiguous_block_effects
-    - switches_and_recovery_after_receiver_reversal
+    - full_and_unreported_field_error
+    - failure_regime_error_and_recovery_time
+    - reports_bytes_listen_and_switching_work
+    - per_station_and_contiguous_time_block_support
   maximum_pilot_cost: >-
-    One deterministic pass over 50,733 union-observed packets, a small predeclared probe/window grid
-    selected only on the middle quarter, and one final-quarter development audit. No new source bytes.
+    Reuse only already-opened Genepi members, one chronological fit/select/audit pass, at most three
+    distinct mechanisms and no open-ended sweep. Do not fetch or decode held Grand St. Bernard values.
   expected_decision: >-
-    Continue only if a causal candidate lowers failure at useful receiver-slot cost with positive
-    station/block support; otherwise classify the task as static-saturated and pivot.
+    Continue only if a real prior-observable event/fault state changes the useful reporter set and a
+    causal mechanism beats strong controls across blocks at matched work; otherwise close this source.
   parent_observation: >-
-    Beijing has robust task adaptation without native radio, while ChirpBox has native topology but
-    unstable forecastable task state. A source that measures sensing and radio on the same physical
-    nodes is the most direct way to identify whether their interaction is real.
+    UWA receiver rankings changed, but strong fixed reception and the absence of an observable attempt
+    clock left no transferable causal role gain. Genepi is the next lowest-cost place to test whether
+    co-located environmental and network-monitoring state creates a real adaptive task.
 
 research_basis:
   sources:
@@ -241,6 +243,8 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-uwa-receiver-diversity-root-cause-v1-20260905
+  - autorole-p1r-uwa-joint-source-readiness-v1-20260905
   - autorole-p1r-chirpbox-bounded-rework-v2-20260905
   - autorole-p1r-chirpbox-active-monitoring-root-cause-v1-20260905
   - autorole-p1r-beijing-pm25-loss-fresh-v1-20260905
@@ -261,10 +265,10 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 345
-  expected_unique_contract_ids: 293
-  expected_verified_artifacts: 701
-  declared_unique_artifact_bytes: 483716805
+  expected_records_after_checkpoint: 346
+  expected_unique_contract_ids: 294
+  expected_verified_artifacts: 702
+  declared_unique_artifact_bytes: 483929659
 
 research_queries:
   - Native chronological packet replay for event-triggered estimation with retries.
@@ -273,13 +277,13 @@ research_queries:
 
 hard_blockers: []
 independent_work_available:
-  - uwa_receiver_diversity_root_cause
-  - uwa_environment_link_factorial_after_link_signal
-  - chirpbox_route_change_detection_if_uwa_link_rejected
-  - external_source_readiness_without_opening_LAB2
+  - sensorscope_existing_evidence_and_genepi_task_audit
+  - uwa_environment_to_link_diagnostic_if_sensorscope_rejects
+  - beijing_or_intel_narrow_event_reporting_fallback
+  - external_source_readiness_without_opening_any_held_values
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Freeze and implement the UWA receiver-diversity split, causal information cut, active-listener
-  accounting, static/failure-switch/dual-probe matrix and contiguous-block gate; run all mechanisms
-  together, diagnose temporal reversals, then decide whether to add the environmental interaction.
+  Locate all existing SensorScope code, source boundaries and indexed evidence; verify the already-opened
+  Genepi meteo/monitor join without reading held Grand St. Bernard values, then define the smallest
+  non-duplicate event/fault opportunity diagnostic before implementing or running another mechanism.

@@ -7,10 +7,11 @@ trainable weights.
 
 The autonomous continuation is active. Beijing provides robust fresh temporal event-reporting evidence
 but only synthetic aggregate loss, while ChirpBox showed native link opportunity that the tested causal
-matrix-reconstruction mechanisms could not forecast. The current route uses the UWA underground-farm
-source: five transmitters and two real receivers have 42,857 payload-identical joined packets, enabling
-a bounded receiver-diversity study. It remains development-only and conditional on at least one receiver
-seeing a packet; it is not yet absolute PRR, deployment, role, energy or hardware evidence. The exact
+matrix-reconstruction mechanisms could not forecast. UWA then joined 42,857 payload-identical packets
+across two real receivers, but its causal dual-listen controller lost to strong fixed controls once the
+evaluator's hidden union clock was removed. That negative result closes receiver-role promotion on this
+source and redirects the next bounded study toward co-located environmental and network-fault state.
+These routes remain development-only; no deployment, role, energy or hardware claim follows. The exact
 boundary and next discriminator live in the active research state.
 
 ## Start here
