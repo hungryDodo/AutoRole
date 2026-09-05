@@ -35,6 +35,9 @@ on synthetic fields. They neither open source files nor establish a development 
 energy claim, deployment transfer, role necessity, fresh confirmation, firmware, hardware, or UI.
 The adjacent experiment tests freeze the 2021-fit/2022-select/2023-replicate matrix, exact canonical
 configuration, paired-day comparison seam, and offline non-writing runner using fixtures only.
+The UK-AIR event-value tests freeze fit-derived integer sensing budgets, pre-current periodic and
+covariance schedules, MSE/MAE block pairing, trimmed sensitivity and an external 24-hour PM2.5
+regime split on synthetic fields. They do not open 2024 or establish a system or health claim.
 
 The UWA underground-farm source unit test freezes three official cleaned-CSV identities and a
 development-only boundary. It uses injected bytes to verify atomic selective acquisition and an

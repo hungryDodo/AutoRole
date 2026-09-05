@@ -30,6 +30,12 @@ POLICIES = (
     "scheduled_oldest1",
     "scheduled_covariance1",
 )
+FRONTIER_SCHEDULES = (
+    "scheduled_fit_sensing_periodic",
+    "scheduled_fit_sensing_covariance",
+)
+CONTEXT_DERIVED_POLICIES = ("portable_report_all_sensed",)
+ALL_POLICIES = (*POLICIES, *FRONTIER_SCHEDULES, *CONTEXT_DERIVED_POLICIES)
 DECODERS = ("full", "diagonal")
 
 
@@ -45,7 +51,7 @@ class UKAirActionTrace:
 
     def __post_init__(self) -> None:
         if (
-            self.policy not in POLICIES
+            self.policy not in ALL_POLICIES
             or self.reports.ndim != 2
             or self.sensing_requested.shape != self.reports.shape
             or self.reports.dtype != np.bool_
@@ -63,7 +69,7 @@ class UKAirActionTrace:
         ):
             raise ValueError("invalid UK-AIR action trace")
         is_schedule = self.policy.startswith("scheduled_")
-        is_context = self.policy in CONTEXT_GROUPS
+        is_context = self.policy in (*CONTEXT_GROUPS, *CONTEXT_DERIVED_POLICIES)
         if is_schedule != (self.threshold is None) or is_context != (
             self.context_model_sha256 is not None and self.context_cutoff is not None
         ):
@@ -77,12 +83,25 @@ class UKAirDecode:
     summary: Mapping[str, object]
     post_squared_error: np.ndarray
     pre_squared_error: np.ndarray
+    post_predictions: np.ndarray
+    pre_predictions: np.ndarray
 
     def __post_init__(self) -> None:
-        if self.post_squared_error.shape != self.pre_squared_error.shape:
+        if (
+            self.post_squared_error.shape != self.pre_squared_error.shape
+            or self.post_predictions.shape != self.post_squared_error.shape
+            or self.pre_predictions.shape != self.post_squared_error.shape
+            or not np.all(np.isfinite(self.post_predictions))
+            or not np.all(np.isfinite(self.pre_predictions))
+        ):
             raise ValueError("UK-AIR decode error arrays differ")
-        self.post_squared_error.setflags(write=False)
-        self.pre_squared_error.setflags(write=False)
+        for array in (
+            self.post_squared_error,
+            self.pre_squared_error,
+            self.post_predictions,
+            self.pre_predictions,
+        ):
+            array.setflags(write=False)
         object.__setattr__(self, "summary", MappingProxyType(dict(self.summary)))
 
 
@@ -346,10 +365,13 @@ def decode_trace(
     )
     pre = np.full((len(source) - 1, field.node_count), np.nan)
     post = np.full_like(pre, np.nan)
+    pre_predictions = np.empty_like(pre)
+    post_predictions = np.empty_like(pre)
     for step in range(len(source)):
         if step:
             state = field.predict_mean(state)
             covariance = field.predict_covariance(covariance, diagonal=diagonal)
+            pre_predictions[step - 1] = state
             pre[step - 1, mask[step]] = (state[mask[step]] - source[step, mask[step]]) ** 2
         nodes = np.flatnonzero(trace.reports[step])
         if len(nodes):
@@ -357,6 +379,7 @@ def decode_trace(
                 state, covariance, nodes, source[step, nodes], field
             )
         if step:
+            post_predictions[step - 1] = state
             post[step - 1, mask[step]] = (state[mask[step]] - source[step, mask[step]]) ** 2
     valid = mask[1:]
     report_mask = trace.reports[1:] & valid
@@ -396,11 +419,14 @@ def decode_trace(
         "node_n": node_n.tolist(),
         "blocks": blocks,
     }
-    return UKAirDecode(summary, post, pre)
+    return UKAirDecode(summary, post, pre, post_predictions, pre_predictions)
 
 
 __all__ = [
+    "ALL_POLICIES",
+    "CONTEXT_DERIVED_POLICIES",
     "DECODERS",
+    "FRONTIER_SCHEDULES",
     "POLICIES",
     "UKAirActionTrace",
     "UKAirDecode",
