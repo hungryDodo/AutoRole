@@ -79,40 +79,55 @@ def _receiver_rates(rows) -> Mapping[str, object]:
     return result
 
 
+def _global_static_receiver(rows) -> Mapping[int, int]:
+    receiver1 = sum(row.receiver1_seen for values in rows.values() for row in values)
+    receiver2 = sum(row.receiver2_seen for values in rows.values() for row in values)
+    selected = 1 if receiver1 >= receiver2 else 2
+    return {station: selected for station in rows}
+
+
 def _run_controls(
-    audit, static_receivers, selected: PolicyResult, *, block_packets: int,
+    audit, fit_static, selected_static, selected_global, selected: PolicyResult, *, block_packets: int,
 ) -> tuple[dict[str, PolicyResult], PolicyResult]:
     period = int(selected.probe_period or 0)
     window = int(selected.probe_window or 0)
     controls = {
         "fit_static": simulate_policy(
-            audit, static_receivers, policy_id="fit_static", mode="static",
+            audit, fit_static, policy_id="fit_static", mode="static",
+            block_packets=block_packets, admission_eligible=False,
+        ),
+        "mechanism_select_static": simulate_policy(
+            audit, selected_static, policy_id="mechanism_select_static", mode="static",
+            block_packets=block_packets, admission_eligible=False,
+        ),
+        "mechanism_select_global_static": simulate_policy(
+            audit, selected_global, policy_id="mechanism_select_global_static", mode="static",
             block_packets=block_packets, admission_eligible=False,
         ),
         "always_receiver_1": simulate_policy(
-            audit, static_receivers, policy_id="always_receiver_1", mode="always_receiver_1",
+            audit, selected_static, policy_id="always_receiver_1", mode="always_receiver_1",
             block_packets=block_packets, admission_eligible=False,
         ),
         "always_receiver_2": simulate_policy(
-            audit, static_receivers, policy_id="always_receiver_2", mode="always_receiver_2",
+            audit, selected_static, policy_id="always_receiver_2", mode="always_receiver_2",
             block_packets=block_packets, admission_eligible=False,
         ),
         "failure_switch": simulate_policy(
-            audit, static_receivers, policy_id="failure_switch", mode="failure_switch",
+            audit, selected_static, policy_id="failure_switch", mode="failure_switch",
             block_packets=block_packets, admission_eligible=False,
         ),
         "matched_probe_information_masked": simulate_policy(
-            audit, static_receivers, policy_id="matched_probe_information_masked",
+            audit, selected_static, policy_id="matched_probe_information_masked",
             mode="periodic_probe_masked", probe_period=period, probe_window=window,
             block_packets=block_packets, admission_eligible=False,
         ),
         "both_receivers": simulate_policy(
-            audit, static_receivers, policy_id="both_receivers", mode="both_receivers",
+            audit, selected_static, policy_id="both_receivers", mode="both_receivers",
             block_packets=block_packets, admission_eligible=False,
         ),
     }
     candidate = simulate_policy(
-        audit, static_receivers, policy_id="scheduled_clock_periodic_probe_adaptive",
+        audit, selected_static, policy_id="scheduled_clock_periodic_probe_adaptive",
         mode="periodic_probe_adaptive", probe_period=period, probe_window=window,
         block_packets=block_packets, admission_eligible=False,
     )
@@ -126,43 +141,55 @@ def run_experiment(source: JointLoad, config: Mapping[str, object]) -> dict[str,
     block_packets = int(mechanism["block_packets"])
     opportunities = build_scheduled_update_proxy(source)
     phases = split_opportunities(opportunities)
-    static_receivers = fit_static_receivers(phases.fit)
+    fit_static = fit_static_receivers(phases.fit)
+    selected_static = fit_static_receivers(phases.mechanism_select)
+    selected_global = _global_static_receiver(phases.mechanism_select)
     selected, selection_table = select_periodic_policy(
-        phases.mechanism_select, static_receivers,
+        phases.mechanism_select, selected_static,
         periods=tuple(mechanism["probe_periods"]),
         windows=tuple(mechanism["probe_windows"]),
         maximum_extra_fraction=float(mechanism["maximum_extra_active_receiver_fraction"]),
         block_packets=block_packets, admission_eligible=False,
     )
     controls, candidate = _run_controls(
-        phases.development_audit, static_receivers, selected, block_packets=block_packets,
+        phases.development_audit, fit_static, selected_static, selected_global, selected,
+        block_packets=block_packets,
     )
-    reference = controls["fit_static"]
+    reference = controls["mechanism_select_static"]
     masked = controls["matched_probe_information_masked"]
     versus_reference = paired_comparison(candidate, reference)
     versus_masked = paired_comparison(candidate, masked)
+    fixed_control_names = (
+        "fit_static", "mechanism_select_static", "mechanism_select_global_static",
+        "always_receiver_1", "always_receiver_2",
+    )
+    strongest_fixed_name = max(
+        fixed_control_names, key=lambda name: (controls[name].metrics["successes"], name),
+    )
+    strongest_fixed = controls[strongest_fixed_name]
+    versus_strongest_fixed = paired_comparison(candidate, strongest_fixed)
 
     hidden_select_rows = filter_recoverable(phases.mechanism_select)
     hidden_audit_rows = filter_recoverable(phases.development_audit)
     hidden_selected, hidden_table = select_periodic_policy(
-        hidden_select_rows, static_receivers,
+        hidden_select_rows, selected_static,
         periods=tuple(mechanism["probe_periods"]),
         windows=tuple(mechanism["probe_windows"]),
         maximum_extra_fraction=float(mechanism["maximum_extra_active_receiver_fraction"]),
         block_packets=block_packets, admission_eligible=False,
     )
     hidden_reference = simulate_policy(
-        hidden_audit_rows, static_receivers, policy_id="hidden_union_clock_fit_static",
+        hidden_audit_rows, selected_static, policy_id="hidden_union_clock_selected_static",
         mode="static", block_packets=block_packets, admission_eligible=False,
     )
     hidden_masked = simulate_policy(
-        hidden_audit_rows, static_receivers, policy_id="hidden_union_clock_probe_masked",
+        hidden_audit_rows, selected_static, policy_id="hidden_union_clock_probe_masked",
         mode="periodic_probe_masked", probe_period=hidden_selected.probe_period,
         probe_window=hidden_selected.probe_window, block_packets=block_packets,
         admission_eligible=False,
     )
     hidden_candidate = simulate_policy(
-        hidden_audit_rows, static_receivers, policy_id="hidden_union_clock_probe_adaptive",
+        hidden_audit_rows, selected_static, policy_id="hidden_union_clock_probe_adaptive",
         mode="periodic_probe_adaptive", probe_period=hidden_selected.probe_period,
         probe_window=hidden_selected.probe_window, block_packets=block_packets,
         admission_eligible=False,
@@ -175,8 +202,8 @@ def run_experiment(source: JointLoad, config: Mapping[str, object]) -> dict[str,
         "development_audit": _receiver_rates(phases.development_audit),
     }
     reversed_stations = [
-        station for station in static_receivers
-        if static_receivers[station]
+        station for station in fit_static
+        if fit_static[station]
         != phase_receiver_rates["development_audit"][str(station)]["hindsight_better_receiver"]
     ]
 
@@ -191,6 +218,9 @@ def run_experiment(source: JointLoad, config: Mapping[str, object]) -> dict[str,
             >= float(gate["minimum_conditional_failure_reduction"])
         ),
         "adaptive_beats_matched_information_masked": int(versus_masked["success_delta"]) > 0,
+        "adaptive_beats_every_predeclared_fixed_control": (
+            int(versus_strongest_fixed["success_delta"]) > 0
+        ),
         "probe_budget_met": (
             candidate.metrics["dual_probe_rate"]
             <= float(mechanism["maximum_extra_active_receiver_fraction"]) + 1.0e-12
@@ -205,7 +235,7 @@ def run_experiment(source: JointLoad, config: Mapping[str, object]) -> dict[str,
     }
     passed = all(checks.values())
     counts = {
-        name: {str(station): len(getattr(phases, name)[station]) for station in static_receivers}
+        name: {str(station): len(getattr(phases, name)[station]) for station in fit_static}
         for name in ("fit", "mechanism_select", "development_audit")
     }
     return {
@@ -225,7 +255,11 @@ def run_experiment(source: JointLoad, config: Mapping[str, object]) -> dict[str,
         },
         "schedule_fit_profile": packet_interval_profile(source.receiver1, phases.fit),
         "receiver_rates_by_phase_and_station": phase_receiver_rates,
-        "fit_static_receiver_by_station": {str(key): value for key, value in static_receivers.items()},
+        "fit_static_receiver_by_station": {str(key): value for key, value in fit_static.items()},
+        "mechanism_select_static_receiver_by_station": {
+            str(key): value for key, value in selected_static.items()
+        },
+        "mechanism_select_global_receiver": selected_global[1],
         "mechanism_selection": {
             "selected_period": selected.probe_period,
             "selected_window": selected.probe_window,
@@ -235,7 +269,10 @@ def run_experiment(source: JointLoad, config: Mapping[str, object]) -> dict[str,
         "audit": {
             "controls": {name: _policy_row(value) for name, value in controls.items()},
             "candidate": _policy_row(candidate),
-            "candidate_versus_fit_static": versus_reference,
+            "primary_reference": "mechanism_select_static",
+            "strongest_predeclared_fixed_control": strongest_fixed_name,
+            "candidate_versus_primary_reference": versus_reference,
+            "candidate_versus_strongest_fixed_control": versus_strongest_fixed,
             "candidate_versus_information_masked": versus_masked,
         },
         "hidden_union_clock_diagnostic": {
@@ -252,7 +289,8 @@ def run_experiment(source: JointLoad, config: Mapping[str, object]) -> dict[str,
         },
         "root_cause": {
             "receiver_ranking_reversed_between_fit_and_audit_stations": reversed_stations,
-            "scheduled_clock_candidate_success_delta_vs_static": versus_reference["success_delta"],
+            "scheduled_clock_candidate_success_delta_vs_primary_static": versus_reference["success_delta"],
+            "scheduled_clock_candidate_success_delta_vs_strongest_fixed": versus_strongest_fixed["success_delta"],
             "scheduled_clock_information_value_success_delta_vs_masked": versus_masked["success_delta"],
             "hidden_union_clock_success_delta_vs_static": hidden_comparison["success_delta"],
             "hidden_union_clock_information_value_success_delta_vs_masked": paired_comparison(

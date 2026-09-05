@@ -52,6 +52,8 @@ mechanism:
   block_packets: 256
   controls:
     - fit_static
+    - mechanism_select_static
+    - mechanism_select_global_static
     - always_receiver_1
     - always_receiver_2
     - failure_switch
@@ -64,6 +66,7 @@ gate:
   minimum_failure_reduction: 0.15
   minimum_conditional_failure_reduction: 0.15
   require_adaptive_gain_over_information_masked: true
+  require_adaptive_gain_over_every_predeclared_fixed_control: true
   minimum_nonworse_stations: 4
   require_more_positive_than_negative_blocks: true
   require_probe_budget: true
