@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T04:28:00-07:00"
+updated_at: "2026-09-05T05:55:00-07:00"
 status: ACTIVE
-phase: P1R_RECEIVER_POLLING_MSE_REPAIR
+phase: P1R_CROSS_SOURCE_TASK_PIVOT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: c16fec2e1414710acb447000690ab63c74aeb3c8
+head_at_state_update: 59df72c2fd767f853627b906a96f2b3af2babd27
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -29,9 +29,13 @@ active_thesis: >-
   attempts. The eight-seed result confirms that receiver-age/covariance polling robustly improves
   q90 weighted error-age and mean age by 47.4%/46.8% versus H12 while using only 25.5% as many
   sensing attempts. It also confirms the blocking tradeoff: MSE is 11.8% worse and unpriced forward
-  TX/RX is 10.9% higher. The exact arm is rejected before downstream-grant work. The next bounded
-  repair uses H12 as a hard stale-state threshold and covariance value otherwise, directly targeting
-  the MSE failure rather than tuning a continuous mixture. Indoor LAB2 remains unopened;
+  TX/RX is 10.9% higher. A predeclared two-seed H12-hard-age repair retained the tail gain but did
+  not improve aggregate MSE over the age-first arm, so selector-only repair and downstream-grant
+  work are closed. Existing Indoor LAB1 evidence independently shows the same structural boundary:
+  on Sample01 at five minutes, pre-sense exact-covariance scheduling improves post-update MSE by
+  26.98% over periodic with one-third the minimum sensing of current-value access, but improves the
+  fixed pre-update target by only 4.54%. The route is therefore pivoting to a new task/deployment
+  opportunity rather than tuning Intel selectors. Indoor LAB2 remains unopened;
   native-radio, role, energy, firmware, hardware, deployment, and UI claims remain inactive.
 
 operating_method:
@@ -71,6 +75,11 @@ latest_decision:
     - Full-decoder compute and native packet dynamics remain unprofiled.
 
 prior_diagnostics:
+  receiver_h12_covariance_pilot: >-
+    STOP after the predeclared two seeds. The hard-age/covariance arm retained about 80.8% of the
+    age-first q90 gap and averaged only about 3.8% worse MSE than H12, but it did not improve
+    aggregate MSE over the pure age-first arm. The expansion condition failed, so no eight-seed
+    scale-up or grant implementation is warranted.
   alpha_composite: >-
     STOP: fit-exact local/risk convex mixtures saved 8%-9% transport work but did not improve the
     task robustly over eight seeds; do not tune alpha.
@@ -106,6 +115,9 @@ broader_evidence:
       - Absolute RMSE improvement was 0.00745 C, below the 0.00908 C repeatability proxy.
       - Minimum sensing was 3.077 times a scheduled reference; no system Pareto claim follows.
       - Fifteen-minute temperature and five-minute humidity did not transfer robustly.
+      - Sample01 five-minute pre-sense exact-covariance scheduling improved post-update MSE by
+        26.984% over periodic but pre-update MSE by only 4.543%, independently reproducing the
+        sensing-versus-current-information boundary seen on Intel.
     held_boundary: Sample02-Sample05 LAB2 values remain unopened.
 
 fresh_source_boundary:
@@ -119,18 +131,18 @@ fresh_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Exact sink state can assign a small reporter-role set before current sensing, removing the
-      need to broadcast a dense posterior and reducing sensing by roughly three quarters.
+      A task with native abrupt events, faults, or deployment transitions may offer legitimate
+      adaptive value that smooth report-only field reconstruction does not.
     smallest_test: >-
-      Run the frozen K3/K4 and lease1/2/4 receiver-polling matrix over all eight existing design
-      seeds, with periodic/static/covariance controls and exact full-decoder replay.
+      Perform a metadata/structure-only readiness check on the strongest unopened multi-deployment
+      source, then run one development-only analytic opportunity pilot before any held split opens.
   - rank: 2
     hypothesis: >-
-      A causal downstream reporter grant can preserve the lease1 polling signal after reverse-path
-      TX/RX/listening/failure/latency are charged, possibly with lease2 amortization.
+      Receiver-driven pre-sense scheduling is a real low-sensing Pareto mechanism, but its value is
+      primarily post-update reconstruction rather than prediction and may transfer across sources.
     smallest_test: >-
-      Only after the eight-seed ceiling passes, add exact reverse-path role grants and compare
-      unpriced, cost-only, lossy-visible and preinstalled-periodic controls on identical tapes.
+      Reuse the existing Indoor LAB1 scheduled-reference rows for cross-source attribution; do not
+      build another selector or open LAB2 unless a later whole-arm mechanism clears the task gate.
   - rank: 3
     hypothesis: >-
       Intel report-only estimation cannot support a deployable system claim once receiver state,
@@ -140,40 +152,32 @@ ranked_hypotheses:
       development-only external-source opportunity pilot before opening any held deployment.
 
 current_experiment:
-  id: intel-receiver-h12-covariance-polling-pilot-v1
-  stage: ROOT_CAUSE_RESEARCHED_READY_FOR_TWO_SEED_PILOT
+  id: external-multideployment-task-readiness-v1
+  stage: SOURCE_AND_TASK_SELECTION
   information_set: >-
-    The sink scheduler may use only exact on-time deliveries, receiver covariance, and receiver age
-    through the previous ordinal plus the fit-frozen model and public tree. It must lock the remote
-    sensing schedule before seeing current remote values or availability. Same-step outcomes affect
-    only the next ordinal; consumed audit and LAB2 remain forbidden.
+    Inspect only source metadata, licenses, archive structure, and development units. Do not decode
+    a held deployment, reuse consumed audit for model selection, or synthesize packet outcomes as
+    native evidence. Any pilot must split deployment/time/event units before windows and fitting.
   controls:
-    - event_r20_joint_expected_value_h12__full
-    - periodic_k4__full
-    - polling_periodic_k4_l1
-    - polling_receiver_covariance_k4_l1
-    - polling_receiver_age_covariance_k4_l1
+    - static_or_periodic_matched_budget
+    - strongest_task_specific_analytic_control
   candidates:
-    - polling_receiver_h12_covariance_k4_l1
+    - one_bounded_event_or_fault_aware_mechanism_after_readiness
   primary_metrics:
-    - fit_q90_age_weighted_excess
-    - mean_material_error_age
-    - next_bin_full_field_mse_after_current_report_update
-    - requested_sensing_attempts_and_missing_scheduled_attempts
-    - role_updates_transitions_and_dwell
-    - forward_transport_work_failure_latency_and_peak_node_load
+    - task_opportunity_ceiling
+    - full_field_or_event_detection_quality
+    - sensing_reporting_and_failure_work
+    - held_deployment_legality
   maximum_pilot_cost: >-
-    First two existing design seeds at five minutes. Expand the one predeclared selector to all
-    eight existing seeds only if it improves MSE over pure receiver-age polling while retaining
-    at least 80 percent of that arm's q90 improvement versus H12.
+    One structure-only source preflight and one development-only pilot. No held deployment,
+    hardware, learner, broad sweep, or confirmatory run.
   expected_decision: >-
-    Determine whether an inherited H12 hard-staleness guard plus covariance marginal selection can
-    repair the 11.8% MSE loss without erasing the robust q90/age and sensing benefit. A failure closes
-    selector-only receiver-polling repair; a pass is still only an unpriced-grant ceiling.
+    Select the next route only if the source has a legal split and a strong analytic opportunity
+    ceiling on the intended task. Otherwise reject it cheaply and inspect the next ranked source.
   parent_observation: >-
-    The full eight-seed K4/lease1 result improved q90/age by 47.4%/46.8% and cut sensing 74.5%, but
-    MSE worsened 11.8% and forward TX/RX rose 10.9%. Age-first versus covariance-only improved all
-    three task metrics, so age matters, but its unconstrained lexicographic priority is too strong.
+    Intel and Indoor both show that choosing before sensing saves work but loses current local
+    information; rearranging age/covariance priorities cannot recover that information. Smooth
+    report-only field reconstruction is therefore a poor place to keep tuning the same mechanism.
 
 research_basis:
   sources:
@@ -228,13 +232,14 @@ research_queries:
 
 hard_blockers: []
 independent_work_available:
-  - receiver_polling_eight_seed_design_matrix
-  - paid_downstream_grant_only_if_polling_ceiling_passes
+  - external_multideployment_source_structure_preflight
+  - development_only_task_opportunity_pilot
   - task_b_fault_recovery_root_cause_if_factorization_fails
   - external_source_readiness_without_opening_LAB2
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Add one receiver_h12_covariance mode whose frozen key is (receiver_age>=12, covariance marginal,
-  receiver_age, canonical node), verify the schedule-before-sense boundary on synthetic tests, and
-  run a two-seed five-minute mechanism-select pilot. Expand only if it meets the stated repair rule.
+  Compare unopened-source metadata and archive structure, starting with SensorScope and the already
+  acquired LWSNDR development trace. Freeze one task/source boundary with the highest expected
+  information gain, then run a minimal analytic ceiling and matched baseline pilot without opening
+  Indoor LAB2 or any confirmatory split.
