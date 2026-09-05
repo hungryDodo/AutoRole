@@ -1,0 +1,108 @@
+schema: autorole.indoor_spatial_patterns_context_transfer
+schema_version: 1
+id: indoor_spatial_patterns_context_transfer_v1
+date: "2026-09-05"
+output_json: outputs/p1r_indoor/indoor_spatial_patterns_context_transfer_v1.json
+
+question: >-
+  Does the station-ID-free local persistence state that transferred across Beijing years also
+  compress one-step event persistence on Indoor LAB1, and does it survive matched scheduled controls?
+
+source:
+  boundary: configs/tasks/indoor_spatial_patterns_transfer_boundary.yaml
+  boundary_sha256: 59b48963fd0e32c036ac904b157d4a216bf2de0f56afe67bc8a7c7e7d0f00b39
+  fit_campaign: Sample00
+  consumed_replication_campaign: Sample01
+  held_deployment: [Sample02, Sample03, Sample04, Sample05]
+  held_opened: false
+  channel: temperature_c
+  view: five_minute
+  native_rows_per_bin: 30
+
+parent_diagnostic:
+  result: outputs/p1r_indoor/indoor_spatial_patterns_information_access_development_v1.json
+  sha256: 1948d348805dacdfd117f9d9c55222a4d3d820d07a1ec1c0af3df43cdc384c7e
+  status: INDOOR_CURRENT_DEADLINE_EVENT_SIGNAL__PREDICTIVE_PRACTICAL_AND_SYSTEM_GATES_FAIL
+
+split:
+  field_model: Sample00_first_half
+  trigger_and_context_fit: Sample00_middle_quarter
+  mechanism_selection: Sample00_final_quarter
+  consumed_replication: Sample01_complete
+  split_before_binning_fitting_or_labels: true
+
+event:
+  base_schedule: two_or_three_nodes_per_five_steps_periodic_rotation
+  fixed_persistence: every_event_report_keeps_only_its_sender_awake_for_next_ordinal
+  learned_persistence: current_report_features_may_keep_only_its_sender_awake_for_next_ordinal
+  target_fixed_burst_report_rate: 0.20
+  action_cut: current_local_value_and_prior_local_state_before_next_ordinal_lease
+
+features:
+  groups: [portable_local_state, portable_plus_calendar]
+  portable_local_state:
+    - log_event_severity
+    - signed_sqrt_event_severity
+    - prior_report_run
+    - intervening_nonreport_age
+    - current_normalized_value
+    - last_reported_normalized_value
+  calendar: [hour_sin, hour_cos, day_of_year_sin, day_of_year_cos]
+  forbidden: [station_identity, peer_current, future_value, held_value, transport_outcome]
+  ridge: 0.05
+
+calibration:
+  fit_range: Sample00_middle_quarter
+  maximum_sensing_ratio_to_fixed_burst_per_day_block: 0.85
+  day_block_steps: 288
+  candidate_score_quantiles: 100
+  paired_block_bootstrap_samples: 4000
+  paired_block_bootstrap_seed: 2026090501
+
+matrix:
+  phases: [mechanism_selection, consumed_replication]
+  actions:
+    - periodic_event_no_burst
+    - fixed_burst1
+    - portable_local_state
+    - portable_plus_calendar
+    - scheduled_periodic2
+    - scheduled_oldest2
+    - scheduled_periodic3
+    - scheduled_oldest3
+  decoders: [full, diagonal]
+  expected_rows: 32
+  scheduled_controls_are_pre_current_and_sense_only_reported_nodes: true
+  reliable_direct_collector_task_diagnostic: true
+
+decision:
+  primary_candidate: portable_local_state
+  minimum_fraction_of_fixed_burst_gain: 0.80
+  maximum_sensing_ratio_to_fixed_burst: 0.85
+  minimum_positive_day_fraction_vs_no_burst: 0.6666666666666666
+  require_daily_bootstrap_lower_above_zero: true
+  require_both_decoders_and_both_phases: true
+  matched_schedule_root_cause: >-
+    On consumed Sample01, compare portable with scheduled periodic2 and oldest2 because each makes
+    two pre-current reports per step, the nearest fixed legal budget to the pilot's report rate.
+  matched_schedule_selected_on: Sample00_final_quarter_separately_per_decoder
+  no_held_open_on_failure: true
+  on_pass: INDOOR_PORTABLE_CONTEXT_TRANSFER_RETAINED_FOR_HELD_REVIEW
+  on_failure: INDOOR_PORTABLE_CONTEXT_TRANSFER_REJECTED_ON_CONSUMED_LAB1
+
+literature_basis:
+  - title: Stochastic Event-triggered Sensor Schedule for Remote State Estimation
+    url: https://arxiv.org/abs/1402.0599
+    use: distinguish own-observation open-loop triggering from receiver-feedback scheduling
+    non_transferable_assumptions: linear Gaussian plant, stochastic trigger, ideal channel
+  - title: Data-driven communication for state estimation with sensor networks
+    doi: 10.1016/j.automatica.2012.02.028
+    use: local data-dependent communication under an explicit communication-rate constraint
+    non_transferable_assumptions: linear dynamics and local full-rate estimators
+
+limits:
+  development_only_consumed_LAB1: true
+  Sample01_is_consumed_not_fresh: true
+  LAB2_values_must_remain_unopened: true
+  calendar_failure_cannot_be_recalibrated_on_Sample01: true
+  no_transport_loss_airtime_energy_role_collaboration_learner_firmware_hardware_deployment_or_ui_claim: true

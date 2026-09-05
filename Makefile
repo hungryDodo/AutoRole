@@ -47,6 +47,7 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_patterns_current_voi.py \
 	tests/test_indoor_spatial_patterns_information_access.py \
 	tests/test_indoor_spatial_patterns_information_access_development.py \
+	tests/test_indoor_spatial_patterns_context_transfer.py \
 	tests/test_indoor_spatial_patterns_priority_access_development.py \
 	tests/test_indoor_spatial_patterns_active_role_development.py \
 	tests/test_indoor_spatial_patterns_development.py \

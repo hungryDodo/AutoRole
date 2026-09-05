@@ -76,6 +76,13 @@ causal locality, variable-delivery denominators and separated abstract slot/fram
 The paired development tests freeze the three consumed-LAB1 cells, derive the smallest qualifying
 hash width from both declared phases, and keep dry execution source- and write-free.
 
+The Indoor context-transfer tests freeze the station-ID-free local-state features inherited from
+the Beijing diagnostic, next-cut one-step persistence, Sample00-only fitting, Sample01 consumed
+replication, matched two-node pre-current schedules, and a source-free runner. They are a LAB1
+root-cause test only: failure cannot be tuned on Sample01 or used to open LAB2, and success would
+still establish no transport, energy, role, collaboration, firmware, hardware, deployment, or UI
+claim.
+
 The Intel material-error-age unit tests define a fit-only continuous-temperature tolerance, reset
 consecutive error age at missing target gaps, keep the global availability-age arm diagnostic-only,
 and pair task and work rows across already-consumed transport seeds. They do not open a new source,
