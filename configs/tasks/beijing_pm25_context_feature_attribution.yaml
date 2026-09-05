@@ -1,0 +1,104 @@
+schema: autorole.beijing_pm25_context_feature_attribution
+schema_version: 1
+id: beijing_pm25_context_feature_attribution_v1
+date: "2026-09-05"
+output_json: outputs/p1r_beijing/beijing_pm25_context_feature_attribution_v1.json
+
+question: >-
+  Is the replicated contextual wake gain carried by portable local dynamics, calendar context,
+  station identity, or their combination?
+
+parent:
+  result: outputs/p1r_beijing/beijing_pm25_task_value_replication_v1.json
+  sha256: 635412fecbfe6fbe5b0df4189efb88aaf96ce093e571db87290f07b614da9ab7
+  decision: BEIJING_TASK_VALUE_TRIGGER_REPLICATED
+  threshold_scale: 0.3631426426418069
+  sensing_graph_sha256: 444c6bf13c40e95caa893a65e1e540f92e02dfb36d9010c3afec845a825e6247
+  full_context_model_sha256: 74fe0e0be3cec8220ccc649c6f3af16a55f6af5cd73f00b951200b5a35b4110d
+  full_context_cutoff: 0.3962204610626899
+
+source:
+  dataset_id: beijing_air_quality
+  archive_relative_to_data_root: beijing_air_quality/_downloads/beijing+multi+site+air+quality+data.zip
+  model_fit: ["2013-03-01T00:00:00", "2014-03-01T00:00:00"]
+  mechanism_fit: ["2014-03-01T00:00:00", "2014-09-01T00:00:00"]
+  mechanism_select: ["2014-09-01T00:00:00", "2015-03-01T00:00:00"]
+  consumed_audit: ["2015-03-01T00:00:00", "2016-03-01T00:00:00"]
+  fresh_evaluation: ["2016-03-01T00:00:00", "2017-03-01T00:00:00"]
+  consumed_audit_reopened: true
+  fresh_evaluation_reopened: false
+
+task:
+  target: one_hour_ahead_normalized_pm25_at_every_observed_target_station
+  model: train_fitted_full_VAR1_Kalman
+  event_trigger_rate: 0.25
+  pm25_quantum_ug_m3: 0.1
+  local_cut: current_local_event_changes_only_own_next_ordinal_activity
+
+model:
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 1.0e-6
+
+feature_attribution:
+  fit_range: mechanism_fit
+  source_policy: local_burst1
+  ridge: 0.05
+  groups: [portable_local_state, portable_plus_calendar, portable_plus_station, full_context]
+  portable_local_state: [log_event_severity, signed_sqrt_event_severity, prior_report_run, intervening_nonreport_age, current_normalized_pm25, last_reported_normalized_pm25]
+  calendar: [hour_sin, hour_cos, day_of_year_sin, day_of_year_cos]
+  station_identity: station_0_to_10_one_hot
+  selection_or_audit_fit: false
+
+calibration:
+  range: mechanism_fit
+  sensing_ratio_cap_per_block: 0.85
+  block_steps: 672
+  candidate_score_quantiles: 100
+  selection_or_audit_recalibration: false
+
+matrix:
+  ranges: [mechanism_select, consumed_audit]
+  action_families: [periodic3_event_no_burst, local_burst1_fixed, portable_local_state_wake, portable_plus_calendar_wake, portable_plus_station_wake, contextual_report_wake]
+  decoders: [received_only, naive_silence]
+  expected_rows_per_range: 96
+  expected_rows_total: 192
+
+transport:
+  evidence_class: aggregate_iid_direct_star_not_native_radio
+  attempt_success_probability: 0.9
+  maximum_retries: 1
+  transport_seeds: [2026090501, 2026090502, 2026090503, 2026090504, 2026090505, 2026090506, 2026090507, 2026090508]
+  outcome_namespace: beijing_pm25_task_value_trigger_v1
+  reuse_parent_semantic_outcomes: true
+  frame_overhead_bytes: 9
+  measurement_payload_bytes: 2
+  status_payload_bytes: 1
+  ack_frame_bytes: 4
+
+decision:
+  feature_group_preference: [portable_local_state, portable_plus_calendar, portable_plus_station, full_context]
+  minimum_fraction_of_fixed_burst_gain: 0.8
+  maximum_sensing_ratio_to_fixed_burst: 0.85
+  minimum_positive_transport_seeds: 6
+  minimum_positive_days_fraction: 0.6666666666666666
+  require_seed_and_daily_bootstrap_lower_above_zero: true
+  require_every_seed_work_not_above_fixed_burst: true
+  require_both_decoders_and_both_ranges: true
+
+literature_basis:
+  - title: Stochastic Event-triggered Sensor Schedule for Remote State Estimation
+    url: https://arxiv.org/abs/1402.0599
+    use: distinguish local-observation open-loop triggers from feedback-based closed-loop triggers
+    non_transferable_assumptions: linear Gaussian system, stochastic trigger, ideal channel
+  - title: Data-driven communication for state estimation with sensor networks
+    doi: 10.1016/j.automatica.2012.02.028
+    use: motivate local data-dependent communication under an explicit communication-rate constraint
+    non_transferable_assumptions: linear system and local full-rate state estimators
+
+limits:
+  mechanism_select_and_already_consumed_audit_only: true
+  no_fresh_year_reopen: true
+  no_new_task_value_model_or_threshold_sweep: true
+  naive_silence_is_approximate_not_exact_mmse: true
+  no_native_radio_airtime_energy_role_collaboration_learner_firmware_hardware_deployment_or_ui_claim: true
