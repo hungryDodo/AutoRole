@@ -41,6 +41,7 @@ def test_fit_model_freezes_q7_and_static_priority_parameters() -> None:
     assert model.q7_scale.shape == (13,)
     assert model.static_gain.shape == (13, 13)
     assert model.priority_weight.shape == (13,)
+    assert model.priority_codec.upper_scale > model.priority_codec.lower_scale > 0
     assert len(model.fit_static_nodes) == 8
     assert np.all(model.q7_scale > 0)
     assert not model.q7_scale.flags.writeable
@@ -54,6 +55,9 @@ def test_fit_model_freezes_q7_and_static_priority_parameters() -> None:
     ("role_policy", "report_policy"),
     [
         ("persistent_covariance", "local_voi"),
+        ("persistent_covariance", "local_voi_timer2"),
+        ("persistent_covariance", "local_voi_timer4"),
+        ("persistent_covariance", "local_voi_timer8"),
         ("covariance_no_hysteresis", "local_voi"),
         ("periodic_rotation", "local_voi"),
         ("fit_static", "local_voi"),
@@ -163,6 +167,27 @@ def test_q7_sync_is_bounded_and_local_state_does_not_require_peer_updates() -> N
         len(values) - 1
     ) * 8
     assert "no_radio_latency_energy" in result.summary["claim_boundary"]
+
+
+def test_timer_policy_records_explicit_priority_access_work() -> None:
+    values, _, spec, model = _inputs()
+    trace = build_active_role_trace(
+        values,
+        model,
+        spec,
+        role_policy="persistent_covariance",
+        report_policy="local_voi_timer4",
+    )
+    result = decode_active_role_trace(values, model, spec, trace, block_steps=24).summary
+    assert result["priority_evaluations"] == (len(values) - 1) * 8
+    assert result["priority_timer_elapsed_minislots"] > 0
+    assert result["priority_timer_listening_node_minislots"] > result[
+        "priority_timer_elapsed_minislots"
+    ]
+    assert result["priority_bucket_ties"] > 0
+    assert result["priority_grant_frames"] == result["steady_reports"]
+    assert result["priority_grant_frame_bytes"] == result["steady_reports"] * 10
+    assert result["priority_grant_rx_frame_bytes"] > result["priority_grant_frame_bytes"]
 
 
 def test_trace_tampering_fails_closed() -> None:

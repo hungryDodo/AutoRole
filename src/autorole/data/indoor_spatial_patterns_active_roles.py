@@ -13,6 +13,11 @@ from typing import Mapping
 
 import numpy as np
 
+from autorole.data.indoor_spatial_patterns_priority_access import (
+    PriorityCodec,
+    fit_priority_codec,
+    select_priority_timer,
+)
 from autorole.data.indoor_spatial_patterns_reporting import FieldModel, information_nodes
 
 
@@ -22,7 +27,14 @@ ROLE_POLICIES = (
     "periodic_rotation",
     "fit_static",
 )
-REPORT_POLICIES = ("local_voi", "periodic", "oldest")
+REPORT_POLICIES = (
+    "local_voi",
+    "local_voi_timer2",
+    "local_voi_timer4",
+    "local_voi_timer8",
+    "periodic",
+    "oldest",
+)
 
 
 @dataclass(frozen=True)
@@ -66,6 +78,7 @@ class ActiveRoleModel:
     q7_scale: np.ndarray
     static_gain: np.ndarray
     priority_weight: np.ndarray
+    priority_codec: PriorityCodec
     fit_static_nodes: tuple[int, ...]
 
     def __post_init__(self) -> None:
@@ -99,6 +112,11 @@ class ActiveRoleTrace:
     sync_state_q7: np.ndarray
     role_replacements: int
     q7_saturations: int
+    priority_timer_elapsed_minislots: int
+    priority_timer_listening_node_minislots: int
+    priority_bucket_ties: int
+    priority_saturations: int
+    priority_grant_receptions: int
     trace_sha256: str
 
     def __post_init__(self) -> None:
@@ -119,6 +137,14 @@ class ActiveRoleTrace:
             or np.any(self.sync_state_q7[~self.sync_mask] != 0)
             or self.role_replacements < 0
             or not 0 <= self.q7_saturations <= int(self.sync_mask.sum())
+            or min(
+                self.priority_timer_elapsed_minislots,
+                self.priority_timer_listening_node_minislots,
+                self.priority_bucket_ties,
+                self.priority_saturations,
+                self.priority_grant_receptions,
+            )
+            < 0
         ):
             raise ValueError("Indoor active-role trace is invalid")
         if self.trace_sha256 != _trace_sha(self):
@@ -158,7 +184,9 @@ def fit_active_role_model(
     gain = spec.gain_damping * field.initial_covariance / denominator[None, :]
     weight = np.sum(gain * gain, axis=0)
     static_nodes = information_nodes(field, spec.active_count)
-    return ActiveRoleModel(field, scale, gain, weight, static_nodes)
+    predicted = field.mean + field.alpha * (source[:-1] - field.mean)
+    priority_codec = fit_priority_codec((source[1:] - predicted) ** 2 * weight)
+    return ActiveRoleModel(field, scale, gain, weight, priority_codec, static_nodes)
 
 
 def _trace_sha_fields(
@@ -170,6 +198,11 @@ def _trace_sha_fields(
     sync_state_q7: np.ndarray,
     role_replacements: int,
     q7_saturations: int,
+    timer_elapsed: int,
+    timer_listening: int,
+    bucket_ties: int,
+    priority_saturations: int,
+    grant_receptions: int,
 ) -> str:
     digest = hashlib.sha256()
     digest.update(role_policy.encode("ascii"))
@@ -180,6 +213,14 @@ def _trace_sha_fields(
     digest.update(sync_state_q7.tobytes())
     digest.update(role_replacements.to_bytes(8, "big"))
     digest.update(q7_saturations.to_bytes(8, "big"))
+    for value in (
+        timer_elapsed,
+        timer_listening,
+        bucket_ties,
+        priority_saturations,
+        grant_receptions,
+    ):
+        digest.update(value.to_bytes(8, "big"))
     return digest.hexdigest()
 
 
@@ -193,6 +234,11 @@ def _trace_sha(trace: ActiveRoleTrace) -> str:
         trace.sync_state_q7,
         trace.role_replacements,
         trace.q7_saturations,
+        trace.priority_timer_elapsed_minislots,
+        trace.priority_timer_listening_node_minislots,
+        trace.priority_bucket_ties,
+        trace.priority_saturations,
+        trace.priority_grant_receptions,
     )
 
 
@@ -277,6 +323,8 @@ def build_active_role_trace(
     last_report = np.zeros(spec.node_count, dtype=np.int64)
     periodic_cursor = 0
     replacements = saturations = 0
+    timer_elapsed = timer_listening = bucket_ties = priority_saturations = 0
+    grant_receptions = 0
 
     for step in range(1, len(source)):
         state = model.field.predict_mean(state)
@@ -304,11 +352,32 @@ def build_active_role_trace(
         if not np.all(np.isfinite(current)):
             raise ValueError("active node exposed a nonfinite current value")
         count = spec.reports_at(step)
-        if report_policy == "local_voi":
+        if report_policy.startswith("local_voi"):
             priority = (current - local[active]) ** 2 * model.priority_weight[active]
-            chosen_positions = np.argsort(-priority, kind="stable")[:count]
-            chosen = active[chosen_positions]
-            observations = current[chosen_positions]
+            if report_policy == "local_voi":
+                chosen_positions = np.argsort(-priority, kind="stable")[:count]
+                chosen = active[chosen_positions]
+                observations = current[chosen_positions]
+            else:
+                bits = int(report_policy[-1])
+                selection = select_priority_timer(
+                    active,
+                    priority,
+                    count,
+                    model.priority_codec,
+                    bits=bits,
+                    node_count=spec.node_count,
+                )
+                chosen = selection.chosen
+                locations = {int(node): index for index, node in enumerate(active)}
+                observations = np.asarray(
+                    [current[locations[int(node)]] for node in chosen]
+                )
+                timer_elapsed += selection.elapsed_minislots
+                timer_listening += selection.listening_node_minislots
+                bucket_ties += selection.tied_nodes
+                priority_saturations += selection.saturated_nodes
+                grant_receptions += selection.grant_receptions
         elif report_policy == "oldest":
             chosen = np.asarray(
                 sorted(active, key=lambda node: (-(step - last_report[node]), node))[:count],
@@ -340,6 +409,11 @@ def build_active_role_trace(
         sync_q7,
         replacements,
         saturations,
+        timer_elapsed,
+        timer_listening,
+        bucket_ties,
+        priority_saturations,
+        grant_receptions,
         _trace_sha_fields(
             role_policy,
             report_policy,
@@ -349,6 +423,11 @@ def build_active_role_trace(
             sync_q7,
             replacements,
             saturations,
+            timer_elapsed,
+            timer_listening,
+            bucket_ties,
+            priority_saturations,
+            grant_receptions,
         ),
     )
 
@@ -450,6 +529,25 @@ def decode_active_role_trace(
         "q7_saturation_rate": trace.q7_saturations / max(int(trace.sync_mask.sum()), 1),
         "ideal_priority_contention_node_slots": (
             int(active.sum()) if trace.report_policy == "local_voi" else 0
+        ),
+        "priority_evaluations": (
+            int(active.sum()) if trace.report_policy.startswith("local_voi") else 0
+        ),
+        "priority_timer_elapsed_minislots": trace.priority_timer_elapsed_minislots,
+        "priority_timer_listening_node_minislots": (
+            trace.priority_timer_listening_node_minislots
+        ),
+        "priority_bucket_ties": trace.priority_bucket_ties,
+        "priority_saturations": trace.priority_saturations,
+        "priority_grant_frames": reports if "timer" in trace.report_policy else 0,
+        "priority_grant_frame_bytes": (
+            reports * (1 + spec.frame_overhead_bytes)
+            if "timer" in trace.report_policy
+            else 0
+        ),
+        "priority_grant_receptions": trace.priority_grant_receptions,
+        "priority_grant_rx_frame_bytes": (
+            trace.priority_grant_receptions * (1 + spec.frame_overhead_bytes)
         ),
         "scheduled_report_node_slots": reports,
         "node_report_rate_min": float(steady.sum(axis=0).min() / len(steady)),

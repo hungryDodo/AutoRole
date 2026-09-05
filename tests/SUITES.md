@@ -40,6 +40,10 @@ sync, fit-only static gain, current-local priority rule, inactive-node access bo
 and reporting factors, and explicit ideal-contention work. They are synthetic mechanism tests, not
 radio, latency, energy, held-deployment, firmware, hardware, or role-necessity evidence.
 
+The Indoor priority-access tests freeze fit-only logarithmic priority quantization, 2/4/8-bit bucket
+semantics, unique node-id minislots, deterministic ordering, saturation, grants and aggregate waiting
+work. The timer remains an unmeasured single-collision-domain abstraction rather than BLE evidence.
+
 The active-role development tests freeze the six whole-arm LAB1 matrix, Sample00-only model fit and
 consumed LAB1 mechanism screen, exact report/sensing parity, separate minimum
 and padded work views, and a non-writing runner. A positive result only promotes explicit MAC/link
