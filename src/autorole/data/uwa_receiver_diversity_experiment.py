@@ -60,6 +60,25 @@ def _policy_row(result: PolicyResult) -> Mapping[str, object]:
     }
 
 
+def _receiver_rates(rows) -> Mapping[str, object]:
+    result = {}
+    for station, values in rows.items():
+        count = len(values)
+        receiver1 = sum(row.receiver1_seen for row in values)
+        receiver2 = sum(row.receiver2_seen for row in values)
+        recoverable = sum(row.recoverable for row in values)
+        result[str(station)] = {
+            "opportunities": count,
+            "receiver1_successes": receiver1,
+            "receiver2_successes": receiver2,
+            "recoverable_opportunities": recoverable,
+            "receiver1_success_rate": receiver1 / count,
+            "receiver2_success_rate": receiver2 / count,
+            "hindsight_better_receiver": 1 if receiver1 >= receiver2 else 2,
+        }
+    return result
+
+
 def _run_controls(
     audit, static_receivers, selected: PolicyResult, *, block_packets: int,
 ) -> tuple[dict[str, PolicyResult], PolicyResult]:
@@ -150,6 +169,17 @@ def run_experiment(source: JointLoad, config: Mapping[str, object]) -> dict[str,
     )
     hidden_comparison = paired_comparison(hidden_candidate, hidden_reference)
 
+    phase_receiver_rates = {
+        "fit": _receiver_rates(phases.fit),
+        "mechanism_select": _receiver_rates(phases.mechanism_select),
+        "development_audit": _receiver_rates(phases.development_audit),
+    }
+    reversed_stations = [
+        station for station in static_receivers
+        if static_receivers[station]
+        != phase_receiver_rates["development_audit"][str(station)]["hindsight_better_receiver"]
+    ]
+
     checks = {
         "failure_reduction_meets_minimum": (
             versus_reference["failure_reduction"] is not None
@@ -194,6 +224,7 @@ def run_experiment(source: JointLoad, config: Mapping[str, object]) -> dict[str,
             "phase_counts_by_station": counts,
         },
         "schedule_fit_profile": packet_interval_profile(source.receiver1, phases.fit),
+        "receiver_rates_by_phase_and_station": phase_receiver_rates,
         "fit_static_receiver_by_station": {str(key): value for key, value in static_receivers.items()},
         "mechanism_selection": {
             "selected_period": selected.probe_period,
@@ -218,6 +249,15 @@ def run_experiment(source: JointLoad, config: Mapping[str, object]) -> dict[str,
             "candidate": _policy_row(hidden_candidate),
             "candidate_versus_reference": hidden_comparison,
             "candidate_versus_information_masked": paired_comparison(hidden_candidate, hidden_masked),
+        },
+        "root_cause": {
+            "receiver_ranking_reversed_between_fit_and_audit_stations": reversed_stations,
+            "scheduled_clock_candidate_success_delta_vs_static": versus_reference["success_delta"],
+            "scheduled_clock_information_value_success_delta_vs_masked": versus_masked["success_delta"],
+            "hidden_union_clock_success_delta_vs_static": hidden_comparison["success_delta"],
+            "hidden_union_clock_information_value_success_delta_vs_masked": paired_comparison(
+                hidden_candidate, hidden_masked,
+            )["success_delta"],
         },
         "gate": {"checks": checks, "passed": passed},
         "decision": (

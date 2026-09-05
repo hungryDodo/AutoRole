@@ -15,7 +15,7 @@ from autorole.data.uwa_receiver_diversity import (
     simulate_policy,
     split_opportunities,
 )
-from autorole.data.uwa_receiver_diversity_experiment import load_config
+from autorole.data.uwa_receiver_diversity_experiment import load_config, run_experiment
 from autorole.data.uwa_underground_farm import (
     JointLoad,
     Measurement,
@@ -35,12 +35,12 @@ def _packet(receiver: int, station: int, packet: int, *, segment: int = 0) -> Re
     )
 
 
-def _joint() -> JointLoad:
+def _joint(count: int = 40) -> JointLoad:
     left = []
     right = []
     for station in STATIONS:
-        left.extend(_packet(1, station, packet) for packet in range(1, 41) if packet != 5)
-        right.extend(_packet(2, station, packet) for packet in range(1, 41) if packet != 7)
+        left.extend(_packet(1, station, packet) for packet in range(1, count + 1) if packet % 5)
+        right.extend(_packet(2, station, packet) for packet in range(1, count + 1) if packet % 7)
     metadata = Receiver2Load(tuple(right), len(right), len(right), 0, 0, 0, 0)
     return JointLoad(tuple(left), tuple(right), metadata)
 
@@ -166,3 +166,12 @@ def test_config_and_runner_dry_path_are_frozen_and_source_free(tmp_path: Path) -
     assert result["opens_source"] is False
     assert result["writes_output"] is False
     assert not absent.exists()
+
+
+def test_experiment_keeps_hidden_union_clock_diagnostic_ineligible() -> None:
+    config = load_config(ROOT / "configs/tasks/uwa_receiver_diversity_root_cause.yaml")
+    result = run_experiment(_joint(320), config)
+    assert result["hidden_union_clock_diagnostic"]["admission_eligible"] is False
+    assert result["boundaries"]["full_transmitter_attempt_denominator_known"] is False
+    assert result["population"]["policy_clock"] == "all scheduled-update proxy opportunities"
+    assert result["receiver_rates_by_phase_and_station"]["fit"]["1"]["opportunities"] == 160
