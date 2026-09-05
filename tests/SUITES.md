@@ -751,3 +751,8 @@ invariance on synthetic matrices only.
 The ChirpBox root-cause experiment tests freeze the 9-selector by 3-decoder fit/select matrix,
 shared action/work identity, paired chronological comparisons, opportunity versus deployable
 decisions, and a source-free/non-writing default runner. Synthetic matrices only are used in tests.
+
+The ChirpBox bounded-rework unit test factors low-rank decoding, route-aware coverage, and a
+sequential analog selector/decoder on synthetic matrices. It locks fit-only calibration, exact K4
+work, current/future information cuts, explicit admission ineligibility for unaccounted sequential
+feedback, source-free dry-run behavior, and the repository line limit.

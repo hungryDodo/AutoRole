@@ -109,6 +109,32 @@ root_cause_factorial:
     hyperparameters use a chronological 70/30 split inside fit; mechanism_select never fits or
     retunes a parameter. Oracle actions are diagnostic and admission-ineligible.
 
+bounded_rework:
+  output_json: outputs/p1r_chirpbox/chirpbox_bounded_rework_v2.json
+  fit_train_fraction: 0.7
+  low_rank:
+    ranks: [2, 4, 8, 16, 32, 64]
+    observation_noise_multipliers: [0.5, 1.0, 2.0, 4.0]
+  route_coverage:
+    reserved_oldest_columns: [0, 1, 2, 3, 4]
+    antithetic_samples: 32
+    public_seed: 2026090501
+  sequential_analog:
+    prior_neighbor_candidates: [8, 16, 32, 64, 128]
+    posterior_neighbor_candidates: [1, 3, 5, 8, 16]
+    protocol_accounting_complete: false
+  chronological_block_steps: 24
+  paired_block_bootstrap_replicates: 4000
+  paired_block_bootstrap_seed: 2026090503
+  minimum_gain: 0.15
+  minimum_positive_blocks_fraction: 0.8
+  rule: >-
+    All hyperparameters are selected on the chronological 70/30 split inside fit. Low-rank
+    decoding replays fixed actions; route coverage freezes all four columns before the current
+    matrix; sequential analog selection may use only columns already measured in the current
+    evaluation. The latter is causal task evidence but admission-ineligible until its three
+    feedback/control rounds are implemented and accounted. Later source ranges remain unopened.
+
 claim_boundary:
   supported_if_positive: measured_aggregate_link_state_active_monitoring_in_one_outdoor_lora_deployment
   unsupported:
