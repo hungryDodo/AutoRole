@@ -742,3 +742,12 @@ The ChirpBox active-monitoring mechanism tests compare static, cyclic, age, unce
 innovation-age, and privileged current-matrix selectors under matched hold and fit-only AR decoders.
 Synthetic fixtures lock receiver-by-transmitter orientation, exact four-column/20-packet work,
 causal fit isolation, deterministic actions, and the oracle ceiling; no source data are read.
+
+The ChirpBox selector-decoder factorial tests freeze each action trace before replaying hold, AR1,
+or fit-only spatial-covariance decoders. They also lock fit-only age-exponent/shrinkage selection,
+causal route-value sampling, route-regret parity, privileged-oracle typing, and future-prefix
+invariance on synthetic matrices only.
+
+The ChirpBox root-cause experiment tests freeze the 9-selector by 3-decoder fit/select matrix,
+shared action/work identity, paired chronological comparisons, opportunity versus deployable
+decisions, and a source-free/non-writing default runner. Synthetic matrices only are used in tests.
