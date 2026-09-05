@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T09:34:30-07:00"
+updated_at: "2026-09-05T09:54:00-07:00"
 status: ACTIVE
-phase: P1R_BEIJING_LOCAL_HYBRID_ATTRIBUTION
+phase: P1R_BEIJING_LOCAL_PERSISTENCE_HAZARD
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 98cc8b623d453bf2e6aad301cf438ca5c283561c
+head_at_state_update: 1e0b596a5a4a6022f70a7212eeeb4e03c6c83209
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,14 +12,14 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  Beijing now supports a message-free local temporal active-sensing Pareto point. A periodic floor plus
-  one-step self-burst reduced consumed-audit MSE 27.78% versus periodic while reducing TX/RX about 10%,
-  but used 1.81x sensing and 1.49x listener work. Versus rotate8 it reduced sensing 31.97% and listener
-  work 27.15% with all recorded communication axes lower in every seed, at a 2.69% MSE cost; it also
-  beat rotate6 MSE by 3.05% in all seeds with lower work. Fit-frozen spatial sentinels added no eligible
-  explanation: their wake channel was unpaid and same-cut access did not beat next-cut. The next route
-  separates local sensing persistence from informative event silence and decoder assumptions before
-  any external promotion. This is not yet collaboration, role necessity, native radio, energy or deployment.
+  Beijing now supports a message-free local temporal active-sensing mechanism, not merely a decoder
+  artifact. With informative silence disabled, one-step self-burst improved MSE 27.38% over the matched
+  no-burst event arm on consumed audit (8/8 seeds, 317/366 days); silence added only 6.69% and privileged
+  loss labeling another 0.68%. The retained burst1 point still trades 1.81x periodic sensing for 27.78%
+  lower MSE and is not globally dominant. Fit data show that current event severity and local run length
+  predict next-cut reports with held-range AUC about 0.64--0.66, creating a bounded opportunity to replace
+  fixed dwell with a fit-only self-triggered hazard. This is not collaboration, role necessity, native
+  radio, energy or deployment evidence.
 
 operating_method:
   parallel_mechanisms: >-
@@ -33,36 +33,31 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: BEIJING_LOCAL_HYBRID_SENSING_PARETO_REPLICATED
+  status: BEIJING_LOCAL_PERSISTENCE_MECHANISM_SUPPORTED
   evidence:
-    id: autorole-p1r-beijing-pm25-hybrid-sampling-v1-20260905
-    raw: outputs/p1r_beijing/beijing_pm25_hybrid_sampling_v1.json
-    raw_sha256: 8df73c55d3973c489f351c2c975aafdf9a223faf790ed7c2c1542c3fec2c8a04
-    size_bytes: 244970
-    execution_commit: 98cc8b623d453bf2e6aad301cf438ca5c283561c
+    id: autorole-p1r-beijing-pm25-hybrid-attribution-v1-20260905
+    raw: outputs/p1r_beijing/beijing_pm25_hybrid_attribution_v1.json
+    raw_sha256: 1df317497e3a07ec75cb7081bed62b2ec2fab2656f997dd339715fe32f048d51
+    size_bytes: 298426
+    execution_commit: 1e0b596a5a4a6022f70a7212eeeb4e03c6c83209
   result:
-    selected_candidate: local_burst1__dedicated__naive_silence
-    consumed_audit_mse: {candidate: 0.071671, periodic: 0.099246, rotate6: 0.073929, rotate8: 0.069796, all12: 0.061821}
-    mse_gain_vs_periodic: 0.277844
-    paired_seed_bootstrap_95: [0.270893, 0.282464]
-    positive_transport_seeds: 8
-    positive_days: 263
+    audit_mse: {burst_received_only: 0.078488, no_burst_received_only: 0.108082, burst_naive_silence: 0.073236, burst_loss_oracle: 0.072738}
+    persistence_gain_received_only: 0.273808
+    received_only_seed_bootstrap_95: [0.272189, 0.275177]
+    received_only_positive_transport_seeds: 8
+    received_only_positive_days: 317
     total_days: 366
-    steady_sensing: {candidate: 47793, periodic: 26346, rotate6: 52692, rotate8: 70256, all12: 105384}
-    sensing_ratio_vs_periodic: 1.8141
-    sensing_ratio_vs_rotate8: 0.6803
-    tx_ratio_vs_periodic: 0.9004
-    rx_ratio_vs_periodic: 0.9006
-    listener_ratio_vs_periodic: 1.4898
-    listener_ratio_vs_rotate8: 0.7285
-    mse_gain_vs_rotate6: 0.030542
-    mse_degradation_vs_rotate8: 0.026865
+    persistence_gain_naive_silence: 0.296716
+    naive_positive_days: 333
+    silence_value_with_burst: 0.066920
+    loss_label_oracle_increment: 0.006792
+    burst_report_all_gain_vs_periodic_report_all: 0.311738
   boundaries:
     - The 2016-03 to 2017-03 fresh year remained closed.
     - Link outcomes are aggregate-IID direct-star sensitivities, not native packet or radio evidence.
-    - Local-burst1 is a task-sensing-access Pareto point, not whole-system dominance.
-    - Sentinel wake controls are diagnostic only because Beijing provides no paid peer wake channel.
-    - The current result still confounds temporal sensing persistence with informative silence decoding.
+    - Loss-label oracle and report-all are diagnostic controls, not admissible candidates.
+    - The result supports local persistence, not spatial collaboration or a slow role claim.
+    - A fit-only hazard must improve the sensing-quality frontier before external promotion.
 
 prior_diagnostics:
   receiver_h12_covariance_pilot: >-
@@ -80,6 +75,10 @@ prior_diagnostics:
     Local-burst1 passed its prospective Pareto gate, whereas local-burst2 missed the sensing cap.
     Three residual-correlation sentinels required top-six neighborhoods for full coverage; the
     ineligible same-cut ceiling was 1.02% worse than next-cut, so wake delay is not the bottleneck.
+  beijing_persistence_attribution: >-
+    GO mechanism: persistence retained 27.38% audit gain with received-only decoding; no-burst event
+    reporting did not reproduce it. Silence and loss ambiguity were secondary. Report-all confirms
+    the active roster is valuable but is too communication-heavy to promote.
   receiver_state_codebooks: >-
     STOP: ordinary and task-weighted 2/4/6/8-bit codebooks plateaued near 0.75--0.76 teacher-score
     retention and 0.37--0.38 action overlap. More codebook capacity is not the next experiment.
@@ -175,19 +174,18 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      The replicated local-burst frontier contains two effects that must be separated: locally persistent
-      sensing and event-triggered informative silence at the decoder.
+      A fit-only local hazard using current event severity and consecutive-report run length can reject
+      low-value next-cut wakes while retaining most of burst1's task gain.
     smallest_test: >-
-      Freeze periodic-floor and local-burst action tapes, then cross no-burst/burst sensing with
-      report-all/event reporting and received-only/naive-silence/loss-label decoders under identical
-      semantic-keyed transport outcomes and fixed full-field denominators.
+      Fit one pooled logistic hazard on mechanism-fit, freeze probability 0.5 without a threshold sweep,
+      and compare severity-only and severity-plus-run ablations against no-burst and burst1 in one matrix.
   - rank: 2
     hypothesis: >-
-      If temporal persistence remains valuable after the decoder factor is matched, a fit-only local
-      event-persistence hazard can allocate burst length better than the fixed one-step lease.
+      Consecutive-run state adds useful persistence information beyond the current event magnitude and
+      therefore justifies a small recurrent local state even without roles or messages.
     smallest_test: >-
-      Fit a bounded per-node residual-state transition model on mechanism-fit and compare its one frozen
-      risk rule against burst1 and burst2; do not sweep dwell or touch the fresh year.
+      Require the run-aware hazard to improve task or captured-next-report rate at no higher sensing/work
+      than the matched severity-only hazard on both mechanism-select and consumed audit.
   - rank: 3
     hypothesis: >-
       If the apparent gain is explained almost entirely by known-silence decoding, this Beijing route is
@@ -197,38 +195,38 @@ ranked_hypotheses:
       task or a held deployment only after its action, decoder and work semantics are frozen.
 
 current_experiment:
-  id: beijing-pm25-local-hybrid-attribution-v1
-  stage: FROZEN_DESIGN_NEXT
+  id: beijing-pm25-local-persistence-hazard-v1
+  stage: FIT_ONLY_MODEL_AND_TWO_SEED_PILOT
   information_set: >-
-    Each node sees only its scheduled current local sample and prior local state. A current event may
-    change only that node's next-cut sensing state. Transport is applied after actions freeze; loss-label
-    decoding is an ineligible diagnostic, and no peer current value, future target or fresh year is visible.
+    After a legal current local report, a node uses its own normalized event severity and optionally its
+    prior consecutive-report count. A pooled logistic model is fitted only on mechanism-fit labels and
+    can change only that node's next-cut lease. Probability cutoff is fixed at 0.5; no peer/future value,
+    transport outcome or fresh year is visible.
   controls:
-    - periodic3_report_all_received_only
-    - periodic3_event_no_burst_received_only
-    - periodic3_event_no_burst_naive_silence
-    - local_burst1_event_received_only
+    - periodic3_event_no_burst
+    - local_burst1_fixed_dwell
+    - rotate6
+    - rotate8
   candidates:
-    - local_burst1_event_naive_silence
-    - local_burst1_event_loss_label_oracle_ineligible
-    - local_burst1_report_all_received_only
+    - logistic_hazard_severity_only_p50
+    - logistic_hazard_severity_plus_run_p50
   primary_metrics:
-    - fixed_denominator_full_field_error_and_daily_seed_support
-    - matched_action_and_transport_decoder_effect
-    - persistence_increment_over_no_burst_event_reporting
-    - sensing_reports_tx_rx_listener_and_endpoint_peaks
+    - full_field_error_under_received_only_and_naive_silence
+    - sensing_and_next_report_capture
+    - reports_tx_rx_listener_and_endpoint_peaks
+    - fit_select_audit_auc_brier_and_calibration
   maximum_pilot_cost: >-
-    Use two seeds on mechanism-select for semantic rejection, then at most eight seeds and the already
-    consumed audit only if at least one factor changes the mechanism conclusion. Never reopen the fresh year.
+    Two mechanism-select transport seeds first; expand to eight seeds and already-consumed audit only if
+    a hazard is non-dominated. One pooled model, two prespecified feature ablations, no threshold sweep.
   expected_decision: >-
-    Continue to a single fit-only hazard successor only if local persistence adds robust task value beyond
-    the no-burst event arm under matched decoder semantics and keeps a sensing/work Pareto point. If the
-    gain vanishes under received-only or is reproduced without persistence, classify it as censoring or
-    reporting allocation, narrow the claim, and pivot rather than tune burst lengths.
+    Continue if at least one hazard retains at least 80% of burst1's no-burst-relative MSE gain while
+    reducing steady sensing at least 15% and not increasing any communication axis. Attribute recurrent
+    value only if the run-aware version non-dominates severity-only. Otherwise retain fixed burst1 and
+    pivot; do not tune the probability cutoff.
   parent_observation: >-
-    Local-burst1 retains 93.63% of rotate8's periodic-relative MSE gain with 68.03% of its sensing and
-    72.85% of its listener work. Same-cut spatial wake is not better than next-cut, so the unresolved
-    mechanism is local temporal persistence versus the decoder's use of a missing event frame as silence.
+    Extra-wake report yield is 44.1% on fit, 50.5% on selection and 45.1% on audit. A fit-only pooled
+    severity-plus-run logistic transfers with AUC about 0.640 on selection and 0.656 on audit; p>=0.5
+    selects 38.7%/32.9% of events and captures 48.0%/43.9% of next reports.
 
 research_basis:
   sources:
@@ -266,6 +264,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-beijing-pm25-hybrid-attribution-v1-20260905
   - autorole-p1r-beijing-pm25-hybrid-sampling-v1-20260905
   - autorole-p1r-beijing-pm25-active-access-factorial-v1-20260905
   - autorole-p1r-uwa-receiver-diversity-root-cause-v1-20260905
@@ -290,25 +289,25 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 348
-  expected_unique_contract_ids: 296
-  expected_verified_artifacts: 704
-  declared_unique_artifact_bytes: 484781671
+  expected_records_after_checkpoint: 349
+  expected_unique_contract_ids: 297
+  expected_verified_artifacts: 705
+  declared_unique_artifact_bytes: 485080097
 
 research_queries:
-  - Factorial attribution of event-triggered silence versus adaptive sensing persistence.
-  - Local residual persistence and hazard-based burst scheduling under a strict next-cut policy.
+  - Self-triggered next-sample prediction from local residual persistence under a strict next-cut policy.
+  - Fit-only event hazard calibration versus fixed high/low-rate adaptive sampling.
   - Cross-deployment validation of message-free hybrid periodic/event sensing.
 
 hard_blockers: []
 independent_work_available:
-  - beijing_local_burst_decoder_and_censoring_factorial
-  - fit_only_local_event_persistence_hazard_if_attribution_passes
+  - beijing_fit_only_local_event_persistence_hazard
+  - beijing_hazard_severity_vs_run_state_ablation
   - task_b_or_native_source_pivot_if_persistence_fails
   - external_source_readiness_without_opening_any_held_values
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Implement the bounded local-burst x event-reporting x decoder attribution matrix, validate action and
-  transport pairing, and run a two-seed mechanism-select pilot. Promote one fit-only persistence hazard
-  successor only if the persistence effect survives; never reopen the fresh Beijing year.
+  Implement the pooled fit-only logistic hazard and its severity-only/run-state ablation, add strict-cut
+  and fit-boundary tests, then run a paired two-seed mechanism-select pilot. Expand only on a non-dominated
+  signal and never reopen the fresh Beijing year.

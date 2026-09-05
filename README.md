@@ -6,13 +6,13 @@ sensor values, mailbox messages, link state, and local history—not because the
 trainable weights.
 
 The autonomous continuation is active. Beijing now supplies a replicated message-free local temporal
-active-sensing Pareto point under paired aggregate-IID loss: a periodic floor plus one-step self-burst
-improved consumed-audit MSE 27.78% over periodic, used 32.0% less sensing and 27.2% less listener work
-than rotate8, and paid a 2.69% MSE cost relative to rotate8. It still used 1.81 times periodic sensing
-and 1.49 times periodic listener work, so this is not whole-system dominance. Fit-frozen spatial
-sentinels did not identify a legal collaboration benefit. The next bounded study separates local
-sensing persistence from informative event silence and decoder assumptions. No native-radio, energy,
-deployment, learner, or role-necessity claim follows; exact boundaries live in the active research state.
+active-sensing mechanism: with informative silence disabled, one-step self-burst improved consumed-audit
+MSE 27.38% over the matched no-burst event arm (8/8 seeds, 317/366 days). Silence added only 6.69% and
+privileged loss labeling another 0.68%, so local persistence—not decoder censoring—is the primary effect.
+The retained burst1 point remains Pareto rather than globally dominant. Fit-only event severity and local
+run length predict next-cut reports well enough to justify one bounded self-triggered hazard experiment.
+No native-radio, energy, deployment, learner, collaboration, or role-necessity claim follows; exact
+boundaries and the next discriminator live in the active research state.
 
 ## Start here
 
@@ -86,7 +86,7 @@ On an evidence-bearing workstation, verify all local bytes with:
 
 ```bash
 uv run python scripts/evidence/validate_experiment_index.py \
-  --expect-rows 348 --require-local
+  --expect-rows 349 --require-local
 ```
 
 The current BattLeDIM root-cause diagnostic has a non-writing readiness check:
