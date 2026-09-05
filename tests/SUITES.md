@@ -23,6 +23,11 @@ Sample00-fit/Sample01-validation versus unopened Sample02--05 LAB2 boundary. It 
 bytes and offline plan paths: it never downloads real data, opens the held deployment, or establishes
 a fresh, radio, energy, multihop, deployment, learner, role, or confirmatory claim.
 
+The UWA underground-farm source unit test freezes three official cleaned-CSV identities and a
+development-only boundary. It uses injected bytes to verify atomic selective acquisition and an
+offline, non-writing default CLI; it does not parse source values or establish a task, packet,
+topology, energy, deployment, role, hardware, or confirmatory claim.
+
 The Indoor Spatial Patterns loader integration test uses synthetic MAT-v5 and XLSX fixtures to lock
 the observed 13-column schema, MATLAB column-major order, exact timestamp workbook layout, published
 coordinates, and fail-closed schema drift. It does not open local source files or any held outcomes.

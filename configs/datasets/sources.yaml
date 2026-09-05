@@ -124,20 +124,7 @@ datasets:
     manual_instruction: Use the source-specific active-link-monitoring boundary; generic download is disabled.
     files: []
   uwa_underground_farm:
-    title: LoRa Underground Farm Sensor Network
-    root_dir: uwa_underground_farm
-    access: deferred_selective
-    source_page: https://research-repository.uwa.edu.au/en/datasets/lora-underground-farm-sensor-network/
-    rights_note: >-
-      CC BY; UWA dataset DOI 10.26182/5d8036e5c4ca7 and DATA 2019 paper DOI
-      10.1145/3359427.3361912. The source is development-only unless a later independent
-      deployment boundary is established.
-    manual_instruction: >-
-      Generic download is disabled. Use only the three official Pure portal-file endpoints and
-      the source-specific boundary in configs/tasks/uwa_underground_farm_joint_boundary.yaml.
-      Do not parse values until exact local SHA-256 identities have been frozen in that boundary.
-    boundary: configs/tasks/uwa_underground_farm_joint_boundary.yaml
-    files: []
+    {title: LoRa Underground Farm Sensor Network, root_dir: uwa_underground_farm, access: deferred_selective, source_page: "https://research-repository.uwa.edu.au/en/datasets/lora-underground-farm-sensor-network/", rights_note: "CC BY; UWA dataset DOI 10.26182/5d8036e5c4ca7; DATA 2019 DOI 10.1145/3359427.3361912; development-only.", manual_instruction: "Generic download is disabled; use the selective adapter and configs/tasks/uwa_underground_farm_joint_boundary.yaml.", boundary: configs/tasks/uwa_underground_farm_joint_boundary.yaml, files: []}
   beijing_air_quality:
     title: Beijing Multi-Site Air Quality
     root_dir: beijing_air_quality
@@ -332,7 +319,6 @@ datasets:
         sha256: f42ad7744ecf14151c9fa3a86dfb5b24de9d7cb7ffe956ef5de242983459c77e
         bytes: 170800010
         destination: _downloads/daily+and+sports+activities.zip
-
   daphnet_fog:
     title: UCI Daphnet Freezing of Gait
     root_dir: daphnet_fog

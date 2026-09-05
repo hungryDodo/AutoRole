@@ -22,6 +22,7 @@ UNIT_TESTS := \
 	tests/test_chirpbox_active_factorial.py \
 	tests/test_chirpbox_active_experiment.py \
 	tests/test_chirpbox_active_rework.py \
+	tests/test_uwa_underground_farm_source.py \
 	tests/test_indoor_spatial_patterns_source.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \

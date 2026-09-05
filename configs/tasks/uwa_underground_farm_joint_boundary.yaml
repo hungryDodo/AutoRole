@@ -1,7 +1,7 @@
 schema: autorole.uwa-underground-farm-joint-boundary.v1
 id: uwa_underground_farm_joint_boundary_v1
 date: 2026-09-05
-stage: official_identity_and_size_frozen_before_value_decode
+stage: exact_raw_identity_frozen_before_value_decode
 
 question: >-
   Do native records bind environmental measurements from the five underground LoRa transmitters
@@ -33,27 +33,28 @@ development_files:
     filename: loggerClean.csv
     url: https://api.research-repository.uwa.edu.au/ws/portalfiles/portal/56061949/loggerClean.csv
     bytes: 20239002
-    sha256: null
+    sha256: b912ba60b8a3e96a62013a70ecbf1878cb20df41f4a9da337deb2cf9cc1c2c20
     destination: _downloads/loggerClean.csv
   - name: receiver2_measurement_clean
     file_id: 56061957
     filename: Rx2measurementClean.csv
     url: https://api.research-repository.uwa.edu.au/ws/portalfiles/portal/56061957/Rx2measurementClean.csv
     bytes: 16732104
-    sha256: null
+    sha256: 21ebe469e1cd7d0777ad6a7e8c487d3e968c0b1c51770538f38fe74b089b2d9c
     destination: _downloads/Rx2measurementClean.csv
   - name: receiver2_channel_clean
     file_id: 56061953
     filename: Rx2channelClean.csv
     url: https://api.research-repository.uwa.edu.au/ws/portalfiles/portal/56061953/Rx2channelClean.csv
     bytes: 4118039
-    sha256: null
+    sha256: d6b007e1124b02a44d3296e7813759c821ce0fc1a428d7fce8536809ee3ee65d
     destination: _downloads/Rx2channelClean.csv
 
 acquisition_boundary:
   generic_catalog_files_must_be_empty: true
   exact_official_file_ids_urls_and_sizes_frozen: true
-  sha256_capture_pending: true
+  sha256_capture_pending: false
+  sha256_captured_from_official_bytes_before_content_decode: true
   sha256_must_be_frozen_before_atomic_publish_or_value_decode: true
   only_development_files_above_may_be_acquired: true
   raw_database_raw_logger_weather_flux_images_and_rendered_analysis_forbidden: true
