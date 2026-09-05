@@ -1,0 +1,80 @@
+schema: autorole.uk_air_london_pm25_context_transfer
+schema_version: 1
+id: uk_air_london_pm25_context_transfer_v1
+date: 2026-09-05
+output_json: outputs/p1r_uk_air/uk_air_london_pm25_context_transfer_v1.json
+
+question: >-
+  Does station-ID-free next-cut local persistence retain most of a fixed one-step burst's PM2.5
+  reconstruction value while reducing sensing, across two no-retune development years and matched
+  pre-current schedules under the same full and diagonal estimators?
+
+source:
+  boundary: configs/tasks/uk_air_london_pm25_transfer_boundary.yaml
+  boundary_sha256: 37026f9f07e17b10f02d25387136885f630171d111572b11d386ed6ca839101f
+  fit_year: 2021
+  mechanism_selection_year: 2022
+  development_replication_year: 2023
+  held_year: 2024
+  held_values_opened: false
+  stations: [BEX, HRL, KC1, TED2, HP1]
+  channel: pm25_ug_m3_reference_equivalent
+  native_clock: hourly_GMT_hour_ending
+
+fit:
+  covariance_shrinkage: 0.15
+  measurement_fraction: 0.0001
+  minimum_variance: 0.00000001
+  minimum_pairs: 100
+  target_fixed_burst_report_rate: 0.20
+  context_ridge: 0.05
+  context_groups: [portable_local_state, portable_plus_calendar]
+  overall_sensing_ratio_cap: 0.85
+  maximum_28_day_block_sensing_ratio: 0.90
+  sensing_block_steps: 672
+  candidate_score_quantiles: 100
+
+matrix:
+  phases: [mechanism_selection_2022, development_replication_2023]
+  policies:
+    - periodic_event_no_burst
+    - fixed_burst1
+    - portable_local_state
+    - portable_plus_calendar
+    - scheduled_periodic1
+    - scheduled_oldest1
+    - scheduled_covariance1
+  decoders: [full, diagonal]
+  expected_rows: 28
+  action_trace_is_frozen_once_before_decoder_fork: true
+  missing_targets_remain_out_of_denominator: true
+  scheduled_controls_are_pre_current: true
+  reliable_logical_collector_only: true
+
+statistics:
+  paired_day_bootstrap_samples: 4000
+  paired_day_bootstrap_seed: 2026090511
+  day_block_steps: 24
+
+decision:
+  primary_candidate: portable_local_state
+  base: periodic_event_no_burst
+  fixed_value_upper_bound: fixed_burst1
+  minimum_fraction_of_fixed_burst_gain: 0.80
+  maximum_sensing_ratio_to_fixed_burst: 0.85
+  minimum_positive_day_fraction: 0.6666666666666666
+  minimum_positive_nodes: 4
+  require_paired_day_bootstrap_lower_above_zero: true
+  require_pre_and_post_metrics: true
+  require_both_decoders_and_both_development_years: true
+  scheduled_control_selected_on: mechanism_selection_2022_separately_by_decoder_and_metric
+  no_held_open_on_failure: true
+  on_pass: UK_AIR_PORTABLE_CONTEXT_REPLICATED__FREEZE_ONE_TIME_HELD_CONFIRMATION
+  on_failure: UK_AIR_PORTABLE_CONTEXT_NOT_REPLICATED__KEEP_2024_UNOPENED
+
+interpretation:
+  mechanism_pass_is_not_system_admission: true
+  minimum_sensing_and_task_effect_are_reported_separately: true
+  calendar_is_attribution_not_a_second_selected_candidate: true
+  no_radio_energy_role_collaboration_deployment_firmware_hardware_or_ui_claim: true
+  2024_may_be_opened_only_after_a_committed_pass_and_frozen_confirmation_config: true

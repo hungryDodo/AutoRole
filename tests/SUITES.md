@@ -33,6 +33,8 @@ The UK-AIR context unit tests freeze missing-aware fit semantics, next-cut local
 pre-current one-node schedules, future-prefix isolation, and shared-action full/diagonal decoding
 on synthetic fields. They neither open source files nor establish a development result, radio or
 energy claim, deployment transfer, role necessity, fresh confirmation, firmware, hardware, or UI.
+The adjacent experiment tests freeze the 2021-fit/2022-select/2023-replicate matrix, exact canonical
+configuration, paired-day comparison seam, and offline non-writing runner using fixtures only.
 
 The UWA underground-farm source unit test freezes three official cleaned-CSV identities and a
 development-only boundary. It uses injected bytes to verify atomic selective acquisition and an
