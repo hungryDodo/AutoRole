@@ -29,6 +29,11 @@ injected bytes and an offline plan; the integration layer parses local developme
 installed. Neither layer requests 2024 or establishes radio, energy, deployment, role, hardware,
 firmware, UI, or fresh-confirmation evidence.
 
+The UK-AIR context unit tests freeze missing-aware fit semantics, next-cut local persistence,
+pre-current one-node schedules, future-prefix isolation, and shared-action full/diagonal decoding
+on synthetic fields. They neither open source files nor establish a development result, radio or
+energy claim, deployment transfer, role necessity, fresh confirmation, firmware, hardware, or UI.
+
 The UWA underground-farm source unit test freezes three official cleaned-CSV identities and a
 development-only boundary. It uses injected bytes to verify atomic selective acquisition and an
 offline, non-writing default CLI; it does not parse source values or establish a task, packet,
