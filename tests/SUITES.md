@@ -654,3 +654,8 @@ The Intel load/feedback frontier integration test freezes the full reference-by-
 feedback factorial, fixed multibeam route selection from validation rates only, whole-arm selection,
 strict work/failure guards and a non-writing CLI. The scientific matrix is an explicit evidence run,
 not a test-suite workload.
+
+The Intel receiver-belief unit test covers sender-side probabilistic sink state, bounded-mixture
+conditioning on delayed paid block feedback, analytic fit-budget accounting, expected-age
+starvation guards, semantic-keyed broadcast outcomes, and exact forward/feedback work joins. It
+uses synthetic fixtures only; consumed-data pilots and factorials remain explicit evidence runs.
