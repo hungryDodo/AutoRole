@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T11:03:00-07:00"
+updated_at: "2026-09-05T11:11:00-07:00"
 status: ACTIVE
-phase: P1R_BEIJING_FRESH_CONTEXT_CONFIRMATION
+phase: P1R_CROSS_SOURCE_CONTEXT_TRANSFER_DESIGN
 branch: research/p1-data-semantics-20260901
-head_at_state_update: c12b0f24abf41e109ff8b4bfe68100a8fbca63a2
+head_at_state_update: 26cb6821fb52a3024e93bf43d5ddb3d4cad97c64
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,16 +12,15 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  Beijing supports two message-free strictly next-cut contextual self-trigger Pareto points at the
-  consumed-design stage. The portable local-state model retains 89.61%-92.13% of fixed-burst benefit
-  at 0.8070x-0.8411x sensing; adding calendar context retains 86.60%-87.85% at the cheaper 0.7775x-
-  0.7995x sensing. Both beat no-burst on 8/8 seeds with positive seed/day intervals and lower aggregate
-  work. Station identity is negligible, and full context is effectively calendar-only, so there is no
-  station-memorization or task-value-necessity claim. The raw attribution gate labeled calendar-only
-  solely because portable had one more random failed frame in one seed; failed frames are reliability,
-  not work, so that label is retained but scientifically reworked. Both frozen Pareto points now enter
-  the untouched fresh year. Evidence remains aggregate-IID direct-star, not native radio, energy,
-  collaboration, role necessity or deployment.
+  Beijing now has untouched-year temporal confirmation for two message-free strictly next-cut self-
+  trigger Pareto points. The portable local-state model retains 90.73%/92.21% of fixed-burst benefit
+  under received-only/naive-silence at 0.8101x sensing; calendar assistance retains 86.80%/88.73% at
+  0.7791x. Both beat no-burst on 8/8 seeds, pass positive seed/day intervals, and lower every true-work
+  axis. Portable improves MSE over calendar by 1.27%/1.46% with about 4% more sensing, reproducing the
+  consumed Pareto ordering. Failed-frame rates stay near the configured 1% endpoint and are reported
+  separately. This supports a portable local temporal mechanism across years, not task-value or station
+  identity necessity. The next question is cross-source/deployment transfer; native radio, energy,
+  collaboration, role necessity and deployment claims remain open.
 
 operating_method:
   parallel_mechanisms: >-
@@ -35,35 +34,32 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: BEIJING_CONTEXT_FEATURE_GATE_REWORK
+  status: BEIJING_PORTABLE_AND_CALENDAR_CONTEXT_FRESH_CONFIRMED
   evidence:
-    id: autorole-p1r-beijing-pm25-context-feature-attribution-v1-20260905
-    raw: outputs/p1r_beijing/beijing_pm25_context_feature_attribution_v1.json
-    raw_sha256: c906f8f5814456a7322926f578237ab96278665ae8ff79b9b65fa395172695ff
-    size_bytes: 484171
-    execution_commit: c12b0f24abf41e109ff8b4bfe68100a8fbca63a2
+    id: autorole-p1r-beijing-pm25-context-fresh-confirmation-v1-20260905
+    raw: outputs/p1r_beijing/beijing_pm25_context_fresh_confirmation_v1.json
+    raw_sha256: 0761545d9e6719fbf6a1d1e7c47ca2db873e726300328891501a3a162787455b
+    size_bytes: 163693
+    execution_commit: 26cb6821fb52a3024e93bf43d5ddb3d4cad97c64
   result:
-    raw_decision: BEIJING_CALENDAR_CONTEXT_TRIGGER_ONLY
-    portable_retained_gain:
-      selection: {received_only: 0.910684, naive_silence: 0.921280}
-      audit: {received_only: 0.914749, naive_silence: 0.896130}
-    calendar_retained_gain:
-      selection: {received_only: 0.878514, naive_silence: 0.877366}
-      audit: {received_only: 0.873347, naive_silence: 0.865964}
-    sensing_ratio:
-      portable: {selection: 0.841067, audit: 0.807001}
-      calendar: {selection: 0.799460, audit: 0.777457}
-    station_identity_material: false
-    gate_rework_reason: portable_failed_only_on_one_extra_random_failed_frame_in_seed_2026090504
+    portable_retained_gain: {received_only: 0.907307, naive_silence: 0.922085}
+    calendar_retained_gain: {received_only: 0.868008, naive_silence: 0.887323}
+    sensing_ratio: {portable: 0.810126, calendar: 0.779068}
+    portable_vs_calendar_mse_gain: {received_only: 0.012725, naive_silence: 0.014628}
+    positive_seeds_vs_no_burst: {portable: 8, calendar: 8}
+    confirmed_candidates: [portable_local_state, portable_plus_calendar]
   boundaries:
-    - The feature attribution used eight paired seeds and only previously consumed ranges.
-    - The 2016-03 to 2017-03 fresh year remained closed.
-    - Full-context/no-burst/fixed rows reproduced their parent exactly.
-    - The raw calendar-only decision is retained but not interpreted as calendar necessity.
+    - The 2016-03 to 2017-03 year was opened exactly once after freezing both candidates.
+    - No model, cutoff, graph, arm or decoder was fit or selected on fresh outcomes.
+    - True work and stochastic failure outcomes were evaluated separately.
     - Naive silence is an approximate sensitivity, not an exact event-conditioned MMSE decoder.
     - Link outcomes remain aggregate-IID direct-star sensitivities, not native radio evidence.
 
 prior_diagnostics:
+  beijing_fresh_context_confirmation: >-
+    GO temporal transfer: portable and calendar-assisted local triggers both pass all untouched-year
+    task, sensing, true-work, seed and daily gates. Portable is consistently higher-quality; calendar
+    consistently saves more sensing. Neither requires station identity or task-value weighting.
   beijing_context_feature_attribution: >-
     REWORK gate semantics: portable local state passes all task, sensing, aggregate-work and interval
     checks and is the higher-quality Pareto point. Its only formal failure was 123 versus 122 failed
@@ -196,29 +192,29 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      The portable local-state and calendar-assisted self-triggers both retain at least 80% of fixed-
-      burst benefit in the untouched 2016-2017 year without refit or recalibration.
+      The portable local state (severity, report run/age and own current/cache) transfers to a second
+      homogeneous spatial source when fitted only on its development deployment.
     smallest_test: >-
-      Freeze both models/cutoffs from the consumed feature artifact and run one eight-seed fresh-year
-      matrix against fixed and no-burst controls under both decoders.
+      Map the six portable features to the existing Indoor Spatial Patterns LAB1 task, compare fixed-
+      burst/no-burst and portable/calendar arms on Sample00/01, and keep LAB2 unopened until it passes.
   - rank: 2
     hypothesis: >-
-      Calendar context is a resource-saving periodic regime prior rather than an accuracy requirement;
-      the portable arm should give lower MSE while calendar should use less sensing on fresh data.
+      A censor-aware decoder can recover additional value from deterministic event-triggered silence,
+      but the portable wake benefit remains valid when silence is ignored.
     smallest_test: >-
-      Predeclare both as separate Pareto points and report their paired quality/work tradeoff without
-      selecting one after observing fresh outcomes.
+      On development data only, compare received-only with one correctly event-conditioned estimator;
+      do not promote the existing naive pseudo-update as exact MMSE.
   - rank: 3
     hypothesis: >-
-      A portable local-context trigger that survives the frozen 2016-2017 year can transfer to a
-      second homogeneous spatial source under an equivalent reconstruction task.
+      If task transfer succeeds but communication dominates, the same self-trigger can be combined
+      with an already-supported low-overhead access mechanism without changing its causal action cut.
     smallest_test: >-
-      Freeze the Beijing fresh boundary only after feature attribution, then adapt the portable
-      feature set on development data before opening any external held deployment.
+      Only after source transfer, cross action with one matched access mechanism and charge all
+      sensing, TX/RX/listen/retry/peak work; do not reopen a broad MAC sweep.
 
 current_experiment:
-  id: beijing-pm25-context-fresh-confirmation-v1
-  stage: UNTOUCHED_YEAR_CONFIRMATION_BOUNDARY
+  id: indoor-spatial-patterns-portable-context-transfer-v1
+  stage: DEVELOPMENT_TRANSFER_READINESS
   information_set: >-
     Causal candidates may use only own current and prior local state plus fit-frozen public parameters,
     and can change only their own next-cut lease. Future next-report/task outcomes are allowed only in
@@ -235,15 +231,15 @@ current_experiment:
     - reports_tx_rx_listener_and_endpoint_peaks
     - fit_select_audit_auc_brier_and_calibration
   maximum_pilot_cost: >-
-    One opening of the predeclared 2016-03 to 2017-03 year, eight paired aggregate-IID seeds, two
-    frozen causal arms and fixed/no-burst controls; no fitting, thresholding or arm selection on fresh.
+    One source-semantic mapping and small Sample00-fit/Sample01-validation development matrix on
+    already-opened LAB1 only. Do not open Sample02-05 LAB2 until the transfer gate is frozen and passes.
   expected_decision: >-
-    Confirm each arm separately only if it retains at least 80% of fixed-burst gain under both
-    decoders, uses at most 85% sensing, lowers aggregate and per-seed true work, wins at least 6/8
-    seeds, and has positive seed/day interval lower bounds. Failed-frame rate is reported separately.
+    Proceed to a single LAB2 held-deployment opening only if a station-ID-free local trigger preserves
+    at least 80% of a matched fixed-persistence gain, reduces sensing/work by at least 15%, and survives
+    campaign/block controls under a common decoder and budget.
   parent_observation: >-
-    Portable local state is the higher-quality/higher-sensing Pareto point; calendar cuts another
-    roughly 4%-5% sensing for about 1%-2% higher MSE. Station identity is immaterial.
+    The same frozen portable and calendar models transfer across a two-year temporal gap on Beijing;
+    spatial/deployment transfer is the remaining major generalization gap.
 
 research_basis:
   sources:
@@ -283,6 +279,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-beijing-pm25-context-fresh-confirmation-v1-20260905
   - autorole-p1r-beijing-pm25-context-feature-attribution-v1-20260905
   - autorole-p1r-beijing-pm25-task-value-replication-v1-20260905
   - autorole-p1r-beijing-pm25-task-value-trigger-v1-20260905
@@ -312,23 +309,23 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 353
-  expected_unique_contract_ids: 301
-  expected_verified_artifacts: 709
-  declared_unique_artifact_bytes: 485995737
+  expected_records_after_checkpoint: 354
+  expected_unique_contract_ids: 302
+  expected_verified_artifacts: 710
+  declared_unique_artifact_bytes: 486159430
 
 research_queries:
-  - Fresh-year transfer of portable versus calendar-assisted local self-triggering.
+  - Cross-source mapping of portable local self-trigger state to indoor temperature fields.
   - Exact versus approximate decoding of deterministic event-triggered non-arrivals.
   - Cross-deployment validation of message-free hybrid periodic/event sensing.
 
 hard_blockers: []
 independent_work_available:
-  - beijing_portable_and_calendar_fresh_confirmation
-  - external_source_transfer_after_fresh_confirmation
+  - indoor_spatial_patterns_portable_context_development_transfer
+  - held_lab2_boundary_only_after_development_pass
   - external_source_readiness_without_opening_any_held_values
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Freeze the portable and calendar Pareto arms against fixed/no-burst controls, then open the untouched
-  Beijing 2016-2017 year exactly once with corrected work-versus-reliability gate semantics.
+  Audit the existing Indoor Spatial Patterns task/action seams and map the six station-free portable
+  features on Sample00/01 only. Run a bounded development transfer before touching held LAB2.

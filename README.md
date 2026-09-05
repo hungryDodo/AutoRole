@@ -86,7 +86,7 @@ On an evidence-bearing workstation, verify all local bytes with:
 
 ```bash
 uv run python scripts/evidence/validate_experiment_index.py \
-  --expect-rows 353 --require-local
+  --expect-rows 354 --require-local
 ```
 
 The current BattLeDIM root-cause diagnostic has a non-writing readiness check:
