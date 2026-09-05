@@ -173,6 +173,11 @@ consumed-audit replication, fit-only threshold and statistical-neighborhood cons
 task/sensing/communication gate, and source-free default runner. Only the message-free local-burst
 arms are eligible; sentinel wake and same-cut arms remain diagnostic ceilings.
 
+The Beijing hybrid-attribution unit tests separate a fixed periodic sensing floor from local
+self-burst state, and event censoring from report-all transport. They require received-only,
+naive-silence and loss-label decoders to share an exact action and transport tape; the loss-label
+cell is diagnostic only. Synthetic fixtures do not reopen either Beijing evaluation range.
+
 BattLeDIM parser tests lock nominal hydraulic-topology parsing, leak-curve onset derivation, and
 the sensor-level graph projection without opening source files. Its integration checks verify the
 hash-bound, timestamp-aligned 2018 pressure/leakage and demand/flow/tank-level files while leaving
