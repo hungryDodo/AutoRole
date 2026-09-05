@@ -187,6 +187,11 @@ The persistence-hazard experiment tests freeze the two-seed mechanism-select pil
 gain retention and 15% sensing-reduction rule, exact communication guards, and a source-free default
 runner. Failure closes cutoff tuning without opening the consumed audit or reserved final year.
 
+The Beijing task-value-trigger tests compare a stronger causal local context model with a report
+classifier weighted by fit-only full-decoder marginal reconstruction value. A 28-day fit-block rule
+calibrates one wake cutoff under a sensing cap; strict next-cut locality and decoder-paired transport
+are locked on synthetic fixtures. They do not open consumed audit or fresh-year outcomes.
+
 The frozen hybrid-attribution experiment tests bind eight factor cells over eight paired seeds in
 both mechanism-select and the already-consumed audit, require exact decoder/action/transport pairing,
 and gate persistence separately under received-only and naive-silence decoding. Its default CLI is
