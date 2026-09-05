@@ -82,8 +82,8 @@ class ReceiverBeliefCalibration:
     threshold: float
     maximum_hypotheses: int
     maximum_expected_receiver_age: int | None
-    target_reports: int
-    achieved_reports: int
+    target_network_reports: int
+    achieved_network_reports: int
     target_expected_work: float
     fixed_expected_work: float
     achieved_measurement_expected_work: float
@@ -105,8 +105,8 @@ class ReceiverBeliefCalibration:
                     or self.maximum_expected_receiver_age < 2
                 )
             )
-            or self.target_reports <= 0
-            or not 0 < self.achieved_reports <= self.target_reports
+            or self.target_network_reports <= 0
+            or not 0 < self.achieved_network_reports <= self.target_network_reports
             or self.target_expected_work <= 0.0
             or not 0.0 <= self.fixed_expected_work < self.target_expected_work
             or not 0.0 <= self.achieved_measurement_expected_work
@@ -354,6 +354,7 @@ def build_receiver_belief_action(
     mode: str,
     maximum_hypotheses: int,
     threshold: float,
+    local_sink_index: int,
     maximum_expected_receiver_age: int | None = None,
 ) -> ActionTrace:
     """Build a local no-feedback trace from modeled receiver state only."""
@@ -370,6 +371,8 @@ def build_receiver_belief_action(
         or np.any((probabilities <= 0.0) | (probabilities > 1.0))
         or mode not in BELIEF_MODES or maximum_hypotheses < 2
         or not math.isfinite(threshold) or threshold < 0.0
+        or type(local_sink_index) is not int
+        or not 0 <= local_sink_index < model.node_count
         or (
             maximum_expected_receiver_age is not None
             and (
@@ -405,6 +408,7 @@ def build_receiver_belief_action(
                 for node in range(model.node_count)
             ])
             selected_mask = current_mask & ((scores > threshold) | age_due)
+        selected_mask[local_sink_index] = current_mask[local_sink_index]
         selected = tuple(map(int, np.flatnonzero(selected_mask)))
         for node in selected:
             beliefs[node] = apply_unobserved_attempt(
@@ -437,6 +441,7 @@ def fit_receiver_belief_calibration(
     mode: str,
     maximum_hypotheses: int,
     threshold_grid_quantiles: int,
+    local_sink_index: int,
     fixed_expected_work: float = 0.0,
     maximum_expected_receiver_age: int | None = None,
 ) -> ReceiverBeliefCalibration:
@@ -446,6 +451,8 @@ def fit_receiver_belief_calibration(
         threshold_grid_quantiles < 33
         or not math.isfinite(fixed_expected_work)
         or fixed_expected_work < 0.0
+        or type(local_sink_index) is not int
+        or not 0 <= local_sink_index < model.node_count
         or (
             maximum_expected_receiver_age is not None
             and (
@@ -460,6 +467,10 @@ def fit_receiver_belief_calibration(
         normalized, observed, ordered, model, calibration, static_nodes,
         "periodic_k4", budget_count=4,
     )
+    target_network_reports = sum(
+        len(tuple(node for node in step.selected if node != local_sink_index))
+        for step in periodic.steps
+    )
     target_work = trace_expected_work(periodic, expected_work_weights)
     if fixed_expected_work >= target_work:
         raise ValueError("Intel receiver-belief fixed work exhausts the fit budget")
@@ -467,6 +478,7 @@ def fit_receiver_belief_calibration(
         normalized, observed, ordered, model, tolerance,
         delivery_probabilities=delivery_probabilities, mode=mode,
         maximum_hypotheses=maximum_hypotheses, threshold=0.0,
+        local_sink_index=local_sink_index,
         maximum_expected_receiver_age=maximum_expected_receiver_age,
     )
     high = build_receiver_belief_action(
@@ -474,6 +486,7 @@ def fit_receiver_belief_calibration(
         delivery_probabilities=delivery_probabilities, mode=mode,
         maximum_hypotheses=maximum_hypotheses,
         threshold=float(np.finfo(np.float64).max),
+        local_sink_index=local_sink_index,
         maximum_expected_receiver_age=maximum_expected_receiver_age,
     )
     # Re-run only source-local scores along the two deterministic boundary traces.
@@ -484,6 +497,8 @@ def fit_receiver_belief_calibration(
         mask = np.asarray(observed, dtype=bool)
         for step in trace.steps:
             for node in np.flatnonzero(mask[step.current_step]):
+                if node == local_sink_index:
+                    continue
                 score = receiver_material_score(
                     beliefs[int(node)], current_normalized=float(values[step.current_step, node]),
                     current_ordinal=step.ordinal, model=model,
@@ -519,23 +534,36 @@ def fit_receiver_belief_calibration(
             normalized, observed, ordered, model, tolerance,
             delivery_probabilities=delivery_probabilities, mode=mode,
             maximum_hypotheses=maximum_hypotheses, threshold=threshold,
+            local_sink_index=local_sink_index,
             maximum_expected_receiver_age=maximum_expected_receiver_age,
         )
         work = trace_expected_work(action, expected_work_weights)
         evaluated.setdefault(action.action_sha256, (action, work, threshold))
     feasible = [
         row for row in evaluated.values()
-        if row[0].reports <= periodic.reports
+        if sum(
+            len(tuple(node for node in step.selected if node != local_sink_index))
+            for step in row[0].steps
+        ) <= target_network_reports
         and row[1] + fixed_expected_work <= target_work + 1e-9
     ]
     if not feasible:
         raise RuntimeError("Intel receiver-belief fit has no budget-feasible trace")
     action, achieved_work, threshold = min(feasible, key=lambda row: (
-        target_work - row[1], periodic.reports - row[0].reports, row[2]
+        target_work - row[1],
+        target_network_reports - sum(
+            len(tuple(node for node in step.selected if node != local_sink_index))
+            for step in row[0].steps
+        ),
+        row[2],
     ))
     return ReceiverBeliefCalibration(
         mode, threshold, maximum_hypotheses, maximum_expected_receiver_age,
-        periodic.reports, action.reports,
+        target_network_reports,
+        sum(
+            len(tuple(node for node in step.selected if node != local_sink_index))
+            for step in action.steps
+        ),
         target_work, fixed_expected_work, achieved_work,
         achieved_work + fixed_expected_work, len(thresholds), len(evaluated),
         len(ordered) - 1, action.action_sha256,

@@ -196,7 +196,7 @@ def _load_chain(config_path: Path):
         raise RuntimeError("Intel receiver-belief parent config identity changed")
     paths = (config_path, risk_path, freshness_path, material_path, expected_path, base_path)
     raws = (config_raw, risk_raw, freshness_raw, material_raw, expected_raw, base_raw)
-    return config, risk, material, base, paths, raws
+    return config, risk, expected, material, base, paths, raws
 
 
 def run(config_path: Path, data_root: Path) -> dict[str, object]:
@@ -204,7 +204,9 @@ def run(config_path: Path, data_root: Path) -> dict[str, object]:
         raise RuntimeError(
             f"Intel receiver-belief run requires a clean tree: {LAUNCH_STATE[1]}"
         )
-    config, _, material, base, config_paths, config_raws = _load_chain(config_path)
+    config, _, expected, material, base, config_paths, config_raws = _load_chain(
+        config_path
+    )
     output = _safe_output(ROOT / str(config["output_json"]))
     dataset = intel_root(data_root)
     paths = {
@@ -233,7 +235,7 @@ def run(config_path: Path, data_root: Path) -> dict[str, object]:
     connectivity = parse_connectivity(paths["connectivity"])
     started = time.monotonic()
     result = run_intel_receiver_belief_factorial(
-        readings, connectivity, base, material, parent_result, config
+        readings, connectivity, base, expected, material, parent_result, config
     )
     elapsed = time.monotonic() - started
     after = {

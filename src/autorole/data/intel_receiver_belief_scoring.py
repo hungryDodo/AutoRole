@@ -57,6 +57,10 @@ def _arm_summary(
             for row in material
         ) / material_n,
         "full_mse": sum(float(row["normalized_sse"]) for row in tasks) / task_n,
+        "full_denominator": task_n,
+        "mean_sensing_ops": float(np.mean([
+            row["task_network"]["sensing_ops"] for row in selected
+        ])),
         "work": {
             axis: float(np.mean([
                 row["task_network"]["network"][axis] for row in selected
@@ -98,6 +102,34 @@ def _nondominated(summaries: Mapping[str, Mapping[str, object]]) -> list[str]:
         if not dominated:
             output.append(name)
     return sorted(output)
+
+
+def _periodic_work_feasible_controls(
+    summaries: Mapping[str, Mapping[str, object]],
+) -> list[str]:
+    periodic = summaries[CONTROLS[0]]
+    tolerance = 1.0e-9
+    return [
+        name for name in CONTROLS
+        if (
+            all(
+                float(summaries[name]["work"][axis])
+                <= float(periodic["work"][axis]) + tolerance
+                for axis in PRIMARY_WORK_AXES
+            )
+            and float(summaries[name]["deadline_failures"])
+            <= float(periodic["deadline_failures"]) + tolerance
+            and float(summaries[name]["p95_censored_latency_us"])
+            <= float(periodic["p95_censored_latency_us"]) + tolerance
+            and math.isclose(
+                float(summaries[name]["mean_sensing_ops"]),
+                float(periodic["mean_sensing_ops"]),
+                rel_tol=0.0,
+                abs_tol=tolerance,
+            )
+            and summaries[name]["full_denominator"] == periodic["full_denominator"]
+        )
+    ]
 
 
 def qualify_receiver_candidate(
@@ -163,8 +195,11 @@ def evaluate_receiver_phase(
     frontier = _nondominated(summaries)
     if frozen_reference is not None and frozen_reference not in CONTROLS:
         raise ValueError("Intel receiver-belief frozen reference is invalid")
+    feasible_controls = _periodic_work_feasible_controls(summaries)
+    if not feasible_controls:
+        raise AssertionError("Intel receiver-belief periodic reference disappeared")
     reference = frozen_reference or min(
-        CONTROLS,
+        feasible_controls,
         key=lambda name: (
             summaries[name]["primary_material_cost"],
             summaries[name]["mean_material_age"],
@@ -212,7 +247,12 @@ def evaluate_receiver_phase(
     return {
         "arm_summaries": summaries,
         "nondominated_arms": frontier,
+        "periodic_work_feasible_controls": feasible_controls,
         "strongest_whole_arm_reference": reference,
+        "reference_selection_rule": (
+            "minimum_primary_material_cost_among_whole_controls_with_all_work_"
+            "latency_sensing_and_denominator_nonincrease_vs_periodic"
+        ),
         "reference_selection_source": (
             "this_mechanism_select_phase"
             if frozen_reference is None else "frozen_mechanism_select_reference"

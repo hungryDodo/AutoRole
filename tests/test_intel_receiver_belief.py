@@ -32,6 +32,10 @@ from autorole.data.intel_receiver_belief import (
     receiver_material_score,
     trace_expected_work,
 )
+from autorole.data.intel_receiver_belief_hybrid import (
+    build_hybrid_receiver_action,
+    fit_hybrid_receiver_calibration,
+)
 from autorole.data.intel_receiver_belief_run import (
     ReceiverBeliefMechanism,
     run_receiver_belief_mechanism,
@@ -171,12 +175,12 @@ def test_belief_action_is_deterministic_and_fit_respects_both_budgets() -> None:
         values, observed, indices, model, calibration, tolerance, (0, 1, 2, 3),
         delivery_probabilities=probabilities, expected_work_weights=work,
         mode="bounded_mixture", maximum_hypotheses=4,
-        threshold_grid_quantiles=65,
+        threshold_grid_quantiles=65, local_sink_index=4,
     )
     action = build_receiver_belief_action(
         values, observed, indices, model, tolerance,
         delivery_probabilities=probabilities, mode="bounded_mixture",
-        maximum_hypotheses=4, threshold=fitted.threshold,
+        maximum_hypotheses=4, threshold=fitted.threshold, local_sink_index=4,
     )
     periodic = build_action_trace(
         values, observed, indices, model, calibration, (0, 1, 2, 3),
@@ -184,14 +188,14 @@ def test_belief_action_is_deterministic_and_fit_respects_both_budgets() -> None:
     )
 
     assert action.action_sha256 == fitted.action_sha256
-    assert action.reports <= periodic.reports
+    assert fitted.achieved_network_reports <= fitted.target_network_reports
     assert trace_expected_work(action, work) <= trace_expected_work(periodic, work)
     assert fitted.fixed_expected_work == 0.0
     assert fitted.achieved_expected_work == fitted.achieved_measurement_expected_work
     assert build_receiver_belief_action(
         values, observed, indices, model, tolerance,
         delivery_probabilities=probabilities, mode="bounded_mixture",
-        maximum_hypotheses=4, threshold=fitted.threshold,
+        maximum_hypotheses=4, threshold=fitted.threshold, local_sink_index=4,
     ) == action
 
 
@@ -204,12 +208,62 @@ def test_expected_receiver_age_floor_prevents_low_magnitude_starvation() -> None
         MaterialTolerance(0.90, 0.1, 100),
         delivery_probabilities=np.ones(nodes), mode="bounded_mixture",
         maximum_hypotheses=4, threshold=1.0e12,
-        maximum_expected_receiver_age=8,
+        local_sink_index=4, maximum_expected_receiver_age=8,
     )
 
     assert action.steps[0].selected == tuple(range(nodes))
     assert action.steps[8].selected == tuple(range(nodes))
-    assert all(not step.selected for step in action.steps[1:8])
+    assert all(step.selected == (4,) for step in action.steps[1:8])
+
+
+def test_hybrid_infinite_override_matches_h12_plus_always_local_sink() -> None:
+    steps, nodes = 90, 5
+    time = np.arange(steps, dtype=np.float64)
+    values = np.column_stack([
+        np.sin(time / (7.0 + node)) + node * 0.1 for node in range(nodes)
+    ])
+    observed = np.ones_like(values, dtype=bool)
+    model, calibration = _model(nodes), _calibration()
+    indices = range(10, 80)
+    base = build_action_trace(
+        values, observed, indices, model, calibration, (0, 1, 2, 3),
+        "event_r20", budget_count=4, heartbeat_max_age=12,
+        event_threshold_multipliers=np.ones(nodes),
+    )
+    hybrid, overrides = build_hybrid_receiver_action(
+        values, observed, indices, model, calibration,
+        MaterialTolerance(0.90, 0.1, 100),
+        event_threshold_multipliers=np.ones(nodes),
+        delivery_probabilities=np.ones(nodes), threshold=1.0e12,
+        maximum_hypotheses=4, base_heartbeat_max_age=12, local_sink_index=4,
+    )
+
+    assert tuple(step.selected for step in hybrid.steps) == tuple(
+        tuple(sorted(set(step.selected) | {4})) for step in base.steps
+    )
+    assert overrides == 0
+
+
+def test_hybrid_fit_uses_only_remaining_periodic_work_budget() -> None:
+    steps, nodes = 90, 5
+    time = np.arange(steps, dtype=np.float64)
+    values = np.column_stack([
+        np.sin(time / (7.0 + node)) + node * 0.1 for node in range(nodes)
+    ])
+    observed = np.ones_like(values, dtype=bool)
+    fitted = fit_hybrid_receiver_calibration(
+        values, observed, range(10, 80), _model(nodes), _calibration(),
+        MaterialTolerance(0.90, 0.1, 100), (0, 1, 2, 3),
+        event_threshold_multipliers=np.ones(nodes),
+        delivery_probabilities=np.asarray([0.35, 0.50, 0.65, 0.80, 1.0]),
+        expected_work_weights=np.asarray([5.0, 4.0, 3.0, 2.0, 0.0]),
+        maximum_hypotheses=4, base_heartbeat_max_age=12,
+        threshold_grid_quantiles=65, local_sink_index=4,
+    )
+
+    assert fitted.achieved_expected_work <= fitted.target_expected_work
+    assert fitted.achieved_network_reports <= fitted.target_network_reports
+    assert fitted.safety_override_reports > 0
 
 
 def test_block_feedback_bitmap_is_exact_and_outcome_key_hides_contents() -> None:
@@ -261,13 +315,14 @@ def test_feedback_fit_reserves_fixed_expected_work_without_task_labels() -> None
         values, observed, indices, model, calibration, tolerance, (0, 1, 2, 3),
         delivery_probabilities=probabilities, expected_work_weights=work,
         mode="bounded_mixture", maximum_hypotheses=4,
-        threshold_grid_quantiles=65,
+        threshold_grid_quantiles=65, local_sink_index=4,
     )
     reserved = fit_receiver_belief_calibration(
         values, observed, indices, model, calibration, tolerance, (0, 1, 2, 3),
         delivery_probabilities=probabilities, expected_work_weights=work,
         mode="bounded_mixture", maximum_hypotheses=4,
-        threshold_grid_quantiles=65, fixed_expected_work=200.0,
+        threshold_grid_quantiles=65, local_sink_index=4,
+        fixed_expected_work=200.0,
     )
 
     assert reserved.fixed_expected_work == 200.0
@@ -359,6 +414,12 @@ def test_no_feedback_actions_are_independent_of_hidden_transport_outcomes() -> N
     )
     assert left.summary["network"]["feedback"]["blocks_generated"] == 0
     assert left.summary["network"]["forward"]["transport_key_schema"] == "edge_v2"
+    assert left.summary["network"]["root_local_report_uses"] == len(
+        left.decoded.predictions
+    )
+    assert left.summary["network"]["measurement_requested_network_reports"] == (
+        left.summary["reports"] - left.summary["network"]["root_local_report_uses"]
+    )
 
 
 def test_block_feedback_is_paid_delayed_and_joined_with_forward_work() -> None:

@@ -140,6 +140,8 @@ def run_receiver_belief_mechanism(
     outcome_namespace: str,
     transport: Mapping[str, object],
     metric_block_steps: int,
+    base_event_threshold_multipliers: Sequence[float] | None = None,
+    base_heartbeat_max_age: int | None = None,
 ) -> LinkMechanismRun:
     """Freeze each action before its transport and expose feedback next ordinal."""
 
@@ -148,6 +150,10 @@ def run_receiver_belief_mechanism(
     nodes = tuple(map(str, node_ids))
     probabilities = np.asarray(tuple(delivery_probabilities), dtype=np.float64)
     availability = np.asarray(fit_availability, dtype=np.float64)
+    base_multipliers = (
+        None if base_event_threshold_multipliers is None
+        else np.asarray(tuple(base_event_threshold_multipliers), dtype=np.float64)
+    )
     ordered = _ordered(indices, len(values))
     if (
         values.ndim != 2 or mask.shape != values.shape
@@ -161,6 +167,22 @@ def run_receiver_belief_mechanism(
         or not isinstance(mechanism, ReceiverBeliefMechanism)
         or type(transport_seed) is not int or transport_seed < 0
         or not outcome_namespace or metric_block_steps <= 0
+        or (
+            base_multipliers is not None
+            and (
+                base_multipliers.shape != (model.node_count,)
+                or np.any(~np.isfinite(base_multipliers))
+                or np.any(base_multipliers <= 0.0)
+            )
+        )
+        or (
+            base_heartbeat_max_age is not None
+            and (
+                base_multipliers is None
+                or type(base_heartbeat_max_age) is not int
+                or base_heartbeat_max_age < 2
+            )
+        )
     ):
         raise ValueError("Intel receiver-belief run inputs are invalid")
     normalized = model.normalize(values, mask)
@@ -172,6 +194,8 @@ def run_receiver_belief_mechanism(
         initial_receiver_belief(mechanism.mode, mechanism.maximum_hypotheses)
         for _ in nodes
     ]
+    local_cache = np.full(model.node_count, np.nan, dtype=np.float64)
+    local_last_attempt = np.full(model.node_count, -1, dtype=np.int64)
     actual_latest = np.full(model.node_count, -1, dtype=np.int64)
     pending: dict[int, list[_PendingBlock]] = {}
     block_priors: list[ReceiverBelief] = []
@@ -219,14 +243,42 @@ def run_receiver_belief_mechanism(
                 >= mechanism.maximum_expected_receiver_age
                 for node in range(model.node_count)
             ])
+            base = np.zeros(model.node_count, dtype=bool)
+            if base_multipliers is not None:
+                local_age = ordinal - local_last_attempt
+                locally_known = current_mask & np.isfinite(local_cache)
+                center = model.local_center(
+                    np.nan_to_num(local_cache), np.maximum(local_age, 0)
+                )
+                event_score = np.full(model.node_count, np.inf)
+                event_score[locally_known] = (
+                    (normalized[current_step, locally_known] - center[locally_known]) ** 2
+                    / model.local_residual_variance
+                )
+                base = current_mask & (
+                    (~locally_known)
+                    | (
+                        event_score
+                        >= calibration.thresholds[0.20] * base_multipliers
+                    )
+                    | (
+                        locally_known & (local_age >= base_heartbeat_max_age)
+                        if base_heartbeat_max_age is not None
+                        else np.zeros(model.node_count, dtype=bool)
+                    )
+                )
             selected_mask = current_mask & (
-                (scores > mechanism.threshold) | age_due
+                (scores > mechanism.threshold) | age_due | base
             )
+        selected_mask[root_index] = current_mask[root_index]
         selected = tuple(map(int, np.flatnonzero(selected_mask)))
         source_steps.append(ActionStep(
             ordinal, int(current_step), int(target_step), selected, (), (), ()
         ))
         reports += len(selected)
+        selected_array = np.asarray(selected, dtype=np.int64)
+        local_cache[selected_array] = normalized[current_step, selected_array]
+        local_last_attempt[selected_array] = ordinal
         packets = tuple(
             AggregatePacket(
                 int(current_step), "temperature_measurement", nodes[node], payload_bytes
@@ -374,6 +426,14 @@ def run_receiver_belief_mechanism(
             "age_mean_absolute_error": float(np.mean(np.abs(errors))),
             "feedback_updates_applied": feedback_applied,
             "state_sha256": state_digest.hexdigest(),
+            "base_event_enabled": base_multipliers is not None,
+            "base_heartbeat_max_age": base_heartbeat_max_age,
+            "base_event_threshold_multipliers_sha256": (
+                hashlib.sha256(json.dumps(
+                    list(map(float, base_multipliers)), separators=(",", ":")
+                ).encode()).hexdigest()
+                if base_multipliers is not None else None
+            ),
         },
         "boundaries": {
             **linked.summary["boundaries"],
@@ -384,6 +444,7 @@ def run_receiver_belief_mechanism(
             "block_feedback_is_one_bitmap_forwarded_once_per_tree_edge": True,
             "feedback_content_never_keys_physical_outcomes": True,
             "actual_delivery_used_only_for_transport_evaluation_and_bitmap_generation": True,
+            "optional_base_event_uses_only_own_local_attempt_history": True,
             "aggregate_iid_sensitivity_is_not_native_radio_evidence": True,
         },
     }

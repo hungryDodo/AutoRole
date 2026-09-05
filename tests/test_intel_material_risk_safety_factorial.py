@@ -205,6 +205,10 @@ def test_selection_is_whole_arm_and_audit_cannot_reselect() -> None:
 
 
 def test_runner_default_is_source_and_write_free() -> None:
+    output = ROOT / load_intel_material_risk_safety_config(CONFIG)["output_json"]
+    before = (
+        (output.stat().st_size, output.stat().st_mtime_ns) if output.exists() else None
+    )
     completed = subprocess.run(
         [sys.executable, str(RUNNER)], cwd=ROOT, text=True,
         capture_output=True, check=True,
@@ -220,7 +224,10 @@ def test_runner_default_is_source_and_write_free() -> None:
         "training": False,
         "writes_output": False,
     }
-    assert not (ROOT / load_intel_material_risk_safety_config(CONFIG)["output_json"]).exists()
+    after = (
+        (output.stat().st_size, output.stat().st_mtime_ns) if output.exists() else None
+    )
+    assert after == before
 
 
 def test_runner_captures_git_state_before_project_imports() -> None:

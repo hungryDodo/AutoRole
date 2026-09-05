@@ -7,7 +7,7 @@ output_json: outputs/p1r_intel/intel_receiver_belief_feedback_factorial_v1.json
 question: >-
   Can a causal sender-side belief over sink state, optionally corrected by one paid
   all-node bitmap every eight steps, reduce continuous material-error risk and
-  error age against the strongest frozen whole-arm control without increasing
+  error age against the strongest periodic-work-feasible whole-arm control without increasing
   sensing, transport work, failures, or latency?
 
 parent:
@@ -23,6 +23,7 @@ information:
   actor_inputs:
     - own_current_temperature
     - own_action_history
+    - sink_own_current_temperature_when_this_node_is_the_collection_root
     - public_aggregate_directed_prr
     - fit_q90_native_change_tolerance
     - delayed_paid_block_feedback_when_enabled
@@ -34,6 +35,7 @@ information:
     - unopened_dataset_values
   decision_frozen_before_same_step_transport: true
   block_feedback_visible_no_earlier_than_next_ordinal: true
+  already_sensed_sink_local_sample_is_always_consumed_by_every_arm: true
 
 calibration:
   interval: trigger_fit
@@ -41,7 +43,7 @@ calibration:
   maximum_hypotheses: 4
   budget_reference: periodic_k4__diagonal
   budget_axes:
-    - requested_measurement_reports
+    - requested_nonroot_measurement_packets
     - analytic_expected_combined_tx_rx_bytes
   task_labels_used: false
   feedback_budget_reserved_before_threshold_fit: true
@@ -61,6 +63,8 @@ matrix:
     - event_r20_receiver_mixture_budgeted__diagonal
     - event_r20_receiver_mixture_b8_budgeted__diagonal
     - event_r20_receiver_mixture_b8_h16_budgeted__diagonal
+    - event_r20_receiver_mixture_hybrid_budgeted__diagonal
+    - event_r20_receiver_mixture_hybrid_h12_budgeted__diagonal
   phases: [mechanism_select, consumed_audit]
   horizons_minutes: [5, 15]
   design_seeds:
@@ -69,7 +73,7 @@ matrix:
   audit_seeds:
     [2026090501, 2026090502, 2026090503, 2026090504,
      2026090505, 2026090506, 2026090507, 2026090508]
-  expected_rows: 288
+  expected_rows: 352
 
 excluded_after_bounded_pilot:
   event_r20_receiver_mixture_b4_budgeted__diagonal:
@@ -89,7 +93,7 @@ metric:
   bootstrap_seed: 20260904
 
 selection:
-  reference: strongest_control_by_primary_material_cost_on_mechanism_select
+  reference: strongest_control_with_all_work_axes_nonincrease_vs_periodic_on_mechanism_select
   whole_arm_no_metric_stitching: true
   candidate_qualification:
     minimum_primary_weighted_gain: 0.15

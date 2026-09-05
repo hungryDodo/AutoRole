@@ -13,7 +13,7 @@ import yaml
 
 DEFAULT_CONFIG = Path("configs/tasks/intel_receiver_belief_feedback_factorial.yaml")
 EXPECTED_CANONICAL_SHA256 = (
-    "d0eda164f1f15f1814ade663a4a89a026240b2e54f2d07aaba4f3d2983b3b84f"
+    "0b4f75f4d31259c9a9c6b2be6d7174748cedb60a232fac300cd3fee2a527c138"
 )
 CONTROLS = (
     "periodic_k4__diagonal",
@@ -27,6 +27,8 @@ CANDIDATES = (
     "event_r20_receiver_mixture_budgeted__diagonal",
     "event_r20_receiver_mixture_b8_budgeted__diagonal",
     "event_r20_receiver_mixture_b8_h16_budgeted__diagonal",
+    "event_r20_receiver_mixture_hybrid_budgeted__diagonal",
+    "event_r20_receiver_mixture_hybrid_h12_budgeted__diagonal",
 )
 MECHANISMS = CONTROLS + CANDIDATES
 DESIGN_SEEDS = tuple(range(2026090401, 2026090409))
@@ -91,6 +93,8 @@ def _validate_config(value: object) -> dict[str, object]:
         != "INTEL_TARGETED_MATERIAL_RISK_PARETO_NOT_SUPPORTED_CONSUMED",
         information.get("decision_frozen_before_same_step_transport") is not True,
         information.get("block_feedback_visible_no_earlier_than_next_ordinal") is not True,
+        information.get("already_sensed_sink_local_sample_is_always_consumed_by_every_arm")
+        is not True,
         calibration.get("interval") != "trigger_fit",
         calibration.get("threshold_grid_quantiles") != 97,
         calibration.get("maximum_hypotheses") != 4,
@@ -106,7 +110,7 @@ def _validate_config(value: object) -> dict[str, object]:
         tuple(matrix.get("horizons_minutes", ())) != (5, 15),
         tuple(matrix.get("design_seeds", ())) != DESIGN_SEEDS,
         tuple(matrix.get("audit_seeds", ())) != AUDIT_SEEDS,
-        matrix.get("expected_rows") != 288,
+        matrix.get("expected_rows") != 352,
         metric.get("primary_tolerance") != "fit_q90",
         metric.get("primary") != "mean_age_weighted_excess_c_steps",
         metric.get("safety_guard") != "mean_material_age_all_observed_steps",
@@ -115,7 +119,7 @@ def _validate_config(value: object) -> dict[str, object]:
         metric.get("bootstrap_replicates") != 4000,
         metric.get("bootstrap_seed") != 20260904,
         selection.get("reference")
-        != "strongest_control_by_primary_material_cost_on_mechanism_select",
+        != "strongest_control_with_all_work_axes_nonincrease_vs_periodic_on_mechanism_select",
         selection.get("whole_arm_no_metric_stitching") is not True,
         qualification.get("minimum_primary_weighted_gain") != 0.15,
         qualification.get("minimum_primary_mean_age_gain") != 0.0,
