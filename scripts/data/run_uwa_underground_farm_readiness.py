@@ -73,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
         "schema": "autorole.uwa-underground-farm-readiness-result.v1",
         "config": str(args.boundary.relative_to(ROOT)),
         "config_sha256": _sha256(args.boundary),
-        "command": [str(Path(sys.argv[0]).relative_to(ROOT)), *sys.argv[1:]],
+        "command": [str(Path(sys.argv[0]).resolve().relative_to(ROOT)), *sys.argv[1:]],
         "provenance": {"commit": _git("rev-parse", "HEAD"), "git_clean": True},
         "source_files": [
             {"name": row.name, "bytes": row.bytes, "sha256": row.sha256}

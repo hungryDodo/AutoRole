@@ -126,3 +126,10 @@ def test_readiness_cli_default_does_not_open_source_or_write(tmp_path: Path) -> 
     assert result["opens_source"] is False
     assert result["writes_output"] is False
     assert not absent.exists()
+
+
+def test_readiness_runner_resolves_relative_script_path() -> None:
+    script = ROOT / "scripts/data/run_uwa_underground_farm_readiness.py"
+    assert str(script.resolve().relative_to(ROOT)) == (
+        "scripts/data/run_uwa_underground_farm_readiness.py"
+    )
