@@ -673,3 +673,9 @@ the same-step H12 report and expected-path-work envelope, exact previous-step re
 modeled no-feedback state, full-decoder batch replay, and source-free dry execution. The tests use
 synthetic data only. The explicit five-minute matrix is never part of a suite, and no teacher is
 admission-eligible or evidence for native radio, feedback cost, deployment, or system performance.
+
+The Intel dynamic receiver-delay tests freeze closed-loop d=1/4/8 information-delay ceilings,
+including d=1 exact-teacher parity, delayed causal visibility, H12 envelope preservation, and exact
+full-decoder replay. They do not model or charge a physical feedback protocol and are never
+admission-eligible. The companion experiment test locks the five-minute 48-row design matrix,
+parent action hashes, delay-recovery decision, and source-free dry runner.

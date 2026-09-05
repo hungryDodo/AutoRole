@@ -140,6 +140,8 @@ UNIT_TESTS := \
 	tests/test_intel_selector_decoder_experiment.py \
 	tests/test_intel_dynamic_receiver_teacher.py \
 	tests/test_intel_dynamic_receiver_teacher_experiment.py \
+	tests/test_intel_dynamic_receiver_delay.py \
+	tests/test_intel_dynamic_receiver_delay_experiment.py \
 	tests/test_export.py \
 	tests/test_fog_star.py \
 	tests/test_fogstar_event_opportunity.py \

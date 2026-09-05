@@ -1,0 +1,85 @@
+schema: autorole.intel_dynamic_receiver_delay
+schema_version: 1
+id: intel_dynamic_receiver_delay_v1
+date: "2026-09-05"
+output_json: outputs/p1r_intel/intel_dynamic_receiver_delay_v1.json
+
+question: >-
+  How quickly does the privileged exact-receiver-state benefit decay when true
+  sink receipts become visible after one, four, or eight ordinals, before a
+  physical feedback protocol is implemented or charged?
+
+inputs:
+  source_config: configs/tasks/intel_event_load_feedback_frontier.yaml
+  trace_recipe_config: configs/tasks/intel_event_expected_value_frontier.yaml
+  parent_evidence_id: autorole-p1r-intel-dynamic-receiver-teacher-v1-20260905
+  horizon_minutes: 5
+  fit_intervals: [model_fit, trigger_fit]
+  scored_interval: mechanism_select
+  forbidden_intervals: [consumed_audit]
+  expected_control_action_sha256:
+    periodic_k4: 344b8b0a416d6376970bb7ddc04403a05884544c2a9cb549819d36495054fb16
+    event_r20_joint_expected_value_h12: 152930983198df5668b29981b122f1a0313acbda775c85915c348384e8b1602c
+  expected_delay_one_action_sha256:
+    "2026090401": 80551bb7143c20cc17de2ee22f70df7f83f045ef2281de412ea913c798b25cf0
+    "2026090402": b0f72a7a084f9b71d8e9b017124e9960c48991d4d90785905ff33dd56c7d2b94
+    "2026090403": 5a76c0518a2af562e7751f80df3d0ec8b4207ba35229c0de1c4592aba072443e
+    "2026090404": 2e95fe2ed445ce05d4468b7a1d5e8cd1c8160fd35f720324fc30c5551c21e2eb
+    "2026090405": 9007bbe041776362cdd5cef1287ceb549a2740abe508fe1f52db978ce29c2f43
+    "2026090406": ca63883874229f876ce553109ca137a7196473585a55ccd71a7d6c63b39b5749
+    "2026090407": f407e4f78302fcec2681c642cc227d6533de8193f7699dd8955040242291e257
+    "2026090408": 14146c408a2a5a3b1a95dbd230591f08be8165ad8ac92bd15cbb7a9140b5e7b3
+
+matrix:
+  controls: [periodic_k4__full, event_r20_joint_expected_value_h12__full]
+  modeled_control: modeled_no_feedback_dynamic
+  receipt_delay_steps: [1, 4, 8]
+  transport_seeds:
+    [2026090401, 2026090402, 2026090403, 2026090404,
+     2026090405, 2026090406, 2026090407, 2026090408]
+  aggregate_iid_rows: 48
+  decoder: full_received
+
+delay_teacher:
+  admission_eligible: false
+  diagnostic_class: privileged_global_same_cut_delayed_receiver_state_ceiling
+  report_budget: exact_h12_nonroot_count_each_step
+  expected_work_budget: h12_same_step_scalar_expected_combined_tx_rx_bytes
+  state_at_ordinal_t: exact_remote_deliveries_through_t_minus_d_plus_current_root_history
+  action_freezes_before_same_ordinal_transport: true
+  actual_sink_decoder_always_uses_true_on_time_deliveries: true
+  same_cut_global_current_values_visible: true
+  physical_feedback_modeled_or_charged: false
+
+metric:
+  primary: fit_q90_mean_age_weighted_excess_c_steps
+  guards: [mean_material_age_all_observed_steps, full_field_mse]
+  fit_tolerance_quantile: 0.90
+  paired_block_hours: 4
+  bootstrap_replicates: 4000
+  bootstrap_seed: 2026090510
+
+decision:
+  reference: modeled_no_feedback_dynamic
+  exact_anchor: exact_receipt_delay_d1
+  minimum_primary_gain: 0.15
+  require_mean_age_nonincrease: true
+  require_full_mse_nonincrease: true
+  minimum_positive_seeds_of_8: 6
+  require_positive_seed_bootstrap_lower_95: true
+  minimum_positive_blocks_of_21: 14
+  minimum_exact_gap_recovery_fraction: 0.50
+  batched_feedback_candidate_delays: [4, 8]
+
+boundaries:
+  every_delay_is_a_separate_closed_loop_action_and_transport_arm: true
+  delay_does_not_enter_transport_random_key: true
+  delay_one_must_match_parent_exact_teacher_action_hashes: true
+  state_receives_no_same_step_or_future_transport_outcome: true
+  state_does_not_read_consumed_audit_or_unopened_deployment: true
+  physical_feedback_cost_is_not_modeled_and_no_system_admission_follows: true
+  all_delay_arms_are_privileged_and_admission_ineligible: true
+  stepwise_and_batch_edge_v2_transport_and_prediction_must_match: true
+  aggregate_iid_connectivity_is_not_native_packet_or_contention_trace: true
+  no_fresh_learner_role_energy_firmware_hardware_or_ui_claim: true
+  numerical_threads: 1

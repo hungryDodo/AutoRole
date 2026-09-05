@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-05T01:19:13-07:00"
+updated_at: "2026-09-05T03:05:00-07:00"
 status: ACTIVE
-phase: P1R_PAID_DELAYED_RECEIPT_PILOT
+phase: P1R_RECEIVER_STATE_DELAY_CURVE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 0068d12cf7fd2bde327fc8a8e24694ff90069ad0
+head_at_state_update: 187a8df1e26b00bd1a409fcc75018a3afb805519
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -17,9 +17,10 @@ active_thesis: >-
   and trades reconstruction/tail amplitude against persistent material age. A matched privileged
   matrix now isolates exact prior sink delivery/posterior state as a large missing information
   source: exact dynamic selection beats both H12-full and the same globally coordinated no-feedback
-  teacher on MSE, q90 weighted excess, and age in every seed and chronological block. The next route
-  is therefore a paid, delayed application-receipt pilot that removes exact/global privileges and
-  accounts for reverse-path TX/RX/listen/failure/latency. Indoor LAB2 remains unopened; native-radio,
+  teacher on MSE, q90 weighted excess, and age in every seed and chronological block. Before building
+  another feedback protocol, a closed-loop d=1/4/8 information-delay curve now tests whether that
+  value survives realistic batching delay. A two-seed pilot retained q90/MSE/age gains at d=4 but
+  reversed at d=8, motivating the frozen eight-seed matrix. Indoor LAB2 remains unopened; native-radio,
   role, energy, firmware, hardware, deployment, and UI claims remain inactive.
 
 operating_method:
@@ -106,11 +107,11 @@ fresh_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Delayed end-to-end application receipts can let each source estimate sink freshness well
-      enough to recover a material fraction of the exact-receipt ceiling after paying feedback cost.
+      Exact receiver-state information retains at least half of its q90 value after four ordinals,
+      leaving enough delay tolerance for a selective or batched paid feedback protocol.
     smallest_test: >-
-      Compare no receipt, paid receipt without control, attempt-age H12, and receipt-age control on
-      the same forward/reverse semantic packet outcomes and full decoder.
+      Run closed-loop exact-state delays d=1/4/8 against the same globally coordinated modeled
+      no-feedback teacher, H12-full and periodic-full on eight paired transport seeds.
   - rank: 2
     hypothesis: >-
       Global per-step coordination, rather than receipt state alone, accounts for the remaining
@@ -127,32 +128,35 @@ ranked_hypotheses:
       tuning and pivot the task/source.
 
 current_experiment:
-  id: intel-paid-delayed-application-receipt-pilot-v1
-  stage: DESIGN
+  id: intel-dynamic-receiver-delay-v1
+  stage: PRE_RUN_VALIDATION
   information_set: >-
-    A source may use its current local value/history, public fit-only model and route statistics,
-    and application receipts that physically reached it in earlier ordinals. Per-hop link ACKs never
-    update end-to-end state; same-step receipt or delivery outcomes cannot affect the current action.
+    A privileged centralized selector sees same-cut global current values and exact sink deliveries
+    only through t-d, plus current root-local history. It never sees same-step outcomes or future data;
+    the actual sink decoder always scores true on-time deliveries. No physical feedback is yet charged.
   controls:
+    - periodic_k4__full
     - event_r20_joint_expected_value_h12__full
-    - h12_plus_paid_receipts_without_control__full
+    - modeled_no_feedback_dynamic
   candidates:
-    - delayed_application_receipt_age_control__full
-    - centralized_receipt_age_coordination_ceiling__full
+    - exact_receipt_delay_d1
+    - exact_receipt_delay_d4
+    - exact_receipt_delay_d8
   primary_metrics:
     - fit_q90_age_weighted_excess
     - mean_material_error_age
     - next_bin_full_field_mse_after_current_report_update
-    - forward_feedback_combined_tx_rx_listen_retry_failure_latency
-    - per_node_and_max_node_work
+    - exact_q90_gap_recovery_fraction
+    - forward_transport_and_per_node_work_as_context
   maximum_pilot_cost: >-
-    At most four receipt mechanisms, five-minute mechanism-select only, existing eight paired
-    transport seeds, one predeclared receipt-age horizon inherited from H12, and no parameter sweep;
+    Three predeclared delays, five-minute mechanism-select only, existing eight paired transport
+    seeds, no delay or policy sweep, and no physical feedback implementation in this checkpoint;
     no consumed audit, LAB2, learner, firmware, hardware, PPK2, or UI implementation.
   expected_decision: >-
-    Continue receipt-aware control only if it recovers at least half of the exact-versus-modeled q90
-    gap with age/MSE nonincrease, robust seed/block support, and a defensible combined forward plus
-    feedback work vector. Otherwise attribute the ceiling mainly to global coordination and pivot.
+    A d=4 or d=8 arm supports batching only if it recovers at least half of the exact-versus-modeled
+    q90 gap with age/MSE nonincrease, at least 6/8 seeds, positive bootstrap lower bound and 14/21
+    blocks. Low-delay-only value redirects the paid pilot to selective receipts; no delayed value
+    redirects the route to no-feedback coordination or a different task.
 
 research_basis:
   sources:
@@ -160,6 +164,7 @@ research_basis:
     - "Nourian et al.: imperfect-ACK receiver covariance is a belief-state problem; arXiv:1402.6633."
     - "Xu, Mo and Xie: event triggering with unknown drops yields receiver mixture posteriors; arXiv:1810.03310."
     - "Wang: delayed feedback can lose value when forward and reverse delays are comparable; TNET 2024."
+    - "Gupta: blocking ACK/retransmission delay can underperform open-loop estimation; IEEE TAC 2010."
   boundary: >-
     These works motivate information state and delayed-feedback controls but do not establish
     optimality for Intel's correlated spatial field, asymmetric multihop aggregate PRR, or shared relays.
@@ -199,7 +204,6 @@ independent_work_available:
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Audit the existing ACK-age and feedback transport seams against the newly isolated receiver-state
-  value, then implement one five-minute paid delayed application-receipt matrix with a no-control
-  cost arm, legal receipt-age control and a coordination ceiling. Run all arms on paired semantic
-  outcomes, self-review, and either continue the surviving mechanism or pivot without waiting.
+  Validate and commit the d=1/4/8 closed-loop delay implementation, run the frozen five-minute
+  eight-seed design matrix, independently recompute seed/block decisions, then either implement a
+  selective paid receipt mechanism within the surviving delay or pivot without waiting.
