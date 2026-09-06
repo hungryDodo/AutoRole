@@ -144,6 +144,7 @@ def test_evaluator_reproduces_parent_and_stratifies_without_action_changes() -> 
     result = evaluate_qualifier_sensitivity(
         traces, load_qualifier_sensitivity_config(), _parent(traces)
     )
+    json.dumps(result, allow_nan=False)
     assert result["checks"]["parent_actions_models_and_all_valid_mse_reproduced"] is True
     assert result["checks"]["held_2024_values_opened"] is False
     assert set(result["comparisons"]) == set(FIELD_IDS)

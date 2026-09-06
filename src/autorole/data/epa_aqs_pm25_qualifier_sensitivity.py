@@ -383,12 +383,21 @@ def evaluate_qualifier_sensitivity(
         status = "EPA_AQS_RECEIVER_STATE_SIGNAL_SURVIVES_QUALIFIERS__FULL_BRIDGE"
     else:
         status = "EPA_AQS_RECEIVER_STATE_SIGNAL_SURVIVES_QUALIFIERS__EVENTS_AMPLIFY_BRIDGE"
+    qualifier_config = _mapping(config["qualifiers"], "qualifiers")
     return {
         "schema": "autorole.epa_aqs_pm25_qualifier_sensitivity_result",
         "schema_version": 1,
         "id": config["id"],
         "decision": status,
-        "official_semantics": dict(_mapping(config["qualifiers"], "qualifiers")),
+        "official_semantics": {
+            "official_table": str(qualifier_config["official_table"]),
+            "official_guidance": str(qualifier_config["official_guidance"]),
+            "accessed": str(qualifier_config["accessed"]),
+            "qa": list(qualifier_config["qa"]),
+            "informational": list(qualifier_config["informational"]),
+            "request_exclusion": list(qualifier_config["request_exclusion"]),
+            "semantics": dict(_mapping(qualifier_config["semantics"], "semantics")),
+        },
         "field_profiles": field_profiles,
         "comparisons": comparisons,
         "bridge_fraction_of_exact_gain": fractions,
