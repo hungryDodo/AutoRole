@@ -60,6 +60,12 @@ sensing from padded all-node sensing. Synthetic fixtures exercise causal-cut, fu
 matrix-count, config and non-writing CLI behavior. The real bounded run is a development task
 diagnostic only; it does not open 2024 or establish radio, energy, role, learner or hardware evidence.
 
+The EPA AQS qualifier-sensitivity unit test keeps the retained models, actions, targets and full
+decoder fixed while stratifying target-cell error by official EPA QA, informational and requested-
+exclusion codes. Qualifiers are evaluator-only: they cannot alter fitting, availability, selection or
+decoding. The bounded development diagnostic neither invalidates qualified standard values nor opens
+2024, and it establishes no radio, energy, role, learner, hardware or system claim.
+
 The UWA underground-farm source unit test freezes three official cleaned-CSV identities and a
 development-only boundary. It uses injected bytes to verify atomic selective acquisition and an
 offline, non-writing default CLI; it does not parse source values or establish a task, packet,

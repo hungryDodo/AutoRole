@@ -1,0 +1,71 @@
+schema: autorole.epa_aqs_pm25_qualifier_sensitivity
+schema_version: 1
+id: epa_aqs_pm25_qualifier_sensitivity_v1
+date: 2026-09-06
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_qualifier_sensitivity_v1.json
+
+question: >-
+  Does the receiver-state opportunity survive EPA AQS qualifier stratification, or is the apparent
+  bridge concentrated in informational or requested-exclusion event records?
+
+parent:
+  config: configs/tasks/epa_aqs_pm25_task_opportunity.yaml
+  result: outputs/p1r_epa_aqs/epa_aqs_pm25_task_opportunity_v1.json
+  result_sha256: 8859907d70e9032cbb77a2cd36241489b78ec89ad68b86f86605afa1be01e6a9
+  reuse_models_actions_targets_and_full_decoder: true
+
+qualifiers:
+  official_table: https://aqs.epa.gov/aqsweb/documents/codetables/qualifiers.html
+  official_guidance: https://www.epa.gov/aqs/aqs-code-list
+  accessed: 2026-09-06
+  qa: ['1', 1V, '2', '3', '5', '6', NS, SX, V]
+  informational: [IF, IG, IH, IJ, IL, IM, IT, J]
+  request_exclusion: [RF, RH, RT]
+  semantics:
+    standard_values_remain_primary: true
+    qa_values_are_valid_after_review: true
+    informational_values_are_valid_and_not_requested_for_exclusion: true
+    request_exclusion_values_are_measured_events_not_nulls: true
+    invalid_or_missing_values_are_null_and_already_unobserved: true
+    qualifier_is_evaluator_only_and_never_actor_or_model_input: true
+
+matrix:
+  selectors:
+    - oldest_k2
+    - local_innovation_topk_k2
+    - receiver_singleton_topk_k2
+    - receiver_conditional_greedy_k2
+    - privileged_current_exact_k2
+  decoder: full
+  reference: oldest_k2
+  exact_ceiling: privileged_current_exact_k2
+  local_bridge: local_innovation_topk_k2
+  receiver_bridges: [receiver_singleton_topk_k2, receiver_conditional_greedy_k2]
+  strata: [all_valid, routine_valid, unqualified, qa_qualified, event_qualified]
+
+statistics:
+  paired_block_hours: 168
+  minimum_block_target_cells: 24
+  minimum_node_target_cells: 24
+  bootstrap_samples: 4000
+  bootstrap_seed: 2026090602
+
+decision:
+  primary_robustness_stratum: routine_valid
+  minimum_receiver_relative_mse_gain: 0.15
+  minimum_positive_block_fraction: 0.6666666666666666
+  require_each_field_bootstrap_lower_above_zero: true
+  minimum_bridge_fraction_of_exact_gain: 0.80
+  interpretation: >-
+    A routine-valid pass shows that receiver-state opportunity is not a qualifier artifact. Failure
+    of the 80 percent bridge fraction only narrows the strength claim; it does not erase a robust
+    positive receiver-state effect. Event strata are real nonstationarity diagnostics, not invalid
+    records or a new selection surface.
+
+boundaries:
+  no_refit_reselection_or_action_change: true
+  score_target_cells_only: true
+  same_parent_action_trace_for_every_stratum: true
+  no_qualifier_available_to_selector_or_decoder: true
+  no_2024_outcome_access: true
+  no_radio_energy_role_learner_hardware_or_system_claim: true

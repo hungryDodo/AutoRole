@@ -46,6 +46,7 @@ UNIT_TESTS := \
 	tests/test_epa_aqs_pm25_source.py \
 	tests/test_epa_aqs_pm25_development.py \
 	tests/test_epa_aqs_pm25_opportunity.py \
+	tests/test_epa_aqs_pm25_qualifier_sensitivity.py \
 	tests/test_indoor_spatial_patterns_source.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
