@@ -1,0 +1,105 @@
+schema: autorole.epa_aqs_pm25_task_opportunity
+schema_version: 1
+id: epa_aqs_pm25_task_opportunity_v1
+date: 2026-09-06
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_task_opportunity_v1.json
+
+question: >-
+  On synchronized adjusted-T640 development fields, is one-hour-ahead K=2 information opportunity
+  static-saturated, locally recoverable, or dependent on receiver state and joint coordination?
+
+source:
+  development_boundary: configs/tasks/epa_aqs_pm25_development_boundary.yaml
+  development_boundary_sha256: f2f006b0a3186de9a8be1936b497cb65e0177bece117c18114c092a1b222de45
+  held_year: 2024
+  held_values_opened: false
+  fields:
+    - {id: philadelphia_selection_2022, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2022, role: mechanism_selection}
+    - {id: philadelphia_temporal_replication_2023, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2023, role: frozen_temporal_replication}
+    - {id: chicago_cross_geometry_replication_2023, fit_deployment: chicago, fit_year: 2022, evaluation_deployment: chicago, evaluation_year: 2023, role: deployment_specific_model_replication}
+    - {id: minneapolis_cross_geometry_replication_2023, fit_deployment: minneapolis, fit_year: 2022, evaluation_deployment: minneapolis, evaluation_year: 2023, role: partial_fit_deployment_specific_model_replication}
+
+task:
+  target: one_hour_ahead_full_field_PM2_5
+  action: exactly_two_current_reporters
+  complete_three_hour_sequences_only: true
+  reset_receiver_and_local_state_after_any_incomplete_hour: true
+  bootstrap_first_complete_hour_is_common_and_unscored: true
+  fixed_full_target_denominator_per_decision: true
+  reporter_current_cell_is_not_the_target: true
+  standard_values_include_frozen_qualifiers_and_negative_samples: true
+  primary_unit: squared_micrograms_per_cubic_meter
+  report_payload_or_radio_model: none_task_opportunity_only
+
+model:
+  deployment_specific_fit_only: true
+  ridge: 0.01
+  measurement_variance_fraction_of_process_diagonal: 0.05
+  minimum_variance: 0.000001
+  maximum_spectral_radius: 0.995
+  full_decoder: VAR1_partial_observation_Kalman
+  diagonal_decoder: per_node_AR1_partial_observation_Kalman
+  no_evaluation_refit: true
+
+matrix:
+  selectors:
+    - periodic_k2
+    - oldest_k2
+    - fit_static_full_k2
+    - fit_static_diagonal_k2
+    - geometry_k_center_k2
+    - causal_covariance_greedy_k2
+    - local_innovation_topk_k2
+    - receiver_singleton_topk_k2
+    - receiver_conditional_greedy_k2
+    - privileged_current_exact_k2
+    - noncausal_future_oracle_k2
+  decoders: [full, diagonal]
+  expected_rows: 88
+  controls:
+    - periodic_k2
+    - oldest_k2
+    - fit_static_full_k2
+    - fit_static_diagonal_k2
+    - geometry_k_center_k2
+    - causal_covariance_greedy_k2
+  local_bridge: local_innovation_topk_k2
+  receiver_state_bridges: [receiver_singleton_topk_k2, receiver_conditional_greedy_k2]
+  current_action_space_ceiling: privileged_current_exact_k2
+  future_oracle: noncausal_future_oracle_k2
+
+statistics:
+  paired_block_hours: 168
+  minimum_paired_block_decision_steps: 24
+  bootstrap_samples: 4000
+  bootstrap_seed: 2026090601
+  change_threshold_fit_quantile: 0.90
+  metrics: [mse, mae, rmse, high_change_mse]
+  report_per_node_and_action_concentration: true
+  report_minimum_and_padded_sensing_separately: true
+
+decision:
+  selection_field: philadelphia_selection_2022
+  minimum_ceiling_relative_mse_gain: 0.15
+  minimum_positive_block_fraction: 0.6666666666666666
+  require_each_field_bootstrap_lower_above_zero: true
+  require_all_four_development_fields_for_current_headroom: true
+  minimum_bridge_fraction_of_exact_gain: 0.80
+  interpretation: >-
+    Robust current-value headroom authorizes a bounded mechanism factorization, not a system result.
+    A receiver bridge that closes the exact gap points to receiver-state compression; a local bridge
+    that closes it points to distributed contention. Failure of both redirects to native outages.
+
+boundaries:
+  all_current_value_selectors_pay_all_node_sensing: true
+  precurrent_controls_pay_two_node_sensing: true
+  ideal_global_topk_or_exact_selection_is_not_deployable: true
+  future_oracle_is_noncausal: true
+  no_radio_link_energy_role_collaboration_learner_hardware_or_held_claim: true
+  no_2024_outcome_access: true
+
+literature_basis:
+  - {title: Adaptive Graph Signal Processing - Algorithms and Optimal Sampling Strategies, url: https://arxiv.org/abs/1709.03726, consequence: Compare dynamic graph sampling with matched reconstruction instead of selecting against a stale decoder.}
+  - {title: Sampling Policy Design for Tracking Time-Varying Graph Signals with Adaptive Budget Allocation, url: https://arxiv.org/abs/2002.05901, consequence: Include posterior-covariance scheduling but do not assume its centralized Gaussian optimum transfers to EPA.}
+  - {title: Scheduling networked state estimators based on Value of Information, url: https://doi.org/10.1016/j.automatica.2019.108578, consequence: Isolate current local innovation from receiver-state and joint-selection value.}
+  - {title: Stochastic Event-triggered Sensor Schedule for Remote State Estimation, url: https://arxiv.org/abs/1402.0599, consequence: Keep open-loop local and receiver-conditioned information structures distinct.}

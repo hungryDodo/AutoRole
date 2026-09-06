@@ -54,6 +54,12 @@ integration companion streams the three pinned 2021--2023 national archives only
 site prefix match and verifies the 8/11/7-node development counts. This is source readiness, not a
 task result, fresh confirmation, packet/energy measurement, or role claim.
 
+The EPA AQS opportunity unit test binds one-hour-ahead K=2 action traces to their deployment-specific
+fit field, replays every selector under the same full/diagonal decoder pair, and separates minimum
+sensing from padded all-node sensing. Synthetic fixtures exercise causal-cut, future-oracle,
+matrix-count, config and non-writing CLI behavior. The real bounded run is a development task
+diagnostic only; it does not open 2024 or establish radio, energy, role, learner or hardware evidence.
+
 The UWA underground-farm source unit test freezes three official cleaned-CSV identities and a
 development-only boundary. It uses injected bytes to verify atomic selective acquisition and an
 offline, non-writing default CLI; it does not parse source values or establish a task, packet,
