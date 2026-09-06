@@ -136,6 +136,12 @@ without the frozen path price in one consumed-data matrix. A common voltage-heal
 only by the evaluator to the same actions, transport outcomes, and predictions; selection remains
 on the raw temperature target and never opens new outcome seeds, held data, hardware, or a learner.
 
+The Intel hybrid push-pull unit tests keep the current-local event trigger as a fast path and choose
+at most one receiver-state corrective pull before current remote values or availability. They lock
+sender-cache updates on attempted reports, exact prior-delivery causality, a fit-q90 material-risk
+proxy, and stepwise/batch keyed-transport and full-decoder equality. The downstream grant is not yet
+transported or charged, so these rows are privileged design ceilings rather than system evidence.
+
 The Intel material-risk safety tests fit magnitude, age-weighted, and static-path-work-normalized
 local overrides using only the trigger-fit interval and periodic report/path-work budgets. They lock
 own-node causal inputs, whole-arm task/work selection, frozen audit replay, and a source-free default
