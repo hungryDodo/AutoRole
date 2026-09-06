@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-06T05:56:02-07:00"
+updated_at: "2026-09-06T06:22:34-07:00"
 status: ACTIVE
-phase: P1R_EPA_AQS_NATIVE_AVAILABILITY_RECOVERY
+phase: P1R_EPA_AQS_POLLUTION_EVENT_TASK_AUDIT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 6ea98bf49a0f1ade7346d174502b218900a0f08d
+head_at_state_update: 25f82ba86c6c3c5099761ac32f58e7bc80a7c590
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,18 +12,17 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  A method-consistent EPA AQS development study now shows reproducible one-hour-ahead spatial
-  reconstruction opportunity across 8/11/7-node Chicago, Philadelphia and Minneapolis geometries,
-  and official qualifier stratification rules out a simple data-quality artifact. Fixed active-four
-  sensing does not transfer: its strongest Philadelphia-2022 arm gains only 12.58%, below the declared
-  15% gate, and recovers 41.5% of exact-current headroom. The receiver-conditioned fast score remains
-  consistently better than its matched local score, while the fixed active count covers only 36% of
-  Philadelphia versus 50%-57% of the smaller fields. That N-scaling result rejects active-four without
-  rejecting adaptive recovery. Native traces contain 51-116 clean full/partial/full outage transitions
-  per 2023 field, usually one missing node. The next bounded route therefore tests whether local
-  current-availability contention can replace an unavailable reporter and improve next-hour field
-  reconstruction over strong value-blind fallbacks. This is a native transient-availability/task
-  diagnostic, not yet a long-fault, radio, energy, role, learner, hardware, system or held-2024 result.
+  EPA AQS now provides a cross-city root-cause boundary rather than a deployable controller. Under
+  exact two-report parity on 305 native transient-missingness events, local and receiver-prior scores
+  pass Philadelphia but fail routine Chicago and Minneapolis, while a future oracle preserves
+  20.7%-43.9% routine opportunity. Event-qualified regimes repeatedly amplify the adaptive signal.
+  Together with the earlier UK and EPA diagnostics, this rejects more threshold and active-count
+  tuning for uniform next-hour MSE, but points to a legitimate task change: detect externally defined
+  pollution episodes and reconstruct their spatial extent/onset under sparse sensing. The next step
+  first audits prevalence, persistence, spatial coherence and causal predictability using official
+  concentration guidance, fit-only change thresholds and qualifier strata; only then will several
+  distinct event mechanisms share one bounded matrix. This remains development-only and makes no
+  radio, energy, role, learner, hardware, system or held-2024 claim.
 
 operating_method:
   parallel_mechanisms: >-
@@ -37,35 +36,29 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: EPA_AQS_ACTIVE4_FRONTIER_REJECTED__TEST_NATIVE_OUTAGE_RECOVERY
+  status: EPA_AQS_NATIVE_TRANSIENT_RECOVERY_REJECTED__PIVOT_FROM_EVENT_TASK
   evidence:
-    id: autorole-p1r-epa-aqs-pm25-two-stage-active-sensing-v1-20260906
-    raw: outputs/p1r_epa_aqs/epa_aqs_pm25_two_stage_active_sensing_v1.json
-    raw_sha256: 2f329802dbe1d3a991898e245b0f32a1fd61d78b02fe72945e457001c6f1fccb
-    size_bytes: 75717
-    execution_commit: 6ea98bf49a0f1ade7346d174502b218900a0f08d
+    id: autorole-p1r-epa-aqs-pm25-native-availability-recovery-v1-20260906
+    raw: outputs/p1r_epa_aqs/epa_aqs_pm25_native_availability_recovery_v1.json
+    raw_sha256: 3be7bb75e9ccead58036d5bebe685c881e7d94365056dc539ecb7f315c1782b0
+    size_bytes: 149300
+    execution_commit: 25f82ba86c6c3c5099761ac32f58e7bc80a7c590
   result:
-    strongest_selection_arm:
-      identity: oldest_active4__receiver_conditional_k2
-      philadelphia_2022_gain: 0.1258
-      bootstrap_95: [0.0885, 0.1545]
-      positive_blocks: 31
-      blocks: 34
-      positive_nodes: 10
-      nodes: 11
-      exact_current_gain_recovered: 0.415
-    receiver_fast_minus_matched_local_gain_range: [0.0396, 0.2708]
-    receiver_arm_gain_range_on_smaller_2023_fields: [0.1944, 0.2738]
-    sensing_and_reporting_per_candidate_step: {sensing: 4, reports: 2}
+    native_event_counts: {chicago_2023: 116, minneapolis_2023: 51, philadelphia_2022: 52, philadelphia_2023: 86}
+    local_all_valid_gain_range: [0.1034, 0.3195]
+    local_routine_gain_range: [-0.0654, 0.2937]
+    future_oracle_routine_gain_range: [0.2068, 0.4387]
+    exact_reports_per_event: 2
     interpretation: >-
-      Receiver-conditioned ranking remains useful under matched active rosters, but a fixed absolute
-      four-sensor budget is not a portable frontier as node count changes. The declared stop rule now
-      redirects to native missingness rather than sweeping active-set size to recover a threshold.
+      Action-space opportunity remains, but current local/receiver scores do not transfer across
+      routine city regimes. Qualified event regimes amplify aggregate gains; task/objective mismatch,
+      not report underfill or absent opportunity, is now the leading root cause.
   boundaries:
-    - Parent opportunity and qualifier artifacts reproduced exactly; every new arm sensed four and reported two.
-    - Ideal global fast arbitration remains privileged and admission-ineligible.
+    - Every fallback, candidate and ceiling used the same native masks, target cells and full decoder.
+    - Exact-report arms all issued two reports; current-global and receiver-prior arms remain privileged.
+    - Only native one-hour missingness was used; no injected or long-duration fault claim follows.
     - Only 2021-2023 development values were used; 2024 remained unopened.
-    - No communication, energy, slow-role necessity, learner, hardware or system admission follows.
+    - No communication, energy, role, learner, hardware or system admission follows.
 
 prior_diagnostics:
   epa_aqs_development_source_readiness: >-
@@ -264,69 +257,66 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Receiver-state-selected slow activation can expose enough useful current information with four
-      active sensors, cutting the all-node sensing multiplier while preserving at least half of the
-      exact-current headroom across changing city geometries.
+      The transferable adaptive value is concentrated at externally meaningful pollution onset and
+      spatial-extent changes; uniform next-hour MSE dilutes that value and rewards static smoothness.
     smallest_test: >-
-      In one full-decoder matrix, compare periodic, oldest and posterior-covariance pre-current active
-      sets of exactly four nodes, each followed by matched local or receiver-conditional fast K2
-      selection. Reuse the same four development fields and report all-valid plus routine-valid error.
+      Profile three predeclared, non-overlapping labels on development years only: WHO 15 ug/m3
+      rolling-24-hour exceedance, fit-only innovation/change episodes, and official qualifier strata.
+      Report prevalence, duration, spatial extent, cross-node coherence and one-hour predictability.
   - rank: 2
     hypothesis: >-
-      The active-set roster is secondary and receiver-conditional fast ranking is the main bridge;
-      if so, a low-cost distributed contention/message mechanism should imitate that ranking rather
-      than tuning local innovation again.
+      Event onset is predictable from causal local history and sparse peer summaries, so a matched
+      sentinel/wake policy can improve onset delay and spatial-extent error without raising normal-
+      regime sensing/report work relative to strong periodic and analytic controls.
     smallest_test: >-
-      Factor active-set policy by fast score under identical four-sense/two-report budgets. Only if a
-      limited-sensing receiver arm is robust should the next matrix compare ideal arbitration, a
-      station-free priority protocol and a no-message/local control with explicit message work.
+      If the profile is viable, run one matrix containing periodic/static sentinels, local EWMA/CUSUM,
+      receiver covariance/change belief, a privileged current-global ceiling and a noncausal oracle;
+      use identical event splits, K2 budgets and false-alarm accounting.
   - rank: 3
     hypothesis: >-
-      If four-node activation cannot preserve useful headroom, the current task requires near-global
-      sensing and cannot support a resource claim; the next pivot should be native outage recovery or
-      a source with cheaper sensing, not a wider activation-budget sweep.
+      If event labels are too rare, persistent, incoherent or not causally predictable, EPA AQS is a
+      poor adaptive-control source and the route should move to a native high-rate event dataset or
+      fault-recovery task rather than synthesize favorable dynamics.
     smallest_test: >-
-      Apply the predeclared two-stage stop rule once. On failure, quantify native missing-run recovery
-      opportunity across at least two metros before changing task; do not open 2024 or invent faults.
+      Apply one task-suitability stop rule across all four field-years before implementing a policy;
+      preserve failure by label and city, then rank an external native-event/fault source using the
+      existing source register without opening any held outcome.
 
 current_experiment:
-  id: epa-aqs-pm25-native-availability-recovery-v1
-  stage: DEVELOPMENT_ONLY_NATIVE_TRANSIENT_OUTAGE_ROOT_CAUSE
+  id: epa-aqs-pm25-pollution-event-task-profile-v1
+  stage: DEVELOPMENT_ONLY_TASK_SUITABILITY_AND_CAUSAL_OPPORTUNITY
   information_set: >-
-    Each independent event has a complete previous hour, a native partially observed current hour
-    with at least two available nodes, and a complete next-hour target. An unavailable node cannot
-    sense or report. Value-blind contingency policies may use only the fit model, public clock and
-    each node's own current availability; local-value contention may additionally use that node's
-    current innovation. Global all-current and future-target choices are ceilings only. Qualifiers
-    remain evaluator-only; no 2024, synthetic fault, link outcome or hidden target is actor-visible.
+    Event labels are evaluator-only and defined either by an external concentration guideline or a
+    threshold fit on the fit year before windows. Causal predictability uses only prior values,
+    availability and calendar/history features; current all-node and future values remain ceilings.
+    Official qualifiers are strata, not actor features or the primary label. No 2024 value is opened.
   controls:
-    - periodic_and_fit_static_K2_without_replacement_allowing_native_underfill
-    - periodic_order_and_fit_only_contingency_fallback_with_exactly_two_available_reports
-    - model_covariance_availability_fallback
-    - full_decoder_and_fixed_full_next_hour_target
+    - prevalence_duration_extent_and_city_month_distribution
+    - persistence_and_seasonal_prior_predictors
+    - fit_only_local_EWMA_and_CUSUM_change_statistics
+    - full_current_and_future_label_ceilings
   candidates:
-    - local_innovation_available_node_contention_K2
-    - privileged_all_current_conditional_K2_ceiling
-    - noncausal_future_target_K2_ceiling
+    - WHO_15ug_m3_rolling_24h_spatial_episode
+    - fit_only_node_innovation_spatial_change_episode
+    - official_event_qualifier_stratification
   primary_metrics:
-    - full_field_and_previously_missing_node_next_hour_MSE_RMSE
-    - paired_event_month_intervals_positive_events_and_per_missing_node_direction
-    - planned_requested_and_realized_report_counts_and_underfill
-    - new_outage_identity_duration_and_number_of_unavailable_nodes
-    - current_value_gain_over_strongest_exact_report_value_blind_fallback
+    - episode_prevalence_count_duration_and_spatial_extent
+    - city_month_and_node_support
+    - causal_next_hour_AUPRC_recall_at_fixed_false_alarm_and_onset_delay
+    - persistence_calendar_local_history_and_global_ceiling_decomposition
+    - disagreement_between_external_threshold_change_and_qualifier_labels
   maximum_pilot_cost: >-
-    One deterministic isolated-event matrix over 305 clean development transitions in four field-years.
-    No active-count sweep, injected fault, 2024, learner, radio, hardware or held run.
+    One deterministic profile over the already opened 2021-2023 development rows, followed only if
+    viable by one bounded multi-mechanism K2 pilot. No sweep, synthetic event, 2024, radio or hardware.
   expected_decision: >-
-    Continue only if local available-node contention beats the strongest exact-report value-blind
-    fallback by at least 10% on all four development fields, with positive paired-event bootstrap
-    lower bounds, at least two-thirds positive event-month blocks and no report-count advantage. If
-    only a global-current ceiling succeeds, isolate coordination; if even that fails, stop this task
-    and pivot using the observed failure mechanism rather than tuning the threshold or opening 2024.
+    Proceed only with a label that has enough independent episodes in at least three field-years,
+    nontrivial spatial extent variation, positive causal lift over persistence/calendar priors and a
+    material current/future ceiling. Otherwise reject the EPA event task and move to a native event or
+    fault source; do not redefine labels after inspecting policy performance.
   parent_observation: >-
-    Fixed active-four failed the cross-field gate, but native 2023 traces contain 116 Chicago, 86
-    Philadelphia and 51 Minneapolis clean full/partial/full transitions. Most lose one node for one
-    hour, so this experiment tests rapid replacement, not long-duration fault tolerance.
+    Uniform reconstruction and native transient recovery both show that gains concentrate in event-
+    qualified periods. Future action-space opportunity remains robust while current local scores fail
+    routine cross-city transfer, motivating a task audit before another selector implementation.
 
 research_basis:
   sources:
@@ -387,6 +377,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-epa-aqs-pm25-native-availability-recovery-v1-20260906
   - autorole-p1r-epa-aqs-pm25-two-stage-active-sensing-v1-20260906
   - autorole-p1r-epa-aqs-pm25-qualifier-sensitivity-v1-20260906
   - autorole-p1r-epa-aqs-pm25-task-opportunity-v1-20260906
@@ -423,24 +414,24 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 360
-  expected_unique_contract_ids: 308
-  expected_verified_artifacts: 716
-  declared_unique_artifact_bytes: 489016405
+  expected_records_after_checkpoint: 361
+  expected_unique_contract_ids: 309
+  expected_verified_artifacts: 717
+  declared_unique_artifact_bytes: 489165705
 
 research_queries:
-  - Whether local current-availability and innovation can replace a newly unavailable reporter under exact report parity.
-  - Whether any gain exceeds a strong fit-only value-blind contingency table rather than merely repairing underfill.
-  - Whether native missingness supports only transient replacement or a longer recovery-state task.
+  - Whether externally defined pollution episodes are frequent, spatially variable and causally predictable across cities.
+  - Whether local change statistics add information beyond persistence and calendar priors at fixed false-alarm rates.
+  - Whether a sparse event-monitoring objective preserves the repeated event-qualified gain without hiding routine costs.
 
 hard_blockers: []
 independent_work_available:
-  - epa_aqs_native_availability_recovery_factorial
-  - epa_aqs_proportional_active_budget_insight_only_if_recovery_fails_for_identified_reason
+  - epa_aqs_pollution_event_task_profile
+  - epa_aqs_parallel_event_mechanism_matrix_if_profile_passes
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Implement and run one bounded full-decoder native full/partial/full event matrix over the four
-  development field-years. Compare underfilled no-replacement controls, exact-report value-blind
-  fallbacks, local-innovation available-node contention and privileged current/future ceilings; report
-  event/month/node uncertainty and keep every 2024 outcome unopened.
+  Freeze and run one development-only pollution-event task profile across the four EPA field-years.
+  Compare external rolling-24-hour exceedance, fit-only change episodes and official qualifier strata;
+  quantify independent support, spatial extent and causal versus current/future predictability before
+  implementing any policy, and keep every 2024 outcome unopened.
