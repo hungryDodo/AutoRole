@@ -34,6 +34,9 @@ DEPLOYMENT_IDS = ("chicago", "philadelphia", "minneapolis", "detroit")
 DEVELOPMENT_IDS = DEPLOYMENT_IDS[:3]
 HELD_ID = DEPLOYMENT_IDS[3]
 EXPECTED_COUNTS = (9, 11, 8, 8)
+APPROVED_DEVELOPMENT_OUTCOMES = {
+    f"_development_raw/hourly_88101_{year}.zip" for year in (2021, 2022, 2023)
+}
 HEX64 = re.compile(r"[0-9a-f]{64}")
 MONITOR_ID = re.compile(r"(\d{2})-(\d{3})-(\d{4})-88101-(\d+)")
 
@@ -266,6 +269,7 @@ def assert_outcomes_unopened(root: str | Path) -> None:
         str(path.relative_to(base))
         for pattern in ("hourly_88101_*", "daily_88101_*", "annual_conc_by_monitor_*")
         for path in base.rglob(pattern)
+        if str(path.relative_to(base)) not in APPROVED_DEVELOPMENT_OUTCOMES
     )
     if forbidden:
         raise ValueError(f"EPA AQS outcome archive is already materialized: {forbidden}")

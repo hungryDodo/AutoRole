@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-06T04:05:11-07:00"
+updated_at: "2026-09-06T04:27:58-07:00"
 status: ACTIVE
-phase: P1R_EPA_AQS_CROSS_CITY_SOURCE_READINESS
+phase: P1R_EPA_AQS_TASK_OPPORTUNITY_ROOT_CAUSE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: bcc50c0b5ff22a337b766043e8487c876dda8a14
+head_at_state_update: f6b5c19eaa8c777ef231372fc5ae079c3aa2d3f4
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -19,9 +19,12 @@ active_thesis: >-
   to interact; offline day/node splicing was not a valid controller. The route now moves to a broader,
   method-consistent EPA AQS cross-city boundary: first establish source suitability and legitimate
   task opportunity across changing geometries, then test station-free risk/coverage mechanisms only
-  if strong matched controls leave headroom. Metadata identifies 36 NAAQS-primary method-636 monitors
-  in three development metros plus an outcome-unopened Detroit deployment. No EPA hourly outcome,
-  UK-AIR 2024, hardware, radio, energy, role-necessity or deployment result is open yet.
+  if strong matched controls leave headroom. Metadata's latest-method field did not establish
+  historical homogeneity: the valid development series joins EPA's retro-corrected method 736 to
+  later network-aligned 636 and excludes original 236. That leaves 8/11/7 comparable sites in
+  Chicago/Philadelphia/Minneapolis; Chicago 2021 and Minneapolis 2022 are partial startup periods.
+  The 2021--2023 development source is now ready for opportunity/root-cause diagnostics, while
+  every 2024 outcome, hardware, radio, energy, role-necessity and held-deployment result remains unopened.
 
 operating_method:
   parallel_mechanisms: >-
@@ -61,6 +64,14 @@ latest_decision:
     - The result is a reliable-direct-collector root cause without radio, health or system admission.
 
 prior_diagnostics:
+  epa_aqs_development_source_readiness: >-
+    SOURCE READY, not a task result. The 36-monitor metadata roster was only a candidate set:
+    historical streaming showed method 170 at site 18-127-0024 and no 2021--2023 hourly rows at
+    27-053-1904. EPA's adjusted T640 identity is method 736 at POC+20 followed by method 636 at the
+    metadata POC; original 236 is excluded. Exact development rosters are Chicago 8, Philadelphia
+    11 and Minneapolis 7. Observed fractions are Chicago 56.1130%/98.4418%/98.8057% for 2021--23,
+    Philadelphia 88.4724%/92.9628%/95.7545%, and Minneapolis 38.0219%/96.1040% for 2022--23.
+    Three pinned national archives were opened outside Git; no 2024 outcome or task evaluation ran.
   intel_paid_delivery_receipt: >-
     STOP as a system route. Delayed lossy paid receipts produced a real information effect, with
     combined-H12 q90/MSE/age gains of 20.6%/10.4%/18.0% versus the paid-ignored control, but recovered
@@ -249,12 +260,12 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      The London failure is partly source/task specific: a larger same-instrument, multi-city field
-      may expose reproducible event/coverage opportunity while preventing fixed-node memorization.
+      The London failure is partly source/task specific: adjusted T640 fields across multiple city
+      geometries may expose reproducible event/coverage opportunity while preventing node memorization.
     smallest_test: >-
-      Freeze and validate EPA metadata, then stream only 2021-2023 development outcomes after a
-      separate boundary. Before implementing a candidate, compare periodic, geometry/covariance and
-      causal action-space ceilings per city/year under identical sensing and fixed denominators.
+      Quantify completeness, correlation, repeatability and native regime changes first; then compare
+      periodic, geometry/covariance, causal and illegal action-space ceilings under identical sensing
+      and fixed denominators. Treat the two partial startup fields as diagnostics rather than replicas.
   - rank: 2
     hypothesis: >-
       A station-free two-timescale risk/coverage controller can transfer only if its local state is
@@ -273,34 +284,37 @@ ranked_hypotheses:
       at least two development metros; do not inject faults merely to manufacture a gain.
 
 current_experiment:
-  id: epa-aqs-pm25-cross-city-readiness-v1
-  stage: METADATA_ROSTER_VALIDATED__DEVELOPMENT_OUTCOME_BOUNDARY_NEXT
+  id: epa-aqs-pm25-task-opportunity-v1
+  stage: DEVELOPMENT_ONLY_ROOT_CAUSE_BEFORE_MECHANISM
   information_set: >-
-    Official EPA Site and Monitor Description metadata only: monitor/site IDs, coordinates, CBSA,
-    NAAQS-primary flag, first/latest dates, latest method code and measurement scale. No hourly PM2.5
-    measurement, daily/annual concentration summary, event label or hidden deployment outcome.
+    Official 2021--2023 hourly adjusted T640 rows only: method 736 corrected historical segments and
+    method 636 network-aligned segments for the frozen 8/11/7-site development rosters. Coordinates
+    and local/GMT sample-begin clocks are public; missing rows remain unavailable. No 2024 outcome,
+    radio/link outcome, future value, held-deployment label or same-cut unselected value is actor-visible.
   controls:
-    - exact_filter_derived_roster_not_hand_selected_subset
-    - one_NAAQS_primary_POC_per_site
-    - same_latest_method_code_636_across_deployments
+    - matched_periodic_and_validation_frozen_static_schedules
+    - same_decoder_factorial_for_every_selector
+    - geometry_and_covariance_analytic_schedules
+    - causal_global_teacher_and_illegal_action_space_oracle_as_ineligible_ceilings
+    - native_missingness_and_common_evaluation_mask_controls
   candidates:
-    - chicago_9_development_fit_and_selection
-    - philadelphia_11_and_minneapolis_8_development_transfer
-    - detroit_8_held_deployment_outcome_unopened
+    - no_adaptive_candidate_until_opportunity_is_demonstrated
+    - philadelphia_2021_fit__2022_selection_candidate_split
+    - cross_geometry_2023_chicago_philadelphia_minneapolis_replication_candidate
   primary_metrics:
-    - exact_monitor_and_site_identity
-    - filter_completeness_and_unique_POC_per_site
-    - node_count_and_geographic_extent
-    - method_date_coordinate_and_schema_consistency
-    - absence_of_hourly_outcome_files
+    - full_and_common_mask_MSE_MAE_with_absolute_effect
+    - per_node_per_city_and_real_regime_error
+    - paired_time_block_intervals_and_positive_block_counts
+    - synchronized_completeness_missing_run_duration_and_change_points
+    - report_and_sensing_budget_with_fixed_denominator
   maximum_pilot_cost: >-
-    Two official metadata archives only (1,018,314 and 6,919,360 bytes). No EPA hourly outcome,
-    UK-AIR 2024, hardware, learner, radio simulation or task experiment in this stage.
+    Eight existing development field traces and a small deterministic diagnostic matrix. No 2024
+    outcome, UK-AIR 2024, learner sweep, radio simulation, hardware or confirmatory experiment.
   expected_decision: >-
-    Metadata readiness passes only if the frozen administrative filter reproduces all 36 monitors,
-    every selected site is open and coordinate-consistent, all four deployments have at least eight
-    nodes and no outcome archive is present. Passing authorizes only a new development acquisition
-    boundary and method/duration/completeness preflight, not a scientific candidate or held opening.
+    Implement an adaptive mechanism only if a legal causal ceiling leaves robust matched-budget
+    headroom across development deployments after decoder, missingness and regime controls. If field
+    reconstruction is static-saturated but native outages have robust recovery opportunity, promote
+    the fault task. Otherwise pivot source/task rather than tune a weak selector. Do not open 2024.
   parent_observation: >-
     London's offline regime signal did not survive legal state coupling at matched per-node budget.
     A larger cross-city source must first demonstrate genuine task opportunity and transferability;
@@ -311,6 +325,7 @@ research_basis:
     - "UK-AIR/Defra: QA/QC hourly PM2.5 monitoring data, station metadata and per-site annual CSV files are available under OGL v3.0."
     - "US EPA AQS AirData: official QA-reduced hourly PM2.5, site/monitor metadata and annual bulk files provide a larger fallback source."
     - "EPA AirData documentation: Site and Monitor Description files define coordinates, CBSA, POC, latest method and activity dates; hourly outcomes are a separate file class."
+    - "EPA PM2.5 pre-generated-file advisory: combine network-aligned T640 methods 636/638 with retro-corrected 736/738 and exclude original 236/238 values."
     - "EPA AirData permission FAQ: ambient monitoring data in AQS are public domain and may be used without a permission request."
     - "WHO 2021 Global Air Quality Guidelines: PM2.5 has a 15 ug/m3 24-hour guideline, making daily high-pollution reconstruction an externally defined diagnostic rather than a post-hoc quantile."
     - "UK Defra DAQI: PM2.5 short-term health communication is based on daily mean or rolling 24-hour mean concentration."
@@ -396,19 +411,19 @@ evidence_index:
   declared_unique_artifact_bytes: 488016162
 
 research_queries:
-  - Whether method-636 hourly rows remain historically method/duration/unit consistent in 2021-2023.
-  - Whether matched-budget causal action-space ceilings show cross-city reconstruction or event-detection headroom.
-  - Whether a station-free geometry/local-history mechanism transfers across Chicago, Philadelphia and Minneapolis before Detroit is opened.
+  - Whether synchronized adjusted-T640 fields have reproducible cross-site covariance beyond common-mode pollution and missingness.
+  - Whether matched-budget legal causal and illegal action-space ceilings show cross-city reconstruction or native-outage headroom.
+  - Whether any opportunity survives matched decoders, common masks, real regime splits and cross-geometry 2023 replication before Detroit is opened.
 
 hard_blockers: []
 independent_work_available:
-  - epa_aqs_development_outcome_boundary_and_schema_preflight
-  - epa_aqs_cross_city_task_opportunity_ceiling_after_readiness
+  - epa_aqs_cross_city_task_opportunity_and_root_cause
+  - epa_aqs_native_missingness_recovery_opportunity_if_reconstruction_saturates
   - fault_task_source_audit_without_new_scientific_run
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Commit and push the metadata-only AQS boundary, then freeze a separate 2021-2023 development
-  acquisition/schema boundary. Stream-reject nondevelopment rows before numeric decode, verify
-  historical method/duration/unit and completeness, and run strong control/opportunity diagnostics
-  before implementing any adaptive mechanism. Keep every 2024 outcome and UK-AIR 2024 unopened.
+  Validate, commit and push the adjusted-T640 development loader, then quantify synchronized
+  completeness, correlation, repeatability, missing runs and real change points. Run one bounded
+  matched-decoder opportunity matrix using Philadelphia 2021 for fit, 2022 for selection and 2023
+  cross-city replication only if the profile supports that split. Keep all 2024 outcomes unopened.

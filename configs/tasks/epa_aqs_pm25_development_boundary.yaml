@@ -1,0 +1,93 @@
+schema: autorole.epa_aqs_pm25_development_boundary
+schema_version: 1
+id: epa_aqs_pm25_development_boundary_v1
+date: 2026-09-06
+stage: development_source_and_schema_ready
+
+question: >-
+  Do adjusted T640 hourly fields from multiple metropolitan geometries leave enough matched-budget
+  reconstruction or native-outage opportunity to justify a station-free causal controller?
+
+source:
+  metadata_boundary: configs/tasks/epa_aqs_pm25_cross_city_boundary.yaml
+  download_page: https://aqs.epa.gov/aqsweb/airdata/download_files.html
+  format_documentation: https://aqs.epa.gov/aqsweb/airdata/FileFormats.html
+  pm25_advisory: https://aqs.epa.gov/aqsweb/airdata/Data_Advisory_PM25_88101_Pregen_Files.pdf
+  rights: US_EPA_AQS_public_domain
+  acquired_at: 2026-09-06
+  development_values_opened: true
+  held_2024_values_opened: false
+  archives:
+    - {year: 2021, url: https://aqs.epa.gov/aqsweb/airdata/hourly_88101_2021.zip, member: hourly_88101_2021.csv, bytes: 68868169, member_bytes: 2382296212, rows_on_download_page: 8620507, sha256: 3dc0aa79f90b694fe64488bd21b3a032199209c5048eed6d55cd28b13dc832b3, last_modified: 'Mon, 13 Jul 2026 15:47:56 GMT'}
+    - {year: 2022, url: https://aqs.epa.gov/aqsweb/airdata/hourly_88101_2022.zip, member: hourly_88101_2022.csv, bytes: 75836309, member_bytes: 2626886093, rows_on_download_page: 9505464, sha256: f42535eedec14ba722b0dfbb02c5cda3305c1107b4eb4fb3fed20cc79153aba4, last_modified: 'Mon, 13 Jul 2026 15:47:56 GMT'}
+    - {year: 2023, url: https://aqs.epa.gov/aqsweb/airdata/hourly_88101_2023.zip, member: hourly_88101_2023.csv, bytes: 76998372, member_bytes: 2625915829, rows_on_download_page: 9350315, sha256: 32ec38a1dce00d2ea055d43f84b9abf5e09c5a11738c844d2afd294fe896b99f, last_modified: 'Mon, 13 Jul 2026 15:47:56 GMT'}
+
+series_identity:
+  parameter_code: '88101'
+  parameter_name: PM2.5 - Local Conditions
+  unit: Micrograms/cubic meter (LC)
+  method_type: FEM
+  accepted_method_segments:
+    corrected_historical: {method_code: '736', method_name: Teledyne T640 at 5.0 LPM (Corrected) - Broadband spectroscopy, poc_offset_from_metadata: 20}
+    network_aligned: {method_code: '636', method_name: Teledyne T640 at 5.0 LPM w/Network Data Alignment enabled - Broadband spectroscopy, poc_offset_from_metadata: 0}
+  explicitly_excluded_methods: ['170', '183', '236', '238', '638', '738']
+  reason: >-
+    EPA recommends using 636 together with retroactively corrected 736 and excluding original 236.
+    A physical site is the transferable node identity; corrected POC is metadata POC plus 20.
+  local_clock: local_standard_time_sample_begin_no_DST
+  alignment_clock: GMT_sample_begin
+  missing_semantics: absent_row_is_unavailable_no_imputation
+  qualifier_semantics: preserve_verbatim_for_later_predeclared_sensitivity
+  negative_values: preserve_as_valid_AQS_samples
+
+deployments:
+  chicago:
+    utc_offset_hours: -6
+    years: [2021, 2022, 2023]
+    sites: [17-031-0119, 17-031-4007, 17-043-4002, 17-111-0001, 17-197-1002, 17-197-1011, 18-089-0036, 55-059-0019]
+  philadelphia:
+    utc_offset_hours: -5
+    years: [2021, 2022, 2023]
+    sites: [10-003-1007, 10-003-1008, 42-029-0100, 42-045-0109, 42-091-0013, 42-101-0004, 42-101-0048, 42-101-0055, 42-101-0057, 42-101-0075, 42-101-0076]
+  minneapolis:
+    utc_offset_hours: -6
+    years: [2022, 2023]
+    sites: [27-037-0470, 27-037-0480, 27-053-0962, 27-053-0963, 27-123-0871, 27-139-0505, 27-171-3201]
+
+excluded_metadata_candidates:
+  - {site: 18-127-0024, reason: historical_rows_are_Met_One_method_170_not_T640}
+  - {site: 27-053-1904, reason: no_hourly_88101_rows_in_2021_2022_or_2023}
+
+readiness_observed_cells:
+  chicago: {2021: 39324, 2022: 68988, 2023: 69243}
+  philadelphia: {2021: 85252, 2022: 89579, 2023: 92269}
+  minneapolis: {2022: 23315, 2023: 58931}
+
+acquisition_boundary:
+  root_subdirectory: _development_raw
+  national_rows_must_match_selected_site_prefix_before_CSV_or_numeric_decode: true
+  archive_identity: exact_regular_file_bytes_sha256_single_member_and_member_size
+  no_extracted_national_CSV: true
+  held_year_forbidden: 2024
+  held_deployment_forbidden: detroit
+  generic_catalog_files_must_remain_empty: true
+
+scientific_boundary:
+  source_stage_only_no_task_result: true
+  g_sense: official_station_coordinates
+  g_radio: null
+  g_interact: logical_node_to_collector_only
+  station_ids_may_not_transfer_across_deployments: true
+  full_2021_2022_2023_files_are_development_not_fresh_confirmation: true
+  primary_task_and_split_must_be_frozen_after_opportunity_diagnostics: true
+  forbidden_claims:
+    - metadata_latest_method_proves_historical_method_consistency
+    - original_method_236_is_interchangeable_with_adjusted_736
+    - qualifier_codes_are_invalid_or_actor_visible_without_a_later_rule
+    - native_radio_packet_energy_or_peer_topology
+    - held_or_fresh_result_before_one_time_2024_open
+
+next_stage:
+  - quantify synchronized field completeness correlation noise floor and real change points
+  - compare strong matched scheduled controls and illegal action-space ceilings before a controller
+  - evaluate native missingness as a fault-recovery task if reconstruction is static-saturated

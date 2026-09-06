@@ -47,6 +47,13 @@ download prohibition. The integration test only verifies locally installed Site/
 it fails if an hourly outcome archive is present and never establishes task, method-history, radio,
 energy, deployment-transfer, role, hardware, or fresh-confirmation evidence.
 
+The EPA AQS development unit test corrects that metadata-only hypothesis: it joins official 736
+retro-corrected T640 rows with subsequent 636 rows at the same site, excludes the old 236 values and
+two unsuitable metadata candidates, and proves held-2024 isolation with fixture archives. Its
+integration companion streams the three pinned 2021--2023 national archives only after a selected
+site prefix match and verifies the 8/11/7-node development counts. This is source readiness, not a
+task result, fresh confirmation, packet/energy measurement, or role claim.
+
 The UWA underground-farm source unit test freezes three official cleaned-CSV identities and a
 development-only boundary. It uses injected bytes to verify atomic selective acquisition and an
 offline, non-writing default CLI; it does not parse source values or establish a task, packet,

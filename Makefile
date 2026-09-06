@@ -44,6 +44,7 @@ UNIT_TESTS := \
 	tests/test_uk_air_london_pm25_event_value.py \
 	tests/test_uk_air_london_pm25_event_value_experiment.py \
 	tests/test_epa_aqs_pm25_source.py \
+	tests/test_epa_aqs_pm25_development.py \
 	tests/test_indoor_spatial_patterns_source.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
@@ -241,6 +242,7 @@ INTEGRATION_TESTS := \
 	tests/test_data_replay.py \
 	tests/test_uk_air_london_pm25_loader.py \
 	tests/test_epa_aqs_pm25_metadata.py \
+	tests/test_epa_aqs_pm25_development_loader.py \
 	tests/test_indoor_spatial_patterns_loader.py \
 	tests/test_parallel_env.py \
 	tests/test_continuous_role_trajectory.py \
