@@ -41,6 +41,12 @@ regime split on synthetic fields. They do not open 2024 or establish a system or
 The adjacent experiment tests pin the failed parent result, the development-only matrix and its
 uniform regime/health gate, while keeping the CLI dry path source- and write-free.
 
+The EPA AQS PM2.5 source unit test freezes two official metadata identities, one same-method
+36-monitor roster across three development metros and one outcome-unopened metro, and a generic
+download prohibition. The integration test only verifies locally installed Site/Monitor metadata;
+it fails if an hourly outcome archive is present and never establishes task, method-history, radio,
+energy, deployment-transfer, role, hardware, or fresh-confirmation evidence.
+
 The UWA underground-farm source unit test freezes three official cleaned-CSV identities and a
 development-only boundary. It uses injected bytes to verify atomic selective acquisition and an
 offline, non-writing default CLI; it does not parse source values or establish a task, packet,

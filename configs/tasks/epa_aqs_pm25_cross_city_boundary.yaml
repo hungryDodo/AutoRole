@@ -1,0 +1,122 @@
+schema: autorole.epa_aqs_pm25_cross_city_boundary
+schema_version: 1
+id: epa_aqs_pm25_cross_city_boundary_v1
+date: 2026-09-06
+stage: metadata_only_roster_ready
+
+question: >-
+  Can a station-free, geometry-aware spatial monitoring mechanism transfer across multiple
+  US metropolitan deployments whose NAAQS-primary PM2.5 monitors use the same published latest
+  method, before any fresh-year or held-deployment outcome is opened?
+
+source:
+  catalog_id: epa_aqs_pm25
+  download_page: https://aqs.epa.gov/aqsweb/airdata/download_files.html
+  format_documentation: https://aqs.epa.gov/aqsweb/airdata/FileFormats.html
+  public_domain_notice: https://www.epa.gov/outdoor-air-quality-data/do-i-need-request-permission-use-monitoring-data-and-graphics-airdata
+  rights: US_EPA_AQS_public_domain
+  extraction_date: 2026-06-26
+  metadata_opened: true
+  hourly_outcomes_opened: false
+  archives:
+    - {id: sites, url: https://aqs.epa.gov/aqsweb/airdata/aqs_sites.zip, member: aqs_sites.csv, bytes: 1018314, sha256: 56b322f6a3d5368d055bce53d0988275c0b27fbcced3d57a6ce8f2e2b539e15a, last_modified: 'Mon, 13 Jul 2026 15:47:40 GMT'}
+    - {id: monitors, url: https://aqs.epa.gov/aqsweb/airdata/aqs_monitors.zip, member: aqs_monitors.csv, bytes: 6919360, sha256: e8325216d4ec5df462a23c201e6ffa1176b2fce363c9f6b0e3f18ce6ad958525, last_modified: 'Mon, 13 Jul 2026 15:47:40 GMT'}
+
+monitor_filter:
+  parameter_code: '88101'
+  parameter_name: PM2.5 - Local Conditions
+  naaqs_primary: Y
+  latest_method_code: '636'
+  latest_method: Teledyne T640 at 5.0 LPM w/Network Data Alignment enabled - Broadband spectroscopy
+  first_year_at_or_before: 2021
+  last_sample_on_or_after: 2024-12-31
+  one_poc_per_site: true
+  historical_method_and_hourly_duration_must_be_rechecked_before_outcome_decode: true
+
+deployments:
+  - id: chicago
+    role: development_fit_and_selection
+    cbsa: Chicago-Naperville-Elgin, IL-IN-WI
+    monitors:
+      - {id: 17-031-0119-88101-3, lat: 41.578620, lon: -87.557406, datum: NAD83, first_year: 2019, last_sample: 2026-04-30, scale: MICROSCALE}
+      - {id: 17-031-4007-88101-3, lat: 42.060285, lon: -87.863225, datum: WGS84, first_year: 2016, last_sample: 2026-04-30, scale: URBAN SCALE}
+      - {id: 17-043-4002-88101-3, lat: 41.771071, lon: -88.152534, datum: WGS84, first_year: 2017, last_sample: 2026-04-30, scale: URBAN SCALE}
+      - {id: 17-111-0001-88101-3, lat: 42.221442, lon: -88.242207, datum: WGS84, first_year: 2021, last_sample: 2026-04-30, scale: URBAN SCALE}
+      - {id: 17-197-1002-88101-3, lat: 41.526885, lon: -88.116474, datum: WGS84, first_year: 2018, last_sample: 2026-04-30, scale: NEIGHBORHOOD}
+      - {id: 17-197-1011-88101-3, lat: 41.221537, lon: -88.190967, datum: WGS84, first_year: 2016, last_sample: 2026-04-30, scale: REGIONAL SCALE}
+      - {id: 18-089-0036-88101-3, lat: 41.594427, lon: -87.495044, datum: NAD83, first_year: 2018, last_sample: 2026-04-30, scale: NEIGHBORHOOD}
+      - {id: 18-127-0024-88101-3, lat: 41.617500, lon: -87.199167, datum: NAD83, first_year: 2009, last_sample: 2026-03-31, scale: NEIGHBORHOOD}
+      - {id: 55-059-0019-88101-3, lat: 42.504720, lon: -87.809300, datum: WGS84, first_year: 2010, last_sample: 2026-03-31, scale: REGIONAL SCALE}
+  - id: philadelphia
+    role: development_transfer
+    cbsa: Philadelphia-Camden-Wilmington, PA-NJ-DE-MD
+    monitors:
+      - {id: 10-003-1007-88101-3, lat: 39.551279, lon: -75.732015, datum: WGS84, first_year: 2018, last_sample: 2025-12-31, scale: URBAN SCALE}
+      - {id: 10-003-1008-88101-3, lat: 39.577647, lon: -75.603659, datum: WGS84, first_year: 2013, last_sample: 2025-12-31, scale: NEIGHBORHOOD}
+      - {id: 42-029-0100-88101-7, lat: 39.834461, lon: -75.768242, datum: WGS84, first_year: 2018, last_sample: 2025-12-31, scale: URBAN SCALE}
+      - {id: 42-045-0109-88101-7, lat: 39.818715, lon: -75.413973, datum: WGS84, first_year: 2019, last_sample: 2025-12-31, scale: NEIGHBORHOOD}
+      - {id: 42-091-0013-88101-7, lat: 40.112222, lon: -75.309167, datum: WGS84, first_year: 2020, last_sample: 2025-12-31, scale: NEIGHBORHOOD}
+      - {id: 42-101-0004-88101-5, lat: 40.008889, lon: -75.097780, datum: WGS84, first_year: 2021, last_sample: 2026-03-31, scale: NEIGHBORHOOD}
+      - {id: 42-101-0048-88101-5, lat: 39.991389, lon: -75.080833, datum: WGS84, first_year: 2020, last_sample: 2026-03-31, scale: NEIGHBORHOOD}
+      - {id: 42-101-0055-88101-2, lat: 39.922867, lon: -75.186921, datum: WGS84, first_year: 2020, last_sample: 2026-03-31, scale: NEIGHBORHOOD}
+      - {id: 42-101-0057-88101-2, lat: 39.960048, lon: -75.142614, datum: NAD83, first_year: 2020, last_sample: 2026-03-31, scale: NEIGHBORHOOD}
+      - {id: 42-101-0075-88101-2, lat: 40.054171, lon: -74.985166, datum: NAD83, first_year: 2020, last_sample: 2026-03-31, scale: MICROSCALE}
+      - {id: 42-101-0076-88101-2, lat: 39.988842, lon: -75.207205, datum: NAD83, first_year: 2020, last_sample: 2026-03-31, scale: MICROSCALE}
+  - id: minneapolis
+    role: development_transfer
+    cbsa: Minneapolis-St. Paul-Bloomington, MN-WI
+    monitors:
+      - {id: 27-037-0470-88101-3, lat: 44.738460, lon: -93.237250, datum: WGS84, first_year: 2013, last_sample: 2025-12-31, scale: NEIGHBORHOOD}
+      - {id: 27-037-0480-88101-3, lat: 44.706123, lon: -93.285803, datum: WGS84, first_year: 2015, last_sample: 2025-12-31, scale: MIDDLE SCALE}
+      - {id: 27-053-0962-88101-3, lat: 44.965242, lon: -93.254759, datum: NAD83, first_year: 2013, last_sample: 2025-12-31, scale: MIDDLE SCALE}
+      - {id: 27-053-0963-88101-3, lat: 44.953660, lon: -93.258210, datum: WGS84, first_year: 2011, last_sample: 2025-12-31, scale: NEIGHBORHOOD}
+      - {id: 27-053-1904-88101-3, lat: 44.952080, lon: -93.244280, datum: WGS84, first_year: 2014, last_sample: 2025-12-31, scale: NEIGHBORHOOD}
+      - {id: 27-123-0871-88101-3, lat: 44.959390, lon: -93.035870, datum: WGS84, first_year: 2011, last_sample: 2025-12-31, scale: NEIGHBORHOOD}
+      - {id: 27-139-0505-88101-3, lat: 44.791437, lon: -93.512534, datum: NAD83, first_year: 2018, last_sample: 2025-12-31, scale: NEIGHBORHOOD}
+      - {id: 27-171-3201-88101-3, lat: 45.209160, lon: -93.669210, datum: NAD83, first_year: 2013, last_sample: 2025-12-31, scale: NEIGHBORHOOD}
+  - id: detroit
+    role: held_deployment
+    cbsa: Detroit-Warren-Dearborn, MI
+    monitors:
+      - {id: 26-099-0009-88101-1, lat: 42.731394, lon: -82.793463, datum: WGS84, first_year: 1999, last_sample: 2026-03-31, scale: NEIGHBORHOOD}
+      - {id: 26-125-0001-88101-1, lat: 42.463063, lon: -83.183199, datum: WGS84, first_year: 1999, last_sample: 2026-03-31, scale: NEIGHBORHOOD}
+      - {id: 26-147-0005-88101-1, lat: 42.953336, lon: -82.456229, datum: WGS84, first_year: 1999, last_sample: 2026-03-31, scale: URBAN SCALE}
+      - {id: 26-163-0019-88101-1, lat: 42.430840, lon: -83.000138, datum: WGS84, first_year: 2000, last_sample: 2026-03-31, scale: NEIGHBORHOOD}
+      - {id: 26-163-0097-88101-1, lat: 42.261669, lon: -83.157893, datum: WGS84, first_year: 2021, last_sample: 2026-03-31, scale: MIDDLE SCALE}
+      - {id: 26-163-0098-88101-1, lat: 42.312158, lon: -83.091943, datum: WGS84, first_year: 2020, last_sample: 2026-03-31, scale: NEIGHBORHOOD}
+      - {id: 26-163-0099-88101-1, lat: 42.295824, lon: -83.129431, datum: WGS84, first_year: 2020, last_sample: 2026-03-31, scale: NEIGHBORHOOD}
+      - {id: 26-163-0100-88101-1, lat: 42.312078, lon: -83.103469, datum: WGS84, first_year: 2020, last_sample: 2026-03-31, scale: NEIGHBORHOOD}
+
+split:
+  raw_unit: complete_monitor_year_before_alignment_normalization_windows_or_events
+  development_years: [2021, 2022, 2023]
+  development_deployments: [chicago, philadelphia, minneapolis]
+  held_year: 2024
+  held_deployment: detroit
+  held_is_one_indivisible_evaluation: true
+  held_outcomes_opened: false
+  no_held_tuning: true
+
+acquisition_boundary:
+  generic_catalog_files_must_be_empty: true
+  metadata_files_allowed: [sites, monitors]
+  hourly_outcome_archives_forbidden_at_this_stage: true
+  default_plan_must_be_offline_and_nonwriting: true
+
+scientific_boundary:
+  g_sense: official_WGS84_or_NAD83_station_coordinates
+  g_radio: null
+  g_interact: logical_node_to_collector_only
+  transferable_identity: station_free_geometry_and_local_history_only
+  latest_method_code_is_metadata_readiness_not_historical_method_proof: true
+  forbidden_claims:
+    - outcome_or_task_readiness_before_hourly_schema_and_completeness_preflight
+    - measured_radio_packet_energy_or_peer_topology
+    - identical_calibration_across_POCs_without_hourly_method_check
+    - fresh_or_held_result_before_one_time_2024_open
+
+next_stage:
+  - validate exact metadata identities and the complete filter-derived rosters
+  - freeze a development-only hourly outcome boundary before acquiring 2021-2023 outcomes
+  - reject any monitor whose hourly duration, unit, method code or completeness changes
+  - fit station-free and geometry-aware mechanisms without fixed node IDs

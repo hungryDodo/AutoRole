@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-06T03:37:28-07:00"
+updated_at: "2026-09-06T04:05:11-07:00"
 status: ACTIVE
-phase: P1R_UK_AIR_SLOW_REGIME_ROOT_CAUSE
+phase: P1R_EPA_AQS_CROSS_CITY_SOURCE_READINESS
 branch: research/p1-data-semantics-20260901
-head_at_state_update: d62fbebaff79278461bc4a5739af4717869bf5b4
+head_at_state_update: bcc50c0b5ff22a337b766043e8487c876dda8a14
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,18 +12,16 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  Intel exact receiver state remains a real privileged opportunity, but dense receipts, structured
-  posteriors, pure polling and the final event-plus-one-pull hybrid all fail the task-and-work gate.
-  The hybrid requested a pull on about 94%-95% of scored steps and worsened q90 and material age
-  whether pull attempts did or did not reset the local fast-event cache; no grant implementation or
-  alpha/age sweep is justified. The strongest transferable evidence is now Beijing's station-free
-  local persistence, confirmed across an untouched year, while UK-AIR shows why aggregate gain is
-  insufficient: the same portable family concentrates benefit on high-variation days and harms
-  typical-day, trimmed-loss and health-threshold metrics. The next discriminator is therefore a
-  two-timescale coverage-versus-event resource state on UK-AIR development years: first measure
-  whether the beneficial regime is predictable from prior legal local state, then test a bounded
-  coverage-debt/event-burst controller against matched sensing. UK-AIR 2024, native packet traces,
-  energy, role necessity, hardware and deployment claims remain unopened.
+  Beijing still provides the strongest positive evidence for station-free local persistence, but
+  neither Intel's receiver-feedback family nor London's event-versus-coverage reallocation closes a
+  whole-task resource frontier. London has real prior-state predictability and a same-budget day
+  oracle, yet three causal hard-budget integrations fail after posterior and action state are allowed
+  to interact; offline day/node splicing was not a valid controller. The route now moves to a broader,
+  method-consistent EPA AQS cross-city boundary: first establish source suitability and legitimate
+  task opportunity across changing geometries, then test station-free risk/coverage mechanisms only
+  if strong matched controls leave headroom. Metadata identifies 36 NAAQS-primary method-636 monitors
+  in three development metros plus an outcome-unopened Detroit deployment. No EPA hourly outcome,
+  UK-AIR 2024, hardware, radio, energy, role-necessity or deployment result is open yet.
 
 operating_method:
   parallel_mechanisms: >-
@@ -90,6 +88,16 @@ prior_diagnostics:
     in both development years, but the benefit is concentrated in high PM/high-variation days;
     low-regime, trimmed-day, 2023 MAE and 24-hour station-threshold metrics are worse. Keep 2024 shut
     and do not reinterpret this as a health-monitoring or uniform field result.
+  uk_air_slow_regime_and_budget_diagnostic: >-
+    STOP without opening 2024. A same-budget counterfactual day oracle improved aggregate MSE
+    32.5%/36.4% and low-day MSE 13.3%/13.0% in 2022/2023, so opportunity exists. Prior-day fixed-base
+    features predicted the offline template preference (global AUC 0.806/0.810; station-free local
+    logistic AUC 0.679/0.678), but direct switching overspent sensing by 10%-15%. Hard-budget causal
+    integrations then failed: day/week/28-day global debt variants were all worse than periodic, and
+    even exact per-node 28-day quotas gave 2022 post-MSE losses of 29.7%/30.8%/30.4% for always-event,
+    local-logistic and local-ridge; 2023 losses were 22.9%/28.0%/18.4%. The gap is caused by coupled
+    event/Kalman state and action redistribution, not a missing block length or token cap. Do not tune
+    this London family or treat counterfactual row splicing as deployable evidence.
   uk_air_context_transfer_v1: >-
     Formal STOP without opening 2024: the portable controller had large, cross-year aggregate
     reconstruction gains and 17%-18% sensing savings versus fixed burst, but the predeclared
@@ -241,73 +249,69 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      UK-AIR's tail-versus-typical-day reversal is a resource-allocation problem: a slow causal
-      coverage-debt state can reserve uniform background sensing while a fast local event state
-      spends only the remaining budget on bursts.
+      The London failure is partly source/task specific: a larger same-instrument, multi-city field
+      may expose reproducible event/coverage opportunity while preventing fixed-node memorization.
     smallest_test: >-
-      On 2021 fit and 2022/2023 development only, first quantify a same-budget event/coverage oracle
-      and whether prior-day legal local features predict the next-day allocation benefit. Implement
-      a controller only if both opportunity and causal predictability survive 2023 replication.
+      Freeze and validate EPA metadata, then stream only 2021-2023 development outcomes after a
+      separate boundary. Before implementing a candidate, compare periodic, geometry/covariance and
+      causal action-space ceilings per city/year under identical sensing and fixed denominators.
   - rank: 2
     hypothesis: >-
-      A robust selection objective across chronological blocks, rather than pooled MSE, can choose a
-      single shared dual-state controller that preserves high-PM gains without sacrificing low-day
-      MAE, trimmed loss or daily-station recall.
+      A station-free two-timescale risk/coverage controller can transfer only if its local state is
+      evaluated inside one causal rollout and selection protects typical-day and tail objectives.
     smallest_test: >-
-      Evaluate at most three fixed controller structures in one matched-sensing matrix; select on
-      2022 by mean plus worst-quintile/CVaR-like block guards and replicate unchanged on 2023.
+      If the ceiling passes, fit on 2021 and compare at most three distinct mechanisms together on
+      2022, then replay the chosen identity without retuning across 2023 development metros. Keep
+      pooled MSE, trimmed loss, threshold recall and per-node coverage as simultaneous guards.
   - rank: 3
     hypothesis: >-
-      If UK-AIR lacks prior-state predictability, the Beijing mechanism is source-specific and the
-      next useful route is a predeclared EPA AQS cross-city development/held-deployment test rather
-      than further threshold or decoder tuning on London.
+      If cross-city field reconstruction is also static-saturated, native missingness and monitor
+      outages may support a narrower fault-aware recovery task better than generic reconstruction.
     smallest_test: >-
-      Use official site/monitor metadata only to freeze method-consistent metro rosters and years;
-      acquire outcome values only after split and identity tests, with no 2024 UK-AIR access.
+      Audit development-only AQS missingness episodes and analytic detection/redundancy controls
+      after the reconstruction ceiling. Promote Task B only if recovery opportunity is robust across
+      at least two development metros; do not inject faults merely to manufacture a gain.
 
 current_experiment:
-  id: uk-air-slow-regime-opportunity-v1
-  stage: ROOT_CAUSE_ANALYSIS_BEFORE_IMPLEMENTATION
+  id: epa-aqs-pm25-cross-city-readiness-v1
+  stage: METADATA_ROSTER_VALIDATED__DEVELOPMENT_OUTCOME_BOUNDARY_NEXT
   information_set: >-
-    A node may use only its own previously sensed PM2.5 values, report/sense ages, bounded event-run
-    state, a shared fit-frozen model and the public clock. Slow coverage/event mode is updated at a
-    fixed day boundary from prior data only; fast event decisions remain next-cut. Same-day truth,
-    peer values and decoder loss are evaluator-only.
+    Official EPA Site and Monitor Description metadata only: monitor/site IDs, coordinates, CBSA,
+    NAAQS-primary flag, first/latest dates, latest method code and measurement scale. No hourly PM2.5
+    measurement, daily/annual concentration summary, event label or hidden deployment outcome.
   controls:
-    - scheduled_fit_sensing_periodic_full
-    - scheduled_fit_sensing_covariance_full
-    - portable_report_all_sensed_full
-    - fixed_burst1_full
+    - exact_filter_derived_roster_not_hand_selected_subset
+    - one_NAAQS_primary_POC_per_site
+    - same_latest_method_code_636_across_deployments
   candidates:
-    - privileged_same_budget_coverage_event_day_oracle
-    - causal_prior_day_regime_predictability
-    - bounded_coverage_debt_plus_fast_event_controller_if_supported
+    - chicago_9_development_fit_and_selection
+    - philadelphia_11_and_minneapolis_8_development_transfer
+    - detroit_8_held_deployment_outcome_unopened
   primary_metrics:
-    - post_and_pre_full_field_mse_and_mae
-    - high_and_low_PM_day_loss
-    - trimmed_day_loss_and_positive_day_fraction
-    - daily_station_MSE_MAE_recall_and_precision
-    - exact_sensing_reports_and_per_node_coverage_age
+    - exact_monitor_and_site_identity
+    - filter_completeness_and_unique_POC_per_site
+    - node_count_and_geographic_extent
+    - method_date_coordinate_and_schema_consistency
+    - absence_of_hourly_outcome_files
   maximum_pilot_cost: >-
-    Reuse only the already-open 2021 fit, 2022 selection and 2023 development replication. The first
-    pass is diagnostic and may compare at most three fixed structures; no UK-AIR 2024, EPA outcome
-    values, hardware, learner, native-radio run or open-ended parameter sweep.
+    Two official metadata archives only (1,018,314 and 6,919,360 bytes). No EPA hourly outcome,
+    UK-AIR 2024, hardware, learner, radio simulation or task experiment in this stage.
   expected_decision: >-
-    Implement the dual-state controller only if a same-budget oracle improves both high- and low-day
-    loss and prior legal state predicts the oracle allocation above a fit-frozen baseline on both
-    2022 and 2023. A controller advances only with positive paired-day intervals, at least two-thirds
-    positive days, at least four of five stations, nonworse trimmed MSE/MAE and daily-station recall,
-    and no extra sensing/reports. Otherwise close this London mechanism and begin EPA metadata-only
-    roster preflight; never reinterpret pooled tail MSE as a pass.
+    Metadata readiness passes only if the frozen administrative filter reproduces all 36 monitors,
+    every selected site is open and coordinate-consistent, all four deployments have at least eight
+    nodes and no outcome archive is present. Passing authorizes only a new development acquisition
+    boundary and method/duration/completeness preflight, not a scientific candidate or held opening.
   parent_observation: >-
-    Beijing confirms station-free local persistence across time, but UK-AIR matched sensing shows
-    that event allocation wins almost entirely on high-variation/high-loss days. The mechanism needs
-    an explicit slow coverage resource state, or the transfer claim must narrow.
+    London's offline regime signal did not survive legal state coupling at matched per-node budget.
+    A larger cross-city source must first demonstrate genuine task opportunity and transferability;
+    otherwise the project should pivot to native fault recovery rather than tune London further.
 
 research_basis:
   sources:
     - "UK-AIR/Defra: QA/QC hourly PM2.5 monitoring data, station metadata and per-site annual CSV files are available under OGL v3.0."
     - "US EPA AQS AirData: official QA-reduced hourly PM2.5, site/monitor metadata and annual bulk files provide a larger fallback source."
+    - "EPA AirData documentation: Site and Monitor Description files define coordinates, CBSA, POC, latest method and activity dates; hourly outcomes are a separate file class."
+    - "EPA AirData permission FAQ: ambient monitoring data in AQS are public domain and may be used without a permission request."
     - "WHO 2021 Global Air Quality Guidelines: PM2.5 has a 15 ug/m3 24-hour guideline, making daily high-pollution reconstruction an externally defined diagnostic rather than a post-hoc quantile."
     - "UK Defra DAQI: PM2.5 short-term health communication is based on daily mean or rolling 24-hour mean concentration."
     - "Bashan, Li and Wang 2024: extreme PM2.5 events change spatial correlation-network structure across monitoring stations; npj Climate and Atmospheric Science 7:171."
@@ -392,18 +396,19 @@ evidence_index:
   declared_unique_artifact_bytes: 488016162
 
 research_queries:
-  - Whether UK-AIR event-versus-coverage preference persists and is predictable from prior legal local state.
-  - Whether coverage debt plus a fast event trigger can satisfy both tail and day-uniform metrics at matched sensing.
-  - Whether EPA metadata supports a clean cross-city held deployment if the London mechanism closes.
+  - Whether method-636 hourly rows remain historically method/duration/unit consistent in 2021-2023.
+  - Whether matched-budget causal action-space ceilings show cross-city reconstruction or event-detection headroom.
+  - Whether a station-free geometry/local-history mechanism transfers across Chicago, Philadelphia and Minneapolis before Detroit is opened.
 
 hard_blockers: []
 independent_work_available:
-  - uk_air_slow_regime_opportunity_analysis
-  - epa_aqs_metadata_only_source_preflight_if_needed
+  - epa_aqs_development_outcome_boundary_and_schema_preflight
+  - epa_aqs_cross_city_task_opportunity_ceiling_after_readiness
   - fault_task_source_audit_without_new_scientific_run
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Commit the bounded Intel hybrid STOP, then reconstruct UK-AIR 2021-2023 only and quantify the
-  same-budget coverage/event oracle plus prior-state regime predictability. Implement no controller
-  until that diagnostic passes; keep UK-AIR 2024 and Indoor LAB2 unopened.
+  Commit and push the metadata-only AQS boundary, then freeze a separate 2021-2023 development
+  acquisition/schema boundary. Stream-reject nondevelopment rows before numeric decode, verify
+  historical method/duration/unit and completeness, and run strong control/opportunity diagnostics
+  before implementing any adaptive mechanism. Keep every 2024 outcome and UK-AIR 2024 unopened.

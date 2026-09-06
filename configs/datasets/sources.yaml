@@ -158,6 +158,21 @@ datasets:
       outcome-unopened year and must not be requested before a frozen one-time evaluation.
     boundary: configs/tasks/uk_air_london_pm25_transfer_boundary.yaml
     files: []
+  epa_aqs_pm25:
+    title: EPA AQS Cross-City Hourly PM2.5
+    root_dir: epa_aqs_pm25
+    access: deferred_selective
+    source_page: https://aqs.epa.gov/aqsweb/airdata/download_files.html
+    rights_note: >-
+      EPA states that ambient monitoring data in AQS are public domain. The metadata-only
+      preflight uses the official Site and Monitor Description files; hourly PM2.5 outcomes
+      remain outside the generic downloader and behind the source-specific boundary.
+    manual_instruction: >-
+      Generic download is disabled. Use the source-specific metadata preflight and
+      configs/tasks/epa_aqs_pm25_cross_city_boundary.yaml. Do not acquire an hourly_88101
+      archive until a development-only outcome boundary is committed.
+    boundary: configs/tasks/epa_aqs_pm25_cross_city_boundary.yaml
+    files: []
   freiburg_weather:
     title: Freiburg Street-Level Weather Station Network
     root_dir: freiburg_weather
