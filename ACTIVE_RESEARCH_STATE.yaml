@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-06T04:27:58-07:00"
+updated_at: "2026-09-06T05:28:03-07:00"
 status: ACTIVE
-phase: P1R_EPA_AQS_TASK_OPPORTUNITY_ROOT_CAUSE
+phase: P1R_EPA_AQS_TWO_STAGE_ACTIVE_SENSING
 branch: research/p1-data-semantics-20260901
-head_at_state_update: f6b5c19eaa8c777ef231372fc5ae079c3aa2d3f4
+head_at_state_update: fd1c799297e274c33a4cfade3c35d7a909031bc5
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,19 +12,19 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  Beijing still provides the strongest positive evidence for station-free local persistence, but
-  neither Intel's receiver-feedback family nor London's event-versus-coverage reallocation closes a
-  whole-task resource frontier. London has real prior-state predictability and a same-budget day
-  oracle, yet three causal hard-budget integrations fail after posterior and action state are allowed
-  to interact; offline day/node splicing was not a valid controller. The route now moves to a broader,
-  method-consistent EPA AQS cross-city boundary: first establish source suitability and legitimate
-  task opportunity across changing geometries, then test station-free risk/coverage mechanisms only
-  if strong matched controls leave headroom. Metadata's latest-method field did not establish
-  historical homogeneity: the valid development series joins EPA's retro-corrected method 736 to
-  later network-aligned 636 and excludes original 236. That leaves 8/11/7 comparable sites in
-  Chicago/Philadelphia/Minneapolis; Chicago 2021 and Minneapolis 2022 are partial startup periods.
-  The 2021--2023 development source is now ready for opportunity/root-cause diagnostics, while
-  every 2024 outcome, hardware, radio, energy, role-necessity and held-deployment result remains unopened.
+  A method-consistent EPA AQS development study now shows reproducible one-hour-ahead spatial
+  reconstruction opportunity across 8/11/7-node Chicago, Philadelphia and Minneapolis geometries.
+  With one shared action trace per selector, full decoding is a first-order improvement over diagonal
+  decoding, and the strongest pre-current control is oldest-K2. Exact current global selection beats
+  that control by 30.3%-46.9%; receiver-conditional selection recovers 80.1%-89.3% of the aggregate
+  gain, while local innovation is inconsistent. Official qualifier stratification shows this is not a
+  data-quality artifact: routine-valid receiver gains remain 24.4%-32.1% with positive block intervals
+  and all eligible nodes improved. Real wildfire/construction regimes amplify the total gain, so the
+  universal 80% bridge-strength claim is narrowed. The scientific bottleneck is now sensing and
+  coordination: every current-value arm senses all nodes, costing 3.5x-5.5x the K2 minimum. The next
+  bounded route tests whether a receiver-state-selected four-node active set plus a fast two-reporter
+  decision preserves useful headroom at exactly 2x minimum sensing. This is a task/mechanism ceiling,
+  not yet a radio, energy, role-necessity, learner, hardware, system or held-2024 result.
 
 operating_method:
   parallel_mechanisms: >-
@@ -38,30 +38,36 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: UK_AIR_PORTABLE_SENSING_MASK_IS_TAIL_ERROR_TRADEOFF__KEEP_2024_UNOPENED
+  status: EPA_AQS_RECEIVER_STATE_SIGNAL_SURVIVES_QUALIFIERS__EVENTS_AMPLIFY_BRIDGE
   evidence:
-    id: autorole-p1r-uk-air-london-pm25-event-value-v1-20260905
-    raw: outputs/p1r_uk_air/uk_air_london_pm25_event_value_v1.json
-    raw_sha256: c341c414916319210a39902555cb75819b4f41100df1a434d6935e2a373dc2bf
-    size_bytes: 426774
-    execution_commit: b3c8d5bd9e83a090c3afbd1bff5f36e486c81c7f
+    id: autorole-p1r-epa-aqs-pm25-qualifier-sensitivity-v1-20260906
+    raw: outputs/p1r_epa_aqs/epa_aqs_pm25_qualifier_sensitivity_v1.json
+    raw_sha256: a3a7562d7d3f5c6f9bee576c89ca6337af6ec84881c50488bb5ba83607064048
+    size_bytes: 120138
+    execution_commit: fd1c799297e274c33a4cfade3c35d7a909031bc5
   result:
-    fit_sensing_budget: {requested_node_steps: 14040, source_steps: 8759, nodes: 5}
-    report_all_sensed_vs_matched_periodic:
-      selection_2022: {post_mse_gain: 0.206449, post_mae_gain: 0.018554, low_day_mse_gain: -0.098013, trimmed_mse_gain: -0.311324}
-      replication_2023: {post_mse_gain: 0.206188, post_mae_gain: -0.035491, low_day_mse_gain: -0.176729, trimmed_mse_gain: -0.519520}
-    daily_station_post_recall:
-      selection_2022: {candidate: 0.940639, periodic: 0.958904}
-      replication_2023: {candidate: 0.953947, periodic: 0.967105}
-    formal_checks: {mechanism_passed: 0, mechanism_total: 16, daily_station_passed: 0, daily_station_total: 8}
-    failure_boundary: >-
-      High-regime post-MSE improved 50.4%-55.2%, but low-regime and trimmed-day performance, MAE,
-      daily uniformity and health-threshold recall fail. This rejects this portable sensing/refresh
-      family as a uniform external PM2.5 route, not all event-aware or fault-aware monitoring.
+    receiver_conditional_routine_gain:
+      philadelphia_2022: {gain: 0.2438, bootstrap_95: [0.1914, 0.2921], positive_nodes: 11, nodes: 11}
+      philadelphia_2023: {gain: 0.3208, bootstrap_95: [0.1565, 0.4018], positive_nodes: 10, nodes: 10}
+      chicago_2023: {gain: 0.2746, bootstrap_95: [0.2098, 0.3309], positive_nodes: 8, nodes: 8}
+      minneapolis_2023: {gain: 0.2734, bootstrap_95: [0.2309, 0.3061], positive_nodes: 7, nodes: 7}
+    receiver_conditional_unqualified_gain_range: [0.2363, 0.3286]
+    routine_bridge_fraction:
+      philadelphia_2022: 0.8040
+      philadelphia_2023: 0.7327
+      chicago_2023: 0.8368
+      minneapolis_2023: 0.8387
+    local_routine_failures: {philadelphia_2022: -0.1457, chicago_2023: -0.0914}
+    interpretation: >-
+      Receiver-state opportunity survives on routine and fully unqualified target cells, so it is
+      not created by QA or event flags. Event-qualified targets have much larger absolute errors and
+      amplify aggregate gains, especially in 2023; therefore event regimes are a scientifically real
+      effect modifier and the prior universal 80% bridge-strength wording is too strong.
   boundaries:
-    - Only 2021-2023 development values were used; 2024 value bodies remain unopened.
-    - Report-all preserved the portable sensing mask; matched schedules were pre-current and spent the exact fit integer budget.
-    - The result is a reliable-direct-collector root cause without radio, health or system admission.
+    - The parent model, action, targets and full decoder reproduced exactly; qualifier was evaluator-only.
+    - EPA QA and Inform standard values remain valid primary observations; invalid values were already null.
+    - Only 2021-2023 development values were used; 2024 remained unopened.
+    - No communication, energy, slow-role necessity, learner, hardware or system admission follows.
 
 prior_diagnostics:
   epa_aqs_development_source_readiness: >-
@@ -260,65 +266,69 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      The London failure is partly source/task specific: adjusted T640 fields across multiple city
-      geometries may expose reproducible event/coverage opportunity while preventing node memorization.
+      Receiver-state-selected slow activation can expose enough useful current information with four
+      active sensors, cutting the all-node sensing multiplier while preserving at least half of the
+      exact-current headroom across changing city geometries.
     smallest_test: >-
-      Quantify completeness, correlation, repeatability and native regime changes first; then compare
-      periodic, geometry/covariance, causal and illegal action-space ceilings under identical sensing
-      and fixed denominators. Treat the two partial startup fields as diagnostics rather than replicas.
+      In one full-decoder matrix, compare periodic, oldest and posterior-covariance pre-current active
+      sets of exactly four nodes, each followed by matched local or receiver-conditional fast K2
+      selection. Reuse the same four development fields and report all-valid plus routine-valid error.
   - rank: 2
     hypothesis: >-
-      A station-free two-timescale risk/coverage controller can transfer only if its local state is
-      evaluated inside one causal rollout and selection protects typical-day and tail objectives.
+      The active-set roster is secondary and receiver-conditional fast ranking is the main bridge;
+      if so, a low-cost distributed contention/message mechanism should imitate that ranking rather
+      than tuning local innovation again.
     smallest_test: >-
-      If the ceiling passes, fit on 2021 and compare at most three distinct mechanisms together on
-      2022, then replay the chosen identity without retuning across 2023 development metros. Keep
-      pooled MSE, trimmed loss, threshold recall and per-node coverage as simultaneous guards.
+      Factor active-set policy by fast score under identical four-sense/two-report budgets. Only if a
+      limited-sensing receiver arm is robust should the next matrix compare ideal arbitration, a
+      station-free priority protocol and a no-message/local control with explicit message work.
   - rank: 3
     hypothesis: >-
-      If cross-city field reconstruction is also static-saturated, native missingness and monitor
-      outages may support a narrower fault-aware recovery task better than generic reconstruction.
+      If four-node activation cannot preserve useful headroom, the current task requires near-global
+      sensing and cannot support a resource claim; the next pivot should be native outage recovery or
+      a source with cheaper sensing, not a wider activation-budget sweep.
     smallest_test: >-
-      Audit development-only AQS missingness episodes and analytic detection/redundancy controls
-      after the reconstruction ceiling. Promote Task B only if recovery opportunity is robust across
-      at least two development metros; do not inject faults merely to manufacture a gain.
+      Apply the predeclared two-stage stop rule once. On failure, quantify native missing-run recovery
+      opportunity across at least two metros before changing task; do not open 2024 or invent faults.
 
 current_experiment:
-  id: epa-aqs-pm25-task-opportunity-v1
-  stage: DEVELOPMENT_ONLY_ROOT_CAUSE_BEFORE_MECHANISM
+  id: epa-aqs-pm25-two-stage-active-sensing-v1
+  stage: DEVELOPMENT_ONLY_SENSING_AND_INFORMATION_STRUCTURE_FACTORIZATION
   information_set: >-
-    Official 2021--2023 hourly adjusted T640 rows only: method 736 corrected historical segments and
-    method 636 network-aligned segments for the frozen 8/11/7-site development rosters. Coordinates
-    and local/GMT sample-begin clocks are public; missing rows remain unavailable. No 2024 outcome,
-    radio/link outcome, future value, held-deployment label or same-cut unselected value is actor-visible.
+    The sink chooses a four-node active-sensing roster before the current hour from public clock and
+    receiver state through t-1. Only those four current values then exist. An ideal task-only fast
+    selector chooses exactly two reports from the active roster using either own-local innovation or
+    receiver-conditional full-state value. Qualifiers remain evaluator-only. No unsensed current,
+    future, 2024, link outcome, radio, energy or hidden target is actor-visible.
   controls:
-    - matched_periodic_and_validation_frozen_static_schedules
-    - same_decoder_factorial_for_every_selector
-    - geometry_and_covariance_analytic_schedules
-    - causal_global_teacher_and_illegal_action_space_oracle_as_ineligible_ceilings
-    - native_missingness_and_common_evaluation_mask_controls
+    - oldest_K2_and_periodic_K2_parent_full_decoder_controls
+    - parent_full_sensing_receiver_conditional_and_exact_current_ceilings
+    - four-node_periodic_oldest_and_posterior_covariance_active_rosters
+    - same_active_roster_replayed_with_local_and_receiver_conditional_fast_scores
+    - all_valid_and_official_routine_valid_target_metrics
   candidates:
-    - no_adaptive_candidate_until_opportunity_is_demonstrated
-    - philadelphia_2021_fit__2022_selection_candidate_split
-    - cross_geometry_2023_chicago_philadelphia_minneapolis_replication_candidate
+    - periodic_active4__local_and_receiver_fast_K2
+    - oldest_active4__local_and_receiver_fast_K2
+    - covariance_active4__local_and_receiver_fast_K2
   primary_metrics:
-    - full_and_common_mask_MSE_MAE_with_absolute_effect
-    - per_node_per_city_and_real_regime_error
+    - all_valid_and_routine_valid_full_MSE_RMSE_absolute_and_relative_effect
     - paired_time_block_intervals_and_positive_block_counts
-    - synchronized_completeness_missing_run_duration_and_change_points
-    - report_and_sensing_budget_with_fixed_denominator
+    - per_node_direction_and_exact_current_headroom_recovery_fraction
+    - sensing_ops_reports_selection_changes_active_roster_dwell_and_entropy
+    - receiver_fast_minus_local_fast_under_each_identical_active_roster
   maximum_pilot_cost: >-
-    Eight existing development field traces and a small deterministic diagnostic matrix. No 2024
-    outcome, UK-AIR 2024, learner sweep, radio simulation, hardware or confirmatory experiment.
+    Six new action mechanisms in one deterministic full-decoder matrix over the same four development
+    fields, plus reused parent controls. No parameter sweep, 2024, learner, radio, hardware or held run.
   expected_decision: >-
-    Implement an adaptive mechanism only if a legal causal ceiling leaves robust matched-budget
-    headroom across development deployments after decoder, missingness and regime controls. If field
-    reconstruction is static-saturated but native outages have robust recovery opportunity, promote
-    the fault task. Otherwise pivot source/task rather than tune a weak selector. Do not open 2024.
+    Continue to a paid distributed fast/slow mechanism only if one fixed four-sense/two-report arm
+    improves oldest-K2 by at least 15%, has a positive paired-block lower bound and at least two-thirds
+    positive blocks on every all-valid field, remains positive on every routine-valid field, and
+    recovers at least half the exact-current gain. Otherwise stop this sensing frontier and test native
+    outage recovery once; do not sweep active-set size or open 2024.
   parent_observation: >-
-    London's offline regime signal did not survive legal state coupling at matched per-node budget.
-    A larger cross-city source must first demonstrate genuine task opportunity and transferability;
-    otherwise the project should pivot to native fault recovery rather than tune London further.
+    Receiver-conditional full-sensing gains survive official qualifier stratification, but their
+    3.5x-5.5x minimum-sensing cost blocks a resource claim. The next experiment must locate whether
+    useful current information can be concentrated into a persistent small active roster.
 
 research_basis:
   sources:
@@ -327,6 +337,7 @@ research_basis:
     - "EPA AirData documentation: Site and Monitor Description files define coordinates, CBSA, POC, latest method and activity dates; hourly outcomes are a separate file class."
     - "EPA PM2.5 pre-generated-file advisory: combine network-aligned T640 methods 636/638 with retro-corrected 736/738 and exclude original 236/238 values."
     - "EPA AirData permission FAQ: ambient monitoring data in AQS are public domain and may be used without a permission request."
+    - "EPA AQS qualifier guidance: QA qualifiers annotate values that remain valid after review; Inform qualifiers are used when exclusion is not requested; null codes represent missing or invalid measurements."
     - "WHO 2021 Global Air Quality Guidelines: PM2.5 has a 15 ug/m3 24-hour guideline, making daily high-pollution reconstruction an externally defined diagnostic rather than a post-hoc quantile."
     - "UK Defra DAQI: PM2.5 short-term health communication is based on daily mean or rolling 24-hour mean concentration."
     - "Bashan, Li and Wang 2024: extreme PM2.5 events change spatial correlation-network structure across monitoring stations; npj Climate and Atmospheric Science 7:171."
@@ -334,6 +345,9 @@ research_basis:
     - "Battistelli et al.: data-driven communication must be evaluated under an explicit communication-rate constraint; Automatica 2012, DOI 10.1016/j.automatica.2012.02.028."
     - "Jamieson et al.: Sift uses fixed-window nonuniform contention for correlated event traffic; MIT-LCS-TR-894."
     - "Mo et al.: energy-constrained sensor selection provides covariance-based analytic controls; Automatica 2011, DOI 10.1016/j.automatica.2011.02.001."
+    - "Karumbu and Kumar: receiver-feedback sleep/wake scheduling treats the next active-sensor count as a belief-state decision and separates sensing cost from detection delay; arXiv:1105.6024. Its quickest-change and exchangeable-sensor assumptions do not establish an EPA policy."
+    - "He et al.: event-based distributed estimation can separate local filtering from limited-information synchronization; IEEE TAC 2024, DOI 10.1109/TAC.2023.3309373. Its LTI-Gaussian stability result does not make the EPA ideal coordinator deployable."
+    - "Bian et al.: spatial sensor placement and activation schedules must be considered jointly under lifetime constraints; IEEE TAC 2011, DOI 10.1109/TAC.2011.2164010. Its planned deployment objective is motivation, not a dynamic optimality claim here."
     - "Jawaid and Smith: greedy sensor scheduling can exploit submodularity under linear-system assumptions; Automatica 2015, DOI 10.1016/j.automatica.2015.08.022."
     - "Munari et al.: locally adaptive frame-slotted ALOHA changes frame size/update rate for AoI; arXiv:2307.08499."
     - "Leong, Dey and Quevedo: receiver covariance scheduling under packet drops; arXiv:1511.04792."
@@ -372,6 +386,8 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-epa-aqs-pm25-qualifier-sensitivity-v1-20260906
+  - autorole-p1r-epa-aqs-pm25-task-opportunity-v1-20260906
   - autorole-p1r-uk-air-london-pm25-event-value-v1-20260905
   - autorole-p1r-uk-air-london-pm25-context-transfer-v1-20260905
   - autorole-p1r-indoor-spatial-patterns-context-transfer-v1-20260905
@@ -405,25 +421,25 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 357
-  expected_unique_contract_ids: 305
-  expected_verified_artifacts: 713
-  declared_unique_artifact_bytes: 488016162
+  expected_records_after_checkpoint: 359
+  expected_unique_contract_ids: 307
+  expected_verified_artifacts: 715
+  declared_unique_artifact_bytes: 488940688
 
 research_queries:
-  - Whether synchronized adjusted-T640 fields have reproducible cross-site covariance beyond common-mode pollution and missingness.
-  - Whether matched-budget legal causal and illegal action-space ceilings show cross-city reconstruction or native-outage headroom.
-  - Whether any opportunity survives matched decoders, common masks, real regime splits and cross-geometry 2023 replication before Detroit is opened.
+  - Whether a four-node receiver-state active roster preserves at least half of exact-current headroom at exactly twice K2 sensing.
+  - Whether active-roster policy or receiver-conditional fast ranking explains the limited-sensing gain under matched information.
+  - Whether a successful ideal two-stage ceiling can be distilled into station-free local priority plus paid slow-state messages without losing its Pareto signal.
 
 hard_blockers: []
 independent_work_available:
-  - epa_aqs_cross_city_task_opportunity_and_root_cause
+  - epa_aqs_two_stage_active_sensing_factorial
+  - epa_aqs_receiver_state_to_local_priority_distillation_if_factorial_passes
   - epa_aqs_native_missingness_recovery_opportunity_if_reconstruction_saturates
-  - fault_task_source_audit_without_new_scientific_run
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Validate, commit and push the adjusted-T640 development loader, then quantify synchronized
-  completeness, correlation, repeatability, missing runs and real change points. Run one bounded
-  matched-decoder opportunity matrix using Philadelphia 2021 for fit, 2022 for selection and 2023
-  cross-city replication only if the profile supports that split. Keep all 2024 outcomes unopened.
+  Implement one bounded full-decoder two-stage matrix with exactly four active sensors and two reports:
+  periodic, oldest and receiver-covariance active rosters crossed with local versus receiver-conditional
+  fast scores. Reuse parent controls, all-valid and routine-valid target metrics, stop after this fixed
+  active budget, and keep every 2024 outcome unopened.
