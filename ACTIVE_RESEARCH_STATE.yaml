@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-06T05:28:03-07:00"
+updated_at: "2026-09-06T05:56:02-07:00"
 status: ACTIVE
-phase: P1R_EPA_AQS_TWO_STAGE_ACTIVE_SENSING
+phase: P1R_EPA_AQS_NATIVE_AVAILABILITY_RECOVERY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: fd1c799297e274c33a4cfade3c35d7a909031bc5
+head_at_state_update: 6ea98bf49a0f1ade7346d174502b218900a0f08d
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -13,18 +13,17 @@ active_goal: >-
 
 active_thesis: >-
   A method-consistent EPA AQS development study now shows reproducible one-hour-ahead spatial
-  reconstruction opportunity across 8/11/7-node Chicago, Philadelphia and Minneapolis geometries.
-  With one shared action trace per selector, full decoding is a first-order improvement over diagonal
-  decoding, and the strongest pre-current control is oldest-K2. Exact current global selection beats
-  that control by 30.3%-46.9%; receiver-conditional selection recovers 80.1%-89.3% of the aggregate
-  gain, while local innovation is inconsistent. Official qualifier stratification shows this is not a
-  data-quality artifact: routine-valid receiver gains remain 24.4%-32.1% with positive block intervals
-  and all eligible nodes improved. Real wildfire/construction regimes amplify the total gain, so the
-  universal 80% bridge-strength claim is narrowed. The scientific bottleneck is now sensing and
-  coordination: every current-value arm senses all nodes, costing 3.5x-5.5x the K2 minimum. The next
-  bounded route tests whether a receiver-state-selected four-node active set plus a fast two-reporter
-  decision preserves useful headroom at exactly 2x minimum sensing. This is a task/mechanism ceiling,
-  not yet a radio, energy, role-necessity, learner, hardware, system or held-2024 result.
+  reconstruction opportunity across 8/11/7-node Chicago, Philadelphia and Minneapolis geometries,
+  and official qualifier stratification rules out a simple data-quality artifact. Fixed active-four
+  sensing does not transfer: its strongest Philadelphia-2022 arm gains only 12.58%, below the declared
+  15% gate, and recovers 41.5% of exact-current headroom. The receiver-conditioned fast score remains
+  consistently better than its matched local score, while the fixed active count covers only 36% of
+  Philadelphia versus 50%-57% of the smaller fields. That N-scaling result rejects active-four without
+  rejecting adaptive recovery. Native traces contain 51-116 clean full/partial/full outage transitions
+  per 2023 field, usually one missing node. The next bounded route therefore tests whether local
+  current-availability contention can replace an unavailable reporter and improve next-hour field
+  reconstruction over strong value-blind fallbacks. This is a native transient-availability/task
+  diagnostic, not yet a long-fault, radio, energy, role, learner, hardware, system or held-2024 result.
 
 operating_method:
   parallel_mechanisms: >-
@@ -38,34 +37,33 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: EPA_AQS_RECEIVER_STATE_SIGNAL_SURVIVES_QUALIFIERS__EVENTS_AMPLIFY_BRIDGE
+  status: EPA_AQS_ACTIVE4_FRONTIER_REJECTED__TEST_NATIVE_OUTAGE_RECOVERY
   evidence:
-    id: autorole-p1r-epa-aqs-pm25-qualifier-sensitivity-v1-20260906
-    raw: outputs/p1r_epa_aqs/epa_aqs_pm25_qualifier_sensitivity_v1.json
-    raw_sha256: a3a7562d7d3f5c6f9bee576c89ca6337af6ec84881c50488bb5ba83607064048
-    size_bytes: 120138
-    execution_commit: fd1c799297e274c33a4cfade3c35d7a909031bc5
+    id: autorole-p1r-epa-aqs-pm25-two-stage-active-sensing-v1-20260906
+    raw: outputs/p1r_epa_aqs/epa_aqs_pm25_two_stage_active_sensing_v1.json
+    raw_sha256: 2f329802dbe1d3a991898e245b0f32a1fd61d78b02fe72945e457001c6f1fccb
+    size_bytes: 75717
+    execution_commit: 6ea98bf49a0f1ade7346d174502b218900a0f08d
   result:
-    receiver_conditional_routine_gain:
-      philadelphia_2022: {gain: 0.2438, bootstrap_95: [0.1914, 0.2921], positive_nodes: 11, nodes: 11}
-      philadelphia_2023: {gain: 0.3208, bootstrap_95: [0.1565, 0.4018], positive_nodes: 10, nodes: 10}
-      chicago_2023: {gain: 0.2746, bootstrap_95: [0.2098, 0.3309], positive_nodes: 8, nodes: 8}
-      minneapolis_2023: {gain: 0.2734, bootstrap_95: [0.2309, 0.3061], positive_nodes: 7, nodes: 7}
-    receiver_conditional_unqualified_gain_range: [0.2363, 0.3286]
-    routine_bridge_fraction:
-      philadelphia_2022: 0.8040
-      philadelphia_2023: 0.7327
-      chicago_2023: 0.8368
-      minneapolis_2023: 0.8387
-    local_routine_failures: {philadelphia_2022: -0.1457, chicago_2023: -0.0914}
+    strongest_selection_arm:
+      identity: oldest_active4__receiver_conditional_k2
+      philadelphia_2022_gain: 0.1258
+      bootstrap_95: [0.0885, 0.1545]
+      positive_blocks: 31
+      blocks: 34
+      positive_nodes: 10
+      nodes: 11
+      exact_current_gain_recovered: 0.415
+    receiver_fast_minus_matched_local_gain_range: [0.0396, 0.2708]
+    receiver_arm_gain_range_on_smaller_2023_fields: [0.1944, 0.2738]
+    sensing_and_reporting_per_candidate_step: {sensing: 4, reports: 2}
     interpretation: >-
-      Receiver-state opportunity survives on routine and fully unqualified target cells, so it is
-      not created by QA or event flags. Event-qualified targets have much larger absolute errors and
-      amplify aggregate gains, especially in 2023; therefore event regimes are a scientifically real
-      effect modifier and the prior universal 80% bridge-strength wording is too strong.
+      Receiver-conditioned ranking remains useful under matched active rosters, but a fixed absolute
+      four-sensor budget is not a portable frontier as node count changes. The declared stop rule now
+      redirects to native missingness rather than sweeping active-set size to recover a threshold.
   boundaries:
-    - The parent model, action, targets and full decoder reproduced exactly; qualifier was evaluator-only.
-    - EPA QA and Inform standard values remain valid primary observations; invalid values were already null.
+    - Parent opportunity and qualifier artifacts reproduced exactly; every new arm sensed four and reported two.
+    - Ideal global fast arbitration remains privileged and admission-ineligible.
     - Only 2021-2023 development values were used; 2024 remained unopened.
     - No communication, energy, slow-role necessity, learner, hardware or system admission follows.
 
@@ -292,43 +290,43 @@ ranked_hypotheses:
       opportunity across at least two metros before changing task; do not open 2024 or invent faults.
 
 current_experiment:
-  id: epa-aqs-pm25-two-stage-active-sensing-v1
-  stage: DEVELOPMENT_ONLY_SENSING_AND_INFORMATION_STRUCTURE_FACTORIZATION
+  id: epa-aqs-pm25-native-availability-recovery-v1
+  stage: DEVELOPMENT_ONLY_NATIVE_TRANSIENT_OUTAGE_ROOT_CAUSE
   information_set: >-
-    The sink chooses a four-node active-sensing roster before the current hour from public clock and
-    receiver state through t-1. Only those four current values then exist. An ideal task-only fast
-    selector chooses exactly two reports from the active roster using either own-local innovation or
-    receiver-conditional full-state value. Qualifiers remain evaluator-only. No unsensed current,
-    future, 2024, link outcome, radio, energy or hidden target is actor-visible.
+    Each independent event has a complete previous hour, a native partially observed current hour
+    with at least two available nodes, and a complete next-hour target. An unavailable node cannot
+    sense or report. Value-blind contingency policies may use only the fit model, public clock and
+    each node's own current availability; local-value contention may additionally use that node's
+    current innovation. Global all-current and future-target choices are ceilings only. Qualifiers
+    remain evaluator-only; no 2024, synthetic fault, link outcome or hidden target is actor-visible.
   controls:
-    - oldest_K2_and_periodic_K2_parent_full_decoder_controls
-    - parent_full_sensing_receiver_conditional_and_exact_current_ceilings
-    - four-node_periodic_oldest_and_posterior_covariance_active_rosters
-    - same_active_roster_replayed_with_local_and_receiver_conditional_fast_scores
-    - all_valid_and_official_routine_valid_target_metrics
+    - periodic_and_fit_static_K2_without_replacement_allowing_native_underfill
+    - periodic_order_and_fit_only_contingency_fallback_with_exactly_two_available_reports
+    - model_covariance_availability_fallback
+    - full_decoder_and_fixed_full_next_hour_target
   candidates:
-    - periodic_active4__local_and_receiver_fast_K2
-    - oldest_active4__local_and_receiver_fast_K2
-    - covariance_active4__local_and_receiver_fast_K2
+    - local_innovation_available_node_contention_K2
+    - privileged_all_current_conditional_K2_ceiling
+    - noncausal_future_target_K2_ceiling
   primary_metrics:
-    - all_valid_and_routine_valid_full_MSE_RMSE_absolute_and_relative_effect
-    - paired_time_block_intervals_and_positive_block_counts
-    - per_node_direction_and_exact_current_headroom_recovery_fraction
-    - sensing_ops_reports_selection_changes_active_roster_dwell_and_entropy
-    - receiver_fast_minus_local_fast_under_each_identical_active_roster
+    - full_field_and_previously_missing_node_next_hour_MSE_RMSE
+    - paired_event_month_intervals_positive_events_and_per_missing_node_direction
+    - planned_requested_and_realized_report_counts_and_underfill
+    - new_outage_identity_duration_and_number_of_unavailable_nodes
+    - current_value_gain_over_strongest_exact_report_value_blind_fallback
   maximum_pilot_cost: >-
-    Six new action mechanisms in one deterministic full-decoder matrix over the same four development
-    fields, plus reused parent controls. No parameter sweep, 2024, learner, radio, hardware or held run.
+    One deterministic isolated-event matrix over 305 clean development transitions in four field-years.
+    No active-count sweep, injected fault, 2024, learner, radio, hardware or held run.
   expected_decision: >-
-    Continue to a paid distributed fast/slow mechanism only if one fixed four-sense/two-report arm
-    improves oldest-K2 by at least 15%, has a positive paired-block lower bound and at least two-thirds
-    positive blocks on every all-valid field, remains positive on every routine-valid field, and
-    recovers at least half the exact-current gain. Otherwise stop this sensing frontier and test native
-    outage recovery once; do not sweep active-set size or open 2024.
+    Continue only if local available-node contention beats the strongest exact-report value-blind
+    fallback by at least 10% on all four development fields, with positive paired-event bootstrap
+    lower bounds, at least two-thirds positive event-month blocks and no report-count advantage. If
+    only a global-current ceiling succeeds, isolate coordination; if even that fails, stop this task
+    and pivot using the observed failure mechanism rather than tuning the threshold or opening 2024.
   parent_observation: >-
-    Receiver-conditional full-sensing gains survive official qualifier stratification, but their
-    3.5x-5.5x minimum-sensing cost blocks a resource claim. The next experiment must locate whether
-    useful current information can be concentrated into a persistent small active roster.
+    Fixed active-four failed the cross-field gate, but native 2023 traces contain 116 Chicago, 86
+    Philadelphia and 51 Minneapolis clean full/partial/full transitions. Most lose one node for one
+    hour, so this experiment tests rapid replacement, not long-duration fault tolerance.
 
 research_basis:
   sources:
@@ -348,6 +346,9 @@ research_basis:
     - "Karumbu and Kumar: receiver-feedback sleep/wake scheduling treats the next active-sensor count as a belief-state decision and separates sensing cost from detection delay; arXiv:1105.6024. Its quickest-change and exchangeable-sensor assumptions do not establish an EPA policy."
     - "He et al.: event-based distributed estimation can separate local filtering from limited-information synchronization; IEEE TAC 2024, DOI 10.1109/TAC.2023.3309373. Its LTI-Gaussian stability result does not make the EPA ideal coordinator deployable."
     - "Bian et al.: spatial sensor placement and activation schedules must be considered jointly under lifetime constraints; IEEE TAC 2011, DOI 10.1109/TAC.2011.2164010. Its planned deployment objective is motivation, not a dynamic optimality claim here."
+    - "Zhang, Ayoub and Sundaram: Kalman sensor selection is generally NP-hard and common covariance objectives need not be submodular; Automatica 2017, DOI 10.1016/j.automatica.2016.12.025. Greedy covariance fallback is therefore a control, not an optimality claim."
+    - "Ye, Roy and Sundaram: resilient sensor placement optimizes against design-time sensor removal; arXiv:2006.14036. Its adversarial placement setting does not resolve same-cut runtime availability or distributed replacement in EPA traces."
+    - "Leong, Dey and Quevedo: receiver covariance can structure scheduling under packet drops; arXiv:1511.04792. Its i.i.d. link-loss and centralized-scheduling assumptions do not turn native AQS missingness into radio evidence."
     - "Jawaid and Smith: greedy sensor scheduling can exploit submodularity under linear-system assumptions; Automatica 2015, DOI 10.1016/j.automatica.2015.08.022."
     - "Munari et al.: locally adaptive frame-slotted ALOHA changes frame size/update rate for AoI; arXiv:2307.08499."
     - "Leong, Dey and Quevedo: receiver covariance scheduling under packet drops; arXiv:1511.04792."
@@ -386,6 +387,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-epa-aqs-pm25-two-stage-active-sensing-v1-20260906
   - autorole-p1r-epa-aqs-pm25-qualifier-sensitivity-v1-20260906
   - autorole-p1r-epa-aqs-pm25-task-opportunity-v1-20260906
   - autorole-p1r-uk-air-london-pm25-event-value-v1-20260905
@@ -421,25 +423,24 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 359
-  expected_unique_contract_ids: 307
-  expected_verified_artifacts: 715
-  declared_unique_artifact_bytes: 488940688
+  expected_records_after_checkpoint: 360
+  expected_unique_contract_ids: 308
+  expected_verified_artifacts: 716
+  declared_unique_artifact_bytes: 489016405
 
 research_queries:
-  - Whether a four-node receiver-state active roster preserves at least half of exact-current headroom at exactly twice K2 sensing.
-  - Whether active-roster policy or receiver-conditional fast ranking explains the limited-sensing gain under matched information.
-  - Whether a successful ideal two-stage ceiling can be distilled into station-free local priority plus paid slow-state messages without losing its Pareto signal.
+  - Whether local current-availability and innovation can replace a newly unavailable reporter under exact report parity.
+  - Whether any gain exceeds a strong fit-only value-blind contingency table rather than merely repairing underfill.
+  - Whether native missingness supports only transient replacement or a longer recovery-state task.
 
 hard_blockers: []
 independent_work_available:
-  - epa_aqs_two_stage_active_sensing_factorial
-  - epa_aqs_receiver_state_to_local_priority_distillation_if_factorial_passes
-  - epa_aqs_native_missingness_recovery_opportunity_if_reconstruction_saturates
+  - epa_aqs_native_availability_recovery_factorial
+  - epa_aqs_proportional_active_budget_insight_only_if_recovery_fails_for_identified_reason
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Implement one bounded full-decoder two-stage matrix with exactly four active sensors and two reports:
-  periodic, oldest and receiver-covariance active rosters crossed with local versus receiver-conditional
-  fast scores. Reuse parent controls, all-valid and routine-valid target metrics, stop after this fixed
-  active budget, and keep every 2024 outcome unopened.
+  Implement and run one bounded full-decoder native full/partial/full event matrix over the four
+  development field-years. Compare underfilled no-replacement controls, exact-report value-blind
+  fallbacks, local-innovation available-node contention and privileged current/future ceilings; report
+  event/month/node uncertainty and keep every 2024 outcome unopened.
