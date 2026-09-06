@@ -1,0 +1,80 @@
+schema: autorole.epa_aqs_pm25_two_stage_active_sensing
+schema_version: 1
+id: epa_aqs_pm25_two_stage_active_sensing_v1
+date: 2026-09-06
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_two_stage_active_sensing_v1.json
+
+question: >-
+  Can receiver-state-guided pre-current activation concentrate useful information into four sensed
+  nodes, followed by two fast reports, without the 3.5x-5.5x all-node sensing cost?
+
+parents:
+  opportunity:
+    config: configs/tasks/epa_aqs_pm25_task_opportunity.yaml
+    result: outputs/p1r_epa_aqs/epa_aqs_pm25_task_opportunity_v1.json
+    sha256: 8859907d70e9032cbb77a2cd36241489b78ec89ad68b86f86605afa1be01e6a9
+  qualifier_sensitivity:
+    config: configs/tasks/epa_aqs_pm25_qualifier_sensitivity.yaml
+    result: outputs/p1r_epa_aqs/epa_aqs_pm25_qualifier_sensitivity_v1.json
+    sha256: a3a7562d7d3f5c6f9bee576c89ca6337af6ec84881c50488bb5ba83607064048
+
+task:
+  active_nodes_per_decision: 4
+  reports_per_decision: 2
+  active_roster_cut: before_current_values
+  fast_cut: after_active_current_values_before_target
+  unscheduled_current_values_do_not_exist: true
+  common_full_field_bootstrap_before_each_complete_segment: true
+  receiver_updates_only_from_two_reports: true
+  local_cache_updates_from_every_own_active_sample: true
+  qualifier_is_evaluator_only: true
+
+matrix:
+  selectors:
+    - periodic_active4_local_k2
+    - periodic_active4_receiver_conditional_k2
+    - oldest_active4_local_k2
+    - oldest_active4_receiver_conditional_k2
+    - covariance_active4_local_k2
+    - covariance_active4_receiver_conditional_k2
+  active_policies: [periodic, oldest, covariance]
+  fast_policies: [local, receiver_conditional]
+  decoder: full
+  parent_reference: oldest_k2
+  parent_periodic: periodic_k2
+  parent_full_sensing_bridge: receiver_conditional_greedy_k2
+  parent_exact_ceiling: privileged_current_exact_k2
+  strata: [all_valid, routine_valid]
+
+statistics:
+  paired_block_hours: 168
+  minimum_block_target_cells: 24
+  minimum_node_target_cells: 24
+  bootstrap_samples: 4000
+  bootstrap_seed: 2026090603
+
+decision:
+  selection_field: philadelphia_selection_2022
+  minimum_all_valid_mse_gain: 0.15
+  minimum_routine_valid_mse_gain: 0.0
+  minimum_positive_block_fraction: 0.6666666666666666
+  require_bootstrap_lower_above_zero: true
+  minimum_positive_node_fraction: 0.80
+  minimum_fraction_of_exact_current_gain: 0.50
+  select_lowest_all_valid_mse_then_id_on_selection_field: true
+  require_selected_identity_to_pass_all_four_fields: true
+  failure_action: stop_fixed_active4_frontier_then_test_native_outage_recovery
+
+boundaries:
+  all_six_candidates_exactly_four_sensing_and_two_reports: true
+  ideal_global_fast_arbitration_is_privileged_and_admission_ineligible: true
+  receiver_state_is_sink_global_and_not_yet_paid_to_nodes: true
+  no_active_cadence_hysteresis_or_role_necessity_claim: true
+  no_radio_link_energy_learner_hardware_or_system_claim: true
+  no_2024_outcome_access: true
+
+literature_basis:
+  - {doi: 10.1016/j.automatica.2011.02.001, consequence: Treat sensing activation and reporting as explicit constrained decisions rather than padding all-node sensing.}
+  - {doi: 10.1109/TAC.2011.2164010, consequence: Evaluate spatial activation and schedule jointly, but do not import its placement optimum.}
+  - {url: https://arxiv.org/abs/1105.6024, consequence: Receiver belief may control a pre-current awake set; its quickest-change and exchangeable-node assumptions do not apply here.}
+  - {doi: 10.1109/TAC.2023.3309373, consequence: Test separation of local filtering and limited-information synchronization only after an ideal limited-sensing ceiling survives.}

@@ -66,6 +66,13 @@ exclusion codes. Qualifiers are evaluator-only: they cannot alter fitting, avail
 decoding. The bounded development diagnostic neither invalidates qualified standard values nor opens
 2024, and it establishes no radio, energy, role, learner, hardware or system claim.
 
+The EPA AQS two-stage unit test crosses periodic, oldest and posterior-covariance pre-current
+four-node activation with local or receiver-conditional fast K2 reporting. It verifies that inactive
+current values are never read, every candidate uses exactly four sensing and two reporting operations,
+and the full decoder reproduces the parent action semantics when all four fixture nodes are active.
+The real bounded matrix is an ideal-arbitration task ceiling: it does not establish paid coordination,
+slow-role necessity, radio, energy, learner, hardware, system or held-2024 evidence.
+
 The UWA underground-farm source unit test freezes three official cleaned-CSV identities and a
 development-only boundary. It uses injected bytes to verify atomic selective acquisition and an
 offline, non-writing default CLI; it does not parse source values or establish a task, packet,
