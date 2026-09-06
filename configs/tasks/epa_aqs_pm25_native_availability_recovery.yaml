@@ -1,0 +1,98 @@
+schema: autorole.epa_aqs_pm25_native_availability_recovery
+schema_version: 1
+id: epa_aqs_pm25_native_availability_recovery_v1
+date: 2026-09-06
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_native_availability_recovery_v1.json
+
+question: >-
+  When a normally complete EPA field loses one or two monitors for one native hour, can available
+  nodes replace an unavailable K2 reporter using only local current information, and does that beat
+  strong fit-only value-blind fallback at the same two-report budget?
+
+parents:
+  opportunity:
+    config: configs/tasks/epa_aqs_pm25_task_opportunity.yaml
+    result: outputs/p1r_epa_aqs/epa_aqs_pm25_task_opportunity_v1.json
+    sha256: 8859907d70e9032cbb77a2cd36241489b78ec89ad68b86f86605afa1be01e6a9
+  qualifier_sensitivity:
+    config: configs/tasks/epa_aqs_pm25_qualifier_sensitivity.yaml
+    result: outputs/p1r_epa_aqs/epa_aqs_pm25_qualifier_sensitivity_v1.json
+    sha256: a3a7562d7d3f5c6f9bee576c89ca6337af6ec84881c50488bb5ba83607064048
+  active_four:
+    config: configs/tasks/epa_aqs_pm25_two_stage_active_sensing.yaml
+    result: outputs/p1r_epa_aqs/epa_aqs_pm25_two_stage_active_sensing_v1.json
+    sha256: 2f329802dbe1d3a991898e245b0f32a1fd61d78b02fe72945e457001c6f1fccb
+
+task:
+  event: previous_hour_complete__current_hour_native_partial__next_hour_complete
+  minimum_current_available_nodes: 2
+  maximum_reports_per_event: 2
+  independent_event_reset_from_complete_previous_hour: true
+  unavailable_node_cannot_sense_or_report: true
+  target: next_hour_complete_full_PM2_5_field
+  fit_contingency_on_complete_fit_year_triples_only: true
+  qualifier_is_evaluator_only: true
+  expected_event_counts:
+    philadelphia_selection_2022: 52
+    philadelphia_temporal_replication_2023: 86
+    chicago_cross_geometry_replication_2023: 116
+    minneapolis_cross_geometry_replication_2023: 51
+
+matrix:
+  selectors:
+    - periodic_no_replacement_k2
+    - fit_static_no_replacement_k2
+    - periodic_fallback_k2
+    - fit_contingency_fallback_k2
+    - covariance_fallback_k2
+    - local_innovation_contention_k2
+    - receiver_singleton_contention_k2
+    - privileged_all_current_conditional_k2
+    - noncausal_future_oracle_k2
+  underfill_controls: [periodic_no_replacement_k2, fit_static_no_replacement_k2]
+  exact_report_value_blind_fallbacks:
+    - periodic_fallback_k2
+    - fit_contingency_fallback_k2
+    - covariance_fallback_k2
+  causal_current_candidates:
+    - local_innovation_contention_k2
+    - receiver_singleton_contention_k2
+  local_only_candidate: local_innovation_contention_k2
+  receiver_prior_assisted_candidate: receiver_singleton_contention_k2
+  current_global_ceiling: privileged_all_current_conditional_k2
+  future_ceiling: noncausal_future_oracle_k2
+  decoder: full
+  expected_rows: 36
+  strata: [all_valid, routine_valid]
+
+statistics:
+  bootstrap_samples: 4000
+  bootstrap_seed: 2026090604
+  minimum_events_per_month_block: 2
+  minimum_events_per_missing_node: 2
+
+decision:
+  minimum_candidate_gain_over_strongest_value_blind_fallback: 0.10
+  minimum_routine_gain: 0.0
+  require_bootstrap_lower_above_zero: true
+  minimum_positive_month_fraction: 0.6666666666666666
+  minimum_positive_missing_node_fraction: 0.6666666666666666
+  require_all_four_development_fields: true
+  require_exact_two_reports_for_candidate_and_reference: true
+  failure_action: pivot_from_transient_replacement_using_root_cause_without_opening_2024
+
+boundaries:
+  native_missingness_only_no_injected_faults: true
+  local_availability_is_known_only_to_that_node: true
+  fallback_and_contention_use_ideal_arbitration_and_are_not_system_admissible: true
+  receiver_singleton_requires_unpaid_causal_sink_prior: true
+  current_global_ceiling_is_privileged: true
+  future_ceiling_is_noncausal: true
+  no_long_duration_fault_tolerance_claim: true
+  no_radio_link_energy_role_learner_hardware_or_system_claim: true
+  no_2024_outcome_access: true
+
+literature_basis:
+  - {doi: 10.1016/j.automatica.2016.12.025, consequence: Include a strong covariance control but do not claim greedy optimality or submodularity.}
+  - {url: https://arxiv.org/abs/2006.14036, consequence: Separate resilient design-time placement from the runtime replacement question tested here.}
+  - {url: https://arxiv.org/abs/1511.04792, consequence: Compare receiver-state value under intermittent observations without importing its iid single-hop assumptions.}

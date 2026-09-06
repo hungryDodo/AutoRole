@@ -73,6 +73,13 @@ and the full decoder reproduces the parent action semantics when all four fixtur
 The real bounded matrix is an ideal-arbitration task ceiling: it does not establish paid coordination,
 slow-role necessity, radio, energy, learner, hardware, system or held-2024 evidence.
 
+The EPA AQS native-recovery unit test isolates complete/partial/complete hourly transitions, prevents
+unavailable nodes from sensing or reporting, and compares underfilled controls, exact-report
+value-blind fallbacks, local-current contention and privileged ceilings under one full decoder.
+Synthetic fixtures check current/future information cuts, report parity, paired environments and a
+source-free dry CLI. The development matrix uses only native transient missingness; it is not evidence
+for long faults, a paid MAC, radio/energy behavior, roles, learning, hardware, or held-2024 performance.
+
 The UWA underground-farm source unit test freezes three official cleaned-CSV identities and a
 development-only boundary. It uses injected bytes to verify atomic selective acquisition and an
 offline, non-writing default CLI; it does not parse source values or establish a task, packet,
