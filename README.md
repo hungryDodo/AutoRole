@@ -5,14 +5,9 @@ share one local quantized model. Nodes can behave differently because they obser
 sensor values, mailbox messages, link state, and local history—not because they carry per-node
 trainable weights.
 
-The autonomous continuation is active. Beijing now supplies a replicated message-free local temporal
-active-sensing mechanism: with informative silence disabled, one-step self-burst improved consumed-audit
-MSE 27.38% over the matched no-burst event arm (8/8 seeds, 317/366 days). Silence added only 6.69% and
-privileged loss labeling another 0.68%, so local persistence—not decoder censoring—is the primary effect.
-The retained burst1 point remains Pareto rather than globally dominant. Fit-only event severity and local
-run length predict next-cut reports well enough to justify one bounded self-triggered hazard experiment.
-No native-radio, energy, deployment, learner, collaboration, or role-necessity claim follows; exact
-boundaries and the next discriminator live in the active research state.
+Current claims, negative results, work in progress and the exact next experiment live in
+[ACTIVE_RESEARCH_STATE.yaml](ACTIVE_RESEARCH_STATE.yaml). ResearchOps uses that handoff and the
+existing evidence/source records; see [local integration](docs/researchops.md).
 
 ## Start here
 
@@ -24,7 +19,8 @@ boundaries and the next discriminator live in the active research state.
 - [Cleanup summary](cleanup_review/CLEANUP_SUMMARY.md): current review handoff.
 - [Active research state](ACTIVE_RESEARCH_STATE.yaml): compact current claims, evidence IDs, and next experiment.
 - [Simulator visualization roadmap](docs/simulator_visualization.md): deferred live/replay,
-  three-layer topology and intervention demonstration, activated only after scientific closure.
+  three-layer topology and intervention demonstration, activated after the roadmap's task,
+  timing, accounting and fresh-result criteria are satisfied.
 
 ## Repository map
 
@@ -86,10 +82,10 @@ On an evidence-bearing workstation, verify all local bytes with:
 
 ```bash
 uv run python scripts/evidence/validate_experiment_index.py \
-  --expect-rows 354 --require-local
+  --require-local
 ```
 
-The current BattLeDIM root-cause diagnostic has a non-writing readiness check:
+Examples of retained BattLeDIM non-writing readiness checks:
 
 ```bash
 .venv/bin/python scripts/data/run_battledim_continuous_false_alarm_root_cause.py

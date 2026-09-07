@@ -23,8 +23,8 @@ in reachable Git history instead of comparing it to the newer working-tree bytes
 | `data/` | selected local source/materialization evidence | ignored |
 | `.researchops/` | legacy raw experiment state and receipts | ignored |
 
-`.researchops` is only a local evidence directory. It is not an installed plugin or an active
-approval system.
+`.researchops` is a legacy local evidence directory. The separately installed ResearchOps Skills
+reuse this index and the current state; they do not activate its old approval system.
 
 `artifacts/` is not a compiler-build directory. Its 21 retained files (206,896 bytes) are one
 WESAD adapter audit plus five nRF52840/PPK2 measurement bundles. Each power bundle keeps the
@@ -34,22 +34,22 @@ the exact board-side capture and build context; deleting them would leave only d
 All 21 are referenced and hash-bound by the index, and there are no unindexed files in this
 directory.
 
-The index currently binds 354 evidence rows and 710 unique raw files. Ordinary Git clones may not
-contain those ignored files, so metadata validation and local-byte validation are separate.
+The validator reports current row/artifact counts. Ordinary Git clones may not contain ignored
+raw files, so metadata validation and local-byte validation are separate.
 
 ## Validation
 
 Validate schema, IDs, hashes, sizes, and any locally present files:
 
 ```bash
-uv run python scripts/evidence/validate_experiment_index.py --expect-rows 354
+uv run python scripts/evidence/validate_experiment_index.py
 ```
 
 On the evidence workstation, require and hash every raw file:
 
 ```bash
 uv run python scripts/evidence/validate_experiment_index.py \
-  --expect-rows 354 --require-local
+  --require-local
 ```
 
 The validator rejects duplicate JSON keys, duplicate IDs, unsafe paths, conflicting identities,
@@ -73,7 +73,7 @@ the working tree.
   explicitly accepts its loss.
 - Do not create a parallel registry, terminal namespace chain, receipt tree, or derived summary
   index.
-- New evidence, if later authorized, should add one compact row and raw artifact bindings to this
-  file.
+- New evidence within the authorized research loop adds one compact row and raw artifact bindings
+  to this index. Use a distinct output path for reproduction; preserve the original result.
 - A result file is evidence, not an instruction to rerun it. Closed and once-only boundaries are
   expressed by row lifecycle/status and the retained raw result.

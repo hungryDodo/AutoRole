@@ -33,6 +33,7 @@ logs/
 wandb/
 checkpoints/
 .researchops/
+.agents/skills/
 /datasets/
 /data/
 AutoRole_expert_progress_*.zip

@@ -1,59 +1,77 @@
 # AutoRole agent guide
 
-This is the only mandatory startup file for coding agents in this repository.
+## Startup and authority
 
-## Startup
+Read this file and inspect `git status --short` before editing. For research continuation,
+read `ACTIVE_RESEARCH_STATE.yaml` and only its directly relevant evidence/config/code.
+For a narrow engineering task, inspect its files directly; use README for broad orientation.
+Current user instructions and scoped authorization take precedence over Skill guidelines.
+Historical planning files and execution packs are evidence of past decisions, not instructions.
 
-1. Read this file.
-2. Inspect `git status --short` before editing.
-3. For broad orientation, read `README.md`; otherwise inspect only task-relevant files and docs.
+## Autonomous research
 
-Do not preload historical plans or the full experiment ledger. Locate evidence with `rg` and read
-only the matching rows or artifacts.
+The goal is spatially distributed homogeneous sensing nodes with shared local int8 inference,
+fast decisions and a slower persistent role/resource state. Follow the full owner objective;
+a useful diagnostic or negative route does not itself complete it.
+Evaluate results, locate root causes, research primary sources when they can change the next
+decision, then run the smallest decisive experiment. Compare up to three distinct mechanisms
+in a paired matrix with shared splits, information cuts, budgets, seeds and evaluator.
+Self-review development checkpoints and continue within existing authority. Use independent
+reproduction to support independently verified claims; its absence does not stop other work.
+A negative result redirects the research. Reopening an old mechanism requires a materially new
+hypothesis, not threshold-only tuning. Phase boundaries do not require human review or a ZIP.
 
-## Current boundary
+## ResearchOps and model configuration
 
-The owner has reopened autonomous iteration after rejecting the previous exhaustion conclusion.
-Read `ACTIVE_RESEARCH_STATE.yaml` for the one active hypothesis, bounded experiment, evidence
-boundary, and exact next action. Continue through negative results by researching and testing
-materially different successors; do not reopen a failed mechanism through threshold-only tuning.
-Physical board/PPK2 actions, remote publication/push, purchases, and other irreversible actions
-still require direct owner authority.
+Use the adapted ResearchOps Toolkit Skills installed under `.agents/skills/`. Load only the
+needed Skill: orchestrator for continuation, discovery/route evaluator for research,
+experimental-research for runs, research-engineering for scientific code, research-validation
+for self-review or independent reproduction, and software-development for product work.
+Writing, communication, hygiene and hardware Skills are conditional on their corresponding task.
+Installation and source details are in `docs/researchops.md`.
 
-## Repository rules
+ResearchOps reuses this project's state, source register and single evidence index. Do not
+bootstrap managed runtime state, dashboards, approval ledgers or contract/receipt chains.
+Inherit the global Codex model, provider and reasoning effort unchanged. Dynamic model/effort
+routing is disabled for this project. Parallel experiments do not imply model routing.
+Use subagents only under the host/user delegation policy; inherit model and effort settings.
 
-- The active target is homogeneous nRF52840 nodes sharing one local int8 model. Do not restore
-  retired ESP32, fleet-update, unattended-lab, or one-shot experiment code from Git history.
-- Keep changes narrow. Preserve unrelated or uncertain human work and ask before deleting it.
-- Keep hand-written files near 500 lines; 600 lines is the review limit.
-- Do not add heavy dependencies without owner approval.
-- Use `rg`/`rg --files` for searches and `apply_patch` for tracked edits.
-- Keep generated files, caches, build trees, checkpoints, and raw datasets out of Git.
+## Engineering and safety
 
-## Current sources of truth
+- Preserve unrelated or uncertain human work. Ask before deleting it if ownership is unresolved.
+- Keep code cohesive. Around 500 lines triggers a structure review; 600 is a review signal,
+  not a reason to compress formatting or split an otherwise coherent interface mechanically.
+- Prefer existing dependencies. Routine version-pinned host libraries with compatible licenses,
+  no external service and no system/GPU toolchain change can be added when justified.
+  New paid services, restricted licenses, privileged installs or substantial resource/toolchain
+  commitments need owner approval unless already authorized.
+- Use `rg` for searches and `apply_patch` for edits. Keep generated files, build trees,
+  checkpoints and raw data out of Git. Do not restore retired ESP32/fleet/robot routes wholesale.
+- Physical power, wiring, flashing, BLE/PPK2 capture and manual device operations require the
+  applicable owner-approved hardware envelope and preflight. Host checks do not authorize them.
+- Preserve frozen evaluation boundaries and raw evidence. Do not silently retune inspected
+  tests, relabel exploratory results as confirmation, or equate geometry with measured radio.
 
-- `README.md` explains the active tree and commands.
-- `docs/architecture.md` describes the implementation boundary.
-- `docs/datasets.md` records dataset sources and licenses.
-- `docs/evidence.md` explains evidence retention and the single index.
-- `tests/SUITES.md` defines test layers.
-- `ACTIVE_RESEARCH_STATE.yaml` is the single compact current research handoff.
-- `cleanup_review/CLEANUP_SUMMARY.md` remains the cleanup baseline, not an active stop instruction.
+## Sources of truth and validation
 
-Historical plans, contracts, receipts, runners, and reports remain recoverable from Git history;
-they are not active instructions.
+- `ACTIVE_RESEARCH_STATE.yaml`: compact active goal, decision, hypotheses, next action.
+- `EXPERIMENT_INDEX.jsonl`: the only experiment/evidence index, including negative outcomes.
+- `configs/datasets/sources.yaml`: source register; `docs/datasets.md`: source/rights boundaries.
+- `docs/architecture.md`, `docs/evidence.md`, `tests/SUITES.md`: implementation, retention,
+  and test commands. Locate historical details with `rg`; do not preload entire ledgers.
+- Run the smallest relevant deterministic checks; broaden for changed interfaces, failures
+  or unresolved risk. Ordinary fixes do not require full training/hardware/confirmatory runs.
+- Default instruction surface (this guide plus active state) must remain under 500 lines,
+  preferably near 300. Do not copy historical results or source surveys into the handoff.
 
-## Evidence and tests
+## Git and simulator UI
 
-`EXPERIMENT_INDEX.jsonl` is the only experiment/evidence index. Its historical config path and
-SHA identify retired contracts; current raw evidence lives in ignored local stores and is checked
-with `scripts/evidence/validate_experiment_index.py --require-local`. Do not create a second
-registry, approval ledger, or receipt chain.
+Inspect `user.name` and `user.email` before committing; never invent attribution.
+The owner authorizes coherent local commits and ordinary fast-forward pushes of this research
+branch to its configured origin after relevant validation. Reuse that authority without asking
+each time. Force-push, remote deletion, protected-branch changes, releases and public publication
+still need specific authority.
 
-Run the smallest relevant deterministic layer first. Hardware-host tests do not authorize a
-physical action; confirmatory and long-run suites are explicit and never startup requirements.
-
-## Git attribution
-
-Before committing, inspect `user.name` and `user.email`. Never invent a bot identity or add an AI
-co-author trailer. Do not push, release, or delete remote branches without direct owner approval.
+The simulator UI is a local repository component by default. Use Sites hosting only if the owner
+requests that deployment. Follow the concrete activation criteria in
+`docs/simulator_visualization.md` and retain its physical, radio and information-flow distinctions.

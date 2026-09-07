@@ -208,7 +208,7 @@ def test_two_way_bootstrap_is_deterministic_and_paired() -> None:
 
 def test_runner_dry_run_is_source_parent_and_write_free(tmp_path: Path) -> None:
     output = Path("outputs/p1r_epa_aqs/epa_aqs_pm25_threshold_priority_access_v1.json")
-    assert not output.exists()
+    before = output.read_bytes() if output.exists() else None
     completed = subprocess.run(
         [sys.executable, "scripts/data/run_epa_aqs_pm25_priority_access.py",
          "--data-root", str(tmp_path)],
@@ -226,4 +226,5 @@ def test_runner_dry_run_is_source_parent_and_write_free(tmp_path: Path) -> None:
         "semantic_seeds": 8,
         "writes_output": False,
     }
-    assert not output.exists()
+    after = output.read_bytes() if output.exists() else None
+    assert after == before

@@ -1,440 +1,123 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-07T11:42:00-07:00"
+updated_at: "2026-09-07"
 status: ACTIVE
-phase: P1R_EPA_AQS_THRESHOLD_PRIORITY_ACCESS
+phase: P1R_NATIVE_SPATIAL_GENERATOR_CALIBRATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: ec8d1384e189b84383bee2b5c1c23214c07c6c2f
+head_at_state_update: 9aab212bfc52c44bea7d46b46e6e49d73a9b9e8d
 
 active_goal: >-
-  Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
-  task or route, and run bounded paired experiments until AutoRole supports the strongest
-  reproducible A-class contribution justified by evidence. Negative results redirect work;
-  only a genuinely human-only blocker permits waiting.
-
-active_thesis: >-
-  A cross-city EPA AQS matrix rejects fit-season/month reporter roles for one-hour spatial changes:
-  the selected seasonal arm loses 7.40% and 2.58% onset AP in Philadelphia selection/replication even
-  though it improves the two cross-city fields. In contrast, same-cut local top2 plus direct
-  two-change confirmation reaches AP 1.0 in all four fields. Because the label is exactly “at least
-  two fit-normalized local changes >=1”, continuous global top2 is unnecessary: a one-bit local
-  threshold plus a distributed first-K access protocol may preserve the opportunity. The active route
-  is therefore event-priority access, not slow-role necessity. It still senses every node and has no
-  native radio evidence, so the next matrix is an abstract paid-contention root-cause test rather than
-  a system, energy, deployment or held-2024 result.
+  Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
+  with variable density, one shared local int8 model, centralized training and distributed
+  execution, fast decisions and a slower persistent role/resource state. Evaluate accuracy,
+  sensing/communication/compute cost and inference latency with matched direct/static controls.
+  Use native topology when available; otherwise justify Gaussian-field-based multichannel
+  clustering and augmentation, and validate it against native sources. Separate physical
+  positions, radio reachability and actually consumed information flow. Iterate result review,
+  root-cause diagnosis, primary-source research, route adjustment and bounded experiments toward
+  an A-class contribution. Do not treat a diagnostic, failed mechanism or phase boundary as
+  completion, and do not claim role necessity unless interventions support it.
 
 operating_method:
-  parallel_mechanisms: >-
-    Compare a small set of distinct causal mechanisms in one matrix with identical source splits,
-    information cuts, action budgets, semantic-keyed transport outcomes, and evaluators.
-  root_cause_first: >-
-    Separate data regime shift, task opportunity, estimator mismatch, sender/receiver state,
-    route concentration, feedback timing, and requested/realized/physical work before scaling.
-  checkpoint: >-
-    Self-review each result, preserve negative evidence in EXPERIMENT_INDEX.jsonl, update this file,
-    run focused validation, make a coherent local commit, push when the network permits, and continue.
+  workflow: ResearchOps project-native Skills under .agents/skills; see docs/researchops.md.
+  model_policy: inherit_global_model_provider_and_reasoning_effort_without_dynamic_routing
+  parallel_mechanisms: At most three distinct hypotheses in a paired matrix with common evaluator.
+  checkpoint: Self-review, update evidence/state, run relevant checks, commit and authorized push.
+  state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: EPA_AQS_FAST_LOCAL_CONTENTION_CEILING_ONLY__REJECT_SLOW_ROLE_AND_TEST_PAID_ACCESS
-  evidence:
-    id: autorole-p1r-epa-aqs-pm25-sentinel-role-factorial-v1-20260907
-    raw: outputs/p1r_epa_aqs/epa_aqs_pm25_sentinel_role_factorial_v1.json
-    raw_sha256: 4e9fbc5bbc690cc249780600fea782589b7fc08587dc6f1dad2caee674ea86dd
-    size_bytes: 157279
-    execution_commit: ec8d1384e189b84383bee2b5c1c23214c07c6c2f
-  result:
-    strongest_control: receiver_uncertainty_age_pair__fit_logistic_order_statistics
-    selected_slow_role: fit_seasonal_pair__fit_logistic_order_statistics
-    selected_fast_ceiling: ideal_current_local_top2__direct_min_confirmation
-    slow_relative_onset_ap_gain_by_field: [-0.0740, -0.0258, 0.1882, 0.3160]
-    slow_positive_months_over_total: [4/10, 7/10, 7/12, 10/12]
-    fast_onset_ap_by_field: [1.0, 1.0, 1.0, 1.0]
-    fast_relative_onset_ap_gain_by_field: [1.7072, 1.3055, 1.4712, 1.2407]
-    fast_compute_ratio_over_control_by_field: [5.5, 5.5, 4.0, 3.5]
-    interpretation: >-
-      Calendar-conditioned slow roles do not transfer across time and geometry. Same-cut local event
-      evidence is decisive, but the AP=1 ceiling is structurally reducible to a one-bit threshold and
-      first-two reporting problem. The next question is whether a finite contention protocol retains
-      that task signal after collision, underfill, close/ACK, listening and frame work are counted.
-  boundaries:
-    - Every arm sensed all nodes and emitted exactly two ideal reports; no sensing saving follows.
-    - Fast top2 used unpaid ideal arbitration and all arms were admission-ineligible.
-    - The p95 all-pair threshold is operationally miscalibrated after top2 selection; AP is the valid
-      threshold-free ceiling, and the successor must use the semantic severity-one boundary.
-    - Only 2021-2023 development values were used; 2024 remained unopened.
+  status: EPA_AQS_UNIQUE_THRESHOLD_ACCESS_ONLY__TRANSFER_SEMANTIC_MECHANISM_TO_PHYSICAL_SOURCE
+  evidence_id: autorole-p1r-epa-aqs-pm25-threshold-priority-access-v1-20260907
+  raw: outputs/p1r_epa_aqs/epa_aqs_pm25_threshold_priority_access_v1.json
+  execution_commit: 9aab212bfc52c44bea7d46b46e6e49d73a9b9e8d
+  matrix: 4 development fields x 3 mechanisms x 8 semantic seeds; 96 rows; 70.97 seconds.
+  findings:
+    - Unique-node threshold slots reproduce onset/event AP 1.0 in every field with no collisions.
+    - One-shot Sift32 retains 73.32%-77.25% of ideal AP gap and costs 6.35x-10.52x listener slots.
+    - One-shot W8 retains 71.04%-73.97%; neither randomized arm passes the 90% gap rule.
+    - Local threshold content suffices for a label defined by two threshold crossings.
+    - This exact reduction is a task-specific communication primitive, not learned role evidence.
+  root_cause: >-
+    Collision/underfill and a contention window mismatched to 7-11 nodes explain randomized
+    access loss. Perfect unique-slot detection follows the label semantics and ideal channel.
+    EPA station geometry cannot supply a local nRF radio model or validate synthetic node density.
+  interpretation: >-
+    Carry the semantic-access primitive forward as an analytic baseline. The broader project
+    also needs validated spatial and multichannel structure before density/cluster augmentation
+    or CTDE training; source/model mismatch must be diagnosed before adding more mechanisms.
 
-prior_diagnostics:
-  epa_aqs_event_task_profile: >-
-    Fit-AR95 spatial changes supply 349-522 short episodes per field and portable current-local
-    information; WHO 24-hour exposure and official qualifiers were rejected as primary onset labels.
-  epa_aqs_development_source_readiness: >-
-    SOURCE READY, not a task result. The 36-monitor metadata roster was only a candidate set:
-    historical streaming showed method 170 at site 18-127-0024 and no 2021--2023 hourly rows at
-    27-053-1904. EPA's adjusted T640 identity is method 736 at POC+20 followed by method 636 at the
-    metadata POC; original 236 is excluded. Exact development rosters are Chicago 8, Philadelphia
-    11 and Minneapolis 7. Observed fractions are Chicago 56.1130%/98.4418%/98.8057% for 2021--23,
-    Philadelphia 88.4724%/92.9628%/95.7545%, and Minneapolis 38.0219%/96.1040% for 2022--23.
-    Three pinned national archives were opened outside Git; no 2024 outcome or task evaluation ran.
-  intel_paid_delivery_receipt: >-
-    STOP as a system route. Delayed lossy paid receipts produced a real information effect, with
-    combined-H12 q90/MSE/age gains of 20.6%/10.4%/18.0% versus the paid-ignored control, but recovered
-    only 40.4% of the exact q90 gap and required 1.485x TX/RX, 2.425x listener work and 1.754x peak TX.
-    Do not repeat ACK-period, scalar-threshold or route-price tuning.
-  intel_structured_receiver_posterior: >-
-    STOP. An eight-component joint approximation improved q90 14.9% versus paid-ignored but recovered
-    only 23.9% of the exact gap, slightly worsened age and retained the dense reverse-path work. More
-    mixture components are not the missing factor.
-  intel_receiver_polling: >-
-    STOP for the pure-pull arm, not for receiver state. K4/lease1 age-covariance polling robustly
-    improved q90/age 47.4%/46.8% and used 25.5% of H12 sensing, but MSE worsened 11.8% and forward
-    TX/RX rose 10.9% before grant cost. This identifies lost same-cut local innovation as the next
-    execution-factorization question.
-  intel_hybrid_push_pull: >-
-    STOP after the predeclared two design seeds without opening consumed audit. Coupled-cache
-    age-covariance/material-risk hybrids issued 915-932 pulls over 971 steps; q90 worsened
-    6.6%-46.5%, age worsened 22.2%-38.4%, and no arm met the expansion gate. Keeping pull and local
-    push caches independent did not fix the mechanism: pulls remained 913-926, q90 worsened
-    7.8%-45.8%, age worsened 19.7%-40.0%, reports rose to 3,358-3,407 versus H12's 3,320, and TX rose.
-    This bounded non-indexed diagnostic closes the one-pull age-12 factor before downstream-grant
-    cost; do not tune the pull threshold, add grants, or expand seeds.
-  uk_air_matched_sensing_event_value: >-
-    STOP after a formal same-sensing information ceiling. Aggregate post-MSE improves about 20.6%
-    in both development years, but the benefit is concentrated in high PM/high-variation days;
-    low-regime, trimmed-day, 2023 MAE and 24-hour station-threshold metrics are worse. Keep 2024 shut
-    and do not reinterpret this as a health-monitoring or uniform field result.
-  uk_air_slow_regime_and_budget_diagnostic: >-
-    STOP without opening 2024. A same-budget counterfactual day oracle improved aggregate MSE
-    32.5%/36.4% and low-day MSE 13.3%/13.0% in 2022/2023, so opportunity exists. Prior-day fixed-base
-    features predicted the offline template preference (global AUC 0.806/0.810; station-free local
-    logistic AUC 0.679/0.678), but direct switching overspent sensing by 10%-15%. Hard-budget causal
-    integrations then failed: day/week/28-day global debt variants were all worse than periodic, and
-    even exact per-node 28-day quotas gave 2022 post-MSE losses of 29.7%/30.8%/30.4% for always-event,
-    local-logistic and local-ridge; 2023 losses were 22.9%/28.0%/18.4%. The gap is caused by coupled
-    event/Kalman state and action redistribution, not a missing block length or token cap. Do not tune
-    this London family or treat counterfactual row splicing as deployable evidence.
-  uk_air_context_transfer_v1: >-
-    Formal STOP without opening 2024: the portable controller had large, cross-year aggregate
-    reconstruction gains and 17%-18% sensing savings versus fixed burst, but the predeclared
-    positive-day uniformity checks failed. Follow-up development analysis localizes the mismatch to
-    event-weighted versus day-uniform objectives and motivates a matched-sensing Pareto audit rather
-    than retroactively changing the v1 decision.
-  indoor_context_transfer: >-
-    STOP on consumed LAB1. Portable local state retained only about 69% of fixed-burst gain on
-    Sample01. With essentially identical report count it sensed 2.003x as often as the selected
-    two-node schedule and was 40.15% worse under the full spatial decoder. Calendar state collapsed
-    to fixed burst. Do not tune on Sample01 or open LAB2; seek a task-compatible external source.
-  beijing_fresh_context_confirmation: >-
-    GO temporal transfer: portable and calendar-assisted local triggers both pass all untouched-year
-    task, sensing, true-work, seed and daily gates. Portable is consistently higher-quality; calendar
-    consistently saves more sensing. Neither requires station identity or task-value weighting.
-  beijing_context_feature_attribution: >-
-    REWORK gate semantics: portable local state passes all task, sensing, aggregate-work and interval
-    checks and is the higher-quality Pareto point. Its only formal failure was 123 versus 122 failed
-    frames in one seed; failures must not be classified as work. Calendar yields an additional lower-
-    sensing Pareto point, while station identity adds no material value.
-  beijing_task_value_wake_replication: >-
-    GO mechanism: both rich-context and task-weighted wake triggers pass every predeclared range,
-    decoder, seed/day interval, sensing and work guard. Task weighting is only a small quality
-    refinement and not robustly necessary; portable feature attribution must precede fresh testing.
-  beijing_task_value_wake_pilot: >-
-    GO for bounded replication: both contextual and task-value-weighted local triggers crossed the
-    80%-gain/15%-sensing gate under both decoders over two seeds. Task-value weighting was selected,
-    but its small advantage over the matched context model still requires paired replication.
-  beijing_persistence_hazard: >-
-    STOP after two predeclared mechanism-select seeds. Severity-only and severity-plus-run hazards
-    reduced fixed-burst sensing by 32.4% and 37.0% with all communication axes lower, but retained
-    only about 58.6% and 51.8% of its no-burst-relative task gain. Better classification AUC did not
-    produce better task control, so do not tune the probability cutoff or claim recurrent value.
-  receiver_h12_covariance_pilot: >-
-    STOP after the predeclared two seeds. The hard-age/covariance arm retained about 80.8% of the
-    age-first q90 gap and averaged only about 3.8% worse MSE than H12, but it did not improve
-    aggregate MSE over the pure age-first arm. The expansion condition failed, so no eight-seed
-    scale-up or grant implementation is warranted.
-  alpha_composite: >-
-    STOP: fit-exact local/risk convex mixtures saved 8%-9% transport work but did not improve the
-    task robustly over eight seeds; do not tune alpha.
-  decoder_attribution: >-
-    Full decoding is a large selector-independent effect and changed the strongest reference to
-    joint-H12-full; all subsequent selector comparisons must keep the full decoder matched.
-  beijing_sentinel_and_local_hybrid: >-
-    Local-burst1 passed its prospective Pareto gate, whereas local-burst2 missed the sensing cap.
-    Three residual-correlation sentinels required top-six neighborhoods for full coverage; the
-    ineligible same-cut ceiling was 1.02% worse than next-cut, so wake delay is not the bottleneck.
-  beijing_persistence_attribution: >-
-    GO mechanism: persistence retained 27.38% audit gain with received-only decoding; no-burst event
-    reporting did not reproduce it. Silence and loss ambiguity were secondary. Report-all confirms
-    the active roster is valuable but is too communication-heavy to promote.
-  receiver_state_codebooks: >-
-    STOP: ordinary and task-weighted 2/4/6/8-bit codebooks plateaued near 0.75--0.76 teacher-score
-    retention and 0.37--0.38 action overlap. More codebook capacity is not the next experiment.
-  receiver_polling_two_seed: >-
-    PROVISIONAL GO: K4/lease1 receiver-age/covariance polling achieved MSE 0.03221, q90 1.42483,
-    and age 1.62260 versus H12 0.03156/2.95369/3.09557 while using 4,855 versus 19,018 sensing
-    attempts. Its unpriced uplink TX/RX was 1.119x H12; K3 reduced TX/RX to 0.806x but worsened MSE.
-
-broader_evidence:
-  intel:
-    supported:
-      - Corrected wall-clock event allocation has causal task opportunity at 5 and 15 minutes.
-      - Static expected-delivery and congestion pricing reduces aggregate and peak transport work.
-      - Full covariance decoding is a strong selector-independent estimator effect at five minutes.
-      - Exact prior sink receipts/posterior state have large isolated design-stage information value.
-    rejected:
-      - Attempt-age reset is not receiver freshness on lossy multihop paths.
-      - Uniform H4/H8/H12 caps do not form a task-and-work Pareto solution.
-      - Scalar material-risk, static path normalization, additive hybrid, and B8 feedback did not pass.
-      - Intel connectivity is aggregate asymmetric PRR, not a native packet or contention trace.
-  indoor_lab1_development:
-    supported:
-      - Current-local value-of-information changes which reports are useful at a 5-minute deadline.
-      - A keyed four-slot access rule retained a 15.0478% post-update Sample01 gain.
-    rejected_or_bounded:
-      - The Beijing portable persistence state retained only about 69% of fixed-burst gain on Sample01.
-      - Calendar assistance overfit campaign time and collapsed exactly to fixed burst on Sample01.
-      - At matched reports, portable used 2.003x scheduled sensing and was 40.15% worse with the full decoder.
-      - A diagonal decoder reverses that comparison, so selector claims require a matched spatial estimator.
-      - Its pre-update gain was only 4.1053%; the signal is not predictive-state evidence.
-      - Absolute RMSE improvement was 0.00745 C, below the 0.00908 C repeatability proxy.
-      - Minimum sensing was 3.077 times a scheduled reference; no system Pareto claim follows.
-      - Fifteen-minute temperature and five-minute humidity did not transfer robustly.
-      - Sample01 five-minute pre-sense exact-covariance scheduling improved post-update MSE by
-        26.984% over periodic but pre-update MSE by only 4.543%, independently reproducing the
-        sensing-versus-current-information boundary seen on Intel.
-    held_boundary: Sample02-Sample05 LAB2 values remain unopened.
-
-fresh_source_boundary:
-  source: indoor_spatial_patterns
-  development: {fit: Sample00, validation: Sample01}
-  held_deployment: {campaigns: [Sample02, Sample03, Sample04, Sample05], opened: false}
-  semantics: >-
-    Thirteen calibrated homogeneous nodes and published room coordinates support G_sense and a
-    local-reporting field task. RSSI is node-to-collector strength, not peer PRR or multihop evidence.
-
-sensorscope_source_boundary:
-  official_record: https://zenodo.org/records/2654726
-  doi: 10.5281/zenodo.2654726
-  license: CC-BY-4.0
-  outer_archive: {bytes: 1046895659, md5: 4bbed2bbd48e535bc2877cad339fbbd6}
-  development_deployment:
-    id: genepi
-    source_members: [Sensorscope/genepi-meteo.zip, Sensorscope/genepi-monitor.zip]
-    value_opened: true
-    structure: {stations: 16, meteo_nominal_seconds: 120, monitor_nominal_seconds: 900}
-    five_minute_profile: {bins: 15548, mean_available_nodes: 15.300, fully_available_fraction: 0.5635}
-    pilot_result: >-
-      STOP as the immediate fixed-K field route. A missing-aware per-node AR/pairwise-covariance
-      diagnostic found periodic post-update MSE 0.191954; covariance 0.215356, prior-availability
-      covariance 0.210571, oldest 0.215391, stale4+covariance 0.224373, and even the illegal
-      current-availability oracle 0.220578. Availability avoidance therefore does not explain the
-      remaining opportunity, and no held deployment should be opened for this mechanism.
-  held_deployment:
-    id: grand_st_bernard
-    source_members: [Sensorscope/stbernard-meteo.zip, Sensorscope/stbernard-monitor.zip]
-    value_opened: false
-  task_candidate: >-
-    Native-failure-aware environmental field reconstruction: use only prior environmental and
-    monitoring observations to adapt reporter responsibility when stations, the local network, or
-    the uplink fail. Compare against matched periodic/static and analytic state-space controls.
-  boundary: >-
-    Inspect Genepi structure first, split its complete timeline before fitting or windowing, and run
-    one development-only opportunity pilot. Do not fetch or decode Grand St. Bernard values unless
-    the development mechanism and full work accounting are frozen first.
-
-chirpbox_source_boundary:
-  official_record: https://zenodo.org/records/5519683
-  doi: 10.5281/zenodo.5519683
-  license: CC-BY-4.0
-  paper: 10.1145/3485730.3493696
-  structure: >-
-    Twenty-one homogeneous SX1276 nodes over 28 hectares; each fixed-PHY evaluation contains 20
-    collision-free broadcasts from every transmitter, a directed aggregate PRR matrix, node
-    temperature, weather, and a published deployment map.
-  task_candidate: >-
-    At SF7/480 MHz, choose four transmitter probe columns before the current evaluation and reconstruct
-    the full directed PRR matrix. Current PRR and post-evaluation temperature are evaluator-only;
-    one selected action is the real 20-packet broadcast block collected by the source.
-  boundary: configs/tasks/chirpbox_active_link_monitoring.yaml
-  opened_before_boundary: header_first_record_prefix_and_final_record_suffix_only
-  acquired_after_boundary: >-
-    The pinned 541073994-byte CSV was downloaded outside Git and verified as MD5
-    4b70b72ce2dcbb9051bd98432abacffe and SHA-256
-    d9545f49179c9bef8c6aee4dae90a32ee6af9e90da2c550039366873c25f479a.
+supported_claims:
+  - Current local information can have task value that receiver-only schedules lack.
+  - Source data quality, decoder matching and complete work accounting can reverse apparent gains.
+  - Ideal fast access and negative slow-role controls are reusable baselines, not completion.
+rejected_claims:
+  - EPA calendar-conditioned reporter roles transfer robustly across time.
+  - Perfect threshold-event AP alone proves collaboration or persistent-role necessity.
+  - A spatial Gaussian blob or arbitrary virtual-node layout is automatically a calibrated field.
+unresolved_claims:
+  - Native multichannel spatial residuals support a useful conditional Gaussian generator.
+  - Density/region nonstationarity creates opportunity beyond matched direct resource control.
+  - Shared-model CTDE and slow state improve causal task quality or whole-system resource cost.
 
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A one-bit severity>=1 tier followed by a public keyed unique-node slot order returns two event
-      reports whenever they exist and therefore reproduces the AP=1 ceiling without global sorting.
-    smallest_test: >-
-      Replay all four fields through high-before-low unique slots, charge data/listen and one close
-      bitmap, and require exact semantic parity with the ideal top2 direct-confirmation trace.
+      A train-fitted spatial covariance adds predictive information beyond a global common
+      factor and independent-node residuals on a source with native metric coordinates.
+    smallest_test: Development-only leave-one-node conditional prediction on indoor LAB1.
   - rank: 2
     hypothesis: >-
-      Fixed-window randomized contention can trade a small amount of collision/underfill loss for a
-      large reduction in listener slots while preserving most of the cross-city event gain.
-    smallest_test: >-
-      In the same matrix compare one frozen Sift-32 distribution and one keyed W8 threshold window,
-      with common semantic seeds and no window/threshold sweep.
+      Source-wide temporal/common-mode structure explains apparent spatial smoothness;
+      arbitrary coordinate shuffling leaves the same signal.
+    smallest_test: Compare independent, common-factor and Matern spatial kernels with wrong-coordinate control.
   - rank: 3
     hypothesis: >-
-      If task quality survives abstract access but work remains plausible, the mechanism—not the EPA
-      station geometry—should transfer to a physically defensible local-node source and nRF52840 MAC.
-    smallest_test: >-
-      First require a task/work Pareto point in the frozen access matrix; only then select a source
-      with measured or defensibly modeled one-hop topology for packet-loss and firmware validation.
+      Only selected channels/regimes admit Gaussian spatial augmentation; the generator needs
+      multichannel covariance or structured nonstationarity before virtual clusters are useful.
+    smallest_test: Report temperature/humidity separately, calibration and per-node failures.
 
 current_experiment:
-  id: epa-aqs-pm25-threshold-priority-access-v1
-  stage: DEVELOPMENT_ONLY_ABSTRACT_PAID_CONTENTION_ROOT_CAUSE
+  id: indoor-spatial-gaussian-calibration-v1
+  stage: DEVELOPMENT_ONLY_SOURCE_AND_GENERATOR_DIAGNOSTIC
+  hypothesis: Native spatial covariance must survive common-factor and wrong-coordinate controls.
   information_set: >-
-    Every node senses its current value and computes its own fit-only AR95 severity. A node knows only
-    whether its own severity is >=1 plus public time/node identity/semantic seed. A public hourly round
-    starts high-priority contenders before low-priority fillers; the gateway closes after two decoded
-    reports. Labels, peer scores and hidden collision outcomes never enter a node's initial choice.
-  controls:
-    - receiver_uncertainty_age_pair__fit_logistic_order_statistics
-    - ideal_current_local_top2__direct_min_confirmation
-  candidates:
-    - threshold_unique_id_k2_with_close_bitmap
-    - threshold_sift32_k2_with_collisions_and_close
-    - threshold_keyed_w8_k2_with_collisions_and_underfill
-  primary_metrics:
-    - onset_and_event_state_AP_at_the_semantic_severity_one_boundary
-    - precision_recall_false_alarm_and_episode_detection_delay
-    - delivered_reports_collision_underfill_and_suppression
-    - elapsed_gateway_and_sensor_listener_minislots
-    - data_close_control_TX_RX_bytes_and_per_node_maxima
-  maximum_pilot_cost: >-
-    Three mechanisms in one replay over the four already opened fields, with eight predeclared public
-    semantic seeds only for stochastic access. No threshold/window/K sweep, 2024, radio or hardware.
-  expected_decision: >-
-    The unique-tier arm must reproduce AP=1 exactly with bounded 2N slots. A randomized arm advances
-    only if every field retains at least 90% of the ideal AP gap over the frozen receiver-age control,
-    has positive month-bootstrap support, and strictly improves listener/elapsed work over unique-tier
-    without worse sensing/compute. Otherwise close randomized contention or the whole EPA access route.
-  parent_observation: >-
-    Slow roles failed the selection and temporal-replication fields. Ideal top2/direct-min is exact in
-    all four fields, revealing that the useful content is the second threshold crossing, not a rich
-    continuous ranking or persistent assignment.
+    Fit means/scales and select covariance parameters on chronological Sample00 partitions only.
+    Evaluate conditional prediction of each hidden node from other available nodes in consumed
+    Sample01. This is a generator diagnostic with privileged peer observations, not a deployable selector.
+  primary_metrics: Normalized conditional MSE, Gaussian NLL, 95% interval coverage and per-node error.
+  matched_baselines: Independent residuals and compound-symmetry common-factor covariance.
+  decisive_comparison: Matern covariance versus common-factor under native and shuffled coordinates.
+  decision_criterion: >-
+    Retain a spatial generator candidate only with positive paired-block MSE improvement over
+    common-factor and correct-coordinate advantage; report interval calibration and failures.
+    Otherwise diagnose anisotropy, mean regime or non-Gaussianity before generating virtual nodes.
+  maximum_pilot_cost: Two channels, fixed small fit-only kernel grid, one development campaign; CPU minutes.
+  next_step: Research the conditional-Gaussian assumptions and execute the smallest diagnostic.
 
-research_basis:
-  sources:
-    - "UK-AIR/Defra: QA/QC hourly PM2.5 monitoring data, station metadata and per-site annual CSV files are available under OGL v3.0."
-    - "US EPA AQS AirData: official QA-reduced hourly PM2.5, site/monitor metadata and annual bulk files provide a larger fallback source."
-    - "EPA AirData documentation: Site and Monitor Description files define coordinates, CBSA, POC, latest method and activity dates; hourly outcomes are a separate file class."
-    - "EPA PM2.5 pre-generated-file advisory: combine network-aligned T640 methods 636/638 with retro-corrected 736/738 and exclude original 236/238 values."
-    - "EPA AirData permission FAQ: ambient monitoring data in AQS are public domain and may be used without a permission request."
-    - "EPA AQS qualifier guidance: QA qualifiers annotate values that remain valid after review; Inform qualifiers are used when exclusion is not requested; null codes represent missing or invalid measurements."
-    - "WHO 2021 Global Air Quality Guidelines: PM2.5 has a 15 ug/m3 24-hour guideline, making daily high-pollution reconstruction an externally defined diagnostic rather than a post-hoc quantile."
-    - "UK Defra DAQI: PM2.5 short-term health communication is based on daily mean or rolling 24-hour mean concentration."
-    - "Bashan, Li and Wang 2024: extreme PM2.5 events change spatial correlation-network structure across monitoring stations; npj Climate and Atmospheric Science 7:171."
-    - "Han et al.: open-loop local event triggers and closed-loop receiver-feedback schedules are distinct information structures; arXiv:1402.0599."
-    - "Battistelli et al.: data-driven communication must be evaluated under an explicit communication-rate constraint; Automatica 2012, DOI 10.1016/j.automatica.2012.02.028."
-    - "Jamieson et al.: Sift uses fixed-window nonuniform contention for correlated event traffic; MIT-LCS-TR-894."
-    - "Baek et al.: score-controlled randomized backoff retrieves extreme sensor values under deadlines; Sensors 2011, DOI 10.3390/s110505229. Its synchronized single-channel and independent-source assumptions are not EPA or nRF system evidence."
-    - "Mo et al.: energy-constrained sensor selection provides covariance-based analytic controls; Automatica 2011, DOI 10.1016/j.automatica.2011.02.001."
-    - "Karumbu and Kumar: receiver-feedback sleep/wake scheduling treats the next active-sensor count as a belief-state decision and separates sensing cost from detection delay; arXiv:1105.6024. Its quickest-change and exchangeable-sensor assumptions do not establish an EPA policy."
-    - "He et al.: event-based distributed estimation can separate local filtering from limited-information synchronization; IEEE TAC 2024, DOI 10.1109/TAC.2023.3309373. Its LTI-Gaussian stability result does not make the EPA ideal coordinator deployable."
-    - "Bian et al.: spatial sensor placement and activation schedules must be considered jointly under lifetime constraints; IEEE TAC 2011, DOI 10.1109/TAC.2011.2164010. Its planned deployment objective is motivation, not a dynamic optimality claim here."
-    - "Zhang, Ayoub and Sundaram: Kalman sensor selection is generally NP-hard and common covariance objectives need not be submodular; Automatica 2017, DOI 10.1016/j.automatica.2016.12.025. Greedy covariance fallback is therefore a control, not an optimality claim."
-    - "Ye, Roy and Sundaram: resilient sensor placement optimizes against design-time sensor removal; arXiv:2006.14036. Its adversarial placement setting does not resolve same-cut runtime availability or distributed replacement in EPA traces."
-    - "Leong, Dey and Quevedo: receiver covariance can structure scheduling under packet drops; arXiv:1511.04792. Its i.i.d. link-loss and centralized-scheduling assumptions do not turn native AQS missingness into radio evidence."
-    - "Jawaid and Smith: greedy sensor scheduling can exploit submodularity under linear-system assumptions; Automatica 2015, DOI 10.1016/j.automatica.2015.08.022."
-    - "Munari et al.: locally adaptive frame-slotted ALOHA changes frame size/update rate for AoI; arXiv:2307.08499."
-    - "Leong, Dey and Quevedo: receiver covariance scheduling under packet drops; arXiv:1511.04792."
-    - "Nourian et al.: imperfect-ACK receiver covariance is a belief-state problem; arXiv:1402.6633."
-    - "Xu, Mo and Xie: event triggering with unknown drops yields receiver mixture posteriors; arXiv:1810.03310."
-    - "Wang: delayed feedback can lose value when forward and reverse delays are comparable; TNET 2024."
-    - "Gupta: blocking ACK/retransmission delay can underperform open-loop estimation; IEEE TAC 2010."
-    - "Xu, Mo and Xie: unknown packet delivery makes receiver state a Gaussian mixture and exact filtering grows exponentially; arXiv:1810.03310."
-    - "Yan, Mo and Ishii: local filtering can be separated from event synchronization and low-rank gains can reduce message complexity; arXiv:2204.03364."
-    - "Roy, Gordon and Thrun: reachable POMDP beliefs may admit useful low-dimensional compression; JAIR 2005 / arXiv:1107.0053."
-    - "Lin et al.: a centralized expert can supervise decentralized policies, but partial observability imposes an irreducible imitation gap; PMLR 145 / arXiv:1902.02311."
-    - "Wang et al.: efficient multi-agent communication jointly learns a low-entropy message and scheduler; ICML 2020, PMLR 119."
-    - "Shao et al.: slow conductor election and message summaries form a two-level coordination hierarchy; NeurIPS 2022."
-    - "RODE: role selection at a lower temporal resolution can decompose a multi-agent action space; arXiv:2010.01523."
-    - "Wu et al.: bandwidth-limited multi-sensor remote estimation admits covariance-state scheduling structure; arXiv:1611.08055."
-    - "Banawan et al.: timely multi-process estimation separates MSE and AoI objectives under erasures; arXiv:2303.13485."
-    - "Xu, Mo and Xie: unknown event-packet delivery creates a receiver mixture posterior; arXiv:1810.03310."
-    - "Sui et al.: networked event-based estimation with packet dropouts requires loss-aware periodic refresh; IET CTA 2015."
-    - "Trimpe and D'Andrea: event-based estimation under imperfect communication separates silence from loss; IFAC 2017, DOI 10.1016/j.ifacol.2017.08.104."
-    - "Wang et al.: adaptive spatiotemporal anomaly sampling uses continuous sentinels and neighbor wake on Intel; arXiv:2607.15235 / IEEE ISSC 2026."
-    - "Bhuiyan et al.: e-Sampling provides local autonomous high/low-rate event adaptation; ACM TAAS 2017, DOI 10.1145/2994150."
-    - "Hybrid periodic and stochastic event-triggered remote estimation keeps communication rate explicit; Sensors 2023, PMCID PMC10647928."
-    - "Molin, Esen and Johansson: Value-of-Information scheduling ranks real-time data by downstream state-estimation benefit; Automatica 2019, DOI 10.1016/j.automatica.2019.108578."
-    - "Wu et al.: event-based sensor scheduling explicitly optimizes the communication-rate/estimation-quality tradeoff; IEEE TAC 2013."
-    - "Agheli et al.: integrated push-and-pull gives source and endpoint separate effect-aware decisions under explicit costs; arXiv:2407.14092. Its i.i.d. single-source PEC model does not establish optimality for Intel."
-    - "Cosandal, Ulukus and Akar: pull-based AoII scheduling requires a joint age-state belief when transmission delay hides the current mismatch; arXiv:2411.07179. Its discrete Markov source is motivation, not an Intel model."
-    - "Dutta and Singh: risk-sensitive remote-estimation scheduling accounts for higher loss moments; arXiv:2403.13898. Its single autoregressive source and observed channel state do not establish the UK-AIR policy."
-    - "Adaptive Sampling and Quick Anomaly Detection in Large Networks uses network-aware exploration/exploitation under partial observation; IEEE TASE 2023, DOI 10.1109/TASE.2022.3214193. Its anomaly model and centralized topology are motivation only."
-    - "Aderohunmu et al.: staggered neighboring schedules improve temporal event coverage when adaptive sleeping can miss short events; Sensors 2012, PMCID PMC3291947. Its five-node marine deployments do not establish an EPA policy."
-    - "Sankararaman et al.: online change detection should jointly report finite-sample false-positive control and detection delay; PMLR 216 (UAI 2023). Its independent piecewise-constant-mean assumptions do not hold for EPA spatial fields."
-  boundary: >-
-    These works motivate testing a slow shared coordination state, local fast policies, and an
-    explicit factorization ceiling before learning. They do not establish optimality or deployability
-    for Intel's correlated field, asymmetric aggregate-PRR multihop graph, or nRF52840 budgets.
-
-deferred_visual_demo:
-  roadmap: docs/simulator_visualization.md
-  activation: After stable task, timing, accounting, and held-out performance.
+source_boundaries:
+  indoor_spatial_patterns:
+    native_geometry: 13 homogeneous nodes with published LAB1 metric coordinates.
+    development: Sample00 fit/calibration and already consumed Sample01 diagnosis.
+    held: Sample02-Sample05 LAB2 outcomes remain unopened.
+    radio: RSSI to collector only; no measured peer PRR/multihop trace.
+  epa_aqs: Only 2021-2023 development used; 2024 remains unopened.
+  other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-epa-aqs-pm25-threshold-priority-access-v1-20260907
   - autorole-p1r-epa-aqs-pm25-sentinel-role-factorial-v1-20260907
-  - autorole-p1r-epa-aqs-pm25-pollution-event-profile-v1-20260907
-  - autorole-p1r-epa-aqs-pm25-native-availability-recovery-v1-20260906
-  - autorole-p1r-epa-aqs-pm25-two-stage-active-sensing-v1-20260906
-  - autorole-p1r-epa-aqs-pm25-qualifier-sensitivity-v1-20260906
-  - autorole-p1r-epa-aqs-pm25-task-opportunity-v1-20260906
-  - autorole-p1r-uk-air-london-pm25-event-value-v1-20260905
-  - autorole-p1r-uk-air-london-pm25-context-transfer-v1-20260905
   - autorole-p1r-indoor-spatial-patterns-context-transfer-v1-20260905
-  - autorole-p1r-beijing-pm25-context-fresh-confirmation-v1-20260905
-  - autorole-p1r-beijing-pm25-context-feature-attribution-v1-20260905
-  - autorole-p1r-beijing-pm25-task-value-replication-v1-20260905
-  - autorole-p1r-beijing-pm25-task-value-trigger-v1-20260905
-  - autorole-p1r-beijing-pm25-persistence-hazard-v1-20260905
-  - autorole-p1r-beijing-pm25-hybrid-attribution-v1-20260905
-  - autorole-p1r-beijing-pm25-hybrid-sampling-v1-20260905
-  - autorole-p1r-beijing-pm25-active-access-factorial-v1-20260905
-  - autorole-p1r-uwa-receiver-diversity-root-cause-v1-20260905
-  - autorole-p1r-uwa-joint-source-readiness-v1-20260905
-  - autorole-p1r-chirpbox-bounded-rework-v2-20260905
-  - autorole-p1r-chirpbox-active-monitoring-root-cause-v1-20260905
-  - autorole-p1r-beijing-pm25-loss-fresh-v1-20260905
-  - autorole-p1r-beijing-pm25-loss-replication-v1-20260905
-  - autorole-p1r-beijing-pm25-loss-sensitivity-v1-20260905
-  - autorole-p1r-intel-receiver-polling-v1-20260905
-  - autorole-p1r-intel-structured-receiver-posterior-v1-20260905
-  - autorole-p1r-intel-paid-delivery-receipt-v1-20260905
-  - autorole-p1r-intel-dynamic-receiver-delay-v1-20260905
-  - autorole-p1r-intel-dynamic-receiver-teacher-v1-20260905
-  - autorole-p1r-intel-selector-decoder-attribution-v2-20260905
-  - autorole-p1r-intel-receiver-belief-feedback-factorial-v1-20260904
-  - autorole-p1r-intel-material-risk-safety-factorial-v1-20260904
-  - autorole-p1r-intel-freshness-health-factorial-v1-20260904
   - autorole-p1r-indoor-spatial-patterns-information-access-development-v1-20260904
-  - autorole-p1r-indoor-spatial-patterns-priority-access-development-v1-20260904
-  - autorole-p1r-intel-event-expected-value-frontier-v1-20260904
 
-evidence_index:
-  path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 363
-  expected_unique_contract_ids: 311
-  expected_verified_artifacts: 719
-  declared_unique_artifact_bytes: 489342986
-
-research_queries:
-  - Whether a one-bit threshold tier exactly replaces continuous top2 sorting under finite paid access.
-  - Whether Sift-32 or a keyed W8 window retains event AP while reducing listener and elapsed slots.
-  - Which physically grounded local-node source can validate a surviving MAC beyond EPA task traces.
-
+evidence_index: EXPERIMENT_INDEX.jsonl
+source_register: configs/datasets/sources.yaml
+deferred_visual_demo:
+  roadmap: docs/simulator_visualization.md
+  activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - epa_aqs_parallel_threshold_priority_access_matrix
-  - task_and_work_attribution_for_unique_tier_sift32_and_hash_w8
-  - simulator_trace_schema_after_scientific_activation
-
+  - Native-source spatial calibration and conditional Gaussian diagnostics.
+  - Semantic-access loss/synchronization accounting after source/model validation.
 next_action: >-
-  Implement one parallel threshold-access replay over the frozen EPA fields: exact public unique-tier
-  K2, Sift-32 and keyed W8. Use the semantic severity-one boundary, eight public access seeds for the
-  randomized arms, full collision/underfill/listen/frame accounting, no parameter sweep, and leave
-  2024 unopened.
+  Use ResearchOps discovery and experimental-research to verify primary Gaussian-field sources,
+  execute the bounded indoor LAB1 covariance diagnostic, register its result and revise the
+  generator/cluster hypothesis. Preserve EPA negative evidence and all held-source boundaries.
