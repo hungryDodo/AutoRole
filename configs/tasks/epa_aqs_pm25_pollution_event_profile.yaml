@@ -1,0 +1,87 @@
+schema: autorole.epa_aqs_pm25_pollution_event_profile
+schema_version: 1
+id: epa_aqs_pm25_pollution_event_profile_v1
+date: 2026-09-07
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_pollution_event_profile_v1.json
+
+question: >-
+  Do the opened EPA AQS development fields support a sparse-sentinel pollution-event task with
+  enough independent episodes, spatial variation and same-cut local information to justify a
+  parallel mechanism matrix, or are apparent gains explained by persistence or qualifier metadata?
+
+source:
+  development_boundary: configs/tasks/epa_aqs_pm25_development_boundary.yaml
+  development_boundary_sha256: f2f006b0a3186de9a8be1936b497cb65e0177bece117c18114c092a1b222de45
+  held_year: 2024
+  held_values_opened: false
+  fields:
+    - {id: philadelphia_selection_2022, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2022}
+    - {id: philadelphia_temporal_replication_2023, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2023}
+    - {id: chicago_cross_geometry_replication_2023, fit_deployment: chicago, fit_year: 2022, evaluation_deployment: chicago, evaluation_year: 2023}
+    - {id: minneapolis_cross_geometry_replication_2023, fit_deployment: minneapolis, fit_year: 2022, evaluation_deployment: minneapolis, evaluation_year: 2023}
+
+parents:
+  qualifier_sensitivity:
+    path: outputs/p1r_epa_aqs/epa_aqs_pm25_qualifier_sensitivity_v1.json
+    sha256: a3a7562d7d3f5c6f9bee576c89ca6337af6ec84881c50488bb5ba83607064048
+  native_recovery:
+    path: outputs/p1r_epa_aqs/epa_aqs_pm25_native_availability_recovery_v1.json
+    sha256: 3be7bb75e9ccead58036d5bebe685c881e7d94365056dc539ecb7f315c1782b0
+
+labels:
+  who_24h_spatial_exceedance:
+    threshold_ug_m3: 15.0
+    trailing_window_hours: 24
+    minimum_observed_hours: 18
+    minimum_exceeding_nodes: 2
+    provenance: WHO_2021_PM2_5_24h_guideline
+  fit_ar95_spatial_change:
+    local_model: per_node_AR1_with_intercept
+    ridge: 0.000001
+    absolute_residual_fit_quantile: 0.95
+    minimum_changing_nodes: 2
+    threshold_fit_year_only: true
+  official_event_qualifier:
+    role: evaluator_only_stratum_not_primary_label
+    codes: [IF, IG, IH, IJ, IL, IM, IT, J, RF, RH, RT]
+
+sentinel_profile:
+  continuous_fit_selected_sentinels: 2
+  pair_selection_objective: fit_year_onset_average_precision
+  pair_score: maximum_local_node_severity
+  same_cut_current_values_available_only_at_selected_sentinels: true
+  previous_pair_score_is_causal_history_control: true
+  previous_full_extent_is_privileged_full_sensing_control: true
+  full_current_second_largest_severity_is_definition_ceiling: true
+  false_alarm_quantile_fit_only: 0.95
+  onset_detection_hours: [0, 3, 6]
+
+decision:
+  candidate_labels: [who_24h_spatial_exceedance, fit_ar95_spatial_change]
+  minimum_independent_episodes: 20
+  minimum_episode_months: 8
+  minimum_spatial_extent_p90_minus_p50: 1.0
+  minimum_same_cut_pair_onset_average_precision: 0.12
+  minimum_pair_onset_ap_lift_over_previous_pair: 0.05
+  minimum_positive_month_fraction_for_current_over_previous: 0.75
+  minimum_full_current_onset_ap_gap: 0.05
+  require_all_four_development_fields: true
+  selection_rule: >-
+    Among labels passing every field, maximize the minimum field same-cut pair onset AP, then the
+    minimum field lift over the previous-pair score, then use the label ID as a deterministic tie-break.
+  pass_action: build_one_parallel_sentinel_mechanism_matrix
+  failure_action: reject_epa_event_task_and_rank_native_event_or_fault_source
+
+boundaries:
+  profile_only_no_policy_or_system_admission: true
+  labels_and_thresholds_never_actor_visible: true
+  qualifier_is_not_primary_event_ground_truth: true
+  no_synthetic_event_or_fault: true
+  no_radio_link_energy_role_learner_hardware_or_system_claim: true
+  no_2024_outcome_access: true
+
+literature_basis:
+  - {url: https://www.who.int/publications/i/item/9789240034228, consequence: Treat 15 ug/m3 as an external 24-hour exposure label, not an hourly threshold.}
+  - {url: https://aqs.epa.gov/aqsweb/documents/about_aqs_data.html, consequence: Keep exceptional-event samples as valid measurements and use qualifiers only as strata.}
+  - {url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3291947/, consequence: Report event-detection delay and temporal coverage because sparse schedules can miss short events.}
+  - {url: https://proceedings.mlr.press/v216/sankararaman23a.html, consequence: Keep false-alarm rate and detection delay explicit for fit-defined change events.}
