@@ -53,6 +53,7 @@ UNIT_TESTS := \
 	tests/test_epa_aqs_pm25_sentinel_factorial.py \
 	tests/test_epa_aqs_pm25_priority_access.py \
 	tests/test_indoor_spatial_patterns_source.py \
+	tests/test_indoor_spatial_gaussian_calibration.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
 	tests/test_indoor_spatial_patterns_active_roles.py \

@@ -1,0 +1,39 @@
+schema: autorole.indoor_spatial_gaussian_calibration.v1
+id: indoor_spatial_gaussian_calibration_v1
+date: "2026-09-07"
+stage: DEVELOPMENT_ONLY
+question: Does native geometry add conditional information beyond common-mode structure?
+source_boundary: configs/tasks/indoor_spatial_patterns_transfer_boundary.yaml
+source_boundary_sha256: 59b48963fd0e32c036ac904b157d4a216bf2de0f56afe67bc8a7c7e7d0f00b39
+fit_campaign: Sample00
+consumed_replication: Sample01
+held_opened: false
+channels: [temperature_c, humidity_percent]
+rows_per_bin: 30
+sample_period_seconds: 10
+split: Raw Sample00 first half trains means/scales/amplitudes; second half selects kernels.
+information_cut: Hidden node excluded from current conditional mean; all 12 current peers allowed.
+normalization: Per-node mean and standard deviation from the raw-split training bins only.
+selection_metric: Mean leave-one-node normalized MSE on Sample00 second half.
+covariance: Common factor plus Matern-3/2 plus observation nugget; common null included.
+grid:
+  common_weights: [0.0, 0.5, 0.9]
+  spatial_nuggets: [0.001, 0.01, 0.1, 0.5]
+  lengths_m: [1.0, 2.0, 4.0, 8.0]
+  common_nuggets: [0.001, 0.01, 0.05, 0.1, 0.3, 0.5, 1.0]
+coordinate_seeds: [2026090701, 2026090702, 2026090703]
+coordinate_control: Refit every wrong-coordinate arm with the identical grid and selection data.
+day_block_steps: 288
+block_days: [1, 3]
+bootstrap_samples: 2000
+bootstrap_seed: 2026090704
+interval_scope: Paired contiguous temporal blocks, descriptive development uncertainty, not iid cells.
+coverage_range: [0.90, 0.99]
+decision: >-
+  Spatial candidate must beat common and all three refitted coordinate controls with positive
+  paired 95% lower bounds at both block lengths. Interval coverage is a separate Gaussian
+  adequacy check. Failure motivates mean, anisotropy and cross-channel diagnostics, not a
+  retuned confirmatory claim. This observed-roster check cannot validate unseen-node synthesis.
+maximum_cost: Two channels, 228 fitted covariances per channel, 13-node solves, CPU minutes.
+primary_sources: [gpml_regression_2006, gpml_covariance_2006, genton_kleiber_2015]
+output_json: outputs/p1r_indoor/indoor_spatial_gaussian_calibration_v1.json

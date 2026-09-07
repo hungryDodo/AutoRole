@@ -1,3 +1,25 @@
+research_sources:
+  gpml_regression_2006:
+    title: Gaussian Processes for Machine Learning, Chapter 2
+    url: https://gaussianprocess.org/gpml/chapters/RW2.pdf
+    verified: "2026-09-07"
+    supported_claim: Conditional Gaussian mean/covariance and noisy-target variance, equations 2.25-2.26.
+    consequence: Implement leave-one-node Schur conditioning including observation nugget; test self-exclusion.
+    limitation: Gaussian assumptions and privileged peer access do not establish a deployable local policy.
+  gpml_covariance_2006:
+    title: Gaussian Processes for Machine Learning, Chapter 4
+    url: https://gaussianprocess.org/gpml/chapters/RW4.pdf
+    verified: "2026-09-07"
+    supported_claim: Matern-3/2 covariance, equation 4.17; valid covariance sums.
+    consequence: Compare a spatial-plus-common covariance with a nested nonspatial null and refitted wrong coordinates.
+    limitation: Stationary isotropic covariance is a falsifiable model, not a property implied by physical distance.
+  genton_kleiber_2015:
+    title: Cross-Covariance Functions for Multivariate Geostatistics
+    url: https://arxiv.org/pdf/1507.08017
+    verified: "2026-09-07"
+    supported_claim: Joint cross-covariances must be nonnegative definite; LMC combines independent latent fields.
+    consequence: Validate single-channel spatial adequacy before a PSD joint-channel generator; never arbitrary channel mixing.
+    limitation: A survey supplies model constructions, not evidence of validity on AutoRole datasets.
 datasets:
   intel:
     title: Intel Berkeley Research Lab Sensor Data
