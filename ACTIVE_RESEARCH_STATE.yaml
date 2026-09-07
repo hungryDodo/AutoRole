@@ -3,7 +3,7 @@ updated_at: "2026-09-07"
 status: ACTIVE
 phase: P1R_NATIVE_SPATIAL_GENERATOR_CALIBRATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 18d9cd2
+head_at_state_update: cb15f556733ded563d4e62c96c37d1c0ed2a64c8
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,25 +25,29 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: EPA_AQS_UNIQUE_THRESHOLD_ACCESS_ONLY__TRANSFER_SEMANTIC_MECHANISM_TO_PHYSICAL_SOURCE
-  evidence_id: autorole-p1r-epa-aqs-pm25-threshold-priority-access-v1-20260907
-  raw: outputs/p1r_epa_aqs/epa_aqs_pm25_threshold_priority_access_v1.json
-  execution_commit: 9aab212bfc52c44bea7d46b46e6e49d73a9b9e8d
-  matrix: 4 development fields x 3 mechanisms x 8 semantic seeds; 96 rows; 70.97 seconds.
+  status: SPATIAL_PREDICTION_SIGNAL__COORDINATE_AND_LOCAL_CALIBRATION_NOT_CLOSED
+  evidence_id: autorole-p1r-indoor-spatial-gaussian-calibration-v1-20260907
+  raw: outputs/p1r_indoor/indoor_spatial_gaussian_calibration_v1.json
+  execution_commit: cb15f556733ded563d4e62c96c37d1c0ed2a64c8
+  matrix: Two channels x independent/common/spatial and three refitted coordinate controls; 5.26 seconds.
   findings:
-    - Unique-node threshold slots reproduce onset/event AP 1.0 in every field with no collisions.
-    - One-shot Sift32 retains 73.32%-77.25% of ideal AP gap and costs 6.35x-10.52x listener slots.
-    - One-shot W8 retains 71.04%-73.97%; neither randomized arm passes the 90% gap rule.
-    - Local threshold content suffices for a label defined by two threshold crossings.
-    - This exact reduction is a task-specific communication primitive, not learned role evidence.
+    - Temperature normalized MSE independent/common/spatial is 1.603602/0.142939/0.126116.
+    - Humidity normalized MSE independent/common/spatial is 1.561523/0.072278/0.068444.
+    - Spatial gains 11.77% temperature and 5.30% humidity versus common; neither passes all controls.
+    - Temperature versus one wrong-coordinate arm crosses zero with three-day blocks; humidity versus common does too.
+    - Spatial NLL is slightly worse than common for both channels despite lower point error.
+    - Temperature nodes6/13 have only 66.7%/64.9% nominal95 coverage; humidity 75.3%/70.2%.
   root_cause: >-
-    Collision/underfill and a contention window mismatched to 7-11 nodes explain randomized
-    access loss. Perfect unique-slot detection follows the label semantics and ideal channel.
-    EPA station geometry cannot supply a local nRF radio model or validate synthetic node density.
+    Global common-mode correlation accounts for most of the apparent gain versus independence.
+    Residual error and miscalibration concentrate at nodes6/13; whole-campaign spatial bias
+    accounts for only 14.0% of temperature MSE and 5.5% of humidity MSE. A mean-offset-only
+    correction is unlikely to explain all failure. Local dynamics, variance heterogeneity and
+    upstream preprocessing remain hypotheses; do not call these nodes faulty without evidence.
   interpretation: >-
-    Carry the semantic-access primitive forward as an analytic baseline. The broader project
-    also needs validated spatial and multichannel structure before density/cluster augmentation
-    or CTDE training; source/model mismatch must be diagnosed before adding more mechanisms.
+    Retain the spatial signal but do not admit virtual-node synthesis. Audit native constant
+    runs, increment distributions and common-mode residuals across every node before fitting
+    a heteroscedastic or space-time successor. Preserve EPA unique-threshold access as an
+    abstract analytic baseline, not a role/system result. Continue the full distributed goal.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -61,45 +65,38 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      A train-fitted spatial covariance adds predictive information beyond a global common
-      factor and independent-node residuals on a source with native metric coordinates.
-    smallest_test: Development-only leave-one-node conditional prediction on indoor LAB1.
+      Local residual dynamics or upstream cleaned-data artifacts explain concentrated node6/13 failures.
+    smallest_test: All-node native constant-run, increment, residual-variance and time-regime audit on Sample00/01.
   - rank: 2
     hypothesis: >-
-      Source-wide temporal/common-mode structure explains apparent spatial smoothness;
-      arbitrary coordinate shuffling leaves the same signal.
-    smallest_test: Compare independent, common-factor and Matern spatial kernels with wrong-coordinate control.
+      A heteroscedastic common-factor model explains residual structure better than isotropic distance.
+    smallest_test: After the source audit, compare fitted unequal loadings/noise with the retained common/spatial arms.
   - rank: 3
     hypothesis: >-
-      Only selected channels/regimes admit Gaussian spatial augmentation; the generator needs
-      multichannel covariance or structured nonstationarity before virtual clusters are useful.
-    smallest_test: Report temperature/humidity separately, calibration and per-node failures.
+      Physical spatial information lives in changes or channel coupling rather than stationary levels.
+    smallest_test: Use source-audit evidence to choose temporal innovations or PSD cross-channel covariance; no blind sweep.
 
 current_experiment:
-  id: indoor-spatial-gaussian-calibration-v1
-  stage: DEVELOPMENT_ONLY_SOURCE_AND_GENERATOR_DIAGNOSTIC
-  hypothesis: Native spatial covariance must survive common-factor and wrong-coordinate controls.
+  id: indoor-spatial-native-node-audit-v1
+  stage: DEVELOPMENT_ONLY_POSTHOC_ROOT_CAUSE
+  hypothesis: Node-local variation or preprocessing, not missing global information, causes covariance failures.
   information_set: >-
-    Fit means/scales and select covariance parameters on chronological Sample00 partitions only.
-    Evaluate conditional prediction of each hidden node from other available nodes in consumed
-    Sample01. This is a generator diagnostic with privileged peer observations, not a deployable selector.
-  primary_metrics: Normalized conditional MSE, Gaussian NLL, 95% interval coverage and per-node error.
-  matched_baselines: Independent residuals and compound-symmetry common-factor covariance.
-  decisive_comparison: Matern covariance versus common-factor under native and shuffled coordinates.
+    Inspect only already consumed Sample00/01. All-node descriptive source statistics are
+    posthoc diagnosis, not predictions or confirmatory evidence. Exclude no node or time block.
+  primary_metrics: Native identical-run lengths, change quantiles, within-day residual variance and per-node coverage.
+  matched_baselines: Every node in both development campaigns; compare nodes6/13 without selecting a clean subset.
   decision_criterion: >-
-    Retain a spatial generator candidate only with positive paired-block MSE improvement over
-    common-factor and correct-coordinate advantage; report interval calibration and failures.
-    Otherwise diagnose anisotropy, mean regime or non-Gaussianity before generating virtual nodes.
-  maximum_pilot_cost: Two channels, fixed small fit-only kernel grid, one development campaign; CPU minutes.
-  next_step: Research the conditional-Gaussian assumptions and execute the smallest diagnostic.
-  design: configs/tasks/indoor_spatial_gaussian_calibration.yaml
-  literature_consequence: >-
-    GPML conditional mean/observed-target variance and Matern-3/2 motivate a spatial-plus-common
-    kernel with nested null; Genton-Kleiber PSD cross-covariance motivates channelwise diagnosis
-    before joint synthesis. Three wrong-coordinate controls are independently refit on Sample00.
-  command: >-
-    PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-    .venv/bin/python scripts/data/run_indoor_spatial_gaussian_calibration.py --actual
+    Use the measured failure mode to choose one bounded heteroscedastic or temporal successor.
+    If source cleaning cannot be resolved, state that limit without declaring sensor failure;
+    do not improve scores by discarding troublesome nodes or loosening the previous criterion.
+  maximum_pilot_cost: Two consumed campaigns, 13 nodes, two channels, CPU minutes, no downloads or held values.
+  next_step: Implement and test compact native-node diagnostics, run, index and self-review; then select successor.
+  parent_design: configs/tasks/indoor_spatial_gaussian_calibration.yaml
+  source_research: >-
+    GPML chapters2/4 and Genton-Kleiber2015 verified in the existing source register. Publisher
+    metadata reports calibrated devices, but full descriptor retrieval is unresolved: queries
+    DOI10.3390/data8050082 sensor calibration/missing/interpolation; doi.org returned429 and
+    www.mdpi.com/2306-5729/8/5/82 failed retrieval. Do not infer unreported preprocessing.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -111,6 +108,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-gaussian-calibration-v1-20260907
   - autorole-p1r-epa-aqs-pm25-threshold-priority-access-v1-20260907
   - autorole-p1r-epa-aqs-pm25-sentinel-role-factorial-v1-20260907
   - autorole-p1r-indoor-spatial-patterns-context-transfer-v1-20260905
@@ -126,6 +124,7 @@ independent_work_available:
   - Native-source spatial calibration and conditional Gaussian diagnostics.
   - Semantic-access loss/synchronization accounting after source/model validation.
 next_action: >-
-  Use ResearchOps discovery and experimental-research to verify primary Gaussian-field sources,
-  execute the bounded indoor LAB1 covariance diagnostic, register its result and revise the
-  generator/cluster hypothesis. Preserve EPA negative evidence and all held-source boundaries.
+  Add the native-node diagnostic next to src/autorole/data/indoor_spatial_gaussian_calibration.py,
+  test constant-series/change/run-length behavior, execute only Sample00/01, and retain one
+  compact result in the existing index. Choose the next covariance/dynamics mechanism from
+  those observations; preserve all nodes, EPA negative evidence and held-source boundaries.
