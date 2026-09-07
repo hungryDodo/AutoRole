@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-07T10:39:28-07:00"
+updated_at: "2026-09-07T11:42:00-07:00"
 status: ACTIVE
-phase: P1R_EPA_AQS_PARALLEL_SENTINEL_ROLE_FACTORIAL
+phase: P1R_EPA_AQS_THRESHOLD_PRIORITY_ACCESS
 branch: research/p1-data-semantics-20260901
-head_at_state_update: f92b1d5821c38d7f3e036731885dc3fbff1dc7bf
+head_at_state_update: ec8d1384e189b84383bee2b5c1c23214c07c6c2f
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,16 +12,15 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  A formal cross-city profile selects fit-year AR95 spatial-change detection as the next development
-  task. It contains 349-522 independent episodes per field, median duration one hour, p90 duration
-  five hours and median spatial extent three nodes. A fit-selected two-node sentinel raises onset AP
-  from 0.108-0.171 using its previous score to 0.312-0.513 using current local scores, in every
-  comparable month, yet misses 85-172 episodes; an all-current ceiling has AP 1.0. WHO 24-hour
-  exceedance is too persistent for Chicago's cross-month gate and official qualifiers are unsuitable
-  ground truth. The next matrix therefore factors slow reporter responsibility from fast current
-  contention under identical all-node sensing and exact K2 reporting. This deliberately tests a
-  reporting/coordination claim before transport; it cannot yet support sensing, radio, energy, role
-  necessity, learner, hardware, system or held-2024 claims.
+  A cross-city EPA AQS matrix rejects fit-season/month reporter roles for one-hour spatial changes:
+  the selected seasonal arm loses 7.40% and 2.58% onset AP in Philadelphia selection/replication even
+  though it improves the two cross-city fields. In contrast, same-cut local top2 plus direct
+  two-change confirmation reaches AP 1.0 in all four fields. Because the label is exactly “at least
+  two fit-normalized local changes >=1”, continuous global top2 is unnecessary: a one-bit local
+  threshold plus a distributed first-K access protocol may preserve the opportunity. The active route
+  is therefore event-priority access, not slow-role necessity. It still senses every node and has no
+  native radio evidence, so the next matrix is an abstract paid-contention root-cause test rather than
+  a system, energy, deployment or held-2024 result.
 
 operating_method:
   parallel_mechanisms: >-
@@ -35,34 +34,38 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: EPA_AQS_EVENT_TASK_PROFILE_READY__BUILD_PARALLEL_SENTINEL_MATRIX
+  status: EPA_AQS_FAST_LOCAL_CONTENTION_CEILING_ONLY__REJECT_SLOW_ROLE_AND_TEST_PAID_ACCESS
   evidence:
-    id: autorole-p1r-epa-aqs-pm25-pollution-event-profile-v1-20260907
-    raw: outputs/p1r_epa_aqs/epa_aqs_pm25_pollution_event_profile_v1.json
-    raw_sha256: 9b055690a68f63f350c9bd4ecd921bac93c133d2a924ca72d46d77a18b12d741
-    size_bytes: 20002
-    execution_commit: f92b1d5821c38d7f3e036731885dc3fbff1dc7bf
+    id: autorole-p1r-epa-aqs-pm25-sentinel-role-factorial-v1-20260907
+    raw: outputs/p1r_epa_aqs/epa_aqs_pm25_sentinel_role_factorial_v1.json
+    raw_sha256: 4e9fbc5bbc690cc249780600fea782589b7fc08587dc6f1dad2caee674ea86dd
+    size_bytes: 157279
+    execution_commit: ec8d1384e189b84383bee2b5c1c23214c07c6c2f
   result:
-    selected_task_label: fit_ar95_spatial_change
-    independent_episode_range: [349, 522]
-    median_duration_hours: 1
-    p90_duration_hours: 5
-    median_extent_nodes: 3
-    current_pair_onset_ap_range: [0.3117, 0.5134]
-    previous_pair_onset_ap_range: [0.1076, 0.1711]
-    never_detected_episode_range: [85, 172]
+    strongest_control: receiver_uncertainty_age_pair__fit_logistic_order_statistics
+    selected_slow_role: fit_seasonal_pair__fit_logistic_order_statistics
+    selected_fast_ceiling: ideal_current_local_top2__direct_min_confirmation
+    slow_relative_onset_ap_gain_by_field: [-0.0740, -0.0258, 0.1882, 0.3160]
+    slow_positive_months_over_total: [4/10, 7/10, 7/12, 10/12]
+    fast_onset_ap_by_field: [1.0, 1.0, 1.0, 1.0]
+    fast_relative_onset_ap_gain_by_field: [1.7072, 1.3055, 1.4712, 1.2407]
+    fast_compute_ratio_over_control_by_field: [5.5, 5.5, 4.0, 3.5]
     interpretation: >-
-      Short spatial changes are frequent and current local evidence has portable value, while static
-      sentinels leave a large coverage gap. The next root cause is slow role selection versus same-cut
-      local coordination, not another uniform-reconstruction threshold.
+      Calendar-conditioned slow roles do not transfer across time and geometry. Same-cut local event
+      evidence is decisive, but the AP=1 ceiling is structurally reducible to a one-bit threshold and
+      first-two reporting problem. The next question is whether a finite contention protocol retains
+      that task signal after collision, underfill, close/ACK, listening and frame work are counted.
   boundaries:
-    - WHO exposure, fit-only change and official qualifier semantics were profiled separately.
-    - Qualifiers and event labels were evaluator-only; no policy saw them.
-    - This is task readiness only and did not execute a controller.
+    - Every arm sensed all nodes and emitted exactly two ideal reports; no sensing saving follows.
+    - Fast top2 used unpaid ideal arbitration and all arms were admission-ineligible.
+    - The p95 all-pair threshold is operationally miscalibrated after top2 selection; AP is the valid
+      threshold-free ceiling, and the successor must use the semantic severity-one boundary.
     - Only 2021-2023 development values were used; 2024 remained unopened.
-    - No communication, energy, role, learner, hardware or system admission follows.
 
 prior_diagnostics:
+  epa_aqs_event_task_profile: >-
+    Fit-AR95 spatial changes supply 349-522 short episodes per field and portable current-local
+    information; WHO 24-hour exposure and official qualifiers were rejected as primary onset labels.
   epa_aqs_development_source_readiness: >-
     SOURCE READY, not a task result. The 36-monitor metadata roster was only a candidate set:
     historical streaming showed method 170 at site 18-127-0024 and no 2021--2023 hourly rows at
@@ -259,63 +262,59 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Fit-month or fit-season persistent sentinel roles capture stable spatial event structure and
-      improve onset detection over a fit-static pair without increasing sensing or reporting.
+      A one-bit severity>=1 tier followed by a public keyed unique-node slot order returns two event
+      reports whenever they exist and therefore reproduces the AP=1 ceiling without global sorting.
     smallest_test: >-
-      Compare static, public round-robin, receiver-age, fit-season and fit-month K2 reporter roles in
-      one matrix with the same all-node current sensing and direct/logistic event detectors.
+      Replay all four fields through high-before-low unique slots, charge data/listen and one close
+      bitmap, and require exact semantic parity with the ideal top2 direct-confirmation trace.
   - rank: 2
     hypothesis: >-
-      Slow roles cannot track one-hour events, but an ideal local-current top-K contention rule closes
-      a substantial fraction of the AP 1.0 ceiling at the same two-report budget.
+      Fixed-window randomized contention can trade a small amount of collision/underfill loss for a
+      large reduction in listener slots while preserving most of the cross-city event gain.
     smallest_test: >-
-      Run the current-local top-K action in the same detector/evaluator matrix, charge all-node sensing
-      and priority evaluation explicitly, and compare it with every pre-current role policy.
+      In the same matrix compare one frozen Sift-32 distribution and one keyed W8 threshold window,
+      with common semantic seeds and no window/threshold sweep.
   - rank: 3
     hypothesis: >-
-      If only the all-current arm works, the limiting factor is event observability rather than role
-      representation; continue only as distributed event reporting or move to a source with a real
-      cheap sentinel channel instead of claiming sensing savings.
+      If task quality survives abstract access but work remains plausible, the mechanism—not the EPA
+      station geometry—should transfer to a physically defensible local-node source and nRF52840 MAC.
     smallest_test: >-
-      Require a robust current-contention gain across all fields. If slow policies fail, do not tune
-      their cadence; either implement one paid priority-access factor or pivot the sensing task/source.
+      First require a task/work Pareto point in the frozen access matrix; only then select a source
+      with measured or defensibly modeled one-hop topology for packet-loss and firmware validation.
 
 current_experiment:
-  id: epa-aqs-pm25-sentinel-role-factorial-v1
-  stage: DEVELOPMENT_ONLY_REPORTER_ROLE_AND_FAST_CONTENTION_ROOT_CAUSE
+  id: epa-aqs-pm25-threshold-priority-access-v1
+  stage: DEVELOPMENT_ONLY_ABSTRACT_PAID_CONTENTION_ROOT_CAUSE
   information_set: >-
-    All nodes sense their own current value and compute the same fit-only AR95 score. Pre-current
-    reporter-role selectors may use only public time, fit data and past requested reports. The fast
-    top-K arm may use each node's own current score but relies on ideal unpaid contention. Exactly two
-    score/value reports reach the common detector each usable hour; labels remain evaluator-only.
+    Every node senses its current value and computes its own fit-only AR95 severity. A node knows only
+    whether its own severity is >=1 plus public time/node identity/semantic seed. A public hourly round
+    starts high-priority contenders before low-priority fillers; the gateway closes after two decoded
+    reports. Labels, peer scores and hidden collision outcomes never enter a node's initial choice.
   controls:
-    - fit_static_onset_pair
-    - public_round_robin_pair
-    - receiver_oldest_pair
-    - direct_two_change_confirmation_and_fit_logistic_order_statistics
+    - receiver_uncertainty_age_pair__fit_logistic_order_statistics
+    - ideal_current_local_top2__direct_min_confirmation
   candidates:
-    - fit_seasonal_persistent_pair
-    - fit_monthly_persistent_pair
-    - ideal_current_local_top2_contention
+    - threshold_unique_id_k2_with_close_bitmap
+    - threshold_sift32_k2_with_collisions_and_close
+    - threshold_keyed_w8_k2_with_collisions_and_underfill
   primary_metrics:
-    - onset_and_event_state_average_precision
-    - precision_recall_false_alarm_at_fit_threshold
-    - episode_detection_delay_and_never_detected_count
-    - spatial_extent_error
-    - role_switches_dwell_and_per_node_report_concentration
-    - all_node_sensing_priority_compute_and_exact_K2_report_work
+    - onset_and_event_state_AP_at_the_semantic_severity_one_boundary
+    - precision_recall_false_alarm_and_episode_detection_delay
+    - delivered_reports_collision_underfill_and_suppression
+    - elapsed_gateway_and_sensor_listener_minislots
+    - data_close_control_TX_RX_bytes_and_per_node_maxima
   maximum_pilot_cost: >-
-    One deterministic selector-by-detector matrix on the already opened fit/evaluation years. No
-    cadence, K, threshold or model sweep; no synthetic event, 2024, radio or hardware.
+    Three mechanisms in one replay over the four already opened fields, with eight predeclared public
+    semantic seeds only for stochastic access. No threshold/window/K sweep, 2024, radio or hardware.
   expected_decision: >-
-    Promote a slow reporter-role policy only if it beats the strongest static/round-robin control by
-    at least 10% onset AP in Philadelphia 2022 and all three replications with positive month support,
-    without more sensing, reports or switches than its declared comparator. If only current top-K
-    passes by at least 15%, reject slow-role necessity and test one paid distributed access mechanism.
+    The unique-tier arm must reproduce AP=1 exactly with bounded 2N slots. A randomized arm advances
+    only if every field retains at least 90% of the ideal AP gap over the frozen receiver-age control,
+    has positive month-bootstrap support, and strictly improves listener/elapsed work over unique-tier
+    without worse sensing/compute. Otherwise close randomized contention or the whole EPA access route.
   parent_observation: >-
-    Fit-only spatial changes are short and broad enough to matter, but a static pair misses 85-172
-    episodes per field despite a large all-current ceiling. This separates temporal reporter coverage
-    from fast local coordination under one fixed label and report budget.
+    Slow roles failed the selection and temporal-replication fields. Ideal top2/direct-min is exact in
+    all four fields, revealing that the useful content is the second threshold crossing, not a rich
+    continuous ranking or persistent assignment.
 
 research_basis:
   sources:
@@ -331,6 +330,7 @@ research_basis:
     - "Han et al.: open-loop local event triggers and closed-loop receiver-feedback schedules are distinct information structures; arXiv:1402.0599."
     - "Battistelli et al.: data-driven communication must be evaluated under an explicit communication-rate constraint; Automatica 2012, DOI 10.1016/j.automatica.2012.02.028."
     - "Jamieson et al.: Sift uses fixed-window nonuniform contention for correlated event traffic; MIT-LCS-TR-894."
+    - "Baek et al.: score-controlled randomized backoff retrieves extreme sensor values under deadlines; Sensors 2011, DOI 10.3390/s110505229. Its synchronized single-channel and independent-source assumptions are not EPA or nRF system evidence."
     - "Mo et al.: energy-constrained sensor selection provides covariance-based analytic controls; Automatica 2011, DOI 10.1016/j.automatica.2011.02.001."
     - "Karumbu and Kumar: receiver-feedback sleep/wake scheduling treats the next active-sensor count as a belief-state decision and separates sensing cost from detection delay; arXiv:1105.6024. Its quickest-change and exchangeable-sensor assumptions do not establish an EPA policy."
     - "He et al.: event-based distributed estimation can separate local filtering from limited-information synchronization; IEEE TAC 2024, DOI 10.1109/TAC.2023.3309373. Its LTI-Gaussian stability result does not make the EPA ideal coordinator deployable."
@@ -378,6 +378,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-epa-aqs-pm25-sentinel-role-factorial-v1-20260907
   - autorole-p1r-epa-aqs-pm25-pollution-event-profile-v1-20260907
   - autorole-p1r-epa-aqs-pm25-native-availability-recovery-v1-20260906
   - autorole-p1r-epa-aqs-pm25-two-stage-active-sensing-v1-20260906
@@ -416,24 +417,24 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 362
-  expected_unique_contract_ids: 310
-  expected_verified_artifacts: 718
-  declared_unique_artifact_bytes: 489185707
+  expected_records_after_checkpoint: 363
+  expected_unique_contract_ids: 311
+  expected_verified_artifacts: 719
+  declared_unique_artifact_bytes: 489342986
 
 research_queries:
-  - Whether fit-season or fit-month reporter roles improve short-event coverage across years and cities.
-  - Whether receiver-age rotation beats both static and calendar roles under exact K2 reports.
-  - Whether only same-cut local contention closes the onset gap, implying a reporting rather than role claim.
+  - Whether a one-bit threshold tier exactly replaces continuous top2 sorting under finite paid access.
+  - Whether Sift-32 or a keyed W8 window retains event AP while reducing listener and elapsed slots.
+  - Which physically grounded local-node source can validate a surviving MAC beyond EPA task traces.
 
 hard_blockers: []
 independent_work_available:
-  - epa_aqs_parallel_sentinel_role_and_detector_factorial
-  - paid_priority_access_only_if_current_contention_ceiling_is_robust
+  - epa_aqs_parallel_threshold_priority_access_matrix
+  - task_and_work_attribution_for_unique_tier_sift32_and_hash_w8
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Implement and run one paired selector-by-detector matrix for the fit-AR95 spatial-change task.
-  Cross static, round-robin, receiver-age, seasonal and monthly K2 reporter roles with direct and
-  fit-logistic detectors, and include one ideal current-local top-K contention ceiling. Keep sensing
-  and report accounting explicit, run no cadence or threshold sweep, and leave 2024 unopened.
+  Implement one parallel threshold-access replay over the frozen EPA fields: exact public unique-tier
+  K2, Sift-32 and keyed W8. Use the semantic severity-one boundary, eight public access seeds for the
+  randomized arms, full collision/underfill/listen/frame accounting, no parameter sweep, and leave
+  2024 unopened.
