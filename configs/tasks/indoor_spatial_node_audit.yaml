@@ -1,0 +1,25 @@
+schema: autorole.indoor_spatial_node_audit.v1
+id: indoor_spatial_node_audit_v1
+date: "2026-09-07"
+stage: DEVELOPMENT_ONLY_POSTHOC_ROOT_CAUSE
+parent_config: configs/tasks/indoor_spatial_gaussian_calibration.yaml
+parent_result: outputs/p1r_indoor/indoor_spatial_gaussian_calibration_v1.json
+parent_result_sha256: e2a43845e1bbcebdc029e2df60706f72d1c91936ed369f62e638337aad079a3f
+campaigns: [Sample00, Sample01]
+channels: [temperature_c, humidity_percent]
+held_opened: false
+native_lags: [1, 30, 360]
+native_block_steps: 8640
+coarse_rows_per_bin: 30
+coarse_lags: [1, 12, 288]
+coarse_block_steps: 288
+hypothesis: Node6/13 failures reflect local variation or cleaning artifacts, not missing global information.
+comparators: Every node, both channels, both consumed campaigns; no exclusions.
+metrics: Constant-run lengths, change RMS/quantiles, peer correlations, within/between-day residual variance.
+information_set: Descriptive complete fields; not causal predictions and not sensor-failure labels.
+decision: >-
+  First reproduce the parent channels exactly. Prefer a variance/dynamics successor if residual
+  variation is persistent across campaigns rather than isolated constant runs. If ambiguities
+  remain, preserve them; do not drop nodes, retune the parent criterion or admit synthesis.
+maximum_cost: One parent reproduction and four native/coarse fields, CPU minutes.
+output_json: outputs/p1r_indoor/indoor_spatial_node_audit_v1.json

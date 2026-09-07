@@ -3,7 +3,7 @@ updated_at: "2026-09-07"
 status: ACTIVE
 phase: P1R_NATIVE_SPATIAL_GENERATOR_CALIBRATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: cb15f556733ded563d4e62c96c37d1c0ed2a64c8
+head_at_state_update: 5c0867d
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -91,6 +91,10 @@ current_experiment:
     do not improve scores by discarding troublesome nodes or loosening the previous criterion.
   maximum_pilot_cost: Two consumed campaigns, 13 nodes, two channels, CPU minutes, no downloads or held values.
   next_step: Implement and test compact native-node diagnostics, run, index and self-review; then select successor.
+  design: configs/tasks/indoor_spatial_node_audit.yaml
+  command: >-
+    PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+    .venv/bin/python scripts/data/run_indoor_spatial_node_audit.py --actual
   parent_design: configs/tasks/indoor_spatial_gaussian_calibration.yaml
   source_research: >-
     GPML chapters2/4 and Genton-Kleiber2015 verified in the existing source register. Publisher
