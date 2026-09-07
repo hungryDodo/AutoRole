@@ -87,6 +87,13 @@ detection-delay metrics, and a source-free dry CLI. The real profile is developm
 selection: qualifiers remain evaluator-only and it establishes no policy, radio, energy, role,
 learner, hardware, system, health-effect or held-2024 evidence.
 
+The EPA AQS sentinel-factorial unit test crosses three pre-current reporter controls, fit-season and
+fit-month slow roles, and one ideal same-cut local-score top-two ceiling with three shared detectors.
+It locks all-node sensing, exact two-report parity, per-arm local-score compute, paired monthly onset
+metrics, action replay and a source-free dry CLI. The development matrix is a reporting/coordination
+root-cause test: ideal transport and unpaid arbitration make every arm admission-ineligible, and it
+establishes no sensing saving, radio, energy, role necessity, learner, hardware or held-2024 claim.
+
 The UWA underground-farm source unit test freezes three official cleaned-CSV identities and a
 development-only boundary. It uses injected bytes to verify atomic selective acquisition and an
 offline, non-writing default CLI; it does not parse source values or establish a task, packet,

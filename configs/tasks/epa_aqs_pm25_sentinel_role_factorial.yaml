@@ -1,0 +1,101 @@
+schema: autorole.epa_aqs_pm25_sentinel_role_factorial
+schema_version: 1
+id: epa_aqs_pm25_sentinel_role_factorial_v1
+date: 2026-09-07
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_sentinel_role_factorial_v1.json
+
+question: >-
+  Under identical all-node sensing and exact K2 reporting, do persistent calendar-conditioned
+  reporter roles improve fit-AR95 spatial-change onset detection, or is the remaining opportunity
+  available only to same-cut local-score contention?
+
+source:
+  development_boundary: configs/tasks/epa_aqs_pm25_development_boundary.yaml
+  development_boundary_sha256: f2f006b0a3186de9a8be1936b497cb65e0177bece117c18114c092a1b222de45
+  parent_profile: outputs/p1r_epa_aqs/epa_aqs_pm25_pollution_event_profile_v1.json
+  parent_profile_sha256: 9b055690a68f63f350c9bd4ecd921bac93c133d2a924ca72d46d77a18b12d741
+  held_year: 2024
+  held_values_opened: false
+  fields:
+    - {id: philadelphia_selection_2022, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2022, role: mechanism_selection}
+    - {id: philadelphia_temporal_replication_2023, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2023, role: temporal_replication}
+    - {id: chicago_cross_geometry_replication_2023, fit_deployment: chicago, fit_year: 2022, evaluation_deployment: chicago, evaluation_year: 2023, role: cross_geometry_replication}
+    - {id: minneapolis_cross_geometry_replication_2023, fit_deployment: minneapolis, fit_year: 2022, evaluation_deployment: minneapolis, evaluation_year: 2023, role: cross_geometry_replication}
+
+task:
+  label: fit_ar95_spatial_change
+  fit_label_config_reused_exactly: true
+  score_hours_require_all_nodes_current_and_previous_available: true
+  all_nodes_sense_current_value_in_every_arm: true
+  pre_current_roles_score_only_the_two_selected_reporters: true
+  current_top2_scores_all_nodes_and_accounts_for_that_compute: true
+  every_score_uses_the_same_fit_only_local_AR95_model: true
+  exactly_two_current_score_value_reports: true
+  event_label_and_unreported_values_evaluator_only: true
+  report_transport: ideal_no_loss_no_latency_task_factorization
+
+matrix:
+  selectors:
+    - fit_static_pair
+    - public_round_robin_pair
+    - receiver_uncertainty_age_pair
+    - fit_seasonal_pair
+    - fit_monthly_pair
+    - ideal_current_local_top2
+  controls: [fit_static_pair, public_round_robin_pair, receiver_uncertainty_age_pair]
+  slow_role_candidates: [fit_seasonal_pair, fit_monthly_pair]
+  fast_coordination_ceiling: ideal_current_local_top2
+  detectors: [direct_max_alert, direct_min_confirmation, fit_logistic_order_statistics]
+  action_trace_built_once_then_replayed_across_detectors: true
+  expected_rows: 72
+
+detector:
+  fit_all_pairs_not_selector_specific: true
+  order_statistic_features: [intercept, log1p_max, log1p_min, log1p_max_times_log1p_min]
+  severity_clip: 8.0
+  logistic_ridge: 0.01
+  logistic_newton_iterations: 30
+  class_balance_fit_only: true
+  extent_ridge: 0.01
+  negative_score_quantile_for_alert: 0.95
+
+statistics:
+  paired_month_bootstrap_samples: 4000
+  bootstrap_seed: 2026090701
+  minimum_onsets_per_month: 2
+  onset_detection_hours: [0, 3, 6]
+  metrics:
+    - onset_average_precision
+    - event_state_average_precision
+    - precision_recall_false_alarm_at_fit_threshold
+    - episode_detection_delay
+    - spatial_extent_RMSE
+    - role_switches_and_dwell
+    - sensing_reports_and_priority_evaluations
+
+decision:
+  selection_field: philadelphia_selection_2022
+  minimum_slow_role_relative_onset_ap_gain: 0.10
+  minimum_fast_ceiling_relative_onset_ap_gain: 0.15
+  require_positive_gain_in_all_replication_fields: true
+  minimum_positive_month_fraction: 0.6666666666666666
+  require_paired_month_bootstrap_lower_above_zero: true
+  maximum_seasonal_role_switches_per_year: 4
+  maximum_monthly_role_switches_per_year: 12
+  require_exact_sensing_and_report_parity: true
+  slow_pass_action: test_paid_slow_role_update_and_message_seam
+  fast_only_pass_action: reject_slow_role_necessity_and_test_one_paid_priority_access
+  failure_action: reject_epa_change_event_route_and_pivot_source_or_task
+
+boundaries:
+  ideal_current_top2_uses_only_each_nodes_own_current_score_but_unpaid_global_arbitration: true
+  all_node_sensing_means_no_sensing_or_energy_savings_claim: true
+  no_packet_link_latency_or_energy_result: true
+  no_role_necessity_learner_hardware_or_system_claim: true
+  no_synthetic_event_or_fault: true
+  no_2024_outcome_access: true
+
+literature_basis:
+  - {url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3291947/, consequence: Include public staggered coverage and detection delay, not only average reconstruction error.}
+  - {url: https://proceedings.mlr.press/v216/sankararaman23a.html, consequence: Keep false alarms and detection delay paired with change-detection quality.}
+  - {doi: 10.1016/j.automatica.2016.12.025, consequence: Treat fit-static and uncertainty selection as controls, not globally optimal sensor selection.}

@@ -50,6 +50,7 @@ UNIT_TESTS := \
 	tests/test_epa_aqs_pm25_two_stage.py \
 	tests/test_epa_aqs_pm25_native_recovery.py \
 	tests/test_epa_aqs_pm25_event_profile.py \
+	tests/test_epa_aqs_pm25_sentinel_factorial.py \
 	tests/test_indoor_spatial_patterns_source.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
