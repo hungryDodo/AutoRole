@@ -1,0 +1,38 @@
+schema: autorole.indoor_spatial_covariance_successor.v1
+id: indoor_spatial_covariance_successor_v1
+date: "2026-09-07"
+stage: DEVELOPMENT_ONLY_POST_AUDIT_MECHANISM_MATRIX
+parent_config: configs/tasks/indoor_spatial_gaussian_calibration.yaml
+parent_result: outputs/p1r_indoor/indoor_spatial_gaussian_calibration_v1.json
+parent_result_sha256: e2a43845e1bbcebdc029e2df60706f72d1c91936ed369f62e638337aad079a3f
+source_audit: outputs/p1r_indoor/indoor_spatial_node_audit_v1.json
+source_audit_sha256: c549b0633c605986c0ed3ccf8b8ced8ce65dee49adb106d9dbe185e388e414ac
+campaigns: [Sample00, Sample01]
+channels: [temperature_c, humidity_percent]
+held_opened: false
+question: Does a spatial covariance still help after matching persistent nodewise residual heterogeneity?
+design:
+  split: Exactly the parent raw Sample00 halves and consumed Sample01; same bins, means, scales and targets.
+  information_set: All twelve current peers condition each withheld node; not a local-deployable controller.
+  mechanisms: [rank1_heterogeneous_factor, factor_plus_spatial_residual, shrunk_empirical_covariance]
+  factor: Train-only EM with rank1 loadings and diagonal residual covariance; not identified sensor noise.
+  spatial: Replace a fraction of factor residual diagonal by Matern3/2 covariance scaled by per-node residual SD.
+  empirical: Train sample covariance shrunk toward its mean eigenvalue times identity; no coordinates.
+  selection: Sample00 second-half conditional MSE; strongest nonspatial comparator chosen before Sample01.
+  controls: Parent common/spatial arms and three fully reselected wrong-coordinate extensions.
+  fit_budget: One bounded factor fit and89 small covariance candidates per channel; same observed history.
+factor_max_iterations: 3000
+factor_tolerance: 1.0e-9
+fractions: [0.0, 0.25, 0.5, 0.75, 0.9]
+lengths_m: [1.0, 2.0, 4.0, 8.0]
+shrinkages: [0.0, 0.001, 0.01, 0.05, 0.1, 0.3, 0.5, 1.0]
+coordinate_seeds: [2026090701, 2026090702, 2026090703]
+node_coverage_range: [0.90, 0.99]
+decision: >-
+  Reuse parent paired1-/3-day block intervals. A spatial candidate requires positive lower bounds
+  versus the Sample00-selected nonspatial baseline and all coordinate controls. Each node must
+  also have nominal95 coverage within90-99%; aggregate coverage alone is insufficient. Report
+  all per-node NLL/bias/errors and failures. This stricter local guard does not change parent results.
+maximum_cost: Two consumed channels, small13-node solves, CPU minutes; no search beyond the fixed grid.
+sources: [ghahramani_hinton_factor_em_1997, sklearn_covariance_shrinkage, gpml_covariance_2006]
+output_json: outputs/p1r_indoor/indoor_spatial_covariance_successor_v1.json

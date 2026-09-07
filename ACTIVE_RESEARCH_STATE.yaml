@@ -3,7 +3,7 @@ updated_at: "2026-09-07"
 status: ACTIVE
 phase: P1R_NATIVE_SPATIAL_GENERATOR_CALIBRATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 5c0867d
+head_at_state_update: 262e302
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,29 +25,26 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: SPATIAL_PREDICTION_SIGNAL__COORDINATE_AND_LOCAL_CALIBRATION_NOT_CLOSED
-  evidence_id: autorole-p1r-indoor-spatial-gaussian-calibration-v1-20260907
-  raw: outputs/p1r_indoor/indoor_spatial_gaussian_calibration_v1.json
-  execution_commit: cb15f556733ded563d4e62c96c37d1c0ed2a64c8
-  matrix: Two channels x independent/common/spatial and three refitted coordinate controls; 5.26 seconds.
+  status: PERSISTENT_NODEWISE_VARIANCE_HETEROGENEITY__TEST_FACTOR_AND_EMPIRICAL_CONTROLS
+  evidence_id: autorole-p1r-indoor-spatial-node-audit-v1-20260907
+  raw: outputs/p1r_indoor/indoor_spatial_node_audit_v1.json
+  execution_commit: 262e302
+  matrix: Exact parent reproduction plus all13 nodes x2 channels x2 campaigns at native/coarse resolution;6.60s.
   findings:
-    - Temperature normalized MSE independent/common/spatial is 1.603602/0.142939/0.126116.
-    - Humidity normalized MSE independent/common/spatial is 1.561523/0.072278/0.068444.
-    - Spatial gains 11.77% temperature and 5.30% humidity versus common; neither passes all controls.
-    - Temperature versus one wrong-coordinate arm crosses zero with three-day blocks; humidity versus common does too.
-    - Spatial NLL is slightly worse than common for both channels despite lower point error.
-    - Temperature nodes6/13 have only 66.7%/64.9% nominal95 coverage; humidity 75.3%/70.2%.
+    - Every retained Gaussian channel result reproduced exactly; this was self-reproduction, not independent verification.
+    - Temperature peer-residual SD nodes6/13 is0.5322/0.7010C in Sample00 versus median0.1895C.
+    - Sample01 retains0.5499/0.6169C versus median0.1833C; humidity shows the same heterogeneous ordering.
+    - Node13 native five-minute-change peer correlation is only0.325/0.265 across campaigns.
+    - Cross-day variation contributes63-79% of node6/13 temperature residual variance.
+    - Sample01 hour-long constant runs are broad; nodes6/13 have none in temperature and already differed in Sample00.
   root_cause: >-
-    Global common-mode correlation accounts for most of the apparent gain versus independence.
-    Residual error and miscalibration concentrate at nodes6/13; whole-campaign spatial bias
-    accounts for only 14.0% of temperature MSE and 5.5% of humidity MSE. A mean-offset-only
-    correction is unlikely to explain all failure. Local dynamics, variance heterogeneity and
-    upstream preprocessing remain hypotheses; do not call these nodes faulty without evidence.
+    Persistent node-specific residual heterogeneity contradicts an equal-nugget explanation.
+    Broad long-flat source segments cannot alone explain why these same nodes differed in
+    both campaigns. Actual preprocessing and sensor-fault labels remain unresolved; exclude nothing.
   interpretation: >-
-    Retain the spatial signal but do not admit virtual-node synthesis. Audit native constant
-    runs, increment distributions and common-mode residuals across every node before fitting
-    a heteroscedastic or space-time successor. Preserve EPA unique-threshold access as an
-    abstract analytic baseline, not a role/system result. Continue the full distributed goal.
+    Test heterogeneous covariance and a strong coordinate-free baseline before assigning any
+    residual advantage to physical geometry. This informs justified Gaussian-field synthesis,
+    not a substitute objective or a role/system claim. Preserve all negative controls.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -65,39 +62,40 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Local residual dynamics or upstream cleaned-data artifacts explain concentrated node6/13 failures.
-    smallest_test: All-node native constant-run, increment, residual-variance and time-regime audit on Sample00/01.
+      Node-specific factor loadings and residual variance explain poor interval coverage.
+    smallest_test: Train-only rank1 Gaussian factor EM versus retained equal-nugget common/spatial models.
   - rank: 2
     hypothesis: >-
-      A heteroscedastic common-factor model explains residual structure better than isotropic distance.
-    smallest_test: After the source audit, compare fitted unequal loadings/noise with the retained common/spatial arms.
+      Native geometry adds useful residual information after matching nodewise heterogeneity.
+    smallest_test: Factor plus variance-scaled Matern residual, with identical refitted wrong-coordinate grids.
   - rank: 3
     hypothesis: >-
-      Physical spatial information lives in changes or channel coupling rather than stationary levels.
-    smallest_test: Use source-audit evidence to choose temporal innovations or PSD cross-channel covariance; no blind sweep.
+      Geometry-independent empirical covariance explains the apparent spatial advantage.
+    smallest_test: Train empirical covariance and select shrinkage on Sample00; strongest nonspatial baseline selected there.
 
 current_experiment:
-  id: indoor-spatial-native-node-audit-v1
-  stage: DEVELOPMENT_ONLY_POSTHOC_ROOT_CAUSE
-  hypothesis: Node-local variation or preprocessing, not missing global information, causes covariance failures.
+  id: indoor-spatial-covariance-successor-v1
+  stage: DEVELOPMENT_ONLY_POST_AUDIT_MECHANISM_MATRIX
+  hypothesis: Spatial geometry must add predictive value beyond heterogeneous and empirical covariance baselines.
   information_set: >-
-    Inspect only already consumed Sample00/01. All-node descriptive source statistics are
-    posthoc diagnosis, not predictions or confirmatory evidence. Exclude no node or time block.
-  primary_metrics: Native identical-run lengths, change quantiles, within-day residual variance and per-node coverage.
-  matched_baselines: Every node in both development campaigns; compare nodes6/13 without selecting a clean subset.
+    Use identical raw Sample00 halves, parent means/scales and consumed Sample01. All current
+    peers condition each withheld node; no hidden current target enters its prediction. This
+    is privileged generator diagnosis, not a legal-local selector. No rows or nodes excluded.
+  primary_metrics: Conditional normalized MSE, Gaussian NLL, nodewise95 coverage; parent paired1-/3-day intervals.
+  matched_baselines: Train-only factor and empirical covariance; retain parent common/spatial and three coordinate controls.
   decision_criterion: >-
-    Use the measured failure mode to choose one bounded heteroscedastic or temporal successor.
-    If source cleaning cannot be resolved, state that limit without declaring sensor failure;
-    do not improve scores by discarding troublesome nodes or loosening the previous criterion.
-  maximum_pilot_cost: Two consumed campaigns, 13 nodes, two channels, CPU minutes, no downloads or held values.
-  next_step: Implement and test compact native-node diagnostics, run, index and self-review; then select successor.
-  design: configs/tasks/indoor_spatial_node_audit.yaml
+    Spatial candidate requires positive lower bounds versus the Sample00-selected nonspatial
+    baseline and all coordinate controls; every node's nominal95 coverage must be90-99%.
+    Report failures and choose a temporal/channel successor from evidence, not threshold tuning.
+  maximum_pilot_cost: Two channels, one bounded EM fit and89 small covariance candidates each, CPU minutes.
+  next_step: Run the implemented matched matrix, self-review fitted noise/dynamics and update the next generator hypothesis.
+  design: configs/tasks/indoor_spatial_covariance_successor.yaml
   command: >-
     PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-    .venv/bin/python scripts/data/run_indoor_spatial_node_audit.py --actual
+    .venv/bin/python scripts/data/run_indoor_spatial_covariance_successor.py --actual
   parent_design: configs/tasks/indoor_spatial_gaussian_calibration.yaml
   source_research: >-
-    GPML chapters2/4 and Genton-Kleiber2015 verified in the existing source register. Publisher
+    Factor EM equations2,4-6 and covariance shrinkage verified in the existing source register. Publisher
     metadata reports calibrated devices, but full descriptor retrieval is unresolved: queries
     DOI10.3390/data8050082 sensor calibration/missing/interpolation; doi.org returned429 and
     www.mdpi.com/2306-5729/8/5/82 failed retrieval. Do not infer unreported preprocessing.
@@ -112,6 +110,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-node-audit-v1-20260907
   - autorole-p1r-indoor-spatial-gaussian-calibration-v1-20260907
   - autorole-p1r-epa-aqs-pm25-threshold-priority-access-v1-20260907
   - autorole-p1r-epa-aqs-pm25-sentinel-role-factorial-v1-20260907
@@ -128,7 +127,7 @@ independent_work_available:
   - Native-source spatial calibration and conditional Gaussian diagnostics.
   - Semantic-access loss/synchronization accounting after source/model validation.
 next_action: >-
-  Add the native-node diagnostic next to src/autorole/data/indoor_spatial_gaussian_calibration.py,
-  test constant-series/change/run-length behavior, execute only Sample00/01, and retain one
-  compact result in the existing index. Choose the next covariance/dynamics mechanism from
-  those observations; preserve all nodes, EPA negative evidence and held-source boundaries.
+  Execute the recorded covariance-successor command after focused checks; compare spatial
+  results with the validation-selected strong coordinate-free baseline and per-node calibration.
+  Register the result, commit/push and choose the next temporal or multichannel step from
+  the observed failure mechanism. No virtual-node synthesis or held opening is admitted yet.

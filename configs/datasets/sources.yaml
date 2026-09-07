@@ -1,4 +1,18 @@
 research_sources:
+  ghahramani_hinton_factor_em_1997:
+    title: The EM Algorithm for Mixtures of Factor Analyzers, revised1997
+    url: https://www.cs.toronto.edu/~hinton/absps/tr-96-1.pdf
+    verified: "2026-09-07"
+    supported_claim: Single-factor-analysis conditional moments and EM updates in equations2,4-6.
+    consequence: Train a rank1 factor covariance with node-specific diagonal residuals; check monotone likelihood and known-covariance recovery.
+    limitation: Use only the single-FA equations, not a mixture or novel method; temporal dependence still needs block evaluation.
+  sklearn_covariance_shrinkage:
+    title: Covariance estimation, basic shrinkage
+    url: https://scikit-learn.org/stable/modules/covariance.html
+    verified: "2026-09-07"
+    supported_claim: Convex shrinkage of empirical covariance toward scaled identity regularizes inversion.
+    consequence: Add a coordinate-free covariance baseline with shrinkage selected on Sample00; keep the same conditional evaluator.
+    limitation: Do not assert iid finite-sample or automatic Ledoit-Wolf guarantees on dependent traces; use explicit development calibration.
   gpml_regression_2006:
     title: Gaussian Processes for Machine Learning, Chapter 2
     url: https://gaussianprocess.org/gpml/chapters/RW2.pdf
