@@ -1,0 +1,96 @@
+schema: autorole.epa_aqs_pm25_threshold_priority_access
+schema_version: 1
+id: epa_aqs_pm25_threshold_priority_access_v1
+date: 2026-09-07
+output_json: outputs/p1r_epa_aqs/epa_aqs_pm25_threshold_priority_access_v1.json
+
+question: >-
+  Can local severity-threshold crossings be converted into the first two useful event reports with
+  bounded contention work, without global current-score sorting or persistent reporter roles?
+
+source:
+  development_boundary: configs/tasks/epa_aqs_pm25_development_boundary.yaml
+  development_boundary_sha256: f2f006b0a3186de9a8be1936b497cb65e0177bece117c18114c092a1b222de45
+  parent_result: outputs/p1r_epa_aqs/epa_aqs_pm25_sentinel_role_factorial_v1.json
+  parent_result_sha256: 4e9fbc5bbc690cc249780600fea782589b7fc08587dc6f1dad2caee674ea86dd
+  held_year: 2024
+  held_values_opened: false
+  fields:
+    - {id: philadelphia_selection_2022, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2022, role: mechanism_selection}
+    - {id: philadelphia_temporal_replication_2023, fit_deployment: philadelphia, fit_year: 2021, evaluation_deployment: philadelphia, evaluation_year: 2023, role: temporal_replication}
+    - {id: chicago_cross_geometry_replication_2023, fit_deployment: chicago, fit_year: 2022, evaluation_deployment: chicago, evaluation_year: 2023, role: cross_geometry_replication}
+    - {id: minneapolis_cross_geometry_replication_2023, fit_deployment: minneapolis, fit_year: 2022, evaluation_deployment: minneapolis, evaluation_year: 2023, role: cross_geometry_replication}
+
+task:
+  label: fit_ar95_spatial_change
+  local_priority: fit_normalized_absolute_AR1_residual
+  semantic_crossing_threshold: 1.0
+  field_event: at_least_two_local_threshold_crossings
+  maximum_useful_reports: 2
+  all_nodes_sense_and_compute_local_priority: true
+  score_and_value_payload_bytes: 4
+  actor_never_sees_peer_priority_or_event_label: true
+
+matrix:
+  mechanisms:
+    - threshold_unique_wn
+    - threshold_sift32_one_shot
+    - threshold_hash_w8_one_shot
+  semantic_seeds: [2026090711, 2026090712, 2026090713, 2026090714, 2026090715, 2026090716, 2026090717, 2026090718]
+  expected_rows: 96
+  parent_control: receiver_uncertainty_age_pair__fit_logistic_order_statistics
+  parent_ideal_ceiling: ideal_current_local_top2__direct_min_confirmation
+
+access:
+  public_hourly_round_start: true
+  frame_overhead_bytes: 9
+  close_winner_bitmap_payload_bytes: ceil_node_count_over_8
+  threshold_unique_wn:
+    slots: node_count
+    slot_rule: public_semantic_keyed_permutation_of_node_identity
+    collision_model: impossible_under_single_collision_domain
+  threshold_sift32_one_shot:
+    slots: 32
+    alpha: 0.8
+    slot_rule: truncated_increasing_geometric_Sift_distribution
+    adaptation: one_attempt_per_high_node_not_full_Sift_recontention
+  threshold_hash_w8_one_shot:
+    slots: 8
+    slot_rule: public_semantic_keyed_uniform_hash
+    adaptation: one_attempt_per_high_node_no_retry
+  early_close_after_two_singleton_deliveries: true
+  no_link_loss_capture_retry_queue_or_hidden_terminal_model: true
+  listener_semantics: high_node_listens_until_own_attempt_or_early_close
+  gateway_listens_every_elapsed_minislot: true
+  low_priority_nodes_sleep_after_local_score: true
+
+statistics:
+  paired_seed_month_bootstrap_samples: 4000
+  bootstrap_seed: 2026090721
+  minimum_onsets_per_month: 2
+  onset_detection_hours: [0, 3, 6]
+
+decision:
+  require_unique_onset_and_state_ap_exactly_one: true
+  minimum_randomized_fraction_of_parent_ideal_gap_recovered: 0.90
+  minimum_randomized_seeds_meeting_gap: 6
+  minimum_positive_month_fraction: 0.6666666666666666
+  require_seed_month_bootstrap_lower_above_zero: true
+  require_all_field_replications: true
+  require_same_all_node_sensing_and_compute: true
+  randomized_candidate_must_reduce_sensor_listener_minislots_vs_unique: true
+  pass_action: transfer_access_mechanism_to_physical_local_node_and_loss_seam
+  failure_action: close_epa_access_route_and_pivot_task_or_source
+
+boundaries:
+  task_and_abstract_contention_only: true
+  one_shot_Sift_variant_is_not_full_published_Sift: true
+  minislots_have_no_measured_duration_or_energy_conversion: true
+  EPA_station_geometry_is_not_an_nRF52840_radio_deployment: true
+  no_native_packet_loss_latency_or_energy_result: true
+  no_sensing_saving_role_learner_hardware_or_system_claim: true
+  no_2024_outcome_access: true
+
+literature_basis:
+  - {url: https://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-894.pdf, consequence: Compare a fixed nonuniform contention window for the first K spatially correlated event reports, but label the one-shot adaptation explicitly.}
+  - {doi: 10.3390/s110505229, consequence: Test local-score-controlled backoff for extreme event values while retaining collision and deadline work.}

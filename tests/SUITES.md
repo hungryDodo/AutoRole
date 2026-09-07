@@ -94,6 +94,14 @@ metrics, action replay and a source-free dry CLI. The development matrix is a re
 root-cause test: ideal transport and unpaid arbitration make every arm admission-ineligible, and it
 establishes no sensing saving, radio, energy, role necessity, learner, hardware or held-2024 claim.
 
+The EPA AQS threshold-priority access unit test freezes one public unique-node window and two
+one-shot randomized contention mechanisms in one shared matrix. It locks node-local threshold and
+public-key information cuts, collisions, event underfill, early close, per-node listen/frame work,
+future-prefix invariance, deterministic replay, two-way seed/month intervals and a source-free dry
+CLI. This remains an abstract single-collision-domain task/access diagnostic: minislots have no
+physical duration or energy meaning, and it establishes no EPA radio, nRF52840, role, learner,
+hardware, system or held-2024 claim.
+
 The UWA underground-farm source unit test freezes three official cleaned-CSV identities and a
 development-only boundary. It uses injected bytes to verify atomic selective acquisition and an
 offline, non-writing default CLI; it does not parse source values or establish a task, packet,
