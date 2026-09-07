@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-06T06:22:34-07:00"
+updated_at: "2026-09-07T10:39:28-07:00"
 status: ACTIVE
-phase: P1R_EPA_AQS_POLLUTION_EVENT_TASK_AUDIT
+phase: P1R_EPA_AQS_PARALLEL_SENTINEL_ROLE_FACTORIAL
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 25f82ba86c6c3c5099761ac32f58e7bc80a7c590
+head_at_state_update: f92b1d5821c38d7f3e036731885dc3fbff1dc7bf
 
 active_goal: >-
   Repeatedly evaluate results, diagnose root causes, research primary literature, revise the
@@ -12,17 +12,16 @@ active_goal: >-
   only a genuinely human-only blocker permits waiting.
 
 active_thesis: >-
-  EPA AQS now provides a cross-city root-cause boundary rather than a deployable controller. Under
-  exact two-report parity on 305 native transient-missingness events, local and receiver-prior scores
-  pass Philadelphia but fail routine Chicago and Minneapolis, while a future oracle preserves
-  20.7%-43.9% routine opportunity. Event-qualified regimes repeatedly amplify the adaptive signal.
-  Together with the earlier UK and EPA diagnostics, this rejects more threshold and active-count
-  tuning for uniform next-hour MSE, but points to a legitimate task change: detect externally defined
-  pollution episodes and reconstruct their spatial extent/onset under sparse sensing. The next step
-  first audits prevalence, persistence, spatial coherence and causal predictability using official
-  concentration guidance, fit-only change thresholds and qualifier strata; only then will several
-  distinct event mechanisms share one bounded matrix. This remains development-only and makes no
-  radio, energy, role, learner, hardware, system or held-2024 claim.
+  A formal cross-city profile selects fit-year AR95 spatial-change detection as the next development
+  task. It contains 349-522 independent episodes per field, median duration one hour, p90 duration
+  five hours and median spatial extent three nodes. A fit-selected two-node sentinel raises onset AP
+  from 0.108-0.171 using its previous score to 0.312-0.513 using current local scores, in every
+  comparable month, yet misses 85-172 episodes; an all-current ceiling has AP 1.0. WHO 24-hour
+  exceedance is too persistent for Chicago's cross-month gate and official qualifiers are unsuitable
+  ground truth. The next matrix therefore factors slow reporter responsibility from fast current
+  contention under identical all-node sensing and exact K2 reporting. This deliberately tests a
+  reporting/coordination claim before transport; it cannot yet support sensing, radio, energy, role
+  necessity, learner, hardware, system or held-2024 claims.
 
 operating_method:
   parallel_mechanisms: >-
@@ -36,27 +35,30 @@ operating_method:
     run focused validation, make a coherent local commit, push when the network permits, and continue.
 
 latest_decision:
-  status: EPA_AQS_NATIVE_TRANSIENT_RECOVERY_REJECTED__PIVOT_FROM_EVENT_TASK
+  status: EPA_AQS_EVENT_TASK_PROFILE_READY__BUILD_PARALLEL_SENTINEL_MATRIX
   evidence:
-    id: autorole-p1r-epa-aqs-pm25-native-availability-recovery-v1-20260906
-    raw: outputs/p1r_epa_aqs/epa_aqs_pm25_native_availability_recovery_v1.json
-    raw_sha256: 3be7bb75e9ccead58036d5bebe685c881e7d94365056dc539ecb7f315c1782b0
-    size_bytes: 149300
-    execution_commit: 25f82ba86c6c3c5099761ac32f58e7bc80a7c590
+    id: autorole-p1r-epa-aqs-pm25-pollution-event-profile-v1-20260907
+    raw: outputs/p1r_epa_aqs/epa_aqs_pm25_pollution_event_profile_v1.json
+    raw_sha256: 9b055690a68f63f350c9bd4ecd921bac93c133d2a924ca72d46d77a18b12d741
+    size_bytes: 20002
+    execution_commit: f92b1d5821c38d7f3e036731885dc3fbff1dc7bf
   result:
-    native_event_counts: {chicago_2023: 116, minneapolis_2023: 51, philadelphia_2022: 52, philadelphia_2023: 86}
-    local_all_valid_gain_range: [0.1034, 0.3195]
-    local_routine_gain_range: [-0.0654, 0.2937]
-    future_oracle_routine_gain_range: [0.2068, 0.4387]
-    exact_reports_per_event: 2
+    selected_task_label: fit_ar95_spatial_change
+    independent_episode_range: [349, 522]
+    median_duration_hours: 1
+    p90_duration_hours: 5
+    median_extent_nodes: 3
+    current_pair_onset_ap_range: [0.3117, 0.5134]
+    previous_pair_onset_ap_range: [0.1076, 0.1711]
+    never_detected_episode_range: [85, 172]
     interpretation: >-
-      Action-space opportunity remains, but current local/receiver scores do not transfer across
-      routine city regimes. Qualified event regimes amplify aggregate gains; task/objective mismatch,
-      not report underfill or absent opportunity, is now the leading root cause.
+      Short spatial changes are frequent and current local evidence has portable value, while static
+      sentinels leave a large coverage gap. The next root cause is slow role selection versus same-cut
+      local coordination, not another uniform-reconstruction threshold.
   boundaries:
-    - Every fallback, candidate and ceiling used the same native masks, target cells and full decoder.
-    - Exact-report arms all issued two reports; current-global and receiver-prior arms remain privileged.
-    - Only native one-hour missingness was used; no injected or long-duration fault claim follows.
+    - WHO exposure, fit-only change and official qualifier semantics were profiled separately.
+    - Qualifiers and event labels were evaluator-only; no policy saw them.
+    - This is task readiness only and did not execute a controller.
     - Only 2021-2023 development values were used; 2024 remained unopened.
     - No communication, energy, role, learner, hardware or system admission follows.
 
@@ -257,66 +259,63 @@ chirpbox_source_boundary:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      The transferable adaptive value is concentrated at externally meaningful pollution onset and
-      spatial-extent changes; uniform next-hour MSE dilutes that value and rewards static smoothness.
+      Fit-month or fit-season persistent sentinel roles capture stable spatial event structure and
+      improve onset detection over a fit-static pair without increasing sensing or reporting.
     smallest_test: >-
-      Profile three predeclared, non-overlapping labels on development years only: WHO 15 ug/m3
-      rolling-24-hour exceedance, fit-only innovation/change episodes, and official qualifier strata.
-      Report prevalence, duration, spatial extent, cross-node coherence and one-hour predictability.
+      Compare static, public round-robin, receiver-age, fit-season and fit-month K2 reporter roles in
+      one matrix with the same all-node current sensing and direct/logistic event detectors.
   - rank: 2
     hypothesis: >-
-      Event onset is predictable from causal local history and sparse peer summaries, so a matched
-      sentinel/wake policy can improve onset delay and spatial-extent error without raising normal-
-      regime sensing/report work relative to strong periodic and analytic controls.
+      Slow roles cannot track one-hour events, but an ideal local-current top-K contention rule closes
+      a substantial fraction of the AP 1.0 ceiling at the same two-report budget.
     smallest_test: >-
-      If the profile is viable, run one matrix containing periodic/static sentinels, local EWMA/CUSUM,
-      receiver covariance/change belief, a privileged current-global ceiling and a noncausal oracle;
-      use identical event splits, K2 budgets and false-alarm accounting.
+      Run the current-local top-K action in the same detector/evaluator matrix, charge all-node sensing
+      and priority evaluation explicitly, and compare it with every pre-current role policy.
   - rank: 3
     hypothesis: >-
-      If event labels are too rare, persistent, incoherent or not causally predictable, EPA AQS is a
-      poor adaptive-control source and the route should move to a native high-rate event dataset or
-      fault-recovery task rather than synthesize favorable dynamics.
+      If only the all-current arm works, the limiting factor is event observability rather than role
+      representation; continue only as distributed event reporting or move to a source with a real
+      cheap sentinel channel instead of claiming sensing savings.
     smallest_test: >-
-      Apply one task-suitability stop rule across all four field-years before implementing a policy;
-      preserve failure by label and city, then rank an external native-event/fault source using the
-      existing source register without opening any held outcome.
+      Require a robust current-contention gain across all fields. If slow policies fail, do not tune
+      their cadence; either implement one paid priority-access factor or pivot the sensing task/source.
 
 current_experiment:
-  id: epa-aqs-pm25-pollution-event-task-profile-v1
-  stage: DEVELOPMENT_ONLY_TASK_SUITABILITY_AND_CAUSAL_OPPORTUNITY
+  id: epa-aqs-pm25-sentinel-role-factorial-v1
+  stage: DEVELOPMENT_ONLY_REPORTER_ROLE_AND_FAST_CONTENTION_ROOT_CAUSE
   information_set: >-
-    Event labels are evaluator-only and defined either by an external concentration guideline or a
-    threshold fit on the fit year before windows. Causal predictability uses only prior values,
-    availability and calendar/history features; current all-node and future values remain ceilings.
-    Official qualifiers are strata, not actor features or the primary label. No 2024 value is opened.
+    All nodes sense their own current value and compute the same fit-only AR95 score. Pre-current
+    reporter-role selectors may use only public time, fit data and past requested reports. The fast
+    top-K arm may use each node's own current score but relies on ideal unpaid contention. Exactly two
+    score/value reports reach the common detector each usable hour; labels remain evaluator-only.
   controls:
-    - prevalence_duration_extent_and_city_month_distribution
-    - persistence_and_seasonal_prior_predictors
-    - fit_only_local_EWMA_and_CUSUM_change_statistics
-    - full_current_and_future_label_ceilings
+    - fit_static_onset_pair
+    - public_round_robin_pair
+    - receiver_oldest_pair
+    - direct_two_change_confirmation_and_fit_logistic_order_statistics
   candidates:
-    - WHO_15ug_m3_rolling_24h_spatial_episode
-    - fit_only_node_innovation_spatial_change_episode
-    - official_event_qualifier_stratification
+    - fit_seasonal_persistent_pair
+    - fit_monthly_persistent_pair
+    - ideal_current_local_top2_contention
   primary_metrics:
-    - episode_prevalence_count_duration_and_spatial_extent
-    - city_month_and_node_support
-    - causal_next_hour_AUPRC_recall_at_fixed_false_alarm_and_onset_delay
-    - persistence_calendar_local_history_and_global_ceiling_decomposition
-    - disagreement_between_external_threshold_change_and_qualifier_labels
+    - onset_and_event_state_average_precision
+    - precision_recall_false_alarm_at_fit_threshold
+    - episode_detection_delay_and_never_detected_count
+    - spatial_extent_error
+    - role_switches_dwell_and_per_node_report_concentration
+    - all_node_sensing_priority_compute_and_exact_K2_report_work
   maximum_pilot_cost: >-
-    One deterministic profile over the already opened 2021-2023 development rows, followed only if
-    viable by one bounded multi-mechanism K2 pilot. No sweep, synthetic event, 2024, radio or hardware.
+    One deterministic selector-by-detector matrix on the already opened fit/evaluation years. No
+    cadence, K, threshold or model sweep; no synthetic event, 2024, radio or hardware.
   expected_decision: >-
-    Proceed only with a label that has enough independent episodes in at least three field-years,
-    nontrivial spatial extent variation, positive causal lift over persistence/calendar priors and a
-    material current/future ceiling. Otherwise reject the EPA event task and move to a native event or
-    fault source; do not redefine labels after inspecting policy performance.
+    Promote a slow reporter-role policy only if it beats the strongest static/round-robin control by
+    at least 10% onset AP in Philadelphia 2022 and all three replications with positive month support,
+    without more sensing, reports or switches than its declared comparator. If only current top-K
+    passes by at least 15%, reject slow-role necessity and test one paid distributed access mechanism.
   parent_observation: >-
-    Uniform reconstruction and native transient recovery both show that gains concentrate in event-
-    qualified periods. Future action-space opportunity remains robust while current local scores fail
-    routine cross-city transfer, motivating a task audit before another selector implementation.
+    Fit-only spatial changes are short and broad enough to matter, but a static pair misses 85-172
+    episodes per field despite a large all-current ceiling. This separates temporal reporter coverage
+    from fast local coordination under one fixed label and report budget.
 
 research_basis:
   sources:
@@ -367,6 +366,8 @@ research_basis:
     - "Cosandal, Ulukus and Akar: pull-based AoII scheduling requires a joint age-state belief when transmission delay hides the current mismatch; arXiv:2411.07179. Its discrete Markov source is motivation, not an Intel model."
     - "Dutta and Singh: risk-sensitive remote-estimation scheduling accounts for higher loss moments; arXiv:2403.13898. Its single autoregressive source and observed channel state do not establish the UK-AIR policy."
     - "Adaptive Sampling and Quick Anomaly Detection in Large Networks uses network-aware exploration/exploitation under partial observation; IEEE TASE 2023, DOI 10.1109/TASE.2022.3214193. Its anomaly model and centralized topology are motivation only."
+    - "Aderohunmu et al.: staggered neighboring schedules improve temporal event coverage when adaptive sleeping can miss short events; Sensors 2012, PMCID PMC3291947. Its five-node marine deployments do not establish an EPA policy."
+    - "Sankararaman et al.: online change detection should jointly report finite-sample false-positive control and detection delay; PMLR 216 (UAI 2023). Its independent piecewise-constant-mean assumptions do not hold for EPA spatial fields."
   boundary: >-
     These works motivate testing a slow shared coordination state, local fast policies, and an
     explicit factorization ceiling before learning. They do not establish optimality or deployability
@@ -377,6 +378,7 @@ deferred_visual_demo:
   activation: After stable task, timing, accounting, and held-out performance.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-epa-aqs-pm25-pollution-event-profile-v1-20260907
   - autorole-p1r-epa-aqs-pm25-native-availability-recovery-v1-20260906
   - autorole-p1r-epa-aqs-pm25-two-stage-active-sensing-v1-20260906
   - autorole-p1r-epa-aqs-pm25-qualifier-sensitivity-v1-20260906
@@ -414,24 +416,24 @@ latest_decisive_evidence_ids:
 
 evidence_index:
   path: EXPERIMENT_INDEX.jsonl
-  expected_records_after_checkpoint: 361
-  expected_unique_contract_ids: 309
-  expected_verified_artifacts: 717
-  declared_unique_artifact_bytes: 489165705
+  expected_records_after_checkpoint: 362
+  expected_unique_contract_ids: 310
+  expected_verified_artifacts: 718
+  declared_unique_artifact_bytes: 489185707
 
 research_queries:
-  - Whether externally defined pollution episodes are frequent, spatially variable and causally predictable across cities.
-  - Whether local change statistics add information beyond persistence and calendar priors at fixed false-alarm rates.
-  - Whether a sparse event-monitoring objective preserves the repeated event-qualified gain without hiding routine costs.
+  - Whether fit-season or fit-month reporter roles improve short-event coverage across years and cities.
+  - Whether receiver-age rotation beats both static and calendar roles under exact K2 reports.
+  - Whether only same-cut local contention closes the onset gap, implying a reporting rather than role claim.
 
 hard_blockers: []
 independent_work_available:
-  - epa_aqs_pollution_event_task_profile
-  - epa_aqs_parallel_event_mechanism_matrix_if_profile_passes
+  - epa_aqs_parallel_sentinel_role_and_detector_factorial
+  - paid_priority_access_only_if_current_contention_ceiling_is_robust
   - simulator_trace_schema_after_scientific_activation
 
 next_action: >-
-  Freeze and run one development-only pollution-event task profile across the four EPA field-years.
-  Compare external rolling-24-hour exceedance, fit-only change episodes and official qualifier strata;
-  quantify independent support, spatial extent and causal versus current/future predictability before
-  implementing any policy, and keep every 2024 outcome unopened.
+  Implement and run one paired selector-by-detector matrix for the fit-AR95 spatial-change task.
+  Cross static, round-robin, receiver-age, seasonal and monthly K2 reporter roles with direct and
+  fit-logistic detectors, and include one ideal current-local top-K contention ceiling. Keep sensing
+  and report accounting explicit, run no cadence or threshold sweep, and leave 2024 unopened.
