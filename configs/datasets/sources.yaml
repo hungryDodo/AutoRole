@@ -41,6 +41,10 @@ research_sources:
     supported_claim: SectionsVI-VIII compare covariance-driven MEE and weighted-age scheduling; the experiments show one-step trace-greedy can be weaker. Equation50 gives an age-penalty index construction.
     consequence: Do not accept refresh against rotation alone; add exactK3 posterior-trace and a grouped age-error-index reference before learner or role claims.
     limitation: The main theory uses one noiseless source per slot and Wiener dynamics; SectionVII assumes diagonalA_at_least1, unlike our stableAR. StableAR_two-channel_K3 adaptations are explicitly heuristic, not covered optimality guarantees.
+    dynamics_followup_verified: "2026-09-08"
+    dynamics_followup_claim: Equation2 fixes A_to_identity and models correlated Gaussian increments without attraction to a training mean.
+    dynamics_followup_consequence: After fullVAR transfer failure, test fixed random-walk dynamics with train increment covariance under frozen schedules to isolate mean-reversion assumptions.
+    dynamics_followup_limit: Native increments are not established iid_Gaussian; this is a strong model baseline, not a new method or imported scheduling guarantee.
   li_uysal_correlated_wiener_2025:
     title: Optimal Sampling and Scheduling for Remote Fusion Estimation of Correlated Wiener Processes
     url: https://arxiv.org/pdf/2510.22288
