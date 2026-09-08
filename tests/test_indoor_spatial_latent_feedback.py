@@ -47,6 +47,14 @@ def test_cost_abort_happens_before_native_phase_matrix(monkeypatch):
     assert 'phases' not in result
 
 
+def test_calibration_requires_completed_parent_before_preparing_sources(monkeypatch):
+    config = dict(_config(), innovation_diagnostics=True, pilot_steps=512, day_block_steps=288)
+    monkeypatch.setattr(feedback, '_prepare', lambda *args: pytest.fail('must reject before prepare'))
+    with pytest.raises(ValueError, match='frozen latent feedback parent'):
+        feedback.run_latent_feedback({}, {}, {}, {}, {}, {}, {}, config, np.zeros((13, 2)),
+                                     structured_parent=_parent())
+
+
 def test_legacy_parent_metrics_and_contrasts_are_exact_replay_controls():
     row = {'action_sha256': 'a', 'work': {'reports': 3}, 'support': {'pairs': 1},
            'truncation': {'retained_steps': 27},
@@ -123,6 +131,14 @@ def test_phase_matrix_replays_legacy_and_retains_actual_two_copy_fullbank_cells(
     assert row['work'] == row['copy_conventions']['output_only']['work']
     assert row['support'] == row['copy_conventions']['output_only']['support']
     assert row['across_copy_per_arm']['fullbank_mixture']['paired']['pooled']['1']['absolute_mse_improvement'] != 0
+    diagnosed, _ = feedback._evaluate_schedule(
+        values, values, models, bank, {'a': np.ones(13), 'b': np.ones(13)}, np.ones(2), names,
+        np.zeros((13, 2)), trace, {**config, 'reporter_copy': 'state_and_output', 'innovation_diagnostics': True})
+    assert diagnosed['arms'] == legacy['arms']
+    assert diagnosed['contrasts'] == legacy['contrasts']
+    assert set(diagnosed['innovation_calibration']) == set(feedback._ARMS) - {'fullbank_mixture'}
+    for stats in diagnosed['innovation_calibration'].values():
+        assert stats['windows']['full']['joint_nis'][0]['total_dof'] == 26 * 3
 
 
 def test_sourcefree_pilot_times_all_two_roster_by_two_copy_panels_and_scales_phases(monkeypatch):

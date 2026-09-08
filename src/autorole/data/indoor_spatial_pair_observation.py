@@ -159,7 +159,8 @@ def _evaluate_schedule(values, old_values, common, bank, scales, shared, names, 
     for mode in _modes(config):
         stamp = time.perf_counter()
         results[mode] = adaptive_received(values, common, trace.actions, mode=mode, gamma=config['gamma'],
-                                         reporter_copy=config.get('reporter_copy', 'state_and_output'))
+                                         reporter_copy=config.get('reporter_copy', 'state_and_output'),
+                                         innovation_diagnostics=config.get('innovation_diagnostics', False))
         timings[mode + '_seconds'] = time.perf_counter() - stamp
         losses[mode] = (results[mode]['base'] - values[1:]) ** 2
     stamp = time.perf_counter()
@@ -190,7 +191,10 @@ def _evaluate_schedule(values, old_values, common, bank, scales, shared, names, 
             losses[reference], losses['exchangeable'], trace.actions, trace.actions, names, config)
             for reference in _MODES})
     timings['metrics_and_contrasts_seconds'] = max(0., time.perf_counter() - started - sum(timings.values()))
-    return {'arms': arms, 'contrasts': contrasts, 'action_sha256': trace.action_sha256,
+    extra = ({'innovation_calibration': {mode: results[mode]['diagnostics']['innovation_calibration']
+                                        for mode in _modes(config)}}
+             if config.get('innovation_diagnostics') else {})
+    return {'arms': arms, 'contrasts': contrasts, 'action_sha256': trace.action_sha256, **extra,
             'work': vector_work(trace.actions, channels=len(names), bytes_per_channel=4, overhead=9),
             'support': _schedule_support(trace.actions), 'timings_seconds': timings}, losses
 

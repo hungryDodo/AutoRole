@@ -51,6 +51,20 @@ def test_latent_feedback_no_source_gate_and_fixed_bounds():
             module._validate_config({**config, key: value}, **flags)
 
 
+def test_innovation_calibration_requires_fixed_instrumentation_and_source_gate():
+    module = _runner_module()
+    config, *_ = module._load_config(module.CALIBRATION_CONFIG)
+    flags = dict(pair_observation=True, roster_validation=True, structured=True, latent=True, calibration=True)
+    module._validate_config(config, **flags)
+    for key, value in [('innovation_diagnostics', False), ('pilot_steps', 128), ('day_block_steps', 12)]:
+        with pytest.raises(ValueError, match='fixed source/method'):
+            module._validate_config({**config, key: value}, **flags)
+    completed = subprocess.run([sys.executable, str(RUNNER), '--innovation-calibration'], cwd=ROOT,
+                               text=True, capture_output=True, check=True)
+    assert '"opens_source": false' in completed.stdout
+    assert '"writes_output": false' in completed.stdout
+
+
 def test_existing_output_refused_without_opening_source(tmp_path, monkeypatch):
     module = _runner_module()
     monkeypatch.setattr(module, 'ROOT', tmp_path)

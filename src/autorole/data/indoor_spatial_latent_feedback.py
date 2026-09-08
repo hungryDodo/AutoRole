@@ -35,6 +35,9 @@ def _require_design(config):
         raise ValueError('latent reporter feedback design differs from fixed bounds')
     if config.get('maximum_projection_seconds', 181) > 180:
         raise ValueError('latent reporter feedback maximum cost exceeds approved 180 seconds')
+    if config.get('innovation_diagnostics') and (config.get('pilot_steps') != 512
+            or config.get('day_block_steps') != 288):
+        raise ValueError('innovation diagnostic pilot and day bounds differ')
 
 
 def _parent_result(structured_parent):
@@ -56,7 +59,7 @@ def _copy_config(config, reporter_copy):
 
 def _pilot(common, bank, splits, scales, shared, names, positions, config, rosters):
     """Run every roster/copy cell on zeros before reading phase outcomes."""
-    requested_steps = 128
+    requested_steps = config.get('pilot_steps', 128)
     zero = np.zeros((requested_steps, len(positions), len(names)))
     started = time.perf_counter()
     retained = None
@@ -134,10 +137,15 @@ def _phase_matrix(fit_native, replication_native, names, splits, scales, bank, m
 
 
 def run_latent_feedback(fit_native, replication_native, empirical, bridge, portable_parent,
-                        factorial_parent, received_parent, config, positions, *, structured_parent):
+                        factorial_parent, received_parent, config, positions, *, structured_parent,
+                        latent_parent=None):
     """Evaluate the fixed reporter-copy matrix with an exact structured replay guard."""
     _require_design(config)
     parent = _parent_result(structured_parent)
+    calibration = config.get('innovation_diagnostics', False)
+    if calibration and (not isinstance(latent_parent, dict) or
+            latent_parent.get('result', {}).get('status') != 'LATENT_REPORTER_FEEDBACK_DEVELOPMENT_COMPLETE'):
+        raise ValueError('innovation calibration requires frozen latent feedback parent')
     prepared = _prepare(fit_native, replication_native, empirical, bridge, portable_parent,
                         factorial_parent, received_parent, config, positions)
     names, splits, scales, bank, means, shared, common = prepared
@@ -155,7 +163,18 @@ def run_latent_feedback(fit_native, replication_native, empirical, bridge, porta
                          'phases': _phase_matrix(
                              fit_native, replication_native, names, splits, scales, bank, means, shared,
                              common, config, positions, roster, parent['rosters'][key]['phases'])}
-    return {'status': 'LATENT_REPORTER_FEEDBACK_DEVELOPMENT_COMPLETE', 'rosters': matrices,
+        if calibration:
+            old = latent_parent['result']['rosters'][key]
+            assert old['label_to_physical_permutation'] == roster.tolist(), 'latent parent roster changed'
+            for phase, row in matrices[key]['phases'].items():
+                current = row['schedules'][_SCHEDULE]
+                previous = old['phases'][phase]['schedules'][_SCHEDULE]
+                for copy in _COPIES:
+                    _assert_legacy_replay(current['copy_conventions'][copy], previous['copy_conventions'][copy])
+                assert current['across_copy_per_arm'] == previous['across_copy_per_arm'], 'latent copy contrasts changed'
+    return {'status': ('RECEIVED_INNOVATION_CALIBRATION_DEVELOPMENT_COMPLETE' if calibration
+                       else 'LATENT_REPORTER_FEEDBACK_DEVELOPMENT_COMPLETE'), 'rosters': matrices,
+            **({'latent_parent_replayed_exactly': True, 'innovation_diagnostics': True} if calibration else {}),
             'predeclared_roster_seeds': list(_ROSTER_SEEDS), 'reporter_copies': list(_COPIES),
             'projected_seconds': projected, 'pilot': pilot, 'held_opened': False,
             'native_evaluation_executed': True, 'structured_parent_replayed_exactly': True,

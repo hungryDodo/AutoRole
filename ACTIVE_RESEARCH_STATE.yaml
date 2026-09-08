@@ -3,7 +3,7 @@ updated_at: "2026-09-08"
 status: ACTIVE
 phase: P1R_RECEIVED_INNOVATION_CALIBRATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 06efb97
+head_at_state_update: bbef2f8
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -77,8 +77,8 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-received-innovation-calibration-v1
-  stage: SOURCEFREE_DIAGNOSTICS_PASSED__PREDECLARE_NATIVE_CALIBRATION
-  config: Native_matrix_to_be_declared_after_diagnostic_tests;no_new_native_run_yet.
+  stage: NATIVE_CALIBRATION_PREDECLARED__VALIDATE_AND_RUN
+  config: configs/tasks/indoor_spatial_received_innovation_calibration.yaml
   hypothesis: Statistically_misspecified_received_residuals_identify_why_scalar_and_fullQ_updates_fail.
   information_set: Preassimilation_innovation_S_and_received_mask_only;no_unreported_or_future_values.
   mechanism: >-
@@ -91,8 +91,8 @@ current_experiment:
     First test exact lag denominators,masked-input invariance,permutation,and correctly specified
     versus colored synthetic diagnostics. Native analysis will be exploratory,not a new tuned
     predictor. Whiteness is not sufficient for task-quality,Gaussian-field fidelity or role value.
-  maximum_pilot_cost: Sourcefree_unit_checks_now;native_CPU1_projection180s_must_be_predeclared_before_quality_replay.
-  next_step: Predeclare_native_calibration_replay_with_same_rosters_and_filters;retain_legacy_parent_metrics;pilot_projection180s.
+  maximum_pilot_cost: CPU1;sourcefree512step_pilot_all_rosters_copies_before_native;projection180s;no_sweep.
+  next_step: Run_sourcegated_innovation_calibration_from_validated_clean_commit;preserve_latent_parent_numeric_replay.
   method_boundary: Preprint_coloring_dynamics_only_motivates_diagnostics;LTI_theorem_not_imported_to_timevarying_masks.
   deployment_boundary: Dense_centralized_N13_diagnostic;no_local_int8_radio_energy_or_role_necessity_claim.
 
@@ -138,7 +138,7 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Wire optional innovation_calibration into the existing evaluator under a new predeclared
-  native config;compare same filters/rosters/copy conventions and require latent-feedback parent
-  numeric replay. Run zero-field cost projection before native diagnostics and retain all node,
-  channel and wall-lag counts. Do not open Sample02-05 or EPA2024. Weekly ZIP is fixed cutoff401.
+  After focused validation and commit run OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+  OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python
+  scripts/data/run_indoor_spatial_received_covariance.py --innovation-calibration --allow-source-check.
+  Analyze all node/channel/wall-lag support;do not open Sample02-05 or EPA2024.

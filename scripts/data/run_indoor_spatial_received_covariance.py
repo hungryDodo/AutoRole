@@ -20,6 +20,7 @@ PAIR_OBSERVATION_CONFIG = ROOT / 'configs/tasks/indoor_spatial_pair_observation.
 PAIR_ROSTER_CONFIG = ROOT / 'configs/tasks/indoor_spatial_pair_roster_validation.yaml'
 STRUCTURED_CONFIG = ROOT / 'configs/tasks/indoor_spatial_structured_correlation.yaml'
 LATENT_CONFIG = ROOT / 'configs/tasks/indoor_spatial_latent_feedback.yaml'
+CALIBRATION_CONFIG = ROOT / 'configs/tasks/indoor_spatial_received_innovation_calibration.yaml'
 
 
 def _sha(path: Path) -> str:
@@ -55,7 +56,8 @@ def _load_config(config_path: Path = CONFIG):
 
 
 def _validate_config(config: dict, *, trajectory_cross: bool = False, pair_observation: bool = False,
-                     roster_validation: bool = False, structured: bool = False, latent: bool = False) -> None:
+                     roster_validation: bool = False, structured: bool = False, latent: bool = False,
+                     calibration: bool = False) -> None:
     if (config['campaigns'] != ['Sample00', 'Sample01'] or config['held_opened'] is not False
             or config['channels'] != ['temperature_c', 'humidity_percent']
             or config['reports_per_step'] != 3
@@ -69,6 +71,8 @@ def _validate_config(config: dict, *, trajectory_cross: bool = False, pair_obser
                 'diagonal_full__correlation_variance', 'diagonal_full__correlation_full'])
             or (trajectory_cross and config.get('time_cut') != 'Q_t_minus_1')
             or (latent and config.get('reporter_copies') != ['state_and_output', 'output_only'])
+            or (calibration and (config.get('innovation_diagnostics') is not True
+                or config.get('pilot_steps') != 512 or config.get('day_block_steps') != 288))
             or (pair_observation and (config.get('schedules') !=
                 (['pair_balanced_13'] if latent else ['pair_balanced_13', 'adjacent_balanced_13'])
                 or config.get('cycle_steps') != 26 or config.get('node_count') != 13
@@ -109,19 +113,23 @@ def main(argv: list[str] | None = None) -> int:
                       help='test an exchangeable received-only correlation update against frozen roster controls')
     mode.add_argument('--latent-feedback', action='store_true',
                       help='compare posterior recurrence versus reporter-overwritten state on retained rosters')
+    mode.add_argument('--innovation-calibration', action='store_true',
+                      help='observe received residual calibration while exactly replaying the latent-feedback parent')
     args = parser.parse_args(argv)
     sys.path.insert(0, str(ROOT / 'src'))
-    roster_mode = args.pair_roster_validation or args.structured_correlation or args.latent_feedback
+    latent_mode = args.latent_feedback or args.innovation_calibration
+    roster_mode = args.pair_roster_validation or args.structured_correlation or latent_mode
     pair_mode = args.pair_observation or roster_mode
-    selected_config = (LATENT_CONFIG if args.latent_feedback else
+    selected_config = (CALIBRATION_CONFIG if args.innovation_calibration else
+                       LATENT_CONFIG if args.latent_feedback else
                        STRUCTURED_CONFIG if args.structured_correlation else
                        PAIR_ROSTER_CONFIG if args.pair_roster_validation else
                        PAIR_OBSERVATION_CONFIG if args.pair_observation else
                        TRAJECTORY_CROSS_CONFIG if args.trajectory_cross else CONFIG)
     config, base_path, base_bytes, overlay_bytes = _load_config(selected_config)
     _validate_config(config, trajectory_cross=args.trajectory_cross, pair_observation=pair_mode,
-                     roster_validation=roster_mode, structured=args.structured_correlation or args.latent_feedback,
-                     latent=args.latent_feedback)
+                     roster_validation=roster_mode, structured=args.structured_correlation or latent_mode,
+                     latent=latent_mode, calibration=args.innovation_calibration)
     if not args.allow_source_check:
         print(json.dumps({'ready': True, 'opens_source': False, 'writes_output': False,
                           'held_opened': False, 'requires': '--allow-source-check'}, sort_keys=True))
@@ -139,8 +147,10 @@ def main(argv: list[str] | None = None) -> int:
         prefixes += ('observation_parent',)
     if args.structured_correlation:
         prefixes += ('roster_parent',)
-    if args.latent_feedback:
+    if latent_mode:
         prefixes += ('structured_parent',)
+    if args.innovation_calibration:
+        prefixes += ('latent_parent',)
     for prefix in prefixes:
         parents[prefix], provenance[prefix] = _load_bound_result(config, prefix)
     if parents['factorial_parent']['result'].get('status') != 'COVARIANCE_FACTORIAL_DEVELOPMENT_COMPLETE':
@@ -150,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
     started = time.perf_counter()
     import numpy as np
     from autorole.data.indoor_spatial_patterns_loader import load_development_campaign
-    if args.latent_feedback:
+    if latent_mode:
         from autorole.data.indoor_spatial_latent_feedback import run_latent_feedback
     elif roster_mode:
         from autorole.data.indoor_spatial_pair_observation import run_pair_roster_validation
@@ -168,10 +178,10 @@ def main(argv: list[str] | None = None) -> int:
     np.testing.assert_array_equal(fit.positions_m, replication.positions_m)
     values = {name: getattr(fit, name) for name in config['channels']}
     replay_values = {name: getattr(replication, name) for name in config['channels']}
-    if args.latent_feedback:
+    if latent_mode:
         result = run_latent_feedback(values, replay_values, parents['parent'], parents['bridge'],
             parents['portable_parent'], parents['factorial_parent'], parents['received_parent'], config, fit.positions_m,
-            structured_parent=parents['structured_parent'])
+            structured_parent=parents['structured_parent'], latent_parent=parents.get('latent_parent'))
     elif roster_mode:
         result = run_pair_roster_validation(values, replay_values, parents['parent'], parents['bridge'],
             parents['portable_parent'], parents['factorial_parent'], parents['received_parent'], config, fit.positions_m,
