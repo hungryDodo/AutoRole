@@ -3,7 +3,7 @@ updated_at: "2026-09-08"
 status: ACTIVE
 phase: P1R_SHARED_MASK_CONDITIONED_DECODER
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 400e60a9a431d0f755edc7bd62e0aec1671f9e32
+head_at_state_update: 41f7ef4e63fe9f6c9211615c2cc116f32901dd48
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,26 +25,26 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: PREDICTIVE_RISK_ADDS_NO_ROBUST_VALUE__MOVE_TO_MASK_CONDITIONED_DECODER
-  evidence_id: autorole-p1r-indoor-spatial-predictive-risk-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_predictive_risk_v1.json
-  execution_commit: 400e60a9a431d0f755edc7bd62e0aec1671f9e32
-  matrix: 672fixed_history_probes;286all_and66reserved_subsets;full_vs_within_predictive_moments;17.644s.
+  status: SHARED_RESIDUAL_SELECTION_GAIN_DOES_NOT_TRANSFER__AUDIT_FIT_AND_ALIGNMENT
+  evidence_id: autorole-p1r-indoor-spatial-shared-residual-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_shared_residual_v1.json
+  execution_commit: 41f7ef4e63fe9f6c9211615c2cc116f32901dd48
+  matrix: linear_nonlinear_no_current;two_paired_seeds;200updates;two_fixed_schedules;35.762s_CPU.
   findings:
-    - All-bin parent and original six-method probe actions/losses reproduced exactly.
-    - Reserved predictive-full gains1.910%/19.883%;3day intervals[-0.000655,0.001046]/[0.001049,0.003137];firstphasefails.
-    - Unrestricted gains11.594%/31.952%but no reliable improvement over nominalcovariance;do not promote after its rollout failure.
-    - Full_vs_within reserved gains1.175%/-1.367%;both intervals crosszero;no proven disagreement benefit.
-    - Mean reserved subset-risk Pearson0.24163/0.41016;predicted risk exceeds actual on both channels and phases.
-    - Algebra exactness and hidden-value isolation do not establish native predictive calibration.
+    - Frozen uniform parent losses and action masks reproduce exactly;zero residual is exact parent.
+    - Selection-selected nonlinear gains9.722%/-1.949%on legacycoverage;replication3day interval crosseszero.
+    - Linear gains8.285%/3.059%;replication interval crosseszero;do not reselect after replication.
+    - Nonlinear versus no_current gains-0.030%/1.741%;only replication current-content benefit is supported.
+    - No_current removes residual content only;all arms retain current reports in frozen decoder.
+    - Six saved models support exact replay;200update minibatch curves do not establish convergence.
   root_cause: >-
-    Better bookkeeping of fixed Gaussian-mixture risk does not supply a better practical
-    selector. Current evidence points to conditional-model and task-loss mismatch rather
-    than a missing variance term alone. Do not repeat heuristic risk/weight sweeps.
+    The selected shared residual fails to transfer despite selection improvement. Determine
+    training fit, signed correction alignment and feature shift before blaming model capacity,
+    increasing optimization, or attributing the gain to current-message collaboration.
   interpretation: >-
-    Keep the strong uniform ensemble and frozen schedules. Directly learn reconstruction
-    from legal received subsets and history,with matched no-current-message and linear
-    controls. Any improvement is decoder evidence first,not role or scheduling headroom.
+    Keep the strong uniform ensemble and frozen schedules. Diagnose saved models without
+    optimization or a new evaluation boundary. This is exploratory centralized decoding,
+    not evidence of a shared local int8 actor, role necessity or scheduling headroom.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -74,40 +74,23 @@ ranked_hypotheses:
     consequence: Avoid expensive acquisition training on an unvalidated likelihood.
 
 current_experiment:
-  id: indoor-spatial-shared-residual-decoder-v1
-  stage: DEVELOPMENT_ONLY_FIXED_SCHEDULE_LEARNING
-  hypothesis: Learn the conditional correction directly from observed masks and delivered values instead of changing Gaussian risk scores.
-  information_set: >-
-    Same native13LAB1 nodes,twochannels,Sample00outertrain/selection and consumedSample01.
-    Train normalization,experts and residual weights on outertrain only. Fit on three
-    predefined train traces:legacycoverage,rotation,seededrandomK3. At each step use
-    receiver pre-receipt expert states,delivery age,known coordinates and only the K3
-    actually received vectors. Unselected full values are training labels/evaluator-only.
-    Never input true unselected history,current values,future values or hindsight choices.
-  architecture: >-
-    Shared pair-message and node-update weights;permutation-invariant aggregation of
-    observed messages with explicit masks and relative physical positions,no node-ID
-    embedding. Add a learned residual to the unchanged uniform received-only decoder;
-    zero residual must reproduce the parent. This remains a centralized teacher-side
-    diagnostic retaining six filters,not yet a local int8 runtime or radio realization.
-  primary_metrics: Full/unreported/perchannel_MSE,physical_RMSE,paired1/3day_intervals,training_curve,parameter_count_and_host_compute.
-  matched_baselines: Frozen_uniform_ensemble;shared_linear_residual;shared_nonlinear_residual;matched_no_current_message_nonlinear_control.
+  id: indoor-spatial-residual-audit-v1
+  stage: DEVELOPMENT_ONLY_POSTHOC_RESTORATION_AND_ALIGNMENT
+  hypothesis: Selection gain fails to transfer through correction bias or feature shift;training convergence remains unproven.
+  information_set: Same train and consumed selection/replication fields;restore saved models,no new optimization or held data.
+  primary_metrics: Fulltrain_final_residual_error,feature_mean_and_outside_train1_99_fraction,signed_alignment,correction_energy,bias.
+  matched_baselines: Exact saved linear/nonlinear/no_current models and unchanged uniform baseline;legacycoverage eval and allthree trainmasks.
   decision_criterion: >-
-    Fixed training budget,two paired seeds. Choose linear or nonlinear candidate using
-    Sample00selection pooledMSE averaged over seeds,then freeze for consumedSample01.
-    Require positive3day candidate_vs_parent gains on both phases and report per-seed
-    failures. Claim message-dependent improvement only if nonlinear_vs_no-current
-    contrasts support it. Evaluate unchanged legacycoverage and nominalcoverage traces;
-    decoder improvements alone do not establish action headroom. Do not alter evaluator.
-  maximum_pilot_cost: 20update_costpilot;200optimizer_updates_per_arm_and_seed;batch128;hidden32;no_sweep;projected_matrix_below300s_before_scale.
-  next_step: Implemented received-feature stream and residual models;verify focused invariants then execute the cost pilot and native matrix from a clean commit.
-  design: configs/tasks/indoor_spatial_shared_residual.yaml
-  parent_design: configs/tasks/indoor_spatial_ensemble_schedule.yaml
-  source_research: >-
-    BRITS4.1/4.3 forward RITS separates history and current feature regression;GRINeq7-10
-    refines history using neighbor messages;EDDIeq5 encodes arbitrary observed sets.
-    Exclude backward smoothing from online evidence. Preserve complete information and
-    compute accounting;no faithful reproduction or novelty claim for this small adaptation.
+    Require exact saved eval reproduction and gain identity2E[target_residual*correction]
+    minusE[correction_squared]. Quantify input and signed-alignment shifts without
+    interpreting correlation as causal proof. Do not fit a correction scale on inspected
+    eval data. Use the diagnosis to choose a bounded optimization or representation
+    intervention;do not claim no learnable headroom from200updates.
+  maximum_pilot_cost: No_optimization;three_train_and_two_eval_featurepasses;at_most300seconds.
+  next_step: Run focused restore_and_identity checks,commit,and execute the diagnostic.
+  design: configs/tasks/indoor_spatial_residual_audit.yaml
+  parent_design: configs/tasks/indoor_spatial_shared_residual.yaml
+  source_research: Existing RITS_GRIN_EDDI references justify causal masked inputs;new study is direct attribution of the retained learning run.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -119,6 +102,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-shared-residual-v1-20260908
   - autorole-p1r-indoor-spatial-predictive-risk-v1-20260908
   - autorole-p1r-indoor-spatial-ensemble-schedule-v1-20260908
   - autorole-p1r-indoor-spatial-cross-update-v1-20260908
@@ -157,7 +141,7 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Implement train-only shared residual decoder with explicit received masks and legal
-  history. Verify exact zero-residual parent replay and hidden/future/permutation tests.
-  Run20update cost pilot then the fixed200update paired mechanism matrix. Retain failures
-  and continue toward shared local inference,adaptive control and slow role/resource state.
+  Commit the focused-tested no-refit audit,then run
+  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --residual-audit --actual
+  with OMP/MKL/OPENBLAS_NUM_THREADS=1. Restore saved weights exactly and inspect fulltrain
+  fit,feature shift,and signed correction alignment before choosing the next intervention.

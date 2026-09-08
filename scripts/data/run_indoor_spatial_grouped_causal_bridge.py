@@ -28,6 +28,7 @@ CROSS_UPDATE_CONFIG = ROOT / 'configs/tasks/indoor_spatial_cross_update.yaml'
 ENSEMBLE_SCHEDULE_CONFIG = ROOT / 'configs/tasks/indoor_spatial_ensemble_schedule.yaml'
 PREDICTIVE_RISK_CONFIG = ROOT / 'configs/tasks/indoor_spatial_predictive_risk.yaml'
 SHARED_RESIDUAL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_shared_residual.yaml'
+RESIDUAL_AUDIT_CONFIG = ROOT / 'configs/tasks/indoor_spatial_residual_audit.yaml'
 
 
 def main() -> int:
@@ -48,13 +49,15 @@ def main() -> int:
     mode.add_argument('--ensemble-schedule', action='store_true', help='compare model-matched covariance schedules in closed loop')
     mode.add_argument('--predictive-risk', action='store_true', help='test pre-receipt expected loss of the unchanged ensemble decoder')
     mode.add_argument('--shared-residual', action='store_true', help='fit shared masked-set decoder residuals on train only')
+    mode.add_argument('--residual-audit', action='store_true', help='restore learned models and audit residual alignment without fitting')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
     dynamics_family = args.dynamics or args.random_walk
     local_family = args.local_access or args.local_guard
     counter_family = args.counterfactual or args.cross_update or args.predictive_risk
-    expert_family = args.model_weights or local_family or counter_family or args.ensemble_schedule or args.shared_residual
+    residual_family = args.shared_residual or args.residual_audit
+    expert_family = args.model_weights or local_family or counter_family or args.ensemble_schedule or residual_family
     successor = args.refresh or args.attribution or args.innovation or args.coverage or dynamics_family or expert_family
     risk_family = args.innovation or args.coverage or dynamics_family or expert_family
     config_path = (CROSS_UPDATE_CONFIG if args.cross_update else COUNTERFACTUAL_CONFIG if args.counterfactual else LOCAL_GUARD_CONFIG if args.local_guard else LOCAL_ACCESS_CONFIG if args.local_access else MODEL_WEIGHTS_CONFIG if args.model_weights else RANDOM_WALK_CONFIG if args.random_walk else DYNAMICS_CONFIG if args.dynamics else COVERAGE_CONFIG if args.coverage else INNOVATION_CONFIG if args.innovation else ATTRIBUTION_CONFIG if args.attribution
@@ -65,6 +68,8 @@ def main() -> int:
         config_path = PREDICTIVE_RISK_CONFIG
     if args.shared_residual:
         config_path = SHARED_RESIDUAL_CONFIG
+    if args.residual_audit:
+        config_path = RESIDUAL_AUDIT_CONFIG
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
@@ -75,7 +80,7 @@ def main() -> int:
                           if args.attribution else ['static', 'rotating', 'bounded_refresh'] if args.refresh else ['static', 'rotating'])
     if args.ensemble_schedule:
         expected_schedules = ['coverage_legacy', 'ensemble_exact', 'ensemble_coverage']
-    if args.shared_residual:
+    if residual_family:
         expected_schedules = ['coverage_legacy', 'ensemble_coverage']
     if (config['campaigns'] != ['Sample00', 'Sample01'] or config['held_opened'] is not False
             or config['channels'] != ['temperature_c', 'humidity_percent']
@@ -88,7 +93,7 @@ def main() -> int:
                                                                   if args.random_walk else ['legacy', 'empirical', 'var_transition', 'var_joint']))
             or (dynamics_family and config.get('dynamic_model', 'full_var1') != ('fixed_random_walk' if args.random_walk else 'full_var1'))
             or (expert_family and config['experts'] != ['diagonal', 'var', 'rw'])
-            or (args.shared_residual and (config['updates'] != 200 or config['hidden'] != 32
+            or (residual_family and (config['updates'] != 200 or config['hidden'] != 32
                 or config['batch_size'] != 128 or config['learning_rate'] != .001 or config['device'] != 'cpu'
                 or config['seeds'] != [2026090801, 2026090802] or config['mask_seed'] != 2026090803
                 or config['train_schedules'] != ['coverage', 'rotation', 'random']))
@@ -192,13 +197,21 @@ def main() -> int:
         if hashlib.sha256((ROOT / config['counterfactual_config']).read_bytes()).hexdigest() != counterfactual_parent['provenance']['config_sha256']:
             raise ValueError('retained counterfactual config changed')
     decoder_parent = None
-    if args.shared_residual:
+    if residual_family:
         decoder_bytes = (ROOT / config['decoder_parent_result']).read_bytes()
         if hashlib.sha256(decoder_bytes).hexdigest() != config['decoder_parent_result_sha256']:
             raise ValueError('retained decoder parent changed')
         decoder_parent = json.loads(decoder_bytes)
         if hashlib.sha256((ROOT / config['decoder_parent_config']).read_bytes()).hexdigest() != decoder_parent['provenance']['config_sha256']:
             raise ValueError('retained decoder parent configuration changed')
+    learned_parent = None
+    if args.residual_audit:
+        learned_bytes = (ROOT / config['learned_result']).read_bytes()
+        if hashlib.sha256(learned_bytes).hexdigest() != config['learned_result_sha256']:
+            raise ValueError('retained learned result changed')
+        learned_parent = json.loads(learned_bytes)
+        if hashlib.sha256((ROOT / config['learned_config']).read_bytes()).hexdigest() != learned_parent['provenance']['config_sha256']:
+            raise ValueError('retained learned configuration changed')
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     status = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True)
     started = time.perf_counter()
@@ -212,7 +225,11 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if args.shared_residual:
+    if args.residual_audit:
+        from autorole.data.indoor_spatial_shared_residual import audit_shared_residual
+        np.testing.assert_array_equal(train.positions_m, replication.positions_m)
+        result = audit_shared_residual(fit_values, replication_values, parent, bridge_parent, learned_parent, config, train.positions_m)
+    elif args.shared_residual:
         from autorole.data.indoor_spatial_shared_residual import run_shared_residual
         np.testing.assert_array_equal(train.positions_m, replication.positions_m)
         result = run_shared_residual(fit_values, replication_values, parent, bridge_parent, decoder_parent, config, train.positions_m)

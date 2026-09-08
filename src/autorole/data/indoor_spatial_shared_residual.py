@@ -212,3 +212,76 @@ def run_shared_residual(fit_native, replication_native, empirical, bridge, paren
         'compute_boundary': 'six_frozen_filters_plus_residual_network;no_int8_or_system_efficiency_claim',
         'interval_boundary': 'paired_time_blocks_of_mean_seed_errors;not_seed_population_uncertainty',
         'held_opened': False, 'independent_reproduction': False, 'role_or_shared_local_int8_claim': False}
+
+
+def residual_alignment(base, prediction, target, mask):
+    """Signed task-gain decomposition on unreported cells, without fitting a scale."""
+    residual, correction = (target - base)[~mask], (prediction - base)[~mask]
+    alignment = (residual * correction).mean(axis=0)
+    work = (correction ** 2).mean(axis=0)
+    improvement = (residual ** 2 - (residual - correction) ** 2).mean(axis=0)
+    np.testing.assert_allclose(improvement, 2 * alignment - work, atol=1e-12, rtol=1e-12)
+    return {'target_correction_mean': residual.mean(axis=0).tolist(),
+        'predicted_correction_mean': correction.mean(axis=0).tolist(),
+        'target_correction_mse': (residual ** 2).mean(axis=0).tolist(),
+        'correction_energy': work.tolist(), 'signed_alignment': alignment.tolist(),
+        'unreported_mse_improvement': improvement.tolist()}
+
+
+def audit_shared_residual(fit_native, replication_native, empirical, bridge, learned, config, positions):
+    """Restore final weights; distinguish fit/generalization without more optimization."""
+    torch.set_num_threads(1)
+    names = config['channels']
+    models, splits, scales, bank = prepare_expert_bank(fit_native, replication_native, empirical, bridge, config)
+    banks = [bank[n] for n in names]
+    positions = (positions - positions.mean(axis=0)) / learned['result']['coordinate_scale_m']
+    np.testing.assert_array_equal(positions, learned['result']['positions_normalized'])
+    train = np.stack([(split_and_bin(fit_native[n], config['rows_per_bin'])[0]
+        - bridge['result']['fits'][n]['train_mean']) / scales[n] for n in names], axis=-1)
+    fields = [models[n]['legacy'] for n in names]
+    traces = {'coverage': covariance_schedule(len(train), fields, count=3, policy='coverage_covariance'),
+        'rotation': grouped_schedules(len(train), [m.initial_covariance for m in fields], count=3)[0]['rotating']}
+    rng = np.random.default_rng(config['mask_seed'])
+    actions = np.zeros(train.shape[:2], dtype=bool)
+    actions[0] = True
+    for row in actions[1:]:
+        row[rng.choice(train.shape[1], 3, replace=False)] = True
+    traces['random'] = _trace(actions, 'train_random_K3')
+    if {k: t.action_sha256 for k, t in traces.items()} != learned['result']['train_trace_hashes']:
+        raise ValueError('training masks changed in audit')
+    train_views = [received_features(train, banks, t.actions) for t in traces.values()]
+    merged = {k: np.concatenate([v[k] for v in train_views]) for k in train_views[0]}
+    train_node = merged['node'].reshape(-1, merged['node'].shape[-1])
+    low, high = np.quantile(train_node, [.01, .99], axis=0)
+    cases = {'train_all_masks': (merged, np.concatenate([train[1:]] * len(traces)), None)}
+    for phase in ('selection', 'replication'):
+        x = np.stack([splits[n][phase] for n in names], axis=-1)
+        trace = covariance_schedule(len(x), fields, count=3, policy='coverage_covariance')
+        cases[phase] = (received_features(x, banks, trace.actions), x[1:], trace.actions)
+    output = {}
+    for phase, (features, target, full_mask) in cases.items():
+        node = features['node'].reshape(-1, train_node.shape[-1])
+        rows = {}
+        for arm, fits in learned['result']['fits'].items():
+            rows[arm] = []
+            for fit in fits:
+                model = SharedResidual(train_node.shape[-1], len(names), hidden=config['hidden'],
+                    nonlinear=arm != 'linear', no_current=arm == 'no_current')
+                model.load_state_dict({k: torch.tensor(v) for k, v in fit['weights'].items()})
+                prediction = residual_predictions(model.eval(), features, positions)
+                if phase != 'train_all_masks':
+                    retained = learned['result']['phases'][phase]['coverage_legacy']['arms'][arm]['per_seed_channels'][len(rows[arm])]
+                    if any(_summary((prediction[:, :, c] - target[:, :, c]) ** 2, full_mask, scales[n]) != retained[n]
+                            for c, n in enumerate(names)):
+                        raise ValueError('restored decoder predictions differ')
+                row = residual_alignment(features['base'], prediction, target, features['mask'])
+                row['seed'] = fit['seed']
+                rows[arm].append(row)
+        output[phase] = {'arms': rows, 'node_feature_mean': node.mean(axis=0).tolist(),
+            'outside_train_1_99_fraction': ((node < low) | (node > high)).mean(axis=0).tolist()}
+    return {'status': 'SHARED_RESIDUAL_RESTORATION_AND_ALIGNMENT_AUDIT_COMPLETE', 'phases': output,
+        'feature_order': 'T_diag_VAR_RW;H_diag_VAR_RW;lastdelivered_T_H;log1p_age',
+        'train_feature_1_99': [low.tolist(), high.tolist()],
+        'restored_eval_exact': True, 'training_masks_exact': True, 'new_optimization_steps': 0,
+        'scope': 'posthoc_diagnostic_not_selection_or_confirmation;no_scale_fit;convergence_not_proven',
+        'held_opened': False, 'independent_reproduction': False}
