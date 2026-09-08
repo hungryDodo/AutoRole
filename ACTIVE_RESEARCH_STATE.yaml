@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_FIXED_HISTORY_ACTION_SPACE_DIAGNOSTIC
+phase: P1R_FIXED_HISTORY_CROSS_NODE_UPDATE_ATTRIBUTION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: b74a44ed67cf73b05331f66411c7d491f22f7172
+head_at_state_update: de35189bfd70c13fd0ecba08d6088cf5bdb7f7d4
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -72,9 +72,9 @@ ranked_hypotheses:
     smallest_test: If opportunity survives, test a train-only selection-aware decoder/controller with matched actions and a fresh evaluation boundary before any headline claim.
 
 current_experiment:
-  id: indoor-spatial-fixed-history-action-space-diagnostic-v1
+  id: indoor-spatial-fixed-history-cross-update-attribution-v1
   stage: DEVELOPMENT_ONLY_SAMPLED_ONE_STEP_COUNTERFACTUAL
-  hypothesis: Remaining action opportunity and receiver-state mismatch can be isolated without changing history,decoder or source.
+  hypothesis: Current high-innovation reports cause harmful crossnode corrections under model mismatch; isolate reporter-copy-only versus full updates for identical subsets and prior.
   information_set: >-
     Same consumedSample00_selection_andSample01,K3of13,two channels; all expert parameters
     and parent coverage history fixed. Advance filter states ONLY using parent coverage reports.
@@ -93,8 +93,10 @@ current_experiment:
     and no counterfactual branch contaminates later receiver states. Diagnose opportunity
     versus scoring/information loss before choosing a learned or selection-aware successor.
   maximum_pilot_cost: Synthetic scalar/batched and history-isolation tests; short compute pilot then one consumed-source matrix at most10 CPU minutes.
-  next_step: Implement sampled subset predictions with exact scalar differential tests, then freeze the task config and execute.
-  design: configs/tasks/indoor_spatial_counterfactual.yaml
+  next_step: Add copy-only current update control and same-action propagation contrasts; verify largest receiver errors exactly minimize copy-only loss; replay original probes.
+  design: configs/tasks/indoor_spatial_cross_update.yaml
+  preceding_diagnostic: outputs/p1r_indoor/indoor_spatial_counterfactual_v1.json
+  preceding_findings: Reserved hindsight gain48.882%/57.706%positive;receiver_error_gain-35.388%/-10.161%;receiver_displacement-48.710%/-30.271%;one-step opportunity exists but proxies fail.
   parent_design: configs/tasks/indoor_spatial_local_access_guard.yaml
   source_research: >-
     Vasconcelos_Mitra2019 equation3 assumes a scheduler that sees all current measurements;
@@ -113,6 +115,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-counterfactual-v1-20260908
   - autorole-p1r-indoor-spatial-local-access-guard-v1-20260908
   - autorole-p1r-indoor-spatial-local-access-v1-20260908
   - autorole-p1r-indoor-spatial-model-identification-v1-20260908
@@ -148,7 +151,7 @@ independent_work_available:
   - Selection-aware reconstruction if genuine action opportunity remains.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Implement the fixed-history sampled subset evaluator and scalar-vs-batched tests. Freeze
-  its one config,run the bounded286/66subset diagnostic on consumed phases,and quantify
-  opportunity versus local/receiver information loss. Keep hindsight outputs separate from
-  causal teachers and learning targets; self-review,research as needed,and continue the full goal.
+  Hold sampled coverage-history priors and report subsets fixed; compare full crossnode
+  updates with reporter-copy-only current updates. Retain parent probe results exactly and
+  quantify collateral unreported error. Check copy-only receiver-error selection against
+  enumerated optimum; then decide the matched closed-loop successor without a threshold sweep.
