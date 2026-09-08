@@ -62,7 +62,7 @@ def solve_affine(z, response, mask, *, rcond):
         'seconds': time.perf_counter() - started, 'rcond': rcond, 'fit_rows': len(design)}
 
 
-def run_exact_linear(fit_native, rep_native, empirical, bridge, parents, config, positions):
+def run_exact_linear(fit_native, rep_native, empirical, bridge, parents, config, positions, mixture_parent=None):
     torch.set_num_threads(1)
     names = config['channels']
     models, splits, scales, bank = prepare_expert_bank(fit_native, rep_native, empirical, bridge, config)
@@ -96,11 +96,20 @@ def run_exact_linear(fit_native, rep_native, empirical, bridge, parents, config,
     views = [received_features(train, banks, t.actions) for t in traces.values()]
     features = {k: np.concatenate([v[k] for v in views]) for k in views[0]}
     response = np.concatenate([train[1:]] * len(views)) - features['base']
+    mask_control = mixture_parent is not None
     fits = {}
-    for arm in ('absolute', 'centered', 'centered_no_current'):
+    arms = tuple(traces) if mask_control else ('absolute', 'centered', 'centered_no_current')
+    for arm in arms:
         z = affine_features(features, positions, centered=arm != 'absolute', no_current=arm == 'centered_no_current')
-        fit = solve_affine(z, response, features['mask'], rcond=config['svd_rcond'])
-        if arm != 'centered_no_current':
+        fit_rows = slice(None)
+        if mask_control:
+            offset = list(traces).index(arm) * (len(train) - 1)
+            fit_rows = slice(offset, offset + len(train) - 1)
+        fit = solve_affine(z[fit_rows], response[fit_rows], features['mask'][fit_rows], rcond=config['svd_rcond'])
+        fit['train_loss_by_mask'] = {name: ((z[i * (len(train) - 1):(i + 1) * (len(train) - 1)] @ fit['coefficients']
+            - response[i * (len(train) - 1):(i + 1) * (len(train) - 1)]) ** 2)[~views[i]['mask']].mean(axis=0).tolist()
+            for i, name in enumerate(traces)}
+        if not mask_control and arm != 'centered_no_current':
             fit['adam_train_mse'] = [((z @ collapsed_weights(f['weights']) - response) ** 2)[~features['mask']].mean(axis=0).tolist()
                 for f in parents[arm]['result']['fits']['linear']]
             if np.any(np.asarray(fit['train_mse']) > np.asarray(fit['adam_train_mse']) + 1e-9):
@@ -120,6 +129,15 @@ def run_exact_linear(fit_native, rep_native, empirical, bridge, parents, config,
                 correction = z @ fit['coefficients']
                 correction[features['mask']] = 0
                 losses[arm] = (features['base'] + correction - x[1:]) ** 2
+            if mask_control:
+                z = affine_features(features, positions, centered=True)
+                correction = z @ mixture_parent['result']['fits']['centered']['coefficients']
+                correction[features['mask']] = 0
+                losses['mixture'] = (features['base'] + correction - x[1:]) ** 2
+                saved = mixture_parent['result']['phases'][phase][schedule]
+                if saved['action_sha256'] != trace.action_sha256 or any(
+                        _summary(losses['mixture'][:, :, c], trace.actions, scales[n]) != saved['channels']['centered'][n] for c, n in enumerate(names)):
+                    raise ValueError('saved mixture affine replay differs')
             for arm, parent in parents.items():
                 old = parent['result']['phases'][phase][schedule]
                 if trace.action_sha256 != old['action_sha256'] or any(
@@ -147,15 +165,23 @@ def run_exact_linear(fit_native, rep_native, empirical, bridge, parents, config,
                     losses[arm + '_' + method + '_adam'] = np.mean(per_seed, axis=0)
             pairs = [(a, 'uniform') for a in fits] + [(a, a + '_linear_adam') for a in ('absolute', 'centered')]
             pairs += [('centered', 'centered_no_current'), ('centered', 'centered_nonlinear_adam')]
+            if mask_control:
+                pairs = [(a, b) for a in fits for b in ('uniform', 'mixture')]
+                pairs += [('coverage', 'centered_nonlinear_adam')]
             rows[schedule] = {'channels': {a: {n: _summary(e[:, :, c], trace.actions, scales[n]) for c, n in enumerate(names)} for a, e in losses.items()},
                 'contrasts': {a + '_vs_' + b: _contrast(losses[b], losses[a], trace.actions, trace.actions, names, config) for a, b in pairs},
                 'work': vector_work(trace.actions, channels=2, bytes_per_channel=4, overhead=9), 'action_sha256': trace.action_sha256}
         phases[phase] = rows
-    robust = all(p['coverage_legacy']['contrasts']['centered_vs_uniform']['pooled']['3']['absolute_95_interval'][0] > 0 for p in phases.values())
-    return {'status': 'EXACT_AFFINE_DECODER_GAIN' if robust else 'EXACT_AFFINE_PRIMARY_GAIN_NOT_ROBUST',
+    primary = 'coverage' if mask_control else 'centered'
+    comparisons = ['uniform', 'mixture'] if mask_control else ['uniform']
+    robust = all(p['coverage_legacy']['contrasts'][primary + '_vs_' + b]['pooled']['3']['absolute_95_interval'][0] > 0
+        for p in phases.values() for b in comparisons)
+    return {'status': ('TRAIN_MASK_MATCHED_GAIN' if robust else 'TRAIN_MASK_MATCHED_PRIMARY_GAIN_NOT_ROBUST') if mask_control
+            else 'EXACT_AFFINE_DECODER_GAIN' if robust else 'EXACT_AFFINE_PRIMARY_GAIN_NOT_ROBUST',
         'fits': fits, 'phases': phases, 'pilot_seconds': pilot_seconds, 'projected_seconds': projection,
         'native_affine_max_difference': largest_difference, 'parent_replay_exact': True,
         'feature_columns': 24, 'coefficient_count': 48, 'numerical_threads': 1,
+        'training_mask_control': mask_control, 'mixture_parent_replay_exact': mask_control,
         'fit_boundary': 'train_only_SVD_fixed_cutoff;different_optimizer_same_affine_function_class;not_equal_training_compute',
         'information_boundary': 'same_received_history_and_current_K3;centralized_six_filter_teacher_not_local_int8',
         'no_current_boundary': 'linear_residual_content_only;uniform_baseline_still_consumes_current_reports',

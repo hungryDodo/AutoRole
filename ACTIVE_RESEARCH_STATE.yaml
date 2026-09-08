@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_SHARED_DECODER_OPTIMIZATION_CONTROL
+phase: P1R_SHARED_DECODER_TRAIN_HISTORY_CONTROL
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 8a4d80d99f6452df651c8fcd393fa89a9447583c
+head_at_state_update: 2df3fa48f10b17c53189595d08d1b120e22a58ee
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,26 +25,26 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: CENTERING_IMPROVES_MESSAGE_ABLATION_AND_TRANSFER__PRIMARY_GATE_NOT_MET
-  evidence_id: autorole-p1r-indoor-spatial-centered-residual-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_centered_residual_v1.json
-  execution_commit: 8a4d80d99f6452df651c8fcd393fa89a9447583c
-  matrix: three_centered_arms_two_seeds200updates_each;two_fixed_schedules;raw_controls_exact;38.947s_CPU.
+  status: AFFINE_TRAIN_OPTIMUM_WORSENS_TRANSFER__AUDIT_TRAIN_MASK_MIXTURE
+  evidence_id: autorole-p1r-indoor-spatial-exact-linear-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_exact_linear_v1.json
+  execution_commit: 2df3fa48f10b17c53189595d08d1b120e22a58ee
+  matrix: three_SVDfits24columns;177300trainingrows;two_fixed_schedules;33.252s_CPU.
   findings:
-    - Primary_nonlinear_vs_uniform12.112%/3.974%;rep3dayCI[-0.000260,0.000948]crosseszero.
-    - Centered_vs_uncentered2.647%/5.810%;selection3dayCIcrosseszero;repCI[0.000253,0.001018]positive.
-    - Centered_current_content_ablation1.747%/2.306%;both3daypositive;7of7_and19of19timeblockspositive.
-    - Alternate_ensemblecoverage_nonlinear_vs_uniform14.534%/6.917%bothpositive;do_not_replace_primary_posthoc.
-    - Allsaved_raw_models_and_masks_reproduced_exactly;training_budget_and_parameters_matched.
-    - Global_input_centering_preserves_only_residual_branch_level_invariance;no_finitehop_or_int8_claim.
+    - Native_affine_vs_neural_maxdifference3.138e-7;parent_neural_metrics_exact;no_information_change.
+    - Centered_rank24_condition130.90;stationarity3.52e-16;not_numerical_instability.
+    - Centered_trainT_H_MSE0.0118912_0.0213562_below_Adam0.0124447_0.0230455.
+    - Centered_primary_vs_uniform7.085%/-2.139%;replication_interval_crosseszero.
+    - Centered_vs_linearAdam-3.623%/-5.864%;both3dayintervals_strictlynegative.
+    - Centered_vs_nonlinearAdam-5.719%/-6.365%;bothnegative;do_not_increase_training_blindly.
   root_cause: >-
-    Level-removal improves transfer and unmasks repeatable incremental current-message value,
-    but primary baseline superiority remains uncertain. The existing factorized linear
-    control has only200Adamupdates; its optimization gap is unresolved,not a strong optimum.
+    Optimization gap exists but reducing it worsens development generalization. Mixed
+    coverage/rotation/random training histories can change the best misspecified affine
+    predictor;test mask-conditioned fit before attributing this solely to overfitting.
   interpretation: >-
-    Derive the equivalent shared affine feature map and fit train-only least squares to
-    measure the linear optimization gap before enlarging nonlinear training. Keep original
-    and centered controls and baseline;do not call a decoder gain role necessity.
+    Preserve the early-stopped neural controls and train-optimal affine negative result.
+    Separate training-history objective mismatch from conditional-model limitations.
+    No new source,local-int8,role or deployment claim is justified by these diagnostics.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -61,9 +61,9 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A substantial part of the linear reconstruction gap is unfinished optimization,not insufficient information.
-    smallest_test: Exact shared affine features equivalent to the linear message/readout model;train-only SVD least squares versus saved200update models.
-    closest_work_delta: Standard least-squares control and masked-set linear equivalence;no novelty claim.
+    hypothesis: Training history mixture mismatches the deployed reporting schedule and changes the best affine decoder.
+    smallest_test: Fit centered affine coefficients separately on coverage,rotation,random histories;replay unchangedevaluation againstmixture.
+    closest_work_delta: Train-distribution diagnostic at fixed function class;no novelty claim.
   - rank: 2
     hypothesis: Any learned gain comes from correcting temporal state bias rather than current collaboration.
     smallest_test: Capacity-matched nonlinear control removes current received-message content during both training and evaluation.
@@ -74,23 +74,22 @@ ranked_hypotheses:
     consequence: Avoid expensive acquisition training on an unvalidated likelihood.
 
 current_experiment:
-  id: indoor-spatial-exact-linear-control-v1
-  stage: DEVELOPMENT_ONLY_EQUIVALENCE_AND_TRAIN_OPTIMUM
-  hypothesis: Train-optimal affine residuals distinguish optimizer limitations from nonlinear or conditional-model limitations.
+  id: indoor-spatial-train-mask-control-v1
+  stage: DEVELOPMENT_ONLY_TRAIN_HISTORY_STRATIFICATION
+  hypothesis: The mixed training history objective mismatches evaluation coverage and causes part of the affine generalization loss.
   information_set: Same legal9node_features;mean_selected9node_features_2innovations_3relative_geometry;intercept;no hidden inputs.
-  primary_metrics: Fulltrain_fit_gap_and_stationarity_residual;channel_and_pooled_eval_MSE_paired1and3day_intervals;condition_rank.
-  matched_baselines: Saved original_and_centered_linear200update_models;unchangeduniform;centered_no_current_control;no_new_source.
+  primary_metrics: Within_and_cross_training_mask_MSE;primary_coverage_fit_vs_mixture_and_uniform;paired1and3day_intervals.
+  matched_baselines: Saved centered_mixture_affine_and_neural_controls;identical_unique_training_times_labels;individual59100_vs_mixture177300rows.
   decision_criterion: >-
-    First prove equivalent predictions to arbitrary saved linear weights on masked
-    synthetic cases and native replay. Fit three declared representations(absolute,
-    centered,centered_no_current)on sameoutertrain with fixedSVDcutoff,no ridge sweep.
-    Require finite coefficients,train loss no worse than representableAdamcontrol,and
-    explicit rank/conditioning. Separate lowertrainloss from generalization;evalpositive
-    intervals needed for any headroom claim. A numerical rank issue is diagnostic,not
-    permission to tune on replication. Keep unchangedraw_evidence and primaryschedule.
+    Predeclare coverage-fit primary;rotation/random fit controls. Keep24column centered
+    affine inputs,SVDcutoff1e-10,evaluationmasks_and_budgets. Require positive3day
+    intervals versus bothmixture anduniform onbothconsumed phases forheadroom.
+    Training rows differ because only onehistoryperrawtimeisused;this tests objective
+    and history weighting,not equaloptimizerwork. Native mixture replay must be exact.
   maximum_pilot_cost: CPU1thread;at_most24affine_features;three_small_SVDfits;pilot_projection_under300seconds.
-  next_step: Validate and commit,then run --exact-linear --actual with single numerical threads.
-  design: configs/tasks/indoor_spatial_exact_linear.yaml
+  next_step: Validate and commit,then run --train-mask-control --actual with single numerical threads.
+  design: configs/tasks/indoor_spatial_train_mask_control.yaml
+  immediate_parent: configs/tasks/indoor_spatial_exact_linear.yaml
   parent_design: configs/tasks/indoor_spatial_centered_residual.yaml
   source_research: Local_linear_composition_derivation;NumPy2.5_official_lstsq_docs_verified2026-09-08;fixed_relative_cutoff1e-10_not_eval_tuned.
 
@@ -104,6 +103,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-exact-linear-v1-20260908
   - autorole-p1r-indoor-spatial-centered-residual-v1-20260908
   - autorole-p1r-indoor-spatial-residual-audit-v1-20260908
   - autorole-p1r-indoor-spatial-shared-residual-v1-20260908
@@ -145,7 +145,7 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Validate the focused affine and replay tests,commit,then run
-  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --exact-linear --actual
-  with OMP/MKL/OPENBLAS_NUM_THREADS=1. Inspect rank,train optimization gap,and primary
-  versus uniform/neural controls before claiming headroom or scaling nonlinear learning.
+  Validate and commit the training history stratification,then run
+  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --train-mask-control --actual
+  with OMP/MKL/OPENBLAS_NUM_THREADS=1. Test whether fixed-capacity mask-matched training
+  resolves the lost generalization before increasing optimization or model complexity.

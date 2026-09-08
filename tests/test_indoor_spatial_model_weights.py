@@ -239,6 +239,13 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
     for fit in exact['fits'].values():
         assert fit['normal_equation_residual_max'] < 1e-8
     json.dumps(exact, allow_nan=False)
+    mask_matched = run_exact_linear(native, rep, empirical, bridge, {'absolute': {'result': learned}, 'centered': {'result': centered}},
+        dict(learned_config, svd_rcond=1e-10), positions, {'result': exact})
+    assert mask_matched['mixture_parent_replay_exact'] and mask_matched['training_mask_control']
+    for name, fit in mask_matched['fits'].items():
+        np.testing.assert_allclose(fit['train_mse'], fit['train_loss_by_mask'][name])
+        assert fit['fit_rows'] * 3 == exact['fits']['centered']['fit_rows']
+    json.dumps(mask_matched, allow_nan=False)
     json.dumps(audit, allow_nan=False)
     with pytest.raises(RuntimeError, match='pilot exceeds'):
         run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},
