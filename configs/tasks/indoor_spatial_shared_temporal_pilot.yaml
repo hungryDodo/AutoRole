@@ -1,0 +1,31 @@
+schema: autorole.indoor_spatial_shared_temporal_pilot.v1
+id: indoor_spatial_shared_temporal_pilot_v1
+date: "2026-09-08"
+stage: REUSED_OUTER_TRAIN_EXPLORATORY_PILOT
+campaigns: [Sample00]
+channels: [temperature_c, humidity_percent]
+held_opened: false
+raw_split: outer_first_floor_half;inner_first_floor_two_thirds;split_before_each_binning
+rows_per_bin: 30
+native_period_seconds: 10
+node_count: 13
+horizons: [1, 2, 3, 4, 6, 8]
+primary_horizons: [2, 3, 4, 6]
+day_steps: 288
+pilot_steps: 512
+maximum_projection_seconds: 60
+source_boundary: configs/tasks/indoor_spatial_patterns_transfer_boundary.yaml
+source_boundary_sha256: 59b48963fd0e32c036ac904b157d4a216bf2de0f56afe67bc8a7c7e7d0f00b39
+spectrum_parent_result: outputs/p1r_indoor/indoor_spatial_temporal_spectrum_v1.json
+spectrum_parent_result_sha256: 8d6cec857f36ce1f0b32955d1e26cfdd6cf34bd52e78f4fc0d854e62ef178bb3
+spectrum_parent_config: configs/tasks/indoor_spatial_temporal_spectrum.yaml
+hypothesis: shared_second_order_increment_dynamics_capture_drifting_short_period_structure_missing_from_RW_and_AR1
+models: [rw, shared_ar1, shared_ar2, node_ar2]
+fit: zero_intercept_OLS;common_increment_targets_d2onward;unclipped_roots_and_rank_retained
+evaluation: recursive_no_intermediate_truth;same_origins_last3_observed_values;all_node_horizon_day_errors
+primary: equal_weight_horizons2_3_4_6_MSE;physical_units_and_single_innertrain_channel_std_normalization
+promote_if: shared_AR2_stable_and_primary_MSE_strictly_below_RW_and_shared_AR1_for_both_channels
+otherwise: diagnose_node_day_horizon_failures;no_coefficient_order_threshold_or_frequency_sweep
+information_boundary: ideal_local_full_history_diagnostic;no_peer_current_values;not_sparse_receiver_or_fullbank_comparison
+claim_boundary: already_consumed_outer_training;not_fresh_validation_confirmation_role_int8_radio_or_energy_evidence
+output_json: outputs/p1r_indoor/indoor_spatial_shared_temporal_pilot_v1.json

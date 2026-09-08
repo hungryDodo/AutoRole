@@ -66,7 +66,7 @@ def test_innovation_calibration_requires_fixed_instrumentation_and_source_gate()
     assert '"writes_output": false' in completed.stdout
 
 
-@pytest.mark.parametrize('flag', ['--noise-moments', '--temporal-spectrum'])
+@pytest.mark.parametrize('flag', ['--noise-moments', '--temporal-spectrum', '--shared-temporal-pilot'])
 def test_noise_moment_gate_does_not_open_sources(flag):
     completed = subprocess.run([sys.executable, str(RUNNER), flag], cwd=ROOT,
                                text=True, capture_output=True, check=True)
@@ -180,6 +180,67 @@ def test_fullbank_loss_converts_old_channel_coordinates_to_common_coordinates():
     np.testing.assert_allclose(actual, expected)
     assert actual.shape == old_base.shape
     assert actual[0, 0, 0] != actual[0, 0, 1]
+
+
+@pytest.mark.parametrize('cost_abort', [False, True])
+def test_shared_temporal_raw_inner_split_and_cost_abort(tmp_path, monkeypatch, cost_abort):
+    import autorole.data.indoor_spatial_patterns_loader as loader
+    import autorole.data.indoor_spatial_shared_temporal as temporal
+    from autorole.data.indoor_spatial_patterns_reporting import bin_field
+    module = _runner_module()
+    for name in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS'):
+        monkeypatch.setenv(name, '1')
+    raw = np.sin(np.arange(3803)[:, None] / 30 + np.arange(13)[None, :])
+    outer, inner = 1901, 1267
+    raw[outer:] = 100000.
+    campaign = SimpleNamespace(local_timestamp_us=np.arange(3803) * 10_000_000,
+                               temperature_c=raw, humidity_percent=raw * 2)
+    opened, captured, calls = [], [], []
+    def load(name):
+        opened.append(name)
+        return campaign
+    def audit(train, evaluation, **options):
+        assert options == {'horizons': [1, 2, 3, 4, 6, 8], 'primary_horizons': [2, 3, 4, 6], 'day_steps': 288}
+        if len(calls) < 2:
+            assert train.shape == evaluation.shape == (512, 13)
+            assert np.max(np.abs(train)) <= 1 and np.max(np.abs(evaluation)) <= 1
+        else:
+            scale = len(calls) - 1
+            np.testing.assert_array_equal(train, bin_field((raw * scale)[:inner], 30))
+            np.testing.assert_array_equal(evaluation, bin_field((raw * scale)[inner:outer], 30))
+        calls.append((len(train), len(evaluation)))
+        return {'fit_rows': len(train), 'evaluation_rows': len(evaluation)}
+    monkeypatch.setattr(loader, 'load_development_campaign', load)
+    monkeypatch.setattr(temporal, 'run_shared_temporal_pilot', audit)
+    monkeypatch.setattr(module, '_inside_output', lambda path: tmp_path / 'pilot.json')
+    monkeypatch.setattr(module, '_load_bound_result', lambda *args: (
+        {'result': {'status': 'TRAIN_TEMPORAL_SPECTRUM_DEVELOPMENT_COMPLETE'}}, {}))
+    monkeypatch.setattr(module, '_exclusive_json', lambda path, value: captured.append(value))
+    if cost_abort:
+        clock = iter([0., 0., 10000., 10001.])
+        monkeypatch.setattr(module.time, 'perf_counter', lambda: next(clock))
+    assert module._shared_temporal_main(SimpleNamespace(allow_source_check=True, out=None), []) == 0
+    result = captured[0]['result']
+    assert opened == ['Sample00']
+    assert result['raw_outer_split_row'] == outer and result['raw_inner_split_row'] == inner
+    assert result['train_tail_dropped_raw_rows'] == 7
+    assert result['evaluation_tail_dropped_raw_rows'] == 4
+    assert result['native_evaluation_executed'] is (not cost_abort)
+    assert len(calls) == (2 if cost_abort else 4)
+
+
+@pytest.mark.parametrize('key,value', [('horizons', [1, 2]), ('held_opened', True),
+                                    ('campaigns', ['Sample01']), ('models', ['rw', 'shared_ar2'])])
+def test_shared_temporal_changed_design_rejected_before_source(tmp_path, monkeypatch, key, value):
+    import yaml
+    module = _runner_module()
+    config = yaml.safe_load(module.SHARED_TEMPORAL_CONFIG.read_text())
+    config[key] = value
+    path = tmp_path / 'changed.yaml'
+    path.write_text(yaml.safe_dump(config))
+    monkeypatch.setattr(module, 'SHARED_TEMPORAL_CONFIG', path)
+    with pytest.raises(ValueError, match='fixed source/method'):
+        module._shared_temporal_main(SimpleNamespace(allow_source_check=False, out=None), [])
 
 
 def test_q_statistics_keep_per_channel_node_variance_at_nondefault_day_length():

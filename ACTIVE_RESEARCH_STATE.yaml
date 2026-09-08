@@ -3,7 +3,7 @@ updated_at: "2026-09-08"
 status: ACTIVE
 phase: P1R_SHARED_TEMPORAL_DYNAMICS_PILOT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: c2a0e7c
+head_at_state_update: 94975d6
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -77,7 +77,8 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-shared-temporal-pilot-v1
-  stage: DESIGN_READY__IMPLEMENT_SOURCEFREE_TESTS_AND_TRAIN_PILOT
+  stage: PREDECLARED__VALIDATED_READY_TO_RUN
+  config: configs/tasks/indoor_spatial_shared_temporal_pilot.yaml
   hypothesis: Shared_second_order_increment_dynamics_improve_short_horizon_prediction_before_sparse_filter_integration.
   information_set: Sample00_outer_first_floor_raw_half_only;split_inner_first_two_thirds_raw_before300s_binning;remaining_inner_third_exploratory_evaluation;no_selection_replication_held.
   mechanism: >-
@@ -122,7 +123,7 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 91passed_in10.28s_source_covariance_index_hygiene;25spectrum_runner_checks_in1.30s;fresh_postresult45passed_in7.81s;counts_overlap.
+  focused_experiment_checks: 62passed_in9.71s_before_shared_temporal_pilot;recursive_forecast_raw_split_cost_abort_daily_accounting_and_index_hygiene;compile_OK.
   evidence_integrity: 405records_353config_identifiers_761local_artifacts;fresh_index_and_hygiene_checks_passed.
   innovation_checks: 81passed_in6.38s;optional_diagnostics_leave_base_Q_innovation_mask_bitwise_identical_all4modes;closedform_NIS_and_lag_support_verified.
   provenance_gap: Weekly_collection_found3_Aug31_historical_configs_unrecoverable_in_reachable_Git;raw_results_preserved;config_count_is_not_recovery_proof.
@@ -140,7 +141,6 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Implement_the_current_experiment_shared_increment_AR2_helper_and_frozen_training_pilot_config;
-  test_recursive_no_future_access_shared_node_permutation_fit_support_and_split_before_binning.
-  Reuse_training_audit_runner_source_gate_and_cost_projection;commit_then_run_source_gated_pilot.
+  Commit then run OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+  .venv/bin/python scripts/data/run_indoor_spatial_received_covariance.py --shared-temporal-pilot --allow-source-check.
   Do_not_open_Sample02-05_or_EPA2024;do_not_refit_on_consumed_replication_or_switch_global_decoder.
