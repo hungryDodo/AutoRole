@@ -91,7 +91,9 @@ current_experiment:
     banks on identical frozen masks in physical units and shared metric. Report all
     losses and changed assumptions before deciding whether to refit the shared learner.
   maximum_pilot_cost: CPU1thread;no_neural_training;bounded_small_kernel_fit_and_128step_filterpilot;under300seconds.
-  next_step: Implement_and_test_portable_bank_constructor_and_common_metric_replay;recordconfig;execute_development_matrix.
+  next_step: Focused44tests_passed_in12.93s_and_CLI_dryrun_passed;execute_fixed_portable_bank_matrix.
+  design: configs/tasks/indoor_spatial_portable_bank.yaml
+  fit_rules: Shared_population_mean_std_and_AR_clip0to.9999;zero_mean_initial_ARinnovation_RWinnovation_moments;fixed_grid_Frobenius_kernel_projection_with_analytic_amplitude;Rproxy1e-4_times_shared_ARinnovation_MSE_floor1e-8.
   immediate_parent: configs/tasks/indoor_spatial_geometry_free.yaml
   parent_design: configs/tasks/indoor_spatial_ensemble_schedule.yaml
   source_research: CiniNeurIPS2023_global_local_transfer_sections3_and7;GPML4_Matern_and_kernel_sums;registered_primary_sources.
@@ -155,8 +157,5 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Implement a portable field-bank diagnostic with pooled-channel normalization,shared
-  scalar dynamics and common/nugget versus coordinate-instantiated Matern covariance.
-  Reuse the existing kernel and received-only evaluator;test arbitrary-N/permutation
-  invariants and physical-unit baseline replay. Freeze fit rules/config before the
-  bounded development matrix. Keep LAB2Sample02-05 unopened as one evaluation.
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --portable-bank --actual

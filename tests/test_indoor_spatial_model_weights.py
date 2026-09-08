@@ -290,6 +290,16 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
             assert 'calibrated_content_contrast' in schedule
             assert schedule['arms']['nonlinear']['geometry_contrasts']['reference_replay_exact']
     json.dumps(geo, allow_nan=False)
+    from autorole.data.indoor_spatial_portable_bank import run_portable
+    portable = run_portable(native, rep, empirical, bridge, {'result': matched}, dict(config, maximum_projection_seconds=300,
+        portable_families=['independent', 'common', 'matern'],
+        portable_grid={'length_ratios': [.5, 1., 2.], 'common_weights': [0., .5, .9], 'nuggets': [.05, .2, .5, 1.]}), positions)
+    assert portable['parent_replay_exact'] and not portable['held_opened']
+    for phase in portable['phases'].values():
+        for schedule in phase.values():
+            assert len(schedule['contrasts']) == 5
+            assert all(c['reported_normalized_mse'] == 0 for arm in schedule['arms'].values() for c in arm['channels'].values())
+    json.dumps(portable, allow_nan=False)
     json.dumps(audit, allow_nan=False)
     with pytest.raises(RuntimeError, match='pilot exceeds'):
         run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},

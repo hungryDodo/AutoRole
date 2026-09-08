@@ -65,6 +65,7 @@ def main() -> int:
     mode.add_argument('--residual-calibration', action='store_true', help='compare train-only mean and worst-block correction strengths')
     mode.add_argument('--calibrated-information', action='store_true', help='attribute frozen calibrated gains to message content and geometry')
     mode.add_argument('--geometry-free', action='store_true', help='train matched residuals without coordinate inputs')
+    mode.add_argument('--portable-bank', action='store_true', help='test shared-statistics field banks under frozen matched reports')
     args = parser.parse_args()
     args.residual_regimes = args.residual_regimes or args.residual_calibration or args.calibrated_information or args.geometry_free
     sys.path.insert(0, str(ROOT / 'src'))
@@ -74,7 +75,7 @@ def main() -> int:
     counter_family = args.counterfactual or args.cross_update or args.predictive_risk
     affine_family = args.exact_linear or args.train_mask_control or args.affine_support or args.channel_control
     residual_family = args.shared_residual or args.residual_audit or args.centered_residual or affine_family or args.residual_regimes
-    expert_family = args.model_weights or local_family or counter_family or args.ensemble_schedule or residual_family
+    expert_family = args.model_weights or local_family or counter_family or args.ensemble_schedule or residual_family or args.portable_bank
     successor = args.refresh or args.attribution or args.innovation or args.coverage or dynamics_family or expert_family
     risk_family = args.innovation or args.coverage or dynamics_family or expert_family
     config_path = (CROSS_UPDATE_CONFIG if args.cross_update else COUNTERFACTUAL_CONFIG if args.counterfactual else LOCAL_GUARD_CONFIG if args.local_guard else LOCAL_ACCESS_CONFIG if args.local_access else MODEL_WEIGHTS_CONFIG if args.model_weights else RANDOM_WALK_CONFIG if args.random_walk else DYNAMICS_CONFIG if args.dynamics else COVERAGE_CONFIG if args.coverage else INNOVATION_CONFIG if args.innovation else ATTRIBUTION_CONFIG if args.attribution
@@ -105,8 +106,13 @@ def main() -> int:
         config_path = ROOT / 'configs/tasks/indoor_spatial_calibrated_information.yaml'
     if args.geometry_free:
         config_path = ROOT / 'configs/tasks/indoor_spatial_geometry_free.yaml'
+    if args.portable_bank:
+        config_path = ROOT / 'configs/tasks/indoor_spatial_portable_bank.yaml'
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
+    if args.portable_bank and (config.get('portable_families') != ['independent', 'common', 'matern']
+            or config.get('portable_grid') != {'length_ratios': [.5, 1., 2.], 'common_weights': [0., .5, .9], 'nuggets': [.05, .2, .5, 1.]}):
+        raise ValueError('portable fit design differs')
     if args.geometry_free and (config.get('geometry_free') is not True or config.get('history_centering') is not True
             or config.get('primary_arm') != 'nonlinear' or config.get('calibration_control') is not True):
         raise ValueError('geometry-free design differs')
@@ -125,7 +131,7 @@ def main() -> int:
                           if args.attribution else ['static', 'rotating', 'bounded_refresh'] if args.refresh else ['static', 'rotating'])
     if args.ensemble_schedule:
         expected_schedules = ['coverage_legacy', 'ensemble_exact', 'ensemble_coverage']
-    if residual_family:
+    if residual_family or args.portable_bank:
         expected_schedules = ['coverage_legacy', 'ensemble_coverage']
     if (config['campaigns'] != ['Sample00', 'Sample01'] or config['held_opened'] is not False
             or config['channels'] != ['temperature_c', 'humidity_percent']
@@ -251,7 +257,7 @@ def main() -> int:
         if hashlib.sha256((ROOT / config['counterfactual_config']).read_bytes()).hexdigest() != counterfactual_parent['provenance']['config_sha256']:
             raise ValueError('retained counterfactual config changed')
     decoder_parent = None
-    if residual_family:
+    if residual_family or args.portable_bank:
         decoder_bytes = (ROOT / config['decoder_parent_result']).read_bytes()
         if hashlib.sha256(decoder_bytes).hexdigest() != config['decoder_parent_result_sha256']:
             raise ValueError('retained decoder parent changed')
@@ -311,7 +317,11 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if args.geometry_free:
+    if args.portable_bank:
+        from autorole.data.indoor_spatial_portable_bank import run_portable
+        np.testing.assert_array_equal(train.positions_m, replication.positions_m)
+        result = run_portable(fit_values, replication_values, parent, bridge_parent, decoder_parent, config, train.positions_m)
+    elif args.geometry_free:
         from autorole.data.indoor_spatial_geometry_free import run_geometry_free
         np.testing.assert_array_equal(train.positions_m, replication.positions_m)
         result = run_geometry_free(fit_values, replication_values, parent, bridge_parent, decoder_parent,

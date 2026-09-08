@@ -111,7 +111,7 @@ def test_invalid_schedule_budget_is_rejected() -> None:
         grouped_schedules(10, [np.eye(3)] * 2, count=3)
 
 
-@pytest.mark.parametrize('mode', [[], ['--refresh'], ['--attribution'], ['--innovation'], ['--coverage'], ['--dynamics'], ['--random-walk'], ['--model-weights'], ['--local-access'], ['--local-guard'], ['--counterfactual'], ['--cross-update'], ['--ensemble-schedule'], ['--predictive-risk'], ['--shared-residual'], ['--residual-audit'], ['--centered-residual'], ['--exact-linear'], ['--train-mask-control'], ['--affine-support'], ['--channel-control'], ['--residual-regimes'], ['--residual-calibration'], ['--calibrated-information'], ['--geometry-free']])
+@pytest.mark.parametrize('mode', [[], ['--refresh'], ['--attribution'], ['--innovation'], ['--coverage'], ['--dynamics'], ['--random-walk'], ['--model-weights'], ['--local-access'], ['--local-guard'], ['--counterfactual'], ['--cross-update'], ['--ensemble-schedule'], ['--predictive-risk'], ['--shared-residual'], ['--residual-audit'], ['--centered-residual'], ['--exact-linear'], ['--train-mask-control'], ['--affine-support'], ['--channel-control'], ['--residual-regimes'], ['--residual-calibration'], ['--calibrated-information'], ['--geometry-free'], ['--portable-bank']])
 def test_dry_run_is_source_free_and_does_not_overwrite_output(monkeypatch, capsys, mode) -> None:
     from autorole.data import indoor_spatial_patterns_loader
     root = Path(__file__).resolve().parents[1]
