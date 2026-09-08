@@ -20,6 +20,7 @@ INNOVATION_CONFIG = ROOT / 'configs/tasks/indoor_spatial_innovation_covariance.y
 COVERAGE_CONFIG = ROOT / 'configs/tasks/indoor_spatial_coverage_control.yaml'
 DYNAMICS_CONFIG = ROOT / 'configs/tasks/indoor_spatial_crossnode_dynamics.yaml'
 RANDOM_WALK_CONFIG = ROOT / 'configs/tasks/indoor_spatial_random_walk.yaml'
+MODEL_WEIGHTS_CONFIG = ROOT / 'configs/tasks/indoor_spatial_model_identification.yaml'
 
 
 def main() -> int:
@@ -32,18 +33,19 @@ def main() -> int:
     mode.add_argument('--coverage', action='store_true', help='test cyclic coverage and diagnose native residuals')
     mode.add_argument('--dynamics', action='store_true', help='test train-only full crossnode dynamics on frozen actions')
     mode.add_argument('--random-walk', action='store_true', help='isolate mean reversion with a fixed identity transition')
+    mode.add_argument('--model-weights', action='store_true', help='test received-only identification of fixed statistical experts')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
     dynamics_family = args.dynamics or args.random_walk
-    successor = args.refresh or args.attribution or args.innovation or args.coverage or dynamics_family
-    risk_family = args.innovation or args.coverage or dynamics_family
-    config_path = (RANDOM_WALK_CONFIG if args.random_walk else DYNAMICS_CONFIG if args.dynamics else COVERAGE_CONFIG if args.coverage else INNOVATION_CONFIG if args.innovation else ATTRIBUTION_CONFIG if args.attribution
+    successor = args.refresh or args.attribution or args.innovation or args.coverage or dynamics_family or args.model_weights
+    risk_family = args.innovation or args.coverage or dynamics_family or args.model_weights
+    config_path = (MODEL_WEIGHTS_CONFIG if args.model_weights else RANDOM_WALK_CONFIG if args.random_walk else DYNAMICS_CONFIG if args.dynamics else COVERAGE_CONFIG if args.coverage else INNOVATION_CONFIG if args.innovation else ATTRIBUTION_CONFIG if args.attribution
                    else REFRESH_CONFIG if args.refresh else CONFIG)
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
-    expected_schedules = (['refresh', 'exact_legacy', 'coverage_legacy'] if dynamics_family
+    expected_schedules = (['coverage_legacy', 'refresh'] if args.model_weights else ['refresh', 'exact_legacy', 'coverage_legacy'] if dynamics_family
                           else ['refresh', 'exact_legacy', 'exact_empirical', 'age_error_index', 'coverage_legacy', 'coverage_empirical'] if args.coverage
                           else ['old_static', 'refresh', 'exact_legacy', 'exact_empirical'] if args.innovation
                           else ['old_static', 'refresh', 'nested_refresh', 'fixed_new_anchors', 'exact_covariance', 'age_error_index']
@@ -57,7 +59,9 @@ def main() -> int:
             or (risk_family and config['innovation_variants'] != (['legacy', 'empirical', 'diagonal'] if args.innovation else ['legacy', 'empirical']))
             or (dynamics_family and config['dynamic_variants'] != (['legacy', 'empirical', 'rw_transition', 'rw_joint']
                                                                   if args.random_walk else ['legacy', 'empirical', 'var_transition', 'var_joint']))
-            or (dynamics_family and config.get('dynamic_model', 'full_var1') != ('fixed_random_walk' if args.random_walk else 'full_var1'))):
+            or (dynamics_family and config.get('dynamic_model', 'full_var1') != ('fixed_random_walk' if args.random_walk else 'full_var1'))
+            or (args.model_weights and (config['experts'] != ['diagonal', 'var', 'rw']
+                or config['weight_alphas'] != [1.0, .99] or config['weight_floor'] != .001 / 3))):
         raise ValueError('only the declared consumed paired source and matrix are supported')
     if not args.actual:
         print(json.dumps({'ready': True, 'opens_source': False, 'writes_output': False,
@@ -109,13 +113,22 @@ def main() -> int:
         if hashlib.sha256((ROOT / config['innovation_config']).read_bytes()).hexdigest() != innovation_parent['provenance']['config_sha256']:
             raise ValueError('retained innovation configuration changed')
     coverage_parent = None
-    if dynamics_family:
+    if dynamics_family or args.model_weights:
         coverage_bytes = (ROOT / config['coverage_result']).read_bytes()
         if hashlib.sha256(coverage_bytes).hexdigest() != config['coverage_result_sha256']:
             raise ValueError('retained coverage result changed')
         coverage_parent = json.loads(coverage_bytes)
         if hashlib.sha256((ROOT / config['coverage_config']).read_bytes()).hexdigest() != coverage_parent['provenance']['config_sha256']:
             raise ValueError('retained coverage configuration changed')
+    expert_parents = {'diagonal': coverage_parent}
+    if args.model_weights:
+        for expert in ('var', 'rw'):
+            expert_bytes = (ROOT / config[expert + '_result']).read_bytes()
+            if hashlib.sha256(expert_bytes).hexdigest() != config[expert + '_result_sha256']:
+                raise ValueError('retained expert result changed')
+            expert_parents[expert] = json.loads(expert_bytes)
+            if hashlib.sha256((ROOT / config[expert + '_config']).read_bytes()).hexdigest() != expert_parents[expert]['provenance']['config_sha256']:
+                raise ValueError('retained expert configuration changed')
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     status = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True)
     started = time.perf_counter()
@@ -129,7 +142,10 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if dynamics_family:
+    if args.model_weights:
+        from autorole.data.indoor_spatial_model_identification import run_identification
+        result = run_identification(fit_values, replication_values, parent, bridge_parent, expert_parents, config)
+    elif dynamics_family:
         from autorole.data.indoor_spatial_crossnode_dynamics import run_dynamics
         result = run_dynamics(fit_values, replication_values, parent, bridge_parent, coverage_parent, config)
     elif args.coverage:

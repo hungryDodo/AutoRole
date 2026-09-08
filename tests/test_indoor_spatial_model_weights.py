@@ -1,0 +1,134 @@
+import numpy as np
+import pytest
+
+from autorole.data.indoor_spatial_model_weights import predictive_log_density, model_weights, mix_predictions
+from autorole.data.indoor_spatial_patterns_reporting import decode_action_trace, fit_field_model
+from autorole.data.indoor_spatial_grouped_causal_bridge import grouped_schedules
+
+
+def test_predictive_density_matches_scalar_and_correlated_gaussian():
+    assert predictive_log_density(np.array([2.]), np.array([[4.]]), np.array([4.])) == pytest.approx(
+        -.5 * (np.log(2 * np.pi * 4) + 1))
+    covariance = np.array([[2., .4], [.4, 3.]])
+    mean, value = np.array([1., -1.]), np.array([2., 2.])
+    delta = value - mean
+    expected = -.5 * (2 * np.log(2 * np.pi) + np.log(np.linalg.det(covariance)) + delta @ np.linalg.inv(covariance) @ delta)
+    assert predictive_log_density(mean, covariance, value) == pytest.approx(expected)
+    with pytest.raises(ValueError):
+        predictive_log_density(mean, -covariance, value)
+
+
+def test_weights_match_direct_update_prefix_and_permutation():
+    scores = np.random.default_rng(4).normal(size=(30, 3))
+    weights = model_weights(scores, alpha=.99, floor=.001 / 3)
+    p = np.ones(3) / 3
+    expected = []
+    for score in scores:
+        prior = p ** .99 + .001 / 3
+        p = prior * np.exp(score)
+        p /= p.sum()
+        expected.append(p.copy())
+    np.testing.assert_allclose(weights, expected)
+    np.testing.assert_array_equal(weights[:8], model_weights(scores[:8], alpha=.99, floor=.001 / 3))
+    np.testing.assert_allclose(weights[:, [2, 0, 1]], model_weights(scores[:, [2, 0, 1]], alpha=.99, floor=.001 / 3))
+    extreme = model_weights(np.array([[1e8, -1e8], [-1e8, 1e8]]), alpha=.99, floor=.001 / 2)
+    np.testing.assert_array_equal(extreme, [[1, 0], [0, 1]])
+    np.testing.assert_allclose(model_weights(np.zeros((8, 3)), alpha=1, floor=.001 / 3), 1 / 3)
+
+
+def test_diagnostics_preserve_parent_outputs_and_exclude_hidden_values():
+    rng = np.random.default_rng(12)
+    m = fit_field_model(rng.normal(size=(200, 5)))
+    trace = grouped_schedules(30, [m.initial_covariance], count=3)[0]['rotating']
+    source = rng.normal(size=(30, 5))
+    kwargs = dict(block_steps=10, retain_squared_error=True, retain_posterior_variance=True)
+    old = decode_action_trace(source, m, trace, 'full_received', **kwargs)
+    new = decode_action_trace(source, m, trace, 'full_received', retain_predictive_diagnostics=True, **kwargs)
+    assert old.summary == new.summary
+    np.testing.assert_array_equal(old.squared_error, new.squared_error)
+    np.testing.assert_array_equal(old.posterior_variance, new.posterior_variance)
+    np.testing.assert_allclose((new.predictions - source[1:]) ** 2, new.squared_error)
+    assert not new.predictions.flags.writeable and not new.received_log_density.flags.writeable
+    corrupted = source.copy()
+    corrupted[~trace.actions] += 100
+    other = decode_action_trace(corrupted, m, trace, 'full_received', retain_predictive_diagnostics=True, **kwargs)
+    np.testing.assert_array_equal(new.predictions, other.predictions)
+    np.testing.assert_array_equal(new.received_log_density, other.received_log_density)
+    selected = np.flatnonzero(trace.actions[1])
+    p = m.predict_covariance(m.initial_covariance, diagonal=False)
+    expected = predictive_log_density(m.predict_mean(source[0])[selected],
+        p[np.ix_(selected, selected)] + np.diag(m.measurement_variance[selected]), source[1, selected])
+    assert new.received_log_density[0] == expected
+    assert old.predictions is old.received_log_density is None
+
+
+def test_mixture_averages_predictions_not_squared_losses():
+    predictions = np.array([[[1., 3.], [4., 8.]]])
+    weights = np.array([[.25, .75]])
+    np.testing.assert_allclose(mix_predictions(predictions, weights), [[2.5, 7]])
+    with pytest.raises(ValueError):
+        mix_predictions(predictions, weights * 2)
+
+
+def test_small_model_identification_matrix_preserves_parents_and_cost_boundary():
+    import json
+    from autorole.data.indoor_spatial_crossnode_dynamics import fit_crossnode_model, fit_random_walk_model
+    from autorole.data.indoor_spatial_bounded_refresh import refresh_trace
+    from autorole.data.indoor_spatial_grouped_causal_bridge import _summary, run_bridge
+    from autorole.data.indoor_spatial_innovation_covariance import prepare_fields, risk_summary
+    from autorole.data.indoor_spatial_schedule_controls import covariance_schedule
+    from autorole.data.indoor_spatial_model_identification import run_identification
+    rng = np.random.default_rng(35)
+    names = ['temperature_c', 'humidity_percent']
+    native, rep = {}, {}
+    for name in names:
+        x = rng.normal(size=(500, 7))
+        for t in range(1, len(x)):
+            x[t] += .5 * x[t - 1] + .15 * np.roll(x[t - 1], 1)
+        native[name], rep[name] = x[:400], x[400:]
+    empirical = {'channels': {n: {'train_mean': native[n][:200].mean(axis=0).tolist(),
+        'train_scale': native[n][:200].std(axis=0).tolist(),
+        'models': {'empirical': {'fit': {'covariance': (np.eye(7) + .2).tolist()}}}} for n in names}}
+    config = {'channels': names, 'rows_per_bin': 1, 'reports_per_step': 3, 'temporal_shrinkage': .15,
+              'day_block_steps': 10, 'block_days': [1, 3], 'bootstrap_samples': 20, 'bootstrap_seed': 8,
+              'maximum_filter_projection_seconds': 300, 'bytes_per_channel': 4, 'packet_overhead_bytes': 9}
+    bridge = {'result': run_bridge(native, rep, empirical, config)}
+    models, splits, scales, _, covariances = prepare_fields(native, rep, empirical, bridge, config)
+    bank = {}
+    for name in names:
+        base = models[name]['empirical']
+        train = (native[name][:200] - empirical['channels'][name]['train_mean']) / scales[name]
+        bank[name] = {'diagonal': base, 'var': fit_crossnode_model(train, base)[0], 'rw': fit_random_walk_model(train, base)[0]}
+    parents = {expert: {'result': {'phases': {}}} for expert in ('diagonal', 'var', 'rw')}
+    for phase in ('selection', 'replication'):
+        steps = len(splits[names[0]][phase])
+        traces = {'coverage_legacy': covariance_schedule(steps, [models[n]['legacy'] for n in names], count=3, policy='coverage_covariance'),
+                  'refresh': refresh_trace(steps, covariances, anchor_count=2)[0]}
+        for expert, parent in parents.items():
+            arms = {}
+            for arm, trace in traces.items():
+                channels = {}
+                for name in names:
+                    model = bank[name][expert]
+                    d = decode_action_trace(splits[name][phase], model, trace, 'full_received', block_steps=10,
+                                            retain_squared_error=True, retain_posterior_variance=True)
+                    key = {'diagonal': 'empirical', 'var': 'var_joint', 'rw': 'rw_joint'}[expert]
+                    channels[name] = {key: {'loss': _summary(d.squared_error, trace.actions, scales[name]),
+                        'risk': risk_summary(d.squared_error, d.posterior_variance, trace.actions, model.measurement_variance)}}
+                arms[arm] = {'channels': channels, 'action_sha256': trace.action_sha256}
+            parent['result']['phases'][phase] = {'arms': arms}
+    result = run_identification(native, rep, empirical, bridge, parents, config)
+    assert result['parents_reproduced_exactly'] and result['held_opened'] is False
+    assert result['compute_boundary']['filters_per_channel_mixture'] == 3
+    assert result['compute_boundary']['filters_per_channel_static'] == 1
+    for phase in result['phases'].values():
+        for arm in phase['arms'].values():
+            assert len(arm['contrasts']) == 4
+            for channel in arm['channels'].values():
+                assert all(v['reported_normalized_mse'] == 0 for v in channel['variants'].values())
+                for summary in channel['weights'].values():
+                    assert sum(summary['mean_weights']) == pytest.approx(1)
+    json.dumps(result, allow_nan=False)
+    parents['rw']['result']['phases']['selection']['arms']['refresh']['action_sha256'] = 'changed'
+    with pytest.raises(ValueError, match='replay differs'):
+        run_identification(native, rep, empirical, bridge, parents, config)

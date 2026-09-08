@@ -91,7 +91,7 @@ current_experiment:
     No fullDMA_parameter_learning, IMM_state_mixing, role or legal-local deployment claim.
   maximum_pilot_cost: Known-likelihood/hidden-cell/prefix tests then one paired matrix at most10 CPU minutes.
   next_step: Retain optional pre-assimilation received scores and posterior predictions without altering old outputs; run the bounded expert-weight pilot.
-  design: Inline here until the received-model-identification config is implemented.
+  design: configs/tasks/indoor_spatial_model_identification.yaml
   parent_design: configs/tasks/indoor_spatial_coverage_control.yaml
   source_research: >-
     Raftery/Karny/Ettler Technometrics2010 equations17_19_20 motivate probability forgetting,
