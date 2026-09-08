@@ -128,9 +128,15 @@ def test_native_codex_overlay_is_bounded_and_host_owned() -> None:
     ).resolve()
 
 
-def test_native_codex_roles_are_minimal_and_cannot_escalate() -> None:
+def test_native_codex_roles_are_registered_and_do_not_override_permissions() -> None:
     role_paths = sorted((ROOT / ".codex/agents").glob("*.toml"))
     assert 1 <= len(role_paths) <= 2
+    with (ROOT / ".codex/config.toml").open("rb") as stream:
+        agents = tomllib.load(stream)["agents"]
+    registered = {name: value for name, value in agents.items() if isinstance(value, dict)}
+    assert {Path(role["config_file"]).name for role in registered.values()} == {
+        path.name for path in role_paths
+    }
     required = {
         "name",
         "description",
@@ -142,6 +148,8 @@ def test_native_codex_roles_are_minimal_and_cannot_escalate() -> None:
     for path in role_paths:
         with path.open("rb") as stream:
             role = tomllib.load(stream)
+        assert role["name"] in registered
+        assert (ROOT / ".codex" / registered[role["name"]]["config_file"]).resolve() == path.resolve()
         assert set(role) == required, path
         for key in ("name", "description", "model", "developer_instructions"):
             assert isinstance(role[key], str) and role[key].strip(), f"{path}: {key}"

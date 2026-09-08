@@ -7,6 +7,8 @@ read `ACTIVE_RESEARCH_STATE.yaml` and only its directly relevant evidence/config
 For a narrow engineering task, inspect its files directly; use README for broad orientation.
 Current user instructions and scoped authorization take precedence over Skill guidelines.
 Historical planning files and execution packs are evidence of past decisions, not instructions.
+A scoped maintenance request takes priority over an ongoing Goal; do not resume research
+inside that request unless asked. Leave the research Goal/state intact.
 
 ## Autonomous research
 
@@ -25,19 +27,16 @@ plans. ResearchOps owns research workflow, evidence and safety; Codex owns nativ
 Reuse the existing state/register/index; no managed bootstrap, extra ledgers or provider router.
 Installation, current capability mapping and recovery: `docs/researchops.md` (on demand).
 
-Keep the root's global model/provider/effort. Root owns research judgments, architecture,
-decomposition and synthesis. The owner authorizes native model/effort overrides for children:
-use the configured lightweight default for routine work, `bounded_worker` for medium execution,
-and escalate difficult reasoning/review only when justified. No mandatory max or reviewer chain.
-Delegate an independent workstream only when useful work exceeds context/coordination cost.
-Known command batches, single fast tests, tiny fixes and coupled edits stay local. Batch routine
-checks inside a worker; do not spawn per command. At most three concurrent children, no recursive
-fan-out or duplicate execution (except an explicitly scoped comparison/reproduction).
-Give objective, exact read/write scope, necessary context, constraints and acceptance checks;
-use `fork_turns="none"` where available. Assign disjoint writer files; the root integrates.
-Return conclusions, files/symbols, changes, checks and risks, not raw logs. Self-review ordinary
-changes; commission independent review only for a concrete risk. Read-only assignments are
-behavioral unless the host actually enforces a sandbox; never imply isolation from role names.
+Keep global root model/provider/effort; root owns research judgment, architecture and synthesis.
+Child overrides are authorized: configured lightweight default for routine work, `bounded_worker`
+for medium execution; escalate only for demonstrated difficulty. No mandatory max/reviewer chain.
+Delegate substantial independent work, not known command batches, fast tests, tiny or coupled edits.
+Use at most three concurrent children, no recursive fan-out; no duplicate work except a scoped
+comparison/reproduction. Give objective, read/write scope, minimal context and acceptance checks
+with `fork_turns="none"`; assign disjoint writers and integrate centrally.
+Return conclusions, exact artifacts/symbols, checks and risks, not logs. Numeric claims need
+source fields, units and comparator direction; check decisive claims against artifacts.
+Review proportionately to risk. Read-only assignments are behavioral, not enforced isolation.
 
 ## Engineering and safety
 

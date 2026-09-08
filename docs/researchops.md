@@ -84,7 +84,7 @@ at `f1de1b8729c8ccfb7978321b4764c58bd34c8493`; no setup script was run. Adopted 
 context/ownership, not its mandatory fan-out, fixed Astra reviewer or copied root configuration.
 Native format: [official subagents documentation](https://learn.chatgpt.com/docs/agent-configuration/subagents).
 
-## Bounded verification (2026-09-08)
+## Initial bounded verification (2026-09-08)
 
 CLI and running App Server: `0.153.4`. `app-server --stdio --strict-config` plus `config/read`
 loads the project layer without warnings and retains global Astra/high. Native multi-agent
@@ -120,3 +120,38 @@ differ, one sample cannot predict quota. Luna used 40.2% more total tokens and 1
 Its execution displaced strong-model work, but total/quota savings are unproven. Consequently
 AGENTS keeps single fast tests/known command batches local and delegates substantial independent
 work, batching routine checks. No compulsory fan-out or duplicate review was introduced.
+
+## Local-first recheck (2026-09-08, baseline `6a8e977`)
+
+The existing overlay already meets the capability split; it was retained, not reinstalled.
+The current public orchestrator HEAD is still `f1de1b8`; its mandatory delegation gates,
+fixed reviewer and 400+ line Skill are not adopted. Public ResearchOps HEAD `c13ebac` is a
+reference, not a replacement for the local adaptation or its pre-existing dirty files.
+
+This pass removes the discovery Skill's unconditional parent-model inheritance and the
+program Skill's inline managed-proposal states (already covered by its on-demand reference).
+AGENTS now makes scoped maintenance take precedence over research continuation and requires
+artifact fields/units/comparator direction for delegated numeric claims. Existing regression
+tests also check that every role file is registered under its actual name and resolved path.
+No new role, router, runtime, hook, ledger, dependency or permission grant was added.
+
+Fresh strict `config/read` and ephemeral `thread/start`: no warnings; Astra/high and the native
+overlay load correctly. ResearchOps doctor: 11 healthy links; full offline smoke validation,
+project-native repeat-install preservation and both changed Skill validators pass. All four
+cached hook events return event envelopes only, as configured. Project checks: 24 passed
+in 1.36 s (hygiene, pair-observation and trajectory-cross runner), plus 8 causal-mesh tests
+in 0.15 s; no native data/hardware run. Running daemon binary also reports version 0.153.4.
+
+Fresh bounded worker `01a08192-74c6-7ac0-8fe8-8db43850eb40` ran 7 hygiene tests successfully.
+Its recorded turn context confirms Luna/low, approval `never`, and inherited full-access
+permissions; the read-only assignment was procedural. Root checked its findings against code
+and rejected redundant test suggestions. Usage: 61,013 input (56,576 cached), 650 output,
+61,663 total tokens. This is not an end-to-end savings comparison; retain the earlier A/B
+result and its negative total-token finding rather than repeat a costly tiny-task benchmark.
+
+AGENTS: 77/5,362 → 76/5,240 lines/characters; guide plus unchanged state: 257 → 256 lines.
+Program Skill: 52 → 41 lines; discovery Skill: 39 → 40 lines, with shorter corrected wording.
+Rendered prompt snapshots were 21,102 → 20,277 characters, but only the guide's 122-character
+reduction is directly attributable here; runtime/catalog variation is not proven token saving.
+Fresh sessions pick up discovery changes; existing injected catalogs are not hot-reloaded.
+Lower high-tier execution share is enabled; total token, quota and latency savings remain unproven.
