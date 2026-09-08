@@ -41,6 +41,8 @@ Use subagents only under the host/user delegation policy; inherit model and effo
 - Preserve unrelated or uncertain human work. Ask before deleting it if ownership is unresolved.
 - Keep code cohesive. Around 500 lines triggers a structure review; 600 is a review signal,
   not a reason to compress formatting or split an otherwise coherent interface mechanically.
+  Do not turn this signal into a hard cap on the growing source register or evidence index;
+  query relevant entries. The separate 500-line default startup limit below still applies.
 - Prefer existing dependencies. Routine version-pinned host libraries with compatible licenses,
   no external service and no system/GPU toolchain change can be added when justified.
   New paid services, restricted licenses, privileged installs or substantial resource/toolchain

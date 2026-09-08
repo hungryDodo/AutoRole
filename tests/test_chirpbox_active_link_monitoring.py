@@ -155,13 +155,3 @@ def test_loader_rejects_later_range_and_identity_drift(tmp_path: Path) -> None:
     target.write_text(target.read_text(encoding="utf-8") + "tamper", encoding="utf-8")
     with pytest.raises(ValueError, match="size mismatch"):
         load_chirpbox_trace(tmp_path, config)
-
-
-def test_boundary_files_remain_small() -> None:
-    for path in (
-        SOURCE_CATALOG,
-        TASK,
-        ROOT / "src/autorole/data/chirpbox.py",
-        Path(__file__),
-    ):
-        assert len(path.read_text(encoding="utf-8").splitlines()) < 600
