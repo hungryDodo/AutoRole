@@ -232,6 +232,9 @@ def run_shared_residual(fit_native, replication_native, empirical, bridge, paren
                 'work': vector_work(trace.actions, channels=len(names), bytes_per_channel=4, overhead=9)}
         phases[phase] = rows
     robust = all(p['coverage_legacy']['contrasts'][selected + '_vs_parent']['pooled']['3']['absolute_95_interval'][0] > 0 for p in phases.values())
+    if learned_parent is not None:
+        robust = robust and all(p['coverage_legacy']['contrasts'][selected + '_vs_uncentered']['pooled']['3']['absolute_95_interval'][0] > 0
+            for p in phases.values())
     return {'status': 'SHARED_RESIDUAL_DECODER_GAIN' if robust else 'SHARED_RESIDUAL_DECODER_GAIN_NOT_ROBUST',
         'phases': phases, 'selected_on_sample00': selected, 'fits': fits, 'parent_reproduced_exactly': True,
         'train_trace_hashes': {k: t.action_sha256 for k, t in traces.items()}, 'train_steps_per_trace': len(train) - 1,
