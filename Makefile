@@ -56,6 +56,7 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_gaussian_calibration.py \
 	tests/test_indoor_spatial_node_audit.py \
 	tests/test_indoor_spatial_covariance_successor.py \
+	tests/test_indoor_spatial_multichannel.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
 	tests/test_indoor_spatial_patterns_active_roles.py \

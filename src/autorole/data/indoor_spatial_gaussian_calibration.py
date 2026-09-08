@@ -103,6 +103,17 @@ def paired_blocks(baseline: np.ndarray, candidate: np.ndarray, *, block_steps: i
 def _metrics(values: np.ndarray, fitted: dict, scales: np.ndarray, block_steps: int) -> tuple[dict, np.ndarray]:
     weights, variance = conditional_operator(np.asarray(fitted["covariance"]))
     residual = values - values @ weights.T
+    return score_residuals(residual, variance, scales, block_steps)
+
+
+def score_residuals(residual: np.ndarray, variance: np.ndarray, scales: np.ndarray,
+                    block_steps: int) -> tuple[dict, np.ndarray]:
+    """Shared marginal evaluator for scalar and whole-node blocked conditioning."""
+    if (residual.ndim != 2 or not len(residual) or variance.shape != residual.shape[1:]
+            or scales.shape != variance.shape or np.any(variance <= 0) or np.any(scales <= 0)
+            or block_steps < 1 or not np.isfinite(residual).all()
+            or not np.isfinite(variance).all() or not np.isfinite(scales).all()):
+        raise ValueError("invalid conditional residual metrics")
     squared = residual ** 2
     standardized = residual / np.sqrt(variance)
     nll = 0.5 * (np.log(2 * np.pi * variance) + squared / variance)
@@ -112,12 +123,12 @@ def _metrics(values: np.ndarray, fitted: dict, scales: np.ndarray, block_steps: 
                   "normalized_bias": float(residual[:, node].mean()),
                   "nll": float(nll[:, node].mean()), "coverage_95": float(coverage[:, node].mean()),
                   "z_second_moment": float((standardized[:, node] ** 2).mean())}
-                 for node in range(values.shape[1])]
+                 for node in range(residual.shape[1])]
     blocks = [{"start": start, "cells": squared[start:start + block_steps].size,
                "squared_error_sum": float(squared[start:start + block_steps].sum()),
                "nll_sum": float(nll[start:start + block_steps].sum()),
                "covered_cells": int(coverage[start:start + block_steps].sum())}
-              for start in range(0, len(values), block_steps)]
+              for start in range(0, len(residual), block_steps)]
     return {"normalized_mse": float(squared.mean()), "nll": float(nll.mean()),
             "coverage_95": float(coverage.mean()), "per_node": node_rows, "blocks": blocks}, squared
 

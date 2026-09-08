@@ -1,0 +1,36 @@
+schema: autorole.indoor_spatial_multichannel.v1
+id: indoor_spatial_multichannel_v1
+date: "2026-09-08"
+stage: DEVELOPMENT_ONLY
+parent_result: outputs/p1r_indoor/indoor_spatial_covariance_successor_v1.json
+parent_result_sha256: a486f85768767130bb002a81de4b67d3db44f331b01611329f6e3c6cd6d07154
+parent_config: configs/tasks/indoor_spatial_covariance_successor.yaml
+source_boundary: configs/tasks/indoor_spatial_patterns_transfer_boundary.yaml
+source_boundary_sha256: 59b48963fd0e32c036ac904b157d4a216bf2de0f56afe67bc8a7c7e7d0f00b39
+campaigns: [Sample00, Sample01]
+channels: [temperature_c, humidity_percent]
+held_opened: false
+rows_per_bin: 30
+question: Does jointly modeling temperature and humidity improve the strong separate-channel empirical predictor?
+information_cut: Both target-node channels hidden together;12 other nodes x2 current channels observed.
+split: Same raw Sample00 halves before binning; inherited train means/scales; consumed Sample01 only.
+models:
+  separate: Block-diagonal assembly of both retained empirical covariances, unchanged.
+  joint: Train full26-feature empirical covariance with validation-selected shrinkage.
+  separable: Product of train node and channel marginal covariances, with validation-selected shrinkage.
+selection: Equal-weight normalized conditional MSE on Sample00 second half; select family and shrinkage there.
+shrinkages: [0.0, 0.001, 0.01, 0.05, 0.1, 0.3, 0.5, 1.0]
+day_block_steps: 288
+block_days: [1, 3]
+bootstrap_samples: 2000
+bootstrap_seed: 2026090704
+coverage_range: [0.90, 0.99]
+decision: >-
+  Cross-channel signal requires positive1-/3-day paired lower bounds on both channels versus
+  the separate-channel baseline. Per-node marginal and joint95-ellipse coverage are separate
+  calibration checks. No pooled score may conceal a failing channel. No synthesis/deployment
+  claim follows from this observed-roster privileged reconstruction task.
+maximum_cost: Two covariance families x8 shrinkages, one inherited baseline, CPU minutes.
+next_task_bridge: Reuse native reporting field-model/decoder code with grouped physical-node observations and explicit payload cost.
+source_basis: GPML conditional distributions and Genton-Kleiber2015 separability equation5; moment fitting is this pilot's baseline choice.
+output_json: outputs/p1r_indoor/indoor_spatial_multichannel_v1.json

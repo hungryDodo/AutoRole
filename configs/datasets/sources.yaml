@@ -34,6 +34,9 @@ research_sources:
     supported_claim: Joint cross-covariances must be nonnegative definite; LMC combines independent latent fields.
     consequence: Validate single-channel spatial adequacy before a PSD joint-channel generator; never arbitrary channel mixing.
     limitation: A survey supplies model constructions, not evidence of validity on AutoRole datasets.
+    followup_verified: "2026-09-08"
+    followup_consequence: Test separable node-by-channel covariance from equation5 against full empirical covariance; hide all target-node channels together.
+    followup_limit: Separable moment fitting is a bounded baseline choice here, not a claimed estimator from this paper or validation at unseen locations.
 datasets:
   intel:
     title: Intel Berkeley Research Lab Sensor Data

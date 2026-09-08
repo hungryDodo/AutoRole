@@ -91,6 +91,10 @@ current_experiment:
     distribution status separately; do not hide single-channel or nodewise failures in a pooled score.
   maximum_pilot_cost: One13-node two-channel matrix, a small fixed shrinkage grid, CPU minutes.
   next_step: Implement block-masked conditioning, test target-pair exclusion and baseline equality, execute and self-review.
+  design: configs/tasks/indoor_spatial_multichannel.yaml
+  command: >-
+    PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+    .venv/bin/python scripts/data/run_indoor_spatial_multichannel.py --actual
   parent_design: configs/tasks/indoor_spatial_gaussian_calibration.yaml
   source_research: >-
     Factor EM equations2,4-6 and covariance shrinkage verified in the existing source register. Publisher
