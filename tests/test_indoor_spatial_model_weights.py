@@ -143,6 +143,14 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
             for channel in arm['channels'].values():
                 assert all(v['reported_normalized_mse'] == 0 for v in channel['variants'].values())
     json.dumps(access, allow_nan=False)
+    guarded = run_local_access(native, rep, empirical, bridge, {'result': result},
+        dict(config, coverage_guard=True), {'result': access})
+    assert guarded['unguarded_parent_reproduced_exactly']
+    for phase in guarded['phases'].values():
+        assert len(phase['contrasts']) == 8
+        assert phase['arms']['current']['work']['unreported_age_p95'] <= 6
+        assert phase['arms']['lagged']['work']['unreported_age_p95'] <= 6
+    json.dumps(guarded, allow_nan=False)
     result['phases']['selection']['arms']['coverage_legacy']['action_sha256'] = 'changed'
     with pytest.raises(ValueError, match='replay differs'):
         run_local_access(native, rep, empirical, bridge, {'result': result}, config)

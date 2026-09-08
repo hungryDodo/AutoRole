@@ -60,6 +60,20 @@ def test_star_priority_work_is_dominated_by_all_reporting_before_any_quality_cla
     assert scheduled['steady_sensed_nodes'] == steps * 3
 
 
+@pytest.mark.parametrize('lag', [0, 1])
+def test_coverage_guard_reserves_one_slot_and_bounds_delivery_age(lag):
+    x, fields = fixture()
+    trace = local_rank_trace(x, fields, count=3, lag=lag, reserve_coverage=True)
+    age = np.zeros(13, dtype=int)
+    for step, mask in enumerate(trace.actions[1:], 1):
+        assert mask[(step - 1) % 13] and mask.sum() == 3
+        age += 1
+        age[mask] = 0
+        assert age.max() <= 12
+    prefix = local_rank_trace(x[:12], fields, count=3, lag=lag, reserve_coverage=True)
+    np.testing.assert_array_equal(prefix.actions, trace.actions[:12])
+
+
 def test_ranked_predictions_do_not_read_hidden_values_or_claim_gaussian_likelihood():
     x, fields = fixture()
     trace = local_rank_trace(x, fields, count=3, lag=0)

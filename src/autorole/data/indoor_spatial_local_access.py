@@ -35,7 +35,7 @@ def local_scores(value, last_delivered, age, fields):
     return scores.astype(np.float32)
 
 
-def local_rank_trace(values, fields, *, count, lag):
+def local_rank_trace(values, fields, *, count, lag, reserve_coverage=False):
     x = np.asarray(values)
     if (x.ndim != 3 or len(x) < 3 or x.shape[2] != len(fields)
             or not 1 <= count < x.shape[1] or lag not in (0, 1) or not np.isfinite(x).all()):
@@ -48,6 +48,10 @@ def local_rank_trace(values, fields, *, count, lag):
         cut = step - lag
         scores = local_scores(x[cut], delivered, cut - last_step, fields)
         selected = np.lexsort((np.arange(nodes), -scores))[:count]
+        if reserve_coverage:
+            reserved = (step - 1) % nodes
+            order = np.lexsort((np.arange(nodes), -scores))
+            selected = np.r_[reserved, order[order != reserved][:count - 1]]
         actions[step, selected] = True
         # Reliable delivery assumed. Unselected raw samples never update the delivery state.
         delivered[selected] = x[step, selected]
@@ -78,8 +82,11 @@ def access_work(actions, *, ranked, channels=2, bytes_per_channel=4, overhead=9)
     return row
 
 
-def run_local_access(fit_native, replication_native, empirical, bridge, parent, config):
+def run_local_access(fit_native, replication_native, empirical, bridge, parent, config, unguarded_parent=None):
     names = config['channels']
+    guard = config.get('coverage_guard', False)
+    if guard and unguarded_parent is None:
+        raise ValueError('coverage guard requires retained unguarded parent')
     models, splits, scales, _, _ = prepare_fields(fit_native, replication_native, empirical, bridge, config)
     bank = {}
     for name in names:
@@ -99,15 +106,18 @@ def run_local_access(fit_native, replication_native, empirical, bridge, parent, 
                 'full_received', block_steps=32, retain_predictions=True)
     pilot_seconds = time.perf_counter() - started
     total_steps = sum(len(x) for x in splits[names[0]].values())
-    if pilot_seconds * total_steps / 128 * 3 > config['maximum_filter_projection_seconds']:
+    if pilot_seconds * total_steps / 128 * (5 if guard else 3) > config['maximum_filter_projection_seconds']:
         raise RuntimeError('filter bank exceeds declared cost pilot')
     static = parent['result']['selected_static_on_sample00']['coverage_legacy']
     phases = {}
     for phase in ('selection', 'replication'):
         x = np.stack([splits[n][phase] for n in names], axis=-1)
         traces = {'coverage': covariance_schedule(len(x), [models[n]['legacy'] for n in names], count=3, policy='coverage_covariance'),
-            'current': local_rank_trace(x, fields, count=3, lag=0),
-            'lagged': local_rank_trace(x, fields, count=3, lag=1)}
+            'current': local_rank_trace(x, fields, count=3, lag=0, reserve_coverage=guard),
+            'lagged': local_rank_trace(x, fields, count=3, lag=1, reserve_coverage=guard)}
+        if guard:
+            traces.update(unguarded_current=local_rank_trace(x, fields, count=3, lag=0),
+                          unguarded_lagged=local_rank_trace(x, fields, count=3, lag=1))
         arms, losses = {}, {}
         for arm, trace in traces.items():
             channels, arm_losses = {}, {'uniform': [], 'static': []}
@@ -127,6 +137,10 @@ def run_local_access(fit_native, replication_native, empirical, bridge, parent, 
                         retained = parent['result']['phases'][phase]['arms']['coverage_legacy']
                         if trace.action_sha256 != retained['action_sha256'] or variants[key] != retained['channels'][name]['variants'][key]:
                             raise ValueError('coverage parent action or mixture loss replay differs')
+                    elif arm.startswith('unguarded_'):
+                        retained = unguarded_parent['result']['phases'][phase]['arms'][arm.removeprefix('unguarded_')]
+                        if trace.action_sha256 != retained['action_sha256'] or variants[key] != retained['channels'][name]['variants'][key]:
+                            raise ValueError('unguarded parent action or mixture loss replay differs')
                 channels[name] = {'variants': variants, 'bank_seconds': elapsed}
             losses[arm] = {key: np.stack(e, axis=-1) for key, e in arm_losses.items()}
             arms[arm] = {'channels': channels, 'action_sha256': trace.action_sha256,
@@ -134,11 +148,16 @@ def run_local_access(fit_native, replication_native, empirical, bridge, parent, 
         contrasts = {decoder + '_current_vs_' + reference: _contrast(losses[reference][decoder], losses['current'][decoder],
             traces[reference].actions, traces['current'].actions, names, config)
             for decoder in ('uniform', 'static') for reference in ('coverage', 'lagged')}
+        if guard:
+            contrasts.update({decoder + '_' + arm + '_vs_unguarded': _contrast(losses['unguarded_' + arm][decoder],
+                losses[arm][decoder], traces['unguarded_' + arm].actions, traces[arm].actions, names, config)
+                for decoder in ('uniform', 'static') for arm in ('current', 'lagged')})
         phases[phase] = {'arms': arms, 'contrasts': contrasts}
     information_value = all(p['contrasts']['uniform_current_vs_' + r]['pooled']['3']['absolute_95_interval'][0] > 0
         for p in phases.values() for r in ('coverage', 'lagged'))
     return {'status': 'CURRENT_LOCAL_INFORMATION_VALUE_WITH_COST_BLOCK' if information_value else 'CURRENT_LOCAL_INFORMATION_NOT_ROBUST_UNDER_STRONG_ENSEMBLE',
         'phases': phases, 'parent_coverage_reproduced_exactly': True, 'synthetic_bank_pilot_seconds': pilot_seconds,
+        'coverage_guard': guard, 'unguarded_parent_reproduced_exactly': True if guard else None,
         'local_information_value': information_value,
         'star_access_cost_dominated_by_full_reporting': all(p['arms']['current']['work']['star_tx_exceeds_full_reporting'] for p in phases.values()),
         'static_expert_indices_frozen_from_parent': static,
