@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_TEMPORAL_SPATIAL_COVARIANCE_ATTRIBUTION
+phase: P1R_PORTABLE_SPATIAL_REPRESENTATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 15649f9
+head_at_state_update: 0abcb77
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,23 +25,23 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: RECEIVED_AR2_POSITIVE_VS_RW__STRONGBANK_GAP_REMAINS
-  evidence_id: autorole-p1r-indoor-spatial-received-temporal-state-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_received_temporal_state_v1.json
-  execution_commit: 5423c9819bcc6cabc33122199a09d295ac2376a4
-  matrix: N13_K3_pairbalanced_two_fixed_rosters_two_consumed_phases_fourarms;44.66562s_CPU1;all_frozen_controls_exact.
+  status: FULL_SPATIAL_Q_RESCUES_SHARED_AR2__PORTABILITY_UNPROVEN
+  evidence_id: autorole-p1r-indoor-spatial-temporal-fullq-attribution-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_temporal_fullq_attribution_v1.json
+  execution_commit: 0abcb7743d3f6ea01378f1d78741c1784f5171e0
+  matrix: N13_K3_pairbalanced_two_rosters_two_consumed_phases_fivearms;53.15570s_CPU1;four_parent_arms_exact.
   findings:
-    - Received_AR2_refitQ_vsRW_pooled_replication_gains21.75176percent_and21.49027percent;3day_absoluteCIs_both_positive.
-    - Replication_T_gains9.34169_and11.13013percent;H27.01924_and25.91786percent;selection_pooled24.35558_and25.02761percent.
-    - AR2_still_worse_than_fullbank_replication24.78138_and25.19592percent;both3day_improvementCIs_negative;12of13nodes_lose_bothchannels.
-    - AR2_refitQ_vs_sameQ_replication_only0.003276_and0.003152percent_gain;selection0.001555_and_negative0.016312percent.
-    - Train_AR2_residual_diagonal_maxmin_T27.4182_H2.27779;commonQ_relativeFrobeniusSquared_T0.541061_H0.0353581.
-    - Hidden_RW_AR2_inputs_NaN;legacybank_zero_placeholders;outputonly_copy;no_hidden_recent_increments_or_held_source.
+    - FullQ_vs_commonQ_replication_gains35.07012_and35.06809percent;all13nodes_improve_bothchannels_bothrosters.
+    - FullQ_vs_fullbank_replication_gains18.97960_and18.70790percent;3day_absoluteCIs_0.00158839to0.00503194_and0.00143305to0.00513551.
+    - FullQ_vs_fullbank_selection_gains26.97684_and26.62920percent;all4pooled_and8channel_3dayCIs_positive.
+    - Replication_T_only5of13nodes_improve_vsbank_bothrosters;H11of13_and12of13;do_not_hide_losing_nodes.
+    - FullQ_top3_eigenvalue_trace_fractions_T0.53875_0.30773_0.10683;H0.83420_0.08689_0.06120.
+    - Only_Q_changed;received_only_state_and_original_four_arm_daily_losses_metrics_and_work_exactly_reproduced.
   root_cause: >-
-    Temporal_gain_survives_sparse_received_state_estimation;the_predeclared_RW_gate_passes.
-    Common_Q_amplitude_refitting_does_not_close_the_strongbank_gap. Residual_node_variance
-    and_correlation_are_heterogeneous_even_after_AR2;separate_spatial_parameter_loss_from
-    remaining_temporal_or_mixture_loss_with_one_fixed_train_empirical_Q_attribution.
+    Spatial_process_covariance_structure_is_a_real_bottleneck_after_temporal_correction.
+    Empirical_fullQ_closes_the_strongbank_gap_without_changing_shared_AR2_coefficients.
+    Its_fixed_roster_N_by_N_parameters_are_not_portable;test_coordinate_explanatory_power
+    before_learning_larger_feature_maps_or_claiming_shared_local_execution.
   interpretation: >-
     Residual whiteness already failed as a task-quality proxy in the earlier fullVAR test.
     Preserve tiny latent-copy positives and fullbank harm;no global default switch.
@@ -49,7 +49,7 @@ latest_decision:
 
 supported_claims:
   - Received-only shared variance adaptation improves the frozen common baseline on the four original legacy/ensemble panels,not all later schedules.
-  - Shared_AR2_with_received_only_augmented_state_improves_RW_on_both_consumed_pair_rosters_but_not_the_strongbank.
+  - Shared_AR2_with_full_empirical_Q_improves_strongbank_on_consumed_pair_rosters;commonQ_does_not.
   - Current local information can have task value that receiver-only schedules lack.
   - Source data quality, decoder matching and complete work accounting can reverse apparent gains.
   - Ideal fast access and negative slow-role controls are reusable baselines, not completion.
@@ -64,37 +64,36 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Common_exchangeable_innovation_Q_loses_task_relevant_spatial_structure_after_AR2.
-    smallest_test: Replace_only_AR2_process_Q_by_outertrain_empirical_residual_second_moment;replay_same_Qrefit_RW_fullbank_controls.
-    consequence: Empirical_N_by_N_fit_is_an_attribution_reference_not_a_portable_or_local_model.
+    hypothesis: Geometry_can_predict_useful_covariance_for_a_target_excluded_from_spatial_fitting.
+    smallest_test: Common_Matern_and_fixed_quadratic_PSD_features;13_target_row_exclusions;all220_reporter_triplets;refitted_wrong_coordinates.
+    consequence: Start_from_saved_train_moments_without_opening_held_data_or_spending_neural_capacity.
   - rank: 2
-    hypothesis: Remaining_temporal_or_mixture_structure_matters_even_with_full_spatial_Q.
-    smallest_test: Measure_fullQ_AR2_gap_to_exact_fullbank_and_pernode_day_failure_patterns.
-    consequence: Do_not_start_role_learning_or_tune_covariance_blindly_if_fullQ_does_not_close_the_gap.
+    hypothesis: Causal_local_history_is_needed_to_identify_node_variance_and_shared_dynamic_factors.
+    smallest_test: If_geometry_fails_test_shared_history_descriptors_or_received_AR2_state_updates_with_explicit_information_cost.
+    consequence: Do_not_provide_free_unreported_local_history_or_fit_target_domain_parameters_silently.
   - rank: 3
-    hypothesis: Geometry_conditioned_group_structure_may_help_after_model_consistency_is_resolved.
-    smallest_test: Choose_groups_from_train_and_geometry_only_then_validate_native_residual_fidelity.
-    consequence: Synthetic_correlation_scaffolding_is_not_permanent_role_clusters_or_measured_radio.
+    hypothesis: A_compact_covariance_representation_can_preserve_quality_with_lower_state_and_message_cost.
+    smallest_test: After_fidelity_signal_compare_fixed_rank_factor_features_and_fullQ_under_matched_received_information.
+    consequence: Rank_structure_is_not_evidence_of_permanent_clusters_or_slow_role_necessity.
 
 current_experiment:
-  id: indoor-spatial-temporal-fullq-attribution-v1
-  stage: SINGLE_Q_INTERVENTION_VALIDATED__RUN_BOUNDED_MATRIX
-  config: configs/tasks/indoor_spatial_temporal_fullq_attribution.yaml
-  hypothesis: Empirical_AR2_residual_Q_removes_the_common_spatial_bottleneck.
-  information_set: Fit_Sample00_outer_first_raw_half_only;consumed_selection_and_Sample01_replication_for_declared_development_runs;no_held.
+  id: indoor-spatial-geometry-moment-audit-v1
+  stage: VALIDATED__COMMIT_AND_RUN_TRAIN_MOMENT_AUDIT
+  config: configs/tasks/indoor_spatial_geometry_moment_audit.yaml
+  hypothesis: Coordinates_explain_spatial_covariance_without_target_row_parameters.
+  information_set: Saved_outertrain_AR2_second_moment_and_published_LAB1_positions_only;no_raw_campaign_access.
   mechanism: >-
-    Same_shared_AR2_transition_bootstrap_R_outputonly_copy_and_pair_actions_as_retained_result.
-    Replace_only_process_Q_by_saved_outertrain_AR2_residual_second_moment;
-    no_new_nodewise_mean_or_coefficient_fit;no_training_or_replication_retuning.
-  primary_metrics: Matched_fullfield_and_unreported_MSE;channel_node_day_breakdown;paired3day_intervals;fit_state_and_work_accounting.
-  matched_baselines: Original_outputonly_common_RW_and_fullbank_mixture;two_rosters2026090801_02_K3_pairbalanced_wholecycles;no_new_seed_selection.
+    Fit_common_Matern_or_PhiBPhi_transpose_plus_sigmaI_from_12node_submoment;
+    exclude_target_row_column;coordinate_normalization_from_training_nodes_only;
+    fixed_quadratic_Phi;one_wrong_coordinate_permutation_refitted_as_control.
+  primary_metrics: Exact_linear_squared_error_from_empirical_second_moment_for_all13_targets_and220_triplets_each;no_Gaussian_distribution_assumption_or_CI_claim.
+  matched_baselines: Common_covariance_no_mixing_full_moment_oracle_and_refitted_wrong_coordinates;identical_target_reporter_sets.
   decision_criterion: >-
-    FullQ_vs_commonQ_paired3day_replication_both_rosters_tests_spatial_loss;
-    compare_directly_to_strongbank_without_choosing_nodes_or_channels_after_inspection;
-    no_claim_of_portability_from_success_of_empirical_N_by_N_Q.
-  maximum_pilot_cost: CPU1;sourcefree512step_decoder_metric_projection180s;one_new_Q_arm_no_sweep;no_held_opening.
-  next_step: Preserve_current_positive_and_negative_evidence_then_implement_validate_and_run_one_Q_attribution.
-  method_boundary: Dense_causal_global_reference;matched_sensing_bytes_not_matched_compute_capacity;report_extra3N_state_work.
+    Geometry_must_improve_common_in_both_channels_and_beat_its_wrong_coordinate_control;
+    positive_signal_only_advances_to_native_decoder_validation;retain_all_losing_targets.
+  maximum_pilot_cost: CPU1;sourcefree_full_shape_pilot_projection60s_for_two_channels;three_kernel_families_no_capacity_sweep.
+  next_step: Validate_exact_empirical_risk_target_exclusion_PSD_permutation_and_runner_boundary_then_commit_and_execute.
+  method_boundary: Spatial_row_exclusion_only;original_AR2_coefficients_used_all13nodes;not_end_to_end_new_node_validation_or_Gaussian_fidelity.
   deployment_boundary: Dense_centralized_N13_diagnostic;no_local_int8_radio_energy_or_role_necessity_claim.
 
 source_boundaries:
@@ -107,6 +106,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-temporal-fullq-attribution-v1-20260908
   - autorole-p1r-indoor-spatial-received-temporal-state-v1-20260908
   - autorole-p1r-indoor-spatial-shared-temporal-pilot-v1-20260908
   - autorole-p1r-indoor-spatial-temporal-spectrum-v1-20260908
@@ -127,7 +127,9 @@ evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
   focused_experiment_checks: Fresh86passed_in8.67s;legacy_flag_compatibility_fullQ_isolation_exact_original_panel_replay_fit_mismatch_and_cost_abort_checks_pass.
-  evidence_integrity: 407records_355config_identifiers_763local_artifacts;require_local_validation_passed_zero_missing_artifacts.
+  evidence_integrity: Fresh_require_local_pass;408records_356config_identifiers_764local_artifacts.
+  geometry_checks: 43passed_in8.53s;exact_empirical_risk_target_exclusion_PSD_permutation_and_runner_no_raw_access_cost_abort.
+  local_hygiene_exception: Two_untracked_weekly_packaging_tests_are_not_in_Makefile_suites;preserved_outside_research_commits_per_owner_scope;do_not_claim_full_local_hygiene_pass.
   innovation_checks: 81passed_in6.38s;optional_diagnostics_leave_base_Q_innovation_mask_bitwise_identical_all4modes;closedform_NIS_and_lag_support_verified.
   provenance_gap: Weekly_collection_found3_Aug31_historical_configs_unrecoverable_in_reachable_Git;raw_results_preserved;config_count_is_not_recovery_proof.
   latent_copy_checks: 59passed_in8.92s;independent_two_node_posterior_oracle_received_only_prefix_reporter_exactness_and_legacy_controls.
@@ -144,8 +146,7 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Validate and commit then run OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-  PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/data/run_indoor_spatial_received_covariance.py
-  --temporal-fullq-attribution --allow-source-check; keep same coefficients/bootstrap/R/rosters/evaluator.
-  Research_geometry_or_history_conditioned_covariance_only_if_fullQ_isolates_spatial_loss.
+  Validate and commit only research files, preserving four untracked packaging scripts/tests.
+  Then run OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+  .venv/bin/python scripts/data/run_indoor_spatial_geometry_moment_audit.py --actual.
   Do_not_open_Sample02-05_or_EPA2024;do_not_refit_on_consumed_replication_or_switch_global_decoder.

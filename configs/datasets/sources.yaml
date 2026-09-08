@@ -78,6 +78,25 @@ research_sources:
     limitation: Their ensemble/particle Lorenz experiments do not establish validity for our masked native sensing,changing N,local int8 or role necessity;constant-step and reporter-copy conventions need explicit tests and are not a faithful reproduction.
     search_scope: Q_only_factorial_explains_portability_loss;queries_online_EM_Kalman_missing_observations_covariance_and_nonsynchronous_diffusion_overlap_estimators.
     unresolved_lead: Hayashi_Yoshida_DOI10.3150/bj/1116340299_publisher_full_and_PDF_returned_empty_HTML;method_not_used_from_snippets_or_secondary_hosts.
+  wilson_deep_kernel_2016:
+    title: Deep Kernel Learning
+    url: https://proceedings.mlr.press/v51/wilson16.pdf
+    metadata: https://proceedings.mlr.press/v51/wilson16.html
+    verified: "2026-09-08"
+    source_status: AISTATS2016_PMLR_primary_PDF_section4_equations5_to8_read.
+    supported_claim: Shared input transformations compose with a base covariance kernel; the paper jointly fits neural and kernel parameters through GP marginal likelihood.
+    consequence: Start with a fixed quadratic-coordinate feature PSD kernel and held-covariance-row controls before learning a large feature map; compare common and Matern kernels under identical target/report sets.
+    limitation: Our projected second-moment fit is not DKL training or its reproduction; covariance-row exclusion with globally fitted temporal coefficients is not end-to-end unseen-node validation.
+    search_scope: FullQ_AR2_positive_vs_strongbank;portable_geometry_or_history_conditioned_covariance_and_overfitting_counterevidence.
+  ober_deep_kernel_pitfalls_2021:
+    title: The promises and pitfalls of deep kernel learning
+    url: https://proceedings.mlr.press/v161/ober21a/ober21a.pdf
+    metadata: https://proceedings.mlr.press/v161/ober21a.html
+    verified: "2026-09-08"
+    source_status: UAI2021_PMLR_metadata_and_primary_PDF_abstract_introduction_read.
+    supported_claim: The paper reports overfitting in overparameterized DKL and cautions against assuming marginal likelihood alone prevents it.
+    consequence: Do not infer covariance transfer from training fit; first exclude each target covariance row/column and include a refitted wrong-coordinate control.
+    limitation: This is a model-selection caution,not a claim that all deep kernels fail or that its benchmark results transfer to AutoRole.
   paciorek_schervish_nonstationary_covariance:
     title: Nonstationary Covariance Functions for Gaussian Process Regression
     url: https://papers.neurips.cc/paper/2350-nonstationary-covariance-functions-for-gaussian-process-regression.pdf
