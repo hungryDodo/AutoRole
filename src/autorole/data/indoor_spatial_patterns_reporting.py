@@ -23,6 +23,7 @@ EVENT_SELECTORS = (
     "model_innovation",
     "model_innovation_heartbeat",
 )
+RANK_SELECTORS = ('local_current_rank', 'local_lagged_rank')
 DECODERS = ("diagonal_received", "full_received", "full_censored")
 _NORMAL = NormalDist()
 
@@ -108,7 +109,7 @@ class ActionTrace:
     def __post_init__(self) -> None:
         expected_sha = hashlib.sha256(np.packbits(self.actions, axis=None).tobytes()).hexdigest()
         if (
-            self.selector not in {*REFERENCE_SELECTORS, *EVENT_SELECTORS, 'exact_covariance', 'age_error_index', 'coverage_covariance'}
+            self.selector not in {*REFERENCE_SELECTORS, *EVENT_SELECTORS, *RANK_SELECTORS, 'exact_covariance', 'age_error_index', 'coverage_covariance'}
             or self.actions.ndim != 2
             or self.actions.shape[0] < 3
             or self.actions.shape[1] < 2
@@ -412,6 +413,7 @@ def decode_action_trace(
     retain_squared_error: bool = False,
     retain_posterior_variance: bool = False,
     retain_predictive_diagnostics: bool = False,
+    retain_predictions: bool = False,
     informative_silence: np.ndarray | None = None,
     scheduled_opportunities: np.ndarray | None = None,
 ) -> DecodeResult:
@@ -423,13 +425,13 @@ def decode_action_trace(
         or block_steps < 1
         or not np.all(np.isfinite(source))
         or (decoder == "full_censored" and trace.selector not in EVENT_SELECTORS)
-        or (retain_predictive_diagnostics and (decoder != 'full_received' or trace.selector in EVENT_SELECTORS))
+        or (retain_predictive_diagnostics and (decoder != 'full_received' or trace.selector in (*EVENT_SELECTORS, *RANK_SELECTORS)))
     ):
         raise ValueError("Indoor decoder input is invalid")
     if scheduled_opportunities is None:
         opportunities = (
             np.ones_like(trace.actions)
-            if trace.selector in EVENT_SELECTORS
+            if trace.selector in (*EVENT_SELECTORS, *RANK_SELECTORS)
             else trace.actions
         )
     else:
@@ -459,7 +461,7 @@ def decode_action_trace(
     last_step = np.zeros(model.node_count, dtype=np.int64)
     squared = np.empty((len(source) - 1, model.node_count), dtype=np.float64)
     posterior_variance = np.empty_like(squared) if retain_posterior_variance else None
-    predictions = np.empty_like(squared) if retain_predictive_diagnostics else None
+    predictions = np.empty_like(squared) if retain_predictive_diagnostics or retain_predictions else None
     received_log_density = np.empty(len(squared)) if retain_predictive_diagnostics else None
     block_sse = np.zeros((math.ceil((len(source) - 1) / block_steps), 2), dtype=np.float64)
     reported_sse = unreported_sse = 0.0

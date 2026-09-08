@@ -132,3 +132,17 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
     parents['rw']['result']['phases']['selection']['arms']['refresh']['action_sha256'] = 'changed'
     with pytest.raises(ValueError, match='replay differs'):
         run_identification(native, rep, empirical, bridge, parents, config)
+
+    # Same frozen bank and evaluator, but now change only the reporting information cut.
+    from autorole.data.indoor_spatial_local_access import run_local_access
+    access = run_local_access(native, rep, empirical, bridge, {'result': result}, config)
+    assert access['parent_coverage_reproduced_exactly'] and access['held_opened'] is False
+    for phase in access['phases'].values():
+        assert len(phase['contrasts']) == 4
+        for arm in phase['arms'].values():
+            for channel in arm['channels'].values():
+                assert all(v['reported_normalized_mse'] == 0 for v in channel['variants'].values())
+    json.dumps(access, allow_nan=False)
+    result['phases']['selection']['arms']['coverage_legacy']['action_sha256'] = 'changed'
+    with pytest.raises(ValueError, match='replay differs'):
+        run_local_access(native, rep, empirical, bridge, {'result': result}, config)

@@ -92,7 +92,9 @@ current_experiment:
     Do not silently use Gaussian selection-ignorability for informative event actions.
   maximum_pilot_cost: Prefix/ownership/action/packet tests; one paired consumed-source matrix at most10 CPU minutes, no hyperparameter sweep.
   next_step: Reuse existing current-VoI/access primitives where valid; specify whole-node two-channel priorities and explicit information/work boundaries before execution.
-  design: This compact pre-run design; implement a single task config with the selected bounded access matrix.
+  design: configs/tasks/indoor_spatial_local_access.yaml
+  frozen_pilot: Own last-delivered diagonalAR age forecast; squared innovations summed over two normalized channels;float32 priority;current versus one-bin-lagged;K3coverage reference.
+  access_cost_warning: Explicit13float32_priority_frames_plus_bitmap_plus3vectors_cost231bytes_per_step_vs221for_all13vectors;star implementation is cost-dominated before outcomes.
   parent_design: configs/tasks/indoor_spatial_model_identification.yaml
   source_research: >-
     Yao_et_al_BayesianAnalysis2018 section2 explains why model probabilities and squared-error
