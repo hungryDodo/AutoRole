@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_INNOVATION_COVARIANCE_AND_PLANNER_RISK
+phase: P1R_COVERAGE_CONSTRAINED_SCHEDULING
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 2358c04fffdc67735ea680193e49c2dc2eb5cf31
+head_at_state_update: 016ca98c9a0c22b152ddad27097bbf09cca95ec0
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,29 +25,28 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: REFRESH_GAIN_CONDITIONAL__IDENTITY_CONTROL_SUPPORTS_TEMPORAL_REFRESH__AUDIT_COVARIANCE_RISK
-  evidence_id: autorole-p1r-indoor-spatial-refresh-attribution-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_refresh_attribution_v1.json
-  execution_commit: 2358c04fffdc67735ea680193e49c2dc2eb5cf31
-  matrix: Six schedules by three decoders by two channels by two consumed phases, exact parent reproduction;43.889s.
+  status: Q_REGULARIZATION_HAS_DISTINCT_ESTIMATION_AND_ANTI_STARVATION_EFFECTS
+  evidence_id: autorole-p1r-indoor-spatial-innovation-covariance-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_innovation_covariance_v1.json
+  execution_commit: 016ca98c9a0c22b152ddad27097bbf09cca95ec0
+  matrix: Four schedules by three fixedQ variants by two channels by two consumed phases;39.484s.
   findings:
-    - Sample00 selected exact_covariance/full_received over age-error index; same46686 Sample01 packets.
-    - Frozen refresh pooled gain8.780% on selection has3-day interval[-0.000413,0.005073], so robustness criterion fails.
-    - Sample01 refresh gain12.519%, interval[0.000409,0.004163]; temperature16.779% robust, humidity10.759% not robust.
-    - Identity-controlled refresh improves full temporal pooled error75.775% or83.188% on Sample01, but harms instantaneous.
-    - Exact-schedule Sample01 MSE0.010540/0.025517 versus refresh0.008772/0.022772; no universal both-channel claim.
-    - Posthoc unreported SSE divided by filter posterior variance is0.3750/0.1941 for exact and0.2725/0.1524 for refresh.
+    - All inherited actions and mean losses reproduced exactly; means/alpha/initialP/R remain frozen.
+    - EmpiricalQ decoding on legacy exact actions improves pooledMSE15.371% selection and10.524% replication with positive3-day intervals.
+    - The same decoderQ change worsens refresh10.089%/6.359%; not a universal decoder improvement.
+    - EmpiricalQ scheduling worsens pooledMSE40.622%/47.091% under empirical decoding on selection/replication.
+    - Sample01 empiricalQ schedule reports node3 once in15562bins and node13 in15560; p95 unreported age7779.05 versus29 legacy.
+    - Removing shrinkage improves aggregate risk but exposes humidity target95 coverage84.543% selection and92.013% replication on legacy actions.
   root_cause: >-
-    Refresh helps retained temporal state even when two representative identities are fixed,
-    but its advantage against strong analytic scheduling is still conditional. Exact scheduling
-    uses a substantially conservative covariance model; fixed0.15 diagonal shrinkage may add
-    spurious independent innovation risk. This is a hypothesis, not proof that shrinkage is wrong.
-    Prior diagonal-transition stationary covariance mismatch remains a separate dynamics concern.
+    Q treatment changes inference and implicit reporting diversity separately. Smaller nominal
+    risk can coexist with worse allocation and near-starvation. Stable diagonal dynamics mean
+    this is not proof of unbounded model covariance or a detectability theorem violation.
+    Test direct coverage intervention before a VAR or learner redesign; diagnose native residual
+    lag as a separate model-mismatch path.
   interpretation: >-
-    Isolate inherited innovation covariance treatment before claiming adaptive scheduling or
-    roles. Keep stronger exact and age-index baselines, all negative channels and identity
-    controls. The full shared local int8/CTDE/slow-state, native/validated synthetic topology,
-    graph separation, transfer and system objectives remain active and incomplete.
+    Retain empirical decoding with legacy scheduling as a stronger matched reference, while
+    preserving schedule-specific losses and all negative evidence. No role necessity, calibrated
+    generator, legal-local int8 learner or measured system claim is supported yet.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -64,44 +63,40 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: >-
-      Fixed diagonal shrinkage inflates independent innovation risk and distorts scheduling/decoding.
-    smallest_test: Train-only unshrunk innovation covariance versus inherited0.15 treatment, holding means/alpha/initial covariance/noise fixed.
+    hypothesis: Near-starvation from nominal covariance selection drives allocation failure.
+    smallest_test: Reserve one cyclic physical-node report per bin and select the other two by unchanged posterior trace; no age-threshold sweep.
   - rank: 2
-    hypothesis: >-
-      Diagonal temporal dynamics miss cross-node lag structure; covariance repair alone is insufficient.
-    smallest_test: Audit lag residuals and consider a bounded train-fitted VAR reference only if the covariance intervention does not explain risk mismatch.
+    hypothesis: Diagonal temporal dynamics leave predictable and nonwhite native innovation residuals.
+    smallest_test: Train and consumed-phase lag-residual audit alongside coverage control; consider train-fitted crossnode dynamics only if justified.
   - rank: 3
-    hypothesis: >-
-      Useful refresh behavior is explainable by an analytic controller without a necessary slow role.
-    smallest_test: Recompute exact schedules under the corrected reference and preserve matched direct/periodic controls before a learner claim.
+    hypothesis: Refresh benefit can be explained by a direct coverage-constrained analytic controller.
+    smallest_test: Compare guarded legacy/empiricalQ schedules and both decoders against strongest inherited analytic/refresh references.
 
 current_experiment:
-  id: indoor-spatial-innovation-covariance-v1
-  stage: DEVELOPMENT_ONLY_COVARIANCE_INTERVENTION
-  hypothesis: The inherited innovation regularizer changes risk and allocation; isolate it instead of tuning schedules.
+  id: indoor-spatial-coverage-control-v1
+  stage: DEVELOPMENT_ONLY_COVERAGE_AND_RESIDUAL_AUDIT
+  hypothesis: Explicit coverage can address scheduler starvation independently of decoderQ and role state.
   information_set: >-
-    Same raw Sample00 halves and consumed Sample01. Exactly3 of13 physical nodes report both
-    channels per bin, chosen before current values. Initial all-node observation is separately
-    charged and excluded from steady metrics. Temporal decoders use only past/current received
-    values. No current unselected values, silence information or cross-channel imputation.
-  primary_metrics: Per-channel/pooled MSE, common-unreported errors, predicted posterior/target variance versus actual SSE, physical RMSE, packet counts.
-  matched_baselines: InheritedQ0.15 on frozen exact/static/refresh traces, unshrunkQ0 with same other parameters; diagonalQ attribution control if needed.
+    Same raw Sample00 halves and consumed Sample01,13physical nodes,two channels,K3 vector
+    reports. One cyclic slot guarantees a visit per13bins; other two maximize covariance
+    reduction conditioned on that slot. All choices precede current values. Temporal decoding
+    uses received values only; initial full observation and covariance remain inherited.
+  primary_metrics: Per-channel/pooled MSE, common-unreported error, physicalRMSE, paired1/3day intervals, posterior/target risk, report counts/maximum age.
+  matched_baselines: Frozen exact_legacy/exact_empirical/refresh and both legacy/empirical decoderQ; equal three vector packets per bin.
   decision_criterion: >-
-    Compare fixed covariance interventions, not a sweep. A scheduler-Q by decoder-Q factorial
-    separates allocation from estimation. Report channel/schedule failures and risk calibration
-    independently; no automatic generator or role admission. If shrinkage does not explain the
-    mismatch, move to cross-node dynamics rather than arbitrarily tuning its coefficient.
-  maximum_pilot_cost: Semantic small-case pilot then one paired matrix on consumed sources; at most10 CPU minutes.
-  next_step: Execute tested fixed-Q matrix; retain parent actions/losses exactly and review risk separately from point gains.
-  design: configs/tasks/indoor_spatial_innovation_covariance.yaml
-  parent_design: configs/tasks/indoor_spatial_refresh_attribution.yaml
-  pre_implementation_check: PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_indoor_spatial_grouped_causal_bridge.py
+    Attribution success requires guarded empirical scheduling to improve its unguarded parent
+    on both consumed phases with positive3-day pooled intervals. Promotion requires comparison
+    to the strongest inherited reference selected only onSample00; retain all channel failures.
+    No age/period tuning and no claim of robust theory or slow-role necessity from a guard.
+  maximum_pilot_cost: Model-only128step cost pilot then one paired matrix at most10 CPU minutes.
+  next_step: Add explicit cyclic-slot scheduler and tests, diagnose train-only residual lag, then execute fixed coverage contrasts.
+  design: Inline here until the focused coverage-control config is implemented.
+  parent_design: configs/tasks/indoor_spatial_innovation_covariance.yaml
   source_research: >-
-    Ramakanth/Tripathi/Modiano INFOCOM2024/TMC author report equations33/50 and sectionsVI-VIII
-    motivate covariance and age-error references and warn that trace-greedy alone can be weak.
-    Their single-report Wiener/unstableA guarantees do not apply to our stableAR, two channels,
-    K3 and measured-data mismatch; report adaptations as controls, not proven optimal policies.
+    Asghar/Jawaid/Smith Automatica2017 distinguishes uniform detectability from greedy cost.
+    Dutta/Wilde/Smith2023 equation9 admits constrained finite-horizon scheduling. Our stable
+    native model and simple coverage guard inherit neither their algorithm nor guarantees.
+    Savkin/Evans/Skafidas2001 motivates treating uncertainty separately; only abstract retrieved.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -113,6 +108,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-innovation-covariance-v1-20260908
   - autorole-p1r-indoor-spatial-refresh-attribution-v1-20260908
   - autorole-p1r-indoor-spatial-bounded-refresh-v1-20260908
   - autorole-p1r-indoor-spatial-grouped-causal-bridge-v1-20260908
@@ -132,11 +128,11 @@ deferred_visual_demo:
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Innovation covariance intervention and allocation-versus-decoding attribution.
-  - Cross-node temporal dynamics diagnosis if covariance regularization does not explain mismatch.
-  - Semantic-access loss/synchronization accounting after source/model validation.
+  - Coverage-constrained exact scheduling with unchanged temporal decoders and packet budgets.
+  - Native residual lag and covariance consistency diagnosis before a dynamics redesign.
+  - Semantic-access loss and synchronization accounting after source/model validation.
 next_action: >-
-  Reuse fit_field_model and the received-only evaluator to construct unshrunk train innovation
-  covariance, preserving inherited means/alpha/initial covariance/measurement variance. Add
-  posterior-risk collection with parent-prediction equality tests, run the fixed-Q and
-  scheduler-Q/decoder-Q contrast, then continue toward the full goal from the resulting diagnosis.
+  Implement a cyclic reserved-slot plus exact remaining-pair scheduler with prefix, budget and
+  maximum-age tests. Reproduce inherited covariance-intervention metrics, run both guardedQ
+  variants with both decoders on consumed sources, retain residual-lag diagnostics, self-review,
+  commit and continue the full goal.

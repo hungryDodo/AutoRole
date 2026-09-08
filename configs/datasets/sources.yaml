@@ -1,4 +1,29 @@
 research_sources:
+  asghar_jawaid_smith_complete_scheduling_2017:
+    title: A Complete Greedy Algorithm for Infinite-Horizon Sensor Scheduling
+    url: https://ece.uwaterloo.ca/~sl2smith/papers/2016Aut_Complete.pdf
+    doi: 10.1016/j.automatica.2017.04.018
+    verified: "2026-09-08"
+    source_status: author_preprint_full_text_publisher_metadata_Automatica2017
+    supported_claim: Sections2_and4-5 distinguish covariance minimization from uniform detectability and construct complete schedules for known linear models with temporally independent noise.
+    consequence: Audit reporting coverage and residual independence separately from covariance-trace cost; test an explicit coverage control before escalating controller complexity.
+    limitation: Our cyclic reserved-slot control is not their algorithm; stable diagonal dynamics do not imply an unstable detectability failure, nor do their bounds validate native model mismatch.
+  dutta_wilde_smith_unified_scheduling_2023:
+    title: A Unified Approach to Optimally Solving Sensor Scheduling and Sensor Selection Problems in Kalman Filtering
+    url: https://arxiv.org/pdf/2304.02692
+    verified: "2026-09-08"
+    source_status: author_preprint_v2_full_text
+    supported_claim: SectionIII equation9 expresses finite-horizon covariance-trace scheduling with polyhedral action constraints; SectionIV provides a mixed-integer reformulation.
+    consequence: Distinguish one-step exact subset choice from horizon-optimal scheduling; explicit coverage constraints are a conventional baseline design, not evidence of role novelty.
+    limitation: Known linear covariance assumptions are unverified on native traces; no solver or optimality certificate is implemented in the current pilot.
+  savkin_evans_skafidas_robust_scheduling_2001:
+    title: The problem of optimal robust sensor scheduling
+    url: https://doi.org/10.1016/S0167-6911(01)00086-X
+    verified: "2026-09-08"
+    source_status: primary_publisher_abstract_and_intro_only_full_text_fetch403
+    supported_claim: The abstract treats uncertain processes under integral quadratic constraints and develops robust scheduling rather than relying solely on a known Gaussian covariance.
+    consequence: Keep model uncertainty separate from nominal scheduling optimality when interpreting starvation and risk mismatch.
+    limitation: Full derivation unavailable; do not implement or assert its robust guarantees from the abstract.
   ramakanth_tripathi_modiano_correlated_2024:
     title: Monitoring Correlated Sources, AoI-based Scheduling is Nearly Optimal
     url: https://arxiv.org/pdf/2312.16813
