@@ -59,6 +59,16 @@ def test_invalid_node_channel_layout_and_covariance_are_rejected() -> None:
         channel_block_diagonal([np.eye(3), np.eye(4)])
 
 
+def test_pure_separability_cancels_cross_channel_mean_weights_for_whole_node_masks() -> None:
+    # For S tensor R and a whole-node mask, the R factors cancel in C_to C_oo^-1.
+    # Nugget/shrinkage can break this identity; compression alone is not cross-channel information.
+    spatial = np.asarray([[2.0, 0.7, 0.3], [0.7, 1.0, 0.4], [0.3, 0.4, 1.5]])
+    channel = np.asarray([[1.0, -0.8], [-0.8, 1.2]])
+    weights, _ = blocked_operator(np.kron(spatial, channel), channels=2)
+    scalar, _ = conditional_operator(spatial)
+    np.testing.assert_allclose(weights, np.kron(scalar, np.eye(2)), atol=1e-12)
+
+
 def test_multichannel_legacy_equality_and_no_replication_fitting() -> None:
     from autorole.data.indoor_spatial_gaussian_calibration import _metrics
     rng = np.random.default_rng(33)

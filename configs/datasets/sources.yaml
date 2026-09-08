@@ -37,6 +37,7 @@ research_sources:
     followup_verified: "2026-09-08"
     followup_consequence: Test separable node-by-channel covariance from equation5 against full empirical covariance; hide all target-node channels together.
     followup_limit: Separable moment fitting is a bounded baseline choice here, not a claimed estimator from this paper or validation at unseen locations.
+    analytic_consequence: For pure S tensor R and whole-node masks, channel R cancels from C_to C_oo^-1; derived here from equation5, regression-tested, not an empirical cross-channel gain.
 datasets:
   intel:
     title: Intel Berkeley Research Lab Sensor Data
