@@ -16,6 +16,12 @@ from autorole.data.indoor_spatial_patterns_reporting import (
 )
 
 
+def subset_trace_cost(covariances: list[np.ndarray], subset: tuple) -> float:
+    indices = np.asarray(subset)
+    return sum(float(np.trace(c) - np.trace(
+        c[:, indices] @ np.linalg.solve(c[np.ix_(indices, indices)], c[indices]))) for c in covariances)
+
+
 def grouped_schedules(steps: int, covariances: list[np.ndarray], *, count: int) -> tuple[dict, tuple]:
     if not covariances or steps < 3:
         raise ValueError('invalid grouped schedule')
@@ -26,13 +32,9 @@ def grouped_schedules(steps: int, covariances: list[np.ndarray], *, count: int) 
         if not np.isfinite(covariance).all() or not np.allclose(covariance, covariance.T):
             raise ValueError('invalid grouped covariance')
         np.linalg.cholesky(covariance)
-    def posterior_trace(subset: tuple) -> float:
-        indices = np.asarray(subset)
-        return sum(float(np.trace(c) - np.trace(
-            c[:, indices] @ np.linalg.solve(c[np.ix_(indices, indices)], c[indices]))) for c in covariances)
     # Exhaustive over fixed subsets, but only the train-fitted covariance objective.
     # This is NOT an empirical-loss-optimal temporal schedule.
-    static = min(combinations(range(nodes), count), key=lambda s: (posterior_trace(s), s))
+    static = min(combinations(range(nodes), count), key=lambda s: (subset_trace_cost(covariances, s), s))
     result = {}
     for name in ('static', 'rotating'):
         actions = np.zeros((steps, nodes), dtype=bool)

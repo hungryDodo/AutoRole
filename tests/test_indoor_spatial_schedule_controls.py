@@ -1,0 +1,74 @@
+from itertools import combinations
+
+import numpy as np
+import pytest
+
+from autorole.data.indoor_spatial_patterns_reporting import FieldModel
+from autorole.data.indoor_spatial_schedule_controls import (
+    covariance_schedule, error_age_index, identity_controls, posterior_reductions,
+)
+
+
+def fields():
+    return [FieldModel(np.zeros(5), np.linspace(0.8, 0.97, 5), np.eye(5) + 0.4,
+                       np.diag(np.linspace(0.02, 0.1, 5)) + 0.01 * c,
+                       np.ones(5) * 1e-5) for c in (1, 2)]
+
+
+def test_batch_posterior_reduction_matches_scalar_schur_for_every_subset() -> None:
+    models = fields()
+    subsets = np.asarray(list(combinations(range(5), 3)))
+    covariance = [m.predict_covariance(m.initial_covariance, diagonal=False) for m in models]
+    reductions = posterior_reductions(covariance, [m.measurement_variance for m in models], subsets)
+    expected = []
+    for subset in subsets:
+        value = 0
+        for c, m in zip(covariance, models):
+            innovation = c[np.ix_(subset, subset)] + np.diag(m.measurement_variance[subset])
+            gain = c[:, subset] @ np.linalg.inv(innovation)
+            posterior = c - gain @ c[subset]
+            value += np.trace(c) - np.trace(posterior)
+        expected.append(value)
+    np.testing.assert_allclose(reductions, expected, atol=1e-12)
+
+
+@pytest.mark.parametrize('policy', ['exact_covariance', 'age_error_index'])
+def test_model_only_schedules_have_exact_budget_and_prefix_causality(policy) -> None:
+    first = covariance_schedule(30, fields(), count=3, policy=policy)
+    longer = covariance_schedule(45, fields(), count=3, policy=policy)
+    np.testing.assert_array_equal(first.actions, longer.actions[:30])
+    assert first.actions[0].all()
+    assert np.all(first.actions[1:].sum(axis=1) == 3)
+    assert first.actions.shape[1] == 5
+
+
+def test_error_age_index_matches_explicit_geometric_penalty_sum() -> None:
+    models = fields()
+    table = error_age_index(models, maximum_age=20)
+    expected = np.zeros_like(table)
+    for node in range(5):
+        for age in range(1, 21):
+            for model in models:
+                q = model.process_covariance[node, node]
+                a = model.alpha[node]
+                penalty = lambda h: q * sum(a ** (2 * k) for k in range(h))
+                expected[node, age] += age * penalty(age) - sum(penalty(k) for k in range(age))
+    np.testing.assert_allclose(table, expected, atol=1e-12)
+    assert np.min(np.diff(table, axis=1)) >= -1e-12
+
+
+def test_identity_controls_hold_anchor_rosters_fixed() -> None:
+    traces, rosters = identity_controls(30, [m.initial_covariance for m in fields()],
+                                         old_static=(0, 1, 2), new_anchors=(3, 4))
+    assert set(rosters['nested_anchors']).issubset({0, 1, 2})
+    assert set(rosters['fixed_new_anchors']).issuperset({3, 4})
+    for trace in traces.values():
+        assert np.all(trace.actions[1:].sum(axis=1) == 3)
+    assert traces['fixed_new_anchors'].actions[:, [3, 4]].all()
+
+
+def test_invalid_control_budget_and_policy_are_rejected() -> None:
+    with pytest.raises(ValueError):
+        covariance_schedule(20, fields(), count=5, policy='exact_covariance')
+    with pytest.raises(ValueError):
+        covariance_schedule(20, fields(), count=3, policy='future_oracle')

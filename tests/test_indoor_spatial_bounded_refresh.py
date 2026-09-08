@@ -61,6 +61,33 @@ def test_refresh_exactly_reproduces_parent_and_never_selects_on_replication() ->
     json.dumps(outputs[0], allow_nan=False)
 
 
+def test_attribution_reuses_parents_and_selects_reference_without_replication() -> None:
+    from autorole.data.indoor_spatial_refresh_attribution import run_attribution
+    rng = np.random.default_rng(77)
+    names = ['temperature_c', 'humidity_percent']
+    raw = {n: np.cumsum(rng.normal(size=(400, 5)), axis=0) for n in names}
+    replication = {n: rng.normal(size=(45, 5)) for n in names}
+    empirical = {'channels': {n: {'train_mean': raw[n][:200].mean(axis=0).tolist(),
+        'train_scale': raw[n][:200].std(axis=0).tolist(),
+        'models': {'empirical': {'fit': {'covariance': (np.eye(5) + 0.3).tolist()}}}} for n in names}}
+    config = {'channels': names, 'rows_per_bin': 1, 'reports_per_step': 3,
+              'temporal_shrinkage': 0.15, 'day_block_steps': 20, 'block_days': [1, 3],
+              'bootstrap_samples': 30, 'bootstrap_seed': 5, 'bytes_per_channel': 4,
+              'packet_overhead_bytes': 9, 'refresh_anchor_count': 2, 'maximum_scheduler_projection_seconds': 300}
+    results = []
+    for rep in (replication, {n: x + 7 for n, x in replication.items()}):
+        bridge = {'result': run_bridge(raw, rep, empirical, config)}
+        refresh = {'result': run_refresh(raw, rep, empirical, bridge, config)}
+        results.append(run_attribution(raw, rep, empirical, bridge, refresh, config))
+    assert results[0]['reference_selected_on_sample00'] == results[1]['reference_selected_on_sample00']
+    assert results[0]['parents_reproduced_exactly']
+    assert results[0]['held_opened'] is False
+    for phase in results[0]['phases'].values():
+        assert len({a['work']['steady_reports'] for a in phase['arms'].values()}) == 1
+        assert len(phase['contrasts']) == 7
+    json.dumps(results[0], allow_nan=False)
+
+
 def test_refresh_rejects_parent_numeric_drift() -> None:
     # Parent equality is checked before new schedule evaluation, not silently tolerated.
     from unittest.mock import patch
@@ -69,7 +96,9 @@ def test_refresh_rejects_parent_numeric_drift() -> None:
             run_refresh({}, {}, {}, {'result': {'changed': False}}, {})
 
 
-def test_refresh_dry_run_never_reads_campaigns_or_changes_output(monkeypatch, capsys) -> None:
+@pytest.mark.parametrize('flag,output_name', [('--refresh', 'indoor_spatial_bounded_refresh_v1.json'),
+                                            ('--attribution', 'indoor_spatial_refresh_attribution_v1.json')])
+def test_refresh_dry_run_never_reads_campaigns_or_changes_output(monkeypatch, capsys, flag, output_name) -> None:
     import importlib.util
     from pathlib import Path
     import sys
@@ -82,8 +111,8 @@ def test_refresh_dry_run_never_reads_campaigns_or_changes_output(monkeypatch, ca
     def forbidden(*args, **kwargs):
         pytest.fail('dry run opened source')
     monkeypatch.setattr(indoor_spatial_patterns_loader, 'load_development_campaign', forbidden)
-    monkeypatch.setattr(sys, 'argv', [str(script), '--refresh'])
-    output = root / 'outputs/p1r_indoor/indoor_spatial_bounded_refresh_v1.json'
+    monkeypatch.setattr(sys, 'argv', [str(script), flag])
+    output = root / 'outputs/p1r_indoor' / output_name
     before = output.read_bytes() if output.exists() else None
     assert module.main() == 0
     assert (output.read_bytes() if output.exists() else None) == before

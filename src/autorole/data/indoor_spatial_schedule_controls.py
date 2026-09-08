@@ -1,0 +1,96 @@
+"""Pre-current analytic controls for grouped native observations.
+
+The age-error index adapts Ramakanth/Tripathi/Modiano equation50 to stable AR
+penalties and K vector reports. Their optimality guarantees do not cover this task.
+"""
+from __future__ import annotations
+
+import hashlib
+from itertools import combinations
+
+import numpy as np
+
+from autorole.data.indoor_spatial_bounded_refresh import refresh_trace
+from autorole.data.indoor_spatial_grouped_causal_bridge import subset_trace_cost
+from autorole.data.indoor_spatial_patterns_reporting import ActionTrace, FieldModel
+
+
+def _trace(actions: np.ndarray, policy: str) -> ActionTrace:
+    return ActionTrace(policy, actions, None, None, (),
+                        hashlib.sha256(np.packbits(actions, axis=None).tobytes()).hexdigest())
+
+
+def posterior_reductions(covariances: list[np.ndarray], noises: list[np.ndarray], subsets: np.ndarray) -> np.ndarray:
+    """Exact trace reductions for every K-node subset, summed over channels."""
+    result = np.zeros(len(subsets))
+    for covariance, noise in zip(covariances, noises, strict=True):
+        innovation = covariance[subsets[:, :, None], subsets[:, None, :]].copy()
+        diagonal = np.arange(subsets.shape[1])
+        innovation[:, diagonal, diagonal] += noise[subsets]
+        cross = covariance[subsets]
+        solved = np.linalg.solve(innovation, cross)
+        result += np.einsum('bkn,bkn->b', cross, solved)
+    return result
+
+
+def error_age_index(fields: list[FieldModel], *, maximum_age: int) -> np.ndarray:
+    """I(h)=h*f(h)-sum_{k=0}^{h-1}f(k), f(h)=q*sum_{k=0}^{h-1}a^(2k)."""
+    if not fields or maximum_age < 1:
+        raise ValueError('invalid age index dimensions')
+    result = np.zeros((fields[0].node_count, maximum_age + 1))
+    for model in fields:
+        penalty, prefix = np.zeros(model.node_count), np.zeros(model.node_count)
+        for age in range(1, maximum_age + 1):
+            # Recurrence avoids cancellation near a=1; no observed outcomes or fitted test values.
+            prefix += penalty
+            penalty = np.diag(model.process_covariance) + model.alpha ** 2 * penalty
+            result[:, age] += age * penalty - prefix
+    return result
+
+
+def covariance_schedule(steps: int, fields: list[FieldModel], *, count: int, policy: str) -> ActionTrace:
+    if (not fields or steps < 3 or not 1 <= count < fields[0].node_count
+            or policy not in ('exact_covariance', 'age_error_index')
+            or any(m.node_count != fields[0].node_count for m in fields)):
+        raise ValueError('invalid analytic schedule')
+    nodes = fields[0].node_count
+    actions = np.zeros((steps, nodes), dtype=bool)
+    actions[0] = True
+    if policy == 'age_error_index':
+        table = error_age_index(fields, maximum_age=steps)
+        age = np.zeros(nodes, dtype=int)
+        for step in range(1, steps):
+            age += 1
+            scores = table[np.arange(nodes), age]
+            selected = np.lexsort((np.arange(nodes), -scores))[:count]
+            actions[step, selected] = True
+            age[selected] = 0
+        return _trace(actions, policy)
+    subsets = np.asarray(list(combinations(range(nodes), count)))
+    covariance = [m.initial_covariance.copy() for m in fields]
+    noise = [m.measurement_variance for m in fields]
+    for step in range(1, steps):
+        covariance = [m.predict_covariance(c, diagonal=False) for c, m in zip(covariance, fields, strict=True)]
+        selected = subsets[int(np.argmax(posterior_reductions(covariance, noise, subsets)))]
+        actions[step, selected] = True
+        for index, (c, r) in enumerate(zip(covariance, noise, strict=True)):
+            innovation = c[np.ix_(selected, selected)] + np.diag(r[selected])
+            posterior = c - c[:, selected] @ np.linalg.solve(innovation, c[selected])
+            covariance[index] = (posterior + posterior.T) * 0.5
+    return _trace(actions, policy)
+
+
+def identity_controls(steps: int, covariances: list[np.ndarray], *, old_static: tuple,
+                      new_anchors: tuple) -> tuple[dict, dict]:
+    nodes = len(covariances[0])
+    if len(old_static) != 3 or len(new_anchors) != 2:
+        raise ValueError('identity controls require fixed3 and anchor2')
+    nested = min(combinations(old_static, 2), key=lambda s: (subset_trace_cost(covariances, s), s))
+    fixed = min((tuple(sorted((*new_anchors, n))) for n in range(nodes) if n not in new_anchors),
+                key=lambda s: (subset_trace_cost(covariances, s), s))
+    refreshed, _ = refresh_trace(steps, covariances, anchor_count=2, anchors=nested)
+    actions = np.zeros((steps, nodes), dtype=bool)
+    actions[0] = True
+    actions[:, list(fixed)] = True
+    return {'nested_refresh': refreshed, 'fixed_new_anchors': _trace(actions, 'information_static')}, {
+        'nested_anchors': list(nested), 'fixed_new_anchors': list(fixed)}

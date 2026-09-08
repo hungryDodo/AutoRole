@@ -93,7 +93,10 @@ current_experiment:
     opportunity/model diagnosis. No period/threshold sweep or claimed stableAR optimality.
   maximum_pilot_cost: Benchmark128 scheduling steps first; one bounded matrix projected below10 CPU minutes.
   next_step: Implement batched exactK3 posterior choice, age-error index and fixed representative controls; then replay shared evaluator.
-  design: Inline here until the focused execution config is implemented.
+  design: configs/tasks/indoor_spatial_refresh_attribution.yaml
+  command: >-
+    PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+    .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --attribution --actual
   parent_design: configs/tasks/indoor_spatial_bounded_refresh.yaml
   pre_implementation_check: PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_indoor_spatial_grouped_causal_bridge.py
   source_research: >-

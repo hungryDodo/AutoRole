@@ -15,24 +15,30 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / 'configs/tasks/indoor_spatial_grouped_causal_bridge.yaml'
 REFRESH_CONFIG = ROOT / 'configs/tasks/indoor_spatial_bounded_refresh.yaml'
+ATTRIBUTION_CONFIG = ROOT / 'configs/tasks/indoor_spatial_refresh_attribution.yaml'
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--actual', action='store_true')
-    parser.add_argument('--refresh', action='store_true', help='run the declared bounded refresh successor')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--refresh', action='store_true', help='run the declared bounded refresh successor')
+    mode.add_argument('--attribution', action='store_true', help='run strong analytic and identity controls')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
-    config_path = REFRESH_CONFIG if args.refresh else CONFIG
+    successor = args.refresh or args.attribution
+    config_path = ATTRIBUTION_CONFIG if args.attribution else REFRESH_CONFIG if args.refresh else CONFIG
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
+    expected_schedules = (['old_static', 'refresh', 'nested_refresh', 'fixed_new_anchors', 'exact_covariance', 'age_error_index']
+                          if args.attribution else ['static', 'rotating', 'bounded_refresh'] if args.refresh else ['static', 'rotating'])
     if (config['campaigns'] != ['Sample00', 'Sample01'] or config['held_opened'] is not False
             or config['channels'] != ['temperature_c', 'humidity_percent']
             or config['reports_per_step'] != 3
-            or config['schedules'] != (['static', 'rotating', 'bounded_refresh'] if args.refresh else ['static', 'rotating'])
-            or (args.refresh and config['refresh_anchor_count'] != 2)
+            or config['schedules'] != expected_schedules
+            or (successor and config['refresh_anchor_count'] != 2)
             or config['decoders'] != ['instantaneous', 'diagonal_received', 'full_received']):
         raise ValueError('only the declared consumed paired source and matrix are supported')
     if not args.actual:
@@ -53,13 +59,21 @@ def main() -> int:
     if hashlib.sha256((ROOT / config['source_boundary']).read_bytes()).hexdigest() != config['source_boundary_sha256']:
         raise ValueError('source boundary changed')
     bridge_parent = None
-    if args.refresh:
+    if successor:
         bridge_bytes = (ROOT / config['bridge_result']).read_bytes()
         if hashlib.sha256(bridge_bytes).hexdigest() != config['bridge_result_sha256']:
             raise ValueError('retained bridge result changed')
         bridge_parent = json.loads(bridge_bytes)
         if hashlib.sha256((ROOT / config['bridge_config']).read_bytes()).hexdigest() != bridge_parent['provenance']['config_sha256']:
             raise ValueError('retained bridge configuration changed')
+    refresh_parent = None
+    if args.attribution:
+        refresh_bytes = (ROOT / config['refresh_result']).read_bytes()
+        if hashlib.sha256(refresh_bytes).hexdigest() != config['refresh_result_sha256']:
+            raise ValueError('retained refresh result changed')
+        refresh_parent = json.loads(refresh_bytes)
+        if hashlib.sha256((ROOT / config['refresh_config']).read_bytes()).hexdigest() != refresh_parent['provenance']['config_sha256']:
+            raise ValueError('retained refresh configuration changed')
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     status = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True)
     started = time.perf_counter()
@@ -73,7 +87,10 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if args.refresh:
+    if args.attribution:
+        from autorole.data.indoor_spatial_refresh_attribution import run_attribution
+        result = run_attribution(fit_values, replication_values, parent, bridge_parent, refresh_parent, config)
+    elif args.refresh:
         from autorole.data.indoor_spatial_bounded_refresh import run_refresh
         result = run_refresh(fit_values, replication_values, parent, bridge_parent, config)
     else:

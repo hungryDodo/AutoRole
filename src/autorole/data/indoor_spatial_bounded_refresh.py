@@ -12,10 +12,13 @@ from autorole.data.indoor_spatial_grouped_causal_bridge import (
 from autorole.data.indoor_spatial_patterns_reporting import ActionTrace, FieldModel, bin_field
 
 
-def refresh_trace(steps: int, covariances: list[np.ndarray], *, anchor_count: int) -> tuple:
+def refresh_trace(steps: int, covariances: list[np.ndarray], *, anchor_count: int, anchors: tuple | None = None) -> tuple:
     if not covariances or not 1 <= anchor_count < len(covariances[0]) - 1:
         raise ValueError('refresh must leave unobserved nodes and one rotating reporting slot')
-    _, anchors = grouped_schedules(steps, covariances, count=anchor_count)
+    if anchors is None:
+        _, anchors = grouped_schedules(steps, covariances, count=anchor_count)
+    if len(anchors) != anchor_count or len(set(anchors)) != anchor_count or any(n < 0 or n >= len(covariances[0]) for n in anchors):
+        raise ValueError('invalid fixed anchor roster')
     remaining = [n for n in range(len(covariances[0])) if n not in anchors]
     actions = np.zeros((steps, len(covariances[0])), dtype=bool)
     actions[0] = True
