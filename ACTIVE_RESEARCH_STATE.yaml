@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_CALIBRATED_DECODER_INFORMATION_ATTRIBUTION
+phase: P1R_TRAINED_GEOMETRY_FREE_RESIDUAL_CONTROL
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 5d96fe64192812858e0437a98c9a599fea099f48
+head_at_state_update: 3b4b77e33ebf3fe40e26af3b359351d487291821
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,27 +25,27 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: MEAN_CALIBRATION_IDENTITY__WORST_BLOCK_CONTROL_PROMISING_NOT_FULL_GATE
-  evidence_id: autorole-p1r-indoor-spatial-residual-calibration-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_residual_calibration_v1.json
-  execution_commit: 5d96fe64192812858e0437a98c9a599fea099f48
-  matrix: frozenNL_no_current_two_seeds;177300traincells/channel_21groups;8two_scalar_fits;35.109sCPU.
+  status: MESSAGE_ASSOCIATION_SMALL_POSITIVE__GEOMETRY_EFFECT_NOT_TRANSFERRED__TEST_TRAINED_GEOMETRY_FREE_CONTROL
+  evidence_id: autorole-p1r-indoor-spatial-calibrated-information-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_calibrated_information_v1.json
+  execution_commit: 3b4b77e33ebf3fe40e26af3b359351d487291821
+  matrix: frozenNL_no_current_two_seeds;two_residualinput_interventions;no_fits;29.360sCPU.
   findings:
-    - Meanloss_primary_allgains1;noimprovement;worstblock_control_isnotretroactively_primary.
-    - WorstNL_gainT/H_seed1[.356748,.917638]_seed2[.331642,.823318];train_only.
-    - WorstNL_vs_uniform12.632%/5.885%;3dayCI[.000931274,.002513250]/[.000088085,.001033863].
-    - WorstNL_vs_original+.592%/1.990%;selectionCI[-.000047423,.000247566]uncertain;fullgate_notpassed.
-    - Calibratedno_current_vs_uniform11.373%/5.167%;bothpositive;currentmessage_increment_needs_paired_check.
-    - Positiveblocks7/7and17/19;repblock5-6.709%_block9-27.343%retained;allchannel_primaryCIs_positive.
+    - All_calibrated_parentmetrics_exact;allreportercopies_zero;original_baseline_filters_unchanged.
+    - PrimaryNL_vs_no_current1.420%/.757%;rep3dayCI[-.000004593,.000138917];incrementalcontentgate_notpassed.
+    - PrimaryNL_vs_innovationremap.133%/.220%;both3day_positive;7/7and19/19blockspositive.
+    - PrimaryNL_vs_wrongcoordinates1.732%/-.601%;rep3dayCI[-.000158804,.000010234]uncertain.
+    - AlternateNL_vs_no_current1.395%/1.539%positive;do_not_reselect_schedule_after_inspection.
+    - RetainedNL_vs_uniform12.632%/5.885%;not_independent_confirmation_or_role_evidence.
   root_cause: >-
-    Pooled training loss does not detect evaluation overcorrection; worst-block excess
-    calibration trades train-group fit for better development generalization. It mitigates
-    but does not eliminate localized failures. Much gain survives no-current residual
-    content,so audit actual message/geometry dependence before scaling architecture.
+    Correct sender association contributes modestly,but extra current-message benefit
+    over calibrated history is uncertain on the primary replication. Correct residual
+    coordinates help selection but not clearly replication. Test whether training without
+    this geometric dependence generalizes better; do not deploy an accidentally better permutation.
   interpretation: >-
-    The worst-block mechanism is a promising secondary development control,not a passed
-    primary gate or confirmed role/local-int8 result. Freeze its current coefficients for
-    paired information attribution;no outcome gating or new held-source access.
+    Single-permutation sensitivity is diagnostic,not proof that physical geometry is useless.
+    Baseline filters retain native geometry and received current vectors. A geometry-free
+    residual remains a centralized diagnostic for the broader shared-model CTDE objective.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -62,39 +62,38 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Current report content adds value beyond the separately calibrated history-only residual branch.
-    smallest_test: Restoreboth_frozenmodels_andgains;pairedNL_vs_no_current;same_decoder_currentreports_inboth.
-    closest_work_delta: Incremental residual content control,not full collaboration ablation.
+    hypothesis: Learned residual dependence on coordinates overfits development relationships.
+    smallest_test: Train_zero_geometry_inputs_from_start;same200updates_hidden32_seeds_masks_and_frozenfilterbank;calibrate_only_on_train.
+    closest_work_delta: Structural nuisance-input control;not novel graph imputation or removal of baseline geometry.
   - rank: 2
-    hypothesis: The learned correction uses correct spatial and sender-value associations rather than only a global pooled signal.
-    smallest_test: Fixedwrong_coordinate_permutation_and_withinK3_innovation_derangement;bothseeds_phases_schedules;no_refit.
-    consequence: Alterresidualinputs_only;frozenfiltergeometry_and_originalmetadata_unchanged;do_not_callprior_geometry_ablated.
+    hypothesis: Receiver history needs an explicitly learned temporal state rather than only frozen-filter summaries.
+    smallest_test: Ifgeometrycontrolfails,testforward_only_recurrence_with_matched_stateless_capacity_and_temporal_reset_controls.
+    consequence: Research legal received-only temporal modeling before implementation;no bidirectional or hidden observations.
   - rank: 3
     hypothesis: A learned conditional generative model enables useful expected-value acquisition once point reconstruction is valid.
     smallest_test: Defer PartialVAE or forward recurrent density modeling until fixed-mask reconstruction survives both consumed phases.
     consequence: Avoid expensive acquisition training on an unvalidated likelihood.
 
 current_experiment:
-  id: indoor-spatial-calibrated-information-attribution-v1
-  stage: DEVELOPMENT_ONLY_POSTHOC_FIXED_MODELS_AND_CALIBRATION
-  hypothesis: Calibrated gains depend on correct delivered content and geometry.
-  information_set: Saved_centeredweights_and_trainscalars;onlyreceived_features_and_currentK3innovations;no_hiddeninputs.
+  id: indoor-spatial-geometry-free-residual-v1
+  stage: DEVELOPMENT_ONLY_MATCHED_GEOMETRY_INPUT_CONTROL
+  hypothesis: Training without residual coordinate dependence reduces nuisance relationships.
+  information_set: Same_received_features_masks_and_currentK3innovations;zero_only_residual_geometry;train_labels_only_for_fitting.
   primary_metrics: Paired1and3day_fullfield_channel_MSE_commonunreported_RMSE;alltimeblocks;originalweights_replay.
-  matched_baselines: Frozenuniform_originalNL_and_calibratedNL_no_current;two_seeds_both_schedules_and_phases.
+  matched_baselines: Savedcentered_linear_NL_no_current_with_geometry;uniform;two_seeds_both_schedules;raw_and_traincalibrated_results.
   decision_criterion: >-
-    Record a bounded config before execution. Restore saved metrics exactly within
-    declared arithmetic tolerance. Primary comparison is calibratedNL versus calibrated
-    no_current; controls use fixed seed2026090804 coordinate permutation and deterministic
-    cyclic remapping of the three delivered innovation vectors,never hidden values.
-    Retain every timeblock,node,channel and failed result. Positive paired3dayincrement
-    on both phases supports only incremental message value. Geometry/remapping nulls
-    narrow the mechanism claim;they do not invalidate baseline filter information.
-  maximum_pilot_cost: CPU1thread;no_fitting;four_fixed_modelpasses_plus_two_interventions;under300seconds.
-  next_step: Focused45tests_passed_and_CLI_dryrun_passed;execute_fixed_model_attribution.
-  design: configs/tasks/indoor_spatial_calibrated_information.yaml
+    Record bounded config before execution;geometry columns zero during training and
+    evaluation,never substitute a selected random coordinate map. Keep same initializer,
+    200Adam updates,batches,seeds,three training masks,allnodes/channels/timeblocks.
+    Report unchanged stored parameter count but96inactive message-weight coefficients
+    forhidden32;do not claim exactly matched effective capacity. Primary is calibratedNL
+    versus uniform and geometry-enabled counterpart on both phases with paired3day
+    intervals;retain raw/no_current results. No eval fitting or heldsource access.
+  maximum_pilot_cost: CPU1thread;three_arms_two_seeds_200updates;8trainonly_two_scalar_fits;pilot_before_fullrun;under300seconds.
+  next_step: Add zero_geometry_training_and_replay_tests;recordconfig;runmatched_training_and_calibration_control.
   immediate_parent: configs/tasks/indoor_spatial_residual_calibration.yaml
   parent_design: configs/tasks/indoor_spatial_centered_residual.yaml
-  source_research: ExistingGRIN_forward_spatial_refinement_and_EDDI_maskedset;Sagawa_train_group_generalization_limits.
+  source_research: ExistingGRIN_and_EDDI_maskedset_sources;current intervention directly motivates nuisance-input test,no new literature claim.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -106,6 +105,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-calibrated-information-v1-20260908
   - autorole-p1r-indoor-spatial-residual-calibration-v1-20260908
   - autorole-p1r-indoor-spatial-residual-regimes-v1-20260908
   - autorole-p1r-indoor-spatial-channel-control-v1-20260908
@@ -141,18 +141,19 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 68passed_in15.77s;scalar_solver_grid_checks;saved_parent_replays;hidden_input_and_schedule_risk_controls;CLI_index_hygiene.
-  evidence_integrity: 391records_747local_artifacts_verified;0missing;533711200_declared_unique_bytes.
+  focused_experiment_checks: 70passed_in15.64s;remapping_mask_prefix_and_hidden_input_checks;exact_calibrated_replay;CLI_index_hygiene.
+  evidence_integrity: 392records_748local_artifacts_verified;0missing;534386449_declared_unique_bytes.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Fixed-calibration information attribution before increasing model capacity or opening held sources.
+  - Matched geometry-free residual training and train-only calibration before new held-source evaluation.
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py
-  --calibrated-information --actual
+  Add an explicit geometry-free residual input option to SharedResidual,defaulting off
+  and zeroing only the three geometry columns. Test training and saved-weight replay,
+  then run the same bounded three-arm/two-seed training and train-only scalar calibration.
+  Compare to retained geometry-enabled raw/calibrated models with the unchanged evaluator.
