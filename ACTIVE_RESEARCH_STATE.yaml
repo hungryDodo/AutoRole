@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_PORTABLE_BANK_ROOT_CAUSE_ATTRIBUTION
+phase: P1R_PORTABLE_COVARIANCE_ATTRIBUTION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 11adb4c02c691aab84e08a30fd3247ef2d4fafdb
+head_at_state_update: 89dc6592f4629f857f495074f01bff6a9258d348
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,29 +25,31 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: PORTABLE_BANK_LARGE_LOSS__DECOMPOSE_COMPONENT_DYNAMICS_BEFORE_LEARNING
-  evidence_id: autorole-p1r-indoor-spatial-portable-bank-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_portable_bank_v1.json
-  execution_commit: 11adb4c02c691aab84e08a30fd3247ef2d4fafdb
-  matrix: fullbank_independent_common_Matern;two_frozen_schedules_two_development_phases;44.971sCPU;no_neural_fit.
+  status: NO_ROBUST_TRANSITION_RESCUE__ISOLATE_COVARIANCE_COMPONENTS
+  evidence_id: autorole-p1r-indoor-spatial-portable-components-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_portable_components_v1.json
+  execution_commit: 89dc6592f4629f857f495074f01bff6a9258d348
+  matrix: 11components_plus3exact_mixtures;12contrasts;two_schedules_two_development_phases;51.689sCPU.
   findings:
-    - Fullbank_and_masks_exact;shared_metric_and_legacy_metric_retained;reporter_error_zero.
-    - Primary_Matern_vs_fullbank_gain-411.900%/-361.457%;3dayCI[-.0764501,-.0279667]/[-.0445285,-.0276669];0of7/19positiveblocks.
-    - Common_vs_independent_gain71.489%/62.011%;Matern_vs_common5.848%/2.656%;positive3dayCIs_but_temperature_worsens.
-    - Primary_replication_fullbank_T/H_RMSE.066582C/.455389percentagepoints;Matern.100329C/1.101130percentagepoints.
-    - Alternate_Matern_vs_fullbank_gain-454.384%/-467.406%;legacy_metric_also_negative.
-    - Shared_AR_alphaT/H.985611/.873354;ARcovariance_fit_relative_residualT/H.485119/.028988.
+    - All_parent_mixtures_and_fits_exact;native_oldRW_affine_equivalence_maxphysicalerror6.839e-14.
+    - Identity_vs_structuredAR_sameP0_Q_R_common_gain-3.113%/-2.487%;Matern-10.464%/-9.680%;all3dayCIs_crosszero_including_alternate_schedule.
+    - Under_identity_replacing_ARQ_with_RWQ_changes_less_than.003%;not_main_loss_mechanism.
+    - CommonRW_vs_ownmixture40.586%/25.565%;MaternRW_vs_ownmixture36.642%/19.286%;primary3daypositive.
+    - CommonRW_vs_oldRW-155.990%/-164.873%;Matern-157.018%/-179.589%;primary3daynegative.
+    - MaternRW_vs_commonRW-.402%/-5.556%;rep3dayCI[-.00300864,-.00087744];kernel_gain_depends_on_component.
+    - OldRW_vs_oldmixture-26.190%/-33.218%;retain_strong_fullbank_mixture_as_final_comparator.
   root_cause: >-
-    Cross-node common information is useful,but the compound portable parameter replacement
-    loses much more than the spatial kernel recovers. Shared mean reversion and loss of
-    node-specific dynamics/covariances are competing explanations,not established causes.
-    Disassemble the mixture and hold covariance fixed while intervening on transition;
-    then isolate covariance in a random-walk comparison before changing neural capacity.
+    Poor components hurt the portable mixture,but removing AR reversion alone does not
+    rescue a structured component. RW-to-RW losses remain after exact physical affine
+    equivalence;the remaining compound change is P0/Q/R,not coordinate normalization.
+    Separate these covariance contributions and their interactions before designing
+    shared-model temporal or spatial adaptation. Do not interpret component selection
+    after development inspection as frozen confirmatory model selection.
   interpretation: >-
-    Scalar parameter portability does not imply native accuracy or cross-N generalization.
-    N5/9/13 unit construction is not performance evidence. Dense centralized covariance
-    filtering and frozen LAB1 schedules remain outside a portable local int8 controller.
-    Preserve the negative result and the earlier geometry-free learned gains separately.
+    The mean-reversion-first hypothesis was not supported by matched transition controls.
+    Correlation helps but a homogeneous scalar kernel is not yet an adequate native model.
+    This is a useful diagnosis toward variable-density shared inference,not a replacement
+    of the full objective by centralized reconstruction. LAB2 and EPA2024 remain unopened.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -64,38 +66,38 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Shared AR mean reversion drags the portable mixture down under changing channel levels.
-    smallest_test: Report_individual_experts_and_exact_mixture_replay;compare_ARalpha_vs_identity_with_same_P0_Q_R_and_reports.
-    closest_work_delta: Root-cause diagnostic;no novelty claim or tuning of alpha on evaluation outcomes.
+    hypothesis: Process covariance compression loses heterogeneous node innovations.
+    smallest_test: Fixed_identity_2x2x2_old_or_portable_P0_Q_R_factorial;both_common_and_Matern;same_received_history.
+    consequence: Use matched_Q-only_effects_and_interactions_not_just_best_factorial_cell.
   - rank: 2
-    hypothesis: Portable covariance simplification loses node-specific innovations beyond the mean-reversion effect.
-    smallest_test: Match_identity_transition_and_physical_normalization;compare_retained_RW_covariance_to_frozen_common_and_Matern_RW.
-    consequence: Separate_initial_process_and_measurement_covariance_changes_if_the_compound_RW_contrast_is_decisive.
+    hypothesis: Initial covariance or observation-noise assumptions explain the apparent process-covariance loss.
+    smallest_test: Same_factorial;partition_bootstrap_near_vs_late_development_without_dropping_blocks.
+    consequence: Measurement_noise_is_proxy_not_measured_sensor_noise;do_not_call_noise_floor_tuning_a_new_mechanism.
   - rank: 3
-    hypothesis: Legal received-history level adaptation can preserve shared parameters without fixed-global-mean bias.
-    smallest_test: Only_after_attribution_supports_this_cause;research_shared_temporal_or_latent_common_level_models_before_implementation.
-    consequence: No_local_node_fit_or_hidden_feedback;do_not_substitute_a_larger_network_for_root_cause_analysis.
+    hypothesis: Shared causal state can represent locally heterogeneous uncertainty without node-ID-fitted weights.
+    smallest_test: Audit_train_covariance_diagonal_and_correlation_spectrum;research_adaptive_latent_or_local_state_if_Q_is_decisive.
+    consequence: No new neural capacity or target-room fit before causal diagnosis.
 
 current_experiment:
-  id: indoor-spatial-portable-component-attribution-v1
-  stage: IMPLEMENTED_PENDING_FOCUSED_VALIDATION_AND_NATIVE_RUN
-  hypothesis: Mean-reverting_components_and_covariance_compression_have_separable_contributions_to_portability_loss.
-  information_set: Frozen_outertrain_parameters;only_K3_received_current_vectors;fixed_identical_masks;no_target_fit_or_hidden_feedback.
-  primary_metrics: Perchannel_physical_MSE_RMSE_and_pooled_shared_train_scale_MSE;paired1and3day_intervals;retain_legacy_metric_for_comparability.
-  matched_baselines: Retained_fullbank_and_portable_mixtures_replayed_exactly;individual_old_and_portable_experts;matched_covariance_transition_control.
+  id: indoor-spatial-portable-covariance-factorial-v1
+  stage: NEXT_DESIGN_NOT_EXECUTED
+  hypothesis: P0_Q_R_factorial_separates_the_residual_portability_loss_after_transition_and_normalization_controls.
+  information_set: Frozen_outertrain_parameters;identity_transition;only_K3_received_current_vectors;no_hidden_outcome_or_target_fit.
+  primary_metrics: Shared_channel_scale_MSE_and_physical_RMSE;paired1and3day_intervals;all_nodes_channels_blocks_and_schedules.
+  matched_baselines: Exact_parent_oldRW_commonRW_MaternRW_and_retained_fullbank_mixture.
   decision_criterion: >-
-    Record a small component matrix before execution. Replay individual old and portable
-    predictions and reconstruct stored mixtures exactly. Compare shared AR versus identity
-    with identical P0/Q/R;do not call AR-versus-RW a pure transition intervention when Q differs.
-    Compare old and portable RW in physical units;test affine scaling equivalence separately.
-    Retain every channel and block and both schedules. Positive fixed-covariance transition
-    intervals support mean-reversion attribution;otherwise investigate covariance/data
-    heterogeneity. Do not fit weights or select an evaluation-best expert and claim confirmation.
-  maximum_pilot_cost: CPU1thread;no_neural_training_or_sweep;128step_cost_pilot_then_under300seconds.
-  next_step: Validate_component_replay_and_affine_equivalence_then_run_fixed_matrix.
-  design: configs/tasks/indoor_spatial_portable_components.yaml
-  parent_design: configs/tasks/indoor_spatial_portable_bank.yaml
-  source_research: Existing_state_space_algebra_suffices_for_attribution;new_primary_research_when_results_select_a_successor.
+    Record all eight old/portable P0,Q,R combinations for each common/Matern family before
+    execution,with identity transition and exact affine transform into common units.
+    Keep bootstrap,report masks and evaluator fixed. Attribute Q only through matched
+    comparisons holding P0/R fixed;report interactions and early/late sensitivity.
+    Retain original fullbank mixture as a strong reference,not only the weaker old RW.
+    Audit outertrain covariance variance heterogeneity and correlation spectra without
+    fitting on development outcomes. If Q dominates,research shared local uncertainty
+    state or conditional latent covariance;otherwise repair the identified assumption.
+  maximum_pilot_cost: CPU1thread;128step_cost_pilot;under300seconds;no_neural_fit_sweep_or_held_opening.
+  next_step: Implement_covariance_swap_invariants_and_parent_replay;record_fixed_factorial_config_then_execute.
+  parent_design: configs/tasks/indoor_spatial_portable_components.yaml
+  source_research: Existing_linear_Gaussian_algebra_suffices_for_factorial;primary_research_before_selecting_a_new_shared_state_mechanism.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -107,6 +109,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-portable-components-v1-20260908
   - autorole-p1r-indoor-spatial-portable-bank-v1-20260908
   - autorole-p1r-indoor-spatial-geometry-free-v1-20260908
   - autorole-p1r-indoor-spatial-calibrated-information-v1-20260908
@@ -145,9 +148,9 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 75passed_in19.67s;portable_PSD_permutation_hidden_input_prefix_and_exact_baseline;residual_controls_CLI_index_hygiene;syntax_and_state_parse_passed.
-  evidence_integrity: 394records_750local_artifacts_verified;0missing;537282626_declared_unique_bytes.
-  validation_correction: Initial74pass1fail_due_to_integer_in_new_index_boolean_boundary_map;corrected_metadata_only_then_full75pass;no_raw_or_test_weakening.
+  focused_experiment_checks: 77passed_in20.44s;component_mixture_exact_replay;affine_equivalence;fixed_covariance_transition_and_hidden_input_prefix;CLI_and_hygiene.
+  evidence_integrity: 395records_751local_artifacts_verified;0missing;538470521_declared_unique_bytes;9final_index_hygiene_component_checks_passed_in7.41s.
+  validation_correction: RED_missing_module_then_reporter_mean_rounding_case;fixed_exact_reporter_copy_in_combiner_without_relaxing_assertions.
   researchops: Project_native_doctor_healthy_11skills;no_installed_model_overrides;hook_mode_off_audit_none;global_configuration_unchanged.
 
 deferred_visual_demo:
@@ -159,5 +162,7 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --portable-components --actual
+  Implement the recorded fixed-identity covariance factorial in a cohesive companion
+  to src/autorole/data/indoor_spatial_portable_components.py;test exact P0/Q/R swapping
+  and original parent replay,record the bounded config,and execute on Sample00/01 only.
+  Do not rerun or overwrite indexed portable outputs and do not open LAB2.
