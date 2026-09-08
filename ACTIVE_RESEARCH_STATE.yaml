@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_SHARED_DECODER_CHANNEL_STRUCTURE_CONTROL
+phase: P1R_JOINT_RESIDUAL_FAILURE_REGIME_AUDIT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: c9748c27b949e69618423a7afdd448efc2550d94
+head_at_state_update: e25363c709a9f6e1cb407342b1701abe0e02f696
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,25 +25,27 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: AGE_SUPPORT_EXPLAINS_PART_OF_ROTATION_FAILURE_NOT_GENERAL_AFFINE_GAP
-  evidence_id: autorole-p1r-indoor-spatial-affine-support-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_affine_support_v1.json
-  execution_commit: c9748c27b949e69618423a7afdd448efc2550d94
-  matrix: four_saved_models;trainmean_imputation_no_residual_refit;two_fixed_schedules;30.497s_CPU.
+  status: CHANNEL_SEPARATION_AND_TYING_LOSE_USEFUL_COUPLING__AUDIT_JOINT_NONLINEAR_FAILURE_REGIMES
+  evidence_id: autorole-p1r-indoor-spatial-channel-control-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_channel_control_v1.json
+  execution_commit: e25363c709a9f6e1cb407342b1701abe0e02f696
+  matrix: separate30_tied15_no_current28parameters;177300trainrows;threeSVDfits;33.791s_CPU.
   findings:
-    - Saved_eval_and_training_losses_exact;imputation_gain_identity_verified;no_residual_refit.
-    - Rotation_train_selectedage_q01=q99=1.670212;eval100%outsidecentral_range_and23%outsidefull_range.
-    - Rotation_trainmean_imputation_gain8.451%/5.875%;both3daypositive;still_vs_uniform-1.121%/-10.884%.
-    - Mixture_ageimputation_gain_only0.060%/0.041%;not_main_generalization_failure.
-    - Do_not_conclude_age_is_useless_or_imputed_rotation_is_a_deployable_success.
+    - Originalneural_and_jointaffine_parents_exact;allSVDfitsnumericallywellconditioned.
+    - Separate_vs_joint-11.254%/-5.629%;both3daystrictlynegative;capacityrestrictiondidnothelp.
+    - Separate_vs_uniform-3.371%/-7.888%;tied-2.985%/-7.552%;allprimary3daynegative.
+    - Separate_current_content_increment0.051%/0.086%;bothuncertain.
+    - Separate_vs_centerednonlinear-17.617%/-12.352%;jointnonlinear_remainsstronger.
+    - Retained_centerednonlinear_vs_uniform12.112%/3.974%;replication3daystilluncertain.
   root_cause: >-
-    Narrow temporal-feature support explains part of the rotation-specific loss but not
-    the stronger mixture model's failure. Cross-channel coupling and statistical pooling
-    remain distinct,untested contributors to the capacity/generalization trade-off.
+    The tested cross-channel constraints remove useful predictive structure and do not
+    fix the generalization gap. Temporal-age support explains only a failed rotation
+    control. Inspect where the stronger joint nonlinear residual loses,not just aggregate
+    scores,before changing its architecture or declaring a general no-headroom result.
   interpretation: >-
-    Test channel structure with fixed optimizer and data. Retain joint affine and neural
-    controls. Channel-independent literature motivates a hypothesis,not a guarantee;
-    opposing lead-lag work cautions against discarding useful coupling categorically.
+    Restore fixed centered neural weights and decompose all time blocks,channels and
+    nodes. Use train-defined change strata only for evaluator-side diagnosis. No
+    exclusion,threshold tuning,new fit,heldsource opening,or deployable gating claim.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -60,35 +62,35 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Cross-channel affine coupling sacrifices robustness relative to same-channel spatial reconstruction.
-    smallest_test: Same-channel separate_heads versus savedjoint48coefficientfit;allthree trainhistories and sameSVDcutoff.
-    closest_work_delta: Han_CI_CD_capacity_robustness_and_LIFT_counterevidence;our_spatial_reconstruction_control_not_reproduction.
+    hypothesis: Joint nonlinear gains are limited by concentrated regime-change failures rather than generally useless information.
+    smallest_test: Restore nonlinear_linear_no_current weights;all3dayblocks and node/channel errors;train-defined change strata and correctionalignment.
+    closest_work_delta: Failure attribution before choosing conditional modeling or recurrent update;no novelty claim.
   - rank: 2
-    hypothesis: Pooling parameters across normalized channels improves robustness beyond merely removing cross-channel inputs.
-    smallest_test: One tied15coefficienthead versus separate30coefficients;do not assume temperature_and_humidity_identical.
-    consequence: Report capacity change explicitly;allhomogeneous_nodes still share weights.
+    hypothesis: Harm comes from correction magnitude or stale state during a subset of native changes.
+    smallest_test: Decompose2E[residual*correction]-E[correction²]acrossallpredefinedstrata,noevalfittedscale.
+    consequence: A posthoc harmful regime is not permission to exclude it or create a hidden-outcome gate.
   - rank: 3
     hypothesis: A learned conditional generative model enables useful expected-value acquisition once point reconstruction is valid.
     smallest_test: Defer PartialVAE or forward recurrent density modeling until fixed-mask reconstruction survives both consumed phases.
     consequence: Avoid expensive acquisition training on an unvalidated likelihood.
 
 current_experiment:
-  id: indoor-spatial-channel-control-v1
-  stage: DEVELOPMENT_ONLY_CHANNEL_STRUCTURE_INTERVENTION
-  hypothesis: Same-channel reconstruction or parameter pooling transfers better than unrestricted cross-channel affine correction.
-  information_set: Same legalreceivedfeatures;eachoutput restricted toitschannel plusage_and_geometry;baseline remainsunchanged.
-  primary_metrics: Perchannel_and_pooled_MSE_paired1and3day_intervals;fit_gap_and_current_content_ablation.
-  matched_baselines: Savedjointaffine48parameters_and_nonlinear;separate30_tied15_separate_no_current28;all177300trainrows_samecutoff.
+  id: indoor-spatial-residual-regime-audit-v1
+  stage: DEVELOPMENT_ONLY_POSTHOC_NO_REFIT
+  hypothesis: Native change intensity or localized node/channel error explains the uncertain joint residual gain.
+  information_set: Saved centeredmodels_and_receivedfeatures;native outcomesusedonlyforevaluatorstrata,neverpolicyinputs.
+  primary_metrics: All3dayblock_absolute_relative_errors;pernode_perchannel_MSE;traincalibratedchange_bins;correction_alignment_energy.
+  matched_baselines: Same savedcenteredlinear_nonlinear_no_current_two_seeds_and_uniform;bothfrozenschedules;nochanges.
   decision_criterion: >-
-    Predeclare separate primary and require positive3day intervals versus bothjoint
-    anduniform onbothconsumed primaryphases. Tied/no_current arecontrols,notreplication
-    reselectable winners. Parametersdiffer bydesign;this isstructuralregularization,
-    not an equalcapacity informationclaim. Source-split,mask,geometry,andphysical
-    report costs areunchanged;no hiddenvalues,heldsourceor lead-lag window access.
-  maximum_pilot_cost: CPU1thread;three_small_SVDfits;128step_timingpilot;under300seconds.
-  next_step: Validate focused channel-isolation_tied_parameter_and_replay tests,commit,and run --channel-control --actual.
-  design: configs/tasks/indoor_spatial_channel_control.yaml
-  immediate_parent: configs/tasks/indoor_spatial_exact_linear.yaml
+    Restore allsaved metrics exactly. Calibrate perchannel rootmeansquare native
+    timestep-change cutoffs(q50,q90,q99)onoutertrainonly before eval;report every
+    stratum,allnodes,andallconsecutive3dayblocksincludingtails. No datapoint exclusions
+    or posthoc reselection. Check additive sums reconstruct global losses and residual
+    gainidentity. Determine whether a failure mechanism warrants a new causal model,
+    not whether an oracle change label could improve a cherry-picked score.
+  maximum_pilot_cost: CPU1thread;noresidualtraining;fixedthree_models_two_seeds_and_featurepasses;under300seconds.
+  next_step: Add partition_sum_and_train_only_threshold_tests,record boundedconfig,andexecute_saved_model_audit.
+  immediate_parent: configs/tasks/indoor_spatial_centered_residual.yaml
   parent_design: configs/tasks/indoor_spatial_centered_residual.yaml
   source_research: Han_channel_capacity_robustness_authorpaper_and_ICLR2024_LIFT_primaryPDF;registered_supported_claims_and_limits.
 
@@ -102,6 +104,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-channel-control-v1-20260908
   - autorole-p1r-indoor-spatial-affine-support-v1-20260908
   - autorole-p1r-indoor-spatial-train-mask-control-v1-20260908
   - autorole-p1r-indoor-spatial-exact-linear-v1-20260908
@@ -134,19 +137,19 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 58passed_in13.78s_including_affine_equivalence_rank_deficiency_hidden_permutation_saved_parent_replay_and_index_checks;both_new_CLI_dryruns_passed.
-  evidence_integrity: 387records_743local_artifacts_verified;0missing;530859783_declared_unique_bytes.
+  focused_experiment_checks: 62passed_in17.35s_including_affine_age_imputation_channel_isolation_tied_weights_parent_replay_and_index_checks;both_new_CLI_dryruns_passed.
+  evidence_integrity: 389records_745local_artifacts_verified;0missing;532123112_declared_unique_bytes.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Saved-model feature-support and temporal-shortcut audit without more optimization.
+  - Saved joint-neural regime/node/channel failure audit without more optimization.
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Validate and commit,then run
-  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --channel-control --actual
-  with OMP/MKL/OPENBLAS_NUM_THREADS=1. Evaluate predefined separateheadsvsjoint/uniform,
-  tiedparametersandnocurrentcontrols;retain failures and choose evidence-led continuation.
+  Implement a no-refit joint-neural regime audit reusing received_features and saved
+  centered weights. Fit change-strata cutoffs only onoutertrain;report all3dayblocks,
+  nodes,channels and correctionalignment without exclusions. Verify exact parent replay
+  and additive loss accounting,then choose a literature-informed causal successor.
