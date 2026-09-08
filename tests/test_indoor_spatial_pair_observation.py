@@ -141,3 +141,40 @@ def test_roster_wrapper_aborts_after_combined_pilot_before_any_outcome_matrix(mo
     assert result['status'] == 'PAIR_ROSTER_VALIDATION_PILOT_COST_EXCEEDED'
     assert len(seen['rosters']) == 2
     assert result['native_evaluation_executed'] is False
+
+
+def test_exchangeable_arm_preserves_old_schedule_controls_and_adds_fixed_comparison():
+    values = np.random.default_rng(22).normal(size=(27, 13, 2))
+    models, config = _models(), _config()
+    trace = _trimmed_pair_schedule(27, 'pair_balanced_13')[0]
+    args = (values, values, models, {'a': (models[0],), 'b': (models[1],)},
+            {'a': np.ones(13), 'b': np.ones(13)}, np.ones(2), ['a', 'b'], np.zeros((13, 2)), trace)
+    old, old_losses = _evaluate_schedule(*args, config)
+    config.update(correlation_structure='exchangeable', modes=[*config['modes'], 'exchangeable'])
+    pair_module._require_design(config)
+    new, losses = _evaluate_schedule(*args, config)
+    for arm, expected in old['arms'].items():
+        assert new['arms'][arm] == expected
+        np.testing.assert_array_equal(losses[arm], old_losses[arm])
+    for contrast, expected in old['contrasts'].items():
+        assert new['contrasts'][contrast] == expected
+    assert set(new['contrasts']) >= {'exchangeable_vs_fixed', 'exchangeable_vs_variance_only',
+                                   'exchangeable_vs_full', 'exchangeable_vs_fullbank'}
+    direct = adaptive_received(values, models, trace.actions, mode='exchangeable', gamma=1 / 288)
+    np.testing.assert_array_equal(losses['exchangeable'], (direct['base'] - values[1:]) ** 2)
+
+
+def test_structured_requires_parent_and_cost_abort_precedes_outcomes(monkeypatch):
+    config = {**_config(), 'correlation_structure': 'exchangeable',
+              'modes': ['fixed', 'variance_only', 'full', 'exchangeable'],
+              'roster_seeds': [2026090801, 2026090802]}
+    args = ({}, {}, {}, {}, {}, {}, {}, config, np.zeros((13, 2)))
+    with pytest.raises(ValueError, match='frozen roster parent'):
+        pair_module.run_pair_roster_validation(*args)
+    monkeypatch.setattr(pair_module, '_prepare', lambda *args: ('a', {'a': {}}, {}, {}, np.array([0.]),
+                        np.array([1.]), []))
+    monkeypatch.setattr(pair_module, '_pilot', lambda *args, **kwargs: (181., {'rosters_timed': 2}))
+    monkeypatch.setattr(pair_module, '_result_matrix', lambda *args, **kwargs: pytest.fail('outcomes must not run'))
+    result = pair_module.run_pair_roster_validation(*args,
+        roster_parent={'result': {'status': 'PAIR_ROSTER_VALIDATION_DEVELOPMENT_COMPLETE'}})
+    assert result['native_evaluation_executed'] is False

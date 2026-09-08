@@ -18,6 +18,7 @@ CONFIG = ROOT / 'configs/tasks/indoor_spatial_received_covariance.yaml'
 TRAJECTORY_CROSS_CONFIG = ROOT / 'configs/tasks/indoor_spatial_q_trajectory_cross.yaml'
 PAIR_OBSERVATION_CONFIG = ROOT / 'configs/tasks/indoor_spatial_pair_observation.yaml'
 PAIR_ROSTER_CONFIG = ROOT / 'configs/tasks/indoor_spatial_pair_roster_validation.yaml'
+STRUCTURED_CONFIG = ROOT / 'configs/tasks/indoor_spatial_structured_correlation.yaml'
 
 
 def _sha(path: Path) -> str:
@@ -53,12 +54,13 @@ def _load_config(config_path: Path = CONFIG):
 
 
 def _validate_config(config: dict, *, trajectory_cross: bool = False, pair_observation: bool = False,
-                     roster_validation: bool = False) -> None:
+                     roster_validation: bool = False, structured: bool = False) -> None:
     if (config['campaigns'] != ['Sample00', 'Sample01'] or config['held_opened'] is not False
             or config['channels'] != ['temperature_c', 'humidity_percent']
             or config['reports_per_step'] != 3
             or config['gamma'] != 1 / 288
-            or config['modes'] != ['fixed', 'variance_only', 'full']
+            or config['modes'] != ['fixed', 'variance_only', 'full'] + (['exchangeable'] if structured else [])
+            or (structured and config.get('correlation_structure') != 'exchangeable')
             or config['maximum_projection_seconds'] != 180
             or config['initialization'] != 'common_portable_random_walk_P0_Q_R_outertrain_only_identical_all_modes'
             or (trajectory_cross and config.get('cross_cells') != [
@@ -100,15 +102,19 @@ def main(argv: list[str] | None = None) -> int:
                       help='compare pair-balanced and node-balanced reporting with frozen estimators')
     mode.add_argument('--pair-roster-validation', action='store_true',
                       help='test the two predeclared schedule-roster assignments without changing data/models')
+    mode.add_argument('--structured-correlation', action='store_true',
+                      help='test an exchangeable received-only correlation update against frozen roster controls')
     args = parser.parse_args(argv)
     sys.path.insert(0, str(ROOT / 'src'))
-    pair_mode = args.pair_observation or args.pair_roster_validation
-    selected_config = (PAIR_ROSTER_CONFIG if args.pair_roster_validation else
+    roster_mode = args.pair_roster_validation or args.structured_correlation
+    pair_mode = args.pair_observation or roster_mode
+    selected_config = (STRUCTURED_CONFIG if args.structured_correlation else
+                       PAIR_ROSTER_CONFIG if args.pair_roster_validation else
                        PAIR_OBSERVATION_CONFIG if args.pair_observation else
                        TRAJECTORY_CROSS_CONFIG if args.trajectory_cross else CONFIG)
     config, base_path, base_bytes, overlay_bytes = _load_config(selected_config)
     _validate_config(config, trajectory_cross=args.trajectory_cross, pair_observation=pair_mode,
-                     roster_validation=args.pair_roster_validation)
+                     roster_validation=roster_mode, structured=args.structured_correlation)
     if not args.allow_source_check:
         print(json.dumps({'ready': True, 'opens_source': False, 'writes_output': False,
                           'held_opened': False, 'requires': '--allow-source-check'}, sort_keys=True))
@@ -122,8 +128,10 @@ def main(argv: list[str] | None = None) -> int:
         prefixes += ('received_parent',)
     if pair_mode:
         prefixes += ('cross_parent',)
-    if args.pair_roster_validation:
+    if roster_mode:
         prefixes += ('observation_parent',)
+    if args.structured_correlation:
+        prefixes += ('roster_parent',)
     for prefix in prefixes:
         parents[prefix], provenance[prefix] = _load_bound_result(config, prefix)
     if parents['factorial_parent']['result'].get('status') != 'COVARIANCE_FACTORIAL_DEVELOPMENT_COMPLETE':
@@ -133,7 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     started = time.perf_counter()
     import numpy as np
     from autorole.data.indoor_spatial_patterns_loader import load_development_campaign
-    if args.pair_roster_validation:
+    if roster_mode:
         from autorole.data.indoor_spatial_pair_observation import run_pair_roster_validation
     elif args.pair_observation:
         from autorole.data.indoor_spatial_pair_observation import run_pair_observation
@@ -149,9 +157,10 @@ def main(argv: list[str] | None = None) -> int:
     np.testing.assert_array_equal(fit.positions_m, replication.positions_m)
     values = {name: getattr(fit, name) for name in config['channels']}
     replay_values = {name: getattr(replication, name) for name in config['channels']}
-    if args.pair_roster_validation:
+    if roster_mode:
         result = run_pair_roster_validation(values, replay_values, parents['parent'], parents['bridge'],
-            parents['portable_parent'], parents['factorial_parent'], parents['received_parent'], config, fit.positions_m)
+            parents['portable_parent'], parents['factorial_parent'], parents['received_parent'], config, fit.positions_m,
+            roster_parent=parents.get('roster_parent'))
     elif args.pair_observation:
         result = run_pair_observation(values, replay_values, parents['parent'], parents['bridge'],
             parents['portable_parent'], parents['factorial_parent'], parents['received_parent'], config, fit.positions_m)

@@ -29,8 +29,15 @@ _MODES = ('fixed', 'variance_only', 'full')
 _ROSTER_SEEDS = (2026090801, 2026090802)
 
 
+def _modes(config):
+    structure = config.get('correlation_structure')
+    if structure not in (None, 'exchangeable'):
+        raise ValueError('unknown predeclared correlation structure')
+    return (*_MODES, 'exchangeable') if structure else _MODES
+
+
 def _require_design(config):
-    if (config['gamma'] != 1 / 288 or config['modes'] != list(_MODES)
+    if (config['gamma'] != 1 / 288 or config['modes'] != list(_modes(config))
             or config.get('schedules') != list(_SCHEDULES) or config.get('node_count') != 13
             or config.get('cycle_steps') != 26
             or config.get('truncation') != 'bootstrap_plus_whole26step_cycles_only_terminal_remainder'):
@@ -147,7 +154,7 @@ def _adaptation_interaction(pair_losses, adjacent_losses, names, config):
 def _evaluate_schedule(values, old_values, common, bank, scales, shared, names, positions, trace, config):
     """Run the frozen estimator bank once on one already-trimmed schedule."""
     started, timings, results, losses = time.perf_counter(), {}, {}, {}
-    for mode in _MODES:
+    for mode in _modes(config):
         stamp = time.perf_counter()
         results[mode] = adaptive_received(values, common, trace.actions, mode=mode, gamma=config['gamma'])
         timings[mode + '_seconds'] = time.perf_counter() - stamp
@@ -158,7 +165,7 @@ def _evaluate_schedule(values, old_values, common, bank, scales, shared, names, 
         np.stack([scales[name] for name in names], axis=-1), shared)
     timings['fullbank_seconds'] = time.perf_counter() - stamp
     arms = {}
-    for mode in _MODES:
+    for mode in _modes(config):
         arms[mode] = _arm_metrics(losses[mode], trace, names, shared, positions,
             config['day_block_steps'], q_history=results[mode]['q_history'],
             diagnostics=_diagnostic_summary(results[mode]['diagnostics'], config['day_block_steps']))
@@ -172,8 +179,12 @@ def _evaluate_schedule(values, old_values, common, bank, scales, shared, names, 
         'full_vs_variance_only': _contrast(losses['variance_only'], losses['full'], trace.actions,
                                             trace.actions, names, config),
         **{mode + '_vs_fullbank': _contrast(losses['fullbank_mixture'], losses[mode], trace.actions,
-                                             trace.actions, names, config) for mode in _MODES},
+                                             trace.actions, names, config) for mode in _modes(config)},
     }
+    if config.get('correlation_structure'):
+        contrasts.update({f'exchangeable_vs_{reference}': _contrast(
+            losses[reference], losses['exchangeable'], trace.actions, trace.actions, names, config)
+            for reference in _MODES})
     timings['metrics_and_contrasts_seconds'] = max(0., time.perf_counter() - started - sum(timings.values()))
     return {'arms': arms, 'contrasts': contrasts, 'action_sha256': trace.action_sha256,
             'work': vector_work(trace.actions, channels=len(names), bytes_per_channel=4, overhead=9),
@@ -193,7 +204,7 @@ def _pilot(common, bank, splits, scales, shared, names, positions, config, *, ro
             retained, traces[schedule] = truncation['retained_steps'], trace
             _, losses[roster_index][schedule] = _evaluate_schedule(
                 zero[:retained], zero[:retained], common, bank, scales, shared, names, positions, trace, config)
-        for mode in (*_MODES, 'fullbank_mixture'):
+        for mode in (*_modes(config), 'fullbank_mixture'):
             _contrast(losses[roster_index]['adjacent_balanced_13'][mode],
                       losses[roster_index]['pair_balanced_13'][mode],
                       traces['adjacent_balanced_13'].actions, traces['pair_balanced_13'].actions, names, config)
@@ -249,7 +260,7 @@ def _result_matrix(fit_native, replication_native, names, splits, scales, bank, 
         cross = {mode + '_pair_balanced_vs_adjacent': _contrast(
             losses['adjacent_balanced_13'][mode], losses['pair_balanced_13'][mode],
             traces['adjacent_balanced_13'].actions, traces['pair_balanced_13'].actions, names, config)
-                 for mode in (*_MODES, 'fullbank_mixture')}
+                 for mode in (*_modes(config), 'fullbank_mixture')}
         phases[phase] = {'schedules': rows, 'cross_schedule_per_arm': cross,
                          'adaptation_difference_in_differences': _adaptation_interaction(
                              losses['pair_balanced_13'], losses['adjacent_balanced_13'], names, config)}
@@ -284,10 +295,14 @@ def run_pair_observation(fit_native, replication_native, empirical, bridge, port
 
 
 def run_pair_roster_validation(fit_native, replication_native, empirical, bridge, portable_parent,
-                               factorial_parent, received_parent, config, positions):
+                               factorial_parent, received_parent, config, positions, *, roster_parent=None):
     """Validate the full pair matrix under two predeclared label-to-node rosters."""
     if config.get('roster_seeds') != list(_ROSTER_SEEDS):
         raise ValueError('pair roster validation requires the two predeclared roster seeds')
+    structured = config.get('correlation_structure') == 'exchangeable'
+    if structured and (not isinstance(roster_parent, dict)
+            or roster_parent.get('result', {}).get('status') != 'PAIR_ROSTER_VALIDATION_DEVELOPMENT_COMPLETE'):
+        raise ValueError('structured correlation requires the frozen roster parent')
     prepared = _prepare(fit_native, replication_native, empirical, bridge, portable_parent,
                         factorial_parent, received_parent, config, positions)
     names, splits, scales, bank, means, shared, common = prepared
@@ -304,11 +319,30 @@ def run_pair_roster_validation(fit_native, replication_native, empirical, bridge
             'seed': seed, 'label_to_physical_permutation': roster.tolist(),
             'phases': _result_matrix(fit_native, replication_native, names, splits, scales, bank, means,
                                       shared, common, config, positions, roster=roster)}
+    if structured:
+        # Old masks, metrics and contrasts must replay, not merely keep their names.
+        for key, matrix in matrices.items():
+            parent = roster_parent['result']['rosters'][key]
+            assert matrix['label_to_physical_permutation'] == parent['label_to_physical_permutation']
+            for phase, result_phase in matrix['phases'].items():
+                for schedule, row in result_phase['schedules'].items():
+                    old = parent['phases'][phase]['schedules'][schedule]
+                    for field in ('action_sha256', 'work', 'support', 'truncation'):
+                        assert row[field] == old[field], f'roster parent {field} changed'
+                    for mode in (*_MODES, 'fullbank_mixture'):
+                        assert row['arms'][mode] == old['arms'][mode], f'parent {mode} replay changed'
+                    for contrast, expected in old['contrasts'].items():
+                        assert row['contrasts'][contrast] == expected, f'parent {contrast} replay changed'
     result = _pair_output('PAIR_ROSTER_VALIDATION_DEVELOPMENT_COMPLETE', matrices, projected, pilot)
     result.update({'rosters': matrices, 'predeclared_roster_seeds': list(_ROSTER_SEEDS),
                    'selection_rule': 'report both predeclared rosters; no best-seed selection',
                    'roster_boundary': 'only action labels map to physical nodes; data/models/geometry unchanged'})
     result.pop('phases')
+    if structured:
+        result.update(status='STRUCTURED_CORRELATION_DEVELOPMENT_COMPLETE',
+                      parent_roster_controls_reproduced_exactly=True,
+                      correlation_structure='exchangeable',
+                      method_boundary='exact nearest correlation in exchangeable family;not covariance MLE or full EM;arm-local marginals,not matched trajectories')
     return result
 
 

@@ -77,3 +77,21 @@ def test_roster_validation_is_gated_and_rejects_unplanned_seeds():
     config['roster_seeds'] = [1]
     with pytest.raises(ValueError, match='fixed source/method'):
         module._validate_config(config, pair_observation=True, roster_validation=True)
+
+
+def test_structured_correlation_is_gated_and_rejects_different_methods():
+    completed = subprocess.run([sys.executable, str(RUNNER), '--structured-correlation'],
+                               cwd=ROOT, text=True, capture_output=True, check=True)
+    assert '"opens_source": false' in completed.stdout
+    assert '"writes_output": false' in completed.stdout
+    module = _runner_module()
+    for field, value in [('correlation_structure', 'rank_tuned'), ('gamma', .1),
+                         ('modes', ['exchangeable']), ('roster_seeds', [1])]:
+        config, *_ = module._load_config(module.STRUCTURED_CONFIG)
+        module._validate_config(config, pair_observation=True, roster_validation=True, structured=True)
+        config[field] = value
+        with pytest.raises(ValueError, match='fixed source/method'):
+            module._validate_config(config, pair_observation=True, roster_validation=True, structured=True)
+    invalid = subprocess.run([sys.executable, str(RUNNER), '--structured-correlation', '--pair-roster-validation'],
+                             cwd=ROOT, text=True, capture_output=True)
+    assert invalid.returncode == 2

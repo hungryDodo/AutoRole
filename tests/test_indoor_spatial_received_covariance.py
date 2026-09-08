@@ -6,6 +6,7 @@ from autorole.data.indoor_spatial_received_covariance import (
     adaptive_received,
     conditional_increment_moment,
     cross_covariance,
+    exchangeable_covariance,
     replay_covariance_trajectory,
 )
 from autorole.data.indoor_spatial_shared_residual import received_features
@@ -31,6 +32,36 @@ def test_cross_covariance_separates_marginals_from_correlation_without_mutation(
     np.testing.assert_array_equal(b, original[1])
     with pytest.raises(ValueError, match='positive diagonal'):
         cross_covariance(a, np.zeros((2, 2)))
+
+
+def test_exchangeable_covariance_is_closed_form_psd_marginal_preserving_and_equivariant():
+    correlation = np.array([[1., .4, .1], [.4, 1., .5], [.1, .5, 1.]])
+    standard_deviation = np.array([2., 3., 4.])
+    source = correlation * np.outer(standard_deviation, standard_deviation)
+    original = source.copy()
+    actual = exchangeable_covariance(source)
+    rho = (.4 + .1 + .5) / 3
+    expected = ((1. - rho) * np.eye(3) + rho * np.ones((3, 3))) * np.outer(standard_deviation, standard_deviation)
+    np.testing.assert_allclose(actual, expected, atol=1e-14, rtol=1e-14)
+    np.testing.assert_array_equal(np.diag(actual), np.diag(source))
+    assert np.linalg.eigvalsh(actual).min() >= -1e-12
+    np.testing.assert_allclose(exchangeable_covariance(actual), actual, atol=1e-14, rtol=1e-14)
+    permutation = np.array([2, 0, 1])
+    np.testing.assert_allclose(exchangeable_covariance(source[np.ix_(permutation, permutation)]),
+                               actual[np.ix_(permutation, permutation)], atol=1e-14, rtol=1e-14)
+    np.testing.assert_array_equal(source, original)
+    np.testing.assert_allclose(exchangeable_covariance(np.array([[2.]])), [[2.]])
+    with pytest.raises(ValueError, match='positive diagonal'):
+        exchangeable_covariance(np.diag([1., 0.]))
+
+    negative = np.full((3, 3), -.4)
+    np.fill_diagonal(negative, 1.)
+    marginal = np.array([.3, .7, 1.1])
+    negative *= np.sqrt(np.outer(marginal, marginal))
+    np.fill_diagonal(negative, marginal)
+    projected = exchangeable_covariance(negative)
+    np.testing.assert_array_equal(np.diag(projected), marginal)
+    np.testing.assert_allclose(projected, negative, atol=1e-14, rtol=1e-14)
 
 
 def _stream(seed=12, steps=14, nodes=4, channels=2):
@@ -65,7 +96,7 @@ def test_conditional_increment_moment_matches_independent_joint_gaussian_block_c
     np.testing.assert_allclose(actual, expected, atol=1e-12, rtol=1e-12)
 
 
-@pytest.mark.parametrize('mode', ['variance_only', 'full'])
+@pytest.mark.parametrize('mode', ['variance_only', 'full', 'exchangeable'])
 def test_prescribed_trajectory_replays_parent_and_uses_only_previous_step_Q(mode):
     x, mask = _stream(channels=1)
     models = [_model()]
@@ -84,12 +115,13 @@ def test_prescribed_trajectory_replays_parent_and_uses_only_previous_step_Q(mode
     assert not np.allclose(changed[5:], actual[5:])
 
 
-def test_adaptive_received_is_received_only_psd_permutation_prefix_and_reset_safe():
+@pytest.mark.parametrize('mode', ['full', 'exchangeable'])
+def test_adaptive_received_is_received_only_psd_permutation_prefix_and_reset_safe(mode):
     values, actions = _stream()
     models = [_model() for _ in range(values.shape[2])]
     original_values, original_actions = values.copy(), actions.copy()
     original_covariances = [(m.initial_covariance.copy(), m.process_covariance.copy()) for m in models]
-    result = adaptive_received(values, models, actions, mode='full', gamma=.3)
+    result = adaptive_received(values, models, actions, mode=mode, gamma=.3)
     np.testing.assert_array_equal(values, original_values)
     np.testing.assert_array_equal(actions, original_actions)
     for model, (initial, process) in zip(models, original_covariances):
@@ -103,11 +135,11 @@ def test_adaptive_received_is_received_only_psd_permutation_prefix_and_reset_saf
 
     hidden = values.copy()
     hidden[~actions] += 10000
-    other = adaptive_received(hidden, models, actions, mode='full', gamma=.3)
+    other = adaptive_received(hidden, models, actions, mode=mode, gamma=.3)
     for key in ('base', 'q_history', 'innovation', 'mask'):
         np.testing.assert_array_equal(result[key], other[key])
     hidden[~actions] = np.nan
-    missing = adaptive_received(hidden, models, actions, mode='full', gamma=.3)
+    missing = adaptive_received(hidden, models, actions, mode=mode, gamma=.3)
     for key in ('base', 'q_history', 'innovation', 'mask'):
         np.testing.assert_array_equal(result[key], missing[key])
 
@@ -116,14 +148,14 @@ def test_adaptive_received_is_received_only_psd_permutation_prefix_and_reset_saf
     permuted_models = [LinearFieldModel(m.mean[perm], m.transition[np.ix_(perm, perm)],
         m.initial_covariance[np.ix_(perm, perm)], m.process_covariance[np.ix_(perm, perm)],
         m.measurement_variance[perm], True) for m in models]
-    permuted = adaptive_received(values[:, perm], permuted_models, actions[:, perm], mode='full', gamma=.3)
+    permuted = adaptive_received(values[:, perm], permuted_models, actions[:, perm], mode=mode, gamma=.3)
     np.testing.assert_allclose(permuted['base'][:, inverse], result['base'], atol=1e-12, rtol=1e-12)
     np.testing.assert_allclose(permuted['q_history'][:, inverse][:, :, inverse], result['q_history'], atol=1e-12, rtol=1e-12)
 
-    prefix = adaptive_received(values[:9], models, actions[:9], mode='full', gamma=.3)
+    prefix = adaptive_received(values[:9], models, actions[:9], mode=mode, gamma=.3)
     for key in ('base', 'q_history', 'innovation', 'mask'):
         np.testing.assert_array_equal(result[key][:len(prefix[key])], prefix[key])
-    repeated = adaptive_received(values, models, actions, mode='full', gamma=.3)
+    repeated = adaptive_received(values, models, actions, mode=mode, gamma=.3)
     for key in ('base', 'q_history', 'innovation', 'mask'):
         np.testing.assert_array_equal(result[key], repeated[key])
 
@@ -134,9 +166,12 @@ def test_fixed_and_zero_gamma_replay_received_features_and_adaptation_is_next_st
     reference = received_features(values, [(models[0],)], actions)['base']
     fixed = adaptive_received(values, models, actions, mode='fixed')
     zero = adaptive_received(values, models, actions, mode='full', gamma=0)
+    exchangeable_zero = adaptive_received(values, models, actions, mode='exchangeable', gamma=0)
     np.testing.assert_allclose(fixed['base'], reference, atol=1e-12, rtol=1e-12)
     np.testing.assert_allclose(zero['base'], reference, atol=1e-12, rtol=1e-12)
     np.testing.assert_array_equal(fixed['q_history'], zero['q_history'])
+    np.testing.assert_array_equal(fixed['base'], exchangeable_zero['base'])
+    np.testing.assert_array_equal(fixed['q_history'], exchangeable_zero['q_history'])
 
     q0 = models[0].process_covariance.copy()
     changed = adaptive_received(values, models, actions, mode='full', gamma=1)
@@ -160,3 +195,22 @@ def test_variance_only_restores_initial_correlation_and_validates_inputs():
         adaptive_received(values, [model], actions, gamma=1.1)
     with pytest.raises(ValueError):
         adaptive_received(values, [LinearFieldModel(np.zeros(4), np.eye(4) * .9, np.eye(4), np.eye(4), np.ones(4), False)], actions)
+
+
+def test_exchangeable_arm_has_preprojection_blend_marginals_and_equal_correlations():
+    values, actions = _stream(channels=1)
+    model = _model()
+    result = adaptive_received(values, [model], actions, mode='exchangeable', gamma=.5)
+    selected = np.flatnonzero(actions[1])
+    prediction = model.predict_mean(values[0, :, 0])
+    moment = conditional_increment_moment(model.initial_covariance, model.process_covariance,
+                                          model.measurement_variance, selected,
+                                          values[1, selected, 0] - prediction[selected])
+    expected_diagonal = .5 * np.diag(model.process_covariance) + .5 * np.diag(moment)
+    np.testing.assert_allclose(np.diag(result['q_history'][1, :, :, 0]), expected_diagonal,
+                               atol=1e-12, rtol=1e-12)
+    for q in result['q_history'][1:, :, :, 0]:
+        correlation = q / np.sqrt(np.outer(np.diag(q), np.diag(q)))
+        off_diagonal = correlation[~np.eye(len(q), dtype=bool)]
+        np.testing.assert_allclose(off_diagonal, off_diagonal[0], atol=1e-12, rtol=1e-12)
+        assert np.linalg.eigvalsh(q).min() >= -1e-10

@@ -1,4 +1,13 @@
 research_sources:
+  borsdorf_higham_raydan_factor_correlation_2010:
+    title: Computing a Nearest Correlation Matrix with Factor Structure
+    url: https://eprints.maths.manchester.ac.uk/1523/1/covered/MIMS_ep2009_87.pdf
+    doi: 10.1137/090776718
+    verified: "2026-09-08"
+    source_status: Author_institution_PDF_section2_Lemma2.1_Theorem2.2_equations2.1to2.4_read.
+    supported_claim: Nearest_Frobenius_exchangeable_correlation_has_rho_equal_to_mean_offdiagonal_clipped_to_minus1overNminus1_through1;PSD_and_unit_diagonal_follow_from_explicit_eigenvalues.
+    consequence: Project_each_received_only_Q_blend_in_correlation_coordinates_then_recolor_with_its_own_marginal_variances;one_scalar_per_channel_instead_of78_pair_parameters;no_rank_or_rate_sweep.
+    limitation: Exact_nearest_correlation_in_this_family_is_not_covariance_MLE_or_online_EM_consistency;arm_histories_change_conditional_moments_so_marginals_are_not_matched_across_arms;negative_rho_is_not_a_nonnegative_common_factor.
   pavez_ortega_missing_covariance_2021:
     title: Covariance Matrix Estimation with Non Uniform and Data Dependent Missing Observations
     url: https://arxiv.org/html/1910.00667v3

@@ -122,6 +122,33 @@ def _variance_only_update(initial: np.ndarray, old: np.ndarray, moment: np.ndarr
     return _symmetric(initial * np.outer(scale, scale))
 
 
+def exchangeable_covariance(covariance: np.ndarray) -> np.ndarray:
+    """Project a positive-diagonal covariance onto exchangeable correlation.
+
+    The covariance diagonal is retained exactly.  Its normalized correlation is
+    replaced by the Frobenius projection onto ``(1-rho) I + rho 11.T``, where
+    ``rho`` is the clipped mean off-diagonal correlation.  This is a covariance
+    structure constraint, not a covariance MLE or an online EM update.
+    """
+    source = np.asarray(covariance, dtype=np.float64)
+    _validate_psd(source, 'exchangeable covariance source')
+    diagonal = np.diag(source)
+    if np.any(diagonal <= 0):
+        raise ValueError('exchangeable covariance requires positive diagonal entries')
+    nodes = len(diagonal)
+    if nodes == 1:
+        return source.copy()
+    scale = np.sqrt(diagonal)
+    correlation = _symmetric(source / np.outer(scale, scale))
+    rho = float(correlation[~np.eye(nodes, dtype=bool)].mean())
+    rho = float(np.clip(rho, -1.0 / (nodes - 1), 1.0))
+    exchangeable = np.full((nodes, nodes), rho, dtype=np.float64)
+    np.fill_diagonal(exchangeable, 1.0)
+    result = _symmetric(exchangeable * np.outer(scale, scale))
+    np.fill_diagonal(result, diagonal)
+    return result
+
+
 def cross_covariance(diagonal_source: np.ndarray, correlation_source: np.ndarray) -> np.ndarray:
     """Cross two already-causal covariance states for attribution, without fitting.
 
@@ -194,8 +221,10 @@ def adaptive_received(
 
     ``mode='full'`` convexly blends the received conditional increment moment.
     ``mode='variance_only'`` blends its diagonal while restoring the initial
-    process-covariance correlation by diagonal congruence.  ``fixed`` leaves
-    process covariance untouched.  The returned ``base`` follows
+    process-covariance correlation by diagonal congruence.
+    ``mode='exchangeable'`` projects the newly blended covariance correlation
+    onto its exchangeable family while retaining that blend's variances.
+    ``fixed`` leaves process covariance untouched.  The returned ``base`` follows
     :func:`received_features`: reporters are copied exactly after Kalman
     assimilation, while the posterior covariance remains the Kalman update's
     unmodified covariance approximation.
@@ -207,8 +236,8 @@ def adaptive_received(
             or not mask[0].all() or not mask[1:].any(axis=1).all()
             or not np.isfinite(source[mask]).all()):
         raise ValueError('invalid received covariance stream')
-    if mode not in ('fixed', 'variance_only', 'full'):
-        raise ValueError('mode must be fixed, variance_only, or full')
+    if mode not in ('fixed', 'variance_only', 'full', 'exchangeable'):
+        raise ValueError('mode must be fixed, variance_only, full, or exchangeable')
     if not np.isscalar(gamma) or not np.isfinite(gamma) or not 0.0 <= float(gamma) <= 1.0:
         raise ValueError('gamma must be finite and in [0, 1]')
     rate = float(gamma)
@@ -254,6 +283,8 @@ def adaptive_received(
                 updated = old.copy()
             elif mode == 'full':
                 updated = _project_psd((1.0 - rate) * old + rate * moment)
+            elif mode == 'exchangeable':
+                updated = exchangeable_covariance(_project_psd((1.0 - rate) * old + rate * moment))
             else:
                 updated = _variance_only_update(initial_q[channel], old, moment, rate)
             process[channel] = updated
@@ -266,4 +297,5 @@ def adaptive_received(
             'process_trace_update': update_trace}})
 
 
-__all__ = ('adaptive_received', 'conditional_increment_moment', 'cross_covariance', 'replay_covariance_trajectory')
+__all__ = ('adaptive_received', 'conditional_increment_moment', 'cross_covariance',
+           'exchangeable_covariance', 'replay_covariance_trajectory')
