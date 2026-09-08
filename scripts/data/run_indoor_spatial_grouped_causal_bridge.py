@@ -30,6 +30,7 @@ PREDICTIVE_RISK_CONFIG = ROOT / 'configs/tasks/indoor_spatial_predictive_risk.ya
 SHARED_RESIDUAL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_shared_residual.yaml'
 RESIDUAL_AUDIT_CONFIG = ROOT / 'configs/tasks/indoor_spatial_residual_audit.yaml'
 CENTERED_RESIDUAL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_centered_residual.yaml'
+EXACT_LINEAR_CONFIG = ROOT / 'configs/tasks/indoor_spatial_exact_linear.yaml'
 
 
 def main() -> int:
@@ -52,13 +53,14 @@ def main() -> int:
     mode.add_argument('--shared-residual', action='store_true', help='fit shared masked-set decoder residuals on train only')
     mode.add_argument('--residual-audit', action='store_true', help='restore learned models and audit residual alignment without fitting')
     mode.add_argument('--centered-residual', action='store_true', help='test received-history centering with matched saved raw-input controls')
+    mode.add_argument('--exact-linear', action='store_true', help='solve train-only shared affine controls and audit optimization gap')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
     dynamics_family = args.dynamics or args.random_walk
     local_family = args.local_access or args.local_guard
     counter_family = args.counterfactual or args.cross_update or args.predictive_risk
-    residual_family = args.shared_residual or args.residual_audit or args.centered_residual
+    residual_family = args.shared_residual or args.residual_audit or args.centered_residual or args.exact_linear
     expert_family = args.model_weights or local_family or counter_family or args.ensemble_schedule or residual_family
     successor = args.refresh or args.attribution or args.innovation or args.coverage or dynamics_family or expert_family
     risk_family = args.innovation or args.coverage or dynamics_family or expert_family
@@ -74,6 +76,8 @@ def main() -> int:
         config_path = RESIDUAL_AUDIT_CONFIG
     if args.centered_residual:
         config_path = CENTERED_RESIDUAL_CONFIG
+    if args.exact_linear:
+        config_path = EXACT_LINEAR_CONFIG
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
@@ -102,6 +106,8 @@ def main() -> int:
                 or config['seeds'] != [2026090801, 2026090802] or config['mask_seed'] != 2026090803
                 or config['train_schedules'] != ['coverage', 'rotation', 'random']))
             or (args.centered_residual and (config.get('history_centering') is not True or config.get('primary_arm') != 'nonlinear'))
+            or (args.exact_linear and (config.get('svd_rcond') != 1e-10 or config.get('primary_arm') != 'centered'
+                or config.get('representations') != ['absolute', 'centered', 'centered_no_current']))
             or (local_family and config.get('coverage_guard', False) is not args.local_guard)
             or (counter_family and (config['probe_stride'] != 32 or config['probe_first_steady_bin'] != 1
                 or config.get('copy_only_control', False) is not args.cross_update
@@ -210,13 +216,21 @@ def main() -> int:
         if hashlib.sha256((ROOT / config['decoder_parent_config']).read_bytes()).hexdigest() != decoder_parent['provenance']['config_sha256']:
             raise ValueError('retained decoder parent configuration changed')
     learned_parent = None
-    if args.residual_audit or args.centered_residual:
+    if args.residual_audit or args.centered_residual or args.exact_linear:
         learned_bytes = (ROOT / config['learned_result']).read_bytes()
         if hashlib.sha256(learned_bytes).hexdigest() != config['learned_result_sha256']:
             raise ValueError('retained learned result changed')
         learned_parent = json.loads(learned_bytes)
         if hashlib.sha256((ROOT / config['learned_config']).read_bytes()).hexdigest() != learned_parent['provenance']['config_sha256']:
             raise ValueError('retained learned configuration changed')
+    centered_parent = None
+    if args.exact_linear:
+        centered_bytes = (ROOT / config['centered_result']).read_bytes()
+        if hashlib.sha256(centered_bytes).hexdigest() != config['centered_result_sha256']:
+            raise ValueError('retained centered result changed')
+        centered_parent = json.loads(centered_bytes)
+        if hashlib.sha256((ROOT / config['centered_config']).read_bytes()).hexdigest() != centered_parent['provenance']['config_sha256']:
+            raise ValueError('retained centered configuration changed')
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     status = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True)
     started = time.perf_counter()
@@ -230,7 +244,12 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if args.residual_audit:
+    if args.exact_linear:
+        from autorole.data.indoor_spatial_exact_linear import run_exact_linear
+        np.testing.assert_array_equal(train.positions_m, replication.positions_m)
+        result = run_exact_linear(fit_values, replication_values, parent, bridge_parent,
+            {'absolute': learned_parent, 'centered': centered_parent}, config, train.positions_m)
+    elif args.residual_audit:
         from autorole.data.indoor_spatial_shared_residual import audit_shared_residual
         np.testing.assert_array_equal(train.positions_m, replication.positions_m)
         result = audit_shared_residual(fit_values, replication_values, parent, bridge_parent, learned_parent, config, train.positions_m)

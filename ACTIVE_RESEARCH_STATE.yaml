@@ -75,7 +75,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-exact-linear-control-v1
-  stage: DEVELOPMENT_ONLY_DESIGN_AND_EQUIVALENCE_TEST_FIRST
+  stage: DEVELOPMENT_ONLY_EQUIVALENCE_AND_TRAIN_OPTIMUM
   hypothesis: Train-optimal affine residuals distinguish optimizer limitations from nonlinear or conditional-model limitations.
   information_set: Same legal9node_features;mean_selected9node_features_2innovations_3relative_geometry;intercept;no hidden inputs.
   primary_metrics: Fulltrain_fit_gap_and_stationarity_residual;channel_and_pooled_eval_MSE_paired1and3day_intervals;condition_rank.
@@ -89,9 +89,10 @@ current_experiment:
     intervals needed for any headroom claim. A numerical rank issue is diagnostic,not
     permission to tune on replication. Keep unchangedraw_evidence and primaryschedule.
   maximum_pilot_cost: CPU1thread;at_most24affine_features;three_small_SVDfits;pilot_projection_under300seconds.
-  next_step: Implement affine_equivalence unit test,record fixed numerical cutoff in existing taskconfig,then fit and replay.
+  next_step: Validate and commit,then run --exact-linear --actual with single numerical threads.
+  design: configs/tasks/indoor_spatial_exact_linear.yaml
   parent_design: configs/tasks/indoor_spatial_centered_residual.yaml
-  source_research: Existing masked_set_sources;linear_layer_composition_algebra_is_local_derivation;verify_numeric_solver_docs_if_needed.
+  source_research: Local_linear_composition_derivation;NumPy2.5_official_lstsq_docs_verified2026-09-08;fixed_relative_cutoff1e-10_not_eval_tuned.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -144,8 +145,7 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Extend src/autorole/data/indoor_spatial_shared_residual.py with a24column shared affine
-  feature map. First prove equivalence to the saved linear message/readout network and
-  retain hidden/permutation/centering tests. Add one bounded exact-linear config/runner
-  mode,fit outertrain only,and compare optimized affine versus saved200update controls
-  and uniform on unchanged consumed schedules. No new held boundary or model routing.
+  Validate the focused affine and replay tests,commit,then run
+  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --exact-linear --actual
+  with OMP/MKL/OPENBLAS_NUM_THREADS=1. Inspect rank,train optimization gap,and primary
+  versus uniform/neural controls before claiming headroom or scaling nonlinear learning.

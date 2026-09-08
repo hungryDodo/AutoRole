@@ -231,6 +231,14 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
         for schedule in phase.values():
             assert all(arm + '_vs_uncentered' in schedule['contrasts'] for arm in ('linear', 'nonlinear', 'no_current'))
     json.dumps(centered, allow_nan=False)
+    from autorole.data.indoor_spatial_exact_linear import run_exact_linear
+    exact = run_exact_linear(native, rep, empirical, bridge, {'absolute': {'result': learned}, 'centered': {'result': centered}},
+        dict(learned_config, svd_rcond=1e-10), positions)
+    assert exact['parent_replay_exact'] and exact['native_affine_max_difference'] < 1e-6
+    assert exact['feature_columns'] == 24 and not exact['held_opened']
+    for fit in exact['fits'].values():
+        assert fit['normal_equation_residual_max'] < 1e-8
+    json.dumps(exact, allow_nan=False)
     json.dumps(audit, allow_nan=False)
     with pytest.raises(RuntimeError, match='pilot exceeds'):
         run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},
