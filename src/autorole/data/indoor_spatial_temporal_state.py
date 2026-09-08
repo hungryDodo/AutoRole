@@ -1,8 +1,7 @@
 """Received-only augmented AR2 increment state replay.
 
-This is a source-free filtering instrument for a later masked pilot.  It has no
-fitting path and deliberately reads a value after bootstrap only when that node
-is selected as a reporter at that step.
+Train-only parameter fitting is separate from received-only replay. The replay
+reads a value after bootstrap only when that node is selected as a reporter.
 """
 
 from __future__ import annotations
