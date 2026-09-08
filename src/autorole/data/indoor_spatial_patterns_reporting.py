@@ -132,10 +132,13 @@ class ActionTrace:
 class DecodeResult:
     summary: Mapping[str, object]
     squared_error: np.ndarray | None = None
+    posterior_variance: np.ndarray | None = None
 
     def __post_init__(self) -> None:
         if self.squared_error is not None:
             self.squared_error.setflags(write=False)
+        if self.posterior_variance is not None:
+            self.posterior_variance.setflags(write=False)
 
 
 def bin_field(values: np.ndarray, width: int) -> np.ndarray:
@@ -404,6 +407,7 @@ def decode_action_trace(
     *,
     block_steps: int,
     retain_squared_error: bool = False,
+    retain_posterior_variance: bool = False,
     informative_silence: np.ndarray | None = None,
     scheduled_opportunities: np.ndarray | None = None,
 ) -> DecodeResult:
@@ -449,6 +453,7 @@ def decode_action_trace(
     last_value = source[0].copy()
     last_step = np.zeros(model.node_count, dtype=np.int64)
     squared = np.empty((len(source) - 1, model.node_count), dtype=np.float64)
+    posterior_variance = np.empty_like(squared) if retain_posterior_variance else None
     block_sse = np.zeros((math.ceil((len(source) - 1) / block_steps), 2), dtype=np.float64)
     reported_sse = unreported_sse = 0.0
     reported_n = unreported_n = 0
@@ -479,6 +484,8 @@ def decode_action_trace(
             model.measurement_variance[nodes],
         )
         state[nodes] = source[step, nodes]
+        if posterior_variance is not None:
+            posterior_variance[step - 1] = np.diag(covariance)
         errors = (state - source[step]) ** 2
         squared[step - 1] = errors
         reported_sse += float(errors[selected].sum())
@@ -531,7 +538,7 @@ def decode_action_trace(
             if row[1] > 0
         ],
     }
-    return DecodeResult(summary, squared if retain_squared_error else None)
+    return DecodeResult(summary, squared if retain_squared_error else None, posterior_variance)
 
 
 def common_unreported_comparison(

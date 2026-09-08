@@ -93,8 +93,8 @@ current_experiment:
     independently; no automatic generator or role admission. If shrinkage does not explain the
     mismatch, move to cross-node dynamics rather than arbitrarily tuning its coefficient.
   maximum_pilot_cost: Semantic small-case pilot then one paired matrix on consumed sources; at most10 CPU minutes.
-  next_step: Add posterior-risk diagnostics and train-onlyQ intervention while preserving parent mean predictions exactly.
-  design: Inline here until the focused covariance-intervention config is implemented.
+  next_step: Execute tested fixed-Q matrix; retain parent actions/losses exactly and review risk separately from point gains.
+  design: configs/tasks/indoor_spatial_innovation_covariance.yaml
   parent_design: configs/tasks/indoor_spatial_refresh_attribution.yaml
   pre_implementation_check: PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_indoor_spatial_grouped_causal_bridge.py
   source_research: >-

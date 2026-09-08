@@ -111,7 +111,8 @@ def test_invalid_schedule_budget_is_rejected() -> None:
         grouped_schedules(10, [np.eye(3)] * 2, count=3)
 
 
-def test_dry_run_is_source_free_and_does_not_overwrite_output(monkeypatch, capsys) -> None:
+@pytest.mark.parametrize('mode', [[], ['--refresh'], ['--attribution'], ['--innovation']])
+def test_dry_run_is_source_free_and_does_not_overwrite_output(monkeypatch, capsys, mode) -> None:
     from autorole.data import indoor_spatial_patterns_loader
     root = Path(__file__).resolve().parents[1]
     script = root / 'scripts/data/run_indoor_spatial_grouped_causal_bridge.py'
@@ -121,7 +122,7 @@ def test_dry_run_is_source_free_and_does_not_overwrite_output(monkeypatch, capsy
     def forbidden(*args, **kwargs):
         pytest.fail('dry run opened source')
     monkeypatch.setattr(indoor_spatial_patterns_loader, 'load_development_campaign', forbidden)
-    monkeypatch.setattr(sys, 'argv', [str(script)])
+    monkeypatch.setattr(sys, 'argv', [str(script)] + mode)
     output = root / 'outputs/p1r_indoor/indoor_spatial_grouped_causal_bridge_v1.json'
     before = hashlib.sha256(output.read_bytes()).hexdigest() if output.exists() else None
     assert module.main() == 0
