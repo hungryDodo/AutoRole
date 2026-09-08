@@ -43,3 +43,24 @@ def test_default_received_covariance_config_and_path_remain_unchanged():
     assert module.CONFIG.name == 'indoor_spatial_received_covariance.yaml'
     assert config['id'] == 'indoor_spatial_received_covariance_v1'
     assert base_path.name == 'indoor_spatial_covariance_factorial.yaml'
+
+
+def test_pair_observation_gate_and_mutually_exclusive_modes():
+    completed = subprocess.run([sys.executable, str(RUNNER), '--pair-observation'], cwd=ROOT,
+                               text=True, capture_output=True, check=True)
+    assert '"opens_source": false' in completed.stdout
+    assert '"writes_output": false' in completed.stdout
+    invalid = subprocess.run([sys.executable, str(RUNNER), '--pair-observation', '--trajectory-cross'],
+                             cwd=ROOT, text=True, capture_output=True)
+    assert invalid.returncode == 2
+
+
+@pytest.mark.parametrize('field,value', [('cycle_steps', 13), ('node_count', 12),
+    ('schedules', ['pair_balanced_13']), ('truncation', 'quality_selected_end'), ('gamma', .1)])
+def test_pair_observation_rejects_protocol_changes_before_source(field, value):
+    module = _runner_module()
+    config, *_ = module._load_config(module.PAIR_OBSERVATION_CONFIG)
+    module._validate_config(config, pair_observation=True)
+    config[field] = value
+    with pytest.raises(ValueError, match='fixed source/method'):
+        module._validate_config(config, pair_observation=True)

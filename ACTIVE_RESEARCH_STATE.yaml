@@ -3,7 +3,7 @@ updated_at: "2026-09-08"
 status: ACTIVE
 phase: P1R_OBSERVATION_DESIGN_AND_SHARED_COVARIANCE_STATE
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 8734770a488272c336d6b4c57b7a1d8217b90637
+head_at_state_update: 9b7b4fd
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -79,7 +79,8 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-pair-observation-design-v1
-  stage: OUTCOME_FREE_SCHEDULE_PRIMITIVES_IMPLEMENTED_NATIVE_EVALUATOR_PENDING
+  stage: PAIR_EVALUATOR_VALIDATED_READY_FOR_CLEAN_NATIVE_RUN
+  config: configs/tasks/indoor_spatial_pair_observation.yaml
   hypothesis: Pair_observation_design_changes_causal_Q_adaptation_value_under_identical_reporting_counts.
   information_set: Fixed_outcome_free_schedules;same_received_only_estimators_gamma1over288;no_hidden_future_or_held_cells.
   primary_metrics: Shared_scale_channel_MSE_and_physical_RMSE;paired1and3day_intervals;all_firstday_and_later_blocks.
@@ -96,8 +97,8 @@ current_experiment:
     FullQ_vs_varianceonly positive3day effects on replication warrant validation,not a
     deployable claim. If no benefit,prioritize structured estimator or temporal model.
     No quality-selected schedule order,rank,rate or new held-source opening.
-  maximum_pilot_cost: CPU1thread;128step_model_only_projection;native_under180seconds;no_sweep.
-  next_step: Integrate_frozen_estimator_evaluator_with_two_new_schedules_and_declared_cycle_truncation_then_pilot.
+  maximum_pilot_cost: CPU1thread;128requested_105wholecycle_model_only_projection;native_under180seconds;no_sweep.
+  next_step: Execute_pair_observation_gated_runner_from_clean_commit;review_absolute_quality_and_adaptation_interaction.
   parent_design: configs/tasks/indoor_spatial_received_covariance.yaml
   source_research: Pavez_Ortega1910.00667v3_eq3to5;Rao_partial_VAR_section2_3.1;Cocucci_conditional_moments.
   method_boundary: Equal_node_frequency_does_not_match_age_gaps;observation_design_package_not_proof_of_pair_support_causation.
@@ -155,7 +156,7 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 37pre_native_passed_in9.38s;47postrun_passed_in7.96s_including_stronger_roundrobin_control_ActionTrace_reporting_and_all398index_rows.
+  focused_experiment_checks: 57passed_in9.46s_including_pair_filter_metrics_pilot_scaling_interaction_algebra_source_gates_schedule_core_reporting_and398row_index.
   evidence_integrity: 398records_346configs_754local_artifacts_verified;no_missing_artifacts.
   observed_fix: New_schedule_RED_exposed_ActionTrace_selector_allowlist;registered_only_two_declared_policies_and_reran_reporting_regressions.
   design_review: Sourcefree_gap_audit_rejected_adjacent_order_with21step_gaps_before_native_results;standard_3t_roundrobin_bounds_control_gaps_to5_while_pairbalanced_max12.
@@ -171,7 +172,6 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Implement the pair-design
-  evaluator/config/runner option with two fixed schedules,whole-cycle truncation,unchanged
-  four estimators,paired adaptation interactions and cost pilot;run from a clean commit.
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+  .venv/bin/python scripts/data/run_indoor_spatial_received_covariance.py --pair-observation --allow-source-check
   Keep Sample02-05 and EPA2024 unopened;do not overwrite indexed raw outputs.
