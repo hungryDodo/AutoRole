@@ -66,8 +66,9 @@ def test_innovation_calibration_requires_fixed_instrumentation_and_source_gate()
     assert '"writes_output": false' in completed.stdout
 
 
-def test_noise_moment_gate_does_not_open_sources():
-    completed = subprocess.run([sys.executable, str(RUNNER), '--noise-moments'], cwd=ROOT,
+@pytest.mark.parametrize('flag', ['--noise-moments', '--temporal-spectrum'])
+def test_noise_moment_gate_does_not_open_sources(flag):
+    completed = subprocess.run([sys.executable, str(RUNNER), flag], cwd=ROOT,
                                text=True, capture_output=True, check=True)
     assert '"opens_source": false' in completed.stdout
     assert '"writes_output": false' in completed.stdout
@@ -124,6 +125,49 @@ def test_existing_output_refused_without_opening_source(tmp_path, monkeypatch):
     with pytest.raises(FileExistsError):
         module._inside_output(existing)
     assert existing.read_text() == '{}'
+
+
+@pytest.mark.parametrize('cost_abort', [False, True])
+def test_spectrum_runner_keeps_train_split_and_pilot_boundary(tmp_path, monkeypatch, cost_abort):
+    import autorole.data.indoor_spatial_patterns_loader as loader
+    import autorole.data.indoor_spatial_temporal_spectrum as spectrum
+    from autorole.data.indoor_spatial_patterns_reporting import bin_field
+    module = _runner_module()
+    for name in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS'):
+        monkeypatch.setenv(name, '1')
+    train = np.sin(np.arange(18000)[:, None] / 30 + np.arange(13)[None, :])
+    source = np.concatenate([train, np.full_like(train, 100000.)])
+    campaign = SimpleNamespace(local_timestamp_us=np.arange(36000) * 10_000_000,
+                               temperature_c=source, humidity_percent=source * 2)
+    opened, captured, analyzed = [], [], []
+    def load(name):
+        opened.append(name)
+        return campaign
+    monkeypatch.setattr(loader, 'load_development_campaign', load)
+    monkeypatch.setattr(module, '_inside_output', lambda path: tmp_path / 'spectrum.json')
+    monkeypatch.setattr(module, '_load_bound_result', lambda *args: (
+        {'result': {'status': 'TRAIN_NOISE_MOMENTS_DEVELOPMENT_COMPLETE'}}, {}))
+    monkeypatch.setattr(module, '_exclusive_json', lambda path, value: captured.append(value))
+    def audit(values, *, period_seconds, block_seconds, period_range_seconds):
+        assert block_seconds == 86400 and list(period_range_seconds) == [600, 7200]
+        if len(analyzed) < 4:
+            assert len(values) == 2 * block_seconds // period_seconds
+            assert np.max(np.abs(values)) <= 1
+        else:
+            channel = 1 if len(analyzed) < 6 else 2
+            np.testing.assert_array_equal(values, bin_field(train * channel, period_seconds // 10))
+        analyzed.append((values.shape, period_seconds))
+        return {'rows': len(values)}
+    monkeypatch.setattr(spectrum, 'temporal_spectrum_audit', audit)
+    if cost_abort:
+        clock = iter([0., 0., 100., 100., 200., 201.])
+        monkeypatch.setattr(module.time, 'perf_counter', lambda: next(clock))
+    assert module._noise_moments_main(SimpleNamespace(allow_source_check=True, out=None), [], temporal=True) == 0
+    result = captured[0]['result']
+    assert opened == ['Sample00'] and result['raw_split_row'] == 18000
+    assert result['native_evaluation_executed'] is (not cost_abort)
+    assert len(analyzed) == (4 if cost_abort else 8)
+    assert bool(result['channels']) is (not cost_abort)
 
 
 def test_fullbank_loss_converts_old_channel_coordinates_to_common_coordinates():

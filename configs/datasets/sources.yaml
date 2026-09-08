@@ -1,4 +1,13 @@
 research_sources:
+  folia_rattray_temporal_aggregation_2018:
+    title: Trajectory inference and parameter estimation in stochastic models with temporally aggregated data
+    url: https://pubmed.ncbi.nlm.nih.gov/30147250/
+    doi: 10.1007/s11222-017-9779-x
+    verified: "2026-09-08"
+    source_status: Author_abstract_in_PubMed_read;PMC_fulltext_browser_challenge;no_full_algorithm_reproduction.
+    supported_claim: Authors_model_temporally_aggregated_observations_in_LNA_Kalman_inference_and_report_bias_when_aggregation_is_ignored.
+    consequence: Test_our_actual_nonoverlapping_mean_operator_independently_before_interpreting_coarse_noise_moments_or_fitting_a_successor.
+    limitation: Our_discrete_RW_C0_C1_and_zero_higherlags_are_independently_derived_and_operator_tested_not_a_quoted_paper_result;source_biology_does_not_identify_our_sensor_dynamics.
   statsmodels_local_level_noise_split:
     title: State space models - concentrating the scale out of the likelihood function
     url: https://www.statsmodels.org/stable/examples/notebooks/generated/statespace_concentrated_scale.html

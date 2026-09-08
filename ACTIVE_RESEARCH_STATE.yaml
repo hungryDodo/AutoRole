@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_TRAIN_NOISE_AND_AGGREGATION_AUDIT
+phase: P1R_TRAIN_TEMPORAL_STRUCTURE_AUDIT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: b631a07
+head_at_state_update: 75c1766
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,22 +25,23 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: RECEIVED_SCALE_HETEROGENEITY_AND_SHORT_LAG_ANTICORRELATION
-  evidence_id: autorole-p1r-indoor-spatial-received-innovation-calibration-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_received_innovation_calibration_v1.json
-  execution_commit: b631a07ab6c44edbdbdb9df017ea9f2707ae966d
-  matrix: Two_rosters_pairbalanced_two_phases_two_copies_four_RW_diagnostics_five_quality_controls;176.263s_CPU1.
+  status: WHITE_LOCALLEVEL_NOISE_SPLIT_INADEQUATE__AUDIT_TEMPORAL_STRUCTURE
+  evidence_id: autorole-p1r-indoor-spatial-noise-moments-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_noise_moments_v1.json
+  execution_commit: 75c17668b2379dba42296b2afc023cc28c21cd96
+  matrix: Sample00_first177347rawrows;10s_and300s;13nodes_two_channels_20complete_days_plus_tails;2.3466s_CPU1.
   findings:
-    - Projection176.222s_below180;all_latent_parent_masks_work_support_metrics_contrasts_replayed_exactly.
-    - Later_replication_fixed_outputonly_NISperdof_T0.506_0.516_H0.353_0.345;not_a_whiteness_pvalue.
-    - Temperature_fixed_node_secondmoments0.101to2.306_and0.108to2.420;nodes6and13_high.
-    - Varianceonly_narrows_Tsecondmoments0.567to1.061_and0.542to1.035_but_does_not_restore_task_gain.
-    - Humidity_fixed_walllag1_median_correlation_minus0.466_minus0.384;lag3_plus0.252_plus0.275.
-    - Adaptive_modes_retain_strong_negative_shortlag_humidity_structure;bias_small_and_lag26_median_near0.02.
+    - Native_humidity_C1diagonal_overC0_median_plus0.66331_C2_plus0.56094;C1positive_all260node_day_cells.
+    - Native_temperature_C1median_minus0.26671_C2_minus0.16239;white_noise_split_does_not_explain_higherlags.
+    - Coarse_C2medians_Tminus0.56453_Hminus0.56377;negative_all260node_day_cells_perchannel.
+    - Coarse_C1antisymmetry_Fro_overC0_T0.70367_H0.59071;unconstrainedR_has_negative_eigenvalues_bothchannels.
+    - No_Q_R_fit_clipping_or_held_analysis;full_matrices_and_all_day_node_support_preserved.
+    - Independent_finite_operator_oracle_confirms_rawRW_averaging_can_change_C1_sign_but_has_Ch_zero_for_h_ge2.
   root_cause: >-
-    Variance adaptation addresses some node-scale heterogeneity but not short-lag structure.
-    Observation-noise allocation,colored latent dynamics,and30-row averaging remain distinct
-    explanations. Test training increments at10s and300s before fitting another noise model.
+    Variance adaptation addresses scale heterogeneity but not temporal structure. White locallevel
+    noise refitting is not an adequate explanation;aggregation changes C1 but alone cannot produce
+    the observed C2 under raw white RW assumptions. Diagnose time structure and source processing
+    before choosing a shared temporal model;do not infer a physical HVAC mechanism.
   interpretation: >-
     Residual whiteness already failed as a task-quality proxy in the earlier fullVAR test.
     Preserve tiny latent-copy positives and fullbank harm;no global default switch.
@@ -62,36 +63,37 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Observation_noise_is_incorrectly_absorbed_into_processQ_by_increment_based_fits.
-    smallest_test: Train_increment_C0_C1_higherlags_and_unconstrained_Q_R_feasibility_at_both_resolutions.
-    consequence: Negative_received_lag_alone_does_not_identify_R;no_noise_ratio_sweep.
+    hypothesis: Shared_short_period_dynamics_and_crossnode_phase_are_missing_from_white_RW_model.
+    smallest_test: Train_only_dayblock_spectra_at10s_and300s_with_allnode_peaks_and_selected_frequency_crossspectra.
+    consequence: Spectral_structure_can_motivate_a_shared_temporal_successor_but_is_not_forecast_quality_or_physical_cause.
   - rank: 2
-    hypothesis: Native_temporal_dynamics_or_averaging_violate_white_locallevel_assumptions.
-    smallest_test: Compare10s_and300s_training_lag_structure_and_withinday_moments_before_augmented_state_model.
-    consequence: No_threshold_rank_rate_or_seed_sweep;preserve_shared_model_portability_requirements.
+    hypothesis: Source_processing_or_aggregation_may_explain_apparent_temporal_structure.
+    smallest_test: Independently_test_actual_binning_operator_and_check_MAT_alignment_and_publisher_preprocessing_metadata.
+    consequence: No_physical_cause_or_sensor_noise_claim_from_descriptive_moments;no_threshold_rate_or_seed_sweep.
   - rank: 3
     hypothesis: Geometry_conditioned_group_structure_may_help_after_model_consistency_is_resolved.
     smallest_test: Choose_groups_from_train_and_geometry_only_then_validate_native_residual_fidelity.
     consequence: Synthetic_correlation_scaffolding_is_not_permanent_role_clusters_or_measured_radio.
 
 current_experiment:
-  id: indoor-spatial-noise-moments-v1
-  stage: TRAIN_ONLY_AUDIT_PREDECLARED__VALIDATE_AND_RUN
-  config: configs/tasks/indoor_spatial_noise_moments.yaml
-  hypothesis: White_locallevel_increment_restrictions_distinguish_noise_split_from_colored_or_aggregated_dynamics.
+  id: indoor-spatial-temporal-spectrum-v1
+  stage: TRAIN_ONLY_AUDIT_PREDECLARED__VALIDATED_READY_TO_RUN
+  config: configs/tasks/indoor_spatial_temporal_spectrum.yaml
+  hypothesis: Native_and_coarse_training_share_short_period_dynamics_not_explained_by_averaged_whiteRW.
   information_set: Sample00_first_floor_raw_half_before_binning;fully_observed_training_only;no_selection_replication_or_held_analysis.
   mechanism: >-
-    Retain C0 and C_lags1,2,3,6,12 for centered increments at10s and300s;report unconstrained
-    R=-symC1 and Q=C0+2symC1 without clipping;allnodes/fulltraining/withinday/tails.
-  primary_metrics: Lag_matrices_support_relative_norms_C1_asymmetry_and_Q_R_min_eigenvalues_and_node_diagonals.
+    Complete_disjoint24h_blocks;pernode_day_center_and_Hann_window;one_sided_PSD_at10s_and300s.
+    Retain_full_mean_PSD_and_eachday_node_peak_in600to7200s_band;equal_node_power_normalized
+    pooled_training_peak_and_its_crossspectral_coherence_phase;record_all_tails_and_zero_power.
+  primary_metrics: PSD_units_peak_periods_band_power_fraction_crossnode_coherence_phase_and_eigenfraction;descriptive_only.
   matched_baselines: Same_training_prefix_two_declared_resolutions;no_predictor_fit_or_performance_comparison.
   decision_criterion: >-
-    White independent locallevel increments require C_h>=2=0 and feasible Q/R. Retain descriptive
-    violations,not significance labels. Temporal averaging itself can invalidate a coarse
-    white-state/noise split,so do not call unconstrained estimates physical sensor noise.
-  maximum_pilot_cost: CPU1;sourcefree512step_moment_pilot_perresolution_before_native;projection60s;no_fit_or_sweep.
-  next_step: Validate_train_boundary_and_cost_abort_then_commit_and_run_noise_moments.
-  method_boundary: Effective_sample_resolution_locallevel_diagnostic;averaged_raw_RW_is_not_automatically_white_coarse_RW.
+    Consistent_daily_periods_across_native_coarse_channels_motivate_one_train_fitted_temporal
+    successor;if_diffuse_or_unstable_prioritize_nonstationary_process_or_source_quality_diagnosis.
+    Do_not_treat_coherence_or_posthoc_peak_selection_as_significance_or_predictor_superiority.
+  maximum_pilot_cost: CPU1;two_sourcefree_dayblocks_perresolution_before_native;projection60s;no_model_fit_or_sweep.
+  next_step: Validate_PSD_operator_units_phase_train_boundary_cost_abort_then_commit_and_run.
+  method_boundary: Training_descriptive_frequency_selection_only;no_physical_cause_or_deployable_predictor_claim.
   deployment_boundary: Dense_centralized_N13_diagnostic;no_local_int8_radio_energy_or_role_necessity_claim.
 
 source_boundaries:
@@ -104,6 +106,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-noise-moments-v1-20260908
   - autorole-p1r-indoor-spatial-received-innovation-calibration-v1-20260908
   - autorole-p1r-indoor-spatial-latent-feedback-v1-20260908
   - autorole-p1r-indoor-spatial-structured-correlation-v1-20260908
@@ -119,8 +122,8 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 85passed_in10.87s_before_calibration;all_native_parent_numeric_results_exact.
-  evidence_integrity: 403records_351config_identifiers_759local_artifacts;fresh_check_pending.
+  focused_experiment_checks: 91passed_in10.28s_including_index_source_loader_binning_and_hygiene;25spectrum_runner_checks_passed_in1.30s_with_overlap.
+  evidence_integrity: 404records_352config_identifiers_760local_artifacts;fresh_index_test_passed.
   innovation_checks: 81passed_in6.38s;optional_diagnostics_leave_base_Q_innovation_mask_bitwise_identical_all4modes;closedform_NIS_and_lag_support_verified.
   provenance_gap: Weekly_collection_found3_Aug31_historical_configs_unrecoverable_in_reachable_Git;raw_results_preserved;config_count_is_not_recovery_proof.
   latent_copy_checks: 59passed_in8.92s;independent_two_node_posterior_oracle_received_only_prefix_reporter_exactness_and_legacy_controls.
@@ -139,5 +142,5 @@ independent_work_available:
 next_action: >-
   After focused validation and commit run OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
   OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python
-  scripts/data/run_indoor_spatial_received_covariance.py --noise-moments --allow-source-check.
-  Analyze all_train_nodes_lags_and_both_resolutions;do not open Sample02-05 or EPA2024.
+  scripts/data/run_indoor_spatial_received_covariance.py --temporal-spectrum --allow-source-check.
+  Analyze all_train_day_node_spectra_at_both_resolutions;do not open Sample02-05 or EPA2024.
