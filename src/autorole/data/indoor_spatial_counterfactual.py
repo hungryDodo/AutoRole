@@ -97,8 +97,12 @@ def probe_predictions(current, probe, banks, subsets):
         for c, bank in enumerate(banks)], axis=-2)
 
 
-def run_counterfactual(fit_native, replication_native, empirical, bridge, parent, config):
+def run_counterfactual(fit_native, replication_native, empirical, bridge, parent, config, counterfactual_parent=None):
     names = config['channels']
+    copy_control = config.get('copy_only_control', False)
+    decoders = ('uniform', 'static', 'uniform_copy') if copy_control else ('uniform', 'static')
+    if copy_control and counterfactual_parent is None:
+        raise ValueError('copy-only control requires retained counterfactual parent')
     models, splits, scales, bank = prepare_expert_bank(fit_native, replication_native, empirical, bridge, config)
     banks = [bank[n] for n in names]
     fields = [models[n]['empirical'] for n in names]
@@ -134,7 +138,7 @@ def run_counterfactual(fit_native, replication_native, empirical, bridge, parent
                     raise ValueError('anchor parent replay differs')
         rows, selected_losses, selected_masks = [], {}, {}
         for scope in ('all', 'reserved'):
-            for decoder in ('uniform', 'static'):
+            for decoder in decoders:
                 for method in methods:
                     selected_losses[scope, decoder, method], selected_masks[scope, decoder, method] = [], []
         for p in probes:
@@ -143,6 +147,11 @@ def run_counterfactual(fit_native, replication_native, empirical, bridge, parent
             uniform = estimates.mean(axis=-1)
             uniform[np.arange(len(subsets))[:, None], subsets] = x[step][subsets]
             fixed = np.stack([estimates[:, :, c, static[c]] for c in range(len(names))], axis=-1)
+            predictions = {'uniform': uniform, 'static': fixed}
+            if copy_control:
+                copy = np.broadcast_to(p['means'].mean(axis=1).T, uniform.shape).copy()
+                copy[np.arange(len(subsets))[:, None], subsets] = x[step][subsets]
+                predictions['uniform_copy'] = copy
             baseline = subset_ids[tuple(np.flatnonzero(trace.actions[step]))]
             np.testing.assert_allclose(estimates[baseline], anchor[step - 1], rtol=1e-12, atol=1e-12)
             scores = {'local': local_scores(x[step], p['last_delivered'], p['age'], fields)}
@@ -158,11 +167,14 @@ def run_counterfactual(fit_native, replication_native, empirical, bridge, parent
                     chosen = order[:3] if scope == 'all' else np.r_[reserved, order[order != reserved][:2]]
                     choices[method] = subset_ids[tuple(sorted(chosen))]
                 scope_rows = {}
-                for decoder, prediction in (('uniform', uniform), ('static', fixed)):
+                for decoder, prediction in predictions.items():
                     errors = (prediction - x[step]) ** 2
                     choice = dict(choices, hindsight=int(eligible[np.argmin(errors[eligible].mean(axis=(1, 2)))]))
                     if errors[choice['hindsight']].mean() > errors[baseline].mean() + 1e-12:
                         raise AssertionError('included baseline exceeds hindsight bound')
+                    if decoder == 'uniform_copy' and not np.isclose(errors[choice['hindsight']].mean(),
+                            errors[choice['receiver_error']].mean(), atol=1e-12, rtol=1e-12):
+                        raise AssertionError('receiver-error ranking must attain copy-only optimum')
                     scope_rows[decoder] = {}
                     for method, index in choice.items():
                         mask = np.zeros(nodes, dtype=bool)
@@ -171,12 +183,17 @@ def run_counterfactual(fit_native, replication_native, empirical, bridge, parent
                         selected_masks[scope, decoder, method].append(mask)
                         scope_rows[decoder][method] = {'nodes': subsets[index].tolist(), 'mse_by_channel': errors[index].mean(axis=0).tolist()}
                 out['scopes'][scope] = scope_rows
+            if copy_control:
+                retained = counterfactual_parent['result']['phases'][phase]['probes'][len(rows)]
+                if step != retained['step'] or any(out['scopes'][s][d] != retained['scopes'][s][d]
+                        for s in ('all', 'reserved') for d in ('uniform', 'static')):
+                    raise ValueError('original counterfactual probe replay differs')
             rows.append(out)
         analysis_config = dict(config, day_block_steps=config['day_block_steps'] // stride)
         scopes = {}
         for scope in ('all', 'reserved'):
             scopes[scope] = {}
-            for decoder in ('uniform', 'static'):
+            for decoder in decoders:
                 errors = {m: np.asarray(selected_losses[scope, decoder, m]) for m in methods}
                 masks = {m: np.vstack((np.ones(nodes, dtype=bool), selected_masks[scope, decoder, m])) for m in methods}
                 scopes[scope][decoder] = {'contrasts': {m + '_vs_coverage': _contrast(errors['coverage'], errors[m], masks['coverage'], masks[m], names, analysis_config) for m in methods if m != 'coverage'},
@@ -184,9 +201,30 @@ def run_counterfactual(fit_native, replication_native, empirical, bridge, parent
                     'mean_regret_to_hindsight': {m: float((errors[m] - errors['hindsight']).mean()) for m in methods},
                     'mean_subset_overlap_with_hindsight': {m: float(np.mean(np.sum(masks[m][1:] & masks['hindsight'][1:], axis=1))) for m in methods},
                     'mean_subset_overlap_with_local': {m: float(np.mean(np.sum(masks[m][1:] & masks['local'][1:], axis=1))) for m in methods}}
+            if copy_control:
+                contrasts = {}
+                for method in methods:
+                    if method == 'hindsight':
+                        continue  # Different hindsight selections are not a same-action ablation.
+                    full_error, copy_error = [np.asarray(selected_losses[scope, d, method]) for d in ('uniform', 'uniform_copy')]
+                    full_mask, copy_mask = [np.vstack((np.ones(nodes, dtype=bool), selected_masks[scope, d, method])) for d in ('uniform', 'uniform_copy')]
+                    np.testing.assert_array_equal(full_mask, copy_mask)
+                    contrasts[method + '_copy_vs_full_same_action'] = _contrast(full_error, copy_error, full_mask, copy_mask, names, analysis_config)
+                full_base = np.asarray(selected_losses[scope, 'uniform', 'coverage'])
+                full_mask = np.vstack((np.ones(nodes, dtype=bool), selected_masks[scope, 'uniform', 'coverage']))
+                for method in ('local', 'receiver_error'):
+                    copy_error = np.asarray(selected_losses[scope, 'uniform_copy', method])
+                    copy_mask = np.vstack((np.ones(nodes, dtype=bool), selected_masks[scope, 'uniform_copy', method]))
+                    contrasts[method + '_copy_vs_full_coverage'] = _contrast(full_base, copy_error, full_mask, copy_mask, names, analysis_config)
+                scopes[scope]['propagation_contrasts'] = contrasts
         phases[phase] = {'probes': rows, 'probe_count': len(probes), 'scopes': scopes}
     opportunity = all(p['scopes']['reserved']['uniform']['contrasts']['hindsight_vs_coverage']['pooled']['3']['absolute_95_interval'][0] > 0 for p in phases.values())
-    return {'status': 'FIXED_HISTORY_SUBSET_OPPORTUNITY_REMAINS' if opportunity else 'NO_ROBUST_SAMPLED_FIXED_HISTORY_SUBSET_OPPORTUNITY',
+    status = 'FIXED_HISTORY_SUBSET_OPPORTUNITY_REMAINS' if opportunity else 'NO_ROBUST_SAMPLED_FIXED_HISTORY_SUBSET_OPPORTUNITY'
+    if copy_control:
+        harmful = all(p['scopes']['reserved']['propagation_contrasts']['receiver_error_copy_vs_full_same_action']['pooled']['3']['absolute_95_interval'][0] > 0 for p in phases.values())
+        status = 'CURRENT_CROSS_NODE_UPDATE_HARM_SUPPORTED' if harmful else 'CROSS_NODE_UPDATE_HARM_NOT_UNIFORM'
+    return {'status': status, 'copy_only_control': copy_control,
+        'original_probes_replayed_exactly': True if copy_control else None,
         'phases': phases, 'pilot_seconds': pilot, 'parent_all_bin_replay_exact': True,
         'subset_count': len(subsets), 'reserved_subset_count': (nodes - 1) * (nodes - 2) // 2,
         'sampling': {'stride_native_bins': stride, 'first_steady_bin': 1, 'probes_per_complete_day': config['day_block_steps'] // stride},

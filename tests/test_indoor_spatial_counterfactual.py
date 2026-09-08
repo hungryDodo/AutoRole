@@ -66,3 +66,10 @@ def test_anchor_history_is_exact_and_hidden_cells_cannot_change_later_states():
     scores = receiver_scores(x[p['step']], p['means'], p['covariances'], noises)
     np.testing.assert_allclose(scores['receiver_displacement'], ((single - prior) ** 2).sum(axis=(1, 2)))
     np.testing.assert_allclose(scores['receiver_error'], ((x[p['step']] - prior) ** 2).sum(axis=-1))
+    future = x.copy()
+    future[20:] += 77
+    changed_predictions, changed_probes = anchor_history(future, banks, trace, stride=4)
+    np.testing.assert_array_equal(predictions[:19], changed_predictions[:19])
+    for before, after in zip(probes[:5], changed_probes[:5]):
+        np.testing.assert_array_equal(before['means'], after['means'])
+        np.testing.assert_array_equal(before['covariances'], after['covariances'])

@@ -85,6 +85,10 @@ current_experiment:
   primary_metrics: Full/common-unreported and per-channel error, paired1/3day probe blocks, oracle regret, local_vs_receiver_rank agreement, subset overlap, required information/work.
   matched_baselines: Parent coverage under uniform and frozen static experts; local own-history and receiver-informed scores from the SAME parent history.
   decision_criterion: >-
+    In the copy-only intervention, hold each non-hindsight action fixed. Require positive
+    paired3-day copy-versus-full gains for receiver-error selection on both phases to
+    support crossnode harm. Also compare copy-only local/receiver scoring with full coverage.
+    This does not authorize a closed-loop or cost-matched claim from anchored probes.
     Enumerate all286K3subsets and separately66that retain the cyclic reserved node. Use
     every32nd steady bin starting at1; nine probes per288bin day, including partial final
     blocks with their actual counts. This is one-step conditional opportunity, not a

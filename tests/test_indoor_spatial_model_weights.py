@@ -165,6 +165,23 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
                     if scope == 'reserved':
                         assert all((probe['step'] - 1) % 7 in row['nodes'] for row in choices.values())
     json.dumps(counter, allow_nan=False)
+    copy = run_counterfactual(native, rep, empirical, bridge, {'result': result},
+        dict(config, probe_stride=2, maximum_projection_seconds=300, copy_only_control=True), {'result': counter})
+    assert copy['original_probes_replayed_exactly']
+    for phase in copy['phases'].values():
+        for probe in phase['probes']:
+            for scope in probe['scopes'].values():
+                choices = scope['uniform_copy']
+                np.testing.assert_allclose(sum(choices['receiver_error']['mse_by_channel']),
+                    sum(choices['hindsight']['mse_by_channel']), atol=1e-12, rtol=1e-12)
+                # Same fixed actions for each full/copy contrast except its own oracle.
+                for method in ('coverage', 'local', 'receiver_error', 'receiver_displacement', 'nominal_covariance'):
+                    assert choices[method]['nodes'] == scope['uniform'][method]['nodes']
+    json.dumps(copy, allow_nan=False)
+    counter['phases']['selection']['probes'][0]['step'] = 999
+    with pytest.raises(ValueError, match='probe replay differs'):
+        run_counterfactual(native, rep, empirical, bridge, {'result': result},
+            dict(config, probe_stride=2, maximum_projection_seconds=300, copy_only_control=True), {'result': counter})
     result['phases']['selection']['arms']['coverage_legacy']['action_sha256'] = 'changed'
     with pytest.raises(ValueError, match='replay differs'):
         run_local_access(native, rep, empirical, bridge, {'result': result}, config)
