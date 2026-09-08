@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
+import tomllib
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,3 +98,51 @@ def test_privileged_hardware_runner_uses_numeric_device_group_ids() -> None:
     assert 'AUTOROLE_HARDWARE_TMP_ROOT:-/tmp/autorole_board_farm' in text
     assert '/tmp/autorole_*' in text
     assert '"${HARDWARE_TMP_ROOT}:${HARDWARE_TMP_ROOT}"' in text
+
+
+def test_native_codex_overlay_is_bounded_and_host_owned() -> None:
+    with (ROOT / ".codex/config.toml").open("rb") as stream:
+        config = tomllib.load(stream)
+
+    # Root execution/permissions remain host-owned. Only the duplicate plugin
+    # entry is suppressed; the authoritative project Skill links remain intact.
+    assert set(config) == {"agents", "plugins"}
+    assert config["plugins"] == {"researchops-toolkit@personal": {"enabled": False}}
+    agents = config["agents"]
+    assert agents["enabled"] is True
+    assert isinstance(agents["max_concurrent_threads_per_session"], int)
+    assert 1 <= agents["max_concurrent_threads_per_session"] <= 3
+    assert agents["max_depth"] == 1
+    assert isinstance(agents["default_subagent_model"], str)
+    assert agents["default_subagent_model"].strip()
+    assert agents["default_subagent_reasoning_effort"] in {
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+    }
+    role = agents["bounded_worker"]
+    assert role["description"].strip()
+    assert (ROOT / ".codex" / role["config_file"]).resolve() == (
+        ROOT / ".codex/agents/bounded_worker.toml"
+    ).resolve()
+
+
+def test_native_codex_roles_are_minimal_and_cannot_escalate() -> None:
+    role_paths = sorted((ROOT / ".codex/agents").glob("*.toml"))
+    assert 1 <= len(role_paths) <= 2
+    required = {
+        "name",
+        "description",
+        "model",
+        "model_reasoning_effort",
+        "developer_instructions",
+    }
+
+    for path in role_paths:
+        with path.open("rb") as stream:
+            role = tomllib.load(stream)
+        assert set(role) == required, path
+        for key in ("name", "description", "model", "developer_instructions"):
+            assert isinstance(role[key], str) and role[key].strip(), f"{path}: {key}"
+        assert role["model_reasoning_effort"] in {"low", "medium", "high", "xhigh"}

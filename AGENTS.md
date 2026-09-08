@@ -10,43 +10,43 @@ Historical planning files and execution packs are evidence of past decisions, no
 
 ## Autonomous research
 
-The goal is spatially distributed homogeneous sensing nodes with shared local int8 inference,
-fast decisions and a slower persistent role/resource state. Follow the full owner objective;
-a useful diagnostic or negative route does not itself complete it.
-Evaluate results, locate root causes, research primary sources when they can change the next
-decision, then run the smallest decisive experiment. Compare up to three distinct mechanisms
-in a paired matrix with shared splits, information cuts, budgets, seeds and evaluator.
-Self-review development checkpoints and continue within existing authority. Use independent
-reproduction to support independently verified claims; its absence does not stop other work.
-A negative result redirects the research. Reopening an old mechanism requires a materially new
-hypothesis, not threshold-only tuning. Phase boundaries do not require human review or a ZIP.
+Target homogeneous sensing nodes with shared local int8 inference, fast decisions and slower
+persistent role/resource state. Follow the full owner objective, not diagnostic-only completion.
+Evaluate results and root causes; research primary sources when they can change the next decision.
+Test up to three distinct mechanisms with shared splits, causal cuts, budgets, seeds and evaluator.
+Self-review checkpoints and continue; only independently reproduced claims get that label.
+Negative results redirect research, not end it. Reopening failed mechanisms requires a new
+hypothesis, not threshold-only tuning. Phase boundaries need neither human review nor a ZIP.
 
-## ResearchOps and model configuration
+## ResearchOps and native delegation
 
-Use the adapted ResearchOps Toolkit Skills installed under `.agents/skills/`. Load only the
-needed Skill: orchestrator for continuation, discovery/route evaluator for research,
-experimental-research for runs, research-engineering for scientific code, research-validation
-for self-review or independent reproduction, and software-development for product work.
-Writing, communication, hygiene and hardware Skills are conditional on their corresponding task.
-Installation and source details are in `docs/researchops.md`.
+Use the task-relevant project Skill under `.agents/skills/`, not the full catalog or historical
+plans. ResearchOps owns research workflow, evidence and safety; Codex owns native execution.
+Reuse the existing state/register/index; no managed bootstrap, extra ledgers or provider router.
+Installation, current capability mapping and recovery: `docs/researchops.md` (on demand).
 
-ResearchOps reuses this project's state, source register and single evidence index. Do not
-bootstrap managed runtime state, dashboards, approval ledgers or contract/receipt chains.
-Inherit the global Codex model, provider and reasoning effort unchanged. Dynamic model/effort
-routing is disabled for this project. Parallel experiments do not imply model routing.
-Use subagents only under the host/user delegation policy; inherit model and effort settings.
+Keep the root's global model/provider/effort. Root owns research judgments, architecture,
+decomposition and synthesis. The owner authorizes native model/effort overrides for children:
+use the configured lightweight default for routine work, `bounded_worker` for medium execution,
+and escalate difficult reasoning/review only when justified. No mandatory max or reviewer chain.
+Delegate an independent workstream only when useful work exceeds context/coordination cost.
+Known command batches, single fast tests, tiny fixes and coupled edits stay local. Batch routine
+checks inside a worker; do not spawn per command. At most three concurrent children, no recursive
+fan-out or duplicate execution (except an explicitly scoped comparison/reproduction).
+Give objective, exact read/write scope, necessary context, constraints and acceptance checks;
+use `fork_turns="none"` where available. Assign disjoint writer files; the root integrates.
+Return conclusions, files/symbols, changes, checks and risks, not raw logs. Self-review ordinary
+changes; commission independent review only for a concrete risk. Read-only assignments are
+behavioral unless the host actually enforces a sandbox; never imply isolation from role names.
 
 ## Engineering and safety
 
 - Preserve unrelated or uncertain human work. Ask before deleting it if ownership is unresolved.
-- Keep code cohesive. Around 500 lines triggers a structure review; 600 is a review signal,
-  not a reason to compress formatting or split an otherwise coherent interface mechanically.
-  Do not turn this signal into a hard cap on the growing source register or evidence index;
-  query relevant entries. The separate 500-line default startup limit below still applies.
-- Prefer existing dependencies. Routine version-pinned host libraries with compatible licenses,
-  no external service and no system/GPU toolchain change can be added when justified.
-  New paid services, restricted licenses, privileged installs or substantial resource/toolchain
-  commitments need owner approval unless already authorized.
+- Keep code cohesive; 500–600 lines prompts a structure review, not mechanical splitting.
+  Growing source/evidence registers are queried on demand, not subject to that file-size signal.
+- Prefer existing dependencies; justified pinned host libraries with compatible licenses are allowed.
+  Paid/restricted services, privileged installs and substantial system/GPU/resource changes need
+  owner approval unless already authorized.
 - Use `rg` for searches and `apply_patch` for edits. Keep generated files, build trees,
   checkpoints and raw data out of Git. Do not restore retired ESP32/fleet/robot routes wholesale.
 - Physical power, wiring, flashing, BLE/PPK2 capture and manual device operations require the
@@ -63,16 +63,14 @@ Use subagents only under the host/user delegation policy; inherit model and effo
   and test commands. Locate historical details with `rg`; do not preload entire ledgers.
 - Run the smallest relevant deterministic checks; broaden for changed interfaces, failures
   or unresolved risk. Ordinary fixes do not require full training/hardware/confirmatory runs.
-- Default instruction surface (this guide plus active state) must remain under 500 lines,
-  preferably near 300. Do not copy historical results or source surveys into the handoff.
+- Guide plus active state must stay under 500 lines, preferably near 300; no historical surveys.
 
 ## Git and simulator UI
 
 Inspect `user.name` and `user.email` before committing; never invent attribution.
-The owner authorizes coherent local commits and ordinary fast-forward pushes of this research
-branch to its configured origin after relevant validation. Reuse that authority without asking
-each time. Force-push, remote deletion, protected-branch changes, releases and public publication
-still need specific authority.
+The owner authorizes coherent commits and validated fast-forward pushes of this research branch
+to its origin. Force-push, remote deletion, protected-branch changes, release/publication still
+need specific authority. Do not bundle unrelated work into a commit.
 
 The simulator UI is a local repository component by default. Use Sites hosting only if the owner
 requests that deployment. Follow the concrete activation criteria in
