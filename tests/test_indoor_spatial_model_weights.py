@@ -178,7 +178,22 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
                 for method in ('coverage', 'local', 'receiver_error', 'receiver_displacement', 'nominal_covariance'):
                     assert choices[method]['nodes'] == scope['uniform'][method]['nodes']
     json.dumps(copy, allow_nan=False)
+    risk = run_counterfactual(native, rep, empirical, bridge, {'result': result},
+        dict(config, probe_stride=2, maximum_projection_seconds=300, predictive_risk_control=True), {'result': counter})
+    assert risk['original_probes_replayed_exactly'] and risk['predictive_risk_control']
+    for phase in risk['phases'].values():
+        for probe in phase['probes']:
+            for scope in ('all', 'reserved'):
+                for key in ('predictive_full', 'predictive_within'):
+                    audit = probe['predictive_risk'][scope][key]['selected']
+                    assert sum(audit[key]['predicted_mse_by_channel']) <= sum(audit['coverage']['predicted_mse_by_channel']) + 1e-12
+                    if scope == 'reserved':
+                        assert (probe['step'] - 1) % 7 in probe['scopes'][scope]['uniform'][key]['nodes']
+    json.dumps(risk, allow_nan=False)
     counter['phases']['selection']['probes'][0]['step'] = 999
+    with pytest.raises(ValueError, match='probe replay differs'):
+        run_counterfactual(native, rep, empirical, bridge, {'result': result},
+            dict(config, probe_stride=2, maximum_projection_seconds=300, predictive_risk_control=True), {'result': counter})
     with pytest.raises(ValueError, match='probe replay differs'):
         run_counterfactual(native, rep, empirical, bridge, {'result': result},
             dict(config, probe_stride=2, maximum_projection_seconds=300, copy_only_control=True), {'result': counter})

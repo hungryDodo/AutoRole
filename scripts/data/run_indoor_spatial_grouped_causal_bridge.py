@@ -26,6 +26,7 @@ LOCAL_GUARD_CONFIG = ROOT / 'configs/tasks/indoor_spatial_local_access_guard.yam
 COUNTERFACTUAL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_counterfactual.yaml'
 CROSS_UPDATE_CONFIG = ROOT / 'configs/tasks/indoor_spatial_cross_update.yaml'
 ENSEMBLE_SCHEDULE_CONFIG = ROOT / 'configs/tasks/indoor_spatial_ensemble_schedule.yaml'
+PREDICTIVE_RISK_CONFIG = ROOT / 'configs/tasks/indoor_spatial_predictive_risk.yaml'
 
 
 def main() -> int:
@@ -44,12 +45,13 @@ def main() -> int:
     mode.add_argument('--counterfactual', action='store_true', help='enumerate sampled one-step subsets along fixed coverage history')
     mode.add_argument('--cross-update', action='store_true', help='isolate same-action cross-node update effects at fixed-history probes')
     mode.add_argument('--ensemble-schedule', action='store_true', help='compare model-matched covariance schedules in closed loop')
+    mode.add_argument('--predictive-risk', action='store_true', help='test pre-receipt expected loss of the unchanged ensemble decoder')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
     dynamics_family = args.dynamics or args.random_walk
     local_family = args.local_access or args.local_guard
-    counter_family = args.counterfactual or args.cross_update
+    counter_family = args.counterfactual or args.cross_update or args.predictive_risk
     expert_family = args.model_weights or local_family or counter_family or args.ensemble_schedule
     successor = args.refresh or args.attribution or args.innovation or args.coverage or dynamics_family or expert_family
     risk_family = args.innovation or args.coverage or dynamics_family or expert_family
@@ -57,6 +59,8 @@ def main() -> int:
                    else REFRESH_CONFIG if args.refresh else CONFIG)
     if args.ensemble_schedule:
         config_path = ENSEMBLE_SCHEDULE_CONFIG
+    if args.predictive_risk:
+        config_path = PREDICTIVE_RISK_CONFIG
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
@@ -81,7 +85,9 @@ def main() -> int:
             or (local_family and config.get('coverage_guard', False) is not args.local_guard)
             or (counter_family and (config['probe_stride'] != 32 or config['probe_first_steady_bin'] != 1
                 or config.get('copy_only_control', False) is not args.cross_update
-                or config['day_block_steps'] != 288 or config['methods'] != ['coverage', 'local', 'receiver_error', 'receiver_displacement', 'nominal_covariance', 'hindsight']
+                or config.get('predictive_risk_control', False) is not args.predictive_risk
+                or config['day_block_steps'] != 288 or config['methods'] != (['coverage', 'local', 'receiver_error', 'receiver_displacement', 'nominal_covariance', 'hindsight']
+                    + (['predictive_full', 'predictive_within'] if args.predictive_risk else []))
                 or config['scopes'] != ['all286', 'reserved66']))
             or (args.model_weights and (config['weight_alphas'] != [1.0, .99] or config['weight_floor'] != .001 / 3))):
         raise ValueError('only the declared consumed paired source and matrix are supported')
@@ -168,7 +174,7 @@ def main() -> int:
         if hashlib.sha256((ROOT / config['unguarded_config']).read_bytes()).hexdigest() != unguarded_parent['provenance']['config_sha256']:
             raise ValueError('retained unguarded configuration changed')
     counterfactual_parent = None
-    if args.cross_update:
+    if args.cross_update or args.predictive_risk:
         counter_bytes = (ROOT / config['counterfactual_result']).read_bytes()
         if hashlib.sha256(counter_bytes).hexdigest() != config['counterfactual_result_sha256']:
             raise ValueError('retained counterfactual result changed')

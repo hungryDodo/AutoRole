@@ -14,6 +14,7 @@ from autorole.data.indoor_spatial_local_access import local_scores, prepare_expe
 from autorole.data.indoor_spatial_patterns_reporting import _kalman_update
 from autorole.data.indoor_spatial_refresh_attribution import _contrast
 from autorole.data.indoor_spatial_schedule_controls import covariance_schedule, posterior_reductions
+from autorole.data.indoor_spatial_model_risk import predictive_affine_risk
 
 
 def subset_predictions(mean, covariance, noise, subsets, observations):
@@ -97,9 +98,19 @@ def probe_predictions(current, probe, banks, subsets):
         for c, bank in enumerate(banks)], axis=-2)
 
 
+def probe_risks(probe, noise, subsets):
+    """Only the receiver's pre-receipt state enters the predictive choice."""
+    return {key: np.stack([predictive_affine_risk(probe['means'][c], probe['covariances'][c],
+        noise[c], subsets, include_disagreement=include) for c in range(len(noise))], axis=-1)
+        for key, include in (('predictive_full', True), ('predictive_within', False))}
+
+
 def run_counterfactual(fit_native, replication_native, empirical, bridge, parent, config, counterfactual_parent=None):
     names = config['channels']
     copy_control = config.get('copy_only_control', False)
+    risk_control = config.get('predictive_risk_control', False)
+    if risk_control and (copy_control or counterfactual_parent is None):
+        raise ValueError('predictive risk requires original parent and unchanged full decoder')
     decoders = ('uniform', 'static', 'uniform_copy') if copy_control else ('uniform', 'static')
     if copy_control and counterfactual_parent is None:
         raise ValueError('copy-only control requires retained counterfactual parent')
@@ -118,10 +129,15 @@ def run_counterfactual(fit_native, replication_native, empirical, bridge, parent
     _, synthetic = anchor_history(np.zeros((*synthetic_trace.actions.shape, len(names))), banks, synthetic_trace, stride=stride)
     for p in synthetic:
         probe_predictions(np.zeros((nodes, len(names))), p, banks, subsets)
+        if risk_control:
+            probe_risks(p, noise, subsets)
     pilot = time.perf_counter() - started
     if pilot * sum(len(x) for x in splits[names[0]].values()) / 128 > config['maximum_projection_seconds']:
         raise RuntimeError('counterfactual pilot exceeds declared cost')
     methods = ('coverage', 'local', 'receiver_error', 'receiver_displacement', 'nominal_covariance', 'hindsight')
+    original_methods = methods
+    if risk_control:
+        methods += ('predictive_full', 'predictive_within')
     phases = {}
     for phase in ('selection', 'replication'):
         x = np.stack([splits[n][phase] for n in names], axis=-1)
@@ -143,6 +159,8 @@ def run_counterfactual(fit_native, replication_native, empirical, bridge, parent
                     selected_losses[scope, decoder, method], selected_masks[scope, decoder, method] = [], []
         for p in probes:
             step = p['step']
+            # Compute prior-only candidate risks before giving the evaluator current targets.
+            risks = probe_risks(p, noise, subsets) if risk_control else {}
             estimates = probe_predictions(x[step], p, banks, subsets)
             uniform = estimates.mean(axis=-1)
             uniform[np.arange(len(subsets))[:, None], subsets] = x[step][subsets]
@@ -162,6 +180,8 @@ def run_counterfactual(fit_native, replication_native, empirical, bridge, parent
                 reserved = (step - 1) % nodes
                 eligible = np.arange(len(subsets)) if scope == 'all' else np.flatnonzero(np.any(subsets == reserved, axis=1))
                 choices = {'coverage': baseline, 'nominal_covariance': int(eligible[np.argmax(reduction[eligible])])}
+                choices.update({key: int(eligible[np.argmin(value[eligible].mean(axis=(1, 2)))])
+                    for key, value in risks.items()})
                 for method, score in scores.items():
                     order = np.lexsort((np.arange(nodes), -score))
                     chosen = order[:3] if scope == 'all' else np.r_[reserved, order[order != reserved][:2]]
@@ -183,9 +203,21 @@ def run_counterfactual(fit_native, replication_native, empirical, bridge, parent
                         selected_masks[scope, decoder, method].append(mask)
                         scope_rows[decoder][method] = {'nodes': subsets[index].tolist(), 'mse_by_channel': errors[index].mean(axis=0).tolist()}
                 out['scopes'][scope] = scope_rows
-            if copy_control:
+                if risk_control:
+                    actual = (uniform - x[step]) ** 2
+                    risk_rows = {}
+                    for key, value in risks.items():
+                        predicted_scores, actual_scores = value[eligible].mean(axis=(1, 2)), actual[eligible].mean(axis=(1, 2))
+                        correlation = (float(np.corrcoef(predicted_scores, actual_scores)[0, 1])
+                            if min(predicted_scores.std(), actual_scores.std()) > 0 else None)
+                        risk_rows[key] = {'subset_risk_pearson': correlation,
+                            'selected': {method: {'predicted_mse_by_channel': value[index].mean(axis=0).tolist(),
+                                'actual_mse_by_channel': actual[index].mean(axis=0).tolist()}
+                                for method, index in choices.items() if method in ('coverage', 'nominal_covariance', 'predictive_full', 'predictive_within')}}
+                    out.setdefault('predictive_risk', {})[scope] = risk_rows
+            if copy_control or risk_control:
                 retained = counterfactual_parent['result']['phases'][phase]['probes'][len(rows)]
-                if step != retained['step'] or any(out['scopes'][s][d] != retained['scopes'][s][d]
+                if step != retained['step'] or any({m: out['scopes'][s][d][m] for m in original_methods} != retained['scopes'][s][d]
                         for s in ('all', 'reserved') for d in ('uniform', 'static')):
                     raise ValueError('original counterfactual probe replay differs')
             rows.append(out)
@@ -201,6 +233,19 @@ def run_counterfactual(fit_native, replication_native, empirical, bridge, parent
                     'mean_regret_to_hindsight': {m: float((errors[m] - errors['hindsight']).mean()) for m in methods},
                     'mean_subset_overlap_with_hindsight': {m: float(np.mean(np.sum(masks[m][1:] & masks['hindsight'][1:], axis=1))) for m in methods},
                     'mean_subset_overlap_with_local': {m: float(np.mean(np.sum(masks[m][1:] & masks['local'][1:], axis=1))) for m in methods}}
+                if risk_control:
+                    scopes[scope][decoder]['contrasts'].update({'predictive_full_vs_' + reference: _contrast(
+                        errors[reference], errors['predictive_full'], masks[reference], masks['predictive_full'], names, analysis_config)
+                        for reference in ('nominal_covariance', 'predictive_within')})
+                    scopes[scope][decoder]['predictive_risk_audit'] = {key: {
+                        'mean_subset_risk_pearson': float(np.mean([r['predictive_risk'][scope][key]['subset_risk_pearson']
+                            for r in rows if r['predictive_risk'][scope][key]['subset_risk_pearson'] is not None]))
+                            if any(r['predictive_risk'][scope][key]['subset_risk_pearson'] is not None for r in rows) else None,
+                        'scope': 'risk_targets_uniform_decoder_only_not_static_calibration',
+                        'at_selected_action': {method: {metric: np.mean([r['predictive_risk'][scope][key]['selected'][method][metric]
+                            for r in rows], axis=0).tolist() for metric in ('predicted_mse_by_channel', 'actual_mse_by_channel')}
+                            for method in ('coverage', 'nominal_covariance', 'predictive_full', 'predictive_within')}}
+                        for key in ('predictive_full', 'predictive_within')}
             if copy_control:
                 contrasts = {}
                 for method in methods:
@@ -223,8 +268,13 @@ def run_counterfactual(fit_native, replication_native, empirical, bridge, parent
     if copy_control:
         harmful = all(p['scopes']['reserved']['propagation_contrasts']['receiver_error_copy_vs_full_same_action']['pooled']['3']['absolute_95_interval'][0] > 0 for p in phases.values())
         status = 'CURRENT_CROSS_NODE_UPDATE_HARM_SUPPORTED' if harmful else 'CROSS_NODE_UPDATE_HARM_NOT_UNIFORM'
+    if risk_control:
+        robust = all(p['scopes']['reserved']['uniform']['contrasts']['predictive_full_vs_coverage']['pooled']['3']['absolute_95_interval'][0] > 0
+            for p in phases.values())
+        status = 'PREDICTIVE_TASK_RISK_PROBE_GAIN' if robust else 'PREDICTIVE_TASK_RISK_PROBE_GAIN_NOT_ROBUST'
     return {'status': status, 'copy_only_control': copy_control,
-        'original_probes_replayed_exactly': True if copy_control else None,
+        'predictive_risk_control': risk_control,
+        'original_probes_replayed_exactly': True if copy_control or risk_control else None,
         'phases': phases, 'pilot_seconds': pilot, 'parent_all_bin_replay_exact': True,
         'subset_count': len(subsets), 'reserved_subset_count': (nodes - 1) * (nodes - 2) // 2,
         'sampling': {'stride_native_bins': stride, 'first_steady_bin': 1, 'probes_per_complete_day': config['day_block_steps'] // stride},

@@ -92,8 +92,8 @@ current_experiment:
     If prediction ranking fails,inspect calibration/selection-aware learned value rather
     than copying hindsight labels or weakening controls. No new held domain is opened.
   maximum_pilot_cost: Algebra_and_hidden_history_tests;128syntheticprobe_costpilot;672nativeprobes_at_most300seconds.
-  next_step: Validated predictive_affine_risk kernel;wire it into existing fixed-history probe runner with exact parent replay,then execute.
-  design: Compact pre-run design here;materialize one task config before execution.
+  next_step: Run the implemented predictive-risk probes from a clean commit after focused checks and the source-free CLI.
+  design: configs/tasks/indoor_spatial_predictive_risk.yaml
   parent_design: configs/tasks/indoor_spatial_counterfactual.yaml
   source_research: >-
     Flam_et_al1108.3410_equation5 includes mean dispersion,while its nonlinear MMSE
