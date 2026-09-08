@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-07"
+updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_NATIVE_SPATIAL_GENERATOR_CALIBRATION
+phase: P1R_MULTICHANNEL_NATIVE_FIELD
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 262e302
+head_at_state_update: ab2a0ebd046ddb6ace372d0e5d5e87b64cdf8668
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,26 +25,28 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: PERSISTENT_NODEWISE_VARIANCE_HETEROGENEITY__TEST_FACTOR_AND_EMPIRICAL_CONTROLS
-  evidence_id: autorole-p1r-indoor-spatial-node-audit-v1-20260907
-  raw: outputs/p1r_indoor/indoor_spatial_node_audit_v1.json
-  execution_commit: 262e302
-  matrix: Exact parent reproduction plus all13 nodes x2 channels x2 campaigns at native/coarse resolution;6.60s.
+  status: EMPIRICAL_COVARIANCE_STRONGER__CALIBRATION_AND_SPATIAL_GENERATOR_UNRESOLVED
+  evidence_id: autorole-p1r-indoor-spatial-covariance-successor-v1-20260907
+  raw: outputs/p1r_indoor/indoor_spatial_covariance_successor_v1.json
+  execution_commit: ab2a0ebd046ddb6ace372d0e5d5e87b64cdf8668
+  matrix: Three covariance mechanisms plus parent/coordinate controls on two consumed channels;5.03s.
   findings:
-    - Every retained Gaussian channel result reproduced exactly; this was self-reproduction, not independent verification.
-    - Temperature peer-residual SD nodes6/13 is0.5322/0.7010C in Sample00 versus median0.1895C.
-    - Sample01 retains0.5499/0.6169C versus median0.1833C; humidity shows the same heterogeneous ordering.
-    - Node13 native five-minute-change peer correlation is only0.325/0.265 across campaigns.
-    - Cross-day variation contributes63-79% of node6/13 temperature residual variance.
-    - Sample01 hour-long constant runs are broad; nodes6/13 have none in temperature and already differed in Sample00.
+    - Sample00 selected empirical covariance for both channels, before this run's Sample01 evaluation.
+    - Empirical temperature/humidity normalized MSE is0.044159/0.043260 versus parent spatial0.126116/0.068444.
+    - Point-error reductions are64.985%/36.795%; derived1-/3-day paired intervals are positive, still development only.
+    - Rank1 factor EM converged; factor-plus-spatial MSE0.120774/0.081210 is much worse than empirical.
+    - Empirical nominal95 coverage is83.77%/94.65% overall,54.11%/78.03% at the worst node.
+    - Node13 temperature coverage improves64.91% to91.18%; worst coverage moves to node9 rather than vanishing.
   root_cause: >-
-    Persistent node-specific residual heterogeneity contradicts an equal-nugget explanation.
-    Broad long-flat source segments cannot alone explain why these same nodes differed in
-    both campaigns. Actual preprocessing and sensor-fault labels remain unresolved; exclude nothing.
+    Nodewise heterogeneity is real but one latent factor plus isotropic residual distance is
+    insufficient. Conditional information in the empirical residual structure matters greatly
+    despite strong global correlation. Remaining bias explains23.2%/17.3% of empirical MSE;
+    varying residuals and cross-channel/time structure remain to diagnose. No faulty-node label.
   interpretation: >-
-    Test heterogeneous covariance and a strong coordinate-free baseline before assigning any
-    residual advantage to physical geometry. This informs justified Gaussian-field synthesis,
-    not a substitute objective or a role/system claim. Preserve all negative controls.
+    Retain empirical covariance as the strong native reference. Test joint-channel structure,
+    then transfer the useful decoder to the existing causal budgeted reporting evaluator.
+    Distribution calibration and unseen-node synthesis remain separate requirements; their
+    incompleteness must not indefinitely block independent native-task/controller work.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -62,37 +64,33 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Node-specific factor loadings and residual variance explain poor interval coverage.
-    smallest_test: Train-only rank1 Gaussian factor EM versus retained equal-nugget common/spatial models.
+      Temperature-humidity cross-covariance adds information beyond separate strong channel models.
+    smallest_test: Joint26-feature Gaussian conditioning while hiding both channels of one physical node.
   - rank: 2
     hypothesis: >-
-      Native geometry adds useful residual information after matching nodewise heterogeneity.
-    smallest_test: Factor plus variance-scaled Matern residual, with identical refitted wrong-coordinate grids.
+      A separable node-by-channel covariance compresses that signal without a full26-dimensional matrix.
+    smallest_test: Matched separable covariance versus full joint empirical and retained block-diagonal covariance.
   - rank: 3
     hypothesis: >-
-      Geometry-independent empirical covariance explains the apparent spatial advantage.
-    smallest_test: Train empirical covariance and select shrinkage on Sample00; strongest nonspatial baseline selected there.
+      Causal temporal state is needed for calibration and budgeted task transfer, not just better instantaneous covariance.
+    smallest_test: Reuse existing fit_field_model and decoder interfaces after the channel diagnostic; do not rebuild an AR baseline.
 
 current_experiment:
-  id: indoor-spatial-covariance-successor-v1
-  stage: DEVELOPMENT_ONLY_POST_AUDIT_MECHANISM_MATRIX
-  hypothesis: Spatial geometry must add predictive value beyond heterogeneous and empirical covariance baselines.
+  id: indoor-spatial-multichannel-covariance-v1
+  stage: DEVELOPMENT_ONLY_NATIVE_MULTICHANNEL_DIAGNOSTIC
+  hypothesis: Joint sensor channels improve the retained empirical native predictor and expose useful shared latent structure.
   information_set: >-
-    Use identical raw Sample00 halves, parent means/scales and consumed Sample01. All current
-    peers condition each withheld node; no hidden current target enters its prediction. This
-    is privileged generator diagnosis, not a legal-local selector. No rows or nodes excluded.
-  primary_metrics: Conditional normalized MSE, Gaussian NLL, nodewise95 coverage; parent paired1-/3-day intervals.
-  matched_baselines: Train-only factor and empirical covariance; retain parent common/spatial and three coordinate controls.
+    Same raw Sample00 halves and consumed Sample01. Hide BOTH temperature and humidity at the
+    target node; only the12 other physical nodes' two channels are available. The26 matrix
+    features are not26 nodes. This is privileged model diagnosis, not a local reporting policy.
+  primary_metrics: Per-channel normalized MSE/NLL, nodewise95 coverage and paired1-/3-day intervals; joint ellipse coverage.
+  matched_baselines: Retained independent channel covariance, separable node/channel covariance and full joint covariance.
   decision_criterion: >-
-    Spatial candidate requires positive lower bounds versus the Sample00-selected nonspatial
-    baseline and all coordinate controls; every node's nominal95 coverage must be90-99%.
-    Report failures and choose a temporal/channel successor from evidence, not threshold tuning.
-  maximum_pilot_cost: Two channels, one bounded EM fit and89 small covariance candidates each, CPU minutes.
-  next_step: Run the implemented matched matrix, self-review fitted noise/dynamics and update the next generator hypothesis.
-  design: configs/tasks/indoor_spatial_covariance_successor.yaml
-  command: >-
-    PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-    .venv/bin/python scripts/data/run_indoor_spatial_covariance_successor.py --actual
+    Select shrinkage on Sample00 only. Retain cross-channel gain only if both channels improve
+    over the strong separate-channel baseline with positive paired bounds. Report calibrated
+    distribution status separately; do not hide single-channel or nodewise failures in a pooled score.
+  maximum_pilot_cost: One13-node two-channel matrix, a small fixed shrinkage grid, CPU minutes.
+  next_step: Implement block-masked conditioning, test target-pair exclusion and baseline equality, execute and self-review.
   parent_design: configs/tasks/indoor_spatial_gaussian_calibration.yaml
   source_research: >-
     Factor EM equations2,4-6 and covariance shrinkage verified in the existing source register. Publisher
@@ -110,6 +108,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-covariance-successor-v1-20260907
   - autorole-p1r-indoor-spatial-node-audit-v1-20260907
   - autorole-p1r-indoor-spatial-gaussian-calibration-v1-20260907
   - autorole-p1r-epa-aqs-pm25-threshold-priority-access-v1-20260907
@@ -124,10 +123,11 @@ deferred_visual_demo:
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Native-source spatial calibration and conditional Gaussian diagnostics.
+  - Joint-channel conditional structure and calibration on the native source.
+  - Causal native-task transfer using existing field-model/reporting code and matched physical-node budgets.
   - Semantic-access loss/synchronization accounting after source/model validation.
 next_action: >-
-  Execute the recorded covariance-successor command after focused checks; compare spatial
-  results with the validation-selected strong coordinate-free baseline and per-node calibration.
-  Register the result, commit/push and choose the next temporal or multichannel step from
-  the observed failure mechanism. No virtual-node synthesis or held opening is admitted yet.
+  Implement joint-node conditional Gaussian operators and a bounded multichannel runner;
+  reuse the retained means/scales and empirical covariances, mask both target channels, and
+  compare separate/separable/full-joint structure. Then reuse rather than duplicate
+  src/autorole/data/indoor_spatial_patterns_reporting.py for the causal task-transfer step.
