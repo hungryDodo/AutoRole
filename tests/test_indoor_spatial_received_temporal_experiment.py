@@ -37,6 +37,22 @@ def test_adaptive_seven_arm_matrix_preserves_all_five_parent_controls():
             assert np.asarray(row['temporal_final_states'][arm][channel]['process_covariance']).shape == (13, 13)
         assert f'{arm}_vs_fullbank_mixture' in row['contrasts']
 
+    # Explicit five-arm subset must perform only those models, with unchanged
+    # per-arm calculations and losses; this is the burst experiment's API.
+    subset = ('fullbank_mixture', 'ar2_refit_q', 'ar2_full_q', *experiment.ADAPTIVE_ARMS)
+    selected, losses = experiment._evaluate(*args, adaptive, q, selected_arms=subset, return_losses=True)
+    assert set(selected['arms']) == set(losses) == set(subset)
+    for arm in subset:
+        assert selected['arms'][arm] == row['arms'][arm]
+        assert selected['daily_losses'][arm] == row['daily_losses'][arm]
+        np.testing.assert_allclose(losses[arm].mean(), np.asarray(
+            row['daily_losses'][arm]['loss_sums_by_day_node_channel']).sum()
+            / losses[arm].size, rtol=1e-12)
+    for key, value in selected['contrasts'].items():
+        assert value == row['contrasts'][key]
+    with pytest.raises(ValueError, match='subset'):
+        experiment._evaluate(*args, adaptive, q, selected_arms=('ar2_full_q', 'ar2_full_q'))
+
 
 def _config() -> dict:
     overlay = yaml.safe_load(CONFIG_PATH.read_text())

@@ -1,7 +1,7 @@
 schema: autorole.indoor_spatial_temporal_burst.v1
 id: indoor_spatial_temporal_burst_v1
 date: "2026-09-08"
-stage: PREDECLARED_NOT_EXECUTED
+stage: DEVELOPMENT_ONLY_CONSUMED_DOMAINS
 parent_result: outputs/p1r_indoor/indoor_spatial_temporal_adaptation_v1.json
 parent_result_sha256: fafa601d90173a2cd205b0b703b7eefc160a8bcabd6072c785e0798f19fbecef
 parent_config: configs/tasks/indoor_spatial_temporal_adaptation.yaml

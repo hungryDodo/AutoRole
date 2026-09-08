@@ -56,29 +56,35 @@ def _daily(loss, day_steps):
 
 
 def _evaluate(values, old_values, common, bank, scales, shared, names, positions, trace, fits, config,
-              full_q_by_channel=None):
-    if FULLQ_ARM in _arms(config) and full_q_by_channel is None:
+              full_q_by_channel=None, *, selected_arms=None, return_losses=False):
+    active_arms = tuple(_arms(config) if selected_arms is None else selected_arms)
+    if (not active_arms or len(set(active_arms)) != len(active_arms)
+            or any(arm not in _arms(config) for arm in active_arms)):
+        raise ValueError('invalid explicit temporal evaluator arm subset')
+    if FULLQ_ARM in active_arms and full_q_by_channel is None:
         raise ValueError('full-Q attribution requires saved residual_second_moment covariances')
     started, timings, losses = time.perf_counter(), {}, {}
     masked = np.where(trace.actions[:, :, None], values, np.nan)
-    stamp = time.perf_counter()
-    fixed = adaptive_received(masked, common, trace.actions, mode='fixed', gamma=config['gamma'], reporter_copy='output_only')
-    losses['fixed'] = (fixed['base'] - values[1:]) ** 2
-    timings['fixed_seconds'] = time.perf_counter() - stamp
-    stamp = time.perf_counter()
-    # Legacy feature API requires finite inputs everywhere; hidden placeholders
-    # carry no source values. Its metrics must replay the retained parent exactly.
-    bank_input = np.where(trace.actions[:, :, None], old_values, 0.)
-    fullbank = received_features(bank_input, [bank[name] for name in names], trace.actions, reporter_copy='output_only')
-    losses['fullbank_mixture'] = _fullbank_shared_loss(fullbank['base'], old_values,
-        np.stack([scales[name] for name in names], axis=-1), shared)
-    timings['fullbank_seconds'] = time.perf_counter() - stamp
-    arm_rows = {'fixed': _metrics(losses['fixed'], trace, names, shared, positions, config['day_block_steps'],
-        q_history=fixed['q_history'], diagnostics=_diagnostic_summary(fixed['diagnostics'], config['day_block_steps'])),
-        'fullbank_mixture': _metrics(losses['fullbank_mixture'], trace, names, shared, positions, config['day_block_steps'])}
+    arm_rows = {}
+    if 'fixed' in active_arms:
+        stamp = time.perf_counter()
+        fixed = adaptive_received(masked, common, trace.actions, mode='fixed', gamma=config['gamma'], reporter_copy='output_only')
+        losses['fixed'] = (fixed['base'] - values[1:]) ** 2
+        timings['fixed_seconds'] = time.perf_counter() - stamp
+        arm_rows['fixed'] = _metrics(losses['fixed'], trace, names, shared, positions, config['day_block_steps'],
+            q_history=fixed['q_history'], diagnostics=_diagnostic_summary(fixed['diagnostics'], config['day_block_steps']))
+    if 'fullbank_mixture' in active_arms:
+        stamp = time.perf_counter()
+        # Legacy finite-only API gets placeholders, never hidden source values.
+        bank_input = np.where(trace.actions[:, :, None], old_values, 0.)
+        fullbank = received_features(bank_input, [bank[name] for name in names], trace.actions, reporter_copy='output_only')
+        losses['fullbank_mixture'] = _fullbank_shared_loss(fullbank['base'], old_values,
+            np.stack([scales[name] for name in names], axis=-1), shared)
+        timings['fullbank_seconds'] = time.perf_counter() - stamp
+        arm_rows['fullbank_mixture'] = _metrics(losses['fullbank_mixture'], trace, names, shared, positions, config['day_block_steps'])
     work, finals = {}, {}
     actions = np.asarray([np.flatnonzero(row) for row in trace.actions[1:]])
-    for arm in _arms(config)[2:]:
+    for arm in (arm for arm in active_arms if arm not in ARMS[:2]):
         stamp, predictions = time.perf_counter(), []
         work[arm], finals[arm] = {}, {}
         for channel, name in enumerate(names):
@@ -103,28 +109,33 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
         timings[arm + '_seconds'] = time.perf_counter() - stamp
         arm_rows[arm] = _metrics(losses[arm], trace, names, shared, positions, config['day_block_steps'])
     comparisons = {f'{arm}_vs_{reference}': _contrast(losses[reference], losses[arm],
-        trace.actions, trace.actions, names, config) for arm in ARMS[2:] for reference in ARMS[:2]}
-    comparisons['ar2_refit_q_vs_ar2_same_q'] = _contrast(losses['ar2_same_q'], losses['ar2_refit_q'],
-        trace.actions, trace.actions, names, config)
-    comparisons['fixed_vs_fullbank'] = _contrast(losses['fullbank_mixture'], losses['fixed'],
-        trace.actions, trace.actions, names, config)
-    if FULLQ_ARM in _arms(config):
-        for reference in ('fixed', 'fullbank_mixture', 'ar2_refit_q'):
+        trace.actions, trace.actions, names, config) for arm in ARMS[2:] for reference in ARMS[:2]
+        if arm in losses and reference in losses}
+    if 'ar2_same_q' in losses and 'ar2_refit_q' in losses:
+        comparisons['ar2_refit_q_vs_ar2_same_q'] = _contrast(losses['ar2_same_q'], losses['ar2_refit_q'],
+            trace.actions, trace.actions, names, config)
+    if 'fixed' in losses and 'fullbank_mixture' in losses:
+        comparisons['fixed_vs_fullbank'] = _contrast(losses['fullbank_mixture'], losses['fixed'],
+            trace.actions, trace.actions, names, config)
+    if FULLQ_ARM in active_arms:
+        for reference in (a for a in ('fixed', 'fullbank_mixture', 'ar2_refit_q') if a in losses):
             comparisons[f'{FULLQ_ARM}_vs_{reference}'] = _contrast(losses[reference], losses[FULLQ_ARM],
                 trace.actions, trace.actions, names, config)
     if config.get('temporal_adaptation', False):
-        for arm in ADAPTIVE_ARMS:
-            for reference in ('ar2_refit_q', 'ar2_full_q', 'fullbank_mixture'):
+        for arm in (a for a in ADAPTIVE_ARMS if a in losses):
+            for reference in (a for a in ('ar2_refit_q', 'ar2_full_q', 'fullbank_mixture') if a in losses):
                 comparisons[f'{arm}_vs_{reference}'] = _contrast(losses[reference], losses[arm],
                     trace.actions, trace.actions, names, config)
-        comparisons['ar2_full_adapt_vs_ar2_variance_adapt'] = _contrast(
-            losses[ADAPTIVE_ARMS[0]], losses[ADAPTIVE_ARMS[1]], trace.actions, trace.actions, names, config)
+        if all(arm in losses for arm in ADAPTIVE_ARMS):
+            comparisons['ar2_full_adapt_vs_ar2_variance_adapt'] = _contrast(
+                losses[ADAPTIVE_ARMS[0]], losses[ADAPTIVE_ARMS[1]], trace.actions, trace.actions, names, config)
     timings['total_seconds'] = time.perf_counter() - started
-    return {'arms': arm_rows, 'contrasts': comparisons, 'action_sha256': trace.action_sha256,
+    row = {'arms': arm_rows, 'contrasts': comparisons, 'action_sha256': trace.action_sha256,
             'work': vector_work(trace.actions, channels=len(names), bytes_per_channel=4, overhead=9),
             'support': _schedule_support(trace.actions), 'temporal_matrix_work': work,
             'temporal_final_states': finals, 'daily_losses': {arm: _daily(loss, config['day_block_steps'])
                 for arm, loss in losses.items()}, 'timings_seconds': timings}
+    return (row, losses) if return_losses else row
 
 
 def _assert_parent_replay(row, parent):

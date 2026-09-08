@@ -3,7 +3,7 @@ updated_at: "2026-09-08"
 status: ACTIVE
 phase: P1R_PORTABLE_SPATIAL_REPRESENTATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 88e0c06
+head_at_state_update: 96f321b
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -97,7 +97,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-temporal-burst-v1
-  stage: SCHEDULE_PRIMITIVE_IMPLEMENTED__INTEGRATE_MATCHED_REPLAY_AND_COST_PILOT
+  stage: MATCHED_REPLAY_IMPLEMENTED__FOCUSED_VALIDATION_AND_COST_PILOT
   config: configs/tasks/indoor_spatial_temporal_burst.yaml
   hypothesis: Temporally_grouped_reports_help_shared_AR2_process_updates_at_fixed_total_node_and_pair_counts.
   information_set: Existing_Sample00_train_fits;bootstrap_all13;then_only_received_K3;no_unreported_history_or_fullQ_initialization.
@@ -106,7 +106,7 @@ current_experiment:
   matched_baselines: Five_decoders_shared_initialfits_P0_R;bothschedules_same104step_prefix_and_node_pair_byte_counts;age_changes_reported_explicitly.
   decision_criterion: Positive_withinburst_gain_and_interaction_bothrosters_before_claiming_temporal_support_helps_learning;no_strongbank_claim_without_direct_CIs.
   maximum_pilot_cost: CPU1;417step_sourcefree_all5arms_2schedules_2rosters_projection_under240seconds;no_sweep.
-  next_step: Reuse_received_temporal_evaluator_for5arms_and_two_schedule_prefixes;add_paired_interaction_and_cost_abort_tests_before_native_execution.
+  next_step: Validate_and_commit_then_run_sourcefree_cost_pilot_and_matched_native_replay;no_new_held_outcomes.
   method_boundary: Constant_step_conditional_moment_adaptation_not_exact_fullhistory_EM;R_proxy_fixed;consumed_development_only.
   deployment_boundary: Dense_central_receiver_learning_not_shared_local_int8_or_slow_role_evidence;message_budgeted_local_descriptors_if_receiver_identifiability_fails.
 
@@ -142,6 +142,8 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
+  burst_checks: 63passed_in8.19s;fivearm_subset_exact;104step_node_pair_counts;interaction_sign;frozen_complete_daily_prefix;sourcefree_cost_abort_and_no_source_readiness.
+  burst_review: Independent_readonly_review_found_no_critical_budget_causal_cut_or_interaction_issue;age_distribution_is_not_matched.
   focused_experiment_checks: Fresh86passed_in8.67s;legacy_flag_compatibility_fullQ_isolation_exact_original_panel_replay_fit_mismatch_and_cost_abort_checks_pass.
   evidence_integrity: Fresh_require_local_pass410records_358config_identifiers_766local_artifacts;zero_missing.
   checkpoint_checks: 91passed_in11.34s_including_schedule_reporting_temporal_and_index;diff_check_clean;startup_plus_state247lines.
@@ -165,8 +167,8 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Integrate_predeclared_configs/tasks/indoor_spatial_temporal_burst.yaml_using_existing
-  pair_design_schedule_pair_burst4_13_and_received_temporal_evaluator;do_not_reexecute_adaptation_v1.
-  Both_schedules_must_use_same104step_prefix_and_five_decoder_controls;add_interaction_tests;
-  validate_commit_then_sourcefree_cost_pilot_before_native_run. Preserve_four_untracked_packaging_files.
+  After_focused_validation_and_research_only_commit_run
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+  .venv/bin/python scripts/data/run_indoor_spatial_temporal_burst.py --allow-source-check.
+  Do_not_reexecute_adaptation_v1;preserve_four_untracked_packaging_files.
   Do_not_open_Sample02-05_or_EPA2024;do_not_refit_on_consumed_replication_or_switch_global_decoder.
