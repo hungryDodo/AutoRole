@@ -78,7 +78,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-received-covariance-adaptation-v1
-  stage: IMPLEMENTATION_AND_SEMANTIC_VALIDATION
+  stage: SEMANTICS_PASSED_READY_FOR_BOUNDED_NATIVE_PILOT
   hypothesis: Shared_causal_covariance_state_recovers_Q_structure_without_node_ID_fitted_parameters.
   information_set: Past_delivered_values_and_current_K3_reports_only;fixed_outertrain_initialization;no_hidden_or_future_cells.
   primary_metrics: Shared_scale_channel_MSE_and_physical_RMSE;paired1and3day_intervals;all_firstday_and_later_blocks.
@@ -96,7 +96,7 @@ current_experiment:
     in both phases support a successor,not a confirmatory or distributed claim.
     Keep fullbank comparison and all failures;no held opening or neural capacity increase.
   maximum_pilot_cost: CPU1thread;sourcefree_semantic_tests_and128step_cost_pilot;native_under180seconds;no_sweep.
-  next_step: Implement_conditional_increment_moment_and_causal_filter;record_config_before_native_run.
+  next_step: Run_recorded_config_after25focused_tests;retain_pilot_cost_rejection_or_full_development_matrix.
   parent_design: configs/tasks/indoor_spatial_covariance_factorial.yaml
   source_research: cocucci_online_covariance_em_2020_sections2.2_2.3_eq11to15;Paciorek_nonstationary_kernel_deferred_due_to_fitting_cost.
   method_boundary: Own_exact_linear_Gaussian_specialization_of_approximate_online_EM;not_author_ensemble_reproduction_or_guaranteed_likelihood_monotonicity.
@@ -166,7 +166,7 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Implement the recorded received-only conditional-increment moment and shared covariance
-  update filter;test block-Gaussian equivalence,PSD,permutation,zero-update replay and causal
-  timing,then record the bounded fixed/variance-only/fullQ config and execute the pilot.
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+  .venv/bin/python scripts/data/run_indoor_spatial_received_covariance.py --allow-source-check
+  Evaluate all paired contrasts and Q diagnostics;no gamma sweep or post-hoc arm selection.
   Keep Sample02-05 and EPA2024 unopened;do not overwrite indexed raw outputs.

@@ -1,0 +1,218 @@
+"""Received-only online adaptation of an identity random-walk process covariance.
+
+The adaptation statistic conditions a process increment on the innovation that
+was actually received at the current step.  It deliberately does not use
+unreported current values, and its updated covariance is first used at the
+following prediction step.
+"""
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+import numpy as np
+
+from autorole.data.indoor_spatial_crossnode_dynamics import LinearFieldModel
+from autorole.data.indoor_spatial_patterns_reporting import _kalman_update
+
+
+_PSD_ATOL = 1.0e-10
+
+
+def _symmetric(matrix: np.ndarray) -> np.ndarray:
+    return (matrix + matrix.T) * .5
+
+
+def _validate_psd(matrix: np.ndarray, name: str) -> None:
+    if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1] or not np.isfinite(matrix).all():
+        raise ValueError(f'{name} must be a finite square covariance')
+    scale = max(1.0, float(np.max(np.abs(np.diag(matrix)))))
+    if (not np.allclose(matrix, matrix.T, rtol=0, atol=_PSD_ATOL * scale)
+            or float(np.linalg.eigvalsh(_symmetric(matrix)).min()) < -_PSD_ATOL * scale):
+        raise ValueError(f'{name} must be symmetric positive semidefinite')
+
+
+def _project_psd(matrix: np.ndarray) -> np.ndarray:
+    """Remove only round-off negative eigenvalues from a theoretical PSD update."""
+    symmetric = _symmetric(matrix)
+    values, vectors = np.linalg.eigh(symmetric)
+    scale = max(1.0, float(np.max(np.abs(np.diag(symmetric)))))
+    if values.min() < -_PSD_ATOL * scale:
+        raise ValueError('conditional covariance update is not positive semidefinite')
+    values = np.maximum(values, 0.0)
+    return _symmetric((vectors * values) @ vectors.T)
+
+
+def _selected_indices(selected: np.ndarray, nodes: int) -> np.ndarray:
+    chosen = np.asarray(selected)
+    if chosen.ndim != 1 or not np.issubdtype(chosen.dtype, np.integer):
+        raise ValueError('selected nodes must be a one-dimensional integer roster')
+    chosen = chosen.astype(np.intp, copy=False)
+    if (np.any(chosen < 0) or np.any(chosen >= nodes)
+            or len(np.unique(chosen)) != len(chosen)):
+        raise ValueError('selected nodes must be unique and in range')
+    return chosen
+
+
+def conditional_increment_moment(
+    P: np.ndarray,
+    Q: np.ndarray,
+    R: np.ndarray,
+    selected: np.ndarray,
+    innovation: np.ndarray,
+) -> np.ndarray:
+    """Return ``E[w w.T | innovation]`` for a received subset of an RW step.
+
+    Here ``P`` is the posterior covariance before prediction, ``w ~ N(0, Q)``,
+    and the received innovation has covariance
+    ``V = (P + Q)[S,S] + diag(R[S])``.  This is a raw second moment, rather
+    than only the conditional covariance, so it retains the innovation-driven
+    outer-product term.
+    """
+    prior, process, noise = (np.asarray(value, dtype=np.float64) for value in (P, Q, R))
+    _validate_psd(prior, 'P')
+    _validate_psd(process, 'Q')
+    nodes = prior.shape[0]
+    if process.shape != (nodes, nodes) or noise.shape != (nodes,) or not np.isfinite(noise).all() or np.any(noise <= 0):
+        raise ValueError('Q and R dimensions or values are invalid')
+    chosen = _selected_indices(selected, nodes)
+    received = np.asarray(innovation, dtype=np.float64)
+    if received.shape != (len(chosen),) or not np.isfinite(received).all():
+        raise ValueError('innovation must match the selected received nodes')
+    if not len(chosen):
+        return process.copy()
+    cross = process[:, chosen]
+    innovation_covariance = _symmetric(prior + process)[np.ix_(chosen, chosen)] + np.diag(noise[chosen])
+    solved_cross = np.linalg.solve(innovation_covariance, cross.T)
+    conditional_mean = cross @ np.linalg.solve(innovation_covariance, received)
+    result = process - cross @ solved_cross + np.outer(conditional_mean, conditional_mean)
+    return _symmetric(result)
+
+
+def _validate_models(models_per_channel: Sequence[LinearFieldModel], nodes: int, channels: int) -> tuple[LinearFieldModel, ...]:
+    if not isinstance(models_per_channel, Sequence) or len(models_per_channel) != channels:
+        raise ValueError('models_per_channel must contain one model per value channel')
+    models = tuple(models_per_channel)
+    for model in models:
+        if not isinstance(model, LinearFieldModel) or model.node_count != nodes or not model.fixed_random_walk:
+            raise ValueError('adaptive received covariance requires one fixed random-walk LinearFieldModel per channel')
+        if not np.array_equal(model.transition, np.eye(nodes)):
+            raise ValueError('adaptive received covariance requires exact identity dynamics')
+        _validate_psd(model.initial_covariance, 'model initial covariance')
+        _validate_psd(model.process_covariance, 'model process covariance')
+        if (model.measurement_variance.shape != (nodes,) or not np.isfinite(model.measurement_variance).all()
+                or np.any(model.measurement_variance <= 0)):
+            raise ValueError('model measurement variance is invalid')
+    return models
+
+
+def _variance_only_update(initial: np.ndarray, old: np.ndarray, moment: np.ndarray, gamma: float) -> np.ndarray:
+    """Blend variances while retaining the initial covariance correlation form."""
+    if gamma == 0:
+        return old.copy()
+    initial_diagonal = np.diag(initial)
+    target = (1.0 - gamma) * np.diag(old) + gamma * np.diag(moment)
+    # A PSD matrix with a zero diagonal has a zero row/column.  Keep that
+    # invariant explicit instead of forming an undefined correlation there.
+    zero = initial_diagonal <= _PSD_ATOL * max(1.0, float(initial_diagonal.max()))
+    target[zero] = 0.0
+    target = np.maximum(target, 0.0)
+    scale = np.zeros_like(target)
+    positive = ~zero
+    scale[positive] = np.sqrt(target[positive] / initial_diagonal[positive])
+    return _symmetric(initial * np.outer(scale, scale))
+
+
+def _freeze_result(result: dict) -> dict:
+    for value in result.values():
+        if isinstance(value, dict):
+            _freeze_result(value)
+        elif isinstance(value, np.ndarray):
+            value.setflags(write=False)
+    return result
+
+
+def adaptive_received(
+    values: np.ndarray,
+    models_per_channel: Sequence[LinearFieldModel],
+    actions: np.ndarray,
+    *,
+    mode: str = 'fixed',
+    gamma: float = 1.0 / 288,
+) -> dict:
+    """Decode a received stream while adapting only the next RW covariance.
+
+    ``mode='full'`` convexly blends the received conditional increment moment.
+    ``mode='variance_only'`` blends its diagonal while restoring the initial
+    process-covariance correlation by diagonal congruence.  ``fixed`` leaves
+    process covariance untouched.  The returned ``base`` follows
+    :func:`received_features`: reporters are copied exactly after Kalman
+    assimilation, while the posterior covariance remains the Kalman update's
+    unmodified covariance approximation.
+    """
+    source = np.asarray(values, dtype=np.float64)
+    mask = np.asarray(actions)
+    if (source.ndim != 3 or len(source) < 3
+            or mask.shape != source.shape[:2] or mask.dtype != bool
+            or not mask[0].all() or not mask[1:].any(axis=1).all()
+            or not np.isfinite(source[mask]).all()):
+        raise ValueError('invalid received covariance stream')
+    if mode not in ('fixed', 'variance_only', 'full'):
+        raise ValueError('mode must be fixed, variance_only, or full')
+    if not np.isscalar(gamma) or not np.isfinite(gamma) or not 0.0 <= float(gamma) <= 1.0:
+        raise ValueError('gamma must be finite and in [0, 1]')
+    rate = float(gamma)
+    steps, nodes, channels = source.shape
+    models = _validate_models(models_per_channel, nodes, channels)
+
+    state = [source[0, :, channel].copy() for channel in range(channels)]
+    covariance = [model.initial_covariance.copy() for model in models]
+    initial_q = [model.process_covariance.copy() for model in models]
+    process = [q.copy() for q in initial_q]
+    base = np.empty((steps - 1, nodes, channels), dtype=np.float64)
+    innovations = np.zeros((steps - 1, nodes, channels), dtype=np.float64)
+    q_history = np.empty((steps, nodes, nodes, channels), dtype=np.float64)
+    conditions = np.empty((steps - 1, channels), dtype=np.float64)
+    moment_trace = np.empty((steps - 1, channels), dtype=np.float64)
+    update_trace = np.empty((steps - 1, channels), dtype=np.float64)
+    for channel, q in enumerate(process):
+        q_history[0, :, :, channel] = q
+
+    for step in range(1, steps):
+        chosen = np.flatnonzero(mask[step])
+        for channel, model in enumerate(models):
+            # P is deliberately retained before prediction: y=x_prev+w+noise.
+            previous_covariance = covariance[channel]
+            predicted_state = model.predict_mean(state[channel])
+            predicted_covariance = _symmetric(previous_covariance + process[channel])
+            received = source[step, chosen, channel] - predicted_state[chosen]
+            innovations[step - 1, chosen, channel] = received
+            innovation_covariance = predicted_covariance[np.ix_(chosen, chosen)] + np.diag(model.measurement_variance[chosen])
+            conditions[step - 1, channel] = np.linalg.cond(innovation_covariance)
+            moment = conditional_increment_moment(previous_covariance, process[channel], model.measurement_variance,
+                chosen, received)
+            moment_trace[step - 1, channel] = float(np.trace(moment))
+
+            state[channel], covariance[channel] = _kalman_update(predicted_state, predicted_covariance, chosen,
+                source[step, chosen, channel], model.measurement_variance[chosen])
+            # This reporter copy is intentionally not propagated into covariance.
+            state[channel][chosen] = source[step, chosen, channel]
+            base[step - 1, :, channel] = state[channel]
+
+            old = process[channel]
+            if mode == 'fixed' or rate == 0:
+                updated = old.copy()
+            elif mode == 'full':
+                updated = _project_psd((1.0 - rate) * old + rate * moment)
+            else:
+                updated = _variance_only_update(initial_q[channel], old, moment, rate)
+            process[channel] = updated
+            update_trace[step - 1, channel] = float(np.trace(updated) - np.trace(old))
+            q_history[step, :, :, channel] = updated
+
+    return _freeze_result({'base': base, 'q_history': q_history, 'innovation': innovations,
+        'mask': mask[1:].copy(), 'diagnostics': {'mode': mode, 'gamma': rate,
+            'innovation_condition_number': conditions, 'conditional_moment_trace': moment_trace,
+            'process_trace_update': update_trace}})
+
+
+__all__ = ('adaptive_received', 'conditional_increment_moment')

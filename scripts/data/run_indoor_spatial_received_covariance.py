@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Run the bounded received-only covariance development replay."""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG = ROOT / 'configs/tasks/indoor_spatial_received_covariance.yaml'
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _inside_output(path: Path) -> Path:
+    resolved = path.resolve()
+    try:
+        resolved.relative_to(ROOT / 'outputs')
+    except ValueError as exc:
+        raise ValueError('output must be within outputs') from exc
+    if resolved.exists() or resolved.is_symlink():
+        raise FileExistsError('output must not already exist')
+    return resolved
+
+
+def _exclusive_json(path: Path, value: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open('x', encoding='utf-8') as stream:
+        json.dump(value, stream, indent=2, sort_keys=True, allow_nan=False)
+        stream.write('\n')
+
+
+def _load_config():
+    import yaml
+    overlay_bytes = CONFIG.read_bytes()
+    overlay = yaml.safe_load(overlay_bytes)
+    base_path = (ROOT / overlay['base_config']).resolve()
+    base_bytes = base_path.read_bytes()
+    config = {**yaml.safe_load(base_bytes), **overlay}
+    return config, base_path, base_bytes, overlay_bytes
+
+
+def _validate_config(config: dict) -> None:
+    if (config['campaigns'] != ['Sample00', 'Sample01'] or config['held_opened'] is not False
+            or config['channels'] != ['temperature_c', 'humidity_percent']
+            or config['reports_per_step'] != 3
+            or config['gamma'] != 1 / 288
+            or config['modes'] != ['fixed', 'variance_only', 'full']
+            or config['maximum_projection_seconds'] != 180
+            or config['initialization'] != 'common_portable_random_walk_P0_Q_R_outertrain_only_identical_all_modes'):
+        raise ValueError('received covariance fixed source/method bounds differ')
+    json.dumps(config, allow_nan=False)
+    if _sha(ROOT / config['source_boundary']) != config['source_boundary_sha256']:
+        raise ValueError('source boundary identity changed')
+
+
+def _load_bound_result(config: dict, prefix: str) -> tuple[dict, dict]:
+    raw_path = ROOT / config[f'{prefix}_result']
+    raw = raw_path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != config[f'{prefix}_result_sha256']:
+        raise ValueError(f'{prefix} result identity changed')
+    result = json.loads(raw)
+    config_path = ROOT / config[f'{prefix}_config']
+    if _sha(config_path) != result['provenance']['config_sha256']:
+        raise ValueError(f'{prefix} provenance configuration changed')
+    return result, {'result': str(raw_path.relative_to(ROOT)), 'result_sha256': _sha(raw_path),
+                    'config': str(config_path.relative_to(ROOT)), 'config_sha256': _sha(config_path)}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--allow-source-check', action='store_true',
+                        help='explicitly allow access to the two consumed development campaigns')
+    parser.add_argument('--out', help='new output path within outputs (default: configured path)')
+    args = parser.parse_args(argv)
+    sys.path.insert(0, str(ROOT / 'src'))
+    config, base_path, base_bytes, overlay_bytes = _load_config()
+    _validate_config(config)
+    if not args.allow_source_check:
+        print(json.dumps({'ready': True, 'opens_source': False, 'writes_output': False,
+                          'held_opened': False, 'requires': '--allow-source-check'}, sort_keys=True))
+        return 0
+    if any(os.environ.get(name) != '1' for name in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS')):
+        raise ValueError('recorded CPU budget requires single numerical threads')
+    output = _inside_output((ROOT / (args.out or config['output_json'])).resolve())
+    parents, provenance = {}, {}
+    for prefix in ('parent', 'bridge', 'portable_parent', 'factorial_parent'):
+        parents[prefix], provenance[prefix] = _load_bound_result(config, prefix)
+    if parents['factorial_parent']['result'].get('status') != 'COVARIANCE_FACTORIAL_DEVELOPMENT_COMPLETE':
+        raise ValueError('factorial parent is not the declared frozen replay')
+    launch_head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    launch_status = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True)
+    started = time.perf_counter()
+    import numpy as np
+    from autorole.data.indoor_spatial_patterns_loader import load_development_campaign
+    from autorole.data.indoor_spatial_received_covariance_experiment import run_received_covariance
+    fit = load_development_campaign('Sample00')
+    replication = load_development_campaign('Sample01')
+    for campaign in (fit, replication):
+        if not np.all(np.diff(campaign.local_timestamp_us) == 10_000_000):
+            raise ValueError('binning requires recorded 10-second cadence')
+    np.testing.assert_array_equal(fit.positions_m, replication.positions_m)
+    result = run_received_covariance(
+        {name: getattr(fit, name) for name in config['channels']},
+        {name: getattr(replication, name) for name in config['channels']},
+        parents['parent'], parents['bridge'], parents['portable_parent'], parents['factorial_parent'], config,
+        fit.positions_m)
+    if CONFIG.read_bytes() != overlay_bytes or base_path.read_bytes() != base_bytes:
+        raise RuntimeError('configuration changed during computation')
+    payload = {'schema': config['schema'], 'id': config['id'], 'config': config, 'result': result,
+               'created_at': datetime.now(timezone.utc).isoformat(),
+               'elapsed_seconds': time.perf_counter() - started,
+               'provenance': {'commit': launch_head, 'git_status_at_launch': launch_status,
+                                  'numpy_version': np.__version__, 'overlay_config': str(CONFIG.relative_to(ROOT)),
+                                  'overlay_config_sha256': hashlib.sha256(overlay_bytes).hexdigest(),
+                                  'config_sha256': hashlib.sha256(overlay_bytes).hexdigest(),
+                                  'base_config': str(base_path.relative_to(ROOT)),
+                                  'base_config_sha256': hashlib.sha256(base_bytes).hexdigest(),
+                                  'parents': provenance,
+                                  'source': {'campaigns': ['Sample00', 'Sample01'],
+                                             'boundary': config['source_boundary'],
+                                             'boundary_sha256': _sha(ROOT / config['source_boundary'])},
+                                  'command': list(sys.argv if argv is None else [sys.argv[0], *argv]),
+                                  'numerical_threads': 1}}
+    # Reject non-finite / non-serializable evidence before creating the output.
+    json.dumps(payload, sort_keys=True, allow_nan=False)
+    _exclusive_json(output, payload)
+    print(json.dumps({'output': str(output), 'decision': result['status'],
+                      'elapsed_seconds': payload['elapsed_seconds']}, sort_keys=True))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
