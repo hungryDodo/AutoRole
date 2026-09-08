@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_SHARED_DECODER_HISTORY_CENTERING
+phase: P1R_SHARED_DECODER_OPTIMIZATION_CONTROL
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 9d9fd2f720d85ca6901c2e63a436740d0b1c043f
+head_at_state_update: 8a4d80d99f6452df651c8fcd393fa89a9447583c
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,26 +25,26 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: SHARED_RESIDUAL_ALIGNMENT_LOSS_AND_FEATURE_SHIFT__TEST_HISTORY_CENTERING
-  evidence_id: autorole-p1r-indoor-spatial-residual-audit-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_residual_audit_v1.json
-  execution_commit: 9d9fd2f720d85ca6901c2e63a436740d0b1c043f
-  matrix: six_saved_models;three_train_masks_and_legacy_eval;zero_new_updates;17.955s_CPU.
+  status: CENTERING_IMPROVES_MESSAGE_ABLATION_AND_TRANSFER__PRIMARY_GATE_NOT_MET
+  evidence_id: autorole-p1r-indoor-spatial-centered-residual-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_centered_residual_v1.json
+  execution_commit: 8a4d80d99f6452df651c8fcd393fa89a9447583c
+  matrix: three_centered_arms_two_seeds200updates_each;two_fixed_schedules;raw_controls_exact;38.947s_CPU.
   findings:
-    - Allsaved_models_eval_and_training_masks_reproduced_exactly;gain_identity2E[rc]-E[c²]verified.
-    - Prior_selected_nonlinear_gain9.722%/-1.949%;neither_scientific_success_nor_alllearning_failure.
-    - Sample01_temperature_correction_energy0.000682/0.000678_exceeds2alignment0.000476/0.000446.
-    - Sample01_humidity_correction_mean-0.023876/-0.017524_vs_true_residualmean+0.004346.
-    - Temperature_history_outside_train1_99_range_about14%replication_vs2%train;ageoutside0%eval.
-    - Alignment_remains_positive;feature_shift_correlation_not_causal_proof;convergence_unproven.
+    - Primary_nonlinear_vs_uniform12.112%/3.974%;rep3dayCI[-0.000260,0.000948]crosseszero.
+    - Centered_vs_uncentered2.647%/5.810%;selection3dayCIcrosseszero;repCI[0.000253,0.001018]positive.
+    - Centered_current_content_ablation1.747%/2.306%;both3daypositive;7of7_and19of19timeblockspositive.
+    - Alternate_ensemblecoverage_nonlinear_vs_uniform14.534%/6.917%bothpositive;do_not_replace_primary_posthoc.
+    - Allsaved_raw_models_and_masks_reproduced_exactly;training_budget_and_parameters_matched.
+    - Global_input_centering_preserves_only_residual_branch_level_invariance;no_finitehop_or_int8_claim.
   root_cause: >-
-    Correction energy exceeds retained alignment on both temperature seeds and one humidity
-    seed. Absolute input levels also shift; removing them is a falsifiable intervention,
-    not a proven cure. Literature cautions that normalization can discard predictive context.
+    Level-removal improves transfer and unmasks repeatable incremental current-message value,
+    but primary baseline superiority remains uncertain. The existing factorized linear
+    control has only200Adamupdates; its optimization gap is unresolved,not a strong optimum.
   interpretation: >-
-    Test receiver-history centering with unchanged optimization budget and saved raw-input
-    controls. Keep channel-separated results and no-current-message intervention. This is
-    exploratory centralized decoding,not shared local int8,role or scheduling evidence.
+    Derive the equivalent shared affine feature map and fit train-only least squares to
+    measure the linear optimization gap before enlarging nonlinear training. Keep original
+    and centered controls and baseline;do not call a decoder gain role necessity.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -61,9 +61,9 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Absolute-history level dependence harms transfer of the shared residual decoder.
-    smallest_test: Center each channel using mean last-delivered receiver history;fixed200updates and saved uncentered controls.
-    closest_work_delta: RevIN_and_Nonstationary_Transformers_motivate_intervention_and_its_failure_control;not_reproduction_or_novelty.
+    hypothesis: A substantial part of the linear reconstruction gap is unfinished optimization,not insufficient information.
+    smallest_test: Exact shared affine features equivalent to the linear message/readout model;train-only SVD least squares versus saved200update models.
+    closest_work_delta: Standard least-squares control and masked-set linear equivalence;no novelty claim.
   - rank: 2
     hypothesis: Any learned gain comes from correcting temporal state bias rather than current collaboration.
     smallest_test: Capacity-matched nonlinear control removes current received-message content during both training and evaluation.
@@ -74,22 +74,24 @@ ranked_hypotheses:
     consequence: Avoid expensive acquisition training on an unvalidated likelihood.
 
 current_experiment:
-  id: indoor-spatial-centered-residual-v1
-  stage: DEVELOPMENT_ONLY_MATCHED_REPRESENTATION_INTERVENTION
-  hypothesis: Removing common channel levels improves residual transfer without discarding essential message information.
-  information_set: Prior six_expert_means,last_delivered_values_and_age;current_K3_innovations;no hidden/current_unreported_values.
-  primary_metrics: Fixed_nonlinear_vs_uniform_and_uncentered_MSE;channel_and_pooled_paired1and3day_intervals;current_content_ablation.
-  matched_baselines: Saved exact raw-input linear/nonlinear/no_current;sametrainmasks,seeds,200updates,batch128,hidden32,lr.001.
+  id: indoor-spatial-exact-linear-control-v1
+  stage: DEVELOPMENT_ONLY_DESIGN_AND_EQUIVALENCE_TEST_FIRST
+  hypothesis: Train-optimal affine residuals distinguish optimizer limitations from nonlinear or conditional-model limitations.
+  information_set: Same legal9node_features;mean_selected9node_features_2innovations_3relative_geometry;intercept;no hidden inputs.
+  primary_metrics: Fulltrain_fit_gap_and_stationarity_residual;channel_and_pooled_eval_MSE_paired1and3day_intervals;condition_rank.
+  matched_baselines: Saved original_and_centered_linear200update_models;unchangeduniform;centered_no_current_control;no_new_source.
   decision_criterion: >-
-    Predeclare nonlinear primary. Require gain versus uniform and uncentered primary on
-    both consumed phases with positive3day intervals;no posthoc reselecting linear on
-    replication. Centering preserves residual common-level invariance only,not the
-    whole_filter_bank or physical-unit shift invariance. Failure redirects diagnosis.
-  maximum_pilot_cost: CPU1thread;20update_timing_pilot;six_models200updates_each;restored_raw_controls;at_most300seconds.
-  next_step: Run level_permutation_hidden_batch_invariance and exact_parent checks,commit,and execute.
-  design: configs/tasks/indoor_spatial_centered_residual.yaml
-  parent_design: configs/tasks/indoor_spatial_shared_residual.yaml
-  source_research: RevIN_author_code;NeurIPS2022_nonstationary_transformers;2026RevIN_role_preprint_limitations;see_source_register.
+    First prove equivalent predictions to arbitrary saved linear weights on masked
+    synthetic cases and native replay. Fit three declared representations(absolute,
+    centered,centered_no_current)on sameoutertrain with fixedSVDcutoff,no ridge sweep.
+    Require finite coefficients,train loss no worse than representableAdamcontrol,and
+    explicit rank/conditioning. Separate lowertrainloss from generalization;evalpositive
+    intervals needed for any headroom claim. A numerical rank issue is diagnostic,not
+    permission to tune on replication. Keep unchangedraw_evidence and primaryschedule.
+  maximum_pilot_cost: CPU1thread;at_most24affine_features;three_small_SVDfits;pilot_projection_under300seconds.
+  next_step: Implement affine_equivalence unit test,record fixed numerical cutoff in existing taskconfig,then fit and replay.
+  parent_design: configs/tasks/indoor_spatial_centered_residual.yaml
+  source_research: Existing masked_set_sources;linear_layer_composition_algebra_is_local_derivation;verify_numeric_solver_docs_if_needed.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -101,6 +103,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-centered-residual-v1-20260908
   - autorole-p1r-indoor-spatial-residual-audit-v1-20260908
   - autorole-p1r-indoor-spatial-shared-residual-v1-20260908
   - autorole-p1r-indoor-spatial-predictive-risk-v1-20260908
@@ -129,19 +132,20 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 37passed_in9.16s_including_history_level_permutation_hidden_batch_invariance_and_exact_raw_model_restore;centered_CLI_dryrun_passed.
-  evidence_integrity: Rechecking384records_after_audit_registration;new_audit_has_no_optimization_or_held_access.
+  focused_experiment_checks: 54passed_in15.72s_including_history_level_permutation_hidden_batch_invariance_exact_raw_model_restore_and_index_checks;centered_CLI_dryrun_passed.
+  evidence_integrity: 385records_741local_artifacts_verified;0missing;529760901_declared_unique_bytes.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Shared masked-set residual decoder pilot with same-mask and no-current-message controls.
+  - Exact shared affine optimization control on the same received-feature and budget boundary.
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Validate and commit the matched history-centering implementation,then run
-  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --centered-residual --actual
-  with OMP/MKL/OPENBLAS_NUM_THREADS=1. Compare predeclared nonlinear against uniform and
-  restored raw-input counterpart;retain no-current and channel failures,then continue.
+  Extend src/autorole/data/indoor_spatial_shared_residual.py with a24column shared affine
+  feature map. First prove equivalence to the saved linear message/readout network and
+  retain hidden/permutation/centering tests. Add one bounded exact-linear config/runner
+  mode,fit outertrain only,and compare optimized affine versus saved200update controls
+  and uniform on unchanged consumed schedules. No new held boundary or model routing.
