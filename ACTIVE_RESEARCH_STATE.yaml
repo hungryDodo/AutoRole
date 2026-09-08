@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_REFRESH_ATTRIBUTION_AND_STRONG_SCHEDULERS
+phase: P1R_INNOVATION_COVARIANCE_AND_PLANNER_RISK
 branch: research/p1-data-semantics-20260901
-head_at_state_update: d0f6de3971d91a03655df600f016ae59104cf576
+head_at_state_update: 2358c04fffdc67735ea680193e49c2dc2eb5cf31
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,28 +25,29 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: POOLED_REFRESH_SIGNAL__ANCHOR_IDENTITY_AND_STRONG_BASELINES_UNRESOLVED
-  evidence_id: autorole-p1r-indoor-spatial-bounded-refresh-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_bounded_refresh_v1.json
-  execution_commit: d0f6de3971d91a03655df600f016ae59104cf576
-  matrix: Exact bridge reproduction plus one two-anchor/one-refresh schedule under three decoders;17.071s.
+  status: REFRESH_GAIN_CONDITIONAL__IDENTITY_CONTROL_SUPPORTS_TEMPORAL_REFRESH__AUDIT_COVARIANCE_RISK
+  evidence_id: autorole-p1r-indoor-spatial-refresh-attribution-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_refresh_attribution_v1.json
+  execution_commit: 2358c04fffdc67735ea680193e49c2dc2eb5cf31
+  matrix: Six schedules by three decoders by two channels by two consumed phases, exact parent reproduction;43.889s.
   findings:
-    - Two anchors7/13 plus one rotating node lowers pooled loss38.785% on selection and32.473% on Sample01.
-    - Sample01 pooled3-day gain interval[0.004990,0.010126]; full temporal chosen for reference and candidate on Sample00.
-    - Temperature MSE0.008772 versus0.009204,4.702% improvement but both paired intervals cross zero.
-    - Humidity MSE0.022772 versus0.037508,39.288% improvement with positive paired intervals.
-    - Common-unreported temperature worsens0.009533 to0.011408; humidity improves0.032704 to0.029657.
-    - Same46686 packets; switching falls0.46154 to0.15385 while p95 unreported age increases4 to10 bins.
+    - Sample00 selected exact_covariance/full_received over age-error index; same46686 Sample01 packets.
+    - Frozen refresh pooled gain8.780% on selection has3-day interval[-0.000413,0.005073], so robustness criterion fails.
+    - Sample01 refresh gain12.519%, interval[0.000409,0.004163]; temperature16.779% robust, humidity10.759% not robust.
+    - Identity-controlled refresh improves full temporal pooled error75.775% or83.188% on Sample01, but harms instantaneous.
+    - Exact-schedule Sample01 MSE0.010540/0.025517 versus refresh0.008772/0.022772; no universal both-channel claim.
+    - Posthoc unreported SSE divided by filter posterior variance is0.3750/0.1941 for exact and0.2725/0.1524 for refresh.
   root_cause: >-
-    Gain is not simply overall freshness: most nodes become older. Representative identity and
-    repeated exact reporter values contribute. New anchors7/13 are not a subset of the previous
-    fixed triple6/12/13, so the refresh intervention has not isolated anchor identity. Both-channel
-    improvement and common-unreported temperature gain are unproven; preserve those limitations.
+    Refresh helps retained temporal state even when two representative identities are fixed,
+    but its advantage against strong analytic scheduling is still conditional. Exact scheduling
+    uses a substantially conservative covariance model; fixed0.15 diagonal shrinkage may add
+    spurious independent innovation risk. This is a hypothesis, not proof that shrinkage is wrong.
+    Prior diagonal-transition stationary covariance mismatch remains a separate dynamics concern.
   interpretation: >-
-    Strengthen the baseline now: exact one-step covariance scheduling and an age-error-index
-    comparator, plus identity-controlled fixed/refresh schedules. Literature warns that myopic
-    covariance greediness alone can be weak. A cheap analytic schedule explaining the gain
-    redirects the route; it does not complete the full shared-model/CTDE/role objective.
+    Isolate inherited innovation covariance treatment before claiming adaptive scheduling or
+    roles. Keep stronger exact and age-index baselines, all negative channels and identity
+    controls. The full shared local int8/CTDE/slow-state, native/validated synthetic topology,
+    graph separation, transfer and system objectives remain active and incomplete.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -64,40 +65,37 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      The positive refresh result survives strong causal analytic schedules, not just uniform rotation.
-    smallest_test: SameK3 vector packets under exact posterior-trace and grouped age-error-index schedules.
+      Fixed diagonal shrinkage inflates independent innovation risk and distorts scheduling/decoding.
+    smallest_test: Train-only unshrunk innovation covariance versus inherited0.15 treatment, holding means/alpha/initial covariance/noise fixed.
   - rank: 2
     hypothesis: >-
-      Refresh itself helps after fixing representative identity.
-    smallest_test: Fixed triple containing the new anchors and refresh restricted to two members of the old static triple.
+      Diagonal temporal dynamics miss cross-node lag structure; covariance repair alone is insufficient.
+    smallest_test: Audit lag residuals and consider a bounded train-fitted VAR reference only if the covariance intervention does not explain risk mismatch.
   - rank: 3
     hypothesis: >-
-      Model mismatch or reporting identity, not a learnable role, explains residual gains.
-    smallest_test: Same decoder/action factorial with per-channel and common-unreported error decomposition.
+      Useful refresh behavior is explainable by an analytic controller without a necessary slow role.
+    smallest_test: Recompute exact schedules under the corrected reference and preserve matched direct/periodic controls before a learner claim.
 
 current_experiment:
-  id: indoor-spatial-refresh-attribution-v1
-  stage: DEVELOPMENT_ONLY_STRONG_ANALYTIC_AND_IDENTITY_CONTROLS
-  hypothesis: A refresh candidate must survive identity controls and strong model-based scheduling before any learning claim.
+  id: indoor-spatial-innovation-covariance-v1
+  stage: DEVELOPMENT_ONLY_COVARIANCE_INTERVENTION
+  hypothesis: The inherited innovation regularizer changes risk and allocation; isolate it instead of tuning schedules.
   information_set: >-
     Same raw Sample00 halves and consumed Sample01. Exactly3 of13 physical nodes report both
     channels per bin, chosen before current values. Initial all-node observation is separately
     charged and excluded from steady metrics. Temporal decoders use only past/current received
     values. No current unselected values, silence information or cross-channel imputation.
-  primary_metrics: Both channel errors plus predeclared equal-weight normalized mean, common-mask error, physical RMSE, age and packet counts.
-  matched_baselines: Retain static3, rotating3 and refresh; add exact covariance, grouped age-error index and fixed/refresh identity controls.
+  primary_metrics: Per-channel/pooled MSE, common-unreported errors, predicted posterior/target variance versus actual SSE, physical RMSE, packet counts.
+  matched_baselines: InheritedQ0.15 on frozen exact/static/refresh traces, unshrunkQ0 with same other parameters; diagonalQ attribution control if needed.
   decision_criterion: >-
-    Choose the strongest new analytic reference and decoders on Sample00 only; report paired
-    Sample01 comparisons against frozen refresh, individual channels and identity contrasts.
-    If analytic control dominates, reject refresh-as-advantage and pursue genuine nonstationary
-    opportunity/model diagnosis. No period/threshold sweep or claimed stableAR optimality.
-  maximum_pilot_cost: Benchmark128 scheduling steps first; one bounded matrix projected below10 CPU minutes.
-  next_step: Implement batched exactK3 posterior choice, age-error index and fixed representative controls; then replay shared evaluator.
-  design: configs/tasks/indoor_spatial_refresh_attribution.yaml
-  command: >-
-    PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-    .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --attribution --actual
-  parent_design: configs/tasks/indoor_spatial_bounded_refresh.yaml
+    Compare fixed covariance interventions, not a sweep. A scheduler-Q by decoder-Q factorial
+    separates allocation from estimation. Report channel/schedule failures and risk calibration
+    independently; no automatic generator or role admission. If shrinkage does not explain the
+    mismatch, move to cross-node dynamics rather than arbitrarily tuning its coefficient.
+  maximum_pilot_cost: Semantic small-case pilot then one paired matrix on consumed sources; at most10 CPU minutes.
+  next_step: Add posterior-risk diagnostics and train-onlyQ intervention while preserving parent mean predictions exactly.
+  design: Inline here until the focused covariance-intervention config is implemented.
+  parent_design: configs/tasks/indoor_spatial_refresh_attribution.yaml
   pre_implementation_check: PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_indoor_spatial_grouped_causal_bridge.py
   source_research: >-
     Ramakanth/Tripathi/Modiano INFOCOM2024/TMC author report equations33/50 and sectionsVI-VIII
@@ -115,6 +113,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-refresh-attribution-v1-20260908
   - autorole-p1r-indoor-spatial-bounded-refresh-v1-20260908
   - autorole-p1r-indoor-spatial-grouped-causal-bridge-v1-20260908
   - autorole-p1r-indoor-spatial-multichannel-v1-20260908
@@ -133,10 +132,11 @@ deferred_visual_demo:
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Identity-controlled refresh and strong pre-current analytic scheduling under the same vector-packet budget.
-  - Temporal model mismatch and age-conditioned error attribution before a learner or role claim.
+  - Innovation covariance intervention and allocation-versus-decoding attribution.
+  - Cross-node temporal dynamics diagnosis if covariance regularization does not explain mismatch.
   - Semantic-access loss/synchronization accounting after source/model validation.
 next_action: >-
-  Reuse the bridge/refresh evaluator for exact covariance and age-error schedules plus matched
-  representative controls. Add tiny brute-force/prefix tests, benchmark128 steps, execute the
-  bounded matrix from a clean commit, and keep model/role necessity separate from periodic gains.
+  Reuse fit_field_model and the received-only evaluator to construct unshrunk train innovation
+  covariance, preserving inherited means/alpha/initial covariance/measurement variance. Add
+  posterior-risk collection with parent-prediction equality tests, run the fixed-Q and
+  scheduler-Q/decoder-Q contrast, then continue toward the full goal from the resulting diagnosis.
