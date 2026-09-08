@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_GROUPED_CAUSAL_DECODER_BRIDGE
+phase: P1R_BOUNDED_REFRESH_AND_MODEL_MISMATCH
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 304fff63e3f985e9bd6dcde22b1d472d950f1ad1
+head_at_state_update: 02efa8e79a020e6bf96bafd4567cd6fb81e2646d
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,28 +25,29 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: NO_ROBUST_CROSS_CHANNEL_IMPROVEMENT__TRANSFER_SEPARATE_REFERENCE_TO_CAUSAL_TASK
-  evidence_id: autorole-p1r-indoor-spatial-multichannel-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_multichannel_v1.json
-  execution_commit: 304fff63e3f985e9bd6dcde22b1d472d950f1ad1
-  matrix: Separate, separable and joint covariance; both channels of each target node hidden;4.738s.
+  status: DECODER_RANKING_REVERSES_WITH_REPORTING_SCHEDULE__TEST_BOUNDED_REFRESH
+  evidence_id: autorole-p1r-indoor-spatial-grouped-causal-bridge-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_grouped_causal_bridge_v1.json
+  execution_commit: 02efa8e79a020e6bf96bafd4567cd6fb81e2646d
+  matrix: Two grouped-node schedules by three decoders by two channels by two consumed phases;10.967s.
   findings:
-    - Joint temperature/humidity normalized MSE0.042409/0.045271 versus separate0.044159/0.043260.
-    - Temperature improves3.963% and humidity worsens4.648%; both paired1-/3-day intervals cross zero.
-    - Joint nominal95 marginal coverage70.48%/65.06%; worst-node joint ellipse coverage11.71%.
-    - Separable temperature improves11.824% but3-day interval crosses zero; humidity worsens1.137%.
-    - Fixed joint training coverage94.62%/94.34% already drops to67.07%/68.06% on Sample00 selection.
-    - Pure separability cancels cross-channel conditional-mean weights under whole-node masking; analytic test added.
+    - Rotating full temporal MSE0.009204/0.037508 versus instantaneous0.081856/0.049897 on Sample01.
+    - Rotating temporal gains88.756%/24.830%; full versus diagonal gains52.279%/81.080%, with positive paired bounds.
+    - Static full temporal MSE0.108025/0.024385 versus instantaneous0.055132/0.021711; worsens95.940%/12.319%.
+    - Both channels show the same static-versus-rotation decoder reversal on Sample00 selection.
+    - Rotating full RMSE0.089398C/0.737837 humidity percentage points; static instantaneous0.155293C/0.561514.
+    - Same46686 steady vector packets on Sample01;793662 declared frame bytes plus221 bootstrap, not measured radio.
   root_cause: >-
-    MSE-selected joint structure does not transfer uncertainty even within Sample00; training
-    residual second moments1/1 become4.6351/4.7371 on selection. This exposes a calibration
-    failure before campaign transfer, not proof of a particular sensor fault or overfit mechanism.
-    More instantaneous cross-channel parameters do not recover robust paired improvement.
+    Static nodes6/12/13 leave other nodes indefinitely unrefreshed; rotation bounds unreported
+    p95 age to4 bins versus14784. Fitted diagonal-transition steady covariance differs from
+    level covariance by29.93% temperature/10.57% humidity (posthoc relative Frobenius norm).
+    Age and model mismatch are distinguishable hypotheses, not a proven instability mechanism.
+    Joint-channel covariance previously failed robust gain and calibration; keep separate channels.
   interpretation: >-
-    Retain separate empirical covariance, which previously beat spatial MSE by64.985%/36.795%.
-    Transfer it to limited physical-node observations and test temporal-state attribution using
-    existing reporting decoders. Keep uncertainty/unseen-node generation unresolved and do not
-    mistake this diagnostic for completion of the shared-model/CTDE/role objective.
+    Strong temporal reconstruction depends on sampling distribution. Test a bounded-refresh
+    intervention without changing packet count, then compare strong age/covariance-driven
+    schedules before any learning claim. Periodic scheduling is established prior art; its
+    improvement is not novel or evidence for shared-model CTDE or persistent-role necessity.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -64,45 +65,43 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Past received observations become decisive once only a few physical nodes can report.
-    smallest_test: Same grouped-node action trace under empirical instantaneous, diagonal temporal and full temporal decoders.
+      Refreshing otherwise unobserved nodes removes long-gap error while retaining useful fixed representatives.
+    smallest_test: Two train-covariance anchors plus one rotating remaining node, versus retained static3 and rotating3.
   - rank: 2
     hypothesis: >-
-      Full temporal covariance improves on independent temporal prediction, beyond copied reporter cells.
-    smallest_test: Full versus diagonal received-only decoder, common unreported masks and physical-unit errors.
+      Temporal level/innovation covariance mismatch, not age alone, drives static-decoder failure.
+    smallest_test: Decompose error by received age and compare train-fit stationary covariance/innovation behavior before model repair.
   - rank: 3
     hypothesis: >-
-      Selector distribution changes the decoder ranking and must precede learner claims.
-    smallest_test: Fixed train-covariance subset and rotating physical-node schedules, same K and vector payload.
+      Channel-dependent timescales require task-aware scheduling rather than one universal freshness rule.
+    smallest_test: Report each channel and equal-weight normalized loss; retain static/rotating best references selected on Sample00.
 
 current_experiment:
-  id: indoor-spatial-grouped-causal-bridge-v1
-  stage: DEVELOPMENT_ONLY_MATCHED_DECODER_TRANSFER
-  hypothesis: Strong native instantaneous prediction must be tested with limited received observations and causal history.
+  id: indoor-spatial-bounded-refresh-v1
+  stage: DEVELOPMENT_ONLY_CAUSAL_REFRESH_INTERVENTION
+  hypothesis: A limited rotating refresh slot can reduce long-gap state error without abandoning representative anchors.
   information_set: >-
     Same raw Sample00 halves and consumed Sample01. Exactly3 of13 physical nodes report both
     channels per bin, chosen before current values. Initial all-node observation is separately
     charged and excluded from steady metrics. Temporal decoders use only past/current received
     values. No current unselected values, silence information or cross-channel imputation.
-  primary_metrics: Full/unreported normalized MSE, per-node physical RMSE, paired1-/3-day intervals, node and vector-packet counts.
-  matched_baselines: Retained empirical instantaneous versus existing diagonal_received and full_received temporal decoders.
+  primary_metrics: Both channel errors plus predeclared equal-weight normalized mean, common-mask error, physical RMSE, age and packet counts.
+  matched_baselines: Retain static3 and rotating3 under empirical instantaneous, diagonal_received and full_received decoders.
   decision_criterion: >-
-    Report all schedule/channel cells without claiming an optimal controller. Positive task
-    transfer requires full temporal improvement over instantaneous in both channels/schedules
-    with paired bounds; full-versus-diagonal isolates cross-node temporal value. Failures guide
-    the subsequent causal mechanism, not a stop. Three-node budget is explicitly exploratory.
-  maximum_pilot_cost: Two schedules by three decoders by two channels on two consumed phases; at most10 CPU minutes.
-  next_step: Implement thin grouped-trace adapter, verify received-only causality and cost accounting, then execute.
-  design: configs/tasks/indoor_spatial_grouped_causal_bridge.yaml
-  command: >-
-    PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-    .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --actual
-  parent_design: configs/tasks/indoor_spatial_gaussian_calibration.yaml
+    Freeze the parent reference and candidate decoder by Sample00 selection only, then inspect
+    consumed Sample01. Test paired equal-weight loss versus the best parent, but disclose each
+    channel tradeoff; pooled gain is not a both-channel improvement claim. No fresh confirmation
+    or role claim. Do not tune refresh period after inspection; proceed to model/age attribution.
+  maximum_pilot_cost: One new schedule plus exact parent reproduction; no sweep; at most10 CPU minutes.
+  next_step: Add two-anchor/one-refresh schedule using existing bridge evaluator, test prefix causality and maximum refresh age, execute.
+  design: Inline here; create one focused task config before execution, no separate governance record.
+  parent_design: configs/tasks/indoor_spatial_grouped_causal_bridge.yaml
+  pre_implementation_check: PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_indoor_spatial_grouped_causal_bridge.py
   source_research: >-
-    Factor EM equations2,4-6 and covariance shrinkage verified in the existing source register. Publisher
-    metadata reports calibrated devices, but full descriptor retrieval is unresolved: queries
-    DOI10.3390/data8050082 sensor calibration/missing/interpolation; doi.org returned429 and
-    www.mdpi.com/2306-5729/8/5/82 failed retrieval. Do not infer unreported preprocessing.
+    Li/Uysal2025 preprint provides a two-correlated-Wiener pull-based freshness benchmark, not
+    a13-node optimality guarantee. Automatica2014 scheduled-filter periodicity is established
+    prior art; full proof not retrieved. Both registered with assumptions and implementation
+    consequences in configs/datasets/sources.yaml. Do not relabel simple refresh as novelty.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -114,6 +113,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-grouped-causal-bridge-v1-20260908
   - autorole-p1r-indoor-spatial-multichannel-v1-20260908
   - autorole-p1r-indoor-spatial-covariance-successor-v1-20260907
   - autorole-p1r-indoor-spatial-node-audit-v1-20260907
@@ -130,10 +130,11 @@ deferred_visual_demo:
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Causal native-task transfer using existing field-model/reporting code and matched physical-node budgets.
-  - Temporal versus cross-node attribution before any learner or persistent-role claim.
+  - Bounded refresh versus representative sampling under the same vector-packet budget.
+  - Temporal model mismatch and age-conditioned error attribution before a learner or role claim.
   - Semantic-access loss/synchronization accounting after source/model validation.
 next_action: >-
-  Implement and execute the grouped causal decoder bridge using
-  src/autorole/data/indoor_spatial_patterns_reporting.py; report vector-packet work once per
-  physical node, verify identical observed values/actions, and retain all channel/schedule cells.
+  Extend src/autorole/data/indoor_spatial_grouped_causal_bridge.py with one two-anchor/one-refresh
+  schedule, train-covariance-selected anchors and outcome-independent rotation of the remainder.
+  Reproduce both parent schedules exactly, then run the same paired evaluator; choose reference
+  and decoder on Sample00 only, report Sample01 tradeoffs, and continue the full research goal.

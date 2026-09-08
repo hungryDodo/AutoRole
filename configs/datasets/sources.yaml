@@ -1,4 +1,20 @@
 research_sources:
+  li_uysal_correlated_wiener_2025:
+    title: Optimal Sampling and Scheduling for Remote Fusion Estimation of Correlated Wiener Processes
+    url: https://arxiv.org/pdf/2510.22288
+    verified: "2026-09-08"
+    source_status: author_preprint_v1_not_asserted_peer_reviewed
+    supported_claim: The paper proposes age-conditioned fusion and maximum-age-first scheduling for two correlated Wiener sources under its pull/random-delay assumptions.
+    consequence: Treat age-aware refresh as a strong analytic comparator and audit how received-history age interacts with correlation; periodic refresh alone is not novel role intelligence.
+    limitation: Its two-source Wiener assumptions and optimality statement do not establish optimality on13 heterogeneous Indoor nodes or a local shared int8 controller.
+  kalman_scheduled_periodicity_2014:
+    title: Periodicity of Kalman-based scheduled filters
+    url: https://doi.org/10.1016/j.automatica.2014.08.034
+    verified: "2026-09-08"
+    source_status: primary_publisher_abstract_and_indexed_excerpt_full_text_unavailable
+    supported_claim: The publisher abstract reports periodic sensor selections under specified conditions for Kalman-based scheduling.
+    consequence: Keep periodic and covariance-driven schedules as prior-art baselines; do not name an observed periodic pattern a new role mechanism.
+    limitation: Full proof was not retrieved and its sufficient conditions have not been verified for the fitted native model.
   ghahramani_hinton_factor_em_1997:
     title: The EM Algorithm for Mixtures of Factor Analyzers, revised1997
     url: https://www.cs.toronto.edu/~hinton/absps/tr-96-1.pdf
