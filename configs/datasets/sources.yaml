@@ -1,4 +1,30 @@
 research_sources:
+  cao_brits_rits_2018:
+    title: BRITS, Bidirectional Recurrent Imputation for Time Series
+    url: https://papers.nips.cc/paper/2018/file/734e6bfcd358e25ac1db0a4241b95651-Paper.pdf
+    verified: "2026-09-08"
+    source_status: NeurIPS2018_primary_PDF_sections4.1_and4.3_equations1_to11_read
+    supported_claim: Forward RITS combines history estimates and zero-diagonal cross-feature estimates using missingness and elapsed-time inputs; BRITS adds a backward pass and consistency loss.
+    consequence: Separate history and current-received-feature contributions in a learned causal decoder; preserve time-since-delivery and hide unreceived current values.
+    limitation: Do not use the bidirectional estimator or its offline results as online causal evidence. Our shared residual-set pilot is not a faithful RITS reproduction and does not inherit reported gains.
+  cini_marisca_alippi_grin_2022:
+    title: Filling the G_ap_s, Multivariate Time Series Imputation by Graph Neural Networks
+    url: https://arxiv.org/pdf/2108.00298
+    code: https://github.com/Graph-Machine-Learning-Group/grin
+    verified: "2026-09-08"
+    source_status: ICLR2022_author_PDF_section4_equations2_to10_and_spatial_decoder_read;OpenReview_browser_challenge_used_author_arxiv_fallback
+    supported_claim: Unidirectional GRIN forms historical predictions, fills observed entries, and refines them using neighbor messages before updating recurrent state; the full architecture also has a backward branch.
+    consequence: Test a shared-weight received-message residual decoder on frozen native schedules,with a no-current-message control; keep physical coordinates distinct from measured radio and consumed message edges.
+    limitation: Complete access to K receiver reports is centralized sensing context,not finite-hop radio delivery; the small residual pilot omits GRIN recurrence and bidirectionality and cannot be called its reproduction or novel graph imputation.
+  ma_eddi_partial_vae_2019:
+    title: EDDI, Efficient Dynamic Discovery of High-Value Information with Partial VAE
+    url: https://proceedings.mlr.press/v97/ma19c.html
+    method_pdf: https://arxiv.org/pdf/1809.11142
+    verified: "2026-09-08"
+    source_status: ICML2019_PMLR_metadata_and_author_PDF_section3.2_equations4_5_and3.3_equation6_read
+    supported_claim: The partial inference network uses a permutation-invariant set encoding of observed identities and values; acquisition maximizes expected information gain on target variables.
+    consequence: Use explicit masks and shared set aggregation for variable report sets instead of conflating missing values with numerical zero. Defer generative acquisition until conditional reconstruction is validated.
+    limitation: Static feature acquisition and variational information gain do not establish causal multichannel reconstruction or groupedK3_MSE_optimality. No VAE or EDDI acquisition is implemented in this pilot.
   flam_chatterjee_kansanen_ekman_mixture_mmse_2011:
     title: Minimum Mean Square Error Estimation Under Gaussian Mixture Statistics
     url: https://arxiv.org/pdf/1108.3410

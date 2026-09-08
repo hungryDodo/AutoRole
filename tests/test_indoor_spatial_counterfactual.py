@@ -2,7 +2,7 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from autorole.data.indoor_spatial_counterfactual import subset_predictions, anchor_history, receiver_scores, probe_predictions
+from autorole.data.indoor_spatial_counterfactual import subset_predictions, anchor_history, receiver_scores, probe_predictions, probe_risks
 from autorole.data.indoor_spatial_patterns_reporting import _kalman_update, fit_field_model, decode_action_trace
 from autorole.data.indoor_spatial_grouped_causal_bridge import grouped_schedules
 
@@ -63,6 +63,12 @@ def test_anchor_history_is_exact_and_hidden_cells_cannot_change_later_states():
     single = probe_predictions(x[p['step']], p, banks, singletons).mean(axis=-1)
     prior = p['means'].mean(axis=1).T
     noises = np.asarray([[m.measurement_variance for m in b] for b in banks])
+    subsets = np.array(list(combinations(range(7), 3)))
+    for before, after in zip(probes, other_probes):
+        left, right = probe_risks(before, noises, subsets), probe_risks(after, noises, subsets)
+        for key in left:
+            np.testing.assert_array_equal(left[key], right[key])
+            assert np.argmin(left[key].mean(axis=(1, 2))) == np.argmin(right[key].mean(axis=(1, 2)))
     scores = receiver_scores(x[p['step']], p['means'], p['covariances'], noises)
     np.testing.assert_allclose(scores['receiver_displacement'], ((single - prior) ** 2).sum(axis=(1, 2)))
     np.testing.assert_allclose(scores['receiver_error'], ((x[p['step']] - prior) ** 2).sum(axis=-1))

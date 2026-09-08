@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_PREDICTIVE_TASK_RISK_DIAGNOSTIC
+phase: P1R_SHARED_MASK_CONDITIONED_DECODER
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 34e24e92eee7fd2218734f363e14d12977e3e586
+head_at_state_update: 400e60a9a431d0f755edc7bd62e0aec1671f9e32
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,27 +25,26 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: NOMINAL_MATCHED_SCHEDULING_FAILS_IN_ROLLOUT__TEST_ACTUAL_DECODER_PREDICTIVE_RISK
-  evidence_id: autorole-p1r-indoor-spatial-ensemble-schedule-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_ensemble_schedule_v1.json
-  execution_commit: 34e24e92eee7fd2218734f363e14d12977e3e586
-  matrix: Three_schedules_times_two_frozen_decoders_times_two_consumed_phases;54.102s;51.351s_cost_projection.
+  status: PREDICTIVE_RISK_ADDS_NO_ROBUST_VALUE__MOVE_TO_MASK_CONDITIONED_DECODER
+  evidence_id: autorole-p1r-indoor-spatial-predictive-risk-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_predictive_risk_v1.json
+  execution_commit: 400e60a9a431d0f755edc7bd62e0aec1671f9e32
+  matrix: 672fixed_history_probes;286all_and66reserved_subsets;full_vs_within_predictive_moments;17.644s.
   findings:
-    - Legacycoverage masks_and_uniform/static_losses_reproduced_exactly;all_arms_haveK3sensing/report_budget.
-    - Uniform_nominal_exact_loses28.136%/38.387%;both3day_intervals_strictly_negative.
-    - Sample00_selected_nominal_coverage_loses9.656%/0.517%;both_intervals_cross_zero.
-    - Coverage_guard_improves_exact14.422%/27.365%;positive_intervals_both;not_a_gain_vs_legacy.
-    - Unreported_ageP95_exact111/110_guard12/12_legacy11/11;exact_temperature_loses80.438%/113.827%.
-    - Prior_fixed_history_opportunity_and_spatial_correction_benefits_remain;neither_implies_legal_closed_loop_headroom.
+    - All-bin parent and original six-method probe actions/losses reproduced exactly.
+    - Reserved predictive-full gains1.910%/19.883%;3day intervals[-0.000655,0.001046]/[0.001049,0.003137];firstphasefails.
+    - Unrestricted gains11.594%/31.952%but no reliable improvement over nominalcovariance;do not promote after its rollout failure.
+    - Full_vs_within reserved gains1.175%/-1.367%;both intervals crosszero;no proven disagreement benefit.
+    - Mean reserved subset-risk Pearson0.24163/0.41016;predicted risk exceeds actual on both channels and phases.
+    - Algebra exactness and hidden-value isolation do not establish native predictive calibration.
   root_cause: >-
-    Covariance-only scheduling collapses onto a narrow roster and its one-step benefit
-    does not survive its own history. Cyclic coverage repairs much of the temperature
-    damage but not the overall gain. Sum of individual expert risks ignores their
-    cross-prediction and mean-disagreement terms; actual-risk alignment remains untested.
+    Better bookkeeping of fixed Gaussian-mixture risk does not supply a better practical
+    selector. Current evidence points to conditional-model and task-loss mismatch rather
+    than a missing variance term alone. Do not repeat heuristic risk/weight sweeps.
   interpretation: >-
-    Retain legacy coverage with the uniform ensemble. Test the expected loss of that
-    exact affine decoder under predictive mixture moments,not another covariance tuning.
-    Its algebra is validated but neither the mixture nor its native risk is calibrated.
+    Keep the strong uniform ensemble and frozen schedules. Directly learn reconstruction
+    from legal received subsets and history,with matched no-current-message and linear
+    controls. Any improvement is decoder evidence first,not role or scheduling headroom.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -62,45 +61,53 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Predictive risk of the actual decoder including expert disagreement identifies useful causal report combinations.
-    smallest_test: Frozen-history paired probes compare complete predictive moments,within-only moments,nominal variance and legacy actions before rollout.
+    hypothesis: Shared nonlinear masked-set residual decoding improves on misspecified Gaussian conditional reconstruction.
+    smallest_test: Fixed masks and uniform ensemble;shared linear versus nonlinear residual models;two paired initialization seeds.
+    closest_work_delta: GRIN spatial refinement and EDDI observed-set encoding;our causal fixed-budget residual pilot is a baseline,not novelty.
   - rank: 2
-    hypothesis: Gaussian expert-mixture moments remain misspecified even after the loss formula matches the decoder.
-    smallest_test: Check predicted versus realized subset risk and paired channel gains under exactly replayed anchor states;reject native calibration if unsupported.
+    hypothesis: Any learned gain comes from correcting temporal state bias rather than current collaboration.
+    smallest_test: Capacity-matched nonlinear control removes current received-message content during both training and evaluation.
+    consequence: Do not attribute gains to message use unless the paired intervention supports it.
   - rank: 3
-    hypothesis: Selection-aware nonlinear reconstruction or a learned causal value predictor can capture opportunity that marginal-score proxies miss.
-    smallest_test: If nominal matched scheduling fails,design train-only expected-loss/selection-aware learning with proper information boundaries;never imitate hindsight action choices.
+    hypothesis: A learned conditional generative model enables useful expected-value acquisition once point reconstruction is valid.
+    smallest_test: Defer PartialVAE or forward recurrent density modeling until fixed-mask reconstruction survives both consumed phases.
+    consequence: Avoid expensive acquisition training on an unvalidated likelihood.
 
 current_experiment:
-  id: indoor-spatial-predictive-risk-v1
-  stage: DEVELOPMENT_ONLY_FIXED_HISTORY_BEFORE_CLOSED_LOOP
-  hypothesis: Within-plus-between predictive moments and exact uniform-decoder affine loss improve causal subset choices where summed individual posterior traces fail.
+  id: indoor-spatial-shared-residual-decoder-v1
+  stage: DEVELOPMENT_ONLY_FIXED_SCHEDULE_LEARNING
+  hypothesis: Learn the conditional correction directly from observed masks and delivered values instead of changing Gaussian risk scores.
   information_set: >-
-    Same consumedSample00selection_andSample01,K3of13,two channels. Train-only frozen
-    diagonalAR1,fullVAR1,randomWalk experts;uniform mean and parent-selected static decoder.
-    Use retained coverage history and every32ndsteadybin probes. Choices see predicted
-    means/covariances from received history only. Current full fields are evaluator-only;
-    probe choices cannot alter history. Include observation noise and copied reporter rows.
-  primary_metrics: Full/common-unreported_and_perchannel_MSE,paired1/3day_intervals,predicted_vs_actual_risk,choice_and_compute_cost.
-  matched_baselines: Parent_coverage_and_nominal_covariance;complete_mixture_risk_vs_within_only_risk;unchanged_uniform_decoder.
+    Same native13LAB1 nodes,twochannels,Sample00outertrain/selection and consumedSample01.
+    Train normalization,experts and residual weights on outertrain only. Fit on three
+    predefined train traces:legacycoverage,rotation,seededrandomK3. At each step use
+    receiver pre-receipt expert states,delivery age,known coordinates and only the K3
+    actually received vectors. Unselected full values are training labels/evaluator-only.
+    Never input true unselected history,current values,future values or hindsight choices.
+  architecture: >-
+    Shared pair-message and node-update weights;permutation-invariant aggregation of
+    observed messages with explicit masks and relative physical positions,no node-ID
+    embedding. Add a learned residual to the unchanged uniform received-only decoder;
+    zero residual must reproduce the parent. This remains a centralized teacher-side
+    diagnostic retaining six filters,not yet a local int8 runtime or radio realization.
+  primary_metrics: Full/unreported/perchannel_MSE,physical_RMSE,paired1/3day_intervals,training_curve,parameter_count_and_host_compute.
+  matched_baselines: Frozen_uniform_ensemble;shared_linear_residual;shared_nonlinear_residual;matched_no_current_message_nonlinear_control.
   decision_criterion: >-
-    Enumerate286K3_and66reserved subsets at existing672probes,without tuningweights or
-    newthresholds. Predeclare complete-moment risk as candidate and within-only as ablation.
-    Require reserved fullmoment positive3day gains_vs_legacy on both consumed phases to
-    warrant closed-loop pilot; report exact/covariance contrasts and whether disagreement
-    helps. Any fixed-history positive signal still needs guarded closed-loop confirmation.
-    If prediction ranking fails,inspect calibration/selection-aware learned value rather
-    than copying hindsight labels or weakening controls. No new held domain is opened.
-  maximum_pilot_cost: Algebra_and_hidden_history_tests;128syntheticprobe_costpilot;672nativeprobes_at_most300seconds.
-  next_step: Run the implemented predictive-risk probes from a clean commit after focused checks and the source-free CLI.
-  design: configs/tasks/indoor_spatial_predictive_risk.yaml
-  parent_design: configs/tasks/indoor_spatial_counterfactual.yaml
+    Fixed training budget,two paired seeds. Choose linear or nonlinear candidate using
+    Sample00selection pooledMSE averaged over seeds,then freeze for consumedSample01.
+    Require positive3day candidate_vs_parent gains on both phases and report per-seed
+    failures. Claim message-dependent improvement only if nonlinear_vs_no-current
+    contrasts support it. Evaluate unchanged legacycoverage and nominalcoverage traces;
+    decoder improvements alone do not establish action headroom. Do not alter evaluator.
+  maximum_pilot_cost: 20update_costpilot;200optimizer_updates_per_arm_and_seed;batch128;hidden32;no_sweep;projected_matrix_below300s_before_scale.
+  next_step: Implement legal received-feature construction and shared residual models;verify hidden/future/permutation/zero-residual invariants;run cost pilot then native learning matrix.
+  design: This compact pre-run design;materialize one task config before actual execution.
+  parent_design: configs/tasks/indoor_spatial_ensemble_schedule.yaml
   source_research: >-
-    Flam_et_al1108.3410_equation5 includes mean dispersion,while its nonlinear MMSE
-    estimator has outcome-dependent weights. Our fixed uniform affine estimator differs;
-    use elementary first/second-moment risk validated against exact quadratic integration.
-    Duarte_et_al1112.5895 separates model-identification and action failures;its PCA
-    measurements are not local node sensing and its guarantees do not transfer.
+    BRITS4.1/4.3 forward RITS separates history and current feature regression;GRINeq7-10
+    refines history using neighbor messages;EDDIeq5 encodes arbitrary observed sets.
+    Exclude backward smoothing from online evidence. Preserve complete information and
+    compute accounting;no faithful reproduction or novelty claim for this small adaptation.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -112,6 +119,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-predictive-risk-v1-20260908
   - autorole-p1r-indoor-spatial-ensemble-schedule-v1-20260908
   - autorole-p1r-indoor-spatial-cross-update-v1-20260908
   - autorole-p1r-indoor-spatial-counterfactual-v1-20260908
@@ -137,19 +145,19 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 79passed_in8.92s_including_new_risk_formula;new_CLI_dryrun_passed.
-  evidence_integrity: 381records_737local_artifacts_verified;0missing;514358709_declared_unique_bytes.
+  focused_experiment_checks: 80passed_in9.83s_including_hidden_state_predictive_choice_invariance;predictive_risk_CLI_dryrun_passed.
+  evidence_integrity: 382records_738local_artifacts_verified;0missing;528090128_declared_unique_bytes.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Predictive mixture task-risk scoring and guarded closed-loop headroom if probes survive.
-  - Selection-aware decoder or causal expected-value learning if nominal proxies fail.
+  - Shared masked-set residual decoder pilot with same-mask and no-current-message controls.
+  - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Wire predictive_affine_risk into the retained fixed-history counterfactual probes.
-  Add one bounded config;verify exact anchor_and_nominal_parent_replay and no hidden
-  current/future access;run the cost pilot and paired native probes. Scale only after
-  signal survives;continue toward shared local inference and role/resource state.
+  Implement train-only shared residual decoder with explicit received masks and legal
+  history. Verify exact zero-residual parent replay and hidden/future/permutation tests.
+  Run20update cost pilot then the fixed200update paired mechanism matrix. Retain failures
+  and continue toward shared local inference,adaptive control and slow role/resource state.
