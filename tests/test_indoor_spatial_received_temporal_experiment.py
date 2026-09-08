@@ -111,6 +111,68 @@ def test_parent_control_mismatch_fails_closed() -> None:
         experiment._assert_parent_replay(row, parent)
 
 
+def test_fullq_arm_uses_only_saved_residual_moment_and_keeps_original_arms_isolated(monkeypatch) -> None:
+    values, positions, common, bank, fits, trace, config = _evaluate_inputs()
+    parent = experiment._evaluate(values, values, common, bank, {name: np.ones(13) for name in NAMES},
+                                  np.ones(2), NAMES, positions, trace, fits, config)
+    parent['truncation'] = {'retained_steps': 53}
+    config = {**config, "temporal_fullq_attribution": True,
+              "models": [*experiment.ARMS, experiment.FULLQ_ARM]}
+    saved_q = {name: np.eye(13) * (4.0 + channel) for channel, name in enumerate(NAMES)}
+    seen = []
+    original = experiment.replay_temporal_state
+
+    def capture(source, actions, coefficients, process_covariance, initial_covariance, measurement_variance):
+        seen.append(np.asarray(process_covariance).copy())
+        return original(source, actions, coefficients, process_covariance, initial_covariance, measurement_variance)
+
+    monkeypatch.setattr(experiment, "replay_temporal_state", capture)
+    row = experiment._evaluate(values, values, common, bank, {name: np.ones(13) for name in NAMES},
+                               np.ones(2), NAMES, positions, trace, fits, config, saved_q)
+    assert set(row["arms"]) == {*experiment.ARMS, experiment.FULLQ_ARM}
+    assert set(row["daily_losses"]) == {*experiment.ARMS, experiment.FULLQ_ARM}
+    assert set(row["temporal_matrix_work"]) == {"ar2_same_q", "ar2_refit_q", experiment.FULLQ_ARM}
+    assert {f"{experiment.FULLQ_ARM}_vs_{reference}" for reference in
+            ("fixed", "fullbank_mixture", "ar2_refit_q")} <= set(row["contrasts"])
+    assert len(seen) == 6
+    row['truncation'] = parent['truncation']
+    experiment._assert_full_temporal_parent_replay(row, parent)
+    import copy
+    altered = copy.deepcopy(parent)
+    altered['temporal_final_states']['ar2_same_q'][NAMES[0]]['state'][0] += 1
+    with pytest.raises(AssertionError, match='temporal_final_states'):
+        experiment._assert_full_temporal_parent_replay(row, altered)
+    for channel, name in enumerate(NAMES):
+        np.testing.assert_array_equal(seen[channel], np.asarray(fits[name]["process_covariances"]["ar2_same_q"]))
+        np.testing.assert_array_equal(seen[2 + channel], np.asarray(fits[name]["process_covariances"]["ar2_refit_q"]))
+        np.testing.assert_array_equal(seen[4 + channel], saved_q[name])
+
+
+def test_fullq_parent_requires_complete_saved_result_and_boolean_config() -> None:
+    values, positions, _, _, fits, _, config = _evaluate_inputs()
+    del values
+    with pytest.raises(ValueError, match="must be boolean"):
+        experiment.require_design({**config, "temporal_fullq_attribution": 1})
+    with pytest.raises(ValueError, match="complete received temporal state parent"):
+        experiment._fullq_parent(None, NAMES, len(positions))
+    incomplete = {"result": {"status": "RECEIVED_TEMPORAL_STATE_DEVELOPMENT_COMPLETE", "fits": fits}}
+    incomplete["result"]["fits"][NAMES[0]]["residual_second_moment"] = None
+    with pytest.raises(ValueError, match="saved residual_second_moment"):
+        experiment._fullq_parent(incomplete, NAMES, len(positions))
+
+
+def test_fullq_run_rejects_missing_parent_before_preparation(monkeypatch) -> None:
+    config, (positions, _) = _config(), _models()
+    config = {**config, "temporal_fullq_attribution": True,
+              "models": [*experiment.ARMS, experiment.FULLQ_ARM]}
+    latent, temporal = _positive_parents()
+    monkeypatch.setattr(experiment, "_prepare", lambda *args: pytest.fail("missing parent must fail before preparation"))
+    native = _synthetic_native()
+    with pytest.raises(ValueError, match="complete received temporal state parent"):
+        experiment.run_received_temporal_state(native, native, {}, {}, {}, {}, {}, config, positions,
+                                                latent_parent=latent, temporal_pilot_parent=temporal)
+
+
 def _positive_parents() -> tuple[dict, dict]:
     latent = {"config": {}, "result": {"status": "LATENT_REPORTER_FEEDBACK_DEVELOPMENT_COMPLETE", "rosters": {}}}
     temporal = {"result": {"status": "SHARED_TEMPORAL_PILOT_DEVELOPMENT_COMPLETE",
@@ -121,6 +183,73 @@ def _positive_parents() -> tuple[dict, dict]:
 def _synthetic_native() -> dict[str, np.ndarray]:
     values = _series(60)
     return {name: values[:, :, channel] for channel, name in enumerate(NAMES)}
+
+
+def _fullq_config() -> dict:
+    return {**_config(), "temporal_fullq_attribution": True,
+            "models": [*experiment.ARMS, experiment.FULLQ_ARM]}
+
+
+def _saved_fullq_parent(fits: dict) -> dict:
+    return {"result": {"status": "RECEIVED_TEMPORAL_STATE_DEVELOPMENT_COMPLETE", "fits": fits}}
+
+
+def _sourcefree_prepared(common):
+    return (NAMES, {name: {"selection": np.zeros((53, 13)), "replication": np.zeros((53, 13))}
+                    for name in NAMES}, {name: np.ones(13) for name in NAMES}, {}, np.zeros(2), np.ones(2), common)
+
+
+def test_fullq_recomputed_fit_mismatch_stops_before_pilot_or_outcomes(monkeypatch) -> None:
+    config, (positions, common) = _fullq_config(), _models()
+    latent, temporal = _positive_parents()
+    saved = {name: {"accepted": True, "marker": "saved",
+                    "residual_second_moment": (np.eye(13) * (channel + 2.)).tolist()}
+             for channel, name in enumerate(NAMES)}
+    monkeypatch.setattr(experiment, "_prepare", lambda *args: _sourcefree_prepared(common))
+    monkeypatch.setattr(experiment, "split_and_bin", lambda *args: (np.zeros((12, 13)), None, {}))
+    monkeypatch.setattr(experiment, "fit_temporal_parameters",
+                        lambda *args: {**saved[NAMES[0]], "marker": "recomputed"})
+    monkeypatch.setattr(experiment, "_evaluate", lambda *args: pytest.fail("fit mismatch must stop before pilot"))
+    monkeypatch.setattr(experiment, "_phase_values", lambda *args: pytest.fail("fit mismatch must not open phases"))
+    with pytest.raises(AssertionError, match="recomputed temporal fits differ"):
+        experiment.run_received_temporal_state(
+            _synthetic_native(), _synthetic_native(), {}, {}, {}, {}, {}, config, positions,
+            latent_parent=latent, temporal_pilot_parent=temporal, temporal_state_parent=_saved_fullq_parent(saved),
+        )
+
+
+def test_fullq_cost_abort_injects_saved_q_for_both_sourcefree_rosters(monkeypatch) -> None:
+    config, (positions, common) = _fullq_config(), _models()
+    latent, temporal = _positive_parents()
+    saved = {name: {"accepted": True, "residual_second_moment": (np.eye(13) * (channel + 2.)).tolist()}
+             for channel, name in enumerate(NAMES)}
+    seen = []
+
+    def sourcefree_evaluate(values, old_values, *args):
+        full_q = args[-1]
+        assert not values.any()
+        assert not old_values.any()
+        seen.append(full_q)
+        for channel, name in enumerate(NAMES):
+            np.testing.assert_array_equal(full_q[name], np.asarray(saved[name]["residual_second_moment"]))
+        return {"sourcefree": True}
+
+    monkeypatch.setattr(experiment, "_prepare", lambda *args: _sourcefree_prepared(common))
+    monkeypatch.setattr(experiment, "split_and_bin", lambda *args: (np.zeros((12, 13)), None, {}))
+    fit_calls = iter(NAMES)
+    monkeypatch.setattr(experiment, "fit_temporal_parameters", lambda *args: saved[next(fit_calls)])
+    monkeypatch.setattr(experiment, "_evaluate", sourcefree_evaluate)
+    monkeypatch.setattr(experiment, "_phase_values", lambda *args: pytest.fail("cost abort must not open phases"))
+    clock = iter((0.0, 1000.0))
+    monkeypatch.setattr(experiment.time, "perf_counter", lambda: next(clock))
+    result = experiment.run_received_temporal_state(
+        _synthetic_native(), _synthetic_native(), {}, {}, {}, {}, {}, config, positions,
+        latent_parent=latent, temporal_pilot_parent=temporal, temporal_state_parent=_saved_fullq_parent(saved),
+    )
+    assert result["status"] == "TEMPORAL_FULLQ_ATTRIBUTION_PILOT_COST_EXCEEDED"
+    assert result["native_evaluation_executed"] is False
+    assert result["held_opened"] is False
+    assert len(seen) == len(experiment.SEEDS)
 
 
 def test_cost_abort_precedes_phase_values_and_native_outcomes(monkeypatch) -> None:

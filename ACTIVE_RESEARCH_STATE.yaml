@@ -3,7 +3,7 @@ updated_at: "2026-09-08"
 status: ACTIVE
 phase: P1R_TEMPORAL_SPATIAL_COVARIANCE_ATTRIBUTION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 5423c98
+head_at_state_update: 15649f9
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -78,8 +78,8 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-temporal-fullq-attribution-v1
-  stage: DESIGN_NEXT_BOUNDED_SPATIAL_ATTRIBUTION
-  config: pending_minimal_overlay_of_received_temporal_state
+  stage: SINGLE_Q_INTERVENTION_VALIDATED__RUN_BOUNDED_MATRIX
+  config: configs/tasks/indoor_spatial_temporal_fullq_attribution.yaml
   hypothesis: Empirical_AR2_residual_Q_removes_the_common_spatial_bottleneck.
   information_set: Fit_Sample00_outer_first_raw_half_only;consumed_selection_and_Sample01_replication_for_declared_development_runs;no_held.
   mechanism: >-
@@ -126,7 +126,7 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: Fresh79passed_in10.37s_after_registration;received_matrix_hidden_masks_exact_frozen_controls_daily_sums_cost_abort_fit_rejection_and_filter_oracles_pass.
+  focused_experiment_checks: Fresh86passed_in8.67s;legacy_flag_compatibility_fullQ_isolation_exact_original_panel_replay_fit_mismatch_and_cost_abort_checks_pass.
   evidence_integrity: 407records_355config_identifiers_763local_artifacts;require_local_validation_passed_zero_missing_artifacts.
   innovation_checks: 81passed_in6.38s;optional_diagnostics_leave_base_Q_innovation_mask_bitwise_identical_all4modes;closedform_NIS_and_lag_support_verified.
   provenance_gap: Weekly_collection_found3_Aug31_historical_configs_unrecoverable_in_reachable_Git;raw_results_preserved;config_count_is_not_recovery_proof.
@@ -144,7 +144,8 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Implement_one_empirical_AR2_processQ_attribution_using_saved_train_moments;keep_same
-  coefficients_bootstrap_R_rosters_and_evaluator;validate_then_commit_before_native_replay.
+  Validate and commit then run OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+  PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/data/run_indoor_spatial_received_covariance.py
+  --temporal-fullq-attribution --allow-source-check; keep same coefficients/bootstrap/R/rosters/evaluator.
   Research_geometry_or_history_conditioned_covariance_only_if_fullQ_isolates_spatial_loss.
   Do_not_open_Sample02-05_or_EPA2024;do_not_refit_on_consumed_replication_or_switch_global_decoder.

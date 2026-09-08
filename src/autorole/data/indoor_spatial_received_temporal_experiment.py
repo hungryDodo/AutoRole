@@ -16,12 +16,16 @@ from autorole.data.indoor_spatial_temporal_state import fit_temporal_parameters,
 
 
 ARMS = ('fixed', 'fullbank_mixture', 'ar2_same_q', 'ar2_refit_q')
+FULLQ_ARM = 'ar2_full_q'
 SEEDS = (2026090801, 2026090802)
 SCHEDULE = 'pair_balanced_13'
 
 
 def require_design(config):
-    expected = {'models': list(ARMS), 'schedules': [SCHEDULE], 'roster_seeds': list(SEEDS),
+    fullq = config.get('temporal_fullq_attribution', False)
+    if not isinstance(fullq, bool):
+        raise ValueError('temporal_fullq_attribution must be boolean')
+    expected = {'models': list(ARMS) + ([FULLQ_ARM] if fullq else []), 'schedules': [SCHEDULE], 'roster_seeds': list(SEEDS),
                 'reporter_copy': 'output_only', 'pilot_steps': 512, 'maximum_projection_seconds': 180,
                 'campaigns': ['Sample00', 'Sample01'], 'channels': ['temperature_c', 'humidity_percent'],
                 'held_opened': False, 'node_count': 13, 'cycle_steps': 26, 'reports_per_step': 3,
@@ -35,6 +39,10 @@ def require_design(config):
         raise ValueError('received temporal fixed source/method bounds differ')
 
 
+def _arms(config):
+    return ARMS + ((FULLQ_ARM,) if config.get('temporal_fullq_attribution', False) else ())
+
+
 def _daily(loss, day_steps):
     return {'loss_sums_by_day_node_channel': [loss[start:start + day_steps].sum(axis=0).tolist()
                 for start in range(0, len(loss), day_steps)],
@@ -42,7 +50,10 @@ def _daily(loss, day_steps):
             'day_origin': 'first_post_bootstrap_step', 'terminal_partial_day_retained': True}
 
 
-def _evaluate(values, old_values, common, bank, scales, shared, names, positions, trace, fits, config):
+def _evaluate(values, old_values, common, bank, scales, shared, names, positions, trace, fits, config,
+              full_q_by_channel=None):
+    if FULLQ_ARM in _arms(config) and full_q_by_channel is None:
+        raise ValueError('full-Q attribution requires saved residual_second_moment covariances')
     started, timings, losses = time.perf_counter(), {}, {}
     masked = np.where(trace.actions[:, :, None], values, np.nan)
     stamp = time.perf_counter()
@@ -62,13 +73,15 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
         'fullbank_mixture': _metrics(losses['fullbank_mixture'], trace, names, shared, positions, config['day_block_steps'])}
     work, finals = {}, {}
     actions = np.asarray([np.flatnonzero(row) for row in trace.actions[1:]])
-    for arm in ARMS[2:]:
+    for arm in _arms(config)[2:]:
         stamp, predictions = time.perf_counter(), []
         work[arm], finals[arm] = {}, {}
         for channel, name in enumerate(names):
             fit = fits[name]
+            process_covariance = (full_q_by_channel[name] if arm == FULLQ_ARM
+                                  else fit['process_covariances'][arm])
             result = replay_temporal_state(masked[:, :, channel], actions, fit['coefficients'],
-                fit['process_covariances'][arm], fit['initial_covariance'], fit['measurement_variance'])
+                process_covariance, fit['initial_covariance'], fit['measurement_variance'])
             np.testing.assert_array_equal(result['report_mask'], trace.actions[1:])
             predictions.append(result['base'])
             work[arm][name] = result['work']
@@ -82,6 +95,10 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
         trace.actions, trace.actions, names, config)
     comparisons['fixed_vs_fullbank'] = _contrast(losses['fullbank_mixture'], losses['fixed'],
         trace.actions, trace.actions, names, config)
+    if FULLQ_ARM in _arms(config):
+        for reference in ('fixed', 'fullbank_mixture', 'ar2_refit_q'):
+            comparisons[f'{FULLQ_ARM}_vs_{reference}'] = _contrast(losses[reference], losses[FULLQ_ARM],
+                trace.actions, trace.actions, names, config)
     timings['total_seconds'] = time.perf_counter() - started
     return {'arms': arm_rows, 'contrasts': comparisons, 'action_sha256': trace.action_sha256,
             'work': vector_work(trace.actions, channels=len(names), bytes_per_channel=4, overhead=9),
@@ -101,8 +118,42 @@ def _assert_parent_replay(row, parent):
         raise AssertionError('latent parent fixed/fullbank comparison changed')
 
 
+def _assert_full_temporal_parent_replay(row, parent):
+    for field in ('action_sha256', 'work', 'support', 'truncation'):
+        if row[field] != parent[field]:
+            raise AssertionError('temporal state parent ' + field + ' replay changed')
+    for arm in ARMS:
+        if row['arms'][arm] != parent['arms'][arm]:
+            raise AssertionError('temporal state parent ' + arm + ' metrics changed')
+        if row['daily_losses'][arm] != parent['daily_losses'][arm]:
+            raise AssertionError('temporal state parent ' + arm + ' daily losses changed')
+    for comparison, value in parent['contrasts'].items():
+        if row['contrasts'].get(comparison) != value:
+            raise AssertionError('temporal state parent ' + comparison + ' comparison changed')
+    for field in ('temporal_matrix_work', 'temporal_final_states'):
+        if {arm: row[field][arm] for arm in ARMS[2:]} != parent[field]:
+            raise AssertionError('temporal state parent ' + field + ' replay changed')
+
+
+def _fullq_parent(temporal_state_parent, names, node_count):
+    parent = (temporal_state_parent or {}).get('result', {})
+    if parent.get('status') != 'RECEIVED_TEMPORAL_STATE_DEVELOPMENT_COMPLETE':
+        raise ValueError('full-Q attribution requires complete received temporal state parent')
+    saved_fits = parent.get('fits', {})
+    try:
+        q_by_channel = {name: np.asarray(saved_fits[name]['residual_second_moment'], dtype=np.float64)
+                        for name in names}
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError('full-Q attribution requires saved residual_second_moment per channel') from exc
+    if any(q.shape != (node_count, node_count) or not np.isfinite(q).all()
+           for q in q_by_channel.values()):
+        raise ValueError('full-Q attribution saved residual_second_moment shape is invalid')
+    return parent, saved_fits, q_by_channel
+
+
 def run_received_temporal_state(fit_native, replication_native, empirical, bridge, portable_parent,
-        factorial_parent, received_parent, config, positions, *, latent_parent, temporal_pilot_parent):
+        factorial_parent, received_parent, config, positions, *, latent_parent, temporal_pilot_parent,
+        temporal_state_parent=None):
     require_design(config)
     if latent_parent.get('result', {}).get('status') != 'LATENT_REPORTER_FEEDBACK_DEVELOPMENT_COMPLETE':
         raise ValueError('received temporal requires complete latent parent')
@@ -111,6 +162,11 @@ def run_received_temporal_state(fit_native, replication_native, empirical, bridg
             or not all(prior.get('channels', {}).get(name, {}).get('decision_candidate') is True
                        for name in config['channels'])):
         raise ValueError('received temporal requires positive declared ideal-history pilot')
+    fullq_parent, saved_fits, full_q_by_channel = (None, None, None)
+    if config.get('temporal_fullq_attribution', False):
+        fullq_parent, saved_fits, full_q_by_channel = _fullq_parent(
+            temporal_state_parent, config['channels'], len(positions),
+        )
     # Reuse the frozen parent's preparation rules, not its intervention matrix.
     prepared = _prepare(fit_native, replication_native, empirical, bridge, portable_parent,
                         factorial_parent, received_parent, latent_parent['config'], positions)
@@ -119,8 +175,11 @@ def run_received_temporal_state(fit_native, replication_native, empirical, bridg
         (split_and_bin(fit_native[name], config['rows_per_bin'])[0] - means[channel]) / shared[channel],
         positions, common[channel], config['portable_grid']['nuggets']) for channel, name in enumerate(names)}
     if not all(fit['accepted'] for fit in fits.values()):
-        return {'status': 'RECEIVED_TEMPORAL_STATE_TRAIN_FIT_REJECTED', 'fits': fits,
+        return {'status': ('TEMPORAL_FULLQ_ATTRIBUTION_TRAIN_FIT_REJECTED' if fullq_parent is not None
+                           else 'RECEIVED_TEMPORAL_STATE_TRAIN_FIT_REJECTED'), 'fits': fits,
                 'held_opened': False, 'native_evaluation_executed': False}
+    if fullq_parent is not None and fits != saved_fits:
+        raise AssertionError('full-Q attribution recomputed temporal fits differ from saved parent')
     requested = config['pilot_steps']
     zero = np.zeros((requested, len(positions), len(names)))
     stamp = time.perf_counter()
@@ -129,11 +188,12 @@ def run_received_temporal_state(fit_native, replication_native, empirical, bridg
         trace, truncation = _trimmed_pair_schedule(requested, SCHEDULE, roster=roster)
         retained = truncation['retained_steps']
         _evaluate(zero[:retained], zero[:retained], common, bank, scales, shared, names, positions,
-                  trace, fits, config)
+                  trace, fits, config, full_q_by_channel)
     total_steps = sum(1 + 26 * ((len(splits[names[0]][phase]) - 1) // 26)
                       for phase in ('selection', 'replication'))
     projected = (time.perf_counter() - stamp) / retained * total_steps
-    result = {'status': 'RECEIVED_TEMPORAL_STATE_PILOT_COST_EXCEEDED', 'fits': fits,
+    result = {'status': ('TEMPORAL_FULLQ_ATTRIBUTION_PILOT_COST_EXCEEDED' if fullq_parent is not None
+                         else 'RECEIVED_TEMPORAL_STATE_PILOT_COST_EXCEEDED'), 'fits': fits,
               'pilot': {'requested_steps': requested, 'retained_steps': retained, 'sourcefree': True,
                         'roster_count': 2, 'all_arms_and_metrics_timed': True},
               'projected_seconds': projected, 'held_opened': False, 'native_evaluation_executed': False}
@@ -149,15 +209,20 @@ def run_received_temporal_state(fit_native, replication_native, empirical, bridg
             trace, truncation = _trimmed_pair_schedule(len(values), SCHEDULE, roster=roster)
             retained = truncation['retained_steps']
             row = _evaluate(values[:retained], old_values[:retained], common, bank, scales, shared,
-                            names, positions, trace, fits, config)
+                            names, positions, trace, fits, config, full_q_by_channel)
             row['truncation'] = truncation
             old = latent_parent['result']['rosters']['seed_' + str(seed)]
             if old['label_to_physical_permutation'] != roster.tolist():
                 raise AssertionError('latent parent roster changed')
             _assert_parent_replay(row, old['phases'][phase]['schedules'][SCHEDULE]['copy_conventions']['output_only'])
+            if fullq_parent is not None:
+                _assert_full_temporal_parent_replay(
+                    row, fullq_parent['rosters']['seed_' + str(seed)]['phases'][phase],
+                )
             phases[phase] = row
         rosters['seed_' + str(seed)] = {'seed': seed, 'label_to_physical_permutation': roster.tolist(), 'phases': phases}
-    result.update(status='RECEIVED_TEMPORAL_STATE_DEVELOPMENT_COMPLETE', rosters=rosters,
+    result.update(status=('TEMPORAL_FULLQ_ATTRIBUTION_DEVELOPMENT_COMPLETE' if fullq_parent is not None
+                          else 'RECEIVED_TEMPORAL_STATE_DEVELOPMENT_COMPLETE'), rosters=rosters,
                   native_evaluation_executed=True, frozen_controls_replayed_exactly=True,
                   role_or_local_int8_claim=False, independent_reproduction=False)
     return result

@@ -66,12 +66,48 @@ def test_innovation_calibration_requires_fixed_instrumentation_and_source_gate()
     assert '"writes_output": false' in completed.stdout
 
 
-@pytest.mark.parametrize('flag', ['--noise-moments', '--temporal-spectrum', '--shared-temporal-pilot', '--received-temporal-state'])
+@pytest.mark.parametrize('flag', ['--noise-moments', '--temporal-spectrum', '--shared-temporal-pilot',
+                                '--received-temporal-state', '--temporal-fullq-attribution'])
 def test_noise_moment_gate_does_not_open_sources(flag):
     completed = subprocess.run([sys.executable, str(RUNNER), flag], cwd=ROOT,
                                text=True, capture_output=True, check=True)
     assert '"opens_source": false' in completed.stdout
     assert '"writes_output": false' in completed.stdout
+
+
+def test_fullq_runner_routes_bound_parent_and_only_consumed_sources(tmp_path, monkeypatch):
+    import autorole.data.indoor_spatial_patterns_loader as loader
+    import autorole.data.indoor_spatial_received_temporal_experiment as experiment
+    module = _runner_module()
+    for name in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS'):
+        monkeypatch.setenv(name, '1')
+    opened, bound, captured = [], [], []
+    values = np.zeros((60, 13))
+    campaign = SimpleNamespace(local_timestamp_us=np.arange(60) * 10_000_000,
+                               positions_m=np.column_stack((np.arange(13), np.zeros(13))),
+                               temperature_c=values, humidity_percent=values)
+    def load(name):
+        opened.append(name)
+        return campaign
+    def parent(config, prefix):
+        bound.append(prefix)
+        return {'marker': prefix, 'result': {'status': 'COVARIANCE_FACTORIAL_DEVELOPMENT_COMPLETE'}}, {}
+    def run(*args, **kwargs):
+        assert args[7]['temporal_fullq_attribution'] is True
+        assert args[7]['models'][-1] == 'ar2_full_q'
+        assert kwargs['temporal_state_parent']['marker'] == 'temporal_state_parent'
+        assert kwargs['latent_parent']['marker'] == 'latent_parent'
+        return {'status': 'TEMPORAL_FULLQ_ATTRIBUTION_DEVELOPMENT_COMPLETE'}
+    monkeypatch.setattr(loader, 'load_development_campaign', load)
+    monkeypatch.setattr(module, '_load_bound_result', parent)
+    monkeypatch.setattr(module, '_inside_output', lambda path: tmp_path / 'fullq.json')
+    monkeypatch.setattr(module, '_exclusive_json', lambda path, value: captured.append(value))
+    monkeypatch.setattr(experiment, 'run_received_temporal_state', run)
+    assert module.main(['--temporal-fullq-attribution', '--allow-source-check']) == 0
+    assert opened == ['Sample00', 'Sample01']
+    assert bound[-1] == 'temporal_state_parent'
+    assert captured[0]['id'] == 'indoor_spatial_temporal_fullq_attribution_v1'
+    assert captured[0]['provenance']['source']['campaigns'] == opened
 
 
 @pytest.mark.parametrize('cost_abort', [False, True])
