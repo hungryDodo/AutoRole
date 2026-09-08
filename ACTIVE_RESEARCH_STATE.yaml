@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_GROUPED_LOCAL_COVERAGE_ATTRIBUTION
+phase: P1R_FIXED_HISTORY_ACTION_SPACE_DIAGNOSTIC
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 41f36819e6a7fa38d4334e09377fbd1d631e2e00
+head_at_state_update: b74a44ed67cf73b05331f66411c7d491f22f7172
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,26 +25,27 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: CURRENT_INFORMATION_BEATS_LAGGED_BUT_LOSES_COVERAGE__ISOLATE_COVERAGE_GUARD
-  evidence_id: autorole-p1r-indoor-spatial-local-access-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_local_access_v1.json
-  execution_commit: 41f36819e6a7fa38d4334e09377fbd1d631e2e00
-  matrix: Coverage/current/lagged whole-node schedules; frozen uniform and static expert decoders; two channels/two consumed phases;21.902s.
+  status: COVERAGE_GUARD_PARTLY_HELPS_BUT_LOCAL_PRIORITY_STILL_LOSES__DIAGNOSE_ACTION_SPACE_AND_RECEIVER_STATE
+  evidence_id: autorole-p1r-indoor-spatial-local-access-guard-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_local_access_guard_v1.json
+  execution_commit: b74a44ed67cf73b05331f66411c7d491f22f7172
+  matrix: Five whole-node schedules; uniform/static expert decoders; two channels/two consumed phases;31.621s.
   findings:
-    - Coverage parent actions and uniform/static losses reproduced exactly; node scores see only own samples and last delivery.
-    - Uniform current beats lagged15.528%/14.905%,positive3-day intervals,but loses coverage33.302%/20.185%,negative intervals.
-    - Current unreported-ageP95 is23/22steps versus coverage11/11; common-unreported errors do not improve consistently.
-    - Static decoder also loses coverage50.274%/34.942%; this is not a uniform-ensemble-only failure.
-    - Reliable star arbitration costs231TXbytes/bin versus221for all13vectors,with13candidate samples versus3scheduled.
+    - Coverage and unguarded parent actions/losses reproduced exactly.
+    - Cyclic reservation reduces current ageP95from23/22to10/10steps; deterministic maximum12.
+    - Uniform current guard improves over unguarded2.986%selection_interval_crosses_zero_and9.998%replication_positive_interval.
+    - Uniform current guard still loses coverage29.322%/8.169%,negative3-day intervals on both;static also loses45.540%/27.705%.
+    - Current guard beats lagged guard7.971%/17.192%;common-unreported temperature improves versuscoverage,but humidity worsens.
+    - Explicit star remains cost-dominated231TXbytes/bin versus221all_reporting_and51scheduledK3;no resource gain.
   root_cause: >-
-    Current local information improves its own lagged control but concentrates reports and
-    loses the coverage guarantee of the strong reference. Isolate that mechanism before
-    changing the priority formula or decoder. Reporter-cell copying also contributes to
-    the full-field advantage, so common-unreported diagnostics remain necessary.
+    Lack of coverage explains part of the failure but is not sufficient. The local score
+    uses a node's own last-delivery forecast, not the receiver's mixed belief or joint subset
+    value. Selector-decoder coupling, redundant reports and limited action opportunity remain
+    competing explanations; distinguish them under one identical received-history anchor.
   interpretation: >-
-    Neither adaptive expert weights nor the unguarded local ranking is promoted. Preserve
-    the uniform and static controls. Test a structural cyclic reserved slot first; only
-    a surviving information signal justifies low-overhead access and subsequent learning.
+    Retain uniform/coverage as the strong development reference. Reject promotion of both
+    unguarded and guarded local priorities. Stop adding patches to that heuristic; measure
+    available subset opportunity and the information/score gap before selecting a successor.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -61,44 +62,46 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Current local innovations contain reporting value beyond the strengthened fixed ensemble and pre-current coverage schedule.
-    smallest_test: Paired current-local versus one-bin-lagged priorities with the same K3vector budget and decoder; count all13candidate samples and arbitration overhead.
+    hypothesis: Own-last-delivery innovation poorly approximates receiver-conditioned value and joint report complementarity.
+    smallest_test: Fixed-history counterfactuals compare local priority, explicitly receiver-informed priority and every eligibleK3subset under one decoder.
   - rank: 2
-    hypothesis: Useful local priority information loses its advantage once access, feedback and finite-hop delivery costs are charged.
-    smallest_test: Separate ideal ordering from an explicit implementable access primitive; compare cost-quality to scheduled and direct-control baselines.
+    hypothesis: Strong coverage and fixed ensemble leave little action-space opportunity on this native full-field task.
+    smallest_test: Enumerate286subsets_and66with_reserved_node on predetermined time probes; separate achievable hindsight ceiling from causal evidence.
   - rank: 3
-    hypothesis: The uniform mixture gain comes from complementary model errors rather than adaptive identification.
-    smallest_test: Retain fixed mixture as a teacher/control; inspect error diversity before considering any additional learned combiner.
+    hypothesis: Ignoring selection information in a frozen Gaussian decoder contributes to the local-priority loss.
+    smallest_test: If opportunity survives, test a train-only selection-aware decoder/controller with matched actions and a fresh evaluation boundary before any headline claim.
 
 current_experiment:
-  id: indoor-spatial-grouped-local-coverage-guard-v1
-  stage: DEVELOPMENT_ONLY_INFORMATION_AND_COST_DECOMPOSITION
-  hypothesis: A cyclic reserved slot prevents neglected nodes from erasing the current-information benefit; only the other2slots use priorities.
+  id: indoor-spatial-fixed-history-action-space-diagnostic-v1
+  stage: DEVELOPMENT_ONLY_SAMPLED_ONE_STEP_COUNTERFACTUAL
+  hypothesis: Remaining action opportunity and receiver-state mismatch can be isolated without changing history,decoder or source.
   information_set: >-
-    Same Sample00 halves and consumedSample01,K3of13,two channels; train-only frozen experts,
-    normalization and schedule parameters. Nodes may use their own current and past samples;
-    no other node's current unreported value. A receiver-conditioned local score requires
-    an explicitly charged prediction message or replicated history, never free global state.
-    Lagged control makes decisions before current samples. The receiver consumes only reports.
-  primary_metrics: Per-channel/pooled and common-unreported MSE, paired1/3day intervals, node coverage, sensing counts, payload_priority_grant_feedback_TX_RX_work.
-  matched_baselines: Frozen coverage with uniform and Sample00-selected single experts; same local-priority rule delayed one bin; a strong direct event-control comparator.
+    Same consumedSample00_selection_andSample01,K3of13,two channels; all expert parameters
+    and parent coverage history fixed. Advance filter states ONLY using parent coverage reports.
+    At predetermined probes, branch candidate subsets from the identical pre-receipt means/P.
+    Local score uses own history; receiver-informed scoring explicitly adds receiver state
+    and its dissemination cost. Full current field may be used ONLY by evaluator/hindsight
+    action oracle, never a causal policy, deployable teacher or distillation target.
+  primary_metrics: Full/common-unreported and per-channel error, paired1/3day probe blocks, oracle regret, local_vs_receiver_rank agreement, subset overlap, required information/work.
+  matched_baselines: Parent coverage under uniform and frozen static experts; local own-history and receiver-informed scores from the SAME parent history.
   decision_criterion: >-
-    Freeze the score and access definitions before running. First establish paired current
-    versus lagged information value without a decoder change. Ideal topK ordering is only an
-    information diagnostic and cannot establish a distributed or byte-matched gain. Promotion
-    requires a cost-matched implementable access comparison and all channel failures retained.
-    Do not silently use Gaussian selection-ignorability for informative event actions.
-  maximum_pilot_cost: Prefix/ownership/action/packet tests; one paired consumed-source matrix at most10 CPU minutes, no hyperparameter sweep.
-  next_step: Reuse existing current-VoI/access primitives where valid; specify whole-node two-channel priorities and explicit information/work boundaries before execution.
-  design: configs/tasks/indoor_spatial_local_access_guard.yaml
-  frozen_pilot: Same own-history float32 scores,current/lagged,K3,and decoders; reserve node(step-1)mod13 and rank only remaining2slots.
-  access_cost_warning: Explicit13float32_priority_frames_plus_bitmap_plus3vectors_cost231bytes_per_step_vs221for_all13vectors;star implementation is cost-dominated before outcomes.
-  parent_design: configs/tasks/indoor_spatial_model_identification.yaml
+    Enumerate all286K3subsets and separately66that retain the cyclic reserved node. Use
+    every32nd steady bin starting at1; nine probes per288bin day, including partial final
+    blocks with their actual counts. This is one-step conditional opportunity, not a
+    closed-loop or horizon-optimal result. Check baseline branch equals parent replay,
+    oracle never worse than included baseline, batched predictions equal scalar updates,
+    and no counterfactual branch contaminates later receiver states. Diagnose opportunity
+    versus scoring/information loss before choosing a learned or selection-aware successor.
+  maximum_pilot_cost: Synthetic scalar/batched and history-isolation tests; short compute pilot then one consumed-source matrix at most10 CPU minutes.
+  next_step: Implement sampled subset predictions with exact scalar differential tests, then freeze the task config and execute.
+  design: This compact pre-run design; materialize one task config before actual execution.
+  parent_design: configs/tasks/indoor_spatial_local_access_guard.yaml
   source_research: >-
-    Yao_et_al_BayesianAnalysis2018 section2 explains why model probabilities and squared-error
-    combinations need not agree. This supports a misspecification/objective-mismatch hypothesis,
-    not a claim that our discounted fixed bank is exactBMA. Keep uniform control; investigate
-    information access rather than starting another decoder or forgetting-factor sweep.
+    Vasconcelos_Mitra2019 equation3 assumes a scheduler that sees all current measurements;
+    equation47 conditions estimation on the scheduling event. Soleymani_Baras_Hirche VoI
+    uses encoder-receiver estimate mismatch rather than own last-report error. Their
+    assumptions do not provide optimality for our temporal grouped task; use these
+    distinctions to isolate information access and decoder/score mismatch, not import guarantees.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -110,6 +113,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-local-access-guard-v1-20260908
   - autorole-p1r-indoor-spatial-local-access-v1-20260908
   - autorole-p1r-indoor-spatial-model-identification-v1-20260908
   - autorole-p1r-indoor-spatial-random-walk-v1-20260908
@@ -131,20 +135,20 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 67passed_in7.16s; source-free_CLI_dry_run_passed.
-  broader_unit_run: 1863passed_1failed_in291.56s; sole_failure_was_obsolete600line_cap_on_the_source_register.
-  instruction_fix: Removed_only_that_size_assertion; source_identity_license_split_and_tamper_guards_retained;10focused_checks_passed_after_removal.
-  evidence_integrity: 376records_732local_artifacts_verified_zero_missing.
+  focused_experiment_checks: 70passed_in7.54s; source-free_CLI_dry_run_passed.
+  broader_unit_history: Earlier1863passed_and_obsolete_source_register_line_cap_failed;that_cap_was_removed_and10focused_checks_passed.
+  evidence_integrity: 378records_734local_artifacts_verified_zero_missing;10startup_and_source_boundary_checks_also_passed.
+
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Whole-node current/lagged-information access decomposition with the stronger fixed ensemble.
-  - Explicit access and finite-hop work accounting before any low-cost or radio claim.
-  - Shared-model and slow-state interventions after legal-local opportunity is established.
+  - Fixed-history subset opportunity and receiver-state mismatch diagnosis.
+  - Selection-aware reconstruction if genuine action opportunity remains.
+  - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Add a cyclic reserved-slot ablation to current and lagged local ranking. Run one paired
-  matrix against unchanged coverage,uniform and static controls; verify age bounds and
-  common-unreported errors. Keep all sensing/arbitration costs. No new threshold sweep or
-  lower-cost claim; self-review the result and continue the full distributed-role objective.
+  Implement the fixed-history sampled subset evaluator and scalar-vs-batched tests. Freeze
+  its one config,run the bounded286/66subset diagnostic on consumed phases,and quantify
+  opportunity versus local/receiver information loss. Keep hindsight outputs separate from
+  causal teachers and learning targets; self-review,research as needed,and continue the full goal.

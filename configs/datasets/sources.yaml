@@ -1,4 +1,22 @@
 research_sources:
+  vasconcelos_mitra_data_driven_scheduling_2019:
+    title: Data-driven sensor scheduling for remote estimation in wireless networks
+    url: https://arxiv.org/pdf/1912.02411
+    verified: "2026-09-08"
+    source_status: author_preprint_v1_sectionsI_II_andIV_read_not_asserted_final_publication
+    supported_claim: The scheduler observes all current measurements in equation3; broadcast conditional estimation depends on the scheduling event in equation47 and can be nonlinear even with Gaussian observations.
+    consequence: Separate full-action-space opportunity from legal-local priority quality and scheduler-decoder signaling; do not relabel a centralized current-data oracle as distributed evidence.
+    limitation: Its one-selected-variable static_IID setting and affine_decoder_CCP do not establish optimality for our temporal_K3_vector_bank; no theorem or algorithm is imported as a deployment guarantee.
+    search_scope: Local_current_priority_loses_strong_coverage_after_age_guard__task_specific_value_redundancy_and_selector_decoder_coupling.
+  soleymani_baras_hirche_voi_quantification:
+    title: Value of Information in Feedback Control, Quantification
+    url: https://arxiv.org/pdf/1812.07534
+    doi: 10.1109/TAC.2021.3113472
+    verified: "2026-09-08"
+    source_status: author_preprint_estimation_mismatch_definition_propositions1_2_and_theorem1_read_TUM_metadata_checked
+    supported_claim: Theorem1 expresses VoI using encoder-controller estimate mismatch and future cost; proposition2 conditions the receiver belief on non-transmission.
+    consequence: Diagnose own-last-report_forecast versus actual_receiver_belief mismatch under a fixed history; account for receiver-state dissemination rather than making that state free to a local node.
+    limitation: Finite-horizon_GaussMarkov_feedback_control is not native grouped field reconstruction; its optimality and approximation bounds do not transfer to our heuristic.
   yao_vehtari_simpson_gelman_stacking_2018:
     title: Using Stacking to Average Bayesian Predictive Distributions
     url: https://sites.stat.columbia.edu/gelman/research/published/stacking.pdf
