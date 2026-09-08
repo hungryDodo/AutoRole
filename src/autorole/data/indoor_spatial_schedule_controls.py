@@ -50,7 +50,7 @@ def error_age_index(fields: list[FieldModel], *, maximum_age: int) -> np.ndarray
 
 def covariance_schedule(steps: int, fields: list[FieldModel], *, count: int, policy: str) -> ActionTrace:
     if (not fields or steps < 3 or not 1 <= count < fields[0].node_count
-            or policy not in ('exact_covariance', 'age_error_index')
+            or policy not in ('exact_covariance', 'age_error_index', 'coverage_covariance')
             or any(m.node_count != fields[0].node_count for m in fields)):
         raise ValueError('invalid analytic schedule')
     nodes = fields[0].node_count
@@ -71,7 +71,9 @@ def covariance_schedule(steps: int, fields: list[FieldModel], *, count: int, pol
     noise = [m.measurement_variance for m in fields]
     for step in range(1, steps):
         covariance = [m.predict_covariance(c, diagonal=False) for c, m in zip(covariance, fields, strict=True)]
-        selected = subsets[int(np.argmax(posterior_reductions(covariance, noise, subsets)))]
+        candidates = (subsets[np.any(subsets == (step - 1) % nodes, axis=1)]
+                      if policy == 'coverage_covariance' else subsets)
+        selected = candidates[int(np.argmax(posterior_reductions(covariance, noise, candidates)))]
         actions[step, selected] = True
         for index, (c, r) in enumerate(zip(covariance, noise, strict=True)):
             innovation = c[np.ix_(selected, selected)] + np.diag(r[selected])

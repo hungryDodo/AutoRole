@@ -90,7 +90,7 @@ current_experiment:
     No age/period tuning and no claim of robust theory or slow-role necessity from a guard.
   maximum_pilot_cost: Model-only128step cost pilot then one paired matrix at most10 CPU minutes.
   next_step: Add explicit cyclic-slot scheduler and tests, diagnose train-only residual lag, then execute fixed coverage contrasts.
-  design: Inline here until the focused coverage-control config is implemented.
+  design: configs/tasks/indoor_spatial_coverage_control.yaml
   parent_design: configs/tasks/indoor_spatial_innovation_covariance.yaml
   source_research: >-
     Asghar/Jawaid/Smith Automatica2017 distinguishes uniform detectability from greedy cost.

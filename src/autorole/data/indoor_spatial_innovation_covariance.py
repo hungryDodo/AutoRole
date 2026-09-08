@@ -54,7 +54,8 @@ def risk_summary(loss, posterior, actions, measurement_variance) -> dict:
     return row
 
 
-def run_innovation(fit_native, replication_native, empirical, bridge, attribution, config) -> dict:
+def prepare_fields(fit_native, replication_native, empirical, bridge, config):
+    """Reuse exact train fits and split boundaries for covariance/coverage attribution."""
     names = config['channels']
     covariances = [np.asarray(empirical['channels'][n]['models']['empirical']['fit']['covariance']) for n in names]
     models, splits, scales, fit_rows = {}, {}, {}, {}
@@ -78,6 +79,13 @@ def run_innovation(fit_native, replication_native, empirical, bridge, attributio
             'minimum_eigenvalue': float(np.linalg.eigvalsh(model.process_covariance).min()),
             'max_diagonal_difference_from_legacy': float(np.max(np.abs(np.diag(model.process_covariance - base.process_covariance))))}
             for variant, model in models[name].items()}
+    return models, splits, scales, fit_rows, covariances
+
+
+def run_innovation(fit_native, replication_native, empirical, bridge, attribution, config) -> dict:
+    names = config['channels']
+    models, splits, scales, fit_rows, covariances = prepare_fields(
+        fit_native, replication_native, empirical, bridge, config)
     pilot = {}
     for variant in ('legacy', 'empirical'):
         started = time.perf_counter()

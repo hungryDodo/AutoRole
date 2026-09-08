@@ -17,6 +17,7 @@ CONFIG = ROOT / 'configs/tasks/indoor_spatial_grouped_causal_bridge.yaml'
 REFRESH_CONFIG = ROOT / 'configs/tasks/indoor_spatial_bounded_refresh.yaml'
 ATTRIBUTION_CONFIG = ROOT / 'configs/tasks/indoor_spatial_refresh_attribution.yaml'
 INNOVATION_CONFIG = ROOT / 'configs/tasks/indoor_spatial_innovation_covariance.yaml'
+COVERAGE_CONFIG = ROOT / 'configs/tasks/indoor_spatial_coverage_control.yaml'
 
 
 def main() -> int:
@@ -26,16 +27,19 @@ def main() -> int:
     mode.add_argument('--refresh', action='store_true', help='run the declared bounded refresh successor')
     mode.add_argument('--attribution', action='store_true', help='run strong analytic and identity controls')
     mode.add_argument('--innovation', action='store_true', help='isolate fixed innovation covariance treatment')
+    mode.add_argument('--coverage', action='store_true', help='test cyclic coverage and diagnose native residuals')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
-    successor = args.refresh or args.attribution or args.innovation
-    config_path = (INNOVATION_CONFIG if args.innovation else ATTRIBUTION_CONFIG if args.attribution
+    successor = args.refresh or args.attribution or args.innovation or args.coverage
+    risk_family = args.innovation or args.coverage
+    config_path = (COVERAGE_CONFIG if args.coverage else INNOVATION_CONFIG if args.innovation else ATTRIBUTION_CONFIG if args.attribution
                    else REFRESH_CONFIG if args.refresh else CONFIG)
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
-    expected_schedules = (['old_static', 'refresh', 'exact_legacy', 'exact_empirical'] if args.innovation
+    expected_schedules = (['refresh', 'exact_legacy', 'exact_empirical', 'age_error_index', 'coverage_legacy', 'coverage_empirical'] if args.coverage
+                          else ['old_static', 'refresh', 'exact_legacy', 'exact_empirical'] if args.innovation
                           else ['old_static', 'refresh', 'nested_refresh', 'fixed_new_anchors', 'exact_covariance', 'age_error_index']
                           if args.attribution else ['static', 'rotating', 'bounded_refresh'] if args.refresh else ['static', 'rotating'])
     if (config['campaigns'] != ['Sample00', 'Sample01'] or config['held_opened'] is not False
@@ -43,8 +47,8 @@ def main() -> int:
             or config['reports_per_step'] != 3
             or config['schedules'] != expected_schedules
             or (successor and config['refresh_anchor_count'] != 2)
-            or config['decoders'] != (['full_received'] if args.innovation else ['instantaneous', 'diagonal_received', 'full_received'])
-            or (args.innovation and config['innovation_variants'] != ['legacy', 'empirical', 'diagonal'])):
+            or config['decoders'] != (['full_received'] if risk_family else ['instantaneous', 'diagonal_received', 'full_received'])
+            or (risk_family and config['innovation_variants'] != (['legacy', 'empirical'] if args.coverage else ['legacy', 'empirical', 'diagonal']))):
         raise ValueError('only the declared consumed paired source and matrix are supported')
     if not args.actual:
         print(json.dumps({'ready': True, 'opens_source': False, 'writes_output': False,
@@ -87,6 +91,14 @@ def main() -> int:
         attribution_parent = json.loads(attribution_bytes)
         if hashlib.sha256((ROOT / config['attribution_config']).read_bytes()).hexdigest() != attribution_parent['provenance']['config_sha256']:
             raise ValueError('retained attribution configuration changed')
+    innovation_parent = None
+    if args.coverage:
+        innovation_bytes = (ROOT / config['innovation_result']).read_bytes()
+        if hashlib.sha256(innovation_bytes).hexdigest() != config['innovation_result_sha256']:
+            raise ValueError('retained innovation result changed')
+        innovation_parent = json.loads(innovation_bytes)
+        if hashlib.sha256((ROOT / config['innovation_config']).read_bytes()).hexdigest() != innovation_parent['provenance']['config_sha256']:
+            raise ValueError('retained innovation configuration changed')
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     status = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True)
     started = time.perf_counter()
@@ -100,7 +112,10 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if args.innovation:
+    if args.coverage:
+        from autorole.data.indoor_spatial_coverage_control import run_coverage
+        result = run_coverage(fit_values, replication_values, parent, bridge_parent, innovation_parent, config)
+    elif args.innovation:
         from autorole.data.indoor_spatial_innovation_covariance import run_innovation
         result = run_innovation(fit_values, replication_values, parent, bridge_parent, attribution_parent, config)
     elif args.attribution:

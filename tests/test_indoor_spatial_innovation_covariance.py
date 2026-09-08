@@ -119,6 +119,29 @@ def test_small_factorial_replays_parent_and_rejects_changed_parent():
     assert len(result['phases']['replication']['contrasts']) == 11
     assert result['held_opened'] is False
     assert len({row['work']['steady_reports'] for row in result['phases']['replication']['arms'].values()}) == 1
+    from autorole.data.indoor_spatial_coverage_control import run_coverage
+    coverage = run_coverage(native, rep, parent, bridge, {'result': result}, config)
+    assert coverage['parents_actions_losses_and_risks_reproduced_exactly']
+    assert len(coverage['phases']['replication']['arms']) == 6
+    for name, row in coverage['phases']['replication']['arms'].items():
+        if name.startswith('coverage_'):
+            assert max(row['maximum_unreported_age_by_node']) <= 6
     attribution['result']['phases']['selection']['arms']['old_static']['action_sha256'] = 'changed'
     with pytest.raises(ValueError, match='replay differs'):
         run_innovation(native, rep, parent, bridge, attribution, config)
+
+
+def test_offline_residual_audit_distinguishes_white_and_colored_noise():
+    from autorole.data.indoor_spatial_coverage_control import residual_audit
+    from autorole.data.indoor_spatial_patterns_reporting import FieldModel
+    rng = np.random.default_rng(8)
+    white = rng.normal(size=(10000, 5))
+    model = FieldModel(np.zeros(5), np.zeros(5), np.eye(5), np.eye(5), np.ones(5) * 1e-5)
+    colored = white.copy()
+    for t in range(1, len(colored)):
+        colored[t] += .8 * colored[t - 1]
+    a, b = residual_audit(white, model), residual_audit(colored, model)
+    assert max(abs(x) for x in a['lags']['1']['self_correlation']) < .03
+    assert min(b['lags']['1']['self_correlation']) > .75
+    with pytest.raises(ValueError):
+        residual_audit(white[:5], model)

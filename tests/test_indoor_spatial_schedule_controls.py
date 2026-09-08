@@ -32,7 +32,7 @@ def test_batch_posterior_reduction_matches_scalar_schur_for_every_subset() -> No
     np.testing.assert_allclose(reductions, expected, atol=1e-12)
 
 
-@pytest.mark.parametrize('policy', ['exact_covariance', 'age_error_index'])
+@pytest.mark.parametrize('policy', ['exact_covariance', 'age_error_index', 'coverage_covariance'])
 def test_model_only_schedules_have_exact_budget_and_prefix_causality(policy) -> None:
     first = covariance_schedule(30, fields(), count=3, policy=policy)
     longer = covariance_schedule(45, fields(), count=3, policy=policy)
@@ -40,6 +40,28 @@ def test_model_only_schedules_have_exact_budget_and_prefix_causality(policy) -> 
     assert first.actions[0].all()
     assert np.all(first.actions[1:].sum(axis=1) == 3)
     assert first.actions.shape[1] == 5
+
+
+def test_coverage_constraint_is_exact_conditional_choice_and_bounds_age():
+    models = fields()
+    trace = covariance_schedule(45, models, count=3, policy='coverage_covariance')
+    covariance = [m.initial_covariance.copy() for m in models]
+    age = np.zeros(5, dtype=int)
+    for step, mask in enumerate(trace.actions[1:], 1):
+        reserve = (step - 1) % 5
+        assert mask[reserve]
+        age += 1
+        age[mask] = 0
+        assert age.max() <= 4
+        covariance = [m.predict_covariance(p, diagonal=False) for m, p in zip(models, covariance)]
+        subsets = np.asarray([s for s in combinations(range(5), 3) if reserve in s])
+        scores = posterior_reductions(covariance, [m.measurement_variance for m in models], subsets)
+        selected = subsets[np.argmax(scores)]
+        np.testing.assert_array_equal(np.flatnonzero(mask), selected)
+        for i, (p, m) in enumerate(zip(covariance, models)):
+            covariance[i] = p - p[:, selected] @ np.linalg.solve(
+                p[np.ix_(selected, selected)] + np.diag(m.measurement_variance[selected]), p[selected])
+            covariance[i] = (covariance[i] + covariance[i].T) / 2
 
 
 def test_error_age_index_matches_explicit_geometric_penalty_sum() -> None:
