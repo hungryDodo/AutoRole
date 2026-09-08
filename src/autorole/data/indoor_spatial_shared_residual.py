@@ -19,8 +19,14 @@ from autorole.data.indoor_spatial_refresh_attribution import _contrast
 from autorole.data.indoor_spatial_schedule_controls import _trace, covariance_schedule
 
 
-def received_features(values, banks, actions):
-    """Build pre-receipt history and masked current innovations; no hidden input."""
+def received_features(values, banks, actions, *, reporter_copy='state_and_output'):
+    """Build causal features; optionally keep posterior means for recurrence.
+
+    ``output_only`` copies actual reporter measurements into output, not latent
+    state. Last-received features still represent actual receipts in both modes.
+    """
+    if reporter_copy not in ('state_and_output', 'output_only'):
+        raise ValueError('reporter_copy must be state_and_output or output_only')
     x, mask = np.asarray(values), np.asarray(actions)
     if (x.ndim != 3 or mask.shape != x.shape[:2] or mask.dtype != bool
             or len(x) < 3 or not mask[0].all() or not mask[1:].any(axis=1).all()
@@ -50,7 +56,8 @@ def received_features(values, banks, actions):
             for e, model in enumerate(bank):
                 state[c][e], covariance[c][e] = _kalman_update(state[c][e], covariance[c][e], selected,
                     x[step, selected, c], model.measurement_variance[selected])
-                state[c][e][selected] = x[step, selected, c]
+                if reporter_copy == 'state_and_output':
+                    state[c][e][selected] = x[step, selected, c]
         pred = np.asarray(state).mean(axis=1).T
         pred[selected] = x[step, selected]
         predictions.append(pred)

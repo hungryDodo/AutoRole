@@ -216,6 +216,7 @@ def adaptive_received(
     *,
     mode: str = 'fixed',
     gamma: float = 1.0 / 288,
+    reporter_copy: str = 'state_and_output',
 ) -> dict:
     """Decode a received stream while adapting only the next RW covariance.
 
@@ -227,7 +228,10 @@ def adaptive_received(
     ``fixed`` leaves process covariance untouched.  The returned ``base`` follows
     :func:`received_features`: reporters are copied exactly after Kalman
     assimilation, while the posterior covariance remains the Kalman update's
-    unmodified covariance approximation.
+    unmodified covariance approximation. Opt-in ``reporter_copy='output_only'``
+    instead retains the noisy posterior mean for recurrence and copies actual
+    measurements only into the returned output. This does not fit a new noise
+    model or establish which convention is more useful on native data.
     """
     source = np.asarray(values, dtype=np.float64)
     mask = np.asarray(actions)
@@ -238,6 +242,8 @@ def adaptive_received(
         raise ValueError('invalid received covariance stream')
     if mode not in ('fixed', 'variance_only', 'full', 'exchangeable'):
         raise ValueError('mode must be fixed, variance_only, full, or exchangeable')
+    if reporter_copy not in ('state_and_output', 'output_only'):
+        raise ValueError('reporter_copy must be state_and_output or output_only')
     if not np.isscalar(gamma) or not np.isfinite(gamma) or not 0.0 <= float(gamma) <= 1.0:
         raise ValueError('gamma must be finite and in [0, 1]')
     rate = float(gamma)
@@ -274,9 +280,12 @@ def adaptive_received(
 
             state[channel], covariance[channel] = _kalman_update(predicted_state, predicted_covariance, chosen,
                 source[step, chosen, channel], model.measurement_variance[chosen])
-            # This reporter copy is intentionally not propagated into covariance.
-            state[channel][chosen] = source[step, chosen, channel]
+            # Legacy recurrence intentionally overwrites the noisy posterior mean.
+            # The alternative keeps mean/P consistent, while output remains exact.
+            if reporter_copy == 'state_and_output':
+                state[channel][chosen] = source[step, chosen, channel]
             base[step - 1, :, channel] = state[channel]
+            base[step - 1, chosen, channel] = source[step, chosen, channel]
 
             old = process[channel]
             if mode == 'fixed' or rate == 0:
@@ -293,6 +302,7 @@ def adaptive_received(
 
     return _freeze_result({'base': base, 'q_history': q_history, 'innovation': innovations,
         'mask': mask[1:].copy(), 'diagnostics': {'mode': mode, 'gamma': rate,
+            **({'reporter_copy': reporter_copy} if reporter_copy == 'output_only' else {}),
             'innovation_condition_number': conditions, 'conditional_moment_trace': moment_trace,
             'process_trace_update': update_trace}})
 

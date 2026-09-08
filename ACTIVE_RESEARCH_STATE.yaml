@@ -3,7 +3,7 @@ updated_at: "2026-09-08"
 status: ACTIVE
 phase: P1R_LATENT_REPORTER_FEEDBACK_CONSISTENCY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: e314af7
+head_at_state_update: 6b5a8c1
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -78,7 +78,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-latent-reporter-feedback-v1
-  stage: SEMANTIC_ORACLE_AND_BACKCOMPAT_IMPLEMENTATION
+  stage: SEMANTIC_ORACLE_PASSED__PREDECLARE_NATIVE_PAIRED_COMPARISON
   config: To_be_predeclared_before_native_run_after_semantic_checks.
   hypothesis: Output_only_reporter_copy_keeps_latent_mean_and_covariance_consistent_under_assumed_noisy_model.
   information_set: Same_received_values_R_Q_gamma_and_causal_cuts;no_hidden_future_or_held_values.
@@ -94,7 +94,7 @@ current_experiment:
     pair schedules/rosters;report fixed and strongbank gaps,all channels and both seeds.
     Correct assumed-model semantics does not prove native usefulness;retain null/negative effects.
   maximum_pilot_cost: Sourcefree_tests_first;native_CPU1_projection_to_be_bounded_before_evaluation;no_sweep.
-  next_step: Add_explicit_optional_output_only_mode_to_adaptive_received_and_received_features;focused_tests.
+  next_step: Predeclare_copy_convention_matrix_with_identical_masks_R_Q_metrics_and_strongbank;pilot_cost_before_native_run.
   method_boundary: Exact_posterior_under_assumed_linear_Gaussian_model_not_proof_native_noise_is_correct.
   deployment_boundary: Dense_centralized_N13_diagnostic;no_local_int8_radio_energy_or_role_necessity_claim.
 
@@ -122,7 +122,9 @@ evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
   focused_experiment_checks: 68passed_in5.11s;projection_causality_marginals_permutation_control_replay_sourcegate_and_cost_abort.
-  evidence_integrity: 401records_349configs_757local_artifacts_verified;10_index_hygiene_checks_passed_in2.93s.
+  evidence_integrity: 401records_349config_identifiers_757local_artifacts_verified;10_index_hygiene_checks_passed_in2.93s.
+  provenance_gap: Weekly_collection_found3_Aug31_historical_configs_unrecoverable_in_reachable_Git;raw_results_preserved;config_count_is_not_recovery_proof.
+  latent_copy_checks: 59passed_in8.92s;independent_two_node_posterior_oracle_received_only_prefix_reporter_exactness_and_legacy_controls.
   observed_fix: Root_negative_rho_nonperfect_variance_test_exposed_sqrt_square_roundoff;projection_now_restores_diagonal_exactly.
   design_review: Exact_exchangeable_projection_avoids_rank_ties_and_quality_selected_rank;parent_controls_must_replay.
   researchops: Native_skill_workflow_and_hardware_boundaries_preserved;harness_checkpoint_committed06fc282.
@@ -136,6 +138,8 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Implement optional output-only reporter copy and independent two-step posterior tests;
-  validate legacy replay before declaring native successor. Complete the parallel weekly
-  evidence ZIP from indexed cutoff401;do not open Sample02-05 or EPA2024.
+  Predeclare bounded native output-only versus legacy copy comparison with matched fixed,
+  variance-only,fullQ,exchangeable and strongbank controls on retained pair-balanced rosters.
+  Semantic oracle passed;native benefit remains untested. Weekly evidence ZIP completed at
+  root from cutoff401 (198 weekly records),CRC and paths verified;resume main research.
+  Do not open Sample02-05 or EPA2024.

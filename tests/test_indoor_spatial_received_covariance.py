@@ -214,3 +214,53 @@ def test_exchangeable_arm_has_preprojection_blend_marginals_and_equal_correlatio
         off_diagonal = correlation[~np.eye(len(q), dtype=bool)]
         np.testing.assert_allclose(off_diagonal, off_diagonal[0], atol=1e-12, rtol=1e-12)
         assert np.linalg.eigvalsh(q).min() >= -1e-10
+
+
+def test_output_only_copy_matches_independent_two_node_gaussian_recurrence():
+    model = LinearFieldModel(np.zeros(2), np.eye(2), np.eye(2), np.eye(2), np.ones(2), True)
+    values = np.array([[[0.], [0.]], [[3.], [99.]], [[99.], [6.]], [[4.], [99.]]])
+    actions = np.array([[True, True], [True, False], [False, True], [True, False]])
+    result = adaptive_received(values, [model], actions, mode='fixed', reporter_copy='output_only')
+    assert result['diagnostics']['reporter_copy'] == 'output_only'
+    # At t1 P-=2,R=1: posterior node0=2; t2 node1 P-=3 gives posterior=4.5.
+    # Output copies observations, but recurrence must retain these posterior means.
+    expected = np.array([[[3.], [0.]], [[2.], [6.]], [[4.], [4.5]]])
+    np.testing.assert_allclose(result['base'], expected, atol=1e-14, rtol=0)
+    assert result['innovation'][2, 0, 0] == pytest.approx(2.)
+    bank = received_features(values, [(model,)], actions, reporter_copy='output_only')
+    np.testing.assert_array_equal(bank['base'], result['base'])
+    assert bank['node'][1, 0, 0] == 2.
+    assert bank['node'][1, 0, 1] == 3.  # last actual receipt remains a separate feature
+    corrupted = values.copy()
+    corrupted[~actions] += 10000
+    other = received_features(corrupted, [(model,)], actions, reporter_copy='output_only')
+    for key in bank:
+        np.testing.assert_array_equal(bank[key], other[key])
+    prefix = received_features(values[:3], [(model,)], actions[:3], reporter_copy='output_only')
+    for key in bank:
+        np.testing.assert_array_equal(prefix[key], bank[key][:2])
+    with pytest.raises(ValueError, match='reporter_copy'):
+        received_features(values, [(model,)], actions, reporter_copy='unknown')
+    legacy = adaptive_received(values, [model], actions, mode='fixed')
+    np.testing.assert_array_equal(legacy['base'][:, :, 0], [[3., 0.], [3., 6.], [4., 6.]])
+    for mode in ('variance_only', 'full', 'exchangeable'):
+        zero = adaptive_received(values, [model], actions, mode=mode, gamma=0, reporter_copy='output_only')
+        np.testing.assert_array_equal(zero['base'], result['base'])
+
+
+@pytest.mark.parametrize('mode', ['fixed', 'variance_only', 'full', 'exchangeable'])
+def test_output_only_copy_retains_received_and_future_boundary(mode):
+    values, actions = _stream(channels=1)
+    model = _model()
+    result = adaptive_received(values, [model], actions, mode=mode, reporter_copy='output_only')
+    hidden = values.copy()
+    hidden[~actions] = np.nan
+    other = adaptive_received(hidden, [model], actions, mode=mode, reporter_copy='output_only')
+    np.testing.assert_array_equal(result['base'], other['base'])
+    np.testing.assert_array_equal(result['q_history'], other['q_history'])
+    np.testing.assert_array_equal(result['base'][actions[1:]], values[1:][actions[1:]])
+    prefix = adaptive_received(values[:9], [model], actions[:9], mode=mode, reporter_copy='output_only')
+    np.testing.assert_array_equal(prefix['base'], result['base'][:8])
+    np.testing.assert_array_equal(prefix['q_history'], result['q_history'][:9])
+    with pytest.raises(ValueError, match='reporter_copy'):
+        adaptive_received(values, [model], actions, mode=mode, reporter_copy='silent_change')
