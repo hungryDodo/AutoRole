@@ -89,7 +89,7 @@ current_experiment:
     channel failures. A fixed unit-root model is allowed; unstable learnedVAR fits remain rejected.
   maximum_pilot_cost: Semantic identity/shift-invariance tests then one paired matrix at most10 CPU minutes.
   next_step: Add explicit identity-transition mode, test shift equivariance and unchanged received-only information, then execute.
-  design: Inline here until the random-walk config is implemented.
+  design: configs/tasks/indoor_spatial_random_walk.yaml
   parent_design: configs/tasks/indoor_spatial_coverage_control.yaml
   source_research: >-
     Ramakanth/Tripathi/Modiano equation2 is a correlated Gaussian random walk with A=I.

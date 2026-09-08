@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from autorole.data.indoor_spatial_crossnode_dynamics import LinearFieldModel, fit_crossnode_model, run_dynamics
+from autorole.data.indoor_spatial_crossnode_dynamics import LinearFieldModel, fit_crossnode_model, fit_random_walk_model, run_dynamics
 from autorole.data.indoor_spatial_patterns_reporting import FieldModel, decode_action_trace, fit_field_model
 from autorole.data.indoor_spatial_grouped_causal_bridge import grouped_schedules
 
@@ -76,7 +76,8 @@ def test_rank_deficient_and_unstable_fits_are_rejected_without_clipping():
         LinearFieldModel(np.zeros(3), np.eye(3) * 1.01, np.eye(3), np.eye(3), np.ones(3))
 
 
-def test_small_paired_dynamics_matrix_reproduces_parent_and_preserves_work():
+@pytest.mark.parametrize('dynamic_model', ['full_var1', 'fixed_random_walk'])
+def test_small_paired_dynamics_matrix_reproduces_parent_and_preserves_work(dynamic_model):
     import json
     from autorole.data.indoor_spatial_bounded_refresh import refresh_trace
     from autorole.data.indoor_spatial_grouped_causal_bridge import _summary, run_bridge
@@ -94,7 +95,7 @@ def test_small_paired_dynamics_matrix_reproduces_parent_and_preserves_work():
     empirical = {'channels': {n: {'train_mean': native[n][:200].mean(axis=0).tolist(),
         'train_scale': native[n][:200].std(axis=0).tolist(),
         'models': {'empirical': {'fit': {'covariance': covariance.tolist()}}}} for n in names}}
-    config = {'channels': names, 'rows_per_bin': 1, 'reports_per_step': 3, 'temporal_shrinkage': .15,
+    config = {'dynamic_model': dynamic_model, 'channels': names, 'rows_per_bin': 1, 'reports_per_step': 3, 'temporal_shrinkage': .15,
               'day_block_steps': 10, 'block_days': [1, 3], 'bootstrap_samples': 20, 'bootstrap_seed': 8,
               'maximum_decoder_projection_seconds': 300, 'bytes_per_channel': 4, 'packet_overhead_bytes': 9}
     bridge = {'result': run_bridge(native, rep, empirical, config)}
@@ -129,3 +130,29 @@ def test_small_paired_dynamics_matrix_reproduces_parent_and_preserves_work():
     coverage['result']['phases']['selection']['arms']['refresh']['action_sha256'] = 'changed'
     with pytest.raises(ValueError, match='replay differs'):
         run_dynamics(native, rep, empirical, bridge, coverage, config)
+
+
+def test_random_walk_is_explicit_identity_not_relaxed_VAR_stability():
+    rng = np.random.default_rng(42)
+    train = np.cumsum(rng.normal(size=(300, 5)), axis=0)
+    base = fit_field_model(train)
+    model, audit = fit_random_walk_model(train, base)
+    assert audit['accepted'] and audit['transition_fitted'] is False
+    np.testing.assert_array_equal(model.transition, np.eye(5))
+    x = rng.normal(size=(10, 5))
+    np.testing.assert_array_equal(model.predict_mean(x), x)
+    np.testing.assert_allclose(model.predict_covariance(np.eye(5), diagonal=False), np.eye(5) + model.process_covariance)
+    with pytest.raises(ValueError):
+        LinearFieldModel(base.mean, np.eye(5) * 1.01, base.initial_covariance,
+                         model.process_covariance, base.measurement_variance, fixed_random_walk=True)
+    with pytest.raises(ValueError):
+        LinearFieldModel(base.mean, np.eye(5), base.initial_covariance,
+                         model.process_covariance, base.measurement_variance)
+    trace = grouped_schedules(30, [base.initial_covariance], count=3)[0]['rotating']
+    source = rng.normal(size=(30, 5))
+    offset = np.arange(5) * 8
+    kwargs = dict(block_steps=10, retain_squared_error=True, retain_posterior_variance=True)
+    a = decode_action_trace(source, model, trace, 'full_received', **kwargs)
+    b = decode_action_trace(source + offset, model, trace, 'full_received', **kwargs)
+    np.testing.assert_allclose(a.squared_error, b.squared_error, atol=1e-11)
+    np.testing.assert_array_equal(a.posterior_variance, b.posterior_variance)
