@@ -3,7 +3,7 @@ updated_at: "2026-09-08"
 status: ACTIVE
 phase: P1R_PORTABLE_SPATIAL_REPRESENTATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 96f321b
+head_at_state_update: 3c56764
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,11 +25,19 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: RECEIVED_AR2_ADAPTATION_FAILS_REPLICATION_GATE__TEST_TEMPORAL_OBSERVATION_SUPPORT
-  evidence_id: autorole-p1r-indoor-spatial-temporal-adaptation-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_temporal_adaptation_v1.json
-  execution_commit: 88e0c06b24c05c7fc7d429d23c9fad2387870abc
-  matrix: N13K3_7arms_2rosters_2consumedphases;99.70017sCPU1_projection93.98469s;all5parentcontrols_exact.
+  status: BURST_EXPOSES_HISTORY_BUT_STALENESS_HARMS_NET_QUALITY__TEST_OBSERVED_RESIDUAL_STATISTIC
+  evidence_id: autorole-p1r-indoor-spatial-temporal-burst-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_temporal_burst_v1.json
+  execution_commit: 3c56764157986f544f585fd0f6bc8e071804f464
+  matrix: N13K3_5arms_2schedules_2rosters_2consumedphases;146.71073sCPU1_projection141.32620s;20_interleaved_complete_daily_prefixes_exact.
+  burst_findings:
+    - Withinburst_fulladapt_vs_refitQ_rep7.11948percent_and17.19634percent;first3dayCI_crosseszero_secondpositive;two_roster_gate_fails.
+    - Schedule_by_adaptation_interaction0.001002523_and0.004137204;CIs_minus0.002959077to0.004580084_and0.000872930to0.007799105;not_jointly_positive.
+    - Burst_vs_interleaved_fulladapt_rep_absolute_gain_minus0.006474678_andminus0.003434156;all5decoders_bothrosters_crossschedule3dayCIs_negative.
+    - FullQ_crossschedule_gain_minus0.007367941_andminus0.007005977;staleness_harm_exists_without_parameter_learning.
+    - Burstfulladapt_vs_burstbank_rep_minus7.31161percent_andminus2.09797percent;T_harm30.53098and21.31768percent_H_gain13.01419and13.33942percent.
+    - Burstfulladapt_loses21of26_and22of26_nodechannelcells_vsbank;aggregateH_gain_does_not_imply_broad_node_improvement.
+    - Selectionburst_vsbank28.71408and32.44623percent_positiveCIs_do_not_replace_replication_failures.
   adaptation_findings:
     - Full_adapt_vs_refitQ_rep4.91077percent_and3.10695percent;absoluteCIs_minus0.001125953to0.002490077_andminus0.001236820to0.001914895;both_crosszero.
     - Full_adapt_vs_strongbank_rep_minus18.65365percent_andminus21.30614percent;both3dayCIs_negative.
@@ -58,9 +66,10 @@ latest_decision:
     Spatial_process_covariance_structure_is_a_real_bottleneck_after_temporal_correction.
     Empirical_fullQ_closes_the_strongbank_gap_without_changing_shared_AR2_coefficients.
     Its_fixed_roster_N_by_N_parameters_are_not_portable;tested_coordinate_only_families
-    fail_joint_channel_gate. Correct_AR2_received_updates_still_fail_replication;
-    diagnose_temporal_observation_support_and_conditional_inference_bias_before
-    choosing_a_message_budgeted_shared_local_history_representation.
+    fail_joint_channel_gate. More_consecutive_reports_increase_statistic_support
+    but_staleness_harms_all_five_decoders_in_replication;keep_interleaved_performance_reference.
+    Test_direct_observed_residual_moment_vs_latent_conditioning_on_identical_burst_actions
+    before_designing_budgeted_local_history_summaries;do_not_assume_burst_is_a_good_policy.
   interpretation: >-
     Residual whiteness already failed as a task-quality proxy in the earlier fullVAR test.
     Preserve tiny latent-copy positives and fullbank harm;no global default switch.
@@ -83,9 +92,9 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Burst_temporal_coverage_improves_shared_process_learning_at_matched_sensing_and_pair_counts.
-    smallest_test: Interleaved_vs_fourstep_burst;104step_common_cycles;5matched_decoders_2rosters_2consumedphases.
-    consequence: Measure_schedule_by_adaptation_interaction_and_fullQ_staleness_control;not_a_pure_age_matched_comparison.
+    hypothesis: Direct_observed_AR2_residual_moments_reduce_bias_from_latent_conditioning_under_misspecified_dynamics.
+    smallest_test: Same_burst_actions_and_initialQ;add_only_observed_four_level_statistic_arm;five_parent_controls_exact.
+    consequence: No_sensing_budget_increase_or_gamma_tuning;compare_against_interleaved_bank_before_net_quality_claim.
   - rank: 2
     hypothesis: Causal_local_history_is_needed_to_identify_node_variance_and_shared_dynamic_factors.
     smallest_test: If_geometry_fails_test_shared_history_descriptors_or_received_AR2_state_updates_with_explicit_information_cost.
@@ -96,18 +105,19 @@ ranked_hypotheses:
     consequence: Rank_structure_is_not_evidence_of_permanent_clusters_or_slow_role_necessity.
 
 current_experiment:
-  id: indoor-spatial-temporal-burst-v1
-  stage: MATCHED_REPLAY_IMPLEMENTED__FOCUSED_VALIDATION_AND_COST_PILOT
-  config: configs/tasks/indoor_spatial_temporal_burst.yaml
-  hypothesis: Temporally_grouped_reports_help_shared_AR2_process_updates_at_fixed_total_node_and_pair_counts.
+  id: indoor-spatial-observed-residual-v1
+  stage: VALIDATED_SEVEN_ARM_IMPLEMENTATION__READY_FOR_BOUNDED_NATIVE_DEVELOPMENT_RUN
+  config: configs/tasks/indoor_spatial_observed_residual.yaml
+  hypothesis: Received_observation_residual_statistic_is_more_useful_than_latent_process_moment_under_model_misspecification.
   information_set: Existing_Sample00_train_fits;bootstrap_all13;then_only_received_K3;no_unreported_history_or_fullQ_initialization.
-  mechanism: Same_shared_update_rule_and_gamma;change_interleaved_triplets_to_fourstep_bursts;no_extra_sensing_or_current_unselected_values.
-  primary_metrics: Within_schedule_replication_fulladapt_vs_fixedrefitQ_3day_CIs;paired_schedule_by_adaptation_interaction;strongbank_fullQ_node_channel_failures.
-  matched_baselines: Five_decoders_shared_initialfits_P0_R;bothschedules_same104step_prefix_and_node_pair_byte_counts;age_changes_reported_explicitly.
-  decision_criterion: Positive_withinburst_gain_and_interaction_bothrosters_before_claiming_temporal_support_helps_learning;no_strongbank_claim_without_direct_CIs.
-  maximum_pilot_cost: CPU1;417step_sourcefree_all5arms_2schedules_2rosters_projection_under240seconds;no_sweep.
-  next_step: Validate_and_commit_then_run_sourcefree_cost_pilot_and_matched_native_replay;no_new_held_outcomes.
-  method_boundary: Constant_step_conditional_moment_adaptation_not_exact_fullhistory_EM;R_proxy_fixed;consumed_development_only.
+  mechanism: Four_actually_received_levels_make_raw_AR2_residual;Gaussian_missingvector_completion;only_nextstep_Q_update;no_supported_residual_means_no_update.
+  primary_metrics: Withinburst_direct_vs_supportgated_latent_replication3dayCIs_bothrosters;oldfulladapt_refitQ_and_interleaved_bank_crosschecks.
+  matched_baselines: Five_parent_burst_decoders_exact;supportgated_latent_and_direct_share_supported_nodes_updateclock_initialfits_Q_P0_R_gamma_and_actions;all_received_nodes_assimilated.
+  decision_criterion: Positive_direct_vs_supportgated_latent_lower_bounds_bothrosters_before_statistic_improvement_claim;net_quality_requires_strong_interleaved_reference_not_only_weakened_burst_control.
+  maximum_pilot_cost: CPU1;417step_sourcefree_all7arms_2rosters_projection_under180seconds;no_sweep.
+  preexecution_review: Sixarm_draft_confounded_statistic_with_update_frequency;added_same_support_clock_latent_control_before_any_native_run;no_outcomes_used_to_change_design.
+  next_step: Commit_validated_code_then_run_recorded_CPU1_sourcefree_cost_gate_and_native_panel_once;register_and_interpret_results.
+  method_boundary: Observed_residual_includes_measurement_and_model_error_not_true_process_noise;constant_step_not_exact_EM;Gaussian_closure_not_fidelity_evidence.
   deployment_boundary: Dense_central_receiver_learning_not_shared_local_int8_or_slow_role_evidence;message_budgeted_local_descriptors_if_receiver_identifiability_fails.
 
 source_boundaries:
@@ -120,6 +130,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-temporal-burst-v1-20260908
   - autorole-p1r-indoor-spatial-temporal-adaptation-v1-20260908
   - autorole-p1r-indoor-spatial-geometry-moment-audit-v1-20260908
   - autorole-p1r-indoor-spatial-temporal-fullq-attribution-v1-20260908
@@ -142,10 +153,13 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
+  observed_panel_checks: Fresh84passed_in13.26s;fullnode_permutation_REDfix;hidden_future_cuts;matched_updateclock_jointGaussian_oracle;five_parent_burst_controls_exact_sourcefree;weighted_partialday_bootstrap_matches_perstep_reference;interleaved_reference_identity_and_cost_abort.
   burst_checks: 63passed_in8.19s;fivearm_subset_exact;104step_node_pair_counts;interaction_sign;frozen_complete_daily_prefix;sourcefree_cost_abort_and_no_source_readiness.
   burst_review: Independent_readonly_review_found_no_critical_budget_causal_cut_or_interaction_issue;age_distribution_is_not_matched.
   focused_experiment_checks: Fresh86passed_in8.67s;legacy_flag_compatibility_fullQ_isolation_exact_original_panel_replay_fit_mismatch_and_cost_abort_checks_pass.
-  evidence_integrity: Fresh_require_local_pass410records_358config_identifiers_766local_artifacts;zero_missing.
+  evidence_integrity: Fresh_requirelocal_check411records_359config_identifiers_767verified_local_artifacts;zero_missing.
+  observed_primitive_check: RED_fullselected_permutation_misassigned_all9_matrix_cells;scatter_to_canonical_nodes_fixed;8primitive_tests_pass_in_scoped30test_check.
+  burst_artifact_review: Independent_arithmetic_check_all20_prefixes_exact;interaction_matches_daily_sums;all5_crossschedule_replication_CIs_negative;not_independent_native_reproduction.
   checkpoint_checks: 91passed_in11.34s_including_schedule_reporting_temporal_and_index;diff_check_clean;startup_plus_state247lines.
   temporal_adaptation_checks: 71passed_in7.51s;independent_jointGaussian_oracle_future_hidden_cuts_gamma0_and_exact_fivearm_replay;cost_abort_and_readiness_no_source_checks.
   temporal_adaptation_review: Independent_readonly_review_found_no_critical_implementation_issue_in_projected_prior_HG_identity_nextstep_update_or_frozen_controls.
@@ -167,8 +181,10 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  After_focused_validation_and_research_only_commit_run
   OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_temporal_burst.py --allow-source-check.
-  Do_not_reexecute_adaptation_v1;preserve_four_untracked_packaging_files.
+  .venv/bin/python scripts/data/run_indoor_spatial_observed_residual.py --allow-source-check
+  after_research_only_checkpoint_commit;register_result_and_review_direct_vs_supportgated_latent
+  before_any_statistic_attribution_and_against_strong_interleaved_bank_before_net_quality_claim.
+  Do_not_reexecute_burst_v1_or_adaptation_v1.
+  Preserve_four_untracked_packaging_files_and_weekly_ZIPs.
   Do_not_open_Sample02-05_or_EPA2024;do_not_refit_on_consumed_replication_or_switch_global_decoder.

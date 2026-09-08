@@ -54,6 +54,31 @@ def test_adaptive_seven_arm_matrix_preserves_all_five_parent_controls():
         experiment._evaluate(*args, adaptive, q, selected_arms=('ar2_full_q', 'ar2_full_q'))
 
 
+def test_observed_arm_keeps_five_burst_controls_exact_and_requires_optin():
+    from autorole.data.indoor_spatial_temporal_burst import ARMS as burst_arms, _trimmed_burst_schedule
+    _, positions, common, bank, fits, _, config = _evaluate_inputs()
+    values = _series(105)
+    trace, _ = _trimmed_burst_schedule(len(values), 'pair_burst4_13')
+    config = {**config, 'temporal_fullq_attribution': True, 'temporal_adaptation': True}
+    q = {name: np.asarray(fits[name]['residual_second_moment']) for name in NAMES}
+    args = (values, values, common, bank, {name: np.ones(13) for name in NAMES},
+            np.ones(2), NAMES, positions, trace, fits)
+    parent = experiment._evaluate(*args, config, q, selected_arms=burst_arms)
+    extended = (*burst_arms, experiment.GATED_ARM, experiment.OBSERVED_ARM)
+    with pytest.raises(ValueError, match='subset'):
+        experiment._evaluate(*args, config, q, selected_arms=extended)
+    row, losses = experiment._evaluate(*args, {**config, 'temporal_observed_residual': True}, q,
+                                      selected_arms=extended, return_losses=True)
+    row['truncation'] = parent['truncation'] = {'retained_steps': 105}
+    experiment._assert_full_temporal_parent_replay(row, parent)
+    assert set(losses) == set(extended)
+    for reference in ('ar2_refit_q', 'ar2_full_adapt', 'ar2_full_q', 'fullbank_mixture', experiment.GATED_ARM):
+        assert f'{experiment.OBSERVED_ARM}_vs_{reference}' in row['contrasts']
+    for name in NAMES:
+        final = row['temporal_final_states'][experiment.OBSERVED_ARM][name]['process_covariance']
+        assert not np.array_equal(final, fits[name]['process_covariances']['ar2_refit_q'])
+
+
 def _config() -> dict:
     overlay = yaml.safe_load(CONFIG_PATH.read_text())
     # This is the runner's exact shallow base-plus-overlay config loading rule.

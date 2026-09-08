@@ -90,6 +90,9 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_geometry_moment_audit.py \
 	tests/test_indoor_spatial_temporal_adaptation.py \
 	tests/test_indoor_spatial_temporal_burst.py \
+	tests/test_indoor_spatial_observed_residual.py \
+	tests/test_indoor_spatial_observed_replay.py \
+	tests/test_indoor_spatial_observed_residual_experiment.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
 	tests/test_indoor_spatial_patterns_active_roles.py \

@@ -18,6 +18,8 @@ from autorole.data.indoor_spatial_temporal_state import fit_temporal_parameters,
 ARMS = ('fixed', 'fullbank_mixture', 'ar2_same_q', 'ar2_refit_q')
 FULLQ_ARM = 'ar2_full_q'
 ADAPTIVE_ARMS = ('ar2_variance_adapt', 'ar2_full_adapt')
+OBSERVED_ARM = 'ar2_observed_residual_adapt'
+GATED_ARM = 'ar2_support_gated_full_adapt'
 SEEDS = (2026090801, 2026090802)
 SCHEDULE = 'pair_balanced_13'
 
@@ -44,8 +46,12 @@ def require_design(config):
 
 
 def _arms(config):
+    observed = config.get('temporal_observed_residual', False)
+    if not isinstance(observed, bool) or (observed and not config.get('temporal_adaptation', False)):
+        raise ValueError('observed residual requires temporal adaptation controls')
     return (ARMS + ((FULLQ_ARM,) if config.get('temporal_fullq_attribution', False) else ())
-            + (ADAPTIVE_ARMS if config.get('temporal_adaptation', False) else ()))
+            + (ADAPTIVE_ARMS if config.get('temporal_adaptation', False) else ())
+            + ((GATED_ARM, OBSERVED_ARM) if observed else ()))
 
 
 def _daily(loss, day_steps):
@@ -91,9 +97,12 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
             fit = fits[name]
             options = {}
             fit_arm = arm
-            if arm in ADAPTIVE_ARMS:
+            if arm in (*ADAPTIVE_ARMS, GATED_ARM, OBSERVED_ARM):
                 fit_arm = 'ar2_refit_q'
-                options = {'adaptation': 'variance_only' if arm == ADAPTIVE_ARMS[0] else 'full',
+                mode = ('observed_residual' if arm == OBSERVED_ARM else
+                        'support_gated_full' if arm == GATED_ARM else
+                        'variance_only' if arm == ADAPTIVE_ARMS[0] else 'full')
+                options = {'adaptation': mode,
                            'gamma': config['gamma']}
             process_covariance = (full_q_by_channel[name] if arm == FULLQ_ARM
                                   else fit['process_covariances'][fit_arm])
@@ -103,7 +112,7 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
             predictions.append(result['base'])
             work[arm][name] = result['work']
             finals[arm][name] = {'state': result['final_state'].tolist(), 'covariance': result['final_covariance'].tolist()}
-            if arm in ADAPTIVE_ARMS:
+            if arm in (*ADAPTIVE_ARMS, GATED_ARM, OBSERVED_ARM):
                 finals[arm][name]['process_covariance'] = result['final_process_covariance'].tolist()
         losses[arm] = (np.stack(predictions, axis=-1) - values[1:]) ** 2
         timings[arm + '_seconds'] = time.perf_counter() - stamp
@@ -129,6 +138,13 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
         if all(arm in losses for arm in ADAPTIVE_ARMS):
             comparisons['ar2_full_adapt_vs_ar2_variance_adapt'] = _contrast(
                 losses[ADAPTIVE_ARMS[0]], losses[ADAPTIVE_ARMS[1]], trace.actions, trace.actions, names, config)
+    for arm in (a for a in (GATED_ARM, OBSERVED_ARM) if a in losses):
+        references = ('ar2_refit_q', 'ar2_full_adapt', 'ar2_full_q', 'fullbank_mixture')
+        if arm == OBSERVED_ARM:
+            references += (GATED_ARM,)
+        for reference in (a for a in references if a in losses):
+            comparisons[f'{arm}_vs_{reference}'] = _contrast(
+                losses[reference], losses[arm], trace.actions, trace.actions, names, config)
     timings['total_seconds'] = time.perf_counter() - started
     row = {'arms': arm_rows, 'contrasts': comparisons, 'action_sha256': trace.action_sha256,
             'work': vector_work(trace.actions, channels=len(names), bytes_per_channel=4, overhead=9),
