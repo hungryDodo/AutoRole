@@ -1,4 +1,21 @@
 research_sources:
+  cini_local_effects_2023:
+    title: Taming Local Effects in Graph-based Spatiotemporal Forecasting
+    url: https://papers.nips.cc/paper/2023/file/ad58c61c71efd5436134a3ecc87da6ea-Paper-Conference.pdf
+    verified: "2026-09-08"
+    source_status: NeurIPS2023_primary_PDF_sections2_3_equations1to3_and_section7_transfer_tables5_6_read
+    supported_claim: Shared message passing can handle different node sets,while node-specific components trade specialization against transferability; the embedding transfer experiments fit target-domain embeddings and compare zero-shot transfer separately.
+    consequence: Audit the entire preprocessing/filter/neural pipeline for node-ID parameters before LAB2;test a shared-statistics portable field bank,not just a coordinate-free residual head.
+    limitation: Their target-data fine-tuning is not permitted in our frozen no-target-tuning LAB2 protocol;shared architecture does not itself prove zero-shot accuracy,finite-hop execution or role necessity.
+    search_scope: Geometry_free_residual_improves_replication_but_base_filters_remain_LAB1_node_specific;inductive_new_node_sets_and_global_local_tradeoffs.
+  rasmussen_williams_covariance_2006:
+    title: Gaussian Processes for Machine Learning, Chapter 4 Covariance Functions
+    url: https://gaussianprocess.org/gpml/chapters/RW4.pdf
+    verified: "2026-09-08"
+    source_status: author_hosted_MIT_Press_chapter4_equations4.14to4.17_and_section4.2.4_read
+    supported_claim: Matern covariance is defined by locations and length scale;nonnegative sums of valid covariance functions give valid kernels.
+    consequence: Reuse the existing Matern3/2_plus_common_plus_nugget kernel with train-only scalar parameters instantiated at requested coordinates;compare an exchangeable common-plus-nugget null before spending LAB2 outcomes.
+    limitation: Positive semidefiniteness and arbitrary-location construction do not prove calibration or realistic multichannel dynamics;new topology accuracy and counterfactual fidelity require experiments.
   sagawa_group_dro_2020:
     title: Distributionally Robust Neural Networks for Group Shifts, On the Importance of Regularization for Worst-Case Generalization
     url: https://arxiv.org/html/1911.08731v2

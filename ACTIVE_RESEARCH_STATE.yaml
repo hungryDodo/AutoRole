@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_TRAINED_GEOMETRY_FREE_RESIDUAL_CONTROL
+phase: P1R_PORTABLE_FIELD_BANK_DEVELOPMENT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 3b4b77e33ebf3fe40e26af3b359351d487291821
+head_at_state_update: 36d916c12c31ffe42377002743132278b7b30acf
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,27 +25,27 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: MESSAGE_ASSOCIATION_SMALL_POSITIVE__GEOMETRY_EFFECT_NOT_TRANSFERRED__TEST_TRAINED_GEOMETRY_FREE_CONTROL
-  evidence_id: autorole-p1r-indoor-spatial-calibrated-information-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_calibrated_information_v1.json
-  execution_commit: 3b4b77e33ebf3fe40e26af3b359351d487291821
-  matrix: frozenNL_no_current_two_seeds;two_residualinput_interventions;no_fits;29.360sCPU.
+  status: GEOMETRY_FREE_IMPROVES_REPLICATION__AUDIT_PORTABLE_FILTER_BANK_BEFORE_HELD_DEPLOYMENT
+  evidence_id: autorole-p1r-indoor-spatial-geometry-free-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_geometry_free_v1.json
+  execution_commit: 36d916c12c31ffe42377002743132278b7b30acf
+  matrix: six_models_200Adamupdates_two_seeds;96inactive_geometry_weights_each;traincalibration;66.781sCPU.
   findings:
-    - All_calibrated_parentmetrics_exact;allreportercopies_zero;original_baseline_filters_unchanged.
-    - PrimaryNL_vs_no_current1.420%/.757%;rep3dayCI[-.000004593,.000138917];incrementalcontentgate_notpassed.
-    - PrimaryNL_vs_innovationremap.133%/.220%;both3day_positive;7/7and19/19blockspositive.
-    - PrimaryNL_vs_wrongcoordinates1.732%/-.601%;rep3dayCI[-.000158804,.000010234]uncertain.
-    - AlternateNL_vs_no_current1.395%/1.539%positive;do_not_reselect_schedule_after_inspection.
-    - RetainedNL_vs_uniform12.632%/5.885%;not_independent_confirmation_or_role_evidence.
+    - Geometry_enabled_raw_and_calibrated_parents_exact;train_masks_seeds_and_budgets_matched.
+    - Geometryfree_calibratedNL_vs_uniform12.117%/7.288%;both3day_and_bothchannel_intervals_positive.
+    - Vsgeometry_calibrated-.590%/+1.491%;selection_uncertain;rep3dayCI[.000079024,.000225820].
+    - Vsgeometry_raw-.445%/+.900%;selection_uncertain;rep_positive;fullincrementalgate_notpassed.
+    - Calibrated_currentcontent_increment.961%/1.460%;both3daypositive;primarypositiveblocks7/7and17/19.
+    - Pipeline_still_contains_LAB1_13node_means_scales_AR_VAR_covariances;sharedhead_doesnot_prove_portability.
   root_cause: >-
-    Correct sender association contributes modestly,but extra current-message benefit
-    over calibrated history is uncertain on the primary replication. Correct residual
-    coordinates help selection but not clearly replication. Test whether training without
-    this geometric dependence generalizes better; do not deploy an accidentally better permutation.
+    Removing residual coordinate inputs mitigates a replication nuisance while retaining
+    useful current information. Yet baseline feature construction remains node-set-specific.
+    Before spending the single held LAB2 deployment,replace that hidden transductive
+    dependency with an explicitly portable statistical baseline and test its development cost.
   interpretation: >-
-    Single-permutation sensitivity is diagnostic,not proof that physical geometry is useless.
-    Baseline filters retain native geometry and received current vectors. A geometry-free
-    residual remains a centralized diagnostic for the broader shared-model CTDE objective.
+    Do not equate a geometry-free residual with a geometry-free whole pipeline or a local
+    actor. No held outcomes were inspected. The next step targets the owner's variable-density
+    shared-model objective,not another small change to the same fixed-node residual head.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -62,39 +62,39 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Learned residual dependence on coordinates overfits development relationships.
-    smallest_test: Train_zero_geometry_inputs_from_start;same200updates_hidden32_seeds_masks_and_frozenfilterbank;calibrate_only_on_train.
-    closest_work_delta: Structural nuisance-input control;not novel graph imputation or removal of baseline geometry.
+    hypothesis: A shared-statistics field bank can retain useful reconstruction without node-ID-specific parameters.
+    smallest_test: Pooled_channel_normalization_shared_AR_and_common_plus_nugget_covariance;same_K3_actions;compare_retained_fullbank.
+    closest_work_delta: Portable baseline before neural or role claims;not a novel kernel.
   - rank: 2
-    hypothesis: Receiver history needs an explicitly learned temporal state rather than only frozen-filter summaries.
-    smallest_test: Ifgeometrycontrolfails,testforward_only_recurrence_with_matched_stateless_capacity_and_temporal_reset_controls.
-    consequence: Research legal received-only temporal modeling before implementation;no bidirectional or hidden observations.
+    hypothesis: Location-instantiated covariance improves a portable common-mode baseline.
+    smallest_test: Same_shared_dynamics_with_existing_Matern3/2_plus_common_plus_nugget_kernel;bounded_outertrain_only_parameter_fit.
+    consequence: Kernel_PSD_doesnotprove_data_fidelity;retain_common_and_independent_nulls_and_physical_errors.
   - rank: 3
-    hypothesis: A learned conditional generative model enables useful expected-value acquisition once point reconstruction is valid.
-    smallest_test: Defer PartialVAE or forward recurrent density modeling until fixed-mask reconstruction survives both consumed phases.
-    consequence: Avoid expensive acquisition training on an unvalidated likelihood.
+    hypothesis: Shared learned temporal history can compensate for losing node-specific statistical parameters.
+    smallest_test: Defer_forward_recurrent_or_partial_generative_models_until_portable_baseline_loss_is_measured.
+    consequence: Do not spend more architecture capacity while its inputs remain nonportable.
 
 current_experiment:
-  id: indoor-spatial-geometry-free-residual-v1
-  stage: DEVELOPMENT_ONLY_MATCHED_GEOMETRY_INPUT_CONTROL
-  hypothesis: Training without residual coordinate dependence reduces nuisance relationships.
-  information_set: Same_received_features_masks_and_currentK3innovations;zero_only_residual_geometry;train_labels_only_for_fitting.
-  primary_metrics: Paired1and3day_fullfield_channel_MSE_commonunreported_RMSE;alltimeblocks;originalweights_replay.
-  matched_baselines: Savedcentered_linear_NL_no_current_with_geometry;uniform;two_seeds_both_schedules;raw_and_traincalibrated_results.
+  id: indoor-spatial-portable-field-bank-v1
+  stage: DEVELOPMENT_ONLY_PORTABLE_STATISTICAL_REFERENCE
+  hypothesis: Node-set-independent statistical inputs can retain native task opportunity.
+  information_set: Shared_parameters_fit_only_outertrain;requested_geometry_known;only_K3_current_vectors_received;no_target_fit.
+  primary_metrics: Perchannel_physical_MSE_RMSE_and_pooled_shared_train_scale_MSE;paired1and3day_intervals;retain_legacy_metric_for_comparability.
+  matched_baselines: Retained_fullbank_uniform_under_both_frozen_coverage_schedules;portable_common_and_Matern_banks;same_bootstrap_and_reports.
   decision_criterion: >-
-    Record bounded config before execution;geometry columns zero during training and
-    evaluation,never substitute a selected random coordinate map. Keep same initializer,
-    200Adam updates,batches,seeds,three training masks,allnodes/channels/timeblocks.
-    Report unchanged stored parameter count but96inactive message-weight coefficients
-    forhidden32;do not claim exactly matched effective capacity. Primary is calibratedNL
-    versus uniform and geometry-enabled counterpart on both phases with paired3day
-    intervals;retain raw/no_current results. No eval fitting or heldsource access.
-  maximum_pilot_cost: CPU1thread;three_arms_two_seeds_200updates;8trainonly_two_scalar_fits;pilot_before_fullrun;under300seconds.
-  next_step: Focused46tests_passed_in13.31s;CLI_dryrun_passed;execute_matched_training_and_calibration.
-  design: configs/tasks/indoor_spatial_geometry_free.yaml
-  immediate_parent: configs/tasks/indoor_spatial_residual_calibration.yaml
-  parent_design: configs/tasks/indoor_spatial_centered_residual.yaml
-  source_research: ExistingGRIN_and_EDDI_maskedset_sources;current intervention directly motivates nuisance-input test,no new literature claim.
+    First record boundedconfig and exact training-only moment/likelihood fitting rules.
+    One mean,scale,AR coefficient and noise rule per channel;covariance instantiated
+    from shared common/nugget or Matern parameters at supplied coordinates. No free
+    NxN VAR or per-node fitted normalization. Keep independent/common nulls;no forced
+    spatial effect. Unit-test arbitraryN5_9_13,permutation and PSD;native evaluation
+    remains N13 and must not be called cross-N validation. Compare fullbank and portable
+    banks on identical frozen masks in physical units and shared metric. Report all
+    losses and changed assumptions before deciding whether to refit the shared learner.
+  maximum_pilot_cost: CPU1thread;no_neural_training;bounded_small_kernel_fit_and_128step_filterpilot;under300seconds.
+  next_step: Implement_and_test_portable_bank_constructor_and_common_metric_replay;recordconfig;execute_development_matrix.
+  immediate_parent: configs/tasks/indoor_spatial_geometry_free.yaml
+  parent_design: configs/tasks/indoor_spatial_ensemble_schedule.yaml
+  source_research: CiniNeurIPS2023_global_local_transfer_sections3_and7;GPML4_Matern_and_kernel_sums;registered_primary_sources.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -106,6 +106,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-geometry-free-v1-20260908
   - autorole-p1r-indoor-spatial-calibrated-information-v1-20260908
   - autorole-p1r-indoor-spatial-residual-calibration-v1-20260908
   - autorole-p1r-indoor-spatial-residual-regimes-v1-20260908
@@ -142,17 +143,20 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 70passed_in15.64s;remapping_mask_prefix_and_hidden_input_checks;exact_calibrated_replay;CLI_index_hygiene.
-  evidence_integrity: 392records_748local_artifacts_verified;0missing;534386449_declared_unique_bytes.
+  focused_experiment_checks: 72passed_in19.40s;zero_geometry_gradients_and_restoration;matched_training_and_calibration_replay;CLI_index_hygiene.
+  evidence_integrity: 393records_749local_artifacts_verified;0missing;536835497_declared_unique_bytes.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Matched geometry-free residual training and train-only calibration before new held-source evaluation.
+  - Portable statistical feature bank and full-pipeline node-set invariants before new held-source evaluation.
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --geometry-free --actual
+  Implement a portable field-bank diagnostic with pooled-channel normalization,shared
+  scalar dynamics and common/nugget versus coordinate-instantiated Matern covariance.
+  Reuse the existing kernel and received-only evaluator;test arbitrary-N/permutation
+  invariants and physical-unit baseline replay. Freeze fit rules/config before the
+  bounded development matrix. Keep LAB2Sample02-05 unopened as one evaluation.
