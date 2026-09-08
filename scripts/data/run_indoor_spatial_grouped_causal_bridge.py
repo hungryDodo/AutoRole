@@ -64,8 +64,9 @@ def main() -> int:
     mode.add_argument('--residual-regimes', action='store_true', help='attribute saved neural errors across exhaustive time/node/change partitions')
     mode.add_argument('--residual-calibration', action='store_true', help='compare train-only mean and worst-block correction strengths')
     mode.add_argument('--calibrated-information', action='store_true', help='attribute frozen calibrated gains to message content and geometry')
+    mode.add_argument('--geometry-free', action='store_true', help='train matched residuals without coordinate inputs')
     args = parser.parse_args()
-    args.residual_regimes = args.residual_regimes or args.residual_calibration or args.calibrated_information
+    args.residual_regimes = args.residual_regimes or args.residual_calibration or args.calibrated_information or args.geometry_free
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
     dynamics_family = args.dynamics or args.random_walk
@@ -102,8 +103,13 @@ def main() -> int:
         config_path = ROOT / 'configs/tasks/indoor_spatial_residual_calibration.yaml'
     if args.calibrated_information:
         config_path = ROOT / 'configs/tasks/indoor_spatial_calibrated_information.yaml'
+    if args.geometry_free:
+        config_path = ROOT / 'configs/tasks/indoor_spatial_geometry_free.yaml'
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
+    if args.geometry_free and (config.get('geometry_free') is not True or config.get('history_centering') is not True
+            or config.get('primary_arm') != 'nonlinear' or config.get('calibration_control') is not True):
+        raise ValueError('geometry-free design differs')
     if args.calibrated_information and (config.get('coordinate_seed') != 2026090804
             or config.get('information_controls') != ['no_current', 'wrong_coordinates', 'remapped_innovation']):
         raise ValueError('information intervention design differs')
@@ -269,7 +275,7 @@ def main() -> int:
         if hashlib.sha256((ROOT / config['centered_config']).read_bytes()).hexdigest() != centered_parent['provenance']['config_sha256']:
             raise ValueError('retained centered configuration changed')
     calibrated_parent = None
-    if args.calibrated_information:
+    if args.calibrated_information or args.geometry_free:
         calibrated_bytes = (ROOT / config['calibrated_result']).read_bytes()
         if hashlib.sha256(calibrated_bytes).hexdigest() != config['calibrated_result_sha256']:
             raise ValueError('retained calibration result changed')
@@ -305,7 +311,12 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if args.calibrated_information:
+    if args.geometry_free:
+        from autorole.data.indoor_spatial_geometry_free import run_geometry_free
+        np.testing.assert_array_equal(train.positions_m, replication.positions_m)
+        result = run_geometry_free(fit_values, replication_values, parent, bridge_parent, decoder_parent,
+            centered_parent, calibrated_parent, config, train.positions_m)
+    elif args.calibrated_information:
         from autorole.data.indoor_spatial_calibrated_information import run_information
         np.testing.assert_array_equal(train.positions_m, replication.positions_m)
         result = run_information(fit_values, replication_values, parent, bridge_parent, centered_parent,

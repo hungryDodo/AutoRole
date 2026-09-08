@@ -90,7 +90,8 @@ current_experiment:
     versus uniform and geometry-enabled counterpart on both phases with paired3day
     intervals;retain raw/no_current results. No eval fitting or heldsource access.
   maximum_pilot_cost: CPU1thread;three_arms_two_seeds_200updates;8trainonly_two_scalar_fits;pilot_before_fullrun;under300seconds.
-  next_step: Add zero_geometry_training_and_replay_tests;recordconfig;runmatched_training_and_calibration_control.
+  next_step: Focused46tests_passed_in13.31s;CLI_dryrun_passed;execute_matched_training_and_calibration.
+  design: configs/tasks/indoor_spatial_geometry_free.yaml
   immediate_parent: configs/tasks/indoor_spatial_residual_calibration.yaml
   parent_design: configs/tasks/indoor_spatial_centered_residual.yaml
   source_research: ExistingGRIN_and_EDDI_maskedset_sources;current intervention directly motivates nuisance-input test,no new literature claim.
@@ -153,7 +154,5 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Add an explicit geometry-free residual input option to SharedResidual,defaulting off
-  and zeroing only the three geometry columns. Test training and saved-weight replay,
-  then run the same bounded three-arm/two-seed training and train-only scalar calibration.
-  Compare to retained geometry-enabled raw/calibrated models with the unchanged evaluator.
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --geometry-free --actual

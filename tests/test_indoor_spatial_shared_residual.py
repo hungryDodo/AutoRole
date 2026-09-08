@@ -101,3 +101,21 @@ def test_centered_history_is_per_channel_level_invariant_without_batch_or_future
     torch.testing.assert_close(expected, model(node, hidden, mask, positions), atol=0, rtol=0)
     model.no_current = True
     torch.testing.assert_close(model(node, innovation, mask, positions), model(node, innovation + 100, mask, positions))
+
+
+def test_geometry_free_training_and_restoration_ignore_coordinates_only():
+    torch.manual_seed(24)
+    model = SharedResidual(9, 2, hidden=8, center_history=True, geometry_free=True)
+    torch.nn.init.normal_(model.readout[-1].weight)
+    node, innovation, positions = torch.randn(3, 7, 9), torch.randn(3, 7, 2), torch.randn(7, 2)
+    mask = torch.zeros(3, 7, dtype=torch.bool)
+    mask[:, :3] = True
+    old = model(node, innovation, mask, positions)
+    torch.testing.assert_close(old, model(node, innovation, mask, positions * 99 + 12), atol=0, rtol=0)
+    old.square().sum().backward()
+    assert torch.count_nonzero(model.message[0].weight.grad[:, -3:]) == 0
+    assert torch.count_nonzero(model.message[0].weight.grad[:, :-3]) > 0
+    assert not torch.allclose(old, model(node, innovation + 20, mask, positions))
+    restored = SharedResidual(9, 2, hidden=8, center_history=True, geometry_free=True)
+    restored.load_state_dict(model.state_dict())
+    torch.testing.assert_close(old, restored(node, innovation, mask, positions), atol=0, rtol=0)

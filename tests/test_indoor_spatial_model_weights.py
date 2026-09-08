@@ -279,6 +279,17 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
             assert len(schedule['contrasts']) == 7
             assert all(c['reported_normalized_mse'] == 0 for arm in schedule['arms'].values() for c in arm['channels'].values())
     json.dumps(information, allow_nan=False)
+    from autorole.data.indoor_spatial_geometry_free import run_geometry_free
+    geo = run_geometry_free(native, rep, empirical, bridge, {'result': matched}, {'result': centered},
+        {'result': calibrated}, dict(learned_config, geometry_free=True, history_centering=True, primary_arm='nonlinear'), positions)
+    assert geo['training_masks_exact'] and geo['reference_replay_exact'] and geo['geometry_free']
+    assert geo['inactive_geometry_coefficients_per_model'] == 12
+    assert geo['analysis']['parent_replay_exact'] and not geo['held_opened']
+    for phase in geo['analysis']['phases'].values():
+        for schedule in phase.values():
+            assert 'calibrated_content_contrast' in schedule
+            assert schedule['arms']['nonlinear']['geometry_contrasts']['reference_replay_exact']
+    json.dumps(geo, allow_nan=False)
     json.dumps(audit, allow_nan=False)
     with pytest.raises(RuntimeError, match='pilot exceeds'):
         run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},

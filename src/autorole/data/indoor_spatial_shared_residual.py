@@ -63,10 +63,11 @@ def received_features(values, banks, actions):
 
 
 class SharedResidual(nn.Module):
-    def __init__(self, node_features, channels, *, hidden=32, nonlinear=True, no_current=False, center_history=False):
+    def __init__(self, node_features, channels, *, hidden=32, nonlinear=True, no_current=False, center_history=False, geometry_free=False):
         super().__init__()
         self.no_current = no_current
         self.center_history = center_history
+        self.geometry_free = geometry_free
         if center_history and (node_features != 9 or channels != 2):
             raise ValueError('history centering requires the declared two-channel three-expert features')
         self.message = nn.Sequential(nn.Linear(node_features + channels + 3, hidden),
@@ -87,6 +88,8 @@ class SharedResidual(nn.Module):
         # Physical relative positions, not a measured radio adjacency.
         relative = positions[None, :, :] - positions[:, None, :]
         geometry = torch.cat((relative, (relative ** 2).sum(dim=-1, keepdim=True)), dim=-1)
+        if self.geometry_free:
+            geometry = torch.zeros_like(geometry)
         content = torch.zeros_like(innovation) if self.no_current else innovation
         content = torch.where(mask[..., None], content, torch.zeros_like(content))
         sender = torch.cat((node, content), dim=-1)[:, None].expand(-1, nodes, -1, -1)
@@ -100,7 +103,8 @@ class SharedResidual(nn.Module):
 def fit_residual(features, targets, positions, config, *, seed, arm, updates=None):
     torch.manual_seed(seed)
     model = SharedResidual(features['node'].shape[-1], targets.shape[-1], hidden=config['hidden'],
-        nonlinear=arm != 'linear', no_current=arm == 'no_current', center_history=config.get('history_centering', False))
+        nonlinear=arm != 'linear', no_current=arm == 'no_current', center_history=config.get('history_centering', False),
+        geometry_free=config.get('geometry_free', False))
     optimizer = torch.optim.Adam(model.parameters(), lr=config['learning_rate'])
     arrays = {key: torch.tensor(features[key]) for key in ('node', 'innovation', 'mask')}
     response = torch.tensor(targets - features['base'], dtype=torch.float32)

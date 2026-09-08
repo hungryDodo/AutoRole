@@ -40,7 +40,7 @@ def partition_errors(base_loss, model_loss, labels, count):
     return rows
 
 
-def run_residual_regimes(fit_native, rep_native, empirical, bridge, parent, config, positions):
+def run_residual_regimes(fit_native, rep_native, empirical, bridge, parent, config, positions, geometry_reference=None):
     torch.set_num_threads(1)
     names = config['channels']
     models, splits, scales, bank = prepare_expert_bank(fit_native, rep_native, empirical, bridge, config)
@@ -53,11 +53,13 @@ def run_residual_regimes(fit_native, rep_native, empirical, bridge, parent, conf
     started = time.perf_counter()
     pilot_trace = covariance_schedule(128, fields, count=3, policy='coverage_covariance')
     pilot = received_features(np.zeros((128, train.shape[1], 2)), banks, pilot_trace.actions)
-    sample_model = SharedResidual(9, 2, hidden=config['hidden'], center_history=True)
+    sample_model = SharedResidual(9, 2, hidden=config['hidden'], center_history=True, geometry_free=config.get('geometry_free', False))
     residual_predictions(sample_model, pilot, positions)
     projection = (time.perf_counter() - started) / 128 * 2 * sum(len(v) for v in splits[names[0]].values()) * 8
     if config.get('calibration_control'):
         projection *= 1.5  # Extra three train histories and four restored model passes.
+    if geometry_reference is not None:
+        projection *= 1.2  # Additional restored geometry-enabled reference passes.
     if projection > config['maximum_projection_seconds']:
         raise RuntimeError('regime audit pilot exceeds declared cost')
     calibration_fits = None
@@ -80,12 +82,12 @@ def run_residual_regimes(fit_native, rep_native, empirical, bridge, parent, conf
                 raise ValueError('regime baseline replay differs')
             block_steps = config['day_block_steps'] * 3
             blocks = np.broadcast_to((np.arange(len(strata)) // block_steps)[:, None], strata.shape)
-            arms = {}
+            arms, calibrated_losses = {}, {}
             for arm, fits in parent['result']['fits'].items():
                 seed_losses, alignments, energies, corrections = [], [], [], []
                 for index, fit in enumerate(fits):
                     model = SharedResidual(9, 2, hidden=config['hidden'], nonlinear=arm != 'linear',
-                        no_current=arm == 'no_current', center_history=True)
+                        no_current=arm == 'no_current', center_history=True, geometry_free=config.get('geometry_free', False))
                     model.load_state_dict({k: torch.tensor(v) for k, v in fit['weights'].items()})
                     pred = residual_predictions(model.eval(), f, positions)
                     error = (pred - x[1:]) ** 2
@@ -118,8 +120,18 @@ def run_residual_regimes(fit_native, rep_native, empirical, bridge, parent, conf
                 if calibration_fits is not None and arm in calibration_fits:
                     arms[arm]['calibrated'] = evaluate_calibrations(base_loss, residual, corrections, loss,
                         calibration_fits[arm], trace, scales, config)
+                    if geometry_reference is not None:
+                        from autorole.data.indoor_spatial_geometry_free import geometry_contrasts
+                        arms[arm]['geometry_contrasts'] = geometry_contrasts(f, x[1:], positions, trace,
+                            arm, corrections, loss, calibration_fits[arm], geometry_reference, phase, schedule, scales, config)
+                        calibrated_losses[arm] = np.mean([(residual - c * np.array(g['worst_excess'])) ** 2
+                            for c, g in zip(corrections, calibration_fits[arm], strict=True)], axis=0)
             rows[schedule] = {'arms': arms, 'action_sha256': trace.action_sha256, 'steady_steps': len(strata),
                 'node_unreported_steps': (~f['mask']).sum(axis=0).tolist()}
+            if geometry_reference is not None:
+                from autorole.data.indoor_spatial_refresh_attribution import _contrast
+                rows[schedule]['calibrated_content_contrast'] = _contrast(calibrated_losses['no_current'],
+                    calibrated_losses['nonlinear'], trace.actions, trace.actions, names, config)
         phases[phase] = rows
     output = {'status': 'JOINT_RESIDUAL_REGIME_ATTRIBUTION_COMPLETE', 'phases': phases,
         'train_change_cutoffs_q50_q90_q99': cutoffs.tolist(), 'channel_order': names,

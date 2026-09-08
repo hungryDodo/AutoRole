@@ -49,7 +49,8 @@ def fit_calibrations(train, banks, fields, parent, config, positions):
     for arm in ('nonlinear', 'no_current'):
         fits[arm] = []
         for fit in parent['result']['fits'][arm]:
-            model = SharedResidual(9, 2, hidden=config['hidden'], no_current=arm == 'no_current', center_history=True)
+            model = SharedResidual(9, 2, hidden=config['hidden'], no_current=arm == 'no_current', center_history=True,
+                geometry_free=config.get('geometry_free', False))
             model.load_state_dict({k: torch.tensor(v) for k, v in fit['weights'].items()})
             alignments, energies, counts, groups = [], [], [], []
             for schedule, f in views.items():
