@@ -24,6 +24,7 @@ def main() -> int:
     import yaml
     config_bytes = CONFIG.read_bytes()
     config = yaml.safe_load(config_bytes)
+    json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
     if (config['campaigns'] != ['Sample00', 'Sample01'] or config['held_opened'] is not False
             or config['channels'] != ['temperature_c', 'humidity_percent']
             or config['reports_per_step'] != 3
@@ -66,10 +67,10 @@ def main() -> int:
                               'config_sha256': hashlib.sha256(config_bytes).hexdigest(), 'command': sys.argv}}
     if CONFIG.read_bytes() != config_bytes:
         raise RuntimeError('configuration changed during computation')
+    serialized = json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + '\n'
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x', encoding='utf-8') as stream:
-        json.dump(payload, stream, indent=2, sort_keys=True, allow_nan=False)
-        stream.write('\n')
+        stream.write(serialized)
     print(json.dumps({'output': str(output), 'elapsed_seconds': payload['elapsed_seconds'],
                       'decision': result['status'], 'static_nodes_zero_based': result['static_nodes_zero_based']}))
     return 0

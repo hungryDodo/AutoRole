@@ -1,5 +1,6 @@
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
 import sys
 
@@ -95,6 +96,14 @@ def test_bridge_uses_same_trace_and_keeps_fitting_outside_replication() -> None:
                 assert all(r['reported_normalized_mse'] == 0 for r in rows.values())
             assert arm['work']['channels_per_packet'] == 2
     assert first['held_opened'] is False
+    json.dumps(first, allow_nan=False)
+
+
+def test_execution_config_contains_only_json_serializable_values() -> None:
+    import yaml
+    root = Path(__file__).resolve().parents[1]
+    config = yaml.safe_load((root / 'configs/tasks/indoor_spatial_grouped_causal_bridge.yaml').read_text())
+    json.dumps(config, allow_nan=False)
 
 
 def test_invalid_schedule_budget_is_rejected() -> None:

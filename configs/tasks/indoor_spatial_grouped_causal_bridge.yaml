@@ -1,6 +1,6 @@
 schema: autorole.indoor_spatial_grouped_causal_bridge.v1
 id: indoor_spatial_grouped_causal_bridge_v1
-date: 2026-09-08
+date: "2026-09-08"
 stage: DEVELOPMENT_ONLY
 parent_result: outputs/p1r_indoor/indoor_spatial_covariance_successor_v1.json
 parent_result_sha256: a486f85768767130bb002a81de4b67d3db44f331b01611329f6e3c6cd6d07154
