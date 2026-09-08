@@ -20,6 +20,33 @@ def _trace(actions: np.ndarray, policy: str) -> ActionTrace:
                         hashlib.sha256(np.packbits(actions, axis=None).tobytes()).hexdigest())
 
 
+def pair_design_schedule(steps: int, *, policy: str) -> ActionTrace:
+    """Outcome-free N=13, K=3 observation-design controls, not a learned role.
+
+    A 26-step steady cycle reports each node six times. Translating {0,1,4}
+    and {0,2,7} modulo 13 covers each unordered pair once: their circular
+    differences partition 1..6. The adjacent control visits {3t,3t+1,3t+2}
+    modulo 13, keeping each node's inter-report gap at four or five steps.
+    Counts match on full cycles; gaps do not, so this is not pure pair-count
+    causal identification. Step zero is the separately charged full bootstrap.
+    """
+    if (not isinstance(steps, (int, np.integer)) or steps < 3
+            or policy not in ('pair_balanced_13', 'adjacent_balanced_13')):
+        raise ValueError('invalid fixed N13 K3 pair design')
+    cycle = np.zeros((26, 13), dtype=bool)
+    if policy == 'pair_balanced_13':
+        for shift in range(13):
+            for which, base in enumerate(((0, 1, 4), (0, 2, 7))):
+                cycle[2 * shift + which, (np.asarray(base) + shift) % 13] = True
+    else:
+        for step in range(26):
+            cycle[step, (3 * step + np.arange(3)) % 13] = True
+    actions = np.zeros((steps, 13), dtype=bool)
+    actions[0] = True
+    actions[1:] = cycle[np.arange(steps - 1) % 26]
+    return _trace(actions, policy)
+
+
 def posterior_reductions(covariances: list[np.ndarray], noises: list[np.ndarray], subsets: np.ndarray) -> np.ndarray:
     """Exact trace reductions for every K-node subset, summed over channels."""
     result = np.zeros(len(subsets))

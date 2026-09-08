@@ -1,4 +1,20 @@
 research_sources:
+  pavez_ortega_missing_covariance_2021:
+    title: Covariance Matrix Estimation with Non Uniform and Data Dependent Missing Observations
+    url: https://arxiv.org/html/1910.00667v3
+    verified: "2026-09-08"
+    source_status: Author_v3_20210616_sectionsIII_B_III_C_equations3to5_and_Proposition2_read.
+    supported_claim: Under_their_IID_MCAR_setup_pairwise_observation_probabilities_control_inverse_weighting;zero_empirical_pair_probability_only_identifies_the_observed_covariance_entries_in_this_estimator.
+    consequence: Measure_pair_coobservation_support_and_test_source_independent_pair_balanced_reporting_against_node_frequency_balanced_controls_before_blindly_replacing_fullQ_updates.
+    limitation: Native_traces_and_latent_process_increments_are_temporally_dependent;zero_simultaneous_reports_do_not_prove_general_nonidentifiability_or_predict_filter_performance;cyclic_schedule_changes_age_distribution_too.
+  rao_partial_var_estimation:
+    title: Estimation in Autoregressive Processes with Partial Observations
+    url: https://web.stanford.edu/~milind/papers/system_id_icassp.pdf
+    verified: "2026-09-08"
+    source_status: Author_hosted_PDF_section2_and3.1_equations2_3_read.
+    supported_claim: Lagged_covariance_estimation_depends_on_observation_pattern_moments_in_a_stable_VAR_model_with_known_measurement_noise_and_independent_sampling.
+    consequence: Retain_lagged_observation_and_age_confounds_when_interpreting_simultaneous_pair_coverage;do_not_infer_covariance_unidentifiability_from_zero_lag_counts_alone.
+    limitation: Stable_transition_norm_below1_and_known_noise_assumptions_do_not_cover_current_identity_RW_with_proxy_noise_or_deterministic_schedules;not_a_reproduction_or_transferred_error_bound.
   tipping_bishop_ppca_1999:
     title: Probabilistic Principal Component Analysis
     url: https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/bishop-ppca-jrss.pdf

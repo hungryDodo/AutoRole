@@ -5,7 +5,7 @@ import pytest
 
 from autorole.data.indoor_spatial_patterns_reporting import FieldModel
 from autorole.data.indoor_spatial_schedule_controls import (
-    covariance_schedule, error_age_index, identity_controls, posterior_reductions,
+    covariance_schedule, error_age_index, identity_controls, posterior_reductions, pair_design_schedule,
 )
 
 
@@ -13,6 +13,29 @@ def fields():
     return [FieldModel(np.zeros(5), np.linspace(0.8, 0.97, 5), np.eye(5) + 0.4,
                        np.diag(np.linspace(0.02, 0.1, 5)) + 0.01 * c,
                        np.ones(5) * 1e-5) for c in (1, 2)]
+
+
+def test_pair_design_matches_cycle_node_budget_but_changes_pair_support():
+    pair = pair_design_schedule(27, policy='pair_balanced_13').actions
+    adjacent = pair_design_schedule(27, policy='adjacent_balanced_13').actions
+    for policy, mask in [('pair_balanced_13', pair), ('adjacent_balanced_13', adjacent)]:
+        assert mask[0].all()
+        np.testing.assert_array_equal(mask[1:].sum(axis=1), np.full(26, 3))
+        np.testing.assert_array_equal(mask[1:].sum(axis=0), np.full(13, 6))
+        longer = pair_design_schedule(81, policy=policy).actions
+        np.testing.assert_array_equal(longer[:27], mask)
+        np.testing.assert_array_equal(longer[1:27], longer[27:53])
+    pair_counts = pair[1:].astype(int).T @ pair[1:].astype(int)
+    adjacent_counts = adjacent[1:].astype(int).T @ adjacent[1:].astype(int)
+    upper = np.triu_indices(13, 1)
+    np.testing.assert_array_equal(pair_counts[upper], np.ones(78))
+    assert np.count_nonzero(adjacent_counts[upper] == 0) == 52
+    assert adjacent_counts[upper].sum() == pair_counts[upper].sum() == 78
+    for node in range(13):
+        visits = np.flatnonzero(adjacent[1:, node])
+        assert set(np.diff(np.r_[visits, visits[0] + 26])) == {4, 5}
+    with pytest.raises(ValueError, match='N13'):
+        pair_design_schedule(27, policy='outcome_selected')
 
 
 def test_batch_posterior_reduction_matches_scalar_schur_for_every_subset() -> None:
