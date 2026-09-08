@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_OBSERVATION_DESIGN_AND_SHARED_COVARIANCE_STATE
+phase: P1R_SHARED_COVARIANCE_OBSERVATION_CODESIGN_ROSTER_VALIDATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 9b7b4fd
+head_at_state_update: 00c082923b9680991675d308c8fac201c1f0f428
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,29 +25,28 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: CORRELATION_DRIFT_LOSS_ISOLATED__TEST_OBSERVATION_DESIGN_BEFORE_NEW_ESTIMATOR
-  evidence_id: autorole-p1r-indoor-spatial-q-trajectory-cross-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_q_trajectory_cross_v1.json
-  execution_commit: 8734770a488272c336d6b4c57b7a1d8217b90637
-  matrix: four_causal_Q_crosses_plus_fixed_fullbank;two_masks_two_phases;gamma1over288;120.132sCPU;clean_launch.
+  status: PAIR_OBSERVATION_REVERSES_FULLQ_LOSS__VALIDATE_ROSTER_DEPENDENCE
+  evidence_id: autorole-p1r-indoor-spatial-pair-observation-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_pair_observation_v1.json
+  execution_commit: 00c082923b9680991675d308c8fac201c1f0f428
+  matrix: fixed_varianceonly_fullQ_fullbank;two_node_count_matched_schedules_two_phases;62.191sCPU;clean_launch.
   findings:
-    - Uncrossed_fixed_fullbank_parent_summaries_replay_with_max5.329e-15;projection112.743s;no_held_opening.
-    - Full_correlation_at_fixed_diagonals_worsens_replication_MSE11.8485to20.8480pct;all4_pooled3day_CIs_negative.
-    - Selection_correlation_losses3.3690to16.6117pct_but_all4_CIs_crosszero.
-    - Swapping_diagonal_trajectories_at_fixed_correlations_has_no_robust_effect;all8_pooled3day_CIs_crosszero.
-    - Every_crossed_cell_remains_worse_than_fullbank169.176to264.904pct;all16_CIs_negative.
-    - Steady_co_report_support_zero_for32of78_legacy_pairs_and49of78_ensemble_pairs_in_both_phases.
-    - Prior_varianceonly_vs_fixed_gain11.764to29.522pct_survives_parent_replay;do_not_erase_positive_control.
+    - Frozen_portable_fit_and_initialQ_replay;projection59.449s;sourcefree128requested105retained;no_held_opening.
+    - Both_schedules6reports_per_node_per26steps;selection5903steps_drop8;replication15549steps_drop14.
+    - Pair_fullQ_vs_varianceonly_gain4.877pct_selection_and6.408pct_replication;both_pooled3day_CIs_positive.
+    - Adjacent_fullQ_vs_varianceonly_minus2.336pct_selection_CIcrosszero;minus34.422pct_replication_CInegative.
+    - Adaptation_interaction_replication_plus0.01193301244_CI0.00813365683to0.01672247389;selection_CIcrosszero.
+    - Pair_fullQ_still_worse_than_same_mask_fullbank26.366pct_selection_CIcrosszero;61.483pct_replication_CInegative.
+    - Strong_fullbank_prefers_adjacent_by_crossschedule7.068pct_selection_CIcrosszero_and14.453pct_replication_CInegative.
   root_cause: >-
-    Crossed trajectories now isolate correlation drift as harmful on replication,while
-    changing diagonal trajectories alone has no robust effect. Existing node-coverage
-    schedules lack many simultaneous node pairs;test an observation-design successor
-    before declaring the estimator fundamentally weak or imposing a low-rank replacement.
+    Changing the observation design reverses fullQ loss without altering its estimator.
+    This supports joint observation/statistical-state design,not pure pair-coverage causation:
+    age/gaps and which physical nodes are grouped also change. Test two fixed roster
+    reassignments before adding capacity or opening a new deployment.
   interpretation: >-
-    Pavez/Ortega missing-covariance results motivate pair coverage;Rao partial-VAR analysis
-    cautions that lagged observations also matter. Neither theorem applies directly to
-    this nonstationary RW approximation. Zero co-reports do not prove unidentifiability.
-    Preserve shared-state opportunity;no role,deployment,new-domain or Gaussian-fidelity claim.
+    Positive shared-state signal depends on observation design;strongbank remains better.
+    Pavez/Ortega and Rao motivate observation support with temporal caveats,not guarantees.
+    No role,deployment,new-domain or Gaussian-fidelity claim. Keep all original negatives.
 
 supported_claims:
   - Received-only shared variance adaptation improves the frozen common baseline on all four consumed development panels.
@@ -65,9 +64,9 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Current reporting schedules undersupply informative cross-node observations for fullQ adaptation.
-    smallest_test: Pair_balanced_vs_adjacent_node_balanced_N13K3_26step_cycles;fixed_varianceonly_fullQ_and_fullbank.
-    consequence: Match_full_cycle_node_counts_and_total_bytes;report_age_and_lag_support;do_not_claim_pure_pair_count_attribution.
+    hypothesis: Pair_schedule_adaptation_signal_survives_physical_node_roster_reassignment.
+    smallest_test: Two_fixed_schedule_only_permutations_seeds2026090801_2026090802;data_models_geometry_unchanged.
+    consequence: Keep_both_results_all_channels_and_strongbank_gaps;no_best_seed_selection_or_role_claim.
   - rank: 2
     hypothesis: Unstructured online correlations overfit temporal or sparse-observation patterns.
     smallest_test: If_observation_design_does_not_help_compare_train_defined_low_rank_or_shrunk_correlation_without_rate_sweep.
@@ -78,14 +77,16 @@ ranked_hypotheses:
     consequence: Retain_strong_baseline_and_all_channels;do_not_equate_weak_baseline_gain_with_goal_completion.
 
 current_experiment:
-  id: indoor-spatial-pair-observation-design-v1
-  stage: PAIR_EVALUATOR_VALIDATED_READY_FOR_CLEAN_NATIVE_RUN
-  config: configs/tasks/indoor_spatial_pair_observation.yaml
-  hypothesis: Pair_observation_design_changes_causal_Q_adaptation_value_under_identical_reporting_counts.
+  id: indoor-spatial-pair-roster-validation-v1
+  stage: TWO_ROSTER_VALIDATION_IMPLEMENTING
+  config: configs/tasks/indoor_spatial_pair_roster_validation.yaml
+  hypothesis: Pair_observation_adaptation_effect_is_not_specific_to_identity_roster_assignment.
   information_set: Fixed_outcome_free_schedules;same_received_only_estimators_gamma1over288;no_hidden_future_or_held_cells.
   primary_metrics: Shared_scale_channel_MSE_and_physical_RMSE;paired1and3day_intervals;all_firstday_and_later_blocks.
   matched_baselines: Fixed_common_varianceonly_fullQ_fullbank_on_each_new_schedule;retain_original_schedule_evidence_as_context.
   decision_criterion: >-
+    Two_outcome_free_roster_seeds2026090801and2026090802;map_schedule_labels_to_physical
+    nodes_only;do_not_permute_values_models_or_geometry. Retain_both_full_matrices,no_best_seed.
     Fixed N13 K3;pair-balanced cycle translates bases{0,1,4}and{0,2,7}mod13;
     adjacent control uses{3t,3t+1,3t+2}mod13 with4or5step_gaps. Each26step cycle has6reports_per_node;
     balanced observes_each_of78pairs_once,adjacent leaves52pairs_zero. Full bootstrap
@@ -94,11 +95,12 @@ current_experiment:
     channels,splits,models and evaluator unchanged. Report pair and lag support,age/gaps,
     within-schedule adaptation effects and paired interaction in adaptation excess loss,
     absolute quality against fullbank under both schedules,and firstday/later sensitivity.
-    FullQ_vs_varianceonly positive3day effects on replication warrant validation,not a
-    deployable claim. If no benefit,prioritize structured estimator or temporal model.
+    FullQ_vs_varianceonly positive3day effects on replication under_both_rosters_support
+    continuing_this_direction_not_a_deployable_claim. If_inconsistent,localize_assignment
+    effects_and_prioritize_structured_or_robust_estimation_before_capacity_or_held_opening.
     No quality-selected schedule order,rank,rate or new held-source opening.
-  maximum_pilot_cost: CPU1thread;128requested_105wholecycle_model_only_projection;native_under180seconds;no_sweep.
-  next_step: Execute_pair_observation_gated_runner_from_clean_commit;review_absolute_quality_and_adaptation_interaction.
+  maximum_pilot_cost: CPU1thread;both_roster_model_only_pilots_before_native;combined_projection_under180seconds;no_sweep.
+  next_step: Validate_roster_orientation_identity_equivalence_and_shared_data_model_inputs;commit_then_run_combined_gated_matrix.
   parent_design: configs/tasks/indoor_spatial_received_covariance.yaml
   source_research: Pavez_Ortega1910.00667v3_eq3to5;Rao_partial_VAR_section2_3.1;Cocucci_conditional_moments.
   method_boundary: Equal_node_frequency_does_not_match_age_gaps;observation_design_package_not_proof_of_pair_support_causation.
@@ -114,6 +116,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-pair-observation-v1-20260908
   - autorole-p1r-indoor-spatial-q-trajectory-cross-v1-20260908
   - autorole-p1r-indoor-spatial-received-covariance-v1-20260908
   - autorole-p1r-indoor-spatial-covariance-factorial-v1-20260908
@@ -157,7 +160,7 @@ evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
   focused_experiment_checks: 57passed_in9.46s_including_pair_filter_metrics_pilot_scaling_interaction_algebra_source_gates_schedule_core_reporting_and398row_index.
-  evidence_integrity: 398records_346configs_754local_artifacts_verified;no_missing_artifacts.
+  evidence_integrity: 399records_347configs_755local_artifacts_verified;no_missing_artifacts.
   observed_fix: New_schedule_RED_exposed_ActionTrace_selector_allowlist;registered_only_two_declared_policies_and_reran_reporting_regressions.
   design_review: Sourcefree_gap_audit_rejected_adjacent_order_with21step_gaps_before_native_results;standard_3t_roundrobin_bounds_control_gaps_to5_while_pairbalanced_max12.
   validation_correction: Root_review_fixed_old_vs_shared_coordinate_confusion,broadcast_shape,and_channel_summary_axes_before_native;child_numeric_summary_rejected_and_root_recomputed.
@@ -173,5 +176,5 @@ independent_work_available:
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
   OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_received_covariance.py --pair-observation --allow-source-check
+  .venv/bin/python scripts/data/run_indoor_spatial_received_covariance.py --pair-roster-validation --allow-source-check
   Keep Sample02-05 and EPA2024 unopened;do not overwrite indexed raw outputs.
