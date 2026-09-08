@@ -16,12 +16,12 @@ git_history_has_config = MODULE._git_history_has_config
 
 def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     summary = validate_index(
-        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=396, require_local=True
+        ROOT / "EXPERIMENT_INDEX.jsonl", expect_rows=397, require_local=True
     )
-    assert summary["unique_ids"] == 396
-    assert summary["unique_contract_ids"] == 344
-    assert summary["unique_artifacts"] == 752
-    assert summary["verified_local_artifacts"] == 752
+    assert summary["unique_ids"] == 397
+    assert summary["unique_contract_ids"] == 345
+    assert summary["unique_artifacts"] == 753
+    assert summary["verified_local_artifacts"] == 753
     assert summary["missing_local_artifacts"] == 0
 
 

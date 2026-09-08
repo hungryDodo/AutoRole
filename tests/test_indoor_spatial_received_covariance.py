@@ -5,6 +5,8 @@ from autorole.data.indoor_spatial_crossnode_dynamics import LinearFieldModel
 from autorole.data.indoor_spatial_received_covariance import (
     adaptive_received,
     conditional_increment_moment,
+    cross_covariance,
+    replay_covariance_trajectory,
 )
 from autorole.data.indoor_spatial_shared_residual import received_features
 
@@ -13,6 +15,22 @@ def _model(n=4):
     q = np.eye(n) * .25 + .08
     return LinearFieldModel(np.zeros(n), np.eye(n), np.eye(n) * .7, q,
                             np.full(n, .02), True)
+
+
+def test_cross_covariance_separates_marginals_from_correlation_without_mutation():
+    a = np.array([[4., 1.], [1., 1.]])
+    b = np.array([[1., -.6], [-.6, 9.]])
+    original = (a.copy(), b.copy())
+    crossed = cross_covariance(a, b)
+    np.testing.assert_allclose(crossed, [[4., -.4], [-.4, 1.]], atol=1e-14)
+    np.testing.assert_allclose(cross_covariance(a, a), a)
+    np.testing.assert_allclose(cross_covariance(b, b), b)
+    assert np.linalg.eigvalsh(crossed).min() > 0
+    np.testing.assert_allclose(cross_covariance(a[::-1, ::-1], b[::-1, ::-1]), crossed[::-1, ::-1])
+    np.testing.assert_array_equal(a, original[0])
+    np.testing.assert_array_equal(b, original[1])
+    with pytest.raises(ValueError, match='positive diagonal'):
+        cross_covariance(a, np.zeros((2, 2)))
 
 
 def _stream(seed=12, steps=14, nodes=4, channels=2):
@@ -45,6 +63,25 @@ def test_conditional_increment_moment_matches_independent_joint_gaussian_block_c
     mean = np.linalg.solve(cov_y, cross.T).T @ innovation
     expected = cov_w - cross @ np.linalg.solve(cov_y, cross.T) + np.outer(mean, mean)
     np.testing.assert_allclose(actual, expected, atol=1e-12, rtol=1e-12)
+
+
+@pytest.mark.parametrize('mode', ['variance_only', 'full'])
+def test_prescribed_trajectory_replays_parent_and_uses_only_previous_step_Q(mode):
+    x, mask = _stream(channels=1)
+    models = [_model()]
+    parent = adaptive_received(x, models, mask, mode=mode, gamma=.2)
+    q = parent['q_history']
+    actual = replay_covariance_trajectory(x, models, mask, q)
+    np.testing.assert_allclose(actual, parent['base'], atol=1e-12, rtol=1e-12)
+    hidden = x.copy()
+    hidden[~mask] = np.nan
+    np.testing.assert_array_equal(replay_covariance_trajectory(hidden, models, mask, q), actual)
+    np.testing.assert_array_equal(replay_covariance_trajectory(x[:8], models, mask[:8], q[:8]), actual[:7])
+    changed_q = q.copy()
+    changed_q[5:] *= 10
+    changed = replay_covariance_trajectory(x, models, mask, changed_q)
+    np.testing.assert_array_equal(changed[:5], actual[:5])
+    assert not np.allclose(changed[5:], actual[5:])
 
 
 def test_adaptive_received_is_received_only_psd_permutation_prefix_and_reset_safe():

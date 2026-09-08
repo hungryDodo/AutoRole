@@ -122,6 +122,26 @@ def _variance_only_update(initial: np.ndarray, old: np.ndarray, moment: np.ndarr
     return _symmetric(initial * np.outer(scale, scale))
 
 
+def cross_covariance(diagonal_source: np.ndarray, correlation_source: np.ndarray) -> np.ndarray:
+    """Cross two already-causal covariance states for attribution, without fitting.
+
+    Both inputs must come from the same pre-decision time cut. This helper does
+    not make offline or future-derived states legal. A full/variance comparison
+    changes both marginals and correlations; this congruence separates them.
+    """
+    diagonal_source = np.asarray(diagonal_source, dtype=float)
+    correlation_source = np.asarray(correlation_source, dtype=float)
+    _validate_psd(diagonal_source, 'diagonal source')
+    _validate_psd(correlation_source, 'correlation source')
+    if diagonal_source.shape != correlation_source.shape:
+        raise ValueError('crossed covariance dimensions differ')
+    d, c = np.diag(diagonal_source), np.diag(correlation_source)
+    if np.any(d <= 0) or np.any(c <= 0):
+        raise ValueError('crossed correlation requires positive diagonal entries')
+    scale = np.sqrt(d / c)
+    return _symmetric(correlation_source * np.outer(scale, scale))
+
+
 def _freeze_result(result: dict) -> dict:
     for value in result.values():
         if isinstance(value, dict):
@@ -129,6 +149,37 @@ def _freeze_result(result: dict) -> dict:
         elif isinstance(value, np.ndarray):
             value.setflags(write=False)
     return result
+
+
+def replay_covariance_trajectory(values, models_per_channel, actions, q_history):
+    """Replay a prescribed causal shadow trajectory using Q[t-1] at step t.
+
+    q_history[t] denotes a statistic available AFTER receipt t. This function
+    does not fit a covariance or turn a hindsight-derived trajectory causal.
+    """
+    x, mask, history = np.asarray(values, dtype=float), np.asarray(actions), np.asarray(q_history, dtype=float)
+    if (x.ndim != 3 or len(x) < 3 or mask.shape != x.shape[:2] or mask.dtype != bool
+            or not mask[0].all() or not mask[1:].any(axis=1).all()
+            or not np.isfinite(x[mask]).all()
+            or history.shape != (len(x), x.shape[1], x.shape[1], x.shape[2])):
+        raise ValueError('invalid covariance trajectory stream')
+    models = _validate_models(models_per_channel, x.shape[1], x.shape[2])
+    state = x[0].copy()
+    covariance = [model.initial_covariance.copy() for model in models]
+    base = np.empty_like(x[1:])
+    for t in range(1, len(x)):
+        selected = np.flatnonzero(mask[t])
+        for c, model in enumerate(models):
+            q = history[t - 1, :, :, c]
+            _validate_psd(q, 'pre-receipt process covariance')
+            prediction = model.predict_mean(state[:, c])
+            predicted_p = _symmetric(covariance[c] + q)
+            state[:, c], covariance[c] = _kalman_update(prediction, predicted_p, selected,
+                x[t, selected, c], model.measurement_variance[selected])
+            state[selected, c] = x[t, selected, c]
+        base[t - 1] = state
+    base.setflags(write=False)
+    return base
 
 
 def adaptive_received(
@@ -215,4 +266,4 @@ def adaptive_received(
             'process_trace_update': update_trace}})
 
 
-__all__ = ('adaptive_received', 'conditional_increment_moment')
+__all__ = ('adaptive_received', 'conditional_increment_moment', 'cross_covariance', 'replay_covariance_trajectory')
