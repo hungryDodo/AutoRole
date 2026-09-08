@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_COVERAGE_CONSTRAINED_SCHEDULING
+phase: P1R_CROSSNODE_DYNAMICS_ATTRIBUTION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 016ca98c9a0c22b152ddad27097bbf09cca95ec0
+head_at_state_update: abc2646af13b2283c181154d88500efddb3c1139
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,28 +25,28 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: Q_REGULARIZATION_HAS_DISTINCT_ESTIMATION_AND_ANTI_STARVATION_EFFECTS
-  evidence_id: autorole-p1r-indoor-spatial-innovation-covariance-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_innovation_covariance_v1.json
-  execution_commit: 016ca98c9a0c22b152ddad27097bbf09cca95ec0
-  matrix: Four schedules by three fixedQ variants by two channels by two consumed phases;39.484s.
+  status: COVERAGE_GAIN_SURVIVES_DEVELOPMENT_CONTROLS__CROSSNODE_RESIDUAL_DYNAMICS_UNRESOLVED
+  evidence_id: autorole-p1r-indoor-spatial-coverage-control-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_coverage_control_v1.json
+  execution_commit: abc2646af13b2283c181154d88500efddb3c1139
+  matrix: Six schedules by two decoderQ variants by two channels by two consumed phases;46.078s.
   findings:
-    - All inherited actions and mean losses reproduced exactly; means/alpha/initialP/R remain frozen.
-    - EmpiricalQ decoding on legacy exact actions improves pooledMSE15.371% selection and10.524% replication with positive3-day intervals.
-    - The same decoderQ change worsens refresh10.089%/6.359%; not a universal decoder improvement.
-    - EmpiricalQ scheduling worsens pooledMSE40.622%/47.091% under empirical decoding on selection/replication.
-    - Sample01 empiricalQ schedule reports node3 once in15562bins and node13 in15560; p95 unreported age7779.05 versus29 legacy.
-    - Removing shrinkage improves aggregate risk but exposes humidity target95 coverage84.543% selection and92.013% replication on legacy actions.
+    - Parent actions/losses/risk exactly reproduced; explicit coverage reserves one cyclic slot and selects two remaining nodes.
+    - Sample00 chose coverage_legacy/empirical decoder versus exact_legacy/empirical strongest reference.
+    - Pooled gains13.648% selection and12.469% replication have positive3-day intervals, as do both channels separately.
+    - Sample01 T/H MSE0.007654/0.020585;physicalRMSE0.070429C/0.555716humidity percentagepoints.
+    - Common-unreported errors also improve; same46686vector packets, maximum unreported age12 versus43 unguarded legacy.
+    - Humidity95coverage86.452% selection and93.490% replication remains inadequate for calibrated-generator admission.
+    - Train lag1 crossnode residual correlations reach0.599 temperature and0.489 humidity; remain above0.47 on consumed phases.
   root_cause: >-
-    Q treatment changes inference and implicit reporting diversity separately. Smaller nominal
-    risk can coexist with worse allocation and near-starvation. Stable diagonal dynamics mean
-    this is not proof of unbounded model covariance or a detectability theorem violation.
-    Test direct coverage intervention before a VAR or learner redesign; diagnose native residual
-    lag as a separate model-mismatch path.
+    Explicit coverage improves direct analytic allocation without requiring role state, while
+    crossnode residual dependence and phase-dependent humidity lag/variance expose a separate
+    dynamics mismatch. The previous regularizer supplied both estimation changes and implicit
+    coverage; these are now experimentally separated.
   interpretation: >-
-    Retain empirical decoding with legacy scheduling as a stronger matched reference, while
-    preserving schedule-specific losses and all negative evidence. No role necessity, calibrated
-    generator, legal-local int8 learner or measured system claim is supported yet.
+    Promote the coverage-constrained direct baseline for development comparisons, not a role
+    contribution or fresh transfer result. The same consumed campaigns have been repeatedly
+    inspected. Close the bounded dynamic-model contrast before opening a fresh frozen boundary.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -63,40 +63,39 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Near-starvation from nominal covariance selection drives allocation failure.
-    smallest_test: Reserve one cyclic physical-node report per bin and select the other two by unchanged posterior trace; no age-threshold sweep.
+    hypothesis: A full crossnode lag matrix removes predictable residual structure missed by diagonalAR1.
+    smallest_test: Train-only VAR1 versus inherited diagonalAR1 on frozen coverage/exact/refresh actions, same received-only filter and Q convention.
   - rank: 2
-    hypothesis: Diagonal temporal dynamics leave predictable and nonwhite native innovation residuals.
-    smallest_test: Train and consumed-phase lag-residual audit alongside coverage control; consider train-fitted crossnode dynamics only if justified.
+    hypothesis: Time-varying residual statistics, rather than stationary crossnode lag, dominate mismatch.
+    smallest_test: Compare train/selection/replication residual dependence and received-only risk; reject stationary-model claim if gains do not transfer.
   - rank: 3
-    hypothesis: Refresh benefit can be explained by a direct coverage-constrained analytic controller.
-    smallest_test: Compare guarded legacy/empiricalQ schedules and both decoders against strongest inherited analytic/refresh references.
+    hypothesis: Coverage and analytic dynamics explain gains without a necessary slow role.
+    smallest_test: Retain strengthened direct baselines before local learner and matched slow-state interventions.
 
 current_experiment:
-  id: indoor-spatial-coverage-control-v1
-  stage: DEVELOPMENT_ONLY_COVERAGE_AND_RESIDUAL_AUDIT
-  hypothesis: Explicit coverage can address scheduler starvation independently of decoderQ and role state.
+  id: indoor-spatial-crossnode-dynamics-v1
+  stage: DEVELOPMENT_ONLY_FIXED_DYNAMIC_MODEL_CONTRAST
+  hypothesis: Train-fitted crossnode one-step dynamics improve partial-observation reconstruction beyond diagonalAR1.
   information_set: >-
-    Same raw Sample00 halves and consumed Sample01,13physical nodes,two channels,K3 vector
-    reports. One cyclic slot guarantees a visit per13bins; other two maximize covariance
-    reduction conditioned on that slot. All choices precede current values. Temporal decoding
-    uses received values only; initial full observation and covariance remain inherited.
-  primary_metrics: Per-channel/pooled MSE, common-unreported error, physicalRMSE, paired1/3day intervals, posterior/target risk, report counts/maximum age.
-  matched_baselines: Frozen exact_legacy/exact_empirical/refresh and both legacy/empirical decoderQ; equal three vector packets per bin.
+    Same Sample00 raw halves and consumedSample01,13physical nodes,two channels,K3.
+    Fit only Sample00 first half. Freeze legacy exact, coverage and refresh action traces.
+    Current unreported values never enter the filter; crossnode prediction uses estimated past
+    state, not hidden raw past values. Same bootstrap, train normalization, initialP and R.
+  primary_metrics: Per-channel/pooled MSE, common-unreported error, physicalRMSE, paired1/3day intervals, target risk, residual lag, fit spectral radius.
+  matched_baselines: Existing diagonalAR1 with empiricalQ and inheritedQ on exactly matched traces.
   decision_criterion: >-
-    Attribution success requires guarded empirical scheduling to improve its unguarded parent
-    on both consumed phases with positive3-day pooled intervals. Promotion requires comparison
-    to the strongest inherited reference selected only onSample00; retain all channel failures.
-    No age/period tuning and no claim of robust theory or slow-role necessity from a guard.
-  maximum_pilot_cost: Model-only128step cost pilot then one paired matrix at most10 CPU minutes.
-  next_step: Add explicit cyclic-slot scheduler and tests, diagnose train-only residual lag, then execute fixed coverage contrasts.
-  design: configs/tasks/indoor_spatial_coverage_control.yaml
-  parent_design: configs/tasks/indoor_spatial_innovation_covariance.yaml
+    Fixed lag1 full matrix fitted by OLS, residualQ by the same empirical convention; no lag,
+    ridge or eigenvalue-clipping sweep. Reject unstable fits explicitly. Compare joint A/Q
+    change with an A-only control if needed, and require closed-loop received-only gains rather
+    than full-observation one-step fit gains. All results remain exploratory.
+  maximum_pilot_cost: Train stability/semantic pilot then one fixed paired matrix at most10 CPU minutes.
+  next_step: Implement strict full-matrix dynamics adapter and fit tests; execute under frozen action traces.
+  design: Inline here until the focused crossnode-dynamics config is implemented.
+  parent_design: configs/tasks/indoor_spatial_coverage_control.yaml
   source_research: >-
-    Asghar/Jawaid/Smith Automatica2017 distinguishes uniform detectability from greedy cost.
-    Dutta/Wilde/Smith2023 equation9 admits constrained finite-horizon scheduling. Our stable
-    native model and simple coverage guard inherit neither their algorithm nor guarantees.
-    Savkin/Evans/Skafidas2001 motivates treating uncertainty separately; only abstract retrieved.
+    Official statsmodels VAR documentation defines cross-series lag matrices/OLS and separates
+    residual whiteness from Gaussianity; it warns about nonstationary traces. Use NumPy without
+    a new dependency. Cross-lag prediction is not physical causation or radio reachability.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -108,6 +107,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-coverage-control-v1-20260908
   - autorole-p1r-indoor-spatial-innovation-covariance-v1-20260908
   - autorole-p1r-indoor-spatial-refresh-attribution-v1-20260908
   - autorole-p1r-indoor-spatial-bounded-refresh-v1-20260908
@@ -128,11 +128,11 @@ deferred_visual_demo:
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Coverage-constrained exact scheduling with unchanged temporal decoders and packet budgets.
-  - Native residual lag and covariance consistency diagnosis before a dynamics redesign.
-  - Semantic-access loss and synchronization accounting after source/model validation.
+  - Train-only full crossnode dynamics under frozen coverage/exact/refresh schedules.
+  - Stationarity and risk diagnosis if dynamic-model gains fail.
+  - Fresh-boundary native validation and local-information decomposition after reference closure.
 next_action: >-
-  Implement a cyclic reserved-slot plus exact remaining-pair scheduler with prefix, budget and
-  maximum-age tests. Reproduce inherited covariance-intervention metrics, run both guardedQ
-  variants with both decoders on consumed sources, retain residual-lag diagnostics, self-review,
-  commit and continue the full goal.
+  Fit one centered full VAR1 matrix on Sample00 training only, check rank and spectral stability
+  without clipping, and add a received-only filter adapter with diagonal-equivalence and hidden
+  cell invariance tests. Compare frozen action traces and retain all channel/risk failures,
+  update evidence/state, commit and continue toward the full goal.

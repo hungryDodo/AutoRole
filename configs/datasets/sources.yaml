@@ -1,4 +1,12 @@
 research_sources:
+  statsmodels_var_process_and_diagnostics:
+    title: Vector Autoregressions, process definition and residual diagnostics
+    url: https://www.statsmodels.org/stable/vector_ar.html
+    verified: "2026-09-08"
+    source_status: official_documentation_full_page
+    supported_claim: VAR_p models cross-series lag coefficients with OLS fitting; the page separates residual whiteness from Gaussianity and warns about stationary-model use on trending data.
+    consequence: Compare one train-fitted full crossnode lag matrix with the inherited diagonal transition under frozen received-only schedules; report stability, lag residuals and closed-loop error before promotion.
+    limitation: No statsmodels dependency added and no Granger-causality, stationary-source or Gaussian-coverage guarantee follows from a fitted VAR.
   asghar_jawaid_smith_complete_scheduling_2017:
     title: A Complete Greedy Algorithm for Infinite-Horizon Sensor Scheduling
     url: https://ece.uwaterloo.ca/~sl2smith/papers/2016Aut_Complete.pdf
