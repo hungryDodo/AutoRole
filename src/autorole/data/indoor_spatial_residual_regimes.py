@@ -56,8 +56,15 @@ def run_residual_regimes(fit_native, rep_native, empirical, bridge, parent, conf
     sample_model = SharedResidual(9, 2, hidden=config['hidden'], center_history=True)
     residual_predictions(sample_model, pilot, positions)
     projection = (time.perf_counter() - started) / 128 * 2 * sum(len(v) for v in splits[names[0]].values()) * 8
+    if config.get('calibration_control'):
+        projection *= 1.5  # Extra three train histories and four restored model passes.
     if projection > config['maximum_projection_seconds']:
         raise RuntimeError('regime audit pilot exceeds declared cost')
+    calibration_fits = None
+    if config.get('calibration_control'):
+        from autorole.data.indoor_spatial_residual_calibration import fit_calibrations, evaluate_calibrations
+        # All scalar fitting ends before either evaluation phase is visited.
+        calibration_fits = fit_calibrations(train, banks, fields, parent, config, positions)
     phases = {}
     for phase in ('selection', 'replication'):
         x = np.stack([splits[n][phase] for n in names], axis=-1)
@@ -75,7 +82,7 @@ def run_residual_regimes(fit_native, rep_native, empirical, bridge, parent, conf
             blocks = np.broadcast_to((np.arange(len(strata)) // block_steps)[:, None], strata.shape)
             arms = {}
             for arm, fits in parent['result']['fits'].items():
-                seed_losses, alignments, energies = [], [], []
+                seed_losses, alignments, energies, corrections = [], [], [], []
                 for index, fit in enumerate(fits):
                     model = SharedResidual(9, 2, hidden=config['hidden'], nonlinear=arm != 'linear',
                         no_current=arm == 'no_current', center_history=True)
@@ -89,6 +96,7 @@ def run_residual_regimes(fit_native, rep_native, empirical, bridge, parent, conf
                     seed_losses.append(error)
                     alignments.append(residual * correction)
                     energies.append(correction ** 2)
+                    corrections.append(correction)
                 loss, alignment, energy = map(lambda values: np.mean(values, axis=0), (seed_losses, alignments, energies))
                 np.testing.assert_allclose(base_loss - loss, 2 * alignment - energy, atol=1e-12, rtol=1e-12)
                 strata_rows = partition_errors(base_loss, loss, strata, 4)
@@ -107,12 +115,20 @@ def run_residual_regimes(fit_native, rep_native, empirical, bridge, parent, conf
                     'node_base_mse': base_loss.mean(axis=0).tolist(), 'node_model_mse': loss.mean(axis=0).tolist(),
                     'node_alignment': alignment.mean(axis=0).tolist(), 'node_correction_energy': energy.mean(axis=0).tolist(),
                     'all_base_sse': base_loss.sum(axis=(0, 1)).tolist(), 'all_model_sse': loss.sum(axis=(0, 1)).tolist()}
+                if calibration_fits is not None and arm in calibration_fits:
+                    arms[arm]['calibrated'] = evaluate_calibrations(base_loss, residual, corrections, loss,
+                        calibration_fits[arm], trace, scales, config)
             rows[schedule] = {'arms': arms, 'action_sha256': trace.action_sha256, 'steady_steps': len(strata),
                 'node_unreported_steps': (~f['mask']).sum(axis=0).tolist()}
         phases[phase] = rows
-    return {'status': 'JOINT_RESIDUAL_REGIME_ATTRIBUTION_COMPLETE', 'phases': phases,
+    output = {'status': 'JOINT_RESIDUAL_REGIME_ATTRIBUTION_COMPLETE', 'phases': phases,
         'train_change_cutoffs_q50_q90_q99': cutoffs.tolist(), 'channel_order': names,
         'projected_seconds': projection, 'parent_replay_exact': True, 'all_partitions_additive': True,
         'no_exclusions': True, 'new_residual_fits': 0, 'held_opened': False,
         'scope': 'posthoc_evaluator_only_change_strata;hidden_outcomes_are_not_policy_features;no_new_model_selection',
         'independent_reproduction': False, 'role_or_local_int8_claim': False}
+    if calibration_fits is not None:
+        output.update(status='TRAIN_ONLY_RESIDUAL_CALIBRATION_COMPLETE', calibration_fits=calibration_fits,
+            training_masks_exact=True, calibration_before_evaluation=True,
+            scope='development_train_only_scalar_controls;no_network_refit_or_online_hidden_outcome_feedback')
+    return output

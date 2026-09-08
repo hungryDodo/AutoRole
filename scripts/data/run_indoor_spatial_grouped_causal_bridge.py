@@ -62,7 +62,9 @@ def main() -> int:
     mode.add_argument('--affine-support', action='store_true', help='audit saved affine feature support and train-mean age substitution without refit')
     mode.add_argument('--channel-control', action='store_true', help='test channel-separated and channel-tied affine models with matched native replay')
     mode.add_argument('--residual-regimes', action='store_true', help='attribute saved neural errors across exhaustive time/node/change partitions')
+    mode.add_argument('--residual-calibration', action='store_true', help='compare train-only mean and worst-block correction strengths')
     args = parser.parse_args()
+    args.residual_regimes = args.residual_regimes or args.residual_calibration
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
     dynamics_family = args.dynamics or args.random_walk
@@ -95,8 +97,14 @@ def main() -> int:
         config_path = CHANNEL_CONTROL_CONFIG
     if args.residual_regimes:
         config_path = RESIDUAL_REGIMES_CONFIG
+    if args.residual_calibration:
+        config_path = ROOT / 'configs/tasks/indoor_spatial_residual_calibration.yaml'
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
+    if args.residual_calibration and (config.get('calibration_control') is not True
+            or config.get('calibration_methods') != ['mean', 'worst_excess']
+            or config.get('calibration_range') != [0., 1.]):
+        raise ValueError('calibration design differs')
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
     expected_schedules = (['coverage_anchor'] if counter_family else ['coverage', 'current', 'lagged', 'unguarded_current', 'unguarded_lagged'] if args.local_guard else ['coverage', 'current', 'lagged'] if args.local_access else ['coverage_legacy', 'refresh'] if args.model_weights else ['refresh', 'exact_legacy', 'coverage_legacy'] if dynamics_family
                           else ['refresh', 'exact_legacy', 'exact_empirical', 'age_error_index', 'coverage_legacy', 'coverage_empirical'] if args.coverage

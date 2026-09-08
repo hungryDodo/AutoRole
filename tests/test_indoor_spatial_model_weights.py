@@ -262,6 +262,14 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
     assert regimes['parent_replay_exact'] and regimes['all_partitions_additive'] and regimes['no_exclusions']
     assert regimes['new_residual_fits'] == 0 and not regimes['held_opened']
     json.dumps(regimes, allow_nan=False)
+    calibrated = run_residual_regimes(native, rep, empirical, bridge, {'result': centered},
+        dict(learned_config, calibration_control=True), positions)
+    assert calibrated['training_masks_exact'] and calibrated['calibration_before_evaluation']
+    for arm, fits in calibrated['calibration_fits'].items():
+        assert arm in ('nonlinear', 'no_current')
+        assert all(len(f['mean']) == len(f['worst_excess']) == 2 for f in fits)
+    assert calibrated['phases']['replication']['coverage_legacy']['arms']['nonlinear']['calibrated']
+    json.dumps(calibrated, allow_nan=False)
     json.dumps(audit, allow_nan=False)
     with pytest.raises(RuntimeError, match='pilot exceeds'):
         run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},

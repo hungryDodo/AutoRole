@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_JOINT_RESIDUAL_FAILURE_REGIME_AUDIT
+phase: P1R_TRAIN_ONLY_RESIDUAL_CALIBRATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: e25363c709a9f6e1cb407342b1701abe0e02f696
+head_at_state_update: b139013048744727aa3136588ee9d7af13073a61
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,27 +25,26 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: CHANNEL_SEPARATION_AND_TYING_LOSE_USEFUL_COUPLING__AUDIT_JOINT_NONLINEAR_FAILURE_REGIMES
-  evidence_id: autorole-p1r-indoor-spatial-channel-control-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_channel_control_v1.json
-  execution_commit: e25363c709a9f6e1cb407342b1701abe0e02f696
-  matrix: separate30_tied15_no_current28parameters;177300trainrows;threeSVDfits;33.791s_CPU.
+  status: CORRECTION_HARM_NOT_RESTRICTED_TO_EXTREME_CHANGES__TEST_TRAIN_ONLY_CALIBRATION
+  evidence_id: autorole-p1r-indoor-spatial-residual-regimes-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_residual_regimes_v1.json
+  execution_commit: b139013048744727aa3136588ee9d7af13073a61
+  matrix: three_saved_arms_two_seeds;two_schedules_two_phases;28.040sCPU;no_refit.
   findings:
-    - Originalneural_and_jointaffine_parents_exact;allSVDfitsnumericallywellconditioned.
-    - Separate_vs_joint-11.254%/-5.629%;both3daystrictlynegative;capacityrestrictiondidnothelp.
-    - Separate_vs_uniform-3.371%/-7.888%;tied-2.985%/-7.552%;allprimary3daynegative.
-    - Separate_current_content_increment0.051%/0.086%;bothuncertain.
-    - Separate_vs_centerednonlinear-17.617%/-12.352%;jointnonlinear_remainsstronger.
-    - Retained_centerednonlinear_vs_uniform12.112%/3.974%;replication3daystilluncertain.
+    - All_saved_metrics_exact;all4trainchangebins_7or19timeblocks_13nodes_2channels_kept;SSEandgainidentity_additive.
+    - CenteredNL_primary12.112%/3.974%;replication3dayuncertaintyunchanged.
+    - Lowestchange_temperature_harm-2.764%/-3.948%;failures_not_only_extremechanges.
+    - Rep_primarynegativeblocks5_9_14_18;block9_pooled-40.116%;H_alignment8.715_energy96.339.
+    - Rep_block5_pooled-13.672%;H_alignment19.388_energy66.282;no_blocks_excluded.
+    - PrimaryH_q99bin-1.075%/-12.730%;rep_only27steps;cannotexplainallharm.
   root_cause: >-
-    The tested cross-channel constraints remove useful predictive structure and do not
-    fix the generalization gap. Temporal-age support explains only a failed rotation
-    control. Inspect where the stronger joint nonlinear residual loses,not just aggregate
-    scores,before changing its architecture or declaring a general no-headroom result.
+    Joint correction has useful content but magnitude/alignment vary by channel and
+    time. Damage is not confined to extreme changes. Test scalar calibration separately
+    from architecture capacity; do not use hidden errors for a fictitious online gate.
   interpretation: >-
-    Restore fixed centered neural weights and decompose all time blocks,channels and
-    nodes. Use train-defined change strata only for evaluator-side diagnosis. No
-    exclusion,threshold tuning,new fit,heldsource opening,or deployable gating claim.
+    Keep all channels,nodes,blocks and original centered results. Fit perchannel gains
+    on outertrain only using pooled versus maximum block excess quadratic loss.
+    This is exploratory calibration,not confirmed group robustness or online adaptation.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -62,38 +61,37 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Joint nonlinear gains are limited by concentrated regime-change failures rather than generally useless information.
-    smallest_test: Restore nonlinear_linear_no_current weights;all3dayblocks and node/channel errors;train-defined change strata and correctionalignment.
-    closest_work_delta: Failure attribution before choosing conditional modeling or recurrent update;no novelty claim.
+    hypothesis: Frozen joint correction magnitude can be improved by train-only calibration without adding capacity.
+    smallest_test: Perseed_perchannel_gain_in0to1;mean_quadratic_train_loss;same_three_report_histories.
+    closest_work_delta: Elementary constrained regression control,not novelty.
   - rank: 2
-    hypothesis: Harm comes from correction magnitude or stale state during a subset of native changes.
-    smallest_test: Decompose2E[residual*correction]-E[correction²]acrossallpredefinedstrata,noevalfittedscale.
-    consequence: A posthoc harmful regime is not permission to exclude it or create a hidden-outcome gate.
+    hypothesis: Training worst-block excess risk gives better tradeoffs than pooled calibration.
+    smallest_test: Exact_convex_upper_envelope_of_group_quadratics;alltrain3dayblocks_cross_original_masks.
+    consequence: Unlike groupDRO_absolute_loss,thisisbaseline_relative;no_guarantee_for_unseen_groups.
   - rank: 3
     hypothesis: A learned conditional generative model enables useful expected-value acquisition once point reconstruction is valid.
     smallest_test: Defer PartialVAE or forward recurrent density modeling until fixed-mask reconstruction survives both consumed phases.
     consequence: Avoid expensive acquisition training on an unvalidated likelihood.
 
 current_experiment:
-  id: indoor-spatial-residual-regime-audit-v1
-  stage: DEVELOPMENT_ONLY_POSTHOC_NO_REFIT
-  hypothesis: Native change intensity or localized node/channel error explains the uncertain joint residual gain.
-  information_set: Saved centeredmodels_and_receivedfeatures;native outcomesusedonlyforevaluatorstrata,neverpolicyinputs.
-  primary_metrics: All3dayblock_absolute_relative_errors;pernode_perchannel_MSE;traincalibratedchange_bins;correction_alignment_energy.
-  matched_baselines: Same savedcenteredlinear_nonlinear_no_current_two_seeds_and_uniform;bothfrozenschedules;nochanges.
+  id: indoor-spatial-residual-calibration-v1
+  stage: DEVELOPMENT_ONLY_TRAIN_SCALARS_NO_NETWORK_REFIT
+  hypothesis: Train-only correction calibration mitigates excess-energy failures.
+  information_set: Outertrain_labels_for_scalars;fixed_received_only_models;no_eval_fit_or_hidden_feedback.
+  primary_metrics: Paired1and3day_fullfield_channel_MSE_commonunreported_RMSE;alltimeblocks;originalweights_replay.
+  matched_baselines: Frozenuniform_and_centeredlinear_nonlinear_no_current;calibrateNL_and_no_current;two_seeds_both_schedules.
   decision_criterion: >-
-    Restore allsaved metrics exactly. Calibrate perchannel rootmeansquare native
-    timestep-change cutoffs(q50,q90,q99)onoutertrainonly before eval;report every
-    stratum,allnodes,andallconsecutive3dayblocksincludingtails. No datapoint exclusions
-    or posthoc reselection. Check additive sums reconstruct global losses and residual
-    gainidentity. Determine whether a failure mechanism warrants a new causal model,
-    not whether an oracle change label could improve a cherry-picked score.
-  maximum_pilot_cost: CPU1thread;noresidualtraining;fixedthree_models_two_seeds_and_featurepasses;under300seconds.
-  design: configs/tasks/indoor_spatial_residual_regimes.yaml
-  next_step: Tests40passed;execute_saved_model_audit_with_residual_regimes_flag;no_refitting.
+    Mean-loss calibration is primary,maximum3dayblock_excess is the paired mechanism
+    control. Fit all scalar gains on original outertrain before evaluating either phase;
+    same network training data,in-sample calibration declared. No optimized thresholds,
+    excluded groups or new source. Require both phases3day positive gain versus uniform
+    and original for scaling;otherwise inspect/reject magnitude-only correction.
+  maximum_pilot_cost: CPU1thread;four_saved_models_eight_two_scalar_fits;no_network_updates;under300seconds.
+  design: configs/tasks/indoor_spatial_residual_calibration.yaml
+  next_step: Validate exact_scalar_solvers_and_parent_replay_then_execute_bounded_matrix.
   immediate_parent: configs/tasks/indoor_spatial_centered_residual.yaml
   parent_design: configs/tasks/indoor_spatial_centered_residual.yaml
-  source_research: Han_channel_capacity_robustness_authorpaper_and_ICLR2024_LIFT_primaryPDF;registered_supported_claims_and_limits.
+  source_research: Sagawa_groupDRO_section2to3_and_Korotin_delayed_aggregation_protocol;registered_limits_and_implementation_consequences.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -105,6 +103,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-residual-regimes-v1-20260908
   - autorole-p1r-indoor-spatial-channel-control-v1-20260908
   - autorole-p1r-indoor-spatial-affine-support-v1-20260908
   - autorole-p1r-indoor-spatial-train-mask-control-v1-20260908
@@ -138,18 +137,18 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 62passed_in17.35s_including_affine_age_imputation_channel_isolation_tied_weights_parent_replay_and_index_checks;both_new_CLI_dryruns_passed.
-  evidence_integrity: 389records_745local_artifacts_verified;0missing;532123112_declared_unique_bytes.
+  focused_experiment_checks: 54passed_in15.90s;scalar_solver_grid_checks;all_saved_parent_replays;CLI_and_evidence_checks;calibration_dryrun_passed.
+  evidence_integrity: 390records_746local_artifacts_verified;0missing;532440409_declared_unique_bytes.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Saved joint-neural regime/node/channel failure audit without more optimization.
+  - Train-only correction calibration on fixed neural models with pooled and worst-block objectives.
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
   OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
   .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py
-  --residual-regimes --actual
+  --residual-calibration --actual

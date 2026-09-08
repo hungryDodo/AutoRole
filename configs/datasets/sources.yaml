@@ -1,4 +1,21 @@
 research_sources:
+  sagawa_group_dro_2020:
+    title: Distributionally Robust Neural Networks for Group Shifts, On the Importance of Regularization for Worst-Case Generalization
+    url: https://arxiv.org/html/1911.08731v2
+    verified: "2026-09-08"
+    source_status: author_v2_sections2_and3_equations1_to5_read
+    supported_claim: Group DRO minimizes maximum training group loss; low worst-group training loss alone need not imply worst-group generalization without suitable regularization.
+    consequence: Compare train-only average-loss residual shrinkage with maximum time-block excess-loss shrinkage on frozen neural corrections before adding recurrent capacity.
+    limitation: Our scalar convex correction and baseline-relative excess objective are not their neural group-DRO reproduction; contiguous dependent time blocks do not inherit their classification gains or unseen-regime guarantees.
+    search_scope: Concentrated residual correction harm;group robustness versus online feedback availability;irrelevant classification fairness search hits excluded.
+  korotin_delayed_forecast_aggregation_2018:
+    title: Aggregating Strategies for Long-Term Forecasting
+    url: https://proceedings.mlr.press/v91/korotin18a/korotin18a.pdf
+    verified: "2026-09-08"
+    source_status: PMLR91_primary_PDF_section2_forecasting_protocol_read
+    supported_claim: Delayed forecast aggregation updates expert losses after the actual corresponding target outcome is revealed.
+    consequence: Do not update residual combination weights from hidden unreported-cell losses or treat a later different-time reading as the missing earlier target; use offline train-only calibration first.
+    limitation: Budgeted sensing may never reveal unreported historical outcomes; the paper's feedback protocol and regret guarantees do not directly apply.
   han_channel_capacity_robustness:
     title: The Capacity and Robustness Trade-off, Revisiting the Channel Independent Strategy for Multivariate Time Series Forecasting
     url: https://arxiv.org/pdf/2304.05206
