@@ -94,7 +94,10 @@ current_experiment:
     or role claim. Do not tune refresh period after inspection; proceed to model/age attribution.
   maximum_pilot_cost: One new schedule plus exact parent reproduction; no sweep; at most10 CPU minutes.
   next_step: Add two-anchor/one-refresh schedule using existing bridge evaluator, test prefix causality and maximum refresh age, execute.
-  design: Inline here; create one focused task config before execution, no separate governance record.
+  design: configs/tasks/indoor_spatial_bounded_refresh.yaml
+  command: >-
+    PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+    .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --refresh --actual
   parent_design: configs/tasks/indoor_spatial_grouped_causal_bridge.yaml
   pre_implementation_check: PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_indoor_spatial_grouped_causal_bridge.py
   source_research: >-

@@ -14,21 +14,25 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / 'configs/tasks/indoor_spatial_grouped_causal_bridge.yaml'
+REFRESH_CONFIG = ROOT / 'configs/tasks/indoor_spatial_bounded_refresh.yaml'
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--actual', action='store_true')
+    parser.add_argument('--refresh', action='store_true', help='run the declared bounded refresh successor')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
-    config_bytes = CONFIG.read_bytes()
+    config_path = REFRESH_CONFIG if args.refresh else CONFIG
+    config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
     if (config['campaigns'] != ['Sample00', 'Sample01'] or config['held_opened'] is not False
             or config['channels'] != ['temperature_c', 'humidity_percent']
             or config['reports_per_step'] != 3
-            or config['schedules'] != ['static', 'rotating']
+            or config['schedules'] != (['static', 'rotating', 'bounded_refresh'] if args.refresh else ['static', 'rotating'])
+            or (args.refresh and config['refresh_anchor_count'] != 2)
             or config['decoders'] != ['instantaneous', 'diagonal_received', 'full_received']):
         raise ValueError('only the declared consumed paired source and matrix are supported')
     if not args.actual:
@@ -48,6 +52,14 @@ def main() -> int:
         raise ValueError('parent configuration changed')
     if hashlib.sha256((ROOT / config['source_boundary']).read_bytes()).hexdigest() != config['source_boundary_sha256']:
         raise ValueError('source boundary changed')
+    bridge_parent = None
+    if args.refresh:
+        bridge_bytes = (ROOT / config['bridge_result']).read_bytes()
+        if hashlib.sha256(bridge_bytes).hexdigest() != config['bridge_result_sha256']:
+            raise ValueError('retained bridge result changed')
+        bridge_parent = json.loads(bridge_bytes)
+        if hashlib.sha256((ROOT / config['bridge_config']).read_bytes()).hexdigest() != bridge_parent['provenance']['config_sha256']:
+            raise ValueError('retained bridge configuration changed')
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     status = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True)
     started = time.perf_counter()
@@ -59,20 +71,25 @@ def main() -> int:
     for campaign in (train, replication):
         if not np.all(np.diff(campaign.local_timestamp_us) == 10_000_000):
             raise ValueError('binning requires recorded 10-second cadence')
-    result = run_bridge({name: getattr(train, name) for name in config['channels']},
-                        {name: getattr(replication, name) for name in config['channels']}, parent, config)
+    fit_values = {name: getattr(train, name) for name in config['channels']}
+    replication_values = {name: getattr(replication, name) for name in config['channels']}
+    if args.refresh:
+        from autorole.data.indoor_spatial_bounded_refresh import run_refresh
+        result = run_refresh(fit_values, replication_values, parent, bridge_parent, config)
+    else:
+        result = run_bridge(fit_values, replication_values, parent, config)
     payload = {'schema': config['schema'], 'id': config['id'], 'config': config, 'result': result,
                'created_at': datetime.now(timezone.utc).isoformat(), 'elapsed_seconds': time.perf_counter() - started,
                'provenance': {'commit': head, 'git_status_at_launch': status, 'numpy_version': np.__version__,
                               'config_sha256': hashlib.sha256(config_bytes).hexdigest(), 'command': sys.argv}}
-    if CONFIG.read_bytes() != config_bytes:
+    if config_path.read_bytes() != config_bytes:
         raise RuntimeError('configuration changed during computation')
     serialized = json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + '\n'
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x', encoding='utf-8') as stream:
         stream.write(serialized)
     print(json.dumps({'output': str(output), 'elapsed_seconds': payload['elapsed_seconds'],
-                      'decision': result['status'], 'static_nodes_zero_based': result['static_nodes_zero_based']}))
+                      'decision': result['status']}))
     return 0
 
 

@@ -102,6 +102,18 @@ def _summary(squared: np.ndarray, actions: np.ndarray, scale: np.ndarray) -> dic
             'pooled_physical_rmse': float(np.sqrt((squared * scale ** 2).mean()))}
 
 
+def decode_errors(values, model, covariance, trace, *, block_steps: int) -> dict:
+    """One shared evaluator; returned losses exclude the charged all-node bootstrap."""
+    prediction = instantaneous_prediction(values - model.mean, covariance, trace.actions) + model.mean
+    prediction[trace.actions] = values[trace.actions]
+    errors = {'instantaneous': (values[1:] - prediction[1:]) ** 2}
+    for decoder in ('diagonal_received', 'full_received'):
+        decoded = decode_action_trace(values, model, trace, decoder,
+                                      block_steps=block_steps, retain_squared_error=True)
+        errors[decoder] = decoded.squared_error
+    return errors
+
+
 def run_bridge(fit_native: dict, replication_native: dict, parent: dict, config: dict) -> dict:
     names = config['channels']
     fields, splits, covariances, scales, fits = {}, {}, [], {}, {}
@@ -134,13 +146,7 @@ def run_bridge(fit_native: dict, replication_native: dict, parent: dict, config:
             channels, comparisons = {}, {}
             for index, name in enumerate(names):
                 values, model = splits[name][phase], fields[name]
-                prediction = instantaneous_prediction(values - model.mean, covariances[index], trace.actions) + model.mean
-                prediction[trace.actions] = values[trace.actions]
-                errors = {'instantaneous': (values[1:] - prediction[1:]) ** 2}
-                for decoder in ('diagonal_received', 'full_received'):
-                    decoded = decode_action_trace(values, model, trace, decoder,
-                                                  block_steps=config['day_block_steps'], retain_squared_error=True)
-                    errors[decoder] = decoded.squared_error
+                errors = decode_errors(values, model, covariances[index], trace, block_steps=config['day_block_steps'])
                 channels[name] = {key: _summary(error, trace.actions, scales[name]) for key, error in errors.items()}
                 comparisons[name] = {}
                 for baseline in ('instantaneous', 'diagonal_received'):

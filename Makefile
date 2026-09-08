@@ -58,6 +58,7 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_covariance_successor.py \
 	tests/test_indoor_spatial_multichannel.py \
 	tests/test_indoor_spatial_grouped_causal_bridge.py \
+	tests/test_indoor_spatial_bounded_refresh.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
 	tests/test_indoor_spatial_patterns_active_roles.py \
