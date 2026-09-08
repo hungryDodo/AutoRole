@@ -1,4 +1,13 @@
 research_sources:
+  ramakanth_tripathi_modiano_correlated_2024:
+    title: Monitoring Correlated Sources, AoI-based Scheduling is Nearly Optimal
+    url: https://arxiv.org/pdf/2312.16813
+    author_publication_page: https://vishrantt.github.io/research.html
+    verified: "2026-09-08"
+    source_status: author_lists_INFOCOM2024_and_TMC_article_arxiv_v2_used_for_equations
+    supported_claim: SectionsVI-VIII compare covariance-driven MEE and weighted-age scheduling; the experiments show one-step trace-greedy can be weaker. Equation50 gives an age-penalty index construction.
+    consequence: Do not accept refresh against rotation alone; add exactK3 posterior-trace and a grouped age-error-index reference before learner or role claims.
+    limitation: The main theory uses one noiseless source per slot and Wiener dynamics; SectionVII assumes diagonalA_at_least1, unlike our stableAR. StableAR_two-channel_K3 adaptations are explicitly heuristic, not covered optimality guarantees.
   li_uysal_correlated_wiener_2025:
     title: Optimal Sampling and Scheduling for Remote Fusion Estimation of Correlated Wiener Processes
     url: https://arxiv.org/pdf/2510.22288

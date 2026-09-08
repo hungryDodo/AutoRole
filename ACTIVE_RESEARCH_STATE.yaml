@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_BOUNDED_REFRESH_AND_MODEL_MISMATCH
+phase: P1R_REFRESH_ATTRIBUTION_AND_STRONG_SCHEDULERS
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 02efa8e79a020e6bf96bafd4567cd6fb81e2646d
+head_at_state_update: d0f6de3971d91a03655df600f016ae59104cf576
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,29 +25,28 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: DECODER_RANKING_REVERSES_WITH_REPORTING_SCHEDULE__TEST_BOUNDED_REFRESH
-  evidence_id: autorole-p1r-indoor-spatial-grouped-causal-bridge-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_grouped_causal_bridge_v1.json
-  execution_commit: 02efa8e79a020e6bf96bafd4567cd6fb81e2646d
-  matrix: Two grouped-node schedules by three decoders by two channels by two consumed phases;10.967s.
+  status: POOLED_REFRESH_SIGNAL__ANCHOR_IDENTITY_AND_STRONG_BASELINES_UNRESOLVED
+  evidence_id: autorole-p1r-indoor-spatial-bounded-refresh-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_bounded_refresh_v1.json
+  execution_commit: d0f6de3971d91a03655df600f016ae59104cf576
+  matrix: Exact bridge reproduction plus one two-anchor/one-refresh schedule under three decoders;17.071s.
   findings:
-    - Rotating full temporal MSE0.009204/0.037508 versus instantaneous0.081856/0.049897 on Sample01.
-    - Rotating temporal gains88.756%/24.830%; full versus diagonal gains52.279%/81.080%, with positive paired bounds.
-    - Static full temporal MSE0.108025/0.024385 versus instantaneous0.055132/0.021711; worsens95.940%/12.319%.
-    - Both channels show the same static-versus-rotation decoder reversal on Sample00 selection.
-    - Rotating full RMSE0.089398C/0.737837 humidity percentage points; static instantaneous0.155293C/0.561514.
-    - Same46686 steady vector packets on Sample01;793662 declared frame bytes plus221 bootstrap, not measured radio.
+    - Two anchors7/13 plus one rotating node lowers pooled loss38.785% on selection and32.473% on Sample01.
+    - Sample01 pooled3-day gain interval[0.004990,0.010126]; full temporal chosen for reference and candidate on Sample00.
+    - Temperature MSE0.008772 versus0.009204,4.702% improvement but both paired intervals cross zero.
+    - Humidity MSE0.022772 versus0.037508,39.288% improvement with positive paired intervals.
+    - Common-unreported temperature worsens0.009533 to0.011408; humidity improves0.032704 to0.029657.
+    - Same46686 packets; switching falls0.46154 to0.15385 while p95 unreported age increases4 to10 bins.
   root_cause: >-
-    Static nodes6/12/13 leave other nodes indefinitely unrefreshed; rotation bounds unreported
-    p95 age to4 bins versus14784. Fitted diagonal-transition steady covariance differs from
-    level covariance by29.93% temperature/10.57% humidity (posthoc relative Frobenius norm).
-    Age and model mismatch are distinguishable hypotheses, not a proven instability mechanism.
-    Joint-channel covariance previously failed robust gain and calibration; keep separate channels.
+    Gain is not simply overall freshness: most nodes become older. Representative identity and
+    repeated exact reporter values contribute. New anchors7/13 are not a subset of the previous
+    fixed triple6/12/13, so the refresh intervention has not isolated anchor identity. Both-channel
+    improvement and common-unreported temperature gain are unproven; preserve those limitations.
   interpretation: >-
-    Strong temporal reconstruction depends on sampling distribution. Test a bounded-refresh
-    intervention without changing packet count, then compare strong age/covariance-driven
-    schedules before any learning claim. Periodic scheduling is established prior art; its
-    improvement is not novel or evidence for shared-model CTDE or persistent-role necessity.
+    Strengthen the baseline now: exact one-step covariance scheduling and an age-error-index
+    comparator, plus identity-controlled fixed/refresh schedules. Literature warns that myopic
+    covariance greediness alone can be weak. A cheap analytic schedule explaining the gain
+    redirects the route; it does not complete the full shared-model/CTDE/role objective.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -65,46 +64,43 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: >-
-      Refreshing otherwise unobserved nodes removes long-gap error while retaining useful fixed representatives.
-    smallest_test: Two train-covariance anchors plus one rotating remaining node, versus retained static3 and rotating3.
+      The positive refresh result survives strong causal analytic schedules, not just uniform rotation.
+    smallest_test: SameK3 vector packets under exact posterior-trace and grouped age-error-index schedules.
   - rank: 2
     hypothesis: >-
-      Temporal level/innovation covariance mismatch, not age alone, drives static-decoder failure.
-    smallest_test: Decompose error by received age and compare train-fit stationary covariance/innovation behavior before model repair.
+      Refresh itself helps after fixing representative identity.
+    smallest_test: Fixed triple containing the new anchors and refresh restricted to two members of the old static triple.
   - rank: 3
     hypothesis: >-
-      Channel-dependent timescales require task-aware scheduling rather than one universal freshness rule.
-    smallest_test: Report each channel and equal-weight normalized loss; retain static/rotating best references selected on Sample00.
+      Model mismatch or reporting identity, not a learnable role, explains residual gains.
+    smallest_test: Same decoder/action factorial with per-channel and common-unreported error decomposition.
 
 current_experiment:
-  id: indoor-spatial-bounded-refresh-v1
-  stage: DEVELOPMENT_ONLY_CAUSAL_REFRESH_INTERVENTION
-  hypothesis: A limited rotating refresh slot can reduce long-gap state error without abandoning representative anchors.
+  id: indoor-spatial-refresh-attribution-v1
+  stage: DEVELOPMENT_ONLY_STRONG_ANALYTIC_AND_IDENTITY_CONTROLS
+  hypothesis: A refresh candidate must survive identity controls and strong model-based scheduling before any learning claim.
   information_set: >-
     Same raw Sample00 halves and consumed Sample01. Exactly3 of13 physical nodes report both
     channels per bin, chosen before current values. Initial all-node observation is separately
     charged and excluded from steady metrics. Temporal decoders use only past/current received
     values. No current unselected values, silence information or cross-channel imputation.
   primary_metrics: Both channel errors plus predeclared equal-weight normalized mean, common-mask error, physical RMSE, age and packet counts.
-  matched_baselines: Retain static3 and rotating3 under empirical instantaneous, diagonal_received and full_received decoders.
+  matched_baselines: Retain static3, rotating3 and refresh; add exact covariance, grouped age-error index and fixed/refresh identity controls.
   decision_criterion: >-
-    Freeze the parent reference and candidate decoder by Sample00 selection only, then inspect
-    consumed Sample01. Test paired equal-weight loss versus the best parent, but disclose each
-    channel tradeoff; pooled gain is not a both-channel improvement claim. No fresh confirmation
-    or role claim. Do not tune refresh period after inspection; proceed to model/age attribution.
-  maximum_pilot_cost: One new schedule plus exact parent reproduction; no sweep; at most10 CPU minutes.
-  next_step: Add two-anchor/one-refresh schedule using existing bridge evaluator, test prefix causality and maximum refresh age, execute.
-  design: configs/tasks/indoor_spatial_bounded_refresh.yaml
-  command: >-
-    PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-    .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --refresh --actual
-  parent_design: configs/tasks/indoor_spatial_grouped_causal_bridge.yaml
+    Choose the strongest new analytic reference and decoders on Sample00 only; report paired
+    Sample01 comparisons against frozen refresh, individual channels and identity contrasts.
+    If analytic control dominates, reject refresh-as-advantage and pursue genuine nonstationary
+    opportunity/model diagnosis. No period/threshold sweep or claimed stableAR optimality.
+  maximum_pilot_cost: Benchmark128 scheduling steps first; one bounded matrix projected below10 CPU minutes.
+  next_step: Implement batched exactK3 posterior choice, age-error index and fixed representative controls; then replay shared evaluator.
+  design: Inline here until the focused execution config is implemented.
+  parent_design: configs/tasks/indoor_spatial_bounded_refresh.yaml
   pre_implementation_check: PYTHONDONTWRITEBYTECODE=1 .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_indoor_spatial_grouped_causal_bridge.py
   source_research: >-
-    Li/Uysal2025 preprint provides a two-correlated-Wiener pull-based freshness benchmark, not
-    a13-node optimality guarantee. Automatica2014 scheduled-filter periodicity is established
-    prior art; full proof not retrieved. Both registered with assumptions and implementation
-    consequences in configs/datasets/sources.yaml. Do not relabel simple refresh as novelty.
+    Ramakanth/Tripathi/Modiano INFOCOM2024/TMC author report equations33/50 and sectionsVI-VIII
+    motivate covariance and age-error references and warn that trace-greedy alone can be weak.
+    Their single-report Wiener/unstableA guarantees do not apply to our stableAR, two channels,
+    K3 and measured-data mismatch; report adaptations as controls, not proven optimal policies.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -116,6 +112,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-bounded-refresh-v1-20260908
   - autorole-p1r-indoor-spatial-grouped-causal-bridge-v1-20260908
   - autorole-p1r-indoor-spatial-multichannel-v1-20260908
   - autorole-p1r-indoor-spatial-covariance-successor-v1-20260907
@@ -133,11 +130,10 @@ deferred_visual_demo:
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Bounded refresh versus representative sampling under the same vector-packet budget.
+  - Identity-controlled refresh and strong pre-current analytic scheduling under the same vector-packet budget.
   - Temporal model mismatch and age-conditioned error attribution before a learner or role claim.
   - Semantic-access loss/synchronization accounting after source/model validation.
 next_action: >-
-  Extend src/autorole/data/indoor_spatial_grouped_causal_bridge.py with one two-anchor/one-refresh
-  schedule, train-covariance-selected anchors and outcome-independent rotation of the remainder.
-  Reproduce both parent schedules exactly, then run the same paired evaluator; choose reference
-  and decoder on Sample00 only, report Sample01 tradeoffs, and continue the full research goal.
+  Reuse the bridge/refresh evaluator for exact covariance and age-error schedules plus matched
+  representative controls. Add tiny brute-force/prefix tests, benchmark128 steps, execute the
+  bounded matrix from a clean commit, and keep model/role necessity separate from periodic gains.
