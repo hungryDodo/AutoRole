@@ -78,7 +78,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-portable-component-attribution-v1
-  stage: NEXT_DESIGN_NOT_EXECUTED
+  stage: IMPLEMENTED_PENDING_FOCUSED_VALIDATION_AND_NATIVE_RUN
   hypothesis: Mean-reverting_components_and_covariance_compression_have_separable_contributions_to_portability_loss.
   information_set: Frozen_outertrain_parameters;only_K3_received_current_vectors;fixed_identical_masks;no_target_fit_or_hidden_feedback.
   primary_metrics: Perchannel_physical_MSE_RMSE_and_pooled_shared_train_scale_MSE;paired1and3day_intervals;retain_legacy_metric_for_comparability.
@@ -92,7 +92,8 @@ current_experiment:
     intervals support mean-reversion attribution;otherwise investigate covariance/data
     heterogeneity. Do not fit weights or select an evaluation-best expert and claim confirmation.
   maximum_pilot_cost: CPU1thread;no_neural_training_or_sweep;128step_cost_pilot_then_under300seconds.
-  next_step: Implement_focused_component_and_affine_equivalence_tests;record_config_then_run_matched_diagnostic.
+  next_step: Validate_component_replay_and_affine_equivalence_then_run_fixed_matrix.
+  design: configs/tasks/indoor_spatial_portable_components.yaml
   parent_design: configs/tasks/indoor_spatial_portable_bank.yaml
   source_research: Existing_state_space_algebra_suffices_for_attribution;new_primary_research_when_results_select_a_successor.
 
@@ -158,8 +159,5 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Implement the recorded portable component attribution in
-  src/autorole/data/indoor_spatial_portable_bank.py or a cohesive companion;
-  add focused mixture replay, affine equivalence and fixed-covariance transition tests,
-  record a bounded config, then run the paired native diagnostic. Do not rerun or overwrite
-  indoor_spatial_portable_bank_v1.json and do not open LAB2.
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --portable-components --actual

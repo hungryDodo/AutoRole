@@ -300,6 +300,19 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
             assert len(schedule['contrasts']) == 5
             assert all(c['reported_normalized_mse'] == 0 for arm in schedule['arms'].values() for c in arm['channels'].values())
     json.dumps(portable, allow_nan=False)
+    from autorole.data.indoor_spatial_portable_components import run_components
+    components = run_components(native, rep, empirical, bridge, {'result': portable}, dict(config,
+        maximum_projection_seconds=300,
+        portable_grid={'length_ratios': [.5, 1., 2.], 'common_weights': [0., .5, .9], 'nuggets': [.05, .2, .5, 1.]}), positions)
+    assert components['parent_replay_exact'] and components['fits_replayed_exact']
+    assert components['maximum_native_affine_physical_error'] < 1e-9
+    assert not components['held_opened']
+    for phase in components['phases'].values():
+        for schedule in phase.values():
+            assert len(schedule['contrasts']) == 12
+            assert len(schedule['arms']) == 14
+            assert all(c['reported_normalized_mse'] == 0 for arm in schedule['arms'].values() for c in arm['channels'].values())
+    json.dumps(components, allow_nan=False)
     json.dumps(audit, allow_nan=False)
     with pytest.raises(RuntimeError, match='pilot exceeds'):
         run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},

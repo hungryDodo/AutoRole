@@ -72,6 +72,7 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_residual_calibration.py \
 	tests/test_indoor_spatial_calibrated_information.py \
 	tests/test_indoor_spatial_portable_bank.py \
+	tests/test_indoor_spatial_portable_components.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
 	tests/test_indoor_spatial_patterns_active_roles.py \

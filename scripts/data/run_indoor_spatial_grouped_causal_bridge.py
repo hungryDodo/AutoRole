@@ -66,7 +66,9 @@ def main() -> int:
     mode.add_argument('--calibrated-information', action='store_true', help='attribute frozen calibrated gains to message content and geometry')
     mode.add_argument('--geometry-free', action='store_true', help='train matched residuals without coordinate inputs')
     mode.add_argument('--portable-bank', action='store_true', help='test shared-statistics field banks under frozen matched reports')
+    mode.add_argument('--portable-components', action='store_true', help='attribute frozen portable components and fixed-covariance transition effects')
     args = parser.parse_args()
+    args.portable_bank = args.portable_bank or args.portable_components
     args.residual_regimes = args.residual_regimes or args.residual_calibration or args.calibrated_information or args.geometry_free
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
@@ -108,6 +110,8 @@ def main() -> int:
         config_path = ROOT / 'configs/tasks/indoor_spatial_geometry_free.yaml'
     if args.portable_bank:
         config_path = ROOT / 'configs/tasks/indoor_spatial_portable_bank.yaml'
+    if args.portable_components:
+        config_path = ROOT / 'configs/tasks/indoor_spatial_portable_components.yaml'
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     if args.portable_bank and (config.get('portable_families') != ['independent', 'common', 'matern']
@@ -304,6 +308,14 @@ def main() -> int:
         mask_parent = json.loads(mask_bytes)
         if hashlib.sha256((ROOT / config['mask_parent_config']).read_bytes()).hexdigest() != mask_parent['provenance']['config_sha256']:
             raise ValueError('retained training-mask configuration changed')
+    portable_parent = None
+    if args.portable_components:
+        portable_bytes = (ROOT / config['portable_parent_result']).read_bytes()
+        if hashlib.sha256(portable_bytes).hexdigest() != config['portable_parent_result_sha256']:
+            raise ValueError('portable parent raw changed')
+        portable_parent = json.loads(portable_bytes)
+        if hashlib.sha256((ROOT / config['portable_parent_config']).read_bytes()).hexdigest() != portable_parent['provenance']['config_sha256']:
+            raise ValueError('portable parent config changed')
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     status = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True)
     started = time.perf_counter()
@@ -317,7 +329,11 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if args.portable_bank:
+    if args.portable_components:
+        from autorole.data.indoor_spatial_portable_components import run_components
+        np.testing.assert_array_equal(train.positions_m, replication.positions_m)
+        result = run_components(fit_values, replication_values, parent, bridge_parent, portable_parent, config, train.positions_m)
+    elif args.portable_bank:
         from autorole.data.indoor_spatial_portable_bank import run_portable
         np.testing.assert_array_equal(train.positions_m, replication.positions_m)
         result = run_portable(fit_values, replication_values, parent, bridge_parent, decoder_parent, config, train.positions_m)
