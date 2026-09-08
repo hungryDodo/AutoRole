@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_MEAN_REVERSION_ATTRIBUTION
+phase: P1R_RECEIVED_ONLY_MODEL_IDENTIFICATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 4b2236aceb97909c63feb7a640d653044af7ec46
+head_at_state_update: d767b9301812fe84bc666840cf5161c237752e31
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,27 +25,27 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: FULL_VAR_NOT_PROMOTED__CHANNEL_AND_PHASE_DEPENDENCE__TEST_MEAN_REVERSION
-  evidence_id: autorole-p1r-indoor-spatial-crossnode-dynamics-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_crossnode_dynamics_v1.json
-  execution_commit: 4b2236aceb97909c63feb7a640d653044af7ec46
-  matrix: Three frozen schedules by four dynamic/Q variants by two channels and two consumed phases;34.391s.
+  status: MEAN_REVERSION_EFFECT_IS_CHANNEL_SCHEDULE_DEPENDENT__TEST_RECEIVED_ONLY_EXPERT_IDENTIFICATION
+  evidence_id: autorole-p1r-indoor-spatial-random-walk-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_random_walk_v1.json
+  execution_commit: d767b9301812fe84bc666840cf5161c237752e31
+  matrix: Three frozen schedules by four dynamic/Q variants by two channels and two consumed phases;34.259s.
   findings:
-    - All parent actions/losses/risk exactly reproduced; VAR fits rank13 and stable without clipping/ridge.
-    - Coverage jointVAR pooled gain10.032% selection has interval[-0.001555,0.004998]; replication worsens7.044% with interval crossing zero.
-    - Coverage T/H MSE0.012075/0.023066 selection and0.010299/0.019930 replication; temperature worsens under every schedule.
-    - Temperature full-observation one-step fit improves on train but worsens about58%/57% on selection/replication.
-    - Humidity residual lag decreases strongly, but replication one-step MSE still worsens; whiteness is not accuracy.
-    - Previous coverage/direct baseline remains supported development evidence, not necessary role state.
+    - Parent actions/losses/risk exactly reproduced; fixed identity transition does not relax learnedVAR stability.
+    - Coverage jointRW pooled gain14.557% selection is positive; replication gain2.386% interval[-0.001365,0.002307] crosses zero.
+    - Coverage temperature worsens1.652%/1.738%; humidity improves19.801%/3.919%, replication humidity uncertain.
+    - Refresh jointRW pooled gain17.867% selection and28.259% replication has positive3-day intervals on both.
+    - Sample01 refresh jointRW T/H MSE0.008864/0.015204 is diagnostic, not posthoc promoted over the selected coverage recipe.
+    - FullVAR temperature failures are much larger than identity-versus-diagonal changes; mean reversion alone is not their explanation.
   root_cause: >-
-    More flexible stationary crossnode dynamics do not transfer uniformly across native phases.
-    Temperature failure appears in A-only and jointA/Q controls, before attributing it solely
-    to noise covariance. Check attraction toward train means with a fixed identity transition;
-    do not chase VAR hyperparameters or equate a cleaner residual with correct task inference.
+    Fixed model quality depends on channel, phase and reporting schedule; a single extra
+    covariance or more flexible transition does not resolve it. Received predictive evidence
+    might identify useful expert changes, but could be a poor proxy for unreported-target error.
+    Test that causal identifiability directly before claiming adaptive resource or role value.
   interpretation: >-
-    Retain fullVAR as a channel-dependent diagnostic, not the new universal reference.
-    The Gaussian random-walk model is established prior art and a missing strong baseline,
-    not an AutoRole novelty. Complete this fixed contrast before local-information decomposition.
+    Preserve coverage/diagonalAR as a supported development reference and retain VAR/RW as
+    channel-dependent comparators. No posthoc winner, role necessity, calibrated generator,
+    legal-local int8 learning or measured radio/energy claim has been established.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -62,39 +62,42 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Mean reversion toward a fixed training level distorts native drift reconstruction.
-    smallest_test: Fixed identity transition with inherited versus train-increment Q on frozen coverage/exact/refresh actions.
+    hypothesis: Received-vector predictive likelihood can identify which fixed dynamic expert currently reconstructs unreported nodes well.
+    smallest_test: Fixed diagonalAR1_VAR1_random_walk bank with received-only likelihood weights versus strongest Sample00-selected channelwise expert and uniform mixture.
   - rank: 2
-    hypothesis: Channel-specific nonstationarity dominates model capacity and residual whiteness.
-    smallest_test: Retain every channel/phase and compare risk and closed-loop error, not training likelihood alone.
+    hypothesis: Model likelihood and unreported-target error are misaligned because of residual misspecification or reporting selection.
+    smallest_test: Retain pre-assimilation received scores and paired unreported error diagnostics; no hidden-target weight updates or test-fit calibration.
   - rank: 3
-    hypothesis: Useful collaboration must exploit current local information beyond a strong received-only analytic reference.
-    smallest_test: After the fixed baseline contrast, decompose local-information and finite-hop loss before shared-model learning and role interventions.
+    hypothesis: Current local information and finite-hop communication determine remaining opportunity beyond the strengthened global reference.
+    smallest_test: Use resulting causal reference for an explicit information-access decomposition, then shared-model and slow-state interventions.
 
 current_experiment:
-  id: indoor-spatial-random-walk-v1
-  stage: DEVELOPMENT_ONLY_FIXED_MEAN_REVERSION_CONTRAST
-  hypothesis: Removing artificial attraction to train means improves reconstruction under real native drift.
+  id: indoor-spatial-received-model-identification-v1
+  stage: DEVELOPMENT_ONLY_CAUSAL_EXPERT_IDENTIFICATION
+  hypothesis: A bounded posterior over existing dynamic experts tracks native mechanism changes using only paid received vectors.
   information_set: >-
-    Same Sample00 raw halves and consumedSample01,K3of13 physical nodes,two channels.
-    Frozen exact/coverage/refresh traces and received-only filtering. Identity transition is
-    specified, not fitted or clipped. Increment covariance uses Sample00 train only. Same
-    normalization, initialP,R,bootstrap and evaluator. No unseen deployment opened.
-  primary_metrics: Per-channel/pooled MSE, common-unreported error, physicalRMSE, paired1/3day intervals, target risk, residual lag.
-  matched_baselines: Inherited diagonalAR1 with legacy/empiricalQ on the same action trace.
+    Same Sample00 halves and consumedSample01,K3of13,two channels. All expert parameters remain
+    train-fitted; coverage and refresh actions stay frozen before current values. Score selected
+    vectors under each expert's predictive mean/covariance BEFORE assimilation, then update
+    weights and estimate unreported current cells. Never use copied reporter zero errors,
+    current hidden targets, future values or online test-fit parameters for weights.
+  primary_metrics: Per-channel/pooled MSE, common-unreported error, paired1/3day intervals, predictive-score alignment, weight entropy/changes, filter compute/state count.
+  matched_baselines: Sample00-selected channelwise fixed expert from the same bank, uniform mixture, regularized recursive model weights.
   decision_criterion: >-
-    Compare identityA with inherited empiricalQ and with train incrementQ; no drift, lag,
-    shrinkage or schedule sweep. Select random-walk variant onSample00 coverage only.
-    Promotion requires positive3-day pooled intervals on both consumed phases and explicit
-    channel failures. A fixed unit-root model is allowed; unstable learnedVAR fits remain rejected.
-  maximum_pilot_cost: Semantic identity/shift-invariance tests then one paired matrix at most10 CPU minutes.
-  next_step: Add explicit identity-transition mode, test shift equivariance and unchanged received-only information, then execute.
-  design: configs/tasks/indoor_spatial_random_walk.yaml
+    Compare regularized recursive weights alpha1 with discounted weights alpha0.99, both with
+    fixed floor0.001/3 from the cited construction; no forgetting-factor sweep. Promotion needs
+    paired positive3-day gains on both consumed phases over the selected static expert and
+    uniform mixture. Report failures and three-filter overhead versus a single fixed expert.
+    No fullDMA_parameter_learning, IMM_state_mixing, role or legal-local deployment claim.
+  maximum_pilot_cost: Known-likelihood/hidden-cell/prefix tests then one paired matrix at most10 CPU minutes.
+  next_step: Retain optional pre-assimilation received scores and posterior predictions without altering old outputs; run the bounded expert-weight pilot.
+  design: Inline here until the received-model-identification config is implemented.
   parent_design: configs/tasks/indoor_spatial_coverage_control.yaml
   source_research: >-
-    Ramakanth/Tripathi/Modiano equation2 is a correlated Gaussian random walk with A=I.
-    Its iid increments and one-source scheduling guarantees are not asserted for our native
-    channels or groupedK3. This is a fixed strong baseline and root-cause intervention.
+    Raftery/Karny/Ettler Technometrics2010 equations17_19_20 motivate probability forgetting,
+    floor and predictive-density updates. Their equation22 uses pre-observation weights for
+    forecasting; our current-unreported estimation uses only legally post-receipt weights.
+    Parameters remain frozen, so this is a model-weighting adaptation, not the full method.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -106,6 +109,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-random-walk-v1-20260908
   - autorole-p1r-indoor-spatial-crossnode-dynamics-v1-20260908
   - autorole-p1r-indoor-spatial-coverage-control-v1-20260908
   - autorole-p1r-indoor-spatial-innovation-covariance-v1-20260908
@@ -128,10 +132,11 @@ deferred_visual_demo:
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Fixed random-walk versus mean-reverting dynamics on matched native traces.
-  - Local-information and finite-hop decomposition after the analytic reference contrast.
-  - Shared-model and slow-state interventions once legal-local opportunity is established.
+  - Received-only expert identification and score-to-unreported-error alignment.
+  - Local-information and finite-hop decomposition using the strongest valid causal reference.
+  - Shared-model and slow-state interventions after legal-local opportunity is established.
 next_action: >-
-  Add an explicit identity-transition adapter option that does not relax learnedVAR stability
-  checks; fit only train incrementQ. Reuse the paired dynamic evaluator under frozen actions,
-  run shift-invariance and parent replay tests, execute, self-review, commit and continue.
+  Add opt-in predictive log-density and posterior-prediction collection to the received-only
+  evaluator with exact parent-output and hidden-cell invariance tests. Reuse train-fitted
+  diagonalAR1_VAR1_RW experts, compare fixed/uniform/recursive/discounted mixtures on frozen
+  coverage and refresh traces, account for extra filter work, self-review and continue.

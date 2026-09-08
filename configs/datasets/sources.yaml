@@ -1,4 +1,15 @@
 research_sources:
+  raftery_karny_ettler_dma_2010:
+    title: Online Prediction Under Model Uncertainty via Dynamic Model Averaging, Application to a Cold Rolling Mill
+    url: https://sites.stat.washington.edu/raftery/Research/PDF/Karny2010.pdf
+    doi: 10.1198/TECH.2009.08104
+    verified: "2026-09-08"
+    source_status: Technometrics2010_author_PDF_sections3.1_to3.3_retrieved_with_curl_and_pdftotext_after_browser_fetch_failures
+    supported_claim: Equations17_19_20 discount model probabilities and update them using predictive densities; equation17 uses a small probability floor, and equation22 averages predictions with pre-observation weights.
+    consequence: Test a fixed bank of diagonalAR1_VAR1_random_walk filters using only received-vector pre-assimilation likelihood for model weights; compare regularized cumulative and discounted weights with uniform and validation-selected static experts.
+    limitation: Our pilot freezes model parameters and estimates unreported current targets using post-receipt weights; it is an adaptation of model-weight updating, not fullDMA_parameter_learning, IMM_state_mixing, a role mechanism, or a local_int8 deployment claim.
+    search_scope: Fixed-model_failure_under_native_regime_shift__online_model_uncertainty_and_innovation_likelihood_not_broad_unbounded_survey
+    retrieval_gaps: Browser_timeout_on_author_and_UTIA_PDFs_PMC_browser_check_EuropePMC_open_failed;author_PDF_terminal_retrieval_succeeded.
   statsmodels_var_process_and_diagnostics:
     title: Vector Autoregressions, process definition and residual diagnostics
     url: https://www.statsmodels.org/stable/vector_ar.html
