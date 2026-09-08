@@ -252,6 +252,11 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
     assert support['saved_eval_exact'] and support['training_masks_and_losses_exact']
     assert support['new_residual_fits'] == 0 and not support['held_opened']
     json.dumps(support, allow_nan=False)
+    channel = run_exact_linear(native, rep, empirical, bridge, {'absolute': {'result': learned}, 'centered': {'result': centered}},
+        dict(learned_config, svd_rcond=1e-10, channel_control=True), positions, {'result': exact})
+    assert channel['channel_control'] and channel['mixture_parent_replay_exact']
+    assert {k: v['parameter_count'] for k, v in channel['fits'].items()} == {'separate': 30, 'tied': 15, 'separate_no_current': 28}
+    json.dumps(channel, allow_nan=False)
     json.dumps(audit, allow_nan=False)
     with pytest.raises(RuntimeError, match='pilot exceeds'):
         run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},

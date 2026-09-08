@@ -69,3 +69,24 @@ def test_selected_age_imputation_uses_training_mean_and_preserves_other_features
     np.testing.assert_allclose(imputed - prediction, delta, atol=1e-12)
     np.testing.assert_array_equal(imputed[mask], baseline[mask])
     assert stats['mean'][17] != z[..., 17][~mask].mean()
+
+
+def test_channel_controls_exclude_other_channel_inputs_and_can_tie_parameters():
+    from autorole.data.indoor_spatial_exact_linear import channel_columns, solve_channel_affine
+    rng = np.random.default_rng(41)
+    z = rng.normal(size=(100, 5, 24))
+    z[..., -1] = 1
+    mask = np.zeros((100, 5), dtype=bool)
+    mask[:, :3] = True
+    coefficients = rng.normal(size=15)
+    response = np.stack([z[..., channel_columns(c)] @ coefficients for c in range(2)], axis=-1)
+    for arm in ('separate', 'tied', 'separate_no_current'):
+        fit = solve_channel_affine(z, response, mask, arm=arm, rcond=1e-10)
+        w = np.asarray(fit['coefficients'])
+        for c in range(2):
+            allowed = channel_columns(c, no_current=arm == 'separate_no_current')
+            assert np.all(w[[i for i in range(24) if i not in allowed], c] == 0)
+        if arm != 'separate_no_current':
+            np.testing.assert_allclose((z @ w)[~mask], response[~mask], atol=1e-11)
+        if arm == 'tied':
+            np.testing.assert_array_equal(w[channel_columns(0), 0], w[channel_columns(1), 1])

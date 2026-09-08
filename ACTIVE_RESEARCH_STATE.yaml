@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_SHARED_DECODER_FEATURE_SUPPORT_AUDIT
+phase: P1R_SHARED_DECODER_CHANNEL_STRUCTURE_CONTROL
 branch: research/p1-data-semantics-20260901
-head_at_state_update: d032f49572fdee510a40378d2166f566effc7acb
+head_at_state_update: c9748c27b949e69618423a7afdd448efc2550d94
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,26 +25,25 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: MATCHED_TRAIN_HISTORY_DOES_NOT_RESTORE_GENERALIZATION__AUDIT_FEATURE_SUPPORT
-  evidence_id: autorole-p1r-indoor-spatial-train-mask-control-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_train_mask_control_v1.json
-  execution_commit: d032f49572fdee510a40378d2166f566effc7acb
-  matrix: coverage_rotation_random_SVDfits24columns;59100rows_each;two_fixed_schedules;33.525s_CPU.
+  status: AGE_SUPPORT_EXPLAINS_PART_OF_ROTATION_FAILURE_NOT_GENERAL_AFFINE_GAP
+  evidence_id: autorole-p1r-indoor-spatial-affine-support-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_affine_support_v1.json
+  execution_commit: c9748c27b949e69618423a7afdd448efc2550d94
+  matrix: four_saved_models;trainmean_imputation_no_residual_refit;two_fixed_schedules;30.497s_CPU.
   findings:
-    - Uniform_neural_and_affine_mixture_parents_replayed_exactly;allfits_rank24_and_well_conditioned.
-    - Coverage_fit_vs_mixture-2.250%/-1.653%;both3daystrictlynegative;matchingalone_rejected.
-    - Random_fit_vs_mixture3.008%/3.063%bothpositive;vsuniform9.880%/0.990%repuncertain.
-    - Rotation_fit_vs_uniform-10.456%/-17.806%primary;severe_cross_schedule_failure.
-    - Rotation_selected_mean_log_age_coeffT_H-0.1000_0.0660;intercepts0.1628_-0.1051.
-    - Large_offsetting_coefficients_suggest_temporal_feature_shortcut;not_causalproof_without_support_and_ablation.
+    - Saved_eval_and_training_losses_exact;imputation_gain_identity_verified;no_residual_refit.
+    - Rotation_train_selectedage_q01=q99=1.670212;eval100%outsidecentral_range_and23%outsidefull_range.
+    - Rotation_trainmean_imputation_gain8.451%/5.875%;both3daypositive;still_vs_uniform-1.121%/-10.884%.
+    - Mixture_ageimputation_gain_only0.060%/0.041%;not_main_generalization_failure.
+    - Do_not_conclude_age_is_useless_or_imputed_rotation_is_a_deployable_success.
   root_cause: >-
-    Lower training loss and nominally matched reporting histories both fail to guarantee
-    transfer. Report-pattern-dependent temporal features may have narrow support;measure
-    their contribution rather than switching methods or scaling a dominated fit.
+    Narrow temporal-feature support explains part of the rotation-specific loss but not
+    the stronger mixture model's failure. Cross-channel coupling and statistical pooling
+    remain distinct,untested contributors to the capacity/generalization trade-off.
   interpretation: >-
-    Audit saved models without optimization. Compare training/evaluation feature support,
-    selected-age/intercept contributions,and a train-defined mean-imputation intervention.
-    No new source,local-int8,role or deployment claim is justified by these diagnostics.
+    Test channel structure with fixed optimizer and data. Retain joint affine and neural
+    controls. Channel-independent literature motivates a hypothesis,not a guarantee;
+    opposing lead-lag work cautions against discarding useful coupling categorically.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -61,37 +60,37 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Restricted support of report-pattern-dependent age features induces a temporal shortcut that harms transfer.
-    smallest_test: Restore saved affine models;measure pooledselectedage feature17 andintercept23 contributions,train ranges,and trainmean-imputation ablation.
-    closest_work_delta: Posthoc attribution and support audit,no new estimator or novelty claim.
+    hypothesis: Cross-channel affine coupling sacrifices robustness relative to same-channel spatial reconstruction.
+    smallest_test: Same-channel separate_heads versus savedjoint48coefficientfit;allthree trainhistories and sameSVDcutoff.
+    closest_work_delta: Han_CI_CD_capacity_robustness_and_LIFT_counterevidence;our_spatial_reconstruction_control_not_reproduction.
   - rank: 2
-    hypothesis: Any learned gain comes from correcting temporal state bias rather than current collaboration.
-    smallest_test: Capacity-matched nonlinear control removes current received-message content during both training and evaluation.
-    consequence: Do not attribute gains to message use unless the paired intervention supports it.
+    hypothesis: Pooling parameters across normalized channels improves robustness beyond merely removing cross-channel inputs.
+    smallest_test: One tied15coefficienthead versus separate30coefficients;do not assume temperature_and_humidity_identical.
+    consequence: Report capacity change explicitly;allhomogeneous_nodes still share weights.
   - rank: 3
     hypothesis: A learned conditional generative model enables useful expected-value acquisition once point reconstruction is valid.
     smallest_test: Defer PartialVAE or forward recurrent density modeling until fixed-mask reconstruction survives both consumed phases.
     consequence: Avoid expensive acquisition training on an unvalidated likelihood.
 
 current_experiment:
-  id: indoor-spatial-affine-support-audit-v1
-  stage: DEVELOPMENT_ONLY_POSTHOC_NO_REFIT
-  hypothesis: Pooledselectedage_and_intercept_cancellation_learned_on_narrow_train_support_drives_rotation_failure.
-  information_set: Same received-only affine features and saved coefficients;outcomes only evaluator;no optimization or heldsource.
-  primary_metrics: Perfeature_train_mean_std_range_and_eval_outside_fraction;component_energy_alignment;paired_trainmean_imputation_effect.
-  matched_baselines: Saved coverage_rotation_random_and_centeredmixturecoefficients;fixedlegacy_and_ensemblecoverage_masks_andlabels.
+  id: indoor-spatial-channel-control-v1
+  stage: DEVELOPMENT_ONLY_CHANNEL_STRUCTURE_INTERVENTION
+  hypothesis: Same-channel reconstruction or parameter pooling transfers better than unrestricted cross-channel affine correction.
+  information_set: Same legalreceivedfeatures;eachoutput restricted toitschannel plusage_and_geometry;baseline remainsunchanged.
+  primary_metrics: Perchannel_and_pooled_MSE_paired1and3day_intervals;fit_gap_and_current_content_ablation.
+  matched_baselines: Savedjointaffine48parameters_and_nonlinear;separate30_tied15_separate_no_current28;all177300trainrows_samecutoff.
   decision_criterion: >-
-    Reproduce saved predictions exactly. Compute training support separately by fit
-    history. Replace only selectedmeanlogage(feature17)with its own trainingmean for
-    the diagnostic;do not refit or tune imputation on eval. Quantify whether this
-    explains rotation failure and whether the effect exists in otherfits. A useful
-    posthoc intervention remains exploratory,not a newly selected deployable model.
-  maximum_pilot_cost: CPU1thread;no_optimization;fixedfeaturepasses_and_four_saved_affine_models;under300seconds.
-  next_step: Validate focused tests,commit,and run --affine-support --actual with single numerical threads.
-  design: configs/tasks/indoor_spatial_affine_support.yaml
-  immediate_parent: configs/tasks/indoor_spatial_train_mask_control.yaml
+    Predeclare separate primary and require positive3day intervals versus bothjoint
+    anduniform onbothconsumed primaryphases. Tied/no_current arecontrols,notreplication
+    reselectable winners. Parametersdiffer bydesign;this isstructuralregularization,
+    not an equalcapacity informationclaim. Source-split,mask,geometry,andphysical
+    report costs areunchanged;no hiddenvalues,heldsourceor lead-lag window access.
+  maximum_pilot_cost: CPU1thread;three_small_SVDfits;128step_timingpilot;under300seconds.
+  next_step: Validate focused channel-isolation_tied_parameter_and_replay tests,commit,and run --channel-control --actual.
+  design: configs/tasks/indoor_spatial_channel_control.yaml
+  immediate_parent: configs/tasks/indoor_spatial_exact_linear.yaml
   parent_design: configs/tasks/indoor_spatial_centered_residual.yaml
-  source_research: Local_linear_composition_derivation;NumPy2.5_official_lstsq_docs_verified2026-09-08;fixed_relative_cutoff1e-10_not_eval_tuned.
+  source_research: Han_channel_capacity_robustness_authorpaper_and_ICLR2024_LIFT_primaryPDF;registered_supported_claims_and_limits.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -103,6 +102,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-affine-support-v1-20260908
   - autorole-p1r-indoor-spatial-train-mask-control-v1-20260908
   - autorole-p1r-indoor-spatial-exact-linear-v1-20260908
   - autorole-p1r-indoor-spatial-centered-residual-v1-20260908
@@ -147,6 +147,6 @@ independent_work_available:
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
   Validate and commit,then run
-  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --affine-support --actual
-  with OMP/MKL/OPENBLAS_NUM_THREADS=1. Inspect saved replay,age support,and trainmean
-  intervention before deciding whether the temporal-feature hypothesis survives.
+  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --channel-control --actual
+  with OMP/MKL/OPENBLAS_NUM_THREADS=1. Evaluate predefined separateheadsvsjoint/uniform,
+  tiedparametersandnocurrentcontrols;retain failures and choose evidence-led continuation.

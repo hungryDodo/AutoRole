@@ -1,4 +1,21 @@
 research_sources:
+  han_channel_capacity_robustness:
+    title: The Capacity and Robustness Trade-off, Revisiting the Channel Independent Strategy for Multivariate Time Series Forecasting
+    url: https://arxiv.org/pdf/2304.05206
+    verified: "2026-09-08"
+    source_status: author_preprint_v1_sections2_and5.1_equations1_to3_and20_read;placeholder_publication_metadata_not_used
+    supported_claim: The paper contrasts channel-dependent prediction with a common univariate predictor and proposes residual prediction with regularization; capacity and robustness need separate evaluation.
+    consequence: Compare our joint affine residual with channel-separated heads and a channel-tied head on the same train histories,budgets,and evaluator.
+    limitation: Our spatial masked reconstruction is not their temporal forecasting task; separate heads are not their shared CI definition. We implement a structural control,not PRReg or a paper reproduction; the preprint contribution bullet reverses CI/CD labels relative to its abstract and is not treated as authoritative.
+    search_scope: Affine_optimizer_and_history_matching_fail_to_transfer;channel_dependency_capacity_and_counterevidence.
+  lift_channel_leading_indicators_2024:
+    title: Rethinking Channel Dependence for Multivariate Time Series Forecasting, Learning from Leading Indicators
+    url: https://proceedings.iclr.cc/paper_files/paper/2024/file/b52b07a239a7afa155ca25cf17a55074-Paper-Conference.pdf
+    verified: "2026-09-08"
+    source_status: ICLR2024_primary_PDF_section2_definition1_and_section3.1_read
+    supported_claim: LIFT estimates time-varying leading indicators from lookback windows and refines forecasts after alignment; cross-channel dependence can be useful when appropriately modeled.
+    consequence: Retain the joint-channel control and do not equate a failed fixed affine coupling with no cross-channel information; defer lead-lag modeling until its legal received-only inputs are justified.
+    limitation: Fully observed lookback channels in forecasting differ from our budgeted missing current nodes. No LIFT forecasts or hidden source windows are used here.
   kim_revin_2022:
     title: Reversible Instance Normalization for Accurate Time-Series Forecasting against Distribution Shift
     url: https://github.com/ts-kim/RevIN
