@@ -90,7 +90,7 @@ current_experiment:
     than full-observation one-step fit gains. All results remain exploratory.
   maximum_pilot_cost: Train stability/semantic pilot then one fixed paired matrix at most10 CPU minutes.
   next_step: Implement strict full-matrix dynamics adapter and fit tests; execute under frozen action traces.
-  design: Inline here until the focused crossnode-dynamics config is implemented.
+  design: configs/tasks/indoor_spatial_crossnode_dynamics.yaml
   parent_design: configs/tasks/indoor_spatial_coverage_control.yaml
   source_research: >-
     Official statsmodels VAR documentation defines cross-series lag matrices/OLS and separates

@@ -18,6 +18,7 @@ REFRESH_CONFIG = ROOT / 'configs/tasks/indoor_spatial_bounded_refresh.yaml'
 ATTRIBUTION_CONFIG = ROOT / 'configs/tasks/indoor_spatial_refresh_attribution.yaml'
 INNOVATION_CONFIG = ROOT / 'configs/tasks/indoor_spatial_innovation_covariance.yaml'
 COVERAGE_CONFIG = ROOT / 'configs/tasks/indoor_spatial_coverage_control.yaml'
+DYNAMICS_CONFIG = ROOT / 'configs/tasks/indoor_spatial_crossnode_dynamics.yaml'
 
 
 def main() -> int:
@@ -28,17 +29,19 @@ def main() -> int:
     mode.add_argument('--attribution', action='store_true', help='run strong analytic and identity controls')
     mode.add_argument('--innovation', action='store_true', help='isolate fixed innovation covariance treatment')
     mode.add_argument('--coverage', action='store_true', help='test cyclic coverage and diagnose native residuals')
+    mode.add_argument('--dynamics', action='store_true', help='test train-only full crossnode dynamics on frozen actions')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
-    successor = args.refresh or args.attribution or args.innovation or args.coverage
-    risk_family = args.innovation or args.coverage
-    config_path = (COVERAGE_CONFIG if args.coverage else INNOVATION_CONFIG if args.innovation else ATTRIBUTION_CONFIG if args.attribution
+    successor = args.refresh or args.attribution or args.innovation or args.coverage or args.dynamics
+    risk_family = args.innovation or args.coverage or args.dynamics
+    config_path = (DYNAMICS_CONFIG if args.dynamics else COVERAGE_CONFIG if args.coverage else INNOVATION_CONFIG if args.innovation else ATTRIBUTION_CONFIG if args.attribution
                    else REFRESH_CONFIG if args.refresh else CONFIG)
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
-    expected_schedules = (['refresh', 'exact_legacy', 'exact_empirical', 'age_error_index', 'coverage_legacy', 'coverage_empirical'] if args.coverage
+    expected_schedules = (['refresh', 'exact_legacy', 'coverage_legacy'] if args.dynamics
+                          else ['refresh', 'exact_legacy', 'exact_empirical', 'age_error_index', 'coverage_legacy', 'coverage_empirical'] if args.coverage
                           else ['old_static', 'refresh', 'exact_legacy', 'exact_empirical'] if args.innovation
                           else ['old_static', 'refresh', 'nested_refresh', 'fixed_new_anchors', 'exact_covariance', 'age_error_index']
                           if args.attribution else ['static', 'rotating', 'bounded_refresh'] if args.refresh else ['static', 'rotating'])
@@ -48,7 +51,8 @@ def main() -> int:
             or config['schedules'] != expected_schedules
             or (successor and config['refresh_anchor_count'] != 2)
             or config['decoders'] != (['full_received'] if risk_family else ['instantaneous', 'diagonal_received', 'full_received'])
-            or (risk_family and config['innovation_variants'] != (['legacy', 'empirical'] if args.coverage else ['legacy', 'empirical', 'diagonal']))):
+            or (risk_family and config['innovation_variants'] != (['legacy', 'empirical', 'diagonal'] if args.innovation else ['legacy', 'empirical']))
+            or (args.dynamics and config['dynamic_variants'] != ['legacy', 'empirical', 'var_transition', 'var_joint'])):
         raise ValueError('only the declared consumed paired source and matrix are supported')
     if not args.actual:
         print(json.dumps({'ready': True, 'opens_source': False, 'writes_output': False,
@@ -99,6 +103,14 @@ def main() -> int:
         innovation_parent = json.loads(innovation_bytes)
         if hashlib.sha256((ROOT / config['innovation_config']).read_bytes()).hexdigest() != innovation_parent['provenance']['config_sha256']:
             raise ValueError('retained innovation configuration changed')
+    coverage_parent = None
+    if args.dynamics:
+        coverage_bytes = (ROOT / config['coverage_result']).read_bytes()
+        if hashlib.sha256(coverage_bytes).hexdigest() != config['coverage_result_sha256']:
+            raise ValueError('retained coverage result changed')
+        coverage_parent = json.loads(coverage_bytes)
+        if hashlib.sha256((ROOT / config['coverage_config']).read_bytes()).hexdigest() != coverage_parent['provenance']['config_sha256']:
+            raise ValueError('retained coverage configuration changed')
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     status = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True)
     started = time.perf_counter()
@@ -112,7 +124,10 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if args.coverage:
+    if args.dynamics:
+        from autorole.data.indoor_spatial_crossnode_dynamics import run_dynamics
+        result = run_dynamics(fit_values, replication_values, parent, bridge_parent, coverage_parent, config)
+    elif args.coverage:
         from autorole.data.indoor_spatial_coverage_control import run_coverage
         result = run_coverage(fit_values, replication_values, parent, bridge_parent, innovation_parent, config)
     elif args.innovation:
