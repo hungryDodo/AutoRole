@@ -88,6 +88,7 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_temporal_state.py \
 	tests/test_indoor_spatial_received_temporal_experiment.py \
 	tests/test_indoor_spatial_geometry_moment_audit.py \
+	tests/test_indoor_spatial_temporal_adaptation.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
 	tests/test_indoor_spatial_patterns_active_roles.py \

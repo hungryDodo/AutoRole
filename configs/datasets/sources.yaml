@@ -75,6 +75,7 @@ research_sources:
     source_status: Author_v1_sections2.2_2.3_equations11to15_and_one_step_smoother_read;arxiv_metadata_verified_related_DOI;not_publisher_version_comparison.
     supported_claim: Approximate online EM updates covariance sufficient statistics using the joint previous/current state conditioned on observations received through the current step;one-step smoothing differs from full-batch EM.
     consequence: Test a shared causal Q-update rule with exact linear-Gaussian conditional increment moments,after current prediction and only for subsequent steps;compare fixed common Q,variance-only adaptation and full covariance adaptation.
+    ar2_followup: Rechecked_equations11_15_on20260908;for_augmented_AR2_with_HG_equal_I_condition_driving_w_using_FPF_transpose_level_block_not_previous_levelP;reuse_exact_conditional_helper;fixed_gamma_not_exact_full_history_EM;dense_receiver_only_pilot.
     limitation: Their ensemble/particle Lorenz experiments do not establish validity for our masked native sensing,changing N,local int8 or role necessity;constant-step and reporter-copy conventions need explicit tests and are not a faithful reproduction.
     search_scope: Q_only_factorial_explains_portability_loss;queries_online_EM_Kalman_missing_observations_covariance_and_nonsynchronous_diffusion_overlap_estimators.
     unresolved_lead: Hayashi_Yoshida_DOI10.3150/bj/1116340299_publisher_full_and_PDF_returned_empty_HTML;method_not_used_from_snippets_or_secondary_hosts.

@@ -17,6 +17,27 @@ CONFIG_PATH = ROOT / "configs/tasks/indoor_spatial_received_temporal_state.yaml"
 NAMES = ["temperature_c", "humidity_percent"]
 
 
+def test_adaptive_seven_arm_matrix_preserves_all_five_parent_controls():
+    values, positions, common, bank, fits, trace, config = _evaluate_inputs()
+    config = {**config, 'temporal_fullq_attribution': True,
+              'models': list(experiment.ARMS) + [experiment.FULLQ_ARM]}
+    q = {name: np.asarray(fits[name]['residual_second_moment']) for name in NAMES}
+    scales, shared = {name: np.ones(13) for name in NAMES}, np.ones(2)
+    args = (values, values, common, bank, scales, shared, NAMES, positions, trace, fits)
+    parent = experiment._evaluate(*args, config, q)
+    adaptive = {**config, 'temporal_adaptation': True,
+                'models': config['models'] + list(experiment.ADAPTIVE_ARMS)}
+    experiment.require_design(adaptive)
+    row = experiment._evaluate(*args, adaptive, q)
+    parent['truncation'] = row['truncation'] = {'retained_steps': len(values)}
+    experiment._assert_full_temporal_parent_replay(row, parent)
+    for arm in experiment.ADAPTIVE_ARMS:
+        for channel in NAMES:
+            assert row['temporal_matrix_work'][arm][channel]['adaptation_conditional_moment_solves'] == 2 * (len(values) - 1)
+            assert np.asarray(row['temporal_final_states'][arm][channel]['process_covariance']).shape == (13, 13)
+        assert f'{arm}_vs_fullbank_mixture' in row['contrasts']
+
+
 def _config() -> dict:
     overlay = yaml.safe_load(CONFIG_PATH.read_text())
     # This is the runner's exact shallow base-plus-overlay config loading rule.
@@ -218,8 +239,12 @@ def test_fullq_recomputed_fit_mismatch_stops_before_pilot_or_outcomes(monkeypatc
         )
 
 
-def test_fullq_cost_abort_injects_saved_q_for_both_sourcefree_rosters(monkeypatch) -> None:
+@pytest.mark.parametrize('adaptive', [False, True])
+def test_fullq_cost_abort_injects_saved_q_for_both_sourcefree_rosters(monkeypatch, adaptive) -> None:
     config, (positions, common) = _fullq_config(), _models()
+    if adaptive:
+        config = {**config, 'temporal_adaptation': True,
+                  'models': config['models'] + list(experiment.ADAPTIVE_ARMS)}
     latent, temporal = _positive_parents()
     saved = {name: {"accepted": True, "residual_second_moment": (np.eye(13) * (channel + 2.)).tolist()}
              for channel, name in enumerate(NAMES)}
@@ -245,8 +270,9 @@ def test_fullq_cost_abort_injects_saved_q_for_both_sourcefree_rosters(monkeypatc
     result = experiment.run_received_temporal_state(
         _synthetic_native(), _synthetic_native(), {}, {}, {}, {}, {}, config, positions,
         latent_parent=latent, temporal_pilot_parent=temporal, temporal_state_parent=_saved_fullq_parent(saved),
+        adaptive_parent={'result': {'status': 'TEMPORAL_FULLQ_ATTRIBUTION_DEVELOPMENT_COMPLETE'}} if adaptive else None,
     )
-    assert result["status"] == "TEMPORAL_FULLQ_ATTRIBUTION_PILOT_COST_EXCEEDED"
+    assert result["status"] == ('TEMPORAL_ADAPTATION' if adaptive else 'TEMPORAL_FULLQ_ATTRIBUTION') + '_PILOT_COST_EXCEEDED'
     assert result["native_evaluation_executed"] is False
     assert result["held_opened"] is False
     assert len(seen) == len(experiment.SEEDS)
