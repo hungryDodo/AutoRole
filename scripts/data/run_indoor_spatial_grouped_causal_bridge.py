@@ -32,6 +32,7 @@ RESIDUAL_AUDIT_CONFIG = ROOT / 'configs/tasks/indoor_spatial_residual_audit.yaml
 CENTERED_RESIDUAL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_centered_residual.yaml'
 EXACT_LINEAR_CONFIG = ROOT / 'configs/tasks/indoor_spatial_exact_linear.yaml'
 TRAIN_MASK_CONFIG = ROOT / 'configs/tasks/indoor_spatial_train_mask_control.yaml'
+AFFINE_SUPPORT_CONFIG = ROOT / 'configs/tasks/indoor_spatial_affine_support.yaml'
 
 
 def main() -> int:
@@ -56,13 +57,14 @@ def main() -> int:
     mode.add_argument('--centered-residual', action='store_true', help='test received-history centering with matched saved raw-input controls')
     mode.add_argument('--exact-linear', action='store_true', help='solve train-only shared affine controls and audit optimization gap')
     mode.add_argument('--train-mask-control', action='store_true', help='isolate training report-history distribution at fixed affine capacity')
+    mode.add_argument('--affine-support', action='store_true', help='audit saved affine feature support and train-mean age substitution without refit')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
     dynamics_family = args.dynamics or args.random_walk
     local_family = args.local_access or args.local_guard
     counter_family = args.counterfactual or args.cross_update or args.predictive_risk
-    affine_family = args.exact_linear or args.train_mask_control
+    affine_family = args.exact_linear or args.train_mask_control or args.affine_support
     residual_family = args.shared_residual or args.residual_audit or args.centered_residual or affine_family
     expert_family = args.model_weights or local_family or counter_family or args.ensemble_schedule or residual_family
     successor = args.refresh or args.attribution or args.innovation or args.coverage or dynamics_family or expert_family
@@ -83,6 +85,8 @@ def main() -> int:
         config_path = EXACT_LINEAR_CONFIG
     if args.train_mask_control:
         config_path = TRAIN_MASK_CONFIG
+    if args.affine_support:
+        config_path = AFFINE_SUPPORT_CONFIG
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
@@ -115,6 +119,7 @@ def main() -> int:
                 or config.get('representations') != ['absolute', 'centered', 'centered_no_current']))
             or (args.train_mask_control and (config.get('svd_rcond') != 1e-10 or config.get('primary_arm') != 'coverage'
                 or config.get('representations') != ['coverage', 'rotation', 'random']))
+            or (args.affine_support and config.get('imputed_feature') != 17)
             or (local_family and config.get('coverage_guard', False) is not args.local_guard)
             or (counter_family and (config['probe_stride'] != 32 or config['probe_first_steady_bin'] != 1
                 or config.get('copy_only_control', False) is not args.cross_update
@@ -239,13 +244,21 @@ def main() -> int:
         if hashlib.sha256((ROOT / config['centered_config']).read_bytes()).hexdigest() != centered_parent['provenance']['config_sha256']:
             raise ValueError('retained centered configuration changed')
     mixture_parent = None
-    if args.train_mask_control:
+    if args.train_mask_control or args.affine_support:
         mixture_bytes = (ROOT / config['mixture_result']).read_bytes()
         if hashlib.sha256(mixture_bytes).hexdigest() != config['mixture_result_sha256']:
             raise ValueError('retained mixture result changed')
         mixture_parent = json.loads(mixture_bytes)
         if hashlib.sha256((ROOT / config['mixture_config']).read_bytes()).hexdigest() != mixture_parent['provenance']['config_sha256']:
             raise ValueError('retained mixture configuration changed')
+    mask_parent = None
+    if args.affine_support:
+        mask_bytes = (ROOT / config['mask_parent_result']).read_bytes()
+        if hashlib.sha256(mask_bytes).hexdigest() != config['mask_parent_result_sha256']:
+            raise ValueError('retained training-mask result changed')
+        mask_parent = json.loads(mask_bytes)
+        if hashlib.sha256((ROOT / config['mask_parent_config']).read_bytes()).hexdigest() != mask_parent['provenance']['config_sha256']:
+            raise ValueError('retained training-mask configuration changed')
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     status = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True)
     started = time.perf_counter()
@@ -259,7 +272,12 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if affine_family:
+    if args.affine_support:
+        from autorole.data.indoor_spatial_affine_support import audit_affine_support
+        np.testing.assert_array_equal(train.positions_m, replication.positions_m)
+        result = audit_affine_support(fit_values, replication_values, parent, bridge_parent, learned_parent,
+            mixture_parent, mask_parent, config, train.positions_m)
+    elif affine_family:
         from autorole.data.indoor_spatial_exact_linear import run_exact_linear
         np.testing.assert_array_equal(train.positions_m, replication.positions_m)
         result = run_exact_linear(fit_values, replication_values, parent, bridge_parent,

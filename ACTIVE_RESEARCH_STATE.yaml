@@ -87,7 +87,8 @@ current_experiment:
     explains rotation failure and whether the effect exists in otherfits. A useful
     posthoc intervention remains exploratory,not a newly selected deployable model.
   maximum_pilot_cost: CPU1thread;no_optimization;fixedfeaturepasses_and_four_saved_affine_models;under300seconds.
-  next_step: Add focused feature17_and_component_identity tests,record config,restore_and_audit_then_decide_successor.
+  next_step: Validate focused tests,commit,and run --affine-support --actual with single numerical threads.
+  design: configs/tasks/indoor_spatial_affine_support.yaml
   immediate_parent: configs/tasks/indoor_spatial_train_mask_control.yaml
   parent_design: configs/tasks/indoor_spatial_centered_residual.yaml
   source_research: Local_linear_composition_derivation;NumPy2.5_official_lstsq_docs_verified2026-09-08;fixed_relative_cutoff1e-10_not_eval_tuned.
@@ -145,7 +146,7 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Add a no-refit audit beside src/autorole/data/indoor_spatial_exact_linear.py. Restore
-  the train-mask and centered-mixture parents;measure feature17(selectedmeanlogage)
-  support and component contribution;test its trainmean substitution with unchanged
-  masks and evaluator. Record one bounded config and raw result in the existing index.
+  Validate and commit,then run
+  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --affine-support --actual
+  with OMP/MKL/OPENBLAS_NUM_THREADS=1. Inspect saved replay,age support,and trainmean
+  intervention before deciding whether the temporal-feature hypothesis survives.

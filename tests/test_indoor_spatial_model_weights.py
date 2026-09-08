@@ -246,6 +246,12 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
         np.testing.assert_allclose(fit['train_mse'], fit['train_loss_by_mask'][name])
         assert fit['fit_rows'] * 3 == exact['fits']['centered']['fit_rows']
     json.dumps(mask_matched, allow_nan=False)
+    from autorole.data.indoor_spatial_affine_support import audit_affine_support
+    support = audit_affine_support(native, rep, empirical, bridge, {'result': learned}, {'result': exact},
+        {'result': mask_matched}, learned_config, positions)
+    assert support['saved_eval_exact'] and support['training_masks_and_losses_exact']
+    assert support['new_residual_fits'] == 0 and not support['held_opened']
+    json.dumps(support, allow_nan=False)
     json.dumps(audit, allow_nan=False)
     with pytest.raises(RuntimeError, match='pilot exceeds'):
         run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},

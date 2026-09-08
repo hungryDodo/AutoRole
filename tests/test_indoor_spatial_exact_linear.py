@@ -48,3 +48,24 @@ def test_svd_fit_handles_rank_deficiency_and_solves_same_unreported_objective():
     assert fit['rank'] == 23
     assert max(fit['train_mse']) < 1e-20
     assert fit['normal_equation_residual_max'] < 1e-10
+
+
+def test_selected_age_imputation_uses_training_mean_and_preserves_other_features_and_reporters():
+    from autorole.data.indoor_spatial_affine_support import impute_selected_age, support_statistics
+    rng = np.random.default_rng(31)
+    z = rng.normal(size=(10, 5, 24))
+    z[..., 23] = 1
+    mask = np.zeros((10, 5), dtype=bool)
+    mask[:, :3] = True
+    weights = rng.normal(size=(24, 2))
+    baseline = rng.normal(size=(10, 5, 2))
+    stats = support_statistics(z[:4], mask[:4])
+    prediction, imputed, delta = impute_selected_age(z, weights, baseline, mask, stats['mean'][17])
+    other = z.copy()
+    other[..., 17] = stats['mean'][17]
+    expected = baseline + other @ weights
+    expected[mask] = baseline[mask]
+    np.testing.assert_allclose(imputed, expected, atol=1e-12)
+    np.testing.assert_allclose(imputed - prediction, delta, atol=1e-12)
+    np.testing.assert_array_equal(imputed[mask], baseline[mask])
+    assert stats['mean'][17] != z[..., 17][~mask].mean()
