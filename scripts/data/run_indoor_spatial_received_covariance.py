@@ -21,6 +21,7 @@ PAIR_ROSTER_CONFIG = ROOT / 'configs/tasks/indoor_spatial_pair_roster_validation
 STRUCTURED_CONFIG = ROOT / 'configs/tasks/indoor_spatial_structured_correlation.yaml'
 LATENT_CONFIG = ROOT / 'configs/tasks/indoor_spatial_latent_feedback.yaml'
 CALIBRATION_CONFIG = ROOT / 'configs/tasks/indoor_spatial_received_innovation_calibration.yaml'
+NOISE_CONFIG = ROOT / 'configs/tasks/indoor_spatial_noise_moments.yaml'
 
 
 def _sha(path: Path) -> str:
@@ -97,6 +98,77 @@ def _load_bound_result(config: dict, prefix: str) -> tuple[dict, dict]:
                     'config': str(config_path.relative_to(ROOT)), 'config_sha256': _sha(config_path)}
 
 
+def _noise_moments_main(args, argv):
+    """Audit training increments at native and averaged resolution; never fit Q/R."""
+    import yaml
+    content = NOISE_CONFIG.read_bytes()
+    config = yaml.safe_load(content)
+    fixed = {'campaigns': ['Sample00'], 'channels': ['temperature_c', 'humidity_percent'],
+             'held_opened': False, 'bin_widths': [1, 30], 'native_period_seconds': 10,
+             'node_count': 13, 'lags': [1, 2, 3, 6, 12], 'block_seconds': 86400,
+             'pilot_steps': 512, 'maximum_projection_seconds': 60,
+             'raw_split': 'first_floor_half_before_binning'}
+    if any(config.get(key) != value for key, value in fixed.items()):
+        raise ValueError('noise audit fixed source/method bounds differ')
+    if _sha(ROOT / config['source_boundary']) != config['source_boundary_sha256']:
+        raise ValueError('noise audit source boundary changed')
+    if not args.allow_source_check:
+        print(json.dumps({'ready': True, 'opens_source': False, 'writes_output': False, 'held_opened': False}))
+        return 0
+    if any(os.environ.get(name) != '1' for name in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS')):
+        raise ValueError('noise audit requires single numerical threads')
+    output = _inside_output(ROOT / (args.out or config['output_json']))
+    parent, bound = _load_bound_result(config, 'calibration_parent')
+    if parent['result']['status'] != 'RECEIVED_INNOVATION_CALIBRATION_DEVELOPMENT_COMPLETE':
+        raise ValueError('noise audit calibration parent is incomplete')
+    launch_head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    launch_status = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True)
+    started = time.perf_counter()
+    import numpy as np
+    from autorole.data.indoor_spatial_patterns_loader import load_development_campaign
+    from autorole.data.indoor_spatial_patterns_reporting import bin_field
+    from autorole.data.indoor_spatial_noise_moments import noise_moment_audit
+    campaign = load_development_campaign('Sample00')
+    if not np.all(np.diff(campaign.local_timestamp_us) == 10_000_000):
+        raise ValueError('noise audit cadence differs')
+    split = len(campaign.local_timestamp_us) // 2
+    projected, pilots = 0., {}
+    for width in config['bin_widths']:
+        stamp = time.perf_counter()
+        for _ in config['channels']:
+            noise_moment_audit(np.zeros((config['pilot_steps'], config['node_count'])),
+                lags=config['lags'], block_steps=config['block_seconds'] // (10 * width))
+        elapsed = time.perf_counter() - stamp
+        projected += elapsed * (split // width) / config['pilot_steps']
+        pilots[str(width)] = elapsed
+    result = {'status': 'TRAIN_NOISE_MOMENTS_PILOT_COST_EXCEEDED', 'projected_seconds': projected,
+              'pilot_seconds': pilots, 'held_opened': False, 'raw_split_row': split,
+              'native_evaluation_executed': False, 'channels': {}}
+    if projected <= config['maximum_projection_seconds']:
+        result.update(status='TRAIN_NOISE_MOMENTS_DEVELOPMENT_COMPLETE', native_evaluation_executed=True)
+        for name in config['channels']:
+            train = getattr(campaign, name)[:split]
+            if train.shape[1] != 13:
+                raise ValueError('noise audit node roster differs')
+            result['channels'][name] = {str(width): {
+                'period_seconds': 10 * width, 'raw_train_tail_dropped': split % width,
+                'audit': noise_moment_audit(bin_field(train, width), lags=config['lags'],
+                    block_steps=config['block_seconds'] // (10 * width))} for width in config['bin_widths']}
+    if NOISE_CONFIG.read_bytes() != content:
+        raise RuntimeError('noise audit configuration changed during run')
+    payload = {'schema': config['schema'], 'id': config['id'], 'config': config, 'result': result,
+               'created_at': datetime.now(timezone.utc).isoformat(), 'elapsed_seconds': time.perf_counter() - started,
+               'provenance': {'commit': launch_head, 'git_status_at_launch': launch_status,
+                   'config_sha256': hashlib.sha256(content).hexdigest(), 'config': str(NOISE_CONFIG.relative_to(ROOT)),
+                   'parent': bound, 'numerical_threads': 1, 'numpy_version': np.__version__,
+                   'command': list(sys.argv if argv is None else [sys.argv[0], *argv]),
+                   'analysis_boundary': 'Sample00_first_raw_half_only;no_held_or_replication_analysis'}}
+    json.dumps(payload, allow_nan=False)
+    _exclusive_json(output, payload)
+    print(json.dumps({'output': str(output), 'decision': result['status'], 'elapsed_seconds': payload['elapsed_seconds']}))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--allow-source-check', action='store_true',
@@ -115,8 +187,12 @@ def main(argv: list[str] | None = None) -> int:
                       help='compare posterior recurrence versus reporter-overwritten state on retained rosters')
     mode.add_argument('--innovation-calibration', action='store_true',
                       help='observe received residual calibration while exactly replaying the latent-feedback parent')
+    mode.add_argument('--noise-moments', action='store_true',
+                      help='audit training-only increment moments at native and averaged resolutions')
     args = parser.parse_args(argv)
     sys.path.insert(0, str(ROOT / 'src'))
+    if args.noise_moments:
+        return _noise_moments_main(args, argv)
     latent_mode = args.latent_feedback or args.innovation_calibration
     roster_mode = args.pair_roster_validation or args.structured_correlation or latent_mode
     pair_mode = args.pair_observation or roster_mode

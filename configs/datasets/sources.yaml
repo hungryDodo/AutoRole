@@ -1,4 +1,12 @@
 research_sources:
+  statsmodels_local_level_noise_split:
+    title: State space models - concentrating the scale out of the likelihood function
+    url: https://www.statsmodels.org/stable/examples/notebooks/generated/statespace_concentrated_scale.html
+    verified: "2026-09-08"
+    source_status: Official_documentation_local_level_equations_and_two_variance_MLE_parameterization_read.
+    supported_claim: Local_level_separates_white_observation_error_from_white_state_increments;both_variances_are_estimable_model_parameters_not_a_fixed1e-4_ratio.
+    consequence: Derive_and_test_training_increment_moments_C1_equals_minusR_C0_equalsQplus2R_and_higherlags_zero_before_bounded_noise_refit;do_not_infer_noise_from_masked_innovations_alone.
+    limitation: Moment_relations_are_our_derivation_under_independent_white_components;native_colored_dynamics_correlated_errors_and_binning_can_violate_them;no_statsmodels_dependency_added_or_noise_identification_claim.
   almuhaihi_bernstein_coloring_dynamics_2026:
     title: An Adaptive Kalman Filter that Learns the Coloring Dynamics of the Process Noise
     url: https://arxiv.org/html/2604.21644v1
