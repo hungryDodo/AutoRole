@@ -1,4 +1,14 @@
 research_sources:
+  yao_vehtari_simpson_gelman_stacking_2018:
+    title: Using Stacking to Average Bayesian Predictive Distributions
+    url: https://sites.stat.columbia.edu/gelman/research/published/stacking.pdf
+    doi: 10.1214/17-BA1091
+    verified: "2026-09-08"
+    source_status: author_PDF_sections2_and3_retrieved_publisher_metadata_BayesianAnalysis2018
+    supported_claim: Section2 distinguishes M-open model uncertainty and marginal model probabilities from predictive mixtures; equation2.1 fits combinations to squared predictive error rather than marginal likelihood.
+    consequence: Retain uniform prediction averaging as a strong control after received-likelihood weighting fails; separate diversity benefit from adaptive model identification before adding controller complexity.
+    limitation: Our fixed-parameter discounted weights are not exactBMA and noLOO_stacking was implemented; this literature motivates a misspecification_and_objective_mismatch hypothesis, not proof of the observed failure mechanism.
+    search_scope: Dynamic_likelihood_weights_losing_to_uniform_prediction_average__model_misspecification_and_task_loss_alignment.
   raftery_karny_ettler_dma_2010:
     title: Online Prediction Under Model Uncertainty via Dynamic Model Averaging, Application to a Cold Rolling Mill
     url: https://sites.stat.washington.edu/raftery/Research/PDF/Karny2010.pdf
