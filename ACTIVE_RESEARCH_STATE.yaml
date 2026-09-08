@@ -94,7 +94,7 @@ current_experiment:
     versus scoring/information loss before choosing a learned or selection-aware successor.
   maximum_pilot_cost: Synthetic scalar/batched and history-isolation tests; short compute pilot then one consumed-source matrix at most10 CPU minutes.
   next_step: Implement sampled subset predictions with exact scalar differential tests, then freeze the task config and execute.
-  design: This compact pre-run design; materialize one task config before actual execution.
+  design: configs/tasks/indoor_spatial_counterfactual.yaml
   parent_design: configs/tasks/indoor_spatial_local_access_guard.yaml
   source_research: >-
     Vasconcelos_Mitra2019 equation3 assumes a scheduler that sees all current measurements;

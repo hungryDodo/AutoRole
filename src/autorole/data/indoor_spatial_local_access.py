@@ -82,11 +82,8 @@ def access_work(actions, *, ranked, channels=2, bytes_per_channel=4, overhead=9)
     return row
 
 
-def run_local_access(fit_native, replication_native, empirical, bridge, parent, config, unguarded_parent=None):
+def prepare_expert_bank(fit_native, replication_native, empirical, bridge, config):
     names = config['channels']
-    guard = config.get('coverage_guard', False)
-    if guard and unguarded_parent is None:
-        raise ValueError('coverage guard requires retained unguarded parent')
     models, splits, scales, _, _ = prepare_fields(fit_native, replication_native, empirical, bridge, config)
     bank = {}
     for name in names:
@@ -97,6 +94,15 @@ def run_local_access(fit_native, replication_native, empirical, bridge, parent, 
         if var is None:
             raise ValueError('retained stable VAR failed replay')
         bank[name] = (base, var, fit_random_walk_model(train, base)[0])
+    return models, splits, scales, bank
+
+
+def run_local_access(fit_native, replication_native, empirical, bridge, parent, config, unguarded_parent=None):
+    names = config['channels']
+    guard = config.get('coverage_guard', False)
+    if guard and unguarded_parent is None:
+        raise ValueError('coverage guard requires retained unguarded parent')
+    models, splits, scales, bank = prepare_expert_bank(fit_native, replication_native, empirical, bridge, config)
     fields = [models[n]['empirical'] for n in names]
     pilot_trace = local_rank_trace(np.zeros((128, fields[0].node_count, len(names))), fields, count=3, lag=0)
     started = time.perf_counter()

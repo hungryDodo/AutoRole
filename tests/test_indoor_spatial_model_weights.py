@@ -151,6 +151,20 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
         assert phase['arms']['current']['work']['unreported_age_p95'] <= 6
         assert phase['arms']['lagged']['work']['unreported_age_p95'] <= 6
     json.dumps(guarded, allow_nan=False)
+    from autorole.data.indoor_spatial_counterfactual import run_counterfactual
+    counter = run_counterfactual(native, rep, empirical, bridge, {'result': result},
+        dict(config, probe_stride=2, maximum_projection_seconds=300))
+    assert counter['parent_all_bin_replay_exact'] and counter['held_opened'] is False
+    assert counter['subset_count'] == 35 and counter['reserved_subset_count'] == 15
+    for phase in counter['phases'].values():
+        for probe in phase['probes']:
+            assert (probe['step'] - 1) % 2 == 0
+            for scope, decoders in probe['scopes'].items():
+                for choices in decoders.values():
+                    assert sum(choices['hindsight']['mse_by_channel']) <= sum(choices['coverage']['mse_by_channel']) + 1e-12
+                    if scope == 'reserved':
+                        assert all((probe['step'] - 1) % 7 in row['nodes'] for row in choices.values())
+    json.dumps(counter, allow_nan=False)
     result['phases']['selection']['arms']['coverage_legacy']['action_sha256'] = 'changed'
     with pytest.raises(ValueError, match='replay differs'):
         run_local_access(native, rep, empirical, bridge, {'result': result}, config)

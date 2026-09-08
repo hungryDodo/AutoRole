@@ -64,6 +64,7 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_crossnode_dynamics.py \
 	tests/test_indoor_spatial_model_weights.py \
 	tests/test_indoor_spatial_local_access.py \
+	tests/test_indoor_spatial_counterfactual.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
 	tests/test_indoor_spatial_patterns_active_roles.py \

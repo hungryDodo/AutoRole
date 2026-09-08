@@ -23,6 +23,7 @@ RANDOM_WALK_CONFIG = ROOT / 'configs/tasks/indoor_spatial_random_walk.yaml'
 MODEL_WEIGHTS_CONFIG = ROOT / 'configs/tasks/indoor_spatial_model_identification.yaml'
 LOCAL_ACCESS_CONFIG = ROOT / 'configs/tasks/indoor_spatial_local_access.yaml'
 LOCAL_GUARD_CONFIG = ROOT / 'configs/tasks/indoor_spatial_local_access_guard.yaml'
+COUNTERFACTUAL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_counterfactual.yaml'
 
 
 def main() -> int:
@@ -38,20 +39,21 @@ def main() -> int:
     mode.add_argument('--model-weights', action='store_true', help='test received-only identification of fixed statistical experts')
     mode.add_argument('--local-access', action='store_true', help='test grouped current/lagged local information and arbitration work')
     mode.add_argument('--local-guard', action='store_true', help='isolate a cyclic reserved slot under unchanged local priorities')
+    mode.add_argument('--counterfactual', action='store_true', help='enumerate sampled one-step subsets along fixed coverage history')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
     dynamics_family = args.dynamics or args.random_walk
     local_family = args.local_access or args.local_guard
-    expert_family = args.model_weights or local_family
+    expert_family = args.model_weights or local_family or args.counterfactual
     successor = args.refresh or args.attribution or args.innovation or args.coverage or dynamics_family or expert_family
     risk_family = args.innovation or args.coverage or dynamics_family or expert_family
-    config_path = (LOCAL_GUARD_CONFIG if args.local_guard else LOCAL_ACCESS_CONFIG if args.local_access else MODEL_WEIGHTS_CONFIG if args.model_weights else RANDOM_WALK_CONFIG if args.random_walk else DYNAMICS_CONFIG if args.dynamics else COVERAGE_CONFIG if args.coverage else INNOVATION_CONFIG if args.innovation else ATTRIBUTION_CONFIG if args.attribution
+    config_path = (COUNTERFACTUAL_CONFIG if args.counterfactual else LOCAL_GUARD_CONFIG if args.local_guard else LOCAL_ACCESS_CONFIG if args.local_access else MODEL_WEIGHTS_CONFIG if args.model_weights else RANDOM_WALK_CONFIG if args.random_walk else DYNAMICS_CONFIG if args.dynamics else COVERAGE_CONFIG if args.coverage else INNOVATION_CONFIG if args.innovation else ATTRIBUTION_CONFIG if args.attribution
                    else REFRESH_CONFIG if args.refresh else CONFIG)
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
-    expected_schedules = (['coverage', 'current', 'lagged', 'unguarded_current', 'unguarded_lagged'] if args.local_guard else ['coverage', 'current', 'lagged'] if args.local_access else ['coverage_legacy', 'refresh'] if args.model_weights else ['refresh', 'exact_legacy', 'coverage_legacy'] if dynamics_family
+    expected_schedules = (['coverage_anchor'] if args.counterfactual else ['coverage', 'current', 'lagged', 'unguarded_current', 'unguarded_lagged'] if args.local_guard else ['coverage', 'current', 'lagged'] if args.local_access else ['coverage_legacy', 'refresh'] if args.model_weights else ['refresh', 'exact_legacy', 'coverage_legacy'] if dynamics_family
                           else ['refresh', 'exact_legacy', 'exact_empirical', 'age_error_index', 'coverage_legacy', 'coverage_empirical'] if args.coverage
                           else ['old_static', 'refresh', 'exact_legacy', 'exact_empirical'] if args.innovation
                           else ['old_static', 'refresh', 'nested_refresh', 'fixed_new_anchors', 'exact_covariance', 'age_error_index']
@@ -68,6 +70,9 @@ def main() -> int:
             or (dynamics_family and config.get('dynamic_model', 'full_var1') != ('fixed_random_walk' if args.random_walk else 'full_var1'))
             or (expert_family and config['experts'] != ['diagonal', 'var', 'rw'])
             or (local_family and config.get('coverage_guard', False) is not args.local_guard)
+            or (args.counterfactual and (config['probe_stride'] != 32 or config['probe_first_steady_bin'] != 1
+                or config['day_block_steps'] != 288 or config['methods'] != ['coverage', 'local', 'receiver_error', 'receiver_displacement', 'nominal_covariance', 'hindsight']
+                or config['scopes'] != ['all286', 'reserved66']))
             or (args.model_weights and (config['weight_alphas'] != [1.0, .99] or config['weight_floor'] != .001 / 3))):
         raise ValueError('only the declared consumed paired source and matrix are supported')
     if not args.actual:
@@ -137,7 +142,7 @@ def main() -> int:
             if hashlib.sha256((ROOT / config[expert + '_config']).read_bytes()).hexdigest() != expert_parents[expert]['provenance']['config_sha256']:
                 raise ValueError('retained expert configuration changed')
     model_weights_parent = None
-    if local_family:
+    if local_family or args.counterfactual:
         weights_bytes = (ROOT / config['model_weights_result']).read_bytes()
         if hashlib.sha256(weights_bytes).hexdigest() != config['model_weights_result_sha256']:
             raise ValueError('retained model weights result changed')
@@ -165,7 +170,10 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if local_family:
+    if args.counterfactual:
+        from autorole.data.indoor_spatial_counterfactual import run_counterfactual
+        result = run_counterfactual(fit_values, replication_values, parent, bridge_parent, model_weights_parent, config)
+    elif local_family:
         from autorole.data.indoor_spatial_local_access import run_local_access
         result = run_local_access(fit_values, replication_values, parent, bridge_parent, model_weights_parent, config, unguarded_parent)
     elif args.model_weights:
