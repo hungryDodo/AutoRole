@@ -313,6 +313,19 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
             assert len(schedule['arms']) == 14
             assert all(c['reported_normalized_mse'] == 0 for arm in schedule['arms'].values() for c in arm['channels'].values())
     json.dumps(components, allow_nan=False)
+    from autorole.data.indoor_spatial_covariance_factorial import run_factorial
+    factorial = run_factorial(native, rep, empirical, bridge, {'result': portable}, {'result': components},
+        dict(config, maximum_projection_seconds=300,
+        portable_grid={'length_ratios': [.5, 1., 2.], 'common_weights': [0., .5, .9], 'nuggets': [.05, .2, .5, 1.]}), positions)
+    assert factorial['parent_replay_within_declared_tolerance'] and not factorial['held_opened']
+    for phase in factorial['phases'].values():
+        for schedule in phase.values():
+            assert len(schedule['factor_edges']) == 24
+            assert len(schedule['arms']) == 17
+            for arm in schedule['arms'].values():
+                assert all(c['reported_normalized_mse'] == 0 for c in arm['channels'].values())
+                assert arm['first_day']['steps'] + arm['later']['steps'] > 0
+    json.dumps(factorial, allow_nan=False)
     json.dumps(audit, allow_nan=False)
     with pytest.raises(RuntimeError, match='pilot exceeds'):
         run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},
