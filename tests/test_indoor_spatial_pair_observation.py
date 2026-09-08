@@ -73,16 +73,71 @@ def test_pair_schedule_filter_bank_metrics_and_hidden_input_boundary():
     np.testing.assert_array_equal(missing['base'], reference['base'])
     np.testing.assert_array_equal(missing['q_history'], reference['q_history'])
 
-def test_pilot_whole_cycle_projection_counts_both_timed_schedules_once(monkeypatch):
+def test_combined_roster_pilot_counts_all_four_schedule_panels_once(monkeypatch):
     config, positions = _config(), np.zeros((13, 2))
     losses = {mode: np.zeros((104, 13, 2)) for mode in ('fixed', 'variance_only', 'full', 'fullbank_mixture')}
     monkeypatch.setattr(pair_module, '_evaluate_schedule', lambda *args: ({}, losses))
     clock = iter((0., 1.))
     monkeypatch.setattr(pair_module.time, 'perf_counter', lambda: next(clock))
-    projected, pilot = _pilot(_models(), {'a': (_models()[0],), 'b': (_models()[1],)},
-                               {'a': {'selection': np.zeros((29, 13)), 'replication': np.zeros((29, 13))}},
-                               {'a': np.ones(13), 'b': np.ones(13)}, np.ones(2), ['a', 'b'], positions, config)
-    # One elapsed second already timed both schedules: only phase lengths scale it.
+    projected, pilot = _pilot(
+        _models(), {'a': (_models()[0],), 'b': (_models()[1],)},
+        {'a': {'selection': np.zeros((29, 13)), 'replication': np.zeros((29, 13))}},
+        {'a': np.ones(13), 'b': np.ones(13)}, np.ones(2), ['a', 'b'], positions, config,
+        rosters=(np.arange(13), np.arange(12, -1, -1)))
+    # One elapsed second already timed both schedules under both rosters.
     assert projected == pytest.approx(54 / 105)
     assert pilot == {'requested_steps': 128, 'whole_cycle_retained_steps': 105,
-                     'dropped_terminal_steps': 23, 'schedules_timed': ['pair_balanced_13', 'adjacent_balanced_13']}
+                     'dropped_terminal_steps': 23, 'schedules_timed': ['pair_balanced_13', 'adjacent_balanced_13'],
+                     'rosters_timed': 2}
+
+
+def test_roster_mapping_moves_only_schedule_labels_to_physical_nodes():
+    base, _ = _trimmed_pair_schedule(27, 'pair_balanced_13')
+    roster = np.array([5, 2, 12, 0, 8, 4, 10, 1, 9, 3, 11, 6, 7])
+    remapped, metadata = _trimmed_pair_schedule(27, 'pair_balanced_13', roster=roster)
+    expected = np.zeros_like(base.actions)
+    expected[:, roster] = base.actions
+    np.testing.assert_array_equal(remapped.actions, expected)
+    np.testing.assert_array_equal(remapped.actions[1:].sum(axis=1), np.full(26, 3))
+    np.testing.assert_array_equal(remapped.actions[1:].sum(axis=0), np.full(13, 6))
+    assert metadata['label_to_physical_permutation'] == roster.tolist()
+    identity, identity_metadata = _trimmed_pair_schedule(27, 'pair_balanced_13', roster=np.arange(13))
+    np.testing.assert_array_equal(identity.actions, base.actions)
+    assert identity.action_sha256 == base.action_sha256
+    assert identity_metadata['label_to_physical_permutation'] == list(range(13))
+    with pytest.raises(ValueError, match='roster'):
+        _trimmed_pair_schedule(27, 'pair_balanced_13', roster=np.arange(13) + .5)
+
+
+def test_roster_schedule_wiring_never_permutates_values_or_models():
+    rng, config = np.random.default_rng(13), _config()
+    values = rng.normal(size=(27, 13, 2))
+    models = _models()
+    value_before = values.copy()
+    model_before = [(model.initial_covariance.copy(), model.process_covariance.copy()) for model in models]
+    roster = np.random.default_rng(2026090801).permutation(13)
+    trace, _ = _trimmed_pair_schedule(27, 'adjacent_balanced_13', roster=roster)
+    _evaluate_schedule(values, values, models, {'a': (models[0],), 'b': (models[1],)},
+                       {'a': np.ones(13), 'b': np.ones(13)}, np.ones(2), ['a', 'b'],
+                       np.zeros((13, 2)), trace, config)
+    np.testing.assert_array_equal(values, value_before)
+    for model, (initial, process) in zip(models, model_before, strict=True):
+        np.testing.assert_array_equal(model.initial_covariance, initial)
+        np.testing.assert_array_equal(model.process_covariance, process)
+
+
+def test_roster_wrapper_aborts_after_combined_pilot_before_any_outcome_matrix(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(pair_module, '_prepare', lambda *args: ('a', {'a': {}}, {}, {}, np.array([0.]),
+                        np.array([1.]), []))
+    def pilot(*args, rosters):
+        seen['rosters'] = rosters
+        return 181., {'rosters_timed': len(rosters)}
+    monkeypatch.setattr(pair_module, '_pilot', pilot)
+    monkeypatch.setattr(pair_module, '_result_matrix', lambda *args, **kwargs: pytest.fail('outcomes must not run'))
+    result = pair_module.run_pair_roster_validation(
+        {}, {}, {}, {}, {}, {}, {}, {'roster_seeds': [2026090801, 2026090802],
+                                      'maximum_projection_seconds': 180}, np.zeros((13, 2)))
+    assert result['status'] == 'PAIR_ROSTER_VALIDATION_PILOT_COST_EXCEEDED'
+    assert len(seen['rosters']) == 2
+    assert result['native_evaluation_executed'] is False

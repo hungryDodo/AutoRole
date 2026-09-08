@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / 'configs/tasks/indoor_spatial_received_covariance.yaml'
 TRAJECTORY_CROSS_CONFIG = ROOT / 'configs/tasks/indoor_spatial_q_trajectory_cross.yaml'
 PAIR_OBSERVATION_CONFIG = ROOT / 'configs/tasks/indoor_spatial_pair_observation.yaml'
+PAIR_ROSTER_CONFIG = ROOT / 'configs/tasks/indoor_spatial_pair_roster_validation.yaml'
 
 
 def _sha(path: Path) -> str:
@@ -51,7 +52,8 @@ def _load_config(config_path: Path = CONFIG):
     return config, base_path, base_bytes, overlay_bytes
 
 
-def _validate_config(config: dict, *, trajectory_cross: bool = False, pair_observation: bool = False) -> None:
+def _validate_config(config: dict, *, trajectory_cross: bool = False, pair_observation: bool = False,
+                     roster_validation: bool = False) -> None:
     if (config['campaigns'] != ['Sample00', 'Sample01'] or config['held_opened'] is not False
             or config['channels'] != ['temperature_c', 'humidity_percent']
             or config['reports_per_step'] != 3
@@ -65,7 +67,8 @@ def _validate_config(config: dict, *, trajectory_cross: bool = False, pair_obser
             or (trajectory_cross and config.get('time_cut') != 'Q_t_minus_1')
             or (pair_observation and (config.get('schedules') != ['pair_balanced_13', 'adjacent_balanced_13']
                 or config.get('cycle_steps') != 26 or config.get('node_count') != 13
-                or config.get('truncation') != 'bootstrap_plus_whole26step_cycles_only_terminal_remainder'))):
+                or config.get('truncation') != 'bootstrap_plus_whole26step_cycles_only_terminal_remainder'))
+            or (roster_validation and config.get('roster_seeds') != [2026090801, 2026090802])):
         raise ValueError('received covariance fixed source/method bounds differ')
     json.dumps(config, allow_nan=False)
     if _sha(ROOT / config['source_boundary']) != config['source_boundary_sha256']:
@@ -95,12 +98,17 @@ def main(argv: list[str] | None = None) -> int:
                         help='run the predeclared Q diagonal/correlation trajectory attribution')
     mode.add_argument('--pair-observation', action='store_true',
                       help='compare pair-balanced and node-balanced reporting with frozen estimators')
+    mode.add_argument('--pair-roster-validation', action='store_true',
+                      help='test the two predeclared schedule-roster assignments without changing data/models')
     args = parser.parse_args(argv)
     sys.path.insert(0, str(ROOT / 'src'))
-    selected_config = (PAIR_OBSERVATION_CONFIG if args.pair_observation else
+    pair_mode = args.pair_observation or args.pair_roster_validation
+    selected_config = (PAIR_ROSTER_CONFIG if args.pair_roster_validation else
+                       PAIR_OBSERVATION_CONFIG if args.pair_observation else
                        TRAJECTORY_CROSS_CONFIG if args.trajectory_cross else CONFIG)
     config, base_path, base_bytes, overlay_bytes = _load_config(selected_config)
-    _validate_config(config, trajectory_cross=args.trajectory_cross, pair_observation=args.pair_observation)
+    _validate_config(config, trajectory_cross=args.trajectory_cross, pair_observation=pair_mode,
+                     roster_validation=args.pair_roster_validation)
     if not args.allow_source_check:
         print(json.dumps({'ready': True, 'opens_source': False, 'writes_output': False,
                           'held_opened': False, 'requires': '--allow-source-check'}, sort_keys=True))
@@ -110,10 +118,12 @@ def main(argv: list[str] | None = None) -> int:
     output = _inside_output((ROOT / (args.out or config['output_json'])).resolve())
     parents, provenance = {}, {}
     prefixes = ('parent', 'bridge', 'portable_parent', 'factorial_parent')
-    if args.trajectory_cross or args.pair_observation:
+    if args.trajectory_cross or pair_mode:
         prefixes += ('received_parent',)
-    if args.pair_observation:
+    if pair_mode:
         prefixes += ('cross_parent',)
+    if args.pair_roster_validation:
+        prefixes += ('observation_parent',)
     for prefix in prefixes:
         parents[prefix], provenance[prefix] = _load_bound_result(config, prefix)
     if parents['factorial_parent']['result'].get('status') != 'COVARIANCE_FACTORIAL_DEVELOPMENT_COMPLETE':
@@ -123,7 +133,9 @@ def main(argv: list[str] | None = None) -> int:
     started = time.perf_counter()
     import numpy as np
     from autorole.data.indoor_spatial_patterns_loader import load_development_campaign
-    if args.pair_observation:
+    if args.pair_roster_validation:
+        from autorole.data.indoor_spatial_pair_observation import run_pair_roster_validation
+    elif args.pair_observation:
         from autorole.data.indoor_spatial_pair_observation import run_pair_observation
     elif args.trajectory_cross:
         from autorole.data.indoor_spatial_q_trajectory_cross import run_q_trajectory_cross
@@ -137,7 +149,10 @@ def main(argv: list[str] | None = None) -> int:
     np.testing.assert_array_equal(fit.positions_m, replication.positions_m)
     values = {name: getattr(fit, name) for name in config['channels']}
     replay_values = {name: getattr(replication, name) for name in config['channels']}
-    if args.pair_observation:
+    if args.pair_roster_validation:
+        result = run_pair_roster_validation(values, replay_values, parents['parent'], parents['bridge'],
+            parents['portable_parent'], parents['factorial_parent'], parents['received_parent'], config, fit.positions_m)
+    elif args.pair_observation:
         result = run_pair_observation(values, replay_values, parents['parent'], parents['bridge'],
             parents['portable_parent'], parents['factorial_parent'], parents['received_parent'], config, fit.positions_m)
     elif args.trajectory_cross:

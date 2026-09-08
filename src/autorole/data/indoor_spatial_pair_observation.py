@@ -19,13 +19,14 @@ from autorole.data.indoor_spatial_received_covariance_experiment import (
     _diagnostic_summary, _fullbank_shared_loss, _phase_values,
 )
 from autorole.data.indoor_spatial_refresh_attribution import _contrast
-from autorole.data.indoor_spatial_schedule_controls import pair_design_schedule
+from autorole.data.indoor_spatial_schedule_controls import _trace, pair_design_schedule
 from autorole.data.indoor_spatial_shared_residual import received_features
 from autorole.data.indoor_spatial_grouped_causal_bridge import vector_work
 
 
 _SCHEDULES = ('pair_balanced_13', 'adjacent_balanced_13')
 _MODES = ('fixed', 'variance_only', 'full')
+_ROSTER_SEEDS = (2026090801, 2026090802)
 
 
 def _require_design(config):
@@ -38,12 +39,28 @@ def _require_design(config):
         raise ValueError('pair observation maximum cost exceeds approved 180 seconds')
 
 
-def _trimmed_pair_schedule(steps, policy):
+def _roster_permutation(roster):
+    permutation = np.asarray(roster)
+    if (permutation.shape != (13,) or not np.issubdtype(permutation.dtype, np.integer)
+            or not np.array_equal(np.sort(permutation), np.arange(13))):
+        raise ValueError('roster must map every schedule label to one physical node')
+    return permutation
+
+
+def _trimmed_pair_schedule(steps, policy, *, roster=None):
     """Keep bootstrap plus complete 26-step steady cycles only."""
     retained = 1 + 26 * ((int(steps) - 1) // 26)
     if retained < 27:
         raise ValueError('pair observation phase has no whole steady cycle')
-    trace = pair_design_schedule(retained, policy=policy)
+    base = pair_design_schedule(retained, policy=policy)
+    permutation = np.arange(13) if roster is None else _roster_permutation(roster)
+    if np.array_equal(permutation, np.arange(13)):
+        trace = base
+    else:
+        actions = np.zeros_like(base.actions)
+        # `permutation[label]` is the physical node receiving that label's trace.
+        actions[:, permutation] = base.actions
+        trace = _trace(actions, policy)
     steady, cycles = trace.actions[1:], (retained - 1) // 26
     if (trace.actions.shape[1] != 13 or not trace.actions[0].all()
             or not np.all(steady.sum(axis=1) == 3)
@@ -51,7 +68,8 @@ def _trimmed_pair_schedule(steps, policy):
         raise AssertionError('pair observation schedule cycle budget differs')
     return trace, {'source_steps': int(steps), 'retained_steps': retained,
                    'dropped_terminal_steps': int(steps) - retained, 'steady_cycles': cycles,
-                   'reports_per_node_per_cycle': 6, 'reports_per_steady_step': 3}
+                   'reports_per_node_per_cycle': 6, 'reports_per_steady_step': 3,
+                   'label_to_physical_permutation': permutation.tolist()}
 
 
 def _min_median_max(values):
@@ -162,21 +180,25 @@ def _evaluate_schedule(values, old_values, common, bank, scales, shared, names, 
             'support': _schedule_support(trace.actions), 'timings_seconds': timings}, losses
 
 
-def _pilot(common, bank, splits, scales, shared, names, positions, config):
-    """A zero-field 128-step pilot includes all filters, metrics and comparisons."""
+def _pilot(common, bank, splits, scales, shared, names, positions, config, *, rosters=(None,)):
+    """A zero-field pilot covers every roster before any phase outcomes run."""
     requested_steps = 128
     zero = np.zeros((requested_steps, len(positions), len(names)))
     started, losses = time.perf_counter(), {}
-    for schedule in _SCHEDULES:
-        trace, truncation = _trimmed_pair_schedule(requested_steps, schedule)
-        retained = truncation['retained_steps']
-        _, losses[schedule] = _evaluate_schedule(zero[:retained], zero[:retained], common, bank,
-                                                   scales, shared, names, positions, trace, config)
-    for mode in (*_MODES, 'fullbank_mixture'):
-        _contrast(losses['adjacent_balanced_13'][mode], losses['pair_balanced_13'][mode],
-                  _trimmed_pair_schedule(requested_steps, 'adjacent_balanced_13')[0].actions,
-                  _trimmed_pair_schedule(requested_steps, 'pair_balanced_13')[0].actions, names, config)
-    _adaptation_interaction(losses['pair_balanced_13'], losses['adjacent_balanced_13'], names, config)
+    for roster_index, roster in enumerate(rosters):
+        losses[roster_index] = {}
+        traces = {}
+        for schedule in _SCHEDULES:
+            trace, truncation = _trimmed_pair_schedule(requested_steps, schedule, roster=roster)
+            retained, traces[schedule] = truncation['retained_steps'], trace
+            _, losses[roster_index][schedule] = _evaluate_schedule(
+                zero[:retained], zero[:retained], common, bank, scales, shared, names, positions, trace, config)
+        for mode in (*_MODES, 'fullbank_mixture'):
+            _contrast(losses[roster_index]['adjacent_balanced_13'][mode],
+                      losses[roster_index]['pair_balanced_13'][mode],
+                      traces['adjacent_balanced_13'].actions, traces['pair_balanced_13'].actions, names, config)
+        _adaptation_interaction(losses[roster_index]['pair_balanced_13'],
+                                losses[roster_index]['adjacent_balanced_13'], names, config)
     # The elapsed pilot already includes both schedules, so their factor cancels
     # when scaled to the two schedule runs in each retained phase.
     total_retained = sum(1 + 26 * ((len(splits[names[0]][phase]) - 1) // 26)
@@ -184,12 +206,11 @@ def _pilot(common, bank, splits, scales, shared, names, positions, config):
     projected = (time.perf_counter() - started) / retained * total_retained
     return projected, {'requested_steps': requested_steps, 'whole_cycle_retained_steps': retained,
                        'dropped_terminal_steps': requested_steps - retained,
-                       'schedules_timed': list(_SCHEDULES)}
+                       'schedules_timed': list(_SCHEDULES), 'rosters_timed': len(rosters)}
 
 
-def run_pair_observation(fit_native, replication_native, empirical, bridge, portable_parent,
-                         factorial_parent, received_parent, config, positions):
-    """Evaluate the predeclared pair-balanced versus adjacent schedule package."""
+def _prepare(fit_native, replication_native, empirical, bridge, portable_parent,
+             factorial_parent, received_parent, config, positions):
     _require_design(config)
     if not all(isinstance(parent, dict) and 'result' in parent
                for parent in (factorial_parent, received_parent, portable_parent)):
@@ -205,39 +226,39 @@ def run_pair_observation(fit_native, replication_native, empirical, bridge, port
     common = [instantiate_bank(fits[name], positions, 'common')[2] for name in names]
     retained_initial_q = received_parent['result']['phases']['selection']['coverage_legacy']['arms']['fixed'][
         'adaptation']['initial_process_covariance']
-    np.testing.assert_allclose(np.stack([model.process_covariance for model in common], axis=-1),
-                               retained_initial_q, atol=1e-12, rtol=1e-11)
-    projected, pilot = _pilot(common, bank, splits, scales, shared, names, positions, config)
-    if projected > config['maximum_projection_seconds']:
-        return {'status': 'PAIR_OBSERVATION_PILOT_COST_EXCEEDED', 'projected_seconds': projected,
-                'maximum_seconds': config['maximum_projection_seconds'], 'native_evaluation_executed': False,
-                'pilot': pilot, 'held_opened': False,
-                'scope': 'sourcefree_zero_field_128step_cost_pilot;no_quality_result'}
+    np.testing.assert_array_equal(np.stack([model.process_covariance for model in common], axis=-1),
+                                  retained_initial_q)
+    return names, splits, scales, bank, means, shared, common
 
+
+def _result_matrix(fit_native, replication_native, names, splits, scales, bank, means, shared, common,
+                   config, positions, *, roster=None):
+    """Evaluate both frozen schedule panels with only the action labels remapped."""
     phases = {}
     for phase in ('selection', 'replication'):
         values = _phase_values(fit_native, replication_native, names, config, means, shared, phase)
         old_values = np.stack([splits[name][phase] for name in names], axis=-1)
-        rows, losses = {}, {}
+        rows, losses, traces = {}, {}, {}
         for schedule in _SCHEDULES:
-            trace, truncation = _trimmed_pair_schedule(len(values), schedule)
+            trace, truncation = _trimmed_pair_schedule(len(values), schedule, roster=roster)
+            traces[schedule] = trace
             rows[schedule], losses[schedule] = _evaluate_schedule(
                 values[:truncation['retained_steps']], old_values[:truncation['retained_steps']], common,
                 bank, scales, shared, names, positions, trace, config)
             rows[schedule]['truncation'] = truncation
         cross = {mode + '_pair_balanced_vs_adjacent': _contrast(
             losses['adjacent_balanced_13'][mode], losses['pair_balanced_13'][mode],
-            pair_design_schedule(len(losses['adjacent_balanced_13'][mode]) + 1,
-                                 policy='adjacent_balanced_13').actions,
-            pair_design_schedule(len(losses['pair_balanced_13'][mode]) + 1,
-                                 policy='pair_balanced_13').actions, names, config)
+            traces['adjacent_balanced_13'].actions, traces['pair_balanced_13'].actions, names, config)
                  for mode in (*_MODES, 'fullbank_mixture')}
         phases[phase] = {'schedules': rows, 'cross_schedule_per_arm': cross,
                          'adaptation_difference_in_differences': _adaptation_interaction(
                              losses['pair_balanced_13'], losses['adjacent_balanced_13'], names, config)}
-    return {'status': 'PAIR_OBSERVATION_DEVELOPMENT_SCHEDULE_PACKAGE_COMPLETE', 'phases': phases,
-            'projected_seconds': projected, 'pilot': pilot, 'portable_fits_reproduced_exactly': True,
-            'common_initial_process_Q_reproduced_exactly': True,
+    return phases
+
+
+def _pair_output(status, phases, projected, pilot):
+    return {'status': status, 'phases': phases, 'projected_seconds': projected, 'pilot': pilot,
+            'portable_fits_reproduced_exactly': True, 'common_initial_process_Q_reproduced_exactly': True,
             'held_opened': False, 'independent_reproduction': False, 'role_or_local_int8_claim': False,
             'scope': 'dense_central_N13_received_only_schedule_package_sensitivity;not_pair_coverage_causation',
             'semantic_method_deviations': ['fixed/variance_only/full use received-only Q updates at gamma=1/288',
@@ -245,4 +266,50 @@ def run_pair_observation(fit_native, replication_native, empirical, bridge, port
                 'interaction uses algebraically equivalent non-negative loss sums for paired bootstrap']}
 
 
-__all__ = ('run_pair_observation',)
+def run_pair_observation(fit_native, replication_native, empirical, bridge, portable_parent,
+                         factorial_parent, received_parent, config, positions, *, roster=None):
+    """Evaluate the predeclared pair schedule package; ``roster`` is label→node."""
+    prepared = _prepare(fit_native, replication_native, empirical, bridge, portable_parent,
+                        factorial_parent, received_parent, config, positions)
+    names, splits, scales, bank, means, shared, common = prepared
+    projected, pilot = _pilot(common, bank, splits, scales, shared, names, positions, config, rosters=(roster,))
+    if projected > config['maximum_projection_seconds']:
+        return {'status': 'PAIR_OBSERVATION_PILOT_COST_EXCEEDED', 'projected_seconds': projected,
+                'maximum_seconds': config['maximum_projection_seconds'], 'native_evaluation_executed': False,
+                'pilot': pilot, 'held_opened': False,
+                'scope': 'sourcefree_zero_field_128step_cost_pilot;no_quality_result'}
+    phases = _result_matrix(fit_native, replication_native, names, splits, scales, bank, means, shared,
+                            common, config, positions, roster=roster)
+    return _pair_output('PAIR_OBSERVATION_DEVELOPMENT_SCHEDULE_PACKAGE_COMPLETE', phases, projected, pilot)
+
+
+def run_pair_roster_validation(fit_native, replication_native, empirical, bridge, portable_parent,
+                               factorial_parent, received_parent, config, positions):
+    """Validate the full pair matrix under two predeclared label-to-node rosters."""
+    if config.get('roster_seeds') != list(_ROSTER_SEEDS):
+        raise ValueError('pair roster validation requires the two predeclared roster seeds')
+    prepared = _prepare(fit_native, replication_native, empirical, bridge, portable_parent,
+                        factorial_parent, received_parent, config, positions)
+    names, splits, scales, bank, means, shared, common = prepared
+    rosters = [np.random.default_rng(seed).permutation(13) for seed in _ROSTER_SEEDS]
+    projected, pilot = _pilot(common, bank, splits, scales, shared, names, positions, config, rosters=rosters)
+    if projected > config['maximum_projection_seconds']:
+        return {'status': 'PAIR_ROSTER_VALIDATION_PILOT_COST_EXCEEDED', 'projected_seconds': projected,
+                'maximum_seconds': config['maximum_projection_seconds'], 'pilot': pilot,
+                'native_evaluation_executed': False, 'held_opened': False,
+                'scope': 'combined_two_roster_sourcefree_pilot;no_quality_result'}
+    matrices = {}
+    for seed, roster in zip(_ROSTER_SEEDS, rosters, strict=True):
+        matrices['seed_' + str(seed)] = {
+            'seed': seed, 'label_to_physical_permutation': roster.tolist(),
+            'phases': _result_matrix(fit_native, replication_native, names, splits, scales, bank, means,
+                                      shared, common, config, positions, roster=roster)}
+    result = _pair_output('PAIR_ROSTER_VALIDATION_DEVELOPMENT_COMPLETE', matrices, projected, pilot)
+    result.update({'rosters': matrices, 'predeclared_roster_seeds': list(_ROSTER_SEEDS),
+                   'selection_rule': 'report both predeclared rosters; no best-seed selection',
+                   'roster_boundary': 'only action labels map to physical nodes; data/models/geometry unchanged'})
+    result.pop('phases')
+    return result
+
+
+__all__ = ('run_pair_observation', 'run_pair_roster_validation')

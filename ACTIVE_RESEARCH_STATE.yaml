@@ -3,7 +3,7 @@ updated_at: "2026-09-08"
 status: ACTIVE
 phase: P1R_SHARED_COVARIANCE_OBSERVATION_CODESIGN_ROSTER_VALIDATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 00c082923b9680991675d308c8fac201c1f0f428
+head_at_state_update: e4d74db
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -78,7 +78,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-pair-roster-validation-v1
-  stage: TWO_ROSTER_VALIDATION_IMPLEMENTING
+  stage: TWO_ROSTER_VALIDATION_TESTED_READY_FOR_CLEAN_RUN
   config: configs/tasks/indoor_spatial_pair_roster_validation.yaml
   hypothesis: Pair_observation_adaptation_effect_is_not_specific_to_identity_roster_assignment.
   information_set: Fixed_outcome_free_schedules;same_received_only_estimators_gamma1over288;no_hidden_future_or_held_cells.
@@ -159,7 +159,7 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 57passed_in9.46s_including_pair_filter_metrics_pilot_scaling_interaction_algebra_source_gates_schedule_core_reporting_and398row_index.
+  focused_experiment_checks: 61passed_in8.11s_including_roster_orientation_input_preservation_combined_cost_abort_gate_and399row_index.
   evidence_integrity: 399records_347configs_755local_artifacts_verified;no_missing_artifacts.
   observed_fix: New_schedule_RED_exposed_ActionTrace_selector_allowlist;registered_only_two_declared_policies_and_reran_reporting_regressions.
   design_review: Sourcefree_gap_audit_rejected_adjacent_order_with21step_gaps_before_native_results;standard_3t_roundrobin_bounds_control_gaps_to5_while_pairbalanced_max12.

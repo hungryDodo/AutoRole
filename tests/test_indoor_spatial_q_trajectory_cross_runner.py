@@ -64,3 +64,16 @@ def test_pair_observation_rejects_protocol_changes_before_source(field, value):
     config[field] = value
     with pytest.raises(ValueError, match='fixed source/method'):
         module._validate_config(config, pair_observation=True)
+
+
+def test_roster_validation_is_gated_and_rejects_unplanned_seeds():
+    completed = subprocess.run([sys.executable, str(RUNNER), '--pair-roster-validation'],
+                               cwd=ROOT, text=True, capture_output=True, check=True)
+    assert '"opens_source": false' in completed.stdout
+    assert '"writes_output": false' in completed.stdout
+    module = _runner_module()
+    config, *_ = module._load_config(module.PAIR_ROSTER_CONFIG)
+    module._validate_config(config, pair_observation=True, roster_validation=True)
+    config['roster_seeds'] = [1]
+    with pytest.raises(ValueError, match='fixed source/method'):
+        module._validate_config(config, pair_observation=True, roster_validation=True)
