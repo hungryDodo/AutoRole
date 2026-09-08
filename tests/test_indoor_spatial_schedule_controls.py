@@ -38,6 +38,24 @@ def test_pair_design_matches_cycle_node_budget_but_changes_pair_support():
         pair_design_schedule(27, policy='outcome_selected')
 
 
+def test_burst4_matches_node_pair_budget_but_exposes_consecutive_ar2_history():
+    ordinary = pair_design_schedule(105, policy='pair_balanced_13').actions
+    burst = pair_design_schedule(105, policy='pair_burst4_13').actions
+    np.testing.assert_array_equal(ordinary[1:].sum(0), np.full(13, 24))
+    np.testing.assert_array_equal(burst[1:].sum(0), ordinary[1:].sum(0))
+    np.testing.assert_array_equal(burst[1:].sum(1), np.full(104, 3))
+    pairs = [a[1:].astype(int).T @ a[1:].astype(int) for a in (ordinary, burst)]
+    np.testing.assert_array_equal(*pairs)
+    np.testing.assert_array_equal(pairs[0][np.triu_indices(13, 1)], np.full(78, 4))
+    coverage = [np.lib.stride_tricks.sliding_window_view(a, 4, axis=0).all(-1).sum(0)
+                for a in (ordinary, burst)]
+    np.testing.assert_array_equal(coverage[0], np.zeros(13))
+    assert coverage[1].min() >= 6
+    longer = pair_design_schedule(209, policy='pair_burst4_13').actions
+    np.testing.assert_array_equal(longer[:105], burst)
+    np.testing.assert_array_equal(longer[105:], burst[1:])
+
+
 def test_batch_posterior_reduction_matches_scalar_schur_for_every_subset() -> None:
     models = fields()
     subsets = np.asarray(list(combinations(range(5), 3)))

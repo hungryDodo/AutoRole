@@ -3,7 +3,7 @@ updated_at: "2026-09-08"
 status: ACTIVE
 phase: P1R_PORTABLE_SPATIAL_REPRESENTATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 3563833
+head_at_state_update: 88e0c06
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,11 +25,23 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: GEOMETRY_ONLY_FAILS_JOINT_GATE__TEST_RECEIVED_HISTORY_UNDER_CORRECT_AR2
-  evidence_id: autorole-p1r-indoor-spatial-geometry-moment-audit-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_geometry_moment_audit_v1.json
-  execution_commit: 35638339775051456decea9888419a689dd20538
-  matrix: Saved_train_second_moments;7arms_13targets_220triplets_each_2channels;0.979838s_CPU1;no_raw_or_held_access.
+  status: RECEIVED_AR2_ADAPTATION_FAILS_REPLICATION_GATE__TEST_TEMPORAL_OBSERVATION_SUPPORT
+  evidence_id: autorole-p1r-indoor-spatial-temporal-adaptation-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_temporal_adaptation_v1.json
+  execution_commit: 88e0c06b24c05c7fc7d429d23c9fad2387870abc
+  matrix: N13K3_7arms_2rosters_2consumedphases;99.70017sCPU1_projection93.98469s;all5parentcontrols_exact.
+  adaptation_findings:
+    - Full_adapt_vs_refitQ_rep4.91077percent_and3.10695percent;absoluteCIs_minus0.001125953to0.002490077_andminus0.001236820to0.001914895;both_crosszero.
+    - Full_adapt_vs_strongbank_rep_minus18.65365percent_andminus21.30614percent;both3dayCIs_negative.
+    - Variance_adapt_vs_refitQ_rep_minus9.71468percent_andminus9.73822percent;both3dayCIs_negative.
+    - Full_adapt_vs_variance_adapt_rep13.33045percent_and11.70529percent;both3dayCIs_positive;correlation_updates_matter_but_do_not_close_strongbank_gap.
+    - Full_adapt_selection_vs_refitQ14.53488percent_and14.18252percent_positive_CIs;do_not_substitute_selection_for_failed_replication.
+    - Final_H_diagonals0.325to0.742_times_outertrain_Q;descriptive_not_proof_of_collapse_as_true_regime_can_change.
+  schedule_support_audit: >-
+    Outcome_free105step_test:104steady_K3_steps_give24reports_pernode_and4_perpair
+    in_both_interleaved_and_burst4_designs. Interleaved_has_zero_four_consecutive
+    received_level_windows_for_every_node;burst4_has10to13_pernode_including_bootstrap.
+    This_exposes_information_support_difference_not_quality_or_causal_identifiability_proof.
   geometry_findings:
     - Matern_vs_common_T_minus0.92777percent_H_minus2.46240percent;worse_own_refitted_wrong_coordinates_bothchannels.
     - Quadratic_vs_common_T_minus14.01760percent_H_plus10.05036percent;beats_own_wrongcoords_but_fails_twochannel_gate.
@@ -46,8 +58,9 @@ latest_decision:
     Spatial_process_covariance_structure_is_a_real_bottleneck_after_temporal_correction.
     Empirical_fullQ_closes_the_strongbank_gap_without_changing_shared_AR2_coefficients.
     Its_fixed_roster_N_by_N_parameters_are_not_portable;tested_coordinate_only_families
-    fail_joint_channel_gate. Test_received_history_under_correct_AR2_instead_of
-    increasing_coordinate_capacity_or_declaring_Gaussian_field_fidelity.
+    fail_joint_channel_gate. Correct_AR2_received_updates_still_fail_replication;
+    diagnose_temporal_observation_support_and_conditional_inference_bias_before
+    choosing_a_message_budgeted_shared_local_history_representation.
   interpretation: >-
     Residual whiteness already failed as a task-quality proxy in the earlier fullVAR test.
     Preserve tiny latent-copy positives and fullbank harm;no global default switch.
@@ -70,9 +83,9 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Correct_AR2_timing_makes_received_conditional_process_moments_useful_for_shared_online_Q_updates.
-    smallest_test: Fixed_refitQ_vs_variance_only_vs_full_adaptation;gamma1over288;exact_five_parent_controls.
-    consequence: Isolate_temporal_misspecification_before_rejecting_shared_history_updates;no_gamma_sweep.
+    hypothesis: Burst_temporal_coverage_improves_shared_process_learning_at_matched_sensing_and_pair_counts.
+    smallest_test: Interleaved_vs_fourstep_burst;104step_common_cycles;5matched_decoders_2rosters_2consumedphases.
+    consequence: Measure_schedule_by_adaptation_interaction_and_fullQ_staleness_control;not_a_pure_age_matched_comparison.
   - rank: 2
     hypothesis: Causal_local_history_is_needed_to_identify_node_variance_and_shared_dynamic_factors.
     smallest_test: If_geometry_fails_test_shared_history_descriptors_or_received_AR2_state_updates_with_explicit_information_cost.
@@ -83,17 +96,17 @@ ranked_hypotheses:
     consequence: Rank_structure_is_not_evidence_of_permanent_clusters_or_slow_role_necessity.
 
 current_experiment:
-  id: indoor-spatial-temporal-adaptation-v1
-  stage: VALIDATED__COMMIT_THEN_PILOT_AND_NATIVE_REPLAY
-  config: configs/tasks/indoor_spatial_temporal_adaptation.yaml
-  hypothesis: Received_only_history_can_recover_useful_process_structure_after_shared_AR2_temporal_correction.
+  id: indoor-spatial-temporal-burst-v1
+  stage: SCHEDULE_PRIMITIVE_IMPLEMENTED__INTEGRATE_MATCHED_REPLAY_AND_COST_PILOT
+  config: configs/tasks/indoor_spatial_temporal_burst.yaml
+  hypothesis: Temporally_grouped_reports_help_shared_AR2_process_updates_at_fixed_total_node_and_pair_counts.
   information_set: Existing_Sample00_train_fits;bootstrap_all13;then_only_received_K3;no_unreported_history_or_fullQ_initialization.
-  mechanism: Conditional_driving_second_moment_given_selected_innovation;projected_prior_FPFt_level_block;update_after_receipt_for_nextstep_only.
-  primary_metrics: Replication_pooled3day_paired_gain_intervals_bothrosters_vs_ar2_refitQ;direct_strongbank_fullQ_and_node_channel_losses.
-  matched_baselines: Five_parent_arms_exact_replay;both_adaptive_arms_same_AR2_coefficients_P0_R_commonQ_gamma1over288;identical_actions_sensing_bytes_not_compute.
-  decision_criterion: Positive_lower3day_bound_vs_fixed_commonQ_bothrosters_advances_to_compact_history_representation;no_strongbank_claim_without_direct_CIs.
-  maximum_pilot_cost: CPU1;512step_sourcefree_all7arms_2rosters_projection_under180seconds;no_sweep.
-  next_step: Validate_conditional_oracle_causal_cut_fixed_replay_runner_bounds_then_commit_and_execute.
+  mechanism: Same_shared_update_rule_and_gamma;change_interleaved_triplets_to_fourstep_bursts;no_extra_sensing_or_current_unselected_values.
+  primary_metrics: Within_schedule_replication_fulladapt_vs_fixedrefitQ_3day_CIs;paired_schedule_by_adaptation_interaction;strongbank_fullQ_node_channel_failures.
+  matched_baselines: Five_decoders_shared_initialfits_P0_R;bothschedules_same104step_prefix_and_node_pair_byte_counts;age_changes_reported_explicitly.
+  decision_criterion: Positive_withinburst_gain_and_interaction_bothrosters_before_claiming_temporal_support_helps_learning;no_strongbank_claim_without_direct_CIs.
+  maximum_pilot_cost: CPU1;417step_sourcefree_all5arms_2schedules_2rosters_projection_under240seconds;no_sweep.
+  next_step: Reuse_received_temporal_evaluator_for5arms_and_two_schedule_prefixes;add_paired_interaction_and_cost_abort_tests_before_native_execution.
   method_boundary: Constant_step_conditional_moment_adaptation_not_exact_fullhistory_EM;R_proxy_fixed;consumed_development_only.
   deployment_boundary: Dense_central_receiver_learning_not_shared_local_int8_or_slow_role_evidence;message_budgeted_local_descriptors_if_receiver_identifiability_fails.
 
@@ -107,6 +120,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-temporal-adaptation-v1-20260908
   - autorole-p1r-indoor-spatial-geometry-moment-audit-v1-20260908
   - autorole-p1r-indoor-spatial-temporal-fullq-attribution-v1-20260908
   - autorole-p1r-indoor-spatial-received-temporal-state-v1-20260908
@@ -129,7 +143,8 @@ evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
   focused_experiment_checks: Fresh86passed_in8.67s;legacy_flag_compatibility_fullQ_isolation_exact_original_panel_replay_fit_mismatch_and_cost_abort_checks_pass.
-  evidence_integrity: Fresh_require_local_pass409records_357config_identifiers_765local_artifacts.
+  evidence_integrity: Fresh_require_local_pass410records_358config_identifiers_766local_artifacts;zero_missing.
+  checkpoint_checks: 91passed_in11.34s_including_schedule_reporting_temporal_and_index;diff_check_clean;startup_plus_state247lines.
   temporal_adaptation_checks: 71passed_in7.51s;independent_jointGaussian_oracle_future_hidden_cuts_gamma0_and_exact_fivearm_replay;cost_abort_and_readiness_no_source_checks.
   temporal_adaptation_review: Independent_readonly_review_found_no_critical_implementation_issue_in_projected_prior_HG_identity_nextstep_update_or_frozen_controls.
   geometry_checks: 43passed_in8.53s;exact_empirical_risk_target_exclusion_PSD_permutation_and_runner_no_raw_access_cost_abort.
@@ -150,7 +165,8 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Validate and commit only research files, preserving four untracked packaging scripts/tests.
-  Then run OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_temporal_adaptation.py --allow-source-check.
+  Integrate_predeclared_configs/tasks/indoor_spatial_temporal_burst.yaml_using_existing
+  pair_design_schedule_pair_burst4_13_and_received_temporal_evaluator;do_not_reexecute_adaptation_v1.
+  Both_schedules_must_use_same104step_prefix_and_five_decoder_controls;add_interaction_tests;
+  validate_commit_then_sourcefree_cost_pilot_before_native_run. Preserve_four_untracked_packaging_files.
   Do_not_open_Sample02-05_or_EPA2024;do_not_refit_on_consumed_replication_or_switch_global_decoder.

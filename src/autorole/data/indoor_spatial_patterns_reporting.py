@@ -111,7 +111,7 @@ class ActionTrace:
         if (
             self.selector not in {*REFERENCE_SELECTORS, *EVENT_SELECTORS, *RANK_SELECTORS,
                 'exact_covariance', 'age_error_index', 'coverage_covariance', 'train_random_K3',
-                'pair_balanced_13', 'adjacent_balanced_13'}
+                'pair_balanced_13', 'adjacent_balanced_13', 'pair_burst4_13'}
             or self.actions.ndim != 2
             or self.actions.shape[0] < 3
             or self.actions.shape[1] < 2

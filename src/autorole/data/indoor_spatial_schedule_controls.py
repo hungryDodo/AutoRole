@@ -29,21 +29,26 @@ def pair_design_schedule(steps: int, *, policy: str) -> ActionTrace:
     modulo 13, keeping each node's inter-report gap at four or five steps.
     Counts match on full cycles; gaps do not, so this is not pure pair-count
     causal identification. Step zero is the separately charged full bootstrap.
+    The burst4 variant repeats every pair-design triplet for four steps. Its
+    104-step cycle matches four ordinary cycles' node and pair counts, but
+    changes temporal coverage and staleness. It is not free extra sensing.
     """
     if (not isinstance(steps, (int, np.integer)) or steps < 3
-            or policy not in ('pair_balanced_13', 'adjacent_balanced_13')):
+            or policy not in ('pair_balanced_13', 'adjacent_balanced_13', 'pair_burst4_13')):
         raise ValueError('invalid fixed N13 K3 pair design')
     cycle = np.zeros((26, 13), dtype=bool)
-    if policy == 'pair_balanced_13':
+    if policy in ('pair_balanced_13', 'pair_burst4_13'):
         for shift in range(13):
             for which, base in enumerate(((0, 1, 4), (0, 2, 7))):
                 cycle[2 * shift + which, (np.asarray(base) + shift) % 13] = True
     else:
         for step in range(26):
             cycle[step, (3 * step + np.arange(3)) % 13] = True
+    if policy == 'pair_burst4_13':
+        cycle = np.repeat(cycle, 4, axis=0)
     actions = np.zeros((steps, 13), dtype=bool)
     actions[0] = True
-    actions[1:] = cycle[np.arange(steps - 1) % 26]
+    actions[1:] = cycle[np.arange(steps - 1) % len(cycle)]
     return _trace(actions, policy)
 
 
