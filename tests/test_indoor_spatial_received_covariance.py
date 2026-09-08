@@ -264,3 +264,34 @@ def test_output_only_copy_retains_received_and_future_boundary(mode):
     np.testing.assert_array_equal(prefix['q_history'], result['q_history'][:9])
     with pytest.raises(ValueError, match='reporter_copy'):
         adaptive_received(values, [model], actions, mode=mode, reporter_copy='silent_change')
+
+
+@pytest.mark.parametrize('mode', ['fixed', 'variance_only', 'full', 'exchangeable'])
+def test_optional_innovation_diagnostics_do_not_change_filter_or_hidden_boundary(mode):
+    values, actions = _stream(channels=1)
+    model = _model()
+    baseline = adaptive_received(values, [model], actions, mode=mode, reporter_copy='output_only')
+    observed = adaptive_received(values, [model], actions, mode=mode, reporter_copy='output_only',
+                                 innovation_diagnostics=True)
+    for key in ('base', 'q_history', 'innovation', 'mask'):
+        np.testing.assert_array_equal(observed[key], baseline[key])
+    assert 'innovation_calibration' not in baseline['diagnostics']
+    hidden = values.copy()
+    hidden[~actions] = np.nan
+    masked = adaptive_received(hidden, [model], actions, mode=mode, reporter_copy='output_only',
+                               innovation_diagnostics=True)
+    assert masked['diagnostics']['innovation_calibration'] == observed['diagnostics']['innovation_calibration']
+    assert observed['diagnostics']['innovation_calibration']['windows']['full']['joint_nis'][0][
+        'total_dof'] == int(actions[1:].sum())
+
+
+def test_optional_innovation_diagnostics_match_closed_form_first_step():
+    model = LinearFieldModel(np.zeros(2), np.eye(2), np.eye(2), np.eye(2), np.ones(2), True)
+    values = np.array([[[0.], [0.]], [[3.], [0.]], [[0.], [0.]]])
+    actions = np.array([[True, True], [True, False], [False, True]])
+    result = adaptive_received(values, [model], actions, reporter_copy='output_only', innovation_diagnostics=True)
+    stats = result['diagnostics']['innovation_calibration']['windows']['full']
+    assert stats['per_node_channel']['second_moment'][0][0] == pytest.approx(3.)
+    assert stats['joint_nis'][0]['sum'] == pytest.approx(3.)
+    assert stats['joint_nis'][0]['sum_over_total_dof'] == pytest.approx(1.5)
+    assert stats['per_node_channel']['mean'][1][0] == 0.

@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_LATENT_REPORTER_FEEDBACK_CONSISTENCY
+phase: P1R_RECEIVED_INNOVATION_CALIBRATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: c50d4e5
+head_at_state_update: 06efb97
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,27 +25,26 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: EXCHANGEABLE_CORRELATION_REJECTED__AUDIT_LATENT_REPORTER_FEEDBACK
-  evidence_id: autorole-p1r-indoor-spatial-structured-correlation-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_structured_correlation_v1.json
-  execution_commit: e314af7dcb09030e0dfbb5868db561664cd57330
-  matrix: Two_rosters_two_schedules_two_phases_five_estimators;164.631s_CPU1_clean_launch.
+  status: LATENT_COPY_SMALL_POSITIVE_EFFECT__NOT_MAIN_GAP_CAUSE
+  evidence_id: autorole-p1r-indoor-spatial-latent-feedback-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_latent_feedback_v1.json
+  execution_commit: 06efb97655d77a1f2b862a573f3c44d8e5925820
+  matrix: Two_rosters_pairbalanced_two_phases_two_copy_conventions_five_estimators;164.728s_CPU1_clean_launch.
   findings:
-    - Projection164.879s_below180;all_parent_masks_work_support_metrics_contrasts_replayed_exactly.
-    - Pair_replication_exchangeable_vs_fixed_minus8.379093pct_and7.942267pct;both_pooled3day_CIs_negative.
-    - Pair_replication_vs_varianceonly_minus2.486269pct_and2.203400pct;both_CIs_negative.
-    - Pair_replication_vs_fullQ_minus6.119349pct_and3.952020pct;both_CIs_negative.
-    - Pair_replication_vs_strongbank_minus72.865759pct_and72.164048pct;both_CIs_negative.
-    - Adjacent_replication_beats_fullQ10.755172pct_and11.141802pct_but_loses_fixed15.589256pct_and17.532589pct.
-    - Pair_selection_fixed_gain10.712673pct_and9.564838pct_positive_CIs_do_not_rescue_replication.
+    - Projection162.337s_below180;all_legacy_parent_masks_work_support_metrics_contrasts_replayed_exactly.
+    - Replication_fixed_outputonly_gain0.01331236pct_and0.01303907pct;pooled_and_both_channel3day_CIs_positive.
+    - Preset_fixed_improvement_criterion_passes_but_only0.03569pct_and0.03495pct_of_old_fixed_bank_gap_explained.
+    - Fixed_still59.4686pct_and59.4655pct_worse_than_same_copy_strongbank;both_CIs_negative.
+    - Strongbank_outputonly_harms0.0070101pct_and0.0063561pct;negative_pooledCIs_humidity_driven.
+    - All_RW_adaptive_copy_gains0.0122to0.0165pct;no_substantive_strongbank_gap_closure.
   root_cause: >-
-    Reducing 78 pair correlations to one does not rescue adaptation. This rejects this
-    exchangeable successor, not shared state generally. Code audit identifies a separate
-    approximation: exact reporter values overwrite recurrent posterior means while the
-    covariance retains a noisy Kalman posterior. Distinguish latent state from copied output.
+    Reporter feedback is a real assumed-model approximation but not the dominant native
+    error source. Retained R/Qdiagonal is about1.197e-4 temperature and9.080e-5 humidity;
+    tiny effect is consistent with tiny noise proxy,not proof of correctly measured R.
+    Audit received innovation calibration and wall-time lag structure before more capacity.
   interpretation: >-
-    Relative rescue against a harmed adaptive comparator is not an absolute gain.
-    Keep original variance positives qualified by schedule and all structured negatives.
+    Preserve the tiny positive result and the stronger-bank negative;no global default switch.
+    Keep original variance positives schedule-qualified and structured-correlation negatives.
     No held-source, Gaussian-fidelity, distributed int8, role, energy or deployment claim.
 
 supported_claims:
@@ -64,9 +63,9 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Reporter_copy_into_latent_state_mismatches_noisy_posterior_covariance_and_adaptation_innovations.
-    smallest_test: Two_step_Gaussian_oracle_then_output_only_copy_vs_legacy_with_identical_R_Q_masks_and_metrics.
-    consequence: Check_all_fixed_and_adaptive_controls_not_only_a_new_method;do_not_assume_quality_improvement.
+    hypothesis: Received_residuals_have_bias_scale_or_temporal_structure_not_repaired_by_Q_moment_adaptation.
+    smallest_test: Joint_NIS_marginal_standardized_moments_and_actual_wall_lag_products_with_explicit_support.
+    consequence: Separate_scale_from_colored_dynamics;do_not_interpret_cholesky_subset_coordinates_as_physical_nodes.
   - rank: 2
     hypothesis: Strongbank_gap_requires_temporal_model_beyond_identity_RW.
     smallest_test: If_consistent_latent_filter_still_fails_inspect_innovation_calibration_before_more_capacity.
@@ -77,25 +76,24 @@ ranked_hypotheses:
     consequence: Synthetic_correlation_scaffolding_is_not_permanent_role_clusters_or_measured_radio.
 
 current_experiment:
-  id: indoor-spatial-latent-reporter-feedback-v1
-  stage: PAIRED_MATRIX_PREDECLARED__IMPLEMENTATION_AND_SOURCEFREE_PILOT
-  config: configs/tasks/indoor_spatial_latent_feedback.yaml
-  hypothesis: Output_only_reporter_copy_keeps_latent_mean_and_covariance_consistent_under_assumed_noisy_model.
-  information_set: Same_received_values_R_Q_gamma_and_causal_cuts;no_hidden_future_or_held_values.
+  id: indoor-spatial-received-innovation-calibration-v1
+  stage: SOURCEFREE_DIAGNOSTICS_PASSED__PREDECLARE_NATIVE_CALIBRATION
+  config: Native_matrix_to_be_declared_after_diagnostic_tests;no_new_native_run_yet.
+  hypothesis: Statistically_misspecified_received_residuals_identify_why_scalar_and_fullQ_updates_fail.
+  information_set: Preassimilation_innovation_S_and_received_mask_only;no_unreported_or_future_values.
   mechanism: >-
-    Retain posterior Kalman latent mean for recurrence;copy exact received measurements into
-    output only. Keep legacy state-and-output copy default for historical replay. Do not
-    force R=0 or change masks/metric. Initial fully observed bootstrap remains unchanged.
-  primary_metrics: Outputonly_vs_legacy_same_estimator_pooled3day_CI;all_channels_common_unreported_absolute_relative_errors.
-  matched_baselines: Fixed_varianceonly_fullQ_exchangeable_and_strongfullbank_with_same_copy_convention.
+    Optional instrumentation only;capture joint innovation squared Mahalanobis and marginal
+    innovation/sqrt(Sii) at actual receipts. Keep physical-node wall-lags1,2,3,4,5,6,12,26,
+    exact paired counts and within-region early/later boundaries;do not flatten ragged reports.
+  primary_metrics: NIS_per_dof;marginal_mean_secondmoment_coverage;lag_products_and_centered_pair_correlation.
+  matched_baselines: Same_fixed_and_adaptive_RW_filters;strongbank_loss_control_not_fabricated_mixture_covariance.
   decision_criterion: >-
-    Replication output-only versus legacy fixed must have positive pooled3day CIs on both
-    retained rosters without significant channel harm. Report all five estimators under
-    both conventions,adaptive/fixed/strongbank gaps and both phases. Parent legacy results
-    must replay exactly. A negligible or harmful effect rejects this as the main gap explanation.
-  maximum_pilot_cost: CPU1thread;sourcefree_zero_field_two_rosters_two_copy_conventions_projection180s_before_native_quality;no_sweep.
-  next_step: Validate_matrix_and_runner_then_commit_and_run_the_predeclared_sourcegated_native_command.
-  method_boundary: Exact_posterior_under_assumed_linear_Gaussian_model_not_proof_native_noise_is_correct.
+    First test exact lag denominators,masked-input invariance,permutation,and correctly specified
+    versus colored synthetic diagnostics. Native analysis will be exploratory,not a new tuned
+    predictor. Whiteness is not sufficient for task-quality,Gaussian-field fidelity or role value.
+  maximum_pilot_cost: Sourcefree_unit_checks_now;native_CPU1_projection180s_must_be_predeclared_before_quality_replay.
+  next_step: Predeclare_native_calibration_replay_with_same_rosters_and_filters;retain_legacy_parent_metrics;pilot_projection180s.
+  method_boundary: Preprint_coloring_dynamics_only_motivates_diagnostics;LTI_theorem_not_imported_to_timevarying_masks.
   deployment_boundary: Dense_centralized_N13_diagnostic;no_local_int8_radio_energy_or_role_necessity_claim.
 
 source_boundaries:
@@ -108,6 +106,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-latent-feedback-v1-20260908
   - autorole-p1r-indoor-spatial-structured-correlation-v1-20260908
   - autorole-p1r-indoor-spatial-pair-roster-validation-v1-20260908
   - autorole-p1r-indoor-spatial-pair-observation-v1-20260908
@@ -121,8 +120,9 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 68passed_in5.11s;projection_causality_marginals_permutation_control_replay_sourcegate_and_cost_abort.
-  evidence_integrity: 401records_349config_identifiers_757local_artifacts_verified;10_index_hygiene_checks_passed_in2.93s.
+  focused_experiment_checks: 67passed_in8.01s;native_old_parent_replay_exact;sourcefree_real_matrix_and_pilot_scaling_tests.
+  evidence_integrity: 402records_350config_identifiers_758local_artifacts_verified;included_in81passing_checks.
+  innovation_checks: 81passed_in6.38s;optional_diagnostics_leave_base_Q_innovation_mask_bitwise_identical_all4modes;closedform_NIS_and_lag_support_verified.
   provenance_gap: Weekly_collection_found3_Aug31_historical_configs_unrecoverable_in_reachable_Git;raw_results_preserved;config_count_is_not_recovery_proof.
   latent_copy_checks: 59passed_in8.92s;independent_two_node_posterior_oracle_received_only_prefix_reporter_exactness_and_legacy_controls.
   observed_fix: Root_negative_rho_nonperfect_variance_test_exposed_sqrt_square_roundoff;projection_now_restores_diagonal_exactly.
@@ -138,8 +138,7 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Validate latent-feedback matrix then run OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-  OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python
-  scripts/data/run_indoor_spatial_received_covariance.py --latent-feedback --allow-source-check
-  from committed code. Do not open Sample02-05 or EPA2024. Weekly ZIP remains a fixed cutoff401
-  artifact,not updated with this subsequent experiment.
+  Wire optional innovation_calibration into the existing evaluator under a new predeclared
+  native config;compare same filters/rosters/copy conventions and require latent-feedback parent
+  numeric replay. Run zero-field cost projection before native diagnostics and retain all node,
+  channel and wall-lag counts. Do not open Sample02-05 or EPA2024. Weekly ZIP is fixed cutoff401.

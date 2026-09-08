@@ -80,6 +80,7 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_q_trajectory_cross_runner.py \
 	tests/test_indoor_spatial_pair_observation.py \
 	tests/test_indoor_spatial_latent_feedback.py \
+	tests/test_indoor_spatial_innovation_diagnostics.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
 	tests/test_indoor_spatial_patterns_active_roles.py \

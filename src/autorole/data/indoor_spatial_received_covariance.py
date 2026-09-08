@@ -217,6 +217,7 @@ def adaptive_received(
     mode: str = 'fixed',
     gamma: float = 1.0 / 288,
     reporter_copy: str = 'state_and_output',
+    innovation_diagnostics: bool = False,
 ) -> dict:
     """Decode a received stream while adapting only the next RW covariance.
 
@@ -232,6 +233,8 @@ def adaptive_received(
     instead retains the noisy posterior mean for recurrence and copies actual
     measurements only into the returned output. This does not fit a new noise
     model or establish which convention is more useful on native data.
+    Optional innovation diagnostics observe the pre-assimilation received set
+    without changing predictions or adaptation; they are descriptive, not fitted.
     """
     source = np.asarray(values, dtype=np.float64)
     mask = np.asarray(actions)
@@ -244,6 +247,8 @@ def adaptive_received(
         raise ValueError('mode must be fixed, variance_only, full, or exchangeable')
     if reporter_copy not in ('state_and_output', 'output_only'):
         raise ValueError('reporter_copy must be state_and_output or output_only')
+    if not isinstance(innovation_diagnostics, bool):
+        raise ValueError('innovation_diagnostics must be bool')
     if not np.isscalar(gamma) or not np.isfinite(gamma) or not 0.0 <= float(gamma) <= 1.0:
         raise ValueError('gamma must be finite and in [0, 1]')
     rate = float(gamma)
@@ -260,6 +265,9 @@ def adaptive_received(
     conditions = np.empty((steps - 1, channels), dtype=np.float64)
     moment_trace = np.empty((steps - 1, channels), dtype=np.float64)
     update_trace = np.empty((steps - 1, channels), dtype=np.float64)
+    if innovation_diagnostics:
+        standardized = np.full_like(innovations, np.nan)
+        nis = np.empty((steps - 1, channels), dtype=np.float64)
     for channel, q in enumerate(process):
         q_history[0, :, :, channel] = q
 
@@ -274,6 +282,9 @@ def adaptive_received(
             innovations[step - 1, chosen, channel] = received
             innovation_covariance = predicted_covariance[np.ix_(chosen, chosen)] + np.diag(model.measurement_variance[chosen])
             conditions[step - 1, channel] = np.linalg.cond(innovation_covariance)
+            if innovation_diagnostics:
+                standardized[step - 1, chosen, channel] = received / np.sqrt(np.diag(innovation_covariance))
+                nis[step - 1, channel] = received @ np.linalg.solve(innovation_covariance, received)
             moment = conditional_increment_moment(previous_covariance, process[channel], model.measurement_variance,
                 chosen, received)
             moment_trace[step - 1, channel] = float(np.trace(moment))
@@ -300,8 +311,13 @@ def adaptive_received(
             update_trace[step - 1, channel] = float(np.trace(updated) - np.trace(old))
             q_history[step, :, :, channel] = updated
 
+    extra = {}
+    if innovation_diagnostics:
+        from autorole.data.indoor_spatial_innovation_diagnostics import summarize_innovations
+        extra['innovation_calibration'] = summarize_innovations(standardized, mask[1:], nis)
     return _freeze_result({'base': base, 'q_history': q_history, 'innovation': innovations,
         'mask': mask[1:].copy(), 'diagnostics': {'mode': mode, 'gamma': rate,
+            **extra,
             **({'reporter_copy': reporter_copy} if reporter_copy == 'output_only' else {}),
             'innovation_condition_number': conditions, 'conditional_moment_trace': moment_trace,
             'process_trace_update': update_trace}})
