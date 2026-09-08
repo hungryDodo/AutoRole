@@ -1,4 +1,13 @@
 research_sources:
+  almuhaihi_bernstein_coloring_dynamics_2026:
+    title: An Adaptive Kalman Filter that Learns the Coloring Dynamics of the Process Noise
+    url: https://arxiv.org/html/2604.21644v1
+    doi: 10.48550/arXiv.2604.21644
+    verified: "2026-09-08"
+    source_status: Author_preprint_v1_sectionsII_toV_read;peer_review_not_verified.
+    supported_claim: Proposes_augmented_coloring_dynamics_and_innovation_autocorrelation_objective;reports_damped_pendulum_simulations;time_varying_extension_is_future_work.
+    consequence: Audit_received_innovation_lag_structure_before_more_covariance_capacity;whiteness_is_a_diagnostic_not_a_task_quality_objective_or_direct_reason_to_fit_this_method.
+    limitation: Our_cyclic_partial_observation_is_time_varying;do_not_import_LTI_whiteness_equivalence_or_optimality_claim;proof_full_column_rank_step_needs_independent_verification_and_is_not_assumed.
   borsdorf_higham_raydan_factor_correlation_2010:
     title: Computing a Nearest Correlation Matrix with Factor Structure
     url: https://eprints.maths.manchester.ac.uk/1523/1/covered/MIMS_ep2009_87.pdf

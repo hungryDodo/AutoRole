@@ -37,8 +37,10 @@ def _modes(config):
 
 
 def _require_design(config):
+    schedules = (['pair_balanced_13'] if config.get('reporter_copies') ==
+                 ['state_and_output', 'output_only'] else list(_SCHEDULES))
     if (config['gamma'] != 1 / 288 or config['modes'] != list(_modes(config))
-            or config.get('schedules') != list(_SCHEDULES) or config.get('node_count') != 13
+            or config.get('schedules') != schedules or config.get('node_count') != 13
             or config.get('cycle_steps') != 26
             or config.get('truncation') != 'bootstrap_plus_whole26step_cycles_only_terminal_remainder'):
         raise ValueError('pair observation design differs from fixed source/method bounds')
@@ -156,11 +158,13 @@ def _evaluate_schedule(values, old_values, common, bank, scales, shared, names, 
     started, timings, results, losses = time.perf_counter(), {}, {}, {}
     for mode in _modes(config):
         stamp = time.perf_counter()
-        results[mode] = adaptive_received(values, common, trace.actions, mode=mode, gamma=config['gamma'])
+        results[mode] = adaptive_received(values, common, trace.actions, mode=mode, gamma=config['gamma'],
+                                         reporter_copy=config.get('reporter_copy', 'state_and_output'))
         timings[mode + '_seconds'] = time.perf_counter() - stamp
         losses[mode] = (results[mode]['base'] - values[1:]) ** 2
     stamp = time.perf_counter()
-    fullbank = received_features(old_values, [bank[name] for name in names], trace.actions)
+    fullbank = received_features(old_values, [bank[name] for name in names], trace.actions,
+                                reporter_copy=config.get('reporter_copy', 'state_and_output'))
     losses['fullbank_mixture'] = _fullbank_shared_loss(fullbank['base'], old_values,
         np.stack([scales[name] for name in names], axis=-1), shared)
     timings['fullbank_seconds'] = time.perf_counter() - stamp

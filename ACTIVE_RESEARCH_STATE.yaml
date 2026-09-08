@@ -3,7 +3,7 @@ updated_at: "2026-09-08"
 status: ACTIVE
 phase: P1R_LATENT_REPORTER_FEEDBACK_CONSISTENCY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 6b5a8c1
+head_at_state_update: c50d4e5
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -78,23 +78,23 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-latent-reporter-feedback-v1
-  stage: SEMANTIC_ORACLE_PASSED__PREDECLARE_NATIVE_PAIRED_COMPARISON
-  config: To_be_predeclared_before_native_run_after_semantic_checks.
+  stage: PAIRED_MATRIX_PREDECLARED__IMPLEMENTATION_AND_SOURCEFREE_PILOT
+  config: configs/tasks/indoor_spatial_latent_feedback.yaml
   hypothesis: Output_only_reporter_copy_keeps_latent_mean_and_covariance_consistent_under_assumed_noisy_model.
   information_set: Same_received_values_R_Q_gamma_and_causal_cuts;no_hidden_future_or_held_values.
   mechanism: >-
     Retain posterior Kalman latent mean for recurrence;copy exact received measurements into
     output only. Keep legacy state-and-output copy default for historical replay. Do not
     force R=0 or change masks/metric. Initial fully observed bootstrap remains unchanged.
-  primary_metrics: Two_step_independent_Gaussian_moments;reporter_exactness;causality;bitwise_legacy_replay.
+  primary_metrics: Outputonly_vs_legacy_same_estimator_pooled3day_CI;all_channels_common_unreported_absolute_relative_errors.
   matched_baselines: Fixed_varianceonly_fullQ_exchangeable_and_strongfullbank_with_same_copy_convention.
   decision_criterion: >-
-    First prove implementation semantics against an independent closed-form oracle and
-    preserve legacy outputs. Only then predeclare native paired matrix on the two retained
-    pair schedules/rosters;report fixed and strongbank gaps,all channels and both seeds.
-    Correct assumed-model semantics does not prove native usefulness;retain null/negative effects.
-  maximum_pilot_cost: Sourcefree_tests_first;native_CPU1_projection_to_be_bounded_before_evaluation;no_sweep.
-  next_step: Predeclare_copy_convention_matrix_with_identical_masks_R_Q_metrics_and_strongbank;pilot_cost_before_native_run.
+    Replication output-only versus legacy fixed must have positive pooled3day CIs on both
+    retained rosters without significant channel harm. Report all five estimators under
+    both conventions,adaptive/fixed/strongbank gaps and both phases. Parent legacy results
+    must replay exactly. A negligible or harmful effect rejects this as the main gap explanation.
+  maximum_pilot_cost: CPU1thread;sourcefree_zero_field_two_rosters_two_copy_conventions_projection180s_before_native_quality;no_sweep.
+  next_step: Validate_matrix_and_runner_then_commit_and_run_the_predeclared_sourcegated_native_command.
   method_boundary: Exact_posterior_under_assumed_linear_Gaussian_model_not_proof_native_noise_is_correct.
   deployment_boundary: Dense_centralized_N13_diagnostic;no_local_int8_radio_energy_or_role_necessity_claim.
 
@@ -138,8 +138,8 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Predeclare bounded native output-only versus legacy copy comparison with matched fixed,
-  variance-only,fullQ,exchangeable and strongbank controls on retained pair-balanced rosters.
-  Semantic oracle passed;native benefit remains untested. Weekly evidence ZIP completed at
-  root from cutoff401 (198 weekly records),CRC and paths verified;resume main research.
-  Do not open Sample02-05 or EPA2024.
+  Validate latent-feedback matrix then run OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+  OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 .venv/bin/python
+  scripts/data/run_indoor_spatial_received_covariance.py --latent-feedback --allow-source-check
+  from committed code. Do not open Sample02-05 or EPA2024. Weekly ZIP remains a fixed cutoff401
+  artifact,not updated with this subsequent experiment.

@@ -37,6 +37,7 @@ checkpoints/
 /datasets/
 /data/
 AutoRole_expert_progress_*.zip
+AutoRole_weekly_evidence_*.zip
 *.npz
 *.npy
 *.pt

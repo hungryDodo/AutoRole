@@ -36,6 +36,21 @@ def test_invalid_fixed_gamma_is_rejected_before_source_access():
         module._validate_config(config)
 
 
+def test_latent_feedback_no_source_gate_and_fixed_bounds():
+    completed = subprocess.run([sys.executable, str(RUNNER), '--latent-feedback'], cwd=ROOT,
+                               text=True, capture_output=True, check=True)
+    assert '"opens_source": false' in completed.stdout
+    module = _runner_module()
+    config, *_ = module._load_config(module.LATENT_CONFIG)
+    flags = dict(pair_observation=True, roster_validation=True, structured=True, latent=True)
+    module._validate_config(config, **flags)
+    for key, value in [('reporter_copies', ['output_only']), ('schedules', ['adjacent_balanced_13']),
+                       ('roster_seeds', [2026090801]), ('gamma', 0), ('held_opened', True),
+                       ('modes', ['fixed']), ('maximum_projection_seconds', 181)]:
+        with pytest.raises(ValueError, match='fixed source/method'):
+            module._validate_config({**config, key: value}, **flags)
+
+
 def test_existing_output_refused_without_opening_source(tmp_path, monkeypatch):
     module = _runner_module()
     monkeypatch.setattr(module, 'ROOT', tmp_path)
