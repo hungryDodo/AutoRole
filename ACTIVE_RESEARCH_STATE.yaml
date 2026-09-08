@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_SHARED_STRUCTURED_CORRELATION_DIAGNOSTIC
+phase: P1R_LATENT_REPORTER_FEEDBACK_CONSISTENCY
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 06fc282
+head_at_state_update: e314af7
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,27 +25,28 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: ROSTER_ROBUSTNESS_FAILED__OBSERVATION_PACKAGE_INTERACTION_RETAINED
-  evidence_id: autorole-p1r-indoor-spatial-pair-roster-validation-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_pair_roster_validation_v1.json
-  execution_commit: 6a8e977e479af25118ee3a7041d32565776c887a
-  matrix: Two_predeclared_rosters;two_schedules;two_phases;four_estimators;117.308s_CPU1_clean_launch.
+  status: EXCHANGEABLE_CORRELATION_REJECTED__AUDIT_LATENT_REPORTER_FEEDBACK
+  evidence_id: autorole-p1r-indoor-spatial-structured-correlation-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_structured_correlation_v1.json
+  execution_commit: e314af7dcb09030e0dfbb5868db561664cd57330
+  matrix: Two_rosters_two_schedules_two_phases_five_estimators;164.631s_CPU1_clean_launch.
   findings:
-    - Combined_projection115.554s;all_fits_initialQ_replayed;no_held_source_opening.
-    - Pair_fullQ_vs_varianceonly_replication_plus3.423579pct_and1.682141pct;both_pooled3day_CIs_crosszero.
-    - Pair_fullQ_vs_fixed_minus2.129436pct_and3.838547pct;both_CIs_crosszero;no_stable_absolute_adaptation_gain.
-    - Pair_fullQ_vs_strongfullbank_minus62.897493pct_and65.618761pct;both_CIs_negative.
-    - Interaction_plus0.01010910038_CI0.00647438346to0.01462743755_and_plus0.01033556316_CI0.00673548194to0.01505980251.
-    - Selection_fullQ_vs_variance_plus5.122pct_and5.064pct_positiveCIs_do_not_rescue_replication.
+    - Projection164.879s_below180;all_parent_masks_work_support_metrics_contrasts_replayed_exactly.
+    - Pair_replication_exchangeable_vs_fixed_minus8.379093pct_and7.942267pct;both_pooled3day_CIs_negative.
+    - Pair_replication_vs_varianceonly_minus2.486269pct_and2.203400pct;both_CIs_negative.
+    - Pair_replication_vs_fullQ_minus6.119349pct_and3.952020pct;both_CIs_negative.
+    - Pair_replication_vs_strongbank_minus72.865759pct_and72.164048pct;both_CIs_negative.
+    - Adjacent_replication_beats_fullQ10.755172pct_and11.141802pct_but_loses_fixed15.589256pct_and17.532589pct.
+    - Pair_selection_fixed_gain10.712673pct_and9.564838pct_positive_CIs_do_not_rescue_replication.
   root_cause: >-
-    Observation design changes relative estimator harm, but the identity-roster positive
-    fullQ-versus-variance result is not robust. A comparator harmed by adaptation is not
-    evidence of improvement over fixed. Test whether 78 free pair correlations per channel
-    overfit received histories using a one-parameter exchangeable correlation constraint.
+    Reducing 78 pair correlations to one does not rescue adaptation. This rejects this
+    exchangeable successor, not shared state generally. Code audit identifies a separate
+    approximation: exact reporter values overwrite recurrent posterior means while the
+    covariance retains a noisy Kalman posterior. Distinguish latent state from copied output.
   interpretation: >-
-    Keep both roster negatives and all channels. This is a dense central statistical
-    diagnostic, not Gaussian-field fidelity, distributed int8 or role necessity evidence.
-    Preserve temporal/noisy-reporter-copy mismatch as a distinct unresolved mechanism.
+    Relative rescue against a harmed adaptive comparator is not an absolute gain.
+    Keep original variance positives qualified by schedule and all structured negatives.
+    No held-source, Gaussian-fidelity, distributed int8, role, energy or deployment claim.
 
 supported_claims:
   - Received-only shared variance adaptation improves the frozen common baseline on the four original legacy/ensemble panels,not all later schedules.
@@ -63,41 +64,38 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Free_pairwise_correlation_updates_overfit_while_shared_scalar_correlation_can_adapt_stably.
-    smallest_test: Exact_exchangeable_correlation_projection_same_gamma_two_rosters_two_schedules_all_controls.
-    consequence: Require_improvement_vs_fixed_and_varianceonly;retain_strongbank_gap_and_both_channels.
+    hypothesis: Reporter_copy_into_latent_state_mismatches_noisy_posterior_covariance_and_adaptation_innovations.
+    smallest_test: Two_step_Gaussian_oracle_then_output_only_copy_vs_legacy_with_identical_R_Q_masks_and_metrics.
+    consequence: Check_all_fixed_and_adaptive_controls_not_only_a_new_method;do_not_assume_quality_improvement.
   - rank: 2
-    hypothesis: Strongbank_gap_reflects_temporal_model_or_noisy_reporter_copy_mismatch.
-    smallest_test: If_structure_fails_localize_innovation_and_posterior_calibration_before_more_capacity.
-    consequence: Model_consistency_is_distinct_from_more_covariance_parameters_or_threshold_tuning.
+    hypothesis: Strongbank_gap_requires_temporal_model_beyond_identity_RW.
+    smallest_test: If_consistent_latent_filter_still_fails_inspect_innovation_calibration_before_more_capacity.
+    consequence: No_threshold_rank_rate_or_seed_sweep;preserve_shared_model_portability_requirements.
   - rank: 3
-    hypothesis: Geometry_conditioned_group_structure_may_outperform_exchangeability_without_node_ID_parameters.
-    smallest_test: Only_after_current_scalar_probe;choose_groups_from_train_and_geometry_not_new_outcomes.
-    consequence: Any_generator_needs_native_fidelity_and_local_information_validation_before_CTDE_claims.
+    hypothesis: Geometry_conditioned_group_structure_may_help_after_model_consistency_is_resolved.
+    smallest_test: Choose_groups_from_train_and_geometry_only_then_validate_native_residual_fidelity.
+    consequence: Synthetic_correlation_scaffolding_is_not_permanent_role_clusters_or_measured_radio.
 
 current_experiment:
-  id: indoor-spatial-structured-correlation-v1
-  stage: TESTED_READY_FOR_CLEAN_BOUNDED_RUN
-  config: configs/tasks/indoor_spatial_structured_correlation.yaml
-  hypothesis: Exchangeable_correlation_reduces_unstructured_Q_estimation_harm.
-  information_set: Same_received_only_conditional_increment;post_receipt_Q_used_next_step;gamma1over288.
+  id: indoor-spatial-latent-reporter-feedback-v1
+  stage: SEMANTIC_ORACLE_AND_BACKCOMPAT_IMPLEMENTATION
+  config: To_be_predeclared_before_native_run_after_semantic_checks.
+  hypothesis: Output_only_reporter_copy_keeps_latent_mean_and_covariance_consistent_under_assumed_noisy_model.
+  information_set: Same_received_values_R_Q_gamma_and_causal_cuts;no_hidden_future_or_held_values.
   mechanism: >-
-    Normalize_this_arm_Q_blend_to_correlation;rho_is_mean_offdiagonal_clipped_to
-    [-1/(N-1),1];form_(1-rho)I+rho11T_then_recolor_by_own_blend_variances.
-    One_scalar_per_channel;no_rank_selection_or_rate_sweep. Marginals_preserved
-    within_projection_only;different_arm_histories_do_not_have_identical_marginals.
-  primary_metrics: Pooled_and_perchannel_shared_MSE;physical_RMSE;paired1and3day_intervals;firstday_later.
-  matched_baselines: fixed_common_varianceonly_fullQ_strongfullbank_under_both_predeclared_rosters_and_schedules.
+    Retain posterior Kalman latent mean for recurrence;copy exact received measurements into
+    output only. Keep legacy state-and-output copy default for historical replay. Do not
+    force R=0 or change masks/metric. Initial fully observed bootstrap remains unchanged.
+  primary_metrics: Two_step_independent_Gaussian_moments;reporter_exactness;causality;bitwise_legacy_replay.
+  matched_baselines: Fixed_varianceonly_fullQ_exchangeable_and_strongfullbank_with_same_copy_convention.
   decision_criterion: >-
-    Require_positive_pooled3day_exchangeable_vs_fixed_and_vs_varianceonly_on_replication
-    under_pair_schedule_for_both_seeds2026090801and2026090802;no_significant_channel_harm.
-    Report_all_selection_and_adjacent_controls_and_strongbank_gaps;do_not_pick_bestseed.
-    If_inconsistent,retain_negative_and_diagnose_temporal_or_reporter_copy_model_mismatch.
-    No_new_held_source_or_Gaussian_fidelity_role_or_deployment_claim.
-  maximum_pilot_cost: CPU1thread;both_roster_zero_field_pilots_before_outcomes;combined_projection_under180seconds.
-  next_step: Finish_focused_tests_and_parent_replay_assertions;commit_then_run_one_combined_gated_matrix.
-  source_research: Borsdorf_Higham_Raydan2010_section2_Lemma2.1_Theorem2.2;one_parameter_exact_projection.
-  method_boundary: Correlation_Frobenius_projection_not_covariance_MLE_or_online_EM_consistency;reporter_copy_approximation_unchanged.
+    First prove implementation semantics against an independent closed-form oracle and
+    preserve legacy outputs. Only then predeclare native paired matrix on the two retained
+    pair schedules/rosters;report fixed and strongbank gaps,all channels and both seeds.
+    Correct assumed-model semantics does not prove native usefulness;retain null/negative effects.
+  maximum_pilot_cost: Sourcefree_tests_first;native_CPU1_projection_to_be_bounded_before_evaluation;no_sweep.
+  next_step: Add_explicit_optional_output_only_mode_to_adaptive_received_and_received_features;focused_tests.
+  method_boundary: Exact_posterior_under_assumed_linear_Gaussian_model_not_proof_native_noise_is_correct.
   deployment_boundary: Dense_centralized_N13_diagnostic;no_local_int8_radio_energy_or_role_necessity_claim.
 
 source_boundaries:
@@ -110,6 +108,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-structured-correlation-v1-20260908
   - autorole-p1r-indoor-spatial-pair-roster-validation-v1-20260908
   - autorole-p1r-indoor-spatial-pair-observation-v1-20260908
   - autorole-p1r-indoor-spatial-q-trajectory-cross-v1-20260908
@@ -123,7 +122,7 @@ evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
   focused_experiment_checks: 68passed_in5.11s;projection_causality_marginals_permutation_control_replay_sourcegate_and_cost_abort.
-  evidence_integrity: 400records_348configs_756local_artifacts_verified;no_missing_artifacts.
+  evidence_integrity: 401records_349configs_757local_artifacts_verified;10_index_hygiene_checks_passed_in2.93s.
   observed_fix: Root_negative_rho_nonperfect_variance_test_exposed_sqrt_square_roundoff;projection_now_restores_diagonal_exactly.
   design_review: Exact_exchangeable_projection_avoids_rank_ties_and_quality_selected_rank;parent_controls_must_replay.
   researchops: Native_skill_workflow_and_hardware_boundaries_preserved;harness_checkpoint_committed06fc282.
@@ -137,6 +136,6 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_received_covariance.py --structured-correlation --allow-source-check
-  Keep Sample02-05 and EPA2024 unopened;do not overwrite indexed raw outputs.
+  Implement optional output-only reporter copy and independent two-step posterior tests;
+  validate legacy replay before declaring native successor. Complete the parallel weekly
+  evidence ZIP from indexed cutoff401;do not open Sample02-05 or EPA2024.
