@@ -1,4 +1,21 @@
 research_sources:
+  flam_chatterjee_kansanen_ekman_mixture_mmse_2011:
+    title: Minimum Mean Square Error Estimation Under Gaussian Mixture Statistics
+    url: https://arxiv.org/pdf/1108.3410
+    verified: "2026-09-08"
+    source_status: author_preprint_v1_sectionsI_II_III_equations3_to18_read
+    supported_claim: Equation5 includes between-component mean dispersion in mixture covariance; equations12_and17 use observation-dependent weights for the generally nonlinear MMSE estimator.
+    consequence: Derive and test expected quadratic error of our unchanged uniform affine decoder under a declared predictive mixture; contrast complete predictive moments with within-model-only moments before any new rollout.
+    limitation: Our frozen equally weighted filters are not a calibrated Gaussian-mixture posterior or its optimal estimator. The closed-form affine risk is our elementary moment calculation,not the paper's nonlinear MMSE risk or a novelty claim.
+    search_scope: Gaussian_mixture_sensor_selection_MMSE_and_Bayesian_quadratic_design_after_nominal_covariance_rollout_failure.
+  duarte_sapiro_yu_carin_online_adaptive_scs_2011:
+    title: Online Adaptive Statistical Compressed Sensing of Gaussian Mixture Models
+    url: https://arxiv.org/pdf/1112.5895
+    verified: "2026-09-08"
+    source_status: author_preprint_sections2_and3_algorithm_and_error_decomposition_read
+    supported_claim: The method allocates initial measurements to model identification then adapts remaining measurements; section3.2 separates errors from wrong preliminary and final model choices.
+    consequence: Retain identification-error and action-quality controls; do not hard-select one expert solely because its likelihood is largest after the native weighting failures.
+    limitation: General linear PCA measurements on static image vectors are not budgeted local whole-node sensing. Do not import their measurement-cost or optimality claims; use only as a model-selection failure control.
   vasconcelos_mitra_data_driven_scheduling_2019:
     title: Data-driven sensor scheduling for remote estimation in wireless networks
     url: https://arxiv.org/pdf/1912.02411

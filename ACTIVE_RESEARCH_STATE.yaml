@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_ENSEMBLE_MATCHED_CLOSED_LOOP_SCHEDULING
+phase: P1R_PREDICTIVE_TASK_RISK_DIAGNOSTIC
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 6dc43c46c067c7285c65e6b13ebbd744a7707ab0
+head_at_state_update: 34e24e92eee7fd2218734f363e14d12977e3e586
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,28 +25,27 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: CROSS_NODE_CORRECTION_ESSENTIAL_IN_ANCHORED_TASK__TEST_MATCHED_ENSEMBLE_SCHEDULING
-  evidence_id: autorole-p1r-indoor-spatial-cross-update-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_cross_update_v1.json
-  execution_commit: 6dc43c46c067c7285c65e6b13ebbd744a7707ab0
-  matrix: 185selection_and487replication_fixed_history_probes;286subsets_and66reserved;full_vs_copy_only_current_update;13.558s.
+  status: NOMINAL_MATCHED_SCHEDULING_FAILS_IN_ROLLOUT__TEST_ACTUAL_DECODER_PREDICTIVE_RISK
+  evidence_id: autorole-p1r-indoor-spatial-ensemble-schedule-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_ensemble_schedule_v1.json
+  execution_commit: 34e24e92eee7fd2218734f363e14d12977e3e586
+  matrix: Three_schedules_times_two_frozen_decoders_times_two_consumed_phases;54.102s;51.351s_cost_projection.
   findings:
-    - All-bin coverage and every original counterfactual probe reproduced exactly;nonhindsight actions held fixed.
-    - Receiver-error topK equals enumerated copy-only optimum on every probe;hidden/future/branch-isolation tests pass.
-    - Removing crossnode updates worsens samecoverage error890.154%/504.797%;all3-day intervals reject improvement.
-    - Reserved receiver-error copy-only loses full_sameaction523.475%/340.347%,andfullcoverage744.112%/385.092%.
-    - Parent full-decoder hindsight opportunity remains48.882%/57.706%reserved;hindsight is neither causal teacher nor learning target.
-    - Nominal summed modelvariance had fixed-history gains11.379%/32.951%unrestricted,but this has not been tested in closed loop.
+    - Legacycoverage masks_and_uniform/static_losses_reproduced_exactly;all_arms_haveK3sensing/report_budget.
+    - Uniform_nominal_exact_loses28.136%/38.387%;both3day_intervals_strictly_negative.
+    - Sample00_selected_nominal_coverage_loses9.656%/0.517%;both_intervals_cross_zero.
+    - Coverage_guard_improves_exact14.422%/27.365%;positive_intervals_both;not_a_gain_vs_legacy.
+    - Unreported_ageP95_exact111/110_guard12/12_legacy11/11;exact_temperature_loses80.438%/113.827%.
+    - Prior_fixed_history_opportunity_and_spatial_correction_benefits_remain;neither_implies_legal_closed_loop_headroom.
   root_cause: >-
-    The tested global crossnode-harm hypothesis is rejected in aggregate. Spatial correction
-    is essential under these received-history priors,particularly humidity. Individual
-    innovation/error magnitude does not identify good joint report subsets. Remaining
-    possibilities include decoder-scheduler mismatch,model-risk misspecification and
-    selection-conditioned nonlinear inference; no universal calibration claim follows.
+    Covariance-only scheduling collapses onto a narrow roster and its one-step benefit
+    does not survive its own history. Cyclic coverage repairs much of the temperature
+    damage but not the overall gain. Sum of individual expert risks ignores their
+    cross-prediction and mean-disagreement terms; actual-risk alignment remains untested.
   interpretation: >-
-    Keep crossnode reconstruction and the uniform ensemble. Test the strongest directly
-    reusable model-only joint-subset baseline in closed loop before learned local control.
-    Sum of expert posterior variances is only a nominal proxy,not calibrated ensemble risk.
+    Retain legacy coverage with the uniform ensemble. Test the expected loss of that
+    exact affine decoder under predictive mixture moments,not another covariance tuning.
+    Its algebra is validated but neither the mixture nor its native risk is calibrated.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -63,44 +62,45 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: A joint-subset schedule matched to the retained expert bank improves over legacy scheduling without current hidden values or extra sensing.
-    smallest_test: Legacy coverage versus six-filter nominal covariance selection,with and without cyclic reservation;identicalK3,decoders,splits,and paired evaluator.
+    hypothesis: Predictive risk of the actual decoder including expert disagreement identifies useful causal report combinations.
+    smallest_test: Frozen-history paired probes compare complete predictive moments,within-only moments,nominal variance and legacy actions before rollout.
   - rank: 2
-    hypothesis: Nominal one-step improvements disappear in rollout through model mismatch or poor coverage.
-    smallest_test: Compare full closed-loop error,report distribution,age and paired intervals to the fixed-history probe result;keep the cyclic control.
+    hypothesis: Gaussian expert-mixture moments remain misspecified even after the loss formula matches the decoder.
+    smallest_test: Check predicted versus realized subset risk and paired channel gains under exactly replayed anchor states;reject native calibration if unsupported.
   - rank: 3
     hypothesis: Selection-aware nonlinear reconstruction or a learned causal value predictor can capture opportunity that marginal-score proxies miss.
     smallest_test: If nominal matched scheduling fails,design train-only expected-loss/selection-aware learning with proper information boundaries;never imitate hindsight action choices.
 
 current_experiment:
-  id: indoor-spatial-ensemble-matched-scheduling-v1
-  stage: DEVELOPMENT_ONLY_CLOSED_LOOP_ANALYTIC_REFERENCE
-  hypothesis: The old schedule was selected for legacy diagonal covariance,not the stronger fixed expert bank;matching the nominal scheduling criterion may recover legal causal value.
+  id: indoor-spatial-predictive-risk-v1
+  stage: DEVELOPMENT_ONLY_FIXED_HISTORY_BEFORE_CLOSED_LOOP
+  hypothesis: Within-plus-between predictive moments and exact uniform-decoder affine loss improve causal subset choices where summed individual posterior traces fail.
   information_set: >-
     Same consumedSample00selection_andSample01,K3of13,two channels. Train-only frozen
     diagonalAR1,fullVAR1,randomWalk experts;uniform mean and parent-selected static decoder.
-    Each schedule advances its own covariance and received-only decoder states. Selection
-    sees only model covariance and past delivered history,no current unselected values,
-    current hidden packet outcomes or future data. Keep all-node bootstrap separately charged.
-  primary_metrics: Full/common-unreported and per-channel MSE,paired1/3day intervals,node report counts,age/dwell/switching,and scheduler/filter compute.
-  matched_baselines: Legacy2field_coverage;nominal6field_exact;nominal6field_cyclic_coverage;unchangeduniform_and_staticdecoders_on_each_trace.
+    Use retained coverage history and every32ndsteadybin probes. Choices see predicted
+    means/covariances from received history only. Current full fields are evaluator-only;
+    probe choices cannot alter history. Include observation noise and copied reporter rows.
+  primary_metrics: Full/common-unreported_and_perchannel_MSE,paired1/3day_intervals,predicted_vs_actual_risk,choice_and_compute_cost.
+  matched_baselines: Parent_coverage_and_nominal_covariance;complete_mixture_risk_vs_within_only_risk;unchanged_uniform_decoder.
   decision_criterion: >-
-    Use existing covariance_schedule over the six train-fitted field models;exhaustive
-    one-stepK3subsets286_or66withreservednode,no horizon-optimality claim. Preserve legacy
-    coverage replay exactly. Select one nominal schedule onSample00pooled_uniform_error,
-    freeze it for consumedSample01,and require positive3-day paired gains on both phases.
-    Keep channel failures and complete sensing/report/compute accounting. No role or
-    deployment claim from an analytic centralized reference. If proxy gains fail,diagnose
-    the gap and move to selection-aware/causal-value learning without a covariance sweep.
-  maximum_pilot_cost: Model-only128step_cost_pilot_then_one_matrix_at_most10_CPU_minutes;cancel_before_native_scale_if_projection_exceeds300s.
-  next_step: Implemented three-schedule comparison and parent/work/mixed-model-prefix checks;run the cost pilot and native matrix from a clean commit.
-  design: configs/tasks/indoor_spatial_ensemble_schedule.yaml
-  parent_design: configs/tasks/indoor_spatial_cross_update.yaml
+    Enumerate286K3_and66reserved subsets at existing672probes,without tuningweights or
+    newthresholds. Predeclare complete-moment risk as candidate and within-only as ablation.
+    Require reserved fullmoment positive3day gains_vs_legacy on both consumed phases to
+    warrant closed-loop pilot; report exact/covariance contrasts and whether disagreement
+    helps. Any fixed-history positive signal still needs guarded closed-loop confirmation.
+    If prediction ranking fails,inspect calibration/selection-aware learned value rather
+    than copying hindsight labels or weakening controls. No new held domain is opened.
+  maximum_pilot_cost: Algebra_and_hidden_history_tests;128syntheticprobe_costpilot;672nativeprobes_at_most300seconds.
+  next_step: Validated predictive_affine_risk kernel;wire it into existing fixed-history probe runner with exact parent replay,then execute.
+  design: Compact pre-run design here;materialize one task config before execution.
+  parent_design: configs/tasks/indoor_spatial_counterfactual.yaml
   source_research: >-
-    Existing source register covers covariance scheduling and its known-model assumptions,
-    expert averaging under misspecification,and selector-dependent conditional estimation.
-    The current evidence motivates a matched nominal baseline,not a new optimality theorem.
-    Research selection-aware expected-loss methods further if this closed-loop proxy fails.
+    Flam_et_al1108.3410_equation5 includes mean dispersion,while its nonlinear MMSE
+    estimator has outcome-dependent weights. Our fixed uniform affine estimator differs;
+    use elementary first/second-moment risk validated against exact quadratic integration.
+    Duarte_et_al1112.5895 separates model-identification and action failures;its PCA
+    measurements are not local node sensing and its guarantees do not transfer.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -112,6 +112,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-ensemble-schedule-v1-20260908
   - autorole-p1r-indoor-spatial-cross-update-v1-20260908
   - autorole-p1r-indoor-spatial-counterfactual-v1-20260908
   - autorole-p1r-indoor-spatial-local-access-guard-v1-20260908
@@ -136,19 +137,19 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 74passed_in8.12s;both_new_CLI_dry_runs_passed.
-  evidence_integrity: 380records_736local_artifacts_verified;0missing;514157710_declared_unique_bytes.
+  focused_experiment_checks: 79passed_in8.92s_including_new_risk_formula;new_CLI_dryrun_passed.
+  evidence_integrity: 381records_737local_artifacts_verified;0missing;514358709_declared_unique_bytes.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Matched ensemble covariance scheduling and causal closed-loop headroom.
+  - Predictive mixture task-risk scoring and guarded closed-loop headroom if probes survive.
   - Selection-aware decoder or causal expected-value learning if nominal proxies fail.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Implement the three-schedule ensemble-matched reference matrix using existing helpers.
-  Run a128step_covariance_cost_pilot first,then the two consumed phases with full packet,
-  sensing and compute accounting. Preserve old actions/losses and negative controls.
-  Self-review,update evidence and continue toward shared local inference and role/resource state.
+  Wire predictive_affine_risk into the retained fixed-history counterfactual probes.
+  Add one bounded config;verify exact anchor_and_nominal_parent_replay and no hidden
+  current/future access;run the cost pilot and paired native probes. Scale only after
+  signal survives;continue toward shared local inference and role/resource state.
