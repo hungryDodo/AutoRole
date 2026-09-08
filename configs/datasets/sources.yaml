@@ -1,4 +1,24 @@
 research_sources:
+  cocucci_online_covariance_em_2020:
+    title: Model error covariance estimation in particle and ensemble Kalman filters using an online expectation-maximization algorithm
+    url: https://arxiv.org/html/2003.02109v1
+    metadata: https://arxiv.org/abs/2003.02109
+    related_doi: https://doi.org/10.1002/qj.3931
+    verified: "2026-09-08"
+    source_status: Author_v1_sections2.2_2.3_equations11to15_and_one_step_smoother_read;arxiv_metadata_verified_related_DOI;not_publisher_version_comparison.
+    supported_claim: Approximate online EM updates covariance sufficient statistics using the joint previous/current state conditioned on observations received through the current step;one-step smoothing differs from full-batch EM.
+    consequence: Test a shared causal Q-update rule with exact linear-Gaussian conditional increment moments,after current prediction and only for subsequent steps;compare fixed common Q,variance-only adaptation and full covariance adaptation.
+    limitation: Their ensemble/particle Lorenz experiments do not establish validity for our masked native sensing,changing N,local int8 or role necessity;constant-step and reporter-copy conventions need explicit tests and are not a faithful reproduction.
+    search_scope: Q_only_factorial_explains_portability_loss;queries_online_EM_Kalman_missing_observations_covariance_and_nonsynchronous_diffusion_overlap_estimators.
+    unresolved_lead: Hayashi_Yoshida_DOI10.3150/bj/1116340299_publisher_full_and_PDF_returned_empty_HTML;method_not_used_from_snippets_or_secondary_hosts.
+  paciorek_schervish_nonstationary_covariance:
+    title: Nonstationary Covariance Functions for Gaussian Process Regression
+    url: https://papers.neurips.cc/paper/2350-nonstationary-covariance-functions-for-gaussian-process-regression.pdf
+    verified: "2026-09-08"
+    source_status: Official_NeurIPS_PDF_sections3_and4_equations1to5_read.
+    supported_claim: Spatially varying kernel matrices can define valid nonstationary covariance;the proposed model places additional GP priors on kernel parameters and uses MCMC inference.
+    consequence: A constant-variance distance kernel is not the only legitimate Gaussian model;defer complex spatial-kernel fitting while testing cheaper received-history covariance adaptation and its variance-only control.
+    limitation: Variable smoothness and input-dependent kernel fitting do not supply a free causal sparse-observation estimator or prove our field's Gaussian fidelity;do not transplant per-location fitted parameters into a shared-model claim.
   cini_local_effects_2023:
     title: Taming Local Effects in Graph-based Spatiotemporal Forecasting
     url: https://papers.nips.cc/paper/2023/file/ad58c61c71efd5436134a3ecc87da6ea-Paper-Conference.pdf

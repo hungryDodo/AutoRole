@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_PORTABLE_COVARIANCE_ATTRIBUTION
+phase: P1R_RECEIVED_ONLY_COVARIANCE_ADAPTATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 89dc6592f4629f857f495074f01bff6a9258d348
+head_at_state_update: 6f8fb912e201b0faaa484db53b4230483d21709a
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -19,37 +19,35 @@ active_goal: >-
 
 operating_method:
   workflow: ResearchOps project-native Skills under .agents/skills; see docs/researchops.md.
-  model_policy: inherit_global_model_provider_and_reasoning_effort_without_dynamic_routing
+  model_policy: Host_root_and_provider;Codex_native_child_capability_tiers_per_AGENTS.md;no_ResearchOps_router.
   parallel_mechanisms: At most three distinct hypotheses in a paired matrix with common evaluator.
   checkpoint: Self-review, update evidence/state, run relevant checks, commit and authorized push.
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: NO_ROBUST_TRANSITION_RESCUE__ISOLATE_COVARIANCE_COMPONENTS
-  evidence_id: autorole-p1r-indoor-spatial-portable-components-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_portable_components_v1.json
-  execution_commit: 89dc6592f4629f857f495074f01bff6a9258d348
-  matrix: 11components_plus3exact_mixtures;12contrasts;two_schedules_two_development_phases;51.689sCPU.
+  status: PROCESS_COVARIANCE_DOMINATES__TEST_RECEIVED_ONLY_SHARED_Q_ADAPTATION
+  evidence_id: autorole-p1r-indoor-spatial-covariance-factorial-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_covariance_factorial_v1.json
+  execution_commit: 6f8fb912e201b0faaa484db53b4230483d21709a
+  matrix: two_families_8P0_Q_Rcells_plus_fullbank;24conditionaledges_per_panel;two_schedules_two_phases;69.613sCPU.
   findings:
-    - All_parent_mixtures_and_fits_exact;native_oldRW_affine_equivalence_maxphysicalerror6.839e-14.
-    - Identity_vs_structuredAR_sameP0_Q_R_common_gain-3.113%/-2.487%;Matern-10.464%/-9.680%;all3dayCIs_crosszero_including_alternate_schedule.
-    - Under_identity_replacing_ARQ_with_RWQ_changes_less_than.003%;not_main_loss_mechanism.
-    - CommonRW_vs_ownmixture40.586%/25.565%;MaternRW_vs_ownmixture36.642%/19.286%;primary3daypositive.
-    - CommonRW_vs_oldRW-155.990%/-164.873%;Matern-157.018%/-179.589%;primary3daynegative.
-    - MaternRW_vs_commonRW-.402%/-5.556%;rep3dayCI[-.00300864,-.00087744];kernel_gain_depends_on_component.
-    - OldRW_vs_oldmixture-26.190%/-33.218%;retain_strong_fullbank_mixture_as_final_comparator.
+    - Parent_summary_maxerror2.220e-15_within_predeclared_tolerance;all_cells_edges_and_periods_retained.
+    - All32_Qonly_edges_increase_error115.134%to184.311%;all3day_gain_CIs_negative.
+    - Primary_rep_common_Q000to010_gain-164.820%CI[-.0279208,-.0162855];Matern-179.527%CI[-.0308671,-.0173307].
+    - P0effects_less_than.175%;Reffects_less_than.025%;P0late_errors_coincide_while_Qloss_persists.
+    - TrainoldQ_variance_maxmin_T27.8159_H2.22391;varianceCV1.44622/.258094;correlationrank90_T3_H2.
+    - Common_correlationrank90_T11_H7;Matern_T11_H2;constant_marginal_variance_misses_heterogeneity.
   root_cause: >-
-    Poor components hurt the portable mixture,but removing AR reversion alone does not
-    rescue a structured component. RW-to-RW losses remain after exact physical affine
-    equivalence;the remaining compound change is P0/Q/R,not coordinate normalization.
-    Separate these covariance contributions and their interactions before designing
-    shared-model temporal or spatial adaptation. Do not interpret component selection
-    after development inspection as frozen confirmatory model selection.
+    Within the fixed-RW diagnostic,compression of process covariance is decisive,not
+    initialization,measurement-noise proxy or coordinate normalization. Heterogeneous
+    variance and nonuniform correlations remain distinct explanations inside Q.
+    A shared online update rule may represent this heterogeneity as causal state
+    without importing LAB1-specific trained matrices;it must be tested rather than assumed.
   interpretation: >-
-    The mean-reversion-first hypothesis was not supported by matched transition controls.
-    Correlation helps but a homogeneous scalar kernel is not yet an adequate native model.
-    This is a useful diagnosis toward variable-density shared inference,not a replacement
-    of the full objective by centralized reconstruction. LAB2 and EPA2024 remain unopened.
+    Primary research motivates one-step conditional-moment covariance adaptation instead
+    of more frozen-kernel tuning. This is still a centralized diagnostic toward portable
+    shared inference,not role necessity or local int8 deployment. Hybrids using old Q
+    are attribution references only. Frozen fullbank remains the strong comparator.
 
 supported_claims:
   - Current local information can have task value that receiver-only schedules lack.
@@ -66,39 +64,43 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Process covariance compression loses heterogeneous node innovations.
-    smallest_test: Fixed_identity_2x2x2_old_or_portable_P0_Q_R_factorial;both_common_and_Matern;same_received_history.
-    consequence: Use matched_Q-only_effects_and_interactions_not_just_best_factorial_cell.
+    hypothesis: A shared received-only conditional-moment update can recover useful heterogeneous covariance as state.
+    smallest_test: Frozen_common_RW_vs_online_fullQ;all_start_with_same_outertrain_scalar_Q_P0_R;same_K3_reports.
+    consequence: Update_using_current_received_innovations_only_after_prediction;newQ_used_next_step;no_hidden_loss_feedback.
   - rank: 2
-    hypothesis: Initial covariance or observation-noise assumptions explain the apparent process-covariance loss.
-    smallest_test: Same_factorial;partition_bootstrap_near_vs_late_development_without_dropping_blocks.
-    consequence: Measurement_noise_is_proxy_not_measured_sensor_noise;do_not_call_noise_floor_tuning_a_new_mechanism.
+    hypothesis: Learning marginal variances is sufficient and correlation adaptation adds unnecessary complexity.
+    smallest_test: Same_conditional_moment_update_on_diagonal_only_then_restore_frozen_common_correlation;PSD_by_congruence.
+    consequence: Compare_fullQ_to_variance_only_at_same_rate_initialization_reports_and_evaluator.
   - rank: 3
-    hypothesis: Shared causal state can represent locally heterogeneous uncertainty without node-ID-fitted weights.
-    smallest_test: Audit_train_covariance_diagonal_and_correlation_spectrum;research_adaptive_latent_or_local_state_if_Q_is_decisive.
-    consequence: No new neural capacity or target-room fit before causal diagnosis.
+    hypothesis: Sparse histories do not identify stable Q under this task or require structured low-rank state.
+    smallest_test: Track_covariance_conditioning_received_innovation_fit_and_all_timeblocks;retain_failed_updates_and_slow_convergence.
+    consequence: Research_low_rank_or_forward_shared_temporal_state_after_this_pilot;do_not_tune_frozen_test_outcomes.
 
 current_experiment:
-  id: indoor-spatial-portable-covariance-factorial-v1
-  stage: IMPLEMENTED_PENDING_FOCUSED_VALIDATION_AND_NATIVE_RUN
-  hypothesis: P0_Q_R_factorial_separates_the_residual_portability_loss_after_transition_and_normalization_controls.
-  information_set: Frozen_outertrain_parameters;identity_transition;only_K3_received_current_vectors;no_hidden_outcome_or_target_fit.
-  primary_metrics: Shared_channel_scale_MSE_and_physical_RMSE;paired1and3day_intervals;all_nodes_channels_blocks_and_schedules.
-  matched_baselines: Exact_parent_oldRW_commonRW_MaternRW_and_retained_fullbank_mixture.
+  id: indoor-spatial-received-covariance-adaptation-v1
+  stage: IMPLEMENTATION_AND_SEMANTIC_VALIDATION
+  hypothesis: Shared_causal_covariance_state_recovers_Q_structure_without_node_ID_fitted_parameters.
+  information_set: Past_delivered_values_and_current_K3_reports_only;fixed_outertrain_initialization;no_hidden_or_future_cells.
+  primary_metrics: Shared_scale_channel_MSE_and_physical_RMSE;paired1and3day_intervals;all_firstday_and_later_blocks.
+  matched_baselines: Frozen_common_RW_and_strong_retained_fullbank_mixture;variance_only_and_fullQ_update_controls.
   decision_criterion: >-
-    Record all eight old/portable P0,Q,R combinations for each common/Matern family before
-    execution,with identity transition and exact affine transform into common units.
-    Keep bootstrap,report masks and evaluator fixed. Attribute Q only through matched
-    comparisons holding P0/R fixed;report interactions and early/late sensitivity.
-    Retain original fullbank mixture as a strong reference,not only the weaker old RW.
-    Audit outertrain covariance variance heterogeneity and correlation spectra without
-    fitting on development outcomes. If Q dominates,research shared local uncertainty
-    state or conditional latent covariance;otherwise repair the identified assumption.
-  maximum_pilot_cost: CPU1thread;128step_cost_pilot;under300seconds;no_neural_fit_sweep_or_held_opening.
-  next_step: Validate_covariance_swaps_and_parent_replay_then_execute_fixed_factorial.
-  design: configs/tasks/indoor_spatial_covariance_factorial.yaml
-  parent_design: configs/tasks/indoor_spatial_portable_components.yaml
-  source_research: Existing_linear_Gaussian_algebra_suffices_for_factorial;primary_research_before_selecting_a_new_shared_state_mechanism.
+    Record fixed gamma=1/288 per 5min step for both update modes;no rate sweep or
+    evaluation-based rate selection. Reset Q and filter state at each development phase.
+    First verify a conditional Gaussian moment against an independent block-conditioning
+    calculation,PSD,permutation,hidden-input and prefix invariance,and zero-update replay.
+    For identity dynamics derive E[wwT|received_y] from pre-receipt P,Q,R and current
+    innovation,including conditional covariance rather than just predicted increments.
+    Update Q only after the current prediction for use on the next step;retain existing
+    reporter-copy convention and disclose its noise-proxy approximation.
+    Compare fixed,variance-only and fullQ modes on both old masks;positive paired effects
+    in both phases support a successor,not a confirmatory or distributed claim.
+    Keep fullbank comparison and all failures;no held opening or neural capacity increase.
+  maximum_pilot_cost: CPU1thread;sourcefree_semantic_tests_and128step_cost_pilot;native_under180seconds;no_sweep.
+  next_step: Implement_conditional_increment_moment_and_causal_filter;record_config_before_native_run.
+  parent_design: configs/tasks/indoor_spatial_covariance_factorial.yaml
+  source_research: cocucci_online_covariance_em_2020_sections2.2_2.3_eq11to15;Paciorek_nonstationary_kernel_deferred_due_to_fitting_cost.
+  method_boundary: Own_exact_linear_Gaussian_specialization_of_approximate_online_EM;not_author_ensemble_reproduction_or_guaranteed_likelihood_monotonicity.
+  deployment_boundary: Adaptive_dense_NxN_state_is_not_local_int8;online_development_adaptation_is_declared_not_offline_target_room_tuning.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -110,6 +112,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-covariance-factorial-v1-20260908
   - autorole-p1r-indoor-spatial-portable-components-v1-20260908
   - autorole-p1r-indoor-spatial-portable-bank-v1-20260908
   - autorole-p1r-indoor-spatial-geometry-free-v1-20260908
@@ -149,10 +152,10 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 77passed_in20.44s;component_mixture_exact_replay;affine_equivalence;fixed_covariance_transition_and_hidden_input_prefix;CLI_and_hygiene.
-  evidence_integrity: 395records_751local_artifacts_verified;0missing;538470521_declared_unique_bytes;9final_index_hygiene_component_checks_passed_in7.41s.
-  validation_correction: RED_missing_module_then_reporter_mean_rounding_case;fixed_exact_reporter_copy_in_combiner_without_relaxing_assertions.
-  researchops: Project_native_doctor_healthy_11skills;no_installed_model_overrides;hook_mode_off_audit_none;global_configuration_unchanged.
+  focused_experiment_checks: 79passed_in17.77s;factorial_swaps_PSD_prefix_parent_replay_and_conditional_edges;CLI_hygiene.
+  evidence_integrity: 396records_752artifacts_verified;3index_tests_passed_in5.38s_20260908.
+  validation_correction: RED_missing_factorial_module;implemented_invariants_without_weakening_prior_tests;native_affine_replay_tolerance_predeclared.
+  researchops: Project_native_doctor_healthy_11skills;native_Luna_low_Terra_medium_verified;duplicate_plugin_disabled_project_only;global_configuration_unchanged.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
@@ -163,5 +166,7 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --covariance-factorial --actual
+  Implement the recorded received-only conditional-increment moment and shared covariance
+  update filter;test block-Gaussian equivalence,PSD,permutation,zero-update replay and causal
+  timing,then record the bounded fixed/variance-only/fullQ config and execute the pilot.
+  Keep Sample02-05 and EPA2024 unopened;do not overwrite indexed raw outputs.
