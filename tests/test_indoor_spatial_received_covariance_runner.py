@@ -66,7 +66,7 @@ def test_innovation_calibration_requires_fixed_instrumentation_and_source_gate()
     assert '"writes_output": false' in completed.stdout
 
 
-@pytest.mark.parametrize('flag', ['--noise-moments', '--temporal-spectrum', '--shared-temporal-pilot'])
+@pytest.mark.parametrize('flag', ['--noise-moments', '--temporal-spectrum', '--shared-temporal-pilot', '--received-temporal-state'])
 def test_noise_moment_gate_does_not_open_sources(flag):
     completed = subprocess.run([sys.executable, str(RUNNER), flag], cwd=ROOT,
                                text=True, capture_output=True, check=True)

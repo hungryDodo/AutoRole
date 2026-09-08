@@ -3,7 +3,7 @@ updated_at: "2026-09-08"
 status: ACTIVE
 phase: P1R_RECEIVED_TEMPORAL_STATE_PILOT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 96a1438
+head_at_state_update: 879febf
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -77,7 +77,8 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-received-temporal-state-v1
-  stage: SOURCEFREE_FILTER_VALIDATED__INTEGRATE_MATCHED_MATRIX
+  stage: MATCHED_MATRIX_VALIDATED__RUN_COST_PILOT
+  config: configs/tasks/indoor_spatial_received_temporal_state.yaml
   hypothesis: Sparse_received_state_can_exploit_shared_AR2_without_own_unreported_values.
   information_set: Fit_Sample00_outer_first_raw_half_only;consumed_selection_and_Sample01_replication_for_declared_development_runs;no_held.
   mechanism: >-
@@ -93,7 +94,7 @@ current_experiment:
     Seek_positive_replication_paired_intervals_vs_RW_both_rosters_and_measure_gap_to_strongbank;
     only_claim_strongbaseline_superiority_if_direct_comparison_supports_it;retain_channel_failures.
   maximum_pilot_cost: CPU1;sourcefree512step_matched_matrix_projection180s;two_Q_variants_no_sweep;no_held_opening.
-  next_step: Integrate_train_fits_and_frozen_parent_replay_in_existing_runner;do_not_run_native_until_matrix_config_and_tests_exist.
+  next_step: Commit_validated_design_then_run_sourcefree_cost_pilot_and_if_within_bound_the_matched_native_matrix.
   method_boundary: Dense_causal_global_reference;matched_sensing_bytes_not_matched_compute_capacity;report_extra3N_state_work.
   deployment_boundary: Dense_centralized_N13_diagnostic;no_local_int8_radio_energy_or_role_necessity_claim.
 
@@ -125,7 +126,7 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 62passed_in9.71s_before_native_pilot;fresh73passed_in8.45s_after_received_filter_fix;original0_vs2.125_regression_now_passes;compile_OK.
+  focused_experiment_checks: Fresh79passed_in11.83s;received_matrix_hidden_masks_exact_frozen_controls_daily_sums_cost_abort_fit_rejection_and_filter_oracles_pass.
   evidence_integrity: 406records_354config_identifiers_762local_artifacts;fresh_index_test_passed.
   innovation_checks: 81passed_in6.38s;optional_diagnostics_leave_base_Q_innovation_mask_bitwise_identical_all4modes;closedform_NIS_and_lag_support_verified.
   provenance_gap: Weekly_collection_found3_Aug31_historical_configs_unrecoverable_in_reachable_Git;raw_results_preserved;config_count_is_not_recovery_proof.
@@ -143,8 +144,8 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Validate src/autorole/data/indoor_spatial_temporal_state.py against independent joint Gaussian
-  conditioning, hidden sentinel and RW reduction tests. Then implement train-only AR2/Q fitting,
-  shared bootstrap covariance and same-roster RW/fullbank replay using existing evaluator;
-  record exact pilot configuration before any native masked execution.
+  After focused checks and commit run OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+  PYTHONDONTWRITEBYTECODE=1 .venv/bin/python scripts/data/run_indoor_spatial_received_covariance.py
+  --received-temporal-state --allow-source-check. Preserve both Q variants and all channel failures;
+  controls must replay latent-parent output-only rows exactly before the result is accepted.
   Do_not_open_Sample02-05_or_EPA2024;do_not_refit_on_consumed_replication_or_switch_global_decoder.

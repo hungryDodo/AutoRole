@@ -24,6 +24,7 @@ CALIBRATION_CONFIG = ROOT / 'configs/tasks/indoor_spatial_received_innovation_ca
 NOISE_CONFIG = ROOT / 'configs/tasks/indoor_spatial_noise_moments.yaml'
 SPECTRUM_CONFIG = ROOT / 'configs/tasks/indoor_spatial_temporal_spectrum.yaml'
 SHARED_TEMPORAL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_shared_temporal_pilot.yaml'
+RECEIVED_TEMPORAL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_received_temporal_state.yaml'
 
 
 def _sha(path: Path) -> str:
@@ -286,6 +287,8 @@ def main(argv: list[str] | None = None) -> int:
                       help='audit training-only daily spectra and cross-node phase at both resolutions')
     mode.add_argument('--shared-temporal-pilot', action='store_true',
                       help='test shared increment AR2 in chronological inner-training predictions')
+    mode.add_argument('--received-temporal-state', action='store_true',
+                      help='compare augmented received-only AR2 at original and train-refitted Q')
     args = parser.parse_args(argv)
     sys.path.insert(0, str(ROOT / 'src'))
     if args.noise_moments:
@@ -297,16 +300,23 @@ def main(argv: list[str] | None = None) -> int:
     latent_mode = args.latent_feedback or args.innovation_calibration
     roster_mode = args.pair_roster_validation or args.structured_correlation or latent_mode
     pair_mode = args.pair_observation or roster_mode
-    selected_config = (CALIBRATION_CONFIG if args.innovation_calibration else
+    selected_config = (RECEIVED_TEMPORAL_CONFIG if args.received_temporal_state else
+                       CALIBRATION_CONFIG if args.innovation_calibration else
                        LATENT_CONFIG if args.latent_feedback else
                        STRUCTURED_CONFIG if args.structured_correlation else
                        PAIR_ROSTER_CONFIG if args.pair_roster_validation else
                        PAIR_OBSERVATION_CONFIG if args.pair_observation else
                        TRAJECTORY_CROSS_CONFIG if args.trajectory_cross else CONFIG)
     config, base_path, base_bytes, overlay_bytes = _load_config(selected_config)
-    _validate_config(config, trajectory_cross=args.trajectory_cross, pair_observation=pair_mode,
-                     roster_validation=roster_mode, structured=args.structured_correlation or latent_mode,
-                     latent=latent_mode, calibration=args.innovation_calibration)
+    if args.received_temporal_state:
+        from autorole.data.indoor_spatial_received_temporal_experiment import require_design
+        require_design(config)
+        if _sha(ROOT / config['source_boundary']) != config['source_boundary_sha256']:
+            raise ValueError('received temporal source boundary changed')
+    else:
+        _validate_config(config, trajectory_cross=args.trajectory_cross, pair_observation=pair_mode,
+                         roster_validation=roster_mode, structured=args.structured_correlation or latent_mode,
+                         latent=latent_mode, calibration=args.innovation_calibration)
     if not args.allow_source_check:
         print(json.dumps({'ready': True, 'opens_source': False, 'writes_output': False,
                           'held_opened': False, 'requires': '--allow-source-check'}, sort_keys=True))
@@ -316,7 +326,7 @@ def main(argv: list[str] | None = None) -> int:
     output = _inside_output((ROOT / (args.out or config['output_json'])).resolve())
     parents, provenance = {}, {}
     prefixes = ('parent', 'bridge', 'portable_parent', 'factorial_parent')
-    if args.trajectory_cross or pair_mode:
+    if args.trajectory_cross or pair_mode or args.received_temporal_state:
         prefixes += ('received_parent',)
     if pair_mode:
         prefixes += ('cross_parent',)
@@ -328,6 +338,8 @@ def main(argv: list[str] | None = None) -> int:
         prefixes += ('structured_parent',)
     if args.innovation_calibration:
         prefixes += ('latent_parent',)
+    if args.received_temporal_state:
+        prefixes += ('latent_parent', 'temporal_pilot_parent')
     for prefix in prefixes:
         parents[prefix], provenance[prefix] = _load_bound_result(config, prefix)
     if parents['factorial_parent']['result'].get('status') != 'COVARIANCE_FACTORIAL_DEVELOPMENT_COMPLETE':
@@ -337,7 +349,9 @@ def main(argv: list[str] | None = None) -> int:
     started = time.perf_counter()
     import numpy as np
     from autorole.data.indoor_spatial_patterns_loader import load_development_campaign
-    if latent_mode:
+    if args.received_temporal_state:
+        from autorole.data.indoor_spatial_received_temporal_experiment import run_received_temporal_state
+    elif latent_mode:
         from autorole.data.indoor_spatial_latent_feedback import run_latent_feedback
     elif roster_mode:
         from autorole.data.indoor_spatial_pair_observation import run_pair_roster_validation
@@ -355,7 +369,11 @@ def main(argv: list[str] | None = None) -> int:
     np.testing.assert_array_equal(fit.positions_m, replication.positions_m)
     values = {name: getattr(fit, name) for name in config['channels']}
     replay_values = {name: getattr(replication, name) for name in config['channels']}
-    if latent_mode:
+    if args.received_temporal_state:
+        result = run_received_temporal_state(values, replay_values, parents['parent'], parents['bridge'],
+            parents['portable_parent'], parents['factorial_parent'], parents['received_parent'], config, fit.positions_m,
+            latent_parent=parents['latent_parent'], temporal_pilot_parent=parents['temporal_pilot_parent'])
+    elif latent_mode:
         result = run_latent_feedback(values, replay_values, parents['parent'], parents['bridge'],
             parents['portable_parent'], parents['factorial_parent'], parents['received_parent'], config, fit.positions_m,
             structured_parent=parents['structured_parent'], latent_parent=parents.get('latent_parent'))

@@ -1,9 +1,16 @@
 from __future__ import annotations
 
+import inspect
 import numpy as np
 import pytest
 
-from autorole.data.indoor_spatial_temporal_state import initial_temporal_covariance, replay_temporal_state
+from autorole.data.indoor_spatial_crossnode_dynamics import LinearFieldModel
+from autorole.data.indoor_spatial_gaussian_calibration import kernel
+from autorole.data.indoor_spatial_temporal_state import (
+    fit_temporal_parameters,
+    initial_temporal_covariance,
+    replay_temporal_state,
+)
 
 
 def _inputs(nodes: int = 2, steps: int = 4) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -182,3 +189,105 @@ def test_stationary_increment_bootstrap_matches_yule_walker_and_lyapunov():
     assert np.linalg.eigvalsh(initial).min() >= 0
     with pytest.raises(ValueError, match='stable'):
         initial_temporal_covariance(level, q, [1.2, 0.])
+
+
+def _temporal_fit_inputs() -> tuple[np.ndarray, np.ndarray, LinearFieldModel]:
+    rng = np.random.default_rng(13)
+    nodes, rows = 3, 36
+    increments = np.empty((rows - 1, nodes))
+    increments[:2] = rng.normal(size=(2, nodes))
+    for step in range(2, len(increments)):
+        increments[step] = .45 * increments[step - 1] - .18 * increments[step - 2] + rng.normal(scale=.15, size=nodes)
+    train = np.vstack((np.zeros(nodes), np.cumsum(increments, axis=0)))
+    positions = np.array([[0., 0.], [1.5, .2], [.3, 2.]])
+    p0 = np.array([[.7, .1, .02], [.1, .5, .04], [.02, .04, .6]])
+    q = np.array([[.2, .05, .01], [.05, .3, .03], [.01, .03, .25]])
+    model = LinearFieldModel(np.zeros(nodes), np.eye(nodes), p0, q, np.array([.02, .03, .04]), True)
+    return train, positions, model
+
+
+def test_temporal_fit_uses_unrecentered_ar2_residual_moment_and_exact_common_projection() -> None:
+    train, positions, model = _temporal_fit_inputs()
+    result = fit_temporal_parameters(train, positions, model, [.2, .6, 1.])
+    assert result['accepted']
+    coefficient = np.asarray(result['coefficients'])
+    d = np.diff(train, axis=0)
+    residual = d[2:] - coefficient[0] * d[1:-1] - coefficient[1] * d[:-2]
+    moment = residual.T @ residual / len(residual)
+    np.testing.assert_allclose(result['residual_second_moment'], moment)
+    candidates = [
+        {'length': 1., 'common': 0., 'nugget': 1.},
+        {'length': 1., 'common': 1., 'nugget': .2},
+        {'length': 1., 'common': 1., 'nugget': .6},
+    ]
+    records = []
+    for parameters in candidates:
+        basis = kernel(positions, **parameters)
+        amplitude = max(float(np.sum(moment * basis) / np.sum(basis * basis)), 1e-8)
+        score = float(np.sum((moment - amplitude * basis) ** 2) / max(np.sum(moment ** 2), 1e-16))
+        records.append((score, parameters, amplitude))
+    _, expected_parameters, expected_amplitude = min(records, key=lambda row: (row[0], candidates.index(row[1])))
+    fit = result['fit']['common_q_fit']
+    assert fit['parameters'] == expected_parameters
+    assert fit['amplitude'] == pytest.approx(expected_amplitude)
+    np.testing.assert_allclose(result['process_covariances']['ar2_refit_q'], expected_amplitude * kernel(positions, **expected_parameters))
+    assert result['audit']['residual_second_moment_recentered'] is False
+
+
+def test_temporal_fit_preserves_rw_q_p0_r_and_uses_same_bootstrap_for_both_arms() -> None:
+    train, positions, model = _temporal_fit_inputs()
+    q_before, p0_before, r_before = (model.process_covariance.copy(), model.initial_covariance.copy(), model.measurement_variance.copy())
+    result = fit_temporal_parameters(train, positions, model, [.25, 1.])
+    assert result['accepted']
+    np.testing.assert_array_equal(result['process_covariances']['ar2_same_q'], q_before)
+    np.testing.assert_array_equal(result['matrices']['p0'], p0_before)
+    np.testing.assert_array_equal(result['matrices']['r'], r_before)
+    np.testing.assert_array_equal(model.process_covariance, q_before)
+    np.testing.assert_array_equal(model.initial_covariance, p0_before)
+    np.testing.assert_array_equal(model.measurement_variance, r_before)
+    expected = initial_temporal_covariance(p0_before, q_before, result['coefficients'])
+    np.testing.assert_array_equal(result['initial_covariance'], expected)
+    assert result['audit']['zero_x_d_prior'] is True
+    assert result['audit']['outer_train_caller_boundary'] is True
+
+
+def test_temporal_fit_is_shared_node_permutation_equivariant() -> None:
+    train, positions, model = _temporal_fit_inputs()
+    base = fit_temporal_parameters(train, positions, model, [.2, .7, 1.])
+    order = np.array([2, 0, 1])
+    p_model = LinearFieldModel(model.mean[order], model.transition[np.ix_(order, order)],
+                               model.initial_covariance[np.ix_(order, order)],
+                               model.process_covariance[np.ix_(order, order)], model.measurement_variance[order], True)
+    permuted = fit_temporal_parameters(train[:, order], positions[order], p_model, [.2, .7, 1.])
+    assert base['accepted'] and permuted['accepted']
+    np.testing.assert_allclose(permuted['coefficients'], base['coefficients'])
+    np.testing.assert_allclose(permuted['residual_second_moment'], np.asarray(base['residual_second_moment'])[np.ix_(order, order)])
+    for arm in ('ar2_same_q', 'ar2_refit_q'):
+        np.testing.assert_allclose(permuted['process_covariances'][arm], np.asarray(base['process_covariances'][arm])[np.ix_(order, order)])
+
+
+def test_temporal_fit_returns_explicit_rank_and_stability_rejections_without_refitting() -> None:
+    _, positions, model = _temporal_fit_inputs()
+    rank_deficient = np.column_stack((np.arange(20.), np.arange(20.), np.arange(20.)))
+    rank = fit_temporal_parameters(rank_deficient, positions, model, [.5, 1.])
+    assert rank['accepted'] is False
+    assert rank['reason'] == 'shared_ar2_rank_deficient'
+    assert rank['rank'] != 2
+    increments = np.empty((19, 3)); increments[:2] = [[1., 2., 3.], [.5, -1., 2.]]
+    for step in range(2, len(increments)):
+        increments[step] = 1.2 * increments[step - 1] + .1 * increments[step - 2]
+    unstable = np.vstack((np.zeros(3), np.cumsum(increments, axis=0)))
+    rejected = fit_temporal_parameters(unstable, positions, model, [.5, 1.])
+    assert rejected['accepted'] is False
+    assert rejected['reason'] == 'shared_ar2_unstable'
+    assert rejected['rank'] == 2
+    assert rejected['coefficient_roots']['stable'] is False
+    assert rejected['audit']['clipping_or_refit'] is False
+
+
+def test_temporal_fit_has_no_evaluation_input_and_is_repeatable() -> None:
+    train, positions, model = _temporal_fit_inputs()
+    assert 'evaluation' not in inspect.signature(fit_temporal_parameters).parameters
+    first = fit_temporal_parameters(train, positions, model, [.3, .8, 1.])
+    second = fit_temporal_parameters(train, positions, model, [.3, .8, 1.])
+    assert first == second

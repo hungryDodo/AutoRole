@@ -9,6 +9,11 @@ from __future__ import annotations
 
 import numpy as np
 
+from autorole.data.indoor_spatial_crossnode_dynamics import LinearFieldModel
+from autorole.data.indoor_spatial_gaussian_calibration import kernel
+from autorole.data.indoor_spatial_portable_bank import _fit_covariance
+from autorole.data.indoor_spatial_shared_temporal import fit_increment_ar_models
+
 
 def _require_psd(matrix: np.ndarray, shape: tuple[int, int], name: str) -> np.ndarray:
     value = np.asarray(matrix, dtype=np.float64)
@@ -67,6 +72,104 @@ def initial_temporal_covariance(level_covariance, increment_covariance, coeffici
     covariance[:nodes, :nodes] = level
     covariance[nodes:, nodes:] = np.kron(unit, q)
     return _require_psd(covariance, covariance.shape, 'augmented_bootstrap_covariance')
+
+
+def fit_temporal_parameters(
+    train_normalized: np.ndarray,
+    positions: np.ndarray,
+    common_rw_model: LinearFieldModel,
+    nuggets: tuple[float, ...] | list[float],
+) -> dict:
+    """Fit the shared AR2 state parameters from the outer-train view only.
+
+    The ``ar2_same_q`` arm deliberately retains the supplied random-walk Q
+    byte-for-byte in value.  The ``ar2_refit_q`` arm estimates only the AR2
+    innovation covariance using the fixed common/independent kernel family.
+    Both arms use the same bootstrap prior based on the original RW Q, so a
+    difference between arms is process-Q attribution rather than an initial
+    uncertainty change.
+    """
+    train = np.asarray(train_normalized, dtype=np.float64)
+    coordinates = np.asarray(positions, dtype=np.float64)
+    if (train.ndim != 2 or train.shape[0] < 12 or train.shape[1] < 2
+            or not np.isfinite(train).all()):
+        raise ValueError("train_normalized must be a finite [time, node] array with at least 12 rows and 2 nodes")
+    if coordinates.shape != (train.shape[1], 2) or not np.isfinite(coordinates).all():
+        raise ValueError("positions must be finite [node, 2] coordinates")
+    if (not isinstance(common_rw_model, LinearFieldModel) or common_rw_model.node_count != train.shape[1]
+            or not common_rw_model.fixed_random_walk
+            or not np.array_equal(common_rw_model.transition, np.eye(train.shape[1]))):
+        raise ValueError("common_rw_model must match the train node count")
+    try:
+        nugget_values = tuple(float(value) for value in nuggets)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("nuggets must be a finite iterable") from exc
+    if (not nugget_values or not np.isfinite(nugget_values).all()
+            or any(value <= 0.0 or value > 1.0 for value in nugget_values)):
+        raise ValueError("nuggets must be finite values in (0, 1]")
+
+    shared = fit_increment_ar_models(train)["shared_ar2"]
+    coefficients = np.asarray(shared["coefficients"], dtype=np.float64)
+    rank = int(shared["rank"])
+    roots = shared["root_diagnostics"]
+    audit = {
+        "fit_input": "outer_train_normalized_only",
+        "outer_train_caller_boundary": True,
+        "zero_x_d_prior": True,
+        "shared_ar2_rank": rank,
+        "coefficient_roots": roots,
+        "clipping_or_refit": False,
+    }
+    if rank != 2:
+        return {"accepted": False, "reason": "shared_ar2_rank_deficient", "coefficients": coefficients.tolist(),
+                "coefficient_roots": roots, "rank": rank, "residual_second_moment": None,
+                "process_covariances": None, "initial_covariance": None, "measurement_variance": None,
+                "fit": None, "audit": audit}
+    if not roots["stable"]:
+        return {"accepted": False, "reason": "shared_ar2_unstable", "coefficients": coefficients.tolist(),
+                "coefficient_roots": roots, "rank": rank, "residual_second_moment": None,
+                "process_covariances": None, "initial_covariance": None, "measurement_variance": None,
+                "fit": None, "audit": audit}
+
+    increments = np.diff(train, axis=0)
+    residual = increments[2:] - coefficients[0] * increments[1:-1] - coefficients[1] * increments[:-2]
+    residual_moment = residual.T @ residual / len(residual)
+    independent = [{"length": 1.0, "common": 0.0, "nugget": 1.0}]
+    common = independent + [
+        {"length": 1.0, "common": 1.0, "nugget": nugget}
+        for nugget in nugget_values if nugget < 1.0
+    ]
+    common_q_fit = _fit_covariance(residual_moment, coordinates, common)
+    refit_q = common_q_fit["amplitude"] * kernel(coordinates, **common_q_fit["parameters"])
+    same_q = common_rw_model.process_covariance.copy()
+    initial = initial_temporal_covariance(
+        common_rw_model.initial_covariance, common_rw_model.process_covariance, coefficients,
+    )
+    audit.update({
+        "residual_support": "d[2:] - a1*d[1:-1] - a2*d[:-2]",
+        "residual_rows": int(len(residual)),
+        "residual_second_moment_recentered": False,
+        "common_candidate_family": common,
+        "common_candidate_count": len(common),
+        "same_q_is_original_common_rw_q": True,
+        "initial_covariance_reference": "common_rw_P0_and_common_rw_Q_for_both_Q_arms",
+    })
+    return {
+        "accepted": True,
+        "reason": None,
+        "coefficients": coefficients.tolist(),
+        "coefficient_roots": roots,
+        "rank": rank,
+        "residual_second_moment": residual_moment.tolist(),
+        "process_covariances": {"ar2_same_q": same_q.tolist(), "ar2_refit_q": refit_q.tolist()},
+        "initial_covariance": initial.tolist(),
+        "measurement_variance": common_rw_model.measurement_variance.tolist(),
+        "fit": {"common_q_fit": common_q_fit},
+        "matrices": {"same_q": same_q.tolist(), "refit_q": refit_q.tolist(),
+                     "p0": common_rw_model.initial_covariance.tolist(),
+                     "r": common_rw_model.measurement_variance.tolist()},
+        "audit": audit,
+    }
 
 
 def replay_temporal_state(
@@ -175,4 +278,4 @@ def replay_temporal_state(
     }
 
 
-__all__ = ("replay_temporal_state", "initial_temporal_covariance")
+__all__ = ("fit_temporal_parameters", "replay_temporal_state", "initial_temporal_covariance")
