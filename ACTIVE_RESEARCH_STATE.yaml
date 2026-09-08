@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_SHARED_DECODER_TRAIN_HISTORY_CONTROL
+phase: P1R_SHARED_DECODER_FEATURE_SUPPORT_AUDIT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 2df3fa48f10b17c53189595d08d1b120e22a58ee
+head_at_state_update: d032f49572fdee510a40378d2166f566effc7acb
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,25 +25,25 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: AFFINE_TRAIN_OPTIMUM_WORSENS_TRANSFER__AUDIT_TRAIN_MASK_MIXTURE
-  evidence_id: autorole-p1r-indoor-spatial-exact-linear-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_exact_linear_v1.json
-  execution_commit: 2df3fa48f10b17c53189595d08d1b120e22a58ee
-  matrix: three_SVDfits24columns;177300trainingrows;two_fixed_schedules;33.252s_CPU.
+  status: MATCHED_TRAIN_HISTORY_DOES_NOT_RESTORE_GENERALIZATION__AUDIT_FEATURE_SUPPORT
+  evidence_id: autorole-p1r-indoor-spatial-train-mask-control-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_train_mask_control_v1.json
+  execution_commit: d032f49572fdee510a40378d2166f566effc7acb
+  matrix: coverage_rotation_random_SVDfits24columns;59100rows_each;two_fixed_schedules;33.525s_CPU.
   findings:
-    - Native_affine_vs_neural_maxdifference3.138e-7;parent_neural_metrics_exact;no_information_change.
-    - Centered_rank24_condition130.90;stationarity3.52e-16;not_numerical_instability.
-    - Centered_trainT_H_MSE0.0118912_0.0213562_below_Adam0.0124447_0.0230455.
-    - Centered_primary_vs_uniform7.085%/-2.139%;replication_interval_crosseszero.
-    - Centered_vs_linearAdam-3.623%/-5.864%;both3dayintervals_strictlynegative.
-    - Centered_vs_nonlinearAdam-5.719%/-6.365%;bothnegative;do_not_increase_training_blindly.
+    - Uniform_neural_and_affine_mixture_parents_replayed_exactly;allfits_rank24_and_well_conditioned.
+    - Coverage_fit_vs_mixture-2.250%/-1.653%;both3daystrictlynegative;matchingalone_rejected.
+    - Random_fit_vs_mixture3.008%/3.063%bothpositive;vsuniform9.880%/0.990%repuncertain.
+    - Rotation_fit_vs_uniform-10.456%/-17.806%primary;severe_cross_schedule_failure.
+    - Rotation_selected_mean_log_age_coeffT_H-0.1000_0.0660;intercepts0.1628_-0.1051.
+    - Large_offsetting_coefficients_suggest_temporal_feature_shortcut;not_causalproof_without_support_and_ablation.
   root_cause: >-
-    Optimization gap exists but reducing it worsens development generalization. Mixed
-    coverage/rotation/random training histories can change the best misspecified affine
-    predictor;test mask-conditioned fit before attributing this solely to overfitting.
+    Lower training loss and nominally matched reporting histories both fail to guarantee
+    transfer. Report-pattern-dependent temporal features may have narrow support;measure
+    their contribution rather than switching methods or scaling a dominated fit.
   interpretation: >-
-    Preserve the early-stopped neural controls and train-optimal affine negative result.
-    Separate training-history objective mismatch from conditional-model limitations.
+    Audit saved models without optimization. Compare training/evaluation feature support,
+    selected-age/intercept contributions,and a train-defined mean-imputation intervention.
     No new source,local-int8,role or deployment claim is justified by these diagnostics.
 
 supported_claims:
@@ -61,9 +61,9 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Training history mixture mismatches the deployed reporting schedule and changes the best affine decoder.
-    smallest_test: Fit centered affine coefficients separately on coverage,rotation,random histories;replay unchangedevaluation againstmixture.
-    closest_work_delta: Train-distribution diagnostic at fixed function class;no novelty claim.
+    hypothesis: Restricted support of report-pattern-dependent age features induces a temporal shortcut that harms transfer.
+    smallest_test: Restore saved affine models;measure pooledselectedage feature17 andintercept23 contributions,train ranges,and trainmean-imputation ablation.
+    closest_work_delta: Posthoc attribution and support audit,no new estimator or novelty claim.
   - rank: 2
     hypothesis: Any learned gain comes from correcting temporal state bias rather than current collaboration.
     smallest_test: Capacity-matched nonlinear control removes current received-message content during both training and evaluation.
@@ -74,22 +74,21 @@ ranked_hypotheses:
     consequence: Avoid expensive acquisition training on an unvalidated likelihood.
 
 current_experiment:
-  id: indoor-spatial-train-mask-control-v1
-  stage: DEVELOPMENT_ONLY_TRAIN_HISTORY_STRATIFICATION
-  hypothesis: The mixed training history objective mismatches evaluation coverage and causes part of the affine generalization loss.
-  information_set: Same legal9node_features;mean_selected9node_features_2innovations_3relative_geometry;intercept;no hidden inputs.
-  primary_metrics: Within_and_cross_training_mask_MSE;primary_coverage_fit_vs_mixture_and_uniform;paired1and3day_intervals.
-  matched_baselines: Saved centered_mixture_affine_and_neural_controls;identical_unique_training_times_labels;individual59100_vs_mixture177300rows.
+  id: indoor-spatial-affine-support-audit-v1
+  stage: DEVELOPMENT_ONLY_POSTHOC_NO_REFIT
+  hypothesis: Pooledselectedage_and_intercept_cancellation_learned_on_narrow_train_support_drives_rotation_failure.
+  information_set: Same received-only affine features and saved coefficients;outcomes only evaluator;no optimization or heldsource.
+  primary_metrics: Perfeature_train_mean_std_range_and_eval_outside_fraction;component_energy_alignment;paired_trainmean_imputation_effect.
+  matched_baselines: Saved coverage_rotation_random_and_centeredmixturecoefficients;fixedlegacy_and_ensemblecoverage_masks_andlabels.
   decision_criterion: >-
-    Predeclare coverage-fit primary;rotation/random fit controls. Keep24column centered
-    affine inputs,SVDcutoff1e-10,evaluationmasks_and_budgets. Require positive3day
-    intervals versus bothmixture anduniform onbothconsumed phases forheadroom.
-    Training rows differ because only onehistoryperrawtimeisused;this tests objective
-    and history weighting,not equaloptimizerwork. Native mixture replay must be exact.
-  maximum_pilot_cost: CPU1thread;at_most24affine_features;three_small_SVDfits;pilot_projection_under300seconds.
-  next_step: Validate and commit,then run --train-mask-control --actual with single numerical threads.
-  design: configs/tasks/indoor_spatial_train_mask_control.yaml
-  immediate_parent: configs/tasks/indoor_spatial_exact_linear.yaml
+    Reproduce saved predictions exactly. Compute training support separately by fit
+    history. Replace only selectedmeanlogage(feature17)with its own trainingmean for
+    the diagnostic;do not refit or tune imputation on eval. Quantify whether this
+    explains rotation failure and whether the effect exists in otherfits. A useful
+    posthoc intervention remains exploratory,not a newly selected deployable model.
+  maximum_pilot_cost: CPU1thread;no_optimization;fixedfeaturepasses_and_four_saved_affine_models;under300seconds.
+  next_step: Add focused feature17_and_component_identity tests,record config,restore_and_audit_then_decide_successor.
+  immediate_parent: configs/tasks/indoor_spatial_train_mask_control.yaml
   parent_design: configs/tasks/indoor_spatial_centered_residual.yaml
   source_research: Local_linear_composition_derivation;NumPy2.5_official_lstsq_docs_verified2026-09-08;fixed_relative_cutoff1e-10_not_eval_tuned.
 
@@ -103,6 +102,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-train-mask-control-v1-20260908
   - autorole-p1r-indoor-spatial-exact-linear-v1-20260908
   - autorole-p1r-indoor-spatial-centered-residual-v1-20260908
   - autorole-p1r-indoor-spatial-residual-audit-v1-20260908
@@ -133,19 +133,19 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 54passed_in15.72s_including_history_level_permutation_hidden_batch_invariance_exact_raw_model_restore_and_index_checks;centered_CLI_dryrun_passed.
-  evidence_integrity: 385records_741local_artifacts_verified;0missing;529760901_declared_unique_bytes.
+  focused_experiment_checks: 58passed_in13.78s_including_affine_equivalence_rank_deficiency_hidden_permutation_saved_parent_replay_and_index_checks;both_new_CLI_dryruns_passed.
+  evidence_integrity: 387records_743local_artifacts_verified;0missing;530859783_declared_unique_bytes.
 
 deferred_visual_demo:
   roadmap: docs/simulator_visualization.md
   activation: Stable task, timing, accounting and freshly confirmed performance.
 hard_blockers: []
 independent_work_available:
-  - Exact shared affine optimization control on the same received-feature and budget boundary.
+  - Saved-model feature-support and temporal-shortcut audit without more optimization.
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Validate and commit the training history stratification,then run
-  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py --train-mask-control --actual
-  with OMP/MKL/OPENBLAS_NUM_THREADS=1. Test whether fixed-capacity mask-matched training
-  resolves the lost generalization before increasing optimization or model complexity.
+  Add a no-refit audit beside src/autorole/data/indoor_spatial_exact_linear.py. Restore
+  the train-mask and centered-mixture parents;measure feature17(selectedmeanlogage)
+  support and component contribution;test its trainmean substitution with unchanged
+  masks and evaluator. Record one bounded config and raw result in the existing index.
