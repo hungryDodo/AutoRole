@@ -182,6 +182,24 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
     with pytest.raises(ValueError, match='probe replay differs'):
         run_counterfactual(native, rep, empirical, bridge, {'result': result},
             dict(config, probe_stride=2, maximum_projection_seconds=300, copy_only_control=True), {'result': counter})
+    from autorole.data.indoor_spatial_ensemble_schedule import run_ensemble_schedule
+    matched = run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},
+        dict(config, maximum_projection_seconds=300))
+    assert matched['parent_coverage_reproduced_exactly'] and not matched['held_opened']
+    for phase in matched['phases'].values():
+        assert phase['selected_schedule_frozen_from_selection'] == matched['selected_on_sample00']
+        for arm in phase['arms'].values():
+            assert sum(arm['work']['per_node_report_counts']) == arm['work']['steady_reports']
+            assert arm['work']['steady_reports'] == 3 * arm['work']['steady_steps']
+            assert arm['work']['schedule_control_bytes'] == 0
+        assert phase['arms']['ensemble_coverage']['work']['unreported_age_p95'] <= 6
+    json.dumps(matched, allow_nan=False)
+    with pytest.raises(RuntimeError, match='pilot exceeds'):
+        run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},
+            dict(config, maximum_projection_seconds=0))
     result['phases']['selection']['arms']['coverage_legacy']['action_sha256'] = 'changed'
+    with pytest.raises(ValueError, match='replay differs'):
+        run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},
+            dict(config, maximum_projection_seconds=300))
     with pytest.raises(ValueError, match='replay differs'):
         run_local_access(native, rep, empirical, bridge, {'result': result}, config)

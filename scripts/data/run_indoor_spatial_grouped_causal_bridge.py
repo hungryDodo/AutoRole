@@ -25,6 +25,7 @@ LOCAL_ACCESS_CONFIG = ROOT / 'configs/tasks/indoor_spatial_local_access.yaml'
 LOCAL_GUARD_CONFIG = ROOT / 'configs/tasks/indoor_spatial_local_access_guard.yaml'
 COUNTERFACTUAL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_counterfactual.yaml'
 CROSS_UPDATE_CONFIG = ROOT / 'configs/tasks/indoor_spatial_cross_update.yaml'
+ENSEMBLE_SCHEDULE_CONFIG = ROOT / 'configs/tasks/indoor_spatial_ensemble_schedule.yaml'
 
 
 def main() -> int:
@@ -42,17 +43,20 @@ def main() -> int:
     mode.add_argument('--local-guard', action='store_true', help='isolate a cyclic reserved slot under unchanged local priorities')
     mode.add_argument('--counterfactual', action='store_true', help='enumerate sampled one-step subsets along fixed coverage history')
     mode.add_argument('--cross-update', action='store_true', help='isolate same-action cross-node update effects at fixed-history probes')
+    mode.add_argument('--ensemble-schedule', action='store_true', help='compare model-matched covariance schedules in closed loop')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
     dynamics_family = args.dynamics or args.random_walk
     local_family = args.local_access or args.local_guard
     counter_family = args.counterfactual or args.cross_update
-    expert_family = args.model_weights or local_family or counter_family
+    expert_family = args.model_weights or local_family or counter_family or args.ensemble_schedule
     successor = args.refresh or args.attribution or args.innovation or args.coverage or dynamics_family or expert_family
     risk_family = args.innovation or args.coverage or dynamics_family or expert_family
     config_path = (CROSS_UPDATE_CONFIG if args.cross_update else COUNTERFACTUAL_CONFIG if args.counterfactual else LOCAL_GUARD_CONFIG if args.local_guard else LOCAL_ACCESS_CONFIG if args.local_access else MODEL_WEIGHTS_CONFIG if args.model_weights else RANDOM_WALK_CONFIG if args.random_walk else DYNAMICS_CONFIG if args.dynamics else COVERAGE_CONFIG if args.coverage else INNOVATION_CONFIG if args.innovation else ATTRIBUTION_CONFIG if args.attribution
                    else REFRESH_CONFIG if args.refresh else CONFIG)
+    if args.ensemble_schedule:
+        config_path = ENSEMBLE_SCHEDULE_CONFIG
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
@@ -61,6 +65,8 @@ def main() -> int:
                           else ['old_static', 'refresh', 'exact_legacy', 'exact_empirical'] if args.innovation
                           else ['old_static', 'refresh', 'nested_refresh', 'fixed_new_anchors', 'exact_covariance', 'age_error_index']
                           if args.attribution else ['static', 'rotating', 'bounded_refresh'] if args.refresh else ['static', 'rotating'])
+    if args.ensemble_schedule:
+        expected_schedules = ['coverage_legacy', 'ensemble_exact', 'ensemble_coverage']
     if (config['campaigns'] != ['Sample00', 'Sample01'] or config['held_opened'] is not False
             or config['channels'] != ['temperature_c', 'humidity_percent']
             or config['reports_per_step'] != 3
@@ -146,7 +152,7 @@ def main() -> int:
             if hashlib.sha256((ROOT / config[expert + '_config']).read_bytes()).hexdigest() != expert_parents[expert]['provenance']['config_sha256']:
                 raise ValueError('retained expert configuration changed')
     model_weights_parent = None
-    if local_family or counter_family:
+    if local_family or counter_family or args.ensemble_schedule:
         weights_bytes = (ROOT / config['model_weights_result']).read_bytes()
         if hashlib.sha256(weights_bytes).hexdigest() != config['model_weights_result_sha256']:
             raise ValueError('retained model weights result changed')
@@ -182,7 +188,10 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if counter_family:
+    if args.ensemble_schedule:
+        from autorole.data.indoor_spatial_ensemble_schedule import run_ensemble_schedule
+        result = run_ensemble_schedule(fit_values, replication_values, parent, bridge_parent, model_weights_parent, config)
+    elif counter_family:
         from autorole.data.indoor_spatial_counterfactual import run_counterfactual
         result = run_counterfactual(fit_values, replication_values, parent, bridge_parent, model_weights_parent, config, counterfactual_parent)
     elif local_family:

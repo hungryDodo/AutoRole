@@ -94,3 +94,34 @@ def test_invalid_control_budget_and_policy_are_rejected() -> None:
         covariance_schedule(20, fields(), count=5, policy='exact_covariance')
     with pytest.raises(ValueError):
         covariance_schedule(20, fields(), count=3, policy='future_oracle')
+
+
+def test_mixed_expert_schedule_is_prefix_causal_and_replays_legacy():
+    from autorole.data.indoor_spatial_crossnode_dynamics import LinearFieldModel
+    from autorole.data.indoor_spatial_ensemble_schedule import matched_schedules, schedule_work
+    names = ['first', 'second']
+    models = {name: {'legacy': model} for name, model in zip(names, fields())}
+    bank = {}
+    for name in names:
+        base = models[name]['legacy']
+        with pytest.raises(ValueError, match='unstable'):
+            LinearFieldModel(base.mean, np.eye(5) * .8 + .05, base.initial_covariance,
+                base.process_covariance, base.measurement_variance)
+        var = LinearFieldModel(base.mean, np.eye(5) * .8 + .02, base.initial_covariance,
+            base.process_covariance, base.measurement_variance)
+        rw = LinearFieldModel(base.mean, np.eye(5), base.initial_covariance,
+            base.process_covariance, base.measurement_variance, fixed_random_walk=True)
+        bank[name] = [base, var, rw]
+    short, _ = matched_schedules(30, models, bank, names)
+    long, _ = matched_schedules(40, models, bank, names)
+    legacy = covariance_schedule(30, [models[n]['legacy'] for n in names], count=3, policy='coverage_covariance')
+    assert short['coverage_legacy'].action_sha256 == legacy.action_sha256
+    for arm, trace in short.items():
+        np.testing.assert_array_equal(trace.actions, long[arm].actions[:30])
+        assert np.all(trace.actions[1:].sum(axis=1) == 3)
+        if arm != 'ensemble_exact':
+            assert all(trace.actions[t, (t - 1) % 5] for t in range(1, 30))
+    work = schedule_work(short['ensemble_coverage'].actions,
+        {'channels': names, 'bytes_per_channel': 4, 'packet_overhead_bytes': 9})
+    assert sum(work['per_node_report_counts']) == 87
+    assert work['steady_frame_bytes'] == 87 * 17 and work['bootstrap_frame_bytes'] == 5 * 17

@@ -93,8 +93,8 @@ current_experiment:
     deployment claim from an analytic centralized reference. If proxy gains fail,diagnose
     the gap and move to selection-aware/causal-value learning without a covariance sweep.
   maximum_pilot_cost: Model-only128step_cost_pilot_then_one_matrix_at_most10_CPU_minutes;cancel_before_native_scale_if_projection_exceeds300s.
-  next_step: Reuse prepare_expert_bank_and_covariance_schedule;add one bounded experiment config and exact parent/work/history checks,then execute.
-  design: This compact pre-run design;materialize one task config before actual execution.
+  next_step: Implemented three-schedule comparison and parent/work/mixed-model-prefix checks;run the cost pilot and native matrix from a clean commit.
+  design: configs/tasks/indoor_spatial_ensemble_schedule.yaml
   parent_design: configs/tasks/indoor_spatial_cross_update.yaml
   source_research: >-
     Existing source register covers covariance scheduling and its known-model assumptions,
