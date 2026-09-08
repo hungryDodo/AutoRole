@@ -270,6 +270,15 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
         assert all(len(f['mean']) == len(f['worst_excess']) == 2 for f in fits)
     assert calibrated['phases']['replication']['coverage_legacy']['arms']['nonlinear']['calibrated']
     json.dumps(calibrated, allow_nan=False)
+    from autorole.data.indoor_spatial_calibrated_information import run_information
+    information = run_information(native, rep, empirical, bridge, {'result': centered}, {'result': calibrated},
+        dict(learned_config, coordinate_seed=2026090804), positions)
+    assert information['parent_replay_exact'] and information['no_new_fits'] and not information['held_opened']
+    for phase in information['phases'].values():
+        for schedule in phase.values():
+            assert len(schedule['contrasts']) == 7
+            assert all(c['reported_normalized_mse'] == 0 for arm in schedule['arms'].values() for c in arm['channels'].values())
+    json.dumps(information, allow_nan=False)
     json.dumps(audit, allow_nan=False)
     with pytest.raises(RuntimeError, match='pilot exceeds'):
         run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},

@@ -63,8 +63,9 @@ def main() -> int:
     mode.add_argument('--channel-control', action='store_true', help='test channel-separated and channel-tied affine models with matched native replay')
     mode.add_argument('--residual-regimes', action='store_true', help='attribute saved neural errors across exhaustive time/node/change partitions')
     mode.add_argument('--residual-calibration', action='store_true', help='compare train-only mean and worst-block correction strengths')
+    mode.add_argument('--calibrated-information', action='store_true', help='attribute frozen calibrated gains to message content and geometry')
     args = parser.parse_args()
-    args.residual_regimes = args.residual_regimes or args.residual_calibration
+    args.residual_regimes = args.residual_regimes or args.residual_calibration or args.calibrated_information
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
     dynamics_family = args.dynamics or args.random_walk
@@ -99,8 +100,13 @@ def main() -> int:
         config_path = RESIDUAL_REGIMES_CONFIG
     if args.residual_calibration:
         config_path = ROOT / 'configs/tasks/indoor_spatial_residual_calibration.yaml'
+    if args.calibrated_information:
+        config_path = ROOT / 'configs/tasks/indoor_spatial_calibrated_information.yaml'
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
+    if args.calibrated_information and (config.get('coordinate_seed') != 2026090804
+            or config.get('information_controls') != ['no_current', 'wrong_coordinates', 'remapped_innovation']):
+        raise ValueError('information intervention design differs')
     if args.residual_calibration and (config.get('calibration_control') is not True
             or config.get('calibration_methods') != ['mean', 'worst_excess']
             or config.get('calibration_range') != [0., 1.]):
@@ -262,6 +268,14 @@ def main() -> int:
         centered_parent = json.loads(centered_bytes)
         if hashlib.sha256((ROOT / config['centered_config']).read_bytes()).hexdigest() != centered_parent['provenance']['config_sha256']:
             raise ValueError('retained centered configuration changed')
+    calibrated_parent = None
+    if args.calibrated_information:
+        calibrated_bytes = (ROOT / config['calibrated_result']).read_bytes()
+        if hashlib.sha256(calibrated_bytes).hexdigest() != config['calibrated_result_sha256']:
+            raise ValueError('retained calibration result changed')
+        calibrated_parent = json.loads(calibrated_bytes)
+        if hashlib.sha256((ROOT / config['calibrated_config']).read_bytes()).hexdigest() != calibrated_parent['provenance']['config_sha256']:
+            raise ValueError('retained calibration config changed')
     mixture_parent = None
     if args.train_mask_control or args.affine_support or args.channel_control:
         mixture_bytes = (ROOT / config['mixture_result']).read_bytes()
@@ -291,7 +305,12 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if args.residual_regimes:
+    if args.calibrated_information:
+        from autorole.data.indoor_spatial_calibrated_information import run_information
+        np.testing.assert_array_equal(train.positions_m, replication.positions_m)
+        result = run_information(fit_values, replication_values, parent, bridge_parent, centered_parent,
+            calibrated_parent, config, train.positions_m)
+    elif args.residual_regimes:
         from autorole.data.indoor_spatial_residual_regimes import run_residual_regimes
         np.testing.assert_array_equal(train.positions_m, replication.positions_m)
         result = run_residual_regimes(fit_values, replication_values, parent, bridge_parent, centered_parent, config, train.positions_m)

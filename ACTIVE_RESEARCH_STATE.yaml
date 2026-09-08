@@ -90,7 +90,8 @@ current_experiment:
     on both phases supports only incremental message value. Geometry/remapping nulls
     narrow the mechanism claim;they do not invalidate baseline filter information.
   maximum_pilot_cost: CPU1thread;no_fitting;four_fixed_modelpasses_plus_two_interventions;under300seconds.
-  next_step: Add intervention_identity_mask_and_replay_tests;writeconfig;runfixed_model_attribution.
+  next_step: Focused45tests_passed_and_CLI_dryrun_passed;execute_fixed_model_attribution.
+  design: configs/tasks/indoor_spatial_calibrated_information.yaml
   immediate_parent: configs/tasks/indoor_spatial_residual_calibration.yaml
   parent_design: configs/tasks/indoor_spatial_centered_residual.yaml
   source_research: ExistingGRIN_forward_spatial_refinement_and_EDDI_maskedset;Sagawa_train_group_generalization_limits.
@@ -152,7 +153,6 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Implement no-refit calibrated-decoder information attribution reusing saved centered
-  weights and scalar gains. Add mask-preserving innovation-remapping and fixed-coordinate
-  permutation controls plus paired calibratedNL/no_current comparison. Record config,
-  verify identity/replay and hidden-input invariants,then run the bounded matrix.
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py
+  --calibrated-information --actual
