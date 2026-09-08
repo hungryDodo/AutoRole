@@ -3,7 +3,7 @@ updated_at: "2026-09-08"
 status: ACTIVE
 phase: P1R_CAUSAL_VARIANCE_STATE_AND_CORRELATION_ATTRIBUTION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 57d71207081a5f325199b021e8b69627de8db5a8
+head_at_state_update: e05dbfe
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -79,7 +79,8 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-causal-q-trajectory-cross-v1
-  stage: CAUSAL_TRAJECTORY_HELPERS_TESTED_EVALUATOR_AND_RUNNER_IMPLEMENTING
+  stage: IMPLEMENTED_AND_VALIDATED_READY_FOR_BOUNDED_NATIVE_RUN
+  config: configs/tasks/indoor_spatial_q_trajectory_cross.yaml
   hypothesis: Separate_marginal_heterogeneity_and_correlation_drift_in_fullQ_vs_varianceonly_loss.
   information_set: Two_received_only_shadow_estimators;Q_before_each_current_decision;no_hidden_or_future_cells.
   primary_metrics: Shared_scale_channel_MSE_and_physical_RMSE;paired1and3day_intervals;all_firstday_and_later_blocks.
@@ -93,7 +94,7 @@ current_experiment:
     firstday/later and both schedules/phases;positive3day intervals indicate direction,
     not independent confirmation. No data-driven best cell,rank or update-rate selection.
   maximum_pilot_cost: CPU1thread;128step_model_only_projection;native_under180seconds;no_sweep.
-  next_step: Implement_time_cut_safe_Q_trajectory_replay_and_fourcell_evaluator_then_record_config_and_run.
+  next_step: Run_sourcefree_cost_projection_then_native_crossed_matrix_from_clean_execution_commit.
   parent_design: configs/tasks/indoor_spatial_received_covariance.yaml
   source_research: Cocucci_conditional_moments;Tipping_Bishop_PPCA_eq7_8;Hippert_Ferrer2021_structured_missing_covariance.
   method_boundary: Crossed_shadow_states_are_causal_attribution_not_single_estimator_closed_loop_EM_or_novel_algorithm.
@@ -150,7 +151,7 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 25passed_in2.21s_before_native;exact_parent_replay_in_native;31postrun_tests_passed_in7.68s_including_trajectory_cut_hidden_values_and_index.
+  focused_experiment_checks: 37passed_in9.38s;received_and_crossed_core_runner_parent_metrics_causal_cut_hidden_values_permutation_hygiene_and_index.
   evidence_integrity: 397records_345configs_753local_artifacts_verified;no_missing_artifacts.
   validation_correction: Root_review_fixed_old_vs_shared_coordinate_confusion,broadcast_shape,and_channel_summary_axes_before_native;child_numeric_summary_rejected_and_root_recomputed.
   researchops: Project_native_doctor_healthy_11skills;native_Luna_low_Terra_medium_verified;duplicate_plugin_disabled_project_only;global_configuration_unchanged.
@@ -164,7 +165,7 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Review and integrate the crossed 2x2 marginal/correlation evaluator and source-locked runner.
-  Validate causal trajectory helpers and all four cells,then commit before running the
-  128step cost pilot and bounded native development matrix from a reproducible checkpoint.
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+  .venv/bin/python scripts/data/run_indoor_spatial_received_covariance.py
+  --trajectory-cross --allow-source-check
   Keep Sample02-05 and EPA2024 unopened;do not overwrite indexed raw outputs.

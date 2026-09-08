@@ -15,6 +15,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / 'configs/tasks/indoor_spatial_received_covariance.yaml'
+TRAJECTORY_CROSS_CONFIG = ROOT / 'configs/tasks/indoor_spatial_q_trajectory_cross.yaml'
 
 
 def _sha(path: Path) -> str:
@@ -39,9 +40,9 @@ def _exclusive_json(path: Path, value: dict) -> None:
         stream.write('\n')
 
 
-def _load_config():
+def _load_config(config_path: Path = CONFIG):
     import yaml
-    overlay_bytes = CONFIG.read_bytes()
+    overlay_bytes = config_path.read_bytes()
     overlay = yaml.safe_load(overlay_bytes)
     base_path = (ROOT / overlay['base_config']).resolve()
     base_bytes = base_path.read_bytes()
@@ -49,14 +50,18 @@ def _load_config():
     return config, base_path, base_bytes, overlay_bytes
 
 
-def _validate_config(config: dict) -> None:
+def _validate_config(config: dict, *, trajectory_cross: bool = False) -> None:
     if (config['campaigns'] != ['Sample00', 'Sample01'] or config['held_opened'] is not False
             or config['channels'] != ['temperature_c', 'humidity_percent']
             or config['reports_per_step'] != 3
             or config['gamma'] != 1 / 288
             or config['modes'] != ['fixed', 'variance_only', 'full']
             or config['maximum_projection_seconds'] != 180
-            or config['initialization'] != 'common_portable_random_walk_P0_Q_R_outertrain_only_identical_all_modes'):
+            or config['initialization'] != 'common_portable_random_walk_P0_Q_R_outertrain_only_identical_all_modes'
+            or (trajectory_cross and config.get('cross_cells') != [
+                'diagonal_variance__correlation_variance', 'diagonal_variance__correlation_full',
+                'diagonal_full__correlation_variance', 'diagonal_full__correlation_full'])
+            or (trajectory_cross and config.get('time_cut') != 'Q_t_minus_1')):
         raise ValueError('received covariance fixed source/method bounds differ')
     json.dumps(config, allow_nan=False)
     if _sha(ROOT / config['source_boundary']) != config['source_boundary_sha256']:
@@ -81,10 +86,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument('--allow-source-check', action='store_true',
                         help='explicitly allow access to the two consumed development campaigns')
     parser.add_argument('--out', help='new output path within outputs (default: configured path)')
+    parser.add_argument('--trajectory-cross', action='store_true',
+                        help='run the predeclared Q diagonal/correlation trajectory attribution')
     args = parser.parse_args(argv)
     sys.path.insert(0, str(ROOT / 'src'))
-    config, base_path, base_bytes, overlay_bytes = _load_config()
-    _validate_config(config)
+    selected_config = TRAJECTORY_CROSS_CONFIG if args.trajectory_cross else CONFIG
+    config, base_path, base_bytes, overlay_bytes = _load_config(selected_config)
+    _validate_config(config, trajectory_cross=args.trajectory_cross)
     if not args.allow_source_check:
         print(json.dumps({'ready': True, 'opens_source': False, 'writes_output': False,
                           'held_opened': False, 'requires': '--allow-source-check'}, sort_keys=True))
@@ -93,7 +101,10 @@ def main(argv: list[str] | None = None) -> int:
         raise ValueError('recorded CPU budget requires single numerical threads')
     output = _inside_output((ROOT / (args.out or config['output_json'])).resolve())
     parents, provenance = {}, {}
-    for prefix in ('parent', 'bridge', 'portable_parent', 'factorial_parent'):
+    prefixes = ('parent', 'bridge', 'portable_parent', 'factorial_parent')
+    if args.trajectory_cross:
+        prefixes += ('received_parent',)
+    for prefix in prefixes:
         parents[prefix], provenance[prefix] = _load_bound_result(config, prefix)
     if parents['factorial_parent']['result'].get('status') != 'COVARIANCE_FACTORIAL_DEVELOPMENT_COMPLETE':
         raise ValueError('factorial parent is not the declared frozen replay')
@@ -102,25 +113,31 @@ def main(argv: list[str] | None = None) -> int:
     started = time.perf_counter()
     import numpy as np
     from autorole.data.indoor_spatial_patterns_loader import load_development_campaign
-    from autorole.data.indoor_spatial_received_covariance_experiment import run_received_covariance
+    if args.trajectory_cross:
+        from autorole.data.indoor_spatial_q_trajectory_cross import run_q_trajectory_cross
+    else:
+        from autorole.data.indoor_spatial_received_covariance_experiment import run_received_covariance
     fit = load_development_campaign('Sample00')
     replication = load_development_campaign('Sample01')
     for campaign in (fit, replication):
         if not np.all(np.diff(campaign.local_timestamp_us) == 10_000_000):
             raise ValueError('binning requires recorded 10-second cadence')
     np.testing.assert_array_equal(fit.positions_m, replication.positions_m)
-    result = run_received_covariance(
-        {name: getattr(fit, name) for name in config['channels']},
-        {name: getattr(replication, name) for name in config['channels']},
-        parents['parent'], parents['bridge'], parents['portable_parent'], parents['factorial_parent'], config,
-        fit.positions_m)
-    if CONFIG.read_bytes() != overlay_bytes or base_path.read_bytes() != base_bytes:
+    values = {name: getattr(fit, name) for name in config['channels']}
+    replay_values = {name: getattr(replication, name) for name in config['channels']}
+    if args.trajectory_cross:
+        result = run_q_trajectory_cross(values, replay_values, parents['parent'], parents['bridge'],
+            parents['portable_parent'], parents['factorial_parent'], parents['received_parent'], config, fit.positions_m)
+    else:
+        result = run_received_covariance(values, replay_values, parents['parent'], parents['bridge'],
+            parents['portable_parent'], parents['factorial_parent'], config, fit.positions_m)
+    if selected_config.read_bytes() != overlay_bytes or base_path.read_bytes() != base_bytes:
         raise RuntimeError('configuration changed during computation')
     payload = {'schema': config['schema'], 'id': config['id'], 'config': config, 'result': result,
                'created_at': datetime.now(timezone.utc).isoformat(),
                'elapsed_seconds': time.perf_counter() - started,
                'provenance': {'commit': launch_head, 'git_status_at_launch': launch_status,
-                                  'numpy_version': np.__version__, 'overlay_config': str(CONFIG.relative_to(ROOT)),
+                                  'numpy_version': np.__version__, 'overlay_config': str(selected_config.relative_to(ROOT)),
                                   'overlay_config_sha256': hashlib.sha256(overlay_bytes).hexdigest(),
                                   'config_sha256': hashlib.sha256(overlay_bytes).hexdigest(),
                                   'base_config': str(base_path.relative_to(ROOT)),
