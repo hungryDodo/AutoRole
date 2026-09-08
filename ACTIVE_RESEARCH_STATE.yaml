@@ -100,8 +100,8 @@ current_experiment:
     contrasts support it. Evaluate unchanged legacycoverage and nominalcoverage traces;
     decoder improvements alone do not establish action headroom. Do not alter evaluator.
   maximum_pilot_cost: 20update_costpilot;200optimizer_updates_per_arm_and_seed;batch128;hidden32;no_sweep;projected_matrix_below300s_before_scale.
-  next_step: Implement legal received-feature construction and shared residual models;verify hidden/future/permutation/zero-residual invariants;run cost pilot then native learning matrix.
-  design: This compact pre-run design;materialize one task config before actual execution.
+  next_step: Implemented received-feature stream and residual models;verify focused invariants then execute the cost pilot and native matrix from a clean commit.
+  design: configs/tasks/indoor_spatial_shared_residual.yaml
   parent_design: configs/tasks/indoor_spatial_ensemble_schedule.yaml
   source_research: >-
     BRITS4.1/4.3 forward RITS separates history and current feature regression;GRINeq7-10

@@ -209,6 +209,16 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
             assert arm['work']['schedule_control_bytes'] == 0
         assert phase['arms']['ensemble_coverage']['work']['unreported_age_p95'] <= 6
     json.dumps(matched, allow_nan=False)
+    from autorole.data.indoor_spatial_shared_residual import run_shared_residual
+    learned = run_shared_residual(native, rep, empirical, bridge, {'result': matched},
+        dict(config, maximum_projection_seconds=300, hidden=4, updates=2, batch_size=8,
+            learning_rate=.001, seeds=[8], mask_seed=9), rng.normal(size=(7, 2)))
+    assert learned['parent_reproduced_exactly'] and not learned['held_opened']
+    for phase in learned['phases'].values():
+        for schedule in phase.values():
+            for arm in schedule['arms'].values():
+                assert all(c['reported_normalized_mse'] == 0 for c in arm['seed_mean_channels'].values())
+    json.dumps(learned, allow_nan=False)
     with pytest.raises(RuntimeError, match='pilot exceeds'):
         run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},
             dict(config, maximum_projection_seconds=0))
