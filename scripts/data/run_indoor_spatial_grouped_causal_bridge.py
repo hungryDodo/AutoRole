@@ -34,6 +34,7 @@ EXACT_LINEAR_CONFIG = ROOT / 'configs/tasks/indoor_spatial_exact_linear.yaml'
 TRAIN_MASK_CONFIG = ROOT / 'configs/tasks/indoor_spatial_train_mask_control.yaml'
 AFFINE_SUPPORT_CONFIG = ROOT / 'configs/tasks/indoor_spatial_affine_support.yaml'
 CHANNEL_CONTROL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_channel_control.yaml'
+RESIDUAL_REGIMES_CONFIG = ROOT / 'configs/tasks/indoor_spatial_residual_regimes.yaml'
 
 
 def main() -> int:
@@ -60,6 +61,7 @@ def main() -> int:
     mode.add_argument('--train-mask-control', action='store_true', help='isolate training report-history distribution at fixed affine capacity')
     mode.add_argument('--affine-support', action='store_true', help='audit saved affine feature support and train-mean age substitution without refit')
     mode.add_argument('--channel-control', action='store_true', help='test channel-separated and channel-tied affine models with matched native replay')
+    mode.add_argument('--residual-regimes', action='store_true', help='attribute saved neural errors across exhaustive time/node/change partitions')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
@@ -67,7 +69,7 @@ def main() -> int:
     local_family = args.local_access or args.local_guard
     counter_family = args.counterfactual or args.cross_update or args.predictive_risk
     affine_family = args.exact_linear or args.train_mask_control or args.affine_support or args.channel_control
-    residual_family = args.shared_residual or args.residual_audit or args.centered_residual or affine_family
+    residual_family = args.shared_residual or args.residual_audit or args.centered_residual or affine_family or args.residual_regimes
     expert_family = args.model_weights or local_family or counter_family or args.ensemble_schedule or residual_family
     successor = args.refresh or args.attribution or args.innovation or args.coverage or dynamics_family or expert_family
     risk_family = args.innovation or args.coverage or dynamics_family or expert_family
@@ -91,6 +93,8 @@ def main() -> int:
         config_path = AFFINE_SUPPORT_CONFIG
     if args.channel_control:
         config_path = CHANNEL_CONTROL_CONFIG
+    if args.residual_regimes:
+        config_path = RESIDUAL_REGIMES_CONFIG
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
@@ -124,6 +128,7 @@ def main() -> int:
             or (args.train_mask_control and (config.get('svd_rcond') != 1e-10 or config.get('primary_arm') != 'coverage'
                 or config.get('representations') != ['coverage', 'rotation', 'random']))
             or (args.affine_support and config.get('imputed_feature') != 17)
+            or (args.residual_regimes and (config.get('change_quantiles') != [.5, .9, .99] or config['day_block_steps'] != 288))
             or (args.channel_control and (config.get('channel_control') is not True or config.get('svd_rcond') != 1e-10
                 or config.get('primary_arm') != 'separate' or config.get('representations') != ['separate', 'tied', 'separate_no_current']))
             or (local_family and config.get('coverage_guard', False) is not args.local_guard)
@@ -242,7 +247,7 @@ def main() -> int:
         if hashlib.sha256((ROOT / config['learned_config']).read_bytes()).hexdigest() != learned_parent['provenance']['config_sha256']:
             raise ValueError('retained learned configuration changed')
     centered_parent = None
-    if affine_family:
+    if affine_family or args.residual_regimes:
         centered_bytes = (ROOT / config['centered_result']).read_bytes()
         if hashlib.sha256(centered_bytes).hexdigest() != config['centered_result_sha256']:
             raise ValueError('retained centered result changed')
@@ -278,7 +283,11 @@ def main() -> int:
             raise ValueError('binning requires recorded 10-second cadence')
     fit_values = {name: getattr(train, name) for name in config['channels']}
     replication_values = {name: getattr(replication, name) for name in config['channels']}
-    if args.affine_support:
+    if args.residual_regimes:
+        from autorole.data.indoor_spatial_residual_regimes import run_residual_regimes
+        np.testing.assert_array_equal(train.positions_m, replication.positions_m)
+        result = run_residual_regimes(fit_values, replication_values, parent, bridge_parent, centered_parent, config, train.positions_m)
+    elif args.affine_support:
         from autorole.data.indoor_spatial_affine_support import audit_affine_support
         np.testing.assert_array_equal(train.positions_m, replication.positions_m)
         result = audit_affine_support(fit_values, replication_values, parent, bridge_parent, learned_parent,

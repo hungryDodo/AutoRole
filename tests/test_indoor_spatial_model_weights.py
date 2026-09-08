@@ -257,6 +257,11 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
     assert channel['channel_control'] and channel['mixture_parent_replay_exact']
     assert {k: v['parameter_count'] for k, v in channel['fits'].items()} == {'separate': 30, 'tied': 15, 'separate_no_current': 28}
     json.dumps(channel, allow_nan=False)
+    from autorole.data.indoor_spatial_residual_regimes import run_residual_regimes
+    regimes = run_residual_regimes(native, rep, empirical, bridge, {'result': centered}, learned_config, positions)
+    assert regimes['parent_replay_exact'] and regimes['all_partitions_additive'] and regimes['no_exclusions']
+    assert regimes['new_residual_fits'] == 0 and not regimes['held_opened']
+    json.dumps(regimes, allow_nan=False)
     json.dumps(audit, allow_nan=False)
     with pytest.raises(RuntimeError, match='pilot exceeds'):
         run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},

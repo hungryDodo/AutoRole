@@ -89,7 +89,8 @@ current_experiment:
     gainidentity. Determine whether a failure mechanism warrants a new causal model,
     not whether an oracle change label could improve a cherry-picked score.
   maximum_pilot_cost: CPU1thread;noresidualtraining;fixedthree_models_two_seeds_and_featurepasses;under300seconds.
-  next_step: Add partition_sum_and_train_only_threshold_tests,record boundedconfig,andexecute_saved_model_audit.
+  design: configs/tasks/indoor_spatial_residual_regimes.yaml
+  next_step: Tests40passed;execute_saved_model_audit_with_residual_regimes_flag;no_refitting.
   immediate_parent: configs/tasks/indoor_spatial_centered_residual.yaml
   parent_design: configs/tasks/indoor_spatial_centered_residual.yaml
   source_research: Han_channel_capacity_robustness_authorpaper_and_ICLR2024_LIFT_primaryPDF;registered_supported_claims_and_limits.
@@ -149,7 +150,6 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Implement a no-refit joint-neural regime audit reusing received_features and saved
-  centered weights. Fit change-strata cutoffs only onoutertrain;report all3dayblocks,
-  nodes,channels and correctionalignment without exclusions. Verify exact parent replay
-  and additive loss accounting,then choose a literature-informed causal successor.
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+  .venv/bin/python scripts/data/run_indoor_spatial_grouped_causal_bridge.py
+  --residual-regimes --actual
