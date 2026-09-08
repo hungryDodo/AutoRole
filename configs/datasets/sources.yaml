@@ -1,4 +1,30 @@
 research_sources:
+  kim_revin_2022:
+    title: Reversible Instance Normalization for Accurate Time-Series Forecasting against Distribution Shift
+    url: https://github.com/ts-kim/RevIN
+    code: https://raw.githubusercontent.com/ts-kim/RevIN/master/RevIN.py
+    verified: "2026-09-08"
+    source_status: ICLR2022_author_repository_and_full47line_module_read;OpenReview_PDF_browser_challenge
+    supported_claim: Author implementation computes input-instance mean and variance,normalizes inputs,and restores output statistics.
+    consequence: Test level-removal using only pre-receipt receiver history,without current hidden cells or campaign-wide statistics.
+    limitation: Our spatial history centering uses no variance scaling or output denormalization and is not RevIN reproduction; it cannot make the frozen filter bank translation invariant.
+    search_scope: Shared_residual_selection_gain_fails_transfer;normalization_shift_mitigation_and_negative_controls.
+  liu_nonstationary_transformers_2022:
+    title: Non-stationary Transformers, Exploring the Stationarity in Time Series Forecasting
+    url: https://proceedings.neurips.cc/paper_files/paper/2022/file/4054556fcaa934b0bf76da52cf4f92cb-Paper-Conference.pdf
+    verified: "2026-09-08"
+    source_status: NeurIPS2022_primary_PDF_sections3.1_and3.2_equations1_to6_read
+    supported_claim: Stationarization removes input statistics but can discard predictive nonstationary context; de-stationary attention reintroduces statistical information.
+    consequence: Keep the absolute-history model as a matched control; do not assume centering universally improves temporal reconstruction.
+    limitation: Transformer temporal attention is not our spatial residual decoder; no attention theorem or paper gain transfers to our task.
+  berthelier_revin_role_2026:
+    title: On the Role of Reversible Instance Normalization
+    url: https://arxiv.org/html/2603.11869v1
+    verified: "2026-09-08"
+    source_status: March2026_author_preprint_sections2_4.2_5_read;peer_review_status_not_asserted
+    supported_claim: The study distinguishes input heterogeneity from conditional shift and reports that normalization may discard predictive context or worsen some datasets.
+    consequence: Treat observed feature shift as a hypothesis,not proof; test fixed-budget history centering and retain current-content ablation and channel-separated failures.
+    limitation: Their univariate forecasting experiments do not establish the result for our causal multichannel node reconstruction; questionable secondary RevIN bibliography is not used as metadata authority.
   cao_brits_rits_2018:
     title: BRITS, Bidirectional Recurrent Imputation for Time Series
     url: https://papers.nips.cc/paper/2018/file/734e6bfcd358e25ac1db0a4241b95651-Paper.pdf

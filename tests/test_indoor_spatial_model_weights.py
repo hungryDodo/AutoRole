@@ -223,6 +223,14 @@ def test_small_model_identification_matrix_preserves_parents_and_cost_boundary()
     json.dumps(learned, allow_nan=False)
     audit = audit_shared_residual(native, rep, empirical, bridge, {'result': learned}, learned_config, positions)
     assert audit['restored_eval_exact'] and audit['training_masks_exact'] and audit['new_optimization_steps'] == 0
+    centered = run_shared_residual(native, rep, empirical, bridge, {'result': matched},
+        dict(learned_config, history_centering=True, primary_arm='nonlinear'), positions, {'result': learned})
+    assert centered['history_centering'] and centered['uncentered_parent_restored_exactly']
+    assert centered['primary_arm_rule'] == 'predeclared' and centered['selected_on_sample00'] == 'nonlinear'
+    for phase in centered['phases'].values():
+        for schedule in phase.values():
+            assert all(arm + '_vs_uncentered' in schedule['contrasts'] for arm in ('linear', 'nonlinear', 'no_current'))
+    json.dumps(centered, allow_nan=False)
     json.dumps(audit, allow_nan=False)
     with pytest.raises(RuntimeError, match='pilot exceeds'):
         run_ensemble_schedule(native, rep, empirical, bridge, {'result': result},

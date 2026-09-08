@@ -73,3 +73,31 @@ def test_training_learns_signal_and_serialized_weights_reproduce_predictions():
     restored = SharedResidual(9, 2, hidden=8, nonlinear=False)
     restored.load_state_dict({k: torch.tensor(v) for k, v in fit['weights'].items()})
     np.testing.assert_array_equal(pred, residual_predictions(restored, f, positions))
+
+
+def test_centered_history_is_per_channel_level_invariant_without_batch_or_future_statistics():
+    torch.manual_seed(17)
+    model = SharedResidual(9, 2, hidden=8, center_history=True).double()
+    torch.nn.init.normal_(model.readout[-1].weight)
+    node, innovation = torch.randn(3, 7, 9, dtype=torch.float64), torch.randn(3, 7, 2, dtype=torch.float64)
+    positions = torch.randn(7, 2, dtype=torch.float64)
+    mask = torch.zeros(3, 7, dtype=torch.bool)
+    mask[:, :3] = True
+    original = node.clone()
+    expected = model(node, innovation, mask, positions)
+    shift = torch.tensor([17., -11., 23.], dtype=torch.float64)[:, None, None]
+    altered = node.clone()
+    altered[:, :, :3] += shift
+    altered[:, :, 6:7] += shift
+    altered[:, :, 3:6] -= 2 * shift
+    altered[:, :, 7:8] -= 2 * shift
+    torch.testing.assert_close(expected, model(altered, innovation, mask, positions), atol=1e-12, rtol=1e-12)
+    torch.testing.assert_close(node, original, atol=0, rtol=0)
+    torch.testing.assert_close(expected[:1], model(node[:1], innovation[:1], mask[:1], positions))
+    perm = torch.randperm(7)
+    torch.testing.assert_close(expected[:, perm], model(node[:, perm], innovation[:, perm], mask[:, perm], positions[perm]))
+    hidden = innovation.clone()
+    hidden[~mask] += 1000
+    torch.testing.assert_close(expected, model(node, hidden, mask, positions), atol=0, rtol=0)
+    model.no_current = True
+    torch.testing.assert_close(model(node, innovation, mask, positions), model(node, innovation + 100, mask, positions))

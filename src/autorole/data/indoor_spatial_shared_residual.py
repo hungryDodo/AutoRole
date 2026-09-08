@@ -63,9 +63,12 @@ def received_features(values, banks, actions):
 
 
 class SharedResidual(nn.Module):
-    def __init__(self, node_features, channels, *, hidden=32, nonlinear=True, no_current=False):
+    def __init__(self, node_features, channels, *, hidden=32, nonlinear=True, no_current=False, center_history=False):
         super().__init__()
         self.no_current = no_current
+        self.center_history = center_history
+        if center_history and (node_features != 9 or channels != 2):
+            raise ValueError('history centering requires the declared two-channel three-expert features')
         self.message = nn.Sequential(nn.Linear(node_features + channels + 3, hidden),
             nn.ReLU() if nonlinear else nn.Identity())
         self.readout = (nn.Sequential(nn.Linear(node_features + hidden, hidden), nn.ReLU(), nn.Linear(hidden, channels))
@@ -75,6 +78,12 @@ class SharedResidual(nn.Module):
 
     def forward(self, node, innovation, mask, positions):
         batch, nodes, _ = node.shape
+        if self.center_history:
+            # Receiver has each node's last delivered value before current reports.
+            # Center within this time step, never across a minibatch/time/source window.
+            level = node[..., 6:8].mean(dim=1, keepdim=True)
+            node = torch.cat((node[..., :3] - level[..., :1], node[..., 3:6] - level[..., 1:2],
+                node[..., 6:8] - level, node[..., 8:]), dim=-1)
         # Physical relative positions, not a measured radio adjacency.
         relative = positions[None, :, :] - positions[:, None, :]
         geometry = torch.cat((relative, (relative ** 2).sum(dim=-1, keepdim=True)), dim=-1)
@@ -91,7 +100,7 @@ class SharedResidual(nn.Module):
 def fit_residual(features, targets, positions, config, *, seed, arm, updates=None):
     torch.manual_seed(seed)
     model = SharedResidual(features['node'].shape[-1], targets.shape[-1], hidden=config['hidden'],
-        nonlinear=arm != 'linear', no_current=arm == 'no_current')
+        nonlinear=arm != 'linear', no_current=arm == 'no_current', center_history=config.get('history_centering', False))
     optimizer = torch.optim.Adam(model.parameters(), lr=config['learning_rate'])
     arrays = {key: torch.tensor(features[key]) for key in ('node', 'innovation', 'mask')}
     response = torch.tensor(targets - features['base'], dtype=torch.float32)
@@ -124,7 +133,7 @@ def residual_predictions(model, features, positions, batch_size=256):
     return features['base'] + np.concatenate(output)
 
 
-def run_shared_residual(fit_native, replication_native, empirical, bridge, parent, config, positions):
+def run_shared_residual(fit_native, replication_native, empirical, bridge, parent, config, positions, learned_parent=None):
     torch.set_num_threads(1)
     names = config['channels']
     models, splits, scales, bank = prepare_expert_bank(fit_native, replication_native, empirical, bridge, config)
@@ -151,6 +160,8 @@ def run_shared_residual(fit_native, replication_native, empirical, bridge, paren
     total_steps = 3 * len(train) + 2 * sum(len(v) for v in splits[names[0]].values())
     projection = pilot['seconds'] * config['updates'] / 20 * 3 * len(config['seeds']) + feature_seconds * total_steps / 128
     projection += inference_seconds * (total_steps - 3 * len(train)) * 3 * len(config['seeds']) / 128
+    if learned_parent is not None:
+        projection += inference_seconds * (total_steps - 3 * len(train)) * 3 * len(config['seeds']) / 128
     if projection > config['maximum_projection_seconds']:
         raise RuntimeError('shared decoder pilot exceeds declared cost')
     traces = {'coverage': covariance_schedule(len(train), legacy_fields, count=3, policy='coverage_covariance'),
@@ -171,6 +182,11 @@ def run_shared_residual(fit_native, replication_native, empirical, bridge, paren
             model, record = fit_residual(fit_features, targets, positions, config, seed=seed, arm=arm)
             fitted[arm].append(model)
             fits[arm].append(dict(record, seed=seed))
+    if learned_parent is not None:
+        if ({k: t.action_sha256 for k, t in traces.items()} != learned_parent['result']['train_trace_hashes']
+                or any([f['seed'] for f in rows] != config['seeds'] for rows in learned_parent['result']['fits'].values())):
+            raise ValueError('matched representation training masks or seeds differ')
+        np.testing.assert_array_equal(positions, learned_parent['result']['positions_normalized'])
     phases, selected = {}, None
     for phase in ('selection', 'replication'):
         x = np.stack([splits[n][phase] for n in names], axis=-1)
@@ -193,9 +209,25 @@ def run_shared_residual(fit_native, replication_native, empirical, bridge, paren
                     'per_seed_channels': [{n: _summary(e[:, :, c], trace.actions, scales[n]) for c, n in enumerate(names)} for e in per_seed],
                     'seed_mean_channels': {n: _summary(losses[arm][:, :, c], trace.actions, scales[n]) for c, n in enumerate(names)}}
             if phase == 'selection' and schedule == 'coverage_legacy':
-                selected = min(('linear', 'nonlinear'), key=lambda a: (float(losses[a].mean()), a))
+                selected = config.get('primary_arm') or min(('linear', 'nonlinear'), key=lambda a: (float(losses[a].mean()), a))
             contrasts = {a + '_vs_parent': _contrast(base_loss, e, trace.actions, trace.actions, names, config) for a, e in losses.items()}
             contrasts['nonlinear_vs_no_current'] = _contrast(losses['no_current'], losses['nonlinear'], trace.actions, trace.actions, names, config)
+            if learned_parent is not None:
+                for arm, saved in learned_parent['result']['fits'].items():
+                    restored_losses = []
+                    for index, fit in enumerate(saved):
+                        model = SharedResidual(features['node'].shape[-1], len(names), hidden=config['hidden'],
+                            nonlinear=arm != 'linear', no_current=arm == 'no_current')
+                        model.load_state_dict({k: torch.tensor(v) for k, v in fit['weights'].items()})
+                        error = (residual_predictions(model.eval(), features, positions) - x[1:]) ** 2
+                        old = learned_parent['result']['phases'][phase][schedule]
+                        if (old['action_sha256'] != trace.action_sha256 or any(
+                                _summary(error[:, :, c], trace.actions, scales[n]) != old['arms'][arm]['per_seed_channels'][index][n]
+                                for c, n in enumerate(names))):
+                            raise ValueError('uncentered model restoration differs')
+                        restored_losses.append(error)
+                    contrasts[arm + '_vs_uncentered'] = _contrast(np.mean(restored_losses, axis=0), losses[arm],
+                        trace.actions, trace.actions, names, config)
             rows[schedule] = {'baseline': baseline, 'arms': arms, 'contrasts': contrasts, 'action_sha256': trace.action_sha256,
                 'work': vector_work(trace.actions, channels=len(names), bytes_per_channel=4, overhead=9)}
         phases[phase] = rows
@@ -203,6 +235,9 @@ def run_shared_residual(fit_native, replication_native, empirical, bridge, paren
     return {'status': 'SHARED_RESIDUAL_DECODER_GAIN' if robust else 'SHARED_RESIDUAL_DECODER_GAIN_NOT_ROBUST',
         'phases': phases, 'selected_on_sample00': selected, 'fits': fits, 'parent_reproduced_exactly': True,
         'train_trace_hashes': {k: t.action_sha256 for k, t in traces.items()}, 'train_steps_per_trace': len(train) - 1,
+        'history_centering': config.get('history_centering', False),
+        'primary_arm_rule': 'predeclared' if config.get('primary_arm') else 'sample00_selection',
+        'uncentered_parent_restored_exactly': learned_parent is not None,
         'pilot': {'training_seconds': pilot['seconds'], 'feature_seconds': feature_seconds,
             'inference_seconds': inference_seconds, 'projected_seconds': projection},
         'positions_normalized': positions.tolist(), 'coordinate_scale_m': coordinate_scale,
@@ -266,7 +301,7 @@ def audit_shared_residual(fit_native, replication_native, empirical, bridge, lea
             rows[arm] = []
             for fit in fits:
                 model = SharedResidual(train_node.shape[-1], len(names), hidden=config['hidden'],
-                    nonlinear=arm != 'linear', no_current=arm == 'no_current')
+                    nonlinear=arm != 'linear', no_current=arm == 'no_current', center_history=config.get('history_centering', False))
                 model.load_state_dict({k: torch.tensor(v) for k, v in fit['weights'].items()})
                 prediction = residual_predictions(model.eval(), features, positions)
                 if phase != 'train_all_masks':

@@ -29,6 +29,7 @@ ENSEMBLE_SCHEDULE_CONFIG = ROOT / 'configs/tasks/indoor_spatial_ensemble_schedul
 PREDICTIVE_RISK_CONFIG = ROOT / 'configs/tasks/indoor_spatial_predictive_risk.yaml'
 SHARED_RESIDUAL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_shared_residual.yaml'
 RESIDUAL_AUDIT_CONFIG = ROOT / 'configs/tasks/indoor_spatial_residual_audit.yaml'
+CENTERED_RESIDUAL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_centered_residual.yaml'
 
 
 def main() -> int:
@@ -50,13 +51,14 @@ def main() -> int:
     mode.add_argument('--predictive-risk', action='store_true', help='test pre-receipt expected loss of the unchanged ensemble decoder')
     mode.add_argument('--shared-residual', action='store_true', help='fit shared masked-set decoder residuals on train only')
     mode.add_argument('--residual-audit', action='store_true', help='restore learned models and audit residual alignment without fitting')
+    mode.add_argument('--centered-residual', action='store_true', help='test received-history centering with matched saved raw-input controls')
     args = parser.parse_args()
     sys.path.insert(0, str(ROOT / 'src'))
     import yaml
     dynamics_family = args.dynamics or args.random_walk
     local_family = args.local_access or args.local_guard
     counter_family = args.counterfactual or args.cross_update or args.predictive_risk
-    residual_family = args.shared_residual or args.residual_audit
+    residual_family = args.shared_residual or args.residual_audit or args.centered_residual
     expert_family = args.model_weights or local_family or counter_family or args.ensemble_schedule or residual_family
     successor = args.refresh or args.attribution or args.innovation or args.coverage or dynamics_family or expert_family
     risk_family = args.innovation or args.coverage or dynamics_family or expert_family
@@ -70,6 +72,8 @@ def main() -> int:
         config_path = SHARED_RESIDUAL_CONFIG
     if args.residual_audit:
         config_path = RESIDUAL_AUDIT_CONFIG
+    if args.centered_residual:
+        config_path = CENTERED_RESIDUAL_CONFIG
     config_bytes = config_path.read_bytes()
     config = yaml.safe_load(config_bytes)
     json.dumps(config, allow_nan=False)  # Reject non-JSON YAML types before any source access.
@@ -97,6 +101,7 @@ def main() -> int:
                 or config['batch_size'] != 128 or config['learning_rate'] != .001 or config['device'] != 'cpu'
                 or config['seeds'] != [2026090801, 2026090802] or config['mask_seed'] != 2026090803
                 or config['train_schedules'] != ['coverage', 'rotation', 'random']))
+            or (args.centered_residual and (config.get('history_centering') is not True or config.get('primary_arm') != 'nonlinear'))
             or (local_family and config.get('coverage_guard', False) is not args.local_guard)
             or (counter_family and (config['probe_stride'] != 32 or config['probe_first_steady_bin'] != 1
                 or config.get('copy_only_control', False) is not args.cross_update
@@ -205,7 +210,7 @@ def main() -> int:
         if hashlib.sha256((ROOT / config['decoder_parent_config']).read_bytes()).hexdigest() != decoder_parent['provenance']['config_sha256']:
             raise ValueError('retained decoder parent configuration changed')
     learned_parent = None
-    if args.residual_audit:
+    if args.residual_audit or args.centered_residual:
         learned_bytes = (ROOT / config['learned_result']).read_bytes()
         if hashlib.sha256(learned_bytes).hexdigest() != config['learned_result_sha256']:
             raise ValueError('retained learned result changed')
@@ -229,10 +234,11 @@ def main() -> int:
         from autorole.data.indoor_spatial_shared_residual import audit_shared_residual
         np.testing.assert_array_equal(train.positions_m, replication.positions_m)
         result = audit_shared_residual(fit_values, replication_values, parent, bridge_parent, learned_parent, config, train.positions_m)
-    elif args.shared_residual:
+    elif args.shared_residual or args.centered_residual:
         from autorole.data.indoor_spatial_shared_residual import run_shared_residual
         np.testing.assert_array_equal(train.positions_m, replication.positions_m)
-        result = run_shared_residual(fit_values, replication_values, parent, bridge_parent, decoder_parent, config, train.positions_m)
+        result = run_shared_residual(fit_values, replication_values, parent, bridge_parent, decoder_parent, config,
+            train.positions_m, learned_parent)
     elif args.ensemble_schedule:
         from autorole.data.indoor_spatial_ensemble_schedule import run_ensemble_schedule
         result = run_ensemble_schedule(fit_values, replication_values, parent, bridge_parent, model_weights_parent, config)
