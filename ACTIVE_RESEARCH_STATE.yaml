@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
 updated_at: "2026-09-08"
 status: ACTIVE
-phase: P1R_SHARED_TEMPORAL_DYNAMICS_PILOT
+phase: P1R_RECEIVED_TEMPORAL_STATE_PILOT
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 94975d6
+head_at_state_update: 96a1438
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,23 +25,23 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: SHARED_TEMPORAL_BAND_WITH_DAILY_PERIOD_DRIFT__TEST_SECOND_ORDER_DYNAMICS
-  evidence_id: autorole-p1r-indoor-spatial-temporal-spectrum-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_temporal_spectrum_v1.json
-  execution_commit: c2a0e7c9b64a6472c2f712020fbab3dd179ce309
-  matrix: Sample00_first177347rawrows;10s_and300s;13nodes_two_channels_20complete_days;2.36317s_CPU1.
+  status: SHARED_AR2_POSITIVE_IDEAL_HISTORY__TEST_RECEIVED_STATE
+  evidence_id: autorole-p1r-indoor-spatial-shared-temporal-pilot-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_shared_temporal_pilot_v1.json
+  execution_commit: 96a143845080e4ef0eb9b52728be8bff83becba2
+  matrix: Sample00_outertrain_only;inner3941fit_1970evaluation300s_rows;1960origins_13nodes_2channels_6horizons_4models;3.31864s_CPU1.
   findings:
-    - Humidity_train_pooled_peak1416.393s_at10s_and300s;median_paircoherence0.979645_0.979176.
-    - Humidity_selected_frequency_eigenfraction0.972592_0.973947;not_fraction_of_total_variance.
-    - Temperature_pooled_peak1630.189s_atbothresolutions;paircoherence0.860430_0.861791;frequency_eigenfraction0.785878_0.784856.
-    - Humidity_allnode_day_peaks1093.671to1963.636s;temperature_two_days_majority_at7200s_searchboundary.
-    - Earlier_coarse_C2negative_all260node_day_cells_perchannel_and_white_Q_R_restrictions_fail;do_not_noise_sweep.
-    - Independent_finite_operator_oracle_confirms_rawRW_averaging_can_change_C1_sign_but_has_Ch_zero_for_h_ge2.
+    - Shared_AR2_primary_T_MSE0.01228293438_vsRW0.01730899544_degC_squared;gain29.03728percent.
+    - Shared_AR2_primary_H_MSE4.056319438_vsRW5.729513212_percentagepoint_squared;gain29.20307percent.
+    - Shared_AR2_vs_shared_AR1_gains_T28.98503_H23.82526percent;all13nodes_and_all7targetdays_positive_bothchannels.
+    - Shared_AR2_still_worse_than_node_AR2_T4.21900_H0.18044percent;do_not_hide_shared_parameter_cost.
+    - Shared_AR2_roots_radius_T0.766945_H0.768382_rank2_unclipped;predeclared_directional_gate_passes_bothchannels.
+    - Full_history_is_available_only_in_this_diagnostic;no_sparse_receiver_or_fullbank_or_role_claim.
   root_cause: >-
-    Native_and_coarse_data_share_temporal_structure_while_day_periods_vary;white_RW_and
-    marginal_variance_adaptation_omit_it. This_motivates_one_shared_second_order_dynamic
-    pilot_not_a_fixed_clock_fit_or_another_fullVAR. Spectrum_is_not_forecast_skill;
-    source_preprocessing_details_and_physical_HVAC_attribution_remain_unverified.
+    Temporal_structure_supports_prediction_with_two_shared_coefficients_perchannel_even
+    though_daily_periods_vary. The_next_missing_link_is_causal_estimation_of_recent_increments
+    from_sparse_received_reports;do_not_feed_hidden_local_history_to_a_global_decoder.
+    Test_augmented_state_with_explicit_processQ_attribution_before_returning_to_role_learning.
   interpretation: >-
     Residual whiteness already failed as a task-quality proxy in the earlier fullVAR test.
     Preserve tiny latent-copy positives and fullbank harm;no global default switch.
@@ -63,37 +63,38 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Shared_increment_AR2_captures_short_period_forecasting_structure_that_RW_and_AR1_miss.
-    smallest_test: Chronological_within_outertrain_multi_horizon_pilot;shared_AR2_vsRW_shared_AR1_and_node_specific_AR2_diagnostic.
-    consequence: Fit_shared_coefficients_only_then_check_stability_and_all_channel_node_horizon_errors;no_order_sweep.
+    hypothesis: Received_only_augmented_AR2_state_retains_the_ideal_history_prediction_gain.
+    smallest_test: Two_retained_pair_rosters_K3_with_frozen_RW_and_strongbank_controls;AR2_at_sameQ_and_train_refittedQ.
+    consequence: No_hidden_recent_increments;maintain_measurement_posterior_recurrence_and_exact_reporter_output_copy.
   - rank: 2
-    hypothesis: Time_varying_period_or_node_phase_makes_one_global_second_order_coefficient_set_inadequate.
-    smallest_test: Compare_same_pilot_node_day_horizon_errors_and_node_specific_AR2_gap;retain_failures_instead_of_frequency_tuning.
-    consequence: Only_adopt_augmented_masked_filter_after_directional_signal;coherence_does_not_imply_zero_phase_or_shared_amplitude.
+    hypothesis: Process_covariance_mismatch_or_sparse_history_loss_erases_temporal_gain.
+    smallest_test: Separate_AR2_with_RW_Q_from_AR2_innovation_refitted_common_Q;same_R_levelP0_roster_and_scaling.
+    consequence: Report_parameter_covariance_and_work_changes;do_not_infer_dynamics_failure_from_mismatched_Q_alone.
   - rank: 3
     hypothesis: Geometry_conditioned_group_structure_may_help_after_model_consistency_is_resolved.
     smallest_test: Choose_groups_from_train_and_geometry_only_then_validate_native_residual_fidelity.
     consequence: Synthetic_correlation_scaffolding_is_not_permanent_role_clusters_or_measured_radio.
 
 current_experiment:
-  id: indoor-spatial-shared-temporal-pilot-v1
-  stage: PREDECLARED__VALIDATED_READY_TO_RUN
-  config: configs/tasks/indoor_spatial_shared_temporal_pilot.yaml
-  hypothesis: Shared_second_order_increment_dynamics_improve_short_horizon_prediction_before_sparse_filter_integration.
-  information_set: Sample00_outer_first_floor_raw_half_only;split_inner_first_two_thirds_raw_before300s_binning;remaining_inner_third_exploratory_evaluation;no_selection_replication_held.
+  id: indoor-spatial-received-temporal-state-v1
+  stage: SOURCEFREE_FILTER_VALIDATED__INTEGRATE_MATCHED_MATRIX
+  hypothesis: Sparse_received_state_can_exploit_shared_AR2_without_own_unreported_values.
+  information_set: Fit_Sample00_outer_first_raw_half_only;consumed_selection_and_Sample01_replication_for_declared_development_runs;no_held.
   mechanism: >-
-    Pooled_OLS_zero_intercept_increment_AR1_AR2_fitted_on_same_innertrain_target_support;
-    RW_and_node_specific_AR2_controls;recursive_horizons1_2_3_4_6_8_with_identical_origins
-    and_no_intermediate_truth;report_unclipped_coefficients_roots_and_full_day_node_errors.
-  primary_metrics: Physical_MSE_and_innertrain_shared_channel_scale_normalized_MSE;all_horizons;primary_equal_horizon2_3_4_6_average.
-  matched_baselines: Same_raw_splits_origins_last3_observed_values;RW_shared_AR1_node_specific_AR2;not_yet_fullbank_masked_comparison.
+    State_pernode_x_d_dprevious;shared_AR2_transition;driving_GQGtranspose;
+    bootstrap_only_x0_with_zero_increment_mean;condition_only_current_selected_x;
+    output_only_reporter_copy;compare_existing_RW_Q_vs_train_AR2innovation_common_Q.
+    Both_AR2_Q_arms_share_levelP0_and_stationary_increment_bootstrap_from_reference_RW_Q;
+    zero_level_increment_crosscovariance_is_an_explicit_initial_prior_not_measured_history.
+  primary_metrics: Matched_fullfield_and_unreported_MSE;channel_node_day_breakdown;paired3day_intervals;fit_state_and_work_accounting.
+  matched_baselines: Original_outputonly_common_RW_and_fullbank_mixture;two_rosters2026090801_02_K3_pairbalanced_wholecycles;no_new_seed_selection.
   decision_criterion: >-
-    Promote_to_masked_augmented_filter_only_if_shared_AR2_stable_and_both_channels_primary
-    MSE_below_RW_and_shared_AR1;otherwise_use_day_node_failure_pattern_to_choose_next_mechanism.
-    This_is_directional_reused_training_evidence_not_a_fresh_validation_or_confirmatory_score.
-  maximum_pilot_cost: CPU1;sourcefree_matching_dimension_pilot_projection60s;fixed_orders1_2_and_horizons;no_sweep.
-  next_step: Implement_minimal_shared_temporal_forecast_helper_config_and_runner_mode_with_boundary_and_closedform_tests.
-  method_boundary: Ideal_local_full_history_diagnostic;received_gaps_and_crossnode_messages_not_yet_evaluated.
+    First_validate_sourcefree_linearGaussian_equivalence_and_RW_reduction_then_cost_pilot.
+    Seek_positive_replication_paired_intervals_vs_RW_both_rosters_and_measure_gap_to_strongbank;
+    only_claim_strongbaseline_superiority_if_direct_comparison_supports_it;retain_channel_failures.
+  maximum_pilot_cost: CPU1;sourcefree512step_matched_matrix_projection180s;two_Q_variants_no_sweep;no_held_opening.
+  next_step: Integrate_train_fits_and_frozen_parent_replay_in_existing_runner;do_not_run_native_until_matrix_config_and_tests_exist.
+  method_boundary: Dense_causal_global_reference;matched_sensing_bytes_not_matched_compute_capacity;report_extra3N_state_work.
   deployment_boundary: Dense_centralized_N13_diagnostic;no_local_int8_radio_energy_or_role_necessity_claim.
 
 source_boundaries:
@@ -106,6 +107,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-shared-temporal-pilot-v1-20260908
   - autorole-p1r-indoor-spatial-temporal-spectrum-v1-20260908
   - autorole-p1r-indoor-spatial-noise-moments-v1-20260908
   - autorole-p1r-indoor-spatial-received-innovation-calibration-v1-20260908
@@ -123,13 +125,13 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
-  focused_experiment_checks: 62passed_in9.71s_before_shared_temporal_pilot;recursive_forecast_raw_split_cost_abort_daily_accounting_and_index_hygiene;compile_OK.
-  evidence_integrity: 405records_353config_identifiers_761local_artifacts;fresh_index_and_hygiene_checks_passed.
+  focused_experiment_checks: 62passed_in9.71s_before_native_pilot;fresh73passed_in8.45s_after_received_filter_fix;original0_vs2.125_regression_now_passes;compile_OK.
+  evidence_integrity: 406records_354config_identifiers_762local_artifacts;fresh_index_test_passed.
   innovation_checks: 81passed_in6.38s;optional_diagnostics_leave_base_Q_innovation_mask_bitwise_identical_all4modes;closedform_NIS_and_lag_support_verified.
   provenance_gap: Weekly_collection_found3_Aug31_historical_configs_unrecoverable_in_reachable_Git;raw_results_preserved;config_count_is_not_recovery_proof.
   latent_copy_checks: 59passed_in8.92s;independent_two_node_posterior_oracle_received_only_prefix_reporter_exactness_and_legacy_controls.
-  observed_fix: Root_negative_rho_nonperfect_variance_test_exposed_sqrt_square_roundoff;projection_now_restores_diagonal_exactly.
-  design_review: Exact_exchangeable_projection_avoids_rank_ties_and_quality_selected_rank;parent_controls_must_replay.
+  observed_fix: Before_native_use_root_regression_found_new_filter_unreported_output0_vs_posterior2.125;fixed_fullfield_output_and_added_received_dependence_test.
+  design_review: Batch_two_step_jointGaussian_oracle_hidden_value_prefix_partial_node_permutation_RW_equivalence_and_stationary_increment_YuleWalker_checks_pass.
   researchops: Native_skill_workflow_and_hardware_boundaries_preserved;harness_checkpoint_committed06fc282.
 
 deferred_visual_demo:
@@ -141,6 +143,8 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Commit then run OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_received_covariance.py --shared-temporal-pilot --allow-source-check.
+  Validate src/autorole/data/indoor_spatial_temporal_state.py against independent joint Gaussian
+  conditioning, hidden sentinel and RW reduction tests. Then implement train-only AR2/Q fitting,
+  shared bootstrap covariance and same-roster RW/fullbank replay using existing evaluator;
+  record exact pilot configuration before any native masked execution.
   Do_not_open_Sample02-05_or_EPA2024;do_not_refit_on_consumed_replication_or_switch_global_decoder.

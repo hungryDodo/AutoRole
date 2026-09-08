@@ -85,6 +85,7 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_aggregation_oracle.py \
 	tests/test_indoor_spatial_temporal_spectrum.py \
 	tests/test_indoor_spatial_shared_temporal.py \
+	tests/test_indoor_spatial_temporal_state.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
 	tests/test_indoor_spatial_patterns_active_roles.py \

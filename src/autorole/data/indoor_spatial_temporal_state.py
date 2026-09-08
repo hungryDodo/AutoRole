@@ -1,0 +1,178 @@
+"""Received-only augmented AR2 increment state replay.
+
+This is a source-free filtering instrument for a later masked pilot.  It has no
+fitting path and deliberately reads a value after bootstrap only when that node
+is selected as a reporter at that step.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+
+def _require_psd(matrix: np.ndarray, shape: tuple[int, int], name: str) -> np.ndarray:
+    value = np.asarray(matrix, dtype=np.float64)
+    if value.shape != shape or not np.isfinite(value).all() or not np.allclose(value, value.T, rtol=0.0, atol=1e-12):
+        raise ValueError(f"{name} must be a finite symmetric matrix with shape {shape}")
+    try:
+        minimum = float(np.linalg.eigvalsh(value).min())
+    except np.linalg.LinAlgError as exc:
+        raise ValueError(f"{name} eigendecomposition failed") from exc
+    if minimum < -1e-10:
+        raise ValueError(f"{name} must be positive semidefinite")
+    return value
+
+
+def _validate_actions(actions: np.ndarray, steps: int, nodes: int) -> np.ndarray:
+    action_array = np.asarray(actions)
+    if (action_array.ndim != 2 or action_array.shape[0] != steps
+            or np.issubdtype(action_array.dtype, np.bool_) or not np.issubdtype(action_array.dtype, np.integer)):
+        raise ValueError("actions must be an integer [time - 1, reporters] array")
+    if action_array.size and (np.any(action_array < 0) or np.any(action_array >= nodes)):
+        raise ValueError("action node index is out of bounds")
+    if any(len(np.unique(row)) != len(row) for row in action_array):
+        raise ValueError("each action row must select distinct nodes")
+    return action_array.astype(np.intp, copy=False)
+
+
+def _root_diagnostics(coefficients: np.ndarray) -> dict:
+    roots = np.linalg.eigvals(np.array([[coefficients[0], coefficients[1]], [1.0, 0.0]], dtype=np.float64))
+    radius = np.abs(roots)
+    return {"real": roots.real.tolist(), "imag": roots.imag.tolist(), "radius": radius.tolist(),
+            "spectral_radius": float(radius.max()), "stable": bool(np.all(radius < 1.0))}
+
+
+def initial_temporal_covariance(level_covariance, increment_covariance, coefficients):
+    """Independent level / stationary-increment bootstrap prior, not true history.
+
+    Supply the same reference increment covariance for process-Q attribution
+    arms so their initial uncertainty is identical. The two-dimensional unit
+    driving-noise Lyapunov solution is shared across all nodes.
+    """
+    level = np.asarray(level_covariance, dtype=float)
+    if level.ndim != 2 or level.shape[0] < 1:
+        raise ValueError('invalid level covariance')
+    nodes = level.shape[0]
+    level = _require_psd(level, (nodes, nodes), 'level_covariance')
+    q = _require_psd(increment_covariance, (nodes, nodes), 'increment_covariance')
+    coefficients = np.asarray(coefficients, dtype=float)
+    if coefficients.shape != (2,) or not np.isfinite(coefficients).all():
+        raise ValueError('invalid bootstrap coefficients')
+    if not _root_diagnostics(coefficients)['stable']:
+        raise ValueError('stationary increment bootstrap requires stable coefficients')
+    a = np.array([[coefficients[0], coefficients[1]], [1., 0.]])
+    unit = np.linalg.solve(np.eye(4) - np.kron(a, a), np.array([1., 0., 0., 0.])).reshape(2, 2)
+    unit = (unit + unit.T) * .5
+    covariance = np.zeros((3 * nodes, 3 * nodes))
+    covariance[:nodes, :nodes] = level
+    covariance[nodes:, nodes:] = np.kron(unit, q)
+    return _require_psd(covariance, covariance.shape, 'augmented_bootstrap_covariance')
+
+
+def replay_temporal_state(
+    values: np.ndarray,
+    actions: np.ndarray,
+    coefficients: np.ndarray,
+    process_covariance: np.ndarray,
+    initial_covariance: np.ndarray,
+    measurement_variance: np.ndarray,
+) -> dict:
+    """Replay an augmented linear-Gaussian filter conditioned on received reports.
+
+    State order is ``[x, d, previous_d]``.  ``base`` is the posterior level
+    reconstruction with selected entries overwritten by their exact reports; it
+    never feeds the recurrence.
+    """
+    source = np.asarray(values, dtype=np.float64)
+    if source.ndim != 2 or source.shape[0] < 2 or source.shape[1] < 1:
+        raise ValueError("values must be a [time, node] array with at least two rows")
+    steps, nodes = source.shape[0] - 1, source.shape[1]
+    if not np.isfinite(source[0]).all():
+        raise ValueError("bootstrap values must be finite")
+    selected = _validate_actions(actions, steps, nodes)
+    coefficients = np.asarray(coefficients, dtype=np.float64)
+    if coefficients.shape != (2,) or not np.isfinite(coefficients).all():
+        raise ValueError("coefficients must be two finite values")
+    process = _require_psd(process_covariance, (nodes, nodes), "process_covariance")
+    covariance = _require_psd(initial_covariance, (3 * nodes, 3 * nodes), "initial_covariance").copy()
+    measurement = np.asarray(measurement_variance, dtype=np.float64)
+    if measurement.shape != (nodes,) or not np.isfinite(measurement).all() or np.any(measurement <= 0.0):
+        raise ValueError("measurement_variance must be finite and strictly positive per node")
+
+    identity = np.eye(nodes)
+    zeros = np.zeros((nodes, nodes))
+    a1, a2 = coefficients
+    transition = np.block([[identity, a1 * identity, a2 * identity],
+                           [zeros, a1 * identity, a2 * identity],
+                           [zeros, identity, zeros]])
+    driving = np.vstack((identity, identity, np.zeros((nodes, nodes))))
+    driving_covariance = driving @ process @ driving.T
+    state = np.concatenate((source[0], np.zeros(nodes), np.zeros(nodes)))
+    base = np.zeros((steps, nodes), dtype=np.float64)
+    report_mask = np.zeros((steps, nodes), dtype=bool)
+    innovations = np.zeros((steps, nodes), dtype=np.float64)
+    state_identity = np.eye(3 * nodes)
+    solve_count = 0
+
+    for step, reporters in enumerate(selected):
+        with np.errstate(over="raise", invalid="raise"):
+            try:
+                predicted_state = transition @ state
+                predicted_covariance = transition @ covariance @ transition.T + driving_covariance
+            except FloatingPointError as exc:
+                raise ValueError("state prediction overflowed") from exc
+        predicted_covariance = (predicted_covariance + predicted_covariance.T) * 0.5
+        if not np.isfinite(predicted_state).all() or not np.isfinite(predicted_covariance).all():
+            raise ValueError("state prediction was non-finite")
+        if len(reporters):
+            observation = source[step + 1, reporters]
+            if not np.isfinite(observation).all():
+                raise ValueError("selected reporter value must be finite")
+            innovation = observation - predicted_state[reporters]
+            cross_covariance = predicted_covariance[:, reporters]
+            innovation_covariance = predicted_covariance[np.ix_(reporters, reporters)] + np.diag(measurement[reporters])
+            try:
+                gain = np.linalg.solve(innovation_covariance, cross_covariance.T).T
+            except np.linalg.LinAlgError as exc:
+                raise ValueError("selected innovation covariance solve failed") from exc
+            if not np.isfinite(gain).all():
+                raise ValueError("selected innovation gain was non-finite")
+            state = predicted_state + gain @ innovation
+            observation_matrix = np.zeros((len(reporters), 3 * nodes))
+            observation_matrix[np.arange(len(reporters)), reporters] = 1.0
+            residual_map = state_identity - gain @ observation_matrix
+            covariance = residual_map @ predicted_covariance @ residual_map.T + gain @ np.diag(measurement[reporters]) @ gain.T
+            report_mask[step, reporters] = True
+            innovations[step, reporters] = innovation
+            solve_count += 1
+        else:
+            state, covariance = predicted_state, predicted_covariance
+        covariance = (covariance + covariance.T) * 0.5
+        if not np.isfinite(state).all() or not np.isfinite(covariance).all():
+            raise ValueError("state update was non-finite")
+        try:
+            if float(np.linalg.eigvalsh(covariance).min()) < -1e-8:
+                raise ValueError("state update covariance was not positive semidefinite")
+        except np.linalg.LinAlgError as exc:
+            raise ValueError("state update covariance eigendecomposition failed") from exc
+        base[step] = state[:nodes]
+        if len(reporters):
+            base[step, reporters] = observation
+
+    return {
+        "base": base, "report_mask": report_mask, "preassim_innovations": innovations,
+        "final_state": state, "final_covariance": covariance,
+        "transition": transition, "driving_matrix": driving, "driving_covariance": driving_covariance,
+        "coefficient_roots": _root_diagnostics(coefficients),
+        "work": {"steps": int(steps), "state_dimension": int(3 * nodes), "reporters_per_step": int(selected.shape[1]),
+                 "state_transition_vector_multiplications": int(steps),
+                 "covariance_transition_sandwich_multiplications": int(steps),
+                 "selected_innovation_solves": int(solve_count),
+                 "joseph_covariance_sandwiches": int(solve_count),
+                 "posterior_covariance_psd_eigendecompositions": int(steps), "mcu_cost_claim": False},
+        "claims": {"received_only": True, "hidden_values_used_after_bootstrap": False,
+                   "parameter_fitting": False, "deployment_algorithm": False, "evidence_claim": False},
+    }
+
+
+__all__ = ("replay_temporal_state", "initial_temporal_covariance")
