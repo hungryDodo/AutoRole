@@ -8,7 +8,7 @@ from run_indoor_local_window_opportunity import main as run
 from run_indoor_spatial_received_covariance import _sha
 from autorole.data.conditional_trajectory import ReceivedGaussianPrior, fit_training_dynamics, sample_prior_trajectories
 from autorole.data.local_receipt_history import LocalReceiptHistory
-from autorole.data.persistent_reporting import persistent_losses
+from autorole.data.persistent_reporting import persistent_losses, persistent_draw_losses
 
 CONFIG = ROOT/'configs/tasks/indoor_predictive_assignment.yaml'
 
@@ -36,6 +36,12 @@ def forecast(beliefs,fits,step,horizon,draws,seed):
     return np.stack(channels,axis=-1)
 
 
+def nested_forecast(beliefs,fits,step,horizon,draws,seed):
+    if not isinstance(draws,int) or draws<4 or draws%4:raise ValueError('four-draw chunks required')
+    chunks=[forecast(beliefs,fits,step,horizon,4,seed+104729*i) for i in range(draws//4)]
+    return np.concatenate([chunks[0]]+[x[1:] for x in chunks[1:]],axis=0)
+
+
 def panel(values,mesh,models,cfg,tc,pc):
     import torch
     from autorole.data.local_set_decoder import snapshot_batch
@@ -45,6 +51,9 @@ def panel(values,mesh,models,cfg,tc,pc):
     if min(starts)<cut:raise ValueError('planning precedes dynamics fit boundary')
     fits=[fit_training_dynamics(values[:cut,:,c]) for c in range(2)]
     saved=json.loads((ROOT/cfg['label_parent']).read_text())['result']['panels'] if native else None
+    old=(json.loads((ROOT/cfg['prefix_parent']).read_text())['result']['panels']
+         if native and cfg.get('batched') else None)
+    if old is not None and fits!=old['fits']:raise ValueError('prefix dynamics fit changed')
     graph=np.array([[s!=r and s in mesh.nodes_within_hops(r,1) for s in range(13)] for r in range(13)],bool)
     result={};budget=dict(credit_period=13,credit_refill=3,credit_capacity=tc['credit_capacity'])
     for seed in pc['roster_seeds']:
@@ -55,20 +64,35 @@ def panel(values,mesh,models,cfg,tc,pc):
                 'process_covariance','measurement_variance')}) for f in fits]
             for step in range(max(starts)+1):
                 if step in starts:
-                    paths=forecast(beliefs,fits,step,cfg['horizon'],cfg['draws'],cfg['seed']+step)
+                    sample=nested_forecast if cfg.get('batched') else forecast
+                    paths=sample(beliefs,fits,step,cfg['horizon'],cfg['draws'],cfg['seed']+step)
                     # Shared physical future paths for every candidate AND decoder.
                     for name,model in models.items():
                         if '_peer_' not in name:continue
                         def predict(rows):
                             with torch.no_grad():return model(snapshot_batch(rows,2,12))[0].numpy()
-                        scores=[]
-                        for path in paths:
-                            pairs,valid,losses=persistent_losses(histories,step,path,actions,graph,predict,
+                        if cfg.get('batched'):
+                            pairs,valid,losses=persistent_draw_losses(histories,step,paths,actions,graph,predict,
                                 assignment_steps=cfg['assignment_steps'],**budget)
                             if not all(valid):raise ValueError('pilot expects all candidate plans feasible')
-                            scores.append([float(x.mean()) for x in losses])
+                            scores=[[float(x.mean()) for x in draw] for draw in losses]
+                        else:
+                            scores=[]
+                            for path in paths:
+                                pairs,valid,losses=persistent_losses(histories,step,path,actions,graph,predict,
+                                    assignment_steps=cfg['assignment_steps'],**budget)
+                                if not all(valid):raise ValueError('pilot expects all candidate plans feasible')
+                                scores.append([float(x.mean()) for x in losses])
                         choices=[int(np.argmin(scores[0])),int(np.argmin(np.mean(scores[1:],axis=0)))]
                         key=f'{seed}_{arm}_{name}'
+                        prefixes={str(n):int(np.argmin(np.mean(scores[1:1+n],axis=0)))
+                                  for n in cfg.get('prefix_draws',[]) }
+                        if old is not None:
+                            prior=next(r for r in old['windows'][key] if r['step']==step)
+                            np.testing.assert_array_equal(paths[:5],prior['forecast_paths'])
+                            np.testing.assert_allclose(scores[:5],prior['scores'],rtol=2e-6,atol=2e-6)
+                            if choices[0]!=prior['choices'][0] or prefixes['4']!=prior['choices'][1]:
+                                raise ValueError('batch changed original action choices')
                         if native:
                             parent=saved[key];row=next(r for r in parent['samples'] if r['step']==step)
                             if row['pairs']!=[list(p) if p else None for p in pairs]:raise ValueError('candidate mapping changed')
@@ -83,6 +107,9 @@ def panel(values,mesh,models,cfg,tc,pc):
                         result.setdefault(key,[]).append(dict(step=step,pairs=pairs,scores=scores,choices=choices,
                             actual_losses=actual,retain=actual[0],fixed=actual[fixed],oracle=min(actual),
                             selected_losses=[actual[i] for i in choices],forecast_paths=paths.tolist()))
+                        if prefixes:
+                            result[key][-1].update(prefix_choices=prefixes,
+                                prefix_losses={n:actual[i] for n,i in prefixes.items()})
                 selected=np.flatnonzero(actions[step])
                 for c,belief in enumerate(beliefs):belief.advance_receipts(step,selected,values[step,selected,c])
                 for n,h in enumerate(histories):

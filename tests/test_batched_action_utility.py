@@ -59,3 +59,20 @@ def test_persistent_batch_preserves_infeasible_candidates_and_scalar_values():
         for x,y in zip(actual,expected):
             if x is None:assert y is None
             else:np.testing.assert_array_equal(x,y)
+
+
+def test_nested_forecasts_preserve_original_draw_prefix(monkeypatch):
+    from pathlib import Path
+    from autorole.data.conditional_trajectory import ReceivedGaussianPrior,fit_training_dynamics
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_predictive_assignment import forecast,nested_forecast
+    from run_indoor_predictive_convergence import main
+    assert main([])==0
+    fit=fit_training_dynamics(np.random.default_rng(2).normal(size=(20,2)))
+    b=ReceivedGaussianPrior(**{k:fit[k] for k in ('mean','covariance','transition','process_covariance','measurement_variance')})
+    original=forecast([b],[fit],0,3,4,5)
+    eight=nested_forecast([b],[fit],0,3,8,5)
+    sixteen=nested_forecast([b],[fit],0,3,16,5)
+    np.testing.assert_array_equal(original,eight[:5])
+    np.testing.assert_array_equal(eight,sixteen[:9])
+    with pytest.raises(ValueError):nested_forecast([b],[fit],0,3,7,5)

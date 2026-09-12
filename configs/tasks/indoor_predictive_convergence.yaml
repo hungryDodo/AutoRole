@@ -1,0 +1,14 @@
+schema: autorole.indoor_predictive_convergence.v1
+id: indoor_predictive_convergence_v1
+draws: 16
+prefix_draws: [4, 8, 16]
+batched: true
+maximum_projection_seconds: 360
+completion_status: PREDICTIVE_CONVERGENCE_COMPLETE
+output_json: outputs/p1r_indoor/indoor_predictive_convergence_v1.json
+prefix_parent: outputs/p1r_indoor/indoor_predictive_assignment_v1.json
+prefix_parent_sha256: 5a19c7e7249ba59344edbf6708c7d26d1efcc9c4b83f19eb7c37bc0d8fb1b09a
+hypothesis: The four-draw planner failure may reflect unstable integration rather than model mismatch alone.
+design: Inherit453 task,traincut495,calwindows547/599,17actions,26assignment52evaluation andtwo rosters/arms/decoders. Append fixed4draw chunks with seed increment104729;firstchunk identical453. Recompute mean plus16paths in a batch;assert old5paths exact,old5scores allclose2e-6,oldmeanand4draw choices exact. Report all nested4/8/16 choices and actuallosses,not best sample count. Check8vs16action disagreement and paired-score gap dispersion descriptively,not a confidence guarantee with selected contenders.
+decision: Sampling stability requires8vs16 agreement across all16decisions before strong model-failure attribution;positive quality still requires16draw beating retain/fixed all8panels. No assumption16draw is sufficient;unstable result prompts bounded variance-reduction/calibration diagnosis,not bestseed search.
+budget: OneCPU projectedcap360seconds derived from453runtime140seconds and sourcefree batchspeedup1.39 with3.4times drawcount;sourcefree probe required. No GPU/hardware,newheld,decodertraining,policyupdate or openended sampling.
