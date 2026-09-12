@@ -95,3 +95,22 @@ def test_cost_refusal_never_opens_native_data(monkeypatch, tmp_path):
     result = json.loads((tmp_path / 'refusal.json').read_text())['result']
     assert result['status'] == 'SOURCEFREE_COST_EXCEEDED'
     assert not result['native_evaluation_executed']
+
+
+def test_training_audit_uses_exact_loss_positions_not_burnin(monkeypatch):
+    _runner(monkeypatch)
+    import audit_local_student_training as audit
+    labels = np.arange(8 * 2 * 2, dtype=np.float32).reshape(8, 2, 2)
+    hold = np.zeros_like(labels)
+    starts = np.array([[0, 2], [1, 3]])
+    observers = np.array([[0, 1], [1, 0]])
+    actual = audit.window_hold_risk(hold, labels, starts, observers, 2, 2)
+    expected = np.array([
+        [(sum(float(labels[t + o, n, c]) ** 2
+              for t, n in zip(times, nodes) for o in (2, 3)) / 4)
+         for c in range(2)] for times, nodes in zip(starts, observers)])
+    np.testing.assert_array_equal(actual, expected)
+    with pytest.raises(ValueError):
+        audit.window_hold_risk(hold, labels, starts + 8, observers, 2, 2)
+    with pytest.raises(ValueError):
+        audit.window_hold_risk(hold[:, :, :1], labels, starts, observers, 2, 2)
