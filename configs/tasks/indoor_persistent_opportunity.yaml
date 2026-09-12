@@ -1,0 +1,19 @@
+schema: autorole.indoor_persistent_opportunity.v1
+id: indoor_persistent_opportunity_v1
+segment_start: 0
+segment_steps: 859
+cycles: [1, 3, 5, 7, 21, 23, 25, 27]
+sourcefree_cycles: [1]
+sourcefree_geometry: retained_parent
+horizon: 26
+fit_cycles: [1, 3, 5, 7]
+arms: [static_pair, periodic_staggered]
+maximum_projection_seconds: 180
+completion_status: PERSISTENT_BLOCK_OFFLINE_OPPORTUNITY_COMPLETE
+output_json: outputs/p1r_indoor/indoor_persistent_opportunity_v1.json
+hypothesis: Persistent26step neighbor responsibility has task-quality opportunity beyond a train-selected fixed transfer, under original per-node credit budgets.
+design: Eight disjoint blocks start1+26cycle;four fit andfour calibration. Baseline plus16directed mutual equal-fanout transfers. All later actions outsideblock fixed;full859step feasibility. Two rosters two static arms two frozen peer decoders. Fit one fixedpair per arm/roster using average both decoder losses on four training windows;infeasible assignments fall back to baseline for fixedrule. Report all candidates, raw horizon losses and all calibration comparisons.
+decision: If calibration illegal blockoracle improves both retain and trainselected fixedrule by at least1percent in all8panels, develop causal slow assignment reference. Otherwise diagnose scarcity, static saturation and split dependence. No deployable gain claim from oracle.
+information: NativeLAB1geometry and idealonehop;only paid own and received observations enter decoder histories;currentfuture truth used exclusively for offline action evaluation. Frozen decoder normalization and weights, no fitting except fixedrule selection.
+budget: Reportcost13_refill3_eachstep_capacity123;unchanged sense/report/receipt counts;bootstrap ownonly;switching and negotiation not matched. Each candidate branches independently from baseline;successive repeated assignments may not be feasible and must be evaluated separately.
+boundary: ConsumedSample00training0to858 only;not fresh confirmation or continuous rollout;no role necessity,energy,sleep,density or radio claim. Existing170+sources not reloaded. Costprobe first before native, no held opening.

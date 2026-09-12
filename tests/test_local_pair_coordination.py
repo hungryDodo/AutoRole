@@ -190,3 +190,32 @@ def test_persistent_budget_matches_existing_per_node_credit_engine():
             audit=reporting_budget_audit(a,**budget)
             assert audit['per_node_feasible']==report_schedule_feasible(a,**budget)
             if audit['per_node_feasible']:assert audit['pooled_feasible']
+def test_persistent_horizon_quality_keeps_original_history_and_budget_boundary():
+    import numpy as np
+    from autorole.data.persistent_reporting import persistent_losses
+    from autorole.data.local_receipt_history import LocalReceiptHistory
+    graph=~np.eye(2,dtype=bool);base=np.zeros((7,2),bool);base[0]=True
+    for t in range(1,7):base[t,t%2]=True
+    histories=[LocalReceiptHistory(1,1) for _ in range(2)]
+    for h in histories:h.advance(0,[0.],[])
+    values=np.zeros((6,2,1));values[:,1,0]=np.arange(1,7)
+    def predict(rows):return np.array([r.own_current_value if r.own_current_known else r.own_prior_value for r in rows])
+    pairs,valid,loss=persistent_losses(histories,1,values,base,graph,predict,
+        credit_period=1,credit_refill=1,credit_capacity=1)
+    assert all(valid) and pairs==[None,(0,1),(1,0)]
+    assert loss[0].mean()==.25 and loss[1].mean()==0
+    assert loss[2].mean()>loss[0].mean()
+    for h in histories:np.testing.assert_array_equal(h.decision_view(1).own_value,[0.])
+
+
+def test_persistent_static_choice_uses_training_blocks_only(monkeypatch):
+    from pathlib import Path
+    from copy import deepcopy
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_persistent_opportunity import main,summarize
+    assert main([])==0
+    p={f'one_direct_{seed}':dict(samples=[dict(step=c*26+1,cycle=c,means=[1.,.5] if c==1 else [.1,10.],
+        feasible=[True,True]) for c in (1,21)]) for seed in (1,2)}
+    out=summarize(deepcopy(p),[1]);assert all(x['static_choice']==1 for x in out.values())
+    for x in p.values():x['samples'][1]['means']=[100.,0.]
+    other=summarize(p,[1]);assert all(x['static_choice']==1 for x in other.values())

@@ -42,3 +42,25 @@ def reporting_budget_audit(actions, *, credit_period, credit_refill, credit_capa
         first_node_failure=first_node_failure,first_pool_failure=first_pool_failure,
         minimum_per_node_credits=minimum,minimum_pool_credits=pool_min,
         reports_per_node=a.sum(0).tolist())
+
+
+def persistent_losses(histories, step, values, full_actions, adjacency, predict, **budget):
+    """Independent offline block branches; future labels never choose an action."""
+    from .local_action_utility import _schedule_losses, report_schedule_feasible
+    v,a,g=map(np.asarray,(values,full_actions,adjacency))
+    if v.ndim!=3 or not v.size or not np.isfinite(v).all() or a.shape[1:]!=v.shape[1:2]:
+        raise ValueError('finite time/node/channel labels and matching schedule required')
+    if not isinstance(step,Integral) or isinstance(step,(bool,np.bool_)) or not 1<=step<step+len(v)<=len(a):
+        raise ValueError('invalid block interval')
+    if len(histories)!=v.shape[1] or not callable(predict):raise ValueError('invalid decoder history')
+    for h in histories:h.decision_view(step)
+    # Validate the graph even when it has no eligible pair.
+    n=v.shape[1]
+    if g.shape!=(n,n) or g.dtype!=bool or np.diag(g).any():raise ValueError('invalid graph')
+    pairs=[None]+[(i,j) for i in range(n) for j in range(n) if i!=j and g[i,j] and g[j,i] and g[:,i].sum()==g[:,j].sum()]
+    branches=[a.copy()]+[transfer_reporting(a,g,i,j,step,step+len(v)) for i,j in pairs[1:]]
+    feasible=[report_schedule_feasible(b,**budget) for b in branches]
+    if not feasible[0]:raise ValueError('baseline full schedule infeasible')
+    losses=[_schedule_losses(histories,step,v,b[step:step+len(v)],g,predict) if ok else None
+            for b,ok in zip(branches,feasible)]
+    return pairs,feasible,losses
