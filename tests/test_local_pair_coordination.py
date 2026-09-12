@@ -233,3 +233,16 @@ def test_sequential_guard_keeps_spent_credits_and_rejects_second_block():
     assert not ok and reporting_budget_audit(safe,**budget)['per_node_feasible']
     np.testing.assert_array_equal(safe,first)
     np.testing.assert_array_equal(first[:27],base[:27])
+def test_value_blind_rotation_does_not_read_calibration_losses(monkeypatch):
+    from pathlib import Path
+    from copy import deepcopy
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_persistent_replay import request_pairs,main
+    assert main([])==0
+    parent=dict(static_choice=1,samples=[dict(step=27,pairs=[None,[0,1],[1,0]],feasible=[True]*3,means=[1.,2.,0.])],
+                calibration=[dict(step=27)])
+    before=request_pairs(parent,'alternating_pair',4)
+    changed=deepcopy(parent);changed['samples'][0]['means']=[99.,-99.,99.]
+    assert before==request_pairs(changed,'alternating_pair',4)==[[0,1],[1,0],[0,1],[1,0]]
+    assert request_pairs(parent,'illegal_requests',1)==[[1,0]]
+    assert request_pairs(changed,'illegal_requests',1)==[[0,1]]

@@ -1,0 +1,20 @@
+schema: autorole.indoor_persistent_replay.v1
+id: indoor_persistent_replay_v1
+segment_start: 0
+segment_steps: 859
+cycles: [21, 23, 25, 27]
+sourcefree_cycles: [1]
+sourcefree_geometry: retained_parent
+sourcefree_to_native_multiplier: 2.045238095238095
+arms: [static_pair, periodic_staggered]
+methods: [retain, guarded_fixed, alternating_pair, illegal_requests]
+request_parent: outputs/p1r_indoor/indoor_persistent_opportunity_v1.json
+request_parent_sha256: 0ffb5b2178d27d5c04042c30b393eb2fbdaccdb5024f5f6aa78cd18f544f07a3
+maximum_projection_seconds: 180
+completion_status: PERSISTENT_CONTINUOUS_REPLAY_COMPLETE
+output_json: outputs/p1r_indoor/indoor_persistent_replay_v1.json
+hypothesis: Persistent opportunity survives continuous causal decoder history and credit constraints beyond fixed or value-blind alternating responsibility.
+design: Reuse447 trainselected fixedpair and stored illegal oracle requests;never reuse old quality scores. Alternate that fixedpair direction on successive assignment blocks as a value-blind control;all requests use accumulated-prefix credit guard. Replay full859steps frombootstrap for each arm/method/roster/frozen decoder. Primary fullfieldMSE from547through858 includes gaps and tail;secondary assigned104steps and postassignmenttail729through858. All32trajectories retained.
+decision: Illegalrequest replay must beat retain,guardedfixed and alternating in all8panels before investing in causal imitation;otherwise diagnose history interaction,tail error or simple rotation confounding. It is an achievable budgeted offline request sequence,not a causal oracle or deployable policy.
+budget: Originalreportcost13_refill3_eachstep_cap123;fixed report/receipt counts;alllisten idealonehop;record actual switches and logical bytes. Protocol negotiation,energy and modeldecision compute not included;do not claim matched total deployment cost.
+boundary: ConsumedSample00training only;447trainlabel selection and decoder training overlap unchanged;no new fit or heldopening. Alternation is predetermined control,not learned slow roles. Sourcefree105step probe uses first request solely for cost,scaled859/105;not scientific evidence.
