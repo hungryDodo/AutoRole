@@ -65,6 +65,27 @@ def test_cost_projection_counts_two_roster_pilot_once(monkeypatch):
     assert runner._projected_seconds(104.0, {'selection': 5911, 'replication': 15563}, 105) == pytest.approx(5902 + 15548)
 
 
+def test_partial_block_interval_weights_actual_cells_and_preserves_failures(monkeypatch):
+    runner = _runner(monkeypatch)
+    config = {'day_block_steps': 3, 'block_days': [1], 'bootstrap_samples': 100,
+              'bootstrap_seed': 17}
+    reference = np.full((7, 2, 1), 10.)
+    candidate = reference.copy()
+    candidate[:, 0, 0] -= np.arange(7)
+    candidate[:, 1, 0] += 1  # One node loses despite a positive pooled effect.
+    paired = runner._paired(reference, candidate, ['x'], config)['pooled']['1']
+    difference = (reference - candidate)[:, :, 0]
+    sums = np.array([difference[:3].sum(), difference[3:6].sum(), difference[6:].sum()])
+    counts = np.array([6, 6, 2])
+    draws = np.random.default_rng(17).integers(3, size=(100, 3))
+    expected = sums[draws].sum(axis=1) / counts[draws].sum(axis=1)
+    np.testing.assert_allclose(paired['absolute_95_interval'], np.quantile(expected, [.025, .975]))
+    assert paired['absolute_mse_improvement'] == pytest.approx(difference.mean())
+    assert paired['block_counts'] == counts.tolist()
+    failures = runner._failure_rows(reference, candidate, ['x'])
+    assert [row['candidate_worse'] for row in failures] == [False, True]
+
+
 def test_v2_primitives_preserve_global_bank_and_fullq_references_sourcefree(monkeypatch):
     from autorole.data.indoor_spatial_finitehop import geometry_connected_radius, replay_finitehop_bank, replay_finitehop_teacher
     from autorole.data.indoor_spatial_pair_observation import _trimmed_pair_schedule
