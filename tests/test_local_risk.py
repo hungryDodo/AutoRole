@@ -85,6 +85,45 @@ def test_history_contexts_node_permutation_and_unknown_zero_mask():
     with pytest.raises(ValueError):window_contexts(values,actions,graph,[dict(step=4,actor=0)])
 
 
+def test_history_set_model_permutation_mask_and_parameter_count():
+    import torch
+    from autorole.data.local_history_model import HistorySetRegressor
+    torch.manual_seed(4);model=HistorySetRegressor().eval()
+    h=torch.zeros(2,3,26,3);h[:,0,:,2]=1;h[:,0,:,0]=1
+    actor=torch.tensor([[1,0,0],[0,1,0]],dtype=torch.bool)
+    graph=torch.tensor([[0,1,0],[1,0,1]],dtype=torch.bool);w=torch.tensor([2.,3.])
+    first=model(h,actor,graph,w);p=[2,0,1]
+    torch.testing.assert_close(first,model(h[:,p],actor[:,p],graph[:,p],w))
+    changed=h.clone();changed[:,1:,:,:2]=1000
+    torch.testing.assert_close(first,model(changed,actor,graph,w),rtol=0,atol=0)
+    assert sum(p.numel() for p in model.parameters())==4770
+
+
+def test_history_fit_masks_illegal_targets_and_is_reproducible():
+    from autorole.data.local_history_model import fit_history_model,predict_history
+    rng=np.random.default_rng(8);h=rng.normal(size=(12,3,26,3));h[:,:,:,2]=1
+    actor=np.tile([True,False,False],(12,1));graph=np.tile([False,True,False],(12,1))
+    w=np.tile([1,2,3],4);y=rng.normal(size=(12,2))
+    model,norm=fit_history_model(h,actor,graph,w,y,seed=1,updates=5,batch_size=12)
+    modified=y.copy();modified[w==1]=999;modified[w==2,1]=-999
+    other,norm2=fit_history_model(h,actor,graph,w,modified,seed=1,updates=5,batch_size=12)
+    assert norm==norm2
+    np.testing.assert_array_equal(predict_history(model,norm,h,actor,graph,w),
+                                  predict_history(other,norm2,h,actor,graph,w))
+    assert norm['offset_support']==[8,4] and len(norm['losses'])==5
+
+
+def test_history_training_learns_sourcefree_signed_local_signal():
+    from autorole.data.local_history_model import fit_history_model,predict_history
+    x=np.linspace(-2,2,64);h=np.zeros((64,1,26,3));h[:,:,:,2]=1;h[:,0,-1,0]=x
+    actor=np.ones((64,1),bool);graph=np.zeros((64,1),bool);w=np.full(64,3)
+    y=np.c_[x,-x]
+    model,norm=fit_history_model(h,actor,graph,w,y,seed=3,updates=100,batch_size=64)
+    prediction=predict_history(model,norm,h,actor,graph,w)
+    assert np.mean((prediction-y)**2)<.1*np.var(y)
+    assert len(norm['losses'])==100
+
+
 def test_ridge_fit_is_training_only_and_scores_are_finite():
     from autorole.data.local_risk import fit_risk
     x = np.random.default_rng(3).normal(size=(100, 11))
