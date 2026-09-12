@@ -16,9 +16,10 @@ from run_indoor_spatial_received_covariance import (
 
 CONFIG = ROOT / 'configs/tasks/indoor_spatial_compact_q.yaml'
 RANK_CONFIG = ROOT / 'configs/tasks/indoor_spatial_rank_belief.yaml'
+RESIDUAL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_residual_belief.yaml'
 
 
-def load_config(*, rank_belief=False):
+def load_config(*, rank_belief=False, residual_belief=False):
     import yaml
     base, ancestor, ancestor_bytes, base_bytes = _load_config(TEMPORAL_FULLQ_CONFIG)
     content = CONFIG.read_bytes()
@@ -27,13 +28,20 @@ def load_config(*, rank_belief=False):
         raise ValueError('compact Q base changed')
     config = {**base, **overlay}
     snapshots = {CONFIG: content, TEMPORAL_FULLQ_CONFIG: base_bytes, ancestor: ancestor_bytes}
-    if rank_belief:
+    if rank_belief or residual_belief:
         rank_bytes = RANK_CONFIG.read_bytes()
         rank_overlay = yaml.safe_load(rank_bytes)
         if rank_overlay['base_config'] != str(CONFIG.relative_to(ROOT)):
             raise ValueError('rank belief base changed')
         config.update(rank_overlay)
         snapshots[RANK_CONFIG] = rank_bytes
+    if residual_belief:
+        residual_bytes = RESIDUAL_CONFIG.read_bytes()
+        residual_overlay = yaml.safe_load(residual_bytes)
+        if residual_overlay['base_config'] != str(RANK_CONFIG.relative_to(ROOT)):
+            raise ValueError('residual belief base changed')
+        config.update(residual_overlay)
+        snapshots[RESIDUAL_CONFIG] = residual_bytes
     return config, snapshots
 
 
@@ -41,16 +49,20 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--allow-source-check', action='store_true')
     parser.add_argument('--rank-belief', action='store_true', help='Use the fixed rank-9 belief panel')
+    parser.add_argument('--residual-belief', action='store_true', help='Compare both rank-9 residual controls')
     args = parser.parse_args(argv)
     sys.path.insert(0, str(ROOT / 'src'))
     from autorole.data.indoor_spatial_received_temporal_experiment import require_design, run_received_temporal_state
-    config, snapshots = load_config(rank_belief=args.rank_belief)
-    config_path = RANK_CONFIG if args.rank_belief else CONFIG
+    rank_mode = args.rank_belief or args.residual_belief
+    config, snapshots = load_config(rank_belief=rank_mode, residual_belief=args.residual_belief)
+    config_path = RESIDUAL_CONFIG if args.residual_belief else RANK_CONFIG if rank_mode else CONFIG
     require_design(config)
     if config.get('temporal_compact_q') is not True or _sha(ROOT / config['source_boundary']) != config['source_boundary_sha256']:
         raise ValueError('compact Q source or mode boundary changed')
-    if config.get('temporal_rank_belief', False) is not args.rank_belief:
+    if config.get('temporal_rank_belief', False) is not rank_mode:
         raise ValueError('rank belief mode boundary changed')
+    if config.get('temporal_residual_belief', False) is not args.residual_belief:
+        raise ValueError('residual belief mode boundary changed')
     if not args.allow_source_check:
         print(json.dumps({'ready': True, 'opens_source': False, 'writes_output': False, 'held_opened': False}))
         return 0
@@ -60,7 +72,8 @@ def main(argv=None):
     parents, provenance = {}, {}
     for prefix in ('parent', 'bridge', 'portable_parent', 'factorial_parent', 'received_parent',
                    'latent_parent', 'temporal_pilot_parent', 'temporal_state_parent', 'compact_parent') + (
-                       ('rank_parent',) if args.rank_belief else ()):
+                       ('rank_parent',) if rank_mode else ()) + (
+                       ('residual_parent',) if args.residual_belief else ()):
         parents[prefix], provenance[prefix] = _load_bound_result(config, prefix)
     head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     status = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True)
@@ -79,7 +92,8 @@ def main(argv=None):
         parents['received_parent'], config, fit.positions_m,
         latent_parent=parents['latent_parent'], temporal_pilot_parent=parents['temporal_pilot_parent'],
         temporal_state_parent=parents['temporal_state_parent'], compact_parent=parents['compact_parent'],
-        **({'rank_parent': parents['rank_parent']} if args.rank_belief else {}))
+        **({'rank_parent': parents['rank_parent']} if rank_mode else {}),
+        **({'residual_parent': parents['residual_parent']} if args.residual_belief else {}))
     if any(path.read_bytes() != content for path, content in snapshots.items()):
         raise RuntimeError('compact Q configuration changed during run')
     payload = {'schema': config['schema'], 'id': config['id'], 'config': config, 'result': result,

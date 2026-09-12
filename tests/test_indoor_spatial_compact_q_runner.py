@@ -15,7 +15,7 @@ def _runner(monkeypatch):
     return module
 
 
-@pytest.mark.parametrize('args', [[], ['--rank-belief']])
+@pytest.mark.parametrize('args', [[], ['--rank-belief'], ['--residual-belief']])
 def test_readiness_has_no_source_or_output(monkeypatch, capsys, args):
     runner = _runner(monkeypatch)
     import autorole.data.indoor_spatial_patterns_loader as loader
@@ -57,3 +57,16 @@ def test_rank_config_keeps_all_inherited_snapshots(monkeypatch):
     require_design(config)
     with pytest.raises(ValueError):
         require_design({**config, 'belief_rank': 10})
+
+
+def test_residual_config_keeps_five_snapshots_and_both_modes(monkeypatch):
+    runner = _runner(monkeypatch)
+    from autorole.data.indoor_spatial_received_temporal_experiment import require_design
+    config, snapshots = runner.load_config(residual_belief=True)
+    assert len(snapshots) == 5
+    assert config['temporal_rank_belief'] is True
+    assert config['belief_rank'] == 9
+    assert config['residual_modes'] == ['diagonal', 'node_block']
+    require_design(config)
+    with pytest.raises(ValueError):
+        require_design({**config, 'residual_modes': ['diagonal']})
