@@ -53,6 +53,38 @@ def test_pair_moments_distinguish_collision_with_matched_marginal_control():
     with pytest.raises(ValueError):age_pair_features({**row,'peer_tokens':[[1.,2.,-1.]]})
 
 
+def test_history_contexts_respect_paid_observations_and_predecision_cut():
+    from autorole.data.local_history_context import window_contexts
+    values=np.arange(30.).reshape(5,3,2)
+    actions=np.array([[1,1,1],[1,0,1],[0,1,0],[0,0,1],[1,1,1]],bool)
+    graph=np.array([[0,1,0],[1,0,1],[0,1,0]],bool)
+    request=[dict(step=3,actor=0)]
+    a=window_contexts(values,actions,graph,request,history_steps=4)
+    assert a['local'].shape==(1,3,4,3)
+    assert not a['local'][0,2].any()  # Remote node never visible locally.
+    assert a['causal_global'][0,2,2,-1]==1  # Remote paid observation at t=1.
+    assert not a['local'][0,1,1].any()  # No bootstrap peer receipt.
+    changed=values.copy();changed[~actions]+=1000;changed[3:]+=2000
+    b=window_contexts(changed,actions,graph,request,history_steps=4)
+    for k in a:np.testing.assert_array_equal(a[k],b[k])
+    changed=values.copy();changed[1,2]+=1000
+    b=window_contexts(changed,actions,graph,request,history_steps=4)
+    np.testing.assert_array_equal(a['local'],b['local'])
+    assert not np.array_equal(a['causal_global'],b['causal_global'])
+
+
+def test_history_contexts_node_permutation_and_unknown_zero_mask():
+    from autorole.data.local_history_context import window_contexts
+    values=np.zeros((4,3,2));actions=np.ones((4,3),bool)
+    graph=np.array([[0,1,0],[1,0,1],[0,1,0]],bool);p=np.array([2,0,1])
+    a=window_contexts(values,actions,graph,[dict(step=2,actor=0)],history_steps=3)
+    b=window_contexts(values[:,p],actions[:,p],graph[np.ix_(p,p)],
+                      [dict(step=2,actor=1)],history_steps=3)
+    for k in a:np.testing.assert_array_equal(b[k],a[k][:,p])
+    assert a['local'][0,0,-1,-1]==1 and a['local'][0,2,-1,-1]==0
+    with pytest.raises(ValueError):window_contexts(values,actions,graph,[dict(step=4,actor=0)])
+
+
 def test_ridge_fit_is_training_only_and_scores_are_finite():
     from autorole.data.local_risk import fit_risk
     x = np.random.default_rng(3).normal(size=(100, 11))

@@ -1,0 +1,23 @@
+schema: autorole.indoor_local_history_ladder.v1
+id: indoor_local_history_ladder_v1
+date: "2026-09-12"
+parent_result: outputs/p1r_indoor/indoor_local_window_prediction_v1.json
+parent_sha256: 24859233744ba00d3e3c9eada60203c4bdc966f73d12b28450b6f196634aeac6
+output_json: outputs/p1r_indoor/indoor_local_history_ladder_v1.json
+output_npz: outputs/p1r_indoor/indoor_local_history_ladder_v1.npz
+history_steps: 26
+modes: [local, causal_global]
+seeds: [2026091217, 2026091218]
+hidden: 32
+updates: 300
+batch_size: 256
+learning_rate: 0.001
+maximum_projection_seconds: 120
+architecture: Shared per-node flattened26step two-channel-plus-known-mask encoder with actor and onehop flags, Linear80to32_ReLU; concatenate actor embedding and mean acquired-node embedding and width/3; Linear65to32_ReLU_Linear32to2. Same weights initialization per seed, parameters, optimizer and batches across information modes. No node-ID embeddings or node-order flattening.
+training: Adam fixed300steps, MSE on signed early-minus-offset cumulative target; normalize each offset using training-only mean and standard deviation; mask illegal offsets, normalize losses separately per offset; no calibration checkpoint selection.
+data: Reuse index432 cumulative labels and time651 split,8step embargo; average two decoder labels per roster-window then pool rosters for one shared model per mode/seed. Inputs use only past paid acquisitions, last26steps. Local receives own and onehop, global union of acquired values; no current or unselected truth.
+primary: Each seed and mode evaluated separately on all4roster_decoder calibration panels; local must beat early,late,train-width-constant on every panel for a closedloop successor. Global versus local is matched-capacity information comparison, not deployment performance.
+secondary: Training and calibration target MSE/R2, choice counts, gap to illegal outcome ceiling, all seed failures; global consistently better suggests missing distributed information, both failures require further task/model diagnosis not exhaustion.
+controls: Frozen oldlinear results and original3static controls retained; node permutation, current/future/unselected perturbation, padding versus zero mask, trainonly normalization and calibration-label invariance tests before native.
+cost: Fullshape sourcefree extraction and four300update fits plus serialization timed with1.5 safety factor before native; refuse above120seconds without silent downsampling.
+boundary: Sample00 consumed training only; no decoder or counterfactual reexecution, no newheld, no task changes. Causal-global access has unimplemented communication and is not legal-local execution. Contextlength26 is one bounded hypothesis, not all-history sufficiency or role-state evidence.
