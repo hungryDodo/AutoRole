@@ -20,7 +20,7 @@ def load_config():
     return cfg, tc, pc, base, snapshots
 
 
-def collect(values, actions, mesh, model, cfg, tc):
+def collect(values, actions, mesh, model, cfg, tc, *, adjacent_only=False, include_features=False):
     import numpy as np
     import torch
     from autorole.data.local_action_utility import reporter_exchange_losses, report_schedule_feasible
@@ -43,7 +43,8 @@ def collect(values, actions, mesh, model, cfg, tc):
             end = t + cfg['horizon']
             if end > steps: raise ValueError('incomplete horizon')
             masks, feasible, losses = reporter_exchange_losses(histories, t, values[t:end],
-                actions[t:end], graph, predict, preceding_actions=actions[:t], **budget)
+                actions[t:end], graph, predict, preceding_actions=actions[:t],
+                adjacent_only=adjacent_only, **budget)
             reference = np.array([(predict([replay.snapshots[n][i] for n in range(nodes)])
                                    - values[i]) ** 2 for i in range(t, end)])
             np.testing.assert_array_equal(losses[0], reference)
@@ -66,6 +67,9 @@ def collect(values, actions, mesh, model, cfg, tc):
                 best_candidate=best, absolute_gain=means[0]-means[best],
                 switching_delta=switches, report_receive_counts=counts,
                 baseline_exact_control_replay=True))
+            if include_features:
+                from autorole.data.local_risk import risk_features
+                rows[-1]['node_features'] = [risk_features(h.decision_view(t)).tolist() for h in histories]
         for receiver, history in enumerate(histories):
             history.advance(t, values[t, receiver] if actions[t, receiver] else None,
                 [] if t == 0 else [(int(s), values[t, s])

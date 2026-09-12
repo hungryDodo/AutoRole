@@ -1,0 +1,62 @@
+from copy import deepcopy
+from pathlib import Path
+import numpy as np
+
+from autorole.data.local_pair_prediction import fit_pair_score
+
+
+def test_shared_score_fits_difference_and_reverses_without_pair_intercept():
+    rng=np.random.default_rng(3);a=rng.normal(size=(200,11));b=rng.normal(size=(200,11))
+    target=2*(b[:,0]-a[:,0])
+    for rep,n in [('linear11',11),('quadratic77',77)]:
+        m=fit_pair_score(a,b,target,representation=rep,alpha=1e-7)
+        pred=m.predict(b)-m.predict(a)
+        assert np.mean((pred-target)**2)<1e-8 and len(m.weights)==n
+        np.testing.assert_array_equal(m.predict(a)-m.predict(b),-pred)
+        np.testing.assert_array_equal(m.predict(a)-m.predict(a),np.zeros(len(a)))
+
+
+def panels():
+    result={}
+    for context in ('1_static_pair','1_periodic_staggered','2_static_pair','2_periodic_staggered'):
+        for decoder in (1,2):
+            rows=[]
+            for t in (30,40,55,70,80):
+                f=np.zeros((2,11));f[1,0]=t/100
+                rows.append(dict(step=t,masks=[[True,False],[False,True]],feasible=[True,True],
+                    cumulative_mse=[1.,1.-t/100],node_features=f.tolist()))
+            result[f'{context}_direct_h30_peer_seed{decoder}']={'samples':rows}
+    return result
+
+
+def test_pair_runner_training_isolated_from_embargo_and_calibration(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    import run_indoor_local_pair_prediction as m
+    cfg,_,_,_,_=m.load_config();cfg=dict(cfg,fit_cut=60)
+    assert m.main([])==0
+    before=panels();after=deepcopy(before)
+    for panel in after.values():
+        for row in panel['samples']:
+            if row['step']>=55:row['cumulative_mse'][1]=100.
+    one=m.score(before,cfg);two=m.score(after,cfg)
+    assert one['fit_rows']==8
+    assert one['static_rules']==two['static_rules']
+    for rep in cfg['representations']:
+        assert one['variants'][rep]['model']==two['variants'][rep]['model']
+        assert all(len(ev['decisions'])==2 for ev in one['variants'][rep]['calibration'].values())
+
+
+def test_pair_runner_cost_refusal_precedes_native(monkeypatch,tmp_path):
+    import json
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    import run_indoor_local_pair_prediction as m
+    import run_indoor_local_window_opportunity as base
+    import autorole.data.indoor_spatial_patterns_loader as loader
+    monkeypatch.setattr(loader,'load_development_campaign',lambda *_:(_ for _ in ()).throw(AssertionError('native opened')))
+    monkeypatch.setattr(base,'_inside_output',lambda p:tmp_path/p.name)
+    for name in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS'):monkeypatch.setenv(name,'1')
+    ticks=iter([0.,0.,601.,602.]);monkeypatch.setattr(base.time,'perf_counter',lambda:next(ticks))
+    assert base.main(['--allow-source-check'],design_loader=m.load_config,
+                     evaluator=lambda *_:panels(),finalize=m.score)==0
+    out=json.loads((tmp_path/'indoor_local_pair_prediction_v1.json').read_text())
+    assert out['result']['status']=='SOURCEFREE_COST_EXCEEDED' and not out['result']['panels']

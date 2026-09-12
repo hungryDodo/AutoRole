@@ -34,7 +34,8 @@ def report_schedule_feasible(selected, *, credit_period, credit_refill, credit_c
 
 
 def reporter_exchange_losses(histories, step, values, selected, adjacency, predict_batch,
-                             *, preceding_actions, credit_period, credit_refill, credit_capacity):
+                             *, preceding_actions, credit_period, credit_refill, credit_capacity,
+                             adjacent_only=False):
     """Offline one-swap horizon losses with reset-to-horizon credit checks.
 
     Return (current masks, feasible flags, [candidate,time,node,channel] losses).
@@ -56,6 +57,13 @@ def reporter_exchange_losses(histories, step, values, selected, adjacency, predi
             or len(histories) != n or not callable(predict_batch)):
         raise ValueError('invalid exchange horizon or complete prefix')
     masks = matched_reporter_exchanges(actions[0], graph)
+    if adjacent_only:
+        keep = [0]
+        for i, mask in enumerate(masks[1:], 1):
+            a = int(np.flatnonzero(actions[0] & ~mask)[0])
+            b = int(np.flatnonzero(~actions[0] & mask)[0])
+            if graph[a, b] and graph[b, a]: keep.append(i)
+        masks = masks[keep]
     for history in histories:
         if not isinstance(history, LocalReceiptHistory) or history.payload_dim != channels:
             raise ValueError('history channel mismatch')

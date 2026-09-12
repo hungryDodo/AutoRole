@@ -114,7 +114,8 @@ def main(argv=None, *, design_loader=load_config, evaluator=panel, finalize=None
     stamp = time.perf_counter(); probe = evaluator(values, graph, models, probe_cfg, tc, pc)
     if finalize is not None: probe = finalize(probe, probe_cfg)
     json.dumps(probe, allow_nan=False)
-    estimate = 1.5 * (time.perf_counter() - stamp) * len(cfg['cycles']) / len(probe_cfg['cycles'])
+    estimate = (1.5 * (time.perf_counter() - stamp) * len(cfg['cycles']) / len(probe_cfg['cycles'])
+                * cfg.get('sourcefree_to_native_multiplier', 1))
     print(json.dumps(dict(stage='sourcefree_cost', projected_seconds=estimate)), flush=True)
     result = dict(status='SOURCEFREE_COST_EXCEEDED', projected_seconds=estimate,
                   decoder_training=False, held_opened=False, panels={})
@@ -134,7 +135,7 @@ def main(argv=None, *, design_loader=load_config, evaluator=panel, finalize=None
                       panels=evaluator(values, graph, models, cfg, tc, pc))
         if finalize is not None:
             result['prediction'] = finalize(result['panels'], cfg)
-            result['status'] = 'LOCAL_WINDOW_PREDICTION_COMPLETE'
+            result['status'] = cfg.get('prediction_completion_status', 'LOCAL_WINDOW_PREDICTION_COMPLETE')
     if any(p.read_bytes() != b for p,b in snapshots.items()): raise ValueError('config changed during run')
     _exclusive_json(output, dict(schema=cfg['schema'], config=cfg, result=result,
         elapsed_seconds=time.perf_counter()-started, provenance=dict(

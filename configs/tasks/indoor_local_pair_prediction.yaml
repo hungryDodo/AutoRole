@@ -1,7 +1,9 @@
 schema: autorole.indoor_local_pair_prediction.v1
 id: indoor_local_pair_prediction_v1
 date: "2026-09-12"
-stage: DESIGN_NOT_EXECUTED
+stage: BOUNDED_PREDICTABILITY_PILOT
+output_json: outputs/p1r_indoor/indoor_local_pair_prediction_v1.json
+prediction_completion_status: LOCAL_PAIR_PREDICTION_COMPLETE
 segment_start: 0
 segment_steps: 859
 sample_first: 27
