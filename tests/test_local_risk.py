@@ -15,6 +15,32 @@ def test_risk_features_are_origin_order_invariant_and_empty_safe():
     np.testing.assert_array_equal(risk_features(a), risk_features(b))
 
 
+def test_summary_loses_payload_age_pairing_not_just_origin_order():
+    """A source-free information-loss witness, not native utility attribution.
+
+    Independent zero-mean AR(1) peers with known coefficient 1/2 have conditional
+    mean payload * (1/2)**age. Swapping which value is old changes this forecast,
+    although the existing aggregate features are identical. No current truth is
+    needed to distinguish the original legal local receipt states.
+    """
+    from autorole.data.local_risk import risk_features
+    from autorole.data.local_receipt_history import LocalReceiptHistory
+    views=[]
+    for sign in (-1.,1.):
+        h=LocalReceiptHistory(2,2)
+        h.advance(0,[0.,0.],[('old',[sign,sign])])
+        h.advance(9,[0.,0.],[('recent',[-sign,-sign])])
+        views.append(h.decision_view(10))
+    np.testing.assert_array_equal(risk_features(views[0]),risk_features(views[1]))
+    predicted=[]
+    for view in views:
+        tokens=view.peer_tokens
+        predicted.append((tokens[:,:2] * (0.5**tokens[:,-1,None])).mean(0))
+    np.testing.assert_array_equal(predicted[0],-predicted[1])
+    np.testing.assert_array_equal(predicted[0],[0.24951171875,0.24951171875])
+    assert not np.array_equal(views[0].peer_tokens,views[1].peer_tokens)
+
+
 def test_ridge_fit_is_training_only_and_scores_are_finite():
     from autorole.data.local_risk import fit_risk
     x = np.random.default_rng(3).normal(size=(100, 11))

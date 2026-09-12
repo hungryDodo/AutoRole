@@ -1,4 +1,13 @@
 research_sources:
+  ni_recurrent_pomdp_baselines_2022:
+    title: Recurrent Model-Free RL Can Be a Strong Baseline for Many POMDPs
+    url: https://proceedings.mlr.press/v162/ni22a/ni22a.pdf
+    verified: "2026-09-12"
+    source_status: Primary_ICML2022_PDF_abstract_introduction_and_section2_read_via_curl_pdftotext_after_web_fetch_error.
+    supported_claim: Recurrent_model_free_RL_performance_depends_on_architecture_algorithm_and_context_length;history_conditioned_policies_are_distinct_from_memoryless_partial_observation_policies.
+    limitation: Benchmark_results_not_sensor_scheduling_guarantee;our_failed_linear_summary_is_not_a_fair_test_of_all_recurrent_local_policies;no_new_novelty_claim_from_using_GRU.
+    consequence: Audit_summary_information_loss_before_larger_model;compare_fixed_input_capacity_control_to_receipt_age_payload_pairing_and_history_with_same_frozen_labels_and_temporal_boundary.
+    search_scope: After_index432_low_trainR2_and_negative_calibration;queries_pre_sampling_VoI_partial_observability_history_and_recurrent_baselines;exclude_current_measurement_schedulers_as_legal_presensing_controls.
   foerster_coma_counterfactual_credit:
     title: Counterfactual Multi-Agent Policy Gradients
     url: https://arxiv.org/html/1705.08926v3
@@ -17,6 +26,7 @@ research_sources:
     limitation: Central_downlink_selection_and_known_dynamics_not_our_received_only_local_sensing_policy;one_step_criterion_not_longhorizon_optimality;do_not_copy_privileged_BS_belief_into_actor.
     consequence: Keep_actual_fullfield_objective_and_both_static_controls;separate_trainonly_team_labels_from_local_history_inputs;account_coordination_if_added;do_not_substitute_own_staleness_for_team_value.
     search_scope: Focused_scheduling_information_cut_check;observation_driven_remote_estimation_leads_not_adopted_as_presensing_methods.
+    followup_432: Rechecked_sectionsII_III_equations3_6_13_19;MSE_is_covariance_trace_but_nonlinear_summary_risk_can_depend_on_mean;do_not_assume_Gaussian_field_requires_value_adaptation_or_change_task_only_to_win.
   he_residual_learning_2016_local_hold_parameterization:
     title: Deep Residual Learning for Image Recognition
     url: https://www.cv-foundation.org/openaccess/content_cvpr_2016/papers/He_Deep_Residual_Learning_CVPR_2016_paper.pdf
