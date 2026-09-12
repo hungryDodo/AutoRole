@@ -1,6 +1,8 @@
 import numpy as np
+import pytest
 import torch
 
+import autorole.data.indoor_spatial_shared_residual as shared_residual
 from autorole.data.indoor_spatial_counterfactual import anchor_history
 from autorole.data.indoor_spatial_grouped_causal_bridge import grouped_schedules
 from autorole.data.indoor_spatial_patterns_reporting import fit_field_model
@@ -33,6 +35,75 @@ def test_received_features_hide_unreported_values_and_future_and_match_scalar_pa
     geometry = rng.normal(size=(7, 2))
     model = SharedResidual(f['node'].shape[-1], 2)
     np.testing.assert_array_equal(residual_predictions(model, f, geometry), f['base'])
+
+
+def test_received_features_optin_empty_rows_use_prediction_only_and_track_receipt_age(monkeypatch):
+    rng = np.random.default_rng(61)
+    field = fit_field_model(rng.normal(size=(200, 4)))
+    banks = [[field]]
+    values = rng.normal(size=(5, 4, 1))
+    actions = np.zeros((5, 4), dtype=bool)
+    actions[0] = True
+    actions[3] = True
+    actions[4, 0] = True
+
+    calls, update = [], shared_residual._kalman_update
+
+    def tracked_update(*args):
+        calls.append(args[2].copy())
+        return update(*args)
+
+    monkeypatch.setattr(shared_residual, '_kalman_update', tracked_update)
+    actual = received_features(values, banks, actions, allow_empty_reports=True)
+    first_prediction = field.predict_mean(values[0, :, 0])
+    second_prediction = field.predict_mean(first_prediction)
+    np.testing.assert_allclose(actual['base'][0, :, 0], first_prediction, atol=1e-14, rtol=1e-14)
+    np.testing.assert_allclose(actual['base'][1, :, 0], second_prediction, atol=1e-14, rtol=1e-14)
+    np.testing.assert_array_equal(actual['innovation'][:2], np.zeros((2, 4, 1)))
+    np.testing.assert_allclose(actual['node'][0, :, -2], values[0, :, 0], atol=1e-7, rtol=1e-7)
+    np.testing.assert_allclose(actual['node'][0, :, -1], np.log1p(1), atol=1e-7, rtol=1e-7)
+    np.testing.assert_allclose(actual['node'][1, :, -1], np.log1p(2), atol=1e-7, rtol=1e-7)
+    np.testing.assert_allclose(actual['node'][3, :, -2], values[3, :, 0], atol=1e-7, rtol=1e-7)
+    np.testing.assert_allclose(actual['node'][3, :, -1], np.log1p(1), atol=1e-7, rtol=1e-7)
+    assert len(calls) == 2
+    assert all(selected.size for selected in calls)
+
+    hidden = values.copy()
+    hidden[1:3] += 10000
+    for key, value in actual.items():
+        np.testing.assert_array_equal(value, received_features(hidden, banks, actions, allow_empty_reports=True)[key])
+
+
+def test_received_features_optin_preserves_nonempty_streams_and_output_only_behavior():
+    rng = np.random.default_rng(62)
+    banks = [[fit_field_model(rng.normal(size=(200, 4))) for _ in range(2)]]
+    values = rng.normal(size=(12, 4, 1))
+    actions = np.zeros((12, 4), dtype=bool)
+    actions[0] = True
+    actions[1:, :2] = True
+    for reporter_copy in ('state_and_output', 'output_only'):
+        default = received_features(values, banks, actions, reporter_copy=reporter_copy)
+        optin = received_features(values, banks, actions, reporter_copy=reporter_copy, allow_empty_reports=True)
+        for key in default:
+            np.testing.assert_array_equal(optin[key], default[key])
+    assert not np.array_equal(
+        received_features(values, banks, actions, reporter_copy='state_and_output')['base'],
+        received_features(values, banks, actions, reporter_copy='output_only')['base'],
+    )
+
+
+def test_received_features_rejects_empty_rows_without_optin_and_invalid_empty_flag():
+    rng = np.random.default_rng(63)
+    banks = [[fit_field_model(rng.normal(size=(200, 4)))]]
+    values = rng.normal(size=(4, 4, 1))
+    actions = np.zeros((4, 4), dtype=bool)
+    actions[0] = True
+    actions[2, 0] = True
+    with pytest.raises(ValueError, match='invalid received feature stream'):
+        received_features(values, banks, actions)
+    for invalid in (None, 1, 'yes'):
+        with pytest.raises(ValueError, match='allow_empty_reports must be bool'):
+            received_features(values, banks, actions, allow_empty_reports=invalid)
 
 
 def test_shared_decoder_permutation_variable_nodes_masks_and_content_ablation():

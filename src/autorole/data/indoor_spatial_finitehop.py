@@ -6,7 +6,7 @@ import numpy as np
 from autorole.data.indoor_spatial_temporal_state import replay_temporal_state
 from autorole.graph.topology import radius_topology
 from autorole.sim.causal_mesh import CausalMeshSimulator
-from autorole.sim.received_reports import report_receive_mask
+from autorole.sim.received_reports import report_receive_mask, count_matched_receive_mask
 
 
 def geometry_connected_radius(positions: np.ndarray) -> tuple[CausalMeshSimulator, dict]:
@@ -59,6 +59,7 @@ def replay_finitehop_teacher(
     *,
     mesh: CausalMeshSimulator,
     horizon: int | str,
+    origin_control_seed: int | None = None,
 ) -> dict:
     """Replay one full dense filter per observer and retain only its own level.
 
@@ -78,7 +79,9 @@ def replay_finitehop_teacher(
     report_masks = np.zeros((steps, nodes, nodes), dtype=bool)
     filters = []
     for observer in range(nodes):
-        receive_mask = report_receive_mask(mesh, actions, observer=observer, horizon=horizon)
+        receive_mask = (report_receive_mask(mesh, actions, observer=observer, horizon=horizon)
+            if origin_control_seed is None else count_matched_receive_mask(
+                mesh, actions, observer=observer, horizon=horizon, seed=origin_control_seed))
         result = replay_temporal_state(
             source, actions, coefficients, process_covariance, initial_covariance,
             measurement_variance, receive_mask=receive_mask,
@@ -112,4 +115,37 @@ def replay_finitehop_teacher(
     }
 
 
-__all__ = ("geometry_connected_radius", "replay_finitehop_teacher")
+def replay_finitehop_bank(values, actions, banks, *, mesh, horizon):
+    """Same received subset for the existing bank, retaining its native units.
+
+    Global bootstrap is explicit. Undelivered values are finite placeholders for
+    the legacy feature API, never observations; zero-receipt steps predict only.
+    """
+    from autorole.data.indoor_spatial_shared_residual import received_features
+    if np.iscomplexobj(values):
+        raise ValueError('values must be real')
+    source = np.asarray(values, dtype=float)
+    if source.ndim != 3 or source.shape[0] < 3 or source.shape[1] != mesh.node_count:
+        raise ValueError('bank values must be [time, mesh.node_count, channel]')
+    selected = np.asarray(actions)
+    if selected.shape[0] != len(source) - 1:
+        raise ValueError('actions and source time differ')
+    base = np.empty_like(source[1:])
+    counts = np.zeros((len(source) - 1, mesh.node_count), dtype=int)
+    for observer in range(mesh.node_count):
+        visible = report_receive_mask(mesh, selected, observer=observer, horizon=horizon)
+        delivered = np.zeros(source.shape[:2], dtype=bool)
+        delivered[0] = True
+        for t, row in enumerate(selected):
+            delivered[t + 1, row[visible[t]]] = True
+        result = received_features(np.where(delivered[:, :, None], source, 0.), banks,
+            delivered, reporter_copy='output_only', allow_empty_reports=True)
+        base[:, observer] = result['base'][:, observer]
+        counts[:, observer] = visible.sum(axis=1)
+    return {'base': base, 'received_counts': counts,
+            'work': {'observer_filter_banks': mesh.node_count, 'experts_per_channel': len(banks[0]),
+                     'channels': len(banks), 'transport_cost_measured': False,
+                     'shared_global_bootstrap_and_model': True}}
+
+
+__all__ = ("geometry_connected_radius", "replay_finitehop_teacher", "replay_finitehop_bank")

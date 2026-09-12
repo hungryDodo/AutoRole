@@ -61,3 +61,28 @@ def report_receive_mask(mesh: CausalMeshSimulator, actions: np.ndarray,
     if any(len(set(row.tolist())) != len(row) for row in selected):
         raise ValueError('scheduled report origins must be unique')
     return np.isin(selected, list(allowed))
+
+
+def count_matched_receive_mask(mesh: CausalMeshSimulator, actions: np.ndarray,
+                              *, observer: int, horizon: int | str, seed: int) -> np.ndarray:
+    """Outcome-free remote-origin control with identical per-step receipt counts.
+
+    Preserve the observer's own scheduled report. Sample remaining identities
+    uniformly without replacement from other scheduled reporters. This bypasses
+    graph reachability and is NOT a radio-matched or deployable delivery policy.
+    Seed by observer and time; action column order and future rows have no effect.
+    """
+    if type(seed) is not int or seed < 0:
+        raise ValueError('seed must be a nonnegative integer')
+    reference = report_receive_mask(mesh, actions, observer=observer, horizon=horizon)
+    selected = np.asarray(actions)
+    control = np.zeros_like(reference)
+    for step, row in enumerate(selected):
+        own = row == observer
+        control[step, own] = True
+        remaining = int(reference[step].sum()) - int(own.sum())
+        candidates = np.sort(row[~own])
+        rng = np.random.default_rng(np.random.SeedSequence([seed, observer, step + 1]))
+        origins = rng.permutation(candidates)[:remaining]
+        control[step] |= np.isin(row, origins)
+    return control

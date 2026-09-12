@@ -14,13 +14,14 @@ def _runner(monkeypatch):
     return module
 
 
-def test_readiness_does_not_open_source_or_parents(monkeypatch, capsys):
+@pytest.mark.parametrize('args', [[], ['--matched-controls']])
+def test_readiness_does_not_open_source_or_parents(monkeypatch, capsys, args):
     runner = _runner(monkeypatch)
     def forbidden(*args, **kwargs):
         raise AssertionError('readiness must be read-only and sourcefree')
     monkeypatch.setattr(runner, '_load_bound_result', forbidden)
     monkeypatch.setattr(runner, '_exclusive_json', forbidden)
-    assert runner.main([]) == 0
+    assert runner.main(args) == 0
     assert '"opens_source": false' in capsys.readouterr().out
 
 
@@ -40,3 +41,15 @@ def test_pilot_has_fixed_horizons_cost_and_parent_snapshots(monkeypatch):
     assert config['sourcefree_steps'] == 105
     assert len(snapshots) == 4
     assert base['compact_parent_result_sha256'] == 'bf011cf2ab26b2df561a4441c69d30b1b3a31f0cb6bac70cf670ce99c3790c09'
+
+
+def test_matched_config_keeps_window_graph_budget_and_frozen_parent(monkeypatch):
+    runner = _runner(monkeypatch)
+    old, _, _ = runner.load_config()
+    new, _, snapshots = runner.load_config(True)
+    for key in ('base_config', 'horizons', 'roster_seeds', 'requested_steps', 'sourcefree_steps',
+                'maximum_projection_seconds', 'geometry', 'information', 'statistics'):
+        assert new[key] == old[key]
+    assert new['origin_control_seed'] == 2026091201
+    assert new['matched_parent_result_sha256'] == 'dd6c62bb22422e44fdc1741053b785644aa4820217cdc2618839431d61484e2e'
+    assert runner.MATCHED_CONFIG in snapshots

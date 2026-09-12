@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P1R_PORTABLE_SPATIAL_REPRESENTATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: ba00a11
+head_at_state_update: 6f0b50b
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -154,10 +154,10 @@ ranked_hypotheses:
     consequence: Do_not_provide_free_unreported_local_history_or_fit_target_domain_parameters_silently.
 
 current_experiment:
-  id: indoor_spatial_finitehop_pilot_v1
-  stage: COMPLETED_NEGATIVE_PREFIX_INFORMATION_CUT
+  id: indoor_spatial_finitehop_pilot_v2
+  stage: MATCHED_CONTROLS_VALIDATION_BEFORE_RUN
   implementation: scripts/data/run_indoor_spatial_finitehop.py
-  config: configs/tasks/indoor_spatial_finitehop_pilot.yaml
+  config: configs/tasks/indoor_spatial_finitehop_pilot_v2.yaml
   parent_evidence: autorole-p1r-indoor-spatial-residual-belief-v2-20260912
   hypothesis: Unique_same_tick_report_visibility_can_isolate_finitehop_information_loss_without_changing_sensing_or_dense_decoder.
   information_set: Consumed_Sample00_selection_andSample01_replication_first865requested859retained_rows;two_frozen_rosters;only_K3_selected_current_reports;shared_global_bootstrap_prior_explicit.
@@ -166,7 +166,8 @@ current_experiment:
   matched_baselines: Same_AR2_Q_P0_R_and_sensing_actions;default_path_unchanged;global_bypasses_graph_as_named_centralized_oracle.
   decision_criterion: Positive_point_gain_vs_bank_in_both_replication_rosters_only_justifies_longer_validation;retain_all_horizons;global_exact_or_abort;no_confirmed_success_or_radius_tuning.
   maximum_pilot_cost: CPU1_all_horizons_13observerfilters_2channels_2rosters_105sourcefree_steps_projected_two_phase_prefix_under180seconds;otherwise_save_cost_refusal.
-  next_step: Matched_local_fullbank_control_and_equal_received_count_origin_control_before_any_radius_change;no_need_new_survey_for_this_identified_confounder.
+  next_step: Run_matched_controls_after_commit;same180second_sourcefree_gate;all_v1_horizon_and_reference_arrays_must_match.
+  added_controls: Local_bank_hops0_1_2_global;countmatched_remote_fullQ_hops1_2_seed2026091201;own_report_and_each_observer_step_receipt_count_preserved;not_radio_matched.
   finding: Sourcefree_global_limit_exact;cycles_dedup;disconnected_optin_preserves_default_connected_guard;two_isolated_nodes_not_falsely_visible_at3hops.
   focused_survey: Katzfuss_Hammerling2016_eq3_Algorithm1_section6_and_Banbura_Modugno2010_eq14_15;registered_primary_sources;white_fine_scale_assumption_not_persistent_local_state.
   experiment_scope: Native_development_prefix_semantic_pilot;minimum_connected_coordinate_radius_fixed_before_outcomes;no_new_held_domain_or_training.
@@ -270,8 +271,9 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Do_not_reexecute_finitehop_pilot_v1;implement_local_fullbank_with_identical_receive_mask
-  and_a_preseeded_countmatched_report_origin_control_preserving_each_observer_own_report;
+  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+  .venv/bin/python scripts/data/run_indoor_spatial_finitehop.py --matched-controls --allow-source-check
+  after_scoped_commit;do_not_reexecute_finitehop_pilot_v1;
   the_remote_origin_control_is_information_attribution_not_matched_radio_or_deployable.
   Reuse_v1_prefix_geometry_rosters_actions_Q_P0_R;sourcefree_counts_hidden_values_and
   global_oracles_before_new_versioned_pilot;retain_all_failures_no_radius_tuning.

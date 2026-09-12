@@ -19,7 +19,7 @@ from autorole.data.indoor_spatial_refresh_attribution import _contrast
 from autorole.data.indoor_spatial_schedule_controls import _trace, covariance_schedule
 
 
-def received_features(values, banks, actions, *, reporter_copy='state_and_output'):
+def received_features(values, banks, actions, *, reporter_copy='state_and_output', allow_empty_reports=False):
     """Build causal features; optionally keep posterior means for recurrence.
 
     ``output_only`` copies actual reporter measurements into output, not latent
@@ -27,9 +27,12 @@ def received_features(values, banks, actions, *, reporter_copy='state_and_output
     """
     if reporter_copy not in ('state_and_output', 'output_only'):
         raise ValueError('reporter_copy must be state_and_output or output_only')
+    if not isinstance(allow_empty_reports, (bool, np.bool_)):
+        raise ValueError('allow_empty_reports must be bool')
     x, mask = np.asarray(values), np.asarray(actions)
     if (x.ndim != 3 or mask.shape != x.shape[:2] or mask.dtype != bool
-            or len(x) < 3 or not mask[0].all() or not mask[1:].any(axis=1).all()
+            or len(x) < 3 or not mask[0].all()
+            or (not allow_empty_reports and not mask[1:].any(axis=1).all())
             or not np.isfinite(x).all() or len(banks) != x.shape[2]
             or not banks or len({len(b) for b in banks}) != 1
             or any(m.node_count != x.shape[1] for b in banks for m in b)):
@@ -52,12 +55,13 @@ def received_features(values, banks, actions, *, reporter_copy='state_and_output
         delta[selected] = x[step, selected] - means.mean(axis=1).T[selected]
         history.append(node)
         innovation.append(delta)
-        for c, bank in enumerate(banks):
-            for e, model in enumerate(bank):
-                state[c][e], covariance[c][e] = _kalman_update(state[c][e], covariance[c][e], selected,
-                    x[step, selected, c], model.measurement_variance[selected])
-                if reporter_copy == 'state_and_output':
-                    state[c][e][selected] = x[step, selected, c]
+        if selected.size:
+            for c, bank in enumerate(banks):
+                for e, model in enumerate(bank):
+                    state[c][e], covariance[c][e] = _kalman_update(state[c][e], covariance[c][e], selected,
+                        x[step, selected, c], model.measurement_variance[selected])
+                    if reporter_copy == 'state_and_output':
+                        state[c][e][selected] = x[step, selected, c]
         pred = np.asarray(state).mean(axis=1).T
         pred[selected] = x[step, selected]
         predictions.append(pred)

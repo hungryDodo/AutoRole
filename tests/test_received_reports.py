@@ -7,6 +7,26 @@ from autorole.sim.causal_mesh import CausalMeshSimulator
 from autorole.sim.received_reports import visible_report_keys, report_receive_mask
 
 
+def test_countmatched_origins_preserve_volume_own_reports_order_and_prefix():
+    from autorole.sim.received_reports import count_matched_receive_mask
+    mesh = CausalMeshSimulator(node_count=5, topology='line')
+    actions = np.tile(np.array([[0, 2, 4], [1, 2, 3], [0, 1, 4]]), (4, 1))
+    for observer in range(5):
+        reference = report_receive_mask(mesh, actions, observer=observer, horizon=1)
+        control = count_matched_receive_mask(mesh, actions, observer=observer, horizon=1, seed=617)
+        np.testing.assert_array_equal(reference.sum(1), control.sum(1))
+        assert np.all(control[actions == observer])
+        np.testing.assert_array_equal(control[:5], count_matched_receive_mask(
+            mesh, actions[:5], observer=observer, horizon=1, seed=617))
+        reversed_order = count_matched_receive_mask(mesh, actions[:, ::-1], observer=observer, horizon=1, seed=617)
+        np.testing.assert_array_equal(control, reversed_order[:, ::-1])
+        for horizon in (0, 'global'):
+            np.testing.assert_array_equal(count_matched_receive_mask(mesh, actions, observer=observer,
+                horizon=horizon, seed=617), report_receive_mask(mesh, actions, observer=observer, horizon=horizon))
+    with pytest.raises(ValueError, match='seed'):
+        count_matched_receive_mask(mesh, actions, observer=0, horizon=1, seed=True)
+
+
 def test_line_horizons_and_global_oracle():
     mesh = CausalMeshSimulator(node_count=5, topology='line')
     keys = [(1, i) for i in range(5)]
