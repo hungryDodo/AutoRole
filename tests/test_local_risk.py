@@ -124,6 +124,30 @@ def test_history_training_learns_sourcefree_signed_local_signal():
     assert len(norm['losses'])==100
 
 
+def test_history_runner_fit_cannot_consume_calibration_targets(monkeypatch):
+    from pathlib import Path
+    from copy import deepcopy
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_local_history_ladder import train_and_score,main
+    rng=np.random.default_rng(5);h=np.zeros((12,3,26,3));h[:,:,:,2]=1
+    arrays=dict(local=h,causal_global=h.copy(),is_actor=np.tile([True,False,False],(12,1)),
+        one_hop=np.tile([False,True,False],(12,1)),widths=np.full(12,3),steps=np.arange(1,13),
+        actors=np.zeros(12,int),rosters=np.ones(12,int),fit=np.arange(12)<8,
+        calibration=np.arange(12)>=8,targets=rng.normal(size=(12,2)))
+    rows=[dict(step=i+1,actor=0,width=3,cumulative_mse=[1.,2.,3.]) for i in range(12)]
+    parent={'result':{'panels':{'1':{'peer':{'windows':rows}}},'prediction':{
+        'constants':{'3':0},'calibration':{'1_peer':{'means':dict(early=1.,late=3.,constant=1.,oracle=1.)}}}}}
+    cfg=dict(modes=['local','causal_global'],seeds=[1],updates=2,batch_size=12,learning_rate=.001)
+    first=train_and_score(arrays,parent,cfg)
+    changed=deepcopy(arrays);changed['targets'][8:]+=10000
+    second=train_and_score(changed,parent,cfg)
+    for k in first:
+        assert first[k]['weights']==second[k]['weights']
+        assert first[k]['normalization']==second[k]['normalization']
+    assert first['local_1']['weights']==first['causal_global_1']['weights']
+    assert main([])==0
+
+
 def test_ridge_fit_is_training_only_and_scores_are_finite():
     from autorole.data.local_risk import fit_risk
     x = np.random.default_rng(3).normal(size=(100, 11))
