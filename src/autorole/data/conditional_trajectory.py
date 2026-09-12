@@ -60,6 +60,38 @@ class ReceivedGaussianPrior:
         self._step += 1
 
 
+def fit_training_dynamics(train):
+    """Fit a bounded AR2 increment reference from an explicitly sliced train matrix.
+
+    No normalization or calibration data is accepted here. R is an assumed
+    small diagonal observation-noise floor, not measured sensor noise. Q is
+    residual second moment and P0 empirical augmented-state covariance; their
+    adequacy must be tested, not inferred from Gaussian construction.
+    """
+    from .indoor_spatial_shared_temporal import fit_increment_ar_models
+    x = _real_array(train,'train',2)
+    if len(x)<12 or not x.shape[1]:raise ValueError('insufficient training matrix')
+    fits = fit_increment_ar_models(x)
+    coefficients = np.asarray(fits['shared_ar2']['coefficients'])
+    n = x.shape[1]; eye = np.eye(n); zero = np.zeros((n,n))
+    f = np.block([[eye,coefficients[0]*eye,coefficients[1]*eye],
+                  [zero,coefficients[0]*eye,coefficients[1]*eye],[zero,eye,zero]])
+    delta = np.diff(x,axis=0)
+    residual = delta[2:]-coefficients[0]*delta[1:-1]-coefficients[1]*delta[:-2]
+    q = residual.T@residual/len(residual)
+    driving = np.vstack((eye,eye,zero))
+    states = np.c_[x[2:],delta[1:],delta[:-1]]
+    centered = states-states.mean(0)
+    p = centered.T@centered/len(states)
+    variance = np.maximum(x.var(0)*1e-4,1e-8)
+    return dict(mean=np.r_[x.mean(0),np.zeros(2*n)].tolist(),covariance=p.tolist(),
+        transition=f.tolist(),process_covariance=(driving@q@driving.T).tolist(),
+        observation=np.c_[eye,zero,zero].tolist(),measurement_variance=np.tile(variance,3).tolist(),
+        observation_covariance=np.diag(variance).tolist(),coefficients=coefficients.tolist(),
+        roots=fits['shared_ar2']['root_diagnostics'],train_rows=len(x),
+        noise_assumption='R=max(train_level_variance*1e-4,1e-8);not_measured_or_calibrated')
+
+
 def _root(value, name, dimension):
     covariance, _ = _symmetric_psd(value, name)
     if covariance.shape != (dimension, dimension):

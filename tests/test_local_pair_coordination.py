@@ -441,6 +441,26 @@ def test_conditional_measurement_noise_is_not_persistent_latent_uncertainty():
         sample_prior_trajectories(*args,observation_covariance=[[4.]],observation_normals=measurement[:2])
 
 
+def test_training_dynamics_matches_pooled_ar2_and_ignores_future_after_slice():
+    from autorole.data.conditional_trajectory import fit_training_dynamics
+    rng=np.random.default_rng(43)
+    full=rng.normal(size=(60,3)).cumsum(0)
+    fitted=fit_training_dynamics(full[:40])
+    full[40:]=1e6
+    assert fit_training_dynamics(full[:40])==fitted
+    d=np.diff(full[:40],axis=0)
+    design=np.stack([d[1:-1].ravel(),d[:-2].ravel()],axis=1)
+    expected=np.linalg.lstsq(design,d[2:].ravel(),rcond=None)[0]
+    np.testing.assert_allclose(fitted['coefficients'],expected,atol=1e-14)
+    residual=d[2:]-expected[0]*d[1:-1]-expected[1]*d[:-2]
+    q=residual.T@residual/len(residual)
+    np.testing.assert_allclose(np.array(fitted['process_covariance'])[:3,:3],q,atol=1e-14)
+    assert fitted['train_rows']==40
+    assert np.array(fitted['covariance']).shape==(9,9)
+    assert np.linalg.eigvalsh(fitted['covariance']).min()>-1e-12
+    with pytest.raises(ValueError):fit_training_dynamics(full[:3])
+
+
 def test_value_blind_rotation_does_not_read_calibration_losses(monkeypatch):
     from pathlib import Path
     from copy import deepcopy
