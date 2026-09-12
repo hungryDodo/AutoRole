@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P2_LOCAL_TEAM_UTILITY_DIAGNOSTIC
 branch: research/p1-data-semantics-20260901
-head_at_state_update: f6303fa
+head_at_state_update: c238c5c
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,16 +25,16 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: ENDPOINT_CONDITIONING_NOT_STABLE
-  evidence_id: autorole-p1r-indoor-persistent-conditioning-v1-20260912
-  raw: outputs/p1r_indoor/indoor_persistent_conditioning_v1.json
-  execution_commit: 610ea5a
+  status: PREDICTIVE_PILOT_MIXED_AND_MONTE_CARLO_UNRESOLVED
+  evidence_id: autorole-p1r-indoor-predictive-assignment-v1-20260912
+  raw: outputs/p1r_indoor/indoor_predictive_assignment_v1.json
+  execution_commit: c238c5c
   exchange_findings:
     - Replay449_illegal_vsretain0.705349to3.578881percent_vs_guardedfixed0.232556to3.781625_vs_rotation0.416967to4.739855_all8positive;0802static_gap_harm_cancels69.79_75.80percent_assignedbenefit;not_causal.
     - Labels450_104windows_assign26evaluate52_causalrisk11pluscredit_inputs;illegal_vsretain1.980982to5.011392percent_vs_trainfixed4.065210to8.943226_all8positive;not_causalprediction.
     - Conditioning452_padded_linear4_MLP4_4of8_vs_conditioned_linear4_MLP0_1of8;trainMSElower_all3_no_stablecontrol;3072numpy_predictions192choices_verified;stop_summaryregression_repair.
     - Joint443_linear22_additive154_joint275_gate0_2_3of8;0802static_joint_vsretain_plus.286359_.555564_vs_pair_minus3.401565_3.223645;2040predictions672choices_reconstructed.
-    - Decision444_MSEgate0_SPOgate1of8;SPOsurrogate.01521198lower_MSE.01633640_but_regret.00567948higher_.00530388;0802staticSPO_vs_pair_minus5.62529_5.55936percent.
+    - Predictive453_mean5of8_distribution4of8;distribution0801staggerplus4.243684_4.251588percent_0802staggerminus4.130958_3.526234;halfdraw_winners_disagree10of16_allgaps_below2SE_not_CI.
   rank_control_findings:
     - PeerMSE_vs_pair_minus39.15433to42.34423percent_vs_staggered_minus26.02460to29.32004;24to26of26cellsworse;allgatesfail.
     - Shared78coefficient33800fit10816cal_threshold0.02834112573;allcountsbytesmatched;twoadaptive_rosters_identical_not_independent.
@@ -235,8 +235,8 @@ ranked_hypotheses:
     consequence: Decoder_GRU_loss_does_not_reject_every_slow_action_state_but_positive_peer_decoding_does_not_prove_role_necessity.
 current_experiment:
   id: indoor_predictive_assignment_v1
-  stage: READY_PREDICTIVE_MEAN_DISTRIBUTION_COST_PROBE
-  execution_handle: Not_started;exclusive_output_required.
+  stage: COMPLETE_PREDICTIVE_PILOT_SAMPLING_STABILITY_UNRESOLVED
+  execution_handle: Completed140.142069seconds_raw7060773bytes;no_live_job.
   implementation: scripts/data/run_indoor_predictive_assignment.py
   config: configs/tasks/indoor_predictive_assignment.yaml
   parent_evidence: autorole-p1r-indoor-persistent-training-labels-v1-20260912
@@ -245,10 +245,10 @@ current_experiment:
   mechanism: Reuse_pooled_AR2_OLS_residual_secondmoment_empirical_augmentedprior;R=max(trainvariance_times1e-4,1e-8)_explicit_assumption_not_calibrated.
   primary_metrics: Two_calwindows547_599_selected52step_actual_loss_retain_fixed_oracle_and_mean_vs4draw_distribution.
   matched_baselines: Meanpath_and_retain_and450trainfixed_same17actions_budget_and_frozen_decoders_all8panels.
-  decision_criterion: All8_vs_retain_fixed_and_mean_improvement_before_scaleup;otherwise_forecast_calibration_actionranking_diagnosis.
-  maximum_pilot_cost: OneCPU_sourcefree105step_fit20_probe_projectedcap180seconds_before_native_fit495.
-  next_step: OMP_NUM_THREADS=1_MKL_NUM_THREADS=1_OPENBLAS_NUM_THREADS=1_PYTHONDONTWRITEBYTECODE=1_.venv/bin/python_scripts/data/run_indoor_predictive_assignment.py_--allow-source-check
-  experiment_scope: Two_channels_independent_AR2;central_union_of_paid_reports_not_local_actor;fourdraw_pilot_not_convergence_or_CI;16baseline_windows_exact450_check.
+  decision_criterion: Failed_mean5of8_distribution4of8;10of16halfdraw_disagreements_prevent_model_only_failure_attribution.
+  maximum_pilot_cost: Projection145.838057_below180;actual140.142069seconds.
+  next_step: Implement_batched_candidate_draw_decoder_evaluation_with_scalar_equivalence_then_predeclare_common_tape_MC_convergence_pilot_before_model_change;no_bestseed_selection.
+  experiment_scope: Two_channels_independent_AR2;central_union_not_local;fourdraw_not_convergence_or_CI;16baseline_windows_exact450_root80scorevectors32choices_actualmapping_checked.
   method_boundary: Independent_baselinehistory_labels_not_closedloop;no_paid_negotiation_energy_role_or_density_claim.
 next_sourcefree_check:
   status: PAID_LOCAL_PAIR_LOOP_FUTURE_RESERVATION_VALIDATED
@@ -419,7 +419,7 @@ next_action: >-
   Focused_survey_Ni2022_POMDP_and_Chiariotti2022_read_register_updated;summary_pairing_collision_sourcefree;
   Recovery_complete_local_window_utility.recover_window_receipts;legacy_bootstrap_receipts_true_required_for_exact_slot_order;
   History434_and_regimes435_complete_no_retry;matched_reporter_exchanges_sourcefree_budget_primitive_complete;
-  Pair439to452_complete;conditioning_negative_stop_summaryregression_repairs;next_received_only_conditional_trajectory_reference_with52step_decoder_actionranking_not_forecast_MSEalone;
+  Pair439to453_complete;predictive_pilot_mixed_4draw_winners_unstable;next_batch_scalar_equivalence_then_bounded_MC_convergence_before_native_model_calibration_attribution;
   Currenttraining_through2576_consumed_exploratory;reserve_later_trainingsegment_before_next
   policydecision_and_keep_decoderdata_overlap_explicit;no_held_opening_or_decoder_refit.
   Keep_original_RL_CTDE_fastslowgoal_but_no_roleclaim_before_adaptive_control_value.
