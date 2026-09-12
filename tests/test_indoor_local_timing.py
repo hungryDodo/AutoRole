@@ -87,3 +87,63 @@ def test_cost_refusal_and_projection_include_both_native_phases(monkeypatch, tmp
     result = json.loads((tmp_path / 'refusal.json').read_text())['result']
     assert result['status'] == 'SOURCEFREE_COST_EXCEEDED'
     assert not result['rosters'] and not result['training_executed']
+
+
+def validation_runner(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / 'scripts/data'))
+    import run_indoor_local_timing_validation
+    return run_indoor_local_timing_validation
+
+
+def test_validation_array_collision_roundtrip_and_prefix_guards(monkeypatch, tmp_path):
+    m = validation_runner(monkeypatch)
+    arrays = {}; a = np.arange(12, dtype=float).reshape(3, 2, 2)
+    ref = m.array_reference(arrays, 'first', a)
+    assert ref == {'array_key': 'first', 'shape': [3, 2, 2], 'dtype': 'float64'}
+    with pytest.raises(ValueError): m.array_reference(arrays, 'first', a)
+    with pytest.raises(ValueError): m.array_reference(arrays, '../bad', a)
+    with pytest.raises(ValueError): m.array_reference(arrays, 'nan', [np.nan])
+    path = tmp_path / 'arrays.npz'; np.savez_compressed(path, **arrays)
+    m.verify_arrays(path, arrays)
+    with pytest.raises(ValueError): m.verify_arrays(path, {'second': a})
+    arm = {'variants': {'model': {'perstep_squared_errors': a}}}
+    pilot = {'variants': {'model': {'perstep_squared_errors': a[:2].tolist()}}}
+    m.assert_prefix(arm, pilot, steps=2)
+    pilot['variants']['model']['perstep_squared_errors'][0][0][0] = 99
+    with pytest.raises(ValueError): m.assert_prefix(arm, pilot, steps=2)
+
+
+def test_validation_interaction_sign_and_partial_block_weights(monkeypatch):
+    m = validation_runner(monkeypatch)
+    cfg, _, pc, _, _ = m.load_config()
+    cfg = {**cfg, 'day_block_steps': 2, 'block_days': [1, 3]}
+    pc = {**pc, 'model_seeds': [1], 'channels': ['a', 'b']}
+    peer, nopeer = 'direct_h30_peer_seed1', 'direct_h30_nopeer_seed1'
+    def arm(p, n):
+        return {'variants': {peer: {'perstep_squared_errors': p}, nopeer: {'perstep_squared_errors': n}}}
+    base = np.ones((7, 2, 2)); effect = np.arange(7)[:, None, None] * base
+    sync, stagger = arm(base, 2 * base), arm(base, 2 * base + effect)
+    rows = m.comparisons(dict(zip(m.NEW_ARMS, [sync, stagger])), sync, pc, cfg)['1']
+    primary = rows['staggering_peer_interaction']['pooled']['3']
+    assert primary['absolute_mse_improvement'] == pytest.approx(3.)
+    assert 'relative_mse_improvement_percent' not in primary
+    counts = np.array([12, 2]); sums = np.array([30., 12.])
+    draws = np.random.default_rng(cfg['bootstrap_seed']).integers(2, size=(2000, 2))
+    expected = np.quantile(sums[draws].sum(1) / counts[draws].sum(1), [.025, .975])
+    np.testing.assert_allclose(primary['absolute_95_interval'], expected)
+
+
+def test_validation_readiness_and_cost_refusal(monkeypatch, tmp_path):
+    import json
+    m = validation_runner(monkeypatch)
+    import autorole.data.indoor_spatial_patterns_loader as loader
+    monkeypatch.setattr(loader, 'load_development_campaign', lambda *_: pytest.fail('native opened'))
+    assert m.main([]) == 0
+    monkeypatch.setattr(m, '_inside_output', lambda path: tmp_path / path.name)
+    monkeypatch.setattr(m, 'projected_seconds', lambda *_: 601.)
+    for key in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS'):
+        monkeypatch.setenv(key, '1')
+    assert m.main(['--allow-source-check']) == 0
+    result = json.loads((tmp_path / 'indoor_local_timing_validation_v1.json').read_text())['result']
+    assert result['status'] == 'SOURCEFREE_COST_EXCEEDED' and not result['rosters']
+    assert not (tmp_path / 'indoor_local_timing_validation_v1.npz').exists()
