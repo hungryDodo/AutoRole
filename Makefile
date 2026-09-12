@@ -109,6 +109,7 @@ UNIT_TESTS := \
 	tests/test_local_control_loop.py \
 	tests/test_local_risk.py \
 	tests/test_indoor_local_control_runner.py \
+	tests/test_indoor_local_timing.py \
 	tests/test_local_set_decoder.py \
 	tests/test_local_observer_sequence.py \
 	tests/test_local_sequence_training.py \
