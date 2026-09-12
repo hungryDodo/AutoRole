@@ -233,6 +233,39 @@ def test_sequential_guard_keeps_spent_credits_and_rejects_second_block():
     assert not ok and reporting_budget_audit(safe,**budget)['per_node_feasible']
     np.testing.assert_array_equal(safe,first)
     np.testing.assert_array_equal(first[:27],base[:27])
+def test_assignment_tail_can_reverse_short_window_gain():
+    from autorole.data.persistent_reporting import persistent_losses
+    histories = [LocalReceiptHistory(1, 1) for _ in range(2)]
+    for h in histories:
+        h.advance(0, [0.], [])
+    actions = np.array([[1, 1], [1, 0], [1, 0]], bool)
+    graph = ~np.eye(2, dtype=bool)
+    values = np.array([[[1.], [2.]], [[1.], [0.]]])
+    def predict(rows):
+        return np.array([r.own_current_value if r.own_current_known else r.own_prior_value for r in rows])
+    budget = dict(credit_period=1, credit_refill=1, credit_capacity=1)
+    pairs, feasible, loss = persistent_losses(histories, 1, values, actions, graph,
+        predict, assignment_steps=1, **budget)
+    assert pairs == [None, (0, 1), (1, 0)] and all(feasible)
+    # Moving the first report helps immediately (4 -> 1 squared-error sum),
+    # but its stale own-history hurts after assignment ends (0 -> 4).
+    np.testing.assert_array_equal(loss[0].sum((1, 2)), [4., 0.])
+    np.testing.assert_array_equal(loss[1].sum((1, 2)), [1., 4.])
+    assert loss[1][0].mean() < loss[0][0].mean()
+    assert loss[1].mean() > loss[0].mean()
+    _, _, legacy = persistent_losses(histories, 1, values, actions, graph, predict, **budget)
+    _, _, explicit = persistent_losses(histories, 1, values, actions, graph,
+        predict, assignment_steps=2, **budget)
+    np.testing.assert_array_equal(legacy, explicit)
+    np.testing.assert_array_equal(legacy[1].sum((1, 2)), [1., 1.])
+    for invalid in (0, 3, True, 1.5):
+        with pytest.raises(ValueError, match='assignment'):
+            persistent_losses(histories, 1, values, actions, graph, predict,
+                assignment_steps=invalid, **budget)
+    for h in histories:
+        np.testing.assert_array_equal(h.decision_view(1).own_value, [0.])
+
+
 def test_value_blind_rotation_does_not_read_calibration_losses(monkeypatch):
     from pathlib import Path
     from copy import deepcopy
