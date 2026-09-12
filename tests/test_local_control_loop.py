@@ -145,3 +145,60 @@ def test_invalid_credit_and_packet_sizes_are_rejected(kwargs):
     with pytest.raises(ValueError):
         run_local_control(np.ones((1, 3, 1)), [lambda *_: LocalAction(False, False, False)] * 3,
                           _line(), **kwargs)
+
+
+def test_quota_boundary_deficit_and_exact_counts():
+    from autorole.data.local_control_loop import QuotaSensingPolicy
+    # Late six, then early six: twelve consecutive reports cross a block boundary.
+    def score(view):
+        return 1. if (view.step - 1) // 26 % 2 else -1.
+    values = np.ones((105, 3, 1))
+    def policies():
+        return [QuotaSensingPolicy(score, threshold=0.) for _ in range(3)]
+    with pytest.raises(ValueError, match='credit'):
+        run_local_control(values, policies(), _line(), credit_capacity=122)
+    result = run_local_control(values, policies(), _line(), credit_capacity=123)
+    np.testing.assert_array_equal(result.sense[1:].reshape(4, 26, 3).sum(1), 6)
+    assert result.sense[0].all() and not result.listen[0].any()
+    assert result.listen[1:].all()
+    assert result.costs.sense_count == result.costs.report_count == 75
+    np.testing.assert_array_equal(np.flatnonzero(result.sense[:53, 0]),
+                                  np.r_[0, np.arange(21, 33)])
+
+
+def test_retained_pair_schedule_is_feasible_without_13step_quota():
+    from autorole.data.indoor_spatial_pair_observation import _trimmed_pair_schedule
+    mesh = CausalMeshSimulator(node_count=13, topology='ring')
+    for seed in (2026090801, 2026090802):
+        trace, _ = _trimmed_pair_schedule(859, 'pair_balanced_13',
+                                         roster=np.random.default_rng(seed).permutation(13))
+        actions = trace.actions
+        policies = [lambda view, s, r, n=n: LocalAction(
+            bool(actions[view.step, n]), bool(actions[view.step, n]), view.step > 0)
+                    for n in range(13)]
+        for capacity in (13, 47):
+            with pytest.raises(ValueError, match='credit'):
+                run_local_control(np.zeros((859, 13, 1)), policies, mesh,
+                                  credit_capacity=capacity)
+        result = run_local_control(np.zeros((859, 13, 1)), policies, mesh, credit_capacity=48)
+        np.testing.assert_array_equal(result.sense, actions)
+        np.testing.assert_array_equal(result.sense.sum(0), 199)
+        np.testing.assert_array_equal(actions[1:].reshape(33, 26, 13).sum(1), 6)
+        assert set(np.unique(actions[1:].reshape(66, 13, 13).sum(1))) == {1, 2, 3, 4, 5}
+
+
+def test_quota_rejects_invalid_scores_clock_and_parameters():
+    from autorole.data.local_control_loop import QuotaSensingPolicy
+    from autorole.data.local_receipt_history import LocalReceiptHistory
+    history = LocalReceiptHistory(1, 0)
+    for kwargs in ({'quota': 0}, {'quota': 27}, {'block_steps': True}, {'threshold': np.nan}):
+        with pytest.raises(ValueError):
+            QuotaSensingPolicy(lambda v: 0., **kwargs)
+    for invalid in (np.nan, np.inf, 1j, [1.], 'bad', None):
+        policy = QuotaSensingPolicy(lambda v: invalid)
+        policy(history.decision_view(0), True, True)
+        with pytest.raises(ValueError, match='score'):
+            policy(history.decision_view(1), True, True)
+    policy = QuotaSensingPolicy(lambda v: 0.)
+    with pytest.raises(ValueError, match='consecutive'):
+        policy(history.decision_view(1), True, True)

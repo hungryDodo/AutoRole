@@ -331,6 +331,17 @@ research_sources:
     supported_claim: Theorem1 expresses VoI using encoder-controller estimate mismatch and future cost; proposition2 conditions the receiver belief on non-transmission.
     consequence: Diagnose own-last-report_forecast versus actual_receiver_belief mismatch under a fixed history; account for receiver-state dissemination rather than making that state free to a local node.
     limitation: Finite-horizon_GaussMarkov_feedback_control is not native grouped field reconstruction; its optimality and approximation bounds do not transfer to our heuristic.
+    pre_sensing_recheck: "2026-09-12"
+    pre_sensing_boundary: Section2_equations2to5_include_current_yk_at_event_trigger_and_one_step_channel_delay;this_is_post_measurement_transmission_control_not_a_free_pre_sensing_policy.
+  maity_hartman_baras_covariance_tracking_2021:
+    title: "Sensor Scheduling for Linear Systems: A Covariance Tracking Approach"
+    url: https://arxiv.org/pdf/2110.08924
+    verified: "2026-09-12"
+    source_status: Author_preprint_v1_abstract_and_Section2_equations1to4_Problem1_read;not_claiming_fullproof_review.
+    supported_claim: Under_known_linear_Gaussian_independent_noise_models_the_covariance_recursion_depends_on_schedule_and_model_not_realized_measurement_values;one_sensor_is_activated_per_step_to_minimize_cumulative_trace.
+    consequence: Retain_strong_periodic_age_covariance_baselines_for_pre_sensing_control;value_conditioned_adaptation_requires_evidence_of_predictable_risk_or_model_mismatch_not_merely_Gaussian_correlation.
+    limitation: Single_selected_sensor_and_central_covariance_are_not_our_local_N13_vector_field_budget;no_imported_optimality_or_local_information_guarantee.
+    query_scope: Pre_measurement_sensor_scheduling_vs_post_measurement_VoI_and_static_covariance_saturation.
   yao_vehtari_simpson_gelman_stacking_2018:
     title: Using Stacking to Average Bayesian Predictive Distributions
     url: https://sites.stat.columbia.edu/gelman/research/published/stacking.pdf

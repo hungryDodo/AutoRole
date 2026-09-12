@@ -63,6 +63,67 @@ class LocalControlResult:
 LocalPolicy = Callable[[LocalDecisionSnapshot, bool, bool], LocalAction]
 
 
+class QuotaSensingPolicy:
+    """Exact local sample/report quota with a causal score, not a role algorithm.
+
+    Step zero pays for own sensing/reporting but does not listen, preserving the
+    retained decoder's own-only bootstrap. Each subsequent complete block spends
+    exactly ``quota`` samples: take a high-score opportunity or force the remaining
+    samples before the block ends. Incomplete terminal blocks need separate budget
+    comparison. Supply a fresh instance per node/run; score receives no node ID.
+
+    For the default 6/26 quota and token cost/refill 13/3, capacity 123 covers the
+    worst boundary burst: 12 reports minus 11 intervening refills. Bootstrap plus
+    six earliest samples requires only 73. This is a burst allowance, not fixed K.
+    Score fitting, scoring compute and decoder quality remain caller responsibilities.
+    """
+
+    def __init__(self, score: Callable[[LocalDecisionSnapshot], float], *,
+                 threshold: float = 0., block_steps: int = 26, quota: int = 6):
+        if (not callable(score) or type(block_steps) is not int or type(quota) is not int
+                or not 1 <= quota <= block_steps):
+            raise ValueError('invalid quota policy parameters')
+        self.score, self.threshold = score, _finite_score(threshold)
+        self.block_steps, self.quota = block_steps, quota
+        self._next_step, self._remaining = 0, quota
+        self.score_calls = 0
+
+    def __call__(self, view: LocalDecisionSnapshot, sensing_available: bool,
+                 reporting_available: bool) -> LocalAction:
+        if view.step != self._next_step:
+            raise ValueError('quota policy requires consecutive steps starting at zero')
+        if view.step == 0:
+            if not sensing_available or not reporting_available:
+                raise ValueError('bootstrap exceeds credit')
+            self._next_step = 1
+            return LocalAction(True, True, False)
+        offset = (view.step - 1) % self.block_steps
+        remaining = self.quota if offset == 0 else self._remaining
+        slots_left = self.block_steps - offset
+        chosen = remaining == slots_left
+        if remaining > 0 and not chosen:
+            value = _finite_score(self.score(view))
+            self.score_calls += 1
+            chosen = bool(value >= self.threshold)
+        if chosen and not (sensing_available and reporting_available):
+            raise ValueError('quota action exceeds credit')
+        self._remaining = remaining - int(chosen)
+        self._next_step += 1
+        return LocalAction(chosen, chosen, True)
+
+
+def _finite_score(value: object) -> float:
+    if np.ndim(value) != 0 or np.iscomplexobj(value):
+        raise ValueError('quota score must be finite, real and scalar')
+    try:
+        result = float(value)
+    except (TypeError, ValueError) as error:
+        raise ValueError('quota score must be finite, real and scalar') from error
+    if not np.isfinite(result):
+        raise ValueError('quota score must be finite, real and scalar')
+    return result
+
+
 def run_local_control(
     values: object,
     policies: Sequence[LocalPolicy],
@@ -183,4 +244,4 @@ def _checked_credits(period: object, refill: object, capacity: object) -> tuple[
     return period, refill, capacity
 
 
-__all__ = ["LocalAction", "LocalControlCosts", "LocalControlResult", "LocalPolicy", "run_local_control"]
+__all__ = ["LocalAction", "LocalControlCosts", "LocalControlResult", "LocalPolicy", "QuotaSensingPolicy", "run_local_control"]
