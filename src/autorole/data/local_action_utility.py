@@ -12,6 +12,35 @@ import numpy as np
 from .local_receipt_history import LocalReceiptHistory
 
 
+def matched_reporter_exchanges(selected, adjacency):
+    """Baseline then unique same-time, equal-fanout one-reporter swaps.
+
+    Graph axes are [receiver, sender]. Every node listens and each selected
+    sender senses and broadcasts one equal-sized packet over ideal reliable
+    one-hop links. Under those assumptions the candidates match sensing,
+    reports, delivered packets, TX/RX bytes and fixed-slot listening counts.
+    Inputs contain no measurements or outcomes; this is an action-set helper,
+    not a causal allocation policy or a complete combinatorial oracle.
+
+    Per-node credit feasibility, switching, coordination and compute are NOT
+    matched. An adaptive implementation must account for them separately;
+    all-listen does not demonstrate sleep or energy savings.
+    """
+    mask, graph = map(np.asarray, (selected, adjacency))
+    if (mask.ndim != 1 or not mask.size or mask.dtype != bool
+            or graph.dtype != bool or graph.shape != (mask.size, mask.size)
+            or np.diag(graph).any()):
+        raise ValueError('boolean nonempty mask and loop-free receiver/sender graph required')
+    fanout = graph.sum(axis=0)
+    candidates = [mask.copy()]
+    for donor in np.flatnonzero(mask):
+        for recipient in np.flatnonzero(~mask & (fanout == fanout[donor])):
+            candidate = mask.copy()
+            candidate[donor], candidate[recipient] = False, True
+            candidates.append(candidate)
+    return np.stack(candidates)
+
+
 def window_timing_losses(histories, step, values, selected, adjacency,
                          actor, window_width, predict_batch):
     """Offline unilateral timing losses [offset,time,node,channel].

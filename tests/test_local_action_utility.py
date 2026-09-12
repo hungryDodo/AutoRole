@@ -18,6 +18,65 @@ def decoder(s):
     return s.own_prior_value
 
 
+def test_reporter_exchange_matches_actual_directed_delivery_costs():
+    from autorole.data.local_action_utility import matched_reporter_exchanges
+    from autorole.data.local_control_loop import LocalAction, run_local_control
+    # Incoming row sums differ from sender fanout; 0 and 2 have equal fanout.
+    graph = np.array([[0, 1, 1, 0], [1, 0, 0, 0],
+                      [0, 1, 0, 0], [0, 0, 0, 0]], dtype=bool)
+    baseline = np.array([1, 0, 0, 0], bool)
+    candidates = matched_reporter_exchanges(baseline, graph)
+    np.testing.assert_array_equal(candidates, [[1, 0, 0, 0], [0, 0, 1, 0]])
+
+    class Mesh:
+        node_count = 4
+        def nodes_within_hops(self, node, hops):
+            assert hops == 1
+            return np.flatnonzero(graph[node])
+
+    def costs(mask):
+        policies = [lambda view, sense, report, chosen=bool(x):
+                    LocalAction(chosen, chosen, True) for x in mask]
+        return run_local_control(np.ones((1, 4, 2)), policies, Mesh()).costs
+
+    assert costs(candidates[0]) == costs(candidates[1])
+    assert costs(candidates[0]).rx_bytes == 17
+    # Same K is not sufficient: node 1 sends to two receivers.
+    assert costs(np.array([0, 1, 0, 0], bool)).rx_bytes == 34
+    np.testing.assert_array_equal(baseline, [1, 0, 0, 0])
+    candidates[0, 0] = False
+    assert baseline[0]  # no writable alias to caller's baseline
+
+
+def test_reporter_exchange_complete_unique_and_permutation_equivariant():
+    from autorole.data.local_action_utility import matched_reporter_exchanges
+    graph = ~np.eye(4, dtype=bool)
+    baseline = np.array([1, 0, 1, 0], bool)
+    candidates = matched_reporter_exchanges(baseline, graph)
+    assert len(candidates) == 5
+    assert len({tuple(x) for x in candidates}) == 5
+    assert np.all(candidates.sum(1) == 2)
+    np.testing.assert_array_equal(np.count_nonzero(candidates[1:] != baseline, axis=1), 2)
+    permutation = np.array([3, 1, 0, 2])
+    remapped = matched_reporter_exchanges(baseline[permutation], graph[np.ix_(permutation, permutation)])
+    assert {tuple(x) for x in remapped} == {tuple(x[permutation]) for x in candidates}
+    for mask in (np.zeros(4, bool), np.ones(4, bool)):
+        np.testing.assert_array_equal(matched_reporter_exchanges(mask, graph), mask[None])
+
+
+@pytest.mark.parametrize('mask,graph', [
+    ([1, 0], np.zeros((2, 2), bool)),
+    (np.zeros(2, bool), np.zeros((2, 2), int)),
+    (np.zeros(2, bool), np.eye(2, dtype=bool)),
+    (np.zeros(2, bool), np.zeros((3, 3), bool)),
+    (np.zeros(0, bool), np.zeros((0, 0), bool)),
+])
+def test_reporter_exchange_rejects_invalid_inputs(mask, graph):
+    from autorole.data.local_action_utility import matched_reporter_exchanges
+    with pytest.raises(ValueError):
+        matched_reporter_exchanges(mask, graph)
+
+
 def test_window_timing_cumulative_reversal_and_branch_restoration():
     from autorole.data.local_action_utility import window_timing_losses
     h = [LocalReceiptHistory(1, 0)]
