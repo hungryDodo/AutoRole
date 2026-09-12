@@ -1,4 +1,31 @@
 research_sources:
+  zaheer_deep_sets_2017_local_receipts:
+    title: Deep Sets
+    url: https://papers.nips.cc/paper/6931-deep-sets.pdf
+    verified: "2026-09-12"
+    source_status: Primary_NIPS2017_sections2_2_and3_1_read.
+    supported_claim: Shared_element_transform_then_sum_and_decoder_is_permutation_invariant;paper_distinguishes_countable_universe_theorem_from_fixed_size_continuous_case.
+    limitation: Set_invariance_does_not_supply_temporal_source_identity_or_universal_fixed_width_scaling_to_arbitrary_cardinality.
+    consequence: Encode_only_received_tokens_with_shared_weights;retain_count_and_empty_mask;sourceIDs_are_history_bookkeeping_not_numeric_embeddings;test_message_order_and_origin_relabeling.
+    search_scope: After_finitehop_fullphase_positive419;received_set_representation_before_shared_local_recurrent_student;not_new_role_novelty_claim.
+  wagstaff_set_representation_limits_2019:
+    title: On the Limitations of Representing Functions on Sets
+    url: https://proceedings.mlr.press/v97/wagstaff19a/wagstaff19a.pdf
+    verified: "2026-09-12"
+    source_status: Primary_ICML2019_section4_1_Theorem4_1_and4_2_read.
+    supported_claim: Continuous_universal_set_function_representation_requires_latent_dimension_at_least_maximum_set_cardinality_in_the_analyzed_setting.
+    limitation: Worst_case_representation_requirement_not_a_task_specific_minimum_hidden_width_or_AutoRole_lower_bound.
+    consequence: Do_not_claim_arbitrary_density_generalization_from_one_small_pool;declare_mailbox_capacity_and_count;validate_cardinality_and_capacity_ladders_before_scale_claim.
+    search_scope: Adversarial_check_of_DeepSets_fixed_width_assumptions;exclude_attention_sweep_before_causal_input_contract.
+  privileged_pomdp_distillation_2024:
+    title: Provable Partially Observable Reinforcement Learning with Privileged Information
+    url: https://arxiv.org/html/2412.00985v1
+    verified: "2026-09-12"
+    source_status: Author_primary_v1_sections3_1_3_2_and4_1_read.
+    supported_claim: Expert_distillation_can_fail_under_partial_observability;deterministic_filter_condition_gives_sufficient_structure_for_the_analyzed_efficient_distillation_method.
+    limitation: Finite_POMDP_theory_not_a_guarantee_or_impossibility_result_for_our_continuous_sensor_regression_and_fixed_teacher.
+    consequence: Separate_teacher_privilege_from_capacity;student_uses_only_received_history;retain_direct_supervised_local_baseline_and_do_not_force_student_to_match_unidentifiable_teacher_outputs.
+    search_scope: Negative_search_for_privileged_teacher_student_information_mismatch;no_asymmetric_actorcritic_reimplementation_before_local_regression_pilot.
   katzfuss_hammerling_distributed_lowrank_2016:
     title: Parallel inference for massive distributed spatial data using low-rank models
     url: https://arxiv.org/html/1402.1472v4
