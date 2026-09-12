@@ -1,0 +1,15 @@
+schema: autorole.indoor_persistent_conditioning.v1
+id: indoor_persistent_conditioning_v1
+parent: outputs/p1r_indoor/indoor_persistent_training_labels_v1.json
+parent_sha256: 62b333a5cdea9c4adc5c86d67cb0f0f803f3196d8d562fb87c026e8e0f10339a
+output_json: outputs/p1r_indoor/indoor_persistent_conditioning_v1.json
+modes: [global_padded, endpoint_conditioned]
+alpha: 0.001
+seeds: [2026091217, 2026091218]
+updates: 300
+batch_size: 256
+hypothesis: Explicitly selecting candidate endpoint states fixes action-state association missing from additive global-state plus action-ID scoring.
+design: Keep451 original520features and append24zeros or donor12recipient12 existingfeatures. Both544inputs,32ReLU hidden;linear samealpha .001;two identical seeds300updates256batch lr.001. Same576paired training rows,9fit4cal windows and52step labels. No new information in conditioned mode;the change is representation and effective feature support,not pure parameter-count causality. Report all6fits and all8panel decisions against retain,fixed,oracle.
+decision: Conditioning benefit requires same-seed improvement over padded control;viable causalreference still requires all8panels beat retain and trainfixed. Otherwise stop this summary-regression repair and investigate conditional dynamics/uncertainty rather than more thresholds,updates or endpoint polynomial sweeps.
+boundary: Centralized fixedN reference with uncharged global information and compute;not distributed rolepolicy. Consumedcal exploratory;no decoderfit,newheld or native loading. Independent branch prediction still needs continuous rollout before quality claim. Padded MLP initialization differs from451 because input dimension changes;do not attribute cross-run difference to conditioning.
+maximum_cost: OneCPU timeout60seconds six bounded fits on retainedJSON only.

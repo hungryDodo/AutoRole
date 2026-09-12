@@ -301,7 +301,8 @@ def test_persistent_training_inputs_precede_outcomes_and_include_spent_credit(mo
     assert np.array(before['losses'][0]).shape == (52,13,2)
 
 
-def test_persistent_reference_fits_no_calibration_targets(monkeypatch):
+@pytest.mark.parametrize('feature_mode', ['global','global_padded','endpoint_conditioned'])
+def test_persistent_reference_fits_no_calibration_targets(monkeypatch, feature_mode):
     from pathlib import Path
     from copy import deepcopy
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
@@ -313,7 +314,7 @@ def test_persistent_reference_fits_no_calibration_targets(monkeypatch):
             feasible=[True]*3,means=[1.,.8+cycle/100,1.1]))
     parent = dict(config=dict(fit_cycles=[1,3]),result=dict(panels={
         f'context_direct_{s}':dict(samples=deepcopy(rows),static_choice=1) for s in (1,2)}))
-    cfg = dict(alpha=.001,seeds=[7],updates=2,batch_size=4)
+    cfg = dict(alpha=.001,seeds=[7],updates=2,batch_size=4,feature_mode=feature_mode)
     first = analyze(parent,cfg)
     for p in parent['result']['panels'].values():p['samples'][-1]['means']=[9.,7.,3.]
     second = analyze(parent,cfg)
@@ -327,6 +328,27 @@ def test_persistent_reference_fits_no_calibration_targets(monkeypatch):
         assert a['loss'] != b['loss']
     changed=deepcopy(rows[0]);changed['means']=[999.,0.,1.]
     np.testing.assert_array_equal(features(rows[0],0,1),features(changed,0,1))
+
+
+def test_candidate_state_conditioning_allows_ranking_reversal(monkeypatch):
+    from pathlib import Path
+    from copy import deepcopy
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_persistent_reference import features
+    row=dict(features=np.zeros((13,12)).tolist(),planned_actions=np.zeros((26,13),bool).tolist())
+    row['features'][0][0]=1.;row['features'][1][0]=2.
+    other=deepcopy(row);other['features'][0][0]=3.
+    # For any global linear coefficients, the candidate difference cancels
+    # the entire shared state; adding endpoint-selected state breaks this limit.
+    def diff(r,mode):return features(r,0,1,mode)-features(r,1,0,mode)
+    np.testing.assert_array_equal(diff(row,'global_padded'),diff(other,'global_padded'))
+    weights=np.zeros(544);weights[532]=1.;weights[520]=-1.
+    assert diff(row,'endpoint_conditioned')@weights > 0
+    assert diff(other,'endpoint_conditioned')@weights < 0
+    for mode in ('global_padded','endpoint_conditioned'):
+        assert features(row,0,1,mode).shape==(544,)
+        np.testing.assert_array_equal(features(row,0,1,mode)[:520],features(row,0,1))
+    with pytest.raises(ValueError,match='mode'):features(row,0,1,'unknown')
 
 
 def test_value_blind_rotation_does_not_read_calibration_losses(monkeypatch):

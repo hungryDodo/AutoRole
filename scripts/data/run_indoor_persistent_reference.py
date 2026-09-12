@@ -9,7 +9,7 @@ from autorole.data.causal_pair_context import fit_reference, predict_reference
 CONFIG = ROOT/'configs/tasks/indoor_persistent_reference.yaml'
 
 
-def features(row, donor, recipient):
+def features(row, donor, recipient, mode='global'):
     x = np.asarray(row['features'], float)
     plan = np.asarray(row['planned_actions'])
     if x.shape != (13,12) or not np.isfinite(x).all():
@@ -19,7 +19,11 @@ def features(row, donor, recipient):
     if not (0 <= donor < 13 and 0 <= recipient < 13 and donor != recipient):
         raise ValueError('invalid endpoints')
     a = np.eye(13)[donor]; b = np.eye(13)[recipient]
-    return np.r_[x.ravel(),plan.ravel(),a,b]
+    base = np.r_[x.ravel(),plan.ravel(),a,b]
+    if mode == 'global':return base
+    if mode == 'global_padded':return np.r_[base,np.zeros(24)]
+    if mode == 'endpoint_conditioned':return np.r_[base,x[donor],x[recipient]]
+    raise ValueError('unknown feature mode')
 
 
 def candidates(row):
@@ -33,7 +37,7 @@ def analyze(parent, cfg=None):
     for name,panel in panels.items():
         calibration[name] = []
         for row in panel['samples']:
-            opts = candidates(row); xs = [features(row,a,b) for _,a,b in opts]
+            opts = candidates(row); xs = [features(row,a,b,cfg.get('feature_mode','global')) for _,a,b in opts]
             if row['cycle'] in fit_cycles:
                 for (i,a,b),x in zip(opts,xs):
                     key = (name.split('_direct_')[0],row['step'],a,b)
