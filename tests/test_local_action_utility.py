@@ -246,7 +246,7 @@ def test_window_prediction_pooled_fit_ignores_calibration_and_rejects_misalignme
     assert m.main([])==0
 
 
-def test_window_prediction_cost_refusal_does_not_open_native_source(monkeypatch):
+def test_window_prediction_cost_refusal_does_not_open_native_source(monkeypatch, tmp_path):
     from pathlib import Path
     from types import SimpleNamespace
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts/data'))
@@ -257,6 +257,7 @@ def test_window_prediction_cost_refusal_does_not_open_native_source(monkeypatch)
     def forbidden(*args,**kwargs):raise AssertionError('native source opened after cost refusal')
     monkeypatch.setattr(loader,'load_development_campaign',forbidden)
     monkeypatch.setattr(base,'restore_models',lambda parent:{})
+    monkeypatch.setattr(base,'_inside_output',lambda path:tmp_path/'cost_refusal.json')
     ticks=iter([0.,0.,1000.,1001.])
     monkeypatch.setattr(base,'time',SimpleNamespace(perf_counter=lambda:next(ticks)))
     saved=[]
@@ -284,6 +285,29 @@ def test_prediction_probe_partition_has_all_training_widths(monkeypatch):
         assert 2 not in {r['width'] for r in old}  # Observed sourcefree failure.
         fit,cal,_=temporal_partition(rows,cut=60,horizon=8)
         assert {r['width'] for r in fit}=={1,2,3} and cal
+
+
+def test_window_receipt_recovery_matches_summary_and_ignores_unobserved_values():
+    from autorole.data.local_window_utility import recover_window_receipts
+    values=np.arange(30.,dtype=float).reshape(5,3,2)
+    actions=np.array([[1,1,1],[1,0,0],[0,1,0],[0,0,1],[1,0,0]],bool)
+    graph=np.array([[0,1,0],[1,0,1],[0,1,0]],bool)
+    requests=[dict(step=2,actor=0),dict(step=4,actor=1)]
+    recovered=recover_window_receipts(values,actions,graph,requests)
+    assert len(recovered)==2 and recovered[0]['peer_tokens']==[]  # Paid own-only bootstrap.
+    assert recovered[1]['peer_tokens']==[[6.,7.,3.],[22.,23.,1.]]
+    legacy=recover_window_receipts(values,actions,graph,requests,bootstrap_receipts=True)
+    assert legacy[0]['peer_tokens']==[[2.,3.,2.]]
+    changed=values.copy();changed[~actions]+=10000
+    assert recovered==recover_window_receipts(changed,actions,graph,requests)
+    changed=values.copy();changed[2:]+=10000
+    assert recovered[0]==recover_window_receipts(changed,actions,graph,requests)[0]
+    assert recovered==recover_window_receipts(values,actions,graph,recovered)
+    bad=[{**recovered[0],'features':[999.]*11}]
+    with pytest.raises(ValueError,match='summary mismatch'):
+        recover_window_receipts(values,actions,graph,bad)
+    with pytest.raises(ValueError,match='duplicate'):
+        recover_window_receipts(values,actions,graph,requests+requests)
 
 
 def test_collector_current_and_future_labels_do_not_enter_predecision_features(monkeypatch):

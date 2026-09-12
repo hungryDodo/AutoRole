@@ -8,6 +8,54 @@ import numpy as np
 from .local_risk import fit_signed_utility
 
 
+def recover_window_receipts(values, actions, graph, requests, *, bootstrap_receipts=False):
+    """Replay paid baseline observations only; recover predecision token pairs.
+
+    Requests identify saved windows, not model inputs. Original summary features,
+    when supplied, must match exactly before their richer representation is used.
+    No decoder, labels or fitting is invoked; returned rows follow request order.
+    Default bootstrap senses without receiving, matching the control runner.
+    ``bootstrap_receipts=True`` reproduces the historical offline label collector,
+    including source-slot insertion order; it is not a deployment permission.
+    """
+    from numbers import Integral
+    from .local_receipt_history import LocalReceiptHistory
+    from .local_risk import risk_features
+    values, actions, graph = map(np.asarray, (values, actions, graph))
+    if values.ndim != 3 or not values.size or values.dtype.kind not in 'fiu' or not np.isfinite(values).all():
+        raise ValueError('finite time-node-channel replay required')
+    steps,nodes,channels=values.shape
+    if (actions.shape!=(steps,nodes) or actions.dtype!=bool or graph.shape!=(nodes,nodes)
+            or graph.dtype!=bool or np.diag(graph).any() or not actions[0].all()):
+        raise ValueError('invalid baseline actions, graph or bootstrap')
+    if not isinstance(bootstrap_receipts,bool): raise ValueError('explicit bootstrap mode required')
+    keys=[]; bystep={}
+    for row in requests:
+        t,actor=row['step'],row['actor']
+        if (any(isinstance(x,(bool,np.bool_)) or not isinstance(x,Integral) for x in (t,actor))
+                or not 1<=t<steps or not 0<=actor<nodes):
+            raise ValueError('invalid window coordinates')
+        key=(int(t),int(actor))
+        if key in keys: raise ValueError('duplicate window request')
+        keys.append(key);bystep.setdefault(int(t),[]).append(row)
+    histories=[LocalReceiptHistory(channels,nodes-1) for _ in range(nodes)]
+    recovered={}
+    for t in range(max(bystep,default=0)+1):
+        for row in bystep.get(t,[]):
+            actor=int(row['actor']);view=histories[actor].decision_view(t)
+            features=risk_features(view)
+            if 'features' in row and not np.array_equal(features,np.asarray(row['features'])):
+                raise ValueError(f'saved summary mismatch at {(t,actor)}')
+            recovered[(t,actor)]=dict(step=t,actor=actor,features=features.tolist(),
+                peer_tokens=view.peer_tokens.tolist(),peer_count=view.peer_count,
+                own_value=view.own_value.tolist(),own_age=view.own_age,own_known=view.own_known)
+        for receiver,history in enumerate(histories):
+            senders=np.flatnonzero(graph[receiver]&actions[t]) if t or bootstrap_receipts else []
+            history.advance(t,values[t,receiver] if actions[t,receiver] else None,
+                            [(int(s),values[t,s]) for s in senders])
+    return [recovered[k] for k in keys]
+
+
 def temporal_partition(rows, *, cut, horizon):
     """Prevent any fit label horizon from reaching calibration time.
 
