@@ -89,3 +89,30 @@ def guarded_transfer(working_actions, adjacency, donor, recipient, start, stop, 
         raise ValueError('working prefix/reserved plan is already infeasible')
     accepted=report_schedule_feasible(candidate,**budget)
     return (candidate if accepted else np.asarray(working_actions).copy()),accepted
+
+
+def persistent_draw_losses(histories, step, values, full_actions, adjacency, predict,
+                           *, assignment_steps, **budget):
+    """Batch common future draws, preserving scalar feasibility and candidate order."""
+    from .indoor_spatial_residual_belief import _real_array
+    from .local_action_utility import batched_schedule_losses, report_schedule_feasible
+    v=_real_array(values,'draw labels',4);a=np.asarray(full_actions);g=np.asarray(adjacency)
+    if not all(v.shape):raise ValueError('empty forecast draw axis')
+    draws,horizon,nodes,_=v.shape
+    if (a.ndim!=2 or a.shape[1]!=nodes or a.dtype!=bool or g.shape!=(nodes,nodes)
+            or g.dtype!=bool or np.diag(g).any() or not isinstance(step,Integral)
+            or isinstance(step,(bool,np.bool_)) or not 1<=step<step+horizon<=len(a)
+            or not isinstance(assignment_steps,Integral) or isinstance(assignment_steps,(bool,np.bool_))
+            or not 1<=assignment_steps<=horizon):
+        raise ValueError('invalid assignment horizon, actions or graph')
+    pairs=[None]+[(i,j) for i in range(nodes) for j in range(nodes)
+        if i!=j and g[i,j] and g[j,i] and g[:,i].sum()==g[:,j].sum()]
+    branches=[a.copy()]+[transfer_reporting(a,g,i,j,step,step+assignment_steps) for i,j in pairs[1:]]
+    valid=[report_schedule_feasible(b,**budget) for b in branches]
+    if not valid[0]:raise ValueError('baseline full schedule infeasible')
+    selected=[i for i,ok in enumerate(valid) if ok]
+    losses=batched_schedule_losses(histories,step,v,
+        np.array([branches[i][step:step+horizon] for i in selected]),g,predict)
+    positions={i:j for j,i in enumerate(selected)}
+    return pairs,valid,[[losses[d,positions[i]] if ok else None for i,ok in enumerate(valid)]
+                       for d in range(draws)]

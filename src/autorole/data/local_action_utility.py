@@ -105,6 +105,44 @@ def _schedule_losses(histories, step, labels, actions, graph, predict_batch):
     return losses
 
 
+def batched_schedule_losses(histories, step, labels, actions, graph, predict_batch):
+    """Evaluate independent draw/candidate histories with one decoder call per tick.
+
+    Labels [draw,time,node,channel] are common physical paths across candidates;
+    actions [candidate,time,node] must already be budget-checked by the caller.
+    Output [draw,candidate,time,node,channel] preserves full-field squared loss.
+    The decoder must be row-local and stateless across calls (no batch-coupled
+    normalization or hidden recurrent cache). This is not a feasibility checker.
+    """
+    from .indoor_spatial_residual_belief import _real_array
+    values = _real_array(labels,'labels',4)
+    a,g = np.asarray(actions),np.asarray(graph)
+    draws,horizon,nodes,channels = values.shape
+    if (not all(values.shape) or a.ndim!=3 or not a.shape[0] or a.shape[1:]!=(horizon,nodes)
+            or a.dtype!=bool or g.shape!=(nodes,nodes) or g.dtype!=bool or np.diag(g).any()
+            or len(histories)!=nodes or not callable(predict_batch)):
+        raise ValueError('invalid batch schedules, graph or decoder dimensions')
+    if isinstance(step,(bool,np.bool_)) or not isinstance(step,Integral) or step<1:
+        raise ValueError('positive predecision step required')
+    for history in histories:history.decision_view(step)
+    candidates=len(a)
+    copies=[[deepcopy(histories) for _ in range(candidates)] for _ in range(draws)]
+    losses=np.empty((draws,candidates,horizon,nodes,channels),float)
+    for t in range(horizon):
+        snapshots=[]
+        for d in range(draws):
+            for c in range(candidates):
+                mask=a[c,t]
+                snapshots.extend(history.advance(step+t,values[d,t,r] if mask[r] else None,
+                    [(int(s),values[d,t,s]) for s in np.flatnonzero(g[r]&mask)])
+                    for r,history in enumerate(copies[d][c]))
+        output=_real_array(predict_batch(snapshots),'decoder predictions',2)
+        if output.shape!=(draws*candidates*nodes,channels):raise ValueError('invalid batch decoder output')
+        losses[:,:,t]=(output.reshape(draws,candidates,nodes,channels)-values[:,t,None])**2
+    if not np.isfinite(losses).all():raise ValueError('nonfinite batch loss')
+    return losses
+
+
 def matched_reporter_exchanges(selected, adjacency):
     """Baseline then unique same-time, equal-fanout one-reporter swaps.
 
