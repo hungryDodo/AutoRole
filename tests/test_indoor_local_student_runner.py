@@ -125,3 +125,75 @@ def test_residual_pilot_has_matched_initialization_and_eight_fits(monkeypatch):
     cost, factors = runner._projected_seconds(1., 2., 3., 0., config)
     assert cost == pytest.approx(2 * (1 + 2 * 100) + 3 * 2 * 4 * 858 / 104)
     assert factors['fit_equivalents'] == 8 and factors['evaluation_panels'] == 32
+
+
+def test_nopeer_training_history_preserves_own_information_only(monkeypatch):
+    runner = _runner(monkeypatch)
+    from autorole.data.indoor_spatial_finitehop import geometry_connected_radius
+    from autorole.data.indoor_spatial_pair_observation import _trimmed_pair_schedule
+    mesh, _ = geometry_connected_radius(np.eye(13))
+    trace, _ = _trimmed_pair_schedule(105, 'pair_balanced_13')
+    values = np.random.default_rng(7).normal(size=(105, 13, 2))
+    peer, sense_peer, _ = runner._histories(values, trace, mesh)
+    own, sense_own, delivery = runner._histories(values, trace, mesh, peer_messages=False)
+    np.testing.assert_array_equal(sense_peer, sense_own)
+    assert not delivery.any()
+    for a_rows, b_rows in zip(peer, own):
+        for a, b in zip(a_rows, b_rows):
+            assert b.received_count == 0
+            assert (a.own_prior_known, a.own_current_known, a.own_prior_age) == (
+                b.own_prior_known, b.own_current_known, b.own_prior_age)
+            np.testing.assert_array_equal(a.own_prior_value, b.own_prior_value)
+            np.testing.assert_array_equal(a.own_current_value, b.own_current_value)
+    changed = values.copy()
+    changed[:, 1:] = 123456.
+    hidden, _, _ = runner._histories(changed, trace, mesh, peer_messages=False)
+    for a, b in zip(own[0], hidden[0]):
+        np.testing.assert_array_equal(a.own_prior_value, b.own_prior_value)
+        np.testing.assert_array_equal(a.own_current_value, b.own_current_value)
+        assert a.received_count == b.received_count == 0
+
+
+def test_peer_control_design_matches_fit_budget_and_capacity(monkeypatch):
+    runner = _runner(monkeypatch)
+    config, _, _, _ = runner.load_config(runner.PEER_CONFIG)
+    assert [row['peer_messages'] for row in config['models']] == [True, False]
+    for row in config['models']:
+        assert row['mode'] == 'direct' and row['hidden_dim'] == 30
+        assert row['zero_head'] and row['prediction_mode'] == 'hold_residual'
+    _, factors = runner._projected_seconds(1., 2., 3., 0., config)
+    assert factors['fit_equivalents'] == 4 and factors['evaluation_panels'] == 16
+
+
+def test_peer_reference_rejects_weight_metric_and_panel_drift(monkeypatch):
+    import copy
+    runner = _runner(monkeypatch)
+    models, tapes, weights, old_tapes = {}, {}, {}, {}
+    for seed in (2026091217, 2026091218):
+        name, old = f'direct_h30_peer_seed{seed}', f'direct_h30_hold_residual_seed{seed}'
+        models[name] = torch.nn.Linear(1, 1)
+        tapes[name] = {'curve': [1.], 'window_starts': [[0]], 'observer_indices': [[0]]}
+        weights[old] = {k: v.detach().tolist() for k, v in models[name].state_dict().items()}
+        old_tapes[old] = copy.deepcopy(tapes[name])
+    metric = {'perstep_squared_errors': [[[1.]]], 'per_node_channel_mse': [[1.]],
+              'full_field_mse': 1., 'unreported_mse': 1., 'daily_node_channel_losses': [[1.]]}
+    rosters, old_rosters = {}, {}
+    for roster in ('2026090801', '2026090802'):
+        rosters[roster], old_rosters[roster] = {}, {}
+        for phase in ('selection', 'replication'):
+            rosters[roster][phase] = {'arms': {n: copy.deepcopy(metric) for n in models}}
+            old_rosters[roster][phase] = {'arms': {n: copy.deepcopy(metric) for n in weights}}
+    reference = {'result': {'training': {'weights': weights, 'tapes': old_tapes}, 'rosters': old_rosters}}
+    runner._assert_reference_exact(reference, models, tapes, rosters)
+    changed = copy.deepcopy(rosters)
+    changed['2026090801']['selection']['arms']['direct_h30_peer_seed2026091217']['full_field_mse'] = 2.
+    with pytest.raises(ValueError):
+        runner._assert_reference_exact(reference, models, tapes, changed)
+    changed = copy.deepcopy(rosters)
+    del changed['2026090801']['selection']
+    with pytest.raises(ValueError):
+        runner._assert_reference_exact(reference, models, tapes, changed)
+    with torch.no_grad():
+        models['direct_h30_peer_seed2026091217'].bias.add_(1.)
+    with pytest.raises(ValueError):
+        runner._assert_reference_exact(reference, models, tapes, rosters)

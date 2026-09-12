@@ -15,11 +15,12 @@ from run_indoor_spatial_received_covariance import _exclusive_json, _inside_outp
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / 'configs/tasks/indoor_local_student_pilot.yaml'
 RESIDUAL_CONFIG = ROOT / 'configs/tasks/indoor_local_student_residual_pilot.yaml'
+PEER_CONFIG = ROOT / 'configs/tasks/indoor_local_student_peer_control.yaml'
 
 
 def load_config(config_path=CONFIG):
     import yaml
-    if config_path not in (CONFIG, RESIDUAL_CONFIG):
+    if config_path not in (CONFIG, RESIDUAL_CONFIG, PEER_CONFIG):
         raise ValueError('unregistered local student design')
     content = config_path.read_bytes()
     config = yaml.safe_load(content)
@@ -43,8 +44,22 @@ def load_config(config_path=CONFIG):
                            for prediction in ['absolute', 'hold_residual']]
         if config['id'] != 'indoor_local_student_residual_pilot_v1' or config['output_json'] != 'outputs/p1r_indoor/indoor_local_student_residual_pilot_v1.json':
             raise ValueError('residual output identity changed')
+    if config_path == PEER_CONFIG:
+        expected_models = [
+            {'name': 'direct_h30_peer', 'mode': 'direct', 'hidden_dim': 30,
+             'prediction_mode': 'hold_residual', 'zero_head': True, 'peer_messages': True},
+            {'name': 'direct_h30_nopeer', 'mode': 'direct', 'hidden_dim': 30,
+             'prediction_mode': 'hold_residual', 'zero_head': True, 'peer_messages': False},
+        ]
+        if (config['id'] != 'indoor_local_student_peer_control_v1'
+                or config['output_json'] != 'outputs/p1r_indoor/indoor_local_student_peer_control_v1.json'
+                or config.get('reference_result') != 'outputs/p1r_indoor/indoor_local_student_residual_pilot_v1.json'
+                or config.get('reference_result_sha256') != 'b4c628847ad9ece97caa9616dc92ca62eaaa7c9cfad0a391ce70d53e07d69d4a'):
+            raise ValueError('peer-control identity or reference binding changed')
     if models != expected_models:
         raise ValueError('local student model roster changed')
+    if config_path == PEER_CONFIG and any(type(row['peer_messages']) is not bool for row in models):
+        raise ValueError('peer_messages must be an actual boolean')
     base, inherited = load_base()
     return config, content, base, inherited
 
@@ -73,9 +88,15 @@ def _schedule_masks(trace, mesh, *, horizon=1):
     return sensing, deliveries
 
 
-def _histories(values, trace, mesh):
+def _histories(values, trace, mesh, *, peer_messages=True):
     from autorole.data.local_observer_sequence import observer_snapshots
+    if type(peer_messages) is not bool:
+        raise ValueError('peer_messages must be an actual boolean')
     sensing, deliveries = _schedule_masks(trace, mesh)
+    if not peer_messages:
+        # Retain native sensing and own-current/own-history fields, but ensure
+        # no peer payload can enter either current snapshots or persistence.
+        deliveries[:] = False
     return [observer_snapshots(values, sensing[:, observer], deliveries[:, observer],
                                observer=observer, max_sources=values.shape[1] - 1)
             for observer in range(values.shape[1])], sensing, deliveries
@@ -160,14 +181,20 @@ def _sourcefree_cost(config):
     trace, _ = _trimmed_pair_schedule(steps, config['schedule'], roster=_roster(config['roster_seeds'][0]))
     values = np.zeros((steps, 13, channels))
     prep_stamp = time.perf_counter(); histories, _, _ = _histories(values, trace, mesh)
+    histories_by_policy = {True: histories}
+    if any(not row.get('peer_messages', True) for row in config['models']):
+        histories_by_policy[False] = _histories(values, trace, mesh, peer_messages=False)[0]
     preprocess_seconds = time.perf_counter() - prep_stamp
-    combined = histories + histories
+    histories_by_model = {}
+    for row in config['models']:
+        peer_messages = row.get('peer_messages', True)
+        histories_by_model[row['name']] = histories_by_policy[peer_messages] * 2
     labels = np.concatenate((values, values), axis=1)
     train_setup_seconds = train_loop_seconds = 0.
     fitted = {}
     for row in config['models']:
         stamp = time.perf_counter()
-        model, tape = fit_local_windows(combined, labels, mode=row['mode'], hidden_dim=row['hidden_dim'], updates=config['cost_probe_updates'],
+        model, tape = fit_local_windows(histories_by_model[row['name']], labels, mode=row['mode'], hidden_dim=row['hidden_dim'], updates=config['cost_probe_updates'],
             burnin=config['burnin'], loss_steps=config['loss_steps'], batch_size=config['batch_size'], seed=config['model_seeds'][0], learning_rate=config['learning_rate'],
             **{key: row[key] for key in ('prediction_mode', 'zero_head') if key in row})
         train_setup_seconds += max(0., time.perf_counter() - stamp - tape['elapsed_seconds'])
@@ -181,6 +208,40 @@ def _sourcefree_cost(config):
         'train_loop_seconds_all_architectures_for_probe_updates': train_loop_seconds, 'evaluate_seconds_all_architectures': evaluate_seconds,
         'preprocess_seconds': preprocess_seconds,
         'sourcefree_steps': steps, 'opens_source': False}
+
+
+def _reference_peer_name(seed):
+    return f'direct_h30_hold_residual_seed{seed}'
+
+
+def _assert_reference_exact(reference, models, tapes, rosters):
+    """Reject a peer arm that is not bit-for-bit the frozen residual control."""
+    training = reference.get('result', {}).get('training', {})
+    for seed in (2026091217, 2026091218):
+        actual = f'direct_h30_peer_seed{seed}'
+        prior = _reference_peer_name(seed)
+        actual_weights = {key: value.detach().cpu().tolist() for key, value in models[actual].state_dict().items()}
+        if actual_weights != training.get('weights', {}).get(prior):
+            raise ValueError(f'peer weights differ from frozen residual reference for seed {seed}')
+        for key in ('curve', 'window_starts', 'observer_indices'):
+            if tapes[actual].get(key) != training.get('tapes', {}).get(prior, {}).get(key):
+                raise ValueError(f'peer training {key} differs from frozen residual reference for seed {seed}')
+    reference_rosters = reference.get('result', {}).get('rosters', {})
+    if set(rosters) != set(reference_rosters):
+        raise ValueError('peer evaluation roster set differs from frozen residual reference')
+    for roster, phases in rosters.items():
+        if set(phases) != set(reference_rosters[roster]):
+            raise ValueError(f'peer evaluation phase set differs from frozen residual reference: {roster}')
+        for phase, row in phases.items():
+            for seed in (2026091217, 2026091218):
+                actual, prior = f'direct_h30_peer_seed{seed}', _reference_peer_name(seed)
+                reference_arm = reference_rosters[roster][phase].get('arms', {}).get(prior)
+                if reference_arm is None or actual not in row.get('arms', {}):
+                    raise ValueError(f'peer evaluation arm missing from frozen residual reference: {roster}/{phase}/{seed}')
+                for key in ('perstep_squared_errors', 'per_node_channel_mse', 'full_field_mse',
+                            'unreported_mse', 'daily_node_channel_losses'):
+                    if row['arms'][actual].get(key) != reference_arm.get(key):
+                        raise ValueError(f'peer {key} differs from frozen residual reference: {roster}/{phase}/{seed}')
 
 
 def main(argv=None):
@@ -218,6 +279,8 @@ def main(argv=None):
         raise ValueError('portable parent raw hash mismatch')
     if _sha(ROOT / base['source_boundary']) != base['source_boundary_sha256']:
         raise ValueError('source boundary changed')
+    if 'reference_result' in config and _sha(ROOT / config['reference_result']) != config['reference_result_sha256']:
+        raise ValueError('reference raw hash mismatch')
     import numpy as np
     from autorole.data.indoor_spatial_finitehop import geometry_connected_radius
     from autorole.data.indoor_spatial_gaussian_calibration import split_and_bin
@@ -239,17 +302,21 @@ def main(argv=None):
     scale = np.asarray([fits[name]['scale'] for name in config['channels']], dtype=float)
     if np.any(~np.isfinite(scale)) or np.any(scale <= 1e-12): raise ValueError('portable shared scale degenerate')
     train = (train_native - mean) / scale
-    train_histories = []
+    train_histories = {row['name']: [] for row in config['models']}
     for seed in config['roster_seeds']:
         trace, cut = _trimmed_pair_schedule(config['train_steps'], config['schedule'], roster=_roster(seed))
         if cut['retained_steps'] != config['train_steps']: raise ValueError('training must be whole cycles')
-        train_histories.extend(_histories(train, trace, mesh)[0])
+        histories_by_policy = {True: _histories(train, trace, mesh)[0]}
+        if any(not row.get('peer_messages', True) for row in config['models']):
+            histories_by_policy[False] = _histories(train, trace, mesh, peer_messages=False)[0]
+        for row in config['models']:
+            train_histories[row['name']].extend(histories_by_policy[row.get('peer_messages', True)])
     labels = np.concatenate((train, train), axis=1)
     models, tapes = {}, {}
     for row in config['models']:
         for seed in config['model_seeds']:
             print(json.dumps({'stage': 'fit', 'model': row['name'], 'seed': seed}), flush=True)
-            model, tape = fit_local_windows(train_histories, labels, mode=row['mode'], hidden_dim=row['hidden_dim'],
+            model, tape = fit_local_windows(train_histories[row['name']], labels, mode=row['mode'], hidden_dim=row['hidden_dim'],
                 updates=config['updates'], burnin=config['burnin'], loss_steps=config['loss_steps'], batch_size=config['batch_size'],
                 seed=seed, learning_rate=config['learning_rate'],
                 **{key: row[key] for key in ('prediction_mode', 'zero_head') if key in row})
@@ -265,19 +332,42 @@ def main(argv=None):
             trace, cut = _trimmed_pair_schedule(config['requested_steps'], config['schedule'], roster=_roster(seed))
             if cut['retained_steps'] != config['retained_steps']: raise ValueError('prefix truncation changed')
             values = values[:config['retained_steps']]
-            histories, sensing, delivery = _histories(values, trace, mesh)
-            hold, known = _hold_predictions(histories, len(config['channels']))
+            peer_histories, sensing, delivery = _histories(values, trace, mesh)
+            peer_control = any(not row.get('peer_messages', True) for row in config['models'])
+            if peer_control:
+                nopeer_histories, nopeer_sensing, nopeer_delivery = _histories(values, trace, mesh, peer_messages=False)
+                if not np.array_equal(sensing, nopeer_sensing) or nopeer_delivery.any():
+                    raise RuntimeError('nopeer control changed sensing or retained a peer delivery')
+            else:
+                nopeer_histories = peer_histories
+            hold, known = _hold_predictions(nopeer_histories, len(config['channels']))
             hold_loss, hold_summary = _losses(hold, values, trace.actions)
             arms = {'hold_last_observation': {**hold_summary, 'daily_node_channel_losses': _daily(hold_loss, config['day_block_steps']),
                      'unknown_zero_with_known_mask': True, 'known_count': int(known[1:].sum())}}
-            for name, model in models.items():
-                loss, summary = _losses(_rollout(model, histories, len(config['channels'])), values, trace.actions)
-                arms[name] = {**summary, 'daily_node_channel_losses': _daily(loss, config['day_block_steps'])}
-            peer_deliveries = sum(delivery[:, observer, np.arange(13) != observer].sum() for observer in range(13))
+            if peer_control:
+                arms['hold_last_observation']['peer_delivery_count_all_observers'] = 0
+            peer_opportunities = int(sum(delivery[:, observer, np.arange(13) != observer].sum() for observer in range(13)))
+            for row in config['models']:
+                use_peer = row.get('peer_messages', True)
+                histories = peer_histories if use_peer else nopeer_histories
+                consumed = peer_opportunities if use_peer else 0
+                for model_seed in config['model_seeds']:
+                    name = row['name'] + '_seed' + str(model_seed)
+                    stamp = time.perf_counter() if peer_control else None
+                    loss, summary = _losses(_rollout(models[name], histories, len(config['channels'])), values, trace.actions)
+                    arms[name] = {**summary, 'daily_node_channel_losses': _daily(loss, config['day_block_steps'])}
+                    if peer_control:
+                        arms[name].update(peer_delivery_count_all_observers=consumed,
+                                          evaluation_wall_time_seconds=time.perf_counter() - stamp)
             rows[phase] = {'truncation': cut, 'arms': arms,
                 'input_boundary': 'sample0_own_only_no_peer_bootstrap;learned_local_inputs_not_teacher_inputs',
                 'physical_sensing_count': int(trace.actions.sum()), 'bootstrap_physical_sensing_count': 13,
-                'peer_delivery_count_all_observers': int(peer_deliveries), 'own_delivery_is_separate_snapshot': True}
+                'own_delivery_is_separate_snapshot': True}
+            if peer_control:
+                rows[phase].update(peer_delivery_opportunity_count_all_observers=peer_opportunities,
+                    peer_delivery_is_information_availability_not_measured_network_transmission=True)
+            else:
+                rows[phase]['peer_delivery_count_all_observers'] = peer_opportunities
         result['rosters'][str(seed)] = rows
     weights = {name: {key: value.detach().cpu().tolist() for key, value in model.state_dict().items()}
                for name, model in models.items()}
@@ -285,6 +375,12 @@ def main(argv=None):
                   geometry=geometry, normalization={'shared_channel_mean': mean.tolist(), 'shared_channel_scale': scale.tolist(),
                   'fit_boundary': 'frozen_portable_Sample00_outertrain_only'}, training={'tapes': tapes, 'weights': weights, 'model_parameters': {n: m.parameter_count() for n, m in models.items()},
                   'teacher_used': False, 'labels_not_features': True})
+    if 'reference_result' in config:
+        # This frozen artifact is loaded only after both arms have trained and
+        # evaluated; it is an exactness check, never a feature or training input.
+        reference = json.loads((ROOT / config['reference_result']).read_text())
+        _assert_reference_exact(reference, models, tapes, result['rosters'])
+        result['reference_exact'] = True
     if config_path.read_bytes() != content or any(path.read_bytes() != byte for path, byte in snapshots.items()): raise RuntimeError('config changed during run')
     payload = {'schema': config['schema'], 'id': config['id'], 'config': config, 'result': result,
         'created_at': datetime.now(timezone.utc).isoformat(), 'provenance': {'commit': head, 'git_status': status,
