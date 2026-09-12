@@ -5,6 +5,7 @@ import time
 import numpy as np
 
 from autorole.data.indoor_spatial_gaussian_calibration import split_and_bin
+from autorole.data.indoor_spatial_compact_q import compact_q
 from autorole.data.indoor_spatial_grouped_causal_bridge import vector_work
 from autorole.data.indoor_spatial_pair_observation import _prepare, _schedule_support, _trimmed_pair_schedule
 from autorole.data.indoor_spatial_q_trajectory_cross import _metrics
@@ -20,8 +21,17 @@ FULLQ_ARM = 'ar2_full_q'
 ADAPTIVE_ARMS = ('ar2_variance_adapt', 'ar2_full_adapt')
 OBSERVED_ARM = 'ar2_observed_residual_adapt'
 GATED_ARM = 'ar2_support_gated_full_adapt'
+COMPACT_Q_ARMS = ('ar2_diagonal_q', 'ar2_rank3_diagonal_q')
+COMPACT_Q_RANK = 3
 SEEDS = (2026090801, 2026090802)
 SCHEDULE = 'pair_balanced_13'
+
+
+def _compact_rank(config):
+    rank = config.get('compact_rank')
+    if not isinstance(rank, int) or isinstance(rank, bool) or rank != COMPACT_Q_RANK:
+        raise ValueError('temporal compact Q rank must be exactly 3')
+    return rank
 
 
 def require_design(config):
@@ -31,6 +41,13 @@ def require_design(config):
     adaptive = config.get('temporal_adaptation', False)
     if not isinstance(adaptive, bool) or (adaptive and not fullq):
         raise ValueError('temporal adaptation requires full-Q controls')
+    compact = config.get('temporal_compact_q', False)
+    if not isinstance(compact, bool):
+        raise ValueError('temporal compact Q must be boolean')
+    if compact:
+        _compact_rank(config)
+    if compact and (not fullq or adaptive or config.get('temporal_observed_residual', False)):
+        raise ValueError('temporal compact Q requires full-Q controls and is incompatible with adaptation or observed residual')
     expected = {'models': list(_arms(config)), 'schedules': [SCHEDULE], 'roster_seeds': list(SEEDS),
                 'reporter_copy': 'output_only', 'pilot_steps': 512, 'maximum_projection_seconds': 180,
                 'campaigns': ['Sample00', 'Sample01'], 'channels': ['temperature_c', 'humidity_percent'],
@@ -49,9 +66,18 @@ def _arms(config):
     observed = config.get('temporal_observed_residual', False)
     if not isinstance(observed, bool) or (observed and not config.get('temporal_adaptation', False)):
         raise ValueError('observed residual requires temporal adaptation controls')
+    compact = config.get('temporal_compact_q', False)
+    if not isinstance(compact, bool):
+        raise ValueError('temporal compact Q must be boolean')
+    if compact:
+        _compact_rank(config)
+    if compact and (not config.get('temporal_fullq_attribution', False)
+                    or config.get('temporal_adaptation', False) or observed):
+        raise ValueError('invalid temporal compact Q controls')
     return (ARMS + ((FULLQ_ARM,) if config.get('temporal_fullq_attribution', False) else ())
             + (ADAPTIVE_ARMS if config.get('temporal_adaptation', False) else ())
-            + ((GATED_ARM, OBSERVED_ARM) if observed else ()))
+            + ((GATED_ARM, OBSERVED_ARM) if observed else ())
+            + (COMPACT_Q_ARMS if compact else ()))
 
 
 def _daily(loss, day_steps):
@@ -67,7 +93,7 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
     if (not active_arms or len(set(active_arms)) != len(active_arms)
             or any(arm not in _arms(config) for arm in active_arms)):
         raise ValueError('invalid explicit temporal evaluator arm subset')
-    if FULLQ_ARM in active_arms and full_q_by_channel is None:
+    if (FULLQ_ARM in active_arms or any(arm in active_arms for arm in COMPACT_Q_ARMS)) and full_q_by_channel is None:
         raise ValueError('full-Q attribution requires saved residual_second_moment covariances')
     started, timings, losses = time.perf_counter(), {}, {}
     masked = np.where(trace.actions[:, :, None], values, np.nan)
@@ -88,7 +114,7 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
             np.stack([scales[name] for name in names], axis=-1), shared)
         timings['fullbank_seconds'] = time.perf_counter() - stamp
         arm_rows['fullbank_mixture'] = _metrics(losses['fullbank_mixture'], trace, names, shared, positions, config['day_block_steps'])
-    work, finals = {}, {}
+    work, finals, compact_diagnostics = {}, {}, {}
     actions = np.asarray([np.flatnonzero(row) for row in trace.actions[1:]])
     for arm in (arm for arm in active_arms if arm not in ARMS[:2]):
         stamp, predictions = time.perf_counter(), []
@@ -97,6 +123,7 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
             fit = fits[name]
             options = {}
             fit_arm = arm
+            compact = None
             if arm in (*ADAPTIVE_ARMS, GATED_ARM, OBSERVED_ARM):
                 fit_arm = 'ar2_refit_q'
                 mode = ('observed_residual' if arm == OBSERVED_ARM else
@@ -104,14 +131,35 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
                         'variance_only' if arm == ADAPTIVE_ARMS[0] else 'full')
                 options = {'adaptation': mode,
                            'gamma': config['gamma']}
-            process_covariance = (full_q_by_channel[name] if arm == FULLQ_ARM
-                                  else fit['process_covariances'][fit_arm])
+            if arm == FULLQ_ARM:
+                process_covariance = full_q_by_channel[name]
+            elif arm in COMPACT_Q_ARMS:
+                compact = compact_q(full_q_by_channel[name], 0 if arm == COMPACT_Q_ARMS[0] else COMPACT_Q_RANK)
+                # The validated compact representation is intentionally materialized:
+                # replay_temporal_state remains the existing dense reference filter.
+                process_covariance = compact.reconstruction
+            else:
+                process_covariance = fit['process_covariances'][fit_arm]
             result = replay_temporal_state(masked[:, :, channel], actions, fit['coefficients'],
                 process_covariance, fit['initial_covariance'], fit['measurement_variance'], **options)
             np.testing.assert_array_equal(result['report_mask'], trace.actions[1:])
             predictions.append(result['base'])
             work[arm][name] = result['work']
             finals[arm][name] = {'state': result['final_state'].tolist(), 'covariance': result['final_covariance'].tolist()}
+            if compact is not None:
+                original_marginals = np.diag(full_q_by_channel[name])
+                represented_marginals = np.diag(process_covariance)
+                compact_diagnostics.setdefault(arm, {})[name] = {
+                    'representation': 'lowrank_plus_diagonal',
+                    'rank': int(compact.L.shape[1]),
+                    'compact_scalar_storage': compact.storage_count,
+                    'dense_q_scalar_storage': int(process_covariance.size),
+                    'dense_state_covariance_scalar_storage': int(result['final_covariance'].size),
+                    'marginal_max_abs_error': float(np.max(np.abs(represented_marginals - original_marginals))),
+                    'factor': compact.L.tolist(),
+                    'residual_diagonal': compact.D.tolist(),
+                    'dense_filter_unchanged': True,
+                }
             if arm in (*ADAPTIVE_ARMS, GATED_ARM, OBSERVED_ARM):
                 finals[arm][name]['process_covariance'] = result['final_process_covariance'].tolist()
         losses[arm] = (np.stack(predictions, axis=-1) - values[1:]) ** 2
@@ -130,6 +178,15 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
         for reference in (a for a in ('fixed', 'fullbank_mixture', 'ar2_refit_q') if a in losses):
             comparisons[f'{FULLQ_ARM}_vs_{reference}'] = _contrast(losses[reference], losses[FULLQ_ARM],
                 trace.actions, trace.actions, names, config)
+    for arm in (arm for arm in COMPACT_Q_ARMS if arm in losses):
+        for reference in (reference for reference in ('fullbank_mixture', 'ar2_refit_q', FULLQ_ARM)
+                          if reference in losses):
+            comparisons[f'{arm}_vs_{reference}'] = _contrast(losses[reference], losses[arm],
+                trace.actions, trace.actions, names, config)
+    if all(arm in losses for arm in COMPACT_Q_ARMS):
+        comparisons[f'{COMPACT_Q_ARMS[1]}_vs_{COMPACT_Q_ARMS[0]}'] = _contrast(
+            losses[COMPACT_Q_ARMS[0]], losses[COMPACT_Q_ARMS[1]],
+            trace.actions, trace.actions, names, config)
     if config.get('temporal_adaptation', False):
         for arm in (a for a in ADAPTIVE_ARMS if a in losses):
             for reference in (a for a in ('ar2_refit_q', 'ar2_full_q', 'fullbank_mixture') if a in losses):
@@ -151,6 +208,8 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
             'support': _schedule_support(trace.actions), 'temporal_matrix_work': work,
             'temporal_final_states': finals, 'daily_losses': {arm: _daily(loss, config['day_block_steps'])
                 for arm, loss in losses.items()}, 'timings_seconds': timings}
+    if compact_diagnostics:
+        row['compact_q_diagnostics'] = compact_diagnostics
     return (row, losses) if return_losses else row
 
 
@@ -198,16 +257,26 @@ def _fullq_parent(temporal_state_parent, names, node_count):
     return parent, saved_fits, q_by_channel
 
 
+def _compact_parent(compact_parent):
+    parent = (compact_parent or {}).get('result', {})
+    if parent.get('status') != 'TEMPORAL_FULLQ_ATTRIBUTION_DEVELOPMENT_COMPLETE':
+        raise ValueError('temporal compact Q requires complete full-Q attribution parent')
+    return parent
+
+
 def run_received_temporal_state(fit_native, replication_native, empirical, bridge, portable_parent,
         factorial_parent, received_parent, config, positions, *, latent_parent, temporal_pilot_parent,
-        temporal_state_parent=None, adaptive_parent=None):
+        temporal_state_parent=None, adaptive_parent=None, compact_parent=None):
     require_design(config)
-    status_prefix = ('TEMPORAL_ADAPTATION' if config.get('temporal_adaptation', False) else
+    status_prefix = ('TEMPORAL_COMPACT_Q' if config.get('temporal_compact_q', False) else
+                     'TEMPORAL_ADAPTATION' if config.get('temporal_adaptation', False) else
                      'TEMPORAL_FULLQ_ATTRIBUTION' if config.get('temporal_fullq_attribution', False)
                      else 'RECEIVED_TEMPORAL_STATE')
     adaptation_parent_result = (adaptive_parent or {}).get('result', {})
     if config.get('temporal_adaptation', False) and adaptation_parent_result.get('status') != 'TEMPORAL_FULLQ_ATTRIBUTION_DEVELOPMENT_COMPLETE':
         raise ValueError('temporal adaptation requires complete full-Q attribution parent')
+    compact_parent_result = (_compact_parent(compact_parent)
+                             if config.get('temporal_compact_q', False) else None)
     if latent_parent.get('result', {}).get('status') != 'LATENT_REPORTER_FEEDBACK_DEVELOPMENT_COMPLETE':
         raise ValueError('received temporal requires complete latent parent')
     prior = temporal_pilot_parent.get('result', {})
@@ -224,13 +293,18 @@ def run_received_temporal_state(fit_native, replication_native, empirical, bridg
     prepared = _prepare(fit_native, replication_native, empirical, bridge, portable_parent,
                         factorial_parent, received_parent, latent_parent['config'], positions)
     names, splits, scales, bank, means, shared, common = prepared
-    fits = {name: fit_temporal_parameters(
-        (split_and_bin(fit_native[name], config['rows_per_bin'])[0] - means[channel]) / shared[channel],
-        positions, common[channel], config['portable_grid']['nuggets']) for channel, name in enumerate(names)}
+    if config.get('temporal_compact_q', False):
+        # Compact-Q is an attribution-only replay of the saved full-Q train fit:
+        # coefficients, P0, R, and all fit-derived controls are never refit here.
+        fits = saved_fits
+    else:
+        fits = {name: fit_temporal_parameters(
+            (split_and_bin(fit_native[name], config['rows_per_bin'])[0] - means[channel]) / shared[channel],
+            positions, common[channel], config['portable_grid']['nuggets']) for channel, name in enumerate(names)}
     if not all(fit['accepted'] for fit in fits.values()):
         return {'status': status_prefix + '_TRAIN_FIT_REJECTED', 'fits': fits,
                 'held_opened': False, 'native_evaluation_executed': False}
-    if fullq_parent is not None and fits != saved_fits:
+    if fullq_parent is not None and not config.get('temporal_compact_q', False) and fits != saved_fits:
         raise AssertionError('full-Q attribution recomputed temporal fits differ from saved parent')
     requested = config['pilot_steps']
     zero = np.zeros((requested, len(positions), len(names)))
@@ -266,7 +340,11 @@ def run_received_temporal_state(fit_native, replication_native, empirical, bridg
             if old['label_to_physical_permutation'] != roster.tolist():
                 raise AssertionError('latent parent roster changed')
             _assert_parent_replay(row, old['phases'][phase]['schedules'][SCHEDULE]['copy_conventions']['output_only'])
-            if fullq_parent is not None:
+            if compact_parent_result is not None:
+                _assert_full_temporal_parent_replay(
+                    row, compact_parent_result['rosters']['seed_' + str(seed)]['phases'][phase],
+                )
+            elif fullq_parent is not None:
                 _assert_full_temporal_parent_replay(
                     row, fullq_parent['rosters']['seed_' + str(seed)]['phases'][phase],
                 )
