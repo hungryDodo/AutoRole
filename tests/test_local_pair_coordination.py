@@ -351,6 +351,56 @@ def test_candidate_state_conditioning_allows_ranking_reversal(monkeypatch):
     with pytest.raises(ValueError,match='mode'):features(row,0,1,'unknown')
 
 
+def test_conditional_trajectory_prior_cut_and_exact_noise_moments():
+    from autorole.data.conditional_trajectory import sample_prior_trajectories
+    # Independent balanced initial/process signs give exact Gaussian second
+    # moments here; these four paths are a test quadrature, not native evidence.
+    initial=np.array([[-1.],[-1.],[1.],[1.]])
+    noise=np.array([[[-1.]],[[1.]],[[-1.]],[[1.]]])
+    args=([1.],[[4.]],[[2.]],[[9.]],[[1.]],initial,noise)
+    paths=sample_prior_trajectories(*args)
+    assert paths.shape==(4,2,1)
+    np.testing.assert_array_equal(paths[:,0,0],[-1.,-1.,3.,3.])
+    np.testing.assert_allclose(paths.mean(0)[:,0],[1.,2.])
+    np.testing.assert_allclose(paths.var(0)[:,0],[4.,25.])
+    np.testing.assert_allclose(np.mean((paths[:,0,0]-1)*(paths[:,1,0]-2)),8.)
+    np.testing.assert_array_equal(sample_prior_trajectories(*args),paths)
+    np.testing.assert_array_equal(initial,[[-1.],[-1.],[1.],[1.]])
+    one=sample_prior_trajectories([3.],[[0.]],[[2.]],[[0.]],[[1.]],
+        np.zeros((2,1)),np.zeros((2,0,1)))
+    np.testing.assert_array_equal(one,np.full((2,1,1),3.))
+    for bad in ([[-1e-20]],[[1j]],[[float('nan')]]):
+        with pytest.raises(ValueError):
+            sample_prior_trajectories([0.],bad,[[1.]],[[0.]],[[1.]],initial,noise)
+    with pytest.raises(ValueError):
+        sample_prior_trajectories([0.],[[1.]],[[1.]],[[0.]],[[1.]],initial,noise[:2])
+
+
+def test_predictive_distribution_not_just_mean_controls_sensing_value():
+    from autorole.data.conditional_trajectory import sample_prior_trajectories
+    from autorole.data.persistent_reporting import persistent_losses
+    histories=[LocalReceiptHistory(1,1) for _ in range(2)]
+    for h in histories:h.advance(0,[0.],[])
+    normals=np.sqrt(2)*np.array([[1.,0.],[-1.,0.],[0.,1.],[0.,-1.]])
+    paths=sample_prior_trajectories([0.,0.],[[0.,0.],[0.,4.]],np.eye(2),
+        np.zeros((2,2)),np.eye(2),normals,np.zeros((4,0,2)))
+    actions=np.array([[1,1],[1,0]],bool);graph=~np.eye(2,dtype=bool)
+    def predict(rows):
+        return np.array([r.own_current_value if r.own_current_known else r.own_prior_value for r in rows])
+    def score(values):
+        _,valid,loss=persistent_losses(histories,1,values,actions,graph,predict,
+            credit_period=1,credit_refill=1,credit_capacity=1)
+        assert all(valid)
+        return np.array([x.mean() for x in loss])
+    expected=np.mean([score(path[...,None]) for path in paths],0)
+    np.testing.assert_allclose(expected,[2.,0.,2.],atol=1e-14)
+    assert int(expected.argmin())==1  # spend on uncertain node, not deterministic donor
+    mean_path=score(paths.mean(0)[...,None])
+    np.testing.assert_array_equal(mean_path,[0.,0.,0.])
+    assert int(mean_path.argmin())==0  # baseline wins the false certainty tie
+    for h in histories:np.testing.assert_array_equal(h.decision_view(1).own_value,[0.])
+
+
 def test_value_blind_rotation_does_not_read_calibration_losses(monkeypatch):
     from pathlib import Path
     from copy import deepcopy
