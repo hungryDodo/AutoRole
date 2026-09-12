@@ -5,6 +5,51 @@ import numpy as np
 from autorole.data.local_pair_prediction import fit_pair_score
 
 
+def test_finite_action_spo_upper_bound_and_shift_invariance():
+    from autorole.data.local_decision_loss import losses
+    rng=np.random.default_rng(44)
+    for _ in range(100):
+        p=rng.normal(size=5);y=rng.normal(size=5);v=losses(p,y)
+        assert v['spo_plus']+1e-12>=v['regret']>=0
+        for k in v:assert np.isclose(v[k],losses(p+7,y-3)[k])
+    assert losses([0.,0.],[0.,1.])==dict(regret=1.,spo_plus=1.)
+    assert losses([0.,1.],[0.,1.])==dict(regret=0.,spo_plus=0.)
+
+
+def test_finite_action_solvers_include_retain_and_fit_known_optimum():
+    import pytest
+    pytest.importorskip('scipy')
+    from autorole.data.local_decision_loss import fit_finite_action
+    windows=[(np.array([[0.],[x]]),np.array([0.,x/2])) for x in (-2.,-1.,1.,2.)]
+    for objective in ('mse','spo_plus'):
+        w,stats=fit_finite_action(windows,objective=objective)
+        assert 0<w[0]<=1 and stats['train_regret']==0
+        assert stats['train_spo_plus']<1e-10
+    with pytest.raises(ValueError):fit_finite_action([],objective='mse')
+
+
+def test_decision_loss_runner_training_isolation(monkeypatch):
+    import pytest
+    pytest.importorskip('scipy')
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    import run_indoor_decision_loss as m
+    from run_indoor_local_pair_prediction import score
+    assert m.main([])==0
+    before=panels()
+    for panel in before.values():
+        for row in panel['samples']:row['step']+=600
+    cfg=dict(fit_cut=651,horizon=8,ridge_alpha=.001,representations=['linear11'])
+    def parent(p):return dict(result=dict(panels=p,prediction=score(p,cfg)))
+    one=m.analyze(parent(before));after=deepcopy(before)
+    for panel in after.values():
+        for row in panel['samples']:
+            if row['step']>=651:row['cumulative_mse'][1]=123.
+    two=m.analyze(parent(after))
+    assert one['training_windows']==8
+    assert one['solver']==two['solver']
+    for rep in ('mse','spo_plus'):assert one['variants'][rep]['model']==two['variants'][rep]['model']
+
+
 def test_joint_pair_represents_cross_endpoint_effect_and_roundtrips():
     from autorole.data.local_joint_pair_prediction import fit_joint_pair, JointPairScore
     rng=np.random.default_rng(31)

@@ -24,6 +24,8 @@ dependencies = [
 # The 2.66 GB KAIST source is MATLAB v5. Keep its parser out of the base
 # environment; install only when preprocessing that dataset.
 kaist = ["scipy>=1.13,<2"]
+# Host-only convex decision-loss pilot; no firmware/runtime dependency.
+decision-loss = ["scipy==1.16.2"]
 
 [dependency-groups]
 dev = [

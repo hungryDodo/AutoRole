@@ -1,0 +1,16 @@
+schema: autorole.indoor_decision_loss.v1
+id: indoor_decision_loss_v1
+parent: outputs/p1r_indoor/indoor_local_pair_prediction_v2.json
+parent_sha256: 1ae15eab1e95810578162f5abff3f0056480a3c8bb07af9b7d84ac7ad7764f68
+output_json: outputs/p1r_indoor/indoor_decision_loss_v1.json
+representations: [mse, spo_plus]
+ridge_alpha: 0.001
+fit_cut: 651
+horizon: 8
+coefficient_bound: 1.0
+hypothesis: Decision-aware training may improve full-candidate choices without changing available endpoint features or model capacity.
+design: Same retained440 training units and two-decoder average labels. Both objectives use identical train-normalized float32 endpoint linear22 features plus intercept, 23 coefficients bounded [-1,1], no regularizer. The ridge_alpha key is required by the shared evaluator but deliberately unused by both solvers. Every training window is equally weighted, including retain with zero features and zero relative gain. MSE uses bounded least squares; SPOplus uses finite-action epigraph LP. No hyperparameter selection.
+decision: Must beat retain and original pair baseline in all8panels before any paid-loop successor. Also report every difference versus matched MSE. Solver success is not scientific success. No posthoc box tuning.
+boundary: Exploratory repeated calibration, frozen decoder train overlap, no CI or role claim. Joint feature communication not charged here; no local free information claim. SPO distributional assumptions unverified. Perwindow action-set teacher not simultaneous joint control.
+dependency: scipy==1.16.2 installed only in project venv; no dataset preprocessing.
+maximum_cost: OneCPU external timeout30seconds, LP time_limit10seconds; retained data only.

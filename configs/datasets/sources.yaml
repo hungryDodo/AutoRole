@@ -1,4 +1,31 @@
 research_sources:
+  elmachtoub_grigas_spo_decision_loss:
+    title: 'Smart Predict, then Optimize'
+    url: https://arxiv.org/html/1710.08005v4
+    verified: "2026-09-12"
+    source_status: Author_v4_sections2_3_and3.2_read;not_a_new_novelty_claim.
+    supported_claim: SPO_measures_realized_cost_of_predicted_optimum_minus_true_optimum;SPOplus_is_a_convex_surrogate_using_the_action_feasible_set.
+    limitation: Statistical_consistency_requires_distribution_assumptions;least_squares_can_also_be_consistent;no_guarantee_under_our_partial_features_temporal_dependence_or_model_misspecification.
+    consequence: Compare_same23coefficient_linear_pair_features_under_MSE_and_finite_action_SPOplus_with_identical_parameter_box;train_only_full_candidate_windows_including_retain.
+    search_scope: After443_negative_joint_input;decisionfocused_learning_queries;avoid_claiming_regression_inherently_invalid.
+  liu_grigas_spo_calibration_2021:
+    title: Risk Bounds and Calibration for a Smart Predict-then-Optimize Method
+    url: https://papers.nips.cc/paper/2021/file/b943325cc7b7422d2871b345bf9b067f-Paper.pdf
+    verified: "2026-09-12"
+    source_status: Primary_NeurIPS2021_sections2_3_Theorem2.1_and_polyhedral_assumptions_read.
+    supported_claim: Low_surrogate_excess_risk_to_decision_risk_transfer_depends_on_distribution_and_feasible_set_geometry;continuity_and_symmetry_alone_do_not_supply_every_uniform_bound.
+    limitation: Our_dependent_finite_training_sample_and_retain_zero_gain_do_not_establish_the_theorem_assumptions.
+    consequence: Report_optimization_status_training_regret_and_frozen_calibration_actionloss_separately;do_not_use_solver_success_as_generalization_evidence.
+    search_scope: Adversarial_followup_to_SPO_method;include_limits_not_only_positive_results.
+  donti_taskbased_learning_2017:
+    title: Task-based End-to-end Model Learning in Stochastic Optimization
+    url: https://proceedings.neurips.cc/paper/2017/file/3fc2c60b5782f641f76bcefc39fb2392-Paper.pdf
+    verified: "2026-09-12"
+    source_status: Primary_NIPS2017_sections2_3_equations1_3_read.
+    supported_claim: Fit_predictive_model_parameters_using_downstream_task_cost_through_an_optimization_problem_instead_of_only_distribution_prediction_error.
+    limitation: Stochastic_programming_formulation_not_a_distributed_sensor_or_role_result;does_not_supply_free_local_information.
+    consequence: Use_small_finite_action_convex_solver_first;do_not_add_differentiable_optimization_stack_or_retrain_decoder_before_decisionloss_pilot.
+    search_scope: Adjacent_taskbased_learning_comparison;selected_SPOplus_for_our_finite_candidate_set.
   hoepman_distributed_weighted_matching_2004:
     title: Simple Distributed Weighted Matchings
     url: https://www.cs.ru.nl/~jhh/publications/weighted-matchings.pdf
