@@ -1,0 +1,24 @@
+schema: autorole.indoor_local_pair_prediction.v1
+id: indoor_local_pair_prediction_v1
+date: "2026-09-12"
+stage: DESIGN_NOT_EXECUTED
+segment_start: 0
+segment_steps: 859
+sample_first: 27
+sample_stride: 7
+horizon: 8
+fit_cut: 651
+arms: [static_pair, periodic_staggered]
+representations: [linear11, quadratic77]
+ridge_alpha: 0.001
+maximum_projection_seconds: 600
+hypothesis: A shared local score difference predicts cumulative benefit of feasible adjacent reporter transfers better than fixed pair preference or age.
+sampling: Every seventh step after bootstrap burnin while the complete horizon fits; covers all26 schedule phases rather than selecting advantageous phases. Keep both rosters, both static action contexts and both frozen decoder seeds.
+information: Endpoint features from paid past-only decision_view; same risk11 feature function at donor and recipient. No nodeIDs, current or future unsensed values, counterpart features inside a local score, or refit decoder.
+target: Mean donor-baseline loss minus recipient-transfer loss over eight steps, averaged across two frozen peer decoder seeds for fitting. Predictor is f(recipient)-f(donor), with one shared parameter vector and no pair-specific intercept. Only equal-fanout mutual neighbors and full-suffix credit-feasible swaps.
+fit: Fit endpoints normalization and weights using windows ending no later than651. Calibration starts at651; exclude straddling windows. Fit all training rosters and baseline arms jointly, no per-panel winner selection.
+controls: Retain baseline, always transfer when feasible, age-difference score, and training-mean directed pair rule with baseline fallback for unsupported pairs; offline oracle only as opportunity context. Evaluate both feature representations, not choose a test winner.
+metrics: Per-pair signed-target MSE and sign decisions, per-window best positive score among available pairs with unchanged baseline option; per-arm roster decoder errors and absolute/relative gains. Independent window choices are not a joint rollout or a coordination-feasible matching.
+decision: A scorer must improve calibration fullfield mean loss over retain and trained pair rule across all eight panels before a new closedloop pilot; otherwise inspect target predictability, support and endpoint-separable score restriction without claiming all adaptive roles fail.
+scope: Consumed Sample00 training only; no held data, hardware or new decoder fit. Calibration is not independent decoder data. Future native policy validation must use a separately declared unused policy boundary and paid control budgets.
+next: Implement collector retaining endpoint features and eligible labels, sourcefree cost/refusal tests, then execute once and retain all outcomes. Do not launch large model training from offline opportunity alone.

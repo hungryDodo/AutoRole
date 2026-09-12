@@ -114,3 +114,50 @@ def test_loop_coordination_before_sensing_and_total_costs():
         run_local_control(values,policies(),Mesh(),pair_coordination=replace(repeated,budget_bytes=55,score=forbidden))
     with pytest.raises(ValueError,match='bootstrap'):
         run_local_control(values,policies(),Mesh(),pair_coordination=replace(plan,pairs_by_step={0:[(0,1)]}))
+def test_reserved_credit_blocks_swap_that_starves_next_fixed_report():
+    from autorole.data.local_pair_coordination import PairCoordinationPlan, minimum_schedule_credits
+    from autorole.data.local_control_loop import LocalAction, run_local_control
+    from dataclasses import replace
+    class Mesh:
+        node_count = 2
+        def nodes_within_hops(self,node,hops): return [1-node]
+    actions = np.array([[0,0],[1,0],[0,1]],bool)
+    def policies():
+        return [lambda v,s,r,n=n: LocalAction(bool(actions[v.step,n]),bool(actions[v.step,n]),v.step>0)
+                for n in range(2)]
+    # Equal local histories; choose recipient by deterministic callback call tape
+    # only for this feasibility test, not a deployable scorer.
+    calls = iter([0.,1.])
+    plan = PairCoordinationPlan({1:[(0,1)]},lambda _:next(calls),28)
+    values = np.ones((3,2,1)); budget=dict(credit_period=2,credit_refill=1,credit_capacity=2)
+    with pytest.raises(ValueError,match='exceeds credit'):
+        run_local_control(values,policies(),Mesh(),pair_coordination=plan,**budget)
+    calls = iter([0.,1.])
+    guarded = run_local_control(values,policies(),Mesh(),
+        pair_coordination=replace(plan,reserved_actions=actions),**budget)
+    np.testing.assert_array_equal(guarded.report,actions)
+    np.testing.assert_array_equal(minimum_schedule_credits(actions,period=2,refill=1,capacity=2),
+                                  [[1,0],[2,1],[0,2]])
+    assert guarded.coordination[0][1].frames[1][2][-1] == 0  # cannot spend future reservation
+    assert guarded.costs.coordination_frames == 2
+def test_minimum_reserved_credit_matches_exhaustive_suffix_simulation():
+    from itertools import product
+    from autorole.data.local_pair_coordination import minimum_schedule_credits
+    def works(tape, credit):
+        for t, action in enumerate(tape):
+            if t: credit=min(4,credit+1)
+            if action:
+                if credit<3: return False
+                credit-=3
+        return True
+    for bits in product((False,True),repeat=4):
+        actions=np.array(bits,bool)[:,None]
+        expected=[]
+        for t in range(4):
+            feasible=[c for c in range(5) if works(bits[t:],c)]
+            expected.append(min(feasible) if feasible else None)
+        if None in expected:
+            with pytest.raises(ValueError,match='capacity'):
+                minimum_schedule_credits(actions,period=3,refill=1,capacity=4)
+        else:
+            np.testing.assert_array_equal(minimum_schedule_credits(actions,period=3,refill=1,capacity=4)[:,0],expected)

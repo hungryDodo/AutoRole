@@ -29,18 +29,47 @@ class PairCoordinationPlan:
 
     Budget bounds each direction separately, not their sum or physical energy.
     Pair setup and clock synchronization are not charged by this host abstraction.
+    Optional reserved_actions is a fixed data timetable; its future credit needs
+    restrict transfers without exposing future observations. It is not an outcome-
+    adaptive plan or a guarantee beyond the supplied replay boundary.
     """
     pairs_by_step: dict
     score: object
     budget_bytes: int
     mode: str = 'adaptive'
+    reserved_actions: object = None
+
+
+def minimum_schedule_credits(actions, *, period, refill, capacity):
+    """Minimum pre-decision credit for each known suffix, without observations.
+
+    Returned [time,node] requirements include that time's data report. The
+    caller subtracts its proposed current cost and preserves the next suffix.
+    This reserves a fixed schedule, not an unknown future adaptive policy.
+    """
+    from .local_control_loop import _checked_credits
+    period, refill, capacity = _checked_credits(period, refill, capacity)
+    mask = np.asarray(actions)
+    if mask.ndim != 2 or not mask.size or mask.dtype != bool:
+        raise ValueError('nonempty boolean reserved actions required')
+    required = np.zeros(mask.shape, dtype=np.int64)
+    following = np.zeros(mask.shape[1], dtype=np.int64)
+    for t in range(len(mask)-1, -1, -1):
+        reserve = np.maximum(0, following-refill)
+        cost = mask[t].astype(np.int64)*period
+        if np.any(reserve > capacity-cost):
+            raise ValueError('reserved suffix exceeds credit capacity')
+        required[t] = cost+reserve
+        following = required[t]
+    return required
 
 
 def coordinate_pairs(views, selected, adjacency, pairs, eligible, score, *, mode='adaptive'):
     """Exchange one float32 score + credit flag in each direction per pair.
 
     ``pairs`` is a predefined disjoint list of (baseline donor, recipient).
-    ``eligible`` means both sense and data-report credits are available; control
+    ``eligible`` means sense and data-report credits, including any fixed future
+    reservations, are available; control
     traffic is charged separately and requires an explicit budget in the caller.
     Each score sees only its own past-only view, without node IDs or peer scores.
     Baseline donor must be eligible; recipient wins only when eligible and its

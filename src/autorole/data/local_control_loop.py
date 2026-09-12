@@ -229,7 +229,7 @@ def run_local_control(
     coordination = []
     control_bytes = control_frames = 0
     if pair_coordination is not None:
-        from .local_pair_coordination import PairCoordinationPlan, coordinate_pairs
+        from .local_pair_coordination import PairCoordinationPlan, coordinate_pairs, minimum_schedule_credits
         if (not isinstance(pair_coordination, PairCoordinationPlan)
                 or type(pair_coordination.budget_bytes) is not int or pair_coordination.budget_bytes < 0
                 or pair_coordination.mode not in ('adaptive', 'retain')
@@ -242,6 +242,13 @@ def run_local_control(
         if sum(28*len(pairs) for pairs in pair_steps.values()) > pair_coordination.budget_bytes:
             raise ValueError('coordination plan exceeds control byte budget')
         graph = np.array([[s in neighbours[r] for s in range(nodes)] for r in range(nodes)], bool)
+        reserved = pair_coordination.reserved_actions
+        required = None
+        if reserved is not None:
+            reserved = np.asarray(reserved).copy()
+            if reserved.shape != (steps, nodes):
+                raise ValueError('reserved actions must cover the whole replay')
+            required = minimum_schedule_credits(reserved, period=period, refill=refill, capacity=capacity)
 
     for step in range(steps):
         if step:
@@ -257,13 +264,20 @@ def run_local_control(
             if not isinstance(action, LocalAction):
                 raise ValueError("policy must return LocalAction")
             actions.append(action)
+        if pair_coordination is not None and required is not None:
+            if any(a.sense != a.report or a.report != reserved[step, n] for n, a in enumerate(actions)):
+                raise ValueError('policy baseline differs from reserved actions')
         if pair_coordination is not None and step in pair_steps:
             if any(a.sense != a.report or not a.listen for a in actions):
                 raise ValueError('pair phase requires sense==report and all-listen data actions')
+            eligibility = (sense_credit >= period) & (report_credit >= period)
+            if required is not None:
+                reserve = np.maximum(0, required[step+1]-refill) if step+1 < steps else np.zeros(nodes, dtype=np.int64)
+                eligibility &= (sense_credit-period >= reserve) & (report_credit-period >= reserve)
             exchange = coordinate_pairs(
                 [h.decision_view(step) for h in histories],
                 np.array([a.report for a in actions], bool), graph, pair_steps[step],
-                (sense_credit >= period) & (report_credit >= period),
+                eligibility,
                 pair_coordination.score, mode=pair_coordination.mode)
             control_bytes += exchange.costs['tx_bytes']
             control_frames += exchange.costs['coordination_frames']
