@@ -1,4 +1,22 @@
 research_sources:
+  hoepman_distributed_weighted_matching_2004:
+    title: Simple Distributed Weighted Matchings
+    url: https://www.cs.ru.nl/~jhh/publications/weighted-matchings.pdf
+    verified: "2026-09-12"
+    source_status: Author_PDF_sections1_2_protocol2.2_and_proposition2.2_read;2004_technical_report_not_claimed_current_SOTA.
+    supported_claim: Local_heaviest_edge_matching_uses_request_and_drop_messages_on_reliable_neighbor_links;positive_shared_edge_weights_and_tie_resolution_are_assumptions.
+    limitation: Additive_edge_weight_matching_not_joint_decoder_error_guarantee;our_signed_counterfactual_gains_are_not_automatically_locally_known_or_additive;no_free_multihop.
+    consequence: Pair_coordination_requires_explicit_score_information_and_request_drop_costs;test_disjoint_pair_interactions_before_using_matching_weight_as_quality_proxy.
+    search_scope: Index438_onehop_opportunity_loss;distributed_matching_and_sensor_scheduling_coordination_overhead_queries;include_mechanism_not_novelty_claim.
+  mo_stochastic_sensor_scheduling_tree:
+    title: Stochastic Sensor Scheduling for Energy Constrained Estimation in Multi-Hop Wireless Sensor Networks
+    url: https://yilinmo.github.io/public/papers/tac11sensor.pdf
+    verified: "2026-09-12"
+    source_status: Author_PDF_abstract_system_description_and_sectionIII_B_implementation_read.
+    supported_claim: Offline_centralized_marginal_probabilities_and_shared_seed_synchronized_random_draws_coordinate_tree_transmissions_without_perround_query_messages.
+    limitation: Central_fusion_tree_known_linear_model_timeinvariant_probabilities;not_adaptation_to_private_current_history_or_our_exact_report_byte_budget;provisioning_and_sync_are_assumptions.
+    consequence: Keep_trainselected_shared_schedule_as_no_runtime_negotiation_control;adaptive_private_history_needs_paid_messages_or_explicit_common_information_not_free_global_choice.
+    search_scope: Focused_negative_control_for_claim_that_all_coordination_requires_runtime_messages;do_not_import_unmatched_expected_budget_guarantees.
   ni_recurrent_pomdp_baselines_2022:
     title: Recurrent Model-Free RL Can Be a Strong Baseline for Many POMDPs
     url: https://proceedings.mlr.press/v162/ni22a/ni22a.pdf
