@@ -147,3 +147,56 @@ def test_recurrent_loss_backpropagates_through_history_without_mutating_input_st
     torch.testing.assert_close(state, saved)
     empty = snapshot_batch([LocalReceiptHistory(1, 0).advance(0)], 1, 0)
     assert torch.isfinite(model(empty)[0]).all()
+
+
+@pytest.mark.parametrize('mode', ['direct', 'gru'])
+def test_zero_head_hold_residual_is_the_legal_local_hold(mode: str) -> None:
+    model = LocalSetDecoder(1, 4, mode=mode, prediction_mode='hold_residual', zero_head=True)
+    history = LocalReceiptHistory(1, 1)
+    unknown = snapshot_batch([history.advance(0)], 1)
+    torch.testing.assert_close(model(unknown)[0], torch.zeros(1, 1))
+    receipt_only = snapshot_batch([history.advance(1, received=[('other', [9.0])])], 1)
+    torch.testing.assert_close(model(receipt_only)[0], torch.zeros(1, 1))
+    held = snapshot_batch([history.advance(2, [2.5]), history.advance(3)], 1)
+    prediction, _ = model(held)
+    # The observed current row remains an exact copy; the next unsensed row holds its prior.
+    torch.testing.assert_close(prediction[:, 0], torch.tensor([2.5, 2.5]))
+
+
+@pytest.mark.parametrize('mode', ['direct', 'gru'])
+def test_zero_head_absolute_and_residual_correction(mode: str) -> None:
+    absolute = LocalSetDecoder(1, 4, mode=mode, prediction_mode='absolute', zero_head=True)
+    residual = LocalSetDecoder(1, 4, mode=mode, prediction_mode='hold_residual', zero_head=True)
+    history = LocalReceiptHistory(1, 1)
+    history.advance(0, [2.5])
+    batch = snapshot_batch([history.advance(1)], 1)
+    torch.testing.assert_close(absolute(batch)[0], torch.zeros(1, 1))
+    torch.testing.assert_close(residual(batch)[0], torch.tensor([[2.5]]))
+    with torch.no_grad():
+        residual.head.bias.fill_(1.25)
+    torch.testing.assert_close(residual(batch)[0], torch.tensor([[3.75]]))
+
+
+@pytest.mark.parametrize('mode', ['direct', 'gru'])
+def test_prediction_options_add_no_parameters_and_validate(mode: str) -> None:
+    baseline = LocalSetDecoder(1, 4, mode=mode)
+    residual = LocalSetDecoder(1, 4, mode=mode, prediction_mode='hold_residual', zero_head=True)
+    assert baseline.parameter_count() == residual.parameter_count()
+    with pytest.raises(ValueError, match='prediction_mode'):
+        LocalSetDecoder(1, 4, mode=mode, prediction_mode='invalid')
+    with pytest.raises(ValueError, match='prediction_mode'):
+        LocalSetDecoder(1, 4, mode=mode, prediction_mode=[])
+    with pytest.raises(ValueError, match='zero_head'):
+        LocalSetDecoder(1, 4, mode=mode, zero_head=1)
+
+
+def test_residual_mode_does_not_change_gru_state() -> None:
+    torch.manual_seed(77)
+    absolute = LocalSetDecoder(1, 4, mode='gru', prediction_mode='absolute')
+    torch.manual_seed(77)
+    residual = LocalSetDecoder(1, 4, mode='gru', prediction_mode='hold_residual')
+    history = LocalReceiptHistory(1, 1)
+    batch = snapshot_batch([history.advance(0, [2.5]), history.advance(1)], 1)
+    _, absolute_state = absolute(batch)
+    _, residual_state = residual(batch)
+    torch.testing.assert_close(absolute_state, residual_state)

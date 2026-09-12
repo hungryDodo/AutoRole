@@ -1,4 +1,13 @@
 research_sources:
+  he_residual_learning_2016_local_hold_parameterization:
+    title: Deep Residual Learning for Image Recognition
+    url: https://www.cv-foundation.org/openaccess/content_cvpr_2016/papers/He_Deep_Residual_Learning_CVPR_2016_paper.pdf
+    verified: "2026-09-12"
+    source_status: Primary_CVPR2016_PDF_introduction_and_section3_1_read.
+    supported_claim: Learning_F_x_equals_H_x_minus_x_with_an_identity_shortcut_reparameterizes_the_target;paper_demonstrates_easier_optimization_for_deep_image_networks_and_distinguishes_existence_of_identity_solution_from_solvers_finding_it.
+    limitation: Not_a_theorem_of_sparse_sensing_forecast_accuracy_or_our_GRU_generalization;ownhold_is_a_causal_baseline_not_the_papers_internal_identity_layer;zero_head_does_not_guarantee_nonworsening_after_training.
+    consequence: Test_optional_ownhold_plus_learned_correction_without_new_inputs_or_parameters;match_zero_head_initialization_for_absolute_and_residual_direct30_GRU16_controls;keep_all_seeds_and_original_absolute_pilot.
+    search_scope: Posthoc420_training_window_audit;queries_residual_identity_learning_and_neural_aided_filtering;KalmanNet_abstract_found_but_not_adopted_without_full_model_assumption_review;no_general_survey_claim.
   zaheer_deep_sets_2017_local_receipts:
     title: Deep Sets
     url: https://papers.nips.cc/paper/6931-deep-sets.pdf

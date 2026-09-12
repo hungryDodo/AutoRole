@@ -20,8 +20,8 @@ def test_experiment_index_is_the_single_compact_hash_bound_ledger() -> None:
     )
     assert summary["unique_ids"] == 420
     assert summary["unique_contract_ids"] == 368
-    assert summary["unique_artifacts"] == 777
-    assert summary["verified_local_artifacts"] == 777
+    assert summary["unique_artifacts"] == 778
+    assert summary["verified_local_artifacts"] == 778
     assert summary["missing_local_artifacts"] == 0
 
 

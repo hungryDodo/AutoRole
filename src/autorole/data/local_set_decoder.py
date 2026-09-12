@@ -67,9 +67,14 @@ def snapshot_batch(
 
 
 class LocalSetDecoder(nn.Module):
-    """Shared receipt encoder with direct or externally-stateful GRU heads."""
+    """Shared receipt encoder with direct or externally-stateful GRU heads.
 
-    def __init__(self, payload_dim: int, hidden_dim: int, *, mode: str = "gru", element_dim: int | None = None) -> None:
+    ``prediction_mode='hold_residual'`` learns a correction to the safe local
+    prior, while retaining the exact-current-observation reporting guarantee.
+    """
+
+    def __init__(self, payload_dim: int, hidden_dim: int, *, mode: str = "gru", element_dim: int | None = None,
+                 prediction_mode: str = "absolute", zero_head: bool = False) -> None:
         super().__init__()
         if not _positive_int(payload_dim) or not _positive_int(hidden_dim):
             raise ValueError("payload_dim and hidden_dim must be positive integers")
@@ -77,13 +82,21 @@ class LocalSetDecoder(nn.Module):
             element_dim = hidden_dim
         if not _positive_int(element_dim) or mode not in {"direct", "gru"}:
             raise ValueError("element_dim must be positive and mode must be 'direct' or 'gru'")
+        if not isinstance(prediction_mode, str) or prediction_mode not in {"absolute", "hold_residual"}:
+            raise ValueError("prediction_mode must be 'absolute' or 'hold_residual'")
+        if type(zero_head) is not bool:
+            raise ValueError("zero_head must be a boolean")
         self.payload_dim, self.hidden_dim, self.mode = payload_dim, hidden_dim, mode
+        self.prediction_mode, self.zero_head = prediction_mode, zero_head
         own_dim, token_dim = 2 * payload_dim + 3, 2 * payload_dim + 2
         self.element = nn.Sequential(nn.Linear(token_dim, element_dim), nn.ReLU(), nn.Linear(element_dim, element_dim), nn.ReLU())
         # Explicit count and empty indicator distinguish an empty set from a zero sum.
         self.context = nn.Sequential(nn.Linear(own_dim + element_dim + 2, hidden_dim), nn.ReLU())
         self.head = nn.Linear(hidden_dim, payload_dim)
         self.cell = nn.GRUCell(hidden_dim, hidden_dim) if mode == "gru" else None
+        if zero_head:
+            nn.init.zeros_(self.head.weight)
+            nn.init.zeros_(self.head.bias)
 
     def forward(self, batch: LocalSetBatch, state: Tensor | None = None, reset: Tensor | None = None) -> tuple[Tensor, Tensor | None]:
         own, tokens, mask = _checked_batch(batch, self.payload_dim)
@@ -111,6 +124,8 @@ class LocalSetDecoder(nn.Module):
             next_state = self.cell(features, prior)
             latent = next_state
         predicted = self.head(latent)
+        if self.prediction_mode == "hold_residual":
+            predicted = own[:, :self.payload_dim] + predicted
         # A current local observation is a required exact reporter output, not a learned approximation.
         current_known = own[:, 2 * self.payload_dim + 1].to(dtype=torch.bool)
         prediction = torch.where(current_known.unsqueeze(1), own[:, self.payload_dim:2 * self.payload_dim], predicted)

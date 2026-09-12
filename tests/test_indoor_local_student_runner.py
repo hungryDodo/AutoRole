@@ -114,3 +114,14 @@ def test_training_audit_uses_exact_loss_positions_not_burnin(monkeypatch):
         audit.window_hold_risk(hold, labels, starts + 8, observers, 2, 2)
     with pytest.raises(ValueError):
         audit.window_hold_risk(hold[:, :, :1], labels, starts, observers, 2, 2)
+
+
+def test_residual_pilot_has_matched_initialization_and_eight_fits(monkeypatch):
+    runner = _runner(monkeypatch)
+    config, _, _, _ = runner.load_config(runner.RESIDUAL_CONFIG)
+    assert len(config['models']) == 4
+    assert all(row['zero_head'] is True for row in config['models'])
+    assert {row['prediction_mode'] for row in config['models']} == {'absolute', 'hold_residual'}
+    cost, factors = runner._projected_seconds(1., 2., 3., 0., config)
+    assert cost == pytest.approx(2 * (1 + 2 * 100) + 3 * 2 * 4 * 858 / 104)
+    assert factors['fit_equivalents'] == 8 and factors['evaluation_panels'] == 32

@@ -10,7 +10,8 @@ from .local_set_decoder import LocalSetDecoder, snapshot_batch
 
 
 def fit_local_windows(histories, targets, *, mode, hidden_dim, updates, burnin,
-                      loss_steps, batch_size, seed, learning_rate=1e-3):
+                      loss_steps, batch_size, seed, learning_rate=1e-3,
+                      prediction_mode='absolute', zero_head=False):
     """Fit one shared model to contiguous observer windows, not iid time rows.
 
     histories is [observer][time]; targets is [time,observer,channel] and is used
@@ -36,7 +37,8 @@ def fit_local_windows(histories, targets, *, mode, hidden_dim, updates, burnin,
                                  count=updates * batch_size, seed=seed).reshape(updates, batch_size)
     picked = np.random.default_rng(seed + 1).integers(observers, size=starts.shape)
     torch.manual_seed(seed)
-    model = LocalSetDecoder(channels, hidden_dim, mode=mode)
+    model = LocalSetDecoder(channels, hidden_dim, mode=mode,
+                            prediction_mode=prediction_mode, zero_head=zero_head)
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
     labels = torch.as_tensor(response, dtype=torch.float32)
     if not torch.isfinite(labels).all():
@@ -69,4 +71,5 @@ def fit_local_windows(histories, targets, *, mode, hidden_dim, updates, burnin,
         'elapsed_seconds': time.perf_counter() - started, 'burnin': burnin,
         'loss_steps': loss_steps, 'state_initialization': 'zero_each_window_no_grad_burnin',
         'window_starts': starts.tolist(), 'observer_indices': picked.tolist(),
-        'training_only': True, 'teacher_used': False}
+        'training_only': True, 'teacher_used': False,
+        'prediction_mode': prediction_mode, 'zero_head': zero_head}

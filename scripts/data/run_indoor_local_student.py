@@ -14,11 +14,14 @@ from run_indoor_spatial_received_covariance import _exclusive_json, _inside_outp
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / 'configs/tasks/indoor_local_student_pilot.yaml'
+RESIDUAL_CONFIG = ROOT / 'configs/tasks/indoor_local_student_residual_pilot.yaml'
 
 
-def load_config():
+def load_config(config_path=CONFIG):
     import yaml
-    content = CONFIG.read_bytes()
+    if config_path not in (CONFIG, RESIDUAL_CONFIG):
+        raise ValueError('unregistered local student design')
+    content = config_path.read_bytes()
     config = yaml.safe_load(content)
     expected = {'schema': 'autorole.indoor_local_student_pilot.v1', 'node_count': 13,
         'schedule': 'pair_balanced_13', 'roster_seeds': [2026090801, 2026090802],
@@ -30,9 +33,17 @@ def load_config():
     if any(config.get(k) != v for k, v in expected.items()):
         raise ValueError('local student design changed')
     models = config.get('models')
-    if models != [{'name': 'direct_h16', 'mode': 'direct', 'hidden_dim': 16},
+    expected_models = [{'name': 'direct_h16', 'mode': 'direct', 'hidden_dim': 16},
                   {'name': 'direct_h30', 'mode': 'direct', 'hidden_dim': 30},
-                  {'name': 'gru_h16', 'mode': 'gru', 'hidden_dim': 16}]:
+                  {'name': 'gru_h16', 'mode': 'gru', 'hidden_dim': 16}]
+    if config_path == RESIDUAL_CONFIG:
+        expected_models = [dict(name=f'{name}_{prediction}', mode=mode, hidden_dim=width,
+                                prediction_mode=prediction, zero_head=True)
+                           for name, mode, width in [('direct_h30', 'direct', 30), ('gru_h16', 'gru', 16)]
+                           for prediction in ['absolute', 'hold_residual']]
+        if config['id'] != 'indoor_local_student_residual_pilot_v1' or config['output_json'] != 'outputs/p1r_indoor/indoor_local_student_residual_pilot_v1.json':
+            raise ValueError('residual output identity changed')
+    if models != expected_models:
         raise ValueError('local student model roster changed')
     base, inherited = load_base()
     return config, content, base, inherited
@@ -120,11 +131,11 @@ def _daily(loss, day_steps):
 
 
 def _projected_seconds(train_setup_seconds, train_loop_seconds, evaluate_seconds, preprocess_seconds, config):
-    """Cost scale explicitly includes 6 fit equivalents and all four evaluations."""
+    """Scale the measured architecture sum by seeds and all four phase panels."""
     # Window fitting has fixed burn-in/loss length; only the number of updates,
     # not the available phase length, scales its optimizer loop.
     fits = len(config['models']) * len(config['model_seeds'])
-    # The measured components are already summed across all three architectures;
+    # The measured components are already summed across configured architectures;
     # repeat that architecture sum once for each of the two frozen model seeds.
     train = len(config['model_seeds']) * (train_setup_seconds + train_loop_seconds * (config['updates'] / config['cost_probe_updates']))
     evaluate = evaluate_seconds * len(config['model_seeds']) * 4 * ((config['retained_steps'] - 1) / (config['sourcefree_steps'] - 1))
@@ -157,7 +168,8 @@ def _sourcefree_cost(config):
     for row in config['models']:
         stamp = time.perf_counter()
         model, tape = fit_local_windows(combined, labels, mode=row['mode'], hidden_dim=row['hidden_dim'], updates=config['cost_probe_updates'],
-            burnin=config['burnin'], loss_steps=config['loss_steps'], batch_size=config['batch_size'], seed=config['model_seeds'][0], learning_rate=config['learning_rate'])
+            burnin=config['burnin'], loss_steps=config['loss_steps'], batch_size=config['batch_size'], seed=config['model_seeds'][0], learning_rate=config['learning_rate'],
+            **{key: row[key] for key in ('prediction_mode', 'zero_head') if key in row})
         train_setup_seconds += max(0., time.perf_counter() - stamp - tape['elapsed_seconds'])
         train_loop_seconds += tape['elapsed_seconds']; fitted[row['name']] = model
     stamp = time.perf_counter()
@@ -165,8 +177,8 @@ def _sourcefree_cost(config):
     _hold_predictions(histories, channels)
     evaluate_seconds = time.perf_counter() - stamp
     return _projected_seconds(train_setup_seconds, train_loop_seconds, evaluate_seconds, preprocess_seconds, config), {
-        'train_setup_seconds_three_architectures': train_setup_seconds,
-        'train_loop_seconds_three_architectures_for_probe_updates': train_loop_seconds, 'evaluate_seconds_three_architectures': evaluate_seconds,
+        'architecture_count': len(config['models']), 'train_setup_seconds_all_architectures': train_setup_seconds,
+        'train_loop_seconds_all_architectures_for_probe_updates': train_loop_seconds, 'evaluate_seconds_all_architectures': evaluate_seconds,
         'preprocess_seconds': preprocess_seconds,
         'sourcefree_steps': steps, 'opens_source': False}
 
@@ -174,8 +186,10 @@ def _sourcefree_cost(config):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--allow-source-check', action='store_true')
+    parser.add_argument('--config', type=Path, default=CONFIG)
     args = parser.parse_args(argv)
-    config, content, base, snapshots = load_config()
+    config_path = args.config.resolve()
+    config, content, base, snapshots = load_config(config_path)
     if not args.allow_source_check:
         print(json.dumps({'ready': True, 'opens_source': False, 'writes_output': False, 'held_opened': False}))
         return 0
@@ -195,7 +209,7 @@ def main(argv=None):
     if projected > config['maximum_projection_seconds']:
         payload = {'schema': config['schema'], 'id': config['id'], 'config': config, 'result': result,
                    'created_at': datetime.now(timezone.utc).isoformat(), 'elapsed_seconds': time.perf_counter() - started,
-                   'provenance': {'commit': head, 'git_status': status, 'config_sha256': _sha(CONFIG),
+                   'provenance': {'commit': head, 'git_status': status, 'config_sha256': _sha(config_path),
                    'inherited_configs': {str(p.relative_to(ROOT)): hashlib.sha256(b).hexdigest() for p, b in snapshots.items()}}}
         _exclusive_json(output, payload); print(json.dumps({'output': str(output), 'status': result['status']})); return 0
     if _sha(ROOT / config['parent_result']) != config['parent_result_sha256']:
@@ -237,7 +251,8 @@ def main(argv=None):
             print(json.dumps({'stage': 'fit', 'model': row['name'], 'seed': seed}), flush=True)
             model, tape = fit_local_windows(train_histories, labels, mode=row['mode'], hidden_dim=row['hidden_dim'],
                 updates=config['updates'], burnin=config['burnin'], loss_steps=config['loss_steps'], batch_size=config['batch_size'],
-                seed=seed, learning_rate=config['learning_rate'])
+                seed=seed, learning_rate=config['learning_rate'],
+                **{key: row[key] for key in ('prediction_mode', 'zero_head') if key in row})
             name = row['name'] + '_seed' + str(seed)
             models[name], tapes[name] = model, tape
     phases = {'selection': np.stack([split_and_bin(getattr(fit, n), 30)[1] for n in config['channels']], axis=-1),
@@ -270,10 +285,10 @@ def main(argv=None):
                   geometry=geometry, normalization={'shared_channel_mean': mean.tolist(), 'shared_channel_scale': scale.tolist(),
                   'fit_boundary': 'frozen_portable_Sample00_outertrain_only'}, training={'tapes': tapes, 'weights': weights, 'model_parameters': {n: m.parameter_count() for n, m in models.items()},
                   'teacher_used': False, 'labels_not_features': True})
-    if CONFIG.read_bytes() != content or any(path.read_bytes() != byte for path, byte in snapshots.items()): raise RuntimeError('config changed during run')
+    if config_path.read_bytes() != content or any(path.read_bytes() != byte for path, byte in snapshots.items()): raise RuntimeError('config changed during run')
     payload = {'schema': config['schema'], 'id': config['id'], 'config': config, 'result': result,
         'created_at': datetime.now(timezone.utc).isoformat(), 'provenance': {'commit': head, 'git_status': status,
-        'config_sha256': _sha(CONFIG), 'parent_result_sha256': config['parent_result_sha256'],
+        'config_sha256': _sha(config_path), 'parent_result_sha256': config['parent_result_sha256'],
         'portable_parent_result_sha256': config['portable_parent_result_sha256'],
         'source_boundary_sha256': base['source_boundary_sha256'],
         'inherited_configs': {str(p.relative_to(ROOT)): hashlib.sha256(b).hexdigest() for p, b in snapshots.items()},
