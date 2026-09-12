@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P1R_PORTABLE_SPATIAL_REPRESENTATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: cf8ee22
+head_at_state_update: 95c51a5
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,11 +25,18 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: RANK9_POSTERIOR_SEVERE_NEGATIVE__DIAGNOSE_DISCARDED_LOCAL_UNCERTAINTY
-  evidence_id: autorole-p1r-indoor-spatial-rank-belief-v1-20260912
-  raw: outputs/p1r_indoor/indoor_spatial_rank_belief_v1.json
-  execution_commit: bed8e23
-  matrix: N13K3_8arms_2rosters_2consumedphases;86.867447sCPU1_projection81.905433s;seven_parent_controls_exact.
+  status: LOCAL_RESIDUAL_RECOVERS_COLLAPSE_BUT_STRONGBANK_GATE_FAILS__RESEARCH_STRUCTURED_BELIEF
+  evidence_id: autorole-p1r-indoor-spatial-residual-belief-v2-20260912
+  raw: outputs/p1r_indoor/indoor_spatial_residual_belief_v2.json
+  execution_commit: 95c51a5
+  matrix: N13K3_10arms_2rosters_2consumedphases;178.826188823sCPU1_projection173.209734417s;all8_parent_controls_exact.
+  residual_findings:
+    - Diagonal_vs_bank_rep5.60484695_and2.97731307percent;both3dayCIs_crosszero;gate_fail.
+    - Nodeblock_vs_bank_rep9.87402868_and8.45361539percent;absoluteCIs_0.00019085905to0.00337345202_and_minus0.00022304931to0.00330635195;two_roster_gate_fail.
+    - Nodeblock_vs_diagonal_rep4.52267049_and5.64435236percent;absoluteCIs_0.00040151460to0.00093143765_and0.00056679033to0.00117127735;both_positive.
+    - Nodeblock_vs_sameQdense_minus7.18095040_andminus8.75429330percent;diagonal_minus12.25801030_andminus15.25997226percent;all3dayCIs_negative.
+    - Local_temporal_covariance_preservation_has_matched_task_value;restored_variance_alone_is_insufficient;crossnode_posterior_loss_not_yet_isolated.
+    - Dense_diagnostic_no_memory_speed_finitehop_sharedlocal_int8_or_role_claim;no_rank_or_noise_tuning_on_consumed_replication.
   rank_belief_findings:
     - Rank9_vs_strongbank_rep_absolute_gain_minus8.5325428945_andminus7.6527844220;3dayCIs_minus10.9767682643to_minus6.4935609603_andminus8.9063646603to_minus6.4576977729.
     - Rank9_vs_sameQdense_rep_absolute_gain_minus8.5351422792_andminus7.6553128392;relative_minus62135.73575percent_andminus56911.64028percent;bothCIs_negative.
@@ -127,9 +134,9 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Preserving_local_residual_uncertainty_prevents_observation_blindness_from_bare_prediction_truncation.
-    smallest_test: Same_rank9_directions_plus_diagonal_or_nodeblock_residual_against_bare_rank9_and_sameQdense;first_sourcefree_reported_direction_control_then_predeclared_paired_panel.
-    consequence: Do_not_tune_rank;dense_materialization_is_only_mechanism_diagnostic_not_memory_claim;shared_features_and_finitehop_still_required.
+    hypothesis: A_fixed_dynamic_factor_and_persistent_local_state_representation_can_avoid_repeated_projection_loss_while_exposing_shared_node_features.
+    smallest_test: First_primary_source_review_then_sourcefree_jointGaussian_oracle_with_partial_reports;distinguish_factor_local_posterior_coupling_from_local_temporal_block_preservation.
+    consequence: Residual_v2_repairs_collapse_but_fails_netgate;do_not_tune_rank_or_drop_strongbank;no_compact_or_distributed_claim_without_full_cost_accounting.
   - rank: 2
     hypothesis: Causal_local_history_is_needed_to_identify_node_variance_and_shared_dynamic_factors.
     smallest_test: If_geometry_fails_test_shared_history_descriptors_or_received_AR2_state_updates_with_explicit_information_cost.
@@ -141,7 +148,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor-spatial-residual-belief-v2
-  stage: EQUIVALENT_IMPLEMENTATION_RETRY_READY
+  stage: COMPLETED_BOTH_NET_SUCCESS_GATES_FAIL
   config: configs/tasks/indoor_spatial_residual_belief_v2.yaml
   prior_cost_evidence: autorole-p1r-indoor-spatial-residual-belief-v1-20260912;projection256.651073696s_over180;native_evaluation_false;not_quality_negative.
   implementation_retry: Omitted_nonnegative_eigenspace_root_and_block_mask_remove_duplicate_and_perblock_eigendecompositions;no_rank_noise_or_protocol_change.
@@ -152,7 +159,7 @@ current_experiment:
   matched_baselines: All_eight_rankbelief_parent_controls_exact;same_coefficients_P0_R_actions_sensing_proxybytes_not_compute.
   decision_criterion: Each_arm_requires_positive_lower3day_bounds_vs_bank_bothrosters;merely_beating_failed_bare_truncation_insufficient;retain_both_arms.
   maximum_pilot_cost: CPU1;512step_sourcefree_all10arms_2rosters_projection_under180seconds;no_sweep.
-  next_step: Commit_verified_equivalent_projection_then_execute_separate_v2_output_with_same180second_costgate.
+  next_step: Research_fixed_basis_dynamic_factor_plus_persistent_local_state_and_structured_posterior_methods;sourcefree_jointGaussian_oracle_before_new_native_panel.
   method_boundary: Train_residual_second_moment_not_verified_true_process_noise;fixed_rank3_not_selected_on_replication.
   deployment_boundary: Compact_Q_parameters_not_lowrank_filter_state_or_shared_local_int8_or_role_portability_evidence.
 
@@ -176,6 +183,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-residual-belief-v2-20260912
   - autorole-p1r-indoor-spatial-rank-belief-v1-20260912
   - autorole-p1r-indoor-spatial-compact-q-v1-20260912
   - autorole-p1r-indoor-spatial-observed-residual-v1-20260908
@@ -202,6 +210,7 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
+  residual_v2_review: Independent_readonly_artifact_check_old8_arms_daily_losses_and_finalstates_exact_bothrosters_bothphases;gate_failures_confirmed;not_independent_native_reproduction.
   residual_retry: Fresh48passed_in7.73s_primitive_replay_panel_runner_index;18_differential_rank_group_scale_cases;versioned_retry_preserves_protocol_and_sourcefree_readiness.
   residual_panel: Fresh43passed_in3.16s_residual_panel_primitive_rank_replay_rank_panel_compact_evaluator_runner_temporal;old8_exact_including_diagnostics;readiness_no_source_output.
   residual_checkpoint: Fresh50passed_in1.35s_residual_rank_replay_rank_belief_rank_panel_dense_temporal;old_bare_path_preserved_after_shared_input_preparation_refactor.
@@ -221,7 +230,7 @@ latest_validation:
   burst_checks: 63passed_in8.19s;fivearm_subset_exact;104step_node_pair_counts;interaction_sign;frozen_complete_daily_prefix;sourcefree_cost_abort_and_no_source_readiness.
   burst_review: Independent_readonly_review_found_no_critical_budget_causal_cut_or_interaction_issue;age_distribution_is_not_matched.
   focused_experiment_checks: Fresh86passed_in8.67s;legacy_flag_compatibility_fullQ_isolation_exact_original_panel_replay_fit_mismatch_and_cost_abort_checks_pass.
-  evidence_integrity: Index_tests_pass415records_363config_identifiers_771local_artifacts_including_cost_only_v1;zero_missing_on2026-09-12.
+  evidence_integrity: Fresh6passed_in6.43s_index_and_residual_panel;416records_364config_identifiers_772verified_local_artifacts;zero_missing;retain_v1_cost_only_evidence.
   observed_primitive_check: RED_fullselected_permutation_misassigned_all9_matrix_cells;scatter_to_canonical_nodes_fixed;8primitive_tests_pass_in_scoped30test_check.
   burst_artifact_review: Independent_arithmetic_check_all20_prefixes_exact;interaction_matches_daily_sums;all5_crossschedule_replication_CIs_negative;not_independent_native_reproduction.
   checkpoint_checks: 91passed_in11.34s_including_schedule_reporting_temporal_and_index;diff_check_clean;startup_plus_state247lines.
@@ -245,10 +254,11 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_compact_q.py --residual-belief
-  --residual-config configs/tasks/indoor_spatial_residual_belief_v2.yaml --allow-source-check
-  after_scoped_commit;single_all10arm_costgate_then_native_development_panel;register_and_review.
+  Read_current_residual_v2_contrasts_and_existing_RRKF_FRF_source_entries;
+  research_primary_sources_for_fixed_basis_dynamic_factor_plus_persistent_local_state
+  versus_repeated_prediction_projection;rank_atmost3_successors_by_portable_shared_feature
+  and_finitehop_leverage;implement_smallest_sourcefree_jointGaussian_oracle_before_native_run.
+  Do_not_reexecute_residual_v1_or_v2;both_net_success_gates_failed_despite_temporalblock_gain.
   Net_success_requires_positive_replication3day_CIs_vs_strongbank_bothrosters_not_only
   improvement_against_failed_bare_truncation;retain_diagonal_vs_nodeblock_contrast_and_node_failures.
   Do_not_reexecute_rank_belief_v1_or_tune_rank_to_consumed_replication.
