@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P2_LOCAL_TEAM_UTILITY_DIAGNOSTIC
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 1778a8e
+head_at_state_update: 956989c
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,16 +25,16 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: LOCAL_COORDINATION_RESTRICTION_REMOVES_MUCH_OFFLINE_OPPORTUNITY
-  evidence_id: autorole-p1r-indoor-exchange-reachability-v1-20260912
-  raw: outputs/p1r_indoor/indoor_exchange_reachability_v1.json
-  execution_commit: fb049f3
+  status: SHARED_ENDPOINT_PAIR_SCORE_FAILS_ALL_PANEL_ACCEPTANCE
+  evidence_id: autorole-p1r-indoor-local-pair-prediction-v2-20260912
+  raw: outputs/p1r_indoor/indoor_local_pair_prediction_v2.json
+  execution_commit: 956989c
   exchange_findings:
     - Pair_gains0801_3.498448_2.956666percent_0802_2.845300_3.069770;staggered0801_8.487276_8.109663_0802_12.056480_10.799522;all8above1percent.
     - Four_prespecified_steps27_40_53_66_H8_consumedSample00train1718to1822;420of420candidates_feasible_through105steps;equal_fanout_and_logical_counts.
     - Baseline32horizons_exact_control_loop;32rawrows_loss_choice_cost_means_verified;winning_switching_deltas_minus4_zero_plus4;not_energy_match.
     - Illegal_future_labels_unilateral_not_joint_or_causalteacher;four_samples_not_representative_noCI;no_role_sleep_or_learnedgain_claim.
-    - Audit437_fixedpair_capture_staggered59.9to73.4percent_pair10.4to28.7;transfer_negative6of8;438_onehop_pair0to0.8507percent_staggered1.0334to8.9125;not_deployable_gain.
+    - Prediction440_linear_gate1of8_quadratic0of8;trainR2_.0749543_.2141056;caloracle2.419to5.120percent;score_separability_and_missing_local_state_unresolved.
   rank_control_findings:
     - PeerMSE_vs_pair_minus39.15433to42.34423percent_vs_staggered_minus26.02460to29.32004;24to26of26cellsworse;allgatesfail.
     - Shared78coefficient33800fit10816cal_threshold0.02834112573;allcountsbytesmatched;twoadaptive_rosters_identical_not_independent.
@@ -235,8 +235,8 @@ ranked_hypotheses:
     consequence: Decoder_GRU_loss_does_not_reject_every_slow_action_state_but_positive_peer_decoding_does_not_prove_role_necessity.
 current_experiment:
   id: indoor_local_pair_prediction_v2
-  stage: TARGET_TOPOLOGY_COST_PROBE_READY
-  execution_handle: None_started_v2;v1_index439_refused633.697712over600_preserved_no_retry_same_output.
+  stage: COMPLETE_NEGATIVE_SHARED_SCORE_NO_RETRY
+  execution_handle: exec_session13588_exited0;72.331685seconds;v1_refusal439_preserved.
   implementation: scripts/data/run_indoor_local_pair_prediction.py
   config: configs/tasks/indoor_local_pair_prediction.yaml
   parent_evidence: autorole-p1r-indoor-local-student-peer-control-v1-20260912
@@ -246,8 +246,8 @@ current_experiment:
   primary_metrics: TargetMSE_and_perwindow_fullfield_loss_against_retain_static_pair_rule_age_always_transfer;all8panels.
   matched_baselines: Both_static_action_contexts_two_rosters_two_frozen_peer_decoders;trainonly_directed_pair_mean_control.
   decision_criterion: Must_improve_retain_and_static_rule_in_all8panels_before_new_paid_closedloop_pilot;no_test_winner_selection.
-  maximum_pilot_cost: SingleCPU_sourcefree105step_projection_scaled118over11_windows_max600seconds_before_native.
-  next_step: Execute_v2_targetgeometry_costprobe_then_native_if_under600;no_split_budget_or_comparator_change.
+  maximum_pilot_cost: Targetgeometry_projection72.849008under600;total72.331685;1082fitrows944windows.
+  next_step: Audit_retained_shared_endpoint_separability_vs_pairconditional_targets_and_local_state_omissions_before_new_learner_or_closedloop.
   experiment_scope: Sample00_consumed_training0to858;118windows_all26phases;89fit28cal1embargo;decodertraining_overlap_explicit.
   method_boundary: Independent_window_bestpair_is_not_paid_jointmatching_or_deployed_policy;no_role_energy_sleep_claim.
 next_sourcefree_check:
@@ -376,7 +376,7 @@ latest_validation:
   burst_checks: 63passed_in8.19s;fivearm_subset_exact;104step_node_pair_counts;interaction_sign;frozen_complete_daily_prefix;sourcefree_cost_abort_and_no_source_readiness.
   burst_review: Independent_readonly_review_found_no_critical_budget_causal_cut_or_interaction_issue;age_distribution_is_not_matched.
   focused_experiment_checks: Fresh86passed_in8.67s;legacy_flag_compatibility_fullQ_isolation_exact_original_panel_replay_fit_mismatch_and_cost_abort_checks_pass.
-  evidence_integrity: Pair_v1_refusal_added439records387config_identifiers802local_artifacts;no_native_opening_or_scientific_negative_claim.
+  evidence_integrity: Pair_v2_added440records388config_identifiers803local_artifacts;944raw_windows1360pairpredictions448decisions_checked;negative_retained.
   observed_primitive_check: RED_fullselected_permutation_misassigned_all9_matrix_cells;scatter_to_canonical_nodes_fixed;8primitive_tests_pass_in_scoped30test_check.
   burst_artifact_review: Independent_arithmetic_check_all20_prefixes_exact;interaction_matches_daily_sums;all5_crossschedule_replication_CIs_negative;not_independent_native_reproduction.
   checkpoint_checks: 91passed_in11.34s_including_schedule_reporting_temporal_and_index;diff_check_clean;startup_plus_state247lines.
@@ -419,7 +419,7 @@ next_action: >-
   Focused_survey_Ni2022_POMDP_and_Chiariotti2022_read_register_updated;summary_pairing_collision_sourcefree;
   Recovery_complete_local_window_utility.recover_window_receipts;legacy_bootstrap_receipts_true_required_for_exact_slot_order;
   History434_and_regimes435_complete_no_retry;matched_reporter_exchanges_sourcefree_budget_primitive_complete;
-  Pair_prediction439_refusal_preserved;v2_targetgeometry_probe_ready_then_same_declared_native_design_if_under600;
+  Pair_prediction439_refusal_and440_negative_complete;next_retained_endpoint_separability_or_pairconditional_information_diagnostic_not_thresholdretry;
   Currenttraining_through2576_consumed_exploratory;reserve_later_trainingsegment_before_next
   policydecision_and_keep_decoderdata_overlap_explicit;no_held_opening_or_decoder_refit.
   Keep_original_RL_CTDE_fastslowgoal_but_no_roleclaim_before_adaptive_control_value.
