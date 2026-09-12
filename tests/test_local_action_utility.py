@@ -170,6 +170,54 @@ def test_window_panel_converts_native_mesh_to_onehop_boolean_graph(monkeypatch):
     assert len(m.panel(np.zeros((105,13,2)), mesh, models, cfg, tc, pc)) == 4
 
 
+def test_window_features_ignore_current_future_labels_and_old_output_is_unchanged(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts/data'))
+    import run_indoor_local_window_opportunity as m
+    cfg, tc, pc, _, _ = m.load_config()
+    actions=m.schedules(105,pc['roster_seeds'][0],pc,tc)['periodic_staggered']
+    values=np.random.default_rng(12).normal(size=(105,13,2))
+    graph=np.zeros((13,13),bool)
+    def own(rows): return np.array([s.own_current_value if s.own_current_known
+                                    else s.own_prior_value for s in rows])
+    original=m.collect(values,actions,graph,own,cfg)
+    featured=m.collect(values,actions,graph,own,cfg,include_features=True)
+    stripped={**featured,'windows':[{k:v for k,v in r.items() if k!='features'}
+                                  for r in featured['windows']]}
+    assert original==stripped
+    changed=values.copy();changed[40:]+=100
+    other=m.collect(changed,actions,graph,own,cfg,include_features=True)
+    for a,b in zip(featured['windows'],other['windows']):
+        if a['step']<=40: assert a['features']==b['features']
+    assert any(a['cumulative_mse']!=b['cumulative_mse'] for a,b in
+               zip(featured['windows'],other['windows']) if a['step']<=40)
+
+
+def test_window_policy_temporal_embargo_and_calibration_label_invariance():
+    from copy import deepcopy
+    from autorole.data.local_window_utility import (
+        temporal_partition,fit_window_policy,choose_offset,evaluate_window_policy)
+    rng=np.random.default_rng(2)
+    rows=[dict(step=t,actor=0,width=2+t%2,features=rng.normal(size=11).tolist(),
+               cumulative_mse=(1+rng.random(2+t%2)).tolist()) for t in range(1,61)]
+    train,cal,excluded=temporal_partition(rows,cut=40,horizon=8)
+    assert max(r['step']+7 for r in train)==39
+    assert [r['step'] for r in excluded]==list(range(33,40))
+    assert min(r['step'] for r in cal)==40
+    models,constants=fit_window_policy(train,alpha=.001)
+    altered=deepcopy(rows)
+    for r in altered:
+        if r['step']>=40:r['cumulative_mse']=[999.]*r['width']
+    train2,cal2,_=temporal_partition(altered,cut=40,horizon=8)
+    models2,constants2=fit_window_policy(train2,alpha=.001)
+    assert constants==constants2
+    assert {k:v.to_dict() for k,v in models.items()}=={k:v.to_dict() for k,v in models2.items()}
+    assert [choose_offset(r,models) for r in cal]==[choose_offset(r,models2) for r in cal2]
+    decisions=evaluate_window_policy(cal,models,constants)['decisions']
+    assert len(decisions)==21
+    assert choose_offset({'features':cal[0]['features'],'width':1},models)==0
+
+
 def test_collector_current_and_future_labels_do_not_enter_predecision_features(monkeypatch):
     import torch
     from autorole.data.local_set_decoder import LocalSetDecoder

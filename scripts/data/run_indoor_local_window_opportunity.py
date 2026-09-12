@@ -27,10 +27,11 @@ def load_config():
     return cfg, tc, pc, base, snapshots
 
 
-def collect(values, actions, graph, predict_batch, cfg):
+def collect(values, actions, graph, predict_batch, cfg, *, include_features=False):
     import numpy as np
     from autorole.data.local_receipt_history import LocalReceiptHistory
     from autorole.data.local_action_utility import window_timing_losses
+    from autorole.data.local_risk import risk_features
     steps, nodes, channels = values.shape
     histories = [LocalReceiptHistory(channels, nodes - 1) for _ in range(nodes)]
     rows = []
@@ -40,6 +41,9 @@ def collect(values, actions, graph, predict_batch, cfg):
                 width = min(cfg['window_width'], 26 - (t - 1) % 26)
                 stop = t + cfg['horizon']
                 if stop > steps: raise ValueError('incomplete diagnostic horizon')
+                # Capture the actual actor's past before evaluating any outcome branch.
+                features = (risk_features(histories[int(actor)].decision_view(t)).tolist()
+                            if include_features else None)
                 loss = window_timing_losses(histories, t, values[t:stop],
                     actions[t:stop], graph, int(actor), width, predict_batch)
                 cumulative = loss.mean((1, 2, 3)); first = loss[:, 0].mean((1, 2))
@@ -47,6 +51,7 @@ def collect(values, actions, graph, predict_batch, cfg):
                     losses=loss.tolist(), cumulative_mse=cumulative.tolist(),
                     best_offset=int(cumulative.argmin()), instantaneous_offset=int(first.argmin()),
                     absolute_gain=float(cumulative[0] - cumulative.min())))
+                if include_features: rows[-1]['features'] = features
         for receiver, history in enumerate(histories):
             history.advance(t, values[t, receiver] if actions[t, receiver] else None,
                 [(int(s), values[t, s]) for s in np.flatnonzero(graph[receiver] & actions[t])])
