@@ -1,9 +1,9 @@
 schema: autorole.active_research_state.v1
-updated_at: "2026-09-08"
+updated_at: "2026-09-12"
 status: ACTIVE
 phase: P1R_PORTABLE_SPATIAL_REPRESENTATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 3c56764
+head_at_state_update: c4672da
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,11 +25,18 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: BURST_EXPOSES_HISTORY_BUT_STALENESS_HARMS_NET_QUALITY__TEST_OBSERVED_RESIDUAL_STATISTIC
-  evidence_id: autorole-p1r-indoor-spatial-temporal-burst-v1-20260908
-  raw: outputs/p1r_indoor/indoor_spatial_temporal_burst_v1.json
-  execution_commit: 3c56764157986f544f585fd0f6bc8e071804f464
-  matrix: N13K3_5arms_2schedules_2rosters_2consumedphases;146.71073sCPU1_projection141.32620s;20_interleaved_complete_daily_prefixes_exact.
+  status: MATCHED_STATISTIC_TINY_POSITIVE__SUPPORT_RESTRICTION_AND_NET_QUALITY_NEGATIVE
+  evidence_id: autorole-p1r-indoor-spatial-observed-residual-v1-20260908
+  raw: outputs/p1r_indoor/indoor_spatial_observed_residual_v1.json
+  execution_commit: c4672da8e80da061ccaaa7954e197a6d57f8b584
+  matrix: N13K3_7arms_2rosters_2consumedphases;128.640018sCPU1_projection123.732842s;five_parent_controls_exact.
+  observed_residual_findings:
+    - Direct_vs_supportgated_latent_rep_gain0.18439567percent_and0.16472890percent;absolute0.000057665585_and0.000046720383;3dayCIs_positive_bothrosters.
+    - Direct_vs_allreceipt_latent_rep_minus20.70747percent_andminus24.00884percent;both3dayCIs_negative.
+    - Direct_vs_burstbank_rep_minus29.53313percent_andminus26.61052percent;both3dayCIs_negative.
+    - Direct_vs_strong_interleaved_bank_rep_minus91.09308percent_andminus77.16775percent;absolute_minus0.014880066_andminus0.012333086;both3dayCIs_negative.
+    - Supported_node_reports23244_of46488_per_rep_channel_but15494_updates_of15496_steps;not_a_large_update_frequency_reduction.
+    - Preserve_all_current_receipts_and_interleaved_reference;no_gamma_tuning_or_default_burst_switch.
   burst_findings:
     - Withinburst_fulladapt_vs_refitQ_rep7.11948percent_and17.19634percent;first3dayCI_crosseszero_secondpositive;two_roster_gate_fails.
     - Schedule_by_adaptation_interaction0.001002523_and0.004137204;CIs_minus0.002959077to0.004580084_and0.000872930to0.007799105;not_jointly_positive.
@@ -68,8 +75,9 @@ latest_decision:
     Its_fixed_roster_N_by_N_parameters_are_not_portable;tested_coordinate_only_families
     fail_joint_channel_gate. More_consecutive_reports_increase_statistic_support
     but_staleness_harms_all_five_decoders_in_replication;keep_interleaved_performance_reference.
-    Test_direct_observed_residual_moment_vs_latent_conditioning_on_identical_burst_actions
-    before_designing_budgeted_local_history_summaries;do_not_assume_burst_is_a_good_policy.
+    Matched_direct_statistic_has_tiny_gain_but_support_restriction_loses_far_more_than_it_gains.
+    This_does_not_isolate_true_noise_or_prove_identifiability;retain_partial_history_reports.
+    Test_compact_spatial_representation_without_discarding_received_information.
   interpretation: >-
     Residual whiteness already failed as a task-quality proxy in the earlier fullVAR test.
     Preserve tiny latent-copy positives and fullbank harm;no global default switch.
@@ -92,21 +100,21 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Direct_observed_AR2_residual_moments_reduce_bias_from_latent_conditioning_under_misspecified_dynamics.
-    smallest_test: Same_burst_actions_and_initialQ;add_only_observed_four_level_statistic_arm;five_parent_controls_exact.
-    consequence: No_sensing_budget_increase_or_gamma_tuning;compare_against_interleaved_bank_before_net_quality_claim.
+    hypothesis: A_compact_spatial_process_moment_can_preserve_fullQ_quality_without_discarding_partial_histories.
+    smallest_test: Fixed_rank3_plus_diagonal_trainQ_vs_fullQ_diagonal_commonrefitQ_and_strongbank_under_original_interleaved_actions.
+    consequence: First_validate_matrix_PSD_marginals_and_rank_limits_sourcefree;do_not_claim_lowrank_posterior_or_portability_from_compressed_Q.
   - rank: 2
     hypothesis: Causal_local_history_is_needed_to_identify_node_variance_and_shared_dynamic_factors.
     smallest_test: If_geometry_fails_test_shared_history_descriptors_or_received_AR2_state_updates_with_explicit_information_cost.
     consequence: Do_not_provide_free_unreported_local_history_or_fit_target_domain_parameters_silently.
   - rank: 3
-    hypothesis: A_compact_covariance_representation_can_preserve_quality_with_lower_state_and_message_cost.
-    smallest_test: After_fidelity_signal_compare_fixed_rank_factor_features_and_fullQ_under_matched_received_information.
-    consequence: Rank_structure_is_not_evidence_of_permanent_clusters_or_slow_role_necessity.
+    hypothesis: Recursive_sufficient_statistic_learning_can_use_partial_histories_without_four_receipt_restriction.
+    smallest_test: Only_after_compact_Q_check_compare_received_only_recursive_moments_against_existing_allreceipt_latent_control.
+    consequence: Current_constant_step_moment_blend_is_not_exact_online_EM;account_for_smoothing_state_and_compute.
 
 current_experiment:
   id: indoor-spatial-observed-residual-v1
-  stage: VALIDATED_SEVEN_ARM_IMPLEMENTATION__READY_FOR_BOUNDED_NATIVE_DEVELOPMENT_RUN
+  stage: COMPLETED_AND_REVIEWED__DO_NOT_RERUN
   config: configs/tasks/indoor_spatial_observed_residual.yaml
   hypothesis: Received_observation_residual_statistic_is_more_useful_than_latent_process_moment_under_model_misspecification.
   information_set: Existing_Sample00_train_fits;bootstrap_all13;then_only_received_K3;no_unreported_history_or_fullQ_initialization.
@@ -116,9 +124,19 @@ current_experiment:
   decision_criterion: Positive_direct_vs_supportgated_latent_lower_bounds_bothrosters_before_statistic_improvement_claim;net_quality_requires_strong_interleaved_reference_not_only_weakened_burst_control.
   maximum_pilot_cost: CPU1;417step_sourcefree_all7arms_2rosters_projection_under180seconds;no_sweep.
   preexecution_review: Sixarm_draft_confounded_statistic_with_update_frequency;added_same_support_clock_latent_control_before_any_native_run;no_outcomes_used_to_change_design.
-  next_step: Commit_validated_code_then_run_recorded_CPU1_sourcefree_cost_gate_and_native_panel_once;register_and_interpret_results.
+  next_step: Sourcefree_primitive_validated;record_and_implement_matched_interleaved_compact_Q_panel;no_new_held_boundary.
   method_boundary: Observed_residual_includes_measurement_and_model_error_not_true_process_noise;constant_step_not_exact_EM;Gaussian_closure_not_fidelity_evidence.
   deployment_boundary: Dense_central_receiver_learning_not_shared_local_int8_or_slow_role_evidence;message_budgeted_local_descriptors_if_receiver_identifiability_fails.
+
+next_sourcefree_check:
+  status: IMPLEMENTED_AND_VALIDATED
+  implementation: src/autorole/data/indoor_spatial_compact_q.py
+  hypothesis: Fixed_rank_plus_diagonal_Q_preserves_PSD_and_individual_variances_without_extra_information.
+  scope: Synthetic_matrix_unit_tests_only;existing_NumPy;no_native_source_reads_or_quality_claim.
+  construction: Top_rank_eigenfactor_plus_diagonal_of_Q_minus_factor_product;rank3_is_future_fixed_candidate_not_a_sweep.
+  acceptance: PSD_marginals_rank0_diagonal_rankN_exact_invalid_input_rejection_and_nondegenerate_permutation_tests.
+  limit: Eigenvalue_tie_at_rank_cut_is_nonunique;Q_parameter_compression_alone_does_not_reduce_dense_filter_state.
+  maximum_cost: CPU1_sourcefree_tests_under30seconds;no_training_or_new_data_boundary.
 
 source_boundaries:
   indoor_spatial_patterns:
@@ -130,6 +148,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-observed-residual-v1-20260908
   - autorole-p1r-indoor-spatial-temporal-burst-v1-20260908
   - autorole-p1r-indoor-spatial-temporal-adaptation-v1-20260908
   - autorole-p1r-indoor-spatial-geometry-moment-audit-v1-20260908
@@ -153,11 +172,15 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
+  compact_checkpoint: Fresh39passed_in9.45s_compact_Q_observed_primitive_panel_and_index;no_native_reexecution;Makefile_unit_entry_added.
+  compact_q: Fresh21passed;root_review_RED_diag1e-20_minus1e-20_wrongly_accepted;relative_tolerance_fix_and_scale1e-20_1_1e20_tests_pass;PSD_marginals_rank_limits_complex_empty_inputs_checked.
+  observed_checkpoint: Fresh18passed_in7.70s_on2026-09-12_including_index_and_observed_primitive_and_panel_checks.
+  observed_arithmetic_review: Independent_readonly_Luna_check_confirms_both_roster_effects_CIs_and23244of46488_support_with15494of15496_updates;not_independent_native_reproduction.
   observed_panel_checks: Fresh84passed_in13.26s;fullnode_permutation_REDfix;hidden_future_cuts;matched_updateclock_jointGaussian_oracle;five_parent_burst_controls_exact_sourcefree;weighted_partialday_bootstrap_matches_perstep_reference;interleaved_reference_identity_and_cost_abort.
   burst_checks: 63passed_in8.19s;fivearm_subset_exact;104step_node_pair_counts;interaction_sign;frozen_complete_daily_prefix;sourcefree_cost_abort_and_no_source_readiness.
   burst_review: Independent_readonly_review_found_no_critical_budget_causal_cut_or_interaction_issue;age_distribution_is_not_matched.
   focused_experiment_checks: Fresh86passed_in8.67s;legacy_flag_compatibility_fullQ_isolation_exact_original_panel_replay_fit_mismatch_and_cost_abort_checks_pass.
-  evidence_integrity: Fresh_requirelocal_check411records_359config_identifiers_767verified_local_artifacts;zero_missing.
+  evidence_integrity: Fresh_requirelocal_check412records_360config_identifiers_768verified_local_artifacts;zero_missing_on2026-09-12.
   observed_primitive_check: RED_fullselected_permutation_misassigned_all9_matrix_cells;scatter_to_canonical_nodes_fixed;8primitive_tests_pass_in_scoped30test_check.
   burst_artifact_review: Independent_arithmetic_check_all20_prefixes_exact;interaction_matches_daily_sums;all5_crossschedule_replication_CIs_negative;not_independent_native_reproduction.
   checkpoint_checks: 91passed_in11.34s_including_schedule_reporting_temporal_and_index;diff_check_clean;startup_plus_state247lines.
@@ -181,10 +204,11 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_observed_residual.py --allow-source-check
-  after_research_only_checkpoint_commit;register_result_and_review_direct_vs_supportgated_latent
-  before_any_statistic_attribution_and_against_strong_interleaved_bank_before_net_quality_claim.
-  Do_not_reexecute_burst_v1_or_adaptation_v1.
+  Predeclare_and_implement_matched_interleaved_quality_panel_with_fixed_rank3_and_no_sweep;
+  reuse_validated_compact_q_primitive_and_saved_train_fits_no_refitting;
+  compare_strongbank_commonrefitQ_diagonalQ_fullQ_and_rank3plusdiagonal_with_same_AR2_P0_R;
+  sourcefree_allarm_cost_projection_before_native_Sample00_01_development_run;
+  retain_all_received_reports_and_strongbank_reference;compressed_Q_is_not_a_lowrank_filter.
+  Do_not_reexecute_observed_residual_v1_burst_v1_or_adaptation_v1.
   Preserve_four_untracked_packaging_files_and_weekly_ZIPs.
   Do_not_open_Sample02-05_or_EPA2024;do_not_refit_on_consumed_replication_or_switch_global_decoder.

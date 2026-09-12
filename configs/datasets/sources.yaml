@@ -1,4 +1,22 @@
 research_sources:
+  cappe_online_smc_em_2009:
+    title: Online Sequential Monte Carlo EM Algorithm
+    url: https://www.di.ens.fr/olivier.cappe/Publications/Self-archive/09-onlinesmc-ssp.pdf
+    verified: "2026-09-08"
+    source_status: Author_hosted4page_PDF_sections2_3_and_AR1_example_read;equations1_2_auxiliary_recursive_smoothing_statistics.
+    supported_claim: Online_EM_requires_recursively_smoothed_complete_data_sufficient_statistics;one_current_moment_blend_is_not_the_same_recursion.
+    limitation: SMC_approximation_bias_and_process_measurement_ambiguity_remain;not_evidence_that_our_N13_covariance_is_identifiable_or_a_full_EM_implementation.
+    consequence: Preserve_all_current_receipts;rank_recursive_sufficient_statistics_as_successor_not_free_four_sample_history;first_bound_state_cost_before_implementing_dense_parameter_recursions.
+    search_scope: After_observed_residual412_tiny_matched_gain_but_large_support_restriction_loss;online_EM_missing_observations_and_compact_spatiotemporal_state_queries.
+  schmidt_rank_reduced_kalman_2024:
+    title: "The Rank-Reduced Kalman Filter: Approximate Dynamical-Low-Rank Filtering In High Dimensions"
+    url: https://arxiv.org/html/2306.07774v3
+    verified: "2026-09-08"
+    source_status: Author_v3_20240103_sections2_3_and_AppendixD_runtime_assumptions_read;not_implementation_reproduction.
+    supported_claim: Deterministic_lowrank_covariance_factors_support_prediction_correction_and_recover_fullrank_Kalman_limit;linear_scaling_requires_operator_structure_otherwise_cost_can_be_quadratic.
+    limitation: Lowrank_Q_model_approximation_is_not_lowrank_posterior_filtering_or_automatic_speedup;our_dense_AR2_prior_and_receiver_N_specific_factors_do_not_establish_portability.
+    consequence: First_test_rank3_plus_diagonal_process_covariance_with_exact_marginals_against_fullQ_and_diagonal_under_all_current_reports;only_after_quality_signal_design_lowrank_belief_and_shared_node_features.
+    search_scope: Compare_compact_state_vs_online_parameter_statistics_after412;exclude_particle_or_full_harness_implementation_before_bounded_cost_probe.
   folia_rattray_temporal_aggregation_2018:
     title: Trajectory inference and parameter estimation in stochastic models with temporally aggregated data
     url: https://pubmed.ncbi.nlm.nih.gov/30147250/
