@@ -461,6 +461,31 @@ def test_training_dynamics_matches_pooled_ar2_and_ignores_future_after_slice():
     with pytest.raises(ValueError):fit_training_dynamics(full[:3])
 
 
+def test_predictive_runner_forecasts_are_seeded_and_do_not_advance_beliefs(monkeypatch):
+    from pathlib import Path
+    from autorole.data.conditional_trajectory import ReceivedGaussianPrior, fit_training_dynamics
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_predictive_assignment import forecast, main
+    assert main([])==0
+    x=np.random.default_rng(12).normal(size=(40,2))
+    fits=[fit_training_dynamics(x),fit_training_dynamics(x*2)]
+    beliefs=[ReceivedGaussianPrior(**{k:f[k] for k in ('mean','covariance','transition',
+        'process_covariance','measurement_variance')}) for f in fits]
+    before=[b.decision_view(0) for b in beliefs]
+    paths=forecast(beliefs,fits,0,4,4,12)
+    assert paths.shape==(5,4,2,2) and np.isfinite(paths).all()
+    np.testing.assert_array_equal(paths,forecast(beliefs,fits,0,4,4,12))
+    other=forecast(beliefs,fits,0,4,4,13)
+    np.testing.assert_array_equal(paths[0],other[0])
+    assert not np.array_equal(paths[1:],other[1:])
+    for i,b in enumerate(beliefs):
+        for a,z in zip(before[i],b.decision_view(0)):np.testing.assert_array_equal(a,z)
+        state=before[i][0].copy()
+        for t in range(4):
+            np.testing.assert_allclose(paths[0,t,:,i],np.array(fits[i]['observation'])@state,atol=1e-14)
+            state=np.array(fits[i]['transition'])@state
+
+
 def test_value_blind_rotation_does_not_read_calibration_losses(monkeypatch):
     from pathlib import Path
     from copy import deepcopy

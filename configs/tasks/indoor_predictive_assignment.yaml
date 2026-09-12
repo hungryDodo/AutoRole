@@ -1,0 +1,24 @@
+schema: autorole.indoor_predictive_assignment.v1
+id: indoor_predictive_assignment_v1
+segment_start: 0
+segment_steps: 859
+cycles: [21, 23]
+sourcefree_cycles: [1]
+sourcefree_geometry: retained_parent
+fit_cut: 495
+sourcefree_fit_cut: 20
+horizon: 52
+assignment_steps: 26
+draws: 4
+seed: 2026091219
+arms: [static_pair, periodic_staggered]
+label_parent: outputs/p1r_indoor/indoor_persistent_training_labels_v1.json
+label_parent_sha256: 62b333a5cdea9c4adc5c86d67cb0f0f803f3196d8d562fb87c026e8e0f10339a
+maximum_projection_seconds: 180
+completion_status: PREDICTIVE_ASSIGNMENT_PILOT_COMPLETE
+output_json: outputs/p1r_indoor/indoor_predictive_assignment_v1.json
+hypothesis: Propagated conditional uncertainty predicts52step assignment value better than mean-only paths and directutility regression.
+design: Fit shared AR2 increments separately by channel on0to494 in common frozen decoder units. Prior fromtrain mean/augmentedcovariance;correct only paid report union then predict. Bootstrap all13own readings is centralized union of paid bootstrap reports,not any local node knowledge. Mean path and4independent draws include assumed measurement noise. Each17candidate evaluates same trajectories with frozen local decoder,assign26then restore actions for26. Two previously consumed calwindows547/599,2rosters2arms2decoderseeds;reuse450truthlosses with exact baseline history check. Same random paths fordecoder/action comparison;channels independently modeled.
+decision: Distribution must beat retain and trainfixed in all8panels and improve same-panel mean-path losses before scaleup. If failed,inspect forecast calibration and actionrank errors;four draws provide only a pilot,not convergence or confidence intervals. All results retained;no seed selection.
+budget: OneCPU sourcefree105step probe before native,projectedcap180seconds;original credit13_refill3_cap123 and matched data counts. No modeldecision or central union communication charged;not deployable cost claim.
+boundary: Dynamics uses same pre495 timeboundary as reference training,not old fulltrain parameters. Dense dynamics fit uses raw training values;directreference450uses branch labels in this time span,not matched trainingcompute. Shared frozen decoder normalization/weights overlap consumed calibration explicitly. No newheld,decoderrefit,role,Gaussian_native_truth or continuous adaptive rollout claim. Sourcefree fitfirst20 decision27 is cost-only.
