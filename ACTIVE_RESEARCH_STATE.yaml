@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P1R_PORTABLE_SPATIAL_REPRESENTATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: b1119bd
+head_at_state_update: 1e70c3a
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -161,7 +161,9 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor_spatial_finitehop_validation_v1
-  stage: VALIDATED_READY_FOR_OPTIN_EXECUTION
+  stage: RUNNING_NATIVE_VALIDATION
+  execution_commit: 1e70c3a
+  live_handle: exec_session99041_PID1356421;verified_CPU99percent_after26seconds;sourcefree_projection634.985477742seconds_under1800;first_roster_selection_started.
   implementation: scripts/data/run_indoor_spatial_finitehop_validation.py
   config: configs/tasks/indoor_spatial_finitehop_validation.yaml
   parent_evidence: autorole-p1r-indoor-spatial-finitehop-pilot-v2-20260912
@@ -172,7 +174,7 @@ current_experiment:
   matched_baselines: Same_AR2_Q_P0_R_and_sensing_actions;default_path_unchanged;global_bypasses_graph_as_named_centralized_oracle.
   decision_criterion: Each_hop_requires_positive_pooled_replication3day_CI_vs_samecutbank_on_both_rosters_to_support_next_locallearner_pilot;failures_trigger_temporal_channel_diagnosis_not_radius_tuning;not_final_confirmation.
   maximum_pilot_cost: Validation_tier_CPU1_105step_two_roster_sourcefree_projection_under1800seconds;else_save_cost_refusal;explicit_scaleup_justified_by_v2_local_matched_signal_not_openended_sweep.
-  next_step: Finish_fresh_sourcefree_checks_and_cost_math_review;commit_runner_then_execute_optin_command;retain_all_results_before_route_decision.
+  next_step: Poll_existing_exec_session99041_or_verify_PID1356421;do_not_restart_live_run;review_completed_output_and_index_before_route_decision.
   added_controls: h1_h2_samecut_bank_and_global_reference;original_v2_prefix_loss_equality;no_new_random_arm_or_seed_selection.
   finding: Sourcefree_global_limit_exact;cycles_dedup;disconnected_optin_preserves_default_connected_guard;two_isolated_nodes_not_falsely_visible_at3hops.
   focused_survey: Katzfuss_Hammerling2016_eq3_Algorithm1_section6_and_Banbura_Modugno2010_eq14_15;registered_primary_sources;white_fine_scale_assumption_not_persistent_local_state.
@@ -282,8 +284,8 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  Run_OMP_NUM_THREADS=1_MKL_NUM_THREADS=1_OPENBLAS_NUM_THREADS=1_PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python_scripts/data/run_indoor_spatial_finitehop_validation.py_--allow-source-check;
+  Poll_live_exec99041_PID1356421_for_indoor_spatial_finitehop_validation_v1;do_not_duplicate_run.
+  Output_outputs/p1r_indoor/indoor_spatial_finitehop_validation_v1.json_is_exclusive.
   retain_cost_refusal_or_complete_result_and_review_before_indexing_or_new_route_decision.
   Do_not_reexecute_finitehop_pilot_v1_or_v2;predeclare_longer_paired_development_validation
   of_local_fullQ_vs_samecut_bank_h1_h2_with_1and3day_dependence_intervals;
