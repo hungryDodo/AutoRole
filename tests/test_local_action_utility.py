@@ -155,6 +155,21 @@ def test_window_runner_sampling_and_readiness(monkeypatch, capsys):
     assert '"opens_source": false' in capsys.readouterr().out
 
 
+def test_window_panel_converts_native_mesh_to_onehop_boolean_graph(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts/data'))
+    import run_indoor_local_window_opportunity as m
+    from autorole.data.indoor_spatial_finitehop import geometry_connected_radius
+    cfg, tc, pc, _, _ = m.load_config()
+    mesh, _ = geometry_connected_radius(np.eye(13))
+    def fake_collect(values, actions, graph, predict, cfg):
+        np.testing.assert_array_equal(graph, ~np.eye(13, dtype=bool))
+        return {'count':156}
+    monkeypatch.setattr(m, 'collect', fake_collect)
+    models = {'direct_peer_seed1':object(), 'direct_peer_seed2':object()}
+    assert len(m.panel(np.zeros((105,13,2)), mesh, models, cfg, tc, pc)) == 4
+
+
 def test_collector_current_and_future_labels_do_not_enter_predecision_features(monkeypatch):
     import torch
     from autorole.data.local_set_decoder import LocalSetDecoder

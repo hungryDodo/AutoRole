@@ -60,8 +60,11 @@ def collect(values, actions, graph, predict_batch, cfg):
 
 
 def panel(values, graph, models, cfg, tc, pc):
+    import numpy as np
     import torch
     from autorole.data.local_set_decoder import snapshot_batch
+    graph = np.array([[sender != receiver and sender in graph.nodes_within_hops(receiver, 1)
+                       for sender in range(13)] for receiver in range(13)], dtype=bool)
     result = {}
     for seed in pc['roster_seeds']:
         actions = schedules(len(values), seed, pc, tc)['periodic_staggered']
