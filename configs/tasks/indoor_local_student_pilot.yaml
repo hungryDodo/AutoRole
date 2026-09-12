@@ -1,0 +1,40 @@
+schema: autorole.indoor_local_student_pilot.v1
+id: indoor_local_student_pilot_v1
+date: "2026-09-12"
+parent_config: configs/tasks/indoor_spatial_finitehop_pilot_v2.yaml
+parent_result: outputs/p1r_indoor/indoor_spatial_finitehop_pilot_v2.json
+parent_result_sha256: b5e59d929d9f0ee8efc0d6e31390d53563d4745cbf13e4408404ac1660ca46c7
+portable_parent_result: outputs/p1r_indoor/indoor_spatial_portable_bank_v1.json
+portable_parent_result_sha256: 84ad5bd9eb615338343a0b7f0e56676f25b47a64b017879e6a94ce63c808bf6a
+channels: [temperature_c, humidity_percent]
+node_count: 13
+schedule: pair_balanced_13
+roster_seeds: [2026090801, 2026090802]
+model_seeds: [2026091217, 2026091218]
+geometry: minimum_connected_radius_from_native_coordinates_only
+horizon: 1
+train_steps: 3459
+requested_steps: 865
+retained_steps: 859
+sourcefree_steps: 105
+updates: 200
+cost_probe_updates: 2
+burnin: 16
+loss_steps: 16
+batch_size: 16
+learning_rate: 0.001
+models:
+  - {name: direct_h16, mode: direct, hidden_dim: 16}
+  - {name: direct_h30, mode: direct, hidden_dim: 30}
+  - {name: gru_h16, mode: gru, hidden_dim: 16}
+maximum_projection_seconds: 600
+day_block_steps: 288
+information: Current_selected_K3_reports_visible_only_through_h1_connected_radius_graph;own_current_report_is_a_separate_snapshot_field;sample0_own_only_no_peer_bootstrap.
+normalization: Existing_frozen_portable_shared_channel_train_mean_and_scale_from_Sample00_outer_train_only;no_pernode_or_held_fit.
+training: Concatenate_13_observer_histories_from_each_frozen_roster_on_observer_axis;labels_repeat_identical_train_field_and_never_enter_features;zero_GRU_state_per_window.
+baseline: Own_last_observation_hold;unknown_is_zero_with_explicit_known_mask.
+primary: Full_field_normalized_MSE_steps1through858_for_all_nodes_and_both_channels;learned_models_vs_same_input_hold_and_direct_controls.
+secondary: Unreported_only_normalized_MSE;no_CI_for_short_prefix.
+boundary: Consumed_Sample00_01_development_only;no_teacher_inputs_or_distillation;parent_dense_teacher_is_descriptive_only_and_information_mismatched_not_a_matched_baseline;no_role_int8_energy_or_radio_measurement_claim.
+cost_boundary: CPU1_sourcefree105steps_with2updates;projection_includes_six_fit_equivalents_and_two_rosters_times_two_phases;refuse_before_native_train_or_evaluation_if_over600seconds.
+output_json: outputs/p1r_indoor/indoor_local_student_pilot_v1.json
