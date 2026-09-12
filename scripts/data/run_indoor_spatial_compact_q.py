@@ -19,8 +19,13 @@ RANK_CONFIG = ROOT / 'configs/tasks/indoor_spatial_rank_belief.yaml'
 RESIDUAL_CONFIG = ROOT / 'configs/tasks/indoor_spatial_residual_belief.yaml'
 
 
-def load_config(*, rank_belief=False, residual_belief=False):
+def load_config(*, rank_belief=False, residual_belief=False, residual_config=None):
     import yaml
+    if residual_config is not None and not residual_belief:
+        raise ValueError('residual config requires residual belief mode')
+    residual_path = RESIDUAL_CONFIG if residual_config is None else (ROOT / residual_config).resolve()
+    if not residual_path.is_relative_to(ROOT / 'configs/tasks'):
+        raise ValueError('residual config must be under configs/tasks')
     base, ancestor, ancestor_bytes, base_bytes = _load_config(TEMPORAL_FULLQ_CONFIG)
     content = CONFIG.read_bytes()
     overlay = yaml.safe_load(content)
@@ -36,12 +41,12 @@ def load_config(*, rank_belief=False, residual_belief=False):
         config.update(rank_overlay)
         snapshots[RANK_CONFIG] = rank_bytes
     if residual_belief:
-        residual_bytes = RESIDUAL_CONFIG.read_bytes()
+        residual_bytes = residual_path.read_bytes()
         residual_overlay = yaml.safe_load(residual_bytes)
         if residual_overlay['base_config'] != str(RANK_CONFIG.relative_to(ROOT)):
             raise ValueError('residual belief base changed')
         config.update(residual_overlay)
-        snapshots[RESIDUAL_CONFIG] = residual_bytes
+        snapshots[residual_path] = residual_bytes
     return config, snapshots
 
 
@@ -50,12 +55,14 @@ def main(argv=None):
     parser.add_argument('--allow-source-check', action='store_true')
     parser.add_argument('--rank-belief', action='store_true', help='Use the fixed rank-9 belief panel')
     parser.add_argument('--residual-belief', action='store_true', help='Compare both rank-9 residual controls')
+    parser.add_argument('--residual-config', help='Versioned residual panel config under configs/tasks')
     args = parser.parse_args(argv)
     sys.path.insert(0, str(ROOT / 'src'))
     from autorole.data.indoor_spatial_received_temporal_experiment import require_design, run_received_temporal_state
     rank_mode = args.rank_belief or args.residual_belief
-    config, snapshots = load_config(rank_belief=rank_mode, residual_belief=args.residual_belief)
-    config_path = RESIDUAL_CONFIG if args.residual_belief else RANK_CONFIG if rank_mode else CONFIG
+    config, snapshots = load_config(rank_belief=rank_mode, residual_belief=args.residual_belief,
+                                    residual_config=args.residual_config)
+    config_path = ((ROOT / args.residual_config).resolve() if args.residual_config else RESIDUAL_CONFIG) if args.residual_belief else RANK_CONFIG if rank_mode else CONFIG
     require_design(config)
     if config.get('temporal_compact_q') is not True or _sha(ROOT / config['source_boundary']) != config['source_boundary_sha256']:
         raise ValueError('compact Q source or mode boundary changed')

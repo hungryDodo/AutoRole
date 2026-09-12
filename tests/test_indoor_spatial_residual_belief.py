@@ -19,6 +19,29 @@ def _dense_step(mean, covariance, F, Qroot, indices, values, R):
     return mean, residual @ predicted @ residual.T + (gain * R) @ gain.T
 
 
+def _old_block_projection(P, rank, groups):
+    values, vectors = np.linalg.eigh(P)
+    values = np.maximum(values, 0.)
+    L = vectors[:, -rank:][:, ::-1] * np.sqrt(values[-rank:][::-1]) if rank else np.empty((len(P), 0))
+    residual, projected = P - L @ L.T, L @ L.T
+    for group in groups:
+        block_values, block_vectors = np.linalg.eigh(residual[np.ix_(group, group)])
+        projected[np.ix_(group, group)] += (block_vectors * np.maximum(block_values, 0.)) @ block_vectors.T
+    return projected
+
+
+@pytest.mark.parametrize("scale", (1e-20, 1., 1e20))
+@pytest.mark.parametrize("rank", (0, 2, 5))
+@pytest.mark.parametrize("groups", ([[0], [1], [2], [3], [4]], [[0, 2], [1, 3, 4]]))
+def test_omitted_root_projection_matches_old_block_reconstruction(scale, rank, groups):
+    rng = np.random.default_rng(991)
+    basis = rng.normal(size=(5, 5))
+    P = scale * (basis @ basis.T + np.diag(np.arange(1., 6.)))
+    expected = _old_block_projection(P, rank, groups)
+    actual, _ = project_residual_covariance(P, rank, groups)
+    np.testing.assert_allclose(actual, expected, rtol=2e-11, atol=abs(scale) * 2e-11)
+
+
 def test_full_rank_matches_dense_joseph_oracle_over_multiple_steps():
     rng, d = np.random.default_rng(83), 5
     mean = rng.normal(size=d)

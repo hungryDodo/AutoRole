@@ -15,7 +15,8 @@ def _runner(monkeypatch):
     return module
 
 
-@pytest.mark.parametrize('args', [[], ['--rank-belief'], ['--residual-belief']])
+@pytest.mark.parametrize('args', [[], ['--rank-belief'], ['--residual-belief'],
+    ['--residual-belief', '--residual-config', 'configs/tasks/indoor_spatial_residual_belief_v2.yaml']])
 def test_readiness_has_no_source_or_output(monkeypatch, capsys, args):
     runner = _runner(monkeypatch)
     import autorole.data.indoor_spatial_patterns_loader as loader
@@ -70,3 +71,17 @@ def test_residual_config_keeps_five_snapshots_and_both_modes(monkeypatch):
     require_design(config)
     with pytest.raises(ValueError):
         require_design({**config, 'residual_modes': ['diagonal']})
+
+
+def test_versioned_residual_retry_preserves_protocol(monkeypatch):
+    runner = _runner(monkeypatch)
+    old, _ = runner.load_config(residual_belief=True)
+    new, snapshots = runner.load_config(residual_belief=True,
+        residual_config='configs/tasks/indoor_spatial_residual_belief_v2.yaml')
+    assert {k for k in old if old[k] != new[k]} == {'id', 'output_json'}
+    assert len(snapshots) == 5
+    assert ROOT / 'configs/tasks/indoor_spatial_residual_belief_v2.yaml' in snapshots
+    with pytest.raises(ValueError, match='requires residual belief'):
+        runner.load_config(residual_config='configs/tasks/indoor_spatial_residual_belief_v2.yaml')
+    with pytest.raises(ValueError, match='under configs/tasks'):
+        runner.load_config(residual_belief=True, residual_config='/tmp/untrusted.yaml')

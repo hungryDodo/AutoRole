@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P1R_PORTABLE_SPATIAL_REPRESENTATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 4a9681f
+head_at_state_update: cf8ee22
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -140,9 +140,11 @@ ranked_hypotheses:
     consequence: Current_constant_step_moment_blend_is_not_exact_online_EM;account_for_smoothing_state_and_compute.
 
 current_experiment:
-  id: indoor-spatial-residual-belief-v1
-  stage: VALIDATED_READY_FOR_BOUNDED_NATIVE_RUN
-  config: configs/tasks/indoor_spatial_residual_belief.yaml
+  id: indoor-spatial-residual-belief-v2
+  stage: EQUIVALENT_IMPLEMENTATION_RETRY_READY
+  config: configs/tasks/indoor_spatial_residual_belief_v2.yaml
+  prior_cost_evidence: autorole-p1r-indoor-spatial-residual-belief-v1-20260912;projection256.651073696s_over180;native_evaluation_false;not_quality_negative.
+  implementation_retry: Omitted_nonnegative_eigenspace_root_and_block_mask_remove_duplicate_and_perblock_eigendecompositions;no_rank_noise_or_protocol_change.
   hypothesis: Local_residual_uncertainty_restoration_recovers_quality_lost_by_bare_rank9_prediction.
   information_set: Saved_Sample00_train_fits;bootstrap_all13_then_interleaved_K3;Sample00_01_consumed_development_only.
   mechanism: Same_rank3plusdiagonal_Q;top9_prediction_plus_diagonal_or_node_x_d_dprev_residual_blocks;dense_Joseph_update.
@@ -150,7 +152,7 @@ current_experiment:
   matched_baselines: All_eight_rankbelief_parent_controls_exact;same_coefficients_P0_R_actions_sensing_proxybytes_not_compute.
   decision_criterion: Each_arm_requires_positive_lower3day_bounds_vs_bank_bothrosters;merely_beating_failed_bare_truncation_insufficient;retain_both_arms.
   maximum_pilot_cost: CPU1;512step_sourcefree_all10arms_2rosters_projection_under180seconds;no_sweep.
-  next_step: Validate_integrated_evaluator_then_commit_and_execute_single_bounded_panel.
+  next_step: Commit_verified_equivalent_projection_then_execute_separate_v2_output_with_same180second_costgate.
   method_boundary: Train_residual_second_moment_not_verified_true_process_noise;fixed_rank3_not_selected_on_replication.
   deployment_boundary: Compact_Q_parameters_not_lowrank_filter_state_or_shared_local_int8_or_role_portability_evidence.
 
@@ -200,6 +202,7 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
+  residual_retry: Fresh48passed_in7.73s_primitive_replay_panel_runner_index;18_differential_rank_group_scale_cases;versioned_retry_preserves_protocol_and_sourcefree_readiness.
   residual_panel: Fresh43passed_in3.16s_residual_panel_primitive_rank_replay_rank_panel_compact_evaluator_runner_temporal;old8_exact_including_diagnostics;readiness_no_source_output.
   residual_checkpoint: Fresh50passed_in1.35s_residual_rank_replay_rank_belief_rank_panel_dense_temporal;old_bare_path_preserved_after_shared_input_preparation_refactor.
   residual_controls: Sourcefree_null_direction_mean_restored0to1_without_rank_change;PSD_principalblocks_fullrank_Joseph_AR2_and_hidden_future_tests;root_RED_multireporter_shape_and_overflow_no_report_R_fixes;no_native_run.
@@ -218,7 +221,7 @@ latest_validation:
   burst_checks: 63passed_in8.19s;fivearm_subset_exact;104step_node_pair_counts;interaction_sign;frozen_complete_daily_prefix;sourcefree_cost_abort_and_no_source_readiness.
   burst_review: Independent_readonly_review_found_no_critical_budget_causal_cut_or_interaction_issue;age_distribution_is_not_matched.
   focused_experiment_checks: Fresh86passed_in8.67s;legacy_flag_compatibility_fullQ_isolation_exact_original_panel_replay_fit_mismatch_and_cost_abort_checks_pass.
-  evidence_integrity: Fresh_requirelocal_check414records_362config_identifiers_770verified_local_artifacts;zero_missing_on2026-09-12.
+  evidence_integrity: Index_tests_pass415records_363config_identifiers_771local_artifacts_including_cost_only_v1;zero_missing_on2026-09-12.
   observed_primitive_check: RED_fullselected_permutation_misassigned_all9_matrix_cells;scatter_to_canonical_nodes_fixed;8primitive_tests_pass_in_scoped30test_check.
   burst_artifact_review: Independent_arithmetic_check_all20_prefixes_exact;interaction_matches_daily_sums;all5_crossschedule_replication_CIs_negative;not_independent_native_reproduction.
   checkpoint_checks: 91passed_in11.34s_including_schedule_reporting_temporal_and_index;diff_check_clean;startup_plus_state247lines.
@@ -243,7 +246,8 @@ independent_work_available:
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
   OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_compact_q.py --residual-belief --allow-source-check
+  .venv/bin/python scripts/data/run_indoor_spatial_compact_q.py --residual-belief
+  --residual-config configs/tasks/indoor_spatial_residual_belief_v2.yaml --allow-source-check
   after_scoped_commit;single_all10arm_costgate_then_native_development_panel;register_and_review.
   Net_success_requires_positive_replication3day_CIs_vs_strongbank_bothrosters_not_only
   improvement_against_failed_bare_truncation;retain_diagonal_vs_nodeblock_contrast_and_node_failures.

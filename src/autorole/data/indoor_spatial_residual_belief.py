@@ -26,7 +26,7 @@ def _tolerance(matrix: np.ndarray) -> float:
     return 128.0 * matrix.shape[0] * np.finfo(float).eps * float(np.max(np.abs(matrix)))
 
 
-def _symmetric_psd(value: object, name: str) -> tuple[np.ndarray, float]:
+def _symmetric(value: object, name: str) -> tuple[np.ndarray, float]:
     matrix = _real_array(value, name, 2)
     if matrix.shape[0] != matrix.shape[1] or matrix.shape[0] == 0:
         raise ValueError(f"{name} must be a nonempty square matrix")
@@ -34,6 +34,11 @@ def _symmetric_psd(value: object, name: str) -> tuple[np.ndarray, float]:
     if not np.allclose(matrix, matrix.T, rtol=0.0, atol=tolerance):
         raise ValueError(f"{name} must be symmetric to floating-point precision")
     matrix = matrix * 0.5 + matrix.T * 0.5
+    return matrix, tolerance
+
+
+def _symmetric_psd(value: object, name: str) -> tuple[np.ndarray, float]:
+    matrix, tolerance = _symmetric(value, name)
     try:
         values = np.linalg.eigvalsh(matrix)
     except np.linalg.LinAlgError as exc:
@@ -60,7 +65,7 @@ def _groups(value: object, dimension: int) -> tuple[np.ndarray, ...]:
     if not raw_groups:
         raise ValueError("groups must be a complete partition")
     groups: list[np.ndarray] = []
-    seen: list[int] = []
+    claimed = np.zeros(dimension, dtype=bool)
     for group in raw_groups:
         raw = np.asarray(group)
         if raw.ndim != 1 or raw.size == 0 or raw.dtype == np.bool_ or not np.issubdtype(raw.dtype, np.integer):
@@ -68,22 +73,14 @@ def _groups(value: object, dimension: int) -> tuple[np.ndarray, ...]:
         indices = np.asarray(raw, dtype=np.intp)
         if np.any(indices < 0) or np.any(indices >= dimension):
             raise ValueError("group contains an out-of-range state")
-        if np.unique(indices).size != indices.size:
+        # The common singleton case needs no within-group duplicate scan.
+        if (indices.size > 1 and np.unique(indices).size != indices.size) or np.any(claimed[indices]):
             raise ValueError("groups must not contain duplicates")
+        claimed[indices] = True
         groups.append(indices)
-        seen.extend(indices.tolist())
-    if len(seen) != dimension or len(set(seen)) != dimension:
+    if not np.all(claimed):
         raise ValueError("groups must be a complete disjoint partition")
     return tuple(groups)
-
-
-def _psd_block(block: np.ndarray, tolerance: float) -> np.ndarray:
-    block = block * 0.5 + block.T * 0.5
-    values, vectors = np.linalg.eigh(block)
-    if float(values[0]) < -tolerance:
-        raise ValueError("residual principal block is not positive semidefinite")
-    # Only eigensolver-scale negative values are removed; this is never a floor.
-    return (vectors * np.maximum(values, 0.0)) @ vectors.T
 
 
 def project_residual_covariance(P: object, rank: object, groups: object) -> tuple[np.ndarray, dict]:
@@ -95,29 +92,41 @@ def project_residual_covariance(P: object, rank: object, groups: object) -> tupl
     A tied eigenvalue across the rank cutoff makes the retained subspace
     non-unique; universal permutation equivariance is not claimed there.
     """
-    covariance, tolerance = _symmetric_psd(P, "P")
+    covariance, tolerance = _symmetric(P, "P")
     dimension = covariance.shape[0]
     retained_rank = _rank(rank, dimension)
     partition = _groups(groups, dimension)
-    values, vectors = np.linalg.eigh(covariance)
+    try:
+        values, vectors = np.linalg.eigh(covariance)
+    except np.linalg.LinAlgError as exc:
+        raise ValueError("P eigendecomposition failed") from exc
+    if not np.isfinite(values).all() or float(values[0]) < -tolerance:
+        raise ValueError("P must be positive semidefinite")
     values = np.maximum(values, 0.0)
     if retained_rank:
         selected = values[-retained_rank:][::-1]
         L = vectors[:, -retained_rank:][:, ::-1] * np.sqrt(selected)
     else:
         L = np.empty((dimension, 0), dtype=float)
-    E = covariance - L @ L.T
-    projected = L @ L.T
-    blocks: list[np.ndarray] = []
-    for group in partition:
-        block = _psd_block(E[np.ix_(group, group)], tolerance)
-        projected[np.ix_(group, group)] += block
-        blocks.append(block)
+    low_rank = L @ L.T
+    omitted = dimension - retained_rank
+    residual_root = vectors[:, :omitted] * np.sqrt(values[:omitted])
+    # Construct from nonnegative omitted eigenvalues, rather than repairing
+    # each principal block.  Its masked blocks remain PSD by construction.
+    residual = residual_root @ residual_root.T
+    E = covariance - low_rank
+    if all(group.size == 1 for group in partition):
+        projected = low_rank + np.diag(np.sum(residual_root * residual_root, axis=1))
+    else:
+        labels = np.empty(dimension, dtype=np.intp)
+        for label, group in enumerate(partition):
+            labels[group] = label
+        projected = low_rank + residual * (labels[:, None] == labels[None, :])
     projected = projected * 0.5 + projected.T * 0.5
     if not np.isfinite(projected).all():
         raise ValueError("projection is not finite")
-    return projected, {"L": L, "E": E, "groups": partition, "residual_blocks": tuple(blocks),
-                       "tolerance": tolerance}
+    return projected, {"L": L, "E": E, "groups": partition, "tolerance": tolerance,
+                       "residual_trace": float(np.sum(values[:omitted]))}
 
 
 def _indices(value: object, dimension: int) -> np.ndarray:
@@ -171,8 +180,8 @@ def residual_belief_step(mean: object, covariance: object, F: object, Qroot: obj
     projection, diagnostics = project_residual_covariance(dense_prediction, rank, groups)
     step_diagnostics = {
         "rank": int(diagnostics["L"].shape[1]),
-        "residual_block_count": len(diagnostics["residual_blocks"]),
-        "residual_trace": float(sum(np.trace(block) for block in diagnostics["residual_blocks"])),
+        "residual_block_count": len(diagnostics["groups"]),
+        "residual_trace": float(diagnostics["residual_trace"]),
         "tolerance": float(diagnostics["tolerance"]),
     }
     if not observed.size:
