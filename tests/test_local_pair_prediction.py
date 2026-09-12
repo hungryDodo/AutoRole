@@ -38,6 +38,12 @@ def test_decision_loss_runner_training_isolation(monkeypatch):
     before=panels()
     for panel in before.values():
         for row in panel['samples']:row['step']+=600
+    first_context=next(iter(before)).split('_direct_')[0]
+    for name,panel in before.items():
+        if name.startswith(first_context+'_direct_'):
+            row=deepcopy(panel['samples'][0]);row['step']=620
+            row['masks']=row['masks'][:1];row['feasible']=[True];row['cumulative_mse']=row['cumulative_mse'][:1]
+            panel['samples'].append(row)
     cfg=dict(fit_cut=651,horizon=8,ridge_alpha=.001,representations=['linear11'])
     def parent(p):return dict(result=dict(panels=p,prediction=score(p,cfg)))
     one=m.analyze(parent(before));after=deepcopy(before)
@@ -45,7 +51,7 @@ def test_decision_loss_runner_training_isolation(monkeypatch):
         for row in panel['samples']:
             if row['step']>=651:row['cumulative_mse'][1]=123.
     two=m.analyze(parent(after))
-    assert one['training_windows']==8
+    assert one['training_windows']==9
     assert one['solver']==two['solver']
     for rep in ('mse','spo_plus'):assert one['variants'][rep]['model']==two['variants'][rep]['model']
 

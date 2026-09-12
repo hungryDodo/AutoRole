@@ -14,14 +14,14 @@ CONFIG=ROOT/'configs/tasks/indoor_decision_loss.yaml'
 def analyze(parent):
     import scipy
     cfg=yaml.safe_load(CONFIG.read_bytes()); panels=parent['result']['panels']
-    units={}
+    units={};bywindow=defaultdict(list)
     for name,panel in panels.items():
         for row in panel['samples']:
             if row['step']+cfg['horizon']>cfg['fit_cut']:continue
+            bywindow[(name.split('_direct_')[0],row['step'])]
             for i,a,b in candidates(row):
                 key=(name.split('_direct_')[0],row['step'],a,b)
                 units.setdefault(key,len(units))
-    bywindow=defaultdict(list)
     for key,i in units.items():bywindow[key[:2]].append(i)
     fitted={}
     def fitter(donor,recipient,target,*,representation,alpha):

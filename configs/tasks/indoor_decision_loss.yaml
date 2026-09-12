@@ -1,8 +1,9 @@
 schema: autorole.indoor_decision_loss.v1
-id: indoor_decision_loss_v1
+id: indoor_decision_loss_v2
 parent: outputs/p1r_indoor/indoor_local_pair_prediction_v2.json
 parent_sha256: 1ae15eab1e95810578162f5abff3f0056480a3c8bb07af9b7d84ac7ad7764f68
-output_json: outputs/p1r_indoor/indoor_decision_loss_v1.json
+output_json: outputs/p1r_indoor/indoor_decision_loss_v2.json
+revision: V1 omitted7retain_only_training_windows_from_reported_means;v2 includesall356windows. Zero-loss windows preserve the optimization problem minimizer set. Retain v1 raw as protocol-deviation history.
 representations: [mse, spo_plus]
 ridge_alpha: 0.001
 fit_cut: 651
