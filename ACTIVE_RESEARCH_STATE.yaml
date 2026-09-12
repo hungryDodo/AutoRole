@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P2_LOCAL_TEAM_UTILITY_DIAGNOSTIC
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 956989c
+head_at_state_update: 1e58bd2
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,14 +25,14 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: SHARED_ENDPOINT_PAIR_SCORE_FAILS_ALL_PANEL_ACCEPTANCE
-  evidence_id: autorole-p1r-indoor-local-pair-prediction-v2-20260912
-  raw: outputs/p1r_indoor/indoor_local_pair_prediction_v2.json
-  execution_commit: 956989c
+  status: CONTEXT_STATIC_MIXED_FOUR_OF_EIGHT
+  evidence_id: autorole-p1r-indoor-pair-context-audit-v1-20260912
+  raw: outputs/p1r_indoor/indoor_pair_context_audit_v1.json
+  execution_commit: 1e58bd2
   exchange_findings:
     - Pair_gains0801_3.498448_2.956666percent_0802_2.845300_3.069770;staggered0801_8.487276_8.109663_0802_12.056480_10.799522;all8above1percent.
-    - Four_prespecified_steps27_40_53_66_H8_consumedSample00train1718to1822;420of420candidates_feasible_through105steps;equal_fanout_and_logical_counts.
-    - Baseline32horizons_exact_control_loop;32rawrows_loss_choice_cost_means_verified;winning_switching_deltas_minus4_zero_plus4;not_energy_match.
+    - Context441_1082fitrows224contexts_support3to14_zero_unseen;beats_both4of8_allstaggered;staticpair0802_vs_pair_minus4.300375_4.451767percent.
+    - Context441_independent224means224choices_match;sourcefree_other_reporter_reverses_gain_plus1.5_to_minus1.5_with_endpoint_histories_unchanged;native_cause_unproven.
     - Illegal_future_labels_unilateral_not_joint_or_causalteacher;four_samples_not_representative_noCI;no_role_sleep_or_learnedgain_claim.
     - Prediction440_linear_gate1of8_quadratic0of8;trainR2_.0749543_.2141056;caloracle2.419to5.120percent;score_separability_and_missing_local_state_unresolved.
   rank_control_findings:
@@ -234,20 +234,20 @@ ranked_hypotheses:
     smallest_test: Only_after_action_opportunity_compare_update_rate_capacity_and_reset_swap_freeze_interventions_with_allcosts.
     consequence: Decoder_GRU_loss_does_not_reject_every_slow_action_state_but_positive_peer_decoding_does_not_prove_role_necessity.
 current_experiment:
-  id: indoor_local_pair_prediction_v2
-  stage: COMPLETE_NEGATIVE_SHARED_SCORE_NO_RETRY
-  execution_handle: exec_session13588_exited0;72.331685seconds;v1_refusal439_preserved.
-  implementation: scripts/data/run_indoor_local_pair_prediction.py
-  config: configs/tasks/indoor_local_pair_prediction.yaml
-  parent_evidence: autorole-p1r-indoor-local-student-peer-control-v1-20260912
-  hypothesis: Shared_endpoint_score_difference_predicts_cumulative_adjacent_reporter_transfer_value_beyond_static_pair_preference.
-  information_set: risk11_paidpast_features_each_endpoint;current_future_truth_only_for_offline_training_and_scoring_labels.
-  mechanism: Linear11_and_quadratic77_sharedscore_no_pair_intercept;two_decoder_labels_averaged_trainonly;wire_float32_scores.
-  primary_metrics: TargetMSE_and_perwindow_fullfield_loss_against_retain_static_pair_rule_age_always_transfer;all8panels.
-  matched_baselines: Both_static_action_contexts_two_rosters_two_frozen_peer_decoders;trainonly_directed_pair_mean_control.
-  decision_criterion: Must_improve_retain_and_static_rule_in_all8panels_before_new_paid_closedloop_pilot;no_test_winner_selection.
-  maximum_pilot_cost: Targetgeometry_projection72.849008under600;total72.331685;1082fitrows944windows.
-  next_step: Audit_retained_shared_endpoint_separability_vs_pairconditional_targets_and_local_state_omissions_before_new_learner_or_closedloop.
+  id: indoor_pair_context_audit_v1
+  stage: COMPLETE_MIXED_CONTEXT_STATIC_NO_RETRY
+  execution_handle: Completed_raw277891bytes;.375793seconds;no_live_job.
+  implementation: scripts/data/audit_indoor_pair_context.py
+  config: configs/tasks/indoor_pair_context_audit.yaml
+  parent_evidence: autorole-p1r-indoor-local-pair-prediction-v2-20260912
+  hypothesis: Planned_co_reporter_context_may_explain_failure_of_contextblind_endpoint_scores.
+  information_set: Retained440_trainlabels_and_fixed_planned_actions;no_new_native_data.
+  mechanism: Trainonly_directedpair_plus_otherreporter_table;paired_decoder_labels_averaged.
+  primary_metrics: Calibration_fullfield_loss_against_retain_and_original_pair_rule_all8panels.
+  matched_baselines: Both_static_actions_two_rosters_two_decoders;table_capacity_not_matched_to_pairrule.
+  decision_criterion: Mixed4of8_does_not_resolve_context_or_capacity_cause;no_supportthreshold_tuning.
+  maximum_pilot_cost: Under10seconds_singleCPU;actual.375793;1082fitrows224contexts.
+  next_step: Retained_negativepanel_loss_contribution_and_conditional_traincal_drift_before_new_learner_or_closedloop.
   experiment_scope: Sample00_consumed_training0to858;118windows_all26phases;89fit28cal1embargo;decodertraining_overlap_explicit.
   method_boundary: Independent_window_bestpair_is_not_paid_jointmatching_or_deployed_policy;no_role_energy_sleep_claim.
 next_sourcefree_check:
@@ -419,7 +419,7 @@ next_action: >-
   Focused_survey_Ni2022_POMDP_and_Chiariotti2022_read_register_updated;summary_pairing_collision_sourcefree;
   Recovery_complete_local_window_utility.recover_window_receipts;legacy_bootstrap_receipts_true_required_for_exact_slot_order;
   History434_and_regimes435_complete_no_retry;matched_reporter_exchanges_sourcefree_budget_primitive_complete;
-  Pair_prediction439_refusal_and440_negative_complete;next_retained_endpoint_separability_or_pairconditional_information_diagnostic_not_thresholdretry;
+  Pair439refusal440negative441contextmixed_complete;next_retained_negativepanel_contribution_and_conditional_traincal_drift_audit_not_thresholdretry;
   Currenttraining_through2576_consumed_exploratory;reserve_later_trainingsegment_before_next
   policydecision_and_keep_decoderdata_overlap_explicit;no_held_opening_or_decoder_refit.
   Keep_original_RL_CTDE_fastslowgoal_but_no_roleclaim_before_adaptive_control_value.
