@@ -12,7 +12,7 @@ import numpy as np
 from .local_receipt_history import LocalReceiptHistory
 
 
-def immediate_action_effects(histories, step, values, selected, adjacency, predict):
+def immediate_action_effects(histories, step, values, selected, adjacency, predict=None, *, predict_batch=None):
     """Return [actor, affected node, channel] off-loss minus on-loss.
 
     ``predict(snapshot)`` must be a stateless, node-local frozen decoder. Each
@@ -20,6 +20,8 @@ def immediate_action_effects(histories, step, values, selected, adjacency, predi
     values are used by this training evaluator, never provided as policy inputs.
     All receivers listen; each selected node senses and reports one-hop. This
     is a branch diagnostic, not a budget-valid schedule or COMA implementation.
+    Optional ``predict_batch(snapshots)`` must preserve node-local row independence;
+    it is an execution optimization, not permission for cross-node inference.
     """
     raw = np.asarray(values)
     actions, graph = np.asarray(selected), np.asarray(adjacency)
@@ -30,7 +32,7 @@ def immediate_action_effects(histories, step, values, selected, adjacency, predi
     n, channels = values.shape
     if (actions.dtype != bool or actions.shape != (n,) or graph.dtype != bool
             or graph.shape != (n, n) or np.diag(graph).any()
-            or len(histories) != n or not callable(predict)
+            or len(histories) != n or (not callable(predict) and not callable(predict_batch))
             or isinstance(step, bool) or not isinstance(step, Integral) or step < 1):
         raise ValueError('invalid action effect inputs')
     for history in histories:
@@ -39,18 +41,19 @@ def immediate_action_effects(histories, step, values, selected, adjacency, predi
         history.decision_view(step)  # Validate the causal cut without advancing.
 
     def branch(mask):
-        predictions = []
+        snapshots = []
         for receiver, history in enumerate(histories):
             copy = deepcopy(history)
             senders = np.flatnonzero(graph[receiver] & mask)
             snapshot = copy.advance(step, values[receiver] if mask[receiver] else None,
                                     [(int(s), values[s]) for s in senders])
-            output = np.asarray(predict(snapshot))
-            if (output.dtype.kind not in 'fiu' or output.shape != (channels,)
-                    or not np.isfinite(output).all()):
-                raise ValueError('invalid node-local decoder prediction')
-            predictions.append(output)
-        return (np.asarray(predictions, dtype=float) - values) ** 2
+            snapshots.append(snapshot)
+        output = np.asarray(predict_batch(snapshots) if predict_batch is not None else
+                            [predict(snapshot) for snapshot in snapshots])
+        if (output.dtype.kind not in 'fiu' or output.shape != (n, channels)
+                or not np.isfinite(output).all()):
+            raise ValueError('invalid node-local decoder prediction')
+        return (output.astype(float) - values) ** 2
 
     effects = []
     for actor in range(n):

@@ -45,3 +45,67 @@ def test_shape_clock_and_nonfinite_guards():
     with pytest.raises(ValueError): immediate_action_effects(h, 1, values + np.nan, actions, g, decoder)
     with pytest.raises(ValueError): immediate_action_effects(h, 1, values, actions.astype(int), g, decoder)
     with pytest.raises(ValueError): immediate_action_effects(h, 1, values, actions, g, lambda _: [np.nan])
+
+
+def test_batched_frozen_direct_decoder_matches_individual_rows():
+    import torch
+    from autorole.data.local_set_decoder import LocalSetDecoder, snapshot_batch
+    h, g = setup(); values = np.array([[3.], [-2.], [1.]])
+    torch.manual_seed(11)
+    model = LocalSetDecoder(1, 4, mode='direct', prediction_mode='hold_residual').eval()
+    def batch(snapshots):
+        with torch.no_grad(): return model(snapshot_batch(snapshots, 1, 2))[0].numpy()
+    args = (h, 1, values, np.array([False, True, False]), g)
+    scalar = immediate_action_effects(*args, lambda s: batch([s])[0])
+    batched = immediate_action_effects(*args, predict_batch=batch)
+    np.testing.assert_allclose(scalar, batched, rtol=1e-6, atol=1e-6)
+
+
+def runner(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts/data'))
+    import run_indoor_local_utility_diagnostic
+    return run_indoor_local_utility_diagnostic
+
+
+def test_collector_current_and_future_labels_do_not_enter_predecision_features(monkeypatch):
+    import torch
+    from autorole.data.local_set_decoder import LocalSetDecoder
+    m=runner(monkeypatch);torch.manual_seed(1)
+    models={'peer':LocalSetDecoder(1,4,mode='direct').eval()}
+    _,g=setup(); values=np.arange(12,dtype=float).reshape(4,3,1)
+    actions=np.ones((4,3),bool)
+    first=m.collect(values,actions,g,models)
+    changed=values.copy();changed[2:]+=100
+    second=m.collect(changed,actions,g,models)
+    np.testing.assert_array_equal(first[0][:2],second[0][:2])
+    assert not np.array_equal(first[2]['peer'][1],second[2]['peer'][1])
+
+
+def test_calibration_labels_do_not_change_any_fit(monkeypatch):
+    m=runner(monkeypatch);rng=np.random.default_rng(4)
+    x=rng.normal(size=(8,3,2));own=x[:,:,0]**2
+    effects=rng.normal(size=(8,3,3,1))
+    first=m.score(x,own,effects,5,.001)
+    changed=effects.copy();changed[4:]+=100
+    second=m.score(x,own,changed,5,.001)
+    for key in ('model','ownrisk_model','ownrisk_mapping'):
+        assert first[key]==second[key]
+    assert first['fit_rows']==12 and first['calibration_rows']==12
+
+
+def test_utility_cost_refusal_prevents_native_access(monkeypatch,tmp_path):
+    import json
+    import autorole.data.indoor_spatial_patterns_loader as loader
+    m=runner(monkeypatch)
+    monkeypatch.setattr(loader,'load_development_campaign',lambda *_:pytest.fail('native opened'))
+    assert m.main([])==0
+    cfg,*_=m.load_config()
+    assert m.projected_seconds(2,cfg)==pytest.approx(1.25*2*858/104)
+    monkeypatch.setattr(m,'matrix',lambda *_:({},{ }))
+    monkeypatch.setattr(m,'projected_seconds',lambda *_:601.)
+    monkeypatch.setattr(m,'_inside_output',lambda p:tmp_path/p.name)
+    for key in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS'):monkeypatch.setenv(key,'1')
+    assert m.main(['--allow-source-check'])==0
+    result=json.loads((tmp_path/'indoor_local_utility_diagnostic_v1.json').read_text())['result']
+    assert result['status']=='SOURCEFREE_COST_EXCEEDED' and not result['rows']

@@ -27,3 +27,17 @@ def test_ridge_fit_is_training_only_and_scores_are_finite():
         fit_risk(x, y[:-1], alpha=.001)
     with pytest.raises(ValueError):
         fit_risk(x, y * np.nan, alpha=.001)
+
+
+def test_signed_utility_fit_retains_harm_without_changing_old_risk():
+    from autorole.data.local_risk import fit_risk, fit_signed_utility
+    x = np.arange(-4., 5.)[:, None]
+    y = 2 * x[:, 0] - 1
+    model = fit_signed_utility(x, y, alpha=.001)
+    assert model.predict(x)[0] < 0 < model.predict(x)[-1]
+    np.testing.assert_allclose(model.predict(x), y, atol=.01)
+    assert model.to_dict()['nonnegative'] is False
+    with pytest.raises(ValueError): fit_risk(x, y, alpha=.001)
+    old = fit_risk(x, y + 10, alpha=.001)
+    assert set(old.to_dict()) == {'mean', 'scale', 'weights'}
+    assert old.predict([[-100.]])[0] == 0
