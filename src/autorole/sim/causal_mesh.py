@@ -104,6 +104,8 @@ class CausalMeshSimulator:
     caller must supply the integer ``adaptive_hops`` selected from its legal
     local state.  That keeps the simulator from silently consulting future or
     global task information when choosing a communication radius.
+    Exact disconnected graphs require ``allow_disconnected=True``; no missing
+    links are invented and unreachable routes still fail without radio attempts.
     """
 
     def __init__(
@@ -120,7 +122,10 @@ class CausalMeshSimulator:
         run_id: str | None = None,
         transport_seed: int | None = None,
         keyed_transport: bool = False,
+        allow_disconnected: bool = False,
     ) -> None:
+        if type(allow_disconnected) is not bool:
+            raise ValueError('allow_disconnected must be boolean')
         if type(node_count) is not int or node_count < 2:
             raise ValueError("node_count must be an integer >= 2")
         if type(seed) is not int or seed < 0:
@@ -157,7 +162,7 @@ class CausalMeshSimulator:
         self.keyed_transport = keyed_transport
         if exact_topology is not None:
             self.topology = copy_symmetric_topology(
-                exact_topology, expected_nodes=node_count
+                exact_topology, expected_nodes=node_count, require_connected=not allow_disconnected
             )
         else:
             if max_neighbors is None:
@@ -237,7 +242,8 @@ class CausalMeshSimulator:
         distances = self._hop_distances(observer)
         return tuple(
             sorted(
-                (node for node, distance in enumerate(distances) if distance <= resolved),
+                (node for node, distance in enumerate(distances)
+                 if distance <= resolved and distance < self.node_count + 1),
                 key=lambda node: (distances[node], node),
             )
         )

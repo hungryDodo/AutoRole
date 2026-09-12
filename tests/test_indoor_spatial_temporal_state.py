@@ -132,6 +132,89 @@ def test_no_reporter_rows_expose_posterior_predictions_for_every_node() -> None:
     assert not result["report_mask"].any()
 
 
+def test_fixed_receive_mask_all_true_preserves_legacy_results_and_only_adds_delivery_accounting() -> None:
+    values, actions, coefficients, process, initial, measurement = _inputs(nodes=2, steps=3)
+    legacy = replay_temporal_state(values, actions, coefficients, process, initial, measurement)
+    masked = replay_temporal_state(
+        values, actions, coefficients, process, initial, measurement,
+        receive_mask=np.ones(actions.shape, dtype=bool),
+    )
+    for key in legacy:
+        if key == "work":
+            continue
+        if isinstance(legacy[key], np.ndarray):
+            np.testing.assert_array_equal(masked[key], legacy[key])
+        else:
+            assert masked[key] == legacy[key]
+    assert {key: masked["work"][key] for key in legacy["work"]} == legacy["work"]
+    assert masked["work"]["scheduled_reporters"] == actions.size
+    assert masked["work"]["received_reporters"] == actions.size
+    assert masked["work"]["received_reporters_per_step"] == [actions.shape[1]] * len(actions)
+
+
+def test_fixed_receive_mask_all_false_matches_empty_actions_even_with_hidden_nan_values() -> None:
+    values, actions, coefficients, process, initial, measurement = _inputs(nodes=2, steps=3)
+    values[1:] = np.nan
+    masked = replay_temporal_state(
+        values, actions, coefficients, process, initial, measurement,
+        receive_mask=np.zeros(actions.shape, dtype=bool),
+    )
+    empty = replay_temporal_state(
+        values, np.empty((len(actions), 0), dtype=int), coefficients, process, initial, measurement,
+    )
+    for key in ("base", "report_mask", "preassim_innovations", "final_state", "final_covariance"):
+        np.testing.assert_array_equal(masked[key], empty[key])
+    assert masked["work"]["scheduled_reporters"] == actions.size
+    assert masked["work"]["received_reporters"] == 0
+    assert masked["work"]["received_reporters_per_step"] == [0, 0, 0]
+
+
+def test_fixed_receive_mask_filters_before_source_read_and_preserves_prefix_with_variable_delivery() -> None:
+    values, actions, coefficients, process, initial, measurement = _inputs(nodes=3, steps=4)
+    actions = np.array([[0, 1], [1, 2], [0, 2], [0, 1]])
+    receive_mask = np.array([[True, False], [False, True], [False, False], [True, False]], dtype=bool)
+    values[1, 1] = np.nan
+    values[2, 1] = np.nan
+    values[3, :] = np.nan
+    values[4, 1] = np.nan
+    result = replay_temporal_state(
+        values, actions, coefficients, process, initial, measurement, receive_mask=receive_mask,
+    )
+    expected_reports = np.zeros((4, 3), dtype=bool)
+    expected_reports[0, 0] = expected_reports[1, 2] = expected_reports[3, 0] = True
+    np.testing.assert_array_equal(result["report_mask"], expected_reports)
+    np.testing.assert_array_equal(result["base"][expected_reports], values[1:][expected_reports])
+    assert result["work"]["scheduled_reporters_per_step"] == 2
+    assert result["work"]["received_reporters_per_step"] == [1, 1, 0, 1]
+
+    changed_future = values.copy()
+    changed_future[4, 0] += 1000.0
+    full_changed = replay_temporal_state(
+        changed_future, actions, coefficients, process, initial, measurement, receive_mask=receive_mask,
+    )
+    np.testing.assert_array_equal(full_changed["base"][:3], result["base"][:3])
+
+
+@pytest.mark.parametrize("mask", [
+    np.ones((4, 2), dtype=np.int64),
+    np.ones((4, 1), dtype=bool),
+    [[True, True], [True, True], [True, True], [True, True]],
+])
+def test_fixed_receive_mask_requires_bool_dtype_and_action_shape(mask) -> None:
+    values, actions, coefficients, process, initial, measurement = _inputs()
+    with pytest.raises(ValueError, match="receive_mask"):
+        replay_temporal_state(values, actions, coefficients, process, initial, measurement, receive_mask=mask)
+
+
+def test_receive_mask_rejected_for_nonfixed_adaptation() -> None:
+    values, actions, coefficients, process, initial, measurement = _inputs()
+    with pytest.raises(ValueError, match="fixed adaptation"):
+        replay_temporal_state(
+            values, actions, coefficients, process, initial, measurement,
+            adaptation="full", receive_mask=np.ones(actions.shape, dtype=bool),
+        )
+
+
 def test_arbitrary_node_count_permutation_and_covariance_psd() -> None:
     values, actions, coefficients, process, initial, measurement = _inputs(nodes=3, steps=4)
     actions = np.array([[0], [2], [1], [0]])

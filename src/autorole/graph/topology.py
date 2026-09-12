@@ -234,6 +234,7 @@ def copy_symmetric_topology(
     topology: Topology,
     *,
     expected_nodes: int | None = None,
+    require_connected: bool = True,
 ) -> Topology:
     """Validate and freeze an externally supplied undirected topology.
 
@@ -243,6 +244,8 @@ def copy_symmetric_topology(
     reversing or inventing links.
     """
 
+    if type(require_connected) is not bool:
+        raise ValueError('require_connected must be boolean')
     if not isinstance(topology, Topology):
         raise TypeError("topology must be Topology")
     neighbors = np.asarray(topology.neighbors)
@@ -286,7 +289,7 @@ def copy_symmetric_topology(
         neighbors=_immutable_array_copy(neighbors, np.int32),
         distances=_immutable_array_copy(distances),
     )
-    if not is_connected(copied):
+    if require_connected and not is_connected(copied):
         raise ValueError("causal mesh exact topology must be connected")
     return copied
 

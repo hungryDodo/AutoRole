@@ -48,6 +48,16 @@ def _validate_actions(actions: np.ndarray, steps: int, nodes: int) -> np.ndarray
     return action_array.astype(np.intp, copy=False)
 
 
+def _validate_receive_mask(receive_mask: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+    """Validate the per-scheduled-reporter delivery indicator without coercion."""
+    if not isinstance(receive_mask, np.ndarray):
+        raise ValueError("receive_mask must be a bool array with shape actions.shape")
+    mask = receive_mask
+    if mask.dtype != np.bool_ or mask.shape != shape:
+        raise ValueError("receive_mask must be a bool array with shape actions.shape")
+    return mask
+
+
 def _root_diagnostics(coefficients: np.ndarray) -> dict:
     roots = np.linalg.eigvals(np.array([[coefficients[0], coefficients[1]], [1.0, 0.0]], dtype=np.float64))
     radius = np.abs(roots)
@@ -187,6 +197,7 @@ def _replay_temporal_state_fixed(
     process_covariance: np.ndarray,
     initial_covariance: np.ndarray,
     measurement_variance: np.ndarray,
+    receive_mask: np.ndarray | None = None,
 ) -> dict:
     """Replay an augmented linear-Gaussian filter conditioned on received reports.
 
@@ -201,6 +212,7 @@ def _replay_temporal_state_fixed(
     if not np.isfinite(source[0]).all():
         raise ValueError("bootstrap values must be finite")
     selected = _validate_actions(actions, steps, nodes)
+    received = None if receive_mask is None else _validate_receive_mask(receive_mask, selected.shape)
     coefficients = np.asarray(coefficients, dtype=np.float64)
     if coefficients.shape != (2,) or not np.isfinite(coefficients).all():
         raise ValueError("coefficients must be two finite values")
@@ -225,7 +237,8 @@ def _replay_temporal_state_fixed(
     state_identity = np.eye(3 * nodes)
     solve_count = 0
 
-    for step, reporters in enumerate(selected):
+    for step, scheduled_reporters in enumerate(selected):
+        reporters = scheduled_reporters if received is None else scheduled_reporters[received[step]]
         with np.errstate(over="raise", invalid="raise"):
             try:
                 predicted_state = transition @ state
@@ -270,17 +283,24 @@ def _replay_temporal_state_fixed(
         if len(reporters):
             base[step, reporters] = observation
 
+    work = {"steps": int(steps), "state_dimension": int(3 * nodes), "reporters_per_step": int(selected.shape[1]),
+            "state_transition_vector_multiplications": int(steps),
+            "covariance_transition_sandwich_multiplications": int(steps),
+            "selected_innovation_solves": int(solve_count),
+            "joseph_covariance_sandwiches": int(solve_count),
+            "posterior_covariance_psd_eigendecompositions": int(steps), "mcu_cost_claim": False}
+    if received is not None:
+        received_per_step = received.sum(axis=1, dtype=np.intp)
+        work.update({"scheduled_reporters": int(selected.size),
+                     "scheduled_reporters_per_step": int(selected.shape[1]),
+                     "received_reporters": int(received_per_step.sum()),
+                     "received_reporters_per_step": received_per_step.tolist()})
     return {
         "base": base, "report_mask": report_mask, "preassim_innovations": innovations,
         "final_state": state, "final_covariance": covariance,
         "transition": transition, "driving_matrix": driving, "driving_covariance": driving_covariance,
         "coefficient_roots": _root_diagnostics(coefficients),
-        "work": {"steps": int(steps), "state_dimension": int(3 * nodes), "reporters_per_step": int(selected.shape[1]),
-                 "state_transition_vector_multiplications": int(steps),
-                 "covariance_transition_sandwich_multiplications": int(steps),
-                 "selected_innovation_solves": int(solve_count),
-                 "joseph_covariance_sandwiches": int(solve_count),
-                 "posterior_covariance_psd_eigendecompositions": int(steps), "mcu_cost_claim": False},
+        "work": work,
         "claims": {"received_only": True, "hidden_values_used_after_bootstrap": False,
                    "parameter_fitting": False, "deployment_algorithm": False, "evidence_claim": False},
     }
@@ -448,6 +468,7 @@ def replay_temporal_state(
     adaptation: str = "fixed",
     gamma: float = 1.0 / 288,
     retain_q_history: bool = False,
+    receive_mask: np.ndarray | None = None,
 ) -> dict:
     """Replay the received-only AR2 filter, optionally adapting its next-step Q.
 
@@ -458,13 +479,15 @@ def replay_temporal_state(
     """
     if adaptation not in ("fixed", "variance_only", "full", "observed_residual", "support_gated_full"):
         raise ValueError("adaptation must be fixed, variance_only, full, observed_residual, or support_gated_full")
+    if receive_mask is not None and adaptation != "fixed":
+        raise ValueError("receive_mask is supported only with fixed adaptation")
     if not isinstance(retain_q_history, bool):
         raise ValueError("retain_q_history must be bool")
     # This call is intentionally an exact compatibility path, including its
     # return topology and numerical operation order.
     if adaptation == "fixed":
         return _replay_temporal_state_fixed(values, actions, coefficients, process_covariance,
-                                            initial_covariance, measurement_variance)
+                                            initial_covariance, measurement_variance, receive_mask)
     if not np.isscalar(gamma) or not np.isfinite(gamma) or not 0.0 <= float(gamma) <= 1.0:
         raise ValueError("gamma must be finite and in [0, 1]")
     rate = float(gamma)

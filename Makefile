@@ -101,6 +101,7 @@ UNIT_TESTS := \
 	tests/test_indoor_spatial_rank_belief_panel.py \
 	tests/test_indoor_spatial_residual_belief.py \
 	tests/test_indoor_spatial_residual_belief_panel.py \
+	tests/test_received_reports.py \
 	tests/test_indoor_spatial_patterns_reporting.py \
 	tests/test_indoor_spatial_patterns_budgeted.py \
 	tests/test_indoor_spatial_patterns_active_roles.py \
