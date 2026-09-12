@@ -137,6 +137,24 @@ def runner(monkeypatch):
     return run_indoor_local_utility_diagnostic
 
 
+def test_window_runner_sampling_and_readiness(monkeypatch, capsys):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts/data'))
+    import run_indoor_local_window_opportunity as m
+    cfg, tc, pc, _, _ = m.load_config()
+    actions = m.schedules(105, pc['roster_seeds'][0], pc, tc)['periodic_staggered']
+    values = np.random.default_rng(8).normal(size=(105, 13, 1))
+    graph = np.zeros((13, 13), bool)
+    result = m.collect(values, actions, graph,
+                       lambda rows: np.array([decoder(s) for s in rows]), cfg)
+    assert result['count'] == 156
+    assert sum(r['width'] < 3 for r in result['windows']) > 0
+    assert all(27 <= r['step'] <= 78 for r in result['windows'])
+    assert all(r['absolute_gain'] >= 0 for r in result['windows'])
+    assert m.main([]) == 0
+    assert '"opens_source": false' in capsys.readouterr().out
+
+
 def test_collector_current_and_future_labels_do_not_enter_predecision_features(monkeypatch):
     import torch
     from autorole.data.local_set_decoder import LocalSetDecoder

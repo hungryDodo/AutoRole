@@ -1,0 +1,16 @@
+schema: autorole.indoor_local_window_opportunity.v1
+id: indoor_local_window_opportunity_v1
+date: "2026-09-12"
+segment_start: 1718
+segment_steps: 105
+cycles: [1, 2]
+window_width: 3
+horizon: 8
+maximum_projection_seconds: 600
+output_json: outputs/p1r_indoor/indoor_local_window_opportunity_v1.json
+hypothesis: Instantaneous signed utility misses cumulative value of moving one reserved report.
+design: Both retained rosters and frozen peer decoder seeds; all 156 eligible node-windows per roster; baseline periodic_staggered; all available offsets including earliest; width truncated at cycle boundary.
+metric: Per-window per-offset per-time per-node per-channel squared errors; baseline minus minimum cumulative mean; offset selection versus first-step minimizer; report each roster/decoder separately.
+decision: Continue cumulative legal-local target only if mean unilateral gain exceeds 1 percent of baseline in all four panels; otherwise revisit action space or task with literature, not threshold tuning.
+boundary: Offline illegal future-outcome ceiling, not causal teacher or joint oracle. Overlapping windows are dependent; no confidence or jointly achievable summed-gain claim. Sample00 consumed training only; frozen decoder saw larger training segment. No refit, held-data opening, or hardware.
+costs: One actor report per window with all others fixed; does not establish equal switching, radio feasibility or energy.
