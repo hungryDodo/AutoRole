@@ -5,6 +5,59 @@ construct the prior using only authorized past receipts and train-fit parameters
 """
 import numpy as np
 from .indoor_spatial_residual_belief import _real_array, _symmetric_psd
+from .indoor_spatial_rank_belief import rank_belief_step
+
+
+class ReceivedGaussianPrior:
+    """Clocked, dense reference belief; accept only explicitly supplied receipts.
+
+    At step zero the caller supplies a train-defined prior, NOT a complete
+    observed frame. Read decision_view(t), choose actions, then supply receipts
+    at t. Correction and one prediction produce the prior at t+1. This does not
+    establish which network participant is authorized to possess each receipt.
+    Observation indices select state coordinates; measurement variances must
+    be strictly positive (the reused information update requires this).
+    """
+    def __init__(self, mean, covariance, transition, process_covariance, measurement_variance):
+        self._mean = _real_array(mean,'mean',1).copy()
+        d = len(self._mean)
+        self._transition = _real_array(transition,'transition',2).copy()
+        self._variance = _real_array(measurement_variance,'measurement_variance',1).copy()
+        if (not d or self._transition.shape != (d,d) or self._variance.shape != (d,)
+                or np.any(self._variance <= 0)):
+            raise ValueError('invalid belief dimensions or measurement variance')
+        root = _root(covariance,'covariance',d)
+        self._covariance = root@root.T
+        root = _root(process_covariance,'process_covariance',d)
+        self._process = root@root.T
+        self._step = 0
+
+    def _check_step(self, step):
+        if (isinstance(step,(bool,np.bool_)) or not isinstance(step,(int,np.integer))
+                or step != self._step):
+            raise ValueError('receipt/decision step must match current prior')
+
+    def decision_view(self, step):
+        self._check_step(step)
+        return self._mean.copy(), self._covariance.copy()
+
+    def advance_receipts(self, step, indices, values):
+        self._check_step(step)
+        d = len(self._mean)
+        # Reuse existing checked coordinate observation update; identity/zero
+        # means correction at the current cut, not another pre-correction step.
+        from .indoor_spatial_rank_belief import _indices
+        selected = _indices(indices,d)
+        corrected = rank_belief_step(self._mean,_root(self._covariance,'covariance',d),
+            np.eye(d),np.zeros((d,d)),selected,values,self._variance[selected],d)
+        mean = self._transition@corrected.mean
+        factor = self._transition@corrected.factor
+        covariance = factor@factor.T+self._process
+        if not np.isfinite(mean).all() or not np.isfinite(covariance).all():
+            raise ValueError('nonfinite next prior')
+        # Commit only after all input and numerical checks succeed.
+        self._mean,self._covariance = mean,(covariance+covariance.T)*.5
+        self._step += 1
 
 
 def _root(value, name, dimension):
@@ -16,7 +69,8 @@ def _root(value, name, dimension):
 
 
 def sample_prior_trajectories(mean, covariance, transition, process_covariance,
-                              observation, initial_normals, process_normals):
+                              observation, initial_normals, process_normals, *,
+                              observation_covariance=None, observation_normals=None):
     """Return [draw, horizon, observation] paths with shared explicit noise.
 
     ``mean,covariance`` already describe the CURRENT predecision state. Path
@@ -25,6 +79,9 @@ def sample_prior_trajectories(mean, covariance, transition, process_covariance,
     of shapes [draw,state] and [draw,horizon-1,state]; reuse the resulting paths
     across action candidates (common random numbers). Statistical correctness
     of the caller's normal generator and native model calibration is separate.
+    Optional observation noise is independent of state/process noise and must
+    have an explicit [draw,horizon,observation] tape; omit both noise arguments
+    for latent noiseless field output. Reuse each full field across candidates.
     """
     mu = _real_array(mean, 'mean', 1)
     f = _real_array(transition, 'transition', 2)
@@ -44,5 +101,11 @@ def sample_prior_trajectories(mean, covariance, transition, process_covariance,
         state = state @ f.T + noise[:,t] @ q_root.T
         paths.append(state @ h.T)
     result = np.stack(paths, axis=1)
+    if (observation_covariance is None) != (observation_normals is None):
+        raise ValueError('observation covariance and noise tape must be supplied together')
+    if observation_covariance is not None:
+        measurement = _real_array(observation_normals,'observation_normals',3)
+        if measurement.shape != result.shape:raise ValueError('observation noise shape mismatch')
+        result = result + measurement@_root(observation_covariance,'observation_covariance',len(h)).T
     if not np.isfinite(result).all():raise ValueError('nonfinite sampled trajectory')
     return result

@@ -401,6 +401,46 @@ def test_predictive_distribution_not_just_mean_controls_sensing_value():
     for h in histories:np.testing.assert_array_equal(h.decision_view(1).own_value,[0.])
 
 
+def test_received_prior_sparse_bootstrap_clock_and_gaussian_oracle():
+    from autorole.data.conditional_trajectory import ReceivedGaussianPrior
+    initial=np.zeros(2);cov=np.array([[2.,1.],[1.,2.]])
+    belief=ReceivedGaussianPrior(initial,cov,np.diag([2.,1.]),np.diag([.5,.25]),np.ones(2))
+    initial[:]=99;cov[:]=99
+    np.testing.assert_array_equal(belief.decision_view(0)[0],[0.,0.])
+    with pytest.raises(ValueError,match='step'):belief.decision_view(1)
+    with pytest.raises(ValueError):belief.advance_receipts(0,[0,0],[3.,4.])
+    np.testing.assert_array_equal(belief.decision_view(0)[0],[0.,0.])
+    # Only node0 was read: node1 is inferred by covariance, never copied from a full frame.
+    belief.advance_receipts(0,[0],[3.])
+    mean,p=belief.decision_view(1)
+    np.testing.assert_allclose(mean,[4.,1.],atol=1e-14)
+    np.testing.assert_allclose(p,[[19/6,2/3],[2/3,23/12]],atol=1e-14)
+    with pytest.raises(ValueError,match='step'):belief.advance_receipts(0,[1],[100.])
+    mean[:]=100;p[:]=100
+    np.testing.assert_allclose(belief.decision_view(1)[0],[4.,1.],atol=1e-14)
+    before=belief.decision_view(1)
+    belief.advance_receipts(1,[],[])
+    next_mean,next_cov=belief.decision_view(2)
+    f=np.diag([2.,1.])
+    np.testing.assert_allclose(next_mean,f@before[0],atol=1e-14)
+    np.testing.assert_allclose(next_cov,f@before[1]@f.T+np.diag([.5,.25]),atol=1e-14)
+
+
+def test_conditional_measurement_noise_is_not_persistent_latent_uncertainty():
+    from autorole.data.conditional_trajectory import sample_prior_trajectories
+    measurement=np.array([[-1.,-1.],[-1.,1.],[1.,-1.],[1.,1.]])[...,None]
+    args=([0.],[[0.]],[[1.]],[[0.]],[[1.]],np.zeros((4,1)),np.zeros((4,1,1)))
+    paths=sample_prior_trajectories(*args,observation_covariance=[[4.]],observation_normals=measurement)
+    np.testing.assert_array_equal(paths,2*measurement)
+    np.testing.assert_array_equal(paths.var(0),[[4.],[4.]])
+    assert np.mean(paths[:,0,0]*paths[:,1,0])==0
+    np.testing.assert_array_equal(sample_prior_trajectories(*args),np.zeros((4,2,1)))
+    with pytest.raises(ValueError,match='together'):
+        sample_prior_trajectories(*args,observation_covariance=[[4.]])
+    with pytest.raises(ValueError,match='shape'):
+        sample_prior_trajectories(*args,observation_covariance=[[4.]],observation_normals=measurement[:2])
+
+
 def test_value_blind_rotation_does_not_read_calibration_losses(monkeypatch):
     from pathlib import Path
     from copy import deepcopy
