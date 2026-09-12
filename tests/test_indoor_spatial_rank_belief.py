@@ -106,3 +106,16 @@ def test_invalid_inputs_are_rejected(kwargs):
     arguments.update(kwargs)
     with pytest.raises(ValueError):
         rank_belief_step(**arguments)
+def test_truncation_can_discard_a_reported_direction_and_ignore_its_information():
+    """Negative mechanism control: truncation is not merely a storage change."""
+    mean = np.zeros(2)
+    prior = np.zeros((2, 0))
+    noise = np.diag([10., 1.])
+    low = rank_belief_step(mean, prior, np.eye(2), noise, [1], [2.], 1., 1)
+    full = rank_belief_step(mean, prior, np.eye(2), noise, [1], [2.], 1., 2)
+    # The high-variance unobserved coordinate consumes the single retained
+    # direction; a real observation then cannot update the dropped coordinate.
+    assert low.mean[1] == 0.
+    assert full.mean[1] == pytest.approx(1.)
+    assert low.discarded_trace == pytest.approx(1.)
+    assert np.sum(low.factor[1] ** 2) == 0.
