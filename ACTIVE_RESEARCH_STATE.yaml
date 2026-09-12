@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P1R_PORTABLE_SPATIAL_REPRESENTATION
 branch: research/p1-data-semantics-20260901
-head_at_state_update: ae604c9
+head_at_state_update: ba00a11
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,11 +25,18 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: LOCAL_RESIDUAL_RECOVERS_COLLAPSE_BUT_STRONGBANK_GATE_FAILS__RESEARCH_STRUCTURED_BELIEF
-  evidence_id: autorole-p1r-indoor-spatial-residual-belief-v2-20260912
-  raw: outputs/p1r_indoor/indoor_spatial_residual_belief_v2.json
-  execution_commit: 95c51a5
-  matrix: N13K3_10arms_2rosters_2consumedphases;178.826188823sCPU1_projection173.209734417s;all8_parent_controls_exact.
+  status: FINITEHOP_PREFIX_INFORMATION_LOSS__NEED_MATCHED_VOLUME_AND_LOCAL_BASELINE
+  evidence_id: autorole-p1r-indoor-spatial-finitehop-pilot-v1-20260912
+  raw: outputs/p1r_indoor/indoor_spatial_finitehop_pilot_v1.json
+  execution_commit: ba00a11
+  matrix: N13K3_4horizons_2rosters_2consumedphases_first859rows;41.311489754sCPU1_projection35.526827304s;global_teacher_exact.
+  finitehop_findings:
+    - Coordinate_only_minimum_connected_radius1.97m_16edges;simulated_radio_not_measured_BLE;global_bootstrap_and_model_prior_explicit.
+    - Replication_MSE_h0_0.0427126693_0.0409336060;h1_0.0270977316_0.0268896569;h2_0.0180462014_0.0184962977;global_0.0101883352_0.0096587087.
+    - H2_vs_globalbank_minus72.7074293_andminus87.9440763percent;12of13nodes_worse_bothrosters;humidity_dominates_increased_error.
+    - H2_reports_per_observer_step1.57988166_vs3global;zero_report_fraction0.12426036_0.12130178;h1_average0.79881657;h0_0.23076923.
+    - Global_vs_bank_prefix2.49465034and1.85619219percent;10and9of13nodes_worse_despite_pooled_gain;not_uniform_or_fullperiod_gain.
+    - Shortprefix_has_insufficient_independent3dayblocks;no_CI_claim;volume_and_origin_information_change_together;not_local_collaboration_rejection.
   residual_findings:
     - Diagonal_vs_bank_rep5.60484695_and2.97731307percent;both3dayCIs_crosszero;gate_fail.
     - Nodeblock_vs_bank_rep9.87402868_and8.45361539percent;absoluteCIs_0.00019085905to0.00337345202_and_minus0.00022304931to0.00330635195;two_roster_gate_fail.
@@ -134,9 +141,9 @@ unresolved_claims:
 
 ranked_hypotheses:
   - rank: 1
-    hypothesis: Existing_strong_received_only_teacher_retains_useful_quality_under_finitehop_information_cuts;information_loss_must_be_measured_before_more_central_compression.
-    smallest_test: Sourcefree_graph_received_report_filter_with_unique_origin_time_keys;hop0_1_2_global_limits_and_dense_Gaussian_oracle_then_predeclared_consumed_development_pilot.
-    consequence: Keep_existing_fullQ_and_sameQdense_strong_references;geometric_graph_is_explicit_simulated_radio_not_measured_BLE;account_payload_hops_and_prior_state_not_only_factor_scalars.
+    hypothesis: Finitehop_harm_depends_on_received_volume_and_spatial_origin_quality;matched_local_baselines_can_separate_decoder_value_from_information_loss.
+    smallest_test: Same_receive_mask_fullbank_vs_fullQ_and_ownreport_preserving_countmatched_remote_origin_control;sourcefree_count_and_causal_cut_tests_then_sameprefix_v2.
+    consequence: Do_not_widen_radius_on_outcomes;remote_control_not_radio_matched;local_bank_needed_before_decoder_claim;preserve_v1_negative.
   - rank: 2
     hypothesis: Persistent_factor_local_coupling_can_be_approximated_without_losing_the_strongbank_margin.
     smallest_test: Only_a_distinct_structured_approximation_merits_native_replay;exact_factor_local_reparameterization_already_matches_dense_and_increases_dimension.
@@ -148,7 +155,7 @@ ranked_hypotheses:
 
 current_experiment:
   id: indoor_spatial_finitehop_pilot_v1
-  stage: PREDECLARED_PREFIX_PILOT_READY_FOR_COST_GATE
+  stage: COMPLETED_NEGATIVE_PREFIX_INFORMATION_CUT
   implementation: scripts/data/run_indoor_spatial_finitehop.py
   config: configs/tasks/indoor_spatial_finitehop_pilot.yaml
   parent_evidence: autorole-p1r-indoor-spatial-residual-belief-v2-20260912
@@ -159,7 +166,7 @@ current_experiment:
   matched_baselines: Same_AR2_Q_P0_R_and_sensing_actions;default_path_unchanged;global_bypasses_graph_as_named_centralized_oracle.
   decision_criterion: Positive_point_gain_vs_bank_in_both_replication_rosters_only_justifies_longer_validation;retain_all_horizons;global_exact_or_abort;no_confirmed_success_or_radius_tuning.
   maximum_pilot_cost: CPU1_all_horizons_13observerfilters_2channels_2rosters_105sourcefree_steps_projected_two_phase_prefix_under180seconds;otherwise_save_cost_refusal.
-  next_step: Commit_scoped_changes_and_execute_once_with_allow_source_check;index_cost_or_completed_result_and_review.
+  next_step: Matched_local_fullbank_control_and_equal_received_count_origin_control_before_any_radius_change;no_need_new_survey_for_this_identified_confounder.
   finding: Sourcefree_global_limit_exact;cycles_dedup;disconnected_optin_preserves_default_connected_guard;two_isolated_nodes_not_falsely_visible_at3hops.
   focused_survey: Katzfuss_Hammerling2016_eq3_Algorithm1_section6_and_Banbura_Modugno2010_eq14_15;registered_primary_sources;white_fine_scale_assumption_not_persistent_local_state.
   experiment_scope: Native_development_prefix_semantic_pilot;minimum_connected_coordinate_radius_fixed_before_outcomes;no_new_held_domain_or_training.
@@ -186,6 +193,7 @@ source_boundaries:
   other_sources: Consult the task boundary and docs/datasets.md before opening any new data.
 
 latest_decisive_evidence_ids:
+  - autorole-p1r-indoor-spatial-finitehop-pilot-v1-20260912
   - autorole-p1r-indoor-spatial-residual-belief-v2-20260912
   - autorole-p1r-indoor-spatial-rank-belief-v1-20260912
   - autorole-p1r-indoor-spatial-compact-q-v1-20260912
@@ -213,6 +221,8 @@ latest_decisive_evidence_ids:
 evidence_index: EXPERIMENT_INDEX.jsonl
 source_register: configs/datasets/sources.yaml
 latest_validation:
+  finitehop_pilot_review: Independent_readonly_arithmetic_all16horizon_rows_exact_MSE_gains;global_perstep_errors_exact_all4panels;received_counts_match;not_independent_native_reproduction.
+  finitehop_pilot_checks: Fresh44passed_in1.47s_before_run;sourcefree_geometry_and_global_teacher_oracles;41.311489754s_native_prefix_pilot_completed_without_held_opening.
   finitehop_integration: Fresh47passed_in8.22s_physical_world_episode_guards_temporal_adaptation_residual_panel_index;independent_readonly_review_no_actionable_issue;no_native_quality_or_transport_claim.
   finitehop_control: Fresh44passed_in1.28s_received_reports_mesh_graph_temporal;RED_missing_interface_then_disconnected_guard;optin_and_unreachable_sentinel_fix;alltrue_exact_allfalse_prediction_only.
   factor_local_oracle: Fresh38passed_in9.68s_replay_residual_index_then8passed_in1.01s_after_production_F_and_Qroot_assertions;root_corrected_generic_AR_lag_test_to_actual_level_increment_coordinates;no_native_run.
@@ -236,7 +246,7 @@ latest_validation:
   burst_checks: 63passed_in8.19s;fivearm_subset_exact;104step_node_pair_counts;interaction_sign;frozen_complete_daily_prefix;sourcefree_cost_abort_and_no_source_readiness.
   burst_review: Independent_readonly_review_found_no_critical_budget_causal_cut_or_interaction_issue;age_distribution_is_not_matched.
   focused_experiment_checks: Fresh86passed_in8.67s;legacy_flag_compatibility_fullQ_isolation_exact_original_panel_replay_fit_mismatch_and_cost_abort_checks_pass.
-  evidence_integrity: Fresh6passed_in6.43s_index_and_residual_panel;416records_364config_identifiers_772verified_local_artifacts;zero_missing;retain_v1_cost_only_evidence.
+  evidence_integrity: Fresh10passed_in5.14s_index_and_finitehop_module_runner;417records_365config_identifiers_773verified_local_artifacts;zero_missing;retain_prior_cost_and_quality_negatives.
   observed_primitive_check: RED_fullselected_permutation_misassigned_all9_matrix_cells;scatter_to_canonical_nodes_fixed;8primitive_tests_pass_in_scoped30test_check.
   burst_artifact_review: Independent_arithmetic_check_all20_prefixes_exact;interaction_matches_daily_sums;all5_crossschedule_replication_CIs_negative;not_independent_native_reproduction.
   checkpoint_checks: 91passed_in11.34s_including_schedule_reporting_temporal_and_index;diff_check_clean;startup_plus_state247lines.
@@ -260,9 +270,11 @@ independent_work_available:
   - Forward recurrent or conditional generative reconstruction if static residual learning is inadequate.
   - Low-overhead access,finite-hop,and shared-model/slow-state interventions after valid local opportunity.
 next_action: >-
-  OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
-  .venv/bin/python scripts/data/run_indoor_spatial_finitehop.py --allow-source-check
-  after_scoped_commit;record_cost_refusal_or_all4horizon_2roster_2phase_prefix_result;
+  Do_not_reexecute_finitehop_pilot_v1;implement_local_fullbank_with_identical_receive_mask
+  and_a_preseeded_countmatched_report_origin_control_preserving_each_observer_own_report;
+  the_remote_origin_control_is_information_attribution_not_matched_radio_or_deployable.
+  Reuse_v1_prefix_geometry_rosters_actions_Q_P0_R;sourcefree_counts_hidden_values_and
+  global_oracles_before_new_versioned_pilot;retain_all_failures_no_radius_tuning.
   no_hop_radius_or_rank_sweep_selected_on_replication;retain_pernode_channel_failures.
   Global_limit_must_match_existing_strong_teacher;missing_reports_must_not_be_zero_observations.
   Geometric_radio_is_simulated_not_measured_peer_PRR;frozen_N13_K3_schedule_and_fullQ_reference
