@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P2_LOCAL_TEAM_UTILITY_DIAGNOSTIC
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 9a30bd2
+head_at_state_update: 7893f27
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -25,14 +25,14 @@ operating_method:
   state_retention: Keep only current decisions here; locate earlier diagnostics through the index.
 
 latest_decision:
-  status: MATCHED_DECISION_LOSS_NO_ALL_PANEL_GATE_PASS
-  evidence_id: autorole-p1r-indoor-decision-loss-v2-20260912
-  raw: outputs/p1r_indoor/indoor_decision_loss_v2.json
-  execution_commit: 9a30bd2
+  status: GLOBAL_SUMMARY_HISTORY_NO_ALL_PANEL_GATE_PASS
+  evidence_id: autorole-p1r-indoor-causal-reference-v1-20260912
+  raw: outputs/p1r_indoor/indoor_causal_reference_v1.json
+  execution_commit: 7893f27
   exchange_findings:
     - Failure442_0802static_each14harm3help11tie;33of45positive_predictions_negative;step671_missed6to9gain_accounts55.7476_55.8778percent_grossharm;remaining_excess.002614_.002718.
     - Context441_1082fitrows224contexts_support3to14_zero_unseen;beats_both4of8_allstaggered;staticpair0802_vs_pair_minus4.300375_4.451767percent.
-    - Context441_independent224means224choices_match;sourcefree_other_reporter_reverses_gain_plus1.5_to_minus1.5_with_endpoint_histories_unchanged;native_cause_unproven.
+    - Reference445_pair_gates3_3_globalcurrent2_4_globalhistory2_3of8;trainMSE_improves_not_stablecontrol;4080numpy_predictions_maxdiff3.73e-8_1344choices_match.
     - Joint443_linear22_additive154_joint275_gate0_2_3of8;0802static_joint_vsretain_plus.286359_.555564_vs_pair_minus3.401565_3.223645;2040predictions672choices_reconstructed.
     - Decision444_MSEgate0_SPOgate1of8;SPOsurrogate.01521198lower_MSE.01633640_but_regret.00567948higher_.00530388;0802staticSPO_vs_pair_minus5.62529_5.55936percent.
   rank_control_findings:
@@ -223,7 +223,7 @@ unresolved_claims:
 ranked_hypotheses:
   - rank: 1
     hypothesis: Equal_pernode_quota_timing_only_diagnostic_cannot_test_unequal_persistent_resource_responsibility;budget_redistribution_may_offer_distinct_value.
-    smallest_test: Audit_existing_actions_and_costs_then_predeclare_bounded_exchange_opportunity_under_matched_system_sensing_radio_budgets;retain_strong_static_allocation.
+    smallest_test: Sourcefree_persistent_block_responsibility_transfer_with_explicit_pooled_budget_vs_pernode_constraint;then_trainselected_persistent_static_control_before_new_native_labels.
     consequence: No_roleclaim_from_phaseoffsets;globalbudget_matching_must_charge_degree_dependent_receipts_listening_and_coordination;no_implied_positive_result.
   - rank: 2
     hypothesis: Native_geometry_and_density_change_the_value_of_local_message_and_resource_allocations.
@@ -234,20 +234,20 @@ ranked_hypotheses:
     smallest_test: Only_after_action_opportunity_compare_update_rate_capacity_and_reset_swap_freeze_interventions_with_allcosts.
     consequence: Decoder_GRU_loss_does_not_reject_every_slow_action_state_but_positive_peer_decoding_does_not_prove_role_necessity.
 current_experiment:
-  id: indoor_decision_loss_v2
-  stage: COMPLETE_NEGATIVE_MATCHED_LOSS_NO_RETRY
-  execution_handle: Completed_raw702184bytes;.873770seconds;v1deviation_retained;no_live_job.
-  implementation: scripts/data/run_indoor_decision_loss.py
-  config: configs/tasks/indoor_decision_loss.yaml
+  id: indoor_causal_reference_v1
+  stage: COMPLETE_NEGATIVE_INFORMATION_LADDER
+  execution_handle: Completed_raw5550066bytes;3.509540seconds;no_live_job.
+  implementation: scripts/data/run_indoor_causal_reference.py
+  config: configs/tasks/indoor_causal_reference.yaml
   parent_evidence: autorole-p1r-indoor-local-pair-prediction-v2-20260912
-  hypothesis: Decisionaware_training_improves_action_choices_with_same_model_information_and_parameter_constraints.
-  information_set: Retained440_paidpast11features_perendpoint_float32;no_new_native_data.
-  mechanism: MSE_boundedLS_vs_SPOplus_LP;sharedlinear22_23coefficients_boxminus1plus1;no_regularizer;356equalweighted_windows.
+  hypothesis: Global_causal_paid_state_and_temporal_context_recover_transfer_value_missing_from_endpoint_summaries.
+  information_set: Retained440_current_or_last4_sampled_predecision_summaries;allmodes_fixednode_slots_and_currentplan;not_local_actor.
+  mechanism: Paircurrent_globalcurrent_globalhistory_2seeds615inputs19745params300Adamupdates256batch_fixedlr.001.
   primary_metrics: TargetMSE_and_original_perwindow_actionloss_all8panels.
   matched_baselines: Original_retain_pair_age_always_transfer_oracle_means_unchanged;not_capacity_or_commcost_matched.
-  decision_criterion: MSE0_SPO1of8_none_ready_for_paidloop;solver_success_not_scientific_success;no_loss_or_box_sweep.
-  maximum_pilot_cost: Timeout30seconds_LP10seconds_oneCPU;actual.873770;1082fitrows356windows;scipy1.16.2_optional_host_dependency.
-  next_step: Rank_information_compression_temporal_state_and_causal_opportunity_explanations;predeclare_stronger_causal_reference_not_another_samefeature_loss_swap.
+  decision_criterion: Pair3_3_global2_4_history2_3of8_none_ready_for_paidloop;no_allsources_or_rawhistory_impossibility_claim.
+  maximum_pilot_cost: Timeout60seconds_oneCPU;actual3.509540;1082fitrows_permodel;no_native_or_decoder_refit.
+  next_step: Validate_persistent_responsibility_actionspace_and_budget_semantics_sourcefree;do_not_relabel_cleaned_indoor_or_controlled_faults_as_native_missingness.
   experiment_scope: Sample00_consumed_training0to858;118windows_all26phases;89fit28cal1embargo;decodertraining_overlap_explicit.
   method_boundary: Independent_window_bestpair_is_not_paid_jointmatching_or_deployed_policy;no_role_energy_sleep_claim.
 next_sourcefree_check:
@@ -419,7 +419,7 @@ next_action: >-
   Focused_survey_Ni2022_POMDP_and_Chiariotti2022_read_register_updated;summary_pairing_collision_sourcefree;
   Recovery_complete_local_window_utility.recover_window_receipts;legacy_bootstrap_receipts_true_required_for_exact_slot_order;
   History434_and_regimes435_complete_no_retry;matched_reporter_exchanges_sourcefree_budget_primitive_complete;
-  Pair439to444_complete;SPO_Donti_calibration_sources_registered;next_stronger_causal_reference_information_vs_temporal_state_diagnostic;no_polynomial_loss_sweep;
+  Pair439to445_complete;next_persistent_block_responsibility_budget_semantics_and_strong_static_control_design;no_instantaneous_score_sweep;
   Currenttraining_through2576_consumed_exploratory;reserve_later_trainingsegment_before_next
   policydecision_and_keep_decoderdata_overlap_explicit;no_held_opening_or_decoder_refit.
   Keep_original_RL_CTDE_fastslowgoal_but_no_roleclaim_before_adaptive_control_value.
