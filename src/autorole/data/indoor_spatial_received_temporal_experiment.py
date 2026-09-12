@@ -9,6 +9,7 @@ from autorole.data.indoor_spatial_compact_q import compact_q
 from autorole.data.indoor_spatial_grouped_causal_bridge import vector_work
 from autorole.data.indoor_spatial_pair_observation import _prepare, _schedule_support, _trimmed_pair_schedule
 from autorole.data.indoor_spatial_q_trajectory_cross import _metrics
+from autorole.data.indoor_spatial_rank_replay import replay_rank_belief
 from autorole.data.indoor_spatial_received_covariance import adaptive_received
 from autorole.data.indoor_spatial_received_covariance_experiment import _diagnostic_summary, _fullbank_shared_loss, _phase_values
 from autorole.data.indoor_spatial_refresh_attribution import _contrast
@@ -23,6 +24,8 @@ OBSERVED_ARM = 'ar2_observed_residual_adapt'
 GATED_ARM = 'ar2_support_gated_full_adapt'
 COMPACT_Q_ARMS = ('ar2_diagonal_q', 'ar2_rank3_diagonal_q')
 COMPACT_Q_RANK = 3
+RANK_BELIEF_ARM = 'ar2_rank9_belief_q3'
+BELIEF_RANK = 9
 SEEDS = (2026090801, 2026090802)
 SCHEDULE = 'pair_balanced_13'
 
@@ -31,6 +34,13 @@ def _compact_rank(config):
     rank = config.get('compact_rank')
     if not isinstance(rank, int) or isinstance(rank, bool) or rank != COMPACT_Q_RANK:
         raise ValueError('temporal compact Q rank must be exactly 3')
+    return rank
+
+
+def _belief_rank(config):
+    rank = config.get('belief_rank')
+    if not isinstance(rank, int) or isinstance(rank, bool) or rank != BELIEF_RANK:
+        raise ValueError('temporal rank belief rank must be exactly 9')
     return rank
 
 
@@ -48,6 +58,13 @@ def require_design(config):
         _compact_rank(config)
     if compact and (not fullq or adaptive or config.get('temporal_observed_residual', False)):
         raise ValueError('temporal compact Q requires full-Q controls and is incompatible with adaptation or observed residual')
+    rank_belief = config.get('temporal_rank_belief', False)
+    if not isinstance(rank_belief, bool):
+        raise ValueError('temporal rank belief must be boolean')
+    if rank_belief:
+        if not compact:
+            raise ValueError('temporal rank belief requires temporal compact Q')
+        _belief_rank(config)
     expected = {'models': list(_arms(config)), 'schedules': [SCHEDULE], 'roster_seeds': list(SEEDS),
                 'reporter_copy': 'output_only', 'pilot_steps': 512, 'maximum_projection_seconds': 180,
                 'campaigns': ['Sample00', 'Sample01'], 'channels': ['temperature_c', 'humidity_percent'],
@@ -74,10 +91,18 @@ def _arms(config):
     if compact and (not config.get('temporal_fullq_attribution', False)
                     or config.get('temporal_adaptation', False) or observed):
         raise ValueError('invalid temporal compact Q controls')
+    rank_belief = config.get('temporal_rank_belief', False)
+    if not isinstance(rank_belief, bool):
+        raise ValueError('temporal rank belief must be boolean')
+    if rank_belief:
+        if not compact:
+            raise ValueError('temporal rank belief requires temporal compact Q')
+        _belief_rank(config)
     return (ARMS + ((FULLQ_ARM,) if config.get('temporal_fullq_attribution', False) else ())
             + (ADAPTIVE_ARMS if config.get('temporal_adaptation', False) else ())
             + ((GATED_ARM, OBSERVED_ARM) if observed else ())
-            + (COMPACT_Q_ARMS if compact else ()))
+            + (COMPACT_Q_ARMS if compact else ())
+            + ((RANK_BELIEF_ARM,) if rank_belief else ()))
 
 
 def _daily(loss, day_steps):
@@ -93,7 +118,7 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
     if (not active_arms or len(set(active_arms)) != len(active_arms)
             or any(arm not in _arms(config) for arm in active_arms)):
         raise ValueError('invalid explicit temporal evaluator arm subset')
-    if (FULLQ_ARM in active_arms or any(arm in active_arms for arm in COMPACT_Q_ARMS)) and full_q_by_channel is None:
+    if (FULLQ_ARM in active_arms or any(arm in active_arms for arm in (*COMPACT_Q_ARMS, RANK_BELIEF_ARM))) and full_q_by_channel is None:
         raise ValueError('full-Q attribution requires saved residual_second_moment covariances')
     started, timings, losses = time.perf_counter(), {}, {}
     masked = np.where(trace.actions[:, :, None], values, np.nan)
@@ -131,22 +156,63 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
                         'variance_only' if arm == ADAPTIVE_ARMS[0] else 'full')
                 options = {'adaptation': mode,
                            'gamma': config['gamma']}
+            rank_belief = arm == RANK_BELIEF_ARM
             if arm == FULLQ_ARM:
                 process_covariance = full_q_by_channel[name]
-            elif arm in COMPACT_Q_ARMS:
+            elif arm in (*COMPACT_Q_ARMS, RANK_BELIEF_ARM):
                 compact = compact_q(full_q_by_channel[name], 0 if arm == COMPACT_Q_ARMS[0] else COMPACT_Q_RANK)
                 # The validated compact representation is intentionally materialized:
                 # replay_temporal_state remains the existing dense reference filter.
                 process_covariance = compact.reconstruction
             else:
                 process_covariance = fit['process_covariances'][fit_arm]
-            result = replay_temporal_state(masked[:, :, channel], actions, fit['coefficients'],
-                process_covariance, fit['initial_covariance'], fit['measurement_variance'], **options)
+            if rank_belief:
+                # This arm intentionally shares the rank-3-plus-diagonal Q
+                # reconstruction with ar2_rank3_diagonal_q.  Its only added
+                # approximation is the rank-9 persistent posterior factor.
+                compact = compact_q(full_q_by_channel[name], COMPACT_Q_RANK)
+                process_covariance = compact.reconstruction
+                result = replay_rank_belief(masked[:, :, channel], actions, fit['coefficients'],
+                    process_covariance, fit['initial_covariance'], fit['measurement_variance'],
+                    rank=BELIEF_RANK)
+            else:
+                result = replay_temporal_state(masked[:, :, channel], actions, fit['coefficients'],
+                    process_covariance, fit['initial_covariance'], fit['measurement_variance'], **options)
             np.testing.assert_array_equal(result['report_mask'], trace.actions[1:])
             predictions.append(result['base'])
             work[arm][name] = result['work']
-            finals[arm][name] = {'state': result['final_state'].tolist(), 'covariance': result['final_covariance'].tolist()}
-            if compact is not None:
+            if rank_belief:
+                # The adapter uses dense F and bootstrap P0 setup, but does
+                # not retain or report a dense posterior covariance.
+                work[arm][name].update({
+                    'setup_dense_transition_scalars': int((3 * len(positions)) ** 2),
+                    'setup_dense_initial_covariance_scalars': int((3 * len(positions)) ** 2),
+                    'setup_dense_process_covariance_scalars': int(process_covariance.size),
+                })
+                discarded = np.asarray(result['discarded_trace'])
+                finals[arm][name] = {'state': result['final_state'].tolist(),
+                                     'factor': result['final_factor'].tolist()}
+                compact_diagnostics.setdefault(arm, {})[name] = {
+                    'process_representation': 'rank3_plus_diagonal_reconstruction',
+                    'process_rank': COMPACT_Q_RANK,
+                    'belief_rank': BELIEF_RANK,
+                    'posterior_factor_scalars': int(result['final_factor'].size),
+                    'posterior_mean_scalars': int(result['final_state'].size),
+                    'discarded_trace_summary': {'steps': int(discarded.size),
+                        'sum': float(discarded.sum()), 'mean': float(discarded.mean()),
+                        'max': float(discarded.max())},
+                    'discarded_trace_by_day': {
+                        'sums': [float(discarded[start:start + config['day_block_steps']].sum())
+                                 for start in range(0, len(discarded), config['day_block_steps'])],
+                        'step_counts': [int(len(discarded[start:start + config['day_block_steps']]))
+                                        for start in range(0, len(discarded), config['day_block_steps'])],
+                        'day_origin': 'first_post_bootstrap_step',
+                    },
+                    'dense_posterior_covariance_materialized': False,
+                }
+            else:
+                finals[arm][name] = {'state': result['final_state'].tolist(), 'covariance': result['final_covariance'].tolist()}
+            if compact is not None and not rank_belief:
                 original_marginals = np.diag(full_q_by_channel[name])
                 represented_marginals = np.diag(process_covariance)
                 compact_diagnostics.setdefault(arm, {})[name] = {
@@ -187,6 +253,11 @@ def _evaluate(values, old_values, common, bank, scales, shared, names, positions
         comparisons[f'{COMPACT_Q_ARMS[1]}_vs_{COMPACT_Q_ARMS[0]}'] = _contrast(
             losses[COMPACT_Q_ARMS[0]], losses[COMPACT_Q_ARMS[1]],
             trace.actions, trace.actions, names, config)
+    if RANK_BELIEF_ARM in losses:
+        for reference in ('ar2_rank3_diagonal_q', 'fullbank_mixture', FULLQ_ARM, 'ar2_diagonal_q'):
+            if reference in losses:
+                comparisons[f'{RANK_BELIEF_ARM}_vs_{reference}'] = _contrast(
+                    losses[reference], losses[RANK_BELIEF_ARM], trace.actions, trace.actions, names, config)
     if config.get('temporal_adaptation', False):
         for arm in (a for a in ADAPTIVE_ARMS if a in losses):
             for reference in (a for a in ('ar2_refit_q', 'ar2_full_q', 'fullbank_mixture') if a in losses):
@@ -264,19 +335,38 @@ def _compact_parent(compact_parent):
     return parent
 
 
+def _rank_parent(rank_parent):
+    parent = (rank_parent or {}).get('result', {})
+    if parent.get('status') != 'TEMPORAL_COMPACT_Q_DEVELOPMENT_COMPLETE':
+        raise ValueError('temporal rank belief requires complete compact-Q parent')
+    expected = set(ARMS + (FULLQ_ARM,) + COMPACT_Q_ARMS)
+    if set(parent.get('rosters', {}).keys()) != {'seed_' + str(seed) for seed in SEEDS}:
+        raise ValueError('temporal rank belief parent must retain both compact-Q rosters')
+    for roster in parent['rosters'].values():
+        for phase in ('selection', 'replication'):
+            row = roster.get('phases', {}).get(phase, {})
+            if set(row.get('arms', {})) != expected or set(row.get('daily_losses', {})) != expected:
+                raise ValueError('temporal rank belief parent must retain all seven compact-Q controls')
+    return parent
+
+
 def run_received_temporal_state(fit_native, replication_native, empirical, bridge, portable_parent,
         factorial_parent, received_parent, config, positions, *, latent_parent, temporal_pilot_parent,
-        temporal_state_parent=None, adaptive_parent=None, compact_parent=None):
+        temporal_state_parent=None, adaptive_parent=None, compact_parent=None, rank_parent=None):
     require_design(config)
-    status_prefix = ('TEMPORAL_COMPACT_Q' if config.get('temporal_compact_q', False) else
+    status_prefix = ('TEMPORAL_RANK_BELIEF' if config.get('temporal_rank_belief', False) else
+                     'TEMPORAL_COMPACT_Q' if config.get('temporal_compact_q', False) else
                      'TEMPORAL_ADAPTATION' if config.get('temporal_adaptation', False) else
                      'TEMPORAL_FULLQ_ATTRIBUTION' if config.get('temporal_fullq_attribution', False)
                      else 'RECEIVED_TEMPORAL_STATE')
     adaptation_parent_result = (adaptive_parent or {}).get('result', {})
     if config.get('temporal_adaptation', False) and adaptation_parent_result.get('status') != 'TEMPORAL_FULLQ_ATTRIBUTION_DEVELOPMENT_COMPLETE':
         raise ValueError('temporal adaptation requires complete full-Q attribution parent')
+    rank_parent_result = (_rank_parent(rank_parent)
+                          if config.get('temporal_rank_belief', False) else None)
     compact_parent_result = (_compact_parent(compact_parent)
-                             if config.get('temporal_compact_q', False) else None)
+                             if config.get('temporal_compact_q', False)
+                             and not config.get('temporal_rank_belief', False) else None)
     if latent_parent.get('result', {}).get('status') != 'LATENT_REPORTER_FEEDBACK_DEVELOPMENT_COMPLETE':
         raise ValueError('received temporal requires complete latent parent')
     prior = temporal_pilot_parent.get('result', {})
@@ -340,7 +430,11 @@ def run_received_temporal_state(fit_native, replication_native, empirical, bridg
             if old['label_to_physical_permutation'] != roster.tolist():
                 raise AssertionError('latent parent roster changed')
             _assert_parent_replay(row, old['phases'][phase]['schedules'][SCHEDULE]['copy_conventions']['output_only'])
-            if compact_parent_result is not None:
+            if rank_parent_result is not None:
+                _assert_full_temporal_parent_replay(
+                    row, rank_parent_result['rosters']['seed_' + str(seed)]['phases'][phase],
+                )
+            elif compact_parent_result is not None:
                 _assert_full_temporal_parent_replay(
                     row, compact_parent_result['rosters']['seed_' + str(seed)]['phases'][phase],
                 )

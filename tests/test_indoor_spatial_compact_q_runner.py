@@ -15,7 +15,8 @@ def _runner(monkeypatch):
     return module
 
 
-def test_readiness_has_no_source_or_output(monkeypatch, capsys):
+@pytest.mark.parametrize('args', [[], ['--rank-belief']])
+def test_readiness_has_no_source_or_output(monkeypatch, capsys, args):
     runner = _runner(monkeypatch)
     import autorole.data.indoor_spatial_patterns_loader as loader
     def forbidden(*args, **kwargs):
@@ -23,7 +24,7 @@ def test_readiness_has_no_source_or_output(monkeypatch, capsys):
     monkeypatch.setattr(loader, 'load_development_campaign', forbidden)
     monkeypatch.setattr(runner, '_exclusive_json', forbidden)
     monkeypatch.setattr(runner, '_load_bound_result', forbidden)
-    assert runner.main([]) == 0
+    assert runner.main(args) == 0
     assert '"opens_source": false' in capsys.readouterr().out
 
 
@@ -43,3 +44,16 @@ def test_source_execution_requires_single_threads_before_source(monkeypatch):
     monkeypatch.setenv('OMP_NUM_THREADS', '2')
     with pytest.raises(ValueError, match='single numerical threads'):
         runner.main(['--allow-source-check'])
+
+
+def test_rank_config_keeps_all_inherited_snapshots(monkeypatch):
+    runner = _runner(monkeypatch)
+    from autorole.data.indoor_spatial_received_temporal_experiment import require_design
+    config, snapshots = runner.load_config(rank_belief=True)
+    assert len(snapshots) == 4
+    assert config['belief_rank'] == 9
+    assert config['compact_rank'] == 3
+    assert config['rank_parent_result_sha256'] == '82c7efae8aaf56f9583329c6df36d156c200cd3a0e50fa9f1474bf8d69346a21'
+    require_design(config)
+    with pytest.raises(ValueError):
+        require_design({**config, 'belief_rank': 10})
