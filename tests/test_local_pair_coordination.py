@@ -73,3 +73,44 @@ def test_node_permutation_changes_only_bookkeeping_and_rejects_mixed_cuts():
     views[0] = replace(views[0],step=2)
     with pytest.raises(ValueError,match='common decision cut'):
         coordinate_pairs(views,mask,graph,[(0,1)],allowed,score)
+def test_loop_coordination_before_sensing_and_total_costs():
+    from autorole.data.local_pair_coordination import PairCoordinationPlan
+    from autorole.data.local_control_loop import LocalAction, run_local_control
+    class Mesh:
+        node_count = 2
+        def nodes_within_hops(self,node,hops): return [1-node]
+    values = np.array([[[1.],[2.]], [[10.],[20.]], [[30.],[40.]]])
+    def policies():
+        return [lambda v,s,r,node=node: LocalAction(v.step==0 or node==0,
+            v.step==0 or node==0,v.step>0) for node in range(2)]
+    plan = PairCoordinationPlan({1:[(0,1)]},lambda v:v.own_value[0],28)
+    kwargs = dict(credit_capacity=100, pair_coordination=plan)
+    adaptive = run_local_control(values,policies(),Mesh(),**kwargs)
+    np.testing.assert_array_equal(adaptive.report, [[1,1],[0,1],[1,0]])
+    changed = values.copy(); changed[1:] *= -100
+    other = run_local_control(changed,policies(),Mesh(),**kwargs)
+    np.testing.assert_array_equal(adaptive.report[1],other.report[1])
+    assert adaptive.coordination[0][1].frames == other.coordination[0][1].frames
+    plain = run_local_control(values,policies(),Mesh(),credit_capacity=100)
+    from dataclasses import replace
+    retain = run_local_control(values,policies(),Mesh(),credit_capacity=100,
+                              pair_coordination=replace(plan,mode='retain'))
+    np.testing.assert_array_equal(retain.report,plain.report)
+    np.testing.assert_array_equal(retain.receipt_edges,plain.receipt_edges)
+    assert adaptive.costs.tx_bytes == retain.costs.tx_bytes == plain.costs.tx_bytes+28
+    assert adaptive.costs.rx_bytes == retain.costs.rx_bytes == plain.costs.rx_bytes+28
+    assert retain.costs.receive_count == plain.costs.receive_count+2
+    assert retain.costs.listening_node_slots == plain.costs.listening_node_slots+2
+    assert retain.costs.coordination_frames == 2
+    assert retain.snapshots[0][1].received_count == plain.snapshots[0][1].received_count
+    def forbidden(_): pytest.fail('unfunded plan called scorer')
+    with pytest.raises(ValueError,match='budget'):
+        run_local_control(values,policies(),Mesh(),pair_coordination=replace(plan,score=forbidden,budget_bytes=27))
+    repeated = replace(plan,pairs_by_step={1:[(0,1)],2:[(0,1)]},mode='retain',budget_bytes=56)
+    twice = run_local_control(values,policies(),Mesh(),credit_capacity=100,pair_coordination=repeated)
+    assert twice.costs.tx_bytes == plain.costs.tx_bytes+56
+    assert twice.costs.coordination_frames == 4 and len(twice.coordination) == 2
+    with pytest.raises(ValueError,match='budget'):
+        run_local_control(values,policies(),Mesh(),pair_coordination=replace(repeated,budget_bytes=55,score=forbidden))
+    with pytest.raises(ValueError,match='bootstrap'):
+        run_local_control(values,policies(),Mesh(),pair_coordination=replace(plan,pairs_by_step={0:[(0,1)]}))

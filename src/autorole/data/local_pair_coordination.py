@@ -23,6 +23,19 @@ class PairCoordinationResult:
     costs: dict
 
 
+@dataclass(frozen=True)
+class PairCoordinationPlan:
+    """Preprovided step -> disjoint oriented pairs; explicit per-run TX/RX cap.
+
+    Budget bounds each direction separately, not their sum or physical energy.
+    Pair setup and clock synchronization are not charged by this host abstraction.
+    """
+    pairs_by_step: dict
+    score: object
+    budget_bytes: int
+    mode: str = 'adaptive'
+
+
 def coordinate_pairs(views, selected, adjacency, pairs, eligible, score, *, mode='adaptive'):
     """Exchange one float32 score + credit flag in each direction per pair.
 

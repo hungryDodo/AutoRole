@@ -1,6 +1,6 @@
 """Source-free, ideal one-hop TDMA control loop for local receipt histories.
 
-This deliberately models neither a radio backend nor coordination.  Every cycle has
+This models no radio backend. Optional paid pair coordination precedes data. Every cycle has
 one preset slot per node; a report broadcasts once and is reliably delivered only to
 listening one-hop neighbours.  Byte counts are logical payload bytes, not ndarray
 memory. Decoder inference, setup/synchronization, delay, collision, and energy are
@@ -53,6 +53,7 @@ class LocalControlResult:
     listen: np.ndarray
     receipt_edges: np.ndarray
     costs: LocalControlCosts
+    coordination: tuple = ()  # (step, PairCoordinationResult); never decoder receipts
 
     @property
     def received(self) -> np.ndarray:
@@ -187,6 +188,7 @@ def run_local_control(
     credit_refill: int = 3,
     credit_capacity: int = 13,
     payload_bytes: int | None = None,
+    pair_coordination=None,
 ) -> LocalControlResult:
     """Run a causal local policy loop over ``values[T, N, C]``.
 
@@ -194,7 +196,10 @@ def run_local_control(
     availability, never a node identifier or raw value array.  At each time all
     policies finish before any current value is indexed.  Thus unsensed cells may
     contain NaNs, while selected sensing/report payloads are validated by
-    :class:`LocalReceiptHistory`.
+    :class:`LocalReceiptHistory`. Optional pair coordination consumes a separate
+    explicit TX/RX budget before sensing. Total bytes/receives/listening and
+    callback counts include it; report_count remains data reports and action_switches
+    counts only cycle-level data actions, not control-phase radio transitions.
     """
     source = _checked_values(values)
     steps, nodes, channels = source.shape
@@ -221,6 +226,22 @@ def run_local_control(
     sense_credit = np.full(nodes, capacity, dtype=np.int64)
     report_credit = np.full(nodes, capacity, dtype=np.int64)
     per_observer: list[list[LocalReceiptSnapshot]] = [[] for _ in range(nodes)]
+    coordination = []
+    control_bytes = control_frames = 0
+    if pair_coordination is not None:
+        from .local_pair_coordination import PairCoordinationPlan, coordinate_pairs
+        if (not isinstance(pair_coordination, PairCoordinationPlan)
+                or type(pair_coordination.budget_bytes) is not int or pair_coordination.budget_bytes < 0
+                or pair_coordination.mode not in ('adaptive', 'retain')
+                or not callable(pair_coordination.score)):
+            raise ValueError('valid pair plan and explicit control byte budget required')
+        pair_steps = {t: tuple(tuple(pair) for pair in pairs)
+                      for t, pairs in pair_coordination.pairs_by_step.items()}
+        if any(type(t) is not int or not 1 <= t < steps for t in pair_steps):
+            raise ValueError('pair steps must be after bootstrap and inside replay')
+        if sum(28*len(pairs) for pairs in pair_steps.values()) > pair_coordination.budget_bytes:
+            raise ValueError('coordination plan exceeds control byte budget')
+        graph = np.array([[s in neighbours[r] for s in range(nodes)] for r in range(nodes)], bool)
 
     for step in range(steps):
         if step:
@@ -236,6 +257,20 @@ def run_local_control(
             if not isinstance(action, LocalAction):
                 raise ValueError("policy must return LocalAction")
             actions.append(action)
+        if pair_coordination is not None and step in pair_steps:
+            if any(a.sense != a.report or not a.listen for a in actions):
+                raise ValueError('pair phase requires sense==report and all-listen data actions')
+            exchange = coordinate_pairs(
+                [h.decision_view(step) for h in histories],
+                np.array([a.report for a in actions], bool), graph, pair_steps[step],
+                (sense_credit >= period) & (report_credit >= period),
+                pair_coordination.score, mode=pair_coordination.mode)
+            control_bytes += exchange.costs['tx_bytes']
+            control_frames += exchange.costs['coordination_frames']
+            if control_bytes > pair_coordination.budget_bytes:
+                raise ValueError('coordination exceeds control byte budget')
+            coordination.append((step, exchange))
+            actions = [LocalAction(bool(chosen), bool(chosen), True) for chosen in exchange.selected]
         for node, action in enumerate(actions):
             if action.report and not action.sense:
                 raise ValueError("report requires sense")
@@ -259,16 +294,18 @@ def run_local_control(
     costs = LocalControlCosts(
         sense_count=int(sense.sum()),
         report_count=int(report.sum()),
-        receive_count=int(edges.sum()),
-        tx_bytes=int(report.sum()) * packet_bytes,
-        rx_bytes=int(edges.sum()) * packet_bytes,
-        listening_node_slots=int((listen * (nodes - report.astype(int))).sum()),
+        receive_count=int(edges.sum()) + control_frames,
+        tx_bytes=int(report.sum()) * packet_bytes + control_bytes,
+        rx_bytes=int(edges.sum()) * packet_bytes + control_bytes,
+        listening_node_slots=int((listen * (nodes - report.astype(int))).sum()) + control_frames,
         action_switches=0 if steps < 2 else int(np.not_equal(
             np.stack((sense[1:], report[1:], listen[1:])), np.stack((sense[:-1], report[:-1], listen[:-1]))
         ).sum()),
-        policy_evaluations=steps * nodes,
+        policy_evaluations=steps * nodes + control_frames,
+        coordination_frames=control_frames,
     )
-    return LocalControlResult(tuple(tuple(rows) for rows in per_observer), sense, report, listen, edges, costs)
+    return LocalControlResult(tuple(tuple(rows) for rows in per_observer), sense, report, listen, edges, costs,
+                              tuple(coordination))
 
 
 def _checked_values(values: object) -> np.ndarray:
