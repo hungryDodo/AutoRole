@@ -108,7 +108,9 @@ def main(argv=None, *, design_loader=load_config, evaluator=panel, finalize=None
     graph, _ = geometry_connected_radius(np.eye(13))
     values = np.random.default_rng(2026091213).normal(size=(105, 13, 2))
     probe_cfg = dict(cfg, cycles=cfg.get('sourcefree_cycles', cfg['cycles']))
-    if finalize is not None: probe_cfg['fit_cut'] = 53
+    # Complete one fit cycle, including its truncated width-two window, before
+    # the horizon embargo. This is a synthetic cost probe, not the native split.
+    if finalize is not None: probe_cfg['fit_cut'] = 60
     stamp = time.perf_counter(); probe = evaluator(values, graph, models, probe_cfg, tc, pc)
     if finalize is not None: probe = finalize(probe, probe_cfg)
     json.dumps(probe, allow_nan=False)

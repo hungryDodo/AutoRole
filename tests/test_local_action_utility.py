@@ -262,12 +262,28 @@ def test_window_prediction_cost_refusal_does_not_open_native_source(monkeypatch)
     saved=[]
     monkeypatch.setattr(base,'_exclusive_json',lambda path,data:saved.append(data))
     def probe(values,mesh,models,cfg,tc,pc):
-        assert cfg['cycles']==[1,2] and cfg['fit_cut']==53
+        assert cfg['cycles']==[1,2] and cfg['fit_cut']==60
         return {}
     assert base.main(['--allow-source-check'],design_loader=m.load_config,
                      evaluator=probe,finalize=lambda panel,cfg:panel)==0
     assert saved[0]['result']['status']=='SOURCEFREE_COST_EXCEEDED'
     assert saved[0]['result']['projected_seconds']==23250.
+
+
+def test_prediction_probe_partition_has_all_training_widths(monkeypatch):
+    from pathlib import Path
+    from autorole.data.local_window_utility import temporal_partition
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts/data'))
+    import run_indoor_local_window_prediction as m
+    cfg,tc,pc,_,_=m.load_config()
+    for seed in pc['roster_seeds']:
+        a=m.schedules(105,seed,pc,tc)['periodic_staggered']
+        rows=[dict(step=t,width=min(3,26-(t-1)%26)) for t in range(27,79)
+              for node in np.flatnonzero(a[t])]
+        old,_,_=temporal_partition(rows,cut=53,horizon=8)
+        assert 2 not in {r['width'] for r in old}  # Observed sourcefree failure.
+        fit,cal,_=temporal_partition(rows,cut=60,horizon=8)
+        assert {r['width'] for r in fit}=={1,2,3} and cal
 
 
 def test_collector_current_and_future_labels_do_not_enter_predecision_features(monkeypatch):
