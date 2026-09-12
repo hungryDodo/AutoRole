@@ -1,0 +1,14 @@
+schema: autorole.indoor_persistent_reference.v1
+id: indoor_persistent_reference_v1
+parent: outputs/p1r_indoor/indoor_persistent_training_labels_v1.json
+parent_sha256: 62b333a5cdea9c4adc5c86d67cb0f0f803f3196d8d562fb87c026e8e0f10339a
+output_json: outputs/p1r_indoor/indoor_persistent_reference_v1.json
+alpha: 0.001
+seeds: [2026091217, 2026091218]
+updates: 300
+batch_size: 256
+hypothesis: Causal global paid-history summaries and credits predict26step assignment value including26step postassignment consequences.
+design: Reuse450 nine fit windows only; pair decoder targets by context/time/action and average them. Same520inputs for ridge linear and32ReLU MLP;trainonly feature scaling and MLP target scaling. Two fixed MLP seeds300Adamupdates batch256lr.001;no sweep. Inputs13x12 risk/credit plus known26x13plan and26endpoint indicators. Target retain minus candidate52step MSE. Baseline utility0 wins ties;only feasible candidates. Report every seed and all calibration predictions against retain,trainselected fixedpair,illegal oracle.
+decision: Each model must beat retain and fixed on all8calibration panels before treating it as a viable reference;continuous history replay still required. If no model passes, diagnose signed ranking and context shift before more capacity or label changes. No held-data tuning.
+boundary: FixedN centralized causal reference,not deployable local actor;global feature collection and decisioncompute uncharged. Labels reflect independent baseline-history branches,not online policy histories. Sample00 consumed train and decoder overlap unchanged;no causal-role or confirmatory claim. Finite52step return not full-episode value.
+maximum_cost: OneCPU timeout60seconds three fits;retainedJSON only;no native loader,decoderfit or new boundary.

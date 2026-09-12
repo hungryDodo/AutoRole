@@ -301,6 +301,34 @@ def test_persistent_training_inputs_precede_outcomes_and_include_spent_credit(mo
     assert np.array(before['losses'][0]).shape == (52,13,2)
 
 
+def test_persistent_reference_fits_no_calibration_targets(monkeypatch):
+    from pathlib import Path
+    from copy import deepcopy
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_persistent_reference import analyze, features
+    rows = []
+    for cycle in [1,3,21]:
+        rows.append(dict(cycle=cycle,step=1+26*cycle,features=np.full((13,12),cycle/30).tolist(),
+            planned_actions=np.zeros((26,13),bool).tolist(),pairs=[None,[0,1],[1,0]],
+            feasible=[True]*3,means=[1.,.8+cycle/100,1.1]))
+    parent = dict(config=dict(fit_cycles=[1,3]),result=dict(panels={
+        f'context_direct_{s}':dict(samples=deepcopy(rows),static_choice=1) for s in (1,2)}))
+    cfg = dict(alpha=.001,seeds=[7],updates=2,batch_size=4)
+    first = analyze(parent,cfg)
+    for p in parent['result']['panels'].values():p['samples'][-1]['means']=[9.,7.,3.]
+    second = analyze(parent,cfg)
+    for key in first:
+        assert first[key]['model'] == second[key]['model']
+        assert first[key]['fit_rows'] == 4
+        assert first[key]['train_mse'] == second[key]['train_mse']
+        a=first[key]['calibration']['context_direct_1']['decisions'][0]
+        b=second[key]['calibration']['context_direct_1']['decisions'][0]
+        assert a['predictions'] == b['predictions'] and a['choice'] == b['choice']
+        assert a['loss'] != b['loss']
+    changed=deepcopy(rows[0]);changed['means']=[999.,0.,1.]
+    np.testing.assert_array_equal(features(rows[0],0,1),features(changed,0,1))
+
+
 def test_value_blind_rotation_does_not_read_calibration_losses(monkeypatch):
     from pathlib import Path
     from copy import deepcopy
