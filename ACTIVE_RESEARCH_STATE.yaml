@@ -3,7 +3,7 @@ updated_at: "2026-09-12"
 status: ACTIVE
 phase: P2_LOCAL_TEAM_UTILITY_DIAGNOSTIC
 branch: research/p1-data-semantics-20260901
-head_at_state_update: 668a6a6
+head_at_state_update: 68c858b
 
 active_goal: >-
   Build defensible evidence for spatially distributed homogeneous resource-constrained nodes,
@@ -235,8 +235,8 @@ ranked_hypotheses:
     consequence: Decoder_GRU_loss_does_not_reject_every_slow_action_state_but_positive_peer_decoding_does_not_prove_role_necessity.
 current_experiment:
   id: indoor_local_window_prediction_v1
-  stage: PREDECLARED_LOCAL_CUMULATIVE_PREDICTION
-  execution_handle: Not_started;23related_tests_pass7.24s;cost_refusal_test_before_run.
+  stage: RUNNING_LOCAL_CUMULATIVE_PREDICTION
+  execution_handle: exec_session_8022;sourcefree_projection556.013868_under600;native_started;poll_same_handle_do_not_restart.
   implementation: scripts/data/run_indoor_local_window_prediction.py
   config: configs/tasks/indoor_local_window_prediction.yaml
   parent_evidence: autorole-p1r-indoor-local-timing-validation-v1-20260912
@@ -247,7 +247,7 @@ current_experiment:
   matched_baselines: Earliest_latest_and_widthmatched_trainingselected_constant;all4roster_decoder_panels_frozen.
   decision_criterion: Learned_below_all3static_controls_in_all4panels_before_closedloop;not_jointpolicy_gain.
   maximum_pilot_cost: Sourcefree2cycle_fullpanel_fit_serialize_times31over2_times1.5_limit600_before_native_read.
-  next_step: Run_costgated_prediction_once;inspect_saved_decisions_and_training_calibration_boundary_before_interpreting.
+  next_step: Poll_exec_session_8022;on_exit_reopen_output_JSON_verify_pooled_fit_and_calibration_decisions_then_index;do_not_restart.
   experiment_scope: Sample00_consumed_training0through858_resetbootstrap;no_decoder_refit_newheld_or_hardware.
   method_boundary: Overlapping_unilateral_losses_not_jointoracle_or_independent_samples;no_energy_switching_or_radio_claim.
 next_sourcefree_check:
@@ -415,7 +415,7 @@ next_action: >-
   Window_opportunity_complete_index431;all4above1percent;instant_vs_cumulative_argmin_disagrees76_84_75_85of156.
   hold_other_nodes_schedules_and_prestep_history_fixed_try_all3timings_for_one_node_window;
   compare_cumulative_decoder_loss_through_fixed_horizon_not_only_instantaneous_onoff_gain.
-  Next_implement_run_indoor_local_window_prediction.py_using_predeclared_config;optional_features_preserve_old_collector_outputs;
+  Prediction_running_exec_session_8022_after_cost556.013868_PASS;poll_same_handle_then_reopen_results_and_index;
   illegal_outcome_ceiling_only_not_causalteacher_or_jointoracle;do_not_sum_unilateral_gains_as_achievable.
   If_no_window_headroom_revisit_task_or_actionspace_with_literature;if_headroom_then_fit_legal
   expected_cumulative_advantage_with_local_history_and_match_opportunity_cost_before_policyretry.
