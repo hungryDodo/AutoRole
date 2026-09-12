@@ -1,4 +1,23 @@
 research_sources:
+  katzfuss_hammerling_distributed_lowrank_2016:
+    title: Parallel inference for massive distributed spatial data using low-rank models
+    url: https://arxiv.org/html/1402.1472v4
+    doi: 10.1007/s11222-016-9627-4
+    verified: "2026-09-12"
+    source_status: Author_v4_sections2_3_3_1_6_read;equation3_and_Algorithm1.
+    supported_claim: Independent_local_likelihood_blocks_allow_exact_information_matrix_vector_sums_at_central_node;unique_summary_size_r_times_rplus3_over2_scalars_per_server.
+    limitation: Temporal_extension_assumes_fine_scale_noise_independent_in_space_and_time;not_persistent_AR2_local_state_or_peer_finitehop_protocol;fixed_basis_and_parameters_required.
+    consequence: Test_sourcefree_conditional_dependence_before_adopting_additive_messages;rank3_summary9scalars_can_exceed_one_raw_scalar_per_sensor;count_prior_broadcast_basis_metadata_and_duplicate_paths.
+    search_scope: After_residual_v2_gate_failure;distributed_fixed_rank_filtering_and_dynamic_factor_autoregressive_idiosyncratic_errors;retain_exact_message_algebra_not_claim_of_free_bandwidth_or_roles.
+  banbura_modugno_missing_dynamic_factor_2010:
+    title: Maximum likelihood estimation of factor models on data sets with arbitrary pattern of missing data
+    url: https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp1189.pdf
+    verified: "2026-09-12"
+    source_status: ECB_Working_Paper1189_primary_sections2_1_equations14_15_and2_2_read;later_journal_version_not_algorithm_source_here.
+    supported_claim: Serially_correlated_idiosyncratic_components_are_augmented_latent_states;missing_observations_handled_by_state_space_EM_and_filter_smoother;augmentation_increases_state_dimension.
+    limitation: Macroeconomic_AR1_component_not_our_shared_AR2_sensor_model;paper_uses_small_artificial_measurement_noise;no_guaranteed_forecast_gain_or_TinyML_cost_reduction.
+    consequence: Keep_existing_R_and_dynamics_in_equivalence_oracle;do_not_add_artificial_noise_or_smoother_future_information;factor_plus_local_reparameterization_alone_is_not_new_quality_evidence.
+    search_scope: Fixed_basis_dynamic_factor_persistent_local_state_after_residual_v2;exclude_full_EM_implementation_and_noise_floor_tuning_before_mechanism_oracle.
   cressie_shi_kang_fixed_rank_filtering_2010:
     title: Fixed Rank Filtering for Spatio-Temporal Data
     url: https://svs.gsfc.nasa.gov/vis/a000000/a003800/a003812/2010_Cressie_et_al_JCGS.pdf
