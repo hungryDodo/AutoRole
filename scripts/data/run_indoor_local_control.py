@@ -133,6 +133,44 @@ def projected_seconds(fit_seconds, evaluation_seconds, cfg):
         + evaluation_seconds * 2 * cfg['pilot_steps'] / cfg['sourcefree_steps'])
 
 
+def audit_saved_result(result):
+    """Post-hoc action/metric arithmetic only; no native source or new inference.
+
+    Messages to already sensing receivers are redundant for *current* reconstruction
+    with exact own-copy, not necessarily worthless for future recurrent controllers.
+    """
+    import numpy as np
+    rows = []
+    for roster, phases in result['rosters'].items():
+        for phase, panel in phases.items():
+            for arm, data in panel['arms'].items():
+                actions = np.asarray(data['sensing_actions'], dtype=bool)
+                a = actions[1:]
+                to_unsensed = to_sensed = 0
+                for u, v in result['geometry']['undirected_edges']:
+                    to_unsensed += int((a[:, u] & ~a[:, v]).sum() + (a[:, v] & ~a[:, u]).sum())
+                    to_sensed += 2 * int((a[:, u] & a[:, v]).sum())
+                if to_unsensed + to_sensed != data['costs']['receive_count']:
+                    raise ValueError('saved receive accounting differs')
+                for variant in data['variants'].values():
+                    loss = np.asarray(variant['perstep_squared_errors'])
+                    if not np.isclose(loss.mean(), variant['full_field_mse'], rtol=0, atol=1e-14):
+                        raise ValueError('saved fullfield mean differs')
+                    if not np.isclose(loss[~a].mean(), variant['unreported_mse'], rtol=0, atol=1e-14):
+                        raise ValueError('saved unreported mean differs')
+                ages, held_ages = np.zeros(a.shape[1], int), []
+                for sensed in a:
+                    ages += 1
+                    held_ages.extend(ages[~sensed].tolist())
+                    ages[sensed] = 0
+                rows.append({'roster': roster, 'phase': phase, 'arm': arm,
+                    'receipts_to_unsensed': to_unsensed, 'receipts_to_sensed': to_sensed,
+                    'zero_report_rounds': int((a.sum(1) == 0).sum()),
+                    'unsensed_age_median_p90_max': np.quantile(held_ages, [.5, .9, 1]).tolist(),
+                    'last6_block_report_fraction': float(a.reshape(-1, 26, a.shape[1])[:, -6:].sum() / a.sum())})
+    return rows
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--allow-source-check', action='store_true')

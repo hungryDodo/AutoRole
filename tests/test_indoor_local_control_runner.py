@@ -51,3 +51,16 @@ def test_cost_refusal_retains_artifact_without_native_access(monkeypatch, tmp_pa
     data = json.loads((tmp_path / 'refusal.json').read_text())
     assert data['result']['status'] == 'SOURCEFREE_COST_EXCEEDED'
     assert not data['result']['rosters']
+
+
+def test_saved_audit_distinguishes_receive_count_from_unsensed_information(monkeypatch):
+    m = runner(monkeypatch)
+    actions = np.zeros((27, 2), bool); actions[0] = True; actions[1::4] = True
+    data = {'sensing_actions': actions.tolist(), 'costs': {'receive_count': 14}, 'variants': {}}
+    result = {'geometry': {'undirected_edges': [[0, 1]]},
+              'rosters': {'r': {'p': {'arms': {'synchronous': data}}}}}
+    audit = m.audit_saved_result(result)[0]
+    assert audit['receipts_to_unsensed'] == 0 and audit['receipts_to_sensed'] == 14
+    data['costs']['receive_count'] = 13
+    with pytest.raises(ValueError):
+        m.audit_saved_result(result)
