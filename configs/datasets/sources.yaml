@@ -1,4 +1,21 @@
 research_sources:
+  malik_calibrated_model_based_rl_2019:
+    title: Calibrated Model-Based Deep Reinforcement Learning
+    url: https://proceedings.mlr.press/v97/malik19a/malik19a.pdf
+    verified: "2026-09-12"
+    source_status: ICML2019_primary_PDF_sections2_3_4_read
+    supported_claim: Predictive calibration and sharpness are distinct;Algorithm1 separates dynamics training and recalibration data before planning. Lemma1 concerns marginal expectations under its discrete calibration assumptions,not pointwise correctness for every history or action.
+    consequence: After452summary_regression_failure,test a train-only conditional trajectory reference with calibration checks and actual52step frozen-decoder action ranking;do not assume accurate point prediction or a Gaussian covariance is sufficient.
+    limitation: Fully observed MDP transition calibration does not provide our received-only belief state or guarantee success under policy-induced missingness;no theorem or performance claim imported.
+    search_scope: Persistent451_452training_error_improves_but_action_quality_fails;uncertainty_for_planning_and_model_bias_counterevidence.
+  li_unnormalized_q_partial_observability_2020:
+    title: Efficient Planning under Partial Observability with Unnormalized Q Functions and Spectral Learning
+    url: https://proceedings.mlr.press/v108/li20h/li20h.pdf
+    verified: "2026-09-12"
+    source_status: AISTATS2020_primary_PDF_introduction_pages1_2_read
+    supported_claim: The authors identify reward-agnostic predictive representation learning and multiple approximation stages as drawbacks of two-stage planning,and propose a reward-aware unnormalizedQ approach.
+    consequence: Countercheck any dynamics-model successor by decoder/action-ranking quality,not likelihood alone;retain failed directutility models as controls rather than claiming dynamics learning automatically fixes them.
+    limitation: Introduction-level mechanism comparison only;no spectral implementation or theoretical guarantee adopted for continuous multichannel sensing.
   elmachtoub_grigas_spo_decision_loss:
     title: 'Smart Predict, then Optimize'
     url: https://arxiv.org/html/1710.08005v4
