@@ -1,0 +1,13 @@
+schema: autorole.indoor_history_regimes.v1
+id: indoor_history_regimes_v1
+date: "2026-09-12"
+parent: outputs/p1r_indoor/indoor_local_history_ladder_v1.json
+parent_sha256: 54e7ae4d42996c7f7ae7903fd388dffec0bf3c1cef97ddc583721b8217581b4d
+arrays: outputs/p1r_indoor/indoor_local_history_ladder_v1.npz
+arrays_sha256: 2f18b0a476410b19079682dd602b7173afc9c6c5b12659d8e0953199918b4ae4
+output_json: outputs/p1r_indoor/indoor_history_regimes_v1.json
+design: Posthoc diagnostic of index434;score is mean squared per-step slope between last two paid own observations;train-only pooled quartiles;missing support separate;equal edges use upper bin;all4models_all4panels_all4widths including pooledwidth0.
+question: Does larger causally observed own change correspond to larger offline window opportunity and consistent learned gain, or merely harder prediction?
+decision: Preserve all strata and failures;no new success gate or model selection;a regime association only motivates a separately specified task or prediction mechanism test.
+budget: RetainedJSON_NPZ_only;no model or decoder execution;linear scan4836histories_and8736decisions;expected_under10seconds.
+boundary: Quartiles are descriptive, not physical event labels or native change points. Overlapping windows and two rosters are dependent;no CI or new confirmatory claim. No raw source opening or policy threshold tuning.

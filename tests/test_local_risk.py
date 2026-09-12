@@ -148,6 +148,23 @@ def test_history_runner_fit_cannot_consume_calibration_targets(monkeypatch):
     assert main([])==0
 
 
+def test_regime_score_paid_sample_gap_and_training_only_edges(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from audit_indoor_history_regimes import change_score,assign_regimes
+    h=np.zeros((5,2,5,3));actor=np.tile([True,False],(5,1))
+    for i in range(5):h[i,0,1]=[0,0,1];h[i,0,4]=[3*i,6*i,1]
+    scores,support=change_score(h,actor)
+    np.testing.assert_array_equal(scores,2.5*np.arange(5)**2)
+    changed=h.copy();changed[:,1]+=999;changed[:,0,2,:2]+=999
+    np.testing.assert_array_equal(change_score(changed,actor)[0],scores)
+    fit=np.array([1,1,1,0,0],bool);edges,_=assign_regimes(scores,support,fit)
+    modified=scores.copy();modified[3:]+=1000
+    np.testing.assert_array_equal(assign_regimes(modified,support,fit)[0],edges)
+    h[0,0,1,-1]=0
+    assert not change_score(h,actor)[1][0]
+
+
 def test_ridge_fit_is_training_only_and_scores_are_finite():
     from autorole.data.local_risk import fit_risk
     x = np.random.default_rng(3).normal(size=(100, 11))
