@@ -1,0 +1,11 @@
+schema: autorole.indoor_pair_context_audit.v1
+id: indoor_pair_context_audit_v1
+parent: outputs/p1r_indoor/indoor_local_pair_prediction_v2.json
+parent_sha256: 1ae15eab1e95810578162f5abff3f0056480a3c8bb07af9b7d84ac7ad7764f68
+output_json: outputs/p1r_indoor/indoor_pair_context_audit_v1.json
+design: Retained-label-only posthoc static comparator. Average two decoder training labels per arm/roster/time/pair, then fit a mean for directed pair plus the other planned reporter set. Unseen contexts fall back to the training pair mean, unseen pairs retain baseline.
+split: Original fit windows end no later than651; calibration starts651; horizon8 embargo unchanged.
+metric: All training context counts/means, calibration candidate predictions/errors and window choices versus original pair rule and retain; all eight panels.
+decision: Context-conditioned static gain would strengthen the static comparator, not prove adaptive roles. Failure means this table does not resolve the score gap; do not drop static controls or tune table support on calibration.
+boundary: Planned actions are fixed schedule information but node-indexed lookup is not the homogeneous shared actor. More fitted means than pair-only control; no pure capacity-matched causal attribution. Frozen contexts, no joint rollout, new native read, decoder fitting or confirmation.
+maximum_cost: Retained JSON arithmetic under10seconds singleCPU.

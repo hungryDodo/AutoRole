@@ -75,3 +75,49 @@ def test_cost_probe_uses_frozen_geometry_without_opening_native(monkeypatch):
     assert cost_probe_geometry(parent,{})[1]['edge_count']==78
     parent['result']['geometry']=dict(g,edge_count=99)
     with pytest.raises(ValueError,match='differs'):cost_probe_geometry(parent,{'sourcefree_geometry':'retained_parent'})
+def test_other_reporter_changes_exchange_sign_with_identical_endpoint_histories():
+    from autorole.data.local_receipt_history import LocalReceiptHistory
+    from autorole.data.local_action_utility import reporter_exchange_losses
+    from autorole.data.local_risk import risk_features
+    x=np.array([0.,2.,0.,2.])[:,None]
+    graph=~np.eye(4,dtype=bool)
+    histories=[LocalReceiptHistory(1,3) for _ in range(4)]
+    for n,h in enumerate(histories):
+        h.advance(0,x[n],[(j,x[j]) for j in range(4) if j!=n])
+    features=[risk_features(h.decision_view(1)).copy() for h in histories]
+    def decoder(snapshots):
+        return np.array([s.own_current_value if s.own_current_known else
+                         s.received_tokens[:,:1].mean(0) for s in snapshots])
+    gains=[]
+    for other in (2,3):
+        action=np.zeros((1,4),bool);action[0,[0,other]]=True
+        masks,feasible,loss=reporter_exchange_losses(histories,1,x[None],action,graph,decoder,
+            preceding_actions=np.ones((1,4),bool),credit_period=13,credit_refill=3,credit_capacity=123)
+        swapped=action[0].copy();swapped[0]=False;swapped[1]=True
+        i=next(i for i,m in enumerate(masks) if np.array_equal(m,swapped))
+        assert feasible[i]
+        gains.append(float(loss[0].mean()-loss[i].mean()))
+        for n,h in enumerate(histories):np.testing.assert_array_equal(risk_features(h.decision_view(1)),features[n])
+    # Two reporters and same complete graph in both contexts; only the other
+    # reporter changes. Any context-blind endpoint score difference is identical.
+    np.testing.assert_array_equal(gains,[1.5,-1.5])
+    assert np.mean(np.square(gains))==2.25  # irreducible MSE for one shared prediction
+def test_context_static_audit_readiness_and_training_isolation(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    import audit_indoor_pair_context as m
+    import run_indoor_local_pair_prediction as predictor
+    assert m.main([])==0
+    before=panels()
+    # Map synthetic times onto the native training/calibration boundary.
+    for panel in before.values():
+        for r in panel['samples']:r['step']+=600
+    cfg=dict(fit_cut=651,horizon=8,representations=['linear11'],ridge_alpha=.001)
+    old=predictor.score(before,cfg)
+    parent={'result':{'panels':before,'prediction':old}}
+    one=m.analyze(parent);after=deepcopy(parent)
+    for panel in after['result']['panels'].values():
+        for r in panel['samples']:
+            if r['step']>=651:r['cumulative_mse'][1]+=10
+    after['result']['prediction']=predictor.score(after['result']['panels'],cfg)
+    two=m.analyze(after)
+    assert one['rules']==two['rules'] and one['fit_rows']==two['fit_rows']==8
