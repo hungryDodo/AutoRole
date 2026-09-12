@@ -232,3 +232,18 @@ def test_fixed_exchange_audit_separates_hindsight_and_temporal_failure(monkeypat
         row['cumulative_mse'] = [10., None, None]
     result = analyze({'samples': rows})
     assert result['best_fixed_pair'] is None and result['fixed_hindsight_capture_fraction'] is None
+def test_exchange_reachability_restricts_opportunity_and_preserves_baseline(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts/data'))
+    from audit_indoor_exchange_reachability import distances, restrict, main
+    assert main([]) == 0
+    d = distances(4, [[0,1], [1,2], [2,3], [3,0]])
+    assert d[0,2] == 2 and d[0,1] == 1
+    panel = {'samples': [dict(step=1, masks=[[1,0,0,0],[0,1,0,0],[0,0,1,0]],
+        feasible=[True,True,True], cumulative_mse=[10.,8.,2.])]}
+    result = restrict(panel, d)
+    assert result['mean_gains'] == {'onehop':2., 'twohop':8., 'unrestricted':8.}
+    assert result['retained_fraction']['onehop'] == .25
+    panel['samples'][0]['feasible'][1:] = [False,False]
+    result = restrict(panel,d)
+    assert result['mean_gains']['onehop'] == 0 and result['retained_fraction']['onehop'] is None

@@ -53,21 +53,22 @@ def analyze(panel):
         baseline_mean=float(baseline.mean()))
 
 
-def main(argv=None):
+def main(argv=None, *, config=CONFIG, evaluator=None):
     import yaml
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', action='store_true')
     args = parser.parse_args(argv)
-    content = CONFIG.read_bytes(); cfg = yaml.safe_load(content)
+    content = config.read_bytes(); cfg = yaml.safe_load(content)
     if not args.run: print(json.dumps(dict(ready=True, opens_native=False))); return 0
     output = _inside_output(ROOT / cfg['output_json'])
     if _sha(ROOT / cfg['parent']) != cfg['parent_sha256']: raise ValueError('parent changed')
     started = time.perf_counter()
     parent = json.loads((ROOT / cfg['parent']).read_text())
-    result = {name: analyze(panel) for name, panel in parent['result']['panels'].items()}
-    if CONFIG.read_bytes() != content: raise ValueError('design changed')
+    result = (evaluator(parent) if evaluator is not None else
+              {name: analyze(panel) for name, panel in parent['result']['panels'].items()})
+    if config.read_bytes() != content: raise ValueError('design changed')
     _exclusive_json(output, dict(schema=cfg['schema'], config=cfg, result=result,
-        elapsed_seconds=time.perf_counter()-started, provenance=dict(config_sha256=_sha(CONFIG),
+        elapsed_seconds=time.perf_counter()-started, provenance=dict(config_sha256=_sha(config),
             commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
             command=__import__('sys').argv)))
     print(json.dumps(dict(output=str(output), panels=len(result)))); return 0

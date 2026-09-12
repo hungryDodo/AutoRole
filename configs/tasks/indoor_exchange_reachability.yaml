@@ -1,0 +1,10 @@
+schema: autorole.indoor_exchange_reachability.v1
+id: indoor_exchange_reachability_v1
+parent: outputs/p1r_indoor/indoor_reporter_exchange_v1.json
+parent_sha256: c6d43047ff59a026ea651a6bf42333fbc345485f0091cce66f998fda34bf7faf
+output_json: outputs/p1r_indoor/indoor_exchange_reachability_v1.json
+design: Posthoc retained candidates only; shortest undirected hop distances on saved simulated radio graph. Filter donor-recipient distance at onehop, twohop, unrestricted; always retain baseline and full-prefix credit feasibility.
+metric: Per-sample eligible counts, selected pair, distance, normalized full-field cumulative loss; absolute/relative mean gains and fraction of unrestricted opportunity retained per panel.
+decision: If onehop opportunity survives across eight panels, prioritize local pair coordination with explicit message budget before learning. Otherwise inspect how much requires multihop and compare its paid coordination cost; do not silently grant global arbitration.
+boundary: Graph reachability only, no protocol, reliability or latency feasibility proof. Existing gains use future labels and four sampled frozen contexts, not deployed policies, energy or role evidence. Do not change original candidate masks or outcomes.
+maximum_cost: Single CPU saved JSON arithmetic under 10seconds; no native source/model execution.
