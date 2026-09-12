@@ -209,3 +209,25 @@ def test_quadratic_capacity_manual_terms_and_fit_only_transform(monkeypatch):
     second=evaluate(x,changed,120,.001)
     assert first['model']==second['model']
     with pytest.raises(ValueError):quadratic(np.full((2,11),1e200))
+def test_fixed_exchange_audit_separates_hindsight_and_temporal_failure(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts/data'))
+    from audit_indoor_exchange_static import analyze
+    rows = [dict(step=step, masks=[[True, False, False], [False, True, False], [False, False, True]],
+                 feasible=[True, True, True], cumulative_mse=[10., a, b])
+            for step, a, b in [(1, 0., 9.), (10, 0., 9.), (20, 20., 0.), (30, 20., 0.)]]
+    result = analyze({'samples': rows})
+    assert result['first_two_selected_pair'] == (0, 1)
+    assert result['best_fixed_pair'] == (0, 2)
+    assert result['last_two_gain'] == -10.
+    assert result['fixed_hindsight_capture_fraction'] == .55
+    rows[0]['feasible'][2] = False
+    rows[0]['cumulative_mse'][2] = None
+    result = analyze({'samples': rows})
+    rule = next(r for r in result['rules'] if r['pair'] == (0, 2))
+    assert rule['losses'][0] == 10. and not rule['applicable'][0]
+    for row in rows:
+        row['feasible'] = [True, False, False]
+        row['cumulative_mse'] = [10., None, None]
+    result = analyze({'samples': rows})
+    assert result['best_fixed_pair'] is None and result['fixed_hindsight_capture_fraction'] is None

@@ -1,0 +1,10 @@
+schema: autorole.indoor_exchange_static_audit.v1
+id: indoor_exchange_static_audit_v1
+parent: outputs/p1r_indoor/indoor_reporter_exchange_v1.json
+parent_sha256: c6d43047ff59a026ea651a6bf42333fbc345485f0091cce66f998fda34bf7faf
+output_json: outputs/p1r_indoor/indoor_exchange_static_audit_v1.json
+design: Posthoc retained-loss-only audit. Enumerate fixed directed donor-recipient rules plus unchanged baseline; apply a pair only when its swap is feasible, otherwise retain baseline. Report all four per-sample losses for every rule.
+metric: Best fixed-pair hindsight mean gain and fraction of per-window oracle gain; chosen donor-recipient frequency. Fit a fixed pair on first two times and report last two separately as exploratory temporal transfer.
+decision: A large fixed-pair capture requires train-selected static allocation as a strong comparator before learned role attribution. Inconsistent temporal transfer requires more representative training and fresh evaluation, not winner selection from four samples.
+boundary: No native input, model execution or fitting. Hindsight uses scoring outcomes; first-two/last-two is posthoc, not confirmation. Each loss restores original context: fixed-pair rule over rows is not a jointly executed schedule. Availability depends on predefined actions and full-continuation feasibility.
+maximum_cost: Single CPU retained JSON arithmetic under 10 seconds; no experiment restart.
