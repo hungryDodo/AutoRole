@@ -6,6 +6,7 @@ from run_indoor_local_timing import ROOT,load_config as load_timing,schedules
 from run_indoor_local_window_opportunity import main as run
 from autorole.data.persistent_reporting import persistent_losses
 from autorole.data.local_receipt_history import LocalReceiptHistory
+from autorole.data.local_risk import risk_features
 
 CONFIG=ROOT/'configs/tasks/indoor_persistent_opportunity.yaml'
 
@@ -23,16 +24,27 @@ def collect(values,actions,graph,predict,cfg,capacity):
     # Independent baseline replay is checked by the caller using its mesh.
     histories=[LocalReceiptHistory(2,12) for _ in range(13)];rows=[]
     starts={1+26*c:c for c in cfg['cycles']}
+    horizon=cfg.get('horizon',26);duration=cfg.get('assignment_steps',horizon)
+    credits=np.full(13,capacity,dtype=int)
     for step in range(len(values)):
+        if step:credits=np.minimum(capacity,credits+3)
         if step in starts:
-            labels=values[step:step+26]
-            if len(labels)!=26:raise ValueError('incomplete block')
+            decision={}
+            if cfg.get('capture_decision_state',False):
+                # Freeze features before any current/future outcome is inspected.
+                decision=dict(features=[np.r_[risk_features(h.decision_view(step)),
+                    credits[n]/capacity].tolist() for n,h in enumerate(histories)],
+                    credits=credits.tolist(),planned_actions=actions[step:step+duration].tolist())
+            labels=values[step:step+horizon]
+            if len(labels)!=horizon:raise ValueError('incomplete block')
             pairs,valid,losses=persistent_losses(histories,step,labels,actions,graph,predict,
-                credit_period=13,credit_refill=3,credit_capacity=capacity)
+                assignment_steps=duration,credit_period=13,credit_refill=3,credit_capacity=capacity)
             if len(pairs)!=17:raise ValueError('candidate set changed')
             rows.append(dict(step=step,cycle=starts[step],pairs=pairs,feasible=valid,
                 means=[float(v.mean()) if v is not None else None for v in losses],
-                losses=[v.tolist() if v is not None else None for v in losses]))
+                losses=[v.tolist() if v is not None else None for v in losses],**decision))
+        credits-=13*actions[step]
+        if (credits<0).any():raise ValueError('baseline credit overdraw')
         for n,h in enumerate(histories):
             h.advance(step,values[step,n] if actions[step,n] else None,
                 [] if step==0 else [(int(j),values[step,j]) for j in np.flatnonzero(graph[n]&actions[step])])
@@ -75,7 +87,7 @@ def panel(values,mesh,models,cfg,tc,pc):
                 result=collect(values,actions,graph,predict,cfg,tc['credit_capacity'])
                 for row in result['samples']:
                     baseline=np.array([(predict([replay.snapshots[n][t] for n in range(13)])-values[t])**2
-                                       for t in range(row['step'],row['step']+26)])
+                                       for t in range(row['step'],row['step']+cfg.get('horizon',26))])
                     np.testing.assert_array_equal(baseline,row['losses'][0])
                 results[f'{seed}_{arm}_{name}']=result
     return summarize(results,cfg['fit_cycles'])

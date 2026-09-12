@@ -266,6 +266,41 @@ def test_assignment_tail_can_reverse_short_window_gain():
         np.testing.assert_array_equal(h.decision_view(1).own_value, [0.])
 
 
+def test_persistent_training_inputs_precede_outcomes_and_include_spent_credit(monkeypatch):
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_persistent_training_labels import main
+    from run_indoor_persistent_opportunity import collect
+    assert main([]) == 0  # readiness only; never opens native values
+    graph = np.zeros((13, 13), bool)
+    for a, b in [(0,11),(1,9),(1,5),(1,2),(2,8),(2,7),(3,4),(4,12),
+                 (4,6),(5,6),(5,7),(5,12),(6,9),(7,11),(9,10),(11,12)]:
+        graph[a,b] = graph[b,a] = True
+    values = np.arange(105*13*2, dtype=float).reshape(105,13,2)/1000
+    actions = np.zeros((105,13), bool)
+    actions[0] = True
+    actions[np.arange(1,105), np.arange(1,105)%13] = True
+    def predict(rows):
+        return np.array([r.own_current_value if r.own_current_known else r.own_prior_value for r in rows])
+    cfg = dict(cycles=[1], horizon=52, assignment_steps=26, capture_decision_state=True)
+    before = collect(values, actions, graph, predict, cfg, 123)['samples'][0]
+    changed = values.copy(); changed[27:] *= -3
+    after = collect(changed, actions, graph, predict, cfg, 123)['samples'][0]
+    for field in ('features', 'credits', 'planned_actions', 'pairs', 'feasible'):
+        assert before[field] == after[field]
+    assert before['means'] != after['means']
+    credit = np.full(13,123)
+    for t in range(27):
+        if t: credit = np.minimum(123,credit+3)
+        credit -= actions[t]*13
+    expected = np.minimum(123,credit+3)
+    np.testing.assert_array_equal(before['credits'], expected)
+    np.testing.assert_array_equal(np.array(before['features'])[:,-1], expected/123)
+    np.testing.assert_array_equal(before['planned_actions'], actions[27:53])
+    assert np.array(before['features']).shape == (13,12)
+    assert np.array(before['losses'][0]).shape == (52,13,2)
+
+
 def test_value_blind_rotation_does_not_read_calibration_losses(monkeypatch):
     from pathlib import Path
     from copy import deepcopy

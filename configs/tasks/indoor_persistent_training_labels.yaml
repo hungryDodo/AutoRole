@@ -1,0 +1,21 @@
+schema: autorole.indoor_persistent_training_labels.v1
+id: indoor_persistent_training_labels_v1
+segment_start: 0
+segment_steps: 859
+cycles: [1, 3, 5, 7, 9, 11, 13, 15, 17, 21, 23, 25, 27]
+fit_cycles: [1, 3, 5, 7, 9, 11, 13, 15, 17]
+sourcefree_cycles: [1]
+sourcefree_geometry: retained_parent
+horizon: 52
+assignment_steps: 26
+capture_decision_state: true
+arms: [static_pair, periodic_staggered]
+maximum_projection_seconds: 180
+completion_status: PERSISTENT_TRAINING_LABELS_COMPLETE
+output_json: outputs/p1r_indoor/indoor_persistent_training_labels_v1.json
+hypothesis: Causal assignment fitting needs actual paid predecision histories and credits paired with losses including postassignment consequences.
+design: Nine disjoint52step fit windows ending495 before four disjoint52step calibration windows starting547. Assign26steps then restore baseline actions without resetting branch history. Baseline plus16directed mutual equal-fanout transfers;2rosters2arms2frozenpeerdecoders. All104baseline windows checked against independent loop. Retain all candidate losses and predecision risk11 plus normalized current credit per node, exact credits and known26step plan. Fit only a static reference per context here; no learner optimization.
+decision: Validate finite complete labels, exact causal feature cut and baseline agreement before fitting a causal reference. Report full52step and assignment26step effects separately downstream; no claim of causal success from an illegal minimum.
+information: All-node summaries are a centralized causal-reference input, not a free local actor input. Labels use future truth offline only. Credit includes current refill but no current spend. No new raw data boundary or decoder refit.
+budget: Originalreportcost13_refill3_eachstep_cap123;full859step feasibility;equal data counts perstep;negotiation,energy,policycompute not included. SingleCPU sourcefree cost probe first;reject projectedcost above180seconds.
+boundary: ConsumedSample00train;calibration already inspected and decoder-fit overlap explicit. Expanded fit windows still before calibration;not fresh confirmation. Same17action family,not exhaustive sequence oracle. Continuous causal rollout and paid distributed implementation remain required.
