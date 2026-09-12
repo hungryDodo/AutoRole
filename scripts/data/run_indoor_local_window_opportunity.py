@@ -15,6 +15,19 @@ from run_indoor_spatial_received_covariance import _sha, _inside_output, _exclus
 CONFIG = ROOT / 'configs/tasks/indoor_local_window_opportunity.yaml'
 
 
+def cost_probe_geometry(parent, cfg):
+    import numpy as np
+    from autorole.data.indoor_spatial_finitehop import geometry_connected_radius
+    choice = cfg.get('sourcefree_geometry', 'complete_graph')
+    if choice == 'complete_graph':
+        return geometry_connected_radius(np.eye(13))
+    if choice != 'retained_parent': raise ValueError('unknown cost-probe geometry')
+    frozen = parent['result']['geometry']
+    mesh, geometry = geometry_connected_radius(np.asarray(frozen['physical_positions'], float))
+    if geometry != frozen: raise ValueError('cost-probe geometry differs from frozen parent')
+    return mesh, geometry
+
+
 def load_config():
     import yaml
     content = CONFIG.read_bytes(); cfg = yaml.safe_load(content)
@@ -105,7 +118,7 @@ def main(argv=None, *, design_loader=load_config, evaluator=panel, finalize=None
     import torch
     from autorole.data.indoor_spatial_finitehop import geometry_connected_radius
     started = time.perf_counter(); models = restore_models(parent)
-    graph, _ = geometry_connected_radius(np.eye(13))
+    graph, probe_geometry = cost_probe_geometry(parent, cfg)
     values = np.random.default_rng(2026091213).normal(size=(105, 13, 2))
     probe_cfg = dict(cfg, cycles=cfg.get('sourcefree_cycles', cfg['cycles']))
     # Complete one fit cycle, including its truncated width-two window, before
@@ -119,6 +132,8 @@ def main(argv=None, *, design_loader=load_config, evaluator=panel, finalize=None
     print(json.dumps(dict(stage='sourcefree_cost', projected_seconds=estimate)), flush=True)
     result = dict(status='SOURCEFREE_COST_EXCEEDED', projected_seconds=estimate,
                   decoder_training=False, held_opened=False, panels={})
+    if cfg.get('sourcefree_geometry') == 'retained_parent':
+        result['sourcefree_geometry'] = probe_geometry
     if estimate <= cfg['maximum_projection_seconds']:
         from autorole.data.indoor_spatial_patterns_loader import load_development_campaign
         from autorole.data.indoor_spatial_gaussian_calibration import split_and_bin

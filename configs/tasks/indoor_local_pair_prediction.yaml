@@ -1,8 +1,10 @@
 schema: autorole.indoor_local_pair_prediction.v1
-id: indoor_local_pair_prediction_v1
+id: indoor_local_pair_prediction_v2
 date: "2026-09-12"
 stage: BOUNDED_PREDICTABILITY_PILOT
-output_json: outputs/p1r_indoor/indoor_local_pair_prediction_v1.json
+output_json: outputs/p1r_indoor/indoor_local_pair_prediction_v2.json
+sourcefree_geometry: retained_parent
+revision: Only cost-probe topology changes from v1 complete graph to hash-verified frozen target geometry; native design and600second budget unchanged. Retain v1 refusal as index439.
 prediction_completion_status: LOCAL_PAIR_PREDICTION_COMPLETE
 segment_start: 0
 segment_steps: 859

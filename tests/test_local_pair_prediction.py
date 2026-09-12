@@ -58,5 +58,20 @@ def test_pair_runner_cost_refusal_precedes_native(monkeypatch,tmp_path):
     ticks=iter([0.,0.,601.,602.]);monkeypatch.setattr(base.time,'perf_counter',lambda:next(ticks))
     assert base.main(['--allow-source-check'],design_loader=m.load_config,
                      evaluator=lambda *_:panels(),finalize=m.score)==0
-    out=json.loads((tmp_path/'indoor_local_pair_prediction_v1.json').read_text())
+    out=json.loads((tmp_path/Path(m.load_config()[0]['output_json']).name).read_text())
     assert out['result']['status']=='SOURCEFREE_COST_EXCEEDED' and not out['result']['panels']
+
+
+def test_cost_probe_uses_frozen_geometry_without_opening_native(monkeypatch):
+    import pytest
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'scripts/data'))
+    from run_indoor_local_window_opportunity import cost_probe_geometry
+    from autorole.data.indoor_spatial_finitehop import geometry_connected_radius
+    points=np.c_[np.arange(13),np.zeros(13)]
+    _,g=geometry_connected_radius(points)
+    parent={'result':{'geometry':g}}
+    mesh,actual=cost_probe_geometry(parent,{'sourcefree_geometry':'retained_parent'})
+    assert actual==g and actual['edge_count']==12
+    assert cost_probe_geometry(parent,{})[1]['edge_count']==78
+    parent['result']['geometry']=dict(g,edge_count=99)
+    with pytest.raises(ValueError,match='differs'):cost_probe_geometry(parent,{'sourcefree_geometry':'retained_parent'})

@@ -13,7 +13,8 @@ def sample_steps(steps,cfg):
 def load_config():
     import yaml
     content=CONFIG.read_bytes(); cfg=yaml.safe_load(content)
-    expected=dict(segment_start=0,segment_steps=859,sample_first=27,sample_stride=7,horizon=8,
+    expected=dict(id='indoor_local_pair_prediction_v2',sourcefree_geometry='retained_parent',
+                  segment_start=0,segment_steps=859,sample_first=27,sample_stride=7,horizon=8,
                   fit_cut=651,representations=['linear11','quadratic77'],ridge_alpha=.001,
                   arms=['static_pair','periodic_staggered'],maximum_projection_seconds=600)
     if any(cfg.get(k)!=v for k,v in expected.items()): raise ValueError('pair prediction design changed')
