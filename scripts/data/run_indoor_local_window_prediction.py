@@ -38,9 +38,10 @@ def panel(values, mesh, models, cfg, tc, pc):
     return result
 
 
-def score(panels,cfg):
+def score(panels,cfg, *, feature_fn=None):
     import numpy as np
-    from autorole.data.local_window_utility import temporal_partition,fit_window_policy,evaluate_window_policy
+    from autorole.data.local_window_utility import temporal_partition,fit_window_policy,evaluate_window_policy,_features
+    if feature_fn is None: feature_fn=_features
     pooled=[]; partition_counts={}
     for seed,models in panels.items():
         rows=[m['windows'] for m in models.values()]
@@ -54,7 +55,7 @@ def score(panels,cfg):
         pooled.extend(fit)
         partition_counts[seed]=dict(fit=len(fit),calibration=len(cal),
             excluded=[dict(step=r['step'],actor=r['actor']) for r in excluded])
-    models,constants=fit_window_policy(pooled,alpha=cfg['ridge_alpha'])
+    models,constants=fit_window_policy(pooled,alpha=cfg['ridge_alpha'],feature_fn=feature_fn)
     output=dict(models={str(k):v.to_dict() for k,v in models.items()},constants=constants,
                 pooled_fit_rows=len(pooled),partitions=partition_counts,calibration={})
     means={i:float(np.mean([r['cumulative_mse'][0]-r['cumulative_mse'][i]
@@ -62,11 +63,11 @@ def score(panels,cfg):
     for seed,panel_models in panels.items():
         for name,record in panel_models.items():
             _,cal,_=temporal_partition(record['windows'],cut=cfg['fit_cut'],horizon=cfg['horizon'])
-            result=evaluate_window_policy(cal,models,constants)
+            result=evaluate_window_policy(cal,models,constants,feature_fn=feature_fn)
             result['signed_target_errors']={}
             for i in (1,2):
                 eligible=[r for r in cal if r['width']>i]
-                x=np.array([r['features']+[r['width']/3.] for r in eligible])
+                x=np.array([feature_fn(r) for r in eligible])
                 y=np.array([r['cumulative_mse'][0]-r['cumulative_mse'][i] for r in eligible])
                 prediction=models[i].predict(x)
                 result['signed_target_errors'][str(i)]=dict(count=len(y),

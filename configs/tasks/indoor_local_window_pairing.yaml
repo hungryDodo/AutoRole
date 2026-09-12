@@ -1,0 +1,17 @@
+schema: autorole.indoor_local_window_pairing.v1
+id: indoor_local_window_pairing_v1
+date: "2026-09-12"
+parent_result: outputs/p1r_indoor/indoor_local_window_prediction_v1.json
+parent_sha256: 24859233744ba00d3e3c9eada60203c4bdc966f73d12b28450b6f196634aeac6
+output_json: outputs/p1r_indoor/indoor_local_window_pairing_v1.json
+modes: [summary_quadratic, age_paired, age_marginal_product]
+half_lives: [1, 4, 16]
+ridge_alpha: 0.001
+maximum_projection_seconds: 60
+hypothesis: Age-payload correlation lost by old pooling is predictively useful, distinct from generic capacity.
+design: Reuse all index432 labels, rosters, decoder seeds, time651 split and8step embargo; recover exact old local features and receipt tokens with explicit legacy bootstrap, no decoder execution.
+representations: Summary12 plus78unique degree2 products gives90inputs; paired and marginal-product have identical18inputs including12old features and6fixed moments. Pairing control removes payload-age association, not marginal age distribution. No calibrated dynamical interpretation of half-lives.
+primary: Age-paired calibration cumulative loss below marginal-product and all3static controls in every4roster_decoder panel; no best-seed or per-panel method selection.
+secondary: Quadratic-summary capacity control versus oldlinear and paired; peroffset target MSE, choices, train-fit error and parameters. No independent-window confidence claim.
+budget: Sourcefree fullshape recovery and all3 pooled fits plus serialization scaled1.5 under60seconds before native source read.
+boundary: Consumed Sample00train0:859 only; no counterfactual recomputation, decoder refit, held opening, hardware or joint policy value claim; altered representation after calibration inspection remains exploratory.

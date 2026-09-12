@@ -92,7 +92,30 @@ def _losses(row):
     return c
 
 
-def fit_window_policy(rows, *, alpha):
+def age_pair_features(row, *, paired=True):
+    """Fixed age-payload moments; not a fitted dynamics or Gaussian model.
+
+    The marginal-product control has identical size, payload/age marginals and
+    cost order, but removes the pairing in each moment. Half-lives are fixed
+    feature scales in replay steps, not native process parameters.
+    """
+    x=_features(row)
+    tokens=np.asarray(row['peer_tokens'],dtype=float)
+    if tokens.size==0: tokens=np.empty((0,3))
+    if tokens.ndim!=2 or tokens.shape[1]!=3 or not np.isfinite(tokens).all() or (tokens[:,-1]<0).any():
+        raise ValueError('finite two-channel receipt-age tokens required')
+    # Canonical ordering makes origin-order changes numerically reproducible.
+    if len(tokens): tokens=tokens[np.lexsort((tokens[:,2],tokens[:,1],tokens[:,0]))]
+    moments=[]
+    for half_life in (1.,4.,16.):
+        weight=np.exp2(-tokens[:,-1]/half_life)
+        moment=(tokens[:,:2]*weight[:,None]).mean(0) if paired and len(tokens) else (
+            tokens[:,:2].mean(0)*weight.mean() if len(tokens) else np.zeros(2))
+        moments.extend(moment)
+    return np.r_[x,moments]
+
+
+def fit_window_policy(rows, *, alpha, feature_fn=_features):
     """Fit two shared signed advantage regressors and a width-matched constant.
 
     Call only with temporally isolated training rows. Pool all nodes/rosters;
@@ -102,7 +125,7 @@ def fit_window_policy(rows, *, alpha):
     models = {}
     for offset in (1, 2):
         eligible = [r for r in rows if r['width'] > offset]
-        x = np.array([_features(r) for r in eligible])
+        x = np.array([feature_fn(r) for r in eligible])
         y = np.array([_losses(r)[0] - _losses(r)[offset] for r in eligible])
         models[offset] = fit_signed_utility(x, y, alpha=alpha)
     constants = {1: 0}
@@ -113,19 +136,19 @@ def fit_window_policy(rows, *, alpha):
     return models, constants
 
 
-def choose_offset(row, models):
+def choose_offset(row, models, *, feature_fn=_features):
     """Decision reads only local features and reservation width, never labels."""
-    x = _features(row)
+    x = feature_fn(row)
     scores = [0.] + [float(models[i].predict(x)) for i in range(1, row['width'])]
     if not np.isfinite(scores).all(): raise ValueError('nonfinite timing score')
     return int(np.argmax(scores))
 
 
-def evaluate_window_policy(rows, models, constants):
+def evaluate_window_policy(rows, models, constants, *, feature_fn=_features):
     """Report each fixed-context decision; no summed joint schedule claim."""
     decisions = []
     for row in rows:
-        selected = choose_offset(row, models)
+        selected = choose_offset(row, models,feature_fn=feature_fn)
         loss = _losses(row)
         decisions.append(dict(step=row['step'], actor=row['actor'], width=row['width'],
             selected_offset=selected, constant_offset=constants[row['width']],

@@ -41,6 +41,18 @@ def test_summary_loses_payload_age_pairing_not_just_origin_order():
     assert not np.array_equal(views[0].peer_tokens,views[1].peer_tokens)
 
 
+def test_pair_moments_distinguish_collision_with_matched_marginal_control():
+    from autorole.data.local_window_utility import age_pair_features
+    row=dict(features=[0.]*11,width=3,peer_tokens=[[-1.,-1.,10.],[1.,1.,1.]])
+    swapped={**row,'peer_tokens':[[-1.,-1.,1.],[1.,1.,10.]]}
+    assert age_pair_features(row).shape==(18,)
+    assert not np.array_equal(age_pair_features(row),age_pair_features(swapped))
+    np.testing.assert_array_equal(age_pair_features(row,paired=False),age_pair_features(swapped,paired=False))
+    np.testing.assert_array_equal(age_pair_features(row),age_pair_features({**row,'peer_tokens':row['peer_tokens'][::-1]}))
+    assert np.isfinite(age_pair_features({**row,'peer_tokens':[]})).all()
+    with pytest.raises(ValueError):age_pair_features({**row,'peer_tokens':[[1.,2.,-1.]]})
+
+
 def test_ridge_fit_is_training_only_and_scores_are_finite():
     from autorole.data.local_risk import fit_risk
     x = np.random.default_rng(3).normal(size=(100, 11))
