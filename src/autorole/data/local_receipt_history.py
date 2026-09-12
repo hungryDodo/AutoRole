@@ -48,6 +48,25 @@ class LocalReceiptSnapshot:
         return self.received_count
 
 
+@dataclass(frozen=True)
+class LocalDecisionSnapshot:
+    """Past-only features available immediately before a new observer step.
+
+    ``peer_tokens`` contains one insertion-ordered row per known peer with columns
+    ``[last_delivered_payload..., age_since_local_delivery]``.  The age is not a
+    source-sample age for delayed or forwarded packets; transport delay remains a
+    caller concern.  Origin identifiers select retained history only and are never
+    exposed as model inputs.
+    """
+
+    step: int
+    own_value: np.ndarray
+    own_known: bool
+    own_age: int
+    peer_tokens: np.ndarray
+    peer_count: int
+
+
 class LocalReceiptHistory:
     """Persistent local receipt state for exactly one observer.
 
@@ -67,6 +86,32 @@ class LocalReceiptHistory:
         self._own_value: np.ndarray | None = None
         self._own_time: int | None = None
         self._sources: dict[Hashable, tuple[np.ndarray, int]] = {}
+
+    def decision_view(self, step: int) -> LocalDecisionSnapshot:
+        """Return a copied, past-only view for a prospective causal step.
+
+        This method deliberately accepts no sensing value or receipts: observations
+        become available only through a subsequent :meth:`advance` call.
+        """
+        checked_step = _checked_step(step)
+        if self._last_step is not None and checked_step <= self._last_step:
+            raise ValueError("step must be strictly increasing")
+
+        own_known = self._own_value is not None
+        own_value = self._placeholder() if self._own_value is None else self._own_value.copy()
+        own_age = 0 if self._own_time is None else checked_step - self._own_time
+        peer_tokens = np.empty((len(self._sources), self.payload_dim + 1), dtype=np.float64)
+        for row, (payload, delivered_step) in enumerate(self._sources.values()):
+            peer_tokens[row, : self.payload_dim] = payload
+            peer_tokens[row, -1] = checked_step - delivered_step
+        return LocalDecisionSnapshot(
+            step=checked_step,
+            own_value=own_value,
+            own_known=own_known,
+            own_age=own_age,
+            peer_tokens=peer_tokens.copy(),
+            peer_count=len(self._sources),
+        )
 
     def advance(
         self,
@@ -182,4 +227,4 @@ def _checked_origin(origin: object) -> Hashable:
     raise ValueError("origin_id must be a non-empty string or non-negative integer")
 
 
-__all__ = ["LocalReceiptHistory", "LocalReceiptSnapshot"]
+__all__ = ["LocalDecisionSnapshot", "LocalReceiptHistory", "LocalReceiptSnapshot"]
