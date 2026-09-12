@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from autorole.data.indoor_spatial_rank_replay import replay_rank_belief
+from autorole.data.indoor_spatial_rank_replay import replay_rank_belief, replay_residual_belief
 from autorole.data.indoor_spatial_temporal_state import replay_temporal_state
 
 
@@ -51,3 +51,36 @@ def test_selected_nan_is_rejected_and_no_report_steps_work():
     result = replay_rank_belief(values, np.empty((16, 0), dtype=int), *rest, rank=3)
     assert np.isfinite(result['base']).all()
     assert not result['report_mask'].any()
+
+
+@pytest.mark.parametrize('mode', ['diagonal', 'node_block'])
+def test_residual_fullrank_matches_dense_and_hidden_cut(mode):
+    values, actions, *rest = _inputs()
+    dense = replay_temporal_state(values, actions, *rest)
+    full = replay_residual_belief(values, actions, *rest, rank=12, residual_mode=mode)
+    np.testing.assert_allclose(full['base'], dense['base'], rtol=1e-10, atol=1e-11)
+    np.testing.assert_allclose(full['final_covariance'], dense['final_covariance'], rtol=1e-10, atol=1e-11)
+    hidden = values.copy()
+    for step, reporters in enumerate(actions):
+        hidden[step + 1, np.setdiff1d(np.arange(4), reporters)] = np.nan
+    original = replay_residual_belief(values, actions, *rest, rank=3, residual_mode=mode)
+    masked = replay_residual_belief(hidden, actions, *rest, rank=3, residual_mode=mode)
+    np.testing.assert_array_equal(original['base'], masked['base'])
+    future = hidden.copy()
+    future[9:] += 100
+    changed = replay_residual_belief(future, actions, *rest, rank=3, residual_mode=mode)
+    np.testing.assert_array_equal(changed['base'][:8], original['base'][:8])
+    assert original['work']['posterior_covariance_scalars'] == 144
+    assert original['work']['low_memory_implementation'] is False
+
+
+def test_node_groups_follow_state_layout(monkeypatch):
+    import autorole.data.indoor_spatial_residual_belief as module
+    original = module.residual_belief_step
+    groups_seen = []
+    def capture(*args):
+        groups_seen.append(args[-1])
+        return original(*args)
+    monkeypatch.setattr(module, 'residual_belief_step', capture)
+    replay_residual_belief(*_inputs(), rank=3, residual_mode='node_block')
+    assert groups_seen[0] == [[0, 4, 8], [1, 5, 9], [2, 6, 10], [3, 7, 11]]
